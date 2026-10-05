@@ -641,7 +641,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason MID_ROUTED_TASK_IN_DIFF; diff 3845
 
 ## M28 — Coding mode proven live on the owner's iPhone in Expo Go
 
-Status: IN_PROGRESS
+Status: BLOCKED
 
 ### Outcome
 
@@ -667,6 +667,7 @@ Pending.
 
 - M28-T1 (Cheap, BOUNDED_LOW_RISK): restart com.harness.server onto M25-M27 code (owner-authorised), then read-only readiness check -> M28-AC1. Packet .harness/tasks/M28-T1.md.
 - M28-T2 (owner, on the iPhone): the AC2/AC3 phone steps, with screenshots; agent-side `GET /api/ps` captured before and after each model change -> M28-AC2, M28-AC3.
+- M28-T3 (Top, AMBIGUOUS: unclear bug reported live, cause unknown): read-only diagnosis of the coding-mode flip not persisting -> M28-AC2 failure. Packet .harness/tasks/M28-T3.md.
 
 ### Baseline
 
@@ -677,7 +678,9 @@ Pending.
 - M28-AC1 owner authorisation (2026-10-05), verbatim answer to "Can I restart [com.harness.server on the Mac] and run the test now?": "Yes, go ahead now". Scope: restarting com.harness.server onto the M25-M27 code for this M28 live proof only.
 
 - M28-T1 restart + readiness (Cheap, BOUNDED_LOW_RISK) attempt 1 PASS; verifier PASS: `launchctl kickstart -k gui/$(id -u)/com.harness.server` pid 76646 -> 10529, start 2026-10-05 21:31:37 BST, after last non-scripts server/ commit (16:28:40 BST) and M27 last commit 2636554 (19:05:38 BST); `git status --porcelain -- server mobile shared` empty; bundle host 8081 listener pid 64430 cwd /Users/ryankenny/Projects/CodingHarnessv2/mobile (this checkout); `ollama list` has qwen3-coder:30b and devstral:24b; `GET /api/ps` resident qwen3.5:35b-a3b (not on the coding list); authenticated `GET /v1/state` flags coding only on qwen3-coder:30b (suggested) and devstral:24b; `bash ops/scripts/boot-readiness-check.sh` exit 0 "PASS: ALL CHECKS PASSED" — .harness/evidence/M28-T1-readiness.log, .harness/evidence/M28-T1-verifier.log. M28-AC1 met.
-- M28-AC2, M28-AC3: waiting on the owner's phone steps (handed over 2026-10-05; see Follow-ups).
+- M28-AC2: FAIL (owner-reported, live, 2026-10-05; M28-T2 owner attempt 1). At step 2 (flip to coding mode) on the iPhone in Expo Go against the Mac, the owner reported, verbatim: "When I flip to coding this state isn't persisted, it stays on chat whenever I go back to models." Observed: the Coding mode flip does not persist; on returning to the models screen the app shows Chat mode. No screenshots received yet; no `/api/ps` captures taken (no model change reached). Not retried, per this milestone's rule. Owner follow-up detail, verbatim (no screenshot possible): "It's impossible to show clicking coding goes straight back to conversations but when you go back into models it's still set to chat". Observed: tapping Coding navigates immediately to the conversations screen; on navigating back to the models screen the switch shows Chat.
+- M28-AC3: not reached (steps after step 2 not run).
+- M28-T3 diagnosis (Top, opus) attempt 4 PASS; cause CONFIRMED by a throwaway reproduction ("return to Models: controller=coding displayed=chat stored=coding"); orchestrator re-read the cited code; `git status` clean for mobile/server/shared — .harness/evidence/M28-T3-diagnosis.md. Root cause: `mobile/src/ui/useAppMode.tsx:49,56-57` caches the first `appModeController.init()` promise in module-level `initPromise` and runs `initPromise.then(setMode)` on every mount; it resolves to the mode read at app start (chat), so every screen mounted after a flip (Models is pushed and remounts on each visit; `ModeSwitch` at `useAppMode.tsx:69`) shows Chat while the controller and stored `app_mode` say coding. Hazard: tapping Coding on the stale switch runs `leaveCoding()` (`modeFlipRestore.ts:136` branches on the controller's mode). Jump to Conversations (PROBABLE, from reading): the Chat screen under Models sees its conversation now belongs to the other mode (`app/chat.tsx:219-220`) and calls `router.replace("/conversations")` (`app/chat.tsx:221-223`). Proposed fix (not applied; planning decision): `initPromise.then(() => setMode(appModeController.getMode()))` or rely on `init()` notifying subscribers, with an init -> flip -> remount -> coding test in `mobile/src/ui/appMode.test.ts`. FR49/AC38 require the mode to survive an app restart; moving between screens is not stated explicitly.
 
 ### Validation
 
@@ -687,6 +690,25 @@ Pending.
 
 Pending.
 
+
+Human Escalation (BLOCKED):
+
+Problem:
+Live proof step 2 failed on the owner's iPhone: tapping Coding jumps to the Conversations list, and going back to Models shows the switch on Chat. M28-T3 found the cause: `mobile/src/ui/useAppMode.tsx:56-57` resets every newly opened screen to the mode the app started in, while the app itself is really in coding mode. That is a production defect, and M28 is a proof-only milestone that may not change production code without a planning decision.
+
+Requirement/milestone affected:
+M28 / M28-AC2 (M28-AC3 not reached); FR49, FR51, FR52; AC39.
+
+Attempts made:
+1. M28-T2 owner phone steps, attempt 1: FAIL at step 2 (owner report, verbatim under Evidence). Not retried, per this milestone's rule.
+2. M28-T3 read-only diagnosis (Top, opus): PASS, cause confirmed by reproduction — .harness/evidence/M28-T3-diagnosis.md.
+
+Remaining issue:
+Fix the stale-mode bug (one hook plus a remount test), then re-run the phone steps from the start. Separately: should flipping the mode on Models send you to Conversations at all? Fixing the bug alone will not stop that jump (`app/chat.tsx:219-223`, FR51).
+
+Recommended decision:
+Add a small fix milestone (e.g. M27b) ahead of M28: after moving between screens, every screen shows the mode the app is really in, proven by a test. Then resume M28 with the phone steps from the start (server restart only with the owner's agreement). Keep the jump to Conversations unless the owner wants it changed. The coding-mode reskin request goes through roast-requirements separately (Follow-ups).
+
 ### Review Cycles
 
 0
@@ -695,6 +717,8 @@ Pending.
 
 - Owner phone steps handed over 2026-10-05 after M28-T1: phone screenshots saved as .harness/evidence/M28-AC2-*.png / M28-AC3-*.png; agent captures `GET /api/ps` to .harness/evidence/M28-T2-apips-*.json after the coding load and after the flip back.
 - Placed ahead of M5a (2026-10-05): see M25 Follow-ups.
+- New owner request 2026-10-05, outside current requirements (needs roast-requirements before any milestone; not implemented). Verbatim, cut off mid-sentence: "I'd like the phone app to reskin into a high tech look and feel so you know you're in coding mode and" - a distinct high-tech visual theme while in coding mode. The rest of the sentence was not received; ask the owner to finish it.
+- Product question from M28-T3 (for the owner, with the fix decision): should flipping the mode on the Models screen send you to the Conversations list at all? Today it happens because an open chat underneath is closed when it belongs to the other mode (`app/chat.tsx:219-223`, FR51); fixing the persistence bug alone will not stop that jump.
 
 ## M5a — Always-on server and bundle host
 
