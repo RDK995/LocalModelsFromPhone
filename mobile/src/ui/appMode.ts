@@ -50,3 +50,35 @@ export function createAppModeController(store: AppModeStore): AppModeController 
     },
   };
 }
+
+export interface AppModeBinding {
+  /** The mode the app is in right now (seed for a freshly mounted screen). */
+  current(): AppMode;
+  /**
+   * Subscribes a screen's setter and makes sure the persisted mode has been
+   * loaded (once per binding). When that load finishes the CURRENT mode is
+   * pushed, never the load's own stale result, so a screen mounted after a
+   * flip is not reset to the start-up mode (FR54). Returns the unsubscribe.
+   */
+  mount(setMode: (mode: AppMode) => void): () => void;
+}
+
+export function createAppModeBinding(controller: AppModeController): AppModeBinding {
+  let initPromise: Promise<AppMode> | null = null;
+
+  return {
+    current: () => controller.getMode(),
+    mount(setMode) {
+      let mounted = true;
+      const off = controller.subscribe(setMode);
+      if (!initPromise) initPromise = controller.init();
+      void initPromise.then(() => {
+        if (mounted) setMode(controller.getMode());
+      });
+      return () => {
+        mounted = false;
+        off();
+      };
+    },
+  };
+}

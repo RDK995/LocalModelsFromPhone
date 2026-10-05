@@ -14,7 +14,11 @@ import { UnauthorizedError } from "@/api/client";
 import { UNAUTHORIZED_MESSAGE } from "@/chat/chatController";
 import { asyncStoragePort } from "@/store/asyncStorage";
 import { createAppModeStore, createChatModelRecordStore } from "@/store/appMode";
-import { createAppModeController, type AppMode } from "@/ui/appMode";
+import {
+  createAppModeBinding,
+  createAppModeController,
+  type AppMode,
+} from "@/ui/appMode";
 import { buildConfirmationWarning } from "@/ui/confirmation";
 import { createModeFlipRestore } from "@/ui/modeFlipRestore";
 import { flipOutcomeMessage } from "@/ui/modeSwitchOutcome";
@@ -46,17 +50,12 @@ const modeFlipRestore = createModeFlipRestore({
   onPoll: (state) => pollListener?.(state),
 });
 
-let initPromise: Promise<AppMode> | null = null;
+const appModeBinding = createAppModeBinding(appModeController);
 
 export function useAppMode(): AppMode {
-  const [mode, setMode] = useState<AppMode>(appModeController.getMode());
+  const [mode, setMode] = useState<AppMode>(appModeBinding.current());
 
-  useEffect(() => {
-    const off = appModeController.subscribe(setMode);
-    if (!initPromise) initPromise = appModeController.init();
-    initPromise.then(setMode);
-    return off;
-  }, []);
+  useEffect(() => appModeBinding.mount(setMode), []);
 
   return mode;
 }
