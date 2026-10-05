@@ -558,61 +558,7 @@ One control flips the app between chat mode (everything it does today, unchanged
 
 Owns: FR49, FR50, FR53. Traces to: AC38 (FR49, FR50, FR53 parts: mode survives an app restart; the server marks exactly the installed models on the configured list as coding models, suggested flag on `qwen3-coder:30b`, listed names not installed omitted; coding mode lists only those, suggested first; no new server route touches files or runs commands; all existing tests pass), FR1 (chat-mode list unchanged), FR3/FR4/FR6 (load rules).
 
-### Architecture
-
-C1, C2, C3, C4, C5
-
-### As-Built
-
-`.harness/as-built/M25.md` — RECORDED - 16 of 18 files attributed; components C1, C3, C4, NEW-codingModels; 4 edges; 3 claim mismatches (C2, C5 claimed but no changes observed; NEW-codingModels observed but not claimed)
-
-### Acceptance Criteria
-
-- [x] **M25-AC1**: Server tests through GET /v1/state with a faked Ollama and a coding-model config file: each installed model is reported with whether it is on the configured coding list and whether it is the suggested one; with the default config (`qwen3-coder:30b` suggested, `devstral:24b`) exactly those two installed models are marked as coding models and only `qwen3-coder:30b` as suggested; a listed name that is not installed is not reported; a different config file changes the marking with no app change; models not on the list are reported as before.
-- [x] **M25-AC2**: App tests: the mode control flips the app between chat mode and coding mode; the chosen mode is stored on the phone and restored after an app restart (state reloaded from storage); flipping either way by itself sends no load, unload or swap request.
-- [x] **M25-AC3**: App tests against faked GET /v1/state responses: coding mode lists only installed models the server marks as coding models, the suggested one first and labelled "suggested"; with none marked it says no coding model is installed and lists nothing; tapping one loads it through the existing load flow, including FR6's busy confirmation; the chat-mode model list still shows every installed model.
-- [x] **M25-AC4**: Server test: the server's route table (method and path) is exactly the routes it served before coding mode (/v1/icon, /v1/state, /v1/models/load, /v1/models/unload, /v1/chat, /v1/generations/{id}/events, /v1/generations/{id}/cancel), so no route reads, writes or lists project files or runs commands (FR53); all existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
-
-### Plan
-
-T1 server coding flags from a Mac-side config (Mid); T2 route-table test (Cheap); T3 phone mode store and control (Mid); T4 coding model list in coding mode (Mid). Packets: `.harness/tasks/M25-T1.md`..`M25-T4.md`.
-
-### Baseline
-
-8672f0927456371d54e79039b18e492ebd2fa130 on m25-coding-model-list
-
-### Evidence
-
-- M25-T1 server coding flags from ~/.phone-models/coding-models.json (M25-AC1) — Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS; verifier PASS (server 488 pass, typecheck exit 0; files within allowed; tests weakened NO; C5 state() unchanged; no route added); commit 0a5df99 — .harness/evidence/M25-T1-verifier.log.
-- M25-T2 route table pinned to seven routes (M25-AC4) — Cheap, attempt 1, PASS; verifier PASS (server 490 pass, typecheck exit 0; handler bodies a pure move under git diff -w); commit d51ce07 — .harness/evidence/M25-T2-verifier.log.
-- M25-T3 phone mode store and switch (M25-AC2) — Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS; verifier PASS (mobile 524 pass, typecheck exit 0; ModeSwitch calls only the mode controller); commit 113c2f8 — .harness/evidence/M25-T3-verifier.log.
-- M25-T4 coding-mode model list (M25-AC3) — Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS; verifier PASS (mobile 528 pass, typecheck exit 0; both modes tap through loadModelRow; flip re-filters cached state, no server call); commit 4934433 — .harness/evidence/M25-T4-verifier.log.
-- M25-AC1: server/src/http/codingModels.test.ts:56-66 default config marks qwen3-coder:30b [coding, suggested], devstral:24b [coding], other-model neither; :68-71 listed-not-installed not reported; :73-80 config via createServer; :82-96 config read from a file; server/src/codingModels.test.ts:12-61 parse/read unit tests (missing file -> defaults, invalid -> throws) - .harness/evidence/M25-T1-verifier.log (commit 0a5df99)
-- M25-AC2: mobile/src/ui/appMode.test.ts:7-25 flips chat->coding->chat; :27-35 restored after restart (fresh store over same memory storage); mobile/src/store/appMode.test.ts:6-14 default chat for empty/garbage; mobile/src/ui/appMode.test.ts:48-66 no server call (structural: controller takes no client) - .harness/evidence/M25-T3-verifier.log (commit 113c2f8)
-- M25-AC3: mobile/src/ui/codingModelList.test.ts:36-41 coding-only, suggested first (third in server order) and isSuggested; :43-47 none marked -> empty message, no rows; :49-58 chat view lists all four installed models; :61-88 tapped coding row via loadModelRow: ConfirmationRequiredError -> confirm asked -> start(true) with that name - .harness/evidence/M25-T4-verifier.log (commit 4934433)
-- M25-AC4: server/src/http/routeTable.test.ts:52-79 exact seven-route table via buildRoutes; :81-117 GET /v1/files and POST /v1/exec 404 with valid token; server 490 pass + typecheck exit 0 (.harness/evidence/M25-T2-verifier.log, commit d51ce07); mobile 528 pass + typecheck exit 0 (.harness/evidence/M25-T4-verifier.log) - reviewer to re-run both milestone commands
-
-### Validation
-
-- `cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test && bun run typecheck`
-- `cd /Users/ryankenny/Projects/CodingHarnessv2/mobile && bun test && bun run typecheck`
-
-Architecture deviation recorded: D-M25-1 (Material: no) in `.harness/architecture.md`.
-
-### Review
-
-Cycle 1: PASS (tier Mid, model sonnet, reason MID_ROUTED_TASK_IN_DIFF; diff 8672f09..0d2329a; full milestone scope). Per-criterion: M25-AC1..AC4 all PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran validation at 0d2329a: server 490 pass, mobile 528 pass, both typechecks exit 0 — .harness/evidence/M25-review.log. No report written (PASS).
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Placed ahead of M5a (2026-10-05, extension for FR49-FR53): M5a is BLOCKED and parked waiting on the owner's Mac reboot check, and /harness:plan and /harness:implement stop at the first BLOCKED milestone, so new work is built before it, as the human decided for M14, M15, M19b-M21 and M22-M24. M5a stays BLOCKED and parked, its record unchanged, and is picked up after M28.
-- M25-T3's 'no server call on flip' test is structural (a spy that is never handed to the controller; the guarantee is that the controller takes no client). If a later milestone (M27 flip-back) gives the flip a client, replace it with a behavioural spy test.
-- models.tsx (the screen wiring for the mode switch and coding list) is not covered by bun tests because bun cannot import .tsx in this repo; only the pure view-models are. M28's live iPhone proof covers it.
-- milestones.md is ~860 lines but nothing more is archivable: all settled milestones except M24 (most recently settled, protected) are archived; M5a is BLOCKED.
+Detail: `.harness/archive/M25.md`
 
 ## M26 — Coding chats live in their own list, apart from chat mode's, and send only when a coding model is loaded
 
@@ -678,7 +624,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason MID_ROUTED_TASK_IN_DIFF; diff 2f67
 
 ## M27 — Flipping back to chat mode brings back the chat model that was loaded before
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -703,7 +649,11 @@ Pending.
 
 ### Plan
 
+T1 pure flip-with-restore module over the mode controller, record store and existing load flow, tests for AC1-AC3 and AC4 no-load spy (Mid); T2 wire the Chat | Coding switch to it with the FR6 Alert and outcome messages (Mid). Packets: .harness/tasks/M27-T1.md, M27-T2.md.
+
 ### Baseline
+
+38455e01570d9db6748561ab7c3574394ff3f77c on m27-flip-back-restores-chat-model
 
 ### Evidence
 

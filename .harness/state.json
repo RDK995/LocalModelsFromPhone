@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M26",
+  "current_milestone": "M27",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -14866,10 +14866,10 @@
         "FR52"
       ],
       "traces": "AC38 (FR52 part: flip-back swaps to the recorded model, does nothing and says so when none was recorded or it is no longer installed, stays in coding mode when the FR6 warning is cancelled; all existing tests pass), FR3 (swap and its failure), FR6 (warning)",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "38455e01570d9db6748561ab7c3574394ff3f77c on m27-flip-back-restores-chat-model",
       "as_built": {
         "artifact": null,
         "result": "PENDING"
@@ -14900,16 +14900,39 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M27-T1",
+          "title": "Flip into coding records the resident model; flip back swaps it back in through the existing load flow, or leaves it and says so",
+          "scope": [
+            "M27-AC1",
+            "M27-AC2",
+            "M27-AC3",
+            "M27-AC4"
+          ],
+          "packet": ".harness/tasks/M27-T1.md",
+          "artifact": ".harness/tasks/M27-T1.md",
+          "after": [],
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new flip-with-restore orchestration over the mode controller, load flow and FR6 confirmation with several outcome branches and a persisted record"
+          },
+          "attempts": [],
+          "status": "PENDING"
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
       "follow_ups": [],
       "complexity_signals": [],
       "ordering_decision": "Placed ahead of M5a (2026-10-05, extension for FR49-FR53): M5a is BLOCKED and parked waiting on the owner's Mac reboot check, and /harness:plan and /harness:implement stop at the first BLOCKED milestone, so new work is built before it, as the human decided for M14, M15, M19b-M21 and M22-M24. M5a stays BLOCKED and parked, its record unchanged, and is picked up after M28.",
-      "plan": null,
+      "plan": "T1 pure flip-with-restore module over the mode controller, record store and existing load flow, tests for AC1-AC3 and AC4 no-load spy (Mid); T2 wire the Chat | Coding switch to it with the FR6 Alert and outcome messages (Mid). Packets: .harness/tasks/M27-T1.md, M27-T2.md.",
       "planning_notes": [
-        "Shape/size check 2026-10-05 (generation): 4 criteria; real entry point the app's mode control driving the existing load flow through the app server client (app tests). No operational-complexity signal."
+        "Shape/size check 2026-10-05 (generation): 4 criteria; real entry point the app's mode control driving the existing load flow through the app server client (app tests). No operational-complexity signal.",
+        "Pickup check 2026-10-05 (implementation): 4 criteria; real entry point the app mode switch driving the existing load flow through the app server client against a faked server (app tests, same pattern as M25/M26); no operational-complexity signal (phone only, C1/C2/C3, ~3 production files, 2 tasks). Run, not split."
       ]
     },
     "M28": {
