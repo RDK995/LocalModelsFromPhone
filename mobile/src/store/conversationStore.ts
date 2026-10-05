@@ -29,6 +29,7 @@
 
 import type { SourcesEvent, StepEventData } from "@shared/api";
 import type { StoragePort } from "./storagePort";
+import type { AppMode } from "./appMode";
 
 export type { StoragePort } from "./storagePort";
 
@@ -62,6 +63,13 @@ export interface Conversation {
   messages: Message[];
   /** Per-conversation web search switch (FR18); absent means off. */
   web_search?: boolean;
+  /** Mode this conversation belongs to (FR51); absent (stored before modes) means "chat". */
+  mode?: AppMode;
+}
+
+/** The mode a conversation belongs to; one stored without a mode is chat's. */
+export function conversationMode(conversation: Conversation): AppMode {
+  return conversation.mode === "coding" ? "coding" : "chat";
 }
 
 export interface ConversationStoreOptions {
@@ -72,9 +80,10 @@ export interface ConversationStoreOptions {
 }
 
 export interface ConversationStore {
-  list(): Promise<Conversation[]>;
+  /** All conversations, or only those of `mode` when given (newest first). */
+  list(mode?: AppMode): Promise<Conversation[]>;
   get(id: string): Promise<Conversation | null>;
-  create(title?: string): Promise<Conversation>;
+  create(title?: string, options?: { mode?: AppMode }): Promise<Conversation>;
   delete(id: string): Promise<void>;
   appendMessage(conversationId: string, message: Message): Promise<Conversation>;
   updateMessage(
@@ -181,7 +190,12 @@ function parseConversation(raw: string | null): Conversation | null {
   } catch {
     return null;
   }
-  return isValidConversation(parsed) ? parsed : null;
+  if (!isValidConversation(parsed)) return null;
+  // An unknown stored mode is dropped, so the conversation reads as chat.
+  if (parsed.mode !== undefined && parsed.mode !== "chat" && parsed.mode !== "coding") {
+    delete parsed.mode;
+  }
+  return parsed;
 }
 
 /** Parses the index into a list of conversation ids, treating anything unparseable or malformed as empty. */
@@ -229,10 +243,13 @@ export function createConversationStore(
   }
 
   return {
-    async list(): Promise<Conversation[]> {
+    async list(mode?: AppMode): Promise<Conversation[]> {
       const ids = await readIndex();
       const loaded = await Promise.all(ids.map(id => readConversation(id)));
-      const conversations = loaded.filter((c): c is Conversation => c !== null);
+      const conversations = loaded.filter(
+        (c): c is Conversation =>
+          c !== null && (mode === undefined || conversationMode(c) === mode)
+      );
       return conversations.sort(
         (a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at)
       );
@@ -242,7 +259,7 @@ export function createConversationStore(
       return readConversation(id);
     },
 
-    async create(title?: string): Promise<Conversation> {
+    async create(title?: string, options?: { mode?: AppMode }): Promise<Conversation> {
       const timestamp = now();
       const conversation: Conversation = {
         id: newId(),
@@ -251,6 +268,7 @@ export function createConversationStore(
         updated_at: timestamp,
         messages: [],
         web_search: false,
+        ...(options?.mode === "coding" ? { mode: "coding" as const } : {}),
       };
 
       await writeConversation(conversation);

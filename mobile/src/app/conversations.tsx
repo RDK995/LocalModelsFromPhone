@@ -18,6 +18,7 @@ import {
   View,
 } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
+import { useAppMode } from "@/ui/useAppMode";
 import { createConversationStore } from "@/store/conversationStore";
 import { asyncStoragePort } from "@/store/asyncStorage";
 import {
@@ -30,6 +31,8 @@ export default function ConversationsScreen() {
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const router = useRouter();
+  // Each mode lists and creates only its own conversations (FR51).
+  const mode = useAppMode();
   const storeRef = useRef(createConversationStore(asyncStoragePort));
 
   const load = useCallback(async (isPullToRefresh: boolean) => {
@@ -37,13 +40,13 @@ export default function ConversationsScreen() {
       setIsRefreshing(true);
     }
     try {
-      const conversations = await storeRef.current.list();
+      const conversations = await storeRef.current.list(mode);
       setRows(toConversationListView(conversations).rows);
     } finally {
       setIsLoading(false);
       setIsRefreshing(false);
     }
-  }, []);
+  }, [mode]);
 
   // Refresh every time this screen gains focus, so a conversation
   // created/deleted elsewhere (or on a previous visit) is reflected without
@@ -59,9 +62,9 @@ export default function ConversationsScreen() {
   }, [load]);
 
   const handleNewChat = useCallback(async () => {
-    const conversation = await storeRef.current.create();
+    const conversation = await storeRef.current.create(undefined, { mode });
     router.push({ pathname: "/chat", params: { id: conversation.id } });
-  }, [router]);
+  }, [router, mode]);
 
   const handleOpen = useCallback(
     (id: string) => {

@@ -67,7 +67,8 @@ import { webSwitchDisplayValue, webSwitchState } from "@/ui/webSwitch";
 import type { WebSwitchState } from "@/ui/webSwitch";
 import { deepResearchAction } from "@/ui/deepResearch";
 import type { DeepResearchStateInput } from "@/ui/deepResearch";
-import { createConversationStore } from "@/store/conversationStore";
+import { useAppMode } from "@/ui/useAppMode";
+import { conversationMode, createConversationStore } from "@/store/conversationStore";
 import type { Conversation } from "@/store/conversationStore";
 import { asyncStoragePort } from "@/store/asyncStorage";
 import { createIconCache } from "@/store/iconCache";
@@ -94,6 +95,7 @@ export default function ChatScreen() {
     useState<DeepResearchStateInput | null>(null);
   const scrollViewRef = useRef<ScrollView>(null);
   const router = useRouter();
+  const mode = useAppMode();
   const clientRef = useRef(createAPIClient());
   const storeRef = useRef(createConversationStore(asyncStoragePort));
   // Site logos come from the Mac only. The token is set here too, so a logo
@@ -202,6 +204,14 @@ export default function ChatScreen() {
   useEffect(() => {
     loadConversation();
   }, [loadConversation]);
+
+  // A conversation opens only in its own mode (FR51). A send already in
+  // flight is not tied to this screen, so leaving here does not stop it.
+  const belongsToOtherMode =
+    !!conversation && conversationMode(conversation) !== mode;
+  useEffect(() => {
+    if (belongsToOtherMode) router.replace("/conversations");
+  }, [belongsToOtherMode, router]);
 
   const deepResearch = deepResearchAction(
     webSwitchDisplayValue(conversation?.web_search, webState),
@@ -349,7 +359,7 @@ export default function ChatScreen() {
           </View>
         </View>
 
-        {isLoadingConversation ? (
+        {isLoadingConversation || belongsToOtherMode ? (
           <View style={styles.loadingContainer}>
             <ActivityIndicator size="large" color="#007AFF" />
           </View>

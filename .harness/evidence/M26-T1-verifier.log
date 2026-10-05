@@ -1,0 +1,23 @@
+# M26-T1 Verification
+
+## Command Run
+cd /Users/ryankenny/Projects/CodingHarnessv2/mobile && bun test && bun run typecheck
+
+## Git Commit
+2f673aea4386771525e0bd3c12f02db502e7ee4f
+
+## Test Output
+
+$ bun test
+bun test v1.4.0 (1381054db)
+
+ 534 pass
+ 0 fail
+ 12351 expect() calls
+Ran 534 tests across 40 files. [269.00ms]
+
+$ bun run typecheck
+$ tsc --noEmit
+
+## Exit Status
+0

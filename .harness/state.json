@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M25",
+  "current_milestone": "M26",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -14686,10 +14686,10 @@
         "FR51"
       ],
       "traces": "AC38 (FR51 part: chat-mode and coding-mode conversation lists are disjoint, conversations stored before the change appear in chat mode, a coding chat cannot be sent when no coding-list model is resident; all existing tests pass), FR49 (flip with a chat reply streaming), FR7-FR11 (chat behaviour reused)",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "2f673aea4386771525e0bd3c12f02db502e7ee4f on m26-coding-chats",
       "as_built": {
         "artifact": null,
         "result": "PENDING"
@@ -14720,17 +14720,86 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M26-T1",
+          "title": "Each mode lists, creates and opens only its own conversations; legacy conversations are chat mode's; streaming chat reply survives a flip",
+          "scope": [
+            "M26-AC1"
+          ],
+          "packet": ".harness/tasks/M26-T1.md",
+          "artifact": ".harness/tasks/M26-T1.md",
+          "after": [],
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "persisted conversation schema change with legacy-data default, plus list/create/open wiring on two screens"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M26-T1-verifier.log",
+              "note": "mobile bun test 534 pass, typecheck exit 0; files within allowed; tests weakened NO; AC1 tests mobile/src/store/conversationMode.test.ts:18-98, mobile/src/chat/modeFlipStream.test.ts:16-82"
+            }
+          ],
+          "status": "ACCEPTED"
+        },
+        {
+          "id": "M26-T2",
+          "title": "Coding chats are full streamed chats with no web search and no deep research",
+          "scope": [
+            "M26-AC2"
+          ],
+          "packet": ".harness/tasks/M26-T2.md",
+          "artifact": ".harness/tasks/M26-T2.md",
+          "after": [
+            "M26-T1"
+          ],
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "request-shaping rule in the send path plus chat-screen visibility, proven by scripted-stream tests"
+          },
+          "attempts": [],
+          "status": "TODO"
+        },
+        {
+          "id": "M26-T3",
+          "title": "Coding chat sends only when a coding-list model is resident",
+          "scope": [
+            "M26-AC3"
+          ],
+          "packet": ".harness/tasks/M26-T3.md",
+          "artifact": ".harness/tasks/M26-T3.md",
+          "after": [
+            "M26-T1"
+          ],
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "small pure gate function over StateResponse with stated inputs/outputs, plus chat-screen wiring"
+          },
+          "attempts": [],
+          "status": "TODO"
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
-      "follow_ups": [],
+      "follow_ups": [
+        "M26-T1: chat.tsx redirects to /conversations when the open conversation's mode differs; useAppMode starts at 'chat' until async init, so a cold-open of /chat on a coding conversation could briefly redirect. .tsx wiring untestable under bun; M28 live proof covers it."
+      ],
       "complexity_signals": [],
       "ordering_decision": "Placed ahead of M5a (2026-10-05, extension for FR49-FR53): M5a is BLOCKED and parked waiting on the owner's Mac reboot check, and /harness:plan and /harness:implement stop at the first BLOCKED milestone, so new work is built before it, as the human decided for M14, M15, M19b-M21 and M22-M24. M5a stays BLOCKED and parked, its record unchanged, and is picked up after M28.",
-      "plan": null,
-      "planning_notes": [
-        "Shape/size check 2026-10-05 (generation): 4 criteria; real entry point the app's coding chat screen and conversation list through the app server client (app tests, as M18/M19f). No operational-complexity signal."
-      ]
+      "plan": "T1 conversation mode split + flip-mid-stream (Mid); T2 coding chats with no web/deep research, FR7-FR11 parity (Mid); T3 coding send gate (Cheap). Packets: .harness/tasks/M26-T1.md..M26-T3.md.",
+      "planning_notes": "Size/shape check 2026-10-05: 4 criteria; real entry point = app server client with scripted streams (AC2); no operational-complexity signal (phone only C1-C3, ~4 production files, 3 worker tasks)."
     },
     "M27": {
       "id": "M27",

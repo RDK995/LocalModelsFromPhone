@@ -661,7 +661,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason MID_ROUTED_TASK_IN_DIFF; diff 8672
 
 ## M26 — Coding chats live in their own list, apart from chat mode's, and send only when a coding model is loaded
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -686,9 +686,17 @@ Pending.
 
 ### Plan
 
+Size/shape check (2026-10-05): 4 criteria; real entry point = the app server client with scripted streams (AC2) as in M25; no operational-complexity signal (phone only C1-C3, ~4 production files, 3 worker tasks) — run as is. T1 conversation mode split + flip-mid-stream (Mid); T2 coding chats with no web/deep research, FR7-FR11 parity (Mid); T3 coding send gate (Cheap). Packets: `.harness/tasks/M26-T1.md`..`M26-T3.md`.
+
 ### Baseline
 
+2f673aea4386771525e0bd3c12f02db502e7ee4f on m26-coding-chats
+
 ### Evidence
+
+- M26-T1 conversation mode split + flip-mid-stream (M26-AC1) — Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS; verifier PASS (mobile 534 pass, typecheck exit 0; files within allowed; tests weakened NO) — .harness/evidence/M26-T1-verifier.log.
+- M26-AC1: mobile/src/store/conversationMode.test.ts:18-28 disjoint lists (+ list() returns all at :25); :30-47 legacy no-mode reads as chat; :49-68 invalid mode reads as chat; :78-98 create/delete leaves other mode unchanged; mobile/src/chat/modeFlipStream.test.ts:16-82 chat reply streaming across a flip saved complete in its chat conversation, listed under chat not coding.
+- Remaining: M26-T2 (AC2, Mid), M26-T3 (AC3, Cheap), then milestone validation (AC4).
 
 ### Validation
 
@@ -702,6 +710,7 @@ Pending.
 
 ### Follow-ups
 
+- M26-T1: chat.tsx redirects to /conversations when the open conversation's mode differs; useAppMode starts at "chat" until its async init, so a cold-open of /chat on a coding conversation could briefly redirect. The .tsx wiring is untestable under bun; M28's live proof covers it.
 - Placed ahead of M5a (2026-10-05): see M25 Follow-ups.
 
 ## M27 — Flipping back to chat mode brings back the chat model that was loaded before
