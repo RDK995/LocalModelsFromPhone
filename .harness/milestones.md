@@ -616,7 +616,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason MID_ROUTED_TASK_IN_DIFF; diff 8672
 
 ## M26 — Coding chats live in their own list, apart from chat mode's, and send only when a coding model is loaded
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -630,14 +630,14 @@ C1, C2, C3
 
 ### As-Built
 
-Pending.
+`.harness/as-built/M26.md` — RECORDED - 11 of 11 files attributed; components C1, C2, C3; 3 edges; no claim mismatches
 
 ### Acceptance Criteria
 
-- [ ] **M26-AC1**: App tests: chat mode and coding mode each list and open only their own conversations, so the two lists are disjoint; conversations stored before this change (no mode recorded) load into chat mode's list; creating or deleting a conversation in one mode leaves the other mode's list unchanged; a chat-mode reply streaming when the owner flips to coding mode keeps streaming and is saved in its chat-mode conversation.
-- [ ] **M26-AC2**: App tests through the app server client with scripted streams: a coding chat is multi-turn (the second request carries the first message and its reply), streams its reply, shows thinking collapsed, is cancelled by Stop and resumes after a dropped connection, as chat-mode chats do (FR7-FR11); a coding chat shows no web-search switch and no Deep research action, and its requests ask for neither.
-- [ ] **M26-AC3**: App tests: when no model on the coding list is resident (none loaded, or a model outside the list loaded), a coding chat cannot be sent and the screen says no coding model is loaded and points to the coding model list; once a coding-list model is resident the same chat can be sent.
-- [ ] **M26-AC4**: Chat-mode chats, web replies and deep research behave as before, and all existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
+- [x] **M26-AC1**: App tests: chat mode and coding mode each list and open only their own conversations, so the two lists are disjoint; conversations stored before this change (no mode recorded) load into chat mode's list; creating or deleting a conversation in one mode leaves the other mode's list unchanged; a chat-mode reply streaming when the owner flips to coding mode keeps streaming and is saved in its chat-mode conversation.
+- [x] **M26-AC2**: App tests through the app server client with scripted streams: a coding chat is multi-turn (the second request carries the first message and its reply), streams its reply, shows thinking collapsed, is cancelled by Stop and resumes after a dropped connection, as chat-mode chats do (FR7-FR11); a coding chat shows no web-search switch and no Deep research action, and its requests ask for neither.
+- [x] **M26-AC3**: App tests: when no model on the coding list is resident (none loaded, or a model outside the list loaded), a coding chat cannot be sent and the screen says no coding model is loaded and points to the coding model list; once a coding-list model is resident the same chat can be sent.
+- [x] **M26-AC4**: Chat-mode chats, web replies and deep research behave as before, and all existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
 
 ### Plan
 
@@ -664,7 +664,7 @@ Size/shape check (2026-10-05): 4 criteria; real entry point = the app server cli
 
 ### Review
 
-Pending.
+Cycle 1: PASS (tier Mid, model sonnet, reason MID_ROUTED_TASK_IN_DIFF; diff 2f673ae..f38b7e7; full milestone scope). Per-criterion: M26-AC1..AC4 all PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran validation at f38b7e7: server 490 pass, mobile 553 pass, both typechecks exit 0 — .harness/evidence/M26-review.log. No report written (PASS).
 
 ### Review Cycles
 
