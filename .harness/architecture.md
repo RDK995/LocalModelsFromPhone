@@ -628,3 +628,20 @@ Milestone: M22
 Material: no
 Change: `shared/` (until now message formats only) gains a small pure module, `shared/readability.ts` (`classifyPage`, `isBotChallenge`, `BOT_CHALLENGE_MARKERS` incl. "client challenge", `UNREADABLE_MIN_WORDS = 40`), imported by both the server (C6 via `server/src/generations/passages.ts`, C12 `read_page`) and the search service (C13 `/v1/read`, which no longer stores unreadable pages in its FR39 page cache). The FR43 markers and test moved there from passages.ts, which re-exports them.
 Why: FR47 needs the same "is this page readable?" rule in two programs; one copy in the folder both already import means they cannot disagree, whereas having only C13 judge pages would let a stale search service silently re-admit bot-check pages. Logic placement only; no component boundary, technology or responsibility change.
+
+### D-M25-1 — Coding-model list read from a Mac-side config file; flags reported on `GET /v1/state` by the HTTP layer; app mode stored by C3
+
+Milestone: M25 (implementation 2026-10-05)
+Material: no
+Change: FR50's configured coding list is the JSON file `~/.phone-models/coding-models.json`
+(`{"models": [...], "suggested": "..."}`; path overridable with `PHONE_MODELS_CODING_MODELS_FILE`),
+read once at startup by the server entry point (`server/src/codingModels.ts`, `server/src/index.ts`)
+and passed to `createServer`. A missing file means the built-in default (`qwen3-coder:30b` suggested,
+`devstral:24b`); an invalid file stops the server from starting with a clear error. I5's state
+response gains optional per-model `coding` and `coding_suggested` (`shared/api.ts`), added by C4's
+`GET /v1/state` handler to C5's `state()` result, as D-M18-1 did for `deep_research_model`; C5's
+`state()` contract is unchanged. C3 gains the persisted app mode (`mobile/src/store/appMode.ts`,
+key `app_mode`), and C1 the mode control and the coding-mode model list.
+Why: the coding list is server configuration, not model state; additive fields only; no component
+boundary, technology or responsibility ownership changes. A config change takes effect on the
+server's next restart (a Mac-side edit, no app change).
