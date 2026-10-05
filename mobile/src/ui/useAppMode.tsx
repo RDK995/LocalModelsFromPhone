@@ -1,18 +1,50 @@
 /**
  * App-wide mode hook plus the single Chat | Coding switch. One module-level
  * controller over the same AsyncStorage backend the conversation store uses,
- * so any screen can read the mode. Flipping makes no server call.
+ * so any screen can read the mode. Flipping goes through the FR52 restore flow (modeFlipRestore).
  */
 
-import React, { useEffect, useState } from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { Alert, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { useRouter } from "expo-router";
+import type { StateResponse } from "@shared/api";
+import { createAPIClient } from "@/api/expoFetchClient";
+import { getToken } from "@/api/secureStoreToken";
+import { UnauthorizedError } from "@/api/client";
+import { UNAUTHORIZED_MESSAGE } from "@/chat/chatController";
 import { asyncStoragePort } from "@/store/asyncStorage";
-import { createAppModeStore } from "@/store/appMode";
+import { createAppModeStore, createChatModelRecordStore } from "@/store/appMode";
 import { createAppModeController, type AppMode } from "@/ui/appMode";
+import { buildConfirmationWarning } from "@/ui/confirmation";
+import { createModeFlipRestore } from "@/ui/modeFlipRestore";
+import { flipOutcomeMessage } from "@/ui/modeSwitchOutcome";
 
 export const appModeController = createAppModeController(
   createAppModeStore(asyncStoragePort)
 );
+
+const flipClient = createAPIClient();
+
+// Set by the mounted switch so a swap's polling updates the Models screen.
+let pollListener: ((state: StateResponse) => void) | undefined;
+
+// FR52: the one place the mode flips, so every flip records or restores the
+// chat model.
+const modeFlipRestore = createModeFlipRestore({
+  controller: appModeController,
+  record: createChatModelRecordStore(asyncStoragePort),
+  getState: () => flipClient.getState(),
+  loadModel: (name, confirm) => flipClient.loadModel({ name, confirm }),
+  confirm: (reasons, residentModelName) =>
+    new Promise<boolean>((resolve) => {
+      const warning = buildConfirmationWarning(reasons, residentModelName);
+      Alert.alert(warning.title, warning.message, [
+        { text: "Cancel", style: "cancel", onPress: () => resolve(false) },
+        { text: "Switch anyway", onPress: () => resolve(true) },
+      ]);
+    }),
+  onPoll: (state) => pollListener?.(state),
+});
 
 let initPromise: Promise<AppMode> | null = null;
 
@@ -29,8 +61,50 @@ export function useAppMode(): AppMode {
   return mode;
 }
 
-export function ModeSwitch() {
+export function ModeSwitch({
+  onPoll,
+}: {
+  onPoll?: (state: StateResponse) => void;
+}) {
   const mode = useAppMode();
+  const router = useRouter();
+  const [isFlipping, setIsFlipping] = useState(false);
+  const flippingRef = useRef(false);
+
+  useEffect(() => {
+    pollListener = onPoll;
+    return () => {
+      if (pollListener === onPoll) pollListener = undefined;
+    };
+  }, [onPoll]);
+
+  const handleFlip = useCallback(async () => {
+    if (flippingRef.current) return;
+    flippingRef.current = true;
+    setIsFlipping(true);
+    try {
+      const token = await getToken();
+      if (!token) {
+        router.replace("/setup");
+        return;
+      }
+      flipClient.setToken(token);
+      const message = flipOutcomeMessage(await modeFlipRestore.flip());
+      if (message !== null) Alert.alert(message);
+    } catch (error) {
+      if (error instanceof UnauthorizedError) {
+        Alert.alert(
+          UNAUTHORIZED_MESSAGE,
+          "The password on this phone no longer matches the Mac. Paste the current one from the Mac (pbcopy < ~/.phone-models/token)."
+        );
+        router.push({ pathname: "/settings", params: { updateToken: "1" } });
+      }
+    } finally {
+      flippingRef.current = false;
+      setIsFlipping(false);
+    }
+  }, [router]);
+
   const options: { value: AppMode; label: string }[] = [
     { value: "chat", label: "Chat" },
     { value: "coding", label: "Coding" },
@@ -45,8 +119,9 @@ export function ModeSwitch() {
             key={option.value}
             style={[styles.segment, selected && styles.segmentSelected]}
             onPress={() => {
-              if (!selected) appModeController.flip();
+              if (!selected) handleFlip();
             }}
+            disabled={isFlipping}
             accessibilityRole="button"
             accessibilityState={{ selected }}
           >

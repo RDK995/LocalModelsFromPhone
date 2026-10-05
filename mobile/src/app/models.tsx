@@ -246,7 +246,7 @@ export default function ModelsScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <ModeSwitch />
+      <ModeSwitch onPoll={applyState} />
       {residentLabel !== "" && (
         <Text style={styles.residentLabel}>{residentLabel}</Text>
       )}
