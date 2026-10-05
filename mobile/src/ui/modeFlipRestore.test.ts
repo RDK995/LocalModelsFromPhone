@@ -2,6 +2,7 @@ import { describe, it, expect } from "bun:test";
 import type { StateResponse, Model } from "@shared/api";
 import { ConfirmationRequiredError, ServerError } from "@/api/client";
 import type { ConfirmationReason } from "@/api/client";
+import { describeError, describeOperationFailure } from "@/api/errorMessages";
 import { createMemoryStorage } from "../store/storagePort";
 import { createAppModeStore, createChatModelRecordStore } from "../store/appMode";
 import { createAppModeController } from "./appMode";
@@ -166,20 +167,22 @@ describe("modeFlipRestore", () => {
     await s.flipper.flip();
     s.setResident("coder");
     const out = await s.flipper.flip();
-    expect(out.kind).toBe("swap_failed");
-    expect((out as { message: string }).message.length).toBeGreaterThan(0);
+    expect(out).toEqual({ kind: "swap_failed", message: describeError(new ServerError("unknown_model"), "llama3") });
     expect(s.controller.getMode()).toBe("chat");
   });
 
   it("M27-AC3: a load that ends with a failed operation still enters chat with the failure message", async () => {
+    const finalError = { kind: "idle", model: "llama3", error: "x", error_code: "ollama_down" } as const;
     const s = await setup({
       resident: "llama3",
-      finalError: { kind: "idle", model: "llama3", error: "x", error_code: "ollama_down" },
+      finalError,
     });
     await s.flipper.flip();
     s.setResident("coder");
     const out = await s.flipper.flip();
-    expect(out.kind).toBe("swap_failed");
+    const expectedMessage = describeOperationFailure(finalError);
+    expect(expectedMessage).not.toBeNull();
+    expect(out).toEqual({ kind: "swap_failed", message: expectedMessage! });
     expect(s.loads).toEqual([["llama3", false]]);
     expect(s.controller.getMode()).toBe("chat");
   });
