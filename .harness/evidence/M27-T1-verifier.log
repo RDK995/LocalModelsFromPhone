@@ -1,0 +1,90 @@
+# M27-T1 Verification Log
+
+## Command Run
+cd /Users/ryankenny/Projects/CodingHarnessv2/mobile && bun test && bun run typecheck
+
+## Current Commit
+ea1e8fc M27: open milestone, record baseline and T1 packet; archive M25 detail
+
+## Test Output
+
+bun test v1.4.0 (1381054db)
+
+ 567 pass
+ 0 fail
+ 12445 expect() calls
+Ran 567 tests across 44 files. [274.00ms]
+
+## Typecheck Output
+$ tsc --noEmit
+(No errors)
+
+## Exit Status
+0
+
+
+## Files Changed
+- mobile/src/ui/modeFlipRestore.ts (new, ALLOWED)
+- mobile/src/ui/modeFlipRestore.test.ts (new, ALLOWED)
+- mobile/src/store/appMode.ts (ALLOWED, extended with ChatModelRecord/ChatModelRecordStore)
+- mobile/src/store/appMode.test.ts (ALLOWED, extended with chat model record tests)
+- .harness/evidence/M27-T1-worker.log (orchestrator file, excluded from check)
+
+## Acceptance Criteria Verification
+
+### M27-AC1: Recording and restoring resident models
+Test location: mobile/src/ui/modeFlipRestore.test.ts:67-95
+
+Tests:
+1. Line 67-77: "M27-AC1: records the resident model on entering coding, swaps it back, no load on entry"
+   - Assertions: line 69 checks outcome is "entered_coding", line 70 verifies record saved correctly, line 71 verifies loads array is empty (no load on entry), line 74 verifies restore outcome is "restored" with correct model, line 75 verifies single load call made, line 76 verifies mode is chat
+
+2. Line 79-87: "M27-AC1: records 'none' and a coding-list resident model"
+   - Assertions: line 82 verifies "none" recorded when resident is null, line 85 verifies coding-list model recorded, line 86 verifies no load calls
+
+3. Line 89-95: "M27-AC1: recorded model already resident loads nothing"
+   - Assertions: line 92 verifies outcome is "already_resident", line 93 verifies zero load calls, line 94 verifies chat mode entered
+
+### M27-AC2: Handling missing/uninstalled models
+Test location: mobile/src/ui/modeFlipRestore.test.ts:97-129
+
+Tests:
+1. Line 97-106: "M27-AC2: nothing recorded leaves the resident model as is"
+   - Assertions: line 101 outcome kind is "left_as_is", line 103 message contains "coder stays loaded", line 104 verifies zero load calls, line 105 verifies chat mode
+
+2. Line 108-117: "M27-AC2: recorded 'none' leaves the resident model as is"
+   - Assertions: line 113 outcome kind is "left_as_is", line 114 message contains "coder stays loaded", line 115 verifies zero load calls, line 116 verifies chat mode
+
+3. Line 119-129: "M27-AC2: recorded model no longer installed leaves the resident model as is"
+   - Assertions: line 124 outcome kind is "left_as_is", line 125 message contains "no longer installed", line 126 message contains model name, line 127 verifies zero load calls, line 128 verifies chat mode
+
+### M27-AC3: Confirmation handling and error recovery
+Test location: mobile/src/ui/modeFlipRestore.test.ts:131-185
+
+Tests:
+1. Line 131-147: "M27-AC3: declined FR6 confirmation keeps coding mode, even after a restart"
+   - Assertions: line 140 outcome is "cancelled", line 141 verifies confirm callback was called with FR6 reasons and resident model, line 142 verifies load was called once with confirm=false (stopped before second call), line 143 verifies mode stays "coding", line 145-146 verifies restart still shows "coding" mode and record is persisted
+
+2. Line 149-159: "M27-AC3: confirmed FR6 warning retries with confirm and restores"
+   - Assertions: line 157 outcome is "restored", line 158 verifies two load calls made (first with confirm=false, then confirm=true)
+
+3. Line 161-172: "M27-AC3: a load that fails to start still enters chat with the failure message"
+   - Assertions: line 168 outcome is "swap_failed", line 170 verifies message is non-empty (contains describeError output), line 171 verifies chat mode entered
+
+4. Line 174-185: "M27-AC3: a load that ends with a failed operation still enters chat with the failure message"
+   - Assertions: line 181 outcome is "swap_failed", line 183 verifies load was called once, line 184 verifies chat mode entered
+
+### M27-AC4 (part): Entering coding makes no load or unload calls
+Test location: mobile/src/ui/modeFlipRestore.test.ts:67-192
+
+Primary test:
+- Line 187-192: "M27-AC4: entering coding mode makes no load call even when state cannot be read"
+  - Assertions: line 189 outcome is "entered_coding", line 190 verifies loads array is empty, line 191 verifies record saved as null
+
+Supplementary tests (also verify no loads on entry):
+- Line 67-77: line 71 verifies loads is empty on enter coding
+- Line 79-87: line 86 verifies loads is empty on enter coding
+
+## No Tests Weakened
+Git diff shows appMode.test.ts was extended only with new test describe block "chat model record" (lines 25-48). All three original tests in "appMode store" describe block (lines 6-22) remain unchanged. No existing tests were deleted, modified, or weakened.
+
