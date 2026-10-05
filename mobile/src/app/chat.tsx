@@ -42,7 +42,7 @@ import {
   Switch,
   Linking,
 } from "react-native";
-import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
+import { useFocusEffect, useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
 import { MarkdownText } from "@/ui/MarkdownText";
 import { SourceList } from "@/ui/SourceList";
 import { getToken } from "@/api/secureStoreToken";
@@ -69,6 +69,7 @@ import { deepResearchAction } from "@/ui/deepResearch";
 import type { DeepResearchStateInput } from "@/ui/deepResearch";
 import { showsDeepResearch, showsWebSwitch } from "@/ui/codingChat";
 import { codingSendGate } from "@/ui/codingSendGate";
+import { leavesChatForOtherMode } from "@/ui/modeSwitchTap";
 import { useAppMode } from "@/ui/useAppMode";
 import { conversationMode, createConversationStore } from "@/store/conversationStore";
 import type { Conversation } from "@/store/conversationStore";
@@ -218,9 +219,14 @@ export default function ChatScreen() {
   // flight is not tied to this screen, so leaving here does not stop it.
   const belongsToOtherMode =
     !!conversation && conversationMode(conversation) !== mode;
+  // Only while focused: a chat sitting under another screen must not navigate
+  // when the mode flips (the switch does that navigation, FR55).
+  const focused = useIsFocused();
   useEffect(() => {
-    if (belongsToOtherMode) router.replace("/conversations");
-  }, [belongsToOtherMode, router]);
+    if (leavesChatForOtherMode({ belongsToOtherMode, focused })) {
+      router.replace("/conversations");
+    }
+  }, [belongsToOtherMode, focused, router]);
 
   const deepResearch = showsDeepResearch(conversation)
     ? deepResearchAction(

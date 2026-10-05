@@ -21,7 +21,7 @@ import {
 } from "@/ui/appMode";
 import { buildConfirmationWarning } from "@/ui/confirmation";
 import { createModeFlipRestore } from "@/ui/modeFlipRestore";
-import { flipOutcomeMessage } from "@/ui/modeSwitchOutcome";
+import { tapModeSwitch } from "@/ui/modeSwitchTap";
 
 export const appModeController = createAppModeController(
   createAppModeStore(asyncStoragePort)
@@ -77,7 +77,7 @@ export function ModeSwitch({
     };
   }, [onPoll]);
 
-  const handleFlip = useCallback(async () => {
+  const handleTap = useCallback(async (target: AppMode) => {
     if (flippingRef.current) return;
     flippingRef.current = true;
     setIsFlipping(true);
@@ -88,8 +88,10 @@ export function ModeSwitch({
         return;
       }
       flipClient.setToken(token);
-      const message = flipOutcomeMessage(await modeFlipRestore.flip());
-      if (message !== null) Alert.alert(message);
+      const result = await tapModeSwitch(appModeController, modeFlipRestore, target);
+      if (!result.flipped) return;
+      if (result.message !== null) Alert.alert(result.message);
+      if (result.destination !== null) router.dismissTo(result.destination);
     } catch (error) {
       if (error instanceof UnauthorizedError) {
         Alert.alert(
@@ -118,7 +120,7 @@ export function ModeSwitch({
             key={option.value}
             style={[styles.segment, selected && styles.segmentSelected]}
             onPress={() => {
-              if (!selected) handleFlip();
+              if (!selected) handleTap(option.value);
             }}
             disabled={isFlipping}
             accessibilityRole="button"
