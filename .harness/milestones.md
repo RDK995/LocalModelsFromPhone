@@ -595,7 +595,7 @@ Cycle 1: PASS — reviewer tier Mid (sonnet; review floor, all tasks Cheap), dif
 
 ## M25 — In coding mode the phone lists only the Mac's coding models, suggested first, and loads the one the owner taps
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -609,14 +609,14 @@ C1, C2, C3, C4, C5
 
 ### As-Built
 
-Pending.
+`.harness/as-built/M25.md` — RECORDED - 16 of 18 files attributed; components C1, C3, C4, NEW-codingModels; 4 edges; 3 claim mismatches (C2, C5 claimed but no changes observed; NEW-codingModels observed but not claimed)
 
 ### Acceptance Criteria
 
-- [ ] **M25-AC1**: Server tests through GET /v1/state with a faked Ollama and a coding-model config file: each installed model is reported with whether it is on the configured coding list and whether it is the suggested one; with the default config (`qwen3-coder:30b` suggested, `devstral:24b`) exactly those two installed models are marked as coding models and only `qwen3-coder:30b` as suggested; a listed name that is not installed is not reported; a different config file changes the marking with no app change; models not on the list are reported as before.
-- [ ] **M25-AC2**: App tests: the mode control flips the app between chat mode and coding mode; the chosen mode is stored on the phone and restored after an app restart (state reloaded from storage); flipping either way by itself sends no load, unload or swap request.
-- [ ] **M25-AC3**: App tests against faked GET /v1/state responses: coding mode lists only installed models the server marks as coding models, the suggested one first and labelled "suggested"; with none marked it says no coding model is installed and lists nothing; tapping one loads it through the existing load flow, including FR6's busy confirmation; the chat-mode model list still shows every installed model.
-- [ ] **M25-AC4**: Server test: the server's route table (method and path) is exactly the routes it served before coding mode (/v1/icon, /v1/state, /v1/models/load, /v1/models/unload, /v1/chat, /v1/generations/{id}/events, /v1/generations/{id}/cancel), so no route reads, writes or lists project files or runs commands (FR53); all existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
+- [x] **M25-AC1**: Server tests through GET /v1/state with a faked Ollama and a coding-model config file: each installed model is reported with whether it is on the configured coding list and whether it is the suggested one; with the default config (`qwen3-coder:30b` suggested, `devstral:24b`) exactly those two installed models are marked as coding models and only `qwen3-coder:30b` as suggested; a listed name that is not installed is not reported; a different config file changes the marking with no app change; models not on the list are reported as before.
+- [x] **M25-AC2**: App tests: the mode control flips the app between chat mode and coding mode; the chosen mode is stored on the phone and restored after an app restart (state reloaded from storage); flipping either way by itself sends no load, unload or swap request.
+- [x] **M25-AC3**: App tests against faked GET /v1/state responses: coding mode lists only installed models the server marks as coding models, the suggested one first and labelled "suggested"; with none marked it says no coding model is installed and lists nothing; tapping one loads it through the existing load flow, including FR6's busy confirmation; the chat-mode model list still shows every installed model.
+- [x] **M25-AC4**: Server test: the server's route table (method and path) is exactly the routes it served before coding mode (/v1/icon, /v1/state, /v1/models/load, /v1/models/unload, /v1/chat, /v1/generations/{id}/events, /v1/generations/{id}/cancel), so no route reads, writes or lists project files or runs commands (FR53); all existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
 
 ### Plan
 
@@ -646,7 +646,7 @@ Architecture deviation recorded: D-M25-1 (Material: no) in `.harness/architectur
 
 ### Review
 
-Pending.
+Cycle 1: PASS (tier Mid, model sonnet, reason MID_ROUTED_TASK_IN_DIFF; diff 8672f09..0d2329a; full milestone scope). Per-criterion: M25-AC1..AC4 all PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran validation at 0d2329a: server 490 pass, mobile 528 pass, both typechecks exit 0 — .harness/evidence/M25-review.log. No report written (PASS).
 
 ### Review Cycles
 

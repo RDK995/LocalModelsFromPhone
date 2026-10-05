@@ -14485,19 +14485,19 @@
         "FR53"
       ],
       "traces": "AC38 (FR49, FR50, FR53 parts: mode survives an app restart; the server marks exactly the installed models on the configured list as coding models, suggested flag on `qwen3-coder:30b`, listed names not installed omitted; coding mode lists only those, suggested first; no new server route touches files or runs commands; all existing tests pass), FR1 (chat-mode list unchanged), FR3/FR4/FR6 (load rules)",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "8672f0927456371d54e79039b18e492ebd2fa130 on m25-coding-model-list",
       "as_built": {
-        "artifact": null,
-        "result": "PENDING"
+        "artifact": ".harness/as-built/M25.md",
+        "result": "RECORDED - 16 of 18 files attributed; components C1, C3, C4, NEW-codingModels; 4 edges; 3 claim mismatches (C2, C5 claimed but no changes observed; NEW-codingModels observed but not claimed)"
       },
       "criteria": [
         {
           "id": "M25-AC1",
           "text": "Server tests through GET /v1/state with a faked Ollama and a coding-model config file: each installed model is reported with whether it is on the configured coding list and whether it is the suggested one; with the default config (`qwen3-coder:30b` suggested, `devstral:24b`) exactly those two installed models are marked as coding models and only `qwen3-coder:30b` as suggested; a listed name that is not installed is not reported; a different config file changes the marking with no app change; models not on the list are reported as before.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/codingModels.test.ts:56-66 default config marks qwen3-coder:30b [coding, suggested], devstral:24b [coding], other-model neither; :68-71 listed-not-installed not reported; :73-80 config via createServer; :82-96 config read from a file; server/src/codingModels.test.ts:12-61 parse/read unit tests (missing file -> defaults, invalid -> throws) - .harness/evidence/M25-T1-verifier.log (commit 0a5df99)"
           ]
@@ -14505,7 +14505,7 @@
         {
           "id": "M25-AC2",
           "text": "App tests: the mode control flips the app between chat mode and coding mode; the chosen mode is stored on the phone and restored after an app restart (state reloaded from storage); flipping either way by itself sends no load, unload or swap request.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "mobile/src/ui/appMode.test.ts:7-25 flips chat->coding->chat; :27-35 restored after restart (fresh store over same memory storage); mobile/src/store/appMode.test.ts:6-14 default chat for empty/garbage; mobile/src/ui/appMode.test.ts:48-66 no server call (structural: controller takes no client) - .harness/evidence/M25-T3-verifier.log (commit 113c2f8)"
           ]
@@ -14513,7 +14513,7 @@
         {
           "id": "M25-AC3",
           "text": "App tests against faked GET /v1/state responses: coding mode lists only installed models the server marks as coding models, the suggested one first and labelled \"suggested\"; with none marked it says no coding model is installed and lists nothing; tapping one loads it through the existing load flow, including FR6's busy confirmation; the chat-mode model list still shows every installed model.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "mobile/src/ui/codingModelList.test.ts:36-41 coding-only, suggested first (third in server order) and isSuggested; :43-47 none marked -> empty message, no rows; :49-58 chat view lists all four installed models; :61-88 tapped coding row via loadModelRow: ConfirmationRequiredError -> confirm asked -> start(true) with that name - .harness/evidence/M25-T4-verifier.log (commit 4934433)"
           ]
@@ -14521,7 +14521,7 @@
         {
           "id": "M25-AC4",
           "text": "Server test: the server's route table (method and path) is exactly the routes it served before coding mode (/v1/icon, /v1/state, /v1/models/load, /v1/models/unload, /v1/chat, /v1/generations/{id}/events, /v1/generations/{id}/cancel), so no route reads, writes or lists project files or runs commands (FR53); all existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/routeTable.test.ts:52-79 exact seven-route table via buildRoutes; :81-117 GET /v1/files and POST /v1/exec 404 with valid token; server 490 pass + typecheck exit 0 (.harness/evidence/M25-T2-verifier.log, commit d51ce07); mobile 528 pass + typecheck exit 0 (.harness/evidence/M25-T4-verifier.log) - reviewer to re-run both milestone commands"
           ]
@@ -14660,7 +14660,22 @@
       "planning_notes": [
         "Shape/size check 2026-10-05 (generation): 4 criteria; real entry points GET /v1/state (server tests) and the app's mode control and coding model list (app tests, as M18). One signal SUBSYSTEMS_GT_3, seam check recorded in the outcome. Reconnaissance: GET /v1/state already reports installed/resident models (C4/C5, server/src/http/server.ts, server/src/models/manager.ts); existing Mac-side settings are read in server/src/index.ts (e.g. PHONE_MODELS_RESEARCH_MODEL); conversations and settings live on the phone (C3, mobile/src/store/). The requirements fix the coding list as a Mac-side config file read by the server; its path and format are an implementation choice for the plan. qwen3-coder:30b and devstral:24b are installed on the Mac (ollama list, 2026-10-05).",
         "Implementation-phase size/shape check 2026-10-05: 4 criteria (run); real entry points GET /v1/state and the app mode control/model list; one signal SUBSYSTEMS_GT_3 already seam-checked at generation; not split. milestones.md 846 lines: every settled milestone except M24 (most recently settled, protected) is already archived; M5a BLOCKED; nothing further archivable."
-      ]
+      ],
+      "review": {
+        "cycle": 1,
+        "verdict": "PASS",
+        "tier": "Mid",
+        "model": "sonnet",
+        "reason_code": "MID_ROUTED_TASK_IN_DIFF",
+        "diff": "8672f09..0d2329a",
+        "scope": "full milestone",
+        "findings": {
+          "BLOCKER": 0,
+          "IMPORTANT": 0,
+          "OPTIONAL": 0
+        },
+        "evidence": ".harness/evidence/M25-review.log"
+      }
     },
     "M26": {
       "id": "M26",
