@@ -85,6 +85,12 @@ this project, with coding done by OpenCode on local models. Stage one adds only 
 existing chat mode (chat and deep research) and a new coding mode where the owner picks a coding
 model and chats with it. Nothing in stage one reads or changes code, runs commands or uses OpenCode.
 
+**Coding mode follow-up (FR54–FR56, added 2026-10-05):** during the M28 phone proof the owner found
+that after flipping to Coding, every screen opened afterwards showed Chat, and tapping the switch on
+it flipped the app back (diagnosis: `.harness/evidence/M28-T3-diagnosis.md`). The owner also wants
+coding mode to look unmistakably different — a "modern terminal" look chosen from mockups — and each
+coding conversation marked.
+
 ## Functional Requirements
 
 - [FR1] **Model list.** The app lists every model installed in Ollama (`GET /api/tags`) by its
@@ -454,6 +460,21 @@ model and chats with it. Nothing in stage one reads or changes code, runs comman
   chat mode and shows FR3's failure.
 - [FR53] **Stage-one boundary.** Coding mode in stage one does not read, write or list project
   files, run commands, create branches, or start OpenCode, and the server gains no route that does.
+- [FR54] **The switch always shows the current mode.** Every screen's Chat | Coding control shows
+  the mode the app is actually in, including screens opened (or reopened) after a flip; it never
+  shows the mode the app started in once that has changed. Tapping the side that is not shown flips
+  the mode; nothing flips the mode without the owner tapping it. FR49's restore-on-reopen is
+  unchanged.
+- [FR55] **A flip lands on that mode's conversation list.** A completed flip opens the conversation
+  list of the mode just entered (FR51). If the FR52 flip-back is cancelled at FR6's warning, the
+  app stays in coding mode on the screen it was on.
+- [FR56] **Coding mode has a terminal look.** While in coding mode every screen (models,
+  conversations, chat, settings) uses the "modern terminal" look: near-black background, the
+  phone's built-in monospace font, green / blue / yellow / red highlights, as in variation 3 of
+  `.harness/design/coding-mode-terminal-mockups.html`. Flipping to chat mode restores today's look
+  exactly; chat mode's appearance does not change. The coding conversation list shows a banner
+  "CODING MODE · <resident model>" (or that no coding model is loaded), and each coding conversation
+  carries a "code" tag. Chat and coding conversation lists stay separate (FR51).
 
 ## Acceptance Criteria
 
@@ -650,6 +671,17 @@ All proven against the live Mac Studio and Ollama, not mocks.
     `GET /api/ps`; hold a two-message coding chat whose second reply uses the first message; flip
     back and `GET /api/ps` shows the earlier chat model again; the chat-mode conversation list is
     unchanged and contains no coding chat. Screenshots and the `/api/ps` output are kept as evidence.
+    (Amended 2026-10-05, FR54–FR56:) also, after flipping to coding mode the app is on the coding
+    conversation list in the terminal look with the FR56 banner; returning to the models screen
+    shows Coding selected; each coding conversation shows the "code" tag; after flipping back the
+    app is on the chat conversation list in today's look.
+40. **AC40** — Automated tests prove FR54–FR56: after a flip, a screen opened or reopened afterwards
+    shows the new mode (the M28 reproduction: start in chat, flip to coding, reopen a screen, expect
+    coding), and tapping the shown mode does not flip; a completed flip navigates to the entered
+    mode's conversation list, and a cancelled flip-back stays in coding mode without navigating;
+    screens take the terminal look's colours and font in coding mode and today's in chat mode; the
+    coding list shows the banner (with the resident model, or "no coding model loaded") and tags
+    each conversation "code", and the chat list shows neither. All existing tests pass.
 
 ## Constraints
 
@@ -724,6 +756,8 @@ All proven against the live Mac Studio and Ollama, not mocks.
   code or run commands; OpenCode (not installed on the Mac as of 2026-10-05); choosing project
   folders; working on a separate git branch; the plan → build → review flow; web search or deep
   research in coding chats; choosing the suggested coding model from the app.
+- For FR54–FR56: a setting to choose between looks; any change to chat mode's appearance; a single
+  combined conversation list; custom fonts.
 
 ## Edge Cases
 
@@ -816,6 +850,11 @@ All proven against the live Mac Studio and Ollama, not mocks.
 - A model outside the coding list is loaded from elsewhere in coding mode: coding chats cannot send
   until a coding model is loaded (FR51).
 - Flip back with a coding reply streaming: FR6's warning applies to the swap-back (FR52).
+- Flip to coding, then open the models screen, settings or another screen: each shows Coding
+  (FR54).
+- Flip while a chat is open: the app goes to the new mode's conversation list; a streaming reply
+  keeps streaming in its own conversation (FR49, FR55).
+- Coding mode with no coding model resident: the banner says no coding model is loaded (FR56).
 
 ## Decisions / Clarifications
 
@@ -1032,6 +1071,17 @@ All proven against the live Mac Studio and Ollama, not mocks.
   config of `qwen3-coder:30b` and `devstral:24b`; no web search or deep research in coding chats;
   flip-back with nothing recorded or the model gone leaves the resident model and says so; the mode
   is remembered across app restarts.
+- **Fix the switch before the phone proof** (human, 2026-10-05): FR54, found in M28 (AC39 step 2
+  failed). Chosen over leaving it; the M28 phone proof is redone from the start after the fix,
+  asking before restarting com.harness.server.
+- **Land on the conversation list after a flip** (human, 2026-10-05): FR55. The owner first chose
+  staying on the models screen, then changed to the conversation list with a clear coding marker.
+- **Separate lists, marked** (human, 2026-10-05): FR56. Chosen over one combined list with coding
+  conversations tagged.
+- **Modern terminal look** (human, 2026-10-05): FR56. Chosen from mockups (published privately at
+  https://claude.ai/artifact/5uArJSSHffoiBovzt6roEd; copy at
+  `.harness/design/coding-mode-terminal-mockups.html`, variation 3) over green-screen, amber-screen
+  and boxed-text-app terminal styles, and earlier over neon-dark and subtle-dark looks.
 
 ## Open Questions
 
