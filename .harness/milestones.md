@@ -624,7 +624,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason MID_ROUTED_TASK_IN_DIFF; diff 2f67
 
 ## M27 — Flipping back to chat mode brings back the chat model that was loaded before
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -638,14 +638,14 @@ C1, C2, C3
 
 ### As-Built
 
-Pending.
+`.harness/as-built/M27.md` — RECORDED - 8 of 8 files attributed; components C1, C3; 2 edges; 1 claim mismatch: C2 claimed but not observed in diff
 
 ### Acceptance Criteria
 
-- [ ] **M27-AC1**: App tests against a faked server: flipping into coding mode records the resident model, or that none was, including when the resident model is already on the coding list; flipping back, when the recorded model is still installed and not resident, swaps it back in through the existing load flow and enters chat mode; when the recorded model is already resident, flipping back loads nothing.
-- [ ] **M27-AC2**: App tests: when nothing was recorded, or the recorded model is no longer installed, flipping back enters chat mode, sends no load or unload request and tells the owner it left the resident model as it is.
-- [ ] **M27-AC3**: App tests: when the swap-back needs FR6's warning (e.g. a coding reply is streaming), the warning is shown; cancelling it cancels the flip, the app stays in coding mode and no model changes; a swap-back that fails still enters chat mode and shows FR3's failure message.
-- [ ] **M27-AC4**: Flipping into coding mode still loads nothing, and all existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
+- [x] **M27-AC1**: App tests against a faked server: flipping into coding mode records the resident model, or that none was, including when the resident model is already on the coding list; flipping back, when the recorded model is still installed and not resident, swaps it back in through the existing load flow and enters chat mode; when the recorded model is already resident, flipping back loads nothing.
+- [x] **M27-AC2**: App tests: when nothing was recorded, or the recorded model is no longer installed, flipping back enters chat mode, sends no load or unload request and tells the owner it left the resident model as it is.
+- [x] **M27-AC3**: App tests: when the swap-back needs FR6's warning (e.g. a coding reply is streaming), the warning is shown; cancelling it cancels the flip, the app stays in coding mode and no model changes; a swap-back that fails still enters chat mode and shows FR3's failure message.
+- [x] **M27-AC4**: Flipping into coding mode still loads nothing, and all existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
 
 ### Plan
 
@@ -675,7 +675,7 @@ Per criterion:
 
 ### Review
 
-Pending.
+Cycle 1: PASS (tier Mid, model sonnet, reason MID_ROUTED_TASK_IN_DIFF; diff 38455e0..0820ff8; full milestone scope). Per-criterion: M27-AC1..AC4 all PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran validation at 0820ff8: server 490 pass, mobile 569 pass, both typechecks exit 0 — .harness/evidence/M27-review.log. No report written (PASS).
 
 ### Review Cycles
 

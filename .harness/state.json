@@ -14866,19 +14866,19 @@
         "FR52"
       ],
       "traces": "AC38 (FR52 part: flip-back swaps to the recorded model, does nothing and says so when none was recorded or it is no longer installed, stays in coding mode when the FR6 warning is cancelled; all existing tests pass), FR3 (swap and its failure), FR6 (warning)",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "38455e01570d9db6748561ab7c3574394ff3f77c on m27-flip-back-restores-chat-model",
       "as_built": {
-        "artifact": null,
-        "result": "PENDING"
+        "artifact": ".harness/as-built/M27.md",
+        "result": "RECORDED - 8 of 8 files attributed; components C1, C3; 2 edges; 1 claim mismatch: C2 claimed but not observed in diff"
       },
       "criteria": [
         {
           "id": "M27-AC1",
           "text": "App tests against a faked server: flipping into coding mode records the resident model, or that none was, including when the resident model is already on the coding list; flipping back, when the recorded model is still installed and not resident, swaps it back in through the existing load flow and enters chat mode; when the recorded model is already resident, flipping back loads nothing.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "mobile/src/ui/modeFlipRestore.test.ts:67-77 records resident on entering coding, no load on entry, flip back swaps the recorded model in via loadModelRow (loads [[llama3,false]]) and enters chat; :79-87 records 'none' and a coding-list resident; :89-95 recorded already resident -> already_resident, zero loads, chat; wired to the Chat | Coding switch mobile/src/ui/useAppMode.tsx:81-93 (.harness/evidence/M27-T1-verifier.log, M27-T2-verifier.log)"
           ]
@@ -14886,7 +14886,7 @@
         {
           "id": "M27-AC2",
           "text": "App tests: when nothing was recorded, or the recorded model is no longer installed, flipping back enters chat mode, sends no load or unload request and tells the owner it left the resident model as it is.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "mobile/src/ui/modeFlipRestore.test.ts:97-106 nothing recorded, :108-117 'none' recorded, :119-129 recorded model no longer installed -> left_as_is, zero load calls (the flipper has no unload dependency), chat mode, message says the resident model stays loaded / earlier model no longer installed; message shown via flipOutcomeMessage (mobile/src/ui/modeSwitchOutcome.test.ts) as an Alert in useAppMode.tsx (.harness/evidence/M27-T1-verifier.log, M27-T2-verifier.log)"
           ]
@@ -14894,7 +14894,7 @@
         {
           "id": "M27-AC3",
           "text": "App tests: when the swap-back needs FR6's warning (e.g. a coding reply is streaming), the warning is shown; cancelling it cancels the flip, the app stays in coding mode and no model changes; a swap-back that fails still enters chat mode and shows FR3's failure message.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "mobile/src/ui/modeFlipRestore.test.ts:131-147 confirmation_required(reply_in_progress) -> confirm called with reasons and resident; declining -> cancelled, single load attempt, mode stays coding incl. after restart; :149-159 confirming retries with confirm=true and restores; :161-172 load start throws -> swap_failed with exactly describeError(..., 'llama3'), chat mode; :174-186 load ends with failed operation -> swap_failed with exactly describeOperationFailure(op), chat mode; screen: useAppMode.tsx:38-44 FR6 Alert with Cancel (.harness/evidence/M27-T1-verifier.log, M27-T1b-verifier.log, M27-T2-verifier.log)"
           ]
@@ -14902,7 +14902,7 @@
         {
           "id": "M27-AC4",
           "text": "Flipping into coding mode still loads nothing, and all existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "mobile/src/ui/modeFlipRestore.test.ts:187-192 entering coding makes no load call even when state cannot be read (behavioural spy; also :71, :86); mobile bun test 569 pass 0 fail + tsc exit 0 (.harness/evidence/M27-T2-verifier.log). Server unchanged on this branch (no server/ or shared/ file in the diff); full server+mobile validation is the reviewer's run below."
           ]
@@ -15003,7 +15003,24 @@
           "status": "ACCEPTED"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "MID_ROUTED_TASK_IN_DIFF",
+          "diff_range": "38455e0..0820ff8",
+          "scope": "full milestone",
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 0
+          },
+          "validation": ".harness/evidence/M27-review.log",
+          "report": null
+        }
+      ],
       "findings": [],
       "validation": [
         "cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test && bun run typecheck",
