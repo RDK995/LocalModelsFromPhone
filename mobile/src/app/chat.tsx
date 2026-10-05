@@ -67,6 +67,7 @@ import { webSwitchDisplayValue, webSwitchState } from "@/ui/webSwitch";
 import type { WebSwitchState } from "@/ui/webSwitch";
 import { deepResearchAction } from "@/ui/deepResearch";
 import type { DeepResearchStateInput } from "@/ui/deepResearch";
+import { showsDeepResearch, showsWebSwitch } from "@/ui/codingChat";
 import { useAppMode } from "@/ui/useAppMode";
 import { conversationMode, createConversationStore } from "@/store/conversationStore";
 import type { Conversation } from "@/store/conversationStore";
@@ -213,10 +214,12 @@ export default function ChatScreen() {
     if (belongsToOtherMode) router.replace("/conversations");
   }, [belongsToOtherMode, router]);
 
-  const deepResearch = deepResearchAction(
-    webSwitchDisplayValue(conversation?.web_search, webState),
-    deepResearchState
-  );
+  const deepResearch = showsDeepResearch(conversation)
+    ? deepResearchAction(
+        webSwitchDisplayValue(conversation?.web_search, webState),
+        deepResearchState
+      )
+    : { visible: false, enabled: false, explanation: null };
 
   const handleSendMessage = async (options?: { deepResearch: boolean }) => {
     if (!inputText.trim() || isLoading || !id) {
@@ -365,6 +368,7 @@ export default function ChatScreen() {
           </View>
         ) : (
           <>
+            {showsWebSwitch(conversation) && (
             <View style={styles.webSwitchContainer}>
               <View style={styles.webSwitchRow}>
                 <Text style={styles.webSwitchLabel}>Web search</Text>
@@ -380,6 +384,7 @@ export default function ChatScreen() {
                 </Text>
               )}
             </View>
+            )}
 
             <ScrollView
               ref={scrollViewRef}

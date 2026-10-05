@@ -546,52 +546,7 @@ After the owner agrees to com.harness.server being restarted onto the M22-M23 co
 
 Owns: none owned. Traces to: AC37, AC29 (pass bar).
 
-### Architecture
-
-C4, C6, C7, C11, C12, C13
-
-### As-Built
-
-`.harness/as-built/M24.md` — RECORDED - 3 of 5 files attributed; components C4, C6, C13, NEW-evaluation-tool; 4 edges; 4 claim mismatches (C7, C11, C12 claimed but not directly touched; NEW-evaluation-tool observed but not claimed)
-
-### Acceptance Criteria
-
-- [x] **M24-AC1**: Before any restart, the owner is asked and agrees to com.harness.server being restarted onto the M22-M23 code (their answer recorded verbatim in Evidence); a read-only readiness check then shows the server and search service running committed code at or after M23's last commit and `qwen3.5:35b-a3b` resident.
-- [x] **M24-AC2**: Live on the Mac through the server API: "What was the cause of World War Two from German perspective" and the four AC29 questions (Raft vs Paxos, LFP vs NMC, WebAssembly components, the 2026-10-02 heat-pump question) are each run once, one at a time; every run ends within the budget plus a small margin with status `complete` or `partial`, at least 3 distinct cited read pages and no citation number that fails to resolve to a saved source (`server/scripts/ac29-live-run.ts --check-only` exit 0 per run).
-- [x] **M24-AC3**: For each of the five runs, no saved source is a page the FR47 check classes as unreadable (checked by applying that check to each saved source's stored text), and the run's notes kept, notes dropped and drop reasons from its FR41 log are recorded in evidence. A run that misses any bar is recorded and brought to the owner, not re-run until it passes.
-
-### Plan
-`.harness/plans/M24.md` — AGREED
-
-### Baseline
-
-1bc598b1e2754d13e1e6e42b06cbbfa24f9e7ba8 on m24-live-wwii-proof
-
-### Evidence
-
-- M24-AC1 Owner permission, asked and answered 2026-10-05 in this session, before any restart. Question asked: "The last two fixes (skipping bot-check pages as sources, and keeping notes whose quotes differ only in small ways like curly quotes) are built, but the always-on server on your Mac is still running the old code. To test them for real, I need to restart the server and the search service so they pick up the new code. While they restart (a minute or so), the phone app won't be able to reach the Mac, and any reply in progress would be cut off. After that, I'll run your World War Two question plus the four usual test questions, one at a time — roughly 4 minutes each, about 20 minutes total. OK to restart?" Owner's answer: "Yes, restart now" Authorises restarting com.harness.server and com.harness.search once for M24; covers nothing else.
-- M24-T1 ac29-live-run.ts gains ww2 question, selectNoteDroppedLines, notes_dropped/drop_reasons/note_drop_lines, checkSavedSources (classifyPage), live source re-read to <base>-sources-text.json, sources_check/ac37_pass, --check-only --sources-text — Cheap, attempt 1, PASS; verifier PASS (packet Tests exit 0: ac29 24 pass, full suite 477 pass, typecheck clean, M21-T6 q1/q2/q3/heat --check-only exit 0; files within allowed; tests weakened NO) — .harness/evidence/M24-T1-verifier.log.
-- M24-T2 restart + read-only readiness (M24-AC1) — Cheap, attempt 1, PASS; verifier PASS (read-only re-check). Kickstarted once each under the owner's recorded yes: com.harness.search 61417->76643, com.harness.server 71661->76646, both started Mon 5 Oct 10:06:38 2026 (local, +01:00), after last server/ (excl. scripts) commit 8d6e9a8 2026-10-05T07:58:21+01:00, search/ 46ead91 2026-10-04T21:47:56+01:00, shared/ 5e38195 2026-10-04T21:38:07+01:00; M23 last commit 1bc598b ancestor of HEAD (exit 0); git status -- server search shared mobile empty; health 7789=401, 7790=404; ollama ps: qwen3.5:35b-a3b 100% GPU Forever; ops/scripts/boot-readiness-check.sh exit 0 'PASS: ALL CHECKS PASSED' — .harness/evidence/M24-T2-readiness.log, .harness/evidence/M24-T2-verifier.log.
-- M24-T3 ww2 (M24-AC2, M24-AC3) — Cheap, attempt 1, PASS; verifier PASS (--check-only exit 0 reproduces values). generation 5898f9f5-eb0b-45e7-aa91-ed7372053176, 2026-10-05T09:10:53Z-09:14:10Z, final_status complete, total_wall_s 196.567 / limit 540, distinct_pages_read 6, cited_read_pages 4, unresolved_citations [], notes_kept 14, notes_dropped 8, drop_reasons {"quote_not_found": 8}, sources_check 6 checked / 0 unreadable / 0 unchecked, pass true, ac37_pass true — .harness/evidence/M24-T3-ww2-result.json, -run.log, -verifier.log.
-- M24-T3 q1 (M24-AC2, M24-AC3) — Cheap, attempt 1, PASS; verifier PASS (--check-only exit 0 reproduces values). generation af0d2484-3ca5-47ce-b650-e9a0f7328e64, 2026-10-05T09:16:11Z-09:19:48Z, final_status complete, total_wall_s 216.395 / limit 540, distinct_pages_read 5, cited_read_pages 5, unresolved_citations [], notes_kept 19, notes_dropped 8, drop_reasons {"quote_not_found": 8}, sources_check 5 checked / 0 unreadable / 0 unchecked, pass true, ac37_pass true — .harness/evidence/M24-T3-q1-result.json, -run.log, -verifier.log (worker log renamed from M24-T3-worker.log to M24-T3-q1-worker.log by the orchestrator).
-- M24-T3 q2 (M24-AC2, M24-AC3) — Cheap, attempt 1, PASS; verifier PASS (--check-only exit 0 reproduces values). generation df6d81e6-f6be-4278-8a3e-29d17472016f, 2026-10-05T09:21:55Z-09:25:14Z, final_status complete, total_wall_s 199.561 / limit 540, distinct_pages_read 6, cited_read_pages 3, unresolved_citations [], notes_kept 12, notes_dropped 13, drop_reasons {"quote_not_found": 13}, sources_check 6 checked / 0 unreadable / 0 unchecked, pass true, ac37_pass true — .harness/evidence/M24-T3-q2-result.json, -run.log, -check.log, -verifier.log.
-- M24-T3 q3 (M24-AC2, M24-AC3) — Cheap, attempt 1, PASS; verifier PASS (--check-only exit 0 reproduces values). generation 1dfd519e-5fcc-46fe-82c1-ed65648827eb, 2026-10-05T09:27:13Z-09:30:50Z, final_status complete, total_wall_s 217.097 / limit 540, distinct_pages_read 6, cited_read_pages 5, unresolved_citations [], notes_kept 17, notes_dropped 13, drop_reasons {"quote_not_found": 13}, sources_check 6 checked / 0 unreadable / 0 unchecked, pass true, ac37_pass true — .harness/evidence/M24-T3-q3-result.json, -run.log, -worker.log, -verifier.log.
-- M24-T3 heat (M24-AC2, M24-AC3) — Cheap, attempt 1, PASS; verifier PASS (--check-only exit 0 reproduces values; check-only total_wall_s 211.644 vs run 211.649, stream-derived). generation 482abfb6-015c-41f5-aeb5-08fbfcf9a843, 2026-10-05T09:33:34Z-09:37:06Z, final_status complete, total_wall_s 211.649 / limit 540, distinct_pages_read 5, cited_read_pages 4, unresolved_citations [], notes_kept 18, notes_dropped 5, drop_reasons {"quote_not_found": 5}, sources_check 5 checked / 0 unreadable / 0 unchecked, pass true, ac37_pass true — .harness/evidence/M24-T3-heat-result.json, -run.log, -worker.log, -verifier.log.
-- M24-T4 owner reading file (M24-AC2, M24-AC3) — Cheap: attempt 1 INTERRUPTED (worker turn limit, no report; partial file discarded, spends no rung); fresh Cheap worker PASS. Verifier (interrupted at its turn limit, asked to report what it had established): five --check-only exit 0 with table values matching; report text equals stream content for all five runs; source counts, final line and files within allowed confirmed; Tests Weakened NO; verifier Result FAIL on one point only — dropped-note quotes shown with an extra outer pair of quote marks. Orchestrator judgement: not a discrepancy. The fr41 quote values themselves begin and end with a literal " (e.g. ww2 n=4 JSON "quote":"\"Lebensraum was a leading motivation of Nazi Germany to initiate World War II\""), and the summary prints each value verbatim inside its own uniform delimiter pair; accepted. Final line: "All five runs met every bar." — .harness/evidence/M24-T4-summary.md, M24-T4-worker.log, M24-T4-verifier.log.
-
-### Validation
-
-### Review
-
-Cycle 1: PASS — reviewer tier Mid (sonnet; review floor, all tasks Cheap), diff 1bc598b..95f8d34, per-criterion M24-AC1=PASS, M24-AC2=PASS, M24-AC3=PASS; findings 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; no report written. Reviewer re-ran all five --check-only --sources-text checks (exit 0), bun test 477 pass, typecheck clean — .harness/evidence/M24-review.log.
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Placed ahead of M5a (2026-10-04, extension for FR47-FR48): M5a is BLOCKED and parked waiting on the owner's Mac reboot check, and /harness:plan and /harness:implement stop at the first BLOCKED milestone, so new work is built before it, as the human decided for M14, M15 and M19b-M21. M5a stays BLOCKED and parked, its record unchanged, and is picked up after M24.
+Detail: `.harness/archive/M24.md`
 
 ## M25 — In coding mode the phone lists only the Mac's coding models, suggested first, and loads the one the owner taps
 

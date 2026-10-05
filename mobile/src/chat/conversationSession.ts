@@ -36,6 +36,7 @@ import { NO_MODEL_LOADED_MESSAGE, sendMessage } from "./chatController";
 import type { SendMessageCallbacks } from "./chatController";
 import type { APIClient, StreamEvent } from "@/api/client";
 import type { ChatRequest } from "@shared/api";
+import { conversationMode } from "@/store/conversationStore";
 import type { ConversationStore, Message, MessageStatus } from "@/store/conversationStore";
 import { errorLineFor } from "@/ui/errorReply";
 import { applyStreamEvent, initialStreamAccumulator } from "@/ui/streamReducer";
@@ -129,7 +130,10 @@ export async function sendInConversation(
   }
 
   // Read once, here: a switch change during the reply applies from the next prompt (FR18).
-  const webSearch = conversation.web_search === true;
+  // A coding conversation never asks for web search or deep research (FR51),
+  // whatever is stored on it or passed in.
+  const isCoding = conversationMode(conversation) === "coding";
+  const webSearch = !isCoding && conversation.web_search === true;
 
   const history: ChatRequest["messages"] = conversation.messages.map((m) => ({
     role: m.role,
@@ -209,7 +213,7 @@ export async function sendInConversation(
       pendingPersist = pendingPersist.then(() => callbacks.onComplete());
     },
     web: webSearch,
-    ...(options?.deepResearch === true ? { deepResearch: true } : {}),
+    ...(!isCoding && options?.deepResearch === true ? { deepResearch: true } : {}),
     signal: callbacks.signal,
   };
 
