@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M27",
+  "current_milestone": "M28",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -15048,10 +15048,10 @@
       "architecture": "C1, C2, C3, C4, C5, C7, C8, C10, C11",
       "requirements": [],
       "traces": "AC39",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "2636554f014a9bd70453ba0c35dbdbeaefe6707d on m28-coding-mode-live-proof",
       "as_built": {
         "artifact": null,
         "result": "PENDING"
@@ -15060,8 +15060,10 @@
         {
           "id": "M28-AC1",
           "text": "Before any restart, the owner is asked and agrees to com.harness.server being restarted onto the M25-M27 code (their answer recorded verbatim in Evidence); a read-only readiness check then shows the server running committed code at or after M27's last commit, the bundle host serving that same checkout to Expo Go, `qwen3-coder:30b` and `devstral:24b` installed, and a chat model that is not on the coding list resident (`GET /api/ps`).",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "Owner authorisation 2026-10-05 verbatim: \"Yes, go ahead now\" (to \"Can I restart [com.harness.server on the Mac] and run the test now?\"), given before the restart. Readiness after restart: kickstart com.harness.server pid 76646 -> 10529, start 2026-10-05 21:31:37 BST after last non-scripts server/ commit 16:28:40 BST and M27 commit 2636554 19:05:38 BST; git status clean for server/mobile/shared; 8081 listener pid 64430 cwd /Users/ryankenny/Projects/CodingHarnessv2/mobile; ollama list has qwen3-coder:30b and devstral:24b; /api/ps resident qwen3.5:35b-a3b; /v1/state coding=true only on qwen3-coder:30b (suggested) and devstral:24b; boot-readiness-check.sh exit 0; no token in logs (.harness/evidence/M28-T1-readiness.log, .harness/evidence/M28-T1-verifier.log)"
+          ]
         },
         {
           "id": "M28-AC2",
@@ -15076,7 +15078,55 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M28-T1",
+          "title": "restart com.harness.server onto M25-M27 code, then read-only readiness check",
+          "scope": [
+            "M28-AC1"
+          ],
+          "packet": ".harness/tasks/M28-T1.md",
+          "artifact": ".harness/tasks/M28-T1.md",
+          "after": [],
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "one owner-authorised kickstart of an existing LaunchAgent plus read-only checks with an existing script; settled by pid/start times, exit status and /v1/state flags"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M28-T1-verifier.log",
+              "note": "kickstart com.harness.server pid 76646 -> 10529, start 2026-10-05 21:31:37 BST after last non-scripts server/ commit 16:28:40 BST and M27 commit 2636554 19:05:38 BST; git status clean for server/mobile/shared; 8081 listener pid 64430 cwd /Users/ryankenny/Projects/CodingHarnessv2/mobile; ollama list has qwen3-coder:30b and devstral:24b; /api/ps resident qwen3.5:35b-a3b; /v1/state coding=true only on qwen3-coder:30b (suggested) and devstral:24b; boot-readiness-check.sh exit 0; no token in logs"
+            }
+          ]
+        },
+        {
+          "id": "M28-T2",
+          "title": "owner phone steps on the iPhone in Expo Go (AC2, AC3) with agent-side /api/ps captures",
+          "scope": [
+            "M28-AC2",
+            "M28-AC3"
+          ],
+          "packet": null,
+          "artifact": null,
+          "after": [
+            "M28-T1"
+          ],
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "phone steps are the owner's; agent side is read-only /api/ps captures and saving screenshots"
+          },
+          "attempts": []
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
@@ -15087,8 +15137,15 @@
       "ordering_decision": "Placed ahead of M5a (2026-10-05, extension for FR49-FR53): M5a is BLOCKED and parked waiting on the owner's Mac reboot check, and /harness:plan and /harness:implement stop at the first BLOCKED milestone, so new work is built before it, as the human decided for M14, M15, M19b-M21 and M22-M24. M5a stays BLOCKED and parked, its record unchanged, and is picked up after M28.",
       "plan": null,
       "planning_notes": [
-        "Shape/size check 2026-10-05 (generation): 3 criteria; real entry point the app in Expo Go on the owner's iPhone against the live Mac. One signal IMPLEMENTATION_PLUS_LIVE_PROOF. Restarting com.harness.server (and com.harness.search, if needed) is not covered by any standing permission for FR49-FR53 work: the owner must be asked, in plain words, before any restart. The bundle host (C8) serves the working tree (R3), so the milestone branch carrying M25-M27 must be checked out during the phone steps. The phone steps are the owner's; the agent records `GET /api/ps` and keeps screenshots."
-      ]
+        "Shape/size check 2026-10-05 (generation): 3 criteria; real entry point the app in Expo Go on the owner's iPhone against the live Mac. One signal IMPLEMENTATION_PLUS_LIVE_PROOF. Restarting com.harness.server (and com.harness.search, if needed) is not covered by any standing permission for FR49-FR53 work: the owner must be asked, in plain words, before any restart. The bundle host (C8) serves the working tree (R3), so the milestone branch carrying M25-M27 must be checked out during the phone steps. The phone steps are the owner's; the agent records `GET /api/ps` and keeps screenshots.",
+        "Pickup check 2026-10-05 (implementation): 3 criteria (run it); shape OK (real entry point: the app in Expo Go on the owner iPhone against the live Mac); one signal IMPLEMENTATION_PLUS_LIVE_PROOF, seam check: proof only, no production change expected - not split. Archived M26 detail to .harness/archive/M26.md (milestones.md 807 -> 757 lines). ~/.phone-models/coding-models.json absent on the Mac, so the server uses the defaults qwen3-coder:30b (suggested) + devstral:24b; qwen3.5:35b-a3b (not on the coding list) resident at pickup."
+      ],
+      "owner_authorization": {
+        "date": "2026-10-05",
+        "question": "Can I restart [com.harness.server on the Mac] and run the test now?",
+        "answer_verbatim": "Yes, go ahead now",
+        "scope": "restarting com.harness.server onto the M25-M27 code for this M28 live proof only"
+      }
     },
     "M5a": {
       "id": "M5a",

@@ -570,57 +570,7 @@ Coding mode has its own conversation list and chats: each mode lists and opens o
 
 Owns: FR51. Traces to: AC38 (FR51 part: chat-mode and coding-mode conversation lists are disjoint, conversations stored before the change appear in chat mode, a coding chat cannot be sent when no coding-list model is resident; all existing tests pass), FR49 (flip with a chat reply streaming), FR7-FR11 (chat behaviour reused).
 
-### Architecture
-
-C1, C2, C3
-
-### As-Built
-
-`.harness/as-built/M26.md` — RECORDED - 11 of 11 files attributed; components C1, C2, C3; 3 edges; no claim mismatches
-
-### Acceptance Criteria
-
-- [x] **M26-AC1**: App tests: chat mode and coding mode each list and open only their own conversations, so the two lists are disjoint; conversations stored before this change (no mode recorded) load into chat mode's list; creating or deleting a conversation in one mode leaves the other mode's list unchanged; a chat-mode reply streaming when the owner flips to coding mode keeps streaming and is saved in its chat-mode conversation.
-- [x] **M26-AC2**: App tests through the app server client with scripted streams: a coding chat is multi-turn (the second request carries the first message and its reply), streams its reply, shows thinking collapsed, is cancelled by Stop and resumes after a dropped connection, as chat-mode chats do (FR7-FR11); a coding chat shows no web-search switch and no Deep research action, and its requests ask for neither.
-- [x] **M26-AC3**: App tests: when no model on the coding list is resident (none loaded, or a model outside the list loaded), a coding chat cannot be sent and the screen says no coding model is loaded and points to the coding model list; once a coding-list model is resident the same chat can be sent.
-- [x] **M26-AC4**: Chat-mode chats, web replies and deep research behave as before, and all existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
-
-### Plan
-
-Size/shape check (2026-10-05): 4 criteria; real entry point = the app server client with scripted streams (AC2) as in M25; no operational-complexity signal (phone only C1-C3, ~4 production files, 3 worker tasks) — run as is. T1 conversation mode split + flip-mid-stream (Mid); T2 coding chats with no web/deep research, FR7-FR11 parity (Mid); T3 coding send gate (Cheap). Packets: `.harness/tasks/M26-T1.md`..`M26-T3.md`.
-
-### Baseline
-
-2f673aea4386771525e0bd3c12f02db502e7ee4f on m26-coding-chats
-
-### Evidence
-
-- M26-T1 conversation mode split + flip-mid-stream (M26-AC1) — Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS; verifier PASS (mobile 534 pass, typecheck exit 0; files within allowed; tests weakened NO) — .harness/evidence/M26-T1-verifier.log.
-- M26-AC1: mobile/src/store/conversationMode.test.ts:18-28 disjoint lists (+ list() returns all at :25); :30-47 legacy no-mode reads as chat; :49-68 invalid mode reads as chat; :78-98 create/delete leaves other mode unchanged; mobile/src/chat/modeFlipStream.test.ts:16-82 chat reply streaming across a flip saved complete in its chat conversation, listed under chat not coding.
-- M26-T2 coding chats with no web search / deep research, FR7-FR11 parity (M26-AC2) — Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS; verifier PASS (mobile 542 pass, typecheck exit 0; files within allowed; tests weakened NO) — .harness/evidence/M26-T2-verifier.log. Commit 1fce9f8.
-- M26-AC2: mobile/src/chat/codingChat.test.ts:104-120 multi-turn second request + streamed reply saved; :122-139 thinking kept, projected collapsed ("Show thinking"); :141-185 Stop -> stopped with partial content; :187-211 resume after drop (Last-Event-ID) -> complete; :213-224 coding conversation with stored web_search true and a deepResearch option sends neither `web` nor `deep_research`; :226-233 chat conversation with the same inputs still sends `web`; mobile/src/ui/codingChat.test.ts:7-17 showsWebSwitch/showsDeepResearch false for coding, true for chat/legacy/null, wired in mobile/src/app/chat.tsx.
-- M26-T3 coding send gate (M26-AC3) — Cheap (BOUNDED_LOW_RISK), attempt 1 INTERRUPTED (worker hit its 40-turn limit, no report; partial work on disk; no rung spent) → fresh Cheap worker resumed from repository state, attempt 1 PASS; verifier PASS (mobile 553 pass, typecheck exit 0; files within allowed; tests weakened NO) — .harness/evidence/M26-T3-verifier.log. Commit 917ea65.
-- M26-AC3: mobile/src/ui/codingSendGate.test.ts — coding + nothing resident -> blocked with message; coding + non-coding model resident -> blocked with message; coding + null state -> blocked; coding + coding-list model resident -> sendable, message null; same conversation flips blocked -> sendable when resident changes; chat mode with nothing resident -> sendable. chat.tsx guards handleSendMessage, disables Send and shows the message with a router.push("/models") control (verifier read-through).
-- M26-AC4: server bun test 490 pass 0 fail (35 files) + tsc exit 0; mobile bun test 553 pass 0 fail (43 files) + tsc exit 0; `git diff --name-only 2f673ae HEAD -- server shared` empty — .harness/evidence/M26-AC4-validation.log.
-
-### Validation
-
-- `cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test && bun run typecheck`
-- `cd /Users/ryankenny/Projects/CodingHarnessv2/mobile && bun test && bun run typecheck`
-
-### Review
-
-Cycle 1: PASS (tier Mid, model sonnet, reason MID_ROUTED_TASK_IN_DIFF; diff 2f673ae..f38b7e7; full milestone scope). Per-criterion: M26-AC1..AC4 all PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran validation at f38b7e7: server 490 pass, mobile 553 pass, both typechecks exit 0 — .harness/evidence/M26-review.log. No report written (PASS).
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- M26-T1: chat.tsx redirects to /conversations when the open conversation's mode differs; useAppMode starts at "chat" until its async init, so a cold-open of /chat on a coding conversation could briefly redirect. The .tsx wiring is untestable under bun; M28's live proof covers it.
-- M26-T3: the send gate reads GET /v1/state fetched on screen focus; a model loaded or unloaded elsewhere while the chat screen stays open is only seen on the next focus. M28 live proof covers the on-phone feel.
-- Placed ahead of M5a (2026-10-05): see M25 Follow-ups.
+Detail: `.harness/archive/M26.md`
 
 ## M27 — Flipping back to chat mode brings back the chat model that was loaded before
 
@@ -691,7 +641,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason MID_ROUTED_TASK_IN_DIFF; diff 3845
 
 ## M28 — Coding mode proven live on the owner's iPhone in Expo Go
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -709,17 +659,29 @@ Pending.
 
 ### Acceptance Criteria
 
-- [ ] **M28-AC1**: Before any restart, the owner is asked and agrees to com.harness.server being restarted onto the M25-M27 code (their answer recorded verbatim in Evidence); a read-only readiness check then shows the server running committed code at or after M27's last commit, the bundle host serving that same checkout to Expo Go, `qwen3-coder:30b` and `devstral:24b` installed, and a chat model that is not on the coding list resident (`GET /api/ps`).
+- [x] **M28-AC1**: Before any restart, the owner is asked and agrees to com.harness.server being restarted onto the M25-M27 code (their answer recorded verbatim in Evidence); a read-only readiness check then shows the server running committed code at or after M27's last commit, the bundle host serving that same checkout to Expo Go, `qwen3-coder:30b` and `devstral:24b` installed, and a chat model that is not on the coding list resident (`GET /api/ps`).
 - [ ] **M28-AC2**: Live on the owner's iPhone in Expo Go against the Mac, starting from that chat model: flipping to coding mode lists only `qwen3-coder:30b` (labelled suggested, first) and `devstral:24b`; loading `qwen3-coder:30b` is confirmed by `GET /api/ps`; a two-message coding chat is held whose second reply uses the first message. Screenshots and the `/api/ps` output are kept as evidence.
 - [ ] **M28-AC3**: Flipping back to chat mode: `GET /api/ps` shows the earlier chat model resident again, and the chat-mode conversation list is unchanged from before the run and contains no coding chat. Screenshots and the `/api/ps` output are kept as evidence; a step that fails is recorded and brought to the owner, not repeated until it passes.
 
 ### Plan
 
+- M28-T1 (Cheap, BOUNDED_LOW_RISK): restart com.harness.server onto M25-M27 code (owner-authorised), then read-only readiness check -> M28-AC1. Packet .harness/tasks/M28-T1.md.
+- M28-T2 (owner, on the iPhone): the AC2/AC3 phone steps, with screenshots; agent-side `GET /api/ps` captured before and after each model change -> M28-AC2, M28-AC3.
+
 ### Baseline
+
+2636554f014a9bd70453ba0c35dbdbeaefe6707d on m28-coding-mode-live-proof
 
 ### Evidence
 
+- M28-AC1 owner authorisation (2026-10-05), verbatim answer to "Can I restart [com.harness.server on the Mac] and run the test now?": "Yes, go ahead now". Scope: restarting com.harness.server onto the M25-M27 code for this M28 live proof only.
+
+- M28-T1 restart + readiness (Cheap, BOUNDED_LOW_RISK) attempt 1 PASS; verifier PASS: `launchctl kickstart -k gui/$(id -u)/com.harness.server` pid 76646 -> 10529, start 2026-10-05 21:31:37 BST, after last non-scripts server/ commit (16:28:40 BST) and M27 last commit 2636554 (19:05:38 BST); `git status --porcelain -- server mobile shared` empty; bundle host 8081 listener pid 64430 cwd /Users/ryankenny/Projects/CodingHarnessv2/mobile (this checkout); `ollama list` has qwen3-coder:30b and devstral:24b; `GET /api/ps` resident qwen3.5:35b-a3b (not on the coding list); authenticated `GET /v1/state` flags coding only on qwen3-coder:30b (suggested) and devstral:24b; `bash ops/scripts/boot-readiness-check.sh` exit 0 "PASS: ALL CHECKS PASSED" — .harness/evidence/M28-T1-readiness.log, .harness/evidence/M28-T1-verifier.log. M28-AC1 met.
+- M28-AC2, M28-AC3: waiting on the owner's phone steps (handed over 2026-10-05; see Follow-ups).
+
 ### Validation
+
+`cd /Users/ryankenny/Projects/CodingHarnessv2 && bash ops/scripts/boot-readiness-check.sh && curl -s --max-time 10 http://127.0.0.1:11434/api/ps` — reviewer runs once (read-only); M28-AC2/AC3 are judged from the saved screenshots and /api/ps captures under .harness/evidence/M28-*.
 
 ### Review
 
@@ -731,6 +693,7 @@ Pending.
 
 ### Follow-ups
 
+- Owner phone steps handed over 2026-10-05 after M28-T1: phone screenshots saved as .harness/evidence/M28-AC2-*.png / M28-AC3-*.png; agent captures `GET /api/ps` to .harness/evidence/M28-T2-apips-*.json after the coding load and after the flip back.
 - Placed ahead of M5a (2026-10-05): see M25 Follow-ups.
 
 ## M5a — Always-on server and bundle host
