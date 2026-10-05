@@ -6,6 +6,10 @@ export interface Model {
   name: string;
   size_bytes: number;
   tools: boolean;
+  /** FR50: on the server's configured coding-model list; absent means false (e.g. an older server). */
+  coding?: boolean;
+  /** FR50: the suggested coding model; absent means false (e.g. an older server). */
+  coding_suggested?: boolean;
 }
 
 export interface ResidentModel {

@@ -12,6 +12,10 @@
  *   PHONE_MODELS_RESEARCH_MODEL - the one model deep research runs on (FR34); GET /v1/state
  *                            reports it and deep research is refused unless it is loaded
  *                            (trimmed; absent or blank -> qwen3.5:35b-a3b)
+ *   PHONE_MODELS_CODING_MODELS_FILE - JSON file {"models": [...], "suggested": "..."} naming the
+ *                            coding models GET /v1/state flags (FR50); a missing file means
+ *                            qwen3-coder:30b + devstral:24b; an invalid file stops startup
+ *                            (default ~/.phone-models/coding-models.json)
  *
  * Test-only overrides (never set these in the LaunchAgent):
  *   PHONE_MODELS_PORT        - listen port (loopback host is not overridable)
@@ -23,6 +27,7 @@
 import { readFileSync, statSync } from "fs";
 import { homedir } from "os";
 import { join } from "path";
+import { DEFAULT_CODING_MODELS_FILE, readCodingModelsConfig } from "./codingModels";
 import { GenerationManager } from "./generations/manager";
 import { createServer, DEFAULT_RESEARCH_MODEL, setValidToken } from "./http/server";
 import { OllamaClient } from "./ollama/client";
@@ -101,6 +106,7 @@ export function main(env: Record<string, string | undefined> = process.env): voi
     port,
     icon: webTools.icon,
     researchModel: parseResearchModel(env.PHONE_MODELS_RESEARCH_MODEL),
+    codingModels: readCodingModelsConfig(env.PHONE_MODELS_CODING_MODELS_FILE || DEFAULT_CODING_MODELS_FILE),
   });
 
   if (server.hostname !== LISTEN_HOST) {

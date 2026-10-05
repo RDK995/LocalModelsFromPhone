@@ -356,12 +356,14 @@ describe("HTTP Server with Bearer Auth", () => {
 
       expect(response.status).toBe(200);
       const body = (await response.json()) as {
-        models: Array<{ name: string; size_bytes: number; tools: boolean }>;
+        models: Array<{ name: string; size_bytes: number; tools: boolean; coding: boolean; coding_suggested: boolean }>;
         resident: { name: string; loaded_by_server: boolean } | null;
         operation: { kind: string };
         generation: unknown;
       };
-      expect(body.models).toEqual([{ name: "llama3", size_bytes: 42, tools: false }]);
+      expect(body.models).toEqual([
+        { name: "llama3", size_bytes: 42, tools: false, coding: false, coding_suggested: false },
+      ]);
       expect(body.resident).toEqual({ name: "llama3", loaded_by_server: false });
       expect(body.operation.kind).toBe("idle");
       expect(body.generation).toBeNull();

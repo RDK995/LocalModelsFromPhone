@@ -21,6 +21,7 @@ import {
   ConfirmationRequiredError,
 } from "../models/manager";
 import type { IconResult } from "../web/tools";
+import { DEFAULT_CODING_MODELS, type CodingModelsConfig } from "../codingModels";
 import type {
   ErrorResponse,
   ChatRequest,
@@ -55,6 +56,8 @@ export interface CreateServerOptions {
   port?: number;
   /** FR34 deep-research model name; defaults to DEFAULT_RESEARCH_MODEL. */
   researchModel?: string;
+  /** FR50 coding-model list reported on /v1/state; defaults to DEFAULT_CODING_MODELS. */
+  codingModels?: CodingModelsConfig;
   /** FR45 SSE keep-alive comment interval in ms; defaults to DEFAULT_KEEP_ALIVE_MS. */
   keepAliveMs?: number;
   /** C12 icon lookup; when absent, /v1/icon answers 502 icon_unavailable. */
@@ -442,6 +445,7 @@ export function createServer({
   port = DEFAULT_PORT,
   icon,
   researchModel = DEFAULT_RESEARCH_MODEL,
+  codingModels = DEFAULT_CODING_MODELS,
   keepAliveMs = DEFAULT_KEEP_ALIVE_MS,
 }: CreateServerOptions): ReturnType<typeof Bun.serve> {
   const genManager = manager ?? new GenerationManager(ollama);
@@ -487,7 +491,15 @@ export function createServer({
       handler: async () => {
         try {
           const state = await modelManager.state();
-          return jsonResponse({ ...state, deep_research_model: researchModel });
+          return jsonResponse({
+            ...state,
+            models: state.models.map((model) => ({
+              ...model,
+              coding: codingModels.models.includes(model.name),
+              coding_suggested: model.name === codingModels.suggested,
+            })),
+            deep_research_model: researchModel,
+          });
         } catch (error) {
           if (error instanceof OllamaDownError) {
             return errorResponse("ollama_down", error.message, 503);
