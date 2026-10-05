@@ -616,7 +616,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason MID_ROUTED_TASK_IN_DIFF; diff 8672
 
 ## M26 — Coding chats live in their own list, apart from chat mode's, and send only when a coding model is loaded
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -651,9 +651,16 @@ Size/shape check (2026-10-05): 4 criteria; real entry point = the app server cli
 
 - M26-T1 conversation mode split + flip-mid-stream (M26-AC1) — Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS; verifier PASS (mobile 534 pass, typecheck exit 0; files within allowed; tests weakened NO) — .harness/evidence/M26-T1-verifier.log.
 - M26-AC1: mobile/src/store/conversationMode.test.ts:18-28 disjoint lists (+ list() returns all at :25); :30-47 legacy no-mode reads as chat; :49-68 invalid mode reads as chat; :78-98 create/delete leaves other mode unchanged; mobile/src/chat/modeFlipStream.test.ts:16-82 chat reply streaming across a flip saved complete in its chat conversation, listed under chat not coding.
-- Remaining: M26-T2 (AC2, Mid), M26-T3 (AC3, Cheap), then milestone validation (AC4).
+- M26-T2 coding chats with no web search / deep research, FR7-FR11 parity (M26-AC2) — Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS; verifier PASS (mobile 542 pass, typecheck exit 0; files within allowed; tests weakened NO) — .harness/evidence/M26-T2-verifier.log. Commit 1fce9f8.
+- M26-AC2: mobile/src/chat/codingChat.test.ts:104-120 multi-turn second request + streamed reply saved; :122-139 thinking kept, projected collapsed ("Show thinking"); :141-185 Stop -> stopped with partial content; :187-211 resume after drop (Last-Event-ID) -> complete; :213-224 coding conversation with stored web_search true and a deepResearch option sends neither `web` nor `deep_research`; :226-233 chat conversation with the same inputs still sends `web`; mobile/src/ui/codingChat.test.ts:7-17 showsWebSwitch/showsDeepResearch false for coding, true for chat/legacy/null, wired in mobile/src/app/chat.tsx.
+- M26-T3 coding send gate (M26-AC3) — Cheap (BOUNDED_LOW_RISK), attempt 1 INTERRUPTED (worker hit its 40-turn limit, no report; partial work on disk; no rung spent) → fresh Cheap worker resumed from repository state, attempt 1 PASS; verifier PASS (mobile 553 pass, typecheck exit 0; files within allowed; tests weakened NO) — .harness/evidence/M26-T3-verifier.log. Commit 917ea65.
+- M26-AC3: mobile/src/ui/codingSendGate.test.ts — coding + nothing resident -> blocked with message; coding + non-coding model resident -> blocked with message; coding + null state -> blocked; coding + coding-list model resident -> sendable, message null; same conversation flips blocked -> sendable when resident changes; chat mode with nothing resident -> sendable. chat.tsx guards handleSendMessage, disables Send and shows the message with a router.push("/models") control (verifier read-through).
+- M26-AC4: server bun test 490 pass 0 fail (35 files) + tsc exit 0; mobile bun test 553 pass 0 fail (43 files) + tsc exit 0; `git diff --name-only 2f673ae HEAD -- server shared` empty — .harness/evidence/M26-AC4-validation.log.
 
 ### Validation
+
+- `cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test && bun run typecheck`
+- `cd /Users/ryankenny/Projects/CodingHarnessv2/mobile && bun test && bun run typecheck`
 
 ### Review
 
@@ -666,6 +673,7 @@ Pending.
 ### Follow-ups
 
 - M26-T1: chat.tsx redirects to /conversations when the open conversation's mode differs; useAppMode starts at "chat" until its async init, so a cold-open of /chat on a coding conversation could briefly redirect. The .tsx wiring is untestable under bun; M28's live proof covers it.
+- M26-T3: the send gate reads GET /v1/state fetched on screen focus; a model loaded or unloaded elsewhere while the chat screen stays open is only seen on the next focus. M28 live proof covers the on-phone feel.
 - Placed ahead of M5a (2026-10-05): see M25 Follow-ups.
 
 ## M27 — Flipping back to chat mode brings back the chat model that was loaded before
