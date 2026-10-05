@@ -76,7 +76,7 @@ interface RouteHandler {
   ): Response | Promise<Response>;
 }
 
-interface Route {
+export interface Route {
   method: string;
   path: string;
   handler: RouteHandler;
@@ -436,21 +436,28 @@ function isValidIconHost(host: string): boolean {
 }
 
 /**
- * Create the HTTP server
+ * Build the route table for the HTTP server.
+ * Takes all dependencies that route handlers close over.
  */
-export function createServer({
+export interface BuildRoutesOptions {
+  genManager: GenerationManager;
+  modelManager: ModelManager;
+  ollama: OllamaStateClient;
+  icon?: (host: string, signal: AbortSignal) => Promise<IconResult>;
+  researchModel?: string;
+  codingModels?: CodingModelsConfig;
+  keepAliveMs?: number;
+}
+
+export function buildRoutes({
+  genManager,
+  modelManager,
   ollama,
-  manager,
-  models,
-  port = DEFAULT_PORT,
   icon,
   researchModel = DEFAULT_RESEARCH_MODEL,
   codingModels = DEFAULT_CODING_MODELS,
   keepAliveMs = DEFAULT_KEEP_ALIVE_MS,
-}: CreateServerOptions): ReturnType<typeof Bun.serve> {
-  const genManager = manager ?? new GenerationManager(ollama);
-  const modelManager = models ?? new ModelManager(ollama, genManager, {}, { model: researchModel, numCtx: genManager.researchNumCtx() });
-
+}: BuildRoutesOptions): Route[] {
   const routes: Route[] = [
     {
       method: "GET",
@@ -699,6 +706,35 @@ export function createServer({
       },
     },
   ];
+
+  return routes;
+}
+
+/**
+ * Create the HTTP server
+ */
+export function createServer({
+  ollama,
+  manager,
+  models,
+  port = DEFAULT_PORT,
+  icon,
+  researchModel = DEFAULT_RESEARCH_MODEL,
+  codingModels = DEFAULT_CODING_MODELS,
+  keepAliveMs = DEFAULT_KEEP_ALIVE_MS,
+}: CreateServerOptions): ReturnType<typeof Bun.serve> {
+  const genManager = manager ?? new GenerationManager(ollama);
+  const modelManager = models ?? new ModelManager(ollama, genManager, {}, { model: researchModel, numCtx: genManager.researchNumCtx() });
+
+  const routes = buildRoutes({
+    genManager,
+    modelManager,
+    ollama,
+    icon,
+    researchModel,
+    codingModels,
+    keepAliveMs,
+  });
 
   return Bun.serve({
     hostname: LISTEN_HOST,
