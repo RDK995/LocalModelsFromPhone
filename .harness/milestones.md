@@ -639,15 +639,116 @@ Cycle 1: PASS (tier Mid, model sonnet, reason MID_ROUTED_TASK_IN_DIFF; diff 3845
 - M25 follow-up on the structural 'no server call on flip' test: the flip now runs through modeFlipRestore, which takes a client; a behavioural spy test (modeFlipRestore.test.ts:187-192) now proves entering coding loads nothing. The old structural test in src/ui/appMode.test.ts still holds (AppModeController itself stays client-less).
 - milestones.md is ~790 lines but nothing more is archivable: M25 archived this phase; M26 is the most recently settled (protected); M5a is BLOCKED.
 
-## M28 — Coding mode proven live on the owner's iPhone in Expo Go
+## M27b — Every screen shows the mode the app is really in, and a flip lands on that mode's conversation list
 
-Status: BLOCKED
+Status: TODO
 
 ### Outcome
 
-After the owner agrees to com.harness.server being restarted onto the M25-M27 code (asked first: no standing permission covers FR49-FR53 work), and starting with a chat model loaded, the owner on their iPhone in Expo Go against the Mac flips to coding mode, sees only `qwen3-coder:30b` (suggested, first) and `devstral:24b`, loads `qwen3-coder:30b` (confirmed via `GET /api/ps`), holds a two-message coding chat whose second reply uses the first message, and flips back; `GET /api/ps` then shows the earlier chat model again and the chat-mode conversation list is unchanged and holds no coding chat. Screenshots and the `/api/ps` output are kept as evidence. A step that fails is recorded and brought to the owner, not repeated until it passes. Fourth part of the FR49-FR53 split (see M25). Operational-complexity signal: IMPLEMENTATION_PLUS_LIVE_PROOF (one signal; proof only, no production change expected) - not split.
+Every screen's Chat | Coding control shows the mode the app is actually in, including screens opened or reopened after a flip, and never falls back to the mode the app started in; tapping the side already shown flips nothing, and nothing flips the mode without the owner tapping it. FR49's restore-on-reopen is unchanged. A completed flip opens the conversation list of the mode just entered; if the FR52 flip-back is cancelled at FR6's warning, the app stays in coding mode on the screen it was on. Planned 2026-10-05 from FR54-FR56 / AC40 (human replan after M28 BLOCKED; cause in .harness/evidence/M28-T3-diagnosis.md). FR54-FR56 with AC40 split at generation into M27b (FR54, FR55: switch and navigation) and M27c (FR56: terminal look, banner, tags): as one milestone it carries MULTIPLE_OUTCOMES (a correct switch with flip navigation, and a distinct coding look, are each independently demonstrable) and PRODUCTION_FILES_GT_8 (every screen restyled on top of the switch fix). This part has no operational-complexity signal: phone only (C1, C3), a few files around the mode hook, controller and navigation.
 
-Owns: none owned. Traces to: AC39.
+Owns: FR54, FR55. Traces to: AC40 (FR54, FR55 parts: after a flip a screen opened or reopened afterwards shows the new mode - the M28 reproduction; tapping the shown mode does not flip; a completed flip navigates to the entered mode's conversation list; a cancelled flip-back stays in coding mode without navigating; all existing tests pass), FR49 (restore on reopen unchanged), FR51 (separate lists), FR52/FR6 (flip-back and its warning).
+
+### Architecture
+
+C1, C3
+
+### As-Built
+
+Pending.
+
+### Acceptance Criteria
+
+- [ ] **M27b-AC1**: App tests reproduce the M28 failure and prove it fixed: with the app started in chat mode, flip to coding mode, then open or reopen a screen (as the Models screen does on each visit) - its Chat | Coding control shows Coding; likewise after flipping back to chat, a screen opened afterwards shows Chat; the mode stored before an app restart is still the one shown after it (FR49 unchanged).
+- [ ] **M27b-AC2**: App tests: tapping the side of the Chat | Coding control that is already shown flips nothing and sends no load or unload request; opening, reopening or leaving a screen never changes the mode on its own.
+- [ ] **M27b-AC3**: App tests: a completed flip into coding mode, and a completed flip back to chat mode (including when the resident model is left as is and when the swap-back fails), navigate to the conversation list of the mode just entered, also when a chat was open; a flip-back cancelled at FR6's warning stays in coding mode and does not navigate.
+- [ ] **M27b-AC4**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
+
+### Baseline
+
+Pending (set when the implementation phase opens its branch).
+
+### Evidence
+
+None yet.
+
+### Validation
+
+`cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` — reviewer runs once.
+
+### Review
+
+Pending.
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Placed ahead of M28 and M5a (2026-10-05): Placed ahead of M28 and M5a (2026-10-05, human decision 'Fix the switch before the phone proof'): M28's live phone proof failed at AC39 step 2 because of the FR54 defect, and the owner chose to fix the switch, land flips on the conversation list and give coding mode a terminal look before redoing the proof from the start. Order: M27b, M27c, M28, M5a.
+- Planning note: Generation 2026-10-05: 4 criteria; entry point is the app's own mode switch and navigation exercised by bun app tests against a faked server, as M25-M27 were. useAppMode.tsx is .tsx and not importable by bun tests (M27 follow-up), so what a newly mounted screen shows and where a flip navigates must be decided in pure modules the tests can reach, with the hook only wiring them. Diagnosis and proposed fix: .harness/evidence/M28-T3-diagnosis.md (useAppMode.tsx:49,56-57 stale initPromise.then(setMode); app/chat.tsx:219-223 replace to /conversations).
+
+## M27c — Coding mode looks like a modern terminal, with a banner naming the coding model and a "code" tag on each coding conversation
+
+Status: TODO
+
+### Outcome
+
+While in coding mode every screen (models, conversations, chat, settings) uses the 'modern terminal' look of variation 3 in .harness/design/coding-mode-terminal-mockups.html: near-black background, the phone's built-in monospace font, green / blue / yellow / red highlights. Flipping to chat mode restores today's look exactly; chat mode's appearance does not change. The coding conversation list shows a banner 'CODING MODE · <resident model>' (or that no coding model is loaded) and each coding conversation carries a 'code' tag; the chat and coding lists stay separate. Second part of the FR54-FR56 split (see M27b). One operational-complexity signal, PRODUCTION_FILES_GT_8 (likely: a look module plus every screen), seam check: the look, banner and tag are one outcome - the coding marker the owner asked for - and splitting the banner/tag from the look would leave a half not worth reviewing alone; not split.
+
+Owns: FR56. Traces to: AC40 (FR56 part: screens take the terminal look's colours and font in coding mode and today's in chat mode; the coding list shows the banner with the resident model or 'no coding model loaded' and tags each conversation 'code', the chat list shows neither; all existing tests pass), FR51 (separate lists).
+
+### Architecture
+
+C1
+
+### As-Built
+
+Pending.
+
+### Acceptance Criteria
+
+- [ ] **M27c-AC1**: App tests: the coding-mode look has a near-black background, the phone's built-in monospace font (no bundled or custom font) and green / blue / yellow / red highlights taken from variation 3 of `.harness/design/coding-mode-terminal-mockups.html`; the chat-mode look is exactly today's colours and font.
+- [ ] **M27c-AC2**: App tests: the models, conversations, chat and settings screens each take their colours and font from the current mode's look, so in coding mode they show the terminal look and after flipping to chat mode they show today's look again; no setting to choose between looks is added.
+- [ ] **M27c-AC3**: App tests against a faked server: the coding conversation list shows the banner 'CODING MODE · <resident model>' when a model is resident, and says no coding model is loaded when no coding-list model is resident; each coding conversation in the list carries a 'code' tag; the chat conversation list shows neither the banner nor any tag, and the two lists stay separate.
+- [ ] **M27c-AC4**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
+
+### Baseline
+
+Pending (set when the implementation phase opens its branch).
+
+### Evidence
+
+None yet.
+
+### Validation
+
+`cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` — reviewer runs once.
+
+### Review
+
+Pending.
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Placed ahead of M28 and M5a (2026-10-05): see M27b.
+- Planning note: Generation 2026-10-05: 4 criteria; entry point is the app's screens exercised by bun app tests against a faked server. Screens are .tsx and not bun-importable, so the look's values, the per-mode choice, the banner text and the tag must come from pure modules the tests reach; whether each screen draws on the mode's look may need a structural test, as M25 used for the client-less mode controller. Design source: variation 3 of .harness/design/coding-mode-terminal-mockups.html (copy of the private artifact https://claude.ai/artifact/5uArJSSHffoiBovzt6roEd).
+- Out of scope for FR56 (requirements Non-Goals): a setting to choose between looks; any change to chat mode's appearance; a single combined conversation list; custom fonts.
+
+## M28 — Coding mode proven live on the owner's iPhone in Expo Go
+
+Status: TODO
+
+### Outcome
+
+After M27b and M27c are DONE, and after the owner is asked and agrees to com.harness.server being restarted onto that code (asked first: no standing permission; the attempt-1 agreement does not carry over), starting with a chat model loaded, the owner on their iPhone in Expo Go against the Mac redoes the AC39 proof from the start: flips to coding mode and lands on the coding conversation list in the terminal look with the FR56 banner; the models screen shows Coding selected and lists only `qwen3-coder:30b` (suggested, first) and `devstral:24b`; loads `qwen3-coder:30b` (confirmed via `GET /api/ps`); holds a two-message coding chat whose second reply uses the first message, shown with the 'code' tag; and flips back, landing on the chat conversation list in today's look; `GET /api/ps` then shows the earlier chat model again and the chat-mode conversation list is unchanged and holds no coding chat. Screenshots and the `/api/ps` output are kept as evidence. A step that fails is recorded and brought to the owner, not repeated until it passes. Fourth part of the FR49-FR53 split (see M25); replanned 2026-10-05 after attempt 1 was BLOCKED at step 2 (see attempt_history). Operational-complexity signal: IMPLEMENTATION_PLUS_LIVE_PROOF (one signal; proof only, no production change expected) - not split.
+
+Owns: none owned. Traces to: AC39 (as amended 2026-10-05 for FR54-FR56).
 
 ### Architecture
 
@@ -659,21 +760,35 @@ Pending.
 
 ### Acceptance Criteria
 
-- [x] **M28-AC1**: Before any restart, the owner is asked and agrees to com.harness.server being restarted onto the M25-M27 code (their answer recorded verbatim in Evidence); a read-only readiness check then shows the server running committed code at or after M27's last commit, the bundle host serving that same checkout to Expo Go, `qwen3-coder:30b` and `devstral:24b` installed, and a chat model that is not on the coding list resident (`GET /api/ps`).
+- [ ] **M28-AC1**: Before any restart, the owner is asked and agrees to com.harness.server being restarted onto the code at or after M27c's last commit (their answer recorded verbatim in Evidence; the attempt-1 agreement does not carry over); a read-only readiness check then shows the server running committed code at or after M27c's last commit, the bundle host serving that same checkout to Expo Go, `qwen3-coder:30b` and `devstral:24b` installed, and a chat model that is not on the coding list resident (`GET /api/ps`).
 - [ ] **M28-AC2**: Live on the owner's iPhone in Expo Go against the Mac, starting from that chat model: flipping to coding mode lists only `qwen3-coder:30b` (labelled suggested, first) and `devstral:24b`; loading `qwen3-coder:30b` is confirmed by `GET /api/ps`; a two-message coding chat is held whose second reply uses the first message. Screenshots and the `/api/ps` output are kept as evidence.
 - [ ] **M28-AC3**: Flipping back to chat mode: `GET /api/ps` shows the earlier chat model resident again, and the chat-mode conversation list is unchanged from before the run and contains no coding chat. Screenshots and the `/api/ps` output are kept as evidence; a step that fails is recorded and brought to the owner, not repeated until it passes.
+- [ ] **M28-AC4**: Live on the iPhone (amended AC39, FR54-FR56): after flipping to coding mode the app is on the coding conversation list in the terminal look with the FR56 banner; returning to the models screen shows Coding selected; each coding conversation shows the 'code' tag. Screenshots kept as evidence.
+- [ ] **M28-AC5**: Live on the iPhone (amended AC39, FR55-FR56): after flipping back, the app is on the chat conversation list in today's look. Screenshot kept as evidence.
 
-### Plan
+### Baseline
+
+Pending (restarted proof opens its own branch from the HEAD after M27c). Attempt 1 baseline, history only: 2636554f014a9bd70453ba0c35dbdbeaefe6707d on m28-coding-mode-live-proof
+
+### Evidence
+
+None yet for the restarted proof.
+
+#### History — attempt 1 (BLOCKED 2026-10-05; superseded, not evidence for the restarted proof)
+
+Criteria as they stood at the block:
+
+- attempt 1, met: **M28-AC1**: Before any restart, the owner is asked and agrees to com.harness.server being restarted onto the M25-M27 code (their answer recorded verbatim in Evidence); a read-only readiness check then shows the server running committed code at or after M27's last commit, the bundle host serving that same checkout to Expo Go, `qwen3-coder:30b` and `devstral:24b` installed, and a chat model that is not on the coding list resident (`GET /api/ps`).
+- attempt 1, not met: **M28-AC2**: Live on the owner's iPhone in Expo Go against the Mac, starting from that chat model: flipping to coding mode lists only `qwen3-coder:30b` (labelled suggested, first) and `devstral:24b`; loading `qwen3-coder:30b` is confirmed by `GET /api/ps`; a two-message coding chat is held whose second reply uses the first message. Screenshots and the `/api/ps` output are kept as evidence.
+- attempt 1, not met: **M28-AC3**: Flipping back to chat mode: `GET /api/ps` shows the earlier chat model resident again, and the chat-mode conversation list is unchanged from before the run and contains no coding chat. Screenshots and the `/api/ps` output are kept as evidence; a step that fails is recorded and brought to the owner, not repeated until it passes.
+
+Plan at attempt 1:
 
 - M28-T1 (Cheap, BOUNDED_LOW_RISK): restart com.harness.server onto M25-M27 code (owner-authorised), then read-only readiness check -> M28-AC1. Packet .harness/tasks/M28-T1.md.
 - M28-T2 (owner, on the iPhone): the AC2/AC3 phone steps, with screenshots; agent-side `GET /api/ps` captured before and after each model change -> M28-AC2, M28-AC3.
 - M28-T3 (Top, AMBIGUOUS: unclear bug reported live, cause unknown): read-only diagnosis of the coding-mode flip not persisting -> M28-AC2 failure. Packet .harness/tasks/M28-T3.md.
 
-### Baseline
-
-2636554f014a9bd70453ba0c35dbdbeaefe6707d on m28-coding-mode-live-proof
-
-### Evidence
+Evidence at attempt 1:
 
 - M28-AC1 owner authorisation (2026-10-05), verbatim answer to "Can I restart [com.harness.server on the Mac] and run the test now?": "Yes, go ahead now". Scope: restarting com.harness.server onto the M25-M27 code for this M28 live proof only.
 
@@ -681,15 +796,6 @@ Pending.
 - M28-AC2: FAIL (owner-reported, live, 2026-10-05; M28-T2 owner attempt 1). At step 2 (flip to coding mode) on the iPhone in Expo Go against the Mac, the owner reported, verbatim: "When I flip to coding this state isn't persisted, it stays on chat whenever I go back to models." Observed: the Coding mode flip does not persist; on returning to the models screen the app shows Chat mode. No screenshots received yet; no `/api/ps` captures taken (no model change reached). Not retried, per this milestone's rule. Owner follow-up detail, verbatim (no screenshot possible): "It's impossible to show clicking coding goes straight back to conversations but when you go back into models it's still set to chat". Observed: tapping Coding navigates immediately to the conversations screen; on navigating back to the models screen the switch shows Chat.
 - M28-AC3: not reached (steps after step 2 not run).
 - M28-T3 diagnosis (Top, opus) attempt 4 PASS; cause CONFIRMED by a throwaway reproduction ("return to Models: controller=coding displayed=chat stored=coding"); orchestrator re-read the cited code; `git status` clean for mobile/server/shared — .harness/evidence/M28-T3-diagnosis.md. Root cause: `mobile/src/ui/useAppMode.tsx:49,56-57` caches the first `appModeController.init()` promise in module-level `initPromise` and runs `initPromise.then(setMode)` on every mount; it resolves to the mode read at app start (chat), so every screen mounted after a flip (Models is pushed and remounts on each visit; `ModeSwitch` at `useAppMode.tsx:69`) shows Chat while the controller and stored `app_mode` say coding. Hazard: tapping Coding on the stale switch runs `leaveCoding()` (`modeFlipRestore.ts:136` branches on the controller's mode). Jump to Conversations (PROBABLE, from reading): the Chat screen under Models sees its conversation now belongs to the other mode (`app/chat.tsx:219-220`) and calls `router.replace("/conversations")` (`app/chat.tsx:221-223`). Proposed fix (not applied; planning decision): `initPromise.then(() => setMode(appModeController.getMode()))` or rely on `init()` notifying subscribers, with an init -> flip -> remount -> coding test in `mobile/src/ui/appMode.test.ts`. FR49/AC38 require the mode to survive an app restart; moving between screens is not stated explicitly.
-
-### Validation
-
-`cd /Users/ryankenny/Projects/CodingHarnessv2 && bash ops/scripts/boot-readiness-check.sh && curl -s --max-time 10 http://127.0.0.1:11434/api/ps` — reviewer runs once (read-only); M28-AC2/AC3 are judged from the saved screenshots and /api/ps captures under .harness/evidence/M28-*.
-
-### Review
-
-Pending.
-
 
 Human Escalation (BLOCKED):
 
@@ -709,16 +815,32 @@ Fix the stale-mode bug (one hook plus a remount test), then re-run the phone ste
 Recommended decision:
 Add a small fix milestone (e.g. M27b) ahead of M28: after moving between screens, every screen shows the mode the app is really in, proven by a test. Then resume M28 with the phone steps from the start (server restart only with the owner's agreement). Keep the jump to Conversations unless the owner wants it changed. The coding-mode reskin request goes through roast-requirements separately (Follow-ups).
 
+Resolution (2026-10-05):
+Resolved 2026-10-05 by the human (requirements amended: FR54, FR55, FR56, AC39 amended, AC40; Decisions 'Fix the switch before the phone proof', 'Land on the conversation list after a flip', 'Separate lists, marked', 'Modern terminal look'). Fix milestones M27b (FR54, FR55) and M27c (FR56) run ahead of M28; M28 returns to TODO and its phone proof restarts from the start after them, with the amended AC39 checks added as M28-AC4 and M28-AC5. The earlier restart authorisation covered attempt 1 only: restarting com.harness.server again must be asked of the owner first (no standing permission). Attempt-1 tasks M28-T1..T3 and their evidence stay as history; nothing from attempt 1 counts as evidence for the restarted proof.
+
+### Validation
+
+`cd /Users/ryankenny/Projects/CodingHarnessv2 && bash ops/scripts/boot-readiness-check.sh && curl -s --max-time 10 http://127.0.0.1:11434/api/ps` — reviewer runs once (read-only); M28-AC2/AC3 are judged from the saved screenshots and /api/ps captures under .harness/evidence/M28-*. M28-AC4/AC5 are judged from the saved screenshots under .harness/evidence/M28-*.
+
+### Review
+
+Pending.
+
 ### Review Cycles
 
 0
 
 ### Follow-ups
 
-- Owner phone steps handed over 2026-10-05 after M28-T1: phone screenshots saved as .harness/evidence/M28-AC2-*.png / M28-AC3-*.png; agent captures `GET /api/ps` to .harness/evidence/M28-T2-apips-*.json after the coding load and after the flip back.
-- Placed ahead of M5a (2026-10-05): see M25 Follow-ups.
-- New owner request 2026-10-05, outside current requirements (needs roast-requirements before any milestone; not implemented). Verbatim, cut off mid-sentence: "I'd like the phone app to reskin into a high tech look and feel so you know you're in coding mode and" - a distinct high-tech visual theme while in coding mode. The rest of the sentence was not received; ask the owner to finish it.
-- Product question from M28-T3 (for the owner, with the fix decision): should flipping the mode on the Models screen send you to the Conversations list at all? Today it happens because an open chat underneath is closed when it belongs to the other mode (`app/chat.tsx:219-223`, FR51); fixing the persistence bug alone will not stop that jump.
+- Resolved 2026-10-05 by FR56 (M27c): the owner's coding-mode reskin request (earlier cut-off message) became the 'modern terminal' look chosen from mockups.
+- Resolved 2026-10-05 by FR55 (M27b): a completed flip lands on the entered mode's conversation list; a cancelled flip-back stays put.
+- Placed ahead of M5a (2026-10-05): see M25 Follow-ups. Now runs after M27b and M27c.
+- milestones.md is ~915 lines after this replan but nothing is archivable: M27 is the most recently settled (protected), M27b/M27c/M28 are TODO, M5a is BLOCKED; earlier settled milestones are already pointers.
+- Attempt-1 follow-ups, history:
+  - Owner phone steps handed over 2026-10-05 after M28-T1: phone screenshots saved as .harness/evidence/M28-AC2-*.png / M28-AC3-*.png; agent captures `GET /api/ps` to .harness/evidence/M28-T2-apips-*.json after the coding load and after the flip back.
+  - Placed ahead of M5a (2026-10-05): see M25 Follow-ups.
+  - New owner request 2026-10-05, outside current requirements (needs roast-requirements before any milestone; not implemented). Verbatim, cut off mid-sentence: "I'd like the phone app to reskin into a high tech look and feel so you know you're in coding mode and" - a distinct high-tech visual theme while in coding mode. The rest of the sentence was not received; ask the owner to finish it.
+  - Product question from M28-T3 (for the owner, with the fix decision): should flipping the mode on the Models screen send you to the Conversations list at all? Today it happens because an open chat underneath is closed when it belongs to the other mode (`app/chat.tsx:219-223`, FR51); fixing the persistence bug alone will not stop that jump.
 
 ## M5a — Always-on server and bundle host
 
