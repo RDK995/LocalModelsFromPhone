@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M24",
+  "current_milestone": "M25",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -49,7 +49,12 @@
     "FR45": "M19f",
     "FR46": "M19i",
     "FR47": "M22",
-    "FR48": "M23"
+    "FR48": "M23",
+    "FR49": "M25",
+    "FR50": "M25",
+    "FR53": "M25",
+    "FR51": "M26",
+    "FR52": "M27"
   },
   "milestones": {
     "M1": {
@@ -14467,6 +14472,224 @@
         "Pickup 2026-10-05: size/shape re-check passes (3 criteria; real entry point POST /v1/chat on the live Mac; one signal IMPLEMENTATION_PLUS_LIVE_PROOF, seam check as planned) - run, not split. milestones.md 768 lines: archived M22 (DONE) to .harness/archive/M22.md (768 -> 713 lines; 64-line section moved unchanged, 11-line stub left); M23 most recently settled, M5a BLOCKED, M24 active - nothing else archivable. Untracked reports/ and research_notes/ at baseline are the owner's, not committed.",
         "Handoff 2026-10-05 (turn budget): accepted M24-T1 (c984e0e) and M24-T2 (restart done; do NOT restart again - the owner's permission was for one restart and it is spent). Remaining: M24-T3 five live runs, one fresh worker each, sequential, foreground, in order ww2, q1, q2, q3, heat (each verified before the next; a run that misses any bar is recorded, not re-run, and the milestone goes BLOCKED for owner decision after the set); then M24-T4 summary; then record milestone validation and set REVIEW.",
         "Continuation 2 2026-10-05: M24-T3 heat accepted (e358ec1); all five runs ac37_pass true; M24-T4 accepted; status REVIEW. Archiving deferred (milestones.md over 400 lines; M23 most recently settled, M5a BLOCKED, M24 active)."
+      ]
+    },
+    "M25": {
+      "id": "M25",
+      "title": "In coding mode the phone lists only the Mac's coding models, suggested first, and loads the one the owner taps",
+      "outcome": "One control flips the app between chat mode (everything it does today, unchanged) and coding mode; the mode is stored on the phone and restored when the app reopens, and flipping by itself loads, unloads or swaps no model. The server reads a Mac-side config file of coding model names (initially `qwen3-coder:30b`, marked suggested, and `devstral:24b`) and reports through GET /v1/state, for each installed model, whether it is on that list and whether it is the suggested one; coding mode lists only those installed models, the suggested one first and labelled \"suggested\", says so when none is installed, and the owner taps one to load it under FR3/FR4/FR6. The chat-mode model list still shows every installed model, and the server gains no route that reads, writes or lists files or runs commands. Planned 2026-10-05 from FR49-FR53 / AC38 / AC39 (coding mode, stage one; nothing reads or changes code, runs commands or uses OpenCode). FR49-FR53 with AC38-AC39 split at generation into M25 (FR49, FR50, FR53), M26 (FR51), M27 (FR52) and M28 (live iPhone proof, AC39): as one milestone it carries IMPLEMENTATION_PLUS_LIVE_PROOF (AC39 on the owner's iPhone in Expo Go), MULTIPLE_OUTCOMES (coding model list, separate coding chats and flip-back restore are each independently demonstrable), SUBSYSTEMS_GT_3 (C1, C2, C3, C4, C5) and WORKER_TASKS_GT_6. This part keeps one signal, SUBSYSTEMS_GT_3 (C1, C2, C3, C4, C5); seam check: the server's coding flag and the phone's coding list are one outcome - the flag has no user-visible use without the list, and the list has nothing real to show without the flag - as M18 kept its Mac-side research-model setting with the app control; not split further.",
+      "architecture": "C1, C2, C3, C4, C5",
+      "requirements": [
+        "FR49",
+        "FR50",
+        "FR53"
+      ],
+      "traces": "AC38 (FR49, FR50, FR53 parts: mode survives an app restart; the server marks exactly the installed models on the configured list as coding models, suggested flag on `qwen3-coder:30b`, listed names not installed omitted; coding mode lists only those, suggested first; no new server route touches files or runs commands; all existing tests pass), FR1 (chat-mode list unchanged), FR3/FR4/FR6 (load rules)",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": {
+        "artifact": null,
+        "result": "PENDING"
+      },
+      "criteria": [
+        {
+          "id": "M25-AC1",
+          "text": "Server tests through GET /v1/state with a faked Ollama and a coding-model config file: each installed model is reported with whether it is on the configured coding list and whether it is the suggested one; with the default config (`qwen3-coder:30b` suggested, `devstral:24b`) exactly those two installed models are marked as coding models and only `qwen3-coder:30b` as suggested; a listed name that is not installed is not reported; a different config file changes the marking with no app change; models not on the list are reported as before.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M25-AC2",
+          "text": "App tests: the mode control flips the app between chat mode and coding mode; the chosen mode is stored on the phone and restored after an app restart (state reloaded from storage); flipping either way by itself sends no load, unload or swap request.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M25-AC3",
+          "text": "App tests against faked GET /v1/state responses: coding mode lists only installed models the server marks as coding models, the suggested one first and labelled \"suggested\"; with none marked it says no coding model is installed and lists nothing; tapping one loads it through the existing load flow, including FR6's busy confirmation; the chat-mode model list still shows every installed model.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M25-AC4",
+          "text": "Server test: the server's route table (method and path) is exactly the routes it served before coding mode (/v1/icon, /v1/state, /v1/models/load, /v1/models/unload, /v1/chat, /v1/generations/{id}/events, /v1/generations/{id}/cancel), so no route reads, writes or lists project files or runs commands (FR53); all existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [],
+      "complexity_signals": [
+        "SUBSYSTEMS_GT_3"
+      ],
+      "ordering_decision": "Placed ahead of M5a (2026-10-05, extension for FR49-FR53): M5a is BLOCKED and parked waiting on the owner's Mac reboot check, and /harness:plan and /harness:implement stop at the first BLOCKED milestone, so new work is built before it, as the human decided for M14, M15, M19b-M21 and M22-M24. M5a stays BLOCKED and parked, its record unchanged, and is picked up after M28.",
+      "plan": null,
+      "planning_notes": [
+        "Shape/size check 2026-10-05 (generation): 4 criteria; real entry points GET /v1/state (server tests) and the app's mode control and coding model list (app tests, as M18). One signal SUBSYSTEMS_GT_3, seam check recorded in the outcome. Reconnaissance: GET /v1/state already reports installed/resident models (C4/C5, server/src/http/server.ts, server/src/models/manager.ts); existing Mac-side settings are read in server/src/index.ts (e.g. PHONE_MODELS_RESEARCH_MODEL); conversations and settings live on the phone (C3, mobile/src/store/). The requirements fix the coding list as a Mac-side config file read by the server; its path and format are an implementation choice for the plan. qwen3-coder:30b and devstral:24b are installed on the Mac (ollama list, 2026-10-05)."
+      ]
+    },
+    "M26": {
+      "id": "M26",
+      "title": "Coding chats live in their own list, apart from chat mode's, and send only when a coding model is loaded",
+      "outcome": "Coding mode has its own conversation list and chats: each mode lists and opens only its own conversations, and conversations stored before this change belong to chat mode. Coding chats are multi-turn, streamed chats with the resident model with the same create / open / delete, thinking, Stop and resume-after-drop behaviour as chat mode (FR7-FR11), and have no web-search switch and no deep research. A coding chat can be sent only when a model on the coding list is resident; otherwise the screen says no coding model is loaded and points to the coding model list. A chat-mode reply streaming when the owner flips to coding mode keeps streaming in its chat-mode conversation. Second part of the FR49-FR53 split (see M25). No operational-complexity signal: phone only (C1, C2, C3), reusing the existing chat flow and conversation store.",
+      "architecture": "C1, C2, C3",
+      "requirements": [
+        "FR51"
+      ],
+      "traces": "AC38 (FR51 part: chat-mode and coding-mode conversation lists are disjoint, conversations stored before the change appear in chat mode, a coding chat cannot be sent when no coding-list model is resident; all existing tests pass), FR49 (flip with a chat reply streaming), FR7-FR11 (chat behaviour reused)",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": {
+        "artifact": null,
+        "result": "PENDING"
+      },
+      "criteria": [
+        {
+          "id": "M26-AC1",
+          "text": "App tests: chat mode and coding mode each list and open only their own conversations, so the two lists are disjoint; conversations stored before this change (no mode recorded) load into chat mode's list; creating or deleting a conversation in one mode leaves the other mode's list unchanged; a chat-mode reply streaming when the owner flips to coding mode keeps streaming and is saved in its chat-mode conversation.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M26-AC2",
+          "text": "App tests through the app server client with scripted streams: a coding chat is multi-turn (the second request carries the first message and its reply), streams its reply, shows thinking collapsed, is cancelled by Stop and resumes after a dropped connection, as chat-mode chats do (FR7-FR11); a coding chat shows no web-search switch and no Deep research action, and its requests ask for neither.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M26-AC3",
+          "text": "App tests: when no model on the coding list is resident (none loaded, or a model outside the list loaded), a coding chat cannot be sent and the screen says no coding model is loaded and points to the coding model list; once a coding-list model is resident the same chat can be sent.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M26-AC4",
+          "text": "Chat-mode chats, web replies and deep research behave as before, and all existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [],
+      "complexity_signals": [],
+      "ordering_decision": "Placed ahead of M5a (2026-10-05, extension for FR49-FR53): M5a is BLOCKED and parked waiting on the owner's Mac reboot check, and /harness:plan and /harness:implement stop at the first BLOCKED milestone, so new work is built before it, as the human decided for M14, M15, M19b-M21 and M22-M24. M5a stays BLOCKED and parked, its record unchanged, and is picked up after M28.",
+      "plan": null,
+      "planning_notes": [
+        "Shape/size check 2026-10-05 (generation): 4 criteria; real entry point the app's coding chat screen and conversation list through the app server client (app tests, as M18/M19f). No operational-complexity signal."
+      ]
+    },
+    "M27": {
+      "id": "M27",
+      "title": "Flipping back to chat mode brings back the chat model that was loaded before",
+      "outcome": "On flipping into coding mode the phone records which model was resident (or that none was), even when it is already a coding model. On flipping back to chat mode, if a model was recorded, is still installed and is not the one now resident, the app swaps it back in under FR3, showing FR6's warning when it applies; cancelling that warning cancels the flip and the app stays in coding mode. If nothing was recorded, or the recorded model is no longer installed, the app enters chat mode, leaves the resident model as it is and says so. A failed swap-back still enters chat mode and shows FR3's failure. Third part of the FR49-FR53 split (see M25). No operational-complexity signal: phone only (C1, C2, C3), reusing the existing load flow and confirmation.",
+      "architecture": "C1, C2, C3",
+      "requirements": [
+        "FR52"
+      ],
+      "traces": "AC38 (FR52 part: flip-back swaps to the recorded model, does nothing and says so when none was recorded or it is no longer installed, stays in coding mode when the FR6 warning is cancelled; all existing tests pass), FR3 (swap and its failure), FR6 (warning)",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": {
+        "artifact": null,
+        "result": "PENDING"
+      },
+      "criteria": [
+        {
+          "id": "M27-AC1",
+          "text": "App tests against a faked server: flipping into coding mode records the resident model, or that none was, including when the resident model is already on the coding list; flipping back, when the recorded model is still installed and not resident, swaps it back in through the existing load flow and enters chat mode; when the recorded model is already resident, flipping back loads nothing.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M27-AC2",
+          "text": "App tests: when nothing was recorded, or the recorded model is no longer installed, flipping back enters chat mode, sends no load or unload request and tells the owner it left the resident model as it is.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M27-AC3",
+          "text": "App tests: when the swap-back needs FR6's warning (e.g. a coding reply is streaming), the warning is shown; cancelling it cancels the flip, the app stays in coding mode and no model changes; a swap-back that fails still enters chat mode and shows FR3's failure message.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M27-AC4",
+          "text": "Flipping into coding mode still loads nothing, and all existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [],
+      "complexity_signals": [],
+      "ordering_decision": "Placed ahead of M5a (2026-10-05, extension for FR49-FR53): M5a is BLOCKED and parked waiting on the owner's Mac reboot check, and /harness:plan and /harness:implement stop at the first BLOCKED milestone, so new work is built before it, as the human decided for M14, M15, M19b-M21 and M22-M24. M5a stays BLOCKED and parked, its record unchanged, and is picked up after M28.",
+      "plan": null,
+      "planning_notes": [
+        "Shape/size check 2026-10-05 (generation): 4 criteria; real entry point the app's mode control driving the existing load flow through the app server client (app tests). No operational-complexity signal."
+      ]
+    },
+    "M28": {
+      "id": "M28",
+      "title": "Coding mode proven live on the owner's iPhone in Expo Go",
+      "outcome": "After the owner agrees to com.harness.server being restarted onto the M25-M27 code (asked first: no standing permission covers FR49-FR53 work), and starting with a chat model loaded, the owner on their iPhone in Expo Go against the Mac flips to coding mode, sees only `qwen3-coder:30b` (suggested, first) and `devstral:24b`, loads `qwen3-coder:30b` (confirmed via `GET /api/ps`), holds a two-message coding chat whose second reply uses the first message, and flips back; `GET /api/ps` then shows the earlier chat model again and the chat-mode conversation list is unchanged and holds no coding chat. Screenshots and the `/api/ps` output are kept as evidence. A step that fails is recorded and brought to the owner, not repeated until it passes. Fourth part of the FR49-FR53 split (see M25). Operational-complexity signal: IMPLEMENTATION_PLUS_LIVE_PROOF (one signal; proof only, no production change expected) - not split.",
+      "architecture": "C1, C2, C3, C4, C5, C7, C8, C10, C11",
+      "requirements": [],
+      "traces": "AC39",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": {
+        "artifact": null,
+        "result": "PENDING"
+      },
+      "criteria": [
+        {
+          "id": "M28-AC1",
+          "text": "Before any restart, the owner is asked and agrees to com.harness.server being restarted onto the M25-M27 code (their answer recorded verbatim in Evidence); a read-only readiness check then shows the server running committed code at or after M27's last commit, the bundle host serving that same checkout to Expo Go, `qwen3-coder:30b` and `devstral:24b` installed, and a chat model that is not on the coding list resident (`GET /api/ps`).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M28-AC2",
+          "text": "Live on the owner's iPhone in Expo Go against the Mac, starting from that chat model: flipping to coding mode lists only `qwen3-coder:30b` (labelled suggested, first) and `devstral:24b`; loading `qwen3-coder:30b` is confirmed by `GET /api/ps`; a two-message coding chat is held whose second reply uses the first message. Screenshots and the `/api/ps` output are kept as evidence.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M28-AC3",
+          "text": "Flipping back to chat mode: `GET /api/ps` shows the earlier chat model resident again, and the chat-mode conversation list is unchanged from before the run and contains no coding chat. Screenshots and the `/api/ps` output are kept as evidence; a step that fails is recorded and brought to the owner, not repeated until it passes.",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [],
+      "complexity_signals": [
+        "IMPLEMENTATION_PLUS_LIVE_PROOF"
+      ],
+      "ordering_decision": "Placed ahead of M5a (2026-10-05, extension for FR49-FR53): M5a is BLOCKED and parked waiting on the owner's Mac reboot check, and /harness:plan and /harness:implement stop at the first BLOCKED milestone, so new work is built before it, as the human decided for M14, M15, M19b-M21 and M22-M24. M5a stays BLOCKED and parked, its record unchanged, and is picked up after M28.",
+      "plan": null,
+      "planning_notes": [
+        "Shape/size check 2026-10-05 (generation): 3 criteria; real entry point the app in Expo Go on the owner's iPhone against the live Mac. One signal IMPLEMENTATION_PLUS_LIVE_PROOF. Restarting com.harness.server (and com.harness.search, if needed) is not covered by any standing permission for FR49-FR53 work: the owner must be asked, in plain words, before any restart. The bundle host (C8) serves the working tree (R3), so the milestone branch carrying M25-M27 must be checked out during the phone steps. The phone steps are the owner's; the agent records `GET /api/ps` and keeps screenshots."
       ]
     },
     "M5a": {

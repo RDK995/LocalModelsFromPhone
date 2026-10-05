@@ -533,68 +533,8 @@ Through POST /v1/chat, FR37's quote check compares a note's quote with the page'
 
 Owns: FR48. Traces to: AC36 (FR48 part: normalised quote match, ellipsis pieces in order, rejection of words not on the page, every drop logged with reason, run-end notes_dropped), FR37 (citation rule otherwise unchanged), FR41 (log line).
 
-### Architecture
+Detail: `.harness/archive/M23.md`
 
-C4, C6
-
-### As-Built
-
-`.harness/as-built/M23.md` — RECORDED - 7 of 7 files attributed; components C4, C6; 1 edge; no claim mismatches
-
-### Acceptance Criteria
-
-- [x] **M23-AC1**: Server tests through POST /v1/chat with a faked search service and a scripted fake Ollama: a note is kept when its quote differs from the page's stored text only by curly vs straight quotes or apostrophes, dash variants, whitespace, letter case, Unicode compatibility forms, or markdown link, image or emphasis syntax (e.g. `[Treaty of Versailles](https://…)` on the page matches "Treaty of Versailles"); a quote containing "…" or "..." is kept when each piece, normalised, appears on the page in order.
-- [x] **M23-AC2**: Server tests through POST /v1/chat: a note is still dropped when its quote's words are not on the page, and when its ellipsis pieces appear on the page only out of order; kept notes' citations behave as FR37 already requires.
-- [x] **M23-AC3**: Server tests through POST /v1/chat: each dropped note writes one FR41 log entry carrying the run, the page number, the reason (missing quote, quote not found, invalid page number) and the first ~120 characters of the quote; the run-end log line carries `notes_dropped` equal to the number of dropped notes alongside `notes_kept`.
-- [x] **M23-AC4**: Ordinary web and switch-off replies are unchanged, and all existing tests pass: `cd server && bun test && bun run typecheck` exit 0.
-
-### Plan
-`.harness/plans/M23.md` — AGREED
-
-### Baseline
-
-7a37887986ea2bd762ca5d3133466d775c4c3cb3 on m23-quote-match
-
-### Evidence
-
-```
-M23-T1  — FR48 quote matcher             Cheap, attempt 1, PASS (160530a; .harness/evidence/M23-T1-verifier.log)
-M23-T1b — correction: fold curly quotes  Cheap attempt 1 INTERRUPTED (turn limit; change complete on disk) → verifier PASS
-          U+2018/2019/201C/201D          (aecd491; .harness/evidence/M23-T1b-verifier.log). Defect found by T2 attempt 3.
-M23-T2  — keepNotes uses matcher +        Cheap attempt 1 FAIL (orchestrator: e2e curly test had no curly chars; no e2e
-          POST /v1/chat quote tests       Unicode-compat test) → Cheap attempt 2 INTERRUPTED twice (40-turn limit)
-                                          → Mid attempt 3 FAIL only on the T1 defect → after T1b, verifier PASS on the
-                                          unchanged tree (2006163; .harness/evidence/M23-T2-verifier.log)
-M23-T3  — drop log + notes_dropped        Cheap attempt 1 FAIL (orchestrator: edited existing test (e); inexact quote asserts)
-                                          → Cheap attempt 2 FAIL (test (e) swapped, not restored)
-                                          → Mid attempt 3 PASS (8d6e9a8; .harness/evidence/M23-T3-verifier.log)
-```
-
-- M23-AC1: deepResearchQuotes.test.ts (a) 14 per-difference kept cases (real U+2019/201C/201D/2013/2014/FB01/00A0/FF1x characters, markdown link/image/emphasis) + combined run; (b) "…" and "..." in order; quoteMatch.test.ts unit cases.
-- M23-AC2: deepResearchQuotes.test.ts (c) changed number dropped; (d) reversed ellipsis dropped; (e) FR37 citations and sources.
-- M23-AC3: deepResearchQuotes.test.ts "note dropping" (a) four `deep_research_note_dropped` lines with run = generation id, n, reason, exact quote (collapsed; 200 chars cut to 120; ""); (b) run_end `notes_dropped: 4`, `notes_kept: 1`; (c) all kept: no drop lines, `notes_dropped: 0`. No `invalid_page_number` reason — the server assigns n (plan risk 1).
-- M23-AC4: `cd server && bun test && bun run typecheck` exit 0, 467 pass, tsc clean on 8d6e9a8 (M23-T3 verifier).
-
-### Validation
-
-- Milestone validation for the reviewer (run once; read-only, no live run, no requests to :7789/:7790, no restarts): for ID in ww2 q1 q2 q3 heat: `cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun run scripts/ac29-live-run.ts --check-only ../.harness/evidence/M24-T3-$ID-stream.txt --log ../.harness/evidence/M24-T3-$ID-fr41.log --sources-text ../.harness/evidence/M24-T3-$ID-sources-text.json` — expect exit 0 and ac37_pass true each; plus `cd server && bun test` and `bun run typecheck` (M24-T1 script change). Owner reading file: .harness/evidence/M24-T4-summary.md. Restart evidence: .harness/evidence/M24-T2-readiness.log.
-
-`cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test && bun run typecheck` (reviewer runs once; covers M23-AC1..AC4; focused files: server/src/http/deepResearchQuotes.test.ts, server/src/generations/quoteMatch.test.ts, server/src/http/deepResearchModelCalls.test.ts, server/src/generations/research.test.ts). Last verifier run (M23-T3) exit 0: 467 pass, typecheck clean — .harness/evidence/M23-T3-verifier.log.
-
-### Review
-
-Cycle 1: PASS (tier Mid, model sonnet, reason MID_ROUTED_TASK_IN_DIFF; diff 7a37887..7b10c89; full milestone scope). Per-criterion: M23-AC1..AC4 all PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran validation at 7b10c89: server 467 pass, typecheck exit 0 — .harness/evidence/M23-review.log. No report written (PASS).
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- FR48 out of scope (requirements 2026-10-04): the quote check is not removed or replaced by fuzzy matching beyond the listed normalisations; applies to deep research only.
-- Placed ahead of M5a (2026-10-04, extension for FR47-FR48): M5a is BLOCKED and parked waiting on the owner's Mac reboot check, and /harness:plan and /harness:implement stop at the first BLOCKED milestone, so new work is built before it, as the human decided for M14, M15 and M19b-M21. M5a stays BLOCKED and parked, its record unchanged, and is picked up after M24.
-- quoteMatch.ts step-3 comments list straight characters where the regex now folds U+2018/2019/201C/201D (comment only). The existing quoteMatch.test.ts "curly" case near line 54 uses straight characters; the M23-T1b tests now cover curly folding.
-- Verifiers missed three orchestrator-caught defects in M23 (T2 attempt 1, the T1 curly-quote gap, T3 attempt 1's edit to an existing test): worth tightening the verifier's existing-test-unchanged check.
 
 ## M24 — Real sources and kept notes proven live on the Mac with the owner's World War Two question
 
@@ -652,6 +592,185 @@ Cycle 1: PASS — reviewer tier Mid (sonnet; review floor, all tasks Cheap), dif
 ### Follow-ups
 
 - Placed ahead of M5a (2026-10-04, extension for FR47-FR48): M5a is BLOCKED and parked waiting on the owner's Mac reboot check, and /harness:plan and /harness:implement stop at the first BLOCKED milestone, so new work is built before it, as the human decided for M14, M15 and M19b-M21. M5a stays BLOCKED and parked, its record unchanged, and is picked up after M24.
+
+## M25 — In coding mode the phone lists only the Mac's coding models, suggested first, and loads the one the owner taps
+
+Status: TODO
+
+### Outcome
+
+One control flips the app between chat mode (everything it does today, unchanged) and coding mode; the mode is stored on the phone and restored when the app reopens, and flipping by itself loads, unloads or swaps no model. The server reads a Mac-side config file of coding model names (initially `qwen3-coder:30b`, marked suggested, and `devstral:24b`) and reports through GET /v1/state, for each installed model, whether it is on that list and whether it is the suggested one; coding mode lists only those installed models, the suggested one first and labelled "suggested", says so when none is installed, and the owner taps one to load it under FR3/FR4/FR6. The chat-mode model list still shows every installed model, and the server gains no route that reads, writes or lists files or runs commands. Planned 2026-10-05 from FR49-FR53 / AC38 / AC39 (coding mode, stage one; nothing reads or changes code, runs commands or uses OpenCode). FR49-FR53 with AC38-AC39 split at generation into M25 (FR49, FR50, FR53), M26 (FR51), M27 (FR52) and M28 (live iPhone proof, AC39): as one milestone it carries IMPLEMENTATION_PLUS_LIVE_PROOF (AC39 on the owner's iPhone in Expo Go), MULTIPLE_OUTCOMES (coding model list, separate coding chats and flip-back restore are each independently demonstrable), SUBSYSTEMS_GT_3 (C1, C2, C3, C4, C5) and WORKER_TASKS_GT_6. This part keeps one signal, SUBSYSTEMS_GT_3 (C1, C2, C3, C4, C5); seam check: the server's coding flag and the phone's coding list are one outcome - the flag has no user-visible use without the list, and the list has nothing real to show without the flag - as M18 kept its Mac-side research-model setting with the app control; not split further.
+
+Owns: FR49, FR50, FR53. Traces to: AC38 (FR49, FR50, FR53 parts: mode survives an app restart; the server marks exactly the installed models on the configured list as coding models, suggested flag on `qwen3-coder:30b`, listed names not installed omitted; coding mode lists only those, suggested first; no new server route touches files or runs commands; all existing tests pass), FR1 (chat-mode list unchanged), FR3/FR4/FR6 (load rules).
+
+### Architecture
+
+C1, C2, C3, C4, C5
+
+### As-Built
+
+Pending.
+
+### Acceptance Criteria
+
+- [ ] **M25-AC1**: Server tests through GET /v1/state with a faked Ollama and a coding-model config file: each installed model is reported with whether it is on the configured coding list and whether it is the suggested one; with the default config (`qwen3-coder:30b` suggested, `devstral:24b`) exactly those two installed models are marked as coding models and only `qwen3-coder:30b` as suggested; a listed name that is not installed is not reported; a different config file changes the marking with no app change; models not on the list are reported as before.
+- [ ] **M25-AC2**: App tests: the mode control flips the app between chat mode and coding mode; the chosen mode is stored on the phone and restored after an app restart (state reloaded from storage); flipping either way by itself sends no load, unload or swap request.
+- [ ] **M25-AC3**: App tests against faked GET /v1/state responses: coding mode lists only installed models the server marks as coding models, the suggested one first and labelled "suggested"; with none marked it says no coding model is installed and lists nothing; tapping one loads it through the existing load flow, including FR6's busy confirmation; the chat-mode model list still shows every installed model.
+- [ ] **M25-AC4**: Server test: the server's route table (method and path) is exactly the routes it served before coding mode (/v1/icon, /v1/state, /v1/models/load, /v1/models/unload, /v1/chat, /v1/generations/{id}/events, /v1/generations/{id}/cancel), so no route reads, writes or lists project files or runs commands (FR53); all existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
+
+### Plan
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+Pending.
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Placed ahead of M5a (2026-10-05, extension for FR49-FR53): M5a is BLOCKED and parked waiting on the owner's Mac reboot check, and /harness:plan and /harness:implement stop at the first BLOCKED milestone, so new work is built before it, as the human decided for M14, M15, M19b-M21 and M22-M24. M5a stays BLOCKED and parked, its record unchanged, and is picked up after M28.
+
+## M26 — Coding chats live in their own list, apart from chat mode's, and send only when a coding model is loaded
+
+Status: TODO
+
+### Outcome
+
+Coding mode has its own conversation list and chats: each mode lists and opens only its own conversations, and conversations stored before this change belong to chat mode. Coding chats are multi-turn, streamed chats with the resident model with the same create / open / delete, thinking, Stop and resume-after-drop behaviour as chat mode (FR7-FR11), and have no web-search switch and no deep research. A coding chat can be sent only when a model on the coding list is resident; otherwise the screen says no coding model is loaded and points to the coding model list. A chat-mode reply streaming when the owner flips to coding mode keeps streaming in its chat-mode conversation. Second part of the FR49-FR53 split (see M25). No operational-complexity signal: phone only (C1, C2, C3), reusing the existing chat flow and conversation store.
+
+Owns: FR51. Traces to: AC38 (FR51 part: chat-mode and coding-mode conversation lists are disjoint, conversations stored before the change appear in chat mode, a coding chat cannot be sent when no coding-list model is resident; all existing tests pass), FR49 (flip with a chat reply streaming), FR7-FR11 (chat behaviour reused).
+
+### Architecture
+
+C1, C2, C3
+
+### As-Built
+
+Pending.
+
+### Acceptance Criteria
+
+- [ ] **M26-AC1**: App tests: chat mode and coding mode each list and open only their own conversations, so the two lists are disjoint; conversations stored before this change (no mode recorded) load into chat mode's list; creating or deleting a conversation in one mode leaves the other mode's list unchanged; a chat-mode reply streaming when the owner flips to coding mode keeps streaming and is saved in its chat-mode conversation.
+- [ ] **M26-AC2**: App tests through the app server client with scripted streams: a coding chat is multi-turn (the second request carries the first message and its reply), streams its reply, shows thinking collapsed, is cancelled by Stop and resumes after a dropped connection, as chat-mode chats do (FR7-FR11); a coding chat shows no web-search switch and no Deep research action, and its requests ask for neither.
+- [ ] **M26-AC3**: App tests: when no model on the coding list is resident (none loaded, or a model outside the list loaded), a coding chat cannot be sent and the screen says no coding model is loaded and points to the coding model list; once a coding-list model is resident the same chat can be sent.
+- [ ] **M26-AC4**: Chat-mode chats, web replies and deep research behave as before, and all existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
+
+### Plan
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+Pending.
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Placed ahead of M5a (2026-10-05): see M25 Follow-ups.
+
+## M27 — Flipping back to chat mode brings back the chat model that was loaded before
+
+Status: TODO
+
+### Outcome
+
+On flipping into coding mode the phone records which model was resident (or that none was), even when it is already a coding model. On flipping back to chat mode, if a model was recorded, is still installed and is not the one now resident, the app swaps it back in under FR3, showing FR6's warning when it applies; cancelling that warning cancels the flip and the app stays in coding mode. If nothing was recorded, or the recorded model is no longer installed, the app enters chat mode, leaves the resident model as it is and says so. A failed swap-back still enters chat mode and shows FR3's failure. Third part of the FR49-FR53 split (see M25). No operational-complexity signal: phone only (C1, C2, C3), reusing the existing load flow and confirmation.
+
+Owns: FR52. Traces to: AC38 (FR52 part: flip-back swaps to the recorded model, does nothing and says so when none was recorded or it is no longer installed, stays in coding mode when the FR6 warning is cancelled; all existing tests pass), FR3 (swap and its failure), FR6 (warning).
+
+### Architecture
+
+C1, C2, C3
+
+### As-Built
+
+Pending.
+
+### Acceptance Criteria
+
+- [ ] **M27-AC1**: App tests against a faked server: flipping into coding mode records the resident model, or that none was, including when the resident model is already on the coding list; flipping back, when the recorded model is still installed and not resident, swaps it back in through the existing load flow and enters chat mode; when the recorded model is already resident, flipping back loads nothing.
+- [ ] **M27-AC2**: App tests: when nothing was recorded, or the recorded model is no longer installed, flipping back enters chat mode, sends no load or unload request and tells the owner it left the resident model as it is.
+- [ ] **M27-AC3**: App tests: when the swap-back needs FR6's warning (e.g. a coding reply is streaming), the warning is shown; cancelling it cancels the flip, the app stays in coding mode and no model changes; a swap-back that fails still enters chat mode and shows FR3's failure message.
+- [ ] **M27-AC4**: Flipping into coding mode still loads nothing, and all existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
+
+### Plan
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+Pending.
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Placed ahead of M5a (2026-10-05): see M25 Follow-ups.
+
+## M28 — Coding mode proven live on the owner's iPhone in Expo Go
+
+Status: TODO
+
+### Outcome
+
+After the owner agrees to com.harness.server being restarted onto the M25-M27 code (asked first: no standing permission covers FR49-FR53 work), and starting with a chat model loaded, the owner on their iPhone in Expo Go against the Mac flips to coding mode, sees only `qwen3-coder:30b` (suggested, first) and `devstral:24b`, loads `qwen3-coder:30b` (confirmed via `GET /api/ps`), holds a two-message coding chat whose second reply uses the first message, and flips back; `GET /api/ps` then shows the earlier chat model again and the chat-mode conversation list is unchanged and holds no coding chat. Screenshots and the `/api/ps` output are kept as evidence. A step that fails is recorded and brought to the owner, not repeated until it passes. Fourth part of the FR49-FR53 split (see M25). Operational-complexity signal: IMPLEMENTATION_PLUS_LIVE_PROOF (one signal; proof only, no production change expected) - not split.
+
+Owns: none owned. Traces to: AC39.
+
+### Architecture
+
+C1, C2, C3, C4, C5, C7, C8, C10, C11
+
+### As-Built
+
+Pending.
+
+### Acceptance Criteria
+
+- [ ] **M28-AC1**: Before any restart, the owner is asked and agrees to com.harness.server being restarted onto the M25-M27 code (their answer recorded verbatim in Evidence); a read-only readiness check then shows the server running committed code at or after M27's last commit, the bundle host serving that same checkout to Expo Go, `qwen3-coder:30b` and `devstral:24b` installed, and a chat model that is not on the coding list resident (`GET /api/ps`).
+- [ ] **M28-AC2**: Live on the owner's iPhone in Expo Go against the Mac, starting from that chat model: flipping to coding mode lists only `qwen3-coder:30b` (labelled suggested, first) and `devstral:24b`; loading `qwen3-coder:30b` is confirmed by `GET /api/ps`; a two-message coding chat is held whose second reply uses the first message. Screenshots and the `/api/ps` output are kept as evidence.
+- [ ] **M28-AC3**: Flipping back to chat mode: `GET /api/ps` shows the earlier chat model resident again, and the chat-mode conversation list is unchanged from before the run and contains no coding chat. Screenshots and the `/api/ps` output are kept as evidence; a step that fails is recorded and brought to the owner, not repeated until it passes.
+
+### Plan
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+Pending.
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Placed ahead of M5a (2026-10-05): see M25 Follow-ups.
 
 ## M5a — Always-on server and bundle host
 

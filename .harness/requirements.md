@@ -79,6 +79,12 @@ one note survived: the FR37 quote check dropped the rest. Dropped notes were not
 exact reason is unconfirmed; exact substring matching against stored markdown (which keeps link
 syntax) is the likely cause.
 
+**Coding mode, stage one (FR49–FR53, added 2026-10-05):** the owner wants this app to grow into a
+coding harness, eventually running a full plan → build → review flow like the harness used to build
+this project, with coding done by OpenCode on local models. Stage one adds only a switch between the
+existing chat mode (chat and deep research) and a new coding mode where the owner picks a coding
+model and chats with it. Nothing in stage one reads or changes code, runs commands or uses OpenCode.
+
 ## Functional Requirements
 
 - [FR1] **Model list.** The app lists every model installed in Ollama (`GET /api/tags`) by its
@@ -422,6 +428,33 @@ syntax) is the likely cause.
   Every dropped note is logged in the FR41 log with the run, page number, reason (e.g. missing
   quote, quote not found, invalid page number) and the first ~120 characters of the quote, and the
   run-end line gains `notes_dropped`. Applies to deep research only (ordinary replies take no notes).
+- [FR49] **Mode switch.** One control in the app flips it between **chat mode** (everything the app
+  does today, unchanged) and **coding mode**. The current mode is stored on the phone and restored
+  when the app reopens. Flipping into coding mode does not by itself load, unload or swap any model.
+- [FR50] **Coding models.** The Mac holds a configured list of coding model names, initially
+  `qwen3-coder:30b` (marked suggested) and `devstral:24b`; changing it is a config edit on the Mac,
+  not an app change. The server reports, for each installed model, whether it is on that list and
+  whether it is the suggested one. Coding mode lists only installed models on the list, the
+  suggested one first and labelled "suggested"; listed names that are not installed are not shown.
+  The owner taps one to load it, under the existing load/unload rules (FR3 swap, FR4 stays loaded,
+  FR6 busy warning). The chat-mode model list (FR1) still shows every installed model.
+- [FR51] **Coding chats.** Coding mode has its own conversation list and chats, kept separate from
+  chat mode's: each mode lists and opens only its own conversations; conversations stored before
+  this change belong to chat mode. Coding chats are multi-turn, streamed chats with the resident
+  model, with the same create / open / delete, thinking, Stop and resume-after-drop behaviour as
+  chat mode (FR7–FR11). They have no web-search switch and no deep research. A message can be sent
+  only when a model on the coding list is resident; otherwise the screen says no coding model is
+  loaded and points to the coding model list.
+- [FR52] **Flipping back restores the chat model.** On flipping into coding mode the phone records
+  which model was resident (or that none was). On flipping back to chat mode, if a model was
+  recorded, is still installed and is not the one now resident, the app swaps it back in under FR3,
+  showing FR6's warning when it applies; cancelling that warning cancels the flip and the app stays
+  in coding mode. If nothing was recorded, or the recorded model is no longer installed, the app
+  enters chat mode, leaves the resident model as it is and says so. A failed swap-back still enters
+  chat mode and shows FR3's failure.
+- [FR53] **Stage-one boundary.** Coding mode in stage one does not read, write or list project
+  files, run commands, create branches, or start OpenCode, and the server gains no route that does.
+
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -603,6 +636,21 @@ All proven against the live Mac Studio and Ollama, not mocks.
     FR47 check classes as unreadable. Per run, notes kept, notes dropped and the drop reasons are
     recorded in evidence. A run that misses the bar is recorded and brought to the owner, not re-run
     until it passes.
+38. **AC38** — Automated tests prove FR49–FR53: the mode survives an app restart; the server marks
+    exactly the installed models on the configured list as coding models, with the suggested flag on
+    `qwen3-coder:30b`, and omits listed names that are not installed; coding mode lists only those,
+    suggested first; chat-mode and coding-mode conversation lists are disjoint, and conversations
+    stored before the change appear in chat mode; a coding chat cannot be sent when no coding-list
+    model is resident; flip-back swaps to the recorded model, does nothing and says so when none was
+    recorded or it is no longer installed, and stays in coding mode when the FR6 warning is
+    cancelled; no new server route touches files or runs commands. All existing tests pass.
+39. **AC39** — Live on the owner's iPhone in Expo Go against the Mac with com.harness.server running
+    this code, starting with a chat model loaded: flip to coding mode; the list shows only
+    `qwen3-coder:30b` (suggested, first) and `devstral:24b`; load `qwen3-coder:30b` and confirm via
+    `GET /api/ps`; hold a two-message coding chat whose second reply uses the first message; flip
+    back and `GET /api/ps` shows the earlier chat model again; the chat-mode conversation list is
+    unchanged and contains no coding chat. Screenshots and the `/api/ps` output are kept as evidence.
+
 ## Constraints
 
 - Runs in **Expo Go** only: current Expo SDK, no custom native modules, no development build.
@@ -640,6 +688,9 @@ All proven against the live Mac Studio and Ollama, not mocks.
 - Broad-question source diversity and citing by number are best-effort model guidance (FR30); a
   single reply that uses fewer than three sites, or leaves a fact uncited, is not a defect. Turning a
   valid number into a logo (FR31) is deterministic and is not best-effort.
+- Coding mode (FR49–FR53) stays within Expo Go and the existing server, bearer token and tailnet
+  exposure; it adds no new network exposure.
+- The coding model list lives in a Mac-side config file read by the server.
 
 ## Non-Goals
 
@@ -669,6 +720,10 @@ All proven against the live Mac Studio and Ollama, not mocks.
   figure, with an extra price search and rewrite when it does not (offered, declined 2026-10-03);
   server verification of the model's arithmetic; any change to ordinary web replies' prompts; a
   phone check (Mac runs only).
+- For coding mode stage one (FR49–FR53), deferred to later stages: coding jobs that read or change
+  code or run commands; OpenCode (not installed on the Mac as of 2026-10-05); choosing project
+  folders; working on a separate git branch; the plan → build → review flow; web search or deep
+  research in coding chats; choosing the suggested coding model from the app.
 
 ## Edge Cases
 
@@ -753,6 +808,15 @@ All proven against the live Mac Studio and Ollama, not mocks.
   sources apply (FR47).
 - A note quotes the page with "…" joining two sentences from different paragraphs: kept if both
   pieces appear in order (FR48).
+- Flip to coding mode with a chat reply streaming: allowed (no model changes); the reply keeps
+  streaming in its chat-mode conversation (FR49).
+- The resident model is already a coding model when flipping in: it is recorded as the model to
+  restore, so flipping back leaves it loaded (FR52).
+- No model on the coding list is installed: coding mode says so and lists nothing (FR50).
+- A model outside the coding list is loaded from elsewhere in coding mode: coding chats cannot send
+  until a coding model is loaded (FR51).
+- Flip back with a coding reply streaming: FR6's warning applies to the swap-back (FR52).
+
 ## Decisions / Clarifications
 
 - **Replace, not coexist** (human): the Expo app replaces the `phoneToLocalModel` PWA.
@@ -949,6 +1013,26 @@ All proven against the live Mac Studio and Ollama, not mocks.
   AC29 questions on the Mac, each meeting AC29's bar with no unreadable page in Sources; no phone
   change or phone screenshot. Restarting com.harness.server for AC37 is not yet covered by a standing
   permission: ask the owner before restarting.
+- **Coding harness, staged** (human, 2026-10-05): long-term a full plan → build → review harness like
+  the one used on this project; stage one is only the mode switch, coding screen and coding model
+  (FR49–FR53).
+- **Pick the coding model from a list** (human, 2026-10-05): FR50. Chosen over loading a set model
+  automatically on the flip and over leaving loading to the models screen. `qwen3-coder:30b` is the
+  suggested one (chosen over `devstral:24b` and over an in-app setting).
+- **Chat with the coding model in stage one** (human, 2026-10-05): FR51. Chosen over a status-only
+  screen.
+- **Flip back reloads the earlier chat model** (human, 2026-10-05): FR52. Chosen over leaving the
+  coding model loaded.
+- **For later stages** (human, 2026-10-05): coding jobs run by OpenCode with local models (chosen over
+  Claude Code and over a home-built coding loop); confined to project folders the owner chooses, on
+  a separate git branch (chosen over a sandboxed VM and over anywhere on the Mac); a running coding
+  job makes chat wait (chosen over chat interrupting the job). These supersede the Non-Goal "sending
+  OpenCode coding jobs from the phone" for future stages only.
+- Defaults chosen by Claude, shown to the owner and agreed (2026-10-05): the coding list is a Mac-side
+  config of `qwen3-coder:30b` and `devstral:24b`; no web search or deep research in coding chats;
+  flip-back with nothing recorded or the model gone leaves the resident model and says so; the mode
+  is remembered across app restarts.
+
 ## Open Questions
 
 None
