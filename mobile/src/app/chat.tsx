@@ -68,11 +68,13 @@ import type { WebSwitchState } from "@/ui/webSwitch";
 import { deepResearchAction } from "@/ui/deepResearch";
 import type { DeepResearchStateInput } from "@/ui/deepResearch";
 import { showsDeepResearch, showsWebSwitch } from "@/ui/codingChat";
+import { codingSendGate } from "@/ui/codingSendGate";
 import { useAppMode } from "@/ui/useAppMode";
 import { conversationMode, createConversationStore } from "@/store/conversationStore";
 import type { Conversation } from "@/store/conversationStore";
 import { asyncStoragePort } from "@/store/asyncStorage";
 import { createIconCache } from "@/store/iconCache";
+import type { StateResponse } from "@shared/api";
 
 export default function ChatScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -94,6 +96,10 @@ export default function ChatScreen() {
   // Latest GET /v1/state facts the "Deep research" action is gated on (M18).
   const [deepResearchState, setDeepResearchState] =
     useState<DeepResearchStateInput | null>(null);
+  // Latest GET /v1/state models and resident for the send gate (M26-T3).
+  const [sendGateState, setSendGateState] = useState<
+    Pick<StateResponse, "models" | "resident"> | null
+  >(null);
   const scrollViewRef = useRef<ScrollView>(null);
   const router = useRouter();
   const mode = useAppMode();
@@ -169,11 +175,13 @@ export default function ChatScreen() {
               resident: state.resident,
               deep_research_model: state.deep_research_model,
             });
+            setSendGateState({ models: state.models, resident: state.resident });
           }
         } catch {
           if (!cancelled) {
             setWebState(webSwitchState(null, null));
             setDeepResearchState(null);
+            setSendGateState(null);
           }
         }
       };
@@ -221,8 +229,10 @@ export default function ChatScreen() {
       )
     : { visible: false, enabled: false, explanation: null };
 
+  const sendGate = codingSendGate(sendGateState, mode);
+
   const handleSendMessage = async (options?: { deepResearch: boolean }) => {
-    if (!inputText.trim() || isLoading || !id) {
+    if (!inputText.trim() || isLoading || !id || !sendGate.canSend) {
       return;
     }
 
@@ -498,6 +508,18 @@ export default function ChatScreen() {
               ))}
             </ScrollView>
 
+            {sendGate.message && (
+              <View style={styles.blockedContainer}>
+                <Text style={styles.blockedText}>{sendGate.message}</Text>
+                <TouchableOpacity
+                  style={styles.loadModelButton}
+                  onPress={() => router.push("/models")}
+                >
+                  <Text style={styles.loadModelButtonText}>Coding models</Text>
+                </TouchableOpacity>
+              </View>
+            )}
+
             {blockedMessage && (
               <View style={styles.blockedContainer}>
                 <Text style={styles.blockedText}>{blockedMessage}</Text>
@@ -545,10 +567,10 @@ export default function ChatScreen() {
                   <TouchableOpacity
                     style={[
                       styles.button,
-                      !inputText.trim() && styles.buttonDisabled,
+                      (!inputText.trim() || !sendGate.canSend) && styles.buttonDisabled,
                     ]}
                     onPress={() => handleSendMessage()}
-                    disabled={!inputText.trim()}
+                    disabled={!inputText.trim() || !sendGate.canSend}
                   >
                     <Text style={styles.buttonText}>Send</Text>
                   </TouchableOpacity>

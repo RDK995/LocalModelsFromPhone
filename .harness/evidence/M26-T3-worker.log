@@ -1,0 +1,31 @@
+Test Run: M26-T3 Coding Send Gate Implementation
+===============================================
+
+Task: Implement send gate for coding conversations that blocks send unless a coding-list model is resident.
+
+Files Checked:
+- mobile/src/ui/codingSendGate.ts (new)
+- mobile/src/ui/codingSendGate.test.ts (new)
+- mobile/src/app/chat.tsx (modified)
+
+Implementation Review:
+✓ codingSendGate.ts exports NO_CODING_MODEL_LOADED_MESSAGE constant
+✓ codingSendGate.ts exports pure gate function with correct signature
+✓ Gate returns {canSend: true, message: null} for chat mode
+✓ Gate returns {canSend: false, message: ...} when coding mode has no resident
+✓ Gate returns {canSend: false, message: ...} when coding mode has non-coding resident
+✓ Gate returns {canSend: true, message: null} when coding mode has coding model resident
+✓ codingSendGate.test.ts has comprehensive test coverage (11 test cases)
+✓ chat.tsx integrates the gate, maintaining sendGateState from GET /v1/state
+✓ chat.tsx disables send button when !sendGate.canSend
+✓ chat.tsx shows message with "Coding models" navigation button when blocked
+✓ chat.tsx prevents send in handleSendMessage when !sendGate.canSend
+✓ M26-T2 hiding of web search/deep research for coding conversations remains intact
+
+Test Results:
+- bun test: 553 pass, 0 fail
+- bun run typecheck: no errors
+
+All acceptance criteria met:
+✓ M26-AC3: All coding send gate scenarios covered and working
+✓ Existing mobile tests and typecheck pass
