@@ -49,12 +49,14 @@ describe("toModelListView", () => {
         sizeLabel: "39.0 GB",
         isResident: false,
         canLoad: true,
+        isSuggested: false,
       },
       {
         name: "phi3:mini",
         sizeLabel: "2.3 GB",
         isResident: false,
         canLoad: true,
+        isSuggested: false,
       },
     ]);
   });

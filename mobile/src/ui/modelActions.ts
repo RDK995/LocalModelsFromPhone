@@ -117,3 +117,20 @@ export async function runModelAction(
     elapsedMs += intervalMs;
   }
 }
+
+export interface LoadModelRowDeps
+  extends Omit<RunModelActionOptions, "start"> {
+  /** `POST /v1/models/load` for the tapped row. */
+  loadModel: (name: string, confirm: boolean) => Promise<unknown>;
+}
+
+/** Row tap in either mode: the one load path (FR3 swap, FR6 confirmation). */
+export function loadModelRow(
+  name: string,
+  { loadModel, ...rest }: LoadModelRowDeps
+): Promise<RunModelActionResult> {
+  return runModelAction({
+    ...rest,
+    start: (confirm) => loadModel(name, confirm),
+  });
+}

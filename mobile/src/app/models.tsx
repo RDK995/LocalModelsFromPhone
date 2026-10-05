@@ -14,7 +14,7 @@
  * busy label, no error, nothing sent to the server.
  */
 
-import React, { useCallback, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -33,13 +33,24 @@ import { createAPIClient } from "@/api/expoFetchClient";
 import { UnauthorizedError } from "@/api/client";
 import { UNAUTHORIZED_MESSAGE } from "@/chat/chatController";
 import { describeError } from "@/api/errorMessages";
-import { toModelListView, type ModelRow } from "@/ui/modelList";
-import { runModelAction } from "@/ui/modelActions";
+import {
+  toModelListView,
+  toCodingModelListView,
+  type ModelRow,
+} from "@/ui/modelList";
+import {
+  runModelAction,
+  loadModelRow,
+  type RunModelActionOptions,
+} from "@/ui/modelActions";
 import { buildConfirmationWarning } from "@/ui/confirmation";
-import { ModeSwitch } from "@/ui/useAppMode";
+import { ModeSwitch, useAppMode } from "@/ui/useAppMode";
 
 export default function ModelsScreen() {
+  const mode = useAppMode();
+  const [lastState, setLastState] = useState<StateResponse | null>(null);
   const [rows, setRows] = useState<ModelRow[]>([]);
+  const [emptyMessage, setEmptyMessage] = useState<string | null>(null);
   const [residentLabel, setResidentLabel] = useState("");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [busyLabel, setBusyLabel] = useState<string | null>(null);
@@ -52,13 +63,24 @@ export default function ModelsScreen() {
   const clientRef = useRef(createAPIClient());
 
   const applyState = useCallback((state: StateResponse) => {
-    const view = toModelListView(state);
+    setLastState(state);
+  }, []);
+
+  // The list is derived from the last server state and the mode, so flipping
+  // the mode re-filters without any server call.
+  useEffect(() => {
+    if (!lastState) return;
+    const view =
+      mode === "coding"
+        ? toCodingModelListView(lastState)
+        : { ...toModelListView(lastState), emptyMessage: null };
+    setEmptyMessage(view.emptyMessage);
     setRows(view.rows);
     setResidentLabel(view.residentLabel);
     setBusyLabel(view.busyLabel);
     setFailureMessage(view.failureMessage);
     setCanUnload(view.canUnload);
-  }, []);
+  }, [lastState, mode]);
 
   // Sent to Settings with the token form open, the same 401 pattern as
   // chat.tsx (FR13).
@@ -96,7 +118,9 @@ export default function ModelsScreen() {
           return;
         }
 
+        setLastState(null);
         setRows([]);
+        setEmptyMessage(null);
         setResidentLabel("");
         setBusyLabel(null);
         setFailureMessage(null);
@@ -116,7 +140,9 @@ export default function ModelsScreen() {
   // confirmation was needed, or because the user confirmed.
   const runAction = useCallback(
     async (
-      start: (confirm: boolean) => Promise<unknown>,
+      run: (
+        options: Omit<RunModelActionOptions, "start">
+      ) => Promise<unknown>,
       confirmButtonLabel: string,
       residentModelName: string | null,
       loadingModelName?: string
@@ -131,8 +157,7 @@ export default function ModelsScreen() {
         }
         clientRef.current.setToken(token);
 
-        await runModelAction({
-          start,
+        await run({
           getState: () => clientRef.current.getState(),
           onPoll: (state) => {
             setErrorMessage(null);
@@ -169,7 +194,12 @@ export default function ModelsScreen() {
     (name: string) => {
       const residentRow = rows.find((row) => row.isResident);
       runAction(
-        (confirm) => clientRef.current.loadModel({ name, confirm }),
+        (options) =>
+          loadModelRow(name, {
+            ...options,
+            loadModel: (modelName, confirm) =>
+              clientRef.current.loadModel({ name: modelName, confirm }),
+          }),
         "Load anyway",
         residentRow ? residentRow.name : null,
         name
@@ -181,7 +211,11 @@ export default function ModelsScreen() {
   const handleUnload = useCallback(() => {
     const residentRow = rows.find((row) => row.isResident);
     runAction(
-      (confirm) => clientRef.current.unloadModel({ confirm }),
+      (options) =>
+        runModelAction({
+          ...options,
+          start: (confirm) => clientRef.current.unloadModel({ confirm }),
+        }),
       "Unload anyway",
       residentRow ? residentRow.name : null
     );
@@ -249,11 +283,19 @@ export default function ModelsScreen() {
         refreshControl={
           <RefreshControl refreshing={isRefreshing} onRefresh={handleRefresh} />
         }
+        ListEmptyComponent={
+          emptyMessage !== null ? (
+            <Text style={styles.emptyText}>{emptyMessage}</Text>
+          ) : null
+        }
         renderItem={({ item }) => (
           <View style={styles.row}>
             <Text style={styles.rowName}>{item.name}</Text>
             <View style={styles.rowMeta}>
               <Text style={styles.rowSize}>{item.sizeLabel}</Text>
+              {item.isSuggested && (
+                <Text style={styles.suggestedMarker}>suggested</Text>
+              )}
               {item.isResident && (
                 <Text style={styles.residentMarker}>Loaded</Text>
               )}
@@ -364,6 +406,17 @@ const styles = StyleSheet.create({
   rowSize: {
     fontSize: 14,
     color: "#666",
+  },
+  emptyText: {
+    fontSize: 14,
+    color: "#666",
+    paddingHorizontal: 20,
+    paddingTop: 16,
+  },
+  suggestedMarker: {
+    fontSize: 12,
+    fontWeight: "700",
+    color: "#007AFF",
   },
   residentMarker: {
     fontSize: 12,
