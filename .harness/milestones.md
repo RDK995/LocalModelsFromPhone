@@ -641,7 +641,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason MID_ROUTED_TASK_IN_DIFF; diff 3845
 
 ## M27b — Every screen shows the mode the app is really in, and a flip lands on that mode's conversation list
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -655,14 +655,14 @@ C1, C3
 
 ### As-Built
 
-Pending.
+`.harness/as-built/M27b.md` — RECORDED - 6 of 6 files attributed; components C1; 2 edges; 1 claim mismatch: C3 claimed but not observed in diff
 
 ### Acceptance Criteria
 
-- [ ] **M27b-AC1**: App tests reproduce the M28 failure and prove it fixed: with the app started in chat mode, flip to coding mode, then open or reopen a screen (as the Models screen does on each visit) - its Chat | Coding control shows Coding; likewise after flipping back to chat, a screen opened afterwards shows Chat; the mode stored before an app restart is still the one shown after it (FR49 unchanged).
-- [ ] **M27b-AC2**: App tests: tapping the side of the Chat | Coding control that is already shown flips nothing and sends no load or unload request; opening, reopening or leaving a screen never changes the mode on its own.
-- [ ] **M27b-AC3**: App tests: a completed flip into coding mode, and a completed flip back to chat mode (including when the resident model is left as is and when the swap-back fails), navigate to the conversation list of the mode just entered, also when a chat was open; a flip-back cancelled at FR6's warning stays in coding mode and does not navigate.
-- [ ] **M27b-AC4**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
+- [x] **M27b-AC1**: App tests reproduce the M28 failure and prove it fixed: with the app started in chat mode, flip to coding mode, then open or reopen a screen (as the Models screen does on each visit) - its Chat | Coding control shows Coding; likewise after flipping back to chat, a screen opened afterwards shows Chat; the mode stored before an app restart is still the one shown after it (FR49 unchanged).
+- [x] **M27b-AC2**: App tests: tapping the side of the Chat | Coding control that is already shown flips nothing and sends no load or unload request; opening, reopening or leaving a screen never changes the mode on its own.
+- [x] **M27b-AC3**: App tests: a completed flip into coding mode, and a completed flip back to chat mode (including when the resident model is left as is and when the swap-back fails), navigate to the conversation list of the mode just entered, also when a chat was open; a flip-back cancelled at FR6's warning stays in coding mode and does not navigate.
+- [x] **M27b-AC4**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
 
 ### Baseline
 
@@ -687,7 +687,7 @@ Per criterion:
 
 ### Review
 
-Pending.
+Cycle 1: PASS (tier Mid, model sonnet, reason MID_ROUTED_TASK_IN_DIFF; diff aefd59c..e0abc6c; full milestone scope). Per-criterion: M27b-AC1..AC4 all PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran validation: server 490 pass, mobile 587 pass, both typechecks exit 0 — .harness/evidence/M27b-review.log. No report written (PASS). Reviewer limit: the .tsx wiring (dismissTo, useIsFocused guard) is confirmed by reading and tsc only; live proof is M28.
 
 ### Review Cycles
 
