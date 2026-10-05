@@ -36,6 +36,7 @@ import { describeError } from "@/api/errorMessages";
 import { toModelListView, type ModelRow } from "@/ui/modelList";
 import { runModelAction } from "@/ui/modelActions";
 import { buildConfirmationWarning } from "@/ui/confirmation";
+import { ModeSwitch } from "@/ui/useAppMode";
 
 export default function ModelsScreen() {
   const [rows, setRows] = useState<ModelRow[]>([]);
@@ -211,6 +212,7 @@ export default function ModelsScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
+      <ModeSwitch />
       {residentLabel !== "" && (
         <Text style={styles.residentLabel}>{residentLabel}</Text>
       )}
