@@ -15054,10 +15054,10 @@
         "FR55"
       ],
       "traces": "AC40 (FR54, FR55 parts: after a flip a screen opened or reopened afterwards shows the new mode - the M28 reproduction; tapping the shown mode does not flip; a completed flip navigates to the entered mode's conversation list; a cancelled flip-back stays in coding mode without navigating; all existing tests pass), FR49 (restore on reopen unchanged), FR51 (separate lists), FR52/FR6 (flip-back and its warning)",
-      "status": "TODO",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "aefd59c7b2bcad154c8db2cf73cc47d8280d9042 on m27b-mode-switch-real-mode",
       "as_built": {
         "artifact": null,
         "result": "PENDING"
@@ -15066,33 +15066,108 @@
         {
           "id": "M27b-AC1",
           "status": "PENDING",
-          "evidence": [],
+          "evidence": [
+            "mobile/src/ui/appMode.test.ts:125-128 legacy initPromise.then(setMode) logic reproduces M28 (remount ends on stale chat); :130-134 with createAppModeBinding a mount after flipping to coding shows coding immediately and after settling; :136-144 mount after flipping back shows chat; :146-160 mount before init with coding stored from a previous session ends on coding (FR49 restore). Wired: mobile/src/ui/useAppMode.tsx useAppMode seeds from appModeBinding.current() and calls appModeBinding.mount(setMode) (.harness/evidence/M27b-T1-verifier.log)"
+          ],
           "text": "App tests reproduce the M28 failure and prove it fixed: with the app started in chat mode, flip to coding mode, then open or reopen a screen (as the Models screen does on each visit) - its Chat | Coding control shows Coding; likewise after flipping back to chat, a screen opened afterwards shows Chat; the mode stored before an app restart is still the one shown after it (FR49 unchanged)."
         },
         {
           "id": "M27b-AC2",
           "status": "PENDING",
-          "evidence": [],
+          "evidence": [
+            "mobile/src/ui/modeSwitchTap.test.ts tapping chat in chat and coding in coding -> flipped:false, mode and stored mode unchanged, getState calls 0, loadModel calls 0, record writes 0 (verifier lines 97-100, 112-114); mobile/src/ui/appMode.test.ts:162-175 mounting/re-mounting/unmounting never changes mode or writes the store, :177-190 unmounted listener gets no updates. Wired: ModeSwitch segment press calls tapModeSwitch(controller, flipper, option.value) (.harness/evidence/M27b-T1-verifier.log, M27b-T2-verifier.log)"
+          ],
           "text": "App tests: tapping the side of the Chat | Coding control that is already shown flips nothing and sends no load or unload request; opening, reopening or leaving a screen never changes the mode on its own."
         },
         {
           "id": "M27b-AC3",
           "status": "PENDING",
-          "evidence": [],
+          "evidence": [
+            "mobile/src/ui/modeSwitchTap.test.ts: entered_coding, restored, already_resident, left_as_is (nothing recorded), left_as_is (uninstalled), swap_failed each -> destination /conversations (verifier lines 124,138,147,160,173,186; messages carried for left_as_is/swap_failed); cancelled at FR6 warning -> destination null, mode stays coding (:204-206); flipDestination table :220-234; leavesChatForOtherMode true only when focused and other-mode (:236-243) so an unfocused chat under Models does not navigate. Wired: ModeSwitch calls router.dismissTo(destination); chat.tsx FR51 guard gated by useIsFocused (.harness/evidence/M27b-T2-verifier.log). On-device navigation not exercised (bun cannot render .tsx); live proof is M28."
+          ],
           "text": "App tests: a completed flip into coding mode, and a completed flip back to chat mode (including when the resident model is left as is and when the swap-back fails), navigate to the conversation list of the mode just entered, also when a chat was open; a flip-back cancelled at FR6's warning stays in coding mode and does not navigate."
         },
         {
           "id": "M27b-AC4",
           "status": "PENDING",
-          "evidence": [],
+          "evidence": [
+            "mobile bun test 587 pass 0 fail + tsc exit 0 at bc6517e (.harness/evidence/M27b-T2-verifier.log). No server/ or shared/ file in the diff; full server+mobile validation is the reviewer's run."
+          ],
           "text": "All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0."
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M27b-T1",
+          "title": "A screen mounted after a flip shows the current mode, not the start-up mode",
+          "scope": [
+            "M27b-AC1",
+            "M27b-AC2"
+          ],
+          "packet": ".harness/tasks/M27b-T1.md",
+          "artifact": ".harness/tasks/M27b-T1.md",
+          "after": [],
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "bug fix plus extraction of the hook's mount logic into a pure bun-testable binding"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M27b-T1-verifier.log",
+              "note": "appMode.test.ts 11 pass; mobile bun test 575 pass 0 fail; tsc exit 0; files within allowed; tests weakened NO; ModeSwitch untouched. Commit 48e1934."
+            }
+          ],
+          "status": "ACCEPTED"
+        },
+        {
+          "id": "M27b-T2",
+          "title": "Tapping the shown side flips nothing; a completed flip lands on the entered mode's conversation list; chat's FR51 guard acts only when focused",
+          "scope": [
+            "M27b-AC2",
+            "M27b-AC3"
+          ],
+          "packet": ".harness/tasks/M27b-T2.md",
+          "artifact": ".harness/tasks/M27b-T2.md",
+          "after": [
+            "M27b-T1"
+          ],
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new pure tap/destination module plus wiring in two .tsx screens that bun cannot test"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M27b-T2-verifier.log",
+              "note": "modeSwitchTap.test.ts 12 pass; mobile bun test 587 pass 0 fail; tsc exit 0; files within allowed; tests weakened NO; useAppMode hook unchanged; useIsFocused exported by expo-router 57. Commit bc6517e."
+            }
+          ],
+          "status": "ACCEPTED"
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
-      "follow_ups": [],
+      "validation": [
+        "cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test && bun run typecheck",
+        "cd /Users/ryankenny/Projects/CodingHarnessv2/mobile && bun test && bun run typecheck"
+      ],
+      "follow_ups": [
+        "Pre-existing, out of scope: a flip made before the first controller.init() resolves would be overwritten by init's stored value (appMode.ts init sets mode after load); not reachable in practice since the switch is on Models after launch.",
+        "ModeSwitch reads the token before the tap's no-op check; with no token, tapping (only the unselected side is pressable) still goes to /setup as before."
+      ],
       "complexity_signals": [],
       "ordering_decision": "Placed ahead of M28 and M5a (2026-10-05, human decision 'Fix the switch before the phone proof'): M28's live phone proof failed at AC39 step 2 because of the FR54 defect, and the owner chose to fix the switch, land flips on the conversation list and give coding mode a terminal look before redoing the proof from the start. Order: M27b, M27c, M28, M5a.",
       "plan": null,

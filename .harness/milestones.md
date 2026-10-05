@@ -641,7 +641,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason MID_ROUTED_TASK_IN_DIFF; diff 3845
 
 ## M27b — Every screen shows the mode the app is really in, and a flip lands on that mode's conversation list
 
-Status: TODO
+Status: REVIEW
 
 ### Outcome
 
@@ -666,15 +666,24 @@ Pending.
 
 ### Baseline
 
-Pending (set when the implementation phase opens its branch).
+aefd59c7b2bcad154c8db2cf73cc47d8280d9042 on m27b-mode-switch-real-mode
 
 ### Evidence
 
-None yet.
+Tasks:
+- M27b-T1 binding: a mount pushes the current mode, never the init promise's stale value — Mid, attempt 3, PASS (verifier PASS, .harness/evidence/M27b-T1-verifier.log); routed Mid: ORDINARY_IMPLEMENTATION. Commit 48e1934.
+- M27b-T2 tap names its target and no-ops on the shown side; completed flip dismissTo /conversations, cancelled stays; chat FR51 guard only when focused — Mid, attempt 3, PASS (verifier PASS, .harness/evidence/M27b-T2-verifier.log); routed Mid: ORDINARY_IMPLEMENTATION. Commit bc6517e.
+
+Per criterion:
+- M27b-AC1: mobile/src/ui/appMode.test.ts:125-128 legacy initPromise.then(setMode) logic reproduces M28 (remount ends on stale chat); :130-134 with createAppModeBinding a mount after flipping to coding shows coding immediately and after settling; :136-144 mount after flipping back shows chat; :146-160 mount before init with coding stored from a previous session ends on coding (FR49 restore). Wired: mobile/src/ui/useAppMode.tsx useAppMode seeds from appModeBinding.current() and calls appModeBinding.mount(setMode) (.harness/evidence/M27b-T1-verifier.log)
+- M27b-AC2: mobile/src/ui/modeSwitchTap.test.ts tapping chat in chat and coding in coding -> flipped:false, mode and stored mode unchanged, getState calls 0, loadModel calls 0, record writes 0 (verifier lines 97-100, 112-114); mobile/src/ui/appMode.test.ts:162-175 mounting/re-mounting/unmounting never changes mode or writes the store, :177-190 unmounted listener gets no updates. Wired: ModeSwitch segment press calls tapModeSwitch(controller, flipper, option.value) (.harness/evidence/M27b-T1-verifier.log, M27b-T2-verifier.log)
+- M27b-AC3: mobile/src/ui/modeSwitchTap.test.ts: entered_coding, restored, already_resident, left_as_is (nothing recorded), left_as_is (uninstalled), swap_failed each -> destination /conversations (verifier lines 124,138,147,160,173,186; messages carried for left_as_is/swap_failed); cancelled at FR6 warning -> destination null, mode stays coding (:204-206); flipDestination table :220-234; leavesChatForOtherMode true only when focused and other-mode (:236-243) so an unfocused chat under Models does not navigate. Wired: ModeSwitch calls router.dismissTo(destination); chat.tsx FR51 guard gated by useIsFocused (.harness/evidence/M27b-T2-verifier.log). On-device navigation not exercised (bun cannot render .tsx); live proof is M28.
+- M27b-AC4: mobile bun test 587 pass 0 fail + tsc exit 0 at bc6517e (.harness/evidence/M27b-T2-verifier.log). No server/ or shared/ file in the diff; full server+mobile validation is the reviewer's run.
 
 ### Validation
 
-`cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` — reviewer runs once.
+- `cd server && bun test && bun run typecheck` (no server change on this branch; for the reviewer to run)
+- `cd mobile && bun test && bun run typecheck` — 587 pass, 0 fail, tsc exit 0 at bc6517e (.harness/evidence/M27b-T2-verifier.log)
 
 ### Review
 
@@ -688,6 +697,8 @@ Pending.
 
 - Placed ahead of M28 and M5a (2026-10-05): Placed ahead of M28 and M5a (2026-10-05, human decision 'Fix the switch before the phone proof'): M28's live phone proof failed at AC39 step 2 because of the FR54 defect, and the owner chose to fix the switch, land flips on the conversation list and give coding mode a terminal look before redoing the proof from the start. Order: M27b, M27c, M28, M5a.
 - Planning note: Generation 2026-10-05: 4 criteria; entry point is the app's own mode switch and navigation exercised by bun app tests against a faked server, as M25-M27 were. useAppMode.tsx is .tsx and not importable by bun tests (M27 follow-up), so what a newly mounted screen shows and where a flip navigates must be decided in pure modules the tests can reach, with the hook only wiring them. Diagnosis and proposed fix: .harness/evidence/M28-T3-diagnosis.md (useAppMode.tsx:49,56-57 stale initPromise.then(setMode); app/chat.tsx:219-223 replace to /conversations).
+- Pre-existing, out of scope: a flip made before the first controller.init() resolves would be overwritten by init's stored value (appMode.ts init sets mode after load); not reachable in practice since the switch is on Models after launch.
+- ModeSwitch reads the token before the tap's no-op check; with no token, tapping (only the unselected side is pressable) still goes to /setup as before.
 
 ## M27c — Coding mode looks like a modern terminal, with a banner naming the coding model and a "code" tag on each coding conversation
 
