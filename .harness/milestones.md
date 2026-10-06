@@ -618,51 +618,7 @@ A completed flip in either direction (into coding mode, or back to chat mode inc
 
 Owns: none (FR55 as amended 2026-10-06 was delivered here in app tests; ownership moved to M27e on 2026-10-06 after this milestone's Back mechanism failed live in M28 attempt 3). Traces to: AC40 (FR55 part as amended 2026-10-06: a completed flip in either direction stays on the models screen (no navigation) and going back from it lands on the entered mode's conversation list, never on a conversation of the other mode; a cancelled flip-back stays in coding mode on the models screen; all existing tests pass), FR54 (switch shows the real mode, unchanged), FR51 (separate lists), FR52/FR6 (flip-back and its warning).
 
-### Architecture
-
-C1
-
-### As-Built
-
-`.harness/as-built/M27d.md` — RECORDED - 7 of 7 files attributed; components C1; 2 edges; no claim mismatches
-
-### Acceptance Criteria
-
-- [x] **M27d-AC1**: App tests: a completed flip into coding mode, and a completed flip back to chat mode (including when the resident model is left as is and when the swap-back fails), do not navigate: the app stays on the models screen, which then shows the entered mode (its Chat | Coding side selected, and the coding model list in coding mode or the chat model list in chat mode); a flip-back cancelled at FR6's warning also stays on the models screen, in coding mode.
-- [x] **M27d-AC2**: App tests: after a completed flip in either direction, going back from the models screen lands on the conversation list of the mode just entered, also when a conversation of the other mode was open beneath the models screen; that conversation is never shown. Going back from the models screen when no flip happened behaves as it does today.
-- [x] **M27d-AC3**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0. The M27b tests that asserted the old FR55 navigation (a completed flip goes to the entered mode's conversation list) are changed to assert the amended FR55, not deleted; the FR54 tests behind M27b-AC1 and M27b-AC2 still pass unchanged.
-
-### Baseline
-
-499340d5797981f32034970865b58b460982017c on m27d-flip-stays-on-models
-
-### Evidence
-
-- T1 — Mid (sonnet), attempt 3, PASS; routed Mid: ORDINARY_IMPLEMENTATION (navigation change across a pure module and three screens). Commit cecc4a4. Verifier: .harness/evidence/M27d-T1-verifier.log.
-- M27d-AC1: mobile/src/ui/modeSwitchTap.test.ts M27d-AC1 tests (enter coding; restored, already resident, left as is x2, swap-back failed; cancelled flip-back stays in coding) — tap result carries no destination, controller is in the entered mode, coding/chat model list shown; ModeSwitch no longer navigates (onFlipped only).
-- M27d-AC2: mobile/src/ui/modelsBack.test.ts — Back redirects to /conversations once after every completed flip, not after a cancelled one, default back otherwise; stack model (resolveModelsBack) shows the other-mode chat beneath is never visible or focused, both directions; wired in mobile/src/app/models.tsx (beforeRemove GO_BACK/POP -> preventDefault + router.dismissTo).
-- M27d-AC3: mobile 652 pass 0 fail, tsc exit 0; server 490 pass 0 fail, tsc exit 0; former M27b-AC3 tests changed in place, M27b-AC2 tests unchanged.
-
-### Validation
-
-`cd server && bun test && bun run typecheck` (490 pass, tsc 0) and `cd mobile && bun test && bun run typecheck` (652 pass, tsc 0 at cecc4a4) — reviewer runs once.
-
-### Review
-
-Cycle 1: PASS (tier Mid, model sonnet, reason MID_ROUTED_TASK_IN_DIFF; diff 499340d..d743b46; full milestone scope). Per-criterion: M27d-AC1..AC3 all PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran validation: server 490 pass, mobile 652 pass, both typechecks exit 0 — .harness/evidence/M27d-review.log. No report written (PASS). Reviewer limit: on-device Back redirect is proven only against a pure stack model in bun; the real navigator is M28's phone proof.
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Placed ahead of M28 and M5a (2026-10-06, human decision 'Stay on the models screen after a flip, both directions'): M28's attempt-2 phone proof stopped at step 2 when the owner asked to stay on the models screen after tapping Coding; FR55 was amended (8937ff0) and M28's proof restarts from the start after this fix. Order: M27d, M28, M5a.
-- Planning note: Generation 2026-10-06: 3 criteria (run it); shape: entry point is the app's own mode switch and back navigation exercised by bun app tests against a faked server, as M27b was. Screens and useAppMode.tsx are .tsx and not bun-importable, so whether a flip navigates and where Back from models lands must be decided in pure modules the tests reach (modeSwitchTap.ts or a successor), with the screens only wiring them; on-device navigation is M28's live proof. No operational-complexity signal: phone only (C1), about three production files. Back from models after a flip with a chat of the other mode underneath: the fix must not briefly show that chat (FR55 'no screen of the other mode's conversation is shown').
-- M27b's FR55 code is what changes: mobile/src/ui/modeSwitchTap.ts (flip destination /conversations), ModeSwitch in mobile/src/ui/useAppMode.tsx (router.dismissTo(destination)), and the focus-gated FR51 guard in mobile/src/app/chat.tsx (router.replace('/conversations')). M27b stays DONE; its record is history for the 2026-10-05 FR55 wording.
-- On-device Back redirect (models.tsx beforeRemove -> router.dismissTo('/conversations')) is proven only against a pure stack model in bun; the real navigator is M28's phone proof.
-- State-file archiving: 932 lines, but nothing further is archivable now (earlier settled milestones are already stubs; M27c is the most recently settled; M28 and M5a are BLOCKED). M27c becomes archivable once M27d settles.
-- FR55 ownership moved to M27e on 2026-10-06 (FR55 unchanged): M27d's Back-after-flip mechanism (models.tsx:73-83, beforeRemove + preventDefault in native-stack) failed live in M28 attempt 3 with a red error screen on native back; M27e replaces it. M27d stays DONE; its record is history for that mechanism.
+Detail: `.harness/archive/M27d.md`
 
 ## M27e — Back after a mode flip works with the phone's own back, landing on the entered mode's conversation list
 
@@ -723,7 +679,7 @@ Cycle 1: PASS — tier Mid (sonnet, MID_ROUTED_TASK_IN_DIFF), diff dbc631b..1773
 
 ## M28 — Coding mode proven live on the owner's iPhone in Expo Go
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -749,11 +705,16 @@ Pending.
 
 ### Baseline
 
-Pending (restarted proof opens its own branch from the HEAD after M27e). Attempt 3 baseline, history only: 811088f97075d65e029d368c2c4a23e7d6a37073 on m28-coding-mode-live-proof-3 (tree clean apart from the owner's untracked reports/ and research_notes/, not committed). Attempt 2 baseline, history only: a6fa1645b4aaf000bb76ea3b83e6b31bcee4a5f5 on m28-coding-mode-live-proof-2. Attempt 1 baseline, history only: 2636554f014a9bd70453ba0c35dbdbeaefe6707d on m28-coding-mode-live-proof
+5e86404cdad92d2f3b6bb35304f1fe33ef5475f4 on m28-coding-mode-live-proof-4 (attempt 4; tree clean apart from the owner's untracked reports/ and research_notes/, not committed). Attempt 3 baseline, history only: 811088f97075d65e029d368c2c4a23e7d6a37073 on m28-coding-mode-live-proof-3 (tree clean apart from the owner's untracked reports/ and research_notes/, not committed). Attempt 2 baseline, history only: a6fa1645b4aaf000bb76ea3b83e6b31bcee4a5f5 on m28-coding-mode-live-proof-2. Attempt 1 baseline, history only: 2636554f014a9bd70453ba0c35dbdbeaefe6707d on m28-coding-mode-live-proof
 
 ### Evidence
 
-None yet for the restarted proof.
+Attempt 4 (restarted proof after M27e):
+
+- Pickup check 2026-10-06 (attempt 4): 5 criteria (run it); shape OK (real entry point: the app in Expo Go on the owner's iPhone against the live Mac, and `GET /api/ps`); one signal IMPLEMENTATION_PLUS_LIVE_PROOF, proof only - not split. M27d detail archived to `.harness/archive/M27d.md` (989 -> 945 lines). Attempt-4 tasks are numbered from M28-T8; attempt-4 evidence files carry `a4` in their names.
+- State at planning (read-only, 2026-10-06): `/api/ps` resident qwen3-coder:30b; com.harness.server pid 38785 (the attempt-3 restart, before M27e's commits); 8081 listener pid 64430. The phone was left on the attempt-3 error screen.
+- Plan (attempt 4): owner first reloads the app and flips back to Chat on the Models screen so the earlier chat model is resident again (not evidence; re-establishes the starting point), and is asked afresh to agree to the restart -> M28-T8 (Cheap, BOUNDED_LOW_RISK) restart + read-only readiness, bundle check and starting `/api/ps` -> M28-AC1, packet `.harness/tasks/M28-T8.md` (Authorisation section PENDING until the owner's answer is inserted verbatim) -> M28-T9 (owner, on the iPhone; packet `.harness/tasks/M28-T9.md`) phone steps with two agent-side `/api/ps` checkpoints -> M28-AC2..AC5.
+- M28-AC1 owner authorisation: NOT YET ASKED. M28-T8 is not dispatched until it is recorded here verbatim.
 
 #### History — attempt 3 (BLOCKED 2026-10-06; superseded, not evidence for the restarted proof)
 
@@ -903,7 +864,7 @@ Pending.
 - Attempt-3 defect resolved by M27e (2026-10-06, owner 'Yes add fix'): Back after a flip must not cancel a native back (models.tsx:73-83 beforeRemove + preventDefault, M27d).
 - Resolved 2026-10-06 by the FR55 amendment (8937ff0, M27d): a flip in either direction stays on the models screen; Back lands on the entered mode's conversation list.
 - Placed ahead of M5a (2026-10-05): see M25 Follow-ups. Now runs after M27e.
-- milestones.md is ~985 lines after the attempt-3 replan but nothing is archivable: M27d is the most recently settled (protected), M27e/M28 are TODO, M5a is BLOCKED; earlier settled milestones are already pointers.
+- milestones.md is 945 lines after archiving M27d (2026-10-06, attempt 4) but nothing else is archivable: M27e is the most recently settled (protected), M28 is active, M5a is BLOCKED; earlier settled milestones are already pointers.
 - Resolved 2026-10-05 by FR56 (M27c): the owner's coding-mode reskin request (earlier cut-off message) became the 'modern terminal' look chosen from mockups.
 - Resolved 2026-10-05 by FR55 (M27b): a completed flip lands on the entered mode's conversation list; a cancelled flip-back stays put. Superseded 2026-10-06 by the FR55 amendment (M27d).
 - Attempt-2 follow-ups, history: Owner request 2026-10-06 (M28-T5 step 2): stay on the Models screen after tapping Coding (changes FR55). Resolved by 8937ff0.

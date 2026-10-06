@@ -15624,10 +15624,10 @@
       "architecture": "C1, C2, C3, C4, C5, C7, C8, C10, C11",
       "requirements": [],
       "traces": "AC39 (as amended 2026-10-05 for FR54-FR56 and 2026-10-06 for FR55)",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "5e86404cdad92d2f3b6bb35304f1fe33ef5475f4 on m28-coding-mode-live-proof-4",
       "as_built": {
         "artifact": null,
         "result": "PENDING"
@@ -15888,6 +15888,48 @@
           ],
           "status": "FAILED",
           "history": "attempt 3 (BLOCKED 2026-10-06); superseded by the restart from the start - not evidence for the restarted proof"
+        },
+        {
+          "id": "M28-T8",
+          "title": "attempt 4: restart com.harness.server onto M27e code, then read-only readiness check, bundle check and starting /api/ps",
+          "scope": [
+            "M28-AC1"
+          ],
+          "packet": ".harness/tasks/M28-T8.md",
+          "artifact": null,
+          "after": [],
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "one owner-authorised kickstart of an existing LaunchAgent plus read-only checks with an existing script; settled by pid/start times, exit status, /api/ps and /v1/state fields and a bundle grep"
+          },
+          "attempts": [],
+          "status": "AWAITING_OWNER",
+          "note": "not dispatched: needs the owner's fresh restart agreement (inserted verbatim into the packet) and the chat starting point re-established on the phone first"
+        },
+        {
+          "id": "M28-T9",
+          "title": "attempt 4: owner phone steps on the iPhone in Expo Go (AC2-AC5) with agent-side /api/ps checkpoints",
+          "scope": [
+            "M28-AC2",
+            "M28-AC3",
+            "M28-AC4",
+            "M28-AC5"
+          ],
+          "packet": ".harness/tasks/M28-T9.md",
+          "artifact": null,
+          "after": [
+            "M28-T8"
+          ],
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "phone steps are the owner's; agent side is two read-only /api/ps captures and saving screenshots under fixed names"
+          },
+          "attempts": [],
+          "status": "PENDING"
         }
       ],
       "reviews": [],
@@ -15897,12 +15939,12 @@
         "Attempt-3 defect resolved by M27e (2026-10-06, owner 'Yes add fix'): Back after a flip must not cancel a native back (models.tsx:73-83 beforeRemove + preventDefault, M27d).",
         "Resolved 2026-10-06 by the FR55 amendment (8937ff0, M27d): a flip in either direction stays on the models screen; Back lands on the entered mode's conversation list.",
         "Placed ahead of M5a (2026-10-05): see M25 Follow-ups. Now runs after M27e.",
-        "milestones.md is ~985 lines after the attempt-3 replan but nothing is archivable: M27d is the most recently settled (protected), M27e/M28 are TODO, M5a is BLOCKED; earlier settled milestones are already pointers.",
         "Resolved 2026-10-05 by FR56 (M27c): the owner's coding-mode reskin request (earlier cut-off message) became the 'modern terminal' look chosen from mockups.",
         "Resolved 2026-10-05 by FR55 (M27b): a completed flip lands on the entered mode's conversation list; a cancelled flip-back stays put. Superseded 2026-10-06 by the FR55 amendment (M27d).",
         "Attempt-2 follow-ups, history: Owner request 2026-10-06 (M28-T5 step 2): stay on the Models screen after tapping Coding (changes FR55). Resolved by 8937ff0.",
         "Status bar carried from M27c: in coding mode the phone's status-bar text may stay dark on the near-black background; check on the phone during the proof.",
-        "Attempt 3 left the Mac with qwen3-coder:30b resident and the phone in coding mode on an error screen; the restarted proof must re-establish the chat starting point (owner reloads the app and flips back to Chat so a chat model is resident) before step 1, and ask the owner afresh before any com.harness.server restart."
+        "Attempt 3 left the Mac with qwen3-coder:30b resident and the phone in coding mode on an error screen; the restarted proof must re-establish the chat starting point (owner reloads the app and flips back to Chat so a chat model is resident) before step 1, and ask the owner afresh before any com.harness.server restart.",
+        "milestones.md is 945 lines after archiving M27d (2026-10-06, attempt 4) but nothing else is archivable: M27e is the most recently settled (protected), M28 is active, M5a is BLOCKED; earlier settled milestones are already pointers."
       ],
       "complexity_signals": [
         "IMPLEMENTATION_PLUS_LIVE_PROOF"
@@ -15915,7 +15957,8 @@
         "Replan 2026-10-05 (human decision after attempt 1 BLOCKED): 5 criteria (run it); shape OK (real entry point: the app in Expo Go on the owner's iPhone against the live Mac). One signal IMPLEMENTATION_PLUS_LIVE_PROOF - proof only - not split. Baseline cleared: the restarted proof opens its own branch from the HEAD after M27c; attempt-1 baseline 2636554 on m28-coding-mode-live-proof kept in attempt_history. Ask the owner before restarting com.harness.server.",
         "Pickup check 2026-10-06 (restarted proof, implementation): 5 criteria (run it); shape OK (real entry point: the app in Expo Go on the owner's iPhone against the live Mac; GET /api/ps). One signal IMPLEMENTATION_PLUS_LIVE_PROOF; seam check: proof only, no production change expected - not split. Branch m28-coding-mode-live-proof-2 from a6fa164 (attempt-1 branch m28-coding-mode-live-proof left as is). Archived M27b detail to .harness/archive/M27b.md (milestones.md 886 -> 837 lines; archive 60 lines = 61-line section less its trailing blank; 12 lines kept). Chat-mode conversations live on the phone (AsyncStorage, mobile/src/store/conversationStore.ts), so the chat-list baseline is an owner screenshot taken before the flip. Restarted-proof tasks numbered from M28-T4 so attempt-1 T1-T3 stay as history.",
         "Replan 2026-10-06 (human decision after attempt 2 BLOCKED): 5 criteria (run it); shape OK (real entry point: the app in Expo Go on the owner's iPhone against the live Mac; GET /api/ps). One signal IMPLEMENTATION_PLUS_LIVE_PROOF - proof only - not split. Baseline cleared: the restarted proof opens its own branch from the HEAD after M27d; attempt-2 baseline a6fa164 on m28-coding-mode-live-proof-2 kept in attempt_history. Restarted-proof tasks to be numbered from M28-T6 so T1-T5 stay as history. Ask the owner before restarting com.harness.server.",
-        "Replan 2026-10-06 (human decision after attempt 3 BLOCKED, owner: \"Yes add fix\"): 5 criteria (run it); shape OK (real entry point: the app in Expo Go on the owner's iPhone against the live Mac; GET /api/ps). One signal IMPLEMENTATION_PLUS_LIVE_PROOF - proof only - not split. Baseline cleared: the restarted proof opens its own branch from the HEAD after M27e; attempt-3 baseline 811088f on m28-coding-mode-live-proof-3 kept in attempt_history. Restarted-proof tasks to be numbered from M28-T8 so T1-T7 stay as history. Ask the owner before restarting com.harness.server; re-establish the chat starting point first."
+        "Replan 2026-10-06 (human decision after attempt 3 BLOCKED, owner: \"Yes add fix\"): 5 criteria (run it); shape OK (real entry point: the app in Expo Go on the owner's iPhone against the live Mac; GET /api/ps). One signal IMPLEMENTATION_PLUS_LIVE_PROOF - proof only - not split. Baseline cleared: the restarted proof opens its own branch from the HEAD after M27e; attempt-3 baseline 811088f on m28-coding-mode-live-proof-3 kept in attempt_history. Restarted-proof tasks to be numbered from M28-T8 so T1-T7 stay as history. Ask the owner before restarting com.harness.server; re-establish the chat starting point first.",
+        "Pickup check 2026-10-06 (attempt 4): 5 criteria (run it); shape OK (real entry point: the app in Expo Go on the owner's iPhone against the live Mac, and GET /api/ps); one signal IMPLEMENTATION_PLUS_LIVE_PROOF, proof only - not split. M27d detail archived to .harness/archive/M27d.md (989 -> 945 lines). Read-only at planning: /api/ps resident qwen3-coder:30b, com.harness.server pid 38785 (attempt-3 state), 8081 listener pid 64430. Attempt-4 tasks numbered from M28-T8; attempt-4 evidence files carry 'a4' in their names. Order: (1) owner reloads the app and flips back to Chat so the chat model is resident again, and is asked afresh to agree to the server restart; (2) M28-T8 restart + readiness; (3) M28-T9 owner phone steps."
       ],
       "attempt_history": [
         {
