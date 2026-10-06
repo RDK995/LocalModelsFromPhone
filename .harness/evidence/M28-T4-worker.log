@@ -1,0 +1,77 @@
+=== M28-T4 Test Results Summary ===
+
+TEST EXECUTION SUMMARY:
+========================
+
+Command executed: bash ops/scripts/boot-readiness-check.sh
+Exit status: 0
+Result: PASS
+
+Individual test results:
+========================
+
+TEST 1: boot-readiness-check.sh exits 0
+  Expected: exit status 0
+  Actual: exit status 0
+  Result: PASS
+
+TEST 2: New com.harness.server pid differs from 10529 and start time is after required times
+  Old PID: 10529
+  New PID: 33158
+  New PID differs: YES
+  Server start time: Tue Oct 6 06:31:38 2026
+  Last server/ commit time: 2026-10-05T16:28:40+01:00
+  M27c commit time: 2026-10-06T02:05:47+01:00
+  Start time is after both: YES
+  Result: PASS
+
+TEST 3: git status --porcelain -- server mobile shared prints nothing
+  Output: (empty)
+  Result: PASS
+
+TEST 4: TCP 8081 listener's cwd is within /Users/ryankenny/Projects/CodingHarnessv2
+  TCP 8081 listener PID: 64430
+  Working directory: /Users/ryankenny/Projects/CodingHarnessv2/mobile
+  Is within repo path: YES
+  Result: PASS
+
+TEST 5: Bundle fetched from 8081 returns 200 and contains 'CODING MODE' at least once
+  HTTP response: 200
+  Bundle size: 5917724 bytes
+  CODING MODE count: 0
+  Expected: at least 1
+  Actual: 0
+  Result: FAIL
+
+TEST 6: ollama list lists qwen3-coder:30b and devstral:24b
+  qwen3-coder:30b installed: YES (06c1097efce0)
+  devstral:24b installed: YES (9bd74193e939)
+  Result: PASS
+
+TEST 7: /api/ps lists at least one resident model not in coding list
+  Resident model: qwen3.5:35b-a3b
+  Is coding model: NO (coding:false, coding_suggested:false)
+  M28-apips-0-start.json saved: YES
+  Result: PASS
+
+TEST 8: /v1/state flags exactly qwen3-coder:30b (suggested) and devstral:24b as coding
+  qwen3-coder:30b: coding=true, coding_suggested=true
+  devstral:24b: coding=true, coding_suggested=false
+  Other models coding flagged: NO
+  Result: PASS
+
+==== OVERALL RESULT ====
+FAIL - Test 5 failed: Bundle does not contain 'CODING MODE' string
+
+FAILURE ANALYSIS:
+=================
+The mobile source code contains the "CODING MODE" string in mobile/src/ui/codingListMarks.ts
+(confirmed via grep -r "CODING MODE" mobile/src/). However, the bundle served by the Expo/Metro
+process on TCP 8081 does not include this string.
+
+This indicates the bundle-host process (com.harness.bundle-host, PID 64430, started Fri Oct 2)
+is serving a stale/outdated bundle that was compiled before the M27c changes were deployed.
+
+The bundle-host would need to be restarted or explicitly recompiled to pick up the M27c changes,
+but the authorization only permits restarting com.harness.server, not com.harness.bundle-host.
+
