@@ -15408,7 +15408,7 @@
       "architecture": "C1, C2, C3, C4, C5, C7, C8, C10, C11",
       "requirements": [],
       "traces": "AC39 (as amended 2026-10-05 for FR54-FR56)",
-      "status": "IN_PROGRESS",
+      "status": "BLOCKED",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "a6fa1645b4aaf000bb76ea3b83e6b31bcee4a5f5 on m28-coding-mode-live-proof-2",
@@ -15430,24 +15430,32 @@
           "id": "M28-AC2",
           "text": "Live on the owner's iPhone in Expo Go against the Mac, starting from that chat model: flipping to coding mode lists only `qwen3-coder:30b` (labelled suggested, first) and `devstral:24b`; loading `qwen3-coder:30b` is confirmed by `GET /api/ps`; a two-message coding chat is held whose second reply uses the first message. Screenshots and the `/api/ps` output are kept as evidence.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "Not reached 2026-10-06: owner stopped the run at step 2 (\"Stop here\") after asking to change FR55 (see M28-AC4)."
+          ]
         },
         {
           "id": "M28-AC3",
           "text": "Flipping back to chat mode: `GET /api/ps` shows the earlier chat model resident again, and the chat-mode conversation list is unchanged from before the run and contains no coding chat. Screenshots and the `/api/ps` output are kept as evidence; a step that fails is recorded and brought to the owner, not repeated until it passes.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "Not reached 2026-10-06: owner stopped the run at step 2 (\"Stop here\") after asking to change FR55 (see M28-AC4)."
+          ]
         },
         {
           "id": "M28-AC4",
-          "status": "PENDING",
-          "evidence": [],
+          "status": "FAIL",
+          "evidence": [
+            "Owner report 2026-10-06, M28-T5 step 2 (flip to coding mode on the Models screen), verbatim: \"User interface seems wrong going to models clicking coding and the it jumping to conversations I\u2019ve decided I want to stay on the models page\". Observed: tapping Coding on the Models screen navigates to the coding conversation list, as FR55 / amended AC39 / M28-AC4 currently require; the owner now wants to stay on the Models screen. This is a requirements change to FR55, not a defect. Implement session question, verbatim: \"Got it: when you tap Coding on the Models page, you want to stay on the Models page and not be sent to Conversations. Right now the app jumps on purpose, because we agreed that rule last week. Changing it means updating the agreed plan, making a small fix, and then running this phone test again from the start. So this run of the test can't pass as it stands. Do you want to keep going with the other steps anyway? The Mac is already set up, and it would catch any other problems now so they can go into the same fix. Or should we stop here?\" Owner answer, verbatim: \"Stop here\". Not retried. No screenshots received; no /api/ps checkpoints captured beyond .harness/evidence/M28-apips-0-start.json."
+          ],
           "text": "Live on the iPhone (amended AC39, FR54-FR56): after flipping to coding mode the app is on the coding conversation list in the terminal look with the FR56 banner; returning to the models screen shows Coding selected; each coding conversation shows the 'code' tag. Screenshots kept as evidence."
         },
         {
           "id": "M28-AC5",
           "status": "PENDING",
-          "evidence": [],
+          "evidence": [
+            "Not reached 2026-10-06: owner stopped the run at step 2 (\"Stop here\") after asking to change FR55 (see M28-AC4)."
+          ],
           "text": "Live on the iPhone (amended AC39, FR55-FR56): after flipping back, the app is on the chat conversation list in today's look. Screenshot kept as evidence."
         }
       ],
@@ -15598,8 +15606,18 @@
             "reason_code": "BOUNDED_LOW_RISK",
             "detail": "phone steps are the owner's; agent side is two read-only /api/ps captures and saving screenshots under fixed names"
           },
-          "attempts": [],
-          "status": "IN_PROGRESS"
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "owner",
+              "model": null,
+              "result": "FAIL",
+              "verifier": null,
+              "evidence": null,
+              "note": "owner stopped at step 2 (2026-10-06): tapping Coding on Models jumped to Conversations as FR55 requires; owner now wants to stay on Models (requirements change). Owner chose 'Stop here'; steps 3-7 not run; no screenshots; no /api/ps checkpoints beyond the start capture. Not retried."
+            }
+          ],
+          "status": "STOPPED"
         }
       ],
       "reviews": [],
@@ -15610,7 +15628,8 @@
       "follow_ups": [
         "Resolved 2026-10-05 by FR56 (M27c): the owner's coding-mode reskin request (earlier cut-off message) became the 'modern terminal' look chosen from mockups.",
         "Resolved 2026-10-05 by FR55 (M27b): a completed flip lands on the entered mode's conversation list; a cancelled flip-back stays put.",
-        "Placed ahead of M5a (2026-10-05): see M25 Follow-ups. Now runs after M27b and M27c."
+        "Placed ahead of M5a (2026-10-05): see M25 Follow-ups. Now runs after M27b and M27c.",
+        "Owner request 2026-10-06 (M28-T5 step 2): stay on the Models screen after tapping Coding (changes FR55). Needs roast-requirements; flip-back behaviour undecided."
       ],
       "complexity_signals": [
         "IMPLEMENTATION_PLUS_LIVE_PROOF"
@@ -15673,7 +15692,17 @@
           },
           "resolution": "Resolved 2026-10-05 by the human (requirements amended: FR54, FR55, FR56, AC39 amended, AC40; Decisions 'Fix the switch before the phone proof', 'Land on the conversation list after a flip', 'Separate lists, marked', 'Modern terminal look'). Fix milestones M27b (FR54, FR55) and M27c (FR56) run ahead of M28; M28 returns to TODO and its phone proof restarts from the start after them, with the amended AC39 checks added as M28-AC4 and M28-AC5. The earlier restart authorisation covered attempt 1 only: restarting com.harness.server again must be asked of the owner first (no standing permission). Attempt-1 tasks M28-T1..T3 and their evidence stay as history; nothing from attempt 1 counts as evidence for the restarted proof."
         }
-      ]
+      ],
+      "blocked": {
+        "problem": "Live proof step 2 (2026-10-06): the owner tapped Coding on the Models screen and the app went to the coding conversation list, exactly as the agreed rule FR55 says. The owner now wants to stay on the Models screen after the tap, and chose to stop the run. The proof cannot pass against criteria the owner no longer wants (M28-AC4 'after flipping to coding mode the app is on the coding conversation list'). This is a requirements change, not a defect; M28 is proof-only and may not change production code or requirements.",
+        "affected": "M28 / M28-AC4 (FAIL by owner decision); M28-AC5 (flip back lands on the chat list; owner did not say whether that should change); M28-AC2, M28-AC3 not reached; FR55; AC39 (as amended 2026-10-05); AC40 (FR55 part).",
+        "attempts": [
+          "M28-T4 restart + readiness: PASS (owner-authorised restart 2026-10-06; M28-AC1 met).",
+          "M28-T5 owner phone steps attempt 1: stopped at step 2 by the owner (report and 'Stop here' verbatim on M28-AC4); not retried."
+        ],
+        "remaining": "FR55 must be amended: after tapping Coding on Models, stay on Models. Undecided: whether flipping back to Chat should also stay on Models (the owner spoke only about tapping Coding), and what happens to an open chat of the other mode underneath (app/chat.tsx:219-223 replaces it with /conversations, FR51). Then a small fix, then the phone proof from the start.",
+        "recommended": "/clear, then /harness:roast-requirements to amend FR55 (stay on Models after a flip to coding; decide flip-back too) and the matching AC39/AC40 wording and M28-AC4/AC5; then a small fix milestone ahead of M28 (phone only: the mode switch no longer navigates, with a test); then M28's phone proof restarts from the start, with a fresh owner authorisation before any com.harness.server restart (the 2026-10-06 one covered this run only)."
+      }
     },
     "M5a": {
       "id": "M5a",

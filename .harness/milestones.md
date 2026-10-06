@@ -663,7 +663,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason MID_ROUTED_TASK_IN_DIFF; diff a7b5
 
 ## M28 — Coding mode proven live on the owner's iPhone in Expo Go
 
-Status: IN_PROGRESS
+Status: BLOCKED
 
 ### Outcome
 
@@ -699,6 +699,26 @@ a6fa1645b4aaf000bb76ea3b83e6b31bcee4a5f5 on m28-coding-mode-live-proof-2. Attemp
 - M28-T4 restart + readiness (Cheap, BOUNDED_LOW_RISK) attempt 1 FAIL (bundle check only: the packet's bundle URL lacked `transform.routerRoot=src%2Fapp`, a false negative; the one authorised kickstart ran: com.harness.server pid 10529 -> 33158, start Tue Oct 6 06:31:38 2026) -> Cheap attempt 2 (no restart, corrected URL) PASS; verifier PASS. Server start is after a6fa164 (2026-10-06T02:05:47+01:00) and the last non-scripts server/ commit (2026-10-05T16:28:40+01:00); `git status --porcelain -- server mobile shared` empty; 8081 listener pid 64430 cwd /Users/ryankenny/Projects/CodingHarnessv2/mobile; the manifest's bundle (dev=false, hermes, routerRoot=src/app) returns 200 and holds "CODING MODE" 4x and "no coding model loaded" 1x (M27c strings, so this checkout's current code is served); `ollama list` has qwen3-coder:30b and devstral:24b; `GET /api/ps` resident qwen3.5:35b-a3b, not on the coding list (`.harness/evidence/M28-apips-0-start.json`); `/v1/state` coding only on qwen3-coder:30b (suggested) and devstral:24b; boot-readiness-check.sh exit 0 — `.harness/evidence/M28-T4-readiness.log`, `.harness/evidence/M28-T4-readiness-a2.log`, `.harness/evidence/M28-T4-verifier.log`. M28-AC1 met.
 - Chat-mode conversation list baseline: conversations live on the phone (AsyncStorage), so the baseline is the owner's step-1 screenshot `.harness/evidence/M28-AC3-1-chat-list-before.png`, taken before the flip.
 - M28-T5 owner phone steps HANDED OVER 2026-10-06 (packet `.harness/tasks/M28-T5.md`, steps 1-7 with two `/api/ps` checkpoints): awaiting the owner's screenshots and checkpoint messages. Starting chat model: qwen3.5:35b-a3b.
+- M28-AC4: FAIL by owner decision (owner-reported, live, 2026-10-06; M28-T5 owner attempt 1, step 2: flip to coding mode on the Models screen). Owner report, verbatim: "User interface seems wrong going to models clicking coding and the it jumping to conversations I’ve decided I want to stay on the models page". Observed: tapping Coding on Models navigates to the coding conversation list, as FR55 / amended AC39 / this criterion require; the owner now wants to stay on Models. A requirements change to FR55, not a defect. Implement session question, verbatim: "Got it: when you tap Coding on the Models page, you want to stay on the Models page and not be sent to Conversations. Right now the app jumps on purpose, because we agreed that rule last week. Changing it means updating the agreed plan, making a small fix, and then running this phone test again from the start. So this run of the test can't pass as it stands. Do you want to keep going with the other steps anyway? The Mac is already set up, and it would catch any other problems now so they can go into the same fix. Or should we stop here?" Owner answer, verbatim: "Stop here". Not retried. No screenshots received; no `/api/ps` checkpoints captured beyond `.harness/evidence/M28-apips-0-start.json`.
+- M28-AC2, M28-AC3, M28-AC5: not reached (owner stopped the run at step 2).
+
+Human Escalation (BLOCKED 2026-10-06, restarted proof):
+
+Problem:
+Live proof step 2: the owner tapped Coding on the Models screen and the app went to the coding conversation list, exactly as the agreed rule FR55 says. The owner now wants to stay on the Models screen after the tap, and chose to stop the run. The proof cannot pass against a criterion the owner no longer wants (M28-AC4 "after flipping to coding mode the app is on the coding conversation list"). This is a requirements change, not a defect; M28 is proof-only and may not change production code or requirements.
+
+Requirement/milestone affected:
+M28 / M28-AC4 (FAIL by owner decision); M28-AC5 (flip back lands on the chat list; the owner did not say whether that should change); M28-AC2, M28-AC3 not reached; FR55; AC39 (as amended 2026-10-05); AC40 (FR55 part).
+
+Attempts made:
+1. M28-T4 restart + readiness: PASS (owner-authorised restart 2026-10-06; M28-AC1 met).
+2. M28-T5 owner phone steps, attempt 1: stopped at step 2 by the owner (report and "Stop here" verbatim under Evidence). Not retried.
+
+Remaining issue:
+FR55 must be amended: after tapping Coding on Models, stay on Models. Undecided: whether flipping back to Chat should also stay on Models (the owner spoke only about tapping Coding), and what happens to an open chat of the other mode underneath (`app/chat.tsx:219-223` replaces it with /conversations, FR51). Then a small fix, then the phone proof from the start.
+
+Recommended decision:
+/clear, then /harness:roast-requirements to amend FR55 (stay on Models after a flip to coding; decide flip-back too) and the matching AC39/AC40 wording and M28-AC4/AC5; then a small fix milestone ahead of M28 (phone only: the mode switch no longer navigates, with a test); then M28's phone proof restarts from the start, with a fresh owner authorisation before any com.harness.server restart (the 2026-10-06 authorisation covered this run only).
 
 #### History — attempt 1 (BLOCKED 2026-10-05; superseded, not evidence for the restarted proof)
 
@@ -761,6 +781,7 @@ Pending.
 - Resolved 2026-10-05 by FR56 (M27c): the owner's coding-mode reskin request (earlier cut-off message) became the 'modern terminal' look chosen from mockups.
 - Resolved 2026-10-05 by FR55 (M27b): a completed flip lands on the entered mode's conversation list; a cancelled flip-back stays put.
 - Placed ahead of M5a (2026-10-05): see M25 Follow-ups. Now runs after M27b and M27c.
+- Owner request 2026-10-06 (M28-T5 step 2): stay on the Models screen after tapping Coding (changes FR55). Needs roast-requirements; flip-back behaviour undecided.
 - milestones.md is ~915 lines after this replan but nothing is archivable: M27 is the most recently settled (protected), M27b/M27c/M28 are TODO, M5a is BLOCKED; earlier settled milestones are already pointers.
 - Attempt-1 follow-ups, history:
   - Owner phone steps handed over 2026-10-05 after M28-T1: phone screenshots saved as .harness/evidence/M28-AC2-*.png / M28-AC3-*.png; agent captures `GET /api/ps` to .harness/evidence/M28-T2-apips-*.json after the coding load and after the flip back.
