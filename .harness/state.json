@@ -15201,18 +15201,18 @@
         "FR56"
       ],
       "traces": "AC40 (FR56 part: screens take the terminal look's colours and font in coding mode and today's in chat mode; the coding list shows the banner with the resident model or 'no coding model loaded' and tags each conversation 'code', the chat list shows neither; all existing tests pass), FR51 (separate lists)",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "a7b5553a233320410933a815429df9260923060a on m27c-coding-terminal-look",
       "as_built": {
-        "artifact": null,
-        "result": "PENDING"
+        "artifact": ".harness/as-built/M27c.md",
+        "result": "RECORDED - 14 of 14 files attributed; components C1; 5 edges; no claim mismatches"
       },
       "criteria": [
         {
           "id": "M27c-AC1",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "mobile/src/ui/look.test.ts: coding look background #0d1117; fontFamily Menlo (ios) / monospace (android), no font library or file referenced; variation-3 green #7ee787, blue #79c0ff, yellow #e3b341, red #ff7b72 present and every coding colour within variation 3 (+#161b22 raised surface); chatLook fontFamily undefined and each of 89 CHAT_LOOK_SOURCES entries (baseline file:line literal) equals its chatLook role (.harness/evidence/M27c-T1-verifier.log)"
           ],
@@ -15220,7 +15220,7 @@
         },
         {
           "id": "M27c-AC2",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "mobile/src/ui/screenLook.test.ts: LOOK_FILES models.tsx, conversations.tsx, settings.tsx, _layout.tsx, useAppMode.tsx, useLook.tsx, chat.tsx, MarkdownText.tsx, SourceList.tsx contain no colour/font literal, call useLook() (ModeSwitch: lookFor(mode,) to avoid circular import) and use look.fontFamily; useLook derives from useAppMode()+lookFor; no look setting exists; mount after flipping to coding gets the coding look, after flipping back gets chatLook via createAppModeBinding. Chat-mode equivalence: verifiers checked every removed literal maps to a role with the identical chat value (.harness/evidence/M27c-T3-verifier.log, M27c-T4-verifier.log). bun cannot render .tsx; on-device look is M28's live proof."
           ],
@@ -15228,7 +15228,7 @@
         },
         {
           "id": "M27c-AC3",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "mobile/src/ui/codingListMarks.test.ts with a faked getState client and a real conversation store over in-memory storage: coding + resident coding model -> 'CODING MODE \u00b7 <name>'; nothing resident or resident non-coding model -> 'CODING MODE \u00b7 no coding model loaded'; getState throws -> 'CODING MODE'; chat mode -> no banner and getState not called; coding rows all tagged 'code', chat rows untagged, lists separate. Wired in mobile/src/app/conversations.tsx (.harness/evidence/M27c-T2-verifier.log)"
           ],
@@ -15236,7 +15236,7 @@
         },
         {
           "id": "M27c-AC4",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "mobile bun test 644 pass 0 fail + tsc exit 0 at the T4 tree (.harness/evidence/M27c-T4-verifier.log). No server/ or shared/ file in the diff; full server+mobile validation is the reviewer's run."
           ],
@@ -15363,7 +15363,24 @@
           "status": "ACCEPTED"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "MID_ROUTED_TASK_IN_DIFF",
+          "diff_range": "a7b5553..9d200d0",
+          "scope": "full milestone",
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 0
+          },
+          "validation": ".harness/evidence/M27c-review.log",
+          "report": null
+        }
+      ],
       "findings": [],
       "validation": [
         "cd server && bun test && bun run typecheck (no server change on this branch; for the reviewer to run)",

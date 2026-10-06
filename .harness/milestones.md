@@ -647,7 +647,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason MID_ROUTED_TASK_IN_DIFF; diff aefd
 
 ## M27c — Coding mode looks like a modern terminal, with a banner naming the coding model and a "code" tag on each coding conversation
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -661,14 +661,14 @@ C1
 
 ### As-Built
 
-Pending.
+`.harness/as-built/M27c.md` — RECORDED - 14 of 14 files attributed; components C1; 5 edges; no claim mismatches
 
 ### Acceptance Criteria
 
-- [ ] **M27c-AC1**: App tests: the coding-mode look has a near-black background, the phone's built-in monospace font (no bundled or custom font) and green / blue / yellow / red highlights taken from variation 3 of `.harness/design/coding-mode-terminal-mockups.html`; the chat-mode look is exactly today's colours and font.
-- [ ] **M27c-AC2**: App tests: the models, conversations, chat and settings screens each take their colours and font from the current mode's look, so in coding mode they show the terminal look and after flipping to chat mode they show today's look again; no setting to choose between looks is added.
-- [ ] **M27c-AC3**: App tests against a faked server: the coding conversation list shows the banner 'CODING MODE · <resident model>' when a model is resident, and says no coding model is loaded when no coding-list model is resident; each coding conversation in the list carries a 'code' tag; the chat conversation list shows neither the banner nor any tag, and the two lists stay separate.
-- [ ] **M27c-AC4**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
+- [x] **M27c-AC1**: App tests: the coding-mode look has a near-black background, the phone's built-in monospace font (no bundled or custom font) and green / blue / yellow / red highlights taken from variation 3 of `.harness/design/coding-mode-terminal-mockups.html`; the chat-mode look is exactly today's colours and font.
+- [x] **M27c-AC2**: App tests: the models, conversations, chat and settings screens each take their colours and font from the current mode's look, so in coding mode they show the terminal look and after flipping to chat mode they show today's look again; no setting to choose between looks is added.
+- [x] **M27c-AC3**: App tests against a faked server: the coding conversation list shows the banner 'CODING MODE · <resident model>' when a model is resident, and says no coding model is loaded when no coding-list model is resident; each coding conversation in the list carries a 'code' tag; the chat conversation list shows neither the banner nor any tag, and the two lists stay separate.
+- [x] **M27c-AC4**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
 
 ### Baseline
 
@@ -695,7 +695,7 @@ Per criterion:
 
 ### Review
 
-Pending.
+Cycle 1: PASS (tier Mid, model sonnet, reason MID_ROUTED_TASK_IN_DIFF; diff a7b5553..9d200d0; full milestone scope). Per-criterion: M27c-AC1..AC4 all PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran validation: server 490 pass, mobile 644 pass, both typechecks exit 0 — .harness/evidence/M27c-review.log. No report written (PASS). Reviewer limit: bun cannot render .tsx, so on-device appearance is confirmed by structural tests and reading only; live proof is M28.
 
 ### Review Cycles
 

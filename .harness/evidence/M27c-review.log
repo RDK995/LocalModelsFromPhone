@@ -1,0 +1,16 @@
+bun test v1.4.0 (1381054db)
+
+ 644 pass
+ 0 fail
+ 13068 expect() calls
+Ran 644 tests across 49 files. [297.00ms]
+$ tsc --noEmit
+{"event":"deep_research_model_call","step":"plan","think":true,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":5,"eval_duration":500000000,"thinking_chars":16,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_model_call","step":"queries","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":5,"eval_duration":500000000,"thinking_chars":16,"thinking_detected":true,"outcome":"ok"}
+{"event":"deep_research_run_end","notes_kept":0,"notes_dropped":0,"pages_read":0,"status":"partial","elapsed_ms":24}
+
+ 490 pass
+ 0 fail
+ 3653 expect() calls
+Ran 490 tests across 35 files. [19.90s]
+$ tsc --noEmit
