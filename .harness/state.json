@@ -15201,7 +15201,7 @@
         "FR56"
       ],
       "traces": "AC40 (FR56 part: screens take the terminal look's colours and font in coding mode and today's in chat mode; the coding list shows the banner with the resident model or 'no coding model loaded' and tags each conversation 'code', the chat list shows neither; all existing tests pass), FR51 (separate lists)",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "a7b5553a233320410933a815429df9260923060a on m27c-coding-terminal-look",
@@ -15213,25 +15213,33 @@
         {
           "id": "M27c-AC1",
           "status": "PENDING",
-          "evidence": [],
+          "evidence": [
+            "mobile/src/ui/look.test.ts: coding look background #0d1117; fontFamily Menlo (ios) / monospace (android), no font library or file referenced; variation-3 green #7ee787, blue #79c0ff, yellow #e3b341, red #ff7b72 present and every coding colour within variation 3 (+#161b22 raised surface); chatLook fontFamily undefined and each of 89 CHAT_LOOK_SOURCES entries (baseline file:line literal) equals its chatLook role (.harness/evidence/M27c-T1-verifier.log)"
+          ],
           "text": "App tests: the coding-mode look has a near-black background, the phone's built-in monospace font (no bundled or custom font) and green / blue / yellow / red highlights taken from variation 3 of `.harness/design/coding-mode-terminal-mockups.html`; the chat-mode look is exactly today's colours and font."
         },
         {
           "id": "M27c-AC2",
           "status": "PENDING",
-          "evidence": [],
+          "evidence": [
+            "mobile/src/ui/screenLook.test.ts: LOOK_FILES models.tsx, conversations.tsx, settings.tsx, _layout.tsx, useAppMode.tsx, useLook.tsx, chat.tsx, MarkdownText.tsx, SourceList.tsx contain no colour/font literal, call useLook() (ModeSwitch: lookFor(mode,) to avoid circular import) and use look.fontFamily; useLook derives from useAppMode()+lookFor; no look setting exists; mount after flipping to coding gets the coding look, after flipping back gets chatLook via createAppModeBinding. Chat-mode equivalence: verifiers checked every removed literal maps to a role with the identical chat value (.harness/evidence/M27c-T3-verifier.log, M27c-T4-verifier.log). bun cannot render .tsx; on-device look is M28's live proof."
+          ],
           "text": "App tests: the models, conversations, chat and settings screens each take their colours and font from the current mode's look, so in coding mode they show the terminal look and after flipping to chat mode they show today's look again; no setting to choose between looks is added."
         },
         {
           "id": "M27c-AC3",
           "status": "PENDING",
-          "evidence": [],
+          "evidence": [
+            "mobile/src/ui/codingListMarks.test.ts with a faked getState client and a real conversation store over in-memory storage: coding + resident coding model -> 'CODING MODE \u00b7 <name>'; nothing resident or resident non-coding model -> 'CODING MODE \u00b7 no coding model loaded'; getState throws -> 'CODING MODE'; chat mode -> no banner and getState not called; coding rows all tagged 'code', chat rows untagged, lists separate. Wired in mobile/src/app/conversations.tsx (.harness/evidence/M27c-T2-verifier.log)"
+          ],
           "text": "App tests against a faked server: the coding conversation list shows the banner 'CODING MODE \u00b7 <resident model>' when a model is resident, and says no coding model is loaded when no coding-list model is resident; each coding conversation in the list carries a 'code' tag; the chat conversation list shows neither the banner nor any tag, and the two lists stay separate."
         },
         {
           "id": "M27c-AC4",
           "status": "PENDING",
-          "evidence": [],
+          "evidence": [
+            "mobile bun test 644 pass 0 fail + tsc exit 0 at the T4 tree (.harness/evidence/M27c-T4-verifier.log). No server/ or shared/ file in the diff; full server+mobile validation is the reviewer's run."
+          ],
           "text": "All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0."
         }
       ],
@@ -15259,7 +15267,7 @@
               "result": "PASS",
               "verifier": "PASS",
               "evidence": ".harness/evidence/M27c-T1-verifier.log",
-              "note": "look.test.ts 13 pass; mobile bun test 600 pass 0 fail; tsc exit 0; files within allowed; tests weakened NO; CHAT_LOOK_SOURCES 89 entries matched per file by verifier."
+              "note": "look.test.ts 13 pass; mobile bun test 600 pass 0 fail; tsc exit 0; files within allowed; tests weakened NO; CHAT_LOOK_SOURCES 89 entries matched per file by verifier. Commit 2474396."
             }
           ],
           "status": "ACCEPTED"
@@ -15289,7 +15297,7 @@
               "result": "PASS",
               "verifier": "PASS",
               "evidence": ".harness/evidence/M27c-T2-verifier.log",
-              "note": "focused 10 pass; mobile bun test 606 pass 0 fail; tsc exit 0; files within allowed; tests weakened NO; all banner/tag rules tested; Red step not run separately (worker admission)."
+              "note": "focused 10 pass; mobile bun test 606 pass 0 fail; tsc exit 0; files within allowed; tests weakened NO; all banner/tag rules tested; Red step not run separately (worker admission). Commit 3229b58."
             }
           ],
           "status": "ACCEPTED"
@@ -15319,7 +15327,7 @@
               "result": "PASS",
               "verifier": "PASS",
               "evidence": ".harness/evidence/M27c-T3-verifier.log",
-              "note": "Red run first (11 failures); focused 39 pass; mobile bun test 632 pass 0 fail; tsc exit 0; files within allowed; tests weakened NO; verifier checked all 61 removed literals map to roles with identical chat values; _layout chat options unchanged; ModeSwitch styles only (uses lookFor directly to avoid a circular import)."
+              "note": "Red run first (11 failures); focused 39 pass; mobile bun test 632 pass 0 fail; tsc exit 0; files within allowed; tests weakened NO; verifier checked all 61 removed literals map to roles with identical chat values; _layout chat options unchanged; ModeSwitch styles only (uses lookFor directly to avoid a circular import). Commit 9f6dd1f."
             }
           ],
           "status": "ACCEPTED"
@@ -15341,15 +15349,31 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "restyle of chat.tsx whose StyleSheet is parsed by answerLayout.test; chat look must stay exactly as today"
           },
-          "attempts": [],
-          "status": "PLANNED"
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M27c-T4-verifier.log",
+              "note": "Red run first (6 failures); focused 58 pass; mobile bun test 644 pass 0 fail; tsc exit 0; answerLayout.test.ts unmodified; files within allowed; tests weakened NO; chat-mode values per removed literal verified by verifier; orchestrator confirmed baseline user-bubble text was #000 (unchanged) and quote text #666 via textSecondary. Commit 8ba56c9."
+            }
+          ],
+          "status": "ACCEPTED"
         }
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        "cd server && bun test && bun run typecheck (no server change on this branch; for the reviewer to run)",
+        "cd mobile && bun test && bun run typecheck - 644 pass, 0 fail, tsc exit 0 at 8ba56c9 (.harness/evidence/M27c-T4-verifier.log)"
+      ],
       "follow_ups": [
-        "Out of scope for FR56 (requirements Non-Goals): a setting to choose between looks; any change to chat mode's appearance; a single combined conversation list; custom fonts."
+        "Out of scope for FR56 (requirements Non-Goals): a setting to choose between looks; any change to chat mode's appearance; a single combined conversation list; custom fonts.",
+        "Status bar: expo-status-bar is not a dependency, so in coding mode the phone's status-bar text stays dark on the near-black background. React Native's own StatusBar (barStyle 'light-content') would do it without a new dependency; check on the phone in M28.",
+        "answerLayout.test.ts pins exact source strings in chat.tsx/SourceList.tsx (not only layout values); T4 kept them via a shadowed `styles` and a nested heading Text. A future restyle should know this.",
+        "Mockup text prefixes ('you$', the prompt glyph, blinking cursor) not reproduced: FR56 asks for colours and font."
       ],
       "complexity_signals": [
         "PRODUCTION_FILES_GT_8"

@@ -582,62 +582,7 @@ On flipping into coding mode the phone records which model was resident (or that
 
 Owns: FR52. Traces to: AC38 (FR52 part: flip-back swaps to the recorded model, does nothing and says so when none was recorded or it is no longer installed, stays in coding mode when the FR6 warning is cancelled; all existing tests pass), FR3 (swap and its failure), FR6 (warning).
 
-### Architecture
-
-C1, C2, C3
-
-### As-Built
-
-`.harness/as-built/M27.md` — RECORDED - 8 of 8 files attributed; components C1, C3; 2 edges; 1 claim mismatch: C2 claimed but not observed in diff
-
-### Acceptance Criteria
-
-- [x] **M27-AC1**: App tests against a faked server: flipping into coding mode records the resident model, or that none was, including when the resident model is already on the coding list; flipping back, when the recorded model is still installed and not resident, swaps it back in through the existing load flow and enters chat mode; when the recorded model is already resident, flipping back loads nothing.
-- [x] **M27-AC2**: App tests: when nothing was recorded, or the recorded model is no longer installed, flipping back enters chat mode, sends no load or unload request and tells the owner it left the resident model as it is.
-- [x] **M27-AC3**: App tests: when the swap-back needs FR6's warning (e.g. a coding reply is streaming), the warning is shown; cancelling it cancels the flip, the app stays in coding mode and no model changes; a swap-back that fails still enters chat mode and shows FR3's failure message.
-- [x] **M27-AC4**: Flipping into coding mode still loads nothing, and all existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
-
-### Plan
-
-T1 pure flip-with-restore module over the mode controller, record store and existing load flow, tests for AC1-AC3 and AC4 no-load spy (Mid); T1b tighten the two AC3 failure assertions to the exact FR3 message (Cheap); T2 wire the Chat | Coding switch to it with the FR6 Alert and outcome messages (Mid). Packets: .harness/tasks/M27-T1.md, M27-T1b.md, M27-T2.md.
-
-### Baseline
-
-38455e01570d9db6748561ab7c3574394ff3f77c on m27-flip-back-restores-chat-model
-
-### Evidence
-
-Tasks:
-- M27-T1 flip-with-restore module + record store — Mid, attempt 3, PASS (verifier PASS, .harness/evidence/M27-T1-verifier.log); routed Mid: ORDINARY_IMPLEMENTATION. Commit 8c8e68c.
-- M27-T1b exact FR3 message in the two failure tests — Cheap, attempt 1, PASS (.harness/evidence/M27-T1b-verifier.log). Commit 5086db2.
-- M27-T2 switch wiring with FR6 Alert and outcome message — Mid, attempt 3, PASS (.harness/evidence/M27-T2-verifier.log); routed Mid: ORDINARY_IMPLEMENTATION (.tsx not bun-testable). Commit 13b8cae.
-
-Per criterion:
-- M27-AC1: mobile/src/ui/modeFlipRestore.test.ts:67-77 records resident on entering coding, no load on entry, flip back swaps the recorded model in via loadModelRow (loads [[llama3,false]]) and enters chat; :79-87 records 'none' and a coding-list resident; :89-95 recorded already resident -> already_resident, zero loads, chat; wired to the Chat | Coding switch mobile/src/ui/useAppMode.tsx:81-93 (.harness/evidence/M27-T1-verifier.log, M27-T2-verifier.log)
-- M27-AC2: mobile/src/ui/modeFlipRestore.test.ts:97-106 nothing recorded, :108-117 'none' recorded, :119-129 recorded model no longer installed -> left_as_is, zero load calls (the flipper has no unload dependency), chat mode, message says the resident model stays loaded / earlier model no longer installed; message shown via flipOutcomeMessage (mobile/src/ui/modeSwitchOutcome.test.ts) as an Alert in useAppMode.tsx (.harness/evidence/M27-T1-verifier.log, M27-T2-verifier.log)
-- M27-AC3: mobile/src/ui/modeFlipRestore.test.ts:131-147 confirmation_required(reply_in_progress) -> confirm called with reasons and resident; declining -> cancelled, single load attempt, mode stays coding incl. after restart; :149-159 confirming retries with confirm=true and restores; :161-172 load start throws -> swap_failed with exactly describeError(..., 'llama3'), chat mode; :174-186 load ends with failed operation -> swap_failed with exactly describeOperationFailure(op), chat mode; screen: useAppMode.tsx:38-44 FR6 Alert with Cancel (.harness/evidence/M27-T1-verifier.log, M27-T1b-verifier.log, M27-T2-verifier.log)
-- M27-AC4: mobile/src/ui/modeFlipRestore.test.ts:187-192 entering coding makes no load call even when state cannot be read (behavioural spy; also :71, :86); mobile bun test 569 pass 0 fail + tsc exit 0 (.harness/evidence/M27-T2-verifier.log). Server unchanged on this branch (no server/ or shared/ file in the diff); full server+mobile validation is the reviewer's run below.
-
-### Validation
-
-- `cd server && bun test && bun run typecheck` (no server change on this branch; for the reviewer to run)
-- `cd mobile && bun test && bun run typecheck` — 569 pass, 0 fail, tsc exit 0 at 13b8cae (.harness/evidence/M27-T2-verifier.log)
-
-### Review
-
-Cycle 1: PASS (tier Mid, model sonnet, reason MID_ROUTED_TASK_IN_DIFF; diff 38455e0..0820ff8; full milestone scope). Per-criterion: M27-AC1..AC4 all PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran validation at 0820ff8: server 490 pass, mobile 569 pass, both typechecks exit 0 — .harness/evidence/M27-review.log. No report written (PASS).
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Placed ahead of M5a (2026-10-05): see M25 Follow-ups.
-- mobile `bun run lint` exits 1 with 9 pre-existing quote-style errors in src/chat/codingChat.test.ts, src/chat/modeFlipStream.test.ts and src/chat/webQuietSession.test.ts (present before M27; none in M27's files). Out of M27's scope.
-- useAppMode.tsx (switch wiring, FR6 Alert, outcome Alert, 401/setup routing) is .tsx and not importable by bun tests; covered by typecheck and the pure modules' tests. M28's live iPhone proof covers it.
-- M25 follow-up on the structural 'no server call on flip' test: the flip now runs through modeFlipRestore, which takes a client; a behavioural spy test (modeFlipRestore.test.ts:187-192) now proves entering coding loads nothing. The old structural test in src/ui/appMode.test.ts still holds (AppModeController itself stays client-less).
-- milestones.md is ~790 lines but nothing more is archivable: M25 archived this phase; M26 is the most recently settled (protected); M5a is BLOCKED.
+Detail: `.harness/archive/M27.md`
 
 ## M27b — Every screen shows the mode the app is really in, and a flip lands on that mode's conversation list
 
@@ -702,7 +647,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason MID_ROUTED_TASK_IN_DIFF; diff aefd
 
 ## M27c — Coding mode looks like a modern terminal, with a banner naming the coding model and a "code" tag on each coding conversation
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -731,11 +676,22 @@ a7b5553a233320410933a815429df9260923060a on m27c-coding-terminal-look
 
 ### Evidence
 
-None yet.
+Tasks:
+- M27c-T1 look module: chatLook (today's 89 literals, inventoried in CHAT_LOOK_SOURCES) and the coding terminal look, lookFor(mode, os) — Mid, attempt 3, PASS (verifier PASS, .harness/evidence/M27c-T1-verifier.log); routed Mid: ORDINARY_IMPLEMENTATION. Commit 2474396.
+- M27c-T2 coding-list banner and 'code' tag (codingListMarks.ts), wired in conversations.tsx — Mid, attempt 3, PASS (verifier PASS, .harness/evidence/M27c-T2-verifier.log); routed Mid: ORDINARY_IMPLEMENTATION. Commit 3229b58.
+- M27c-T3 useLook hook; models, conversations, settings, _layout header, ModeSwitch restyled; structural test screenLook.test.ts — Mid, attempt 3, PASS (verifier PASS, .harness/evidence/M27c-T3-verifier.log); routed Mid: ORDINARY_IMPLEMENTATION. Commit 9f6dd1f.
+- M27c-T4 chat.tsx, MarkdownText.tsx, SourceList.tsx restyled; screenLook file list extended — Mid, attempt 3, PASS (verifier PASS, .harness/evidence/M27c-T4-verifier.log); routed Mid: ORDINARY_IMPLEMENTATION. Commit 8ba56c9.
+
+Per criterion:
+- M27c-AC1: mobile/src/ui/look.test.ts: coding look background #0d1117; fontFamily Menlo (ios) / monospace (android), no font library or file referenced; variation-3 green #7ee787, blue #79c0ff, yellow #e3b341, red #ff7b72 present and every coding colour within variation 3 (+#161b22 raised surface); chatLook fontFamily undefined and each of 89 CHAT_LOOK_SOURCES entries (baseline file:line literal) equals its chatLook role (.harness/evidence/M27c-T1-verifier.log)
+- M27c-AC2: mobile/src/ui/screenLook.test.ts: LOOK_FILES models.tsx, conversations.tsx, settings.tsx, _layout.tsx, useAppMode.tsx, useLook.tsx, chat.tsx, MarkdownText.tsx, SourceList.tsx contain no colour/font literal, call useLook() (ModeSwitch: lookFor(mode,) to avoid circular import) and use look.fontFamily; useLook derives from useAppMode()+lookFor; no look setting exists; mount after flipping to coding gets the coding look, after flipping back gets chatLook via createAppModeBinding. Chat-mode equivalence: verifiers checked every removed literal maps to a role with the identical chat value (.harness/evidence/M27c-T3-verifier.log, M27c-T4-verifier.log). bun cannot render .tsx; on-device look is M28's live proof.
+- M27c-AC3: mobile/src/ui/codingListMarks.test.ts with a faked getState client and a real conversation store over in-memory storage: coding + resident coding model -> 'CODING MODE · <name>'; nothing resident or resident non-coding model -> 'CODING MODE · no coding model loaded'; getState throws -> 'CODING MODE'; chat mode -> no banner and getState not called; coding rows all tagged 'code', chat rows untagged, lists separate. Wired in mobile/src/app/conversations.tsx (.harness/evidence/M27c-T2-verifier.log)
+- M27c-AC4: mobile bun test 644 pass 0 fail + tsc exit 0 at the T4 tree (.harness/evidence/M27c-T4-verifier.log). No server/ or shared/ file in the diff; full server+mobile validation is the reviewer's run.
 
 ### Validation
 
-`cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` — reviewer runs once.
+- `cd server && bun test && bun run typecheck` (no server change on this branch; for the reviewer to run)
+- `cd mobile && bun test && bun run typecheck` — 644 pass, 0 fail, tsc exit 0 at 8ba56c9 (.harness/evidence/M27c-T4-verifier.log)
 
 ### Review
 
@@ -750,6 +706,9 @@ Pending.
 - Placed ahead of M28 and M5a (2026-10-05): see M27b.
 - Planning note: Generation 2026-10-05: 4 criteria; entry point is the app's screens exercised by bun app tests against a faked server. Screens are .tsx and not bun-importable, so the look's values, the per-mode choice, the banner text and the tag must come from pure modules the tests reach; whether each screen draws on the mode's look may need a structural test, as M25 used for the client-less mode controller. Design source: variation 3 of .harness/design/coding-mode-terminal-mockups.html (copy of the private artifact https://claude.ai/artifact/5uArJSSHffoiBovzt6roEd).
 - Out of scope for FR56 (requirements Non-Goals): a setting to choose between looks; any change to chat mode's appearance; a single combined conversation list; custom fonts.
+- Status bar: expo-status-bar is not a dependency, so in coding mode the phone's status-bar text stays dark on the near-black background. React Native's own StatusBar (barStyle 'light-content') would do it without a new dependency; check on the phone in M28.
+- answerLayout.test.ts pins exact source strings in chat.tsx/SourceList.tsx (not only layout values); T4 kept them via a shadowed `styles` and a nested heading Text. A future restyle should know this.
+- Mockup text prefixes ('you$', the prompt glyph, blinking cursor) not reproduced: FR56 asks for colours and font.
 
 ## M28 — Coding mode proven live on the owner's iPhone in Expo Go
 
