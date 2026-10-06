@@ -3,13 +3,28 @@
  */
 
 import { Stack } from "expo-router";
+import { useLook } from "@/ui/useLook";
+import { useAppMode } from "@/ui/useAppMode";
 
 export default function RootLayout() {
+  const look = useLook();
+  const mode = useAppMode();
+  // Chat mode: exactly today's options (tint only). Coding mode adds the
+  // terminal header, title and screen background from the look.
+  const codingOptions =
+    mode === "coding"
+      ? {
+          headerStyle: { backgroundColor: look.background },
+          headerTitleStyle: { color: look.text, fontFamily: look.fontFamily },
+          contentStyle: { backgroundColor: look.background },
+        }
+      : {};
   return (
     <Stack
       screenOptions={{
         headerShown: true,
-        headerTintColor: "#007AFF",
+        headerTintColor: look.headerTint,
+        ...codingOptions,
       }}
     >
       {/*

@@ -45,9 +45,11 @@ import {
 } from "@/ui/modelActions";
 import { buildConfirmationWarning } from "@/ui/confirmation";
 import { ModeSwitch, useAppMode } from "@/ui/useAppMode";
+import { useLook } from "@/ui/useLook";
 
 export default function ModelsScreen() {
   const mode = useAppMode();
+  const look = useLook();
   const [lastState, setLastState] = useState<StateResponse | null>(null);
   const [rows, setRows] = useState<ModelRow[]>([]);
   const [emptyMessage, setEmptyMessage] = useState<string | null>(null);
@@ -236,42 +238,45 @@ export default function ModelsScreen() {
 
   if (isLoading) {
     return (
-      <SafeAreaView style={styles.container}>
+      <SafeAreaView style={[styles.container, { backgroundColor: look.background }]}>
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color="#007AFF" />
+          <ActivityIndicator size="large" color={look.spinner} />
         </View>
       </SafeAreaView>
     );
   }
 
+  const font = { fontFamily: look.fontFamily };
+
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={[styles.container, { backgroundColor: look.background }]}>
       <ModeSwitch onPoll={applyState} />
       {residentLabel !== "" && (
-        <Text style={styles.residentLabel}>{residentLabel}</Text>
+        <Text style={[styles.residentLabel, font, { color: look.text }]}>{residentLabel}</Text>
       )}
       {busyLabel !== null && (
         <View style={styles.busyRow}>
-          <ActivityIndicator size="small" color="#007AFF" />
-          <Text style={styles.busyLabel}>{busyLabel}</Text>
+          <ActivityIndicator size="small" color={look.spinner} />
+          <Text style={[styles.busyLabel, font, { color: look.textSecondary }]}>{busyLabel}</Text>
         </View>
       )}
       {failureMessage !== null && (
-        <Text style={styles.errorText}>{failureMessage}</Text>
+        <Text style={[styles.errorText, font, { color: look.danger }]}>{failureMessage}</Text>
       )}
       {errorMessage !== null && (
-        <Text style={styles.errorText}>{errorMessage}</Text>
+        <Text style={[styles.errorText, font, { color: look.danger }]}>{errorMessage}</Text>
       )}
       {canUnload && (
         <TouchableOpacity
           style={[
             styles.unloadButton,
+            { backgroundColor: look.dangerFill },
             isActionPending && styles.buttonDisabled,
           ]}
           onPress={handleUnload}
           disabled={isActionPending}
         >
-          <Text style={styles.buttonText}>Unload</Text>
+          <Text style={[styles.buttonText, font, { color: look.onAccent }]}>Unload</Text>
         </TouchableOpacity>
       )}
       <FlatList
@@ -285,30 +290,39 @@ export default function ModelsScreen() {
         }
         ListEmptyComponent={
           emptyMessage !== null ? (
-            <Text style={styles.emptyText}>{emptyMessage}</Text>
+            <Text style={[styles.emptyText, font, { color: look.textSecondary }]}>{emptyMessage}</Text>
           ) : null
         }
         renderItem={({ item }) => (
-          <View style={styles.row}>
-            <Text style={styles.rowName}>{item.name}</Text>
+          <View style={[styles.row, { borderBottomColor: look.divider }]}>
+            <Text style={[styles.rowName, font, { color: look.text }]}>{item.name}</Text>
             <View style={styles.rowMeta}>
-              <Text style={styles.rowSize}>{item.sizeLabel}</Text>
+              <Text style={[styles.rowSize, font, { color: look.textSecondary }]}>{item.sizeLabel}</Text>
               {item.isSuggested && (
-                <Text style={styles.suggestedMarker}>suggested</Text>
+                <Text style={[styles.suggestedMarker, font, { color: look.accent }]}>suggested</Text>
               )}
               {item.isResident && (
-                <Text style={styles.residentMarker}>Loaded</Text>
+                <Text
+                  style={[
+                    styles.residentMarker,
+                    font,
+                    { color: look.success, borderColor: look.success },
+                  ]}
+                >
+                  Loaded
+                </Text>
               )}
               {item.canLoad && (
                 <TouchableOpacity
                   style={[
                     styles.loadButton,
+                    { backgroundColor: look.buttonPrimary },
                     isActionPending && styles.buttonDisabled,
                   ]}
                   onPress={() => handleLoad(item.name)}
                   disabled={isActionPending}
                 >
-                  <Text style={styles.loadButtonText}>Load</Text>
+                  <Text style={[styles.loadButtonText, font, { color: look.onAccent }]}>Load</Text>
                 </TouchableOpacity>
               )}
             </View>
@@ -322,7 +336,6 @@ export default function ModelsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#fff",
   },
   loadingContainer: {
     flex: 1,
@@ -332,14 +345,12 @@ const styles = StyleSheet.create({
   residentLabel: {
     fontSize: 16,
     fontWeight: "600",
-    color: "#000",
     paddingHorizontal: 20,
     paddingTop: 16,
     paddingBottom: 8,
   },
   errorText: {
     fontSize: 14,
-    color: "#ff3b30",
     paddingHorizontal: 20,
     paddingBottom: 8,
   },
@@ -352,10 +363,8 @@ const styles = StyleSheet.create({
   },
   busyLabel: {
     fontSize: 14,
-    color: "#666",
   },
   unloadButton: {
-    backgroundColor: "#ff3b30",
     borderRadius: 8,
     marginHorizontal: 20,
     marginBottom: 8,
@@ -363,18 +372,15 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   loadButton: {
-    backgroundColor: "#007AFF",
     borderRadius: 6,
     paddingHorizontal: 12,
     paddingVertical: 4,
   },
   loadButtonText: {
-    color: "#fff",
     fontWeight: "600",
     fontSize: 13,
   },
   buttonText: {
-    color: "#fff",
     fontWeight: "600",
     fontSize: 14,
   },
@@ -391,11 +397,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 14,
     borderBottomWidth: 1,
-    borderBottomColor: "#eee",
   },
   rowName: {
     fontSize: 15,
-    color: "#000",
     flexShrink: 1,
   },
   rowMeta: {
@@ -405,25 +409,20 @@ const styles = StyleSheet.create({
   },
   rowSize: {
     fontSize: 14,
-    color: "#666",
   },
   emptyText: {
     fontSize: 14,
-    color: "#666",
     paddingHorizontal: 20,
     paddingTop: 16,
   },
   suggestedMarker: {
     fontSize: 12,
     fontWeight: "700",
-    color: "#007AFF",
   },
   residentMarker: {
     fontSize: 12,
     fontWeight: "700",
-    color: "#34c759",
     borderWidth: 1,
-    borderColor: "#34c759",
     borderRadius: 4,
     paddingHorizontal: 6,
     paddingVertical: 2,

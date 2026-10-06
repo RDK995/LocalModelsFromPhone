@@ -5,7 +5,7 @@
  */
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Alert, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Alert, Platform, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useRouter } from "expo-router";
 import type { StateResponse } from "@shared/api";
 import { createAPIClient } from "@/api/expoFetchClient";
@@ -22,6 +22,7 @@ import {
 import { buildConfirmationWarning } from "@/ui/confirmation";
 import { createModeFlipRestore } from "@/ui/modeFlipRestore";
 import { tapModeSwitch } from "@/ui/modeSwitchTap";
+import { lookFor } from "@/ui/look";
 
 export const appModeController = createAppModeController(
   createAppModeStore(asyncStoragePort)
@@ -66,6 +67,8 @@ export function ModeSwitch({
   onPoll?: (state: StateResponse) => void;
 }) {
   const mode = useAppMode();
+  // Same look as useLook(); taken from this component's own mode so this module need not import useLook (which imports useAppMode).
+  const look = lookFor(mode, Platform.OS);
   const router = useRouter();
   const [isFlipping, setIsFlipping] = useState(false);
   const flippingRef = useRef(false);
@@ -112,13 +115,16 @@ export function ModeSwitch({
   ];
 
   return (
-    <View style={styles.row}>
+    <View style={[styles.row, { borderColor: look.segmentBorder }]}>
       {options.map((option) => {
         const selected = option.value === mode;
         return (
           <TouchableOpacity
             key={option.value}
-            style={[styles.segment, selected && styles.segmentSelected]}
+            style={[
+              styles.segment,
+              selected && { backgroundColor: look.segmentSelected },
+            ]}
             onPress={() => {
               if (!selected) handleTap(option.value);
             }}
@@ -126,7 +132,13 @@ export function ModeSwitch({
             accessibilityRole="button"
             accessibilityState={{ selected }}
           >
-            <Text style={[styles.label, selected && styles.labelSelected]}>
+            <Text
+              style={[
+                styles.label,
+                { fontFamily: look.fontFamily },
+                { color: selected ? look.segmentTextSelected : look.segmentText },
+              ]}
+            >
               {option.label}
             </Text>
           </TouchableOpacity>
@@ -142,12 +154,9 @@ const styles = StyleSheet.create({
     marginHorizontal: 20,
     marginTop: 12,
     borderWidth: 1,
-    borderColor: "#007AFF",
     borderRadius: 8,
     overflow: "hidden",
   },
   segment: { flex: 1, paddingVertical: 8, alignItems: "center" },
-  segmentSelected: { backgroundColor: "#007AFF" },
-  label: { fontSize: 14, fontWeight: "600", color: "#007AFF" },
-  labelSelected: { color: "#fff" },
+  label: { fontSize: 14, fontWeight: "600" },
 });

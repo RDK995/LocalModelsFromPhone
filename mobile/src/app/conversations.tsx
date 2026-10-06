@@ -15,16 +15,15 @@ import {
   StyleSheet,
   Text,
   TouchableOpacity,
-  Platform,
   View,
 } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useAppMode } from "@/ui/useAppMode";
+import { useLook } from "@/ui/useLook";
 import { createConversationStore } from "@/store/conversationStore";
 import { asyncStoragePort } from "@/store/asyncStorage";
 import { getToken } from "@/api/secureStoreToken";
 import { createAPIClient } from "@/api/expoFetchClient";
-import { lookFor } from "@/ui/look";
 import {
   loadListBanner,
   toMarkedRows,
@@ -41,7 +40,8 @@ export default function ConversationsScreen() {
   const mode = useAppMode();
   const storeRef = useRef(createConversationStore(asyncStoragePort));
   const clientRef = useRef(createAPIClient());
-  const look = lookFor(mode, Platform.OS);
+  const look = useLook();
+  const font = { fontFamily: look.fontFamily };
 
   const load = useCallback(async (isPullToRefresh: boolean) => {
     if (isPullToRefresh) {
@@ -120,15 +120,15 @@ export default function ConversationsScreen() {
   );
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>Conversations</Text>
+    <SafeAreaView style={[styles.container, { backgroundColor: look.background }]}>
+      <View style={[styles.header, { borderBottomColor: look.divider }]}>
+        <Text style={[styles.headerTitle, font, { color: look.text }]}>Conversations</Text>
         <View style={styles.headerLinks}>
           <TouchableOpacity onPress={() => router.push("/models")}>
-            <Text style={styles.headerLink}>Models</Text>
+            <Text style={[styles.headerLink, font, { color: look.accent }]}>Models</Text>
           </TouchableOpacity>
           <TouchableOpacity onPress={() => router.push("/settings")}>
-            <Text style={styles.headerLink}>Settings</Text>
+            <Text style={[styles.headerLink, font, { color: look.accent }]}>Settings</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -138,17 +138,20 @@ export default function ConversationsScreen() {
           style={[styles.banner, { borderColor: look.border }]}
           testID="coding-banner"
         >
-          <Text style={[styles.bannerText, { color: look.success }]}>{banner}</Text>
+          <Text style={[styles.bannerText, font, { color: look.success }]}>{banner}</Text>
         </View>
       )}
 
-      <TouchableOpacity style={styles.newChatButton} onPress={handleNewChat}>
-        <Text style={styles.newChatButtonText}>New chat</Text>
+      <TouchableOpacity
+        style={[styles.newChatButton, { backgroundColor: look.buttonPrimary }]}
+        onPress={handleNewChat}
+      >
+        <Text style={[styles.newChatButtonText, font, { color: look.onAccent }]}>New chat</Text>
       </TouchableOpacity>
 
       {isLoading ? (
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color="#007AFF" />
+          <ActivityIndicator size="large" color={look.spinner} />
         </View>
       ) : (
         <FlatList
@@ -162,24 +165,24 @@ export default function ConversationsScreen() {
           }
           ListEmptyComponent={
             <View style={styles.emptyContainer}>
-              <Text style={styles.emptyText}>
+              <Text style={[styles.emptyText, font, { color: look.textSecondary }]}>
                 No conversations yet. Tap "New chat" to start one.
               </Text>
             </View>
           }
           renderItem={({ item }) => (
             <TouchableOpacity
-              style={styles.row}
+              style={[styles.row, { borderBottomColor: look.divider }]}
               onPress={() => handleOpen(item.id)}
               onLongPress={() => handleDelete(item)}
             >
-              <Text style={styles.rowTitle}>{item.title}</Text>
+              <Text style={[styles.rowTitle, font, { color: look.text }]}>{item.title}</Text>
               {item.tag !== null && (
-                <Text style={[styles.tag, { color: look.danger, borderColor: look.danger }]}>
+                <Text style={[styles.tag, font, { color: look.danger, borderColor: look.danger }]}>
                   {item.tag}
                 </Text>
               )}
-              <Text style={styles.rowUpdated}>{item.updatedLabel}</Text>
+              <Text style={[styles.rowUpdated, font, { color: look.textMuted }]}>{item.updatedLabel}</Text>
             </TouchableOpacity>
           )}
         />
@@ -191,7 +194,6 @@ export default function ConversationsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#fff",
   },
   header: {
     flexDirection: "row",
@@ -200,19 +202,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: "#eee",
   },
   headerTitle: {
     fontSize: 18,
     fontWeight: "bold",
-    color: "#000",
   },
   headerLinks: {
     flexDirection: "row",
     gap: 16,
   },
   headerLink: {
-    color: "#007AFF",
     fontSize: 16,
     fontWeight: "500",
   },
@@ -236,7 +235,6 @@ const styles = StyleSheet.create({
     marginLeft: 8,
   },
   newChatButton: {
-    backgroundColor: "#007AFF",
     borderRadius: 8,
     marginHorizontal: 20,
     marginTop: 12,
@@ -245,7 +243,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   newChatButtonText: {
-    color: "#fff",
     fontWeight: "600",
     fontSize: 14,
   },
@@ -265,7 +262,6 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     fontSize: 14,
-    color: "#666",
     textAlign: "center",
   },
   row: {
@@ -275,15 +271,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 14,
     borderBottomWidth: 1,
-    borderBottomColor: "#eee",
   },
   rowTitle: {
     fontSize: 15,
-    color: "#000",
     flexShrink: 1,
   },
   rowUpdated: {
     fontSize: 12,
-    color: "#999",
   },
 });

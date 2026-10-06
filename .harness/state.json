@@ -15311,8 +15311,18 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "restyle across several .tsx files with a structural test; chat look must stay exactly as today, judged by reading"
           },
-          "attempts": [],
-          "status": "PLANNED"
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M27c-T3-verifier.log",
+              "note": "Red run first (11 failures); focused 39 pass; mobile bun test 632 pass 0 fail; tsc exit 0; files within allowed; tests weakened NO; verifier checked all 61 removed literals map to roles with identical chat values; _layout chat options unchanged; ModeSwitch styles only (uses lookFor directly to avoid a circular import)."
+            }
+          ],
+          "status": "ACCEPTED"
         },
         {
           "id": "M27c-T4",

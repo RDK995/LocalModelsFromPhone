@@ -21,6 +21,7 @@ import {
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { useHeaderHeight } from "expo-router/react-navigation";
 import { saveToken, clearToken } from "@/api/secureStoreToken";
+import { useLook } from "@/ui/useLook";
 
 export default function SettingsScreen() {
   const { updateToken } = useLocalSearchParams<{ updateToken?: string }>();
@@ -29,6 +30,8 @@ export default function SettingsScreen() {
   const [showForm, setShowForm] = useState(updateToken === "1");
   const router = useRouter();
   const headerHeight = useHeaderHeight();
+  const look = useLook();
+  const font = { fontFamily: look.fontFamily };
 
   const handleUpdateToken = async () => {
     if (!token.trim()) {
@@ -70,7 +73,7 @@ export default function SettingsScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={[styles.container, { backgroundColor: look.backgroundSubtle }]}>
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -83,27 +86,35 @@ export default function SettingsScreen() {
         >
           <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
             <View style={styles.content}>
-              <Text style={styles.title}>Settings</Text>
+              <Text style={[styles.title, font, { color: look.text }]}>Settings</Text>
 
               <View style={styles.section}>
-                <Text style={styles.sectionTitle}>Bearer Token</Text>
+                <Text style={[styles.sectionTitle, font, { color: look.textBody }]}>Bearer Token</Text>
                 {!showForm ? (
                   <TouchableOpacity
-                    style={styles.button}
+                    style={[styles.button, { backgroundColor: look.buttonPrimary }]}
                     onPress={() => setShowForm(true)}
                   >
-                    <Text style={styles.buttonText}>Update Token</Text>
+                    <Text style={[styles.buttonText, font, { color: look.onAccent }]}>Update Token</Text>
                   </TouchableOpacity>
                 ) : (
                   <View>
                     <TextInput
-                      style={styles.input}
+                      style={[
+                        styles.input,
+                        font,
+                        {
+                          backgroundColor: look.surface,
+                          borderColor: look.inputBorder,
+                          color: look.text,
+                        },
+                      ]}
                       placeholder="Enter new token"
                       value={token}
                       onChangeText={setToken}
                       editable={!isLoading}
                       secureTextEntry={true}
-                      placeholderTextColor="#999"
+                      placeholderTextColor={look.placeholder}
                       returnKeyType="done"
                       onSubmitEditing={handleUpdateToken}
                       autoCapitalize="none"
@@ -114,6 +125,7 @@ export default function SettingsScreen() {
                         style={[
                           styles.formButton,
                           styles.cancelButton,
+                          { backgroundColor: look.secondaryButton },
                           isLoading && styles.buttonDisabled,
                         ]}
                         onPress={() => {
@@ -122,21 +134,22 @@ export default function SettingsScreen() {
                         }}
                         disabled={isLoading}
                       >
-                        <Text style={styles.cancelButtonText}>Cancel</Text>
+                        <Text style={[styles.cancelButtonText, font, { color: look.secondaryButtonText }]}>Cancel</Text>
                       </TouchableOpacity>
                       <TouchableOpacity
                         style={[
                           styles.formButton,
                           styles.submitButton,
+                          { backgroundColor: look.buttonPrimary },
                           isLoading && styles.buttonDisabled,
                         ]}
                         onPress={handleUpdateToken}
                         disabled={isLoading}
                       >
                         {isLoading ? (
-                          <ActivityIndicator color="#fff" />
+                          <ActivityIndicator color={look.onAccent} />
                         ) : (
-                          <Text style={styles.buttonText}>Save</Text>
+                          <Text style={[styles.buttonText, font, { color: look.onAccent }]}>Save</Text>
                         )}
                       </TouchableOpacity>
                     </View>
@@ -146,10 +159,14 @@ export default function SettingsScreen() {
 
               <View style={styles.section}>
                 <TouchableOpacity
-                  style={[styles.button, styles.logoutButton]}
+                  style={[
+                    styles.button,
+                    styles.logoutButton,
+                    { backgroundColor: look.dangerFill },
+                  ]}
                   onPress={handleLogout}
                 >
-                  <Text style={styles.logoutButtonText}>Logout</Text>
+                  <Text style={[styles.logoutButtonText, font, { color: look.onAccent }]}>Logout</Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -163,7 +180,6 @@ export default function SettingsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#f5f5f5",
   },
   flex: {
     flex: 1,
@@ -179,7 +195,6 @@ const styles = StyleSheet.create({
     fontSize: 24,
     fontWeight: "bold",
     marginBottom: 30,
-    color: "#000",
   },
   section: {
     marginBottom: 24,
@@ -188,27 +203,21 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: "600",
     marginBottom: 12,
-    color: "#333",
   },
   input: {
-    backgroundColor: "#fff",
     borderRadius: 8,
     padding: 12,
     marginBottom: 12,
     fontSize: 14,
     borderWidth: 1,
-    borderColor: "#ddd",
-    color: "#000",
     height: 48,
   },
   button: {
-    backgroundColor: "#007AFF",
     borderRadius: 8,
     padding: 14,
     alignItems: "center",
   },
   buttonText: {
-    color: "#fff",
     fontSize: 16,
     fontWeight: "600",
   },
@@ -224,21 +233,16 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   submitButton: {
-    backgroundColor: "#007AFF",
   },
   cancelButton: {
-    backgroundColor: "#e0e0e0",
   },
   cancelButtonText: {
-    color: "#333",
     fontSize: 14,
     fontWeight: "600",
   },
   logoutButton: {
-    backgroundColor: "#ff3b30",
   },
   logoutButtonText: {
-    color: "#fff",
     fontSize: 16,
     fontWeight: "600",
   },
