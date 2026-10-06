@@ -663,7 +663,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason MID_ROUTED_TASK_IN_DIFF; diff a7b5
 
 ## M27d — A mode flip stays on the models screen, and Back lands on the entered mode's conversation list
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -691,11 +691,14 @@ Pending.
 
 ### Evidence
 
-None yet.
+- T1 — Mid (sonnet), attempt 3, PASS; routed Mid: ORDINARY_IMPLEMENTATION (navigation change across a pure module and three screens). Commit cecc4a4. Verifier: .harness/evidence/M27d-T1-verifier.log.
+- M27d-AC1: mobile/src/ui/modeSwitchTap.test.ts M27d-AC1 tests (enter coding; restored, already resident, left as is x2, swap-back failed; cancelled flip-back stays in coding) — tap result carries no destination, controller is in the entered mode, coding/chat model list shown; ModeSwitch no longer navigates (onFlipped only).
+- M27d-AC2: mobile/src/ui/modelsBack.test.ts — Back redirects to /conversations once after every completed flip, not after a cancelled one, default back otherwise; stack model (resolveModelsBack) shows the other-mode chat beneath is never visible or focused, both directions; wired in mobile/src/app/models.tsx (beforeRemove GO_BACK/POP -> preventDefault + router.dismissTo).
+- M27d-AC3: mobile 652 pass 0 fail, tsc exit 0; server 490 pass 0 fail, tsc exit 0; former M27b-AC3 tests changed in place, M27b-AC2 tests unchanged.
 
 ### Validation
 
-`cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` — reviewer runs once.
+`cd server && bun test && bun run typecheck` (490 pass, tsc 0) and `cd mobile && bun test && bun run typecheck` (652 pass, tsc 0 at cecc4a4) — reviewer runs once.
 
 ### Review
 
@@ -710,6 +713,8 @@ Pending.
 - Placed ahead of M28 and M5a (2026-10-06, human decision 'Stay on the models screen after a flip, both directions'): M28's attempt-2 phone proof stopped at step 2 when the owner asked to stay on the models screen after tapping Coding; FR55 was amended (8937ff0) and M28's proof restarts from the start after this fix. Order: M27d, M28, M5a.
 - Planning note: Generation 2026-10-06: 3 criteria (run it); shape: entry point is the app's own mode switch and back navigation exercised by bun app tests against a faked server, as M27b was. Screens and useAppMode.tsx are .tsx and not bun-importable, so whether a flip navigates and where Back from models lands must be decided in pure modules the tests reach (modeSwitchTap.ts or a successor), with the screens only wiring them; on-device navigation is M28's live proof. No operational-complexity signal: phone only (C1), about three production files. Back from models after a flip with a chat of the other mode underneath: the fix must not briefly show that chat (FR55 'no screen of the other mode's conversation is shown').
 - M27b's FR55 code is what changes: mobile/src/ui/modeSwitchTap.ts (flip destination /conversations), ModeSwitch in mobile/src/ui/useAppMode.tsx (router.dismissTo(destination)), and the focus-gated FR51 guard in mobile/src/app/chat.tsx (router.replace('/conversations')). M27b stays DONE; its record is history for the 2026-10-05 FR55 wording.
+- On-device Back redirect (models.tsx beforeRemove -> router.dismissTo('/conversations')) is proven only against a pure stack model in bun; the real navigator is M28's phone proof.
+- State-file archiving: 932 lines, but nothing further is archivable now (earlier settled milestones are already stubs; M27c is the most recently settled; M28 and M5a are BLOCKED). M27c becomes archivable once M27d settles.
 
 ## M28 — Coding mode proven live on the owner's iPhone in Expo Go
 
