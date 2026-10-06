@@ -8,7 +8,7 @@ import { chatLook, codingLook, lookFor } from "./look";
 
 const srcDir = join(import.meta.dir, "..");
 
-/** Files that must take every colour and font from the current look. T4 extends this list. */
+/** Files that must take every colour and font from the current look. */
 const LOOK_FILES = [
   "app/models.tsx",
   "app/conversations.tsx",
@@ -16,6 +16,9 @@ const LOOK_FILES = [
   "app/_layout.tsx",
   "ui/useAppMode.tsx",
   "ui/useLook.tsx",
+  "app/chat.tsx",
+  "ui/MarkdownText.tsx",
+  "ui/SourceList.tsx",
 ];
 
 function stripComments(source: string): string {

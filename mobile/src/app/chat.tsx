@@ -71,6 +71,9 @@ import { showsDeepResearch, showsWebSwitch } from "@/ui/codingChat";
 import { codingSendGate } from "@/ui/codingSendGate";
 import { leavesChatForOtherMode } from "@/ui/modeSwitchTap";
 import { useAppMode } from "@/ui/useAppMode";
+import { useLook } from "@/ui/useLook";
+import type { Look } from "@/ui/look";
+import type { AppMode } from "@/ui/appMode";
 import { conversationMode, createConversationStore } from "@/store/conversationStore";
 import type { Conversation } from "@/store/conversationStore";
 import { asyncStoragePort } from "@/store/asyncStorage";
@@ -104,6 +107,8 @@ export default function ChatScreen() {
   const scrollViewRef = useRef<ScrollView>(null);
   const router = useRouter();
   const mode = useAppMode();
+  const look = useLook();
+  const styles = lookedStyles(look, mode);
   const clientRef = useRef(createAPIClient());
   const storeRef = useRef(createConversationStore(asyncStoragePort));
   // Site logos come from the Mac only. The token is set here too, so a logo
@@ -380,7 +385,7 @@ export default function ChatScreen() {
 
         {isLoadingConversation || belongsToOtherMode ? (
           <View style={styles.loadingContainer}>
-            <ActivityIndicator size="large" color="#007AFF" />
+            <ActivityIndicator size="large" color={look.spinner} />
           </View>
         ) : (
           <>
@@ -545,7 +550,7 @@ export default function ChatScreen() {
                 value={inputText}
                 onChangeText={setInputText}
                 editable={!isLoading}
-                placeholderTextColor="#999"
+                placeholderTextColor={look.placeholder}
               />
               {isLoading ? (
                 <TouchableOpacity
@@ -595,10 +600,9 @@ export default function ChatScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const layout = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#fff",
   },
   flex: {
     flex: 1,
@@ -610,19 +614,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: "#eee",
   },
   headerTitle: {
     fontSize: 18,
     fontWeight: "bold",
-    color: "#000",
   },
   headerLinks: {
     flexDirection: "row",
     gap: 16,
   },
   settingsButton: {
-    color: "#007AFF",
     fontSize: 16,
     fontWeight: "500",
   },
@@ -649,7 +650,6 @@ const styles = StyleSheet.create({
   },
   userMessage: {
     alignSelf: "flex-end",
-    backgroundColor: "#007AFF",
   },
   assistantMessage: {
     alignSelf: "flex-start",
@@ -658,15 +658,12 @@ const styles = StyleSheet.create({
     // took its width from other content, then sized its height for text wider
     // than it drew (the 2026-09-30 squeezed, overflowing answer).
     width: "85%",
-    backgroundColor: "#f0f0f0",
   },
   messageText: {
     fontSize: 14,
-    color: "#000",
   },
   modelLabel: {
     fontSize: 11,
-    color: "#999",
     marginTop: 2,
     marginLeft: 4,
   },
@@ -676,25 +673,20 @@ const styles = StyleSheet.create({
   thinkingToggleText: {
     fontSize: 12,
     fontWeight: "500",
-    color: "#007AFF",
   },
   thinkingContainer: {
     marginBottom: 8,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    backgroundColor: "#fff9e6",
     borderRadius: 8,
     borderLeftWidth: 3,
-    borderLeftColor: "#ffa500",
   },
   thinkingLabel: {
     fontSize: 12,
     fontWeight: "bold",
-    color: "#ff6b00",
   },
   thinkingText: {
     fontSize: 13,
-    color: "#333",
     marginTop: 4,
     fontStyle: "italic",
   },
@@ -702,7 +694,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 8,
     borderBottomWidth: 1,
-    borderBottomColor: "#eee",
   },
   webSwitchRow: {
     flexDirection: "row",
@@ -712,11 +703,9 @@ const styles = StyleSheet.create({
   webSwitchLabel: {
     fontSize: 14,
     fontWeight: "500",
-    color: "#000",
   },
   webSwitchExplanation: {
     fontSize: 12,
-    color: "#999",
     marginTop: 4,
   },
   stepsContainer: {
@@ -724,7 +713,6 @@ const styles = StyleSheet.create({
   },
   stepText: {
     fontSize: 12,
-    color: "#888",
     fontStyle: "italic",
     marginTop: 2,
   },
@@ -734,26 +722,21 @@ const styles = StyleSheet.create({
   blockedContainer: {
     paddingHorizontal: 20,
     paddingVertical: 10,
-    backgroundColor: "#ffe6e6",
     borderTopWidth: 1,
-    borderTopColor: "#eee",
     alignItems: "center",
     gap: 8,
   },
   blockedText: {
-    color: "#ff3b30",
     fontSize: 14,
     fontWeight: "500",
     textAlign: "center",
   },
   loadModelButton: {
-    backgroundColor: "#007AFF",
     borderRadius: 8,
     paddingHorizontal: 16,
     paddingVertical: 8,
   },
   loadModelButtonText: {
-    color: "#fff",
     fontWeight: "600",
     fontSize: 13,
   },
@@ -761,7 +744,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     padding: 12,
     borderTopWidth: 1,
-    borderTopColor: "#eee",
     gap: 8,
   },
   input: {
@@ -769,38 +751,83 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    backgroundColor: "#f5f5f5",
     fontSize: 14,
-    color: "#000",
   },
   inputDisabled: {
     opacity: 0.6,
   },
   button: {
-    backgroundColor: "#007AFF",
     borderRadius: 8,
     paddingHorizontal: 20,
     justifyContent: "center",
     alignItems: "center",
   },
-  deepResearchButton: {
-    backgroundColor: "#5856D6",
-  },
   deepResearchExplanation: {
     fontSize: 12,
-    color: "#999",
     paddingHorizontal: 20,
     paddingBottom: 8,
-  },
-  stopButton: {
-    backgroundColor: "#ff3b30",
   },
   buttonDisabled: {
     opacity: 0.5,
   },
   buttonText: {
-    color: "#fff",
     fontWeight: "600",
     fontSize: 14,
   },
 });
+
+/**
+ * `layout` plus the current mode's colours and font (FR56), under the same
+ * names, so the markup reads `styles.x`. The sheet above holds layout only;
+ * every colour and font comes from `look`. Coding mode alone adds the yellow
+ * left rule on the assistant reply and the composer border (variation 3).
+ */
+function lookedStyles(look: Look, mode: AppMode) {
+  const font = { fontFamily: look.fontFamily };
+  const coding = mode === "coding";
+  return {
+    ...layout,
+    container: [layout.container, { backgroundColor: look.background }],
+    header: [layout.header, { borderBottomColor: look.divider }],
+    headerTitle: [layout.headerTitle, font, { color: look.text }],
+    settingsButton: [layout.settingsButton, font, { color: look.accent }],
+    userMessage: [layout.userMessage, { backgroundColor: look.userBubble }],
+    assistantMessage: [
+      layout.assistantMessage,
+      { backgroundColor: look.assistantBubble },
+      coding ? { borderLeftWidth: 3, borderLeftColor: look.warningBorder } : null,
+    ],
+    messageText: [layout.messageText, font, { color: look.text }],
+    modelLabel: [layout.modelLabel, font, { color: look.textMuted }],
+    thinkingToggleText: [layout.thinkingToggleText, font, { color: look.accent }],
+    thinkingContainer: [
+      layout.thinkingContainer,
+      { backgroundColor: look.warningBackground, borderLeftColor: look.warningBorder },
+    ],
+    thinkingLabel: [layout.thinkingLabel, font, { color: look.warningText }],
+    thinkingText: [layout.thinkingText, font, { color: look.textBody }],
+    webSwitchContainer: [layout.webSwitchContainer, { borderBottomColor: look.divider }],
+    webSwitchLabel: [layout.webSwitchLabel, font, { color: look.text }],
+    webSwitchExplanation: [layout.webSwitchExplanation, font, { color: look.textMuted }],
+    stepText: [layout.stepText, font, { color: look.textFaint }],
+    blockedContainer: [
+      layout.blockedContainer,
+      { backgroundColor: look.errorBackground, borderTopColor: look.divider },
+    ],
+    blockedText: [layout.blockedText, font, { color: look.danger }],
+    loadModelButton: [layout.loadModelButton, { backgroundColor: look.buttonPrimary }],
+    loadModelButtonText: [layout.loadModelButtonText, font, { color: look.onAccent }],
+    inputContainer: [layout.inputContainer, { borderTopColor: look.divider }],
+    input: [
+      layout.input,
+      font,
+      { backgroundColor: look.inputBackground, color: look.text },
+      coding ? { borderWidth: 1, borderColor: look.inputBorder } : null,
+    ],
+    button: [layout.button, { backgroundColor: look.buttonPrimary }],
+    deepResearchButton: { backgroundColor: look.deepResearchButton },
+    deepResearchExplanation: [layout.deepResearchExplanation, font, { color: look.textMuted }],
+    stopButton: { backgroundColor: look.dangerFill },
+    buttonText: [layout.buttonText, font, { color: look.onAccent }],
+  };
+}

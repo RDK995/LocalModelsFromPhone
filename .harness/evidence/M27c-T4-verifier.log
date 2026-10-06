@@ -1,0 +1,39 @@
+VERIFICATION RUN FOR M27c-T4
+============================
+
+Current commit: 9f6dd1f (M27c T3: models, conversations, settings, the header and the mode switch take their colours and font from the current mode's look (FR56))
+
+Modified files (uncommitted):
+- M mobile/src/app/chat.tsx
+- M mobile/src/ui/MarkdownText.tsx
+- M mobile/src/ui/SourceList.tsx
+- M mobile/src/ui/screenLook.test.ts
+
+Test command:
+cd /Users/ryankenny/Projects/CodingHarnessv2/mobile && bun test src/ui/screenLook.test.ts src/ui/answerLayout.test.ts src/ui/look.test.ts && bun test && bun run typecheck
+
+============================
+TEST RESULTS
+============================
+
+Focused tests (screenLook, answerLayout, look):
+bun test v1.4.0 (1381054db)
+
+ 58 pass
+ 0 fail
+ 602 expect() calls
+Ran 58 tests across 3 files. [27.00ms]
+
+Full test suite:
+bun test v1.4.0 (1381054db)
+
+ 644 pass
+ 0 fail
+ 13068 expect() calls
+Ran 644 tests across 49 files. [296.00ms]
+
+Typecheck:
+$ tsc --noEmit
+(no errors)
+
+EXIT STATUS: 0
