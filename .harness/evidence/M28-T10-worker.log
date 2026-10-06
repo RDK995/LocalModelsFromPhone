@@ -1,0 +1,27 @@
+TASK: M28-T10 — Save the owner's attempt-4 screenshots and the after-run /api/ps capture as evidence
+
+VALIDATION RESULTS:
+
+1. Copied all 10 files (9 screenshots + 1 JSON) from source to destination
+
+2. Verified all checksums match:
+   - 3bf45c7c-image.png → M28-a4-AC3-1-chat-list-before.png ✓
+   - d32349b0-image.png → M28-a4-AC4-2-models-after-flip.png ✓
+   - 386e8e5f-image.png → M28-a4-AC4-2b-coding-list-before-load.png ✓
+   - 09ba2aad-image.png → M28-a4-AC4-2c-models-coding-before-load.png ✓
+   - 9b661741-image.png → M28-a4-AC2-3-qwen-loaded.png ✓
+   - bab66031-image.png → M28-a4-AC2-5-coding-chat.png ✓
+   - 05de7eb3-image.png → M28-a4-AC2-5b-coding-chat.png ✓
+   - 85193e42-image.png → M28-a4-AC5-7-models-after-flip-back.png ✓
+   - 75ce810e-image.png → M28-a4-AC5-8-chat-list-after-flip-back.png ✓
+   - apips-after-run.json → M28-a4-apips-3-after-run-1248.json ✓
+
+3. Git status verification:
+   - All 10 destination files appear as untracked (new) in .harness/evidence/
+   - Pre-existing untracked files (reports/ and research_notes/) remain untouched
+   - No modifications to other files in the repository
+
+ACCEPTANCE CRITERIA MET:
+✓ Every destination file exists
+✓ All checksums equal their sources
+✓ No other files in repository have changed

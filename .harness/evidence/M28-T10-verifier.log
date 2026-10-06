@@ -1,0 +1,107 @@
+M28-T10 Verification Run
+========================
+
+Task: Save the owner's attempt-4 screenshots and the after-run /api/ps capture as evidence (M28-AC2..AC5)
+
+Current Directory: /Users/ryankenny/Projects/CodingHarnessv2
+Current Commit: a52f8d531c65aa62c3bfdaeb4b4ff2f4e0b64478
+
+Command Run:
+============
+Verification of sha256 hashes for each source and destination pair, plus git status check
+
+Verification Results:
+====================
+
+Image File Verification (9 files):
+1. M28-a4-AC3-1-chat-list-before.png
+   Source: /Users/ryankenny/.claude/uploads/7b03592e-03ed-414a-807a-acf3411970ea/3bf45c7c-image.png
+   Expected Hash: 97cc62e2d5ef0dc0ca6f1712ac3bacd27473b684eff5b5ca37c1bb01600d3f05
+   Source Hash:   97cc62e2d5ef0dc0ca6f1712ac3bacd27473b684eff5b5ca37c1bb01600d3f05
+   Dest Hash:     97cc62e2d5ef0dc0ca6f1712ac3bacd27473b684eff5b5ca37c1bb01600d3f05
+   Result: PASS
+
+2. M28-a4-AC4-2-models-after-flip.png
+   Source: /Users/ryankenny/.claude/uploads/7b03592e-03ed-414a-807a-acf3411970ea/d32349b0-image.png
+   Expected Hash: 8265209566564ccd3c3735bea5b5b63fa8949ed5e5e22a424dc455d49b4061d3
+   Source Hash:   8265209566564ccd3c3735bea5b5b63fa8949ed5e5e22a424dc455d49b4061d3
+   Dest Hash:     8265209566564ccd3c3735bea5b5b63fa8949ed5e5e22a424dc455d49b4061d3
+   Result: PASS
+
+3. M28-a4-AC4-2b-coding-list-before-load.png
+   Source: /Users/ryankenny/.claude/uploads/7b03592e-03ed-414a-807a-acf3411970ea/386e8e5f-image.png
+   Expected Hash: 0aaeadae90636080245624cebb76815fe8297727a8337ffefe700fb2abf21fc0
+   Source Hash:   0aaeadae90636080245624cebb76815fe8297727a8337ffefe700fb2abf21fc0
+   Dest Hash:     0aaeadae90636080245624cebb76815fe8297727a8337ffefe700fb2abf21fc0
+   Result: PASS
+
+4. M28-a4-AC4-2c-models-coding-before-load.png
+   Source: /Users/ryankenny/.claude/uploads/7b03592e-03ed-414a-807a-acf3411970ea/09ba2aad-image.png
+   Expected Hash: 28b463e252c3a0931c9cb667b2820cba27d634234794cdc91640cb26cd4b5de2
+   Source Hash:   28b463e252c3a0931c9cb667b2820cba27d634234794cdc91640cb26cd4b5de2
+   Dest Hash:     28b463e252c3a0931c9cb667b2820cba27d634234794cdc91640cb26cd4b5de2
+   Result: PASS
+
+5. M28-a4-AC2-3-qwen-loaded.png
+   Source: /Users/ryankenny/.claude/uploads/7b03592e-03ed-414a-807a-acf3411970ea/9b661741-image.png
+   Expected Hash: e640901446eccd18e9ca5db35bf4c261df8115bf8773807a5fbd2ae11c1bc2fb
+   Source Hash:   e640901446eccd18e9ca5db35bf4c261df8115bf8773807a5fbd2ae11c1bc2fb
+   Dest Hash:     e640901446eccd18e9ca5db35bf4c261df8115bf8773807a5fbd2ae11c1bc2fb
+   Result: PASS
+
+6. M28-a4-AC2-5-coding-chat.png
+   Source: /Users/ryankenny/.claude/uploads/7b03592e-03ed-414a-807a-acf3411970ea/bab66031-image.png
+   Expected Hash: 4d3f9e6bfec5b3ce30dd61719efcaf61a20726bd9c1adb8599d3505ff8f71dd4
+   Source Hash:   4d3f9e6bfec5b3ce30dd61719efcaf61a20726bd9c1adb8599d3505ff8f71dd4
+   Dest Hash:     4d3f9e6bfec5b3ce30dd61719efcaf61a20726bd9c1adb8599d3505ff8f71dd4
+   Result: PASS
+
+7. M28-a4-AC2-5b-coding-chat.png
+   Source: /Users/ryankenny/.claude/uploads/7b03592e-03ed-414a-807a-acf3411970ea/05de7eb3-image.png
+   Expected Hash: 18e8b7e875c35e8cff66ce210117a9b89ba0f67dd7a6b1fdc0bdadeecbb713c1
+   Source Hash:   18e8b7e875c35e8cff66ce210117a9b89ba0f67dd7a6b1fdc0bdadeecbb713c1
+   Dest Hash:     18e8b7e875c35e8cff66ce210117a9b89ba0f67dd7a6b1fdc0bdadeecbb713c1
+   Result: PASS
+
+8. M28-a4-AC5-7-models-after-flip-back.png
+   Source: /Users/ryankenny/.claude/uploads/7b03592e-03ed-414a-807a-acf3411970ea/85193e42-image.png
+   Expected Hash: 46b7eb573f58cfc0f492dfbf3c5a4b89386482d943a5f4e3465b47e65e1f4058
+   Source Hash:   46b7eb573f58cfc0f492dfbf3c5a4b89386482d943a5f4e3465b47e65e1f4058
+   Dest Hash:     46b7eb573f58cfc0f492dfbf3c5a4b89386482d943a5f4e3465b47e65e1f4058
+   Result: PASS
+
+9. M28-a4-AC5-8-chat-list-after-flip-back.png
+   Source: /Users/ryankenny/.claude/uploads/7b03592e-03ed-414a-807a-acf3411970ea/75ce810e-image.png
+   Expected Hash: 648eb35b47594c2ad6bbaeac33430cae2f3f6dd8dd00e5f822677ddf9ff36faa
+   Source Hash:   648eb35b47594c2ad6bbaeac33430cae2f3f6dd8dd00e5f822677ddf9ff36faa
+   Dest Hash:     648eb35b47594c2ad6bbaeac33430cae2f3f6dd8dd00e5f822677ddf9ff36faa
+   Result: PASS
+
+JSON File Verification (1 file):
+10. M28-a4-apips-3-after-run-1248.json
+   Source: /private/tmp/claude-501/-Users-ryankenny-Projects-CodingHarnessv2/7b03592e-03ed-414a-807a-acf3411970ea/scratchpad/apips-after-run.json
+   Source Hash: 97c3d72d6d637084e6a9095819d6fed231c72ec27c930cbf6a6a294e9446c1cb
+   Dest Hash:   97c3d72d6d637084e6a9095819d6fed231c72ec27c930cbf6a6a294e9446c1cb
+   Result: PASS (hashes match)
+
+Git Status Check:
+=================
+Only untracked files in .harness/evidence/:
+?? .harness/evidence/M28-T10-worker.log
+?? .harness/evidence/M28-a4-AC2-3-qwen-loaded.png
+?? .harness/evidence/M28-a4-AC2-5-coding-chat.png
+?? .harness/evidence/M28-a4-AC2-5b-coding-chat.png
+?? .harness/evidence/M28-a4-AC3-1-chat-list-before.png
+?? .harness/evidence/M28-a4-AC4-2-models-after-flip.png
+?? .harness/evidence/M28-a4-AC4-2b-coding-list-before-load.png
+?? .harness/evidence/M28-a4-AC4-2c-models-coding-before-load.png
+?? .harness/evidence/M28-a4-AC5-7-models-after-flip-back.png
+?? .harness/evidence/M28-a4-AC5-8-chat-list-after-flip-back.png
+?? .harness/evidence/M28-a4-apips-3-after-run-1248.json
+?? .harness/tasks/M28-T10.md
+
+Pre-existing untracked files (not touched):
+?? "reports/Fast local deep research redesign.md"
+?? "research_notes/Fast local deep research redesign/"
+
+Exit Status: 0
