@@ -665,7 +665,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason MID_ROUTED_TASK_IN_DIFF; diff 4993
 
 ## M28 — Coding mode proven live on the owner's iPhone in Expo Go
 
-Status: IN_PROGRESS
+Status: BLOCKED
 
 ### Outcome
 
@@ -702,6 +702,30 @@ Attempt 3 (restarted proof after M27d):
 - Plan (attempt 3): M28-T6 (Cheap, BOUNDED_LOW_RISK) restart com.harness.server + read-only readiness, bundle check (full manifest query incl. `transform.routerRoot=src%2Fapp`) and starting `/api/ps` -> M28-AC1, packet `.harness/tasks/M28-T6.md`; M28-T7 (owner, on the iPhone; packet `.harness/tasks/M28-T7.md`) phone steps with two agent-side `/api/ps` checkpoints -> M28-AC2..AC5.
 - M28-T6 restart + readiness (Cheap, BOUNDED_LOW_RISK) attempt 1 PASS; verifier PASS. The one authorised `launchctl kickstart -k gui/$(id -u)/com.harness.server` ran once: pid 33158 -> 38785, start Tue Oct 6 07:41:27 2026 BST, after 811088f (2026-10-06T07:01:37+01:00) and the last non-scripts server/ commit (2026-10-05T16:28:40+01:00); HEAD 811088f; `git status --porcelain -- server mobile shared` empty; 8081 listener pid 64430 cwd /Users/ryankenny/Projects/CodingHarnessv2/mobile; the manifest's bundle (full query incl. `transform.routerRoot=src%2Fapp`) returns 200 and holds "CODING MODE" 4x; `ollama list` has qwen3-coder:30b and devstral:24b; `GET /api/ps` resident qwen3.5:35b-a3b, not on the coding list (`.harness/evidence/M28-a3-apips-0-start.json`, byte-matched by the verifier); `/v1/state` coding only on qwen3-coder:30b (suggested) and devstral:24b; boot-readiness-check.sh exit 0 "PASS: ALL CHECKS PASSED" — `.harness/evidence/M28-T6-readiness.log`, `.harness/evidence/M28-T6-verifier.log`. M28-AC1 met (agent-side evidence; reviewer to confirm).
 - M28-T7 owner phone steps HANDED OVER 2026-10-06 (packet `.harness/tasks/M28-T7.md`, steps 1-8 with two `/api/ps` checkpoints after steps 3 and 7): awaiting the owner's screenshots and checkpoint messages. Starting chat model: qwen3.5:35b-a3b. Chat-mode conversation list baseline is the owner's step-1 screenshot `.harness/evidence/M28-a3-AC3-1-chat-list-before.png` (conversations live on the phone).
+- M28-T7 owner attempt 1 reported 2026-10-06 ~07:48. Owner message, verbatim: "This has come up when I went to coding picked a model and pressed back. I expected it to go to the coding chat list". Screenshot: `.harness/evidence/M28-a3-AC4-4-FAIL-error-on-back.png` — Expo red error screen: "console.error: The screen 'models' was removed natively but didn't get removed from JS state. This can happen if the action was prevented in a 'beforeRemove' listener, which is not fully supported in native-stack. Consider using a 'usePreventRemove' hook with 'headerBackButtonMenuEnabled: false' to prevent users from natively going back multiple screens." (stack: SyntheticError / reactConsoleErrorHandler / commitHookEffectListMount ..., expo-router bundle, hermes-stable). Steps 1-3 were done but the owner sent no screenshots for them and no "loaded" message, so checkpoint 1 was not taken at step 3. Owner follow-up, verbatim, to "did qwen3-coder:30b show as loaded before you pressed Back?": "Yes it showed as loaded". The owner has been asked to leave the phone on the error screen (no Dismiss/Reload) for now. Not retried.
+- Read-only `GET /api/ps` after the failure (07:50:25 BST): qwen3-coder:30b resident — `.harness/evidence/M28-a3-apips-1-after-step4-failure.json`. Agent side only; no restart, no model load/unload.
+- M28-AC4: FAIL at step 4 ("going back lands on the coding conversation list with the FR56 banner"). Step 2 (stays on Models, Coding selected, terminal look, two coding models) is unevidenced: no screenshot. Cause, from the error text and the code: M27d's `mobile/src/app/models.tsx:73-83` (commit cecc4a4) adds a `beforeRemove` listener that calls `event.preventDefault()` then `router.dismissTo(target)` after a flip. On a native-stack screen the header back button and the edge swipe pop the screen natively before JS runs, so preventing the removal leaves JS state and the native stack disagreeing — exactly what the error names. A production defect in M27d's FR55 Back behaviour; M28 is proof-only and may not change production code. No separate diagnosis task: the error message names the mechanism and the cited lines match it (unlike attempt 1's M28-T3, where the cause was unknown). M27d's unit tests did not catch it because they exercise the listener in JS, not a native pop.
+- M28-AC2: not met. Partial: qwen3-coder:30b load confirmed by the owner ("Yes it showed as loaded") and by `/api/ps` after the failure; no screenshots of the flip or the coding model list; the two-message coding chat (step 5) not reached.
+- M28-AC3, M28-AC5: not reached (steps 5-8 not run).
+
+Human Escalation (BLOCKED 2026-10-06, attempt 3):
+
+Problem:
+Live proof step 4: after flipping to coding on the Models screen and loading qwen3-coder:30b, pressing Back showed a red error screen instead of the coding conversation list. The cause is M27d's new Back handling on the Models screen (`mobile/src/app/models.tsx:73-83`): it cancels a Back the phone has already carried out natively (`beforeRemove` + `preventDefault` in native-stack), so the app's idea of which screens are open no longer matches the phone's. This is a production defect; M28 is a proof-only milestone and may not change production code.
+
+Requirement/milestone affected:
+M28 / M28-AC4 (FAIL at step 4); M28-AC2 (partial: load confirmed, chat not reached); M28-AC3, M28-AC5 not reached; FR55 (as amended 2026-10-06), AC39, AC40; M27d (DONE, defect found live).
+
+Attempts made:
+1. M28-T6 restart + readiness: PASS (owner-authorised restart 2026-10-06; M28-AC1 met).
+2. M28-T7 owner phone steps, attempt 1: FAIL at step 4 (owner report, screenshot and follow-up verbatim under Evidence). Not retried.
+3. Read-only `/api/ps` after the failure: qwen3-coder:30b resident. Cause read from the error text and models.tsx:73-83; no diagnosis task needed.
+
+Remaining issue:
+Fix the Back-after-flip behaviour so it works with native back (header button and edge swipe), proven by a test that would have caught this, then re-run the phone proof from the start. The Mac is now in coding (qwen3-coder:30b resident) and the phone is on the error screen; the next attempt must re-establish the chat-model starting point, and any server restart needs the owner's fresh agreement.
+
+Recommended decision:
+Add a small fix milestone M27e ahead of M28 (phone only): make Back after a flip land on the entered mode's conversation list without cancelling a native back — e.g. `usePreventRemove` with `headerBackButtonMenuEnabled: false`, or replacing the screen underneath at flip time so a plain Back already lands right (the fix's planning picks one); add a test that drives a native-style back. FR55 is unchanged. Then M28 restarts from the start: owner reloads the app, flips back to Chat so the chat model is resident again, and a fresh owner authorisation is asked before any server restart.
 
 #### History — attempt 2 (BLOCKED 2026-10-06; superseded, not evidence for the restarted proof)
 

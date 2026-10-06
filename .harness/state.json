@@ -15521,7 +15521,7 @@
       "architecture": "C1, C2, C3, C4, C5, C7, C8, C10, C11",
       "requirements": [],
       "traces": "AC39 (as amended 2026-10-05 for FR54-FR56 and 2026-10-06 for FR55)",
-      "status": "IN_PROGRESS",
+      "status": "BLOCKED",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "811088f97075d65e029d368c2c4a23e7d6a37073 on m28-coding-mode-live-proof-3",
@@ -15543,7 +15543,10 @@
           "id": "M28-AC2",
           "text": "Live on the owner's iPhone in Expo Go against the Mac, starting from that chat model: flipping to coding mode lists only `qwen3-coder:30b` (labelled suggested, first) and `devstral:24b`; loading `qwen3-coder:30b` is confirmed by `GET /api/ps`; a two-message coding chat is held whose second reply uses the first message. Screenshots and the `/api/ps` output are kept as evidence.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "Partial only: /api/ps at 07:50:25 BST after the step-4 failure shows qwen3-coder:30b resident -- .harness/evidence/M28-a3-apips-1-after-step4-failure.json (owner sent no step 2/3 screenshots and no 'loaded' message; checkpoint 1 not taken). Coding chat (step 5) not reached.",
+            "Owner, verbatim, 2026-10-06, to 'did qwen3-coder:30b show as loaded before you pressed Back?': \"Yes it showed as loaded\" (no screenshot of step 3)."
+          ]
         },
         {
           "id": "M28-AC3",
@@ -15553,8 +15556,10 @@
         },
         {
           "id": "M28-AC4",
-          "status": "PENDING",
-          "evidence": [],
+          "status": "FAIL",
+          "evidence": [
+            "M28-T7 owner attempt 1, step 4 (2026-10-06 ~07:48): after flipping to coding on Models and loading qwen3-coder:30b, pressing Back showed an Expo red error screen ('The screen 'models' was removed natively but didn't get removed from JS state ... beforeRemove listener, which is not fully supported in native-stack') instead of the coding conversation list -- .harness/evidence/M28-a3-AC4-4-FAIL-error-on-back.png. Cause from reading: mobile/src/app/models.tsx:73-83 (M27d, cecc4a4) calls event.preventDefault() in a beforeRemove listener on a native-stack screen. Not retried."
+          ],
           "text": "Live on the iPhone (amended AC39, FR54-FR56; FR55 as amended 2026-10-06): after flipping to coding mode the app stays on the models screen with Coding selected, in the terminal look, listing the coding models; going back lands on the coding conversation list with the FR56 banner; each coding conversation shows the 'code' tag. Screenshots kept as evidence."
         },
         {
@@ -15764,7 +15769,7 @@
             "M28-AC5"
           ],
           "packet": ".harness/tasks/M28-T7.md",
-          "artifact": null,
+          "artifact": ".harness/evidence/M28-a3-AC4-4-FAIL-error-on-back.png",
           "after": [
             "M28-T6"
           ],
@@ -15774,8 +15779,18 @@
             "reason_code": "BOUNDED_LOW_RISK",
             "detail": "phone steps are the owner's; agent side is two read-only /api/ps captures and saving screenshots under fixed names"
           },
-          "attempts": [],
-          "status": "AWAITING_OWNER"
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "owner",
+              "model": null,
+              "result": "FAIL",
+              "verifier": "orchestrator: owner screenshot saved; read-only /api/ps captured; models.tsx:73-83 read",
+              "evidence": ".harness/evidence/M28-a3-AC4-4-FAIL-error-on-back.png",
+              "note": "step 4 FAIL (2026-10-06 ~07:48): Back from Models after flip to coding + qwen3-coder:30b load -> red error screen (beforeRemove preventDefault in native-stack, models.tsx:73-83, M27d). Steps 1-3 done without screenshots; 'loaded' not sent; checkpoint 1 not taken; post-failure /api/ps qwen3-coder:30b resident. Steps 5-8 not run. Not retried; no diagnosis task (error message names the mechanism and matches the code). Owner confirmed step 3, verbatim: \"Yes it showed as loaded\". Owner asked to leave the phone on the error screen (no Dismiss/Reload) for now."
+            }
+          ],
+          "status": "FAILED"
         }
       ],
       "reviews": [],
@@ -15788,7 +15803,8 @@
         "Resolved 2026-10-05 by FR56 (M27c): the owner's coding-mode reskin request (earlier cut-off message) became the 'modern terminal' look chosen from mockups.",
         "Resolved 2026-10-05 by FR55 (M27b): a completed flip lands on the entered mode's conversation list; a cancelled flip-back stays put. Superseded 2026-10-06 by the FR55 amendment (M27d).",
         "Attempt-2 follow-ups, history: Owner request 2026-10-06 (M28-T5 step 2): stay on the Models screen after tapping Coding (changes FR55). Resolved by 8937ff0.",
-        "Status bar carried from M27c: in coding mode the phone's status-bar text may stay dark on the near-black background; check on the phone during the proof."
+        "Status bar carried from M27c: in coding mode the phone's status-bar text may stay dark on the near-black background; check on the phone during the proof.",
+        "Attempt 3: the Mac now has qwen3-coder:30b resident and the phone is in coding mode; the next proof attempt needs the chat starting point re-established (owner flips back on the phone, or an owner-approved reload) before step 1."
       ],
       "complexity_signals": [
         "IMPLEMENTATION_PLUS_LIVE_PROOF"
