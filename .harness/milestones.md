@@ -679,7 +679,7 @@ Cycle 1: PASS — tier Mid (sonnet, MID_ROUTED_TASK_IN_DIFF), diff dbc631b..1773
 
 ## M28 — Coding mode proven live on the owner's iPhone in Expo Go
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -726,6 +726,8 @@ Attempt 4 (restarted proof after M27e):
   - M28-AC5 supported: after flipping back the app stays on Models with Chat selected in today's look; going back lands on the chat conversation list.
   - Nothing on screen failed; nothing was retried.
 - M28-T11 (owner, agent side Cheap/haiku, BOUNDED_LOW_RISK): re-run packet `.harness/tasks/M28-T11.md` (names carry `a4r2`), with a checkpoint 0 /api/ps and pid/tree recheck before the steps are relayed and checkpoints 1 and 2 held. Awaiting the owner's choice, relayed via the implement session: re-run with pauses, or accept run 1 as it stands (the reviewer is then likely to fail AC2 and part of AC3/AC4).
+- M28-T11 re-run question put to the owner 2026-10-06 (relayed via the implement session), verbatim: "Almost everything on the phone looked right — nothing broke, and switching to coding and back did what it should. But this run can't count as complete yet, for three reasons: - The two pauses got skipped. The test needs me to check, on the Mac, which model is actually running at two exact moments — right after the coding model loads, and right after you switch back to Chat. You went straight through, so I missed both. - Two screenshots are missing: the dark chat list right after the coding model finished loading, and that list again showing your new chat with its small "code" tag. - The starting point had shifted. Before the test began, the Mac's chat model had been swapped to a different one (at about 11:07), so it wasn't the starting point I'd checked. Two choices: 1. Run the test once more from the start (recommended). About 5 minutes. This time you'd stop and wait for me at two points — after the coding model loads, and after you switch back to Chat — until I say "go on". That gives a complete, clean result. 2. Keep this run as it is. No more phone work now, but the final check will most likely mark it incomplete, and we'd probably end up running it again anyway. Which would you like?" Owner's answer, verbatim: "I'm happy this is working, let's move on". Taken as option 2: keep run 1 as it stands, no re-run. M28-T11 NOT RUN (owner declined); its packet `.harness/tasks/M28-T11.md` is kept unexecuted, no a4r2 files exist. The owner was not asked anything further.
+- Set REVIEW 2026-10-06 with run 1's gaps recorded exactly as assessed above; no criterion is credited beyond that assessment: AC1 evidence from M28-T8 (reviewer confirms); AC2 NOT MET as written (no /api/ps at the load; start model qwen3.8:27b, not M28-T8's qwen3.5:35b-a3b); AC3 PARTIAL (lists match, no coding chat; /api/ps 21 minutes after the flip back, not at it); AC4 PARTIAL (new coding chat's 'code' tag not shown); AC5 supported by screenshots. All criterion boxes stay unchecked; the reviewer decides each from the saved files.
 
 #### History — attempt 3 (BLOCKED 2026-10-06; superseded, not evidence for the restarted proof)
 
@@ -872,6 +874,7 @@ Pending.
 
 ### Follow-ups
 
+- Owner declined the attempt-4 re-run (2026-10-06, "I'm happy this is working, let's move on"): AC2's /api/ps at the load, AC3's /api/ps at the flip back from the M28-T8 starting model, and AC4's new-chat 'code' tag screenshot remain unevidenced. If the review fails those criteria, the decision whether to re-run (packet `.harness/tasks/M28-T11.md`) or close M28 short of DONE is the owner's.
 - Attempt-3 defect resolved by M27e (2026-10-06, owner 'Yes add fix'): Back after a flip must not cancel a native back (models.tsx:73-83 beforeRemove + preventDefault, M27d).
 - Resolved 2026-10-06 by the FR55 amendment (8937ff0, M27d): a flip in either direction stays on the models screen; Back lands on the entered mode's conversation list.
 - Placed ahead of M5a (2026-10-05): see M25 Follow-ups. Now runs after M27e.

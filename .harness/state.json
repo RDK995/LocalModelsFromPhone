@@ -15624,7 +15624,7 @@
    "architecture": "C1, C2, C3, C4, C5, C7, C8, C10, C11",
    "requirements": [],
    "traces": "AC39 (as amended 2026-10-05 for FR54-FR56 and 2026-10-06 for FR55)",
-   "status": "IN_PROGRESS",
+   "status": "REVIEW",
    "review_cycles": 0,
    "review_override": null,
    "baseline": "5e86404cdad92d2f3b6bb35304f1fe33ef5475f4 on m28-coding-mode-live-proof-4",
@@ -15977,7 +15977,7 @@
       }
      ],
      "status": "INCOMPLETE",
-     "note": "run 1 done without checkpoints; gaps recorded; re-run proposed as M28-T11 (owner question pending)"
+     "note": "run 1 done without checkpoints; gaps recorded; re-run (M28-T11) declined by the owner 2026-10-06"
     },
     {
      "id": "M28-T10",
@@ -16034,14 +16034,17 @@
       "detail": "phone steps are the owner's; agent side is three read-only /api/ps captures, a read-only pid/tree recheck and saving screenshots under fixed names"
      },
      "attempts": [],
-     "status": "AWAITING_OWNER",
-     "note": "owner question relayed via the implement session: re-run with pauses, or accept run 1 as it stands"
+     "status": "NOT_RUN",
+     "note": "NOT RUN: owner declined the re-run 2026-10-06 (\"I'm happy this is working, let's move on\"), taken as option 2 (keep run 1 as it stands). Question and answer verbatim in milestones.md Evidence."
     }
    ],
    "reviews": [],
    "findings": [],
-   "validation": [],
+   "validation": [
+    "cd /Users/ryankenny/Projects/CodingHarnessv2 && bash ops/scripts/boot-readiness-check.sh && curl -s --max-time 10 http://127.0.0.1:11434/api/ps - reviewer runs once (read-only); AC2-AC5 judged from saved screenshots, /api/ps captures and the ollama log excerpt under .harness/evidence/M28-a4-*"
+   ],
    "follow_ups": [
+    "Owner declined the attempt-4 re-run (2026-10-06, \"I'm happy this is working, let's move on\"): AC2's /api/ps at the load, AC3's /api/ps at the flip back from the M28-T8 starting model, and AC4's new-chat 'code' tag screenshot remain unevidenced. If the review fails those criteria, the decision whether to re-run (packet .harness/tasks/M28-T11.md) or close M28 short of DONE is the owner's.",
     "Attempt-3 defect resolved by M27e (2026-10-06, owner 'Yes add fix'): Back after a flip must not cancel a native back (models.tsx:73-83 beforeRemove + preventDefault, M27d).",
     "Resolved 2026-10-06 by the FR55 amendment (8937ff0, M27d): a flip in either direction stays on the models screen; Back lands on the entered mode's conversation list.",
     "Placed ahead of M5a (2026-10-05): see M25 Follow-ups. Now runs after M27e.",
