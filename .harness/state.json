@@ -15410,36 +15410,39 @@
         "FR55"
       ],
       "traces": "AC40 (FR55 part as amended 2026-10-06: a completed flip in either direction stays on the models screen (no navigation) and going back from it lands on the entered mode's conversation list, never on a conversation of the other mode; a cancelled flip-back stays in coding mode on the models screen; all existing tests pass), FR54 (switch shows the real mode, unchanged), FR51 (separate lists), FR52/FR6 (flip-back and its warning)",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "499340d5797981f32034970865b58b460982017c on m27d-flip-stays-on-models",
       "as_built": {
-        "artifact": null,
-        "result": "PENDING"
+        "artifact": ".harness/as-built/M27d.md",
+        "result": "RECORDED - 7 of 7 files attributed; components C1; 2 edges; no claim mismatches"
       },
       "criteria": [
         {
           "id": "M27d-AC1",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "mobile/src/ui/modeSwitchTap.test.ts M27d-AC1 tests (enter coding; restored, already_resident, left_as_is x2, swap_failed flip-back; cancelled flip-back stays coding): tap result has no destination, controller mode is the entered mode, coding/chat model list via toCodingModelListView/toModelListView; ModeSwitch no longer navigates (onFlipped callback only) (.harness/evidence/M27d-T1-verifier.log)"
+            "mobile/src/ui/modeSwitchTap.test.ts M27d-AC1 tests (enter coding; restored, already_resident, left_as_is x2, swap_failed flip-back; cancelled flip-back stays coding): tap result has no destination, controller mode is the entered mode, coding/chat model list via toCodingModelListView/toModelListView; ModeSwitch no longer navigates (onFlipped callback only) (.harness/evidence/M27d-T1-verifier.log)",
+            "Review cycle 1 (sonnet): PASS; reviewer re-ran validation \u2014 .harness/evidence/M27d-review.log"
           ],
           "text": "App tests: a completed flip into coding mode, and a completed flip back to chat mode (including when the resident model is left as is and when the swap-back fails), do not navigate: the app stays on the models screen, which then shows the entered mode (its Chat | Coding side selected, and the coding model list in coding mode or the chat model list in chat mode); a flip-back cancelled at FR6's warning also stays on the models screen, in coding mode."
         },
         {
           "id": "M27d-AC2",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "mobile/src/ui/modelsBack.test.ts: createModelsVisit redirects Back to /conversations once after every completed flip, not after a cancelled one, default back with no flip; resolveModelsBack stack model shows the other-mode chat beneath models is never visible or focused in either direction; wired in mobile/src/app/models.tsx beforeRemove (GO_BACK/POP) -> preventDefault + router.dismissTo (.harness/evidence/M27d-T1-verifier.log)"
+            "mobile/src/ui/modelsBack.test.ts: createModelsVisit redirects Back to /conversations once after every completed flip, not after a cancelled one, default back with no flip; resolveModelsBack stack model shows the other-mode chat beneath models is never visible or focused in either direction; wired in mobile/src/app/models.tsx beforeRemove (GO_BACK/POP) -> preventDefault + router.dismissTo (.harness/evidence/M27d-T1-verifier.log)",
+            "Review cycle 1 (sonnet): PASS; reviewer re-ran validation \u2014 .harness/evidence/M27d-review.log"
           ],
           "text": "App tests: after a completed flip in either direction, going back from the models screen lands on the conversation list of the mode just entered, also when a conversation of the other mode was open beneath the models screen; that conversation is never shown. Going back from the models screen when no flip happened behaves as it does today."
         },
         {
           "id": "M27d-AC3",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "cd mobile && bun test && bun run typecheck: 652 pass 0 fail, tsc exit 0; cd server && bun test && bun run typecheck: 490 pass 0 fail, tsc exit 0 at T1; M27b-AC3 navigation tests changed in place to amended FR55, M27b-AC2 FR54 tests unchanged (.harness/evidence/M27d-T1-verifier.log)"
+            "cd mobile && bun test && bun run typecheck: 652 pass 0 fail, tsc exit 0; cd server && bun test && bun run typecheck: 490 pass 0 fail, tsc exit 0 at T1; M27b-AC3 navigation tests changed in place to amended FR55, M27b-AC2 FR54 tests unchanged (.harness/evidence/M27d-T1-verifier.log)",
+            "Review cycle 1 (sonnet): PASS; reviewer re-ran validation \u2014 .harness/evidence/M27d-review.log"
           ],
           "text": "All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0. The M27b tests that asserted the old FR55 navigation (a completed flip goes to the entered mode's conversation list) are changed to assert the amended FR55, not deleted; the FR54 tests behind M27b-AC1 and M27b-AC2 still pass unchanged."
         }
@@ -15476,7 +15479,24 @@
           "status": "ACCEPTED"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "MID_ROUTED_TASK_IN_DIFF",
+          "diff_range": "499340d..d743b46",
+          "scope": "full milestone",
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 0
+          },
+          "validation": ".harness/evidence/M27d-review.log",
+          "report": null
+        }
+      ],
       "findings": [],
       "validation": [
         "cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test && bun run typecheck - 490 pass, 0 fail, tsc exit 0 (no server change; for the reviewer to run)",

@@ -663,7 +663,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason MID_ROUTED_TASK_IN_DIFF; diff a7b5
 
 ## M27d — A mode flip stays on the models screen, and Back lands on the entered mode's conversation list
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -677,13 +677,13 @@ C1
 
 ### As-Built
 
-Pending.
+`.harness/as-built/M27d.md` — RECORDED - 7 of 7 files attributed; components C1; 2 edges; no claim mismatches
 
 ### Acceptance Criteria
 
-- [ ] **M27d-AC1**: App tests: a completed flip into coding mode, and a completed flip back to chat mode (including when the resident model is left as is and when the swap-back fails), do not navigate: the app stays on the models screen, which then shows the entered mode (its Chat | Coding side selected, and the coding model list in coding mode or the chat model list in chat mode); a flip-back cancelled at FR6's warning also stays on the models screen, in coding mode.
-- [ ] **M27d-AC2**: App tests: after a completed flip in either direction, going back from the models screen lands on the conversation list of the mode just entered, also when a conversation of the other mode was open beneath the models screen; that conversation is never shown. Going back from the models screen when no flip happened behaves as it does today.
-- [ ] **M27d-AC3**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0. The M27b tests that asserted the old FR55 navigation (a completed flip goes to the entered mode's conversation list) are changed to assert the amended FR55, not deleted; the FR54 tests behind M27b-AC1 and M27b-AC2 still pass unchanged.
+- [x] **M27d-AC1**: App tests: a completed flip into coding mode, and a completed flip back to chat mode (including when the resident model is left as is and when the swap-back fails), do not navigate: the app stays on the models screen, which then shows the entered mode (its Chat | Coding side selected, and the coding model list in coding mode or the chat model list in chat mode); a flip-back cancelled at FR6's warning also stays on the models screen, in coding mode.
+- [x] **M27d-AC2**: App tests: after a completed flip in either direction, going back from the models screen lands on the conversation list of the mode just entered, also when a conversation of the other mode was open beneath the models screen; that conversation is never shown. Going back from the models screen when no flip happened behaves as it does today.
+- [x] **M27d-AC3**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0. The M27b tests that asserted the old FR55 navigation (a completed flip goes to the entered mode's conversation list) are changed to assert the amended FR55, not deleted; the FR54 tests behind M27b-AC1 and M27b-AC2 still pass unchanged.
 
 ### Baseline
 
@@ -702,7 +702,7 @@ Pending.
 
 ### Review
 
-Pending.
+Cycle 1: PASS (tier Mid, model sonnet, reason MID_ROUTED_TASK_IN_DIFF; diff 499340d..d743b46; full milestone scope). Per-criterion: M27d-AC1..AC3 all PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran validation: server 490 pass, mobile 652 pass, both typechecks exit 0 — .harness/evidence/M27d-review.log. No report written (PASS). Reviewer limit: on-device Back redirect is proven only against a pure stack model in bun; the real navigator is M28's phone proof.
 
 ### Review Cycles
 
