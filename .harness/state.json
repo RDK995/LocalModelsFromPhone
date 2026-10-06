@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M27b",
+  "current_milestone": "M27c",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -15201,10 +15201,10 @@
         "FR56"
       ],
       "traces": "AC40 (FR56 part: screens take the terminal look's colours and font in coding mode and today's in chat mode; the coding list shows the banner with the resident model or 'no coding model loaded' and tags each conversation 'code', the chat list shows neither; all existing tests pass), FR51 (separate lists)",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "a7b5553a233320410933a815429df9260923060a on m27c-coding-terminal-look",
       "as_built": {
         "artifact": null,
         "result": "PENDING"
@@ -15235,7 +15235,96 @@
           "text": "All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0."
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M27c-T1",
+          "title": "The two looks: today's chat look and the coding terminal look, chosen by mode",
+          "scope": [
+            "M27c-AC1"
+          ],
+          "packet": ".harness/tasks/M27c-T1.md",
+          "artifact": ".harness/tasks/M27c-T1.md",
+          "after": [],
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new pure look module; chat values must reproduce today's literals exactly, checked partly by reading"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M27c-T1-verifier.log",
+              "note": "look.test.ts 13 pass; mobile bun test 600 pass 0 fail; tsc exit 0; files within allowed; tests weakened NO; CHAT_LOOK_SOURCES 89 entries matched per file by verifier."
+            }
+          ],
+          "status": "ACCEPTED"
+        },
+        {
+          "id": "M27c-T2",
+          "title": "Coding list banner and 'code' tag; chat list shows neither",
+          "scope": [
+            "M27c-AC3"
+          ],
+          "packet": ".harness/tasks/M27c-T2.md",
+          "artifact": ".harness/tasks/M27c-T2.md",
+          "after": [
+            "M27c-T1"
+          ],
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "pure banner/tag view-model against a faked server plus wiring in conversations.tsx"
+          },
+          "attempts": [],
+          "status": "PLANNED"
+        },
+        {
+          "id": "M27c-T3",
+          "title": "Models, conversations, settings, header and mode switch take their colours and font from the mode's look",
+          "scope": [
+            "M27c-AC2"
+          ],
+          "packet": ".harness/tasks/M27c-T3.md",
+          "artifact": ".harness/tasks/M27c-T3.md",
+          "after": [
+            "M27c-T2"
+          ],
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "restyle across several .tsx files with a structural test; chat look must stay exactly as today, judged by reading"
+          },
+          "attempts": [],
+          "status": "PLANNED"
+        },
+        {
+          "id": "M27c-T4",
+          "title": "Chat screen, Markdown text and source list take their colours and font from the mode's look",
+          "scope": [
+            "M27c-AC2"
+          ],
+          "packet": ".harness/tasks/M27c-T4.md",
+          "artifact": ".harness/tasks/M27c-T4.md",
+          "after": [
+            "M27c-T3"
+          ],
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "restyle of chat.tsx whose StyleSheet is parsed by answerLayout.test; chat look must stay exactly as today"
+          },
+          "attempts": [],
+          "status": "PLANNED"
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],

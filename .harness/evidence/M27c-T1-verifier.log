@@ -1,0 +1,142 @@
+=== TASK M27c-T1 VERIFICATION ===
+Task: The two looks: today's chat look and the coding "modern terminal" look, chosen by mode
+Date: 2026-10-06
+Verifier: Claude Haiku 4.5
+
+=== TEST EXECUTION ===
+Command run from: /Users/ryankenny/Projects/CodingHarnessv2/mobile
+Command:
+cd /Users/ryankenny/Projects/CodingHarnessv2/mobile && bun test src/ui/look.test.ts && bun test && bun run typecheck
+
+Results:
+Test 1 - look.test.ts only:
+ 13 pass
+ 0 fail
+ 326 expect() calls
+Ran 13 tests across 1 file. [10.00ms]
+
+Test 2 - full test suite:
+ 600 pass
+ 0 fail
+ 12839 expect() calls
+Ran 600 tests across 47 files. [292.00ms]
+
+Test 3 - typecheck:
+$ tsc --noEmit
+(no errors)
+
+Exit Status: 0
+
+=== FILES CHANGED ===
+New file: mobile/src/ui/look.ts (allowed)
+New file: mobile/src/ui/look.test.ts (allowed)
+(Excluded from check: .harness/* files and untracked human files in reports/ and research_notes/)
+
+=== INVENTORY VERIFICATION ===
+Worker claimed: CHAT_LOOK_SOURCES inventory has 89 entries
+Breakdown:
+  - conversations.tsx: 11 entries
+  - models.tsx: 17 entries
+  - settings.tsx: 15 entries
+  - chat.tsx: 32 entries
+  - _layout.tsx: 1 entry
+  - useAppMode.tsx: 4 entries
+  - MarkdownText.tsx: 7 entries
+  - SourceList.tsx: 2 entries
+Total: 89 entries ✓
+
+Verified by grep of CHAT_LOOK_SOURCES table in look.ts.
+
+=== SPOT CHECK: INVENTORY VALUES ===
+Sample entries verified against chatLook object:
+  spinner: expected '#007AFF', got "#007AFF" ✓
+  background: expected '#fff', got "#fff" ✓
+  divider: expected '#eee', got "#eee" ✓
+  text: expected '#000', got "#000" ✓
+  userBubble: expected '#007AFF', got "#007AFF" ✓
+
+All sampled inventory entries match their chatLook values.
+
+=== ACCEPTANCE CRITERIA M27c-AC1 COVERAGE ===
+
+Criterion 1: Coding mode look has near-black background (#0d1117)
+  Test: look.test.ts line 46-48, "has a near-black background"
+  Result: PASS ✓
+
+Criterion 2: Uses phone's built-in monospace font (Menlo for iOS, monospace for Android)
+  Test: look.test.ts line 50-53, "uses the built-in monospace font of each platform"
+  Result: PASS ✓
+
+Criterion 3: Contains green/blue/yellow/red highlights from variation 3
+  Test: look.test.ts line 55-60, "carries the variation-3 green, blue, yellow and red as role values"
+  Expected: #7ee787, #79c0ff, #e3b341, #ff7b72
+  Result: PASS ✓
+
+Criterion 4: Only variation-3 colours used in coding look
+  Test: look.test.ts line 62-68, "uses only variation-3 colours"
+  Variation-3 palette: #0d1117, #7ee787, #e6edf3, #7d8590, #21262d, #30363d, #79c0ff, #ff7b72, #e3b341, #238636, #ffffff, #161b22
+  Result: PASS ✓
+
+Criterion 5: No bundled or custom font (no expo-font, useFonts, .ttf, .otf)
+  Test: look.test.ts line 70-73, "references no bundled or custom font"
+  Result: PASS ✓
+
+Criterion 6: Chat look fontFamily undefined (system font)
+  Test: look.test.ts line 77-79, "uses the system font"
+  Result: PASS ✓
+
+Criterion 7: Chat role values equal inventory literals
+  Test: look.test.ts line 81-86, "every inventory entry equals the literal recorded for it"
+  Result: PASS ✓
+
+Criterion 8: All chat colour roles appear in inventory
+  Test: look.test.ts line 88-94, "every colour role of the look appears in the inventory"
+  Result: PASS ✓
+
+Criterion 9: Every colour literal still in screens is a chat look value
+  Test: look.test.ts line 96-114, "every colour literal still in the screens is a chat look value"
+  Scans files: models.tsx, conversations.tsx, chat.tsx, settings.tsx, _layout.tsx, useAppMode.tsx, MarkdownText.tsx, SourceList.tsx
+  Result: PASS ✓
+
+Criterion 10: Inventory covers all baseline colour literals
+  Test: look.test.ts line 116-125, "the inventory covers the colour literals of the baseline screens"
+  Baseline literals: #007AFF, #fff, #eee, #000, #666, #999, #ff3b30, #34c759, #f5f5f5, #333, #ddd, #e0e0e0, #f0f0f0, #fff9e6, #ffa500, #ff6b00, #888, #ffe6e6, #5856D6, #555, #ccc
+  Result: PASS ✓
+
+Criterion 11: lookFor("chat", os) returns chatLook for both OSes
+  Test: look.test.ts line 129-132, "chat mode gets the chat look on both platforms"
+  Result: PASS ✓
+
+Criterion 12: lookFor("coding", os) returns terminal look
+  Test: look.test.ts line 134-137, "coding mode gets the terminal look"
+  Result: PASS ✓
+
+Criterion 13: Flipping modes works correctly
+  Test: look.test.ts line 139-147, "flipping coding to chat gives the chat look again"
+  Result: PASS ✓
+
+=== TEST INTEGRITY CHECK ===
+No existing test files were modified.
+No tests were weakened or removed.
+The new test file has 13 assertions spread across descriptive test suites.
+
+=== DESIGN SPECIFICATION VERIFICATION ===
+Coding look variation-3 values from .harness/design/coding-mode-terminal-mockups.html:
+  .v-modern { --bg: #0d1117; --fg: #7ee787; --hi: #e6edf3; --dim: #7d8590; --line: #21262d;
+    --cyan: #79c0ff; --pink: #ff7b72; --yel: #e3b341; }
+  .v-modern .seg b.on { background: #238636; color: #fff; }
+  .v-modern .seg, .v-modern .banner, .v-modern .composer { border-color: #30363d; }
+
+Matches in codingLook function:
+  background: #0d1117 ✓
+  text: #e6edf3 ✓
+  textSecondary: #7d8590 ✓
+  divider: #21262d ✓
+  accent: #79c0ff ✓
+  danger: #ff7b72 ✓
+  success: #7ee787 ✓
+  onAccent: #ffffff ✓
+  segmentSelected: #238636 ✓
+  segmentBorder: #30363d ✓
+  surface (raised): #161b22 ✓ (GitHub-dark family as specified)
+

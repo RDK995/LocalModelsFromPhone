@@ -702,7 +702,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason MID_ROUTED_TASK_IN_DIFF; diff aefd
 
 ## M27c — Coding mode looks like a modern terminal, with a banner naming the coding model and a "code" tag on each coding conversation
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -727,7 +727,7 @@ Pending.
 
 ### Baseline
 
-Pending (set when the implementation phase opens its branch).
+a7b5553a233320410933a815429df9260923060a on m27c-coding-terminal-look
 
 ### Evidence
 
