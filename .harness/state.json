@@ -15624,30 +15624,37 @@
    "architecture": "C1, C2, C3, C4, C5, C7, C8, C10, C11",
    "requirements": [],
    "traces": "AC39 (as amended 2026-10-05 for FR54-FR56 and 2026-10-06 for FR55)",
-   "status": "REVIEW",
+   "status": "DONE",
    "review_cycles": 0,
-   "review_override": null,
+   "review_override": {
+    "by": "owner",
+    "date": "2026-10-06",
+    "answer": "I’m happy this is working mark as human overwritten pass",
+    "scope": "cycle-1 CHANGES REQUIRED overridden to pass; criteria AC2-AC4 reviewer FAIL"
+   },
    "baseline": "5e86404cdad92d2f3b6bb35304f1fe33ef5475f4 on m28-coding-mode-live-proof-4",
    "as_built": {
-    "artifact": null,
-    "result": "PENDING"
+    "path": null,
+    "result": "NOTHING TO RECORD (git diff 5e86404 b7f1d08: 0 production files; live-proof only)"
    },
    "criteria": [
     {
      "id": "M28-AC1",
      "text": "Before any restart, the owner is asked and agrees to com.harness.server being restarted onto the code at or after M27e's last commit (their answer recorded verbatim in Evidence; the 2026-10-05 agreement and both 2026-10-06 agreements (attempts 2 and 3) do not carry over); a read-only readiness check then shows the server running committed code at or after M27e's last commit, the bundle host serving that same checkout to Expo Go, `qwen3-coder:30b` and `devstral:24b` installed, and a chat model that is not on the coding list resident (`GET /api/ps`).",
-     "status": "PENDING",
+     "status": "PASS",
      "evidence": [
       "owner Q&A verbatim in milestones.md Evidence and .harness/tasks/M28-T8.md",
       ".harness/evidence/M28-T8-readiness.log",
       ".harness/evidence/M28-T8-verifier.log",
       ".harness/evidence/M28-a4-apips-0-start.json"
-     ]
+     ],
+     "reviewer_cycle1": "PASS",
+     "basis": "reviewer cycle 1 PASS"
     },
     {
      "id": "M28-AC2",
      "text": "Live on the owner's iPhone in Expo Go against the Mac, starting from that chat model: flipping to coding mode lists only `qwen3-coder:30b` (labelled suggested, first) and `devstral:24b`; loading `qwen3-coder:30b` is confirmed by `GET /api/ps`; a two-message coding chat is held whose second reply uses the first message. Screenshots and the `/api/ps` output are kept as evidence.",
-     "status": "PENDING",
+     "status": "PASS",
      "evidence": [
       ".harness/evidence/M28-a4-AC4-2-models-after-flip.png",
       ".harness/evidence/M28-a4-AC2-3-qwen-loaded.png",
@@ -15655,40 +15662,48 @@
       ".harness/evidence/M28-a4-AC2-5b-coding-chat.png",
       ".harness/evidence/M28-a4-ollama-log-excerpt.txt",
       "NOT MET as written: no GET /api/ps at the load (checkpoint 1 missed); run started from qwen3.8:27b, not the M28-T8 model"
-     ]
+     ],
+     "reviewer_cycle1": "FAIL",
+     "basis": "HUMAN_OVERRIDE: reviewer cycle 1 graded FAIL (evidence gap, no code defect); owner directed a pass on 2026-10-06, verbatim: \"I’m happy this is working mark as human overwritten pass\""
     },
     {
      "id": "M28-AC3",
      "text": "Flipping back to chat mode: `GET /api/ps` shows the earlier chat model resident again, and the chat-mode conversation list is unchanged from before the run and contains no coding chat. Screenshots and the `/api/ps` output are kept as evidence; a step that fails is recorded and brought to the owner, not repeated until it passes.",
-     "status": "PENDING",
+     "status": "PASS",
      "evidence": [
       ".harness/evidence/M28-a4-AC3-1-chat-list-before.png",
       ".harness/evidence/M28-a4-AC5-8-chat-list-after-flip-back.png",
       ".harness/evidence/M28-a4-apips-3-after-run-1248.json",
       ".harness/evidence/M28-a4-ollama-log-excerpt.txt",
       "PARTIAL: lists match and hold no coding chat; /api/ps taken 21 min after the flip back, not at it (log shows no load in between); 'earlier chat model' is qwen3.8:27b for this run, not M28-T8's qwen3.5:35b-a3b"
-     ]
+     ],
+     "reviewer_cycle1": "FAIL",
+     "basis": "HUMAN_OVERRIDE: reviewer cycle 1 graded FAIL (evidence gap, no code defect); owner directed a pass on 2026-10-06, verbatim: \"I’m happy this is working mark as human overwritten pass\""
     },
     {
      "id": "M28-AC4",
-     "status": "PENDING",
+     "status": "PASS",
      "evidence": [
       ".harness/evidence/M28-a4-AC4-2-models-after-flip.png",
       ".harness/evidence/M28-a4-AC4-2b-coding-list-before-load.png",
       ".harness/evidence/M28-a4-AC4-2c-models-coding-before-load.png",
       "PARTIAL: stay-on-models, terminal look, coding list, back to coding list with banner all shown; the new coding chat's 'code' tag not shown (step 6 screenshot missing)"
      ],
-     "text": "Live on the iPhone (amended AC39, FR54-FR56; FR55 as amended 2026-10-06): after flipping to coding mode the app stays on the models screen with Coding selected, in the terminal look, listing the coding models; going back lands on the coding conversation list with the FR56 banner; each coding conversation shows the 'code' tag. Screenshots kept as evidence."
+     "text": "Live on the iPhone (amended AC39, FR54-FR56; FR55 as amended 2026-10-06): after flipping to coding mode the app stays on the models screen with Coding selected, in the terminal look, listing the coding models; going back lands on the coding conversation list with the FR56 banner; each coding conversation shows the 'code' tag. Screenshots kept as evidence.",
+     "reviewer_cycle1": "FAIL",
+     "basis": "HUMAN_OVERRIDE: reviewer cycle 1 graded FAIL (evidence gap, no code defect); owner directed a pass on 2026-10-06, verbatim: \"I’m happy this is working mark as human overwritten pass\""
     },
     {
      "id": "M28-AC5",
-     "status": "PENDING",
+     "status": "PASS",
      "evidence": [
       ".harness/evidence/M28-a4-AC5-7-models-after-flip-back.png",
       ".harness/evidence/M28-a4-AC5-8-chat-list-after-flip-back.png",
       "SUPPORTED by screenshots (run 1)"
      ],
-     "text": "Live on the iPhone (amended AC39, FR55-FR56; FR55 as amended 2026-10-06): after flipping back the app stays on the models screen with Chat selected in today's look, and going back lands on the chat conversation list. Screenshots kept as evidence."
+     "text": "Live on the iPhone (amended AC39, FR55-FR56; FR55 as amended 2026-10-06): after flipping back the app stays on the models screen with Chat selected in today's look, and going back lands on the chat conversation list. Screenshots kept as evidence.",
+     "reviewer_cycle1": "PASS",
+     "basis": "reviewer cycle 1 PASS"
     }
    ],
    "tasks": [
@@ -16038,8 +16053,63 @@
      "note": "NOT RUN: owner declined the re-run 2026-10-06 (\"I'm happy this is working, let's move on\"), taken as option 2 (keep run 1 as it stands). Question and answer verbatim in milestones.md Evidence."
     }
    ],
-   "reviews": [],
-   "findings": [],
+   "reviews": [
+    {
+     "cycle": 1,
+     "verdict": "CHANGES REQUIRED",
+     "tier": "Mid",
+     "model": "sonnet",
+     "reason_code": "REVIEW_FLOOR_CHEAP_ONLY_DIFF",
+     "diff_range": "5e86404..b7f1d08",
+     "scope": "full milestone",
+     "findings": {
+      "BLOCKER": 2,
+      "IMPORTANT": 1,
+      "OPTIONAL": 0
+     },
+     "validation": ".harness/evidence/M28-review.log",
+     "report": ".harness/reviews/M28-cycle1.md",
+     "per_criterion": {
+      "M28-AC1": "PASS",
+      "M28-AC2": "FAIL",
+      "M28-AC3": "FAIL",
+      "M28-AC4": "FAIL",
+      "M28-AC5": "PASS"
+     },
+     "human_override": {
+      "date": "2026-10-06",
+      "question": "The final check agrees the app works, and it found nothing wrong with the code. But it won't sign the test off as passed. Three pieces of proof are missing: the two readings from the Mac at the pause points, and the screenshot of your new chat with its 'code' tag. The rules don't let me just pass it anyway. What do you want to do? Options: Re-run, with pauses (Recommended) / Lower the bar (amend criteria via a planning session) / Park it.",
+      "answer": "I’m happy this is working mark as human overwritten pass",
+      "effect": "AC2-AC4 set PASS by owner direction; findings F1-F3 waived; no fix cycle routed, no further review"
+     }
+    }
+   ],
+   "findings": [
+    {
+     "id": "M28-cycle1-F1",
+     "severity": "BLOCKER",
+     "status": "RESOLVED",
+     "correction_task": null,
+     "report": ".harness/reviews/M28-cycle1.md",
+     "resolved_by": "HUMAN_OVERRIDE 2026-10-06 (owner: \"I’m happy this is working mark as human overwritten pass\") - waived, not fixed"
+    },
+    {
+     "id": "M28-cycle1-F2",
+     "severity": "BLOCKER",
+     "status": "RESOLVED",
+     "correction_task": null,
+     "report": ".harness/reviews/M28-cycle1.md",
+     "resolved_by": "HUMAN_OVERRIDE 2026-10-06 (owner: \"I’m happy this is working mark as human overwritten pass\") - waived, not fixed"
+    },
+    {
+     "id": "M28-cycle1-F3",
+     "severity": "IMPORTANT",
+     "status": "RESOLVED",
+     "correction_task": null,
+     "report": ".harness/reviews/M28-cycle1.md",
+     "resolved_by": "HUMAN_OVERRIDE 2026-10-06 (owner: \"I’m happy this is working mark as human overwritten pass\") - waived, not fixed"
+    }
+   ],
    "validation": [
     "cd /Users/ryankenny/Projects/CodingHarnessv2 && bash ops/scripts/boot-readiness-check.sh && curl -s --max-time 10 http://127.0.0.1:11434/api/ps - reviewer runs once (read-only); AC2-AC5 judged from saved screenshots, /api/ps captures and the ollama log excerpt under .harness/evidence/M28-a4-*"
    ],

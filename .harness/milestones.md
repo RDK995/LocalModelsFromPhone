@@ -679,7 +679,7 @@ Cycle 1: PASS — tier Mid (sonnet, MID_ROUTED_TASK_IN_DIFF), diff dbc631b..1773
 
 ## M28 — Coding mode proven live on the owner's iPhone in Expo Go
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -693,15 +693,15 @@ C1, C2, C3, C4, C5, C7, C8, C10, C11
 
 ### As-Built
 
-Pending.
+NOTHING TO RECORD — no production files in 5e86404..b7f1d08 (live-proof milestone).
 
 ### Acceptance Criteria
 
-- [ ] **M28-AC1**: Before any restart, the owner is asked and agrees to com.harness.server being restarted onto the code at or after M27e's last commit (their answer recorded verbatim in Evidence; the 2026-10-05 agreement and both 2026-10-06 agreements (attempts 2 and 3) do not carry over); a read-only readiness check then shows the server running committed code at or after M27e's last commit, the bundle host serving that same checkout to Expo Go, `qwen3-coder:30b` and `devstral:24b` installed, and a chat model that is not on the coding list resident (`GET /api/ps`).
-- [ ] **M28-AC2**: Live on the owner's iPhone in Expo Go against the Mac, starting from that chat model: flipping to coding mode lists only `qwen3-coder:30b` (labelled suggested, first) and `devstral:24b`; loading `qwen3-coder:30b` is confirmed by `GET /api/ps`; a two-message coding chat is held whose second reply uses the first message. Screenshots and the `/api/ps` output are kept as evidence.
-- [ ] **M28-AC3**: Flipping back to chat mode: `GET /api/ps` shows the earlier chat model resident again, and the chat-mode conversation list is unchanged from before the run and contains no coding chat. Screenshots and the `/api/ps` output are kept as evidence; a step that fails is recorded and brought to the owner, not repeated until it passes.
-- [ ] **M28-AC4**: Live on the iPhone (amended AC39, FR54-FR56; FR55 as amended 2026-10-06): after flipping to coding mode the app stays on the models screen with Coding selected, in the terminal look, listing the coding models; going back lands on the coding conversation list with the FR56 banner; each coding conversation shows the 'code' tag. Screenshots kept as evidence.
-- [ ] **M28-AC5**: Live on the iPhone (amended AC39, FR55-FR56; FR55 as amended 2026-10-06): after flipping back the app stays on the models screen with Chat selected in today's look, and going back lands on the chat conversation list. Screenshots kept as evidence.
+- [x] **M28-AC1**: Before any restart, the owner is asked and agrees to com.harness.server being restarted onto the code at or after M27e's last commit (their answer recorded verbatim in Evidence; the 2026-10-05 agreement and both 2026-10-06 agreements (attempts 2 and 3) do not carry over); a read-only readiness check then shows the server running committed code at or after M27e's last commit, the bundle host serving that same checkout to Expo Go, `qwen3-coder:30b` and `devstral:24b` installed, and a chat model that is not on the coding list resident (`GET /api/ps`).
+- [x] (HUMAN OVERRIDE — reviewer FAIL) **M28-AC2**: Live on the owner's iPhone in Expo Go against the Mac, starting from that chat model: flipping to coding mode lists only `qwen3-coder:30b` (labelled suggested, first) and `devstral:24b`; loading `qwen3-coder:30b` is confirmed by `GET /api/ps`; a two-message coding chat is held whose second reply uses the first message. Screenshots and the `/api/ps` output are kept as evidence.
+- [x] (HUMAN OVERRIDE — reviewer FAIL) **M28-AC3**: Flipping back to chat mode: `GET /api/ps` shows the earlier chat model resident again, and the chat-mode conversation list is unchanged from before the run and contains no coding chat. Screenshots and the `/api/ps` output are kept as evidence; a step that fails is recorded and brought to the owner, not repeated until it passes.
+- [x] (HUMAN OVERRIDE — reviewer FAIL) **M28-AC4**: Live on the iPhone (amended AC39, FR54-FR56; FR55 as amended 2026-10-06): after flipping to coding mode the app stays on the models screen with Coding selected, in the terminal look, listing the coding models; going back lands on the coding conversation list with the FR56 banner; each coding conversation shows the 'code' tag. Screenshots kept as evidence.
+- [x] **M28-AC5**: Live on the iPhone (amended AC39, FR55-FR56; FR55 as amended 2026-10-06): after flipping back the app stays on the models screen with Chat selected in today's look, and going back lands on the chat conversation list. Screenshots kept as evidence.
 
 ### Baseline
 
@@ -866,7 +866,9 @@ Resolved 2026-10-05 by the human (requirements amended: FR54, FR55, FR56, AC39 a
 
 ### Review
 
-Pending.
+Cycle 1 (sonnet, review floor: all attempt-4 tasks Cheap; diff 5e86404..b7f1d08, full milestone): CHANGES REQUIRED, SUBSTANTIVE — AC1 PASS, AC2 FAIL, AC3 FAIL, AC4 FAIL, AC5 PASS; findings 2 BLOCKER / 1 IMPORTANT / 0 OPTIONAL (evidence gaps, no code defect). Report: .harness/reviews/M28-cycle1.md; validation log .harness/evidence/M28-review.log.
+
+HUMAN OVERRIDE (2026-10-06). Question put to the owner: "The final check agrees the app works, and it found nothing wrong with the code. But it won't sign the test off as passed. Three pieces of proof are missing: the two readings from the Mac at the pause points, and the screenshot of your new chat with its 'code' tag. The rules don't let me just pass it anyway. What do you want to do? Options: Re-run, with pauses (Recommended) / Lower the bar (amend criteria via a planning session) / Park it." Owner's answer, verbatim: "I’m happy this is working mark as human overwritten pass". Effect: AC2-AC4 recorded PASS by owner direction (not by reviewer); findings M28-cycle1-F1..F3 waived, not fixed; no fix cycle routed and no further review. M28-T11 re-run packet remains unrun.
 
 ### Review Cycles
 
