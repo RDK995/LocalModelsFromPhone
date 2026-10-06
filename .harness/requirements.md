@@ -465,9 +465,13 @@ coding conversation marked.
   shows the mode the app started in once that has changed. Tapping the side that is not shown flips
   the mode; nothing flips the mode without the owner tapping it. FR49's restore-on-reopen is
   unchanged.
-- [FR55] **A flip lands on that mode's conversation list.** A completed flip opens the conversation
-  list of the mode just entered (FR51). If the FR52 flip-back is cancelled at FR6's warning, the
-  app stays in coding mode on the screen it was on.
+- [FR55] **A flip stays on the models screen.** (Amended 2026-10-06; previously "a flip lands on
+  that mode's conversation list".) A completed flip in either direction leaves the app on the models
+  screen, which then shows the entered mode: its model list (FR50 in coding mode, FR1 in chat mode),
+  its switch side selected (FR54) and its look (FR56). Going back from the models screen after a
+  flip lands on the entered mode's conversation list (FR51); no screen of the other mode's
+  conversation (e.g. a chat open underneath) is shown. If the FR52 flip-back is cancelled at FR6's
+  warning, the app stays in coding mode on the models screen.
 - [FR56] **Coding mode has a terminal look.** While in coding mode every screen (models,
   conversations, chat, settings) uses the "modern terminal" look: near-black background, the
   phone's built-in monospace font, green / blue / yellow / red highlights, as in variation 3 of
@@ -671,14 +675,18 @@ All proven against the live Mac Studio and Ollama, not mocks.
     `GET /api/ps`; hold a two-message coding chat whose second reply uses the first message; flip
     back and `GET /api/ps` shows the earlier chat model again; the chat-mode conversation list is
     unchanged and contains no coding chat. Screenshots and the `/api/ps` output are kept as evidence.
-    (Amended 2026-10-05, FR54–FR56:) also, after flipping to coding mode the app is on the coding
-    conversation list in the terminal look with the FR56 banner; returning to the models screen
-    shows Coding selected; each coding conversation shows the "code" tag; after flipping back the
-    app is on the chat conversation list in today's look.
+    (Amended 2026-10-05, FR54–FR56; amended again 2026-10-06 for FR55:) also, after flipping to
+    coding mode the app stays on the models screen with Coding selected, in the terminal look,
+    listing the coding models; going back lands on the coding conversation list with the FR56
+    banner; each coding conversation shows the "code" tag; after flipping back the app stays on the
+    models screen with Chat selected in today's look, and going back lands on the chat conversation
+    list.
 40. **AC40** — Automated tests prove FR54–FR56: after a flip, a screen opened or reopened afterwards
     shows the new mode (the M28 reproduction: start in chat, flip to coding, reopen a screen, expect
-    coding), and tapping the shown mode does not flip; a completed flip navigates to the entered
-    mode's conversation list, and a cancelled flip-back stays in coding mode without navigating;
+    coding), and tapping the shown mode does not flip; a completed flip in either direction stays on
+    the models screen (no navigation) and going back from it lands on the entered mode's conversation
+    list, never on a conversation of the other mode (amended 2026-10-06 for FR55); a cancelled
+    flip-back stays in coding mode on the models screen;
     screens take the terminal look's colours and font in coding mode and today's in chat mode; the
     coding list shows the banner (with the resident model, or "no coding model loaded") and tags
     each conversation "code", and the chat list shows neither. All existing tests pass.
@@ -852,8 +860,9 @@ All proven against the live Mac Studio and Ollama, not mocks.
 - Flip back with a coding reply streaming: FR6's warning applies to the swap-back (FR52).
 - Flip to coding, then open the models screen, settings or another screen: each shows Coding
   (FR54).
-- Flip while a chat is open: the app goes to the new mode's conversation list; a streaming reply
-  keeps streaming in its own conversation (FR49, FR55).
+- Flip while a chat is open underneath the models screen: the app stays on the models screen;
+  going back lands on the new mode's conversation list, not the open chat; a streaming reply keeps
+  streaming in its own conversation (FR49, FR55).
 - Coding mode with no coding model resident: the banner says no coding model is loaded (FR56).
 
 ## Decisions / Clarifications
@@ -1076,6 +1085,15 @@ All proven against the live Mac Studio and Ollama, not mocks.
   asking before restarting com.harness.server.
 - **Land on the conversation list after a flip** (human, 2026-10-05): FR55. The owner first chose
   staying on the models screen, then changed to the conversation list with a clear coding marker.
+  SUPERSEDED 2026-10-06 by the decision below.
+- **Stay on the models screen after a flip, both directions** (human, 2026-10-06): FR55 amended.
+  During the M28 attempt-2 phone proof (step 2) the owner said, verbatim: "User interface seems
+  wrong going to models clicking coding and the it jumping to conversations I've decided I want to
+  stay on the models page". Asked, the owner chose staying on Models for the flip back to Chat too
+  (over jumping to the chat list), and Back from Models after a flip landing on the entered mode's
+  conversation list (over returning to the previous screen). This is the owner's final choice after
+  going Models → conversation list (2026-10-05) → Models; do not re-ask. M28's phone proof restarts
+  from the start after the fix, asking before any com.harness.server restart.
 - **Separate lists, marked** (human, 2026-10-05): FR56. Chosen over one combined list with coding
   conversations tagged.
 - **Modern terminal look** (human, 2026-10-05): FR56. Chosen from mockups (published privately at
