@@ -1,0 +1,100 @@
+TASK M27c-T2 VERIFICATION
+========================
+
+Current commit: 2474396
+Working tree: uncommitted changes
+
+COMMAND RUN:
+cd /Users/ryankenny/Projects/CodingHarnessv2/mobile && bun test src/ui/codingListMarks.test.ts src/ui/conversationList.test.ts && bun test && bun run typecheck
+
+EXIT STATUS: 0
+
+OUTPUT:
+bun test v1.4.0 (1381054db)
+
+ 10 pass
+ 0 fail
+ 14 expect() calls
+Ran 10 tests across 2 files. [6.00ms]
+bun test v1.4.0 (1381054db)
+
+ 606 pass
+ 0 fail
+ 12850 expect() calls
+Ran 606 tests across 48 files. [292.00ms]
+$ tsc --noEmit
+
+[TypeScript passed with no errors]
+
+FILES CHANGED:
+- mobile/src/app/conversations.tsx (modified)
+- mobile/src/ui/codingListMarks.ts (new)
+- mobile/src/ui/codingListMarks.test.ts (new)
+
+ACCEPTANCE CRITERIA VERIFICATION:
+
+M27c-AC3: App tests against a faked server:
+1. Coding list shows banner "CODING MODE · <resident model>" when a model is resident
+   - EXERCISED: codingListMarks.test.ts line 47-49, test "coding + resident coding model names it"
+   - EXERCISED: codingListMarks.ts line 35: `return \`CODING MODE · ${state.resident.name}\`;`
+   - Result: PASS - "CODING MODE · coder"
+
+2. Banner says no coding model loaded when no coding-list model is resident
+   - EXERCISED: codingListMarks.test.ts line 52-56, test "coding + nothing resident says no coding model loaded"
+   - EXERCISED: codingListMarks.test.ts line 59-63, test "coding + resident non-coding model says no coding model loaded"
+   - EXERCISED: codingListMarks.ts line 34-37: `if (codingSendGate(state, "coding").canSend && state.resident) {...} return "CODING MODE · no coding model loaded";`
+   - Result: PASS
+
+3. Each coding conversation carries a 'code' tag
+   - EXERCISED: codingListMarks.test.ts line 79-92, test "coding rows all carry code, chat rows none, lists separate"
+   - EXERCISED: codingListMarks.ts line 23: `tag: modeById.get(row.id) === "coding" ? CODING_TAG : null,`
+   - EXERCISED: conversations.tsx line 177-180: renders tag when `item.tag !== null`
+   - Result: PASS - coding rows have tag === "code", chat rows have tag === null
+
+4. Chat conversation list shows neither banner nor tags
+   - EXERCISED: codingListMarks.test.ts line 71-74, test "chat mode: no banner and no state fetch"
+   - EXERCISED: codingListMarks.ts line 32: `if (mode !== "coding") return null;` - returns null for chat mode
+   - EXERCISED: codingListMarks.ts line 45: `if (mode !== "coding") return null;` - loadListBanner returns null for chat
+   - EXERCISED: conversations.tsx line 67-69: when mode is "chat", `setBanner(null);`
+   - EXERCISED: codingListMarks.test.ts line 91-92: chat rows carry no tag
+   - Result: PASS
+
+5. The two lists stay separate
+   - EXERCISED: codingListMarks.test.ts line 79-92
+   - EXERCISED: codingListMarks.ts line 19-24: uses toConversationListView which respects list separation
+   - EXERCISED: conversations.tsx line 51: `await storeRef.current.list(mode)` - fetches conversations for the specific mode
+   - Result: PASS - lists are separate by mode
+
+BANNER TEXT RULES TESTED:
+✓ coding + resident coding model -> "CODING MODE · <name>" (codingListMarks.test.ts:47-49)
+✓ coding + nothing resident -> "CODING MODE · no coding model loaded" (codingListMarks.test.ts:52-56)
+✓ coding + resident non-coding model -> "CODING MODE · no coding model loaded" (codingListMarks.test.ts:59-63)
+✓ coding + getState throws -> "CODING MODE" (codingListMarks.test.ts:66-68, line 46-49 in implementation)
+✓ chat mode -> null and getState not called (codingListMarks.test.ts:71-74, calls.n check shows no fetch)
+
+TAG RULES TESTED:
+✓ "code" tag from conversation's stored mode (codingListMarks.test.ts:90)
+✓ No tag on chat conversations (codingListMarks.test.ts:92)
+✓ Lists stay separate (codingListMarks.test.ts:89, 91)
+
+CONVERSATIONS.TSX IMPLEMENTATION VERIFICATION:
+✓ Chat mode renders no banner (line 67-69: setBanner(null))
+✓ Chat mode does not fetch state for banner (line 67-69: no getState call)
+✓ Coding mode fetches state on focus (line 53-62: in load callback)
+✓ Client path matches models.tsx pattern (line 57-58: getToken, setToken; line 26: createAPIClient)
+✓ Banner rendered above "New chat" button (line 136-143: renders when banner !== null)
+✓ Tag rendered after row title (line 177-180: renders tag when item.tag !== null)
+✓ Failure does not break list (line 46-74: banner falls back to "CODING MODE" on catch)
+
+LOOK.TS ROLES:
+✓ success role exists: chatLook = "#34c759", codingLook = "#7ee787" (green)
+✓ border role exists: chatLook = "#ccc", codingLook = "#30363d"
+✓ danger role exists: chatLook = "#ff3b30", codingLook = "#ff7b72" (red)
+
+COLORS USED IN CONVERSATIONS.TSX:
+✓ Banner text uses look.success (line 141)
+✓ Banner border uses look.border (line 138)
+✓ Tag uses look.danger for both text and border (line 178)
+
+TEST WEAKENING CHECK:
+No existing tests were modified. All test additions are in new file codingListMarks.test.ts.

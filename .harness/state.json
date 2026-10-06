@@ -15281,8 +15281,18 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "pure banner/tag view-model against a faked server plus wiring in conversations.tsx"
           },
-          "attempts": [],
-          "status": "PLANNED"
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M27c-T2-verifier.log",
+              "note": "focused 10 pass; mobile bun test 606 pass 0 fail; tsc exit 0; files within allowed; tests weakened NO; all banner/tag rules tested; Red step not run separately (worker admission)."
+            }
+          ],
+          "status": "ACCEPTED"
         },
         {
           "id": "M27c-T3",

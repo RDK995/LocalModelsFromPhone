@@ -15,25 +15,33 @@ import {
   StyleSheet,
   Text,
   TouchableOpacity,
+  Platform,
   View,
 } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useAppMode } from "@/ui/useAppMode";
 import { createConversationStore } from "@/store/conversationStore";
 import { asyncStoragePort } from "@/store/asyncStorage";
+import { getToken } from "@/api/secureStoreToken";
+import { createAPIClient } from "@/api/expoFetchClient";
+import { lookFor } from "@/ui/look";
 import {
-  toConversationListView,
-  type ConversationRow,
-} from "@/ui/conversationList";
+  loadListBanner,
+  toMarkedRows,
+  type MarkedRow,
+} from "@/ui/codingListMarks";
 
 export default function ConversationsScreen() {
-  const [rows, setRows] = useState<ConversationRow[]>([]);
+  const [rows, setRows] = useState<MarkedRow[]>([]);
+  const [banner, setBanner] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const router = useRouter();
   // Each mode lists and creates only its own conversations (FR51).
   const mode = useAppMode();
   const storeRef = useRef(createConversationStore(asyncStoragePort));
+  const clientRef = useRef(createAPIClient());
+  const look = lookFor(mode, Platform.OS);
 
   const load = useCallback(async (isPullToRefresh: boolean) => {
     if (isPullToRefresh) {
@@ -41,7 +49,24 @@ export default function ConversationsScreen() {
     }
     try {
       const conversations = await storeRef.current.list(mode);
-      setRows(toConversationListView(conversations).rows);
+      setRows(toMarkedRows(conversations));
+      if (mode === "coding") {
+        // Server state is only for the banner; a failure falls back to the bare banner.
+        let nextBanner: string | null;
+        try {
+          const token = await getToken();
+          if (token) clientRef.current.setToken(token);
+          nextBanner = await loadListBanner(
+            token ? clientRef.current : { getState: () => Promise.reject(new Error("no token")) },
+            mode
+          );
+        } catch {
+          nextBanner = "CODING MODE";
+        }
+        setBanner(nextBanner);
+      } else {
+        setBanner(null);
+      }
     } finally {
       setIsLoading(false);
       setIsRefreshing(false);
@@ -74,7 +99,7 @@ export default function ConversationsScreen() {
   );
 
   const handleDelete = useCallback(
-    (row: ConversationRow) => {
+    (row: MarkedRow) => {
       Alert.alert(
         "Delete conversation",
         `Delete "${row.title}"? This cannot be undone.`,
@@ -108,6 +133,15 @@ export default function ConversationsScreen() {
         </View>
       </View>
 
+      {banner !== null && (
+        <View
+          style={[styles.banner, { borderColor: look.border }]}
+          testID="coding-banner"
+        >
+          <Text style={[styles.bannerText, { color: look.success }]}>{banner}</Text>
+        </View>
+      )}
+
       <TouchableOpacity style={styles.newChatButton} onPress={handleNewChat}>
         <Text style={styles.newChatButtonText}>New chat</Text>
       </TouchableOpacity>
@@ -140,6 +174,11 @@ export default function ConversationsScreen() {
               onLongPress={() => handleDelete(item)}
             >
               <Text style={styles.rowTitle}>{item.title}</Text>
+              {item.tag !== null && (
+                <Text style={[styles.tag, { color: look.danger, borderColor: look.danger }]}>
+                  {item.tag}
+                </Text>
+              )}
               <Text style={styles.rowUpdated}>{item.updatedLabel}</Text>
             </TouchableOpacity>
           )}
@@ -176,6 +215,25 @@ const styles = StyleSheet.create({
     color: "#007AFF",
     fontSize: 16,
     fontWeight: "500",
+  },
+  banner: {
+    borderWidth: 1,
+    borderRadius: 4,
+    marginHorizontal: 20,
+    marginTop: 12,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+  },
+  bannerText: {
+    fontSize: 13,
+    fontWeight: "600",
+  },
+  tag: {
+    fontSize: 11,
+    borderWidth: 1,
+    borderRadius: 3,
+    paddingHorizontal: 5,
+    marginLeft: 8,
   },
   newChatButton: {
     backgroundColor: "#007AFF",
