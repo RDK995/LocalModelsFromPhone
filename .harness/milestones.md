@@ -894,7 +894,7 @@ HUMAN OVERRIDE (2026-10-06). Question put to the owner: "The final check agrees 
 
 ## M5a — Always-on server and bundle host
 
-Status: BLOCKED
+Status: DONE
 
 ### Outcome
 
@@ -906,11 +906,11 @@ C8, C9
 
 ### As-Built
 
-Pending.
+.harness/as-built/M5a.md — RECORDED (296b9e5..9150b5d; 3/3 files attributed; 1 claim mismatch: C8 claimed but no C8 files changed).
 
 ### Acceptance Criteria
 
-- [ ] **M5-AC1**: After a Mac reboot, opening the project in Expo Go on the phone works with no manual step on the Mac.
+- [x] (HUMAN OVERRIDE — not proven, no review) **M5-AC1**: After a Mac reboot, opening the project in Expo Go on the phone works with no manual step on the Mac.
 - [x] **M5-AC2**: Killing either the server process or the bundle host process causes it to restart automatically.
 
 ### Baseline
@@ -930,9 +930,9 @@ Pending.
 
 ### Review
 
-Pending.
+No reviewer ran. HUMAN OVERRIDE (2026-10-06): M5a was BLOCKED on M5-AC1 (reboot attempt 1 FAIL, attempt 2 INCONCLUSIVE — Tailscale came back stopped; attempt 3 never run). Question put to the owner: "Only the always-on milestone is left, and it is waiting on you. Restarting the Mac has to be proven to bring the app back on your phone with no help. Two tries so far: the first failed (local model software did not start, since fixed); the second could not decide (the Tailscale link came back switched off). Options: 1. Try the restart again (~10 min) / 2. Leave it parked / 3. Pass it on your say-so, like coding mode (M28)." Owner's answer, verbatim: "Pass it on my say so". Effect: M5a BLOCKED -> DONE by owner direction; M5-AC1 recorded PASS without proof; M5-AC2 rests on the M5a-T1 verifier PASS; escalation contract below kept as history.
 
-Human Escalation (BLOCKED):
+Human Escalation (BLOCKED — superseded by owner override 2026-10-06):
 
 Problem:
 M5-AC1 needs a real Mac reboot and an Expo Go check on the phone; agents may not reboot. Also, FileVault is On and auto-login is off (`fdesetup status`; loginwindow autoLoginUser unset), so after a reboot the per-user LaunchAgents, Tailscale and Ollama start only once the user types the Mac password at the unlock screen.
@@ -964,3 +964,4 @@ Treat logging in at the unlock screen as part of the reboot (no change), then do
 - Fix approved by the human 2026-09-28: Ollama starts at login. `brew services start ollama` was blocked (Xcode license not accepted, needs sudo), so Homebrew's own plist was installed the same way brew services would: cp /opt/homebrew/opt/ollama/homebrew.mxcl.ollama.plist ~/Library/LaunchAgents/ && launchctl bootstrap gui/$UID (label homebrew.mxcl.ollama, RunAtLoad + KeepAlive, env OLLAMA_FLASH_ATTENTION=1, OLLAMA_KV_CACHE_TYPE=q8_0). Undo: launchctl bootout gui/$UID/homebrew.mxcl.ollama && rm the plist. Pre-reboot re-run of boot-readiness-check.sh: PASS: ALL CHECKS PASSED. M5-AC1 still needs reboot attempt 2 (same steps as above, including a model reply on the phone) with its log at .harness/evidence/M5a-AC1-reboot.log.
 - Reboot attempt 2 (2026-09-29, boot 20:43:59 BST): INCONCLUSIVE, M5-AC1 not proven. Both LaunchAgents started by launchd after boot (ppid 1), and Ollama came up at login, but Tailscale was disconnected ('Tailscale is stopped'; app and network extension running), so boot-readiness-check.sh run 1 failed 7 tailnet-dependent checks. With the human's approval an agent ran `tailscale up`; run 2 then passed all checks, retire-pwa-proof.sh exit 0 (11 PASS), and the human reported 'Expo Go works on my phone'. It is unknown whether Tailscale was already disconnected before the reboot (restartState = maintainCurrentState, TailscaleStartOnLogin = 1; no Tailscale unified-log entries). Procedure deviation: the Mac-side check ran before the phone check, and a model reply on the phone was not separately confirmed. Evidence: .harness/evidence/M5a-AC1-reboot-attempt2-INCONCLUSIVE.log, .harness/evidence/M5a-AC1-reboot-attempt2-retire-pwa-proof.log. Next: before reboot attempt 3, confirm Tailscale shows Connected; if it is disconnected after that reboot, Tailscale does not reconnect at login on its own and needs a fix before M5-AC1 can pass.
 - Parked 2026-09-29 by the human (verbatim: "Park the restart for now we're moving on"): M5a stays BLOCKED with criteria, evidence and status unchanged; reboot attempt 3 for M5-AC1 is deferred; M5a is reordered to run after the web search milestones (M6-M13). Its escalation stands and is picked up again after M13.
+- Owner override 2026-10-06 ("Pass it on my say so"): M5-AC1 never proven. Open risk: whether Tailscale reconnects by itself after a Mac reboot is unknown (attempt 2 found it stopped).

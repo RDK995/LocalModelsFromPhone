@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "current_milestone": "M28",
+ "current_milestone": null,
  "requirements": {
   "FR9": "M1",
   "FR12": "M1",
@@ -16340,26 +16340,34 @@
    "requirements": [
     "FR15"
    ],
-   "status": "BLOCKED",
+   "status": "DONE",
    "review_cycles": 0,
-   "review_override": null,
+   "review_override": {
+    "by": "owner",
+    "date": "2026-10-06",
+    "answer": "Pass it on my say so",
+    "scope": "BLOCKED milestone passed without review; M5-AC1 (post-reboot no-manual-step proof) not proven - reboot attempt 1 FAIL, attempt 2 INCONCLUSIVE, attempt 3 never run",
+    "question": "Only the always-on milestone is left, and it is waiting on you. Restarting the Mac has to be proven to bring the app back on your phone with no help. Two tries so far: the first failed (local model software did not start, since fixed); the second could not decide (the Tailscale link came back switched off). Options: 1. Try the restart again (~10 min) / 2. Leave it parked / 3. Pass it on your say-so, like coding mode (M28).",
+    "effect": "M5a BLOCKED -> DONE by owner direction; M5-AC1 recorded PASS without proof; no reviewer invoked; reboot attempt 3 not run"
+   },
    "baseline": {
     "commit": "296b9e5b87b04a92fcac5ad92df442366f636454",
     "branch": "m5a-always-on"
    },
    "as_built": {
-    "artifact": null,
-    "result": "PENDING"
+    "path": ".harness/as-built/M5a.md",
+    "result": "RECORDED (git diff 296b9e5..9150b5d; 3/3 files attributed; 1 claim mismatch: C8 claimed but no C8 files changed)"
    },
    "criteria": [
     {
      "id": "M5-AC1",
      "text": "After a Mac reboot, opening the project in Expo Go on the phone works with no manual step on the Mac.",
-     "status": "PENDING",
+     "status": "PASS",
      "evidence": [
       "Mac-side check built and passing pre-reboot: ops/scripts/boot-readiness-check.sh (.harness/evidence/M5a-T2-verifier.log). Needs a human reboot + Expo Go check; not yet performed (current boot 2026-08-22).",
       "Reboot attempt 2 (2026-09-29): INCONCLUSIVE -- services self-started, Tailscale needed a manual reconnect; see .harness/evidence/M5a-AC1-reboot-attempt2-INCONCLUSIVE.log"
-     ]
+     ],
+     "basis": "HUMAN_OVERRIDE: not proven (reboot attempt 1 FAIL, attempt 2 INCONCLUSIVE on Tailscale reconnect, attempt 3 not run; no reviewer ran); owner directed a pass on 2026-10-06, verbatim: \"Pass it on my say so\""
     },
     {
      "id": "M5-AC2",
@@ -16367,7 +16375,8 @@
      "status": "PASS",
      "evidence": [
       "Live: ops/scripts/restart-proof.sh SIGKILLs launchd's tracked pid of com.harness.server (88260->89022, healthy 1s: unauth 401, auth /v1/state 200) and com.harness.bundle-host (88461->89068, healthy 3s: /status running, iOS manifest 200 naming the tailnet host), then the TCP 8081 listener found by lsof (89068->89216, healthy 10s); exactly one 8081 listener after each; exit 0 (.harness/evidence/M5a-T1-verifier.log). No plist change needed: bun x expo execs into node, so launchd's pid is the listener."
-     ]
+     ],
+     "basis": "task verifier PASS (M5a-T1); no reviewer ran - milestone passed by owner override"
     }
    ],
    "tasks": [
@@ -16504,7 +16513,8 @@
     "R3 still applies: the bundle host serves the working tree, so a mid-edit checkout reaches the phone after a restart.",
     "Reordered 2026-09-26 by the human: M5b runs before M5a while M5a waits on the human-performed reboot for M5-AC1 (human not at the Mac). M5a stays BLOCKED until the reboot evidence exists; M5c still runs last.",
     "Reboot attempt 2 (2026-09-29, boot 20:43:59 BST): INCONCLUSIVE, M5-AC1 not proven. Both LaunchAgents started by launchd after boot (ppid 1), and Ollama came up at login, but Tailscale was disconnected ('Tailscale is stopped'; app and network extension running), so boot-readiness-check.sh run 1 failed 7 tailnet-dependent checks. With the human's approval an agent ran `tailscale up`; run 2 then passed all checks, retire-pwa-proof.sh exit 0 (11 PASS), and the human reported 'Expo Go works on my phone'. It is unknown whether Tailscale was already disconnected before the reboot (restartState = maintainCurrentState, TailscaleStartOnLogin = 1; no Tailscale unified-log entries). Procedure deviation: the Mac-side check ran before the phone check, and a model reply on the phone was not separately confirmed. Evidence: .harness/evidence/M5a-AC1-reboot-attempt2-INCONCLUSIVE.log, .harness/evidence/M5a-AC1-reboot-attempt2-retire-pwa-proof.log. Next: before reboot attempt 3, confirm Tailscale shows Connected; if it is disconnected after that reboot, Tailscale does not reconnect at login on its own and needs a fix before M5-AC1 can pass.",
-    "Parked 2026-09-29 by the human (verbatim: \"Park the restart for now we're moving on\"): M5a stays BLOCKED with criteria, evidence and status unchanged; reboot attempt 3 for M5-AC1 is deferred; M5a is reordered to run after the web search milestones (M6-M13). Its escalation stands and is picked up again after M13."
+    "Parked 2026-09-29 by the human (verbatim: \"Park the restart for now we're moving on\"): M5a stays BLOCKED with criteria, evidence and status unchanged; reboot attempt 3 for M5-AC1 is deferred; M5a is reordered to run after the web search milestones (M6-M13). Its escalation stands and is picked up again after M13.",
+    "Owner override 2026-10-06 (\"Pass it on my say so\"): M5-AC1 never proven. Open risk: whether Tailscale reconnects by itself after a Mac reboot is unknown (attempt 2 found it stopped)."
    ],
    "split_from": "M5",
    "complexity_signals": [
@@ -16523,7 +16533,7 @@
     "criteria_before": 4,
     "criteria_after": 4
    },
-   "blocked": {
+   "escalation_history": {
     "problem": "M5-AC1 needs a real Mac reboot and an Expo Go check on the phone, which an agent may not perform. Separately, FileVault is On with no auto-login, so after a reboot nothing per-user (LaunchAgents, Tailscale, Ollama) starts until the user types the Mac password at the unlock screen.",
     "affected": "M5a / M5-AC1 (FR15, AC11)",
     "attempts": [
