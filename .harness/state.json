@@ -15637,7 +15637,12 @@
           "id": "M28-AC1",
           "text": "Before any restart, the owner is asked and agrees to com.harness.server being restarted onto the code at or after M27e's last commit (their answer recorded verbatim in Evidence; the 2026-10-05 agreement and both 2026-10-06 agreements (attempts 2 and 3) do not carry over); a read-only readiness check then shows the server running committed code at or after M27e's last commit, the bundle host serving that same checkout to Expo Go, `qwen3-coder:30b` and `devstral:24b` installed, and a chat model that is not on the coding list resident (`GET /api/ps`).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "owner Q&A verbatim in milestones.md Evidence and .harness/tasks/M28-T8.md",
+            ".harness/evidence/M28-T8-readiness.log",
+            ".harness/evidence/M28-T8-verifier.log",
+            ".harness/evidence/M28-a4-apips-0-start.json"
+          ]
         },
         {
           "id": "M28-AC2",
@@ -15896,7 +15901,7 @@
             "M28-AC1"
           ],
           "packet": ".harness/tasks/M28-T8.md",
-          "artifact": null,
+          "artifact": ".harness/evidence/M28-T8-readiness.log",
           "after": [],
           "routing": {
             "tier": "Cheap",
@@ -15904,9 +15909,19 @@
             "reason_code": "BOUNDED_LOW_RISK",
             "detail": "one owner-authorised kickstart of an existing LaunchAgent plus read-only checks with an existing script; settled by pid/start times, exit status, /api/ps and /v1/state fields and a bundle grep"
           },
-          "attempts": [],
-          "status": "AWAITING_OWNER",
-          "note": "not dispatched: needs the owner's fresh restart agreement (inserted verbatim into the packet) and the chat starting point re-established on the phone first"
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "PASS, no discrepancies; .harness/evidence/M28-T8-verifier.log",
+              "evidence": ".harness/evidence/M28-T8-readiness.log",
+              "note": "one kickstart; pid 38785 -> 44589 (start 09:07:50 BST); bundle 'CODING MODE' x4; /api/ps qwen3.5:35b-a3b; /v1/state coding flags exact; boot-readiness exit 0"
+            }
+          ],
+          "status": "ACCEPTED",
+          "note": "owner restart agreement recorded verbatim 2026-10-06 (\"Do it\"); starting point re-established (\"This is done\"; /api/ps qwen3.5:35b-a3b)"
         },
         {
           "id": "M28-T9",
@@ -15929,7 +15944,8 @@
             "detail": "phone steps are the owner's; agent side is two read-only /api/ps captures and saving screenshots under fixed names"
           },
           "attempts": [],
-          "status": "PENDING"
+          "status": "AWAITING_OWNER",
+          "note": "owner phone steps handed to the implement session to relay 2026-10-06"
         }
       ],
       "reviews": [],

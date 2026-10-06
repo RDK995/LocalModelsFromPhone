@@ -1,0 +1,73 @@
+=== M28-T8 Verifier Run ===
+Timestamp: 2026-10-06T09:09:45Z
+Branch: m28-coding-mode-live-proof-4
+HEAD: 7d0ec3083025a94bb5fb23b41a2701733be79e69
+
+VERIFICATION SUMMARY
+=====================
+
+1. Current com.harness.server pid matches post-kickstart pid from readiness log:
+   - Readiness log recorded: 44589
+   - Current launchctl list: 44589
+   - PASS
+
+2. Server pid differs from pre-kickstart pid:
+   - Pre-kickstart: 38785
+   - Post-kickstart: 44589
+   - PASS
+
+3. Server ps lstart is after both commit times:
+   - New server start time: Tue Oct 6 09:07:50 2026 (09:07:50 BST)
+   - Last server/ commit: 2026-10-05T16:28:40+01:00
+   - M27e commit time (5e86404): 2026-10-06T08:07:38+01:00
+   - 09:07:50 > 08:07:38 (M27e) and > 16:28:40 (last server commit)
+   - PASS
+
+4. git status --porcelain -- server mobile shared is empty:
+   $ git status --porcelain -- server mobile shared
+   (no output)
+   - PASS
+
+5. TCP 8081 listener cwd is within project:
+   $ lsof -nP -iTCP:8081 -sTCP:LISTEN -t | xargs -I{} lsof -a -p {} -d cwd -Fn
+   /Users/ryankenny/Projects/CodingHarnessv2/mobile
+   - PASS
+
+6. Bundle manifest's bundle returns 200 and contains 'CODING MODE' >= 1:
+   $ curl -s --max-time 300 'http://127.0.0.1:8081/expo-router.bundle?...' -o "$TMPDIR/m28-bundle.hbc" -w '%{http_code} %{size_download}\n'
+   200 3930112
+   $ grep -a -c 'CODING MODE' "$TMPDIR/m28-bundle.hbc"
+   4
+   - PASS
+
+7. ollama list includes qwen3-coder:30b and devstral:24b:
+   $ ollama list
+   qwen3-coder:30b and devstral:24b both present
+   - PASS
+
+8. /api/ps lists resident model not in coding list:
+   $ curl -s --max-time 30 http://127.0.0.1:11434/api/ps
+   {"models":[{"name":"qwen3.5:35b-a3b",...}]}
+   - Resident: qwen3.5:35b-a3b (not qwen3-coder:30b or devstral:24b)
+   - M28-a4-apips-0-start.json matches exactly
+   - PASS
+
+9. /v1/state flags exactly qwen3-coder:30b and devstral:24b as coding:
+   $ curl -s --max-time 30 http://127.0.0.1:7789/v1/state -H "@$AUTH"
+   - qwen3-coder:30b: coding:true, coding_suggested:true
+   - devstral:24b: coding:true, coding_suggested:false
+   - No other model flagged as coding
+   - PASS
+
+10. boot-readiness-check.sh exit status:
+    $ bash ops/scripts/boot-readiness-check.sh 2>&1
+    Exit status: 0
+    Last line: PASS: ALL CHECKS PASSED
+    - PASS
+
+11. Readiness log contains exactly one kickstart invocation:
+    $ grep -c "launchctl kickstart" .harness/evidence/M28-T8-readiness.log
+    1
+    - PASS
+
+ALL TESTS PASSED
