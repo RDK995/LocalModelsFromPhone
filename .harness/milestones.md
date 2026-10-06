@@ -663,7 +663,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason MID_ROUTED_TASK_IN_DIFF; diff a7b5
 
 ## M27d — A mode flip stays on the models screen, and Back lands on the entered mode's conversation list
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -687,7 +687,7 @@ Pending.
 
 ### Baseline
 
-Pending (set when the implementation phase opens its branch).
+499340d5797981f32034970865b58b460982017c on m27d-flip-stays-on-models
 
 ### Evidence
 

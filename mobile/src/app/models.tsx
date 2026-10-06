@@ -26,7 +26,7 @@ import {
   Alert,
   TouchableOpacity,
 } from "react-native";
-import { useFocusEffect, useRouter } from "expo-router";
+import { useFocusEffect, useNavigation, useRouter } from "expo-router";
 import type { StateResponse } from "@shared/api";
 import { getToken } from "@/api/secureStoreToken";
 import { createAPIClient } from "@/api/expoFetchClient";
@@ -44,6 +44,8 @@ import {
   type RunModelActionOptions,
 } from "@/ui/modelActions";
 import { buildConfirmationWarning } from "@/ui/confirmation";
+import type { FlipOutcome } from "@/ui/modeFlipRestore";
+import { createModelsVisit } from "@/ui/modelsBack";
 import { ModeSwitch, useAppMode } from "@/ui/useAppMode";
 import { useLook } from "@/ui/useLook";
 
@@ -63,6 +65,28 @@ export default function ModelsScreen() {
   const [isActionPending, setIsActionPending] = useState(false);
   const router = useRouter();
   const clientRef = useRef(createAPIClient());
+  const navigation = useNavigation();
+  const visitRef = useRef(createModelsVisit());
+
+  // FR55: after a completed flip, Back (header or swipe) lands on the entered
+  // mode's conversation list, never on a conversation of the other mode that
+  // is open beneath. dismissTo pops straight past it without focusing it.
+  useEffect(
+    () =>
+      navigation.addListener("beforeRemove", (event) => {
+        const type = event.data.action.type;
+        if (type !== "GO_BACK" && type !== "POP") return;
+        const target = visitRef.current.takeBackTarget();
+        if (target === null) return;
+        event.preventDefault();
+        router.dismissTo(target);
+      }),
+    [navigation, router]
+  );
+
+  const handleFlipped = useCallback((outcome: FlipOutcome) => {
+    visitRef.current.noteFlip(outcome);
+  }, []);
 
   const applyState = useCallback((state: StateResponse) => {
     setLastState(state);
@@ -250,7 +274,7 @@ export default function ModelsScreen() {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: look.background }]}>
-      <ModeSwitch onPoll={applyState} />
+      <ModeSwitch onPoll={applyState} onFlipped={handleFlipped} />
       {residentLabel !== "" && (
         <Text style={[styles.residentLabel, font, { color: look.text }]}>{residentLabel}</Text>
       )}

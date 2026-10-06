@@ -1,0 +1,182 @@
+Task: M27d-T1
+Verification Date: 2026-10-06
+Verifier: Claude Haiku 4.5
+
+==== VALIDATION COMMANDS ====
+
+Command 1: cd /Users/ryankenny/Projects/CodingHarnessv2/mobile && bun test && bun run typecheck
+
+Exit Status: 0
+
+Output:
+bun test v1.4.0 (1381054db)
+
+ 652 pass
+ 0 fail
+ 13095 expect() calls
+Ran 652 tests across 50 files. [297.00ms]
+$ tsc --noEmit
+
+(typecheck succeeded with no output)
+
+
+Command 2: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test && bun run typecheck
+
+Exit Status: 0
+
+Output:
+bun test v1.4.0 (1381054db)
+... (deep_research test logging omitted for brevity)
+ 490 pass
+ 0 fail
+ 3654 expect() calls
+Ran 490 tests across 35 files. [19.93s]
+$ tsc --noEmit
+
+(typecheck succeeded with no output)
+
+==== FILES CHANGED ====
+
+Modified files:
+- mobile/src/ui/modeSwitchTap.ts (allowed)
+- mobile/src/ui/modeSwitchTap.test.ts (allowed)
+- mobile/src/ui/useAppMode.tsx (allowed)
+- mobile/src/app/models.tsx (allowed)
+- mobile/src/app/chat.tsx (allowed)
+
+Untracked new files:
+- mobile/src/ui/modelsBack.ts (allowed)
+- mobile/src/ui/modelsBack.test.ts (allowed)
+
+All files within the Files Allowed To Change list.
+
+==== TEST WEAKENING ANALYSIS ====
+
+Checked modeSwitchTap.test.ts:
+- M27b-AC2 tests (lines 107-131): "tapping chat while in chat flips nothing", "tapping coding while in coding flips nothing"
+  Status: UNCHANGED - same assertions present
+
+- M27b-AC3 tests renamed to M27d-AC1 (lines 133-224):
+  * "M27d-AC1: tapping coding from chat completes and stays on the models screen showing coding"
+    - Old: would expect result.destination
+    - New: expects NO destination property, verifies mode is "coding", verifies listFor returns "coding"
+    - All scenarios retained (6 flip scenarios: enter_coding, restored, already_resident, left_as_is x2, swap_failed, cancelled)
+  * "flipCompleted" function test (lines 237-250): verifies all outcomes except "cancelled" return true
+  * "leavesChatForOtherMode" test (lines 253-260): unchanged guard tests
+
+- No assertions deleted
+- No tests renamed to stop matching runner
+- No skip/xfail/ignore markers added
+- No weakened comparisons
+- Explicitly checks "destination" absent in result (lines 176, 189, 202)
+
+Checked modelsBack.test.ts:
+- All tests are new (not modifications of existing tests)
+- Covers M27d-AC2 with pure function tests (createModelsVisit and resolveModelsBack)
+- Tests all completed flip outcomes and cancelled outcomes
+- Tests that cancelled flips don't redirect
+- Tests stack resolution (other-mode chat never shown)
+
+==== ACCEPTANCE CRITERIA EXERCISE ====
+
+M27d-AC1: "App tests: a completed flip into coding mode, and a completed flip back to chat mode 
+(including when the resident model is left as is and when the swap-back fails), do not navigate: 
+the app stays on the models screen, which then shows the entered mode (its Chat | Coding side 
+selected, and the coding model list in coding mode or the chat model list in chat mode); a 
+flip-back cancelled at FR6's warning also stays on the models screen, in coding mode."
+
+Tests that exercise this:
+1. modeSwitchTap.test.ts line 133: "M27d-AC1: tapping coding from chat completes and stays on the models screen showing coding"
+   - Verifies: result has no destination, mode is "coding", listFor returns "coding"
+2. modeSwitchTap.test.ts line 145: "M27d-AC1: chat from coding, restored swap-back"
+   - Verifies: no destination, mode is "chat", listFor returns "chat"
+3. modeSwitchTap.test.ts line 159: "M27d-AC1: chat from coding, already resident"
+   - Verifies: no destination, mode is "chat"
+4. modeSwitchTap.test.ts line 168-179: "M27d-AC1: chat from coding, left as is (nothing recorded)"
+   - Verifies: no destination in result, mode is "chat"
+5. modeSwitchTap.test.ts line 181-192: "M27d-AC1: chat from coding, left as is (recorded model uninstalled)"
+   - Verifies: no destination in result, mode is "chat"
+6. modeSwitchTap.test.ts line 194-206: "M27d-AC1: chat from coding, failed swap-back"
+   - Verifies: no destination in result, mode is "chat", listFor returns "chat"
+7. modeSwitchTap.test.ts line 208-224: "M27d-AC1: a flip-back cancelled at FR6's warning stays on the models screen, in coding"
+   - Verifies: cancelled flip, mode stays "coding", listFor returns "coding"
+
+RESULT: AC1 fully exercised with all scenarios
+
+M27d-AC2: "App tests: after a completed flip in either direction, going back from the models 
+screen lands on the conversation list of the mode just entered, also when a conversation of the 
+other mode was open beneath the models screen; that conversation is never shown. Going back from 
+the models screen when no flip happened behaves as it does today."
+
+Tests that exercise this:
+1. modelsBack.test.ts line 15-16: "M27d-AC2: with no flip, Back is the default back"
+   - Verifies: takeBackTarget() returns null when no flip occurred
+2. modelsBack.test.ts line 19-26: "M27d-AC2: every completed flip sends Back to the conversation list, once"
+   - Tests all 5 completed outcomes (entered_coding, restored, already_resident, left_as_is, swap_failed)
+   - Verifies: takeBackTarget() returns "/conversations", second call returns null (resets)
+3. modelsBack.test.ts line 28-32: "M27d-AC2: a cancelled flip-back does not count"
+   - Verifies: cancelled outcome doesn't trigger redirect
+4. modelsBack.test.ts line 34-39: "M27d-AC2: a cancelled flip after a completed one keeps the redirect"
+   - Verifies: cancelled doesn't clear the redirect from previous completed flip
+5. modelsBack.test.ts line 48-55: "M27d-AC2: after a flip into coding, the other-mode chat beneath is never shown or focused"
+   - Stack model test: verifies resolveModelsBack goes to "/conversations", never to "/chat"
+   - Explicitly checks: "focused.some((s) => s.route === "/chat").toBe(false)"
+6. modelsBack.test.ts line 57-67: "M27d-AC2: after a flip back to chat, a coding chat beneath is never shown"
+   - Stack model test: verifies "/chat" is never in focused list
+7. modelsBack.test.ts line 69-75: "M27d-AC2: with no conversation list beneath, a fresh one is shown"
+   - Verifies: fresh "/conversations" created when none exists
+8. modelsBack.test.ts line 77-81: "M27d-AC2: with no flip, Back behaves as today (the screen beneath)"
+   - Verifies: null target makes back go to top of beneath stack (default behavior)
+
+RESULT: AC2 fully exercised including stack model proving "never shown"
+
+M27d-AC3: "All existing tests pass (server and mobile `bun test && bun run typecheck`). 
+The M27b tests that asserted the old FR55 navigation (a completed flip goes to the entered 
+mode's conversation list) are CHANGED to assert the amended FR55, not deleted; the FR54 tests 
+behind M27b-AC1 and M27b-AC2 still pass unchanged."
+
+Tests that exercise this:
+1. Mobile tests: 652 pass, 0 fail (exit 0)
+2. Server tests: 490 pass, 0 fail (exit 0)
+3. M27b-AC2 tests in modeSwitchTap.test.ts (lines 107-131): unchanged, present, passing
+4. M27b-AC3 tests renamed to M27d-AC1 in modeSwitchTap.test.ts: all scenarios retained, rewritten to assert amended FR55
+5. flipCompleted and leavesChatForOtherMode tests (FR54, M27b-AC1/AC2 guards): present, unchanged
+
+RESULT: AC3 fully exercised - all tests pass, M27b-AC3 changed not deleted, M27b-AC2 unchanged
+
+==== IMPLEMENTATION VERIFICATION ====
+
+Key code changes align with amended FR55:
+
+1. modeSwitchTap.ts (lines 1-7):
+   - Comment: "A flip never navigates (amended FR55): the app stays on the models screen"
+   - TapResult type (lines 18-24): no destination property
+   - Function returns outcome only, no destination
+
+2. modelsBack.ts (new file):
+   - createModelsVisit(): tracks completed flips, yields "/conversations" redirect once, resets
+   - resolveModelsBack(): pure stack model ensuring other-mode conversation never visible/focused
+
+3. models.tsx (lines 71-85):
+   - FR55 listener on "beforeRemove": intercepts back, calls router.dismissTo(target) with "/conversations"
+   - Lines 87-89: handleFlipped callback wires flip outcome to visitRef
+
+4. useAppMode.tsx (lines 70, 101):
+   - Comment: "the switch itself never navigates (FR55)"
+   - Line 101: calls onFlipped callback, no router navigation in switch
+
+5. chat.tsx (lines 228-229):
+   - Comment updated: references FR55 and modelsBack.ts instead of old navigation claim
+
+==== CONCLUSION ====
+
+All validation checks passed:
+✓ Tests run successfully (652 mobile + 490 server, all pass)
+✓ Typecheck succeeded
+✓ Files changed within allowed list
+✓ No tests weakened (M27b-AC2 unchanged, M27b-AC3 rewritten not deleted)
+✓ M27d-AC1 exercised: 7 named tests covering all flip scenarios
+✓ M27d-AC2 exercised: 8 named tests including pure stack model proving "never shown"
+✓ M27d-AC3 exercised: all tests pass, M27b-AC2 unchanged, M27b-AC3 changed
+
+Discrepancy with worker claim: None observed.

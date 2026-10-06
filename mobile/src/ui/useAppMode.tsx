@@ -21,6 +21,7 @@ import {
 } from "@/ui/appMode";
 import { buildConfirmationWarning } from "@/ui/confirmation";
 import { createModeFlipRestore } from "@/ui/modeFlipRestore";
+import type { FlipOutcome } from "@/ui/modeFlipRestore";
 import { tapModeSwitch } from "@/ui/modeSwitchTap";
 import { lookFor } from "@/ui/look";
 
@@ -63,8 +64,11 @@ export function useAppMode(): AppMode {
 
 export function ModeSwitch({
   onPoll,
+  onFlipped,
 }: {
   onPoll?: (state: StateResponse) => void;
+  /** Called with the outcome of every flip attempt; the switch itself never navigates (FR55). */
+  onFlipped?: (outcome: FlipOutcome) => void;
 }) {
   const mode = useAppMode();
   // Same look as useLook(); taken from this component's own mode so this module need not import useLook (which imports useAppMode).
@@ -94,7 +98,7 @@ export function ModeSwitch({
       const result = await tapModeSwitch(appModeController, modeFlipRestore, target);
       if (!result.flipped) return;
       if (result.message !== null) Alert.alert(result.message);
-      if (result.destination !== null) router.dismissTo(result.destination);
+      onFlipped?.(result.outcome);
     } catch (error) {
       if (error instanceof UnauthorizedError) {
         Alert.alert(
@@ -107,7 +111,7 @@ export function ModeSwitch({
       flippingRef.current = false;
       setIsFlipping(false);
     }
-  }, [router]);
+  }, [router, onFlipped]);
 
   const options: { value: AppMode; label: string }[] = [
     { value: "chat", label: "Chat" },

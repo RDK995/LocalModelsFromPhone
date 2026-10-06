@@ -225,7 +225,8 @@ export default function ChatScreen() {
   const belongsToOtherMode =
     !!conversation && conversationMode(conversation) !== mode;
   // Only while focused: a chat sitting under another screen must not navigate
-  // when the mode flips (the switch does that navigation, FR55).
+  // when the mode flips; Back from the models screen
+  // goes to the conversation list itself (FR55, modelsBack.ts).
   const focused = useIsFocused();
   useEffect(() => {
     if (leavesChatForOtherMode({ belongsToOtherMode, focused })) {

@@ -1,18 +1,18 @@
 /**
  * FR54/FR55: what tapping a side of the Chat | Coding switch does. A tap names
  * the mode the owner asked for; it flips nothing when the app is already in it.
- * A completed flip lands on the conversation list (FR51); a flip-back
- * cancelled at FR6's warning stays where it was. Pure so bun can test it.
+ * A flip never navigates (amended FR55): the app stays on the models screen
+ * showing the entered mode, and a flip-back cancelled at FR6's warning stays
+ * in coding. Where Back goes afterwards is modelsBack.ts. Pure so bun can test it.
  */
 
 import type { AppMode, AppModeController } from "./appMode";
 import type { FlipOutcome, ModeFlipRestore } from "./modeFlipRestore";
 import { flipOutcomeMessage } from "./modeSwitchOutcome";
 
-export type FlipDestination = "/conversations";
-
-export function flipDestination(outcome: FlipOutcome): FlipDestination | null {
-  return outcome.kind === "cancelled" ? null : "/conversations";
+/** A flip happened unless the owner cancelled at FR6's warning. */
+export function flipCompleted(outcome: FlipOutcome): boolean {
+  return outcome.kind !== "cancelled";
 }
 
 export type TapResult =
@@ -21,7 +21,6 @@ export type TapResult =
       flipped: true;
       outcome: FlipOutcome;
       message: string | null;
-      destination: FlipDestination | null;
     };
 
 /** Rethrows `UnauthorizedError` from the flipper (no result, so no navigation). */
@@ -36,7 +35,6 @@ export async function tapModeSwitch(
     flipped: true,
     outcome,
     message: flipOutcomeMessage(outcome),
-    destination: flipDestination(outcome),
   };
 }
 
