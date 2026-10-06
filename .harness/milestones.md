@@ -666,7 +666,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason MID_ROUTED_TASK_IN_DIFF; diff 4993
 
 ## M27e — Back after a mode flip works with the phone's own back, landing on the entered mode's conversation list
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -690,7 +690,7 @@ Pending.
 
 ### Baseline
 
-Pending (set when the implementation phase opens its branch).
+dbc631ba317f5c536a1c295cad8b09cafeb8f142 on m27e-native-back-after-flip
 
 ### Evidence
 

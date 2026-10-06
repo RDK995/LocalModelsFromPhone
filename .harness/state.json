@@ -15522,10 +15522,10 @@
         "FR55"
       ],
       "traces": "AC40 (FR55 part as amended 2026-10-06: going back from the models screen after a flip lands on the entered mode's conversation list, never on a conversation of the other mode; all existing tests pass), AC39 (the live Back step M28 re-proves), FR54 (switch shows the real mode, unchanged), FR51 (separate lists), M27d (the mechanism replaced)",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "dbc631ba317f5c536a1c295cad8b09cafeb8f142 on m27e-native-back-after-flip",
       "as_built": {
         "artifact": null,
         "result": "PENDING"
@@ -15563,7 +15563,7 @@
       ],
       "complexity_signals": [],
       "ordering_decision": "Placed ahead of M28 and M5a (2026-10-06, human decision after M28 attempt 3 BLOCKED, owner: \"Yes add fix\"): M28's attempt-3 phone proof failed at step 4 when Back from Models after a flip showed a red error screen (M27d's beforeRemove + preventDefault in native-stack). M28's proof restarts from the start after this fix. Order: M27e, M28, M5a.",
-      "plan": null,
+      "plan": "Size check: 3 criteria (run it); shape: app back navigation from the models screen via bun app tests plus a structural test of models.tsx; no operational-complexity signal. Mechanism chosen: rewrite the stack beneath models at flip time (pure stackAfterFlip in mobile/src/ui/modelsBack.ts, dispatched as a stack reset from models.tsx handleFlipped) so a plain native back lands on conversations; beforeRemove listener removed; usePreventRemove rejected because AC2 forbids any prevention of a native back. One task T1 (Mid).",
       "planning_notes": [
         "Generation 2026-10-06: 3 criteria (run it); shape: entry point is the app's back navigation from the models screen exercised by bun app tests (a native-style back: the screen is removed before any JS listener runs), as M27d was; the test must be one that would have failed against cecc4a4's models.tsx. Screens are .tsx and not bun-importable, so a structural test of models.tsx or a pure module the screen only wires is the expected oracle. No operational-complexity signal: phone only (C1), about two or three production files. The error text named usePreventRemove with headerBackButtonMenuEnabled: false as one route; replacing the screen beneath at flip time is another; planning picks one."
       ]

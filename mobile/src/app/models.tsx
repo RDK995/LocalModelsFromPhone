@@ -45,7 +45,8 @@ import {
 } from "@/ui/modelActions";
 import { buildConfirmationWarning } from "@/ui/confirmation";
 import type { FlipOutcome } from "@/ui/modeFlipRestore";
-import { createModelsVisit } from "@/ui/modelsBack";
+import { flipCompleted } from "@/ui/modeSwitchTap";
+import { stackAfterFlip } from "@/ui/modelsBack";
 import { ModeSwitch, useAppMode } from "@/ui/useAppMode";
 import { useLook } from "@/ui/useLook";
 
@@ -66,27 +67,24 @@ export default function ModelsScreen() {
   const router = useRouter();
   const clientRef = useRef(createAPIClient());
   const navigation = useNavigation();
-  const visitRef = useRef(createModelsVisit());
 
-  // FR55: after a completed flip, Back (header or swipe) lands on the entered
-  // mode's conversation list, never on a conversation of the other mode that
-  // is open beneath. dismissTo pops straight past it without focusing it.
-  useEffect(
-    () =>
-      navigation.addListener("beforeRemove", (event) => {
-        const type = event.data.action.type;
-        if (type !== "GO_BACK" && type !== "POP") return;
-        const target = visitRef.current.takeBackTarget();
-        if (target === null) return;
-        event.preventDefault();
-        router.dismissTo(target);
-      }),
-    [navigation, router]
+  // FR55: after a completed flip, rewrite the stack beneath models so the
+  // phone's own back (header or swipe, carried out natively and impossible to
+  // intercept) lands on the entered mode's conversation list, never on a
+  // conversation of the other mode. Same models route key: no remount.
+  const handleFlipped = useCallback(
+    (outcome: FlipOutcome) => {
+      if (!flipCompleted(outcome)) return;
+      const state = navigation.getState();
+      if (!state) return;
+      const routes = stackAfterFlip(state.routes);
+      navigation.dispatch({
+        type: "RESET",
+        payload: { ...state, routes, index: routes.length - 1 },
+      });
+    },
+    [navigation]
   );
-
-  const handleFlipped = useCallback((outcome: FlipOutcome) => {
-    visitRef.current.noteFlip(outcome);
-  }, []);
 
   const applyState = useCallback((state: StateResponse) => {
     setLastState(state);
