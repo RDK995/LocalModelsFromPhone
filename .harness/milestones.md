@@ -666,7 +666,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason MID_ROUTED_TASK_IN_DIFF; diff 4993
 
 ## M27e — Back after a mode flip works with the phone's own back, landing on the entered mode's conversation list
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -680,13 +680,13 @@ C1
 
 ### As-Built
 
-Pending.
+.harness/as-built/M27e.md — RECORDED - 4 of 4 files attributed; components C1; 0 edges; no claim mismatches
 
 ### Acceptance Criteria
 
-- [ ] **M27e-AC1**: App tests drive a native-style back from the models screen - the header back button and the edge swipe, where the screen is already removed natively before any JS listener can act - after a completed flip in either direction, and show it lands on the conversation list of the mode just entered, also when a conversation of the other mode was open beneath the models screen; that conversation is never shown. A native-style back when no flip happened behaves as it does today.
-- [ ] **M27e-AC2**: The models screen never cancels a removal the phone has already carried out natively: no beforeRemove listener calling preventDefault (or any other prevention of a native back) remains on it, so navigation state and the native stack always agree. A test that fails against M27d's mobile/src/app/models.tsx (commit cecc4a4) and passes after the fix guards this; its failing run against the old code is recorded in Evidence.
-- [ ] **M27e-AC3**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0. The M27d tests behind M27d-AC1 and M27d-AC2 still pass, or are changed in place to assert the same FR55 behaviour through the new mechanism, not deleted.
+- [x] **M27e-AC1**: App tests drive a native-style back from the models screen - the header back button and the edge swipe, where the screen is already removed natively before any JS listener can act - after a completed flip in either direction, and show it lands on the conversation list of the mode just entered, also when a conversation of the other mode was open beneath the models screen; that conversation is never shown. A native-style back when no flip happened behaves as it does today.
+- [x] **M27e-AC2**: The models screen never cancels a removal the phone has already carried out natively: no beforeRemove listener calling preventDefault (or any other prevention of a native back) remains on it, so navigation state and the native stack always agree. A test that fails against M27d's mobile/src/app/models.tsx (commit cecc4a4) and passes after the fix guards this; its failing run against the old code is recorded in Evidence.
+- [x] **M27e-AC3**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0. The M27d tests behind M27d-AC1 and M27d-AC2 still pass, or are changed in place to assert the same FR55 behaviour through the new mechanism, not deleted.
 
 ### Baseline
 
@@ -706,7 +706,7 @@ dbc631ba317f5c536a1c295cad8b09cafeb8f142 on m27e-native-back-after-flip
 
 ### Review
 
-Pending.
+Cycle 1: PASS — tier Mid (sonnet, MID_ROUTED_TASK_IN_DIFF), diff dbc631b..177381f, full milestone; per-criterion M27e-AC1/AC2/AC3 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; reviewer re-ran mobile 675 pass / server 490 pass, both typechecks clean — .harness/evidence/M27e-review.log. No report (PASS).
 
 ### Review Cycles
 

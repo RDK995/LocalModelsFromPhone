@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M27e",
+  "current_milestone": "M28",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -15522,36 +15522,39 @@
         "FR55"
       ],
       "traces": "AC40 (FR55 part as amended 2026-10-06: going back from the models screen after a flip lands on the entered mode's conversation list, never on a conversation of the other mode; all existing tests pass), AC39 (the live Back step M28 re-proves), FR54 (switch shows the real mode, unchanged), FR51 (separate lists), M27d (the mechanism replaced)",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "dbc631ba317f5c536a1c295cad8b09cafeb8f142 on m27e-native-back-after-flip",
       "as_built": {
-        "artifact": null,
-        "result": "PENDING"
+        "artifact": ".harness/as-built/M27e.md",
+        "result": "RECORDED - 4 of 4 files attributed; components C1; 0 edges; no claim mismatches"
       },
       "criteria": [
         {
           "id": "M27e-AC1",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "mobile/src/ui/modelsBack.test.ts: stackAfterFlip + nativeBack (header back and edge swipe by name) for every completed FlipOutcome; other-mode chat beneath in both directions, [conversations, models], [index, chat, models] and [index, models] -> top is conversations, no chat remains, models key kept; no flip / cancelled flip-back -> stack untouched, back shows the screen beneath as today; wired in mobile/src/app/models.tsx handleFlipped (RESET dispatch only when flipCompleted) (.harness/evidence/M27e-T1-verifier.log)"
+            "mobile/src/ui/modelsBack.test.ts: stackAfterFlip + nativeBack (header back and edge swipe by name) for every completed FlipOutcome; other-mode chat beneath in both directions, [conversations, models], [index, chat, models] and [index, models] -> top is conversations, no chat remains, models key kept; no flip / cancelled flip-back -> stack untouched, back shows the screen beneath as today; wired in mobile/src/app/models.tsx handleFlipped (RESET dispatch only when flipCompleted) (.harness/evidence/M27e-T1-verifier.log)",
+            "Review cycle 1 (sonnet): PASS; reviewer re-ran validation \u2014 .harness/evidence/M27e-review.log"
           ],
           "text": "App tests drive a native-style back from the models screen - the header back button and the edge swipe, where the screen is already removed natively before any JS listener can act - after a completed flip in either direction, and show it lands on the conversation list of the mode just entered, also when a conversation of the other mode was open beneath the models screen; that conversation is never shown. A native-style back when no flip happened behaves as it does today."
         },
         {
           "id": "M27e-AC2",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "mobile/src/ui/modelsScreenBack.test.ts structural test: models.tsx contains no beforeRemove, preventDefault, usePreventRemove, gestureEnabled: false, headerBackButtonMenuEnabled and references stackAfterFlip; RED against dbc631b models.tsx (identical to cecc4a4): exit 1, 3 fail - .harness/evidence/M27e-AC2-red.log; green at 51d44fb"
+            "mobile/src/ui/modelsScreenBack.test.ts structural test: models.tsx contains no beforeRemove, preventDefault, usePreventRemove, gestureEnabled: false, headerBackButtonMenuEnabled and references stackAfterFlip; RED against dbc631b models.tsx (identical to cecc4a4): exit 1, 3 fail - .harness/evidence/M27e-AC2-red.log; green at 51d44fb",
+            "Review cycle 1 (sonnet): PASS; reviewer re-ran validation \u2014 .harness/evidence/M27e-review.log"
           ],
           "text": "The models screen never cancels a removal the phone has already carried out natively: no beforeRemove listener calling preventDefault (or any other prevention of a native back) remains on it, so navigation state and the native stack always agree. A test that fails against M27d's mobile/src/app/models.tsx (commit cecc4a4) and passes after the fix guards this; its failing run against the old code is recorded in Evidence."
         },
         {
           "id": "M27e-AC3",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "mobile bun test 675 pass 0 fail, tsc exit 0; server bun test 490 pass 0 fail, tsc exit 0 (.harness/evidence/M27e-T1-verifier.log); modeSwitchTap.test.ts (M27d-AC1) unchanged; M27d-AC2 tests in modelsBack.test.ts changed in place to the new mechanism"
+            "mobile bun test 675 pass 0 fail, tsc exit 0; server bun test 490 pass 0 fail, tsc exit 0 (.harness/evidence/M27e-T1-verifier.log); modeSwitchTap.test.ts (M27d-AC1) unchanged; M27d-AC2 tests in modelsBack.test.ts changed in place to the new mechanism",
+            "Review cycle 1 (sonnet): PASS; reviewer re-ran validation \u2014 .harness/evidence/M27e-review.log"
           ],
           "text": "All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0. The M27d tests behind M27d-AC1 and M27d-AC2 still pass, or are changed in place to assert the same FR55 behaviour through the new mechanism, not deleted."
         }
@@ -15579,7 +15582,24 @@
           "evidence": ".harness/evidence/M27e-T1-verifier.log"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "MID_ROUTED_TASK_IN_DIFF",
+          "diff_range": "dbc631b..177381f",
+          "scope": "full milestone",
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 0
+          },
+          "validation": ".harness/evidence/M27e-review.log",
+          "report": null
+        }
+      ],
       "findings": [],
       "validation": [
         "cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test && bun run typecheck",
