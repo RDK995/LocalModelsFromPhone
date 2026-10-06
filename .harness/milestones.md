@@ -666,7 +666,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason MID_ROUTED_TASK_IN_DIFF; diff 4993
 
 ## M27e — Back after a mode flip works with the phone's own back, landing on the entered mode's conversation list
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -694,11 +694,15 @@ dbc631ba317f5c536a1c295cad8b09cafeb8f142 on m27e-native-back-after-flip
 
 ### Evidence
 
-None yet.
+- T1 — Mid (sonnet), attempt 3, PASS; routed Mid: ORDINARY_IMPLEMENTATION (replace the models screen's Back-after-flip mechanism; on-device navigation not exercisable in bun). Commit 51d44fb. Verifier: .harness/evidence/M27e-T1-verifier.log (its FAIL named only the pre-existing untracked reports/ and research_notes/, present before the branch opened - misattribution, not the task's change).
+- Mechanism: stack rewritten beneath models at flip time (stackAfterFlip in mobile/src/ui/modelsBack.ts, dispatched as a stack RESET from models.tsx handleFlipped only when flipCompleted); beforeRemove listener removed. usePreventRemove rejected: AC2 forbids any prevention of a native back.
+- M27e-AC1: mobile/src/ui/modelsBack.test.ts - header back and edge swipe (nativeBack) after every completed flip outcome, both directions, other-mode chat beneath -> lands on conversations, chat never in the stack; no conversations beneath -> fresh one inserted; models key kept; no flip / cancelled flip-back -> stack untouched, back as today.
+- M27e-AC2: mobile/src/ui/modelsScreenBack.test.ts structural test; RED against dbc631b models.tsx (identical to cecc4a4): exit 1, 3 fail - .harness/evidence/M27e-AC2-red.log; green at 51d44fb.
+- M27e-AC3: mobile 675 pass 0 fail, tsc 0; server 490 pass 0 fail, tsc 0; modeSwitchTap.test.ts unchanged; M27d-AC2 tests changed in place.
 
 ### Validation
 
-`cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` — reviewer runs once.
+`cd server && bun test && bun run typecheck` (490 pass, tsc 0) and `cd mobile && bun test && bun run typecheck` (675 pass, tsc 0 at 51d44fb) — reviewer runs once.
 
 ### Review
 
@@ -714,6 +718,8 @@ Pending.
 - Planning note: Generation 2026-10-06: 3 criteria (run it); shape: entry point is the app's back navigation from the models screen exercised by bun app tests (a native-style back: the screen is removed before any JS listener runs), as M27d was; the test must be one that would have failed against cecc4a4's models.tsx. Screens are .tsx and not bun-importable, so a structural test of models.tsx or a pure module the screen only wires is the expected oracle. No operational-complexity signal: phone only (C1), about two or three production files. The error text named usePreventRemove with headerBackButtonMenuEnabled: false as one route; replacing the screen beneath at flip time is another; planning picks one.
 - M27d's Back-after-flip code is what changes: the beforeRemove listener in mobile/src/app/models.tsx:73-83 (GO_BACK/POP -> preventDefault + router.dismissTo) and, if the mechanism changes, the pure decision in mobile/src/ui/modelsBack.ts and its tests (mobile/src/ui/modelsBack.test.ts, resolveModelsBack). M27d stays DONE; its record is history for that mechanism.
 - On-device behaviour remains M28's live proof; bun tests reach pure modules and a stack model, not the real native-stack navigator.
+- On-device: the RESET dispatch (plain { type: 'RESET', payload }, since expo-router does not export CommonActions and @react-navigation is not a direct dependency), including the key-less fresh conversations route when none is beneath, is proven only in bun; M28's phone proof covers it.
+- State-file archiving: 983 lines; nothing archivable now (M27d is the most recently settled, M28/M5a not settled, earlier milestones already stubs). M27d becomes archivable once M27e settles.
 
 ## M28 — Coding mode proven live on the owner's iPhone in Expo Go
 

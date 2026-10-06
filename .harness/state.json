@@ -15522,7 +15522,7 @@
         "FR55"
       ],
       "traces": "AC40 (FR55 part as amended 2026-10-06: going back from the models screen after a flip lands on the entered mode's conversation list, never on a conversation of the other mode; all existing tests pass), AC39 (the live Back step M28 re-proves), FR54 (switch shows the real mode, unchanged), FR51 (separate lists), M27d (the mechanism replaced)",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "dbc631ba317f5c536a1c295cad8b09cafeb8f142 on m27e-native-back-after-flip",
@@ -15534,23 +15534,51 @@
         {
           "id": "M27e-AC1",
           "status": "PENDING",
-          "evidence": [],
+          "evidence": [
+            "mobile/src/ui/modelsBack.test.ts: stackAfterFlip + nativeBack (header back and edge swipe by name) for every completed FlipOutcome; other-mode chat beneath in both directions, [conversations, models], [index, chat, models] and [index, models] -> top is conversations, no chat remains, models key kept; no flip / cancelled flip-back -> stack untouched, back shows the screen beneath as today; wired in mobile/src/app/models.tsx handleFlipped (RESET dispatch only when flipCompleted) (.harness/evidence/M27e-T1-verifier.log)"
+          ],
           "text": "App tests drive a native-style back from the models screen - the header back button and the edge swipe, where the screen is already removed natively before any JS listener can act - after a completed flip in either direction, and show it lands on the conversation list of the mode just entered, also when a conversation of the other mode was open beneath the models screen; that conversation is never shown. A native-style back when no flip happened behaves as it does today."
         },
         {
           "id": "M27e-AC2",
           "status": "PENDING",
-          "evidence": [],
+          "evidence": [
+            "mobile/src/ui/modelsScreenBack.test.ts structural test: models.tsx contains no beforeRemove, preventDefault, usePreventRemove, gestureEnabled: false, headerBackButtonMenuEnabled and references stackAfterFlip; RED against dbc631b models.tsx (identical to cecc4a4): exit 1, 3 fail - .harness/evidence/M27e-AC2-red.log; green at 51d44fb"
+          ],
           "text": "The models screen never cancels a removal the phone has already carried out natively: no beforeRemove listener calling preventDefault (or any other prevention of a native back) remains on it, so navigation state and the native stack always agree. A test that fails against M27d's mobile/src/app/models.tsx (commit cecc4a4) and passes after the fix guards this; its failing run against the old code is recorded in Evidence."
         },
         {
           "id": "M27e-AC3",
           "status": "PENDING",
-          "evidence": [],
+          "evidence": [
+            "mobile bun test 675 pass 0 fail, tsc exit 0; server bun test 490 pass 0 fail, tsc exit 0 (.harness/evidence/M27e-T1-verifier.log); modeSwitchTap.test.ts (M27d-AC1) unchanged; M27d-AC2 tests in modelsBack.test.ts changed in place to the new mechanism"
+          ],
           "text": "All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0. The M27d tests behind M27d-AC1 and M27d-AC2 still pass, or are changed in place to assert the same FR55 behaviour through the new mechanism, not deleted."
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M27e-T1",
+          "packet": ".harness/tasks/M27e-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "replace models-screen Back-after-flip mechanism; on-device navigation not exercisable in bun"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "note": "verifier FAIL attributed solely to pre-existing untracked reports/ and research_notes/ (present in the session's opening git status, before the branch) - misattribution corrected; all other checks PASS"
+            }
+          ],
+          "commit": "51d44fb",
+          "evidence": ".harness/evidence/M27e-T1-verifier.log"
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [
@@ -15559,7 +15587,8 @@
       ],
       "follow_ups": [
         "M27d's Back-after-flip code is what changes: the beforeRemove listener in mobile/src/app/models.tsx:73-83 (GO_BACK/POP -> preventDefault + router.dismissTo) and, if the mechanism changes, the pure decision in mobile/src/ui/modelsBack.ts and its tests (mobile/src/ui/modelsBack.test.ts, resolveModelsBack). M27d stays DONE; its record is history for that mechanism.",
-        "On-device behaviour remains M28's live proof; bun tests reach pure modules and a stack model, not the real native-stack navigator."
+        "On-device behaviour remains M28's live proof; bun tests reach pure modules and a stack model, not the real native-stack navigator.",
+        "On-device: the RESET dispatch (plain { type: 'RESET', payload } since expo-router does not export CommonActions and @react-navigation is not a direct dependency), including the key-less fresh conversations route when none is beneath, is proven only in bun; M28's phone proof covers it."
       ],
       "complexity_signals": [],
       "ordering_decision": "Placed ahead of M28 and M5a (2026-10-06, human decision after M28 attempt 3 BLOCKED, owner: \"Yes add fix\"): M28's attempt-3 phone proof failed at step 4 when Back from Models after a flip showed a red error screen (M27d's beforeRemove + preventDefault in native-stack). M28's proof restarts from the start after this fix. Order: M27e, M28, M5a.",
