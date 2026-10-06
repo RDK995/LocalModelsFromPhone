@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M27d",
+  "current_milestone": "M28",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -15521,10 +15521,10 @@
       "architecture": "C1, C2, C3, C4, C5, C7, C8, C10, C11",
       "requirements": [],
       "traces": "AC39 (as amended 2026-10-05 for FR54-FR56 and 2026-10-06 for FR55)",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "811088f97075d65e029d368c2c4a23e7d6a37073 on m28-coding-mode-live-proof-3",
       "as_built": {
         "artifact": null,
         "result": "PENDING"
@@ -15533,8 +15533,11 @@
         {
           "id": "M28-AC1",
           "text": "Before any restart, the owner is asked and agrees to com.harness.server being restarted onto the code at or after M27d's last commit (their answer recorded verbatim in Evidence; the 2026-10-05 and 2026-10-06 agreements do not carry over); a read-only readiness check then shows the server running committed code at or after M27d's last commit, the bundle host serving that same checkout to Expo Go, `qwen3-coder:30b` and `devstral:24b` installed, and a chat model that is not on the coding list resident (`GET /api/ps`).",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "Owner authorisation 2026-10-06 (attempt 3), verbatim in milestones.md Evidence: \"Yes, go ahead now\"",
+            "M28-T6: kickstart pid 33158 -> 38785 started 07:41:27 BST after 811088f; bundle 200 CODING MODE x4; qwen3-coder:30b + devstral:24b installed; /api/ps resident qwen3.5:35b-a3b; boot-readiness-check exit 0 -- .harness/evidence/M28-T6-readiness.log, .harness/evidence/M28-T6-verifier.log, .harness/evidence/M28-a3-apips-0-start.json"
+          ]
         },
         {
           "id": "M28-AC2",
@@ -15722,6 +15725,57 @@
           ],
           "status": "STOPPED",
           "history": "attempt 2 (BLOCKED 2026-10-06); superseded by the restart from the start - not evidence for the restarted proof"
+        },
+        {
+          "id": "M28-T6",
+          "title": "attempt 3: restart com.harness.server onto M27d code, then read-only readiness check and starting /api/ps",
+          "scope": [
+            "M28-AC1"
+          ],
+          "packet": ".harness/tasks/M28-T6.md",
+          "artifact": ".harness/evidence/M28-T6-readiness.log",
+          "after": [],
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "one owner-authorised kickstart of an existing LaunchAgent plus read-only checks; settled by pid/start times, exit status, bundle grep and /v1/state flags"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M28-T6-verifier.log",
+              "note": "kickstart pid 33158 -> 38785 (07:41:27 BST); all Tests lines pass"
+            }
+          ],
+          "status": "ACCEPTED"
+        },
+        {
+          "id": "M28-T7",
+          "title": "attempt 3: owner phone steps on the iPhone in Expo Go (AC2-AC5) with agent-side /api/ps checkpoints",
+          "scope": [
+            "M28-AC2",
+            "M28-AC3",
+            "M28-AC4",
+            "M28-AC5"
+          ],
+          "packet": ".harness/tasks/M28-T7.md",
+          "artifact": null,
+          "after": [
+            "M28-T6"
+          ],
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "phone steps are the owner's; agent side is two read-only /api/ps captures and saving screenshots under fixed names"
+          },
+          "attempts": [],
+          "status": "AWAITING_OWNER"
         }
       ],
       "reviews": [],

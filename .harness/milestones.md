@@ -606,60 +606,7 @@ While in coding mode every screen (models, conversations, chat, settings) uses t
 
 Owns: FR56. Traces to: AC40 (FR56 part: screens take the terminal look's colours and font in coding mode and today's in chat mode; the coding list shows the banner with the resident model or 'no coding model loaded' and tags each conversation 'code', the chat list shows neither; all existing tests pass), FR51 (separate lists).
 
-### Architecture
-
-C1
-
-### As-Built
-
-`.harness/as-built/M27c.md` — RECORDED - 14 of 14 files attributed; components C1; 5 edges; no claim mismatches
-
-### Acceptance Criteria
-
-- [x] **M27c-AC1**: App tests: the coding-mode look has a near-black background, the phone's built-in monospace font (no bundled or custom font) and green / blue / yellow / red highlights taken from variation 3 of `.harness/design/coding-mode-terminal-mockups.html`; the chat-mode look is exactly today's colours and font.
-- [x] **M27c-AC2**: App tests: the models, conversations, chat and settings screens each take their colours and font from the current mode's look, so in coding mode they show the terminal look and after flipping to chat mode they show today's look again; no setting to choose between looks is added.
-- [x] **M27c-AC3**: App tests against a faked server: the coding conversation list shows the banner 'CODING MODE · <resident model>' when a model is resident, and says no coding model is loaded when no coding-list model is resident; each coding conversation in the list carries a 'code' tag; the chat conversation list shows neither the banner nor any tag, and the two lists stay separate.
-- [x] **M27c-AC4**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
-
-### Baseline
-
-a7b5553a233320410933a815429df9260923060a on m27c-coding-terminal-look
-
-### Evidence
-
-Tasks:
-- M27c-T1 look module: chatLook (today's 89 literals, inventoried in CHAT_LOOK_SOURCES) and the coding terminal look, lookFor(mode, os) — Mid, attempt 3, PASS (verifier PASS, .harness/evidence/M27c-T1-verifier.log); routed Mid: ORDINARY_IMPLEMENTATION. Commit 2474396.
-- M27c-T2 coding-list banner and 'code' tag (codingListMarks.ts), wired in conversations.tsx — Mid, attempt 3, PASS (verifier PASS, .harness/evidence/M27c-T2-verifier.log); routed Mid: ORDINARY_IMPLEMENTATION. Commit 3229b58.
-- M27c-T3 useLook hook; models, conversations, settings, _layout header, ModeSwitch restyled; structural test screenLook.test.ts — Mid, attempt 3, PASS (verifier PASS, .harness/evidence/M27c-T3-verifier.log); routed Mid: ORDINARY_IMPLEMENTATION. Commit 9f6dd1f.
-- M27c-T4 chat.tsx, MarkdownText.tsx, SourceList.tsx restyled; screenLook file list extended — Mid, attempt 3, PASS (verifier PASS, .harness/evidence/M27c-T4-verifier.log); routed Mid: ORDINARY_IMPLEMENTATION. Commit 8ba56c9.
-
-Per criterion:
-- M27c-AC1: mobile/src/ui/look.test.ts: coding look background #0d1117; fontFamily Menlo (ios) / monospace (android), no font library or file referenced; variation-3 green #7ee787, blue #79c0ff, yellow #e3b341, red #ff7b72 present and every coding colour within variation 3 (+#161b22 raised surface); chatLook fontFamily undefined and each of 89 CHAT_LOOK_SOURCES entries (baseline file:line literal) equals its chatLook role (.harness/evidence/M27c-T1-verifier.log)
-- M27c-AC2: mobile/src/ui/screenLook.test.ts: LOOK_FILES models.tsx, conversations.tsx, settings.tsx, _layout.tsx, useAppMode.tsx, useLook.tsx, chat.tsx, MarkdownText.tsx, SourceList.tsx contain no colour/font literal, call useLook() (ModeSwitch: lookFor(mode,) to avoid circular import) and use look.fontFamily; useLook derives from useAppMode()+lookFor; no look setting exists; mount after flipping to coding gets the coding look, after flipping back gets chatLook via createAppModeBinding. Chat-mode equivalence: verifiers checked every removed literal maps to a role with the identical chat value (.harness/evidence/M27c-T3-verifier.log, M27c-T4-verifier.log). bun cannot render .tsx; on-device look is M28's live proof.
-- M27c-AC3: mobile/src/ui/codingListMarks.test.ts with a faked getState client and a real conversation store over in-memory storage: coding + resident coding model -> 'CODING MODE · <name>'; nothing resident or resident non-coding model -> 'CODING MODE · no coding model loaded'; getState throws -> 'CODING MODE'; chat mode -> no banner and getState not called; coding rows all tagged 'code', chat rows untagged, lists separate. Wired in mobile/src/app/conversations.tsx (.harness/evidence/M27c-T2-verifier.log)
-- M27c-AC4: mobile bun test 644 pass 0 fail + tsc exit 0 at the T4 tree (.harness/evidence/M27c-T4-verifier.log). No server/ or shared/ file in the diff; full server+mobile validation is the reviewer's run.
-
-### Validation
-
-- `cd server && bun test && bun run typecheck` (no server change on this branch; for the reviewer to run)
-- `cd mobile && bun test && bun run typecheck` — 644 pass, 0 fail, tsc exit 0 at 8ba56c9 (.harness/evidence/M27c-T4-verifier.log)
-
-### Review
-
-Cycle 1: PASS (tier Mid, model sonnet, reason MID_ROUTED_TASK_IN_DIFF; diff a7b5553..9d200d0; full milestone scope). Per-criterion: M27c-AC1..AC4 all PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran validation: server 490 pass, mobile 644 pass, both typechecks exit 0 — .harness/evidence/M27c-review.log. No report written (PASS). Reviewer limit: bun cannot render .tsx, so on-device appearance is confirmed by structural tests and reading only; live proof is M28.
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Placed ahead of M28 and M5a (2026-10-05): see M27b.
-- Planning note: Generation 2026-10-05: 4 criteria; entry point is the app's screens exercised by bun app tests against a faked server. Screens are .tsx and not bun-importable, so the look's values, the per-mode choice, the banner text and the tag must come from pure modules the tests reach; whether each screen draws on the mode's look may need a structural test, as M25 used for the client-less mode controller. Design source: variation 3 of .harness/design/coding-mode-terminal-mockups.html (copy of the private artifact https://claude.ai/artifact/5uArJSSHffoiBovzt6roEd).
-- Out of scope for FR56 (requirements Non-Goals): a setting to choose between looks; any change to chat mode's appearance; a single combined conversation list; custom fonts.
-- Status bar: expo-status-bar is not a dependency, so in coding mode the phone's status-bar text stays dark on the near-black background. React Native's own StatusBar (barStyle 'light-content') would do it without a new dependency; check on the phone in M28.
-- answerLayout.test.ts pins exact source strings in chat.tsx/SourceList.tsx (not only layout values); T4 kept them via a shadowed `styles` and a nested heading Text. A future restyle should know this.
-- Mockup text prefixes ('you$', the prompt glyph, blinking cursor) not reproduced: FR56 asks for colours and font.
+Detail: `.harness/archive/M27c.md`
 
 ## M27d — A mode flip stays on the models screen, and Back lands on the entered mode's conversation list
 
@@ -718,7 +665,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason MID_ROUTED_TASK_IN_DIFF; diff 4993
 
 ## M28 — Coding mode proven live on the owner's iPhone in Expo Go
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -736,7 +683,7 @@ Pending.
 
 ### Acceptance Criteria
 
-- [ ] **M28-AC1**: Before any restart, the owner is asked and agrees to com.harness.server being restarted onto the code at or after M27d's last commit (their answer recorded verbatim in Evidence; the 2026-10-05 and 2026-10-06 agreements do not carry over); a read-only readiness check then shows the server running committed code at or after M27d's last commit, the bundle host serving that same checkout to Expo Go, `qwen3-coder:30b` and `devstral:24b` installed, and a chat model that is not on the coding list resident (`GET /api/ps`).
+- [x] **M28-AC1**: Before any restart, the owner is asked and agrees to com.harness.server being restarted onto the code at or after M27d's last commit (their answer recorded verbatim in Evidence; the 2026-10-05 and 2026-10-06 agreements do not carry over); a read-only readiness check then shows the server running committed code at or after M27d's last commit, the bundle host serving that same checkout to Expo Go, `qwen3-coder:30b` and `devstral:24b` installed, and a chat model that is not on the coding list resident (`GET /api/ps`).
 - [ ] **M28-AC2**: Live on the owner's iPhone in Expo Go against the Mac, starting from that chat model: flipping to coding mode lists only `qwen3-coder:30b` (labelled suggested, first) and `devstral:24b`; loading `qwen3-coder:30b` is confirmed by `GET /api/ps`; a two-message coding chat is held whose second reply uses the first message. Screenshots and the `/api/ps` output are kept as evidence.
 - [ ] **M28-AC3**: Flipping back to chat mode: `GET /api/ps` shows the earlier chat model resident again, and the chat-mode conversation list is unchanged from before the run and contains no coding chat. Screenshots and the `/api/ps` output are kept as evidence; a step that fails is recorded and brought to the owner, not repeated until it passes.
 - [ ] **M28-AC4**: Live on the iPhone (amended AC39, FR54-FR56; FR55 as amended 2026-10-06): after flipping to coding mode the app stays on the models screen with Coding selected, in the terminal look, listing the coding models; going back lands on the coding conversation list with the FR56 banner; each coding conversation shows the 'code' tag. Screenshots kept as evidence.
@@ -744,11 +691,17 @@ Pending.
 
 ### Baseline
 
-Pending (restarted proof opens its own branch from the HEAD after M27d). Attempt 2 baseline, history only: a6fa1645b4aaf000bb76ea3b83e6b31bcee4a5f5 on m28-coding-mode-live-proof-2. Attempt 1 baseline, history only: 2636554f014a9bd70453ba0c35dbdbeaefe6707d on m28-coding-mode-live-proof
+811088f97075d65e029d368c2c4a23e7d6a37073 on m28-coding-mode-live-proof-3 (attempt 3; tree clean apart from the owner's untracked reports/ and research_notes/, not committed). Attempt 2 baseline, history only: a6fa1645b4aaf000bb76ea3b83e6b31bcee4a5f5 on m28-coding-mode-live-proof-2. Attempt 1 baseline, history only: 2636554f014a9bd70453ba0c35dbdbeaefe6707d on m28-coding-mode-live-proof
 
 ### Evidence
 
-None yet for the restarted proof.
+Attempt 3 (restarted proof after M27d):
+
+- M28-AC1 owner authorisation (2026-10-06), obtained by the implement session via a question. Question, verbatim: "Next is the phone test of coding mode, starting over now that the 'stay on the Models page' change is done. The program on your Mac that the phone talks to is still running older code, so it needs a restart to pick up that change. The restart takes a few seconds, and anything the phone is doing right then gets cut off. After that I'll give you a short list of steps to do on the phone, with screenshots to send back. Can I restart it and set up the test now?" Owner's answer, verbatim: "Yes, go ahead now". Scope: one restart of com.harness.server onto code at or after M27d's last commit (811088f), for this M28 attempt-3 live proof only. Attempt-1/2 authorisations and evidence do not count.
+- Pickup check 2026-10-06 (attempt 3): 5 criteria (run it); shape OK (real entry point: the app in Expo Go on the owner's iPhone against the live Mac, and `GET /api/ps`); one signal IMPLEMENTATION_PLUS_LIVE_PROOF, proof only - not split. M27c detail archived to `.harness/archive/M27c.md` (937 -> 884 lines). Attempt-3 tasks are numbered from M28-T6; attempt-3 evidence files carry `a3` in their names.
+- Plan (attempt 3): M28-T6 (Cheap, BOUNDED_LOW_RISK) restart com.harness.server + read-only readiness, bundle check (full manifest query incl. `transform.routerRoot=src%2Fapp`) and starting `/api/ps` -> M28-AC1, packet `.harness/tasks/M28-T6.md`; M28-T7 (owner, on the iPhone; packet `.harness/tasks/M28-T7.md`) phone steps with two agent-side `/api/ps` checkpoints -> M28-AC2..AC5.
+- M28-T6 restart + readiness (Cheap, BOUNDED_LOW_RISK) attempt 1 PASS; verifier PASS. The one authorised `launchctl kickstart -k gui/$(id -u)/com.harness.server` ran once: pid 33158 -> 38785, start Tue Oct 6 07:41:27 2026 BST, after 811088f (2026-10-06T07:01:37+01:00) and the last non-scripts server/ commit (2026-10-05T16:28:40+01:00); HEAD 811088f; `git status --porcelain -- server mobile shared` empty; 8081 listener pid 64430 cwd /Users/ryankenny/Projects/CodingHarnessv2/mobile; the manifest's bundle (full query incl. `transform.routerRoot=src%2Fapp`) returns 200 and holds "CODING MODE" 4x; `ollama list` has qwen3-coder:30b and devstral:24b; `GET /api/ps` resident qwen3.5:35b-a3b, not on the coding list (`.harness/evidence/M28-a3-apips-0-start.json`, byte-matched by the verifier); `/v1/state` coding only on qwen3-coder:30b (suggested) and devstral:24b; boot-readiness-check.sh exit 0 "PASS: ALL CHECKS PASSED" — `.harness/evidence/M28-T6-readiness.log`, `.harness/evidence/M28-T6-verifier.log`. M28-AC1 met (agent-side evidence; reviewer to confirm).
+- M28-T7 owner phone steps HANDED OVER 2026-10-06 (packet `.harness/tasks/M28-T7.md`, steps 1-8 with two `/api/ps` checkpoints after steps 3 and 7): awaiting the owner's screenshots and checkpoint messages. Starting chat model: qwen3.5:35b-a3b. Chat-mode conversation list baseline is the owner's step-1 screenshot `.harness/evidence/M28-a3-AC3-1-chat-list-before.png` (conversations live on the phone).
 
 #### History — attempt 2 (BLOCKED 2026-10-06; superseded, not evidence for the restarted proof)
 
