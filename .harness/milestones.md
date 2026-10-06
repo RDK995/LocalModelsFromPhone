@@ -592,7 +592,7 @@ Status: DONE
 
 Every screen's Chat | Coding control shows the mode the app is actually in, including screens opened or reopened after a flip, and never falls back to the mode the app started in; tapping the side already shown flips nothing, and nothing flips the mode without the owner tapping it. FR49's restore-on-reopen is unchanged. A completed flip opens the conversation list of the mode just entered; if the FR52 flip-back is cancelled at FR6's warning, the app stays in coding mode on the screen it was on. Planned 2026-10-05 from FR54-FR56 / AC40 (human replan after M28 BLOCKED; cause in .harness/evidence/M28-T3-diagnosis.md). FR54-FR56 with AC40 split at generation into M27b (FR54, FR55: switch and navigation) and M27c (FR56: terminal look, banner, tags): as one milestone it carries MULTIPLE_OUTCOMES (a correct switch with flip navigation, and a distinct coding look, are each independently demonstrable) and PRODUCTION_FILES_GT_8 (every screen restyled on top of the switch fix). This part has no operational-complexity signal: phone only (C1, C3), a few files around the mode hook, controller and navigation.
 
-Owns: FR54, FR55. Traces to: AC40 (FR54, FR55 parts: after a flip a screen opened or reopened afterwards shows the new mode - the M28 reproduction; tapping the shown mode does not flip; a completed flip navigates to the entered mode's conversation list; a cancelled flip-back stays in coding mode without navigating; all existing tests pass), FR49 (restore on reopen unchanged), FR51 (separate lists), FR52/FR6 (flip-back and its warning).
+Owns: FR54 (FR55 as worded 2026-10-05 was delivered here; ownership moved to M27d when FR55 was amended 2026-10-06, 8937ff0). Traces to: AC40 (FR54, FR55 parts: after a flip a screen opened or reopened afterwards shows the new mode - the M28 reproduction; tapping the shown mode does not flip; a completed flip navigates to the entered mode's conversation list; a cancelled flip-back stays in coding mode without navigating; all existing tests pass), FR49 (restore on reopen unchanged), FR51 (separate lists), FR52/FR6 (flip-back and its warning).
 
 Detail: `.harness/archive/M27b.md`
 
@@ -661,15 +661,65 @@ Cycle 1: PASS (tier Mid, model sonnet, reason MID_ROUTED_TASK_IN_DIFF; diff a7b5
 - answerLayout.test.ts pins exact source strings in chat.tsx/SourceList.tsx (not only layout values); T4 kept them via a shadowed `styles` and a nested heading Text. A future restyle should know this.
 - Mockup text prefixes ('you$', the prompt glyph, blinking cursor) not reproduced: FR56 asks for colours and font.
 
-## M28 — Coding mode proven live on the owner's iPhone in Expo Go
+## M27d — A mode flip stays on the models screen, and Back lands on the entered mode's conversation list
 
-Status: BLOCKED
+Status: TODO
 
 ### Outcome
 
-After M27b and M27c are DONE, and after the owner is asked and agrees to com.harness.server being restarted onto that code (asked first: no standing permission; the attempt-1 agreement does not carry over), starting with a chat model loaded, the owner on their iPhone in Expo Go against the Mac redoes the AC39 proof from the start: flips to coding mode and lands on the coding conversation list in the terminal look with the FR56 banner; the models screen shows Coding selected and lists only `qwen3-coder:30b` (suggested, first) and `devstral:24b`; loads `qwen3-coder:30b` (confirmed via `GET /api/ps`); holds a two-message coding chat whose second reply uses the first message, shown with the 'code' tag; and flips back, landing on the chat conversation list in today's look; `GET /api/ps` then shows the earlier chat model again and the chat-mode conversation list is unchanged and holds no coding chat. Screenshots and the `/api/ps` output are kept as evidence. A step that fails is recorded and brought to the owner, not repeated until it passes. Fourth part of the FR49-FR53 split (see M25); replanned 2026-10-05 after attempt 1 was BLOCKED at step 2 (see attempt_history). Operational-complexity signal: IMPLEMENTATION_PLUS_LIVE_PROOF (one signal; proof only, no production change expected) - not split.
+A completed flip in either direction (into coding mode, or back to chat mode including when the resident model is left as is and when the swap-back fails) leaves the app on the models screen, which then shows the entered mode: its switch side selected (FR54), its model list (FR50 in coding mode, FR1 in chat mode) and its look (FR56). Going back from the models screen after a flip lands on the entered mode's conversation list (FR51); a conversation of the other mode open underneath (e.g. a chat) is never shown. A flip-back cancelled at FR6's warning stays in coding mode on the models screen. This replaces M27b's FR55 behaviour (a completed flip navigated to the entered mode's conversation list via modeSwitchTap's flip destination and ModeSwitch's router.dismissTo; app/chat.tsx's focus-gated FR51 guard). Planned 2026-10-06 from the FR55 amendment (8937ff0; human replan after M28 attempt 2 BLOCKED at step 2). No operational-complexity signal: phone only (C1), a few files around the mode switch, its tap/destination module and the chat screen's FR51 guard.
 
-Owns: none owned. Traces to: AC39 (as amended 2026-10-05 for FR54-FR56).
+Owns: FR55. Traces to: AC40 (FR55 part as amended 2026-10-06: a completed flip in either direction stays on the models screen (no navigation) and going back from it lands on the entered mode's conversation list, never on a conversation of the other mode; a cancelled flip-back stays in coding mode on the models screen; all existing tests pass), FR54 (switch shows the real mode, unchanged), FR51 (separate lists), FR52/FR6 (flip-back and its warning).
+
+### Architecture
+
+C1
+
+### As-Built
+
+Pending.
+
+### Acceptance Criteria
+
+- [ ] **M27d-AC1**: App tests: a completed flip into coding mode, and a completed flip back to chat mode (including when the resident model is left as is and when the swap-back fails), do not navigate: the app stays on the models screen, which then shows the entered mode (its Chat | Coding side selected, and the coding model list in coding mode or the chat model list in chat mode); a flip-back cancelled at FR6's warning also stays on the models screen, in coding mode.
+- [ ] **M27d-AC2**: App tests: after a completed flip in either direction, going back from the models screen lands on the conversation list of the mode just entered, also when a conversation of the other mode was open beneath the models screen; that conversation is never shown. Going back from the models screen when no flip happened behaves as it does today.
+- [ ] **M27d-AC3**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0. The M27b tests that asserted the old FR55 navigation (a completed flip goes to the entered mode's conversation list) are changed to assert the amended FR55, not deleted; the FR54 tests behind M27b-AC1 and M27b-AC2 still pass unchanged.
+
+### Baseline
+
+Pending (set when the implementation phase opens its branch).
+
+### Evidence
+
+None yet.
+
+### Validation
+
+`cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` — reviewer runs once.
+
+### Review
+
+Pending.
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Placed ahead of M28 and M5a (2026-10-06, human decision 'Stay on the models screen after a flip, both directions'): M28's attempt-2 phone proof stopped at step 2 when the owner asked to stay on the models screen after tapping Coding; FR55 was amended (8937ff0) and M28's proof restarts from the start after this fix. Order: M27d, M28, M5a.
+- Planning note: Generation 2026-10-06: 3 criteria (run it); shape: entry point is the app's own mode switch and back navigation exercised by bun app tests against a faked server, as M27b was. Screens and useAppMode.tsx are .tsx and not bun-importable, so whether a flip navigates and where Back from models lands must be decided in pure modules the tests reach (modeSwitchTap.ts or a successor), with the screens only wiring them; on-device navigation is M28's live proof. No operational-complexity signal: phone only (C1), about three production files. Back from models after a flip with a chat of the other mode underneath: the fix must not briefly show that chat (FR55 'no screen of the other mode's conversation is shown').
+- M27b's FR55 code is what changes: mobile/src/ui/modeSwitchTap.ts (flip destination /conversations), ModeSwitch in mobile/src/ui/useAppMode.tsx (router.dismissTo(destination)), and the focus-gated FR51 guard in mobile/src/app/chat.tsx (router.replace('/conversations')). M27b stays DONE; its record is history for the 2026-10-05 FR55 wording.
+
+## M28 — Coding mode proven live on the owner's iPhone in Expo Go
+
+Status: TODO
+
+### Outcome
+
+After M27d is DONE, and after the owner is asked and agrees to com.harness.server being restarted onto that code (asked first: no standing permission; the 2026-10-05 and 2026-10-06 agreements do not carry over), starting with a chat model loaded, the owner on their iPhone in Expo Go against the Mac redoes the AC39 proof from the start: flips to coding mode on the models screen and stays there, with Coding selected, in the terminal look, listing only `qwen3-coder:30b` (suggested, first) and `devstral:24b`; loads `qwen3-coder:30b` (confirmed via `GET /api/ps`); going back lands on the coding conversation list with the FR56 banner; holds a two-message coding chat whose second reply uses the first message, shown with the 'code' tag; and flips back on the models screen, staying there with Chat selected in today's look, and going back lands on the chat conversation list; `GET /api/ps` then shows the earlier chat model again and the chat-mode conversation list is unchanged and holds no coding chat. Screenshots and the `/api/ps` output are kept as evidence. A step that fails is recorded and brought to the owner, not repeated until it passes. Fourth part of the FR49-FR53 split (see M25); replanned 2026-10-05 after attempt 1 and 2026-10-06 after attempt 2 were BLOCKED at step 2 (see attempt_history). Operational-complexity signal: IMPLEMENTATION_PLUS_LIVE_PROOF (one signal; proof only, no production change expected) - not split.
+
+Owns: none owned. Traces to: AC39 (as amended 2026-10-05 for FR54-FR56 and 2026-10-06 for FR55).
 
 ### Architecture
 
@@ -681,17 +731,31 @@ Pending.
 
 ### Acceptance Criteria
 
-- [ ] **M28-AC1**: Before any restart, the owner is asked and agrees to com.harness.server being restarted onto the code at or after M27c's last commit (their answer recorded verbatim in Evidence; the attempt-1 agreement does not carry over); a read-only readiness check then shows the server running committed code at or after M27c's last commit, the bundle host serving that same checkout to Expo Go, `qwen3-coder:30b` and `devstral:24b` installed, and a chat model that is not on the coding list resident (`GET /api/ps`).
+- [ ] **M28-AC1**: Before any restart, the owner is asked and agrees to com.harness.server being restarted onto the code at or after M27d's last commit (their answer recorded verbatim in Evidence; the 2026-10-05 and 2026-10-06 agreements do not carry over); a read-only readiness check then shows the server running committed code at or after M27d's last commit, the bundle host serving that same checkout to Expo Go, `qwen3-coder:30b` and `devstral:24b` installed, and a chat model that is not on the coding list resident (`GET /api/ps`).
 - [ ] **M28-AC2**: Live on the owner's iPhone in Expo Go against the Mac, starting from that chat model: flipping to coding mode lists only `qwen3-coder:30b` (labelled suggested, first) and `devstral:24b`; loading `qwen3-coder:30b` is confirmed by `GET /api/ps`; a two-message coding chat is held whose second reply uses the first message. Screenshots and the `/api/ps` output are kept as evidence.
 - [ ] **M28-AC3**: Flipping back to chat mode: `GET /api/ps` shows the earlier chat model resident again, and the chat-mode conversation list is unchanged from before the run and contains no coding chat. Screenshots and the `/api/ps` output are kept as evidence; a step that fails is recorded and brought to the owner, not repeated until it passes.
-- [ ] **M28-AC4**: Live on the iPhone (amended AC39, FR54-FR56): after flipping to coding mode the app is on the coding conversation list in the terminal look with the FR56 banner; returning to the models screen shows Coding selected; each coding conversation shows the 'code' tag. Screenshots kept as evidence.
-- [ ] **M28-AC5**: Live on the iPhone (amended AC39, FR55-FR56): after flipping back, the app is on the chat conversation list in today's look. Screenshot kept as evidence.
+- [ ] **M28-AC4**: Live on the iPhone (amended AC39, FR54-FR56; FR55 as amended 2026-10-06): after flipping to coding mode the app stays on the models screen with Coding selected, in the terminal look, listing the coding models; going back lands on the coding conversation list with the FR56 banner; each coding conversation shows the 'code' tag. Screenshots kept as evidence.
+- [ ] **M28-AC5**: Live on the iPhone (amended AC39, FR55-FR56; FR55 as amended 2026-10-06): after flipping back the app stays on the models screen with Chat selected in today's look, and going back lands on the chat conversation list. Screenshots kept as evidence.
 
 ### Baseline
 
-a6fa1645b4aaf000bb76ea3b83e6b31bcee4a5f5 on m28-coding-mode-live-proof-2. Attempt 1 baseline, history only: 2636554f014a9bd70453ba0c35dbdbeaefe6707d on m28-coding-mode-live-proof
+Pending (restarted proof opens its own branch from the HEAD after M27d). Attempt 2 baseline, history only: a6fa1645b4aaf000bb76ea3b83e6b31bcee4a5f5 on m28-coding-mode-live-proof-2. Attempt 1 baseline, history only: 2636554f014a9bd70453ba0c35dbdbeaefe6707d on m28-coding-mode-live-proof
 
 ### Evidence
+
+None yet for the restarted proof.
+
+#### History — attempt 2 (BLOCKED 2026-10-06; superseded, not evidence for the restarted proof)
+
+Criteria as they stood at the block:
+
+- attempt 2, met: **M28-AC1**: Before any restart, the owner is asked and agrees to com.harness.server being restarted onto the code at or after M27c's last commit (their answer recorded verbatim in Evidence; the attempt-1 agreement does not carry over); a read-only readiness check then shows the server running committed code at or after M27c's last commit, the bundle host serving that same checkout to Expo Go, `qwen3-coder:30b` and `devstral:24b` installed, and a chat model that is not on the coding list resident (`GET /api/ps`).
+- attempt 2, not reached: **M28-AC2**: Live on the owner's iPhone in Expo Go against the Mac, starting from that chat model: flipping to coding mode lists only `qwen3-coder:30b` (labelled suggested, first) and `devstral:24b`; loading `qwen3-coder:30b` is confirmed by `GET /api/ps`; a two-message coding chat is held whose second reply uses the first message. Screenshots and the `/api/ps` output are kept as evidence.
+- attempt 2, not reached: **M28-AC3**: Flipping back to chat mode: `GET /api/ps` shows the earlier chat model resident again, and the chat-mode conversation list is unchanged from before the run and contains no coding chat. Screenshots and the `/api/ps` output are kept as evidence; a step that fails is recorded and brought to the owner, not repeated until it passes.
+- attempt 2, not met (FAIL by owner decision): **M28-AC4**: Live on the iPhone (amended AC39, FR54-FR56): after flipping to coding mode the app is on the coding conversation list in the terminal look with the FR56 banner; returning to the models screen shows Coding selected; each coding conversation shows the 'code' tag. Screenshots kept as evidence.
+- attempt 2, not reached: **M28-AC5**: Live on the iPhone (amended AC39, FR55-FR56): after flipping back, the app is on the chat conversation list in today's look. Screenshot kept as evidence.
+
+Evidence at attempt 2:
 
 - M28-AC1 owner authorisation (2026-10-06), obtained by the implement session via a question. Question, verbatim: "Next up is the live test of coding mode on your iPhone. The program on your Mac that the phone talks to is still running older code, so it has to be restarted to pick up the new coding-mode work (the terminal look, the fixed mode switch). A restart takes a few seconds; anything the phone is doing at that moment gets cut off. After that you'll be asked to do a few steps on the phone and send screenshots. Can I restart it and set up the test now?" Owner's answer, verbatim: "Yes, go ahead now". Scope: one restart of com.harness.server onto code at or after M27c's last commit, for this M28 live proof only.
 - Pickup check 2026-10-06: 5 criteria (run it); shape OK (real entry point: the app in Expo Go on the owner's iPhone against the live Mac, and `GET /api/ps`); one signal IMPLEMENTATION_PLUS_LIVE_PROOF, proof only - not split. M27b detail archived to `.harness/archive/M27b.md` (886 -> 837 lines). Tasks for the restarted proof are numbered from M28-T4; attempt-1 T1-T3 stay as history.
@@ -719,6 +783,9 @@ FR55 must be amended: after tapping Coding on Models, stay on Models. Undecided:
 
 Recommended decision:
 /clear, then /harness:roast-requirements to amend FR55 (stay on Models after a flip to coding; decide flip-back too) and the matching AC39/AC40 wording and M28-AC4/AC5; then a small fix milestone ahead of M28 (phone only: the mode switch no longer navigates, with a test); then M28's phone proof restarts from the start, with a fresh owner authorisation before any com.harness.server restart (the 2026-10-06 authorisation covered this run only).
+
+Resolution (2026-10-06):
+Resolved 2026-10-06 by the human (commit 8937ff0: FR55 amended - a completed flip in either direction stays on the models screen, which shows the entered mode; Back from the models screen after a flip lands on the entered mode's conversation list, never on a conversation of the other mode; a flip-back cancelled at FR6's warning stays in coding mode on the models screen; AC39, AC40 and the FR55 edge case amended to match; Decision 'Stay on the models screen after a flip, both directions', superseding 'Land on the conversation list after a flip'). Fix milestone M27d (amended FR55) runs ahead of M28; M28 returns to TODO and its phone proof restarts from the start after M27d, with M28-AC4 and M28-AC5 amended to the new AC39 wording and M28-AC1 reset to code at or after M27d's last commit. The 2026-10-06 restart authorisation covered attempt 2 only: restarting com.harness.server again must be asked of the owner first (no standing permission). Attempt-2 tasks M28-T4, M28-T5 and their evidence stay as history; nothing from attempt 2 counts as evidence for the restarted proof.
 
 #### History — attempt 1 (BLOCKED 2026-10-05; superseded, not evidence for the restarted proof)
 
@@ -778,11 +845,13 @@ Pending.
 
 ### Follow-ups
 
+- Resolved 2026-10-06 by the FR55 amendment (8937ff0, M27d): a flip in either direction stays on the models screen; Back lands on the entered mode's conversation list.
+- Placed ahead of M5a (2026-10-05): see M25 Follow-ups. Now runs after M27d.
+- milestones.md is ~930 lines after this replan but nothing is archivable: M27c is the most recently settled (protected), M27d/M28 are TODO, M5a is BLOCKED; earlier settled milestones are already pointers.
 - Resolved 2026-10-05 by FR56 (M27c): the owner's coding-mode reskin request (earlier cut-off message) became the 'modern terminal' look chosen from mockups.
-- Resolved 2026-10-05 by FR55 (M27b): a completed flip lands on the entered mode's conversation list; a cancelled flip-back stays put.
-- Placed ahead of M5a (2026-10-05): see M25 Follow-ups. Now runs after M27b and M27c.
-- Owner request 2026-10-06 (M28-T5 step 2): stay on the Models screen after tapping Coding (changes FR55). Needs roast-requirements; flip-back behaviour undecided.
-- milestones.md is ~915 lines after this replan but nothing is archivable: M27 is the most recently settled (protected), M27b/M27c/M28 are TODO, M5a is BLOCKED; earlier settled milestones are already pointers.
+- Resolved 2026-10-05 by FR55 (M27b): a completed flip lands on the entered mode's conversation list; a cancelled flip-back stays put. Superseded 2026-10-06 by the FR55 amendment (M27d).
+- Attempt-2 follow-ups, history: Owner request 2026-10-06 (M28-T5 step 2): stay on the Models screen after tapping Coding (changes FR55). Resolved by 8937ff0.
+- Status bar carried from M27c: in coding mode the phone's status-bar text may stay dark on the near-black background; check on the phone during the proof.
 - Attempt-1 follow-ups, history:
   - Owner phone steps handed over 2026-10-05 after M28-T1: phone screenshots saved as .harness/evidence/M28-AC2-*.png / M28-AC3-*.png; agent captures `GET /api/ps` to .harness/evidence/M28-T2-apips-*.json after the coding load and after the flip back.
   - Placed ahead of M5a (2026-10-05): see M25 Follow-ups.
