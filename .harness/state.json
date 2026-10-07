@@ -17526,12 +17526,28 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "new Mac-only script and test-only fake HTTP server; load/unload ordering fully exercised by the fake"
           },
-          "attempts": []
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M34-T2-verifier.log",
+              "note": "server/scripts/timing-study.ts (runStudy + CLI, MEASUREMENTS map 1-3, STUDY_NUM_CTX 40960, think:false/stream:false/keep_alive:-1 on every chat, raw/<NNN>-<label>.json per call, summary.json, MLX tag refused exit 2, restore in finally), server/scripts/fake-ollama.ts (single-slot fake), 13 tests; verifier re-ran focused 13 pass + typecheck exit 0, full server 534 pass + typecheck exit 0, mobile 850 pass + typecheck exit 0; files allowed; tests weakened NO. Stated deviations: restore also when context_length differs; CLI exit 1 when a whole measurement throws; unload wait polls /api/ps 100 ms, 30 s deadline. Not explicitly confirmed by the verifier: warm call uses a different prompt of the same size (reviewer to check)."
+            }
+          ]
         }
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test && bun run typecheck && cd ../mobile && bun test && bun run typecheck",
+          "runner": "reviewer",
+          "diff": "git diff 3e92285b081baee79c33f86ebc1a3f1562a8f7ec HEAD"
+        }
+      ],
       "follow_ups": [],
       "complexity_signals": [
         "IMPLEMENTATION_PLUS_LIVE_PROOF"
