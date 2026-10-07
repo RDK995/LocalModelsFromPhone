@@ -1,0 +1,100 @@
+# M31-T2 Verifier Run
+
+## Current Commit
+d78f499 M31: archive M29 detail, open milestone branch, record baseline
+
+## Test Command
+cd /Users/ryankenny/Projects/CodingHarnessv2/mobile && bun test src/appConfig.test.ts && bun test && bun run typecheck
+
+## Output
+
+### appConfig.test.ts
+bun test v1.4.0 (1381054db)
+
+ 5 pass
+ 0 fail
+ 17 expect() calls
+Ran 5 tests across 1 file. [2.45s]
+
+### Full suite
+bun test v1.4.0 (1381054db)
+
+ 730 pass
+ 0 fail
+ 13740 expect() calls
+Ran 730 tests across 58 files. [2.75s]
+
+### Typecheck
+$ tsc --noEmit
+(no errors)
+
+## Exit Status
+0 (all commands passed)
+
+## Files Changed Verification
+
+### Modified Files (from git diff HEAD):
+- mobile/app.json: Changed expo.name, added icon and splash config, updated favicon
+  Status: ALLOWED
+
+### New Files (untracked, relevant to T2):
+- mobile/assets/icon.png: PNG file, 1024x1024, RGBA 8-bit
+  Status: ALLOWED
+- mobile/assets/splash.png: PNG file, 1024x1024, RGBA 8-bit
+  Status: ALLOWED
+- mobile/scripts/make-brand-images.ts: Generator script
+  Status: ALLOWED
+- mobile/src/appConfig.test.ts: Test file
+  Status: ALLOWED
+
+### Excluded from T2 check (M31-T1 task):
+- mobile/src/ui/BrandHeaderTitle.tsx
+- mobile/src/ui/BrandLogoView.tsx
+- mobile/src/ui/brandLogo.test.ts
+- mobile/src/ui/brandLogo.ts
+
+### Excluded (orchestrator files):
+- .harness/evidence/*
+- .harness/tasks/*
+
+### Excluded (pre-existing):
+- reports/Fast local deep research redesign.md
+- research_notes/Fast local deep research redesign/
+
+## Dependency Check
+
+No changes to mobile/package.json - no new dependencies added.
+Generator uses only node:zlib, node:fs, node:path (built-in).
+
+## Reproducibility Check
+
+Before generator run:
+- icon.png: 30f161373abe112a3b5fa01a2db8bd8a3805b21f
+- splash.png: e1ac00cd2353f5560a454803a232624ca438e0b3
+
+After running `bun scripts/make-brand-images.ts`:
+- icon.png: 30f161373abe112a3b5fa01a2db8bd8a3805b21f (MATCHES)
+- splash.png: e1ac00cd2353f5560a454803a232624ca438e0b3 (MATCHES)
+
+Reproducibility: CONFIRMED - byte-identical output
+
+## Geometry Verification
+
+Test file checks:
+- Stem white pixel at (38,60): [255, 255, 255, 255] ✓
+- Background teal pixel at (100,60): [0x0f, 0x76, 0x6e, 255] ✓
+- Full-bleed corner (0,0) opaque: alpha=255 ✓
+- Rounded corner (0,0) transparent: alpha=0 ✓
+- Rounded stem (38,60) white: [255, 255, 255, 255] ✓
+
+Geometry: CONFIRMED - matches artwork specification
+
+## Test Coverage
+
+1. "app is named Ken-GPT" - Verifies M31-AC3
+2. "icon and splash image are bundled PNG files" - Verifies M31-AC3
+3. "icon is 1024x1024" - Validates PNG dimensions
+4. "logo geometry: white stem, teal background, rounded corner transparent" - Verifies artwork
+5. "committed images equal the generator output" - Verifies reproducibility
+
+All tests passed with no assertions weakened.

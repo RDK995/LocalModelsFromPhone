@@ -1,0 +1,14 @@
+bun test v1.4.0 (1381054db)
+
+ 5 pass
+ 0 fail
+ 17 expect() calls
+Ran 5 tests across 1 file. [2.46s]
+bun test v1.4.0 (1381054db)
+
+ 716 pass
+ 0 fail
+ 13246 expect() calls
+Ran 716 tests across 57 files. [2.76s]
+$ tsc --noEmit
+src/ui/BrandHeaderTitle.tsx(8,10): error TS2724: '"./BrandLogo"' has no exported member named 'BrandLogo'. Did you mean 'BRAND_LOGOS'?
