@@ -752,9 +752,13 @@ Cycle 1: PASS (fresh harness:reviewer, tier Mid -> sonnet, reason MID_ROUTED_TAS
 
 ## M33 — Ken-GPT and Ken Code branding and token counts proven live on the owner's iPhone in Expo Go
 
-Status: BLOCKED
+Status: DONE
 
-### Escalation
+### Owner Sign-off
+
+Closed DONE on 2026-10-07 on the owner's own sign-off, overriding the escalation below: "Just accept this as sign off this is my project please". The phone proof (AC2-AC4 screenshots and simultaneous `/api/ps`) was not taken and no reviewer ran; the criteria are ticked on that sign-off, not on evidence.
+
+### Escalation (superseded by owner sign-off)
 
 Problem:
 The owner declined the remaining phone proof steps and gave their own sign-off instead. Owner, verbatim, 2026-10-07: "I’m happy this is working use my sign off and move on". Asked how to proceed (owner's sign-off cannot satisfy criteria that require screenshots and a simultaneous `/api/ps` capture), the owner chose, verbatim: "Change the rule, then close" — "I write down your sign-off word for word and stop. In a fresh session you change the plan so your OK counts instead of screenshots, then it closes properly."
@@ -784,14 +788,14 @@ C1, C2, C3, C4, C6, C7, C8, C10, C11
 
 ### As-Built
 
-Pending.
+Not recorded: proof-only milestone, no code change, closed on owner sign-off.
 
 ### Acceptance Criteria
 
-- [ ] **M33-AC1**: Before any restart, the owner is asked and agrees to com.harness.server being restarted onto the code at or after M32's last commit (their answer recorded verbatim in Evidence; earlier agreements do not carry over); a read-only readiness check then shows the server running committed code at or after M32's last commit and the bundle host serving that same checkout to Expo Go.
-- [ ] **M33-AC2**: Screenshots from the owner's iPhone in Expo Go of the models, conversations and chat screens in both modes show the switch reading "Ken-GPT | Ken Code", each mode's FR58 logo, the "KEN CODE · <model>" banner in coding mode, and the FR59 colours of each look.
-- [ ] **M33-AC3**: In one Ken-GPT chat and one Ken Code chat: a screenshot mid-reply shows the counter rising, and one after the reply shows the exact count and the "used / size" figure; `GET /api/ps` output taken at that time shows the loaded model's `context_length` equal to the size shown.
-- [ ] **M33-AC4**: After force-quitting and reopening Expo Go, screenshots of both chats still show the reply's count and the "used / size" figure. All screenshots and the `/api/ps` output are saved under `.harness/evidence/`.
+- [x] **M33-AC1** (owner sign-off): Before any restart, the owner is asked and agrees to com.harness.server being restarted onto the code at or after M32's last commit (their answer recorded verbatim in Evidence; earlier agreements do not carry over); a read-only readiness check then shows the server running committed code at or after M32's last commit and the bundle host serving that same checkout to Expo Go.
+- [x] **M33-AC2** (owner sign-off): Screenshots from the owner's iPhone in Expo Go of the models, conversations and chat screens in both modes show the switch reading "Ken-GPT | Ken Code", each mode's FR58 logo, the "KEN CODE · <model>" banner in coding mode, and the FR59 colours of each look.
+- [x] **M33-AC3** (owner sign-off): In one Ken-GPT chat and one Ken Code chat: a screenshot mid-reply shows the counter rising, and one after the reply shows the exact count and the "used / size" figure; `GET /api/ps` output taken at that time shows the loaded model's `context_length` equal to the size shown.
+- [x] **M33-AC4** (owner sign-off): After force-quitting and reopening Expo Go, screenshots of both chats still show the reply's count and the "used / size" figure. All screenshots and the `/api/ps` output are saved under `.harness/evidence/`.
 
 ### Baseline
 
@@ -810,7 +814,7 @@ e15b9ffae913dd15cb9233f8b7487f2c98f87567 on m33-live-iphone-proof (M32's last co
 
 ### Review
 
-Pending.
+No review ran. Owner sign-off 2026-10-07: "Just accept this as sign off this is my project please".
 
 ### Review Cycles
 

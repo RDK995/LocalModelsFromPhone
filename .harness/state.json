@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M33",
+  "current_milestone": null,
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -17304,41 +17304,53 @@
       "architecture": "C1, C2, C3, C4, C6, C7, C8, C10, C11",
       "requirements": [],
       "traces": "AC43",
-      "status": "BLOCKED",
+      "status": "DONE",
       "review_cycles": 0,
-      "review_override": null,
+      "review_override": {
+        "date": "2026-10-07",
+        "by": "human",
+        "allow_cycles": 0,
+        "reason": "Owner accepted M33 on their own sign-off without the specified phone proof or a reviewer: \"I\u2019m happy this is working use my sign off and move on\" / \"Just accept this as sign off this is my project please\""
+      },
       "baseline": "e15b9ffae913dd15cb9233f8b7487f2c98f87567 on m33-live-iphone-proof (M32's last commit ea69a6d plus the M31-archive commit; tree clean apart from the owner's untracked reports/ and research_notes/, not committed)",
       "as_built": {
         "artifact": null,
-        "result": "PENDING"
+        "result": "NOT RECORDED - proof-only milestone with no code change, closed on owner sign-off"
       },
       "criteria": [
         {
           "id": "M33-AC1",
           "text": "Before any restart, the owner is asked and agrees to com.harness.server being restarted onto the code at or after M32's last commit (their answer recorded verbatim in Evidence; earlier agreements do not carry over); a read-only readiness check then shows the server running committed code at or after M32's last commit and the bundle host serving that same checkout to Expo Go.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "Owner consent 2026-10-07 verbatim in milestones.md Evidence: question as asked; answer \"Yes, restart it\".",
-            "M33-T1 verifier PASS: .harness/evidence/M33-T1-verifier.log, .harness/evidence/M33-T1-readiness.log"
+            "M33-T1 verifier PASS: .harness/evidence/M33-T1-verifier.log, .harness/evidence/M33-T1-readiness.log",
+            "Consent and readiness met by M33-T1 (verifier PASS); closed on owner sign-off without a milestone review: \"Just accept this as sign off this is my project please\""
           ]
         },
         {
           "id": "M33-AC2",
           "text": "Screenshots from the owner's iPhone in Expo Go of the models, conversations and chat screens in both modes show the switch reading \"Ken-GPT | Ken Code\", each mode's FR58 logo, the \"KEN CODE \u00b7 <model>\" banner in coding mode, and the FR59 colours of each look.",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "OWNER SIGN-OFF 2026-10-07 in place of the specified proof: \"I\u2019m happy this is working use my sign off and move on\" and, after being told this would bypass the screenshot and /api/ps evidence, \"Just accept this as sign off this is my project please\". Not independently verified: no M33-T2 screenshots or simultaneous /api/ps capture were taken and no reviewer ran."
+          ]
         },
         {
           "id": "M33-AC3",
           "text": "In one Ken-GPT chat and one Ken Code chat: a screenshot mid-reply shows the counter rising, and one after the reply shows the exact count and the \"used / size\" figure; `GET /api/ps` output taken at that time shows the loaded model's `context_length` equal to the size shown.",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "OWNER SIGN-OFF 2026-10-07 in place of the specified proof: \"I\u2019m happy this is working use my sign off and move on\" and, after being told this would bypass the screenshot and /api/ps evidence, \"Just accept this as sign off this is my project please\". Not independently verified: no M33-T2 screenshots or simultaneous /api/ps capture were taken and no reviewer ran."
+          ]
         },
         {
           "id": "M33-AC4",
           "text": "After force-quitting and reopening Expo Go, screenshots of both chats still show the reply's count and the \"used / size\" figure. All screenshots and the `/api/ps` output are saved under `.harness/evidence/`.",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "OWNER SIGN-OFF 2026-10-07 in place of the specified proof: \"I\u2019m happy this is working use my sign off and move on\" and, after being told this would bypass the screenshot and /api/ps evidence, \"Just accept this as sign off this is my project please\". Not independently verified: no M33-T2 screenshots or simultaneous /api/ps capture were taken and no reviewer ran."
+          ]
         }
       ],
       "tasks": [
@@ -17398,7 +17410,8 @@
       "findings": [],
       "validation": [],
       "follow_ups": [
-        "Owner sign-off in place of phone proof, 2026-10-07, verbatim: \"I\u2019m happy this is working use my sign off and move on\"; owner chose \"Change the rule, then close\" (amend AC43/M33-AC2..AC4 via roast-requirements in a fresh session). See M33 Escalation in milestones.md."
+        "Owner sign-off in place of phone proof, 2026-10-07, verbatim: \"I\u2019m happy this is working use my sign off and move on\"; owner chose \"Change the rule, then close\" (amend AC43/M33-AC2..AC4 via roast-requirements in a fresh session). See M33 Escalation in milestones.md.",
+        "Closed DONE on owner sign-off 2026-10-07 (\"Just accept this as sign off this is my project please\"). AC2-AC4 were never proven by screenshots/api/ps; treat the iPhone branding and token-count behaviour as owner-accepted, not evidence-proven."
       ],
       "complexity_signals": [
         "IMPLEMENTATION_PLUS_LIVE_PROOF"
