@@ -731,7 +731,7 @@ Cycle 2: PASS — tier Mid (sonnet, MID_ROUTED_TASK_IN_DIFF), diff d3b741a..23fe
 
 ## M30 — Each conversation's chat screen shows how much of the model's context window it has used, as used / size
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -756,6 +756,8 @@ Pending.
 
 ### Baseline
 
+a0c8a247c964c988f5f77d1d19208ed0d65ee494 on m30-context-window-figure
+
 ### Evidence
 
 ### Validation
@@ -772,6 +774,9 @@ Pending.
 
 - Appended after M5a (2026-10-07, extension for FR57-FR61): all 56 earlier milestones are DONE and current_milestone was null, so the new milestones run in order M29, M30, M31, M32, M33. Ordered by integration risk: the token counts (M29, M30) cross the server/phone boundary and depend on Ollama's own figures, so they go first; the branding (M31, M32) is phone-only; the live iPhone proof (M33) is last because it needs all four.
 - Planning note: Shape/size check 2026-10-07 (generation): 4 criteria; real entry points POST /v1/chat with its events stream (server tests) and the chat screen (app tests). One signal SUBSYSTEMS_GT_3, seam check recorded in the outcome. Material risk for the plan: whether Ollama 0.32.14's prompt_eval_count leaves out cache-reused prompt tokens must be settled against the live Ollama on the Mac (a read-only /api/chat call twice with the same history) before the server's used figure is designed; if it does, the server must derive the whole prompt another way (e.g. Ollama's tokenizer or the previous call's prompt plus output plus new text) and the fake in M30-AC1 must model that. `GET /api/ps` context_length is already reachable through the C7 Ollama client (server/src/ollama/client.ts); C5 reports resident models from it.
+- Live probe 2026-10-07 (read-only, Ollama 0.32.14 at http://127.0.0.1:11434, model qwen3-coder:30b, /api/ps context_length 262144; stream:false, num_predict 8, think false): call A (system ~300 words + 'Say hi.') prompt_eval_count 331, eval_count 8, prompt_eval_duration 875188000 ns; call B identical body: prompt_eval_count 331, eval_count 8, prompt_eval_duration 22067000 ns (cache reused, ~40x faster, count unchanged); call C (A + assistant reply + 'Say bye.'): prompt_eval_count 352, eval_count 7, prompt_eval_duration 119162000 ns. Finding: on this Ollama, prompt_eval_count is the WHOLE prompt including cache-reused tokens. POST /api/tokenize returns HTTP 404 (no tokenizer endpoint).
+- Design decision for the used figure (orchestrator, from the probe): used = last model call's prompt_eval_count + eval_count, taken directly. For M30-AC1's cache-omission clause the server keeps, per model, the previous call's message list and its whole prompt + output; when a new call's messages extend that list as a prefix and the reported prompt_eval_count is smaller than the previous call's whole prompt + output (impossible if the count were whole), the server reports previous whole prompt + output + reported count as the whole prompt. On the live Ollama the condition never fires (C: 352 > 331 + 8). size = /api/ps context_length for the reply's model, read at finish. Planned tasks (not yet dispatched): T1 server done event used/size + compensation + HTTP tests (Mid, ORDINARY_IMPLEMENTATION); T2 mobile store/client save used/size per conversation, unchanged by deep research and errors (Mid); T3 chat screen figure both modes, thousands separators, warning colour at >= 80 % (Mid, after T2).
+- Orchestrator handoff 2026-10-07: phase reached its turn budget after archiving M5a (milestones.md 970 -> 906 lines; M29 is the most recently settled and is kept), opening branch m30-context-window-figure and the live probe. No task dispatched yet; navigator code-location brief was not delivered (re-ask at the next phase opening: shared/api.ts DoneEvent, server/src/generations/manager.ts stats helper, server/src/ollama/client.ts /api/ps, mobile done handling, chat screens, look colour tokens, baseline test exit codes).
 
 ## M31 — The app is called Ken-GPT and Ken Code, with each mode's logo on its screens and its side of the switch
 
