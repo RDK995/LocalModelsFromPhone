@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "current_milestone": null,
+ "current_milestone": "M29",
  "requirements": {
   "FR9": "M1",
   "FR12": "M1",
@@ -57,7 +57,12 @@
   "FR52": "M27",
   "FR54": "M27b",
   "FR55": "M27e",
-  "FR56": "M27c"
+  "FR56": "M27c",
+  "FR60": "M29",
+  "FR61": "M30",
+  "FR57": "M31",
+  "FR58": "M31",
+  "FR59": "M32"
  },
  "milestones": {
   "M1": {
@@ -16544,6 +16549,288 @@
     "remaining": "Human reboot + phone check + post-reboot readiness log. Decision resolved 2026-09-26 (human): typing the Mac password at the FileVault unlock screen counts as part of rebooting, not a manual step; no change to FileVault or architecture.",
     "recommended": "Treat logging in at the unlock screen as part of rebooting (no change), perform the reboot steps, and record the evidence; do not disable FileVault or move to system daemons (that would be a material architecture change)."
    }
+  },
+  "M29": {
+   "id": "M29",
+   "title": "While a reply is being written the phone shows its tokens rising, then the Mac's exact count, kept with the reply",
+   "outcome": "In both modes (Ken-GPT and Ken Code; ordinary, web and deep research replies), while a reply is being generated a line under it shows the tokens produced so far - thinking included - and the seconds elapsed, rising as output arrives (e.g. \"↓ 312 tokens · 14s\"); while streaming the count is the phone's estimate from the stream, and when the reply finishes it is replaced by the Mac's exact count, which the server puts on the reply's finish (done) event: Ollama's eval_count summed over every model call that produced the reply (every tool round of a web reply, every call of a deep research run). The final count and time are saved with the reply and shown whenever the conversation is opened; a stopped reply keeps its count up to the stop; a reply resumed after a drop (FR11) continues counting rather than restarting; a reply that fails with an error saves no exact count; replies saved before this change show no count. Planned 2026-10-07 from FR57-FR61 / AC41-AC43 (Ken-GPT / Ken Code branding and token counts). FR57-FR61 with AC41-AC43 split at generation into M29 (FR60, live reply counter), M30 (FR61, context window used / size), M31 (FR57, FR58, names and logos), M32 (FR59, Direction D colours) and M33 (live iPhone proof, AC43): as one milestone it carries IMPLEMENTATION_PLUS_LIVE_PROOF (AC43 on the owner's iPhone in Expo Go), MULTIPLE_OUTCOMES (reply counter, context figure, names and logos, and colours are each independently demonstrable), SUBSYSTEMS_GT_3 (C1, C2, C3, C6, C7, C8), PRODUCTION_FILES_GT_8 and WORKER_TASKS_GT_6. This part keeps one signal, SUBSYSTEMS_GT_3 (C1, C2, C3, C6, C7); seam check: the server's summed exact count and the phone's counter are one outcome - the exact count has no user-visible use without the counter, and the counter's finish value has no source without it - as M25 kept its server flag with the phone list; not split further.",
+   "architecture": "C1, C2, C3, C6, C7",
+   "requirements": [
+    "FR60"
+   ],
+   "traces": "AC42 (FR60 part: the live counter rises with streamed output and is replaced by the exact count at finish; a web reply's exact count is the sum over its tool rounds and a deep research run's over all its calls; the count and time survive closing and reopening; a stopped reply keeps its partial count and a resumed reply continues it; old replies show no count; all existing tests pass), FR11 (resume after a drop), FR10 (Stop), FR36/FR38 (deep research run and its stop/resume)",
+   "status": "TODO",
+   "review_cycles": 0,
+   "review_override": null,
+   "baseline": null,
+   "as_built": {
+    "artifact": null,
+    "result": "PENDING"
+   },
+   "criteria": [
+    {
+     "id": "M29-AC1",
+     "text": "Server tests through POST /v1/chat and the generation's events stream (GET /v1/generations/{id}/events) with a faked Ollama: the finish (done) event of an ordinary reply carries Ollama's eval_count for that call; of a web reply, the sum of eval_count over every model call of every tool round; of a deep research run, the sum over every model call in the run; thinking tokens are included because they are part of Ollama's eval_count. Existing done-event fields are unchanged.",
+     "status": "PENDING",
+     "evidence": []
+    },
+    {
+     "id": "M29-AC2",
+     "text": "App tests over faked streamed events, in both modes and for ordinary, web and deep research replies: while the reply streams, a line under it shows an estimated token count, thinking included, and the seconds elapsed (e.g. \"↓ 312 tokens · 14s\"), and the count rises as content and thinking events arrive; when the done event arrives the estimate is replaced by the done event's exact count.",
+     "status": "PENDING",
+     "evidence": []
+    },
+    {
+     "id": "M29-AC3",
+     "text": "App tests: the final count and elapsed time are saved with the reply and shown under it after the conversation store is reloaded (close and reopen); a stopped reply keeps the count it had at the stop; a reply resumed after a drop (Last-Event-ID resume, FR11) continues counting from where it was, not from zero; a reply that ends in an error saves no exact count; a reply saved before this change (no stored count) shows no count line.",
+     "status": "PENDING",
+     "evidence": []
+    },
+    {
+     "id": "M29-AC4",
+     "text": "All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.",
+     "status": "PENDING",
+     "evidence": []
+    }
+   ],
+   "tasks": [],
+   "reviews": [],
+   "findings": [],
+   "validation": [],
+   "follow_ups": [],
+   "complexity_signals": [
+    "SUBSYSTEMS_GT_3"
+   ],
+   "ordering_decision": "Appended after M5a (2026-10-07, extension for FR57-FR61): all 56 earlier milestones are DONE and current_milestone was null, so the new milestones run in order M29, M30, M31, M32, M33. Ordered by integration risk: the token counts (M29, M30) cross the server/phone boundary and depend on Ollama's own figures, so they go first; the branding (M31, M32) is phone-only; the live iPhone proof (M33) is last because it needs all four.",
+   "plan": null,
+   "planning_notes": [
+    "Shape/size check 2026-10-07 (generation): 4 criteria; real entry points POST /v1/chat with its events stream (server tests) and the chat screen's reply line (app tests, as M18/M19f). One signal SUBSYSTEMS_GT_3, seam check recorded in the outcome. Reconnaissance: the done event (DoneEvent in @shared/api) already carries eval_count and tokens_per_second; server/src/generations/manager.ts builds it from the final chunk's eval_count (line ~427), which for a web reply covers only the last tool round; server/src/generations/research.ts already sums eval_count per model call (line ~627) for its logs; cancelled and failed research paths send eval_count 0. Whether the phone's estimate counts streamed chunks or characters is a plan choice; FR60 only requires it rises with output and is replaced at finish."
+   ]
+  },
+  "M30": {
+   "id": "M30",
+   "title": "Each conversation's chat screen shows how much of the model's context window it has used, as used / size",
+   "outcome": "The chat screen of each conversation, in both modes, shows \"<used> / <size>\" with thousands separators (e.g. \"2,000 / 144,000\"): used is the tokens the model processed for the latest finished reply - its whole prompt (system text, conversation history and any web material) plus its output, from the last model call of that reply - and size is the context length of the model as loaded by Ollama when it produced that reply (`GET /api/ps` `context_length`). The server sends both on the reply's finish (done) event, reporting the whole prompt even when Ollama's prompt count leaves out tokens it reused from cache. The figure updates as each reply finishes, is saved with the conversation and shown on reopening, and is in the look's warning colour at 80 % of size or more. A deep research reply and a reply that fails with an error do not change it; a conversation with no reply since this change shows no figure; after a model change mid-conversation the size is that of the model that produced the latest reply. Second part of the FR57-FR61 split (see M29). One signal, SUBSYSTEMS_GT_3 (C1, C2, C3, C6, C7); seam check: the server's used/size and the phone's figure are one outcome, as in M29; not split further.",
+   "architecture": "C1, C2, C3, C6, C7",
+   "requirements": [
+    "FR61"
+   ],
+   "traces": "AC42 (FR61 part: the server's finish event carries used and size, used equals the last call's prompt plus output tokens (including any cache-reused prompt), size equals Ollama's context_length for the loaded model; the figure updates per reply, survives reopening, turns warning-coloured at 80 %, and is unchanged by a deep research reply; all existing tests pass), FR11 (resume), FR10 (Stop: a reply stopped before any output updates the figure only if the Mac reports the call's prompt count)",
+   "status": "TODO",
+   "review_cycles": 0,
+   "review_override": null,
+   "baseline": null,
+   "as_built": {
+    "artifact": null,
+    "result": "PENDING"
+   },
+   "criteria": [
+    {
+     "id": "M30-AC1",
+     "text": "Server tests through POST /v1/chat and the generation's events stream with a faked Ollama: the done event of an ordinary reply and of a web reply carries used = the last model call's prompt tokens plus its output tokens, and size = the `context_length` that `GET /api/ps` reports for the model that produced the reply; when the faked Ollama's prompt_eval_count leaves out prompt tokens reused from cache, used still counts the whole prompt (system text, history and any web material); a deep research reply's done event and an error carry no used/size; a reply stopped before any output carries used/size only when Ollama reported that call's prompt count.",
+     "status": "PENDING",
+     "evidence": []
+    },
+    {
+     "id": "M30-AC2",
+     "text": "App tests over faked events, in both modes: the chat screen shows \"<used> / <size>\" with thousands separators (e.g. \"2,000 / 144,000\") from the latest finished reply; it updates when each reply finishes; it is saved with the conversation and shown after the conversation store is reloaded; a deep research reply and a reply that ends in an error leave it unchanged; a conversation with no reply since this change shows no figure; after a model change mid-conversation the size shown is that of the model that produced the latest reply.",
+     "status": "PENDING",
+     "evidence": []
+    },
+    {
+     "id": "M30-AC3",
+     "text": "App tests: at 80 % of size or more (including at and above size) the figure is drawn in the current look's warning colour, in each mode; below 80 % it is drawn in the look's ordinary secondary text colour; nothing else changes when the window fills (no trimming).",
+     "status": "PENDING",
+     "evidence": []
+    },
+    {
+     "id": "M30-AC4",
+     "text": "All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.",
+     "status": "PENDING",
+     "evidence": []
+    }
+   ],
+   "tasks": [],
+   "reviews": [],
+   "findings": [],
+   "validation": [],
+   "follow_ups": [],
+   "complexity_signals": [
+    "SUBSYSTEMS_GT_3"
+   ],
+   "ordering_decision": "Appended after M5a (2026-10-07, extension for FR57-FR61): all 56 earlier milestones are DONE and current_milestone was null, so the new milestones run in order M29, M30, M31, M32, M33. Ordered by integration risk: the token counts (M29, M30) cross the server/phone boundary and depend on Ollama's own figures, so they go first; the branding (M31, M32) is phone-only; the live iPhone proof (M33) is last because it needs all four.",
+   "plan": null,
+   "planning_notes": [
+    "Shape/size check 2026-10-07 (generation): 4 criteria; real entry points POST /v1/chat with its events stream (server tests) and the chat screen (app tests). One signal SUBSYSTEMS_GT_3, seam check recorded in the outcome. Material risk for the plan: whether Ollama 0.32.14's prompt_eval_count leaves out cache-reused prompt tokens must be settled against the live Ollama on the Mac (a read-only /api/chat call twice with the same history) before the server's used figure is designed; if it does, the server must derive the whole prompt another way (e.g. Ollama's tokenizer or the previous call's prompt plus output plus new text) and the fake in M30-AC1 must model that. `GET /api/ps` context_length is already reachable through the C7 Ollama client (server/src/ollama/client.ts); C5 reports resident models from it."
+   ]
+  },
+  "M31": {
+   "id": "M31",
+   "title": "The app is called Ken-GPT and Ken Code, with each mode's logo on its screens and its side of the switch",
+   "outcome": "Chat mode is named Ken-GPT and coding mode Ken Code wherever the app names a mode: the FR54 switch reads \"Ken-GPT | Ken Code\" (replacing \"Chat | Coding\"), each side carrying its mode's small logo; screen titles; and FR56's banner, which reads \"KEN CODE · <resident model>\" (or that no coding model is loaded). Each mode's logo, drawn as in Direction D (`.harness/design/ken-brand-direction-d.dc.html`) - Ken-GPT a white joined chevron K on a #0F766E rounded square, Ken Code the same K split into \"|<\" in #5EEAD4 on a #12201F rounded square with a #1F3533 edge - is shown at the top of that mode's screens; logos are bundled with the app (vector via react-native-svg, which Expo Go includes, or images) and nothing is fetched to draw them; app text keeps the system font (Ken-GPT) and the phone's built-in monospace (Ken Code). `mobile/app.json` names the app \"Ken-GPT\" with the Ken-GPT logo as its icon and splash image. Behaviour is unchanged: only names and logos change here. Third part of the FR57-FR61 split (see M29). One signal, PRODUCTION_FILES_GT_8 (roughly eight to ten: two logo drawings, icon and splash images, app.json, the switch, the models, conversations and chat screens, the banner); seam check: names and logos land on the same switch sides and screen tops and are demonstrated by the same screen tests, so they are one outcome; colours (FR59) are a separate, independently testable outcome and are M32; not split further.",
+   "architecture": "C1, C8",
+   "requirements": [
+    "FR57",
+    "FR58"
+   ],
+   "traces": "AC41 (FR57, FR58 parts: the switch reads \"Ken-GPT | Ken Code\" and shows the current mode under FR54's rules; each mode's screens show that mode's logo; the coding banner reads \"KEN CODE · <model>\"; app.json names the app \"Ken-GPT\" with the Ken-GPT logo as icon and splash; all existing tests pass), FR54 (switch rules unchanged), FR56 (banner, font and code tag kept)",
+   "status": "TODO",
+   "review_cycles": 0,
+   "review_override": null,
+   "baseline": null,
+   "as_built": {
+    "artifact": null,
+    "result": "PENDING"
+   },
+   "criteria": [
+    {
+     "id": "M31-AC1",
+     "text": "App tests: the mode switch reads \"Ken-GPT | Ken Code\" (no \"Chat | Coding\" remains in the app) and shows the current mode under FR54's rules, each side carrying its mode's logo; screen titles name the mode as Ken-GPT or Ken Code; the coding conversation list's banner reads \"KEN CODE · <resident model>\", or says no coding model is loaded.",
+     "status": "PENDING",
+     "evidence": []
+    },
+    {
+     "id": "M31-AC2",
+     "text": "App tests: the models, conversations and chat screens show the current mode's logo at the top, the Ken-GPT logo in chat mode and the Ken Code logo in coding mode; each logo is drawn from bundled artwork matching Direction D (Ken-GPT: white joined chevron K on #0F766E rounded square; Ken Code: \"|<\" in #5EEAD4 on #12201F rounded square with #1F3533 edge) with no network request; app text keeps the system font in chat mode and the built-in monospace in coding mode (no custom font bundled).",
+     "status": "PENDING",
+     "evidence": []
+    },
+    {
+     "id": "M31-AC3",
+     "text": "Test of `mobile/app.json`: `expo.name` is \"Ken-GPT\"; `expo.icon` and the splash image point at the bundled Ken-GPT logo image, and those files exist in the repository.",
+     "status": "PENDING",
+     "evidence": []
+    },
+    {
+     "id": "M31-AC4",
+     "text": "Behaviour is unchanged and all existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0; existing tests that assert \"Chat | Coding\" or \"CODING MODE\" are changed in place to the new names, not deleted.",
+     "status": "PENDING",
+     "evidence": []
+    }
+   ],
+   "tasks": [],
+   "reviews": [],
+   "findings": [],
+   "validation": [],
+   "follow_ups": [],
+   "complexity_signals": [
+    "PRODUCTION_FILES_GT_8"
+   ],
+   "ordering_decision": "Appended after M5a (2026-10-07, extension for FR57-FR61): all 56 earlier milestones are DONE and current_milestone was null, so the new milestones run in order M29, M30, M31, M32, M33. Ordered by integration risk: the token counts (M29, M30) cross the server/phone boundary and depend on Ollama's own figures, so they go first; the branding (M31, M32) is phone-only; the live iPhone proof (M33) is last because it needs all four.",
+   "plan": null,
+   "planning_notes": [
+    "Shape/size check 2026-10-07 (generation): 4 criteria; real entry points the app's screens and mode switch (app tests, as M27b/M27c) and mobile/app.json as read by Expo Go. One signal PRODUCTION_FILES_GT_8, seam check recorded in the outcome. Reconnaissance: \"Chat | Coding\"/\"CODING MODE\" strings live in mobile/src/ui/useAppMode.tsx, modeSwitchTap.ts, codingListMarks.ts and mobile/src/app/conversations.tsx; react-native-svg is not yet in mobile/package.json (if used it must be added at the version Expo Go SDK 57 bundles, e.g. `npx expo install react-native-svg`); mobile/app.json has no icon or splash today and its web favicon path ./assets/favicon.png does not exist. Screens are .tsx and not bun-importable, so pure modules plus structural tests are the expected oracle, as M27c."
+   ]
+  },
+  "M32": {
+   "id": "M32",
+   "title": "Both looks take Direction D's teal colours, with readable text in each",
+   "outcome": "Every colour role of both looks (`mobile/src/ui/look.ts`) takes a Direction D value. Ken-GPT (light): accent, buttons, switch and user bubble Teal #0F766E with white text; main text Deep #10201E; secondary text Sea grey #4F6461; reply bubble #E6F2F0; input and subtle backgrounds Foam #F1F7F6; background Paper #FFFFFF. Ken Code (dark): background Abyss #0A1214; bubbles, inputs, cards and code Panel #12201F; edges #1F3533 / #1A2B2A; highlights, prompt text and spinner Aqua #5EEAD4 (selected switch side Aqua with Abyss text); notices Amber #F5C26B; text #E2F1EE; dim text #7A9592. Danger/error colours are a red chosen to suit each palette. Every text role meets 4.5:1 contrast against its background. This amends FR56: chat mode's look now changes, and coding mode's GitHub-dark colours are replaced; FR56's monospace font, banner and \"code\" tag stay. Fourth part of the FR57-FR61 split (see M29). No operational-complexity signal: phone only (C1), the look module, its tests and any screen that still hard-codes a colour.",
+   "architecture": "C1",
+   "requirements": [
+    "FR59"
+   ],
+   "traces": "AC41 (FR59 part: every colour role of both looks equals its FR59 value; text roles meet 4.5:1 against their backgrounds; all existing tests pass), FR56 (font, banner and code tag kept; its unchanged-chat-look rule and GitHub-dark colours superseded), FR61 (the warning colour M30 uses)",
+   "status": "TODO",
+   "review_cycles": 0,
+   "review_override": null,
+   "baseline": null,
+   "as_built": {
+    "artifact": null,
+    "result": "PENDING"
+   },
+   "criteria": [
+    {
+     "id": "M32-AC1",
+     "text": "App tests: every colour role of the Ken-GPT look equals its FR59 value - accent, primary buttons, selected switch side and user bubble #0F766E with #FFFFFF text on them; main text #10201E; secondary text #4F6461; reply bubble #E6F2F0; input and subtle backgrounds #F1F7F6; background #FFFFFF - and each remaining role (e.g. dividers, borders, success, deep research button, warning, danger) takes a value from the Direction D board (`.harness/design/ken-brand-direction-d.dc.html`) or, for danger/error, a red chosen for this palette; the full role-to-value table is recorded in Evidence.",
+     "status": "PENDING",
+     "evidence": []
+    },
+    {
+     "id": "M32-AC2",
+     "text": "App tests: every colour role of the Ken Code look equals its FR59 value - background #0A1214; bubbles, inputs, cards and code #12201F; edges #1F3533 / #1A2B2A; highlights, prompt text and spinner #5EEAD4; selected switch side #5EEAD4 with #0A1214 text; notices #F5C26B; text #E2F1EE; dim text #7A9592 - and danger/error is a red chosen for this palette; no GitHub-dark value remains; the full role-to-value table is recorded in Evidence.",
+     "status": "PENDING",
+     "evidence": []
+    },
+    {
+     "id": "M32-AC3",
+     "text": "App tests compute WCAG contrast for every text role against the background it is drawn on in its look (including white on Teal, Abyss on Aqua, Amber notices, the warning colour M30's figure uses, and danger text) and each is at least 4.5:1; the models, conversations and chat screens take these colours in each mode.",
+     "status": "PENDING",
+     "evidence": []
+    },
+    {
+     "id": "M32-AC4",
+     "text": "FR56's monospace font, banner and \"code\" tag are unchanged; all existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0; existing tests that assert the old chat look or the GitHub-dark values are changed in place to the FR59 values, not deleted.",
+     "status": "PENDING",
+     "evidence": []
+    }
+   ],
+   "tasks": [],
+   "reviews": [],
+   "findings": [],
+   "validation": [],
+   "follow_ups": [],
+   "complexity_signals": [],
+   "ordering_decision": "Appended after M5a (2026-10-07, extension for FR57-FR61): all 56 earlier milestones are DONE and current_milestone was null, so the new milestones run in order M29, M30, M31, M32, M33. Ordered by integration risk: the token counts (M29, M30) cross the server/phone boundary and depend on Ollama's own figures, so they go first; the branding (M31, M32) is phone-only; the live iPhone proof (M33) is last because it needs all four.",
+   "plan": null,
+   "planning_notes": [
+    "Shape/size check 2026-10-07 (generation): 4 criteria; real entry point the app's screens through their look (app tests, as M27c's screenLook tests). No operational-complexity signal. Reconnaissance: mobile/src/ui/look.ts defines 37 colour roles per look (chatLook, codingLook) as pure data; FR59 names about a dozen values by function, so the plan maps every remaining role to a Direction D value (from the board) and records the table - that mapping is a design fill-in under FR59's 'every colour role takes a Direction D value', not an open question. Ken-GPT has no named warning colour in FR59; the plan picks one from the board that meets 4.5:1 (M30-AC3 uses the look's warning colour)."
+   ]
+  },
+  "M33": {
+   "id": "M33",
+   "title": "Ken-GPT and Ken Code branding and token counts proven live on the owner's iPhone in Expo Go",
+   "outcome": "After M29-M32 are DONE, and after the owner is asked and agrees to com.harness.server being restarted onto that code (asked first: no standing permission; earlier agreements do not carry over), the owner on their iPhone in Expo Go against the Mac shows: both modes' models, conversations and chat screens with the FR57 names, FR58 logos and FR59 colours; in one Ken-GPT chat and one Ken Code chat, a reply with the counter rising mid-reply and, after it finishes, the exact count and the \"used / size\" figure, whose size matches `GET /api/ps` `context_length` at that time; and, after force-quitting and reopening Expo Go, both still shown. Screenshots and the `/api/ps` output are kept as evidence. A step that fails is recorded and brought to the owner, not repeated until it passes. Fifth part of the FR57-FR61 split (see M29). Operational-complexity signal: IMPLEMENTATION_PLUS_LIVE_PROOF (one signal; proof only, no production change expected) - not split.",
+   "architecture": "C1, C2, C3, C4, C6, C7, C8, C10, C11",
+   "requirements": [],
+   "traces": "AC43",
+   "status": "TODO",
+   "review_cycles": 0,
+   "review_override": null,
+   "baseline": null,
+   "as_built": {
+    "artifact": null,
+    "result": "PENDING"
+   },
+   "criteria": [
+    {
+     "id": "M33-AC1",
+     "text": "Before any restart, the owner is asked and agrees to com.harness.server being restarted onto the code at or after M32's last commit (their answer recorded verbatim in Evidence; earlier agreements do not carry over); a read-only readiness check then shows the server running committed code at or after M32's last commit and the bundle host serving that same checkout to Expo Go.",
+     "status": "PENDING",
+     "evidence": []
+    },
+    {
+     "id": "M33-AC2",
+     "text": "Screenshots from the owner's iPhone in Expo Go of the models, conversations and chat screens in both modes show the switch reading \"Ken-GPT | Ken Code\", each mode's FR58 logo, the \"KEN CODE · <model>\" banner in coding mode, and the FR59 colours of each look.",
+     "status": "PENDING",
+     "evidence": []
+    },
+    {
+     "id": "M33-AC3",
+     "text": "In one Ken-GPT chat and one Ken Code chat: a screenshot mid-reply shows the counter rising, and one after the reply shows the exact count and the \"used / size\" figure; `GET /api/ps` output taken at that time shows the loaded model's `context_length` equal to the size shown.",
+     "status": "PENDING",
+     "evidence": []
+    },
+    {
+     "id": "M33-AC4",
+     "text": "After force-quitting and reopening Expo Go, screenshots of both chats still show the reply's count and the \"used / size\" figure. All screenshots and the `/api/ps` output are saved under `.harness/evidence/`.",
+     "status": "PENDING",
+     "evidence": []
+    }
+   ],
+   "tasks": [],
+   "reviews": [],
+   "findings": [],
+   "validation": [],
+   "follow_ups": [],
+   "complexity_signals": [
+    "IMPLEMENTATION_PLUS_LIVE_PROOF"
+   ],
+   "ordering_decision": "Appended after M5a (2026-10-07, extension for FR57-FR61): all 56 earlier milestones are DONE and current_milestone was null, so the new milestones run in order M29, M30, M31, M32, M33. Ordered by integration risk: the token counts (M29, M30) cross the server/phone boundary and depend on Ollama's own figures, so they go first; the branding (M31, M32) is phone-only; the live iPhone proof (M33) is last because it needs all four.",
+   "plan": null,
+   "planning_notes": [
+    "Shape/size check 2026-10-07 (generation): 4 criteria; real entry point the app in Expo Go on the owner's iPhone against the live Mac (as M28). Proof only. The owner must be asked before any com.harness.server restart (no standing permission), as M28. Size check needs a coding model and a chat model both installed; the Ken Code chat needs a coding-list model resident."
+   ]
   }
  }
 }
