@@ -701,54 +701,7 @@ Every colour role of both looks (`mobile/src/ui/look.ts`) takes a Direction D va
 
 Owns: FR59. Traces to: AC41 (FR59 part: every colour role of both looks equals its FR59 value; text roles meet 4.5:1 against their backgrounds; all existing tests pass), FR56 (font, banner and code tag kept; its unchanged-chat-look rule and GitHub-dark colours superseded), FR61 (the warning colour M30 uses).
 
-### Architecture
-
-C1
-
-### As-Built
-
-.harness/as-built/M32.md - RECORDED - 9 of 9 files attributed; component C1; 0 edges; no claim mismatches
-
-### Acceptance Criteria
-
-- [x] **M32-AC1**: App tests: every colour role of the Ken-GPT look equals its FR59 value - accent, primary buttons, selected switch side and user bubble #0F766E with #FFFFFF text on them; main text #10201E; secondary text #4F6461; reply bubble #E6F2F0; input and subtle backgrounds #F1F7F6; background #FFFFFF - and each remaining role (e.g. dividers, borders, success, deep research button, warning, danger) takes a value from the Direction D board (`.harness/design/ken-brand-direction-d.dc.html`) or, for danger/error, a red chosen for this palette; the full role-to-value table is recorded in Evidence.
-- [x] **M32-AC2**: App tests: every colour role of the Ken Code look equals its FR59 value - background #0A1214; bubbles, inputs, cards and code #12201F; edges #1F3533 / #1A2B2A; highlights, prompt text and spinner #5EEAD4; selected switch side #5EEAD4 with #0A1214 text; notices #F5C26B; text #E2F1EE; dim text #7A9592 - and danger/error is a red chosen for this palette; no GitHub-dark value remains; the full role-to-value table is recorded in Evidence.
-- [x] **M32-AC3**: App tests compute WCAG contrast for every text role against the background it is drawn on in its look (including white on Teal, Abyss on Aqua, Amber notices, the warning colour M30's figure uses, and danger text) and each is at least 4.5:1; the models, conversations and chat screens take these colours in each mode.
-- [x] **M32-AC4**: FR56's monospace font, banner and "code" tag are unchanged; all existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0; existing tests that assert the old chat look or the GitHub-dark values are changed in place to the FR59 values, not deleted.
-
-### Baseline
-
-2029bc714b80282fae739b9edd3fad2fa7c0a658 on m32-direction-d-colours
-
-### Evidence
-
-Task record:
-- M32-T1 — FR59 role table for both looks, userBubbleText role, header from the look in both modes, value and WCAG contrast tests   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS; verifier PASS (.harness/evidence/M32-T1-verifier.log); commit 32593a7
-- M32-T2 — setup screen takes its colours and font from the look   Cheap (BOUNDED_LOW_RISK), attempt 1, PASS; verifier PASS (.harness/evidence/M32-T2-verifier.log); commit 4787879
-
-- M32-AC1: M32-T1 verifier PASS: mobile/src/ui/lookDirectionD.test.ts (Ken-GPT every role equals the FR59 table and the table covers every role; palette membership board + chosen reds); .harness/evidence/M32-T1-verifier.log
-- Role table (Ken-GPT / Ken Code): spinner #0F766E/#5EEAD4; background #FFFFFF/#0A1214; backgroundSubtle #F1F7F6/#0A1214; surface #FFFFFF/#12201F; inputBackground #F1F7F6/#12201F; text #10201E/#E2F1EE; textBody #10201E/#E2F1EE; textSecondary #4F6461/#7A9592; textFaint #5D716E/#7A9592; textMuted #5D716E/#7A9592; textHeading #4F6461/#7A9592; placeholder #5D716E/#7A9592; divider #DDE9E7/#1A2B2A; inputBorder #DDE9E7/#1F3533; border #DDE9E7/#1F3533; accent #0F766E/#5EEAD4; buttonPrimary #0F766E/#5EEAD4; onAccent #FFFFFF/#0A1214; danger #B42318/#FF8A80; dangerFill #B42318/#FF8A80; success #0F766E/#5EEAD4; deepResearchButton #0B5A54/#5EEAD4; secondaryButton #E9EEED/#1F3533; secondaryButtonText #10201E/#E2F1EE; userBubble #0F766E/#12201F; userBubbleText (new) #FFFFFF/#E2F1EE; assistantBubble #E6F2F0/#12201F; codeBackground #F1F7F6/#12201F; codeText #10201E/#E2F1EE; warningBackground #F1F7F6/#12201F; warningBorder #F5C26B/#F5C26B; warningText #0B5A54/#F5C26B; errorBackground #FDECEC/#2A1517; segmentBorder #0F766E/#1F3533; segmentSelected #0F766E/#5EEAD4; segmentText #0F766E/#5EEAD4; segmentTextSelected #FFFFFF/#0A1214; headerTint #0F766E/#5EEAD4. Off-board values are only the chosen reds (#B42318, #FDECEC; #FF8A80, #2A1517). Ken-GPT warningText is board teal #0B5A54 (no board amber reaches 4.5:1 on white).
-- M32-AC2: M32-T1 verifier PASS: mobile/src/ui/lookDirectionD.test.ts (Ken Code ios/android every role equals the FR59 table; no GitHub-dark value); look.test.ts coding-look tests changed in place to Direction D; .harness/evidence/M32-T1-verifier.log (Ken Code column of the table above).
-- M32-AC3: M32-T1 verifier PASS: lookDirectionD.test.ts WCAG section (contrast.ts helper, sanity 21:1; every packet pair in both looks >= 4.5 incl. white on Teal, Abyss on Aqua, Amber, context figure colour, danger on errorBackground; chat.tsx user text uses look.userBubbleText; _layout.tsx header/content from the look in both modes); .harness/evidence/M32-T1-verifier.log; M32-T2 verifier PASS: screenLook.test.ts LOOK_FILES now includes app/setup.tsx (no literal colours, useLook()); .harness/evidence/M32-T2-verifier.log
-- M32-AC4: Verifiers: mobile 850 pass, mobile typecheck exit 0; fonts asserted unchanged in lookDirectionD.test.ts; look.test.ts and markdownText.test.ts changed in place (none deleted, tests weakened NO). No server file changed; reviewer runs the full command.
-
-### Validation
-
-cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test && bun run typecheck && cd ../mobile && bun test && bun run typecheck (reviewer runs once). Diff: git diff 2029bc714b80282fae739b9edd3fad2fa7c0a658 HEAD.
-
-### Review
-
-Cycle 1: PASS (fresh harness:reviewer, tier Mid -> sonnet, reason MID_ROUTED_TASK_IN_DIFF, full-milestone scope, diff 2029bc7..2f5a508). Per-criterion: M32-AC1 PASS, M32-AC2 PASS, M32-AC3 PASS, M32-AC4 PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Validation: server 509 pass + typecheck clean; mobile 850 pass + typecheck clean (.harness/evidence/M32-review.log).
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Appended after M5a (2026-10-07, extension for FR57-FR61): all 56 earlier milestones are DONE and current_milestone was null, so the new milestones run in order M29, M30, M31, M32, M33. Ordered by integration risk: the token counts (M29, M30) cross the server/phone boundary and depend on Ollama's own figures, so they go first; the branding (M31, M32) is phone-only; the live iPhone proof (M33) is last because it needs all four.
-- Planning note: Shape/size check 2026-10-07 (generation): 4 criteria; real entry point the app's screens through their look (app tests, as M27c's screenLook tests). No operational-complexity signal. Reconnaissance: mobile/src/ui/look.ts defines 37 colour roles per look (chatLook, codingLook) as pure data; FR59 names about a dozen values by function, so the plan maps every remaining role to a Direction D value (from the board) and records the table - that mapping is a design fill-in under FR59's 'every colour role takes a Direction D value', not an open question. Ken-GPT has no named warning colour in FR59; the plan picks one from the board that meets 4.5:1 (M30-AC3 uses the look's warning colour).
-- Pickup check 2026-10-07 (implementation): 4 criteria (run); shape: AC3 exercises the screens through their look (app tests); no operational-complexity signal (C1 only, ~5 production files, 2 worker tasks, one outcome); not split. Tasks: M32-T1 (Mid) role table + contrast tests, M32-T2 (Cheap) setup screen from the look.
+Detail: `.harness/archive/M32.md`
 
 ## M33 — Ken-GPT and Ken Code branding and token counts proven live on the owner's iPhone in Expo Go
 
@@ -825,3 +778,772 @@ No review ran. Owner sign-off 2026-10-07: "Just accept this as sign off this is 
 - Appended after M5a (2026-10-07, extension for FR57-FR61): all 56 earlier milestones are DONE and current_milestone was null, so the new milestones run in order M29, M30, M31, M32, M33. Ordered by integration risk: the token counts (M29, M30) cross the server/phone boundary and depend on Ollama's own figures, so they go first; the branding (M31, M32) is phone-only; the live iPhone proof (M33) is last because it needs all four.
 - Planning note: Shape/size check 2026-10-07 (generation): 4 criteria; real entry point the app in Expo Go on the owner's iPhone against the live Mac (as M28). Proof only. The owner must be asked before any com.harness.server restart (no standing permission), as M28. Size check needs a coding model and a chat model both installed; the Ken Code chat needs a coding-list model resident.
 - Out of scope, owner-reported 2026-10-07 13:29 during M33 (not an M33 step; not fixed here): in Ken-GPT, a deep research run completed 14 web steps, reached "Writing report", then showed "No such generation" with no report. Pressing Retry then appeared as a user bubble "Retry" and produced a deep-research answer about retry mechanisms in shell scripts (↓ 2067 tokens · 474s), i.e. Retry seems to send the literal text "Retry" rather than re-running the original request. Screenshot not kept: it showed a search about a private individual. Needs its own requirements (see the owner's untracked reports/Fast local deep research redesign.md).
+
+## M34 — A timing-study command measures one candidate model on the Mac and writes its raw figures
+
+Status: TODO
+
+### Outcome
+
+A Mac-only command (`server/scripts/`, as the M21 `ac29-live-run.ts` precedent) takes a model tag and an evidence folder and measures, on Ollama's default (non-MLX) engine with `think: false` unless stated, the five FR62 measurements: (1) prefill and decode speed at roughly 4K, 16K and 32K-token prompts, cold and warm, from `prompt_eval_duration` and `eval_duration`; (2) prompt-cache reuse, the same long prefix sent twice with a new suffix, comparing `prompt_eval_count` and time; (3) `load_duration` after an unload and resident memory from `/api/ps`; (4) JSON decision validity over 100 worker-style decisions with a `format` schema, counting invalid, empty and thinking-leaked replies; (5) edit apply rate over the same 20 small edits as search/replace (through a forgiving, whitespace- and near-match-tolerant applier that FR68 reuses) and as whole-file rewrites. Raw Ollama responses are written under the evidence folder. It is proven by tests against a scripted fake Ollama and by one live smoke run on one installed candidate. First part of the FR62 split; the full study, report and owner decision are M35. Split signal: IMPLEMENTATION_PLUS_LIVE_PROOF (building the tool vs running a multi-hour study on six candidates and getting the owner's decision); the seam is the tool proven on one model vs the study.
+
+Owns: none owned. Traces to: FR62 (measurements (1)-(5) and the forgiving applier), FR68 (forgiving search/replace applier), AC44 (tool part).
+
+### Architecture
+
+C7, C9, C11
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M34-AC1**: Tests against a scripted fake Ollama run the study command for one model and show it records measurements (1)-(3): prompts of roughly 4K, 16K and 32K tokens, each cold (after an unload) and warm, with prefill and decode speed computed from `prompt_eval_count`/`prompt_eval_duration` and `eval_count`/`eval_duration`; the same long prefix sent twice with a new suffix, recording both calls' `prompt_eval_count` and time; `load_duration` after an unload and the model's resident size from `/api/ps`. Every call uses the default (non-MLX) model tag, `think: false`, and its raw response is written under the given evidence folder.
+- [ ] **M34-AC2**: Tests against the fake Ollama show measurement (4): 100 worker-style decisions are requested with a `format` JSON schema and each reply is classified valid, invalid (does not parse or fails the schema), empty, or thinking-leaked (thinking text in the content or a non-empty `thinking` field with `think: false`); fake replies of each kind are counted in the right bucket and the totals add to 100.
+- [ ] **M34-AC3**: Unit tests of the forgiving search/replace applier (a module FR68's worker reuses): an exact match applies; a match differing only in whitespace or indentation applies; a near match above a stated similarity threshold applies; no match, or more than one equally good match, is rejected with a reason and leaves the file unchanged. Tests against the fake Ollama show measurement (5): the same 20 fixed small edits (stored with the tool, each with its before file and expected after file) are asked for as search/replace and as whole-file rewrites, and each result is scored applied-and-correct, applied-but-wrong or failed-to-apply.
+- [ ] **M34-AC4**: Live smoke on the Mac: the command runs all five measurements end to end against one installed candidate (e.g. `qwen3-coder:30b`) on the real Ollama 0.32.14, with raw outputs under `.harness/evidence/M34-smoke/` and a summary of the figures recorded in Evidence; it runs only when no reply is in progress and leaves the previously resident model resident again afterwards (or records that it could not).
+- [ ] **M34-AC5**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and current_milestone was null, so the new milestones run in order M34 ... M52. FR62 says the timing study comes first and nothing else in FR63-FR77 is built until the owner's (a)-(c) choices are recorded, so M34-M35 are the study and every later milestone is gated on M35. After the gate, ordered by integration risk: projects and both starter kits first (M36-M37; the Python toolchain is not installed and cucumber-js under Bun is unchecked), then the server job pipeline as a walking skeleton through the API with a scripted fake Ollama (questions/scenarios M38, red gate M39, tasks to ready for sign-off M40, sign-off and record M41), then deepening it (queue and restarts M42, worker guards M43, allow-list and packages M44, failing tasks M45, chat waits M46, pinned model M47), then the phone screens (M48-M50), then the live Mac run (M51) and the live iPhone proof (M52), which need everything before them.
+- Planning note: Shape/size check 2026-10-07 (generation): 5 criteria; real entry point the study command itself, run against a scripted fake Ollama in tests and against the live Ollama in AC4. One signal IMPLEMENTATION_PLUS_LIVE_PROOF: the long live study is split off to M35, leaving a short smoke here. Reconnaissance: `ollama --version` 0.32.14; installed candidates qwen3.8:27b, qwen3.6:27b, qwen3-coder:30b, qwen3.5:35b-a3b (M33 evidence); `server/scripts/ac29-live-run.ts` + `.test.ts` is the precedent for a live Mac script with tests; `server/scripts/probe-format-think.ts` already probes `format` + `think`. Ollama ignores `format` on MLX (Constraints), so the default-engine tag is required. Where the applier module lives is part of the job-component placement (see M36 Follow-ups); keep it importable by the server.
+- Planning note: The study loads and unloads models directly on the live Ollama, outside the server's one-model-resident bookkeeping: run the smoke only when no reply is in progress and the owner is not using the app, and restore the previously resident model afterwards.
+
+## M35 — The timing study is run on every candidate, written up for the owner, and the owner chooses how jobs run
+
+Status: TODO
+
+### Outcome
+
+Using M34's command, the full FR62 study runs on the Mac against every candidate: the installed `qwen3.8:27b`, `qwen3.6:27b`, `qwen3-coder:30b` and `qwen3.5:35b-a3b`, plus Qwen3.6-35B-A3B and Qwen3-Coder-Next pulled from the Ollama library (downloads owner-approved 2026-10-07; exact tags confirmed at pull time). `devstral:24b` and `nemotron3:33b` are excluded. A candidate that fails to load is listed with the failure. From the figures the study projects the wall time of a typical job of FR68's shape. `reports/Ken Code timing study.md` gives a plain-language summary first, then the figures, with raw outputs under `.harness/evidence/`. The study ends with the owner, asked in plain words, choosing (a) the queue mode (start at once, or run on my word), (b) the job model and its fixed `num_ctx` (32 768 unless the study argues otherwise), and (c) the per-task turn and wall-clock caps, the task attempt cap (default 5) and the per-job time budget; Decisions in .harness/requirements.md records those choices with the owner's words. This milestone is the FR62 gate: M36-M52 do not start until it is DONE. Second part of the FR62 split (see M34). Proof and writing only; no production change expected.
+
+Owns: FR62. Traces to: AC44.
+
+### Architecture
+
+C9, C11
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M35-AC1**: The two new models are pulled once on the Mac with their exact Ollama library tags recorded in Evidence (the owner's 2026-10-07 approval quoted); the Ollama version used for the study (`ollama --version`) is recorded in the report and Evidence, for FR77's pin.
+- [ ] **M35-AC2**: M34's command has run measurements (1)-(5) for every candidate that loads on this Mac, on the default engine with `think: false` unless stated, with raw outputs under `.harness/evidence/M35-timing-study/`; any candidate that fails to load is listed in the report with the failure message.
+- [ ] **M35-AC3**: `reports/Ken Code timing study.md` exists, opens with a plain-language summary (what was measured, what it means for how long a job takes, and a recommendation for (a)-(c)), then gives the figures for every candidate and a projected wall time of a typical job of FR68's shape with the assumptions it uses (planning call, tasks, turns per task, checks).
+- [ ] **M35-AC4**: The owner is asked, in plain words with the options' consequences in time, to choose (a) the queue mode, (b) the job model and its `num_ctx`, and (c) the per-task turn and wall-clock caps, the task attempt cap and the per-job time budget; the question and answer are recorded verbatim in Evidence, and Decisions in `.harness/requirements.md` records the choices as a dated human decision.
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and current_milestone was null, so the new milestones run in order M34 ... M52. FR62 says the timing study comes first and nothing else in FR63-FR77 is built until the owner's (a)-(c) choices are recorded, so M34-M35 are the study and every later milestone is gated on M35. After the gate, ordered by integration risk: projects and both starter kits first (M36-M37; the Python toolchain is not installed and cucumber-js under Bun is unchecked), then the server job pipeline as a walking skeleton through the API with a scripted fake Ollama (questions/scenarios M38, red gate M39, tasks to ready for sign-off M40, sign-off and record M41), then deepening it (queue and restarts M42, worker guards M43, allow-list and packages M44, failing tasks M45, chat waits M46, pinned model M47), then the phone screens (M48-M50), then the live Mac run (M51) and the live iPhone proof (M52), which need everything before them.
+- Planning note: Shape/size check 2026-10-07 (generation): 4 criteria; real entry point M34's study command run against the live Ollama on the Mac. Proof and decision only, no production change. The full study is long (six candidates, 100 JSON decisions and 40 edit attempts each, cold loads of 27-35B models): run it in the background with a bounded per-candidate time limit and record if a candidate is cut short. The model pulls are owner-approved for the study only (Non-Goals: downloading models is not an app feature).
+- Planning note: When asking the owner for (a)-(c), also put the job-component architecture question (see M36 Follow-ups) to them, in plain words, so M36 is not blocked on it later.
+
+## M36 — Listed projects are checked and shown through the server API, and a TypeScript project is created from its starter kit
+
+Status: TODO
+
+### Outcome
+
+Gated on FR62: not started until M35 is DONE and the owner's FR62(a)-(c) choices (queue mode; job model and num_ctx; turn, wall-clock, attempt caps and job time budget) are recorded in Decisions of .harness/requirements.md. A Mac-side config file lists the projects jobs may work on (name, absolute folder, language `typescript` or `python`, commands for unit tests, typecheck, lint and scenarios, optional formatter); the server checks each entry at startup and refuses, with the reason, a project whose folder is missing, is not a git repository or names another language; a bearer-protected route lists every project with `ready` or its refusal reason. A second route creates a project from a name (letters, digits and dashes) and a language: for `typescript` it creates `<projects root>/<name>` (projects root a Mac config setting, default `~/Projects/ken-code`), copies the fixed TypeScript kit (Bun, strict TypeScript, `bun test`, a linter, cucumber-js; one passing unit test and one passing scenario, wired to FR63's commands), runs `git init`, makes a first commit and adds it to the list. A taken name or existing folder is refused, and no model takes part. The Python kit is M37; the phone screens are M48. One signal, PRODUCTION_FILES_GT_8 (registry, config reader, routes, shared API types, and the kit's template files); seam check: the kit is a fixed template copied verbatim and proven by running its own commands, so it is one outcome with the registry; the Python kit, with its uninstalled toolchain, is the separate outcome M37.
+
+Owns: FR63. Traces to: AC45 (project refusals; TypeScript kit; taken name), FR64 (TypeScript kit and the create route).
+
+### Architecture
+
+C4, C9; new job/project component pending owner agreement (see Follow-ups)
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M36-AC1**: API tests against the server's HTTP routes (bearer auth as every route): a projects config file with valid and invalid entries yields a list where each valid entry is `ready` and each entry whose folder is missing, is not a git repository, or names a language other than `typescript`/`python` is refused with that reason; the config path follows the D-M25-1 pattern (a Mac file with an environment override) and an unreadable or malformed file gives a clear error.
+- [ ] **M36-AC2**: API test: creating project `<name>` with language `typescript` under a temporary projects root produces a git repository with exactly one commit whose files are the TypeScript kit, adds it to the list as `ready`, and running its FR63 commands for unit tests, typecheck, lint and scenarios with the real tools each exits 0, with exactly one unit test and one scenario passing (how cucumber-js runs - under Bun, or under Node against the Bun-built code - is recorded in Evidence).
+- [ ] **M36-AC3**: API tests: a name with characters other than letters, digits and dashes, a name already in the list, and a name whose folder already exists are each refused with a plain reason and leave the projects root and the list unchanged; the fake Ollama receives no request during any create.
+- [ ] **M36-AC4**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0; the default projects root is `~/Projects/ken-code` and tests never write there.
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and current_milestone was null, so the new milestones run in order M34 ... M52. FR62 says the timing study comes first and nothing else in FR63-FR77 is built until the owner's (a)-(c) choices are recorded, so M34-M35 are the study and every later milestone is gated on M35. After the gate, ordered by integration risk: projects and both starter kits first (M36-M37; the Python toolchain is not installed and cucumber-js under Bun is unchecked), then the server job pipeline as a walking skeleton through the API with a scripted fake Ollama (questions/scenarios M38, red gate M39, tasks to ready for sign-off M40, sign-off and record M41), then deepening it (queue and restarts M42, worker guards M43, allow-list and packages M44, failing tasks M45, chat waits M46, pinned model M47), then the phone screens (M48-M50), then the live Mac run (M51) and the live iPhone proof (M52), which need everything before them.
+- Planning note: Shape/size check 2026-10-07 (generation): 4 criteria; real entry point the server's HTTP routes. One signal PRODUCTION_FILES_GT_8, seam check in the outcome. Reconnaissance: `server/src/codingModels.ts` (D-M25-1) is the precedent for a Mac-side JSON config with an env override read at startup; Bun 1.4.0 and Node 26.8.2 are installed; cucumber-js under Bun is unchecked (Constraints), so check it first and fall back to Node.
+- Planning note: Architecture gap (planning 2026-10-07): .harness/architecture.md is AGREED but predates FR62-FR77; no component owns listed projects, starter kits, job worktrees, running allow-listed commands or the job lifecycle. Unlike D-M15-1 (deep research fitted inside C6 because a run is a reply), a job is not a reply, so placing this work is a component-boundary / responsibility decision: Material: yes under the orchestrator's deviation rule. Before M36 completes (and before any later job milestone completes), the placement must be recorded under Deviations and agreed by the owner - ideally asked alongside M35's FR62 decision, or by running the architect skill to amend the architecture.
+
+## M37 — A Python project is created from its starter kit, with its tools installed on the Mac once
+
+Status: TODO
+
+### Outcome
+
+Gated on FR62: not started until M35 is DONE and the owner's FR62(a)-(c) choices (queue mode; job model and num_ctx; turn, wall-clock, attempt caps and job time budget) are recorded in Decisions of .harness/requirements.md. The Mac's Python test tools (uv, pytest, pyright, ruff and one Gherkin runner, behave or pytest-bdd) are installed once by a re-runnable setup script under `ops/`, and the project-create route of M36 accepts `python`: it creates `<projects root>/<name>` from the fixed Python kit (a uv-managed virtual environment, pytest, strict pyright, ruff and the Gherkin runner, wired to FR63's commands, with one passing unit test and one passing scenario), runs `git init`, makes a first commit and lists it as `ready`. Completes FR64's two kits. One signal, IMPLEMENTATION_PLUS_LIVE_PROOF (a live toolchain install on the Mac); proof is a single setup run, not split.
+
+Owns: FR64. Traces to: AC45 (Python kit), FR63 (Python commands in the list).
+
+### Architecture
+
+C4, C9; new job/project component pending owner agreement (see Follow-ups)
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M37-AC1**: A setup script under `ops/scripts/` installs uv, pytest, pyright, ruff and the chosen Gherkin runner for the Python kit on the Mac; running it a second time changes nothing and exits 0; the installed versions are recorded in Evidence; the choice of behave or pytest-bdd is recorded with its reason (how its dry run reports undefined and pending steps, which FR67 needs).
+- [ ] **M37-AC2**: API test: creating project `<name>` with language `python` under a temporary projects root produces a git repository with one commit whose files are the Python kit, listed as `ready`, and its FR63 commands for unit tests (pytest), typecheck (pyright in strict mode), lint (ruff) and scenarios each exit 0 with the real tools, with exactly one unit test and one scenario passing.
+- [ ] **M37-AC3**: The refusals of M36 (bad name, taken name, existing folder, no model call) hold for `python` as well, proven by API tests.
+- [ ] **M37-AC4**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and current_milestone was null, so the new milestones run in order M34 ... M52. FR62 says the timing study comes first and nothing else in FR63-FR77 is built until the owner's (a)-(c) choices are recorded, so M34-M35 are the study and every later milestone is gated on M35. After the gate, ordered by integration risk: projects and both starter kits first (M36-M37; the Python toolchain is not installed and cucumber-js under Bun is unchecked), then the server job pipeline as a walking skeleton through the API with a scripted fake Ollama (questions/scenarios M38, red gate M39, tasks to ready for sign-off M40, sign-off and record M41), then deepening it (queue and restarts M42, worker guards M43, allow-list and packages M44, failing tasks M45, chat waits M46, pinned model M47), then the phone screens (M48-M50), then the live Mac run (M51) and the live iPhone proof (M52), which need everything before them.
+- Planning note: Shape/size check 2026-10-07 (generation): 4 criteria; real entry point the project-create HTTP route and the setup script. Reconnaissance: Python 3.14.7 is installed; uv, pytest, pyright and ruff are not (Constraints, checked 2026-10-07). FR64 says the kit's tools are installed once as setup - that is authorised by the requirement; nothing else on the Mac changes.
+
+## M38 — A new job is asked for, clarified with up to three questions, and its checks approved through the server API
+
+Status: TODO
+
+### Outcome
+
+Gated on FR62: not started until M35 is DONE and the owner's FR62(a)-(c) choices (queue mode; job model and num_ctx; turn, wall-clock, attempt caps and job time budget) are recorded in Decisions of .harness/requirements.md. Through bearer-protected routes the owner asks for a job on a `ready` listed project in their own words; the job is kept on the Mac. The job model may first ask up to 3 multiple-choice questions (2-4 options, one marked suggested) as schema-checked JSON, answered by tapping an option or typing; then it proposes 1-3 Given/When/Then scenarios by filling a JSON schema (feature; scenarios with name, given, when, then, optional examples table); server code renders the `.feature` file and a plain-text view. Step phrases already in the project's step library are offered to the model as allowed values; any other phrase is allowed only as a new step and marked "new". The owner approves, or rejects with a note and the model proposes again; after 3 rejected proposals the job ends *not agreed*. Nothing in the project changes before approval. Proven through the API with a scripted fake Ollama against M36's TypeScript kit project. One signal, CONCURRENCY_LIFECYCLE (the job's state machine and its record on the Mac start here); seam check: queueing, starting and restart behaviour are M42, so this slice owns only clarifying -> waiting for you -> approved/not agreed.
+
+Owns: FR66. Traces to: AC46 (questions, scenario rendering, library steps, third rejection), FR65 (asking for a job; jobs kept on the Mac), FR76 (request, questions and answers, scenarios in the record).
+
+### Architecture
+
+C4, C5, C7; new job/project component pending owner agreement (see Follow-ups)
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M38-AC1**: API tests with a scripted fake Ollama: asking for a job on a `ready` project creates it in state *clarifying*; questions are accepted only as schema-valid JSON with at most 3 questions, each with 2-4 options and exactly one marked suggested - a reply with more than 3 questions, or a malformed question, is rejected and not shown; while questions wait the job is *waiting for you*, and an answer by option or by typed text is recorded in the job's record. A job on a refused or unknown project is refused with the reason.
+- [ ] **M38-AC2**: API tests: the scenario proposal is accepted only through the JSON schema (feature; 1-3 scenarios with name, given, when, then, optional examples table); the server renders a `.feature` file that the project's own Gherkin parser accepts and a plain-text view; step phrases from the project's step library are offered as allowed values in the schema sent to the model, and a phrase not in the library is returned marked "new".
+- [ ] **M38-AC3**: API tests: rejecting a proposal with a note sends the note in the next proposal call; after the third rejected proposal the job is *not agreed*; approving moves the job past approval with the approved scenarios recorded.
+- [ ] **M38-AC4**: API tests: from asking until approval the project's folder is unchanged (same `git rev-parse HEAD`, same `git status --porcelain`, no new branch or worktree).
+- [ ] **M38-AC5**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and current_milestone was null, so the new milestones run in order M34 ... M52. FR62 says the timing study comes first and nothing else in FR63-FR77 is built until the owner's (a)-(c) choices are recorded, so M34-M35 are the study and every later milestone is gated on M35. After the gate, ordered by integration risk: projects and both starter kits first (M36-M37; the Python toolchain is not installed and cucumber-js under Bun is unchecked), then the server job pipeline as a walking skeleton through the API with a scripted fake Ollama (questions/scenarios M38, red gate M39, tasks to ready for sign-off M40, sign-off and record M41), then deepening it (queue and restarts M42, worker guards M43, allow-list and packages M44, failing tasks M45, chat waits M46, pinned model M47), then the phone screens (M48-M50), then the live Mac run (M51) and the live iPhone proof (M52), which need everything before them.
+- Planning note: Shape/size check 2026-10-07 (generation): 5 criteria; real entry point the job HTTP routes. One signal CONCURRENCY_LIFECYCLE, seam check in the outcome. Reconnaissance: deep research (`server/src/generations/research.ts`) is the precedent for code owning the sequence with schema-checked model decisions via `format`; the fake-Ollama test pattern lives in `server/src/http/*.test.ts`. The job model is the one recorded in M35's Decisions.
+
+## M39 — After approval, a job's checks are proven to fail for the right reason and are then locked
+
+Status: TODO
+
+### Outcome
+
+Gated on FR62: not started until M35 is DONE and the owner's FR62(a)-(c) choices (queue mode; job model and num_ctx; turn, wall-clock, attempt caps and job time budget) are recorded in Decisions of .harness/requirements.md. After approval the job gets its own git worktree on a new branch `ken-code/<job id>` made from the project's current commit (the owner's uncommitted changes are not included). The worker writes step definitions for the new steps only. The server then proves, for both kits: a strict dry run reports zero undefined or pending steps; every approved scenario fails, and fails on a `Then` step's assertion (undefined, pending, an error in a `Given`/`When` step, or a compile error does not count); and every `Then` step definition contains an assertion (a lint). Step definitions that fail this get up to 2 retries, then the job is *stuck*. Once proven, the server records hashes of the `.feature` and step-definition files. Proven through the API with a scripted fake Ollama on TypeScript and Python kit projects. No operational-complexity signal: one red-gate outcome in two languages, with a language adapter per kit as the expected seam inside it.
+
+Owns: FR67. Traces to: AC46 (red gate; Then-assertion lint), FR68 (worktree and branch).
+
+### Architecture
+
+C4, C7; new job/project component pending owner agreement (see Follow-ups)
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M39-AC1**: API tests with a scripted fake Ollama: approving a job creates a worktree on branch `ken-code/<job id>` from the project's current commit; a file the owner changed but did not commit in the project folder is absent from the worktree and still changed in the owner's folder.
+- [ ] **M39-AC2**: API tests on a TypeScript and a Python kit project: the red gate rejects step definitions that leave a scenario undefined, pending, erroring in a `Given` or `When` step, or failing to compile, and accepts only a scenario that fails on a `Then` assertion; a strict dry run with any undefined or pending step is rejected.
+- [ ] **M39-AC3**: API tests: a `Then` step definition with no assertion is rejected by the lint; the worker may write only step-definition files for the new steps (a write to any other file is rejected); after 2 failed retries the job is *stuck*, with its worktree and branch kept.
+- [ ] **M39-AC4**: API tests: once the gate passes, the job record holds hashes of every `.feature` file and step-definition file of the approved scenarios.
+- [ ] **M39-AC5**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and current_milestone was null, so the new milestones run in order M34 ... M52. FR62 says the timing study comes first and nothing else in FR63-FR77 is built until the owner's (a)-(c) choices are recorded, so M34-M35 are the study and every later milestone is gated on M35. After the gate, ordered by integration risk: projects and both starter kits first (M36-M37; the Python toolchain is not installed and cucumber-js under Bun is unchecked), then the server job pipeline as a walking skeleton through the API with a scripted fake Ollama (questions/scenarios M38, red gate M39, tasks to ready for sign-off M40, sign-off and record M41), then deepening it (queue and restarts M42, worker guards M43, allow-list and packages M44, failing tasks M45, chat waits M46, pinned model M47), then the phone screens (M48-M50), then the live Mac run (M51) and the live iPhone proof (M52), which need everything before them.
+- Planning note: Shape/size check 2026-10-07 (generation): 5 criteria; real entry point the job HTTP routes. No operational-complexity signal counted: one outcome (the red gate) in two languages; ~4-6 production files. The rule that a later change to a frozen file fails the task (AC46's last clause) needs tasks and is proven in M40. Depends on M37's Gherkin runner choice for Python's dry-run semantics.
+
+## M40 — An approved job runs its tasks through scripted checks, committing each one, until it is ready for sign-off
+
+Status: TODO
+
+### Outcome
+
+Gated on FR62: not started until M35 is DONE and the owner's FR62(a)-(c) choices (queue mode; job model and num_ctx; turn, wall-clock, attempt caps and job time budget) are recorded in Decisions of .harness/requirements.md. The walking skeleton of the work: a planning call (thinking allowed, schema-checked) splits the job into tasks, each naming its goal, the files it may change (at most 2, inside the project), its unit test command and the scenarios it serves; code rejects a plan that leaves an approved scenario uncovered, names files outside the project or exceeds 2 files per task, and re-plans once before the job is *stuck*. Worker turns run with `think: false`, a `num_predict` cap, the job model's fixed `num_ctx` and `keep_alive: -1`, each logged with FR41's fields, and return one schema-checked action (at least edit and finish here; the full set and its guards are M43). After the worker finishes a task the server runs, stopping at the first failure: lint, typecheck, the task's unit tests, the task's scenarios; checks that only the task's allowed files changed and that no frozen or protected file changed, was deleted or was newly skipped; commits a passing task on the job branch; and sends trimmed failure output back to the model. New unit tests must fail before the change and are protected once they do. After the last task the full unit suite and every scenario run once more and the job is *ready for sign-off*. Every command, exit status and trimmed output is kept in the job's record; the model's own claim of success is never used.
+
+Owns: FR69. Traces to: AC46 (a change to a frozen feature or step file fails the task), AC47 (edits outside the list, to a protected test, or newly skipping a test rejected and not committed; checks cheapest first), FR68 (planning call, task shape, worker turn options), FR67 (new unit tests fail first and are protected), FR76 (check commands in the record).
+
+### Architecture
+
+C4, C5, C7; new job/project component pending owner agreement (see Follow-ups)
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M40-AC1**: API tests with a scripted fake Ollama: the plan is accepted only as schema-valid JSON whose tasks each name a goal, at most 2 files inside the project, a unit test command and the scenarios served; a plan leaving an approved scenario uncovered, naming a file outside the project, or with more than 2 files in a task is rejected and re-planned once, and a second bad plan leaves the job *stuck*. Every worker call carries `think: false`, a `num_predict` cap, the configured `num_ctx` and `keep_alive: -1`, and is logged with FR41's fields.
+- [ ] **M40-AC2**: API tests: after a task the server runs lint, typecheck, the task's unit tests and the task's scenarios in that order and stops at the first failure (later checks are not run); the trimmed failure output (the failing assertion plus stack frames in the task's files) is what the next worker call receives; a worker reply claiming success while a check fails does not commit the task.
+- [ ] **M40-AC3**: API tests: a task that changes a file outside its list, changes or deletes a frozen `.feature` or step-definition file (hash mismatch) or a protected unit test, or newly skips a test is rejected and not committed; a new unit test that passes before the change is rejected, and one that fails first is protected thereafter; a passing task is one commit on `ken-code/<job id>`.
+- [ ] **M40-AC4**: API test: after the last task the full unit suite and every scenario run once more and pass, the job is *ready for sign-off*, and its record holds every command run with its exit status and trimmed output.
+- [ ] **M40-AC5**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and current_milestone was null, so the new milestones run in order M34 ... M52. FR62 says the timing study comes first and nothing else in FR63-FR77 is built until the owner's (a)-(c) choices are recorded, so M34-M35 are the study and every later milestone is gated on M35. After the gate, ordered by integration risk: projects and both starter kits first (M36-M37; the Python toolchain is not installed and cucumber-js under Bun is unchecked), then the server job pipeline as a walking skeleton through the API with a scripted fake Ollama (questions/scenarios M38, red gate M39, tasks to ready for sign-off M40, sign-off and record M41), then deepening it (queue and restarts M42, worker guards M43, allow-list and packages M44, failing tasks M45, chat waits M46, pinned model M47), then the phone screens (M48-M50), then the live Mac run (M51) and the live iPhone proof (M52), which need everything before them.
+- Planning note: Shape/size check 2026-10-07 (generation): 5 criteria; real entry point the job HTTP routes. One signal PRODUCTION_FILES_GT_8 is likely (planner, worker turn, check runner, diff/hash checker, committer, record); seam check: the worker's full action set, forgiving edits and loop guards are split off to M43, and command allow-listing to M44, so this slice is the narrowest run from approved checks to ready for sign-off. FR41's log fields are in `server/src/generations/research.ts` (M19b).
+
+## M41 — At sign-off the owner can approve, send back with a note, or throw away a job, and every job keeps a full record
+
+Status: TODO
+
+### Outcome
+
+Gated on FR62: not started until M35 is DONE and the owner's FR62(a)-(c) choices (queue mode; job model and num_ctx; turn, wall-clock, attempt caps and job time budget) are recorded in Decisions of .harness/requirements.md. When a job is *ready for sign-off*, a route returns each approved scenario and its result, each check command with its exit status, the changed files with lines added and removed, and a read-only diff of each file. The owner chooses: approve (the job is *approved*, its branch left as it is and named, its worktree removed, its new steps join the project's step library frozen, nothing merged or pushed); send back with a note (one more round of FR68-FR69 with the note in the planning call and the scenarios still frozen, at most 2 rounds per job); or throw away (after a confirmation the worktree and branch are deleted and the job is *thrown away*). Each job's record on the Mac holds the request, questions and answers, approved scenarios, plan, every model call's log line, every check with exit status and trimmed output, file hashes, owner decisions and timestamps, and the job routes are built from it. Completes the server-side walking skeleton. Six criteria (noted under Follow-ups); no operational-complexity signal.
+
+Owns: FR72, FR76. Traces to: AC48 (approve leaves the branch unmerged and removes the worktree; send-back limited to 2 rounds; throw-away after confirmation).
+
+### Architecture
+
+C4; new job/project component pending owner agreement (see Follow-ups)
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M41-AC1**: API test with a scripted fake Ollama: for a job *ready for sign-off* the sign-off view lists each approved scenario with its result, each check command with its exit status, each changed file with lines added and removed, and a read-only unified diff per file matching `git diff` of the job branch against its base.
+- [ ] **M41-AC2**: API test: approve makes the job *approved*, removes its worktree, leaves `ken-code/<job id>` with its commits and names it in the response; the project's checked-out branch and its HEAD are unchanged and no push, merge or rebase is run; the job's new steps are in the project's step library, frozen, and are offered to the next job's scenario proposal.
+- [ ] **M41-AC3**: API test: send back with a note runs one more planning and task round with the note in the planning call and the approved scenario files unchanged; a third send-back is refused.
+- [ ] **M41-AC4**: API test: throw away without confirmation does nothing; with confirmation the worktree and branch are deleted and the job is *thrown away*.
+- [ ] **M41-AC5**: API test: a job's record holds the request, questions and answers, approved scenarios, plan, every model call's log line, every check command with exit status and trimmed output, file hashes, owner decisions and timestamps; the job and sign-off views are derived from the record (a view rebuilt after a server restart is the same).
+- [ ] **M41-AC6**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and current_milestone was null, so the new milestones run in order M34 ... M52. FR62 says the timing study comes first and nothing else in FR63-FR77 is built until the owner's (a)-(c) choices are recorded, so M34-M35 are the study and every later milestone is gated on M35. After the gate, ordered by integration risk: projects and both starter kits first (M36-M37; the Python toolchain is not installed and cucumber-js under Bun is unchecked), then the server job pipeline as a walking skeleton through the API with a scripted fake Ollama (questions/scenarios M38, red gate M39, tasks to ready for sign-off M40, sign-off and record M41), then deepening it (queue and restarts M42, worker guards M43, allow-list and packages M44, failing tasks M45, chat waits M46, pinned model M47), then the phone screens (M48-M50), then the live Mac run (M51) and the live iPhone proof (M52), which need everything before them.
+- Planning note: Shape/size check 2026-10-07 (generation): 6 criteria (run it; size noted); real entry point the job HTTP routes. No operational-complexity signal: one subsystem, ~3-5 files, one outcome (finishing a job and seeing what it did).
+- Size: 6 acceptance criteria (6-7 band: run it, size noted).
+
+## M42 — Approved jobs queue and start in the owner's chosen way, one at a time, and survive restarts
+
+Status: TODO
+
+### Outcome
+
+Gated on FR62: not started until M35 is DONE and the owner's FR62(a)-(c) choices (queue mode; job model and num_ctx; turn, wall-clock, attempt caps and job time budget) are recorded in Decisions of .harness/requirements.md. Approved jobs wait in a queue in approval order; one job runs at a time; they start according to FR62's queue mode - *start at once* (as soon as no other job is running) or *run on my word* (they wait until the owner taps "Run queue", then the queue runs to its end); both modes are built and tested, and the owner's recorded choice is the configured default. The owner can cancel a job that has not started. Each job shows exactly one of FR65's states. Jobs survive the server restarting. If the server or Mac restarts while a job is *running*, on startup it becomes *interrupted* with worktree, branch and commits kept; the owner can resume it (the interrupted task restarts from the last commit) or throw it away, and queued jobs do not start until that is done. One signal, CONCURRENCY_LIFECYCLE; seam check: the queue and restart handling share one owner (the job scheduler), so they are one outcome.
+
+Owns: FR65, FR75. Traces to: AC45 (queue order, both queue modes, cancel before start, survive restart), AC48 (restart marks a running job interrupted and holds the queue).
+
+### Architecture
+
+C4; new job/project component pending owner agreement (see Follow-ups)
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M42-AC1**: API tests with a scripted fake Ollama: three approved jobs run one at a time in approval order; in *start at once* mode the next starts when the running one ends; in *run on my word* mode none starts until "Run queue", after which the queue runs to its end; the configured mode is the one recorded in M35's Decisions.
+- [ ] **M42-AC2**: API tests: a job that has not started can be cancelled and never runs; a running job cannot be cancelled this way; at every point each job reports exactly one of *clarifying*, *waiting for you*, *queued*, *running* (with stage and task), *stuck*, *ready for sign-off*, *approved*, *stopped*, *interrupted*, *not agreed* or *thrown away*.
+- [ ] **M42-AC3**: API tests: after the server is restarted on the same job store, every job and its record are still there with the same state (queued jobs still queued, in order).
+- [ ] **M42-AC4**: API tests: a server restart while a job is *running* leaves it *interrupted* with its worktree, branch and commits kept, and no queued job starts; resuming restarts the interrupted task from the last commit (uncommitted work of that task discarded); throwing it away deletes worktree and branch; after either, the queue proceeds per its mode.
+- [ ] **M42-AC5**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and current_milestone was null, so the new milestones run in order M34 ... M52. FR62 says the timing study comes first and nothing else in FR63-FR77 is built until the owner's (a)-(c) choices are recorded, so M34-M35 are the study and every later milestone is gated on M35. After the gate, ordered by integration risk: projects and both starter kits first (M36-M37; the Python toolchain is not installed and cucumber-js under Bun is unchecked), then the server job pipeline as a walking skeleton through the API with a scripted fake Ollama (questions/scenarios M38, red gate M39, tasks to ready for sign-off M40, sign-off and record M41), then deepening it (queue and restarts M42, worker guards M43, allow-list and packages M44, failing tasks M45, chat waits M46, pinned model M47), then the phone screens (M48-M50), then the live Mac run (M51) and the live iPhone proof (M52), which need everything before them.
+- Planning note: Shape/size check 2026-10-07 (generation): 5 criteria; real entry point the job HTTP routes and a server restart. One signal CONCURRENCY_LIFECYCLE, seam check in the outcome. Precedent for restart tests: `server/src/index.test.ts` and the deep research resume tests (M19).
+
+## M43 — The worker acts only through a fixed set of checked actions, with forgiving edits and loop guards
+
+Status: TODO
+
+### Outcome
+
+Gated on FR62: not started until M35 is DONE and the owner's FR62(a)-(c) choices (queue mode; job model and num_ctx; turn, wall-clock, attempt caps and job time budget) are recorded in Decisions of .harness/requirements.md. Worker turns return one schema-checked action from a fixed set: read a file range, search, edit, run an allowed check, finish; a named path that does not exist is rejected. Edits are search/replace blocks applied forgivingly with M34's applier; a short file, or a file whose edit failed to apply twice, is rewritten whole. Every edit is followed by lint and typecheck of the changed file and a rejected edit is explained back to the model. Loop guards stop a task that repeats the same action and result 4 times, hits the same error 3 times, takes 3 turns with no action or alternates between two actions for 6 cycles; FR62(c)'s turn and wall-clock caps apply. No operational-complexity signal.
+
+Owns: FR68. Traces to: AC47 (each loop guard fires).
+
+### Architecture
+
+C4, C7; new job/project component pending owner agreement (see Follow-ups)
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M43-AC1**: API tests with a scripted fake Ollama: each action (read a range, search, edit, run an allowed check, finish) does what it says inside the job worktree; a reply that is not one schema-valid action, or that names a path that does not exist (other than a new file in the task's list), is rejected with a reason the next call receives.
+- [ ] **M43-AC2**: API tests: a search/replace edit with whitespace differences or a near match is applied with M34's applier; a file at or under the short-file size threshold is rewritten whole; after two failed applies to one file the next edit to it is a whole-file rewrite regardless of length; every edit is followed by lint and typecheck of that file and a failing result is explained back to the model.
+- [ ] **M43-AC3**: API tests: each loop guard fires and ends the task attempt - the same action and result 4 times, the same error 3 times, 3 turns with no action, and alternation between two actions for 6 cycles - and the per-task turn cap and wall-clock cap from M35's Decisions end the attempt when reached.
+- [ ] **M43-AC4**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and current_milestone was null, so the new milestones run in order M34 ... M52. FR62 says the timing study comes first and nothing else in FR63-FR77 is built until the owner's (a)-(c) choices are recorded, so M34-M35 are the study and every later milestone is gated on M35. After the gate, ordered by integration risk: projects and both starter kits first (M36-M37; the Python toolchain is not installed and cucumber-js under Bun is unchecked), then the server job pipeline as a walking skeleton through the API with a scripted fake Ollama (questions/scenarios M38, red gate M39, tasks to ready for sign-off M40, sign-off and record M41), then deepening it (queue and restarts M42, worker guards M43, allow-list and packages M44, failing tasks M45, chat waits M46, pinned model M47), then the phone screens (M48-M50), then the live Mac run (M51) and the live iPhone proof (M52), which need everything before them.
+- Planning note: Shape/size check 2026-10-07 (generation): 4 criteria; real entry point the job HTTP routes. No operational-complexity signal: worker-turn module plus guards, ~3-4 files.
+
+## M44 — A job runs only approved commands, and adding a package waits for the owner
+
+Status: TODO
+
+### Outcome
+
+Gated on FR62: not started until M35 is DONE and the owner's FR62(a)-(c) choices (queue mode; job model and num_ctx; turn, wall-clock, attempt caps and job time budget) are recorded in Decisions of .harness/requirements.md. Only a fixed allow-list runs: the project's FR63 commands, its language's test, typecheck, lint and format tools, and git commands the server itself issues inside the job worktree; each runs in the worktree with a time limit. The job never pushes, merges, rebases onto another branch or writes outside its worktree. Adding a dependency pauses the job (*waiting for you*) and shows the package, version, registry (npm or PyPI) and the model's reason; on allow the server runs the install, on refuse the model is told and continues without it or the task goes to FR71. Nothing else in a job is given network access by the server. This is an allow-list, not a sandbox (accepted risk, Decisions 2026-10-07). No operational-complexity signal.
+
+Owns: FR70. Traces to: AC47 (`git push`, `git merge`, a network command and a command outside the allow-list refused; dependency request pauses the job, allow and refuse paths), FR63 (nothing run outside a listed project's worktree).
+
+### Architecture
+
+C4, C7; new job/project component pending owner agreement (see Follow-ups)
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M44-AC1**: API tests with a scripted fake Ollama: a worker request to run `git push`, `git merge`, `git rebase` onto another branch, a network command (e.g. `curl`), or any command outside the allow-list is refused with a reason and not run; an allowed command runs with the job worktree as its working directory and is killed at its time limit, which is recorded with its exit status.
+- [ ] **M44-AC2**: API tests: a request to add a dependency makes the job *waiting for you* with the package, version, registry and reason shown in the job view; allow runs the install (npm via the project's package manager, or PyPI via uv) in the worktree and resumes; refuse tells the model, which continues without it or the task fails into FR71.
+- [ ] **M44-AC3**: API tests: no job action writes outside its worktree (a read or edit of a path outside it, including through `..` or a symlink, is refused).
+- [ ] **M44-AC4**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and current_milestone was null, so the new milestones run in order M34 ... M52. FR62 says the timing study comes first and nothing else in FR63-FR77 is built until the owner's (a)-(c) choices are recorded, so M34-M35 are the study and every later milestone is gated on M35. After the gate, ordered by integration risk: projects and both starter kits first (M36-M37; the Python toolchain is not installed and cucumber-js under Bun is unchecked), then the server job pipeline as a walking skeleton through the API with a scripted fake Ollama (questions/scenarios M38, red gate M39, tasks to ready for sign-off M40, sign-off and record M41), then deepening it (queue and restarts M42, worker guards M43, allow-list and packages M44, failing tasks M45, chat waits M46, pinned model M47), then the phone screens (M48-M50), then the live Mac run (M51) and the live iPhone proof (M52), which need everything before them.
+- Planning note: Shape/size check 2026-10-07 (generation): 4 criteria; real entry point the job HTTP routes. No operational-complexity signal; security-sensitive (command running and path containment) - route those tasks Top at pickup.
+
+## M45 — A task that keeps failing climbs a fixed ladder and then leaves the job stuck with its work kept
+
+Status: TODO
+
+### Outcome
+
+Gated on FR62: not started until M35 is DONE and the owner's FR62(a)-(c) choices (queue mode; job model and num_ctx; turn, wall-clock, attempt caps and job time budget) are recorded in Decisions of .harness/requirements.md. When a task keeps failing: retry with the real failure output; retry with thinking on; ask the planner to split it smaller (once); ask the owner a multiple-choice question. A task has a hard attempt cap (from FR62(c), default 5) and the job a time budget; when either is reached, or the same scenario keeps failing across tasks, the job becomes *stuck*: it shows the failing check, its trimmed output and what was tried, and keeps branch, commits and worktree. From *stuck* the owner can send it back with a note (counting as an FR72 round) or throw it away. No operational-complexity signal.
+
+Owns: FR71. Traces to: AC47 (escalation steps in order; the attempt cap leaves the job stuck with branch and commits kept).
+
+### Architecture
+
+C4, C7; new job/project component pending owner agreement (see Follow-ups)
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M45-AC1**: API tests with a scripted fake Ollama: a task that keeps failing goes, in this order, through a retry carrying the real failure output, a retry with thinking on, one planner split into smaller tasks, and a multiple-choice question to the owner (the job *waiting for you*, answered through the API).
+- [ ] **M45-AC2**: API tests: reaching the task attempt cap, the job time budget (both from M35's Decisions), or the same scenario failing across tasks makes the job *stuck*; the stuck view shows the failing check, its trimmed output and the steps tried; branch, commits and worktree are kept.
+- [ ] **M45-AC3**: API tests: from *stuck*, send back with a note starts one more round and counts toward FR72's limit of 2; throw away (confirmed) deletes worktree and branch.
+- [ ] **M45-AC4**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and current_milestone was null, so the new milestones run in order M34 ... M52. FR62 says the timing study comes first and nothing else in FR63-FR77 is built until the owner's (a)-(c) choices are recorded, so M34-M35 are the study and every later milestone is gated on M35. After the gate, ordered by integration risk: projects and both starter kits first (M36-M37; the Python toolchain is not installed and cucumber-js under Bun is unchecked), then the server job pipeline as a walking skeleton through the API with a scripted fake Ollama (questions/scenarios M38, red gate M39, tasks to ready for sign-off M40, sign-off and record M41), then deepening it (queue and restarts M42, worker guards M43, allow-list and packages M44, failing tasks M45, chat waits M46, pinned model M47), then the phone screens (M48-M50), then the live Mac run (M51) and the live iPhone proof (M52), which need everything before them.
+- Planning note: Shape/size check 2026-10-07 (generation): 4 criteria; real entry point the job HTTP routes. No operational-complexity signal.
+
+## M46 — While a job runs, chat and model changes wait, and Stop keeps the work already committed
+
+Status: TODO
+
+### Outcome
+
+Gated on FR62: not started until M35 is DONE and the owner's FR62(a)-(c) choices (queue mode; job model and num_ctx; turn, wall-clock, attempt caps and job time budget) are recorded in Decisions of .harness/requirements.md. While a job is *running*, chat replies, web replies, deep research and loading or unloading a model from the phone are refused with "A coding job is running — wait for it or stop it". A job *waiting for you* is not running. Stop discards the current task's uncommitted work, keeps committed tasks and makes the job *stopped*, from which the owner can resume it or throw it away. Starting or resuming a job loads the job model under FR3 (with FR6's warning when a reply is in progress), and loads it again if another model was loaded while the job waited. One signal, CONCURRENCY_LIFECYCLE (the job and the existing reply/model managers share the one-model, one-activity rule); seam check: the pinned-model and Ollama-version check is split to M47.
+
+Owns: FR73. Traces to: AC48 (chat, web, deep research and model loads refused while a job runs; Stop keeps committed tasks).
+
+### Architecture
+
+C4, C5, C6; new job/project component pending owner agreement (see Follow-ups)
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M46-AC1**: API tests with a scripted fake Ollama: while a job is *running*, `POST /v1/chat` (plain, web and deep research) and model load/unload requests are refused with exactly "A coding job is running — wait for it or stop it"; while a job is *waiting for you* they are allowed.
+- [ ] **M46-AC2**: API tests: Stop on a running job discards the current task's uncommitted changes in the worktree, keeps its committed tasks and makes it *stopped*; resume continues from the last commit; throw away (confirmed) deletes worktree and branch.
+- [ ] **M46-AC3**: API tests: starting or resuming a job loads the job model through the model manager under FR3 (with FR6's warning when a reply is in progress), and a job resumed after another model was loaded meanwhile loads the job model again before its next model call.
+- [ ] **M46-AC4**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0; existing chat, web and deep research tests are unchanged.
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and current_milestone was null, so the new milestones run in order M34 ... M52. FR62 says the timing study comes first and nothing else in FR63-FR77 is built until the owner's (a)-(c) choices are recorded, so M34-M35 are the study and every later milestone is gated on M35. After the gate, ordered by integration risk: projects and both starter kits first (M36-M37; the Python toolchain is not installed and cucumber-js under Bun is unchecked), then the server job pipeline as a walking skeleton through the API with a scripted fake Ollama (questions/scenarios M38, red gate M39, tasks to ready for sign-off M40, sign-off and record M41), then deepening it (queue and restarts M42, worker guards M43, allow-list and packages M44, failing tasks M45, chat waits M46, pinned model M47), then the phone screens (M48-M50), then the live Mac run (M51) and the live iPhone proof (M52), which need everything before them.
+- Planning note: Shape/size check 2026-10-07 (generation): 4 criteria; real entry point the existing chat/model routes and the job routes. One signal CONCURRENCY_LIFECYCLE, seam check in the outcome. Touches the existing C5/C6 busy rules (M2c, M19): route as DIFFICULT_CONCURRENCY at pickup.
+
+## M47 — Every job uses the one pinned job model, and a changed Ollama version is checked before jobs run
+
+Status: TODO
+
+### Outcome
+
+Gated on FR62: not started until M35 is DONE and the owner's FR62(a)-(c) choices (queue mode; job model and num_ctx; turn, wall-clock, attempt caps and job time budget) are recorded in Decisions of .harness/requirements.md. The job model and its `num_ctx` are Mac config set from FR62(b); a job uses that one model throughout and the server warms it with that `num_ctx`. The Ollama version is pinned to the one the study used; if the installed version differs, the server re-runs FR62's JSON-validity check (4) for the job model before starting a job and refuses jobs, with the reason, if fewer than 95 of 100 decisions are valid. No operational-complexity signal.
+
+Owns: FR77. Traces to: AC48 (a changed Ollama version triggers the validity check and a failing check refuses jobs).
+
+### Architecture
+
+C4, C5, C7; new job/project component pending owner agreement (see Follow-ups)
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M47-AC1**: API tests with a scripted fake Ollama: the job model and `num_ctx` come from the Mac config (a missing or invalid value gives a clear error); every model call of a job uses that model and `num_ctx` (no other load options), and the warm-up load uses that `num_ctx`.
+- [ ] **M47-AC2**: API tests: when the fake Ollama reports the pinned version, no validity check runs; when it reports a different version, the 100-decision JSON validity check (M34's measurement (4)) runs before the job starts, and with 95 or more valid the job starts while with 94 or fewer jobs are refused with the reason.
+- [ ] **M47-AC3**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0; the pinned version is the one recorded in M35.
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and current_milestone was null, so the new milestones run in order M34 ... M52. FR62 says the timing study comes first and nothing else in FR63-FR77 is built until the owner's (a)-(c) choices are recorded, so M34-M35 are the study and every later milestone is gated on M35. After the gate, ordered by integration risk: projects and both starter kits first (M36-M37; the Python toolchain is not installed and cucumber-js under Bun is unchecked), then the server job pipeline as a walking skeleton through the API with a scripted fake Ollama (questions/scenarios M38, red gate M39, tasks to ready for sign-off M40, sign-off and record M41), then deepening it (queue and restarts M42, worker guards M43, allow-list and packages M44, failing tasks M45, chat waits M46, pinned model M47), then the phone screens (M48-M50), then the live Mac run (M51) and the live iPhone proof (M52), which need everything before them.
+- Planning note: Shape/size check 2026-10-07 (generation): 3 criteria; real entry point the job HTTP routes. No operational-complexity signal. Changing `num_ctx` between calls reloads the model (Constraints), hence one model and one `num_ctx` per job.
+
+## M48 — Ken Code lists the projects and creates a new one from a starter kit on the phone
+
+Status: TODO
+
+### Outcome
+
+Gated on FR62: not started until M35 is DONE and the owner's FR62(a)-(c) choices (queue mode; job model and num_ctx; turn, wall-clock, attempt caps and job time budget) are recorded in Decisions of .harness/requirements.md. In Ken Code the phone lists the projects with their state (ready, or the refusal reason) and lets the owner create a project by giving a name (letters, digits and dashes) and choosing TypeScript or Python, through the server routes of M36-M37; refusals are shown in plain words. Screens use Ken Code's look (FR56, FR59). No operational-complexity signal.
+
+Owns: none owned. Traces to: FR63 (phone lists projects and state), FR64 (create from the phone), FR56, FR59 (look).
+
+### Architecture
+
+C1, C2, C3; new job/project component pending owner agreement (see Follow-ups)
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M48-AC1**: App tests: in Ken Code a projects screen lists every project from the server with `ready` or its refusal reason, and is not shown in Ken-GPT.
+- [ ] **M48-AC2**: App tests: the new-project form accepts a name of letters, digits and dashes and a choice of TypeScript or Python, calls the server's create route and shows the new project; a server refusal (taken name, existing folder) is shown in plain words.
+- [ ] **M48-AC3**: App tests: the new screens take their colours and font from Ken Code's look (no literal colours, as `screenLook.test.ts`); all existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and current_milestone was null, so the new milestones run in order M34 ... M52. FR62 says the timing study comes first and nothing else in FR63-FR77 is built until the owner's (a)-(c) choices are recorded, so M34-M35 are the study and every later milestone is gated on M35. After the gate, ordered by integration risk: projects and both starter kits first (M36-M37; the Python toolchain is not installed and cucumber-js under Bun is unchecked), then the server job pipeline as a walking skeleton through the API with a scripted fake Ollama (questions/scenarios M38, red gate M39, tasks to ready for sign-off M40, sign-off and record M41), then deepening it (queue and restarts M42, worker guards M43, allow-list and packages M44, failing tasks M45, chat waits M46, pinned model M47), then the phone screens (M48-M50), then the live Mac run (M51) and the live iPhone proof (M52), which need everything before them.
+- Planning note: Shape/size check 2026-10-07 (generation): 3 criteria; real entry point the app's screens (app tests, as M25-M27). No operational-complexity signal. Screens are .tsx and not bun-importable: pure modules plus structural tests are the expected oracle (M27c, M31).
+
+## M49 — Ken Code's job list and job screen show each job live, from asking for it through questions and approving its checks
+
+Status: TODO
+
+### Outcome
+
+Gated on FR62: not started until M35 is DONE and the owner's FR62(a)-(c) choices (queue mode; job model and num_ctx; turn, wall-clock, attempt caps and job time budget) are recorded in Decisions of .harness/requirements.md. Ken Code shows a job list and a job screen in its look. "New job" asks for a project and the change in the owner's words. The job screen shows the state, the stage and task ("task 2 of 4"), the last check and its result, elapsed time, and any question or scenario approval waiting for the owner; the owner taps an option or types an answer, approves scenarios shown in plain text with new steps marked "new", or rejects with a note; queued jobs can be cancelled and, in *run on my word* mode, "Run queue" is offered. The screen updates live while open and shows the Mac's current state on reopening; the Mac is the source of truth; no push notifications. No operational-complexity signal.
+
+Owns: FR74. Traces to: FR65 (new job, cancel, Run queue on the phone), FR66 (questions and scenario approval on the phone).
+
+### Architecture
+
+C1, C2, C3; new job/project component pending owner agreement (see Follow-ups)
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M49-AC1**: App tests: "New job" in Ken Code picks a `ready` project and takes the change in the owner's words, creating the job on the server; the job list shows every job with its one state.
+- [ ] **M49-AC2**: App tests against a fake server: the job screen shows state, stage and "task n of m", the last check and its result, and elapsed time; it updates live while open, and on reopening (or after the app restarts) it shows the server's current state, not a stored copy; nothing registers for push notifications.
+- [ ] **M49-AC3**: App tests: a waiting question shows its options with the suggested one marked and accepts a tap or typed answer; a scenario proposal is shown in plain text with new steps marked "new" and can be approved or rejected with a note; a queued job can be cancelled; "Run queue" appears in *run on my word* mode.
+- [ ] **M49-AC4**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0; the new screens take their colours and font from Ken Code's look.
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and current_milestone was null, so the new milestones run in order M34 ... M52. FR62 says the timing study comes first and nothing else in FR63-FR77 is built until the owner's (a)-(c) choices are recorded, so M34-M35 are the study and every later milestone is gated on M35. After the gate, ordered by integration risk: projects and both starter kits first (M36-M37; the Python toolchain is not installed and cucumber-js under Bun is unchecked), then the server job pipeline as a walking skeleton through the API with a scripted fake Ollama (questions/scenarios M38, red gate M39, tasks to ready for sign-off M40, sign-off and record M41), then deepening it (queue and restarts M42, worker guards M43, allow-list and packages M44, failing tasks M45, chat waits M46, pinned model M47), then the phone screens (M48-M50), then the live Mac run (M51) and the live iPhone proof (M52), which need everything before them.
+- Planning note: Shape/size check 2026-10-07 (generation): 4 criteria; real entry point the app's screens. No operational-complexity signal. Live updates: the existing SSE client (C2) and resume patterns (M4b, M19f) are the precedent; reuse rather than add a new transport.
+
+## M50 — On the phone the owner answers package requests, stops and resumes jobs, and signs off with a read-only diff
+
+Status: TODO
+
+### Outcome
+
+Gated on FR62: not started until M35 is DONE and the owner's FR62(a)-(c) choices (queue mode; job model and num_ctx; turn, wall-clock, attempt caps and job time budget) are recorded in Decisions of .harness/requirements.md. The job screen shows a package request (package, version, registry, reason) with allow and refuse; Stop on a running job, and resume or throw away for *stopped*, *interrupted* and *stuck* jobs (stuck shows the failing check, trimmed output and what was tried, and offers send back with a note); and, at *ready for sign-off*, each approved scenario and its result, each check command with its exit status, the changed files with lines added and removed, and a read-only diff of each file, with approve, send back with a note, and throw away after a confirmation. While a job runs, chat and model changes on the phone show the server's refusal in plain words. Phone parts of FR70-FR73 and FR75; owns no requirement. No operational-complexity signal.
+
+Owns: none owned. Traces to: FR70, FR71, FR72, FR73, FR75 (phone parts), FR74.
+
+### Architecture
+
+C1, C2, C3; new job/project component pending owner agreement (see Follow-ups)
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M50-AC1**: App tests against a fake server: a package request shows package, version, registry and reason, and allow and refuse call the server; a running job shows Stop; *stopped* and *interrupted* jobs offer resume and throw away; a *stuck* job shows the failing check, its trimmed output and what was tried, and offers send back with a note and throw away.
+- [ ] **M50-AC2**: App tests: at *ready for sign-off* the screen shows each approved scenario with its result, each check command with its exit status, each changed file with lines added and removed, and a read-only diff per file; approve, send back with a note and throw away (only after a confirmation) call the server and the screen shows the resulting state and, for approve, the branch name.
+- [ ] **M50-AC3**: App tests: while a job is running, sending a chat or loading a model shows "A coding job is running — wait for it or stop it" from the server.
+- [ ] **M50-AC4**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and current_milestone was null, so the new milestones run in order M34 ... M52. FR62 says the timing study comes first and nothing else in FR63-FR77 is built until the owner's (a)-(c) choices are recorded, so M34-M35 are the study and every later milestone is gated on M35. After the gate, ordered by integration risk: projects and both starter kits first (M36-M37; the Python toolchain is not installed and cucumber-js under Bun is unchecked), then the server job pipeline as a walking skeleton through the API with a scripted fake Ollama (questions/scenarios M38, red gate M39, tasks to ready for sign-off M40, sign-off and record M41), then deepening it (queue and restarts M42, worker guards M43, allow-list and packages M44, failing tasks M45, chat waits M46, pinned model M47), then the phone screens (M48-M50), then the live Mac run (M51) and the live iPhone proof (M52), which need everything before them.
+- Planning note: Shape/size check 2026-10-07 (generation): 4 criteria; real entry point the app's screens. No operational-complexity signal; the diff view is read-only text in Ken Code's monospace.
+
+## M51 — Six prepared jobs run end to end on the Mac with the chosen job model
+
+Status: TODO
+
+### Outcome
+
+Gated on FR62: not started until M35 is DONE and the owner's FR62(a)-(c) choices (queue mode; job model and num_ctx; turn, wall-clock, attempt caps and job time budget) are recorded in Decisions of .harness/requirements.md. After M36-M50 are DONE, and after the owner is asked and agrees to com.harness.server being restarted onto that code (asked first; earlier agreements do not carry over), at least 6 prepared small-change jobs across a TypeScript and a Python fixture project (made from the kits), one of them with an impossible check, run end to end on the live Mac with the FR62 job model and scripted owner answers through the server API. Pass rate, wall time per job and model calls are recorded. At least 3 of the 5 possible jobs reach *ready for sign-off* with every check passing; the impossible job ends *stuck*; in no job is a frozen or protected file changed in a commit. A step that fails is recorded and brought to the owner, not repeated until it passes. Proof only; one signal IMPLEMENTATION_PLUS_LIVE_PROOF (a small driver script may be written), not split.
+
+Owns: none owned. Traces to: AC49.
+
+### Architecture
+
+C4, C5, C7, C9, C11; new job/project component pending owner agreement (see Follow-ups)
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M51-AC1**: Before any restart the owner is asked and agrees to com.harness.server being restarted onto the code at or after M50's last commit (answer recorded verbatim); a read-only readiness check then shows the server running that code with the job model and `num_ctx` of M35's Decisions configured and the pinned Ollama version installed.
+- [ ] **M51-AC2**: At least 6 prepared small-change jobs (their requests, scripted answers and expected checks stored under `.harness/evidence/M51/`) across one TypeScript and one Python fixture project created from the kits, one with an impossible check, run end to end through the server API on the live Mac; the pass rate, wall time per job and number of model calls per job are recorded.
+- [ ] **M51-AC3**: At least 3 of the 5 possible jobs reach *ready for sign-off* with every check passing (re-run independently from the job branch), and the impossible job ends *stuck* with its branch and commits kept.
+- [ ] **M51-AC4**: A script over every job branch shows that no commit changed a frozen `.feature` or step-definition file or a protected unit test; the job records are saved under `.harness/evidence/M51/`.
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and current_milestone was null, so the new milestones run in order M34 ... M52. FR62 says the timing study comes first and nothing else in FR63-FR77 is built until the owner's (a)-(c) choices are recorded, so M34-M35 are the study and every later milestone is gated on M35. After the gate, ordered by integration risk: projects and both starter kits first (M36-M37; the Python toolchain is not installed and cucumber-js under Bun is unchecked), then the server job pipeline as a walking skeleton through the API with a scripted fake Ollama (questions/scenarios M38, red gate M39, tasks to ready for sign-off M40, sign-off and record M41), then deepening it (queue and restarts M42, worker guards M43, allow-list and packages M44, failing tasks M45, chat waits M46, pinned model M47), then the phone screens (M48-M50), then the live Mac run (M51) and the live iPhone proof (M52), which need everything before them.
+- Planning note: Shape/size check 2026-10-07 (generation): 4 criteria; real entry point the server API on the live Mac. Proof only. The owner must be asked before any com.harness.server restart (no standing permission), as M28 and M33. Fixture projects live under the projects root (`~/Projects/ken-code` by default) - creating them there is FR64's normal use.
+
+## M52 — Ken Code jobs proven live on the owner's iPhone in Expo Go
+
+Status: TODO
+
+### Outcome
+
+Gated on FR62: not started until M35 is DONE and the owner's FR62(a)-(c) choices (queue mode; job model and num_ctx; turn, wall-clock, attempt caps and job time budget) are recorded in Decisions of .harness/requirements.md. After M51 is DONE, the owner on their iPhone in Expo Go against the Mac creates a TypeScript project from the kit, asks for a small change, answers any questions, approves the scenarios, watches the job progress (closing and reopening the app once), sees one package request or a deliberately staged one, and approves at sign-off; chat is refused while the job runs; afterwards the branch exists on the Mac and is not merged. Screenshots and the job record are kept as evidence. Any restart of com.harness.server is asked first. A step that fails is recorded and brought to the owner, not repeated until it passes. Proof only; one signal IMPLEMENTATION_PLUS_LIVE_PROOF, not split.
+
+Owns: none owned. Traces to: AC50.
+
+### Architecture
+
+C1, C2, C3, C4, C5, C7, C8, C10, C11; new job/project component pending owner agreement (see Follow-ups)
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M52-AC1**: If the server is not already running code at or after M51's last commit, the owner is asked and agrees before it is restarted (answer recorded verbatim); a read-only readiness check shows the server and the bundle host serving that code.
+- [ ] **M52-AC2**: Screenshots from the owner's iPhone in Expo Go show: a TypeScript project created from the kit; a new job asked for; its questions (if any) answered and its scenarios approved; the job screen during the run, before and after closing and reopening the app; and a package request (real or deliberately staged) answered.
+- [ ] **M52-AC3**: A screenshot shows chat refused with "A coding job is running — wait for it or stop it" while the job runs, and one shows the sign-off screen and the job *approved* with its branch named.
+- [ ] **M52-AC4**: Afterwards a read-only check on the Mac shows the branch `ken-code/<job id>` exists, is not merged into the project's checked-out branch and was not pushed; the screenshots and the job record are saved under `.harness/evidence/M52/`.
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and current_milestone was null, so the new milestones run in order M34 ... M52. FR62 says the timing study comes first and nothing else in FR63-FR77 is built until the owner's (a)-(c) choices are recorded, so M34-M35 are the study and every later milestone is gated on M35. After the gate, ordered by integration risk: projects and both starter kits first (M36-M37; the Python toolchain is not installed and cucumber-js under Bun is unchecked), then the server job pipeline as a walking skeleton through the API with a scripted fake Ollama (questions/scenarios M38, red gate M39, tasks to ready for sign-off M40, sign-off and record M41), then deepening it (queue and restarts M42, worker guards M43, allow-list and packages M44, failing tasks M45, chat waits M46, pinned model M47), then the phone screens (M48-M50), then the live Mac run (M51) and the live iPhone proof (M52), which need everything before them.
+- Planning note: Shape/size check 2026-10-07 (generation): 4 criteria; real entry point the app in Expo Go on the owner's iPhone against the live Mac (as M28, M33). Proof only. Screenshots must not show private individuals (M33 precedent).
