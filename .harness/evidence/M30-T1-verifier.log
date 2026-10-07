@@ -1,0 +1,91 @@
+# M30-T1 Verification Log
+
+## Command Run
+cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/contextWindow.test.ts src/generations/contextUsage.test.ts && bun test && bun run typecheck && cd ../mobile && bun run typecheck
+
+## Exit Status
+0
+
+## Output Summary
+
+### Context Window and Context Usage Tests
+15 pass
+0 fail
+37 expect() calls
+Ran 15 tests across 2 files. [301.00ms]
+
+### Full Server Test Suite
+509 pass
+0 fail
+3707 expect() calls
+Ran 509 tests across 38 files. [20.28s]
+
+### Typecheck
+tsc --noEmit (server)
+tsc --noEmit (mobile)
+Both completed successfully with no output (success)
+
+## Files Changed (excluding .harness/, reports/, research_notes/)
+
+Modified files:
+- server/src/generations/manager.ts (allowed)
+- shared/api.ts (allowed)
+
+New files:
+- server/src/generations/contextUsage.ts (allowed)
+- server/src/generations/contextUsage.test.ts (allowed)
+- server/src/http/contextWindow.test.ts (allowed)
+
+## Tests Weakened
+NO - No existing test files were modified; only new test files were added.
+
+## Acceptance Criteria Exercised
+
+M30-AC1 Criteria:
+
+1. **Ordinary reply used = last call prompt + output, size from ps**
+   - contextWindow.test.ts, line 115-129: "ordinary reply: used is prompt + output, size is the context_length from /api/ps"
+   - Asserts: context.used = 1290 (1234 + 56), context.size = 144000
+
+2. **Web reply used comes from LAST round's call**
+   - contextWindow.test.ts, line 131-152: "web reply: used comes from the LAST round's call"
+   - Asserts: 3 model calls made, context.used = 1290 (from last round: 1234 + 56)
+
+3. **Cache-omission: when prompt_eval_count leaves out cached tokens, used still counts whole prompt**
+   - contextWindow.test.ts, line 154-175: "a prompt count that leaves out cached tokens still gives the whole prompt"
+   - Asserts: Second call with 78 prompt_eval_count and 9 eval_count gets topped up to 1234 + 56 + 78 + 9 = 1377
+   - contextWindow.test.ts, line 177-193: "a web round that leaves out cached tokens is topped up from the round before"
+   - Asserts: context.used = 1000 + 20 + 300 + 40 = 1360
+   - contextUsage.test.ts, line 16-20: "a count that leaves out cached tokens is topped up from the previous call"
+   - contextUsage.test.ts, line 22-26: "is not topped up when the messages do not extend the previous call"
+   - contextUsage.test.ts, line 28-32: "keeps a separate memory per model"
+   - contextUsage.test.ts, line 34-42: "tool calls count when comparing messages"
+
+4. **size = context_length from ps for the reply's model**
+   - contextWindow.test.ts, line 195-211: "size follows the model that produced the reply"
+   - Asserts: Different models return different context_lengths (144000 vs 8192)
+
+5. **No context when ps fails, model not listed, or no context_length**
+   - contextWindow.test.ts, line 213-240: "no context when ps fails, the model is not listed, or it has no context_length"
+   - Asserts: Three scenarios all result in "context" not in done event
+
+6. **Deep research reply done event carries NO context**
+   - contextWindow.test.ts, line 242-269: "deep research: the done event carries no context"
+   - Asserts: "context" not in r.done and "context" not in r.replayDone
+
+7. **Error carries no context**
+   - contextWindow.test.ts, line 271-286: "an error carries no context"
+   - Asserts: error.data does not contain "context"
+
+8. **Stopped reply before prompt count reported carries no context**
+   - contextWindow.test.ts, line 288-305: "a reply stopped before Ollama reported a prompt count carries no context"
+   - Asserts: done.status = "cancelled" and "context" not in done
+
+9. **Stopped reply after prompt count reported carries context**
+   - contextWindow.test.ts, line 307-330: "a reply stopped after Ollama reported a prompt count carries context"
+   - Asserts: done.status = "cancelled" and context.used = 1290, context.size = 144000
+
+M30-AC4 (server part):
+- `cd server && bun test && bun run typecheck` - PASS (509 tests pass, typecheck exit 0)
+
+All criteria have corresponding tests that assert the expected behavior.

@@ -90,6 +90,8 @@ export interface DoneEvent {
   model: string;
   eval_count: number;
   tokens_per_second: number;
+  /** FR61: context window figure for this reply (absent on deep research, and when not known). */
+  context?: { used: number; size: number };
   /** FR36: present on a deep research run's done event (status of the research, elapsed vs budget). */
   research?: {
     status: "complete" | "partial" | "failed";

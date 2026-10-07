@@ -1,0 +1,11 @@
+src/generations/manager.test.ts:
+
+src/generations/research.test.ts:
+
+ 509 pass
+ 0 fail
+ 3708 expect() calls
+Ran 509 tests across 38 files. [20.29s]
+$ tsc --noEmit
+$ tsc --noEmit
+exit 0
