@@ -752,7 +752,7 @@ Cycle 1: PASS (fresh harness:reviewer, tier Mid -> sonnet, reason MID_ROUTED_TAS
 
 ## M33 — Ken-GPT and Ken Code branding and token counts proven live on the owner's iPhone in Expo Go
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -777,7 +777,16 @@ Pending.
 
 ### Baseline
 
+e15b9ffae913dd15cb9233f8b7487f2c98f87567 on m33-live-iphone-proof (M32's last commit ea69a6d plus the M31-archive commit; tree clean apart from the owner's untracked reports/ and research_notes/, not committed)
+
 ### Evidence
+
+- Pickup check 2026-10-07: 4 criteria (run it); shape OK (real entry point: the app in Expo Go on the owner's iPhone against the live Mac, and `GET /api/ps`); one signal IMPLEMENTATION_PLUS_LIVE_PROOF, proof only (no production change) - seam check: the proof is one outcome on one live setup, not split. M31 detail archived to `.harness/archive/M31.md` (844 -> 795 lines; the only settled milestone not yet archived apart from M32, the most recently settled).
+- State at planning (read-only, 2026-10-07): com.harness.server pid 44589, started Tue 6 Oct 09:07:50 2026 BST (before M29-M32); com.harness.bundle-host pid 64430; `/api/ps` resident qwen3-coder:30b, context_length 262144; installed qwen3.5:35b-a3b, nemotron3:33b, qwen3.8:27b, devstral:24b, qwen3-coder:30b, qwen3.6:27b.
+- M33-AC1 owner consent 2026-10-07, obtained by the implement session before any restart (HEAD ea69a6d at the time of asking). Question asked, verbatim: "The last step is checking on your iPhone that the new names, logos, colours and word counts really show up. To do that, the program on your Mac that the phone talks to needs a restart so it runs the newest code. A restart takes it offline for about a minute, and anything you're using it for right then would be cut off. You haven't given permission for this before, and old permissions don't count. OK to restart it now?" Owner's answer (selected option), verbatim: "Yes, restart it". Scope: one restart of com.harness.server onto code at or after M32's last commit (ea69a6d); no other restart or production change.
+- Plan: M33-T1 (Cheap, haiku, BOUNDED_LOW_RISK) the one restart + read-only readiness, bundle check and starting `/api/ps` -> M33-AC1, packet `.harness/tasks/M33-T1.md`; M33-T2 (owner, on the iPhone; packet `.harness/tasks/M33-T2.md`) phone steps with agent-side `/api/ps` captures after each finished reply -> M33-AC2..AC4; M33-T3 (Cheap) save the owner's screenshots under `.harness/evidence/`.
+- M33-T1 (Cheap, haiku, BOUNDED_LOW_RISK) attempt 1 PASS; verifier PASS, no discrepancies - .harness/evidence/M33-T1-readiness.log, .harness/evidence/M33-T1-worker.log, verifier re-run .harness/evidence/M33-T1-verifier.log. The one authorised `launchctl kickstart -k gui/501/com.harness.server`: pid 44589 -> 3177, new start Wed 7 Oct 10:56:57 2026 BST, after M32's last commit (ea69a6d, 09:46:38+01:00) and the last non-scripts server/ commit (104378d, 08:41:43+01:00); HEAD e15b9ff (ea69a6d an ancestor); `git status --porcelain -- server mobile shared` empty; 8081 listener pid 64430 cwd /Users/ryankenny/Projects/CodingHarnessv2/mobile; manifest-pointed iOS bundle 200 (3946174 bytes), 'KEN CODE' x4, '#5EEAD4' x9, 'Ken-GPT' x7; `/api/ps` resident qwen3-coder:30b context_length 262144 - .harness/evidence/M33-apips-0-start.json; `/v1/state` 200 (qwen3-coder:30b coding, suggested); `bash ops/scripts/boot-readiness-check.sh` exit 0. -> M33-AC1 evidence (the reviewer confirms).
+- M33-T2 (owner phone steps, packet `.harness/tasks/M33-T2.md`): handed to the implement session 2026-10-07 ONE PART AT A TIME. Part A (Ken-GPT) handed over; awaiting the owner's four screenshots and "Part A done", then an immediate read-only `/api/ps` capture before Part B is handed over.
 
 ### Validation
 
