@@ -39,7 +39,11 @@ import type { ChatRequest } from "@shared/api";
 import { conversationMode } from "@/store/conversationStore";
 import type { ConversationStore, Message, MessageStatus } from "@/store/conversationStore";
 import { errorLineFor } from "@/ui/errorReply";
-import { applyStreamEvent, initialStreamAccumulator } from "@/ui/streamReducer";
+import {
+  applyStreamEvent,
+  initialStreamAccumulator,
+  type StreamAccumulator,
+} from "@/ui/streamReducer";
 
 export const BLOCKED_MESSAGE =
   "No model loaded — load one on the Models screen to send.";
@@ -121,6 +125,8 @@ export async function sendInConversation(
     assistantMessageId?: string;
     /** Send this one message as a deep research run (M18); never stored on the conversation. */
     deepResearch?: boolean;
+    /** Clock for the reply's start/finish times (FR60); defaults to Date.now. Tests inject one. */
+    now?: () => number;
   }
 ): Promise<void> {
   const conversation = await store.get(conversationId);
@@ -152,7 +158,10 @@ export async function sendInConversation(
     await store.rename(conversationId, titleFromPrompt(prompt));
   }
 
-  let accumulator = initialStreamAccumulator;
+  const clock = options?.now ?? Date.now;
+  // startedAt/finishedAt/evalCount stay on the accumulator so the finished
+  // reply's final count and elapsed seconds are available to save (M29-T3).
+  let accumulator: StreamAccumulator = { ...initialStreamAccumulator, startedAt: clock() };
   let doneModel: string | null = null;
   let doneStatus: "complete" | "cancelled" | null = null;
   let sentModel: string | null = null;
@@ -190,11 +199,11 @@ export async function sendInConversation(
       if (event.type === "done") {
         doneStatus = event.data.status;
         doneModel = event.data.model || null;
-        accumulator = applyStreamEvent(accumulator, event);
+        accumulator = applyStreamEvent(accumulator, event, clock());
         callbacks.onEvent(event);
         return;
       }
-      accumulator = applyStreamEvent(accumulator, event);
+      accumulator = applyStreamEvent(accumulator, event, clock());
       callbacks.onEvent(event);
     },
     // A deep research block carries its own explanation; the plain no-model

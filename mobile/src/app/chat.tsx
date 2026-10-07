@@ -134,8 +134,9 @@ export default function ChatScreen() {
   const clockRunning =
     !!pending &&
     !pending.blocked &&
-    !!pending.accumulator.clock &&
-    !pending.accumulator.research;
+    ((!!pending.accumulator.clock && !pending.accumulator.research) ||
+      (pending.accumulator.startedAt !== undefined &&
+        pending.accumulator.finishedAt === undefined));
   useEffect(() => {
     if (!clockRunning) return;
     return startSecondTicker(() => setClockTick((n) => n + 1));
@@ -261,7 +262,7 @@ export default function ChatScreen() {
       userMessageId,
       prompt,
       assistantMessageId,
-      accumulator: initialStreamAccumulator,
+      accumulator: { ...initialStreamAccumulator, startedAt: Date.now() },
       blocked: false,
     });
 
@@ -443,6 +444,9 @@ export default function ChatScreen() {
                         ? item.clockLabel
                         : item.research && researchStatusLabel(item.research.status)}
                     </Text>
+                  )}
+                  {item.streaming && item.tokenLine && (
+                    <Text style={styles.stepText}>{item.tokenLine}</Text>
                   )}
                   {item.steps && (
                     <View style={styles.stepsContainer}>

@@ -16578,7 +16578,9 @@
      "id": "M29-AC2",
      "text": "App tests over faked streamed events, in both modes and for ordinary, web and deep research replies: while the reply streams, a line under it shows an estimated token count, thinking included, and the seconds elapsed (e.g. \"↓ 312 tokens · 14s\"), and the count rises as content and thinking events arrive; when the done event arrives the estimate is replaced by the done event's exact count.",
      "status": "PENDING",
-     "evidence": []
+     "evidence": [
+      "M29-T2 verifier PASS: mobile/src/chat/replyTokenCounterSession.test.ts, mobile/src/ui/replyTokenCounter.test.ts; .harness/evidence/M29-T2-verifier.log"
+     ]
     },
     {
      "id": "M29-AC3",
@@ -16628,7 +16630,17 @@
       "reason_code": "ORDINARY_IMPLEMENTATION",
       "detail": "new UI state in the stream reducer and chat items across both modes and three reply kinds; ordinary app implementation"
      },
-     "attempts": []
+     "attempts": [
+      {
+       "attempt": 3,
+       "tier": "Mid",
+       "model": "sonnet",
+       "result": "PASS",
+       "verifier": "PASS",
+       "evidence": ".harness/evidence/M29-T2-verifier.log",
+       "note": "estimate ceil((thinking+content chars)/4); line \"↓ <n> tokens · <s>s\" under streaming reply; done eval_count replaces estimate; session tests cover ordinary chat, web, deep research, coding (2/4/6 tokens at 1/2/3s then \"↓ 99 tokens · 4s\"); verifier re-ran: 10 focused pass, mobile 685 pass, typecheck exit 0; files within allowed; tests weakened NO; chat.tsx wiring covered by typecheck only"
+      }
+     ]
     },
     {
      "id": "M29-T3",

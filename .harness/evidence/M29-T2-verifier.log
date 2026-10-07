@@ -1,0 +1,59 @@
+VERIFICATION OF M29-T2
+
+Task: While a reply streams the phone shows a rising token estimate and seconds elapsed, replaced by the done event's exact count
+
+Commit: 45af932 M29: implementation phase opened - baseline d3b741a on m29-reply-token-counter; tasks T1-T3 planned (Mid)
+
+Test Command:
+cd /Users/ryankenny/Projects/CodingHarnessv2/mobile && bun test src/ui/replyTokenCounter.test.ts src/chat/replyTokenCounterSession.test.ts && bun test && bun run typecheck
+
+Exit Status: 0
+
+Output (first two test runs):
+bun test v1.4.0 (1381054db)
+
+ 10 pass
+ 0 fail
+ 29 expect() calls
+Ran 10 tests across 2 files. [8.00ms]
+bun test v1.4.0 (1381054db)
+
+ 685 pass
+ 0 fail
+ 13158 expect() calls
+Ran 685 tests across 53 files. [289.00ms]
+$ tsc --noEmit
+
+(typecheck completed with no output, exit 0)
+
+Files Changed (git diff 45af932..HEAD -- mobile/ + git status):
+- mobile/src/ui/replyTokenCounter.ts (new, untracked)
+- mobile/src/ui/replyTokenCounter.test.ts (new, untracked)
+- mobile/src/chat/replyTokenCounterSession.test.ts (new, untracked)
+- mobile/src/ui/streamReducer.ts (modified)
+- mobile/src/ui/chatItems.ts (modified)
+- mobile/src/chat/conversationSession.ts (modified)
+- mobile/src/app/chat.tsx (modified)
+
+No changes to existing test files (streamReducer.test.ts, chatItems.test.ts, conversationSession.test.ts).
+
+Acceptance Criteria Verified:
+
+M29-AC2 (app tests over faked streamed events in both modes for ordinary/web/deep research replies; shows line while streaming, count rises with content and thinking events, done replaces with exact count):
+
+1. replyTokenCounter.test.ts lines 52-65: Tests "rises with thinking and content, then shows exact count at done" for both research=false and research=true
+   - Thinking event (8 chars): estimate 2 tokens at 2s
+   - Content event (8 chars): estimate 4 tokens at 14s
+   - Done event with eval_count=312: exact count 312 tokens at 15s
+   - Verified: acc.evalCount === 312, acc.finishedAt === 16000
+
+2. replyTokenCounterSession.test.ts lines 64-111: Tests four kinds of replies (ordinary chat, web chat, deep research, ordinary coding)
+   - All kinds: thinking (8 chars) + content (8 chars) + content (8 chars) + done(99)
+   - Expected line progression: "↓ 2 tokens · 1s", "↓ 4 tokens · 2s", "↓ 6 tokens · 3s", "↓ 99 tokens · 4s"
+   - Tests both chat and coding modes
+   - Tests web search (web chat) and deep research variants
+   - Assertion line 105-110: expect(lines.slice(0, 3)).toEqual(...) and expect(lines[3]).toBe(...)
+
+M29-AC4 (app half): cd mobile && bun test && bun run typecheck exit 0
+   - Verified: 10 tests pass in specific test files, 685 tests pass total, typecheck exit 0
+

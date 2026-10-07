@@ -21,6 +21,7 @@ import type { Message } from "@/store/conversationStore";
 import type { StreamAccumulator } from "@/ui/streamReducer";
 import type { StepEventData } from "@shared/api";
 import { LOST_CONNECTION_LINE } from "@/ui/errorReply";
+import { replyTokenLineFor } from "@/ui/replyTokenCounter";
 import { liveResearchElapsedMs, researchClockLabel } from "@/ui/deepResearch";
 
 export interface PendingTurn {
@@ -44,6 +45,8 @@ export interface ChatItem {
   research?: Message["research"];
   /** Live "m:ss of m:ss" clock for a streaming deep research reply. */
   clockLabel?: string;
+  /** "↓ <n> tokens · <s>s" line under a streaming reply (FR60); absent when not streaming. */
+  tokenLine?: string;
   /** Plain line for an error reply with no answer text (FR45); never an empty bubble. */
   errorLine?: string;
   streaming: boolean;
@@ -102,12 +105,18 @@ export function buildChatItems(
           : {}),
         ...(pending.accumulator.research ? { research: pending.accumulator.research } : {}),
         ...streamingClock(pending.accumulator, now),
+        ...tokenLineFor(pending.accumulator, now),
         streaming: true,
       });
     }
   }
 
   return items;
+}
+
+function tokenLineFor(acc: StreamAccumulator, now: number): { tokenLine?: string } {
+  const tokenLine = replyTokenLineFor(acc, now);
+  return tokenLine ? { tokenLine } : {};
 }
 
 function streamingClock(acc: StreamAccumulator, now: number): { clockLabel?: string } {

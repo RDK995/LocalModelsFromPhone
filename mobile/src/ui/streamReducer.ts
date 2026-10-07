@@ -5,9 +5,10 @@
  */
 
 import type { StreamEvent } from "@/api/client";
+import type { ReplyCounterState } from "@/ui/replyTokenCounter";
 import type { DoneEvent, SourcesEvent, StepEventData } from "@shared/api";
 
-export interface StreamAccumulator {
+export interface StreamAccumulator extends ReplyCounterState {
   thinking: string;
   content: string;
   /** Web steps in arrival order, one entry per step_id. */
@@ -60,10 +61,20 @@ export function applyStreamEvent(
     }
     case "sources":
       return { ...acc, sources: event.data.items };
-    case "done":
-      return event.data.research
-        ? { ...acc, research: event.data.research }
-        : acc;
+    case "done": {
+      // The exact count and stop time are only recorded for a reply being
+      // counted (FR60), i.e. one that has a start time.
+      const counted =
+        acc.startedAt !== undefined
+          ? { finishedAt: now, evalCount: event.data.eval_count }
+          : null;
+      if (!counted && !event.data.research) return acc;
+      return {
+        ...acc,
+        ...counted,
+        ...(event.data.research ? { research: event.data.research } : {}),
+      };
+    }
     case "error":
       return acc;
   }
