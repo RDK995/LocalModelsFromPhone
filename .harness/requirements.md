@@ -96,6 +96,19 @@ milestones were done, the owner asked for chat mode to be called Ken-GPT and cod
 with a logo and matching colours (chosen: Direction D), and for a Claude Code–style rolling token
 count in both modes: the current reply's tokens live, and the context window used out of its size.
 
+**Ken Code jobs, stage two (FR62–FR77, added 2026-10-07):** after the research in
+`reports/Local model coding harness design.md` (notes under `research_notes/Local model coding
+harness design/`), the owner chose that report's code mode: Ken Code gains **jobs**, where the
+owner asks for one small, clear change to a listed TypeScript or Python project (or a new project
+made from a starter kit), approves plain Given/When/Then checks on the phone, and the Mac's own
+model makes the change in small steps on a separate git branch. Scripts, not the model, decide
+whether each step passed, and the owner signs off. Code owns the sequence and the model makes only
+small, schema-checked decisions, as in deep research. This replaces the 2026-10-05 plan to have
+OpenCode do the coding. Because nobody has measured how long a coding step takes on this Mac, a
+timing study (FR62) comes first and ends with the owner choosing how jobs run and which model runs
+them; nothing else in FR63–FR77 is built until that choice is recorded. Whole features (the full
+requirements → milestones → review flow) come later.
+
 ## Functional Requirements
 
 - [FR1] **Model list.** The app lists every model installed in Ollama (`GET /api/tags`) by its
@@ -465,6 +478,9 @@ count in both modes: the current reply's tokens live, and the context window use
   chat mode and shows FR3's failure.
 - [FR53] **Stage-one boundary.** Coding mode in stage one does not read, write or list project
   files, run commands, create branches, or start OpenCode, and the server gains no route that does.
+  (Amended 2026-10-07: this still holds for coding chats; Ken Code jobs, FR62–FR77, add routes
+  that read and change listed projects, run allow-listed commands and create branches. OpenCode
+  is not used.)
 - [FR54] **The switch always shows the current mode.** Every screen's Chat | Coding control shows
   the mode the app is actually in, including screens opened (or reopened) after a flip; it never
   shows the mode the app started in once that has changed. Tapping the side that is not shown flips
@@ -529,6 +545,145 @@ count in both modes: the current reply's tokens live, and the context window use
   colour. A deep research reply does not change it. A conversation with no reply since this change
   shows no figure. If Ollama's prompt count leaves out prompt tokens it reused from cache, the
   server must still report the whole prompt.
+- [FR62] **Timing study first.** Before any other Ken Code job feature is built, a Mac-only study
+  measures the candidate coding models on this Mac. Candidates: the installed `qwen3.8:27b`,
+  `qwen3.6:27b`, `qwen3-coder:30b` and `qwen3.5:35b-a3b`, plus Qwen3.6-35B-A3B and Qwen3-Coder-Next
+  pulled from the Ollama library for the study (exact tags confirmed at pull time; the owner
+  approved the downloads). `devstral:24b` and `nemotron3:33b` are excluded (unusable on the owner's
+  earlier exams). For each candidate, on Ollama's default (non-MLX) engine with `think: false`
+  unless stated: (1) prefill and decode speed at roughly 4K, 16K and 32K-token prompts, cold and
+  warm (`prompt_eval_duration`, `eval_duration`); (2) prompt-cache reuse — the same long prefix
+  sent twice with a new suffix, comparing `prompt_eval_count` and time; (3) load time after an
+  unload (`load_duration`) and resident memory (`/api/ps`); (4) JSON decision validity — 100
+  worker-style decisions with a `format` schema, counting invalid, empty and thinking-leaked
+  replies; (5) edit apply rate — the same 20 small edits as search/replace (with the forgiving
+  applier of FR68) and as whole-file rewrites. From these the study projects the wall time of a
+  typical job of FR68's shape. The result is `reports/Ken Code timing study.md` (a plain-language
+  summary first, then the figures) with raw outputs under `.harness/evidence/`. The study ends with
+  the owner choosing, and Decisions recording: (a) the **queue mode** — *start at once* (an approved
+  job starts as soon as no other job is running) or *run on my word* (approved jobs wait until the
+  owner taps "Run queue", then the queue runs to its end); (b) the **job model** and its fixed
+  `num_ctx` (32 768 unless the study argues otherwise); (c) the per-task turn and wall-clock caps
+  and the per-job time budget used by FR68 and FR71. FR63–FR77 are not built before (a)–(c) are
+  recorded.
+- [FR63] **Projects.** A Mac-side config file lists the projects jobs may work on, each with a name,
+  an absolute folder, a language (`typescript`, meaning Bun, or `python`) and its commands for unit
+  tests, typecheck, lint and scenarios (plus an optional formatter). The server checks each entry
+  and refuses, with the reason, a project whose folder is missing, is not a git repository, or
+  names another language. In Ken Code the phone lists the projects and their state (ready, or the
+  refusal reason). Jobs never read, write or run anything outside a listed project's job worktree
+  (FR68).
+- [FR64] **New projects from a starter kit.** From the phone the owner can create a project by
+  giving a name (letters, digits and dashes) and choosing TypeScript or Python. The server creates
+  `<projects root>/<name>` (the projects root is a Mac config setting, default
+  `~/Projects/ken-code`), copies the chosen kit into it, runs `git init`, makes a first commit and
+  adds it to FR63's list. Each kit is a fixed template with strict typecheck, lint, unit tests and
+  Gherkin scenarios already wired to FR63's commands, and exactly one passing unit test and one
+  passing scenario. TypeScript kit: Bun, TypeScript, `bun test`, a linter and cucumber-js. Python
+  kit: a uv-managed virtual environment, pytest, pyright, ruff and a Gherkin runner (behave or
+  pytest-bdd). The kit's tools are installed on the Mac once, as setup. A name already used, or an
+  existing folder, is refused. No model takes part in creating a project.
+- [FR65] **Asking for a job, and the queue.** In Ken Code, "New job" asks for a project from FR63's
+  list and the change in the owner's words. Jobs are kept on the Mac and survive the phone closing
+  and the server restarting. One job runs at a time; approved jobs wait in a queue in the order they
+  were approved and start according to FR62's queue mode. The owner can cancel a job that has not
+  started. Each job shows one state: *clarifying*, *waiting for you*, *queued*, *running* (with its
+  stage and task), *stuck*, *ready for sign-off*, *approved*, *stopped*, *interrupted*, *not agreed*
+  or *thrown away*.
+- [FR66] **Questions, then approved checks.** For a new job the model may first ask up to 3
+  multiple-choice questions, each with 2–4 options and one marked suggested, returned as
+  schema-checked JSON; the owner taps an option or types an answer. The model then proposes 1–3
+  Given/When/Then scenarios by filling a JSON schema (feature, scenarios with name, given, when,
+  then, optional examples table); server code renders the `.feature` file, so it is always
+  well-formed, and shows the scenarios on the phone in plain text. Step phrases already in the
+  project's step library are offered to the model as allowed values; a phrase not in the library is
+  allowed only as a new step and is marked "new" on the phone. The owner approves, or rejects with a
+  note and the model proposes again; after 3 rejected proposals the job ends *not agreed*. Nothing
+  in the project changes before approval.
+- [FR67] **Checks fail first, then are locked.** After approval, the worker writes step definitions
+  for the new steps only. The server then proves: a strict dry run reports zero undefined or pending
+  steps; every approved scenario fails, and fails on a `Then` step's assertion — a scenario that is
+  undefined, pending, or errors in a `Given`/`When` step or at compile time does not count; and
+  every `Then` step definition contains an assertion (a lint). Step definitions that fail this get
+  up to 2 retries, then the job is *stuck* (FR71). Once proven, the server records hashes of the
+  `.feature` files and step-definition files; any later change to them by the job fails that task
+  (FR69). New unit tests follow the same rule inside each task: they must fail before the change
+  and are protected once they do. New steps join the project's step library, frozen, when the job
+  is approved (FR72).
+- [FR68] **The work, in small steps.** Each job works in its own git worktree on a new branch
+  `ken-code/<job id>` made from the project's current commit (uncommitted changes in the owner's
+  folder are not included). A planning call (thinking allowed, schema-checked) splits the job into
+  tasks, each naming its goal, the files it may change (at most 2, existing or new inside the
+  project), its unit test command and the scenarios it serves; code rejects a plan that leaves an
+  approved scenario uncovered, names files outside the project or exceeds 2 files per task, and
+  re-plans once before the job is *stuck*. Worker turns run with `think: false`, a `num_predict`
+  cap, the job model's fixed `num_ctx` and `keep_alive: -1`, each logged with FR41's fields, and
+  each returns one schema-checked action from a fixed set (read a file range, search, edit, run an
+  allowed check, finish). Edits are search/replace blocks applied forgivingly (whitespace and
+  near-match tolerant); a short file, or a file whose edit failed to apply twice, is rewritten whole.
+  Every edit is followed by lint and typecheck of the changed file, and a rejected edit is
+  explained back to the model. Loop guards stop a task that repeats the same action and result 4
+  times, hits the same error 3 times, takes 3 turns with no action or alternates between two
+  actions for 6 cycles; a named path that does not exist is rejected; FR62(c)'s turn and
+  wall-clock caps apply.
+- [FR69] **Scripts decide, cheapest check first.** After the worker finishes a task the server runs,
+  stopping at the first failure: lint, typecheck, the task's unit tests, the task's scenarios; the
+  full unit suite and every scenario run once more before the job is *ready for sign-off*. It also
+  checks that only the task's allowed files changed and that no frozen or protected file changed,
+  was deleted or was newly skipped. A task that passes is committed on the job branch. Failure
+  output is trimmed (the failing assertion, plus stack frames in the task's files) before it goes
+  back to the model. Every command run, its exit status and its trimmed output are kept in the
+  job's record (FR76). The model's own claim of success is never used.
+- [FR70] **Approved commands only; packages need the owner.** Only a fixed allow-list of commands
+  runs: the project's FR63 commands, its language's test, typecheck, lint and format tools, and git
+  commands the server itself issues inside the job worktree. Each runs in the worktree with a time
+  limit. The job never pushes, merges, rebases onto another branch or writes outside its worktree.
+  Adding a dependency pauses the job (*waiting for you*) and the phone shows the package, version,
+  registry (npm or PyPI) and the model's reason; on "allow" the server runs the install, on
+  "refuse" the model is told and continues without it or the task goes to FR71. Nothing else in a
+  job is given network access by the server. This is an allow-list, not a sandbox: a test the
+  model writes runs with the owner's account permissions (accepted risk, Decisions 2026-10-07).
+- [FR71] **When a task keeps failing.** In order: retry with the real failure output; retry with
+  thinking on; ask the planner to split the task smaller (once); ask the owner a multiple-choice
+  question on the phone. A task has a hard attempt cap (default 5, set in FR62(c)) and the job a
+  time budget. When either is reached, or the same scenario keeps failing across tasks, the job
+  becomes *stuck*: the phone shows the failing check, its trimmed output and what was tried, and
+  the branch, commits and worktree are kept. From *stuck* the owner can send it back with a note
+  (counts as a FR72 fix round) or throw it away.
+- [FR72] **Sign-off on the phone.** When every check passes the job is *ready for sign-off*. The
+  phone shows each approved scenario and its result, each check command with its exit status, the
+  changed files with lines added and removed, and a read-only diff of each file. The owner chooses:
+  **approve** — the job is *approved*, its branch is left as it is and named on screen, its worktree
+  is removed, its new steps join the step library, and nothing is merged or pushed; **send back with
+  a note** — one more round of FR68–FR69 with the note in the planning call and the approved
+  scenarios still frozen, at most 2 rounds per job; **throw away** — after a confirmation the
+  worktree and branch are deleted and the job is *thrown away*. A different behaviour than the
+  approved scenarios needs a new job.
+- [FR73] **Chat waits while a job runs.** While a job is *running*, chat replies, web replies, deep
+  research, and loading or unloading a model from the phone are refused with "A coding job is
+  running — wait for it or stop it". The job screen has Stop: the current task's uncommitted work is
+  discarded, committed tasks are kept, and the job is *stopped*, from which the owner can resume
+  it or throw it away. Starting or resuming a job loads the job model under FR3 (with FR6's warning
+  when a reply is in progress). A job that is *waiting for you* is not *running*; when it resumes
+  the job model is loaded again if another model was loaded meanwhile.
+- [FR74] **Job screens on the phone.** Ken Code shows a job list and a job screen in its look
+  (FR56, FR59). The job screen shows the state, the stage and task ("task 2 of 4"), the last check
+  and its result, elapsed time, and any question, package request, scenario approval or sign-off
+  waiting for the owner. It updates live while open and shows the Mac's current state on reopening;
+  the Mac is the source of truth. No push notifications are sent (the phone talks only to the Mac).
+- [FR75] **Restarts mid-job.** If the server or the Mac restarts while a job is *running*, on
+  startup that job becomes *interrupted*; its worktree, branch and commits are kept. The owner can
+  resume it (the interrupted task restarts from the last commit) or throw it away. Queued jobs do not
+  start until the interrupted job is resumed or thrown away.
+- [FR76] **A record for every job.** Each job keeps a record on the Mac: the request, the questions
+  and answers, the approved scenarios, the plan, every model call's log line, every check command
+  with its exit status and trimmed output, file hashes, owner decisions and timestamps. The phone's
+  job screens are built from it.
+- [FR77] **One pinned model per job.** The job model and its `num_ctx` are Mac config set from
+  FR62(b); a job uses that one model throughout and the server warms it with that `num_ctx`.
+  The Ollama version is pinned to the one the study used; if the installed version differs, the
+  server re-runs FR62's JSON-validity check (4) for the job model before starting a job, and
+  refuses jobs with the reason if fewer than 95 of 100 decisions are valid.
 
 ## Acceptance Criteria
 
@@ -761,6 +916,42 @@ All proven against the live Mac Studio and Ollama, not mocks.
     shown. The figure's size matches `GET /api/ps` `context_length` at that time. Screenshots and
     the `/api/ps` output are kept as evidence.
 
+44. **AC44** — FR62: `reports/Ken Code timing study.md` exists with measurements (1)–(5) for every
+    candidate that loads on this Mac (a candidate that fails to load is listed with the failure),
+    a projected typical job time, and raw outputs under `.harness/evidence/`; Decisions records the
+    owner's FR62(a)–(c) choices.
+45. **AC45** — Automated tests with a scripted fake Ollama prove FR63–FR65: project entries are
+    refused for a missing folder, a non-git folder and an unsupported language; both starter kits
+    produce a git project whose FR63 commands all exit 0 with one unit test and one scenario
+    passing; a taken name is refused; jobs queue in approval order, start per both queue modes and
+    can be cancelled before starting; jobs survive a server restart.
+46. **AC46** — Automated tests prove FR66–FR67: more than 3 questions or a malformed question is
+    rejected; scenarios are rendered from the schema and library steps are offered; a third
+    rejection ends the job *not agreed*; the red gate rejects undefined, pending, `Given`-error and
+    compile-error scenarios and accepts only a failing `Then` assertion; a `Then` definition with no
+    assertion is rejected; a change to a frozen feature or step file fails the task.
+47. **AC47** — Automated tests prove FR68–FR71: an edit to a file outside the task's list, to a
+    protected test, or newly skipping a test is rejected and not committed; checks run cheapest
+    first and stop at the first failure; each loop guard fires; the escalation steps occur in order
+    and the attempt cap leaves the job *stuck* with branch and commits kept; `git push`, `git
+    merge`, a network command and a command outside the allow-list are refused; a dependency
+    request pauses the job and both allow and refuse paths behave as FR70 says.
+48. **AC48** — Automated tests prove FR72–FR77: approve leaves the branch unmerged and removes the
+    worktree; send-back is limited to 2 rounds; throw-away deletes branch and worktree after
+    confirmation; chat, web, deep research and model loads are refused while a job runs; Stop keeps
+    committed tasks; a restart marks a running job *interrupted* and holds the queue; a changed
+    Ollama version triggers the validity check and a failing check refuses jobs.
+49. **AC49** — Live on the Mac with the FR62 job model: at least 6 prepared small-change jobs across
+    a TypeScript and a Python fixture project, one of them with an impossible check, run end to end
+    with scripted owner answers. Pass rate, wall time per job and model calls are recorded. At least
+    3 of the 5 possible jobs reach *ready for sign-off* with every check passing; the impossible job
+    ends *stuck*; in no job is a frozen or protected file changed in a commit.
+50. **AC50** — Live on the owner's iPhone in Expo Go: the owner creates a TypeScript project from the
+    kit, asks for a small change, answers any questions, approves the scenarios, watches the job
+    progress (closing and reopening the app once), sees one package request or a deliberately
+    staged one, and approves at sign-off; chat is refused while the job runs; afterwards the branch
+    exists on the Mac and is not merged. Screenshots and the job record are kept as evidence.
+
 ## Constraints
 
 - Runs in **Expo Go** only: current Expo SDK, no custom native modules, no development build.
@@ -808,16 +999,31 @@ All proven against the live Mac Studio and Ollama, not mocks.
   `prompt_eval_count`, `/api/ps` `context_length`, Ollama 0.32.14); the phone still talks only to
   the Mac.
 
+- Ken Code jobs (FR62–FR77) run inside the existing server and its bearer token and tailnet
+  exposure; the phone still talks only to the Mac and receives no push notifications.
+- Python test tools (uv, pytest, pyright, ruff) are not installed on the Mac (checked 2026-10-07;
+  Python 3.14.7, Node 26.8.2 and Bun 1.4.0 are). FR64's kits install them once as setup.
+- cucumber-js under Bun is unchecked; if it does not run cleanly, scenarios run under Node against
+  the Bun-built code.
+- Ollama 0.32.14 ignores `format` on its MLX engine; jobs use the default engine (as deep research
+  does) and pin the Ollama version (FR77).
+- Changing `num_ctx` or other load options between calls makes Ollama reload the model, so a job
+  keeps one model and one `num_ctx` throughout (FR77).
+- The FR70 allow-list is not a sandbox; a model-written test runs with the owner's account
+  permissions.
+
 ## Non-Goals
 
 - App Store, TestFlight, or standalone (development/production) builds; own home-screen icon.
 - Android.
 - Any change to the OpenWeight harness.
 - Chatting through OpenCode, or sending OpenCode coding jobs from the phone.
-- Downloading, deleting or configuring models.
+- Downloading, deleting or configuring models. (The FR62 study's one-off pull of two models on the
+  Mac, owner-approved 2026-10-07, is not an app feature.)
 - More than one model resident at once from phone actions.
 - Tier/profile labels.
-- Images, voice, and any tool use other than web search and page reading (FR18–FR25).
+- Images, voice, and any tool use other than web search and page reading (FR18–FR25), except Ken
+  Code jobs (FR62–FR77).
 - Hosted or paid search/fetch APIs, including free tiers that need sign-up.
 - Integrating OpenCode with the search service (future work; FR25 only keeps it possible).
 - Syncing conversations across devices.
@@ -839,13 +1045,25 @@ All proven against the live Mac Studio and Ollama, not mocks.
 - For coding mode stage one (FR49–FR53), deferred to later stages: coding jobs that read or change
   code or run commands; OpenCode (not installed on the Mac as of 2026-10-05); choosing project
   folders; working on a separate git branch; the plan → build → review flow; web search or deep
-  research in coding chats; choosing the suggested coding model from the app.
+  research in coding chats; choosing the suggested coding model from the app. (Amended
+  2026-10-07: code-changing jobs, choosing project folders and separate git branches are now
+  FR62–FR77; OpenCode is dropped, not deferred; the full plan → build → review flow stays
+  deferred.)
 - For FR54–FR56: a setting to choose between looks; any change to chat mode's appearance; a single
   combined conversation list; custom fonts. (Amended 2026-10-07: "any change to chat mode's appearance" is
   superseded by FR59.)
 - For FR57–FR61: an own home-screen icon or standalone build; a light/dark setting per mode; a
   whole-conversation running token total; token or cost limits; trimming or summarising a
   conversation when the context window fills; a token count for replies saved before the change.
+
+- For Ken Code jobs (FR62–FR77), deferred (each would need an amendment): whole features through
+  the full requirements → architecture → milestones → review flow; the model designing a new
+  project's layout; a model reviewer (advisory or otherwise); a sealed no-network virtual machine;
+  merging or pushing from the app; more than one model in a job; more than one job at once;
+  languages other than TypeScript and Python; mutation testing; driving the phone app itself as a
+  test (e.g. Maestro); web search or deep research inside a job; push notifications; editing
+  scenario text directly on the phone (rejecting with a note is the way to change them); adding
+  projects from the phone (other than FR64's new projects).
 
 ## Edge Cases
 
@@ -952,6 +1170,23 @@ All proven against the live Mac Studio and Ollama, not mocks.
 - A reply that fails with an error: no exact count is saved and FR61 does not change.
 - A conversation passing its context window: the figure can exceed 80 % or reach size; it is shown
   as reported, warning-coloured; nothing else changes (non-goal: trimming).
+
+- A job's project folder has uncommitted changes: the job branches from the last commit; the
+  uncommitted changes are untouched and not included (FR68).
+- A listed project's folder is removed or stops being a git repository: it shows the refusal
+  reason and no new job can start on it; a job already using it becomes *stuck* (FR63, FR71).
+- The owner asks for something the approved scenarios cannot express (e.g. a pure visual change):
+  the model's proposal is rejected with a note, and after 3 rejections the job ends *not agreed*
+  (FR66).
+- A job waits overnight for a package or question answer: it stays *waiting for you*; chat is
+  allowed meanwhile; the queue behind it does not start (FR65, FR73).
+- The owner loads another model while a job waits: allowed; resuming the job reloads the job model
+  (FR73).
+- Two edits fail to apply on a long file: the file is rewritten whole regardless of length (FR68).
+- The job model fails to load (memory, missing): the job does not start and shows the FR3 failure.
+- The model claims it finished but checks fail: the task is not committed and FR71 applies (FR69).
+- The starter kit's own checks fail on creation (e.g. a tool missing): the project is not added to
+  the list and the reason is shown (FR64).
 
 ## Decisions / Clarifications
 
@@ -1207,6 +1442,51 @@ All proven against the live Mac Studio and Ollama, not mocks.
   colours (no red in D) are a red suited to each palette; deep research's live counter covers every
   model call in the run and a research reply does not change the FR61 figure; FR61 turns amber at
   80 % of the window; the live count is an estimate until the Mac's exact count replaces it.
+
+- **Code mode from the report, not OpenCode** (human, 2026-10-07): FR62–FR77. Chosen over improving
+  deep research and over a separate research tool off the phone. The server runs each job as fixed
+  steps with the model making small schema-checked decisions, per `reports/Local model coding
+  harness design.md`. **Supersedes** the 2026-10-05 "For later stages" choice of coding jobs run by
+  OpenCode; OpenCode is dropped from the plan, not deferred.
+- **Time it first, then decide** (human, 2026-10-07): FR62. Chosen over assuming an overnight queue
+  and over assuming live use. The owner picks queue mode and model from the study's results.
+- **Download the two newer models for the study** (human, 2026-10-07): Qwen3.6-35B-A3B and
+  Qwen3-Coder-Next. Chosen over timing only installed models. A one-off pull on the Mac for FR62;
+  the Non-Goal "downloading models" still applies to the app.
+- **Existing and new projects** (human, 2026-10-07): FR63–FR64. Chosen over this app's code only and
+  over picked existing projects only. New projects start from a fixed starter kit (chosen over the
+  model designing them).
+- **TypeScript and Python** (human, 2026-10-07): FR63–FR64. Chosen over TypeScript only and over the
+  model designing new projects.
+- **Small, clear changes first** (human, 2026-10-07): chosen over whole features through the full
+  process and over agreeing the full process now while building small changes first.
+- **Approved commands only** (human, 2026-10-07): FR70, on a separate worktree and branch, never
+  pushing or merging. Chosen over a sealed no-network box and over the list now with the box later.
+  The owner accepts that a model-written test runs with their permissions.
+- **Plain Given/When/Then checks from the first version** (human, 2026-10-07): FR66–FR67. Chosen
+  over ordinary model-written tests with plain sentences later.
+- **Chat waits, job keeps going** (human, 2026-10-07): FR73, matching the 2026-10-05 choice. Chosen
+  over chat pausing the job and over jobs running only on the owner's word (the latter remains
+  available as FR62's queue mode if the study points that way).
+- **Left on its own branch after sign-off** (human, 2026-10-07): FR72. Chosen over merging on the
+  Mac and over pushing for review.
+- **Ask on the phone for each package** (human, 2026-10-07): FR70. Chosen over never adding packages
+  and over allowing them automatically.
+- **Up to 3 questions, then the checks** (human, 2026-10-07): FR66. Chosen over going straight to the
+  checks.
+- Defaults chosen by Claude, shown to the owner and agreed ("Agreed, write it", 2026-10-07):
+  projects are listed in a Mac config file, not added from the phone; approved jobs queue and run
+  one after another; no push notifications (Expo Go would route them through an outside service);
+  a restart marks a running job *interrupted* for the owner to resume or throw away; sign-off
+  offers approve, send back with a note (at most twice) or throw away, with a read-only diff; the
+  requirements are written on branch `requirements/ken-code-jobs`, made from
+  `m33-live-iphone-proof` (M25–M33 are not yet merged to `main`) with the research report
+  cherry-picked onto it.
+- Made by Claude while writing FR62–FR77, not separately asked (minor, may be revisited at the
+  timing decision): the candidate list excludes `devstral:24b` and `nemotron3:33b`; at most 2 files
+  per task; 3 proposal rejections end a job; 2 step-definition retries; default attempt cap 5 per
+  task; 95/100 valid decisions as the version-change bar; AC49's bar of 3 of 5 possible jobs; a job
+  *waiting for you* does not block chat; projects root `~/Projects/ken-code`.
 
 ## Open Questions
 
