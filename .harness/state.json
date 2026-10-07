@@ -16572,7 +16572,9 @@
      "id": "M29-AC1",
      "text": "Server tests through POST /v1/chat and the generation's events stream (GET /v1/generations/{id}/events) with a faked Ollama: the finish (done) event of an ordinary reply carries Ollama's eval_count for that call; of a web reply, the sum of eval_count over every model call of every tool round; of a deep research run, the sum over every model call in the run; thinking tokens are included because they are part of Ollama's eval_count. Existing done-event fields are unchanged.",
      "status": "PENDING",
-     "evidence": []
+     "evidence": [
+      "M29-T1 verifier PASS: server/src/http/replyTokenCount.test.ts; .harness/evidence/M29-T1-verifier.log"
+     ]
     },
     {
      "id": "M29-AC2",
@@ -16612,7 +16614,17 @@
       "reason_code": "ORDINARY_IMPLEMENTATION",
       "detail": "change to the web tool-round loop accumulation in the generation manager plus HTTP-level tests with a faked Ollama; ordinary server implementation"
      },
-     "attempts": []
+     "attempts": [
+      {
+       "attempt": 3,
+       "tier": "Mid",
+       "model": "sonnet",
+       "result": "PASS",
+       "verifier": "PASS",
+       "evidence": ".harness/evidence/M29-T1-verifier.log",
+       "note": "web rounds now sum final-chunk eval_count and eval_duration in GenerationManager.run (red: received 11 vs expected 23 before fix); research.ts unchanged (sendAttempt is its only client.chat site and already sums, retries included); replyTokenCount.test.ts covers ordinary 13, web 5+7+11=23, web fallback, deep research sum incl. retry, via POST /v1/chat and GET /v1/generations/{id}/events replay; verifier re-ran: 4 focused pass, server 494 pass, typecheck exit 0; files within allowed; tests weakened NO"
+      }
+     ]
     },
     {
      "id": "M29-T2",

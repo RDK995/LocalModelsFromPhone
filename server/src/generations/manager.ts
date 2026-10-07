@@ -237,6 +237,9 @@ export class GenerationManager {
     const signal = record.abortController.signal;
     const startTime = Date.now();
     let contentChunks = 0;
+    // Ollama's eval_count / eval_duration summed over every model call (round) of the reply.
+    let evalCountSum: number | undefined;
+    let evalDurationSum: number | undefined;
     let terminal: { type: "done" | "error"; data: string };
 
     // Resolves when cancelled, so a chat stream that ignores the signal
@@ -291,6 +294,13 @@ export class GenerationManager {
           if (chunk.done) {
             finalChunk = chunk;
             break;
+          }
+        }
+
+        if (finalChunk) {
+          if (typeof finalChunk.eval_count === "number") evalCountSum = (evalCountSum ?? 0) + finalChunk.eval_count;
+          if (typeof finalChunk.eval_duration === "number") {
+            evalDurationSum = (evalDurationSum ?? 0) + finalChunk.eval_duration;
           }
         }
 
@@ -369,7 +379,7 @@ export class GenerationManager {
 
       terminal = {
         type: "done",
-        data: JSON.stringify(this.completeStats(request.model, finalChunk, contentChunks, startTime)),
+        data: JSON.stringify(this.completeStats(request.model, evalCountSum, evalDurationSum, contentChunks, startTime)),
       };
     } catch (error) {
       if (signal.aborted) {
@@ -414,18 +424,19 @@ export class GenerationManager {
   }
 
   /**
-   * Stats for a completed reply: Ollama's final-chunk eval_count and
-   * eval_duration (ns) when present, otherwise a wall-clock estimate.
+   * Stats for a completed reply: Ollama's eval_count and eval_duration (ns),
+   * each summed over every model call of the reply, when present, otherwise
+   * a wall-clock estimate.
    */
   private completeStats(
     model: string,
-    finalChunk: OllamaChatResponse | undefined,
+    summedEvalCount: number | undefined,
+    summedEvalDuration: number | undefined,
     contentChunks: number,
     startTime: number
   ): DoneEvent {
-    const evalCount =
-      typeof finalChunk?.eval_count === "number" ? finalChunk.eval_count : contentChunks;
-    const evalDuration = finalChunk?.eval_duration;
+    const evalCount = summedEvalCount ?? contentChunks;
+    const evalDuration = summedEvalDuration;
     let tokensPerSecond: number;
     if (typeof evalDuration === "number" && evalDuration > 0) {
       tokensPerSecond = evalCount / (evalDuration / 1e9);

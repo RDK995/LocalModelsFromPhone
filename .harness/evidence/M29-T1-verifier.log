@@ -1,0 +1,98 @@
+## Task: M29-T1 Verification
+
+Repository: /Users/ryankenny/Projects/CodingHarnessv2
+Branch: m29-reply-token-counter
+Base Commit: 45af932
+
+Command Run:
+cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/replyTokenCount.test.ts && bun test && bun run typecheck
+
+## Part 1: bun test src/http/replyTokenCount.test.ts
+
+Result: 4 pass, 0 fail
+The test file covers:
+1. "ordinary reply: eval_count is the single call's eval_count, thinking included"
+   - Verifies eval_count is 13 (the single call's eval_count)
+   - Verifies tokens_per_second calculation is correct
+   - Verifies DoneEvent fields are unchanged (only contains eval_count, model, status, tokens_per_second)
+   - Verifies replay matches original event
+
+2. "web reply: eval_count is the sum over every tool round's model call"
+   - Verifies three tool rounds with eval_count values 5, 7, 11
+   - Expects sum of 23 in done event
+   - Verifies tokens_per_second is calculated as 23/3 (sum over summed eval_duration)
+   - Verifies DoneEvent fields are unchanged
+   - Verifies replay matches original event
+
+3. "web reply with no eval_count anywhere falls back to the content chunk count"
+   - Verifies fallback to content chunk count when eval_count not present
+
+4. "deep research: eval_count is the sum over every model call in the run, retries included"
+   - Multiple model calls in deep research (plan/brief, queries, pages, notes, write, retries)
+   - Verifies eval_count is sum of all calls
+   - Verifies replay matches original event
+
+Exit Status: 0
+
+## Part 2: bun test (full test suite)
+
+Result: 494 pass, 0 fail, 3672 expect() calls
+Ran 494 tests across 36 files. [19.78s]
+
+Exit Status: 0
+
+## Part 3: bun run typecheck
+
+Result: tsc --noEmit (no output = no errors)
+
+Exit Status: 0
+
+## Files Changed (git diff 45af932)
+
+Modified files:
+- server/src/generations/manager.ts
+
+Untracked files (allowed):
+- server/src/http/replyTokenCount.test.ts
+
+## Test Files Modified
+
+No existing test files were modified in the diff.
+
+## Acceptance Criteria Coverage
+
+AC1: Server tests through POST /v1/chat and events stream with faked Ollama
+- Ordinary reply: replyTokenCount.test.ts line 98-115 tests this
+  - Tests that eval_count (13) is carried in done event
+  - Tests that thinking tokens are included in eval_count
+  - Tests that existing DoneEvent fields are unchanged
+  - Tests that replay event matches original
+
+- Web reply (multi-round): replyTokenCount.test.ts line 117-141 tests this
+  - Tests three tool rounds with distinct eval_count values (5, 7, 11)
+  - Tests that done event.eval_count = 23 (sum of all rounds)
+  - Tests that tokens_per_second calculation uses summed durations
+  - Tests that existing DoneEvent fields are unchanged
+  - Tests that replay event matches original
+
+- Deep research run: replyTokenCount.test.ts line 158-193 tests this
+  - Tests multiple model calls (brief, plan, queries, pages, notes, write)
+  - Tests that a retry is included (first attempt fails with invalid JSON, retried)
+  - Tests that done event.eval_count equals sum of all model call counts
+  - Tests that replay event matches original
+
+- Thinking tokens: replyTokenCount.test.ts line 98-115 and 158-193
+  - Both tests verify thinking tokens are included because they're part of Ollama's eval_count
+  - Line 99 comment confirms: "Ollama's eval_count (13) already counts the thinking tokens; nothing is added for them"
+  - Line 101 includes thinking: `yield chunk("", false, 0, "thinking hard")`
+
+- Existing done-event fields unchanged: replyTokenCount.test.ts line 110, 136, 189
+  - All test cases verify: `expect(Object.keys(r.done).sort()).toEqual(["eval_count", "model", "status", "tokens_per_second"])`
+
+AC4 (server half): Exit 0 from `cd server && bun test && bun run typecheck`
+- bun test: 494 pass, 0 fail, exit 0 ✓
+- bun run typecheck: exit 0 ✓
+
+## Summary
+
+All tests pass. All acceptance criteria are exercised. No existing tests were weakened.
