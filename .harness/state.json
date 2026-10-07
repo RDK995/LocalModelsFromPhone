@@ -16560,7 +16560,7 @@
    ],
    "traces": "AC42 (FR60 part: the live counter rises with streamed output and is replaced by the exact count at finish; a web reply's exact count is the sum over its tool rounds and a deep research run's over all its calls; the count and time survive closing and reopening; a stopped reply keeps its partial count and a resumed reply continues it; old replies show no count; all existing tests pass), FR11 (resume after a drop), FR10 (Stop), FR36/FR38 (deep research run and its stop/resume)",
    "status": "REVIEW",
-   "review_cycles": 0,
+   "review_cycles": 1,
    "review_override": null,
    "baseline": "d3b741ae4b14283cacaa790851f0c3e053780c25 on m29-reply-token-counter",
    "as_built": {
@@ -16696,6 +16696,34 @@
        "note": "Escalated: tier (ladder does not repeat Mid). Packet amended to allow only adding \"eval_count\" and \"reply_seconds\" to those two allow-lists; worker checked attempt-3 code and made that edit only. Verifier re-ran: focused 6 pass, mobile 691 pass, typecheck exit 0; files within allowed; conversationSession.test.ts diff is the two keys only; tests weakened NO; each M29-AC3 clause has a named test in replyTokenCountSaved.test.ts"
       }
      ]
+    },
+    {
+     "id": "M29-C1",
+     "title": "stopped reply keeps the count shown at the stop; one count rule for live line and saved value (review cycle 1 F1, F2)",
+     "scope": [
+      "M29-AC3",
+      "M29-AC4"
+     ],
+     "packet": ".harness/tasks/M29-C1.md",
+     "artifact": ".harness/tasks/M29-C1.md",
+     "after": [],
+     "routing": {
+      "tier": "Mid",
+      "model": "sonnet",
+      "reason_code": "ORDINARY_IMPLEMENTATION",
+      "detail": "behaviour correction in the phone reply counter helpers plus stop tests; phone only (review option (a))"
+     },
+     "attempts": [
+      {
+       "attempt": 3,
+       "tier": "Mid",
+       "model": "sonnet",
+       "result": "PASS",
+       "verifier": "PASS",
+       "evidence": ".harness/evidence/M29-C1-verifier.log",
+       "note": "shared replyTokenCount(state): done eval_count used only when done status complete and > 0, else the estimate; streamReducer records doneStatus; red 12 pass/4 fail; green focused 16 pass, mobile 695 pass, typecheck exit 0; existing stop test changed in place to the correct rule (2 kept, not 5); tests weakened NO; commit ccc965c"
+      }
+     ]
     }
    ],
    "reviews": [
@@ -16708,8 +16736,33 @@
      "review_log": ".harness/evidence/M29-review.log",
      "pre_correction": "638fcc8b32617b6ab0ff62949bc82ae837a9f2f7",
      "correction_diff": "638fcc8b32617b6ab0ff62949bc82ae837a9f2f7..HEAD",
-     "correction_files": [],
-     "files_outside_findings": "pending"
+     "correction_files": [
+      "mobile/src/chat/replyTokenCountSaved.test.ts",
+      "mobile/src/ui/replyTokenCounter.test.ts",
+      "mobile/src/ui/replyTokenCounter.ts",
+      "mobile/src/ui/streamReducer.ts"
+     ],
+     "files_outside_findings": "mobile/src/ui/replyTokenCounter.test.ts is not named by a cycle-1 finding; it holds the unit tests for the shared count rule that F1/F2's suggested correction asks for. All other files are named in F1/F2 evidence.",
+     "corrections": [
+      {
+       "id": "M29-C1",
+       "findings": [
+        "F1",
+        "F2"
+       ],
+       "commit": "ccc965c",
+       "tier": "Mid",
+       "model": "sonnet",
+       "reason_code": "ORDINARY_IMPLEMENTATION",
+       "attempt": 3,
+       "result": "PASS",
+       "verifier": "PASS",
+       "evidence": ".harness/evidence/M29-C1-verifier.log"
+      }
+     ],
+     "tier": "Top",
+     "reason_code": "TOP_ROUTED_TASK_IN_DIFF",
+     "review_tier_note": "inferred by the fix cycle: diff d3b741a..638fcc8 contains M29-T3, accepted at Top (attempt 4); the report does not state its tier"
     }
    ],
    "findings": [],

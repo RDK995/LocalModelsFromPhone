@@ -756,12 +756,13 @@ Tasks: M29-T1 server summed eval_count (Mid, ORDINARY_IMPLEMENTATION); M29-T2 ph
 Task record:
 - M29-T1 — server summed eval_count      Mid attempt 3 PASS (verifier PASS) - commit 5d658ad. Web rounds now sum final-chunk eval_count/eval_duration in GenerationManager.run (red: 11 vs expected 23); research.ts unchanged (sendAttempt already sums every call, retries included). Evidence .harness/evidence/M29-T1-verifier.log.
 - M29-T2 — phone live counter            Mid attempt 3 PASS (verifier PASS) - commit 3ce111a. Evidence .harness/evidence/M29-T2-verifier.log.
+- M29-C1 — stop keeps shown count (rev F1,F2) Mid attempt 3 PASS (verifier PASS) - commit ccc965c. Evidence .harness/evidence/M29-C1-verifier.log.
 - M29-T3 — saved count, stop/resume/error Mid attempt 3 BLOCKED (packet gap: existing saved-reply key allow-lists in conversationSession.test.ts not in Files Allowed To Change; 689 pass / 2 fail) → Top attempt 4 PASS (verifier PASS; packet amended to allow only adding "eval_count" and "reply_seconds" to those two lists) - commit b581c4a. Evidence .harness/evidence/M29-T3-verifier.log.
 
 Per criterion:
 - M29-AC1: server/src/http/replyTokenCount.test.ts - ordinary 13; web 5+7+11=23 (+ fallback); deep research sum over every call incl. a retry; via POST /v1/chat and GET /v1/generations/{id}/events replay; done keys asserted unchanged.
 - M29-AC2: mobile/src/chat/replyTokenCounterSession.test.ts (ordinary chat, web, deep research, coding: 2/4/6 tokens at 1/2/3s then "↓ 99 tokens · 4s"), mobile/src/ui/replyTokenCounter.test.ts.
-- M29-AC3: mobile/src/chat/replyTokenCountSaved.test.ts - saved and shown after reload; stopped keeps count (and estimate when done count is 0); resume continues (4 not 2, 3s kept); error saves none; old message shows no line.
+- M29-AC3: mobile/src/chat/replyTokenCountSaved.test.ts - saved and shown after reload; stopped keeps the estimate shown at the stop, thinking included, not the cancelled done count (cycle-1 C1); resume continues (4 not 2, 3s kept); error saves none; old message shows no line.
 - M29-AC4: server 494 pass + typecheck 0 (T1 verifier); mobile 691 pass + typecheck 0 (T3 verifier).
 
 ### Validation
@@ -771,11 +772,13 @@ cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test && bun run typec
 ### Review
 
 Cycle 1: report `.harness/reviews/M29-cycle1.md` (CHANGES REQUIRED, SUBSTANTIVE: 0 BLOCKER, 1 IMPORTANT, 1 OPTIONAL; M29-AC3 FAIL on the stop clause; reviewer evidence `.harness/evidence/M29-review.log`). Pre-correction: 638fcc8b32617b6ab0ff62949bc82ae837a9f2f7
-Corrections: in progress.
+Corrections:
+- M29-C1 (F1 IMPORTANT, F2 OPTIONAL) commit ccc965c - Mid/sonnet ORDINARY_IMPLEMENTATION, attempt 3 PASS, verifier PASS (`.harness/evidence/M29-C1-verifier.log`). Phone only (review option (a)): one shared rule `replyTokenCount(state)` in replyTokenCounter.ts used by both `replyTokenLineFor` and `finalReplyCount` - the done event's eval_count replaces the estimate only when the done status is "complete" and eval_count > 0, otherwise the estimate at the stop stands and is saved; streamReducer's done case records `doneStatus`. Red 12 pass / 4 fail; green: focused 16 pass, mobile 695 pass, typecheck exit 0. The existing test "a stopped reply keeps the done event's count" changed in place to assert the estimate is kept (2, not 5); new tests: stop with thinking (line before/after done and after reload equal, saved), eval_count 0 line equals saved, normal finish unchanged.
+Correction diff `638fcc8..HEAD` files (outside .harness/): mobile/src/chat/replyTokenCountSaved.test.ts, mobile/src/ui/replyTokenCounter.test.ts, mobile/src/ui/replyTokenCounter.ts, mobile/src/ui/streamReducer.ts. Files not named by a cycle-1 finding: mobile/src/ui/replyTokenCounter.test.ts (unit tests of the shared rule the findings' suggested corrections ask for); the other three are named in F1/F2 evidence. Server unchanged.
 
 ### Review Cycles
 
-0
+1
 
 ### Follow-ups
 
