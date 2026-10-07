@@ -3,7 +3,17 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { startFakeOllama, type FakeOllama } from "./fake-ollama";
-import { classifyDecision, DECISION_SCHEMA, runStudy, STUDY_NUM_CTX, ToolError } from "./timing-study";
+import {
+  classifyDecision,
+  DECISION_SCHEMA,
+  loadEdits,
+  parseSearchReplaceBlocks,
+  runStudy,
+  scoreEdit,
+  stripCodeFence,
+  STUDY_NUM_CTX,
+  ToolError,
+} from "./timing-study";
 
 const MODEL = "qwen3:30b";
 let fake: FakeOllama;
@@ -234,6 +244,117 @@ describe("measurement 4 (JSON decision validity)", () => {
     expect([d.valid, d.invalid]).toEqual([99, 1]);
     expect(d.per_call[0]!.class).toBe("invalid");
     expect(d.per_call[0]!.reason).toContain("HTTP 500");
+  });
+});
+
+describe("measurement 5 (edit apply rate)", () => {
+  const edits = loadEdits();
+  const editFor = (req: any) => edits.find((e) => (req.messages[0].content as string).includes(e.before))!;
+  const isSearchReplace = (req: any) => (req.messages[0].content as string).includes("<<<<<<< SEARCH");
+  const block = (search: string, replace: string) => `<<<<<<< SEARCH\n${search}\n=======\n${replace}\n>>>>>>> REPLACE`;
+  /** The block that turns the whole before file into the expected after file. */
+  const correctBlock = (e: { before: string; after: string }) => block(e.before.replace(/\n$/, ""), e.after.replace(/\n$/, ""));
+  const reply = (content: string) => ({ message: { role: "assistant", content } });
+
+  test("20 stored edits are loaded from disk, each with before, after and instruction, and none is a no-op", () => {
+    expect(edits.length).toBe(20);
+    expect(new Set(edits.map((e) => e.id)).size).toBe(20);
+    for (const e of edits) {
+      expect(e.before.length).toBeGreaterThan(0);
+      expect(e.instruction.length).toBeGreaterThan(0);
+      expect(e.after).not.toBe(e.before);
+    }
+  });
+
+  test("40 chat calls, a scripted mix lands in the right bucket in each mode, counts sum to 20", async () => {
+    fake.stop();
+    // Search/replace, by edit index: 0-9 correct block, 10-12 whitespace-differing SEARCH (forgiving applier still
+    // applies it), 13-15 block that applies but gives the wrong file, 16-17 SEARCH matches nothing, 18 no block, 19 correct.
+    // Whole file: 0-11 correct (0-1 inside a code fence), 12-14 wrong content, 15 empty, 16-19 correct plus trailing blank lines.
+    fake = startFakeOllama({
+      chatReply: (req) => {
+        const e = editFor(req);
+        const k = edits.indexOf(e);
+        if (isSearchReplace(req)) {
+          if (k <= 9 || k === 19) return reply(correctBlock(e));
+          if (k <= 12) {
+            const indent = (t: string) => t.replace(/\n$/, "").split("\n").map((l) => (l.trim() === "" ? l : "    " + l)).join("\n");
+            return reply(block(indent(e.before), indent(e.after)));
+          }
+          if (k <= 15) return reply(block(e.before.replace(/\n$/, ""), "// wrong\n" + e.after.replace(/\n$/, "")));
+          if (k <= 17) return reply(block("this text is nowhere in the file at all", "x"));
+          return reply("I would change the code, but here is only prose.");
+        }
+        if (k <= 1) return reply("```ts\n" + e.after + "```");
+        if (k <= 11) return reply(e.after);
+        if (k <= 14) return reply(e.before);
+        if (k === 15) return reply("   \n");
+        return reply(e.after + "\n\n");
+      },
+    });
+    const s = await run([5]);
+    const cs = chats();
+    expect(cs.length).toBe(40);
+    expect(cs.filter((c) => isSearchReplace(c.body)).length).toBe(20);
+    for (const c of cs) {
+      expect(c.body.think).toBe(false);
+      expect(c.body.model).toBe(MODEL);
+      expect(c.body.stream).toBe(false);
+      expect(c.body.keep_alive).toBe(-1);
+      expect(c.body.options.num_ctx).toBe(STUDY_NUM_CTX);
+      expect(c.body.options.num_predict).toBeGreaterThanOrEqual(2048);
+      expect(c.body.format).toBeUndefined();
+      expect(c.body.messages[0].content).toContain(editFor(c.body).instruction);
+    }
+    const sr = s.edits!.search_replace;
+    const wf = s.edits!.whole_file;
+    expect(sr).toEqual({ applied_and_correct: 14, applied_but_wrong: 3, failed_to_apply: 3 });
+    expect(wf).toEqual({ applied_and_correct: 12 + 4, applied_but_wrong: 3, failed_to_apply: 1 });
+    for (const m of [sr, wf]) expect(m.applied_and_correct + m.applied_but_wrong + m.failed_to_apply).toBe(20);
+    const per = s.edits!.per_edit;
+    expect(per.length).toBe(40);
+    const scoreOf = (id: string, mode: string) => per.find((p) => p.id === id && p.mode === mode)!;
+    expect(scoreOf(edits[11]!.id, "search_replace").score).toBe("applied_and_correct");
+    expect(scoreOf(edits[14]!.id, "search_replace").score).toBe("applied_but_wrong");
+    expect(scoreOf(edits[16]!.id, "search_replace").score).toBe("failed_to_apply");
+    expect(scoreOf(edits[16]!.id, "search_replace").reason).toBeTruthy();
+    expect(scoreOf(edits[18]!.id, "search_replace").reason).toContain("no search/replace block");
+    expect(scoreOf(edits[15]!.id, "whole_file").score).toBe("failed_to_apply");
+    expect(scoreOf(edits[13]!.id, "whole_file").score).toBe("applied_but_wrong");
+    expect(per.every((p) => typeof p.wall_ms === "number")).toBe(true);
+    expect(readdirSync(join(outDir, "raw")).filter((f) => f.includes("edit-")).length).toBe(40);
+    expect(s.errors).toEqual([]);
+  });
+
+  test("a failed HTTP call is failed_to_apply with the error as reason", async () => {
+    fake.stop();
+    fake = startFakeOllama({ chatReply: () => ({ __status: 500 }) });
+    const s = await run([5]);
+    expect(s.edits!.search_replace.failed_to_apply).toBe(20);
+    expect(s.edits!.whole_file.failed_to_apply).toBe(20);
+    expect(s.edits!.per_edit[0]!.reason).toContain("HTTP 500");
+  });
+
+  test("parseSearchReplaceBlocks reads several blocks, CRLF and empty replacements", () => {
+    const text = "intro\n<<<<<<< SEARCH\na\nb\n=======\nc\n>>>>>>> REPLACE\nmid\n<<<<<<< SEARCH\r\nx\r\n=======\r\n>>>>>>> REPLACE\n";
+    expect(parseSearchReplaceBlocks(text)).toEqual([
+      { search: "a\nb", replace: "c" },
+      { search: "x", replace: "" },
+    ]);
+    expect(parseSearchReplaceBlocks("nothing here")).toEqual([]);
+  });
+
+  test("stripCodeFence removes one surrounding fence only", () => {
+    expect(stripCodeFence("```ts\nconst a = 1;\n```")).toBe("const a = 1;\n");
+    expect(stripCodeFence("const a = 1;\n")).toBe("const a = 1;\n");
+    expect(stripCodeFence("```\n```inner```\n```\n")).toBe("```inner```\n");
+  });
+
+  test("scoreEdit normalises line endings and end-of-file whitespace only", () => {
+    expect(scoreEdit("a\nb\n", "a\r\nb\r\n\n\n").score).toBe("applied_and_correct");
+    expect(scoreEdit("a\nb\n", "a\nb  \n").score).toBe("applied_and_correct");
+    expect(scoreEdit("a\nb\n", "a \nb\n").score).toBe("applied_but_wrong");
+    expect(scoreEdit("a\nb\n", "a\nc\n").score).toBe("applied_but_wrong");
   });
 });
 

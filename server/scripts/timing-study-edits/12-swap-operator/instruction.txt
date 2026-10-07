@@ -1,0 +1,1 @@
+Change `isAdult` so that exactly 18 counts as an adult.

@@ -645,3 +645,22 @@ key `app_mode`), and C1 the mode control and the coding-mode model list.
 Why: the coding list is server configuration, not model state; additive fields only; no component
 boundary, technology or responsibility ownership changes. A config change takes effect on the
 server's next restart (a Mac-side edit, no app change).
+
+### D-M34-1 — Timing-study script calls Ollama directly; forgiving applier as a standalone server module
+
+Milestone: M34 (implementation 2026-10-07)
+Material: no
+Change: The FR62 timing study is a Mac-only script, `server/scripts/timing-study.ts` (with the
+test-only `server/scripts/fake-ollama.ts` and the stored edits under
+`server/scripts/timing-study-edits/`), in the C9 Mac-ops-tooling role, following the M21
+`server/scripts/ac29-live-run.ts` precedent. It calls C11's HTTP API (`/api/chat` non-streamed
+with `format`, `/api/generate` load/unload, `/api/ps`, `/api/show`) directly rather than through
+C7, because it needs raw, unwrapped responses as evidence and fields C7 does not expose; C7 is
+unchanged. It loads and unloads models outside C5's one-model-resident bookkeeping and restores
+the previously resident model (with its previous context length) when it finishes. FR68's
+forgiving search/replace applier is a pure, dependency-free module at
+`server/src/edits/forgivingApplier.ts`, importable by the server and by the study.
+Why: a study tool is not part of the running server; reusing C7 would hide the raw figures the
+study must record. The applier's home is provisional: which component owns the job pipeline (and
+so the applier) is the material placement question deferred to M36, not decided here. No existing
+component boundary, technology choice or responsibility ownership changes.

@@ -1,0 +1,1 @@
+Add a guard to `divide` that throws an Error with the message "division by zero" when `b` is 0.

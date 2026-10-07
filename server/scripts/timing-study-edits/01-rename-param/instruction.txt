@@ -1,0 +1,1 @@
+Rename the parameter `n` of `double` to `count`.

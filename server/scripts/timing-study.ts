@@ -1,10 +1,10 @@
 /**
- * M34 timing-study command (FR62 measurements 1-4). Talks to Ollama's HTTP API for ONE model tag,
+ * M34 timing-study command (FR62 measurements 1-5). Talks to Ollama's HTTP API for ONE model tag,
  * writes every raw request+response and a summary under an evidence folder, and restores the models
  * that were resident before it started.
  *
  * Usage (from server/):
- *   bun run scripts/timing-study.ts --model <tag> --out-dir <folder> [--ollama http://127.0.0.1:11434] [--measure 1,2,3,4]
+ *   bun run scripts/timing-study.ts --model <tag> --out-dir <folder> [--ollama http://127.0.0.1:11434] [--measure 1,2,3,4,5]
  * Exit: 0 every requested measurement ran (a failed individual call is recorded, not fatal),
  *       1 a measurement itself threw (recorded in summary.errors), 2 tool error (bad args, MLX tag, Ollama unreachable).
  *
@@ -24,11 +24,17 @@
  *   4 decisions  100 worker-style decisions with `format: DECISION_SCHEMA` (num_predict DECISION_NUM_PREDICT); each reply is classified by
  *            classifyDecision as valid / invalid (no parse or fails the schema) / empty / thinking_leaked (<think> text in the content
  *            or a non-empty `thinking` field although think is false). A failed HTTP call counts as invalid, its error is the reason.
+ *   5 edits  the 20 fixed small edits stored in scripts/timing-study-edits/<NN>-<slug>/{before.ts,after.ts,instruction.txt}, each asked
+ *            for as (a) search/replace blocks (applied in order with the forgiving applier of FR68) and (b) a whole-file rewrite (one
+ *            surrounding code fence stripped). Scored applied_and_correct / applied_but_wrong / failed_to_apply (no block, a rejected
+ *            block, an empty reply or a failed HTTP call). Correct = equal to the expected file after normalising CRLF to LF and
+ *            removing whitespace at the very end of the file (scoreEdit); nothing else is forgiven. num_predict EDIT_NUM_PREDICT, no `format`.
  * Restore: /api/ps is recorded first; at the end any previously resident model that is gone (or at another context length)
  *   is reloaded with its previous num_ctx, and the study model is unloaded unless it was resident at the start.
  */
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { applySearchReplace } from "../src/edits/forgivingApplier";
 
 export const STUDY_NUM_CTX = 40960;
 const NUM_PREDICT = 128;
@@ -89,6 +95,7 @@ export interface StudySummary {
   };
   load?: { load_duration_ms: number | null; call: CallFigures; ps: PsEntry | null };
   decisions?: DecisionFigures;
+  edits?: EditFigures;
   errors: string[];
   restore: { before: ResidentModel[]; after: ResidentModel[]; restored: boolean; detail: string };
 }
@@ -102,6 +109,90 @@ export interface DecisionFigures {
   thinking_leaked: number;
   per_call: { index: number; class: DecisionClass; reason?: string; wall_ms: number }[];
 }
+
+export type EditMode = "search_replace" | "whole_file";
+export type EditScore = "applied_and_correct" | "applied_but_wrong" | "failed_to_apply";
+export type EditCounts = Record<EditScore, number>;
+export interface EditFigures {
+  search_replace: EditCounts;
+  whole_file: EditCounts;
+  per_edit: { id: string; mode: EditMode; score: EditScore; reason?: string; wall_ms: number }[];
+}
+export interface EditCase {
+  id: string;
+  instruction: string;
+  before: string;
+  after: string;
+}
+
+const EDIT_NUM_PREDICT = 2048;
+const EDITS_DIR = join(import.meta.dir, "timing-study-edits");
+
+/** The stored edits, sorted by folder name (<NN>-<slug>). */
+export function loadEdits(dir: string = EDITS_DIR): EditCase[] {
+  return readdirSync(dir, { withFileTypes: true })
+    .filter((d) => d.isDirectory())
+    .map((d) => d.name)
+    .sort()
+    .map((id) => ({
+      id,
+      instruction: readFileSync(join(dir, id, "instruction.txt"), "utf8").trim(),
+      before: readFileSync(join(dir, id, "before.ts"), "utf8"),
+      after: readFileSync(join(dir, id, "after.ts"), "utf8"),
+    }));
+}
+
+/** Blocks `<<<<<<< SEARCH\n..\n=======\n..\n>>>>>>> REPLACE` in order; CRLF accepted, REPLACE part may be empty. */
+export function parseSearchReplaceBlocks(text: string): { search: string; replace: string }[] {
+  const re = /<<<<<<< SEARCH\r?\n([\s\S]*?)\r?\n=======\r?\n([\s\S]*?)\r?\n?>>>>>>> REPLACE/g;
+  return [...text.matchAll(re)].map((m) => ({ search: m[1]!, replace: m[2]! }));
+}
+
+/** Removes one surrounding ``` fence (with optional language) and returns the body with exactly one final newline; unfenced text is returned as is. */
+export function stripCodeFence(text: string): string {
+  const m = /^\s*```[^\n]*\n([\s\S]*)```\s*$/.exec(text);
+  if (!m) return text;
+  const body = m[1]!.replace(/\n*$/, "");
+  return body === "" ? "" : body + "\n";
+}
+
+const normaliseEnd = (s: string): string => s.replace(/\r\n/g, "\n").replace(/\s+$/, "");
+
+/** Compares a produced file with the expected one: only CRLF and whitespace at the very end of the file are forgiven. */
+export function scoreEdit(expectedAfter: string, produced: string): { score: EditScore; reason?: string } {
+  return normaliseEnd(produced) === normaliseEnd(expectedAfter)
+    ? { score: "applied_and_correct" }
+    : { score: "applied_but_wrong", reason: "result differs from the expected file" };
+}
+
+/** Applies a search/replace reply to `before` with the forgiving applier and scores it. */
+export function scoreSearchReplaceReply(edit: EditCase, reply: string): { score: EditScore; reason?: string } {
+  const blocks = parseSearchReplaceBlocks(reply);
+  if (blocks.length === 0) return { score: "failed_to_apply", reason: "no search/replace block in the reply" };
+  let content = edit.before;
+  for (const [i, b] of blocks.entries()) {
+    const r = applySearchReplace(content, b.search, b.replace);
+    if (!r.ok) return { score: "failed_to_apply", reason: `block ${i + 1} rejected: ${r.reason}: ${r.detail}` };
+    content = r.content;
+  }
+  return scoreEdit(edit.after, content);
+}
+
+/** Scores a whole-file reply. */
+export function scoreWholeFileReply(edit: EditCase, reply: string): { score: EditScore; reason?: string } {
+  const file = stripCodeFence(reply);
+  if (file.trim() === "") return { score: "failed_to_apply", reason: "empty reply" };
+  return scoreEdit(edit.after, file);
+}
+
+const searchReplacePrompt = (e: EditCase): string =>
+  `Edit the file below. Instruction: ${e.instruction}\n\n` +
+  `Reply with one or more search/replace blocks and nothing else, in exactly this format:\n` +
+  `<<<<<<< SEARCH\n(lines copied exactly from the file)\n=======\n(the new lines)\n>>>>>>> REPLACE\n\n` +
+  `File:\n${e.before}`;
+const wholeFilePrompt = (e: EditCase): string =>
+  `Rewrite the file below. Instruction: ${e.instruction}\n\n` +
+  `Reply with the complete new file content and nothing else.\n\nFile:\n${e.before}`;
 
 const DECISION_COUNT = 100;
 const DECISION_NUM_PREDICT = 256;
@@ -273,15 +364,20 @@ class Study {
     }
   }
 
-  async chat(label: string, prompt: string): Promise<CallFigures> {
-    const request = {
+  /** The request body shared by the plain chat calls (no `format`). */
+  private chatRequest(prompt: string, numPredict: number) {
+    return {
       model: this.opts.model,
       messages: [{ role: "user", content: prompt }],
       stream: false,
       think: false,
       keep_alive: -1,
-      options: { num_ctx: STUDY_NUM_CTX, num_predict: NUM_PREDICT, temperature: 0 },
+      options: { num_ctx: STUDY_NUM_CTX, num_predict: numPredict, temperature: 0 },
     };
+  }
+
+  async chat(label: string, prompt: string): Promise<CallFigures> {
+    const request = this.chatRequest(prompt, NUM_PREDICT);
     const r = await this.http(label, "POST", "/api/chat", request);
     const b = r.status === 200 && r.response && typeof r.response === "object" ? r.response : {};
     const figures: CallFigures = {
@@ -300,6 +396,14 @@ class Study {
     figures.decode_tok_s = rate(figures.eval_count, figures.eval_duration);
     if (r.status !== 200) figures.error = `HTTP ${r.status}: ${JSON.stringify(r.response).slice(0, 200)}`;
     return figures;
+  }
+
+  /** One edit call (measurement 5): the reply text, or the error when the HTTP call failed. */
+  async editCall(label: string, prompt: string): Promise<{ content: string; error?: string; wall_ms: number }> {
+    const r = await this.http(label, "POST", "/api/chat", this.chatRequest(prompt, EDIT_NUM_PREDICT));
+    if (r.status !== 200) return { content: "", error: `HTTP ${r.status}: ${JSON.stringify(r.response).slice(0, 200)}`, wall_ms: r.wall_ms };
+    const content = r.response?.message?.content;
+    return { content: typeof content === "string" ? content : "", wall_ms: r.wall_ms };
   }
 
   /** One worker-style decision call with a `format` schema; a failed HTTP call is invalid with the error as reason. */
@@ -402,8 +506,27 @@ const measureDecisions: Measurement = async (s) => {
   }
 };
 
-/** A measurement is one function added here (M34-T4 adds 5). */
-const MEASUREMENTS: Record<number, Measurement> = { 1: measureSpeed, 2: measureCache, 3: measureLoad, 4: measureDecisions };
+/** FR62 (5): the stored edits as search/replace and as whole-file rewrites. */
+const measureEdits: Measurement = async (s) => {
+  const zero = (): EditCounts => ({ applied_and_correct: 0, applied_but_wrong: 0, failed_to_apply: 0 });
+  const e: EditFigures = { search_replace: zero(), whole_file: zero(), per_edit: [] };
+  s.summary.edits = e;
+  for (const edit of loadEdits()) {
+    const modes: [EditMode, string, (x: EditCase, reply: string) => { score: EditScore; reason?: string }][] = [
+      ["search_replace", searchReplacePrompt(edit), scoreSearchReplaceReply],
+      ["whole_file", wholeFilePrompt(edit), scoreWholeFileReply],
+    ];
+    for (const [mode, prompt, scorer] of modes) {
+      const call = await s.editCall(`edit-${mode}-${edit.id}`, prompt);
+      const { score, reason } = call.error ? { score: "failed_to_apply" as const, reason: call.error } : scorer(edit, call.content);
+      e[mode][score] += 1;
+      e.per_edit.push({ id: edit.id, mode, score, ...(reason ? { reason } : {}), wall_ms: call.wall_ms });
+    }
+  }
+};
+
+/** A measurement is one function added here, keyed by its FR62 number. */
+const MEASUREMENTS: Record<number, Measurement> = { 1: measureSpeed, 2: measureCache, 3: measureLoad, 4: measureDecisions, 5: measureEdits };
 
 async function restore(s: Study, before: ResidentModel[]): Promise<void> {
   const r = s.summary.restore;
@@ -473,8 +596,8 @@ function parseArgs(argv: string[]): StudyOptions {
   };
   const model = get("--model");
   const outDir = get("--out-dir");
-  if (!model || !outDir) throw new ToolError("usage: timing-study.ts --model <tag> --out-dir <folder> [--ollama <url>] [--measure 1,2,3,4]");
-  const measures = (get("--measure") ?? "1,2,3,4").split(",").map((x) => Number(x.trim()));
+  if (!model || !outDir) throw new ToolError("usage: timing-study.ts --model <tag> --out-dir <folder> [--ollama <url>] [--measure 1,2,3,4,5]");
+  const measures = (get("--measure") ?? "1,2,3,4,5").split(",").map((x) => Number(x.trim()));
   if (measures.some((n) => !Number.isInteger(n))) throw new ToolError("--measure must be a comma-separated list of numbers");
   return { model, outDir, ollamaUrl: (get("--ollama") ?? "http://127.0.0.1:11434").replace(/\/$/, ""), measures, log: (m) => console.log(m) };
 }

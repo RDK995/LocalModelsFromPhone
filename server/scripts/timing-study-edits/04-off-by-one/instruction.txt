@@ -1,0 +1,1 @@
+Fix the off-by-one error in `sum` so it does not read past the end of the array.
