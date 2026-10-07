@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M30",
+  "current_milestone": "M31",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -16825,45 +16825,49 @@
         "FR61"
       ],
       "traces": "AC42 (FR61 part: the server's finish event carries used and size, used equals the last call's prompt plus output tokens (including any cache-reused prompt), size equals Ollama's context_length for the loaded model; the figure updates per reply, survives reopening, turns warning-coloured at 80 %, and is unchanged by a deep research reply; all existing tests pass), FR11 (resume), FR10 (Stop: a reply stopped before any output updates the figure only if the Mac reports the call's prompt count)",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "a0c8a247c964c988f5f77d1d19208ed0d65ee494 on m30-context-window-figure",
       "as_built": {
-        "artifact": null,
-        "result": "PENDING"
+        "artifact": ".harness/as-built/M30.md",
+        "result": "RECORDED - 11 of 13 files attributed (2 unmapped: the human's untracked research notes, not part of M30); components C1, C2, C3, C4, C6, C7; 5 edges; no claim mismatches"
       },
       "criteria": [
         {
           "id": "M30-AC1",
           "text": "Server tests through POST /v1/chat and the generation's events stream with a faked Ollama: the done event of an ordinary reply and of a web reply carries used = the last model call's prompt tokens plus its output tokens, and size = the `context_length` that `GET /api/ps` reports for the model that produced the reply; when the faked Ollama's prompt_eval_count leaves out prompt tokens reused from cache, used still counts the whole prompt (system text, history and any web material); a deep research reply's done event and an error carry no used/size; a reply stopped before any output carries used/size only when Ollama reported that call's prompt count.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "M30-T1 verifier PASS: server/src/http/contextWindow.test.ts, server/src/generations/contextUsage.test.ts; .harness/evidence/M30-T1-verifier.log"
+            "M30-T1 verifier PASS: server/src/http/contextWindow.test.ts, server/src/generations/contextUsage.test.ts; .harness/evidence/M30-T1-verifier.log",
+            "Review cycle 1 (sonnet): PASS; reviewer re-ran server 509 pass / mobile 711 pass, both typechecks exit 0"
           ]
         },
         {
           "id": "M30-AC2",
           "text": "App tests over faked events, in both modes: the chat screen shows \"<used> / <size>\" with thousands separators (e.g. \"2,000 / 144,000\") from the latest finished reply; it updates when each reply finishes; it is saved with the conversation and shown after the conversation store is reloaded; a deep research reply and a reply that ends in an error leave it unchanged; a conversation with no reply since this change shows no figure; after a model change mid-conversation the size shown is that of the model that produced the latest reply.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "M30-T2 verifier PASS: mobile/src/chat/contextFigureSession.test.ts, mobile/src/ui/contextFigure.test.ts; .harness/evidence/M30-T2-verifier.log"
+            "M30-T2 verifier PASS: mobile/src/chat/contextFigureSession.test.ts, mobile/src/ui/contextFigure.test.ts; .harness/evidence/M30-T2-verifier.log",
+            "Review cycle 1 (sonnet): PASS; reviewer re-ran server 509 pass / mobile 711 pass, both typechecks exit 0"
           ]
         },
         {
           "id": "M30-AC3",
           "text": "App tests: at 80 % of size or more (including at and above size) the figure is drawn in the current look's warning colour, in each mode; below 80 % it is drawn in the look's ordinary secondary text colour; nothing else changes when the window fills (no trimming).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "M30-T2 verifier PASS: mobile/src/ui/contextFigure.test.ts (both looks 79.9/80/100/120 %); .harness/evidence/M30-T2-verifier.log"
+            "M30-T2 verifier PASS: mobile/src/ui/contextFigure.test.ts (both looks 79.9/80/100/120 %); .harness/evidence/M30-T2-verifier.log",
+            "Review cycle 1 (sonnet): PASS; reviewer re-ran server 509 pass / mobile 711 pass, both typechecks exit 0"
           ]
         },
         {
           "id": "M30-AC4",
           "text": "All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "M30-T1 verifier: server bun test 509 pass, server+mobile typecheck exit 0; M30-T2 verifier: mobile bun test 711 pass, typecheck exit 0"
+            "M30-T1 verifier: server bun test 509 pass, server+mobile typecheck exit 0; M30-T2 verifier: mobile bun test 711 pass, typecheck exit 0",
+            "Review cycle 1 (sonnet): PASS; reviewer re-ran server 509 pass / mobile 711 pass, both typechecks exit 0"
           ]
         }
       ],
@@ -16928,7 +16932,29 @@
           ]
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "MID_ROUTED_TASK_IN_DIFF",
+          "diff_range": "a0c8a24..a1d0f3a",
+          "scope": "full milestone",
+          "per_criterion": {
+            "M30-AC1": "PASS",
+            "M30-AC2": "PASS",
+            "M30-AC3": "PASS",
+            "M30-AC4": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 0
+          },
+          "artifact": null
+        }
+      ],
       "findings": [],
       "validation": [
         {

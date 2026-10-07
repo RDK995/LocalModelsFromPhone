@@ -731,7 +731,7 @@ Cycle 2: PASS — tier Mid (sonnet, MID_ROUTED_TASK_IN_DIFF), diff d3b741a..23fe
 
 ## M30 — Each conversation's chat screen shows how much of the model's context window it has used, as used / size
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -745,14 +745,14 @@ C1, C2, C3, C6, C7
 
 ### As-Built
 
-Pending.
+.harness/as-built/M30.md — RECORDED - 11 of 13 files attributed (2 unmapped: the human's untracked research notes, not part of M30); components C1, C2, C3, C4, C6, C7; 5 edges; no claim mismatches
 
 ### Acceptance Criteria
 
-- [ ] **M30-AC1**: Server tests through POST /v1/chat and the generation's events stream with a faked Ollama: the done event of an ordinary reply and of a web reply carries used = the last model call's prompt tokens plus its output tokens, and size = the `context_length` that `GET /api/ps` reports for the model that produced the reply; when the faked Ollama's prompt_eval_count leaves out prompt tokens reused from cache, used still counts the whole prompt (system text, history and any web material); a deep research reply's done event and an error carry no used/size; a reply stopped before any output carries used/size only when Ollama reported that call's prompt count.
-- [ ] **M30-AC2**: App tests over faked events, in both modes: the chat screen shows "<used> / <size>" with thousands separators (e.g. "2,000 / 144,000") from the latest finished reply; it updates when each reply finishes; it is saved with the conversation and shown after the conversation store is reloaded; a deep research reply and a reply that ends in an error leave it unchanged; a conversation with no reply since this change shows no figure; after a model change mid-conversation the size shown is that of the model that produced the latest reply.
-- [ ] **M30-AC3**: App tests: at 80 % of size or more (including at and above size) the figure is drawn in the current look's warning colour, in each mode; below 80 % it is drawn in the look's ordinary secondary text colour; nothing else changes when the window fills (no trimming).
-- [ ] **M30-AC4**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
+- [x] **M30-AC1**: Server tests through POST /v1/chat and the generation's events stream with a faked Ollama: the done event of an ordinary reply and of a web reply carries used = the last model call's prompt tokens plus its output tokens, and size = the `context_length` that `GET /api/ps` reports for the model that produced the reply; when the faked Ollama's prompt_eval_count leaves out prompt tokens reused from cache, used still counts the whole prompt (system text, history and any web material); a deep research reply's done event and an error carry no used/size; a reply stopped before any output carries used/size only when Ollama reported that call's prompt count.
+- [x] **M30-AC2**: App tests over faked events, in both modes: the chat screen shows "<used> / <size>" with thousands separators (e.g. "2,000 / 144,000") from the latest finished reply; it updates when each reply finishes; it is saved with the conversation and shown after the conversation store is reloaded; a deep research reply and a reply that ends in an error leave it unchanged; a conversation with no reply since this change shows no figure; after a model change mid-conversation the size shown is that of the model that produced the latest reply.
+- [x] **M30-AC3**: App tests: at 80 % of size or more (including at and above size) the figure is drawn in the current look's warning colour, in each mode; below 80 % it is drawn in the look's ordinary secondary text colour; nothing else changes when the window fills (no trimming).
+- [x] **M30-AC4**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
 
 ### Baseline
 
@@ -777,7 +777,7 @@ cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test && bun run typec
 
 ### Review
 
-Pending.
+Cycle 1: PASS — tier Mid (sonnet, MID_ROUTED_TASK_IN_DIFF), diff a0c8a24..a1d0f3a, full milestone; per-criterion M30-AC1/AC2/AC3/AC4 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; reviewer re-ran server 509 pass / mobile 711 pass, both typechecks exit 0. No report (PASS).
 
 ### Review Cycles
 
