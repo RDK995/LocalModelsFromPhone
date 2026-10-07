@@ -665,69 +665,7 @@ In both modes (Ken-GPT and Ken Code; ordinary, web and deep research replies), w
 
 Owns: FR60. Traces to: AC42 (FR60 part: the live counter rises with streamed output and is replaced by the exact count at finish; a web reply's exact count is the sum over its tool rounds and a deep research run's over all its calls; the count and time survive closing and reopening; a stopped reply keeps its partial count and a resumed reply continues it; old replies show no count; all existing tests pass), FR11 (resume after a drop), FR10 (Stop), FR36/FR38 (deep research run and its stop/resume).
 
-### Architecture
-
-C1, C2, C3, C6, C7
-
-### As-Built
-
-.harness/as-built/M29.md — RECORDED - 12 of 12 files attributed; components C1, C3, C6, C7; 4 edges; no claim mismatches
-
-### Acceptance Criteria
-
-- [x] **M29-AC1**: Server tests through POST /v1/chat and the generation's events stream (GET /v1/generations/{id}/events) with a faked Ollama: the finish (done) event of an ordinary reply carries Ollama's eval_count for that call; of a web reply, the sum of eval_count over every model call of every tool round; of a deep research run, the sum over every model call in the run; thinking tokens are included because they are part of Ollama's eval_count. Existing done-event fields are unchanged.
-- [x] **M29-AC2**: App tests over faked streamed events, in both modes and for ordinary, web and deep research replies: while the reply streams, a line under it shows an estimated token count, thinking included, and the seconds elapsed (e.g. "↓ 312 tokens · 14s"), and the count rises as content and thinking events arrive; when the done event arrives the estimate is replaced by the done event's exact count.
-- [x] **M29-AC3**: App tests: the final count and elapsed time are saved with the reply and shown under it after the conversation store is reloaded (close and reopen); a stopped reply keeps the count it had at the stop; a reply resumed after a drop (Last-Event-ID resume, FR11) continues counting from where it was, not from zero; a reply that ends in an error saves no exact count; a reply saved before this change (no stored count) shows no count line.
-- [x] **M29-AC4**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
-
-### Baseline
-
-d3b741ae4b14283cacaa790851f0c3e053780c25 on m29-reply-token-counter
-
-### Evidence
-
-Pickup check 2026-10-07: 4 criteria (run it); shape OK (POST /v1/chat + events stream; chat screen reply line); one signal SUBSYSTEMS_GT_3 with seam check already recorded in Outcome - run unsplit. State file 939 lines: every settled milestone except M5a (most recently settled, not archivable) is already archived; the remainder is M5a plus the five new M29-M33 entries, so no archiving is possible.
-
-Tasks: M29-T1 server summed eval_count (Mid, ORDINARY_IMPLEMENTATION); M29-T2 phone live counter (Mid, ORDINARY_IMPLEMENTATION); M29-T3 phone persistence, stop/resume/error/old replies (Mid, ORDINARY_IMPLEMENTATION, after T2).
-
-Task record:
-- M29-T1 — server summed eval_count      Mid attempt 3 PASS (verifier PASS) - commit 5d658ad. Web rounds now sum final-chunk eval_count/eval_duration in GenerationManager.run (red: 11 vs expected 23); research.ts unchanged (sendAttempt already sums every call, retries included). Evidence .harness/evidence/M29-T1-verifier.log.
-- M29-T2 — phone live counter            Mid attempt 3 PASS (verifier PASS) - commit 3ce111a. Evidence .harness/evidence/M29-T2-verifier.log.
-- M29-C1 — stop keeps shown count (rev F1,F2) Mid attempt 3 PASS (verifier PASS) - commit ccc965c. Evidence .harness/evidence/M29-C1-verifier.log.
-- M29-T3 — saved count, stop/resume/error Mid attempt 3 BLOCKED (packet gap: existing saved-reply key allow-lists in conversationSession.test.ts not in Files Allowed To Change; 689 pass / 2 fail) → Top attempt 4 PASS (verifier PASS; packet amended to allow only adding "eval_count" and "reply_seconds" to those two lists) - commit b581c4a. Evidence .harness/evidence/M29-T3-verifier.log.
-
-Per criterion:
-- M29-AC1: server/src/http/replyTokenCount.test.ts - ordinary 13; web 5+7+11=23 (+ fallback); deep research sum over every call incl. a retry; via POST /v1/chat and GET /v1/generations/{id}/events replay; done keys asserted unchanged.
-- M29-AC2: mobile/src/chat/replyTokenCounterSession.test.ts (ordinary chat, web, deep research, coding: 2/4/6 tokens at 1/2/3s then "↓ 99 tokens · 4s"), mobile/src/ui/replyTokenCounter.test.ts.
-- M29-AC3: mobile/src/chat/replyTokenCountSaved.test.ts - saved and shown after reload; stopped keeps the estimate shown at the stop, thinking included, not the cancelled done count (cycle-1 C1); resume continues (4 not 2, 3s kept); error saves none; old message shows no line.
-- M29-AC4: server 494 pass + typecheck 0 (T1 verifier); mobile 691 pass + typecheck 0 (T3 verifier).
-
-### Validation
-
-cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test && bun run typecheck && cd ../mobile && bun test && bun run typecheck (reviewer runs once). Diff: git diff d3b741ae4b14283cacaa790851f0c3e053780c25 HEAD.
-
-### Review
-
-Cycle 1: report `.harness/reviews/M29-cycle1.md` (CHANGES REQUIRED, SUBSTANTIVE: 0 BLOCKER, 1 IMPORTANT, 1 OPTIONAL; M29-AC3 FAIL on the stop clause; reviewer evidence `.harness/evidence/M29-review.log`). Pre-correction: 638fcc8b32617b6ab0ff62949bc82ae837a9f2f7
-Corrections:
-- M29-C1 (F1 IMPORTANT, F2 OPTIONAL) commit ccc965c - Mid/sonnet ORDINARY_IMPLEMENTATION, attempt 3 PASS, verifier PASS (`.harness/evidence/M29-C1-verifier.log`). Phone only (review option (a)): one shared rule `replyTokenCount(state)` in replyTokenCounter.ts used by both `replyTokenLineFor` and `finalReplyCount` - the done event's eval_count replaces the estimate only when the done status is "complete" and eval_count > 0, otherwise the estimate at the stop stands and is saved; streamReducer's done case records `doneStatus`. Red 12 pass / 4 fail; green: focused 16 pass, mobile 695 pass, typecheck exit 0. The existing test "a stopped reply keeps the done event's count" changed in place to assert the estimate is kept (2, not 5); new tests: stop with thinking (line before/after done and after reload equal, saved), eval_count 0 line equals saved, normal finish unchanged.
-Correction diff `638fcc8..HEAD` files (outside .harness/): mobile/src/chat/replyTokenCountSaved.test.ts, mobile/src/ui/replyTokenCounter.test.ts, mobile/src/ui/replyTokenCounter.ts, mobile/src/ui/streamReducer.ts. Files not named by a cycle-1 finding: mobile/src/ui/replyTokenCounter.test.ts (unit tests of the shared rule the findings' suggested corrections ask for); the other three are named in F1/F2 evidence. Server unchanged.
-
-Cycle 2: PASS — tier Mid (sonnet, MID_ROUTED_TASK_IN_DIFF), diff d3b741a..23fefe7, full milestone (widened: the correction changed mobile/src/ui/replyTokenCounter.test.ts, which no cycle-1 finding named; correction range 638fcc8..23fefe7); per-criterion M29-AC1/AC2/AC3/AC4 PASS; F1 and F2 resolved; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; reviewer re-ran server 494 pass / mobile 695 pass, both typechecks exit 0 — .harness/evidence/M29-review2.log. No report (PASS). Cycle 1 ran at opus (Top), as the state record infers.
-
-### Review Cycles
-
-1
-
-### Follow-ups
-
-- Appended after M5a (2026-10-07, extension for FR57-FR61): all 56 earlier milestones are DONE and current_milestone was null, so the new milestones run in order M29, M30, M31, M32, M33. Ordered by integration risk: the token counts (M29, M30) cross the server/phone boundary and depend on Ollama's own figures, so they go first; the branding (M31, M32) is phone-only; the live iPhone proof (M33) is last because it needs all four.
-- Planning note: Shape/size check 2026-10-07 (generation): 4 criteria; real entry points POST /v1/chat with its events stream (server tests) and the chat screen's reply line (app tests, as M18/M19f). One signal SUBSYSTEMS_GT_3, seam check recorded in the outcome. Reconnaissance: the done event (DoneEvent in @shared/api) already carries eval_count and tokens_per_second; server/src/generations/manager.ts builds it from the final chunk's eval_count (line ~427), which for a web reply covers only the last tool round; server/src/generations/research.ts already sums eval_count per model call (line ~627) for its logs; cancelled and failed research paths send eval_count 0. Whether the phone's estimate counts streamed chunks or characters is a plan choice; FR60 only requires it rises with output and is replaced at finish.
-- Phone estimate while streaming is ceil((thinking chars + content chars)/4) (M29-T2 choice).
-- mobile/src/app/chat.tsx wiring (startedAt at send, line render, ticker) is checked by typecheck only (bun cannot import .tsx); M33's live proof exercises it.
-- Existing behaviour unchanged: a local abort with no done event persists status "complete" (not "stopped") and saves the estimate.
-- A deep research call cut off before its final chunk adds nothing to the sum (existing research.ts behaviour).
-- State file 939 lines at pickup; nothing archivable (all settled milestones but M5a, the most recently settled, already archived).
+Detail: `.harness/archive/M29.md`
 
 ## M30 — Each conversation's chat screen shows how much of the model's context window it has used, as used / size
 
@@ -796,7 +734,7 @@ Cycle 1: PASS — tier Mid (sonnet, MID_ROUTED_TASK_IN_DIFF), diff a0c8a24..a1d0
 
 ## M31 — The app is called Ken-GPT and Ken Code, with each mode's logo on its screens and its side of the switch
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -820,6 +758,8 @@ Pending.
 - [ ] **M31-AC4**: Behaviour is unchanged and all existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0; existing tests that assert "Chat | Coding" or "CODING MODE" are changed in place to the new names, not deleted.
 
 ### Baseline
+
+eb6a6bff88cc187465171a2ac7bbe686a6b9e151 on m31-ken-branding
 
 ### Evidence
 
