@@ -17150,10 +17150,10 @@
         "FR59"
       ],
       "traces": "AC41 (FR59 part: every colour role of both looks equals its FR59 value; text roles meet 4.5:1 against their backgrounds; all existing tests pass), FR56 (font, banner and code tag kept; its unchanged-chat-look rule and GitHub-dark colours superseded), FR61 (the warning colour M30 uses)",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "2029bc714b80282fae739b9edd3fad2fa7c0a658 on m32-direction-d-colours",
       "as_built": {
         "artifact": null,
         "result": "PENDING"
@@ -17184,7 +17184,58 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M32-T1",
+          "title": "Direction D colours for both looks (role table), userBubbleText role, header from look in both modes, value and WCAG contrast tests",
+          "scope": [
+            "M32-AC1",
+            "M32-AC2",
+            "M32-AC3",
+            "M32-AC4"
+          ],
+          "packet": ".harness/tasks/M32-T1.md",
+          "artifact": ".harness/tasks/M32-T1.md",
+          "after": [],
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "look data module plus one new role threaded into chat.tsx and _layout header, in-place test updates and new value/contrast tests"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M32-T1-verifier.log",
+              "note": "look.ts both looks set to the FR59 role table verbatim, new userBubbleText role used for user message text in chat.tsx, _layout header/content from look in both modes, contrast.ts helper; lookDirectionD.test.ts (table, palette membership, no GitHub-dark, fonts, WCAG pairs incl. context figure, structural chat/_layout checks); look.test.ts and markdownText.test.ts updated in place; verifier re-ran src/ui 591 pass, mobile 846 pass, typecheck exit 0; files allowed; tests weakened NO"
+            }
+          ]
+        },
+        {
+          "id": "M32-T2",
+          "title": "Setup screen takes its colours and font from the look",
+          "scope": [
+            "M32-AC3",
+            "M32-AC4"
+          ],
+          "packet": ".harness/tasks/M32-T2.md",
+          "artifact": ".harness/tasks/M32-T2.md",
+          "after": [
+            "M32-T1"
+          ],
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "repetitive literal-to-role replacement in one screen behind the settled useLook interface, checked by the existing screenLook structural test"
+          },
+          "attempts": []
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
@@ -17193,7 +17244,8 @@
       "ordering_decision": "Appended after M5a (2026-10-07, extension for FR57-FR61): all 56 earlier milestones are DONE and current_milestone was null, so the new milestones run in order M29, M30, M31, M32, M33. Ordered by integration risk: the token counts (M29, M30) cross the server/phone boundary and depend on Ollama's own figures, so they go first; the branding (M31, M32) is phone-only; the live iPhone proof (M33) is last because it needs all four.",
       "plan": null,
       "planning_notes": [
-        "Shape/size check 2026-10-07 (generation): 4 criteria; real entry point the app's screens through their look (app tests, as M27c's screenLook tests). No operational-complexity signal. Reconnaissance: mobile/src/ui/look.ts defines 37 colour roles per look (chatLook, codingLook) as pure data; FR59 names about a dozen values by function, so the plan maps every remaining role to a Direction D value (from the board) and records the table - that mapping is a design fill-in under FR59's 'every colour role takes a Direction D value', not an open question. Ken-GPT has no named warning colour in FR59; the plan picks one from the board that meets 4.5:1 (M30-AC3 uses the look's warning colour)."
+        "Shape/size check 2026-10-07 (generation): 4 criteria; real entry point the app's screens through their look (app tests, as M27c's screenLook tests). No operational-complexity signal. Reconnaissance: mobile/src/ui/look.ts defines 37 colour roles per look (chatLook, codingLook) as pure data; FR59 names about a dozen values by function, so the plan maps every remaining role to a Direction D value (from the board) and records the table - that mapping is a design fill-in under FR59's 'every colour role takes a Direction D value', not an open question. Ken-GPT has no named warning colour in FR59; the plan picks one from the board that meets 4.5:1 (M30-AC3 uses the look's warning colour).",
+        "Pickup check 2026-10-07 (implementation): 4 criteria (run). Shape: AC3 exercises the screens through their look (app tests, as M27c). Signals: none (C1 only; ~5 production files: look.ts, chat.tsx, _layout.tsx, setup.tsx, optional contrast helper; 2 worker tasks; one outcome). Not split. Archived M30 detail (milestones.md 882 -> 829 lines; remaining entries are stubs, M31 most recently settled kept)."
       ]
     },
     "M33": {

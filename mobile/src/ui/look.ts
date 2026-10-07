@@ -1,16 +1,16 @@
 /**
- * The two looks of the app (FR56): today's chat look, and the coding-mode
- * "modern terminal" look (variation 3, `.v-modern`, of
- * `.harness/design/coding-mode-terminal-mockups.html`).
+ * The two looks of the app: Ken-GPT (chat mode, `chatLook`) and Ken Code
+ * (coding mode, `codingLook`), both in the Direction D palette (FR59, board
+ * `.harness/design/ken-brand-direction-d.dc.html`). Only the two chosen reds
+ * (danger / error background) are off the board.
  *
  * Pure: no react-native import, so bun tests reach it. The platform is a
- * parameter (`Platform.OS`). Fonts: the phone's built-in monospace only
- * (iOS "Menlo", Android "monospace"); nothing is bundled.
+ * parameter (`Platform.OS`). Fonts (FR56): chat uses the system font; coding
+ * uses the phone's built-in monospace only (iOS "Menlo", Android
+ * "monospace"); nothing is bundled.
  *
- * Screens (later tasks) replace each colour literal with a role below; the
- * chat look reproduces the literal that was at that place. Roles that share a
- * chat value but are separate roles do so because coding gives them different
- * colours.
+ * Roles that share a value in one look are separate roles because the other
+ * look (or a contrast need) gives them different colours.
  */
 
 import type { AppMode } from "./appMode";
@@ -43,6 +43,8 @@ export interface Look {
   secondaryButton: string;
   secondaryButtonText: string;
   userBubble: string;
+  /** Text drawn on `userBubble` (the user's own message). */
+  userBubbleText: string;
   assistantBubble: string;
   codeBackground: string;
   codeText: string;
@@ -65,93 +67,89 @@ function builtInMono(os: string): string {
 
 export const chatLook: Look = {
   fontFamily: undefined,
-  spinner: "#007AFF",
-  background: "#fff",
-  backgroundSubtle: "#f5f5f5",
-  surface: "#fff",
-  inputBackground: "#f5f5f5",
-  text: "#000",
-  textBody: "#333",
-  textSecondary: "#666",
-  textFaint: "#888",
-  textMuted: "#999",
-  textHeading: "#555",
-  placeholder: "#999",
-  divider: "#eee",
-  inputBorder: "#ddd",
-  border: "#ccc",
-  accent: "#007AFF",
-  buttonPrimary: "#007AFF",
-  onAccent: "#fff",
-  danger: "#ff3b30",
-  dangerFill: "#ff3b30",
-  success: "#34c759",
-  deepResearchButton: "#5856D6",
-  secondaryButton: "#e0e0e0",
-  secondaryButtonText: "#333",
-  userBubble: "#007AFF",
-  assistantBubble: "#f0f0f0",
-  codeBackground: "#eee",
-  codeText: "#000",
-  warningBackground: "#fff9e6",
-  warningBorder: "#ffa500",
-  warningText: "#ff6b00",
-  errorBackground: "#ffe6e6",
-  segmentBorder: "#007AFF",
-  segmentSelected: "#007AFF",
-  segmentText: "#007AFF",
-  segmentTextSelected: "#fff",
-  headerTint: "#007AFF",
+  spinner: "#0F766E",
+  background: "#FFFFFF",
+  backgroundSubtle: "#F1F7F6",
+  surface: "#FFFFFF",
+  inputBackground: "#F1F7F6",
+  text: "#10201E",
+  textBody: "#10201E",
+  textSecondary: "#4F6461",
+  textFaint: "#5D716E",
+  textMuted: "#5D716E",
+  textHeading: "#4F6461",
+  placeholder: "#5D716E",
+  divider: "#DDE9E7",
+  inputBorder: "#DDE9E7",
+  border: "#DDE9E7",
+  accent: "#0F766E",
+  buttonPrimary: "#0F766E",
+  onAccent: "#FFFFFF",
+  danger: "#B42318",
+  dangerFill: "#B42318",
+  success: "#0F766E",
+  deepResearchButton: "#0B5A54",
+  secondaryButton: "#E9EEED",
+  secondaryButtonText: "#10201E",
+  userBubble: "#0F766E",
+  userBubbleText: "#FFFFFF",
+  assistantBubble: "#E6F2F0",
+  codeBackground: "#F1F7F6",
+  codeText: "#10201E",
+  warningBackground: "#F1F7F6",
+  warningBorder: "#F5C26B",
+  warningText: "#0B5A54",
+  errorBackground: "#FDECEC",
+  segmentBorder: "#0F766E",
+  segmentSelected: "#0F766E",
+  segmentText: "#0F766E",
+  segmentTextSelected: "#FFFFFF",
+  headerTint: "#0F766E",
 };
 
-/**
- * Variation 3 values: bg #0d1117, green #7ee787, bright #e6edf3, dim #7d8590,
- * line #21262d, border #30363d, blue #79c0ff, red #ff7b72, yellow #e3b341,
- * selected segment #238636 / #fff. #161b22 (raised surface for bubbles,
- * inputs, cards, code) has no mockup value: it is near-black from the same
- * GitHub-dark family.
- */
+/** Ken Code: Abyss ground, Aqua highlights, Amber notices (FR59). */
 export function codingLook(os: string): Look {
   const mono = builtInMono(os);
   return {
     fontFamily: mono,
-    spinner: "#7ee787",
-    background: "#0d1117",
-    backgroundSubtle: "#0d1117",
-    surface: "#161b22",
-    inputBackground: "#161b22",
-    text: "#e6edf3",
-    textBody: "#e6edf3",
-    textSecondary: "#7d8590",
-    textFaint: "#7d8590",
-    textMuted: "#7d8590",
-    textHeading: "#7d8590",
-    placeholder: "#7d8590",
-    divider: "#21262d",
-    inputBorder: "#30363d",
-    border: "#30363d",
-    accent: "#79c0ff",
-    buttonPrimary: "#238636",
-    onAccent: "#ffffff",
-    danger: "#ff7b72",
-    dangerFill: "#ff7b72",
-    success: "#7ee787",
-    deepResearchButton: "#79c0ff",
-    secondaryButton: "#30363d",
-    secondaryButtonText: "#e6edf3",
-    userBubble: "#161b22",
-    assistantBubble: "#0d1117",
-    codeBackground: "#161b22",
-    codeText: "#e6edf3",
-    warningBackground: "#161b22",
-    warningBorder: "#e3b341",
-    warningText: "#e3b341",
-    errorBackground: "#161b22",
-    segmentBorder: "#30363d",
-    segmentSelected: "#238636",
-    segmentText: "#7ee787",
-    segmentTextSelected: "#ffffff",
-    headerTint: "#79c0ff",
+    spinner: "#5EEAD4",
+    background: "#0A1214",
+    backgroundSubtle: "#0A1214",
+    surface: "#12201F",
+    inputBackground: "#12201F",
+    text: "#E2F1EE",
+    textBody: "#E2F1EE",
+    textSecondary: "#7A9592",
+    textFaint: "#7A9592",
+    textMuted: "#7A9592",
+    textHeading: "#7A9592",
+    placeholder: "#7A9592",
+    divider: "#1A2B2A",
+    inputBorder: "#1F3533",
+    border: "#1F3533",
+    accent: "#5EEAD4",
+    buttonPrimary: "#5EEAD4",
+    onAccent: "#0A1214",
+    danger: "#FF8A80",
+    dangerFill: "#FF8A80",
+    success: "#5EEAD4",
+    deepResearchButton: "#5EEAD4",
+    secondaryButton: "#1F3533",
+    secondaryButtonText: "#E2F1EE",
+    userBubble: "#12201F",
+    userBubbleText: "#E2F1EE",
+    assistantBubble: "#12201F",
+    codeBackground: "#12201F",
+    codeText: "#E2F1EE",
+    warningBackground: "#12201F",
+    warningBorder: "#F5C26B",
+    warningText: "#F5C26B",
+    errorBackground: "#2A1517",
+    segmentBorder: "#1F3533",
+    segmentSelected: "#5EEAD4",
+    segmentText: "#5EEAD4",
+    segmentTextSelected: "#0A1214",
+    headerTint: "#5EEAD4",
   };
 }
 
@@ -163,11 +161,13 @@ export interface ChatLookSource {
   role: ColourRole;
   /** Baseline file:line where the literal was used (before screens adopt roles). */
   at: string;
-  /** The literal at that place; must equal chatLook[role]. */
+  /** The baseline literal at that place (not the current chatLook value). */
   value: string;
 }
 
 /**
+ * M27c baseline record (the `value` field is the literal at that place before
+ * screens adopted roles; `chatLook` now carries FR59 values, tested by role).
  * Inventory of every colour literal in the five screens, ModeSwitch,
  * the markdown renderer and SourceList at baseline (setup.tsx and SourceLogo.tsx are
  * out of scope: SourceLogo has no colour literals). Counts per file:

@@ -14,21 +14,41 @@ import {
 
 const srcDir = join(import.meta.dir, "..");
 
-/** The variation-3 palette (plus #161b22, the raised surface the mockup lacks). */
-const VARIATION_3 = [
-  "#0d1117",
-  "#7ee787",
-  "#e6edf3",
-  "#7d8590",
-  "#21262d",
-  "#30363d",
-  "#79c0ff",
-  "#ff7b72",
-  "#e3b341",
-  "#238636",
-  "#ffffff",
-  "#161b22",
+/** Direction D board values (FR59) plus Ken Code's two chosen reds. */
+const DIRECTION_D_CODING = [
+  "#0F766E", "#FFFFFF", "#5EEAD4", "#0A1214", "#4F6461", "#12201F", "#E2F1EE",
+  "#1F3533", "#1A2B2A", "#10201E", "#F5C26B", "#F1F7F6", "#E6F2F0", "#DDE9E7",
+  "#7A9592", "#E9EEED", "#5D716E", "#0B5A54", "#FF8A80", "#2A1517",
+].map((c) => c.toLowerCase());
+
+/** The old GitHub-dark values: none may remain in the coding look. */
+const GITHUB_DARK = [
+  "#0d1117", "#7ee787", "#e6edf3", "#7d8590", "#21262d", "#30363d",
+  "#79c0ff", "#ff7b72", "#e3b341", "#238636", "#161b22",
 ];
+
+/** FR59 values of the Ken-GPT look, by role (the full table is in lookDirectionD.test.ts). */
+const FR59_CHAT: Record<string, string> = {
+  spinner: "#0F766E", background: "#FFFFFF", backgroundSubtle: "#F1F7F6",
+  surface: "#FFFFFF", inputBackground: "#F1F7F6", text: "#10201E",
+  textBody: "#10201E", textSecondary: "#4F6461", textFaint: "#5D716E",
+  textMuted: "#5D716E", textHeading: "#4F6461", placeholder: "#5D716E",
+  divider: "#DDE9E7", inputBorder: "#DDE9E7", border: "#DDE9E7",
+  accent: "#0F766E", buttonPrimary: "#0F766E", onAccent: "#FFFFFF",
+  danger: "#B42318", dangerFill: "#B42318", success: "#0F766E",
+  deepResearchButton: "#0B5A54", secondaryButton: "#E9EEED",
+  secondaryButtonText: "#10201E", userBubble: "#0F766E",
+  userBubbleText: "#FFFFFF", assistantBubble: "#E6F2F0",
+  codeBackground: "#F1F7F6", codeText: "#10201E",
+  warningBackground: "#F1F7F6", warningBorder: "#F5C26B",
+  warningText: "#0B5A54", errorBackground: "#FDECEC",
+  segmentBorder: "#0F766E", segmentSelected: "#0F766E",
+  segmentText: "#0F766E", segmentTextSelected: "#FFFFFF",
+  headerTint: "#0F766E",
+};
+
+/** Roles added after the M27c inventory; each is in the FR59 table. */
+const ROLES_ADDED_AFTER_INVENTORY = ["userBubbleText"];
 
 function norm(c: string): string {
   const v = c.toLowerCase();
@@ -44,7 +64,7 @@ function colourValues(look: Look): string[] {
 
 describe("coding look (M27c-AC1)", () => {
   it("has a near-black background", () => {
-    expect(codingLook("ios").background).toBe("#0d1117");
+    expect(codingLook("ios").background).toBe("#0A1214");
   });
 
   it("uses the built-in monospace font of each platform", () => {
@@ -52,17 +72,18 @@ describe("coding look (M27c-AC1)", () => {
     expect(codingLook("android").fontFamily).toBe("monospace");
   });
 
-  it("carries the variation-3 green, blue, yellow and red as role values", () => {
+  it("carries Aqua, Amber and its red as role values", () => {
     const values = colourValues(codingLook("ios")).map(norm);
-    for (const c of ["#7ee787", "#79c0ff", "#e3b341", "#ff7b72"]) {
+    for (const c of ["#5eead4", "#f5c26b", "#ff8a80"]) {
       expect(values).toContain(c);
     }
   });
 
-  it("uses only variation-3 colours", () => {
+  it("uses only Direction D board values plus its chosen reds, and no GitHub-dark value", () => {
     for (const os of ["ios", "android"]) {
       for (const v of colourValues(codingLook(os))) {
-        expect(VARIATION_3).toContain(norm(v));
+        expect(DIRECTION_D_CODING).toContain(norm(v));
+        expect(GITHUB_DARK).not.toContain(norm(v));
       }
     }
   });
@@ -78,10 +99,11 @@ describe("chat look (M27c-AC1)", () => {
     expect(chatLook.fontFamily).toBeUndefined();
   });
 
-  it("every inventory entry equals the literal recorded for it", () => {
+  it("every inventory role is a role of the Ken-GPT look with its FR59 value", () => {
     expect(CHAT_LOOK_SOURCES.length).toBe(89);
     for (const entry of CHAT_LOOK_SOURCES) {
-      expect(chatLook[entry.role]).toBe(entry.value);
+      expect(Object.keys(chatLook)).toContain(entry.role);
+      expect(chatLook[entry.role]).toBe(FR59_CHAT[entry.role]!);
     }
   });
 
@@ -89,6 +111,11 @@ describe("chat look (M27c-AC1)", () => {
     const used = new Set(CHAT_LOOK_SOURCES.map((e) => e.role));
     for (const role of Object.keys(chatLook)) {
       if (role === "fontFamily") continue;
+      if (ROLES_ADDED_AFTER_INVENTORY.includes(role)) {
+        expect(FR59_CHAT[role]).toBeDefined();
+        expect(chatLook[role as keyof Look]).toBe(FR59_CHAT[role]!);
+        continue;
+      }
       expect(used.has(role as never)).toBe(true);
     }
   });

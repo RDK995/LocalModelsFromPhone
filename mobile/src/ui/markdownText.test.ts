@@ -22,7 +22,7 @@ describe("chat.tsx uses MarkdownText for assistant replies", () => {
     expect(chat).toContain("item.role === \"assistant\"");
   });
   it("keeps user content plain", () => {
-    expect(chat).toContain("<Text style={styles.messageText}>{item.content}</Text>");
+    expect(chat).toContain("<Text style={styles.userMessageText}>{item.content}</Text>");
   });
   it("keeps thinking text plain", () => {
     expect(chat).toContain("<Text style={styles.thinkingText}>{item.thinking}</Text>");

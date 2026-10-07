@@ -11,22 +11,19 @@ import { modeName, screenTitle } from "@/ui/brandLogo";
 export default function RootLayout() {
   const look = useLook();
   const mode = useAppMode();
-  // Chat mode: exactly today's options (tint only). Coding mode adds the
-  // terminal header, title and screen background from the look.
-  const codingOptions =
-    mode === "coding"
-      ? {
-          headerStyle: { backgroundColor: look.background },
-          headerTitleStyle: { color: look.text, fontFamily: look.fontFamily },
-          contentStyle: { backgroundColor: look.background },
-        }
-      : {};
+  // Both modes take the header, title and screen background from the look
+  // (FR59); chat's look is Ken-GPT, coding's is Ken Code.
+  const lookOptions = {
+    headerStyle: { backgroundColor: look.background },
+    headerTitleStyle: { color: look.text, fontFamily: look.fontFamily },
+    contentStyle: { backgroundColor: look.background },
+  };
   return (
     <Stack
       screenOptions={{
         headerShown: true,
         headerTintColor: look.headerTint,
-        ...codingOptions,
+        ...lookOptions,
       }}
     >
       {/*

@@ -742,7 +742,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason MID_ROUTED_TASK_IN_DIFF; diff eb6a
 
 ## M32 — Both looks take Direction D's teal colours, with readable text in each
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -767,6 +767,8 @@ Pending.
 
 ### Baseline
 
+2029bc714b80282fae739b9edd3fad2fa7c0a658 on m32-direction-d-colours
+
 ### Evidence
 
 ### Validation
@@ -783,6 +785,7 @@ Pending.
 
 - Appended after M5a (2026-10-07, extension for FR57-FR61): all 56 earlier milestones are DONE and current_milestone was null, so the new milestones run in order M29, M30, M31, M32, M33. Ordered by integration risk: the token counts (M29, M30) cross the server/phone boundary and depend on Ollama's own figures, so they go first; the branding (M31, M32) is phone-only; the live iPhone proof (M33) is last because it needs all four.
 - Planning note: Shape/size check 2026-10-07 (generation): 4 criteria; real entry point the app's screens through their look (app tests, as M27c's screenLook tests). No operational-complexity signal. Reconnaissance: mobile/src/ui/look.ts defines 37 colour roles per look (chatLook, codingLook) as pure data; FR59 names about a dozen values by function, so the plan maps every remaining role to a Direction D value (from the board) and records the table - that mapping is a design fill-in under FR59's 'every colour role takes a Direction D value', not an open question. Ken-GPT has no named warning colour in FR59; the plan picks one from the board that meets 4.5:1 (M30-AC3 uses the look's warning colour).
+- Pickup check 2026-10-07 (implementation): 4 criteria (run); shape: AC3 exercises the screens through their look (app tests); no operational-complexity signal (C1 only, ~5 production files, 2 worker tasks, one outcome); not split. Tasks: M32-T1 (Mid) role table + contrast tests, M32-T2 (Cheap) setup screen from the look.
 
 ## M33 — Ken-GPT and Ken Code branding and token counts proven live on the owner's iPhone in Expo Go
 

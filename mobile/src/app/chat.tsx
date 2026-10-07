@@ -518,10 +518,18 @@ export default function ChatScreen() {
                           onOpenSource={handleOpenSource}
                         />
                       ) : (
-                        <Text style={styles.messageText}>{item.content}</Text>
+                        <Text style={styles.userMessageText}>{item.content}</Text>
                       ))}
                     {item.errorLine && (
-                      <Text style={styles.messageText}>{item.errorLine}</Text>
+                      <Text
+                        style={
+                          item.role === "user"
+                            ? styles.userMessageText
+                            : styles.messageText
+                        }
+                      >
+                        {item.errorLine}
+                      </Text>
                     )}
                     {item.streaming && (
                       <ActivityIndicator style={styles.loadingDots} />
@@ -820,6 +828,7 @@ function lookedStyles(look: Look, mode: AppMode) {
       coding ? { borderLeftWidth: 3, borderLeftColor: look.warningBorder } : null,
     ],
     messageText: [layout.messageText, font, { color: look.text }],
+    userMessageText: [layout.messageText, font, { color: look.userBubbleText }],
     modelLabel: [layout.modelLabel, font, { color: look.textMuted }],
     thinkingToggleText: [layout.thinkingToggleText, font, { color: look.accent }],
     thinkingContainer: [
