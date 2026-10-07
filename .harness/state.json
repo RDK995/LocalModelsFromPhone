@@ -17304,7 +17304,7 @@
       "architecture": "C1, C2, C3, C4, C6, C7, C8, C10, C11",
       "requirements": [],
       "traces": "AC43",
-      "status": "IN_PROGRESS",
+      "status": "BLOCKED",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "e15b9ffae913dd15cb9233f8b7487f2c98f87567 on m33-live-iphone-proof (M32's last commit ea69a6d plus the M31-archive commit; tree clean apart from the owner's untracked reports/ and research_notes/, not committed)",
@@ -17397,7 +17397,9 @@
       "reviews": [],
       "findings": [],
       "validation": [],
-      "follow_ups": [],
+      "follow_ups": [
+        "Owner sign-off in place of phone proof, 2026-10-07, verbatim: \"I\u2019m happy this is working use my sign off and move on\"; owner chose \"Change the rule, then close\" (amend AC43/M33-AC2..AC4 via roast-requirements in a fresh session). See M33 Escalation in milestones.md."
+      ],
       "complexity_signals": [
         "IMPLEMENTATION_PLUS_LIVE_PROOF"
       ],

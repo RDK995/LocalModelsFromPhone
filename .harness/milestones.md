@@ -752,7 +752,25 @@ Cycle 1: PASS (fresh harness:reviewer, tier Mid -> sonnet, reason MID_ROUTED_TAS
 
 ## M33 — Ken-GPT and Ken Code branding and token counts proven live on the owner's iPhone in Expo Go
 
-Status: IN_PROGRESS
+Status: BLOCKED
+
+### Escalation
+
+Problem:
+The owner declined the remaining phone proof steps and gave their own sign-off instead. Owner, verbatim, 2026-10-07: "I’m happy this is working use my sign off and move on". Asked how to proceed (owner's sign-off cannot satisfy criteria that require screenshots and a simultaneous `/api/ps` capture), the owner chose, verbatim: "Change the rule, then close" — "I write down your sign-off word for word and stop. In a fresh session you change the plan so your OK counts instead of screenshots, then it closes properly."
+
+Requirement/milestone affected:
+M33-AC2, M33-AC3, M33-AC4 (AC43). M33-AC1 readiness is done (M33-T1, f66b881); its consent is recorded below.
+
+Attempts made:
+1. M33-T1: server restarted with consent onto ea69a6d+, readiness check passed.
+2. Part A phone steps handed to the owner; the owner instead sent an informal Ken-GPT web-search chat screenshot showing the logo, teal colours, "↓ 1925 tokens · 83s" and "12,130 / 262,144". It was not taken under the M33-T2 procedure, has no `/api/ps` capture at that time, and showed searches about a private individual, so it is not kept as evidence.
+
+Remaining issue:
+AC2-AC4 cannot pass as written without the screenshots and `/api/ps` capture.
+
+Recommended decision:
+Owner's choice: amend AC43 / M33-AC2..AC4 via roast-requirements in a fresh session so the owner's recorded sign-off is the acceptance evidence, then re-run implement to review and close M33.
 
 ### Outcome
 
