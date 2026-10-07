@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Direction D: chevron K in teal</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&amp;family=JetBrains+Mono:wght@400;600;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0F766E}a:hover{color:#0B5A54}
+button{font:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 1340px; height: 680px; box-sizing: border-box; padding: 48px; background: #E9EEED; color: #10201E; font-family: 'Space Grotesk', system-ui, sans-serif; display: flex; gap: 48px">
+
+<div style="width: 640px; display: flex; flex-direction: column; gap: 32px">
+  <div style="display: flex; gap: 24px">
+    <div style="width: 308px; height: 260px; box-sizing: border-box; border-radius: 20px; background: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px">
+      <svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="28" fill="#0F766E"></rect><path d="M38 30v60M84 30L48 60l36 30" stroke="#FFFFFF" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"></path></svg>
+      <div style="font-size: 36px; font-weight: 700; letter-spacing: -0.02em">Ken<span style="color: #0F766E">-GPT</span></div>
+    </div>
+    <div style="width: 308px; height: 260px; box-sizing: border-box; border-radius: 20px; background: #0A1214; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px">
+      <svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true"><rect x="1" y="1" width="118" height="118" rx="27" fill="#12201F" stroke="#1F3533" stroke-width="2"></rect><path d="M34 30v60M88 30L60 60l28 30" stroke="#5EEAD4" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"></path></svg>
+      <div style="font-family: 'JetBrains Mono', Menlo, monospace; font-size: 30px; font-weight: 600; color: #E2F1EE"><span style="color: #5EEAD4">|&lt;</span> Ken Code</div>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 10px">
+    <div style="font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #4F6461">Ken-GPT colours</div>
+    <div style="display: flex; gap: 10px">
+      <sc-for list="{{chat}}" as="s" hint-placeholder-count="6">
+        <div style="width: 98px; display: flex; flex-direction: column; gap: 4px">
+          <div style="height: 48px; border-radius: 10px; background: {{s.hex}}; box-shadow: inset 0 0 0 1px rgba(16,32,30,.12)"></div>
+          <div style="font-size: 13px; font-weight: 500">{{s.name}}</div>
+          <div style="font-family: 'JetBrains Mono', Menlo, monospace; font-size: 11px; color: #4F6461">{{s.hex}}</div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 10px">
+    <div style="font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #4F6461">Ken Code colours</div>
+    <div style="display: flex; gap: 10px">
+      <sc-for list="{{code}}" as="s" hint-placeholder-count="6">
+        <div style="width: 98px; display: flex; flex-direction: column; gap: 4px">
+          <div style="height: 48px; border-radius: 10px; background: {{s.hex}}; box-shadow: inset 0 0 0 1px rgba(16,32,30,.12)"></div>
+          <div style="font-size: 13px; font-weight: 500">{{s.name}}</div>
+          <div style="font-family: 'JetBrains Mono', Menlo, monospace; font-size: 11px; color: #4F6461">{{s.hex}}</div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+</div>
+
+<div style="width: 260px; height: 584px; box-sizing: border-box; border-radius: 38px; background: #111; padding: 8px">
+  <div style="height: 100%; border-radius: 30px; background: #FFFFFF; overflow: hidden; display: flex; flex-direction: column; font-size: 13px; font-family: -apple-system, system-ui, sans-serif">
+    <div style="padding: 40px 16px 10px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #DDE9E7">
+      <svg width="24" height="24" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="28" fill="#0F766E"></rect><path d="M38 30v60M84 30L48 60l36 30" stroke="#FFFFFF" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"></path></svg>
+      <div style="font-size: 16px; font-weight: 700; font-family: 'Space Grotesk', system-ui, sans-serif">Ken-GPT</div>
+    </div>
+    <div style="margin: 10px 16px 0; display: flex; border: 1px solid #0F766E; border-radius: 9px; overflow: hidden">
+      <button type="button" style="flex: 1; border: 0; padding: 7px 0; background: #0F766E; color: #FFFFFF; font-size: 12px; font-weight: 600">Ken-GPT</button>
+      <button type="button" style="flex: 1; border: 0; padding: 7px 0; background: #FFFFFF; color: #0F766E; font-size: 12px; font-weight: 600">Ken Code</button>
+    </div>
+    <div style="flex-grow: 1; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+      <div style="align-self: flex-end; max-width: 80%; background: #0F766E; color: #FFFFFF; padding: 9px 12px; border-radius: 16px 16px 4px 16px; line-height: 1.4">What should I cook tonight?</div>
+      <div style="align-self: flex-start; max-width: 85%; background: #E6F2F0; color: #10201E; padding: 9px 12px; border-radius: 16px 16px 16px 4px; line-height: 1.45">A quick stir-fry: noodles, whatever veg you have, soy and garlic. Twenty minutes, one pan.</div>
+    </div>
+    <div style="padding: 10px 12px 20px; display: flex; gap: 8px; align-items: center; border-top: 1px solid #DDE9E7">
+      <div style="flex-grow: 1; background: #F1F7F6; border-radius: 18px; padding: 9px 12px; color: #5D716E">Message Ken-GPT</div>
+      <button type="button" aria-label="Send" style="width: 34px; height: 34px; border-radius: 17px; border: 0; background: #0F766E; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"></path></svg></button>
+    </div>
+  </div>
+</div>
+
+<div style="width: 260px; height: 584px; box-sizing: border-box; border-radius: 38px; background: #111; padding: 8px">
+  <div style="height: 100%; border-radius: 30px; background: #0A1214; overflow: hidden; display: flex; flex-direction: column; font-family: 'JetBrains Mono', Menlo, monospace; font-size: 12px; color: #E2F1EE">
+    <div style="padding: 40px 16px 10px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #1A2B2A">
+      <svg width="24" height="24" viewBox="0 0 120 120" aria-hidden="true"><rect x="1" y="1" width="118" height="118" rx="27" fill="#12201F" stroke="#1F3533" stroke-width="2"></rect><path d="M34 30v60M88 30L60 60l28 30" stroke="#5EEAD4" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"></path></svg>
+      <div style="font-size: 15px; font-weight: 600">Ken Code</div>
+    </div>
+    <div style="margin: 10px 16px 0; display: flex; border: 1px solid #1F3533; border-radius: 9px; overflow: hidden">
+      <button type="button" style="flex: 1; border: 0; padding: 7px 0; background: #0A1214; color: #5EEAD4; font-size: 11px; font-family: inherit">Ken-GPT</button>
+      <button type="button" style="flex: 1; border: 0; padding: 7px 0; background: #5EEAD4; color: #0A1214; font-size: 11px; font-family: inherit; font-weight: 600">Ken Code</button>
+    </div>
+    <div style="flex-grow: 1; padding: 14px; display: flex; flex-direction: column; gap: 10px; line-height: 1.5">
+      <div style="color: #5EEAD4">&gt; add a retry to fetchJson</div>
+      <div>Wrapping it in a loop that tries three times:</div>
+      <div style="background: #12201F; border: 1px solid #1A2B2A; border-radius: 8px; padding: 8px 10px; font-size: 11px; white-space: pre; color: #E2F1EE">for (let i = 0; i &lt; 3; i++) {
+  try { return await get(url) }
+  catch (e) { last = e }
+}</div>
+      <div style="color: #F5C26B">! 1 file changed</div>
+    </div>
+    <div style="padding: 10px 12px 20px; display: flex; gap: 8px; align-items: center; border-top: 1px solid #1A2B2A">
+      <div style="flex-grow: 1; background: #12201F; border: 1px solid #1F3533; border-radius: 8px; padding: 9px 10px; color: #7A9592">&gt; ask Ken Code</div>
+      <button type="button" aria-label="Send" style="width: 34px; height: 34px; border-radius: 8px; border: 0; background: #5EEAD4; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0A1214" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"></path></svg></button>
+    </div>
+  </div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1340,"height":680}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      chat: [
+        { name: 'Teal', hex: '#0F766E' },
+        { name: 'Deep', hex: '#10201E' },
+        { name: 'Sea grey', hex: '#4F6461' },
+        { name: 'Reply bubble', hex: '#E6F2F0' },
+        { name: 'Foam', hex: '#F1F7F6' },
+        { name: 'Paper', hex: '#FFFFFF' }
+      ],
+      code: [
+        { name: 'Abyss', hex: '#0A1214' },
+        { name: 'Panel', hex: '#12201F' },
+        { name: 'Aqua', hex: '#5EEAD4' },
+        { name: 'Amber', hex: '#F5C26B' },
+        { name: 'Foam text', hex: '#E2F1EE' },
+        { name: 'Dim', hex: '#7A9592' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

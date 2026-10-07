@@ -91,6 +91,11 @@ it flipped the app back (diagnosis: `.harness/evidence/M28-T3-diagnosis.md`). Th
 coding mode to look unmistakably different — a "modern terminal" look chosen from mockups — and each
 coding conversation marked.
 
+**Ken-GPT and Ken Code branding, and token counts (FR57–FR61, added 2026-10-07):** after all 56
+milestones were done, the owner asked for chat mode to be called Ken-GPT and coding mode Ken Code,
+with a logo and matching colours (chosen: Direction D), and for a Claude Code–style rolling token
+count in both modes: the current reply's tokens live, and the context window used out of its size.
+
 ## Functional Requirements
 
 - [FR1] **Model list.** The app lists every model installed in Ollama (`GET /api/tags`) by its
@@ -479,6 +484,51 @@ coding conversation marked.
   exactly; chat mode's appearance does not change. The coding conversation list shows a banner
   "CODING MODE · <resident model>" (or that no coding model is loaded), and each coding conversation
   carries a "code" tag. Chat and coding conversation lists stay separate (FR51).
+- [FR57] **Ken-GPT and Ken Code.** Chat mode is named **Ken-GPT** and coding mode **Ken Code**
+  wherever the app names a mode: the FR54 switch reads "Ken-GPT | Ken Code" (replacing
+  "Chat | Coding"), each side carrying its mode's small logo (FR58); screen titles; and FR56's
+  banner, which reads "KEN CODE · <resident model>" (or that no coding model is loaded). The app's
+  display name (`mobile/app.json` `name`, shown in Expo Go's project list) is "Ken-GPT". Behaviour
+  is unchanged: only names, logos and colours change.
+- [FR58] **Logos.** Two logos, as drawn in Direction D
+  (`.harness/design/ken-brand-direction-d.dc.html`): **Ken-GPT** — a white, joined chevron K (a
+  vertical stem with a "<" touching it) on a #0F766E rounded square; **Ken Code** — the same K
+  split into "|<" (stem and chevron apart) in #5EEAD4 on a #12201F rounded square with a #1F3533
+  edge. Each mode's logo is shown at the top of that mode's screens and on its side of the switch;
+  the Ken-GPT logo is the app's `icon` and splash image in `mobile/app.json` (shown by Expo Go).
+  Logos are bundled with the app (vector or image); nothing is fetched to draw them. Wordmark
+  lettering in the design is artwork only: app text keeps the system font (chat) and the phone's
+  built-in monospace (coding).
+- [FR59] **Direction D colours.** Every colour role of both looks (`mobile/src/ui/look.ts`) takes a
+  Direction D value. Ken-GPT (light): accent, buttons, switch and user bubble Teal #0F766E with
+  white text; main text Deep #10201E; secondary text Sea grey #4F6461; reply bubble #E6F2F0;
+  input and subtle backgrounds Foam #F1F7F6; background Paper #FFFFFF. Ken Code (dark):
+  background Abyss #0A1214; bubbles, inputs, cards and code Panel #12201F; edges #1F3533 /
+  #1A2B2A; highlights, prompt text and spinner Aqua #5EEAD4 (selected switch side Aqua with Abyss
+  text); notices Amber #F5C26B; text #E2F1EE; dim text #7A9592. Danger/error colours are a red
+  chosen to suit each palette. Text meets 4.5:1 contrast against its background. This amends FR56:
+  chat mode's look now changes (to Ken-GPT's), and coding mode's GitHub-dark colours are replaced;
+  FR56's monospace font, banner and "code" tag stay.
+- [FR60] **Live reply counter.** In both modes, while a reply is being generated (ordinary, web,
+  deep research), a line under it shows the tokens produced so far — thinking included — and the
+  seconds elapsed, rising as output arrives (e.g. "↓ 312 tokens · 14s"). While streaming the count
+  is an estimate made from the stream; when the reply finishes it is replaced by the Mac's exact
+  count (Ollama's `eval_count`, summed over every model call that produced the reply — all tool
+  rounds of a web reply, every call of a deep research run). The final count and time are saved
+  with the reply and shown under it whenever the conversation is opened. A stopped reply keeps the
+  count up to the stop; a reply resumed after a drop (FR11) continues counting, not restarting.
+  Replies saved before this change show no count.
+- [FR61] **Context window used / size.** The chat screen of each conversation, in both modes, shows
+  how much of the model's context window the conversation used, as "<used> / <size>" with
+  thousands separators (e.g. "2,000 / 144,000"). Used = the tokens the model processed for the
+  latest finished reply: its whole prompt (system text, conversation history and any web material)
+  plus its output, from the last model call of that reply. Size = the context length of the model
+  as loaded by Ollama when it produced that reply (`/api/ps` `context_length`). The Mac sends both
+  with the reply's finish; the figure updates when each reply finishes, is saved with the
+  conversation and is shown on reopening. At 80 % of size or more it is shown in the look's warning
+  colour. A deep research reply does not change it. A conversation with no reply since this change
+  shows no figure. If Ollama's prompt count leaves out prompt tokens it reused from cache, the
+  server must still report the whole prompt.
 
 ## Acceptance Criteria
 
@@ -690,6 +740,26 @@ All proven against the live Mac Studio and Ollama, not mocks.
     screens take the terminal look's colours and font in coding mode and today's in chat mode; the
     coding list shows the banner (with the resident model, or "no coding model loaded") and tags
     each conversation "code", and the chat list shows neither. All existing tests pass.
+41. **AC41** — Automated tests prove FR57–FR59: the switch reads "Ken-GPT | Ken Code" and shows
+    the current mode under FR54's rules; each mode's screens show that mode's logo; the coding
+    banner reads "KEN CODE · <model>"; every colour role of both looks equals its FR59 value; text
+    roles meet 4.5:1 against their backgrounds; `app.json` names the app "Ken-GPT" with the Ken-GPT
+    logo as icon and splash. All existing tests pass.
+42. **AC42** — Automated tests prove FR60–FR61: the live counter rises with streamed output and is
+    replaced by the exact count at finish; a web reply's exact count is the sum over its tool rounds
+    and a deep research run's over all its calls; the count and time survive closing and reopening;
+    a stopped reply keeps its partial count and a resumed reply continues it; old replies show no
+    count. The server's finish event carries used and size, used equals the last call's prompt plus
+    output tokens (including any cache-reused prompt), size equals Ollama's `context_length` for the
+    loaded model; the figure updates per reply, survives reopening, turns warning-coloured at 80 %,
+    and is unchanged by a deep research reply. All existing tests pass.
+43. **AC43** — Live on the owner's iPhone in Expo Go against the Mac with com.harness.server running
+    this code (asking before any restart): screenshots of both modes show the FR57 names, FR58
+    logos and FR59 colours on the models, conversations and chat screens; in one Ken-GPT chat and
+    one Ken Code chat, a screenshot mid-reply shows the counter rising and one after shows the exact
+    count and the "used / size" figure; after force-quitting and reopening Expo Go both are still
+    shown. The figure's size matches `GET /api/ps` `context_length` at that time. Screenshots and
+    the `/api/ps` output are kept as evidence.
 
 ## Constraints
 
@@ -731,6 +801,12 @@ All proven against the live Mac Studio and Ollama, not mocks.
 - Coding mode (FR49–FR53) stays within Expo Go and the existing server, bearer token and tailnet
   exposure; it adds no new network exposure.
 - The coding model list lives in a Mac-side config file read by the server.
+- Branding (FR57–FR59) stays within Expo Go: logos are bundled assets drawn with Expo
+  Go–compatible means (e.g. `react-native-svg`, which Expo Go includes, or PNG images); no custom
+  fonts are bundled for app text.
+- Token counts (FR60–FR61) come from Ollama's own figures on the Mac (`eval_count`,
+  `prompt_eval_count`, `/api/ps` `context_length`, Ollama 0.32.14); the phone still talks only to
+  the Mac.
 
 ## Non-Goals
 
@@ -765,7 +841,11 @@ All proven against the live Mac Studio and Ollama, not mocks.
   folders; working on a separate git branch; the plan → build → review flow; web search or deep
   research in coding chats; choosing the suggested coding model from the app.
 - For FR54–FR56: a setting to choose between looks; any change to chat mode's appearance; a single
-  combined conversation list; custom fonts.
+  combined conversation list; custom fonts. (Amended 2026-10-07: "any change to chat mode's appearance" is
+  superseded by FR59.)
+- For FR57–FR61: an own home-screen icon or standalone build; a light/dark setting per mode; a
+  whole-conversation running token total; token or cost limits; trimming or summarising a
+  conversation when the context window fills; a token count for replies saved before the change.
 
 ## Edge Cases
 
@@ -864,6 +944,14 @@ All proven against the live Mac Studio and Ollama, not mocks.
   going back lands on the new mode's conversation list, not the open chat; a streaming reply keeps
   streaming in its own conversation (FR49, FR55).
 - Coding mode with no coding model resident: the banner says no coding model is loaded (FR56).
+- A reply whose stream drops and resumes: the live counter continues from where it was (FR60).
+- A reply stopped before any output: count 0; FR61 updates only if the Mac reports the call's
+  prompt count.
+- The model changes mid-conversation: FR61's size is the context length of the model that produced
+  the latest reply.
+- A reply that fails with an error: no exact count is saved and FR61 does not change.
+- A conversation passing its context window: the figure can exceed 80 % or reach size; it is shown
+  as reported, warning-coloured; nothing else changes (non-goal: trimming).
 
 ## Decisions / Clarifications
 
@@ -1100,6 +1188,25 @@ All proven against the live Mac Studio and Ollama, not mocks.
   https://claude.ai/artifact/5uArJSSHffoiBovzt6roEd; copy at
   `.harness/design/coding-mode-terminal-mockups.html`, variation 3) over green-screen, amber-screen
   and boxed-text-app terminal styles, and earlier over neon-dark and subtle-dark looks.
+- **Direction D branding** (human, 2026-10-07): FR57–FR59. Chosen from four directions on the
+  private canvas https://claude.ai/artifact/NBoMCtqAoFL9J9mWpGCRk8 (copy of the chosen board at
+  `.harness/design/ken-brand-direction-d.dc.html`). The owner asked for "3s colour scheme and themes
+  with 2s logos but matched to colour" (direction C's teal palette and screens, direction B's
+  chevron-K logos recoloured), then said "D looks great". Supersedes FR56's "chat mode's
+  appearance does not change" and its GitHub-dark colours; FR56's monospace font, banner and "code"
+  tag stand.
+- **Logo inside the app only** (human, 2026-10-07): chosen over a standalone build with its own
+  home-screen icon (needs an Apple developer account and a larger change). The Expo Go constraint
+  stands.
+- **Switch reads "Ken-GPT | Ken Code"** (human, 2026-10-07): chosen over keeping "Chat | Coding".
+- **Two counts: this reply live, and the context window as used / size** (human, 2026-10-07):
+  FR60–FR61. The owner said verbatim: "I want two one of the reply and one for the total tokens
+  used out of the context window, ie 2000/144000". A whole-conversation running total was offered
+  and not chosen.
+- **Made by Claude when agreeing FR57–FR61, accepted by the owner ("Yes", 2026-10-07):** danger
+  colours (no red in D) are a red suited to each palette; deep research's live counter covers every
+  model call in the run and a research reply does not change the FR61 figure; FR61 turns amber at
+  80 % of the window; the live count is an estimate until the Mac's exact count replaces it.
 
 ## Open Questions
 
