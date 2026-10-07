@@ -16559,10 +16559,10 @@
     "FR60"
    ],
    "traces": "AC42 (FR60 part: the live counter rises with streamed output and is replaced by the exact count at finish; a web reply's exact count is the sum over its tool rounds and a deep research run's over all its calls; the count and time survive closing and reopening; a stopped reply keeps its partial count and a resumed reply continues it; old replies show no count; all existing tests pass), FR11 (resume after a drop), FR10 (Stop), FR36/FR38 (deep research run and its stop/resume)",
-   "status": "TODO",
+   "status": "IN_PROGRESS",
    "review_cycles": 0,
    "review_override": null,
-   "baseline": null,
+   "baseline": "d3b741ae4b14283cacaa790851f0c3e053780c25 on m29-reply-token-counter",
    "as_built": {
     "artifact": null,
     "result": "PENDING"
@@ -16593,7 +16593,64 @@
      "evidence": []
     }
    ],
-   "tasks": [],
+   "tasks": [
+    {
+     "id": "M29-T1",
+     "title": "server done event carries eval_count summed over every model call (web rounds, deep research calls)",
+     "scope": [
+      "M29-AC1",
+      "M29-AC4"
+     ],
+     "packet": ".harness/tasks/M29-T1.md",
+     "artifact": ".harness/tasks/M29-T1.md",
+     "after": [],
+     "routing": {
+      "tier": "Mid",
+      "model": "sonnet",
+      "reason_code": "ORDINARY_IMPLEMENTATION",
+      "detail": "change to the web tool-round loop accumulation in the generation manager plus HTTP-level tests with a faked Ollama; ordinary server implementation"
+     },
+     "attempts": []
+    },
+    {
+     "id": "M29-T2",
+     "title": "phone live reply token counter (estimate while streaming, exact count at done)",
+     "scope": [
+      "M29-AC2",
+      "M29-AC4"
+     ],
+     "packet": ".harness/tasks/M29-T2.md",
+     "artifact": ".harness/tasks/M29-T2.md",
+     "after": [],
+     "routing": {
+      "tier": "Mid",
+      "model": "sonnet",
+      "reason_code": "ORDINARY_IMPLEMENTATION",
+      "detail": "new UI state in the stream reducer and chat items across both modes and three reply kinds; ordinary app implementation"
+     },
+     "attempts": []
+    },
+    {
+     "id": "M29-T3",
+     "title": "phone saves the final count with the reply; stop, resume, error and old-reply cases",
+     "scope": [
+      "M29-AC3",
+      "M29-AC4"
+     ],
+     "packet": ".harness/tasks/M29-T3.md",
+     "artifact": ".harness/tasks/M29-T3.md",
+     "after": [
+      "M29-T2"
+     ],
+     "routing": {
+      "tier": "Mid",
+      "model": "sonnet",
+      "reason_code": "ORDINARY_IMPLEMENTATION",
+      "detail": "persisted message field plus stop/resume/error lifecycle in the conversation session; ordinary app implementation"
+     },
+     "attempts": []
+    }
+   ],
    "reviews": [],
    "findings": [],
    "validation": [],

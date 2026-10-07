@@ -720,7 +720,7 @@ Treat logging in at the unlock screen as part of the reboot (no change), then do
 
 ## M29 — While a reply is being written the phone shows its tokens rising, then the Mac's exact count, kept with the reply
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -745,7 +745,13 @@ Pending.
 
 ### Baseline
 
+d3b741ae4b14283cacaa790851f0c3e053780c25 on m29-reply-token-counter
+
 ### Evidence
+
+Pickup check 2026-10-07: 4 criteria (run it); shape OK (POST /v1/chat + events stream; chat screen reply line); one signal SUBSYSTEMS_GT_3 with seam check already recorded in Outcome - run unsplit. State file 939 lines: every settled milestone except M5a (most recently settled, not archivable) is already archived; the remainder is M5a plus the five new M29-M33 entries, so no archiving is possible.
+
+Tasks: M29-T1 server summed eval_count (Mid, ORDINARY_IMPLEMENTATION); M29-T2 phone live counter (Mid, ORDINARY_IMPLEMENTATION); M29-T3 phone persistence, stop/resume/error/old replies (Mid, ORDINARY_IMPLEMENTATION, after T2).
 
 ### Validation
 
