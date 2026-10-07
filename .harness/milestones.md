@@ -742,7 +742,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason MID_ROUTED_TASK_IN_DIFF; diff eb6a
 
 ## M32 — Both looks take Direction D's teal colours, with readable text in each
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -756,14 +756,14 @@ C1
 
 ### As-Built
 
-Pending.
+.harness/as-built/M32.md - RECORDED - 9 of 9 files attributed; component C1; 0 edges; no claim mismatches
 
 ### Acceptance Criteria
 
-- [ ] **M32-AC1**: App tests: every colour role of the Ken-GPT look equals its FR59 value - accent, primary buttons, selected switch side and user bubble #0F766E with #FFFFFF text on them; main text #10201E; secondary text #4F6461; reply bubble #E6F2F0; input and subtle backgrounds #F1F7F6; background #FFFFFF - and each remaining role (e.g. dividers, borders, success, deep research button, warning, danger) takes a value from the Direction D board (`.harness/design/ken-brand-direction-d.dc.html`) or, for danger/error, a red chosen for this palette; the full role-to-value table is recorded in Evidence.
-- [ ] **M32-AC2**: App tests: every colour role of the Ken Code look equals its FR59 value - background #0A1214; bubbles, inputs, cards and code #12201F; edges #1F3533 / #1A2B2A; highlights, prompt text and spinner #5EEAD4; selected switch side #5EEAD4 with #0A1214 text; notices #F5C26B; text #E2F1EE; dim text #7A9592 - and danger/error is a red chosen for this palette; no GitHub-dark value remains; the full role-to-value table is recorded in Evidence.
-- [ ] **M32-AC3**: App tests compute WCAG contrast for every text role against the background it is drawn on in its look (including white on Teal, Abyss on Aqua, Amber notices, the warning colour M30's figure uses, and danger text) and each is at least 4.5:1; the models, conversations and chat screens take these colours in each mode.
-- [ ] **M32-AC4**: FR56's monospace font, banner and "code" tag are unchanged; all existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0; existing tests that assert the old chat look or the GitHub-dark values are changed in place to the FR59 values, not deleted.
+- [x] **M32-AC1**: App tests: every colour role of the Ken-GPT look equals its FR59 value - accent, primary buttons, selected switch side and user bubble #0F766E with #FFFFFF text on them; main text #10201E; secondary text #4F6461; reply bubble #E6F2F0; input and subtle backgrounds #F1F7F6; background #FFFFFF - and each remaining role (e.g. dividers, borders, success, deep research button, warning, danger) takes a value from the Direction D board (`.harness/design/ken-brand-direction-d.dc.html`) or, for danger/error, a red chosen for this palette; the full role-to-value table is recorded in Evidence.
+- [x] **M32-AC2**: App tests: every colour role of the Ken Code look equals its FR59 value - background #0A1214; bubbles, inputs, cards and code #12201F; edges #1F3533 / #1A2B2A; highlights, prompt text and spinner #5EEAD4; selected switch side #5EEAD4 with #0A1214 text; notices #F5C26B; text #E2F1EE; dim text #7A9592 - and danger/error is a red chosen for this palette; no GitHub-dark value remains; the full role-to-value table is recorded in Evidence.
+- [x] **M32-AC3**: App tests compute WCAG contrast for every text role against the background it is drawn on in its look (including white on Teal, Abyss on Aqua, Amber notices, the warning colour M30's figure uses, and danger text) and each is at least 4.5:1; the models, conversations and chat screens take these colours in each mode.
+- [x] **M32-AC4**: FR56's monospace font, banner and "code" tag are unchanged; all existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0; existing tests that assert the old chat look or the GitHub-dark values are changed in place to the FR59 values, not deleted.
 
 ### Baseline
 
@@ -787,7 +787,7 @@ cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test && bun run typec
 
 ### Review
 
-Pending.
+Cycle 1: PASS (fresh harness:reviewer, tier Mid -> sonnet, reason MID_ROUTED_TASK_IN_DIFF, full-milestone scope, diff 2029bc7..2f5a508). Per-criterion: M32-AC1 PASS, M32-AC2 PASS, M32-AC3 PASS, M32-AC4 PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Validation: server 509 pass + typecheck clean; mobile 850 pass + typecheck clean (.harness/evidence/M32-review.log).
 
 ### Review Cycles
 
