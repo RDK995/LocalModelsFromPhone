@@ -16559,7 +16559,7 @@
     "FR60"
    ],
    "traces": "AC42 (FR60 part: the live counter rises with streamed output and is replaced by the exact count at finish; a web reply's exact count is the sum over its tool rounds and a deep research run's over all its calls; the count and time survive closing and reopening; a stopped reply keeps its partial count and a resumed reply continues it; old replies show no count; all existing tests pass), FR11 (resume after a drop), FR10 (Stop), FR36/FR38 (deep research run and its stop/resume)",
-   "status": "IN_PROGRESS",
+   "status": "REVIEW",
    "review_cycles": 0,
    "review_override": null,
    "baseline": "d3b741ae4b14283cacaa790851f0c3e053780c25 on m29-reply-token-counter",
@@ -16588,13 +16588,17 @@
      "id": "M29-AC3",
      "text": "App tests: the final count and elapsed time are saved with the reply and shown under it after the conversation store is reloaded (close and reopen); a stopped reply keeps the count it had at the stop; a reply resumed after a drop (Last-Event-ID resume, FR11) continues counting from where it was, not from zero; a reply that ends in an error saves no exact count; a reply saved before this change (no stored count) shows no count line.",
      "status": "PENDING",
-     "evidence": []
+     "evidence": [
+      "M29-T3 verifier PASS: mobile/src/chat/replyTokenCountSaved.test.ts (6 tests, one per clause incl. zero-count stop); .harness/evidence/M29-T3-verifier.log"
+     ]
     },
     {
      "id": "M29-AC4",
      "text": "All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.",
      "status": "PENDING",
-     "evidence": []
+     "evidence": [
+      "server: M29-T1 verifier, bun test 494 pass + typecheck exit 0 (.harness/evidence/M29-T1-verifier.log); mobile: M29-T3 verifier (last mobile task), bun test 691 pass + typecheck exit 0 (.harness/evidence/M29-T3-verifier.log)"
+     ]
     }
    ],
    "tasks": [
@@ -16672,13 +16676,40 @@
       "reason_code": "ORDINARY_IMPLEMENTATION",
       "detail": "persisted message field plus stop/resume/error lifecycle in the conversation session; ordinary app implementation"
      },
-     "attempts": []
+     "attempts": [
+      {
+       "attempt": 3,
+       "tier": "Mid",
+       "model": "sonnet",
+       "result": "BLOCKED",
+       "verifier": null,
+       "evidence": null,
+       "note": "implementation done, focused 6/6 pass, typecheck exit 0, but mobile bun test 689 pass / 2 fail: conversationSession.test.ts saved-reply key allow-lists (web ~822, deep research AC3.1 ~1010) lacked the two new keys and that file was not in Files Allowed To Change - a packet gap, not a coding failure"
+      },
+      {
+       "attempt": 4,
+       "tier": "Top",
+       "model": "opus",
+       "result": "PASS",
+       "verifier": "PASS",
+       "evidence": ".harness/evidence/M29-T3-verifier.log",
+       "note": "Escalated: tier (ladder does not repeat Mid). Packet amended to allow only adding \"eval_count\" and \"reply_seconds\" to those two allow-lists; worker checked attempt-3 code and made that edit only. Verifier re-ran: focused 6 pass, mobile 691 pass, typecheck exit 0; files within allowed; conversationSession.test.ts diff is the two keys only; tests weakened NO; each M29-AC3 clause has a named test in replyTokenCountSaved.test.ts"
+      }
+     ]
     }
    ],
    "reviews": [],
    "findings": [],
-   "validation": [],
-   "follow_ups": [],
+   "validation": [
+    "cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test && bun run typecheck && cd ../mobile && bun test && bun run typecheck - reviewer runs once; focused: server/src/http/replyTokenCount.test.ts, mobile/src/ui/replyTokenCounter.test.ts, mobile/src/chat/replyTokenCounterSession.test.ts, mobile/src/chat/replyTokenCountSaved.test.ts"
+   ],
+   "follow_ups": [
+    "Phone estimate is ceil((thinking chars + content chars)/4) while streaming (M29-T2 choice; FR60 only requires it rises).",
+    "mobile/src/app/chat.tsx wiring (startedAt at send, line render, one-second ticker) is covered by typecheck only; bun tests cannot import .tsx. M33 live proof will exercise it on the iPhone.",
+    "Existing behaviour unchanged: a local abort with no done event persists status \"complete\" (not \"stopped\") and saves the estimate as its count.",
+    "A deep research model call cut off before its final chunk adds nothing to the summed eval_count (existing behaviour in research.ts sendAttempt).",
+    "State file 939 lines at pickup: nothing archivable (all settled milestones except M5a, the most recently settled, already archived)."
+   ],
    "complexity_signals": [
     "SUBSYSTEMS_GT_3"
    ],
