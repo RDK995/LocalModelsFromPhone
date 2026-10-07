@@ -770,7 +770,8 @@ cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test && bun run typec
 
 ### Review
 
-Pending.
+Cycle 1: report `.harness/reviews/M29-cycle1.md` (CHANGES REQUIRED, SUBSTANTIVE: 0 BLOCKER, 1 IMPORTANT, 1 OPTIONAL; M29-AC3 FAIL on the stop clause; reviewer evidence `.harness/evidence/M29-review.log`). Pre-correction: 638fcc8b32617b6ab0ff62949bc82ae837a9f2f7
+Corrections: in progress.
 
 ### Review Cycles
 
