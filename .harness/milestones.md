@@ -781,7 +781,7 @@ No review ran. Owner sign-off 2026-10-07: "Just accept this as sign off this is 
 
 ## M34 — A timing-study command measures one candidate model on the Mac and writes its raw figures
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -805,7 +805,13 @@ C7, C9, C11
 
 ### Baseline
 
+3e92285b081baee79c33f86ebc1a3f1562a8f7ec on m34-timing-study-command
+
 ### Evidence
+
+- Pickup check 2026-10-07: 5 criteria; real entry point the study command (CLI); one complexity signal IMPLEMENTATION_PLUS_LIVE_PROOF, seam already taken at generation (the full study is M35), so no further split.
+- Plan: M34-T1 (Mid, sonnet, ORDINARY_IMPLEMENTATION) forgiving applier `server/src/edits/forgivingApplier.ts` -> AC3 first half; M34-T2 (Mid, sonnet, ORDINARY_IMPLEMENTATION) `server/scripts/timing-study.ts` + `fake-ollama.ts`, measurements (1)-(3), raw files, restore of the previously resident model -> AC1; M34-T3 measurement (4) -> AC2; M34-T4 20 stored edits + measurement (5) -> AC3 second half; M34-T5 live smoke -> AC4 (only when Ollama and the app are idle); AC5 by the verifiers and the reviewer.
+- M34-T1 (Mid, sonnet, ORDINARY_IMPLEMENTATION) attempt 3 PASS; verifier PASS, no discrepancies - `server/src/edits/forgivingApplier.ts` + `.test.ts` (12 tests: exact, duplicate ambiguous, indentation and internal-whitespace tolerant with re-indent, near above the stated 0.9 threshold, raised threshold no_match, tied near ambiguous, no_match, empty_search, CRLF, trailing newline; every rejection leaves content unchanged); verifier re-ran `cd server && bun test src/edits && bun run typecheck` exit 0 (12 pass) - .harness/evidence/M34-T1-verifier.log, .harness/evidence/M34-T1-worker.log. -> M34-AC3 first sentence (the reviewer confirms).
 
 ### Validation
 

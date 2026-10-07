@@ -17446,10 +17446,10 @@
       "architecture": "C7, C9, C11",
       "requirements": [],
       "traces": "FR62 (measurements (1)-(5) and the forgiving applier), FR68 (forgiving search/replace applier), AC44 (tool part)",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "3e92285b081baee79c33f86ebc1a3f1562a8f7ec on m34-timing-study-command",
       "as_built": null,
       "criteria": [
         {
@@ -17483,7 +17483,52 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M34-T1",
+          "title": "Forgiving search/replace applier module + unit tests",
+          "scope": [
+            "M34-AC3"
+          ],
+          "packet": ".harness/tasks/M34-T1.md",
+          "artifact": ".harness/tasks/M34-T1.md",
+          "after": [],
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new pure module with whitespace/similarity matching and re-indentation; clear unit-test oracle but design choices inside"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M34-T1-verifier.log",
+              "note": "server/src/edits/forgivingApplier.ts: exact -> whitespace-normalised -> near (1 - levenshtein/maxLen) tiers, DEFAULT_SIMILARITY_THRESHOLD 0.9, ambiguous/no_match/empty_search rejections return input unchanged, re-indent on whitespace/near, CRLF and trailing newline kept; 12 unit tests; verifier re-ran bun test src/edits 12 pass + typecheck exit 0; files allowed; tests weakened NO. Worker notes: mixed line endings treated as CRLF; exact tier does not re-indent."
+            }
+          ]
+        },
+        {
+          "id": "M34-T2",
+          "title": "Timing-study command + scripted fake Ollama: measurements (1)-(3), raw responses, restore",
+          "scope": [
+            "M34-AC1"
+          ],
+          "packet": ".harness/tasks/M34-T2.md",
+          "artifact": ".harness/tasks/M34-T2.md",
+          "after": [],
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new Mac-only script and test-only fake HTTP server; load/unload ordering fully exercised by the fake"
+          },
+          "attempts": []
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
@@ -17492,7 +17537,7 @@
         "IMPLEMENTATION_PLUS_LIVE_PROOF"
       ],
       "ordering_decision": "Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and current_milestone was null, so the new milestones run in order M34 ... M52. FR62 says the timing study comes first and nothing else in FR63-FR77 is built until the owner's (a)-(c) choices are recorded, so M34-M35 are the study and every later milestone is gated on M35. After the gate, ordered by integration risk: projects and both starter kits first (M36-M37; the Python toolchain is not installed and cucumber-js under Bun is unchecked), then the server job pipeline as a walking skeleton through the API with a scripted fake Ollama (questions/scenarios M38, red gate M39, tasks to ready for sign-off M40, sign-off and record M41), then deepening it (queue and restarts M42, worker guards M43, allow-list and packages M44, failing tasks M45, chat waits M46, pinned model M47), then the phone screens (M48-M50), then the live Mac run (M51) and the live iPhone proof (M52), which need everything before them.",
-      "plan": null,
+      "plan": "Pickup check 2026-10-07: 5 criteria; real entry point the study command (CLI); one complexity signal IMPLEMENTATION_PLUS_LIVE_PROOF, seam already taken at generation (full study is M35), no further split. Tasks: T1 forgiving applier (AC3 first half), T2 study command + fake Ollama, measurements (1)-(3) + restore (AC1), T3 measurement (4) (AC2), T4 20 edit fixtures + measurement (5) (AC3 second half), T5 live smoke (AC4, only if Ollama/app idle); AC5 by the verifiers and the reviewer.",
       "planning_notes": [
         "Shape/size check 2026-10-07 (generation): 5 criteria; real entry point the study command itself, run against a scripted fake Ollama in tests and against the live Ollama in AC4. One signal IMPLEMENTATION_PLUS_LIVE_PROOF: the long live study is split off to M35, leaving a short smoke here. Reconnaissance: `ollama --version` 0.32.14; installed candidates qwen3.8:27b, qwen3.6:27b, qwen3-coder:30b, qwen3.5:35b-a3b (M33 evidence); `server/scripts/ac29-live-run.ts` + `.test.ts` is the precedent for a live Mac script with tests; `server/scripts/probe-format-think.ts` already probes `format` + `think`. Ollama ignores `format` on MLX (Constraints), so the default-engine tag is required. Where the applier module lives is part of the job-component placement (see M36 Follow-ups); keep it importable by the server.",
         "The study loads and unloads models directly on the live Ollama, outside the server's one-model-resident bookkeeping: run the smoke only when no reply is in progress and the owner is not using the app, and restore the previously resident model afterwards."
