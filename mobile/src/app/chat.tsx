@@ -20,7 +20,7 @@
  * thinking" toggle (`thinkingToggleLabel`/`toggleExpanded`), tracked per
  * message id in `expandedKeys`.
  *
- * The header keeps its own static "Chat" title (not the conversation's
+ * The header keeps its own static mode-name title (Ken-GPT / Ken Code) (not the conversation's
  * title): this is a judgment call (M3-T2's packet leaves it open), kept to
  * minimize churn in the runtime-smoke text assertions that already look for
  * "Chat".
@@ -72,6 +72,7 @@ import { codingSendGate } from "@/ui/codingSendGate";
 import { leavesChatForOtherMode } from "@/ui/modeSwitchTap";
 import { useAppMode } from "@/ui/useAppMode";
 import { useLook } from "@/ui/useLook";
+import { BrandHeaderTitle } from "@/ui/BrandHeaderTitle";
 import { contextFigureColor, contextFigureForConversation } from "@/ui/contextFigure";
 import type { Look } from "@/ui/look";
 import type { AppMode } from "@/ui/appMode";
@@ -372,7 +373,7 @@ export default function ChatScreen() {
         keyboardVerticalOffset={0}
       >
         <View style={styles.header}>
-          <Text style={styles.headerTitle}>Chat</Text>
+          <BrandHeaderTitle screen="chat" mode={mode} />
           <View style={styles.headerLinks}>
             <TouchableOpacity onPress={() => router.push("/conversations")}>
               <Text style={styles.settingsButton}>Conversations</Text>

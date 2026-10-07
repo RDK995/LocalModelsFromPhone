@@ -46,26 +46,26 @@ function fake(s: StateResponse | Error) {
 describe("loadListBanner", () => {
   it("coding + resident coding model names it", async () => {
     const f = fake(state([m("coder", { coding: true })], "coder"));
-    expect(await loadListBanner(f.client, "coding")).toBe("CODING MODE · coder");
+    expect(await loadListBanner(f.client, "coding")).toBe("KEN CODE · coder");
   });
 
   it("coding + nothing resident says no coding model loaded", async () => {
     const f = fake(state([m("coder", { coding: true })], null));
     expect(await loadListBanner(f.client, "coding")).toBe(
-      "CODING MODE · no coding model loaded"
+      "KEN CODE · no coding model loaded"
     );
   });
 
   it("coding + resident non-coding model says no coding model loaded", async () => {
     const f = fake(state([m("chatty"), m("coder", { coding: true })], "chatty"));
     expect(await loadListBanner(f.client, "coding")).toBe(
-      "CODING MODE · no coding model loaded"
+      "KEN CODE · no coding model loaded"
     );
   });
 
   it("coding + getState throws shows the bare banner", async () => {
     const f = fake(new Error("offline"));
-    expect(await loadListBanner(f.client, "coding")).toBe("CODING MODE");
+    expect(await loadListBanner(f.client, "coding")).toBe("KEN CODE");
   });
 
   it("chat mode: no banner and no state fetch", async () => {

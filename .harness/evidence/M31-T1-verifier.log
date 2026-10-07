@@ -1,0 +1,130 @@
+==================================================
+Task: M31-T1 — Ken-GPT / Ken Code names and logos inside the app
+Verifier: Claude Haiku 4.5
+Date: 2026-10-07
+==================================================
+
+COMMAND RUN:
+cd /Users/ryankenny/Projects/CodingHarnessv2/mobile && bun test src/ui && bun test && bun run typecheck
+
+EXIT STATUS: 0
+
+OUTPUT:
+bun test v1.4.0 (1381054db)
+
+ 475 pass
+ 0 fail
+ 13054 expect() calls
+Ran 475 tests across 34 files. [176.00ms]
+bun test v1.4.0 (1381054db)
+
+ 730 pass
+ 0 fail
+ 13740 expect() calls
+Ran 730 tests across 58 files. [2.80s]
+$ tsc --noEmit
+
+END OF OUTPUT
+
+==================================================
+
+==================================================
+VERIFICATION RESULTS
+==================================================
+
+1. VALIDATION COMMAND: PASSED
+   - bun test src/ui: 475 tests passed
+   - bun test: 730 tests passed (all)
+   - bun run typecheck: 0 errors
+   - Exit status: 0
+
+2. FILES CHANGED (excluding .harness/, reports/, research_notes/, T2 files):
+   - mobile/src/ui/brandLogo.ts (new, allowed)
+   - mobile/src/ui/brandLogo.test.ts (new, allowed)
+   - mobile/src/ui/BrandLogoView.tsx (new, allowed as BrandLogo.tsx, renamed due to case-insensitive filesystem collision)
+   - mobile/src/ui/BrandHeaderTitle.tsx (new, allowed)
+   - mobile/src/ui/useAppMode.tsx (modified, allowed)
+   - mobile/src/ui/modeSwitchTap.ts (modified, allowed)
+   - mobile/src/ui/codingListMarks.ts (modified, allowed)
+   - mobile/src/ui/codingListMarks.test.ts (modified, allowed)
+   - mobile/src/app/_layout.tsx (modified, allowed)
+   - mobile/src/app/conversations.tsx (modified, allowed)
+   - mobile/src/app/chat.tsx (modified, allowed)
+   
+   All files are within T1's allowed list.
+
+3. TESTS NOT WEAKENED:
+   - codingListMarks.test.ts: assertions updated in place ("CODING MODE" → "KEN CODE")
+     * "CODING MODE · coder" → "KEN CODE · coder" ✓
+     * "CODING MODE · no coding model loaded" → "KEN CODE · no coding model loaded" ✓
+     * "CODING MODE" → "KEN CODE" ✓
+   - No test functions deleted
+   - No assertions deleted
+   - No skip/xfail/ignore markers added
+
+4. DIRECTION D SPEC VERIFICATION (M31-AC2):
+   Ken-GPT (chat) geometry in brandLogo.ts:
+   - background: "#0F766E" (teal) ✓
+   - edge: null ✓
+   - rx: 28 ✓
+   - stroke: "#FFFFFF" (white) ✓
+   - strokeWidth: 13 ✓
+   - segments: (38,30)-(38,90), (84,30)-(48,60), (48,60)-(84,90) ✓
+   - Joined: distance from (48,60) to stem line x=38 is 10 <= strokeWidth 13 ✓
+   
+   Ken Code (coding) geometry in brandLogo.ts:
+   - background: "#12201F" (dark teal) ✓
+   - edge: { color: "#1F3533", width: 2 } ✓
+   - rx: 27 ✓
+   - stroke: "#5EEAD4" (cyan) ✓
+   - strokeWidth: 13 ✓
+   - segments: (34,30)-(34,90), (88,30)-(60,60), (60,60)-(88,90) ✓
+   - Apart: distance from (60,60) to stem line x=34 is 26 > strokeWidth 13 ✓
+
+5. BRANDLOGOVIEW.TSX IMPORTS:
+   - react ✓
+   - react-native ✓
+   - ./brandLogo ✓
+   - @/ui/appMode (type import for AppMode type, allowed by test line 155) ✓
+   - No fetch, Image, uri, or http ✓
+
+6. HEADER LOGO VERIFICATION (M31-AC2):
+   - models screen: _layout.tsx has headerTitle: () => <BrandHeaderTitle screen="models" mode={mode} /> ✓
+   - conversations screen: conversations.tsx uses <BrandHeaderTitle screen="conversations" mode={mode} /> ✓
+   - chat screen: chat.tsx uses <BrandHeaderTitle screen="chat" mode={mode} /> ✓
+   - BrandHeaderTitle renders <BrandLogo mode={mode} size={22} /> ✓
+
+==================================================
+ACCEPTANCE CRITERIA EXERCISED
+==================================================
+
+M31-AC1: Mode switch and screen titles
+- Test: brandLogo.test.ts line 124-129: "the switch is Ken-GPT | Ken Code with a logo on each side"
+  Verifies: useAppMode.tsx has modeName() labels and BrandLogo on each side
+- Test: brandLogo.test.ts line 131-142: "no old mode names remain in source"
+  Verifies: No "Chat | Coding", "CODING MODE" in mobile/src
+- Test: brandLogo.test.ts line 109-120: "names and titles"
+  Verifies: modeName("chat") = "Ken-GPT", modeName("coding") = "Ken Code"
+- Test: codingListMarks.test.ts lines 49-70: banner tests
+  Verifies: "KEN CODE · <model>", "KEN CODE · no coding model loaded", "KEN CODE"
+
+M31-AC2: Logo geometry and appearance
+- Test: brandLogo.test.ts line 36-49: "Ken-GPT is a white joined chevron K on a #0F766E rounded square"
+  Verifies: Direction D spec for Ken-GPT
+- Test: brandLogo.test.ts line 51-64: 'Ken Code is "|<" in #5EEAD4 on #12201F with a #1F3533 edge'
+  Verifies: Direction D spec for Ken Code
+- Test: brandLogo.test.ts line 66-75: "Ken-GPT stem and chevron vertex are joined; Ken Code's are apart"
+  Verifies: Logo joining property
+- Test: brandLogo.test.ts line 144-149: "models, conversations and chat show the current mode's logo"
+  Verifies: All three screens render BrandHeaderTitle
+- Test: brandLogo.test.ts line 151-158: "BrandLogo imports only react, react-native and ./brandLogo, with no network"
+  Verifies: No network requests or external image URIs
+- Test: brandLogo.test.ts line 160-166: "no svg or font dependency, and no font files"
+  Verifies: No react-native-svg or expo-font dependency, no font files
+
+M31-AC4: Tests updated in place and all tests pass
+- All 730 tests pass (including updated codingListMarks.test.ts)
+- Typecheck exits 0
+- Tests renamed in place, not deleted
+
+==================================================

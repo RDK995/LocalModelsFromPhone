@@ -1,5 +1,5 @@
 /**
- * FR54/FR55: what tapping a side of the Chat | Coding switch does. A tap names
+ * FR54/FR55: what tapping a side of the Ken-GPT | Ken Code switch does. A tap names
  * the mode the owner asked for; it flips nothing when the app is already in it.
  * A flip never navigates (amended FR55): the app stays on the models screen
  * showing the entered mode, and a flip-back cancelled at FR6's warning stays

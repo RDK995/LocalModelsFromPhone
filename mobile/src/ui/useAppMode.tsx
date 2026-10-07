@@ -1,5 +1,5 @@
 /**
- * App-wide mode hook plus the single Chat | Coding switch. One module-level
+ * App-wide mode hook plus the single Ken-GPT | Ken Code switch. One module-level
  * controller over the same AsyncStorage backend the conversation store uses,
  * so any screen can read the mode. Flipping goes through the FR52 restore flow (modeFlipRestore).
  */
@@ -24,6 +24,8 @@ import { createModeFlipRestore } from "@/ui/modeFlipRestore";
 import type { FlipOutcome } from "@/ui/modeFlipRestore";
 import { tapModeSwitch } from "@/ui/modeSwitchTap";
 import { lookFor } from "@/ui/look";
+import { BrandLogo } from "@/ui/BrandLogoView";
+import { modeName } from "@/ui/brandLogo";
 
 export const appModeController = createAppModeController(
   createAppModeStore(asyncStoragePort)
@@ -114,8 +116,8 @@ export function ModeSwitch({
   }, [router, onFlipped]);
 
   const options: { value: AppMode; label: string }[] = [
-    { value: "chat", label: "Chat" },
-    { value: "coding", label: "Coding" },
+    { value: "chat", label: modeName("chat") },
+    { value: "coding", label: modeName("coding") },
   ];
 
   return (
@@ -136,6 +138,7 @@ export function ModeSwitch({
             accessibilityRole="button"
             accessibilityState={{ selected }}
           >
+            <BrandLogo mode={option.value} size={16} />
             <Text
               style={[
                 styles.label,
@@ -161,6 +164,12 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     overflow: "hidden",
   },
-  segment: { flex: 1, paddingVertical: 8, alignItems: "center" },
-  label: { fontSize: 14, fontWeight: "600" },
+  segment: {
+    flex: 1,
+    paddingVertical: 8,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  label: { fontSize: 14, fontWeight: "600", marginLeft: 6 },
 });

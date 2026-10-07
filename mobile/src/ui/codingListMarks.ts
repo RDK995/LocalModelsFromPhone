@@ -30,11 +30,11 @@ export function bannerFor(
   state: Pick<StateResponse, "models" | "resident"> | null
 ): string | null {
   if (mode !== "coding") return null;
-  if (state === null) return "CODING MODE";
+  if (state === null) return "KEN CODE";
   if (codingSendGate(state, "coding").canSend && state.resident) {
-    return `CODING MODE · ${state.resident.name}`;
+    return `KEN CODE · ${state.resident.name}`;
   }
-  return "CODING MODE · no coding model loaded";
+  return "KEN CODE · no coding model loaded";
 }
 
 /** Fetches state (coding mode only) and builds the banner; a failure gives the bare banner. */

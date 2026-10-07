@@ -20,6 +20,7 @@ import {
 import { useFocusEffect, useRouter } from "expo-router";
 import { useAppMode } from "@/ui/useAppMode";
 import { useLook } from "@/ui/useLook";
+import { BrandHeaderTitle } from "@/ui/BrandHeaderTitle";
 import { createConversationStore } from "@/store/conversationStore";
 import { asyncStoragePort } from "@/store/asyncStorage";
 import { getToken } from "@/api/secureStoreToken";
@@ -61,7 +62,7 @@ export default function ConversationsScreen() {
             mode
           );
         } catch {
-          nextBanner = "CODING MODE";
+          nextBanner = "KEN CODE";
         }
         setBanner(nextBanner);
       } else {
@@ -122,7 +123,7 @@ export default function ConversationsScreen() {
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: look.background }]}>
       <View style={[styles.header, { borderBottomColor: look.divider }]}>
-        <Text style={[styles.headerTitle, font, { color: look.text }]}>Conversations</Text>
+        <BrandHeaderTitle screen="conversations" mode={mode} />
         <View style={styles.headerLinks}>
           <TouchableOpacity onPress={() => router.push("/models")}>
             <Text style={[styles.headerLink, font, { color: look.accent }]}>Models</Text>
