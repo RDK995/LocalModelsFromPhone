@@ -1,10 +1,10 @@
 /**
- * M34 timing-study command (FR62 measurements 1-3). Talks to Ollama's HTTP API for ONE model tag,
+ * M34 timing-study command (FR62 measurements 1-4). Talks to Ollama's HTTP API for ONE model tag,
  * writes every raw request+response and a summary under an evidence folder, and restores the models
  * that were resident before it started.
  *
  * Usage (from server/):
- *   bun run scripts/timing-study.ts --model <tag> --out-dir <folder> [--ollama http://127.0.0.1:11434] [--measure 1,2,3]
+ *   bun run scripts/timing-study.ts --model <tag> --out-dir <folder> [--ollama http://127.0.0.1:11434] [--measure 1,2,3,4]
  * Exit: 0 every requested measurement ran (a failed individual call is recorded, not fatal),
  *       1 a measurement itself threw (recorded in summary.errors), 2 tool error (bad args, MLX tag, Ollama unreachable).
  *
@@ -21,6 +21,9 @@
  *            null when the duration is 0 or missing.
  *   2 cache  one ~16K prefix + suffix A, then the same prefix + suffix B, model warm; both calls' prompt_eval_count/duration/wall.
  *   3 load   unload, one small cold call: load_duration (ms) and the model's /api/ps entry (size, size_vram, context_length).
+ *   4 decisions  100 worker-style decisions with `format: DECISION_SCHEMA` (num_predict DECISION_NUM_PREDICT); each reply is classified by
+ *            classifyDecision as valid / invalid (no parse or fails the schema) / empty / thinking_leaked (<think> text in the content
+ *            or a non-empty `thinking` field although think is false). A failed HTTP call counts as invalid, its error is the reason.
  * Restore: /api/ps is recorded first; at the end any previously resident model that is gone (or at another context length)
  *   is reloaded with its previous num_ctx, and the study model is unloaded unless it was resident at the start.
  */
@@ -41,6 +44,8 @@ export interface StudyOptions {
   outDir: string;
   ollamaUrl: string;
   measures: number[];
+  /** Number of decisions in measurement 4; tests only, the study always uses 100. */
+  decisionCount?: number;
   log?: (s: string) => void;
 }
 
@@ -83,8 +88,92 @@ export interface StudySummary {
     ratio_wall_ms: number | null;
   };
   load?: { load_duration_ms: number | null; call: CallFigures; ps: PsEntry | null };
+  decisions?: DecisionFigures;
   errors: string[];
   restore: { before: ResidentModel[]; after: ResidentModel[]; restored: boolean; detail: string };
+}
+
+export type DecisionClass = "valid" | "invalid" | "empty" | "thinking_leaked";
+export interface DecisionFigures {
+  requested: number;
+  valid: number;
+  invalid: number;
+  empty: number;
+  thinking_leaked: number;
+  per_call: { index: number; class: DecisionClass; reason?: string; wall_ms: number }[];
+}
+
+const DECISION_COUNT = 100;
+const DECISION_NUM_PREDICT = 256;
+const DECISION_ACTIONS = ["read_file", "search", "edit", "run_check", "finish"] as const;
+/** The worker's one action per turn (FR68): a fixed set, each with the fields it needs. */
+export const DECISION_SCHEMA = {
+  type: "object",
+  properties: {
+    action: { type: "string", enum: [...DECISION_ACTIONS] },
+    path: { type: "string" },
+    start_line: { type: "integer" },
+    end_line: { type: "integer" },
+    query: { type: "string" },
+    search: { type: "string" },
+    replace: { type: "string" },
+    check: { type: "string" },
+    summary: { type: "string" },
+  },
+  required: ["action"],
+} as const;
+const REQUIRED_FIELDS: Record<string, { name: string; type: "string" | "integer" }[]> = {
+  read_file: [
+    { name: "path", type: "string" },
+    { name: "start_line", type: "integer" },
+    { name: "end_line", type: "integer" },
+  ],
+  search: [{ name: "query", type: "string" }],
+  edit: [
+    { name: "path", type: "string" },
+    { name: "search", type: "string" },
+    { name: "replace", type: "string" },
+  ],
+  run_check: [{ name: "check", type: "string" }],
+  finish: [{ name: "summary", type: "string" }],
+};
+
+/** Why `v` fails DECISION_SCHEMA plus the per-action required fields, or null when it conforms. */
+function schemaProblem(v: unknown): string | null {
+  if (typeof v !== "object" || v === null || Array.isArray(v)) return "not a JSON object";
+  const o = v as Record<string, unknown>;
+  const action = o.action;
+  if (typeof action !== "string" || !(DECISION_ACTIONS as readonly string[]).includes(action)) return `unknown action ${JSON.stringify(action)}`;
+  for (const f of REQUIRED_FIELDS[action]!) {
+    const x = o[f.name];
+    if (f.type === "string" ? typeof x !== "string" : !Number.isInteger(x)) return `${action}: field ${f.name} missing or not a ${f.type}`;
+  }
+  for (const [k, def] of Object.entries(DECISION_SCHEMA.properties)) {
+    const x = o[k];
+    if (x === undefined) continue;
+    if (def.type === "string" ? typeof x !== "string" : !Number.isInteger(x)) return `field ${k} is not a ${def.type}`;
+  }
+  return null;
+}
+
+function classifyDetail(m: { content?: string; thinking?: string }): { cls: DecisionClass; reason?: string } {
+  const content = m.content ?? "";
+  if (typeof m.thinking === "string" && m.thinking.trim() !== "") return { cls: "thinking_leaked", reason: "non-empty thinking field" };
+  if (/<\/?think>/i.test(content)) return { cls: "thinking_leaked", reason: "think tag in content" };
+  if (content.trim() === "") return { cls: "empty" };
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(content);
+  } catch {
+    return { cls: "invalid", reason: "does not parse as JSON" };
+  }
+  const problem = schemaProblem(parsed);
+  return problem ? { cls: "invalid", reason: problem } : { cls: "valid" };
+}
+
+/** Classifies one /api/chat reply message for measurement 4. */
+export function classifyDecision(message: { content?: string; thinking?: string }): DecisionClass {
+  return classifyDetail(message).cls;
 }
 
 interface HttpResult {
@@ -212,6 +301,47 @@ class Study {
     if (r.status !== 200) figures.error = `HTTP ${r.status}: ${JSON.stringify(r.response).slice(0, 200)}`;
     return figures;
   }
+
+  /** One worker-style decision call with a `format` schema; a failed HTTP call is invalid with the error as reason. */
+  async decide(label: string, prompt: string): Promise<{ cls: DecisionClass; reason?: string; wall_ms: number }> {
+    const request = {
+      model: this.opts.model,
+      messages: [{ role: "user", content: prompt }],
+      stream: false,
+      think: false,
+      keep_alive: -1,
+      format: DECISION_SCHEMA,
+      options: { num_ctx: STUDY_NUM_CTX, num_predict: DECISION_NUM_PREDICT, temperature: 0 },
+    };
+    const r = await this.http(label, "POST", "/api/chat", request);
+    if (r.status !== 200) return { cls: "invalid", reason: `HTTP ${r.status}: ${JSON.stringify(r.response).slice(0, 200)}`, wall_ms: r.wall_ms };
+    const { cls, reason } = classifyDetail(r.response?.message ?? {});
+    return { cls, reason, wall_ms: r.wall_ms };
+  }
+}
+
+const SCENARIOS: { task: string; file: string; code: string }[] = [
+  { task: "Fix the off-by-one in the loop", file: "src/loop.ts", code: "for (let i = 0; i <= items.length; i++) total += items[i];" },
+  { task: "Rename the function parse to parseConfig", file: "src/config.ts", code: "export function parse(text: string) { return JSON.parse(text); }" },
+  { task: "Find where the retry limit is defined", file: "src/net.ts", code: "const attempts = 3;\nasync function get(url) { /* retries */ }" },
+  { task: "Add a null check before reading the name", file: "src/user.ts", code: "function label(u) { return u.name.toUpperCase(); }" },
+  { task: "Run the unit tests for the parser", file: "src/parser.ts", code: "export const parse = (s: string) => s.split(',');" },
+  { task: "Make the timeout 5000 ms instead of 1000", file: "src/timeout.ts", code: "export const TIMEOUT_MS = 1000;" },
+  { task: "Check which files import the logger", file: "src/logger.ts", code: "export const log = (m: string) => console.log(m);" },
+  { task: "Report that the work is finished", file: "src/done.ts", code: "export const done = true;" },
+  { task: "Read the first 40 lines of the router", file: "src/router.ts", code: "export function route(path: string) { return handlers[path]; }" },
+  { task: "Replace the deprecated call with fetchJson", file: "src/api.ts", code: "const data = await legacyFetch(url);" },
+];
+
+/** Deterministic, varied worker-style prompt number `i`. */
+function decisionPrompt(i: number): string {
+  const sc = SCENARIOS[i % SCENARIOS.length]!;
+  const variant = Math.floor(i / SCENARIOS.length);
+  return (
+    `You are a coding worker. Task ${i + 1}: ${sc.task} (variant ${variant}).\n` +
+    `File ${sc.file} (line ${variant + 1} onward):\n${sc.code}\n` +
+    `Reply with exactly one action as JSON: one of read_file, search, edit, run_check, finish, with its fields.`
+  );
 }
 
 const SIZES: { label: string; tokens: number }[] = [
@@ -260,8 +390,20 @@ const measureLoad: Measurement = async (s) => {
   };
 };
 
-/** A measurement is one function added here (M34-T3/T4 add 4 and 5). */
-const MEASUREMENTS: Record<number, Measurement> = { 1: measureSpeed, 2: measureCache, 3: measureLoad };
+/** FR62 (4): JSON decision validity over worker-style decisions. */
+const measureDecisions: Measurement = async (s) => {
+  const requested = s.opts.decisionCount ?? DECISION_COUNT;
+  const d: DecisionFigures = { requested, valid: 0, invalid: 0, empty: 0, thinking_leaked: 0, per_call: [] };
+  s.summary.decisions = d;
+  for (let index = 0; index < requested; index++) {
+    const r = await s.decide(`decision-${String(index).padStart(3, "0")}`, decisionPrompt(index));
+    d[r.cls] += 1;
+    d.per_call.push({ index, class: r.cls, ...(r.reason ? { reason: r.reason } : {}), wall_ms: r.wall_ms });
+  }
+};
+
+/** A measurement is one function added here (M34-T4 adds 5). */
+const MEASUREMENTS: Record<number, Measurement> = { 1: measureSpeed, 2: measureCache, 3: measureLoad, 4: measureDecisions };
 
 async function restore(s: Study, before: ResidentModel[]): Promise<void> {
   const r = s.summary.restore;
@@ -331,8 +473,8 @@ function parseArgs(argv: string[]): StudyOptions {
   };
   const model = get("--model");
   const outDir = get("--out-dir");
-  if (!model || !outDir) throw new ToolError("usage: timing-study.ts --model <tag> --out-dir <folder> [--ollama <url>] [--measure 1,2,3]");
-  const measures = (get("--measure") ?? "1,2,3").split(",").map((x) => Number(x.trim()));
+  if (!model || !outDir) throw new ToolError("usage: timing-study.ts --model <tag> --out-dir <folder> [--ollama <url>] [--measure 1,2,3,4]");
+  const measures = (get("--measure") ?? "1,2,3,4").split(",").map((x) => Number(x.trim()));
   if (measures.some((n) => !Number.isInteger(n))) throw new ToolError("--measure must be a comma-separated list of numbers");
   return { model, outDir, ollamaUrl: (get("--ollama") ?? "http://127.0.0.1:11434").replace(/\/$/, ""), measures, log: (m) => console.log(m) };
 }

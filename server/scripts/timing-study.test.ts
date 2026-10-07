@@ -3,7 +3,7 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { startFakeOllama, type FakeOllama } from "./fake-ollama";
-import { runStudy, STUDY_NUM_CTX, ToolError } from "./timing-study";
+import { classifyDecision, DECISION_SCHEMA, runStudy, STUDY_NUM_CTX, ToolError } from "./timing-study";
 
 const MODEL = "qwen3:30b";
 let fake: FakeOllama;
@@ -154,6 +154,86 @@ describe("restore", () => {
     });
     expect(s.errors.length).toBe(1);
     expect(s.restore.restored).toBe(true);
+  });
+});
+
+const VALID = JSON.stringify({ action: "read_file", path: "src/a.ts", start_line: 1, end_line: 20 });
+
+describe("classifyDecision", () => {
+  test("valid for each action shape", () => {
+    const ok = [
+      VALID,
+      { action: "search", query: "foo" },
+      { action: "edit", path: "a.ts", search: "x", replace: "y" },
+      { action: "run_check", check: "test" },
+      { action: "finish", summary: "done" },
+    ];
+    for (const a of ok) expect(classifyDecision({ content: typeof a === "string" ? a : JSON.stringify(a) })).toBe("valid");
+  });
+  test("invalid: unparseable, unknown action, missing or wrong-typed field, non-object", () => {
+    for (const c of ["not json", '{"action":"dance"}', '{"action":"search"}', '{"action":"search","query":5}', "[1]", "42", "{}"]) {
+      expect(classifyDecision({ content: c })).toBe("invalid");
+    }
+  });
+  test("empty: missing, empty or whitespace-only content", () => {
+    for (const c of [undefined, "", "  \n\t"]) expect(classifyDecision({ content: c })).toBe("empty");
+  });
+  test("thinking_leaked: tags in content (any case) or a non-empty thinking field", () => {
+    expect(classifyDecision({ content: "<think>hmm</think>" + VALID })).toBe("thinking_leaked");
+    expect(classifyDecision({ content: "</THINK>" + VALID })).toBe("thinking_leaked");
+    expect(classifyDecision({ content: VALID, thinking: "let me see" })).toBe("thinking_leaked");
+    expect(classifyDecision({ content: "", thinking: "x" })).toBe("thinking_leaked");
+    expect(classifyDecision({ content: VALID, thinking: "" })).toBe("valid");
+  });
+});
+
+describe("measurement 4 (JSON decision validity)", () => {
+  test("100 decisions with a format schema, each reply counted in the right bucket", async () => {
+    fake.stop();
+    let i = 0;
+    fake = startFakeOllama({
+      chatReply: () => {
+        const k = i++ % 10;
+        if (k <= 4) return { message: { role: "assistant", content: VALID } };
+        if (k === 5) return { message: { role: "assistant", content: "{oops" } };
+        if (k === 6) return { message: { role: "assistant", content: '{"action":"dance"}' } };
+        if (k === 7) return { message: { role: "assistant", content: "" } };
+        if (k === 8) return { message: { role: "assistant", content: "<think>x</think>" + VALID } };
+        return { message: { role: "assistant", content: VALID, thinking: "reasoning" } };
+      },
+    });
+    const s = await run([4]);
+    expect(chats().length).toBe(100);
+    for (const c of chats()) {
+      expect(c.body.format).toEqual(DECISION_SCHEMA);
+      expect(c.body.think).toBe(false);
+      expect(c.body.model).toBe(MODEL);
+      expect(c.body.stream).toBe(false);
+      expect(c.body.keep_alive).toBe(-1);
+      expect(c.body.options.num_ctx).toBe(STUDY_NUM_CTX);
+    }
+    expect(new Set(chats().map((c) => c.body.messages[0].content)).size).toBeGreaterThan(50);
+    const d = s.decisions!;
+    expect(d.requested).toBe(100);
+    expect([d.valid, d.invalid, d.empty, d.thinking_leaked]).toEqual([50, 20, 10, 20]);
+    expect(d.valid + d.invalid + d.empty + d.thinking_leaked).toBe(100);
+    expect(d.per_call.length).toBe(100);
+    expect(d.per_call.map((p) => p.index)).toEqual(Array.from({ length: 100 }, (_, n) => n));
+    expect(d.per_call.every((p) => typeof p.wall_ms === "number")).toBe(true);
+    const raw = readdirSync(join(outDir, "raw")).filter((f) => f.includes("decision"));
+    expect(raw.length).toBe(100);
+    expect(s.errors).toEqual([]);
+  });
+
+  test("a failed HTTP call counts as invalid with the error recorded", async () => {
+    fake.stop();
+    let i = 0;
+    fake = startFakeOllama({ chatReply: () => (i++ === 0 ? { __status: 500 } : { message: { role: "assistant", content: VALID } }) });
+    const s = await run([4]);
+    const d = s.decisions!;
+    expect([d.valid, d.invalid]).toEqual([99, 1]);
+    expect(d.per_call[0]!.class).toBe("invalid");
+    expect(d.per_call[0]!.reason).toContain("HTTP 500");
   });
 });
 
