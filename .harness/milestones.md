@@ -781,7 +781,7 @@ No review ran. Owner sign-off 2026-10-07: "Just accept this as sign off this is 
 
 ## M34 — A timing-study command measures one candidate model on the Mac and writes its raw figures
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -795,13 +795,15 @@ C7, C9, C11
 
 ### As-Built
 
+.harness/as-built/M34.md — RECORDED - 63 of 63 files attributed; components C9, NEW-ForgivingApplier, C11; 2 edges; 1 claim mismatch (C7 claimed but unchanged per D-M34-1)
+
 ### Acceptance Criteria
 
-- [ ] **M34-AC1**: Tests against a scripted fake Ollama run the study command for one model and show it records measurements (1)-(3): prompts of roughly 4K, 16K and 32K tokens, each cold (after an unload) and warm, with prefill and decode speed computed from `prompt_eval_count`/`prompt_eval_duration` and `eval_count`/`eval_duration`; the same long prefix sent twice with a new suffix, recording both calls' `prompt_eval_count` and time; `load_duration` after an unload and the model's resident size from `/api/ps`. Every call uses the default (non-MLX) model tag, `think: false`, and its raw response is written under the given evidence folder.
-- [ ] **M34-AC2**: Tests against the fake Ollama show measurement (4): 100 worker-style decisions are requested with a `format` JSON schema and each reply is classified valid, invalid (does not parse or fails the schema), empty, or thinking-leaked (thinking text in the content or a non-empty `thinking` field with `think: false`); fake replies of each kind are counted in the right bucket and the totals add to 100.
-- [ ] **M34-AC3**: Unit tests of the forgiving search/replace applier (a module FR68's worker reuses): an exact match applies; a match differing only in whitespace or indentation applies; a near match above a stated similarity threshold applies; no match, or more than one equally good match, is rejected with a reason and leaves the file unchanged. Tests against the fake Ollama show measurement (5): the same 20 fixed small edits (stored with the tool, each with its before file and expected after file) are asked for as search/replace and as whole-file rewrites, and each result is scored applied-and-correct, applied-but-wrong or failed-to-apply.
-- [ ] **M34-AC4**: Live smoke on the Mac: the command runs all five measurements end to end against one installed candidate (e.g. `qwen3-coder:30b`) on the real Ollama 0.32.14, with raw outputs under `.harness/evidence/M34-smoke/` and a summary of the figures recorded in Evidence; it runs only when no reply is in progress and leaves the previously resident model resident again afterwards (or records that it could not).
-- [ ] **M34-AC5**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
+- [x] **M34-AC1**: Tests against a scripted fake Ollama run the study command for one model and show it records measurements (1)-(3): prompts of roughly 4K, 16K and 32K tokens, each cold (after an unload) and warm, with prefill and decode speed computed from `prompt_eval_count`/`prompt_eval_duration` and `eval_count`/`eval_duration`; the same long prefix sent twice with a new suffix, recording both calls' `prompt_eval_count` and time; `load_duration` after an unload and the model's resident size from `/api/ps`. Every call uses the default (non-MLX) model tag, `think: false`, and its raw response is written under the given evidence folder.
+- [x] **M34-AC2**: Tests against the fake Ollama show measurement (4): 100 worker-style decisions are requested with a `format` JSON schema and each reply is classified valid, invalid (does not parse or fails the schema), empty, or thinking-leaked (thinking text in the content or a non-empty `thinking` field with `think: false`); fake replies of each kind are counted in the right bucket and the totals add to 100.
+- [x] **M34-AC3**: Unit tests of the forgiving search/replace applier (a module FR68's worker reuses): an exact match applies; a match differing only in whitespace or indentation applies; a near match above a stated similarity threshold applies; no match, or more than one equally good match, is rejected with a reason and leaves the file unchanged. Tests against the fake Ollama show measurement (5): the same 20 fixed small edits (stored with the tool, each with its before file and expected after file) are asked for as search/replace and as whole-file rewrites, and each result is scored applied-and-correct, applied-but-wrong or failed-to-apply.
+- [x] **M34-AC4**: Live smoke on the Mac: the command runs all five measurements end to end against one installed candidate (e.g. `qwen3-coder:30b`) on the real Ollama 0.32.14, with raw outputs under `.harness/evidence/M34-smoke/` and a summary of the figures recorded in Evidence; it runs only when no reply is in progress and leaves the previously resident model resident again afterwards (or records that it could not).
+- [x] **M34-AC5**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
 
 ### Baseline
 
@@ -828,6 +830,8 @@ C7, C9, C11
 - `cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test && bun run typecheck && cd ../mobile && bun test && bun run typecheck` (runner: reviewer; diff `git diff 3e92285b081baee79c33f86ebc1a3f1562a8f7ec HEAD`)
 
 ### Review
+
+- Cycle 1: PASS — tier Mid, reviewer sonnet (MID_ROUTED_TASK_IN_DIFF), diff 3e92285..05c4fea, full milestone; M34-AC1..AC5 all PASS; findings 0 BLOCKER / 0 IMPORTANT / 0 OPTIONAL; no report written. Reviewer log: .harness/evidence/M34-review.log
 
 ### Review Cycles
 
