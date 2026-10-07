@@ -17537,6 +17537,135 @@
               "note": "server/scripts/timing-study.ts (runStudy + CLI, MEASUREMENTS map 1-3, STUDY_NUM_CTX 40960, think:false/stream:false/keep_alive:-1 on every chat, raw/<NNN>-<label>.json per call, summary.json, MLX tag refused exit 2, restore in finally), server/scripts/fake-ollama.ts (single-slot fake), 13 tests; verifier re-ran focused 13 pass + typecheck exit 0, full server 534 pass + typecheck exit 0, mobile 850 pass + typecheck exit 0; files allowed; tests weakened NO. Stated deviations: restore also when context_length differs; CLI exit 1 when a whole measurement throws; unload wait polls /api/ps 100 ms, 30 s deadline. Not explicitly confirmed by the verifier: warm call uses a different prompt of the same size (reviewer to check)."
             }
           ]
+        },
+        {
+          "id": "M34-T3",
+          "title": "Measurement (4): JSON decision validity over 100 decisions",
+          "scope": [
+            "M34-AC2"
+          ],
+          "packet": ".harness/tasks/M34-T3.md",
+          "artifact": ".harness/tasks/M34-T3.md",
+          "after": [
+            "M34-T2"
+          ],
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "one measurement added to the existing script; classification rules testable with the fake"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M34-T3-verifier.log",
+              "commit": "aee08f3",
+              "note": "MEASUREMENTS[4]: 100 deterministic prompts (10 scenarios x 10 variants), format DECISION_SCHEMA (action enum read_file/search/edit/run_check/finish + per-action fields, hand-rolled validator), think:false, num_predict 256; exported classifyDecision (thinking_leaked > empty > invalid > valid); failed HTTP counted invalid; decisionCount option default 100; CLI default --measure 1,2,3,4. 6 new tests (AC2 test scripts a 50/20/10/20 mix, asserts 100 chats each with format, think false, exact tag, totals 100, 100 raw files). Verifier re-ran focused: 19 pass, typecheck exit 0; files allowed; tests weakened NO; no discrepancies."
+            }
+          ]
+        },
+        {
+          "id": "M34-T4",
+          "title": "20 stored edits + measurement (5): edit apply rate",
+          "scope": [
+            "M34-AC3"
+          ],
+          "packet": ".harness/tasks/M34-T4.md",
+          "artifact": ".harness/tasks/M34-T4.md",
+          "after": [
+            "M34-T1",
+            "M34-T3"
+          ],
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "one measurement plus fixed fixture set reusing the accepted applier; testable with the fake"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M34-T4-verifier.log",
+              "commit": "2f7364f",
+              "note": "20 edits in server/scripts/timing-study-edits/<NN>-<slug>/{before.ts,after.ts,instruction.txt} (outside tsconfig include src/**; no tsconfig change). MEASUREMENTS[5]: search/replace blocks parsed and applied in order with applySearchReplace (unmodified); whole-file with one code fence stripped; scoreEdit normalises CRLF->LF and trailing whitespace at end of file only; failed HTTP -> failed_to_apply; num_predict 2048, no format; CLI default --measure 1,2,3,4,5. 6 new tests (20 loaded, none no-op; 40 chats think false exact tag; scripted mix in every bucket per mode, sums 20; raw files; helper unit tests). Verifier re-ran focused: 25 pass, typecheck exit 0; files allowed; tests weakened NO; spot-checked 5/20 edits correct; no discrepancies."
+            }
+          ]
+        },
+        {
+          "id": "M34-T5",
+          "title": "Live smoke on qwen3-coder:30b (run 1)",
+          "scope": [
+            "M34-AC4"
+          ],
+          "packet": ".harness/tasks/M34-T5.md",
+          "artifact": ".harness/evidence/M34-smoke-run1/run.log",
+          "after": [
+            "M34-T4"
+          ],
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "no code change; runs the command on the owner's live Ollama, idle check and restore must be judged"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS (run) - falsifies AC1/AC2 implementation",
+              "verifier": "orchestrator read summary.json and run.log directly",
+              "evidence": ".harness/evidence/M34-smoke-run1/",
+              "note": "Idle preflight (operation idle, generation null, qwen3.5:35b-a3b resident ctx 262144, Ollama 0.32.14); run exit 0, all five measurements, errors empty, 165 raw files; restore true (qwen3.5:35b-a3b back at 262144, postflight idle). Exposed two defects: (1) real prompt_eval_count 7938/32928/20482 for 4k/16k/32k and ~27K for the 16384 cache prefix (filler density depends on seed; fake counts chars/4); (2) DECISION_SCHEMA requires only action while the classifier enforces per-action fields, 80/100 invalid. Run kept as M34-smoke-run1; AC4 needs a re-run after M34-T6 (M34-T7)."
+            }
+          ]
+        },
+        {
+          "id": "M34-T6",
+          "title": "Correct prompt sizing (calibration) and decision schema (one source of truth)",
+          "scope": [
+            "M34-AC1",
+            "M34-AC2"
+          ],
+          "packet": ".harness/tasks/M34-T6.md",
+          "artifact": ".harness/tasks/M34-T6.md",
+          "after": [
+            "M34-T5"
+          ],
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "two bounded corrections in the script with fake tests; live re-run is the real-tokenizer oracle"
+          },
+          "attempts": []
+        },
+        {
+          "id": "M34-T7",
+          "title": "Live smoke re-run into .harness/evidence/M34-smoke/",
+          "scope": [
+            "M34-AC4"
+          ],
+          "packet": ".harness/tasks/M34-T5.md (reuse; out-dir M34-smoke)",
+          "artifact": null,
+          "after": [
+            "M34-T6"
+          ],
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "same as M34-T5 on the corrected command"
+          },
+          "attempts": []
         }
       ],
       "reviews": [],

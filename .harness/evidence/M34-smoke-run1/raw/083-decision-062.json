@@ -1,0 +1,82 @@
+{
+  "label": "decision-062",
+  "endpoint": "/api/chat",
+  "request": {
+    "model": "qwen3-coder:30b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "You are a coding worker. Task 63: Find where the retry limit is defined (variant 6).\nFile src/net.ts (line 7 onward):\nconst attempts = 3;\nasync function get(url) { /* retries */ }\nReply with exactly one action as JSON: one of read_file, search, edit, run_check, finish, with its fields."
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "keep_alive": -1,
+    "format": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "read_file",
+            "search",
+            "edit",
+            "run_check",
+            "finish"
+          ]
+        },
+        "path": {
+          "type": "string"
+        },
+        "start_line": {
+          "type": "integer"
+        },
+        "end_line": {
+          "type": "integer"
+        },
+        "query": {
+          "type": "string"
+        },
+        "search": {
+          "type": "string"
+        },
+        "replace": {
+          "type": "string"
+        },
+        "check": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "action"
+      ]
+    },
+    "options": {
+      "num_ctx": 40960,
+      "num_predict": 256,
+      "temperature": 0
+    }
+  },
+  "response": {
+    "model": "qwen3-coder:30b",
+    "created_at": "2026-10-07T21:06:25.428381Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n  \"action\": \"read_file\",\n  \"path\": \"src/net.ts\"\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 706471125,
+    "load_duration": 112278500,
+    "prompt_eval_count": 83,
+    "prompt_eval_duration": 243181000,
+    "eval_count": 20,
+    "eval_duration": 329412000
+  },
+  "status": 200,
+  "wall_ms": 707,
+  "started_at": "2026-10-07T21:06:24.721Z"
+}

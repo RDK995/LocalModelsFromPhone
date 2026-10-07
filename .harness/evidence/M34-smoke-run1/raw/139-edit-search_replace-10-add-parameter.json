@@ -1,0 +1,40 @@
+{
+  "label": "edit-search_replace-10-add-parameter",
+  "endpoint": "/api/chat",
+  "request": {
+    "model": "qwen3-coder:30b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Edit the file below. Instruction: Add an optional parameter `suffix` (default \"!\") to `shout` and append it to the result.\n\nReply with one or more search/replace blocks and nothing else, in exactly this format:\n<<<<<<< SEARCH\n(lines copied exactly from the file)\n=======\n(the new lines)\n>>>>>>> REPLACE\n\nFile:\nexport function shout(text: string): string {\n  return text.toUpperCase();\n}\n\nexport function whisper(text: string): string {\n  return text.toLowerCase();\n}\n"
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "keep_alive": -1,
+    "options": {
+      "num_ctx": 40960,
+      "num_predict": 2048,
+      "temperature": 0
+    }
+  },
+  "response": {
+    "model": "qwen3-coder:30b",
+    "created_at": "2026-10-07T21:07:36.739005Z",
+    "message": {
+      "role": "assistant",
+      "content": "<<<<<<< SEARCH\nexport function shout(text: string): string {\n  return text.toUpperCase();\n}\n=======\nexport function shout(text: string, suffix: string = \"!\"): string {\n  return text.toUpperCase() + suffix;\n}\n>>>>>>> REPLACE"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 1106980541,
+    "load_duration": 112374208,
+    "prompt_eval_count": 106,
+    "prompt_eval_duration": 265668000,
+    "eval_count": 46,
+    "eval_duration": 726271000
+  },
+  "status": 200,
+  "wall_ms": 1108,
+  "started_at": "2026-10-07T21:07:35.631Z"
+}

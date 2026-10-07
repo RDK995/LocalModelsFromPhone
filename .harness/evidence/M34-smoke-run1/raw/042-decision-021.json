@@ -1,0 +1,82 @@
+{
+  "label": "decision-021",
+  "endpoint": "/api/chat",
+  "request": {
+    "model": "qwen3-coder:30b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "You are a coding worker. Task 22: Rename the function parse to parseConfig (variant 2).\nFile src/config.ts (line 3 onward):\nexport function parse(text: string) { return JSON.parse(text); }\nReply with exactly one action as JSON: one of read_file, search, edit, run_check, finish, with its fields."
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "keep_alive": -1,
+    "format": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "read_file",
+            "search",
+            "edit",
+            "run_check",
+            "finish"
+          ]
+        },
+        "path": {
+          "type": "string"
+        },
+        "start_line": {
+          "type": "integer"
+        },
+        "end_line": {
+          "type": "integer"
+        },
+        "query": {
+          "type": "string"
+        },
+        "search": {
+          "type": "string"
+        },
+        "replace": {
+          "type": "string"
+        },
+        "check": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "action"
+      ]
+    },
+    "options": {
+      "num_ctx": 40960,
+      "num_predict": 256,
+      "temperature": 0
+    }
+  },
+  "response": {
+    "model": "qwen3-coder:30b",
+    "created_at": "2026-10-07T21:05:43.353356Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n  \"action\": \"edit\",\n  \"path\": \"src/config.ts\",\n  \"start_line\": 3,\n  \"end_line\": 3,\n  \"replace\": \"export function parseConfig(text: string) { return JSON.parse(text); }\"\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 1343364583,
+    "load_duration": 111375916,
+    "prompt_eval_count": 81,
+    "prompt_eval_duration": 248723000,
+    "eval_count": 56,
+    "eval_duration": 962106000
+  },
+  "status": 200,
+  "wall_ms": 1344,
+  "started_at": "2026-10-07T21:05:42.009Z"
+}

@@ -1,0 +1,40 @@
+{
+  "label": "load-cold",
+  "endpoint": "/api/chat",
+  "request": {
+    "model": "qwen3-coder:30b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "function load_probe_0(a, b) { return a * 0 + b; }\nfunction load_probe_1(a, b) { return a * 1 + b; }\nfunction load_probe_2(a, b) { return a * 2 + b; }\nfunction load_probe_3(a, b) { return a * 3 + b; }\nfunction load_probe_4(a, b) { return a * 4 + b; }\nfunction load_probe_5(a, b) { return a * 5 + b; }\nfunction load_probe_6(a, b) { return a * 6 + b; }\nfunction load_probe_7(a, b) { return a * 7 + b; }\nfunction load_probe_8(a, b) { return a * 8 + b; }\nfunction load_probe_9(a, b) { return a * 9 + b; }\nfunction load_probe_10(a, b) { return a * 10 + b; }\nfunction load_probe_11(a, b) { return a * 11 + b; }\nfunction load_probe_12(a, b) { return a * 12 + b; }\nfunction load_probe_13(a, b) { return a * 13 + b; }\nfunction load_probe_14(a, b) { return a * 14 + b; }\nfunction load_probe_15(a, b) { return a * 15 + b; }\nfunction load_probe_16(a, b) { return a * 16 + b; }\nfunction load_probe_17(a, b) { return a * 17 + b; }\nfunction load_probe_18(a, b) { return a * 18 + b; }\nfunction load_probe_19(a, b) { return a * 19 + b; }\nfunction load_probe_20(a, b) { return a * 20 + b; }\n"
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "keep_alive": -1,
+    "options": {
+      "num_ctx": 40960,
+      "num_predict": 128,
+      "temperature": 0
+    }
+  },
+  "response": {
+    "model": "qwen3-coder:30b",
+    "created_at": "2026-10-07T21:05:21.055052Z",
+    "message": {
+      "role": "assistant",
+      "content": "The functions you've provided are all very similar — they each take two arguments `a` and `b`, and return the result of `a * n + b`, where `n` is a number from 0 to 20.\n\nHere's what's happening:\n\n### Each function:\n```js\nfunction load_probe_N(a, b) { return a * N + b; }\n```\n- Takes two parameters: `a` and `b`.\n- Returns the value of `a` multiplied by some constant `N`, plus `b`.\n\nSo for example:\n```js\nload_probe_5(10,"
+    },
+    "done": true,
+    "done_reason": "length",
+    "total_duration": 4750119500,
+    "load_duration": 1983693083,
+    "prompt_eval_count": 429,
+    "prompt_eval_duration": 584091000,
+    "eval_count": 128,
+    "eval_duration": 2179941000
+  },
+  "status": 200,
+  "wall_ms": 4751,
+  "started_at": "2026-10-07T21:05:16.304Z"
+}

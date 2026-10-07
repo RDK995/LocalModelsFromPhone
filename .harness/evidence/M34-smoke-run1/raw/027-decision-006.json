@@ -1,0 +1,82 @@
+{
+  "label": "decision-006",
+  "endpoint": "/api/chat",
+  "request": {
+    "model": "qwen3-coder:30b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "You are a coding worker. Task 7: Check which files import the logger (variant 0).\nFile src/logger.ts (line 1 onward):\nexport const log = (m: string) => console.log(m);\nReply with exactly one action as JSON: one of read_file, search, edit, run_check, finish, with its fields."
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "keep_alive": -1,
+    "format": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "read_file",
+            "search",
+            "edit",
+            "run_check",
+            "finish"
+          ]
+        },
+        "path": {
+          "type": "string"
+        },
+        "start_line": {
+          "type": "integer"
+        },
+        "end_line": {
+          "type": "integer"
+        },
+        "query": {
+          "type": "string"
+        },
+        "search": {
+          "type": "string"
+        },
+        "replace": {
+          "type": "string"
+        },
+        "check": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "action"
+      ]
+    },
+    "options": {
+      "num_ctx": 40960,
+      "num_predict": 256,
+      "temperature": 0
+    }
+  },
+  "response": {
+    "model": "qwen3-coder:30b",
+    "created_at": "2026-10-07T21:05:28.227944Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n  \"action\": \"search\",\n  \"query\": \"import.*logger|from.*logger\",\n  \"replace\": \"log\"\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 891362875,
+    "load_duration": 111308125,
+    "prompt_eval_count": 79,
+    "prompt_eval_duration": 240588000,
+    "eval_count": 30,
+    "eval_duration": 518006000
+  },
+  "status": 200,
+  "wall_ms": 892,
+  "started_at": "2026-10-07T21:05:27.336Z"
+}

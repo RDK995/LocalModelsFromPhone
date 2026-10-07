@@ -1,0 +1,82 @@
+{
+  "label": "decision-007",
+  "endpoint": "/api/chat",
+  "request": {
+    "model": "qwen3-coder:30b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "You are a coding worker. Task 8: Report that the work is finished (variant 0).\nFile src/done.ts (line 1 onward):\nexport const done = true;\nReply with exactly one action as JSON: one of read_file, search, edit, run_check, finish, with its fields."
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "keep_alive": -1,
+    "format": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "read_file",
+            "search",
+            "edit",
+            "run_check",
+            "finish"
+          ]
+        },
+        "path": {
+          "type": "string"
+        },
+        "start_line": {
+          "type": "integer"
+        },
+        "end_line": {
+          "type": "integer"
+        },
+        "query": {
+          "type": "string"
+        },
+        "search": {
+          "type": "string"
+        },
+        "replace": {
+          "type": "string"
+        },
+        "check": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "action"
+      ]
+    },
+    "options": {
+      "num_ctx": 40960,
+      "num_predict": 256,
+      "temperature": 0
+    }
+  },
+  "response": {
+    "model": "qwen3-coder:30b",
+    "created_at": "2026-10-07T21:05:28.73234Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n  \"action\": \"finish\"\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 502518209,
+    "load_duration": 111537584,
+    "prompt_eval_count": 72,
+    "prompt_eval_duration": 218831000,
+    "eval_count": 10,
+    "eval_duration": 151313000
+  },
+  "status": 200,
+  "wall_ms": 503,
+  "started_at": "2026-10-07T21:05:28.229Z"
+}

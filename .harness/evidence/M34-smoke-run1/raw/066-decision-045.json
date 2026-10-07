@@ -1,0 +1,82 @@
+{
+  "label": "decision-045",
+  "endpoint": "/api/chat",
+  "request": {
+    "model": "qwen3-coder:30b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "You are a coding worker. Task 46: Make the timeout 5000 ms instead of 1000 (variant 4).\nFile src/timeout.ts (line 5 onward):\nexport const TIMEOUT_MS = 1000;\nReply with exactly one action as JSON: one of read_file, search, edit, run_check, finish, with its fields."
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "keep_alive": -1,
+    "format": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "read_file",
+            "search",
+            "edit",
+            "run_check",
+            "finish"
+          ]
+        },
+        "path": {
+          "type": "string"
+        },
+        "start_line": {
+          "type": "integer"
+        },
+        "end_line": {
+          "type": "integer"
+        },
+        "query": {
+          "type": "string"
+        },
+        "search": {
+          "type": "string"
+        },
+        "replace": {
+          "type": "string"
+        },
+        "check": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "action"
+      ]
+    },
+    "options": {
+      "num_ctx": 40960,
+      "num_predict": 256,
+      "temperature": 0
+    }
+  },
+  "response": {
+    "model": "qwen3-coder:30b",
+    "created_at": "2026-10-07T21:06:07.943317Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n  \"action\": \"edit\",\n  \"path\": \"src/timeout.ts\",\n  \"start_line\": 5,\n  \"end_line\": 5,\n  \"replace\": \"export const TIMEOUT_MS = 5000;\"\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 1269648417,
+    "load_duration": 113518542,
+    "prompt_eval_count": 88,
+    "prompt_eval_duration": 251996000,
+    "eval_count": 52,
+    "eval_duration": 882946000
+  },
+  "status": 200,
+  "wall_ms": 1270,
+  "started_at": "2026-10-07T21:06:06.673Z"
+}
