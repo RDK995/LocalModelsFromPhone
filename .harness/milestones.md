@@ -731,7 +731,7 @@ Cycle 2: PASS — tier Mid (sonnet, MID_ROUTED_TASK_IN_DIFF), diff d3b741a..23fe
 
 ## M30 — Each conversation's chat screen shows how much of the model's context window it has used, as used / size
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -760,7 +760,20 @@ a0c8a247c964c988f5f77d1d19208ed0d65ee494 on m30-context-window-figure
 
 ### Evidence
 
+Continuation 1, 2026-10-07: planned T2 (store) and T3 (screen) merged into one packet M30-T2.
+
+Task record:
+- M30-T1 — server done event context used/size   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS; verifier PASS (.harness/evidence/M30-T1-verifier.log); commit 104378d
+- M30-T2 — phone figure saved + shown, warning at 80 %   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS; verifier PASS (.harness/evidence/M30-T2-verifier.log); commit 17206fb
+
+- M30-AC1: server/src/http/contextWindow.test.ts (ordinary 1290/144000, web last round, cache-omitting fake 1377 over two POSTs and web rounds, size follows model, ps unavailable -> omitted, deep research and error carry none, stop with/without prompt count) + server/src/generations/contextUsage.test.ts; verifier re-ran 15 focused pass.
+- M30-AC2: mobile/src/chat/contextFigureSession.test.ts, chat and coding modes (none before a reply; 2,000 / 144,000; updates; reload persists; deep research and error unchanged; 32,768 size from another model); verifier re-ran 16 focused pass.
+- M30-AC3: mobile/src/ui/contextFigure.test.ts, chatLook and codingLook at 79.9 % (textSecondary), 80/100/120 % (warningText); chat.tsx structural test.
+- M30-AC4: verifiers saw server 509 pass, mobile 711 pass, server and mobile typecheck exit 0.
+
 ### Validation
+
+cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test && bun run typecheck && cd ../mobile && bun test && bun run typecheck (reviewer runs once). Diff: git diff a0c8a247c964c988f5f77d1d19208ed0d65ee494 HEAD.
 
 ### Review
 
@@ -777,6 +790,9 @@ Pending.
 - Live probe 2026-10-07 (read-only, Ollama 0.32.14 at http://127.0.0.1:11434, model qwen3-coder:30b, /api/ps context_length 262144; stream:false, num_predict 8, think false): call A (system ~300 words + 'Say hi.') prompt_eval_count 331, eval_count 8, prompt_eval_duration 875188000 ns; call B identical body: prompt_eval_count 331, eval_count 8, prompt_eval_duration 22067000 ns (cache reused, ~40x faster, count unchanged); call C (A + assistant reply + 'Say bye.'): prompt_eval_count 352, eval_count 7, prompt_eval_duration 119162000 ns. Finding: on this Ollama, prompt_eval_count is the WHOLE prompt including cache-reused tokens. POST /api/tokenize returns HTTP 404 (no tokenizer endpoint).
 - Design decision for the used figure (orchestrator, from the probe): used = last model call's prompt_eval_count + eval_count, taken directly. For M30-AC1's cache-omission clause the server keeps, per model, the previous call's message list and its whole prompt + output; when a new call's messages extend that list as a prefix and the reported prompt_eval_count is smaller than the previous call's whole prompt + output (impossible if the count were whole), the server reports previous whole prompt + output + reported count as the whole prompt. On the live Ollama the condition never fires (C: 352 > 331 + 8). size = /api/ps context_length for the reply's model, read at finish. Planned tasks (not yet dispatched): T1 server done event used/size + compensation + HTTP tests (Mid, ORDINARY_IMPLEMENTATION); T2 mobile store/client save used/size per conversation, unchanged by deep research and errors (Mid); T3 chat screen figure both modes, thousands separators, warning colour at >= 80 % (Mid, after T2).
 - Orchestrator handoff 2026-10-07: phase reached its turn budget after archiving M5a (milestones.md 970 -> 906 lines; M29 is the most recently settled and is kept), opening branch m30-context-window-figure and the live probe. No task dispatched yet; navigator code-location brief was not delivered (re-ask at the next phase opening: shared/api.ts DoneEvent, server/src/generations/manager.ts stats helper, server/src/ollama/client.ts /api/ps, mobile done handling, chat screens, look colour tokens, baseline test exit codes).
+- OllamaPsProcess in server/src/ollama/client.ts has no context_length field; M30-T1 used a local result type on the manager's optional ps?() instead - tidy-up candidate.
+- Stop with a prompt count is only reachable for a web reply stopped while a tool call is held (Ollama sends prompt_eval_count only on a call's final chunk); an ordinary reply stopped mid-stream carries no context, as FR10/M30-AC1 allow.
+- The cache-omission compensation is tested only against a faked cache-omitting Ollama; the live Ollama 0.32.14 reports whole prompts, so the compensation never fires live.
 
 ## M31 — The app is called Ken-GPT and Ken Code, with each mode's logo on its screens and its side of the switch
 
