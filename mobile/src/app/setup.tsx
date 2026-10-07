@@ -20,12 +20,15 @@ import {
 import { useRouter } from "expo-router";
 import { useHeaderHeight } from "expo-router/react-navigation";
 import { saveToken } from "@/api/secureStoreToken";
+import { useLook } from "@/ui/useLook";
 
 export default function SetupScreen() {
   const [token, setToken] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
   const headerHeight = useHeaderHeight();
+  const look = useLook();
+  const font = { fontFamily: look.fontFamily };
 
   const handleTokenSubmit = async () => {
     if (!token.trim()) {
@@ -61,20 +64,28 @@ export default function SetupScreen() {
         keyboardDismissMode="on-drag"
       >
         <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-          <View style={styles.container}>
-            <Text style={styles.title}>Enter Bearer Token</Text>
-            <Text style={styles.subtitle}>
+          <View style={[styles.container, { backgroundColor: look.backgroundSubtle }]}>
+            <Text style={[styles.title, font, { color: look.text }]}>Enter Bearer Token</Text>
+            <Text style={[styles.subtitle, font, { color: look.textSecondary }]}>
               Paste the token from your server
             </Text>
 
             <TextInput
-              style={styles.input}
+              style={[
+                styles.input,
+                font,
+                {
+                  backgroundColor: look.surface,
+                  borderColor: look.inputBorder,
+                  color: look.text,
+                },
+              ]}
               placeholder="Bearer token"
               value={token}
               onChangeText={setToken}
               editable={!isLoading}
               secureTextEntry={true}
-              placeholderTextColor="#999"
+              placeholderTextColor={look.placeholder}
               returnKeyType="done"
               onSubmitEditing={handleTokenSubmit}
               autoCapitalize="none"
@@ -82,14 +93,14 @@ export default function SetupScreen() {
             />
 
             <TouchableOpacity
-              style={[styles.button, isLoading && styles.buttonDisabled]}
+              style={[styles.button, { backgroundColor: look.buttonPrimary }, isLoading && styles.buttonDisabled]}
               onPress={handleTokenSubmit}
               disabled={isLoading}
             >
               {isLoading ? (
-                <ActivityIndicator color="#fff" />
+                <ActivityIndicator color={look.onAccent} />
               ) : (
-                <Text style={styles.buttonText}>Continue</Text>
+                <Text style={[styles.buttonText, font, { color: look.onAccent }]}>Continue</Text>
               )}
             </TouchableOpacity>
           </View>
@@ -111,32 +122,25 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: 20,
     justifyContent: "center",
-    backgroundColor: "#f5f5f5",
   },
   title: {
     fontSize: 24,
     fontWeight: "bold",
     marginBottom: 10,
-    color: "#000",
   },
   subtitle: {
     fontSize: 16,
-    color: "#666",
     marginBottom: 30,
   },
   input: {
-    backgroundColor: "#fff",
     borderRadius: 8,
     padding: 12,
     marginBottom: 20,
     fontSize: 14,
     borderWidth: 1,
-    borderColor: "#ddd",
-    color: "#000",
     height: 48,
   },
   button: {
-    backgroundColor: "#007AFF",
     borderRadius: 8,
     padding: 16,
     alignItems: "center",
@@ -146,7 +150,6 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   buttonText: {
-    color: "#fff",
     fontSize: 16,
     fontWeight: "bold",
   },

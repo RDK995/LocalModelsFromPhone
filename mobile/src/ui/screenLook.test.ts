@@ -19,6 +19,7 @@ const LOOK_FILES = [
   "app/chat.tsx",
   "ui/MarkdownText.tsx",
   "ui/SourceList.tsx",
+  "app/setup.tsx",
 ];
 
 function stripComments(source: string): string {

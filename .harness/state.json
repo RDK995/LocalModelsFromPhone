@@ -17233,7 +17233,17 @@
             "reason_code": "BOUNDED_LOW_RISK",
             "detail": "repetitive literal-to-role replacement in one screen behind the settled useLook interface, checked by the existing screenLook structural test"
           },
-          "attempts": []
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M32-T2-verifier.log",
+              "note": "setup.tsx takes every colour and font from useLook() per the packet mapping; screenLook.test.ts LOOK_FILES gains app/setup.tsx (only change); verifier re-ran screenLook 42 pass, mobile 850 pass, typecheck exit 0; files allowed; tests weakened NO"
+            }
+          ]
         }
       ],
       "reviews": [],

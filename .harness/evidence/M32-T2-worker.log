@@ -1,0 +1,18 @@
+=== Test 1: screenLook.test.ts ===
+bun test v1.4.0 (1381054db)
+
+ 42 pass
+ 0 fail
+ 339 expect() calls
+Ran 42 tests across 1 file. [12.00ms]
+
+=== Test 2: Full test suite ===
+bun test v1.4.0 (1381054db)
+
+ 850 pass
+ 0 fail
+ 14377 expect() calls
+Ran 850 tests across 59 files. [2.77s]
+
+=== Test 3: Typecheck ===
+$ tsc --noEmit
