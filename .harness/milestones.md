@@ -742,7 +742,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason MID_ROUTED_TASK_IN_DIFF; diff eb6a
 
 ## M32 — Both looks take Direction D's teal colours, with readable text in each
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -771,7 +771,19 @@ Pending.
 
 ### Evidence
 
+Task record:
+- M32-T1 — FR59 role table for both looks, userBubbleText role, header from the look in both modes, value and WCAG contrast tests   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS; verifier PASS (.harness/evidence/M32-T1-verifier.log); commit 32593a7
+- M32-T2 — setup screen takes its colours and font from the look   Cheap (BOUNDED_LOW_RISK), attempt 1, PASS; verifier PASS (.harness/evidence/M32-T2-verifier.log); commit 4787879
+
+- M32-AC1: M32-T1 verifier PASS: mobile/src/ui/lookDirectionD.test.ts (Ken-GPT every role equals the FR59 table and the table covers every role; palette membership board + chosen reds); .harness/evidence/M32-T1-verifier.log
+- Role table (Ken-GPT / Ken Code): spinner #0F766E/#5EEAD4; background #FFFFFF/#0A1214; backgroundSubtle #F1F7F6/#0A1214; surface #FFFFFF/#12201F; inputBackground #F1F7F6/#12201F; text #10201E/#E2F1EE; textBody #10201E/#E2F1EE; textSecondary #4F6461/#7A9592; textFaint #5D716E/#7A9592; textMuted #5D716E/#7A9592; textHeading #4F6461/#7A9592; placeholder #5D716E/#7A9592; divider #DDE9E7/#1A2B2A; inputBorder #DDE9E7/#1F3533; border #DDE9E7/#1F3533; accent #0F766E/#5EEAD4; buttonPrimary #0F766E/#5EEAD4; onAccent #FFFFFF/#0A1214; danger #B42318/#FF8A80; dangerFill #B42318/#FF8A80; success #0F766E/#5EEAD4; deepResearchButton #0B5A54/#5EEAD4; secondaryButton #E9EEED/#1F3533; secondaryButtonText #10201E/#E2F1EE; userBubble #0F766E/#12201F; userBubbleText (new) #FFFFFF/#E2F1EE; assistantBubble #E6F2F0/#12201F; codeBackground #F1F7F6/#12201F; codeText #10201E/#E2F1EE; warningBackground #F1F7F6/#12201F; warningBorder #F5C26B/#F5C26B; warningText #0B5A54/#F5C26B; errorBackground #FDECEC/#2A1517; segmentBorder #0F766E/#1F3533; segmentSelected #0F766E/#5EEAD4; segmentText #0F766E/#5EEAD4; segmentTextSelected #FFFFFF/#0A1214; headerTint #0F766E/#5EEAD4. Off-board values are only the chosen reds (#B42318, #FDECEC; #FF8A80, #2A1517). Ken-GPT warningText is board teal #0B5A54 (no board amber reaches 4.5:1 on white).
+- M32-AC2: M32-T1 verifier PASS: mobile/src/ui/lookDirectionD.test.ts (Ken Code ios/android every role equals the FR59 table; no GitHub-dark value); look.test.ts coding-look tests changed in place to Direction D; .harness/evidence/M32-T1-verifier.log (Ken Code column of the table above).
+- M32-AC3: M32-T1 verifier PASS: lookDirectionD.test.ts WCAG section (contrast.ts helper, sanity 21:1; every packet pair in both looks >= 4.5 incl. white on Teal, Abyss on Aqua, Amber, context figure colour, danger on errorBackground; chat.tsx user text uses look.userBubbleText; _layout.tsx header/content from the look in both modes); .harness/evidence/M32-T1-verifier.log; M32-T2 verifier PASS: screenLook.test.ts LOOK_FILES now includes app/setup.tsx (no literal colours, useLook()); .harness/evidence/M32-T2-verifier.log
+- M32-AC4: Verifiers: mobile 850 pass, mobile typecheck exit 0; fonts asserted unchanged in lookDirectionD.test.ts; look.test.ts and markdownText.test.ts changed in place (none deleted, tests weakened NO). No server file changed; reviewer runs the full command.
+
 ### Validation
+
+cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test && bun run typecheck && cd ../mobile && bun test && bun run typecheck (reviewer runs once). Diff: git diff 2029bc714b80282fae739b9edd3fad2fa7c0a658 HEAD.
 
 ### Review
 

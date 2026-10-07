@@ -17150,7 +17150,7 @@
         "FR59"
       ],
       "traces": "AC41 (FR59 part: every colour role of both looks equals its FR59 value; text roles meet 4.5:1 against their backgrounds; all existing tests pass), FR56 (font, banner and code tag kept; its unchanged-chat-look rule and GitHub-dark colours superseded), FR61 (the warning colour M30 uses)",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "2029bc714b80282fae739b9edd3fad2fa7c0a658 on m32-direction-d-colours",
@@ -17163,25 +17163,36 @@
           "id": "M32-AC1",
           "text": "App tests: every colour role of the Ken-GPT look equals its FR59 value - accent, primary buttons, selected switch side and user bubble #0F766E with #FFFFFF text on them; main text #10201E; secondary text #4F6461; reply bubble #E6F2F0; input and subtle backgrounds #F1F7F6; background #FFFFFF - and each remaining role (e.g. dividers, borders, success, deep research button, warning, danger) takes a value from the Direction D board (`.harness/design/ken-brand-direction-d.dc.html`) or, for danger/error, a red chosen for this palette; the full role-to-value table is recorded in Evidence.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "M32-T1 verifier PASS: mobile/src/ui/lookDirectionD.test.ts (Ken-GPT every role equals the FR59 table and the table covers every role; palette membership board + chosen reds); .harness/evidence/M32-T1-verifier.log",
+            "Role table (Ken-GPT / Ken Code): spinner #0F766E/#5EEAD4; background #FFFFFF/#0A1214; backgroundSubtle #F1F7F6/#0A1214; surface #FFFFFF/#12201F; inputBackground #F1F7F6/#12201F; text #10201E/#E2F1EE; textBody #10201E/#E2F1EE; textSecondary #4F6461/#7A9592; textFaint #5D716E/#7A9592; textMuted #5D716E/#7A9592; textHeading #4F6461/#7A9592; placeholder #5D716E/#7A9592; divider #DDE9E7/#1A2B2A; inputBorder #DDE9E7/#1F3533; border #DDE9E7/#1F3533; accent #0F766E/#5EEAD4; buttonPrimary #0F766E/#5EEAD4; onAccent #FFFFFF/#0A1214; danger #B42318/#FF8A80; dangerFill #B42318/#FF8A80; success #0F766E/#5EEAD4; deepResearchButton #0B5A54/#5EEAD4; secondaryButton #E9EEED/#1F3533; secondaryButtonText #10201E/#E2F1EE; userBubble #0F766E/#12201F; userBubbleText (new) #FFFFFF/#E2F1EE; assistantBubble #E6F2F0/#12201F; codeBackground #F1F7F6/#12201F; codeText #10201E/#E2F1EE; warningBackground #F1F7F6/#12201F; warningBorder #F5C26B/#F5C26B; warningText #0B5A54/#F5C26B; errorBackground #FDECEC/#2A1517; segmentBorder #0F766E/#1F3533; segmentSelected #0F766E/#5EEAD4; segmentText #0F766E/#5EEAD4; segmentTextSelected #FFFFFF/#0A1214; headerTint #0F766E/#5EEAD4. Off-board values are only the chosen reds (#B42318, #FDECEC; #FF8A80, #2A1517). Ken-GPT warningText is board teal #0B5A54 (no board amber reaches 4.5:1 on white)."
+          ]
         },
         {
           "id": "M32-AC2",
           "text": "App tests: every colour role of the Ken Code look equals its FR59 value - background #0A1214; bubbles, inputs, cards and code #12201F; edges #1F3533 / #1A2B2A; highlights, prompt text and spinner #5EEAD4; selected switch side #5EEAD4 with #0A1214 text; notices #F5C26B; text #E2F1EE; dim text #7A9592 - and danger/error is a red chosen for this palette; no GitHub-dark value remains; the full role-to-value table is recorded in Evidence.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "M32-T1 verifier PASS: mobile/src/ui/lookDirectionD.test.ts (Ken Code ios/android every role equals the FR59 table; no GitHub-dark value); look.test.ts coding-look tests changed in place to Direction D; .harness/evidence/M32-T1-verifier.log",
+            "Role table recorded under M32-AC1 evidence (Ken Code column)."
+          ]
         },
         {
           "id": "M32-AC3",
           "text": "App tests compute WCAG contrast for every text role against the background it is drawn on in its look (including white on Teal, Abyss on Aqua, Amber notices, the warning colour M30's figure uses, and danger text) and each is at least 4.5:1; the models, conversations and chat screens take these colours in each mode.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "M32-T1 verifier PASS: lookDirectionD.test.ts WCAG section (contrast.ts helper, sanity 21:1; every packet pair in both looks >= 4.5 incl. white on Teal, Abyss on Aqua, Amber, context figure colour, danger on errorBackground; chat.tsx user text uses look.userBubbleText; _layout.tsx header/content from the look in both modes); .harness/evidence/M32-T1-verifier.log",
+            "M32-T2 verifier PASS: screenLook.test.ts LOOK_FILES now includes app/setup.tsx (no literal colours, useLook()); .harness/evidence/M32-T2-verifier.log"
+          ]
         },
         {
           "id": "M32-AC4",
           "text": "FR56's monospace font, banner and \"code\" tag are unchanged; all existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0; existing tests that assert the old chat look or the GitHub-dark values are changed in place to the FR59 values, not deleted.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "Verifiers: mobile 850 pass, mobile typecheck exit 0; fonts asserted unchanged in lookDirectionD.test.ts; look.test.ts and markdownText.test.ts changed in place (none deleted, tests weakened NO). No server file changed; reviewer runs the full command."
+          ]
         }
       ],
       "tasks": [
@@ -17248,7 +17259,13 @@
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test && bun run typecheck && cd ../mobile && bun test && bun run typecheck",
+          "runner": "reviewer",
+          "diff": "git diff 2029bc714b80282fae739b9edd3fad2fa7c0a658 HEAD"
+        }
+      ],
       "follow_ups": [],
       "complexity_signals": [],
       "ordering_decision": "Appended after M5a (2026-10-07, extension for FR57-FR61): all 56 earlier milestones are DONE and current_milestone was null, so the new milestones run in order M29, M30, M31, M32, M33. Ordered by integration risk: the token counts (M29, M30) cross the server/phone boundary and depend on Ollama's own figures, so they go first; the branding (M31, M32) is phone-only; the live iPhone proof (M33) is last because it needs all four.",
