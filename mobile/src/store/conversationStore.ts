@@ -69,6 +69,8 @@ export interface Conversation {
   web_search?: boolean;
   /** Mode this conversation belongs to (FR51); absent (stored before modes) means "chat". */
   mode?: AppMode;
+  /** Context window figure of the latest finished reply (FR61); absent until one reports it. */
+  context?: { used: number; size: number };
 }
 
 /** The mode a conversation belongs to; one stored without a mode is chat's. */
@@ -97,6 +99,10 @@ export interface ConversationStore {
   ): Promise<Conversation>;
   rename(conversationId: string, title: string): Promise<Conversation>;
   setWebSearch(conversationId: string, on: boolean): Promise<Conversation>;
+  setContext(
+    conversationId: string,
+    context: { used: number; size: number }
+  ): Promise<Conversation>;
 }
 
 const DEFAULT_TITLE = "New chat";
@@ -175,6 +181,19 @@ function isValidMessage(value: unknown): value is Message {
   return true;
 }
 
+function isValidContext(value: unknown): boolean {
+  if (value === null || typeof value !== "object") return false;
+  const v = value as Record<string, unknown>;
+  return (
+    typeof v.used === "number" &&
+    Number.isFinite(v.used) &&
+    v.used >= 0 &&
+    typeof v.size === "number" &&
+    Number.isFinite(v.size) &&
+    v.size > 0
+  );
+}
+
 function isValidConversation(value: unknown): value is Conversation {
   if (value === null || typeof value !== "object") return false;
   const v = value as Record<string, unknown>;
@@ -184,6 +203,7 @@ function isValidConversation(value: unknown): value is Conversation {
   if (typeof v.updated_at !== "string") return false;
   if (!Array.isArray(v.messages)) return false;
   if (v.web_search !== undefined && typeof v.web_search !== "boolean") return false;
+  if (v.context !== undefined && !isValidContext(v.context)) return false;
   return v.messages.every(isValidMessage);
 }
 
@@ -326,6 +346,16 @@ export function createConversationStore(
       const conversation = await requireConversation(conversationId);
       conversation.web_search = on;
       conversation.updated_at = now();
+      await writeConversation(conversation);
+      return conversation;
+    },
+
+    async setContext(
+      conversationId: string,
+      context: { used: number; size: number }
+    ): Promise<Conversation> {
+      const conversation = await requireConversation(conversationId);
+      conversation.context = { used: context.used, size: context.size };
       await writeConversation(conversation);
       return conversation;
     },

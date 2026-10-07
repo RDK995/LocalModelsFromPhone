@@ -967,6 +967,18 @@ export class APIClient {
             eval_count: parsed.eval_count || 0,
             tokens_per_second: parsed.tokens_per_second || 0,
           } as DoneEvent;
+          const ctx = parsed.context;
+          if (
+            ctx &&
+            typeof ctx.used === "number" &&
+            typeof ctx.size === "number" &&
+            Number.isFinite(ctx.used) &&
+            Number.isFinite(ctx.size) &&
+            ctx.used >= 0 &&
+            ctx.size > 0
+          ) {
+            done.context = { used: ctx.used, size: ctx.size };
+          }
           const r = parsed.research;
           if (
             r &&

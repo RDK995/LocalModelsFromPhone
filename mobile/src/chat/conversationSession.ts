@@ -165,6 +165,7 @@ export async function sendInConversation(
   let accumulator: StreamAccumulator = { ...initialStreamAccumulator, startedAt: clock() };
   let doneModel: string | null = null;
   let doneStatus: "complete" | "cancelled" | null = null;
+  let doneContext: { used: number; size: number } | null = null;
   let sentModel: string | null = null;
   let pendingPersist: Promise<void> = Promise.resolve();
 
@@ -184,6 +185,12 @@ export async function sendInConversation(
       ...(doneModel || sentModel ? { model: doneModel ?? sentModel ?? undefined } : {}),
     };
     pendingPersist = store.appendMessage(conversationId, message).then(() => undefined);
+    // The context figure follows the latest finished reply; an error or a done
+    // without it leaves the saved one unchanged (FR61).
+    if (status !== "error" && doneContext) {
+      const context = doneContext;
+      pendingPersist = pendingPersist.then(() => store.setContext(conversationId, context)).then(() => undefined);
+    }
   }
 
   const innerCallbacks: SendMessageCallbacks = {
@@ -202,6 +209,7 @@ export async function sendInConversation(
       if (event.type === "done") {
         doneStatus = event.data.status;
         doneModel = event.data.model || null;
+        doneContext = event.data.context ?? null;
         accumulator = applyStreamEvent(accumulator, event, clock());
         callbacks.onEvent(event);
         return;

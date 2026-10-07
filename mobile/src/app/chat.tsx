@@ -72,6 +72,7 @@ import { codingSendGate } from "@/ui/codingSendGate";
 import { leavesChatForOtherMode } from "@/ui/modeSwitchTap";
 import { useAppMode } from "@/ui/useAppMode";
 import { useLook } from "@/ui/useLook";
+import { contextFigureColor, contextFigureForConversation } from "@/ui/contextFigure";
 import type { Look } from "@/ui/look";
 import type { AppMode } from "@/ui/appMode";
 import { conversationMode, createConversationStore } from "@/store/conversationStore";
@@ -407,6 +408,21 @@ export default function ChatScreen() {
                 </Text>
               )}
             </View>
+            )}
+
+            {contextFigureForConversation(conversation) !== undefined && conversation?.context && (
+              <Text
+                style={{
+                  fontSize: 12,
+                  textAlign: "right",
+                  paddingHorizontal: 16,
+                  paddingVertical: 2,
+                  fontFamily: look.fontFamily,
+                  color: contextFigureColor(conversation.context, look),
+                }}
+              >
+                {contextFigureForConversation(conversation)}
+              </Text>
             )}
 
             <ScrollView
