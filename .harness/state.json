@@ -16990,7 +16990,7 @@
         "FR58"
       ],
       "traces": "AC41 (FR57, FR58 parts: the switch reads \"Ken-GPT | Ken Code\" and shows the current mode under FR54's rules; each mode's screens show that mode's logo; the coding banner reads \"KEN CODE \u00b7 <model>\"; app.json names the app \"Ken-GPT\" with the Ken-GPT logo as icon and splash; all existing tests pass), FR54 (switch rules unchanged), FR56 (banner, font and code tag kept)",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "eb6a6bff88cc187465171a2ac7bbe686a6b9e151 on m31-ken-branding",
@@ -17003,32 +17003,109 @@
           "id": "M31-AC1",
           "text": "App tests: the mode switch reads \"Ken-GPT | Ken Code\" (no \"Chat | Coding\" remains in the app) and shows the current mode under FR54's rules, each side carrying its mode's logo; screen titles name the mode as Ken-GPT or Ken Code; the coding conversation list's banner reads \"KEN CODE \u00b7 <resident model>\", or says no coding model is loaded.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "M31-T1 verifier PASS: mobile/src/ui/brandLogo.test.ts (switch labels Ken-GPT/Ken Code with BrandLogo per side, no old names under src, screenTitle) + mobile/src/ui/codingListMarks.test.ts (KEN CODE banner forms); .harness/evidence/M31-T1-verifier.log"
+          ]
         },
         {
           "id": "M31-AC2",
           "text": "App tests: the models, conversations and chat screens show the current mode's logo at the top, the Ken-GPT logo in chat mode and the Ken Code logo in coding mode; each logo is drawn from bundled artwork matching Direction D (Ken-GPT: white joined chevron K on #0F766E rounded square; Ken Code: \"|<\" in #5EEAD4 on #12201F rounded square with #1F3533 edge) with no network request; app text keeps the system font in chat mode and the built-in monospace in coding mode (no custom font bundled).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "M31-T1 verifier PASS: mobile/src/ui/brandLogo.test.ts (Direction D geometry and colours, joined vs split K, header logo on models/conversations/chat, BrandLogoView imports only react/react-native/./brandLogo, no react-native-svg/expo-font, no font files); .harness/evidence/M31-T1-verifier.log"
+          ]
         },
         {
           "id": "M31-AC3",
           "text": "Test of `mobile/app.json`: `expo.name` is \"Ken-GPT\"; `expo.icon` and the splash image point at the bundled Ken-GPT logo image, and those files exist in the repository.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "M31-T2 verifier PASS: mobile/src/appConfig.test.ts (expo.name Ken-GPT, icon and splash exist as PNG, 1024x1024, pixel spot checks, byte-identical regeneration); .harness/evidence/M31-T2-verifier.log"
+          ]
         },
         {
           "id": "M31-AC4",
           "text": "Behaviour is unchanged and all existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0; existing tests that assert \"Chat | Coding\" or \"CODING MODE\" are changed in place to the new names, not deleted.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "Both verifiers: mobile 730 pass, mobile typecheck exit 0; codingListMarks.test.ts assertions renamed in place. Server suite to be run by the reviewer (no server file changed)."
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M31-T1",
+          "title": "Ken-GPT / Ken Code names, KEN CODE banner, mode-named titles, View-drawn Direction D logos on the switch and screen headers",
+          "scope": [
+            "M31-AC1",
+            "M31-AC2",
+            "M31-AC4"
+          ],
+          "packet": ".harness/tasks/M31-T1.md",
+          "artifact": ".harness/tasks/M31-T1.md",
+          "after": [],
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "ordinary app UI change across switch, banner, three screens plus a pure logo-geometry module with structural tests"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M31-T1-verifier.log",
+              "note": "commit fa99655; brandLogo.ts (BRAND_LOGOS keyed chat/coding, Direction D geometry verbatim, modeName, screenTitle, segment layout math), BrandLogoView.tsx (plain Views; named so because BrandLogo.tsx collides case-insensitively with brandLogo.ts on macOS - verifier confirmed), BrandHeaderTitle.tsx on models (via _layout), conversations, chat; switch labels Ken-GPT/Ken Code with 16 px logos; banner KEN CODE in three forms, codingListMarks.test.ts renamed in place; verifier re-ran src/ui 475 pass, mobile 730 pass, typecheck exit 0; files allowed; tests weakened NO"
+            }
+          ]
+        },
+        {
+          "id": "M31-T2",
+          "title": "app.json names the app Ken-GPT with generated Ken-GPT logo icon and splash",
+          "scope": [
+            "M31-AC3",
+            "M31-AC4"
+          ],
+          "packet": ".harness/tasks/M31-T2.md",
+          "artifact": ".harness/tasks/M31-T2.md",
+          "after": [],
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "dependency-free PNG generator (bun + node:zlib) rasterising the Direction D logo, app.json config and a config test"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M31-T2-verifier.log",
+              "note": "commit c86c061; mobile/scripts/make-brand-images.ts deterministic, verifier regenerated byte-identical PNGs; icon.png 1024x1024 full-bleed teal with white K, splash.png 1024x1024 rounded logo, contain on #FFFFFF; app.json name/icon/splash plus web.favicon -> ./assets/icon.png (old target did not exist); appConfig.test.ts 5 pass (red 4/5 first); mobile 730 pass, typecheck exit 0; no new dependency; tests weakened NO"
+            }
+          ]
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
-      "follow_ups": [],
+      "validation": [
+        {
+          "command": "cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test && bun run typecheck && cd ../mobile && bun test && bun run typecheck",
+          "runner": "reviewer",
+          "diff": "git diff eb6a6bff88cc187465171a2ac7bbe686a6b9e151 HEAD"
+        }
+      ],
+      "follow_ups": [
+        "Logo is drawn with rotated plain Views (react-native-svg not installed); its on-device appearance is unproven until M33's live iPhone screenshots.",
+        "Unused headerTitle style entries left in mobile/src/app/conversations.tsx and chat.tsx (tidy-up candidate).",
+        "mobile/scripts/runtime-smoke.sh may assert a 'Chat' header string (per a chat.tsx comment); not part of the bun suite - check before M33.",
+        ".harness/milestones.md remains above 400 lines after archiving M29: the remainder is archive stubs plus M30 (most recently settled, not archivable) and M31-M33."
+      ],
       "complexity_signals": [
         "PRODUCTION_FILES_GT_8"
       ],

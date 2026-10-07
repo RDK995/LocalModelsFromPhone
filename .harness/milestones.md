@@ -734,7 +734,7 @@ Cycle 1: PASS — tier Mid (sonnet, MID_ROUTED_TASK_IN_DIFF), diff a0c8a24..a1d0
 
 ## M31 — The app is called Ken-GPT and Ken Code, with each mode's logo on its screens and its side of the switch
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -763,7 +763,18 @@ eb6a6bff88cc187465171a2ac7bbe686a6b9e151 on m31-ken-branding
 
 ### Evidence
 
+Task record:
+- M31-T1 — names, banner, titles, View-drawn logos on switch and headers   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS; verifier PASS (.harness/evidence/M31-T1-verifier.log); commit fa99655
+- M31-T2 — app.json Ken-GPT name, generated icon and splash   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS; verifier PASS (.harness/evidence/M31-T2-verifier.log); commit c86c061
+
+- M31-AC1: mobile/src/ui/brandLogo.test.ts (switch labels "Ken-GPT"/"Ken Code" each with BrandLogo; no "Chat | Coding"/"CODING MODE"/old labels under mobile/src; screenTitle) + mobile/src/ui/codingListMarks.test.ts ("KEN CODE", "KEN CODE · <model>", "KEN CODE · no coding model loaded").
+- M31-AC2: mobile/src/ui/brandLogo.test.ts (Direction D geometry and colours verbatim; Ken-GPT K joined, Ken Code "|<" apart; BrandHeaderTitle logo on models (via _layout.tsx), conversations, chat in the current mode; BrandLogoView.tsx imports only react/react-native/./brandLogo, no fetch/uri/http; no react-native-svg or expo-font; no font files). Component is mobile/src/ui/BrandLogoView.tsx, not BrandLogo.tsx: case-insensitive collision with brandLogo.ts.
+- M31-AC3: mobile/src/appConfig.test.ts (expo.name "Ken-GPT"; icon ./assets/icon.png and splash ./assets/splash.png exist, PNG, 1024x1024; pixel spot checks; generator mobile/scripts/make-brand-images.ts reproduces committed bytes).
+- M31-AC4: verifiers saw mobile 730 pass and mobile typecheck exit 0; codingListMarks.test.ts renamed in place. No server file changed; reviewer runs the full command.
+
 ### Validation
+
+cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test && bun run typecheck && cd ../mobile && bun test && bun run typecheck (reviewer runs once). Diff: git diff eb6a6bff88cc187465171a2ac7bbe686a6b9e151 HEAD.
 
 ### Review
 
@@ -777,6 +788,10 @@ Pending.
 
 - Appended after M5a (2026-10-07, extension for FR57-FR61): all 56 earlier milestones are DONE and current_milestone was null, so the new milestones run in order M29, M30, M31, M32, M33. Ordered by integration risk: the token counts (M29, M30) cross the server/phone boundary and depend on Ollama's own figures, so they go first; the branding (M31, M32) is phone-only; the live iPhone proof (M33) is last because it needs all four.
 - Planning note: Shape/size check 2026-10-07 (generation): 4 criteria; real entry points the app's screens and mode switch (app tests, as M27b/M27c) and mobile/app.json as read by Expo Go. One signal PRODUCTION_FILES_GT_8, seam check recorded in the outcome. Reconnaissance: "Chat | Coding"/"CODING MODE" strings live in mobile/src/ui/useAppMode.tsx, modeSwitchTap.ts, codingListMarks.ts and mobile/src/app/conversations.tsx; react-native-svg is not yet in mobile/package.json (if used it must be added at the version Expo Go SDK 57 bundles, e.g. `npx expo install react-native-svg`); mobile/app.json has no icon or splash today and its web favicon path ./assets/favicon.png does not exist. Screens are .tsx and not bun-importable, so pure modules plus structural tests are the expected oracle, as M27c.
+- Logo is drawn with rotated plain Views (react-native-svg not installed); its on-device appearance is unproven until M33's live iPhone screenshots.
+- Unused headerTitle style entries left in mobile/src/app/conversations.tsx and chat.tsx (tidy-up candidate).
+- mobile/scripts/runtime-smoke.sh may assert a 'Chat' header string (per a chat.tsx comment); not part of the bun suite - check before M33.
+- .harness/milestones.md remains above 400 lines after archiving M29: the remainder is archive stubs plus M30 (most recently settled, not archivable) and M31-M33.
 
 ## M32 — Both looks take Direction D's teal colours, with readable text in each
 
