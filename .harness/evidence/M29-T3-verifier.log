@@ -1,0 +1,23 @@
+=== Verification Run for M29-T3 ===
+Date: 2026-10-07
+Command: cd /Users/ryankenny/Projects/CodingHarnessv2/mobile && bun test src/chat/replyTokenCountSaved.test.ts && bun test && bun run typecheck
+Current commit: 5d658ad (M29 T1: done event eval_count summed over every model call)
+
+=== Test Output ===
+
+bun test v1.4.0 (1381054db)
+
+ 6 pass
+ 0 fail
+ 18 expect() calls
+Ran 6 tests across 1 file. [9.00ms]
+bun test v1.4.0 (1381054db)
+
+ 691 pass
+ 0 fail
+ 13180 expect() calls
+Ran 691 tests across 54 files. [286.00ms]
+$ tsc --noEmit
+
+=== Exit Status ===
+0

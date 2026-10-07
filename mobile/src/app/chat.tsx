@@ -445,7 +445,7 @@ export default function ChatScreen() {
                         : item.research && researchStatusLabel(item.research.status)}
                     </Text>
                   )}
-                  {item.streaming && item.tokenLine && (
+                  {item.tokenLine && (
                     <Text style={styles.stepText}>{item.tokenLine}</Text>
                   )}
                   {item.steps && (

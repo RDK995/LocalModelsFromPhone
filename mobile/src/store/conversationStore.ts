@@ -53,6 +53,10 @@ export interface Message {
   research?: { status: "complete" | "partial" | "failed"; elapsed_ms: number; budget_ms: number };
   /** Plain line saying why a reply ended in error (FR45); absent otherwise. */
   error_message?: string;
+  /** Final token count shown under the reply (FR60); absent for error replies and replies saved before it existed. */
+  eval_count?: number;
+  /** Whole seconds the reply took (FR60); saved with `eval_count`. */
+  reply_seconds?: number;
 }
 
 export interface Conversation {
@@ -166,6 +170,8 @@ function isValidMessage(value: unknown): value is Message {
   }
   if (v.research !== undefined && !isValidResearch(v.research)) return false;
   if (v.error_message !== undefined && typeof v.error_message !== "string") return false;
+  if (v.eval_count !== undefined && typeof v.eval_count !== "number") return false;
+  if (v.reply_seconds !== undefined && typeof v.reply_seconds !== "number") return false;
   return true;
 }
 

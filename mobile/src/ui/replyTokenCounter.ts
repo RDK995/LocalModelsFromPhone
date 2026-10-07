@@ -37,3 +37,22 @@ export function replyTokenLineFor(state: ReplyCounterState, now: number): string
     state.evalCount ?? estimateTokens(state.thinking.length + state.content.length);
   return replyTokenLine(tokens, replyElapsedSeconds(state.startedAt, now, state.finishedAt));
 }
+
+/**
+ * The count and seconds to save with a finished reply: the done event's exact
+ * count when it is > 0, else the estimate at the end. Undefined without a start time.
+ */
+export function finalReplyCount(
+  state: ReplyCounterState,
+  now: number
+): { eval_count: number; reply_seconds: number } | undefined {
+  if (state.startedAt === undefined) return undefined;
+  const eval_count =
+    state.evalCount !== undefined && state.evalCount > 0
+      ? state.evalCount
+      : estimateTokens(state.thinking.length + state.content.length);
+  return {
+    eval_count,
+    reply_seconds: replyElapsedSeconds(state.startedAt, now, state.finishedAt),
+  };
+}

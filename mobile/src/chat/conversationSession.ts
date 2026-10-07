@@ -39,6 +39,7 @@ import type { ChatRequest } from "@shared/api";
 import { conversationMode } from "@/store/conversationStore";
 import type { ConversationStore, Message, MessageStatus } from "@/store/conversationStore";
 import { errorLineFor } from "@/ui/errorReply";
+import { finalReplyCount } from "@/ui/replyTokenCounter";
 import {
   applyStreamEvent,
   initialStreamAccumulator,
@@ -178,6 +179,8 @@ export async function sendInConversation(
       ...(accumulator.sources.length > 0 ? { sources: accumulator.sources } : {}),
       ...(accumulator.research ? { research: accumulator.research } : {}),
       ...(errorMessage ? { error_message: errorMessage } : {}),
+      // An error reply saves no exact count (FR60).
+      ...(status === "error" ? {} : finalReplyCount(accumulator, clock())),
       ...(doneModel || sentModel ? { model: doneModel ?? sentModel ?? undefined } : {}),
     };
     pendingPersist = store.appendMessage(conversationId, message).then(() => undefined);

@@ -821,7 +821,7 @@ describe("sendInConversation: web history and persistence (M11)", () => {
     expect(reply.sources).toEqual([{ title: "T", url: "https://t.test", n: 1 }]);
     const allowed = new Set([
       "id", "role", "content", "thinking", "model", "status",
-      "generation_id", "last_seq", "steps", "sources",
+      "generation_id", "last_seq", "steps", "sources", "eval_count", "reply_seconds",
     ]);
     for (const key of Object.keys(reply)) expect(allowed.has(key)).toBe(true);
   });
@@ -1009,7 +1009,7 @@ describe("sendInConversation: deep research saving and stop (M19)", () => {
     // Assert only valid Message fields are stored
     const allowed = new Set([
       "id", "role", "content", "thinking", "model", "status",
-      "generation_id", "last_seq", "steps", "sources", "research",
+      "generation_id", "last_seq", "steps", "sources", "research", "eval_count", "reply_seconds",
     ]);
     for (const key of Object.keys(reply)) {
       expect(allowed.has(key)).toBe(true);
