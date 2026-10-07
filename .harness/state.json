@@ -17636,7 +17636,7 @@
             "M34-AC2"
           ],
           "packet": ".harness/tasks/M34-T6.md",
-          "artifact": ".harness/tasks/M34-T6.md",
+          "artifact": ".harness/evidence/M34-T6-verifier.log",
           "after": [
             "M34-T5"
           ],
@@ -17646,7 +17646,17 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "two bounded corrections in the script with fake tests; live re-run is the real-tokenizer oracle"
           },
-          "attempts": []
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS, no discrepancies",
+              "evidence": ".harness/evidence/M34-T6-verifier.log",
+              "note": "Seed-independent filler; two-point calibration (100/300 lines, num_predict 1, raw-logged) giving tokens_per_line and wrapper_tokens; target_tokens and size_ratio per sized call, +-15% size warnings into errors; DECISION_SCHEMA anyOf of five per-action objects (additionalProperties false), classifyDecision validates via schemaErrors(DECISION_SCHEMA) - REQUIRED_FIELDS deleted; fake countTokens content-sensitive; focused 29 pass + typecheck exit 0; full server 550 pass + typecheck exit 0. Note: CLI exits 1 when summary.errors is non-empty, so a size warning alone gives exit 1."
+            }
+          ]
         },
         {
           "id": "M34-T7",

@@ -1,0 +1,10 @@
+commit d7e8f72d9122bbbe8968ddb6d5fad817f850843b
+$ bun test scripts/timing-study.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 29 pass
+ 0 fail
+ 1216 expect() calls
+Ran 29 tests across 1 file. [202.00ms]
+$ tsc --noEmit
+exit 0

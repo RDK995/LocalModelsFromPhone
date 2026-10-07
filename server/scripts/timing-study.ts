@@ -38,7 +38,10 @@ import { applySearchReplace } from "../src/edits/forgivingApplier";
 
 export const STUDY_NUM_CTX = 40960;
 const NUM_PREDICT = 128;
-const CHARS_PER_TOKEN = 4;
+const SIZE_TOLERANCE = 0.15;
+const CALIBRATION_LINES = [100, 300] as const;
+/** Used only when calibration fails (a warning is recorded). */
+const FALLBACK_CALIBRATION = { tokens_per_line: 20, wrapper_tokens: 0 };
 const UNLOAD_DEADLINE_MS = 30_000;
 const UNLOAD_POLL_MS = 100;
 const MLX_TAG = /mlx|nvfp4/i;
@@ -67,6 +70,16 @@ export interface CallFigures {
   total_duration: number | null;
   prefill_tok_s: number | null;
   decode_tok_s: number | null;
+  /** Sized prompts only: the intended prompt size and prompt_eval_count / target_tokens. */
+  target_tokens?: number;
+  size_ratio?: number | null;
+}
+export interface Calibration {
+  /** Tokens one filler line costs on this model's tokenizer (slope between two calibration sizes). */
+  tokens_per_line: number;
+  /** Tokens of the fixed wrapper (chat template, header) around the lines. */
+  wrapper_tokens: number;
+  calls: CallFigures[];
 }
 export interface PsEntry {
   name: string;
@@ -84,6 +97,7 @@ export interface StudySummary {
   started_at: string;
   num_ctx: number;
   show: { format: string | null; quantization_level: string | null };
+  calibration?: Calibration;
   speed: { size_label: string; target_tokens: number; cold: CallFigures; warm: CallFigures }[];
   cache?: {
     prefix_target_tokens: number;
@@ -196,53 +210,64 @@ const wholeFilePrompt = (e: EditCase): string =>
 
 const DECISION_COUNT = 100;
 const DECISION_NUM_PREDICT = 256;
-const DECISION_ACTIONS = ["read_file", "search", "edit", "run_check", "finish"] as const;
-/** The worker's one action per turn (FR68): a fixed set, each with the fields it needs. */
-export const DECISION_SCHEMA = {
+
+/** The small JSON-schema subset DECISION_SCHEMA uses; the same object is sent as `format` and used by classifyDecision. */
+interface JsonSchema {
+  type?: "object" | "string" | "integer";
+  enum?: readonly string[];
+  properties?: Record<string, JsonSchema>;
+  required?: readonly string[];
+  additionalProperties?: boolean;
+  anyOf?: readonly JsonSchema[];
+}
+
+/** One alternative of the decision schema: `action` is exactly `name`, the listed fields are required, nothing else is allowed. */
+const actionSchema = (name: string, fields: Record<string, "string" | "integer">): JsonSchema => ({
   type: "object",
   properties: {
-    action: { type: "string", enum: [...DECISION_ACTIONS] },
-    path: { type: "string" },
-    start_line: { type: "integer" },
-    end_line: { type: "integer" },
-    query: { type: "string" },
-    search: { type: "string" },
-    replace: { type: "string" },
-    check: { type: "string" },
-    summary: { type: "string" },
+    action: { type: "string", enum: [name] },
+    ...Object.fromEntries(Object.entries(fields).map(([k, type]) => [k, { type }])),
   },
-  required: ["action"],
-} as const;
-const REQUIRED_FIELDS: Record<string, { name: string; type: "string" | "integer" }[]> = {
-  read_file: [
-    { name: "path", type: "string" },
-    { name: "start_line", type: "integer" },
-    { name: "end_line", type: "integer" },
+  required: ["action", ...Object.keys(fields)],
+  additionalProperties: false,
+});
+
+/** The worker's one action per turn (FR68): one object per action with exactly the fields it needs. */
+export const DECISION_SCHEMA: JsonSchema = {
+  anyOf: [
+    actionSchema("read_file", { path: "string", start_line: "integer", end_line: "integer" }),
+    actionSchema("search", { query: "string" }),
+    actionSchema("edit", { path: "string", search: "string", replace: "string" }),
+    actionSchema("run_check", { check: "string" }),
+    actionSchema("finish", { summary: "string" }),
   ],
-  search: [{ name: "query", type: "string" }],
-  edit: [
-    { name: "path", type: "string" },
-    { name: "search", type: "string" },
-    { name: "replace", type: "string" },
-  ],
-  run_check: [{ name: "check", type: "string" }],
-  finish: [{ name: "summary", type: "string" }],
 };
 
-/** Why `v` fails DECISION_SCHEMA plus the per-action required fields, or null when it conforms. */
-function schemaProblem(v: unknown): string | null {
-  if (typeof v !== "object" || v === null || Array.isArray(v)) return "not a JSON object";
-  const o = v as Record<string, unknown>;
-  const action = o.action;
-  if (typeof action !== "string" || !(DECISION_ACTIONS as readonly string[]).includes(action)) return `unknown action ${JSON.stringify(action)}`;
-  for (const f of REQUIRED_FIELDS[action]!) {
-    const x = o[f.name];
-    if (f.type === "string" ? typeof x !== "string" : !Number.isInteger(x)) return `${action}: field ${f.name} missing or not a ${f.type}`;
+/** Why `v` fails `schema` (first problem, with its path), or null when it conforms. */
+function schemaErrors(schema: JsonSchema, v: unknown, path = "reply"): string | null {
+  if (schema.anyOf) {
+    const errs = schema.anyOf.map((alt) => schemaErrors(alt, v, path));
+    if (errs.some((e) => e === null)) return null;
+    // an alternative whose `action` matched explains the failure best; otherwise the action itself is the problem
+    return (errs as string[]).find((e) => !e.includes("not in enum")) ?? `unknown action ${JSON.stringify((v as any)?.action)}`;
   }
-  for (const [k, def] of Object.entries(DECISION_SCHEMA.properties)) {
-    const x = o[k];
-    if (x === undefined) continue;
-    if (def.type === "string" ? typeof x !== "string" : !Number.isInteger(x)) return `field ${k} is not a ${def.type}`;
+  if (schema.type === "string" && typeof v !== "string") return `${path} is not a string`;
+  if (schema.type === "integer" && !Number.isInteger(v)) return `${path} is not an integer`;
+  if (schema.enum && !schema.enum.includes(v as string)) return `${path} ${JSON.stringify(v)} not in enum`;
+  if (schema.type === "object") {
+    if (typeof v !== "object" || v === null || Array.isArray(v)) return "not a JSON object";
+    const o = v as Record<string, unknown>;
+    const props = schema.properties ?? {};
+    for (const [k, def] of Object.entries(props)) {
+      if (o[k] === undefined) continue;
+      const e = schemaErrors(def, o[k], k);
+      if (e) return e;
+    }
+    for (const k of schema.required ?? []) if (o[k] === undefined) return `field ${k} missing`;
+    if (schema.additionalProperties === false) {
+      const extra = Object.keys(o).find((k) => !(k in props));
+      if (extra !== undefined) return `field ${extra} not allowed`;
+    }
   }
   return null;
 }
@@ -258,7 +283,7 @@ function classifyDetail(m: { content?: string; thinking?: string }): { cls: Deci
   } catch {
     return { cls: "invalid", reason: "does not parse as JSON" };
   }
-  const problem = schemaProblem(parsed);
+  const problem = schemaErrors(DECISION_SCHEMA, parsed);
   return problem ? { cls: "invalid", reason: problem } : { cls: "valid" };
 }
 
@@ -273,12 +298,16 @@ interface HttpResult {
   wall_ms: number;
 }
 
-/** Deterministic code-like filler of about `tokens` tokens; `seed` makes the text differ from the first line. */
-export function filler(seed: string, tokens: number): string {
-  const target = tokens * CHARS_PER_TOKEN;
-  let out = "";
-  for (let i = 0; out.length < target; i++) {
-    out += `function ${seed}_${i}(a, b) { return a * ${i} + b; }\n`;
+/**
+ * Deterministic code-like filler: a short header carrying `seed`, then `lines` body lines. Every body line has the same
+ * shape and a fixed-width number (`offset` + line index), so the token density does not depend on the seed or on how
+ * many lines there are; a different `offset` or seed gives different text of the same size.
+ */
+export function filler(seed: string, lines: number, offset = 0): string {
+  let out = `// ${seed}\n`;
+  for (let i = 0; i < lines; i++) {
+    const n = String(offset + i).padStart(6, "0");
+    out += `function f${n}(a, b) { return a * ${n} + b; }\n`;
   }
   return out;
 }
@@ -376,8 +405,8 @@ class Study {
     };
   }
 
-  async chat(label: string, prompt: string): Promise<CallFigures> {
-    const request = this.chatRequest(prompt, NUM_PREDICT);
+  async chat(label: string, prompt: string, numPredict = NUM_PREDICT): Promise<CallFigures> {
+    const request = this.chatRequest(prompt, numPredict);
     const r = await this.http(label, "POST", "/api/chat", request);
     const b = r.status === 200 && r.response && typeof r.response === "object" ? r.response : {};
     const figures: CallFigures = {
@@ -396,6 +425,48 @@ class Study {
     figures.decode_tok_s = rate(figures.eval_count, figures.eval_duration);
     if (r.status !== 200) figures.error = `HTTP ${r.status}: ${JSON.stringify(r.response).slice(0, 200)}`;
     return figures;
+  }
+
+  /**
+   * Measures the real tokenizer once per run: two filler sizes (CALIBRATION_LINES, num_predict 1, raw-logged like every call);
+   * the slope of prompt_eval_count over lines is tokens per line, the intercept the fixed wrapper. Falls back with a warning.
+   */
+  async calibrate(): Promise<Calibration> {
+    if (this.summary.calibration) return this.summary.calibration;
+    const calls: CallFigures[] = [];
+    for (const [k, lines] of CALIBRATION_LINES.entries()) {
+      calls.push(await this.chat(`calibrate-${lines}`, filler(`calibration_${k}`, lines, k * 1_000_000), 1));
+    }
+    const [c1, c2] = calls;
+    const slope =
+      c1!.prompt_eval_count !== null && c2!.prompt_eval_count !== null
+        ? (c2!.prompt_eval_count - c1!.prompt_eval_count) / (CALIBRATION_LINES[1] - CALIBRATION_LINES[0])
+        : 0;
+    let cal: Calibration;
+    if (slope > 0) {
+      cal = { tokens_per_line: slope, wrapper_tokens: Math.max(0, c1!.prompt_eval_count! - slope * CALIBRATION_LINES[0]), calls };
+    } else {
+      cal = { ...FALLBACK_CALIBRATION, calls };
+      this.summary.errors.push(`size warning: calibration failed (no usable prompt_eval_count slope), using ${FALLBACK_CALIBRATION.tokens_per_line} tokens per line`);
+    }
+    this.summary.calibration = cal;
+    return cal;
+  }
+
+  /** Filler line count that should come to `tokens` prompt tokens. */
+  async linesFor(tokens: number): Promise<number> {
+    const cal = await this.calibrate();
+    return Math.max(1, Math.round((tokens - cal.wrapper_tokens) / cal.tokens_per_line));
+  }
+
+  /** Records target and size_ratio on a sized call; a ratio outside SIZE_TOLERANCE is a warning in errors. */
+  sized(call: CallFigures, target: number): CallFigures {
+    call.target_tokens = target;
+    call.size_ratio = call.prompt_eval_count === null ? null : call.prompt_eval_count / target;
+    if (call.size_ratio !== null && Math.abs(call.size_ratio - 1) > SIZE_TOLERANCE) {
+      this.summary.errors.push(`size warning: ${call.label} prompt_eval_count ${call.prompt_eval_count} is ${call.size_ratio.toFixed(2)}x its target ${target}`);
+    }
+    return call;
   }
 
   /** One edit call (measurement 5): the reply text, or the error when the HTTP call failed. */
@@ -460,17 +531,18 @@ type Measurement = (s: Study) => Promise<void>;
 /** FR62 (1): prefill and decode speed, cold and warm, at three prompt sizes. */
 const measureSpeed: Measurement = async (s) => {
   for (const size of SIZES) {
+    const lines = await s.linesFor(size.tokens);
     await s.unload(`speed-${size.label}`);
-    const cold = await s.chat(`speed-${size.label}-cold`, filler(`cold_${size.label}`, size.tokens));
-    const warm = await s.chat(`speed-${size.label}-warm`, filler(`warm_${size.label}`, size.tokens));
+    const cold = s.sized(await s.chat(`speed-${size.label}-cold`, filler(`cold_${size.label}`, lines)), size.tokens);
+    const warm = s.sized(await s.chat(`speed-${size.label}-warm`, filler(`warm_${size.label}`, lines, 500_000)), size.tokens);
     s.summary.speed.push({ size_label: size.label, target_tokens: size.tokens, cold, warm });
   }
 };
 
 /** FR62 (2): the same long prefix twice with a new suffix. */
 const measureCache: Measurement = async (s) => {
-  const prefix = filler("cache_prefix", CACHE_PREFIX_TOKENS);
-  const first = await s.chat("cache-first", `${prefix}\nQuestion A: summarise the first function.`);
+  const prefix = filler("cache_prefix", await s.linesFor(CACHE_PREFIX_TOKENS));
+  const first = s.sized(await s.chat("cache-first", `${prefix}\nQuestion A: summarise the first function.`), CACHE_PREFIX_TOKENS);
   const second = await s.chat("cache-second", `${prefix}\nQuestion B: list every function name.`);
   s.summary.cache = {
     prefix_target_tokens: CACHE_PREFIX_TOKENS,
@@ -485,7 +557,7 @@ const measureCache: Measurement = async (s) => {
 /** FR62 (3): load_duration after an unload, and the resident entry from /api/ps. */
 const measureLoad: Measurement = async (s) => {
   await s.unload("load");
-  const call = await s.chat("load-cold", filler("load_probe", 256));
+  const call = await s.chat("load-cold", filler("load_probe", 12));
   const { models } = await s.ps("load-ps");
   s.summary.load = {
     load_duration_ms: call.load_duration === null ? null : call.load_duration / 1e6,

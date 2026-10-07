@@ -53,8 +53,45 @@ describe("measurement 1 (speed)", () => {
       (r) => r.path === "/api/chat" || (r.path === "/api/generate" && r.body.keep_alive === 0),
     );
     const chatIdx = seq.map((r, i) => (r.path === "/api/chat" ? i : -1)).filter((i) => i >= 0);
-    expect(chatIdx.length).toBe(6);
-    for (const i of [0, 2, 4]) expect(seq[chatIdx[i]! - 1]!.path).toBe("/api/generate");
+    // the first two chats are the calibration calls, then cold/warm pairs
+    expect(chatIdx.length).toBe(8);
+    for (const i of [2, 4, 6]) expect(seq[chatIdx[i]! - 1]!.path).toBe("/api/generate");
+  });
+
+  test("calibrated sizes land within 15% of the targets under a content-sensitive tokenizer; chars/4 would miss", async () => {
+    const s = await run([1, 2]);
+    const targets = [4096, 16384, 32768];
+    expect(s.speed.map((x) => x.target_tokens)).toEqual(targets);
+    for (const x of s.speed) {
+      for (const c of [x.cold, x.warm]) {
+        expect(c.target_tokens).toBe(x.target_tokens);
+        expect(Math.abs(c.prompt_eval_count! / x.target_tokens - 1)).toBeLessThan(0.15);
+        expect(c.size_ratio).toBeCloseTo(c.prompt_eval_count! / x.target_tokens, 6);
+      }
+      expect(STUDY_NUM_CTX).toBeGreaterThan(x.cold.prompt_eval_count! + 128);
+    }
+    const first = s.cache!.first;
+    expect(first.target_tokens).toBe(16384);
+    expect(Math.abs(first.prompt_eval_count! / 16384 - 1)).toBeLessThan(0.15);
+    // the fake really models the defect: for every sized prompt a chars/4 estimate misses its count by far more than 15%
+    const prompts = chats().slice(2).map((c) => c.body.messages[0].content as string).filter((t) => t.length > 3000);
+    expect(prompts.length).toBe(8); // 3 sizes x cold/warm + 2 cache calls (the first two chats are calibration)
+    for (const t of prompts) {
+      const near = [4096, 16384, 32768].some((n) => Math.abs(t.length / 4 / n - 1) <= 0.15);
+      expect(near).toBe(false);
+    }
+    // cold and warm prompts differ
+    expect(new Set(prompts).size).toBe(prompts.length);
+    expect(s.errors).toEqual([]);
+    expect(s.calibration!.tokens_per_line).toBeGreaterThan(1);
+  });
+
+  test("a size outside 15% of target is a warning in errors, not a failure", async () => {
+    fake.stop();
+    fake = startFakeOllama({ chatReply: () => ({ prompt_eval_count: 100 }) });
+    const s = await run([1]);
+    expect(s.speed.length).toBe(3);
+    expect(s.errors.some((e) => e.includes("size warning"))).toBe(true);
   });
 
   test("null figure when a duration is zero", async () => {
@@ -185,6 +222,9 @@ describe("classifyDecision", () => {
       expect(classifyDecision({ content: c })).toBe("invalid");
     }
   });
+  test("invalid: a property the action does not allow (additionalProperties false)", () => {
+    expect(classifyDecision({ content: '{"action":"search","query":"x","path":"y"}' })).toBe("invalid");
+  });
   test("empty: missing, empty or whitespace-only content", () => {
     for (const c of [undefined, "", "  \n\t"]) expect(classifyDecision({ content: c })).toBe("empty");
   });
@@ -194,6 +234,30 @@ describe("classifyDecision", () => {
     expect(classifyDecision({ content: VALID, thinking: "let me see" })).toBe("thinking_leaked");
     expect(classifyDecision({ content: "", thinking: "x" })).toBe("thinking_leaked");
     expect(classifyDecision({ content: VALID, thinking: "" })).toBe("valid");
+  });
+});
+
+describe("DECISION_SCHEMA (the schema sent in `format`)", () => {
+  test("one anyOf object per action with its own required fields and no extra properties", () => {
+    const alts = (DECISION_SCHEMA as any).anyOf as any[];
+    expect(alts.length).toBe(5);
+    const byAction = Object.fromEntries(alts.map((a) => [a.properties.action.enum[0], a]));
+    const required: Record<string, string[]> = {
+      read_file: ["path", "start_line", "end_line"],
+      search: ["query"],
+      edit: ["path", "search", "replace"],
+      run_check: ["check"],
+      finish: ["summary"],
+    };
+    expect(Object.keys(byAction).sort()).toEqual(Object.keys(required).sort());
+    for (const [action, fields] of Object.entries(required)) {
+      const a = byAction[action];
+      expect(a.properties.action.enum).toEqual([action]);
+      expect([...a.required].sort()).toEqual(["action", ...fields].sort());
+      expect(Object.keys(a.properties).sort()).toEqual(["action", ...fields].sort());
+      expect(a.additionalProperties).toBe(false);
+    }
+    expect(byAction.read_file.properties.start_line.type).toBe("integer");
   });
 });
 

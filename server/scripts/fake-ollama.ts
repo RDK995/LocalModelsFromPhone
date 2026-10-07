@@ -1,7 +1,8 @@
 /**
  * Test-only scripted fake Ollama (Bun.serve on port 0) for the M34 timing study tests.
  * Single-slot like a memory-limited machine: loading a model evicts the others.
- * /api/chat (non-stream): prompt_eval_count ~ chars/4; when the prompt shares a long prefix
+ * /api/chat (non-stream): prompt_eval_count from a content-sensitive tokenizer (see countTokens: identifier-like words,
+ * single digits and punctuation, so the count is NOT chars/4 and depends on the text); when the prompt shares a long prefix
  * with the model's previous prompt only the new part is counted (simulated prompt cache);
  * load_duration > 0 only when the model was not loaded (or was loaded at another num_ctx).
  */
@@ -31,6 +32,15 @@ export interface FakeOllama {
 export interface FakeScript {
   /** Fields merged over the default reply. A `__status` field makes the reply an HTTP error. */
   chatReply?: (req: any) => Partial<ChatResponse> & { __status?: number };
+}
+
+/** Fake tokenizer: a letter run costs ceil(len/3), every digit 1, every other non-space character 1. */
+export function countTokens(text: string): number {
+  let n = 0;
+  for (const m of text.matchAll(/[A-Za-z]+|\d|[^\sA-Za-z\d]/g)) {
+    n += /^[A-Za-z]/.test(m[0]) ? Math.ceil(m[0].length / 3) : 1;
+  }
+  return n;
 }
 
 const CACHE_MIN_PREFIX_CHARS = 256;
@@ -93,9 +103,9 @@ export function startFakeOllama(script: FakeScript = {}): FakeOllama {
         for (; common < prompt.length && common < prev.length; common++) {
           if (prompt[common] !== prev[common]) break;
         }
-        const evalChars = common >= CACHE_MIN_PREFIX_CHARS ? prompt.length - common : prompt.length;
+        const evalText = common >= CACHE_MIN_PREFIX_CHARS ? prompt.slice(common) : prompt;
         lastPrompt.set(model, prompt);
-        const promptCount = Math.max(1, Math.ceil(evalChars / 4));
+        const promptCount = Math.max(1, countTokens(evalText));
         const { __status: _s, ...rest } = extra;
         const reply: ChatResponse = {
           model,
