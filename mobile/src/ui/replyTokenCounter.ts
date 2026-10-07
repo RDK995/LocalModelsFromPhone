@@ -14,6 +14,8 @@ export interface ReplyCounterState {
   finishedAt?: number;
   /** Exact token count from the done event; replaces the estimate. */
   evalCount?: number;
+  /** Status of the done event; only a normal finish ("complete") makes evalCount trustworthy. */
+  doneStatus?: "complete" | "cancelled";
 }
 
 /** Estimator: about one token per 4 characters of streamed text (thinking included), rounded up. */
@@ -30,29 +32,39 @@ export function replyElapsedSeconds(startedAt: number, now: number, finishedAt?:
   return Math.max(0, Math.floor(((finishedAt ?? now) - startedAt) / 1000));
 }
 
+/**
+ * The one count rule, used by the live line and the saved value: the done
+ * event's eval_count replaces the estimate only on a normal finish with a count
+ * > 0. A stopped reply's eval_count (content chunks only; 0 for a cancelled
+ * deep research run) is not the count at the stop, so the estimate stands.
+ */
+export function replyTokenCount(state: ReplyCounterState): number {
+  if (state.doneStatus === "complete" && state.evalCount !== undefined && state.evalCount > 0) {
+    return state.evalCount;
+  }
+  return estimateTokens(state.thinking.length + state.content.length);
+}
+
 /** The line for a reply, or undefined when it has no start time. */
 export function replyTokenLineFor(state: ReplyCounterState, now: number): string | undefined {
   if (state.startedAt === undefined) return undefined;
-  const tokens =
-    state.evalCount ?? estimateTokens(state.thinking.length + state.content.length);
-  return replyTokenLine(tokens, replyElapsedSeconds(state.startedAt, now, state.finishedAt));
+  return replyTokenLine(
+    replyTokenCount(state),
+    replyElapsedSeconds(state.startedAt, now, state.finishedAt)
+  );
 }
 
 /**
- * The count and seconds to save with a finished reply: the done event's exact
- * count when it is > 0, else the estimate at the end. Undefined without a start time.
+ * The count and seconds to save with a finished reply, by the same rule as the
+ * live line. Undefined without a start time.
  */
 export function finalReplyCount(
   state: ReplyCounterState,
   now: number
 ): { eval_count: number; reply_seconds: number } | undefined {
   if (state.startedAt === undefined) return undefined;
-  const eval_count =
-    state.evalCount !== undefined && state.evalCount > 0
-      ? state.evalCount
-      : estimateTokens(state.thinking.length + state.content.length);
   return {
-    eval_count,
+    eval_count: replyTokenCount(state),
     reply_seconds: replyElapsedSeconds(state.startedAt, now, state.finishedAt),
   };
 }

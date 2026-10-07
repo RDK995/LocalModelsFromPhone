@@ -87,13 +87,28 @@ describe("saved reply token count (M29-T3)", () => {
     expect(line).toBe("↓ 77 tokens · 2s");
   });
 
-  it("a stopped reply keeps the done event's count", async () => {
+  it("a stopped reply keeps the estimate it had at the stop, not the done event's count", async () => {
     const { reply, line } = await run(
       clientFor(() => sse([ev("content", { text: "12345678" }), doneEv("cancelled", 5)]))
     );
     expect(reply.status).toBe("stopped");
-    expect(reply.eval_count).toBe(5);
-    expect(line).toBe("↓ 5 tokens · 2s");
+    expect(reply.eval_count).toBe(2);
+    expect(line).toBe("↓ 2 tokens · 2s");
+  });
+
+  it("a stopped reply with thinking keeps the full estimate (thinking included) at the stop", async () => {
+    // 40 thinking chars + 8 content chars -> 12 tokens; the cancelled done says 2 (content chunks only).
+    const { reply, line } = await run(
+      clientFor(() =>
+        sse([
+          ev("thinking", { text: "x".repeat(40) }),
+          ev("content", { text: "12345678" }),
+          doneEv("cancelled", 2),
+        ])
+      )
+    );
+    expect(reply.eval_count).toBe(12);
+    expect(line).toBe("↓ 12 tokens · 3s");
   });
 
   it("a stopped reply with a zero count keeps the estimate it had at the stop", async () => {

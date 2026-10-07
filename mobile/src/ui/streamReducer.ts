@@ -66,7 +66,7 @@ export function applyStreamEvent(
       // counted (FR60), i.e. one that has a start time.
       const counted =
         acc.startedAt !== undefined
-          ? { finishedAt: now, evalCount: event.data.eval_count }
+          ? { finishedAt: now, evalCount: event.data.eval_count, doneStatus: event.data.status }
           : null;
       if (!counted && !event.data.research) return acc;
       return {
