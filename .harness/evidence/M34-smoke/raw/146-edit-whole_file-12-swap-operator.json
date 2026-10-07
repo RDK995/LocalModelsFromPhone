@@ -1,0 +1,40 @@
+{
+  "label": "edit-whole_file-12-swap-operator",
+  "endpoint": "/api/chat",
+  "request": {
+    "model": "qwen3-coder:30b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Rewrite the file below. Instruction: Change `isAdult` so that exactly 18 counts as an adult.\n\nReply with the complete new file content and nothing else.\n\nFile:\nexport function isAdult(age: number): boolean {\n  return age > 18;\n}\n\nexport function isSenior(age: number): boolean {\n  return age >= 65;\n}\n"
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "keep_alive": -1,
+    "options": {
+      "num_ctx": 40960,
+      "num_predict": 2048,
+      "temperature": 0
+    }
+  },
+  "response": {
+    "model": "qwen3-coder:30b",
+    "created_at": "2026-10-07T21:30:27.726158Z",
+    "message": {
+      "role": "assistant",
+      "content": "export function isAdult(age: number): boolean {\n  return age >= 18;\n}\n\nexport function isSenior(age: number): boolean {\n  return age >= 65;\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 985407541,
+    "load_duration": 112267833,
+    "prompt_eval_count": 83,
+    "prompt_eval_duration": 260540000,
+    "eval_count": 39,
+    "eval_duration": 610123000
+  },
+  "status": 200,
+  "wall_ms": 986,
+  "started_at": "2026-10-07T21:30:26.740Z"
+}

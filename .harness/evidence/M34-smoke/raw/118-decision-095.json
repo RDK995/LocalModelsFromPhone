@@ -1,0 +1,155 @@
+{
+  "label": "decision-095",
+  "endpoint": "/api/chat",
+  "request": {
+    "model": "qwen3-coder:30b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "You are a coding worker. Task 96: Make the timeout 5000 ms instead of 1000 (variant 9).\nFile src/timeout.ts (line 10 onward):\nexport const TIMEOUT_MS = 1000;\nReply with exactly one action as JSON: one of read_file, search, edit, run_check, finish, with its fields."
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "keep_alive": -1,
+    "format": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "read_file"
+              ]
+            },
+            "path": {
+              "type": "string"
+            },
+            "start_line": {
+              "type": "integer"
+            },
+            "end_line": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "action",
+            "path",
+            "start_line",
+            "end_line"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "search"
+              ]
+            },
+            "query": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "query"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "edit"
+              ]
+            },
+            "path": {
+              "type": "string"
+            },
+            "search": {
+              "type": "string"
+            },
+            "replace": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "path",
+            "search",
+            "replace"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "run_check"
+              ]
+            },
+            "check": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "check"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "finish"
+              ]
+            },
+            "summary": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "summary"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "options": {
+      "num_ctx": 40960,
+      "num_predict": 256,
+      "temperature": 0
+    }
+  },
+  "response": {
+    "model": "qwen3-coder:30b",
+    "created_at": "2026-10-07T21:29:44.118254Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n  \"action\": \"edit\",\n  \"path\": \"src/timeout.ts\",\n  \"search\": \"export const TIMEOUT_MS = 1000;\",\n  \"replace\": \"export const TIMEOUT_MS = 5000;\"\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 1231467625,
+    "load_duration": 111425709,
+    "prompt_eval_count": 89,
+    "prompt_eval_duration": 257262999,
+    "eval_count": 52,
+    "eval_duration": 841050000
+  },
+  "status": 200,
+  "wall_ms": 1232,
+  "started_at": "2026-10-07T21:29:42.886Z"
+}

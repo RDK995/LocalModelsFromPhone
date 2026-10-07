@@ -17446,7 +17446,7 @@
       "architecture": "C7, C9, C11",
       "requirements": [],
       "traces": "FR62 (measurements (1)-(5) and the forgiving applier), FR68 (forgiving search/replace applier), AC44 (tool part)",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "3e92285b081baee79c33f86ebc1a3f1562a8f7ec on m34-timing-study-command",
@@ -17664,8 +17664,8 @@
           "scope": [
             "M34-AC4"
           ],
-          "packet": ".harness/tasks/M34-T5.md (reuse; out-dir M34-smoke)",
-          "artifact": null,
+          "packet": ".harness/tasks/M34-T7.md",
+          "artifact": ".harness/evidence/M34-smoke/run.log",
           "after": [
             "M34-T6"
           ],
@@ -17675,7 +17675,17 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "same as M34-T5 on the corrected command"
           },
-          "attempts": []
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "orchestrator read run.log tail, summary.json keys/errors/restore/decisions/size_ratio, raw count, preflight/postflight operation+generation directly (no source change to verify)",
+              "evidence": ".harness/evidence/M34-smoke/",
+              "note": "2026-10-07T21:17Z qwen3-coder:30b, Ollama 0.32.14; preflight idle; exit 0, errors [], 167 raw files, all five measurements; restore true (qwen3.5:35b-a3b back at 262144), postflight idle."
+            }
+          ]
         }
       ],
       "reviews": [],
@@ -17687,7 +17697,11 @@
           "diff": "git diff 3e92285b081baee79c33f86ebc1a3f1562a8f7ec HEAD"
         }
       ],
-      "follow_ups": [],
+      "follow_ups": [
+        "Calibration under-shoots by a steady ~10% on the real tokenizer (size_ratio 0.900-0.906 at every size; tokens_per_line rounded to 30 with wrapper 0 while the calibration counts imply ~30 per line plus a small negative intercept). Within the +-15% band; M35 may want a closer fit.",
+        "The CLI exits 1 whenever summary.errors is non-empty, so a size warning alone gives exit 1 although every measurement ran; consider separating warnings from errors in M35.",
+        "The header doc comment of server/scripts/timing-study.ts still says ~4K/16K/32K and does not mention calibration."
+      ],
       "complexity_signals": [
         "IMPLEMENTATION_PLUS_LIVE_PROOF"
       ],
