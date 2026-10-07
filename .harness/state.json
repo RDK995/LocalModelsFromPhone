@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "current_milestone": "M29",
+ "current_milestone": "M30",
  "requirements": {
   "FR9": "M1",
   "FR12": "M1",
@@ -16559,45 +16559,49 @@
     "FR60"
    ],
    "traces": "AC42 (FR60 part: the live counter rises with streamed output and is replaced by the exact count at finish; a web reply's exact count is the sum over its tool rounds and a deep research run's over all its calls; the count and time survive closing and reopening; a stopped reply keeps its partial count and a resumed reply continues it; old replies show no count; all existing tests pass), FR11 (resume after a drop), FR10 (Stop), FR36/FR38 (deep research run and its stop/resume)",
-   "status": "REVIEW",
+   "status": "DONE",
    "review_cycles": 1,
    "review_override": null,
    "baseline": "d3b741ae4b14283cacaa790851f0c3e053780c25 on m29-reply-token-counter",
    "as_built": {
-    "artifact": null,
-    "result": "PENDING"
+    "artifact": ".harness/as-built/M29.md",
+    "result": "RECORDED - 12 of 12 files attributed; components C1, C3, C6, C7; 4 edges; no claim mismatches"
    },
    "criteria": [
     {
      "id": "M29-AC1",
      "text": "Server tests through POST /v1/chat and the generation's events stream (GET /v1/generations/{id}/events) with a faked Ollama: the finish (done) event of an ordinary reply carries Ollama's eval_count for that call; of a web reply, the sum of eval_count over every model call of every tool round; of a deep research run, the sum over every model call in the run; thinking tokens are included because they are part of Ollama's eval_count. Existing done-event fields are unchanged.",
-     "status": "PENDING",
+     "status": "PASS",
      "evidence": [
-      "M29-T1 verifier PASS: server/src/http/replyTokenCount.test.ts; .harness/evidence/M29-T1-verifier.log"
+      "M29-T1 verifier PASS: server/src/http/replyTokenCount.test.ts; .harness/evidence/M29-T1-verifier.log",
+      "Review cycle 2 (sonnet): PASS; reviewer re-ran server 494 pass / mobile 695 pass, both typechecks exit 0 — .harness/evidence/M29-review2.log"
      ]
     },
     {
      "id": "M29-AC2",
      "text": "App tests over faked streamed events, in both modes and for ordinary, web and deep research replies: while the reply streams, a line under it shows an estimated token count, thinking included, and the seconds elapsed (e.g. \"↓ 312 tokens · 14s\"), and the count rises as content and thinking events arrive; when the done event arrives the estimate is replaced by the done event's exact count.",
-     "status": "PENDING",
+     "status": "PASS",
      "evidence": [
-      "M29-T2 verifier PASS: mobile/src/chat/replyTokenCounterSession.test.ts, mobile/src/ui/replyTokenCounter.test.ts; .harness/evidence/M29-T2-verifier.log"
+      "M29-T2 verifier PASS: mobile/src/chat/replyTokenCounterSession.test.ts, mobile/src/ui/replyTokenCounter.test.ts; .harness/evidence/M29-T2-verifier.log",
+      "Review cycle 2 (sonnet): PASS; reviewer re-ran server 494 pass / mobile 695 pass, both typechecks exit 0 — .harness/evidence/M29-review2.log"
      ]
     },
     {
      "id": "M29-AC3",
      "text": "App tests: the final count and elapsed time are saved with the reply and shown under it after the conversation store is reloaded (close and reopen); a stopped reply keeps the count it had at the stop; a reply resumed after a drop (Last-Event-ID resume, FR11) continues counting from where it was, not from zero; a reply that ends in an error saves no exact count; a reply saved before this change (no stored count) shows no count line.",
-     "status": "PENDING",
+     "status": "PASS",
      "evidence": [
-      "M29-T3 verifier PASS: mobile/src/chat/replyTokenCountSaved.test.ts (6 tests, one per clause incl. zero-count stop); .harness/evidence/M29-T3-verifier.log"
+      "M29-T3 verifier PASS: mobile/src/chat/replyTokenCountSaved.test.ts (6 tests, one per clause incl. zero-count stop); .harness/evidence/M29-T3-verifier.log",
+      "Review cycle 2 (sonnet): PASS; reviewer re-ran server 494 pass / mobile 695 pass, both typechecks exit 0 — .harness/evidence/M29-review2.log"
      ]
     },
     {
      "id": "M29-AC4",
      "text": "All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.",
-     "status": "PENDING",
+     "status": "PASS",
      "evidence": [
-      "server: M29-T1 verifier, bun test 494 pass + typecheck exit 0 (.harness/evidence/M29-T1-verifier.log); mobile: M29-T3 verifier (last mobile task), bun test 691 pass + typecheck exit 0 (.harness/evidence/M29-T3-verifier.log)"
+      "server: M29-T1 verifier, bun test 494 pass + typecheck exit 0 (.harness/evidence/M29-T1-verifier.log); mobile: M29-T3 verifier (last mobile task), bun test 691 pass + typecheck exit 0 (.harness/evidence/M29-T3-verifier.log)",
+      "Review cycle 2 (sonnet): PASS; reviewer re-ran server 494 pass / mobile 695 pass, both typechecks exit 0 — .harness/evidence/M29-review2.log"
      ]
     }
    ],
@@ -16762,7 +16766,34 @@
      ],
      "tier": "Top",
      "reason_code": "TOP_ROUTED_TASK_IN_DIFF",
-     "review_tier_note": "inferred by the fix cycle: diff d3b741a..638fcc8 contains M29-T3, accepted at Top (attempt 4); the report does not state its tier"
+     "review_tier_note": "confirmed by the implement skill: cycle-1 reviewer was invoked at opus (Top) because M29-T3 in the diff was accepted at Top",
+     "model": "opus"
+    },
+    {
+     "cycle": 2,
+     "verdict": "PASS",
+     "tier": "Mid",
+     "model": "sonnet",
+     "reason_code": "MID_ROUTED_TASK_IN_DIFF",
+     "diff_range": "d3b741a..23fefe7",
+     "scope": "full milestone (widened: correction changed mobile/src/ui/replyTokenCounter.test.ts, not named by a cycle-1 finding); correction range 638fcc8..23fefe7",
+     "findings": {
+      "BLOCKER": 0,
+      "IMPORTANT": 0,
+      "OPTIONAL": 0
+     },
+     "per_criterion": {
+      "M29-AC1": "PASS",
+      "M29-AC2": "PASS",
+      "M29-AC3": "PASS",
+      "M29-AC4": "PASS"
+     },
+     "resolved_findings": [
+      "F1",
+      "F2"
+     ],
+     "validation": ".harness/evidence/M29-review2.log",
+     "report": null
     }
    ],
    "findings": [],

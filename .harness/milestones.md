@@ -720,7 +720,7 @@ Treat logging in at the unlock screen as part of the reboot (no change), then do
 
 ## M29 — While a reply is being written the phone shows its tokens rising, then the Mac's exact count, kept with the reply
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -734,7 +734,7 @@ C1, C2, C3, C6, C7
 
 ### As-Built
 
-Pending.
+.harness/as-built/M29.md — RECORDED - 12 of 12 files attributed; components C1, C3, C6, C7; 4 edges; no claim mismatches
 
 ### Acceptance Criteria
 
@@ -775,6 +775,8 @@ Cycle 1: report `.harness/reviews/M29-cycle1.md` (CHANGES REQUIRED, SUBSTANTIVE:
 Corrections:
 - M29-C1 (F1 IMPORTANT, F2 OPTIONAL) commit ccc965c - Mid/sonnet ORDINARY_IMPLEMENTATION, attempt 3 PASS, verifier PASS (`.harness/evidence/M29-C1-verifier.log`). Phone only (review option (a)): one shared rule `replyTokenCount(state)` in replyTokenCounter.ts used by both `replyTokenLineFor` and `finalReplyCount` - the done event's eval_count replaces the estimate only when the done status is "complete" and eval_count > 0, otherwise the estimate at the stop stands and is saved; streamReducer's done case records `doneStatus`. Red 12 pass / 4 fail; green: focused 16 pass, mobile 695 pass, typecheck exit 0. The existing test "a stopped reply keeps the done event's count" changed in place to assert the estimate is kept (2, not 5); new tests: stop with thinking (line before/after done and after reload equal, saved), eval_count 0 line equals saved, normal finish unchanged.
 Correction diff `638fcc8..HEAD` files (outside .harness/): mobile/src/chat/replyTokenCountSaved.test.ts, mobile/src/ui/replyTokenCounter.test.ts, mobile/src/ui/replyTokenCounter.ts, mobile/src/ui/streamReducer.ts. Files not named by a cycle-1 finding: mobile/src/ui/replyTokenCounter.test.ts (unit tests of the shared rule the findings' suggested corrections ask for); the other three are named in F1/F2 evidence. Server unchanged.
+
+Cycle 2: PASS — tier Mid (sonnet, MID_ROUTED_TASK_IN_DIFF), diff d3b741a..23fefe7, full milestone (widened: the correction changed mobile/src/ui/replyTokenCounter.test.ts, which no cycle-1 finding named; correction range 638fcc8..23fefe7); per-criterion M29-AC1/AC2/AC3/AC4 PASS; F1 and F2 resolved; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; reviewer re-ran server 494 pass / mobile 695 pass, both typechecks exit 0 — .harness/evidence/M29-review2.log. No report (PASS). Cycle 1 ran at opus (Top), as the state record infers.
 
 ### Review Cycles
 
