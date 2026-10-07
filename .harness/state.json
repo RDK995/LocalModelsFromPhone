@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M31",
+  "current_milestone": "M32",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -16990,45 +16990,49 @@
         "FR58"
       ],
       "traces": "AC41 (FR57, FR58 parts: the switch reads \"Ken-GPT | Ken Code\" and shows the current mode under FR54's rules; each mode's screens show that mode's logo; the coding banner reads \"KEN CODE \u00b7 <model>\"; app.json names the app \"Ken-GPT\" with the Ken-GPT logo as icon and splash; all existing tests pass), FR54 (switch rules unchanged), FR56 (banner, font and code tag kept)",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "eb6a6bff88cc187465171a2ac7bbe686a6b9e151 on m31-ken-branding",
       "as_built": {
-        "artifact": null,
-        "result": "PENDING"
+        "artifact": ".harness/as-built/M31.md",
+        "result": "RECORDED - 16 of 16 files attributed; components C1, C8; 1 edge; no claim mismatches"
       },
       "criteria": [
         {
           "id": "M31-AC1",
           "text": "App tests: the mode switch reads \"Ken-GPT | Ken Code\" (no \"Chat | Coding\" remains in the app) and shows the current mode under FR54's rules, each side carrying its mode's logo; screen titles name the mode as Ken-GPT or Ken Code; the coding conversation list's banner reads \"KEN CODE \u00b7 <resident model>\", or says no coding model is loaded.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "M31-T1 verifier PASS: mobile/src/ui/brandLogo.test.ts (switch labels Ken-GPT/Ken Code with BrandLogo per side, no old names under src, screenTitle) + mobile/src/ui/codingListMarks.test.ts (KEN CODE banner forms); .harness/evidence/M31-T1-verifier.log"
+            "M31-T1 verifier PASS: mobile/src/ui/brandLogo.test.ts (switch labels Ken-GPT/Ken Code with BrandLogo per side, no old names under src, screenTitle) + mobile/src/ui/codingListMarks.test.ts (KEN CODE banner forms); .harness/evidence/M31-T1-verifier.log",
+            "Review cycle 1 (sonnet): PASS; reviewer re-ran server 509 pass / mobile 730 pass, both typechecks exit 0; .harness/evidence/M31-review.log"
           ]
         },
         {
           "id": "M31-AC2",
           "text": "App tests: the models, conversations and chat screens show the current mode's logo at the top, the Ken-GPT logo in chat mode and the Ken Code logo in coding mode; each logo is drawn from bundled artwork matching Direction D (Ken-GPT: white joined chevron K on #0F766E rounded square; Ken Code: \"|<\" in #5EEAD4 on #12201F rounded square with #1F3533 edge) with no network request; app text keeps the system font in chat mode and the built-in monospace in coding mode (no custom font bundled).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "M31-T1 verifier PASS: mobile/src/ui/brandLogo.test.ts (Direction D geometry and colours, joined vs split K, header logo on models/conversations/chat, BrandLogoView imports only react/react-native/./brandLogo, no react-native-svg/expo-font, no font files); .harness/evidence/M31-T1-verifier.log"
+            "M31-T1 verifier PASS: mobile/src/ui/brandLogo.test.ts (Direction D geometry and colours, joined vs split K, header logo on models/conversations/chat, BrandLogoView imports only react/react-native/./brandLogo, no react-native-svg/expo-font, no font files); .harness/evidence/M31-T1-verifier.log",
+            "Review cycle 1 (sonnet): PASS; reviewer re-ran server 509 pass / mobile 730 pass, both typechecks exit 0; .harness/evidence/M31-review.log"
           ]
         },
         {
           "id": "M31-AC3",
           "text": "Test of `mobile/app.json`: `expo.name` is \"Ken-GPT\"; `expo.icon` and the splash image point at the bundled Ken-GPT logo image, and those files exist in the repository.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "M31-T2 verifier PASS: mobile/src/appConfig.test.ts (expo.name Ken-GPT, icon and splash exist as PNG, 1024x1024, pixel spot checks, byte-identical regeneration); .harness/evidence/M31-T2-verifier.log"
+            "M31-T2 verifier PASS: mobile/src/appConfig.test.ts (expo.name Ken-GPT, icon and splash exist as PNG, 1024x1024, pixel spot checks, byte-identical regeneration); .harness/evidence/M31-T2-verifier.log",
+            "Review cycle 1 (sonnet): PASS; reviewer re-ran server 509 pass / mobile 730 pass, both typechecks exit 0; .harness/evidence/M31-review.log"
           ]
         },
         {
           "id": "M31-AC4",
           "text": "Behaviour is unchanged and all existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0; existing tests that assert \"Chat | Coding\" or \"CODING MODE\" are changed in place to the new names, not deleted.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "Both verifiers: mobile 730 pass, mobile typecheck exit 0; codingListMarks.test.ts assertions renamed in place. Server suite to be run by the reviewer (no server file changed)."
+            "Both verifiers: mobile 730 pass, mobile typecheck exit 0; codingListMarks.test.ts assertions renamed in place. Server suite to be run by the reviewer (no server file changed).",
+            "Review cycle 1 (sonnet): PASS; reviewer re-ran server 509 pass / mobile 730 pass, both typechecks exit 0; .harness/evidence/M31-review.log"
           ]
         }
       ],
@@ -17091,7 +17095,29 @@
           ]
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "MID_ROUTED_TASK_IN_DIFF",
+          "diff_range": "eb6a6bf..e4139fb",
+          "scope": "full milestone",
+          "per_criterion": {
+            "M31-AC1": "PASS",
+            "M31-AC2": "PASS",
+            "M31-AC3": "PASS",
+            "M31-AC4": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 0
+          },
+          "artifact": null
+        }
+      ],
       "findings": [],
       "validation": [
         {

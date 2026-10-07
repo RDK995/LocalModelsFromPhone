@@ -734,7 +734,7 @@ Cycle 1: PASS — tier Mid (sonnet, MID_ROUTED_TASK_IN_DIFF), diff a0c8a24..a1d0
 
 ## M31 — The app is called Ken-GPT and Ken Code, with each mode's logo on its screens and its side of the switch
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -748,14 +748,14 @@ C1, C8
 
 ### As-Built
 
-Pending.
+`.harness/as-built/M31.md` - RECORDED - 16 of 16 files attributed; components C1, C8; 1 edge; no claim mismatches.
 
 ### Acceptance Criteria
 
-- [ ] **M31-AC1**: App tests: the mode switch reads "Ken-GPT | Ken Code" (no "Chat | Coding" remains in the app) and shows the current mode under FR54's rules, each side carrying its mode's logo; screen titles name the mode as Ken-GPT or Ken Code; the coding conversation list's banner reads "KEN CODE · <resident model>", or says no coding model is loaded.
-- [ ] **M31-AC2**: App tests: the models, conversations and chat screens show the current mode's logo at the top, the Ken-GPT logo in chat mode and the Ken Code logo in coding mode; each logo is drawn from bundled artwork matching Direction D (Ken-GPT: white joined chevron K on #0F766E rounded square; Ken Code: "|<" in #5EEAD4 on #12201F rounded square with #1F3533 edge) with no network request; app text keeps the system font in chat mode and the built-in monospace in coding mode (no custom font bundled).
-- [ ] **M31-AC3**: Test of `mobile/app.json`: `expo.name` is "Ken-GPT"; `expo.icon` and the splash image point at the bundled Ken-GPT logo image, and those files exist in the repository.
-- [ ] **M31-AC4**: Behaviour is unchanged and all existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0; existing tests that assert "Chat | Coding" or "CODING MODE" are changed in place to the new names, not deleted.
+- [x] **M31-AC1**: App tests: the mode switch reads "Ken-GPT | Ken Code" (no "Chat | Coding" remains in the app) and shows the current mode under FR54's rules, each side carrying its mode's logo; screen titles name the mode as Ken-GPT or Ken Code; the coding conversation list's banner reads "KEN CODE · <resident model>", or says no coding model is loaded.
+- [x] **M31-AC2**: App tests: the models, conversations and chat screens show the current mode's logo at the top, the Ken-GPT logo in chat mode and the Ken Code logo in coding mode; each logo is drawn from bundled artwork matching Direction D (Ken-GPT: white joined chevron K on #0F766E rounded square; Ken Code: "|<" in #5EEAD4 on #12201F rounded square with #1F3533 edge) with no network request; app text keeps the system font in chat mode and the built-in monospace in coding mode (no custom font bundled).
+- [x] **M31-AC3**: Test of `mobile/app.json`: `expo.name` is "Ken-GPT"; `expo.icon` and the splash image point at the bundled Ken-GPT logo image, and those files exist in the repository.
+- [x] **M31-AC4**: Behaviour is unchanged and all existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0; existing tests that assert "Chat | Coding" or "CODING MODE" are changed in place to the new names, not deleted.
 
 ### Baseline
 
@@ -778,7 +778,7 @@ cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test && bun run typec
 
 ### Review
 
-Pending.
+Cycle 1: PASS (tier Mid, model sonnet, reason MID_ROUTED_TASK_IN_DIFF; diff eb6a6bf..e4139fb, full milestone). Per-criterion: M31-AC1 PASS, M31-AC2 PASS, M31-AC3 PASS, M31-AC4 PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran server 509 pass / mobile 730 pass, both typechecks exit 0 (`.harness/evidence/M31-review.log`).
 
 ### Review Cycles
 
