@@ -1,0 +1,14 @@
+== ollama --version
+ollama version is 0.32.14
+== ollama list
+NAME               ID              SIZE     MODIFIED    
+qwen3.5:35b-a3b    3460ffeede54    23 GB    6 days ago     
+nemotron3:33b      f6d8b7ff496c    27 GB    4 weeks ago    
+qwen3.8:27b        22130167c4c2    17 GB    4 weeks ago    
+devstral:24b       9bd74193e939    14 GB    4 weeks ago    
+qwen3-coder:30b    06c1097efce0    18 GB    6 weeks ago    
+qwen3.6:27b        a50eda8ed977    17 GB    6 weeks ago    
+== /api/ps
+{"models":[{"name":"qwen3.5:35b-a3b","model":"qwen3.5:35b-a3b","size":26741298952,"digest":"3460ffeede5453ead027dbd2f821b12ad0aa3de54630971993babdb2165221f7","details":{"parent_model":"","format":"gguf","family":"qwen35moe","families":["qwen35moe"],"parameter_size":"36.0B","quantization_level":"Q4_K_M"},"expires_at":"2319-01-17T21:18:18.174471807Z","size_vram":26741298952,"context_length":262144}]}
+== /v1/state
+{"models":[{"name":"qwen3.5:35b-a3b","size_bytes":23869191742,"tools":true,"coding":false,"coding_suggested":false},{"name":"nemotron3:33b","size_bytes":27638631632,"tools":true,"coding":false,"coding_suggested":false},{"name":"qwen3.8:27b","size_bytes":17741872154,"tools":true,"coding":false,"coding_suggested":false},{"name":"devstral:24b","size_bytes":14333928046,"tools":true,"coding":true,"coding_suggested":false},{"name":"qwen3-coder:30b","size_bytes":18556700761,"tools":true,"coding":true,"coding_suggested":true},{"name":"qwen3.6:27b","size_bytes":17420432739,"tools":true,"coding":false,"coding_suggested":false}],"resident":{"name":"qwen3.5:35b-a3b","loaded_by_server":true},"operation":{"kind":"idle"},"generation":null,"deep_research_model":"qwen3.5:35b-a3b"}
