@@ -1,0 +1,26 @@
+=== TASK VERIFICATION: M36-T1 ===
+Date: 2026-10-08
+
+COMMAND RUN:
+cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/projects.test.ts src/http/projects.test.ts && bun test && bun run typecheck
+
+EXIT STATUS: 0
+
+TEST RESULTS:
+=== Running focused tests ===
+ 27 pass
+ 0 fail
+ 45 expect() calls
+Ran 27 tests across 2 files. [47.00ms]
+
+=== Running full server suite ===
+ 577 pass
+ 0 fail
+ 5008 expect() calls
+Ran 577 tests across 42 files. [20.35s]
+
+=== Running typecheck ===
+$ tsc --noEmit
+(clean - no output)
+
+SUMMARY: All tests pass, typecheck clean.

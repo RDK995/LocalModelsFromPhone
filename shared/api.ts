@@ -129,3 +129,24 @@ export interface ErrorResponse {
   error: string;
   message?: string;
 }
+
+/** FR63: why a listed project cannot be used. */
+export type ProjectRefusalReason = "unsupported_language" | "folder_missing" | "not_git_repository";
+
+/** FR63: one entry of GET /v1/projects. */
+export type Project =
+  | { name: string; folder: string; language: string; state: "ready" }
+  | {
+      name: string;
+      folder: string;
+      language: string;
+      state: "refused";
+      reason: ProjectRefusalReason;
+      message: string;
+    };
+
+export type ProjectState = Project["state"];
+
+export interface ProjectsResponse {
+  projects: Project[];
+}

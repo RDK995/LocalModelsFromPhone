@@ -16,6 +16,10 @@
  *                            coding models GET /v1/state flags (FR50); a missing file means
  *                            qwen3-coder:30b + devstral:24b; an invalid file stops startup
  *                            (default ~/.phone-models/coding-models.json)
+ *   PHONE_MODELS_PROJECTS_FILE - JSON file {"projects_root": "...", "projects": [...]} listing the
+ *                            projects coding jobs may use (FR63), served by GET /v1/projects; a
+ *                            missing file means no projects; an invalid file stops startup
+ *                            (default ~/.phone-models/projects.json)
  *
  * Test-only overrides (never set these in the LaunchAgent):
  *   PHONE_MODELS_PORT        - listen port (loopback host is not overridable)
@@ -28,6 +32,7 @@ import { readFileSync, statSync } from "fs";
 import { homedir } from "os";
 import { join } from "path";
 import { DEFAULT_CODING_MODELS_FILE, readCodingModelsConfig } from "./codingModels";
+import { DEFAULT_PROJECTS_FILE, readProjectsConfig } from "./jobs/projects";
 import { GenerationManager } from "./generations/manager";
 import { createServer, DEFAULT_RESEARCH_MODEL, setValidToken } from "./http/server";
 import { OllamaClient } from "./ollama/client";
@@ -96,6 +101,9 @@ export function main(env: Record<string, string | undefined> = process.env): voi
 
   setValidToken(readTokenFile(tokenFile));
 
+  const projectsFile = env.PHONE_MODELS_PROJECTS_FILE || DEFAULT_PROJECTS_FILE;
+  readProjectsConfig(projectsFile); // refuse to start on an invalid file
+
   const ollama = new OllamaClient(env.PHONE_MODELS_OLLAMA_URL || OLLAMA_URL);
   const webTools = createWebTools({ baseUrl: env.PHONE_MODELS_SEARCH_URL || SEARCH_URL });
   const budgetMs = parseResearchBudget(env.PHONE_MODELS_RESEARCH_BUDGET_MS);
@@ -107,6 +115,7 @@ export function main(env: Record<string, string | undefined> = process.env): voi
     icon: webTools.icon,
     researchModel: parseResearchModel(env.PHONE_MODELS_RESEARCH_MODEL),
     codingModels: readCodingModelsConfig(env.PHONE_MODELS_CODING_MODELS_FILE || DEFAULT_CODING_MODELS_FILE),
+    projects: { configFile: projectsFile },
   });
 
   if (server.hostname !== LISTEN_HOST) {

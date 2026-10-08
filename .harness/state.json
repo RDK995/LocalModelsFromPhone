@@ -17965,8 +17965,18 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "new module + route + config reader following D-M25-1"
           },
-          "attempts": [],
-          "status": "PLANNED",
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M36-T1-verifier.log",
+              "note": "focused 27 pass; server suite 577 pass 0 fail; tsc clean; buildRoutes and routeTable.test.ts unchanged"
+            }
+          ],
+          "status": "ACCEPTED",
           "packet": ".harness/tasks/M36-T1.md",
           "scope": [
             "M36-AC1",

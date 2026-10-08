@@ -22,6 +22,7 @@ import {
 } from "../models/manager";
 import type { IconResult } from "../web/tools";
 import { DEFAULT_CODING_MODELS, type CodingModelsConfig } from "../codingModels";
+import { buildProjectRoutes, type ProjectsOptions } from "./projectRoutes";
 import type {
   ErrorResponse,
   ChatRequest,
@@ -60,6 +61,8 @@ export interface CreateServerOptions {
   codingModels?: CodingModelsConfig;
   /** FR45 SSE keep-alive comment interval in ms; defaults to DEFAULT_KEEP_ALIVE_MS. */
   keepAliveMs?: number;
+  /** FR63 projects registry for GET /v1/projects; when absent the list is empty. */
+  projects?: ProjectsOptions;
   /** C12 icon lookup; when absent, /v1/icon answers 502 icon_unavailable. */
   icon?: (host: string, signal: AbortSignal) => Promise<IconResult>;
 }
@@ -722,11 +725,12 @@ export function createServer({
   researchModel = DEFAULT_RESEARCH_MODEL,
   codingModels = DEFAULT_CODING_MODELS,
   keepAliveMs = DEFAULT_KEEP_ALIVE_MS,
+  projects,
 }: CreateServerOptions): ReturnType<typeof Bun.serve> {
   const genManager = manager ?? new GenerationManager(ollama);
   const modelManager = models ?? new ModelManager(ollama, genManager, {}, { model: researchModel, numCtx: genManager.researchNumCtx() });
 
-  const routes = buildRoutes({
+  const routes = [...buildRoutes({
     genManager,
     modelManager,
     ollama,
@@ -734,7 +738,7 @@ export function createServer({
     researchModel,
     codingModels,
     keepAliveMs,
-  });
+  }), ...buildProjectRoutes(projects)];
 
   return Bun.serve({
     hostname: LISTEN_HOST,
