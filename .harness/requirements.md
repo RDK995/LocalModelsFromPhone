@@ -1453,6 +1453,13 @@ All proven against the live Mac Studio and Ollama, not mocks.
 - **Download the two newer models for the study** (human, 2026-10-07): Qwen3.6-35B-A3B and
   Qwen3-Coder-Next. Chosen over timing only installed models. A one-off pull on the Mac for FR62;
   the Non-Goal "downloading models" still applies to the app.
+- **Add an uncensored Qwen3.6 to the study and to chat** (human, 2026-10-08: "Let's pull the
+  huihui_ai one and add to the speed tests and as an option for chat"): FR62. A seventh candidate,
+  `huihui_ai/Qwen3.6-abliterated:27b` (a community build of Qwen3.6 27B with refusals removed, not
+  published by Qwen; 27b chosen by Claude to match the installed `qwen3.6:27b`). Pulled once on the
+  Mac after the six-candidate run, so its download does not disturb their timings. Chat lists every
+  installed Ollama model, so being installed is what makes it a chat option; no code change. The
+  Non-Goal "downloading models" still applies to the app.
 - **Existing and new projects** (human, 2026-10-07): FR63–FR64. Chosen over this app's code only and
   over picked existing projects only. New projects start from a fixed starter kit (chosen over the
   model designing them).
