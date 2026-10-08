@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M37",
+  "current_milestone": "M38",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -18315,15 +18315,15 @@
       "id": "M38",
       "title": "A new job is asked for, clarified with up to three questions, and its checks approved through the server API",
       "outcome": "Gated on FR62: not started until M35 is DONE and the owner's FR62(a)-(c) choices (queue mode; job model and num_ctx; turn, wall-clock, attempt caps and job time budget) are recorded in Decisions of .harness/requirements.md. Through bearer-protected routes the owner asks for a job on a `ready` listed project in their own words; the job is kept on the Mac. The job model may first ask up to 3 multiple-choice questions (2-4 options, one marked suggested) as schema-checked JSON, answered by tapping an option or typing; then it proposes 1-3 Given/When/Then scenarios by filling a JSON schema (feature; scenarios with name, given, when, then, optional examples table); server code renders the `.feature` file and a plain-text view. Step phrases already in the project's step library are offered to the model as allowed values; any other phrase is allowed only as a new step and marked \"new\". The owner approves, or rejects with a note and the model proposes again; after 3 rejected proposals the job ends *not agreed*. Nothing in the project changes before approval. Proven through the API with a scripted fake Ollama against M36's TypeScript kit project. One signal, CONCURRENCY_LIFECYCLE (the job's state machine and its record on the Mac start here); seam check: queueing, starting and restart behaviour are M42, so this slice owns only clarifying -> waiting for you -> approved/not agreed.",
-      "architecture": "C4, C5, C7; new job/project component pending owner agreement (see Follow-ups)",
+      "architecture": "C4, C5, C7, C16 (C16 per D-M36-1, agreed by the owner 2026-10-08; it owns the job lifecycle)",
       "requirements": [
         "FR66"
       ],
       "traces": "AC46 (questions, scenario rendering, library steps, third rejection), FR65 (asking for a job; jobs kept on the Mac), FR76 (request, questions and answers, scenarios in the record)",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "56c556408c7f86562a57d5073f2038aff6f5fd54 on m38-job-questions-and-checks",
       "as_built": null,
       "criteria": [
         {
