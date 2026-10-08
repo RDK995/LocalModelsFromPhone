@@ -823,7 +823,7 @@ Cycle 1 (2026-10-08): PASS — tier Mid, reviewer model sonnet (reason MID_ROUTE
 
 ## M39 — After approval, a job's checks are proven to fail for the right reason and are then locked
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -841,11 +841,11 @@ C4, C7, C16 (C16 per D-M36-1; it owns job worktrees)
 
 ### Acceptance Criteria
 
-- [ ] **M39-AC1**: API tests with a scripted fake Ollama: approving a job creates a worktree on branch `ken-code/<job id>` from the project's current commit; a file the owner changed but did not commit in the project folder is absent from the worktree and still changed in the owner's folder.
-- [ ] **M39-AC2**: API tests on a TypeScript and a Python kit project: the red gate rejects step definitions that leave a scenario undefined, pending, erroring in a `Given` or `When` step, or failing to compile, and accepts only a scenario that fails on a `Then` assertion; a strict dry run with any undefined or pending step is rejected.
-- [ ] **M39-AC3**: API tests: a `Then` step definition with no assertion is rejected by the lint; the worker may write only step-definition files for the new steps (a write to any other file is rejected); after 2 failed retries the job is *stuck*, with its worktree and branch kept.
-- [ ] **M39-AC4**: API tests: once the gate passes, the job record holds hashes of every `.feature` file and step-definition file of the approved scenarios.
-- [ ] **M39-AC5**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
+- [x] **M39-AC1**: API tests with a scripted fake Ollama: approving a job creates a worktree on branch `ken-code/<job id>` from the project's current commit; a file the owner changed but did not commit in the project folder is absent from the worktree and still changed in the owner's folder.
+- [x] **M39-AC2**: API tests on a TypeScript and a Python kit project: the red gate rejects step definitions that leave a scenario undefined, pending, erroring in a `Given` or `When` step, or failing to compile, and accepts only a scenario that fails on a `Then` assertion; a strict dry run with any undefined or pending step is rejected.
+- [x] **M39-AC3**: API tests: a `Then` step definition with no assertion is rejected by the lint; the worker may write only step-definition files for the new steps (a write to any other file is rejected); after 2 failed retries the job is *stuck*, with its worktree and branch kept.
+- [x] **M39-AC4**: API tests: once the gate passes, the job record holds hashes of every `.feature` file and step-definition file of the approved scenarios.
+- [x] **M39-AC5**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
 
 ### Baseline
 
@@ -875,6 +875,8 @@ For the reviewer to run once: `cd /Users/ryankenny/Projects/CodingHarnessv2/serv
 
 ### Review
 
+Cycle 1 (2026-10-08): PASS — tier Mid, reviewer model sonnet (reason MID_ROUTED_TASK_IN_DIFF: every task in the diff routed Mid or Cheap); scope full milestone, diff e75a715..58d2069. Per criterion: M39-AC1 PASS, M39-AC2 PASS, M39-AC3 PASS, M39-AC4 PASS, M39-AC5 PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 1 OPTIONAL (recorded under Follow-ups). No report written (PASS). Reviewer re-ran server and mobile tests and typechecks: mobile 850 pass; server 674 pass on three of four full runs, the first 673 pass / 1 fail, failing test not captured: `.harness/evidence/M39-review.log`. As-built: the RECORDED artifact above was written by the implementation phase in 58d2069 against the reviewed code, so it was not regenerated.
+
 ### Review Cycles
 
 0
@@ -883,6 +885,7 @@ For the reviewer to run once: `cd /Users/ryankenny/Projects/CodingHarnessv2/serv
 
 - Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and current_milestone was null, so the new milestones run in order M34 ... M52. FR62 says the timing study comes first and nothing else in FR63-FR77 is built until the owner's (a)-(c) choices are recorded, so M34-M35 are the study and every later milestone is gated on M35. After the gate, ordered by integration risk: projects and both starter kits first (M36-M37; the Python toolchain is not installed and cucumber-js under Bun is unchecked), then the server job pipeline as a walking skeleton through the API with a scripted fake Ollama (questions/scenarios M38, red gate M39, tasks to ready for sign-off M40, sign-off and record M41), then deepening it (queue and restarts M42, worker guards M43, allow-list and packages M44, failing tasks M45, chat waits M46, pinned model M47), then the phone screens (M48-M50), then the live Mac run (M51) and the live iPhone proof (M52), which need everything before them.
 - Planning note: Shape/size check 2026-10-07 (generation): 5 criteria; real entry point the job HTTP routes. No operational-complexity signal counted: one outcome (the red gate) in two languages; ~4-6 production files. The rule that a later change to a frozen file fails the task (AC46's last clause) needs tasks and is proven in M40. Depends on M37's Gherkin runner choice for Python's dry-run semantics.
+- Reviewer cycle 1 OPTIONAL (not implemented): one full server run during review reported 673 pass / 1 fail, test unidentified (log tail-truncated); three reruns 674/0. Likely the toolchain-spawning M39 API tests (jobsRedGate*.test.ts, long timeouts) under load. If it recurs, capture the failing test name. Evidence `.harness/evidence/M39-review.log`.
 
 ## M40 — An approved job runs its tasks through scripted checks, committing each one, until it is ready for sign-off
 

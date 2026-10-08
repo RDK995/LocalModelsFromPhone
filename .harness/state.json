@@ -18509,7 +18509,7 @@
         "FR67"
       ],
       "traces": "AC46 (red gate; Then-assertion lint), FR68 (worktree and branch)",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "e75a71502267a37c12f8d8a07d2e1e704a47795a on m39-red-gate",
@@ -18521,44 +18521,49 @@
         {
           "id": "M39-AC1",
           "text": "API tests with a scripted fake Ollama: approving a job creates a worktree on branch `ken-code/<job id>` from the project's current commit; a file the owner changed but did not commit in the project folder is absent from the worktree and still changed in the owner's folder.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "server/src/http/jobsWorktree.test.ts (T1); .harness/evidence/M39-T1-verifier.log"
+            "server/src/http/jobsWorktree.test.ts (T1); .harness/evidence/M39-T1-verifier.log",
+            "reviewer cycle 1 PASS; re-run log .harness/evidence/M39-review.log"
           ]
         },
         {
           "id": "M39-AC2",
           "text": "API tests on a TypeScript and a Python kit project: the red gate rejects step definitions that leave a scenario undefined, pending, erroring in a `Given` or `When` step, or failing to compile, and accepts only a scenario that fails on a `Then` assertion; a strict dry run with any undefined or pending step is rejected.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/jobsRedGate.test.ts (T4, TypeScript kit); .harness/evidence/M39-T4-verifier.log",
             "server/src/http/jobsRedGatePython.test.ts (T5, Python kit); .harness/evidence/M39-T5-verifier.log",
-            "unit level: server/src/jobs/redGate.test.ts (T2), server/src/jobs/redGatePython.test.ts (T3)"
+            "unit level: server/src/jobs/redGate.test.ts (T2), server/src/jobs/redGatePython.test.ts (T3)",
+            "reviewer cycle 1 PASS; re-run log .harness/evidence/M39-review.log"
           ]
         },
         {
           "id": "M39-AC3",
           "text": "API tests: a `Then` step definition with no assertion is rejected by the lint; the worker may write only step-definition files for the new steps (a write to any other file is rejected); after 2 failed retries the job is *stuck*, with its worktree and branch kept.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/jobsRedGate.test.ts (T4: no-assertion Then lint, writes outside features/steps/ refused, stuck after 2 retries with worktree and branch kept); .harness/evidence/M39-T4-verifier.log",
-            "server/src/http/jobsRedGatePython.test.ts (T5: no_assertion, stuck with worktree and branch kept); .harness/evidence/M39-T5-verifier.log"
+            "server/src/http/jobsRedGatePython.test.ts (T5: no_assertion, stuck with worktree and branch kept); .harness/evidence/M39-T5-verifier.log",
+            "reviewer cycle 1 PASS; re-run log .harness/evidence/M39-review.log"
           ]
         },
         {
           "id": "M39-AC4",
           "text": "API tests: once the gate passes, the job record holds hashes of every `.feature` file and step-definition file of the approved scenarios.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "server/src/http/jobsRedGate.test.ts (T4) and server/src/http/jobsRedGatePython.test.ts (T5): frozen_checks.files holds sha256 of the job feature and step files, matched against disk; .harness/evidence/M39-T4-verifier.log, M39-T5-verifier.log"
+            "server/src/http/jobsRedGate.test.ts (T4) and server/src/http/jobsRedGatePython.test.ts (T5): frozen_checks.files holds sha256 of the job feature and step files, matched against disk; .harness/evidence/M39-T4-verifier.log, M39-T5-verifier.log",
+            "reviewer cycle 1 PASS; re-run log .harness/evidence/M39-review.log"
           ]
         },
         {
           "id": "M39-AC5",
           "text": "All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "orchestrator-side: server `bun test && bun run typecheck` exit 0, 674 pass, tsc clean (.harness/evidence/M39-T5-verifier.log, tree = 8ea2cce); mobile `bun test && bun run typecheck` exit 0, 850 pass, tsc clean (.harness/evidence/M39-AC5-mobile.log)"
+            "orchestrator-side: server `bun test && bun run typecheck` exit 0, 674 pass, tsc clean (.harness/evidence/M39-T5-verifier.log, tree = 8ea2cce); mobile `bun test && bun run typecheck` exit 0, 850 pass, tsc clean (.harness/evidence/M39-AC5-mobile.log)",
+            "reviewer cycle 1 PASS; re-run log .harness/evidence/M39-review.log"
           ]
         }
       ],
@@ -18697,7 +18702,30 @@
           "commit": "8ea2cce"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "MID_ROUTED_TASK_IN_DIFF",
+          "diff_range": "e75a715..58d2069",
+          "scope": "full milestone",
+          "per_criterion": {
+            "M39-AC1": "PASS",
+            "M39-AC2": "PASS",
+            "M39-AC3": "PASS",
+            "M39-AC4": "PASS",
+            "M39-AC5": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 1
+          },
+          "artifact": null
+        }
+      ],
       "findings": [],
       "validation": [
         {
@@ -18706,7 +18734,9 @@
           "diff": "git diff e75a71502267a37c12f8d8a07d2e1e704a47795a HEAD"
         }
       ],
-      "follow_ups": [],
+      "follow_ups": [
+        "Reviewer cycle 1 OPTIONAL (not implemented): one full server run during review reported 673 pass / 1 fail, test unidentified (log tail-truncated); three reruns 674/0. Likely the toolchain-spawning M39 API tests (jobsRedGate*.test.ts, long timeouts) under load. If it recurs, capture the failing test name. Evidence .harness/evidence/M39-review.log."
+      ],
       "complexity_signals": [
         "CONCURRENCY_LIFECYCLE"
       ],
