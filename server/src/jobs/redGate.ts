@@ -4,6 +4,7 @@
  * types and the dispatch; each language has its own adapter.
  */
 
+import { runRedGatePython } from "./redGatePython";
 import { runRedGateTypescript } from "./redGateTypescript";
 
 export type GateLanguage = "typescript" | "python";
@@ -46,5 +47,5 @@ export function truncateOutput(text: string): string {
 
 export async function runRedGate(input: GateInput): Promise<GateResult> {
   if (input.language === "typescript") return runRedGateTypescript(input);
-  throw new Error(`The red gate for ${input.language} is not implemented`);
+  return runRedGatePython(input);
 }
