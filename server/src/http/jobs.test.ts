@@ -77,7 +77,7 @@ describe("jobs API", () => {
   });
 
   it("requires a bearer token", async () => {
-    for (const [m, p] of [["POST", "/v1/jobs"], ["GET", "/v1/jobs"], ["GET", "/v1/jobs/x"], ["POST", "/v1/jobs/x/answers"]]) {
+    for (const [m, p] of [["POST", "/v1/jobs"], ["GET", "/v1/jobs"], ["GET", "/v1/jobs/x"], ["POST", "/v1/jobs/x/answers"], ["POST", "/v1/jobs/x/approve"], ["POST", "/v1/jobs/x/reject"]]) {
       expect((await fetch(url(p), { method: m })).status).toBe(401);
     }
   });
@@ -144,16 +144,12 @@ describe("jobs API", () => {
     expect(stuck.events.at(-1).detail.length).toBeGreaterThan(0);
   });
 
-  it("stays in clarifying when the model asks nothing", async () => {
+  it("goes straight to proposing when the model asks nothing", async () => {
     replies.length = 0;
-    replies.push(reply());
+    replies.push(reply(), "not a proposal", "still not", "nope");
     const job = await ask();
-    await waitFor(job.id, "clarifying");
-    await Bun.sleep(30);
-    const again = (await (await get(`/v1/jobs/${job.id}`)).json()) as any;
-    expect(again.model_calls).toHaveLength(1);
-    expect(again.state).toBe("clarifying");
-    expect(again.waiting_for).toBeNull();
+    const stuck = await waitFor(job.id, "stuck");
+    expect(stuck.model_calls.map((c: any) => `${c.step}:${c.outcome}`)).toEqual(["questions:ok", "proposal:invalid", "proposal:invalid", "proposal:invalid"]);
     expect((await post(`/v1/jobs/${job.id}/answers`, { answers: [] })).status).toBe(409);
   });
 

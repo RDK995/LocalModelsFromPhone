@@ -7,6 +7,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFile
 import { homedir } from "os";
 import { join } from "path";
 import type { Question } from "./jobQuestions";
+import type { PlainStep, Proposal } from "./scenarios";
 
 export const DEFAULT_JOBS_DIR = join(homedir(), ".phone-models", "jobs");
 
@@ -34,6 +35,16 @@ export interface JobEvent {
   detail?: string;
 }
 
+export interface JobProposal {
+  n: number;
+  at: string;
+  proposal: Proposal;
+  /** The rendered .feature text. */
+  feature: string;
+  plain_text: { text: string; steps: PlainStep[] };
+  decision: { kind: "approved" | "rejected"; at: string; note?: string } | null;
+}
+
 export interface Job {
   id: string;
   project: string;
@@ -44,8 +55,8 @@ export interface Job {
   updated_at: string;
   questions: Question[];
   answers: JobAnswer[];
-  proposals: unknown[];
-  approved_scenarios: unknown[] | null;
+  proposals: JobProposal[];
+  approved_scenarios: Omit<JobProposal, "n" | "at" | "decision"> | null;
   model_calls: JobModelCall[];
   events: JobEvent[];
 }

@@ -9,12 +9,17 @@ import type { OllamaChatRequest } from "../ollama/client";
 import { JOB_MODEL, JOB_NUM_CTX } from "./jobModel";
 import { QUESTIONS_SCHEMA, validateQuestions, type Question } from "./jobQuestions";
 import { JobStore, type Job, type JobAnswer } from "./jobStore";
+import { proposalSchema, readStepLibrary, renderFeature, renderPlainText, validateProposal, type Proposal } from "./scenarios";
 
 export const MAX_QUESTION_ATTEMPTS = 3;
+export const MAX_PROPOSAL_ATTEMPTS = 3;
+export const MAX_REJECTIONS = 3;
+
+export type ProjectResolver = (name: string) => { folder: string; language: string } | null;
 
 export class JobError extends Error {
   constructor(
-    readonly code: "wrong_state" | "invalid_answers",
+    readonly code: "wrong_state" | "invalid_answers" | "invalid_note",
     readonly reason: string
   ) {
     super(reason);
@@ -30,7 +35,8 @@ export class JobService {
 
   constructor(
     jobsDir: string,
-    private readonly ollama: OllamaChatClient
+    private readonly ollama: OllamaChatClient,
+    private readonly resolveProject: ProjectResolver = () => null
   ) {
     this.store = new JobStore(jobsDir);
   }
@@ -109,8 +115,159 @@ export class JobService {
     return this.chains.get(id) ?? Promise.resolve();
   }
 
-  /** Hook for M38-T3: propose scenarios from the request and answers. Does nothing yet. */
-  protected async proposeScenarios(_id: string): Promise<void> {}
+  /** @throws {JobError} wrong_state (409); null when there is no such job */
+  approve(id: string): Job | null {
+    const job = this.store.load(id);
+    if (!job) return null;
+    const latest = this.awaitingApproval(job);
+    const at = now();
+    latest.decision = { kind: "approved", at };
+    job.approved_scenarios = { proposal: latest.proposal, feature: latest.feature, plain_text: latest.plain_text };
+    job.state = "queued";
+    job.waiting_for = null;
+    job.updated_at = at;
+    job.events.push({ at, kind: "approved", detail: `proposal ${latest.n}` });
+    this.store.save(job);
+    return job;
+  }
+
+  /** @throws {JobError} wrong_state (409) or invalid_note (400); null when there is no such job */
+  reject(id: string, note: unknown): Job | null {
+    const job = this.store.load(id);
+    if (!job) return null;
+    const latest = this.awaitingApproval(job);
+    if (typeof note !== "string" || note.trim() === "") {
+      throw new JobError("invalid_note", "Say what to change: the note must not be empty.");
+    }
+    const at = now();
+    latest.decision = { kind: "rejected", at, note: note.trim() };
+    job.updated_at = at;
+    job.waiting_for = null;
+    job.events.push({ at, kind: "rejected", detail: note.trim() });
+    if (job.proposals.filter((p) => p.decision?.kind === "rejected").length >= MAX_REJECTIONS) {
+      job.state = "not_agreed";
+      job.events.push({ at, kind: "not_agreed", detail: `${MAX_REJECTIONS} proposals were rejected.` });
+      this.store.save(job);
+    } else {
+      job.state = "clarifying";
+      this.store.save(job);
+      this.enqueue(job.id, () => this.proposeScenarios(job.id));
+    }
+    return job;
+  }
+
+  private awaitingApproval(job: Job): Job["proposals"][number] {
+    const latest = job.proposals[job.proposals.length - 1];
+    if (job.state !== "waiting_for_you" || job.waiting_for !== "approval" || !latest || latest.decision) {
+      throw new JobError("wrong_state", `The job is ${job.state}; it is not waiting for approval.`);
+    }
+    return latest;
+  }
+
+  /** Ask the job model for a scenario proposal (read-only on the project folder); 3 invalid replies make the job stuck. */
+  private async proposeScenarios(id: string): Promise<void> {
+    const first = this.store.load(id);
+    if (!first) return;
+    const project = this.resolveProject(first.project);
+    const language = project?.language;
+    if (!project || (language !== "typescript" && language !== "python")) {
+      first.state = "stuck";
+      first.waiting_for = null;
+      first.events.push({ at: now(), kind: "stuck", detail: `Project "${first.project}" can no longer be found.` });
+      this.store.save(first);
+      return;
+    }
+    const library = await readStepLibrary(project.folder, language);
+    for (let attempt = 1; attempt <= MAX_PROPOSAL_ATTEMPTS; attempt++) {
+      const job = this.store.load(id);
+      if (!job) return;
+      const startedAt = Date.now();
+      let outcome: "ok" | "invalid" | "error" = "error";
+      let detail: string | undefined;
+      let proposal: Proposal | null = null;
+      try {
+        const content = await this.chat(this.proposalRequest(job, language, library));
+        let parsed: unknown;
+        try {
+          parsed = JSON.parse(content);
+        } catch {
+          parsed = undefined;
+        }
+        proposal = validateProposal(parsed, library);
+        outcome = proposal ? "ok" : "invalid";
+        if (!proposal) detail = "The reply was not a valid scenario proposal.";
+      } catch (error) {
+        detail = error instanceof Error ? error.message : String(error);
+      }
+      const at = now();
+      job.model_calls.push({
+        at,
+        step: "proposal",
+        model: JOB_MODEL,
+        duration_ms: Date.now() - startedAt,
+        outcome,
+        ...(detail === undefined ? {} : { detail }),
+      });
+      job.updated_at = at;
+      if (proposal) {
+        const n = job.proposals.length + 1;
+        job.proposals.push({
+          n,
+          at,
+          proposal,
+          feature: renderFeature(proposal),
+          plain_text: renderPlainText(proposal),
+          decision: null,
+        });
+        job.state = "waiting_for_you";
+        job.waiting_for = "approval";
+        job.events.push({ at, kind: "proposed", detail: `proposal ${n}` });
+        this.store.save(job);
+        return;
+      }
+      if (attempt === MAX_PROPOSAL_ATTEMPTS) {
+        job.state = "stuck";
+        job.waiting_for = null;
+        job.events.push({
+          at,
+          kind: "stuck",
+          detail: `The model gave no usable scenario proposal in ${MAX_PROPOSAL_ATTEMPTS} attempts.`,
+        });
+      }
+      this.store.save(job);
+    }
+  }
+
+  private proposalRequest(job: Job, language: string, library: string[]): OllamaChatRequest {
+    const qa = job.questions.map((q, i) => {
+      const a = job.answers.find((x) => x.question === i);
+      const answer = a ? (a.option !== undefined ? q.options[a.option]?.label : a.text) : "(no answer)";
+      return `Q: ${q.text}\nA: ${answer}`;
+    });
+    const notes = job.proposals.flatMap((p) =>
+      p.decision?.kind === "rejected" ? [`Proposal ${p.n} was rejected. The owner's note: ${p.decision.note}`] : []
+    );
+    const parts = [`Project: ${job.project}\nLanguage: ${language}\n\nThe owner's request:\n${job.request}`];
+    if (qa.length > 0) parts.push(`Clarifying questions and the owner's answers:\n${qa.join("\n\n")}`);
+    if (notes.length > 0) {
+      parts.push(`Earlier proposals the owner rejected (propose again, taking every note into account):\n${notes.join("\n")}`);
+    }
+    return {
+      model: JOB_MODEL,
+      messages: [
+        {
+          role: "system",
+          content:
+            "You propose 1 to 3 behaviour scenarios (Given/When/Then) for a coding job. Reuse the existing step phrases " +
+            "wherever possible; only when none fits, give a step as new_step. Reply with JSON only.",
+        },
+        { role: "user", content: parts.join("\n\n") },
+      ],
+      format: proposalSchema(library),
+      options: { num_ctx: JOB_NUM_CTX },
+      think: false,
+    };
+  }
 
   private enqueue(id: string, step: () => Promise<void>): void {
     const next = (this.chains.get(id) ?? Promise.resolve()).then(step).catch(() => {});
@@ -196,6 +353,10 @@ export class JobService {
       options: { num_ctx: JOB_NUM_CTX },
       think: false,
     };
+    return this.chat(request);
+  }
+
+  private async chat(request: OllamaChatRequest): Promise<string> {
     let content = "";
     for await (const chunk of this.ollama.chat(request)) {
       if (chunk.message?.content) content += chunk.message.content;

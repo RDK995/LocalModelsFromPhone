@@ -3,6 +3,7 @@
  */
 
 import { JobError, JobService } from "../jobs/jobs";
+import type { Job } from "../jobs/jobStore";
 import { listProjects, readProjectsConfig } from "../jobs/projects";
 import type { OllamaChatClient } from "../generations/manager";
 import type { Route } from "./server";
@@ -20,7 +21,23 @@ const fail = (error: string, reason: string, status: number, extra: Record<strin
 
 export function buildJobRoutes(options: JobsOptions | undefined, projects: { configFile: string } | undefined, ollama: OllamaChatClient): Route[] {
   if (!options) return [];
-  const service = new JobService(options.jobsDir, ollama);
+  const service = new JobService(options.jobsDir, ollama, (name) => {
+    if (!projects) return null;
+    try {
+      return readProjectsConfig(projects.configFile).projects.find((p) => p.name === name) ?? null;
+    } catch {
+      return null;
+    }
+  });
+  const decide = (run: () => Job | null): Response => {
+    try {
+      const job = run();
+      return job ? json(job) : notFound();
+    } catch (error) {
+      if (error instanceof JobError) return fail(error.code, error.reason, error.code === "wrong_state" ? 409 : 400);
+      throw error;
+    }
+  };
   const notFound = () => fail("job_not_found", "There is no job with that id.", 404);
   return [
     {
@@ -83,6 +100,25 @@ export function buildJobRoutes(options: JobsOptions | undefined, projects: { con
           if (error instanceof JobError) return fail(error.code, error.reason, error.code === "wrong_state" ? 409 : 400);
           throw error;
         }
+      },
+    },
+    {
+      method: "POST",
+      path: "/v1/jobs/{id}/approve",
+      handler: (_req, params) => decide(() => service.approve(params.id)),
+    },
+    {
+      method: "POST",
+      path: "/v1/jobs/{id}/reject",
+      handler: async (req, params) => {
+        let raw: unknown;
+        try {
+          raw = await req.json();
+        } catch {
+          raw = undefined;
+        }
+        const note = (typeof raw === "object" && raw !== null ? (raw as { note?: unknown }).note : undefined);
+        return decide(() => service.reject(params.id, note));
       },
     },
   ];
