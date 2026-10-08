@@ -18754,16 +18754,19 @@
       "architecture": "C4, C5, C7, C16 (C16 per D-M36-1, agreed by the owner 2026-10-08; it owns the job lifecycle)",
       "requirements": [],
       "traces": "FR69 (planning call, checks cheapest first, trimmed failure output), FR68 (planning call, task shape, worker turn options), AC47 (checks cheapest first)",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 1,
       "review_override": null,
       "baseline": "4ecb730c778d08729bb4c98341cde85cf89a4bb7 on m40a-plan-and-check-tasks",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M40a.md",
+        "result": "RECORDED - 14 of 14 files attributed; components C4, C7, C16; 2 edges; 1 claim mismatch (C5 claimed but not in diff; C16 calls the Ollama client C7 directly for job model requests)"
+      },
       "criteria": [
         {
           "id": "M40a-AC1",
           "text": "API tests with a scripted fake Ollama: the plan is accepted only as schema-valid JSON whose tasks each name a goal, at most 2 files inside the project, a unit test command and the scenarios served; a plan leaving an approved scenario uncovered, naming a file outside the project, or with more than 2 files in a task is rejected and re-planned once, and a second bad plan leaves the job *stuck*. Every worker call carries `think: false`, a `num_predict` cap, the configured `num_ctx` and `keep_alive: -1`, and is logged with FR41's fields.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/jobs/taskPlan.test.ts, server/src/http/jobsPlan.test.ts (T1); .harness/evidence/M40a-T1-verifier.log"
           ]
@@ -18771,7 +18774,7 @@
         {
           "id": "M40a-AC2",
           "text": "API tests: after a task the server runs lint, typecheck, the task's unit tests and the task's scenarios in that order and stops at the first failure (later checks are not run); the trimmed failure output (the failing assertion plus stack frames in the task's files) is what the next worker call receives; a worker reply claiming success while a check fails does not commit the task.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/jobsChecks.test.ts, server/src/jobs/trimOutput.test.ts (T2); .harness/evidence/M40a-T2-verifier.log",
             "cycle-1 correction C1 (82f0b40): server/src/http/jobsChecks.test.ts scenario-failure test (lint/typecheck/unit 0, scenarios non-zero) and no-match test; server/src/jobs/taskChecks.test.ts scenariosExecuted; .harness/evidence/M40a-C1-verifier.log"
@@ -18874,18 +18877,42 @@
           "model": "opus",
           "reason_code": "TOP_ATTEMPT_IN_DIFF",
           "tier_note": "derived by the fix-cycle orchestrator from SKILL.md's review-tier rule (M40a-T2's accepted attempt 4 ran at Top/opus); the review report itself does not state the model it ran on"
+        },
+        {
+          "cycle": 2,
+          "verdict": "PASS",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "MID_ROUTED_TASK_IN_DIFF",
+          "diff_range": "a3cef00a655a0828ce0a6634aaf7b3ed2a3e8dcb..0c69de5",
+          "scope": "correction diff (no file outside cycle-1 findings changed)",
+          "per_criterion": {
+            "M40a-AC1": "PASS",
+            "M40a-AC2": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 0
+          },
+          "artifact": null,
+          "review_log": ".harness/evidence/M40a-review.log"
         }
       ],
       "findings": [
         {
+          "id": "M40a-cycle1-F1",
           "cycle": 1,
           "severity": "IMPORTANT",
           "summary": "no API test shows the scenarios check failing; a scenario filter matching nothing passes (0 scenarios, exit 0)",
-          "status": "CORRECTED",
+          "status": "RESOLVED",
           "task": "M40a-C1",
-          "commit": "82f0b40"
+          "commit": "82f0b40",
+          "report": ".harness/reviews/M40a-cycle1.md",
+          "resolved_by": "cycle 2 review PASS (sonnet), correction M40a-C1 82f0b40"
         },
         {
+          "id": "M40a-cycle1-F2",
           "cycle": 1,
           "severity": "OPTIONAL",
           "summary": "model-chosen unit_test_command runs without an allow-list",

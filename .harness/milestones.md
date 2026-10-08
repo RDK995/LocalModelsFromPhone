@@ -839,7 +839,7 @@ Cycle 1 (2026-10-08): PASS — tier Mid, reviewer model sonnet (reason MID_ROUTE
 
 ## M40a — An approved job is planned into checked tasks, and each task's work is run through lint, typecheck, unit tests and scenarios in order
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -853,10 +853,12 @@ C4, C5, C7, C16 (C16 per D-M36-1, agreed by the owner 2026-10-08; it owns the jo
 
 ### As-Built
 
+`.harness/as-built/M40a.md` — RECORDED: 14 of 14 files attributed; components C4, C7, C16; 2 edges; 1 claim mismatch (C5 claimed but not in diff; C16 calls the Ollama client C7 directly for job model requests)
+
 ### Acceptance Criteria
 
-- [ ] **M40a-AC1**: API tests with a scripted fake Ollama: the plan is accepted only as schema-valid JSON whose tasks each name a goal, at most 2 files inside the project, a unit test command and the scenarios served; a plan leaving an approved scenario uncovered, naming a file outside the project, or with more than 2 files in a task is rejected and re-planned once, and a second bad plan leaves the job *stuck*. Every worker call carries `think: false`, a `num_predict` cap, the configured `num_ctx` and `keep_alive: -1`, and is logged with FR41's fields.
-- [ ] **M40a-AC2**: API tests: after a task the server runs lint, typecheck, the task's unit tests and the task's scenarios in that order and stops at the first failure (later checks are not run); the trimmed failure output (the failing assertion plus stack frames in the task's files) is what the next worker call receives; a worker reply claiming success while a check fails does not commit the task.
+- [x] **M40a-AC1**: API tests with a scripted fake Ollama: the plan is accepted only as schema-valid JSON whose tasks each name a goal, at most 2 files inside the project, a unit test command and the scenarios served; a plan leaving an approved scenario uncovered, naming a file outside the project, or with more than 2 files in a task is rejected and re-planned once, and a second bad plan leaves the job *stuck*. Every worker call carries `think: false`, a `num_predict` cap, the configured `num_ctx` and `keep_alive: -1`, and is logged with FR41's fields.
+- [x] **M40a-AC2**: API tests: after a task the server runs lint, typecheck, the task's unit tests and the task's scenarios in that order and stops at the first failure (later checks are not run); the trimmed failure output (the failing assertion plus stack frames in the task's files) is what the next worker call receives; a worker reply claiming success while a check fails does not commit the task.
 
 ### Baseline
 
@@ -888,6 +890,8 @@ Fix cycle 1 (2026-10-08):
 
 - Cycle 1 (2026-10-08): CHANGES REQUIRED, Scope SUBSTANTIVE (1 IMPORTANT, 1 OPTIONAL; AC1 PASS, AC2 PASS); report .harness/reviews/M40a-cycle1.md, log .harness/evidence/M40a-review.log. Pre-correction: a3cef00a655a0828ce0a6634aaf7b3ed2a3e8dcb
   - Corrections: M40a-C1 (82f0b40). Correction diff `git diff a3cef00a655a0828ce0a6634aaf7b3ed2a3e8dcb HEAD`; files changed outside .harness/: server/src/http/jobsChecks.test.ts, server/src/jobs/taskChecks.test.ts, server/src/jobs/taskChecks.ts. No file outside the findings was touched.
+
+- Cycle 2 (2026-10-08): PASS — tier Mid, reviewer model sonnet (reason MID_ROUTED_TASK_IN_DIFF: the only correction task, M40a-C1, routed Mid); scope correction diff a3cef00a655a0828ce0a6634aaf7b3ed2a3e8dcb..0c69de5, all criteria re-graded. Per criterion: M40a-AC1 PASS, M40a-AC2 PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. No report written (PASS). Reviewer re-ran the recorded Validation: unit 18, API 20, server 712, mobile 850 pass, both typechecks clean: `.harness/evidence/M40a-review.log`. Cycle-1 OPTIONAL (unit_test_command allow-list) deferred to M44/FR70.
 
 ### Review Cycles
 
