@@ -17983,8 +17983,18 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "template files plus the unchecked cucumber-js-under-Bun question settled by running it"
           },
-          "attempts": [],
-          "status": "PLANNED",
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M36-T2-verifier.log",
+              "note": "kits/typescript.proof.sh exit 0: bun test 1 pass, typecheck, biome lint, `bun --bun cucumber-js` 1 scenario passed; cucumber-js runs under Bun (plain `cucumber-js` would run under Node via its shebang); verifier confirmed process.versions.bun 1.4.0 in a step"
+            }
+          ],
+          "status": "ACCEPTED",
           "packet": ".harness/tasks/M36-T2.md",
           "scope": [
             "M36-AC2"

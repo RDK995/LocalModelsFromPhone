@@ -837,6 +837,7 @@ fe7bf2834bedf6b75460c47754eecd9a2d8ef9a7 on m36-projects-and-ts-kit
 ### Evidence
 
 Tasks planned (packets `.harness/tasks/M36-T<n>.md`): T1 registry + GET /v1/projects (Mid, ORDINARY_IMPLEMENTATION); T2 TypeScript kit (Mid, ORDINARY_IMPLEMENTATION); T3 POST /v1/projects create (Mid, ORDINARY_IMPLEMENTATION, after T1+T2); T4 D-M36-1 deviation (Cheap, BOUNDED_LOW_RISK).
+- T2 — TypeScript kit: Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS (verifier PASS, `.harness/evidence/M36-T2-verifier.log`). cucumber-js runs under Bun: the `scenarios` script is `bun --bun cucumber-js` with TypeScript step definitions (plain `cucumber-js` runs under Node 26.8.2 because of its `#!/usr/bin/env node` shebang); no Node fallback needed. Linter Biome 2.5.15; devDependencies exact-pinned; no lockfile.
 - T4 — D-M36-1 deviation record: Cheap, attempt 1, PASS (verifier PASS, `.harness/evidence/M36-T4-verifier.log`).
 
 ### Validation
