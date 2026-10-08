@@ -813,7 +813,7 @@ For the reviewer to run once: `cd /Users/ryankenny/Projects/CodingHarnessv2 && b
 
 ## M38 — A new job is asked for, clarified with up to three questions, and its checks approved through the server API
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -831,11 +831,11 @@ C4, C5, C7, C16 (C16 per D-M36-1, agreed by the owner 2026-10-08; it owns the jo
 
 ### Acceptance Criteria
 
-- [ ] **M38-AC1**: API tests with a scripted fake Ollama: asking for a job on a `ready` project creates it in state *clarifying*; questions are accepted only as schema-valid JSON with at most 3 questions, each with 2-4 options and exactly one marked suggested - a reply with more than 3 questions, or a malformed question, is rejected and not shown; while questions wait the job is *waiting for you*, and an answer by option or by typed text is recorded in the job's record. A job on a refused or unknown project is refused with the reason.
-- [ ] **M38-AC2**: API tests: the scenario proposal is accepted only through the JSON schema (feature; 1-3 scenarios with name, given, when, then, optional examples table); the server renders a `.feature` file that the project's own Gherkin parser accepts and a plain-text view; step phrases from the project's step library are offered as allowed values in the schema sent to the model, and a phrase not in the library is returned marked "new".
-- [ ] **M38-AC3**: API tests: rejecting a proposal with a note sends the note in the next proposal call; after the third rejected proposal the job is *not agreed*; approving moves the job past approval with the approved scenarios recorded.
-- [ ] **M38-AC4**: API tests: from asking until approval the project's folder is unchanged (same `git rev-parse HEAD`, same `git status --porcelain`, no new branch or worktree).
-- [ ] **M38-AC5**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
+- [x] **M38-AC1**: API tests with a scripted fake Ollama: asking for a job on a `ready` project creates it in state *clarifying*; questions are accepted only as schema-valid JSON with at most 3 questions, each with 2-4 options and exactly one marked suggested - a reply with more than 3 questions, or a malformed question, is rejected and not shown; while questions wait the job is *waiting for you*, and an answer by option or by typed text is recorded in the job's record. A job on a refused or unknown project is refused with the reason.
+- [x] **M38-AC2**: API tests: the scenario proposal is accepted only through the JSON schema (feature; 1-3 scenarios with name, given, when, then, optional examples table); the server renders a `.feature` file that the project's own Gherkin parser accepts and a plain-text view; step phrases from the project's step library are offered as allowed values in the schema sent to the model, and a phrase not in the library is returned marked "new".
+- [x] **M38-AC3**: API tests: rejecting a proposal with a note sends the note in the next proposal call; after the third rejected proposal the job is *not agreed*; approving moves the job past approval with the approved scenarios recorded.
+- [x] **M38-AC4**: API tests: from asking until approval the project's folder is unchanged (same `git rev-parse HEAD`, same `git status --porcelain`, no new branch or worktree).
+- [x] **M38-AC5**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
 
 ### Baseline
 
@@ -861,6 +861,8 @@ Progress (implementation phase 1, handed off at the turn ceiling — CONTINUE):
 For the reviewer to run once: `cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test && bun run typecheck && cd ../mobile && bun test && bun run typecheck`; diff `git diff 56c556408c7f86562a57d5073f2038aff6f5fd54 HEAD`. Orchestrator-side run at 69e32d4 exit 0 (`.harness/evidence/M38-AC5-validation.log`).
 
 ### Review
+
+Cycle 1 (2026-10-08): PASS — tier Mid, reviewer model sonnet (reason MID_ROUTED_TASK_IN_DIFF: every task in the diff routed Mid or Cheap); scope full milestone, diff 56c5564..7886fdc. Per criterion: M38-AC1 PASS, M38-AC2 PASS, M38-AC3 PASS, M38-AC4 PASS, M38-AC5 PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. No report written (PASS). Reviewer re-ran server and mobile tests and typechecks, exit 0: `.harness/evidence/M38-review.log`. As-built: the RECORDED artifact above was written by the implementation phase against the same code; the only commit after it touched `.harness/` state alone, so it was not regenerated.
 
 ### Review Cycles
 
