@@ -809,7 +809,7 @@ Start at once; qwen3.5:35b-a3b at num_ctx 32768; 12 turns / 8 min per task, 5 at
 
 ## M36 — Listed projects are checked and shown through the server API, and a TypeScript project is created from its starter kit
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -823,12 +823,14 @@ C4, C9, C16 (new jobs and projects component, D-M36-1, owner-agreed 2026-10-08)
 
 ### As-Built
 
+.harness/as-built/M36.md — RECORDED - 20 of 20 files attributed; components C4, C16; 3 edges; 1 claim mismatch (C9 claimed but no changes in the diff; no ops/ files modified)
+
 ### Acceptance Criteria
 
-- [ ] **M36-AC1**: API tests against the server's HTTP routes (bearer auth as every route): a projects config file with valid and invalid entries yields a list where each valid entry is `ready` and each entry whose folder is missing, is not a git repository, or names a language other than `typescript`/`python` is refused with that reason; the config path follows the D-M25-1 pattern (a Mac file with an environment override) and an unreadable or malformed file gives a clear error.
-- [ ] **M36-AC2**: API test: creating project `<name>` with language `typescript` under a temporary projects root produces a git repository with exactly one commit whose files are the TypeScript kit, adds it to the list as `ready`, and running its FR63 commands for unit tests, typecheck, lint and scenarios with the real tools each exits 0, with exactly one unit test and one scenario passing (how cucumber-js runs - under Bun, or under Node against the Bun-built code - is recorded in Evidence).
-- [ ] **M36-AC3**: API tests: a name with characters other than letters, digits and dashes, a name already in the list, and a name whose folder already exists are each refused with a plain reason and leave the projects root and the list unchanged; the fake Ollama receives no request during any create.
-- [ ] **M36-AC4**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0; the default projects root is `~/Projects/ken-code` and tests never write there.
+- [x] **M36-AC1**: API tests against the server's HTTP routes (bearer auth as every route): a projects config file with valid and invalid entries yields a list where each valid entry is `ready` and each entry whose folder is missing, is not a git repository, or names a language other than `typescript`/`python` is refused with that reason; the config path follows the D-M25-1 pattern (a Mac file with an environment override) and an unreadable or malformed file gives a clear error.
+- [x] **M36-AC2**: API test: creating project `<name>` with language `typescript` under a temporary projects root produces a git repository with exactly one commit whose files are the TypeScript kit, adds it to the list as `ready`, and running its FR63 commands for unit tests, typecheck, lint and scenarios with the real tools each exits 0, with exactly one unit test and one scenario passing (how cucumber-js runs - under Bun, or under Node against the Bun-built code - is recorded in Evidence).
+- [x] **M36-AC3**: API tests: a name with characters other than letters, digits and dashes, a name already in the list, and a name whose folder already exists are each refused with a plain reason and leave the projects root and the list unchanged; the fake Ollama receives no request during any create.
+- [x] **M36-AC4**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0; the default projects root is `~/Projects/ken-code` and tests never write there.
 
 ### Baseline
 
@@ -849,6 +851,8 @@ Tasks planned (packets `.harness/tasks/M36-T<n>.md`): T1 registry + GET /v1/proj
 - `cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test && bun run typecheck && cd ../mobile && bun test && bun run typecheck` (runner: reviewer; diff `git diff fe7bf2834bedf6b75460c47754eecd9a2d8ef9a7 HEAD`)
 
 ### Review
+
+- Cycle 1: PASS — tier Mid, reviewer sonnet (MID_ROUTED_TASK_IN_DIFF), diff fe7bf28..ee404e2, full milestone; M36-AC1..AC4 all PASS; findings 0 BLOCKER / 0 IMPORTANT / 0 OPTIONAL; no report written. Reviewer log: .harness/evidence/M36-review.log
 
 ### Review Cycles
 

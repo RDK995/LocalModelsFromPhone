@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M36",
+  "current_milestone": "M37",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -17924,16 +17924,19 @@
         "FR63"
       ],
       "traces": "AC45 (project refusals; TypeScript kit; taken name), FR64 (TypeScript kit and the create route)",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "fe7bf2834bedf6b75460c47754eecd9a2d8ef9a7 on m36-projects-and-ts-kit",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M36.md",
+        "result": "RECORDED - 20 of 20 files attributed; components C4, C16; 3 edges; 1 claim mismatch (C9 claimed but no changes in the diff; no ops/ files modified)"
+      },
       "criteria": [
         {
           "id": "M36-AC1",
           "text": "API tests against the server's HTTP routes (bearer auth as every route): a projects config file with valid and invalid entries yields a list where each valid entry is `ready` and each entry whose folder is missing, is not a git repository, or names a language other than `typescript`/`python` is refused with that reason; the config path follows the D-M25-1 pattern (a Mac file with an environment override) and an unreadable or malformed file gives a clear error.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "T1: server/src/http/projects.test.ts, verifier .harness/evidence/M36-T1-verifier.log (focused 27 pass)"
           ]
@@ -17941,7 +17944,7 @@
         {
           "id": "M36-AC2",
           "text": "API test: creating project `<name>` with language `typescript` under a temporary projects root produces a git repository with exactly one commit whose files are the TypeScript kit, adds it to the list as `ready`, and running its FR63 commands for unit tests, typecheck, lint and scenarios with the real tools each exits 0, with exactly one unit test and one scenario passing (how cucumber-js runs - under Bun, or under Node against the Bun-built code - is recorded in Evidence).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "T3: projectsCreate.test.ts 'M36-AC2: creates demo-1 ...' (one commit; files = kit + bun.lock; listed ready; four kit commands exit 0, 1 pass, 1 scenario passed), .harness/evidence/M36-T3-verifier.log",
             "cucumber-js runs under Bun: scenarios script `bun --bun cucumber-js` (T2, .harness/evidence/M36-T2-verifier.log)"
@@ -17950,7 +17953,7 @@
         {
           "id": "M36-AC3",
           "text": "API tests: a name with characters other than letters, digits and dashes, a name already in the list, and a name whose folder already exists are each refused with a plain reason and leave the projects root and the list unchanged; the fake Ollama receives no request during any create.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "T3: projectsCreate.test.ts 'M36-AC3: refuses bad requests and changes nothing' and 'makes no Ollama call across all creates', .harness/evidence/M36-T3-verifier.log"
           ]
@@ -17958,7 +17961,7 @@
         {
           "id": "M36-AC4",
           "text": "All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0; the default projects root is `~/Projects/ken-code` and tests never write there.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "T3 verifier ran server bun test 582 pass + typecheck, mobile bun test 850 pass + typecheck, exit 0; DEFAULT_PROJECTS_ROOT test; mkdtemp roots; ~/Projects/ken-code absent after run (.harness/evidence/M36-T3-verifier.log)"
           ]
@@ -18080,7 +18083,29 @@
           "after": []
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "MID_ROUTED_TASK_IN_DIFF",
+          "diff_range": "fe7bf28..ee404e2",
+          "scope": "full milestone",
+          "per_criterion": {
+            "M36-AC1": "PASS",
+            "M36-AC2": "PASS",
+            "M36-AC3": "PASS",
+            "M36-AC4": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 0
+          },
+          "artifact": null
+        }
+      ],
       "findings": [],
       "validation": [
         {
