@@ -875,7 +875,7 @@ Cycle 1 (2026-10-08): PASS — tier Mid, reviewer model sonnet (reason MID_ROUTE
 
 ## M39 — After approval, a job's checks are proven to fail for the right reason and are then locked
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -885,7 +885,7 @@ Owns: FR67. Traces to: AC46 (red gate; Then-assertion lint), FR68 (worktree and 
 
 ### Architecture
 
-C4, C7; new job/project component pending owner agreement (see Follow-ups)
+C4, C7, C16 (C16 per D-M36-1; it owns job worktrees)
 
 ### As-Built
 
@@ -899,7 +899,12 @@ C4, C7; new job/project component pending owner agreement (see Follow-ups)
 
 ### Baseline
 
+e75a71502267a37c12f8d8a07d2e1e704a47795a on m39-red-gate
+
 ### Evidence
+
+- Size/shape check (2026-10-08): 5 criteria (run); real entry point = job HTTP routes (approve); one signal CONCURRENCY_LIFECYCLE (job state `checking` and worktree ownership start here); seam check: the worktree has no value apart from the gate and queue/start/restart is M42 - not split.
+- Plan: T0 archive M37 (Cheap); T1 worktree on approve (Mid); T2 red gate + TypeScript adapter (Mid); T3 Python adapter (Mid); T4 step-definition writing, 2 retries, stuck, hashes, TS API tests (Mid); T5 Python API tests (Mid). Packets under .harness/tasks/M39-T*.md.
 
 ### Validation
 
