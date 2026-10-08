@@ -841,6 +841,16 @@ C4, C5, C7, C16 (C16 per D-M36-1, agreed by the owner 2026-10-08; it owns the jo
 
 ### Evidence
 
+Progress (implementation phase 1, handed off at the turn ceiling — CONTINUE):
+- T0 — archive settled M36 detail       Cheap (haiku), attempt 1, PASS; orchestrator byte-diff of archive vs original section IDENTICAL; commit 454097c
+- T1 — scenarios.ts (step library, proposal schema with library enum, validateProposal, renderFeature, renderPlainText)
+                                         Mid (sonnet), attempt 3 (entry), PASS; verifier: `cd server && bun test src/jobs/scenarios.test.ts && bun run typecheck` exit 0, 25 pass; rendered features parsed by the kit project's own @cucumber/gherkin; `.harness/evidence/M38-T1-verifier.log`; commit 4273022
+- T2 — job record on the Mac + questions + answers + routes (POST/GET /v1/jobs, GET /v1/jobs/:id, POST /v1/jobs/:id/answers)
+                                         Mid (sonnet), attempt 3 (entry), PASS; verifier: `cd server && bun test src/http/jobs.test.ts && bun test && bun run typecheck` exit 0, jobs 10 pass (3 repeat runs stable), full suite 620 pass, tsc clean; `.harness/evidence/M38-T2-verifier.log`; commit after 4273022
+- Remaining: T3 (packet `.harness/tasks/M38-T3.md`, Mid/sonnet, ORDINARY_IMPLEMENTATION, not yet dispatched): proposals via `JobService.proposeScenarios` hook (currently a no-op), approve -> queued, reject with note, 3rd rejection -> not_agreed, project folder unchanged (AC2-AC4 API tests). Then milestone validation (AC5: server and mobile `bun test && bun run typecheck`), as-built, set REVIEW.
+- Size/shape check (2026-10-08): 5 criteria (run); real entry point = job HTTP routes; one signal CONCURRENCY_LIFECYCLE, seam check already in the outcome (queue/start/restart are M42). Not split.
+- Design notes for the reviewer: job states as API strings `clarifying`, `waiting_for_you` (+ `waiting_for`: answers|approval), `queued` (after approval; nothing starts it until M42), `not_agreed`, `stuck` (3 invalid model replies in a row). Packet T2 named `server/src/server.ts`; the createServer file is `server/src/http/server.ts`, which is what was changed (wiring only).
+
 ### Validation
 
 ### Review

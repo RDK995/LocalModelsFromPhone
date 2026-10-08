@@ -18357,7 +18357,82 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T0",
+          "title": "archive settled M36 detail",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "mechanical move verified by line reconciliation"
+          },
+          "attempts": [
+            {
+              "n": 1,
+              "tier": "Cheap",
+              "result": "PASS"
+            }
+          ],
+          "status": "ACCEPTED",
+          "packet": ".harness/tasks/M38-T0.md",
+          "commit": "454097c"
+        },
+        {
+          "id": "T1",
+          "title": "scenario proposal schema, step library, feature and plain-text rendering",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new pure module with Gherkin-parser oracle"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS"
+            }
+          ],
+          "status": "ACCEPTED",
+          "packet": ".harness/tasks/M38-T1.md",
+          "evidence": ".harness/evidence/M38-T1-verifier.log",
+          "commit": "4273022"
+        },
+        {
+          "id": "T2",
+          "title": "job record, questions, answers, job routes",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "routes + persisted record + background model call; API-test oracle"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS"
+            }
+          ],
+          "status": "ACCEPTED",
+          "packet": ".harness/tasks/M38-T2.md",
+          "evidence": ".harness/evidence/M38-T2-verifier.log"
+        },
+        {
+          "id": "T3",
+          "title": "proposals, approve, reject with note, not agreed, project unchanged",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "extends T2 lifecycle using T1 module; API-test oracle"
+          },
+          "attempts": [],
+          "status": "TODO",
+          "packet": ".harness/tasks/M38-T3.md"
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
