@@ -69,6 +69,8 @@ export interface Job {
   worktree: { path: string; branch: string; base_commit: string } | null;
   /** sha256 of the feature and step-definition files once the red gate passed (FR67). */
   frozen_checks: FrozenChecks | null;
+  /** Unit tests that failed before the change and may not change afterwards (FR67); filled by M40b-T2. */
+  protected_tests: Array<{ path: string; sha256: string }>;
   /** The task plan once accepted (FR68). */
   plan: JobPlan | null;
   /** Where the work loop is: "planning", "working" or "tasks_checked"; null before it starts. */
@@ -102,6 +104,7 @@ export class JobStore {
       const job = JSON.parse(readFileSync(this.file(id), "utf-8")) as Job;
       job.worktree ??= null;
       job.frozen_checks ??= null;
+      job.protected_tests ??= [];
       job.plan ??= null;
       job.stage ??= null;
       job.current_task ??= null;

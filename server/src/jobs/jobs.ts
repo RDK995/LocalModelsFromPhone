@@ -15,6 +15,7 @@ import { TYPESCRIPT_COMMANDS, PYTHON_COMMANDS } from "./createProject";
 import type { ProjectCommands } from "./projects";
 import { runRedGate } from "./redGate";
 import { formatFailures, hashChecks, stepDefinitionsRequest, validateStepFiles, type StepFile } from "./stepDefinitions";
+import { commitPaths, restoreAfterRejection, runGuard, violationText } from "./taskGuards";
 import { runTaskChecks } from "./taskChecks";
 import { PLAN_SCHEMA, validatePlan } from "./taskPlan";
 import { WORKER_ACTION_SCHEMA, applyEdit, parseWorkerAction } from "./workerTurn";
@@ -77,6 +78,7 @@ export class JobService {
       approved_scenarios: null,
       worktree: null,
       frozen_checks: null,
+      protected_tests: [],
       plan: null,
       stage: null,
       current_task: null,
@@ -315,6 +317,13 @@ export class JobService {
       job.updated_at = at;
       if (passed) {
         job.frozen_checks = hashChecks(worktree, language, at);
+        try {
+          // Commit the frozen checks first so each later task commit holds only that task's work.
+          job.frozen_checks.commit = await commitPaths(worktree, job.frozen_checks.files.map((f) => f.path), "ken-code: checks frozen");
+        } catch (error) {
+          stuck(job, `Could not commit the frozen checks: ${error instanceof Error ? error.message : String(error)}`);
+          return;
+        }
         // A frozen job starts at once. Queue ordering, run-on-my-word and restarts are M42.
         job.state = "running";
         job.stage = "planning";
@@ -513,11 +522,16 @@ export class JobService {
       if (finished) {
         const check = await this.checkTask(job, index);
         if (check.ok) {
-          job.events.push({ at: now(), kind: "task_checked", detail: `task ${index + 1}` });
-          this.store.save(job);
-          return true;
+          const guarded = await this.guardAndCommit(job, index);
+          if (guarded.ok) {
+            job.events.push({ at: now(), kind: "task_checked", detail: `task ${index + 1}` });
+            this.store.save(job);
+            return true;
+          }
+          feedback = guarded.output;
+        } else {
+          feedback = check.output;
         }
-        feedback = check.output;
       }
       this.store.save(job);
       messages.push({ role: "user", content: feedback });
@@ -547,6 +561,49 @@ export class JobService {
       }
     );
     return result.ok ? result : message(result.output);
+  }
+
+  /**
+   * The file guard (FR69) after the checks pass: only the task's files changed, frozen and protected
+   * files are intact, nothing newly skipped. A pass commits the task as one commit on the job branch;
+   * a rejection commits nothing, is recorded, and restores what the worker may not touch.
+   */
+  private async guardAndCommit(job: Job, taskIndex: number): Promise<{ ok: true } | { ok: false; output: string }> {
+    const worktree = job.worktree!.path;
+    const task = job.plan!.tasks[taskIndex];
+    const input = {
+      worktree,
+      taskFiles: task.files,
+      frozen: job.frozen_checks?.files ?? [],
+      protectedTests: job.protected_tests ?? [],
+    };
+    const at = now();
+    const record = (exit_status: number, output: string) => {
+      job.checks.push({ at, task: taskIndex, check: "guard", command: "file guard", exit_status, output });
+      this.store.save(job);
+    };
+    try {
+      const result = await runGuard(input);
+      if (!result.ok) {
+        const output = violationText(result.violations);
+        record(1, output);
+        await restoreAfterRejection({ ...input, changed: result.changed });
+        job.events.push({ at: now(), kind: "check_failed", detail: `task ${taskIndex + 1}: ${output.split("\n")[0]}` });
+        this.store.save(job);
+        return { ok: false, output };
+      }
+      const sha = await commitPaths(worktree, result.changed, `ken-code: task ${taskIndex + 1}: ${task.goal}`);
+      record(0, "");
+      job.events.push({ at: now(), kind: "task_committed", detail: `task ${taskIndex + 1}: ${sha.slice(0, 7)}` });
+      this.store.save(job);
+      return { ok: true };
+    } catch (error) {
+      const output = `The file guard could not run: ${error instanceof Error ? error.message : String(error)}`;
+      record(1, output);
+      job.events.push({ at: now(), kind: "check_failed", detail: `task ${taskIndex + 1}: ${output}` });
+      this.store.save(job);
+      return { ok: false, output };
+    }
   }
 
   private awaitingApproval(job: Job): Job["proposals"][number] {

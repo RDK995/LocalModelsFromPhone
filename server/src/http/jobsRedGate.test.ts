@@ -151,8 +151,9 @@ describe("step definitions and the red gate", () => {
     for (const f of job.frozen_checks.files) expect(f.sha256).toBe(sha(join(wt, f.path)));
     const onDisk = JSON.parse(readFileSync(join(jobsDir, `${id}.json`), "utf-8"));
     expect(onDisk.frozen_checks).toEqual(job.frozen_checks);
-    // nothing committed in the worktree: the branch is still at the base commit
-    expect(gitIn(wt, "rev-parse", "HEAD").trim()).toBe(job.worktree.base_commit);
+    // the only commit on top of the base commit is the frozen-checks commit (no task has passed)
+    expect(gitIn(wt, "rev-parse", "HEAD").trim()).toBe(job.frozen_checks.commit);
+    expect(gitIn(wt, "rev-parse", "HEAD~1").trim()).toBe(job.worktree.base_commit);
   }, 240000);
 
   it("a retry succeeds: the second request carries the first attempt's gate failure", async () => {

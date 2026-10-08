@@ -14,7 +14,7 @@ import { trimFailureOutput } from "./trimOutput";
 
 export const CHECK_TIMEOUT_MS = DEFAULT_GATE_TIMEOUT_MS;
 
-export type CheckName = "lint" | "typecheck" | "unit" | "scenarios";
+export type CheckName = "lint" | "typecheck" | "unit" | "scenarios" | "guard";
 export interface CheckRecord {
   at: string;
   task: number;

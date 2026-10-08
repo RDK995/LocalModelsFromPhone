@@ -129,7 +129,8 @@ describe("planning and worker turns", () => {
     expect(job.plan.tasks).toEqual([goodTask]);
     expect(job.current_task).toBe(0);
     expect(readFileSync(join(job.worktree.path, "src/greet.ts"), "utf-8")).toContain("HELLO");
-    expect(Bun.spawnSync(["git", "rev-parse", "HEAD"], { cwd: job.worktree.path }).stdout.toString().trim()).toBe(job.worktree.base_commit);
+    // the frozen checks and the passing task are the only two commits on top of the base commit
+    expect(Bun.spawnSync(["git", "rev-parse", "HEAD~2"], { cwd: job.worktree.path }).stdout.toString().trim()).toBe(job.worktree.base_commit);
     // planning is asked with thinking on; the plan request names the scenario and the project files
     const [p] = planRequests();
     expect(p.think).toBe(true);

@@ -18978,7 +18978,29 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M40b-T1",
+          "title": "file guard after checks pass (out-of-list, frozen hash, protected, newly skipped); frozen-checks commit; one commit per passing task",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "server job-loop change with git side effects; clearly specified and API-testable, no structural risk"
+          },
+          "attempts": [
+            {
+              "rung": 3,
+              "tier": "Mid",
+              "result": "PASS"
+            }
+          ],
+          "evidence": ".harness/evidence/M40b-T1-verifier.log",
+          "status": "ACCEPTED",
+          "packet": ".harness/tasks/M40b-T1.md",
+          "commit": null
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],

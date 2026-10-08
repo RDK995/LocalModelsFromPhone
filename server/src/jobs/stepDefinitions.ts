@@ -17,6 +17,8 @@ export type StepFile = { path: string; content: string };
 export interface FrozenChecks {
   at: string;
   files: Array<{ path: string; sha256: string }>;
+  /** The commit on the job branch that holds exactly these files (set once they are committed). */
+  commit?: string;
 }
 
 const MAX_FILES = 5;

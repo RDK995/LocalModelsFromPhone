@@ -168,22 +168,24 @@ describe("task checks", () => {
     const id = await approved([goodPlan, edit("src/greet.ts", "", BROKEN_UNIT), JSON.stringify({ action: "finish", summary: "all tests pass, done" }), fix, finish]);
     const mid = await waitUntil(id, (j) => j.checks.length >= 3, "a failed unit check");
     expect(kinds(mid)).not.toContain("task_checked");
-    expect(gitCount(mid.worktree.path)).toBe(gitCount(mid.worktree.path, mid.worktree.base_commit));
+    // a failing task commits nothing: the branch still ends at the frozen-checks commit
+    expect(gitCount(mid.worktree.path)).toBe(gitCount(mid.worktree.path, mid.frozen_checks.commit));
     const job = await waitUntil(id, (j) => j.stage === "tasks_checked", "tasks_checked");
-    expect(checksOf(job)).toEqual(["lint:ok", "typecheck:ok", "unit:fail", "lint:ok", "typecheck:ok", "unit:ok", "scenarios:ok"]);
+    expect(checksOf(job)).toEqual(["lint:ok", "typecheck:ok", "unit:fail", "lint:ok", "typecheck:ok", "unit:ok", "scenarios:ok", "guard:ok"]);
     expect(kinds(job).filter((k: string) => k === "task_checked").length).toBe(1);
-    expect(job.checks.at(-1).command).toContain("--name");
-    expect(job.checks.at(-1).command).toContain("Shout at Ann");
-    // nothing is committed by the checks
-    expect(gitCount(job.worktree.path)).toBe(gitCount(job.worktree.path, job.worktree.base_commit));
-    expect(Bun.spawnSync(["git", "rev-parse", "HEAD"], { cwd: job.worktree.path }).stdout.toString().trim()).toBe(job.worktree.base_commit);
+    const scenarios = job.checks.filter((c: any) => c.check === "scenarios").at(-1);
+    expect(scenarios.command).toContain("--name");
+    expect(scenarios.command).toContain("Shout at Ann");
+    // the passing task is exactly one commit on top of the frozen-checks commit
+    expect(gitCount(job.worktree.path)).toBe(gitCount(job.worktree.path, job.frozen_checks.commit) + 1);
+    expect(Bun.spawnSync(["git", "rev-parse", "HEAD~1"], { cwd: job.worktree.path }).stdout.toString().trim()).toBe(job.frozen_checks.commit);
     expect(lastUser(workerRequests()[2])).toContain("unit check failed");
   }, 240000);
 
   it("M40a-AC2: a good edit runs all four checks in order, each exit 0, and ends with task_checked", async () => {
     const id = await approved([goodPlan, fix, finish]);
     const job = await waitUntil(id, (j) => j.stage === "tasks_checked", "tasks_checked");
-    expect(job.checks.map((c: any) => c.check)).toEqual(["lint", "typecheck", "unit", "scenarios"]);
+    expect(job.checks.map((c: any) => c.check)).toEqual(["lint", "typecheck", "unit", "scenarios", "guard"]);
     expect(job.checks.every((c: any) => c.exit_status === 0)).toBe(true);
     expect(kinds(job)).toContain("task_checked");
     expect(kinds(job)).not.toContain("check_failed");
@@ -196,7 +198,7 @@ describe("task checks", () => {
     expect(job.checks.slice(0, 4).map((c: any) => [c.check, c.exit_status === 0])).toEqual([["lint", true], ["typecheck", true], ["unit", true], ["scenarios", false]]);
     expect(checksOf(job).length).toBe(4);
     expect(kinds(job)).not.toContain("task_checked");
-    expect(gitCount(job.worktree.path)).toBe(gitCount(job.worktree.path, job.worktree.base_commit));
+    expect(gitCount(job.worktree.path)).toBe(gitCount(job.worktree.path, job.frozen_checks.commit));
     const next = lastUser(workerRequests()[2]);
     expect(next).toContain("The scenarios check failed");
     expect(next).toContain("AssertionError");
