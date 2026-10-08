@@ -664,3 +664,10 @@ Why: a study tool is not part of the running server; reusing C7 would hide the r
 study must record. The applier's home is provisional: which component owns the job pipeline (and
 so the applier) is the material placement question deferred to M36, not decided here. No existing
 component boundary, technology choice or responsibility ownership changes.
+
+### D-M36-1 — New server component C16 (jobs and projects) owns listed projects, starter kits and the job lifecycle
+
+Milestone: M36 (implementation 2026-10-08)
+Material: yes — agreed by the owner 2026-10-08 (Decisions, "Jobs get their own server component", answer "Its own separate part (Recommended)")
+Change: C16 — Jobs and projects, location `server/src/jobs/` (Bun, inside the existing server process and its bearer token, per Constraints). Responsibility: the listed-projects registry read from `~/.phone-models/projects.json` (override `PHONE_MODELS_PROJECTS_FILE`; `projects_root` field, default `~/Projects/ken-code`) and its per-entry checks (FR63); creating a project from a starter kit (FR64; kits are fixed templates under `kits/<language>/` at the repository root, copied verbatim, then `bun install`, `git init` and a first commit — no model takes part); and, in later milestones, job worktrees, running approved commands and the job lifecycle (FR65-FR77). It reuses the existing model connection (C7) rather than living inside chat (C6). C4 exposes its routes from a separate file, `server/src/http/projectRoutes.ts` (`GET /v1/projects`, `POST /v1/projects`), appended in `createServer`, so `buildRoutes`' seven chat routes are unchanged. Depends on: C7 (later milestones), C11 (later milestones). Realises: FR63-FR77 (FR63, FR64 from M36). FR68's forgiving applier (`server/src/edits/forgivingApplier.ts`, D-M34-1) belongs to C16; it is not moved in M36.
+Why: a job is not a reply (unlike deep research, D-M15-1), so placing it in C6 would make chat own a long-running, file-writing lifecycle; the owner chose a separate part. Resolves the placement question D-M34-1 deferred to M36.

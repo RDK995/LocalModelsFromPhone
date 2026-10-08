@@ -18022,8 +18022,18 @@
             "reason_code": "BOUNDED_LOW_RISK",
             "detail": "decision record of an owner-agreed decision, text supplied"
           },
-          "attempts": [],
-          "status": "PLANNED",
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M36-T4-verifier.log",
+              "note": "D-M36-1 appended at architecture.md line 668; additions only"
+            }
+          ],
+          "status": "ACCEPTED",
           "packet": ".harness/tasks/M36-T4.md",
           "scope": [
             "M36-AC1"
