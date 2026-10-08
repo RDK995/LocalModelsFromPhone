@@ -9,6 +9,7 @@ import { join } from "path";
 import type { Question } from "./jobQuestions";
 import type { PlainStep, Proposal } from "./scenarios";
 import type { FrozenChecks } from "./stepDefinitions";
+import type { CheckRecord } from "./taskChecks";
 import type { PlannedTask } from "./taskPlan";
 
 export const DEFAULT_JOBS_DIR = join(homedir(), ".phone-models", "jobs");
@@ -74,6 +75,8 @@ export interface Job {
   stage: string | null;
   /** Index into plan.tasks of the task being worked. */
   current_task: number | null;
+  /** Every task check that ran, in order (FR69). */
+  checks: CheckRecord[];
   model_calls: JobModelCall[];
   events: JobEvent[];
 }
@@ -102,6 +105,7 @@ export class JobStore {
       job.plan ??= null;
       job.stage ??= null;
       job.current_task ??= null;
+      job.checks ??= [];
       return job;
     } catch {
       return null;

@@ -11,8 +11,11 @@ import type { OllamaChatRequest, OllamaChatResponse } from "../ollama/client";
 import { JOB_MODEL, JOB_NUM_CTX, JOB_NUM_PREDICT, MAX_TASK_TURNS, logJobCall, type JobCallLog } from "./jobModel";
 import { QUESTIONS_SCHEMA, validateQuestions, type Question } from "./jobQuestions";
 import { DEFAULT_WORKTREES_DIR, JobStore, type Job, type JobAnswer } from "./jobStore";
+import { TYPESCRIPT_COMMANDS, PYTHON_COMMANDS } from "./createProject";
+import type { ProjectCommands } from "./projects";
 import { runRedGate } from "./redGate";
 import { formatFailures, hashChecks, stepDefinitionsRequest, validateStepFiles, type StepFile } from "./stepDefinitions";
+import { runTaskChecks } from "./taskChecks";
 import { PLAN_SCHEMA, validatePlan } from "./taskPlan";
 import { WORKER_ACTION_SCHEMA, applyEdit, parseWorkerAction } from "./workerTurn";
 import { createJobWorktree } from "./worktree";
@@ -29,7 +32,7 @@ export const MAX_PLAN_ATTEMPTS = 2;
 const MAX_PLAN_FILES_LISTED = 200;
 const MAX_FILE_CHARS = 8000;
 
-export type ProjectResolver = (name: string) => { folder: string; language: string } | null;
+export type ProjectResolver = (name: string) => { folder: string; language: string; commands?: ProjectCommands } | null;
 
 export class JobError extends Error {
   constructor(
@@ -77,6 +80,7 @@ export class JobService {
       plan: null,
       stage: null,
       current_task: null,
+      checks: [],
       model_calls: [],
       events: [{ at, kind: "created" }],
     };
@@ -522,9 +526,27 @@ export class JobService {
     return false;
   }
 
-  /** The ordered checks for a finished task. A stub until M40a-T2; the worker's summary is never success. */
-  private async checkTask(_job: Job, _taskIndex: number): Promise<{ ok: true } | { ok: false; output: string }> {
-    return { ok: true };
+  /**
+   * The ordered checks for a finished task (FR69): lint, typecheck, unit, scenarios in the worktree,
+   * stopping at the first failure. The worker's own summary is never success.
+   */
+  private async checkTask(job: Job, taskIndex: number): Promise<{ ok: true } | { ok: false; output: string }> {
+    const project = this.resolveProject(job.project);
+    const commands = project?.commands ?? (project?.language === "python" ? PYTHON_COMMANDS : project ? TYPESCRIPT_COMMANDS : null);
+    const message = (output: string) => {
+      job.events.push({ at: now(), kind: "check_failed", detail: `task ${taskIndex + 1}: ${output.split("\n")[0]}` });
+      this.store.save(job);
+      return { ok: false as const, output };
+    };
+    if (!commands) return message(`Project "${job.project}" can no longer be found, so the checks cannot run.`);
+    const result = await runTaskChecks(
+      { worktree: job.worktree!.path, commands, task: job.plan!.tasks[taskIndex], taskIndex },
+      (record) => {
+        job.checks.push(record);
+        this.store.save(job);
+      }
+    );
+    return result.ok ? result : message(result.output);
   }
 
   private awaitingApproval(job: Job): Job["proposals"][number] {

@@ -1,0 +1,151 @@
+VERIFICATION LOG FOR M40a-T2 (ATTEMPT 4)
+========================================
+
+Task Packet: /Users/ryankenny/Projects/CodingHarnessv2/.harness/tasks/M40a-T2.md
+Diff Range: HEAD 917d89f + uncommitted working tree
+Verifier Run Date: 2026-10-08
+
+COMMAND RUN
+===========
+cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/trimOutput.test.ts && bun test src/http/jobsPlan.test.ts && bun test src/http/jobs && bun test && bun run typecheck && cd ../mobile && bun run typecheck
+
+EXIT STATUS
+===========
+0 (success)
+
+TEST RESULTS EXCERPT
+====================
+bun test v1.4.0 (1381054db)
+ 8 pass     (trimOutput.test.ts)
+ 0 fail
+ 25 expect() calls
+
+bun test v1.4.0 (1381054db)
+ 11 pass    (jobsPlan.test.ts)
+ 0 fail
+ 91 expect() calls
+
+bun test v1.4.0 (1381054db)
+ 52 pass    (src/http/jobs: jobsRedGate.test.ts, jobsRedGatePython.test.ts)
+ 0 fail
+
+bun test v1.4.0 (1381054db)
+ 705 pass   (full suite)
+ 0 fail
+ 5603 expect() calls
+ Ran 705 tests across 56 files. [111.04s]
+
+$ tsc --noEmit (server)
+$ tsc --noEmit (mobile)
+(both completed without error output)
+
+FULL TEST COMMAND: PASS (exit 0)
+
+FILES CHANGED (vs HEAD 917d89f)
+===============================
+Modified files:
+- server/src/http/jobsPlan.test.ts                       (ALLOWED: server/src/http/jobsPlan.test.ts)
+- server/src/jobs/jobStore.ts                            (ALLOWED: server/src/jobs/jobStore.ts)
+- server/src/jobs/jobs.ts                                (ALLOWED: server/src/jobs/jobs.ts)
+
+Untracked/new files:
+- server/src/http/jobsChecks.test.ts                     (ALLOWED: server/src/http/jobsChecks.test.ts new)
+- server/src/jobs/taskChecks.ts                          (ALLOWED: server/src/jobs/taskChecks.ts new)
+- server/src/jobs/trimOutput.test.ts                     (ALLOWED: server/src/jobs/trimOutput.test.ts new)
+- server/src/jobs/trimOutput.ts                          (ALLOWED: server/src/jobs/trimOutput.ts new)
+- .harness/evidence/M40a-T2-verifier.log                 (IGNORED: orchestrator evidence artifact)
+- .harness/evidence/M40a-T2-worker.log                   (IGNORED: orchestrator evidence artifact)
+
+Files Changed Check: PASS (all files within allowed list, excluding .harness/)
+
+TESTS WEAKENED CHECK
+====================
+Reviewed modifications to:
+- server/src/http/jobsPlan.test.ts: fixture updates to use greet.ts instead of shout.ts,
+  added `fix` variable for proper test case. Assertions remain unchanged. One model_calls
+  outcome count updated from ["invalid", "ok"] to ["invalid", "ok", "ok"] reflecting
+  additional worker call added to test case - realistic change, not weakening.
+- No test assertions were deleted, no tests renamed to skip patterns, no assertions loosened.
+
+Tests Weakened Check: NO
+
+ACCEPTANCE CRITERIA EXERCISED
+==============================
+
+Criterion 1: Order and stop-at-first-failure behavior
+  Tests: server/src/http/jobsChecks.test.ts
+  - "M40a-AC2: a lint error stops the checks at the first failure"
+    * Verifies job.checks contains only "lint:fail" when lint fails
+    * Verifies no typecheck/unit/scenarios run
+  - "M40a-AC2: a type error stops the checks at the first failure"
+    * Verifies job.checks has ["lint:ok", "typecheck:fail"]
+    * Verifies unit and scenarios don't run
+  - "M40a-AC2: a failing unit test stops the checks at the first failure"
+    * Verifies job.checks has ["lint:ok", "typecheck:ok", "unit:fail"]
+    * Verifies scenarios don't run
+  - "M40a-AC2: a good edit runs all four checks in order, each exit 0, and ends with task_checked"
+    * Verifies job.checks.map(c => c.check) = ["lint", "typecheck", "unit", "scenarios"]
+    * Verifies all exit_status === 0
+    * Verifies kinds(job).toContain("task_checked")
+  Evidence: PASS - all four order/stop-at-failure scenarios explicitly tested
+
+Criterion 2: Next worker request after failure contains trimmed output
+  Tests: server/src/http/jobsChecks.test.ts
+  - "M40a-AC2: a lint error stops the checks at the first failure; the next worker turn gets the trimmed output"
+    * Verifies next worker request contains check failure message
+    * Verifies output does not contain "node_modules" (no foreign stack frames)
+  - "M40a-AC2: the failing unit test's assertion text reaches the next worker request without foreign stack frames"
+    * Verifies next request contains 'Expected: "Hello, World!"'
+    * Verifies next request contains 'Received: "Hi, World!"'
+    * Verifies output does NOT contain "node_modules"
+    * Verifies output does NOT contain "greet.test.ts:5" (task file stack frames filtered correctly)
+  Evidence: PASS - trimmed output with assertions but no foreign frames explicitly tested
+
+Criterion 3: Worker finish claiming success while unit test fails
+  Tests: server/src/http/jobsChecks.test.ts
+  - "M40a-AC2: a finish that claims success while the unit test fails is not believed; a fix then passes all four checks"
+    * Verifies kinds(mid) does NOT contain "task_checked" (finish not accepted)
+    * Verifies git rev-list --count HEAD equals base_commit count (not committed)
+    * Verifies next worker turn gets failure message (task stays unfinished)
+    * Verifies after fix, all four checks pass and task_checked event fires
+    * Verifies nothing is committed (final git count matches base)
+  Evidence: PASS - finish claim rejection explicitly tested with git commit verification
+
+Criterion 4: Unit tests for trimFailureOutput
+  Tests: server/src/jobs/trimOutput.test.ts
+  - 8 unit tests covering:
+    * bun test output: keeps assertion, drops node_modules frames
+    * tsc output: keeps diagnostic lines
+    * biome/eslint/ruff output: keeps path:line:col diagnostics
+    * cucumber-js output: keeps AssertionError
+    * pytest output: keeps E lines and file:line failures, drops site-packages
+    * behave output: keeps assertion failures
+    * caps result at MAX_TRIMMED_CHARS
+    * fallback for odd output
+  Evidence: PASS - comprehensive unit tests cover all platforms and scenarios
+
+Criterion 5: Existing tests pass
+  Tests: Full bun test suite (705 tests, 56 files)
+  Evidence: PASS - all tests passing, 0 failures
+
+DISCREPANCIES WITH WORKER'S CLAIM
+==================================
+Worker claimed: Result PASS, changed server/src/http/jobsChecks.test.ts line 149 only
+                (`.at(-1)!` -> `expected[expected.length - 1]`) on top of attempt 3
+
+Observation: The modified jobsChecks.test.ts file at line 149 does show the expected array
+             access pattern `expected[expected.length - 1]` (not `.at(-1)`), suggesting this
+             was a typecheck fix from attempt 3. This file is part of the new files for this
+             attempt and was not previously committed, so the "line 149 change on top of attempt 3"
+             description refers to changes within the untracked file during iteration.
+
+             All new files are in place and functional. The test changes in jobsPlan.test.ts
+             are fixture enhancements, not the core line 149 fix.
+
+VERIFICATION RESULT
+===================
+Command: PASS (exit 0)
+Files: PASS (all allowed)
+Tests Weakened: NO
+Criteria Exercised: ALL 5 CRITERIA DEMONSTRATED
+Validation: PASS

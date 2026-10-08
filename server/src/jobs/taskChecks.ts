@@ -1,0 +1,81 @@
+/**
+ * The ordered checks for one finished task (FR69, component C16): lint, typecheck, the task's unit
+ * tests, then the project's scenarios limited to the task's scenario names. Each runs in the job
+ * worktree with a time limit; the first non-zero exit stops the run. Commands are the project's
+ * (FR63) plus the task's own `unit_test_command`; they are split on spaces and run without a shell.
+ * The red gate's `run` helper lives in files this task may not change, so this file has its own
+ * small spawner with the same shape.
+ */
+
+import type { ProjectCommands } from "./projects";
+import { DEFAULT_GATE_TIMEOUT_MS } from "./redGate";
+import type { PlannedTask } from "./taskPlan";
+import { trimFailureOutput } from "./trimOutput";
+
+export const CHECK_TIMEOUT_MS = DEFAULT_GATE_TIMEOUT_MS;
+
+export type CheckName = "lint" | "typecheck" | "unit" | "scenarios";
+export interface CheckRecord {
+  at: string;
+  task: number;
+  check: CheckName;
+  command: string;
+  exit_status: number;
+  /** Trimmed failure output; empty when the check passed. */
+  output: string;
+}
+
+const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const words = (command: string) => command.trim().split(/\s+/).filter((w) => w !== "");
+
+/** The checks to run for a task, in order. Cucumber-js and behave both take `--name <regex>`. */
+export function planChecks(commands: ProjectCommands, task: PlannedTask): Array<{ check: CheckName; argv: string[] }> {
+  const checks: Array<{ check: CheckName; argv: string[] }> = [
+    { check: "lint", argv: words(commands.lint) },
+    { check: "typecheck", argv: words(commands.typecheck) },
+    { check: "unit", argv: words(task.unit_test_command) },
+  ];
+  if (task.scenarios.length > 0) {
+    checks.push({ check: "scenarios", argv: [...words(commands.scenarios), ...task.scenarios.flatMap((n) => ["--name", `^${escapeRegex(n)}$`])] });
+  }
+  return checks;
+}
+
+async function run(argv: string[], cwd: string, timeoutMs: number): Promise<{ code: number; output: string; timedOut: boolean }> {
+  let proc: ReturnType<typeof Bun.spawn>;
+  try {
+    proc = Bun.spawn(argv, { cwd, stdout: "pipe", stderr: "pipe", stdin: "ignore" });
+  } catch (error) {
+    return { code: 127, output: `Could not start "${argv.join(" ")}": ${error instanceof Error ? error.message : String(error)}`, timedOut: false };
+  }
+  let timedOut = false;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    proc.kill();
+  }, timeoutMs);
+  try {
+    const [out, err, code] = await Promise.all([new Response(proc.stdout as ReadableStream).text(), new Response(proc.stderr as ReadableStream).text(), proc.exited]);
+    return { code, output: out + err, timedOut };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** Runs the checks in order; every check that ran is passed to `record`; stops at the first failure. */
+export async function runTaskChecks(
+  input: { worktree: string; commands: ProjectCommands; task: PlannedTask; taskIndex: number; timeoutMs?: number },
+  record: (r: CheckRecord) => void
+): Promise<{ ok: true } | { ok: false; output: string }> {
+  const timeoutMs = input.timeoutMs ?? CHECK_TIMEOUT_MS;
+  for (const { check, argv } of planChecks(input.commands, input.task)) {
+    const at = new Date().toISOString();
+    const command = argv.join(" ");
+    const r = argv.length === 0 ? { code: 127, output: `The ${check} command is empty.`, timedOut: false } : await run(argv, input.worktree, timeoutMs);
+    const ok = r.code === 0 && !r.timedOut;
+    const raw = r.timedOut ? `The ${check} check did not finish within ${timeoutMs} ms and was stopped.\n${r.output}` : r.output;
+    const output = ok ? "" : trimFailureOutput(raw, input.task.files);
+    record({ at, task: input.taskIndex, check, command, exit_status: r.code, output });
+    if (!ok) return { ok: false, output: `The ${check} check failed (${command}, exit ${r.code}).\n${output}` };
+  }
+  return { ok: true };
+}

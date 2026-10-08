@@ -84,15 +84,20 @@ const goodSteps = JSON.stringify({
   files: [
     {
       path: "features/steps/shout.steps.ts",
-      content: `${HEAD}Then("the greeting shouts {string}", (expected: string) => {\n  assert.equal("nothing yet", expected);\n});\n`,
+      // red until src/greet.ts gets a loud mode: greet(name, true) must shout
+      content: `import { greet } from "../../src/greet.ts";\n${HEAD}const loud = greet as (name: string, loud?: boolean) => string;\nThen("the greeting shouts {string}", (expected: string) => {\n  assert.equal(loud("Ann", true), expected);\n});\n`,
     },
   ],
 });
 const planOf = (task: object) => JSON.stringify({ tasks: [task] });
-const goodTask = { goal: "shout the greeting", files: ["src/shout.ts"], unit_test_command: "bun test", scenarios: ["Shout at Ann"] };
+const goodTask = { goal: "shout the greeting", files: ["src/greet.ts"], unit_test_command: "bun test", scenarios: ["Shout at Ann"] };
 const goodPlan = planOf(goodTask);
 const edit = (path: string, search: string, replace: string) => JSON.stringify({ action: "edit", path, search, replace });
 const finish = JSON.stringify({ action: "finish", summary: "done" });
+/** The edit that makes the "Shout at Ann" scenario pass while the unit test still passes. */
+const GREET_LOUD =
+  "export function greet(name: string, loud = false): string {\n  return loud ? `HELLO, ${name.toUpperCase()}!` : `Hello, ${name}!`;\n}\n";
+const fix = edit("src/greet.ts", "", GREET_LOUD);
 
 /** Create a job, approve it, script the replies from the step definitions on. Returns the job id. */
 async function approved(afterApprove: string[]): Promise<string> {
@@ -117,13 +122,13 @@ describe("planning and worker turns", () => {
   }, 240000);
 
   it("M40a-AC1: a valid plan is accepted; the worker's edit lands in the worktree; the job reaches tasks_checked", async () => {
-    const id = await approved([goodPlan, edit("src/shout.ts", "", "export const shout = (n: string) => `HELLO, ${n.toUpperCase()}!`;\n"), finish]);
+    const id = await approved([goodPlan, fix, finish]);
     const job = await waitUntil(id, (j) => j.stage === "tasks_checked", "tasks_checked");
     expect(job.state).toBe("running");
     expect(kinds(job)).toEqual(expect.arrayContaining(["checks_frozen", "plan_accepted", "task_checked", "tasks_checked"]));
     expect(job.plan.tasks).toEqual([goodTask]);
     expect(job.current_task).toBe(0);
-    expect(readFileSync(join(job.worktree.path, "src/shout.ts"), "utf-8")).toContain("HELLO");
+    expect(readFileSync(join(job.worktree.path, "src/greet.ts"), "utf-8")).toContain("HELLO");
     expect(Bun.spawnSync(["git", "rev-parse", "HEAD"], { cwd: job.worktree.path }).stdout.toString().trim()).toBe(job.worktree.base_commit);
     // planning is asked with thinking on; the plan request names the scenario and the project files
     const [p] = planRequests();
@@ -181,25 +186,25 @@ describe("planning and worker turns", () => {
   }
 
   it("M40a-AC1: a bad plan followed by a good one is accepted", async () => {
-    const id = await approved([goodPlan.replace("Shout at Ann", "Nope"), goodPlan, finish]);
+    const id = await approved([goodPlan.replace("Shout at Ann", "Nope"), goodPlan, fix, finish]);
     const job = await waitUntil(id, (j) => j.stage === "tasks_checked", "tasks_checked");
     expect(kinds(job)).toEqual(expect.arrayContaining(["plan_rejected", "plan_accepted"]));
   }, 240000);
 
   it("M40a-AC1: an edit to a file outside the task's list is rejected, the file is unchanged, and the rejection reaches the next worker request", async () => {
-    const id = await approved([goodPlan, edit("src/greet.ts", "", "export const greet = () => 'hacked';\n"), finish]);
+    const id = await approved([goodPlan, edit("src/greet.test.ts", "", "export const hacked = 1;\n"), fix, finish]);
     const job = await waitUntil(id, (j) => j.stage === "tasks_checked", "tasks_checked");
-    expect(readFileSync(join(job.worktree.path, "src/greet.ts"), "utf-8")).not.toContain("hacked");
+    expect(readFileSync(join(job.worktree.path, "src/greet.test.ts"), "utf-8")).not.toContain("hacked");
     const [first, second] = workerRequests();
     expect(JSON.stringify(first.messages)).not.toContain("Rejected");
     const lastUser = second.messages.at(-1);
     expect(lastUser.role).toBe("user");
-    expect(lastUser.content).toContain('Rejected: "src/greet.ts" is not one of this task\'s files');
-    expect(job.model_calls.filter((c: any) => c.step === "worker").map((c: any) => c.outcome)).toEqual(["invalid", "ok"]);
+    expect(lastUser.content).toContain('Rejected: "src/greet.test.ts" is not one of this task\'s files');
+    expect(job.model_calls.filter((c: any) => c.step === "worker").map((c: any) => c.outcome)).toEqual(["invalid", "ok", "ok"]);
   }, 240000);
 
   it("an edit whose search text is not found exactly once, and a non-JSON reply, are rejected with the reason sent back", async () => {
-    const id = await approved([planOf({ ...goodTask, files: ["src/greet.ts"] }), "oops", edit("src/greet.ts", "no such text", "x"), finish]);
+    const id = await approved([planOf({ ...goodTask, files: ["src/greet.ts"] }), "oops", edit("src/greet.ts", "no such text", "x"), fix, finish]);
     const job = await waitUntil(id, (j) => j.stage === "tasks_checked", "tasks_checked");
     const w = workerRequests();
     expect(w[1].messages.at(-1).content).toContain("not JSON");
