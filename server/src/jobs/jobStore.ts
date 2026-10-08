@@ -1,0 +1,88 @@
+/**
+ * Job records (FR65, component C16): one JSON file per job at <jobsDir>/<id>.json on the Mac.
+ * Writes go to a temp file in the same directory and are renamed into place.
+ */
+
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "fs";
+import { homedir } from "os";
+import { join } from "path";
+import type { Question } from "./jobQuestions";
+
+export const DEFAULT_JOBS_DIR = join(homedir(), ".phone-models", "jobs");
+
+export type JobState = "clarifying" | "waiting_for_you" | "queued" | "not_agreed" | "stuck";
+
+export interface JobAnswer {
+  question: number;
+  option?: number;
+  text?: string;
+  at: string;
+}
+
+export interface JobModelCall {
+  at: string;
+  step: string;
+  model: string;
+  duration_ms: number;
+  outcome: "ok" | "invalid" | "error";
+  detail?: string;
+}
+
+export interface JobEvent {
+  at: string;
+  kind: string;
+  detail?: string;
+}
+
+export interface Job {
+  id: string;
+  project: string;
+  request: string;
+  state: JobState;
+  waiting_for: "answers" | "approval" | null;
+  created_at: string;
+  updated_at: string;
+  questions: Question[];
+  answers: JobAnswer[];
+  proposals: unknown[];
+  approved_scenarios: unknown[] | null;
+  model_calls: JobModelCall[];
+  events: JobEvent[];
+}
+
+export class JobStore {
+  constructor(private readonly dir: string) {}
+
+  private file(id: string): string {
+    return join(this.dir, `${id}.json`);
+  }
+
+  save(job: Job): void {
+    mkdirSync(this.dir, { recursive: true });
+    const tmpPath = `${this.file(job.id)}.${process.pid}.${Date.now()}.tmp`;
+    writeFileSync(tmpPath, JSON.stringify(job, null, 2) + "\n");
+    renameSync(tmpPath, this.file(job.id));
+  }
+
+  /** The record, or null when there is none (or the id could not name a file). */
+  load(id: string): Job | null {
+    if (!/^[A-Za-z0-9-]+$/.test(id) || !existsSync(this.file(id))) return null;
+    try {
+      return JSON.parse(readFileSync(this.file(id), "utf-8")) as Job;
+    } catch {
+      return null;
+    }
+  }
+
+  /** All records, newest first. */
+  list(): Job[] {
+    if (!existsSync(this.dir)) return [];
+    const jobs: Job[] = [];
+    for (const name of readdirSync(this.dir)) {
+      if (!name.endsWith(".json")) continue;
+      const job = this.load(name.slice(0, -".json".length));
+      if (job) jobs.push(job);
+    }
+    return jobs.sort((a, b) => (a.created_at < b.created_at ? 1 : a.created_at > b.created_at ? -1 : 0));
+  }
+}

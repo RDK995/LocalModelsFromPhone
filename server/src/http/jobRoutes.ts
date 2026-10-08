@@ -1,0 +1,89 @@
+/**
+ * FR65 job routes (component C4 surface for the C16 jobs). Kept apart from buildRoutes.
+ */
+
+import { JobError, JobService } from "../jobs/jobs";
+import { listProjects, readProjectsConfig } from "../jobs/projects";
+import type { OllamaChatClient } from "../generations/manager";
+import type { Route } from "./server";
+
+export interface JobsOptions {
+  /** Directory holding one <id>.json record per job. */
+  jobsDir: string;
+}
+
+function json(data: unknown, status = 200): Response {
+  return new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json" } });
+}
+const fail = (error: string, reason: string, status: number, extra: Record<string, unknown> = {}) =>
+  json({ error, message: reason, reason, ...extra }, status);
+
+export function buildJobRoutes(options: JobsOptions | undefined, projects: { configFile: string } | undefined, ollama: OllamaChatClient): Route[] {
+  if (!options) return [];
+  const service = new JobService(options.jobsDir, ollama);
+  const notFound = () => fail("job_not_found", "There is no job with that id.", 404);
+  return [
+    {
+      method: "POST",
+      path: "/v1/jobs",
+      handler: async (req) => {
+        let raw: unknown;
+        try {
+          raw = await req.json();
+        } catch {
+          return fail("invalid_request", "The request body must be JSON with project and request.", 400);
+        }
+        const body = (typeof raw === "object" && raw !== null ? raw : {}) as { project?: unknown; request?: unknown };
+        if (typeof body.request !== "string" || body.request.trim() === "") {
+          return fail("invalid_request", "The request must not be empty.", 400);
+        }
+        if (typeof body.project !== "string" || !projects) {
+          return fail("unknown_project", "No project with that name is listed.", 404);
+        }
+        let entry;
+        try {
+          entry = readProjectsConfig(projects.configFile).projects.find((p) => p.name === body.project);
+        } catch (error) {
+          return fail("projects_config_invalid", error instanceof Error ? error.message : String(error), 500);
+        }
+        if (!entry) return fail("unknown_project", `No project named "${body.project}" is listed.`, 404);
+        const [status] = listProjects([entry]);
+        if (status.state !== "ready") {
+          return fail("project_refused", status.message, 409, { reason: status.reason, message: status.message });
+        }
+        return json(service.create({ name: entry.name, language: entry.language }, body.request.trim()), 201);
+      },
+    },
+    { method: "GET", path: "/v1/jobs", handler: () => json({ jobs: service.list() }) },
+    {
+      method: "GET",
+      path: "/v1/jobs/{id}",
+      handler: (_req, params) => {
+        const job = service.get(params.id);
+        return job ? json(job) : notFound();
+      },
+    },
+    {
+      method: "POST",
+      path: "/v1/jobs/{id}/answers",
+      handler: async (req, params) => {
+        let raw: unknown;
+        try {
+          raw = await req.json();
+        } catch {
+          raw = undefined;
+        }
+        const list = (raw as { answers?: unknown } | undefined)?.answers;
+        try {
+          const wellFormed = Array.isArray(list) && list.every((a) => typeof a === "object" && a !== null);
+          // State is judged first so a wrong-state call is 409 whatever the body says.
+          const job = service.answer(params.id, wellFormed ? (list as never) : [{ question: "bad" }]);
+          return job ? json(job) : notFound();
+        } catch (error) {
+          if (error instanceof JobError) return fail(error.code, error.reason, error.code === "wrong_state" ? 409 : 400);
+          throw error;
+        }
+      },
+    },
+  ];
+}

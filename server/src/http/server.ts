@@ -23,6 +23,7 @@ import {
 import type { IconResult } from "../web/tools";
 import { DEFAULT_CODING_MODELS, type CodingModelsConfig } from "../codingModels";
 import { buildProjectRoutes, type ProjectsOptions } from "./projectRoutes";
+import { buildJobRoutes, type JobsOptions } from "./jobRoutes";
 import type {
   ErrorResponse,
   ChatRequest,
@@ -63,6 +64,8 @@ export interface CreateServerOptions {
   keepAliveMs?: number;
   /** FR63 projects registry for GET /v1/projects; when absent the list is empty. */
   projects?: ProjectsOptions;
+  /** FR65 jobs store for /v1/jobs; when absent the job routes are not served. */
+  jobs?: JobsOptions;
   /** C12 icon lookup; when absent, /v1/icon answers 502 icon_unavailable. */
   icon?: (host: string, signal: AbortSignal) => Promise<IconResult>;
 }
@@ -726,6 +729,7 @@ export function createServer({
   codingModels = DEFAULT_CODING_MODELS,
   keepAliveMs = DEFAULT_KEEP_ALIVE_MS,
   projects,
+  jobs,
 }: CreateServerOptions): ReturnType<typeof Bun.serve> {
   const genManager = manager ?? new GenerationManager(ollama);
   const modelManager = models ?? new ModelManager(ollama, genManager, {}, { model: researchModel, numCtx: genManager.researchNumCtx() });
@@ -738,7 +742,7 @@ export function createServer({
     researchModel,
     codingModels,
     keepAliveMs,
-  }), ...buildProjectRoutes(projects)];
+  }), ...buildProjectRoutes(projects), ...buildJobRoutes(jobs, projects, ollama)];
 
   return Bun.serve({
     hostname: LISTEN_HOST,
