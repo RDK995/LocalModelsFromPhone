@@ -18565,7 +18565,8 @@
           ],
           "status": "ACCEPTED",
           "packet": ".harness/tasks/M39-T0.md",
-          "evidence": "orchestrator cmp of .harness/archive/M37.md vs HEAD milestones.md lines 752-813: IDENTICAL; wc 1443 -> 1391"
+          "evidence": "orchestrator cmp of .harness/archive/M37.md vs HEAD milestones.md lines 752-813: IDENTICAL; wc 1443 -> 1391",
+          "commit": "fa8845f"
         },
         {
           "id": "T1",
@@ -18585,7 +18586,8 @@
           ],
           "status": "ACCEPTED",
           "packet": ".harness/tasks/M39-T1.md",
-          "evidence": ".harness/evidence/M39-T1-verifier.log"
+          "evidence": ".harness/evidence/M39-T1-verifier.log",
+          "commit": "eade29d"
         },
         {
           "id": "T2",
@@ -18596,9 +18598,17 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "new C16 module classifying real cucumber-js results; real-runner oracle"
           },
-          "attempts": [],
-          "status": "PLANNED",
-          "packet": ".harness/tasks/M39-T2.md"
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS"
+            }
+          ],
+          "status": "ACCEPTED",
+          "packet": ".harness/tasks/M39-T2.md",
+          "evidence": ".harness/evidence/M39-T2-verifier.log",
+          "commit": "a8fb52e"
         },
         {
           "id": "T3",
