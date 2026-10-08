@@ -1,6 +1,6 @@
 /**
- * Project creation (FR64, component C16): make a TypeScript project from the
- * kit in kits/typescript/. No model is involved. Validation runs before any
+ * Project creation (FR64, component C16): make a TypeScript or Python project
+ * from the kit in kits/<language>/. No model is involved. Validation runs before any
  * filesystem change; the work happens in a staging folder that is renamed into
  * place only after install, git init and the first commit succeed.
  */
@@ -10,7 +10,8 @@ import { join } from "path";
 import type { Project } from "@shared/api";
 import { appendProject, readProjectsConfig, type ProjectCommands } from "./projects";
 
-export const DEFAULT_KIT_DIR = join(import.meta.dir, "..", "..", "..", "kits", "typescript");
+const KITS_DIR = join(import.meta.dir, "..", "..", "..", "kits");
+export const DEFAULT_KIT_DIR = join(KITS_DIR, "typescript");
 export const INITIAL_COMMIT_MESSAGE = "Initial commit from the TypeScript starter kit";
 export const TYPESCRIPT_COMMANDS: ProjectCommands = {
   unit: "bun test",
@@ -18,6 +19,23 @@ export const TYPESCRIPT_COMMANDS: ProjectCommands = {
   lint: "bun run lint",
   scenarios: "bun run scenarios",
 };
+export const PYTHON_COMMANDS: ProjectCommands = {
+  unit: "uv run pytest",
+  typecheck: "uv run pyright",
+  lint: "uv run ruff check",
+  scenarios: "uv run behave",
+};
+
+/** What differs per language: the kit, the install step, the commands and the first commit message. */
+const KITS = {
+  typescript: { kitDir: DEFAULT_KIT_DIR, install: ["bun", "install"], commands: TYPESCRIPT_COMMANDS, commitMessage: INITIAL_COMMIT_MESSAGE },
+  python: {
+    kitDir: join(KITS_DIR, "python"),
+    install: ["uv", "sync"],
+    commands: PYTHON_COMMANDS,
+    commitMessage: "Initial commit from the Python starter kit",
+  },
+} as const;
 
 export type CreateProjectErrorCode = "invalid_name" | "unsupported_language" | "name_taken" | "folder_exists" | "create_failed";
 
@@ -39,7 +57,7 @@ let queue: Promise<unknown> = Promise.resolve();
 export function createProject(
   configFile: string,
   request: { name: unknown; language: unknown },
-  kitDir: string = DEFAULT_KIT_DIR
+  kitDir?: string
 ): Promise<Extract<Project, { state: "ready" }>> {
   const run = queue.then(() => createNow(configFile, request, kitDir));
   queue = run.catch(() => undefined);
@@ -58,7 +76,7 @@ async function step(label: string, cwd: string, cmd: string[]): Promise<void> {
 async function createNow(
   configFile: string,
   request: { name: unknown; language: unknown },
-  kitDir: string
+  kitDirOverride: string | undefined
 ): Promise<Extract<Project, { state: "ready" }>> {
   const { name, language } = request;
   if (typeof name !== "string" || name.length === 0 || name.length > MAX_NAME_LENGTH || !NAME_PATTERN.test(name)) {
@@ -67,14 +85,11 @@ async function createNow(
       "The project name must be 1 to 64 characters: letters, digits and dashes only."
     );
   }
-  if (language !== "typescript") {
-    throw new CreateProjectError(
-      "unsupported_language",
-      language === "python"
-        ? "The Python starter kit is not available yet."
-        : 'Only the "typescript" language is supported.'
-    );
+  if (language !== "typescript" && language !== "python") {
+    throw new CreateProjectError("unsupported_language", 'Only the "typescript" and "python" languages are supported.');
   }
+  const kit = KITS[language];
+  const kitDir = kitDirOverride ?? kit.kitDir;
 
   let config;
   try {
@@ -98,8 +113,8 @@ async function createNow(
   try {
     mkdirSync(root, { recursive: true });
     cpSync(kitDir, staging, { recursive: true });
-    current = "bun install";
-    await step(current, staging, ["bun", "install"]);
+    current = kit.install.join(" ");
+    await step(current, staging, [...kit.install]);
     current = "git init";
     await step(current, staging, ["git", "init", "-q"]);
     current = "git add";
@@ -107,13 +122,20 @@ async function createNow(
     current = "git commit";
     await step(current, staging, [
       "git", "-c", "user.name=Ken Code", "-c", "user.email=ken-code@localhost",
-      "commit", "-q", "-m", INITIAL_COMMIT_MESSAGE,
+      "commit", "-q", "-m", kit.commitMessage,
     ]);
     current = "moving the project into place";
+    // Environment folders hold absolute paths to the staging folder, so they are
+    // dropped before the rename and rebuilt in place afterwards.
+    rmSync(join(staging, ".venv"), { recursive: true, force: true });
     renameSync(staging, folder);
-    current = "recording the project in the projects file";
     try {
-      appendProject(configFile, { name, folder, language: "typescript", commands: TYPESCRIPT_COMMANDS });
+      if (language === "python") {
+        current = kit.install.join(" ");
+        await step(current, folder, [...kit.install]);
+      }
+      current = "recording the project in the projects file";
+      appendProject(configFile, { name, folder, language, commands: kit.commands });
     } catch (error) {
       rmSync(folder, { recursive: true, force: true });
       throw error;
@@ -125,5 +147,5 @@ async function createNow(
       `Creating the project failed at ${current}: ${error instanceof Error ? error.message : String(error)}`
     );
   }
-  return { name, folder, language: "typescript", state: "ready" };
+  return { name, folder, language, state: "ready" };
 }

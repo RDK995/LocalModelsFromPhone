@@ -91,7 +91,6 @@ describe("POST /v1/projects", () => {
       [{ name: "a/b", language: "typescript" }, 400, "invalid_name"],
       [{ name: "", language: "typescript" }, 400, "invalid_name"],
       [{ name: "x".repeat(65), language: "typescript" }, 400, "invalid_name"],
-      [{ name: "ok", language: "python" }, 400, "unsupported_language"],
       [{ name: "ok", language: "rust" }, 400, "unsupported_language"],
       [{ name: "DEMO-1", language: "typescript" }, 409, "name_taken"],
       [{ name: "occupied", language: "typescript" }, 409, "folder_exists"],
@@ -104,7 +103,6 @@ describe("POST /v1/projects", () => {
       expect(json.message.length).toBeGreaterThan(0);
       expect(snapshot()).toEqual(before);
     }
-    expect(((await (await post({ name: "ok", language: "python" })).json()) as { message: string }).message).toContain("not available yet");
   });
 
   it("serialises concurrent creates of one name: exactly one wins", async () => {
