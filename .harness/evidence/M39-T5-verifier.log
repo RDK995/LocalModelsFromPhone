@@ -1,0 +1,20 @@
+VERIFICATION COMMAND:
+cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsRedGatePython.test.ts && bun test && bun run typecheck
+
+FOCUSED TEST (server/src/http/jobsRedGatePython.test.ts):
+5 pass
+0 fail
+24 expect() calls
+Ran 5 tests across 1 file.
+
+FULL TEST SUITE:
+674 pass
+0 fail
+5427 expect() calls
+Ran 674 tests across 52 files.
+
+TYPECHECK:
+$ tsc --noEmit
+(No output - no errors)
+
+EXIT STATUS: 0

@@ -1,0 +1,170 @@
+import { describe, it, expect, afterAll } from "bun:test";
+import { createHash } from "crypto";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "fs";
+import { tmpdir } from "os";
+import { join } from "path";
+import { createServer, setValidToken, type OllamaStateClient } from "./server";
+import { createProject } from "../jobs/createProject";
+
+const base = mkdtempSync(join(tmpdir(), "jobs-rg-py-"));
+afterAll(() => rmSync(base, { recursive: true, force: true }));
+
+const replies: string[] = [];
+const requests: any[] = [];
+const fakeOllama = {
+  chat: (request: unknown) => {
+    requests.push(request);
+    const content = replies.shift() ?? "{}";
+    return (async function* () {
+      yield { message: { role: "assistant", content }, done: true };
+    })();
+  },
+} as unknown as OllamaStateClient;
+
+const configFile = join(base, "projects.json");
+const jobsDir = join(base, "jobs");
+const worktreesDir = join(base, "worktrees");
+setValidToken("t");
+const server = createServer({ ollama: fakeOllama, port: 0, projects: { configFile }, jobs: { jobsDir, worktreesDir } });
+afterAll(() => server.stop(true));
+const url = (p: string) => `http://127.0.0.1:${server.port}${p}`;
+const auth = { Authorization: "Bearer t", "Content-Type": "application/json" };
+const post = (path: string, body?: unknown) =>
+  fetch(url(path), { method: "POST", headers: auth, body: body === undefined ? undefined : JSON.stringify(body) });
+const get = (path: string) => fetch(url(path), { headers: auth });
+
+async function waitFor(id: string, state: string): Promise<any> {
+  const deadline = Date.now() + 240000;
+  for (;;) {
+    const job = (await (await get(`/v1/jobs/${id}`)).json()) as any;
+    if (job.state === state) return job;
+    if (job.state === "stuck" || job.state === "failed")
+      throw new Error(`job ${job.state}, wanted ${state}: ${JSON.stringify(job.events)}`);
+    if (Date.now() > deadline) throw new Error(`job stayed ${job.state}, wanted ${state}`);
+    await Bun.sleep(50);
+  }
+}
+
+const library = (when: string) => ({ phrase: when, args: [] as string[] });
+const name = (n: string) => ({ phrase: 'the name "{name}"', args: [n] });
+const proposal = (given: unknown, when: unknown, then: unknown) =>
+  JSON.stringify({ feature: "Greeting", scenarios: [{ name: "A scenario", given: [given], when: [when], then: [then] }] });
+const greet = proposal(name("Alice"), library("I greet them"), { new_step: 'the greeting shouts "HELLO, ALICE!"' });
+const soundOn = proposal({ new_step: "the sound system is on" }, library("I greet them"), {
+  new_step: 'the greeting shouts "HELLO, ALICE!"',
+});
+const saySomething = proposal(name("Bob"), { new_step: "I say something" }, { new_step: "I should hear a response" });
+
+const HEADER = `from typing import Any
+
+from behave import given, then, when  # pyright: ignore[reportUnknownVariableType, reportUnusedImport]
+
+from kit.greet import greet  # pyright: ignore[reportUnusedImport]
+
+`;
+const reply = (path: string, content: string) => JSON.stringify({ files: [{ path, content }] });
+const GIVEN_OK = '@given("the sound system is on")\ndef step_sound(context: Any) -> None:\n    context.name = "Alice"\n\n\n';
+const shoutThen = (body: string) =>
+  `@then('the greeting shouts "{expected}"')\ndef step_check(context: Any, expected: str) -> None:\n${body}\n`;
+const SAY_WHEN_OK = '@when("I say something")\ndef step_say(context: Any) -> None:\n    context.greeting = "Hello"\n\n\n';
+const hearThen = (body: string) => `@then("I should hear a response")\ndef step_response(context: Any) -> None:\n${body}\n`;
+
+const good = reply("features/steps/shout_steps.py", HEADER + shoutThen("    assert context.greeting == expected"));
+const leavesUndefined = reply(
+  "features/steps/other_steps.py",
+  `${HEADER}@then("something unrelated")\ndef step_other(context: Any) -> None:\n    assert True\n`
+);
+const pending = reply(
+  "features/steps/job_steps.py",
+  HEADER + GIVEN_OK + shoutThen("    assert True\n    raise NotImplementedError")
+);
+const throwingGiven = reply(
+  "features/steps/job_steps.py",
+  `${HEADER}@given("the sound system is on")\ndef step_sound(context: Any) -> None:\n    raise ValueError("no power")\n\n\n` +
+    shoutThen("    assert False")
+);
+const wontCompile = reply(
+  "features/steps/job_steps.py",
+  `${HEADER}broken: int = "not an int"\n\n\n` + GIVEN_OK + shoutThen("    assert broken == expected")
+);
+const throwingWhen = reply(
+  "features/steps/job_steps.py",
+  `${HEADER}@when("I say something")\ndef step_say(context: Any) -> None:\n    raise ValueError("cannot speak")\n\n\n` +
+    hearThen("    assert False")
+);
+const thenRaisesTypeError = reply(
+  "features/steps/job_steps.py",
+  HEADER + SAY_WHEN_OK + hearThen('    raise TypeError("not an assertion")')
+);
+const thenWithOnlyPrint = reply(
+  "features/steps/job_steps.py",
+  HEADER + SAY_WHEN_OK + hearThen("    print(context.greeting)")
+);
+
+let folder = "";
+const gitIn = (cwd: string, ...args: string[]) => {
+  const r = Bun.spawnSync(["git", ...args], { cwd });
+  return new TextDecoder().decode(r.stdout) + new TextDecoder().decode(r.stderr);
+};
+const sha = (path: string) => createHash("sha256").update(readFileSync(path)).digest("hex");
+
+/** Create a job, get its proposal approved, and script the step-definition replies. Returns the job id and the request index where step definitions begin. */
+async function approved(proposalJson: string, stepReplies: string[]): Promise<{ id: string; from: number }> {
+  replies.length = 0;
+  replies.push(JSON.stringify({ questions: [] }), proposalJson);
+  const job = (await (await post("/v1/jobs", { project: "demo", request: "greet someone loudly" })).json()) as any;
+  await waitFor(job.id, "waiting_for_you");
+  replies.push(...stepReplies);
+  const from = requests.length;
+  expect((await post(`/v1/jobs/${job.id}/approve`)).status).toBe(200);
+  return { id: job.id, from };
+}
+const gateEvents = (job: any): string => job.events.filter((e: any) => e.kind === "red_gate").map((e: any) => e.detail).join("\n");
+
+describe("step definitions and the red gate (Python)", () => {
+  it("setup: a ready Python project", async () => {
+    writeFileSync(configFile, JSON.stringify({ projects_root: join(base, "root"), projects: [] }));
+    folder = (await createProject(configFile, { name: "demo", language: "python" })).folder;
+  }, 240000);
+
+  it("M39-AC2: a new Then that fails on a false assert passes the gate; the job is queued with hashed checks", async () => {
+    const { id } = await approved(greet, [good]);
+    const job = await waitFor(id, "queued");
+    const wt = job.worktree.path;
+    const paths = job.frozen_checks.files.map((f: any) => f.path);
+    expect(paths).toContain(`features/job-${id}.feature`);
+    expect(paths).toContain("features/steps/shout_steps.py");
+    for (const f of job.frozen_checks.files) expect(f.sha256).toBe(sha(join(wt, f.path)));
+  }, 240000);
+
+  it("M39-AC2: an undefined step is rejected, then a good reply is accepted", async () => {
+    const { id, from } = await approved(greet, [leavesUndefined, good]);
+    const job = await waitFor(id, "queued");
+    expect(gateEvents(job)).toMatch(/dry_run|undefined/);
+    expect(requests.length - from).toBe(2);
+    expect(existsSync(join(job.worktree.path, "features/steps/other_steps.py"))).toBe(false);
+  }, 240000);
+
+  it("M39-AC2: pending, a raising Given and a type error are each rejected; 3 failures make the job stuck", async () => {
+    const { id } = await approved(soundOn, [pending, throwingGiven, wontCompile]);
+    const job = await waitFor(id, "stuck");
+    const events = gateEvents(job);
+    expect(events).toMatch(/pending|dry_run/);
+    expect(events).toContain("given_when_error");
+    expect(events).toContain("compile_error");
+    expect(job.frozen_checks).toBeNull();
+    expect(existsSync(job.worktree.path)).toBe(true);
+    expect(gitIn(folder, "branch", "--list", `ken-code/${id}`)).toContain(`ken-code/${id}`);
+  }, 240000);
+
+  it("M39-AC2: a raising When, a Then raising TypeError and a Then with only print are each rejected; the job is stuck", async () => {
+    const { id } = await approved(saySomething, [throwingWhen, thenRaisesTypeError, thenWithOnlyPrint]);
+    const job = await waitFor(id, "stuck");
+    const events = gateEvents(job);
+    expect(events).toContain("given_when_error");
+    expect(events).toContain("then_not_assertion");
+    expect(events).toContain("no_assertion");
+    expect(job.frozen_checks).toBeNull();
+    expect(existsSync(job.worktree.path)).toBe(true);
+  }, 240000);
+});
