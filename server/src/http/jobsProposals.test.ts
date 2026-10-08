@@ -27,7 +27,7 @@ const fakeOllama = {
 const configFile = join(base, "projects.json");
 const jobsDir = join(base, "jobs");
 setValidToken("t");
-const server = createServer({ ollama: fakeOllama, port: 0, projects: { configFile }, jobs: { jobsDir } });
+const server = createServer({ ollama: fakeOllama, port: 0, projects: { configFile }, jobs: { jobsDir, worktreesDir: join(base, "worktrees") } });
 afterAll(() => server.stop(true));
 const url = (p: string) => `http://127.0.0.1:${server.port}${p}`;
 const auth = { Authorization: "Bearer t", "Content-Type": "application/json" };
@@ -185,12 +185,12 @@ describe("job scenario proposals", () => {
     expect((await post(`/v1/jobs/${job.id}/reject`, { note: "more" })).status).toBe(409);
   });
 
-  it("AC3: approving queues the job with the approved scenarios, and a second decision is 409", async () => {
+  it("AC3: approving moves the job to checking with the approved scenarios, and a second decision is 409", async () => {
     const job = await proposed();
     const res = await post(`/v1/jobs/${job.id}/approve`);
     expect(res.status).toBe(200);
     const done = (await res.json()) as any;
-    expect(done.state).toBe("queued");
+    expect(done.state).toBe("checking");
     expect(done.waiting_for).toBeNull();
     const p = done.proposals[0];
     expect(p.decision.kind).toBe("approved");
@@ -202,6 +202,9 @@ describe("job scenario proposals", () => {
     expect((await post(`/v1/jobs/${job.id}/approve`)).status).toBe(409);
     expect((await post(`/v1/jobs/${job.id}/reject`, { note: "x" })).status).toBe(409);
     expect((await post("/v1/jobs/nope/approve")).status).toBe(404);
+    // let the background worktree step finish so later snapshots of the project folder are stable
+    for (const deadline = Date.now() + 120000; !onDisk(job.id).worktree && Date.now() < deadline; ) await Bun.sleep(20);
+    expect(onDisk(job.id).worktree).not.toBeNull();
   });
 
   it("409s approve/reject while still waiting for answers", async () => {
@@ -229,8 +232,9 @@ describe("job scenario proposals", () => {
     const prompt = requests[requests.length - 1].messages.map((m: any) => m.content).join("\n");
     expect(prompt).toContain("rename it");
     expect(prompt).toContain("Hi");
+    const after = snapshot();
     expect((await post(`/v1/jobs/${id}/approve`)).status).toBe(200);
-    expect(onDisk(id).state).toBe("queued");
-    expect(snapshot()).toEqual(before);
+    expect(onDisk(id).state).toBe("checking");
+    expect(after).toEqual(before);
   });
 });

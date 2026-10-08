@@ -16,6 +16,7 @@
  *                            coding models GET /v1/state flags (FR50); a missing file means
  *                            qwen3-coder:30b + devstral:24b; an invalid file stops startup
  *                            (default ~/.phone-models/coding-models.json)
+ *   PHONE_MODELS_WORKTREES_DIR - directory of job git worktrees, one <job id> each (default ~/.phone-models/worktrees)
  *   PHONE_MODELS_JOBS_DIR    - directory of job records, one <id>.json each (default ~/.phone-models/jobs)
  *   PHONE_MODELS_PROJECTS_FILE - JSON file {"projects_root": "...", "projects": [...]} listing the
  *                            projects coding jobs may use (FR63), served by GET /v1/projects; a
@@ -34,7 +35,7 @@ import { homedir } from "os";
 import { join } from "path";
 import { DEFAULT_CODING_MODELS_FILE, readCodingModelsConfig } from "./codingModels";
 import { DEFAULT_PROJECTS_FILE, readProjectsConfig } from "./jobs/projects";
-import { DEFAULT_JOBS_DIR } from "./jobs/jobStore";
+import { DEFAULT_JOBS_DIR, DEFAULT_WORKTREES_DIR } from "./jobs/jobStore";
 import { GenerationManager } from "./generations/manager";
 import { createServer, DEFAULT_RESEARCH_MODEL, setValidToken } from "./http/server";
 import { OllamaClient } from "./ollama/client";
@@ -118,7 +119,10 @@ export function main(env: Record<string, string | undefined> = process.env): voi
     researchModel: parseResearchModel(env.PHONE_MODELS_RESEARCH_MODEL),
     codingModels: readCodingModelsConfig(env.PHONE_MODELS_CODING_MODELS_FILE || DEFAULT_CODING_MODELS_FILE),
     projects: { configFile: projectsFile },
-    jobs: { jobsDir: env.PHONE_MODELS_JOBS_DIR || DEFAULT_JOBS_DIR },
+    jobs: {
+      jobsDir: env.PHONE_MODELS_JOBS_DIR || DEFAULT_JOBS_DIR,
+      worktreesDir: env.PHONE_MODELS_WORKTREES_DIR || DEFAULT_WORKTREES_DIR,
+    },
   });
 
   if (server.hostname !== LISTEN_HOST) {

@@ -8,7 +8,8 @@ import type { OllamaChatClient } from "../generations/manager";
 import type { OllamaChatRequest } from "../ollama/client";
 import { JOB_MODEL, JOB_NUM_CTX } from "./jobModel";
 import { QUESTIONS_SCHEMA, validateQuestions, type Question } from "./jobQuestions";
-import { JobStore, type Job, type JobAnswer } from "./jobStore";
+import { DEFAULT_WORKTREES_DIR, JobStore, type Job, type JobAnswer } from "./jobStore";
+import { createJobWorktree } from "./worktree";
 import { proposalSchema, readStepLibrary, renderFeature, renderPlainText, validateProposal, type Proposal } from "./scenarios";
 
 export const MAX_QUESTION_ATTEMPTS = 3;
@@ -36,7 +37,8 @@ export class JobService {
   constructor(
     jobsDir: string,
     private readonly ollama: OllamaChatClient,
-    private readonly resolveProject: ProjectResolver = () => null
+    private readonly resolveProject: ProjectResolver = () => null,
+    private readonly worktreesDir: string = DEFAULT_WORKTREES_DIR
   ) {
     this.store = new JobStore(jobsDir);
   }
@@ -55,6 +57,7 @@ export class JobService {
       answers: [],
       proposals: [],
       approved_scenarios: null,
+      worktree: null,
       model_calls: [],
       events: [{ at, kind: "created" }],
     };
@@ -123,11 +126,12 @@ export class JobService {
     const at = now();
     latest.decision = { kind: "approved", at };
     job.approved_scenarios = { proposal: latest.proposal, feature: latest.feature, plain_text: latest.plain_text };
-    job.state = "queued";
+    job.state = "checking";
     job.waiting_for = null;
     job.updated_at = at;
     job.events.push({ at, kind: "approved", detail: `proposal ${latest.n}` });
     this.store.save(job);
+    this.enqueue(job.id, () => this.createWorktree(job.id));
     return job;
   }
 
@@ -155,6 +159,40 @@ export class JobService {
     }
     return job;
   }
+
+  /** Background step after approval: the job's own worktree and branch (FR67), then the checks. */
+  private async createWorktree(id: string): Promise<void> {
+    const job = this.store.load(id);
+    if (!job) return;
+    const stuck = (detail: string) => {
+      const at = now();
+      job.state = "stuck";
+      job.waiting_for = null;
+      job.updated_at = at;
+      job.events.push({ at, kind: "stuck", detail });
+      this.store.save(job);
+    };
+    const project = this.resolveProject(job.project);
+    const language = project?.language;
+    if (!project || (language !== "typescript" && language !== "python")) {
+      stuck(`Project "${job.project}" can no longer be found.`);
+      return;
+    }
+    try {
+      job.worktree = await createJobWorktree(project.folder, language, id, this.worktreesDir);
+    } catch (error) {
+      stuck(`Could not create the job's worktree: ${error instanceof Error ? error.message : String(error)}`);
+      return;
+    }
+    const at = now();
+    job.updated_at = at;
+    job.events.push({ at, kind: "worktree_created", detail: `${job.worktree.branch} at ${job.worktree.base_commit}` });
+    this.store.save(job);
+    await this.writeAndProveChecks(id);
+  }
+
+  /** Placeholder for the step definitions and the red gate (later M39 tasks); leaves the job in `checking`. */
+  private async writeAndProveChecks(_id: string): Promise<void> {}
 
   private awaitingApproval(job: Job): Job["proposals"][number] {
     const latest = job.proposals[job.proposals.length - 1];

@@ -10,8 +10,9 @@ import type { Question } from "./jobQuestions";
 import type { PlainStep, Proposal } from "./scenarios";
 
 export const DEFAULT_JOBS_DIR = join(homedir(), ".phone-models", "jobs");
+export const DEFAULT_WORKTREES_DIR = join(homedir(), ".phone-models", "worktrees");
 
-export type JobState = "clarifying" | "waiting_for_you" | "queued" | "not_agreed" | "stuck";
+export type JobState = "clarifying" | "waiting_for_you" | "checking" | "queued" | "not_agreed" | "stuck";
 
 export interface JobAnswer {
   question: number;
@@ -57,6 +58,7 @@ export interface Job {
   answers: JobAnswer[];
   proposals: JobProposal[];
   approved_scenarios: Omit<JobProposal, "n" | "at" | "decision"> | null;
+  worktree: { path: string; branch: string; base_commit: string } | null;
   model_calls: JobModelCall[];
   events: JobEvent[];
 }
@@ -79,7 +81,9 @@ export class JobStore {
   load(id: string): Job | null {
     if (!/^[A-Za-z0-9-]+$/.test(id) || !existsSync(this.file(id))) return null;
     try {
-      return JSON.parse(readFileSync(this.file(id), "utf-8")) as Job;
+      const job = JSON.parse(readFileSync(this.file(id), "utf-8")) as Job;
+      job.worktree ??= null;
+      return job;
     } catch {
       return null;
     }

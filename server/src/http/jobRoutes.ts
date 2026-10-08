@@ -11,6 +11,8 @@ import type { Route } from "./server";
 export interface JobsOptions {
   /** Directory holding one <id>.json record per job. */
   jobsDir: string;
+  /** Directory holding one git worktree per job, at <worktreesDir>/<job id>. */
+  worktreesDir?: string;
 }
 
 function json(data: unknown, status = 200): Response {
@@ -28,7 +30,7 @@ export function buildJobRoutes(options: JobsOptions | undefined, projects: { con
     } catch {
       return null;
     }
-  });
+  }, options.worktreesDir);
   const decide = (run: () => Job | null): Response => {
     try {
       const job = run();
