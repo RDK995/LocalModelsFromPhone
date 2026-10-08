@@ -17919,12 +17919,12 @@
       "id": "M36",
       "title": "Listed projects are checked and shown through the server API, and a TypeScript project is created from its starter kit",
       "outcome": "Gated on FR62: not started until M35 is DONE and the owner's FR62(a)-(c) choices (queue mode; job model and num_ctx; turn, wall-clock, attempt caps and job time budget) are recorded in Decisions of .harness/requirements.md. A Mac-side config file lists the projects jobs may work on (name, absolute folder, language `typescript` or `python`, commands for unit tests, typecheck, lint and scenarios, optional formatter); the server checks each entry at startup and refuses, with the reason, a project whose folder is missing, is not a git repository or names another language; a bearer-protected route lists every project with `ready` or its refusal reason. A second route creates a project from a name (letters, digits and dashes) and a language: for `typescript` it creates `<projects root>/<name>` (projects root a Mac config setting, default `~/Projects/ken-code`), copies the fixed TypeScript kit (Bun, strict TypeScript, `bun test`, a linter, cucumber-js; one passing unit test and one passing scenario, wired to FR63's commands), runs `git init`, makes a first commit and adds it to the list. A taken name or existing folder is refused, and no model takes part. The Python kit is M37; the phone screens are M48. One signal, PRODUCTION_FILES_GT_8 (registry, config reader, routes, shared API types, and the kit's template files); seam check: the kit is a fixed template copied verbatim and proven by running its own commands, so it is one outcome with the registry; the Python kit, with its uninstalled toolchain, is the separate outcome M37.",
-      "architecture": "C4, C9; new job/project component pending owner agreement (see Follow-ups)",
+      "architecture": "C4, C9, C16 (new jobs and projects component, D-M36-1, owner-agreed 2026-10-08)",
       "requirements": [
         "FR63"
       ],
       "traces": "AC45 (project refusals; TypeScript kit; taken name), FR64 (TypeScript kit and the create route)",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "fe7bf2834bedf6b75460c47754eecd9a2d8ef9a7 on m36-projects-and-ts-kit",
@@ -17934,25 +17934,34 @@
           "id": "M36-AC1",
           "text": "API tests against the server's HTTP routes (bearer auth as every route): a projects config file with valid and invalid entries yields a list where each valid entry is `ready` and each entry whose folder is missing, is not a git repository, or names a language other than `typescript`/`python` is refused with that reason; the config path follows the D-M25-1 pattern (a Mac file with an environment override) and an unreadable or malformed file gives a clear error.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T1: server/src/http/projects.test.ts, verifier .harness/evidence/M36-T1-verifier.log (focused 27 pass)"
+          ]
         },
         {
           "id": "M36-AC2",
           "text": "API test: creating project `<name>` with language `typescript` under a temporary projects root produces a git repository with exactly one commit whose files are the TypeScript kit, adds it to the list as `ready`, and running its FR63 commands for unit tests, typecheck, lint and scenarios with the real tools each exits 0, with exactly one unit test and one scenario passing (how cucumber-js runs - under Bun, or under Node against the Bun-built code - is recorded in Evidence).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T3: projectsCreate.test.ts 'M36-AC2: creates demo-1 ...' (one commit; files = kit + bun.lock; listed ready; four kit commands exit 0, 1 pass, 1 scenario passed), .harness/evidence/M36-T3-verifier.log",
+            "cucumber-js runs under Bun: scenarios script `bun --bun cucumber-js` (T2, .harness/evidence/M36-T2-verifier.log)"
+          ]
         },
         {
           "id": "M36-AC3",
           "text": "API tests: a name with characters other than letters, digits and dashes, a name already in the list, and a name whose folder already exists are each refused with a plain reason and leave the projects root and the list unchanged; the fake Ollama receives no request during any create.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T3: projectsCreate.test.ts 'M36-AC3: refuses bad requests and changes nothing' and 'makes no Ollama call across all creates', .harness/evidence/M36-T3-verifier.log"
+          ]
         },
         {
           "id": "M36-AC4",
           "text": "All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0; the default projects root is `~/Projects/ken-code` and tests never write there.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T3 verifier ran server bun test 582 pass + typecheck, mobile bun test 850 pass + typecheck, exit 0; DEFAULT_PROJECTS_ROOT test; mkdtemp roots; ~/Projects/ken-code absent after run (.harness/evidence/M36-T3-verifier.log)"
+          ]
         }
       ],
       "tasks": [
@@ -18020,8 +18029,18 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "route + filesystem/git side effects with refusal paths on settled T1/T2 interfaces"
           },
-          "attempts": [],
-          "status": "PLANNED",
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M36-T3-verifier.log",
+              "note": "focused 5 pass; server 582 pass 0 fail; mobile 850 pass 0 fail; both typechecks clean; commit 02b4644"
+            }
+          ],
+          "status": "ACCEPTED",
           "packet": ".harness/tasks/M36-T3.md",
           "scope": [
             "M36-AC2",
@@ -18063,8 +18082,17 @@
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
-      "follow_ups": [],
+      "validation": [
+        {
+          "command": "cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test && bun run typecheck && cd ../mobile && bun test && bun run typecheck",
+          "runner": "reviewer",
+          "diff": "git diff fe7bf2834bedf6b75460c47754eecd9a2d8ef9a7 HEAD"
+        }
+      ],
+      "follow_ups": [
+        "T3 worker notes, outside the criteria: no test covers the create_failed cleanup path (staging folder removed, config untouched); POST /v1/projects without a projects option answers 503 projects_not_configured; a malformed JSON body answers 400 invalid_name; an unreadable or invalid config makes POST answer 500 create_failed.",
+        "bun.lock decision (T3 Addendum): bun install runs before git add, so the created project's single commit holds the kit files plus bun.lock."
+      ],
       "complexity_signals": [
         "PRODUCTION_FILES_GT_8"
       ],

@@ -809,7 +809,7 @@ Start at once; qwen3.5:35b-a3b at num_ctx 32768; 12 turns / 8 min per task, 5 at
 
 ## M36 — Listed projects are checked and shown through the server API, and a TypeScript project is created from its starter kit
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -819,7 +819,7 @@ Owns: FR63. Traces to: AC45 (project refusals; TypeScript kit; taken name), FR64
 
 ### Architecture
 
-C4, C9; new job/project component pending owner agreement (see Follow-ups)
+C4, C9, C16 (new jobs and projects component, D-M36-1, owner-agreed 2026-10-08)
 
 ### As-Built
 
@@ -841,8 +841,12 @@ Tasks planned (packets `.harness/tasks/M36-T<n>.md`): T1 registry + GET /v1/proj
 - T2 — TypeScript kit: Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS (verifier PASS, `.harness/evidence/M36-T2-verifier.log`). cucumber-js runs under Bun: the `scenarios` script is `bun --bun cucumber-js` with TypeScript step definitions (plain `cucumber-js` runs under Node 26.8.2 because of its `#!/usr/bin/env node` shebang); no Node fallback needed. Linter Biome 2.5.15; devDependencies exact-pinned; no lockfile.
 - T4 — D-M36-1 deviation record: Cheap, attempt 1, PASS (verifier PASS, `.harness/evidence/M36-T4-verifier.log`).
 - Handoff 2026-10-08 (orchestrator turn budget): T1, T2, T4 accepted and committed; remaining: T3 (`.harness/tasks/M36-T3.md`, Mid, after T1+T2), then record the milestone validation command and set REVIEW.
+- T3 — `POST /v1/projects` creates a TypeScript project from the kit (`server/src/jobs/createProject.ts`, `server/src/http/projectRoutes.ts`, `server/src/http/projectsCreate.test.ts`, `shared/api.ts`): Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS (verifier PASS, `.harness/evidence/M36-T3-verifier.log`: focused 5 pass, server 582 pass 0 fail, mobile 850 pass 0 fail, both typechecks clean; commit 02b4644). `bun install` runs before `git add`, so the created project's single commit holds the kit files plus `bun.lock`; the M36-AC2 test compares against exactly that list.
+- Criterion pointers (for the reviewer to confirm): M36-AC1 `server/src/http/projects.test.ts` (T1); M36-AC2 `projectsCreate.test.ts` "M36-AC2: creates demo-1 ..." with cucumber-js under Bun (T2 note above); M36-AC3 `projectsCreate.test.ts` "M36-AC3: refuses bad requests and changes nothing" and "makes no Ollama call across all creates"; M36-AC4 full server and mobile suites plus the `DEFAULT_PROJECTS_ROOT` test, mkdtemp roots, `~/Projects/ken-code` absent after the run.
 
 ### Validation
+
+- `cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test && bun run typecheck && cd ../mobile && bun test && bun run typecheck` (runner: reviewer; diff `git diff fe7bf2834bedf6b75460c47754eecd9a2d8ef9a7 HEAD`)
 
 ### Review
 
@@ -856,6 +860,7 @@ Tasks planned (packets `.harness/tasks/M36-T<n>.md`): T1 registry + GET /v1/proj
 - Planning note: Shape/size check 2026-10-07 (generation): 4 criteria; real entry point the server's HTTP routes. One signal PRODUCTION_FILES_GT_8, seam check in the outcome. Reconnaissance: `server/src/codingModels.ts` (D-M25-1) is the precedent for a Mac-side JSON config with an env override read at startup; Bun 1.4.0 and Node 26.8.2 are installed; cucumber-js under Bun is unchecked (Constraints), so check it first and fall back to Node.
 - Planning note: Architecture gap (planning 2026-10-07): .harness/architecture.md is AGREED but predates FR62-FR77; no component owns listed projects, starter kits, job worktrees, running allow-listed commands or the job lifecycle. Unlike D-M15-1 (deep research fitted inside C6 because a run is a reply), a job is not a reply, so placing this work is a component-boundary / responsibility decision: Material: yes under the orchestrator's deviation rule. Before M36 completes (and before any later job milestone completes), the placement must be recorded under Deviations and agreed by the owner - ideally asked alongside M35's FR62 decision, or by running the architect skill to amend the architecture. Update 2026-10-08: the owner agreed "Its own separate part" (Decisions 2026-10-08, "Jobs get their own server component"); M36 writes the Deviations entry citing it.
 - Planning note: Size/shape check 2026-10-08 (implementation): 4 criteria; real entry point the server HTTP routes; one signal PRODUCTION_FILES_GT_8, seam check already in the outcome - run, not split. Archived M34 to `.harness/archive/M34.md` (1550 -> 1494 lines: 68 lines moved, archive file 67 lines plus its dropped trailing blank, 12-line stub left; 1550-68+12=1494); the file stays above 400 because M37-M52 are TODO and M35 is the most recently settled.
+- T3 worker notes, outside the criteria: no test covers the `create_failed` cleanup path (staging folder removed, config untouched); POST without a `projects` option answers 503 `projects_not_configured`; a malformed JSON body answers 400 `invalid_name`; an unreadable or invalid config makes POST answer 500 `create_failed`.
 
 ## M37 — A Python project is created from its starter kit, with its tools installed on the Mac once
 
