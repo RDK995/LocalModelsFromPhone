@@ -800,7 +800,7 @@ Tasks planned (packets `.harness/tasks/M36-T<n>.md`): T1 registry + GET /v1/proj
 
 ## M37 — A Python project is created from its starter kit, with its tools installed on the Mac once
 
-Status: TODO
+Status: REVIEW
 
 ### Outcome
 
@@ -810,7 +810,7 @@ Owns: FR64. Traces to: AC45 (Python kit), FR63 (Python commands in the list).
 
 ### Architecture
 
-C4, C9; new job/project component pending owner agreement (see Follow-ups)
+C4, C9, C16 (C16 per D-M36-1; D-M37-1 Material: no)
 
 ### As-Built
 
@@ -823,9 +823,23 @@ C4, C9; new job/project component pending owner agreement (see Follow-ups)
 
 ### Baseline
 
+002f8f75772bc138e7aa13f3411fc7d228194db4 on m37-python-kit
+
 ### Evidence
 
+Tasks:
+- T0 — archive M35: Cheap (haiku), attempt 1, PASS; checked by orchestrator byte-diff; 431b4cc
+- T1 — setup script + Python kit: Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3, PASS; verifier PASS; 5126357
+- T2 — python create route: Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3, PASS; verifier PASS; 6fc4fde
+
+- M37-AC1: ops/scripts/install-python-kit-tools.sh; .harness/evidence/M37-T1-setup-run1.log (installs), M37-T1-setup-run2.log and M37-T1-verifier.log (re-runs: all already installed, exit 0); versions uv 0.12.23, pytest 9.1.1, pyright 1.1.414, ruff 0.16.10, behave 1.3.3; runner choice behave, reason in kits/python/README.md 'Why behave' (behave --dry-run reports undefined steps and exits 1; pytest-bdd has no dry run, --collect-only silent on undefined steps; neither dry run flags pending steps)
+- M37-AC2: server/src/http/projectsCreatePython.test.ts 'M37-AC2: creates py-demo-1 ...'; kits/python.proof.sh; .harness/evidence/M37-T2-verifier.log, M37-T1-proof.log
+- M37-AC3: server/src/http/projectsCreatePython.test.ts 'M37-AC3: refuses bad requests and changes nothing' and 'makes no Ollama call across all creates'; .harness/evidence/M37-T2-verifier.log
+- M37-AC4: .harness/evidence/M37-T2-verifier.log: server 585 pass 0 fail, mobile 850 pass 0 fail, both typechecks clean
+
 ### Validation
+
+For the reviewer to run once: `cd /Users/ryankenny/Projects/CodingHarnessv2 && bash ops/scripts/install-python-kit-tools.sh && bash kits/python.proof.sh && cd server && bun test && bun run typecheck && cd ../mobile && bun test && bun run typecheck`; diff `git diff 002f8f75772bc138e7aa13f3411fc7d228194db4 HEAD`.
 
 ### Review
 
@@ -837,6 +851,10 @@ C4, C9; new job/project component pending owner agreement (see Follow-ups)
 
 - Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and current_milestone was null, so the new milestones run in order M34 ... M52. FR62 says the timing study comes first and nothing else in FR63-FR77 is built until the owner's (a)-(c) choices are recorded, so M34-M35 are the study and every later milestone is gated on M35. After the gate, ordered by integration risk: projects and both starter kits first (M36-M37; the Python toolchain is not installed and cucumber-js under Bun is unchecked), then the server job pipeline as a walking skeleton through the API with a scripted fake Ollama (questions/scenarios M38, red gate M39, tasks to ready for sign-off M40, sign-off and record M41), then deepening it (queue and restarts M42, worker guards M43, allow-list and packages M44, failing tasks M45, chat waits M46, pinned model M47), then the phone screens (M48-M50), then the live Mac run (M51) and the live iPhone proof (M52), which need everything before them.
 - Planning note: Shape/size check 2026-10-07 (generation): 4 criteria; real entry point the project-create HTTP route and the setup script. Reconnaissance: Python 3.14.7 is installed; uv, pytest, pyright and ruff are not (Constraints, checked 2026-10-07). FR64 says the kit's tools are installed once as setup - that is authorised by the requirement; nothing else on the Mac changes.
+- T1 note: uv was absent at reconnaissance (2026-10-08) but already present when setup run 1 started; the worker installed it while developing, so the script's 'brew install uv when absent' branch was not exercised by a logged run. Reviewer may judge whether AC1 needs that branch proven.
+- behave's --dry-run catches undefined steps but not pending (NotImplementedError) steps; FR67's 'zero pending steps' check (M39) needs a real run or a step-body lint for pending.
+- T2 deviation from packet flow: the staging .venv is removed before the rename and `uv sync` re-run in the final folder (venv script shebangs embed the absolute staging path). Recorded as D-M37-1, Material: no.
+- milestones.md is ~1450 lines after archiving M35: the rest is 15 TODO milestones (M38-M52) and M36 (most recently settled), none archivable yet.
 
 ## M38 — A new job is asked for, clarified with up to three questions, and its checks approved through the server API
 
