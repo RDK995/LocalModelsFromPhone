@@ -18828,7 +18828,18 @@
           "commit": "5745b96"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "CHANGES_REQUIRED",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "4ecb730c778d08729bb4c98341cde85cf89a4bb7..a3cef00",
+          "artifact": ".harness/reviews/M40a-cycle1.md",
+          "review_log": ".harness/evidence/M40a-review.log",
+          "pre_correction": "a3cef00a655a0828ce0a6634aaf7b3ed2a3e8dcb",
+          "correction_diff": "a3cef00a655a0828ce0a6634aaf7b3ed2a3e8dcb..HEAD"
+        }
+      ],
       "findings": [],
       "validation": [
         {

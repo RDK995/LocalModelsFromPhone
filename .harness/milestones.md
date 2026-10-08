@@ -880,6 +880,8 @@ Progress (implementation phase continuation 1):
 
 ### Review
 
+- Cycle 1 (2026-10-08): CHANGES REQUIRED, Scope SUBSTANTIVE (1 IMPORTANT, 1 OPTIONAL; AC1 PASS, AC2 PASS); report .harness/reviews/M40a-cycle1.md, log .harness/evidence/M40a-review.log. Pre-correction: a3cef00a655a0828ce0a6634aaf7b3ed2a3e8dcb
+
 ### Review Cycles
 
 0
