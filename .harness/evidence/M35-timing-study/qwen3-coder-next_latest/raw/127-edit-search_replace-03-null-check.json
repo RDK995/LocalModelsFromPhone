@@ -1,0 +1,40 @@
+{
+  "label": "edit-search_replace-03-null-check",
+  "endpoint": "/api/chat",
+  "request": {
+    "model": "qwen3-coder-next:latest",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Edit the file below. Instruction: In `label`, return an empty string when `user` is null or undefined instead of throwing.\n\nReply with one or more search/replace blocks and nothing else, in exactly this format:\n<<<<<<< SEARCH\n(lines copied exactly from the file)\n=======\n(the new lines)\n>>>>>>> REPLACE\n\nFile:\ninterface User {\n  name: string;\n  email: string;\n}\n\nexport function label(user: User | null | undefined): string {\n  return user.name.toUpperCase();\n}\n\nexport function mailto(user: User): string {\n  return \"mailto:\" + user.email;\n}\n"
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "keep_alive": -1,
+    "options": {
+      "num_ctx": 40960,
+      "num_predict": 2048,
+      "temperature": 0
+    }
+  },
+  "response": {
+    "model": "qwen3-coder-next:latest",
+    "created_at": "2026-10-08T08:56:00.524247Z",
+    "message": {
+      "role": "assistant",
+      "content": "<<<<<<< SEARCH\nexport function label(user: User | null | undefined): string {\n  return user.name.toUpperCase();\n}\n=======\nexport function label(user: User | null | undefined): string {\n  if (user == null) return \"\";\n  return user.name.toUpperCase();\n}\n>>>>>>> REPLACE"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 2391843834,
+    "load_duration": 134236084,
+    "prompt_eval_count": 127,
+    "prompt_eval_duration": 530993000,
+    "eval_count": 56,
+    "eval_duration": 1252172000
+  },
+  "status": 200,
+  "wall_ms": 2393,
+  "started_at": "2026-10-08T08:55:58.132Z"
+}

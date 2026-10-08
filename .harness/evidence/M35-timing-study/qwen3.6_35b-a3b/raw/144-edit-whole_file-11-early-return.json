@@ -1,0 +1,40 @@
+{
+  "label": "edit-whole_file-11-early-return",
+  "endpoint": "/api/chat",
+  "request": {
+    "model": "qwen3.6:35b-a3b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Rewrite the file below. Instruction: Make `firstWord` return an empty string early when `text` is empty.\n\nReply with the complete new file content and nothing else.\n\nFile:\nexport function firstWord(text: string): string {\n  const parts = text.trim().split(/\\s+/);\n  return parts[0]!;\n}\n\nexport function wordCount(text: string): number {\n  return text.trim() === \"\" ? 0 : text.trim().split(/\\s+/).length;\n}\n"
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "keep_alive": -1,
+    "options": {
+      "num_ctx": 40960,
+      "num_predict": 2048,
+      "temperature": 0
+    }
+  },
+  "response": {
+    "model": "qwen3.6:35b-a3b",
+    "created_at": "2026-10-08T08:44:26.491994Z",
+    "message": {
+      "role": "assistant",
+      "content": "export function firstWord(text: string): string {\n  if (text === \"\") {\n    return \"\";\n  }\n  const parts = text.trim().split(/\\s+/);\n  return parts[0]!;\n}\n\nexport function wordCount(text: string): number {\n  return text.trim() === \"\" ? 0 : text.trim().split(/\\s+/).length;\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 2015372417,
+    "load_duration": 226204250,
+    "prompt_eval_count": 122,
+    "prompt_eval_duration": 342416000,
+    "eval_count": 85,
+    "eval_duration": 1431971000
+  },
+  "status": 200,
+  "wall_ms": 2016,
+  "started_at": "2026-10-08T08:44:24.476Z"
+}

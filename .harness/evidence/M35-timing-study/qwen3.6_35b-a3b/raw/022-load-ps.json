@@ -1,0 +1,31 @@
+{
+  "label": "load-ps",
+  "endpoint": "/api/ps",
+  "request": null,
+  "response": {
+    "models": [
+      {
+        "name": "qwen3.6:35b-a3b",
+        "model": "qwen3.6:35b-a3b",
+        "size": 22609720768,
+        "digest": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "details": {
+          "parent_model": "",
+          "format": "gguf",
+          "family": "qwen35moe",
+          "families": [
+            "qwen35moe"
+          ],
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M"
+        },
+        "expires_at": "2319-01-18T08:28:38.904401807Z",
+        "size_vram": 22609720768,
+        "context_length": 40960
+      }
+    ]
+  },
+  "status": 200,
+  "wall_ms": 1,
+  "started_at": "2026-10-08T08:41:22.051Z"
+}

@@ -1,0 +1,40 @@
+{
+  "label": "edit-search_replace-16-export-constant",
+  "endpoint": "/api/chat",
+  "request": {
+    "model": "qwen3.5:35b-a3b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Edit the file below. Instruction: Export the `RETRY_LIMIT` constant.\n\nReply with one or more search/replace blocks and nothing else, in exactly this format:\n<<<<<<< SEARCH\n(lines copied exactly from the file)\n=======\n(the new lines)\n>>>>>>> REPLACE\n\nFile:\nconst RETRY_LIMIT = 3;\n\nexport async function withRetry<T>(fn: () => Promise<T>): Promise<T> {\n  let last: unknown;\n  for (let i = 0; i < RETRY_LIMIT; i++) {\n    try {\n      return await fn();\n    } catch (e) {\n      last = e;\n    }\n  }\n  throw last;\n}\n"
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "keep_alive": -1,
+    "options": {
+      "num_ctx": 40960,
+      "num_predict": 2048,
+      "temperature": 0
+    }
+  },
+  "response": {
+    "model": "qwen3.5:35b-a3b",
+    "created_at": "2026-10-08T08:35:50.180973Z",
+    "message": {
+      "role": "assistant",
+      "content": "<<<<<<< SEARCH\nconst RETRY_LIMIT = 3;\n=======\nexport const RETRY_LIMIT = 3;\n>>>>>>> REPLACE"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 1090200708,
+    "load_duration": 215467416,
+    "prompt_eval_count": 162,
+    "prompt_eval_duration": 368208000,
+    "eval_count": 27,
+    "eval_duration": 481902000
+  },
+  "status": 200,
+  "wall_ms": 1091,
+  "started_at": "2026-10-08T08:35:49.090Z"
+}

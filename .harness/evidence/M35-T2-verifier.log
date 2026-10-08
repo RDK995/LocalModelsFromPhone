@@ -1,0 +1,168 @@
+VERIFIER LOG FOR M35-T2
+=======================
+
+Current commit:
+git log -1 --oneline: 4da1580 M35: owner adds seventh candidate huihui_ai/Qwen3.6-abliterated:27b (study and chat)
+
+Test command (from packet):
+cd /Users/ryankenny/Projects/CodingHarnessv2 && f="reports/Ken Code timing study.md" && test -s "$f" && for t in "qwen3-coder:30b" "qwen3.6:27b" "qwen3.8:27b" "qwen3.5:35b-a3b" "qwen3.6:35b-a3b" "qwen3-coder-next:latest" "huihui_ai/Qwen3.6-abliterated:27b" "0.32.14" "num_ctx"; do grep -qF "$t" "$f" || { echo "missing $t"; exit 1; }; done && echo REPORT_OK
+
+Exit Status: 0
+
+Output:
+REPORT_OK
+
+Files Changed (git diff --name-only and git status --porcelain):
+- reports/Ken Code timing study.md (new, untracked)
+
+SPOT-CHECK VERIFICATION
+=======================
+
+Candidate 1: qwen3.5:35b-a3b
+---
+Measurement (1) - Prefill/decode tokens per second (Table 1):
+- Summary.json 4K cold: 856.88 / 42.34 tok/s
+- Report: 857 / 42 ✓
+- Summary.json 16K cold: 664.39 / 24.10 tok/s
+- Report: 664 / 24 ✓
+- Summary.json 32K cold: 506.06 / 15.36 tok/s
+- Report: 506 / 15 ✓
+
+Measurement (2) - Prompt-cache reuse (Table 2):
+- Summary.json ratio_prompt_eval_duration: 0.18027
+- Report shows "2nd/1st prefill time": 0.18027030883091777 ✓
+- Summary.json first wall: 27948 ms = 27.9 s
+- Report: 27.9 s ✓
+- Summary.json second wall: 9555 ms = 9.6 s
+- Report: 9.6 s ✓
+
+Measurement (3) - Load time and memory (Table 3):
+- Summary.json load_duration_ms: 6925.65 ≈ 6.9 s
+- Report: 6.9 s ✓
+- Summary.json size: 23428847368 bytes = 23.43 GB
+- Report: 23.4 GB ✓
+- Summary.json num_ctx: 40960
+- Report: 40960 ✓
+
+Measurement (4) - JSON decision validity (Table 4):
+- Summary.json: valid=100, invalid=0, empty=0, thinking_leaked=0
+- Report: 100 / 0 / 0 / 0 ✓
+
+Measurement (5) - Edit apply rate (Table 5):
+- Summary.json search_replace: 13 correct, 7 wrong, 0 failed
+- Summary.json whole_file: 13 correct, 7 wrong, 0 failed
+- Report: S/R 13/7/0, whole-file 13/7/0 ✓
+
+Candidate 2: huihui_ai/Qwen3.6-abliterated:27b
+---
+Measurement (1) - Prefill/decode tokens per second (Table 1):
+- Summary.json 4K cold: 116.80 / 11.00 tok/s
+- Report: 117 / 11 ✓
+- Summary.json 16K cold: 107.54 / 7.88 tok/s
+- Report: 108 / 8 ✓
+- Summary.json 32K: TimeoutError in both cold and warm
+- Report: n/a (timed out) ✓
+
+Measurement (2) - Prompt-cache reuse (Table 2):
+- Summary.json ratio_prompt_eval_duration: 0.0796
+- Report shows "2nd/1st prefill time": 0.080 ✓
+- Summary.json first wall: 172465 ms = 172.5 s
+- Report: 172.5 s ✓
+- Summary.json second wall: 27454 ms = 27.5 s
+- Report: 27.5 s ✓
+
+Measurement (3) - Load time and memory (Table 3):
+- Summary.json load_duration_ms: 6917.93 ≈ 6.9 s
+- Report: 6.9 s ✓
+- Summary.json size: 17711780330 bytes = 17.71 GB
+- Report: 17.7 GB ✓
+- Summary.json num_ctx: 40960
+- Report: 40960 ✓
+
+Measurement (4) - JSON decision validity (Table 4):
+- Summary.json: valid=100, invalid=0, empty=0, thinking_leaked=0
+- Report: 100 / 0 / 0 / 0 ✓
+
+Measurement (5) - Edit apply rate (Table 5):
+- Summary.json search_replace: 15 correct, 5 wrong, 0 failed
+- Summary.json whole_file: 15 correct, 5 wrong, 0 failed
+- Report: S/R 15/5/0, whole-file 15/5/0 ✓
+
+JOB-TIME PROJECTION VERIFICATION
+=================================
+Re-derived qwen3-coder:30b projected job time from report's stated assumptions:
+
+Assumptions (from report):
+- Planning: 4000 prompt tokens, 2000 output tokens
+- Tasks: 5 task attempts
+- Turns: 8 per attempt, ~150-token JSON output each
+- First turn: 6000 prompt tokens, no cache
+- Later turns: 12000 tokens (10500 cached, 1500 new)
+- Checks: 30s per attempt, 120s final
+- Load: from Table 3
+
+From qwen3-coder:30b summary.json:
+- prefill_4K_warm: 589.35 tok/s, decode_4K_warm: 40.34 tok/s
+- prefill_16K_warm: 272.13 tok/s, decode_16K_warm: 20.55 tok/s
+- Cache: 2nd prefill duration 475575000 ns = 0.475575 s, 2nd prompt_eval_count = 14762
+- Load: 1947.29 ms = 1.947 s
+
+Calculations:
+planning = 4000/589.35 + 2000/40.34 = 6.79 + 49.58 = 56.37 ≈ 56.4 s ✓
+cached_per_token = 0.475575 / 14762 = 0.0000322 s/token ✓
+10500 × 0.0000322 = 0.338 ≈ 0.34 s ✓
+later_turn = 1500/272.13 + 0.34 + 150/20.55 = 5.51 + 0.34 + 7.30 = 13.15 ≈ 13.2 s ✓
+first_turn = 6000/589.35 + 150/40.34 = 10.18 + 3.72 = 13.90 ≈ 13.9 s ✓
+attempt = 13.9 + 7×13.2 = 13.9 + 92.4 = 106.3 ≈ 106.0 s (note: report uses unrounded inputs)
+total = 56.4 + 5×106 + 150 + 120 + 1.947 = 858.3 s = 14.3 min ✓
+Report shows: 14.3 min ✓
+
+CRITERIA VERIFICATION
+====================
+
+Opening with plain-language summary: YES
+- "Summary in plain words" section found with clear explanations
+- What was measured ✓
+- How long a typical job takes ✓
+- What it means ✓
+
+Recommendations for (a), (b), (c): YES
+- (a) Queue mode: "start at once" ✓
+- (b) Job model: qwen3.5:35b-a3b with num_ctx 32768 ✓
+- (c) Caps: turn cap 12, wall-clock cap 8 min, attempt cap 5, budget 60 min ✓
+
+Projected job time with assumptions and arithmetic: YES
+- "Projected job time" section present
+- Every assumption explicitly stated (lines 128-138)
+- Arithmetic shown for qwen3-coder:30b (lines 147-148)
+- All assumptions match the formula: planning + 5×attempt + 5×30 + 120 + load ✓
+
+Seventh candidate huihui_ai/Qwen3.6-abliterated:27b: YES
+- Finished at 2026-10-08T09:52:02Z (stated in report, line 29)
+- Figures are final, not pending
+- driver-extra.log ends with DONE (verified)
+- All tables include huihui data ✓
+
+Ollama version: YES
+- 0.32.14 stated (line 3)
+- Noted as version FR77 pins ✓
+
+Model tags: YES
+- qwen3-coder:30b ✓
+- qwen3.6:27b ✓
+- qwen3.8:27b ✓
+- qwen3.5:35b-a3b ✓
+- qwen3.6:35b-a3b ✓
+- qwen3-coder-next:latest ✓
+- huihui_ai/Qwen3.6-abliterated:27b ✓
+
+No failed loads: YES
+- Report states "Failed to load: none" (line 28) ✓
+
+Raw outputs section: YES
+- Section present (lines 151-156) ✓
+- Points to correct paths ✓
+
+All figures from summary.json or computed with shown work: YES
+- All spot-checked values match summary.json ✓
+- Arithmetic shown for job-time projection ✓

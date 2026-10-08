@@ -1,0 +1,40 @@
+{
+  "label": "load-cold",
+  "endpoint": "/api/chat",
+  "request": {
+    "model": "qwen3-coder-next:latest",
+    "messages": [
+      {
+        "role": "user",
+        "content": "// load_probe\nfunction f000000(a, b) { return a * 000000 + b; }\nfunction f000001(a, b) { return a * 000001 + b; }\nfunction f000002(a, b) { return a * 000002 + b; }\nfunction f000003(a, b) { return a * 000003 + b; }\nfunction f000004(a, b) { return a * 000004 + b; }\nfunction f000005(a, b) { return a * 000005 + b; }\nfunction f000006(a, b) { return a * 000006 + b; }\nfunction f000007(a, b) { return a * 000007 + b; }\nfunction f000008(a, b) { return a * 000008 + b; }\nfunction f000009(a, b) { return a * 000009 + b; }\nfunction f000010(a, b) { return a * 000010 + b; }\nfunction f000011(a, b) { return a * 000011 + b; }\n"
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "keep_alive": -1,
+    "options": {
+      "num_ctx": 40960,
+      "num_predict": 128,
+      "temperature": 0
+    }
+  },
+  "response": {
+    "model": "qwen3-coder-next:latest",
+    "created_at": "2026-10-08T08:52:43.052492Z",
+    "message": {
+      "role": "assistant",
+      "content": "It looks like you've defined a series of JavaScript functions (`f000000` through `f000011`) that all follow the same pattern:\n\n```js\nfunction fNNNNNN(a, b) { return a * NNNNNN + b; }\n```\n\nHowever, there's a **critical issue** in your code: **octal literals**.\n\n### ⚠️ Problem: Leading Zeros in Numeric Literals\nIn JavaScript (especially in non–strict mode), numeric literals with leading zeros (like `000000`, `00000"
+    },
+    "done": true,
+    "done_reason": "length",
+    "total_duration": 19840806333,
+    "load_duration": 16161108333,
+    "prompt_eval_count": 336,
+    "prompt_eval_duration": 812253000,
+    "eval_count": 128,
+    "eval_duration": 2864310000
+  },
+  "status": 200,
+  "wall_ms": 19842,
+  "started_at": "2026-10-08T08:52:23.211Z"
+}

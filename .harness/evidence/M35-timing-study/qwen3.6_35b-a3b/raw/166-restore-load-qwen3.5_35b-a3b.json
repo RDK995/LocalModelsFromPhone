@@ -1,0 +1,21 @@
+{
+  "label": "restore-load-qwen3.5:35b-a3b",
+  "endpoint": "/api/generate",
+  "request": {
+    "model": "qwen3.5:35b-a3b",
+    "keep_alive": -1,
+    "options": {
+      "num_ctx": 262144
+    }
+  },
+  "response": {
+    "model": "qwen3.5:35b-a3b",
+    "created_at": "2026-10-08T08:45:03.804878Z",
+    "response": "",
+    "done": true,
+    "done_reason": "load"
+  },
+  "status": 200,
+  "wall_ms": 8422,
+  "started_at": "2026-10-08T08:44:55.383Z"
+}

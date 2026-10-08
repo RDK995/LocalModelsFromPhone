@@ -1,0 +1,155 @@
+{
+  "label": "decision-092",
+  "endpoint": "/api/chat",
+  "request": {
+    "model": "qwen3-coder-next:latest",
+    "messages": [
+      {
+        "role": "user",
+        "content": "You are a coding worker. Task 93: Find where the retry limit is defined (variant 9).\nFile src/net.ts (line 10 onward):\nconst attempts = 3;\nasync function get(url) { /* retries */ }\nReply with exactly one action as JSON: one of read_file, search, edit, run_check, finish, with its fields."
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "keep_alive": -1,
+    "format": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "read_file"
+              ]
+            },
+            "path": {
+              "type": "string"
+            },
+            "start_line": {
+              "type": "integer"
+            },
+            "end_line": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "action",
+            "path",
+            "start_line",
+            "end_line"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "search"
+              ]
+            },
+            "query": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "query"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "edit"
+              ]
+            },
+            "path": {
+              "type": "string"
+            },
+            "search": {
+              "type": "string"
+            },
+            "replace": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "path",
+            "search",
+            "replace"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "run_check"
+              ]
+            },
+            "check": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "check"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "finish"
+              ]
+            },
+            "summary": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "summary"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "options": {
+      "num_ctx": 40960,
+      "num_predict": 256,
+      "temperature": 0
+    }
+  },
+  "response": {
+    "model": "qwen3-coder-next:latest",
+    "created_at": "2026-10-08T08:55:34.713209Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n  \"action\": \"read_file\",\n  \"path\": \"src/net.ts\",\n  \"start_line\": 10,\n  \"end_line\": 20\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 1869318750,
+    "load_duration": 134278500,
+    "prompt_eval_count": 84,
+    "prompt_eval_duration": 442975000,
+    "eval_count": 38,
+    "eval_duration": 889140000
+  },
+  "status": 200,
+  "wall_ms": 1870,
+  "started_at": "2026-10-08T08:55:32.843Z"
+}

@@ -1,0 +1,40 @@
+{
+  "label": "edit-search_replace-06-delete-debug-line",
+  "endpoint": "/api/chat",
+  "request": {
+    "model": "qwen3.8:27b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Edit the file below. Instruction: Remove the debug `console.log` line from `process`.\n\nReply with one or more search/replace blocks and nothing else, in exactly this format:\n<<<<<<< SEARCH\n(lines copied exactly from the file)\n=======\n(the new lines)\n>>>>>>> REPLACE\n\nFile:\nexport function process(values: string[]): string[] {\n  const out: string[] = [];\n  for (const v of values) {\n    console.log(\"processing\", v);\n    out.push(v.trim());\n  }\n  return out;\n}\n"
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "keep_alive": -1,
+    "options": {
+      "num_ctx": 40960,
+      "num_predict": 2048,
+      "temperature": 0
+    }
+  },
+  "response": {
+    "model": "qwen3.8:27b",
+    "created_at": "2026-10-08T08:25:17.776608Z",
+    "message": {
+      "role": "assistant",
+      "content": "<<<<<<< SEARCH\n  for (const v of values) {\n    console.log(\"processing\", v);\n    out.push(v.trim());\n  }\n=======\n  for (const v of values) {\n    out.push(v.trim());\n  }\n>>>>>>> REPLACE"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 4433346000,
+    "load_duration": 184404709,
+    "prompt_eval_count": 130,
+    "prompt_eval_duration": 1213938000,
+    "eval_count": 57,
+    "eval_duration": 3014364000
+  },
+  "status": 200,
+  "wall_ms": 4434,
+  "started_at": "2026-10-08T08:25:13.343Z"
+}

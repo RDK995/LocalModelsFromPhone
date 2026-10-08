@@ -1,0 +1,40 @@
+{
+  "label": "edit-search_replace-04-off-by-one",
+  "endpoint": "/api/chat",
+  "request": {
+    "model": "qwen3.6:35b-a3b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Edit the file below. Instruction: Fix the off-by-one error in `sum` so it does not read past the end of the array.\n\nReply with one or more search/replace blocks and nothing else, in exactly this format:\n<<<<<<< SEARCH\n(lines copied exactly from the file)\n=======\n(the new lines)\n>>>>>>> REPLACE\n\nFile:\nexport function sum(items: number[]): number {\n  let total = 0;\n  for (let i = 0; i <= items.length; i++) {\n    total += items[i]!;\n  }\n  return total;\n}\n\nexport function mean(items: number[]): number {\n  return items.length === 0 ? 0 : sum(items) / items.length;\n}\n"
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "keep_alive": -1,
+    "options": {
+      "num_ctx": 40960,
+      "num_predict": 2048,
+      "temperature": 0
+    }
+  },
+  "response": {
+    "model": "qwen3.6:35b-a3b",
+    "created_at": "2026-10-08T08:43:56.094366Z",
+    "message": {
+      "role": "assistant",
+      "content": "<<<<<<< SEARCH\n  for (let i = 0; i <= items.length; i++) {\n=======\n  for (let i = 0; i < items.length; i++) {\n>>>>>>> REPLACE"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 1384005417,
+    "load_duration": 224334208,
+    "prompt_eval_count": 170,
+    "prompt_eval_duration": 412422000,
+    "eval_count": 44,
+    "eval_duration": 737935000
+  },
+  "status": 200,
+  "wall_ms": 1385,
+  "started_at": "2026-10-08T08:43:54.710Z"
+}

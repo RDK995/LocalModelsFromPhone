@@ -1,0 +1,31 @@
+{
+  "label": "restore-ps-1",
+  "endpoint": "/api/ps",
+  "request": null,
+  "response": {
+    "models": [
+      {
+        "name": "qwen3.5:35b-a3b",
+        "model": "qwen3.5:35b-a3b",
+        "size": 23428847368,
+        "digest": "3460ffeede5453ead027dbd2f821b12ad0aa3de54630971993babdb2165221f7",
+        "details": {
+          "parent_model": "",
+          "format": "gguf",
+          "family": "qwen35moe",
+          "families": [
+            "qwen35moe"
+          ],
+          "parameter_size": "36.0B",
+          "quantization_level": "Q4_K_M"
+        },
+        "expires_at": "2319-01-18T08:23:25.046755807Z",
+        "size_vram": 23428847368,
+        "context_length": 40960
+      }
+    ]
+  },
+  "status": 200,
+  "wall_ms": 0,
+  "started_at": "2026-10-08T08:36:08.195Z"
+}

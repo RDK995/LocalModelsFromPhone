@@ -1,0 +1,40 @@
+{
+  "label": "edit-whole_file-02-default-timeout",
+  "endpoint": "/api/chat",
+  "request": {
+    "model": "qwen3.6:27b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Rewrite the file below. Instruction: Change the default timeout from 10 seconds to 30 seconds.\n\nReply with the complete new file content and nothing else.\n\nFile:\nexport interface FetchOptions {\n  timeoutMs?: number;\n  retries?: number;\n}\n\nconst DEFAULT_TIMEOUT_MS = 10_000;\n\nexport async function get(url: string, opts: FetchOptions = {}): Promise<string> {\n  const timeout = opts.timeoutMs ?? DEFAULT_TIMEOUT_MS;\n  const ctl = new AbortController();\n  const t = setTimeout(() => ctl.abort(), timeout);\n  try {\n    const res = await fetch(url, { signal: ctl.signal });\n    return await res.text();\n  } finally {\n    clearTimeout(t);\n  }\n}\n"
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "keep_alive": -1,
+    "options": {
+      "num_ctx": 40960,
+      "num_predict": 2048,
+      "temperature": 0
+    }
+  },
+  "response": {
+    "model": "qwen3.6:27b",
+    "created_at": "2026-10-08T07:50:13.566038Z",
+    "message": {
+      "role": "assistant",
+      "content": "export interface FetchOptions {\n  timeoutMs?: number;\n  retries?: number;\n}\n\nconst DEFAULT_TIMEOUT_MS = 30_000;\n\nexport async function get(url: string, opts: FetchOptions = {}): Promise<string> {\n  const timeout = opts.timeoutMs ?? DEFAULT_TIMEOUT_MS;\n  const ctl = new AbortController();\n  const t = setTimeout(() => ctl.abort(), timeout);\n  try {\n    const res = await fetch(url, { signal: ctl.signal });\n    return await res.text();\n  } finally {\n    clearTimeout(t);\n  }\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 13453177083,
+    "load_duration": 215932458,
+    "prompt_eval_count": 181,
+    "prompt_eval_duration": 1596368000,
+    "eval_count": 131,
+    "eval_duration": 11486119000
+  },
+  "status": 200,
+  "wall_ms": 13455,
+  "started_at": "2026-10-08T07:50:00.112Z"
+}

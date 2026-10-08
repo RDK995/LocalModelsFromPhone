@@ -1,0 +1,9 @@
+2026-10-08T07:34:38Z START extra driver; waiting for main driver DONE
+2026-10-08T08:58:40Z main driver DONE seen
+2026-10-08T08:58:40Z resident before extra: qwen3.5:35b-a3b ctx 262144
+2026-10-08T08:58:40Z pull start huihui_ai/Qwen3.6-abliterated:27b
+2026-10-08T09:14:57Z pull end huihui_ai/Qwen3.6-abliterated:27b rc=0
+2026-10-08T09:14:57Z run start huihui_ai/Qwen3.6-abliterated:27b
+2026-10-08T09:52:02Z run end huihui_ai/Qwen3.6-abliterated:27b rc=0 cut_short=no
+2026-10-08T09:52:03Z qwen3.5:35b-a3b still resident; no reload
+DONE 2026-10-08T09:52:03Z

@@ -1,0 +1,40 @@
+{
+  "label": "edit-whole_file-20-add-guard",
+  "endpoint": "/api/chat",
+  "request": {
+    "model": "qwen3.6:27b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Rewrite the file below. Instruction: Add a guard to `divide` that throws an Error with the message \"division by zero\" when `b` is 0.\n\nReply with the complete new file content and nothing else.\n\nFile:\nexport function divide(a: number, b: number): number {\n  return a / b;\n}\n\nexport function modulo(a: number, b: number): number {\n  return a % b;\n}\n"
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "keep_alive": -1,
+    "options": {
+      "num_ctx": 40960,
+      "num_predict": 2048,
+      "temperature": 0
+    }
+  },
+  "response": {
+    "model": "qwen3.6:27b",
+    "created_at": "2026-10-08T07:54:36.512535Z",
+    "message": {
+      "role": "assistant",
+      "content": "export function divide(a: number, b: number): number {\n  if (b === 0) {\n    throw new Error(\"division by zero\");\n  }\n  return a / b;\n}\n\nexport function modulo(a: number, b: number): number {\n  return a % b;\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 6724336125,
+    "load_duration": 218030250,
+    "prompt_eval_count": 108,
+    "prompt_eval_duration": 1132478000,
+    "eval_count": 69,
+    "eval_duration": 5361829000
+  },
+  "status": 200,
+  "wall_ms": 6726,
+  "started_at": "2026-10-08T07:54:29.787Z"
+}

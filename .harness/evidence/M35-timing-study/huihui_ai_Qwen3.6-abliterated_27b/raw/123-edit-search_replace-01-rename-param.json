@@ -1,0 +1,40 @@
+{
+  "label": "edit-search_replace-01-rename-param",
+  "endpoint": "/api/chat",
+  "request": {
+    "model": "huihui_ai/Qwen3.6-abliterated:27b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Edit the file below. Instruction: Rename the parameter `n` of `double` to `count`.\n\nReply with one or more search/replace blocks and nothing else, in exactly this format:\n<<<<<<< SEARCH\n(lines copied exactly from the file)\n=======\n(the new lines)\n>>>>>>> REPLACE\n\nFile:\nexport function double(n: number): number {\n  const result = n * 2;\n  return result;\n}\n\nexport function triple(n: number): number {\n  return n * 3;\n}\n"
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "keep_alive": -1,
+    "options": {
+      "num_ctx": 40960,
+      "num_predict": 2048,
+      "temperature": 0
+    }
+  },
+  "response": {
+    "model": "huihui_ai/Qwen3.6-abliterated:27b",
+    "created_at": "2026-10-08T09:44:33.903675Z",
+    "message": {
+      "role": "assistant",
+      "content": "<<<<<<< SEARCH\nexport function double(n: number): number {\n  const result = n * 2;\n=======\nexport function double(count: number): number {\n  const result = count * 2;\n>>>>>>> REPLACE"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 5096626083,
+    "load_duration": 242898625,
+    "prompt_eval_count": 123,
+    "prompt_eval_duration": 1135861000,
+    "eval_count": 48,
+    "eval_duration": 3707158000
+  },
+  "status": 200,
+  "wall_ms": 5098,
+  "started_at": "2026-10-08T09:44:28.806Z"
+}

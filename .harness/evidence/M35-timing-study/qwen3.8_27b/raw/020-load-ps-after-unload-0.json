@@ -1,0 +1,11 @@
+{
+  "label": "load-ps-after-unload-0",
+  "endpoint": "/api/ps",
+  "request": null,
+  "response": {
+    "models": []
+  },
+  "status": 200,
+  "wall_ms": 73,
+  "started_at": "2026-10-08T08:17:03.312Z"
+}

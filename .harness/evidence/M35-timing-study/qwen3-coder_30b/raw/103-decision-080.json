@@ -1,0 +1,155 @@
+{
+  "label": "decision-080",
+  "endpoint": "/api/chat",
+  "request": {
+    "model": "qwen3-coder:30b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "You are a coding worker. Task 81: Fix the off-by-one in the loop (variant 8).\nFile src/loop.ts (line 9 onward):\nfor (let i = 0; i <= items.length; i++) total += items[i];\nReply with exactly one action as JSON: one of read_file, search, edit, run_check, finish, with its fields."
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "keep_alive": -1,
+    "format": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "read_file"
+              ]
+            },
+            "path": {
+              "type": "string"
+            },
+            "start_line": {
+              "type": "integer"
+            },
+            "end_line": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "action",
+            "path",
+            "start_line",
+            "end_line"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "search"
+              ]
+            },
+            "query": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "query"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "edit"
+              ]
+            },
+            "path": {
+              "type": "string"
+            },
+            "search": {
+              "type": "string"
+            },
+            "replace": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "path",
+            "search",
+            "replace"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "run_check"
+              ]
+            },
+            "check": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "check"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "finish"
+              ]
+            },
+            "summary": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "summary"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "options": {
+      "num_ctx": 40960,
+      "num_predict": 256,
+      "temperature": 0
+    }
+  },
+  "response": {
+    "model": "qwen3-coder:30b",
+    "created_at": "2026-10-08T07:18:09.741375Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n  \"action\": \"edit\",\n  \"path\": \"src/loop.ts\",\n  \"search\": \"for (let i = 0; i <= items.length; i++) total += items[i];\",\n  \"replace\": \"for (let i = 0; i < items.length; i++) total += items[i];\"\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 1549006208,
+    "load_duration": 112535375,
+    "prompt_eval_count": 89,
+    "prompt_eval_duration": 254036000,
+    "eval_count": 72,
+    "eval_duration": 1161760000
+  },
+  "status": 200,
+  "wall_ms": 1550,
+  "started_at": "2026-10-08T07:18:08.191Z"
+}

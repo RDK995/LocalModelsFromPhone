@@ -1,0 +1,31 @@
+{
+  "label": "restore-ps-1",
+  "endpoint": "/api/ps",
+  "request": null,
+  "response": {
+    "models": [
+      {
+        "name": "huihui_ai/Qwen3.6-abliterated:27b",
+        "model": "huihui_ai/Qwen3.6-abliterated:27b",
+        "size": 17711780330,
+        "digest": "418838acbea7dad6eca43e2f74519307235e62b584e08ab7a6e7d6916cff7507",
+        "details": {
+          "parent_model": "",
+          "format": "gguf",
+          "family": "qwen35",
+          "families": [
+            "qwen35"
+          ],
+          "parameter_size": "27.8B",
+          "quantization_level": "Q4_K_M"
+        },
+        "expires_at": "2319-01-18T09:39:11.431527807Z",
+        "size_vram": 17711780330,
+        "context_length": 40960
+      }
+    ]
+  },
+  "status": 200,
+  "wall_ms": 1,
+  "started_at": "2026-10-08T09:51:54.580Z"
+}

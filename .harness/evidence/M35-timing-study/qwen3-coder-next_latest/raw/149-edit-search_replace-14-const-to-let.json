@@ -1,0 +1,40 @@
+{
+  "label": "edit-search_replace-14-const-to-let",
+  "endpoint": "/api/chat",
+  "request": {
+    "model": "qwen3-coder-next:latest",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Edit the file below. Instruction: Change `total` from `const` to `let` and add `total += tax;` after it is declared.\n\nReply with one or more search/replace blocks and nothing else, in exactly this format:\n<<<<<<< SEARCH\n(lines copied exactly from the file)\n=======\n(the new lines)\n>>>>>>> REPLACE\n\nFile:\nexport function invoice(amount: number, tax: number): number {\n  const total = amount;\n  return total;\n}\n\nexport function discount(amount: number): number {\n  return amount * 0.9;\n}\n"
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "keep_alive": -1,
+    "options": {
+      "num_ctx": 40960,
+      "num_predict": 2048,
+      "temperature": 0
+    }
+  },
+  "response": {
+    "model": "qwen3-coder-next:latest",
+    "created_at": "2026-10-08T08:57:00.03224Z",
+    "message": {
+      "role": "assistant",
+      "content": "<<<<<<< SEARCH\nexport function invoice(amount: number, tax: number): number {\n  const total = amount;\n  return total;\n}\n=======\nexport function invoice(amount: number, tax: number): number {\n  let total = amount;\n  total += tax;\n  return total;\n}\n>>>>>>> REPLACE"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 2345481083,
+    "load_duration": 135827500,
+    "prompt_eval_count": 121,
+    "prompt_eval_duration": 520150000,
+    "eval_count": 60,
+    "eval_duration": 1320322000
+  },
+  "status": 200,
+  "wall_ms": 2347,
+  "started_at": "2026-10-08T08:56:57.686Z"
+}

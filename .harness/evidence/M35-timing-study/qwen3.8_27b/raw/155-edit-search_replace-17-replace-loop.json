@@ -1,0 +1,40 @@
+{
+  "label": "edit-search_replace-17-replace-loop",
+  "endpoint": "/api/chat",
+  "request": {
+    "model": "qwen3.8:27b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Edit the file below. Instruction: Replace the `for` loop in `names` with a single `map` call.\n\nReply with one or more search/replace blocks and nothing else, in exactly this format:\n<<<<<<< SEARCH\n(lines copied exactly from the file)\n=======\n(the new lines)\n>>>>>>> REPLACE\n\nFile:\ninterface Person {\n  name: string;\n  age: number;\n}\n\nexport function names(people: Person[]): string[] {\n  const out: string[] = [];\n  for (const p of people) {\n    out.push(p.name);\n  }\n  return out;\n}\n"
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "keep_alive": -1,
+    "options": {
+      "num_ctx": 40960,
+      "num_predict": 2048,
+      "temperature": 0
+    }
+  },
+  "response": {
+    "model": "qwen3.8:27b",
+    "created_at": "2026-10-08T08:27:01.026371Z",
+    "message": {
+      "role": "assistant",
+      "content": "<<<<<<< SEARCH\nexport function names(people: Person[]): string[] {\n  const out: string[] = [];\n  for (const p of people) {\n    out.push(p.name);\n  }\n  return out;\n}\n=======\nexport function names(people: Person[]): string[] {\n  return people.map(p => p.name);\n}\n>>>>>>> REPLACE"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 5916802916,
+    "load_duration": 184205250,
+    "prompt_eval_count": 146,
+    "prompt_eval_duration": 1436667000,
+    "eval_count": 80,
+    "eval_duration": 4276015000
+  },
+  "status": 200,
+  "wall_ms": 5918,
+  "started_at": "2026-10-08T08:26:55.109Z"
+}

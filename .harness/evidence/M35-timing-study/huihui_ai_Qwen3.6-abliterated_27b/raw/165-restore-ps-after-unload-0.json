@@ -1,0 +1,11 @@
+{
+  "label": "restore-ps-after-unload-0",
+  "endpoint": "/api/ps",
+  "request": null,
+  "response": {
+    "models": []
+  },
+  "status": 200,
+  "wall_ms": 123,
+  "started_at": "2026-10-08T09:51:54.623Z"
+}

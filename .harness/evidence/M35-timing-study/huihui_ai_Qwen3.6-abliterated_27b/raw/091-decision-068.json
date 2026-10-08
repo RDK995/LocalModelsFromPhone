@@ -1,0 +1,155 @@
+{
+  "label": "decision-068",
+  "endpoint": "/api/chat",
+  "request": {
+    "model": "huihui_ai/Qwen3.6-abliterated:27b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "You are a coding worker. Task 69: Read the first 40 lines of the router (variant 6).\nFile src/router.ts (line 7 onward):\nexport function route(path: string) { return handlers[path]; }\nReply with exactly one action as JSON: one of read_file, search, edit, run_check, finish, with its fields."
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "keep_alive": -1,
+    "format": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "read_file"
+              ]
+            },
+            "path": {
+              "type": "string"
+            },
+            "start_line": {
+              "type": "integer"
+            },
+            "end_line": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "action",
+            "path",
+            "start_line",
+            "end_line"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "search"
+              ]
+            },
+            "query": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "query"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "edit"
+              ]
+            },
+            "path": {
+              "type": "string"
+            },
+            "search": {
+              "type": "string"
+            },
+            "replace": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "path",
+            "search",
+            "replace"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "run_check"
+              ]
+            },
+            "check": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "check"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "finish"
+              ]
+            },
+            "summary": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "summary"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "options": {
+      "num_ctx": 40960,
+      "num_predict": 256,
+      "temperature": 0
+    }
+  },
+  "response": {
+    "model": "huihui_ai/Qwen3.6-abliterated:27b",
+    "created_at": "2026-10-08T09:42:01.239911Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\n  \"action\": \"read_file\",\n  \"path\": \"src/router.ts\",\n  \"start_line\": 1,\n  \"end_line\": 40\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 4386160333,
+    "load_duration": 218508042,
+    "prompt_eval_count": 90,
+    "prompt_eval_duration": 934188000,
+    "eval_count": 41,
+    "eval_duration": 3198300000
+  },
+  "status": 200,
+  "wall_ms": 4387,
+  "started_at": "2026-10-08T09:41:56.853Z"
+}

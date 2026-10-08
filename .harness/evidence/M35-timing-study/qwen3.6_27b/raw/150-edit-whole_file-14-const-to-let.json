@@ -1,0 +1,40 @@
+{
+  "label": "edit-whole_file-14-const-to-let",
+  "endpoint": "/api/chat",
+  "request": {
+    "model": "qwen3.6:27b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Rewrite the file below. Instruction: Change `total` from `const` to `let` and add `total += tax;` after it is declared.\n\nReply with the complete new file content and nothing else.\n\nFile:\nexport function invoice(amount: number, tax: number): number {\n  const total = amount;\n  return total;\n}\n\nexport function discount(amount: number): number {\n  return amount * 0.9;\n}\n"
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "keep_alive": -1,
+    "options": {
+      "num_ctx": 40960,
+      "num_predict": 2048,
+      "temperature": 0
+    }
+  },
+  "response": {
+    "model": "qwen3.6:27b",
+    "created_at": "2026-10-08T07:53:07.291272Z",
+    "message": {
+      "role": "assistant",
+      "content": "export function invoice(amount: number, tax: number): number {\n  let total = amount;\n  total += tax;\n  return total;\n}\n\nexport function discount(amount: number): number {\n  return amount * 0.9;\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 5750150042,
+    "load_duration": 220838459,
+    "prompt_eval_count": 110,
+    "prompt_eval_duration": 1135273000,
+    "eval_count": 56,
+    "eval_duration": 4347908000
+  },
+  "status": 200,
+  "wall_ms": 5751,
+  "started_at": "2026-10-08T07:53:01.540Z"
+}

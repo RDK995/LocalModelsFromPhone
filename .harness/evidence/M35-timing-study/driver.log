@@ -1,0 +1,23 @@
+2026-10-08T05:56:21Z START driver
+2026-10-08T05:56:21Z preflight written to preflight.txt
+2026-10-08T05:56:21Z resident at preflight: qwen3.5:35b-a3b ctx 262144
+2026-10-08T05:56:21Z pull start qwen3.6:35b-a3b
+2026-10-08T06:17:35Z pull end qwen3.6:35b-a3b rc=0
+2026-10-08T06:17:35Z pull start qwen3-coder-next:latest
+2026-10-08T07:05:32Z pull end qwen3-coder-next:latest rc=0
+2026-10-08T07:05:32Z failed pulls: none
+2026-10-08T07:05:32Z run start qwen3-coder:30b
+2026-10-08T07:19:35Z run end qwen3-coder:30b rc=0 cut_short=no
+2026-10-08T07:19:35Z run start qwen3.6:27b
+2026-10-08T07:54:36Z run end qwen3.6:27b rc=0 cut_short=no
+2026-10-08T07:54:36Z run start qwen3.8:27b
+2026-10-08T08:27:42Z run end qwen3.8:27b rc=0 cut_short=no
+2026-10-08T08:27:42Z run start qwen3.5:35b-a3b
+2026-10-08T08:36:15Z run end qwen3.5:35b-a3b rc=0 cut_short=no
+2026-10-08T08:36:15Z run start qwen3.6:35b-a3b
+2026-10-08T08:45:03Z run end qwen3.6:35b-a3b rc=0 cut_short=no
+2026-10-08T08:45:03Z run start qwen3-coder-next:latest
+2026-10-08T08:57:42Z run end qwen3-coder-next:latest rc=0 cut_short=no
+2026-10-08T08:57:42Z postflight written
+2026-10-08T08:57:42Z qwen3.5:35b-a3b still resident; no reload
+DONE 2026-10-08T08:57:42Z

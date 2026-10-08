@@ -1,0 +1,40 @@
+{
+  "label": "edit-whole_file-15-fix-typo-string",
+  "endpoint": "/api/chat",
+  "request": {
+    "model": "qwen3.5:35b-a3b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Rewrite the file below. Instruction: Fix the spelling of \"recieved\" in the error message.\n\nReply with the complete new file content and nothing else.\n\nFile:\nexport function check(status: number): void {\n  if (status >= 500) {\n    throw new Error(\"server error: bad response recieved\");\n  }\n  if (status === 404) {\n    throw new Error(\"not found\");\n  }\n}\n"
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "keep_alive": -1,
+    "options": {
+      "num_ctx": 40960,
+      "num_predict": 2048,
+      "temperature": 0
+    }
+  },
+  "response": {
+    "model": "qwen3.5:35b-a3b",
+    "created_at": "2026-10-08T08:35:49.088806Z",
+    "message": {
+      "role": "assistant",
+      "content": "export function check(status: number): void {\n  if (status >= 500) {\n    throw new Error(\"server error: bad response received\");\n  }\n  if (status === 404) {\n    throw new Error(\"not found\");\n  }\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 1695224833,
+    "load_duration": 216028042,
+    "prompt_eval_count": 112,
+    "prompt_eval_duration": 316164000,
+    "eval_count": 64,
+    "eval_duration": 1153265000
+  },
+  "status": 200,
+  "wall_ms": 1696,
+  "started_at": "2026-10-08T08:35:47.393Z"
+}

@@ -1,0 +1,18 @@
+{
+  "label": "speed-4k-unload",
+  "endpoint": "/api/generate",
+  "request": {
+    "model": "qwen3.5:35b-a3b",
+    "keep_alive": 0
+  },
+  "response": {
+    "model": "qwen3.5:35b-a3b",
+    "created_at": "2026-10-08T08:28:07.377859Z",
+    "response": "",
+    "done": true,
+    "done_reason": "unload"
+  },
+  "status": 200,
+  "wall_ms": 38,
+  "started_at": "2026-10-08T08:28:07.340Z"
+}

@@ -1,0 +1,40 @@
+{
+  "label": "edit-whole_file-10-add-parameter",
+  "endpoint": "/api/chat",
+  "request": {
+    "model": "qwen3.6:27b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Rewrite the file below. Instruction: Add an optional parameter `suffix` (default \"!\") to `shout` and append it to the result.\n\nReply with the complete new file content and nothing else.\n\nFile:\nexport function shout(text: string): string {\n  return text.toUpperCase();\n}\n\nexport function whisper(text: string): string {\n  return text.toLowerCase();\n}\n"
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "keep_alive": -1,
+    "options": {
+      "num_ctx": 40960,
+      "num_predict": 2048,
+      "temperature": 0
+    }
+  },
+  "response": {
+    "model": "qwen3.6:27b",
+    "created_at": "2026-10-08T07:52:13.728795Z",
+    "message": {
+      "role": "assistant",
+      "content": "export function shout(text: string, suffix: string = \"!\"): string {\n  return text.toUpperCase() + suffix;\n}\n\nexport function whisper(text: string): string {\n  return text.toLowerCase();\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 4676322458,
+    "load_duration": 220153166,
+    "prompt_eval_count": 94,
+    "prompt_eval_duration": 939587000,
+    "eval_count": 45,
+    "eval_duration": 3465667000
+  },
+  "status": 200,
+  "wall_ms": 4677,
+  "started_at": "2026-10-08T07:52:09.051Z"
+}

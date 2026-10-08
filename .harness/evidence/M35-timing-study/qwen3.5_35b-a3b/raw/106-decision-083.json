@@ -1,0 +1,155 @@
+{
+  "label": "decision-083",
+  "endpoint": "/api/chat",
+  "request": {
+    "model": "qwen3.5:35b-a3b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "You are a coding worker. Task 84: Add a null check before reading the name (variant 8).\nFile src/user.ts (line 9 onward):\nfunction label(u) { return u.name.toUpperCase(); }\nReply with exactly one action as JSON: one of read_file, search, edit, run_check, finish, with its fields."
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "keep_alive": -1,
+    "format": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "read_file"
+              ]
+            },
+            "path": {
+              "type": "string"
+            },
+            "start_line": {
+              "type": "integer"
+            },
+            "end_line": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "action",
+            "path",
+            "start_line",
+            "end_line"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "search"
+              ]
+            },
+            "query": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "query"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "edit"
+              ]
+            },
+            "path": {
+              "type": "string"
+            },
+            "search": {
+              "type": "string"
+            },
+            "replace": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "path",
+            "search",
+            "replace"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "run_check"
+              ]
+            },
+            "check": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "check"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "finish"
+              ]
+            },
+            "summary": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "summary"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "options": {
+      "num_ctx": 40960,
+      "num_predict": 256,
+      "temperature": 0
+    }
+  },
+  "response": {
+    "model": "qwen3.5:35b-a3b",
+    "created_at": "2026-10-08T08:34:30.290381Z",
+    "message": {
+      "role": "assistant",
+      "content": "{\"action\": \"edit\", \"path\": \"src/user.ts\", \"search\": \"function label(u) { return u.name.toUpperCase(); }\", \"replace\": \"function label(u) { if (!u || !u.name) return ''; return u.name.toUpperCase(); }\"}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 1569395709,
+    "load_duration": 216523542,
+    "prompt_eval_count": 86,
+    "prompt_eval_duration": 283605000,
+    "eval_count": 57,
+    "eval_duration": 1063708000
+  },
+  "status": 200,
+  "wall_ms": 1570,
+  "started_at": "2026-10-08T08:34:28.720Z"
+}

@@ -1,0 +1,40 @@
+{
+  "label": "edit-whole_file-16-export-constant",
+  "endpoint": "/api/chat",
+  "request": {
+    "model": "qwen3-coder:30b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Rewrite the file below. Instruction: Export the `RETRY_LIMIT` constant.\n\nReply with the complete new file content and nothing else.\n\nFile:\nconst RETRY_LIMIT = 3;\n\nexport async function withRetry<T>(fn: () => Promise<T>): Promise<T> {\n  let last: unknown;\n  for (let i = 0; i < RETRY_LIMIT; i++) {\n    try {\n      return await fn();\n    } catch (e) {\n      last = e;\n    }\n  }\n  throw last;\n}\n"
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "keep_alive": -1,
+    "options": {
+      "num_ctx": 40960,
+      "num_predict": 2048,
+      "temperature": 0
+    }
+  },
+  "response": {
+    "model": "qwen3-coder:30b",
+    "created_at": "2026-10-08T07:19:24.034947Z",
+    "message": {
+      "role": "assistant",
+      "content": "export const RETRY_LIMIT = 3;\n\nexport async function withRetry<T>(fn: () => Promise<T>): Promise<T> {\n  let last: unknown;\n  for (let i = 0; i < RETRY_LIMIT; i++) {\n    try {\n      return await fn();\n    } catch (e) {\n      last = e;\n    }\n  }\n  throw last;\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 1699158167,
+    "load_duration": 112075542,
+    "prompt_eval_count": 117,
+    "prompt_eval_duration": 296213000,
+    "eval_count": 81,
+    "eval_duration": 1287864000
+  },
+  "status": 200,
+  "wall_ms": 1700,
+  "started_at": "2026-10-08T07:19:22.335Z"
+}

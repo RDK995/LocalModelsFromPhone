@@ -1,0 +1,40 @@
+{
+  "label": "edit-whole_file-08-rename-function",
+  "endpoint": "/api/chat",
+  "request": {
+    "model": "qwen3.5:35b-a3b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Rewrite the file below. Instruction: Rename the function `parse` to `parseConfig` and update its call in `load`.\n\nReply with the complete new file content and nothing else.\n\nFile:\nexport function parse(text: string): Record<string, string> {\n  const out: Record<string, string> = {};\n  for (const line of text.split(\"\\n\")) {\n    const [k, v] = line.split(\"=\");\n    if (k && v !== undefined) out[k.trim()] = v.trim();\n  }\n  return out;\n}\n\nexport function load(text: string): number {\n  return Object.keys(parse(text)).length;\n}\n"
+      }
+    ],
+    "stream": false,
+    "think": false,
+    "keep_alive": -1,
+    "options": {
+      "num_ctx": 40960,
+      "num_predict": 2048,
+      "temperature": 0
+    }
+  },
+  "response": {
+    "model": "qwen3.5:35b-a3b",
+    "created_at": "2026-10-08T08:35:25.263874Z",
+    "message": {
+      "role": "assistant",
+      "content": "export function parseConfig(text: string): Record<string, string> {\n  const out: Record<string, string> = {};\n  for (const line of text.split(\"\\n\")) {\n    const [k, v] = line.split(\"=\");\n    if (k && v !== undefined) out[k.trim()] = v.trim();\n  }\n  return out;\n}\n\nexport function load(text: string): number {\n  return Object.keys(parseConfig(text)).length;\n}"
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 2496288875,
+    "load_duration": 216255917,
+    "prompt_eval_count": 156,
+    "prompt_eval_duration": 362015000,
+    "eval_count": 104,
+    "eval_duration": 1893535000
+  },
+  "status": 200,
+  "wall_ms": 2497,
+  "started_at": "2026-10-08T08:35:22.767Z"
+}
