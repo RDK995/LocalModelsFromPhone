@@ -737,75 +737,7 @@ Using M34's command, the full FR62 study runs on the Mac against every candidate
 
 Owns: FR62. Traces to: AC44.
 
-### Architecture
-
-C9, C11
-
-### As-Built
-
-.harness/as-built/M35.md — RECORDED - 1 of 1 files attributed; components C9; 0 edges; 1 claim mismatch (C11 claimed but not in M35 change set; the study script calling C11 was M34)
-
-### Acceptance Criteria
-
-- [x] **M35-AC1**: The two new models are pulled once on the Mac with their exact Ollama library tags recorded in Evidence (the owner's 2026-10-07 approval quoted); the Ollama version used for the study (`ollama --version`) is recorded in the report and Evidence, for FR77's pin.
-- [x] **M35-AC2**: M34's command has run measurements (1)-(5) for every candidate that loads on this Mac, on the default engine with `think: false` unless stated, with raw outputs under `.harness/evidence/M35-timing-study/`; any candidate that fails to load is listed in the report with the failure message.
-- [x] **M35-AC3**: `reports/Ken Code timing study.md` exists, opens with a plain-language summary (what was measured, what it means for how long a job takes, and a recommendation for (a)-(c)), then gives the figures for every candidate and a projected wall time of a typical job of FR68's shape with the assumptions it uses (planning call, tasks, turns per task, checks).
-- [x] **M35-AC4**: The owner is asked, in plain words with the options' consequences in time, to choose (a) the queue mode, (b) the job model and its `num_ctx`, and (c) the per-task turn and wall-clock caps, the task attempt cap and the per-job time budget; the question and answer are recorded verbatim in Evidence, and Decisions in `.harness/requirements.md` records the choices as a dated human decision.
-
-### Baseline
-
-e51acaa0cec0d5d7a06a1bb1460a221be88bd339 on m35-timing-study-run
-
-### Evidence
-
-- Pickup check 2026-10-08: 4 criteria (run it). Shape: real entry point is M34's study command (`server/scripts/timing-study.ts`) against the live Ollama. Signals: none beyond the recorded IMPLEMENTATION_PLUS_LIVE_PROOF tag, and no implementation is expected (proof and writing only), so no split. Baseline validation green: `cd server && bun test` exit 0 (550 pass), `bun run typecheck` exit 0. Mac: 64 GB, Ollama 0.32.14, resident qwen3.5:35b-a3b at 262144. State file archiving: M33 moved to `.harness/archive/M33.md` (1575 -> 1511 lines); the remainder is unsettled TODO milestones M35-M52 and the most recently settled M34, which may not be archived.
-- Plan: T1 (Mid) driver `.harness/evidence/M35-timing-study/run-study.sh` - confirm tags, pull the two new models, run all six candidates in the background bounded to 90 min each, restore the resident model; T2 (Mid) write `reports/Ken Code timing study.md` from the summaries; T3 owner decision (needs the human: BLOCKED with the plain-language question).
-- M35-T1 (study driver) Mid/sonnet, attempt 3, PASS; verifier PASS (`.harness/evidence/M35-T1-verifier.log`): `bash -n run-study.sh` exit 0, driver PID 46758 alive and the only one, script implements packet steps 1-5 (preflight; pulls only the two new tags; six candidates in order coder:30b, 3.6:27b, 3.8:27b, 3.5:35b-a3b, then the two new; idle gate 30x60s; M34 command `--measure 1,2,3,4,5` per-candidate out-dir; 90-min perl alarm bound with cut-short record and `ollama stop`; postflight with one reload of the preflight resident model at its context; DONE line). Started 2026-10-08T05:56:21Z, preflight idle, resident qwen3.5:35b-a3b at 262144, `ollama --version` 0.32.14 (`preflight.txt`).
-- M35-AC1 (in progress): exact library tags chosen from https://ollama.com/library/qwen3.6/tags and https://ollama.com/library/qwen3-coder-next/tags (`.harness/evidence/M35-timing-study/tags.txt`): Qwen3.6-35B-A3B = `qwen3.6:35b-a3b` (digest 8a43277aac50, same as `qwen3.6:latest`, default GGUF Q4, not MLX); Qwen3-Coder-Next = `qwen3-coder-next:latest` (digest ca06e9e4087c, same as `:q4_K_M`, 52 GB; risk of not loading on 64 GB, recorded if so). Owner approval quoted (Decisions, 2026-10-07): "**Download the two newer models for the study** (human, 2026-10-07): Qwen3.6-35B-A3B and Qwen3-Coder-Next. Chosen over timing only installed models. A one-off pull on the Mac for FR62; the Non-Goal \"downloading models\" still applies to the app." Pull logs: `pull-<tag>.log`; completion to be confirmed from driver.log.
-- Handoff (continuation 1, 2026-10-08): the driver runs unattended for several hours. Next: confirm `DONE` in `.harness/evidence/M35-timing-study/driver.log` (if not done, do not start another driver; check its PID and progress only), read each candidate's `status.txt`/`summary.json` and the pull logs, commit the outputs, then T2 (Mid) writes `reports/Ken Code timing study.md` (AC3), then the plain-language owner question for AC4 (with the job-component architecture question from M36 Follow-ups) and return BLOCKED for the human.
-- Owner addition (2026-10-08, between continuations): seventh candidate `huihui_ai/Qwen3.6-abliterated:27b`. `run-extra.sh` (PID in `driver-extra.pid`) waits for `DONE` in `driver.log`, then pulls and times it under the same idle gate and 90-minute cap, then restores the resident model. Before collecting results, confirm `DONE` in BOTH `driver.log` and `driver-extra.log`; the report covers seven candidates.
-
-- Continuation 2 (2026-10-08): both drivers finished. `driver.log` ends `DONE 2026-10-08T08:57:42Z`; `driver-extra.log` ends `DONE 2026-10-08T09:52:03Z` (driver PIDs 46758 and 50299 no longer running). Every candidate's `status.txt` reads `exit: 0; cut short by 90 min limit: no`; every `summary.json` has `errors: []`; no candidate failed to load. Postflight: qwen3.5:35b-a3b still resident at 262144, no reload needed (`postflight.txt`).
-- M35-AC1 evidence: pulls `qwen3.6:35b-a3b` (06:17:35Z rc=0) and `qwen3-coder-next:latest` (07:05:32Z rc=0), once each, `driver.log` "failed pulls: none", logs `pull-qwen3.6_35b-a3b.log`, `pull-qwen3-coder-next_latest.log`; seventh `huihui_ai/Qwen3.6-abliterated:27b` pulled 09:14:57Z rc=0 (`pull-huihui_ai_Qwen3.6-abliterated_27b.log`). Owner approval quoted above. `ollama --version` = 0.32.14 (`preflight.txt`; rechecked 2026-10-08), stated on line 3 of the report as the version FR77 pins.
-- M35-AC2 evidence: measurements 1-5 for all seven candidates under `.harness/evidence/M35-timing-study/<candidate>/` (summary.json, raw/, run.log, status.txt); study `num_ctx` was 40960 (`/api/ps` context_length 40960 for every candidate) so the ~32K prompt fit; the 32K calls of qwen3.6:27b, qwen3.8:27b and the huihui 27B timed out at 300 s (reported as "n/a (timed out)").
-- M35-T2 (report) Mid/sonnet, attempt 3, PASS; verifier PASS (`.harness/evidence/M35-T2-verifier.log`): packet grep test exit 0 `REPORT_OK`; spot-checks of measurements 1-5 for qwen3.5:35b-a3b and huihui 27B match summary.json; qwen3-coder:30b projection re-derived (858.3 s = 14.3 min); only `reports/Ken Code timing study.md` changed. Report recommends: start at once; qwen3.5:35b-a3b at num_ctx 32768; 12 turns and 8 min per task, 5 attempts, 60 min per job. Projection ~13-14 min (fast group), 37-43 min (27B group).
-- M35-AC4 (pending owner): question prepared in `.harness/evidence/M35-owner-question.md` (also asks the job-component placement from M36 Follow-ups). Milestone BLOCKED for the owner's answer; once answered, record it verbatim in that file and in Decisions, then set REVIEW.
-- M35-AC4 evidence (2026-10-08): owner asked by the implement session; the exact question text, options and answers are recorded verbatim in `.harness/evidence/M35-owner-question.md`. Answers: start at once; `qwen3.6:35b-a3b` at num_ctx 32768; 12 turns / 8 min per task, 5 attempts, 60 min per job; jobs in their own server component. Decisions in `.harness/requirements.md` (2026-10-08) "How jobs run, from the timing study" and "Jobs get their own server component". Escalation resolved; set REVIEW.
-
-### Human Escalation
-
-Problem:
-FR62 requires the owner to choose (a) queue mode, (b) job model and num_ctx, (c) per-task turn and wall-clock caps, attempt cap and per-job budget. The study and report are done; the decision cannot be made by the harness.
-
-Requirement/milestone affected:
-FR62 / AC44 / M35-AC4; gates M36-M52. Also the Material architecture deviation (job component placement) noted in M36 Follow-ups.
-
-Attempts made:
-1. Ran the study on all seven candidates (T1, both drivers DONE, no failures).
-2. Wrote and verified `reports/Ken Code timing study.md` with recommendations (T2, verifier PASS).
-3. Prepared the plain-language question in `.harness/evidence/M35-owner-question.md`.
-
-Remaining issue:
-The owner's answer to questions 1-4 in that file.
-
-Recommended decision:
-Start at once; qwen3.5:35b-a3b at num_ctx 32768; 12 turns / 8 min per task, 5 attempts, 60 min per job; jobs as their own new server component (recorded under Deviations in `.harness/architecture.md` with Material: yes and the owner's agreement).
-
-### Validation
-
-### Review
-
-- Cycle 1: PASS — tier Mid, reviewer sonnet (MID_ROUTED_TASK_IN_DIFF), diff e51acaa..b9dac68, full milestone; M35-AC1..AC4 all PASS; findings 0 BLOCKER / 0 IMPORTANT / 0 OPTIONAL; no report written. Reviewer log: .harness/evidence/M35-review.log
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and current_milestone was null, so the new milestones run in order M34 ... M52. FR62 says the timing study comes first and nothing else in FR63-FR77 is built until the owner's (a)-(c) choices are recorded, so M34-M35 are the study and every later milestone is gated on M35. After the gate, ordered by integration risk: projects and both starter kits first (M36-M37; the Python toolchain is not installed and cucumber-js under Bun is unchecked), then the server job pipeline as a walking skeleton through the API with a scripted fake Ollama (questions/scenarios M38, red gate M39, tasks to ready for sign-off M40, sign-off and record M41), then deepening it (queue and restarts M42, worker guards M43, allow-list and packages M44, failing tasks M45, chat waits M46, pinned model M47), then the phone screens (M48-M50), then the live Mac run (M51) and the live iPhone proof (M52), which need everything before them.
-- Planning note: Shape/size check 2026-10-07 (generation): 4 criteria; real entry point M34's study command run against the live Ollama on the Mac. Proof and decision only, no production change. The full study is long (six candidates, 100 JSON decisions and 40 edit attempts each, cold loads of 27-35B models): run it in the background with a bounded per-candidate time limit and record if a candidate is cut short. The model pulls are owner-approved for the study only (Non-Goals: downloading models is not an app feature).
-- Planning note: When asking the owner for (a)-(c), also put the job-component architecture question (see M36 Follow-ups) to them, in plain words, so M36 is not blocked on it later.
+Detail: `.harness/archive/M35.md`
 
 ## M36 — Listed projects are checked and shown through the server API, and a TypeScript project is created from its starter kit
 
