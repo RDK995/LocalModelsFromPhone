@@ -150,3 +150,14 @@ export type ProjectState = Project["state"];
 export interface ProjectsResponse {
   projects: Project[];
 }
+
+/** FR64: body of POST /v1/projects. */
+export interface CreateProjectRequest {
+  name: string;
+  language: string;
+}
+
+/** FR64: 201 answer of POST /v1/projects. */
+export interface CreateProjectResponse {
+  project: Extract<Project, { state: "ready" }>;
+}
