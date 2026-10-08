@@ -18754,7 +18754,7 @@
       "architecture": "C4, C5, C7, C16 (C16 per D-M36-1, agreed by the owner 2026-10-08; it owns the job lifecycle)",
       "requirements": [],
       "traces": "FR69 (planning call, checks cheapest first, trimmed failure output), FR68 (planning call, task shape, worker turn options), AC47 (checks cheapest first)",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "4ecb730c778d08729bb4c98341cde85cf89a4bb7 on m40a-plan-and-check-tasks",
@@ -18764,13 +18764,17 @@
           "id": "M40a-AC1",
           "text": "API tests with a scripted fake Ollama: the plan is accepted only as schema-valid JSON whose tasks each name a goal, at most 2 files inside the project, a unit test command and the scenarios served; a plan leaving an approved scenario uncovered, naming a file outside the project, or with more than 2 files in a task is rejected and re-planned once, and a second bad plan leaves the job *stuck*. Every worker call carries `think: false`, a `num_predict` cap, the configured `num_ctx` and `keep_alive: -1`, and is logged with FR41's fields.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/jobs/taskPlan.test.ts, server/src/http/jobsPlan.test.ts (T1); .harness/evidence/M40a-T1-verifier.log"
+          ]
         },
         {
           "id": "M40a-AC2",
           "text": "API tests: after a task the server runs lint, typecheck, the task's unit tests and the task's scenarios in that order and stops at the first failure (later checks are not run); the trimmed failure output (the failing assertion plus stack frames in the task's files) is what the next worker call receives; a worker reply claiming success while a check fails does not commit the task.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsChecks.test.ts, server/src/jobs/trimOutput.test.ts (T2); .harness/evidence/M40a-T2-verifier.log"
+          ]
         }
       ],
       "tasks": [
@@ -18791,7 +18795,9 @@
             }
           ],
           "evidence": ".harness/evidence/M40a-T1-verifier.log",
-          "status": "ACCEPTED"
+          "status": "ACCEPTED",
+          "packet": ".harness/tasks/M40a-T1.md",
+          "commit": "917d89f"
         },
         {
           "id": "M40a-T2",
@@ -18802,14 +18808,39 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "fills checkTask hook; oracle API tests on real TS kit plus trimmer unit tests"
           },
-          "attempts": [],
-          "status": "TODO"
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "FAIL",
+              "detail": "implemented all behaviour; verifier: all bun tests pass (705) but server tsc exit 2, TS2550 `.at` on string[] at jobsChecks.test.ts:149 (lib ES2020); worker had claimed typecheck clean"
+            },
+            {
+              "n": 4,
+              "tier": "Top",
+              "result": "PASS",
+              "detail": "Escalated: tier. Replaced `.at(-1)` with indexed access (assertion unchanged); verifier exit 0: trimOutput 8, jobsPlan 11, src/http/jobs 52, full 705 pass, both tsc clean; Tests Weakened NO (jobsPlan.test.ts fixtures made realistic: step red until greet loud mode, success tests carry the fixing edit, one extra 'ok' worker outcome)"
+            }
+          ],
+          "status": "ACCEPTED",
+          "packet": ".harness/tasks/M40a-T2.md",
+          "evidence": ".harness/evidence/M40a-T2-verifier.log",
+          "commit": "5745b96"
         }
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
-      "follow_ups": [],
+      "validation": [
+        {
+          "command": "cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/taskPlan.test.ts src/jobs/trimOutput.test.ts && bun test src/http/jobsPlan.test.ts src/http/jobsChecks.test.ts && bun test && bun run typecheck && cd ../mobile && bun test && bun run typecheck",
+          "runner": "reviewer",
+          "diff": "git diff 4ecb730c778d08729bb4c98341cde85cf89a4bb7 HEAD"
+        }
+      ],
+      "follow_ups": [
+        "M40a-T1 (2026-10-08): only FR62(c)'s 12-turn per-task cap is enforced (MAX_TASK_TURNS); 8-minute per-task and per-job wall-clock caps and the 5-attempt cap not built (ladder is M45). Job FR41 log line defaults to console.log, not wired through HTTP server options. A frozen job starts at once; queue modes and restarts are M42.",
+        "M40a-T2 (2026-10-08): taskChecks.ts has its own small spawner because the red gate's `run` is private in redGateTypescript.ts/redGatePython.ts (outside the packet's allowed files); could be merged later. The model-chosen unit_test_command runs as given (split on spaces, no shell); FR70's allow-list belongs to M44. Python projects use the same code path (scenarios filtered with --name for cucumber-js and behave) but have no API proof here."
+      ],
       "complexity_signals": [
         "CONCURRENCY_LIFECYCLE",
         "PRODUCTION_FILES_GT_8",

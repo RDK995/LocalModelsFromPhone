@@ -839,7 +839,7 @@ Cycle 1 (2026-10-08): PASS — tier Mid, reviewer model sonnet (reason MID_ROUTE
 
 ## M40a — An approved job is planned into checked tasks, and each task's work is run through lint, typecheck, unit tests and scenarios in order
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -869,9 +869,14 @@ C4, C5, C7, C16 (C16 per D-M36-1, agreed by the owner 2026-10-08; it owns the jo
 
 Progress (implementation phase 1, handed off at the turn ceiling - CONTINUE):
 - T1 - plan, re-plan once, stuck; worker turns  Mid (sonnet), attempt 3 (entry), PASS; verifier: `cd server && bun test src/jobs/taskPlan.test.ts && bun test src/http/jobsPlan.test.ts && bun test src/http/jobs && bun test && bun run typecheck && cd ../mobile && bun run typecheck` exit 0, taskPlan 5, jobsPlan 11, jobs 45, full 690 pass, both tsc clean; Tests Weakened NO (red-gate tests now wait for `checks_frozen` instead of `queued` since a frozen job starts at once; step-definition request counts filtered to `files`-schema requests; hash/frozen assertions unchanged); `.harness/evidence/M40a-T1-verifier.log`
-- Remaining: T2 (packet `.harness/tasks/M40a-T2.md`, not yet dispatched) - replaces the `checkTask` stub in server/src/jobs/jobs.ts.
+Progress (implementation phase continuation 1):
+- T2 - ordered checks lint/typecheck/unit/scenarios, stop at first failure, trimmed output to next worker turn  Mid (sonnet), attempt 3 (entry) FAIL (all 705 bun tests pass but server tsc exit 2: TS2550 `.at` on string[] at jobsChecks.test.ts:149, lib ES2020; worker had claimed typecheck clean) -> Escalated: tier, Top (opus) attempt 4 PASS (indexed access, assertion unchanged); verifier: `cd server && bun test src/jobs/trimOutput.test.ts && bun test src/http/jobsPlan.test.ts && bun test src/http/jobs && bun test && bun run typecheck && cd ../mobile && bun run typecheck` exit 0, trimOutput 8, jobsPlan 11, jobs 52, full 705 pass, both tsc clean; Tests Weakened NO (jobsPlan.test.ts fixtures made realistic: step red until greet loud mode, success tests carry the fixing edit, one extra "ok" worker outcome; no assertion removed or loosened); commit 5745b96; `.harness/evidence/M40a-T2-verifier.log`
+- Per criterion (pre-review): M40a-AC1 -> server/src/jobs/taskPlan.test.ts, server/src/http/jobsPlan.test.ts (T1, 917d89f); M40a-AC2 -> server/src/http/jobsChecks.test.ts (order and stop at lint/typecheck/unit, all four pass with task_checked; trimmed output without node_modules frames in the next request; finish claiming success not believed, commit count unchanged, fix then passes) and server/src/jobs/trimOutput.test.ts (T2, 5745b96).
+- All tasks accepted; status REVIEW.
 
 ### Validation
+
+- Reviewer runs once: `cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/taskPlan.test.ts src/jobs/trimOutput.test.ts && bun test src/http/jobsPlan.test.ts src/http/jobsChecks.test.ts && bun test && bun run typecheck && cd ../mobile && bun test && bun run typecheck`; diff `git diff 4ecb730c778d08729bb4c98341cde85cf89a4bb7 HEAD`.
 
 ### Review
 
@@ -881,6 +886,7 @@ Progress (implementation phase 1, handed off at the turn ceiling - CONTINUE):
 
 ### Follow-ups
 
+- M40a-T2 (2026-10-08): server/src/jobs/taskChecks.ts has its own small spawner because the red gate's `run` is private in redGateTypescript.ts/redGatePython.ts (outside the packet's allowed files); could be merged later. The model-chosen `unit_test_command` runs as given (split on spaces, no shell); FR70's allow-list is M44. Python projects take the same code path (scenarios filtered with `--name` for cucumber-js and behave) but have no API proof here.
 - M40a-T1 (2026-10-08): only FR62(c)'s 12-turn per-task cap is enforced (`MAX_TASK_TURNS`); the 8-minute per-task and per-job wall-clock caps and the 5-attempt cap are not built here (attempt ladder is M45). The job FR41 log line defaults to console.log and is not wired through the HTTP server options. A frozen job starts at once; queue modes and restart handling are M42.
 - Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and current_milestone was null, so the new milestones run in order M34 ... M52. FR62 says the timing study comes first and nothing else in FR63-FR77 is built until the owner's (a)-(c) choices are recorded, so M34-M35 are the study and every later milestone is gated on M35. After the gate, ordered by integration risk: projects and both starter kits first (M36-M37; the Python toolchain is not installed and cucumber-js under Bun is unchecked), then the server job pipeline as a walking skeleton through the API with a scripted fake Ollama (questions/scenarios M38, red gate M39, tasks to ready for sign-off M40, sign-off and record M41), then deepening it (queue and restarts M42, worker guards M43, allow-list and packages M44, failing tasks M45, chat waits M46, pinned model M47), then the phone screens (M48-M50), then the live Mac run (M51) and the live iPhone proof (M52), which need everything before them.
 - Planning note: Shape/size check 2026-10-07 (generation): 5 criteria; real entry point the job HTTP routes. One signal PRODUCTION_FILES_GT_8 is likely (planner, worker turn, check runner, diff/hash checker, committer, record); seam check: the worker's full action set, forgiving edits and loop guards are split off to M43, and command allow-listing to M44, so this slice is the narrowest run from approved checks to ready for sign-off. FR41's log fields are in `server/src/generations/research.ts` (M19b).
