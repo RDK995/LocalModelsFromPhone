@@ -18137,16 +18137,19 @@
         "FR64"
       ],
       "traces": "AC45 (Python kit), FR63 (Python commands in the list)",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "002f8f75772bc138e7aa13f3411fc7d228194db4 on m37-python-kit",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M37.md",
+        "result": "RECORDED - 13 of 13 files attributed; components C4, C9, C16; 2 edges; no claim mismatches"
+      },
       "criteria": [
         {
           "id": "M37-AC1",
           "text": "A setup script under `ops/scripts/` installs uv, pytest, pyright, ruff and the chosen Gherkin runner for the Python kit on the Mac; running it a second time changes nothing and exits 0; the installed versions are recorded in Evidence; the choice of behave or pytest-bdd is recorded with its reason (how its dry run reports undefined and pending steps, which FR67 needs).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "ops/scripts/install-python-kit-tools.sh; .harness/evidence/M37-T1-setup-run1.log (installs), M37-T1-setup-run2.log and M37-T1-verifier.log (re-runs: all already installed, exit 0); versions uv 0.12.23, pytest 9.1.1, pyright 1.1.414, ruff 0.16.10, behave 1.3.3; runner choice behave, reason in kits/python/README.md 'Why behave' (behave --dry-run reports undefined steps and exits 1; pytest-bdd has no dry run, --collect-only silent on undefined steps; neither dry run flags pending steps)"
           ]
@@ -18154,7 +18157,7 @@
         {
           "id": "M37-AC2",
           "text": "API test: creating project `<name>` with language `python` under a temporary projects root produces a git repository with one commit whose files are the Python kit, listed as `ready`, and its FR63 commands for unit tests (pytest), typecheck (pyright in strict mode), lint (ruff) and scenarios each exit 0 with the real tools, with exactly one unit test and one scenario passing.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/projectsCreatePython.test.ts 'M37-AC2: creates py-demo-1 ...'; kits/python.proof.sh; .harness/evidence/M37-T2-verifier.log, M37-T1-proof.log"
           ]
@@ -18162,7 +18165,7 @@
         {
           "id": "M37-AC3",
           "text": "The refusals of M36 (bad name, taken name, existing folder, no model call) hold for `python` as well, proven by API tests.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/projectsCreatePython.test.ts 'M37-AC3: refuses bad requests and changes nothing' and 'makes no Ollama call across all creates'; .harness/evidence/M37-T2-verifier.log"
           ]
@@ -18170,7 +18173,7 @@
         {
           "id": "M37-AC4",
           "text": "All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             ".harness/evidence/M37-T2-verifier.log: server 585 pass 0 fail, mobile 850 pass 0 fail, both typechecks clean"
           ]
@@ -18262,7 +18265,29 @@
           ]
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "MID_ROUTED_TASK_IN_DIFF",
+          "diff_range": "002f8f7..efabbdb",
+          "scope": "full milestone",
+          "per_criterion": {
+            "M37-AC1": "PASS",
+            "M37-AC2": "PASS",
+            "M37-AC3": "PASS",
+            "M37-AC4": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 0
+          },
+          "artifact": null
+        }
+      ],
       "findings": [],
       "validation": [
         {

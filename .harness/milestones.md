@@ -800,7 +800,7 @@ Tasks planned (packets `.harness/tasks/M36-T<n>.md`): T1 registry + GET /v1/proj
 
 ## M37 — A Python project is created from its starter kit, with its tools installed on the Mac once
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -814,12 +814,14 @@ C4, C9, C16 (C16 per D-M36-1; D-M37-1 Material: no)
 
 ### As-Built
 
+.harness/as-built/M37.md — RECORDED - 13 of 13 files attributed; components C4, C9, C16; 2 edges; no claim mismatches
+
 ### Acceptance Criteria
 
-- [ ] **M37-AC1**: A setup script under `ops/scripts/` installs uv, pytest, pyright, ruff and the chosen Gherkin runner for the Python kit on the Mac; running it a second time changes nothing and exits 0; the installed versions are recorded in Evidence; the choice of behave or pytest-bdd is recorded with its reason (how its dry run reports undefined and pending steps, which FR67 needs).
-- [ ] **M37-AC2**: API test: creating project `<name>` with language `python` under a temporary projects root produces a git repository with one commit whose files are the Python kit, listed as `ready`, and its FR63 commands for unit tests (pytest), typecheck (pyright in strict mode), lint (ruff) and scenarios each exit 0 with the real tools, with exactly one unit test and one scenario passing.
-- [ ] **M37-AC3**: The refusals of M36 (bad name, taken name, existing folder, no model call) hold for `python` as well, proven by API tests.
-- [ ] **M37-AC4**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
+- [x] **M37-AC1**: A setup script under `ops/scripts/` installs uv, pytest, pyright, ruff and the chosen Gherkin runner for the Python kit on the Mac; running it a second time changes nothing and exits 0; the installed versions are recorded in Evidence; the choice of behave or pytest-bdd is recorded with its reason (how its dry run reports undefined and pending steps, which FR67 needs).
+- [x] **M37-AC2**: API test: creating project `<name>` with language `python` under a temporary projects root produces a git repository with one commit whose files are the Python kit, listed as `ready`, and its FR63 commands for unit tests (pytest), typecheck (pyright in strict mode), lint (ruff) and scenarios each exit 0 with the real tools, with exactly one unit test and one scenario passing.
+- [x] **M37-AC3**: The refusals of M36 (bad name, taken name, existing folder, no model call) hold for `python` as well, proven by API tests.
+- [x] **M37-AC4**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
 
 ### Baseline
 
@@ -842,6 +844,8 @@ Tasks:
 For the reviewer to run once: `cd /Users/ryankenny/Projects/CodingHarnessv2 && bash ops/scripts/install-python-kit-tools.sh && bash kits/python.proof.sh && cd server && bun test && bun run typecheck && cd ../mobile && bun test && bun run typecheck`; diff `git diff 002f8f75772bc138e7aa13f3411fc7d228194db4 HEAD`.
 
 ### Review
+
+- Cycle 1: PASS — tier Mid, reviewer sonnet (MID_ROUTED_TASK_IN_DIFF), diff 002f8f7..efabbdb, full milestone; M37-AC1..AC4 all PASS; findings 0 BLOCKER / 0 IMPORTANT / 0 OPTIONAL; no report written. Reviewer log: .harness/evidence/M37-review.log
 
 ### Review Cycles
 
