@@ -18953,34 +18953,40 @@
         "FR69"
       ],
       "traces": "AC46 (a change to a frozen feature or step file fails the task), AC47 (edits outside the list, to a protected test, or newly skipping a test rejected and not committed), FR67 (new unit tests fail first and are protected), FR76 (check commands in the record)",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "3128708c1a8dca05cd3b57621eb519f1cae8d218 on m40b-guard-commit-signoff",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M40b.md",
+        "result": "RECORDED - 14 of 14 files attributed; components C4, C16, C6 (context), C7 (context); 4 edges; 3 claim mismatches (C5 and C7 claimed but no files changed; C6 not claimed but used by C16)"
+      },
       "criteria": [
         {
           "id": "M40b-AC1",
           "text": "API tests: a task that changes a file outside its list, changes or deletes a frozen `.feature` or step-definition file (hash mismatch) or a protected unit test, or newly skips a test is rejected and not committed; a new unit test that passes before the change is rejected, and one that fails first is protected thereafter; a passing task is one commit on `ken-code/<job id>`.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "server/src/http/jobsGuards.test.ts (out-of-list, frozen .feature change, frozen step file deletion, newly skipped test rejected and not committed; passing task one commit after the frozen-checks commit) and server/src/jobs/taskGuards.test.ts (T1, 71c9fcb); server/src/http/jobsFailFirst.test.ts (passing-first new test rejected; failing-first protected; later change to protected test rejected) and server/src/jobs/taskFailFirst.test.ts (T2, 462c932); .harness/evidence/M40b-T1-verifier.log, .harness/evidence/M40b-T2-verifier.log"
+            "server/src/http/jobsGuards.test.ts (out-of-list, frozen .feature change, frozen step file deletion, newly skipped test rejected and not committed; passing task one commit after the frozen-checks commit) and server/src/jobs/taskGuards.test.ts (T1, 71c9fcb); server/src/http/jobsFailFirst.test.ts (passing-first new test rejected; failing-first protected; later change to protected test rejected) and server/src/jobs/taskFailFirst.test.ts (T2, 462c932); .harness/evidence/M40b-T1-verifier.log, .harness/evidence/M40b-T2-verifier.log",
+            "Reviewer cycle 1 PASS (sonnet), .harness/evidence/M40b-review.log"
           ]
         },
         {
           "id": "M40b-AC2",
           "text": "API test: after the last task the full unit suite and every scenario run once more and pass, the job is *ready for sign-off*, and its record holds every command run with its exit status and trimmed output.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "server/src/http/jobsSignOff.test.ts (two-task plan ends ready_for_sign_off with exact check sequence, final_unit `bun test` and final_scenarios unfiltered, every record has at/command/exit_status/output; failing final run -> stuck with record kept) (T3, 0ba0fb4); .harness/evidence/M40b-T3-verifier.log"
+            "server/src/http/jobsSignOff.test.ts (two-task plan ends ready_for_sign_off with exact check sequence, final_unit `bun test` and final_scenarios unfiltered, every record has at/command/exit_status/output; failing final run -> stuck with record kept) (T3, 0ba0fb4); .harness/evidence/M40b-T3-verifier.log",
+            "Reviewer cycle 1 PASS (sonnet), .harness/evidence/M40b-review.log"
           ]
         },
         {
           "id": "M40b-AC3",
           "text": "All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "T3 verifier ran `cd server && bun test && bun run typecheck && cd ../mobile && bun test && bun run typecheck`: server 741 pass, mobile 850 pass, both typechecks clean; .harness/evidence/M40b-T3-verifier.log (reviewer re-runs)"
+            "T3 verifier ran `cd server && bun test && bun run typecheck && cd ../mobile && bun test && bun run typecheck`: server 741 pass, mobile 850 pass, both typechecks clean; .harness/evidence/M40b-T3-verifier.log (reviewer re-runs)",
+            "Reviewer cycle 1 PASS (sonnet), .harness/evidence/M40b-review.log"
           ]
         }
       ],
@@ -19049,7 +19055,29 @@
           "commit": "0ba0fb4"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "MID_ROUTED_TASK_IN_DIFF",
+          "diff_range": "3128708c1a8dca05cd3b57621eb519f1cae8d218..333adbe",
+          "scope": "whole milestone (cycle 1)",
+          "per_criterion": {
+            "M40b-AC1": "PASS",
+            "M40b-AC2": "PASS",
+            "M40b-AC3": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 0
+          },
+          "artifact": null,
+          "review_log": ".harness/evidence/M40b-review.log"
+        }
+      ],
       "findings": [],
       "validation": [
         {

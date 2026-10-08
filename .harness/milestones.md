@@ -853,7 +853,7 @@ Fix cycle 1 (2026-10-08):
 
 ## M40b — Each passing task is guarded and committed, and after the last one the job is ready for sign-off with every check in its record
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -867,11 +867,7 @@ C4, C5, C7, C16 (C16 per D-M36-1, agreed by the owner 2026-10-08; it owns the jo
 
 ### As-Built
 
-### Acceptance Criteria
-
-- [ ] **M40b-AC1**: API tests: a task that changes a file outside its list, changes or deletes a frozen `.feature` or step-definition file (hash mismatch) or a protected unit test, or newly skips a test is rejected and not committed; a new unit test that passes before the change is rejected, and one that fails first is protected thereafter; a passing task is one commit on `ken-code/<job id>`.
-- [ ] **M40b-AC2**: API test: after the last task the full unit suite and every scenario run once more and pass, the job is *ready for sign-off*, and its record holds every command run with its exit status and trimmed output.
-- [ ] **M40b-AC3**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
+.harness/as-built/M40b.md — RECORDED - 14 of 14 files attributed; components C4, C16, C6 (context), C7 (context); 4 edges; 3 claim mismatches (C5 and C7 claimed but no files changed; C6 not claimed but used by C16)
 
 ### Baseline
 
@@ -893,6 +889,8 @@ C4, C5, C7, C16 (C16 per D-M36-1, agreed by the owner 2026-10-08; it owns the jo
 - Reviewer runs once: `cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/taskGuards.test.ts src/jobs/taskFailFirst.test.ts && bun test src/http/jobsGuards.test.ts src/http/jobsFailFirst.test.ts src/http/jobsSignOff.test.ts && bun test src/http/jobsChecks.test.ts src/http/jobsPlan.test.ts src/http/jobsRedGate.test.ts && bun test && bun run typecheck && cd ../mobile && bun test && bun run typecheck`; diff `git diff 3128708c1a8dca05cd3b57621eb519f1cae8d218 HEAD`.
 
 ### Review
+
+- Cycle 1 (2026-10-08): PASS — tier Mid, reviewer model sonnet (reason MID_ROUTED_TASK_IN_DIFF: T1-T3 all routed Mid); scope whole milestone 3128708c1a8dca05cd3b57621eb519f1cae8d218..333adbe. Per criterion: M40b-AC1 PASS, M40b-AC2 PASS, M40b-AC3 PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. No report written (PASS). Reviewer re-ran the recorded Validation: server 741, mobile 850 pass, both typechecks clean: `.harness/evidence/M40b-review.log`.
 
 ### Review Cycles
 
