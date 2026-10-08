@@ -18556,9 +18556,16 @@
             "reason_code": "BOUNDED_LOW_RISK",
             "detail": "mechanical move verified by line reconciliation"
           },
-          "attempts": [],
-          "status": "PLANNED",
-          "packet": ".harness/tasks/M39-T0.md"
+          "attempts": [
+            {
+              "n": 1,
+              "tier": "Cheap",
+              "result": "PASS"
+            }
+          ],
+          "status": "ACCEPTED",
+          "packet": ".harness/tasks/M39-T0.md",
+          "evidence": "orchestrator cmp of .harness/archive/M37.md vs HEAD milestones.md lines 752-813: IDENTICAL; wc 1443 -> 1391"
         },
         {
           "id": "T1",
