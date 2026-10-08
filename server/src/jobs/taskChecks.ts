@@ -14,7 +14,7 @@ import { trimFailureOutput } from "./trimOutput";
 
 export const CHECK_TIMEOUT_MS = DEFAULT_GATE_TIMEOUT_MS;
 
-export type CheckName = "lint" | "typecheck" | "unit" | "scenarios" | "guard";
+export type CheckName = "lint" | "typecheck" | "unit" | "scenarios" | "guard" | "fail_first";
 export interface CheckRecord {
   at: string;
   task: number;
@@ -59,7 +59,7 @@ export function scenariosExecuted(output: string): number | null {
   return null;
 }
 
-async function run(argv: string[], cwd: string, timeoutMs: number): Promise<{ code: number; output: string; timedOut: boolean }> {
+export async function run(argv: string[], cwd: string, timeoutMs: number): Promise<{ code: number; output: string; timedOut: boolean }> {
   let proc: ReturnType<typeof Bun.spawn>;
   try {
     proc = Bun.spawn(argv, { cwd, stdout: "pipe", stderr: "pipe", stdin: "ignore" });

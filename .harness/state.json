@@ -18998,6 +18998,27 @@
           "evidence": ".harness/evidence/M40b-T1-verifier.log",
           "status": "ACCEPTED",
           "packet": ".harness/tasks/M40b-T1.md",
+          "commit": "71c9fcb"
+        },
+        {
+          "id": "M40b-T2",
+          "title": "new unit tests must fail before the change (fail_first run) and are protected once they do",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "extends the T1 guard with a fail-first run; temporary file swapping needs care but has a clear API oracle"
+          },
+          "attempts": [
+            {
+              "rung": 3,
+              "tier": "Mid",
+              "result": "PASS"
+            }
+          ],
+          "evidence": ".harness/evidence/M40b-T2-verifier.log",
+          "status": "ACCEPTED",
+          "packet": ".harness/tasks/M40b-T2.md",
           "commit": null
         }
       ],

@@ -15,7 +15,8 @@ import { TYPESCRIPT_COMMANDS, PYTHON_COMMANDS } from "./createProject";
 import type { ProjectCommands } from "./projects";
 import { runRedGate } from "./redGate";
 import { formatFailures, hashChecks, stepDefinitionsRequest, validateStepFiles, type StepFile } from "./stepDefinitions";
-import { commitPaths, restoreAfterRejection, runGuard, violationText } from "./taskGuards";
+import { runFailFirst } from "./taskFailFirst";
+import { commitPaths, restoreAfterRejection, runGuard, sha256Of, violationText } from "./taskGuards";
 import { runTaskChecks } from "./taskChecks";
 import { PLAN_SCHEMA, validatePlan } from "./taskPlan";
 import { WORKER_ACTION_SCHEMA, applyEdit, parseWorkerAction } from "./workerTurn";
@@ -592,7 +593,22 @@ export class JobService {
         this.store.save(job);
         return { ok: false, output };
       }
+      const ff = await runFailFirst({ worktree, changed: result.changed, unitTestCommand: task.unit_test_command, taskFiles: task.files });
+      if (ff.command !== undefined) {
+        job.checks.push({ at: now(), task: taskIndex, check: "fail_first", command: ff.command, exit_status: ff.exitStatus ?? 1, output: ff.output });
+        this.store.save(job);
+      }
+      if (ff.rejected) {
+        const output = `Fail-first rejected the task and nothing was committed.\n${ff.output}`;
+        job.events.push({ at: now(), kind: "check_failed", detail: `task ${taskIndex + 1}: ${output.split("\n")[0]}` });
+        this.store.save(job);
+        return { ok: false, output };
+      }
       const sha = await commitPaths(worktree, result.changed, `ken-code: task ${taskIndex + 1}: ${task.goal}`);
+      for (const p of ff.newTests) {
+        const entry = { path: p, sha256: sha256Of(join(worktree, p)) };
+        job.protected_tests = [...(job.protected_tests ?? []).filter((t) => t.path !== p), entry];
+      }
       record(0, "");
       job.events.push({ at: now(), kind: "task_committed", detail: `task ${taskIndex + 1}: ${sha.slice(0, 7)}` });
       this.store.save(job);

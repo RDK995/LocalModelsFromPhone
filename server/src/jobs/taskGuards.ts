@@ -42,7 +42,7 @@ export async function git(cwd: string, args: string[]): Promise<{ code: number; 
   return { code, out, err };
 }
 
-const sha256Of = (file: string) => createHash("sha256").update(readFileSync(file)).digest("hex");
+export const sha256Of = (file: string) => createHash("sha256").update(readFileSync(file)).digest("hex");
 
 export const isTestFile = (path: string): boolean => {
   const name = path.split("/").pop() ?? path;
@@ -73,7 +73,7 @@ export async function changedPaths(worktree: string): Promise<string[]> {
   return [...new Set(paths)].sort();
 }
 
-async function isTracked(worktree: string, path: string): Promise<boolean> {
+export async function isTracked(worktree: string, path: string): Promise<boolean> {
   return (await git(worktree, ["ls-files", "--error-unmatch", "--", path])).code === 0;
 }
 
