@@ -1460,6 +1460,18 @@ All proven against the live Mac Studio and Ollama, not mocks.
   Mac after the six-candidate run, so its download does not disturb their timings. Chat lists every
   installed Ollama model, so being installed is what makes it a chat option; no code change. The
   Non-Goal "downloading models" still applies to the app.
+- **How jobs run, from the timing study** (human, 2026-10-08, answers "Start straight away
+  (Recommended)", "qwen3.6 35B (newer)", "Yes to all (Recommended)"; question and answer verbatim in
+  `.harness/evidence/M35-owner-question.md`): FR62 (a)-(c). (a) An approved job starts at once
+  (chosen over running on the owner's word). (b) The job model is `qwen3.6:35b-a3b` at a fixed
+  `num_ctx` of 32768 (chosen over the recommended `qwen3.5:35b-a3b` and over `qwen3-coder:30b`;
+  about 13.5 min for a typical job in `reports/Ken Code timing study.md`). (c) Per task at most 12
+  turns and 8 minutes wall clock, at most 5 attempts; at most 60 minutes per job.
+- **Jobs get their own server component** (human, 2026-10-08, answer "Its own separate part
+  (Recommended)"): FR63-FR77. Listed projects, starter kits, job worktrees, running approved
+  commands and the job lifecycle live in a new server component that reuses the existing model
+  connection, rather than inside chat. A Material architecture deviation, agreed by the owner; M36
+  records it under Deviations in `.harness/architecture.md`.
 - **Existing and new projects** (human, 2026-10-07): FR63–FR64. Chosen over this app's code only and
   over picked existing projects only. New projects start from a fixed starter kit (chosen over the
   model designing them).

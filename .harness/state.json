@@ -17757,7 +17757,7 @@
         "FR62"
       ],
       "traces": "AC44",
-      "status": "BLOCKED",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "e51acaa0cec0d5d7a06a1bb1460a221be88bd339 on m35-timing-study-run",
@@ -17792,7 +17792,8 @@
           "text": "The owner is asked, in plain words with the options' consequences in time, to choose (a) the queue mode, (b) the job model and its `num_ctx`, and (c) the per-task turn and wall-clock caps, the task attempt cap and the per-job time budget; the question and answer are recorded verbatim in Evidence, and Decisions in `.harness/requirements.md` records the choices as a dated human decision.",
           "status": "PENDING",
           "evidence": [
-            "question prepared .harness/evidence/M35-owner-question.md; awaiting owner"
+            "question prepared .harness/evidence/M35-owner-question.md; awaiting owner",
+            "Owner asked 2026-10-08; question and answers verbatim in .harness/evidence/M35-owner-question.md; Decisions 2026-10-08 \"How jobs run, from the timing study\" and \"Jobs get their own server component\" in requirements.md"
           ]
         }
       ],
