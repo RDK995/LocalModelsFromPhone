@@ -9,12 +9,13 @@ import { JOB_NUM_CTX, JOB_NUM_PREDICT } from "../jobs/jobModel";
 const base = mkdtempSync(join(tmpdir(), "jobs-checks-"));
 afterAll(() => rmSync(base, { recursive: true, force: true }));
 
-const replies: string[] = [];
+const replies: Array<string | (() => string)> = [];
 const requests: any[] = [];
 const fakeOllama = {
   chat: (request: unknown) => {
     requests.push(request);
-    const content = replies.shift() ?? "{}";
+    const next = replies.shift();
+    const content = typeof next === "function" ? next() : next ?? "{}";
     return (async function* () {
       yield {
         message: { role: "assistant", content, thinking: "hmm" },
@@ -100,7 +101,8 @@ const GREET_LOUD =
 const fix = edit("src/greet.ts", "", GREET_LOUD);
 
 /** Create a job, approve it, script the replies from the step definitions on. Returns the job id. */
-async function approved(afterApprove: string[]): Promise<string> {
+let currentJobId = "";
+async function approved(afterApprove: Array<string | (() => string)>): Promise<string> {
   replies.length = 0;
   replies.push(JSON.stringify({ questions: [] }), shout);
   const job = (await (await post("/v1/jobs", { project: "demo", request: "shout at people" })).json()) as any;
@@ -108,6 +110,7 @@ async function approved(afterApprove: string[]): Promise<string> {
   replies.push(goodSteps, ...afterApprove);
   requests.length = 0;
   logLines.length = 0;
+  currentJobId = job.id;
   expect((await post(`/v1/jobs/${job.id}/approve`)).status).toBe(200);
   return job.id;
 }
@@ -184,5 +187,33 @@ describe("task checks", () => {
     expect(job.checks.every((c: any) => c.exit_status === 0)).toBe(true);
     expect(kinds(job)).toContain("task_checked");
     expect(kinds(job)).not.toContain("check_failed");
+  }, 240000);
+
+  it("M40a-AC2: a scenario failure (lint, typecheck, unit pass) is recorded as the fourth check failing and its assertion text reaches the worker", async () => {
+    const NO_COMMA = "export function greet(name: string, loud = false): string {\n  return loud ? `HELLO ${name.toUpperCase()}!` : `Hello, ${name}!`;\n}\n";
+    const id = await approved([goodPlan, edit("src/greet.ts", "", NO_COMMA), finish, ...Array(12).fill("oops")]);
+    const job = await waitUntil(id, (j) => j.state === "stuck", "stuck");
+    expect(job.checks.slice(0, 4).map((c: any) => [c.check, c.exit_status === 0])).toEqual([["lint", true], ["typecheck", true], ["unit", true], ["scenarios", false]]);
+    expect(checksOf(job).length).toBe(4);
+    expect(kinds(job)).not.toContain("task_checked");
+    expect(gitCount(job.worktree.path)).toBe(gitCount(job.worktree.path, job.worktree.base_commit));
+    const next = lastUser(workerRequests()[2]);
+    expect(next).toContain("The scenarios check failed");
+    expect(next).toContain("AssertionError");
+    expect(next).not.toContain("node_modules");
+  }, 240000);
+
+  it("M40a-AC2: a scenario name that matches nothing in the project is a failed scenarios check, not a pass", async () => {
+    // the task may edit the feature file; the edit renames the approved scenario, so the task's filter matches nothing
+    const featureTask = () => planOf({ ...goodTask, files: ["src/greet.ts", `features/job-${currentJobId}.feature`] });
+    const renamed = 'Feature: Greeting\n\n  Scenario: Shout at Bob\n    Given the name "Ann"\n    When I greet them\n    Then the greeting shouts "HELLO, ANN!"\n';
+    const renameEdit = () => edit(`features/job-${currentJobId}.feature`, "", renamed);
+    const id = await approved([featureTask, fix, renameEdit, finish, ...Array(12).fill("oops")]);
+    const job = await waitUntil(id, (j) => j.state === "stuck", "stuck");
+    expect(job.checks.slice(0, 4).map((c: any) => [c.check, c.exit_status === 0])).toEqual([["lint", true], ["typecheck", true], ["unit", true], ["scenarios", false]]);
+    expect(kinds(job)).not.toContain("task_checked");
+    const next = lastUser(workerRequests()[3]);
+    expect(next).toContain("No scenario matched");
+    expect(next).toContain('"Shout at Ann"');
   }, 240000);
 });

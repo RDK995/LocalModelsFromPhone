@@ -41,6 +41,24 @@ export function planChecks(commands: ProjectCommands, task: PlannedTask): Array<
   return checks;
 }
 
+/**
+ * How many scenarios a scenarios run executed, read from the runner's summary: cucumber-js prints
+ * "0 scenarios" or "2 scenarios (1 failed, 1 passed)"; behave prints "1 scenario passed, 0 failed, 0 skipped".
+ * Returns null when no summary is recognised (the check is then left to the exit status alone).
+ */
+export function scenariosExecuted(output: string): number | null {
+  const behave = /(\d+) scenarios? passed, (\d+) failed/.exec(output);
+  if (behave) return Number(behave[1]) + Number(behave[2]);
+  const cucumber = /^(\d+) scenarios?(?: \(([^)]*)\))?\s*$/m.exec(output);
+  if (cucumber) {
+    const skipped = /(\d+) (?:skipped|undefined|pending)/g;
+    let notRun = 0;
+    for (let m = skipped.exec(cucumber[2] ?? ""); m; m = skipped.exec(cucumber[2] ?? "")) notRun += Number(m[1]);
+    return Number(cucumber[1]) - notRun;
+  }
+  return null;
+}
+
 async function run(argv: string[], cwd: string, timeoutMs: number): Promise<{ code: number; output: string; timedOut: boolean }> {
   let proc: ReturnType<typeof Bun.spawn>;
   try {
@@ -71,11 +89,18 @@ export async function runTaskChecks(
     const at = new Date().toISOString();
     const command = argv.join(" ");
     const r = argv.length === 0 ? { code: 127, output: `The ${check} command is empty.`, timedOut: false } : await run(argv, input.worktree, timeoutMs);
-    const ok = r.code === 0 && !r.timedOut;
-    const raw = r.timedOut ? `The ${check} check did not finish within ${timeoutMs} ms and was stopped.\n${r.output}` : r.output;
+    // A scenarios run that exits 0 but ran nothing (the name filter matched no scenario) is not a pass.
+    const vacuous = check === "scenarios" && r.code === 0 && !r.timedOut && scenariosExecuted(r.output) === 0;
+    const code = vacuous ? 1 : r.code;
+    const ok = code === 0 && !r.timedOut;
+    const raw = r.timedOut
+      ? `The ${check} check did not finish within ${timeoutMs} ms and was stopped.\n${r.output}`
+      : vacuous
+        ? `No scenario matched the task's scenario names, so none ran: ${input.task.scenarios.map((n) => `"${n}"`).join(", ")}.\n${r.output}`
+        : r.output;
     const output = ok ? "" : trimFailureOutput(raw, input.task.files);
-    record({ at, task: input.taskIndex, check, command, exit_status: r.code, output });
-    if (!ok) return { ok: false, output: `The ${check} check failed (${command}, exit ${r.code}).\n${output}` };
+    record({ at, task: input.taskIndex, check, command, exit_status: code, output });
+    if (!ok) return { ok: false, output: `The ${check} check failed (${command}, exit ${code}).\n${output}` };
   }
   return { ok: true };
 }
