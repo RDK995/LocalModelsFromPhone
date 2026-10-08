@@ -4,17 +4,23 @@
  * task M38-T3 and plugs into `proposeScenarios`.
  */
 
+import { mkdirSync, rmSync, writeFileSync } from "fs";
+import { dirname, join } from "path";
 import type { OllamaChatClient } from "../generations/manager";
 import type { OllamaChatRequest } from "../ollama/client";
 import { JOB_MODEL, JOB_NUM_CTX } from "./jobModel";
 import { QUESTIONS_SCHEMA, validateQuestions, type Question } from "./jobQuestions";
 import { DEFAULT_WORKTREES_DIR, JobStore, type Job, type JobAnswer } from "./jobStore";
+import { runRedGate } from "./redGate";
+import { formatFailures, hashChecks, stepDefinitionsRequest, validateStepFiles, type StepFile } from "./stepDefinitions";
 import { createJobWorktree } from "./worktree";
 import { proposalSchema, readStepLibrary, renderFeature, renderPlainText, validateProposal, type Proposal } from "./scenarios";
 
 export const MAX_QUESTION_ATTEMPTS = 3;
 export const MAX_PROPOSAL_ATTEMPTS = 3;
 export const MAX_REJECTIONS = 3;
+/** One attempt plus two retries (FR67). */
+export const MAX_STEP_DEFINITION_ATTEMPTS = 3;
 
 export type ProjectResolver = (name: string) => { folder: string; language: string } | null;
 
@@ -58,6 +64,7 @@ export class JobService {
       proposals: [],
       approved_scenarios: null,
       worktree: null,
+      frozen_checks: null,
       model_calls: [],
       events: [{ at, kind: "created" }],
     };
@@ -191,8 +198,120 @@ export class JobService {
     await this.writeAndProveChecks(id);
   }
 
-  /** Placeholder for the step definitions and the red gate (later M39 tasks); leaves the job in `checking`. */
-  private async writeAndProveChecks(_id: string): Promise<void> {}
+  /** Write the approved feature into the worktree, get step definitions from the model, prove them with the red gate, freeze the checks. */
+  private async writeAndProveChecks(id: string): Promise<void> {
+    const first = this.store.load(id);
+    if (!first?.worktree || !first.approved_scenarios) return;
+    const worktree = first.worktree.path;
+    const language = this.resolveProject(first.project)?.language ?? "";
+    const stuck = (job: Job, detail: string) => {
+      const at = now();
+      job.state = "stuck";
+      job.waiting_for = null;
+      job.updated_at = at;
+      job.events.push({ at, kind: "stuck", detail });
+      this.store.save(job);
+    };
+    if (language !== "typescript" && language !== "python") {
+      stuck(first, `Project "${first.project}" can no longer be found.`);
+      return;
+    }
+    const featurePath = `features/job-${id}.feature`;
+    try {
+      mkdirSync(join(worktree, "features"), { recursive: true });
+      writeFileSync(join(worktree, featurePath), first.approved_scenarios.feature);
+    } catch (error) {
+      stuck(first, `Could not write the feature file: ${error instanceof Error ? error.message : String(error)}`);
+      return;
+    }
+    first.events.push({ at: now(), kind: "feature_written", detail: featurePath });
+    this.store.save(first);
+
+    let previous: string | null = null;
+    for (let attempt = 1; attempt <= MAX_STEP_DEFINITION_ATTEMPTS; attempt++) {
+      const job = this.store.load(id);
+      if (!job) return;
+      const startedAt = Date.now();
+      let outcome: "ok" | "invalid" | "error" = "error";
+      let detail: string | undefined;
+      let files: StepFile[] | null = null;
+      try {
+        const content = await this.chat(stepDefinitionsRequest(job, language, worktree, featurePath, previous));
+        let parsed: unknown;
+        try {
+          parsed = JSON.parse(content);
+        } catch {
+          parsed = undefined;
+        }
+        const checked = validateStepFiles(parsed, language, worktree);
+        if ("files" in checked) {
+          files = checked.files;
+          outcome = "ok";
+        } else {
+          outcome = "invalid";
+          detail = checked.error;
+        }
+      } catch (error) {
+        detail = error instanceof Error ? error.message : String(error);
+      }
+      let at = now();
+      job.model_calls.push({
+        at,
+        step: "step_definitions",
+        model: JOB_MODEL,
+        duration_ms: Date.now() - startedAt,
+        outcome,
+        ...(detail === undefined ? {} : { detail }),
+      });
+      job.updated_at = at;
+      let passed = false;
+      if (files) {
+        const written: string[] = [];
+        try {
+          for (const f of files) {
+            mkdirSync(dirname(join(worktree, f.path)), { recursive: true });
+            writeFileSync(join(worktree, f.path), f.content);
+            written.push(f.path);
+          }
+          const gate = await runRedGate({ folder: worktree, language, featureFiles: [featurePath], stepFiles: written });
+          at = now();
+          if (gate.ok) {
+            passed = true;
+            job.events.push({ at, kind: "red_gate", detail: `attempt ${attempt}: passed` });
+          } else {
+            previous = formatFailures(gate.failures, gate.output, 4000);
+            job.events.push({
+              at,
+              kind: "red_gate",
+              detail: `attempt ${attempt}: failed\n${formatFailures(gate.failures, "", 2000)}`,
+            });
+          }
+        } catch (error) {
+          at = now();
+          previous = `The red gate could not run: ${error instanceof Error ? error.message : String(error)}`;
+          job.events.push({ at, kind: "red_gate", detail: `attempt ${attempt}: failed\n${previous}` });
+        }
+        if (!passed) for (const p of written) rmSync(join(worktree, p), { force: true });
+      } else {
+        previous = detail ?? "The reply was not usable.";
+        job.events.push({ at, kind: "step_definitions_rejected", detail: `attempt ${attempt}: ${previous}` });
+      }
+      job.updated_at = at;
+      if (passed) {
+        job.frozen_checks = hashChecks(worktree, language, at);
+        job.state = "queued";
+        job.waiting_for = null;
+        job.events.push({ at, kind: "checks_frozen", detail: `${job.frozen_checks.files.length} file(s)` });
+        this.store.save(job);
+        return;
+      }
+      if (attempt === MAX_STEP_DEFINITION_ATTEMPTS) {
+        stuck(job, `The step definitions failed the red gate ${MAX_STEP_DEFINITION_ATTEMPTS} times.`);
+        return;
+      }
+      this.store.save(job);
+    }
+  }
 
   private awaitingApproval(job: Job): Job["proposals"][number] {
     const latest = job.proposals[job.proposals.length - 1];

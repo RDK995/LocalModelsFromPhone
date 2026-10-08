@@ -1,0 +1,154 @@
+/**
+ * Step definitions for a job (FR67, component C16): the schema the job model answers in, the
+ * request that asks for them, validation of its reply (only NEW files under features/steps/),
+ * and the hashes of the checks once the red gate has passed. No model is called here.
+ */
+
+import { createHash } from "crypto";
+import { existsSync, readdirSync, readFileSync } from "fs";
+import { isAbsolute, join } from "path";
+import type { OllamaChatRequest } from "../ollama/client";
+import { JOB_MODEL, JOB_NUM_CTX } from "./jobModel";
+import type { GateFailure } from "./redGate";
+import type { Job } from "./jobStore";
+
+type Language = "typescript" | "python";
+export type StepFile = { path: string; content: string };
+export interface FrozenChecks {
+  at: string;
+  files: Array<{ path: string; sha256: string }>;
+}
+
+const MAX_FILES = 5;
+const FILE_LIMIT = 6000;
+
+export const STEP_DEFINITIONS_SCHEMA: Record<string, unknown> = {
+  type: "object",
+  properties: {
+    files: {
+      type: "array",
+      minItems: 1,
+      maxItems: MAX_FILES,
+      items: {
+        type: "object",
+        properties: { path: { type: "string" }, content: { type: "string" } },
+        required: ["path", "content"],
+        additionalProperties: false,
+      },
+    },
+  },
+  required: ["files"],
+  additionalProperties: false,
+};
+
+const extensionOf = (language: Language) => (language === "typescript" ? ".ts" : ".py");
+
+/** The files the reply names, or the reason the whole attempt is rejected. Never throws, writes nothing. */
+export function validateStepFiles(
+  value: unknown,
+  language: Language,
+  worktree: string
+): { files: StepFile[] } | { error: string } {
+  const list = (value as { files?: unknown } | null)?.files;
+  if (typeof value !== "object" || value === null || !Array.isArray(list) || list.length < 1 || list.length > MAX_FILES) {
+    return { error: `The reply must be JSON with 1 to ${MAX_FILES} files: {"files":[{"path","content"}]}.` };
+  }
+  const files: StepFile[] = [];
+  for (const f of list) {
+    if (typeof f !== "object" || f === null || typeof f.path !== "string" || typeof f.content !== "string") {
+      return { error: "Each file needs a string path and a string content." };
+    }
+    const path: string = f.path;
+    const segments = path.split("/");
+    if (isAbsolute(path) || path.includes("\\") || segments.some((s) => s === ".." || s === "." || s === "")) {
+      return { error: `The path "${path}" is not allowed: use a relative path under features/steps/.` };
+    }
+    if (!path.startsWith("features/steps/") || segments.length < 3) {
+      return { error: `The path "${path}" is outside features/steps/. Only new step-definition files may be written.` };
+    }
+    if (!path.endsWith(extensionOf(language))) {
+      return { error: `The path "${path}" must end in ${extensionOf(language)}.` };
+    }
+    if (existsSync(join(worktree, path)) || files.some((x) => x.path === path)) {
+      return { error: `The file "${path}" already exists. Only new step-definition files may be written; do not rewrite existing ones.` };
+    }
+    files.push({ path, content: f.content });
+  }
+  return { files };
+}
+
+function walk(dir: string, rel: string, out: string[]): void {
+  if (!existsSync(dir)) return;
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    if (e.name === "__pycache__" || e.name === "node_modules") continue;
+    if (e.isDirectory()) walk(join(dir, e.name), `${rel}/${e.name}`, out);
+    else if (e.isFile()) out.push(`${rel}/${e.name}`);
+  }
+}
+
+/** Every feature file and step-definition file under features/, relative to the worktree, sorted. */
+export function checkFiles(worktree: string, language: Language): string[] {
+  const all: string[] = [];
+  walk(join(worktree, "features"), "features", all);
+  const ext = extensionOf(language);
+  return all
+    .filter((p) => p.endsWith(".feature") || (p.startsWith("features/steps/") && p.endsWith(ext)))
+    .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+}
+
+export function hashChecks(worktree: string, language: Language, at: string): FrozenChecks {
+  return {
+    at,
+    files: checkFiles(worktree, language).map((path) => ({
+      path,
+      sha256: createHash("sha256").update(readFileSync(join(worktree, path))).digest("hex"),
+    })),
+  };
+}
+
+export function formatFailures(failures: GateFailure[], output: string, limit: number): string {
+  const lines = failures.map((f) => `- ${f.kind}${f.file ? ` (${f.file})` : ""}: ${f.detail}`).join("\n");
+  const text = output.trim() === "" ? lines : `${lines}\n\nRunner output:\n${output}`;
+  return text.length <= limit ? text : `${text.slice(0, limit)}...`;
+}
+
+const clip = (s: string) => (s.length <= FILE_LIMIT ? s : `${s.slice(0, FILE_LIMIT)}\n...`);
+
+export function stepDefinitionsRequest(
+  job: Job,
+  language: Language,
+  worktree: string,
+  featurePath: string,
+  previous: string | null
+): OllamaChatRequest {
+  const steps = job.approved_scenarios?.plain_text.steps ?? [];
+  const fresh = [...new Set(steps.filter((s) => s.new).map((s) => s.text))];
+  const known = [...new Set(steps.filter((s) => !s.new).map((s) => s.text))];
+  const existing = checkFiles(worktree, language)
+    .filter((p) => p.startsWith("features/steps/"))
+    .map((p) => `--- ${p}\n${clip(readFileSync(join(worktree, p), "utf8"))}`);
+  const parts = [
+    `Language: ${language}\n\nThe approved feature (${featurePath}):\n${job.approved_scenarios?.feature ?? ""}`,
+    `NEW steps that need a definition:\n${fresh.map((s) => `- ${s}`).join("\n") || "(none)"}`,
+    `Steps already defined in the existing step files (do NOT define these again):\n${known.map((s) => `- ${s}`).join("\n") || "(none)"}`,
+    `Existing step files (follow their import style; do not rewrite them):\n${existing.join("\n\n") || "(none)"}`,
+  ];
+  if (previous) parts.push(`Your previous attempt was rejected. What went wrong:\n${previous}\n\nFix it and answer again.`);
+  return {
+    model: JOB_MODEL,
+    messages: [
+      {
+        role: "system",
+        content:
+          "You write step definitions for a behaviour-driven coding job. Write definitions for the NEW steps only, in NEW files " +
+          "under features/steps/ (never change existing files, never write outside features/steps/). Every Then step must " +
+          "assert something about the result. The implementation does not exist yet, so the scenarios must fail on an " +
+          'assertion for now. Reply with JSON only: {"files":[{"path":"...","content":"..."}]}.',
+      },
+      { role: "user", content: parts.join("\n\n") },
+    ],
+    format: STEP_DEFINITIONS_SCHEMA,
+    options: { num_ctx: JOB_NUM_CTX },
+    think: false,
+  };
+}

@@ -11,9 +11,12 @@ afterAll(() => rmSync(base, { recursive: true, force: true }));
 const replies: string[] = [];
 const fakeOllama = {
   chat: () => {
-    const content = replies.shift() ?? "{}";
+    // Once the scripted replies are used up (the step-definition request after approval), the model
+    // never answers, so the approved job stays `checking` deterministically for these tests.
+    const content = replies.shift();
     return (async function* () {
-      yield { message: { role: "assistant", content }, done: true };
+      if (content === undefined) await new Promise<never>(() => {});
+      yield { message: { role: "assistant", content: content as string }, done: true };
     })();
   },
 } as unknown as OllamaStateClient;
@@ -87,7 +90,7 @@ describe("job worktree on approval", () => {
     expect(existsSync(join(path, "node_modules"))).toBe(true);
     const onDisk = JSON.parse(readFileSync(join(jobsDir, `${job.id}.json`), "utf-8"));
     expect(onDisk.worktree).toEqual(done.worktree);
-    expect(onDisk.events.at(-1)).toMatchObject({ kind: "worktree_created", detail: `ken-code/${job.id} at ${head}` });
+    expect(onDisk.events.find((e: any) => e.kind === "worktree_created")).toMatchObject({ detail: `ken-code/${job.id} at ${head}` });
   }, 180000);
 
   it("M39-AC1: uncommitted changes stay in the owner's folder and are not in the worktree", async () => {

@@ -8,6 +8,7 @@ import { homedir } from "os";
 import { join } from "path";
 import type { Question } from "./jobQuestions";
 import type { PlainStep, Proposal } from "./scenarios";
+import type { FrozenChecks } from "./stepDefinitions";
 
 export const DEFAULT_JOBS_DIR = join(homedir(), ".phone-models", "jobs");
 export const DEFAULT_WORKTREES_DIR = join(homedir(), ".phone-models", "worktrees");
@@ -59,6 +60,8 @@ export interface Job {
   proposals: JobProposal[];
   approved_scenarios: Omit<JobProposal, "n" | "at" | "decision"> | null;
   worktree: { path: string; branch: string; base_commit: string } | null;
+  /** sha256 of the feature and step-definition files once the red gate passed (FR67). */
+  frozen_checks: FrozenChecks | null;
   model_calls: JobModelCall[];
   events: JobEvent[];
 }
@@ -83,6 +86,7 @@ export class JobStore {
     try {
       const job = JSON.parse(readFileSync(this.file(id), "utf-8")) as Job;
       job.worktree ??= null;
+      job.frozen_checks ??= null;
       return job;
     } catch {
       return null;

@@ -1,0 +1,190 @@
+import { describe, it, expect, afterAll } from "bun:test";
+import { createHash } from "crypto";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "fs";
+import { tmpdir } from "os";
+import { join } from "path";
+import { createServer, setValidToken, type OllamaStateClient } from "./server";
+import { createProject } from "../jobs/createProject";
+
+const base = mkdtempSync(join(tmpdir(), "jobs-rg-"));
+afterAll(() => rmSync(base, { recursive: true, force: true }));
+
+const replies: string[] = [];
+const requests: any[] = [];
+const fakeOllama = {
+  chat: (request: unknown) => {
+    requests.push(request);
+    const content = replies.shift() ?? "{}";
+    return (async function* () {
+      yield { message: { role: "assistant", content }, done: true };
+    })();
+  },
+} as unknown as OllamaStateClient;
+
+const configFile = join(base, "projects.json");
+const jobsDir = join(base, "jobs");
+const worktreesDir = join(base, "worktrees");
+setValidToken("t");
+const server = createServer({ ollama: fakeOllama, port: 0, projects: { configFile }, jobs: { jobsDir, worktreesDir } });
+afterAll(() => server.stop(true));
+const url = (p: string) => `http://127.0.0.1:${server.port}${p}`;
+const auth = { Authorization: "Bearer t", "Content-Type": "application/json" };
+const post = (path: string, body?: unknown) =>
+  fetch(url(path), { method: "POST", headers: auth, body: body === undefined ? undefined : JSON.stringify(body) });
+const get = (path: string) => fetch(url(path), { headers: auth });
+
+async function waitFor(id: string, state: string): Promise<any> {
+  const deadline = Date.now() + 240000;
+  for (;;) {
+    const job = (await (await get(`/v1/jobs/${id}`)).json()) as any;
+    if (job.state === state) return job;
+    if (Date.now() > deadline) throw new Error(`job stayed ${job.state}, wanted ${state}`);
+    await Bun.sleep(50);
+  }
+}
+
+const library = (when: string) => ({ phrase: when, args: [] as string[] });
+const shout = JSON.stringify({
+  feature: "Greeting",
+  scenarios: [
+    {
+      name: "Shout at Ann",
+      given: [{ phrase: "the name {string}", args: ["Ann"] }],
+      when: [library("I greet them")],
+      then: [{ new_step: 'the greeting shouts "HELLO, ANN!"' }],
+    },
+  ],
+});
+const brokenGiven = JSON.stringify({
+  feature: "Greeting",
+  scenarios: [
+    {
+      name: "Broken setup",
+      given: [{ new_step: "the shout machine is plugged in" }],
+      when: [library("I greet them")],
+      then: [{ phrase: "the greeting is {string}", args: ["Hello, !"] }],
+    },
+  ],
+});
+
+const HEAD = 'import assert from "node:assert/strict";\nimport { Given, Then } from "@cucumber/cucumber";\n';
+const reply = (path: string, content: string) => JSON.stringify({ files: [{ path, content }] });
+const good = reply(
+  "features/steps/shout.steps.ts",
+  `${HEAD}Then("the greeting shouts {string}", (expected: string) => {\n  assert.equal("nothing yet", expected);\n});\n`
+);
+const leavesUndefined = reply(
+  "features/steps/other.steps.ts",
+  `${HEAD}Then("something unrelated", () => {\n  assert.ok(true);\n});\n`
+);
+const pending = reply(
+  "features/steps/shout.steps.ts",
+  `${HEAD}Then("the greeting shouts {string}", (_expected: string) => {\n  assert.ok(true);\n  return "pending";\n});\n`
+);
+const noAssertion = reply(
+  "features/steps/shout.steps.ts",
+  `${HEAD}Then("the greeting shouts {string}", (_expected: string) => {});\n`
+);
+const wontCompile = reply(
+  "features/steps/shout.steps.ts",
+  `${HEAD}const broken: number = "not a number";\nThen("the greeting shouts {string}", (expected: string) => {\n  assert.equal(broken, expected);\n});\n`
+);
+const throwingGiven = reply(
+  "features/steps/machine.steps.ts",
+  `${HEAD}Given("the shout machine is plugged in", () => {\n  throw new Error("no power");\n});\n`
+);
+const outside = reply("src/greet.ts", "export const greet = () => 'hacked';\n");
+const rewrite = reply("features/steps/greet.steps.ts", "// rewritten\n");
+
+let folder = "";
+const gitIn = (cwd: string, ...args: string[]) => {
+  const r = Bun.spawnSync(["git", ...args], { cwd });
+  return new TextDecoder().decode(r.stdout) + new TextDecoder().decode(r.stderr);
+};
+const sha = (path: string) => createHash("sha256").update(readFileSync(path)).digest("hex");
+
+/** Create a job, get its proposal approved, and script the step-definition replies. Returns the job id and the request index where step definitions begin. */
+async function approved(proposal: string, stepReplies: string[]): Promise<{ id: string; from: number }> {
+  replies.length = 0;
+  replies.push(JSON.stringify({ questions: [] }), proposal);
+  const job = (await (await post("/v1/jobs", { project: "demo", request: "shout at people" })).json()) as any;
+  await waitFor(job.id, "waiting_for_you");
+  replies.push(...stepReplies);
+  const from = requests.length;
+  expect((await post(`/v1/jobs/${job.id}/approve`)).status).toBe(200);
+  return { id: job.id, from };
+}
+const gateEvents = (job: any): string => job.events.filter((e: any) => e.kind === "red_gate").map((e: any) => e.detail).join("\n");
+
+describe("step definitions and the red gate", () => {
+  it("setup: a ready TypeScript project", async () => {
+    writeFileSync(configFile, JSON.stringify({ projects_root: join(base, "root"), projects: [] }));
+    folder = (await createProject(configFile, { name: "demo", language: "typescript" })).folder;
+  }, 240000);
+
+  it("M39-AC2/AC4: a new Then with a false assertion passes the gate; the job is queued with hashed checks", async () => {
+    const { id } = await approved(shout, [good]);
+    const job = await waitFor(id, "queued");
+    const wt = job.worktree.path;
+    expect(readFileSync(join(wt, `features/job-${id}.feature`), "utf-8")).toBe(job.approved_scenarios.feature);
+    expect(job.model_calls.at(-1)).toMatchObject({ step: "step_definitions", outcome: "ok" });
+    expect(job.events.map((e: any) => e.kind)).toContain("checks_frozen");
+    expect(job.frozen_checks.files.map((f: any) => f.path)).toEqual(
+      [`features/job-${id}.feature`, "features/greet.feature", "features/steps/greet.steps.ts", "features/steps/shout.steps.ts"].sort()
+    );
+    for (const f of job.frozen_checks.files) expect(f.sha256).toBe(sha(join(wt, f.path)));
+    const onDisk = JSON.parse(readFileSync(join(jobsDir, `${id}.json`), "utf-8"));
+    expect(onDisk.frozen_checks).toEqual(job.frozen_checks);
+    // nothing committed in the worktree: the branch is still at the base commit
+    expect(gitIn(wt, "rev-parse", "HEAD").trim()).toBe(job.worktree.base_commit);
+  }, 240000);
+
+  it("a retry succeeds: the second request carries the first attempt's gate failure", async () => {
+    const { id, from } = await approved(shout, [leavesUndefined, good]);
+    const job = await waitFor(id, "queued");
+    expect(gateEvents(job)).toContain("undefined");
+    const stepRequests = requests.slice(from);
+    expect(stepRequests.length).toBe(2);
+    const second = stepRequests[1].messages[1].content as string;
+    expect(second).toContain("undefined");
+    expect(second).toContain("the greeting shouts");
+    expect(stepRequests[0].messages[1].content).not.toContain("Your previous attempt was rejected");
+    // the failed attempt's file was removed
+    expect(existsSync(join(job.worktree.path, "features/steps/other.steps.ts"))).toBe(false);
+    expect(job.model_calls.filter((c: any) => c.step === "step_definitions").length).toBe(2);
+  }, 240000);
+
+  it("M39-AC2/AC3: pending, no assertion and a compile error are each rejected; 3 failures make the job stuck, worktree and branch kept", async () => {
+    const { id } = await approved(shout, [pending, noAssertion, wontCompile]);
+    const job = await waitFor(id, "stuck");
+    const events = gateEvents(job);
+    expect(events).toContain("pending");
+    expect(events).toContain("no_assertion");
+    expect(events).toContain("compile_error");
+    expect(job.events.at(-1)).toMatchObject({ kind: "stuck" });
+    expect(job.events.at(-1).detail).toContain("red gate 3 times");
+    expect(job.frozen_checks).toBeNull();
+    expect(job.worktree.path).toBe(join(worktreesDir, id));
+    expect(existsSync(job.worktree.path)).toBe(true);
+    expect(gitIn(folder, "branch", "--list", `ken-code/${id}`)).toContain(`ken-code/${id}`);
+    expect(existsSync(join(job.worktree.path, "features/steps/shout.steps.ts"))).toBe(false);
+  }, 240000);
+
+  it("M39-AC2/AC3: a throwing Given is rejected; writes outside features/steps/ or over existing step files are refused and change nothing", async () => {
+    const { id } = await approved(brokenGiven, [throwingGiven, outside, rewrite]);
+    const job = await waitFor(id, "stuck");
+    expect(gateEvents(job)).toContain("given_when_error");
+    const invalid = job.model_calls.filter((c: any) => c.step === "step_definitions" && c.outcome === "invalid");
+    expect(invalid.length).toBe(2);
+    expect(invalid[0].detail).toContain("outside features/steps/");
+    expect(invalid[1].detail).toContain("already exists");
+    const wt = job.worktree.path;
+    expect(readFileSync(join(wt, "src/greet.ts"), "utf-8")).toBe(readFileSync(join(folder, "src/greet.ts"), "utf-8"));
+    expect(readFileSync(join(wt, "features/steps/greet.steps.ts"), "utf-8")).toBe(
+      readFileSync(join(folder, "features/steps/greet.steps.ts"), "utf-8")
+    );
+    expect(existsSync(join(wt, "features/steps/machine.steps.ts"))).toBe(false);
+    expect(existsSync(join(wt, "features/steps/greet.steps.ts"))).toBe(true);
+    expect(job.worktree).not.toBeNull();
+  }, 240000);
+});
