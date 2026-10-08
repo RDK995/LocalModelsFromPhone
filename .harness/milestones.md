@@ -874,17 +874,24 @@ Progress (implementation phase continuation 1):
 - Per criterion (pre-review): M40a-AC1 -> server/src/jobs/taskPlan.test.ts, server/src/http/jobsPlan.test.ts (T1, 917d89f); M40a-AC2 -> server/src/http/jobsChecks.test.ts (order and stop at lint/typecheck/unit, all four pass with task_checked; trimmed output without node_modules frames in the next request; finish claiming success not believed, commit count unchanged, fix then passes) and server/src/jobs/trimOutput.test.ts (T2, 5745b96).
 - All tasks accepted; status REVIEW.
 
+Fix cycle 1 (2026-10-08):
+- C1 - IMPORTANT finding: scenarios check failure proven through the API; a scenarios run that executes none of the task's named scenarios is recorded as a failed check (exit_status 1, "No scenario matched ...")  Mid (sonnet), attempt 3 (entry), PASS; verifier: packet command (taskChecks/trimOutput/taskPlan 18, jobsChecks/jobsPlan 20, full 712 pass, server and mobile tsc clean) exit 0; Tests Weakened NO (jobsChecks.test.ts harness accepts function replies, `currentJobId`, wider `approved()` type; no assertion changed); commit 82f0b40; `.harness/evidence/M40a-C1-verifier.log`
+- M40a-AC2 added evidence: server/src/http/jobsChecks.test.ts (scenario failure: lint/typecheck/unit 0 then scenarios non-zero, no task_checked, commit count unchanged, AssertionError in next request; no-match scenario name fails), server/src/jobs/taskChecks.test.ts (scenariosExecuted on cucumber-js and behave summaries).
+- OPTIONAL finding (unit_test_command allow-list) not corrected: left for M44 (FR70), already in Follow-ups.
+- Tree clean outside .harness/ after the correction commit.
+
 ### Validation
 
-- Reviewer runs once: `cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/taskPlan.test.ts src/jobs/trimOutput.test.ts && bun test src/http/jobsPlan.test.ts src/http/jobsChecks.test.ts && bun test && bun run typecheck && cd ../mobile && bun test && bun run typecheck`; diff `git diff 4ecb730c778d08729bb4c98341cde85cf89a4bb7 HEAD`.
+- Reviewer runs once: `cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/taskPlan.test.ts src/jobs/trimOutput.test.ts src/jobs/taskChecks.test.ts && bun test src/http/jobsPlan.test.ts src/http/jobsChecks.test.ts && bun test && bun run typecheck && cd ../mobile && bun test && bun run typecheck`; diff `git diff 4ecb730c778d08729bb4c98341cde85cf89a4bb7 HEAD`.
 
 ### Review
 
 - Cycle 1 (2026-10-08): CHANGES REQUIRED, Scope SUBSTANTIVE (1 IMPORTANT, 1 OPTIONAL; AC1 PASS, AC2 PASS); report .harness/reviews/M40a-cycle1.md, log .harness/evidence/M40a-review.log. Pre-correction: a3cef00a655a0828ce0a6634aaf7b3ed2a3e8dcb
+  - Corrections: M40a-C1 (82f0b40). Correction diff `git diff a3cef00a655a0828ce0a6634aaf7b3ed2a3e8dcb HEAD`; files changed outside .harness/: server/src/http/jobsChecks.test.ts, server/src/jobs/taskChecks.test.ts, server/src/jobs/taskChecks.ts. No file outside the findings was touched.
 
 ### Review Cycles
 
-0
+1
 
 ### Follow-ups
 

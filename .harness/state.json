@@ -18755,7 +18755,7 @@
       "requirements": [],
       "traces": "FR69 (planning call, checks cheapest first, trimmed failure output), FR68 (planning call, task shape, worker turn options), AC47 (checks cheapest first)",
       "status": "REVIEW",
-      "review_cycles": 0,
+      "review_cycles": 1,
       "review_override": null,
       "baseline": "4ecb730c778d08729bb4c98341cde85cf89a4bb7 on m40a-plan-and-check-tasks",
       "as_built": null,
@@ -18773,7 +18773,8 @@
           "text": "API tests: after a task the server runs lint, typecheck, the task's unit tests and the task's scenarios in that order and stops at the first failure (later checks are not run); the trimmed failure output (the failing assertion plus stack frames in the task's files) is what the next worker call receives; a worker reply claiming success while a check fails does not commit the task.",
           "status": "PENDING",
           "evidence": [
-            "server/src/http/jobsChecks.test.ts, server/src/jobs/trimOutput.test.ts (T2); .harness/evidence/M40a-T2-verifier.log"
+            "server/src/http/jobsChecks.test.ts, server/src/jobs/trimOutput.test.ts (T2); .harness/evidence/M40a-T2-verifier.log",
+            "cycle-1 correction C1 (82f0b40): server/src/http/jobsChecks.test.ts scenario-failure test (lint/typecheck/unit 0, scenarios non-zero) and no-match test; server/src/jobs/taskChecks.test.ts scenariosExecuted; .harness/evidence/M40a-C1-verifier.log"
           ]
         }
       ],
@@ -18826,6 +18827,28 @@
           "packet": ".harness/tasks/M40a-T2.md",
           "evidence": ".harness/evidence/M40a-T2-verifier.log",
           "commit": "5745b96"
+        },
+        {
+          "id": "M40a-C1",
+          "title": "review cycle 1 IMPORTANT: scenarios check failure proven via API; zero-scenario run fails",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "API test on real TS kit plus small output-summary guard in check runner; oracle API and unit tests"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "detail": "verifier exit 0: focused 18 + 20, full 712 pass, server and mobile tsc clean; Tests Weakened NO"
+            }
+          ],
+          "status": "ACCEPTED",
+          "packet": ".harness/tasks/M40a-C1.md",
+          "evidence": ".harness/evidence/M40a-C1-verifier.log",
+          "commit": "82f0b40"
         }
       ],
       "reviews": [
@@ -18837,13 +18860,42 @@
           "artifact": ".harness/reviews/M40a-cycle1.md",
           "review_log": ".harness/evidence/M40a-review.log",
           "pre_correction": "a3cef00a655a0828ce0a6634aaf7b3ed2a3e8dcb",
-          "correction_diff": "a3cef00a655a0828ce0a6634aaf7b3ed2a3e8dcb..HEAD"
+          "correction_diff": "a3cef00a655a0828ce0a6634aaf7b3ed2a3e8dcb..HEAD",
+          "correction_files": [
+            "server/src/http/jobsChecks.test.ts",
+            "server/src/jobs/taskChecks.test.ts",
+            "server/src/jobs/taskChecks.ts"
+          ],
+          "files_outside_findings": "none; all three files answer the IMPORTANT finding (scenarios check failure path and vacuous pass); .harness/ records only",
+          "correction_commits": [
+            "82f0b40"
+          ],
+          "tier": "Top",
+          "model": "opus",
+          "reason_code": "TOP_ATTEMPT_IN_DIFF",
+          "tier_note": "derived by the fix-cycle orchestrator from SKILL.md's review-tier rule (M40a-T2's accepted attempt 4 ran at Top/opus); the review report itself does not state the model it ran on"
         }
       ],
-      "findings": [],
+      "findings": [
+        {
+          "cycle": 1,
+          "severity": "IMPORTANT",
+          "summary": "no API test shows the scenarios check failing; a scenario filter matching nothing passes (0 scenarios, exit 0)",
+          "status": "CORRECTED",
+          "task": "M40a-C1",
+          "commit": "82f0b40"
+        },
+        {
+          "cycle": 1,
+          "severity": "OPTIONAL",
+          "summary": "model-chosen unit_test_command runs without an allow-list",
+          "status": "DEFERRED",
+          "detail": "left for M44 (FR70) as already recorded in M40a Follow-ups"
+        }
+      ],
       "validation": [
         {
-          "command": "cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/taskPlan.test.ts src/jobs/trimOutput.test.ts && bun test src/http/jobsPlan.test.ts src/http/jobsChecks.test.ts && bun test && bun run typecheck && cd ../mobile && bun test && bun run typecheck",
+          "command": "cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/taskPlan.test.ts src/jobs/trimOutput.test.ts src/jobs/taskChecks.test.ts && bun test src/http/jobsPlan.test.ts src/http/jobsChecks.test.ts && bun test && bun run typecheck && cd ../mobile && bun test && bun run typecheck",
           "runner": "reviewer",
           "diff": "git diff 4ecb730c778d08729bb4c98341cde85cf89a4bb7 HEAD"
         }
