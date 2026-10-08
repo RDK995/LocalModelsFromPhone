@@ -823,7 +823,7 @@ Cycle 1 (2026-10-08): PASS — tier Mid, reviewer model sonnet (reason MID_ROUTE
 
 ## M39 — After approval, a job's checks are proven to fail for the right reason and are then locked
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -836,6 +836,8 @@ Owns: FR67. Traces to: AC46 (red gate; Then-assertion lint), FR68 (worktree and 
 C4, C7, C16 (C16 per D-M36-1; it owns job worktrees)
 
 ### As-Built
+
+`.harness/as-built/M39.md` — RECORDED: 16 of 16 files attributed; components C4, C7, C16; 5 edges; claim mismatches NONE
 
 ### Acceptance Criteria
 
@@ -861,11 +863,15 @@ Progress (implementation phase 1, handed off at the turn ceiling - CONTINUE):
 - T3 - red gate Python adapter (behave)  Mid (sonnet), attempt 3 (entry), PASS; verifier: `cd server && bun test src/jobs/redGatePython.test.ts && bun test src/jobs/redGate.test.ts && bun test && bun run typecheck` exit 0, redGatePython 16 pass, redGate 14 pass, full 664 pass, tsc clean; Tests Weakened NO; `.harness/evidence/M39-T3-verifier.log`; commit 3cb077b (continuation 1)
 - T4 - step definitions + gate + hashes   Mid (sonnet), attempt 3 (entry), PASS; verifier: `cd server && bun test src/http/jobsRedGate.test.ts && bun test src/http/jobs && bun test && bun run typecheck` exit 0, jobsRedGate 5 pass, jobs 29 pass, full 669 pass, tsc clean; Tests Weakened NO (jobsWorktree.test.ts: fake model hangs after its scripted replies so `checking` stays deterministic; worktree_created event found by kind, not position); `.harness/evidence/M39-T4-verifier.log`; commit acd524a (continuation 1)
 - T5 - Python API tests (AC2)            Cheap (haiku), attempt 1: INTERRUPTED (worker hit its 40-turn runtime limit with no report). It left untracked server/src/http/jobsRedGatePython.test.ts (232 lines) and .harness/evidence/M39-T5-worker.log - unverified, uncommitted. No ladder rung spent.
-- Remaining (handoff after continuation 1, turn ceiling - CONTINUE): resume T5 from the persisted file: run a verifier against packet .harness/tasks/M39-T5.md on the untracked file; if it does not PASS, T5 attempt 2 (Cheap, fresh worker, may start from the persisted file) with a Previous Attempt block. Then M39-AC5 full validation (`cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck`) recorded under Validation, criteria evidence, and REVIEW.
+- T5 (continued, continuation 2)         attempt 1's leftover file was run by the orchestrator: it failed (`job stayed stuck, wanted waiting_for_you`, 240 s timeouts; it also held an unrequested case) and the still-running process was killed → Mid (sonnet), attempt 3, PASS — Escalated: tier Mid, reason NOT_EASILY_VERIFIED (state unanticipated by the packet needed diagnosis; the focused run takes minutes). File rewritten to the packet's four cases; verifier: `cd server && bun test src/http/jobsRedGatePython.test.ts && bun test && bun run typecheck` exit 0, focused 5 pass, full 674 pass, tsc clean; Tests Weakened NO; `.harness/evidence/M39-T5-verifier.log`; commit 8ea2cce
+- Criteria evidence: AC1 server/src/http/jobsWorktree.test.ts (T1). AC2 server/src/http/jobsRedGate.test.ts (T4, TypeScript) + server/src/http/jobsRedGatePython.test.ts (T5, Python); unit level redGate.test.ts (T2), redGatePython.test.ts (T3). AC3 jobsRedGate.test.ts (lint, write restriction, stuck after 2 retries with worktree and branch kept) + jobsRedGatePython.test.ts (no_assertion; stuck with worktree and branch kept). AC4 both API test files (frozen_checks sha256 of job feature and step files, matched against disk). AC5 see Validation.
+- Phase complete (continuation 2): all tasks T0-T5 accepted; status REVIEW.
 - Design notes for the reviewer (T4): the approved feature is written to `features/job-<job id>.feature` in the worktree; the model's reply `{files:[{path,content}]}` may only create new `.ts`/`.py` files under `features/steps/`; a failed attempt's files are deleted; `MAX_STEP_DEFINITION_ATTEMPTS = 3`; on pass `job.frozen_checks = {at, files:[{path, sha256}]}` covers every `.feature` under `features/` and every step file under `features/steps/`, state `queued`; nothing is committed in the worktree (task commits are M40's).
 - Design notes for the reviewer: worktrees live at `<worktreesDir>/<job id>`, default `~/.phone-models/worktrees`, env `PHONE_MODELS_WORKTREES_DIR`; approve -> state `checking` (new JobState) -> worktree created in the job's background chain (`bun install --frozen-lockfile` / `uv sync --frozen` inside it); unresolved project or failed `git worktree add` -> `stuck` with reason event.
 
 ### Validation
+
+For the reviewer to run once: `cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test && bun run typecheck && cd ../mobile && bun test && bun run typecheck`; diff `git diff e75a71502267a37c12f8d8a07d2e1e704a47795a HEAD`. Orchestrator-side runs at tree 8ea2cce: server exit 0, 674 pass, tsc clean (`.harness/evidence/M39-T5-verifier.log`); mobile exit 0, 850 pass, tsc clean (`.harness/evidence/M39-AC5-mobile.log`).
 
 ### Review
 
