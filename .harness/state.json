@@ -18320,41 +18320,54 @@
         "FR66"
       ],
       "traces": "AC46 (questions, scenario rendering, library steps, third rejection), FR65 (asking for a job; jobs kept on the Mac), FR76 (request, questions and answers, scenarios in the record)",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "56c556408c7f86562a57d5073f2038aff6f5fd54 on m38-job-questions-and-checks",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M38.md",
+        "result": "RECORDED - 11 of 11 files attributed; components C4, C16; 2 edges; claim mismatches 2: C5 and C7 claimed but unchanged in diff (C7 Ollama client called by C16)"
+      },
       "criteria": [
         {
           "id": "M38-AC1",
           "text": "API tests with a scripted fake Ollama: asking for a job on a `ready` project creates it in state *clarifying*; questions are accepted only as schema-valid JSON with at most 3 questions, each with 2-4 options and exactly one marked suggested - a reply with more than 3 questions, or a malformed question, is rejected and not shown; while questions wait the job is *waiting for you*, and an answer by option or by typed text is recorded in the job's record. A job on a refused or unknown project is refused with the reason.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobs.test.ts (T2); .harness/evidence/M38-T2-verifier.log"
+          ]
         },
         {
           "id": "M38-AC2",
           "text": "API tests: the scenario proposal is accepted only through the JSON schema (feature; 1-3 scenarios with name, given, when, then, optional examples table); the server renders a `.feature` file that the project's own Gherkin parser accepts and a plain-text view; step phrases from the project's step library are offered as allowed values in the schema sent to the model, and a phrase not in the library is returned marked \"new\".",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsProposals.test.ts AC2 tests (library enum in format; 4-scenario and non-library-phrase replies logged invalid, not shown; feature parsed by the project's own @cucumber/gherkin; plain text; new flags); server/src/jobs/scenarios.test.ts (T1); .harness/evidence/M38-T3-verifier.log"
+          ]
         },
         {
           "id": "M38-AC3",
           "text": "API tests: rejecting a proposal with a note sends the note in the next proposal call; after the third rejected proposal the job is *not agreed*; approving moves the job past approval with the approved scenarios recorded.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsProposals.test.ts AC3 tests (note verbatim in next request; 3rd rejection not_agreed then approve/reject 409; approve -> queued, approved_scenarios equals proposal, disk record agrees); .harness/evidence/M38-T3-verifier.log"
+          ]
         },
         {
           "id": "M38-AC4",
           "text": "API tests: from asking until approval the project's folder is unchanged (same `git rev-parse HEAD`, same `git status --porcelain`, no new branch or worktree).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsProposals.test.ts AC4 test (HEAD, status --porcelain, branch --list, worktree list identical across ask/answer/reject/re-propose/approve); .harness/evidence/M38-T3-verifier.log"
+          ]
         },
         {
           "id": "M38-AC5",
           "text": "All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M38-AC5-validation.log at 69e32d4: server 629 pass 0 fail + typecheck clean; mobile 850 pass 0 fail + typecheck clean"
+          ]
         }
       ],
       "tasks": [
@@ -18421,21 +18434,34 @@
         },
         {
           "id": "T3",
-          "title": "proposals, approve, reject with note, not agreed, project unchanged",
+          "title": "scenario proposals, reject with note, approve, not agreed; project folder untouched",
           "routing": {
             "tier": "Mid",
             "model": "sonnet",
             "reason_code": "ORDINARY_IMPLEMENTATION",
-            "detail": "extends T2 lifecycle using T1 module; API-test oracle"
+            "detail": "extends the T2 job lifecycle with the proposal loop using T1's module; API-test oracle"
           },
-          "attempts": [],
-          "status": "TODO",
-          "packet": ".harness/tasks/M38-T3.md"
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS"
+            }
+          ],
+          "status": "ACCEPTED",
+          "packet": ".harness/tasks/M38-T3.md",
+          "evidence": ".harness/evidence/M38-T3-verifier.log"
         }
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test && bun run typecheck && cd ../mobile && bun test && bun run typecheck",
+          "runner": "reviewer",
+          "diff": "git diff 56c556408c7f86562a57d5073f2038aff6f5fd54 HEAD"
+        }
+      ],
       "follow_ups": [],
       "complexity_signals": [
         "CONCURRENCY_LIFECYCLE"

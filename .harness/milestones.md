@@ -813,7 +813,7 @@ For the reviewer to run once: `cd /Users/ryankenny/Projects/CodingHarnessv2 && b
 
 ## M38 — A new job is asked for, clarified with up to three questions, and its checks approved through the server API
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -826,6 +826,8 @@ Owns: FR66. Traces to: AC46 (questions, scenario rendering, library steps, third
 C4, C5, C7, C16 (C16 per D-M36-1, agreed by the owner 2026-10-08; it owns the job lifecycle)
 
 ### As-Built
+
+`.harness/as-built/M38.md` — RECORDED: 11 of 11 files attributed; components C4, C16; 2 edges; claim mismatches 2 (C5 and C7 named in Architecture but unchanged in the diff; C16 calls the C7 Ollama client)
 
 ### Acceptance Criteria
 
@@ -847,11 +849,16 @@ Progress (implementation phase 1, handed off at the turn ceiling — CONTINUE):
                                          Mid (sonnet), attempt 3 (entry), PASS; verifier: `cd server && bun test src/jobs/scenarios.test.ts && bun run typecheck` exit 0, 25 pass; rendered features parsed by the kit project's own @cucumber/gherkin; `.harness/evidence/M38-T1-verifier.log`; commit 4273022
 - T2 — job record on the Mac + questions + answers + routes (POST/GET /v1/jobs, GET /v1/jobs/:id, POST /v1/jobs/:id/answers)
                                          Mid (sonnet), attempt 3 (entry), PASS; verifier: `cd server && bun test src/http/jobs.test.ts && bun test && bun run typecheck` exit 0, jobs 10 pass (3 repeat runs stable), full suite 620 pass, tsc clean; `.harness/evidence/M38-T2-verifier.log`; commit after 4273022
-- Remaining: T3 (packet `.harness/tasks/M38-T3.md`, Mid/sonnet, ORDINARY_IMPLEMENTATION, not yet dispatched): proposals via `JobService.proposeScenarios` hook (currently a no-op), approve -> queued, reject with note, 3rd rejection -> not_agreed, project folder unchanged (AC2-AC4 API tests). Then milestone validation (AC5: server and mobile `bun test && bun run typecheck`), as-built, set REVIEW.
+- T3 — scenario proposals, approve -> queued, reject with note, 3rd rejection -> not_agreed, project folder untouched
+                                         Mid (sonnet), attempt 3 (entry), PASS; verifier: `cd server && bun test src/http/jobs && bun test && bun run typecheck` exit 0, jobs 19 pass (3 runs stable), full 629 pass, tsc clean; Tests Weakened NO (T2 test "stays in clarifying when the model asks nothing" became "goes straight to proposing when the model asks nothing", required by the packet's design: the proposal step fills T2's no-op hook); `.harness/evidence/M38-T3-verifier.log`; commit 69e32d4
+- Per criterion: AC1 server/src/http/jobs.test.ts (T2). AC2 server/src/http/jobsProposals.test.ts AC2 tests + server/src/jobs/scenarios.test.ts. AC3 and AC4 jobsProposals.test.ts AC3/AC4 tests. AC5 `.harness/evidence/M38-AC5-validation.log` at 69e32d4: server 629 pass 0 fail, mobile 850 pass 0 fail, both typechecks clean.
+- Design notes for the reviewer (T3): `JobService` takes an optional third constructor argument `resolveProject` (project folder and language by name), supplied by jobRoutes.ts from the projects config, because proposing happens after create and the job record does not store the folder; if a project is removed from the config after create, the job goes `stuck` when it reaches proposing. Model-call loop shared as `chat()` by questions and proposals.
 - Size/shape check (2026-10-08): 5 criteria (run); real entry point = job HTTP routes; one signal CONCURRENCY_LIFECYCLE, seam check already in the outcome (queue/start/restart are M42). Not split.
 - Design notes for the reviewer: job states as API strings `clarifying`, `waiting_for_you` (+ `waiting_for`: answers|approval), `queued` (after approval; nothing starts it until M42), `not_agreed`, `stuck` (3 invalid model replies in a row). Packet T2 named `server/src/server.ts`; the createServer file is `server/src/http/server.ts`, which is what was changed (wiring only).
 
 ### Validation
+
+For the reviewer to run once: `cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test && bun run typecheck && cd ../mobile && bun test && bun run typecheck`; diff `git diff 56c556408c7f86562a57d5073f2038aff6f5fd54 HEAD`. Orchestrator-side run at 69e32d4 exit 0 (`.harness/evidence/M38-AC5-validation.log`).
 
 ### Review
 
