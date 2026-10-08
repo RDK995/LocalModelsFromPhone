@@ -839,7 +839,7 @@ Cycle 1 (2026-10-08): PASS — tier Mid, reviewer model sonnet (reason MID_ROUTE
 
 ## M40a — An approved job is planned into checked tasks, and each task's work is run through lint, typecheck, unit tests and scenarios in order
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -860,7 +860,16 @@ C4, C5, C7, C16 (C16 per D-M36-1, agreed by the owner 2026-10-08; it owns the jo
 
 ### Baseline
 
+4ecb730c778d08729bb4c98341cde85cf89a4bb7 on m40a-plan-and-check-tasks
+
 ### Evidence
+
+- Size/shape check (2026-10-08): 2 criteria (run); real entry point = job HTTP routes driven by API tests; one signal CONCURRENCY_LIFECYCLE (job states for planning and running tasks), seam check done at the M40 split - not split further.
+- Plan: T1 plan call + worker turns + FR41 log (Mid); T2 ordered checks + trimmed failure output (Mid). Packets under .harness/tasks/M40a-T*.md.
+
+Progress (implementation phase 1, handed off at the turn ceiling - CONTINUE):
+- T1 - plan, re-plan once, stuck; worker turns  Mid (sonnet), attempt 3 (entry), PASS; verifier: `cd server && bun test src/jobs/taskPlan.test.ts && bun test src/http/jobsPlan.test.ts && bun test src/http/jobs && bun test && bun run typecheck && cd ../mobile && bun run typecheck` exit 0, taskPlan 5, jobsPlan 11, jobs 45, full 690 pass, both tsc clean; Tests Weakened NO (red-gate tests now wait for `checks_frozen` instead of `queued` since a frozen job starts at once; step-definition request counts filtered to `files`-schema requests; hash/frozen assertions unchanged); `.harness/evidence/M40a-T1-verifier.log`
+- Remaining: T2 (packet `.harness/tasks/M40a-T2.md`, not yet dispatched) - replaces the `checkTask` stub in server/src/jobs/jobs.ts.
 
 ### Validation
 
@@ -872,6 +881,7 @@ C4, C5, C7, C16 (C16 per D-M36-1, agreed by the owner 2026-10-08; it owns the jo
 
 ### Follow-ups
 
+- M40a-T1 (2026-10-08): only FR62(c)'s 12-turn per-task cap is enforced (`MAX_TASK_TURNS`); the 8-minute per-task and per-job wall-clock caps and the 5-attempt cap are not built here (attempt ladder is M45). The job FR41 log line defaults to console.log and is not wired through the HTTP server options. A frozen job starts at once; queue modes and restart handling are M42.
 - Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and current_milestone was null, so the new milestones run in order M34 ... M52. FR62 says the timing study comes first and nothing else in FR63-FR77 is built until the owner's (a)-(c) choices are recorded, so M34-M35 are the study and every later milestone is gated on M35. After the gate, ordered by integration risk: projects and both starter kits first (M36-M37; the Python toolchain is not installed and cucumber-js under Bun is unchecked), then the server job pipeline as a walking skeleton through the API with a scripted fake Ollama (questions/scenarios M38, red gate M39, tasks to ready for sign-off M40, sign-off and record M41), then deepening it (queue and restarts M42, worker guards M43, allow-list and packages M44, failing tasks M45, chat waits M46, pinned model M47), then the phone screens (M48-M50), then the live Mac run (M51) and the live iPhone proof (M52), which need everything before them.
 - Planning note: Shape/size check 2026-10-07 (generation): 5 criteria; real entry point the job HTTP routes. One signal PRODUCTION_FILES_GT_8 is likely (planner, worker turn, check runner, diff/hash checker, committer, record); seam check: the worker's full action set, forgiving edits and loop guards are split off to M43, and command allow-listing to M44, so this slice is the narrowest run from approved checks to ready for sign-off. FR41's log fields are in `server/src/generations/research.ts` (M19b).
 - Split at pick-up 2026-10-08 (orchestrator): 5 criteria but four signals CONCURRENCY_LIFECYCLE, PRODUCTION_FILES_GT_8, WORKER_TASKS_GT_6, MULTIPLE_OUTCOMES; M39 alone took six tasks and two invocations for one gate. Seam: plan + worker turn + ordered checks with failure feedback (M40a) | file guards, fail-first tests, commit, final run, ready for sign-off (M40b). Architecture field updated from the stale 'new component pending' to C16 per D-M36-1.

@@ -4,15 +4,17 @@
  * task M38-T3 and plugs into `proposeScenarios`.
  */
 
-import { mkdirSync, rmSync, writeFileSync } from "fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "fs";
 import { dirname, join } from "path";
 import type { OllamaChatClient } from "../generations/manager";
-import type { OllamaChatRequest } from "../ollama/client";
-import { JOB_MODEL, JOB_NUM_CTX } from "./jobModel";
+import type { OllamaChatRequest, OllamaChatResponse } from "../ollama/client";
+import { JOB_MODEL, JOB_NUM_CTX, JOB_NUM_PREDICT, MAX_TASK_TURNS, logJobCall, type JobCallLog } from "./jobModel";
 import { QUESTIONS_SCHEMA, validateQuestions, type Question } from "./jobQuestions";
 import { DEFAULT_WORKTREES_DIR, JobStore, type Job, type JobAnswer } from "./jobStore";
 import { runRedGate } from "./redGate";
 import { formatFailures, hashChecks, stepDefinitionsRequest, validateStepFiles, type StepFile } from "./stepDefinitions";
+import { PLAN_SCHEMA, validatePlan } from "./taskPlan";
+import { WORKER_ACTION_SCHEMA, applyEdit, parseWorkerAction } from "./workerTurn";
 import { createJobWorktree } from "./worktree";
 import { proposalSchema, readStepLibrary, renderFeature, renderPlainText, validateProposal, type Proposal } from "./scenarios";
 
@@ -21,6 +23,11 @@ export const MAX_PROPOSAL_ATTEMPTS = 3;
 export const MAX_REJECTIONS = 3;
 /** One attempt plus two retries (FR67). */
 export const MAX_STEP_DEFINITION_ATTEMPTS = 3;
+
+/** One planning attempt plus one re-plan (FR68). */
+export const MAX_PLAN_ATTEMPTS = 2;
+const MAX_PLAN_FILES_LISTED = 200;
+const MAX_FILE_CHARS = 8000;
 
 export type ProjectResolver = (name: string) => { folder: string; language: string } | null;
 
@@ -44,7 +51,9 @@ export class JobService {
     jobsDir: string,
     private readonly ollama: OllamaChatClient,
     private readonly resolveProject: ProjectResolver = () => null,
-    private readonly worktreesDir: string = DEFAULT_WORKTREES_DIR
+    private readonly worktreesDir: string = DEFAULT_WORKTREES_DIR,
+    /** FR41: receives one line per plan or worker model request; defaults to `logJobCall`. */
+    private readonly log: (line: JobCallLog) => void = logJobCall
   ) {
     this.store = new JobStore(jobsDir);
   }
@@ -65,6 +74,9 @@ export class JobService {
       approved_scenarios: null,
       worktree: null,
       frozen_checks: null,
+      plan: null,
+      stage: null,
+      current_task: null,
       model_calls: [],
       events: [{ at, kind: "created" }],
     };
@@ -299,10 +311,13 @@ export class JobService {
       job.updated_at = at;
       if (passed) {
         job.frozen_checks = hashChecks(worktree, language, at);
-        job.state = "queued";
+        // A frozen job starts at once. Queue ordering, run-on-my-word and restarts are M42.
+        job.state = "running";
+        job.stage = "planning";
         job.waiting_for = null;
         job.events.push({ at, kind: "checks_frozen", detail: `${job.frozen_checks.files.length} file(s)` });
         this.store.save(job);
+        await this.runJob(id);
         return;
       }
       if (attempt === MAX_STEP_DEFINITION_ATTEMPTS) {
@@ -311,6 +326,205 @@ export class JobService {
       }
       this.store.save(job);
     }
+  }
+
+  /** The work loop (FR68): plan the job into tasks, then work each task with schema-checked worker turns. */
+  private async runJob(id: string): Promise<void> {
+    const job = this.store.load(id);
+    if (!job?.worktree || !job.approved_scenarios) return;
+    const worktree = job.worktree.path;
+    const stuck = (detail: string) => {
+      const at = now();
+      job.state = "stuck";
+      job.waiting_for = null;
+      job.updated_at = at;
+      job.events.push({ at, kind: "stuck", detail });
+      this.store.save(job);
+    };
+    const plan = await this.planTasks(job, worktree, stuck);
+    if (!plan) return;
+    for (let i = 0; i < plan.tasks.length; i++) {
+      job.current_task = i;
+      job.stage = "working";
+      job.updated_at = now();
+      this.store.save(job);
+      if (!(await this.workTask(job, i, worktree, stuck))) return;
+    }
+    const at = now();
+    job.stage = "tasks_checked";
+    job.updated_at = at;
+    job.events.push({ at, kind: "tasks_checked", detail: `${plan.tasks.length} task(s)` });
+    this.store.save(job);
+  }
+
+  private async planTasks(job: Job, worktree: string, stuck: (detail: string) => void) {
+    const names = job.approved_scenarios!.proposal.scenarios.map((s) => s.name);
+    let listing = "";
+    try {
+      const proc = Bun.spawn(["git", "ls-files"], { cwd: worktree, stdout: "pipe", stderr: "ignore", stdin: "ignore" });
+      listing = (await new Response(proc.stdout).text()).split("\n").filter(Boolean).slice(0, MAX_PLAN_FILES_LISTED).join("\n");
+    } catch {
+      listing = "(the file list is not available)";
+    }
+    let reasons: string[] = [];
+    for (let attempt = 1; attempt <= MAX_PLAN_ATTEMPTS; attempt++) {
+      const parts = [
+        `The owner's request:\n${job.request}`,
+        `The approved scenarios (the feature file):\n${job.approved_scenarios!.feature}`,
+        `The files in the project:\n${listing}`,
+      ];
+      if (reasons.length > 0) {
+        parts.push(`Your previous plan was rejected for these reasons; plan again and fix every one:\n- ${reasons.join("\n- ")}`);
+      }
+      const request: OllamaChatRequest = {
+        model: JOB_MODEL,
+        messages: [
+          {
+            role: "system",
+            content:
+              "You split a coding job into tasks. Each task has a goal, 1 or 2 files to change (relative paths inside the project, " +
+              "no .., new files allowed), the command that runs its unit tests, and the names of the approved scenarios it " +
+              "delivers. Every approved scenario must be named by at least one task, using its exact name. Reply with JSON only.",
+          },
+          { role: "user", content: parts.join("\n\n") },
+        ],
+        format: PLAN_SCHEMA,
+        options: { num_ctx: JOB_NUM_CTX },
+        think: true,
+      };
+      const startedAt = Date.now();
+      let outcome: "ok" | "invalid" | "error" = "error";
+      let detail: string | undefined;
+      let accepted: { tasks: import("./taskPlan").PlannedTask[] } | null = null;
+      try {
+        const content = await this.chatLogged(request, "plan", attempt);
+        const checked = validatePlan(content, { approvedScenarioNames: names, worktreePath: worktree });
+        if (checked.ok) {
+          accepted = checked.plan;
+          outcome = "ok";
+        } else {
+          outcome = "invalid";
+          reasons = checked.reasons;
+          detail = checked.reasons.join("\n");
+        }
+      } catch (error) {
+        detail = error instanceof Error ? error.message : String(error);
+        reasons = [`The model call failed: ${detail}`];
+      }
+      const at = now();
+      job.model_calls.push({
+        at,
+        step: "plan",
+        model: JOB_MODEL,
+        duration_ms: Date.now() - startedAt,
+        outcome,
+        ...(detail === undefined ? {} : { detail }),
+      });
+      job.updated_at = at;
+      if (accepted) {
+        job.plan = { at, tasks: accepted.tasks };
+        job.events.push({ at, kind: "plan_accepted", detail: `${accepted.tasks.length} task(s)` });
+        this.store.save(job);
+        return job.plan;
+      }
+      job.events.push({ at, kind: "plan_rejected", detail: `attempt ${attempt}: ${detail}` });
+      if (attempt === MAX_PLAN_ATTEMPTS) {
+        stuck(`The plan was rejected ${MAX_PLAN_ATTEMPTS} times: ${reasons.join(" ")}`);
+        return null;
+      }
+      this.store.save(job);
+    }
+    return null;
+  }
+
+  /** Worker turns for one task. True when the task passed its check; false when the job became stuck. */
+  private async workTask(job: Job, index: number, worktree: string, stuck: (detail: string) => void): Promise<boolean> {
+    const task = job.plan!.tasks[index];
+    const label = `Task ${index + 1} ("${task.goal}")`;
+    const contents = task.files.map((f) => {
+      const full = join(worktree, f);
+      const text = existsSync(full) ? readFileSync(full, "utf-8").slice(0, MAX_FILE_CHARS) : "(new file, does not exist yet)";
+      return `--- ${f}\n${text}`;
+    });
+    const messages: OllamaChatRequest["messages"] = [
+      {
+        role: "system",
+        content:
+          "You change code in a project, one action per turn. Reply with JSON only: " +
+          '{"action":"edit","path","search","replace"} replaces the text `search` (which must appear exactly once) in one of the task\'s files ' +
+          "with `replace`; an empty `search` writes the whole file with `replace`. " +
+          '{"action":"finish","summary"} says the task is done; the checks decide whether it is.',
+      },
+      {
+        role: "user",
+        content: `Goal: ${task.goal}\nUnit tests: ${task.unit_test_command}\nScenarios: ${task.scenarios.join("; ")}\nFiles you may change: ${task.files.join(", ")}\n\n${contents.join("\n\n")}`,
+      },
+    ];
+    for (let turn = 1; turn <= MAX_TASK_TURNS; turn++) {
+      const request: OllamaChatRequest = {
+        model: JOB_MODEL,
+        messages: [...messages],
+        format: WORKER_ACTION_SCHEMA,
+        options: { num_ctx: JOB_NUM_CTX, num_predict: JOB_NUM_PREDICT },
+        think: false,
+        keep_alive: -1,
+      };
+      const startedAt = Date.now();
+      let outcome: "ok" | "invalid" | "error" = "error";
+      let detail: string | undefined;
+      let content = "";
+      let feedback = "";
+      let finished = false;
+      try {
+        content = await this.chatLogged(request, "worker", turn);
+        const parsed = parseWorkerAction(content);
+        if ("error" in parsed) {
+          outcome = "invalid";
+          detail = parsed.error;
+          feedback = parsed.error;
+        } else if (parsed.action.action === "edit") {
+          const result = applyEdit(worktree, task.files, parsed.action);
+          outcome = result.ok ? "ok" : "invalid";
+          if (!result.ok) detail = result.text;
+          feedback = result.text;
+        } else {
+          outcome = "ok";
+          finished = true;
+        }
+      } catch (error) {
+        detail = error instanceof Error ? error.message : String(error);
+        feedback = `The model call failed: ${detail}`;
+      }
+      const at = now();
+      job.model_calls.push({
+        at,
+        step: "worker",
+        model: JOB_MODEL,
+        duration_ms: Date.now() - startedAt,
+        outcome,
+        ...(detail === undefined ? {} : { detail }),
+      });
+      job.updated_at = at;
+      if (content) messages.push({ role: "assistant", content });
+      if (finished) {
+        const check = await this.checkTask(job, index);
+        if (check.ok) {
+          job.events.push({ at: now(), kind: "task_checked", detail: `task ${index + 1}` });
+          this.store.save(job);
+          return true;
+        }
+        feedback = check.output;
+      }
+      this.store.save(job);
+      messages.push({ role: "user", content: feedback });
+    }
+    stuck(`${label} did not pass its checks within ${MAX_TASK_TURNS} turns.`);
+    return false;
+  }
+
+  /** The ordered checks for a finished task. A stub until M40a-T2; the worker's summary is never success. */
+  private async checkTask(_job: Job, _taskIndex: number): Promise<{ ok: true } | { ok: false; output: string }> {
+    return { ok: true };
   }
 
   private awaitingApproval(job: Job): Job["proposals"][number] {
@@ -511,6 +725,41 @@ export class JobService {
       think: false,
     };
     return this.chat(request);
+  }
+
+  /** `chat` that also writes the FR41 log line for the request. */
+  private async chatLogged(request: OllamaChatRequest, step: JobCallLog["step"], attempt: number): Promise<string> {
+    const startedAt = Date.now();
+    let content = "";
+    let thinkingChars = 0;
+    let last: Partial<OllamaChatResponse> | undefined;
+    let outcome: JobCallLog["outcome"] = "error";
+    try {
+      for await (const chunk of this.ollama.chat(request)) {
+        if (chunk.message?.content) content += chunk.message.content;
+        if (chunk.message?.thinking) thinkingChars += chunk.message.thinking.length;
+        if (chunk.done) {
+          last = chunk;
+          break;
+        }
+      }
+      outcome = "ok";
+      return content;
+    } finally {
+      this.log({
+        step,
+        think: request.think,
+        attempt,
+        wall_ms: Date.now() - startedAt,
+        load_duration: last?.load_duration ?? null,
+        prompt_eval_count: last?.prompt_eval_count ?? null,
+        prompt_eval_duration: last?.prompt_eval_duration ?? null,
+        eval_count: last?.eval_count ?? null,
+        eval_duration: last?.eval_duration ?? null,
+        thinking_chars: thinkingChars,
+        outcome,
+      });
+    }
   }
 
   private async chat(request: OllamaChatRequest): Promise<string> {

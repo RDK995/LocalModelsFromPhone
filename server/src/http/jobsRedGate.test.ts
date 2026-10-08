@@ -43,6 +43,22 @@ async function waitFor(id: string, state: string): Promise<any> {
   }
 }
 
+/**
+ * M40a: a frozen job goes straight on to planning (unscripted replies are "{}", so it ends stuck at the plan).
+ * Wait for the checks_frozen event and for that to settle, so it cannot take the next test's scripted replies.
+ */
+async function waitForFrozen(id: string): Promise<any> {
+  const deadline = Date.now() + 240000;
+  for (;;) {
+    const job = (await (await get(`/v1/jobs/${id}`)).json()) as any;
+    const frozen = job.events.some((e: any) => e.kind === "checks_frozen");
+    if (frozen && job.state === "stuck") return job;
+    if (job.state === "stuck") throw new Error(`job stuck before the checks were frozen: ${JSON.stringify(job.events)}`);
+    if (Date.now() > deadline) throw new Error(`job stayed ${job.state}, wanted frozen checks`);
+    await Bun.sleep(50);
+  }
+}
+
 const library = (when: string) => ({ phrase: when, args: [] as string[] });
 const shout = JSON.stringify({
   feature: "Greeting",
@@ -122,12 +138,12 @@ describe("step definitions and the red gate", () => {
     folder = (await createProject(configFile, { name: "demo", language: "typescript" })).folder;
   }, 240000);
 
-  it("M39-AC2/AC4: a new Then with a false assertion passes the gate; the job is queued with hashed checks", async () => {
+  it("M39-AC2/AC4: a new Then with a false assertion passes the gate; the checks are frozen with hashes", async () => {
     const { id } = await approved(shout, [good]);
-    const job = await waitFor(id, "queued");
+    const job = await waitForFrozen(id);
     const wt = job.worktree.path;
     expect(readFileSync(join(wt, `features/job-${id}.feature`), "utf-8")).toBe(job.approved_scenarios.feature);
-    expect(job.model_calls.at(-1)).toMatchObject({ step: "step_definitions", outcome: "ok" });
+    expect(job.model_calls.filter((c: any) => c.step === "step_definitions").at(-1)).toMatchObject({ outcome: "ok" });
     expect(job.events.map((e: any) => e.kind)).toContain("checks_frozen");
     expect(job.frozen_checks.files.map((f: any) => f.path)).toEqual(
       [`features/job-${id}.feature`, "features/greet.feature", "features/steps/greet.steps.ts", "features/steps/shout.steps.ts"].sort()
@@ -141,9 +157,10 @@ describe("step definitions and the red gate", () => {
 
   it("a retry succeeds: the second request carries the first attempt's gate failure", async () => {
     const { id, from } = await approved(shout, [leavesUndefined, good]);
-    const job = await waitFor(id, "queued");
+    const job = await waitForFrozen(id);
     expect(gateEvents(job)).toContain("undefined");
-    const stepRequests = requests.slice(from);
+    // the frozen job moves on to planning; only the step-definition requests (answering a `files` schema) are counted here
+    const stepRequests = requests.slice(from).filter((r) => r.format?.properties?.files);
     expect(stepRequests.length).toBe(2);
     const second = stepRequests[1].messages[1].content as string;
     expect(second).toContain("undefined");

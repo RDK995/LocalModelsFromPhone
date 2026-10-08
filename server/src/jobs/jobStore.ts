@@ -9,11 +9,12 @@ import { join } from "path";
 import type { Question } from "./jobQuestions";
 import type { PlainStep, Proposal } from "./scenarios";
 import type { FrozenChecks } from "./stepDefinitions";
+import type { PlannedTask } from "./taskPlan";
 
 export const DEFAULT_JOBS_DIR = join(homedir(), ".phone-models", "jobs");
 export const DEFAULT_WORKTREES_DIR = join(homedir(), ".phone-models", "worktrees");
 
-export type JobState = "clarifying" | "waiting_for_you" | "checking" | "queued" | "not_agreed" | "stuck";
+export type JobState = "clarifying" | "waiting_for_you" | "checking" | "queued" | "running" | "not_agreed" | "stuck";
 
 export interface JobAnswer {
   question: number;
@@ -47,6 +48,11 @@ export interface JobProposal {
   decision: { kind: "approved" | "rejected"; at: string; note?: string } | null;
 }
 
+export interface JobPlan {
+  at: string;
+  tasks: PlannedTask[];
+}
+
 export interface Job {
   id: string;
   project: string;
@@ -62,6 +68,12 @@ export interface Job {
   worktree: { path: string; branch: string; base_commit: string } | null;
   /** sha256 of the feature and step-definition files once the red gate passed (FR67). */
   frozen_checks: FrozenChecks | null;
+  /** The task plan once accepted (FR68). */
+  plan: JobPlan | null;
+  /** Where the work loop is: "planning", "working" or "tasks_checked"; null before it starts. */
+  stage: string | null;
+  /** Index into plan.tasks of the task being worked. */
+  current_task: number | null;
   model_calls: JobModelCall[];
   events: JobEvent[];
 }
@@ -87,6 +99,9 @@ export class JobStore {
       const job = JSON.parse(readFileSync(this.file(id), "utf-8")) as Job;
       job.worktree ??= null;
       job.frozen_checks ??= null;
+      job.plan ??= null;
+      job.stage ??= null;
+      job.current_task ??= null;
       return job;
     } catch {
       return null;

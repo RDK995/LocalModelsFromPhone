@@ -1,0 +1,65 @@
+=== M40a-T1 Verification Run ===
+Date: 2026-10-08
+Task: After checks are frozen, job is planned into tasks and each task is worked by schema-checked worker turns
+
+=== Test Command ===
+cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/taskPlan.test.ts && bun test src/http/jobsPlan.test.ts && bun test src/http/jobs && bun test && bun run typecheck && cd ../mobile && bun run typecheck
+
+=== Individual Test Results ===
+
+1. src/jobs/taskPlan.test.ts:
+bun test v1.4.0 (1381054db)
+
+ 5 pass
+ 0 fail
+ 13 expect() calls
+Ran 5 tests across 1 file. [6.00ms]
+
+2. src/http/jobsPlan.test.ts:
+bun test v1.4.0 (1381054db)
+
+ 11 pass
+ 0 fail
+ 91 expect() calls
+Ran 11 tests across 1 file. [15.13s]
+
+3. src/http/jobs:
+bun test v1.4.0 (1381054db)
+
+[truncated job_model_call logs from jobsRedGate.test.ts and jobsRedGatePython.test.ts...]
+
+ 45 pass
+ 0 fail
+ 320 expect() calls
+Ran 45 tests across 6 files. [37.17s]
+
+4. Full test suite (bun test):
+bun test v1.4.0 (1381054db)
+
+[deep_research_model_call logs...]
+
+ 690 pass
+ 0 fail
+ 5531 expect() calls
+Ran 690 tests across 54 files. [85.00s]
+
+5. Server typecheck:
+$ tsc --noEmit
+(no output = success)
+
+6. Mobile typecheck:
+$ tsc --noEmit
+(no output = success)
+
+=== Summary ===
+Exit Status: 0 (all commands succeeded)
+
+Test Results:
+- taskPlan.test.ts: 5 pass, 0 fail
+- jobsPlan.test.ts: 11 pass, 0 fail
+- src/http/jobs: 45 pass, 0 fail
+- Full server test suite: 690 pass, 0 fail
+- Server typecheck: PASS
+- Mobile typecheck: PASS
+
+All tests passed successfully. No errors or failures detected.

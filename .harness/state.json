@@ -18754,10 +18754,10 @@
       "architecture": "C4, C5, C7, C16 (C16 per D-M36-1, agreed by the owner 2026-10-08; it owns the job lifecycle)",
       "requirements": [],
       "traces": "FR69 (planning call, checks cheapest first, trimmed failure output), FR68 (planning call, task shape, worker turn options), AC47 (checks cheapest first)",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "4ecb730c778d08729bb4c98341cde85cf89a4bb7 on m40a-plan-and-check-tasks",
       "as_built": null,
       "criteria": [
         {
@@ -18773,7 +18773,39 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M40a-T1",
+          "title": "plan call, re-plan once, stuck; worker turns (edit/finish); FR41 log",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "extends established JobService pipeline; oracle API tests with scripted fake Ollama"
+          },
+          "attempts": [
+            {
+              "rung": 3,
+              "tier": "Mid",
+              "result": "PASS"
+            }
+          ],
+          "evidence": ".harness/evidence/M40a-T1-verifier.log",
+          "status": "ACCEPTED"
+        },
+        {
+          "id": "M40a-T2",
+          "title": "ordered checks lint/typecheck/unit/scenarios, stop at first failure, trimmed output to next worker turn",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "fills checkTask hook; oracle API tests on real TS kit plus trimmer unit tests"
+          },
+          "attempts": [],
+          "status": "TODO"
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],

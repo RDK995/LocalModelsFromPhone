@@ -45,6 +45,22 @@ async function waitFor(id: string, state: string): Promise<any> {
   }
 }
 
+/**
+ * M40a: a frozen job goes straight on to planning (unscripted replies are "{}", so it ends stuck at the plan).
+ * Wait for the checks_frozen event and for that to settle, so it cannot take the next test's scripted replies.
+ */
+async function waitForFrozen(id: string): Promise<any> {
+  const deadline = Date.now() + 240000;
+  for (;;) {
+    const job = (await (await get(`/v1/jobs/${id}`)).json()) as any;
+    const frozen = job.events.some((e: any) => e.kind === "checks_frozen");
+    if (frozen && job.state === "stuck") return job;
+    if (job.state === "stuck") throw new Error(`job stuck before the checks were frozen: ${JSON.stringify(job.events)}`);
+    if (Date.now() > deadline) throw new Error(`job stayed ${job.state}, wanted frozen checks`);
+    await Bun.sleep(50);
+  }
+}
+
 const library = (when: string) => ({ phrase: when, args: [] as string[] });
 const name = (n: string) => ({ phrase: 'the name "{name}"', args: [n] });
 const proposal = (given: unknown, when: unknown, then: unknown) =>
@@ -127,9 +143,9 @@ describe("step definitions and the red gate (Python)", () => {
     folder = (await createProject(configFile, { name: "demo", language: "python" })).folder;
   }, 240000);
 
-  it("M39-AC2: a new Then that fails on a false assert passes the gate; the job is queued with hashed checks", async () => {
+  it("M39-AC2: a new Then that fails on a false assert passes the gate; the checks are frozen with hashes", async () => {
     const { id } = await approved(greet, [good]);
-    const job = await waitFor(id, "queued");
+    const job = await waitForFrozen(id);
     const wt = job.worktree.path;
     const paths = job.frozen_checks.files.map((f: any) => f.path);
     expect(paths).toContain(`features/job-${id}.feature`);
@@ -139,9 +155,9 @@ describe("step definitions and the red gate (Python)", () => {
 
   it("M39-AC2: an undefined step is rejected, then a good reply is accepted", async () => {
     const { id, from } = await approved(greet, [leavesUndefined, good]);
-    const job = await waitFor(id, "queued");
+    const job = await waitForFrozen(id);
     expect(gateEvents(job)).toMatch(/dry_run|undefined/);
-    expect(requests.length - from).toBe(2);
+    expect(requests.slice(from).filter((r) => r.format?.properties?.files).length).toBe(2);
     expect(existsSync(join(job.worktree.path, "features/steps/other_steps.py"))).toBe(false);
   }, 240000);
 
