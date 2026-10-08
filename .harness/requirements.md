@@ -1063,7 +1063,8 @@ All proven against the live Mac Studio and Ollama, not mocks.
   languages other than TypeScript and Python; mutation testing; driving the phone app itself as a
   test (e.g. Maestro); web search or deep research inside a job; push notifications; editing
   scenario text directly on the phone (rejecting with a note is the way to change them); adding
-  projects from the phone (other than FR64's new projects).
+  projects from the phone (other than FR64's new projects); starter kits by project shape beyond
+  FR64's plain kits (see the 2026-10-08 "Starter kits by shape, later" decision).
 
 ## Edge Cases
 
@@ -1472,6 +1473,15 @@ All proven against the live Mac Studio and Ollama, not mocks.
   commands and the job lifecycle live in a new server component that reuses the existing model
   connection, rather than inside chat. A Material architecture deviation, agreed by the owner; M36
   records it under Deviations in `.harness/architecture.md`.
+- **Starter kits by shape, later** (human, 2026-10-08, answer "Okay"): FR64 stays as agreed, with
+  one plain kit per language. Deferred, needing an amendment once real jobs show which shapes are
+  used: further kits chosen as a whole *shape* rather than per-part yes/no questions (language ×
+  front end × API × database would be 16 kits, each required to pass its own checks on creation,
+  and some combinations are incoherent, e.g. a Python front end means two languages against FR63's
+  one-language command set). Candidate shapes: Web API (TypeScript, Python); Web API + SQLite
+  database (TypeScript, Python); Web app with page + API + database (TypeScript only). Rationale
+  for having them at all: wiring a framework or database from scratch is not a small, clear change
+  and does not fit the 12-turn task limit, whereas adding to a pre-wired, tested layer does.
 - **Existing and new projects** (human, 2026-10-07): FR63–FR64. Chosen over this app's code only and
   over picked existing projects only. New projects start from a fixed starter kit (chosen over the
   model designing them).
