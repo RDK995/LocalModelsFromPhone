@@ -17924,10 +17924,10 @@
         "FR63"
       ],
       "traces": "AC45 (project refusals; TypeScript kit; taken name), FR64 (TypeScript kit and the create route)",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "fe7bf2834bedf6b75460c47754eecd9a2d8ef9a7 on m36-projects-and-ts-kit",
       "as_built": null,
       "criteria": [
         {
@@ -17955,7 +17955,82 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M36-T1",
+          "title": "Projects registry (C16) and GET /v1/projects",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new module + route + config reader following D-M25-1"
+          },
+          "attempts": [],
+          "status": "PLANNED",
+          "packet": ".harness/tasks/M36-T1.md",
+          "scope": [
+            "M36-AC1",
+            "M36-AC4"
+          ],
+          "after": []
+        },
+        {
+          "id": "M36-T2",
+          "title": "Fixed TypeScript starter kit proven by its own commands",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "template files plus the unchecked cucumber-js-under-Bun question settled by running it"
+          },
+          "attempts": [],
+          "status": "PLANNED",
+          "packet": ".harness/tasks/M36-T2.md",
+          "scope": [
+            "M36-AC2"
+          ],
+          "after": []
+        },
+        {
+          "id": "M36-T3",
+          "title": "POST /v1/projects creates a TypeScript project from the kit",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "route + filesystem/git side effects with refusal paths on settled T1/T2 interfaces"
+          },
+          "attempts": [],
+          "status": "PLANNED",
+          "packet": ".harness/tasks/M36-T3.md",
+          "scope": [
+            "M36-AC2",
+            "M36-AC3",
+            "M36-AC4"
+          ],
+          "after": [
+            "M36-T1",
+            "M36-T2"
+          ]
+        },
+        {
+          "id": "M36-T4",
+          "title": "D-M36-1 deviation entry for the owner-agreed job component",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "decision record of an owner-agreed decision, text supplied"
+          },
+          "attempts": [],
+          "status": "PLANNED",
+          "packet": ".harness/tasks/M36-T4.md",
+          "scope": [
+            "M36-AC1"
+          ],
+          "after": []
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
