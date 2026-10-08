@@ -781,61 +781,7 @@ Gated on FR62: not started until M35 is DONE and the owner's FR62(a)-(c) choices
 
 Owns: FR67. Traces to: AC46 (red gate; Then-assertion lint), FR68 (worktree and branch).
 
-### Architecture
-
-C4, C7, C16 (C16 per D-M36-1; it owns job worktrees)
-
-### As-Built
-
-`.harness/as-built/M39.md` — RECORDED: 16 of 16 files attributed; components C4, C7, C16; 5 edges; claim mismatches NONE
-
-### Acceptance Criteria
-
-- [x] **M39-AC1**: API tests with a scripted fake Ollama: approving a job creates a worktree on branch `ken-code/<job id>` from the project's current commit; a file the owner changed but did not commit in the project folder is absent from the worktree and still changed in the owner's folder.
-- [x] **M39-AC2**: API tests on a TypeScript and a Python kit project: the red gate rejects step definitions that leave a scenario undefined, pending, erroring in a `Given` or `When` step, or failing to compile, and accepts only a scenario that fails on a `Then` assertion; a strict dry run with any undefined or pending step is rejected.
-- [x] **M39-AC3**: API tests: a `Then` step definition with no assertion is rejected by the lint; the worker may write only step-definition files for the new steps (a write to any other file is rejected); after 2 failed retries the job is *stuck*, with its worktree and branch kept.
-- [x] **M39-AC4**: API tests: once the gate passes, the job record holds hashes of every `.feature` file and step-definition file of the approved scenarios.
-- [x] **M39-AC5**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
-
-### Baseline
-
-e75a71502267a37c12f8d8a07d2e1e704a47795a on m39-red-gate
-
-### Evidence
-
-- Size/shape check (2026-10-08): 5 criteria (run); real entry point = job HTTP routes (approve); one signal CONCURRENCY_LIFECYCLE (job state `checking` and worktree ownership start here); seam check: the worktree has no value apart from the gate and queue/start/restart is M42 - not split.
-- Plan: T0 archive M37 (Cheap); T1 worktree on approve (Mid); T2 red gate + TypeScript adapter (Mid); T3 Python adapter (Mid); T4 step-definition writing, 2 retries, stuck, hashes, TS API tests (Mid); T5 Python API tests (Mid). Packets under .harness/tasks/M39-T*.md.
-
-Progress (implementation phase 1, handed off at the turn ceiling - CONTINUE):
-- T0 - archive settled M37 detail        Cheap (haiku), attempt 1, PASS; orchestrator cmp of archive vs original lines 752-813 IDENTICAL, wc 1443 -> 1391; commit fa8845f
-- T1 - approve creates worktree          Mid (sonnet), attempt 3 (entry), PASS; verifier: `cd server && bun test src/http/jobs && bun test && bun run typecheck` exit 0, jobs 24 pass, full 648 pass, tsc clean; Tests Weakened NO (two packet-named updates: approve now `checking`; M38-AC4 after-snapshot taken just before approve); `.harness/evidence/M39-T1-verifier.log`; commit eade29d
-- T2 - red gate + TypeScript adapter      Mid (sonnet), attempt 3 (entry), PASS; verifier: `cd server && bun test src/jobs/redGate.test.ts && bun test && bun run typecheck` exit 0, redGate 14 pass, full 648 pass, tsc clean; `.harness/evidence/M39-T2-verifier.log`; commit a8fb52e
-- T3 - red gate Python adapter (behave)  Mid (sonnet), attempt 3 (entry), PASS; verifier: `cd server && bun test src/jobs/redGatePython.test.ts && bun test src/jobs/redGate.test.ts && bun test && bun run typecheck` exit 0, redGatePython 16 pass, redGate 14 pass, full 664 pass, tsc clean; Tests Weakened NO; `.harness/evidence/M39-T3-verifier.log`; commit 3cb077b (continuation 1)
-- T4 - step definitions + gate + hashes   Mid (sonnet), attempt 3 (entry), PASS; verifier: `cd server && bun test src/http/jobsRedGate.test.ts && bun test src/http/jobs && bun test && bun run typecheck` exit 0, jobsRedGate 5 pass, jobs 29 pass, full 669 pass, tsc clean; Tests Weakened NO (jobsWorktree.test.ts: fake model hangs after its scripted replies so `checking` stays deterministic; worktree_created event found by kind, not position); `.harness/evidence/M39-T4-verifier.log`; commit acd524a (continuation 1)
-- T5 - Python API tests (AC2)            Cheap (haiku), attempt 1: INTERRUPTED (worker hit its 40-turn runtime limit with no report). It left untracked server/src/http/jobsRedGatePython.test.ts (232 lines) and .harness/evidence/M39-T5-worker.log - unverified, uncommitted. No ladder rung spent.
-- T5 (continued, continuation 2)         attempt 1's leftover file was run by the orchestrator: it failed (`job stayed stuck, wanted waiting_for_you`, 240 s timeouts; it also held an unrequested case) and the still-running process was killed → Mid (sonnet), attempt 3, PASS — Escalated: tier Mid, reason NOT_EASILY_VERIFIED (state unanticipated by the packet needed diagnosis; the focused run takes minutes). File rewritten to the packet's four cases; verifier: `cd server && bun test src/http/jobsRedGatePython.test.ts && bun test && bun run typecheck` exit 0, focused 5 pass, full 674 pass, tsc clean; Tests Weakened NO; `.harness/evidence/M39-T5-verifier.log`; commit 8ea2cce
-- Criteria evidence: AC1 server/src/http/jobsWorktree.test.ts (T1). AC2 server/src/http/jobsRedGate.test.ts (T4, TypeScript) + server/src/http/jobsRedGatePython.test.ts (T5, Python); unit level redGate.test.ts (T2), redGatePython.test.ts (T3). AC3 jobsRedGate.test.ts (lint, write restriction, stuck after 2 retries with worktree and branch kept) + jobsRedGatePython.test.ts (no_assertion; stuck with worktree and branch kept). AC4 both API test files (frozen_checks sha256 of job feature and step files, matched against disk). AC5 see Validation.
-- Phase complete (continuation 2): all tasks T0-T5 accepted; status REVIEW.
-- Design notes for the reviewer (T4): the approved feature is written to `features/job-<job id>.feature` in the worktree; the model's reply `{files:[{path,content}]}` may only create new `.ts`/`.py` files under `features/steps/`; a failed attempt's files are deleted; `MAX_STEP_DEFINITION_ATTEMPTS = 3`; on pass `job.frozen_checks = {at, files:[{path, sha256}]}` covers every `.feature` under `features/` and every step file under `features/steps/`, state `queued`; nothing is committed in the worktree (task commits are M40's).
-- Design notes for the reviewer: worktrees live at `<worktreesDir>/<job id>`, default `~/.phone-models/worktrees`, env `PHONE_MODELS_WORKTREES_DIR`; approve -> state `checking` (new JobState) -> worktree created in the job's background chain (`bun install --frozen-lockfile` / `uv sync --frozen` inside it); unresolved project or failed `git worktree add` -> `stuck` with reason event.
-
-### Validation
-
-For the reviewer to run once: `cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test && bun run typecheck && cd ../mobile && bun test && bun run typecheck`; diff `git diff e75a71502267a37c12f8d8a07d2e1e704a47795a HEAD`. Orchestrator-side runs at tree 8ea2cce: server exit 0, 674 pass, tsc clean (`.harness/evidence/M39-T5-verifier.log`); mobile exit 0, 850 pass, tsc clean (`.harness/evidence/M39-AC5-mobile.log`).
-
-### Review
-
-Cycle 1 (2026-10-08): PASS — tier Mid, reviewer model sonnet (reason MID_ROUTED_TASK_IN_DIFF: every task in the diff routed Mid or Cheap); scope full milestone, diff e75a715..58d2069. Per criterion: M39-AC1 PASS, M39-AC2 PASS, M39-AC3 PASS, M39-AC4 PASS, M39-AC5 PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 1 OPTIONAL (recorded under Follow-ups). No report written (PASS). Reviewer re-ran server and mobile tests and typechecks: mobile 850 pass; server 674 pass on three of four full runs, the first 673 pass / 1 fail, failing test not captured: `.harness/evidence/M39-review.log`. As-built: the RECORDED artifact above was written by the implementation phase in 58d2069 against the reviewed code, so it was not regenerated.
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and current_milestone was null, so the new milestones run in order M34 ... M52. FR62 says the timing study comes first and nothing else in FR63-FR77 is built until the owner's (a)-(c) choices are recorded, so M34-M35 are the study and every later milestone is gated on M35. After the gate, ordered by integration risk: projects and both starter kits first (M36-M37; the Python toolchain is not installed and cucumber-js under Bun is unchecked), then the server job pipeline as a walking skeleton through the API with a scripted fake Ollama (questions/scenarios M38, red gate M39, tasks to ready for sign-off M40, sign-off and record M41), then deepening it (queue and restarts M42, worker guards M43, allow-list and packages M44, failing tasks M45, chat waits M46, pinned model M47), then the phone screens (M48-M50), then the live Mac run (M51) and the live iPhone proof (M52), which need everything before them.
-- Planning note: Shape/size check 2026-10-07 (generation): 5 criteria; real entry point the job HTTP routes. No operational-complexity signal counted: one outcome (the red gate) in two languages; ~4-6 production files. The rule that a later change to a frozen file fails the task (AC46's last clause) needs tasks and is proven in M40. Depends on M37's Gherkin runner choice for Python's dry-run semantics.
-- Reviewer cycle 1 OPTIONAL (not implemented): one full server run during review reported 673 pass / 1 fail, test unidentified (log tail-truncated); three reruns 674/0. Likely the toolchain-spawning M39 API tests (jobsRedGate*.test.ts, long timeouts) under load. If it recurs, capture the failing test name. Evidence `.harness/evidence/M39-review.log`.
+Detail: `.harness/archive/M39.md`
 
 ## M40a — An approved job is planned into checked tasks, and each task's work is run through lint, typecheck, unit tests and scenarios in order
 
@@ -907,7 +853,7 @@ Fix cycle 1 (2026-10-08):
 
 ## M40b — Each passing task is guarded and committed, and after the last one the job is ready for sign-off with every check in its record
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -928,6 +874,8 @@ C4, C5, C7, C16 (C16 per D-M36-1, agreed by the owner 2026-10-08; it owns the jo
 - [ ] **M40b-AC3**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
 
 ### Baseline
+
+3128708c1a8dca05cd3b57621eb519f1cae8d218 on m40b-guard-commit-signoff
 
 ### Evidence
 

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M40a",
+  "current_milestone": "M40b",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -18953,10 +18953,10 @@
         "FR69"
       ],
       "traces": "AC46 (a change to a frozen feature or step file fails the task), AC47 (edits outside the list, to a protected test, or newly skipping a test rejected and not committed), FR67 (new unit tests fail first and are protected), FR76 (check commands in the record)",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "3128708c1a8dca05cd3b57621eb519f1cae8d218 on m40b-guard-commit-signoff",
       "as_built": null,
       "criteria": [
         {
