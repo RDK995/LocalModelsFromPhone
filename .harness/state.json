@@ -17757,10 +17757,10 @@
         "FR62"
       ],
       "traces": "AC44",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "e51acaa0cec0d5d7a06a1bb1460a221be88bd339 on m35-timing-study-run",
       "as_built": null,
       "criteria": [
         {
@@ -17788,7 +17788,27 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M35-T1",
+          "title": "Study driver: pull two new models, run six candidates in background",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "no source change; operates on the owner's live Ollama (idle gate, restore, pulls)"
+          },
+          "attempts": [],
+          "status": "IN_PROGRESS",
+          "packet": ".harness/tasks/M35-T1.md",
+          "scope": [
+            "M35-AC1",
+            "M35-AC2"
+          ],
+          "artifact": ".harness/tasks/M35-T1.md",
+          "after": []
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
