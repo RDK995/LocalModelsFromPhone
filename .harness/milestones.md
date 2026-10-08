@@ -769,57 +769,7 @@ Gated on FR62: not started until M35 is DONE and the owner's FR62(a)-(c) choices
 
 Owns: FR66. Traces to: AC46 (questions, scenario rendering, library steps, third rejection), FR65 (asking for a job; jobs kept on the Mac), FR76 (request, questions and answers, scenarios in the record).
 
-### Architecture
-
-C4, C5, C7, C16 (C16 per D-M36-1, agreed by the owner 2026-10-08; it owns the job lifecycle)
-
-### As-Built
-
-`.harness/as-built/M38.md` — RECORDED: 11 of 11 files attributed; components C4, C16; 2 edges; claim mismatches 2 (C5 and C7 named in Architecture but unchanged in the diff; C16 calls the C7 Ollama client)
-
-### Acceptance Criteria
-
-- [x] **M38-AC1**: API tests with a scripted fake Ollama: asking for a job on a `ready` project creates it in state *clarifying*; questions are accepted only as schema-valid JSON with at most 3 questions, each with 2-4 options and exactly one marked suggested - a reply with more than 3 questions, or a malformed question, is rejected and not shown; while questions wait the job is *waiting for you*, and an answer by option or by typed text is recorded in the job's record. A job on a refused or unknown project is refused with the reason.
-- [x] **M38-AC2**: API tests: the scenario proposal is accepted only through the JSON schema (feature; 1-3 scenarios with name, given, when, then, optional examples table); the server renders a `.feature` file that the project's own Gherkin parser accepts and a plain-text view; step phrases from the project's step library are offered as allowed values in the schema sent to the model, and a phrase not in the library is returned marked "new".
-- [x] **M38-AC3**: API tests: rejecting a proposal with a note sends the note in the next proposal call; after the third rejected proposal the job is *not agreed*; approving moves the job past approval with the approved scenarios recorded.
-- [x] **M38-AC4**: API tests: from asking until approval the project's folder is unchanged (same `git rev-parse HEAD`, same `git status --porcelain`, no new branch or worktree).
-- [x] **M38-AC5**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
-
-### Baseline
-
-56c556408c7f86562a57d5073f2038aff6f5fd54 on m38-job-questions-and-checks
-
-### Evidence
-
-Progress (implementation phase 1, handed off at the turn ceiling — CONTINUE):
-- T0 — archive settled M36 detail       Cheap (haiku), attempt 1, PASS; orchestrator byte-diff of archive vs original section IDENTICAL; commit 454097c
-- T1 — scenarios.ts (step library, proposal schema with library enum, validateProposal, renderFeature, renderPlainText)
-                                         Mid (sonnet), attempt 3 (entry), PASS; verifier: `cd server && bun test src/jobs/scenarios.test.ts && bun run typecheck` exit 0, 25 pass; rendered features parsed by the kit project's own @cucumber/gherkin; `.harness/evidence/M38-T1-verifier.log`; commit 4273022
-- T2 — job record on the Mac + questions + answers + routes (POST/GET /v1/jobs, GET /v1/jobs/:id, POST /v1/jobs/:id/answers)
-                                         Mid (sonnet), attempt 3 (entry), PASS; verifier: `cd server && bun test src/http/jobs.test.ts && bun test && bun run typecheck` exit 0, jobs 10 pass (3 repeat runs stable), full suite 620 pass, tsc clean; `.harness/evidence/M38-T2-verifier.log`; commit after 4273022
-- T3 — scenario proposals, approve -> queued, reject with note, 3rd rejection -> not_agreed, project folder untouched
-                                         Mid (sonnet), attempt 3 (entry), PASS; verifier: `cd server && bun test src/http/jobs && bun test && bun run typecheck` exit 0, jobs 19 pass (3 runs stable), full 629 pass, tsc clean; Tests Weakened NO (T2 test "stays in clarifying when the model asks nothing" became "goes straight to proposing when the model asks nothing", required by the packet's design: the proposal step fills T2's no-op hook); `.harness/evidence/M38-T3-verifier.log`; commit 69e32d4
-- Per criterion: AC1 server/src/http/jobs.test.ts (T2). AC2 server/src/http/jobsProposals.test.ts AC2 tests + server/src/jobs/scenarios.test.ts. AC3 and AC4 jobsProposals.test.ts AC3/AC4 tests. AC5 `.harness/evidence/M38-AC5-validation.log` at 69e32d4: server 629 pass 0 fail, mobile 850 pass 0 fail, both typechecks clean.
-- Design notes for the reviewer (T3): `JobService` takes an optional third constructor argument `resolveProject` (project folder and language by name), supplied by jobRoutes.ts from the projects config, because proposing happens after create and the job record does not store the folder; if a project is removed from the config after create, the job goes `stuck` when it reaches proposing. Model-call loop shared as `chat()` by questions and proposals.
-- Size/shape check (2026-10-08): 5 criteria (run); real entry point = job HTTP routes; one signal CONCURRENCY_LIFECYCLE, seam check already in the outcome (queue/start/restart are M42). Not split.
-- Design notes for the reviewer: job states as API strings `clarifying`, `waiting_for_you` (+ `waiting_for`: answers|approval), `queued` (after approval; nothing starts it until M42), `not_agreed`, `stuck` (3 invalid model replies in a row). Packet T2 named `server/src/server.ts`; the createServer file is `server/src/http/server.ts`, which is what was changed (wiring only).
-
-### Validation
-
-For the reviewer to run once: `cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test && bun run typecheck && cd ../mobile && bun test && bun run typecheck`; diff `git diff 56c556408c7f86562a57d5073f2038aff6f5fd54 HEAD`. Orchestrator-side run at 69e32d4 exit 0 (`.harness/evidence/M38-AC5-validation.log`).
-
-### Review
-
-Cycle 1 (2026-10-08): PASS — tier Mid, reviewer model sonnet (reason MID_ROUTED_TASK_IN_DIFF: every task in the diff routed Mid or Cheap); scope full milestone, diff 56c5564..7886fdc. Per criterion: M38-AC1 PASS, M38-AC2 PASS, M38-AC3 PASS, M38-AC4 PASS, M38-AC5 PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. No report written (PASS). Reviewer re-ran server and mobile tests and typechecks, exit 0: `.harness/evidence/M38-review.log`. As-built: the RECORDED artifact above was written by the implementation phase against the same code; the only commit after it touched `.harness/` state alone, so it was not regenerated.
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and current_milestone was null, so the new milestones run in order M34 ... M52. FR62 says the timing study comes first and nothing else in FR63-FR77 is built until the owner's (a)-(c) choices are recorded, so M34-M35 are the study and every later milestone is gated on M35. After the gate, ordered by integration risk: projects and both starter kits first (M36-M37; the Python toolchain is not installed and cucumber-js under Bun is unchecked), then the server job pipeline as a walking skeleton through the API with a scripted fake Ollama (questions/scenarios M38, red gate M39, tasks to ready for sign-off M40, sign-off and record M41), then deepening it (queue and restarts M42, worker guards M43, allow-list and packages M44, failing tasks M45, chat waits M46, pinned model M47), then the phone screens (M48-M50), then the live Mac run (M51) and the live iPhone proof (M52), which need everything before them.
-- Planning note: Shape/size check 2026-10-07 (generation): 5 criteria; real entry point the job HTTP routes. One signal CONCURRENCY_LIFECYCLE, seam check in the outcome. Reconnaissance: deep research (`server/src/generations/research.ts`) is the precedent for code owning the sequence with schema-checked model decisions via `format`; the fake-Ollama test pattern lives in `server/src/http/*.test.ts`. The job model is the one recorded in M35's Decisions.
+Detail: `.harness/archive/M38.md`
 
 ## M39 — After approval, a job's checks are proven to fail for the right reason and are then locked
 
@@ -887,29 +837,26 @@ Cycle 1 (2026-10-08): PASS — tier Mid, reviewer model sonnet (reason MID_ROUTE
 - Planning note: Shape/size check 2026-10-07 (generation): 5 criteria; real entry point the job HTTP routes. No operational-complexity signal counted: one outcome (the red gate) in two languages; ~4-6 production files. The rule that a later change to a frozen file fails the task (AC46's last clause) needs tasks and is proven in M40. Depends on M37's Gherkin runner choice for Python's dry-run semantics.
 - Reviewer cycle 1 OPTIONAL (not implemented): one full server run during review reported 673 pass / 1 fail, test unidentified (log tail-truncated); three reruns 674/0. Likely the toolchain-spawning M39 API tests (jobsRedGate*.test.ts, long timeouts) under load. If it recurs, capture the failing test name. Evidence `.harness/evidence/M39-review.log`.
 
-## M40 — An approved job runs its tasks through scripted checks, committing each one, until it is ready for sign-off
+## M40a — An approved job is planned into checked tasks, and each task's work is run through lint, typecheck, unit tests and scenarios in order
 
 Status: TODO
 
 ### Outcome
 
-Gated on FR62: not started until M35 is DONE and the owner's FR62(a)-(c) choices (queue mode; job model and num_ctx; turn, wall-clock, attempt caps and job time budget) are recorded in Decisions of .harness/requirements.md. The walking skeleton of the work: a planning call (thinking allowed, schema-checked) splits the job into tasks, each naming its goal, the files it may change (at most 2, inside the project), its unit test command and the scenarios it serves; code rejects a plan that leaves an approved scenario uncovered, names files outside the project or exceeds 2 files per task, and re-plans once before the job is *stuck*. Worker turns run with `think: false`, a `num_predict` cap, the job model's fixed `num_ctx` and `keep_alive: -1`, each logged with FR41's fields, and return one schema-checked action (at least edit and finish here; the full set and its guards are M43). After the worker finishes a task the server runs, stopping at the first failure: lint, typecheck, the task's unit tests, the task's scenarios; checks that only the task's allowed files changed and that no frozen or protected file changed, was deleted or was newly skipped; commits a passing task on the job branch; and sends trimmed failure output back to the model. New unit tests must fail before the change and are protected once they do. After the last task the full unit suite and every scenario run once more and the job is *ready for sign-off*. Every command, exit status and trimmed output is kept in the job's record; the model's own claim of success is never used.
+Split from M40 on 2026-10-08 when picked up, before any work: original criteria M40-AC1 and M40-AC2 are M40a-AC1 and M40a-AC2 here, M40-AC3, M40-AC4 and M40-AC5 are M40b-AC1, M40b-AC2 and M40b-AC3 (5 of 5 conserved, wording unchanged), triggered by operational-complexity signals CONCURRENCY_LIFECYCLE (new job states for planning and running tasks), PRODUCTION_FILES_GT_8, WORKER_TASKS_GT_6 and MULTIPLE_OUTCOMES (planning-and-checking a task is demonstrable apart from guarding, committing and reaching sign-off). Gated on FR62: not started until M35 is DONE and the owner's FR62(a)-(c) choices (queue mode; job model and num_ctx; turn, wall-clock, attempt caps and job time budget) are recorded in Decisions of .harness/requirements.md. The first half of the work loop: a planning call (thinking allowed, schema-checked) splits the job into tasks, each naming its goal, the files it may change (at most 2, inside the project), its unit test command and the scenarios it serves; code rejects a plan that leaves an approved scenario uncovered, names files outside the project or exceeds 2 files per task, and re-plans once before the job is *stuck*. Worker turns run with `think: false`, a `num_predict` cap, the job model's fixed `num_ctx` and `keep_alive: -1`, each logged with FR41's fields, and return one schema-checked action (at least edit and finish here; the full set and its guards are M43). After the worker finishes a task the server runs, stopping at the first failure: lint, typecheck, the task's unit tests, the task's scenarios; and sends trimmed failure output back to the model. The model's own claim of success is never used. File guards, fail-first unit tests, committing, the final run and *ready for sign-off* are M40b; the repository-wide test criterion is M40b-AC3, and the reviewer's broad validation still runs on this part.
 
-Owns: FR69. Traces to: AC46 (a change to a frozen feature or step file fails the task), AC47 (edits outside the list, to a protected test, or newly skipping a test rejected and not committed; checks cheapest first), FR68 (planning call, task shape, worker turn options), FR67 (new unit tests fail first and are protected), FR76 (check commands in the record).
+Traces to: FR69 (planning call, checks cheapest first, trimmed failure output), FR68 (planning call, task shape, worker turn options), AC47 (checks cheapest first) (FR69 is owned by M40b).
 
 ### Architecture
 
-C4, C5, C7; new job/project component pending owner agreement (see Follow-ups)
+C4, C5, C7, C16 (C16 per D-M36-1, agreed by the owner 2026-10-08; it owns the job lifecycle)
 
 ### As-Built
 
 ### Acceptance Criteria
 
-- [ ] **M40-AC1**: API tests with a scripted fake Ollama: the plan is accepted only as schema-valid JSON whose tasks each name a goal, at most 2 files inside the project, a unit test command and the scenarios served; a plan leaving an approved scenario uncovered, naming a file outside the project, or with more than 2 files in a task is rejected and re-planned once, and a second bad plan leaves the job *stuck*. Every worker call carries `think: false`, a `num_predict` cap, the configured `num_ctx` and `keep_alive: -1`, and is logged with FR41's fields.
-- [ ] **M40-AC2**: API tests: after a task the server runs lint, typecheck, the task's unit tests and the task's scenarios in that order and stops at the first failure (later checks are not run); the trimmed failure output (the failing assertion plus stack frames in the task's files) is what the next worker call receives; a worker reply claiming success while a check fails does not commit the task.
-- [ ] **M40-AC3**: API tests: a task that changes a file outside its list, changes or deletes a frozen `.feature` or step-definition file (hash mismatch) or a protected unit test, or newly skips a test is rejected and not committed; a new unit test that passes before the change is rejected, and one that fails first is protected thereafter; a passing task is one commit on `ken-code/<job id>`.
-- [ ] **M40-AC4**: API test: after the last task the full unit suite and every scenario run once more and pass, the job is *ready for sign-off*, and its record holds every command run with its exit status and trimmed output.
-- [ ] **M40-AC5**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
+- [ ] **M40a-AC1**: API tests with a scripted fake Ollama: the plan is accepted only as schema-valid JSON whose tasks each name a goal, at most 2 files inside the project, a unit test command and the scenarios served; a plan leaving an approved scenario uncovered, naming a file outside the project, or with more than 2 files in a task is rejected and re-planned once, and a second bad plan leaves the job *stuck*. Every worker call carries `think: false`, a `num_predict` cap, the configured `num_ctx` and `keep_alive: -1`, and is logged with FR41's fields.
+- [ ] **M40a-AC2**: API tests: after a task the server runs lint, typecheck, the task's unit tests and the task's scenarios in that order and stops at the first failure (later checks are not run); the trimmed failure output (the failing assertion plus stack frames in the task's files) is what the next worker call receives; a worker reply claiming success while a check fails does not commit the task.
 
 ### Baseline
 
@@ -927,6 +874,45 @@ C4, C5, C7; new job/project component pending owner agreement (see Follow-ups)
 
 - Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and current_milestone was null, so the new milestones run in order M34 ... M52. FR62 says the timing study comes first and nothing else in FR63-FR77 is built until the owner's (a)-(c) choices are recorded, so M34-M35 are the study and every later milestone is gated on M35. After the gate, ordered by integration risk: projects and both starter kits first (M36-M37; the Python toolchain is not installed and cucumber-js under Bun is unchecked), then the server job pipeline as a walking skeleton through the API with a scripted fake Ollama (questions/scenarios M38, red gate M39, tasks to ready for sign-off M40, sign-off and record M41), then deepening it (queue and restarts M42, worker guards M43, allow-list and packages M44, failing tasks M45, chat waits M46, pinned model M47), then the phone screens (M48-M50), then the live Mac run (M51) and the live iPhone proof (M52), which need everything before them.
 - Planning note: Shape/size check 2026-10-07 (generation): 5 criteria; real entry point the job HTTP routes. One signal PRODUCTION_FILES_GT_8 is likely (planner, worker turn, check runner, diff/hash checker, committer, record); seam check: the worker's full action set, forgiving edits and loop guards are split off to M43, and command allow-listing to M44, so this slice is the narrowest run from approved checks to ready for sign-off. FR41's log fields are in `server/src/generations/research.ts` (M19b).
+- Split at pick-up 2026-10-08 (orchestrator): 5 criteria but four signals CONCURRENCY_LIFECYCLE, PRODUCTION_FILES_GT_8, WORKER_TASKS_GT_6, MULTIPLE_OUTCOMES; M39 alone took six tasks and two invocations for one gate. Seam: plan + worker turn + ordered checks with failure feedback (M40a) | file guards, fail-first tests, commit, final run, ready for sign-off (M40b). Architecture field updated from the stale 'new component pending' to C16 per D-M36-1.
+
+## M40b — Each passing task is guarded and committed, and after the last one the job is ready for sign-off with every check in its record
+
+Status: TODO
+
+### Outcome
+
+Second part of the M40 split (see M40a). Gated on FR62: not started until M35 is DONE and the owner's FR62(a)-(c) choices (queue mode; job model and num_ctx; turn, wall-clock, attempt caps and job time budget) are recorded in Decisions of .harness/requirements.md. After a task's checks pass the server checks that only the task's allowed files changed and that no frozen or protected file changed, was deleted or was newly skipped; new unit tests must fail before the change and are protected once they do; a passing task is committed on the job branch `ken-code/<job id>`. After the last task the full unit suite and every scenario run once more and the job is *ready for sign-off*. Every command, exit status and trimmed output is kept in the job's record; the model's own claim of success is never used.
+
+Owns: FR69. Traces to: AC46 (a change to a frozen feature or step file fails the task), AC47 (edits outside the list, to a protected test, or newly skipping a test rejected and not committed), FR67 (new unit tests fail first and are protected), FR76 (check commands in the record).
+
+### Architecture
+
+C4, C5, C7, C16 (C16 per D-M36-1, agreed by the owner 2026-10-08; it owns the job lifecycle)
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M40b-AC1**: API tests: a task that changes a file outside its list, changes or deletes a frozen `.feature` or step-definition file (hash mismatch) or a protected unit test, or newly skips a test is rejected and not committed; a new unit test that passes before the change is rejected, and one that fails first is protected thereafter; a passing task is one commit on `ken-code/<job id>`.
+- [ ] **M40b-AC2**: API test: after the last task the full unit suite and every scenario run once more and pass, the job is *ready for sign-off*, and its record holds every command run with its exit status and trimmed output.
+- [ ] **M40b-AC3**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Second part of the M40 split 2026-10-08 (see M40a). One signal CONCURRENCY_LIFECYCLE (the job reaches ready for sign-off); seam check: sign-off actions are M41, so this part ends at ready for sign-off - not split further.
 
 ## M41 — At sign-off the owner can approve, send back with a note, or throw away a job, and every job keeps a full record
 
