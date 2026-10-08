@@ -1,0 +1,291 @@
+import { describe, it, expect, beforeAll, afterAll } from "bun:test";
+import { mkdtempSync, rmSync, writeFileSync, cpSync, mkdirSync } from "fs";
+import { tmpdir } from "os";
+import { join } from "path";
+import { createProject } from "./createProject";
+import {
+  readStepLibrary,
+  proposalSchema,
+  validateProposal,
+  renderFeature,
+  renderPlainText,
+  type Proposal,
+} from "./scenarios";
+
+const KIT_LIBRARY = ["the name {string}", "I greet them", "the greeting is {string}"];
+const PY_LIBRARY = ['the name "{name}"', "I greet them", 'the greeting is "{expected}"'];
+
+const dirs: string[] = [];
+let tsProject = "";
+let parse: (text: string) => unknown;
+
+beforeAll(async () => {
+  const root = mkdtempSync(join(tmpdir(), "scenarios-"));
+  dirs.push(root);
+  const configFile = join(root, "projects.json");
+  writeFileSync(configFile, JSON.stringify({ projects_root: join(root, "projects"), projects: [] }));
+  const created = await createProject(configFile, { name: "demo", language: "typescript" });
+  tsProject = created.folder;
+  const nm = join(tsProject, "node_modules", "@cucumber");
+  const gherkin = await import(join(nm, "gherkin"));
+  const messages = await import(join(nm, "messages"));
+  parse = (text) => new gherkin.Parser(new gherkin.AstBuilder(messages.IdGenerator.uuid()), new gherkin.GherkinClassicTokenMatcher()).parse(text);
+}, 240_000);
+
+afterAll(() => {
+  for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true });
+});
+
+const lib = KIT_LIBRARY;
+const simple = (): Proposal => ({
+  feature: "Greeting",
+  scenarios: [
+    {
+      name: "Greet Ann",
+      given: [{ phrase: "the name {string}", args: ["Ann"] }],
+      when: [{ phrase: "I greet them", args: [] }],
+      then: [{ phrase: "the greeting is {string}", args: ["Hello, Ann!"] }],
+    },
+  ],
+});
+const raw = (): any => JSON.parse(JSON.stringify(simple()));
+
+describe("readStepLibrary", () => {
+  it("returns exactly the three phrases of the TypeScript kit", async () => {
+    expect(await readStepLibrary(tsProject, "typescript")).toEqual(KIT_LIBRARY);
+  });
+
+  it("reads a Python kit copy, including @step and de-duplication", async () => {
+    const d = mkdtempSync(join(tmpdir(), "scenarios-py-"));
+    dirs.push(d);
+    cpSync(join(import.meta.dir, "..", "..", "..", "kits", "python"), d, { recursive: true });
+    expect(await readStepLibrary(d, "python")).toEqual(PY_LIBRARY);
+    mkdirSync(join(d, "features", "steps", "more"), { recursive: true });
+    writeFileSync(
+      join(d, "features", "steps", "more", "extra.py"),
+      '@step("anything goes")\ndef a(c): pass\n\n@given(\'I greet them\')\ndef b(c): pass\n'
+    );
+    expect(await readStepLibrary(d, "python")).toEqual([...PY_LIBRARY, "anything goes"]);
+  });
+
+  it("returns an empty library when there is no steps folder", async () => {
+    const d = mkdtempSync(join(tmpdir(), "scenarios-empty-"));
+    dirs.push(d);
+    expect(await readStepLibrary(d, "typescript")).toEqual([]);
+  });
+});
+
+describe("proposalSchema", () => {
+  it("lists the library phrases as an enum and bounds scenarios and steps", () => {
+    const s = JSON.stringify(proposalSchema(lib));
+    expect(s).toContain(JSON.stringify({ type: "string", enum: lib }));
+    const schema = proposalSchema(lib) as any;
+    const sc = schema.properties.scenarios;
+    expect(sc.minItems).toBe(1);
+    expect(sc.maxItems).toBe(3);
+    expect(sc.items.properties.given.minItems).toBe(1);
+    expect(sc.items.properties.when.minItems).toBe(1);
+    expect(sc.items.properties.then.minItems).toBe(1);
+    expect(sc.items.required).toEqual(["name", "given", "when", "then"]);
+    expect(sc.items.properties.given.items.anyOf).toHaveLength(2);
+  });
+
+  it("omits the library branch when the library is empty", () => {
+    const schema = proposalSchema([]) as any;
+    const step = schema.properties.scenarios.items.properties.given.items;
+    expect(step.anyOf).toBeUndefined();
+    expect(Object.keys(step.properties)).toEqual(["new_step"]);
+    expect(JSON.stringify(schema)).not.toContain("enum");
+  });
+});
+
+describe("validateProposal", () => {
+  it("accepts a good proposal, with new steps and examples", () => {
+    expect(validateProposal(simple(), lib)).toEqual(simple());
+    const p = raw();
+    p.scenarios[0].given.push({ new_step: "a thing happens" });
+    p.scenarios[0].examples = { header: ["a", "b"], rows: [["1", "2"], ["3", "4"]] };
+    expect(validateProposal(p, lib)).toEqual(p);
+  });
+
+  it("rejects non-objects without throwing", () => {
+    for (const v of [null, undefined, 5, "x", [], { feature: "f" }, { feature: "f", scenarios: "no" }]) {
+      expect(validateProposal(v, lib)).toBeNull();
+    }
+  });
+
+  it("rejects 0 or more than 3 scenarios", () => {
+    const p = raw();
+    p.scenarios = [];
+    expect(validateProposal(p, lib)).toBeNull();
+    p.scenarios = [raw().scenarios[0], raw().scenarios[0], raw().scenarios[0], raw().scenarios[0]];
+    expect(validateProposal(p, lib)).toBeNull();
+    p.scenarios.pop();
+    expect(validateProposal(p, lib)).not.toBeNull();
+  });
+
+  it("rejects empty feature and empty scenario name", () => {
+    const a = raw();
+    a.feature = "  ";
+    expect(validateProposal(a, lib)).toBeNull();
+    const b = raw();
+    b.scenarios[0].name = "";
+    expect(validateProposal(b, lib)).toBeNull();
+  });
+
+  it("rejects a missing or empty given, when or then", () => {
+    for (const k of ["given", "when", "then"]) {
+      const missing = raw();
+      delete missing.scenarios[0][k];
+      expect(validateProposal(missing, lib)).toBeNull();
+      const empty = raw();
+      empty.scenarios[0][k] = [];
+      expect(validateProposal(empty, lib)).toBeNull();
+    }
+  });
+
+  it("rejects a phrase that is not in the library", () => {
+    const p = raw();
+    p.scenarios[0].when[0] = { phrase: "I shout", args: [] };
+    expect(validateProposal(p, lib)).toBeNull();
+  });
+
+  it("rejects an args count that differs from the placeholder count", () => {
+    const tooFew = raw();
+    tooFew.scenarios[0].given[0].args = [];
+    expect(validateProposal(tooFew, lib)).toBeNull();
+    const tooMany = raw();
+    tooMany.scenarios[0].when[0].args = ["x"];
+    expect(validateProposal(tooMany, lib)).toBeNull();
+    const notStrings = raw();
+    notStrings.scenarios[0].given[0].args = [3];
+    expect(validateProposal(notStrings, lib)).toBeNull();
+  });
+
+  it("counts typed placeholders like {int}", () => {
+    const l = ["I add {int} and {float}"];
+    const good: any = { feature: "f", scenarios: [{ name: "n", given: [{ new_step: "g" }], when: [{ phrase: l[0], args: ["1", "2.5"] }], then: [{ new_step: "t" }] }] };
+    expect(validateProposal(good, l)).not.toBeNull();
+    good.scenarios[0].when[0].args = ["1"];
+    expect(validateProposal(good, l)).toBeNull();
+  });
+
+  it("rejects an examples table whose rows differ in length from the header", () => {
+    const p = raw();
+    p.scenarios[0].examples = { header: ["a", "b"], rows: [["1"]] };
+    expect(validateProposal(p, lib)).toBeNull();
+    p.scenarios[0].examples = { header: ["a"], rows: [["1", "2"]] };
+    expect(validateProposal(p, lib)).toBeNull();
+  });
+
+  it("rejects an empty new_step and a step with neither shape", () => {
+    const a = raw();
+    a.scenarios[0].given = [{ new_step: " " }];
+    expect(validateProposal(a, lib)).toBeNull();
+    const b = raw();
+    b.scenarios[0].given = [{ foo: "bar" }];
+    expect(validateProposal(b, lib)).toBeNull();
+  });
+});
+
+describe("renderFeature", () => {
+  it("renders the library step text with quoted string args", () => {
+    expect(renderFeature(simple())).toBe(
+      [
+        "Feature: Greeting",
+        "",
+        "  Scenario: Greet Ann",
+        '    Given the name "Ann"',
+        "    When I greet them",
+        '    Then the greeting is "Hello, Ann!"',
+        "",
+      ].join("\n")
+    );
+  });
+
+  it("escapes quotes and backslashes in string args, leaves other args bare", () => {
+    const p = simple();
+    p.scenarios[0].given = [{ phrase: "the name {string}", args: ['say "hi" \\ there'] }];
+    expect(renderFeature(p)).toContain('Given the name "say \\"hi\\" \\\\ there"');
+    const q: Proposal = {
+      feature: "F",
+      scenarios: [{ name: "n", given: [{ phrase: "add {int} to {word}", args: ["5", "box"] }], when: [{ new_step: "x" }], then: [{ new_step: "y" }] }],
+    };
+    expect(renderFeature(q)).toContain("Given add 5 to box");
+  });
+
+  it("uses And for later steps and Scenario Outline with an Examples table", () => {
+    const p = simple();
+    p.scenarios[0].given.push({ new_step: "something else" }, { new_step: "a third thing" });
+    p.scenarios[0].examples = { header: ["name", "greeting"], rows: [["Ann", "Hello, Ann!"], ["Bo|b", "Hi"]] };
+    const text = renderFeature(p);
+    expect(text).toContain("Scenario Outline: Greet Ann");
+    expect(text).toContain("    And something else\n    And a third thing\n");
+    expect(text).toContain("    Examples:\n      | name | greeting |\n      | Ann | Hello, Ann! |\n      | Bo\\|b | Hi |");
+  });
+
+  it("neutralises newlines and leading markers in free text", () => {
+    const p = simple();
+    p.feature = "# Feature\n@tag";
+    p.scenarios[0].name = "Evil\nGiven injected\n  Scenario: two";
+    p.scenarios[0].given.push({ new_step: "| table\nThen sneaky" });
+    const text = renderFeature(p);
+    expect(text).toContain("Feature: Feature @tag");
+    expect(text).toContain("Scenario: Evil Given injected Scenario: two");
+    expect(text).toContain("And table Then sneaky");
+    expect(text.split("\n").filter((l) => /^\s*Scenario/.test(l))).toHaveLength(1);
+  });
+
+  describe("is parsed without errors by @cucumber/gherkin", () => {
+    const outline = (): Proposal => {
+      const p = simple();
+      p.scenarios[0].examples = { header: ["name", "g"], rows: [["Ann", 'a "q" b'], ["Bo|b", "back\\slash"]] };
+      return p;
+    };
+    const multi = (): Proposal => {
+      const p = simple();
+      p.scenarios[0].given.push({ phrase: "the name {string}", args: ["Cy"] }, { new_step: "a new thing" });
+      p.scenarios.push({ ...raw().scenarios[0], name: "Second" });
+      return p;
+    };
+    const quotes = (): Proposal => {
+      const p = simple();
+      p.scenarios[0].given = [{ phrase: "the name {string}", args: ['"""\\"x"\n# not a comment'] }];
+      return p;
+    };
+    const injected = (): Proposal => {
+      const p = simple();
+      p.feature = "Feat\n  Scenario: sneaky";
+      p.scenarios[0].name = "Name\n    Given injected\n@tag\n| a |";
+      p.scenarios[0].then.push({ new_step: "#hash\n@at" });
+      return p;
+    };
+    for (const [label, make] of [["simple", simple], ["outline", outline], ["multiple givens", multi], ["quotes", quotes], ["newline in name", injected]] as const) {
+      it(label, () => {
+        const text = renderFeature(make());
+        expect(() => parse(text)).not.toThrow();
+        const doc = parse(text) as any;
+        expect(doc.feature.children.length).toBe(make().scenarios.length);
+      });
+    }
+  });
+});
+
+describe("renderPlainText", () => {
+  it("marks steps from new_step as new and lists every step", () => {
+    const p = simple();
+    p.scenarios[0].then.push({ new_step: "an email is sent" });
+    p.scenarios[0].examples = { header: ["a"], rows: [["1"]] };
+    const { text, steps } = renderPlainText(p);
+    expect(steps).toEqual([
+      { keyword: "Given", text: 'the name "Ann"', new: false },
+      { keyword: "When", text: "I greet them", new: false },
+      { keyword: "Then", text: 'the greeting is "Hello, Ann!"', new: false },
+      { keyword: "And", text: "an email is sent", new: true },
+    ]);
+    expect(text).toContain("Scenario Outline: Greet Ann");
+    expect(text).toContain("  And an email is sent (new)");
+    expect(text).not.toContain('"Ann" (new)');
+    expect(text).toContain("| a |");
+  });
+});
