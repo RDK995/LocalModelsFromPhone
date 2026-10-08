@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M35",
+  "current_milestone": "M36",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -17757,43 +17757,50 @@
         "FR62"
       ],
       "traces": "AC44",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "e51acaa0cec0d5d7a06a1bb1460a221be88bd339 on m35-timing-study-run",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M35.md",
+        "result": "RECORDED - 1 of 1 files attributed; components C9; 0 edges; 1 claim mismatch (C11 claimed but not in M35 change set; the study script calling C11 was M34)"
+      },
       "criteria": [
         {
           "id": "M35-AC1",
           "text": "The two new models are pulled once on the Mac with their exact Ollama library tags recorded in Evidence (the owner's 2026-10-07 approval quoted); the Ollama version used for the study (`ollama --version`) is recorded in the report and Evidence, for FR77's pin.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "driver.log pulls qwen3.6:35b-a3b and qwen3-coder-next:latest rc=0, failed pulls none; ollama 0.32.14 in preflight.txt and report line 3; approval quoted in milestones Evidence"
+            "driver.log pulls qwen3.6:35b-a3b and qwen3-coder-next:latest rc=0, failed pulls none; ollama 0.32.14 in preflight.txt and report line 3; approval quoted in milestones Evidence",
+            "Review cycle 1 (sonnet): PASS; reviewer re-ran server bun test 550 pass + typecheck exit 0; .harness/evidence/M35-review.log"
           ]
         },
         {
           "id": "M35-AC2",
           "text": "M34's command has run measurements (1)-(5) for every candidate that loads on this Mac, on the default engine with `think: false` unless stated, with raw outputs under `.harness/evidence/M35-timing-study/`; any candidate that fails to load is listed in the report with the failure message.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            ".harness/evidence/M35-timing-study/<7 candidates>/summary.json, status.txt exit 0 not cut short, errors []; driver.log and driver-extra.log DONE"
+            ".harness/evidence/M35-timing-study/<7 candidates>/summary.json, status.txt exit 0 not cut short, errors []; driver.log and driver-extra.log DONE",
+            "Review cycle 1 (sonnet): PASS; reviewer re-ran server bun test 550 pass + typecheck exit 0; .harness/evidence/M35-review.log"
           ]
         },
         {
           "id": "M35-AC3",
           "text": "`reports/Ken Code timing study.md` exists, opens with a plain-language summary (what was measured, what it means for how long a job takes, and a recommendation for (a)-(c)), then gives the figures for every candidate and a projected wall time of a typical job of FR68's shape with the assumptions it uses (planning call, tasks, turns per task, checks).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "reports/Ken Code timing study.md; M35-T2 verifier PASS .harness/evidence/M35-T2-verifier.log"
+            "reports/Ken Code timing study.md; M35-T2 verifier PASS .harness/evidence/M35-T2-verifier.log",
+            "Review cycle 1 (sonnet): PASS; reviewer re-ran server bun test 550 pass + typecheck exit 0; .harness/evidence/M35-review.log"
           ]
         },
         {
           "id": "M35-AC4",
           "text": "The owner is asked, in plain words with the options' consequences in time, to choose (a) the queue mode, (b) the job model and its `num_ctx`, and (c) the per-task turn and wall-clock caps, the task attempt cap and the per-job time budget; the question and answer are recorded verbatim in Evidence, and Decisions in `.harness/requirements.md` records the choices as a dated human decision.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "question prepared .harness/evidence/M35-owner-question.md; awaiting owner",
-            "Owner asked 2026-10-08; question and answers verbatim in .harness/evidence/M35-owner-question.md; Decisions 2026-10-08 \"How jobs run, from the timing study\" and \"Jobs get their own server component\" in requirements.md"
+            "Owner asked 2026-10-08; question and answers verbatim in .harness/evidence/M35-owner-question.md; Decisions 2026-10-08 \"How jobs run, from the timing study\" and \"Jobs get their own server component\" in requirements.md",
+            "Review cycle 1 (sonnet): PASS; reviewer re-ran server bun test 550 pass + typecheck exit 0; .harness/evidence/M35-review.log"
           ]
         }
       ],
@@ -17861,9 +17868,37 @@
           ]
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "MID_ROUTED_TASK_IN_DIFF",
+          "diff_range": "e51acaa..b9dac68",
+          "scope": "full milestone",
+          "per_criterion": {
+            "M35-AC1": "PASS",
+            "M35-AC2": "PASS",
+            "M35-AC3": "PASS",
+            "M35-AC4": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 0
+          },
+          "artifact": null
+        }
+      ],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test && bun run typecheck",
+          "runner": "reviewer",
+          "diff": "git diff e51acaa0cec0d5d7a06a1bb1460a221be88bd339 HEAD"
+        }
+      ],
       "follow_ups": [],
       "complexity_signals": [
         "IMPLEMENTATION_PLUS_LIVE_PROOF"

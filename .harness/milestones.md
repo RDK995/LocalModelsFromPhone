@@ -785,7 +785,7 @@ C7, C9, C11
 
 ## M35 — The timing study is run on every candidate, written up for the owner, and the owner chooses how jobs run
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -799,12 +799,14 @@ C9, C11
 
 ### As-Built
 
+.harness/as-built/M35.md — RECORDED - 1 of 1 files attributed; components C9; 0 edges; 1 claim mismatch (C11 claimed but not in M35 change set; the study script calling C11 was M34)
+
 ### Acceptance Criteria
 
-- [ ] **M35-AC1**: The two new models are pulled once on the Mac with their exact Ollama library tags recorded in Evidence (the owner's 2026-10-07 approval quoted); the Ollama version used for the study (`ollama --version`) is recorded in the report and Evidence, for FR77's pin.
-- [ ] **M35-AC2**: M34's command has run measurements (1)-(5) for every candidate that loads on this Mac, on the default engine with `think: false` unless stated, with raw outputs under `.harness/evidence/M35-timing-study/`; any candidate that fails to load is listed in the report with the failure message.
-- [ ] **M35-AC3**: `reports/Ken Code timing study.md` exists, opens with a plain-language summary (what was measured, what it means for how long a job takes, and a recommendation for (a)-(c)), then gives the figures for every candidate and a projected wall time of a typical job of FR68's shape with the assumptions it uses (planning call, tasks, turns per task, checks).
-- [ ] **M35-AC4**: The owner is asked, in plain words with the options' consequences in time, to choose (a) the queue mode, (b) the job model and its `num_ctx`, and (c) the per-task turn and wall-clock caps, the task attempt cap and the per-job time budget; the question and answer are recorded verbatim in Evidence, and Decisions in `.harness/requirements.md` records the choices as a dated human decision.
+- [x] **M35-AC1**: The two new models are pulled once on the Mac with their exact Ollama library tags recorded in Evidence (the owner's 2026-10-07 approval quoted); the Ollama version used for the study (`ollama --version`) is recorded in the report and Evidence, for FR77's pin.
+- [x] **M35-AC2**: M34's command has run measurements (1)-(5) for every candidate that loads on this Mac, on the default engine with `think: false` unless stated, with raw outputs under `.harness/evidence/M35-timing-study/`; any candidate that fails to load is listed in the report with the failure message.
+- [x] **M35-AC3**: `reports/Ken Code timing study.md` exists, opens with a plain-language summary (what was measured, what it means for how long a job takes, and a recommendation for (a)-(c)), then gives the figures for every candidate and a projected wall time of a typical job of FR68's shape with the assumptions it uses (planning call, tasks, turns per task, checks).
+- [x] **M35-AC4**: The owner is asked, in plain words with the options' consequences in time, to choose (a) the queue mode, (b) the job model and its `num_ctx`, and (c) the per-task turn and wall-clock caps, the task attempt cap and the per-job time budget; the question and answer are recorded verbatim in Evidence, and Decisions in `.harness/requirements.md` records the choices as a dated human decision.
 
 ### Baseline
 
@@ -848,6 +850,8 @@ Start at once; qwen3.5:35b-a3b at num_ctx 32768; 12 turns / 8 min per task, 5 at
 ### Validation
 
 ### Review
+
+- Cycle 1: PASS — tier Mid, reviewer sonnet (MID_ROUTED_TASK_IN_DIFF), diff e51acaa..b9dac68, full milestone; M35-AC1..AC4 all PASS; findings 0 BLOCKER / 0 IMPORTANT / 0 OPTIONAL; no report written. Reviewer log: .harness/evidence/M35-review.log
 
 ### Review Cycles
 
