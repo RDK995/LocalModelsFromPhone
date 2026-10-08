@@ -14,10 +14,11 @@ import { trimFailureOutput } from "./trimOutput";
 
 export const CHECK_TIMEOUT_MS = DEFAULT_GATE_TIMEOUT_MS;
 
-export type CheckName = "lint" | "typecheck" | "unit" | "scenarios" | "guard" | "fail_first";
+export type CheckName = "lint" | "typecheck" | "unit" | "scenarios" | "guard" | "fail_first" | "final_unit" | "final_scenarios";
 export interface CheckRecord {
   at: string;
-  task: number;
+  /** The task's index; null for the final run after the last task. */
+  task: number | null;
   check: CheckName;
   command: string;
   exit_status: number;
@@ -100,6 +101,38 @@ export async function runTaskChecks(
         : r.output;
     const output = ok ? "" : trimFailureOutput(raw, input.task.files);
     record({ at, task: input.taskIndex, check, command, exit_status: code, output });
+    if (!ok) return { ok: false, output: `The ${check} check failed (${command}, exit ${code}).\n${output}` };
+  }
+  return { ok: true };
+}
+
+/**
+ * The final run after the last task (FR69): the project's full unit command, then its scenarios command
+ * with no name filter. Every command that ran is passed to `record`; stops at the first failure.
+ */
+export async function runFinalChecks(
+  input: { worktree: string; commands: ProjectCommands; timeoutMs?: number },
+  record: (r: CheckRecord) => void
+): Promise<{ ok: true } | { ok: false; output: string }> {
+  const timeoutMs = input.timeoutMs ?? CHECK_TIMEOUT_MS;
+  const final: Array<{ check: CheckName; argv: string[] }> = [
+    { check: "final_unit", argv: words(input.commands.unit) },
+    { check: "final_scenarios", argv: words(input.commands.scenarios) },
+  ];
+  for (const { check, argv } of final) {
+    const at = new Date().toISOString();
+    const command = argv.join(" ");
+    const r = argv.length === 0 ? { code: 127, output: `The ${check} command is empty.`, timedOut: false } : await run(argv, input.worktree, timeoutMs);
+    const vacuous = check === "final_scenarios" && r.code === 0 && !r.timedOut && scenariosExecuted(r.output) === 0;
+    const code = vacuous ? 1 : r.code;
+    const ok = code === 0 && !r.timedOut;
+    const raw = r.timedOut
+      ? `The ${check} check did not finish within ${timeoutMs} ms and was stopped.\n${r.output}`
+      : vacuous
+        ? `The full scenarios run executed no scenario.\n${r.output}`
+        : r.output;
+    const output = ok ? "" : trimFailureOutput(raw, []);
+    record({ at, task: null, check, command, exit_status: code, output });
     if (!ok) return { ok: false, output: `The ${check} check failed (${command}, exit ${code}).\n${output}` };
   }
   return { ok: true };

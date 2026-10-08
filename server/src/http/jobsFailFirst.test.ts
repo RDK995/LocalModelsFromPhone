@@ -183,7 +183,7 @@ describe("fail-first for new unit tests", () => {
 
   it("M40b-AC1: a new test that fails first is committed and protected; the worker's files are untouched by the run", async () => {
     const id = await approved([twoFiles, fix, edit(LOUD, "", FAILING_TEST), finish]);
-    const job = await waitUntil(id, (j) => j.stage === "tasks_checked", "tasks_checked");
+    const job = await waitUntil(id, (j) => j.state === "ready_for_sign_off", "ready_for_sign_off");
     expect(failFirst(job).length).toBe(1);
     expect(failFirst(job)[0].exit_status).not.toBe(0);
     expect(kinds(job)).not.toContain("check_failed");
@@ -204,7 +204,7 @@ describe("fail-first for new unit tests", () => {
     });
     const tweak = edit(LOUD, 'test("loud"', 'test("loud again"');
     const id = await approved([plan, fix, edit(LOUD, "", FAILING_TEST), finish, tweak, finish, finish]);
-    const job = await waitUntil(id, (j) => j.stage === "tasks_checked", "tasks_checked");
+    const job = await waitUntil(id, (j) => j.state === "ready_for_sign_off", "ready_for_sign_off");
     const rejected = guards(job).find((c: any) => c.task === 1 && c.exit_status === 1);
     expect(rejected.output).toContain(`Protected test file ${LOUD} was changed`);
     expect(job.protected_tests.map((t: any) => t.path)).toEqual([LOUD]);

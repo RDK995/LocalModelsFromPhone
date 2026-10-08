@@ -123,8 +123,8 @@ describe("planning and worker turns", () => {
 
   it("M40a-AC1: a valid plan is accepted; the worker's edit lands in the worktree; the job reaches tasks_checked", async () => {
     const id = await approved([goodPlan, fix, finish]);
-    const job = await waitUntil(id, (j) => j.stage === "tasks_checked", "tasks_checked");
-    expect(job.state).toBe("running");
+    const job = await waitUntil(id, (j) => j.state === "ready_for_sign_off", "ready_for_sign_off");
+    expect(job.state).toBe("ready_for_sign_off");
     expect(kinds(job)).toEqual(expect.arrayContaining(["checks_frozen", "plan_accepted", "task_checked", "tasks_checked"]));
     expect(job.plan.tasks).toEqual([goodTask]);
     expect(job.current_task).toBe(0);
@@ -188,13 +188,13 @@ describe("planning and worker turns", () => {
 
   it("M40a-AC1: a bad plan followed by a good one is accepted", async () => {
     const id = await approved([goodPlan.replace("Shout at Ann", "Nope"), goodPlan, fix, finish]);
-    const job = await waitUntil(id, (j) => j.stage === "tasks_checked", "tasks_checked");
+    const job = await waitUntil(id, (j) => j.state === "ready_for_sign_off", "ready_for_sign_off");
     expect(kinds(job)).toEqual(expect.arrayContaining(["plan_rejected", "plan_accepted"]));
   }, 240000);
 
   it("M40a-AC1: an edit to a file outside the task's list is rejected, the file is unchanged, and the rejection reaches the next worker request", async () => {
     const id = await approved([goodPlan, edit("src/greet.test.ts", "", "export const hacked = 1;\n"), fix, finish]);
-    const job = await waitUntil(id, (j) => j.stage === "tasks_checked", "tasks_checked");
+    const job = await waitUntil(id, (j) => j.state === "ready_for_sign_off", "ready_for_sign_off");
     expect(readFileSync(join(job.worktree.path, "src/greet.test.ts"), "utf-8")).not.toContain("hacked");
     const [first, second] = workerRequests();
     expect(JSON.stringify(first.messages)).not.toContain("Rejected");
@@ -206,11 +206,11 @@ describe("planning and worker turns", () => {
 
   it("an edit whose search text is not found exactly once, and a non-JSON reply, are rejected with the reason sent back", async () => {
     const id = await approved([planOf({ ...goodTask, files: ["src/greet.ts"] }), "oops", edit("src/greet.ts", "no such text", "x"), fix, finish]);
-    const job = await waitUntil(id, (j) => j.stage === "tasks_checked", "tasks_checked");
+    const job = await waitUntil(id, (j) => j.state === "ready_for_sign_off", "ready_for_sign_off");
     const w = workerRequests();
     expect(w[1].messages.at(-1).content).toContain("not JSON");
     expect(w[2].messages.at(-1).content).toContain("found 0 times");
-    expect(job.state).toBe("running");
+    expect(job.state).toBe("ready_for_sign_off");
   }, 240000);
 
   it("a task that never finishes within the turn cap makes the job stuck, naming the task", async () => {

@@ -17,7 +17,7 @@ import { runRedGate } from "./redGate";
 import { formatFailures, hashChecks, stepDefinitionsRequest, validateStepFiles, type StepFile } from "./stepDefinitions";
 import { runFailFirst } from "./taskFailFirst";
 import { commitPaths, restoreAfterRejection, runGuard, sha256Of, violationText } from "./taskGuards";
-import { runTaskChecks } from "./taskChecks";
+import { runFinalChecks, runTaskChecks } from "./taskChecks";
 import { PLAN_SCHEMA, validatePlan } from "./taskPlan";
 import { WORKER_ACTION_SCHEMA, applyEdit, parseWorkerAction } from "./workerTurn";
 import { createJobWorktree } from "./worktree";
@@ -368,6 +368,28 @@ export class JobService {
     job.stage = "tasks_checked";
     job.updated_at = at;
     job.events.push({ at, kind: "tasks_checked", detail: `${plan.tasks.length} task(s)` });
+    job.stage = "final_checks";
+    this.store.save(job);
+    const project = this.resolveProject(job.project);
+    const commands = project?.commands ?? (project?.language === "python" ? PYTHON_COMMANDS : project ? TYPESCRIPT_COMMANDS : null);
+    if (!commands) {
+      stuck(`Project "${job.project}" can no longer be found, so the final checks cannot run.`);
+      return;
+    }
+    const final = await runFinalChecks({ worktree, commands }, (record) => {
+      job.checks.push(record);
+      this.store.save(job);
+    });
+    if (!final.ok) {
+      stuck(final.output);
+      return;
+    }
+    const doneAt = now();
+    job.state = "ready_for_sign_off";
+    job.stage = "ready_for_sign_off";
+    job.waiting_for = null;
+    job.updated_at = doneAt;
+    job.events.push({ at: doneAt, kind: "ready_for_sign_off", detail: `${plan.tasks.length} task(s)` });
     this.store.save(job);
   }
 

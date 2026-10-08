@@ -156,7 +156,7 @@ describe("task file guard", () => {
 
   it("M40b-AC1: the frozen checks are committed first; a passing task is exactly one commit holding only its files, with a clean worktree", async () => {
     const id = await approved([goodPlan, fix, finish]);
-    const job = await waitUntil(id, (j) => j.stage === "tasks_checked", "tasks_checked");
+    const job = await waitUntil(id, (j) => j.state === "ready_for_sign_off", "ready_for_sign_off");
     const path = job.worktree.path;
     expect(gitOut(path, "rev-parse", "--abbrev-ref", "HEAD")).toBe(`ken-code/${id}`);
     expect(gitCount(path)).toBe(gitCount(path, job.worktree.base_commit) + 2);
@@ -177,10 +177,11 @@ describe("task file guard", () => {
   it("M40b-AC1: a file outside the task's list is rejected and not committed, the stray file is removed, and the worker is told its path", async () => {
     const stray = doing(() => writeFileSync(join(wt(), "src/stray.ts"), "export const stray = 1;\n"), finish);
     const id = await approved([goodPlan, fix, stray, finish]);
-    const job = await waitUntil(id, (j) => j.stage === "tasks_checked", "tasks_checked");
+    const job = await waitUntil(id, (j) => j.state === "ready_for_sign_off", "ready_for_sign_off");
     expect(checksOf(job)).toEqual([
       "lint:ok", "typecheck:ok", "unit:ok", "scenarios:ok", "guard:fail",
       "lint:ok", "typecheck:ok", "unit:ok", "scenarios:ok", "guard:ok",
+      "final_unit:ok", "final_scenarios:ok",
     ]);
     expect(guards(job)[0].command).toBe("file guard");
     expect(guards(job)[0].output).toContain("src/stray.ts");
@@ -208,7 +209,7 @@ describe("task file guard", () => {
     // same scenario name and steps, so all four checks still pass; only the hash differs
     const featureEdit = () => edit(featurePath(), "", `# a note\n${readFileSync(join(wt(), featurePath()), "utf-8")}`);
     const id = await approved([featureTask, fix, featureEdit, finish, finish]);
-    const job = await waitUntil(id, (j) => j.stage === "tasks_checked", "tasks_checked");
+    const job = await waitUntil(id, (j) => j.state === "ready_for_sign_off", "ready_for_sign_off");
     expect(checksOf(job).slice(4, 9)).toEqual(["guard:fail", "lint:ok", "typecheck:ok", "unit:ok", "scenarios:ok"]);
     expect(guards(job)[0].output).toContain(`features/job-${id}.feature was changed`);
     expect(lastUser(workerRequests()[3])).toContain(`features/job-${id}.feature`);
@@ -222,7 +223,7 @@ describe("task file guard", () => {
     const del = doing(() => rmSync(join(wt(), "features/steps/unused.steps.ts")), finish);
     replies.length = 0;
     const id = await approvedWith(extraSteps, [goodPlan, fix, del, finish]);
-    const job = await waitUntil(id, (j) => j.stage === "tasks_checked", "tasks_checked");
+    const job = await waitUntil(id, (j) => j.state === "ready_for_sign_off", "ready_for_sign_off");
     expect(guards(job)[0].exit_status).toBe(1);
     expect(guards(job)[0].output).toContain("features/steps/unused.steps.ts was deleted");
     expect(lastUser(workerRequests()[2])).toContain("features/steps/unused.steps.ts");
@@ -237,7 +238,7 @@ describe("task file guard", () => {
     const addSkip = doing(() => appendFileSync(join(wt(), testPath), 'test.skip("later", () => {});\n'), finish);
     const unskip = edit(testPath, 'test.skip("later", () => {});\n', "");
     const id = await approved([skipTask, fix, addSkip, unskip, finish]);
-    const job = await waitUntil(id, (j) => j.stage === "tasks_checked", "tasks_checked");
+    const job = await waitUntil(id, (j) => j.state === "ready_for_sign_off", "ready_for_sign_off");
     expect(guards(job)[0].exit_status).toBe(1);
     expect(guards(job)[0].output).toContain("newly skips a test");
     expect(guards(job)[0].output).toContain(testPath);

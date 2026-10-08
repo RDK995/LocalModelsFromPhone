@@ -156,7 +156,7 @@ describe("task checks", () => {
 
   it("M40a-AC2: the failing unit test's assertion text reaches the next worker request without foreign stack frames", async () => {
     const id = await approved([goodPlan, edit("src/greet.ts", "", BROKEN_UNIT), finish, fix, finish]);
-    await waitUntil(id, (j) => j.stage === "tasks_checked", "tasks_checked");
+    await waitUntil(id, (j) => j.state === "ready_for_sign_off", "ready_for_sign_off");
     const next = lastUser(workerRequests()[2]);
     expect(next).toContain('Expected: "Hello, World!"');
     expect(next).toContain('Received: "Hi, World!"');
@@ -170,8 +170,8 @@ describe("task checks", () => {
     expect(kinds(mid)).not.toContain("task_checked");
     // a failing task commits nothing: the branch still ends at the frozen-checks commit
     expect(gitCount(mid.worktree.path)).toBe(gitCount(mid.worktree.path, mid.frozen_checks.commit));
-    const job = await waitUntil(id, (j) => j.stage === "tasks_checked", "tasks_checked");
-    expect(checksOf(job)).toEqual(["lint:ok", "typecheck:ok", "unit:fail", "lint:ok", "typecheck:ok", "unit:ok", "scenarios:ok", "guard:ok"]);
+    const job = await waitUntil(id, (j) => j.state === "ready_for_sign_off", "ready_for_sign_off");
+    expect(checksOf(job)).toEqual(["lint:ok", "typecheck:ok", "unit:fail", "lint:ok", "typecheck:ok", "unit:ok", "scenarios:ok", "guard:ok", "final_unit:ok", "final_scenarios:ok"]);
     expect(kinds(job).filter((k: string) => k === "task_checked").length).toBe(1);
     const scenarios = job.checks.filter((c: any) => c.check === "scenarios").at(-1);
     expect(scenarios.command).toContain("--name");
@@ -184,8 +184,8 @@ describe("task checks", () => {
 
   it("M40a-AC2: a good edit runs all four checks in order, each exit 0, and ends with task_checked", async () => {
     const id = await approved([goodPlan, fix, finish]);
-    const job = await waitUntil(id, (j) => j.stage === "tasks_checked", "tasks_checked");
-    expect(job.checks.map((c: any) => c.check)).toEqual(["lint", "typecheck", "unit", "scenarios", "guard"]);
+    const job = await waitUntil(id, (j) => j.state === "ready_for_sign_off", "ready_for_sign_off");
+    expect(job.checks.map((c: any) => c.check)).toEqual(["lint", "typecheck", "unit", "scenarios", "guard", "final_unit", "final_scenarios"]);
     expect(job.checks.every((c: any) => c.exit_status === 0)).toBe(true);
     expect(kinds(job)).toContain("task_checked");
     expect(kinds(job)).not.toContain("check_failed");
