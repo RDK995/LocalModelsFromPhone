@@ -887,7 +887,7 @@ cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsQue
 
 ## M43 — The worker acts only through a fixed set of checked actions, with forgiving edits and loop guards
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -918,7 +918,11 @@ C4, C7, C16 (C16 per D-M36-1, agreed by the owner 2026-10-08; it owns the job li
 
 - T2 — forgiving edits, whole-file mode, per-file lint/typecheck. Mid (sonnet), attempt 3, PASS — routed Mid: ORDINARY_IMPLEMENTATION. Commit 14136c4. Verifier: `cd server && bun test src/http/jobsWorkerEdits.test.ts src/jobs/workerActions.test.ts src/edits && bun test src/http/jobs && bun run typecheck` exit 0 (24 pass; 114 pass; tsc clean); Tests Weakened NO (existing job API tests changed only in scripted edit replies; jobsPlan rejection text `found 0 times` -> `must be rewritten whole`, intent kept); forgivingApplier.ts unchanged. Artifacts: .harness/evidence/M43-T2-worker.log, .harness/evidence/M43-T2-verifier.log. Covers M43-AC2 (server/src/http/jobsWorkerEdits.test.ts). Choice: per-file lint/typecheck results go back to the model as feedback and are not added to job.checks (existing tests assert the exact checks sequence).
 
+- T3 — loop guards. Mid (sonnet), attempt 3 returned BLOCKED (packet omitted server/src/http/jobsPlan.test.ts, whose 12 identical "oops" replies the FR68 no-action guard now correctly stops at turn 3; packet amended to allow changing only that test's scripted replies; not counted as a ladder rung) → Mid continuation 1, PASS. Commit e57aacc. Verifier: `cd server && bun test src/jobs/loopGuards.test.ts src/http/jobsLoopGuards.test.ts && bun test && bun run typecheck && cd ../mobile && bun test && bun run typecheck` exit 0 (11 pass; server 805 pass 0 fail; tsc 0; mobile 850 pass 0 fail; mobile tsc 0); Tests Weakened NO (jobsPlan.test.ts: replies only, assertions incl. "12 turns" unchanged). Artifacts: .harness/evidence/M43-T3-worker.log, .harness/evidence/M43-T3-verifier.log. Covers M43-AC3 (server/src/http/jobsLoopGuards.test.ts, server/src/jobs/loopGuards.test.ts; turn cap jobsPlan.test.ts + jobsWorkerActions.test.ts; wall cap jobsWorkerActions.test.ts) and M43-AC4.
+
 ### Validation
+
+Reviewer to run once: `cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsWorkerActions.test.ts src/jobs/workerActions.test.ts src/http/jobsWorkerEdits.test.ts src/edits src/jobs/loopGuards.test.ts src/http/jobsLoopGuards.test.ts && bun test && bun run typecheck && cd ../mobile && bun test && bun run typecheck` over `git diff 91021b6a751cb564a4e69d8e30a1e30a1623bfb2 HEAD`. Last observed (M43-T3 verifier): exit 0.
 
 ### Review
 
@@ -934,6 +938,7 @@ C4, C7, C16 (C16 per D-M36-1, agreed by the owner 2026-10-08; it owns the job li
 - Archived M41 detail to .harness/archive/M41.md at phase open (milestones.md 1351 -> 1284 lines; archive 78 lines = 79 moved minus trailing blank, 12 left in place). File stays above 400 lines: the remaining bulk is unstarted TODO milestones, which are not archivable; M42 is protected as most recently settled.
 - Handoff 2026-10-09 (implementation phase, turn budget): baseline recorded and branch m43-worker-actions-loop-guards opened; baseline broad validation green (server bun test 768 pass exit 0, server typecheck exit 0; mobile not run at baseline). Packets written for T1-T3 (.harness/tasks/M43-T1..T3.md), all routed Mid (ORDINARY_IMPLEMENTATION); none dispatched. Next: route M43-T1, verify, commit; then T2, then T3 (sequential: all touch workerTurn/jobs.ts). Harness-chosen values recorded in packets: SHORT_FILE_LINES=100 (no Decision fixes it), loop-guard semantics (consecutive counts; alternation = last 6 turns A,B,A,B,A,B), per-file lint_file/typecheck_file commands.
 - M43-T1 verifier: the API test "a check on a task with no scenarios rejects the scenarios check" (server/src/http/jobsWorkerActions.test.ts ~186-194) asserts only inside `if (workerRequests().length > 1)`, so the rejection path may go unexercised; strengthen with a unit test of the check handler (outside AC wording; not blocking).
+- Packet errors corrected mid-phase (orchestrator): M43-T1 allow-list omitted server/src/http/jobRoutes.ts (JobsOptions lives there); M43-T3 allow-list omitted the jobsPlan.test.ts turn-cap script (replies changed to 12 distinct reads, assertions unchanged).
 
 ## M44 — A job runs only approved commands, and adding a package waits for the owner
 
