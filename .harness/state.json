@@ -20082,16 +20082,19 @@
         "FR70"
       ],
       "traces": "AC47 (dependency request pauses the job, allow and refuse paths), FR70 (dependency requests)",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "b9a64cf56c6247ba903060cf4772657b4d42a9ae on m44b-package-requests",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M44b.md",
+        "result": "RECORDED - 9 of 9 files attributed; components C4, C16 (C7 claimed but not observed); 4 edges (C4->C16 package allow/refuse routes; C16->external npm/PyPI via spawned install; 2 pre-existing type-only C16 imports of C6, C7); 1 claim mismatch (C7 claimed but no server/src/ollama file changed and no M44b file calls it at runtime)"
+      },
       "criteria": [
         {
           "id": "M44b-AC1",
           "text": "API tests: a request to add a dependency makes the job *waiting for you* with the package, version, registry and reason shown in the job view; allow runs the install (npm via the project's package manager, or PyPI via uv) in the worktree and resumes; refuse tells the model, which continues without it or the task fails into FR71.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/jobsPackages.test.ts (8 API tests: pause with package/version/registry/reason in GET /v1/jobs/{id} and the queue held; allow runs [\"bun\",\"add\",\"--exact\",...] in the worktree, resumes, commits package.json+bun.lock; pypi allow runs [\"uv\",\"add\",\"pkg==ver\"]; refuse tells the model and the task commits without the manifest; refuse then turn cap -> stuck with branch kept; invalid request does not pause; manifest change without an allow still rejected; 409/404; restart -> interrupted with request unanswered)",
             ".harness/evidence/M44b-T2-verifier.log: jobsPackages 8 pass; server 909 pass 0 fail; mobile 850 pass 0 fail; both typechecks exit 0",
@@ -20151,7 +20154,27 @@
           "notes": "A first verifier was dispatched before the worker had returned and saw a clean tree (void, FAIL on an empty diff); not counted as an attempt. A fresh verifier after the worker returned: PASS. JobCheck type widened in jobStore.ts because CheckName lives in taskChecks.ts (not an allowed file)."
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "tier": "Top",
+          "model": "opus",
+          "reason_code": "DIFFICULT_CONCURRENCY",
+          "diff_range": "b9a64cf56c6247ba903060cf4772657b4d42a9ae..724013c",
+          "scope": "full milestone (cycle 1); every criterion graded",
+          "per_criterion": {
+            "M44b-AC1": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 1
+          },
+          "artifact": null,
+          "review_log": ".harness/evidence/M44b-review.log"
+        }
+      ],
       "findings": [],
       "validation": [
         {

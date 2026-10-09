@@ -931,7 +931,7 @@ Cycle 3: PASS — review tier Top (opus, SECURITY), scoped to the cycle-2 correc
 
 ## M44b — Adding a package waits for the owner, and allow or refuse carries on the job
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -945,9 +945,11 @@ C4, C7, C16 (C16 per D-M36-1, agreed by the owner 2026-10-08; it owns the job li
 
 ### As-Built
 
+.harness/as-built/M44b.md — RECORDED - 9 of 9 files attributed; components C4, C16 (C7 claimed but not observed); 4 edges (C4→C16 package allow/refuse routes; C16→external npm/PyPI via spawned install; 2 pre-existing type-only C16 imports of C6, C7); 1 claim mismatch (C7 claimed but no server/src/ollama file changed and no M44b file calls it at runtime)
+
 ### Acceptance Criteria
 
-- [ ] **M44b-AC1**: API tests: a request to add a dependency makes the job *waiting for you* with the package, version, registry and reason shown in the job view; allow runs the install (npm via the project's package manager, or PyPI via uv) in the worktree and resumes; refuse tells the model, which continues without it or the task fails into FR71.
+- [x] **M44b-AC1**: API tests: a request to add a dependency makes the job *waiting for you* with the package, version, registry and reason shown in the job view; allow runs the install (npm via the project's package manager, or PyPI via uv) in the worktree and resumes; refuse tells the model, which continues without it or the task fails into FR71.
 
 ### Baseline
 
@@ -964,6 +966,8 @@ b9a64cf56c6247ba903060cf4772657b4d42a9ae on m44b-package-requests
 - Milestone validation: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` - exit 0 at 7f614a8 content (server 909 pass 0 fail, mobile 850 pass 0 fail).
 
 ### Review
+
+Cycle 1: PASS — review tier Top (opus, DIFFICULT_CONCURRENCY), full milestone b9a64cf56c6247ba903060cf4772657b4d42a9ae..724013c; M44b-AC1 PASS; 0 BLOCKER, 0 IMPORTANT, 1 OPTIONAL (Decision 7 negative paths untested: a non-zero allowed install must keep manifest files rejected, and the allowance must not carry into a later task — already in Follow-ups); reviewer validation exit 0 (server 909 pass, mobile 850 pass, both typechecks clean) — .harness/evidence/M44b-review.log; no report written
 
 ### Review Cycles
 
