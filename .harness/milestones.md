@@ -894,7 +894,7 @@ Reviewer to run once: `cd /Users/ryankenny/Projects/CodingHarnessv2/server && bu
 
 ## M44a — A job runs only approved commands and never reads or writes outside its worktree
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -916,7 +916,13 @@ C4, C7, C16 (C16 per D-M36-1, agreed by the owner 2026-10-08; it owns the job li
 
 ### Baseline
 
+46920edb81371d2cf0604efed6c4b294c7e58690 on m44a-allow-list-containment
+
 ### Evidence
+
+Tasks (routing tier per task; packets under .harness/tasks/):
+- M44a-T1 — AC1 command allow-list: Top (opus), SECURITY — pending
+- M44a-T2 — AC2 worktree containment: Top (opus), SECURITY — pending
 
 ### Validation
 

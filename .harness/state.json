@@ -19695,10 +19695,10 @@
       "architecture": "C4, C7, C16 (C16 per D-M36-1, agreed by the owner 2026-10-08; it owns the job lifecycle)",
       "requirements": [],
       "traces": "AC47 (`git push`, `git merge`, a network command and a command outside the allow-list refused), FR63 (nothing run outside a listed project's worktree), FR70 (allow-list and worktree containment)",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "46920edb81371d2cf0604efed6c4b294c7e58690 on m44a-allow-list-containment",
       "as_built": null,
       "criteria": [
         {
@@ -19720,7 +19720,38 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M44a-T1",
+          "packet": ".harness/tasks/M44a-T1.md",
+          "criteria": [
+            "M44a-AC1"
+          ],
+          "routing": {
+            "tier": "Top",
+            "model": "opus",
+            "reason_code": "SECURITY",
+            "detail": "command allow-list is the only barrier between model output and running commands on the owner's Mac (no sandbox, FR70)"
+          },
+          "attempts": [],
+          "status": "PENDING"
+        },
+        {
+          "id": "M44a-T2",
+          "packet": ".harness/tasks/M44a-T2.md",
+          "criteria": [
+            "M44a-AC2"
+          ],
+          "routing": {
+            "tier": "Top",
+            "model": "opus",
+            "reason_code": "SECURITY",
+            "detail": "worktree path containment incl. symlinked directories and new files under them"
+          },
+          "attempts": [],
+          "status": "PENDING"
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
@@ -19733,7 +19764,8 @@
       "plan": null,
       "planning_notes": [
         "Shape/size check 2026-10-07 (generation): 4 criteria; real entry point the job HTTP routes. No operational-complexity signal; security-sensitive (command running and path containment) - route those tasks Top at pickup.",
-        "Split 2026-10-09 at pickup (see outcome). Recon: worker actions are server/src/jobs/workerTurn.ts (schema, parse, applyEdit) and workerActions.ts (resolveInside, read, search, runCheckAction); the loop is JobService.workTask in server/src/jobs/jobs.ts. There is no free-form run action yet, and the planner's task.unit_test_command runs as given (M40a follow-up) - it must pass the allow-list too. resolveInside only realpath-checks paths that exist, so a new file under a symlinked directory pointing outside the worktree is not caught - AC2's symlink case."
+        "Split 2026-10-09 at pickup (see outcome). Recon: worker actions are server/src/jobs/workerTurn.ts (schema, parse, applyEdit) and workerActions.ts (resolveInside, read, search, runCheckAction); the loop is JobService.workTask in server/src/jobs/jobs.ts. There is no free-form run action yet, and the planner's task.unit_test_command runs as given (M40a follow-up) - it must pass the allow-list too. resolveInside only realpath-checks paths that exist, so a new file under a symlinked directory pointing outside the worktree is not caught - AC2's symlink case.",
+        "Pickup check 2026-10-09 (implementation phase): 3 criteria; real entry point the job HTTP routes (AC1, AC2 are API tests with a scripted fake Ollama). Complexity signals at this size: none (one component C16, about 7 production files, 2 worker tasks, no lifecycle change) - run it. Baseline validation green: server bun test 805 pass 0 fail exit 0, server typecheck exit 0, mobile bun test 850 pass 0 fail exit 0, mobile typecheck exit 0 (navigator, 46920ed). milestones.md 1287 lines: nothing archivable (M43 is the most recently settled; the rest are TODO)."
       ]
     },
     "M44b": {
