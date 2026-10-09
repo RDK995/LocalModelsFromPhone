@@ -910,8 +910,8 @@ C4, C7, C16 (C16 per D-M36-1, agreed by the owner 2026-10-08; it owns the job li
 
 ### Acceptance Criteria
 
-- [x] **M44a-AC1**: API tests with a scripted fake Ollama: a worker request to run `git push`, `git merge`, `git rebase` onto another branch, a network command (e.g. `curl`), or any command outside the allow-list is refused with a reason and not run; an allowed command runs with the job worktree as its working directory and is killed at its time limit, which is recorded with its exit status.
-- [x] **M44a-AC2**: API tests: no job action writes outside its worktree (a read or edit of a path outside it, including through `..` or a symlink, is refused).
+- [ ] **M44a-AC1**: API tests with a scripted fake Ollama: a worker request to run `git push`, `git merge`, `git rebase` onto another branch, a network command (e.g. `curl`), or any command outside the allow-list is refused with a reason and not run; an allowed command runs with the job worktree as its working directory and is killed at its time limit, which is recorded with its exit status.
+- [ ] **M44a-AC2**: API tests: no job action writes outside its worktree (a read or edit of a path outside it, including through `..` or a symlink, is refused).
 - [x] **M44a-AC3**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
 
 ### Baseline
@@ -923,6 +923,10 @@ C4, C7, C16 (C16 per D-M36-1, agreed by the owner 2026-10-08; it owns the job li
 Tasks (routing tier per task; packets under .harness/tasks/):
 - M44a-T1 — AC1 command allow-list: Top (opus), SECURITY, attempt 4, PASS (verifier PASS) — 2a98f9e
 - M44a-T2 — AC2 worktree containment: Top (opus), SECURITY, attempt 4, PASS (verifier PASS) — b5a63ef
+- M44a-C4 — cycle 1 F5 unused test variables: Cheap (haiku), attempt 1, PASS (verifier PASS) — 396bafc
+- M44a-C1 — cycle 1 F1 dangling link via directory symlink: Top (opus), SECURITY, attempt 4, PASS (verifier PASS) — 39df06e
+- M44a-C2 — cycle 1 F2 time limit kills the whole process tree: Top (opus), DIFFICULT_CONCURRENCY, attempt 4, PASS (verifier PASS; red not re-observed by verifier, evidenced by the reviewer's 20021 ms reproduction) — 6d8f8e2
+- M44a-C3 — cycle 1 F3 outside-path arguments refused, F4 owner check commands not path-refused: Top (opus), SECURITY, attempt 4, PASS (worker red 52 pass/17 fail; verifier PASS) — cb16b40
 
 - M44a-AC1: server/src/http/jobsAllowList.test.ts (git push/merge/rebase, curl and an unlisted command refused with reason in the next model request and not run; allowed command runs with cwd = job worktree, recorded exit 0; slow command stopped at its limit and recorded with exit status and stopped note; planner unit_test_command off the list refused, recorded exit 126) + server/src/jobs/allowList.test.ts; .harness/evidence/M44a-T1-verifier.log
 - M44a-AC2: server/src/http/jobsContainment.test.ts (reads, searches and edits through ../, a symlinked file, a symlinked folder and a new file under it refused, nothing read or written outside) + resolveInside block in server/src/jobs/workerActions.test.ts; .harness/evidence/M44a-T2-verifier.log
@@ -932,22 +936,31 @@ Tasks (routing tier per task; packets under .harness/tasks/):
 
 `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` — exit 0 at b5a63ef content (M44a-T2 verifier, .harness/evidence/M44a-T2-verifier.log)
 
+After cycle 1 corrections: `cd server && bun test && bun run typecheck` — exit 0 at cb16b40 content, 874 pass 0 fail, tsc clean (M44a-C3 verifier, .harness/evidence/M44a-C3-verifier.log); corrections touched no mobile file
+
 ### Review
+
+Cycle 1: CHANGES REQUIRED (SUBSTANTIVE) — .harness/reviews/M44a-cycle1.md (F1 IMPORTANT: realTarget resolves a dangling link's text against a lexical parent that can pass through a directory symlink, so a write escapes the worktree; F2 IMPORTANT: run() time limit kills only the direct child and waits on pipes held by grandchildren, so `bun run <script>` overruns the limit; F3 IMPORTANT: checkCommand accepts absolute, ~ and .. path arguments after an allowed prefix; F4 OPTIONAL: path-first-word rule refuses owner FR63 script-path commands in runCheckAction; F5 OPTIONAL: unused variables in jobsContainment.test.ts); M44a-AC1 FAIL, M44a-AC2 FAIL, M44a-AC3 PASS; reviewer validation exit 0 — .harness/evidence/M44a-review.log
+Pre-correction: 38557c9c9825e5f743e883b22422ebd832a0d942 (0c02c29 plus the committed review report and log; no code change)
+Corrections: M44a-C4 (F5) 396bafc, M44a-C1 (F1) 39df06e, M44a-C2 (F2) 6d8f8e2, M44a-C3 (F3, F4) cb16b40. Correction diff: 38557c9c9825e5f743e883b22422ebd832a0d942..cb16b40
+Correction files (git diff --name-only 38557c9..cb16b40, excluding .harness/ packets and logs): server/src/http/jobsAllowList.test.ts, server/src/http/jobsContainment.test.ts, server/src/jobs/allowList.test.ts, server/src/jobs/allowList.ts, server/src/jobs/taskChecks.test.ts, server/src/jobs/taskChecks.ts, server/src/jobs/workerActions.test.ts, server/src/jobs/workerActions.ts
+Files outside the cycle-1 findings: none — every file is named by or directly implements F1-F5.
 
 ### Review Cycles
 
-0
+1
 
 ### Follow-ups
 
 - Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and current_milestone was null, so the new milestones run in order M34 ... M52. FR62 says the timing study comes first and nothing else in FR63-FR77 is built until the owner's (a)-(c) choices are recorded, so M34-M35 are the study and every later milestone is gated on M35. After the gate, ordered by integration risk: projects and both starter kits first (M36-M37; the Python toolchain is not installed and cucumber-js under Bun is unchecked), then the server job pipeline as a walking skeleton through the API with a scripted fake Ollama (questions/scenarios M38, red gate M39, tasks to ready for sign-off M40, sign-off and record M41), then deepening it (queue and restarts M42, worker guards M43, allow-list and packages M44, failing tasks M45, chat waits M46, pinned model M47), then the phone screens (M48-M50), then the live Mac run (M51) and the live iPhone proof (M52), which need everything before them.
 - Planning note: Shape/size check 2026-10-07 (generation): 4 criteria; real entry point the job HTTP routes. No operational-complexity signal; security-sensitive (command running and path containment) - route those tasks Top at pickup.
 - Split 2026-10-09 at pickup: Recon: worker actions are server/src/jobs/workerTurn.ts (schema, parse, applyEdit) and workerActions.ts (resolveInside, read, search, runCheckAction); the loop is JobService.workTask in server/src/jobs/jobs.ts. There is no free-form run action yet, and the planner's task.unit_test_command runs as given (M40a follow-up) - it must pass the allow-list too. resolveInside only realpath-checks paths that exist, so a new file under a symlinked directory pointing outside the worktree is not caught - AC2's symlink case.
-- Allow-list refuses any first word containing / or \ before the project's own commands, so an owner FR63 command such as ./scripts/test.sh cannot be requested by the worker by text (task checks still run owner lint/typecheck/scenarios unchecked); no current config does this.
 - Accepted FR70 risk (allow-list, not a sandbox): allowed tools run model-written code, and bunx tsc / bunx biome may download a package if not installed; package requests are M44b.
 - resolveInside now always realpaths the worktree; a missing worktree would throw rather than refuse.
 - taskPlan.ts pathInsideWorktree is lexical only; safe because applyEdit checks containment first, but a planner can list a symlinked path.
-- jobsContainment.test.ts has two unused variables copied from jobsWorkerEdits.test.ts; server has no lint script, so biome lint was not run on changed files.
+- Since C3 (F4), the named check action runs the owner's lint/typecheck/scenarios commands without the allow-list, as runTaskChecks already did; an off-list owner command such as curl in config would now run (FR70 lists the project's FR63 commands as allowed).
+- C3's outside-path screen is lexical: an in-worktree relative path through a symlink pointing outside, file:// URL forms, and a tool's own config naming outside paths are not caught (accepted allow-list risk, Decisions 2026-10-07).
+- A free-form worker run of a script path is refused even when it exactly equals an owner FR63 command (C3 choice; the named check action is the route for owner commands).
 
 ## M44b — Adding a package waits for the owner, and allow or refuse carries on the job
 
