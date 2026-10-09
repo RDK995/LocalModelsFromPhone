@@ -911,6 +911,7 @@ Tasks:
 - Known gap, out of scope (FR66/FR67 follow-on): the server-held step library offers an approved job's step phrases to the next job's proposal, but the next job's worktree is made from the project's HEAD, which does not contain those step definitions; copying library definitions into a new worktree is not built in M41.
 - Send back from *stuck* (FR71 "counts as a FR72 fix round") is not built in M41; it belongs with failing tasks (M45).
 - Handoff 2026-10-09 (continuation 1, turn budget): T1 accepted and committed (16d396a). Next: route M41-T2 (packet ready) at Mid, then T3, T4, T5 in order; each packet's 'Context from earlier M41 tasks' block describes T1 and must be checked against the committed code. Baseline broad validation was not separately recorded; M40b's review ran it green at a70e76b.
+- Handoff 2026-10-09 (continuation 2, turn budget): T2 (efc274b), T3 (bcf9c41), T4 (089b44d) accepted on verifier evidence. Next: route M41-T5 (packet ready, Mid) — its Tests command also runs the full server and mobile suites (AC6). Then record Validation (`cd server && bun test && bun run typecheck`; `cd mobile && bun test && bun run typecheck`) and set REVIEW.
 
 ## M42 — Approved jobs queue and start in the owner's chosen way, one at a time, and survive restarts
 

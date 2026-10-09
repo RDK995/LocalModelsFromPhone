@@ -19245,7 +19245,7 @@
           "evidence": ".harness/evidence/M41-T4-verifier.log",
           "status": "ACCEPTED",
           "packet": ".harness/tasks/M41-T4.md",
-          "commit": null
+          "commit": "089b44d"
         },
         {
           "id": "M41-T5",
@@ -19271,7 +19271,8 @@
         "Handoff 2026-10-09 (implementation phase, before any task): branch opened and Baseline recorded; M40a archived. Not yet done: recon of server/src/jobs (step library existence, job record store, sign-off route), task breakdown and packets. No task routed.",
         "M41-T2 (optional): approve event kind is `approved`, the same kind scenario approval uses (detail differs); approve skips worktree removal when the project cannot be resolved but still marks the job approved; step-library entry files lists every frozen features/steps file of the job, not only the one defining the phrase; the no-push/merge/rebase assertion is a source-text check.",
         "M41-T3 (optional): throw away from stuck-with-worktree is allowed but not driven by a test; the M41-T2 source-text assertion slices worktree.ts from removeJobWorktree to end of file, so it is order-sensitive (T3 placed deleteJobBranch above it to keep it passing).",
-        "M41-T4 (optional): the send-back test passed on its first run (no red observed by the worker), since the frozen-file guard already existed from M40b."
+        "M41-T4 (optional): the send-back test passed on its first run (no red observed by the worker), since the frozen-file guard already existed from M40b.",
+        "Handoff 2026-10-09 (continuation 2, turn budget): T2 (efc274b), T3 (bcf9c41), T4 (089b44d) accepted on verifier evidence. Next: route M41-T5 (packet ready, Mid) — its Tests command also runs the full server and mobile suites (AC6). Then record Validation (`cd server && bun test && bun run typecheck`; `cd mobile && bun test && bun run typecheck`) and set REVIEW."
       ],
       "complexity_signals": [],
       "ordering_decision": "Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and current_milestone was null, so the new milestones run in order M34 ... M52. FR62 says the timing study comes first and nothing else in FR63-FR77 is built until the owner's (a)-(c) choices are recorded, so M34-M35 are the study and every later milestone is gated on M35. After the gate, ordered by integration risk: projects and both starter kits first (M36-M37; the Python toolchain is not installed and cucumber-js under Bun is unchecked), then the server job pipeline as a walking skeleton through the API with a scripted fake Ollama (questions/scenarios M38, red gate M39, tasks to ready for sign-off M40, sign-off and record M41), then deepening it (queue and restarts M42, worker guards M43, allow-list and packages M44, failing tasks M45, chat waits M46, pinned model M47), then the phone screens (M48-M50), then the live Mac run (M51) and the live iPhone proof (M52), which need everything before them.",
