@@ -190,7 +190,7 @@ describe("job scenario proposals", () => {
     const res = await post(`/v1/jobs/${job.id}/approve`);
     expect(res.status).toBe(200);
     const done = (await res.json()) as any;
-    expect(done.state).toBe("checking");
+    expect(done.state).toBe("running");
     expect(done.waiting_for).toBeNull();
     const p = done.proposals[0];
     expect(p.decision.kind).toBe("approved");
@@ -234,7 +234,7 @@ describe("job scenario proposals", () => {
     expect(prompt).toContain("Hi");
     const after = snapshot();
     expect((await post(`/v1/jobs/${id}/approve`)).status).toBe(200);
-    expect(onDisk(id).state).toBe("checking");
+    expect(onDisk(id).state).toBe("running");
     expect(after).toEqual(before);
   });
 });

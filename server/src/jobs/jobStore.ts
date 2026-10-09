@@ -15,7 +15,19 @@ import type { PlannedTask } from "./taskPlan";
 export const DEFAULT_JOBS_DIR = join(homedir(), ".phone-models", "jobs");
 export const DEFAULT_WORKTREES_DIR = join(homedir(), ".phone-models", "worktrees");
 
-export type JobState = "clarifying" | "waiting_for_you" | "checking" | "queued" | "running" | "not_agreed" | "stuck" | "ready_for_sign_off" | "approved" | "thrown_away";
+/** FR65: the eleven states a job can show, and no others. */
+export type JobState =
+  | "clarifying"
+  | "waiting_for_you"
+  | "queued"
+  | "running"
+  | "stuck"
+  | "ready_for_sign_off"
+  | "approved"
+  | "stopped"
+  | "interrupted"
+  | "not_agreed"
+  | "thrown_away";
 
 export interface JobAnswer {
   question: number;
@@ -75,7 +87,9 @@ export interface Job {
   plan: JobPlan | null;
   /** Plans replaced by a send-back round (FR72), oldest first. */
   earlier_plans: JobPlan[];
-  /** Where the work loop is: "planning", "working" or "tasks_checked"; null before it starts. */
+  /** When the job last joined the queue (FR65); the queue runs earliest first. Null before approval. */
+  queued_at: string | null;
+  /** Where a running job is: "checking" (worktree and red gate), "planning", "working", "tasks_checked" or "final_checks"; null before it starts. */
   stage: string | null;
   /** Index into plan.tasks of the task being worked. */
   current_task: number | null;
@@ -120,6 +134,7 @@ export class JobStore {
       job.plan ??= null;
       job.earlier_plans ??= [];
       job.stage ??= null;
+      job.queued_at ??= null;
       job.current_task ??= null;
       job.checks ??= [];
       job.sign_off ??= null;

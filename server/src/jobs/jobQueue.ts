@@ -1,0 +1,72 @@
+/**
+ * The job queue (FR65, FR62(a), component C16): approved jobs wait in approval order and exactly one
+ * job is running at a time. The scheduler is the single owner of "start the next job"; JobService
+ * calls `add` when a job is approved or sent back and `kick` whenever a job may have left "running".
+ */
+
+import type { Job, JobStore } from "./jobStore";
+
+/** FR62(a): start at once = the next job starts when none is running; run on my word = only after "Run queue". */
+export type QueueMode = "start_at_once" | "run_on_my_word";
+
+/** The owner's decision recorded in M35 (requirements Decisions): start at once. */
+export const DEFAULT_QUEUE_MODE: QueueMode = "start_at_once";
+
+/** The queue mode named by `value` (e.g. env PHONE_MODELS_JOB_QUEUE_MODE); anything else is the default. */
+export function parseQueueMode(value: string | undefined): QueueMode {
+  return value === "start_at_once" || value === "run_on_my_word" ? value : DEFAULT_QUEUE_MODE;
+}
+
+export class JobScheduler {
+  /** Run on my word: set by "Run queue", cleared when the queue is empty. */
+  private runRequested = false;
+  private lastQueuedMs = 0;
+
+  constructor(
+    private readonly store: JobStore,
+    readonly mode: QueueMode,
+    /** Moves the job to "running" (and saves it) synchronously, then runs it in the background. */
+    private readonly start: (job: Job) => void
+  ) {}
+
+  /**
+   * Puts the job at the back of the queue (state "queued", strictly increasing `queued_at`). The caller
+   * records the event that queued it ("approved" or "sent_back") and saves the job.
+   */
+  add(job: Job): void {
+    const ms = Math.max(Date.now(), this.lastQueuedMs + 1);
+    this.lastQueuedMs = ms;
+    job.state = "queued";
+    job.stage = null;
+    job.current_task = null;
+    job.waiting_for = null;
+    job.queued_at = new Date(ms).toISOString();
+  }
+
+  /** Queued jobs, earliest approved first. */
+  queued(jobs: Job[] = this.store.list()): Job[] {
+    return jobs
+      .filter((j) => j.state === "queued")
+      .sort((x, y) => ((x.queued_at ?? "") < (y.queued_at ?? "") ? -1 : (x.queued_at ?? "") > (y.queued_at ?? "") ? 1 : 0));
+  }
+
+  /** "Run queue": in run-on-my-word mode the queue now runs to its end. Returns the id of the job this started, if any. */
+  runQueue(): string | null {
+    this.runRequested = true;
+    return this.kick();
+  }
+
+  /** Starts the earliest queued job when none is running and the mode allows. Returns its id, or null. */
+  kick(): string | null {
+    const jobs = this.store.list();
+    if (jobs.some((j) => j.state === "running")) return null;
+    const [next] = this.queued(jobs);
+    if (!next) {
+      this.runRequested = false;
+      return null;
+    }
+    if (this.mode === "run_on_my_word" && !this.runRequested) return null;
+    this.start(next);
+    return next.id;
+  }
+}

@@ -3,6 +3,7 @@
  */
 
 import { JobError, JobService } from "../jobs/jobs";
+import type { QueueMode } from "../jobs/jobQueue";
 import type { Job } from "../jobs/jobStore";
 import { listProjects, readProjectsConfig } from "../jobs/projects";
 import type { OllamaChatClient } from "../generations/manager";
@@ -13,6 +14,8 @@ export interface JobsOptions {
   jobsDir: string;
   /** Directory holding one git worktree per job, at <worktreesDir>/<job id>. */
   worktreesDir?: string;
+  /** FR62(a) queue mode; defaults to DEFAULT_QUEUE_MODE ("start_at_once", the owner's decision). */
+  queueMode?: QueueMode;
 }
 
 function json(data: unknown, status = 200): Response {
@@ -30,7 +33,7 @@ export function buildJobRoutes(options: JobsOptions | undefined, projects: { con
     } catch {
       return null;
     }
-  }, options.worktreesDir);
+  }, options.worktreesDir, undefined, options.queueMode);
   const decide = (run: () => Job | null): Response => {
     try {
       const job = run();
@@ -74,6 +77,14 @@ export function buildJobRoutes(options: JobsOptions | undefined, projects: { con
       },
     },
     { method: "GET", path: "/v1/jobs", handler: () => json({ jobs: service.list() }) },
+    {
+      // FR62(a) "Run queue". In run-on-my-word mode the queued jobs now start one at a time until the queue
+      // is empty; in start-at-once mode it changes nothing. Always 200 with
+      // { queue_mode, started: <id of the job this call started> | null, queued: <ids still waiting, in order> }.
+      method: "POST",
+      path: "/v1/jobs/run-queue",
+      handler: () => json({ queue_mode: service.queueMode, ...service.runQueue() }),
+    },
     {
       method: "GET",
       path: "/v1/jobs/{id}",
@@ -121,6 +132,12 @@ export function buildJobRoutes(options: JobsOptions | undefined, projects: { con
       method: "POST",
       path: "/v1/jobs/{id}/approve",
       handler: (_req, params) => decide(() => service.approve(params.id)),
+    },
+    {
+      // FR65: cancel a job that has not started (clarifying, waiting_for_you or queued); 409 wrong_state otherwise.
+      method: "POST",
+      path: "/v1/jobs/{id}/cancel",
+      handler: (_req, params) => decide(() => service.cancel(params.id)),
     },
     {
       method: "POST",

@@ -1,4 +1,4 @@
-import { describe, it, expect, afterAll } from "bun:test";
+import { describe, it, expect, afterAll, afterEach } from "bun:test";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
@@ -9,14 +9,24 @@ const base = mkdtempSync(join(tmpdir(), "jobs-wt-"));
 afterAll(() => rmSync(base, { recursive: true, force: true }));
 
 const replies: string[] = [];
+/** While set, a call with no scripted reply waits on it; `releaseHeld` lets the held job finish. */
+let held: { promise: Promise<void>; resolve: () => void } | null = null;
+const hold = () => {
+  let resolve!: () => void;
+  held = { promise: new Promise<void>((r) => (resolve = r)), resolve };
+};
+hold();
 const fakeOllama = {
   chat: () => {
     // Once the scripted replies are used up (the step-definition request after approval), the model
-    // never answers, so the approved job stays `checking` deterministically for these tests.
+    // does not answer until the test is over, so the approved job stays `running` deterministically
+    // for these tests. Afterwards it gets unusable replies and becomes stuck, so the next job can start
+    // (FR65: one job runs at a time).
     const content = replies.shift();
+    const wait = held?.promise;
     return (async function* () {
-      if (content === undefined) await new Promise<never>(() => {});
-      yield { message: { role: "assistant", content: content as string }, done: true };
+      if (content === undefined && wait) await wait;
+      yield { message: { role: "assistant", content: content ?? "{}" }, done: true };
     })();
   },
 } as unknown as OllamaStateClient;
@@ -37,7 +47,7 @@ async function waitFor(id: string, state: string): Promise<any> {
   const deadline = Date.now() + 120000;
   for (;;) {
     const job = (await (await get(`/v1/jobs/${id}`)).json()) as any;
-    if (job.state === state && (state !== "checking" || job.worktree || job.events.some((e: any) => e.kind === "worktree_created"))) return job;
+    if (job.state === state && (state !== "running" || job.worktree || job.events.some((e: any) => e.kind === "worktree_created"))) return job;
     if (Date.now() > deadline) throw new Error(`job stayed ${job.state}, wanted ${state}`);
     await Bun.sleep(20);
   }
@@ -71,6 +81,18 @@ async function proposed(): Promise<any> {
 }
 
 describe("job worktree on approval", () => {
+  // Release this test's held job and wait until no job is running, then hold the next one again.
+  afterEach(async () => {
+    const release = held!.resolve;
+    held = null;
+    release();
+    for (const deadline = Date.now() + 120000; Date.now() < deadline; await Bun.sleep(20)) {
+      const { jobs } = (await (await get("/v1/jobs")).json()) as any;
+      if (!jobs.some((j: any) => j.state === "running")) break;
+    }
+    hold();
+  }, 130000);
+
   it("setup: a ready TypeScript project", async () => {
     writeFileSync(configFile, JSON.stringify({ projects_root: join(base, "root"), projects: [] }));
     folder = (await createProject(configFile, { name: "demo", language: "typescript" })).folder;
@@ -80,8 +102,8 @@ describe("job worktree on approval", () => {
     const job = await proposed();
     const head = git("rev-parse", "HEAD").trim();
     const res = await post(`/v1/jobs/${job.id}/approve`);
-    expect(((await res.json()) as any).state).toBe("checking");
-    const done = await waitFor(job.id, "checking");
+    expect(((await res.json()) as any).state).toBe("running");
+    const done = await waitFor(job.id, "running");
     const path = join(worktreesDir, job.id);
     expect(done.worktree).toEqual({ path, branch: `ken-code/${job.id}`, base_commit: head });
     expect(gitIn(path, "rev-parse", "HEAD").trim()).toBe(head);
@@ -103,7 +125,7 @@ describe("job worktree on approval", () => {
     expect(before).toContain("greet.ts");
     expect(before).toContain("scratch.txt");
     expect((await post(`/v1/jobs/${job.id}/approve`)).status).toBe(200);
-    const done = await waitFor(job.id, "checking");
+    const done = await waitFor(job.id, "running");
     expect(readFileSync(join(done.worktree.path, "src", "greet.ts"), "utf-8")).toBe(committed);
     expect(existsSync(join(done.worktree.path, "scratch.txt"))).toBe(false);
     expect(git("status", "--porcelain")).toBe(before);

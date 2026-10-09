@@ -11,6 +11,7 @@ import type { OllamaChatRequest, OllamaChatResponse } from "../ollama/client";
 import { JOB_MODEL, JOB_NUM_CTX, JOB_NUM_PREDICT, MAX_TASK_TURNS, logJobCall, type JobCallLog } from "./jobModel";
 import { QUESTIONS_SCHEMA, validateQuestions, type Question } from "./jobQuestions";
 import { DEFAULT_WORKTREES_DIR, JobStore, type Job, type JobAnswer } from "./jobStore";
+import { DEFAULT_QUEUE_MODE, JobScheduler, type QueueMode } from "./jobQueue";
 import { TYPESCRIPT_COMMANDS, PYTHON_COMMANDS } from "./createProject";
 import type { ProjectCommands } from "./projects";
 import { runRedGate } from "./redGate";
@@ -55,6 +56,8 @@ export class JobService {
   private readonly store: JobStore;
   /** Per-job chain so a job's background steps and answers never interleave. */
   private readonly chains = new Map<string, Promise<unknown>>();
+  /** FR65: the single owner of when approved jobs start; one runs at a time. */
+  private readonly scheduler: JobScheduler;
 
   constructor(
     private readonly jobsDir: string,
@@ -62,9 +65,21 @@ export class JobService {
     private readonly resolveProject: ProjectResolver = () => null,
     private readonly worktreesDir: string = DEFAULT_WORKTREES_DIR,
     /** FR41: receives one line per plan or worker model request; defaults to `logJobCall`. */
-    private readonly log: (line: JobCallLog) => void = logJobCall
+    private readonly log: (line: JobCallLog) => void = logJobCall,
+    /** FR62(a): when queued jobs start. */
+    queueMode: QueueMode = DEFAULT_QUEUE_MODE
   ) {
     this.store = new JobStore(jobsDir);
+    this.scheduler = new JobScheduler(this.store, queueMode, (job) => this.startJob(job));
+  }
+
+  /**
+   * Saves the record, except that a step finishing in the background never overwrites a job that was
+   * cancelled or thrown away meanwhile.
+   */
+  private save(job: Job): void {
+    if (job.state !== "thrown_away" && this.store.load(job.id)?.state === "thrown_away") return;
+    this.store.save(job);
   }
 
   create(project: { name: string; language: string }, request: string): Job {
@@ -86,6 +101,7 @@ export class JobService {
       protected_tests: [],
       plan: null,
       earlier_plans: [],
+      queued_at: null,
       stage: null,
       current_task: null,
       checks: [],
@@ -94,7 +110,7 @@ export class JobService {
       model_calls: [],
       events: [{ at, kind: "created" }],
     };
-    this.store.save(job);
+    this.save(job);
     this.enqueue(job.id, () => this.askQuestions(job.id, project.language));
     return job;
   }
@@ -141,7 +157,7 @@ export class JobService {
     job.waiting_for = null;
     job.updated_at = at;
     job.events.push({ at, kind: "answered" });
-    this.store.save(job);
+    this.save(job);
     this.enqueue(job.id, () => this.proposeScenarios(job.id));
     return job;
   }
@@ -175,14 +191,12 @@ export class JobService {
     if (job.plan) job.earlier_plans.push(job.plan);
     job.decisions.push({ kind: "send_back", at, note: note.trim() });
     job.events.push({ at, kind: "sent_back", detail: note.trim() });
-    job.state = "running";
-    job.stage = "planning";
-    job.current_task = null;
     job.sign_off = null;
     job.updated_at = at;
-    this.store.save(job);
-    this.enqueue(job.id, () => this.runJob(job.id));
-    return job;
+    this.scheduler.add(job);
+    this.save(job);
+    this.scheduler.kick();
+    return this.store.load(id);
   }
 
   /**
@@ -215,7 +229,7 @@ export class JobService {
     job.updated_at = at;
     job.decisions.push({ kind: "approve", at });
     job.events.push({ at, kind: "approved", detail: `branch ${job.worktree.branch} kept as it is` });
-    this.store.save(job);
+    this.save(job);
     return job;
   }
 
@@ -245,7 +259,7 @@ export class JobService {
     job.updated_at = at;
     job.decisions.push({ kind: "throw_away", at });
     job.events.push({ at, kind: "thrown_away", detail: `worktree and branch ${job.worktree.branch} deleted` });
-    this.store.save(job);
+    this.save(job);
     return job;
   }
 
@@ -262,13 +276,79 @@ export class JobService {
     const at = now();
     latest.decision = { kind: "approved", at };
     job.approved_scenarios = { proposal: latest.proposal, feature: latest.feature, plain_text: latest.plain_text };
-    job.state = "checking";
+    job.updated_at = at;
+    job.events.push({ at, kind: "approved", detail: `proposal ${latest.n}; queued` });
+    this.scheduler.add(job);
+    this.save(job);
+    this.scheduler.kick();
+    return this.store.load(id);
+  }
+
+  /**
+   * Cancel a job that has not started (FR65): clarifying, waiting for the owner, or queued. It is thrown
+   * away and never runs. A job that has already run (it has a worktree) cannot be cancelled this way.
+   * @throws {JobError} wrong_state (409); null when there is no such job
+   */
+  cancel(id: string): Job | null {
+    const job = this.store.load(id);
+    if (!job) return null;
+    if (!["clarifying", "waiting_for_you", "queued"].includes(job.state) || job.worktree) {
+      throw new JobError("wrong_state", `The job is ${job.state}; only a job that has not started can be cancelled.`);
+    }
+    const at = now();
+    job.events.push({ at, kind: "cancelled", detail: `cancelled while ${job.state}` });
+    job.state = "thrown_away";
+    job.stage = null;
     job.waiting_for = null;
     job.updated_at = at;
-    job.events.push({ at, kind: "approved", detail: `proposal ${latest.n}` });
-    this.store.save(job);
-    this.enqueue(job.id, () => this.createWorktree(job.id));
+    this.save(job);
     return job;
+  }
+
+  /** The queue mode in force (FR62(a)). */
+  get queueMode(): QueueMode {
+    return this.scheduler.mode;
+  }
+
+  /** "Run queue" (FR62(a)): the started job's id (null if one is already running or none is queued) and the ids still queued. */
+  runQueue(): { started: string | null; queued: string[] } {
+    const started = this.scheduler.runQueue();
+    return { started, queued: this.scheduler.queued().map((j) => j.id) };
+  }
+
+  /**
+   * Called by the scheduler only: the job becomes "running" now and runs its pipeline in the background —
+   * worktree and red gate (stage "checking") for a newly approved job, planning onwards for a sent-back one.
+   * When it leaves "running" the scheduler is asked for the next job.
+   */
+  private startJob(job: Job): void {
+    const fresh = !job.frozen_checks;
+    const at = now();
+    job.state = "running";
+    job.stage = fresh ? "checking" : "planning";
+    job.current_task = null;
+    job.waiting_for = null;
+    job.updated_at = at;
+    this.save(job);
+    this.enqueue(job.id, async () => {
+      let failure: string | null = null;
+      try {
+        await (fresh ? this.createWorktree(job.id) : this.runJob(job.id));
+      } catch (error) {
+        failure = error instanceof Error ? error.message : String(error);
+      } finally {
+        const after = this.store.load(job.id);
+        if (after?.state === "running") {
+          // Never leave a job "running" with nothing behind it: that would hold the queue forever.
+          const doneAt = now();
+          after.state = "stuck";
+          after.updated_at = doneAt;
+          after.events.push({ at: doneAt, kind: "stuck", detail: failure ? `The job failed: ${failure}` : "The job stopped before it finished." });
+          this.save(after);
+        }
+        this.scheduler.kick();
+      }
+    });
   }
 
   /** @throws {JobError} wrong_state (409) or invalid_note (400); null when there is no such job */
@@ -287,10 +367,10 @@ export class JobService {
     if (job.proposals.filter((p) => p.decision?.kind === "rejected").length >= MAX_REJECTIONS) {
       job.state = "not_agreed";
       job.events.push({ at, kind: "not_agreed", detail: `${MAX_REJECTIONS} proposals were rejected.` });
-      this.store.save(job);
+      this.save(job);
     } else {
       job.state = "clarifying";
-      this.store.save(job);
+      this.save(job);
       this.enqueue(job.id, () => this.proposeScenarios(job.id));
     }
     return job;
@@ -306,7 +386,7 @@ export class JobService {
       job.waiting_for = null;
       job.updated_at = at;
       job.events.push({ at, kind: "stuck", detail });
-      this.store.save(job);
+      this.save(job);
     };
     const project = this.resolveProject(job.project);
     const language = project?.language;
@@ -323,7 +403,7 @@ export class JobService {
     const at = now();
     job.updated_at = at;
     job.events.push({ at, kind: "worktree_created", detail: `${job.worktree.branch} at ${job.worktree.base_commit}` });
-    this.store.save(job);
+    this.save(job);
     await this.writeAndProveChecks(id);
   }
 
@@ -339,7 +419,7 @@ export class JobService {
       job.waiting_for = null;
       job.updated_at = at;
       job.events.push({ at, kind: "stuck", detail });
-      this.store.save(job);
+      this.save(job);
     };
     if (language !== "typescript" && language !== "python") {
       stuck(first, `Project "${first.project}" can no longer be found.`);
@@ -354,7 +434,7 @@ export class JobService {
       return;
     }
     first.events.push({ at: now(), kind: "feature_written", detail: featurePath });
-    this.store.save(first);
+    this.save(first);
 
     let previous: string | null = null;
     for (let attempt = 1; attempt <= MAX_STEP_DEFINITION_ATTEMPTS; attempt++) {
@@ -435,12 +515,11 @@ export class JobService {
           stuck(job, `Could not commit the frozen checks: ${error instanceof Error ? error.message : String(error)}`);
           return;
         }
-        // A frozen job starts at once. Queue ordering, run-on-my-word and restarts are M42.
         job.state = "running";
         job.stage = "planning";
         job.waiting_for = null;
         job.events.push({ at, kind: "checks_frozen", detail: `${job.frozen_checks.files.length} file(s)` });
-        this.store.save(job);
+        this.save(job);
         await this.runJob(id);
         return;
       }
@@ -448,7 +527,7 @@ export class JobService {
         stuck(job, `The step definitions failed the red gate ${MAX_STEP_DEFINITION_ATTEMPTS} times.`);
         return;
       }
-      this.store.save(job);
+      this.save(job);
     }
   }
 
@@ -463,7 +542,7 @@ export class JobService {
       job.waiting_for = null;
       job.updated_at = at;
       job.events.push({ at, kind: "stuck", detail });
-      this.store.save(job);
+      this.save(job);
     };
     const plan = await this.planTasks(job, worktree, stuck);
     if (!plan) return;
@@ -471,7 +550,7 @@ export class JobService {
       job.current_task = i;
       job.stage = "working";
       job.updated_at = now();
-      this.store.save(job);
+      this.save(job);
       if (!(await this.workTask(job, i, worktree, stuck))) return;
     }
     const at = now();
@@ -479,7 +558,7 @@ export class JobService {
     job.updated_at = at;
     job.events.push({ at, kind: "tasks_checked", detail: `${plan.tasks.length} task(s)` });
     job.stage = "final_checks";
-    this.store.save(job);
+    this.save(job);
     const project = this.resolveProject(job.project);
     const commands = project?.commands ?? (project?.language === "python" ? PYTHON_COMMANDS : project ? TYPESCRIPT_COMMANDS : null);
     if (!commands) {
@@ -488,7 +567,7 @@ export class JobService {
     }
     const final = await runFinalChecks({ worktree, commands }, (record) => {
       job.checks.push(record);
-      this.store.save(job);
+      this.save(job);
     });
     if (!final.ok) {
       stuck(final.output);
@@ -506,7 +585,7 @@ export class JobService {
     job.waiting_for = null;
     job.updated_at = doneAt;
     job.events.push({ at: doneAt, kind: "ready_for_sign_off", detail: `${plan.tasks.length} task(s)` });
-    this.store.save(job);
+    this.save(job);
   }
 
   private async planTasks(job: Job, worktree: string, stuck: (detail: string) => void) {
@@ -580,7 +659,7 @@ export class JobService {
       if (accepted) {
         job.plan = { at, tasks: accepted.tasks };
         job.events.push({ at, kind: "plan_accepted", detail: `${accepted.tasks.length} task(s)` });
-        this.store.save(job);
+        this.save(job);
         return job.plan;
       }
       job.events.push({ at, kind: "plan_rejected", detail: `attempt ${attempt}: ${detail}` });
@@ -588,7 +667,7 @@ export class JobService {
         stuck(`The plan was rejected ${MAX_PLAN_ATTEMPTS} times: ${reasons.join(" ")}`);
         return null;
       }
-      this.store.save(job);
+      this.save(job);
     }
     return null;
   }
@@ -668,7 +747,7 @@ export class JobService {
           const guarded = await this.guardAndCommit(job, index);
           if (guarded.ok) {
             job.events.push({ at: now(), kind: "task_checked", detail: `task ${index + 1}` });
-            this.store.save(job);
+            this.save(job);
             return true;
           }
           feedback = guarded.output;
@@ -676,7 +755,7 @@ export class JobService {
           feedback = check.output;
         }
       }
-      this.store.save(job);
+      this.save(job);
       messages.push({ role: "user", content: feedback });
     }
     stuck(`${label} did not pass its checks within ${MAX_TASK_TURNS} turns.`);
@@ -692,7 +771,7 @@ export class JobService {
     const commands = project?.commands ?? (project?.language === "python" ? PYTHON_COMMANDS : project ? TYPESCRIPT_COMMANDS : null);
     const message = (output: string) => {
       job.events.push({ at: now(), kind: "check_failed", detail: `task ${taskIndex + 1}: ${output.split("\n")[0]}` });
-      this.store.save(job);
+      this.save(job);
       return { ok: false as const, output };
     };
     if (!commands) return message(`Project "${job.project}" can no longer be found, so the checks cannot run.`);
@@ -700,7 +779,7 @@ export class JobService {
       { worktree: job.worktree!.path, commands, task: job.plan!.tasks[taskIndex], taskIndex },
       (record) => {
         job.checks.push(record);
-        this.store.save(job);
+        this.save(job);
       }
     );
     return result.ok ? result : message(result.output);
@@ -723,7 +802,7 @@ export class JobService {
     const at = now();
     const record = (exit_status: number, output: string) => {
       job.checks.push({ at, task: taskIndex, check: "guard", command: "file guard", exit_status, output });
-      this.store.save(job);
+      this.save(job);
     };
     try {
       const result = await runGuard(input);
@@ -732,18 +811,18 @@ export class JobService {
         record(1, output);
         await restoreAfterRejection({ ...input, changed: result.changed });
         job.events.push({ at: now(), kind: "check_failed", detail: `task ${taskIndex + 1}: ${output.split("\n")[0]}` });
-        this.store.save(job);
+        this.save(job);
         return { ok: false, output };
       }
       const ff = await runFailFirst({ worktree, changed: result.changed, unitTestCommand: task.unit_test_command, taskFiles: task.files });
       if (ff.command !== undefined) {
         job.checks.push({ at: now(), task: taskIndex, check: "fail_first", command: ff.command, exit_status: ff.exitStatus ?? 1, output: ff.output });
-        this.store.save(job);
+        this.save(job);
       }
       if (ff.rejected) {
         const output = `Fail-first rejected the task and nothing was committed.\n${ff.output}`;
         job.events.push({ at: now(), kind: "check_failed", detail: `task ${taskIndex + 1}: ${output.split("\n")[0]}` });
-        this.store.save(job);
+        this.save(job);
         return { ok: false, output };
       }
       const sha = await commitPaths(worktree, result.changed, `ken-code: task ${taskIndex + 1}: ${task.goal}`);
@@ -753,13 +832,13 @@ export class JobService {
       }
       record(0, "");
       job.events.push({ at: now(), kind: "task_committed", detail: `task ${taskIndex + 1}: ${sha.slice(0, 7)}` });
-      this.store.save(job);
+      this.save(job);
       return { ok: true };
     } catch (error) {
       const output = `The file guard could not run: ${error instanceof Error ? error.message : String(error)}`;
       record(1, output);
       job.events.push({ at: now(), kind: "check_failed", detail: `task ${taskIndex + 1}: ${output}` });
-      this.store.save(job);
+      this.save(job);
       return { ok: false, output };
     }
   }
@@ -775,20 +854,20 @@ export class JobService {
   /** Ask the job model for a scenario proposal (read-only on the project folder); 3 invalid replies make the job stuck. */
   private async proposeScenarios(id: string): Promise<void> {
     const first = this.store.load(id);
-    if (!first) return;
+    if (!first || first.state === "thrown_away") return;
     const project = this.resolveProject(first.project);
     const language = project?.language;
     if (!project || (language !== "typescript" && language !== "python")) {
       first.state = "stuck";
       first.waiting_for = null;
       first.events.push({ at: now(), kind: "stuck", detail: `Project "${first.project}" can no longer be found.` });
-      this.store.save(first);
+      this.save(first);
       return;
     }
     const library = [...new Set([...(await readStepLibrary(project.folder, language)), ...readServerStepLibrary(this.jobsDir, first.project).map((e) => e.phrase)])];
     for (let attempt = 1; attempt <= MAX_PROPOSAL_ATTEMPTS; attempt++) {
       const job = this.store.load(id);
-      if (!job) return;
+      if (!job || job.state === "thrown_away") return;
       const startedAt = Date.now();
       let outcome: "ok" | "invalid" | "error" = "error";
       let detail: string | undefined;
@@ -830,7 +909,7 @@ export class JobService {
         job.state = "waiting_for_you";
         job.waiting_for = "approval";
         job.events.push({ at, kind: "proposed", detail: `proposal ${n}` });
-        this.store.save(job);
+        this.save(job);
         return;
       }
       if (attempt === MAX_PROPOSAL_ATTEMPTS) {
@@ -842,7 +921,7 @@ export class JobService {
           detail: `The model gave no usable scenario proposal in ${MAX_PROPOSAL_ATTEMPTS} attempts.`,
         });
       }
-      this.store.save(job);
+      this.save(job);
     }
   }
 
@@ -885,7 +964,7 @@ export class JobService {
   private async askQuestions(id: string, language: string): Promise<void> {
     for (let attempt = 1; attempt <= MAX_QUESTION_ATTEMPTS; attempt++) {
       const job = this.store.load(id);
-      if (!job) return;
+      if (!job || job.state === "thrown_away") return;
       const startedAt = Date.now();
       let outcome: "ok" | "invalid" | "error" = "error";
       let detail: string | undefined;
@@ -919,12 +998,12 @@ export class JobService {
         job.state = "waiting_for_you";
         job.waiting_for = "answers";
         job.events.push({ at, kind: "questions_asked", detail: `${questions.length} question(s)` });
-        this.store.save(job);
+        this.save(job);
         return;
       }
       if (questions) {
         job.events.push({ at, kind: "no_questions" });
-        this.store.save(job);
+        this.save(job);
         await this.proposeScenarios(id);
         return;
       }
@@ -937,7 +1016,7 @@ export class JobService {
           detail: `The model gave no usable questions in ${MAX_QUESTION_ATTEMPTS} attempts.`,
         });
       }
-      this.store.save(job);
+      this.save(job);
     }
   }
 

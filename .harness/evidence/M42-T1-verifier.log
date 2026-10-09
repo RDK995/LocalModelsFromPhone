@@ -1,0 +1,64 @@
+VERIFICATION RUN FOR M42-T1
+==========================
+
+Command run:
+cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsQueue.test.ts && bun test && bun run typecheck && cd ../mobile && bun test && bun run typecheck
+
+Exit Status: 0
+
+Test Results Summary:
+- jobsQueue.test.ts: 7 pass, 0 fail
+- server/src (full): 762 pass, 0 fail
+- server typecheck: 0 errors
+- mobile tests: 850 pass, 0 fail
+- mobile typecheck: 0 errors
+
+Files Changed (vs 6e58c32):
+- server/src/jobs/jobQueue.ts (new)
+- server/src/jobs/jobs.ts (modified)
+- server/src/jobs/jobStore.ts (modified)
+- server/src/http/jobRoutes.ts (modified)
+- server/src/index.ts (modified)
+- server/src/http/jobsQueue.test.ts (new)
+- server/src/http/jobsProposals.test.ts (modified)
+- server/src/http/jobsWorktree.test.ts (modified)
+
+Test Changes - jobsProposals.test.ts:
+- Line 193: expect(done.state).toBe("checking") → expect(done.state).toBe("running")
+- Line 237: expect(onDisk(id).state).toBe("checking") → expect(onDisk(id).state).toBe("running")
+(State expectation changes only, no assertion removed)
+
+Test Changes - jobsWorktree.test.ts:
+- Line 1: Added afterEach to imports (harness)
+- Lines 12-18: Added held gate variable and hold() function (harness)
+- Lines 22-29: Modified fakeOllama implementation to use gate instead of Promise<never>:
+  OLD: if (content === undefined) await new Promise<never>(() => {});
+  NEW: if (content === undefined && wait) await wait;
+  (Harness improvement - no assertion weakened)
+- Lines 83-94: Added afterEach hook to release held jobs and wait until queue empty (harness)
+- Line 50: waitFor condition changed "checking" to "running" (state name change)
+- Line 105: expect(state).toBe("checking") → expect(state).toBe("running")
+- Line 106: await waitFor(job.id, "checking") → await waitFor(job.id, "running")
+- Line 128: await waitFor(job.id, "checking") → await waitFor(job.id, "running")
+(All state expectation changes only, no assertion removed or loosened)
+
+jobsQueue.test.ts Assertions Verified:
+✓ Line 154-161: M42-AC1 - DEFAULT_QUEUE_MODE equals "start_at_once"
+✓ Line 163-207: M42-AC1/AC2 - Three jobs run one at a time in approval order (start_at_once mode)
+✓ Line 168: First approved job state is "running"
+✓ Line 171: Second approved job state is "queued"
+✓ Line 174: Third approved job state is "queued"
+✓ Line 183-186: Running job cannot be cancelled (409 with "wrong_state" error)
+✓ Line 177-181: Jobs run one at a time as proven by stepCalls ordering
+✓ Line 205-206: Approval order maintained (x completes before y starts, y completes before z starts)
+✓ Line 209-247: M42-AC1 - Run on my word mode: no jobs start until run-queue called
+✓ Line 220-225: POST /v1/jobs/run-queue returns 200 with queue_mode, started job, and remaining queued jobs
+✓ Line 243-246: run-queue in start_at_once mode returns 200 (harmless)
+✓ Line 249-266: M42-AC2 - Queued job can be cancelled and never runs
+✓ Line 252-256: Cancel returns 200 with "thrown_away" state and "cancelled" event
+✓ Line 258-264: Cancelled job never runs (stepCalls empty)
+✓ Line 265: Cannot cancel an already-cancelled job (409)
+✓ Line 268-284: M42-AC2 - Waiting jobs can be cancelled
+✓ Line 286-302: M42-AC2 - Cancelled job with in-flight model call stays thrown_away
+✓ Line 119-122: M42-AC2 - Every job reports exactly one FR65 state, at most one running
+✓ Line 120: Running jobs carry a stage

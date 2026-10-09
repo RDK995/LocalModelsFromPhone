@@ -1,0 +1,71 @@
+commit: 6e58c326397cc18bbdf3a3ec24c57d200380f641 (uncommitted worker changes on top)
+== server: bun test src/http/jobsQueue.test.ts
+bun test v1.4.0 (1381054db)
+
+ 7 pass
+ 0 fail
+ 448 expect() calls
+Ran 7 tests across 1 file. [2.00s]
+exit 0
+== server: bun test
+bun test v1.4.0 (1381054db)
+
+src/http/jobsRedGate.test.ts:
+
+src/http/deepResearchPassages.test.ts:
+
+src/http/deepResearchDate.test.ts:
+
+src/http/deepResearchStop.test.ts:
+
+src/http/deepResearchBreadthFirst.test.ts:
+
+src/http/deepResearchPlanCount.test.ts:
+
+src/http/deepResearchPrices.test.ts:
+
+src/http/deepResearchResume.test.ts:
+
+src/http/deepResearch.test.ts:
+
+src/http/replyTokenCount.test.ts:
+
+src/http/jobsRedGatePython.test.ts:
+
+src/http/deepResearchUnreadable.test.ts:
+
+src/http/deepResearchModelCalls.test.ts:
+
+src/http/deepResearchPartialNotes.test.ts:
+
+src/http/contextWindow.test.ts:
+
+src/http/streamKeepAlive.test.ts:
+
+src/http/deepResearchQuotes.test.ts:
+
+src/http/deepResearchStartedSteps.test.ts:
+
+src/generations/manager.test.ts:
+
+src/generations/research.test.ts:
+
+ 762 pass
+ 0 fail
+ 6508 expect() calls
+Ran 762 tests across 69 files. [215.65s]
+exit 0
+== server: typecheck
+$ tsc --noEmit
+exit 0
+== mobile: bun test
+bun test v1.4.0 (1381054db)
+
+ 850 pass
+ 0 fail
+ 14377 expect() calls
+Ran 850 tests across 59 files. [2.76s]
+exit 0
+== mobile: typecheck
+$ tsc --noEmit
+exit 0

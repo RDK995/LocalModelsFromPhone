@@ -36,6 +36,7 @@ import { join } from "path";
 import { DEFAULT_CODING_MODELS_FILE, readCodingModelsConfig } from "./codingModels";
 import { DEFAULT_PROJECTS_FILE, readProjectsConfig } from "./jobs/projects";
 import { DEFAULT_JOBS_DIR, DEFAULT_WORKTREES_DIR } from "./jobs/jobStore";
+import { parseQueueMode } from "./jobs/jobQueue";
 import { GenerationManager } from "./generations/manager";
 import { createServer, DEFAULT_RESEARCH_MODEL, setValidToken } from "./http/server";
 import { OllamaClient } from "./ollama/client";
@@ -122,6 +123,7 @@ export function main(env: Record<string, string | undefined> = process.env): voi
     jobs: {
       jobsDir: env.PHONE_MODELS_JOBS_DIR || DEFAULT_JOBS_DIR,
       worktreesDir: env.PHONE_MODELS_WORKTREES_DIR || DEFAULT_WORKTREES_DIR,
+      queueMode: parseQueueMode(env.PHONE_MODELS_JOB_QUEUE_MODE),
     },
   });
 
