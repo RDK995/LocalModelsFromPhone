@@ -37,3 +37,8 @@ export async function createJobWorktree(
   await run(install.join(" "), path, install);
   return { path, branch, base_commit };
 }
+
+/** Removes the job's worktree directory (force: it holds untracked install output). The branch is kept. */
+export async function removeJobWorktree(projectFolder: string, worktreePath: string): Promise<void> {
+  await run("git worktree remove", projectFolder, ["git", "worktree", "remove", "--force", worktreePath]);
+}

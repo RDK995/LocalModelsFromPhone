@@ -1,0 +1,43 @@
+Verification of M41-T2: approve at sign-off
+============================================
+
+Current commit: 38a43f9 (M41: implementation phase handoff after T1 (CONTINUE))
+
+Test Command:
+cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsSignOffApprove.test.ts && bun test src/http/jobsSignOffView.test.ts src/http/jobsSignOff.test.ts src/jobs && bun run typecheck
+
+Test Results:
+=============
+
+First test file (jobsSignOffApprove.test.ts):
+bun test v1.4.0 (1381054db)
+
+ 2 pass
+ 0 fail
+ 35 expect() calls
+Ran 2 tests across 1 file. [4.30s]
+
+Second batch (jobsSignOffView.test.ts, jobsSignOff.test.ts, src/jobs):
+bun test v1.4.0 (1381054db)
+
+ 117 pass
+ 0 fail
+ 299 expect() calls
+Ran 117 tests across 12 files. [33.55s]
+
+Type checking:
+$ tsc --noEmit
+(no errors)
+
+Exit Status: 0
+
+Files Changed:
+- server/src/http/jobRoutes.ts (modified)
+- server/src/jobs/jobStore.ts (modified)
+- server/src/jobs/jobs.ts (modified)
+- server/src/jobs/worktree.ts (modified)
+- server/src/http/jobsSignOffApprove.test.ts (new)
+- server/src/jobs/stepLibrary.test.ts (new)
+- server/src/jobs/stepLibrary.ts (new)
+
+All changed files are in the Files Allowed To Change list.

@@ -21,7 +21,8 @@ import { runFinalChecks, runTaskChecks } from "./taskChecks";
 import { PLAN_SCHEMA, validatePlan } from "./taskPlan";
 import { WORKER_ACTION_SCHEMA, applyEdit, parseWorkerAction } from "./workerTurn";
 import { captureSignOff, signOffView } from "./signOff";
-import { createJobWorktree } from "./worktree";
+import { createJobWorktree, removeJobWorktree } from "./worktree";
+import { addToStepLibrary, readServerStepLibrary } from "./stepLibrary";
 import { proposalSchema, readStepLibrary, renderFeature, renderPlainText, validateProposal, type Proposal } from "./scenarios";
 
 export const MAX_QUESTION_ATTEMPTS = 3;
@@ -54,7 +55,7 @@ export class JobService {
   private readonly chains = new Map<string, Promise<unknown>>();
 
   constructor(
-    jobsDir: string,
+    private readonly jobsDir: string,
     private readonly ollama: OllamaChatClient,
     private readonly resolveProject: ProjectResolver = () => null,
     private readonly worktreesDir: string = DEFAULT_WORKTREES_DIR,
@@ -86,6 +87,7 @@ export class JobService {
       current_task: null,
       checks: [],
       sign_off: null,
+      decisions: [],
       model_calls: [],
       events: [{ at, kind: "created" }],
     };
@@ -147,6 +149,40 @@ export class JobService {
     if (!job) return null;
     if (!job.sign_off) throw new JobError("wrong_state", `The job is ${job.state}; it is not ready for sign-off.`);
     return signOffView(job);
+  }
+
+  /**
+   * Approve at sign-off (FR72): the job is approved, its worktree removed, its branch kept, and its new
+   * steps join the project's step library, frozen. Nothing is merged or pushed.
+   * @throws {JobError} wrong_state (409); null when there is no such job
+   */
+  async approveSignOff(id: string): Promise<Job | null> {
+    const job = this.store.load(id);
+    if (!job) return null;
+    if (job.state !== "ready_for_sign_off" || !job.worktree) {
+      throw new JobError("wrong_state", `The job is ${job.state}; it is not ready for sign-off.`);
+    }
+    const project = this.resolveProject(job.project);
+    if (project) await removeJobWorktree(project.folder, job.worktree.path);
+    const at = now();
+    const files = (job.frozen_checks?.files ?? []).filter((f) => f.path.startsWith("features/steps/"));
+    const phrases = new Set<string>();
+    for (const scenario of job.approved_scenarios?.proposal.scenarios ?? []) {
+      for (const step of [...scenario.given, ...scenario.when, ...scenario.then]) {
+        if ("new_step" in step) phrases.add(step.new_step);
+      }
+    }
+    if (phrases.size > 0) {
+      addToStepLibrary(this.jobsDir, job.project, [...phrases].map((phrase) => ({ phrase, job: job.id, at, frozen: true as const, files })));
+    }
+    job.state = "approved";
+    job.stage = null;
+    job.waiting_for = null;
+    job.updated_at = at;
+    job.decisions.push({ kind: "approve", at });
+    job.events.push({ at, kind: "approved", detail: `branch ${job.worktree.branch} kept as it is` });
+    this.store.save(job);
+    return job;
   }
 
   /** Resolves when everything queued for the job so far has finished (for tests and shutdown). */
@@ -681,7 +717,7 @@ export class JobService {
       this.store.save(first);
       return;
     }
-    const library = await readStepLibrary(project.folder, language);
+    const library = [...new Set([...(await readStepLibrary(project.folder, language)), ...readServerStepLibrary(this.jobsDir, first.project).map((e) => e.phrase)])];
     for (let attempt = 1; attempt <= MAX_PROPOSAL_ATTEMPTS; attempt++) {
       const job = this.store.load(id);
       if (!job) return;

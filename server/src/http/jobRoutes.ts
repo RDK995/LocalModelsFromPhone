@@ -124,6 +124,19 @@ export function buildJobRoutes(options: JobsOptions | undefined, projects: { con
     },
     {
       method: "POST",
+      path: "/v1/jobs/{id}/sign-off/approve",
+      handler: async (_req, params) => {
+        try {
+          const job = await service.approveSignOff(params.id);
+          return job ? json({ ...job, branch: job.worktree?.branch ?? null }) : notFound();
+        } catch (error) {
+          if (error instanceof JobError) return fail(error.code, error.reason, 409);
+          throw error;
+        }
+      },
+    },
+    {
+      method: "POST",
       path: "/v1/jobs/{id}/reject",
       handler: async (req, params) => {
         let raw: unknown;

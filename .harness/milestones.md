@@ -880,10 +880,12 @@ C4, C7, C16 (C16 per D-M36-1, agreed by the owner 2026-10-08; it owns the job li
 ### Evidence
 
 - M41-AC1: server/src/http/jobsSignOffView.test.ts (M41-T1) — scenarios with result, every check with command and exit status, files with added/removed equal to `git diff --numstat` and diff equal to `git diff <base>..<branch> -- <path>`, sha256 at tip; 409 not ready, 404 unknown; checkout unchanged. .harness/evidence/M41-T1-verifier.log (exit 0).
+- M41-AC2: server/src/http/jobsSignOffApprove.test.ts (M41-T2) — approve -> approved, branch named, decision and event recorded; worktree removed (dir and git worktree list); ken-code/<id> tip unchanged; checkout branch/HEAD unchanged, no remote, only `git worktree remove` on the path; frozen step-library entry at <jobsDir>/step-library/<project>.json offered in the next job's proposal phrase enum; 409/404. .harness/evidence/M41-T2-verifier.log (exit 0).
 
 Tasks:
 - T1 — sign-off view (AC1)   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS — verifier exit 0
-- T2..T5 — PLANNED, not yet routed
+- T2 — approve at sign-off (AC2)   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS — verifier exit 0
+- T3..T5 — PLANNED, not yet routed
 
 ### Validation
 
@@ -900,6 +902,7 @@ Tasks:
 - Size: 6 acceptance criteria (6-7 band: run it, size noted).
 - Handoff 2026-10-09 (implementation phase, before any task): branch opened and Baseline recorded; M40a archived. Not yet done: recon of server/src/jobs (step library existence, job record store, sign-off route), task breakdown and packets. No task routed.
 - Task breakdown 2026-10-09 (continuation 1): packets at .harness/tasks/M41-T1.md .. M41-T5.md. T1 sign-off view + `job.sign_off` captured at ready_for_sign_off (AC1); T2 approve + server-held step library at <jobsDir>/step-library/<project>.json (AC2); T3 throw away with confirmation (AC4); T4 send back with note, MAX_SEND_BACKS 2 (AC3); T5 record completeness + restart equality (AC5); AC6 is the milestone validation. All routed Mid (sonnet), ORDINARY_IMPLEMENTATION; run in order (shared files jobs.ts/jobStore.ts/jobRoutes.ts).
+- M41-T2 (optional): approve event kind is `approved`, the same kind scenario approval uses; approve skips worktree removal when the project cannot be resolved but still marks the job approved; step-library entry `files` lists every frozen features/steps file of the job; the no-push/merge/rebase assertion is a source-text check.
 - Known gap, out of scope (FR66/FR67 follow-on): the server-held step library offers an approved job's step phrases to the next job's proposal, but the next job's worktree is made from the project's HEAD, which does not contain those step definitions; copying library definitions into a new worktree is not built in M41.
 - Send back from *stuck* (FR71 "counts as a FR72 fix round") is not built in M41; it belongs with failing tasks (M45).
 - Handoff 2026-10-09 (continuation 1, turn budget): T1 accepted and committed (16d396a). Next: route M41-T2 (packet ready) at Mid, then T3, T4, T5 in order; each packet's 'Context from earlier M41 tasks' block describes T1 and must be checked against the committed code. Baseline broad validation was not separately recorded; M40b's review ran it green at a70e76b.

@@ -19129,7 +19129,9 @@
           "id": "M41-AC2",
           "text": "API test: approve makes the job *approved*, removes its worktree, leaves `ken-code/<job id>` with its commits and names it in the response; the project's checked-out branch and its HEAD are unchanged and no push, merge or rebase is run; the job's new steps are in the project's step library, frozen, and are offered to the next job's scenario proposal.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsSignOffApprove.test.ts (M41-T2): approve -> 200 state approved, top-level branch and worktree.branch named, decisions [{kind approve, at}], event approved; worktree dir gone and absent from git worktree list; ken-code/<id> tip and commit count unchanged; project branch name and HEAD unchanged; git remote empty; approve path source has only git worktree remove; <jobsDir>/step-library/<project>.json entry frozen with job, at, features/steps files+sha256; second job proposal format phrase enum carries the phrase; 409 wrong_state, 404 unknown — .harness/evidence/M41-T2-verifier.log (exit 0: 2 pass; 117 pass; tsc clean)"
+          ]
         },
         {
           "id": "M41-AC3",
@@ -19187,9 +19189,15 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "new owner decision route and a server-held step library read by the existing proposal call"
           },
-          "attempts": [],
-          "evidence": null,
-          "status": "PLANNED",
+          "attempts": [
+            {
+              "rung": 3,
+              "tier": "Mid",
+              "result": "PASS"
+            }
+          ],
+          "evidence": ".harness/evidence/M41-T2-verifier.log",
+          "status": "ACCEPTED",
           "packet": ".harness/tasks/M41-T2.md",
           "commit": null
         },
@@ -19244,7 +19252,8 @@
       "validation": [],
       "follow_ups": [
         "Size: 6 acceptance criteria (6-7 band: run it, size noted).",
-        "Handoff 2026-10-09 (implementation phase, before any task): branch opened and Baseline recorded; M40a archived. Not yet done: recon of server/src/jobs (step library existence, job record store, sign-off route), task breakdown and packets. No task routed."
+        "Handoff 2026-10-09 (implementation phase, before any task): branch opened and Baseline recorded; M40a archived. Not yet done: recon of server/src/jobs (step library existence, job record store, sign-off route), task breakdown and packets. No task routed.",
+        "M41-T2 (optional): approve event kind is `approved`, the same kind scenario approval uses (detail differs); approve skips worktree removal when the project cannot be resolved but still marks the job approved; step-library entry files lists every frozen features/steps file of the job, not only the one defining the phrase; the no-push/merge/rebase assertion is a source-text check."
       ],
       "complexity_signals": [],
       "ordering_decision": "Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and current_milestone was null, so the new milestones run in order M34 ... M52. FR62 says the timing study comes first and nothing else in FR63-FR77 is built until the owner's (a)-(c) choices are recorded, so M34-M35 are the study and every later milestone is gated on M35. After the gate, ordered by integration risk: projects and both starter kits first (M36-M37; the Python toolchain is not installed and cucumber-js under Bun is unchecked), then the server job pipeline as a walking skeleton through the API with a scripted fake Ollama (questions/scenarios M38, red gate M39, tasks to ready for sign-off M40, sign-off and record M41), then deepening it (queue and restarts M42, worker guards M43, allow-list and packages M44, failing tasks M45, chat waits M46, pinned model M47), then the phone screens (M48-M50), then the live Mac run (M51) and the live iPhone proof (M52), which need everything before them.",
