@@ -10,7 +10,7 @@ import type { Question } from "./jobQuestions";
 import type { PackageRegistry } from "./packageInstall";
 import type { PlainStep, Proposal } from "./scenarios";
 import type { FrozenChecks } from "./stepDefinitions";
-import type { CheckRecord } from "./taskChecks";
+import type { CheckName, CheckRecord } from "./taskChecks";
 import type { PlannedTask } from "./taskPlan";
 
 export const DEFAULT_JOBS_DIR = join(homedir(), ".phone-models", "jobs");
@@ -83,6 +83,35 @@ export interface PackageRequest {
   install: { command: string; exit_status: number; output: string; timed_out: boolean } | null;
 }
 
+/** FR71: the multiple-choice question asked when a task keeps failing; the owner answers with an option index. */
+export interface TaskQuestion {
+  at: string;
+  /** Index into plan.tasks of the task that keeps failing. */
+  task: number;
+  question: string;
+  options: string[];
+  /** "unanswered": the server restarted while the job waited for the answer (FR75). */
+  decision: { kind: "chosen"; at: string; choice: number; option: string } | { kind: "unanswered"; at: string } | null;
+}
+
+/** FR71: a task the planner split into smaller tasks; `into` replaced `original` at `task` in plan.tasks. */
+export interface TaskSplit {
+  at: string;
+  task: number;
+  original: PlannedTask;
+  into: PlannedTask[];
+}
+
+/** FR71: why a job became stuck through the failing-task ladder, and what was tried. */
+export interface StuckView {
+  reason: string;
+  /** The check whose failure was last seen, or null when the last failure did not come from a check. */
+  failing_check: CheckName | null;
+  /** Its trimmed output (or the failure reason when there was no check output). */
+  output: string;
+  steps_tried: string[];
+}
+
 /** A job check: one of the task checks, or an approved package install (FR70). */
 export type JobCheck = CheckRecord | (Omit<CheckRecord, "check"> & { check: "package_install" });
 
@@ -91,7 +120,7 @@ export interface Job {
   project: string;
   request: string;
   state: JobState;
-  waiting_for: "answers" | "approval" | "package" | null;
+  waiting_for: "answers" | "approval" | "package" | "task_question" | null;
   created_at: string;
   updated_at: string;
   questions: Question[];
@@ -127,6 +156,12 @@ export interface Job {
   decisions: Array<{ kind: "approve" | "send_back" | "throw_away" | "resume"; at: string; note?: string }>;
   /** Dependencies the worker asked for (FR70), oldest first. */
   package_requests: PackageRequest[];
+  /** FR71: the latest question about a failing task; null when none was asked. */
+  task_question: TaskQuestion | null;
+  /** FR71: tasks split into smaller tasks, oldest first. */
+  task_splits: TaskSplit[];
+  /** FR71: set when the job became stuck through the failing-task ladder; null otherwise. */
+  stuck: StuckView | null;
   model_calls: JobModelCall[];
   events: JobEvent[];
 }
@@ -162,6 +197,9 @@ export class JobStore {
       job.sign_off ??= null;
       job.decisions ??= [];
       job.package_requests ??= [];
+      job.task_question ??= null;
+      job.task_splits ??= [];
+      job.stuck ??= null;
       return job;
     } catch {
       return null;

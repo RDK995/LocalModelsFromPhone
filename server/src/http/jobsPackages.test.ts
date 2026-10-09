@@ -57,7 +57,8 @@ const server = createServer({
   ollama: fakeOllama,
   port: 0,
   projects: { configFile },
-  jobs: { jobsDir, worktreesDir, taskLimits: { taskTurnCap: 8, taskWallMs: 1000, clock: () => clockMs, installRunner, installTimeoutMs: 1234 } },
+// FR71 (M45): one attempt per task, so a failing task makes the job stuck at once, as these tests were written to show.
+  jobs: { jobsDir, worktreesDir, taskLimits: { taskAttemptCap: 1, taskTurnCap: 8, taskWallMs: 1000, clock: () => clockMs, installRunner, installTimeoutMs: 1234 } },
 });
 afterAll(() => server.stop(true));
 const auth = { Authorization: "Bearer t", "Content-Type": "application/json" };

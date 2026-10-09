@@ -9,6 +9,10 @@ export const SHORT_FILE_LINES = 100;
 export const MAX_TASK_TURNS = 12;
 /** FR62(c), as recorded in requirements.md Decisions: per task at most 8 minutes wall clock. */
 export const MAX_TASK_WALL_MS = 8 * 60 * 1000;
+/** FR62(c) / FR71, as recorded in requirements.md Decisions: per task at most 5 attempts. */
+export const MAX_TASK_ATTEMPTS = 5;
+/** FR62(c) / FR71, as recorded in requirements.md Decisions: per job at most 60 minutes. */
+export const MAX_JOB_MS = 60 * 60 * 1000;
 
 /** FR41: one job model request (one attempt of one step). Same fields as deep research's log line. */
 export interface JobCallLog {

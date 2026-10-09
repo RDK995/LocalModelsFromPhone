@@ -67,6 +67,24 @@ export function scenariosExecuted(output: string): number | null {
   return null;
 }
 
+/**
+ * FR71: the names of the task's scenarios that a failed scenarios run reports as failing. cucumber-js lists
+ * each failure as "1) Scenario: <name> # <file>:<line>"; behave lists "Failing scenarios:" then
+ * "  <file>:<line>  <name>". Only names among `names` (the task's scenarios) count. When the runner names
+ * none but the task has exactly one scenario, that one failed (the run was filtered to it). Otherwise empty:
+ * the failing scenario is not known.
+ */
+export function failingScenarios(output: string, names: string[]): string[] {
+  const found = new Set<string>();
+  const text = output.replace(/\r/g, "");
+  for (const m of text.matchAll(/^\s*\d+\) Scenario(?: Outline)?: (.+?)(?:\s+#\s.*)?$/gm)) found.add(m[1].trim());
+  const behave = /^Failing scenarios:\n((?:[ \t]+\S+:\d+[ \t]+.+\n?)+)/m.exec(text);
+  if (behave) for (const m of behave[1].matchAll(/^[ \t]+\S+:\d+[ \t]+(.+?)\s*$/gm)) found.add(m[1].trim());
+  const known = names.filter((n) => found.has(n));
+  if (known.length > 0) return known;
+  return names.length === 1 ? [...names] : [];
+}
+
 /** After a timeout: how long the process group gets to stop on SIGTERM before SIGKILL. */
 const KILL_GRACE_MS = 500;
 /** After the SIGKILL: how long to keep reading output still buffered in the pipes before giving up on them. */
@@ -154,7 +172,7 @@ export async function run(argv: string[], cwd: string, timeoutMs: number): Promi
 export async function runTaskChecks(
   input: { worktree: string; commands: ProjectCommands; language: AllowListLanguage; task: PlannedTask; taskIndex: number; timeoutMs?: number },
   record: (r: CheckRecord) => void
-): Promise<{ ok: true } | { ok: false; output: string }> {
+): Promise<{ ok: true } | { ok: false; output: string; check: CheckName; failing_scenarios: string[] }> {
   const timeoutMs = input.timeoutMs ?? CHECK_TIMEOUT_MS;
   for (const { check, argv } of planChecks(input.commands, input.task)) {
     const at = new Date().toISOString();
@@ -176,7 +194,10 @@ export async function runTaskChecks(
         : r.output;
     const output = ok ? "" : trimFailureOutput(raw, input.task.files);
     record({ at, task: input.taskIndex, check, command, exit_status: code, output });
-    if (!ok) return { ok: false, output: `The ${check} check failed (${command}, exit ${code}).\n${output}` };
+    if (!ok) {
+      const failing = check === "scenarios" ? failingScenarios(r.output, input.task.scenarios) : [];
+      return { ok: false, output: `The ${check} check failed (${command}, exit ${code}).\n${output}`, check, failing_scenarios: failing };
+    }
   }
   return { ok: true };
 }

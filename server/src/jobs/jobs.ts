@@ -8,9 +8,9 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "fs";
 import { dirname, join } from "path";
 import type { OllamaChatClient } from "../generations/manager";
 import type { OllamaChatRequest, OllamaChatResponse } from "../ollama/client";
-import { JOB_MODEL, JOB_NUM_CTX, JOB_NUM_PREDICT, MAX_TASK_TURNS, MAX_TASK_WALL_MS, logJobCall, type JobCallLog } from "./jobModel";
+import { JOB_MODEL, JOB_NUM_CTX, JOB_NUM_PREDICT, MAX_JOB_MS, MAX_TASK_ATTEMPTS, MAX_TASK_TURNS, MAX_TASK_WALL_MS, logJobCall, type JobCallLog } from "./jobModel";
 import { QUESTIONS_SCHEMA, validateQuestions, type Question } from "./jobQuestions";
-import { DEFAULT_WORKTREES_DIR, JobStore, type Job, type JobAnswer, type PackageRequest } from "./jobStore";
+import { DEFAULT_WORKTREES_DIR, JobStore, type Job, type JobAnswer, type PackageRequest, type TaskQuestion } from "./jobStore";
 import { INSTALL_TIMEOUT_MS, MANIFEST_FILES, installCommand, runInstall, validatePackageRequest, type InstallRunner, type PackageRequestInput } from "./packageInstall";
 import { DEFAULT_QUEUE_MODE, JobScheduler, type QueueMode } from "./jobQueue";
 import { TYPESCRIPT_COMMANDS, PYTHON_COMMANDS, TYPESCRIPT_FILE_COMMANDS, PYTHON_FILE_COMMANDS } from "./createProject";
@@ -19,8 +19,9 @@ import { runRedGate } from "./redGate";
 import { formatFailures, hashChecks, stepDefinitionsRequest, validateStepFiles, type StepFile } from "./stepDefinitions";
 import { runFailFirst } from "./taskFailFirst";
 import { commitPaths, restoreAfterRejection, runGuard, sha256Of, violationText } from "./taskGuards";
-import { CHECK_TIMEOUT_MS, runFinalChecks, runTaskChecks } from "./taskChecks";
-import { PLAN_SCHEMA, validatePlan } from "./taskPlan";
+import { CHECK_TIMEOUT_MS, runFinalChecks, runTaskChecks, type CheckName } from "./taskChecks";
+import { PLAN_SCHEMA, validatePlan, type PlannedTask } from "./taskPlan";
+import { trimFailureOutput } from "./trimOutput";
 import { WORKER_ACTION_SCHEMA, applyEdit, editFormNote, parseWorkerAction } from "./workerTurn";
 import { canonicalAction, detectLoop, type TurnRecord } from "./loopGuards";
 import { readRange, runCheckAction, runCommandAction, runFileChecks, searchFiles } from "./workerActions";
@@ -40,12 +41,65 @@ export const MAX_PLAN_ATTEMPTS = 2;
 /** Rounds of "send back with a note" a job may have at sign-off (FR72). */
 export const MAX_SEND_BACKS = 2;
 const MAX_PLAN_FILES_LISTED = 200;
+/** FR71: a split and a task question each get one attempt plus one retry; then the ladder moves on. */
+const MAX_SPLIT_ATTEMPTS = 2;
+const MAX_TASK_QUESTION_ATTEMPTS = 2;
+/** FR71: the same scenario failing in this many different tasks makes the job stuck. */
+const SAME_SCENARIO_TASKS = 3;
+/** FR71: the options used when the model gives no usable task question. */
+export const FALLBACK_TASK_OPTIONS = ["Try once more", "Stop the job"];
+const STOP_OPTION = "Stop the job";
+const TASK_QUESTION_SCHEMA: Record<string, unknown> = {
+  type: "object",
+  properties: {
+    question: { type: "string" },
+    options: { type: "array", items: { type: "string" }, minItems: 2, maxItems: 4 },
+  },
+  required: ["question", "options"],
+  additionalProperties: false,
+};
+
+/** FR71: why one attempt at a task failed. */
+interface AttemptFailure {
+  reason: string;
+  /** The check whose failure was the attempt's last, or null when no check failed. */
+  check: CheckName | null;
+  /** Failing scenario names, when the scenarios check failed and they are known. */
+  scenarios: string[];
+  /** The raw failure output (the check's output, or the reason). */
+  output: string;
+}
+
+/** FR71: where a task is on the ladder. Subtasks of a split start with a copy of their parent's. */
+interface Ladder {
+  attempts: number;
+  split: boolean;
+  asked: boolean;
+  failure: AttemptFailure | null;
+  chosen: string | null;
+}
+
+/** FR71: one run of the work loop: the job time budget, the ladders by task, and what was tried. */
+interface RunContext {
+  start: number;
+  /** Owner-wait time, which does not count toward the job time budget. */
+  paused: number;
+  ladders: Map<PlannedTask, Ladder>;
+  /** Scenario name → the different tasks with a failed attempt on it. */
+  scenarioTasks: Map<string, Set<PlannedTask>>;
+  last: AttemptFailure | null;
+  steps: string[];
+}
 const MAX_FILE_CHARS = 8000;
 
 /** Per-task limits (FR62(c)); the defaults are the Decisions values, tests may shrink them or supply a clock (ms). */
 export interface TaskLimits {
   taskTurnCap?: number;
   taskWallMs?: number;
+  /** FR71: attempts per task before the job is stuck; defaults to MAX_TASK_ATTEMPTS. */
+  taskAttemptCap?: number;
+  /** FR71: the job time budget, measured from planning on, owner-wait time excluded; defaults to MAX_JOB_MS. */
+  jobBudgetMs?: number;
   clock?: () => number;
   /** FR70: time limit for each worker-requested command (either check form); defaults to CHECK_TIMEOUT_MS. */
   workerCommandTimeoutMs?: number;
@@ -81,6 +135,8 @@ export class JobService {
    * one the loop holds and saves), never a freshly loaded copy, then resolves the loop's wait.
    */
   private readonly packageWaiters = new Map<string, { job: Job; resolve: () => void }>();
+  /** FR71: task loops paused on a task question, by job id; answered the same way as `packageWaiters`. */
+  private readonly questionWaiters = new Map<string, { job: Job; resolve: (option: string) => void }>();
 
   constructor(
     private readonly jobsDir: string,
@@ -108,7 +164,8 @@ export class JobService {
   private recover(): void {
     for (const job of this.store.list()) {
       const waitingForPackage = job.state === "waiting_for_you" && job.waiting_for === "package";
-      if (job.state !== "running" && !waitingForPackage) continue;
+      const waitingForQuestion = job.state === "waiting_for_you" && job.waiting_for === "task_question";
+      if (job.state !== "running" && !waitingForPackage && !waitingForQuestion) continue;
       const at = now();
       job.state = "interrupted";
       job.waiting_for = null;
@@ -117,12 +174,15 @@ export class JobService {
         const pending = job.package_requests[job.package_requests.length - 1];
         if (pending && !pending.decision) pending.decision = { kind: "unanswered", at };
       }
+      if (waitingForQuestion && job.task_question && !job.task_question.decision) job.task_question.decision = { kind: "unanswered", at };
       job.events.push({
         at,
         kind: "interrupted",
         detail: waitingForPackage
           ? "The server restarted while this job was waiting for a package answer."
-          : "The server restarted while this job was running.",
+          : waitingForQuestion
+            ? "The server restarted while this job was waiting for an answer to a task question."
+            : "The server restarted while this job was running.",
       });
       this.store.save(job);
     }
@@ -169,6 +229,9 @@ export class JobService {
       sign_off: null,
       decisions: [],
       package_requests: [],
+      task_question: null,
+      task_splits: [],
+      stuck: null,
       model_calls: [],
       events: [{ at, kind: "created" }],
     };
@@ -397,6 +460,36 @@ export class JobService {
     this.save(job);
     this.packageWaiters.delete(id);
     waiter.resolve();
+    return this.store.load(id);
+  }
+
+  /**
+   * FR71: the owner answers the question about a task that keeps failing with an option index; the job runs
+   * again and the task's next attempt carries the chosen option.
+   * @throws {JobError} wrong_state (409) or invalid_request (400); null when there is no such job
+   */
+  answerTaskQuestion(id: string, choice: unknown): Job | null {
+    const stored = this.store.load(id);
+    if (!stored) return null;
+    const waiter = this.questionWaiters.get(id);
+    const job = waiter?.job;
+    const pending = job?.task_question;
+    if (stored.state !== "waiting_for_you" || stored.waiting_for !== "task_question" || !waiter || !job || !pending || pending.decision) {
+      throw new JobError("wrong_state", `The job is ${stored.state}; it is not waiting for an answer to a task question.`);
+    }
+    if (typeof choice !== "number" || !Number.isInteger(choice) || choice < 0 || choice >= pending.options.length) {
+      throw new JobError("invalid_request", `Send { "choice": <option index> } with an index from 0 to ${pending.options.length - 1}.`);
+    }
+    const at = now();
+    const option = pending.options[choice];
+    pending.decision = { kind: "chosen", at, choice, option };
+    job.state = "running";
+    job.waiting_for = null;
+    job.updated_at = at;
+    job.events.push({ at, kind: "task_question_answered", detail: `task ${pending.task + 1}: ${option}` });
+    this.save(job);
+    this.questionWaiters.delete(id);
+    waiter.resolve(option);
     return this.store.load(id);
   }
 
@@ -700,14 +793,17 @@ export class JobService {
       job.events.push({ at, kind: "stuck", detail });
       this.save(job);
     };
+    // FR71: the job time budget runs from here (planning included), owner-wait time excluded.
+    const ctx: RunContext = { start: (this.limits.clock ?? Date.now)(), paused: 0, ladders: new Map(), scenarioTasks: new Map(), last: null, steps: [] };
     const plan = from !== undefined && job.plan ? job.plan : await this.planTasks(job, worktree, stuck);
     if (!plan) return;
+    // A split (FR71) replaces a task in plan.tasks in place, so the length is read on every pass.
     for (let i = from ?? 0; i < plan.tasks.length; i++) {
       job.current_task = i;
       job.stage = "working";
       job.updated_at = now();
       this.save(job);
-      if (!(await this.workTask(job, i, worktree, stuck))) return;
+      if (!(await this.climbLadder(job, i, worktree, ctx, stuck))) return;
     }
     const at = now();
     job.stage = "tasks_checked";
@@ -828,10 +924,255 @@ export class JobService {
     return null;
   }
 
-  /** Worker turns for one task. True when the task passed its check; false when the job became stuck. */
-  private async workTask(job: Job, index: number, worktree: string, stuck: (detail: string) => void): Promise<boolean> {
+  /**
+   * FR71: works the task at `index` attempt by attempt until it passes (true) or the job is stuck (false).
+   * After a failed attempt: 1 → retry with the failure output; 2 → retry with thinking on; then, once, a
+   * planner split (the subtasks inherit the ladder, so the first subtask's first run is the next attempt);
+   * then, once, a multiple-choice question to the owner; after that, retries with thinking on. The attempt
+   * cap, the job time budget, the same scenario failing in SAME_SCENARIO_TASKS different tasks, or the
+   * owner choosing "Stop the job" make the job stuck with a stuck view.
+   */
+  private async climbLadder(job: Job, index: number, worktree: string, ctx: RunContext, stuck: (detail: string) => void): Promise<boolean> {
+    const cap = this.limits.taskAttemptCap ?? MAX_TASK_ATTEMPTS;
+    for (;;) {
+      const task = job.plan!.tasks[index];
+      const label = `Task ${index + 1} ("${task.goal}")`;
+      const ladder = ctx.ladders.get(task) ?? { attempts: 0, split: false, asked: false, failure: null, chosen: null };
+      ctx.ladders.set(task, ladder);
+      ladder.attempts += 1;
+      const n = ladder.attempts;
+      const result = await this.workTask(job, index, worktree, ctx, { think: n >= 3, failure: ladder.failure, chosen: ladder.chosen });
+      if (result === true) return true;
+      if (result === "budget") {
+        const budget = this.limits.jobBudgetMs ?? MAX_JOB_MS;
+        this.stuckWithView(job, ctx, task, `The job reached its ${budget / 60000} minute time budget during ${label}.`, stuck);
+        return false;
+      }
+      ladder.failure = result;
+      ladder.chosen = null;
+      ctx.last = result;
+      ctx.steps.push(`${label}, attempt ${n}: ${result.reason}`);
+      for (const name of result.scenarios) {
+        const tasks = ctx.scenarioTasks.get(name) ?? new Set<PlannedTask>();
+        tasks.add(task);
+        ctx.scenarioTasks.set(name, tasks);
+        if (tasks.size >= SAME_SCENARIO_TASKS) {
+          this.stuckWithView(job, ctx, task, `The scenario "${name}" failed in ${tasks.size} different tasks.`, stuck);
+          return false;
+        }
+      }
+      if (n >= cap) {
+        this.stuckWithView(job, ctx, task, `${label} reached its attempt cap (${n} attempt${n === 1 ? "" : "s"}). The last failure: ${result.reason}`, stuck);
+        return false;
+      }
+      const step = (kind: string, text: string) => {
+        ctx.steps.push(`${label}: ${text}`);
+        job.events.push({ at: now(), kind, detail: `task ${index + 1}: ${text}` });
+        job.updated_at = now();
+        this.save(job);
+      };
+      if (n === 1) {
+        step("task_retry", "retried with the failure output");
+        continue;
+      }
+      if (n === 2) {
+        step("task_retry_thinking", "retried with the failure output and thinking on");
+        continue;
+      }
+      if (!ladder.split) {
+        ladder.split = true;
+        const into = await this.splitTask(job, index, worktree, result);
+        if (into) {
+          const at = now();
+          job.task_splits.push({ at, task: index, original: task, into });
+          job.plan!.tasks.splice(index, 1, ...into);
+          for (const sub of into) ctx.ladders.set(sub, { ...ladder });
+          ctx.ladders.delete(task);
+          step("task_split", `split into ${into.length} smaller tasks: ${into.map((t) => t.goal).join("; ")}`);
+          continue;
+        }
+        step("task_split_skipped", `the planner gave no usable split in ${MAX_SPLIT_ATTEMPTS} tries, so the split was skipped`);
+      }
+      if (!ladder.asked) {
+        ladder.asked = true;
+        const asked = await this.askTaskQuestion(job, index, result, ctx);
+        ctx.steps.push(`${label}: asked the owner "${asked.question}"; they chose "${asked.option}"`);
+        if (asked.option === STOP_OPTION) {
+          this.stuckWithView(job, ctx, task, `The owner chose "${STOP_OPTION}" for ${label}.`, stuck);
+          return false;
+        }
+        ladder.chosen = asked.option;
+        continue;
+      }
+      step("task_retry_thinking", "retried with the failure output and thinking on");
+    }
+  }
+
+  /** FR71: the job becomes stuck with a stuck view: the failing check, its trimmed output, the steps tried. */
+  private stuckWithView(job: Job, ctx: RunContext, task: PlannedTask, reason: string, stuck: (detail: string) => void): void {
+    const failure = ctx.ladders.get(task)?.failure ?? ctx.last;
+    job.stuck = {
+      reason,
+      failing_check: failure?.check ?? null,
+      output: failure ? trimFailureOutput(failure.output, task.files) : "",
+      steps_tried: [...ctx.steps],
+    };
+    stuck(reason);
+  }
+
+  /**
+   * FR71: one planner call (thinking on; one retry) to split a failing task into 2 or more smaller tasks
+   * whose files are among its files and whose scenarios are among its scenarios (all of them covered).
+   * The reply is checked as a plan is. Null when no usable split came back.
+   */
+  private async splitTask(job: Job, index: number, worktree: string, failure: AttemptFailure): Promise<PlannedTask[] | null> {
+    const task = job.plan!.tasks[index];
+    let reasons: string[] = [];
+    for (let attempt = 1; attempt <= MAX_SPLIT_ATTEMPTS; attempt++) {
+      const parts = [
+        `The owner's request:\n${job.request}`,
+        `The task that keeps failing:\n${JSON.stringify(task, null, 2)}`,
+        `Its last failure: ${failure.reason}\n${trimFailureOutput(failure.output, task.files)}`,
+      ];
+      if (reasons.length > 0) parts.push(`Your previous split was rejected for these reasons; split again and fix every one:\n- ${reasons.join("\n- ")}`);
+      const request: OllamaChatRequest = {
+        model: JOB_MODEL,
+        messages: [
+          {
+            role: "system",
+            content:
+              "A task of a coding job keeps failing. Split it into 2 or more smaller tasks, in the order to do them. Each smaller task " +
+              "has a goal, files to change chosen only from the failing task's files, the command that runs its unit tests, and scenario " +
+              "names chosen only from the failing task's scenarios; together they must name every one of its scenarios. Reply with JSON only.",
+          },
+          { role: "user", content: parts.join("\n\n") },
+        ],
+        format: PLAN_SCHEMA,
+        options: { num_ctx: JOB_NUM_CTX },
+        think: true,
+      };
+      const startedAt = Date.now();
+      let outcome: "ok" | "invalid" | "error" = "error";
+      let detail: string | undefined;
+      let into: PlannedTask[] | null = null;
+      try {
+        const content = await this.chatLogged(request, "plan", attempt);
+        const checked = validatePlan(content, { approvedScenarioNames: task.scenarios, worktreePath: worktree });
+        reasons = checked.ok ? [] : checked.reasons;
+        if (checked.ok) {
+          if (checked.plan.tasks.length < 2) reasons.push(`The split has ${checked.plan.tasks.length} task; it needs 2 or more.`);
+          checked.plan.tasks.forEach((t, i) => {
+            for (const f of t.files) if (!task.files.includes(f)) reasons.push(`Task ${i + 1} names the file "${f}", which is not one of the failing task's files.`);
+          });
+        }
+        if (checked.ok && reasons.length === 0) {
+          into = checked.plan.tasks;
+          outcome = "ok";
+        } else {
+          outcome = "invalid";
+          detail = reasons.join("\n");
+        }
+      } catch (error) {
+        detail = error instanceof Error ? error.message : String(error);
+        reasons = [`The model call failed: ${detail}`];
+      }
+      job.model_calls.push({ at: now(), step: "split", model: JOB_MODEL, duration_ms: Date.now() - startedAt, outcome, ...(detail === undefined ? {} : { detail }) });
+      job.updated_at = now();
+      this.save(job);
+      if (into) return into;
+    }
+    return null;
+  }
+
+  /**
+   * FR71: one model call (one retry) for a multiple-choice question about the failing task, else the fixed
+   * options; the job then waits for you until `answerTaskQuestion`. Waiting time does not count toward the
+   * job time budget. Resolves with the question and the chosen option.
+   */
+  private async askTaskQuestion(job: Job, index: number, failure: AttemptFailure, ctx: RunContext): Promise<{ question: string; option: string }> {
+    const task = job.plan!.tasks[index];
+    let asked: { question: string; options: string[] } | null = null;
+    for (let attempt = 1; attempt <= MAX_TASK_QUESTION_ATTEMPTS && !asked; attempt++) {
+      const request: OllamaChatRequest = {
+        model: JOB_MODEL,
+        messages: [
+          {
+            role: "system",
+            content:
+              "A task of a coding job keeps failing after retries. Ask the owner one short multiple-choice question about how to proceed " +
+              "with this task, with 2 to 4 options in plain words. Reply with JSON only.",
+          },
+          { role: "user", content: `The owner's request:\n${job.request}\n\nThe task:\n${JSON.stringify(task, null, 2)}\n\nIts last failure: ${failure.reason}\n${trimFailureOutput(failure.output, task.files)}` },
+        ],
+        format: TASK_QUESTION_SCHEMA,
+        options: { num_ctx: JOB_NUM_CTX },
+        think: false,
+      };
+      const startedAt = Date.now();
+      let outcome: "ok" | "invalid" | "error" = "error";
+      let detail: string | undefined;
+      try {
+        const content = await this.chat(request);
+        let parsed: { question?: unknown; options?: unknown } | null = null;
+        try {
+          parsed = JSON.parse(content);
+        } catch {
+          parsed = null;
+        }
+        const q = parsed?.question;
+        const o = parsed?.options;
+        if (
+          typeof q === "string" && q.trim() !== "" &&
+          Array.isArray(o) && o.length >= 2 && o.length <= 4 && o.every((x) => typeof x === "string" && x.trim() !== "")
+        ) {
+          asked = { question: q.trim(), options: (o as string[]).map((x) => x.trim()) };
+          outcome = "ok";
+        } else {
+          outcome = "invalid";
+          detail = "The reply was not a question with 2 to 4 options.";
+        }
+      } catch (error) {
+        detail = error instanceof Error ? error.message : String(error);
+      }
+      job.model_calls.push({ at: now(), step: "task_question", model: JOB_MODEL, duration_ms: Date.now() - startedAt, outcome, ...(detail === undefined ? {} : { detail }) });
+    }
+    const { question, options } = asked ?? { question: `Task ${index + 1} ("${task.goal}") keeps failing. How should I go on?`, options: [...FALLBACK_TASK_OPTIONS] };
+    const at = now();
+    const pending: TaskQuestion = { at, task: index, question, options, decision: null };
+    job.task_question = pending;
+    job.state = "waiting_for_you";
+    job.waiting_for = "task_question";
+    job.updated_at = at;
+    job.events.push({ at, kind: "task_question", detail: `task ${index + 1}: ${question}` });
+    this.save(job);
+    const clock = this.limits.clock ?? Date.now;
+    const pausedAt = clock();
+    const option = await new Promise<string>((resolve) => this.questionWaiters.set(job.id, { job, resolve }));
+    ctx.paused += clock() - pausedAt;
+    return { question, option };
+  }
+
+  /**
+   * One attempt (FR71) at one task: a fresh conversation of worker turns. True when the task passed its
+   * checks; "budget" when the job time budget ran out; otherwise why the attempt failed (turn cap, task
+   * wall-clock limit, loop guard). `failure` and `chosen` are the previous attempt's failure and the
+   * owner's answer to a task question; `think` turns thinking on for every worker call of the attempt.
+   */
+  private async workTask(
+    job: Job,
+    index: number,
+    worktree: string,
+    ctx: RunContext,
+    attempt: { think: boolean; failure: AttemptFailure | null; chosen: string | null }
+  ): Promise<true | "budget" | AttemptFailure> {
     const task = job.plan!.tasks[index];
     const label = `Task ${index + 1} ("${task.goal}")`;
+    // FR71: a retry starts a fresh conversation that carries the previous failure and the owner's choice.
+    const previous = attempt.failure;
+    const ladderNotes =
+      (previous
+        ? `\n\nThe previous attempt failed: ${previous.reason}${previous.check ? `\n${trimFailureOutput(previous.output, task.files)}` : ""}`
+        : "") + (attempt.chosen ? `\n\nThe owner chose: ${attempt.chosen}` : "");
     const contents = task.files.map((f) => {
       const full = join(worktree, f);
       const text = existsSync(full) ? readFileSync(full, "utf-8").slice(0, MAX_FILE_CHARS) : "(new file, does not exist yet)";
@@ -857,7 +1198,7 @@ export class JobService {
       },
       {
         role: "user",
-        content: `Goal: ${task.goal}\nUnit tests: ${task.unit_test_command}\nScenarios: ${task.scenarios.join("; ")}\nFiles you may change: ${task.files.join(", ")}\nEdit form per file:\n${task.files.map((f) => editFormNote(worktree, f, 0)).join("\n")}\n\n${contents.join("\n\n")}`,
+        content: `Goal: ${task.goal}\nUnit tests: ${task.unit_test_command}\nScenarios: ${task.scenarios.join("; ")}\nFiles you may change: ${task.files.join(", ")}\nEdit form per file:\n${task.files.map((f) => editFormNote(worktree, f, 0)).join("\n")}\n\n${contents.join("\n\n")}${ladderNotes}`,
       },
     ];
     const turnCap = this.limits.taskTurnCap ?? MAX_TASK_TURNS;
@@ -870,17 +1211,22 @@ export class JobService {
     const manifestFiles: string[] = [];
     const failedApplies = new Map<string, number>();
     const history: TurnRecord[] = [];
+    const budgetMs = this.limits.jobBudgetMs ?? MAX_JOB_MS;
+    /** FR71: the attempt's last check failure, if any. */
+    let lastCheck: { check: CheckName; scenarios: string[]; output: string } | null = null;
+    const failed = (reason: string): AttemptFailure =>
+      lastCheck ? { reason, check: lastCheck.check, scenarios: lastCheck.scenarios, output: lastCheck.output } : { reason, check: null, scenarios: [], output: reason };
     for (let turn = 1; turn <= turnCap; turn++) {
+      if (clock() - ctx.start - ctx.paused >= budgetMs) return "budget";
       if (clock() - attemptStart - pausedMs >= wallMs) {
-        stuck(`${label} reached its ${wallMs === MAX_TASK_WALL_MS ? "8" : String(wallMs / 60000)} minute time limit.`);
-        return false;
+        return failed(`${label} reached its ${wallMs === MAX_TASK_WALL_MS ? "8" : String(wallMs / 60000)} minute time limit.`);
       }
       const request: OllamaChatRequest = {
         model: JOB_MODEL,
         messages: [...messages],
         format: WORKER_ACTION_SCHEMA,
         options: { num_ctx: JOB_NUM_CTX, num_predict: JOB_NUM_PREDICT },
-        think: false,
+        think: attempt.think,
         keep_alive: -1,
       };
       const startedAt = Date.now();
@@ -949,6 +1295,7 @@ export class JobService {
             const pausedAt = clock();
             const answered = await this.waitForPackageAnswer(job, index, checked.request);
             pausedMs += clock() - pausedAt;
+            ctx.paused += clock() - pausedAt;
             outcome = "ok";
             const spec = `${answered.package}@${answered.version}`;
             if (answered.decision?.kind === "allow") {
@@ -990,8 +1337,10 @@ export class JobService {
             return true;
           }
           feedback = guarded.output;
+          lastCheck = { check: guarded.output.startsWith("Fail-first") ? "fail_first" : "guard", scenarios: [], output: guarded.output };
         } else {
           feedback = check.output;
+          lastCheck = check.check ? { check: check.check, scenarios: check.failing_scenarios ?? [], output: check.output } : null;
         }
         isError = true;
       }
@@ -1000,14 +1349,12 @@ export class JobService {
       if (loop) {
         job.events.push({ at: now(), kind: "loop_guard", detail: `${loop.guard}: ${loop.detail}` });
         this.save(job);
-        stuck(`${label} was stopped: ${loop.detail}`);
-        return false;
+        return failed(`${label} was stopped: ${loop.detail}`);
       }
       this.save(job);
       messages.push({ role: "user", content: feedback });
     }
-    stuck(`${label} did not pass its checks within ${turnCap} turns.`);
-    return false;
+    return failed(`${label} did not pass its checks within ${turnCap} turns.`);
   }
 
   /**
@@ -1055,7 +1402,7 @@ export class JobService {
    * The ordered checks for a finished task (FR69): lint, typecheck, unit, scenarios in the worktree,
    * stopping at the first failure. The worker's own summary is never success.
    */
-  private async checkTask(job: Job, taskIndex: number): Promise<{ ok: true } | { ok: false; output: string }> {
+  private async checkTask(job: Job, taskIndex: number): Promise<{ ok: true } | { ok: false; output: string; check?: CheckName; failing_scenarios?: string[] }> {
     const project = this.resolveProject(job.project);
     const commands = project?.commands ?? (project?.language === "python" ? PYTHON_COMMANDS : project ? TYPESCRIPT_COMMANDS : null);
     const message = (output: string) => {
@@ -1071,7 +1418,7 @@ export class JobService {
         this.save(job);
       }
     );
-    return result.ok ? result : message(result.output);
+    return result.ok ? result : { ...message(result.output), check: result.check, failing_scenarios: result.failing_scenarios };
   }
 
   /**

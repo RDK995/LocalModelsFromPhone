@@ -62,11 +62,11 @@ export class JobScheduler {
   /**
    * Starts the earliest queued job when none is running or interrupted and the mode allows. Returns its
    * id, or null. An interrupted job (FR75) holds the queue until it is resumed or thrown away; a job
-   * waiting for the owner's answer to a package request (FR70) holds it until it is answered.
+   * waiting for the owner's answer to a package request (FR70) or a task question (FR71) holds it until it is answered.
    */
   kick(): string | null {
     const jobs = this.store.list();
-    const holds = (j: Job) => j.state === "running" || j.state === "interrupted" || (j.state === "waiting_for_you" && j.waiting_for === "package");
+    const holds = (j: Job) => j.state === "running" || j.state === "interrupted" || (j.state === "waiting_for_you" && (j.waiting_for === "package" || j.waiting_for === "task_question"));
     if (jobs.some(holds)) return null;
     const [next] = this.queued(jobs);
     if (!next) {

@@ -154,6 +154,22 @@ export function buildJobRoutes(options: JobsOptions | undefined, projects: { con
       handler: (_req, params) => decide(() => service.refusePackage(params.id)),
     },
     {
+      // FR71: answer the multiple-choice question about a task that keeps failing: {"choice": <option index>}.
+      // 409 wrong_state unless the job is waiting for a task question; 400 invalid_request for a bad choice.
+      method: "POST",
+      path: "/v1/jobs/{id}/task-question",
+      handler: async (req, params) => {
+        let raw: unknown;
+        try {
+          raw = await req.json();
+        } catch {
+          raw = undefined;
+        }
+        const choice = typeof raw === "object" && raw !== null ? (raw as { choice?: unknown }).choice : undefined;
+        return decide(() => service.answerTaskQuestion(params.id, choice));
+      },
+    },
+    {
       method: "POST",
       path: "/v1/jobs/{id}/sign-off/approve",
       handler: async (_req, params) => {

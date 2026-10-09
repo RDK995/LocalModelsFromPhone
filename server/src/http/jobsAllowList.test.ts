@@ -52,7 +52,8 @@ const configFile = join(base, "projects.json");
 const jobsDir = join(base, "jobs");
 const worktreesDir = join(base, "worktrees");
 setValidToken("t");
-const server = createServer({ ollama: fakeOllama, port: 0, projects: { configFile }, jobs: { jobsDir, worktreesDir, taskLimits: { workerCommandTimeoutMs: COMMAND_LIMIT_MS } } });
+// FR71 (M45): one attempt per task, so a failing task makes the job stuck at once, as these tests were written to show.
+const server = createServer({ ollama: fakeOllama, port: 0, projects: { configFile }, jobs: { jobsDir, worktreesDir, taskLimits: { taskAttemptCap: 1, workerCommandTimeoutMs: COMMAND_LIMIT_MS } } });
 afterAll(() => server.stop(true));
 const url = (p: string) => `http://127.0.0.1:${server.port}${p}`;
 const auth = { Authorization: "Bearer t", "Content-Type": "application/json" };
