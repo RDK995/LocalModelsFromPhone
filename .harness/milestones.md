@@ -887,7 +887,7 @@ cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsQue
 
 ## M43 — The worker acts only through a fixed set of checked actions, with forgiving edits and loop guards
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -901,12 +901,14 @@ C4, C7, C16 (C16 per D-M36-1, agreed by the owner 2026-10-08; it owns the job li
 
 ### As-Built
 
+`.harness/as-built/M43.md` — RECORDED - 24 of 24 files attributed; components C4, C16, C7 (context); 2 edges; 1 claim mismatch (C7 claimed but no new/modified files in M43; pre-existing context component)
+
 ### Acceptance Criteria
 
-- [ ] **M43-AC1**: API tests with a scripted fake Ollama: each action (read a range, search, edit, run an allowed check, finish) does what it says inside the job worktree; a reply that is not one schema-valid action, or that names a path that does not exist (other than a new file in the task's list), is rejected with a reason the next call receives.
-- [ ] **M43-AC2**: API tests: a search/replace edit with whitespace differences or a near match is applied with M34's applier; a file at or under the short-file size threshold is rewritten whole; after two failed applies to one file the next edit to it is a whole-file rewrite regardless of length; every edit is followed by lint and typecheck of that file and a failing result is explained back to the model.
-- [ ] **M43-AC3**: API tests: each loop guard fires and ends the task attempt - the same action and result 4 times, the same error 3 times, 3 turns with no action, and alternation between two actions for 6 cycles - and the per-task turn cap and wall-clock cap from M35's Decisions end the attempt when reached.
-- [ ] **M43-AC4**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
+- [x] **M43-AC1**: API tests with a scripted fake Ollama: each action (read a range, search, edit, run an allowed check, finish) does what it says inside the job worktree; a reply that is not one schema-valid action, or that names a path that does not exist (other than a new file in the task's list), is rejected with a reason the next call receives.
+- [x] **M43-AC2**: API tests: a search/replace edit with whitespace differences or a near match is applied with M34's applier; a file at or under the short-file size threshold is rewritten whole; after two failed applies to one file the next edit to it is a whole-file rewrite regardless of length; every edit is followed by lint and typecheck of that file and a failing result is explained back to the model.
+- [x] **M43-AC3**: API tests: each loop guard fires and ends the task attempt - the same action and result 4 times, the same error 3 times, 3 turns with no action, and alternation between two actions for 6 cycles - and the per-task turn cap and wall-clock cap from M35's Decisions end the attempt when reached.
+- [x] **M43-AC4**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
 
 ### Baseline
 
@@ -926,6 +928,8 @@ Reviewer to run once: `cd /Users/ryankenny/Projects/CodingHarnessv2/server && bu
 
 ### Review
 
+- Cycle 1 (2026-10-09): PASS — tier Mid, reviewer model sonnet (reason REVIEW_FLOOR_MID_TASKS: T1-T3 all routed Mid/sonnet); scope whole milestone 91021b6a751cb564a4e69d8e30a1e30a1623bfb2..04761a4. Per criterion: M43-AC1 PASS, M43-AC2 PASS, M43-AC3 PASS, M43-AC4 PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 2 OPTIONAL (recorded under Follow-ups). No report written (PASS). Reviewer re-ran the recorded Validation: server 805, mobile 850 pass, both typechecks clean: `.harness/evidence/M43-review.log`.
+
 ### Review Cycles
 
 0
@@ -939,6 +943,8 @@ Reviewer to run once: `cd /Users/ryankenny/Projects/CodingHarnessv2/server && bu
 - Handoff 2026-10-09 (implementation phase, turn budget): baseline recorded and branch m43-worker-actions-loop-guards opened; baseline broad validation green (server bun test 768 pass exit 0, server typecheck exit 0; mobile not run at baseline). Packets written for T1-T3 (.harness/tasks/M43-T1..T3.md), all routed Mid (ORDINARY_IMPLEMENTATION); none dispatched. Next: route M43-T1, verify, commit; then T2, then T3 (sequential: all touch workerTurn/jobs.ts). Harness-chosen values recorded in packets: SHORT_FILE_LINES=100 (no Decision fixes it), loop-guard semantics (consecutive counts; alternation = last 6 turns A,B,A,B,A,B), per-file lint_file/typecheck_file commands.
 - M43-T1 verifier: the API test "a check on a task with no scenarios rejects the scenarios check" (server/src/http/jobsWorkerActions.test.ts ~186-194) asserts only inside `if (workerRequests().length > 1)`, so the rejection path may go unexercised; strengthen with a unit test of the check handler (outside AC wording; not blocking).
 - Packet errors corrected mid-phase (orchestrator): M43-T1 allow-list omitted server/src/http/jobRoutes.ts (JobsOptions lives there); M43-T3 allow-list omitted the jobsPlan.test.ts turn-cap script (replies changed to 12 distinct reads, assertions unchanged).
+- Review cycle 1 OPTIONAL 1: FR68 'alternates between two actions for 6 cycles' is implemented as 6 turns A,B,A,B,A,B (3 round trips; LOOP_ALTERNATION in server/src/jobs/loopGuards.ts); the code comment cites a 'stuck-detector convention' not found in the server code and the interpretation lives only in the task packets. If 'cycle' means one round trip it would be 12 turns, equal to the per-task turn cap. Owner may confirm the reading.
+- Review cycle 1 OPTIONAL 2: the per-task wall-clock cap is checked only at the start of each turn, so a long model call or check can overrun it; the stuck message's minutes text is built with a conditional (wallMs === MAX_TASK_WALL_MS ? "8" : ...) in server/src/jobs/jobs.ts.
 
 ## M44 — A job runs only approved commands, and adding a package waits for the owner
 
