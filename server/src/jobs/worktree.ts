@@ -48,3 +48,12 @@ export async function deleteJobBranch(projectFolder: string, jobId: string, bran
 export async function removeJobWorktree(projectFolder: string, worktreePath: string): Promise<void> {
   await run("git worktree remove", projectFolder, ["git", "worktree", "remove", "--force", worktreePath]);
 }
+
+/**
+ * Puts the job's worktree back at its last commit (FR75 resume): tracked changes are discarded and
+ * untracked files removed. Ignored files (install output such as node_modules) are kept: no -x.
+ */
+export async function resetJobWorktree(worktreePath: string): Promise<void> {
+  await run("git reset --hard", worktreePath, ["git", "reset", "--hard", "HEAD"]);
+  await run("git clean", worktreePath, ["git", "clean", "-fd"]);
+}

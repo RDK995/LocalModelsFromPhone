@@ -22,7 +22,7 @@ import { runFinalChecks, runTaskChecks } from "./taskChecks";
 import { PLAN_SCHEMA, validatePlan } from "./taskPlan";
 import { WORKER_ACTION_SCHEMA, applyEdit, parseWorkerAction } from "./workerTurn";
 import { captureSignOff, signOffView } from "./signOff";
-import { createJobWorktree, deleteJobBranch, removeJobWorktree } from "./worktree";
+import { createJobWorktree, deleteJobBranch, removeJobWorktree, resetJobWorktree } from "./worktree";
 import { addToStepLibrary, readServerStepLibrary } from "./stepLibrary";
 import { proposalSchema, readStepLibrary, renderFeature, renderPlainText, validateProposal, type Proposal } from "./scenarios";
 
@@ -58,6 +58,8 @@ export class JobService {
   private readonly chains = new Map<string, Promise<unknown>>();
   /** FR65: the single owner of when approved jobs start; one runs at a time. */
   private readonly scheduler: JobScheduler;
+  /** Jobs a resume or throw-away is changing right now (their git work is awaited); a second such call is refused. */
+  private readonly changing = new Set<string>();
 
   constructor(
     private readonly jobsDir: string,
@@ -71,14 +73,38 @@ export class JobService {
   ) {
     this.store = new JobStore(jobsDir);
     this.scheduler = new JobScheduler(this.store, queueMode, (job) => this.startJob(job));
+    this.recover();
+  }
+
+  /**
+   * Startup recovery (FR75), once, before any route is served: a job saved as "running" had its server
+   * stop under it, so it becomes "interrupted". Its stage and current task stay (they say where it
+   * stopped); its worktree, branch and commits are not touched. No other job changes.
+   */
+  private recover(): void {
+    for (const job of this.store.list()) {
+      if (job.state !== "running") continue;
+      const at = now();
+      job.state = "interrupted";
+      job.waiting_for = null;
+      job.updated_at = at;
+      job.events.push({ at, kind: "interrupted", detail: "The server restarted while this job was running." });
+      this.store.save(job);
+    }
   }
 
   /**
    * Saves the record, except that a step finishing in the background never overwrites a job that was
-   * cancelled or thrown away meanwhile.
+   * cancelled or thrown away meanwhile. A copy that is not "interrupted" may not overwrite a job that is
+   * interrupted on disk either: that copy belongs to a step from before a restart (FR75), so the step is
+   * stopped by the throw. Throw-away may still save; resume moves the job to "running" in `startJob`.
    */
   private save(job: Job): void {
-    if (job.state !== "thrown_away" && this.store.load(job.id)?.state === "thrown_away") return;
+    const onDisk = this.store.load(job.id)?.state;
+    if (job.state !== "thrown_away" && onDisk === "thrown_away") return;
+    if (job.state !== "interrupted" && job.state !== "thrown_away" && onDisk === "interrupted") {
+      throw new Error(`job ${job.id} was interrupted by a restart; this step no longer owns it`);
+    }
     this.store.save(job);
   }
 
@@ -241,26 +267,70 @@ export class JobService {
   async throwAway(id: string, confirm: unknown): Promise<Job | null> {
     const job = this.store.load(id);
     if (!job) return null;
-    if ((job.state !== "ready_for_sign_off" && job.state !== "stuck") || !job.worktree) {
+    const interrupted = job.state === "interrupted";
+    if (!interrupted && ((job.state !== "ready_for_sign_off" && job.state !== "stuck") || !job.worktree)) {
       throw new JobError("wrong_state", `The job is ${job.state}; it cannot be thrown away.`);
     }
     if (confirm !== true) {
       throw new JobError("confirmation_required", "Throwing a job away deletes its work. Send { \"confirm\": true } to go ahead.");
     }
-    const project = this.resolveProject(job.project);
-    if (project) {
-      await removeJobWorktree(project.folder, job.worktree.path);
-      await deleteJobBranch(project.folder, job.id, job.worktree.branch);
+    this.claim(job);
+    try {
+      const project = this.resolveProject(job.project);
+      if (project && job.worktree) {
+        await removeJobWorktree(project.folder, job.worktree.path);
+        await deleteJobBranch(project.folder, job.id, job.worktree.branch);
+      }
+      const at = now();
+      job.state = "thrown_away";
+      job.stage = null;
+      job.waiting_for = null;
+      job.updated_at = at;
+      job.decisions.push({ kind: "throw_away", at });
+      job.events.push({
+        at,
+        kind: "thrown_away",
+        detail: job.worktree ? `worktree and branch ${job.worktree.branch} deleted` : "it had no worktree or branch yet",
+      });
+      this.save(job);
+    } finally {
+      this.changing.delete(job.id);
     }
-    const at = now();
-    job.state = "thrown_away";
-    job.stage = null;
-    job.waiting_for = null;
-    job.updated_at = at;
-    job.decisions.push({ kind: "throw_away", at });
-    job.events.push({ at, kind: "thrown_away", detail: `worktree and branch ${job.worktree.branch} deleted` });
-    this.save(job);
+    // FR75: an interrupted job held the queue; now it proceeds per its mode.
+    if (interrupted) this.scheduler.kick();
     return job;
+  }
+
+  /**
+   * Resume an interrupted job (FR75): its worktree goes back to its last commit (uncommitted work of the
+   * interrupted task is discarded, committed tasks are kept) and it runs again at once, ahead of queued
+   * jobs, from where it stopped: the interrupted task, or the stage it was in before tasks began.
+   * @throws {JobError} wrong_state (409); null when there is no such job
+   */
+  async resume(id: string): Promise<Job | null> {
+    const job = this.store.load(id);
+    if (!job) return null;
+    if (job.state !== "interrupted") {
+      throw new JobError("wrong_state", `The job is ${job.state}; only an interrupted job can be resumed.`);
+    }
+    this.claim(job);
+    try {
+      if (job.worktree) await resetJobWorktree(job.worktree.path);
+      const at = now();
+      job.decisions.push({ kind: "resume", at });
+      job.events.push({ at, kind: "resumed", detail: job.worktree ? `worktree reset to its last commit; ${job.stage ?? "start"} restarts` : `${job.stage ?? "start"} restarts` });
+      this.startJob(job, true);
+    } finally {
+      this.changing.delete(job.id);
+    }
+    return this.store.load(id);
+  }
+
+  private claim(job: Job): void {
+    if (this.changing.has(job.id)) {
+      throw new JobError("wrong_state", `The job is ${job.state} and is already being resumed or thrown away.`);
+    }
+    this.changing.add(job.id);
   }
 
   /** Resolves when everything queued for the job so far has finished (for tests and shutdown). */
@@ -320,20 +390,36 @@ export class JobService {
    * Called by the scheduler only: the job becomes "running" now and runs its pipeline in the background —
    * worktree and red gate (stage "checking") for a newly approved job, planning onwards for a sent-back one.
    * When it leaves "running" the scheduler is asked for the next job.
+   *
+   * Also called by `resume` (FR75) for an interrupted job, which carries on from where it stopped: before
+   * the checks were frozen, the stage restarts from its beginning (re-using a worktree that already
+   * exists); during tasks, the interrupted task (`current_task`) restarts and earlier, committed tasks are
+   * skipped; during the final checks, those run again. Planning restarts with a new plan.
    */
-  private startJob(job: Job): void {
+  private startJob(job: Job, resumed = false): void {
     const fresh = !job.frozen_checks;
-    const at = now();
+    let step: () => Promise<void>;
+    if (fresh) {
+      job.stage = "checking";
+      job.current_task = null;
+      step = resumed && job.worktree ? () => this.writeAndProveChecks(job.id) : () => this.createWorktree(job.id);
+    } else if (resumed && job.plan && (job.stage === "working" || job.stage === "tasks_checked" || job.stage === "final_checks")) {
+      const from = job.stage === "working" ? (job.current_task ?? 0) : job.plan.tasks.length;
+      step = () => this.runJob(job.id, from);
+    } else {
+      job.stage = "planning";
+      job.current_task = null;
+      step = () => this.runJob(job.id);
+    }
     job.state = "running";
-    job.stage = fresh ? "checking" : "planning";
-    job.current_task = null;
     job.waiting_for = null;
-    job.updated_at = at;
-    this.save(job);
+    job.updated_at = now();
+    // Not `save`: this is the one write that may move an interrupted job (on disk) back to "running".
+    this.store.save(job);
     this.enqueue(job.id, async () => {
       let failure: string | null = null;
       try {
-        await (fresh ? this.createWorktree(job.id) : this.runJob(job.id));
+        await step();
       } catch (error) {
         failure = error instanceof Error ? error.message : String(error);
       } finally {
@@ -531,8 +617,11 @@ export class JobService {
     }
   }
 
-  /** The work loop (FR68): plan the job into tasks, then work each task with schema-checked worker turns. */
-  private async runJob(id: string): Promise<void> {
+  /**
+   * The work loop (FR68): plan the job into tasks, then work each task with schema-checked worker turns.
+   * With `from` (a resumed job, FR75) the accepted plan is kept and tasks before `from`, already committed, are skipped.
+   */
+  private async runJob(id: string, from?: number): Promise<void> {
     const job = this.store.load(id);
     if (!job?.worktree || !job.approved_scenarios) return;
     const worktree = job.worktree.path;
@@ -544,9 +633,9 @@ export class JobService {
       job.events.push({ at, kind: "stuck", detail });
       this.save(job);
     };
-    const plan = await this.planTasks(job, worktree, stuck);
+    const plan = from !== undefined && job.plan ? job.plan : await this.planTasks(job, worktree, stuck);
     if (!plan) return;
-    for (let i = 0; i < plan.tasks.length; i++) {
+    for (let i = from ?? 0; i < plan.tasks.length; i++) {
       job.current_task = i;
       job.stage = "working";
       job.updated_at = now();

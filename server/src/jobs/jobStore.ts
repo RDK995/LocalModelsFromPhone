@@ -104,7 +104,7 @@ export interface Job {
     files: Array<{ path: string; added: number; removed: number; sha256: string; diff: string }>;
   } | null;
   /** The owner's sign-off decisions (FR72), oldest first. */
-  decisions: Array<{ kind: "approve" | "send_back" | "throw_away"; at: string; note?: string }>;
+  decisions: Array<{ kind: "approve" | "send_back" | "throw_away" | "resume"; at: string; note?: string }>;
   model_calls: JobModelCall[];
   events: JobEvent[];
 }

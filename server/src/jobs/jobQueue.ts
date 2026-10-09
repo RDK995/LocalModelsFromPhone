@@ -18,7 +18,10 @@ export function parseQueueMode(value: string | undefined): QueueMode {
 }
 
 export class JobScheduler {
-  /** Run on my word: set by "Run queue", cleared when the queue is empty. */
+  /**
+   * Run on my word: set by "Run queue", cleared when the queue is empty. Held in memory only, so it starts
+   * false after a server restart: a restarted run-on-my-word server waits for "Run queue" again (FR75).
+   */
   private runRequested = false;
   private lastQueuedMs = 0;
 
@@ -56,10 +59,13 @@ export class JobScheduler {
     return this.kick();
   }
 
-  /** Starts the earliest queued job when none is running and the mode allows. Returns its id, or null. */
+  /**
+   * Starts the earliest queued job when none is running or interrupted and the mode allows. Returns its
+   * id, or null. An interrupted job (FR75) holds the queue until it is resumed or thrown away.
+   */
   kick(): string | null {
     const jobs = this.store.list();
-    if (jobs.some((j) => j.state === "running")) return null;
+    if (jobs.some((j) => j.state === "running" || j.state === "interrupted")) return null;
     const [next] = this.queued(jobs);
     if (!next) {
       this.runRequested = false;

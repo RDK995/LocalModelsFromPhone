@@ -193,6 +193,20 @@ export function buildJobRoutes(options: JobsOptions | undefined, projects: { con
       },
     },
     {
+      // FR75: resume an interrupted job from its last commit; 409 wrong_state for any other state.
+      method: "POST",
+      path: "/v1/jobs/{id}/resume",
+      handler: async (_req, params) => {
+        try {
+          const job = await service.resume(params.id);
+          return job ? json(job) : notFound();
+        } catch (error) {
+          if (error instanceof JobError) return fail(error.code, error.reason, error.code === "wrong_state" ? 409 : 400);
+          throw error;
+        }
+      },
+    },
+    {
       method: "POST",
       path: "/v1/jobs/{id}/reject",
       handler: async (req, params) => {
