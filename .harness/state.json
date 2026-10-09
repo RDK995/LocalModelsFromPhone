@@ -20211,7 +20211,7 @@
       ],
       "traces": "AC47 (escalation steps in order; the attempt cap leaves the job stuck with branch and commits kept)",
       "status": "REVIEW",
-      "review_cycles": 0,
+      "review_cycles": 1,
       "review_override": null,
       "baseline": "e96480074bf4964a64fb8297f2a0f8a55cddb807 on m45-failing-task-ladder",
       "as_built": null,
@@ -20240,7 +20240,8 @@
           "status": "PENDING",
           "evidence": [
             "server/src/http/jobsStuckExits.test.ts (5 API tests: send back from stuck with a note -> running, stuck cleared, note in planning call, reaches ready_for_sign_off; shared limit of 2 (third refused send_back_limit) from sign-off and from stuck; 400 bad note; 409 wrong state; throw away without confirm 400, with confirm deletes worktree and branch)",
-            ".harness/evidence/M45-T2-verifier.log: jobsStuckExits 5 pass; typecheck exit 0"
+            ".harness/evidence/M45-T2-verifier.log: jobsStuckExits 5 pass; typecheck exit 0",
+            "server/src/http/jobsStuckExits.test.ts red-gate test: stuck before checks frozen -> send-back 409 wrong_state, no decision recorded; throw away works (cycle-1 F1, .harness/evidence/M45-C1-verifier.log, ba7b0d1)"
           ]
         },
         {
@@ -20248,7 +20249,8 @@
           "text": "All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.",
           "status": "PENDING",
           "evidence": [
-            ".harness/evidence/M45-T2-verifier.log: server bun test 919 pass 0 fail, typecheck exit 0; mobile bun test 850 pass 0 fail, typecheck exit 0"
+            ".harness/evidence/M45-T2-verifier.log: server bun test 919 pass 0 fail, typecheck exit 0; mobile bun test 850 pass 0 fail, typecheck exit 0",
+            ".harness/evidence/M45-C1-verifier.log: after cycle-1 correction server 920 pass 0 fail, mobile 850 pass 0 fail, both typechecks exit 0"
           ]
         }
       ],
@@ -20306,20 +20308,94 @@
               "commit": "93f43b2"
             }
           ]
+        },
+        {
+          "id": "C1",
+          "title": "cycle-1 F1: refuse send-back of a stuck job without frozen checks",
+          "packet": ".harness/tasks/M45-C1.md",
+          "criteria": [
+            "M45-AC3"
+          ],
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "one guard in sendBack plus one API test; fix stated by the review"
+          },
+          "status": "ACCEPTED",
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "PASS",
+              "artifact": ".harness/evidence/M45-C1-verifier.log",
+              "commit": "ba7b0d1"
+            }
+          ]
         }
       ],
-      "reviews": [],
-      "findings": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "CHANGES_REQUIRED",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "e96480074bf4964a64fb8297f2a0f8a55cddb807..aed7663",
+          "artifact": ".harness/reviews/M45-cycle1.md",
+          "review_log": ".harness/evidence/M45-review.log",
+          "pre_correction": "72feec2cd95316aff3c774a382a78f604b541098",
+          "correction_diff": "72feec2cd95316aff3c774a382a78f604b541098..HEAD",
+          "correction_files": [
+            "server/src/http/jobsStuckExits.test.ts",
+            "server/src/jobs/jobs.ts"
+          ],
+          "files_outside_findings": "none; both files are named by F1",
+          "tier": "Top",
+          "reason_code": "MILESTONE_REVIEW"
+        }
+      ],
+      "findings": [
+        {
+          "cycle": 1,
+          "id": "F1",
+          "severity": "IMPORTANT",
+          "summary": "sendBack accepted a stuck job with frozen_checks null; the round failed at createWorktree and wasted a send-back",
+          "status": "CORRECTED",
+          "correction": "M45-C1",
+          "commit": "ba7b0d1"
+        },
+        {
+          "cycle": 1,
+          "id": "F2",
+          "severity": "OPTIONAL",
+          "summary": "same-scenario rule counts split subtasks as different tasks from their parent",
+          "status": "FOLLOW_UP"
+        },
+        {
+          "cycle": 1,
+          "id": "F3",
+          "severity": "OPTIONAL",
+          "summary": "8 pre-existing job tests set taskAttemptCap: 1; optional ladder test for loop-guard/wall-clock failures",
+          "status": "FOLLOW_UP"
+        }
+      ],
       "validation": [
         {
           "command": "cd server && bun test && bun run typecheck && cd ../mobile && bun test && bun run typecheck",
           "result": "exit 0 at 93f43b2 content (server 919 pass 0 fail, mobile 850 pass 0 fail, both typechecks clean)",
           "artifact": ".harness/evidence/M45-T2-verifier.log"
+        },
+        {
+          "command": "cd server && bun test && bun run typecheck && cd ../mobile && bun test && bun run typecheck",
+          "result": "exit 0 at ba7b0d1 content (server 920/0, mobile 850/0, typechecks clean)",
+          "artifact": ".harness/evidence/M45-C1-verifier.log"
         }
       ],
       "follow_ups": [
         "Archiving 2026-10-09: M44a moved to .harness/archive/M44a.md (milestones.md 1302 -> 1228 lines; archive 86 lines; 1302-86+12 kept = 1228). Still over 400: the rest is archived stubs and TODO milestones M45-M52; nothing else is archivable (M44b is the protected most-recently-settled).",
-        "T1 worker notes (2026-10-09), not in M45 scope: failingScenarios parses cucumber-js/behave formats checked only against sample text; worktree not reset between attempts; ladder counters and job time budget restart after restart/resume; any option text 'Stop the job' (even model-offered) makes the job stuck; stuck-at-once paths outside the ladder set no stuck view."
+        "T1 worker notes (2026-10-09), not in M45 scope: failingScenarios parses cucumber-js/behave formats checked only against sample text; worktree not reset between attempts; ladder counters and job time budget restart after restart/resume; any option text 'Stop the job' (even model-offered) makes the job stuck; stuck-at-once paths outside the ladder set no stuck view.",
+        "Cycle-1 OPTIONAL findings not routed: F2 split subtasks counted as separate tasks in the same-scenario rule; F3 optional ladder test for loop-guard/wall-clock failure kinds (.harness/reviews/M45-cycle1.md)."
       ],
       "complexity_signals": [],
       "ordering_decision": "Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and current_milestone was null, so the new milestones run in order M34 ... M52. FR62 says the timing study comes first and nothing else in FR63-FR77 is built until the owner's (a)-(c) choices are recorded, so M34-M35 are the study and every later milestone is gated on M35. After the gate, ordered by integration risk: projects and both starter kits first (M36-M37; the Python toolchain is not installed and cucumber-js under Bun is unchecked), then the server job pipeline as a walking skeleton through the API with a scripted fake Ollama (questions/scenarios M38, red gate M39, tasks to ready for sign-off M40, sign-off and record M41), then deepening it (queue and restarts M42, worker guards M43, allow-list and packages M44, failing tasks M45, chat waits M46, pinned model M47), then the phone screens (M48-M50), then the live Mac run (M51) and the live iPhone proof (M52), which need everything before them.",

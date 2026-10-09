@@ -950,10 +950,16 @@ Plan (2026-10-09): T1 ladder + stuck view (M45-AC1, AC2) — Top/opus, CROSS_CUT
 
 Cycle 1: CHANGES REQUIRED (SUBSTANTIVE) — .harness/reviews/M45-cycle1.md (F1 IMPORTANT; F2, F3 OPTIONAL); reviewer validation .harness/evidence/M45-review.log
 Pre-correction: 72feec2cd95316aff3c774a382a78f604b541098 (aed7663 plus the committed review report and log; no code change)
+Corrections (each verifier-confirmed, committed):
+- M45-C1 F1 (IMPORTANT): sendBack refuses a stuck job whose checks were never frozen with 409 wrong_state; new API test drives a red-gate-stuck job to that 409 (no send_back decision recorded, still stuck, throw away still works) — Cheap (BOUNDED_LOW_RISK), attempt 1 PASS; packet .harness/tasks/M45-C1.md; verifier `cd server && bun test src/http/jobsStuckExits.test.ts && bun test src/http && bun run typecheck` exit 0 (6 + 363 pass), full server 920 pass 0 fail, mobile 850 pass 0 fail + typecheck exit 0; Tests Weakened NO — .harness/evidence/M45-C1-verifier.log, .harness/evidence/M45-C1-worker.log; ba7b0d1
+- F2, F3 (OPTIONAL): not routed; recorded under Follow-ups.
+Cycle-1 validation: .harness/evidence/M45-C1-verifier.log — server 920/0, mobile 850/0, both typechecks exit 0
+Correction diff: git diff 72feec2cd95316aff3c774a382a78f604b541098 HEAD
+Files changed by corrections: server/src/jobs/jobs.ts (sendBack only); server/src/http/jobsStuckExits.test.ts (plus .harness records). No file outside the findings' scope: both are named by F1.
 
 ### Review Cycles
 
-0
+1
 
 ### Follow-ups
 
@@ -961,6 +967,7 @@ Pre-correction: 72feec2cd95316aff3c774a382a78f604b541098 (aed7663 plus the commi
 - Planning note: Shape/size check 2026-10-07 (generation): 4 criteria; real entry point the job HTTP routes. No operational-complexity signal.
 - Shape/size check 2026-10-09 (pick-up): 4 criteria, real entry point the job HTTP routes; seam check found no operational-complexity signal. FR62 gate confirmed (M35 DONE; Decisions 2026-10-08: 5 attempts per task, 60 min per job).
 - T1 worker notes (2026-10-09), not in M45 scope: `failingScenarios` parses cucumber-js/behave output formats checked only against sample text (tests pass via the one-scenario fallback); the worktree is not reset between attempts, so a failed attempt's uncommitted edits carry over; ladder counters and the job time budget restart after a restart/resume; any option text "Stop the job" (even model-offered) makes the job stuck; stuck-at-once paths outside the ladder (plan rejected, red gate, final checks) set no stuck view.
+- Cycle-1 OPTIONAL findings (.harness/reviews/M45-cycle1.md), not routed: F2 — the same-scenario rule counts split subtasks as different tasks from their parent (ctx.scenarioTasks keyed by PlannedTask), so parent + 2 subtasks failing one scenario makes the job stuck; either key subtasks to their root task or record the intended reading of "across tasks" in FR71 Decisions. F3 — the 8 pre-existing job test files set taskAttemptCap: 1 (not a weakening); optionally add one ladder test where the failure is a loop guard or wall-clock limit.
 - Archiving 2026-10-09: M44a moved to `.harness/archive/M44a.md` (1302 -> 1228 lines, archive 86 lines, reconciled). The file stays over 400 lines because the rest is archived stubs and the TODO milestones; nothing else is archivable.
 
 ## M46 — While a job runs, chat and model changes wait, and Stop keeps the work already committed
