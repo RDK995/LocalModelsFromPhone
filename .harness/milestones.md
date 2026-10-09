@@ -976,6 +976,9 @@ Per criterion: AC1 jobsChatWaits.test.ts (T1) + jobsStop.test.ts chat-after-Stop
 
 ### Review
 
+Cycle 1: CHANGES REQUIRED (SUBSTANTIVE) — .harness/reviews/M46-cycle1.md (F1 IMPORTANT; F2, F3 OPTIONAL); reviewer validation .harness/evidence/M46-review.log
+Pre-correction: d51a29b0654b7b745b2d28d6fe1d9595ab698186 (249ce61 plus the committed review report and log; no code change)
+
 ### Review Cycles
 
 0

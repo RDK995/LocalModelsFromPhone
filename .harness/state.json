@@ -20596,8 +20596,45 @@
           "notes": "Stop aborts a per-run AbortController (signal to every running-job model call), commitUnlessStopped guards both commits (undoLastCommit soft-resets a commit that raced Stop), reset chained after the step so idle(id) covers it; stopped holds the queue; resume/throw-away accept stopped. Known gaps: running checks are not killed (runner takes no signal) so the reset can wait up to the check timeout; reset can fail if an outside git command holds the worktree index lock (resume re-resets, throw-away forces); Stop during createJobWorktree leaves an unrecorded branch (same gap as FR75 interrupted); commit-after-stop guard tested only via the held-model-call path; AbortControllers never removed from runs map."
         }
       ],
-      "reviews": [],
-      "findings": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "CHANGES_REQUIRED",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "aa6dd071fdf72896462c9a7e33c1c2f3e5a7d228..249ce61",
+          "artifact": ".harness/reviews/M46-cycle1.md",
+          "review_log": ".harness/evidence/M46-review.log",
+          "pre_correction": "d51a29b0654b7b745b2d28d6fe1d9595ab698186",
+          "correction_diff": "d51a29b0654b7b745b2d28d6fe1d9595ab698186..HEAD",
+          "correction_files": null,
+          "files_outside_findings": null
+        }
+      ],
+      "findings": [
+        {
+          "cycle": 1,
+          "id": "F1",
+          "severity": "IMPORTANT",
+          "summary": "send-back and throw-away of a holding job can start a job at once without FR6 confirmation; the job model load then stops an in-progress reply",
+          "status": "OPEN",
+          "correction": "M46-C1"
+        },
+        {
+          "cycle": 1,
+          "id": "F2",
+          "severity": "OPTIONAL",
+          "summary": "commitUnlessStopped commit-taken-back path (undoLastCommit) has no test",
+          "status": "FOLLOW_UP"
+        },
+        {
+          "cycle": 1,
+          "id": "F3",
+          "severity": "OPTIONAL",
+          "summary": "ensureJobModel does not check whether the job was stopped before loading",
+          "status": "OPEN",
+          "correction": "M46-C1"
+        }
+      ],
       "validation": [
         {
           "command": "cd server && bun test && bun run typecheck",
