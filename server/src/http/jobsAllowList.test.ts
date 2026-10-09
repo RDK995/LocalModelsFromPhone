@@ -205,6 +205,21 @@ describe("allow-list (FR70)", () => {
     expect(kinds(job)).not.toContain("task_checked");
   }, 240000);
 
+  it("M44a-AC1/AC2: an allowed tool handed a path outside the worktree is refused with a reason and not run", async () => {
+    const outside = join(base, "outside.ts");
+    const before = "const   x =1\nexport   {x}\n";
+    writeFileSync(outside, before);
+    const text = `bunx biome format --write ${outside}`;
+    const id = await approved([goodPlan, command(text), fix, finish]);
+    const job = await waitUntil(id, (j) => j.state === "ready_for_sign_off", "ready_for_sign_off");
+    const w = workerRequests();
+    expect(lastUser(w[1])).toContain(`"${outside}"`);
+    expect(lastUser(w[1])).toContain("outside the worktree");
+    expect(callsOf(job)[0].outcome).toBe("invalid");
+    expect(readFileSync(outside, "utf-8")).toBe(before);
+    expect(workerCommands(job)).toEqual([]);
+  }, 240000);
+
   it("M44a-AC1: an allowed bun run script whose child outlives the limit is stopped near the limit, child included, and recorded", async () => {
     // the project's own `format` script starts a child that sleeps far past the limit and records its pid
     const pidFile = join(base, "format-child.pid");

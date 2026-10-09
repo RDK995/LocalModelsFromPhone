@@ -184,3 +184,52 @@ describe("allow-list: planner commands", () => {
     expect(r.output).toContain("not on the allow-list");
   });
 });
+
+describe("allow-list: arguments that reach outside the worktree (M44a review finding 3)", () => {
+  const none: ProjectCommands = { unit: "", typecheck: "", lint: "", scenarios: "" };
+  const refused: Array<[string, "ts" | "py", string]> = [
+    ["bunx biome format --write /tmp/outside/file.ts", "ts", "/tmp/outside/file.ts"],
+    ["bun test /some/abs/dir", "ts", "/some/abs/dir"],
+    ["ruff format ../../x", "py", "../../x"],
+    ["ruff check --fix ../x", "py", "../x"],
+    ["uv run pytest src/../../x", "py", "src/../../x"],
+    ["bun test ~/elsewhere", "ts", "~/elsewhere"],
+    ["bun test ~", "ts", "~"],
+    ["bunx biome check --config-path=../x", "ts", "--config-path=../x"],
+    ["bun test --cwd=/tmp", "ts", "--cwd=/tmp"],
+    ["uv run pytest --rootdir=~/x", "py", "--rootdir=~/x"],
+    ["uv run pytest -c/etc/x.ini", "py", "-c/etc/x.ini"],
+    ["bun test src\\..\\..\\x", "ts", "src\\..\\..\\x"],
+  ];
+  for (const [command, lang, word] of refused) {
+    it(`refuses ${command}, naming ${word}`, () => {
+      const r = lang === "ts" ? ts(command, none) : py(command, none);
+      expect(r.ok).toBe(false);
+      expect(reason(r)).toContain(`"${word}"`);
+      expect(reason(r)).toContain("outside the worktree");
+    });
+  }
+
+  it("refuses an outside path after one of the project's own FR63 commands", () => {
+    const own: ProjectCommands = { unit: "make unit-tests", typecheck: "", lint: "", scenarios: "", format: "prettier --write" };
+    expect(reason(ts("prettier --write /etc/hosts", own))).toContain('"/etc/hosts"');
+    expect(reason(ts("make unit-tests ../x", own))).toContain('"../x"');
+  });
+
+  it("still accepts in-worktree relative paths and plain flags", () => {
+    const none2: ProjectCommands = { unit: "", typecheck: "", lint: "", scenarios: "" };
+    for (const ok of ["bun test src/a.test.ts", "bun test tests/", "bunx biome format --write src/a.ts", "bun test --timeout=5000 src/x..y.test.ts", "bunx tsc --noEmit -p tsconfig.json", "bun test -t a/b"]) {
+      expect(ts(ok, none2)).toEqual({ ok: true });
+    }
+    for (const ok of ["uv run pytest tests/test_a.py -q", "ruff check --fix src", "ruff format .", "uv run pytest -k some_name"]) {
+      expect(py(ok, none2)).toEqual({ ok: true });
+    }
+  });
+
+  it("does not screen the words of the owner's own FR63 command itself, only the words after it", () => {
+    const own: ProjectCommands = { unit: "", typecheck: "", lint: "", scenarios: "", format: "bun /opt/tools/probe.ts" };
+    expect(ts("bun /opt/tools/probe.ts", own)).toEqual({ ok: true });
+    expect(ts("bun /opt/tools/probe.ts sleep", own)).toEqual({ ok: true });
+    expect(reason(ts("bun /opt/tools/probe.ts /etc/passwd", own))).toContain('"/etc/passwd"');
+  });
+});

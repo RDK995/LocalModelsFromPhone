@@ -1,9 +1,10 @@
 import { describe, it, expect, afterAll } from "bun:test";
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
 import { parseWorkerAction } from "./workerTurn";
-import { readRange, resolveInside, searchFiles, MAX_READ_LINES } from "./workerActions";
+import { readRange, resolveInside, runCheckAction, runCommandAction, searchFiles, MAX_READ_LINES } from "./workerActions";
+import type { ProjectCommands } from "./projects";
 
 const root = mkdtempSync(join(tmpdir(), "worker-actions-"));
 afterAll(() => rmSync(root, { recursive: true, force: true }));
@@ -137,5 +138,45 @@ describe("read and search", () => {
     expect(searchFiles(wt, { action: "search", query: "zzz" }).text).toContain("No matches");
     expect(searchFiles(wt, { action: "search", query: "two", path: "src/a.ts" }).text).toContain("src/a.ts:2: two");
     expect(searchFiles(wt, { action: "search", query: "two", path: "nope" }).ok).toBe(false);
+  });
+});
+
+describe("named checks and the path rule (M44a review finding 4)", () => {
+  const sw = join(root, "scripts-wt");
+  mkdirSync(join(sw, "scripts"), { recursive: true });
+  const marker = join(root, "script-marker");
+  for (const name of ["lint.sh", "other.sh"]) {
+    writeFileSync(join(sw, "scripts", name), `#!/bin/sh\necho ran-${name}\ntouch ${marker}-${name}\n`);
+    chmodSync(join(sw, "scripts", name), 0o755);
+  }
+  const commands: ProjectCommands = { unit: "bun test", typecheck: "true", lint: "./scripts/lint.sh", scenarios: "true" };
+  const task = { goal: "g", files: ["src/a.ts"], unit_test_command: "./scripts/other.sh", scenarios: [] };
+
+  it("a named check whose owner-config command is a script path runs it", async () => {
+    const r = await runCheckAction(sw, commands, "typescript", task, "lint");
+    expect(r.ok).toBe(true);
+    expect(r.failed).toBe(false);
+    expect(r.text).toContain("exited 0");
+    expect(r.ran?.command).toBe("./scripts/lint.sh");
+    expect(existsSync(`${marker}-lint.sh`)).toBe(true);
+  });
+
+  it("a free-form run of a script path, or a planner unit command that is one, is still refused and not run", async () => {
+    const free = await runCommandAction(sw, commands, "typescript", task, "./scripts/other.sh");
+    expect(free.ok).toBe(false);
+    expect(free.ran).toBeUndefined();
+    expect(free.text).toContain("path to a program");
+    const unit = await runCheckAction(sw, commands, "typescript", task, "unit");
+    expect(unit.ok).toBe(false);
+    expect(unit.ran).toBeUndefined();
+    expect(unit.text).toContain("path to a program");
+    expect(existsSync(`${marker}-other.sh`)).toBe(false);
+  });
+
+  it("a free-form run cannot hand an allowed tool a path outside the worktree", async () => {
+    const r = await runCommandAction(sw, commands, "typescript", task, `bun test ${join(root, "wt")}`);
+    expect(r.ok).toBe(false);
+    expect(r.ran).toBeUndefined();
+    expect(r.text).toContain("outside the worktree");
   });
 });

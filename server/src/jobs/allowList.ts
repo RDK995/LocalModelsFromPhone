@@ -2,11 +2,14 @@
  * The command allow-list (FR70, component C16). Every command a model influences (the worker's
  * check requests and the planner's `unit_test_command`) passes `checkCommand` before it is run.
  * A command is a list of words run without a shell. It is allowed only when its words start with
- * one of the allowed commands, word for word; extra trailing words (a test file, a flag) are allowed.
+ * one of the allowed commands, word for word; extra trailing words (a test file, a flag) are allowed
+ * unless one reaches outside the worktree (`reachesOutside`: an absolute path, `~`, or a `..` segment,
+ * also as the value of `--flag=value` or `-fvalue`), since those words come from model text (FR63).
  * Allowed: the project's own FR63 commands, then the language's test, typecheck, lint and format
  * tools in LANGUAGE_TOOLS. Refused before anything else: any git command (git is issued only by the
- * server, inside the job worktree) and a first word that is a path to an executable. This is an
- * allow-list, not a sandbox (FR70 accepted risk). Pure: no I/O.
+ * server, inside the job worktree) and a first word that is a path to an executable. Commands the
+ * server takes from the owner's config for a named check are not passed here (FR70 lists them as
+ * allowed). This is an allow-list, not a sandbox (FR70 accepted risk). Pure: no I/O.
  */
 
 import type { ProjectCommands } from "./projects";
@@ -68,6 +71,21 @@ function projectPrefixes(commands: ProjectCommands): string[][] {
 
 const startsWith = (argv: string[], prefix: readonly string[]) => prefix.length > 0 && prefix.length <= argv.length && prefix.every((w, i) => argv[i] === w);
 
+/** A path that leaves the worktree: absolute (`/x`, a backslash or drive-letter root), home-relative (`~`), or with a `..` segment. */
+const leaves = (path: string) => /^[/\\~]/.test(path) || /^[A-Za-z]:[/\\]/.test(path) || path.split(/[/\\]/).includes("..");
+
+/**
+ * Whether one argument word could name a path outside the worktree: the word itself, the value of a
+ * `--flag=value` (or any `key=value`) word, or the value glued to a short flag (`-c/etc/x`).
+ */
+export function reachesOutside(word: string): boolean {
+  const candidates = [word];
+  const eq = word.indexOf("=");
+  if (eq !== -1) candidates.push(word.slice(eq + 1));
+  if (/^-[^-]/.test(word)) candidates.push(word.slice(2));
+  return candidates.some((c) => c !== "" && leaves(c));
+}
+
 export function checkCommand(argv: string[], commands: ProjectCommands, language: AllowListLanguage): { ok: true } | { ok: false; reason: string } {
   const words = argv.filter((w) => w.trim() !== "");
   if (words.length === 0 || words.length !== argv.length) {
@@ -84,9 +102,15 @@ export function checkCommand(argv: string[], commands: ProjectCommands, language
     return { ok: false, reason: `Refused: "${shown}" was not run. The first word "${first}" is a path to a program; name an allowed command instead.` };
   }
   const project = projectPrefixes(commands);
-  if (project.some((p) => startsWith(argv, p))) return { ok: true };
   const tools = LANGUAGE_TOOLS[language];
-  if (tools.some((p) => startsWith(argv, p))) return { ok: true };
+  const matched = [...project, ...tools].filter((p) => startsWith(argv, p));
+  if (matched.length > 0) {
+    // the matched command's own words are the owner's or the tool's; only the words after it are screened
+    const length = Math.max(...matched.map((p) => p.length));
+    const outside = argv.slice(length).find(reachesOutside);
+    if (outside === undefined) return { ok: true };
+    return { ok: false, reason: `Refused: "${shown}" was not run. The argument "${outside}" names a path outside the worktree (an absolute path, ~, or ..); use a path relative to the worktree instead.` };
+  }
   const allowed = [...new Set([...project, ...tools].map((p) => p.join(" ")))].join(", ");
   return { ok: false, reason: `Refused: "${shown}" was not run. It is not on the allow-list. Allowed commands (extra arguments may follow): ${allowed}.` };
 }

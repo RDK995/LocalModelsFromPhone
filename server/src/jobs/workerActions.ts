@@ -149,8 +149,10 @@ async function runAllowed(worktree: string, argv: string[], label: string, taskF
 }
 
 /**
- * Run exactly one of the task's four checks in the worktree, if its command is on the allow-list (FR70);
- * the task's unit command was written by the planner. Nothing is committed; the caller records `ran`.
+ * Run exactly one of the task's four checks in the worktree. Only the unit command, written by the
+ * planner, must pass the allow-list (FR70), as in `runTaskChecks`; the lint, typecheck and scenarios
+ * commands are the owner's FR63 commands from the project config and run as configured, even when
+ * the first word is a script path. Nothing is committed; the caller records `ran`.
  */
 export async function runCheckAction(
   worktree: string,
@@ -163,7 +165,7 @@ export async function runCheckAction(
   const planned = planChecks(commands, task).find((c) => c.check === name);
   if (!planned) return { ok: false, failed: false, text: `Rejected: this task has no "${name}" check.` };
   if (planned.argv.length === 0) return { ok: false, failed: false, text: `Rejected: the ${name} command is empty.` };
-  const allowed = checkCommand(planned.argv, commands, language);
+  const allowed = planned.check === "unit" ? checkCommand(planned.argv, commands, language) : ({ ok: true } as const);
   if (!allowed.ok) return { ok: false, failed: false, text: `Rejected: the ${name} check was not run. ${allowed.reason}` };
   return runAllowed(worktree, planned.argv, `The ${name} check`, task.files, timeoutMs, false);
 }
