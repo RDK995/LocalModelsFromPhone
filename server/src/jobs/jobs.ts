@@ -21,6 +21,7 @@ import { commitPaths, restoreAfterRejection, runGuard, sha256Of, violationText }
 import { runFinalChecks, runTaskChecks } from "./taskChecks";
 import { PLAN_SCHEMA, validatePlan } from "./taskPlan";
 import { WORKER_ACTION_SCHEMA, applyEdit, editFormNote, parseWorkerAction } from "./workerTurn";
+import { canonicalAction, detectLoop, type TurnRecord } from "./loopGuards";
 import { readRange, runCheckAction, runFileChecks, searchFiles } from "./workerActions";
 import { captureSignOff, signOffView } from "./signOff";
 import { createJobWorktree, deleteJobBranch, removeJobWorktree, resetJobWorktree } from "./worktree";
@@ -803,6 +804,7 @@ export class JobService {
     const clock = this.limits.clock ?? Date.now;
     const attemptStart = clock();
     const failedApplies = new Map<string, number>();
+    const history: TurnRecord[] = [];
     for (let turn = 1; turn <= turnCap; turn++) {
       if (clock() - attemptStart >= wallMs) {
         stuck(`${label} reached its ${wallMs === MAX_TASK_WALL_MS ? "8" : String(wallMs / 60000)} minute time limit.`);
@@ -822,9 +824,12 @@ export class JobService {
       let content = "";
       let feedback = "";
       let finished = false;
+      let action: string | null = null;
+      let isError = false;
       try {
         content = await this.chatLogged(request, "worker", turn);
         const parsed = parseWorkerAction(content);
+        if (!("error" in parsed)) action = canonicalAction(parsed.action);
         if ("error" in parsed) {
           outcome = "invalid";
           detail = parsed.error;
@@ -839,7 +844,9 @@ export class JobService {
             if (project) {
               const defaults = project.language === "python" ? PYTHON_FILE_COMMANDS : TYPESCRIPT_FILE_COMMANDS;
               const fileCommands = { lint_file: project.commands?.lint_file ?? defaults.lint_file, typecheck_file: project.commands?.typecheck_file ?? defaults.typecheck_file };
-              feedback += `\n${await runFileChecks(worktree, fileCommands, parsed.action.path)}`;
+              const fileChecks = await runFileChecks(worktree, fileCommands, parsed.action.path);
+              feedback += `\n${fileChecks}`;
+              if (/check of .* (failed \(|did not finish)/.test(fileChecks)) isError = true;
             }
           }
         } else if (parsed.action.action === "read" || parsed.action.action === "search") {
@@ -856,6 +863,7 @@ export class JobService {
           outcome = result.ok ? "ok" : "invalid";
           if (!result.ok) detail = result.text;
           feedback = result.text;
+          if (/^The \w+ check \(.*\) (exited [1-9]|did not finish)/.test(result.text)) isError = true;
         } else {
           outcome = "ok";
           finished = true;
@@ -864,6 +872,7 @@ export class JobService {
         detail = error instanceof Error ? error.message : String(error);
         feedback = `The model call failed: ${detail}`;
       }
+      if (outcome !== "ok") isError = true;
       const at = now();
       job.model_calls.push({
         at,
@@ -888,6 +897,15 @@ export class JobService {
         } else {
           feedback = check.output;
         }
+        isError = true;
+      }
+      history.push({ action, result: feedback, error: isError });
+      const loop = detectLoop(history);
+      if (loop) {
+        job.events.push({ at: now(), kind: "loop_guard", detail: `${loop.guard}: ${loop.detail}` });
+        this.save(job);
+        stuck(`${label} was stopped: ${loop.detail}`);
+        return false;
       }
       this.save(job);
       messages.push({ role: "user", content: feedback });

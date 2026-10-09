@@ -216,7 +216,7 @@ describe("planning and worker turns", () => {
   }, 240000);
 
   it("a task that never finishes within the turn cap makes the job stuck, naming the task", async () => {
-    const id = await approved([goodPlan, ...Array(12).fill("oops")]);
+    const id = await approved([goodPlan, ...Array.from({ length: 12 }, (_, i) => JSON.stringify({ action: "read", path: "src/greet.ts", start_line: i + 1, end_line: i + 1 }))]);
     const job = await waitUntil(id, (j) => j.state === "stuck", "stuck");
     expect(job.events.at(-1).detail).toContain("Task 1");
     expect(job.events.at(-1).detail).toContain("12 turns");
