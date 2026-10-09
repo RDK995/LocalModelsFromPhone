@@ -54,7 +54,11 @@ function realTarget(p: string, hops = 0): string | null {
   try {
     return realpathSync(p);
   } catch {
-    return realTarget(resolve(dirname(p), readlinkSync(p)), hops + 1);
+    // Dangling (or looping) link: resolve its text against the real parent, not the lexical one,
+    // which may itself pass through a directory symlink (M44a review cycle 1, Finding 1).
+    const realParent = realTarget(dirname(p), hops);
+    if (realParent === null) return null;
+    return realTarget(resolve(realParent, readlinkSync(p)), hops + 1);
   }
 }
 

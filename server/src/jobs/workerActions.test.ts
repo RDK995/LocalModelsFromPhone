@@ -84,6 +84,36 @@ describe("resolveInside containment (M44a-AC2)", () => {
       expect("full" in r ? r.full : r.error).toBe(join(wt, p));
     }
   });
+  it("refuses a dangling symlink reached through a directory symlink whose real target is outside (review M44a-cycle1 Finding 1)", () => {
+    // esc/a/b/c -> ../.. is really esc/, so esc/a/b/c/l is really esc/l -> ../../evil.txt = <root>/evil.txt (outside).
+    // Resolved lexically against esc/a/b/c the link text would land at esc/a/evil.txt (inside).
+    mkdirSync(join(wt, "esc/a/b"), { recursive: true });
+    symlinkSync("../..", join(wt, "esc/a/b/c"));
+    symlinkSync("../../evil.txt", join(wt, "esc/l"));
+    refused("esc/l");
+    refused("esc/a/b/c/l");
+  });
+  it("allows a dangling symlink reached through an inside directory symlink when its real target is a new file inside", () => {
+    // ok/a/b/c -> ../.. is really ok/, and ok/n -> ../src/brand-new.ts is a missing file inside the worktree.
+    mkdirSync(join(wt, "ok/a/b"), { recursive: true });
+    symlinkSync("../..", join(wt, "ok/a/b/c"));
+    symlinkSync("../src/brand-new.ts", join(wt, "ok/n"));
+    for (const p of ["ok/n", "ok/a/b/c/n"]) {
+      const r = resolveInside(wt, p);
+      expect("full" in r ? r.full : r.error).toBe(join(wt, p));
+    }
+  });
+  it("refuses a chain of dangling links that ends outside, and a link loop", () => {
+    symlinkSync("chain2", join(wt, "esc/chain1"));
+    symlinkSync("a/b/c/chain3", join(wt, "esc/chain2"));
+    symlinkSync("../../chain-evil.txt", join(wt, "esc/chain3"));
+    refused("esc/chain1");
+    refused("esc/a/b/c/chain1");
+    symlinkSync("loop2", join(wt, "esc/loop1"));
+    symlinkSync("loop1", join(wt, "esc/loop2"));
+    refused("esc/loop1");
+    refused("esc/a/b/c/loop1");
+  });
 });
 
 describe("read and search", () => {
