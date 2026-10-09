@@ -19337,50 +19337,58 @@
         "FR75"
       ],
       "traces": "AC45 (queue order, both queue modes, cancel before start, survive restart), AC48 (restart marks a running job interrupted and holds the queue)",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "8464516694c0c2a4194c0347a14ada5991062e36 on m42-job-queue-restarts",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M42.md",
+        "result": "RECORDED - 10 of 10 files attributed; components C4, C16, C6 (context), C7 (context); 3 edges; 1 claim mismatch (Architecture field says job component pending agreement; C16 was agreed in D-M36-1)"
+      },
       "criteria": [
         {
           "id": "M42-AC1",
           "text": "API tests with a scripted fake Ollama: three approved jobs run one at a time in approval order; in *start at once* mode the next starts when the running one ends; in *run on my word* mode none starts until \"Run queue\", after which the queue runs to its end; the configured mode is the one recorded in M35's Decisions.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "M42-T1 da89b73: server/src/http/jobsQueue.test.ts (7 pass), verifier log .harness/evidence/M42-T1-verifier.log"
+            "M42-T1 da89b73: server/src/http/jobsQueue.test.ts (7 pass), verifier log .harness/evidence/M42-T1-verifier.log",
+            "M42 review cycle 1 (opus) PASS: re-ran validation at 1e2ed3e, exit 0 \u2014 .harness/evidence/M42-review.log"
           ]
         },
         {
           "id": "M42-AC2",
           "text": "API tests: a job that has not started can be cancelled and never runs; a running job cannot be cancelled this way; at every point each job reports exactly one of *clarifying*, *waiting for you*, *queued*, *running* (with stage and task), *stuck*, *ready for sign-off*, *approved*, *stopped*, *interrupted*, *not agreed* or *thrown away*.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "M42-T1 da89b73: server/src/http/jobsQueue.test.ts (7 pass), verifier log .harness/evidence/M42-T1-verifier.log"
+            "M42-T1 da89b73: server/src/http/jobsQueue.test.ts (7 pass), verifier log .harness/evidence/M42-T1-verifier.log",
+            "M42 review cycle 1 (opus) PASS: re-ran validation at 1e2ed3e, exit 0 \u2014 .harness/evidence/M42-review.log"
           ]
         },
         {
           "id": "M42-AC3",
           "text": "API tests: after the server is restarted on the same job store, every job and its record are still there with the same state (queued jobs still queued, in order).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "M42-T2 5de6fc5: server/src/http/jobsRestart.test.ts (6 pass), verifier log .harness/evidence/M42-T2-verifier.log"
+            "M42-T2 5de6fc5: server/src/http/jobsRestart.test.ts (6 pass), verifier log .harness/evidence/M42-T2-verifier.log",
+            "M42 review cycle 1 (opus) PASS: re-ran validation at 1e2ed3e, exit 0 \u2014 .harness/evidence/M42-review.log"
           ]
         },
         {
           "id": "M42-AC4",
           "text": "API tests: a server restart while a job is *running* leaves it *interrupted* with its worktree, branch and commits kept, and no queued job starts; resuming restarts the interrupted task from the last commit (uncommitted work of that task discarded); throwing it away deletes worktree and branch; after either, the queue proceeds per its mode.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "M42-T2 5de6fc5: server/src/http/jobsRestart.test.ts (6 pass), verifier log .harness/evidence/M42-T2-verifier.log"
+            "M42-T2 5de6fc5: server/src/http/jobsRestart.test.ts (6 pass), verifier log .harness/evidence/M42-T2-verifier.log",
+            "M42 review cycle 1 (opus) PASS: re-ran validation at 1e2ed3e, exit 0 \u2014 .harness/evidence/M42-review.log"
           ]
         },
         {
           "id": "M42-AC5",
           "text": "All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "M42-T2 verifier: server 768 pass, mobile 850 pass, both typechecks exit 0; .harness/evidence/M42-T2-verifier.log"
+            "M42-T2 verifier: server 768 pass, mobile 850 pass, both typechecks exit 0; .harness/evidence/M42-T2-verifier.log",
+            "M42 review cycle 1 (opus) PASS: re-ran validation at 1e2ed3e, exit 0 \u2014 .harness/evidence/M42-review.log"
           ]
         }
       ],
@@ -19440,7 +19448,31 @@
           "commit": "5de6fc5"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "tier": "Top",
+          "model": "opus",
+          "reason_code": "TOP_ROUTED_TASK_IN_DIFF",
+          "diff_range": "8464516694c0c2a4194c0347a14ada5991062e36..1e2ed3e",
+          "scope": "whole milestone (cycle 1)",
+          "per_criterion": {
+            "M42-AC1": "PASS",
+            "M42-AC2": "PASS",
+            "M42-AC3": "PASS",
+            "M42-AC4": "PASS",
+            "M42-AC5": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 2
+          },
+          "artifact": null,
+          "review_log": ".harness/evidence/M42-review.log"
+        }
+      ],
       "findings": [],
       "validation": [
         {
@@ -19453,7 +19485,9 @@
         "Reviewer attention: M42-T1 changed the jobsWorktree.test.ts harness (fake Ollama now holds unscripted step-definition calls on a promise released in afterEach) so one-at-a-time does not starve later tests; verifier found no assertion removed or loosened.",
         "Product question (not in M42 criteria): a sent-back job waiting in the queue already has a worktree and branch, so cancel refuses it (409) as 'started'; whether the owner may drop it, and what happens to its branch, is undecided.",
         "Worker-reported gaps outside the criteria (M42-T2): resume re-runs a task if the server died between its commit and the record save; a job interrupted mid worktree creation goes stuck on resume, and throw-away then leaves its half-made folder/branch; no mobile Resume button yet (phone screens are M49/M50).",
-        "Run-on-my-word's 'run requested' flag is in memory only, so after a restart the owner must tap Run queue again (packet decision 2)."
+        "Run-on-my-word's 'run requested' flag is in memory only, so after a restart the owner must tap Run queue again (packet decision 2).",
+        "Review cycle 1 OPTIONAL 1: resume() in server/src/jobs/jobs.ts calls startJob without checking whether another job is running, so one-at-a-time relies on at most one interrupted job (pre-M42 records with several running jobs would all become interrupted). Suggested: 409 wrong_state when any job is running. Theoretical today: no job store on the owner's Mac.",
+        "Review cycle 1 OPTIONAL 2: PHONE_MODELS_JOB_QUEUE_MODE (read at server/src/index.ts:126) is missing from that file's header comment listing server settings."
       ],
       "complexity_signals": [
         "CONCURRENCY_LIFECYCLE"

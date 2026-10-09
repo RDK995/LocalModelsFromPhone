@@ -888,7 +888,7 @@ cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsSig
 
 ## M42 — Approved jobs queue and start in the owner's chosen way, one at a time, and survive restarts
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -902,13 +902,15 @@ C4; new job/project component pending owner agreement (see Follow-ups)
 
 ### As-Built
 
+.harness/as-built/M42.md — RECORDED - 10 of 10 files attributed; components C4, C16, C6 (context), C7 (context); 3 edges; 1 claim mismatch (Architecture field says job component pending agreement; C16 was agreed in D-M36-1)
+
 ### Acceptance Criteria
 
-- [ ] **M42-AC1**: API tests with a scripted fake Ollama: three approved jobs run one at a time in approval order; in *start at once* mode the next starts when the running one ends; in *run on my word* mode none starts until "Run queue", after which the queue runs to its end; the configured mode is the one recorded in M35's Decisions.
-- [ ] **M42-AC2**: API tests: a job that has not started can be cancelled and never runs; a running job cannot be cancelled this way; at every point each job reports exactly one of *clarifying*, *waiting for you*, *queued*, *running* (with stage and task), *stuck*, *ready for sign-off*, *approved*, *stopped*, *interrupted*, *not agreed* or *thrown away*.
-- [ ] **M42-AC3**: API tests: after the server is restarted on the same job store, every job and its record are still there with the same state (queued jobs still queued, in order).
-- [ ] **M42-AC4**: API tests: a server restart while a job is *running* leaves it *interrupted* with its worktree, branch and commits kept, and no queued job starts; resuming restarts the interrupted task from the last commit (uncommitted work of that task discarded); throwing it away deletes worktree and branch; after either, the queue proceeds per its mode.
-- [ ] **M42-AC5**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
+- [x] **M42-AC1**: API tests with a scripted fake Ollama: three approved jobs run one at a time in approval order; in *start at once* mode the next starts when the running one ends; in *run on my word* mode none starts until "Run queue", after which the queue runs to its end; the configured mode is the one recorded in M35's Decisions.
+- [x] **M42-AC2**: API tests: a job that has not started can be cancelled and never runs; a running job cannot be cancelled this way; at every point each job reports exactly one of *clarifying*, *waiting for you*, *queued*, *running* (with stage and task), *stuck*, *ready for sign-off*, *approved*, *stopped*, *interrupted*, *not agreed* or *thrown away*.
+- [x] **M42-AC3**: API tests: after the server is restarted on the same job store, every job and its record are still there with the same state (queued jobs still queued, in order).
+- [x] **M42-AC4**: API tests: a server restart while a job is *running* leaves it *interrupted* with its worktree, branch and commits kept, and no queued job starts; resuming restarts the interrupted task from the last commit (uncommitted work of that task discarded); throwing it away deletes worktree and branch; after either, the queue proceeds per its mode.
+- [x] **M42-AC5**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
 
 ### Baseline
 
@@ -929,6 +931,8 @@ cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsQue
 
 ### Review
 
+- Cycle 1 (2026-10-09): PASS — tier Top, reviewer model opus (reason TOP_ROUTED_TASK_IN_DIFF: T1 and T2 both routed Top/opus, DIFFICULT_CONCURRENCY); scope whole milestone 8464516694c0c2a4194c0347a14ada5991062e36..1e2ed3e. Per criterion: M42-AC1 PASS, M42-AC2 PASS, M42-AC3 PASS, M42-AC4 PASS, M42-AC5 PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 2 OPTIONAL (recorded under Follow-ups). No report written (PASS). Reviewer re-ran the recorded Validation: jobsQueue+jobsRestart 13, server 768, mobile 850 pass, both typechecks clean: `.harness/evidence/M42-review.log`. The T1 change to jobsWorktree.test.ts setup was read in full and weakens no assertion.
+
 ### Review Cycles
 
 0
@@ -945,6 +949,8 @@ cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsQue
 
 - Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and current_milestone was null, so the new milestones run in order M34 ... M52. FR62 says the timing study comes first and nothing else in FR63-FR77 is built until the owner's (a)-(c) choices are recorded, so M34-M35 are the study and every later milestone is gated on M35. After the gate, ordered by integration risk: projects and both starter kits first (M36-M37; the Python toolchain is not installed and cucumber-js under Bun is unchecked), then the server job pipeline as a walking skeleton through the API with a scripted fake Ollama (questions/scenarios M38, red gate M39, tasks to ready for sign-off M40, sign-off and record M41), then deepening it (queue and restarts M42, worker guards M43, allow-list and packages M44, failing tasks M45, chat waits M46, pinned model M47), then the phone screens (M48-M50), then the live Mac run (M51) and the live iPhone proof (M52), which need everything before them.
 - Planning note: Shape/size check 2026-10-07 (generation): 5 criteria; real entry point the job HTTP routes and a server restart. One signal CONCURRENCY_LIFECYCLE, seam check in the outcome. Precedent for restart tests: `server/src/index.test.ts` and the deep research resume tests (M19).
+- Review cycle 1 OPTIONAL 1: `resume()` in server/src/jobs/jobs.ts calls startJob without checking whether another job is running, so one-at-a-time relies on at most one interrupted job (pre-M42 records with several running jobs would all become interrupted). Suggested: 409 wrong_state when any job is running. Theoretical today: no job store on the owner's Mac.
+- Review cycle 1 OPTIONAL 2: PHONE_MODELS_JOB_QUEUE_MODE (read at server/src/index.ts:126) is missing from that file's header comment listing server settings.
 
 ## M43 — The worker acts only through a fixed set of checked actions, with forgiving edits and loop guards
 
