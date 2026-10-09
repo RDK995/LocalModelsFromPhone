@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M40b",
+  "current_milestone": "M41",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -19105,7 +19105,7 @@
       "id": "M41",
       "title": "At sign-off the owner can approve, send back with a note, or throw away a job, and every job keeps a full record",
       "outcome": "Gated on FR62: not started until M35 is DONE and the owner's FR62(a)-(c) choices (queue mode; job model and num_ctx; turn, wall-clock, attempt caps and job time budget) are recorded in Decisions of .harness/requirements.md. When a job is *ready for sign-off*, a route returns each approved scenario and its result, each check command with its exit status, the changed files with lines added and removed, and a read-only diff of each file. The owner chooses: approve (the job is *approved*, its branch left as it is and named, its worktree removed, its new steps join the project's step library frozen, nothing merged or pushed); send back with a note (one more round of FR68-FR69 with the note in the planning call and the scenarios still frozen, at most 2 rounds per job); or throw away (after a confirmation the worktree and branch are deleted and the job is *thrown away*). Each job's record on the Mac holds the request, questions and answers, approved scenarios, plan, every model call's log line, every check with exit status and trimmed output, file hashes, owner decisions and timestamps, and the job routes are built from it. Completes the server-side walking skeleton. Six criteria (noted under Follow-ups); no operational-complexity signal.",
-      "architecture": "C4; new job/project component pending owner agreement (see Follow-ups)",
+      "architecture": "C4, C7, C16 (C16 per D-M36-1, agreed by the owner 2026-10-08; it owns the job lifecycle -- resolves the \"pending owner agreement\" placeholder written at generation)",
       "requirements": [
         "FR72",
         "FR76"
