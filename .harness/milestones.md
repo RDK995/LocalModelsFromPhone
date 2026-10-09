@@ -829,61 +829,7 @@ Gated on FR62: not started until M35 is DONE and the owner's FR62(a)-(c) choices
 
 Owns: FR65, FR75. Traces to: AC45 (queue order, both queue modes, cancel before start, survive restart), AC48 (restart marks a running job interrupted and holds the queue).
 
-### Architecture
-
-C4; new job/project component pending owner agreement (see Follow-ups)
-
-### As-Built
-
-.harness/as-built/M42.md — RECORDED - 10 of 10 files attributed; components C4, C16, C6 (context), C7 (context); 3 edges; 1 claim mismatch (Architecture field says job component pending agreement; C16 was agreed in D-M36-1)
-
-### Acceptance Criteria
-
-- [x] **M42-AC1**: API tests with a scripted fake Ollama: three approved jobs run one at a time in approval order; in *start at once* mode the next starts when the running one ends; in *run on my word* mode none starts until "Run queue", after which the queue runs to its end; the configured mode is the one recorded in M35's Decisions.
-- [x] **M42-AC2**: API tests: a job that has not started can be cancelled and never runs; a running job cannot be cancelled this way; at every point each job reports exactly one of *clarifying*, *waiting for you*, *queued*, *running* (with stage and task), *stuck*, *ready for sign-off*, *approved*, *stopped*, *interrupted*, *not agreed* or *thrown away*.
-- [x] **M42-AC3**: API tests: after the server is restarted on the same job store, every job and its record are still there with the same state (queued jobs still queued, in order).
-- [x] **M42-AC4**: API tests: a server restart while a job is *running* leaves it *interrupted* with its worktree, branch and commits kept, and no queued job starts; resuming restarts the interrupted task from the last commit (uncommitted work of that task discarded); throwing it away deletes worktree and branch; after either, the queue proceeds per its mode.
-- [x] **M42-AC5**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
-
-### Baseline
-
-8464516694c0c2a4194c0347a14ada5991062e36 on m42-job-queue-restarts
-
-### Evidence
-
-- M42-T1 (AC1, AC2, AC5-partial) - Top/opus (DIFFICULT_CONCURRENCY), attempt 4, PASS; verifier PASS exit 0 (jobsQueue 7 pass, server 762 pass, mobile 850 pass, both typechecks clean); commit da89b73; artifact .harness/evidence/M42-T1-verifier.log. Existing-test edits: "checking"->"running" in jobsProposals.test.ts and jobsWorktree.test.ts, plus a jobsWorktree.test.ts harness change (held fake-model calls released in afterEach) - verifier: no assertion removed or loosened.
-- M42-T2 (AC3, AC4, AC5) - Top/opus (DIFFICULT_CONCURRENCY), attempt 4, PASS; verifier PASS exit 0 (jobsRestart 6 pass, server 768 pass, mobile 850 pass, both typechecks clean); commit 5de6fc5; artifact .harness/evidence/M42-T2-verifier.log; worker log .harness/evidence/M42-T2-worker.log. No existing test file modified. First verifier run stopped at its turn limit without reporting; the second (continued) run reported.
-
-### Validation
-
-Runner: reviewer. Diff: `git diff 8464516694c0c2a4194c0347a14ada5991062e36 HEAD`.
-
-```
-cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsQueue.test.ts src/http/jobsRestart.test.ts && bun test && bun run typecheck && cd ../mobile && bun test && bun run typecheck
-```
-
-### Review
-
-- Cycle 1 (2026-10-09): PASS — tier Top, reviewer model opus (reason TOP_ROUTED_TASK_IN_DIFF: T1 and T2 both routed Top/opus, DIFFICULT_CONCURRENCY); scope whole milestone 8464516694c0c2a4194c0347a14ada5991062e36..1e2ed3e. Per criterion: M42-AC1 PASS, M42-AC2 PASS, M42-AC3 PASS, M42-AC4 PASS, M42-AC5 PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 2 OPTIONAL (recorded under Follow-ups). No report written (PASS). Reviewer re-ran the recorded Validation: jobsQueue+jobsRestart 13, server 768, mobile 850 pass, both typechecks clean: `.harness/evidence/M42-review.log`. The T1 change to jobsWorktree.test.ts setup was read in full and weakens no assertion.
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Worker-reported gaps outside the criteria (M42-T2): resume re-runs a task if the server died between its commit and the record save; a job interrupted mid worktree creation goes stuck on resume, and throw-away then leaves its half-made folder/branch; no mobile Resume button yet (phone screens are M49/M50).
-- Run-on-my-word's "run requested" flag is in memory only, so after a restart the owner must tap Run queue again (M42-T2 packet decision 2).
-- Continuation 2 (2026-10-09): M42-T2 verified and committed (5de6fc5); Validation recorded; status REVIEW.
-- Reviewer attention: the jobsWorktree.test.ts harness change in M42-T1 (see Evidence).
-- Product question outside M42's criteria: a sent-back job waiting in the queue already has a worktree and branch, so cancel refuses it (409); whether the owner may drop it, and what happens to its branch, is undecided.
-- Handoff 2026-10-09 (continuation 1): M42-T2 written and implemented (uncommitted in tree); verifier stopped before reporting. Next: verify M42-T2 against the uncommitted diff, then commit, record Validation, set REVIEW. Worker-reported gaps: resume re-runs a task if the server died between its commit and the record save; a job interrupted mid worktree creation goes stuck on resume and throw-away leaves its half-made folder/branch; no mobile Resume button yet.
-- Handoff 2026-10-09 (turn budget): T1 accepted (da89b73). Next: write and route M42-T2 (Top/opus, DIFFICULT_CONCURRENCY) for AC3/AC4 - startup turns running jobs interrupted and holds the JobScheduler (server/src/jobs/jobQueue.ts); POST /v1/jobs/{id}/resume resets the worktree to the last commit and restarts the interrupted task through the scheduler; throw-away accepts interrupted jobs; restart test pattern in server/src/http/jobsRecord.test.ts ~line 200. Then record Validation and set REVIEW.
-
-- Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and current_milestone was null, so the new milestones run in order M34 ... M52. FR62 says the timing study comes first and nothing else in FR63-FR77 is built until the owner's (a)-(c) choices are recorded, so M34-M35 are the study and every later milestone is gated on M35. After the gate, ordered by integration risk: projects and both starter kits first (M36-M37; the Python toolchain is not installed and cucumber-js under Bun is unchecked), then the server job pipeline as a walking skeleton through the API with a scripted fake Ollama (questions/scenarios M38, red gate M39, tasks to ready for sign-off M40, sign-off and record M41), then deepening it (queue and restarts M42, worker guards M43, allow-list and packages M44, failing tasks M45, chat waits M46, pinned model M47), then the phone screens (M48-M50), then the live Mac run (M51) and the live iPhone proof (M52), which need everything before them.
-- Planning note: Shape/size check 2026-10-07 (generation): 5 criteria; real entry point the job HTTP routes and a server restart. One signal CONCURRENCY_LIFECYCLE, seam check in the outcome. Precedent for restart tests: `server/src/index.test.ts` and the deep research resume tests (M19).
-- Review cycle 1 OPTIONAL 1: `resume()` in server/src/jobs/jobs.ts calls startJob without checking whether another job is running, so one-at-a-time relies on at most one interrupted job (pre-M42 records with several running jobs would all become interrupted). Suggested: 409 wrong_state when any job is running. Theoretical today: no job store on the owner's Mac.
-- Review cycle 1 OPTIONAL 2: PHONE_MODELS_JOB_QUEUE_MODE (read at server/src/index.ts:126) is missing from that file's header comment listing server settings.
+Detail: `.harness/archive/M42.md`
 
 ## M43 — The worker acts only through a fixed set of checked actions, with forgiving edits and loop guards
 
@@ -946,28 +892,27 @@ Reviewer to run once: `cd /Users/ryankenny/Projects/CodingHarnessv2/server && bu
 - Review cycle 1 OPTIONAL 1: FR68 'alternates between two actions for 6 cycles' is implemented as 6 turns A,B,A,B,A,B (3 round trips; LOOP_ALTERNATION in server/src/jobs/loopGuards.ts); the code comment cites a 'stuck-detector convention' not found in the server code and the interpretation lives only in the task packets. If 'cycle' means one round trip it would be 12 turns, equal to the per-task turn cap. Owner may confirm the reading.
 - Review cycle 1 OPTIONAL 2: the per-task wall-clock cap is checked only at the start of each turn, so a long model call or check can overrun it; the stuck message's minutes text is built with a conditional (wallMs === MAX_TASK_WALL_MS ? "8" : ...) in server/src/jobs/jobs.ts.
 
-## M44 — A job runs only approved commands, and adding a package waits for the owner
+## M44a — A job runs only approved commands and never reads or writes outside its worktree
 
 Status: TODO
 
 ### Outcome
 
-Gated on FR62: not started until M35 is DONE and the owner's FR62(a)-(c) choices (queue mode; job model and num_ctx; turn, wall-clock, attempt caps and job time budget) are recorded in Decisions of .harness/requirements.md. Only a fixed allow-list runs: the project's FR63 commands, its language's test, typecheck, lint and format tools, and git commands the server itself issues inside the job worktree; each runs in the worktree with a time limit. The job never pushes, merges, rebases onto another branch or writes outside its worktree. Adding a dependency pauses the job (*waiting for you*) and shows the package, version, registry (npm or PyPI) and the model's reason; on allow the server runs the install, on refuse the model is told and continues without it or the task goes to FR71. Nothing else in a job is given network access by the server. This is an allow-list, not a sandbox (accepted risk, Decisions 2026-10-07). No operational-complexity signal.
+Split from M44 on 2026-10-09 when picked up, before any work: original criteria M44-AC1, M44-AC3 and M44-AC4 are M44a-AC1, M44a-AC2 and M44a-AC3 here, M44-AC2 is M44b-AC1 (4 of 4 conserved, wording unchanged), triggered by operational-complexity signals MULTIPLE_OUTCOMES (running only allow-listed commands inside the worktree is demonstrable apart from a dependency request pausing the job for the owner) and CONCURRENCY_LIFECYCLE (a running job pausing mid-task for the owner, resuming on the owner's answer, and that new waiting state surviving a server restart). Gated on FR62: not started until M35 is DONE and the owner's FR62(a)-(c) choices (queue mode; job model and num_ctx; turn, wall-clock, attempt caps and job time budget) are recorded in Decisions of .harness/requirements.md. Only a fixed allow-list runs: the project's FR63 commands, its language's test, typecheck, lint and format tools, and git commands the server itself issues inside the job worktree; each runs in the worktree with a time limit. The job never pushes, merges, rebases onto another branch or writes outside its worktree. Nothing else in a job is given network access by the server. This is an allow-list, not a sandbox (accepted risk, Decisions 2026-10-07). The dependency request, its pause and the install are M44b; the repository-wide test criterion is M44a-AC3, and the reviewer's broad validation still runs on M44b.
 
-Owns: FR70. Traces to: AC47 (`git push`, `git merge`, a network command and a command outside the allow-list refused; dependency request pauses the job, allow and refuse paths), FR63 (nothing run outside a listed project's worktree).
+Owns: none (FR70 is owned by M44b). Traces to: AC47 (`git push`, `git merge`, a network command and a command outside the allow-list refused), FR63 (nothing run outside a listed project's worktree), FR70 (allow-list and worktree containment).
 
 ### Architecture
 
-C4, C7; new job/project component pending owner agreement (see Follow-ups)
+C4, C7, C16 (C16 per D-M36-1, agreed by the owner 2026-10-08; it owns the job lifecycle)
 
 ### As-Built
 
 ### Acceptance Criteria
 
-- [ ] **M44-AC1**: API tests with a scripted fake Ollama: a worker request to run `git push`, `git merge`, `git rebase` onto another branch, a network command (e.g. `curl`), or any command outside the allow-list is refused with a reason and not run; an allowed command runs with the job worktree as its working directory and is killed at its time limit, which is recorded with its exit status.
-- [ ] **M44-AC2**: API tests: a request to add a dependency makes the job *waiting for you* with the package, version, registry and reason shown in the job view; allow runs the install (npm via the project's package manager, or PyPI via uv) in the worktree and resumes; refuse tells the model, which continues without it or the task fails into FR71.
-- [ ] **M44-AC3**: API tests: no job action writes outside its worktree (a read or edit of a path outside it, including through `..` or a symlink, is refused).
-- [ ] **M44-AC4**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
+- [ ] **M44a-AC1**: API tests with a scripted fake Ollama: a worker request to run `git push`, `git merge`, `git rebase` onto another branch, a network command (e.g. `curl`), or any command outside the allow-list is refused with a reason and not run; an allowed command runs with the job worktree as its working directory and is killed at its time limit, which is recorded with its exit status.
+- [ ] **M44a-AC2**: API tests: no job action writes outside its worktree (a read or edit of a path outside it, including through `..` or a symlink, is refused).
+- [ ] **M44a-AC3**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
 
 ### Baseline
 
@@ -985,6 +930,43 @@ C4, C7; new job/project component pending owner agreement (see Follow-ups)
 
 - Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and current_milestone was null, so the new milestones run in order M34 ... M52. FR62 says the timing study comes first and nothing else in FR63-FR77 is built until the owner's (a)-(c) choices are recorded, so M34-M35 are the study and every later milestone is gated on M35. After the gate, ordered by integration risk: projects and both starter kits first (M36-M37; the Python toolchain is not installed and cucumber-js under Bun is unchecked), then the server job pipeline as a walking skeleton through the API with a scripted fake Ollama (questions/scenarios M38, red gate M39, tasks to ready for sign-off M40, sign-off and record M41), then deepening it (queue and restarts M42, worker guards M43, allow-list and packages M44, failing tasks M45, chat waits M46, pinned model M47), then the phone screens (M48-M50), then the live Mac run (M51) and the live iPhone proof (M52), which need everything before them.
 - Planning note: Shape/size check 2026-10-07 (generation): 4 criteria; real entry point the job HTTP routes. No operational-complexity signal; security-sensitive (command running and path containment) - route those tasks Top at pickup.
+- Split 2026-10-09 at pickup: Recon: worker actions are server/src/jobs/workerTurn.ts (schema, parse, applyEdit) and workerActions.ts (resolveInside, read, search, runCheckAction); the loop is JobService.workTask in server/src/jobs/jobs.ts. There is no free-form run action yet, and the planner's task.unit_test_command runs as given (M40a follow-up) - it must pass the allow-list too. resolveInside only realpath-checks paths that exist, so a new file under a symlinked directory pointing outside the worktree is not caught - AC2's symlink case.
+
+## M44b — Adding a package waits for the owner, and allow or refuse carries on the job
+
+Status: TODO
+
+### Outcome
+
+Second part of the M44 split (see M44a). Gated on FR62: not started until M35 is DONE and the owner's FR62(a)-(c) choices (queue mode; job model and num_ctx; turn, wall-clock, attempt caps and job time budget) are recorded in Decisions of .harness/requirements.md. Adding a dependency pauses the job (*waiting for you*) and shows the package, version, registry (npm or PyPI) and the model's reason; on allow the server runs the install, on refuse the model is told and continues without it or the task goes to FR71. The approved install is the only network access the server gives a job. One signal CONCURRENCY_LIFECYCLE (the job pauses mid-task and resumes on the owner's answer); seam check: the allow-list and path containment are M44a, so this part is only the pause and its two answers - not split further.
+
+Owns: FR70. Traces to: AC47 (dependency request pauses the job, allow and refuse paths), FR70 (dependency requests).
+
+### Architecture
+
+C4, C7, C16 (C16 per D-M36-1, agreed by the owner 2026-10-08; it owns the job lifecycle)
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M44b-AC1**: API tests: a request to add a dependency makes the job *waiting for you* with the package, version, registry and reason shown in the job view; allow runs the install (npm via the project's package manager, or PyPI via uv) in the worktree and resumes; refuse tells the model, which continues without it or the task fails into FR71.
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Second part of the M44 split 2026-10-09. One signal CONCURRENCY_LIFECYCLE; seam check in outcome - not split further. Recon: Job.waiting_for is 'answers' | 'approval' | null (server/src/jobs/jobStore.ts); startup recovery (JobService.recover) only turns 'running' into 'interrupted', so a job paused for a package must be handled there too. An approved install changes the manifest and lockfile, which are not task files, so the file guard (taskGuards.ts via guardAndCommit) must allow exactly those for the approved package.
 
 ## M45 — A task that keeps failing climbs a fixed ladder and then leaves the job stuck with its work kept
 
