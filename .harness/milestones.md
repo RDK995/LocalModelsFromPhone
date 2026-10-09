@@ -894,7 +894,7 @@ Reviewer to run once: `cd /Users/ryankenny/Projects/CodingHarnessv2/server && bu
 
 ## M44a — A job runs only approved commands and never reads or writes outside its worktree
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -908,10 +908,12 @@ C4, C7, C16 (C16 per D-M36-1, agreed by the owner 2026-10-08; it owns the job li
 
 ### As-Built
 
+.harness/as-built/M44a.md — RECORDED - 13 of 13 files attributed; components C16, C4 (test files only), context C6, C7 (type imports only); 6 edges; 2 claim mismatches (C7 claimed but no server/src/ollama file in diff; C4 claimed but only test files at its location)
+
 ### Acceptance Criteria
 
-- [ ] **M44a-AC1**: API tests with a scripted fake Ollama: a worker request to run `git push`, `git merge`, `git rebase` onto another branch, a network command (e.g. `curl`), or any command outside the allow-list is refused with a reason and not run; an allowed command runs with the job worktree as its working directory and is killed at its time limit, which is recorded with its exit status.
-- [ ] **M44a-AC2**: API tests: no job action writes outside its worktree (a read or edit of a path outside it, including through `..` or a symlink, is refused).
+- [x] **M44a-AC1**: API tests with a scripted fake Ollama: a worker request to run `git push`, `git merge`, `git rebase` onto another branch, a network command (e.g. `curl`), or any command outside the allow-list is refused with a reason and not run; an allowed command runs with the job worktree as its working directory and is killed at its time limit, which is recorded with its exit status.
+- [x] **M44a-AC2**: API tests: no job action writes outside its worktree (a read or edit of a path outside it, including through `..` or a symlink, is refused).
 - [x] **M44a-AC3**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
 
 ### Baseline
@@ -942,6 +944,8 @@ After cycle 1 corrections: `cd server && bun test && bun run typecheck` — exit
 
 After cycle 2 correction: `cd server && bun test && bun run typecheck` — exit 0 at 392efe7 content, 887 pass 0 fail, tsc clean (M44a-C5 verifier, .harness/evidence/M44a-C5-verifier.log); correction touched no mobile file
 
+Cycle-3 review: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` — exit 0 at 867f21a, server 887 pass 0 fail, mobile 850 pass 0 fail (.harness/evidence/M44a-review.log)
+
 ### Review
 
 Cycle 1: CHANGES REQUIRED (SUBSTANTIVE) — .harness/reviews/M44a-cycle1.md (F1 IMPORTANT: realTarget resolves a dangling link's text against a lexical parent that can pass through a directory symlink, so a write escapes the worktree; F2 IMPORTANT: run() time limit kills only the direct child and waits on pipes held by grandchildren, so `bun run <script>` overruns the limit; F3 IMPORTANT: checkCommand accepts absolute, ~ and .. path arguments after an allowed prefix; F4 OPTIONAL: path-first-word rule refuses owner FR63 script-path commands in runCheckAction; F5 OPTIONAL: unused variables in jobsContainment.test.ts); M44a-AC1 FAIL, M44a-AC2 FAIL, M44a-AC3 PASS; reviewer validation exit 0 — .harness/evidence/M44a-review.log
@@ -954,6 +958,7 @@ Pre-correction: 03f2635d1ff52b88f8d70331f0b4a07646c8b593 (aa7a30a plus the commi
 Corrections: M44a-C5 (F1) 392efe7. Correction diff: 03f2635d1ff52b88f8d70331f0b4a07646c8b593..392efe7
 Correction files (git diff --name-only 03f2635..392efe7, excluding .harness/ packets, state and logs): server/src/http/jobsAllowList.test.ts, server/src/jobs/allowList.test.ts, server/src/jobs/allowList.ts, server/src/jobs/taskChecks.test.ts, server/src/jobs/taskChecks.ts, server/src/jobs/taskFailFirst.test.ts, server/src/jobs/taskFailFirst.ts, server/src/jobs/workerActions.test.ts, server/src/jobs/workerActions.ts
 Files outside the cycle-2 finding: none — every code file is named by F1's suggested correction (allowList.ts candidate export; workerActions.ts runCommandAction/runCheckAction; taskChecks.ts and taskFailFirst.ts unit_test_command call sites) or is a test for one of them.
+Cycle 3: PASS — review tier Top (opus, SECURITY), scoped to the cycle-2 correction diff 03f2635d1ff52b88f8d70331f0b4a07646c8b593..867f21a with every criterion graded; cycle-2 F1 RESOLVED; M44a-AC1 PASS, M44a-AC2 PASS, M44a-AC3 PASS; 0 BLOCKER, 0 IMPORTANT, 1 OPTIONAL (import cycle taskChecks.ts/taskFailFirst.ts -> workerActions.ts, already in Follow-ups); reviewer validation exit 0 (server 887 pass, mobile 850 pass, both typechecks clean) — .harness/evidence/M44a-review.log; no report written
 
 ### Review Cycles
 

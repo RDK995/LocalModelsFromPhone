@@ -1402,3 +1402,25 @@ mobile bun test exit 0
 --- mobile typecheck
 $ tsc --noEmit
 mobile typecheck exit 0
+=== M44a cycle 3 review Fri  9 Oct 2026 17:05:11 BST HEAD=867f21a12e8893bbf274ba8eaf029a40e56a99c7 ===
+--- server bun test
+
+ 887 pass
+ 0 fail
+ 7872 expect() calls
+Ran 887 tests across 78 files. [346.41s]
+server test exit 0
+--- server typecheck
+$ tsc --noEmit
+server typecheck exit 0
+--- mobile bun test
+bun test v1.4.0 (1381054db)
+
+ 850 pass
+ 0 fail
+ 14377 expect() calls
+Ran 850 tests across 59 files. [2.74s]
+mobile test exit 0
+--- mobile typecheck
+$ tsc --noEmit
+mobile typecheck exit 0
