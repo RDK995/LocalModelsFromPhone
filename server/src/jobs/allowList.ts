@@ -9,7 +9,9 @@
  * tools in LANGUAGE_TOOLS. Refused before anything else: any git command (git is issued only by the
  * server, inside the job worktree) and a first word that is a path to an executable. Commands the
  * server takes from the owner's config for a named check are not passed here (FR70 lists them as
- * allowed). This is an allow-list, not a sandbox (FR70 accepted risk). Pure: no I/O.
+ * allowed). This is an allow-list, not a sandbox (FR70 accepted risk). Pure: no I/O. A path argument that
+ * reaches outside through a symlink is caught by `checkCommandInWorktree` (workerActions.ts), which
+ * resolves each of `pathCandidates` against the worktree after this check passes.
  */
 
 import type { ProjectCommands } from "./projects";
@@ -75,15 +77,30 @@ const startsWith = (argv: string[], prefix: readonly string[]) => prefix.length 
 const leaves = (path: string) => /^[/\\~]/.test(path) || /^[A-Za-z]:[/\\]/.test(path) || path.split(/[/\\]/).includes("..");
 
 /**
- * Whether one argument word could name a path outside the worktree: the word itself, the value of a
- * `--flag=value` (or any `key=value`) word, or the value glued to a short flag (`-c/etc/x`).
+ * The paths one argument word could name: the word itself, the value of a `--flag=value` (or any
+ * `key=value`) word, and the value glued to a short flag (`-c/etc/x`). Empty values are dropped.
  */
-export function reachesOutside(word: string): boolean {
+export function pathCandidates(word: string): string[] {
   const candidates = [word];
   const eq = word.indexOf("=");
   if (eq !== -1) candidates.push(word.slice(eq + 1));
   if (/^-[^-]/.test(word)) candidates.push(word.slice(2));
-  return candidates.some((c) => c !== "" && leaves(c));
+  return candidates.filter((c) => c !== "");
+}
+
+/** Whether one argument word could name a path outside the worktree by its text alone (see `pathCandidates`). */
+export function reachesOutside(word: string): boolean {
+  return pathCandidates(word).some(leaves);
+}
+
+/**
+ * The argument words after the longest allowed command `argv` starts with, or null when it starts with
+ * none. These are the words that come from model text; the matched command's own words do not.
+ */
+export function commandArguments(argv: string[], commands: ProjectCommands, language: AllowListLanguage): string[] | null {
+  const matched = [...projectPrefixes(commands), ...LANGUAGE_TOOLS[language]].filter((p) => startsWith(argv, p));
+  if (matched.length === 0) return null;
+  return argv.slice(Math.max(...matched.map((p) => p.length)));
 }
 
 export function checkCommand(argv: string[], commands: ProjectCommands, language: AllowListLanguage): { ok: true } | { ok: false; reason: string } {
@@ -101,16 +118,15 @@ export function checkCommand(argv: string[], commands: ProjectCommands, language
   if (first.includes("/") || first.includes("\\")) {
     return { ok: false, reason: `Refused: "${shown}" was not run. The first word "${first}" is a path to a program; name an allowed command instead.` };
   }
-  const project = projectPrefixes(commands);
-  const tools = LANGUAGE_TOOLS[language];
-  const matched = [...project, ...tools].filter((p) => startsWith(argv, p));
-  if (matched.length > 0) {
+  const args = commandArguments(argv, commands, language);
+  if (args !== null) {
     // the matched command's own words are the owner's or the tool's; only the words after it are screened
-    const length = Math.max(...matched.map((p) => p.length));
-    const outside = argv.slice(length).find(reachesOutside);
+    const outside = args.find(reachesOutside);
     if (outside === undefined) return { ok: true };
     return { ok: false, reason: `Refused: "${shown}" was not run. The argument "${outside}" names a path outside the worktree (an absolute path, ~, or ..); use a path relative to the worktree instead.` };
   }
+  const project = projectPrefixes(commands);
+  const tools = LANGUAGE_TOOLS[language];
   const allowed = [...new Set([...project, ...tools].map((p) => p.join(" ")))].join(", ");
   return { ok: false, reason: `Refused: "${shown}" was not run. It is not on the allow-list. Allowed commands (extra arguments may follow): ${allowed}.` };
 }

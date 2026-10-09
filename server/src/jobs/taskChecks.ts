@@ -3,16 +3,18 @@
  * tests, then the project's scenarios limited to the task's scenario names. Each runs in the job
  * worktree with a time limit; the first non-zero exit stops the run. Commands are the project's
  * (FR63) plus the task's own `unit_test_command`; they are split on spaces and run without a shell.
- * The planner wrote `unit_test_command`, so it must pass the allow-list (FR70) or it is not run.
+ * The planner wrote `unit_test_command`, so it must pass the allow-list (FR70), with every path argument
+ * really inside the worktree (`checkCommandInWorktree`), or it is not run.
  * The red gate's `run` helper lives in files this task may not change, so this file has its own
  * small spawner with the same shape.
  */
 
-import { type AllowListLanguage, checkCommand } from "./allowList";
+import type { AllowListLanguage } from "./allowList";
 import type { ProjectCommands } from "./projects";
 import { DEFAULT_GATE_TIMEOUT_MS } from "./redGate";
 import type { PlannedTask } from "./taskPlan";
 import { trimFailureOutput } from "./trimOutput";
+import { checkCommandInWorktree } from "./workerActions";
 
 export const CHECK_TIMEOUT_MS = DEFAULT_GATE_TIMEOUT_MS;
 
@@ -157,7 +159,7 @@ export async function runTaskChecks(
   for (const { check, argv } of planChecks(input.commands, input.task)) {
     const at = new Date().toISOString();
     const command = argv.join(" ");
-    const allowed = check === "unit" && argv.length > 0 ? checkCommand(argv, input.commands, input.language) : ({ ok: true } as const);
+    const allowed = check === "unit" && argv.length > 0 ? checkCommandInWorktree(input.worktree, argv, input.commands, input.language) : ({ ok: true } as const);
     const r = !allowed.ok
       ? { code: REFUSED_EXIT_STATUS, output: allowed.reason, timedOut: false }
       : argv.length === 0

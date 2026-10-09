@@ -1,5 +1,5 @@
 import { describe, it, expect, afterAll } from "bun:test";
-import { existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
 import { createServer, setValidToken, type OllamaStateClient } from "./server";
@@ -215,6 +215,34 @@ describe("allow-list (FR70)", () => {
     const w = workerRequests();
     expect(lastUser(w[1])).toContain(`"${outside}"`);
     expect(lastUser(w[1])).toContain("outside the worktree");
+    expect(callsOf(job)[0].outcome).toBe("invalid");
+    expect(readFileSync(outside, "utf-8")).toBe(before);
+    expect(workerCommands(job)).toEqual([]);
+  }, 240000);
+
+  it("M44a-AC2: an allowed tool handed a path through a worktree symlink that points outside is refused with a reason and not run (review cycle 2, Finding 1)", async () => {
+    const outsideDir = join(base, "outside-dir");
+    mkdirSync(outsideDir, { recursive: true });
+    const outside = join(outsideDir, "x.ts");
+    const before = "const   x =1\nexport   {x}\n";
+    writeFileSync(outside, before);
+    const text = "bunx biome format --write link/x.ts";
+    const link = () => join(worktreesDir, currentJobId, "link");
+    // the link exists in the job worktree only while the worker asks for the command, so the task's own checks never see it
+    const ask = () => {
+      symlinkSync(outsideDir, link());
+      return command(text);
+    };
+    const unlinkThenFix = () => {
+      unlinkSync(link());
+      return fix;
+    };
+    const id = await approved([goodPlan, ask, unlinkThenFix, finish]);
+    const job = await waitUntil(id, (j) => j.state === "ready_for_sign_off", "ready_for_sign_off");
+    const w = workerRequests();
+    expect(lastUser(w[1])).toContain('"link/x.ts"');
+    expect(lastUser(w[1])).toContain("outside the worktree");
+    expect(lastUser(w[1])).toContain("was not run");
     expect(callsOf(job)[0].outcome).toBe("invalid");
     expect(readFileSync(outside, "utf-8")).toBe(before);
     expect(workerCommands(job)).toEqual([]);

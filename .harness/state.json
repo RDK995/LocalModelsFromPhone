@@ -19900,6 +19900,16 @@
             "server/src/jobs/workerActions.ts"
           ],
           "files_outside_findings": "none; every code file is named by or directly implements a finding (F1 workerActions.ts/.test.ts; F2 taskChecks.ts/.test.ts, jobsAllowList.test.ts; F3/F4 allowList.ts/.test.ts, workerActions.ts/.test.ts, jobsAllowList.test.ts; F5 jobsContainment.test.ts). Other paths in the range are .harness/ packets and evidence logs only."
+        },
+        {
+          "cycle": 2,
+          "verdict": "CHANGES_REQUIRED",
+          "scope": "SUBSTANTIVE",
+          "tier": "Top",
+          "reason_code": "MILESTONE_REVIEW",
+          "diff_range": "38557c9c9825e5f743e883b22422ebd832a0d942..aa7a30a",
+          "artifact": ".harness/reviews/M44a-cycle2.md",
+          "pre_correction": "03f2635d1ff52b88f8d70331f0b4a07646c8b593"
         }
       ],
       "findings": [
@@ -19942,6 +19952,13 @@
           "correction_task": "M44a-C4",
           "report": ".harness/reviews/M44a-cycle1.md",
           "resolved_by": "pending re-review (cycle 2)"
+        },
+        {
+          "id": "M44a-cycle2-F1",
+          "severity": "IMPORTANT",
+          "status": "OPEN",
+          "correction_task": "M44a-C5",
+          "report": ".harness/reviews/M44a-cycle2.md"
         }
       ],
       "validation": [

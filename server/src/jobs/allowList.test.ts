@@ -2,7 +2,7 @@ import { describe, it, expect, afterAll } from "bun:test";
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
-import { checkCommand, LANGUAGE_TOOLS } from "./allowList";
+import { checkCommand, commandArguments, LANGUAGE_TOOLS, pathCandidates } from "./allowList";
 import { PYTHON_COMMANDS, TYPESCRIPT_COMMANDS } from "./createProject";
 import type { ProjectCommands } from "./projects";
 import { runFailFirst } from "./taskFailFirst";
@@ -231,5 +231,24 @@ describe("allow-list: arguments that reach outside the worktree (M44a review fin
     expect(ts("bun /opt/tools/probe.ts", own)).toEqual({ ok: true });
     expect(ts("bun /opt/tools/probe.ts sleep", own)).toEqual({ ok: true });
     expect(reason(ts("bun /opt/tools/probe.ts /etc/passwd", own))).toContain('"/etc/passwd"');
+  });
+});
+
+describe("allow-list: shared path candidates and argument words (M44a review cycle 2, Finding 1)", () => {
+  it("pathCandidates gives the word, the value after =, and the value glued to a short flag", () => {
+    expect(pathCandidates("link/x.ts")).toEqual(["link/x.ts"]);
+    expect(pathCandidates("--preload=link/x")).toEqual(["--preload=link/x", "link/x"]);
+    expect(pathCandidates("-rlink/x")).toEqual(["-rlink/x", "link/x"]);
+    expect(pathCandidates("-c=link")).toEqual(["-c=link", "link", "=link"]);
+    expect(pathCandidates("--flag=")).toEqual(["--flag="]);
+  });
+
+  it("commandArguments gives the words after the longest matched command, or null when none matches", () => {
+    const own: ProjectCommands = { unit: "bun test", typecheck: "", lint: "", scenarios: "", format: "bun /opt/tools/probe.ts" };
+    expect(commandArguments(words("bun test ./link/a.test.ts -t name"), own, "typescript")).toEqual(["./link/a.test.ts", "-t", "name"]);
+    expect(commandArguments(words("bunx biome format --write link/x.ts"), own, "typescript")).toEqual(["--write", "link/x.ts"]);
+    expect(commandArguments(words("bun /opt/tools/probe.ts sleep"), own, "typescript")).toEqual(["sleep"]);
+    expect(commandArguments(words("bun run format"), own, "typescript")).toEqual([]);
+    expect(commandArguments(words("curl x"), own, "typescript")).toBeNull();
   });
 });

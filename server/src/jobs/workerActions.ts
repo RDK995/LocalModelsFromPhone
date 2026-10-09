@@ -5,7 +5,7 @@
 
 import { existsSync, lstatSync, readdirSync, readFileSync, readlinkSync, realpathSync, statSync } from "fs";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "path";
-import { type AllowListLanguage, checkCommand } from "./allowList";
+import { type AllowListLanguage, checkCommand, commandArguments, pathCandidates } from "./allowList";
 import type { ProjectCommands } from "./projects";
 import type { PlannedTask } from "./taskPlan";
 import { CHECK_TIMEOUT_MS, planChecks, run } from "./taskChecks";
@@ -60,6 +60,23 @@ function realTarget(p: string, hops = 0): string | null {
     if (realParent === null) return null;
     return realTarget(resolve(realParent, readlinkSync(p)), hops + 1);
   }
+}
+
+/**
+ * The allow-list check for a command taken from model text (the worker's free-form run and the planner's
+ * `unit_test_command`): `checkCommand`, then every path candidate of every argument word after the
+ * matched command must resolve inside the worktree, following symlinks (FR63, M44a review cycle 2,
+ * Finding 1). Non-path words such as `-t name` resolve inside and pass.
+ */
+export function checkCommandInWorktree(worktree: string, argv: string[], commands: ProjectCommands, language: AllowListLanguage): { ok: true } | { ok: false; reason: string } {
+  const allowed = checkCommand(argv, commands, language);
+  if (!allowed.ok) return allowed;
+  const outside = (commandArguments(argv, commands, language) ?? []).find((word) => pathCandidates(word).some((c) => "error" in resolveInside(worktree, c)));
+  if (outside === undefined) return allowed;
+  return {
+    ok: false,
+    reason: `Refused: "${argv.join(" ")}" was not run. The argument "${outside}" reaches outside the worktree through a symlink; use a path whose real location is inside the worktree instead.`,
+  };
 }
 
 /** Like `resolveInside`, but the path must already exist. */
@@ -165,7 +182,7 @@ export async function runCheckAction(
   const planned = planChecks(commands, task).find((c) => c.check === name);
   if (!planned) return { ok: false, failed: false, text: `Rejected: this task has no "${name}" check.` };
   if (planned.argv.length === 0) return { ok: false, failed: false, text: `Rejected: the ${name} command is empty.` };
-  const allowed = planned.check === "unit" ? checkCommand(planned.argv, commands, language) : ({ ok: true } as const);
+  const allowed = planned.check === "unit" ? checkCommandInWorktree(worktree, planned.argv, commands, language) : ({ ok: true } as const);
   if (!allowed.ok) return { ok: false, failed: false, text: `Rejected: the ${name} check was not run. ${allowed.reason}` };
   return runAllowed(worktree, planned.argv, `The ${name} check`, task.files, timeoutMs, false);
 }
@@ -184,7 +201,7 @@ export async function runCommandAction(
   timeoutMs: number = CHECK_TIMEOUT_MS
 ): Promise<CheckActionResult> {
   const argv = text.trim().split(/\s+/).filter((w) => w !== "");
-  const allowed = checkCommand(argv, commands, language);
+  const allowed = checkCommandInWorktree(worktree, argv, commands, language);
   if (!allowed.ok) return { ok: false, failed: false, text: allowed.reason };
   return runAllowed(worktree, argv, "The command", task.files, timeoutMs, true);
 }

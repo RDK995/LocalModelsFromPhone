@@ -8,11 +8,12 @@
 
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "fs";
 import { dirname, join } from "path";
-import { type AllowListLanguage, checkCommand } from "./allowList";
+import type { AllowListLanguage } from "./allowList";
 import type { ProjectCommands } from "./projects";
 import { CHECK_TIMEOUT_MS, REFUSED_EXIT_STATUS, run } from "./taskChecks";
 import { isTestFile, isTracked } from "./taskGuards";
 import { trimFailureOutput } from "./trimOutput";
+import { checkCommandInWorktree } from "./workerActions";
 
 /** Changed paths that are new (untracked at the last commit) test files still present on disk. */
 export async function newTestFiles(worktree: string, changed: string[]): Promise<string[]> {
@@ -84,7 +85,7 @@ export async function runFailFirst(input: {
   if (newTests.length === 0) return { newTests, rejected: false, output: "" };
   const argv = input.unitTestCommand.trim().split(/\s+/).filter((w) => w !== "");
   const command = argv.join(" ");
-  const allowed = argv.length === 0 ? ({ ok: true } as const) : checkCommand(argv, input.commands, input.language);
+  const allowed = argv.length === 0 ? ({ ok: true } as const) : checkCommandInWorktree(input.worktree, argv, input.commands, input.language);
   if (!allowed.ok) {
     return { newTests, command, exitStatus: REFUSED_EXIT_STATUS, rejected: true, output: `The fail-first run of ${newTests.join(", ")} could not run. ${allowed.reason}` };
   }

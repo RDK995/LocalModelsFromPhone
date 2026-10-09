@@ -1,8 +1,8 @@
 import { describe, it, expect, afterAll } from "bun:test";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
-import { run, scenariosExecuted } from "./taskChecks";
+import { type CheckRecord, REFUSED_EXIT_STATUS, run, runTaskChecks, scenariosExecuted } from "./taskChecks";
 
 describe("scenariosExecuted", () => {
   it("cucumber-js: a run that matched nothing executed zero", () => {
@@ -67,5 +67,30 @@ describe("run time limit (FR70, M44a-AC1)", () => {
     expect(await run(["cat", "big.txt"], dir, 5000)).toEqual({ code: 0, output: big, timedOut: false });
     const fail = await run(["bun", "-e", "console.log('out'); console.error('err'); process.exit(3)"], dir, 5000);
     expect(fail).toEqual({ code: 3, output: "out\nerr\n", timedOut: false });
+  }, 30000);
+});
+
+describe("planner unit_test_command through a symlink pointing outside (M44a review cycle 2, Finding 1)", () => {
+  const dir = mkdtempSync(join(tmpdir(), "task-checks-link-"));
+  afterAll(() => rmSync(dir, { recursive: true, force: true }));
+  const wt = join(dir, "wt");
+  const out = join(dir, "outside");
+  const marker = join(out, "marker");
+  mkdirSync(wt, { recursive: true });
+  mkdirSync(out, { recursive: true });
+  writeFileSync(join(out, "a.test.ts"), `import { test } from "bun:test";\nimport { writeFileSync } from "fs";\ntest("outside", () => writeFileSync(${JSON.stringify(marker)}, "ran"));\n`);
+  symlinkSync("../outside", join(wt, "link"));
+
+  it("is refused and recorded as an off-list planner command is (exit 126), and the outside test is not run", async () => {
+    const records: CheckRecord[] = [];
+    const task = { goal: "g", files: ["src/a.ts"], unit_test_command: "bun test ./link/a.test.ts", scenarios: [] };
+    const commands = { unit: "bun test", typecheck: "true", lint: "true", scenarios: "true" };
+    const r = await runTaskChecks({ worktree: wt, commands, language: "typescript", task, taskIndex: 0 }, (c) => records.push(c));
+    expect(r.ok).toBe(false);
+    expect(records.map((c) => `${c.check}:${c.exit_status}`)).toEqual(["lint:0", "typecheck:0", `unit:${REFUSED_EXIT_STATUS}`]);
+    expect(REFUSED_EXIT_STATUS).toBe(126);
+    expect(records[2].command).toBe("bun test ./link/a.test.ts");
+    expect(records[2].output).toContain('"./link/a.test.ts"');
+    expect(existsSync(marker)).toBe(false);
   }, 30000);
 });

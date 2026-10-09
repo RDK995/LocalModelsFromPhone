@@ -945,6 +945,8 @@ Pre-correction: 38557c9c9825e5f743e883b22422ebd832a0d942 (0c02c29 plus the commi
 Corrections: M44a-C4 (F5) 396bafc, M44a-C1 (F1) 39df06e, M44a-C2 (F2) 6d8f8e2, M44a-C3 (F3, F4) cb16b40. Correction diff: 38557c9c9825e5f743e883b22422ebd832a0d942..cb16b40
 Correction files (git diff --name-only 38557c9..cb16b40, excluding .harness/ packets and logs): server/src/http/jobsAllowList.test.ts, server/src/http/jobsContainment.test.ts, server/src/jobs/allowList.test.ts, server/src/jobs/allowList.ts, server/src/jobs/taskChecks.test.ts, server/src/jobs/taskChecks.ts, server/src/jobs/workerActions.test.ts, server/src/jobs/workerActions.ts
 Files outside the cycle-1 findings: none — every file is named by or directly implements F1-F5.
+Cycle 2: CHANGES REQUIRED (SUBSTANTIVE) — .harness/reviews/M44a-cycle2.md (F1 IMPORTANT: command arguments from model text are screened lexically only, so a relative path through a worktree directory symlink pointing outside passes checkCommand and the allowed tool runs or writes outside); cycle-1 F1-F5 RESOLVED; M44a-AC1 PASS, M44a-AC2 FAIL, M44a-AC3 PASS; reviewer validation exit 0 (server 874 pass, mobile 850 pass) — .harness/evidence/M44a-review.log
+Pre-correction: 03f2635d1ff52b88f8d70331f0b4a07646c8b593 (aa7a30a plus the committed cycle-2 report and log; no code change)
 
 ### Review Cycles
 

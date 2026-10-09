@@ -1,9 +1,9 @@
 import { describe, it, expect, afterAll } from "bun:test";
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
 import { parseWorkerAction } from "./workerTurn";
-import { readRange, resolveInside, runCheckAction, runCommandAction, searchFiles, MAX_READ_LINES } from "./workerActions";
+import { checkCommandInWorktree, readRange, resolveInside, runCheckAction, runCommandAction, searchFiles, MAX_READ_LINES } from "./workerActions";
 import type { ProjectCommands } from "./projects";
 
 const root = mkdtempSync(join(tmpdir(), "worker-actions-"));
@@ -178,5 +178,70 @@ describe("named checks and the path rule (M44a review finding 4)", () => {
     expect(r.ok).toBe(false);
     expect(r.ran).toBeUndefined();
     expect(r.text).toContain("outside the worktree");
+  });
+});
+
+describe("command arguments through a symlink pointing outside (M44a review cycle 2, Finding 1)", () => {
+  // cmd/wt/link -> ../outside, and cmd/outside/a.test.ts would create cmd/outside/marker if it ran
+  const cmd = join(root, "cmd");
+  const cwt = join(cmd, "wt");
+  const out = join(cmd, "outside");
+  const marker = join(out, "marker");
+  mkdirSync(join(cwt, "src"), { recursive: true });
+  mkdirSync(out, { recursive: true });
+  writeFileSync(join(out, "a.test.ts"), `import { test } from "bun:test";\nimport { writeFileSync } from "fs";\ntest("outside", () => writeFileSync(${JSON.stringify(marker)}, "ran"));\n`);
+  writeFileSync(join(out, "x.ts"), "const   x =1\nexport   {x}\n");
+  writeFileSync(join(cwt, "src/a.test.ts"), `import { test, expect } from "bun:test";\ntest("inside", () => expect(1).toBe(1));\n`);
+  symlinkSync("../outside", join(cwt, "link"));
+  const commands: ProjectCommands = { unit: "bun test", typecheck: "true", lint: "true", scenarios: "true" };
+  const task = { goal: "g", files: ["src/a.ts"], unit_test_command: "bun test ./link/a.test.ts", scenarios: [] };
+  const refusedRuns: Array<[string, "typescript" | "python", string]> = [
+    ["bun test ./link/a.test.ts", "typescript", "./link/a.test.ts"],
+    ["bunx biome format --write link/x.ts", "typescript", "link/x.ts"],
+    ["ruff format link/", "python", "link/"],
+    ["bun test --preload=link/a.test.ts", "typescript", "--preload=link/a.test.ts"],
+  ];
+
+  for (const [text, language, word] of refusedRuns) {
+    it(`a free-form "${text}" is refused with a reason naming "${word}" and nothing is run`, async () => {
+      const r = await runCommandAction(cwt, commands, language, task, text);
+      expect(r.ok).toBe(false);
+      expect(r.failed).toBe(false);
+      expect(r.ran).toBeUndefined();
+      expect(r.text).toContain(`"${word}"`);
+      expect(r.text).toContain("outside the worktree");
+      expect(existsSync(marker)).toBe(false);
+      expect(readFileSync(join(out, "x.ts"), "utf-8")).toBe("const   x =1\nexport   {x}\n");
+    }, 30000);
+  }
+
+  it("a short flag with the path glued on is refused too", () => {
+    const r = checkCommandInWorktree(cwt, ["bun", "test", "-rlink/a.test.ts"], commands, "typescript");
+    expect(r.ok ? "accepted" : r.reason).toContain('"-rlink/a.test.ts"');
+  });
+
+  it("a planner unit command through the symlink is refused by the unit check and not run", async () => {
+    const r = await runCheckAction(cwt, commands, "typescript", task, "unit");
+    expect(r.ok).toBe(false);
+    expect(r.ran).toBeUndefined();
+    expect(r.text).toContain('"./link/a.test.ts"');
+    expect(existsSync(marker)).toBe(false);
+  }, 30000);
+
+  it("ordinary in-worktree files and non-path words are still accepted", async () => {
+    for (const argv of [["bun", "test", "src/a.test.ts"], ["bun", "test", "-t", "name"], ["bun", "test", "--watch"], ["bun", "test", "--timeout=500"]]) {
+      expect(checkCommandInWorktree(cwt, argv, commands, "typescript")).toEqual({ ok: true });
+    }
+    const r = await runCommandAction(cwt, commands, "typescript", task, "bun test src/a.test.ts");
+    expect(r.ok).toBe(true);
+    expect(r.ran?.exit_status).toBe(0);
+    expect(existsSync(marker)).toBe(false);
+  }, 30000);
+
+  it("the owner's named lint, typecheck and scenarios checks are not screened by the symlink rule", async () => {
+    const owner: ProjectCommands = { ...commands, lint: "ls link" };
+    const r = await runCheckAction(cwt, owner, "typescript", task, "lint");
+    expect(r.ok).toBe(true);
+    expect(r.ran?.command).toBe("ls link");
   });
 });

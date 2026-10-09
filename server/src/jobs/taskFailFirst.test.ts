@@ -1,5 +1,5 @@
 import { describe, it, expect, afterAll } from "bun:test";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, existsSync, writeFileSync } from "fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, existsSync, symlinkSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
 import { git } from "./taskGuards";
@@ -75,4 +75,20 @@ describe("fail-first helper", () => {
     const fail = await runFailFirst({ worktree: d, changed: ["src/b.test.ts"], unitTestCommand: "false", taskFiles: [], ...ALLOW });
     expect(fail).toMatchObject({ rejected: false, exitStatus: 1, newTests: ["src/b.test.ts"] });
   });
+});
+
+describe("fail-first unit command through a symlink pointing outside (M44a review cycle 2, Finding 1)", () => {
+  it("is refused and recorded with exit 126, and the outside test is not run", async () => {
+    const d = await repo();
+    const out = mkdtempSync(join(tmpdir(), "failfirst-outside-"));
+    dirs.push(out);
+    const marker = join(out, "marker");
+    writeFileSync(join(out, "a.test.ts"), `import { test } from "bun:test";\nimport { writeFileSync } from "fs";\ntest("outside", () => writeFileSync(${JSON.stringify(marker)}, "ran"));\n`);
+    symlinkSync(out, join(d, "link"));
+    writeFileSync(join(d, "src/b.test.ts"), "b\n");
+    const r = await runFailFirst({ worktree: d, changed: ["src/b.test.ts"], unitTestCommand: "bun test ./link/a.test.ts", taskFiles: [], ...ALLOW });
+    expect(r).toMatchObject({ rejected: true, exitStatus: 126, command: "bun test ./link/a.test.ts" });
+    expect(r.output).toContain('"./link/a.test.ts"');
+    expect(existsSync(marker)).toBe(false);
+  }, 30000);
 });
