@@ -19347,13 +19347,17 @@
           "id": "M42-AC1",
           "text": "API tests with a scripted fake Ollama: three approved jobs run one at a time in approval order; in *start at once* mode the next starts when the running one ends; in *run on my word* mode none starts until \"Run queue\", after which the queue runs to its end; the configured mode is the one recorded in M35's Decisions.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "M42-T1 da89b73: server/src/http/jobsQueue.test.ts (7 pass), verifier log .harness/evidence/M42-T1-verifier.log"
+          ]
         },
         {
           "id": "M42-AC2",
           "text": "API tests: a job that has not started can be cancelled and never runs; a running job cannot be cancelled this way; at every point each job reports exactly one of *clarifying*, *waiting for you*, *queued*, *running* (with stage and task), *stuck*, *ready for sign-off*, *approved*, *stopped*, *interrupted*, *not agreed* or *thrown away*.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "M42-T1 da89b73: server/src/http/jobsQueue.test.ts (7 pass), verifier log .harness/evidence/M42-T1-verifier.log"
+          ]
         },
         {
           "id": "M42-AC3",
@@ -19389,8 +19393,18 @@
             "reason_code": "DIFFICULT_CONCURRENCY",
             "detail": "new single scheduler owns when job chains start; one-at-a-time across approval, red gate, tasks and send-back"
           },
-          "attempts": [],
-          "status": "IN_PROGRESS"
+          "attempts": [
+            {
+              "attempt": 4,
+              "tier": "Top",
+              "model": "opus",
+              "result": "PASS",
+              "verifier": "PASS",
+              "artifact": ".harness/evidence/M42-T1-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "da89b73"
         },
         {
           "id": "M42-T2",
@@ -19413,7 +19427,10 @@
       "reviews": [],
       "findings": [],
       "validation": [],
-      "follow_ups": [],
+      "follow_ups": [
+        "Reviewer attention: M42-T1 changed the jobsWorktree.test.ts harness (fake Ollama now holds unscripted step-definition calls on a promise released in afterEach) so one-at-a-time does not starve later tests; verifier found no assertion removed or loosened.",
+        "Product question (not in M42 criteria): a sent-back job waiting in the queue already has a worktree and branch, so cancel refuses it (409) as 'started'; whether the owner may drop it, and what happens to its branch, is undecided."
+      ],
       "complexity_signals": [
         "CONCURRENCY_LIFECYCLE"
       ],
@@ -19421,7 +19438,8 @@
       "plan": null,
       "planning_notes": [
         "Shape/size check 2026-10-07 (generation): 5 criteria; real entry point the job HTTP routes and a server restart. One signal CONCURRENCY_LIFECYCLE, seam check in the outcome. Precedent for restart tests: `server/src/index.test.ts` and the deep research resume tests (M19).",
-        "Shape/size check 2026-10-09 (implementation): 5 criteria, real entry point the /v1/jobs routes and a server restart on the same store; one signal CONCURRENCY_LIFECYCLE with the seam check in the outcome (queue and restart share one owner, the job scheduler) - run, not split. Architecture field is stale: C16 was agreed by the owner (D-M36-1), so the slice advances C4 and C16."
+        "Shape/size check 2026-10-09 (implementation): 5 criteria, real entry point the /v1/jobs routes and a server restart on the same store; one signal CONCURRENCY_LIFECYCLE with the seam check in the outcome (queue and restart share one owner, the job scheduler) - run, not split. Architecture field is stale: C16 was agreed by the owner (D-M36-1), so the slice advances C4 and C16.",
+        "Handoff 2026-10-09 (turn budget): T1 accepted (da89b73). Next: write .harness/tasks/M42-T2.md (Top/opus, DIFFICULT_CONCURRENCY) for AC3 and AC4: on JobService startup every job in state running becomes interrupted (worktree, branch, commits kept; event), the JobScheduler (server/src/jobs/jobQueue.ts) starts nothing while any job is interrupted; POST /v1/jobs/{id}/resume resets the job worktree to its last commit (discard uncommitted work) and restarts the interrupted task (skip tasks already committed) through the scheduler; throw-away accepts interrupted jobs and deletes worktree and branch; afterwards the queue proceeds per mode. Restart test pattern: server/src/http/jobsRecord.test.ts line ~200 (createServer again on the same jobsDir/worktreesDir). Queue order already persists via queued_at. Then record Validation (cd server && bun test && bun run typecheck; cd mobile && bun test && bun run typecheck) and set REVIEW."
       ]
     },
     "M43": {
