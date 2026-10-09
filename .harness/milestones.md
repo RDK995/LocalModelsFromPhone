@@ -805,48 +805,7 @@ Second part of the M40 split (see M40a). Gated on FR62: not started until M35 is
 
 Owns: FR69. Traces to: AC46 (a change to a frozen feature or step file fails the task), AC47 (edits outside the list, to a protected test, or newly skipping a test rejected and not committed), FR67 (new unit tests fail first and are protected), FR76 (check commands in the record).
 
-### Architecture
-
-C4, C5, C7, C16 (C16 per D-M36-1, agreed by the owner 2026-10-08; it owns the job lifecycle)
-
-### As-Built
-
-.harness/as-built/M40b.md — RECORDED - 14 of 14 files attributed; components C4, C16, C6 (context), C7 (context); 4 edges; 3 claim mismatches (C5 and C7 claimed but no files changed; C6 not claimed but used by C16)
-
-### Baseline
-
-3128708c1a8dca05cd3b57621eb519f1cae8d218 on m40b-guard-commit-signoff
-
-### Evidence
-
-- Size/shape check (2026-10-08): 3 criteria (run); real entry point = job HTTP routes driven by API tests; one signal CONCURRENCY_LIFECYCLE (job reaches ready_for_sign_off), seam check done at the M40 split (sign-off actions are M41) - not split further.
-- Plan: T1 file guard + frozen-checks commit + one commit per passing task; T2 fail-first new unit tests and protection; T3 final full run and ready_for_sign_off. All Mid (ORDINARY_IMPLEMENTATION). Packets .harness/tasks/M40b-T*.md.
-- Archived M39 detail at phase open: milestones.md 1426 -> 1372 lines (66-line section replaced by a 12-line stub), .harness/archive/M39.md 65 lines (section less its trailing blank); 1426 - 66 + 12 = 1372.
-- T1 - file guard (out-of-list, frozen hash, protected, newly skipped), frozen checks committed as "ken-code: checks frozen", one commit per passing task  Mid (sonnet), attempt 3 (entry), PASS; verifier: packet command exit 0 (taskGuards 9, jobsGuards/jobsChecks/jobsPlan 27 pass, tsc clean) plus jobsRedGate/jobsRedGatePython/jobsWorktree 15 pass; Tests Weakened NO (M40a "nothing committed" assertions now compare to the frozen-checks commit; check lists gain "guard"); commit 71c9fcb; .harness/evidence/M40b-T1-verifier.log
-- T2 - new unit test must fail before the change (fail_first record) else rejected; protected once it fails first  Mid (sonnet), attempt 3 (entry), PASS; verifier: taskGuards+taskFailFirst 14, jobsFailFirst 4, jobsGuards 7, jobsChecks+jobsPlan 20 pass, tsc clean, exit 0; no existing test modified; commit 462c932; .harness/evidence/M40b-T2-verifier.log
-- T3 - final full unit suite and every scenario after the last task; ready_for_sign_off, or stuck on failure with the record kept  Mid (sonnet), attempt 3 (entry), PASS; verifier: packet command exit 0 (jobsSignOff 4, jobsGuards/jobsChecks/jobsPlan 27, src/jobs 109 pass, tsc clean), jobsFailFirst 4 pass; broad: server 741 pass, mobile 850 pass, both tsc clean; Tests Weakened NO (waits moved from stage tasks_checked to state ready_for_sign_off, check lists extended, two state "running" expectations now "ready_for_sign_off"); commit 0ba0fb4; .harness/evidence/M40b-T3-verifier.log
-- Per criterion (pre-review): M40b-AC1 -> server/src/http/jobsGuards.test.ts, server/src/jobs/taskGuards.test.ts (T1), server/src/http/jobsFailFirst.test.ts, server/src/jobs/taskFailFirst.test.ts (T2); M40b-AC2 -> server/src/http/jobsSignOff.test.ts (T3); M40b-AC3 -> T3 verifier broad run (server 741, mobile 850, both tsc clean).
-- All tasks accepted; status REVIEW. No architecture deviation (new JobState value and job-branch commits stay inside C16).
-
-### Validation
-
-- Reviewer runs once: `cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/taskGuards.test.ts src/jobs/taskFailFirst.test.ts && bun test src/http/jobsGuards.test.ts src/http/jobsFailFirst.test.ts src/http/jobsSignOff.test.ts && bun test src/http/jobsChecks.test.ts src/http/jobsPlan.test.ts src/http/jobsRedGate.test.ts && bun test && bun run typecheck && cd ../mobile && bun test && bun run typecheck`; diff `git diff 3128708c1a8dca05cd3b57621eb519f1cae8d218 HEAD`.
-
-### Review
-
-- Cycle 1 (2026-10-08): PASS — tier Mid, reviewer model sonnet (reason MID_ROUTED_TASK_IN_DIFF: T1-T3 all routed Mid); scope whole milestone 3128708c1a8dca05cd3b57621eb519f1cae8d218..333adbe. Per criterion: M40b-AC1 PASS, M40b-AC2 PASS, M40b-AC3 PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. No report written (PASS). Reviewer re-ran the recorded Validation: server 741, mobile 850 pass, both typechecks clean: `.harness/evidence/M40b-review.log`.
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Second part of the M40 split 2026-10-08 (see M40a). One signal CONCURRENCY_LIFECYCLE (the job reaches ready for sign-off); seam check: sign-off actions are M41, so this part ends at ready for sign-off - not split further.
-- M40b-T1: job task commits use `git commit --no-verify` and `--allow-empty` (a passing task with no changes is still one commit); whether a project's own commit hooks should run on job commits is undecided - revisit with M44 (command allow-list) or M41 (sign-off).
-- M40b-T2: the fail-first run executes the task's whole `unit_test_command`; with `bun test` any failing test (not only the new one) counts as "failed first". A per-file filter would make the proof exact.
-- M40b-T3: the `stage` doc comment in server/src/jobs/jobStore.ts still lists only planning/working/tasks_checked; stages now also include final_checks and ready_for_sign_off.
-- M40b: the Python kit takes the same guard/fail-first/final-run path (its .gitignore covers .venv and __pycache__) but has no API proof here.
+Detail: `.harness/archive/M40b.md`
 
 ## M41 — At sign-off the owner can approve, send back with a note, or throw away a job, and every job keeps a full record
 
@@ -929,7 +888,7 @@ cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsSig
 
 ## M42 — Approved jobs queue and start in the owner's chosen way, one at a time, and survive restarts
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -953,7 +912,11 @@ C4; new job/project component pending owner agreement (see Follow-ups)
 
 ### Baseline
 
+8464516694c0c2a4194c0347a14ada5991062e36 on m42-job-queue-restarts
+
 ### Evidence
+
+- Tasks: M42-T1 (AC1, AC2, AC5; Top/opus, DIFFICULT_CONCURRENCY; packet .harness/tasks/M42-T1.md) - in progress. M42-T2 (AC3, AC4, AC5; Top/opus, DIFFICULT_CONCURRENCY; packet to write after T1) - pending.
 
 ### Validation
 

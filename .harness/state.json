@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M41",
+  "current_milestone": "M42",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -19337,10 +19337,10 @@
         "FR75"
       ],
       "traces": "AC45 (queue order, both queue modes, cancel before start, survive restart), AC48 (restart marks a running job interrupted and holds the queue)",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "8464516694c0c2a4194c0347a14ada5991062e36 on m42-job-queue-restarts",
       "as_built": null,
       "criteria": [
         {
@@ -19374,7 +19374,42 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M42-T1",
+          "packet": ".harness/tasks/M42-T1.md",
+          "criteria": [
+            "M42-AC1",
+            "M42-AC2",
+            "M42-AC5"
+          ],
+          "routing": {
+            "tier": "Top",
+            "model": "opus",
+            "reason_code": "DIFFICULT_CONCURRENCY",
+            "detail": "new single scheduler owns when job chains start; one-at-a-time across approval, red gate, tasks and send-back"
+          },
+          "attempts": [],
+          "status": "IN_PROGRESS"
+        },
+        {
+          "id": "M42-T2",
+          "packet": ".harness/tasks/M42-T2.md",
+          "criteria": [
+            "M42-AC3",
+            "M42-AC4",
+            "M42-AC5"
+          ],
+          "routing": {
+            "tier": "Top",
+            "model": "opus",
+            "reason_code": "DIFFICULT_CONCURRENCY",
+            "detail": "startup recovery: running becomes interrupted, queue held, resume from last commit; lifecycle ownership"
+          },
+          "attempts": [],
+          "status": "PENDING"
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
@@ -19385,7 +19420,8 @@
       "ordering_decision": "Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and current_milestone was null, so the new milestones run in order M34 ... M52. FR62 says the timing study comes first and nothing else in FR63-FR77 is built until the owner's (a)-(c) choices are recorded, so M34-M35 are the study and every later milestone is gated on M35. After the gate, ordered by integration risk: projects and both starter kits first (M36-M37; the Python toolchain is not installed and cucumber-js under Bun is unchecked), then the server job pipeline as a walking skeleton through the API with a scripted fake Ollama (questions/scenarios M38, red gate M39, tasks to ready for sign-off M40, sign-off and record M41), then deepening it (queue and restarts M42, worker guards M43, allow-list and packages M44, failing tasks M45, chat waits M46, pinned model M47), then the phone screens (M48-M50), then the live Mac run (M51) and the live iPhone proof (M52), which need everything before them.",
       "plan": null,
       "planning_notes": [
-        "Shape/size check 2026-10-07 (generation): 5 criteria; real entry point the job HTTP routes and a server restart. One signal CONCURRENCY_LIFECYCLE, seam check in the outcome. Precedent for restart tests: `server/src/index.test.ts` and the deep research resume tests (M19)."
+        "Shape/size check 2026-10-07 (generation): 5 criteria; real entry point the job HTTP routes and a server restart. One signal CONCURRENCY_LIFECYCLE, seam check in the outcome. Precedent for restart tests: `server/src/index.test.ts` and the deep research resume tests (M19).",
+        "Shape/size check 2026-10-09 (implementation): 5 criteria, real entry point the /v1/jobs routes and a server restart on the same store; one signal CONCURRENCY_LIFECYCLE with the seam check in the outcome (queue and restart share one owner, the job scheduler) - run, not split. Architecture field is stale: C16 was agreed by the owner (D-M36-1), so the slice advances C4 and C16."
       ]
     },
     "M43": {
