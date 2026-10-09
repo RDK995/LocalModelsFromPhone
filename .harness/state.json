@@ -19176,7 +19176,7 @@
           "evidence": ".harness/evidence/M41-T1-verifier.log",
           "status": "ACCEPTED",
           "packet": ".harness/tasks/M41-T1.md",
-          "commit": null
+          "commit": "16d396a"
         },
         {
           "id": "M41-T2",
