@@ -20498,7 +20498,7 @@
               "result": "PASS",
               "verifier": "FAIL (judged: sole item was the same-tick re-check, a code-structure requirement with no test asked; verifier confirmed by inspection server.ts 672-683: jobRunning() check, isBusy() re-check, randomUUID, startGeneration with no await between) -> accepted",
               "artifact": ".harness/evidence/M46-T1-verifier.log",
-              "commit": "PENDING"
+              "commit": "324aded"
             }
           ],
           "notes": "JobService.isRunning() reads every job record from disk per chat/load request (store.list()); acceptable, flagged in follow-ups. waiting_for_you tested for waiting_for approval only."

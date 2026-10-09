@@ -964,6 +964,9 @@ aa6dd071fdf72896462c9a7e33c1c2f3e5a7d228 on m46-chat-waits-stop-keeps-work
 
 Tasks (packets under .harness/tasks/): T1 job_running gate on chat/model routes (Mid, ORDINARY_IMPLEMENTATION); T2 job model loaded through the model manager with FR6 confirmation (Top, DIFFICULT_CONCURRENCY); T3 Stop / resume / throw away a stopped job (Top, DIFFICULT_CONCURRENCY).
 
+T1 - job_running gate          Mid, attempt 3, PASS; verifier FAIL only on the same-tick re-check having no test (a code-structure requirement; verifier confirmed by inspection server.ts 672-683) -> accepted, commit 324aded. server/src/http/jobsChatWaits.test.ts: 5 tests (control without job; waiting_for_you approval allows chat 200 / load 202; running job refuses chat plain/web/deep research, load, unload with 409 job_running and the exact FR73 sentence). Full server suite 925 pass 0 fail, tsc clean - .harness/evidence/M46-T1-verifier.log. (M46-AC1 part.)
+Remaining (handoff 2026-10-09): T2 (packet .harness/tasks/M46-T2.md, Top/opus, enters at attempt 4) then T3 (.harness/tasks/M46-T3.md, Top/opus, attempt 4); then record milestone validation (AC4 incl. mobile) and set REVIEW.
+
 ### Validation
 
 ### Review
