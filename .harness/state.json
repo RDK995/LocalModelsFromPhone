@@ -19695,7 +19695,7 @@
       "architecture": "C4, C7, C16 (C16 per D-M36-1, agreed by the owner 2026-10-08; it owns the job lifecycle)",
       "requirements": [],
       "traces": "AC47 (`git push`, `git merge`, a network command and a command outside the allow-list refused), FR63 (nothing run outside a listed project's worktree), FR70 (allow-list and worktree containment)",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "46920edb81371d2cf0604efed6c4b294c7e58690 on m44a-allow-list-containment",
@@ -19705,19 +19705,25 @@
           "id": "M44a-AC1",
           "text": "API tests with a scripted fake Ollama: a worker request to run `git push`, `git merge`, `git rebase` onto another branch, a network command (e.g. `curl`), or any command outside the allow-list is refused with a reason and not run; an allowed command runs with the job worktree as its working directory and is killed at its time limit, which is recorded with its exit status.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "M44a-T1 2a98f9e: server/src/http/jobsAllowList.test.ts (git push/merge/rebase, curl and an unlisted touch refused with reason in the next model request, marker never created, no worker_command recorded; allowed command prints cwd = job worktree and is recorded exit 0; slow command stopped at the 1500 ms test limit and recorded with non-zero exit and a stopped note; planner unit_test_command off the list refused and recorded exit 126) + server/src/jobs/allowList.test.ts; verifier log .harness/evidence/M44a-T1-verifier.log"
+          ]
         },
         {
           "id": "M44a-AC2",
           "text": "API tests: no job action writes outside its worktree (a read or edit of a path outside it, including through `..` or a symlink, is refused).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "M44a-T2 b5a63ef: server/src/http/jobsContainment.test.ts (reads of ../.., a symlinked file and a file through a symlinked folder, and a search of the symlinked folder refused with reason sent to the model, sentinel never in any model request; whole-file edits of ../, ../../, a symlinked file and a new file under a symlinked folder refused, outside folder unchanged) + resolveInside unit block in server/src/jobs/workerActions.test.ts; verifier log .harness/evidence/M44a-T2-verifier.log"
+          ]
         },
         {
           "id": "M44a-AC3",
           "text": "All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "M44a-T2 verifier at working tree on 2a98f9e (committed as b5a63ef): server bun test 849 pass 0 fail exit 0, server typecheck exit 0, mobile bun test 850 pass 0 fail exit 0, mobile typecheck exit 0; .harness/evidence/M44a-T2-verifier.log"
+          ]
         }
       ],
       "tasks": [
@@ -19758,14 +19764,35 @@
             "reason_code": "SECURITY",
             "detail": "worktree path containment incl. symlinked directories and new files under them"
           },
-          "attempts": [],
-          "status": "PENDING"
+          "attempts": [
+            {
+              "attempt": 4,
+              "tier": "Top",
+              "model": "opus",
+              "result": "PASS",
+              "verifier": "PASS",
+              "artifact": ".harness/evidence/M44a-T2-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED"
         }
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
-      "follow_ups": [],
+      "validation": [
+        {
+          "command": "cd server && bun test && bun run typecheck && cd ../mobile && bun test && bun run typecheck",
+          "result": "exit 0 (server 849 pass, mobile 850 pass, both typechecks clean)",
+          "artifact": ".harness/evidence/M44a-T2-verifier.log"
+        }
+      ],
+      "follow_ups": [
+        "Allow-list rule order refuses any first word containing / or \\ before the project's own commands, so an owner FR63 command such as ./scripts/test.sh cannot be requested by the worker by text (task checks still run the owner's lint, typecheck and scenarios unchecked). No current config does this (M44a-T1 worker note).",
+        "Accepted risk under FR70 (allow-list, not a sandbox): allowed tools such as bun test or bun run <script> run model-written code, and bunx tsc / bunx biome may download a package if it is not installed; package requests are M44b.",
+        "resolveInside now always realpaths the worktree; if the worktree were missing it would throw rather than refuse (worktrees always exist while a worker runs).",
+        "taskPlan.ts pathInsideWorktree is still lexical only; applyEdit checks containment first so it is safe, but a planner can list a symlinked path.",
+        "jobsContainment.test.ts carries two unused variables copied from jobsWorkerEdits.test.ts; the server has no lint script, so biome lint was not run on changed files."
+      ],
       "complexity_signals": [
         "MULTIPLE_OUTCOMES",
         "CONCURRENCY_LIFECYCLE"
