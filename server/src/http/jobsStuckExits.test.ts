@@ -209,4 +209,38 @@ describe("the two exits from stuck (M45-AC3)", () => {
     expect(gitOut(repo, "branch", "--list", branch)).toBe("");
     expect(((await (await get(`/v1/jobs/${id}`)).json()) as any).state).toBe("thrown_away");
   }, 240000);
+
+  it("from stuck before the checks were frozen (red gate): send back is refused as wrong_state and recorded nothing; throw away still works", async () => {
+    // step definitions that the red gate rejects three times: pending, no assertion, does not compile
+    const pendingSteps = JSON.stringify({ files: [{ path: "features/steps/shout.steps.ts", content: `${HEAD}Then("the greeting shouts {string}", (_expected: string) => {\n  assert.ok(true);\n  return "pending";\n});\n` }] });
+    const noAssertionSteps = JSON.stringify({ files: [{ path: "features/steps/shout.steps.ts", content: `${HEAD}Then("the greeting shouts {string}", (_expected: string) => {});\n` }] });
+    const wontCompileSteps = JSON.stringify({ files: [{ path: "features/steps/shout.steps.ts", content: `${HEAD}const broken: number = "not a number";\nThen("the greeting shouts {string}", (expected: string) => {\n  assert.equal(broken, expected);\n});\n` }] });
+    replies.length = 0;
+    replies.push(JSON.stringify({ questions: [] }), shout);
+    const job = (await (await post("/v1/jobs", { project: "demo", request: "shout at people" })).json()) as any;
+    await waitUntil(job.id, (j) => j.state === "waiting_for_you" && j.waiting_for === "approval", "approval");
+    replies.push(pendingSteps, noAssertionSteps, wontCompileSteps);
+    expect((await post(`/v1/jobs/${job.id}/approve`)).status).toBe(200);
+    const stuck = await waitUntil(job.id, (j) => j.state === "stuck", "stuck at the red gate");
+    const id = stuck.id as string;
+    expect(stuck.state).toBe("stuck");
+    expect(stuck.frozen_checks).toBeNull();
+    const repo = join(base, "root", "demo");
+    const branch = stuck.worktree.branch as string;
+    expect(existsSync(stuck.worktree.path)).toBe(true);
+
+    const res = await post(`/v1/jobs/${id}/send-back`, { note: "try again" });
+    expect(res.status).toBe(409);
+    expect(((await res.json()) as any).error).toBe("wrong_state");
+    const after = (await (await get(`/v1/jobs/${id}`)).json()) as any;
+    expect(after.state).toBe("stuck");
+    expect(after.decisions.filter((d: any) => d.kind === "send_back")).toHaveLength(0);
+    expect(after.decisions).toEqual(stuck.decisions);
+
+    const thrown = await post(`/v1/jobs/${id}/throw-away`, { confirm: true });
+    expect(thrown.status).toBe(200);
+    expect(((await thrown.json()) as any).state).toBe("thrown_away");
+    expect(existsSync(stuck.worktree.path)).toBe(false);
+    expect(gitOut(repo, "branch", "--list", branch)).toBe("");
+  }, 240000);
 });

@@ -948,6 +948,9 @@ Plan (2026-10-09): T1 ladder + stuck view (M45-AC1, AC2) — Top/opus, CROSS_CUT
 
 ### Review
 
+Cycle 1: CHANGES REQUIRED (SUBSTANTIVE) — .harness/reviews/M45-cycle1.md (F1 IMPORTANT; F2, F3 OPTIONAL); reviewer validation .harness/evidence/M45-review.log
+Pre-correction: 72feec2cd95316aff3c774a382a78f604b541098 (aed7663 plus the committed review report and log; no code change)
+
 ### Review Cycles
 
 0

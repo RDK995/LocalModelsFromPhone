@@ -298,6 +298,8 @@ export class JobService {
   /**
    * Send back with a note (FR72): one more round of planning, tasks, task checks and the final run on the
    * same worktree and branch, with the note in the planning call. Scenarios stay frozen; at most MAX_SEND_BACKS rounds.
+   * A stuck job whose checks were never frozen (stuck at the red gate) cannot be sent back: its branch was never
+   * set up for a planning round, so only throw away is possible.
    * @throws {JobError} wrong_state (409), invalid_request (400) or send_back_limit (409); null when there is no such job
    */
   sendBack(id: string, note: unknown): Job | null {
@@ -305,6 +307,9 @@ export class JobService {
     if (!job) return null;
     if ((job.state !== "ready_for_sign_off" && job.state !== "stuck") || !job.worktree) {
       throw new JobError("wrong_state", `The job is ${job.state}; it can be sent back only when it is ready for sign-off or stuck.`);
+    }
+    if (job.state === "stuck" && !job.frozen_checks) {
+      throw new JobError("wrong_state", "The job got stuck before its checks were frozen; it can only be thrown away.");
     }
     if (typeof note !== "string" || note.trim() === "") {
       throw new JobError("invalid_request", "A send-back needs a note: { \"note\": \"what to change\" }.");
