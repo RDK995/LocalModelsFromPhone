@@ -19420,8 +19420,17 @@
             "reason_code": "DIFFICULT_CONCURRENCY",
             "detail": "startup recovery: running becomes interrupted, queue held, resume from last commit; lifecycle ownership"
           },
-          "attempts": [],
-          "status": "PENDING"
+          "attempts": [
+            {
+              "attempt": 4,
+              "tier": "Top",
+              "model": "opus",
+              "result": "PASS (worker claim)",
+              "verifier": "PENDING - verifier stopped at its turn limit before reporting",
+              "artifact": ".harness/evidence/M42-T2-worker.log"
+            }
+          ],
+          "status": "AWAITING_VERIFICATION"
         }
       ],
       "reviews": [],
@@ -19439,7 +19448,8 @@
       "planning_notes": [
         "Shape/size check 2026-10-07 (generation): 5 criteria; real entry point the job HTTP routes and a server restart. One signal CONCURRENCY_LIFECYCLE, seam check in the outcome. Precedent for restart tests: `server/src/index.test.ts` and the deep research resume tests (M19).",
         "Shape/size check 2026-10-09 (implementation): 5 criteria, real entry point the /v1/jobs routes and a server restart on the same store; one signal CONCURRENCY_LIFECYCLE with the seam check in the outcome (queue and restart share one owner, the job scheduler) - run, not split. Architecture field is stale: C16 was agreed by the owner (D-M36-1), so the slice advances C4 and C16.",
-        "Handoff 2026-10-09 (turn budget): T1 accepted (da89b73). Next: write .harness/tasks/M42-T2.md (Top/opus, DIFFICULT_CONCURRENCY) for AC3 and AC4: on JobService startup every job in state running becomes interrupted (worktree, branch, commits kept; event), the JobScheduler (server/src/jobs/jobQueue.ts) starts nothing while any job is interrupted; POST /v1/jobs/{id}/resume resets the job worktree to its last commit (discard uncommitted work) and restarts the interrupted task (skip tasks already committed) through the scheduler; throw-away accepts interrupted jobs and deletes worktree and branch; afterwards the queue proceeds per mode. Restart test pattern: server/src/http/jobsRecord.test.ts line ~200 (createServer again on the same jobsDir/worktreesDir). Queue order already persists via queued_at. Then record Validation (cd server && bun test && bun run typecheck; cd mobile && bun test && bun run typecheck) and set REVIEW."
+        "Handoff 2026-10-09 (turn budget): T1 accepted (da89b73). Next: write .harness/tasks/M42-T2.md (Top/opus, DIFFICULT_CONCURRENCY) for AC3 and AC4: on JobService startup every job in state running becomes interrupted (worktree, branch, commits kept; event), the JobScheduler (server/src/jobs/jobQueue.ts) starts nothing while any job is interrupted; POST /v1/jobs/{id}/resume resets the job worktree to its last commit (discard uncommitted work) and restarts the interrupted task (skip tasks already committed) through the scheduler; throw-away accepts interrupted jobs and deletes worktree and branch; afterwards the queue proceeds per mode. Restart test pattern: server/src/http/jobsRecord.test.ts line ~200 (createServer again on the same jobsDir/worktreesDir). Queue order already persists via queued_at. Then record Validation (cd server && bun test && bun run typecheck; cd mobile && bun test && bun run typecheck) and set REVIEW.",
+        "Handoff 2026-10-09 (continuation 1): M42-T2 packet written (.harness/tasks/M42-T2.md); Top/opus attempt 4 returned PASS with changes UNCOMMITTED in the working tree (server/src/jobs/{jobs,jobQueue,jobStore,worktree}.ts, server/src/http/jobRoutes.ts, new server/src/http/jobsRestart.test.ts; worker log .harness/evidence/M42-T2-worker.log). The verifier hit its turn limit before reporting, so the attempt is NOT accepted. Next: run harness:verifier on the uncommitted diff against HEAD for packet M42-T2 (save .harness/evidence/M42-T2-verifier.log); if it confirms, commit those paths as 'M42 T2: ...', record Validation and set REVIEW; if it falsifies, there is no higher rung - escalate. Worker-reported gaps for Follow-ups: resume re-runs a task if the server died between its commit and the record save; a job interrupted mid worktree creation becomes stuck on resume and throw-away leaves the half-made folder/branch; mobile has no Resume button (later milestone)."
       ]
     },
     "M43": {

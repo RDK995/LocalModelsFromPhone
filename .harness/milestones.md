@@ -917,7 +917,7 @@ C4; new job/project component pending owner agreement (see Follow-ups)
 ### Evidence
 
 - M42-T1 (AC1, AC2, AC5-partial) - Top/opus (DIFFICULT_CONCURRENCY), attempt 4, PASS; verifier PASS exit 0 (jobsQueue 7 pass, server 762 pass, mobile 850 pass, both typechecks clean); commit da89b73; artifact .harness/evidence/M42-T1-verifier.log. Existing-test edits: "checking"->"running" in jobsProposals.test.ts and jobsWorktree.test.ts, plus a jobsWorktree.test.ts harness change (held fake-model calls released in afterEach) - verifier: no assertion removed or loosened.
-- M42-T2 (AC3, AC4, AC5; Top/opus, DIFFICULT_CONCURRENCY; packet to write after T1) - pending.
+- M42-T2 (AC3, AC4, AC5) - Top/opus (DIFFICULT_CONCURRENCY), attempt 4: worker PASS claim, changes uncommitted; verifier did not report (turn limit) - NOT accepted, awaiting verification. Worker log .harness/evidence/M42-T2-worker.log.
 
 ### Validation
 
@@ -931,6 +931,7 @@ C4; new job/project component pending owner agreement (see Follow-ups)
 
 - Reviewer attention: the jobsWorktree.test.ts harness change in M42-T1 (see Evidence).
 - Product question outside M42's criteria: a sent-back job waiting in the queue already has a worktree and branch, so cancel refuses it (409); whether the owner may drop it, and what happens to its branch, is undecided.
+- Handoff 2026-10-09 (continuation 1): M42-T2 written and implemented (uncommitted in tree); verifier stopped before reporting. Next: verify M42-T2 against the uncommitted diff, then commit, record Validation, set REVIEW. Worker-reported gaps: resume re-runs a task if the server died between its commit and the record save; a job interrupted mid worktree creation goes stuck on resume and throw-away leaves its half-made folder/branch; no mobile Resume button yet.
 - Handoff 2026-10-09 (turn budget): T1 accepted (da89b73). Next: write and route M42-T2 (Top/opus, DIFFICULT_CONCURRENCY) for AC3/AC4 - startup turns running jobs interrupted and holds the JobScheduler (server/src/jobs/jobQueue.ts); POST /v1/jobs/{id}/resume resets the worktree to the last commit and restarts the interrupted task through the scheduler; throw-away accepts interrupted jobs; restart test pattern in server/src/http/jobsRecord.test.ts ~line 200. Then record Validation and set REVIEW.
 
 - Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and current_milestone was null, so the new milestones run in order M34 ... M52. FR62 says the timing study comes first and nothing else in FR63-FR77 is built until the owner's (a)-(c) choices are recorded, so M34-M35 are the study and every later milestone is gated on M35. After the gate, ordered by integration risk: projects and both starter kits first (M36-M37; the Python toolchain is not installed and cucumber-js under Bun is unchecked), then the server job pipeline as a walking skeleton through the API with a scripted fake Ollama (questions/scenarios M38, red gate M39, tasks to ready for sign-off M40, sign-off and record M41), then deepening it (queue and restarts M42, worker guards M43, allow-list and packages M44, failing tasks M45, chat waits M46, pinned model M47), then the phone screens (M48-M50), then the live Mac run (M51) and the live iPhone proof (M52), which need everything before them.
