@@ -453,6 +453,13 @@ export interface BuildRoutesOptions {
   researchModel?: string;
   codingModels?: CodingModelsConfig;
   keepAliveMs?: number;
+  /** FR73: true while some coding job is running; chat and model load/unload are refused then. Defaults to never. */
+  jobRunning?: () => boolean;
+}
+
+/** FR73: the refusal for chat and model load/unload while a job's state is "running". */
+function jobRunningResponse(): Response {
+  return errorResponse("job_running", "A coding job is running \u2014 wait for it or stop it", 409);
 }
 
 export function buildRoutes({
@@ -463,6 +470,7 @@ export function buildRoutes({
   researchModel = DEFAULT_RESEARCH_MODEL,
   codingModels = DEFAULT_CODING_MODELS,
   keepAliveMs = DEFAULT_KEEP_ALIVE_MS,
+  jobRunning = () => false,
 }: BuildRoutesOptions): Route[] {
   const routes: Route[] = [
     {
@@ -536,6 +544,7 @@ export function buildRoutes({
           return errorResponse("bad_request", parsed, 400);
         }
 
+        if (jobRunning()) return jobRunningResponse();
         try {
           const operation = await modelManager.load(parsed.name, { confirm: parsed.confirm });
           return jsonResponse({ operation }, 202);
@@ -567,6 +576,7 @@ export function buildRoutes({
           return errorResponse("bad_request", parsed, 400);
         }
 
+        if (jobRunning()) return jobRunningResponse();
         try {
           const operation = await modelManager.unload({ confirm: parsed.confirm });
           return jsonResponse({ operation }, 202);
@@ -606,6 +616,7 @@ export function buildRoutes({
             400
           );
         }
+        if (jobRunning()) return jobRunningResponse();
         if (modelManager.isBusy()) {
           return errorResponse(
             "operation_in_progress",
@@ -657,6 +668,8 @@ export function buildRoutes({
         // Re-check in the same tick as starting: a load/unload may have been
         // claimed during the ps() await above. The model manager relies on
         // this - once it has claimed, no reply can start behind its back.
+        // Likewise a job may have become running during those awaits (FR73).
+        if (jobRunning()) return jobRunningResponse();
         if (modelManager.isBusy()) {
           return errorResponse(
             "operation_in_progress",
@@ -734,6 +747,7 @@ export function createServer({
   const genManager = manager ?? new GenerationManager(ollama);
   const modelManager = models ?? new ModelManager(ollama, genManager, {}, { model: researchModel, numCtx: genManager.researchNumCtx() });
 
+  const jobRoutes = buildJobRoutes(jobs, projects, ollama);
   const routes = [...buildRoutes({
     genManager,
     modelManager,
@@ -742,7 +756,8 @@ export function createServer({
     researchModel,
     codingModels,
     keepAliveMs,
-  }), ...buildProjectRoutes(projects), ...buildJobRoutes(jobs, projects, ollama)];
+    jobRunning: jobRoutes.jobRunning,
+  }), ...buildProjectRoutes(projects), ...jobRoutes.routes];
 
   return Bun.serve({
     hostname: LISTEN_HOST,

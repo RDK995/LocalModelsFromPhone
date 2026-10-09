@@ -26,8 +26,12 @@ function json(data: unknown, status = 200): Response {
 const fail = (error: string, reason: string, status: number, extra: Record<string, unknown> = {}) =>
   json({ error, message: reason, reason, ...extra }, status);
 
-export function buildJobRoutes(options: JobsOptions | undefined, projects: { configFile: string } | undefined, ollama: OllamaChatClient): Route[] {
-  if (!options) return [];
+export function buildJobRoutes(
+  options: JobsOptions | undefined,
+  projects: { configFile: string } | undefined,
+  ollama: OllamaChatClient
+): { routes: Route[]; jobRunning: () => boolean } {
+  if (!options) return { routes: [], jobRunning: () => false };
   const service = new JobService(options.jobsDir, ollama, (name) => {
     if (!projects) return null;
     try {
@@ -46,7 +50,7 @@ export function buildJobRoutes(options: JobsOptions | undefined, projects: { con
     }
   };
   const notFound = () => fail("job_not_found", "There is no job with that id.", 404);
-  return [
+  const routes: Route[] = [
     {
       method: "POST",
       path: "/v1/jobs",
@@ -251,4 +255,5 @@ export function buildJobRoutes(options: JobsOptions | undefined, projects: { con
       },
     },
   ];
+  return { routes, jobRunning: () => service.isRunning() };
 }

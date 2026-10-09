@@ -20489,9 +20489,19 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "route-level gate with a stated same-tick re-check following the existing isBusy() pattern"
           },
-          "status": "PENDING",
-          "attempts": [],
-          "notes": ""
+          "status": "ACCEPTED",
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "FAIL (judged: sole item was the same-tick re-check, a code-structure requirement with no test asked; verifier confirmed by inspection server.ts 672-683: jobRunning() check, isBusy() re-check, randomUUID, startGeneration with no await between) -> accepted",
+              "artifact": ".harness/evidence/M46-T1-verifier.log",
+              "commit": "PENDING"
+            }
+          ],
+          "notes": "JobService.isRunning() reads every job record from disk per chat/load request (store.list()); acceptable, flagged in follow-ups. waiting_for_you tested for waiting_for approval only."
         },
         {
           "id": "T2",
@@ -20533,7 +20543,8 @@
       "findings": [],
       "validation": [],
       "follow_ups": [
-        "Archiving 2026-10-09 (M46 pickup): M44b moved to .harness/archive/M44b.md (milestones.md 1254 -> 1212 lines; archive 53 lines + 1 trailing blank = 54 moved; 1254-54+12 kept = 1212). Still over 400: the rest is archived stubs and TODO milestones M46-M52; nothing else is archivable (M45 is the protected most-recently-settled)."
+        "Archiving 2026-10-09 (M46 pickup): M44b moved to .harness/archive/M44b.md (milestones.md 1254 -> 1212 lines; archive 53 lines + 1 trailing blank = 54 moved; 1254-54+12 kept = 1212). Still over 400: the rest is archived stubs and TODO milestones M46-M52; nothing else is archivable (M45 is the protected most-recently-settled).",
+        "T1 (2026-10-09): JobService.isRunning() parses every job JSON per /v1/chat and /v1/models request - fine at current scale, an in-memory index would be cheaper. waiting_for_you allowance tested for waiting_for 'approval' only (package/task-question waits not separately tested in T1)."
       ],
       "complexity_signals": [
         "CONCURRENCY_LIFECYCLE"

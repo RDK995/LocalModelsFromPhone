@@ -248,6 +248,11 @@ export class JobService {
     return this.store.list();
   }
 
+  /** FR73: true iff some job's state is "running" (synchronous; chat and model load/unload are refused meanwhile). */
+  isRunning(): boolean {
+    return this.store.list().some((job) => job.state === "running");
+  }
+
   /** @throws {JobError} wrong_state (409) or invalid_answers (400); null when there is no such job */
   answer(id: string, raw: Array<{ question: unknown; option?: unknown; text?: unknown }>): Job | null {
     const job = this.store.load(id);
