@@ -137,6 +137,26 @@ export function buildJobRoutes(options: JobsOptions | undefined, projects: { con
     },
     {
       method: "POST",
+      path: "/v1/jobs/{id}/throw-away",
+      handler: async (req, params) => {
+        let raw: unknown;
+        try {
+          raw = await req.json();
+        } catch {
+          raw = undefined;
+        }
+        const confirm = typeof raw === "object" && raw !== null ? (raw as { confirm?: unknown }).confirm : undefined;
+        try {
+          const job = await service.throwAway(params.id, confirm);
+          return job ? json(job) : notFound();
+        } catch (error) {
+          if (error instanceof JobError) return fail(error.code, error.reason, error.code === "wrong_state" ? 409 : 400);
+          throw error;
+        }
+      },
+    },
+    {
+      method: "POST",
       path: "/v1/jobs/{id}/reject",
       handler: async (req, params) => {
         let raw: unknown;

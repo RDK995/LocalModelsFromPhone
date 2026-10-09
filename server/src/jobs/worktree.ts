@@ -38,6 +38,12 @@ export async function createJobWorktree(
   return { path, branch, base_commit };
 }
 
+/** Deletes the job's own branch, ken-code/<job id>, in the project folder. Refuses any other branch name. */
+export async function deleteJobBranch(projectFolder: string, jobId: string, branch: string): Promise<void> {
+  if (branch !== `ken-code/${jobId}`) throw new Error(`refusing to delete branch ${branch}: it is not ken-code/${jobId}`);
+  await run("git branch -D", projectFolder, ["git", "branch", "-D", branch]);
+}
+
 /** Removes the job's worktree directory (force: it holds untracked install output). The branch is kept. */
 export async function removeJobWorktree(projectFolder: string, worktreePath: string): Promise<void> {
   await run("git worktree remove", projectFolder, ["git", "worktree", "remove", "--force", worktreePath]);

@@ -15,7 +15,7 @@ import type { PlannedTask } from "./taskPlan";
 export const DEFAULT_JOBS_DIR = join(homedir(), ".phone-models", "jobs");
 export const DEFAULT_WORKTREES_DIR = join(homedir(), ".phone-models", "worktrees");
 
-export type JobState = "clarifying" | "waiting_for_you" | "checking" | "queued" | "running" | "not_agreed" | "stuck" | "ready_for_sign_off" | "approved";
+export type JobState = "clarifying" | "waiting_for_you" | "checking" | "queued" | "running" | "not_agreed" | "stuck" | "ready_for_sign_off" | "approved" | "thrown_away";
 
 export interface JobAnswer {
   question: number;

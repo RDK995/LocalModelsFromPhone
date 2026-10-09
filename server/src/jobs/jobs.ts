@@ -21,7 +21,7 @@ import { runFinalChecks, runTaskChecks } from "./taskChecks";
 import { PLAN_SCHEMA, validatePlan } from "./taskPlan";
 import { WORKER_ACTION_SCHEMA, applyEdit, parseWorkerAction } from "./workerTurn";
 import { captureSignOff, signOffView } from "./signOff";
-import { createJobWorktree, removeJobWorktree } from "./worktree";
+import { createJobWorktree, deleteJobBranch, removeJobWorktree } from "./worktree";
 import { addToStepLibrary, readServerStepLibrary } from "./stepLibrary";
 import { proposalSchema, readStepLibrary, renderFeature, renderPlainText, validateProposal, type Proposal } from "./scenarios";
 
@@ -40,7 +40,7 @@ export type ProjectResolver = (name: string) => { folder: string; language: stri
 
 export class JobError extends Error {
   constructor(
-    readonly code: "wrong_state" | "invalid_answers" | "invalid_note",
+    readonly code: "wrong_state" | "invalid_answers" | "invalid_note" | "confirmation_required",
     readonly reason: string
   ) {
     super(reason);
@@ -181,6 +181,36 @@ export class JobService {
     job.updated_at = at;
     job.decisions.push({ kind: "approve", at });
     job.events.push({ at, kind: "approved", detail: `branch ${job.worktree.branch} kept as it is` });
+    this.store.save(job);
+    return job;
+  }
+
+  /**
+   * Throw away (FR72, FR71): after a confirmation the worktree and branch are deleted and the job is thrown away.
+   * State is judged first, then the confirmation; without `confirm === true` nothing changes.
+   * @throws {JobError} wrong_state (409) or confirmation_required (400); null when there is no such job
+   */
+  async throwAway(id: string, confirm: unknown): Promise<Job | null> {
+    const job = this.store.load(id);
+    if (!job) return null;
+    if ((job.state !== "ready_for_sign_off" && job.state !== "stuck") || !job.worktree) {
+      throw new JobError("wrong_state", `The job is ${job.state}; it cannot be thrown away.`);
+    }
+    if (confirm !== true) {
+      throw new JobError("confirmation_required", "Throwing a job away deletes its work. Send { \"confirm\": true } to go ahead.");
+    }
+    const project = this.resolveProject(job.project);
+    if (project) {
+      await removeJobWorktree(project.folder, job.worktree.path);
+      await deleteJobBranch(project.folder, job.id, job.worktree.branch);
+    }
+    const at = now();
+    job.state = "thrown_away";
+    job.stage = null;
+    job.waiting_for = null;
+    job.updated_at = at;
+    job.decisions.push({ kind: "throw_away", at });
+    job.events.push({ at, kind: "thrown_away", detail: `worktree and branch ${job.worktree.branch} deleted` });
     this.store.save(job);
     return job;
   }
