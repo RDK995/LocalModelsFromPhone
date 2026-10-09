@@ -4,7 +4,6 @@ import { tmpdir } from "os";
 import { join } from "path";
 import { createServer, setValidToken, type OllamaStateClient } from "./server";
 import { createProject } from "../jobs/createProject";
-import { JOB_NUM_CTX, JOB_NUM_PREDICT } from "../jobs/jobModel";
 
 const base = mkdtempSync(join(tmpdir(), "jobs-containment-"));
 afterAll(() => rmSync(base, { recursive: true, force: true }));
@@ -102,7 +101,6 @@ const GREET_LOUD =
 const fix = whole("src/greet.ts", GREET_LOUD);
 
 /** Create a job, approve it, script the replies from the step definitions on. Returns the job id. */
-let currentJobId = "";
 async function approved(afterApprove: Array<string | (() => string)>): Promise<string> {
   replies.length = 0;
   replies.push(JSON.stringify({ questions: [] }), shout);
@@ -111,7 +109,6 @@ async function approved(afterApprove: Array<string | (() => string)>): Promise<s
   replies.push(goodSteps, ...afterApprove);
   requests.length = 0;
   logLines.length = 0;
-  currentJobId = job.id;
   expect((await post(`/v1/jobs/${job.id}/approve`)).status).toBe(200);
   return job.id;
 }
