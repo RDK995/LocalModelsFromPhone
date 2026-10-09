@@ -45,6 +45,47 @@ describe("path rules", () => {
   });
 });
 
+describe("resolveInside containment (M44a-AC2)", () => {
+  const out = join(root, "outside-dir");
+  mkdirSync(out, { recursive: true });
+  writeFileSync(join(out, "sentinel.txt"), "SENTINEL\n");
+  symlinkSync(out, join(wt, "linkdir"));
+  symlinkSync(join(root, "no-such-target.txt"), join(wt, "dangling.txt"));
+  symlinkSync(join(root, "no-such-dir"), join(wt, "danglingdir"));
+  symlinkSync(join(wt, "src"), join(wt, "insidelink"));
+  symlinkSync("a.ts", join(wt, "src/alias.ts"));
+  const refused = (p: string) => {
+    const r = resolveInside(wt, p);
+    expect("error" in r ? r.error : `allowed ${p}`).toContain("outside the project folder");
+  };
+  it("refuses lexical escapes", () => {
+    refused("../x");
+    refused("a/../../x");
+    refused("src/../../secret.txt");
+  });
+  it("refuses an absolute path", () => {
+    const r = resolveInside(wt, join(wt, "src/a.ts"));
+    expect("error" in r ? r.error : "allowed").toContain("relative");
+  });
+  it("refuses a symlinked file pointing outside", () => refused("link.txt"));
+  it("refuses an existing and a new file under a symlinked directory pointing outside", () => {
+    refused("linkdir");
+    refused("linkdir/sentinel.txt");
+    refused("linkdir/new.ts");
+    refused("linkdir/deeper/new.ts");
+  });
+  it("refuses a dangling symlink pointing outside, and a new file under a dangling symlinked directory", () => {
+    refused("dangling.txt");
+    refused("danglingdir/new.ts");
+  });
+  it("allows symlinks that stay inside the worktree, and new files inside", () => {
+    for (const p of ["insidelink/a.ts", "insidelink/new.ts", "src/alias.ts", "src/new/dir/file.ts", "src/a.ts"]) {
+      const r = resolveInside(wt, p);
+      expect("full" in r ? r.full : r.error).toBe(join(wt, p));
+    }
+  });
+});
+
 describe("read and search", () => {
   it("reads a numbered range, clamped to the file", () => {
     const r = readRange(wt, { action: "read", path: "src/a.ts", start_line: 2, end_line: 99 });

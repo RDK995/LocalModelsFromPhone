@@ -3,8 +3,8 @@
  * one of the task's checks or an allow-listed command (FR70). Every path is relative to the job worktree; nothing here writes.
  */
 
-import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from "fs";
-import { isAbsolute, join, relative, resolve, sep } from "path";
+import { existsSync, lstatSync, readdirSync, readFileSync, readlinkSync, realpathSync, statSync } from "fs";
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "path";
 import { type AllowListLanguage, checkCommand } from "./allowList";
 import type { ProjectCommands } from "./projects";
 import type { PlannedTask } from "./taskPlan";
@@ -23,13 +23,39 @@ export function resolveInside(worktree: string, path: string): { full: string } 
   const root = resolve(worktree);
   const full = resolve(root, path);
   const outside = (p: string) => p !== root && !p.startsWith(root + sep);
-  if (outside(full)) return { error: `Rejected: "${path}" is outside the project folder.` };
-  if (existsSync(full)) {
-    const real = realpathSync(full);
-    const realRoot = realpathSync(root);
-    if (real !== realRoot && !real.startsWith(realRoot + sep)) return { error: `Rejected: "${path}" is outside the project folder.` };
-  }
+  const refused = { error: `Rejected: "${path}" is outside the project folder.` };
+  if (outside(full)) return refused;
+  // Follow every symlink on the way, including a dangling one and the existing ancestor of a new file,
+  // so neither a read nor a write can land outside through a link (M44a).
+  const realRoot = realpathSync(root);
+  const real = realTarget(full);
+  if (real === null || (real !== realRoot && !real.startsWith(realRoot + sep))) return refused;
   return { full };
+}
+
+const MAX_LINK_HOPS = 40;
+
+/**
+ * Where `p` really is once every symlink is followed: the realpath of its nearest existing ancestor
+ * with the rest appended, following dangling links by their text. `null` when links loop.
+ */
+function realTarget(p: string, hops = 0): string | null {
+  if (hops > MAX_LINK_HOPS) return null;
+  let st;
+  try {
+    st = lstatSync(p);
+  } catch {
+    const parent = dirname(p);
+    if (parent === p) return p;
+    const realParent = realTarget(parent, hops);
+    return realParent === null ? null : join(realParent, basename(p));
+  }
+  if (!st.isSymbolicLink()) return realpathSync(p);
+  try {
+    return realpathSync(p);
+  } catch {
+    return realTarget(resolve(dirname(p), readlinkSync(p)), hops + 1);
+  }
 }
 
 /** Like `resolveInside`, but the path must already exist. */
