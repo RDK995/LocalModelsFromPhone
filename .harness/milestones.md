@@ -888,7 +888,7 @@ cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsSig
 
 ## M42 — Approved jobs queue and start in the owner's chosen way, one at a time, and survive restarts
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -917,9 +917,15 @@ C4; new job/project component pending owner agreement (see Follow-ups)
 ### Evidence
 
 - M42-T1 (AC1, AC2, AC5-partial) - Top/opus (DIFFICULT_CONCURRENCY), attempt 4, PASS; verifier PASS exit 0 (jobsQueue 7 pass, server 762 pass, mobile 850 pass, both typechecks clean); commit da89b73; artifact .harness/evidence/M42-T1-verifier.log. Existing-test edits: "checking"->"running" in jobsProposals.test.ts and jobsWorktree.test.ts, plus a jobsWorktree.test.ts harness change (held fake-model calls released in afterEach) - verifier: no assertion removed or loosened.
-- M42-T2 (AC3, AC4, AC5) - Top/opus (DIFFICULT_CONCURRENCY), attempt 4: worker PASS claim, changes uncommitted; verifier did not report (turn limit) - NOT accepted, awaiting verification. Worker log .harness/evidence/M42-T2-worker.log.
+- M42-T2 (AC3, AC4, AC5) - Top/opus (DIFFICULT_CONCURRENCY), attempt 4, PASS; verifier PASS exit 0 (jobsRestart 6 pass, server 768 pass, mobile 850 pass, both typechecks clean); commit 5de6fc5; artifact .harness/evidence/M42-T2-verifier.log; worker log .harness/evidence/M42-T2-worker.log. No existing test file modified. First verifier run stopped at its turn limit without reporting; the second (continued) run reported.
 
 ### Validation
+
+Runner: reviewer. Diff: `git diff 8464516694c0c2a4194c0347a14ada5991062e36 HEAD`.
+
+```
+cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsQueue.test.ts src/http/jobsRestart.test.ts && bun test && bun run typecheck && cd ../mobile && bun test && bun run typecheck
+```
 
 ### Review
 
@@ -929,6 +935,9 @@ C4; new job/project component pending owner agreement (see Follow-ups)
 
 ### Follow-ups
 
+- Worker-reported gaps outside the criteria (M42-T2): resume re-runs a task if the server died between its commit and the record save; a job interrupted mid worktree creation goes stuck on resume, and throw-away then leaves its half-made folder/branch; no mobile Resume button yet (phone screens are M49/M50).
+- Run-on-my-word's "run requested" flag is in memory only, so after a restart the owner must tap Run queue again (M42-T2 packet decision 2).
+- Continuation 2 (2026-10-09): M42-T2 verified and committed (5de6fc5); Validation recorded; status REVIEW.
 - Reviewer attention: the jobsWorktree.test.ts harness change in M42-T1 (see Evidence).
 - Product question outside M42's criteria: a sent-back job waiting in the queue already has a worktree and branch, so cancel refuses it (409); whether the owner may drop it, and what happens to its branch, is undecided.
 - Handoff 2026-10-09 (continuation 1): M42-T2 written and implemented (uncommitted in tree); verifier stopped before reporting. Next: verify M42-T2 against the uncommitted diff, then commit, record Validation, set REVIEW. Worker-reported gaps: resume re-runs a task if the server died between its commit and the record save; a job interrupted mid worktree creation goes stuck on resume and throw-away leaves its half-made folder/branch; no mobile Resume button yet.
