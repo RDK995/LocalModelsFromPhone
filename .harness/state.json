@@ -20082,7 +20082,7 @@
         "FR70"
       ],
       "traces": "AC47 (dependency request pauses the job, allow and refuse paths), FR70 (dependency requests)",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "b9a64cf56c6247ba903060cf4772657b4d42a9ae on m44b-package-requests",
@@ -20092,7 +20092,11 @@
           "id": "M44b-AC1",
           "text": "API tests: a request to add a dependency makes the job *waiting for you* with the package, version, registry and reason shown in the job view; allow runs the install (npm via the project's package manager, or PyPI via uv) in the worktree and resumes; refuse tells the model, which continues without it or the task fails into FR71.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsPackages.test.ts (8 API tests: pause with package/version/registry/reason in GET /v1/jobs/{id} and the queue held; allow runs [\"bun\",\"add\",\"--exact\",...] in the worktree, resumes, commits package.json+bun.lock; pypi allow runs [\"uv\",\"add\",\"pkg==ver\"]; refuse tells the model and the task commits without the manifest; refuse then turn cap -> stuck with branch kept; invalid request does not pause; manifest change without an allow still rejected; 409/404; restart -> interrupted with request unanswered)",
+            ".harness/evidence/M44b-T2-verifier.log: jobsPackages 8 pass; server 909 pass 0 fail; mobile 850 pass 0 fail; both typechecks exit 0",
+            ".harness/evidence/M44b-T1-verifier.log: packageInstall unit tests 13 pass"
+          ]
         }
       ],
       "tasks": [
@@ -20133,14 +20137,37 @@
             "reason_code": "DIFFICULT_CONCURRENCY",
             "detail": "task loop suspends mid-turn on an owner answer from a separate HTTP request; queue hold, restart recovery and file-guard extension across jobs.ts, jobStore, jobQueue, workerTurn, routes"
           },
-          "attempts": [],
-          "status": "PENDING"
+          "attempts": [
+            {
+              "attempt": 4,
+              "tier": "Top",
+              "model": "opus",
+              "result": "PASS",
+              "verifier": "PASS",
+              "artifact": ".harness/evidence/M44b-T2-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "notes": "A first verifier was dispatched before the worker had returned and saw a clean tree (void, FAIL on an empty diff); not counted as an attempt. A fresh verifier after the worker returned: PASS. JobCheck type widened in jobStore.ts because CheckName lives in taskChecks.ts (not an allowed file)."
         }
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
-      "follow_ups": [],
+      "validation": [
+        {
+          "command": "cd server && bun test && bun run typecheck && cd ../mobile && bun test && bun run typecheck",
+          "result": "exit 0 at 7f614a8 content (server 909 pass 0 fail, mobile 850 pass 0 fail, both typechecks clean)",
+          "artifact": ".harness/evidence/M44b-T2-verifier.log"
+        }
+      ],
+      "follow_ups": [
+        "Decision 7 negative cases (an allowed install that exits non-zero keeps manifest files rejected; the allowance does not carry into a later task) are implemented in jobs.ts but have no test; the restart case is asserted inside the refuse test, not on its own (verifier coverage note).",
+        "CheckName in taskChecks.ts does not include \"package_install\"; jobStore.ts widens it as JobCheck instead. Folding it into CheckName would be tidier.",
+        "A job waiting for a package cannot be thrown away or stopped (existing state rules unchanged); its in-memory waiter would never resolve if a later milestone adds that transition (M46 Stop should release it).",
+        "Restart while waiting for a package makes the job interrupted (request marked unanswered) rather than keeping it waiting, because the paused task loop lives in memory; resume restarts the task from its last commit (FR75). Material: no.",
+        "Worker saw one afterEach hook timeout in src/http/jobsChecks.test.ts (unchanged file) on one full run; not reproduced by the verifier.",
+        "milestones.md is still over 400 lines after archiving M43: the rest is TODO milestones M45-M52 and M44a (most recently settled), which may not be archived."
+      ],
       "complexity_signals": [
         "CONCURRENCY_LIFECYCLE"
       ],

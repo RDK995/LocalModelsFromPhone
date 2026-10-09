@@ -931,7 +931,7 @@ Cycle 3: PASS — review tier Top (opus, SECURITY), scoped to the cycle-2 correc
 
 ## M44b — Adding a package waits for the owner, and allow or refuse carries on the job
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -956,8 +956,12 @@ b9a64cf56c6247ba903060cf4772657b4d42a9ae on m44b-package-requests
 ### Evidence
 
 - T1 install runner: Mid (sonnet) attempt 3, PASS; verifier re-ran `cd server && bun test src/jobs/packageInstall.test.ts && bun run typecheck` exit 0, 13 pass (.harness/evidence/M44b-T1-verifier.log).
+- T2 pause/allow/refuse lifecycle: Top (opus) attempt 4, PASS; verifier re-ran the full packet command, all steps exit 0: jobsPackages 8 pass, server 909 pass 0 fail, mobile 850 pass 0 fail, both typechecks clean (.harness/evidence/M44b-T2-verifier.log). An earlier verifier dispatched before the worker returned saw a clean tree; void, not an attempt.
+- M44b-AC1: server/src/http/jobsPackages.test.ts (8 API tests covering pause with package/version/registry/reason shown, queue held, npm allow via bun add --exact in the worktree with package.json+bun.lock committed, pypi allow via uv add, refuse continues and commits without manifest, refuse then stuck, invalid request not paused, manifest without allow rejected, 409/404, restart).
 
 ### Validation
+
+- Milestone validation: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` - exit 0 at 7f614a8 content (server 909 pass 0 fail, mobile 850 pass 0 fail).
 
 ### Review
 
@@ -967,6 +971,12 @@ b9a64cf56c6247ba903060cf4772657b4d42a9ae on m44b-package-requests
 
 ### Follow-ups
 
+- Decision 7 negative cases (an allowed install that exits non-zero keeps manifest files rejected; the allowance does not carry into a later task) are implemented in jobs.ts but have no test; the restart case is asserted inside the refuse test, not on its own (verifier coverage note).
+- CheckName in taskChecks.ts does not include "package_install"; jobStore.ts widens it as JobCheck instead. Folding it into CheckName would be tidier.
+- A job waiting for a package cannot be thrown away or stopped (existing state rules unchanged); its in-memory waiter would never resolve if a later milestone adds that transition (M46 Stop should release it).
+- Restart while waiting for a package makes the job interrupted (request marked unanswered) rather than keeping it waiting, because the paused task loop lives in memory; resume restarts the task from its last commit (FR75). Material: no.
+- Worker saw one afterEach hook timeout in src/http/jobsChecks.test.ts (unchanged file) on one full run; not reproduced by the verifier.
+- milestones.md is still over 400 lines after archiving M43: the rest is TODO milestones M45-M52 and M44a (most recently settled), which may not be archived.
 - Second part of the M44 split 2026-10-09. One signal CONCURRENCY_LIFECYCLE; seam check in outcome - not split further. Recon: Job.waiting_for is 'answers' | 'approval' | null (server/src/jobs/jobStore.ts); startup recovery (JobService.recover) only turns 'running' into 'interrupted', so a job paused for a package must be handled there too. An approved install changes the manifest and lockfile, which are not task files, so the file guard (taskGuards.ts via guardAndCommit) must allow exactly those for the approved package.
 
 ## M45 — A task that keeps failing climbs a fixed ladder and then leaves the job stuck with its work kept
