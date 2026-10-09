@@ -204,4 +204,29 @@ describe("allow-list (FR70)", () => {
     expect(checksOf(job).slice(0, 3)).toEqual(["lint:ok", "typecheck:ok", "unit:fail"]);
     expect(kinds(job)).not.toContain("task_checked");
   }, 240000);
+
+  it("M44a-AC1: an allowed bun run script whose child outlives the limit is stopped near the limit, child included, and recorded", async () => {
+    // the project's own `format` script starts a child that sleeps far past the limit and records its pid
+    const pidFile = join(base, "format-child.pid");
+    const folder = JSON.parse(readFileSync(configFile, "utf-8")).projects[0].folder as string;
+    const pkg = JSON.parse(readFileSync(join(folder, "package.json"), "utf-8"));
+    pkg.scripts = { ...pkg.scripts, format: `echo started; sleep 20 & echo $! > ${pidFile}; wait; echo done` };
+    writeFileSync(join(folder, "package.json"), `${JSON.stringify(pkg, null, 2)}\n`);
+    const git = (...args: string[]) => Bun.spawnSync(["git", ...args], { cwd: folder });
+    expect(git("-c", "user.name=test", "-c", "user.email=test@example.com", "commit", "-am", "slow format script").exitCode).toBe(0);
+
+    const id = await approved([goodPlan, command("bun run format"), fix, finish]);
+    const job = await waitUntil(id, (j) => j.state === "ready_for_sign_off", "ready_for_sign_off");
+    const recorded = workerCommands(job);
+    expect(recorded.map((c: any) => c.command)).toEqual(["bun run format"]);
+    expect(recorded[0].exit_status).not.toBe(0);
+    expect(recorded[0].output).toContain(`did not finish within ${COMMAND_LIMIT_MS} ms and was stopped`);
+    expect(lastUser(workerRequests()[1])).toContain(`did not finish within ${COMMAND_LIMIT_MS} ms and was stopped`);
+    // the next worker call started soon after the command began: the limit held for the whole tree
+    const gap = Date.parse(callsOf(job)[1].at) - Date.parse(recorded[0].at);
+    expect(gap).toBeLessThan(COMMAND_LIMIT_MS + 3000);
+    const pid = Number(readFileSync(pidFile, "utf-8").trim());
+    expect(pid).toBeGreaterThan(0);
+    expect(() => process.kill(pid, 0)).toThrow();
+  }, 240000);
 });

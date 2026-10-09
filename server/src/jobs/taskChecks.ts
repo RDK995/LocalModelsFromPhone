@@ -65,24 +65,87 @@ export function scenariosExecuted(output: string): number | null {
   return null;
 }
 
+/** After a timeout: how long the process group gets to stop on SIGTERM before SIGKILL. */
+const KILL_GRACE_MS = 500;
+/** After the SIGKILL: how long to keep reading output still buffered in the pipes before giving up on them. */
+const PIPE_GRACE_MS = 500;
+
+/** Reads a stream to its end into `chunks`; `cancel` lets the caller abandon the read. */
+function collect(stream: ReadableStream<Uint8Array>, chunks: Uint8Array[]): { cancel: () => Promise<void>; done: Promise<void> } {
+  const reader = stream.getReader();
+  const done = (async () => {
+    try {
+      for (;;) {
+        const { done: end, value } = await reader.read();
+        if (end) return;
+        if (value) chunks.push(value);
+      }
+    } catch {
+      // cancelled after a timeout: keep what was read
+    }
+  })();
+  return { cancel: () => reader.cancel().catch(() => {}), done };
+}
+
+const decode = (chunks: Uint8Array[]) => {
+  const all = new Uint8Array(chunks.reduce((n, c) => n + c.length, 0));
+  let at = 0;
+  for (const c of chunks) {
+    all.set(c, at);
+    at += c.length;
+  }
+  return new TextDecoder().decode(all);
+};
+
+const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+/** Signals the whole process group led by `pid`; false when no process of the group is left. */
+function signalGroup(pid: number, signal: NodeJS.Signals | 0): boolean {
+  try {
+    process.kill(-pid, signal);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Runs `argv` in `cwd`. The command is started detached (setsid), so it leads its own process group
+ * and every process it starts (e.g. the shell `bun run <script>` spawns, and that shell's children)
+ * belongs to that group. At the time limit the whole group gets SIGTERM, then SIGKILL after a short
+ * grace; the pipes are read for a short grace more and then abandoned (a descendant that left the
+ * group could still hold them open), and the output collected so far is returned with `timedOut`.
+ */
 export async function run(argv: string[], cwd: string, timeoutMs: number): Promise<{ code: number; output: string; timedOut: boolean }> {
   let proc: ReturnType<typeof Bun.spawn>;
   try {
-    proc = Bun.spawn(argv, { cwd, stdout: "pipe", stderr: "pipe", stdin: "ignore" });
+    proc = Bun.spawn(argv, { cwd, stdout: "pipe", stderr: "pipe", stdin: "ignore", detached: true });
   } catch (error) {
     return { code: 127, output: `Could not start "${argv.join(" ")}": ${error instanceof Error ? error.message : String(error)}`, timedOut: false };
   }
-  let timedOut = false;
-  const timer = setTimeout(() => {
-    timedOut = true;
-    proc.kill();
-  }, timeoutMs);
-  try {
-    const [out, err, code] = await Promise.all([new Response(proc.stdout as ReadableStream).text(), new Response(proc.stderr as ReadableStream).text(), proc.exited]);
-    return { code, output: out + err, timedOut };
-  } finally {
-    clearTimeout(timer);
-  }
+  const outChunks: Uint8Array[] = [];
+  const errChunks: Uint8Array[] = [];
+  const out = collect(proc.stdout as ReadableStream<Uint8Array>, outChunks);
+  const err = collect(proc.stderr as ReadableStream<Uint8Array>, errChunks);
+  const finished = Promise.all([out.done, err.done, proc.exited]).then(() => "finished" as const);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const expired = new Promise<"timeout">((resolve) => {
+    timer = setTimeout(() => resolve("timeout"), timeoutMs);
+  });
+  const first = await Promise.race([finished, expired]);
+  clearTimeout(timer);
+  if (first === "finished") return { code: await proc.exited, output: decode(outChunks) + decode(errChunks), timedOut: false };
+
+  const pid = proc.pid;
+  if (!signalGroup(pid, "SIGTERM")) proc.kill("SIGTERM");
+  const killAt = Date.now() + KILL_GRACE_MS;
+  while (signalGroup(pid, 0) && Date.now() < killAt) await pause(25);
+  signalGroup(pid, "SIGKILL");
+  proc.kill("SIGKILL");
+  await Promise.race([Promise.all([out.done, err.done]), pause(PIPE_GRACE_MS)]);
+  await Promise.all([out.cancel(), err.cancel()]);
+  const code = await Promise.race([proc.exited, pause(PIPE_GRACE_MS).then(() => 137)]);
+  return { code, output: decode(outChunks) + decode(errChunks), timedOut: true };
 }
 
 /** Runs the checks in order; every check that ran is passed to `record`; stops at the first failure. */

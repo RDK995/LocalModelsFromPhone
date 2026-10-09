@@ -1,5 +1,8 @@
-import { describe, it, expect } from "bun:test";
-import { scenariosExecuted } from "./taskChecks";
+import { describe, it, expect, afterAll } from "bun:test";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "fs";
+import { tmpdir } from "os";
+import { join } from "path";
+import { run, scenariosExecuted } from "./taskChecks";
 
 describe("scenariosExecuted", () => {
   it("cucumber-js: a run that matched nothing executed zero", () => {
@@ -20,4 +23,49 @@ describe("scenariosExecuted", () => {
   it("unrecognised output gives null", () => {
     expect(scenariosExecuted("all good")).toBeNull();
   });
+});
+
+describe("run time limit (FR70, M44a-AC1)", () => {
+  const dir = mkdtempSync(join(tmpdir(), "task-checks-run-"));
+  afterAll(() => rmSync(dir, { recursive: true, force: true }));
+  const alive = (pid: number) => {
+    try {
+      process.kill(pid, 0);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  it("stops a bun run script whose child sleeps past the limit, close to the limit, and kills the child", async () => {
+    const pidFile = join(dir, "sleep.pid");
+    // the script's shell records the pid of its sleeping child, then waits on it
+    writeFileSync(
+      join(dir, "package.json"),
+      JSON.stringify({ name: "slow", scripts: { slow: `echo started; sleep 20 & echo $! > ${pidFile}; wait; echo done` } })
+    );
+    const limit = 1000;
+    const started = Date.now();
+    const r = await run(["bun", "run", "slow"], dir, limit);
+    const elapsed = Date.now() - started;
+    expect(r.timedOut).toBe(true);
+    expect(r.code).not.toBe(0);
+    expect(r.output).toContain("started");
+    // bun echoes the script line (which contains "echo done"); the script itself never printed it
+    expect(r.output).not.toMatch(/^done$/m);
+    expect(elapsed).toBeLessThan(limit + 3000);
+    const pid = Number(readFileSync(pidFile, "utf-8").trim());
+    expect(pid).toBeGreaterThan(0);
+    const deadline = Date.now() + 2000;
+    while (alive(pid) && Date.now() < deadline) await Bun.sleep(50);
+    expect(alive(pid)).toBe(false);
+  }, 30000);
+
+  it("a command that finishes normally keeps its exit code and full output", async () => {
+    const big = "x".repeat(200000);
+    writeFileSync(join(dir, "big.txt"), big);
+    expect(await run(["cat", "big.txt"], dir, 5000)).toEqual({ code: 0, output: big, timedOut: false });
+    const fail = await run(["bun", "-e", "console.log('out'); console.error('err'); process.exit(3)"], dir, 5000);
+    expect(fail).toEqual({ code: 3, output: "out\nerr\n", timedOut: false });
+  }, 30000);
 });
