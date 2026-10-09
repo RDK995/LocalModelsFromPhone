@@ -1,0 +1,91 @@
+=== TASK VERIFICATION: M41-T1 ===
+Date: 2026-10-09
+Verifier: Claude Haiku 4.5
+
+COMMAND RUN:
+cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsSignOffView.test.ts && bun test src/http/jobsSignOff.test.ts src/jobs && bun run typecheck
+
+EXECUTION:
+bun test v1.4.0 (1381054db)
+
+ 2 pass
+ 0 fail
+ 30 expect() calls
+Ran 2 tests across 1 file. [4.91s]
+bun test v1.4.0 (1381054db)
+
+ 113 pass
+ 0 fail
+ 266 expect() calls
+Ran 113 tests across 10 files. [28.77s]
+$ tsc --noEmit
+
+EXIT STATUS: 0
+
+FILES CHANGED (git diff HEAD --name-only):
+- .harness/milestones.md (excluded)
+- .harness/state.json (excluded)
+- server/src/http/jobRoutes.ts (allowed)
+- server/src/jobs/jobStore.ts (allowed)
+- server/src/jobs/jobs.ts (allowed)
+
+UNTRACKED FILES (git status --porcelain):
+- server/src/http/jobsSignOffView.test.ts (allowed, new)
+- server/src/jobs/signOff.ts (allowed, new)
+
+ALL FILES MATCH ALLOWED LIST.
+
+TESTS WEAKENED: NO
+- No existing tests were modified
+- All changes to existing files are additions only
+- No assertions removed, loosened, or skipped
+
+ACCEPTANCE CRITERIA EXERCISED:
+From task packet M41-AC1:
+- "API test with scripted fake Ollama: for a job *ready for sign-off* the sign-off view lists each approved scenario with its result, each check command with its exit status, each changed file with lines added and removed, and a read-only unified diff per file matching `git diff` of the job branch against its base."
+
+Criterion 1: Lists approved scenarios with result
+  EXERCISED: serverr/src/http/jobsSignOffView.test.ts line 157
+  Test assertion: expects scenarios array with name and result from approved scenarios
+  
+Criterion 2: Each check command with exit status  
+  EXERCISED: server/src/http/jobsSignOffView.test.ts lines 158-160
+  Test assertion: expects checks array matches job.checks with check, task, command, exit_status properties
+
+Criterion 3: Each changed file with lines added and removed
+  EXERCISED: server/src/http/jobsSignOffView.test.ts lines 169-170
+  Test assertion: parses git diff --numstat and verifies view.files[].added and view.files[].removed match
+
+Criterion 4: Read-only unified diff per file matching git diff
+  EXERCISED: server/src/http/jobsSignOffView.test.ts line 172
+  Test assertion: compares view.files[].diff with git diff output, ensuring they match exactly
+
+Criterion 5: API route returns 200 for ready_for_sign_off job
+  EXERCISED: server/src/http/jobsSignOffView.test.ts lines 151-152
+  Test assertion: expects GET /v1/jobs/<id>/sign-off status 200 when job is ready_for_sign_off
+
+Criterion 6: API route returns 409 wrong_state for non-ready job
+  EXERCISED: server/src/http/jobsSignOffView.test.ts lines 140-143
+  Test assertion: expects status 409 with error "wrong_state" for early job state
+
+Criterion 7: API route returns 404 job_not_found for unknown id
+  EXERCISED: server/src/http/jobsSignOffView.test.ts lines 144-145
+  Test assertion: expects status 404 with error "job_not_found" for non-existent job id
+
+Criterion 8: View is read-only, project checkout unchanged
+  EXERCISED: server/src/http/jobsSignOffView.test.ts lines 178-179
+  Test assertion: verifies git HEAD and branch are unchanged after getting sign-off view
+
+Criterion 9: No route accepts changes to view
+  EXERCISED: server/src/http/jobsSignOffView.test.ts line 181
+  Test assertion: POST to /v1/jobs/<id>/sign-off does not return 200
+
+Criterion 10: File hash matches git show content
+  EXERCISED: server/src/http/jobsSignOffView.test.ts line 174
+  Test assertion: sha256 of file content at branch tip matches view.files[].sha256
+
+Criterion 11: Branch, base_commit, head_commit in response
+  EXERCISED: server/src/http/jobsSignOffView.test.ts lines 154-156
+  Test assertions: branch is ken-code/<id>, base_commit matches job.worktree.base_commit, head_commit matches git rev-parse
+
+All acceptance criteria are exercised by the test.

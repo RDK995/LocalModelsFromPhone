@@ -20,6 +20,7 @@ import { commitPaths, restoreAfterRejection, runGuard, sha256Of, violationText }
 import { runFinalChecks, runTaskChecks } from "./taskChecks";
 import { PLAN_SCHEMA, validatePlan } from "./taskPlan";
 import { WORKER_ACTION_SCHEMA, applyEdit, parseWorkerAction } from "./workerTurn";
+import { captureSignOff, signOffView } from "./signOff";
 import { createJobWorktree } from "./worktree";
 import { proposalSchema, readStepLibrary, renderFeature, renderPlainText, validateProposal, type Proposal } from "./scenarios";
 
@@ -84,6 +85,7 @@ export class JobService {
       stage: null,
       current_task: null,
       checks: [],
+      sign_off: null,
       model_calls: [],
       events: [{ at, kind: "created" }],
     };
@@ -137,6 +139,14 @@ export class JobService {
     this.store.save(job);
     this.enqueue(job.id, () => this.proposeScenarios(job.id));
     return job;
+  }
+
+  /** The sign-off view, built from the record; null when there is no such job. @throws {JobError} wrong_state (409) */
+  signOff(id: string): ReturnType<typeof signOffView> | null {
+    const job = this.store.load(id);
+    if (!job) return null;
+    if (!job.sign_off) throw new JobError("wrong_state", `The job is ${job.state}; it is not ready for sign-off.`);
+    return signOffView(job);
   }
 
   /** Resolves when everything queued for the job so far has finished (for tests and shutdown). */
@@ -382,6 +392,12 @@ export class JobService {
     });
     if (!final.ok) {
       stuck(final.output);
+      return;
+    }
+    try {
+      job.sign_off = await captureSignOff(job.worktree);
+    } catch (error) {
+      stuck(`Could not record the changes for sign-off: ${error instanceof Error ? error.message : String(error)}`);
       return;
     }
     const doneAt = now();

@@ -83,6 +83,19 @@ export function buildJobRoutes(options: JobsOptions | undefined, projects: { con
       },
     },
     {
+      method: "GET",
+      path: "/v1/jobs/{id}/sign-off",
+      handler: (_req, params) => {
+        try {
+          const view = service.signOff(params.id);
+          return view ? json(view) : notFound();
+        } catch (error) {
+          if (error instanceof JobError) return fail(error.code, error.reason, 409);
+          throw error;
+        }
+      },
+    },
+    {
       method: "POST",
       path: "/v1/jobs/{id}/answers",
       handler: async (req, params) => {

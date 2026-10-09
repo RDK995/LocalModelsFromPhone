@@ -79,6 +79,14 @@ export interface Job {
   current_task: number | null;
   /** Every task check that ran, in order (FR69). */
   checks: CheckRecord[];
+  /** What the job changed, captured when it became ready for sign-off (FR72); null before then. */
+  sign_off: {
+    at: string;
+    base_commit: string;
+    head_commit: string;
+    branch: string;
+    files: Array<{ path: string; added: number; removed: number; sha256: string; diff: string }>;
+  } | null;
   model_calls: JobModelCall[];
   events: JobEvent[];
 }
@@ -109,6 +117,7 @@ export class JobStore {
       job.stage ??= null;
       job.current_task ??= null;
       job.checks ??= [];
+      job.sign_off ??= null;
       return job;
     } catch {
       return null;
