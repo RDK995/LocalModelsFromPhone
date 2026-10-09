@@ -182,6 +182,13 @@ export function buildJobRoutes(
       handler: (_req, params) => decide(() => service.cancel(params.id)),
     },
     {
+      // FR73: stop a running job. It becomes "stopped" at once; its in-flight step is aborted and its worktree
+      // goes back to its last commit (committed tasks kept). 409 wrong_state unless the job is running.
+      method: "POST",
+      path: "/v1/jobs/{id}/stop",
+      handler: (_req, params) => decide(() => service.stop(params.id)),
+    },
+    {
       // FR70: answer a worker's package request. Allow runs the install in the worktree and the task carries
       // on; refuse tells the model. 409 wrong_state unless the job is waiting for a package answer.
       method: "POST",
@@ -269,7 +276,7 @@ export function buildJobRoutes(
       },
     },
     {
-      // FR75: resume an interrupted job from its last commit; 409 wrong_state for any other state.
+      // FR75 / FR73: resume an interrupted or stopped job from its last commit; 409 wrong_state for any other state.
       // FR6: while a chat reply is being written it needs { "confirm": true } (409 confirmation_required).
       method: "POST",
       path: "/v1/jobs/{id}/resume",

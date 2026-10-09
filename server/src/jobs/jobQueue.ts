@@ -17,9 +17,9 @@ export function parseQueueMode(value: string | undefined): QueueMode {
   return value === "start_at_once" || value === "run_on_my_word" ? value : DEFAULT_QUEUE_MODE;
 }
 
-/** A running or interrupted job, or one waiting for a package answer or a task-question answer, holds the queue. */
+/** A running, interrupted or stopped job, or one waiting for a package answer or a task-question answer, holds the queue. */
 const holdsQueue = (j: Job): boolean =>
-  j.state === "running" || j.state === "interrupted" || (j.state === "waiting_for_you" && (j.waiting_for === "package" || j.waiting_for === "task_question"));
+  j.state === "running" || j.state === "interrupted" || j.state === "stopped" || (j.state === "waiting_for_you" && (j.waiting_for === "package" || j.waiting_for === "task_question"));
 
 export class JobScheduler {
   /**
@@ -76,8 +76,8 @@ export class JobScheduler {
   }
 
   /**
-   * Starts the earliest queued job when none is running or interrupted and the mode allows. Returns its
-   * id, or null. An interrupted job (FR75) holds the queue until it is resumed or thrown away; a job
+   * Starts the earliest queued job when none is running, interrupted or stopped and the mode allows. Returns its
+   * id, or null. An interrupted (FR75) or stopped (FR73) job holds the queue until it is resumed or thrown away; a job
    * waiting for the owner's answer to a package request (FR70) or a task question (FR71) holds it until it is answered.
    */
   kick(): string | null {

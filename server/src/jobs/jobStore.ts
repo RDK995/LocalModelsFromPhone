@@ -153,7 +153,7 @@ export interface Job {
     files: Array<{ path: string; added: number; removed: number; sha256: string; diff: string }>;
   } | null;
   /** The owner's sign-off decisions (FR72), oldest first. */
-  decisions: Array<{ kind: "approve" | "send_back" | "throw_away" | "resume"; at: string; note?: string }>;
+  decisions: Array<{ kind: "approve" | "send_back" | "throw_away" | "resume" | "stop"; at: string; note?: string }>;
   /** Dependencies the worker asked for (FR70), oldest first. */
   package_requests: PackageRequest[];
   /** FR71: the latest question about a failing task; null when none was asked. */

@@ -57,3 +57,11 @@ export async function resetJobWorktree(worktreePath: string): Promise<void> {
   await run("git reset --hard", worktreePath, ["git", "reset", "--hard", "HEAD"]);
   await run("git clean", worktreePath, ["git", "clean", "-fd"]);
 }
+
+/**
+ * Takes back the commit a job step made after the job was stopped (FR73): the branch moves back one commit
+ * and the changes stay in the worktree, for the stop's reset to discard.
+ */
+export async function undoLastCommit(worktreePath: string): Promise<void> {
+  await run("git reset --soft", worktreePath, ["git", "reset", "--soft", "HEAD~1"]);
+}

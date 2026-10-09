@@ -26,7 +26,7 @@ import { WORKER_ACTION_SCHEMA, applyEdit, editFormNote, parseWorkerAction } from
 import { canonicalAction, detectLoop, type TurnRecord } from "./loopGuards";
 import { readRange, runCheckAction, runCommandAction, runFileChecks, searchFiles } from "./workerActions";
 import { captureSignOff, signOffView } from "./signOff";
-import { createJobWorktree, deleteJobBranch, removeJobWorktree, resetJobWorktree } from "./worktree";
+import { createJobWorktree, deleteJobBranch, removeJobWorktree, resetJobWorktree, undoLastCommit } from "./worktree";
 import { addToStepLibrary, readServerStepLibrary } from "./stepLibrary";
 import { proposalSchema, readStepLibrary, renderFeature, renderPlainText, validateProposal, type Proposal } from "./scenarios";
 
@@ -159,6 +159,8 @@ export class JobService {
   private readonly packageWaiters = new Map<string, { job: Job; resolve: () => void }>();
   /** FR71: task loops paused on a task question, by job id; answered the same way as `packageWaiters`. */
   private readonly questionWaiters = new Map<string, { job: Job; resolve: (option: string) => void }>();
+  /** FR73: one abort controller per run of a job (made in `startJob`); Stop aborts it. */
+  private readonly runs = new Map<string, AbortController>();
 
   constructor(
     private readonly jobsDir: string,
@@ -217,12 +219,16 @@ export class JobService {
    * cancelled or thrown away meanwhile. A copy that is not "interrupted" may not overwrite a job that is
    * interrupted on disk either: that copy belongs to a step from before a restart (FR75), so the step is
    * stopped by the throw. Throw-away may still save; resume moves the job to "running" in `startJob`.
+   * The same holds for a job the owner stopped (FR73): a step's copy that is not "stopped" may not overwrite it.
    */
   private save(job: Job): void {
     const onDisk = this.store.load(job.id)?.state;
     if (job.state !== "thrown_away" && onDisk === "thrown_away") return;
     if (job.state !== "interrupted" && job.state !== "thrown_away" && onDisk === "interrupted") {
       throw new Error(`job ${job.id} was interrupted by a restart; this step no longer owns it`);
+    }
+    if (job.state !== "stopped" && job.state !== "thrown_away" && onDisk === "stopped") {
+      throw new Error(`job ${job.id} was stopped; this step no longer owns it`);
     }
     this.store.save(job);
   }
@@ -401,8 +407,9 @@ export class JobService {
   async throwAway(id: string, confirm: unknown): Promise<Job | null> {
     const job = this.store.load(id);
     if (!job) return null;
-    const interrupted = job.state === "interrupted";
-    if (!interrupted && ((job.state !== "ready_for_sign_off" && job.state !== "stuck") || !job.worktree)) {
+    // FR75 / FR73: an interrupted or stopped job holds the queue, and may not have a worktree yet.
+    const holding = job.state === "interrupted" || job.state === "stopped";
+    if (!holding && ((job.state !== "ready_for_sign_off" && job.state !== "stuck") || !job.worktree)) {
       throw new JobError("wrong_state", `The job is ${job.state}; it cannot be thrown away.`);
     }
     if (confirm !== true) {
@@ -410,6 +417,8 @@ export class JobService {
     }
     this.claim(job);
     try {
+      // FR73: a stopped job's aborted step and worktree reset finish first.
+      if (job.state === "stopped") await this.idle(job.id);
       const project = this.resolveProject(job.project);
       if (project && job.worktree) {
         await removeJobWorktree(project.folder, job.worktree.path);
@@ -430,26 +439,28 @@ export class JobService {
     } finally {
       this.changing.delete(job.id);
     }
-    // FR75: an interrupted job held the queue; now it proceeds per its mode.
-    if (interrupted) this.scheduler.kick();
+    // FR75 / FR73: an interrupted or stopped job held the queue; now it proceeds per its mode.
+    if (holding) this.scheduler.kick();
     return job;
   }
 
   /**
-   * Resume an interrupted job (FR75): its worktree goes back to its last commit (uncommitted work of the
-   * interrupted task is discarded, committed tasks are kept) and it runs again at once, ahead of queued
-   * jobs, from where it stopped: the interrupted task, or the stage it was in before tasks began.
+   * Resume an interrupted (FR75) or stopped (FR73) job: its worktree goes back to its last commit (uncommitted
+   * work of the interrupted task is discarded, committed tasks are kept) and it runs again at once, ahead of
+   * queued jobs, from where it stopped: the interrupted task, or the stage it was in before tasks began.
    * @throws {JobError} wrong_state (409); null when there is no such job
    */
   async resume(id: string, confirm?: unknown): Promise<Job | null> {
     const job = this.store.load(id);
     if (!job) return null;
-    if (job.state !== "interrupted") {
-      throw new JobError("wrong_state", `The job is ${job.state}; only an interrupted job can be resumed.`);
+    if (job.state !== "interrupted" && job.state !== "stopped") {
+      throw new JobError("wrong_state", `The job is ${job.state}; only an interrupted or stopped job can be resumed.`);
     }
     this.confirmPastReply(confirm);
     this.claim(job);
     try {
+      // FR73: a stopped job's aborted step and worktree reset finish first.
+      if (job.state === "stopped") await this.idle(job.id);
       if (job.worktree) await resetJobWorktree(job.worktree.path);
       const at = now();
       job.decisions.push({ kind: "resume", at });
@@ -459,6 +470,56 @@ export class JobService {
       this.changing.delete(job.id);
     }
     return this.store.load(id);
+  }
+
+  /**
+   * Stop a running job (FR73): it becomes "stopped" at once (stage and current task kept) and its in-flight
+   * step is aborted: its model call ends, and its next save, or a commit it was about to make, throws. Once
+   * that step has settled (it is next on the job's chain) the worktree goes back to its last commit, so
+   * the current task's uncommitted work is discarded and committed tasks are kept. Resume and throw-away
+   * wait for that reset. A stopped job holds the queue until it is resumed or thrown away.
+   * @throws {JobError} wrong_state (409); null when there is no such job
+   */
+  stop(id: string): Job | null {
+    const job = this.store.load(id);
+    if (!job) return null;
+    if (job.state !== "running") {
+      throw new JobError("wrong_state", `The job is ${job.state}; only a running job can be stopped.`);
+    }
+    const at = now();
+    job.state = "stopped";
+    job.waiting_for = null;
+    job.updated_at = at;
+    job.decisions.push({ kind: "stop", at });
+    job.events.push({
+      at,
+      kind: "stopped",
+      detail: job.worktree ? `stopped by the owner; the worktree goes back to its last commit (${job.stage ?? "start"})` : `stopped by the owner (${job.stage ?? "start"})`,
+    });
+    this.save(job);
+    this.runs.get(id)?.abort();
+    const worktree = job.worktree?.path;
+    if (worktree) this.enqueue(id, () => resetJobWorktree(worktree));
+    return job;
+  }
+
+  /** FR73: true when the job's current run was stopped. */
+  private stopped(id: string): boolean {
+    return this.runs.get(id)?.signal.aborted ?? false;
+  }
+
+  /**
+   * A step's git commit, unless the job was stopped (FR73): refused before it starts, and taken back when
+   * Stop came while it ran (the stop's reset then discards the changes). Throws in both cases, which ends the step.
+   */
+  private async commitUnlessStopped(id: string, worktree: string, paths: string[], message: string): Promise<string> {
+    if (this.stopped(id)) throw new Error(`job ${id} was stopped; nothing is committed`);
+    const sha = await commitPaths(worktree, paths, message);
+    if (this.stopped(id)) {
+      await undoLastCommit(worktree);
+      throw new Error(`job ${id} was stopped; its commit was taken back`);
+    }
+    return sha;
   }
 
   private claim(job: Job): void {
@@ -614,7 +675,9 @@ export class JobService {
     job.state = "running";
     job.waiting_for = null;
     job.updated_at = now();
-    // Not `save`: this is the one write that may move an interrupted job (on disk) back to "running".
+    // FR73: this run's abort controller, for Stop.
+    this.runs.set(job.id, new AbortController());
+    // Not `save`: this is the one write that may move an interrupted or stopped job (on disk) back to "running".
     this.store.save(job);
     this.enqueue(job.id, async () => {
       let failure: string | null = null;
@@ -732,7 +795,7 @@ export class JobService {
       let detail: string | undefined;
       let files: StepFile[] | null = null;
       try {
-        const content = await this.chat(stepDefinitionsRequest(job, language, worktree, featurePath, previous));
+        const content = await this.chat(stepDefinitionsRequest(job, language, worktree, featurePath, previous), this.signalFor(id));
         let parsed: unknown;
         try {
           parsed = JSON.parse(content);
@@ -797,7 +860,7 @@ export class JobService {
         job.frozen_checks = hashChecks(worktree, language, at);
         try {
           // Commit the frozen checks first so each later task commit holds only that task's work.
-          job.frozen_checks.commit = await commitPaths(worktree, job.frozen_checks.files.map((f) => f.path), "ken-code: checks frozen");
+          job.frozen_checks.commit = await this.commitUnlessStopped(id, worktree, job.frozen_checks.files.map((f) => f.path), "ken-code: checks frozen");
         } catch (error) {
           stuck(job, `Could not commit the frozen checks: ${error instanceof Error ? error.message : String(error)}`);
           return;
@@ -926,7 +989,7 @@ export class JobService {
       let detail: string | undefined;
       let accepted: { tasks: import("./taskPlan").PlannedTask[] } | null = null;
       try {
-        const content = await this.chatLogged(request, "plan", attempt);
+        const content = await this.chatLogged(request, "plan", attempt, this.signalFor(job.id));
         const checked = validatePlan(content, { approvedScenarioNames: names, worktreePath: worktree });
         if (checked.ok) {
           accepted = checked.plan;
@@ -1099,7 +1162,7 @@ export class JobService {
       let detail: string | undefined;
       let into: PlannedTask[] | null = null;
       try {
-        const content = await this.chatLogged(request, "plan", attempt);
+        const content = await this.chatLogged(request, "plan", attempt, this.signalFor(job.id));
         const checked = validatePlan(content, { approvedScenarioNames: task.scenarios, worktreePath: worktree });
         reasons = checked.ok ? [] : checked.reasons;
         if (checked.ok) {
@@ -1156,7 +1219,7 @@ export class JobService {
       let outcome: "ok" | "invalid" | "error" = "error";
       let detail: string | undefined;
       try {
-        const content = await this.chat(request);
+        const content = await this.chat(request, this.signalFor(job.id));
         let parsed: { question?: unknown; options?: unknown } | null = null;
         try {
           parsed = JSON.parse(content);
@@ -1284,7 +1347,7 @@ export class JobService {
       let isError = false;
       let callMs: number | undefined;
       try {
-        content = await this.chatLogged(request, "worker", turn);
+        content = await this.chatLogged(request, "worker", turn, this.signalFor(job.id));
         callMs = Date.now() - startedAt;
         const parsed = parseWorkerAction(content);
         if (!("error" in parsed)) action = canonicalAction(parsed.action);
@@ -1511,7 +1574,7 @@ export class JobService {
         this.save(job);
         return { ok: false, output };
       }
-      const sha = await commitPaths(worktree, result.changed, `ken-code: task ${taskIndex + 1}: ${task.goal}`);
+      const sha = await this.commitUnlessStopped(job.id, worktree, result.changed, `ken-code: task ${taskIndex + 1}: ${task.goal}`);
       for (const p of ff.newTests) {
         const entry = { path: p, sha256: sha256Of(join(worktree, p)) };
         job.protected_tests = [...(job.protected_tests ?? []).filter((t) => t.path !== p), entry];
@@ -1752,21 +1815,59 @@ export class JobService {
     }
   }
 
+  /** FR73: the abort signal of the job's current run, if it has one. */
+  private signalFor(id: string): AbortSignal | undefined {
+    return this.runs.get(id)?.signal;
+  }
+
+  /**
+   * The model's reply chunks, up to and including the one marked done. With a signal (FR73) the request is
+   * sent with it and the wait for each chunk also ends, with an error, as soon as the signal aborts, even
+   * when the client does not honour the signal.
+   */
+  private async *replyChunks(request: OllamaChatRequest, signal?: AbortSignal): AsyncGenerator<OllamaChatResponse> {
+    if (!signal) {
+      for await (const chunk of this.ollama.chat(request)) {
+        yield chunk;
+        if (chunk.done) return;
+      }
+      return;
+    }
+    const stoppedError = () => new Error("The job was stopped.");
+    if (signal.aborted) throw stoppedError();
+    let onAbort = () => {};
+    const aborted = new Promise<never>((_, reject) => {
+      onAbort = () => reject(stoppedError());
+      signal.addEventListener("abort", onAbort, { once: true });
+    });
+    aborted.catch(() => {});
+    const stream = this.ollama.chat(request, signal);
+    try {
+      for (;;) {
+        const next = await Promise.race([stream.next(), aborted]);
+        if (next.done) return;
+        yield next.value;
+        if (next.value.done) return;
+      }
+    } finally {
+      signal.removeEventListener("abort", onAbort);
+      // Not awaited: an aborted call may still be waiting for its next chunk.
+      stream.return(undefined).catch(() => {});
+    }
+  }
+
   /** `chat` that also writes the FR41 log line for the request. */
-  private async chatLogged(request: OllamaChatRequest, step: JobCallLog["step"], attempt: number): Promise<string> {
+  private async chatLogged(request: OllamaChatRequest, step: JobCallLog["step"], attempt: number, signal?: AbortSignal): Promise<string> {
     const startedAt = Date.now();
     let content = "";
     let thinkingChars = 0;
     let last: Partial<OllamaChatResponse> | undefined;
     let outcome: JobCallLog["outcome"] = "error";
     try {
-      for await (const chunk of this.ollama.chat(request)) {
+      for await (const chunk of this.replyChunks(request, signal)) {
         if (chunk.message?.content) content += chunk.message.content;
         if (chunk.message?.thinking) thinkingChars += chunk.message.thinking.length;
-        if (chunk.done) {
-          last = chunk;
-          break;
-        }
+        if (chunk.done) last = chunk;
       }
       outcome = "ok";
       return content;
@@ -1787,11 +1888,10 @@ export class JobService {
     }
   }
 
-  private async chat(request: OllamaChatRequest): Promise<string> {
+  private async chat(request: OllamaChatRequest, signal?: AbortSignal): Promise<string> {
     let content = "";
-    for await (const chunk of this.ollama.chat(request)) {
+    for await (const chunk of this.replyChunks(request, signal)) {
       if (chunk.message?.content) content += chunk.message.content;
-      if (chunk.done) break;
     }
     return content;
   }
