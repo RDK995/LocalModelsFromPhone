@@ -914,6 +914,8 @@ C4, C7, C16 (C16 per D-M36-1, agreed by the owner 2026-10-08; it owns the job li
 
 ### Evidence
 
+- T1 — five checked actions, path rules, wall-clock cap. Mid (sonnet), attempt 3, PASS — routed Mid: ORDINARY_IMPLEMENTATION. Commit 5ddc132. Verifier: `cd server && bun test src/http/jobsWorkerActions.test.ts src/jobs/workerActions.test.ts && bun test src/http/jobs && bun run typecheck` exit 0 (20 pass; 108 pass; tsc 0); full `bun test` 788 pass 0 fail. Artifacts: .harness/evidence/M43-T1-worker.log, .harness/evidence/M43-T1-verifier.log. Packet amended after the attempt to allow server/src/http/jobRoutes.ts (JobsOptions lives there; listing only server.ts was a packet error). Covers M43-AC1 (API: each action, nine rejection cases with reason in next request and model_calls "invalid") and the cap half of M43-AC3 (API: turn cap, injected-clock wall cap).
+
 ### Validation
 
 ### Review
@@ -929,6 +931,7 @@ C4, C7, C16 (C16 per D-M36-1, agreed by the owner 2026-10-08; it owns the job li
 - Shape/size check 2026-10-09 (implementation pickup): 4 criteria (run it); real entry point the job HTTP routes driven by API tests with a scripted fake Ollama; operational-complexity signals: none (worker-turn action dispatch, applier reuse, guards inside C16; no concurrency/lifecycle change, no live proof, under 8 production files, 3 worker tasks, one outcome).
 - Archived M41 detail to .harness/archive/M41.md at phase open (milestones.md 1351 -> 1284 lines; archive 78 lines = 79 moved minus trailing blank, 12 left in place). File stays above 400 lines: the remaining bulk is unstarted TODO milestones, which are not archivable; M42 is protected as most recently settled.
 - Handoff 2026-10-09 (implementation phase, turn budget): baseline recorded and branch m43-worker-actions-loop-guards opened; baseline broad validation green (server bun test 768 pass exit 0, server typecheck exit 0; mobile not run at baseline). Packets written for T1-T3 (.harness/tasks/M43-T1..T3.md), all routed Mid (ORDINARY_IMPLEMENTATION); none dispatched. Next: route M43-T1, verify, commit; then T2, then T3 (sequential: all touch workerTurn/jobs.ts). Harness-chosen values recorded in packets: SHORT_FILE_LINES=100 (no Decision fixes it), loop-guard semantics (consecutive counts; alternation = last 6 turns A,B,A,B,A,B), per-file lint_file/typecheck_file commands.
+- M43-T1 verifier: the API test "a check on a task with no scenarios rejects the scenarios check" (server/src/http/jobsWorkerActions.test.ts ~186-194) asserts only inside `if (workerRequests().length > 1)`, so the rejection path may go unexercised; strengthen with a unit test of the check handler (outside AC wording; not blocking).
 
 ## M44 — A job runs only approved commands, and adding a package waits for the owner
 
