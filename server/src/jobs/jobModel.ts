@@ -5,6 +5,8 @@ export const JOB_NUM_CTX = 32768;
 export const JOB_NUM_PREDICT = 4096;
 /** FR62(c), as recorded in requirements.md Decisions: per task at most 12 turns. */
 export const MAX_TASK_TURNS = 12;
+/** FR62(c), as recorded in requirements.md Decisions: per task at most 8 minutes wall clock. */
+export const MAX_TASK_WALL_MS = 8 * 60 * 1000;
 
 /** FR41: one job model request (one attempt of one step). Same fields as deep research's log line. */
 export interface JobCallLog {

@@ -8,7 +8,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "fs";
 import { dirname, join } from "path";
 import type { OllamaChatClient } from "../generations/manager";
 import type { OllamaChatRequest, OllamaChatResponse } from "../ollama/client";
-import { JOB_MODEL, JOB_NUM_CTX, JOB_NUM_PREDICT, MAX_TASK_TURNS, logJobCall, type JobCallLog } from "./jobModel";
+import { JOB_MODEL, JOB_NUM_CTX, JOB_NUM_PREDICT, MAX_TASK_TURNS, MAX_TASK_WALL_MS, logJobCall, type JobCallLog } from "./jobModel";
 import { QUESTIONS_SCHEMA, validateQuestions, type Question } from "./jobQuestions";
 import { DEFAULT_WORKTREES_DIR, JobStore, type Job, type JobAnswer } from "./jobStore";
 import { DEFAULT_QUEUE_MODE, JobScheduler, type QueueMode } from "./jobQueue";
@@ -21,6 +21,7 @@ import { commitPaths, restoreAfterRejection, runGuard, sha256Of, violationText }
 import { runFinalChecks, runTaskChecks } from "./taskChecks";
 import { PLAN_SCHEMA, validatePlan } from "./taskPlan";
 import { WORKER_ACTION_SCHEMA, applyEdit, parseWorkerAction } from "./workerTurn";
+import { readRange, runCheckAction, searchFiles } from "./workerActions";
 import { captureSignOff, signOffView } from "./signOff";
 import { createJobWorktree, deleteJobBranch, removeJobWorktree, resetJobWorktree } from "./worktree";
 import { addToStepLibrary, readServerStepLibrary } from "./stepLibrary";
@@ -38,6 +39,13 @@ export const MAX_PLAN_ATTEMPTS = 2;
 export const MAX_SEND_BACKS = 2;
 const MAX_PLAN_FILES_LISTED = 200;
 const MAX_FILE_CHARS = 8000;
+
+/** Per-task limits (FR62(c)); the defaults are the Decisions values, tests may shrink them or supply a clock (ms). */
+export interface TaskLimits {
+  taskTurnCap?: number;
+  taskWallMs?: number;
+  clock?: () => number;
+}
 
 export type ProjectResolver = (name: string) => { folder: string; language: string; commands?: ProjectCommands } | null;
 
@@ -69,7 +77,8 @@ export class JobService {
     /** FR41: receives one line per plan or worker model request; defaults to `logJobCall`. */
     private readonly log: (line: JobCallLog) => void = logJobCall,
     /** FR62(a): when queued jobs start. */
-    queueMode: QueueMode = DEFAULT_QUEUE_MODE
+    queueMode: QueueMode = DEFAULT_QUEUE_MODE,
+    private readonly limits: TaskLimits = {}
   ) {
     this.store = new JobStore(jobsDir);
     this.scheduler = new JobScheduler(this.store, queueMode, (job) => this.startJob(job));
@@ -774,17 +783,28 @@ export class JobService {
       {
         role: "system",
         content:
-          "You change code in a project, one action per turn. Reply with JSON only: " +
+          "You change code in a project, one action per turn. Reply with JSON only, exactly one action: " +
+          '{"action":"read","path","start_line","end_line"} shows those lines of a file; ' +
+          '{"action":"search","query","path"?} finds a text in the project (or only in `path`); ' +
           '{"action":"edit","path","search","replace"} replaces the text `search` (which must appear exactly once) in one of the task\'s files ' +
-          "with `replace`; an empty `search` writes the whole file with `replace`. " +
-          '{"action":"finish","summary"} says the task is done; the checks decide whether it is.',
+          "with `replace`; an empty `search` writes the whole file with `replace`; " +
+          '{"action":"check","check":"lint"|"typecheck"|"unit"|"scenarios"} runs that one check and shows the result; ' +
+          '{"action":"finish","summary"} says the task is done; the checks decide whether it is. Paths are relative to the project folder.',
       },
       {
         role: "user",
         content: `Goal: ${task.goal}\nUnit tests: ${task.unit_test_command}\nScenarios: ${task.scenarios.join("; ")}\nFiles you may change: ${task.files.join(", ")}\n\n${contents.join("\n\n")}`,
       },
     ];
-    for (let turn = 1; turn <= MAX_TASK_TURNS; turn++) {
+    const turnCap = this.limits.taskTurnCap ?? MAX_TASK_TURNS;
+    const wallMs = this.limits.taskWallMs ?? MAX_TASK_WALL_MS;
+    const clock = this.limits.clock ?? Date.now;
+    const attemptStart = clock();
+    for (let turn = 1; turn <= turnCap; turn++) {
+      if (clock() - attemptStart >= wallMs) {
+        stuck(`${label} reached its ${wallMs === MAX_TASK_WALL_MS ? "8" : String(wallMs / 60000)} minute time limit.`);
+        return false;
+      }
       const request: OllamaChatRequest = {
         model: JOB_MODEL,
         messages: [...messages],
@@ -808,6 +828,20 @@ export class JobService {
           feedback = parsed.error;
         } else if (parsed.action.action === "edit") {
           const result = applyEdit(worktree, task.files, parsed.action);
+          outcome = result.ok ? "ok" : "invalid";
+          if (!result.ok) detail = result.text;
+          feedback = result.text;
+        } else if (parsed.action.action === "read" || parsed.action.action === "search") {
+          const result = parsed.action.action === "read" ? readRange(worktree, parsed.action) : searchFiles(worktree, parsed.action);
+          outcome = result.ok ? "ok" : "invalid";
+          if (!result.ok) detail = result.text;
+          feedback = result.text;
+        } else if (parsed.action.action === "check") {
+          const project = this.resolveProject(job.project);
+          const commands = project?.commands ?? (project?.language === "python" ? PYTHON_COMMANDS : project ? TYPESCRIPT_COMMANDS : null);
+          const result = commands
+            ? await runCheckAction(worktree, commands, task, parsed.action.check)
+            : { ok: false, text: `Project "${job.project}" can no longer be found, so the check cannot run.` };
           outcome = result.ok ? "ok" : "invalid";
           if (!result.ok) detail = result.text;
           feedback = result.text;
@@ -847,7 +881,7 @@ export class JobService {
       this.save(job);
       messages.push({ role: "user", content: feedback });
     }
-    stuck(`${label} did not pass its checks within ${MAX_TASK_TURNS} turns.`);
+    stuck(`${label} did not pass its checks within ${turnCap} turns.`);
     return false;
   }
 

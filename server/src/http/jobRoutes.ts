@@ -2,7 +2,7 @@
  * FR65 job routes (component C4 surface for the C16 jobs). Kept apart from buildRoutes.
  */
 
-import { JobError, JobService } from "../jobs/jobs";
+import { JobError, JobService, type TaskLimits } from "../jobs/jobs";
 import type { QueueMode } from "../jobs/jobQueue";
 import type { Job } from "../jobs/jobStore";
 import { listProjects, readProjectsConfig } from "../jobs/projects";
@@ -16,6 +16,8 @@ export interface JobsOptions {
   worktreesDir?: string;
   /** FR62(a) queue mode; defaults to DEFAULT_QUEUE_MODE ("start_at_once", the owner's decision). */
   queueMode?: QueueMode;
+  /** FR62(c) per-task caps and clock; defaults are the Decisions values (tests shrink them). */
+  taskLimits?: TaskLimits;
 }
 
 function json(data: unknown, status = 200): Response {
@@ -33,7 +35,7 @@ export function buildJobRoutes(options: JobsOptions | undefined, projects: { con
     } catch {
       return null;
     }
-  }, options.worktreesDir, undefined, options.queueMode);
+  }, options.worktreesDir, undefined, options.queueMode, options.taskLimits);
   const decide = (run: () => Job | null): Response => {
     try {
       const job = run();
