@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M45",
+  "current_milestone": "M46",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -20444,10 +20444,10 @@
         "FR73"
       ],
       "traces": "AC48 (chat, web, deep research and model loads refused while a job runs; Stop keeps committed tasks)",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "aa6dd071fdf72896462c9a7e33c1c2f3e5a7d228 on m46-chat-waits-stop-keeps-work",
       "as_built": null,
       "criteria": [
         {
@@ -20475,18 +20475,74 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "chat, web, deep research and model load/unload refused while a job is running",
+          "packet": ".harness/tasks/M46-T1.md",
+          "criteria": [
+            "M46-AC1"
+          ],
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "route-level gate with a stated same-tick re-check following the existing isBusy() pattern"
+          },
+          "status": "PENDING",
+          "attempts": [],
+          "notes": ""
+        },
+        {
+          "id": "T2",
+          "title": "starting/resuming a job loads the job model through the model manager (FR3, FR6 warning)",
+          "packet": ".harness/tasks/M46-T2.md",
+          "criteria": [
+            "M46-AC3"
+          ],
+          "routing": {
+            "tier": "Top",
+            "model": "opus",
+            "reason_code": "DIFFICULT_CONCURRENCY",
+            "detail": "job and C5/C6 share the one-model, one-activity rule; async background load; FR6 confirmation race"
+          },
+          "status": "PENDING",
+          "attempts": [],
+          "notes": ""
+        },
+        {
+          "id": "T3",
+          "title": "Stop keeps committed tasks; stopped job resumes or is thrown away",
+          "packet": ".harness/tasks/M46-T3.md",
+          "criteria": [
+            "M46-AC2",
+            "M46-AC1"
+          ],
+          "routing": {
+            "tier": "Top",
+            "model": "opus",
+            "reason_code": "DIFFICULT_CONCURRENCY",
+            "detail": "aborting an in-flight background pipeline and resetting its worktree without racing the step that owns it"
+          },
+          "status": "PENDING",
+          "attempts": [],
+          "notes": ""
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
-      "follow_ups": [],
+      "follow_ups": [
+        "Archiving 2026-10-09 (M46 pickup): M44b moved to .harness/archive/M44b.md (milestones.md 1254 -> 1212 lines; archive 53 lines + 1 trailing blank = 54 moved; 1254-54+12 kept = 1212). Still over 400: the rest is archived stubs and TODO milestones M46-M52; nothing else is archivable (M45 is the protected most-recently-settled)."
+      ],
       "complexity_signals": [
         "CONCURRENCY_LIFECYCLE"
       ],
       "ordering_decision": "Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and current_milestone was null, so the new milestones run in order M34 ... M52. FR62 says the timing study comes first and nothing else in FR63-FR77 is built until the owner's (a)-(c) choices are recorded, so M34-M35 are the study and every later milestone is gated on M35. After the gate, ordered by integration risk: projects and both starter kits first (M36-M37; the Python toolchain is not installed and cucumber-js under Bun is unchecked), then the server job pipeline as a walking skeleton through the API with a scripted fake Ollama (questions/scenarios M38, red gate M39, tasks to ready for sign-off M40, sign-off and record M41), then deepening it (queue and restarts M42, worker guards M43, allow-list and packages M44, failing tasks M45, chat waits M46, pinned model M47), then the phone screens (M48-M50), then the live Mac run (M51) and the live iPhone proof (M52), which need everything before them.",
       "plan": null,
       "planning_notes": [
-        "Shape/size check 2026-10-07 (generation): 4 criteria; real entry point the existing chat/model routes and the job routes. One signal CONCURRENCY_LIFECYCLE, seam check in the outcome. Touches the existing C5/C6 busy rules (M2c, M19): route as DIFFICULT_CONCURRENCY at pickup."
+        "Shape/size check 2026-10-07 (generation): 4 criteria; real entry point the existing chat/model routes and the job routes. One signal CONCURRENCY_LIFECYCLE, seam check in the outcome. Touches the existing C5/C6 busy rules (M2c, M19): route as DIFFICULT_CONCURRENCY at pickup.",
+        "Pickup check 2026-10-09: 4 criteria (run it); shape OK - AC1-AC3 are API tests through POST /v1/chat, /v1/models/load|unload and /v1/jobs routes; one signal CONCURRENCY_LIFECYCLE with its seam check already recorded (pinned model / Ollama version split to M47) - no split. Architecture field predates D-M36-1: the job component is C16 (owner-agreed 2026-10-08). Design choices made at pickup (not dictated by FR73, recorded for review): refusal code job_running (409); a stopped job holds the queue like an interrupted one; FR6 confirmation (reasons [reply_in_progress]) on job routes that put a job into running at once; job-model loading happens before each running-stage model call, clarifying/proposal calls unchanged."
       ]
     },
     "M47": {

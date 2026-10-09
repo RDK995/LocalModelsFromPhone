@@ -865,49 +865,7 @@ Second part of the M44 split (see M44a). Gated on FR62: not started until M35 is
 
 Owns: FR70. Traces to: AC47 (dependency request pauses the job, allow and refuse paths), FR70 (dependency requests).
 
-### Architecture
-
-C4, C7, C16 (C16 per D-M36-1, agreed by the owner 2026-10-08; it owns the job lifecycle)
-
-### As-Built
-
-.harness/as-built/M44b.md — RECORDED - 9 of 9 files attributed; components C4, C16 (C7 claimed but not observed); 4 edges (C4→C16 package allow/refuse routes; C16→external npm/PyPI via spawned install; 2 pre-existing type-only C16 imports of C6, C7); 1 claim mismatch (C7 claimed but no server/src/ollama file changed and no M44b file calls it at runtime)
-
-### Acceptance Criteria
-
-- [x] **M44b-AC1**: API tests: a request to add a dependency makes the job *waiting for you* with the package, version, registry and reason shown in the job view; allow runs the install (npm via the project's package manager, or PyPI via uv) in the worktree and resumes; refuse tells the model, which continues without it or the task fails into FR71.
-
-### Baseline
-
-b9a64cf56c6247ba903060cf4772657b4d42a9ae on m44b-package-requests
-
-### Evidence
-
-- T1 install runner: Mid (sonnet) attempt 3, PASS; verifier re-ran `cd server && bun test src/jobs/packageInstall.test.ts && bun run typecheck` exit 0, 13 pass (.harness/evidence/M44b-T1-verifier.log).
-- T2 pause/allow/refuse lifecycle: Top (opus) attempt 4, PASS; verifier re-ran the full packet command, all steps exit 0: jobsPackages 8 pass, server 909 pass 0 fail, mobile 850 pass 0 fail, both typechecks clean (.harness/evidence/M44b-T2-verifier.log). An earlier verifier dispatched before the worker returned saw a clean tree; void, not an attempt.
-- M44b-AC1: server/src/http/jobsPackages.test.ts (8 API tests covering pause with package/version/registry/reason shown, queue held, npm allow via bun add --exact in the worktree with package.json+bun.lock committed, pypi allow via uv add, refuse continues and commits without manifest, refuse then stuck, invalid request not paused, manifest without allow rejected, 409/404, restart).
-
-### Validation
-
-- Milestone validation: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` - exit 0 at 7f614a8 content (server 909 pass 0 fail, mobile 850 pass 0 fail).
-
-### Review
-
-Cycle 1: PASS — review tier Top (opus, DIFFICULT_CONCURRENCY), full milestone b9a64cf56c6247ba903060cf4772657b4d42a9ae..724013c; M44b-AC1 PASS; 0 BLOCKER, 0 IMPORTANT, 1 OPTIONAL (Decision 7 negative paths untested: a non-zero allowed install must keep manifest files rejected, and the allowance must not carry into a later task — already in Follow-ups); reviewer validation exit 0 (server 909 pass, mobile 850 pass, both typechecks clean) — .harness/evidence/M44b-review.log; no report written
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Decision 7 negative cases (an allowed install that exits non-zero keeps manifest files rejected; the allowance does not carry into a later task) are implemented in jobs.ts but have no test; the restart case is asserted inside the refuse test, not on its own (verifier coverage note).
-- CheckName in taskChecks.ts does not include "package_install"; jobStore.ts widens it as JobCheck instead. Folding it into CheckName would be tidier.
-- A job waiting for a package cannot be thrown away or stopped (existing state rules unchanged); its in-memory waiter would never resolve if a later milestone adds that transition (M46 Stop should release it).
-- Restart while waiting for a package makes the job interrupted (request marked unanswered) rather than keeping it waiting, because the paused task loop lives in memory; resume restarts the task from its last commit (FR75). Material: no.
-- Worker saw one afterEach hook timeout in src/http/jobsChecks.test.ts (unchanged file) on one full run; not reproduced by the verifier.
-- milestones.md is still over 400 lines after archiving M43: the rest is TODO milestones M45-M52 and M44a (most recently settled), which may not be archived.
-- Second part of the M44 split 2026-10-09. One signal CONCURRENCY_LIFECYCLE; seam check in outcome - not split further. Recon: Job.waiting_for is 'answers' | 'approval' | null (server/src/jobs/jobStore.ts); startup recovery (JobService.recover) only turns 'running' into 'interrupted', so a job paused for a package must be handled there too. An approved install changes the manifest and lockfile, which are not task files, so the file guard (taskGuards.ts via guardAndCommit) must allow exactly those for the approved package.
+Detail: `.harness/archive/M44b.md`
 
 ## M45 — A task that keeps failing climbs a fixed ladder and then leaves the job stuck with its work kept
 
@@ -977,7 +935,7 @@ Cycle-1 review tier: Top (opus, CROSS_CUTTING — T1 was an Opus-routed cross-cu
 
 ## M46 — While a job runs, chat and model changes wait, and Stop keeps the work already committed
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1000,7 +958,11 @@ C4, C5, C6; new job/project component pending owner agreement (see Follow-ups)
 
 ### Baseline
 
+aa6dd071fdf72896462c9a7e33c1c2f3e5a7d228 on m46-chat-waits-stop-keeps-work
+
 ### Evidence
+
+Tasks (packets under .harness/tasks/): T1 job_running gate on chat/model routes (Mid, ORDINARY_IMPLEMENTATION); T2 job model loaded through the model manager with FR6 confirmation (Top, DIFFICULT_CONCURRENCY); T3 Stop / resume / throw away a stopped job (Top, DIFFICULT_CONCURRENCY).
 
 ### Validation
 
@@ -1014,6 +976,8 @@ C4, C5, C6; new job/project component pending owner agreement (see Follow-ups)
 
 - Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and current_milestone was null, so the new milestones run in order M34 ... M52. FR62 says the timing study comes first and nothing else in FR63-FR77 is built until the owner's (a)-(c) choices are recorded, so M34-M35 are the study and every later milestone is gated on M35. After the gate, ordered by integration risk: projects and both starter kits first (M36-M37; the Python toolchain is not installed and cucumber-js under Bun is unchecked), then the server job pipeline as a walking skeleton through the API with a scripted fake Ollama (questions/scenarios M38, red gate M39, tasks to ready for sign-off M40, sign-off and record M41), then deepening it (queue and restarts M42, worker guards M43, allow-list and packages M44, failing tasks M45, chat waits M46, pinned model M47), then the phone screens (M48-M50), then the live Mac run (M51) and the live iPhone proof (M52), which need everything before them.
 - Planning note: Shape/size check 2026-10-07 (generation): 4 criteria; real entry point the existing chat/model routes and the job routes. One signal CONCURRENCY_LIFECYCLE, seam check in the outcome. Touches the existing C5/C6 busy rules (M2c, M19): route as DIFFICULT_CONCURRENCY at pickup.
+- Pickup check 2026-10-09: 4 criteria (run it); shape OK (AC1-AC3 through POST /v1/chat, /v1/models/load|unload and /v1/jobs routes); one signal CONCURRENCY_LIFECYCLE, seam already recorded (M47) - no split. Architecture field predates D-M36-1: the job component is C16. Pickup design choices (not dictated by FR73): refusal code job_running (409); a stopped job holds the queue like an interrupted one; FR6 confirmation (reasons [reply_in_progress]) on job routes that put a job into running at once; job-model loading before each running-stage model call, clarifying/proposal calls unchanged.
+- Archiving 2026-10-09 (M46 pickup): M44b moved to .harness/archive/M44b.md (milestones.md 1254 -> 1212 lines; 54 moved, 12 kept). Still over 400: archived stubs and TODO milestones M46-M52; nothing else archivable (M45 protected).
 
 ## M47 — Every job uses the one pinned job model, and a changed Ollama version is checked before jobs run
 
