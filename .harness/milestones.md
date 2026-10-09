@@ -911,7 +911,7 @@ Cycle 1: PASS — review tier Top (opus, DIFFICULT_CONCURRENCY), full milestone 
 
 ## M45 — A task that keeps failing climbs a fixed ladder and then leaves the job stuck with its work kept
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -925,12 +925,14 @@ C4, C7; new job/project component pending owner agreement (see Follow-ups)
 
 ### As-Built
 
+.harness/as-built/M45.md — RECORDED — 16 of 16 files attributed; components C4, C16; 4 edges; 2 claim mismatches (C7 claimed but no server/src/ollama file changed — only an edge target from C16; claimed 'new job/project component' is C16, owner-agreed under D-M36-1 but absent from architecture.md ## Components, and no project files changed)
+
 ### Acceptance Criteria
 
-- [ ] **M45-AC1**: API tests with a scripted fake Ollama: a task that keeps failing goes, in this order, through a retry carrying the real failure output, a retry with thinking on, one planner split into smaller tasks, and a multiple-choice question to the owner (the job *waiting for you*, answered through the API).
-- [ ] **M45-AC2**: API tests: reaching the task attempt cap, the job time budget (both from M35's Decisions), or the same scenario failing across tasks makes the job *stuck*; the stuck view shows the failing check, its trimmed output and the steps tried; branch, commits and worktree are kept.
-- [ ] **M45-AC3**: API tests: from *stuck*, send back with a note starts one more round and counts toward FR72's limit of 2; throw away (confirmed) deletes worktree and branch.
-- [ ] **M45-AC4**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
+- [x] **M45-AC1**: API tests with a scripted fake Ollama: a task that keeps failing goes, in this order, through a retry carrying the real failure output, a retry with thinking on, one planner split into smaller tasks, and a multiple-choice question to the owner (the job *waiting for you*, answered through the API).
+- [x] **M45-AC2**: API tests: reaching the task attempt cap, the job time budget (both from M35's Decisions), or the same scenario failing across tasks makes the job *stuck*; the stuck view shows the failing check, its trimmed output and the steps tried; branch, commits and worktree are kept.
+- [x] **M45-AC3**: API tests: from *stuck*, send back with a note starts one more round and counts toward FR72's limit of 2; throw away (confirmed) deletes worktree and branch.
+- [x] **M45-AC4**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
 
 ### Baseline
 
@@ -956,6 +958,9 @@ Corrections (each verifier-confirmed, committed):
 Cycle-1 validation: .harness/evidence/M45-C1-verifier.log — server 920/0, mobile 850/0, both typechecks exit 0
 Correction diff: git diff 72feec2cd95316aff3c774a382a78f604b541098 HEAD
 Files changed by corrections: server/src/jobs/jobs.ts (sendBack only); server/src/http/jobsStuckExits.test.ts (plus .harness records). No file outside the findings' scope: both are named by F1.
+
+Cycle 2: PASS — review tier Mid (sonnet, review floor; the only correction M45-C1 was Cheap), correction diff 72feec2cd95316aff3c774a382a78f604b541098..639bd80; M45-AC1..AC4 all PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; F1 confirmed resolved; reviewer validation exit 0 (server 920 pass, mobile 850 pass, both typechecks clean) — .harness/evidence/M45-cycle2-review.log; no report written
+Cycle-1 review tier: Top (opus, CROSS_CUTTING — T1 was an Opus-routed cross-cutting task)
 
 ### Review Cycles
 
