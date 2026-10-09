@@ -20547,7 +20547,7 @@
               "result": "PASS",
               "verifier": "PASS (targeted 65 pass; full suite 941 pass 0 fail; tsc exit 0; files within allowed; tests weakened NO; manager.test.ts +9 tests only)",
               "artifact": ".harness/evidence/M46-T2-verifier.log",
-              "commit": "PENDING"
+              "commit": "fd7c42c"
             }
           ],
           "notes": "(b) hang was a test-helper bug (async fn returning the stream-text promise). Known gaps: clarifying/proposal model calls (job not running) do not ensure the job model; AC3(c) tested on the package-answer path only (task-question path same route handling, untested)."
