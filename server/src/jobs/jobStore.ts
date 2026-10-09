@@ -7,6 +7,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFile
 import { homedir } from "os";
 import { join } from "path";
 import type { Question } from "./jobQuestions";
+import type { PackageRegistry } from "./packageInstall";
 import type { PlainStep, Proposal } from "./scenarios";
 import type { FrozenChecks } from "./stepDefinitions";
 import type { CheckRecord } from "./taskChecks";
@@ -66,12 +67,31 @@ export interface JobPlan {
   tasks: PlannedTask[];
 }
 
+/** A dependency the worker asked for (FR70) and the owner's answer; the pending one is the last with decision null. */
+export interface PackageRequest {
+  n: number;
+  at: string;
+  /** Index into plan.tasks of the task that asked. */
+  task: number;
+  registry: PackageRegistry;
+  package: string;
+  version: string;
+  reason: string;
+  /** "unanswered": the server restarted while the job waited for the answer (FR75). */
+  decision: { kind: "allow" | "refuse" | "unanswered"; at: string } | null;
+  /** The approved install, once it ran in the worktree. */
+  install: { command: string; exit_status: number; output: string; timed_out: boolean } | null;
+}
+
+/** A job check: one of the task checks, or an approved package install (FR70). */
+export type JobCheck = CheckRecord | (Omit<CheckRecord, "check"> & { check: "package_install" });
+
 export interface Job {
   id: string;
   project: string;
   request: string;
   state: JobState;
-  waiting_for: "answers" | "approval" | null;
+  waiting_for: "answers" | "approval" | "package" | null;
   created_at: string;
   updated_at: string;
   questions: Question[];
@@ -94,7 +114,7 @@ export interface Job {
   /** Index into plan.tasks of the task being worked. */
   current_task: number | null;
   /** Every task check that ran, in order (FR69). */
-  checks: CheckRecord[];
+  checks: JobCheck[];
   /** What the job changed, captured when it became ready for sign-off (FR72); null before then. */
   sign_off: {
     at: string;
@@ -105,6 +125,8 @@ export interface Job {
   } | null;
   /** The owner's sign-off decisions (FR72), oldest first. */
   decisions: Array<{ kind: "approve" | "send_back" | "throw_away" | "resume"; at: string; note?: string }>;
+  /** Dependencies the worker asked for (FR70), oldest first. */
+  package_requests: PackageRequest[];
   model_calls: JobModelCall[];
   events: JobEvent[];
 }
@@ -139,6 +161,7 @@ export class JobStore {
       job.checks ??= [];
       job.sign_off ??= null;
       job.decisions ??= [];
+      job.package_requests ??= [];
       return job;
     } catch {
       return null;

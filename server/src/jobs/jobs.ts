@@ -10,7 +10,8 @@ import type { OllamaChatClient } from "../generations/manager";
 import type { OllamaChatRequest, OllamaChatResponse } from "../ollama/client";
 import { JOB_MODEL, JOB_NUM_CTX, JOB_NUM_PREDICT, MAX_TASK_TURNS, MAX_TASK_WALL_MS, logJobCall, type JobCallLog } from "./jobModel";
 import { QUESTIONS_SCHEMA, validateQuestions, type Question } from "./jobQuestions";
-import { DEFAULT_WORKTREES_DIR, JobStore, type Job, type JobAnswer } from "./jobStore";
+import { DEFAULT_WORKTREES_DIR, JobStore, type Job, type JobAnswer, type PackageRequest } from "./jobStore";
+import { INSTALL_TIMEOUT_MS, MANIFEST_FILES, installCommand, runInstall, validatePackageRequest, type InstallRunner, type PackageRequestInput } from "./packageInstall";
 import { DEFAULT_QUEUE_MODE, JobScheduler, type QueueMode } from "./jobQueue";
 import { TYPESCRIPT_COMMANDS, PYTHON_COMMANDS, TYPESCRIPT_FILE_COMMANDS, PYTHON_FILE_COMMANDS } from "./createProject";
 import type { ProjectCommands } from "./projects";
@@ -48,6 +49,10 @@ export interface TaskLimits {
   clock?: () => number;
   /** FR70: time limit for each worker-requested command (either check form); defaults to CHECK_TIMEOUT_MS. */
   workerCommandTimeoutMs?: number;
+  /** FR70: runs an install the owner allowed; defaults to runInstall (tests pass a fake so nothing touches the network). */
+  installRunner?: InstallRunner;
+  /** FR70: time limit for an allowed install; defaults to INSTALL_TIMEOUT_MS. */
+  installTimeoutMs?: number;
 }
 
 export type ProjectResolver = (name: string) => { folder: string; language: string; commands?: ProjectCommands } | null;
@@ -71,6 +76,11 @@ export class JobService {
   private readonly scheduler: JobScheduler;
   /** Jobs a resume or throw-away is changing right now (their git work is awaited); a second such call is refused. */
   private readonly changing = new Set<string>();
+  /**
+   * FR70: task loops paused on a package request, by job id. The answer mutates this very Job object (the
+   * one the loop holds and saves), never a freshly loaded copy, then resolves the loop's wait.
+   */
+  private readonly packageWaiters = new Map<string, { job: Job; resolve: () => void }>();
 
   constructor(
     private readonly jobsDir: string,
@@ -90,17 +100,30 @@ export class JobService {
 
   /**
    * Startup recovery (FR75), once, before any route is served: a job saved as "running" had its server
-   * stop under it, so it becomes "interrupted". Its stage and current task stay (they say where it
-   * stopped); its worktree, branch and commits are not touched. No other job changes.
+   * stop under it, so it becomes "interrupted". So does a job waiting for a package answer (FR70): its
+   * task loop was in memory and is gone; its pending request is marked "unanswered". Its stage and current
+   * task stay (they say where it stopped); its worktree, branch and commits are not touched. No other job
+   * changes (a job waiting for answers or approval keeps waiting).
    */
   private recover(): void {
     for (const job of this.store.list()) {
-      if (job.state !== "running") continue;
+      const waitingForPackage = job.state === "waiting_for_you" && job.waiting_for === "package";
+      if (job.state !== "running" && !waitingForPackage) continue;
       const at = now();
       job.state = "interrupted";
       job.waiting_for = null;
       job.updated_at = at;
-      job.events.push({ at, kind: "interrupted", detail: "The server restarted while this job was running." });
+      if (waitingForPackage) {
+        const pending = job.package_requests[job.package_requests.length - 1];
+        if (pending && !pending.decision) pending.decision = { kind: "unanswered", at };
+      }
+      job.events.push({
+        at,
+        kind: "interrupted",
+        detail: waitingForPackage
+          ? "The server restarted while this job was waiting for a package answer."
+          : "The server restarted while this job was running.",
+      });
       this.store.save(job);
     }
   }
@@ -145,6 +168,7 @@ export class JobService {
       checks: [],
       sign_off: null,
       decisions: [],
+      package_requests: [],
       model_calls: [],
       events: [{ at, kind: "created" }],
     };
@@ -343,6 +367,37 @@ export class JobService {
       throw new JobError("wrong_state", `The job is ${job.state} and is already being resumed or thrown away.`);
     }
     this.changing.add(job.id);
+  }
+
+  /** FR70: the owner allows the pending package request; the paused task runs the install and carries on. @throws {JobError} wrong_state (409); null when there is no such job */
+  allowPackage(id: string): Job | null {
+    return this.answerPackage(id, "allow");
+  }
+
+  /** FR70: the owner refuses the pending package request; the paused task carries on without it. @throws {JobError} wrong_state (409); null when there is no such job */
+  refusePackage(id: string): Job | null {
+    return this.answerPackage(id, "refuse");
+  }
+
+  private answerPackage(id: string, kind: "allow" | "refuse"): Job | null {
+    const stored = this.store.load(id);
+    if (!stored) return null;
+    const waiter = this.packageWaiters.get(id);
+    const job = waiter?.job;
+    const pending = (job ? job.package_requests[job.package_requests.length - 1] : undefined);
+    if (stored.state !== "waiting_for_you" || stored.waiting_for !== "package" || !waiter || !job || !pending || pending.decision) {
+      throw new JobError("wrong_state", `The job is ${stored.state}; it is not waiting for a package answer.`);
+    }
+    const at = now();
+    pending.decision = { kind, at };
+    job.state = "running";
+    job.waiting_for = null;
+    job.updated_at = at;
+    job.events.push({ at, kind: kind === "allow" ? "package_allowed" : "package_refused", detail: `${pending.registry} ${pending.package}@${pending.version}` });
+    this.save(job);
+    this.packageWaiters.delete(id);
+    waiter.resolve();
+    return this.store.load(id);
   }
 
   /** Resolves when everything queued for the job so far has finished (for tests and shutdown). */
@@ -796,6 +851,8 @@ export class JobService {
           '{"action":"check","check":"lint"|"typecheck"|"unit"|"scenarios"} runs that one check and shows the result; ' +
           '{"action":"check","command"} runs one test, typecheck, lint or format command by its text (no shell) and shows the result; ' +
           "only the project's own commands and its language's tools are allowed, git and network commands are refused; " +
+          '{"action":"add_package","registry":"npm"|"pypi","package","version","reason"} asks the owner to add one dependency at one exact version ' +
+          '(npm for TypeScript, pypi for Python); the job waits for their answer, and you are told whether it was installed or refused; ' +
           '{"action":"finish","summary"} says the task is done; the checks decide whether it is. Paths are relative to the project folder.',
       },
       {
@@ -807,10 +864,14 @@ export class JobService {
     const wallMs = this.limits.taskWallMs ?? MAX_TASK_WALL_MS;
     const clock = this.limits.clock ?? Date.now;
     const attemptStart = clock();
+    /** FR70: time spent waiting for the owner's package answer does not count against the wall-clock limit. */
+    let pausedMs = 0;
+    /** FR70: manifest files an allowed, successful install changed; the file guard accepts them for this task only. */
+    const manifestFiles: string[] = [];
     const failedApplies = new Map<string, number>();
     const history: TurnRecord[] = [];
     for (let turn = 1; turn <= turnCap; turn++) {
-      if (clock() - attemptStart >= wallMs) {
+      if (clock() - attemptStart - pausedMs >= wallMs) {
         stuck(`${label} reached its ${wallMs === MAX_TASK_WALL_MS ? "8" : String(wallMs / 60000)} minute time limit.`);
         return false;
       }
@@ -830,8 +891,10 @@ export class JobService {
       let finished = false;
       let action: string | null = null;
       let isError = false;
+      let callMs: number | undefined;
       try {
         content = await this.chatLogged(request, "worker", turn);
+        callMs = Date.now() - startedAt;
         const parsed = parseWorkerAction(content);
         if (!("error" in parsed)) action = canonicalAction(parsed.action);
         if ("error" in parsed) {
@@ -874,6 +937,29 @@ export class JobService {
           if (result.failed) isError = true;
           // FR69: every command the worker had run is kept in the job record; a refused one was not run.
           if ("ran" in result && result.ran) job.checks.push({ at: now(), task: index, check: "worker_command", ...result.ran });
+        } else if (parsed.action.action === "add_package") {
+          const language = this.resolveProject(job.project)?.language === "python" ? "python" : "typescript";
+          const checked = validatePackageRequest(parsed.action, language);
+          if (!checked.ok) {
+            // An invalid request does not pause the job: it is an invalid turn like any other.
+            outcome = "invalid";
+            detail = checked.error;
+            feedback = checked.error;
+          } else {
+            const pausedAt = clock();
+            const answered = await this.waitForPackageAnswer(job, index, checked.request);
+            pausedMs += clock() - pausedAt;
+            outcome = "ok";
+            const spec = `${answered.package}@${answered.version}`;
+            if (answered.decision?.kind === "allow") {
+              const installed = await this.installPackage(job, index, worktree, answered);
+              feedback = installed.text;
+              if (installed.ok) manifestFiles.push(...MANIFEST_FILES[answered.registry]);
+              else isError = true;
+            } else {
+              feedback = `The owner refused ${answered.registry} package ${spec}. Continue the task without it.`;
+            }
+          }
         } else {
           outcome = "ok";
           finished = true;
@@ -888,7 +974,7 @@ export class JobService {
         at,
         step: "worker",
         model: JOB_MODEL,
-        duration_ms: Date.now() - startedAt,
+        duration_ms: callMs ?? Date.now() - startedAt,
         outcome,
         ...(detail === undefined ? {} : { detail }),
       });
@@ -897,7 +983,7 @@ export class JobService {
       if (finished) {
         const check = await this.checkTask(job, index);
         if (check.ok) {
-          const guarded = await this.guardAndCommit(job, index);
+          const guarded = await this.guardAndCommit(job, index, manifestFiles);
           if (guarded.ok) {
             job.events.push({ at: now(), kind: "task_checked", detail: `task ${index + 1}` });
             this.save(job);
@@ -922,6 +1008,47 @@ export class JobService {
     }
     stuck(`${label} did not pass its checks within ${turnCap} turns.`);
     return false;
+  }
+
+  /**
+   * FR70: a valid package request pauses the task. The request is recorded, the job waits for you (which
+   * holds the queue), and this resolves with the request once the owner answered through
+   * `allowPackage`/`refusePackage`, which mutate this same Job object and move it back to "running".
+   */
+  private waitForPackageAnswer(job: Job, task: number, request: PackageRequestInput): Promise<PackageRequest> {
+    const at = now();
+    const entry: PackageRequest = { n: job.package_requests.length + 1, at, task, ...request, decision: null, install: null };
+    job.package_requests.push(entry);
+    job.state = "waiting_for_you";
+    job.waiting_for = "package";
+    job.updated_at = at;
+    job.events.push({ at, kind: "package_requested", detail: `${entry.registry} ${entry.package}@${entry.version}: ${entry.reason}` });
+    this.save(job);
+    return new Promise((resolve) => this.packageWaiters.set(job.id, { job, resolve: () => resolve(entry) }));
+  }
+
+  /**
+   * FR70: runs the install the owner allowed, in the worktree, with a time limit. This is the only command
+   * a job runs with network access. The result is kept on the request and as a "package_install" check.
+   */
+  private async installPackage(job: Job, task: number, worktree: string, entry: PackageRequest): Promise<{ ok: boolean; text: string }> {
+    const argv = installCommand(worktree, entry);
+    const command = argv.join(" ");
+    const timeoutMs = this.limits.installTimeoutMs ?? INSTALL_TIMEOUT_MS;
+    let result: { exit_status: number; output: string; timed_out: boolean };
+    try {
+      result = await (this.limits.installRunner ?? runInstall)(worktree, argv, timeoutMs);
+    } catch (error) {
+      result = { exit_status: 1, output: `The install could not run: ${error instanceof Error ? error.message : String(error)}`, timed_out: false };
+    }
+    entry.install = { command, exit_status: result.exit_status, output: result.output, timed_out: result.timed_out };
+    job.checks.push({ at: now(), task, check: "package_install", command, exit_status: result.exit_status, output: result.output });
+    this.save(job);
+    const spec = `${entry.package}@${entry.version}`;
+    if (result.timed_out) {
+      return { ok: false, text: `The owner allowed ${spec}, but the install did not finish within ${Math.round(timeoutMs / 1000)} seconds and was stopped (exit ${result.exit_status}):\n${result.output}` };
+    }
+    return { ok: result.exit_status === 0, text: `The owner allowed ${spec}; install exit ${result.exit_status}:\n${result.output}` };
   }
 
   /**
@@ -951,13 +1078,15 @@ export class JobService {
    * The file guard (FR69) after the checks pass: only the task's files changed, frozen and protected
    * files are intact, nothing newly skipped. A pass commits the task as one commit on the job branch;
    * a rejection commits nothing, is recorded, and restores what the worker may not touch.
+   * `manifestFiles` (FR70) are the manifest files of an install the owner allowed in this task and that
+   * succeeded: they count as the task's files for the guard, the restore after a rejection, and the commit.
    */
-  private async guardAndCommit(job: Job, taskIndex: number): Promise<{ ok: true } | { ok: false; output: string }> {
+  private async guardAndCommit(job: Job, taskIndex: number, manifestFiles: string[] = []): Promise<{ ok: true } | { ok: false; output: string }> {
     const worktree = job.worktree!.path;
     const task = job.plan!.tasks[taskIndex];
     const input = {
       worktree,
-      taskFiles: task.files,
+      taskFiles: [...new Set([...task.files, ...manifestFiles])],
       frozen: job.frozen_checks?.files ?? [],
       protectedTests: job.protected_tests ?? [],
     };

@@ -32,6 +32,17 @@ describe("parseWorkerAction", () => {
       expect("error" in r).toBe(true);
     }
   });
+  it("accepts add_package with its four text fields (FR70); the content is checked by validatePackageRequest later", () => {
+    expect(parseWorkerAction('{"action":"add_package","registry":"npm","package":"left-pad","version":"1.3.0","reason":"pads"}')).toEqual({
+      action: { action: "add_package", registry: "npm", package: "left-pad", version: "1.3.0", reason: "pads" },
+    });
+    expect(parseWorkerAction('{"action":"add_package","registry":"pip","package":"x","version":"^1","reason":"r"}')).toEqual({
+      action: { action: "add_package", registry: "pip", package: "x", version: "^1", reason: "r" },
+    });
+    for (const bad of ['{"action":"add_package","registry":"npm","package":"x","version":"1.0.0"}', '{"action":"add_package","registry":"npm","package":"x","version":1,"reason":"r"}']) {
+      expect("error" in parseWorkerAction(bad)).toBe(true);
+    }
+  });
 });
 
 describe("path rules", () => {

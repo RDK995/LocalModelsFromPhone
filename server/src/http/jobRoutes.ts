@@ -142,6 +142,18 @@ export function buildJobRoutes(options: JobsOptions | undefined, projects: { con
       handler: (_req, params) => decide(() => service.cancel(params.id)),
     },
     {
+      // FR70: answer a worker's package request. Allow runs the install in the worktree and the task carries
+      // on; refuse tells the model. 409 wrong_state unless the job is waiting for a package answer.
+      method: "POST",
+      path: "/v1/jobs/{id}/package/allow",
+      handler: (_req, params) => decide(() => service.allowPackage(params.id)),
+    },
+    {
+      method: "POST",
+      path: "/v1/jobs/{id}/package/refuse",
+      handler: (_req, params) => decide(() => service.refusePackage(params.id)),
+    },
+    {
       method: "POST",
       path: "/v1/jobs/{id}/sign-off/approve",
       handler: async (_req, params) => {

@@ -20,12 +20,14 @@ export type WorkerAction =
   | { action: "check"; check: (typeof CHECK_NAMES)[number] }
   /** Run one command by its text; it runs only when it is on the allow-list (FR70). Still the "run an allowed check" action. */
   | { action: "check"; command: string }
-  | { action: "finish"; summary: string };
+  | { action: "finish"; summary: string }
+  /** Ask the owner to add a dependency (FR70); the fields are checked by validatePackageRequest before the job pauses. */
+  | { action: "add_package"; registry: string; package: string; version: string; reason: string };
 
 export const WORKER_ACTION_SCHEMA: Record<string, unknown> = {
   type: "object",
   properties: {
-    action: { type: "string", enum: ["read", "search", "edit", "check", "finish"] },
+    action: { type: "string", enum: ["read", "search", "edit", "check", "finish", "add_package"] },
     path: { type: "string" },
     start_line: { type: "integer" },
     end_line: { type: "integer" },
@@ -36,6 +38,10 @@ export const WORKER_ACTION_SCHEMA: Record<string, unknown> = {
     check: { type: "string", enum: [...CHECK_NAMES] },
     command: { type: "string" },
     summary: { type: "string" },
+    registry: { type: "string", enum: ["npm", "pypi"] },
+    package: { type: "string" },
+    version: { type: "string" },
+    reason: { type: "string" },
   },
   required: ["action"],
 };
@@ -43,7 +49,8 @@ export const WORKER_ACTION_SCHEMA: Record<string, unknown> = {
 const USAGE =
   'Use exactly one of {"action":"read","path","start_line","end_line"}, {"action":"search","query","path"?}, ' +
   '{"action":"edit","path","search","replace"}, {"action":"edit","path","content"}, {"action":"check","check":"lint"|"typecheck"|"unit"|"scenarios"}, ' +
-  '{"action":"check","command"} (an allowed test, typecheck, lint or format command) or {"action":"finish","summary"}.';
+  '{"action":"check","command"} (an allowed test, typecheck, lint or format command), ' +
+  '{"action":"add_package","registry":"npm"|"pypi","package","version","reason"} or {"action":"finish","summary"}.';
 
 export function parseWorkerAction(content: string): { action: WorkerAction } | { error: string } {
   let v: any;
@@ -74,6 +81,11 @@ export function parseWorkerAction(content: string): { action: WorkerAction } | {
     case "check":
       if ((CHECK_NAMES as readonly string[]).includes(v.check) && v.command === undefined) return { action: { action: "check", check: v.check } };
       if (str("command") && v.check === undefined) return { action: { action: "check", command: v.command } };
+      break;
+    case "add_package":
+      if (str("registry") && str("package") && str("version") && str("reason")) {
+        return { action: { action: "add_package", registry: v.registry, package: v.package, version: v.version, reason: v.reason } };
+      }
       break;
     default:
       return { error: `Your reply used an unknown action ${JSON.stringify(v.action)}. ${USAGE}` };
