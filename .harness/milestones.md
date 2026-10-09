@@ -853,81 +853,7 @@ Split from M44 on 2026-10-09 when picked up, before any work: original criteria 
 
 Owns: none (FR70 is owned by M44b). Traces to: AC47 (`git push`, `git merge`, a network command and a command outside the allow-list refused), FR63 (nothing run outside a listed project's worktree), FR70 (allow-list and worktree containment).
 
-### Architecture
-
-C4, C7, C16 (C16 per D-M36-1, agreed by the owner 2026-10-08; it owns the job lifecycle)
-
-### As-Built
-
-.harness/as-built/M44a.md — RECORDED - 13 of 13 files attributed; components C16, C4 (test files only), context C6, C7 (type imports only); 6 edges; 2 claim mismatches (C7 claimed but no server/src/ollama file in diff; C4 claimed but only test files at its location)
-
-### Acceptance Criteria
-
-- [x] **M44a-AC1**: API tests with a scripted fake Ollama: a worker request to run `git push`, `git merge`, `git rebase` onto another branch, a network command (e.g. `curl`), or any command outside the allow-list is refused with a reason and not run; an allowed command runs with the job worktree as its working directory and is killed at its time limit, which is recorded with its exit status.
-- [x] **M44a-AC2**: API tests: no job action writes outside its worktree (a read or edit of a path outside it, including through `..` or a symlink, is refused).
-- [x] **M44a-AC3**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
-
-### Baseline
-
-46920edb81371d2cf0604efed6c4b294c7e58690 on m44a-allow-list-containment
-
-### Evidence
-
-Tasks (routing tier per task; packets under .harness/tasks/):
-- M44a-T1 — AC1 command allow-list: Top (opus), SECURITY, attempt 4, PASS (verifier PASS) — 2a98f9e
-- M44a-T2 — AC2 worktree containment: Top (opus), SECURITY, attempt 4, PASS (verifier PASS) — b5a63ef
-- M44a-C4 — cycle 1 F5 unused test variables: Cheap (haiku), attempt 1, PASS (verifier PASS) — 396bafc
-- M44a-C1 — cycle 1 F1 dangling link via directory symlink: Top (opus), SECURITY, attempt 4, PASS (verifier PASS) — 39df06e
-- M44a-C2 — cycle 1 F2 time limit kills the whole process tree: Top (opus), DIFFICULT_CONCURRENCY, attempt 4, PASS (verifier PASS; red not re-observed by verifier, evidenced by the reviewer's 20021 ms reproduction) — 6d8f8e2
-- M44a-C3 — cycle 1 F3 outside-path arguments refused, F4 owner check commands not path-refused: Top (opus), SECURITY, attempt 4, PASS (worker red 52 pass/17 fail; verifier PASS) — cb16b40
-- M44a-C5 — cycle 2 F1 model-text command arguments through a worktree symlink refused: Top (opus), SECURITY, attempt 4, PASS (worker red 9 fail/31 pass with a stub helper; verifier PASS and independently reproduced the reviewer's case refused, no marker) — 392efe7
-
-- M44a-AC1: server/src/http/jobsAllowList.test.ts (git push/merge/rebase, curl and an unlisted command refused with reason in the next model request and not run; allowed command runs with cwd = job worktree, recorded exit 0; slow command stopped at its limit and recorded with exit status and stopped note; planner unit_test_command off the list refused, recorded exit 126) + server/src/jobs/allowList.test.ts; .harness/evidence/M44a-T1-verifier.log
-- M44a-AC2 (C5): model-text command arguments resolved with resolveInside via checkCommandInWorktree — workerActions.test.ts 'command arguments through a symlink pointing outside', taskChecks.test.ts / taskFailFirst.test.ts (planner unit_test_command through symlink recorded 126, not run), jobsAllowList.test.ts API case (outside file byte-identical); .harness/evidence/M44a-C5-verifier.log
-- M44a-AC2: server/src/http/jobsContainment.test.ts (reads, searches and edits through ../, a symlinked file, a symlinked folder and a new file under it refused, nothing read or written outside) + resolveInside block in server/src/jobs/workerActions.test.ts; .harness/evidence/M44a-T2-verifier.log
-- M44a-AC3: server bun test 849 pass 0 fail, server typecheck 0, mobile bun test 850 pass 0 fail, mobile typecheck 0 (M44a-T2 verifier); .harness/evidence/M44a-T2-verifier.log
-
-### Validation
-
-`cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` — exit 0 at b5a63ef content (M44a-T2 verifier, .harness/evidence/M44a-T2-verifier.log)
-
-After cycle 1 corrections: `cd server && bun test && bun run typecheck` — exit 0 at cb16b40 content, 874 pass 0 fail, tsc clean (M44a-C3 verifier, .harness/evidence/M44a-C3-verifier.log); corrections touched no mobile file
-
-After cycle 2 correction: `cd server && bun test && bun run typecheck` — exit 0 at 392efe7 content, 887 pass 0 fail, tsc clean (M44a-C5 verifier, .harness/evidence/M44a-C5-verifier.log); correction touched no mobile file
-
-Cycle-3 review: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` — exit 0 at 867f21a, server 887 pass 0 fail, mobile 850 pass 0 fail (.harness/evidence/M44a-review.log)
-
-### Review
-
-Cycle 1: CHANGES REQUIRED (SUBSTANTIVE) — .harness/reviews/M44a-cycle1.md (F1 IMPORTANT: realTarget resolves a dangling link's text against a lexical parent that can pass through a directory symlink, so a write escapes the worktree; F2 IMPORTANT: run() time limit kills only the direct child and waits on pipes held by grandchildren, so `bun run <script>` overruns the limit; F3 IMPORTANT: checkCommand accepts absolute, ~ and .. path arguments after an allowed prefix; F4 OPTIONAL: path-first-word rule refuses owner FR63 script-path commands in runCheckAction; F5 OPTIONAL: unused variables in jobsContainment.test.ts); M44a-AC1 FAIL, M44a-AC2 FAIL, M44a-AC3 PASS; reviewer validation exit 0 — .harness/evidence/M44a-review.log
-Pre-correction: 38557c9c9825e5f743e883b22422ebd832a0d942 (0c02c29 plus the committed review report and log; no code change)
-Corrections: M44a-C4 (F5) 396bafc, M44a-C1 (F1) 39df06e, M44a-C2 (F2) 6d8f8e2, M44a-C3 (F3, F4) cb16b40. Correction diff: 38557c9c9825e5f743e883b22422ebd832a0d942..cb16b40
-Correction files (git diff --name-only 38557c9..cb16b40, excluding .harness/ packets and logs): server/src/http/jobsAllowList.test.ts, server/src/http/jobsContainment.test.ts, server/src/jobs/allowList.test.ts, server/src/jobs/allowList.ts, server/src/jobs/taskChecks.test.ts, server/src/jobs/taskChecks.ts, server/src/jobs/workerActions.test.ts, server/src/jobs/workerActions.ts
-Files outside the cycle-1 findings: none — every file is named by or directly implements F1-F5.
-Cycle 2: CHANGES REQUIRED (SUBSTANTIVE) — .harness/reviews/M44a-cycle2.md (F1 IMPORTANT: command arguments from model text are screened lexically only, so a relative path through a worktree directory symlink pointing outside passes checkCommand and the allowed tool runs or writes outside); cycle-1 F1-F5 RESOLVED; M44a-AC1 PASS, M44a-AC2 FAIL, M44a-AC3 PASS; reviewer validation exit 0 (server 874 pass, mobile 850 pass) — .harness/evidence/M44a-review.log
-Pre-correction: 03f2635d1ff52b88f8d70331f0b4a07646c8b593 (aa7a30a plus the committed cycle-2 report and log; no code change)
-Corrections: M44a-C5 (F1) 392efe7. Correction diff: 03f2635d1ff52b88f8d70331f0b4a07646c8b593..392efe7
-Correction files (git diff --name-only 03f2635..392efe7, excluding .harness/ packets, state and logs): server/src/http/jobsAllowList.test.ts, server/src/jobs/allowList.test.ts, server/src/jobs/allowList.ts, server/src/jobs/taskChecks.test.ts, server/src/jobs/taskChecks.ts, server/src/jobs/taskFailFirst.test.ts, server/src/jobs/taskFailFirst.ts, server/src/jobs/workerActions.test.ts, server/src/jobs/workerActions.ts
-Files outside the cycle-2 finding: none — every code file is named by F1's suggested correction (allowList.ts candidate export; workerActions.ts runCommandAction/runCheckAction; taskChecks.ts and taskFailFirst.ts unit_test_command call sites) or is a test for one of them.
-Cycle 3: PASS — review tier Top (opus, SECURITY), scoped to the cycle-2 correction diff 03f2635d1ff52b88f8d70331f0b4a07646c8b593..867f21a with every criterion graded; cycle-2 F1 RESOLVED; M44a-AC1 PASS, M44a-AC2 PASS, M44a-AC3 PASS; 0 BLOCKER, 0 IMPORTANT, 1 OPTIONAL (import cycle taskChecks.ts/taskFailFirst.ts -> workerActions.ts, already in Follow-ups); reviewer validation exit 0 (server 887 pass, mobile 850 pass, both typechecks clean) — .harness/evidence/M44a-review.log; no report written
-
-### Review Cycles
-
-2
-
-### Follow-ups
-
-- Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and current_milestone was null, so the new milestones run in order M34 ... M52. FR62 says the timing study comes first and nothing else in FR63-FR77 is built until the owner's (a)-(c) choices are recorded, so M34-M35 are the study and every later milestone is gated on M35. After the gate, ordered by integration risk: projects and both starter kits first (M36-M37; the Python toolchain is not installed and cucumber-js under Bun is unchecked), then the server job pipeline as a walking skeleton through the API with a scripted fake Ollama (questions/scenarios M38, red gate M39, tasks to ready for sign-off M40, sign-off and record M41), then deepening it (queue and restarts M42, worker guards M43, allow-list and packages M44, failing tasks M45, chat waits M46, pinned model M47), then the phone screens (M48-M50), then the live Mac run (M51) and the live iPhone proof (M52), which need everything before them.
-- Planning note: Shape/size check 2026-10-07 (generation): 4 criteria; real entry point the job HTTP routes. No operational-complexity signal; security-sensitive (command running and path containment) - route those tasks Top at pickup.
-- Split 2026-10-09 at pickup: Recon: worker actions are server/src/jobs/workerTurn.ts (schema, parse, applyEdit) and workerActions.ts (resolveInside, read, search, runCheckAction); the loop is JobService.workTask in server/src/jobs/jobs.ts. There is no free-form run action yet, and the planner's task.unit_test_command runs as given (M40a follow-up) - it must pass the allow-list too. resolveInside only realpath-checks paths that exist, so a new file under a symlinked directory pointing outside the worktree is not caught - AC2's symlink case.
-- Accepted FR70 risk (allow-list, not a sandbox): allowed tools run model-written code, and bunx tsc / bunx biome may download a package if not installed; package requests are M44b.
-- resolveInside now always realpaths the worktree; a missing worktree would throw rather than refuse.
-- taskPlan.ts pathInsideWorktree is lexical only; safe because applyEdit checks containment first, but a planner can list a symlinked path.
-- Since C3 (F4), the named check action runs the owner's lint/typecheck/scenarios commands without the allow-list, as runTaskChecks already did; an off-list owner command such as curl in config would now run (FR70 lists the project's FR63 commands as allowed).
-- C3's outside-path screen is lexical: an in-worktree relative path through a symlink pointing outside, file:// URL forms, and a tool's own config naming outside paths are not caught (accepted allow-list risk, Decisions 2026-10-07).
-- A free-form worker run of a script path is refused even when it exactly equals an owner FR63 command (C3 choice; the named check action is the route for owner commands).
-- C5 (cycle-2 F1): a tool's own folder discovery (bare `bun test`, `ruff format .`) can still walk into a worktree directory symlink pointing outside; that is not a path taken from model text and is left under the accepted allow-list risk (Decisions 2026-10-07).
-- C5 introduced an import cycle: taskChecks.ts and taskFailFirst.ts import checkCommandInWorktree from workerActions.ts, which imports taskChecks.ts; call-time only, suite green. allowList.ts also exports commandArguments (pure) beyond the packet's candidate-builder note.
+Detail: `.harness/archive/M44a.md`
 
 ## M44b — Adding a package waits for the owner, and allow or refuse carries on the job
 
@@ -985,7 +911,7 @@ Cycle 1: PASS — review tier Top (opus, DIFFICULT_CONCURRENCY), full milestone 
 
 ## M45 — A task that keeps failing climbs a fixed ladder and then leaves the job stuck with its work kept
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1008,7 +934,11 @@ C4, C7; new job/project component pending owner agreement (see Follow-ups)
 
 ### Baseline
 
+e96480074bf4964a64fb8297f2a0f8a55cddb807 on m45-failing-task-ladder
+
 ### Evidence
+
+Plan (2026-10-09): T1 ladder + stuck view (M45-AC1, AC2) — Top/opus, CROSS_CUTTING, packet .harness/tasks/M45-T1.md; T2 stuck exits (M45-AC3) — Mid/sonnet, ORDINARY_IMPLEMENTATION, packet .harness/tasks/M45-T2.md. AC4 is the milestone validation. No task run yet (handed off at the turn budget after planning).
 
 ### Validation
 
@@ -1022,6 +952,8 @@ C4, C7; new job/project component pending owner agreement (see Follow-ups)
 
 - Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and current_milestone was null, so the new milestones run in order M34 ... M52. FR62 says the timing study comes first and nothing else in FR63-FR77 is built until the owner's (a)-(c) choices are recorded, so M34-M35 are the study and every later milestone is gated on M35. After the gate, ordered by integration risk: projects and both starter kits first (M36-M37; the Python toolchain is not installed and cucumber-js under Bun is unchecked), then the server job pipeline as a walking skeleton through the API with a scripted fake Ollama (questions/scenarios M38, red gate M39, tasks to ready for sign-off M40, sign-off and record M41), then deepening it (queue and restarts M42, worker guards M43, allow-list and packages M44, failing tasks M45, chat waits M46, pinned model M47), then the phone screens (M48-M50), then the live Mac run (M51) and the live iPhone proof (M52), which need everything before them.
 - Planning note: Shape/size check 2026-10-07 (generation): 4 criteria; real entry point the job HTTP routes. No operational-complexity signal.
+- Shape/size check 2026-10-09 (pick-up): 4 criteria, real entry point the job HTTP routes; seam check found no operational-complexity signal. FR62 gate confirmed (M35 DONE; Decisions 2026-10-08: 5 attempts per task, 60 min per job).
+- Archiving 2026-10-09: M44a moved to `.harness/archive/M44a.md` (1302 -> 1228 lines, archive 86 lines, reconciled). The file stays over 400 lines because the rest is archived stubs and the TODO milestones; nothing else is archivable.
 
 ## M46 — While a job runs, chat and model changes wait, and Stop keeps the work already committed
 
