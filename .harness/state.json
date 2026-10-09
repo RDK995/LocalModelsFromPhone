@@ -20444,7 +20444,7 @@
         "FR73"
       ],
       "traces": "AC48 (chat, web, deep research and model loads refused while a job runs; Stop keeps committed tasks)",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "aa6dd071fdf72896462c9a7e33c1c2f3e5a7d228 on m46-chat-waits-stop-keeps-work",
@@ -20454,25 +20454,40 @@
           "id": "M46-AC1",
           "text": "API tests with a scripted fake Ollama: while a job is *running*, `POST /v1/chat` (plain, web and deep research) and model load/unload requests are refused with exactly \"A coding job is running \u2014 wait for it or stop it\"; while a job is *waiting for you* they are allowed.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsChatWaits.test.ts (T1, 324aded: running job refuses chat plain/web/deep research and model load/unload with job_running and the exact message; waiting_for_you allows chat 200 / load 202)",
+            "server/src/http/jobsStop.test.ts (T3, 44246ab: chat refused 409 job_running before Stop, allowed 200 after)",
+            ".harness/evidence/M46-T1-verifier.log",
+            ".harness/evidence/M46-T3-verifier.log"
+          ]
         },
         {
           "id": "M46-AC2",
           "text": "API tests: Stop on a running job discards the current task's uncommitted changes in the worktree, keeps its committed tasks and makes it *stopped*; resume continues from the last commit; throw away (confirmed) deletes worktree and branch.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsStop.test.ts (T3, 44246ab, 6 tests: Stop mid task 2 with tracked edit + untracked file -> 200 stopped, worktree clean at task-1 commit, untracked file gone, branch at task-1 commit, queued job does not start; step finishing after Stop does not overwrite record or commit; Stop not running -> 409 wrong_state, unknown -> 404; resume runs from task 2 without task-1 calls to ready_for_sign_off; throw away without confirm 400 confirmation_required nothing deleted, with confirm thrown_away worktree+branch deleted)",
+            ".harness/evidence/M46-T3-verifier.log"
+          ]
         },
         {
           "id": "M46-AC3",
           "text": "API tests: starting or resuming a job loads the job model through the model manager under FR3 (with FR6's warning when a reply is in progress), and a job resumed after another model was loaded meanwhile loads the job model again before its next model call.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsJobModel.test.ts and server/src/models/manager.test.ts (T2, fd7c42c: job model loaded through ModelManager before running-stage model calls; FR6 confirmation while a reply streams; reload after another model loaded)",
+            ".harness/evidence/M46-T2-verifier.log"
+          ]
         },
         {
           "id": "M46-AC4",
           "text": "All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0; existing chat, web and deep research tests are unchanged.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server: bun test 947 pass 0 fail (85 files), tsc exit 0 at 44246ab content - .harness/evidence/M46-T3-verifier.log",
+            "mobile: bun test 850 pass 0 fail (59 files), tsc exit 0 at 44246ab - .harness/evidence/M46-mobile-validation.log",
+            "git diff aa6dd07..44246ab test files: 4 changed, 931 insertions, 0 deletions (manager.test.ts pre-existing, insertion-only; chat/web/deep research tests untouched)"
+          ]
         }
       ],
       "tasks": [
@@ -20566,18 +20581,40 @@
             "reason_code": "DIFFICULT_CONCURRENCY",
             "detail": "aborting an in-flight background pipeline and resetting its worktree without racing the step that owns it"
           },
-          "status": "PENDING",
-          "attempts": [],
-          "notes": ""
+          "status": "ACCEPTED",
+          "attempts": [
+            {
+              "attempt": 4,
+              "tier": "Top",
+              "model": "opus",
+              "result": "PASS",
+              "verifier": "PASS (jobsStop.test.ts 6 pass; full server 947 pass 0 fail across 85 files; tsc exit 0; files within allowed; tests weakened NO; no existing test file modified)",
+              "artifact": ".harness/evidence/M46-T3-verifier.log",
+              "commit": "44246ab"
+            }
+          ],
+          "notes": "Stop aborts a per-run AbortController (signal to every running-job model call), commitUnlessStopped guards both commits (undoLastCommit soft-resets a commit that raced Stop), reset chained after the step so idle(id) covers it; stopped holds the queue; resume/throw-away accept stopped. Known gaps: running checks are not killed (runner takes no signal) so the reset can wait up to the check timeout; reset can fail if an outside git command holds the worktree index lock (resume re-resets, throw-away forces); Stop during createJobWorktree leaves an unrecorded branch (same gap as FR75 interrupted); commit-after-stop guard tested only via the held-model-call path; AbortControllers never removed from runs map."
         }
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "cd server && bun test && bun run typecheck",
+          "result": "exit 0 at 44246ab content (server 947/0, tsc clean)",
+          "artifact": ".harness/evidence/M46-T3-verifier.log"
+        },
+        {
+          "command": "cd mobile && bun test && bun run typecheck",
+          "result": "exit 0 at 44246ab (mobile 850/0, tsc clean)",
+          "artifact": ".harness/evidence/M46-mobile-validation.log"
+        }
+      ],
       "follow_ups": [
         "Archiving 2026-10-09 (M46 pickup): M44b moved to .harness/archive/M44b.md (milestones.md 1254 -> 1212 lines; archive 53 lines + 1 trailing blank = 54 moved; 1254-54+12 kept = 1212). Still over 400: the rest is archived stubs and TODO milestones M46-M52; nothing else is archivable (M45 is the protected most-recently-settled).",
         "T1 (2026-10-09): JobService.isRunning() parses every job JSON per /v1/chat and /v1/models request - fine at current scale, an in-memory index would be cheaper. waiting_for_you allowance tested for waiting_for 'approval' only (package/task-question waits not separately tested in T1).",
-        "T2 (2026-10-10): model calls while a job is clarifying/proposing scenarios (not running) do not load the job model through the model manager (packet design point 2) - Ollama may auto-load it. AC3(c) has no scenario for the task-question answer path. Loading is opt-in via JobsOptions.loadJobModel (true only in server/src/index.ts)."
+        "T2 (2026-10-10): model calls while a job is clarifying/proposing scenarios (not running) do not load the job model through the model manager (packet design point 2) - Ollama may auto-load it. AC3(c) has no scenario for the task-question answer path. Loading is opt-in via JobsOptions.loadJobModel (true only in server/src/index.ts).",
+        "T3 (2026-10-10): Stop does not kill a running check (taskChecks.run takes no abort signal), so the stop-time reset waits up to the check timeout; the stop-time reset can fail if an outside git command holds the worktree index lock (resume re-resets, throw-away forces removal); Stop during createJobWorktree leaves an unrecorded branch (same gap as FR75 interrupted); the guardAndCommit stop check has no direct test; AbortControllers stay in the runs map."
       ],
       "complexity_signals": [
         "CONCURRENCY_LIFECYCLE"

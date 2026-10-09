@@ -1,0 +1,11 @@
+== bun test ==
+bun test v1.4.0 (1381054db)
+
+ 850 pass
+ 0 fail
+ 14377 expect() calls
+Ran 850 tests across 59 files. [2.73s]
+EXIT=0
+== bun run typecheck ==
+$ tsc --noEmit
+EXIT=0

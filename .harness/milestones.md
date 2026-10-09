@@ -935,7 +935,7 @@ Cycle-1 review tier: Top (opus, CROSS_CUTTING — T1 was an Opus-routed cross-cu
 
 ## M46 — While a job runs, chat and model changes wait, and Stop keeps the work already committed
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -966,9 +966,13 @@ Tasks (packets under .harness/tasks/): T1 job_running gate on chat/model routes 
 
 T1 - job_running gate          Mid, attempt 3, PASS; verifier FAIL only on the same-tick re-check having no test (a code-structure requirement; verifier confirmed by inspection server.ts 672-683) -> accepted, commit 324aded. server/src/http/jobsChatWaits.test.ts: 5 tests (control without job; waiting_for_you approval allows chat 200 / load 202; running job refuses chat plain/web/deep research, load, unload with 409 job_running and the exact FR73 sentence). Full server suite 925 pass 0 fail, tsc clean - .harness/evidence/M46-T1-verifier.log. (M46-AC1 part.)
 T2 - job model through C5     Top, attempt 4 INTERRUPTED (turn limit, draft left in tree) -> continuation 1 CONTINUE (scenario (b) hung) -> continuation 2 PASS; verifier PASS -> accepted, commit fd7c42c. routed Top: DIFFICULT_CONCURRENCY. ModelManager.loadAndWait (per-load numCtx); JobService job-model port ensures JOB_MODEL before each running-stage model call (opt-in JobsOptions.loadJobModel, on in index.ts); job routes that start running answer 409 confirmation_required [reply_in_progress] without confirm. server/src/http/jobsJobModel.test.ts scenarios (a)-(e) + 9 added manager.test.ts tests; targeted 65 pass, full server suite 941 pass 0 fail, tsc clean - .harness/evidence/M46-T2-verifier.log. (M46-AC3.) (b)'s hang was a test-helper bug, not product.
-Remaining (handoff 2026-10-10): T3 (.harness/tasks/M46-T3.md, Top/opus, attempt 4); then record milestone validation (AC4 incl. mobile) and set REVIEW.
+T3 - Stop / resume / throw away Top, attempt 4, PASS; verifier PASS -> accepted, commit 44246ab. routed Top: DIFFICULT_CONCURRENCY. server/src/http/jobsStop.test.ts 6 tests (Stop mid task 2 with tracked edit + untracked file -> 200 stopped, worktree clean at task-1 commit, branch kept, chat 409 job_running before / 200 after, queued job held; step finishing after Stop neither overwrites the record nor commits; Stop not running 409 wrong_state, unknown 404; resume from task 2 without task-1 calls to ready_for_sign_off; throw away without confirm 400 confirmation_required nothing deleted, with confirm thrown_away worktree+branch deleted). Full server 947 pass 0 fail, tsc exit 0 - .harness/evidence/M46-T3-verifier.log.
+
+Per criterion: AC1 jobsChatWaits.test.ts (T1) + jobsStop.test.ts chat-after-Stop (T3); AC2 jobsStop.test.ts (T3); AC3 jobsJobModel.test.ts + manager.test.ts (T2); AC4 server 947/0 + tsc, mobile 850/0 + tsc (.harness/evidence/M46-mobile-validation.log); baseline..44246ab test files insertion-only (4 files, 931 +, 0 -), chat/web/deep research tests untouched.
 
 ### Validation
+
+`cd server && bun test && bun run typecheck && cd ../mobile && bun test && bun run typecheck` - exit 0 at 44246ab content (server 947/0, mobile 850/0, both typechecks clean). Artifacts: .harness/evidence/M46-T3-verifier.log, .harness/evidence/M46-mobile-validation.log.
 
 ### Review
 
@@ -983,6 +987,7 @@ Remaining (handoff 2026-10-10): T3 (.harness/tasks/M46-T3.md, Top/opus, attempt 
 - Pickup check 2026-10-09: 4 criteria (run it); shape OK (AC1-AC3 through POST /v1/chat, /v1/models/load|unload and /v1/jobs routes); one signal CONCURRENCY_LIFECYCLE, seam already recorded (M47) - no split. Architecture field predates D-M36-1: the job component is C16. Pickup design choices (not dictated by FR73): refusal code job_running (409); a stopped job holds the queue like an interrupted one; FR6 confirmation (reasons [reply_in_progress]) on job routes that put a job into running at once; job-model loading before each running-stage model call, clarifying/proposal calls unchanged.
 - Archiving 2026-10-09 (M46 pickup): M44b moved to .harness/archive/M44b.md (milestones.md 1254 -> 1212 lines; 54 moved, 12 kept). Still over 400: archived stubs and TODO milestones M46-M52; nothing else archivable (M45 protected).
 - T2 (2026-10-10): model calls while a job is clarifying/proposing scenarios (not running) do not load the job model through the model manager (packet design point 2), so Ollama may auto-load it; AC3(c) has no scenario for the task-question answer path (same route handling as the package path).
+- T3 (2026-10-10): Stop does not kill a running check (taskChecks.run takes no abort signal), so the stop-time reset waits up to the check timeout; the stop-time reset can fail if an outside git command holds the worktree index lock (resume re-resets, throw-away forces removal); Stop during createJobWorktree leaves an unrecorded branch (same gap as FR75 interrupted); the guardAndCommit stop check has no direct test; AbortControllers stay in the runs map.
 
 ## M47 — Every job uses the one pinned job model, and a changed Ollama version is checked before jobs run
 
