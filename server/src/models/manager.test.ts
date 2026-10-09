@@ -787,4 +787,130 @@ describe("ModelManager", () => {
       expect(manager.isBusy()).toBe(false);
     });
   });
+
+  describe("loadAndWait() (M46, FR3 for jobs)", () => {
+    it("swap-loads the model with the given num_ctx and resolves once the background load has finished", async () => {
+      const ollama = new FakeOllama({ models: [tagModel("other", 1), tagModel("job", 4)] }, { models: [psProcess("other")] });
+      const manager = new ModelManager(ollama, new FakeGenerations(null), FAST_TIMING);
+
+      await manager.loadAndWait("job", { confirm: true, numCtx: 32768 });
+
+      expect(ollama.calls).toEqual([
+        { op: "unload", name: "other" },
+        { op: "load", name: "job" },
+      ]);
+      expect(ollama.loadOptions).toEqual([{ num_ctx: 32768 }]);
+      expect(manager.isBusy()).toBe(false);
+      expect((await manager.state()).resident).toEqual({ name: "job", loaded_by_server: true });
+    });
+
+    it("the per-load num_ctx wins over the research num_ctx; a plain load of the research model keeps it", async () => {
+      const ollama = new FakeOllama({ models: [tagModel("research", 4)] }, { models: [] });
+      const manager = new ModelManager(ollama, new FakeGenerations(null), FAST_TIMING, { model: "research", numCtx: 9999 });
+      await manager.loadAndWait("research", { confirm: true, numCtx: 1234 });
+      await manager.unload({ confirm: true });
+      await waitUntilIdle(manager);
+      await manager.load("research");
+      await waitUntilIdle(manager);
+      expect(ollama.loadOptions).toEqual([{ num_ctx: 1234 }, { num_ctx: 9999 }]);
+    });
+
+    it("sends nothing when the model is already resident and was loaded by this server", async () => {
+      const ollama = new FakeOllama({ models: [tagModel("job", 4)] }, { models: [] });
+      const manager = new ModelManager(ollama, new FakeGenerations(null), FAST_TIMING);
+      await manager.loadAndWait("job", { confirm: true, numCtx: 8 });
+      ollama.calls = [];
+
+      await manager.loadAndWait("job", { confirm: true, numCtx: 8 });
+
+      expect(ollama.calls).toEqual([]);
+    });
+
+    it("loads again when the resident model was not loaded by this server", async () => {
+      const ollama = new FakeOllama({ models: [tagModel("job", 4)] }, { models: [psProcess("job")] });
+      const manager = new ModelManager(ollama, new FakeGenerations(null), FAST_TIMING);
+
+      await manager.loadAndWait("job", { confirm: true, numCtx: 8 });
+
+      expect(ollama.calls).toEqual([{ op: "load", name: "job" }]);
+    });
+
+    it("rejects with the FR3 failure text when the load fails", async () => {
+      const ollama = new FakeOllama({ models: [tagModel("job", 4)] }, { models: [] });
+      ollama.loadImpl = async () => {
+        throw new OllamaError(500, "model requires more system memory (40 GiB) than is available");
+      };
+      const manager = new ModelManager(ollama, new FakeGenerations(null), FAST_TIMING);
+
+      let caught: unknown;
+      try {
+        await manager.loadAndWait("job", { confirm: true, numCtx: 8 });
+      } catch (error) {
+        caught = error;
+      }
+      expect(caught).toBeInstanceOf(Error);
+      expect((caught as Error).message).toBe("Not enough memory to load job: model requires more system memory (40 GiB) than is available");
+      expect((await manager.state()).operation).toMatchObject({ kind: "idle", error: (caught as Error).message });
+    });
+
+    it("rejects with the unknown-model reason when the model is not installed", async () => {
+      const ollama = new FakeOllama({ models: [tagModel("other", 4)] }, { models: [] });
+      const manager = new ModelManager(ollama, new FakeGenerations(null), FAST_TIMING);
+      await expect(manager.loadAndWait("job", { confirm: true, numCtx: 8 })).rejects.toThrow("Unknown model: job");
+      expect(ollama.calls).toEqual([]);
+    });
+
+    it("waits for an owner's load still running, then loads its own model", async () => {
+      const ollama = new FakeOllama({ models: [tagModel("owner", 1), tagModel("job", 4)] }, { models: [] });
+      const gate = makeGate();
+      ollama.loadImpl = async (name) => {
+        if (name === "owner") await gate.wait;
+      };
+      const manager = new ModelManager(ollama, new FakeGenerations(null), FAST_TIMING);
+      await manager.load("owner");
+
+      const done = manager.loadAndWait("job", { confirm: true, numCtx: 8 });
+      await Bun.sleep(20);
+      expect(ollama.calls).toEqual([{ op: "load", name: "owner" }]);
+      gate.release();
+      await done;
+
+      expect(ollama.calls).toEqual([
+        { op: "load", name: "owner" },
+        { op: "unload", name: "owner" },
+        { op: "load", name: "job" },
+      ]);
+    });
+
+    it("with confirm, cancels a reply in progress before loading", async () => {
+      const events: string[] = [];
+      const ollama = new FakeOllama({ models: [tagModel("job", 4)] }, { models: [] });
+      ollama.loadImpl = async () => {
+        events.push("load");
+      };
+      const generations = new FakeGenerations({ id: "g", model: "job", started_at: "" } as unknown as Generation, events);
+      const manager = new ModelManager(ollama, generations, FAST_TIMING);
+
+      await manager.loadAndWait("job", { confirm: true, numCtx: 8 });
+
+      expect(events).toEqual(["cancel", "released", "load"]);
+    });
+
+    it("with the model already resident, still stops a reply in progress (confirmed) and sends no load", async () => {
+      const events: string[] = [];
+      const ollama = new FakeOllama({ models: [tagModel("job", 4)] }, { models: [] });
+      const generations = new FakeGenerations(null, events);
+      const manager = new ModelManager(ollama, generations, FAST_TIMING);
+      await manager.loadAndWait("job", { confirm: true, numCtx: 8 });
+      ollama.calls = [];
+      generations.active = { id: "g", model: "job", started_at: "" } as unknown as Generation;
+
+      await expect(manager.loadAndWait("job", { numCtx: 8 })).rejects.toBeInstanceOf(ConfirmationRequiredError);
+      expect(events).toEqual([]);
+      await manager.loadAndWait("job", { confirm: true, numCtx: 8 });
+
+      expect(events).toEqual(["cancel", "released"]);
+      expect(ollama.calls).toEqual([]);
+    });
+  });
 });

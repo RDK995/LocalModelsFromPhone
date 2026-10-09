@@ -17,6 +17,10 @@ export function parseQueueMode(value: string | undefined): QueueMode {
   return value === "start_at_once" || value === "run_on_my_word" ? value : DEFAULT_QUEUE_MODE;
 }
 
+/** A running or interrupted job, or one waiting for a package answer or a task-question answer, holds the queue. */
+const holdsQueue = (j: Job): boolean =>
+  j.state === "running" || j.state === "interrupted" || (j.state === "waiting_for_you" && (j.waiting_for === "package" || j.waiting_for === "task_question"));
+
 export class JobScheduler {
   /**
    * Run on my word: set by "Run queue", cleared when the queue is empty. Held in memory only, so it starts
@@ -53,6 +57,18 @@ export class JobScheduler {
       .sort((x, y) => ((x.queued_at ?? "") < (y.queued_at ?? "") ? -1 : (x.queued_at ?? "") > (y.queued_at ?? "") ? 1 : 0));
   }
 
+  /** FR6: whether a job added now (approved) would start at once: nothing holds the queue, none is queued, and the mode allows. */
+  wouldStartAdded(): boolean {
+    const jobs = this.store.list();
+    return !jobs.some(holdsQueue) && this.queued(jobs).length === 0 && (this.mode === "start_at_once" || this.runRequested);
+  }
+
+  /** FR6: whether "Run queue" now would start a job: nothing holds the queue and one is queued. */
+  wouldStartOnRun(): boolean {
+    const jobs = this.store.list();
+    return !jobs.some(holdsQueue) && this.queued(jobs).length > 0;
+  }
+
   /** "Run queue": in run-on-my-word mode the queue now runs to its end. Returns the id of the job this started, if any. */
   runQueue(): string | null {
     this.runRequested = true;
@@ -66,8 +82,7 @@ export class JobScheduler {
    */
   kick(): string | null {
     const jobs = this.store.list();
-    const holds = (j: Job) => j.state === "running" || j.state === "interrupted" || (j.state === "waiting_for_you" && (j.waiting_for === "package" || j.waiting_for === "task_question"));
-    if (jobs.some(holds)) return null;
+    if (jobs.some(holdsQueue)) return null;
     const [next] = this.queued(jobs);
     if (!next) {
       this.runRequested = false;

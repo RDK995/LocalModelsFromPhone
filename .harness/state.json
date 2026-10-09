@@ -20516,9 +20516,41 @@
             "reason_code": "DIFFICULT_CONCURRENCY",
             "detail": "job and C5/C6 share the one-model, one-activity rule; async background load; FR6 confirmation race"
           },
-          "status": "PENDING",
-          "attempts": [],
-          "notes": ""
+          "status": "ACCEPTED",
+          "attempts": [
+            {
+              "attempt": 4,
+              "tier": "Top",
+              "model": "opus",
+              "result": "INTERRUPTED",
+              "verifier": null,
+              "artifact": null,
+              "commit": null,
+              "note": "worker hit its turn limit without a report; draft left in tree; orchestrator handoff .harness/handoffs/M46-T2-continuation-1.md"
+            },
+            {
+              "attempt": 4,
+              "continuation": 1,
+              "tier": "Top",
+              "model": "opus",
+              "result": "CONTINUE",
+              "verifier": null,
+              "artifact": ".harness/handoffs/M46-T2-continuation-2.md",
+              "commit": null,
+              "note": "scenario (b) hung; diagnosis (Bun fetch) later shown wrong"
+            },
+            {
+              "attempt": 4,
+              "continuation": 2,
+              "tier": "Top",
+              "model": "opus",
+              "result": "PASS",
+              "verifier": "PASS (targeted 65 pass; full suite 941 pass 0 fail; tsc exit 0; files within allowed; tests weakened NO; manager.test.ts +9 tests only)",
+              "artifact": ".harness/evidence/M46-T2-verifier.log",
+              "commit": "PENDING"
+            }
+          ],
+          "notes": "(b) hang was a test-helper bug (async fn returning the stream-text promise). Known gaps: clarifying/proposal model calls (job not running) do not ensure the job model; AC3(c) tested on the package-answer path only (task-question path same route handling, untested)."
         },
         {
           "id": "T3",
@@ -20544,7 +20576,8 @@
       "validation": [],
       "follow_ups": [
         "Archiving 2026-10-09 (M46 pickup): M44b moved to .harness/archive/M44b.md (milestones.md 1254 -> 1212 lines; archive 53 lines + 1 trailing blank = 54 moved; 1254-54+12 kept = 1212). Still over 400: the rest is archived stubs and TODO milestones M46-M52; nothing else is archivable (M45 is the protected most-recently-settled).",
-        "T1 (2026-10-09): JobService.isRunning() parses every job JSON per /v1/chat and /v1/models request - fine at current scale, an in-memory index would be cheaper. waiting_for_you allowance tested for waiting_for 'approval' only (package/task-question waits not separately tested in T1)."
+        "T1 (2026-10-09): JobService.isRunning() parses every job JSON per /v1/chat and /v1/models request - fine at current scale, an in-memory index would be cheaper. waiting_for_you allowance tested for waiting_for 'approval' only (package/task-question waits not separately tested in T1).",
+        "T2 (2026-10-10): model calls while a job is clarifying/proposing scenarios (not running) do not load the job model through the model manager (packet design point 2) - Ollama may auto-load it. AC3(c) has no scenario for the task-question answer path. Loading is opt-in via JobsOptions.loadJobModel (true only in server/src/index.ts)."
       ],
       "complexity_signals": [
         "CONCURRENCY_LIFECYCLE"

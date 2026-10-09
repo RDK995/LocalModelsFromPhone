@@ -2,7 +2,7 @@
  * FR65 job routes (component C4 surface for the C16 jobs). Kept apart from buildRoutes.
  */
 
-import { JobError, JobService, type TaskLimits } from "../jobs/jobs";
+import { JobError, JobService, ReplyInProgressError, type JobModelOptions, type TaskLimits } from "../jobs/jobs";
 import type { QueueMode } from "../jobs/jobQueue";
 import type { Job } from "../jobs/jobStore";
 import { listProjects, readProjectsConfig } from "../jobs/projects";
@@ -18,6 +18,11 @@ export interface JobsOptions {
   queueMode?: QueueMode;
   /** FR62(c) per-task caps and clock; defaults are the Decisions values (tests shrink them). */
   taskLimits?: TaskLimits;
+  /**
+   * FR73 / FR3: before each model call a running job makes, load the job model through the model manager.
+   * Off by default so tests with chat-only fake Ollamas run as before; the production server turns it on.
+   */
+  loadJobModel?: boolean;
 }
 
 function json(data: unknown, status = 200): Response {
@@ -25,11 +30,25 @@ function json(data: unknown, status = 200): Response {
 }
 const fail = (error: string, reason: string, status: number, extra: Record<string, unknown> = {}) =>
   json({ error, message: reason, reason, ...extra }, status);
+/** FR6: 409 confirmation_required, the same body shape as a refused model load. */
+const confirmationRequired = (error: ReplyInProgressError) =>
+  json({ error: "confirmation_required", message: error.message, reasons: [...error.reasons] }, 409);
+/** The body's `confirm` field; the body is optional, so a missing or non-JSON body has none. */
+async function readConfirm(req: Request): Promise<unknown> {
+  try {
+    const raw: unknown = await req.json();
+    return typeof raw === "object" && raw !== null ? (raw as { confirm?: unknown }).confirm : undefined;
+  } catch {
+    return undefined;
+  }
+}
 
 export function buildJobRoutes(
   options: JobsOptions | undefined,
   projects: { configFile: string } | undefined,
-  ollama: OllamaChatClient
+  ollama: OllamaChatClient,
+  /** FR73 / FR6: the job-model port (used only when `options.loadJobModel`) and the chat-reply check. */
+  models: JobModelOptions = {}
 ): { routes: Route[]; jobRunning: () => boolean } {
   if (!options) return { routes: [], jobRunning: () => false };
   const service = new JobService(options.jobsDir, ollama, (name) => {
@@ -39,13 +58,17 @@ export function buildJobRoutes(
     } catch {
       return null;
     }
-  }, options.worktreesDir, undefined, options.queueMode, options.taskLimits);
+  }, options.worktreesDir, undefined, options.queueMode, options.taskLimits, {
+    jobModel: options.loadJobModel ? models.jobModel : undefined,
+    replyInProgress: models.replyInProgress,
+  });
   const decide = (run: () => Job | null): Response => {
     try {
       const job = run();
       return job ? json(job) : notFound();
     } catch (error) {
       if (error instanceof JobError) return fail(error.code, error.reason, error.code === "wrong_state" ? 409 : 400);
+      if (error instanceof ReplyInProgressError) return confirmationRequired(error);
       throw error;
     }
   };
@@ -89,7 +112,16 @@ export function buildJobRoutes(
       // { queue_mode, started: <id of the job this call started> | null, queued: <ids still waiting, in order> }.
       method: "POST",
       path: "/v1/jobs/run-queue",
-      handler: () => json({ queue_mode: service.queueMode, ...service.runQueue() }),
+      // FR6: when this would start a job while a chat reply is being written, it needs { "confirm": true } (409 confirmation_required).
+      handler: async (req) => {
+        const confirm = await readConfirm(req);
+        try {
+          return json({ queue_mode: service.queueMode, ...service.runQueue(confirm) });
+        } catch (error) {
+          if (error instanceof ReplyInProgressError) return confirmationRequired(error);
+          throw error;
+        }
+      },
     },
     {
       method: "GET",
@@ -137,7 +169,11 @@ export function buildJobRoutes(
     {
       method: "POST",
       path: "/v1/jobs/{id}/approve",
-      handler: (_req, params) => decide(() => service.approve(params.id)),
+      // FR6: when the job would start at once while a chat reply is being written, it needs { "confirm": true }.
+      handler: async (req, params) => {
+        const confirm = await readConfirm(req);
+        return decide(() => service.approve(params.id, confirm));
+      },
     },
     {
       // FR65: cancel a job that has not started (clarifying, waiting_for_you or queued); 409 wrong_state otherwise.
@@ -150,12 +186,18 @@ export function buildJobRoutes(
       // on; refuse tells the model. 409 wrong_state unless the job is waiting for a package answer.
       method: "POST",
       path: "/v1/jobs/{id}/package/allow",
-      handler: (_req, params) => decide(() => service.allowPackage(params.id)),
+      handler: async (req, params) => {
+        const confirm = await readConfirm(req);
+        return decide(() => service.allowPackage(params.id, confirm));
+      },
     },
     {
       method: "POST",
       path: "/v1/jobs/{id}/package/refuse",
-      handler: (_req, params) => decide(() => service.refusePackage(params.id)),
+      handler: async (req, params) => {
+        const confirm = await readConfirm(req);
+        return decide(() => service.refusePackage(params.id, confirm));
+      },
     },
     {
       // FR71: answer the multiple-choice question about a task that keeps failing: {"choice": <option index>}.
@@ -169,8 +211,8 @@ export function buildJobRoutes(
         } catch {
           raw = undefined;
         }
-        const choice = typeof raw === "object" && raw !== null ? (raw as { choice?: unknown }).choice : undefined;
-        return decide(() => service.answerTaskQuestion(params.id, choice));
+        const body = typeof raw === "object" && raw !== null ? (raw as { choice?: unknown; confirm?: unknown }) : {};
+        return decide(() => service.answerTaskQuestion(params.id, body.choice, body.confirm));
       },
     },
     {
@@ -228,14 +270,17 @@ export function buildJobRoutes(
     },
     {
       // FR75: resume an interrupted job from its last commit; 409 wrong_state for any other state.
+      // FR6: while a chat reply is being written it needs { "confirm": true } (409 confirmation_required).
       method: "POST",
       path: "/v1/jobs/{id}/resume",
-      handler: async (_req, params) => {
+      handler: async (req, params) => {
+        const confirm = await readConfirm(req);
         try {
-          const job = await service.resume(params.id);
+          const job = await service.resume(params.id, confirm);
           return job ? json(job) : notFound();
         } catch (error) {
           if (error instanceof JobError) return fail(error.code, error.reason, error.code === "wrong_state" ? 409 : 400);
+          if (error instanceof ReplyInProgressError) return confirmationRequired(error);
           throw error;
         }
       },

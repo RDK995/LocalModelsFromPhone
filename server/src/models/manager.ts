@@ -44,6 +44,12 @@ export interface ModelOperationOptions {
   confirm?: boolean;
 }
 
+/** A load a caller awaits to the end (M46: a coding job loading its model under FR3). */
+export interface LoadAndWaitOptions extends ModelOperationOptions {
+  /** Context window to load the model with; overrides the research num_ctx. */
+  numCtx?: number;
+}
+
 export type ConfirmationReason = ConfirmationRequiredBody["reasons"][number];
 
 /** How ModelManager waits for a background operation without sleeping in tests. */
@@ -155,6 +161,8 @@ export class ModelManager {
    * in `state().operation`, yet already blocks a second load/unload and chat.
    */
   private claimed = false;
+  /** The background load/unload run while one is running; null otherwise. */
+  private backgroundRun: Promise<Operation> | null = null;
   private loadedByServer: string | null = null;
   private readonly timing: ModelManagerTiming;
   /** Successful /api/show answers for the `tools` capability, by model name. */
@@ -244,6 +252,62 @@ export class ModelManager {
    * ConfirmationRequiredError.
    */
   async load(name: string, options: ModelOperationOptions = {}): Promise<Operation> {
+    return (await this.startLoad(name, options)).started;
+  }
+
+  /**
+   * M46 (FR3 for coding jobs): make `name` the resident model and resolve once that is done. Waits
+   * (bounded by maxWaitMs while a request is only being checked) for a load/unload already running to
+   * end; if `name` is then the only resident model and this server loaded it, nothing is sent (a reply
+   * in progress is still stopped, under the same confirmation rule).
+   * Otherwise a swap-load runs exactly as `load` (same refusals, same confirmation rule), with
+   * `numCtx` as the load's num_ctx, and this resolves when its background run ends. A failed run
+   * rejects with an Error whose message is the FR3 failure text (`operation.error`).
+   */
+  async loadAndWait(name: string, options: LoadAndWaitOptions = {}): Promise<void> {
+    const deadline = Date.now() + this.timing.maxWaitMs;
+    for (;;) {
+      await this.waitUntilIdle();
+      let ps: OllamaPsResponse;
+      try {
+        ps = await this.ollama.ps();
+      } catch {
+        throw new OllamaDownError();
+      }
+      if (this.loadedByServer === name && ps.models.length > 0 && ps.models.every((m) => m.name === name)) {
+        // Nothing to load, but the caller must still not run beside a reply (FR6 applies as for a load).
+        if (this.generations.getActiveGeneration() !== null) {
+          if (options.confirm !== true) throw new ConfirmationRequiredError(["reply_in_progress"]);
+          try {
+            await this.stopActiveReply();
+          } catch (error) {
+            throw new Error(reasonForError(error, name, "Load"));
+          }
+        }
+        return;
+      }
+      let run: Promise<Operation>;
+      try {
+        run = (await this.startLoad(name, options, options.numCtx)).run;
+      } catch (error) {
+        // Another load/unload claimed the manager between the wait and ours: wait for it too.
+        if (error instanceof OperationInProgressError && Date.now() < deadline) continue;
+        throw error;
+      }
+      const ended = await run;
+      if (ended.error !== undefined) {
+        throw new Error(ended.error);
+      }
+      return;
+    }
+  }
+
+  /** Validate, claim, apply the confirmation rule, then start the background load run. */
+  private async startLoad(
+    name: string,
+    options: ModelOperationOptions,
+    numCtx?: number
+  ): Promise<{ started: Operation; run: Promise<Operation> }> {
     let tags: OllamaTagsResponse;
     try {
       tags = await this.ollama.tags();
@@ -258,11 +322,13 @@ export class ModelManager {
 
     this.operation = { kind: "loading", model: name };
     const started = this.operation;
-    void this.runLoad(name);
-    return started;
+    const run = this.runLoad(name, numCtx);
+    this.backgroundRun = run;
+    return { started, run };
   }
 
-  private async runLoad(name: string): Promise<void> {
+  /** The background half of a load; never rejects, resolves with the operation it ended with. */
+  private async runLoad(name: string, numCtx?: number): Promise<Operation> {
     try {
       await this.stopActiveReply();
     } catch (error) {
@@ -273,7 +339,7 @@ export class ModelManager {
         error: reasonForError(error, name, "Load"),
         error_code: errorCodeForLoadFailure(error),
       });
-      return;
+      return this.operation;
     }
 
     try {
@@ -292,8 +358,9 @@ export class ModelManager {
         await this.waitUntilCleared(toUnload);
       }
 
-      if (this.research.model !== undefined && name === this.research.model && this.research.numCtx !== undefined) {
-        await this.ollama.load(name, { num_ctx: this.research.numCtx });
+      const ctx = numCtx ?? (this.research.model !== undefined && name === this.research.model ? this.research.numCtx : undefined);
+      if (ctx !== undefined) {
+        await this.ollama.load(name, { num_ctx: ctx });
       } else {
         await this.ollama.load(name);
       }
@@ -309,6 +376,7 @@ export class ModelManager {
         error_code: errorCodeForLoadFailure(error),
       });
     }
+    return this.operation;
   }
 
   /**
@@ -327,11 +395,12 @@ export class ModelManager {
     this.operation =
       residentName !== undefined ? { kind: "unloading", model: residentName } : { kind: "unloading" };
     const started = this.operation;
-    void this.runUnload();
+    const run = this.runUnload();
+    this.backgroundRun = run;
     return started;
   }
 
-  private async runUnload(): Promise<void> {
+  private async runUnload(): Promise<Operation> {
     let currentName: string | undefined;
     try {
       await this.stopActiveReply();
@@ -357,6 +426,7 @@ export class ModelManager {
     } catch (error) {
       this.finish({ kind: "idle", error: reasonForError(error, currentName ?? "model", "Unload") });
     }
+    return this.operation;
   }
 
   /**
@@ -413,6 +483,26 @@ export class ModelManager {
   private finish(operation: Operation): void {
     this.operation = operation;
     this.claimed = false;
+    this.backgroundRun = null;
+  }
+
+  /**
+   * Wait until no load/unload is running or being checked: a running one is awaited to its end; one
+   * still being checked is polled for, bounded by maxWaitMs.
+   */
+  private async waitUntilIdle(): Promise<void> {
+    const deadline = Date.now() + this.timing.maxWaitMs;
+    for (;;) {
+      if (!this.isBusy()) return;
+      if (this.backgroundRun !== null) {
+        await this.backgroundRun;
+        continue;
+      }
+      if (Date.now() >= deadline) {
+        throw new OperationInProgressError("Timed out waiting for another model operation to finish");
+      }
+      await this.sleep(this.timing.pollIntervalMs);
+    }
   }
 
   /**

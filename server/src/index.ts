@@ -124,6 +124,7 @@ export function main(env: Record<string, string | undefined> = process.env): voi
       jobsDir: env.PHONE_MODELS_JOBS_DIR || DEFAULT_JOBS_DIR,
       worktreesDir: env.PHONE_MODELS_WORKTREES_DIR || DEFAULT_WORKTREES_DIR,
       queueMode: parseQueueMode(env.PHONE_MODELS_JOB_QUEUE_MODE),
+      loadJobModel: true,
     },
   });
 

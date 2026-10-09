@@ -120,6 +120,28 @@ export class JobError extends Error {
   }
 }
 
+/**
+ * FR73 / FR3: how a job makes its model the resident model before a model call. Owned by C16; the server
+ * builds it over the model manager (C5). Rejects with an Error whose message is the FR3 failure text.
+ */
+export interface JobModelPort {
+  ensureLoaded(name: string, numCtx: number): Promise<void>;
+}
+
+/** C5/C6 facts a job needs: its model port (absent: model calls go straight to the client) and whether a chat reply is being written. */
+export interface JobModelOptions {
+  jobModel?: JobModelPort;
+  replyInProgress?: () => boolean;
+}
+
+/** FR6: an owner action would start a job while a chat reply is being written, and it was not confirmed. */
+export class ReplyInProgressError extends Error {
+  readonly reasons = ["reply_in_progress"] as const;
+  constructor() {
+    super("A reply is still being written, and starting the job will stop it. Send { \"confirm\": true } to go ahead.");
+  }
+}
+
 const now = () => new Date().toISOString();
 
 export class JobService {
@@ -147,7 +169,9 @@ export class JobService {
     private readonly log: (line: JobCallLog) => void = logJobCall,
     /** FR62(a): when queued jobs start. */
     queueMode: QueueMode = DEFAULT_QUEUE_MODE,
-    private readonly limits: TaskLimits = {}
+    private readonly limits: TaskLimits = {},
+    /** FR73 / FR6: the job-model port and the chat-reply check. */
+    private readonly models: JobModelOptions = {}
   ) {
     this.store = new JobStore(jobsDir);
     this.scheduler = new JobScheduler(this.store, queueMode, (job) => this.startJob(job));
@@ -417,12 +441,13 @@ export class JobService {
    * jobs, from where it stopped: the interrupted task, or the stage it was in before tasks began.
    * @throws {JobError} wrong_state (409); null when there is no such job
    */
-  async resume(id: string): Promise<Job | null> {
+  async resume(id: string, confirm?: unknown): Promise<Job | null> {
     const job = this.store.load(id);
     if (!job) return null;
     if (job.state !== "interrupted") {
       throw new JobError("wrong_state", `The job is ${job.state}; only an interrupted job can be resumed.`);
     }
+    this.confirmPastReply(confirm);
     this.claim(job);
     try {
       if (job.worktree) await resetJobWorktree(job.worktree.path);
@@ -444,16 +469,16 @@ export class JobService {
   }
 
   /** FR70: the owner allows the pending package request; the paused task runs the install and carries on. @throws {JobError} wrong_state (409); null when there is no such job */
-  allowPackage(id: string): Job | null {
-    return this.answerPackage(id, "allow");
+  allowPackage(id: string, confirm?: unknown): Job | null {
+    return this.answerPackage(id, "allow", confirm);
   }
 
   /** FR70: the owner refuses the pending package request; the paused task carries on without it. @throws {JobError} wrong_state (409); null when there is no such job */
-  refusePackage(id: string): Job | null {
-    return this.answerPackage(id, "refuse");
+  refusePackage(id: string, confirm?: unknown): Job | null {
+    return this.answerPackage(id, "refuse", confirm);
   }
 
-  private answerPackage(id: string, kind: "allow" | "refuse"): Job | null {
+  private answerPackage(id: string, kind: "allow" | "refuse", confirm?: unknown): Job | null {
     const stored = this.store.load(id);
     if (!stored) return null;
     const waiter = this.packageWaiters.get(id);
@@ -462,6 +487,7 @@ export class JobService {
     if (stored.state !== "waiting_for_you" || stored.waiting_for !== "package" || !waiter || !job || !pending || pending.decision) {
       throw new JobError("wrong_state", `The job is ${stored.state}; it is not waiting for a package answer.`);
     }
+    this.confirmPastReply(confirm);
     const at = now();
     pending.decision = { kind, at };
     job.state = "running";
@@ -479,7 +505,7 @@ export class JobService {
    * again and the task's next attempt carries the chosen option.
    * @throws {JobError} wrong_state (409) or invalid_request (400); null when there is no such job
    */
-  answerTaskQuestion(id: string, choice: unknown): Job | null {
+  answerTaskQuestion(id: string, choice: unknown, confirm?: unknown): Job | null {
     const stored = this.store.load(id);
     if (!stored) return null;
     const waiter = this.questionWaiters.get(id);
@@ -491,6 +517,7 @@ export class JobService {
     if (typeof choice !== "number" || !Number.isInteger(choice) || choice < 0 || choice >= pending.options.length) {
       throw new JobError("invalid_request", `Send { "choice": <option index> } with an index from 0 to ${pending.options.length - 1}.`);
     }
+    this.confirmPastReply(confirm);
     const at = now();
     const option = pending.options[choice];
     pending.decision = { kind: "chosen", at, choice, option };
@@ -510,10 +537,11 @@ export class JobService {
   }
 
   /** @throws {JobError} wrong_state (409); null when there is no such job */
-  approve(id: string): Job | null {
+  approve(id: string, confirm?: unknown): Job | null {
     const job = this.store.load(id);
     if (!job) return null;
     const latest = this.awaitingApproval(job);
+    if (this.scheduler.wouldStartAdded()) this.confirmPastReply(confirm);
     const at = now();
     latest.decision = { kind: "approved", at };
     job.approved_scenarios = { proposal: latest.proposal, feature: latest.feature, plain_text: latest.plain_text };
@@ -552,7 +580,8 @@ export class JobService {
   }
 
   /** "Run queue" (FR62(a)): the started job's id (null if one is already running or none is queued) and the ids still queued. */
-  runQueue(): { started: string | null; queued: string[] } {
+  runQueue(confirm?: unknown): { started: string | null; queued: string[] } {
+    if (this.scheduler.wouldStartOnRun()) this.confirmPastReply(confirm);
     const started = this.scheduler.runQueue();
     return { started, queued: this.scheduler.queued().map((j) => j.id) };
   }
@@ -697,6 +726,7 @@ export class JobService {
     for (let attempt = 1; attempt <= MAX_STEP_DEFINITION_ATTEMPTS; attempt++) {
       const job = this.store.load(id);
       if (!job) return;
+      await this.ensureJobModel();
       const startedAt = Date.now();
       let outcome: "ok" | "invalid" | "error" = "error";
       let detail: string | undefined;
@@ -890,6 +920,7 @@ export class JobService {
         options: { num_ctx: JOB_NUM_CTX },
         think: true,
       };
+      await this.ensureJobModel();
       const startedAt = Date.now();
       let outcome: "ok" | "invalid" | "error" = "error";
       let detail: string | undefined;
@@ -1062,6 +1093,7 @@ export class JobService {
         options: { num_ctx: JOB_NUM_CTX },
         think: true,
       };
+      await this.ensureJobModel();
       const startedAt = Date.now();
       let outcome: "ok" | "invalid" | "error" = "error";
       let detail: string | undefined;
@@ -1119,6 +1151,7 @@ export class JobService {
         options: { num_ctx: JOB_NUM_CTX },
         think: false,
       };
+      await this.ensureJobModel();
       const startedAt = Date.now();
       let outcome: "ok" | "invalid" | "error" = "error";
       let detail: string | undefined;
@@ -1240,6 +1273,7 @@ export class JobService {
         think: attempt.think,
         keep_alive: -1,
       };
+      await this.ensureJobModel();
       const startedAt = Date.now();
       let outcome: "ok" | "invalid" | "error" = "error";
       let detail: string | undefined;
@@ -1693,6 +1727,29 @@ export class JobService {
       think: false,
     };
     return this.chat(request);
+  }
+
+  /**
+   * FR6: an owner action that makes a job "running" at once while a chat reply is being written needs
+   * `confirm === true` (the job's model load then stops the reply). @throws {ReplyInProgressError}
+   */
+  private confirmPastReply(confirm: unknown): void {
+    if (confirm !== true && this.models.replyInProgress?.()) throw new ReplyInProgressError();
+  }
+
+  /**
+   * FR73 / FR3: before each model call a running job makes, the job model becomes the resident model
+   * through the model manager (nothing is sent when it already is). A failed load throws, which ends the
+   * step: the job becomes stuck with the FR3 failure text, and no task attempt is counted.
+   */
+  private async ensureJobModel(): Promise<void> {
+    const port = this.models.jobModel;
+    if (!port) return;
+    try {
+      await port.ensureLoaded(JOB_MODEL, JOB_NUM_CTX);
+    } catch (error) {
+      throw new Error(`The job model ${JOB_MODEL} could not be loaded: ${error instanceof Error ? error.message : String(error)}`);
+    }
   }
 
   /** `chat` that also writes the FR41 log line for the request. */

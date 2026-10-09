@@ -747,7 +747,12 @@ export function createServer({
   const genManager = manager ?? new GenerationManager(ollama);
   const modelManager = models ?? new ModelManager(ollama, genManager, {}, { model: researchModel, numCtx: genManager.researchNumCtx() });
 
-  const jobRoutes = buildJobRoutes(jobs, projects, ollama);
+  const jobRoutes = buildJobRoutes(jobs, projects, ollama, {
+    // FR73 / FR3: a running job's model is swap-loaded through the model manager. The owner already
+    // confirmed at the job route (FR6), and while a job runs no chat can start, so this load is confirmed.
+    jobModel: { ensureLoaded: (name, numCtx) => modelManager.loadAndWait(name, { confirm: true, numCtx }) },
+    replyInProgress: () => genManager.getActiveGeneration() !== null,
+  });
   const routes = [...buildRoutes({
     genManager,
     modelManager,
