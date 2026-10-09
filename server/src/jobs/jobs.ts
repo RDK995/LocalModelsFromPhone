@@ -33,6 +33,8 @@ export const MAX_STEP_DEFINITION_ATTEMPTS = 3;
 
 /** One planning attempt plus one re-plan (FR68). */
 export const MAX_PLAN_ATTEMPTS = 2;
+/** Rounds of "send back with a note" a job may have at sign-off (FR72). */
+export const MAX_SEND_BACKS = 2;
 const MAX_PLAN_FILES_LISTED = 200;
 const MAX_FILE_CHARS = 8000;
 
@@ -40,7 +42,7 @@ export type ProjectResolver = (name: string) => { folder: string; language: stri
 
 export class JobError extends Error {
   constructor(
-    readonly code: "wrong_state" | "invalid_answers" | "invalid_note" | "confirmation_required",
+    readonly code: "wrong_state" | "invalid_answers" | "invalid_note" | "confirmation_required" | "invalid_request" | "send_back_limit",
     readonly reason: string
   ) {
     super(reason);
@@ -83,6 +85,7 @@ export class JobService {
       frozen_checks: null,
       protected_tests: [],
       plan: null,
+      earlier_plans: [],
       stage: null,
       current_task: null,
       checks: [],
@@ -149,6 +152,37 @@ export class JobService {
     if (!job) return null;
     if (!job.sign_off) throw new JobError("wrong_state", `The job is ${job.state}; it is not ready for sign-off.`);
     return signOffView(job);
+  }
+
+  /**
+   * Send back with a note (FR72): one more round of planning, tasks, task checks and the final run on the
+   * same worktree and branch, with the note in the planning call. Scenarios stay frozen; at most MAX_SEND_BACKS rounds.
+   * @throws {JobError} wrong_state (409), invalid_request (400) or send_back_limit (409); null when there is no such job
+   */
+  sendBack(id: string, note: unknown): Job | null {
+    const job = this.store.load(id);
+    if (!job) return null;
+    if (job.state !== "ready_for_sign_off" || !job.worktree) {
+      throw new JobError("wrong_state", `The job is ${job.state}; it is not ready for sign-off.`);
+    }
+    if (typeof note !== "string" || note.trim() === "") {
+      throw new JobError("invalid_request", "A send-back needs a note: { \"note\": \"what to change\" }.");
+    }
+    if (job.decisions.filter((d) => d.kind === "send_back").length >= MAX_SEND_BACKS) {
+      throw new JobError("send_back_limit", `This job has already been sent back ${MAX_SEND_BACKS} times.`);
+    }
+    const at = now();
+    if (job.plan) job.earlier_plans.push(job.plan);
+    job.decisions.push({ kind: "send_back", at, note: note.trim() });
+    job.events.push({ at, kind: "sent_back", detail: note.trim() });
+    job.state = "running";
+    job.stage = "planning";
+    job.current_task = null;
+    job.sign_off = null;
+    job.updated_at = at;
+    this.store.save(job);
+    this.enqueue(job.id, () => this.runJob(job.id));
+    return job;
   }
 
   /**
@@ -491,6 +525,10 @@ export class JobService {
         `The approved scenarios (the feature file):\n${job.approved_scenarios!.feature}`,
         `The files in the project:\n${listing}`,
       ];
+      const notes = job.decisions.filter((d) => d.kind === "send_back").map((d) => d.note);
+      if (notes.length > 0) {
+        parts.push(`The owner sent the work back. Their notes, oldest first (plan the further changes they ask for):\n- ${notes.join("\n- ")}`);
+      }
       if (reasons.length > 0) {
         parts.push(`Your previous plan was rejected for these reasons; plan again and fix every one:\n- ${reasons.join("\n- ")}`);
       }

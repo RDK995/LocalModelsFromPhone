@@ -19137,7 +19137,9 @@
           "id": "M41-AC3",
           "text": "API test: send back with a note runs one more planning and task round with the note in the planning call and the approved scenario files unchanged; a third send-back is refused.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsSendBack.test.ts (M41-T4): send back N1 -> 200, decision {kind send_back, at, note} and event sent_back, job runs planning/tasks/checks/final again to ready_for_sign_off; the captured planning request carries the note (both N1 and N2 on the second round, in order); new commits descend from the earlier tip on ken-code/<id>; checks appended; frozen scenario and step-definition sha256 unchanged; earlier_plans kept; sign_off re-captured at the new tip; third send-back 409 send_back_limit with the record unchanged; empty note 400, wrong state 409, unknown 404 — .harness/evidence/M41-T4-verifier.log (exit 0: 2 pass; 403 pass across src/http src/jobs; tsc clean)"
+          ]
         },
         {
           "id": "M41-AC4",
@@ -19201,7 +19203,7 @@
           "evidence": ".harness/evidence/M41-T2-verifier.log",
           "status": "ACCEPTED",
           "packet": ".harness/tasks/M41-T2.md",
-          "commit": null
+          "commit": "efc274b"
         },
         {
           "id": "M41-T3",
@@ -19222,7 +19224,7 @@
           "evidence": ".harness/evidence/M41-T3-verifier.log",
           "status": "ACCEPTED",
           "packet": ".harness/tasks/M41-T3.md",
-          "commit": null
+          "commit": "bcf9c41"
         },
         {
           "id": "M41-T4",
@@ -19233,9 +19235,15 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "re-entering the existing runJob loop on an existing worktree and branch"
           },
-          "attempts": [],
-          "evidence": null,
-          "status": "PLANNED",
+          "attempts": [
+            {
+              "rung": 3,
+              "tier": "Mid",
+              "result": "PASS"
+            }
+          ],
+          "evidence": ".harness/evidence/M41-T4-verifier.log",
+          "status": "ACCEPTED",
           "packet": ".harness/tasks/M41-T4.md",
           "commit": null
         },
@@ -19262,7 +19270,8 @@
         "Size: 6 acceptance criteria (6-7 band: run it, size noted).",
         "Handoff 2026-10-09 (implementation phase, before any task): branch opened and Baseline recorded; M40a archived. Not yet done: recon of server/src/jobs (step library existence, job record store, sign-off route), task breakdown and packets. No task routed.",
         "M41-T2 (optional): approve event kind is `approved`, the same kind scenario approval uses (detail differs); approve skips worktree removal when the project cannot be resolved but still marks the job approved; step-library entry files lists every frozen features/steps file of the job, not only the one defining the phrase; the no-push/merge/rebase assertion is a source-text check.",
-        "M41-T3 (optional): throw away from stuck-with-worktree is allowed but not driven by a test; the M41-T2 source-text assertion slices worktree.ts from removeJobWorktree to end of file, so it is order-sensitive (T3 placed deleteJobBranch above it to keep it passing)."
+        "M41-T3 (optional): throw away from stuck-with-worktree is allowed but not driven by a test; the M41-T2 source-text assertion slices worktree.ts from removeJobWorktree to end of file, so it is order-sensitive (T3 placed deleteJobBranch above it to keep it passing).",
+        "M41-T4 (optional): the send-back test passed on its first run (no red observed by the worker), since the frozen-file guard already existed from M40b."
       ],
       "complexity_signals": [],
       "ordering_decision": "Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and current_milestone was null, so the new milestones run in order M34 ... M52. FR62 says the timing study comes first and nothing else in FR63-FR77 is built until the owner's (a)-(c) choices are recorded, so M34-M35 are the study and every later milestone is gated on M35. After the gate, ordered by integration risk: projects and both starter kits first (M36-M37; the Python toolchain is not installed and cucumber-js under Bun is unchecked), then the server job pipeline as a walking skeleton through the API with a scripted fake Ollama (questions/scenarios M38, red gate M39, tasks to ready for sign-off M40, sign-off and record M41), then deepening it (queue and restarts M42, worker guards M43, allow-list and packages M44, failing tasks M45, chat waits M46, pinned model M47), then the phone screens (M48-M50), then the live Mac run (M51) and the live iPhone proof (M52), which need everything before them.",

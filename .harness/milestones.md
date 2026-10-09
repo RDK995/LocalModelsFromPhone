@@ -881,13 +881,15 @@ C4, C7, C16 (C16 per D-M36-1, agreed by the owner 2026-10-08; it owns the job li
 
 - M41-AC1: server/src/http/jobsSignOffView.test.ts (M41-T1) — scenarios with result, every check with command and exit status, files with added/removed equal to `git diff --numstat` and diff equal to `git diff <base>..<branch> -- <path>`, sha256 at tip; 409 not ready, 404 unknown; checkout unchanged. .harness/evidence/M41-T1-verifier.log (exit 0).
 - M41-AC2: server/src/http/jobsSignOffApprove.test.ts (M41-T2) — approve -> approved, branch named, decision and event recorded; worktree removed (dir and git worktree list); ken-code/<id> tip unchanged; checkout branch/HEAD unchanged, no remote, only `git worktree remove` on the path; frozen step-library entry at <jobsDir>/step-library/<project>.json offered in the next job's proposal phrase enum; 409/404. .harness/evidence/M41-T2-verifier.log (exit 0).
+- M41-AC3: server/src/http/jobsSendBack.test.ts (M41-T4) — send back with a note runs one more planning/task/check/final round on the same branch (new commits descend from the earlier tip) with every note in the captured planning request; frozen scenario and step-definition hashes unchanged; earlier plan kept; sign-off re-captured; third send-back 409 send_back_limit, record unchanged; 400/409/404. .harness/evidence/M41-T4-verifier.log (exit 0).
 - M41-AC4: server/src/http/jobsThrowAway.test.ts (M41-T3) — without `confirm: true` (no body, {}, false, "yes") 400 confirmation_required and the record is byte-identical, worktree and branch kept; with it the worktree and `ken-code/<id>` are deleted (only that branch), the job is thrown_away with decision and event; checkout unchanged; 409 repeat/approved, 404 unknown. .harness/evidence/M41-T3-verifier.log (exit 0).
 
 Tasks:
 - T1 — sign-off view (AC1)   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS — verifier exit 0
 - T2 — approve at sign-off (AC2)   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS — verifier exit 0
 - T3 — throw away with confirmation (AC4)   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS — verifier exit 0
-- T4..T5 — PLANNED, not yet routed
+- T4 — send back with a note, max 2 (AC3)   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS — verifier exit 0
+- T5 — PLANNED, not yet routed
 
 ### Validation
 

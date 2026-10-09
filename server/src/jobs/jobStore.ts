@@ -73,6 +73,8 @@ export interface Job {
   protected_tests: Array<{ path: string; sha256: string }>;
   /** The task plan once accepted (FR68). */
   plan: JobPlan | null;
+  /** Plans replaced by a send-back round (FR72), oldest first. */
+  earlier_plans: JobPlan[];
   /** Where the work loop is: "planning", "working" or "tasks_checked"; null before it starts. */
   stage: string | null;
   /** Index into plan.tasks of the task being worked. */
@@ -116,6 +118,7 @@ export class JobStore {
       job.frozen_checks ??= null;
       job.protected_tests ??= [];
       job.plan ??= null;
+      job.earlier_plans ??= [];
       job.stage ??= null;
       job.current_task ??= null;
       job.checks ??= [];
