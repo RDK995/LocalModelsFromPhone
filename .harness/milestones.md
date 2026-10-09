@@ -916,6 +916,8 @@ C4, C7, C16 (C16 per D-M36-1, agreed by the owner 2026-10-08; it owns the job li
 
 - T1 — five checked actions, path rules, wall-clock cap. Mid (sonnet), attempt 3, PASS — routed Mid: ORDINARY_IMPLEMENTATION. Commit 5ddc132. Verifier: `cd server && bun test src/http/jobsWorkerActions.test.ts src/jobs/workerActions.test.ts && bun test src/http/jobs && bun run typecheck` exit 0 (20 pass; 108 pass; tsc 0); full `bun test` 788 pass 0 fail. Artifacts: .harness/evidence/M43-T1-worker.log, .harness/evidence/M43-T1-verifier.log. Packet amended after the attempt to allow server/src/http/jobRoutes.ts (JobsOptions lives there; listing only server.ts was a packet error). Covers M43-AC1 (API: each action, nine rejection cases with reason in next request and model_calls "invalid") and the cap half of M43-AC3 (API: turn cap, injected-clock wall cap).
 
+- T2 — forgiving edits, whole-file mode, per-file lint/typecheck. Mid (sonnet), attempt 3, PASS — routed Mid: ORDINARY_IMPLEMENTATION. Commit 14136c4. Verifier: `cd server && bun test src/http/jobsWorkerEdits.test.ts src/jobs/workerActions.test.ts src/edits && bun test src/http/jobs && bun run typecheck` exit 0 (24 pass; 114 pass; tsc clean); Tests Weakened NO (existing job API tests changed only in scripted edit replies; jobsPlan rejection text `found 0 times` -> `must be rewritten whole`, intent kept); forgivingApplier.ts unchanged. Artifacts: .harness/evidence/M43-T2-worker.log, .harness/evidence/M43-T2-verifier.log. Covers M43-AC2 (server/src/http/jobsWorkerEdits.test.ts). Choice: per-file lint/typecheck results go back to the model as feedback and are not added to job.checks (existing tests assert the exact checks sequence).
+
 ### Validation
 
 ### Review
