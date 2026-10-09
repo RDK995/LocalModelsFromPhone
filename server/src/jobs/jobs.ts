@@ -303,8 +303,8 @@ export class JobService {
   sendBack(id: string, note: unknown): Job | null {
     const job = this.store.load(id);
     if (!job) return null;
-    if (job.state !== "ready_for_sign_off" || !job.worktree) {
-      throw new JobError("wrong_state", `The job is ${job.state}; it is not ready for sign-off.`);
+    if ((job.state !== "ready_for_sign_off" && job.state !== "stuck") || !job.worktree) {
+      throw new JobError("wrong_state", `The job is ${job.state}; it can be sent back only when it is ready for sign-off or stuck.`);
     }
     if (typeof note !== "string" || note.trim() === "") {
       throw new JobError("invalid_request", "A send-back needs a note: { \"note\": \"what to change\" }.");
@@ -317,6 +317,7 @@ export class JobService {
     job.decisions.push({ kind: "send_back", at, note: note.trim() });
     job.events.push({ at, kind: "sent_back", detail: note.trim() });
     job.sign_off = null;
+    job.stuck = null;
     job.updated_at = at;
     this.scheduler.add(job);
     this.save(job);

@@ -938,7 +938,8 @@ e96480074bf4964a64fb8297f2a0f8a55cddb807 on m45-failing-task-ladder
 
 ### Evidence
 
-Plan (2026-10-09): T1 ladder + stuck view (M45-AC1, AC2) — Top/opus, CROSS_CUTTING, packet .harness/tasks/M45-T1.md; T2 stuck exits (M45-AC3) — Mid/sonnet, ORDINARY_IMPLEMENTATION, packet .harness/tasks/M45-T2.md. AC4 is the milestone validation. No task run yet (handed off at the turn budget after planning).
+Plan (2026-10-09): T1 ladder + stuck view (M45-AC1, AC2) — Top/opus, CROSS_CUTTING, packet .harness/tasks/M45-T1.md; T2 stuck exits (M45-AC3) — Mid/sonnet, ORDINARY_IMPLEMENTATION, packet .harness/tasks/M45-T2.md. AC4 is the milestone validation.
+- T1 — ladder + stuck view (M45-AC1, AC2): Top/opus (CROSS_CUTTING), attempt 4, PASS. Verifier: `cd server && bun test src/http/jobsLadder.test.ts && bun test src/http && bun run typecheck` exit 0 (5 + 357 pass); full `bun test` 914 pass / 0 fail, typecheck exit 0; files within allowed list; Tests Weakened NO (8 existing test files only gained `taskAttemptCap: 1`). Artifacts .harness/evidence/M45-T1-worker.log, .harness/evidence/M45-T1-verifier.log. Commit 01bdb9e.
 
 ### Validation
 
@@ -953,6 +954,7 @@ Plan (2026-10-09): T1 ladder + stuck view (M45-AC1, AC2) — Top/opus, CROSS_CUT
 - Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and current_milestone was null, so the new milestones run in order M34 ... M52. FR62 says the timing study comes first and nothing else in FR63-FR77 is built until the owner's (a)-(c) choices are recorded, so M34-M35 are the study and every later milestone is gated on M35. After the gate, ordered by integration risk: projects and both starter kits first (M36-M37; the Python toolchain is not installed and cucumber-js under Bun is unchecked), then the server job pipeline as a walking skeleton through the API with a scripted fake Ollama (questions/scenarios M38, red gate M39, tasks to ready for sign-off M40, sign-off and record M41), then deepening it (queue and restarts M42, worker guards M43, allow-list and packages M44, failing tasks M45, chat waits M46, pinned model M47), then the phone screens (M48-M50), then the live Mac run (M51) and the live iPhone proof (M52), which need everything before them.
 - Planning note: Shape/size check 2026-10-07 (generation): 4 criteria; real entry point the job HTTP routes. No operational-complexity signal.
 - Shape/size check 2026-10-09 (pick-up): 4 criteria, real entry point the job HTTP routes; seam check found no operational-complexity signal. FR62 gate confirmed (M35 DONE; Decisions 2026-10-08: 5 attempts per task, 60 min per job).
+- T1 worker notes (2026-10-09), not in M45 scope: `failingScenarios` parses cucumber-js/behave output formats checked only against sample text (tests pass via the one-scenario fallback); the worktree is not reset between attempts, so a failed attempt's uncommitted edits carry over; ladder counters and the job time budget restart after a restart/resume; any option text "Stop the job" (even model-offered) makes the job stuck; stuck-at-once paths outside the ladder (plan rejected, red gate, final checks) set no stuck view.
 - Archiving 2026-10-09: M44a moved to `.harness/archive/M44a.md` (1302 -> 1228 lines, archive 86 lines, reconciled). The file stays over 400 lines because the rest is archived stubs and the TODO milestones; nothing else is archivable.
 
 ## M46 — While a job runs, chat and model changes wait, and Stop keeps the work already committed
