@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M42",
+  "current_milestone": "M43",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -19505,15 +19505,15 @@
       "id": "M43",
       "title": "The worker acts only through a fixed set of checked actions, with forgiving edits and loop guards",
       "outcome": "Gated on FR62: not started until M35 is DONE and the owner's FR62(a)-(c) choices (queue mode; job model and num_ctx; turn, wall-clock, attempt caps and job time budget) are recorded in Decisions of .harness/requirements.md. Worker turns return one schema-checked action from a fixed set: read a file range, search, edit, run an allowed check, finish; a named path that does not exist is rejected. Edits are search/replace blocks applied forgivingly with M34's applier; a short file, or a file whose edit failed to apply twice, is rewritten whole. Every edit is followed by lint and typecheck of the changed file and a rejected edit is explained back to the model. Loop guards stop a task that repeats the same action and result 4 times, hits the same error 3 times, takes 3 turns with no action or alternates between two actions for 6 cycles; FR62(c)'s turn and wall-clock caps apply. No operational-complexity signal.",
-      "architecture": "C4, C7; new job/project component pending owner agreement (see Follow-ups)",
+      "architecture": "C4, C7, C16 (C16 per D-M36-1, agreed by the owner 2026-10-08; it owns the job lifecycle -- resolves the \"pending owner agreement\" placeholder written at generation)",
       "requirements": [
         "FR68"
       ],
       "traces": "AC47 (each loop guard fires)",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "91021b6a751cb564a4e69d8e30a1e30a1623bfb2 on m43-worker-actions-loop-guards",
       "as_built": null,
       "criteria": [
         {
@@ -19541,16 +19541,70 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M43-T1",
+          "packet": ".harness/tasks/M43-T1.md",
+          "criteria": [
+            "M43-AC1",
+            "M43-AC3"
+          ],
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "five-action worker set, path checks, wall-clock cap behind the existing worker-turn seam"
+          },
+          "attempts": [],
+          "status": "PENDING",
+          "commit": null
+        },
+        {
+          "id": "M43-T2",
+          "packet": ".harness/tasks/M43-T2.md",
+          "criteria": [
+            "M43-AC2"
+          ],
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "wire M34's applier into edit, whole-file mode, per-file lint/typecheck"
+          },
+          "attempts": [],
+          "status": "PENDING",
+          "commit": null
+        },
+        {
+          "id": "M43-T3",
+          "packet": ".harness/tasks/M43-T3.md",
+          "criteria": [
+            "M43-AC3",
+            "M43-AC4"
+          ],
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "pure loop-guard detector plus wiring; full suites"
+          },
+          "attempts": [],
+          "status": "PENDING",
+          "commit": null
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
-      "follow_ups": [],
+      "follow_ups": [
+        "Handoff 2026-10-09 (implementation phase, turn budget): baseline recorded and branch m43-worker-actions-loop-guards opened; baseline broad validation green (server bun test 768 pass exit 0, server typecheck exit 0; mobile not run at baseline). Packets written for T1-T3 (.harness/tasks/M43-T1..T3.md), all routed Mid (ORDINARY_IMPLEMENTATION); none dispatched. Next: route M43-T1, verify, commit; then T2, then T3 (sequential: all touch workerTurn/jobs.ts). Harness-chosen values recorded in packets: SHORT_FILE_LINES=100 (no Decision fixes it), loop-guard semantics (consecutive counts; alternation = last 6 turns A,B,A,B,A,B), per-file lint_file/typecheck_file commands."
+      ],
       "complexity_signals": [],
       "ordering_decision": "Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and current_milestone was null, so the new milestones run in order M34 ... M52. FR62 says the timing study comes first and nothing else in FR63-FR77 is built until the owner's (a)-(c) choices are recorded, so M34-M35 are the study and every later milestone is gated on M35. After the gate, ordered by integration risk: projects and both starter kits first (M36-M37; the Python toolchain is not installed and cucumber-js under Bun is unchecked), then the server job pipeline as a walking skeleton through the API with a scripted fake Ollama (questions/scenarios M38, red gate M39, tasks to ready for sign-off M40, sign-off and record M41), then deepening it (queue and restarts M42, worker guards M43, allow-list and packages M44, failing tasks M45, chat waits M46, pinned model M47), then the phone screens (M48-M50), then the live Mac run (M51) and the live iPhone proof (M52), which need everything before them.",
       "plan": null,
       "planning_notes": [
-        "Shape/size check 2026-10-07 (generation): 4 criteria; real entry point the job HTTP routes. No operational-complexity signal: worker-turn module plus guards, ~3-4 files."
+        "Shape/size check 2026-10-07 (generation): 4 criteria; real entry point the job HTTP routes. No operational-complexity signal: worker-turn module plus guards, ~3-4 files.",
+        "Shape/size check 2026-10-09 (implementation pickup): 4 criteria (run it); real entry point the job HTTP routes driven by API tests with a scripted fake Ollama; operational-complexity signals: none (worker-turn action dispatch, applier reuse, guards inside C16; no concurrency/lifecycle change, no live proof, under 8 production files, 3 worker tasks, one outcome)."
       ]
     },
     "M44": {

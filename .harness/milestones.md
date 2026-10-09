@@ -817,74 +817,7 @@ Gated on FR62: not started until M35 is DONE and the owner's FR62(a)-(c) choices
 
 Owns: FR72, FR76. Traces to: AC48 (approve leaves the branch unmerged and removes the worktree; send-back limited to 2 rounds; throw-away after confirmation).
 
-### Architecture
-
-C4, C7, C16 (C16 per D-M36-1, agreed by the owner 2026-10-08; it owns the job lifecycle -- resolves the "pending owner agreement" placeholder written at generation)
-
-### As-Built
-
-.harness/as-built/M41.md — RECORDED - 12 of 12 files attributed; components C4, C16, C7; 4 edges; no claim mismatches
-
-### Acceptance Criteria
-
-- [x] **M41-AC1**: API test with a scripted fake Ollama: for a job *ready for sign-off* the sign-off view lists each approved scenario with its result, each check command with its exit status, each changed file with lines added and removed, and a read-only unified diff per file matching `git diff` of the job branch against its base.
-- [x] **M41-AC2**: API test: approve makes the job *approved*, removes its worktree, leaves `ken-code/<job id>` with its commits and names it in the response; the project's checked-out branch and its HEAD are unchanged and no push, merge or rebase is run; the job's new steps are in the project's step library, frozen, and are offered to the next job's scenario proposal.
-- [x] **M41-AC3**: API test: send back with a note runs one more planning and task round with the note in the planning call and the approved scenario files unchanged; a third send-back is refused.
-- [x] **M41-AC4**: API test: throw away without confirmation does nothing; with confirmation the worktree and branch are deleted and the job is *thrown away*.
-- [x] **M41-AC5**: API test: a job's record holds the request, questions and answers, approved scenarios, plan, every model call's log line, every check command with exit status and trimmed output, file hashes, owner decisions and timestamps; the job and sign-off views are derived from the record (a view rebuilt after a server restart is the same).
-- [x] **M41-AC6**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
-
-### Baseline
-
-3789ca4afcea373269d326c86e52610e09321130 on m41-signoff-record
-
-### Evidence
-
-- M41-AC1: server/src/http/jobsSignOffView.test.ts (M41-T1) — scenarios with result, every check with command and exit status, files with added/removed equal to `git diff --numstat` and diff equal to `git diff <base>..<branch> -- <path>`, sha256 at tip; 409 not ready, 404 unknown; checkout unchanged. .harness/evidence/M41-T1-verifier.log (exit 0).
-- M41-AC2: server/src/http/jobsSignOffApprove.test.ts (M41-T2) — approve -> approved, branch named, decision and event recorded; worktree removed (dir and git worktree list); ken-code/<id> tip unchanged; checkout branch/HEAD unchanged, no remote, only `git worktree remove` on the path; frozen step-library entry at <jobsDir>/step-library/<project>.json offered in the next job's proposal phrase enum; 409/404. .harness/evidence/M41-T2-verifier.log (exit 0).
-- M41-AC3: server/src/http/jobsSendBack.test.ts (M41-T4) — send back with a note runs one more planning/task/check/final round on the same branch (new commits descend from the earlier tip) with every note in the captured planning request; frozen scenario and step-definition hashes unchanged; earlier plan kept; sign-off re-captured; third send-back 409 send_back_limit, record unchanged; 400/409/404. .harness/evidence/M41-T4-verifier.log (exit 0).
-- M41-AC4: server/src/http/jobsThrowAway.test.ts (M41-T3) — without `confirm: true` (no body, {}, false, "yes") 400 confirmation_required and the record is byte-identical, worktree and branch kept; with it the worktree and `ken-code/<id>` are deleted (only that branch), the job is thrown_away with decision and event; checkout unchanged; 409 repeat/approved, 404 unknown. .harness/evidence/M41-T3-verifier.log (exit 0).
-- M41-AC5: server/src/http/jobsRecord.test.ts (M41-T5) — a job driven through questions/answers, proposal/approval, step definitions, red gate, plan, task and final run, then approved; the record file holds request, questions, answers with `at`, approved scenarios, plan with `at`, `model_calls` equal in number to the fake Ollama's requests (questions, proposal, step_definitions, plan, worker) each with at/model/duration_ms/outcome, FR41 `job_model_call` lines matching the plan/worker entries in order, checks with at/command/exit_status/output, frozen_checks/protected_tests/sign_off sha256, the approve decision with `at`, every event `at`, created_at/updated_at; job and sign-off GET bodies for an approved and a ready_for_sign_off job deep-equal from a new server on the same store. No production change was needed. .harness/evidence/M41-T5-verifier.log (exit 0).
-- M41-AC6: the M41-T5 Tests command ran the full suites: server 755 pass, typecheck clean; mobile 850 pass, typecheck clean; exit 0. .harness/evidence/M41-T5-verifier.log. The reviewer re-runs it from Validation.
-
-Tasks:
-- T1 — sign-off view (AC1)   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS — verifier exit 0
-- T2 — approve at sign-off (AC2)   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS — verifier exit 0
-- T3 — throw away with confirmation (AC4)   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS — verifier exit 0
-- T4 — send back with a note, max 2 (AC3)   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS — verifier exit 0
-- T5 — record completeness and restart (AC5)   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS — verifier exit 0
-
-### Validation
-
-Runner: reviewer. Diff: `git diff 3789ca4afcea373269d326c86e52610e09321130 HEAD`.
-
-```
-cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsSignOffView.test.ts src/http/jobsSignOffApprove.test.ts src/http/jobsThrowAway.test.ts src/http/jobsSendBack.test.ts src/http/jobsRecord.test.ts && bun test && bun run typecheck && cd ../mobile && bun test && bun run typecheck
-```
-
-### Review
-
-- Cycle 1 (2026-10-09): PASS — tier Mid, reviewer model sonnet (reason MID_ROUTED_TASK_IN_DIFF: T1-T5 all routed Mid); scope whole milestone 3789ca4afcea373269d326c86e52610e09321130..6b4e0c2. Per criterion: M41-AC1 PASS, M41-AC2 PASS, M41-AC3 PASS, M41-AC4 PASS, M41-AC5 PASS, M41-AC6 PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. No report written (PASS). Reviewer re-ran the recorded Validation: server 755, mobile 850 pass, both typechecks clean: `.harness/evidence/M41-review.log`.
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and current_milestone was null, so the new milestones run in order M34 ... M52. FR62 says the timing study comes first and nothing else in FR63-FR77 is built until the owner's (a)-(c) choices are recorded, so M34-M35 are the study and every later milestone is gated on M35. After the gate, ordered by integration risk: projects and both starter kits first (M36-M37; the Python toolchain is not installed and cucumber-js under Bun is unchecked), then the server job pipeline as a walking skeleton through the API with a scripted fake Ollama (questions/scenarios M38, red gate M39, tasks to ready for sign-off M40, sign-off and record M41), then deepening it (queue and restarts M42, worker guards M43, allow-list and packages M44, failing tasks M45, chat waits M46, pinned model M47), then the phone screens (M48-M50), then the live Mac run (M51) and the live iPhone proof (M52), which need everything before them.
-- Planning note: Shape/size check 2026-10-07 (generation): 6 criteria (run it; size noted); real entry point the job HTTP routes. No operational-complexity signal: one subsystem, ~3-5 files, one outcome (finishing a job and seeing what it did).
-- Size: 6 acceptance criteria (6-7 band: run it, size noted).
-- Handoff 2026-10-09 (implementation phase, before any task): branch opened and Baseline recorded; M40a archived. Not yet done: recon of server/src/jobs (step library existence, job record store, sign-off route), task breakdown and packets. No task routed.
-- Task breakdown 2026-10-09 (continuation 1): packets at .harness/tasks/M41-T1.md .. M41-T5.md. T1 sign-off view + `job.sign_off` captured at ready_for_sign_off (AC1); T2 approve + server-held step library at <jobsDir>/step-library/<project>.json (AC2); T3 throw away with confirmation (AC4); T4 send back with note, MAX_SEND_BACKS 2 (AC3); T5 record completeness + restart equality (AC5); AC6 is the milestone validation. All routed Mid (sonnet), ORDINARY_IMPLEMENTATION; run in order (shared files jobs.ts/jobStore.ts/jobRoutes.ts).
-- M41-T2 (optional): approve event kind is `approved`, the same kind scenario approval uses; approve skips worktree removal when the project cannot be resolved but still marks the job approved; step-library entry `files` lists every frozen features/steps file of the job; the no-push/merge/rebase assertion is a source-text check.
-- M41-T3 (optional): throw away from stuck-with-worktree is allowed but not test-driven; the M41-T2 source-text assertion slices worktree.ts from removeJobWorktree to end of file and is order-sensitive.
-- Known gap, out of scope (FR66/FR67 follow-on): the server-held step library offers an approved job's step phrases to the next job's proposal, but the next job's worktree is made from the project's HEAD, which does not contain those step definitions; copying library definitions into a new worktree is not built in M41.
-- Send back from *stuck* (FR71 "counts as a FR72 fix round") is not built in M41; it belongs with failing tasks (M45).
-- Handoff 2026-10-09 (continuation 1, turn budget): T1 accepted and committed (16d396a). Next: route M41-T2 (packet ready) at Mid, then T3, T4, T5 in order; each packet's 'Context from earlier M41 tasks' block describes T1 and must be checked against the committed code. Baseline broad validation was not separately recorded; M40b's review ran it green at a70e76b.
-- Handoff 2026-10-09 (continuation 2, turn budget): T2 (efc274b), T3 (bcf9c41), T4 (089b44d) accepted on verifier evidence. Next: route M41-T5 (packet ready, Mid) — its Tests command also runs the full server and mobile suites (AC6). Then record Validation (`cd server && bun test && bun run typecheck`; `cd mobile && bun test && bun run typecheck`) and set REVIEW.
-- M41-T5 (optional): no production change was needed; FR41 `job_model_call` console lines are emitted only for plan and worker calls (via chatLogged), while questions/proposal/step_definitions calls are recorded in `model_calls` but print no console line; the test's protected_tests hash check is vacuous if that list is empty.
-- Implementation phase complete 2026-10-09 (continuation 3): T5 accepted (df945e7); all five tasks accepted on verifier evidence; status REVIEW.
+Detail: `.harness/archive/M41.md`
 
 ## M42 — Approved jobs queue and start in the owner's chosen way, one at a time, and survive restarts
 
@@ -954,7 +887,7 @@ cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsQue
 
 ## M43 — The worker acts only through a fixed set of checked actions, with forgiving edits and loop guards
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -964,7 +897,7 @@ Owns: FR68. Traces to: AC47 (each loop guard fires).
 
 ### Architecture
 
-C4, C7; new job/project component pending owner agreement (see Follow-ups)
+C4, C7, C16 (C16 per D-M36-1, agreed by the owner 2026-10-08; it owns the job lifecycle -- resolves the "pending owner agreement" placeholder written at generation)
 
 ### As-Built
 
@@ -976,6 +909,8 @@ C4, C7; new job/project component pending owner agreement (see Follow-ups)
 - [ ] **M43-AC4**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
 
 ### Baseline
+
+91021b6a751cb564a4e69d8e30a1e30a1623bfb2 on m43-worker-actions-loop-guards
 
 ### Evidence
 
@@ -991,6 +926,9 @@ C4, C7; new job/project component pending owner agreement (see Follow-ups)
 
 - Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and current_milestone was null, so the new milestones run in order M34 ... M52. FR62 says the timing study comes first and nothing else in FR63-FR77 is built until the owner's (a)-(c) choices are recorded, so M34-M35 are the study and every later milestone is gated on M35. After the gate, ordered by integration risk: projects and both starter kits first (M36-M37; the Python toolchain is not installed and cucumber-js under Bun is unchecked), then the server job pipeline as a walking skeleton through the API with a scripted fake Ollama (questions/scenarios M38, red gate M39, tasks to ready for sign-off M40, sign-off and record M41), then deepening it (queue and restarts M42, worker guards M43, allow-list and packages M44, failing tasks M45, chat waits M46, pinned model M47), then the phone screens (M48-M50), then the live Mac run (M51) and the live iPhone proof (M52), which need everything before them.
 - Planning note: Shape/size check 2026-10-07 (generation): 4 criteria; real entry point the job HTTP routes. No operational-complexity signal: worker-turn module plus guards, ~3-4 files.
+- Shape/size check 2026-10-09 (implementation pickup): 4 criteria (run it); real entry point the job HTTP routes driven by API tests with a scripted fake Ollama; operational-complexity signals: none (worker-turn action dispatch, applier reuse, guards inside C16; no concurrency/lifecycle change, no live proof, under 8 production files, 3 worker tasks, one outcome).
+- Archived M41 detail to .harness/archive/M41.md at phase open (milestones.md 1351 -> 1284 lines; archive 78 lines = 79 moved minus trailing blank, 12 left in place). File stays above 400 lines: the remaining bulk is unstarted TODO milestones, which are not archivable; M42 is protected as most recently settled.
+- Handoff 2026-10-09 (implementation phase, turn budget): baseline recorded and branch m43-worker-actions-loop-guards opened; baseline broad validation green (server bun test 768 pass exit 0, server typecheck exit 0; mobile not run at baseline). Packets written for T1-T3 (.harness/tasks/M43-T1..T3.md), all routed Mid (ORDINARY_IMPLEMENTATION); none dispatched. Next: route M43-T1, verify, commit; then T2, then T3 (sequential: all touch workerTurn/jobs.ts). Harness-chosen values recorded in packets: SHORT_FILE_LINES=100 (no Decision fixes it), loop-guard semantics (consecutive counts; alternation = last 6 turns A,B,A,B,A,B), per-file lint_file/typecheck_file commands.
 
 ## M44 — A job runs only approved commands, and adding a package waits for the owner
 
