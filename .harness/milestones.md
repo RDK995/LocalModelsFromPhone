@@ -850,7 +850,7 @@ C4, C5, C7, C16 (C16 per D-M36-1, agreed by the owner 2026-10-08; it owns the jo
 
 ## M41 — At sign-off the owner can approve, send back with a note, or throw away a job, and every job keeps a full record
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -875,6 +875,8 @@ C4, C7, C16 (C16 per D-M36-1, agreed by the owner 2026-10-08; it owns the job li
 
 ### Baseline
 
+3789ca4afcea373269d326c86e52610e09321130 on m41-signoff-record
+
 ### Evidence
 
 ### Validation
@@ -890,6 +892,7 @@ C4, C7, C16 (C16 per D-M36-1, agreed by the owner 2026-10-08; it owns the job li
 - Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and current_milestone was null, so the new milestones run in order M34 ... M52. FR62 says the timing study comes first and nothing else in FR63-FR77 is built until the owner's (a)-(c) choices are recorded, so M34-M35 are the study and every later milestone is gated on M35. After the gate, ordered by integration risk: projects and both starter kits first (M36-M37; the Python toolchain is not installed and cucumber-js under Bun is unchecked), then the server job pipeline as a walking skeleton through the API with a scripted fake Ollama (questions/scenarios M38, red gate M39, tasks to ready for sign-off M40, sign-off and record M41), then deepening it (queue and restarts M42, worker guards M43, allow-list and packages M44, failing tasks M45, chat waits M46, pinned model M47), then the phone screens (M48-M50), then the live Mac run (M51) and the live iPhone proof (M52), which need everything before them.
 - Planning note: Shape/size check 2026-10-07 (generation): 6 criteria (run it; size noted); real entry point the job HTTP routes. No operational-complexity signal: one subsystem, ~3-5 files, one outcome (finishing a job and seeing what it did).
 - Size: 6 acceptance criteria (6-7 band: run it, size noted).
+- Handoff 2026-10-09 (implementation phase, before any task): branch opened and Baseline recorded; M40a archived. Not yet done: recon of server/src/jobs (step library existence, job record store, sign-off route), task breakdown and packets. No task routed.
 
 ## M42 — Approved jobs queue and start in the owner's chosen way, one at a time, and survive restarts
 
