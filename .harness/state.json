@@ -20210,7 +20210,7 @@
         "FR71"
       ],
       "traces": "AC47 (escalation steps in order; the attempt cap leaves the job stuck with branch and commits kept)",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "e96480074bf4964a64fb8297f2a0f8a55cddb807 on m45-failing-task-ladder",
@@ -20238,13 +20238,18 @@
           "id": "M45-AC3",
           "text": "API tests: from *stuck*, send back with a note starts one more round and counts toward FR72's limit of 2; throw away (confirmed) deletes worktree and branch.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsStuckExits.test.ts (5 API tests: send back from stuck with a note -> running, stuck cleared, note in planning call, reaches ready_for_sign_off; shared limit of 2 (third refused send_back_limit) from sign-off and from stuck; 400 bad note; 409 wrong state; throw away without confirm 400, with confirm deletes worktree and branch)",
+            ".harness/evidence/M45-T2-verifier.log: jobsStuckExits 5 pass; typecheck exit 0"
+          ]
         },
         {
           "id": "M45-AC4",
           "text": "All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M45-T2-verifier.log: server bun test 919 pass 0 fail, typecheck exit 0; mobile bun test 850 pass 0 fail, typecheck exit 0"
+          ]
         }
       ],
       "tasks": [
@@ -20289,13 +20294,29 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "widen sendBack state check to stuck; API tests for both exits"
           },
-          "status": "PLANNED",
-          "attempts": []
+          "status": "ACCEPTED",
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS",
+              "artifact": ".harness/evidence/M45-T2-verifier.log",
+              "commit": "93f43b2"
+            }
+          ]
         }
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "cd server && bun test && bun run typecheck && cd ../mobile && bun test && bun run typecheck",
+          "result": "exit 0 at 93f43b2 content (server 919 pass 0 fail, mobile 850 pass 0 fail, both typechecks clean)",
+          "artifact": ".harness/evidence/M45-T2-verifier.log"
+        }
+      ],
       "follow_ups": [
         "Archiving 2026-10-09: M44a moved to .harness/archive/M44a.md (milestones.md 1302 -> 1228 lines; archive 86 lines; 1302-86+12 kept = 1228). Still over 400: the rest is archived stubs and TODO milestones M45-M52; nothing else is archivable (M44b is the protected most-recently-settled).",
         "T1 worker notes (2026-10-09), not in M45 scope: failingScenarios parses cucumber-js/behave formats checked only against sample text; worktree not reset between attempts; ladder counters and job time budget restart after restart/resume; any option text 'Stop the job' (even model-offered) makes the job stuck; stuck-at-once paths outside the ladder set no stuck view."

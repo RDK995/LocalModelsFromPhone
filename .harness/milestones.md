@@ -911,7 +911,7 @@ Cycle 1: PASS — review tier Top (opus, DIFFICULT_CONCURRENCY), full milestone 
 
 ## M45 — A task that keeps failing climbs a fixed ladder and then leaves the job stuck with its work kept
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -940,8 +940,11 @@ e96480074bf4964a64fb8297f2a0f8a55cddb807 on m45-failing-task-ladder
 
 Plan (2026-10-09): T1 ladder + stuck view (M45-AC1, AC2) — Top/opus, CROSS_CUTTING, packet .harness/tasks/M45-T1.md; T2 stuck exits (M45-AC3) — Mid/sonnet, ORDINARY_IMPLEMENTATION, packet .harness/tasks/M45-T2.md. AC4 is the milestone validation.
 - T1 — ladder + stuck view (M45-AC1, AC2): Top/opus (CROSS_CUTTING), attempt 4, PASS. Verifier: `cd server && bun test src/http/jobsLadder.test.ts && bun test src/http && bun run typecheck` exit 0 (5 + 357 pass); full `bun test` 914 pass / 0 fail, typecheck exit 0; files within allowed list; Tests Weakened NO (8 existing test files only gained `taskAttemptCap: 1`). Artifacts .harness/evidence/M45-T1-worker.log, .harness/evidence/M45-T1-verifier.log. Commit 01bdb9e.
+- T2 — stuck exits (M45-AC3): Mid/sonnet (ORDINARY_IMPLEMENTATION), attempt 3, PASS. Verifier: `cd server && bun test src/http/jobsStuckExits.test.ts && bun run typecheck` exit 0 (5 pass); jobs.ts change confined to sendBack; Tests Weakened NO. Artifacts .harness/evidence/M45-T2-worker.log, .harness/evidence/M45-T2-verifier.log. Commit 93f43b2.
 
 ### Validation
+
+- M45-AC4: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` all exit 0 at 01bdb9e + T2 changes (= 93f43b2 content): server 919 pass 0 fail, mobile 850 pass 0 fail, both typechecks clean — .harness/evidence/M45-T2-verifier.log.
 
 ### Review
 
