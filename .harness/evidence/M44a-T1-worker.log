@@ -1,0 +1,28 @@
+commit: 90a0bba9c66062a51e1bc68dadc86713f7d7ff4d (uncommitted worker changes on top)
+$ bun test src/jobs/allowList.test.ts src/http/jobsAllowList.test.ts && bun test src/http/jobs src/jobs && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 34 pass
+ 0 fail
+ 183 expect() calls
+Ran 34 tests across 2 files. [14.87s]
+bun test v1.4.0 (1381054db)
+
+src/http/jobsRedGate.test.ts:
+{"event":"job_model_call","step":"plan","think":true,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","think":true,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","think":true,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","think":true,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+
+src/http/jobsRedGatePython.test.ts:
+{"event":"job_model_call","step":"plan","think":true,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","think":true,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","think":true,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","think":true,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+
+ 276 pass
+ 0 fail
+ 2605 expect() calls
+Ran 276 tests across 34 files. [291.32s]
+$ tsc --noEmit
+exit 0

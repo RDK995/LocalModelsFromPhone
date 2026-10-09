@@ -18,6 +18,8 @@ export type WorkerAction =
   | { action: "edit"; path: string; search: string; replace: string }
   | { action: "edit"; path: string; content: string }
   | { action: "check"; check: (typeof CHECK_NAMES)[number] }
+  /** Run one command by its text; it runs only when it is on the allow-list (FR70). Still the "run an allowed check" action. */
+  | { action: "check"; command: string }
   | { action: "finish"; summary: string };
 
 export const WORKER_ACTION_SCHEMA: Record<string, unknown> = {
@@ -32,6 +34,7 @@ export const WORKER_ACTION_SCHEMA: Record<string, unknown> = {
     replace: { type: "string" },
     content: { type: "string" },
     check: { type: "string", enum: [...CHECK_NAMES] },
+    command: { type: "string" },
     summary: { type: "string" },
   },
   required: ["action"],
@@ -39,7 +42,8 @@ export const WORKER_ACTION_SCHEMA: Record<string, unknown> = {
 
 const USAGE =
   'Use exactly one of {"action":"read","path","start_line","end_line"}, {"action":"search","query","path"?}, ' +
-  '{"action":"edit","path","search","replace"}, {"action":"edit","path","content"}, {"action":"check","check":"lint"|"typecheck"|"unit"|"scenarios"} or {"action":"finish","summary"}.';
+  '{"action":"edit","path","search","replace"}, {"action":"edit","path","content"}, {"action":"check","check":"lint"|"typecheck"|"unit"|"scenarios"}, ' +
+  '{"action":"check","command"} (an allowed test, typecheck, lint or format command) or {"action":"finish","summary"}.';
 
 export function parseWorkerAction(content: string): { action: WorkerAction } | { error: string } {
   let v: any;
@@ -68,7 +72,8 @@ export function parseWorkerAction(content: string): { action: WorkerAction } | {
       }
       break;
     case "check":
-      if ((CHECK_NAMES as readonly string[]).includes(v.check)) return { action: { action: "check", check: v.check } };
+      if ((CHECK_NAMES as readonly string[]).includes(v.check) && v.command === undefined) return { action: { action: "check", check: v.check } };
+      if (str("command") && v.check === undefined) return { action: { action: "check", command: v.command } };
       break;
     default:
       return { error: `Your reply used an unknown action ${JSON.stringify(v.action)}. ${USAGE}` };

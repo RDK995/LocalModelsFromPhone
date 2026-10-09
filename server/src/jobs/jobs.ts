@@ -18,11 +18,11 @@ import { runRedGate } from "./redGate";
 import { formatFailures, hashChecks, stepDefinitionsRequest, validateStepFiles, type StepFile } from "./stepDefinitions";
 import { runFailFirst } from "./taskFailFirst";
 import { commitPaths, restoreAfterRejection, runGuard, sha256Of, violationText } from "./taskGuards";
-import { runFinalChecks, runTaskChecks } from "./taskChecks";
+import { CHECK_TIMEOUT_MS, runFinalChecks, runTaskChecks } from "./taskChecks";
 import { PLAN_SCHEMA, validatePlan } from "./taskPlan";
 import { WORKER_ACTION_SCHEMA, applyEdit, editFormNote, parseWorkerAction } from "./workerTurn";
 import { canonicalAction, detectLoop, type TurnRecord } from "./loopGuards";
-import { readRange, runCheckAction, runFileChecks, searchFiles } from "./workerActions";
+import { readRange, runCheckAction, runCommandAction, runFileChecks, searchFiles } from "./workerActions";
 import { captureSignOff, signOffView } from "./signOff";
 import { createJobWorktree, deleteJobBranch, removeJobWorktree, resetJobWorktree } from "./worktree";
 import { addToStepLibrary, readServerStepLibrary } from "./stepLibrary";
@@ -46,6 +46,8 @@ export interface TaskLimits {
   taskTurnCap?: number;
   taskWallMs?: number;
   clock?: () => number;
+  /** FR70: time limit for each worker-requested command (either check form); defaults to CHECK_TIMEOUT_MS. */
+  workerCommandTimeoutMs?: number;
 }
 
 export type ProjectResolver = (name: string) => { folder: string; language: string; commands?: ProjectCommands } | null;
@@ -792,6 +794,8 @@ export class JobService {
           '{"action":"edit","path","content"} writes the whole new file text, and is the only edit form for a new or short file ' +
           "or one whose search/replace edits failed twice (the first message says which form each file takes). After each edit its file is linted and typechecked and you see the result; " +
           '{"action":"check","check":"lint"|"typecheck"|"unit"|"scenarios"} runs that one check and shows the result; ' +
+          '{"action":"check","command"} runs one test, typecheck, lint or format command by its text (no shell) and shows the result; ' +
+          "only the project's own commands and its language's tools are allowed, git and network commands are refused; " +
           '{"action":"finish","summary"} says the task is done; the checks decide whether it is. Paths are relative to the project folder.',
       },
       {
@@ -857,13 +861,19 @@ export class JobService {
         } else if (parsed.action.action === "check") {
           const project = this.resolveProject(job.project);
           const commands = project?.commands ?? (project?.language === "python" ? PYTHON_COMMANDS : project ? TYPESCRIPT_COMMANDS : null);
-          const result = commands
-            ? await runCheckAction(worktree, commands, task, parsed.action.check)
-            : { ok: false, text: `Project "${job.project}" can no longer be found, so the check cannot run.` };
+          const language = project?.language === "python" ? "python" : "typescript";
+          const timeoutMs = this.limits.workerCommandTimeoutMs ?? CHECK_TIMEOUT_MS;
+          const result = !commands
+            ? { ok: false, failed: false, text: `Project "${job.project}" can no longer be found, so the check cannot run.` }
+            : "command" in parsed.action
+              ? await runCommandAction(worktree, commands, language, task, parsed.action.command, timeoutMs)
+              : await runCheckAction(worktree, commands, language, task, parsed.action.check, timeoutMs);
           outcome = result.ok ? "ok" : "invalid";
           if (!result.ok) detail = result.text;
           feedback = result.text;
-          if (/^The \w+ check \(.*\) (exited [1-9]|did not finish)/.test(result.text)) isError = true;
+          if (result.failed) isError = true;
+          // FR69: every command the worker had run is kept in the job record; a refused one was not run.
+          if ("ran" in result && result.ran) job.checks.push({ at: now(), task: index, check: "worker_command", ...result.ran });
         } else {
           outcome = "ok";
           finished = true;
@@ -928,7 +938,7 @@ export class JobService {
     };
     if (!commands) return message(`Project "${job.project}" can no longer be found, so the checks cannot run.`);
     const result = await runTaskChecks(
-      { worktree: job.worktree!.path, commands, task: job.plan!.tasks[taskIndex], taskIndex },
+      { worktree: job.worktree!.path, commands, language: project?.language === "python" ? "python" : "typescript", task: job.plan!.tasks[taskIndex], taskIndex },
       (record) => {
         job.checks.push(record);
         this.save(job);
@@ -966,7 +976,10 @@ export class JobService {
         this.save(job);
         return { ok: false, output };
       }
-      const ff = await runFailFirst({ worktree, changed: result.changed, unitTestCommand: task.unit_test_command, taskFiles: task.files });
+      const project = this.resolveProject(job.project);
+      const commands = project?.commands ?? (project?.language === "python" ? PYTHON_COMMANDS : TYPESCRIPT_COMMANDS);
+      const language = project?.language === "python" ? "python" : "typescript";
+      const ff = await runFailFirst({ worktree, changed: result.changed, unitTestCommand: task.unit_test_command, taskFiles: task.files, commands, language });
       if (ff.command !== undefined) {
         job.checks.push({ at: now(), task: taskIndex, check: "fail_first", command: ff.command, exit_status: ff.exitStatus ?? 1, output: ff.output });
         this.save(job);

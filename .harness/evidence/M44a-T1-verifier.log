@@ -1,0 +1,30 @@
+COMMAND: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/allowList.test.ts src/http/jobsAllowList.test.ts && bun test src/http/jobs src/jobs && bun run typecheck
+
+TEST RUN 1: bun test src/jobs/allowList.test.ts src/http/jobsAllowList.test.ts
+bun test v1.4.0 (1381054db)
+
+ 34 pass
+ 0 fail
+ 183 expect() calls
+Ran 34 tests across 2 files. [14.90s]
+
+TEST RUN 2: bun test src/http/jobs src/jobs
+bun test v1.4.0 (1381054db)
+
+src/http/jobsRedGate.test.ts:
+... [model call events recorded] ...
+
+src/http/jobsRedGatePython.test.ts:
+... [model call events recorded] ...
+
+ 276 pass
+ 0 fail
+ 2688 expect() calls
+Ran 276 tests across 34 files. [307.82s]
+
+TEST RUN 3: bun run typecheck
+$ tsc --noEmit
+
+[exited with code 0]
+
+EXIT STATUS: 0

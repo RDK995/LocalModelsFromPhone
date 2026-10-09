@@ -3,11 +3,14 @@
  * the task's unit tests are run once with the new test present but every other changed file put
  * back to its state at the branch's last commit (removed if it is new). A new test that passes
  * there proves nothing and the task is rejected. The worker's files are always put back exactly.
+ * The planner wrote the unit test command, so it must pass the allow-list (FR70) or it is not run.
  */
 
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "fs";
 import { dirname, join } from "path";
-import { CHECK_TIMEOUT_MS, run } from "./taskChecks";
+import { type AllowListLanguage, checkCommand } from "./allowList";
+import type { ProjectCommands } from "./projects";
+import { CHECK_TIMEOUT_MS, REFUSED_EXIT_STATUS, run } from "./taskChecks";
 import { isTestFile, isTracked } from "./taskGuards";
 import { trimFailureOutput } from "./trimOutput";
 
@@ -72,12 +75,19 @@ export async function runFailFirst(input: {
   changed: string[];
   unitTestCommand: string;
   taskFiles: string[];
+  /** The project's FR63 commands and language, for the allow-list check of `unitTestCommand`. */
+  commands: ProjectCommands;
+  language: AllowListLanguage;
   timeoutMs?: number;
 }): Promise<FailFirstResult> {
   const newTests = await newTestFiles(input.worktree, input.changed);
   if (newTests.length === 0) return { newTests, rejected: false, output: "" };
   const argv = input.unitTestCommand.trim().split(/\s+/).filter((w) => w !== "");
   const command = argv.join(" ");
+  const allowed = argv.length === 0 ? ({ ok: true } as const) : checkCommand(argv, input.commands, input.language);
+  if (!allowed.ok) {
+    return { newTests, command, exitStatus: REFUSED_EXIT_STATUS, rejected: true, output: `The fail-first run of ${newTests.join(", ")} could not run. ${allowed.reason}` };
+  }
   const others = input.changed.filter((p) => !newTests.includes(p));
   const timeoutMs = input.timeoutMs ?? CHECK_TIMEOUT_MS;
   const r = argv.length === 0

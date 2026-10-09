@@ -1,10 +1,11 @@
 /**
  * The worker's read-only actions and path rules (FR68, component C16): read a range, search, and run
- * one of the task's checks. Every path is relative to the job worktree; nothing here writes.
+ * one of the task's checks or an allow-listed command (FR70). Every path is relative to the job worktree; nothing here writes.
  */
 
 import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from "fs";
 import { isAbsolute, join, relative, resolve, sep } from "path";
+import { type AllowListLanguage, checkCommand } from "./allowList";
 import type { ProjectCommands } from "./projects";
 import type { PlannedTask } from "./taskPlan";
 import { CHECK_TIMEOUT_MS, planChecks, run } from "./taskChecks";
@@ -92,22 +93,68 @@ export function searchFiles(worktree: string, action: Extract<WorkerAction, { ac
   return { ok: true, text: out.join("\n") + (capped ? `\n(Stopped at ${MAX_SEARCH_MATCHES} matches; narrow the search to see more.)` : "") };
 }
 
-/** Run exactly one of the task's four checks in the worktree; information only, nothing is recorded or committed. */
+/** A worker-requested command that ran (FR69): what the job record keeps as a "worker_command" check. */
+export interface WorkerCommandRun {
+  command: string;
+  exit_status: number;
+  /** Trimmed output; says so when the command was stopped at its time limit. */
+  output: string;
+}
+
+/** What a check action sends back: `failed` when it ran and exited non-zero or was stopped; `ran` when it ran at all. */
+export type CheckActionResult = { ok: boolean; text: string; failed: boolean; ran?: WorkerCommandRun };
+
+/** Run an allow-listed argv in the worktree with its time limit; `label` names it in the text sent back. */
+async function runAllowed(worktree: string, argv: string[], label: string, taskFiles: string[], timeoutMs: number, showPassOutput: boolean): Promise<CheckActionResult> {
+  const command = argv.join(" ");
+  const r = await run(argv, worktree, timeoutMs);
+  if (r.timedOut) {
+    const stopped = `did not finish within ${timeoutMs} ms and was stopped.`;
+    const partial = r.output.trim() === "" ? "" : trimFailureOutput(r.output, taskFiles);
+    return { ok: true, failed: true, text: `${label} (${command}) ${stopped}`, ran: { command, exit_status: r.code, output: partial ? `${stopped}\n${partial}` : stopped } };
+  }
+  const output = r.output.trim() === "" ? "" : trimFailureOutput(r.output, taskFiles);
+  const shown = r.code !== 0 || showPassOutput ? output : "";
+  return { ok: true, failed: r.code !== 0, text: `${label} (${command}) exited ${r.code}.${shown ? `\n${shown}` : ""}`, ran: { command, exit_status: r.code, output } };
+}
+
+/**
+ * Run exactly one of the task's four checks in the worktree, if its command is on the allow-list (FR70);
+ * the task's unit command was written by the planner. Nothing is committed; the caller records `ran`.
+ */
 export async function runCheckAction(
   worktree: string,
   commands: ProjectCommands,
+  language: AllowListLanguage,
   task: PlannedTask,
   name: string,
   timeoutMs: number = CHECK_TIMEOUT_MS
-): Promise<{ ok: boolean; text: string }> {
+): Promise<CheckActionResult> {
   const planned = planChecks(commands, task).find((c) => c.check === name);
-  if (!planned) return { ok: false, text: `Rejected: this task has no "${name}" check.` };
-  const command = planned.argv.join(" ");
-  if (planned.argv.length === 0) return { ok: false, text: `Rejected: the ${name} command is empty.` };
-  const r = await run(planned.argv, worktree, timeoutMs);
-  if (r.timedOut) return { ok: true, text: `The ${name} check (${command}) did not finish within ${timeoutMs} ms and was stopped.` };
-  const output = r.code === 0 ? "" : trimFailureOutput(r.output, task.files);
-  return { ok: true, text: `The ${name} check (${command}) exited ${r.code}.${output ? `\n${output}` : ""}` };
+  if (!planned) return { ok: false, failed: false, text: `Rejected: this task has no "${name}" check.` };
+  if (planned.argv.length === 0) return { ok: false, failed: false, text: `Rejected: the ${name} command is empty.` };
+  const allowed = checkCommand(planned.argv, commands, language);
+  if (!allowed.ok) return { ok: false, failed: false, text: `Rejected: the ${name} check was not run. ${allowed.reason}` };
+  return runAllowed(worktree, planned.argv, `The ${name} check`, task.files, timeoutMs, false);
+}
+
+/**
+ * Run one command the worker named by its text (FR68 "run an allowed check"). It is split on spaces and
+ * run without a shell, in the worktree, with a time limit, only when it is on the allow-list (FR70);
+ * otherwise nothing is spawned and the reason is sent back.
+ */
+export async function runCommandAction(
+  worktree: string,
+  commands: ProjectCommands,
+  language: AllowListLanguage,
+  task: PlannedTask,
+  text: string,
+  timeoutMs: number = CHECK_TIMEOUT_MS
+): Promise<CheckActionResult> {
+  const argv = text.trim().split(/\s+/).filter((w) => w !== "");
+  const allowed = checkCommand(argv, commands, language);
+  if (!allowed.ok) return { ok: false, failed: false, text: allowed.reason };
+  return runAllowed(worktree, argv, "The command", task.files, timeoutMs, true);
 }
 
 /** The lint and typecheck commands for one edited file: the project's own, else the language default (FR68). */

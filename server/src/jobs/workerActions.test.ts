@@ -22,10 +22,11 @@ describe("parseWorkerAction", () => {
     expect(parseWorkerAction('{"action":"search","query":"q","path":"src"}')).toEqual({ action: { action: "search", query: "q", path: "src" } });
     expect(parseWorkerAction('{"action":"edit","path":"a","search":"","replace":"x"}')).toEqual({ action: { action: "edit", path: "a", search: "", replace: "x" } });
     expect(parseWorkerAction('{"action":"check","check":"unit"}')).toEqual({ action: { action: "check", check: "unit" } });
+    expect(parseWorkerAction('{"action":"check","command":"bun test src/a.test.ts"}')).toEqual({ action: { action: "check", command: "bun test src/a.test.ts" } });
     expect(parseWorkerAction('{"action":"finish","summary":"s"}')).toEqual({ action: { action: "finish", summary: "s" } });
   });
   it("rejects bad replies with a reason", () => {
-    for (const bad of ["nope", "[]", "null", '{"action":"rm"}', '{"action":"read","path":"a"}', '{"action":"read","path":"a","start_line":"1","end_line":2}', '{"action":"check","check":"deploy"}', '{"action":"search","query":1}']) {
+    for (const bad of ["nope", "[]", "null", '{"action":"rm"}', '{"action":"read","path":"a"}', '{"action":"read","path":"a","start_line":"1","end_line":2}', '{"action":"check","check":"deploy"}', '{"action":"check","check":"unit","command":"bun test"}', '{"action":"check","command":5}', '{"action":"check"}', '{"action":"search","query":1}']) {
       const r = parseWorkerAction(bad);
       expect("error" in r).toBe(true);
     }

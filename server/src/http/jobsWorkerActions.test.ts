@@ -156,8 +156,8 @@ describe("worker actions", () => {
     expect(lastUser(w[5])).toContain("exited 1");
     expect(lastUser(w[6])).toContain("Edit applied");
     expect(readFileSync(join(job.worktree.path, "src/greet.ts"), "utf-8")).toBe(GREET_LOUD);
-    // the check action recorded nothing and committed nothing; only the finish ran the recorded checks
-    expect(job.checks.map((c: any) => c.check)).toEqual(["lint", "typecheck", "unit", "scenarios", "guard", "final_unit", "final_scenarios"]);
+    // the check action committed nothing; each check it ran is recorded as a worker_command (FR69, M44a); the finish ran the task checks
+    expect(job.checks.map((c: any) => c.check)).toEqual(["worker_command", "worker_command", "lint", "typecheck", "unit", "scenarios", "guard", "final_unit", "final_scenarios"]);
     expect(callsOf(job).every((c: any) => c.outcome === "ok")).toBe(true);
   }, 240000);
 

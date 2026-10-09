@@ -19733,8 +19733,18 @@
             "reason_code": "SECURITY",
             "detail": "command allow-list is the only barrier between model output and running commands on the owner's Mac (no sandbox, FR70)"
           },
-          "attempts": [],
-          "status": "PENDING"
+          "attempts": [
+            {
+              "attempt": 4,
+              "tier": "Top",
+              "model": "opus",
+              "result": "PASS",
+              "verifier": "PASS",
+              "artifact": ".harness/evidence/M44a-T1-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "notes": "Packet amended after attempt 4 to allow server/src/http/jobsWorkerActions.test.ts (M43 expected checks list now includes worker_command entries required by decision 6); verifier found no assertion weakened. taskFailFirst.test.ts changed under the existing-tests clause (true/false unit commands now passed as FR63 commands)."
         },
         {
           "id": "M44a-T2",

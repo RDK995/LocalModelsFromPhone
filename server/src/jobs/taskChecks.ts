@@ -3,10 +3,12 @@
  * tests, then the project's scenarios limited to the task's scenario names. Each runs in the job
  * worktree with a time limit; the first non-zero exit stops the run. Commands are the project's
  * (FR63) plus the task's own `unit_test_command`; they are split on spaces and run without a shell.
+ * The planner wrote `unit_test_command`, so it must pass the allow-list (FR70) or it is not run.
  * The red gate's `run` helper lives in files this task may not change, so this file has its own
  * small spawner with the same shape.
  */
 
+import { type AllowListLanguage, checkCommand } from "./allowList";
 import type { ProjectCommands } from "./projects";
 import { DEFAULT_GATE_TIMEOUT_MS } from "./redGate";
 import type { PlannedTask } from "./taskPlan";
@@ -14,7 +16,10 @@ import { trimFailureOutput } from "./trimOutput";
 
 export const CHECK_TIMEOUT_MS = DEFAULT_GATE_TIMEOUT_MS;
 
-export type CheckName = "lint" | "typecheck" | "unit" | "scenarios" | "guard" | "fail_first" | "final_unit" | "final_scenarios";
+export type CheckName = "lint" | "typecheck" | "unit" | "scenarios" | "guard" | "fail_first" | "final_unit" | "final_scenarios" | "worker_command";
+
+/** The exit status recorded for a command the allow-list refused (it was not run). */
+export const REFUSED_EXIT_STATUS = 126;
 export interface CheckRecord {
   at: string;
   /** The task's index; null for the final run after the last task. */
@@ -82,14 +87,19 @@ export async function run(argv: string[], cwd: string, timeoutMs: number): Promi
 
 /** Runs the checks in order; every check that ran is passed to `record`; stops at the first failure. */
 export async function runTaskChecks(
-  input: { worktree: string; commands: ProjectCommands; task: PlannedTask; taskIndex: number; timeoutMs?: number },
+  input: { worktree: string; commands: ProjectCommands; language: AllowListLanguage; task: PlannedTask; taskIndex: number; timeoutMs?: number },
   record: (r: CheckRecord) => void
 ): Promise<{ ok: true } | { ok: false; output: string }> {
   const timeoutMs = input.timeoutMs ?? CHECK_TIMEOUT_MS;
   for (const { check, argv } of planChecks(input.commands, input.task)) {
     const at = new Date().toISOString();
     const command = argv.join(" ");
-    const r = argv.length === 0 ? { code: 127, output: `The ${check} command is empty.`, timedOut: false } : await run(argv, input.worktree, timeoutMs);
+    const allowed = check === "unit" && argv.length > 0 ? checkCommand(argv, input.commands, input.language) : ({ ok: true } as const);
+    const r = !allowed.ok
+      ? { code: REFUSED_EXIT_STATUS, output: allowed.reason, timedOut: false }
+      : argv.length === 0
+        ? { code: 127, output: `The ${check} command is empty.`, timedOut: false }
+        : await run(argv, input.worktree, timeoutMs);
     // A scenarios run that exits 0 but ran nothing (the name filter matched no scenario) is not a pass.
     const vacuous = check === "scenarios" && r.code === 0 && !r.timedOut && scenariosExecuted(r.output) === 0;
     const code = vacuous ? 1 : r.code;

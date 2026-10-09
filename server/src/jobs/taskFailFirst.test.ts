@@ -20,6 +20,9 @@ async function repo(): Promise<string> {
   return d;
 }
 
+/** FR70: the unit command must be on the allow-list; these runs use `true` / `false`, so the project's FR63 commands name them. */
+const ALLOW = { commands: { unit: "true", typecheck: "false", lint: "true", scenarios: "true" }, language: "typescript" as const };
+
 describe("fail-first helper", () => {
   it("counts only new (untracked) test files as new tests", async () => {
     const d = await repo();
@@ -59,17 +62,17 @@ describe("fail-first helper", () => {
   it("does nothing when the task adds no new test file", async () => {
     const d = await repo();
     writeFileSync(join(d, "src/a.ts"), "new\n");
-    const r = await runFailFirst({ worktree: d, changed: ["src/a.ts"], unitTestCommand: "false", taskFiles: ["src/a.ts"] });
+    const r = await runFailFirst({ worktree: d, changed: ["src/a.ts"], unitTestCommand: "false", taskFiles: ["src/a.ts"], ...ALLOW });
     expect(r).toEqual({ newTests: [], rejected: false, output: "" });
   });
 
   it("rejects a new test that passes before the change and accepts one that fails", async () => {
     const d = await repo();
     writeFileSync(join(d, "src/b.test.ts"), "b\n");
-    const pass = await runFailFirst({ worktree: d, changed: ["src/b.test.ts"], unitTestCommand: "true", taskFiles: [] });
+    const pass = await runFailFirst({ worktree: d, changed: ["src/b.test.ts"], unitTestCommand: "true", taskFiles: [], ...ALLOW });
     expect(pass).toMatchObject({ rejected: true, exitStatus: 0, command: "true" });
     expect(pass.output).toContain("passed before the change");
-    const fail = await runFailFirst({ worktree: d, changed: ["src/b.test.ts"], unitTestCommand: "false", taskFiles: [] });
+    const fail = await runFailFirst({ worktree: d, changed: ["src/b.test.ts"], unitTestCommand: "false", taskFiles: [], ...ALLOW });
     expect(fail).toMatchObject({ rejected: false, exitStatus: 1, newTests: ["src/b.test.ts"] });
   });
 });
