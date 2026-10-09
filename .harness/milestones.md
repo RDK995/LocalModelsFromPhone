@@ -927,8 +927,10 @@ Tasks (routing tier per task; packets under .harness/tasks/):
 - M44a-C1 — cycle 1 F1 dangling link via directory symlink: Top (opus), SECURITY, attempt 4, PASS (verifier PASS) — 39df06e
 - M44a-C2 — cycle 1 F2 time limit kills the whole process tree: Top (opus), DIFFICULT_CONCURRENCY, attempt 4, PASS (verifier PASS; red not re-observed by verifier, evidenced by the reviewer's 20021 ms reproduction) — 6d8f8e2
 - M44a-C3 — cycle 1 F3 outside-path arguments refused, F4 owner check commands not path-refused: Top (opus), SECURITY, attempt 4, PASS (worker red 52 pass/17 fail; verifier PASS) — cb16b40
+- M44a-C5 — cycle 2 F1 model-text command arguments through a worktree symlink refused: Top (opus), SECURITY, attempt 4, PASS (worker red 9 fail/31 pass with a stub helper; verifier PASS and independently reproduced the reviewer's case refused, no marker) — 392efe7
 
 - M44a-AC1: server/src/http/jobsAllowList.test.ts (git push/merge/rebase, curl and an unlisted command refused with reason in the next model request and not run; allowed command runs with cwd = job worktree, recorded exit 0; slow command stopped at its limit and recorded with exit status and stopped note; planner unit_test_command off the list refused, recorded exit 126) + server/src/jobs/allowList.test.ts; .harness/evidence/M44a-T1-verifier.log
+- M44a-AC2 (C5): model-text command arguments resolved with resolveInside via checkCommandInWorktree — workerActions.test.ts 'command arguments through a symlink pointing outside', taskChecks.test.ts / taskFailFirst.test.ts (planner unit_test_command through symlink recorded 126, not run), jobsAllowList.test.ts API case (outside file byte-identical); .harness/evidence/M44a-C5-verifier.log
 - M44a-AC2: server/src/http/jobsContainment.test.ts (reads, searches and edits through ../, a symlinked file, a symlinked folder and a new file under it refused, nothing read or written outside) + resolveInside block in server/src/jobs/workerActions.test.ts; .harness/evidence/M44a-T2-verifier.log
 - M44a-AC3: server bun test 849 pass 0 fail, server typecheck 0, mobile bun test 850 pass 0 fail, mobile typecheck 0 (M44a-T2 verifier); .harness/evidence/M44a-T2-verifier.log
 
@@ -937,6 +939,8 @@ Tasks (routing tier per task; packets under .harness/tasks/):
 `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` — exit 0 at b5a63ef content (M44a-T2 verifier, .harness/evidence/M44a-T2-verifier.log)
 
 After cycle 1 corrections: `cd server && bun test && bun run typecheck` — exit 0 at cb16b40 content, 874 pass 0 fail, tsc clean (M44a-C3 verifier, .harness/evidence/M44a-C3-verifier.log); corrections touched no mobile file
+
+After cycle 2 correction: `cd server && bun test && bun run typecheck` — exit 0 at 392efe7 content, 887 pass 0 fail, tsc clean (M44a-C5 verifier, .harness/evidence/M44a-C5-verifier.log); correction touched no mobile file
 
 ### Review
 
@@ -947,10 +951,13 @@ Correction files (git diff --name-only 38557c9..cb16b40, excluding .harness/ pac
 Files outside the cycle-1 findings: none — every file is named by or directly implements F1-F5.
 Cycle 2: CHANGES REQUIRED (SUBSTANTIVE) — .harness/reviews/M44a-cycle2.md (F1 IMPORTANT: command arguments from model text are screened lexically only, so a relative path through a worktree directory symlink pointing outside passes checkCommand and the allowed tool runs or writes outside); cycle-1 F1-F5 RESOLVED; M44a-AC1 PASS, M44a-AC2 FAIL, M44a-AC3 PASS; reviewer validation exit 0 (server 874 pass, mobile 850 pass) — .harness/evidence/M44a-review.log
 Pre-correction: 03f2635d1ff52b88f8d70331f0b4a07646c8b593 (aa7a30a plus the committed cycle-2 report and log; no code change)
+Corrections: M44a-C5 (F1) 392efe7. Correction diff: 03f2635d1ff52b88f8d70331f0b4a07646c8b593..392efe7
+Correction files (git diff --name-only 03f2635..392efe7, excluding .harness/ packets, state and logs): server/src/http/jobsAllowList.test.ts, server/src/jobs/allowList.test.ts, server/src/jobs/allowList.ts, server/src/jobs/taskChecks.test.ts, server/src/jobs/taskChecks.ts, server/src/jobs/taskFailFirst.test.ts, server/src/jobs/taskFailFirst.ts, server/src/jobs/workerActions.test.ts, server/src/jobs/workerActions.ts
+Files outside the cycle-2 finding: none — every code file is named by F1's suggested correction (allowList.ts candidate export; workerActions.ts runCommandAction/runCheckAction; taskChecks.ts and taskFailFirst.ts unit_test_command call sites) or is a test for one of them.
 
 ### Review Cycles
 
-1
+2
 
 ### Follow-ups
 
@@ -963,6 +970,8 @@ Pre-correction: 03f2635d1ff52b88f8d70331f0b4a07646c8b593 (aa7a30a plus the commi
 - Since C3 (F4), the named check action runs the owner's lint/typecheck/scenarios commands without the allow-list, as runTaskChecks already did; an off-list owner command such as curl in config would now run (FR70 lists the project's FR63 commands as allowed).
 - C3's outside-path screen is lexical: an in-worktree relative path through a symlink pointing outside, file:// URL forms, and a tool's own config naming outside paths are not caught (accepted allow-list risk, Decisions 2026-10-07).
 - A free-form worker run of a script path is refused even when it exactly equals an owner FR63 command (C3 choice; the named check action is the route for owner commands).
+- C5 (cycle-2 F1): a tool's own folder discovery (bare `bun test`, `ruff format .`) can still walk into a worktree directory symlink pointing outside; that is not a path taken from model text and is left under the accepted allow-list risk (Decisions 2026-10-07).
+- C5 introduced an import cycle: taskChecks.ts and taskFailFirst.ts import checkCommandInWorktree from workerActions.ts, which imports taskChecks.ts; call-time only, suite green. allowList.ts also exports commandArguments (pure) beyond the packet's candidate-builder note.
 
 ## M44b — Adding a package waits for the owner, and allow or refuse carries on the job
 

@@ -19696,7 +19696,7 @@
       "requirements": [],
       "traces": "AC47 (`git push`, `git merge`, a network command and a command outside the allow-list refused), FR63 (nothing run outside a listed project's worktree), FR70 (allow-list and worktree containment)",
       "status": "REVIEW",
-      "review_cycles": 1,
+      "review_cycles": 2,
       "review_override": null,
       "baseline": "46920edb81371d2cf0604efed6c4b294c7e58690 on m44a-allow-list-containment",
       "as_built": null,
@@ -19714,7 +19714,8 @@
           "text": "API tests: no job action writes outside its worktree (a read or edit of a path outside it, including through `..` or a symlink, is refused).",
           "status": "PENDING",
           "evidence": [
-            "M44a-T2 b5a63ef: server/src/http/jobsContainment.test.ts (reads of ../.., a symlinked file and a file through a symlinked folder, and a search of the symlinked folder refused with reason sent to the model, sentinel never in any model request; whole-file edits of ../, ../../, a symlinked file and a new file under a symlinked folder refused, outside folder unchanged) + resolveInside unit block in server/src/jobs/workerActions.test.ts; verifier log .harness/evidence/M44a-T2-verifier.log"
+            "M44a-T2 b5a63ef: server/src/http/jobsContainment.test.ts (reads of ../.., a symlinked file and a file through a symlinked folder, and a search of the symlinked folder refused with reason sent to the model, sentinel never in any model request; whole-file edits of ../, ../../, a symlinked file and a new file under a symlinked folder refused, outside folder unchanged) + resolveInside unit block in server/src/jobs/workerActions.test.ts; verifier log .harness/evidence/M44a-T2-verifier.log",
+            "M44a-C5 392efe7: checkCommandInWorktree (workerActions.ts) resolves every path candidate of model-text command arguments with resolveInside; workerActions.test.ts 'command arguments through a symlink pointing outside', taskChecks.test.ts and taskFailFirst.test.ts (planner unit_test_command through symlink recorded 126, not run), jobsAllowList.test.ts API case (biome format on link/x.ts refused, outside file byte-identical); .harness/evidence/M44a-C5-verifier.log"
           ]
         },
         {
@@ -19722,7 +19723,8 @@
           "text": "All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.",
           "status": "PENDING",
           "evidence": [
-            "M44a-T2 verifier at working tree on 2a98f9e (committed as b5a63ef): server bun test 849 pass 0 fail exit 0, server typecheck exit 0, mobile bun test 850 pass 0 fail exit 0, mobile typecheck exit 0; .harness/evidence/M44a-T2-verifier.log"
+            "M44a-T2 verifier at working tree on 2a98f9e (committed as b5a63ef): server bun test 849 pass 0 fail exit 0, server typecheck exit 0, mobile bun test 850 pass 0 fail exit 0, mobile typecheck exit 0; .harness/evidence/M44a-T2-verifier.log",
+            "M44a-C5 verifier at 392efe7 content: server bun test 887 pass 0 fail, typecheck exit 0; correction touched no mobile file (reviewer cycle 2: mobile 850 pass, typecheck 0); .harness/evidence/M44a-C5-verifier.log"
           ]
         }
       ],
@@ -19876,6 +19878,31 @@
           ],
           "status": "ACCEPTED",
           "notes": "Review cycle 1 correction for F3 and F4; commit cb16b40."
+        },
+        {
+          "id": "M44a-C5",
+          "packet": ".harness/tasks/M44a-C5.md",
+          "criteria": [
+            "M44a-AC2"
+          ],
+          "routing": {
+            "tier": "Top",
+            "model": "opus",
+            "reason_code": "SECURITY",
+            "detail": "command-argument containment is the only barrier between model text and an allowed tool running or writing outside the worktree through a symlink (FR63, FR70, no sandbox)"
+          },
+          "attempts": [
+            {
+              "attempt": 4,
+              "tier": "Top",
+              "model": "opus",
+              "result": "PASS",
+              "verifier": "PASS",
+              "artifact": ".harness/evidence/M44a-C5-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "notes": "Review cycle 2 correction for F1; commit 392efe7. Worker red 9 fail/31 pass with a stub helper (not re-observed by verifier); verifier independently reproduced the reviewer's link -> ../outside case refused with no marker created."
         }
       ],
       "reviews": [
@@ -19909,7 +19936,20 @@
           "reason_code": "MILESTONE_REVIEW",
           "diff_range": "38557c9c9825e5f743e883b22422ebd832a0d942..aa7a30a",
           "artifact": ".harness/reviews/M44a-cycle2.md",
-          "pre_correction": "03f2635d1ff52b88f8d70331f0b4a07646c8b593"
+          "pre_correction": "03f2635d1ff52b88f8d70331f0b4a07646c8b593",
+          "correction_diff": "03f2635d1ff52b88f8d70331f0b4a07646c8b593..392efe7",
+          "correction_files": [
+            "server/src/http/jobsAllowList.test.ts",
+            "server/src/jobs/allowList.test.ts",
+            "server/src/jobs/allowList.ts",
+            "server/src/jobs/taskChecks.test.ts",
+            "server/src/jobs/taskChecks.ts",
+            "server/src/jobs/taskFailFirst.test.ts",
+            "server/src/jobs/taskFailFirst.ts",
+            "server/src/jobs/workerActions.test.ts",
+            "server/src/jobs/workerActions.ts"
+          ],
+          "files_outside_findings": "none; every code file is named by cycle-2 F1's suggested correction (allowList.ts candidate export; workerActions.ts runCommandAction/runCheckAction; taskChecks.ts runTaskChecks and taskFailFirst.ts unit_test_command call sites) or is a test file for one of them. Other paths in the range are .harness/ packets, state and evidence logs only."
         }
       ],
       "findings": [
@@ -19919,7 +19959,7 @@
           "status": "CORRECTED",
           "correction_task": "M44a-C1",
           "report": ".harness/reviews/M44a-cycle1.md",
-          "resolved_by": "pending re-review (cycle 2)"
+          "resolved_by": "RESOLVED per .harness/reviews/M44a-cycle2.md"
         },
         {
           "id": "M44a-cycle1-F2",
@@ -19927,7 +19967,7 @@
           "status": "CORRECTED",
           "correction_task": "M44a-C2",
           "report": ".harness/reviews/M44a-cycle1.md",
-          "resolved_by": "pending re-review (cycle 2)"
+          "resolved_by": "RESOLVED per .harness/reviews/M44a-cycle2.md"
         },
         {
           "id": "M44a-cycle1-F3",
@@ -19935,7 +19975,7 @@
           "status": "CORRECTED",
           "correction_task": "M44a-C3",
           "report": ".harness/reviews/M44a-cycle1.md",
-          "resolved_by": "pending re-review (cycle 2)"
+          "resolved_by": "RESOLVED per .harness/reviews/M44a-cycle2.md"
         },
         {
           "id": "M44a-cycle1-F4",
@@ -19943,7 +19983,7 @@
           "status": "CORRECTED",
           "correction_task": "M44a-C3",
           "report": ".harness/reviews/M44a-cycle1.md",
-          "resolved_by": "pending re-review (cycle 2)"
+          "resolved_by": "RESOLVED per .harness/reviews/M44a-cycle2.md"
         },
         {
           "id": "M44a-cycle1-F5",
@@ -19951,14 +19991,15 @@
           "status": "CORRECTED",
           "correction_task": "M44a-C4",
           "report": ".harness/reviews/M44a-cycle1.md",
-          "resolved_by": "pending re-review (cycle 2)"
+          "resolved_by": "RESOLVED per .harness/reviews/M44a-cycle2.md"
         },
         {
           "id": "M44a-cycle2-F1",
           "severity": "IMPORTANT",
-          "status": "OPEN",
+          "status": "CORRECTED",
           "correction_task": "M44a-C5",
-          "report": ".harness/reviews/M44a-cycle2.md"
+          "report": ".harness/reviews/M44a-cycle2.md",
+          "resolved_by": "pending re-review (cycle 3 scoped)"
         }
       ],
       "validation": [
@@ -19971,6 +20012,11 @@
           "command": "cd server && bun test && bun run typecheck",
           "result": "exit 0 at cb16b40 content (874 pass 0 fail, tsc clean); mobile untouched by corrections",
           "artifact": ".harness/evidence/M44a-C3-verifier.log"
+        },
+        {
+          "command": "cd server && bun test && bun run typecheck",
+          "result": "exit 0 at 392efe7 content (887 pass 0 fail, tsc clean); mobile untouched by corrections",
+          "artifact": ".harness/evidence/M44a-C5-verifier.log"
         }
       ],
       "follow_ups": [
@@ -19979,7 +20025,9 @@
         "taskPlan.ts pathInsideWorktree is still lexical only; applyEdit checks containment first so it is safe, but a planner can list a symlinked path.",
         "Since C3 (F4), the named check action runs the owner's lint/typecheck/scenarios commands without the allow-list, as runTaskChecks already did; an off-list owner command such as curl in config would now run (FR70 lists the project's FR63 commands as allowed).",
         "C3's outside-path screen is lexical: an in-worktree relative path through a symlink pointing outside, file:// URL forms, and a tool's own config naming outside paths are not caught (accepted allow-list risk, Decisions 2026-10-07).",
-        "A free-form worker run of a script path is refused even when it exactly equals an owner FR63 command (C3 choice; the named check action is the route for owner commands)."
+        "A free-form worker run of a script path is refused even when it exactly equals an owner FR63 command (C3 choice; the named check action is the route for owner commands).",
+        "C5 (cycle-2 F1): a tool's own folder discovery (bare `bun test`, `ruff format .`) can still walk into a worktree directory symlink pointing outside; that is not a path taken from model text and is left under the accepted allow-list risk (Decisions 2026-10-07).",
+        "C5 introduced an import cycle: taskChecks.ts and taskFailFirst.ts import checkCommandInWorktree from workerActions.ts, which imports taskChecks.ts; call-time only, suite green. allowList.ts also exports commandArguments (pure) beyond the packet's candidate-builder note."
       ],
       "complexity_signals": [
         "MULTIPLE_OUTCOMES",
