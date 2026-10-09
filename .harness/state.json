@@ -19111,16 +19111,19 @@
         "FR76"
       ],
       "traces": "AC48 (approve leaves the branch unmerged and removes the worktree; send-back limited to 2 rounds; throw-away after confirmation)",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "3789ca4afcea373269d326c86e52610e09321130 on m41-signoff-record",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M41.md",
+        "result": "RECORDED - 12 of 12 files attributed; components C4, C16, C7; 4 edges; no claim mismatches"
+      },
       "criteria": [
         {
           "id": "M41-AC1",
           "text": "API test with a scripted fake Ollama: for a job *ready for sign-off* the sign-off view lists each approved scenario with its result, each check command with its exit status, each changed file with lines added and removed, and a read-only unified diff per file matching `git diff` of the job branch against its base.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/jobsSignOffView.test.ts (M41-T1): view lists scenarios with result, every check with command and exit status, files with added/removed equal to git diff --numstat and diff equal to git diff <base>..<branch> -- <path>, sha256 at tip; 409 not ready, 404 unknown; checkout unchanged — .harness/evidence/M41-T1-verifier.log (exit 0: 2 pass; 113 pass; tsc clean)"
           ]
@@ -19128,7 +19131,7 @@
         {
           "id": "M41-AC2",
           "text": "API test: approve makes the job *approved*, removes its worktree, leaves `ken-code/<job id>` with its commits and names it in the response; the project's checked-out branch and its HEAD are unchanged and no push, merge or rebase is run; the job's new steps are in the project's step library, frozen, and are offered to the next job's scenario proposal.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/jobsSignOffApprove.test.ts (M41-T2): approve -> 200 state approved, top-level branch and worktree.branch named, decisions [{kind approve, at}], event approved; worktree dir gone and absent from git worktree list; ken-code/<id> tip and commit count unchanged; project branch name and HEAD unchanged; git remote empty; approve path source has only git worktree remove; <jobsDir>/step-library/<project>.json entry frozen with job, at, features/steps files+sha256; second job proposal format phrase enum carries the phrase; 409 wrong_state, 404 unknown — .harness/evidence/M41-T2-verifier.log (exit 0: 2 pass; 117 pass; tsc clean)"
           ]
@@ -19136,7 +19139,7 @@
         {
           "id": "M41-AC3",
           "text": "API test: send back with a note runs one more planning and task round with the note in the planning call and the approved scenario files unchanged; a third send-back is refused.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/jobsSendBack.test.ts (M41-T4): send back N1 -> 200, decision {kind send_back, at, note} and event sent_back, job runs planning/tasks/checks/final again to ready_for_sign_off; the captured planning request carries the note (both N1 and N2 on the second round, in order); new commits descend from the earlier tip on ken-code/<id>; checks appended; frozen scenario and step-definition sha256 unchanged; earlier_plans kept; sign_off re-captured at the new tip; third send-back 409 send_back_limit with the record unchanged; empty note 400, wrong state 409, unknown 404 — .harness/evidence/M41-T4-verifier.log (exit 0: 2 pass; 403 pass across src/http src/jobs; tsc clean)"
           ]
@@ -19144,7 +19147,7 @@
         {
           "id": "M41-AC4",
           "text": "API test: throw away without confirmation does nothing; with confirmation the worktree and branch are deleted and the job is *thrown away*.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/jobsThrowAway.test.ts (M41-T3): no body, {}, confirm false and confirm \"yes\" each 400 confirmation_required with GET body and record file byte-identical, worktree and branch kept; confirm true -> 200 thrown_away, decisions [{kind throw_away, at}], event thrown_away, worktree dir gone and absent from git worktree list, ken-code/<id> no longer resolves, only that branch removed, checkout branch/HEAD unchanged; second call and approved job 409; 404 unknown; deleteJobBranch refuses any name but ken-code/<id> — .harness/evidence/M41-T3-verifier.log (exit 0: 3 pass; 115 pass; tsc clean)"
           ]
@@ -19152,7 +19155,7 @@
         {
           "id": "M41-AC5",
           "text": "API test: a job's record holds the request, questions and answers, approved scenarios, plan, every model call's log line, every check command with exit status and trimmed output, file hashes, owner decisions and timestamps; the job and sign-off views are derived from the record (a view rebuilt after a server restart is the same).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/jobsRecord.test.ts (M41-T5): job driven through questions/answers, proposal/approval, step definitions, red gate, plan, task, final run, approve; record file holds request, questions, answers with at, approved_scenarios, plan with at, model_calls count equal to fake-Ollama request count with step order questions/proposal/step_definitions/plan/worker and at/model/duration_ms/outcome each, FR41 job_model_call log lines matching the plan/worker entries in order, checks with at/command/exit_status/output, frozen_checks/protected_tests/sign_off sha256, decisions [approve with at], every event at, created_at/updated_at; GET job and sign-off bodies for an approved job and a ready_for_sign_off job deep-equal from a new createServer on the same jobsDir/worktreesDir/projects config; no production change needed — .harness/evidence/M41-T5-verifier.log (exit 0: 3 pass; server 755 pass; mobile 850 pass; tsc clean)"
           ]
@@ -19160,7 +19163,7 @@
         {
           "id": "M41-AC6",
           "text": "All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "M41-T5 Tests command ran the full suites at the T5 tree: server bun test 755 pass 0 fail, server typecheck clean, mobile bun test 850 pass 0 fail, mobile typecheck clean, exit 0 — .harness/evidence/M41-T5-verifier.log; milestone validation for the reviewer to re-run is recorded under validation"
           ]
@@ -19273,7 +19276,32 @@
           "commit": "df945e7"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "MID_ROUTED_TASK_IN_DIFF",
+          "diff_range": "3789ca4afcea373269d326c86e52610e09321130..6b4e0c2",
+          "scope": "whole milestone (cycle 1)",
+          "per_criterion": {
+            "M41-AC1": "PASS",
+            "M41-AC2": "PASS",
+            "M41-AC3": "PASS",
+            "M41-AC4": "PASS",
+            "M41-AC5": "PASS",
+            "M41-AC6": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 0
+          },
+          "artifact": null,
+          "review_log": ".harness/evidence/M41-review.log"
+        }
+      ],
       "findings": [],
       "validation": [
         {

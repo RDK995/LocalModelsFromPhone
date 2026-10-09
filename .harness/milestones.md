@@ -850,7 +850,7 @@ C4, C5, C7, C16 (C16 per D-M36-1, agreed by the owner 2026-10-08; it owns the jo
 
 ## M41 — At sign-off the owner can approve, send back with a note, or throw away a job, and every job keeps a full record
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -864,14 +864,16 @@ C4, C7, C16 (C16 per D-M36-1, agreed by the owner 2026-10-08; it owns the job li
 
 ### As-Built
 
+.harness/as-built/M41.md — RECORDED - 12 of 12 files attributed; components C4, C16, C7; 4 edges; no claim mismatches
+
 ### Acceptance Criteria
 
-- [ ] **M41-AC1**: API test with a scripted fake Ollama: for a job *ready for sign-off* the sign-off view lists each approved scenario with its result, each check command with its exit status, each changed file with lines added and removed, and a read-only unified diff per file matching `git diff` of the job branch against its base.
-- [ ] **M41-AC2**: API test: approve makes the job *approved*, removes its worktree, leaves `ken-code/<job id>` with its commits and names it in the response; the project's checked-out branch and its HEAD are unchanged and no push, merge or rebase is run; the job's new steps are in the project's step library, frozen, and are offered to the next job's scenario proposal.
-- [ ] **M41-AC3**: API test: send back with a note runs one more planning and task round with the note in the planning call and the approved scenario files unchanged; a third send-back is refused.
-- [ ] **M41-AC4**: API test: throw away without confirmation does nothing; with confirmation the worktree and branch are deleted and the job is *thrown away*.
-- [ ] **M41-AC5**: API test: a job's record holds the request, questions and answers, approved scenarios, plan, every model call's log line, every check command with exit status and trimmed output, file hashes, owner decisions and timestamps; the job and sign-off views are derived from the record (a view rebuilt after a server restart is the same).
-- [ ] **M41-AC6**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
+- [x] **M41-AC1**: API test with a scripted fake Ollama: for a job *ready for sign-off* the sign-off view lists each approved scenario with its result, each check command with its exit status, each changed file with lines added and removed, and a read-only unified diff per file matching `git diff` of the job branch against its base.
+- [x] **M41-AC2**: API test: approve makes the job *approved*, removes its worktree, leaves `ken-code/<job id>` with its commits and names it in the response; the project's checked-out branch and its HEAD are unchanged and no push, merge or rebase is run; the job's new steps are in the project's step library, frozen, and are offered to the next job's scenario proposal.
+- [x] **M41-AC3**: API test: send back with a note runs one more planning and task round with the note in the planning call and the approved scenario files unchanged; a third send-back is refused.
+- [x] **M41-AC4**: API test: throw away without confirmation does nothing; with confirmation the worktree and branch are deleted and the job is *thrown away*.
+- [x] **M41-AC5**: API test: a job's record holds the request, questions and answers, approved scenarios, plan, every model call's log line, every check command with exit status and trimmed output, file hashes, owner decisions and timestamps; the job and sign-off views are derived from the record (a view rebuilt after a server restart is the same).
+- [x] **M41-AC6**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
 
 ### Baseline
 
@@ -902,6 +904,8 @@ cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsSig
 ```
 
 ### Review
+
+- Cycle 1 (2026-10-09): PASS — tier Mid, reviewer model sonnet (reason MID_ROUTED_TASK_IN_DIFF: T1-T5 all routed Mid); scope whole milestone 3789ca4afcea373269d326c86e52610e09321130..6b4e0c2. Per criterion: M41-AC1 PASS, M41-AC2 PASS, M41-AC3 PASS, M41-AC4 PASS, M41-AC5 PASS, M41-AC6 PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. No report written (PASS). Reviewer re-ran the recorded Validation: server 755, mobile 850 pass, both typechecks clean: `.harness/evidence/M41-review.log`.
 
 ### Review Cycles
 
