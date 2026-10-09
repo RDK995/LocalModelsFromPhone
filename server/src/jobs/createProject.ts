@@ -25,6 +25,9 @@ export const PYTHON_COMMANDS: ProjectCommands = {
   lint: "uv run ruff check",
   scenarios: "uv run behave",
 };
+/** FR68 per-file checks used when a project's commands do not set lint_file / typecheck_file. */
+export const TYPESCRIPT_FILE_COMMANDS = { lint_file: "bunx biome lint {file}", typecheck_file: "bunx tsc --noEmit" };
+export const PYTHON_FILE_COMMANDS = { lint_file: "uv run ruff check {file}", typecheck_file: "uv run pyright {file}" };
 
 /** What differs per language: the kit, the install step, the commands and the first commit message. */
 const KITS = {

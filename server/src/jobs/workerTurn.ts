@@ -1,17 +1,22 @@
 /**
  * One worker turn (FR68, component C16): the schema the job model answers in, the check of its
- * reply, and applying an edit inside the task's own files. Read, search and check live in
- * workerActions.ts; forgiving edits and loop guards are later M43 tasks.
+ * reply, and applying an edit inside the task's own files: search/replace blocks go through M34's
+ * forgiving applier; a new or short file, or one whose edits failed to apply twice, is rewritten whole.
+ * Read, search, check and the per-file checks live in workerActions.ts.
  */
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "fs";
-import { dirname, join } from "path";
+import { dirname } from "path";
+import { applySearchReplace } from "../edits/forgivingApplier";
+import { SHORT_FILE_LINES } from "./jobModel";
+import { resolveInside } from "./workerActions";
 
 export const CHECK_NAMES = ["lint", "typecheck", "unit", "scenarios"] as const;
 export type WorkerAction =
   | { action: "read"; path: string; start_line: number; end_line: number }
   | { action: "search"; query: string; path?: string }
   | { action: "edit"; path: string; search: string; replace: string }
+  | { action: "edit"; path: string; content: string }
   | { action: "check"; check: (typeof CHECK_NAMES)[number] }
   | { action: "finish"; summary: string };
 
@@ -25,6 +30,7 @@ export const WORKER_ACTION_SCHEMA: Record<string, unknown> = {
     query: { type: "string" },
     search: { type: "string" },
     replace: { type: "string" },
+    content: { type: "string" },
     check: { type: "string", enum: [...CHECK_NAMES] },
     summary: { type: "string" },
   },
@@ -33,7 +39,7 @@ export const WORKER_ACTION_SCHEMA: Record<string, unknown> = {
 
 const USAGE =
   'Use exactly one of {"action":"read","path","start_line","end_line"}, {"action":"search","query","path"?}, ' +
-  '{"action":"edit","path","search","replace"}, {"action":"check","check":"lint"|"typecheck"|"unit"|"scenarios"} or {"action":"finish","summary"}.';
+  '{"action":"edit","path","search","replace"}, {"action":"edit","path","content"}, {"action":"check","check":"lint"|"typecheck"|"unit"|"scenarios"} or {"action":"finish","summary"}.';
 
 export function parseWorkerAction(content: string): { action: WorkerAction } | { error: string } {
   let v: any;
@@ -50,7 +56,8 @@ export function parseWorkerAction(content: string): { action: WorkerAction } | {
       if (str("summary")) return { action: { action: "finish", summary: v.summary } };
       break;
     case "edit":
-      if (str("path") && str("search") && str("replace")) return { action: { action: "edit", path: v.path, search: v.search, replace: v.replace } };
+      if (str("path") && str("content") && v.search === undefined && v.replace === undefined) return { action: { action: "edit", path: v.path, content: v.content } };
+      if (str("path") && str("search") && str("replace") && v.content === undefined) return { action: { action: "edit", path: v.path, search: v.search, replace: v.replace } };
       break;
     case "read":
       if (str("path") && int("start_line") && int("end_line")) return { action: { action: "read", path: v.path, start_line: v.start_line, end_line: v.end_line } };
@@ -69,31 +76,75 @@ export function parseWorkerAction(content: string): { action: WorkerAction } | {
   return { error: `Your "${v.action}" action was missing a field or had a field of the wrong type. ${USAGE}` };
 }
 
-/** Apply an edit to one of the task's files; returns the text sent back to the worker. Nothing is written when rejected. */
+/** How many applied edits to one file may fail before its next edit must be a whole-file rewrite. */
+export const FAILED_APPLIES_BEFORE_REWRITE = 2;
+const MAX_REJECTION_CONTENT_CHARS = 12000;
+
+export const lineCount = (text: string): number => (text === "" ? 0 : text.split("\n").length - (text.endsWith("\n") ? 1 : 0));
+
+/** True when the next edit to this file must be the whole new file text (FR68). */
+export function isWholeFileMode(worktree: string, path: string, failedApplies: number): boolean {
+  const r = resolveInside(worktree, path);
+  if ("error" in r || !existsSync(r.full)) return true;
+  return failedApplies >= FAILED_APPLIES_BEFORE_REWRITE || lineCount(readFileSync(r.full, "utf-8")) <= SHORT_FILE_LINES;
+}
+
+/** The sentence per file in the task's first message saying which edit form to use. */
+export function editFormNote(worktree: string, path: string, failedApplies: number): string {
+  return isWholeFileMode(worktree, path, failedApplies)
+    ? `${path}: send the whole file as {"action":"edit","path","content"}`
+    : `${path}: send search/replace blocks {"action":"edit","path","search","replace"}`;
+}
+
+/**
+ * Apply an edit to one of the task's files; returns the text sent back to the worker. Nothing is
+ * written when rejected. `failedApplies` counts failed search/replace applies per file for this task attempt.
+ */
 export function applyEdit(
   worktree: string,
   taskFiles: string[],
-  edit: Extract<WorkerAction, { action: "edit" }>
+  edit: Extract<WorkerAction, { action: "edit" }>,
+  failedApplies: Map<string, number>
 ): { ok: boolean; text: string } {
+  const resolved = resolveInside(worktree, edit.path);
+  if ("error" in resolved) return { ok: false, text: resolved.error };
   if (!taskFiles.includes(edit.path)) {
     return { ok: false, text: `Rejected: "${edit.path}" is not one of this task's files (${taskFiles.join(", ")}).` };
   }
-  const full = join(worktree, edit.path);
+  const full = resolved.full;
+  const failed = failedApplies.get(edit.path) ?? 0;
+  const whole = isWholeFileMode(worktree, edit.path, failed);
   let next: string;
-  if (edit.search === "") {
-    next = edit.replace;
+  let how = "";
+  if ("content" in edit) {
+    if (!whole) {
+      return { ok: false, text: `Rejected: ${edit.path} is long enough to edit in parts. Send {"action":"edit","path","search","replace"} with the lines to change, not the whole file as content.` };
+    }
+    next = edit.content;
+    how = " (whole file)";
   } else {
-    const current = existsSync(full) ? readFileSync(full, "utf-8") : "";
-    const count = current.split(edit.search).length - 1;
-    if (count !== 1) {
+    if (whole) {
       return {
         ok: false,
-        text: `Rejected: the search text was found ${count} times in ${edit.path}; it must be found exactly once. Current content:\n${current}`,
+        text: `Rejected: ${edit.path} must be rewritten whole (it is new, short, or earlier edits to it failed twice). Send {"action":"edit","path","content"} with the whole new file text.`,
       };
     }
-    next = current.replace(edit.search, () => edit.replace);
+    const current = readFileSync(full, "utf-8");
+    const applied = applySearchReplace(current, edit.search, edit.replace);
+    if (!applied.ok) {
+      const count = failed + 1;
+      failedApplies.set(edit.path, count);
+      const shown = current.length > MAX_REJECTION_CONTENT_CHARS ? `${current.slice(0, MAX_REJECTION_CONTENT_CHARS)}\n(truncated)` : current;
+      const rewrite =
+        count >= FAILED_APPLIES_BEFORE_REWRITE
+          ? `\n${edit.path} has now failed to apply ${count} times, so your next edit to it must be a whole-file rewrite: {"action":"edit","path","content"}.`
+          : "";
+      return { ok: false, text: `Rejected: the edit did not apply (${applied.reason}): ${applied.detail}${rewrite}\nCurrent content of ${edit.path}:\n${shown}` };
+    }
+    next = applied.content;
+    how = ` (${applied.match} match)`;
   }
   mkdirSync(dirname(full), { recursive: true });
   writeFileSync(full, next);
-  return { ok: true, text: `Edit applied to ${edit.path}.` };
+  return { ok: true, text: `Edit applied to ${edit.path}${how}.` };
 }

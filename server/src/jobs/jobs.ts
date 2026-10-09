@@ -12,7 +12,7 @@ import { JOB_MODEL, JOB_NUM_CTX, JOB_NUM_PREDICT, MAX_TASK_TURNS, MAX_TASK_WALL_
 import { QUESTIONS_SCHEMA, validateQuestions, type Question } from "./jobQuestions";
 import { DEFAULT_WORKTREES_DIR, JobStore, type Job, type JobAnswer } from "./jobStore";
 import { DEFAULT_QUEUE_MODE, JobScheduler, type QueueMode } from "./jobQueue";
-import { TYPESCRIPT_COMMANDS, PYTHON_COMMANDS } from "./createProject";
+import { TYPESCRIPT_COMMANDS, PYTHON_COMMANDS, TYPESCRIPT_FILE_COMMANDS, PYTHON_FILE_COMMANDS } from "./createProject";
 import type { ProjectCommands } from "./projects";
 import { runRedGate } from "./redGate";
 import { formatFailures, hashChecks, stepDefinitionsRequest, validateStepFiles, type StepFile } from "./stepDefinitions";
@@ -20,8 +20,8 @@ import { runFailFirst } from "./taskFailFirst";
 import { commitPaths, restoreAfterRejection, runGuard, sha256Of, violationText } from "./taskGuards";
 import { runFinalChecks, runTaskChecks } from "./taskChecks";
 import { PLAN_SCHEMA, validatePlan } from "./taskPlan";
-import { WORKER_ACTION_SCHEMA, applyEdit, parseWorkerAction } from "./workerTurn";
-import { readRange, runCheckAction, searchFiles } from "./workerActions";
+import { WORKER_ACTION_SCHEMA, applyEdit, editFormNote, parseWorkerAction } from "./workerTurn";
+import { readRange, runCheckAction, runFileChecks, searchFiles } from "./workerActions";
 import { captureSignOff, signOffView } from "./signOff";
 import { createJobWorktree, deleteJobBranch, removeJobWorktree, resetJobWorktree } from "./worktree";
 import { addToStepLibrary, readServerStepLibrary } from "./stepLibrary";
@@ -786,20 +786,23 @@ export class JobService {
           "You change code in a project, one action per turn. Reply with JSON only, exactly one action: " +
           '{"action":"read","path","start_line","end_line"} shows those lines of a file; ' +
           '{"action":"search","query","path"?} finds a text in the project (or only in `path`); ' +
-          '{"action":"edit","path","search","replace"} replaces the text `search` (which must appear exactly once) in one of the task\'s files ' +
-          "with `replace`; an empty `search` writes the whole file with `replace`; " +
+          '{"action":"edit","path","search","replace"} replaces the text `search` in one of the task\'s files with `replace` ' +
+          "(copy `search` from the file; small whitespace differences are forgiven, and it must match one place only); " +
+          '{"action":"edit","path","content"} writes the whole new file text, and is the only edit form for a new or short file ' +
+          "or one whose search/replace edits failed twice (the first message says which form each file takes). After each edit its file is linted and typechecked and you see the result; " +
           '{"action":"check","check":"lint"|"typecheck"|"unit"|"scenarios"} runs that one check and shows the result; ' +
           '{"action":"finish","summary"} says the task is done; the checks decide whether it is. Paths are relative to the project folder.',
       },
       {
         role: "user",
-        content: `Goal: ${task.goal}\nUnit tests: ${task.unit_test_command}\nScenarios: ${task.scenarios.join("; ")}\nFiles you may change: ${task.files.join(", ")}\n\n${contents.join("\n\n")}`,
+        content: `Goal: ${task.goal}\nUnit tests: ${task.unit_test_command}\nScenarios: ${task.scenarios.join("; ")}\nFiles you may change: ${task.files.join(", ")}\nEdit form per file:\n${task.files.map((f) => editFormNote(worktree, f, 0)).join("\n")}\n\n${contents.join("\n\n")}`,
       },
     ];
     const turnCap = this.limits.taskTurnCap ?? MAX_TASK_TURNS;
     const wallMs = this.limits.taskWallMs ?? MAX_TASK_WALL_MS;
     const clock = this.limits.clock ?? Date.now;
     const attemptStart = clock();
+    const failedApplies = new Map<string, number>();
     for (let turn = 1; turn <= turnCap; turn++) {
       if (clock() - attemptStart >= wallMs) {
         stuck(`${label} reached its ${wallMs === MAX_TASK_WALL_MS ? "8" : String(wallMs / 60000)} minute time limit.`);
@@ -827,10 +830,18 @@ export class JobService {
           detail = parsed.error;
           feedback = parsed.error;
         } else if (parsed.action.action === "edit") {
-          const result = applyEdit(worktree, task.files, parsed.action);
+          const result = applyEdit(worktree, task.files, parsed.action, failedApplies);
           outcome = result.ok ? "ok" : "invalid";
           if (!result.ok) detail = result.text;
           feedback = result.text;
+          if (result.ok) {
+            const project = this.resolveProject(job.project);
+            if (project) {
+              const defaults = project.language === "python" ? PYTHON_FILE_COMMANDS : TYPESCRIPT_FILE_COMMANDS;
+              const fileCommands = { lint_file: project.commands?.lint_file ?? defaults.lint_file, typecheck_file: project.commands?.typecheck_file ?? defaults.typecheck_file };
+              feedback += `\n${await runFileChecks(worktree, fileCommands, parsed.action.path)}`;
+            }
+          }
         } else if (parsed.action.action === "read" || parsed.action.action === "search") {
           const result = parsed.action.action === "read" ? readRange(worktree, parsed.action) : searchFiles(worktree, parsed.action);
           outcome = result.ok ? "ok" : "invalid";

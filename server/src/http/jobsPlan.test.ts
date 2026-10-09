@@ -92,7 +92,9 @@ const goodSteps = JSON.stringify({
 const planOf = (task: object) => JSON.stringify({ tasks: [task] });
 const goodTask = { goal: "shout the greeting", files: ["src/greet.ts"], unit_test_command: "bun test", scenarios: ["Shout at Ann"] };
 const goodPlan = planOf(goodTask);
-const edit = (path: string, search: string, replace: string) => JSON.stringify({ action: "edit", path, search, replace });
+// a short or new file is rewritten whole (FR68): an empty search means the whole new text
+const edit = (path: string, search: string, replace: string) =>
+  JSON.stringify(search === "" ? { action: "edit", path, content: replace } : { action: "edit", path, search, replace });
 const finish = JSON.stringify({ action: "finish", summary: "done" });
 /** The edit that makes the "Shout at Ann" scenario pass while the unit test still passes. */
 const GREET_LOUD =
@@ -209,7 +211,7 @@ describe("planning and worker turns", () => {
     const job = await waitUntil(id, (j) => j.state === "ready_for_sign_off", "ready_for_sign_off");
     const w = workerRequests();
     expect(w[1].messages.at(-1).content).toContain("not JSON");
-    expect(w[2].messages.at(-1).content).toContain("found 0 times");
+    expect(w[2].messages.at(-1).content).toContain("must be rewritten whole");
     expect(job.state).toBe("ready_for_sign_off");
   }, 240000);
 

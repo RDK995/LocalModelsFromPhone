@@ -100,7 +100,9 @@ const planOf = (task: object) => JSON.stringify({ tasks: [task] });
 const goodTask = { goal: "shout the greeting", files: ["src/greet.ts"], unit_test_command: "bun test", scenarios: ["Shout at Ann"] };
 const goodPlan = planOf(goodTask);
 const wt = () => join(worktreesDir, currentJobId);
-const edit = (path: string, search: string, replace: string) => JSON.stringify({ action: "edit", path, search, replace });
+// a short or new file is rewritten whole (FR68): an empty search means the whole new text
+const edit = (path: string, search: string, replace: string) =>
+  JSON.stringify(search === "" ? { action: "edit", path, content: replace } : { action: "edit", path, search, replace });
 const finish = JSON.stringify({ action: "finish", summary: "done" });
 /** The edit that makes the "Shout at Ann" scenario pass while the unit test still passes. */
 const GREET_LOUD =
@@ -236,7 +238,8 @@ describe("task file guard", () => {
     const testPath = "src/greet.test.ts";
     const skipTask = planOf({ ...goodTask, files: ["src/greet.ts", testPath] });
     const addSkip = doing(() => appendFileSync(join(wt(), testPath), 'test.skip("later", () => {});\n'), finish);
-    const unskip = edit(testPath, 'test.skip("later", () => {});\n', "");
+    // a short file is rewritten whole (FR68): send its text without the skip line
+    const unskip = () => edit(testPath, "", readFileSync(join(wt(), testPath), "utf-8").replace('test.skip("later", () => {});\n', ""));
     const id = await approved([skipTask, fix, addSkip, unskip, finish]);
     const job = await waitUntil(id, (j) => j.state === "ready_for_sign_off", "ready_for_sign_off");
     expect(guards(job)[0].exit_status).toBe(1);

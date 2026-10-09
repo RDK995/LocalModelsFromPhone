@@ -109,3 +109,30 @@ export async function runCheckAction(
   const output = r.code === 0 ? "" : trimFailureOutput(r.output, task.files);
   return { ok: true, text: `The ${name} check (${command}) exited ${r.code}.${output ? `\n${output}` : ""}` };
 }
+
+/** The lint and typecheck commands for one edited file: the project's own, else the language default (FR68). */
+export type FileCommands = { lint_file: string; typecheck_file: string };
+
+/**
+ * Lint then typecheck one edited file in the worktree. A check fails when it exits non-zero and either
+ * its command named the file (`{file}`) or some output line mentions the file's path, so a project-wide
+ * typecheck only fails the edit for diagnostics in this file. Returns the text appended to the edit's feedback.
+ */
+export async function runFileChecks(worktree: string, commands: FileCommands, path: string, timeoutMs: number = CHECK_TIMEOUT_MS): Promise<string> {
+  const lines: string[] = [];
+  for (const [name, template] of [["lint", commands.lint_file], ["typecheck", commands.typecheck_file]] as const) {
+    const named = template.includes("{file}");
+    const argv = template.trim().split(/\s+/).filter((w) => w !== "").map((w) => w.split("{file}").join(path));
+    if (argv.length === 0) continue;
+    const command = argv.join(" ");
+    const r = await run(argv, worktree, timeoutMs);
+    if (r.timedOut) {
+      lines.push(`The ${name} check of ${path} (${command}) did not finish within ${timeoutMs} ms and was stopped.`);
+    } else if (r.code !== 0 && (named || r.output.split("\n").some((l) => l.includes(path)))) {
+      lines.push(`The ${name} check of ${path} failed (${command}, exit ${r.code}). The edit stays applied; fix it.\n${trimFailureOutput(r.output, [path])}`);
+    } else {
+      lines.push(`The ${name} check of ${path} passed.`);
+    }
+  }
+  return lines.join("\n");
+}

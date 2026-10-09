@@ -100,7 +100,9 @@ const planOf = (task: object) => JSON.stringify({ tasks: [task] });
 const goodTask = { goal: "shout the greeting", files: ["src/greet.ts"], unit_test_command: "bun test", scenarios: ["Shout at Ann"] };
 const goodPlan = planOf(goodTask);
 const wt = () => join(worktreesDir, currentJobId);
-const edit = (path: string, search: string, replace: string) => JSON.stringify({ action: "edit", path, search, replace });
+// a short or new file is rewritten whole (FR68): an empty search means the whole new text
+const edit = (path: string, search: string, replace: string) =>
+  JSON.stringify(search === "" ? { action: "edit", path, content: replace } : { action: "edit", path, search, replace });
 const finish = JSON.stringify({ action: "finish", summary: "done" });
 /** The edit that makes the "Shout at Ann" scenario pass while the unit test still passes. */
 const GREET_LOUD =
@@ -202,7 +204,7 @@ describe("fail-first for new unit tests", () => {
         { goal: "tweak the loud test", files: [LOUD], unit_test_command: "bun test", scenarios: [] },
       ],
     });
-    const tweak = edit(LOUD, 'test("loud"', 'test("loud again"');
+    const tweak = edit(LOUD, "", FAILING_TEST.replace('test("loud"', 'test("loud again"'));
     const id = await approved([plan, fix, edit(LOUD, "", FAILING_TEST), finish, tweak, finish, finish]);
     const job = await waitUntil(id, (j) => j.state === "ready_for_sign_off", "ready_for_sign_off");
     const rejected = guards(job).find((c: any) => c.task === 1 && c.exit_status === 1);

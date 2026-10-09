@@ -52,7 +52,9 @@ const goodSteps = JSON.stringify({
 });
 const shoutTask = { goal: "shout the greeting", files: ["src/greet.ts"], unit_test_command: "bun test", scenarios: ["Shout at Ann"] };
 const farewellTask = { goal: "add a farewell", files: ["src/bye.ts"], unit_test_command: "bun test", scenarios: ["Shout at Ann"] };
-const edit = (path: string, search: string, replace: string) => JSON.stringify({ action: "edit", path, search, replace });
+// a short or new file is rewritten whole (FR68): an empty search means the whole new text
+const edit = (path: string, search: string, replace: string) =>
+  JSON.stringify(search === "" ? { action: "edit", path, content: replace } : { action: "edit", path, search, replace });
 const finish = JSON.stringify({ action: "finish", summary: "done" });
 const GREET_LOUD =
   "export function greet(name: string, loud = false): string {\n  return loud ? `HELLO, ${name.toUpperCase()}!` : `Hello, ${name}!`;\n}\n";

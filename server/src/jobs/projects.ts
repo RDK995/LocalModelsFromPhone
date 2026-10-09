@@ -21,6 +21,9 @@ export interface ProjectCommands {
   lint: string;
   scenarios: string;
   format?: string;
+  /** Lint / typecheck of one edited file; `{file}` is replaced by the file's path (FR68). Language defaults apply when absent. */
+  lint_file?: string;
+  typecheck_file?: string;
 }
 
 export interface ProjectEntry {
@@ -56,6 +59,9 @@ function parseEntry(raw: unknown, index: number): ProjectEntry {
   if (commands.format !== undefined && typeof commands.format !== "string") {
     throw new Error(`${where} commands."format" must be a string`);
   }
+  for (const key of ["lint_file", "typecheck_file"] as const) {
+    if (commands[key] !== undefined && typeof commands[key] !== "string") throw new Error(`${where} commands."${key}" must be a string`);
+  }
   return {
     name: name.trim(),
     folder,
@@ -66,6 +72,8 @@ function parseEntry(raw: unknown, index: number): ProjectEntry {
       lint: commands.lint as string,
       scenarios: commands.scenarios as string,
       ...(commands.format === undefined ? {} : { format: commands.format as string }),
+      ...(commands.lint_file === undefined ? {} : { lint_file: commands.lint_file as string }),
+      ...(commands.typecheck_file === undefined ? {} : { typecheck_file: commands.typecheck_file as string }),
     },
   };
 }

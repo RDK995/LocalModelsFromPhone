@@ -3,6 +3,8 @@ export const JOB_MODEL = "qwen3.6:35b-a3b";
 export const JOB_NUM_CTX = 32768;
 /** Worker turns cap their reply length (M40a). */
 export const JOB_NUM_PREDICT = 4096;
+/** FR68 short-file threshold in lines: a file this short is rewritten whole. Chosen by the harness at M43; no Decision fixes it. */
+export const SHORT_FILE_LINES = 100;
 /** FR62(c), as recorded in requirements.md Decisions: per task at most 12 turns. */
 export const MAX_TASK_TURNS = 12;
 /** FR62(c), as recorded in requirements.md Decisions: per task at most 8 minutes wall clock. */
