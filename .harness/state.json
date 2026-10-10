@@ -21487,35 +21487,46 @@
       "architecture": "C1, C2, C16 (job/project component agreed as C16, D-M36-1); C3 context only (nothing about jobs is stored on the phone)",
       "requirements": [],
       "traces": "FR70, FR71, FR72, FR73, FR75 (phone parts), FR74",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "3b904a863baba7a2840ae53ca4ac2d9719fbe2f9 on m50-ken-code-job-actions-sign-off",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M50.md",
+        "result": "RECORDED - 9 of 9 files attributed; components C1, C2, NEW-shared-api-types (context only: C3, C4; C16 not observed); 6 edges; 2 claim mismatches (C16 claimed but no change-set file constitutes it — diff has no server/ paths; shared/api.ts observed as shared API types but not claimed)"
+      },
       "criteria": [
         {
           "id": "M50-AC1",
           "text": "App tests against a fake server: a package request shows package, version, registry and reason, and allow and refuse call the server; a running job shows Stop; *stopped* and *interrupted* jobs offer resume and throw away; a *stuck* job shows the failing check, its trimmed output and what was tried, and offers send back with a note and throw away.",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "Review cycle 1 PASS (sonnet), .harness/evidence/M50-review.log"
+          ]
         },
         {
           "id": "M50-AC2",
           "text": "App tests: at *ready for sign-off* the screen shows each approved scenario with its result, each check command with its exit status, each changed file with lines added and removed, and a read-only diff per file; approve, send back with a note and throw away (only after a confirmation) call the server and the screen shows the resulting state and, for approve, the branch name.",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "Review cycle 1 PASS (sonnet), .harness/evidence/M50-review.log"
+          ]
         },
         {
           "id": "M50-AC3",
           "text": "App tests: while a job is running, sending a chat or loading a model shows \"A coding job is running — wait for it or stop it\" from the server.",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "Review cycle 1 PASS (sonnet), .harness/evidence/M50-review.log"
+          ]
         },
         {
           "id": "M50-AC4",
           "text": "All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "Review cycle 1 PASS (sonnet), .harness/evidence/M50-review.log"
+          ]
         }
       ],
       "tasks": [
@@ -21590,7 +21601,32 @@
           ]
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "ORDINARY_IMPLEMENTATION",
+          "tier_note": "highest substantive task tier in the implementation diff is Mid (T1, T2, T3 all Mid)",
+          "diff_range": "3b904a863baba7a2840ae53ca4ac2d9719fbe2f9..e536254",
+          "scope": "whole milestone (cycle 1); every criterion graded",
+          "per_criterion": {
+            "M50-AC1": "PASS",
+            "M50-AC2": "PASS",
+            "M50-AC3": "PASS",
+            "M50-AC4": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 0
+          },
+          "artifact": null,
+          "review_log": ".harness/evidence/M50-review.log",
+          "note": "Reviewer reran validation at e536254: server 978/0 (88 files, 442 s), typecheck 0; mobile 977/0, typecheck 0. Non-blocking residual notes: structure tests check source text rather than rendering; send back offered for every stuck job; no task_question panel (both already in Follow-ups)."
+        }
+      ],
       "findings": [],
       "validation": [
         {

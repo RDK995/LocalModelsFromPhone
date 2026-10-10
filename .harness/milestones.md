@@ -974,7 +974,7 @@ Cycle 1: PASS — review tier Mid (sonnet, ORDINARY_IMPLEMENTATION — highest s
 
 ## M50 — On the phone the owner answers package requests, stops and resumes jobs, and signs off with a read-only diff
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -988,12 +988,14 @@ C1, C2, C16 (job/project component agreed as C16, D-M36-1); C3 context only (not
 
 ### As-Built
 
+.harness/as-built/M50.md — RECORDED - 9 of 9 files attributed; components C1, C2, NEW-shared-api-types (context only: C3, C4; C16 not observed); 6 edges; 2 claim mismatches (C16 claimed but no change-set file constitutes it — diff has no server/ paths; shared/api.ts observed as shared API types but not claimed)
+
 ### Acceptance Criteria
 
-- [ ] **M50-AC1**: App tests against a fake server: a package request shows package, version, registry and reason, and allow and refuse call the server; a running job shows Stop; *stopped* and *interrupted* jobs offer resume and throw away; a *stuck* job shows the failing check, its trimmed output and what was tried, and offers send back with a note and throw away.
-- [ ] **M50-AC2**: App tests: at *ready for sign-off* the screen shows each approved scenario with its result, each check command with its exit status, each changed file with lines added and removed, and a read-only diff per file; approve, send back with a note and throw away (only after a confirmation) call the server and the screen shows the resulting state and, for approve, the branch name.
-- [ ] **M50-AC3**: App tests: while a job is running, sending a chat or loading a model shows "A coding job is running — wait for it or stop it" from the server.
-- [ ] **M50-AC4**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
+- [x] **M50-AC1**: App tests against a fake server: a package request shows package, version, registry and reason, and allow and refuse call the server; a running job shows Stop; *stopped* and *interrupted* jobs offer resume and throw away; a *stuck* job shows the failing check, its trimmed output and what was tried, and offers send back with a note and throw away.
+- [x] **M50-AC2**: App tests: at *ready for sign-off* the screen shows each approved scenario with its result, each check command with its exit status, each changed file with lines added and removed, and a read-only diff per file; approve, send back with a note and throw away (only after a confirmation) call the server and the screen shows the resulting state and, for approve, the branch name.
+- [x] **M50-AC3**: App tests: while a job is running, sending a chat or loading a model shows "A coding job is running — wait for it or stop it" from the server.
+- [x] **M50-AC4**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
 
 ### Baseline
 
@@ -1011,6 +1013,8 @@ C1, C2, C16 (job/project component agreed as C16, D-M36-1); C3 context only (not
 - `cd server && bun test && bun run typecheck`: exit 0, 978 pass, 0 fail across 88 files, load average ~3 (.harness/evidence/M50-validation-server.log; typecheck rerun alone exit 0 in .harness/evidence/M50-validation-server-typecheck.log)
 
 ### Review
+
+Cycle 1: PASS — review tier Mid (sonnet, ORDINARY_IMPLEMENTATION — highest substantive task tier in the implementation diff 3b904a8..e536254 is Mid, T1-T3); whole milestone; M50-AC1, AC2, AC3, AC4 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; reviewer validation .harness/evidence/M50-review.log (server 978/0 across 88 files, typecheck 0; mobile 977/0, typecheck 0). Residual non-blocking notes from the reviewer: structure tests check screen source text rather than rendering; send back offered for every stuck job (already in Follow-ups); no task_question panel (already in Follow-ups).
 
 ### Review Cycles
 
