@@ -208,7 +208,7 @@ export class JobService {
     private readonly models: JobModelOptions = {}
   ) {
     this.store = new JobStore(jobsDir);
-    this.versionGate = models.ollamaVersion ? new OllamaVersionGate(models.ollamaVersion, ollama, this.jobModelName, this.jobNumCtx) : null;
+    this.versionGate = models.ollamaVersion ? new OllamaVersionGate(models.ollamaVersion, ollama, this.jobModelName, this.jobNumCtx, models.jobModel ? () => models.jobModel!.ensureLoaded(this.jobModelName, this.jobNumCtx) : undefined) : null;
     this.scheduler = new JobScheduler(this.store, queueMode, (job) => this.beginJob(job), () => this.gating !== null);
     this.recover();
   }
@@ -313,11 +313,11 @@ export class JobService {
 
   /**
    * FR73: true iff some job's state is "running", or a resume, throw-away or FR77 version verdict is about to start
-   * one (synchronous; chat and model load/unload are refused meanwhile). While FR77's JSON-validity check sends its
-   * decisions (minutes) the job has not started, so that wait alone does not refuse chat.
+   * one (synchronous; chat and model load/unload are refused meanwhile). FR77's JSON-validity check is the job's own
+   * pre-start step on the job model, so it holds Ollama too: chat waits, and no reply is cut when the job then starts.
    */
   isRunning(): boolean {
-    const aboutToStart = (this.starting.size > 0 || this.gating !== null) && !this.versionGate?.checking;
+    const aboutToStart = this.starting.size > 0 || this.gating !== null;
     return aboutToStart || this.store.list().some((job) => job.state === "running");
   }
 

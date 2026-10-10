@@ -53,20 +53,33 @@ const VALID_DECISION = JSON.stringify({ action: "finish", summary: "done" });
  * the first `invalidDecisions` decision requests get an invalid reply, the rest a valid one. Clarifying calls
  * take the scripted replies; once they run out a job call streams until it is stopped, so a started job stays "running".
  */
-function world(version: () => Promise<string>, invalidDecisions = 0) {
+function world(version: () => Promise<string>, invalidDecisions = 0, hold?: Promise<void>, loadJobModel = false) {
+  let readVersion = version;
+  /** Models Ollama reports as loaded; a test adds a chat model to it. */
+  const resident: string[] = [];
   const chats: Chat[] = [];
+  /** Every load and decision request in the order Ollama saw them. */
+  const order: string[] = [];
   const replies: string[] = [];
   let decisions = 0;
+  /** The test upgrades Ollama: the next version read answers `v`, and the next decisions start counting again. */
+  const setVersion = (v: string, invalid: number) => {
+    readVersion = async () => v;
+    invalidDecisions = invalid;
+    decisions = 0;
+  };
   const schema = JSON.stringify(DECISION_SCHEMA);
   const fake = {
-    version,
+    version: () => readVersion(),
     chat: (request: { model: string; format?: unknown; think?: boolean; options?: Record<string, unknown> }, signal?: AbortSignal) => {
       const isDecision = request.format !== undefined && JSON.stringify(request.format) === schema;
       chats.push({ kind: isDecision ? "decision" : "job", model: request.model, num_ctx: request.options?.num_ctx, think: request.think, temperature: request.options?.temperature });
       if (isDecision) {
         decisions += 1;
+        order.push("decision");
         const content = decisions <= invalidDecisions ? "this is not JSON" : VALID_DECISION;
         return (async function* () {
+          if (hold) await hold;
           yield { message: { role: "assistant", content }, done: true };
         })();
       }
@@ -83,10 +96,15 @@ function world(version: () => Promise<string>, invalidDecisions = 0) {
         throw new Error("aborted");
       })();
     },
-    tags: async () => ({ models: [] }),
-    ps: async () => ({ models: [] }),
-    load: async () => {},
-    unload: async () => {},
+    tags: async () => ({ models: [{ name: CONFIGURED.model, size: 1, details: {} }] }),
+    ps: async () => ({ models: resident.map((name) => ({ name })) }),
+    load: async (name: string, options?: { num_ctx?: number }) => {
+      order.push(`load ${name} ${options?.num_ctx}`);
+      if (!resident.includes(name)) resident.push(name);
+    },
+    unload: async (name: string) => {
+      resident.splice(0, resident.length, ...resident.filter((n) => n !== name));
+    },
     show: async () => ({ capabilities: ["completion"] }),
   } as unknown as OllamaStateClient;
   const dir = mkdtempSync(join(base, "world-"));
@@ -94,7 +112,7 @@ function world(version: () => Promise<string>, invalidDecisions = 0) {
     ollama: fake,
     port: 0,
     projects: { configFile },
-    jobs: { jobsDir: join(dir, "jobs"), worktreesDir: join(dir, "wt"), jobModel: { ok: true, ...CONFIGURED } },
+    jobs: { jobsDir: join(dir, "jobs"), worktreesDir: join(dir, "wt"), jobModel: { ok: true, ...CONFIGURED }, loadJobModel },
   });
   const url = `http://127.0.0.1:${server.port}`;
   const post = (path: string, body?: unknown) =>
@@ -124,7 +142,7 @@ function world(version: () => Promise<string>, invalidDecisions = 0) {
     await Bun.sleep(100);
     server.stop(true);
   };
-  return { chats, post, get, waitUntil, awaitingApproval, close };
+  return { chats, order, resident, setVersion, post, get, waitUntil, awaitingApproval, close };
 }
 
 const anyRunning = async (w: ReturnType<typeof world>) => ((await w.get("/v1/jobs")).jobs as any[]).some((j) => j.state === "running");
@@ -218,6 +236,75 @@ describe("a changed Ollama version re-runs the JSON-validity check before a job 
     expect(refused.stuck.reason).toContain("Ollama version could not be read");
     expect(w.chats.slice(mark)).toEqual([]);
     expect(await anyRunning(w)).toBe(false);
+    await w.close();
+  }, 120000);
+});
+
+describe("the version check holds Ollama like a running job (FR77, FR73, FR6)", () => {
+  it("while the decisions are held, chat and model load are refused with job_running; after a failing check chat is allowed again", async () => {
+    let release!: () => void;
+    const hold = new Promise<void>((resolve) => (release = resolve));
+    const w = world(async () => "0.33.0", 6, hold);
+    const id = await w.awaitingApproval();
+    expect((await w.post(`/v1/jobs/${id}/approve`)).status).toBe(200);
+    await w.waitUntil(id, () => w.chats.some((c) => c.kind === "decision"), "its first decision request");
+    w.resident.push("other:1b");
+    const chat = await w.post("/v1/chat", { model: "other:1b", messages: [{ role: "user", content: "hi" }] });
+    expect(chat.status).toBe(409);
+    expect(((await chat.json()) as any).error).toBe("job_running");
+    const load = await w.post("/v1/models/load", { name: "other:1b" });
+    expect(load.status).toBe(409);
+    expect(((await load.json()) as any).error).toBe("job_running");
+    release();
+    const refused = await w.waitUntil(id, (j) => j.state === "stuck", "refused");
+    expect(refused.stuck.reason).toContain("94 of 100");
+    const after = await w.post("/v1/chat", { model: "other:1b", messages: [{ role: "user", content: "hi" }] });
+    const body: any = after.status === 409 ? await after.json() : {};
+    expect(body.error).not.toBe("job_running");
+    await w.close();
+  }, 120000);
+
+  it("on another version the job model is loaded at the configured num_ctx before the first decision; on the pinned version no decision is sent", async () => {
+    const other = world(async () => "0.33.0", 0, undefined, true);
+    const id = await other.awaitingApproval();
+    expect((await other.post(`/v1/jobs/${id}/approve`)).status).toBe(200);
+    await other.waitUntil(id, () => other.order.filter((o) => o === "decision").length === 100, "100 decisions");
+    const firstDecision = other.order.indexOf("decision");
+    const firstLoad = other.order.indexOf(`load ${CONFIGURED.model} ${CONFIGURED.numCtx}`);
+    expect(firstLoad).toBeGreaterThanOrEqual(0);
+    expect(firstLoad).toBeLessThan(firstDecision);
+    await other.close([id]);
+
+    const pinned = world(async () => "0.32.14");
+    const pid = await pinned.awaitingApproval();
+    expect((await pinned.post(`/v1/jobs/${pid}/approve`)).status).toBe(200);
+    await pinned.waitUntil(pid, (j) => j.state === "running", "running");
+    expect(pinned.order).not.toContain("decision");
+    await pinned.close([pid]);
+  }, 120000);
+
+  it("a stopped job whose resume meets a failing check stays stopped, shows start_refused, and nothing is running", async () => {
+    const w = world(async () => "0.32.14");
+    const id = await w.awaitingApproval();
+    expect((await w.post(`/v1/jobs/${id}/approve`)).status).toBe(200);
+    await w.waitUntil(id, (j) => j.state === "running", "running");
+    expect((await w.post(`/v1/jobs/${id}/stop`)).status).toBe(200);
+    await w.waitUntil(id, (j) => j.state === "stopped", "stopped");
+    await Bun.sleep(200);
+    // Ollama is upgraded; the next check finds 94 valid decisions.
+    w.setVersion("0.33.0", 6);
+    w.resident.push("other:1b");
+    const res = await w.post(`/v1/jobs/${id}/resume`, { confirm: true });
+    expect(res.status).toBe(200);
+    const job = await w.get(`/v1/jobs/${id}`);
+    expect(job.state).toBe("stopped");
+    const refusal = job.events.at(-1);
+    expect(refusal.kind).toBe("start_refused");
+    expect(refusal.detail).toContain("94 of 100");
+    expect(await anyRunning(w)).toBe(false);
+    const after = await w.post("/v1/chat", { model: "other:1b", messages: [{ role: "user", content: "hi" }] });
+    const body: any = after.status === 409 ? await after.json() : {};
+    expect(body.error).not.toBe("job_running");
     await w.close();
   }, 120000);
 });

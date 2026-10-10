@@ -20915,7 +20915,7 @@
               "result": "PASS",
               "verifier": "PASS (server 968/0 incl. jobsOllamaVersion.test.ts 5/0 and timing-study tests unchanged; mobile 850/0; both tsc clean; files within allowed list; client.test.ts additions only; moved decision schema/prompt/classifier lines verbatim)",
               "artifact": ".harness/evidence/M47-T2-verifier.log",
-              "commit": null
+              "commit": "7b49610"
             }
           ],
           "notes": "Choices: refusal uses existing state 'stuck' with stuck.reason + event start_refused (no jobStore change); verdict cached per version per process, in-flight shared, checks serialised; version-read failure not cached; scheduler held while a job awaits its verdict (starting() predicate); throwAway accepts a refused stuck job without worktree; refused resume leaves job stopped/interrupted with start_refused event. Worker-reported gaps taken into T3: decision calls bypass the model manager and chat is allowed during a real check (FR6/FR73 risk); refused-resume path untested. Not addressed: runQueue's 'started' id names a job handed to the gate, still queued."
