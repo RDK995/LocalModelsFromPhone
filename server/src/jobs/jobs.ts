@@ -135,6 +135,12 @@ export interface JobModelPort {
 export interface JobModelOptions {
   /** FR77: the job model and its num_ctx, from Mac config; absent means the FR62(b) constants. */
   config?: { model: string; numCtx: number };
+  /**
+   * FR77: set (to the reason) when a job model config was given and is unusable. Then no job may make a model call:
+   * a job the scheduler would start is refused (stuck, start_refused) and resume is refused, both with this reason.
+   * Absent with `config` absent too means no config was given, and the FR62(b) constants are used.
+   */
+  configRefusal?: string;
   jobModel?: JobModelPort;
   replyInProgress?: () => boolean;
   /**
@@ -186,12 +192,21 @@ export class JobService {
   /** FR77: the queued job the scheduler handed over that waits for the version verdict (it holds the queue). */
   private gating: string | null = null;
 
-  /** FR77: the Mac-config job model and num_ctx every job model call uses (default: the FR62(b) constants). */
+  /**
+   * FR77: the Mac-config job model and num_ctx every job model call uses (default, when no config was given: the
+   * FR62(b) constants). With an unusable config they throw rather than fall back: the routes and the start path refuse
+   * first, so this is unreachable, and if a path were ever missed its model call fails instead of using another model.
+   */
   private get jobModelName(): string {
+    this.refuseUnusableConfig();
     return this.models.config?.model ?? JOB_MODEL;
   }
   private get jobNumCtx(): number {
+    this.refuseUnusableConfig();
     return this.models.config?.numCtx ?? JOB_NUM_CTX;
+  }
+  private refuseUnusableConfig(): void {
+    if (this.models.configRefusal !== undefined) throw new Error(this.models.configRefusal);
   }
 
   constructor(
@@ -208,7 +223,8 @@ export class JobService {
     private readonly models: JobModelOptions = {}
   ) {
     this.store = new JobStore(jobsDir);
-    this.versionGate = models.ollamaVersion ? new OllamaVersionGate(models.ollamaVersion, ollama, this.jobModelName, this.jobNumCtx, models.jobModel ? () => models.jobModel!.ensureLoaded(this.jobModelName, this.jobNumCtx) : undefined) : null;
+    // FR77: with an unusable job model config no job starts, so there is nothing to check the version for.
+    this.versionGate = models.ollamaVersion && models.configRefusal === undefined ? new OllamaVersionGate(models.ollamaVersion, ollama, this.jobModelName, this.jobNumCtx, models.jobModel ? () => models.jobModel!.ensureLoaded(this.jobModelName, this.jobNumCtx) : undefined) : null;
     this.scheduler = new JobScheduler(this.store, queueMode, (job) => this.beginJob(job), () => this.gating !== null);
     this.recover();
   }
@@ -720,13 +736,15 @@ export class JobService {
   }
 
   /**
-   * Called by the scheduler only. Without a version gate the job starts at once. With one (FR77) the job stays
+   * Called by the scheduler only. Without a version gate (and with a usable job model config) the job starts at once.
+   * With one (FR77), or with an unusable job model config, the job stays
    * "queued", holding the queue, until the Ollama version verdict: then it starts, or it is refused (stuck, with
    * the reason as its stuck view) and the scheduler moves on. No model call for the job is made before the verdict.
    * The verdict runs on the job's chain, so a background step of the job never overlaps it.
    */
   private beginJob(job: Job): void {
-    if (!this.versionGate) {
+    // FR77: an unusable job model config refuses the job through the same verdict path (no version check is run).
+    if (!this.versionGate && this.models.configRefusal === undefined) {
       this.startJob(job);
       return;
     }
@@ -762,8 +780,12 @@ export class JobService {
     this.scheduler.kick();
   }
 
-  /** FR77: whether a job may start on the installed Ollama (always, without a version gate). Never throws. */
+  /**
+   * FR77: whether a job may start: never with an unusable job model config (its reason); otherwise on the installed
+   * Ollama (always, without a version gate). Never throws.
+   */
   private async verdictToStart(): Promise<StartVerdict> {
+    if (this.models.configRefusal !== undefined) return { ok: false, reason: this.models.configRefusal };
     if (!this.versionGate) return { ok: true };
     try {
       return await this.versionGate.verdict();

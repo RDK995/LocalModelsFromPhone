@@ -1,5 +1,5 @@
 import { describe, it, expect, afterAll } from "bun:test";
-import { mkdtempSync, rmSync, writeFileSync } from "fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
 import { createServer, setValidToken, type OllamaStateClient } from "./server";
@@ -202,3 +202,155 @@ describe("an unusable job model config refuses creating and resuming a job (FR77
     expect((await api.get("/v1/projects")).status).toBe(200);
   });
 });
+
+describe("an unusable job model config refuses every job model call, after a restart too (FR77, M47 cycle-1 F1)", () => {
+  // Its own fake Ollama: a chat can be held open, so job A stays "running" across the restart.
+  const seen: { chats: any[]; loads: string[] } = { chats: [], loads: [] };
+  const queue: string[] = [];
+  let holdNext = false;
+  let heldArrived: () => void = () => {};
+  const arrived = new Promise<void>((resolve) => (heldArrived = resolve));
+  let present: string[] = [];
+  const holdingOllama = {
+    chat: (request: any) => {
+      seen.chats.push(request);
+      const hold = holdNext;
+      const content = queue.shift() ?? "{}";
+      return (async function* () {
+        if (hold) {
+          heldArrived();
+          await new Promise(() => {}); // never answers: the server is restarted under it
+        }
+        yield { message: { role: "assistant", content }, done: true };
+      })();
+    },
+    tags: async () => ({ models: [{ name: CONFIGURED, size: 1, details: {} }, { name: JOB_MODEL, size: 2, details: {} }] }),
+    ps: async () => ({ models: present.map((name) => ({ name })) }),
+    load: async (name: string) => {
+      seen.loads.push(name);
+      if (!present.includes(name)) present.push(name);
+    },
+    unload: async (name: string) => {
+      present = present.filter((n) => n !== name);
+    },
+    show: async () => ({ capabilities: ["completion"] }),
+  } as unknown as OllamaStateClient;
+
+  const jobsDir = join(base, "jobs-restart");
+  const worktreesDir = join(base, "wt-restart");
+  function boot(jobModel: JobModelConfigResult) {
+    const generations = new GenerationManager(holdingOllama);
+    const server = createServer({
+      ollama: holdingOllama,
+      manager: generations,
+      models: new ModelManager(holdingOllama, generations, { pollIntervalMs: 10, maxWaitMs: 5000 }),
+      port: 0,
+      projects: { configFile },
+      jobs: { jobsDir, worktreesDir, loadJobModel: true, jobModel },
+    });
+    const call = (method: string, path: string, body?: unknown) =>
+      fetch(`http://127.0.0.1:${server.port}${path}`, { method, headers: auth, body: body === undefined ? undefined : JSON.stringify(body) });
+    const get = async (id: string) => (await (await call("GET", `/v1/jobs/${id}`)).json()) as any;
+    const waitUntil = async (id: string, ok: (job: any) => boolean, what: string) => {
+      const deadline = Date.now() + 60000;
+      for (;;) {
+        const job = await get(id);
+        if (ok(job)) return job;
+        if (Date.now() > deadline) throw new Error(`job stayed ${job.state}/${job.stage}, wanted ${what}`);
+        await Bun.sleep(25);
+      }
+    };
+    return { server, post: (p: string, b?: unknown) => call("POST", p, b), get, waitUntil };
+  }
+
+  const bad = readJobModelConfig(join(base, "missing-job-model-restart.json"));
+  const badReason = bad.ok ? "" : bad.reason;
+  let after: ReturnType<typeof boot>;
+  const ids: { a: string; b: string; c: string } = { a: "", b: "", c: "" };
+  let chatsBeforeRestart = 0;
+  let loadsBeforeRestart = 0;
+  afterAll(() => after?.server.stop(true));
+
+  it("setup under a good config: A running (its model call held), B queued behind it, C waiting for approval; then a restart with an unusable config", async () => {
+    expect(bad.ok).toBe(false);
+    if (!readProjectsConfigSafe().some((p: any) => p.name === "demo")) {
+      writeFileSync(configFile, JSON.stringify({ projects_root: join(base, "root"), projects: [] }));
+      await createProject(configFile, { name: "demo", language: "typescript" });
+    }
+    const before = boot({ ok: true, model: CONFIGURED, numCtx: CONFIGURED_CTX });
+    for (const key of ["a", "b", "c"] as const) {
+      queue.push(JSON.stringify({ questions: [] }), shout);
+      const created = await before.post("/v1/jobs", { project: "demo", request: `shout at people (${key})` });
+      expect(created.status).toBe(201);
+      ids[key] = ((await created.json()) as any).id;
+      await before.waitUntil(ids[key], (j) => j.state === "waiting_for_you" && j.waiting_for === "approval", "waiting for approval");
+    }
+    holdNext = true;
+    expect((await before.post(`/v1/jobs/${ids.a}/approve`)).status).toBe(200);
+    await arrived;
+    expect((await before.get(ids.a)).state).toBe("running");
+    expect(((await (await before.post(`/v1/jobs/${ids.b}/approve`)).json()) as any).state).toBe("queued");
+    before.server.stop(true);
+
+    chatsBeforeRestart = seen.chats.length;
+    loadsBeforeRestart = seen.loads.length;
+    after = boot(bad);
+    await Bun.sleep(200);
+    // start-up recovery makes no model call and no model load
+    expect(seen.chats.length).toBe(chatsBeforeRestart);
+    expect(seen.loads.length).toBe(loadsBeforeRestart);
+    expect((await after.get(ids.a)).state).toBe("interrupted");
+    expect((await after.get(ids.b)).state).toBe("queued");
+    expect((await after.get(ids.c)).waiting_for).toBe("approval");
+  }, 120000);
+
+  it("each route that would lead to a job model call is 409 job_model_config with the reason, makes no model call and changes nothing", async () => {
+    const c = ids.c;
+    const before = JSON.stringify(await after.get(c));
+    // C waits for approval, so approve and reject reach the guard from their real state; the others are checked on
+    // C too (the guard comes before any state check, so this is the cheapest state that reaches it).
+    const routes: [string, unknown][] = [
+      [`/v1/jobs/${c}/approve`, { confirm: true }],
+      [`/v1/jobs/${c}/reject`, { note: "make it louder" }],
+      ["/v1/jobs/run-queue", { confirm: true }],
+      [`/v1/jobs/${c}/answers`, { answers: [] }],
+      [`/v1/jobs/${c}/send-back`, { note: "again", confirm: true }],
+      [`/v1/jobs/${c}/task-question`, { choice: 0, confirm: true }],
+      [`/v1/jobs/${c}/package/allow`, { confirm: true }],
+      [`/v1/jobs/${c}/package/refuse`, { confirm: true }],
+    ];
+    for (const [path, body] of routes) {
+      const res = await after.post(path, body);
+      const json = (await res.json()) as any;
+      expect({ path, status: res.status, error: json.error }).toEqual({ path, status: 409, error: "job_model_config" });
+      expect(json.reason).toBe(badReason);
+    }
+    await Bun.sleep(100);
+    expect(seen.chats.length).toBe(chatsBeforeRestart);
+    expect(seen.loads.length).toBe(loadsBeforeRestart);
+    expect(JSON.stringify(await after.get(c))).toBe(before);
+    expect((await after.get(ids.b)).state).toBe("queued");
+  });
+
+  it("throwing the interrupted job away lets the scheduler reach the queued job, which is refused with the reason and makes no model call", async () => {
+    const thrown = await after.post(`/v1/jobs/${ids.a}/throw-away`, { confirm: true });
+    expect(thrown.status).toBe(200);
+    const b = await after.waitUntil(ids.b, (j) => j.state !== "queued", "B refused");
+    expect(b.state).toBe("stuck");
+    expect(b.stuck.reason).toBe(badReason);
+    expect(b.events.filter((e: any) => e.kind === "start_refused").map((e: any) => e.detail)).toEqual([badReason]);
+    await Bun.sleep(100);
+    expect(seen.chats.length).toBe(chatsBeforeRestart);
+    expect(seen.loads.length).toBe(loadsBeforeRestart);
+    expect((await after.get(ids.b)).state).toBe("stuck");
+    expect((await after.get(ids.c)).waiting_for).toBe("approval");
+  });
+});
+
+function readProjectsConfigSafe(): any[] {
+  try {
+    return JSON.parse(readFileSync(configFile, "utf8")).projects ?? [];
+  } catch {
+    return [];
+  }
+}

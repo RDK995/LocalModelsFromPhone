@@ -24,7 +24,10 @@ export interface JobsOptions {
    * Off by default so tests with chat-only fake Ollamas run as before; the production server turns it on.
    */
   loadJobModel?: boolean;
-  /** FR77: the job model config read from the Mac; absent means the FR62(b) constants. When ok:false, creating and resuming jobs are refused. */
+  /**
+   * FR77: the job model config read from the Mac; absent means the FR62(b) constants. When ok:false, every route that
+   * can lead to a job model call is refused (409 job_model_config) and the scheduler refuses any job it would start.
+   */
   jobModel?: JobModelConfigResult;
 }
 
@@ -67,10 +70,16 @@ export function buildJobRoutes(
     replyInProgress: models.replyInProgress,
     ollamaVersion: models.ollamaVersion,
     config: configResult?.ok ? { model: configResult.model, numCtx: configResult.numCtx } : undefined,
+    configRefusal: configResult && !configResult.ok ? configResult.reason : undefined,
   });
   /** FR77: 409 job_model_config while the job model config is unusable. */
   const configRefusal = (): Response | null =>
     configResult && !configResult.ok ? fail("job_model_config", configResult.reason, 409) : null;
+  /**
+   * FR77: a route that can lead to a job model call is refused while the config is unusable, before its body is read,
+   * its job is looked up or any state changes.
+   */
+  const needsJobModel = (handler: Route["handler"]): Route["handler"] => (req, params, auth) => configRefusal() ?? handler(req, params, auth);
   const decide = (run: () => Job | null): Response => {
     try {
       const job = run();
@@ -124,7 +133,7 @@ export function buildJobRoutes(
       method: "POST",
       path: "/v1/jobs/run-queue",
       // FR6: when this would start a job while a chat reply is being written, it needs { "confirm": true } (409 confirmation_required).
-      handler: async (req) => {
+      handler: needsJobModel(async (req) => {
         const confirm = await readConfirm(req);
         try {
           return json({ queue_mode: service.queueMode, ...service.runQueue(confirm) });
@@ -132,7 +141,7 @@ export function buildJobRoutes(
           if (error instanceof ReplyInProgressError) return confirmationRequired(error);
           throw error;
         }
-      },
+      }),
     },
     {
       method: "GET",
@@ -158,7 +167,7 @@ export function buildJobRoutes(
     {
       method: "POST",
       path: "/v1/jobs/{id}/answers",
-      handler: async (req, params) => {
+      handler: needsJobModel(async (req, params) => {
         let raw: unknown;
         try {
           raw = await req.json();
@@ -175,16 +184,16 @@ export function buildJobRoutes(
           if (error instanceof JobError) return fail(error.code, error.reason, error.code === "wrong_state" ? 409 : 400);
           throw error;
         }
-      },
+      }),
     },
     {
       method: "POST",
       path: "/v1/jobs/{id}/approve",
       // FR6: when the job would start at once while a chat reply is being written, it needs { "confirm": true }.
-      handler: async (req, params) => {
+      handler: needsJobModel(async (req, params) => {
         const confirm = await readConfirm(req);
         return decide(() => service.approve(params.id, confirm));
-      },
+      }),
     },
     {
       // FR65: cancel a job that has not started (clarifying, waiting_for_you or queued); 409 wrong_state otherwise.
@@ -204,25 +213,25 @@ export function buildJobRoutes(
       // on; refuse tells the model. 409 wrong_state unless the job is waiting for a package answer.
       method: "POST",
       path: "/v1/jobs/{id}/package/allow",
-      handler: async (req, params) => {
+      handler: needsJobModel(async (req, params) => {
         const confirm = await readConfirm(req);
         return decide(() => service.allowPackage(params.id, confirm));
-      },
+      }),
     },
     {
       method: "POST",
       path: "/v1/jobs/{id}/package/refuse",
-      handler: async (req, params) => {
+      handler: needsJobModel(async (req, params) => {
         const confirm = await readConfirm(req);
         return decide(() => service.refusePackage(params.id, confirm));
-      },
+      }),
     },
     {
       // FR71: answer the multiple-choice question about a task that keeps failing: {"choice": <option index>}.
       // 409 wrong_state unless the job is waiting for a task question; 400 invalid_request for a bad choice.
       method: "POST",
       path: "/v1/jobs/{id}/task-question",
-      handler: async (req, params) => {
+      handler: needsJobModel(async (req, params) => {
         let raw: unknown;
         try {
           raw = await req.json();
@@ -231,7 +240,7 @@ export function buildJobRoutes(
         }
         const body = typeof raw === "object" && raw !== null ? (raw as { choice?: unknown; confirm?: unknown }) : {};
         return decide(() => service.answerTaskQuestion(params.id, body.choice, body.confirm));
-      },
+      }),
     },
     {
       method: "POST",
@@ -250,7 +259,7 @@ export function buildJobRoutes(
       // FR6: if the job would start at once during a chat reply, the body needs { "note": ..., "confirm": true }.
       method: "POST",
       path: "/v1/jobs/{id}/send-back",
-      handler: async (req, params) => {
+      handler: needsJobModel(async (req, params) => {
         let raw: unknown;
         try {
           raw = await req.json();
@@ -266,7 +275,7 @@ export function buildJobRoutes(
           if (error instanceof JobError) return fail(error.code, error.reason, error.code === "invalid_request" ? 400 : 409);
           throw error;
         }
-      },
+      }),
     },
     {
       // { "confirm": true } confirms deleting the work. FR6: throwing away an interrupted or stopped job, when a
@@ -313,7 +322,7 @@ export function buildJobRoutes(
     {
       method: "POST",
       path: "/v1/jobs/{id}/reject",
-      handler: async (req, params) => {
+      handler: needsJobModel(async (req, params) => {
         let raw: unknown;
         try {
           raw = await req.json();
@@ -322,7 +331,7 @@ export function buildJobRoutes(
         }
         const note = (typeof raw === "object" && raw !== null ? (raw as { note?: unknown }).note : undefined);
         return decide(() => service.reject(params.id, note));
-      },
+      }),
     },
   ];
   return { routes, jobRunning: () => service.isRunning() };

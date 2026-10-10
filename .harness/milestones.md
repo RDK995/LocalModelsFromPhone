@@ -1007,6 +1007,10 @@ T3 — check holds Ollama; warms via manager    Mid, attempt 3, PASS (verifier P
 
 ### Review
 
+Cycle 1: CHANGES REQUIRED (SUBSTANTIVE) — .harness/reviews/M47-cycle1.md (F1 IMPORTANT; F2, F3 OPTIONAL); review tier Top (opus, DIFFICULT_CONCURRENCY — the implementation diff d81a386..8586059 contains Opus-routed T2); M47-AC1..AC3 PASS; reviewer validation .harness/evidence/M47-review.log, .harness/evidence/M47-review-server-full.log
+Pre-correction: 27636ba10d1803d4890739b18b77bf50b811470c (8586059 plus the committed review report and logs; no code change)
+Corrections: in progress
+
 ### Review Cycles
 
 0

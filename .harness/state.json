@@ -20959,8 +20959,45 @@
           "notes": "Refused-resume case passed red (regression guard). Warm-up failure reason ('could not be loaded for the JSON-validity check') not asserted by a test. OllamaVersionGate.checking getter now unused."
         }
       ],
-      "reviews": [],
-      "findings": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "CHANGES_REQUIRED",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "d81a386fef29e819f4ef5f3eba8c9a0e9692788d..8586059",
+          "artifact": ".harness/reviews/M47-cycle1.md",
+          "review_log": ".harness/evidence/M47-review.log",
+          "review_log_server_full": ".harness/evidence/M47-review-server-full.log",
+          "pre_correction": "27636ba10d1803d4890739b18b77bf50b811470c",
+          "tier": "Top",
+          "model": "opus",
+          "reason_code": "DIFFICULT_CONCURRENCY",
+          "tier_note": "Opus-routed concurrency task T2 in diff d81a386..8586059"
+        }
+      ],
+      "findings": [
+        {
+          "id": "F1",
+          "cycle": 1,
+          "severity": "IMPORTANT",
+          "status": "OPEN",
+          "summary": "bad job-model config refuses only create/resume; other routes and scheduler recover/kick fall back to JOB_MODEL/JOB_NUM_CTX silently"
+        },
+        {
+          "id": "F2",
+          "cycle": 1,
+          "severity": "OPTIONAL",
+          "status": "OPEN",
+          "summary": "transport errors in the 100-decision check count as invalid and the failing verdict is cached per process"
+        },
+        {
+          "id": "F3",
+          "cycle": 1,
+          "severity": "OPTIONAL",
+          "status": "OPEN",
+          "summary": "OllamaVersionGate.checking/runningChecks unused; reader message missing article"
+        }
+      ],
       "validation": [
         {
           "command": "cd server && bun test && bun run typecheck",
