@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M50",
+  "current_milestone": "M51",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -21668,10 +21668,10 @@
       "architecture": "C4, C5, C7, C9, C11; new job/project component pending owner agreement (see Follow-ups)",
       "requirements": [],
       "traces": "AC49",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "5f73b8d17cfb5ba49c9312dee9847069f51d3583 on m51-six-live-jobs",
       "as_built": null,
       "criteria": [
         {
@@ -21710,8 +21710,10 @@
       "ordering_decision": "Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and current_milestone was null, so the new milestones run in order M34 ... M52. FR62 says the timing study comes first and nothing else in FR63-FR77 is built until the owner's (a)-(c) choices are recorded, so M34-M35 are the study and every later milestone is gated on M35. After the gate, ordered by integration risk: projects and both starter kits first (M36-M37; the Python toolchain is not installed and cucumber-js under Bun is unchecked), then the server job pipeline as a walking skeleton through the API with a scripted fake Ollama (questions/scenarios M38, red gate M39, tasks to ready for sign-off M40, sign-off and record M41), then deepening it (queue and restarts M42, worker guards M43, allow-list and packages M44, failing tasks M45, chat waits M46, pinned model M47), then the phone screens (M48-M50), then the live Mac run (M51) and the live iPhone proof (M52), which need everything before them.",
       "plan": null,
       "planning_notes": [
-        "Shape/size check 2026-10-07 (generation): 4 criteria; real entry point the server API on the live Mac. Proof only. The owner must be asked before any com.harness.server restart (no standing permission), as M28 and M33. Fixture projects live under the projects root (`~/Projects/ken-code` by default) - creating them there is FR64's normal use."
-      ]
+        "Shape/size check 2026-10-07 (generation): 4 criteria; real entry point the server API on the live Mac. Proof only. The owner must be asked before any com.harness.server restart (no standing permission), as M28 and M33. Fixture projects live under the projects root (`~/Projects/ken-code` by default) - creating them there is FR64's normal use.",
+        "Shape/size check 2026-10-10 (implementation pickup): 4 criteria (1-5, run it); real entry point the server API on the live Mac; one signal IMPLEMENTATION_PLUS_LIVE_PROOF, no CONCURRENCY_LIFECYCLE change, not split."
+      ],
+      "owner_consent": "2026-10-10, asked by the implement skill session just before dispatch. Question (verbatim): \"Next up is the big test run on your Mac: six small coding jobs, run start to finish by the server, to see how many it actually gets right. For that, the server program that runs in the background on your Mac has to be switched over to the newest code (everything finished up to the phone job screens). Switching it means a short restart — anything using it right then (chat on your phone, for example) would drop for a minute or so. The test itself then keeps the Mac's AI busy for a while, possibly an hour or more. Can I restart the server onto the new code and run the test?\" Answer (verbatim, selected option): \"Yes, restart and run\". Covers one restart of com.harness.server onto code at or after 5f73b8d and running the M51 live jobs; nothing else."
     },
     "M52": {
       "id": "M52",
