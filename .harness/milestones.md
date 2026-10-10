@@ -987,6 +987,7 @@ Files changed by corrections: server/src/jobs/jobs.ts, server/src/http/jobRoutes
 
 Cycle 2: CHANGES REQUIRED (SUBSTANTIVE, widened to the whole milestone aa6dd07..2f04868) — .harness/reviews/M46-cycle2.md (F1 IMPORTANT: resume/throw-away take the FR6 decision before awaiting the stopped step; F2 OPTIONAL carried from cycle 1); reviewer validation .harness/evidence/M46-cycle2-review.log (server 951/0, mobile 850/0, both typechecks exit 0); M46-AC3 FAIL, AC1/AC2/AC4 PASS
 Pre-correction: 27717ccaf7dba9a59c03c634d5f023ed007f81ab (2f04868 plus the committed cycle-2 review report and log; no code change)
+Cycle 2 in progress (handoff, CONTINUE): M46-C2 F1 (IMPORTANT) — Top (opus, DIFFICULT_CONCURRENCY), attempt 4 dispatched with packet .harness/tasks/M46-C2.md at dc4b8fa; the worker had not returned when this invocation had to hand back. Its uncommitted, UNVERIFIED edits are in the tree (server/src/jobs/jobs.ts, server/src/http/jobsJobModel.test.ts, .harness/evidence/M46-C2-worker.log). Next phase: treat that attempt as INTERRUPTED; verify the tree against the packet with the verifier (or, if unusable, run a fresh Top continuation from the packet with the tree as its starting point). F2 (OPTIONAL) not routed. Review Cycles not incremented.
 
 ### Review Cycles
 

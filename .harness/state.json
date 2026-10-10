@@ -20633,6 +20633,33 @@
             }
           ],
           "notes": "(g) exercises an interrupted held job only, not a stopped one (same holding branch). New throw-away body field confirm_reply (FR6) distinct from confirm (delete). Stopped-run check is JobService-level with a fake port."
+        },
+        {
+          "id": "C2",
+          "title": "No reply cut without FR6 while resume/throw-away waits for a stopped step (cycle 2 F1)",
+          "packet": ".harness/tasks/M46-C2.md",
+          "criteria": [
+            "M46-AC3"
+          ],
+          "routing": {
+            "tier": "Top",
+            "model": "opus",
+            "reason_code": "DIFFICULT_CONCURRENCY",
+            "detail": "race between async resume/throw-away awaiting a stopped step and chat replies/approvals arriving meanwhile"
+          },
+          "status": "IN_PROGRESS",
+          "attempts": [
+            {
+              "attempt": 4,
+              "tier": "Top",
+              "model": "opus",
+              "result": "INTERRUPTED",
+              "verifier": null,
+              "artifact": ".harness/evidence/M46-C2-worker.log",
+              "commit": null,
+              "note": "orchestrator had to hand back before the worker reported; uncommitted unverified edits in server/src/jobs/jobs.ts and server/src/http/jobsJobModel.test.ts"
+            }
+          ]
         }
       ],
       "reviews": [
