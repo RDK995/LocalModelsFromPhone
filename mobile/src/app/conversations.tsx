@@ -25,6 +25,7 @@ import { createConversationStore } from "@/store/conversationStore";
 import { asyncStoragePort } from "@/store/asyncStorage";
 import { getToken } from "@/api/secureStoreToken";
 import { createAPIClient } from "@/api/expoFetchClient";
+import { showProjectsEntry } from "@/ui/projectsScreen";
 import {
   loadListBanner,
   toMarkedRows,
@@ -125,6 +126,14 @@ export default function ConversationsScreen() {
       <View style={[styles.header, { borderBottomColor: look.divider }]}>
         <BrandHeaderTitle screen="conversations" mode={mode} />
         <View style={styles.headerLinks}>
+          {showProjectsEntry(mode) && (
+            <TouchableOpacity
+              onPress={() => router.push("/projects")}
+              testID="projects-entry"
+            >
+              <Text style={[styles.headerLink, font, { color: look.accent }]}>Projects</Text>
+            </TouchableOpacity>
+          )}
           <TouchableOpacity onPress={() => router.push("/models")}>
             <Text style={[styles.headerLink, font, { color: look.accent }]}>Models</Text>
           </TouchableOpacity>

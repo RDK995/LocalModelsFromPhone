@@ -21200,8 +21200,29 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "new screen, pure view module and structural tests across ~6 files"
           },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS (verifier FAIL on scope, judged)",
+              "evidence": ".harness/evidence/M48-T2-verifier.log",
+              "note": "verifier FAIL grounds: stackChildren.test.ts outside allowed list (necessary 5->6 count for the required route; packet widened, not weakened) and a 'transparent' literal in projects.tsx (corrected in M48-T3)"
+            }
+          ],
+          "status": "ACCEPTED"
+        },
+        {
+          "id": "M48-T3",
+          "packet": ".harness/tasks/M48-T3.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "replace 'transparent' literal with look.background; add 'transparent' to screenLook NAMED_COLOURS"
+          },
           "attempts": [],
-          "status": "TODO"
+          "status": "IN_PROGRESS"
         }
       ],
       "reviews": [],
