@@ -28,10 +28,10 @@ export function readJobModelConfig(path: string): JobModelConfigResult {
   try {
     raw = JSON.parse(readFileSync(path, "utf8"));
   } catch {
-    return { ok: false, reason: `The job model config file ${path} is not valid JSON object.` };
+    return { ok: false, reason: `The job model config file ${path} is not a valid JSON object.` };
   }
   if (typeof raw !== "object" || raw === null || Array.isArray(raw)) {
-    return { ok: false, reason: `The job model config file ${path} is not valid JSON object.` };
+    return { ok: false, reason: `The job model config file ${path} is not a valid JSON object.` };
   }
   const { model, num_ctx: numCtx } = raw as { model?: unknown; num_ctx?: unknown };
   if (typeof model !== "string" || model.trim() === "") {

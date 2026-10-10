@@ -62,6 +62,12 @@ function world(version: () => Promise<string>, invalidDecisions = 0, hold?: Prom
   const order: string[] = [];
   const replies: string[] = [];
   let decisions = 0;
+  /** The first `failing` decision requests fail in transport (no answer at all); 0 is healthy. */
+  let failing = 0;
+  const setFailing = (n: number) => {
+    failing = n;
+    decisions = 0;
+  };
   /** The test upgrades Ollama: the next version read answers `v`, and the next decisions start counting again. */
   const setVersion = (v: string, invalid: number) => {
     readVersion = async () => v;
@@ -77,6 +83,7 @@ function world(version: () => Promise<string>, invalidDecisions = 0, hold?: Prom
       if (isDecision) {
         decisions += 1;
         order.push("decision");
+        if (decisions <= failing) throw new Error("connection reset");
         const content = decisions <= invalidDecisions ? "this is not JSON" : VALID_DECISION;
         return (async function* () {
           if (hold) await hold;
@@ -142,7 +149,7 @@ function world(version: () => Promise<string>, invalidDecisions = 0, hold?: Prom
     await Bun.sleep(100);
     server.stop(true);
   };
-  return { chats, order, resident, setVersion, post, get, waitUntil, awaitingApproval, close };
+  return { chats, order, resident, setVersion, setFailing, post, get, waitUntil, awaitingApproval, close };
 }
 
 const anyRunning = async (w: ReturnType<typeof world>) => ((await w.get("/v1/jobs")).jobs as any[]).some((j) => j.state === "running");
@@ -222,6 +229,30 @@ describe("a changed Ollama version re-runs the JSON-validity check before a job 
     expect(thrown.status).toBe(200);
     expect(((await thrown.json()) as any).state).toBe("thrown_away");
     await w.close();
+  }, 120000);
+
+  it("decision calls that get no answer: the job is refused saying the model could not be reached, the refusal is not kept, and the next job runs the check again", async () => {
+    const w = world(async () => "0.33.0");
+    w.setFailing(3);
+    const first = await w.awaitingApproval();
+    const second = await w.awaitingApproval();
+    const mark = w.chats.length;
+    expect((await w.post(`/v1/jobs/${first}/approve`)).status).toBe(200);
+    const refused = await w.waitUntil(first, (j) => j.state !== "queued", "refused");
+    expect(refused.state).toBe("stuck");
+    const reason: string = refused.stuck.reason;
+    expect(reason).toContain("could not reach");
+    expect(reason).toContain("3 of 100");
+    expect(reason).not.toContain("valid JSON");
+    expect(w.chats.slice(mark).filter((c) => c.kind === "decision").length).toBe(100);
+
+    // The model answers again: the check runs again and passes.
+    w.setFailing(0);
+    const mark2 = w.chats.length;
+    expect((await w.post(`/v1/jobs/${second}/approve`)).status).toBe(200);
+    await w.waitUntil(second, (j) => j.state === "running" && w.chats.slice(mark2).some((c) => c.kind === "job"), "running with its first model call");
+    expect(w.chats.slice(mark2).filter((c) => c.kind === "decision").length).toBe(100);
+    await w.close([second]);
   }, 120000);
 
   it("Ollama's version cannot be read: the job is refused with a reason saying so, and makes no model call", async () => {

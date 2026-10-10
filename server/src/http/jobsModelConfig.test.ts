@@ -40,7 +40,7 @@ describe("readJobModelConfig (FR77)", () => {
     write("{not json");
     expect(failure(readJobModelConfig(file))).toContain(file);
     write("[1,2]");
-    expect(failure(readJobModelConfig(file))).toContain("not valid JSON object");
+    expect(failure(readJobModelConfig(file))).toContain("not a valid JSON object");
   });
   it("a missing, non-string or blank model names model and the path", () => {
     for (const model of [undefined, 5, "", "   "]) {
