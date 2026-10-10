@@ -987,11 +987,16 @@ Files changed by corrections: server/src/jobs/jobs.ts, server/src/http/jobRoutes
 
 Cycle 2: CHANGES REQUIRED (SUBSTANTIVE, widened to the whole milestone aa6dd07..2f04868) — .harness/reviews/M46-cycle2.md (F1 IMPORTANT: resume/throw-away take the FR6 decision before awaiting the stopped step; F2 OPTIONAL carried from cycle 1); reviewer validation .harness/evidence/M46-cycle2-review.log (server 951/0, mobile 850/0, both typechecks exit 0); M46-AC3 FAIL, AC1/AC2/AC4 PASS
 Pre-correction: 27717ccaf7dba9a59c03c634d5f023ed007f81ab (2f04868 plus the committed cycle-2 review report and log; no code change)
-Cycle 2 in progress (handoff, CONTINUE): M46-C2 F1 (IMPORTANT) — Top (opus, DIFFICULT_CONCURRENCY), attempt 4 dispatched with packet .harness/tasks/M46-C2.md at dc4b8fa; the worker had not returned when this invocation had to hand back. Its uncommitted, UNVERIFIED edits are in the tree (server/src/jobs/jobs.ts, server/src/http/jobsJobModel.test.ts, .harness/evidence/M46-C2-worker.log). Next phase: treat that attempt as INTERRUPTED; verify the tree against the packet with the verifier (or, if unusable, run a fresh Top continuation from the packet with the tree as its starting point). F2 (OPTIONAL) not routed. Review Cycles not incremented.
+Corrections (each verifier-confirmed, committed):
+- M46-C2 F1 (IMPORTANT): JobService `starting` set makes isRunning() (the chat/model job_running gate) true while a resume, or a held job's throw-away that will release the queue, is about to start a job; throwAway re-checks FR6 after awaiting the stopped step and before deleting anything (409 confirmation_required leaves job, worktree and branch untouched), then holds `starting` + `releasing` through deletion and kick(); approve/send-back/run-queue FR6 checks treat releasing jobs as not holding (jobQueue wouldStartAdded/wouldStartOnRun optional `released`). Tests (i), (j), (k) added to jobsJobModel.test.ts — Top (opus, DIFFICULT_CONCURRENCY) attempt 4 INTERRUPTED (report lost; tree verified: deletion window F1 names still open, second full run never completed) -> continuation 1 (handoff .harness/tasks/M46-C2-cont1.md) PASS; verifier targeted 25/0, full run 954/0 exit 0, second full run 953/1 exit 1 on the pre-existing jobsAllowList M44a-AC1 lint-timeout flake (exit 143, same failure in .harness/evidence/M44a-C1-worker.log; file untouched, not on the changed path; 7/0 alone), tsc exit 0, files within allowed, tests weakened NO -> accepted on orchestrator judgement; packet .harness/tasks/M46-C2.md; .harness/evidence/M46-C2-verifier.log, .harness/evidence/M46-C2-worker.log; 2a33215
+- F2 (OPTIONAL): not routed; recorded under Follow-ups.
+Cycle-2 validation: .harness/evidence/M46-C2-verifier.log — see C2 line (one clean full server run; second run's only failure is the pre-existing flake)
+Correction diff: git diff 27717ccaf7dba9a59c03c634d5f023ed007f81ab HEAD
+Files changed by corrections: server/src/jobs/jobs.ts, server/src/jobs/jobQueue.ts, server/src/http/jobsJobModel.test.ts (plus .harness records). File outside the findings: server/src/jobs/jobQueue.ts is not named by path in cycle-2 F1 (F1 names the wouldStartAfterRelease / approve wouldStartAdded queries that live there).
 
 ### Review Cycles
 
-1
+2
 
 ### Follow-ups
 
@@ -1002,6 +1007,7 @@ Cycle 2 in progress (handoff, CONTINUE): M46-C2 F1 (IMPORTANT) — Top (opus, DI
 - T2 (2026-10-10): model calls while a job is clarifying/proposing scenarios (not running) do not load the job model through the model manager (packet design point 2), so Ollama may auto-load it; AC3(c) has no scenario for the task-question answer path (same route handling as the package path).
 - T3 (2026-10-10): Stop does not kill a running check (taskChecks.run takes no abort signal), so the stop-time reset waits up to the check timeout; the stop-time reset can fail if an outside git command holds the worktree index lock (resume re-resets, throw-away forces removal); Stop during createJobWorktree leaves an unrecorded branch (same gap as FR75 interrupted); the guardAndCommit stop check has no direct test; AbortControllers stay in the runs map.
 - Review cycle 1 (2026-10-10): F2 OPTIONAL not routed - commitUnlessStopped commit-taken-back path (undoLastCommit) still has no test. C1's (g) test covers an interrupted held job only; a stopped held job takes the same branch untested. Phone clients must send confirm_reply (not confirm) for FR6 on throw-away.
+- Review cycle 2 (2026-10-10): F2 OPTIONAL again not routed (undoLastCommit path untested). C2 side effects for review: chat and model load/unload get job_running 409 during a held job's throw-away worktree/branch deletion even when nothing is queued (seconds); approve/send-back/run-queue during that deletion need FR6 confirm as if the queue were free (only approve is tested). Tests (i)-(k) hold a package install, not a check, and claimed() is a 200 ms sleep-then-probe (can only fail loudly, not pass wrongly). Pre-existing load flake, not this milestone's: jobsAllowList.test.ts M44a-AC1 third command 'bun run lint' killed at its command limit (exit 143) under full-suite load - seen in .harness/evidence/M44a-C1-worker.log and M46-C2-verifier.log run 2; widen its limit or make that check cheaper.
 
 ## M47 — Every job uses the one pinned job model, and a changed Ollama version is checked before jobs run
 
