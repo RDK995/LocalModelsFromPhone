@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M49",
+  "current_milestone": "M50",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -21484,13 +21484,13 @@
       "id": "M50",
       "title": "On the phone the owner answers package requests, stops and resumes jobs, and signs off with a read-only diff",
       "outcome": "Gated on FR62: not started until M35 is DONE and the owner's FR62(a)-(c) choices (queue mode; job model and num_ctx; turn, wall-clock, attempt caps and job time budget) are recorded in Decisions of .harness/requirements.md. The job screen shows a package request (package, version, registry, reason) with allow and refuse; Stop on a running job, and resume or throw away for *stopped*, *interrupted* and *stuck* jobs (stuck shows the failing check, trimmed output and what was tried, and offers send back with a note); and, at *ready for sign-off*, each approved scenario and its result, each check command with its exit status, the changed files with lines added and removed, and a read-only diff of each file, with approve, send back with a note, and throw away after a confirmation. While a job runs, chat and model changes on the phone show the server's refusal in plain words. Phone parts of FR70-FR73 and FR75; owns no requirement. No operational-complexity signal.",
-      "architecture": "C1, C2, C3; new job/project component pending owner agreement (see Follow-ups)",
+      "architecture": "C1, C2, C16 (job/project component agreed as C16, D-M36-1); C3 context only (nothing about jobs is stored on the phone)",
       "requirements": [],
       "traces": "FR70, FR71, FR72, FR73, FR75 (phone parts), FR74",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "3b904a863baba7a2840ae53ca4ac2d9719fbe2f9 on m50-ken-code-job-actions-sign-off",
       "as_built": null,
       "criteria": [
         {
@@ -21523,11 +21523,14 @@
       "findings": [],
       "validation": [],
       "follow_ups": [],
-      "complexity_signals": [],
+      "complexity_signals": [
+        "MULTIPLE_OUTCOMES"
+      ],
       "ordering_decision": "Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and current_milestone was null, so the new milestones run in order M34 ... M52. FR62 says the timing study comes first and nothing else in FR63-FR77 is built until the owner's (a)-(c) choices are recorded, so M34-M35 are the study and every later milestone is gated on M35. After the gate, ordered by integration risk: projects and both starter kits first (M36-M37; the Python toolchain is not installed and cucumber-js under Bun is unchecked), then the server job pipeline as a walking skeleton through the API with a scripted fake Ollama (questions/scenarios M38, red gate M39, tasks to ready for sign-off M40, sign-off and record M41), then deepening it (queue and restarts M42, worker guards M43, allow-list and packages M44, failing tasks M45, chat waits M46, pinned model M47), then the phone screens (M48-M50), then the live Mac run (M51) and the live iPhone proof (M52), which need everything before them.",
       "plan": null,
       "planning_notes": [
-        "Shape/size check 2026-10-07 (generation): 4 criteria; real entry point the app's screens. No operational-complexity signal; the diff view is read-only text in Ken Code's monospace."
+        "Shape/size check 2026-10-07 (generation): 4 criteria; real entry point the app's screens. No operational-complexity signal; the diff view is read-only text in Ken Code's monospace.",
+        "Pickup check 2026-10-10 (implementation): 4 criteria; real entry point the app's job screen against the server's job routes. One operational-complexity signal, MULTIPLE_OUTCOMES (stop/resume/package actions and sign-off are separately demonstrable); seam check: both are owner actions on the one existing job screen through the one client, every server route already exists (M41-M46), and splitting would leave two milestones editing the same three files, so it runs as planned. Recon: the phone client lacks stop, resume, throw-away, send-back, sign-off view/approve and package allow/refuse calls; describeError has no `job_running` sentence. Archived M48 (1136 -> 1093 lines; archive/M48.md 55 lines); the file stays above 400 lines because only pointer stubs, M49 (most recently settled) and M50-M52 remain."
       ]
     },
     "M51": {

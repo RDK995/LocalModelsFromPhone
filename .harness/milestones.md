@@ -913,50 +913,7 @@ Gated on FR62: not started until M35 is DONE and the owner's FR62(a)-(c) choices
 
 Owns: none owned. Traces to: FR63 (phone lists projects and state), FR64 (create from the phone), FR56, FR59 (look).
 
-### Architecture
-
-C1, C2, C3; new job/project component pending owner agreement (see Follow-ups)
-
-### As-Built
-
-.harness/as-built/M48.md — RECORDED - 13 of 13 files attributed; components C1, C2 (context only: C3, C4, shared/api types); 4 edges; 2 claim mismatches (C3 claimed but no M48 file constitutes it, only a pre-existing getToken read path; the claimed new job/project component is not observed separately, project code sits in C1 and C2)
-
-### Acceptance Criteria
-
-- [x] **M48-AC1**: App tests: in Ken Code a projects screen lists every project from the server with `ready` or its refusal reason, and is not shown in Ken-GPT.
-- [x] **M48-AC2**: App tests: the new-project form accepts a name of letters, digits and dashes and a choice of TypeScript or Python, calls the server's create route and shows the new project; a server refusal (taken name, existing folder) is shown in plain words.
-- [x] **M48-AC3**: App tests: the new screens take their colours and font from Ken Code's look (no literal colours, as `screenLook.test.ts`); all existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
-
-### Baseline
-
-e4833e0b2de3282d5902e83763156e3e2edfd4f7 on m48-ken-code-projects-screen
-
-### Evidence
-
-- M48-AC1: mobile/src/ui/projectsScreen.test.ts (T2, c617065: showProjectsEntry true only in coding; toProjectRows ready / plain refusal sentences in server order; loadProjects success, projects_config_invalid and unreachable; structure: conversations.tsx pushes /projects with testID projects-entry behind showProjectsEntry(mode), _layout registers projects, projects.tsx loads the list); mobile/src/api/client.test.ts + projectMessages.test.ts (T1, e584b30: listProjects GET /v1/projects with token returns ready and refused unchanged; refusal reasons in plain words); .harness/evidence/M48-T1-verifier.log; .harness/evidence/M48-T2-verifier.log
-- M48-AC2: mobile/src/ui/projectsScreen.test.ts (T2: validateProjectName accepts my-app-2, A, 64 chars, rejects '', 'my app', 'my_app', 'app!', 65 chars; LANGUAGE_CHOICES TypeScript and Python; submitNewProject never calls client for an invalid name, calls createProject('my-app','python') and returns the project, name_taken and folder_exists give plain sentences; structure: projects.tsx calls submitNewProject and offers both choices); mobile/src/api/client.test.ts + errorMessages.test.ts (T1: createProject POST {name, language} with token returns the 201 project; 409 name_taken/folder_exists throw ServerError; seven project error codes map to exact plain sentences); .harness/evidence/M48-T1-verifier.log; .harness/evidence/M48-T2-verifier.log
-- M48-AC3: mobile/src/ui/screenLook.test.ts (T2 added app/projects.tsx to LOOK_FILES; T3 added 'transparent' to NAMED_COLOURS and projects.tsx uses look.background: no hex/rgb/named colour or literal fontFamily, uses useLook); .harness/evidence/M48-T3-verifier.log (cd mobile && bun test && bun run typecheck: 886 pass, exit 0); server: bun test exit 0 (975 pass) and typecheck exit 0 at baseline e4833e0 (navigator, opening brief); git diff --stat e4833e0 -- server shared empty (T3 verifier), so server unchanged by M48
-- Tasks: T1 client listProjects/createProject + plain project errors - Cheap, attempt 1, PASS (e584b30). T2 projects screen, entry in Ken Code only, route - Mid (ORDINARY_IMPLEMENTATION), attempt 3, worker PASS; verifier FAIL on scope judged: stackChildren.test.ts exact count 5->6 required by the new route (packet widened, not weakened) and a "transparent" literal corrected in T3 (c617065). T3 look.background for unselected language button + "transparent" in NAMED_COLOURS - Cheap, attempt 1, PASS.
-
-### Validation
-
-- `cd mobile && bun test && bun run typecheck`: exit 0, 886 pass (.harness/evidence/M48-T3-verifier.log)
-- `cd server && bun test && bun run typecheck`: exit 0 at baseline e4833e0 (975 pass); server/ and shared/ unchanged since; reviewer to rerun
-
-### Review
-
-Cycle 1: PASS — review tier Mid (sonnet, ORDINARY_IMPLEMENTATION — highest substantive task tier in the implementation diff e4833e0..4681124 is Mid, T2); whole milestone; M48-AC1, AC2, AC3 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; reviewer validation .harness/evidence/M48-review.log (server 975/0, typecheck 0; mobile 886/0, typecheck 0)
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- APIClient.getState keeps its own non-OK handling while listProjects/createProject use the new private assertJsonOk helper; createProject has no unreachable-path test (T1 verifier note). Not in M48's criteria.
-- Planning note: Size/shape check 2026-10-10 (implementation): 3 criteria (run it); entry point the app's screens via pure-module and structural app tests, as M25-M31. No operational-complexity signal: mobile only, ~7 files, 2 worker tasks, one outcome.
-- Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and current_milestone was null, so the new milestones run in order M34 ... M52. FR62 says the timing study comes first and nothing else in FR63-FR77 is built until the owner's (a)-(c) choices are recorded, so M34-M35 are the study and every later milestone is gated on M35. After the gate, ordered by integration risk: projects and both starter kits first (M36-M37; the Python toolchain is not installed and cucumber-js under Bun is unchecked), then the server job pipeline as a walking skeleton through the API with a scripted fake Ollama (questions/scenarios M38, red gate M39, tasks to ready for sign-off M40, sign-off and record M41), then deepening it (queue and restarts M42, worker guards M43, allow-list and packages M44, failing tasks M45, chat waits M46, pinned model M47), then the phone screens (M48-M50), then the live Mac run (M51) and the live iPhone proof (M52), which need everything before them.
-- Planning note: Shape/size check 2026-10-07 (generation): 3 criteria; real entry point the app's screens (app tests, as M25-M27). No operational-complexity signal. Screens are .tsx and not bun-importable: pure modules plus structural tests are the expected oracle (M27c, M31).
+Detail: `.harness/archive/M48.md`
 
 ## M49 — Ken Code's job list and job screen show each job live, from asking for it through questions and approving its checks
 
@@ -1017,7 +974,7 @@ Cycle 1: PASS — review tier Mid (sonnet, ORDINARY_IMPLEMENTATION — highest s
 
 ## M50 — On the phone the owner answers package requests, stops and resumes jobs, and signs off with a read-only diff
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1027,7 +984,7 @@ Owns: none owned. Traces to: FR70, FR71, FR72, FR73, FR75 (phone parts), FR74.
 
 ### Architecture
 
-C1, C2, C3; new job/project component pending owner agreement (see Follow-ups)
+C1, C2, C16 (job/project component agreed as C16, D-M36-1); C3 context only (nothing about jobs is stored on the phone)
 
 ### As-Built
 
@@ -1039,6 +996,8 @@ C1, C2, C3; new job/project component pending owner agreement (see Follow-ups)
 - [ ] **M50-AC4**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
 
 ### Baseline
+
+3b904a863baba7a2840ae53ca4ac2d9719fbe2f9 on m50-ken-code-job-actions-sign-off
 
 ### Evidence
 
@@ -1052,6 +1011,7 @@ C1, C2, C3; new job/project component pending owner agreement (see Follow-ups)
 
 ### Follow-ups
 
+- Pickup check 2026-10-10 (implementation): 4 criteria; real entry point the app's job screen against the server's job routes. One operational-complexity signal, MULTIPLE_OUTCOMES (stop/resume/package actions and sign-off are separately demonstrable); seam check: both are owner actions on the one existing job screen through the one client, every server route already exists (M41-M46), and splitting would leave two milestones editing the same three files, so it runs as planned. Recon: the phone client lacks stop, resume, throw-away, send-back, sign-off view/approve and package allow/refuse calls; describeError has no `job_running` sentence. Archived M48 (1136 -> 1093 lines; archive/M48.md 55 lines); the file stays above 400 lines because only pointer stubs, M49 (most recently settled) and M50-M52 remain.
 - Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and current_milestone was null, so the new milestones run in order M34 ... M52. FR62 says the timing study comes first and nothing else in FR63-FR77 is built until the owner's (a)-(c) choices are recorded, so M34-M35 are the study and every later milestone is gated on M35. After the gate, ordered by integration risk: projects and both starter kits first (M36-M37; the Python toolchain is not installed and cucumber-js under Bun is unchecked), then the server job pipeline as a walking skeleton through the API with a scripted fake Ollama (questions/scenarios M38, red gate M39, tasks to ready for sign-off M40, sign-off and record M41), then deepening it (queue and restarts M42, worker guards M43, allow-list and packages M44, failing tasks M45, chat waits M46, pinned model M47), then the phone screens (M48-M50), then the live Mac run (M51) and the live iPhone proof (M52), which need everything before them.
 - Planning note: Shape/size check 2026-10-07 (generation): 4 criteria; real entry point the app's screens. No operational-complexity signal; the diff view is read-only text in Ken Code's monospace.
 
