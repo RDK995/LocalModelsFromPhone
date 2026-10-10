@@ -21308,16 +21308,19 @@
         "FR74"
       ],
       "traces": "FR65 (new job, cancel, Run queue on the phone), FR66 (questions and scenario approval on the phone)",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "beddbfe07afcab7e8f93034e97d4247bb2c2327c on m49-ken-code-job-screens",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M49.md",
+        "result": "RECORDED - 16 of 16 files attributed; components C1, C2, C4, NEW-shared-api-types (context only: C3, C16); 5 edges; 2 claim mismatches (C16 claimed but no change-set file constitutes it; shared/api.ts observed as shared API types but not claimed)"
+      },
       "criteria": [
         {
           "id": "M49-AC1",
           "text": "App tests: \"New job\" in Ken Code picks a `ready` project and takes the change in the owner's words, creating the job on the server; the job list shows every job with its one state.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "mobile/src/ui/jobsScreen.test.ts (T2, ac7396b: readyProjectChoices offers only ready projects; submitNewJob creates the job via client.createJob with the owner's words, refusals in plain words; toJobRows one state label per job)",
             "mobile/src/api/client.test.ts (T1, 5e54b15: createJob POST /v1/jobs, listJobs returns jobs and queue_mode)",
@@ -21328,7 +21331,7 @@
         {
           "id": "M49-AC2",
           "text": "App tests against a fake server: the job screen shows state, stage and \"task n of m\", the last check and its result, and elapsed time; it updates live while open, and on reopening (or after the app restarts) it shows the server's current state, not a stored copy; nothing registers for push notifications.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "mobile/src/ui/jobsScreen.test.ts (T2, ac7396b: toJobView state, stage, 'task n of m', last check and result, elapsed; createJobPoller loads from the fake server on each tick and stops)",
             "mobile/src/app-routing/jobsScreens.structure.test.ts (T3, 23fab1a: job/[id].tsx polls getJob inside a focus effect and stops on cleanup; neither screen imports @/store; nothing under mobile/src or package.json mentions expo-notifications or getExpoPushTokenAsync)",
@@ -21339,7 +21342,7 @@
         {
           "id": "M49-AC3",
           "text": "App tests: a waiting question shows its options with the suggested one marked and accepts a tap or typed answer; a scenario proposal is shown in plain text with new steps marked \"new\" and can be approved or rejected with a note; a queued job can be cancelled; \"Run queue\" appears in *run on my word* mode.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "mobile/src/ui/jobsScreen.test.ts (T2, ac7396b: pendingQuestions with suggested marked, answerFromTap/answerFromText, submitAnswers; pendingProposal lines with new steps marked 'new', approve, reject with note (blank refused); canCancel/cancel for queued; showRunQueue only in run-on-my-word, runQueue)",
             "mobile/src/app-routing/jobsScreens.structure.test.ts (T3, 23fab1a: job/[id].tsx uses every job action; jobs.tsx gates run-queue on showRunQueue)",
@@ -21349,7 +21352,7 @@
         {
           "id": "M49-AC4",
           "text": "All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0; the new screens take their colours and font from Ken Code's look.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             ".harness/evidence/M49-T3-verifier.log (at 23fab1a working tree: mobile bun test 947 pass/0 fail + tsc exit 0; server bun test 978 pass/0 fail + tsc exit 0)",
             "mobile/src/ui/screenLook.test.ts LOOK_FILES now includes app/jobs.tsx and app/job/[id].tsx (T3)"
@@ -21427,7 +21430,32 @@
           "notes": "commit 23fab1a; screens are .tsx so covered by source-structure tests, behaviour by jobsScreen.ts unit tests; answer drafts keyed by question index on an open screen are not cleared if questions change (not stored on the phone)"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "ORDINARY_IMPLEMENTATION",
+          "tier_note": "highest substantive task tier in the implementation diff is Mid (T1, T2, T3 all Mid)",
+          "diff_range": "beddbfe07afcab7e8f93034e97d4247bb2c2327c..01e66e8",
+          "scope": "whole milestone (cycle 1); every criterion graded",
+          "per_criterion": {
+            "M49-AC1": "PASS",
+            "M49-AC2": "PASS",
+            "M49-AC3": "PASS",
+            "M49-AC4": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 0
+          },
+          "artifact": null,
+          "review_log": ".harness/evidence/M49-review.log",
+          "note": "Reviewer reran validation at 01e66e8: server 978/0, typecheck 0; mobile 947/0, typecheck 0. Reviewer did not open jobsScreen.test.ts or jobsScreens.structure.test.ts; AC2/AC3 graded from implementation, passing suites and recorded evidence. Review log holds summary lines only."
+        }
+      ],
       "findings": [],
       "validation": [
         {

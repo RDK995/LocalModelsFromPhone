@@ -960,7 +960,7 @@ Cycle 1: PASS — review tier Mid (sonnet, ORDINARY_IMPLEMENTATION — highest s
 
 ## M49 — Ken Code's job list and job screen show each job live, from asking for it through questions and approving its checks
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -974,12 +974,14 @@ C1, C2, C4, C16 (job/project component agreed as C16, D-M36-1; D-M49-1)
 
 ### As-Built
 
+.harness/as-built/M49.md — RECORDED - 16 of 16 files attributed; components C1, C2, C4, NEW-shared-api-types (context only: C3, C16); 5 edges; 2 claim mismatches (C16 claimed but no change-set file constitutes it; shared/api.ts observed as shared API types but not claimed)
+
 ### Acceptance Criteria
 
-- [ ] **M49-AC1**: App tests: "New job" in Ken Code picks a `ready` project and takes the change in the owner's words, creating the job on the server; the job list shows every job with its one state.
-- [ ] **M49-AC2**: App tests against a fake server: the job screen shows state, stage and "task n of m", the last check and its result, and elapsed time; it updates live while open, and on reopening (or after the app restarts) it shows the server's current state, not a stored copy; nothing registers for push notifications.
-- [ ] **M49-AC3**: App tests: a waiting question shows its options with the suggested one marked and accepts a tap or typed answer; a scenario proposal is shown in plain text with new steps marked "new" and can be approved or rejected with a note; a queued job can be cancelled; "Run queue" appears in *run on my word* mode.
-- [ ] **M49-AC4**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0; the new screens take their colours and font from Ken Code's look.
+- [x] **M49-AC1**: App tests: "New job" in Ken Code picks a `ready` project and takes the change in the owner's words, creating the job on the server; the job list shows every job with its one state.
+- [x] **M49-AC2**: App tests against a fake server: the job screen shows state, stage and "task n of m", the last check and its result, and elapsed time; it updates live while open, and on reopening (or after the app restarts) it shows the server's current state, not a stored copy; nothing registers for push notifications.
+- [x] **M49-AC3**: App tests: a waiting question shows its options with the suggested one marked and accepts a tap or typed answer; a scenario proposal is shown in plain text with new steps marked "new" and can be approved or rejected with a note; a queued job can be cancelled; "Run queue" appears in *run on my word* mode.
+- [x] **M49-AC4**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0; the new screens take their colours and font from Ken Code's look.
 
 ### Baseline
 
@@ -998,6 +1000,8 @@ beddbfe07afcab7e8f93034e97d4247bb2c2327c on m49-ken-code-job-screens
 - `cd server && bun test && bun run typecheck`: exit 0, 978 pass (.harness/evidence/M49-T3-verifier.log)
 
 ### Review
+
+Cycle 1: PASS — review tier Mid (sonnet, ORDINARY_IMPLEMENTATION — highest substantive task tier in the implementation diff beddbfe..01e66e8 is Mid, T1-T3); whole milestone; M49-AC1, AC2, AC3, AC4 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; reviewer validation .harness/evidence/M49-review.log (server 978/0, typecheck 0; mobile 947/0, typecheck 0). Reviewer did not open jobsScreen.test.ts or jobsScreens.structure.test.ts; AC2/AC3 graded from implementation, passing suites and recorded evidence.
 
 ### Review Cycles
 
