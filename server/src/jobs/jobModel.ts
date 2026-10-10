@@ -1,6 +1,40 @@
+import { existsSync, readFileSync } from "fs";
+import { homedir } from "os";
+import { join } from "path";
+
 /** FR76 / timing study: the one model jobs run on, with a fixed context window. */
 export const JOB_MODEL = "qwen3.6:35b-a3b";
 export const JOB_NUM_CTX = 32768;
+
+/** FR77: where the Mac keeps the job model config (override: PHONE_MODELS_JOB_MODEL_FILE). */
+export const DEFAULT_JOB_MODEL_FILE = join(homedir(), ".phone-models", "job-model.json");
+
+/** FR77: the job model and its num_ctx as read from the Mac config file, or why they could not be. */
+export type JobModelConfigResult = { ok: true; model: string; numCtx: number } | { ok: false; reason: string };
+
+/** FR77: read {"model": "...", "num_ctx": N} from `path`. Never throws; a bad file gives ok:false and a reason naming the path. */
+export function readJobModelConfig(path: string): JobModelConfigResult {
+  if (!existsSync(path)) {
+    return { ok: false, reason: `The job model config file ${path} does not exist; it must give "model" and "num_ctx".` };
+  }
+  let raw: unknown;
+  try {
+    raw = JSON.parse(readFileSync(path, "utf8"));
+  } catch {
+    return { ok: false, reason: `The job model config file ${path} is not valid JSON object.` };
+  }
+  if (typeof raw !== "object" || raw === null || Array.isArray(raw)) {
+    return { ok: false, reason: `The job model config file ${path} is not valid JSON object.` };
+  }
+  const { model, num_ctx: numCtx } = raw as { model?: unknown; num_ctx?: unknown };
+  if (typeof model !== "string" || model.trim() === "") {
+    return { ok: false, reason: `The job model config file ${path} must give "model" as a non-blank model name.` };
+  }
+  if (typeof numCtx !== "number" || !Number.isInteger(numCtx) || numCtx <= 0) {
+    return { ok: false, reason: `The job model config file ${path} must give "num_ctx" as a positive integer.` };
+  }
+  return { ok: true, model: model.trim(), numCtx };
+}
 /** Worker turns cap their reply length (M40a). */
 export const JOB_NUM_PREDICT = 4096;
 /** FR68 short-file threshold in lines: a file this short is rewritten whole. Chosen by the harness at M43; no Decision fixes it. */

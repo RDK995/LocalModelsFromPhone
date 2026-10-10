@@ -22,6 +22,9 @@
  *                            projects coding jobs may use (FR63), served by GET /v1/projects; a
  *                            missing file means no projects; an invalid file stops startup
  *                            (default ~/.phone-models/projects.json)
+ *   PHONE_MODELS_JOB_MODEL_FILE - JSON file {"model": "...", "num_ctx": N} naming the one model coding jobs run on
+ *                            and its context window (FR77); an unusable file does not stop startup, but
+ *                            creating or resuming a job is refused (default ~/.phone-models/job-model.json)
  *
  * Test-only overrides (never set these in the LaunchAgent):
  *   PHONE_MODELS_PORT        - listen port (loopback host is not overridable)
@@ -35,6 +38,7 @@ import { homedir } from "os";
 import { join } from "path";
 import { DEFAULT_CODING_MODELS_FILE, readCodingModelsConfig } from "./codingModels";
 import { DEFAULT_PROJECTS_FILE, readProjectsConfig } from "./jobs/projects";
+import { DEFAULT_JOB_MODEL_FILE, readJobModelConfig } from "./jobs/jobModel";
 import { DEFAULT_JOBS_DIR, DEFAULT_WORKTREES_DIR } from "./jobs/jobStore";
 import { parseQueueMode } from "./jobs/jobQueue";
 import { GenerationManager } from "./generations/manager";
@@ -125,6 +129,7 @@ export function main(env: Record<string, string | undefined> = process.env): voi
       worktreesDir: env.PHONE_MODELS_WORKTREES_DIR || DEFAULT_WORKTREES_DIR,
       queueMode: parseQueueMode(env.PHONE_MODELS_JOB_QUEUE_MODE),
       loadJobModel: true,
+      jobModel: readJobModelConfig(env.PHONE_MODELS_JOB_MODEL_FILE || DEFAULT_JOB_MODEL_FILE),
     },
   });
 

@@ -132,6 +132,8 @@ export interface JobModelPort {
 
 /** C5/C6 facts a job needs: its model port (absent: model calls go straight to the client) and whether a chat reply is being written. */
 export interface JobModelOptions {
+  /** FR77: the job model and its num_ctx, from Mac config; absent means the FR62(b) constants. */
+  config?: { model: string; numCtx: number };
   jobModel?: JobModelPort;
   replyInProgress?: () => boolean;
 }
@@ -173,6 +175,14 @@ export class JobService {
   private readonly questionWaiters = new Map<string, { job: Job; resolve: (option: string) => void }>();
   /** FR73: one abort controller per run of a job (made in `startJob`); Stop aborts it. */
   private readonly runs = new Map<string, AbortController>();
+
+  /** FR77: the Mac-config job model and num_ctx every job model call uses (default: the FR62(b) constants). */
+  private get jobModelName(): string {
+    return this.models.config?.model ?? JOB_MODEL;
+  }
+  private get jobNumCtx(): number {
+    return this.models.config?.numCtx ?? JOB_NUM_CTX;
+  }
 
   constructor(
     private readonly jobsDir: string,
@@ -833,7 +843,7 @@ export class JobService {
       let detail: string | undefined;
       let files: StepFile[] | null = null;
       try {
-        const content = await this.chat(stepDefinitionsRequest(job, language, worktree, featurePath, previous), this.signalFor(id));
+        const content = await this.chat(stepDefinitionsRequest(job, language, worktree, featurePath, previous, { model: this.jobModelName, numCtx: this.jobNumCtx }), this.signalFor(id));
         let parsed: unknown;
         try {
           parsed = JSON.parse(content);
@@ -855,7 +865,7 @@ export class JobService {
       job.model_calls.push({
         at,
         step: "step_definitions",
-        model: JOB_MODEL,
+        model: this.jobModelName,
         duration_ms: Date.now() - startedAt,
         outcome,
         ...(detail === undefined ? {} : { detail }),
@@ -1006,7 +1016,7 @@ export class JobService {
         parts.push(`Your previous plan was rejected for these reasons; plan again and fix every one:\n- ${reasons.join("\n- ")}`);
       }
       const request: OllamaChatRequest = {
-        model: JOB_MODEL,
+        model: this.jobModelName,
         messages: [
           {
             role: "system",
@@ -1018,7 +1028,7 @@ export class JobService {
           { role: "user", content: parts.join("\n\n") },
         ],
         format: PLAN_SCHEMA,
-        options: { num_ctx: JOB_NUM_CTX },
+        options: { num_ctx: this.jobNumCtx },
         think: true,
       };
       await this.ensureJobModel(job.id);
@@ -1045,7 +1055,7 @@ export class JobService {
       job.model_calls.push({
         at,
         step: "plan",
-        model: JOB_MODEL,
+        model: this.jobModelName,
         duration_ms: Date.now() - startedAt,
         outcome,
         ...(detail === undefined ? {} : { detail }),
@@ -1179,7 +1189,7 @@ export class JobService {
       ];
       if (reasons.length > 0) parts.push(`Your previous split was rejected for these reasons; split again and fix every one:\n- ${reasons.join("\n- ")}`);
       const request: OllamaChatRequest = {
-        model: JOB_MODEL,
+        model: this.jobModelName,
         messages: [
           {
             role: "system",
@@ -1191,7 +1201,7 @@ export class JobService {
           { role: "user", content: parts.join("\n\n") },
         ],
         format: PLAN_SCHEMA,
-        options: { num_ctx: JOB_NUM_CTX },
+        options: { num_ctx: this.jobNumCtx },
         think: true,
       };
       await this.ensureJobModel(job.id);
@@ -1220,7 +1230,7 @@ export class JobService {
         detail = error instanceof Error ? error.message : String(error);
         reasons = [`The model call failed: ${detail}`];
       }
-      job.model_calls.push({ at: now(), step: "split", model: JOB_MODEL, duration_ms: Date.now() - startedAt, outcome, ...(detail === undefined ? {} : { detail }) });
+      job.model_calls.push({ at: now(), step: "split", model: this.jobModelName, duration_ms: Date.now() - startedAt, outcome, ...(detail === undefined ? {} : { detail }) });
       job.updated_at = now();
       this.save(job);
       if (into) return into;
@@ -1238,7 +1248,7 @@ export class JobService {
     let asked: { question: string; options: string[] } | null = null;
     for (let attempt = 1; attempt <= MAX_TASK_QUESTION_ATTEMPTS && !asked; attempt++) {
       const request: OllamaChatRequest = {
-        model: JOB_MODEL,
+        model: this.jobModelName,
         messages: [
           {
             role: "system",
@@ -1249,7 +1259,7 @@ export class JobService {
           { role: "user", content: `The owner's request:\n${job.request}\n\nThe task:\n${JSON.stringify(task, null, 2)}\n\nIts last failure: ${failure.reason}\n${trimFailureOutput(failure.output, task.files)}` },
         ],
         format: TASK_QUESTION_SCHEMA,
-        options: { num_ctx: JOB_NUM_CTX },
+        options: { num_ctx: this.jobNumCtx },
         think: false,
       };
       await this.ensureJobModel(job.id);
@@ -1279,7 +1289,7 @@ export class JobService {
       } catch (error) {
         detail = error instanceof Error ? error.message : String(error);
       }
-      job.model_calls.push({ at: now(), step: "task_question", model: JOB_MODEL, duration_ms: Date.now() - startedAt, outcome, ...(detail === undefined ? {} : { detail }) });
+      job.model_calls.push({ at: now(), step: "task_question", model: this.jobModelName, duration_ms: Date.now() - startedAt, outcome, ...(detail === undefined ? {} : { detail }) });
     }
     const { question, options } = asked ?? { question: `Task ${index + 1} ("${task.goal}") keeps failing. How should I go on?`, options: [...FALLBACK_TASK_OPTIONS] };
     const at = now();
@@ -1367,10 +1377,10 @@ export class JobService {
         return failed(`${label} reached its ${wallMs === MAX_TASK_WALL_MS ? "8" : String(wallMs / 60000)} minute time limit.`);
       }
       const request: OllamaChatRequest = {
-        model: JOB_MODEL,
+        model: this.jobModelName,
         messages: [...messages],
         format: WORKER_ACTION_SCHEMA,
-        options: { num_ctx: JOB_NUM_CTX, num_predict: JOB_NUM_PREDICT },
+        options: { num_ctx: this.jobNumCtx, num_predict: JOB_NUM_PREDICT },
         think: attempt.think,
         keep_alive: -1,
       };
@@ -1466,7 +1476,7 @@ export class JobService {
       job.model_calls.push({
         at,
         step: "worker",
-        model: JOB_MODEL,
+        model: this.jobModelName,
         duration_ms: callMs ?? Date.now() - startedAt,
         outcome,
         ...(detail === undefined ? {} : { detail }),
@@ -1677,7 +1687,7 @@ export class JobService {
       job.model_calls.push({
         at,
         step: "proposal",
-        model: JOB_MODEL,
+        model: this.jobModelName,
         duration_ms: Date.now() - startedAt,
         outcome,
         ...(detail === undefined ? {} : { detail }),
@@ -1727,7 +1737,7 @@ export class JobService {
       parts.push(`Earlier proposals the owner rejected (propose again, taking every note into account):\n${notes.join("\n")}`);
     }
     return {
-      model: JOB_MODEL,
+      model: this.jobModelName,
       messages: [
         {
           role: "system",
@@ -1738,7 +1748,7 @@ export class JobService {
         { role: "user", content: parts.join("\n\n") },
       ],
       format: proposalSchema(library),
-      options: { num_ctx: JOB_NUM_CTX },
+      options: { num_ctx: this.jobNumCtx },
       think: false,
     };
   }
@@ -1774,7 +1784,7 @@ export class JobService {
       job.model_calls.push({
         at,
         step: "questions",
-        model: JOB_MODEL,
+        model: this.jobModelName,
         duration_ms: Date.now() - startedAt,
         outcome,
         ...(detail === undefined ? {} : { detail }),
@@ -1809,7 +1819,7 @@ export class JobService {
 
   private async callModel(job: Job, language: string): Promise<string> {
     const request: OllamaChatRequest = {
-      model: JOB_MODEL,
+      model: this.jobModelName,
       messages: [
         {
           role: "system",
@@ -1824,7 +1834,7 @@ export class JobService {
         },
       ],
       format: QUESTIONS_SCHEMA as unknown as Record<string, unknown>,
-      options: { num_ctx: JOB_NUM_CTX },
+      options: { num_ctx: this.jobNumCtx },
       think: false,
     };
     return this.chat(request);
@@ -1848,9 +1858,9 @@ export class JobService {
     const port = this.models.jobModel;
     if (!port) return;
     try {
-      await port.ensureLoaded(JOB_MODEL, JOB_NUM_CTX);
+      await port.ensureLoaded(this.jobModelName, this.jobNumCtx);
     } catch (error) {
-      throw new Error(`The job model ${JOB_MODEL} could not be loaded: ${error instanceof Error ? error.message : String(error)}`);
+      throw new Error(`The job model ${this.jobModelName} could not be loaded: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
 

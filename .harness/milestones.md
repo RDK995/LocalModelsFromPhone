@@ -877,61 +877,7 @@ Gated on FR62: not started until M35 is DONE and the owner's FR62(a)-(c) choices
 
 Owns: FR71. Traces to: AC47 (escalation steps in order; the attempt cap leaves the job stuck with branch and commits kept).
 
-### Architecture
-
-C4, C7; new job/project component pending owner agreement (see Follow-ups)
-
-### As-Built
-
-.harness/as-built/M45.md — RECORDED — 16 of 16 files attributed; components C4, C16; 4 edges; 2 claim mismatches (C7 claimed but no server/src/ollama file changed — only an edge target from C16; claimed 'new job/project component' is C16, owner-agreed under D-M36-1 but absent from architecture.md ## Components, and no project files changed)
-
-### Acceptance Criteria
-
-- [x] **M45-AC1**: API tests with a scripted fake Ollama: a task that keeps failing goes, in this order, through a retry carrying the real failure output, a retry with thinking on, one planner split into smaller tasks, and a multiple-choice question to the owner (the job *waiting for you*, answered through the API).
-- [x] **M45-AC2**: API tests: reaching the task attempt cap, the job time budget (both from M35's Decisions), or the same scenario failing across tasks makes the job *stuck*; the stuck view shows the failing check, its trimmed output and the steps tried; branch, commits and worktree are kept.
-- [x] **M45-AC3**: API tests: from *stuck*, send back with a note starts one more round and counts toward FR72's limit of 2; throw away (confirmed) deletes worktree and branch.
-- [x] **M45-AC4**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
-
-### Baseline
-
-e96480074bf4964a64fb8297f2a0f8a55cddb807 on m45-failing-task-ladder
-
-### Evidence
-
-Plan (2026-10-09): T1 ladder + stuck view (M45-AC1, AC2) — Top/opus, CROSS_CUTTING, packet .harness/tasks/M45-T1.md; T2 stuck exits (M45-AC3) — Mid/sonnet, ORDINARY_IMPLEMENTATION, packet .harness/tasks/M45-T2.md. AC4 is the milestone validation.
-- T1 — ladder + stuck view (M45-AC1, AC2): Top/opus (CROSS_CUTTING), attempt 4, PASS. Verifier: `cd server && bun test src/http/jobsLadder.test.ts && bun test src/http && bun run typecheck` exit 0 (5 + 357 pass); full `bun test` 914 pass / 0 fail, typecheck exit 0; files within allowed list; Tests Weakened NO (8 existing test files only gained `taskAttemptCap: 1`). Artifacts .harness/evidence/M45-T1-worker.log, .harness/evidence/M45-T1-verifier.log. Commit 01bdb9e.
-- T2 — stuck exits (M45-AC3): Mid/sonnet (ORDINARY_IMPLEMENTATION), attempt 3, PASS. Verifier: `cd server && bun test src/http/jobsStuckExits.test.ts && bun run typecheck` exit 0 (5 pass); jobs.ts change confined to sendBack; Tests Weakened NO. Artifacts .harness/evidence/M45-T2-worker.log, .harness/evidence/M45-T2-verifier.log. Commit 93f43b2.
-
-### Validation
-
-- M45-AC4: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` all exit 0 at 01bdb9e + T2 changes (= 93f43b2 content): server 919 pass 0 fail, mobile 850 pass 0 fail, both typechecks clean — .harness/evidence/M45-T2-verifier.log.
-
-### Review
-
-Cycle 1: CHANGES REQUIRED (SUBSTANTIVE) — .harness/reviews/M45-cycle1.md (F1 IMPORTANT; F2, F3 OPTIONAL); reviewer validation .harness/evidence/M45-review.log
-Pre-correction: 72feec2cd95316aff3c774a382a78f604b541098 (aed7663 plus the committed review report and log; no code change)
-Corrections (each verifier-confirmed, committed):
-- M45-C1 F1 (IMPORTANT): sendBack refuses a stuck job whose checks were never frozen with 409 wrong_state; new API test drives a red-gate-stuck job to that 409 (no send_back decision recorded, still stuck, throw away still works) — Cheap (BOUNDED_LOW_RISK), attempt 1 PASS; packet .harness/tasks/M45-C1.md; verifier `cd server && bun test src/http/jobsStuckExits.test.ts && bun test src/http && bun run typecheck` exit 0 (6 + 363 pass), full server 920 pass 0 fail, mobile 850 pass 0 fail + typecheck exit 0; Tests Weakened NO — .harness/evidence/M45-C1-verifier.log, .harness/evidence/M45-C1-worker.log; ba7b0d1
-- F2, F3 (OPTIONAL): not routed; recorded under Follow-ups.
-Cycle-1 validation: .harness/evidence/M45-C1-verifier.log — server 920/0, mobile 850/0, both typechecks exit 0
-Correction diff: git diff 72feec2cd95316aff3c774a382a78f604b541098 HEAD
-Files changed by corrections: server/src/jobs/jobs.ts (sendBack only); server/src/http/jobsStuckExits.test.ts (plus .harness records). No file outside the findings' scope: both are named by F1.
-
-Cycle 2: PASS — review tier Mid (sonnet, review floor; the only correction M45-C1 was Cheap), correction diff 72feec2cd95316aff3c774a382a78f604b541098..639bd80; M45-AC1..AC4 all PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; F1 confirmed resolved; reviewer validation exit 0 (server 920 pass, mobile 850 pass, both typechecks clean) — .harness/evidence/M45-cycle2-review.log; no report written
-Cycle-1 review tier: Top (opus, CROSS_CUTTING — T1 was an Opus-routed cross-cutting task)
-
-### Review Cycles
-
-1
-
-### Follow-ups
-
-- Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and current_milestone was null, so the new milestones run in order M34 ... M52. FR62 says the timing study comes first and nothing else in FR63-FR77 is built until the owner's (a)-(c) choices are recorded, so M34-M35 are the study and every later milestone is gated on M35. After the gate, ordered by integration risk: projects and both starter kits first (M36-M37; the Python toolchain is not installed and cucumber-js under Bun is unchecked), then the server job pipeline as a walking skeleton through the API with a scripted fake Ollama (questions/scenarios M38, red gate M39, tasks to ready for sign-off M40, sign-off and record M41), then deepening it (queue and restarts M42, worker guards M43, allow-list and packages M44, failing tasks M45, chat waits M46, pinned model M47), then the phone screens (M48-M50), then the live Mac run (M51) and the live iPhone proof (M52), which need everything before them.
-- Planning note: Shape/size check 2026-10-07 (generation): 4 criteria; real entry point the job HTTP routes. No operational-complexity signal.
-- Shape/size check 2026-10-09 (pick-up): 4 criteria, real entry point the job HTTP routes; seam check found no operational-complexity signal. FR62 gate confirmed (M35 DONE; Decisions 2026-10-08: 5 attempts per task, 60 min per job).
-- T1 worker notes (2026-10-09), not in M45 scope: `failingScenarios` parses cucumber-js/behave output formats checked only against sample text (tests pass via the one-scenario fallback); the worktree is not reset between attempts, so a failed attempt's uncommitted edits carry over; ladder counters and the job time budget restart after a restart/resume; any option text "Stop the job" (even model-offered) makes the job stuck; stuck-at-once paths outside the ladder (plan rejected, red gate, final checks) set no stuck view.
-- Cycle-1 OPTIONAL findings (.harness/reviews/M45-cycle1.md), not routed: F2 — the same-scenario rule counts split subtasks as different tasks from their parent (ctx.scenarioTasks keyed by PlannedTask), so parent + 2 subtasks failing one scenario makes the job stuck; either key subtasks to their root task or record the intended reading of "across tasks" in FR71 Decisions. F3 — the 8 pre-existing job test files set taskAttemptCap: 1 (not a weakening); optionally add one ladder test where the failure is a loop guard or wall-clock limit.
-- Archiving 2026-10-09: M44a moved to `.harness/archive/M44a.md` (1302 -> 1228 lines, archive 86 lines, reconciled). The file stays over 400 lines because the rest is archived stubs and the TODO milestones; nothing else is archivable.
+Detail: `.harness/archive/M45.md`
 
 ## M46 — While a job runs, chat and model changes wait, and Stop keeps the work already committed
 
@@ -1016,7 +962,7 @@ Cycle-1 review tier correction: the cycle-1 review ran at Top (opus, DIFFICULT_C
 
 ## M47 — Every job uses the one pinned job model, and a changed Ollama version is checked before jobs run
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1037,6 +983,8 @@ C4, C5, C7; new job/project component pending owner agreement (see Follow-ups)
 - [ ] **M47-AC3**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0; the pinned version is the one recorded in M35.
 
 ### Baseline
+
+d81a386fef29e819f4ef5f3eba8c9a0e9692788d on m47-pinned-job-model
 
 ### Evidence
 

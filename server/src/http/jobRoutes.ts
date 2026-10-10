@@ -3,6 +3,7 @@
  */
 
 import { JobError, JobService, ReplyInProgressError, type JobModelOptions, type TaskLimits } from "../jobs/jobs";
+import type { JobModelConfigResult } from "../jobs/jobModel";
 import type { QueueMode } from "../jobs/jobQueue";
 import type { Job } from "../jobs/jobStore";
 import { listProjects, readProjectsConfig } from "../jobs/projects";
@@ -23,6 +24,8 @@ export interface JobsOptions {
    * Off by default so tests with chat-only fake Ollamas run as before; the production server turns it on.
    */
   loadJobModel?: boolean;
+  /** FR77: the job model config read from the Mac; absent means the FR62(b) constants. When ok:false, creating and resuming jobs are refused. */
+  jobModel?: JobModelConfigResult;
 }
 
 function json(data: unknown, status = 200): Response {
@@ -51,6 +54,7 @@ export function buildJobRoutes(
   models: JobModelOptions = {}
 ): { routes: Route[]; jobRunning: () => boolean } {
   if (!options) return { routes: [], jobRunning: () => false };
+  const configResult = options.jobModel;
   const service = new JobService(options.jobsDir, ollama, (name) => {
     if (!projects) return null;
     try {
@@ -61,7 +65,11 @@ export function buildJobRoutes(
   }, options.worktreesDir, undefined, options.queueMode, options.taskLimits, {
     jobModel: options.loadJobModel ? models.jobModel : undefined,
     replyInProgress: models.replyInProgress,
+    config: configResult?.ok ? { model: configResult.model, numCtx: configResult.numCtx } : undefined,
   });
+  /** FR77: 409 job_model_config while the job model config is unusable. */
+  const configRefusal = (): Response | null =>
+    configResult && !configResult.ok ? fail("job_model_config", configResult.reason, 409) : null;
   const decide = (run: () => Job | null): Response => {
     try {
       const job = run();
@@ -78,6 +86,8 @@ export function buildJobRoutes(
       method: "POST",
       path: "/v1/jobs",
       handler: async (req) => {
+        const refused = configRefusal();
+        if (refused) return refused;
         let raw: unknown;
         try {
           raw = await req.json();
@@ -286,6 +296,8 @@ export function buildJobRoutes(
       method: "POST",
       path: "/v1/jobs/{id}/resume",
       handler: async (req, params) => {
+        const refused = configRefusal();
+        if (refused) return refused;
         const confirm = await readConfirm(req);
         try {
           const job = await service.resume(params.id, confirm);

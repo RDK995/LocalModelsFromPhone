@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M46",
+  "current_milestone": "M47",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -20839,10 +20839,10 @@
         "FR77"
       ],
       "traces": "AC48 (a changed Ollama version triggers the validity check and a failing check refuses jobs)",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "d81a386fef29e819f4ef5f3eba8c9a0e9692788d on m47-pinned-job-model",
       "as_built": null,
       "criteria": [
         {
@@ -20864,7 +20864,53 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "the job model and num_ctx come from Mac config, and every job model call uses them",
+          "packet": ".harness/tasks/M47-T1.md",
+          "criteria": [
+            "M47-AC1"
+          ],
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "config reader in the existing env-var + JSON-file pattern, threaded through JobService call sites; clear test oracle"
+          },
+          "status": "ACCEPTED",
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS (server 961/0 incl. 7 new in jobsModelConfig.test.ts, tsc clean; files within allowed list; no test file modified; static check: JOB_MODEL/JOB_NUM_CTX only as fallback defaults, every job chat request carries configured model and options.num_ctx)",
+              "artifact": ".harness/evidence/M47-T1-verifier.log",
+              "commit": null
+            }
+          ],
+          "notes": "Worker did not observe the new tests red first (wrote reader before test). createServer with no jobs.jobModel option falls back to JOB_MODEL/JOB_NUM_CTX (keeps existing tests); the Mac entry index.ts always reads PHONE_MODELS_JOB_MODEL_FILE (default ~/.phone-models/job-model.json). Resume refusal is checked before job lookup, so an unknown id also gets 409 job_model_config while config is bad."
+        },
+        {
+          "id": "T2",
+          "title": "a changed Ollama version runs the 100-decision JSON validity check before a job starts; a failing check refuses jobs",
+          "packet": ".harness/tasks/M47-T2.md",
+          "criteria": [
+            "M47-AC2",
+            "M47-AC3"
+          ],
+          "routing": {
+            "tier": "Top",
+            "model": "opus",
+            "reason_code": "DIFFICULT_CONCURRENCY",
+            "detail": "async, minutes-long gate inserted into the synchronous scheduler start path, with in-flight dedup and interaction with Stop, resume, restart recovery and chat-waits"
+          },
+          "status": "PENDING",
+          "attempts": [],
+          "notes": ""
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
@@ -20873,7 +20919,8 @@
       "ordering_decision": "Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and current_milestone was null, so the new milestones run in order M34 ... M52. FR62 says the timing study comes first and nothing else in FR63-FR77 is built until the owner's (a)-(c) choices are recorded, so M34-M35 are the study and every later milestone is gated on M35. After the gate, ordered by integration risk: projects and both starter kits first (M36-M37; the Python toolchain is not installed and cucumber-js under Bun is unchecked), then the server job pipeline as a walking skeleton through the API with a scripted fake Ollama (questions/scenarios M38, red gate M39, tasks to ready for sign-off M40, sign-off and record M41), then deepening it (queue and restarts M42, worker guards M43, allow-list and packages M44, failing tasks M45, chat waits M46, pinned model M47), then the phone screens (M48-M50), then the live Mac run (M51) and the live iPhone proof (M52), which need everything before them.",
       "plan": null,
       "planning_notes": [
-        "Shape/size check 2026-10-07 (generation): 3 criteria; real entry point the job HTTP routes. No operational-complexity signal. Changing `num_ctx` between calls reloads the model (Constraints), hence one model and one `num_ctx` per job."
+        "Shape/size check 2026-10-07 (generation): 3 criteria; real entry point the job HTTP routes. No operational-complexity signal. Changing `num_ctx` between calls reloads the model (Constraints), hence one model and one `num_ctx` per job.",
+        "Shape/size check 2026-10-10 (implementation pickup): 3 criteria; real entry point the job HTTP routes (API tests). No operational-complexity signal; not split. FR62 gate met: M35 DONE, FR62(a)-(c) recorded in Decisions ('How jobs run, from the timing study', 2026-10-08: qwen3.6:35b-a3b, num_ctx 32768). milestones.md archiving: M45 moved to .harness/archive/M45.md (1253 -> 1199 lines; M46 protected as most recently settled; M1-M44b already archived)."
       ]
     },
     "M48": {

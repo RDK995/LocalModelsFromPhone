@@ -121,7 +121,8 @@ export function stepDefinitionsRequest(
   language: Language,
   worktree: string,
   featurePath: string,
-  previous: string | null
+  previous: string | null,
+  config: { model: string; numCtx: number } = { model: JOB_MODEL, numCtx: JOB_NUM_CTX }
 ): OllamaChatRequest {
   const steps = job.approved_scenarios?.plain_text.steps ?? [];
   const fresh = [...new Set(steps.filter((s) => s.new).map((s) => s.text))];
@@ -137,7 +138,7 @@ export function stepDefinitionsRequest(
   ];
   if (previous) parts.push(`Your previous attempt was rejected. What went wrong:\n${previous}\n\nFix it and answer again.`);
   return {
-    model: JOB_MODEL,
+    model: config.model,
     messages: [
       {
         role: "system",
@@ -150,7 +151,7 @@ export function stepDefinitionsRequest(
       { role: "user", content: parts.join("\n\n") },
     ],
     format: STEP_DEFINITIONS_SCHEMA,
-    options: { num_ctx: JOB_NUM_CTX },
+    options: { num_ctx: config.numCtx },
     think: false,
   };
 }
