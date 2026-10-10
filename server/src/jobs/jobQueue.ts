@@ -69,6 +69,15 @@ export class JobScheduler {
     return !jobs.some(holdsQueue) && this.queued(jobs).length > 0;
   }
 
+  /**
+   * FR6: whether throwing away the holding job `id` would let kick() start a queued job at once: no other job holds
+   * the queue, one is queued, and the mode allows.
+   */
+  wouldStartAfterRelease(id: string): boolean {
+    const jobs = this.store.list();
+    return !jobs.some((j) => j.id !== id && holdsQueue(j)) && this.queued(jobs).length > 0 && (this.mode === "start_at_once" || this.runRequested);
+  }
+
   /** "Run queue": in run-on-my-word mode the queue now runs to its end. Returns the id of the job this started, if any. */
   runQueue(): string | null {
     this.runRequested = true;

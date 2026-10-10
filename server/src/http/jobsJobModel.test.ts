@@ -1,5 +1,5 @@
 import { describe, it, expect, afterAll } from "bun:test";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
 import { createServer, setValidToken, type OllamaStateClient } from "./server";
@@ -8,6 +8,7 @@ import { JOB_MODEL, JOB_NUM_CTX } from "../jobs/jobModel";
 import { OllamaError } from "../ollama/client";
 import { GenerationManager } from "../generations/manager";
 import { ModelManager } from "../models/manager";
+import { JobService } from "../jobs/jobs";
 
 /**
  * FR73 / FR3 / FR6 / M46-AC3: before a running job's model call the job model is made the resident model
@@ -305,4 +306,113 @@ describe("a job loads its model through the model manager (FR73, FR3, FR6, M46-A
     const after = since(mark);
     expect(after.slice(0, 3)).toEqual([{ op: "unload", name: OTHER }, loadOfJobModel, { op: "job_chat", model: JOB_MODEL }]);
   }, 120000);
+});
+
+/** A job that ran to "stuck" through the API (it has a worktree and holds no queue slot). */
+async function stuckJob(): Promise<string> {
+  const id = await awaitingApproval();
+  expect((await post(`/v1/jobs/${id}/approve`)).status).toBe(200);
+  const job = await notRunning(id);
+  expect(job.state).toBe("stuck");
+  return id;
+}
+/** Rewrites a saved job record, as the other tests here do to make a job look interrupted by a restart. */
+function editRecord(id: string, change: (record: any) => void): void {
+  const file = join(jobsDir, `${id}.json`);
+  const record = JSON.parse(readFileSync(file, "utf-8"));
+  change(record);
+  writeFileSync(file, JSON.stringify(record));
+}
+
+describe("send-back and throw-away start the next job only with FR6 confirmation (M46 cycle 1)", () => {
+  it("(f) sending back a job while a reply is being written needs confirm; with it the reply stops and the job model is loaded first", async () => {
+    const id = await stuckJob();
+    editRecord(id, (r) => {
+      r.frozen_checks ??= { files: [] };
+      r.state = "ready_for_sign_off";
+    });
+    await ownerLoads(OTHER);
+    const reply = await replyInProgress(OTHER);
+    const mark = calls.length;
+    const sendBack = { note: "make it louder" };
+
+    await expectConfirmationRequired(await post(`/v1/jobs/${id}/send-back`, sendBack));
+    await expectConfirmationRequired(await post(`/v1/jobs/${id}/send-back`, { ...sendBack, confirm: false }));
+    const unchanged = (await (await get(`/v1/jobs/${id}`)).json()) as any;
+    expect(unchanged.state).toBe("ready_for_sign_off");
+    expect(unchanged.decisions.filter((d: any) => d.kind === "send_back")).toEqual([]);
+    expect(since(mark)).toEqual([]);
+    expect(((await (await get("/v1/state")).json()) as any).generation).not.toBeNull();
+
+    replies.length = 0;
+    expect((await post(`/v1/jobs/${id}/send-back`, { ...sendBack, confirm: true })).status).toBe(200);
+    await reply.ended;
+    await notRunning(id);
+    const after = since(mark);
+    expect(after.filter((c) => c.op !== "reply").slice(0, 3)).toEqual([{ op: "unload", name: OTHER }, loadOfJobModel, { op: "job_chat", model: JOB_MODEL }]);
+    expect(((await (await get("/v1/state")).json()) as any).generation).toBeNull();
+  }, 240000);
+
+  it("(g) throwing away a held job that lets a queued job start needs confirm_reply; with it the reply stops and the queued job loads its model", async () => {
+    const queuedId = await awaitingApproval();
+    const heldId = await stuckJob();
+    editRecord(heldId, (r) => (r.state = "interrupted"));
+    expect((await post(`/v1/jobs/${queuedId}/approve`)).status).toBe(200); // the held job holds the queue: this one waits
+    expect(((await (await get(`/v1/jobs/${queuedId}`)).json()) as any).state).toBe("queued");
+    const held = (await (await get(`/v1/jobs/${heldId}`)).json()) as any;
+    expect(held.worktree).not.toBeNull();
+    await ownerLoads(OTHER);
+    const reply = await replyInProgress(OTHER);
+    const mark = calls.length;
+
+    await expectConfirmationRequired(await post(`/v1/jobs/${heldId}/throw-away`, { confirm: true }));
+    await expectConfirmationRequired(await post(`/v1/jobs/${heldId}/throw-away`, { confirm: true, confirm_reply: false }));
+    const still = (await (await get(`/v1/jobs/${heldId}`)).json()) as any;
+    expect(still.state).toBe("interrupted");
+    expect(existsSync(held.worktree.path)).toBe(true);
+    expect(((await (await get(`/v1/jobs/${queuedId}`)).json()) as any).state).toBe("queued");
+    expect(since(mark)).toEqual([]);
+    expect(((await (await get("/v1/state")).json()) as any).generation).not.toBeNull();
+
+    replies.length = 0;
+    const res = await post(`/v1/jobs/${heldId}/throw-away`, { confirm: true, confirm_reply: true });
+    expect(res.status).toBe(200);
+    expect(((await res.json()) as any).state).toBe("thrown_away");
+    expect(existsSync(held.worktree.path)).toBe(false);
+    await reply.ended;
+    await notRunning(queuedId);
+    const after = since(mark);
+    expect(after.filter((c) => c.op !== "reply").slice(0, 3)).toEqual([{ op: "unload", name: OTHER }, loadOfJobModel, { op: "job_chat", model: JOB_MODEL }]);
+  }, 240000);
+
+  it("(h) throwing away a held job with nothing queued while a reply is being written needs only confirm", async () => {
+    const heldId = await stuckJob();
+    editRecord(heldId, (r) => (r.state = "interrupted"));
+    await ownerLoads(OTHER);
+    const reply = await replyInProgress(OTHER);
+    const res = await post(`/v1/jobs/${heldId}/throw-away`, { confirm: true });
+    expect(res.status).toBe(200);
+    expect(((await res.json()) as any).state).toBe("thrown_away");
+    const state = (await (await get("/v1/state")).json()) as any;
+    expect(state.generation).not.toBeNull(); // the reply goes on
+    // The test ends its own reply: a stream left open would be cut when the server stops after the file.
+    expect((await post(`/v1/generations/${state.generation.id}/cancel`)).status).toBe(200);
+    await reply.ended;
+  }, 240000);
+});
+
+describe("a stopped job never loads the job model (M46 cycle 1)", () => {
+  it("ensureJobModel does not call the port once the job's run was stopped (JobService-level, fake port)", async () => {
+    const loads: string[] = [];
+    const service = new JobService(join(base, "unit-jobs"), fakeOllama as never, () => null, join(base, "unit-wt"), () => {}, "start_at_once", {}, {
+      jobModel: { ensureLoaded: async (name: string) => void loads.push(name) },
+    });
+    const run = new AbortController();
+    (service as any).runs.set("job-1", run);
+    await (service as any).ensureJobModel("job-1");
+    expect(loads).toEqual([JOB_MODEL]);
+    run.abort();
+    await expect((service as any).ensureJobModel("job-1")).rejects.toThrow("The job was stopped.");
+    expect(loads).toEqual([JOB_MODEL]);
+  });
 });

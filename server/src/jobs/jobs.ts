@@ -336,8 +336,9 @@ export class JobService {
    * A stuck job whose checks were never frozen (stuck at the red gate) cannot be sent back: its branch was never
    * set up for a planning round, so only throw away is possible.
    * @throws {JobError} wrong_state (409), invalid_request (400) or send_back_limit (409); null when there is no such job
+   * @throws {ReplyInProgressError} FR6: the job would start at once during a chat reply and `confirm` is not true
    */
-  sendBack(id: string, note: unknown): Job | null {
+  sendBack(id: string, note: unknown, confirm?: unknown): Job | null {
     const job = this.store.load(id);
     if (!job) return null;
     if ((job.state !== "ready_for_sign_off" && job.state !== "stuck") || !job.worktree) {
@@ -352,6 +353,8 @@ export class JobService {
     if (job.decisions.filter((d) => d.kind === "send_back").length >= MAX_SEND_BACKS) {
       throw new JobError("send_back_limit", `This job has already been sent back ${MAX_SEND_BACKS} times.`);
     }
+    // FR6: the send-back queues the job and may start it at once.
+    if (this.scheduler.wouldStartAdded()) this.confirmPastReply(confirm);
     const at = now();
     if (job.plan) job.earlier_plans.push(job.plan);
     job.decisions.push({ kind: "send_back", at, note: note.trim() });
@@ -402,9 +405,12 @@ export class JobService {
   /**
    * Throw away (FR72, FR71): after a confirmation the worktree and branch are deleted and the job is thrown away.
    * State is judged first, then the confirmation; without `confirm === true` nothing changes.
+   * A holding (interrupted or stopped) job's throw-away lets a queued job start at once; during a chat reply that
+   * needs `confirmReply === true` (FR6), separate from `confirm`, which is only the delete confirmation.
    * @throws {JobError} wrong_state (409) or confirmation_required (400); null when there is no such job
+   * @throws {ReplyInProgressError} FR6: a queued job would start at once during a chat reply
    */
-  async throwAway(id: string, confirm: unknown): Promise<Job | null> {
+  async throwAway(id: string, confirm: unknown, confirmReply?: unknown): Promise<Job | null> {
     const job = this.store.load(id);
     if (!job) return null;
     // FR75 / FR73: an interrupted or stopped job holds the queue, and may not have a worktree yet.
@@ -415,6 +421,7 @@ export class JobService {
     if (confirm !== true) {
       throw new JobError("confirmation_required", "Throwing a job away deletes its work. Send { \"confirm\": true } to go ahead.");
     }
+    if (holding && this.scheduler.wouldStartAfterRelease(job.id)) this.confirmPastReply(confirmReply);
     this.claim(job);
     try {
       // FR73: a stopped job's aborted step and worktree reset finish first.
@@ -789,7 +796,7 @@ export class JobService {
     for (let attempt = 1; attempt <= MAX_STEP_DEFINITION_ATTEMPTS; attempt++) {
       const job = this.store.load(id);
       if (!job) return;
-      await this.ensureJobModel();
+      await this.ensureJobModel(id);
       const startedAt = Date.now();
       let outcome: "ok" | "invalid" | "error" = "error";
       let detail: string | undefined;
@@ -983,7 +990,7 @@ export class JobService {
         options: { num_ctx: JOB_NUM_CTX },
         think: true,
       };
-      await this.ensureJobModel();
+      await this.ensureJobModel(job.id);
       const startedAt = Date.now();
       let outcome: "ok" | "invalid" | "error" = "error";
       let detail: string | undefined;
@@ -1156,7 +1163,7 @@ export class JobService {
         options: { num_ctx: JOB_NUM_CTX },
         think: true,
       };
-      await this.ensureJobModel();
+      await this.ensureJobModel(job.id);
       const startedAt = Date.now();
       let outcome: "ok" | "invalid" | "error" = "error";
       let detail: string | undefined;
@@ -1214,7 +1221,7 @@ export class JobService {
         options: { num_ctx: JOB_NUM_CTX },
         think: false,
       };
-      await this.ensureJobModel();
+      await this.ensureJobModel(job.id);
       const startedAt = Date.now();
       let outcome: "ok" | "invalid" | "error" = "error";
       let detail: string | undefined;
@@ -1336,7 +1343,7 @@ export class JobService {
         think: attempt.think,
         keep_alive: -1,
       };
-      await this.ensureJobModel();
+      await this.ensureJobModel(job.id);
       const startedAt = Date.now();
       let outcome: "ok" | "invalid" | "error" = "error";
       let detail: string | undefined;
@@ -1805,7 +1812,8 @@ export class JobService {
    * through the model manager (nothing is sent when it already is). A failed load throws, which ends the
    * step: the job becomes stuck with the FR3 failure text, and no task attempt is counted.
    */
-  private async ensureJobModel(): Promise<void> {
+  private async ensureJobModel(id: string): Promise<void> {
+    if (this.stopped(id)) throw new Error("The job was stopped.");
     const port = this.models.jobModel;
     if (!port) return;
     try {

@@ -236,6 +236,7 @@ export function buildJobRoutes(
       },
     },
     {
+      // FR6: if the job would start at once during a chat reply, the body needs { "note": ..., "confirm": true }.
       method: "POST",
       path: "/v1/jobs/{id}/send-back",
       handler: async (req, params) => {
@@ -245,17 +246,20 @@ export function buildJobRoutes(
         } catch {
           raw = undefined;
         }
-        const note = typeof raw === "object" && raw !== null ? (raw as { note?: unknown }).note : undefined;
+        const body = typeof raw === "object" && raw !== null ? (raw as { note?: unknown; confirm?: unknown }) : {};
         try {
-          const job = service.sendBack(params.id, note);
+          const job = service.sendBack(params.id, body.note, body.confirm);
           return job ? json(job) : notFound();
         } catch (error) {
+          if (error instanceof ReplyInProgressError) return confirmationRequired(error);
           if (error instanceof JobError) return fail(error.code, error.reason, error.code === "invalid_request" ? 400 : 409);
           throw error;
         }
       },
     },
     {
+      // { "confirm": true } confirms deleting the work. FR6: throwing away an interrupted or stopped job, when a
+      // queued job would then start at once during a chat reply, also needs { "confirm_reply": true } (409 confirmation_required).
       method: "POST",
       path: "/v1/jobs/{id}/throw-away",
       handler: async (req, params) => {
@@ -265,11 +269,12 @@ export function buildJobRoutes(
         } catch {
           raw = undefined;
         }
-        const confirm = typeof raw === "object" && raw !== null ? (raw as { confirm?: unknown }).confirm : undefined;
+        const body = typeof raw === "object" && raw !== null ? (raw as { confirm?: unknown; confirm_reply?: unknown }) : {};
         try {
-          const job = await service.throwAway(params.id, confirm);
+          const job = await service.throwAway(params.id, body.confirm, body.confirm_reply);
           return job ? json(job) : notFound();
         } catch (error) {
+          if (error instanceof ReplyInProgressError) return confirmationRequired(error);
           if (error instanceof JobError) return fail(error.code, error.reason, error.code === "wrong_state" ? 409 : 400);
           throw error;
         }
