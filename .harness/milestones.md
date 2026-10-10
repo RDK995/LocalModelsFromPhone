@@ -962,7 +962,7 @@ Cycle-1 review tier correction: the cycle-1 review ran at Top (opus, DIFFICULT_C
 
 ## M47 — Every job uses the one pinned job model, and a changed Ollama version is checked before jobs run
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -988,7 +988,22 @@ d81a386fef29e819f4ef5f3eba8c9a0e9692788d on m47-pinned-job-model
 
 ### Evidence
 
+Tasks (packets under `.harness/tasks/M47-T<n>.md`):
+
+```
+T1 — job model + num_ctx from Mac config      Mid, attempt 3, PASS (verifier PASS) — 0e1c90b
+T2 — Ollama version pin + 100-decision check  Top, attempt 4, PASS (verifier PASS) — 7b49610 — routed Top: DIFFICULT_CONCURRENCY (async gate in the scheduler start path)
+T3 — check holds Ollama; warms via manager    Mid, attempt 3, PASS (verifier PASS) — 06a2959
+```
+
+- **M47-AC1**: `server/src/http/jobsModelConfig.test.ts` (T1) — reader reasons name the path and key; configured model `test-job-model:1b` / `num_ctx` 8192 on every chat request (proposal, step definitions, plan, worker) with no option keys beyond `num_ctx`/`num_predict`; every warm-up load at the configured `num_ctx`; an invalid config gives 409 `job_model_config` on create and resume. `.harness/evidence/M47-T1-verifier.log`.
+- **M47-AC2**: `server/src/http/jobsOllamaVersion.test.ts` (T2, T3) — pinned 0.32.14: no decision request; 0.33.0 with 95 valid: exactly 100 decisions on the configured model and `num_ctx` before the job's first call, job starts; 94 valid: job `stuck` with the reason (both versions, "94 of 100"), a second job refused with no new check; version unreadable: refused; chat and model load refused `job_running` while the check runs; job model warmed before the first decision; a refused resume stays stopped. `server/src/ollama/client.test.ts` (`version()`). `.harness/evidence/M47-T2-verifier.log`, `.harness/evidence/M47-T3-verifier.log`.
+- **M47-AC3**: server 971/0 + tsc clean, mobile 850/0 + tsc clean (`.harness/evidence/M47-T3-verifier.log`); `PINNED_OLLAMA_VERSION = "0.32.14"` in `server/src/jobs/jobModel.ts`, asserted in `jobsOllamaVersion.test.ts`, matching `.harness/archive/M35.md` and line 3 of `reports/Ken Code timing study.md`.
+
 ### Validation
+
+- `cd server && bun test && bun run typecheck` — exit 0 at 06a2959 content (971 pass, 0 fail; tsc clean). `.harness/evidence/M47-T3-verifier.log`
+- `cd mobile && bun test && bun run typecheck` — exit 0 at 06a2959 content (850 pass, 0 fail; tsc clean). `.harness/evidence/M47-T3-verifier.log`
 
 ### Review
 
@@ -1000,6 +1015,11 @@ d81a386fef29e819f4ef5f3eba8c9a0e9692788d on m47-pinned-job-model
 
 - Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and current_milestone was null, so the new milestones run in order M34 ... M52. FR62 says the timing study comes first and nothing else in FR63-FR77 is built until the owner's (a)-(c) choices are recorded, so M34-M35 are the study and every later milestone is gated on M35. After the gate, ordered by integration risk: projects and both starter kits first (M36-M37; the Python toolchain is not installed and cucumber-js under Bun is unchecked), then the server job pipeline as a walking skeleton through the API with a scripted fake Ollama (questions/scenarios M38, red gate M39, tasks to ready for sign-off M40, sign-off and record M41), then deepening it (queue and restarts M42, worker guards M43, allow-list and packages M44, failing tasks M45, chat waits M46, pinned model M47), then the phone screens (M48-M50), then the live Mac run (M51) and the live iPhone proof (M52), which need everything before them.
 - Planning note: Shape/size check 2026-10-07 (generation): 3 criteria; real entry point the job HTTP routes. No operational-complexity signal. Changing `num_ctx` between calls reloads the model (Constraints), hence one model and one `num_ctx` per job.
+- Before M51 (live Mac run): create `~/.phone-models/job-model.json` on the Mac with `{"model": "qwen3.6:35b-a3b", "num_ctx": 32768}` (FR62(b)); without it the Mac entry refuses job creation and resume with 409 `job_model_config`. Not created by the harness (owner's machine config).
+- `createServer` without `jobs.jobModel` falls back to the `JOB_MODEL`/`JOB_NUM_CTX` constants (test seam); only the Mac entry (`server/src/index.ts`, `PHONE_MODELS_JOB_MODEL_FILE`) reads the file.
+- A failed version check marks the queued job `stuck` (existing state) with `stuck.reason` and a `start_refused` event; the verdict is cached per Ollama version until the server restarts. Phone screens (M49/M50) should show `start_refused` reasons.
+- `runQueue`'s `started` id names a job handed to the version gate, still `queued` until its verdict.
+- Warm-up failure reason during the check is not asserted by a test; `OllamaVersionGate.checking` is unused after T3. T1's worker did not observe its new tests red first.
 
 ## M48 — Ken Code lists the projects and creates a new one from a starter kit on the phone
 
