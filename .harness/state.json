@@ -21362,6 +21362,29 @@
           ],
           "status": "ACCEPTED",
           "notes": "JobCheckView.task is number | null (server CheckRecord.task null for final checks); RunQueueResponse type added"
+        },
+        {
+          "id": "M49-T2",
+          "title": "pure job-screen logic: rows, new job, job view, answers, scenarios, cancel, Run queue, poller",
+          "packet": ".harness/tasks/M49-T2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new pure module with several derivations and an injected-timer poller"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS mobile 932/0 exit 0, tsc exit 0, only the two new allowed files, tests not weakened",
+              "evidence": ".harness/evidence/M49-T2-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "notes": "submitAnswers takes pendingIndexes (server answer() requires all questions in one call); reject refuses a blank note (server invalid_note); canCancel by state only (server also refuses once a worktree exists; its 409 surfaces via describeError)"
         }
       ],
       "reviews": [],
@@ -21373,6 +21396,9 @@
       "plan": null,
       "planning_notes": [
         "Shape/size check 2026-10-07 (generation): 4 criteria; real entry point the app's screens. No operational-complexity signal. Live updates: the existing SSE client (C2) and resume patterns (M4b, M19f) are the precedent; reuse rather than add a new transport."
+      ],
+      "tasks_remaining": [
+        "M49-T3 (packet .harness/tasks/M49-T3.md, Mid sonnet ORDINARY_IMPLEMENTATION): jobs.tsx, job/[id].tsx, routes, Ken Code entry, look and structure tests"
       ]
     },
     "M50": {

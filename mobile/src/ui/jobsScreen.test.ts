@@ -1,0 +1,359 @@
+/**
+ * M49-T2: the Ken Code job screens' pure logic (FR65, FR66, FR74).
+ */
+
+import { describe, it, expect } from "bun:test";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import type { JobState, JobView, Project } from "@shared/api";
+import { ServerError } from "@/api/client";
+import {
+  describeError,
+  JOB_PROJECT_REFUSED_MESSAGE,
+  JOB_UNKNOWN_PROJECT_MESSAGE,
+} from "@/api/errorMessages";
+import {
+  answerFromTap,
+  answerFromText,
+  approve,
+  cancel,
+  canCancel,
+  createJobPoller,
+  JOB_STATE_LABELS,
+  pendingProposal,
+  pendingQuestions,
+  readyProjectChoices,
+  reject,
+  runQueue,
+  showRunQueue,
+  STAGE_LABELS,
+  submitAnswers,
+  submitNewJob,
+  toJobRows,
+  toJobView,
+} from "./jobsScreen";
+
+const ALL_STATES: JobState[] = [
+  "clarifying", "waiting_for_you", "queued", "running", "stuck", "ready_for_sign_off",
+  "approved", "stopped", "interrupted", "not_agreed", "thrown_away",
+];
+
+const job = (over: Partial<JobView> = {}): JobView => ({
+  id: "j1",
+  project: "demo",
+  request: "add a footer",
+  state: "running",
+  waiting_for: null,
+  created_at: "2026-01-01T00:00:00.000Z",
+  updated_at: "2026-01-01T00:10:00.000Z",
+  questions: [],
+  answers: [],
+  proposals: [],
+  plan: null,
+  queued_at: null,
+  stage: null,
+  current_task: null,
+  checks: [],
+  ...over,
+});
+
+const check = (name: string, exit_status: number, task: number | null = 0) => ({
+  at: "2026-01-01T00:01:00.000Z", task, check: name, command: "x", exit_status, output: "",
+});
+
+describe("labels and rows", () => {
+  it("has a non-empty label for every state", () => {
+    for (const s of ALL_STATES) expect(JOB_STATE_LABELS[s].length).toBeGreaterThan(0);
+    expect(JOB_STATE_LABELS.waiting_for_you).toBe("Waiting for you");
+    expect(JOB_STATE_LABELS.ready_for_sign_off).toBe("Ready for sign-off");
+    expect(JOB_STATE_LABELS.thrown_away).toBe("Thrown away");
+  });
+
+  it("toJobRows keeps server order with one state label each", () => {
+    const rows = toJobRows([job({ id: "b", state: "queued" }), job({ id: "a", state: "approved" })]);
+    expect(rows).toEqual([
+      { id: "b", project: "demo", request: "add a footer", stateLabel: JOB_STATE_LABELS.queued },
+      { id: "a", project: "demo", request: "add a footer", stateLabel: JOB_STATE_LABELS.approved },
+    ]);
+  });
+
+  it("stage labels", () => {
+    for (const s of ["checking", "planning", "working", "tasks_checked", "final_checks"]) {
+      expect(STAGE_LABELS[s]).toBeTruthy();
+    }
+  });
+});
+
+describe("new job", () => {
+  const ready = (name: string): Project => ({ name, folder: "/p", language: "python", state: "ready" });
+  const refused: Project = { name: "bad", folder: "/b", language: "python", state: "refused", reason: "folder_missing", message: "x" };
+
+  it("readyProjectChoices drops refused projects", () => {
+    expect(readyProjectChoices([ready("a"), refused, ready("b")])).toEqual(["a", "b"]);
+  });
+
+  it("refuses no project or blank request without calling the client", async () => {
+    let calls = 0;
+    const client = { createJob: async () => { calls++; return job(); } };
+    const a = await submitNewJob(client, null, "do it");
+    const b = await submitNewJob(client, "demo", "   ");
+    expect(a.ok).toBe(false);
+    expect(b.ok).toBe(false);
+    if (!a.ok) expect(a.message.length).toBeGreaterThan(0);
+    expect(calls).toBe(0);
+  });
+
+  it("creates with the trimmed request", async () => {
+    const seen: unknown[][] = [];
+    const created = job();
+    const client = { createJob: async (...a: unknown[]) => { seen.push(a); return created; } };
+    const r = await submitNewJob(client, "demo", "  add a footer  ");
+    expect(r).toEqual({ ok: true, job: created });
+    expect(seen).toEqual([["demo", "add a footer"]]);
+  });
+
+  it("maps server refusals to plain sentences", async () => {
+    const mk = (code: string) => ({ createJob: async () => { throw new ServerError(code); } });
+    const a = await submitNewJob(mk("project_refused"), "demo", "x");
+    const b = await submitNewJob(mk("unknown_project"), "demo", "x");
+    expect(a).toEqual({ ok: false, message: JOB_PROJECT_REFUSED_MESSAGE });
+    expect(b).toEqual({ ok: false, message: JOB_UNKNOWN_PROJECT_MESSAGE });
+    expect(a.ok === false && a.message).toBe(describeError(new ServerError("project_refused")));
+  });
+});
+
+describe("toJobView", () => {
+  const now = new Date("2026-01-01T00:03:05.000Z");
+
+  it("task line, null before a plan", () => {
+    const planned = job({ plan: { at: "x", tasks: [1, 2, 3, 4] }, current_task: 1 });
+    expect(toJobView(planned, now).taskLine).toBe("task 2 of 4");
+    expect(toJobView(job(), now).taskLine).toBeNull();
+    expect(toJobView(job({ plan: { at: "x", tasks: [1] }, current_task: null }), now).taskLine).toBeNull();
+  });
+
+  it("stage label", () => {
+    expect(toJobView(job({ stage: "working" }), now).stageLabel).toBe(STAGE_LABELS.working);
+    expect(toJobView(job({ stage: "odd" }), now).stageLabel).toBe("odd");
+    expect(toJobView(job(), now).stageLabel).toBeNull();
+  });
+
+  it("last check passed and failed", () => {
+    const v = toJobView(job({ checks: [check("lint", 1), check("unit_tests", 0)] }), now);
+    expect(v.lastCheck).toEqual({ name: "unit tests", passed: true, line: "unit tests passed" });
+    const f = toJobView(job({ checks: [check("unit_tests", 0), check("lint", 2)] }), now);
+    expect(f.lastCheck).toEqual({ name: "lint", passed: false, line: "lint failed" });
+    expect(toJobView(job({ checks: [check("package_install", 0, null)] }), now).lastCheck?.name).toBe("package install");
+    expect(toJobView(job(), now).lastCheck).toBeNull();
+  });
+
+  it("elapsed uses now while going and updated_at otherwise", () => {
+    expect(toJobView(job({ state: "running" }), now).elapsed).toBe("3m 05s");
+    expect(toJobView(job({ state: "approved" }), now).elapsed).toBe("10m 00s");
+    expect(toJobView(job({ state: "queued" }), new Date("2026-01-01T00:00:45.000Z")).elapsed).toBe("45s");
+    expect(toJobView(job({ state: "running" }), new Date("2026-01-01T01:02:30.000Z")).elapsed).toBe("1h 02m");
+  });
+});
+
+describe("questions", () => {
+  const questions = [
+    { text: "Q0", options: [{ label: "a", suggested: false }, { label: "b", suggested: true }] },
+    { text: "Q1", options: [{ label: "c", suggested: true }, { label: "d", suggested: false }] },
+  ];
+
+  it("pendingQuestions marks suggested and omits answered", () => {
+    const j = job({ state: "waiting_for_you", waiting_for: "answers", questions });
+    const p = pendingQuestions(j);
+    expect(p.length).toBe(2);
+    expect(p[0]).toEqual({
+      index: 0, text: "Q0",
+      options: [{ index: 0, label: "a", suggested: false }, { index: 1, label: "b", suggested: true }],
+    });
+    const some = pendingQuestions({ ...j, answers: [{ question: 0, option: 1, at: "x" }] });
+    expect(some.map((q) => q.index)).toEqual([1]);
+    expect(pendingQuestions(job({ questions }))).toEqual([]);
+  });
+
+  it("answer shapes", () => {
+    expect(answerFromTap(1, 2)).toEqual({ question: 1, option: 2 });
+    expect(answerFromText(0, "  hi ")).toEqual({ question: 0, text: "hi" });
+    expect(answerFromText(0, "   ")).toBeNull();
+  });
+
+  it("submitAnswers sends exactly those answers, once all pending are answered", async () => {
+    const seen: unknown[][] = [];
+    const client = { answerJob: async (...a: unknown[]) => { seen.push(a); return job(); } };
+    const answers = [answerFromTap(0, 1), answerFromText(1, "x")!];
+    const short = await submitAnswers(client, "j1", [answers[0]], [0, 1]);
+    expect(short.ok).toBe(false);
+    expect(seen.length).toBe(0);
+    const r = await submitAnswers(client, "j1", answers, [0, 1]);
+    expect(r.ok).toBe(true);
+    expect(seen).toEqual([["j1", answers]]);
+  });
+
+  it("submitAnswers maps errors", async () => {
+    const client = { answerJob: async () => { throw new ServerError("invalid_answers"); } };
+    const r = await submitAnswers(client, "j1", [answerFromTap(0, 0)], [0]);
+    expect(r).toEqual({ ok: false, message: describeError(new ServerError("invalid_answers")) });
+  });
+});
+
+describe("scenario approval", () => {
+  const proposal = (n: number, decision: JobView["proposals"][number]["decision"]) => ({
+    n, at: "x", feature: "f", decision,
+    plain_text: { text: "t", steps: [{ keyword: "Given", text: "a page", new: false }, { keyword: "Then", text: "a footer", new: true }] },
+  });
+
+  it("pendingProposal lines with new labels", () => {
+    const j = job({
+      state: "waiting_for_you", waiting_for: "approval",
+      proposals: [proposal(1, { kind: "rejected", at: "x", note: "n" }), proposal(2, null)],
+    });
+    expect(pendingProposal(j)).toEqual({
+      n: 2,
+      lines: [
+        { text: "Given a page", isNew: false, label: "" },
+        { text: "Then a footer", isNew: true, label: "new" },
+      ],
+    });
+    expect(pendingProposal(job({ proposals: [proposal(1, null)] }))).toBeNull();
+  });
+
+  it("approve and reject call the client; reject needs a note", async () => {
+    const calls: unknown[][] = [];
+    const client = {
+      approveJob: async (...a: unknown[]) => { calls.push(["approve", ...a]); return job(); },
+      rejectJob: async (...a: unknown[]) => { calls.push(["reject", ...a]); return job(); },
+    };
+    expect((await approve(client, "j1")).ok).toBe(true);
+    const blank = await reject(client, "j1", "   ");
+    expect(blank.ok).toBe(false);
+    expect(calls).toEqual([["approve", "j1"]]);
+    expect((await reject(client, "j1", " change it ")).ok).toBe(true);
+    expect(calls[1]).toEqual(["reject", "j1", "change it"]);
+  });
+});
+
+describe("cancel and run queue", () => {
+  it("canCancel", () => {
+    expect(canCancel(job({ state: "queued" }))).toBe(true);
+    expect(canCancel(job({ state: "clarifying" }))).toBe(true);
+    expect(canCancel(job({ state: "waiting_for_you" }))).toBe(true);
+    expect(canCancel(job({ state: "running" }))).toBe(false);
+    expect(canCancel(job({ state: "approved" }))).toBe(false);
+  });
+
+  it("cancel and runQueue call the client", async () => {
+    const calls: unknown[][] = [];
+    const c = { cancelJob: async (...a: unknown[]) => { calls.push(["cancel", ...a]); return job(); } };
+    expect((await cancel(c, "j1")).ok).toBe(true);
+    const q = { runQueue: async () => { calls.push(["run"]); return { queue_mode: "run_on_my_word" as const, started: "j1", queued: [] }; } };
+    const r = await runQueue(q);
+    expect(r.ok).toBe(true);
+    expect(calls).toEqual([["cancel", "j1"], ["run"]]);
+    const bad = await cancel({ cancelJob: async () => { throw new ServerError("wrong_state"); } }, "j1");
+    expect(bad.ok).toBe(false);
+  });
+
+  it("showRunQueue", () => {
+    expect(showRunQueue("run_on_my_word")).toBe(true);
+    expect(showRunQueue("start_at_once")).toBe(false);
+  });
+});
+
+describe("createJobPoller", () => {
+  function fakeTimers() {
+    const pending = new Map<number, { fn: () => void; ms: number }>();
+    let id = 0;
+    return {
+      pending,
+      timers: {
+        setTimeout: ((fn: () => void, ms: number) => { pending.set(++id, { fn, ms }); return id; }) as unknown as typeof setTimeout,
+        clearTimeout: ((h: number) => { pending.delete(h); }) as unknown as typeof clearTimeout,
+      },
+      fire() { const [k, t] = [...pending.entries()][0]; pending.delete(k); t.fn(); },
+    };
+  }
+  const flush = () => new Promise((r) => setTimeout(r, 0));
+
+  it("loads at once, then after the interval, delivering changes", async () => {
+    const ft = fakeTimers();
+    let n = 0;
+    const got: unknown[] = [];
+    const p = createJobPoller({
+      load: async () => ++n,
+      onUpdate: (r) => got.push(r),
+      intervalMs: 2000,
+      timers: ft.timers,
+    });
+    p.start();
+    await flush();
+    expect(n).toBe(1);
+    expect([...ft.pending.values()].map((t) => t.ms)).toEqual([2000]);
+    expect(n).toBe(1);
+    ft.fire();
+    await flush();
+    expect(n).toBe(2);
+    expect(got).toEqual([{ ok: true, value: 1 }, { ok: true, value: 2 }]);
+  });
+
+  it("does not schedule while a load is in flight; stop drops a late result", async () => {
+    const ft = fakeTimers();
+    let release!: (v: number) => void;
+    const got: unknown[] = [];
+    let loads = 0;
+    const p = createJobPoller({
+      load: () => { loads++; return new Promise<number>((r) => { release = r; }); },
+      onUpdate: (r) => got.push(r),
+      timers: ft.timers,
+    });
+    p.start();
+    expect(loads).toBe(1);
+    expect(ft.pending.size).toBe(0);
+    p.stop();
+    release(7);
+    await flush();
+    expect(got).toEqual([]);
+    expect(ft.pending.size).toBe(0);
+    expect(loads).toBe(1);
+  });
+
+  it("stop cancels the pending timer", async () => {
+    const ft = fakeTimers();
+    let loads = 0;
+    const p = createJobPoller({ load: async () => ++loads, onUpdate: () => {}, timers: ft.timers });
+    p.start();
+    await flush();
+    expect(ft.pending.size).toBe(1);
+    p.stop();
+    expect(ft.pending.size).toBe(0);
+    expect(loads).toBe(1);
+  });
+
+  it("a failure is delivered and polling continues", async () => {
+    const ft = fakeTimers();
+    let n = 0;
+    const got: unknown[] = [];
+    const p = createJobPoller({
+      load: async () => { if (++n === 1) throw new ServerError("job_not_found"); return n; },
+      onUpdate: (r) => got.push(r),
+      timers: ft.timers,
+    });
+    p.start();
+    await flush();
+    expect(got[0]).toEqual({ ok: false, message: describeError(new ServerError("job_not_found")) });
+    expect(ft.pending.size).toBe(1);
+    ft.fire();
+    await flush();
+    expect(got[1]).toEqual({ ok: true, value: 2 });
+  });
+});
+
+describe("source", () => {
+  it("imports neither the store nor react-native", () => {
+    const src = readFileSync(join(import.meta.dir, "jobsScreen.ts"), "utf8");
+    expect(src).not.toMatch(/from\s+["'][^"']*store/);
+    expect(src).not.toMatch(/react-native/);
+  });
+});

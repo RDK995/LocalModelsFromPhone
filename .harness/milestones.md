@@ -988,6 +988,8 @@ beddbfe07afcab7e8f93034e97d4247bb2c2327c on m49-ken-code-job-screens
 ### Evidence
 
 - T1 — job wire contract (shared job types, `queue_mode` on GET /v1/jobs, eight phone client job calls, job error sentences): Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3, PASS; verifier re-ran `cd server && bun test src/http && bun run typecheck` (410 pass, exit 0) and `cd mobile && bun test && bun run typecheck` (907 pass, exit 0); `.harness/evidence/M49-T1-verifier.log`. Tests: server/src/http/jobsQueueMode.test.ts, mobile/src/api/client.test.ts, mobile/src/api/errorMessages.test.ts.
+- T2 — pure job-screen logic (`mobile/src/ui/jobsScreen.ts`: rows, new job, job view with "task n of m"/last check/elapsed, questions with suggested marked, scenarios with "new" steps, approve/reject with note, cancel, Run queue, server-only poller): Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3, PASS; verifier re-ran `cd mobile && bun test && bun run typecheck` (932 pass, exit 0); `.harness/evidence/M49-T2-verifier.log`. Tests: mobile/src/ui/jobsScreen.test.ts.
+- Remaining (handoff 2026-10-10): T3 screens, packet `.harness/tasks/M49-T3.md` (Mid, sonnet, ORDINARY_IMPLEMENTATION), not yet dispatched.
 
 ### Validation
 
