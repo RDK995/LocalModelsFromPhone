@@ -107,6 +107,8 @@ export interface TaskLimits {
   installRunner?: InstallRunner;
   /** FR70: time limit for an allowed install; defaults to INSTALL_TIMEOUT_MS. */
   installTimeoutMs?: number;
+  /** FR72: removes a thrown-away job's worktree; defaults to removeJobWorktree (tests wrap it to hold a throw-away there). */
+  worktreeRemover?: (projectFolder: string, worktreePath: string) => Promise<void>;
 }
 
 export type ProjectResolver = (name: string) => { folder: string; language: string; commands?: ProjectCommands } | null;
@@ -152,6 +154,16 @@ export class JobService {
   private readonly scheduler: JobScheduler;
   /** Jobs a resume or throw-away is changing right now (their git work is awaited); a second such call is refused. */
   private readonly changing = new Set<string>();
+  /**
+   * FR73 / FR6: jobs a resume or throw-away is about to start, or release into a queued job's start. While any is
+   * here `isRunning()` is true, so no chat reply can start in the wait for a stopped step and then be cut unconfirmed.
+   */
+  private readonly starting = new Set<string>();
+  /**
+   * FR6: holding jobs whose throw-away has made its last FR6 decision and is deleting their work; kick() follows. A job
+   * approved, sent back or run meanwhile would start then, so those actions check FR6 as if these jobs had released the queue.
+   */
+  private readonly releasing = new Set<string>();
   /**
    * FR70: task loops paused on a package request, by job id. The answer mutates this very Job object (the
    * one the loop holds and saves), never a freshly loaded copy, then resolves the loop's wait.
@@ -278,9 +290,12 @@ export class JobService {
     return this.store.list();
   }
 
-  /** FR73: true iff some job's state is "running" (synchronous; chat and model load/unload are refused meanwhile). */
+  /**
+   * FR73: true iff some job's state is "running", or a resume or throw-away is about to start one (synchronous;
+   * chat and model load/unload are refused meanwhile).
+   */
   isRunning(): boolean {
-    return this.store.list().some((job) => job.state === "running");
+    return this.starting.size > 0 || this.store.list().some((job) => job.state === "running");
   }
 
   /** @throws {JobError} wrong_state (409) or invalid_answers (400); null when there is no such job */
@@ -354,7 +369,7 @@ export class JobService {
       throw new JobError("send_back_limit", `This job has already been sent back ${MAX_SEND_BACKS} times.`);
     }
     // FR6: the send-back queues the job and may start it at once.
-    if (this.scheduler.wouldStartAdded()) this.confirmPastReply(confirm);
+    if (this.scheduler.wouldStartAdded(this.releasing)) this.confirmPastReply(confirm);
     const at = now();
     if (job.plan) job.earlier_plans.push(job.plan);
     job.decisions.push({ kind: "send_back", at, note: note.trim() });
@@ -423,12 +438,23 @@ export class JobService {
     }
     if (holding && this.scheduler.wouldStartAfterRelease(job.id)) this.confirmPastReply(confirmReply);
     this.claim(job);
+    // FR6: a queued job will start when this one is released; from now on no chat reply may start.
+    if (holding && this.scheduler.wouldStartAfterRelease(job.id)) this.starting.add(job.id);
     try {
       // FR73: a stopped job's aborted step and worktree reset finish first.
       if (job.state === "stopped") await this.idle(job.id);
+      if (holding) {
+        // FR6: decided again after the wait, before anything is deleted: a job approved meanwhile queues behind
+        // this one without a check, and a reply may have started while nothing was set to start.
+        if (this.scheduler.wouldStartAfterRelease(job.id)) this.confirmPastReply(confirmReply);
+        // From here to kick() the release is decided: no reply may start (refused for the deletion only, not the
+        // wait above), and a job approved, sent back or run meanwhile needs FR6's confirmation as it will start then.
+        this.starting.add(job.id);
+        this.releasing.add(job.id);
+      }
       const project = this.resolveProject(job.project);
       if (project && job.worktree) {
-        await removeJobWorktree(project.folder, job.worktree.path);
+        await (this.limits.worktreeRemover ?? removeJobWorktree)(project.folder, job.worktree.path);
         await deleteJobBranch(project.folder, job.id, job.worktree.branch);
       }
       const at = now();
@@ -443,11 +469,13 @@ export class JobService {
         detail: job.worktree ? `worktree and branch ${job.worktree.branch} deleted` : "it had no worktree or branch yet",
       });
       this.save(job);
+      // FR75 / FR73: an interrupted or stopped job held the queue; now it proceeds per its mode.
+      if (holding) this.scheduler.kick();
     } finally {
       this.changing.delete(job.id);
+      this.starting.delete(job.id);
+      this.releasing.delete(job.id);
     }
-    // FR75 / FR73: an interrupted or stopped job held the queue; now it proceeds per its mode.
-    if (holding) this.scheduler.kick();
     return job;
   }
 
@@ -465,6 +493,8 @@ export class JobService {
     }
     this.confirmPastReply(confirm);
     this.claim(job);
+    // FR6: the job starts at the end of this call; from now on no chat reply may start (cleared once it is "running").
+    this.starting.add(job.id);
     try {
       // FR73: a stopped job's aborted step and worktree reset finish first.
       if (job.state === "stopped") await this.idle(job.id);
@@ -475,6 +505,7 @@ export class JobService {
       this.startJob(job, true);
     } finally {
       this.changing.delete(job.id);
+      this.starting.delete(job.id);
     }
     return this.store.load(id);
   }
@@ -609,7 +640,7 @@ export class JobService {
     const job = this.store.load(id);
     if (!job) return null;
     const latest = this.awaitingApproval(job);
-    if (this.scheduler.wouldStartAdded()) this.confirmPastReply(confirm);
+    if (this.scheduler.wouldStartAdded(this.releasing)) this.confirmPastReply(confirm);
     const at = now();
     latest.decision = { kind: "approved", at };
     job.approved_scenarios = { proposal: latest.proposal, feature: latest.feature, plain_text: latest.plain_text };
@@ -649,7 +680,7 @@ export class JobService {
 
   /** "Run queue" (FR62(a)): the started job's id (null if one is already running or none is queued) and the ids still queued. */
   runQueue(confirm?: unknown): { started: string | null; queued: string[] } {
-    if (this.scheduler.wouldStartOnRun()) this.confirmPastReply(confirm);
+    if (this.scheduler.wouldStartOnRun(this.releasing)) this.confirmPastReply(confirm);
     const started = this.scheduler.runQueue();
     return { started, queued: this.scheduler.queued().map((j) => j.id) };
   }

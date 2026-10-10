@@ -9,6 +9,7 @@ import { OllamaError } from "../ollama/client";
 import { GenerationManager } from "../generations/manager";
 import { ModelManager } from "../models/manager";
 import { JobService } from "../jobs/jobs";
+import { removeJobWorktree } from "../jobs/worktree";
 
 /**
  * FR73 / FR3 / FR6 / M46-AC3: before a running job's model call the job model is made the resident model
@@ -78,6 +79,31 @@ afterAll(() => {
   console.log = realLog;
 });
 
+/**
+ * When set, the job's package install (a command its step runs, which Stop does not end) waits until
+ * `release` is called: a stopped job's step stays held inside it.
+ */
+type InstallHold = { arrived: boolean; promise: Promise<void>; release: () => void };
+let installHold: InstallHold | null = null;
+const holdInstalls = (): InstallHold => {
+  let release!: () => void;
+  const promise = new Promise<void>((r) => (release = r));
+  const hold: InstallHold = { arrived: false, promise, release };
+  installHold = hold;
+  return hold;
+};
+afterAll(() => installHold?.release());
+/** When set, a throw-away's worktree removal (real git, run after the step has settled) waits until `release` is called. */
+let removalHold: InstallHold | null = null;
+const holdRemovals = (): InstallHold => {
+  let release!: () => void;
+  const promise = new Promise<void>((r) => (release = r));
+  const hold: InstallHold = { arrived: false, promise, release };
+  removalHold = hold;
+  return hold;
+};
+afterAll(() => removalHold?.release());
+
 const configFile = join(base, "projects.json");
 const jobsDir = join(base, "jobs");
 setValidToken("t");
@@ -93,7 +119,26 @@ const server = createServer({
     jobsDir,
     worktreesDir: join(base, "wt"),
     loadJobModel: true,
-    taskLimits: { taskAttemptCap: 1, taskTurnCap: 2, installRunner: async () => ({ exit_status: 0, output: "installed", timed_out: false }) },
+    taskLimits: {
+      taskAttemptCap: 1,
+      taskTurnCap: 2,
+      installRunner: async () => {
+        const hold = installHold;
+        if (hold) {
+          hold.arrived = true;
+          await hold.promise;
+        }
+        return { exit_status: 0, output: "installed", timed_out: false };
+      },
+      worktreeRemover: async (projectFolder: string, worktreePath: string) => {
+        const hold = removalHold;
+        if (hold) {
+          hold.arrived = true;
+          await hold.promise;
+        }
+        await removeJobWorktree(projectFolder, worktreePath);
+      },
+    },
   },
 });
 afterAll(() => server.stop(true));
@@ -415,4 +460,165 @@ describe("a stopped job never loads the job model (M46 cycle 1)", () => {
     await expect((service as any).ensureJobModel("job-1")).rejects.toThrow("The job was stopped.");
     expect(loads).toEqual([JOB_MODEL]);
   });
+});
+
+/**
+ * A job stopped while its step is held inside its package install (Stop does not end a command the step
+ * runs), so a resume or throw-away waits for that step. Returns the job id and the hold.
+ */
+async function stoppedInInstall(): Promise<{ id: string; hold: InstallHold }> {
+  const id = await awaitingApproval();
+  replies.push(goodSteps, goodPlan, addPackage);
+  expect((await post(`/v1/jobs/${id}/approve`)).status).toBe(200);
+  await waitUntil(id, (j) => j.state === "waiting_for_you" && j.waiting_for === "package", "waiting for a package answer");
+  const hold = holdInstalls();
+  expect((await post(`/v1/jobs/${id}/package/allow`)).status).toBe(200);
+  const deadline = Date.now() + 10000;
+  while (!hold.arrived) {
+    if (Date.now() > deadline) throw new Error("the install never started");
+    await Bun.sleep(20);
+  }
+  expect((await post(`/v1/jobs/${id}/stop`)).status).toBe(200);
+  expect(((await (await get(`/v1/jobs/${id}`)).json()) as any).state).toBe("stopped");
+  return { id, hold };
+}
+/**
+ * A second `action` on the job is refused as already in hand: the first (sent just before) has claimed it and
+ * is waiting. The pause lets the first request reach the server; if it had not, this probe would act instead and the test fails loudly.
+ */
+async function claimed(id: string, action: "resume" | "throw-away"): Promise<void> {
+  await Bun.sleep(200);
+  const res = await post(`/v1/jobs/${id}/${action}`, { confirm: true });
+  expect(res.status).toBe(409);
+  const body = (await res.json()) as any;
+  expect(body.error).toBe("wrong_state");
+  expect(body.message).toContain("already being resumed or thrown away");
+}
+const JOB_RUNNING = "A coding job is running — wait for it or stop it";
+async function expectJobRunning(res: Response) {
+  expect(res.status).toBe(409);
+  const body = (await res.json()) as any;
+  expect(body.error).toBe("job_running");
+  expect(body.message).toBe(JOB_RUNNING);
+}
+const modelOps = (list: Call[]) => list.filter((c) => c.op !== "reply");
+/** Runs git in `cwd`, returning its trimmed output. */
+const git = (cwd: string, ...args: string[]) => Bun.spawnSync(["git", ...args], { cwd, stdout: "pipe", stderr: "pipe" }).stdout.toString().trim();
+
+describe("no reply is cut without FR6 while a resume or throw-away waits for a stopped step (M46 cycle 2)", () => {
+  it("(i) resume waiting for a stopped step held in a check: chat and model load/unload are refused until the job runs; it loads the job model first", async () => {
+    const { id, hold } = await stoppedInInstall();
+    // The job is stopped, not running: the owner may load a model and chat.
+    await ownerLoads(OTHER);
+    const before = await replyInProgress(OTHER);
+    before.ended.catch(() => {});
+    const state = (await (await get("/v1/state")).json()) as any;
+    expect((await post(`/v1/generations/${state.generation.id}/cancel`)).status).toBe(200);
+    await before.ended;
+
+    const mark = calls.length;
+    replies.length = 0;
+    const resuming = post(`/v1/jobs/${id}/resume`);
+    resuming.catch(() => {});
+    await claimed(id, "resume");
+    expect(((await (await get(`/v1/jobs/${id}`)).json()) as any).state).toBe("stopped");
+    await expectJobRunning(await post("/v1/chat", { model: OTHER, messages: [{ role: "user", content: "hi" }] }));
+    await expectJobRunning(await post("/v1/models/unload", { confirm: true }));
+    await expectJobRunning(await post("/v1/models/load", { name: JOB_MODEL, confirm: true }));
+    expect(since(mark)).toEqual([]);
+
+    hold.release();
+    installHold = null;
+    const res = await resuming;
+    expect(res.status).toBe(200);
+    expect(((await res.json()) as any).state).toBe("running");
+    const job = await notRunning(id);
+    expect(job.decisions.map((d: any) => d.kind)).toContain("resume");
+    const after = since(mark);
+    expect(after.filter((c) => c.op === "reply")).toEqual([]);
+    expect(modelOps(after).slice(0, 3)).toEqual([{ op: "unload", name: OTHER }, loadOfJobModel, { op: "job_chat", model: JOB_MODEL }]);
+  }, 240000);
+
+  it("(j) throw-away waiting for a stopped step, nothing queued at first: a reply and an approval meanwhile make it need confirm_reply after the wait", async () => {
+    const { id, hold } = await stoppedInInstall();
+    const held = (await (await get(`/v1/jobs/${id}`)).json()) as any;
+    expect(held.worktree).not.toBeNull();
+    const branchKept = () => git(held.worktree.path, "branch", "--list", held.worktree.branch) !== "";
+    const queuedId = await awaitingApproval();
+    await ownerLoads(OTHER);
+
+    const throwing = post(`/v1/jobs/${id}/throw-away`, { confirm: true });
+    throwing.catch(() => {});
+    await claimed(id, "throw-away");
+    // Nothing was queued when it was claimed, so chat is allowed; then a job is approved behind the held one.
+    const reply = await replyInProgress(OTHER);
+    reply.ended.catch(() => {});
+    expect((await post(`/v1/jobs/${queuedId}/approve`)).status).toBe(200);
+    expect(((await (await get(`/v1/jobs/${queuedId}`)).json()) as any).state).toBe("queued");
+    const mark = calls.length;
+
+    hold.release();
+    installHold = null;
+    await expectConfirmationRequired(await throwing);
+    const still = (await (await get(`/v1/jobs/${id}`)).json()) as any;
+    expect(still.state).toBe("stopped");
+    expect(existsSync(held.worktree.path)).toBe(true);
+    expect(branchKept()).toBe(true);
+    expect(((await (await get(`/v1/jobs/${queuedId}`)).json()) as any).state).toBe("queued");
+    expect(((await (await get("/v1/state")).json()) as any).generation).not.toBeNull();
+    expect(modelOps(since(mark))).toEqual([]);
+
+    replies.length = 0;
+    const res = await post(`/v1/jobs/${id}/throw-away`, { confirm: true, confirm_reply: true });
+    expect(res.status).toBe(200);
+    expect(((await res.json()) as any).state).toBe("thrown_away");
+    expect(existsSync(held.worktree.path)).toBe(false);
+    await reply.ended;
+    await notRunning(queuedId);
+    expect(modelOps(since(mark)).slice(0, 3)).toEqual([{ op: "unload", name: OTHER }, loadOfJobModel, { op: "job_chat", model: JOB_MODEL }]);
+    expect(((await (await get("/v1/state")).json()) as any).generation).toBeNull();
+  }, 240000);
+
+  it("(k) a job approved while a throw-away deletes the worktree, during a reply begun before it, needs confirm: the reply is never cut unconfirmed", async () => {
+    const { id, hold } = await stoppedInInstall();
+    const held = (await (await get(`/v1/jobs/${id}`)).json()) as any;
+    const queuedId = await awaitingApproval();
+    await ownerLoads(OTHER);
+    // The reply begins before the throw-away; nothing is queued, so the throw-away needs no confirm_reply.
+    const reply = await replyInProgress(OTHER);
+    reply.ended.catch(() => {});
+    const removal = holdRemovals();
+    const throwing = post(`/v1/jobs/${id}/throw-away`, { confirm: true });
+    throwing.catch(() => {});
+    hold.release();
+    installHold = null;
+    const deadline = Date.now() + 120000;
+    while (!removal.arrived) {
+      if (Date.now() > deadline) throw new Error("the throw-away never reached the worktree removal");
+      await Bun.sleep(20);
+    }
+    const mark = calls.length;
+
+    // Past the throw-away's last FR6 decision, the approved job would start the moment the worktree is gone.
+    await expectConfirmationRequired(await post(`/v1/jobs/${queuedId}/approve`));
+    const waiting = (await (await get(`/v1/jobs/${queuedId}`)).json()) as any;
+    expect(waiting.state).toBe("waiting_for_you");
+    expect(waiting.waiting_for).toBe("approval");
+
+    removal.release();
+    removalHold = null;
+    const res = await throwing;
+    expect(res.status).toBe(200);
+    expect(((await res.json()) as any).state).toBe("thrown_away");
+    expect(existsSync(held.worktree.path)).toBe(false);
+    expect(((await (await get("/v1/state")).json()) as any).generation).not.toBeNull();
+    expect(modelOps(since(mark))).toEqual([]);
+
+    replies.length = 0;
+    expect((await post(`/v1/jobs/${queuedId}/approve`, { confirm: true })).status).toBe(200);
+    await reply.ended;
+    await notRunning(queuedId);
+    expect(modelOps(since(mark)).slice(0, 3)).toEqual([{ op: "unload", name: OTHER }, loadOfJobModel, { op: "job_chat", model: JOB_MODEL }]);
+    expect(((await (await get("/v1/state")).json()) as any).generation).toBeNull();
+  }, 240000);
 });

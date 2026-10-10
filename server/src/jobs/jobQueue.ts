@@ -57,16 +57,19 @@ export class JobScheduler {
       .sort((x, y) => ((x.queued_at ?? "") < (y.queued_at ?? "") ? -1 : (x.queued_at ?? "") > (y.queued_at ?? "") ? 1 : 0));
   }
 
-  /** FR6: whether a job added now (approved) would start at once: nothing holds the queue, none is queued, and the mode allows. */
-  wouldStartAdded(): boolean {
+  /**
+   * FR6: whether a job added now (approved) would start at once: nothing holds the queue, none is queued, and the mode
+   * allows. Jobs in `released` (a throw-away past its last check, about to release the queue) are taken as not holding.
+   */
+  wouldStartAdded(released: ReadonlySet<string> = new Set()): boolean {
     const jobs = this.store.list();
-    return !jobs.some(holdsQueue) && this.queued(jobs).length === 0 && (this.mode === "start_at_once" || this.runRequested);
+    return !jobs.some((j) => !released.has(j.id) && holdsQueue(j)) && this.queued(jobs).length === 0 && (this.mode === "start_at_once" || this.runRequested);
   }
 
-  /** FR6: whether "Run queue" now would start a job: nothing holds the queue and one is queued. */
-  wouldStartOnRun(): boolean {
+  /** FR6: whether "Run queue" now would start a job: nothing holds the queue (jobs in `released` aside) and one is queued. */
+  wouldStartOnRun(released: ReadonlySet<string> = new Set()): boolean {
     const jobs = this.store.list();
-    return !jobs.some(holdsQueue) && this.queued(jobs).length > 0;
+    return !jobs.some((j) => !released.has(j.id) && holdsQueue(j)) && this.queued(jobs).length > 0;
   }
 
   /**
