@@ -35,7 +35,7 @@ function code(file: string): string {
 
 const NAMED_COLOURS = [
   "white", "black", "red", "green", "blue", "gray", "grey", "yellow",
-  "orange", "purple", "pink", "brown", "cyan", "magenta",
+  "orange", "purple", "pink", "brown", "cyan", "magenta", "transparent",
 ];
 
 describe("screens take colours and font from the look (M27c-AC2)", () => {

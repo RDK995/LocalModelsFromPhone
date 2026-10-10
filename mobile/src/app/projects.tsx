@@ -153,7 +153,7 @@ export default function ProjectsScreen() {
                   styles.choice,
                   {
                     borderColor: look.segmentBorder,
-                    backgroundColor: selected ? look.segmentSelected : "transparent",
+                    backgroundColor: selected ? look.segmentSelected : look.background,
                   },
                 ]}
                 onPress={() => setLanguage(choice.value)}
