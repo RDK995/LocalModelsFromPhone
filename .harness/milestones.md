@@ -978,10 +978,16 @@ Per criterion: AC1 jobsChatWaits.test.ts (T1) + jobsStop.test.ts chat-after-Stop
 
 Cycle 1: CHANGES REQUIRED (SUBSTANTIVE) — .harness/reviews/M46-cycle1.md (F1 IMPORTANT; F2, F3 OPTIONAL); reviewer validation .harness/evidence/M46-review.log
 Pre-correction: d51a29b0654b7b745b2d28d6fe1d9595ab698186 (249ce61 plus the committed review report and log; no code change)
+Corrections (each verifier-confirmed, committed):
+- M46-C1 F1 (IMPORTANT) + F3 (OPTIONAL): send-back takes optional confirm and needs it (409 confirmation_required [reply_in_progress]) when the job would start at once; throw-away of a held job takes a distinct optional confirm_reply and needs it when the release would start a queued job (new JobScheduler.wouldStartAfterRelease); ensureJobModel(id) throws "The job was stopped." before the port when the run was stopped. Tests (f), (g), (h) + JobService-level stopped-run test added to jobsJobModel.test.ts — Mid (ORDINARY_IMPLEMENTATION) attempt 3 PASS, verifier FAIL (full suite exit 1: test (h) left its streaming reply open -> unhandled ECONNRESET) -> Top attempt 4 (escalated) PASS, verifier PASS; packet .harness/tasks/M46-C1.md; .harness/evidence/M46-C1-verifier.log, .harness/evidence/M46-C1-worker.log; e6bfa1d
+- F2 (OPTIONAL): not routed; recorded under Follow-ups.
+Cycle-1 validation: .harness/evidence/M46-C1-verifier.log — server 951/0 exit 0 (twice, no error line), mobile 850/0, both typechecks exit 0
+Correction diff: git diff d51a29b0654b7b745b2d28d6fe1d9595ab698186 HEAD
+Files changed by corrections: server/src/jobs/jobs.ts, server/src/http/jobRoutes.ts, server/src/http/jobsJobModel.test.ts, server/src/jobs/jobQueue.ts (plus .harness records). File outside the findings: server/src/jobs/jobQueue.ts is not named by path in any cycle-1 finding (F1 suggests the scheduler query that lives there).
 
 ### Review Cycles
 
-0
+1
 
 ### Follow-ups
 
@@ -991,6 +997,7 @@ Pre-correction: d51a29b0654b7b745b2d28d6fe1d9595ab698186 (249ce61 plus the commi
 - Archiving 2026-10-09 (M46 pickup): M44b moved to .harness/archive/M44b.md (milestones.md 1254 -> 1212 lines; 54 moved, 12 kept). Still over 400: archived stubs and TODO milestones M46-M52; nothing else archivable (M45 protected).
 - T2 (2026-10-10): model calls while a job is clarifying/proposing scenarios (not running) do not load the job model through the model manager (packet design point 2), so Ollama may auto-load it; AC3(c) has no scenario for the task-question answer path (same route handling as the package path).
 - T3 (2026-10-10): Stop does not kill a running check (taskChecks.run takes no abort signal), so the stop-time reset waits up to the check timeout; the stop-time reset can fail if an outside git command holds the worktree index lock (resume re-resets, throw-away forces removal); Stop during createJobWorktree leaves an unrecorded branch (same gap as FR75 interrupted); the guardAndCommit stop check has no direct test; AbortControllers stay in the runs map.
+- Review cycle 1 (2026-10-10): F2 OPTIONAL not routed - commitUnlessStopped commit-taken-back path (undoLastCommit) still has no test. C1's (g) test covers an interrupted held job only; a stopped held job takes the same branch untested. Phone clients must send confirm_reply (not confirm) for FR6 on throw-away.
 
 ## M47 — Every job uses the one pinned job model, and a changed Ollama version is checked before jobs run
 
