@@ -21487,7 +21487,7 @@
       "architecture": "C1, C2, C16 (job/project component agreed as C16, D-M36-1); C3 context only (nothing about jobs is stored on the phone)",
       "requirements": [],
       "traces": "FR70, FR71, FR72, FR73, FR75 (phone parts), FR74",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "3b904a863baba7a2840ae53ca4ac2d9719fbe2f9 on m50-ken-code-job-actions-sign-off",
@@ -21592,8 +21592,25 @@
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "cd mobile && bun test && bun run typecheck",
+          "result": "exit 0, 977 pass, 0 fail",
+          "artifact": ".harness/evidence/M50-validation-mobile.log"
+        },
+        {
+          "command": "cd server && bun test && bun run typecheck",
+          "result": "exit 0, 978 pass, 0 fail across 88 files (478.99 s, load average ~3)",
+          "artifact": ".harness/evidence/M50-validation-server.log"
+        },
+        {
+          "command": "cd server && bun run typecheck",
+          "result": "exit 0 (rerun alone; the combined log ends with an interleaved-write artefact)",
+          "artifact": ".harness/evidence/M50-validation-server-typecheck.log"
+        }
+      ],
       "follow_ups": [
+        "Continuation 2 (2026-10-10): the orphaned server run (pid 60354) was stopped before finishing (EXIT=143, .harness/evidence/M50-validation-server.attempt1-killed.log, incomplete, not evidence). On a quiet machine (load ~3) the full server suite passed 978/0 including server/src/http/jobsAllowList.test.ts, so the earlier failure at line 186 was load-dependent timing as recorded; no baseline comparison was needed. The server log's last lines carry an interleaved-write artefact (a stray '-noEmit' / second 'EXIT=0' after the summary), so the typecheck was rerun alone into .harness/evidence/M50-validation-server-typecheck.log (exit 0). Possible follow-up outside M50: the M44a allow-list test's 1500 ms workerCommandTimeoutMs is sensitive to machine load.",
         "T3/handoff (continuation 1): T3 accepted at 352afd2. Mobile suite 977 pass + typecheck exit 0 (.harness/evidence/M50-validation-mobile.log). Server: server/src/http/jobsAllowList.test.ts 'M44a-AC1: an allowed command runs ...' failed 3 times (verifier full run, verifier single-file, orchestrator single-file) at line 186 recorded[2].exit_status 143 (allowed command killed at the 1500 ms workerCommandTimeoutMs) while load average was ~19 with Spotlight mds at ~90% CPU; M50 touches no server/ file, so this is load-dependent timing in an M44a test, not M50 work. A full server run was still in flight at handoff (.harness/evidence/M50-validation-server.log, incomplete). Remaining: rerun `cd server && bun test && bun run typecheck` on a quieter machine, record M50 Validation, set REVIEW. T3 test notes (verifier): the needsConfirm test only checks the string is present, and the branch test checks `Branch: ${` and testID job-branch, not order; the stop( regex would also match poller.stop() though the screen does call jobsScreen stop at job/[id].tsx:506. Send back clears the typed note even on failure; the sign-off view is fetched once on entering ready_for_sign_off.",
         "T1 note: the server also sends JobView.task_question (FR71 multiple-choice question during a task) with route POST /v1/jobs/{id}/task-question; no M50 criterion names it, so the phone has no call or panel for it. Remaining after T1: T2 (pure logic, packet .harness/tasks/M50-T2.md), T3 (job screen, packet .harness/tasks/M50-T3.md).",
         "T2 notes (verifier): jobActions offers send back for every stuck job, but the server refuses send back on a stuck job whose checks were never frozen (jobs.ts ~401) and throw away on a stuck job with no worktree and no start_refused event; the screen then shows the server's wrong-state sentence. A comment in jobsScreen.ts names the blank-note refusal `invalid_note`; the server answers 400 invalid_request. Handoff: T1 and T2 accepted; remaining T3 (job screen, packet .harness/tasks/M50-T3.md, Mid), then milestone validation and REVIEW."
