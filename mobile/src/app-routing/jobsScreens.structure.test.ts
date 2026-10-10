@@ -62,6 +62,51 @@ describe("job/[id].tsx", () => {
   });
 });
 
+describe("job/[id].tsx M50 actions", () => {
+  const s = src("app/job/[id].tsx");
+  it("uses the package, stop, resume, send back, throw away and sign-off logic", () => {
+    for (const name of [
+      "pendingPackage",
+      "allowPackage",
+      "refusePackage",
+      "jobActions",
+      "stuckView",
+      "stop",
+      "resume",
+      "sendBack",
+      "confirmThrowAway",
+      "loadSignOff",
+      "toSignOffView",
+      "approveSignOff",
+    ]) {
+      expect(s).toMatch(new RegExp(`\\b${name}\\(`));
+    }
+  });
+  it("reaches confirmThrowAway only behind a confirmation showing throwAwayPrompt", () => {
+    expect(s.match(/confirmThrowAway\(/g)?.length).toBe(1);
+    expect(s.includes("throwAwayJob")).toBe(false);
+    const call = s.indexOf("confirmThrowAway(");
+    const alertAt = s.lastIndexOf("Alert.alert(", call);
+    expect(alertAt).toBeGreaterThan(-1);
+    expect(s.slice(alertAt, call).includes("throwAwayPrompt(")).toBe(true);
+  });
+  it("asks again with confirm when the server says a reply is being written", () => {
+    expect(s.includes("needsConfirm")).toBe(true);
+  });
+  it("renders the diff read-only: no TextInput inside the diff rendering", () => {
+    const start = s.indexOf("diffLines");
+    expect(start).toBeGreaterThan(-1);
+    const block = s.slice(s.indexOf('testID="signoff-files"'), s.indexOf('testID="signoff-approve"'));
+    expect(block.includes("diffLines")).toBe(true);
+    expect(block.includes("<TextInput")).toBe(false);
+    expect(block.includes("editable")).toBe(false);
+  });
+  it("shows the branch name after approve", () => {
+    expect(s).toMatch(/Branch: \$\{/);
+    expect(s.includes('testID="job-branch"')).toBe(true);
+  });
+});
+
 describe("nothing stored, no push", () => {
   it("neither screen imports from the store", () => {
     for (const f of ["app/jobs.tsx", "app/job/[id].tsx"]) {

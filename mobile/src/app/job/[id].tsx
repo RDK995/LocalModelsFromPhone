@@ -7,6 +7,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
+  Alert,
   SafeAreaView,
   ScrollView,
   StyleSheet,
@@ -16,22 +17,36 @@ import {
   View,
 } from "react-native";
 import { useFocusEffect, useLocalSearchParams } from "expo-router";
-import type { JobAnswerInput, JobView } from "@shared/api";
+import type { JobAnswerInput, JobView, SignOffView } from "@shared/api";
 import { useLook } from "@/ui/useLook";
 import { getToken } from "@/api/secureStoreToken";
 import { createAPIClient } from "@/api/expoFetchClient";
 import {
+  allowPackage,
   answerFromTap,
   answerFromText,
   approve,
+  approveSignOff,
   canCancel,
   cancel,
+  confirmThrowAway,
   createJobPoller,
+  jobActions,
+  loadSignOff,
+  pendingPackage,
   pendingProposal,
   pendingQuestions,
+  refusePackage,
   reject,
+  resume,
+  sendBack,
+  stop,
+  stuckView,
   submitAnswers,
+  throwAwayPrompt,
   toJobView,
+  toSignOffView,
+  type ActionResult,
   type Result,
 } from "@/ui/jobsScreen";
 
@@ -47,6 +62,10 @@ export default function JobScreen() {
   const [taps, setTaps] = useState<Record<number, JobAnswerInput>>({});
   const [typed, setTyped] = useState<Record<number, string>>({});
   const [note, setNote] = useState("");
+  const [backNote, setBackNote] = useState("");
+  const [signOff, setSignOff] = useState<SignOffView | null>(null);
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const [branch, setBranch] = useState<string | null>(null);
 
   useFocusEffect(
     useCallback(() => {
@@ -84,6 +103,26 @@ export default function JobScreen() {
     setActionError(null);
   }, [id]);
 
+  const jobState = job?.state ?? null;
+  useEffect(() => {
+    if (jobState !== "ready_for_sign_off") {
+      setSignOff(null);
+      return;
+    }
+    let active = true;
+    void (async () => {
+      const token = await getToken();
+      if (token) clientRef.current.setToken(token);
+      const r = await loadSignOff(clientRef.current, String(id));
+      if (!active) return;
+      if (r.ok) setSignOff(r.signOff);
+      else setActionError(r.message);
+    })();
+    return () => {
+      active = false;
+    };
+  }, [jobState, id]);
+
   const apply = useCallback((result: Result<{ job: JobView }>) => {
     if (result.ok) {
       setJob(result.job);
@@ -109,6 +148,60 @@ export default function JobScreen() {
   const view = toJobView(job, new Date());
   const questions = pendingQuestions(job);
   const proposal = pendingProposal(job);
+
+  const actions = jobActions(job);
+  const pkg = pendingPackage(job);
+  const stuck = stuckView(job);
+  const signOffModel = signOff !== null ? toSignOffView(signOff) : null;
+
+  /** Runs an action; if the Mac says a reply is being written, asks again and retries with confirm. */
+  const runConfirmable = async (call: (confirm?: boolean) => Promise<ActionResult>) => {
+    const result = await call();
+    if (!result.ok && "needsConfirm" in result) {
+      Alert.alert("Are you sure?", result.message, [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Go ahead",
+          onPress: () => {
+            void call(true).then((r) => {
+              if (r.ok) apply(r);
+              else setActionError(r.message);
+            });
+          },
+        },
+      ]);
+      return;
+    }
+    if (result.ok) apply(result);
+    else setActionError(result.message);
+  };
+
+  const handleThrowAway = () => {
+    Alert.alert(throwAwayPrompt(job), undefined, [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Throw away",
+        style: "destructive",
+        onPress: () => {
+          void runConfirmable((c) => confirmThrowAway(clientRef.current, job.id, c));
+        },
+      },
+    ]);
+  };
+
+  const handleSendBack = () =>
+    runConfirmable((c) => sendBack(clientRef.current, job.id, backNote, c)).then(() => setBackNote(""));
+
+  const handleApproveSignOff = async () => {
+    const r = await approveSignOff(clientRef.current, job.id);
+    if (r.ok) {
+      setJob(r.job);
+      setBranch(r.branch);
+      setActionError(null);
+    } else {
+      setActionError(r.message);
+    }
+  };
 
   const handleSend = async () => {
     const answers: JobAnswerInput[] = [];
@@ -263,6 +356,178 @@ export default function JobScreen() {
           </View>
         )}
 
+        {pkg !== null && (
+          <View style={[styles.section, { borderTopColor: look.divider }]} testID="job-package">
+            <Text style={[styles.heading, font, { color: look.text }]}>Package request</Text>
+            <Text style={[styles.line, font, { color: look.text }]}>
+              {pkg.package} {pkg.version} ({pkg.registry})
+            </Text>
+            <Text style={[styles.line, font, { color: look.textSecondary }]}>{pkg.reason}</Text>
+            <TouchableOpacity
+              style={[styles.button, { backgroundColor: look.buttonPrimary }]}
+              onPress={() => runConfirmable((c) => allowPackage(clientRef.current, job.id, c))}
+              testID="job-package-allow"
+            >
+              <Text style={[styles.buttonText, font, { color: look.onAccent }]}>Allow</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.button, { backgroundColor: look.buttonPrimary }]}
+              onPress={() => runConfirmable((c) => refusePackage(clientRef.current, job.id, c))}
+              testID="job-package-refuse"
+            >
+              <Text style={[styles.buttonText, font, { color: look.onAccent }]}>Refuse</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+
+        {stuck !== null && (
+          <View style={[styles.section, { borderTopColor: look.divider }]} testID="job-stuck">
+            <Text style={[styles.heading, font, { color: look.danger }]}>
+              Stuck{stuck.failingCheck !== "" ? `: ${stuck.failingCheck} is failing` : ""}
+            </Text>
+            {stuck.output !== "" && (
+              <Text style={[styles.mono, font, { color: look.text }]} testID="job-stuck-output">
+                {stuck.output}
+              </Text>
+            )}
+            {stuck.tried.length > 0 && (
+              <Text style={[styles.line, font, { color: look.textSecondary }]}>What was tried:</Text>
+            )}
+            {stuck.tried.map((step, i) => (
+              <Text key={i} style={[styles.line, font, { color: look.text }]}>
+                {`\u2022 ${step}`}
+              </Text>
+            ))}
+          </View>
+        )}
+
+        {signOffModel !== null && job.state === "ready_for_sign_off" && (
+          <View style={[styles.section, { borderTopColor: look.divider }]} testID="job-signoff">
+            <Text style={[styles.heading, font, { color: look.text }]}>Ready for sign-off</Text>
+            {signOffModel.scenarios.map((s, i) => (
+              <Text
+                key={`s${i}`}
+                style={[styles.line, font, { color: s.passed ? look.success : look.danger }]}
+              >
+                {s.line}
+              </Text>
+            ))}
+            {signOffModel.checks.map((c, i) => (
+              <Text
+                key={`c${i}`}
+                style={[styles.line, font, { color: c.exitStatus === 0 ? look.success : look.danger }]}
+              >
+                {c.line}
+              </Text>
+            ))}
+            <View testID="signoff-files">
+              {signOffModel.files.map((f) => (
+                <View key={f.path}>
+                  <TouchableOpacity
+                    onPress={() => setExpanded((e) => ({ ...e, [f.path]: !e[f.path] }))}
+                    testID={`signoff-file-${f.path}`}
+                  >
+                    <Text style={[styles.line, font, { color: look.accent }]}>
+                      {f.path}  {f.line}
+                    </Text>
+                  </TouchableOpacity>
+                  {expanded[f.path] === true &&
+                    f.diffLines.map((d, i) => (
+                      <Text
+                        key={i}
+                        style={[
+                          styles.mono,
+                          font,
+                          {
+                            color:
+                              d.kind === "add"
+                                ? look.success
+                                : d.kind === "remove"
+                                  ? look.danger
+                                  : d.kind === "header"
+                                    ? look.accent
+                                    : look.text,
+                          },
+                        ]}
+                      >
+                        {d.text}
+                      </Text>
+                    ))}
+                </View>
+              ))}
+            </View>
+            <TouchableOpacity
+              style={[styles.button, { backgroundColor: look.buttonPrimary }]}
+              onPress={handleApproveSignOff}
+              testID="signoff-approve"
+            >
+              <Text style={[styles.buttonText, font, { color: look.onAccent }]}>Approve</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+
+        {branch !== null && (
+          <Text style={[styles.line, font, { color: look.success }]} testID="job-branch">
+            {`Branch: ${branch}`}
+          </Text>
+        )}
+
+        {actions.sendBack && (
+          <View style={[styles.section, { borderTopColor: look.divider }]}>
+            <TextInput
+              style={[
+                styles.input,
+                font,
+                {
+                  color: look.text,
+                  backgroundColor: look.inputBackground,
+                  borderColor: look.inputBorder,
+                },
+              ]}
+              value={backNote}
+              onChangeText={setBackNote}
+              placeholder="What should change?"
+              placeholderTextColor={look.placeholder}
+              multiline
+              testID="job-sendback-note"
+            />
+            <TouchableOpacity
+              style={[styles.button, { backgroundColor: look.buttonPrimary }]}
+              onPress={handleSendBack}
+              testID="job-sendback"
+            >
+              <Text style={[styles.buttonText, font, { color: look.onAccent }]}>Send back</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+        {actions.stop && (
+          <TouchableOpacity
+            style={[styles.button, { backgroundColor: look.buttonPrimary }]}
+            onPress={async () => apply(await stop(clientRef.current, job.id))}
+            testID="job-stop"
+          >
+            <Text style={[styles.buttonText, font, { color: look.onAccent }]}>Stop</Text>
+          </TouchableOpacity>
+        )}
+        {actions.resume && (
+          <TouchableOpacity
+            style={[styles.button, { backgroundColor: look.buttonPrimary }]}
+            onPress={() => runConfirmable((c) => resume(clientRef.current, job.id, c))}
+            testID="job-resume"
+          >
+            <Text style={[styles.buttonText, font, { color: look.onAccent }]}>Resume</Text>
+          </TouchableOpacity>
+        )}
+        {actions.throwAway && (
+          <TouchableOpacity
+            style={[styles.button, { backgroundColor: look.danger }]}
+            onPress={handleThrowAway}
+            testID="job-throw-away"
+          >
+            <Text style={[styles.buttonText, font, { color: look.onAccent }]}>Throw away</Text>
+          </TouchableOpacity>
+        )}
+
         {actionError !== null && (
           <Text style={[styles.line, font, { color: look.danger }]} testID="job-action-error">
             {actionError}
@@ -294,5 +559,6 @@ const styles = StyleSheet.create({
   choice: { borderWidth: 1, borderRadius: 8, padding: 12, marginBottom: 8 },
   input: { borderWidth: 1, borderRadius: 8, padding: 12, fontSize: 16, marginTop: 4 },
   button: { marginTop: 12, borderRadius: 8, padding: 14, alignItems: "center" },
+  mono: { fontSize: 12, marginTop: 2 },
   buttonText: { fontSize: 16, fontWeight: "600" },
 });
