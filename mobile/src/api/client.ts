@@ -23,6 +23,9 @@ import type {
   StepEventData,
   SourcesEvent,
   ConfirmationRequiredError as ConfirmationRequiredBody,
+  Project,
+  ProjectsResponse,
+  CreateProjectResponse,
 } from "@shared/api";
 import { resumeDelayMs, RESUME_BUDGET_MS } from "./resume";
 
@@ -413,6 +416,68 @@ export class APIClient {
     }
 
     return response.json();
+  }
+
+  /**
+   * Throw for a non-OK response from a plain JSON call (no confirmation
+   * branch): `UnauthorizedError` for 401, `ServerError` from the body's
+   * `{error, message}` when it carries an `error`, `UnreachableError` for a
+   * bodiless gateway status, otherwise a generic `Error`.
+   */
+  private async assertJsonOk(response: Response, action: string): Promise<void> {
+    if (response.status === 401) {
+      throw new UnauthorizedError();
+    }
+    if (!response.ok) {
+      const body = await this.parseErrorBody(response);
+      if (body.error) {
+        throw new ServerError(body.error, body.message);
+      }
+      if (this.isGatewayStatus(response.status)) {
+        throw new UnreachableError();
+      }
+      throw new Error(`Failed to ${action}: ${response.statusText}`);
+    }
+  }
+
+  /** FR63: list the Mac's projects, ready and refused, in the server's order. */
+  async listProjects(): Promise<Project[]> {
+    let response: Response;
+    try {
+      response = await this.fetchImpl(`${this.baseUrl}/v1/projects`, {
+        method: "GET",
+        headers: this.getHeaders(),
+      });
+    } catch (error) {
+      this.rethrowFetchFailure(error);
+    }
+
+    await this.assertJsonOk(response, "list projects");
+
+    const body: ProjectsResponse = await response.json();
+    return body.projects;
+  }
+
+  /** FR64: create a project from the phone; returns the new ready project. */
+  async createProject(
+    name: string,
+    language: "typescript" | "python"
+  ): Promise<CreateProjectResponse["project"]> {
+    let response: Response;
+    try {
+      response = await this.fetchImpl(`${this.baseUrl}/v1/projects`, {
+        method: "POST",
+        headers: this.getHeaders(),
+        body: JSON.stringify({ name, language }),
+      });
+    } catch (error) {
+      this.rethrowFetchFailure(error);
+    }
+
+    await this.assertJsonOk(response, "create project");
+
+    const body: CreateProjectResponse = await response.json();
+    return body.project;
   }
 
   /**

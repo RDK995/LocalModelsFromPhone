@@ -160,3 +160,26 @@ describe("describeError: deep research refusals (M18)", () => {
     );
   });
 });
+
+describe("describeError: project refusals (M48)", () => {
+  const cases: Array<[string, string]> = [
+    ["name_taken", "There's already a project with that name. Pick another name."],
+    ["folder_exists", "A folder with that name is already on the Mac. Pick another name."],
+    ["invalid_name", "Use only letters, numbers and dashes in the name (up to 64)."],
+    ["unsupported_language", "Pick TypeScript or Python."],
+    ["projects_not_configured", "The Mac has no projects list set up yet."],
+    ["projects_config_invalid", "The Mac's projects list can't be read."],
+    ["create_failed", "The Mac couldn't create the project. Try again."],
+  ];
+
+  for (const [code, sentence] of cases) {
+    it(`maps ServerError('${code}') to its exact sentence`, () => {
+      expect(describeError(new ServerError(code, "server text"))).toBe(sentence);
+    });
+  }
+
+  it("the seven project sentences are pairwise distinct", () => {
+    const messages = cases.map(([, sentence]) => sentence);
+    expect(new Set(messages).size).toBe(messages.length);
+  });
+});

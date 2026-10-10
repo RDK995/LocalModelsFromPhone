@@ -27,6 +27,29 @@ export const UNAUTHORIZED_MESSAGE = "Password wrong or changed";
 export const REPLY_IN_PROGRESS_MESSAGE =
   "A reply is already being written. Wait for it to finish, or stop it first.";
 
+/** Project create refusals (FR64). */
+export const PROJECT_NAME_TAKEN_MESSAGE =
+  "There's already a project with that name. Pick another name.";
+
+export const PROJECT_FOLDER_EXISTS_MESSAGE =
+  "A folder with that name is already on the Mac. Pick another name.";
+
+export const PROJECT_INVALID_NAME_MESSAGE =
+  "Use only letters, numbers and dashes in the name (up to 64).";
+
+export const PROJECT_UNSUPPORTED_LANGUAGE_MESSAGE =
+  "Pick TypeScript or Python.";
+
+export const PROJECTS_NOT_CONFIGURED_MESSAGE =
+  "The Mac has no projects list set up yet.";
+
+/** Project list failure (FR63). */
+export const PROJECTS_CONFIG_INVALID_MESSAGE =
+  "The Mac's projects list can't be read.";
+
+export const PROJECT_CREATE_FAILED_MESSAGE =
+  "The Mac couldn't create the project. Try again.";
+
 /** `model` unknown (e.g. the operation carried no name) falls back to "the model". */
 export function loadFailedMessage(model?: string): string {
   return `Couldn't load ${model ?? "the model"}. Ollama failed to start it.`;
@@ -71,6 +94,20 @@ export function describeError(error: unknown, model?: string): string {
         return error.message && error.message !== error.code
           ? error.message
           : "Load the deep research model to use deep research";
+      case "name_taken":
+        return PROJECT_NAME_TAKEN_MESSAGE;
+      case "folder_exists":
+        return PROJECT_FOLDER_EXISTS_MESSAGE;
+      case "invalid_name":
+        return PROJECT_INVALID_NAME_MESSAGE;
+      case "unsupported_language":
+        return PROJECT_UNSUPPORTED_LANGUAGE_MESSAGE;
+      case "projects_not_configured":
+        return PROJECTS_NOT_CONFIGURED_MESSAGE;
+      case "projects_config_invalid":
+        return PROJECTS_CONFIG_INVALID_MESSAGE;
+      case "create_failed":
+        return PROJECT_CREATE_FAILED_MESSAGE;
       default:
         return error.message;
     }

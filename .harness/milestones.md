@@ -889,76 +889,7 @@ Gated on FR62: not started until M35 is DONE and the owner's FR62(a)-(c) choices
 
 Owns: FR73. Traces to: AC48 (chat, web, deep research and model loads refused while a job runs; Stop keeps committed tasks).
 
-### Architecture
-
-C4, C5, C6; new job/project component pending owner agreement (see Follow-ups)
-
-### As-Built
-
-.harness/as-built/M46.md — RECORDED - 12 of 12 files attributed; components C4, C5, C16, NEW-server-entry (context C6, C7); 9 edges; 2 claim mismatches (C6 claimed but no server/src/generations/ file changed; claimed 'new job/project component' is C16, owner-agreed under D-M36-1 but absent from architecture.md ## Components); unclaimed NEW-server-entry (server/src/index.ts one-line change)
-
-### Acceptance Criteria
-
-- [x] **M46-AC1**: API tests with a scripted fake Ollama: while a job is *running*, `POST /v1/chat` (plain, web and deep research) and model load/unload requests are refused with exactly "A coding job is running — wait for it or stop it"; while a job is *waiting for you* they are allowed.
-- [x] **M46-AC2**: API tests: Stop on a running job discards the current task's uncommitted changes in the worktree, keeps its committed tasks and makes it *stopped*; resume continues from the last commit; throw away (confirmed) deletes worktree and branch.
-- [x] **M46-AC3**: API tests: starting or resuming a job loads the job model through the model manager under FR3 (with FR6's warning when a reply is in progress), and a job resumed after another model was loaded meanwhile loads the job model again before its next model call.
-- [x] **M46-AC4**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0; existing chat, web and deep research tests are unchanged.
-
-### Baseline
-
-aa6dd071fdf72896462c9a7e33c1c2f3e5a7d228 on m46-chat-waits-stop-keeps-work
-
-### Evidence
-
-Tasks (packets under .harness/tasks/): T1 job_running gate on chat/model routes (Mid, ORDINARY_IMPLEMENTATION); T2 job model loaded through the model manager with FR6 confirmation (Top, DIFFICULT_CONCURRENCY); T3 Stop / resume / throw away a stopped job (Top, DIFFICULT_CONCURRENCY).
-
-T1 - job_running gate          Mid, attempt 3, PASS; verifier FAIL only on the same-tick re-check having no test (a code-structure requirement; verifier confirmed by inspection server.ts 672-683) -> accepted, commit 324aded. server/src/http/jobsChatWaits.test.ts: 5 tests (control without job; waiting_for_you approval allows chat 200 / load 202; running job refuses chat plain/web/deep research, load, unload with 409 job_running and the exact FR73 sentence). Full server suite 925 pass 0 fail, tsc clean - .harness/evidence/M46-T1-verifier.log. (M46-AC1 part.)
-T2 - job model through C5     Top, attempt 4 INTERRUPTED (turn limit, draft left in tree) -> continuation 1 CONTINUE (scenario (b) hung) -> continuation 2 PASS; verifier PASS -> accepted, commit fd7c42c. routed Top: DIFFICULT_CONCURRENCY. ModelManager.loadAndWait (per-load numCtx); JobService job-model port ensures JOB_MODEL before each running-stage model call (opt-in JobsOptions.loadJobModel, on in index.ts); job routes that start running answer 409 confirmation_required [reply_in_progress] without confirm. server/src/http/jobsJobModel.test.ts scenarios (a)-(e) + 9 added manager.test.ts tests; targeted 65 pass, full server suite 941 pass 0 fail, tsc clean - .harness/evidence/M46-T2-verifier.log. (M46-AC3.) (b)'s hang was a test-helper bug, not product.
-T3 - Stop / resume / throw away Top, attempt 4, PASS; verifier PASS -> accepted, commit 44246ab. routed Top: DIFFICULT_CONCURRENCY. server/src/http/jobsStop.test.ts 6 tests (Stop mid task 2 with tracked edit + untracked file -> 200 stopped, worktree clean at task-1 commit, branch kept, chat 409 job_running before / 200 after, queued job held; step finishing after Stop neither overwrites the record nor commits; Stop not running 409 wrong_state, unknown 404; resume from task 2 without task-1 calls to ready_for_sign_off; throw away without confirm 400 confirmation_required nothing deleted, with confirm thrown_away worktree+branch deleted). Full server 947 pass 0 fail, tsc exit 0 - .harness/evidence/M46-T3-verifier.log.
-
-Per criterion: AC1 jobsChatWaits.test.ts (T1) + jobsStop.test.ts chat-after-Stop (T3); AC2 jobsStop.test.ts (T3); AC3 jobsJobModel.test.ts + manager.test.ts (T2); AC4 server 947/0 + tsc, mobile 850/0 + tsc (.harness/evidence/M46-mobile-validation.log); baseline..44246ab test files insertion-only (4 files, 931 +, 0 -), chat/web/deep research tests untouched.
-
-### Validation
-
-`cd server && bun test && bun run typecheck && cd ../mobile && bun test && bun run typecheck` - exit 0 at 44246ab content (server 947/0, mobile 850/0, both typechecks clean). Artifacts: .harness/evidence/M46-T3-verifier.log, .harness/evidence/M46-mobile-validation.log.
-
-### Review
-
-Cycle 1: CHANGES REQUIRED (SUBSTANTIVE) — .harness/reviews/M46-cycle1.md (F1 IMPORTANT; F2, F3 OPTIONAL); reviewer validation .harness/evidence/M46-review.log
-Pre-correction: d51a29b0654b7b745b2d28d6fe1d9595ab698186 (249ce61 plus the committed review report and log; no code change)
-Corrections (each verifier-confirmed, committed):
-- M46-C1 F1 (IMPORTANT) + F3 (OPTIONAL): send-back takes optional confirm and needs it (409 confirmation_required [reply_in_progress]) when the job would start at once; throw-away of a held job takes a distinct optional confirm_reply and needs it when the release would start a queued job (new JobScheduler.wouldStartAfterRelease); ensureJobModel(id) throws "The job was stopped." before the port when the run was stopped. Tests (f), (g), (h) + JobService-level stopped-run test added to jobsJobModel.test.ts — Mid (ORDINARY_IMPLEMENTATION) attempt 3 PASS, verifier FAIL (full suite exit 1: test (h) left its streaming reply open -> unhandled ECONNRESET) -> Top attempt 4 (escalated) PASS, verifier PASS; packet .harness/tasks/M46-C1.md; .harness/evidence/M46-C1-verifier.log, .harness/evidence/M46-C1-worker.log; e6bfa1d
-- F2 (OPTIONAL): not routed; recorded under Follow-ups.
-Cycle-1 validation: .harness/evidence/M46-C1-verifier.log — server 951/0 exit 0 (twice, no error line), mobile 850/0, both typechecks exit 0
-Correction diff: git diff d51a29b0654b7b745b2d28d6fe1d9595ab698186 HEAD
-Files changed by corrections: server/src/jobs/jobs.ts, server/src/http/jobRoutes.ts, server/src/http/jobsJobModel.test.ts, server/src/jobs/jobQueue.ts (plus .harness records). File outside the findings: server/src/jobs/jobQueue.ts is not named by path in any cycle-1 finding (F1 suggests the scheduler query that lives there).
-
-Cycle 2: CHANGES REQUIRED (SUBSTANTIVE, widened to the whole milestone aa6dd07..2f04868) — .harness/reviews/M46-cycle2.md (F1 IMPORTANT: resume/throw-away take the FR6 decision before awaiting the stopped step; F2 OPTIONAL carried from cycle 1); reviewer validation .harness/evidence/M46-cycle2-review.log (server 951/0, mobile 850/0, both typechecks exit 0); M46-AC3 FAIL, AC1/AC2/AC4 PASS
-Pre-correction: 27717ccaf7dba9a59c03c634d5f023ed007f81ab (2f04868 plus the committed cycle-2 review report and log; no code change)
-Corrections (each verifier-confirmed, committed):
-- M46-C2 F1 (IMPORTANT): JobService `starting` set makes isRunning() (the chat/model job_running gate) true while a resume, or a held job's throw-away that will release the queue, is about to start a job; throwAway re-checks FR6 after awaiting the stopped step and before deleting anything (409 confirmation_required leaves job, worktree and branch untouched), then holds `starting` + `releasing` through deletion and kick(); approve/send-back/run-queue FR6 checks treat releasing jobs as not holding (jobQueue wouldStartAdded/wouldStartOnRun optional `released`). Tests (i), (j), (k) added to jobsJobModel.test.ts — Top (opus, DIFFICULT_CONCURRENCY) attempt 4 INTERRUPTED (report lost; tree verified: deletion window F1 names still open, second full run never completed) -> continuation 1 (handoff .harness/tasks/M46-C2-cont1.md) PASS; verifier targeted 25/0, full run 954/0 exit 0, second full run 953/1 exit 1 on the pre-existing jobsAllowList M44a-AC1 lint-timeout flake (exit 143, same failure in .harness/evidence/M44a-C1-worker.log; file untouched, not on the changed path; 7/0 alone), tsc exit 0, files within allowed, tests weakened NO -> accepted on orchestrator judgement; packet .harness/tasks/M46-C2.md; .harness/evidence/M46-C2-verifier.log, .harness/evidence/M46-C2-worker.log; 2a33215
-- F2 (OPTIONAL): not routed; recorded under Follow-ups.
-Cycle-2 validation: .harness/evidence/M46-C2-verifier.log — see C2 line (one clean full server run; second run's only failure is the pre-existing flake)
-Correction diff: git diff 27717ccaf7dba9a59c03c634d5f023ed007f81ab HEAD
-Files changed by corrections: server/src/jobs/jobs.ts, server/src/jobs/jobQueue.ts, server/src/http/jobsJobModel.test.ts (plus .harness records). File outside the findings: server/src/jobs/jobQueue.ts is not named by path in cycle-2 F1 (F1 names the wouldStartAfterRelease / approve wouldStartAdded queries that live there).
-
-Cycle 3 (final review after fix cycle 2): PASS — review tier Top (opus, DIFFICULT_CONCURRENCY — cycle-2 correction M46-C2 was Opus-routed), scope widened to the whole milestone aa6dd071fdf72896462c9a7e33c1c2f3e5a7d228..4500361 because jobQueue.ts was outside cycle-2 F1 by path; M46-AC1..AC4 all PASS; 0 BLOCKER, 0 IMPORTANT, 1 OPTIONAL (carried F2: commitUnlessStopped/undoLastCommit untested, in Follow-ups); cycle-2 F1 confirmed resolved; reviewer validation server 954/0 + typecheck 0, mobile 850/0 + typecheck 0 — .harness/evidence/M46-cycle3-review.log; no report written
-Cycle-1 review tier correction: the cycle-1 review ran at Top (opus, DIFFICULT_CONCURRENCY), not Mid/sonnet as first recorded.
-
-### Review Cycles
-
-2
-
-### Follow-ups
-
-- Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and current_milestone was null, so the new milestones run in order M34 ... M52. FR62 says the timing study comes first and nothing else in FR63-FR77 is built until the owner's (a)-(c) choices are recorded, so M34-M35 are the study and every later milestone is gated on M35. After the gate, ordered by integration risk: projects and both starter kits first (M36-M37; the Python toolchain is not installed and cucumber-js under Bun is unchecked), then the server job pipeline as a walking skeleton through the API with a scripted fake Ollama (questions/scenarios M38, red gate M39, tasks to ready for sign-off M40, sign-off and record M41), then deepening it (queue and restarts M42, worker guards M43, allow-list and packages M44, failing tasks M45, chat waits M46, pinned model M47), then the phone screens (M48-M50), then the live Mac run (M51) and the live iPhone proof (M52), which need everything before them.
-- Planning note: Shape/size check 2026-10-07 (generation): 4 criteria; real entry point the existing chat/model routes and the job routes. One signal CONCURRENCY_LIFECYCLE, seam check in the outcome. Touches the existing C5/C6 busy rules (M2c, M19): route as DIFFICULT_CONCURRENCY at pickup.
-- Pickup check 2026-10-09: 4 criteria (run it); shape OK (AC1-AC3 through POST /v1/chat, /v1/models/load|unload and /v1/jobs routes); one signal CONCURRENCY_LIFECYCLE, seam already recorded (M47) - no split. Architecture field predates D-M36-1: the job component is C16. Pickup design choices (not dictated by FR73): refusal code job_running (409); a stopped job holds the queue like an interrupted one; FR6 confirmation (reasons [reply_in_progress]) on job routes that put a job into running at once; job-model loading before each running-stage model call, clarifying/proposal calls unchanged.
-- Archiving 2026-10-09 (M46 pickup): M44b moved to .harness/archive/M44b.md (milestones.md 1254 -> 1212 lines; 54 moved, 12 kept). Still over 400: archived stubs and TODO milestones M46-M52; nothing else archivable (M45 protected).
-- T2 (2026-10-10): model calls while a job is clarifying/proposing scenarios (not running) do not load the job model through the model manager (packet design point 2), so Ollama may auto-load it; AC3(c) has no scenario for the task-question answer path (same route handling as the package path).
-- T3 (2026-10-10): Stop does not kill a running check (taskChecks.run takes no abort signal), so the stop-time reset waits up to the check timeout; the stop-time reset can fail if an outside git command holds the worktree index lock (resume re-resets, throw-away forces removal); Stop during createJobWorktree leaves an unrecorded branch (same gap as FR75 interrupted); the guardAndCommit stop check has no direct test; AbortControllers stay in the runs map.
-- Review cycle 1 (2026-10-10): F2 OPTIONAL not routed - commitUnlessStopped commit-taken-back path (undoLastCommit) still has no test. C1's (g) test covers an interrupted held job only; a stopped held job takes the same branch untested. Phone clients must send confirm_reply (not confirm) for FR6 on throw-away.
-- Review cycle 2 (2026-10-10): F2 OPTIONAL again not routed (undoLastCommit path untested). C2 side effects for review: chat and model load/unload get job_running 409 during a held job's throw-away worktree/branch deletion even when nothing is queued (seconds); approve/send-back/run-queue during that deletion need FR6 confirm as if the queue were free (only approve is tested). Tests (i)-(k) hold a package install, not a check, and claimed() is a 200 ms sleep-then-probe (can only fail loudly, not pass wrongly). Pre-existing load flake, not this milestone's: jobsAllowList.test.ts M44a-AC1 third command 'bun run lint' killed at its command limit (exit 143) under full-suite load - seen in .harness/evidence/M44a-C1-worker.log and M46-C2-verifier.log run 2; widen its limit or make that check cheaper.
+Detail: `.harness/archive/M46.md`
 
 ## M47 — Every job uses the one pinned job model, and a changed Ollama version is checked before jobs run
 
@@ -1043,7 +974,7 @@ Cycle 2: PASS — review tier Top (opus, CROSS_CUTTING — correction C1 was Opu
 
 ## M48 — Ken Code lists the projects and creates a new one from a starter kit on the phone
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1065,6 +996,8 @@ C1, C2, C3; new job/project component pending owner agreement (see Follow-ups)
 
 ### Baseline
 
+e4833e0b2de3282d5902e83763156e3e2edfd4f7 on m48-ken-code-projects-screen
+
 ### Evidence
 
 ### Validation
@@ -1077,6 +1010,7 @@ C1, C2, C3; new job/project component pending owner agreement (see Follow-ups)
 
 ### Follow-ups
 
+- Planning note: Size/shape check 2026-10-10 (implementation): 3 criteria (run it); entry point the app's screens via pure-module and structural app tests, as M25-M31. No operational-complexity signal: mobile only, ~7 files, 2 worker tasks, one outcome.
 - Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and current_milestone was null, so the new milestones run in order M34 ... M52. FR62 says the timing study comes first and nothing else in FR63-FR77 is built until the owner's (a)-(c) choices are recorded, so M34-M35 are the study and every later milestone is gated on M35. After the gate, ordered by integration risk: projects and both starter kits first (M36-M37; the Python toolchain is not installed and cucumber-js under Bun is unchecked), then the server job pipeline as a walking skeleton through the API with a scripted fake Ollama (questions/scenarios M38, red gate M39, tasks to ready for sign-off M40, sign-off and record M41), then deepening it (queue and restarts M42, worker guards M43, allow-list and packages M44, failing tasks M45, chat waits M46, pinned model M47), then the phone screens (M48-M50), then the live Mac run (M51) and the live iPhone proof (M52), which need everything before them.
 - Planning note: Shape/size check 2026-10-07 (generation): 3 criteria; real entry point the app's screens (app tests, as M25-M27). No operational-complexity signal. Screens are .tsx and not bun-importable: pure modules plus structural tests are the expected oracle (M27c, M31).
 

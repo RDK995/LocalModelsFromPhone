@@ -14,6 +14,7 @@ import {
   UnreachableError,
 } from "./client";
 import type { ClientLifecycle, FetchImpl, StreamEvent } from "./client";
+import type { Project } from "@shared/api";
 import {
   describeError,
   UNREACHABLE_MESSAGE,
@@ -2766,5 +2767,129 @@ describe("APIClient.siteIcon", () => {
     const client = new APIClient(BASE_URL, fetchMock as unknown as typeof fetch);
     await client.siteIcon("a b&c");
     expect(seenUrl).toBe(`${BASE_URL}/v1/icon?host=a%20b%26c`);
+  });
+});
+
+describe("APIClient projects (FR63, FR64)", () => {
+  it("listProjects sends GET to /v1/projects with the bearer token and returns ready and refused projects unchanged", async () => {
+    const projects: Project[] = [
+      { name: "site", folder: "/Users/me/site", language: "typescript", state: "ready" },
+      {
+        name: "old",
+        folder: "/Users/me/old",
+        language: "python",
+        state: "refused",
+        reason: "not_git_repository",
+        message: "Not a git repository",
+      },
+    ];
+    let seenUrl = "";
+    let seenMethod = "";
+    let seenAuth: string | undefined;
+    const fetchMock = mock(async (url: string, init?: RequestInit) => {
+      seenUrl = url;
+      seenMethod = init?.method ?? "";
+      seenAuth = (init?.headers as Record<string, string>).Authorization;
+      return jsonResponse({ projects });
+    });
+
+    const client = new APIClient(BASE_URL, fetchMock as unknown as typeof fetch);
+    client.setToken("tok");
+    const result = await client.listProjects();
+
+    expect(seenUrl).toBe(`${BASE_URL}/v1/projects`);
+    expect(seenMethod).toBe("GET");
+    expect(seenAuth).toBe("Bearer tok");
+    expect(result).toEqual(projects);
+  });
+
+  it("listProjects throws ServerError with the code for a 500 projects_config_invalid", async () => {
+    const fetchMock = mock(async () =>
+      jsonResponse({ error: "projects_config_invalid", message: "bad projects file" }, 500)
+    );
+    const client = new APIClient(BASE_URL, fetchMock as unknown as typeof fetch);
+    client.setToken("t");
+
+    const error = await client.listProjects().catch((e) => e);
+    expect(error).toBeInstanceOf(ServerError);
+    expect((error as ServerError).code).toBe("projects_config_invalid");
+  });
+
+  it("listProjects throws UnauthorizedError for a 401", async () => {
+    const fetchMock = mock(async () =>
+      jsonResponse({ error: "unauthorized", message: "Invalid or missing bearer token" }, 401)
+    );
+    const client = new APIClient(BASE_URL, fetchMock as unknown as typeof fetch);
+    client.setToken("bad");
+
+    await expect(client.listProjects()).rejects.toBeInstanceOf(UnauthorizedError);
+  });
+
+  it("listProjects throws UnreachableError when the fetch rejects for a network reason", async () => {
+    const fetchMock = mock(async () => {
+      throw new TypeError("fetch failed");
+    });
+    const client = new APIClient(BASE_URL, fetchMock as unknown as typeof fetch);
+    client.setToken("t");
+
+    await expect(client.listProjects()).rejects.toBeInstanceOf(UnreachableError);
+  });
+
+  it("createProject sends POST with a JSON body {name, language} and the bearer token, and returns the 201 project", async () => {
+    const created: Project = {
+      name: "my-app",
+      folder: "/Users/me/my-app",
+      language: "typescript",
+      state: "ready",
+    };
+    let seenUrl = "";
+    let seenMethod = "";
+    let seenAuth: string | undefined;
+    let seenContentType: string | undefined;
+    let seenBody: unknown;
+    const fetchMock = mock(async (url: string, init?: RequestInit) => {
+      seenUrl = url;
+      seenMethod = init?.method ?? "";
+      const headers = init?.headers as Record<string, string>;
+      seenAuth = headers.Authorization;
+      seenContentType = headers["Content-Type"];
+      seenBody = JSON.parse(init?.body as string);
+      return jsonResponse({ project: created }, 201);
+    });
+
+    const client = new APIClient(BASE_URL, fetchMock as unknown as typeof fetch);
+    client.setToken("tok");
+    const result = await client.createProject("my-app", "typescript");
+
+    expect(seenUrl).toBe(`${BASE_URL}/v1/projects`);
+    expect(seenMethod).toBe("POST");
+    expect(seenAuth).toBe("Bearer tok");
+    expect(seenContentType).toBe("application/json");
+    expect(seenBody).toEqual({ name: "my-app", language: "typescript" });
+    expect(result).toEqual(created);
+  });
+
+  it("createProject throws ServerError('name_taken') for a 409 name_taken", async () => {
+    const fetchMock = mock(async () =>
+      jsonResponse({ error: "name_taken", message: "A project with that name exists" }, 409)
+    );
+    const client = new APIClient(BASE_URL, fetchMock as unknown as typeof fetch);
+    client.setToken("t");
+
+    const error = await client.createProject("dup", "python").catch((e) => e);
+    expect(error).toBeInstanceOf(ServerError);
+    expect((error as ServerError).code).toBe("name_taken");
+  });
+
+  it("createProject throws ServerError('folder_exists') for a 409 folder_exists", async () => {
+    const fetchMock = mock(async () =>
+      jsonResponse({ error: "folder_exists", message: "Folder already exists" }, 409)
+    );
+    const client = new APIClient(BASE_URL, fetchMock as unknown as typeof fetch);
+    client.setToken("t");
+
+    const error = await client.createProject("dup", "python").catch((e) => e);
+    expect(error).toBeInstanceOf(ServerError);
+    expect((error as ServerError).code).toBe("folder_exists");
   });
 });

@@ -1,0 +1,18 @@
+Commit: e4833e0b2de3282d5902e83763156e3e2edfd4f7
+=== CMD 1: cd mobile && bun test src/api && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 111 pass
+ 0 fail
+ 276 expect() calls
+Ran 111 tests across 6 files. [110.00ms]
+$ tsc --noEmit
+EXIT CMD1: 0
+=== CMD 2: cd mobile && bun test
+bun test v1.4.0 (1381054db)
+
+ 868 pass
+ 0 fail
+ 14414 expect() calls
+Ran 868 tests across 60 files. [2.81s]
+EXIT CMD2: 0
