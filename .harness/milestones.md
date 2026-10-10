@@ -998,22 +998,31 @@ T3 — check holds Ollama; warms via manager    Mid, attempt 3, PASS (verifier P
 
 - **M47-AC1**: `server/src/http/jobsModelConfig.test.ts` (T1) — reader reasons name the path and key; configured model `test-job-model:1b` / `num_ctx` 8192 on every chat request (proposal, step definitions, plan, worker) with no option keys beyond `num_ctx`/`num_predict`; every warm-up load at the configured `num_ctx`; an invalid config gives 409 `job_model_config` on create and resume. `.harness/evidence/M47-T1-verifier.log`.
 - **M47-AC2**: `server/src/http/jobsOllamaVersion.test.ts` (T2, T3) — pinned 0.32.14: no decision request; 0.33.0 with 95 valid: exactly 100 decisions on the configured model and `num_ctx` before the job's first call, job starts; 94 valid: job `stuck` with the reason (both versions, "94 of 100"), a second job refused with no new check; version unreadable: refused; chat and model load refused `job_running` while the check runs; job model warmed before the first decision; a refused resume stays stopped. `server/src/ollama/client.test.ts` (`version()`). `.harness/evidence/M47-T2-verifier.log`, `.harness/evidence/M47-T3-verifier.log`.
-- **M47-AC3**: server 971/0 + tsc clean, mobile 850/0 + tsc clean (`.harness/evidence/M47-T3-verifier.log`); `PINNED_OLLAMA_VERSION = "0.32.14"` in `server/src/jobs/jobModel.ts`, asserted in `jobsOllamaVersion.test.ts`, matching `.harness/archive/M35.md` and line 3 of `reports/Ken Code timing study.md`.
+- **M47-AC1 (cycle 1, C1)**: `jobsModelConfig.test.ts` — unusable config after restart makes no chat/load; every model-calling route 409 `job_model_config`; scheduler refuses queued job stuck/start_refused with the reason. `.harness/evidence/M47-C1-verifier.log`.
+- **M47-AC2 (cycle 1, C2)**: `jobsOllamaVersion.test.ts` — no-answer decision calls refuse with "could not reach" and are not kept; next job reruns the check. `.harness/evidence/M47-C2-verifier.log`.
+- **M47-AC3**: (cycle 1) server 975/0 + tsc, mobile 850/0 + tsc at b9808ac content (`.harness/evidence/M47-C2-verifier.log`); earlier: server 971/0 + tsc clean, mobile 850/0 + tsc clean (`.harness/evidence/M47-T3-verifier.log`); `PINNED_OLLAMA_VERSION = "0.32.14"` in `server/src/jobs/jobModel.ts`, asserted in `jobsOllamaVersion.test.ts`, matching `.harness/archive/M35.md` and line 3 of `reports/Ken Code timing study.md`.
 
 ### Validation
 
-- `cd server && bun test && bun run typecheck` — exit 0 at 06a2959 content (971 pass, 0 fail; tsc clean). `.harness/evidence/M47-T3-verifier.log`
+- `cd server && bun test && bun run typecheck` — exit 0 at b9808ac content (975/0; tsc clean). `.harness/evidence/M47-C2-verifier.log`
+- `cd mobile && bun test && bun run typecheck` — exit 0 at b9808ac content (850/0; tsc clean). `.harness/evidence/M47-C2-verifier.log`
+- Earlier: `cd server && bun test && bun run typecheck` — exit 0 at 06a2959 content (971 pass, 0 fail; tsc clean). `.harness/evidence/M47-T3-verifier.log`
 - `cd mobile && bun test && bun run typecheck` — exit 0 at 06a2959 content (850 pass, 0 fail; tsc clean). `.harness/evidence/M47-T3-verifier.log`
 
 ### Review
 
 Cycle 1: CHANGES REQUIRED (SUBSTANTIVE) — .harness/reviews/M47-cycle1.md (F1 IMPORTANT; F2, F3 OPTIONAL); review tier Top (opus, DIFFICULT_CONCURRENCY — the implementation diff d81a386..8586059 contains Opus-routed T2); M47-AC1..AC3 PASS; reviewer validation .harness/evidence/M47-review.log, .harness/evidence/M47-review-server-full.log
 Pre-correction: 27636ba10d1803d4890739b18b77bf50b811470c (8586059 plus the committed review report and logs; no code change)
-Corrections: in progress
+Corrections (each verifier-confirmed, committed):
+- M47-C1 F1 (IMPORTANT): JobModelOptions.configRefusal (set only when a config was given and is not ok, so "no config" keeps the constants fallback test seam); verdictToStart refuses with it before any version check and no OllamaVersionGate is built, so the scheduler path marks a queued job stuck + start_refused with the config reason; jobModelName/jobNumCtx throw instead of returning JOB_MODEL/JOB_NUM_CTX; jobRoutes.ts needsJobModel wrapper gives 409 job_model_config before any state change on run-queue, answers, approve, reject (not listed in F1; it makes a proposal model call), send-back, task-question, package allow/refuse (create, resume unchanged; GETs, cancel, stop, throw-away, sign-off approve stay allowed — no model call). 3 API tests in jobsModelConfig.test.ts (restart under a missing config makes no chat/load; route table 409 with record unchanged; throw-away kick refuses queued job as stuck with the reason) — Top (opus, CROSS_CUTTING) attempt 4 PASS, verifier PASS (focused 18/0, server 974/0, mobile 850/0, both tsc exit 0; files within allowed; tests weakened NO); packet .harness/tasks/M47-C1.md; .harness/evidence/M47-C1-verifier.log, .harness/evidence/M47-C1-worker.log; fde0c4b
+- M47-C2 F2 + F3 (OPTIONAL): runJsonValidityCheck returns {valid, unanswered}; any unanswered decision call gives an uncached refusal "could not reach the job model ... (N of 100 calls got no answer)"; a verdict is kept only when all 100 answered; OllamaVersionGate.checking/runningChecks removed; reader messages "is not a valid JSON object" (jobsModelConfig.test.ts:43 wording-only assertion edit, permitted by the packet). New test in jobsOllamaVersion.test.ts (3 failing calls refuse with "could not reach"/"3 of 100"; healthy retry runs 100 new decisions and starts) — Mid (sonnet, ORDINARY_IMPLEMENTATION) attempt 3 PASS, verifier PASS (focused 19/0, server 975/0, mobile 850/0, both tsc exit 0; files within allowed; tests weakened NO); packet .harness/tasks/M47-C2.md; .harness/evidence/M47-C2-verifier.log, .harness/evidence/M47-C2-worker.log; b9808ac
+Cycle-1 validation: .harness/evidence/M47-C2-verifier.log at b9808ac content — server 975/0 exit 0, server tsc exit 0, mobile 850/0, mobile tsc exit 0
+Correction diff: git diff 27636ba10d1803d4890739b18b77bf50b811470c HEAD
+Files changed by corrections: server/src/jobs/jobs.ts, server/src/http/jobRoutes.ts, server/src/jobs/jsonValidity.ts, server/src/jobs/jobModel.ts, server/src/http/jobsModelConfig.test.ts, server/src/http/jobsOllamaVersion.test.ts (plus .harness records). Files outside the findings: every production file is named by path in a cycle-1 finding (F1: jobRoutes.ts, jobs.ts; F2: jsonValidity.ts; F3: jsonValidity.ts, jobModel.ts). The two test files, server/src/http/jobsModelConfig.test.ts and server/src/http/jobsOllamaVersion.test.ts, are not named by path in any finding (F1 and F2 ask for tests without naming a file). Also outside F1's named route list: POST /v1/jobs/{id}/reject is now refused (it makes a model call).
 
 ### Review Cycles
 
-0
+1
 
 ### Follow-ups
 
@@ -1023,7 +1032,9 @@ Corrections: in progress
 - `createServer` without `jobs.jobModel` falls back to the `JOB_MODEL`/`JOB_NUM_CTX` constants (test seam); only the Mac entry (`server/src/index.ts`, `PHONE_MODELS_JOB_MODEL_FILE`) reads the file.
 - A failed version check marks the queued job `stuck` (existing state) with `stuck.reason` and a `start_refused` event; the verdict is cached per Ollama version until the server restarts. Phone screens (M49/M50) should show `start_refused` reasons.
 - `runQueue`'s `started` id names a job handed to the version gate, still `queued` until its verdict.
-- Warm-up failure reason during the check is not asserted by a test; `OllamaVersionGate.checking` is unused after T3. T1's worker did not observe its new tests red first.
+- Warm-up failure reason during the check is not asserted by a test. T1's worker did not observe its new tests red first. (`OllamaVersionGate.checking` removed in M47-C2.)
+- M47-C1: with an unusable config, a job left queued across a restart stays `queued` with no reason shown until something kicks the scheduler (start-up runs only recover(), never kick()); it is refused with the reason at that point, and every route that would start it gives 409. A start-up kick was not added (it would change good-config behaviour).
+- A failed version-check verdict (all 100 answered, <95 valid) is still kept until the server restarts (FR77 as built); only no-answer refusals are retried.
 
 ## M48 — Ken Code lists the projects and creates a new one from a starter kit on the phone
 

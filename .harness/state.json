@@ -20840,7 +20840,7 @@
       ],
       "traces": "AC48 (a changed Ollama version triggers the validity check and a failing check refuses jobs)",
       "status": "REVIEW",
-      "review_cycles": 0,
+      "review_cycles": 1,
       "review_override": null,
       "baseline": "d81a386fef29e819f4ef5f3eba8c9a0e9692788d on m47-pinned-job-model",
       "as_built": null,
@@ -20851,7 +20851,8 @@
           "status": "PENDING",
           "evidence": [
             "server/src/http/jobsModelConfig.test.ts (T1, 0e1c90b: reader reasons name path and key for missing file, invalid JSON, bad model, bad num_ctx; configured test-job-model:1b / num_ctx 8192 on every chat request (proposal, step definitions, plan, worker) with no option keys beyond num_ctx/num_predict, every warm-up load at the configured num_ctx, every model_calls record on the configured model; ok:false config -> 409 job_model_config on create and resume, GETs 200)",
-            ".harness/evidence/M47-T1-verifier.log"
+            ".harness/evidence/M47-T1-verifier.log",
+            "server/src/http/jobsModelConfig.test.ts (C1, fde0c4b: unusable config after restart -> no chat/load; run-queue, answers, approve, reject, send-back, task-question, package allow/refuse 409 job_model_config with record unchanged; scheduler refuses queued job stuck/start_refused with the config reason) .harness/evidence/M47-C1-verifier.log"
           ]
         },
         {
@@ -20862,7 +20863,8 @@
             "server/src/http/jobsOllamaVersion.test.ts (T2, 7b49610: pinned 0.32.14 -> job starts, no decision request; 0.33.0 + 95 valid -> exactly 100 decisions on configured model/num_ctx before the job's first call, job starts; 0.33.0 + 94 valid -> job stuck with reason naming both versions and 94 of 100, second job refused with no new decisions; version() failure refused) ; (T3, 06a2959: chat and model load refused job_running while the check runs; job model warmed at configured num_ctx before first decision; refused resume stays stopped with start_refused)",
             "server/src/ollama/client.test.ts (T2: version() GET /api/version)",
             ".harness/evidence/M47-T2-verifier.log",
-            ".harness/evidence/M47-T3-verifier.log"
+            ".harness/evidence/M47-T3-verifier.log",
+            "server/src/http/jobsOllamaVersion.test.ts (C2, b9808ac: decision calls with no answer -> refused 'could not reach ... 3 of 100', not kept; next job reruns 100 decisions and starts) .harness/evidence/M47-C2-verifier.log"
           ]
         },
         {
@@ -20871,7 +20873,8 @@
           "status": "PENDING",
           "evidence": [
             "server 971 pass/0 fail + tsc clean; mobile 850 pass/0 fail + tsc clean at 06a2959 content (.harness/evidence/M47-T3-verifier.log)",
-            "PINNED_OLLAMA_VERSION = \"0.32.14\" (server/src/jobs/jobModel.ts), asserted in jobsOllamaVersion.test.ts; matches .harness/archive/M35.md lines 34/40 and reports/Ken Code timing study.md line 3"
+            "PINNED_OLLAMA_VERSION = \"0.32.14\" (server/src/jobs/jobModel.ts), asserted in jobsOllamaVersion.test.ts; matches .harness/archive/M35.md lines 34/40 and reports/Ken Code timing study.md line 3",
+            "server 975/0 + tsc 0, mobile 850/0 + tsc 0 at b9808ac content (.harness/evidence/M47-C2-verifier.log)"
           ]
         }
       ],
@@ -20957,6 +20960,61 @@
             }
           ],
           "notes": "Refused-resume case passed red (regression guard). Warm-up failure reason ('could not be loaded for the JSON-validity check') not asserted by a test. OllamaVersionGate.checking getter now unused."
+        },
+        {
+          "id": "C1",
+          "title": "an unusable job model config refuses every job model call (F1)",
+          "packet": ".harness/tasks/M47-C1.md",
+          "criteria": [
+            "M47-AC1"
+          ],
+          "routing": {
+            "tier": "Top",
+            "model": "opus",
+            "reason_code": "CROSS_CUTTING",
+            "detail": "refusal across every model-calling route plus the scheduler start path shared with T2's async version gate"
+          },
+          "status": "ACCEPTED",
+          "attempts": [
+            {
+              "attempt": 4,
+              "tier": "Top",
+              "model": "opus",
+              "result": "PASS",
+              "verifier": "PASS (focused 18/0, server 974/0, mobile 850/0, both tsc 0; files within allowed; tests weakened NO)",
+              "artifact": ".harness/evidence/M47-C1-verifier.log",
+              "commit": "fde0c4b"
+            }
+          ],
+          "notes": "Also refuses reject (model call). Queued job after restart under bad config stays queued until a kick; then refused stuck/start_refused."
+        },
+        {
+          "id": "C2",
+          "title": "no-answer decision calls give an uncached 'could not reach' refusal; remove unused checking; message wording (F2, F3)",
+          "packet": ".harness/tasks/M47-C2.md",
+          "criteria": [
+            "M47-AC2",
+            "M47-AC1"
+          ],
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "small change to verdict cache and check loop; clear test oracle"
+          },
+          "status": "ACCEPTED",
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS (focused 19/0, server 975/0, mobile 850/0, both tsc 0; files within allowed; only the permitted wording assertion edit)",
+              "artifact": ".harness/evidence/M47-C2-verifier.log",
+              "commit": "b9808ac"
+            }
+          ],
+          "notes": "jobsModelConfig.test.ts:43 wording-only assertion edit permitted by packet."
         }
       ],
       "reviews": [
@@ -20972,7 +21030,21 @@
           "tier": "Top",
           "model": "opus",
           "reason_code": "DIFFICULT_CONCURRENCY",
-          "tier_note": "Opus-routed concurrency task T2 in diff d81a386..8586059"
+          "tier_note": "Opus-routed concurrency task T2 in diff d81a386..8586059",
+          "correction_diff": "27636ba10d1803d4890739b18b77bf50b811470c..HEAD",
+          "correction_files": [
+            "server/src/http/jobRoutes.ts",
+            "server/src/http/jobsModelConfig.test.ts",
+            "server/src/http/jobsOllamaVersion.test.ts",
+            "server/src/jobs/jobModel.ts",
+            "server/src/jobs/jobs.ts",
+            "server/src/jobs/jsonValidity.ts"
+          ],
+          "files_outside_findings": "Production files are all named by path in a cycle-1 finding (F1 jobRoutes.ts, jobs.ts; F2 jsonValidity.ts; F3 jsonValidity.ts, jobModel.ts). Test files server/src/http/jobsModelConfig.test.ts and server/src/http/jobsOllamaVersion.test.ts are not named by path in any finding (F1/F2 ask for tests without naming a file). POST /v1/jobs/{id}/reject is refused too, outside F1's route list.",
+          "validation": {
+            "artifact": ".harness/evidence/M47-C2-verifier.log",
+            "result": "server 975/0 exit 0, tsc 0; mobile 850/0, tsc 0 at b9808ac content"
+          }
         }
       ],
       "findings": [
@@ -20980,34 +21052,37 @@
           "id": "F1",
           "cycle": 1,
           "severity": "IMPORTANT",
-          "status": "OPEN",
-          "summary": "bad job-model config refuses only create/resume; other routes and scheduler recover/kick fall back to JOB_MODEL/JOB_NUM_CTX silently"
+          "status": "CORRECTED",
+          "summary": "bad job-model config refuses only create/resume; other routes and scheduler recover/kick fall back to JOB_MODEL/JOB_NUM_CTX silently",
+          "correction": "C1 fde0c4b"
         },
         {
           "id": "F2",
           "cycle": 1,
           "severity": "OPTIONAL",
-          "status": "OPEN",
-          "summary": "transport errors in the 100-decision check count as invalid and the failing verdict is cached per process"
+          "status": "CORRECTED",
+          "summary": "transport errors in the 100-decision check count as invalid and the failing verdict is cached per process",
+          "correction": "C2 b9808ac"
         },
         {
           "id": "F3",
           "cycle": 1,
           "severity": "OPTIONAL",
-          "status": "OPEN",
-          "summary": "OllamaVersionGate.checking/runningChecks unused; reader message missing article"
+          "status": "CORRECTED",
+          "summary": "OllamaVersionGate.checking/runningChecks unused; reader message missing article",
+          "correction": "C2 b9808ac"
         }
       ],
       "validation": [
         {
           "command": "cd server && bun test && bun run typecheck",
-          "result": "exit 0 at 06a2959 content (server 971/0, tsc clean)",
-          "artifact": ".harness/evidence/M47-T3-verifier.log"
+          "result": "exit 0 at b9808ac content (server 975/0, tsc clean)",
+          "artifact": ".harness/evidence/M47-C2-verifier.log"
         },
         {
           "command": "cd mobile && bun test && bun run typecheck",
-          "result": "exit 0 at 06a2959 content (mobile 850/0, tsc clean)",
-          "artifact": ".harness/evidence/M47-T3-verifier.log"
+          "result": "exit 0 at b9808ac content (mobile 850/0, tsc clean)",
+          "artifact": ".harness/evidence/M47-C2-verifier.log"
         }
       ],
       "follow_ups": [
@@ -21015,8 +21090,10 @@
         "createServer without jobs.jobModel falls back to the JOB_MODEL/JOB_NUM_CTX constants (test seam); only the Mac entry (index.ts) reads the file. Review may judge whether that fallback is acceptable.",
         "A failed version check marks the queued job 'stuck' (existing state) with stuck.reason and a start_refused event; the verdict is cached per Ollama version until the server restarts, so fixing Ollama needs a server restart to clear it. Phone screens (M49/M50) should show start_refused reasons.",
         "runQueue's 'started' id names a job handed to the version gate, which is still 'queued' until its verdict (T2 note).",
-        "Warm-up failure reason during the check is not asserted by a test; OllamaVersionGate.checking getter is unused after T3.",
-        "Worker for T1 did not observe the new tests red first."
+        "Worker for T1 did not observe the new tests red first.",
+        "Warm-up failure reason during the check is not asserted by a test (OllamaVersionGate.checking removed in M47-C2).",
+        "M47-C1: with an unusable config a job left queued across a restart stays queued with no reason until a scheduler kick (start-up runs only recover()); then refused stuck/start_refused. Every route that would start it gives 409. No start-up kick added.",
+        "A failing version-check verdict with all 100 answered is still kept until restart (FR77 as built); only no-answer refusals are retried."
       ],
       "complexity_signals": [],
       "ordering_decision": "Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and current_milestone was null, so the new milestones run in order M34 ... M52. FR62 says the timing study comes first and nothing else in FR63-FR77 is built until the owner's (a)-(c) choices are recorded, so M34-M35 are the study and every later milestone is gated on M35. After the gate, ordered by integration risk: projects and both starter kits first (M36-M37; the Python toolchain is not installed and cucumber-js under Bun is unchecked), then the server job pipeline as a walking skeleton through the API with a scripted fake Ollama (questions/scenarios M38, red gate M39, tasks to ready for sign-off M40, sign-off and record M41), then deepening it (queue and restarts M42, worker guards M43, allow-list and packages M44, failing tasks M45, chat waits M46, pinned model M47), then the phone screens (M48-M50), then the live Mac run (M51) and the live iPhone proof (M52), which need everything before them.",
