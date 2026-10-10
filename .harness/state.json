@@ -21308,7 +21308,7 @@
         "FR74"
       ],
       "traces": "FR65 (new job, cancel, Run queue on the phone), FR66 (questions and scenario approval on the phone)",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "beddbfe07afcab7e8f93034e97d4247bb2c2327c on m49-ken-code-job-screens",
@@ -21318,25 +21318,42 @@
           "id": "M49-AC1",
           "text": "App tests: \"New job\" in Ken Code picks a `ready` project and takes the change in the owner's words, creating the job on the server; the job list shows every job with its one state.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "mobile/src/ui/jobsScreen.test.ts (T2, ac7396b: readyProjectChoices offers only ready projects; submitNewJob creates the job via client.createJob with the owner's words, refusals in plain words; toJobRows one state label per job)",
+            "mobile/src/api/client.test.ts (T1, 5e54b15: createJob POST /v1/jobs, listJobs returns jobs and queue_mode)",
+            "mobile/src/app-routing/jobsScreens.structure.test.ts (T3, 23fab1a: jobs.tsx uses readyProjectChoices, submitNewJob, toJobRows, pushes /job/ per row; conversations.tsx jobs-entry behind showProjectsEntry(mode))",
+            ".harness/evidence/M49-T3-verifier.log"
+          ]
         },
         {
           "id": "M49-AC2",
           "text": "App tests against a fake server: the job screen shows state, stage and \"task n of m\", the last check and its result, and elapsed time; it updates live while open, and on reopening (or after the app restarts) it shows the server's current state, not a stored copy; nothing registers for push notifications.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "mobile/src/ui/jobsScreen.test.ts (T2, ac7396b: toJobView state, stage, 'task n of m', last check and result, elapsed; createJobPoller loads from the fake server on each tick and stops)",
+            "mobile/src/app-routing/jobsScreens.structure.test.ts (T3, 23fab1a: job/[id].tsx polls getJob inside a focus effect and stops on cleanup; neither screen imports @/store; nothing under mobile/src or package.json mentions expo-notifications or getExpoPushTokenAsync)",
+            "server/src/http/jobsQueueMode.test.ts (T1)",
+            ".harness/evidence/M49-T3-verifier.log"
+          ]
         },
         {
           "id": "M49-AC3",
           "text": "App tests: a waiting question shows its options with the suggested one marked and accepts a tap or typed answer; a scenario proposal is shown in plain text with new steps marked \"new\" and can be approved or rejected with a note; a queued job can be cancelled; \"Run queue\" appears in *run on my word* mode.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "mobile/src/ui/jobsScreen.test.ts (T2, ac7396b: pendingQuestions with suggested marked, answerFromTap/answerFromText, submitAnswers; pendingProposal lines with new steps marked 'new', approve, reject with note (blank refused); canCancel/cancel for queued; showRunQueue only in run-on-my-word, runQueue)",
+            "mobile/src/app-routing/jobsScreens.structure.test.ts (T3, 23fab1a: job/[id].tsx uses every job action; jobs.tsx gates run-queue on showRunQueue)",
+            ".harness/evidence/M49-T3-verifier.log"
+          ]
         },
         {
           "id": "M49-AC4",
           "text": "All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0; the new screens take their colours and font from Ken Code's look.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M49-T3-verifier.log (at 23fab1a working tree: mobile bun test 947 pass/0 fail + tsc exit 0; server bun test 978 pass/0 fail + tsc exit 0)",
+            "mobile/src/ui/screenLook.test.ts LOOK_FILES now includes app/jobs.tsx and app/job/[id].tsx (T3)"
+          ]
         }
       ],
       "tasks": [
@@ -21385,11 +21402,45 @@
           ],
           "status": "ACCEPTED",
           "notes": "submitAnswers takes pendingIndexes (server answer() requires all questions in one call); reject refuses a blank note (server invalid_note); canCancel by state only (server also refuses once a worktree exists; its 409 surfaces via describeError)"
+        },
+        {
+          "id": "M49-T3",
+          "title": "Ken Code job list and job screen, live while open, in Ken Code's look",
+          "packet": ".harness/tasks/M49-T3.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "two expo-router screens plus route registration and entry across ~6 files; oracle is source-structure and look tests"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS mobile 947/0 exit 0, tsc exit 0; server 978/0 exit 0, tsc exit 0; only allowed files; stackChildren 6->8 only; tests not weakened",
+              "evidence": ".harness/evidence/M49-T3-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "notes": "commit 23fab1a; screens are .tsx so covered by source-structure tests, behaviour by jobsScreen.ts unit tests; answer drafts keyed by question index on an open screen are not cleared if questions change (not stored on the phone)"
         }
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "cd mobile && bun test && bun run typecheck",
+          "result": "exit 0, 947 pass",
+          "artifact": ".harness/evidence/M49-T3-verifier.log"
+        },
+        {
+          "command": "cd server && bun test && bun run typecheck",
+          "result": "exit 0, 978 pass",
+          "artifact": ".harness/evidence/M49-T3-verifier.log"
+        }
+      ],
       "follow_ups": [],
       "complexity_signals": [],
       "ordering_decision": "Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and current_milestone was null, so the new milestones run in order M34 ... M52. FR62 says the timing study comes first and nothing else in FR63-FR77 is built until the owner's (a)-(c) choices are recorded, so M34-M35 are the study and every later milestone is gated on M35. After the gate, ordered by integration risk: projects and both starter kits first (M36-M37; the Python toolchain is not installed and cucumber-js under Bun is unchecked), then the server job pipeline as a walking skeleton through the API with a scripted fake Ollama (questions/scenarios M38, red gate M39, tasks to ready for sign-off M40, sign-off and record M41), then deepening it (queue and restarts M42, worker guards M43, allow-list and packages M44, failing tasks M45, chat waits M46, pinned model M47), then the phone screens (M48-M50), then the live Mac run (M51) and the live iPhone proof (M52), which need everything before them.",

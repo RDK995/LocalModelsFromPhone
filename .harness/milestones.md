@@ -960,7 +960,7 @@ Cycle 1: PASS — review tier Mid (sonnet, ORDINARY_IMPLEMENTATION — highest s
 
 ## M49 — Ken Code's job list and job screen show each job live, from asking for it through questions and approving its checks
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -989,9 +989,13 @@ beddbfe07afcab7e8f93034e97d4247bb2c2327c on m49-ken-code-job-screens
 
 - T1 — job wire contract (shared job types, `queue_mode` on GET /v1/jobs, eight phone client job calls, job error sentences): Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3, PASS; verifier re-ran `cd server && bun test src/http && bun run typecheck` (410 pass, exit 0) and `cd mobile && bun test && bun run typecheck` (907 pass, exit 0); `.harness/evidence/M49-T1-verifier.log`. Tests: server/src/http/jobsQueueMode.test.ts, mobile/src/api/client.test.ts, mobile/src/api/errorMessages.test.ts.
 - T2 — pure job-screen logic (`mobile/src/ui/jobsScreen.ts`: rows, new job, job view with "task n of m"/last check/elapsed, questions with suggested marked, scenarios with "new" steps, approve/reject with note, cancel, Run queue, server-only poller): Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3, PASS; verifier re-ran `cd mobile && bun test && bun run typecheck` (932 pass, exit 0); `.harness/evidence/M49-T2-verifier.log`. Tests: mobile/src/ui/jobsScreen.test.ts.
-- Remaining (handoff 2026-10-10): T3 screens, packet `.harness/tasks/M49-T3.md` (Mid, sonnet, ORDINARY_IMPLEMENTATION), not yet dispatched.
+- T3 — Ken Code job list and job screen (`mobile/src/app/jobs.tsx`, `mobile/src/app/job/[id].tsx`, routes in `_layout.tsx`, jobs-entry in `conversations.tsx` behind showProjectsEntry(mode), both screens in LOOK_FILES): Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3, PASS, commit 23fab1a; verifier re-ran `cd mobile && bun test && bun run typecheck` (947 pass, exit 0) and `cd server && bun test && bun run typecheck` (978 pass, exit 0); only allowed files; stackChildren count 6->8 only; tests not weakened; `.harness/evidence/M49-T3-verifier.log`. Tests: mobile/src/app-routing/jobsScreens.structure.test.ts.
+- Per criterion: AC1 jobsScreen.test.ts (readyProjectChoices, submitNewJob, toJobRows) + client.test.ts (createJob, listJobs) + jobsScreens.structure.test.ts (jobs.tsx, jobs-entry). AC2 jobsScreen.test.ts (toJobView, createJobPoller against a fake load) + jobsScreens.structure.test.ts (getJob poller in focus effect stopped on cleanup; no @/store import; no expo-notifications/getExpoPushTokenAsync). AC3 jobsScreen.test.ts (questions with suggested, tap/typed answers, scenarios with "new", approve, reject with note, cancel, Run queue) + jobsScreens.structure.test.ts. AC4 both suites green in the T3 verifier log; screenLook.test.ts covers both new screens.
 
 ### Validation
+
+- `cd mobile && bun test && bun run typecheck`: exit 0, 947 pass (.harness/evidence/M49-T3-verifier.log)
+- `cd server && bun test && bun run typecheck`: exit 0, 978 pass (.harness/evidence/M49-T3-verifier.log)
 
 ### Review
 
@@ -1000,6 +1004,8 @@ beddbfe07afcab7e8f93034e97d4247bb2c2327c on m49-ken-code-job-screens
 0
 
 ### Follow-ups
+
+- T3 note: the two screens are .tsx and covered only by source-structure tests; nothing has run them on a device (the live iPhone proof is M52). On an open job screen, unsent answer drafts are keyed by question index and are not cleared if the questions change; nothing is stored on the phone.
 
 - Pickup check 2026-10-10 (implementation): 4 criteria; real entry point the app's screens; no operational-complexity signal; run as planned. Recon: the server has no job event stream and exposes queue mode only in the POST /v1/jobs/run-queue reply, so the phone polls GET /v1/jobs/{id} while the job screen is open and GET /v1/jobs gains an additive `queue_mode` field (D-M49-1, Material: no). milestones.md stays above 400 lines after archiving M47: what remains is pointer stubs, M48 (most recently settled) and the TODO milestones M49-M52.
 - Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and current_milestone was null, so the new milestones run in order M34 ... M52. FR62 says the timing study comes first and nothing else in FR63-FR77 is built until the owner's (a)-(c) choices are recorded, so M34-M35 are the study and every later milestone is gated on M35. After the gate, ordered by integration risk: projects and both starter kits first (M36-M37; the Python toolchain is not installed and cucumber-js under Bun is unchecked), then the server job pipeline as a walking skeleton through the API with a scripted fake Ollama (questions/scenarios M38, red gate M39, tasks to ready for sign-off M40, sign-off and record M41), then deepening it (queue and restarts M42, worker guards M43, allow-list and packages M44, failing tasks M45, chat waits M46, pinned model M47), then the phone screens (M48-M50), then the live Mac run (M51) and the live iPhone proof (M52), which need everything before them.
