@@ -974,7 +974,7 @@ Cycle 2: PASS — review tier Top (opus, CROSS_CUTTING — correction C1 was Opu
 
 ## M48 — Ken Code lists the projects and creates a new one from a starter kit on the phone
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -987,6 +987,8 @@ Owns: none owned. Traces to: FR63 (phone lists projects and state), FR64 (create
 C1, C2, C3; new job/project component pending owner agreement (see Follow-ups)
 
 ### As-Built
+
+.harness/as-built/M48.md — RECORDED - 13 of 13 files attributed; components C1, C2 (context only: C3, C4, shared/api types); 4 edges; 2 claim mismatches (C3 claimed but no M48 file constitutes it, only a pre-existing getToken read path; the claimed new job/project component is not observed separately, project code sits in C1 and C2)
 
 ### Acceptance Criteria
 
@@ -1011,6 +1013,8 @@ e4833e0b2de3282d5902e83763156e3e2edfd4f7 on m48-ken-code-projects-screen
 - `cd server && bun test && bun run typecheck`: exit 0 at baseline e4833e0 (975 pass); server/ and shared/ unchanged since; reviewer to rerun
 
 ### Review
+
+Cycle 1: PASS — review tier Mid (sonnet, ORDINARY_IMPLEMENTATION — highest substantive task tier in the implementation diff e4833e0..4681124 is Mid, T2); whole milestone; M48-AC1, AC2, AC3 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; reviewer validation .harness/evidence/M48-review.log (server 975/0, typecheck 0; mobile 886/0, typecheck 0)
 
 ### Review Cycles
 
