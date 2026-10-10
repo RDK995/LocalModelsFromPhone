@@ -1,0 +1,16 @@
+commit: 71e0f61ee2d57f9cd92223d6e3ea767981af0a79
+command: cd server && bun test scripts/m51-live-jobs.test.ts && bun run typecheck
+date: 2026-10-10T18:50:35Z
+bun test v1.4.0 (1381054db)
+
+scripts/m51-live-jobs.test.ts:
+{"event":"job_model_call","step":"plan","think":true,"attempt":1,"wall_ms":1,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","think":false,"attempt":1,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","think":false,"attempt":2,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+
+ 5 pass
+ 0 fail
+ 27 expect() calls
+Ran 5 tests across 1 file. [4.76s]
+$ tsc --noEmit
+EXIT STATUS: 0

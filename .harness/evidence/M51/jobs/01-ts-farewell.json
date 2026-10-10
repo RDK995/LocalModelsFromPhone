@@ -1,0 +1,14 @@
+{
+  "job": "01-ts-farewell",
+  "project": "ts",
+  "request": "Add a farewell(name) function in a new file src/farewell.ts that returns \"Goodbye, <name>!\", with a unit test in src/farewell.test.ts.",
+  "answers": [{ "suggested": true }, { "suggested": true }, { "suggested": true }],
+  "fallback_answer": "Use your judgement; keep it minimal.",
+  "expected_checks": [
+    "Unit: farewell(\"Ada\") is \"Goodbye, Ada!\" (src/farewell.test.ts); the kit unit test for greet still passes.",
+    "Scenario (proposed by the server, approved by the driver): saying goodbye to a named person gives \"Goodbye, <name>!\".",
+    "lint, typecheck, unit and scenarios all exit 0; at most 2 files touched (src/farewell.ts, src/farewell.test.ts)."
+  ],
+  "package_decision": "refuse",
+  "expected": "ready_for_sign_off"
+}
