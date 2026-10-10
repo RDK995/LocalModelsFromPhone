@@ -20839,16 +20839,19 @@
         "FR77"
       ],
       "traces": "AC48 (a changed Ollama version triggers the validity check and a failing check refuses jobs)",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 1,
       "review_override": null,
       "baseline": "d81a386fef29e819f4ef5f3eba8c9a0e9692788d on m47-pinned-job-model",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M47.md",
+        "result": "RECORDED - 13 of 13 files attributed; components C4, C5 (context only), C7, NEW-jobs, NEW-timing-study; 9 edges; 1 claim mismatch (C5 claimed but no server/src/models/ file changed); NEW-jobs is C16 under D-M36-1 but absent from architecture.md ## Components; NEW-timing-study unclaimed"
+      },
       "criteria": [
         {
           "id": "M47-AC1",
           "text": "API tests with a scripted fake Ollama: the job model and `num_ctx` come from the Mac config (a missing or invalid value gives a clear error); every model call of a job uses that model and `num_ctx` (no other load options), and the warm-up load uses that `num_ctx`.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/jobsModelConfig.test.ts (T1, 0e1c90b: reader reasons name path and key for missing file, invalid JSON, bad model, bad num_ctx; configured test-job-model:1b / num_ctx 8192 on every chat request (proposal, step definitions, plan, worker) with no option keys beyond num_ctx/num_predict, every warm-up load at the configured num_ctx, every model_calls record on the configured model; ok:false config -> 409 job_model_config on create and resume, GETs 200)",
             ".harness/evidence/M47-T1-verifier.log",
@@ -20858,7 +20861,7 @@
         {
           "id": "M47-AC2",
           "text": "API tests: when the fake Ollama reports the pinned version, no validity check runs; when it reports a different version, the 100-decision JSON validity check (M34's measurement (4)) runs before the job starts, and with 95 or more valid the job starts while with 94 or fewer jobs are refused with the reason.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/jobsOllamaVersion.test.ts (T2, 7b49610: pinned 0.32.14 -> job starts, no decision request; 0.33.0 + 95 valid -> exactly 100 decisions on configured model/num_ctx before the job's first call, job starts; 0.33.0 + 94 valid -> job stuck with reason naming both versions and 94 of 100, second job refused with no new decisions; version() failure refused) ; (T3, 06a2959: chat and model load refused job_running while the check runs; job model warmed at configured num_ctx before first decision; refused resume stays stopped with start_refused)",
             "server/src/ollama/client.test.ts (T2: version() GET /api/version)",
@@ -20870,7 +20873,7 @@
         {
           "id": "M47-AC3",
           "text": "All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0; the pinned version is the one recorded in M35.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server 971 pass/0 fail + tsc clean; mobile 850 pass/0 fail + tsc clean at 06a2959 content (.harness/evidence/M47-T3-verifier.log)",
             "PINNED_OLLAMA_VERSION = \"0.32.14\" (server/src/jobs/jobModel.ts), asserted in jobsOllamaVersion.test.ts; matches .harness/archive/M35.md lines 34/40 and reports/Ken Code timing study.md line 3",
@@ -21045,6 +21048,34 @@
             "artifact": ".harness/evidence/M47-C2-verifier.log",
             "result": "server 975/0 exit 0, tsc 0; mobile 850/0, tsc 0 at b9808ac content"
           }
+        },
+        {
+          "cycle": 2,
+          "verdict": "PASS",
+          "tier": "Top",
+          "model": "opus",
+          "reason_code": "CROSS_CUTTING",
+          "tier_note": "correction C1 was Opus-routed",
+          "diff_range": "d81a386fef29e819f4ef5f3eba8c9a0e9692788d..b598f44",
+          "scope": "whole milestone (widened: corrections changed test files not named by path in a cycle-1 finding and refused POST reject outside F1's route list); correction diff 27636ba..b598f44 checked against cycle-1 findings; every criterion graded",
+          "per_criterion": {
+            "M47-AC1": "PASS",
+            "M47-AC2": "PASS",
+            "M47-AC3": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 1
+          },
+          "artifact": null,
+          "review_log": ".harness/evidence/M47-review.log",
+          "resolved_findings": [
+            "F1",
+            "F2",
+            "F3"
+          ],
+          "note": "Review following fix cycle 1 (Review Cycles 1). Reviewer validation at b598f44: server 975/0, typecheck 0; mobile 850/0, typecheck 0; M47 test files 47/0. OPTIONAL: server/src/index.ts PHONE_MODELS_JOB_MODEL_FILE doc comment still says an unusable file only refuses creating or resuming a job (recorded under Follow-ups)."
         }
       ],
       "findings": [
@@ -21052,25 +21083,28 @@
           "id": "F1",
           "cycle": 1,
           "severity": "IMPORTANT",
-          "status": "CORRECTED",
+          "status": "RESOLVED",
           "summary": "bad job-model config refuses only create/resume; other routes and scheduler recover/kick fall back to JOB_MODEL/JOB_NUM_CTX silently",
-          "correction": "C1 fde0c4b"
+          "correction": "C1 fde0c4b",
+          "resolved_by": "cycle 2 review PASS (confirmed fixed)"
         },
         {
           "id": "F2",
           "cycle": 1,
           "severity": "OPTIONAL",
-          "status": "CORRECTED",
+          "status": "RESOLVED",
           "summary": "transport errors in the 100-decision check count as invalid and the failing verdict is cached per process",
-          "correction": "C2 b9808ac"
+          "correction": "C2 b9808ac",
+          "resolved_by": "cycle 2 review PASS (confirmed fixed)"
         },
         {
           "id": "F3",
           "cycle": 1,
           "severity": "OPTIONAL",
-          "status": "CORRECTED",
+          "status": "RESOLVED",
           "summary": "OllamaVersionGate.checking/runningChecks unused; reader message missing article",
-          "correction": "C2 b9808ac"
+          "correction": "C2 b9808ac",
+          "resolved_by": "cycle 2 review PASS (confirmed fixed)"
         }
       ],
       "validation": [
@@ -21093,7 +21127,8 @@
         "Worker for T1 did not observe the new tests red first.",
         "Warm-up failure reason during the check is not asserted by a test (OllamaVersionGate.checking removed in M47-C2).",
         "M47-C1: with an unusable config a job left queued across a restart stays queued with no reason until a scheduler kick (start-up runs only recover()); then refused stuck/start_refused. Every route that would start it gives 409. No start-up kick added.",
-        "A failing version-check verdict with all 100 answered is still kept until restart (FR77 as built); only no-answer refusals are retried."
+        "A failing version-check verdict with all 100 answered is still kept until restart (FR77 as built); only no-answer refusals are retried.",
+        "Cycle-2 review OPTIONAL (not routed): server/src/index.ts PHONE_MODELS_JOB_MODEL_FILE doc comment still says an unusable config file only refuses \"creating or resuming a job\"; since C1 every job model route is refused and the scheduler refuses any job it would start. Reword to match the JobsOptions.jobModel doc in server/src/http/jobRoutes.ts."
       ],
       "complexity_signals": [],
       "ordering_decision": "Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and current_milestone was null, so the new milestones run in order M34 ... M52. FR62 says the timing study comes first and nothing else in FR63-FR77 is built until the owner's (a)-(c) choices are recorded, so M34-M35 are the study and every later milestone is gated on M35. After the gate, ordered by integration risk: projects and both starter kits first (M36-M37; the Python toolchain is not installed and cucumber-js under Bun is unchecked), then the server job pipeline as a walking skeleton through the API with a scripted fake Ollama (questions/scenarios M38, red gate M39, tasks to ready for sign-off M40, sign-off and record M41), then deepening it (queue and restarts M42, worker guards M43, allow-list and packages M44, failing tasks M45, chat waits M46, pinned model M47), then the phone screens (M48-M50), then the live Mac run (M51) and the live iPhone proof (M52), which need everything before them.",

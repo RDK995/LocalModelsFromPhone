@@ -962,7 +962,7 @@ Cycle-1 review tier correction: the cycle-1 review ran at Top (opus, DIFFICULT_C
 
 ## M47 — Every job uses the one pinned job model, and a changed Ollama version is checked before jobs run
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -976,11 +976,13 @@ C4, C5, C7; new job/project component pending owner agreement (see Follow-ups)
 
 ### As-Built
 
+.harness/as-built/M47.md — RECORDED - 13 of 13 files attributed; components C4, C5 (context only), C7, NEW-jobs, NEW-timing-study; 9 edges; 1 claim mismatch (C5 claimed but no server/src/models/ file changed); NEW-jobs is C16 under D-M36-1 but absent from architecture.md ## Components; NEW-timing-study unclaimed
+
 ### Acceptance Criteria
 
-- [ ] **M47-AC1**: API tests with a scripted fake Ollama: the job model and `num_ctx` come from the Mac config (a missing or invalid value gives a clear error); every model call of a job uses that model and `num_ctx` (no other load options), and the warm-up load uses that `num_ctx`.
-- [ ] **M47-AC2**: API tests: when the fake Ollama reports the pinned version, no validity check runs; when it reports a different version, the 100-decision JSON validity check (M34's measurement (4)) runs before the job starts, and with 95 or more valid the job starts while with 94 or fewer jobs are refused with the reason.
-- [ ] **M47-AC3**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0; the pinned version is the one recorded in M35.
+- [x] **M47-AC1**: API tests with a scripted fake Ollama: the job model and `num_ctx` come from the Mac config (a missing or invalid value gives a clear error); every model call of a job uses that model and `num_ctx` (no other load options), and the warm-up load uses that `num_ctx`.
+- [x] **M47-AC2**: API tests: when the fake Ollama reports the pinned version, no validity check runs; when it reports a different version, the 100-decision JSON validity check (M34's measurement (4)) runs before the job starts, and with 95 or more valid the job starts while with 94 or fewer jobs are refused with the reason.
+- [x] **M47-AC3**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0; the pinned version is the one recorded in M35.
 
 ### Baseline
 
@@ -1020,6 +1022,8 @@ Cycle-1 validation: .harness/evidence/M47-C2-verifier.log at b9808ac content —
 Correction diff: git diff 27636ba10d1803d4890739b18b77bf50b811470c HEAD
 Files changed by corrections: server/src/jobs/jobs.ts, server/src/http/jobRoutes.ts, server/src/jobs/jsonValidity.ts, server/src/jobs/jobModel.ts, server/src/http/jobsModelConfig.test.ts, server/src/http/jobsOllamaVersion.test.ts (plus .harness records). Files outside the findings: every production file is named by path in a cycle-1 finding (F1: jobRoutes.ts, jobs.ts; F2: jsonValidity.ts; F3: jsonValidity.ts, jobModel.ts). The two test files, server/src/http/jobsModelConfig.test.ts and server/src/http/jobsOllamaVersion.test.ts, are not named by path in any finding (F1 and F2 ask for tests without naming a file). Also outside F1's named route list: POST /v1/jobs/{id}/reject is now refused (it makes a model call).
 
+Cycle 2: PASS — review tier Top (opus, CROSS_CUTTING — correction C1 was Opus-routed); scope widened to the whole milestone d81a386..b598f44 (corrections changed test files not named by path in a cycle-1 finding, and refused POST reject outside F1's list), correction diff 27636ba..b598f44 checked against cycle-1 findings F1-F3 (all resolved); M47-AC1, AC2, AC3 PASS; 0 BLOCKER, 0 IMPORTANT, 1 OPTIONAL (recorded under Follow-ups); reviewer validation .harness/evidence/M47-review.log (server 975/0, typecheck 0; mobile 850/0, typecheck 0)
+
 ### Review Cycles
 
 1
@@ -1035,6 +1039,7 @@ Files changed by corrections: server/src/jobs/jobs.ts, server/src/http/jobRoutes
 - Warm-up failure reason during the check is not asserted by a test. T1's worker did not observe its new tests red first. (`OllamaVersionGate.checking` removed in M47-C2.)
 - M47-C1: with an unusable config, a job left queued across a restart stays `queued` with no reason shown until something kicks the scheduler (start-up runs only recover(), never kick()); it is refused with the reason at that point, and every route that would start it gives 409. A start-up kick was not added (it would change good-config behaviour).
 - A failed version-check verdict (all 100 answered, <95 valid) is still kept until the server restarts (FR77 as built); only no-answer refusals are retried.
+- Cycle-2 review OPTIONAL (not routed): server/src/index.ts PHONE_MODELS_JOB_MODEL_FILE doc comment still says an unusable config file only refuses "creating or resuming a job"; since C1 every job model route is refused and the scheduler refuses any job it would start. Reword to match the JobsOptions.jobModel doc in server/src/http/jobRoutes.ts.
 
 ## M48 — Ken Code lists the projects and creates a new one from a starter kit on the phone
 
