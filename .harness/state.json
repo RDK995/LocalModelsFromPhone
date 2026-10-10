@@ -21541,13 +21541,37 @@
           "evidence": [
             ".harness/evidence/M50-T1-verifier.log"
           ]
+        },
+        {
+          "id": "M50-T2",
+          "title": "pure job-screen logic",
+          "packet": ".harness/tasks/M50-T2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "extends an existing pure module with derivations and result-object actions"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "12e8fc9",
+          "evidence": [
+            ".harness/evidence/M50-T2-verifier.log"
+          ]
         }
       ],
       "reviews": [],
       "findings": [],
       "validation": [],
       "follow_ups": [
-        "T1 note: the server also sends JobView.task_question (FR71 multiple-choice question during a task) with route POST /v1/jobs/{id}/task-question; no M50 criterion names it, so the phone has no call or panel for it. Remaining after T1: T2 (pure logic, packet .harness/tasks/M50-T2.md), T3 (job screen, packet .harness/tasks/M50-T3.md)."
+        "T1 note: the server also sends JobView.task_question (FR71 multiple-choice question during a task) with route POST /v1/jobs/{id}/task-question; no M50 criterion names it, so the phone has no call or panel for it. Remaining after T1: T2 (pure logic, packet .harness/tasks/M50-T2.md), T3 (job screen, packet .harness/tasks/M50-T3.md).",
+        "T2 notes (verifier): jobActions offers send back for every stuck job, but the server refuses send back on a stuck job whose checks were never frozen (jobs.ts ~401) and throw away on a stuck job with no worktree and no start_refused event; the screen then shows the server's wrong-state sentence. A comment in jobsScreen.ts names the blank-note refusal `invalid_note`; the server answers 400 invalid_request. Handoff: T1 and T2 accepted; remaining T3 (job screen, packet .harness/tasks/M50-T3.md, Mid), then milestone validation and REVIEW."
       ],
       "complexity_signals": [
         "MULTIPLE_OUTCOMES"
