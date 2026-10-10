@@ -678,3 +678,10 @@ Milestone: M37 (implementation 2026-10-08)
 Material: no — inside C16's create step; no boundary, technology or ownership change
 Change: D-M36-1 describes create as copy kit, `bun install`, `git init`, first commit. For `python` the install step is `uv sync` (kit at `kits/python/`, tools installed once by `ops/scripts/install-python-kit-tools.sh`); because a uv virtual environment's scripts embed the absolute staging path, the staging `.venv` is removed before the rename and `uv sync` is run again in `<projects root>/<name>`. `uv.lock` is in the first commit, as `bun.lock` is for TypeScript.
 Why: without the re-sync, `uv run pytest` fails with exit 126 in the moved folder.
+
+### D-M49-1 — Phone job screens poll the job routes; `GET /v1/jobs` reports the queue mode
+
+Milestone: M49 (implementation 2026-10-10)
+Material: no — inside C1/C2 on the phone and an additive response field on an existing C4/C16 route; no boundary, technology or ownership change
+Change: FR74's "updates live while open" is realised by C1/C2 re-reading `GET /v1/jobs/{id}` (and `GET /v1/jobs` on the list) on a short interval while the screen is focused, and by reading from the server on every open; nothing is stored on the phone (C3 untouched for jobs). No job event stream is added. `GET /v1/jobs` returns `{ jobs, queue_mode }` (queue_mode `"start_at_once" | "run_on_my_word"`, previously only in the `POST /v1/jobs/run-queue` reply) so the phone can offer "Run queue" without side effects. The job wire shapes the phone reads are declared in `shared/api.ts`.
+Why: the server has no job stream (only generation events use SSE); polling a plain GET reuses the existing client transport, and the Mac stays the source of truth.

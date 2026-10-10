@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M48",
+  "current_milestone": "M49",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -21303,15 +21303,15 @@
       "id": "M49",
       "title": "Ken Code's job list and job screen show each job live, from asking for it through questions and approving its checks",
       "outcome": "Gated on FR62: not started until M35 is DONE and the owner's FR62(a)-(c) choices (queue mode; job model and num_ctx; turn, wall-clock, attempt caps and job time budget) are recorded in Decisions of .harness/requirements.md. Ken Code shows a job list and a job screen in its look. \"New job\" asks for a project and the change in the owner's words. The job screen shows the state, the stage and task (\"task 2 of 4\"), the last check and its result, elapsed time, and any question or scenario approval waiting for the owner; the owner taps an option or types an answer, approves scenarios shown in plain text with new steps marked \"new\", or rejects with a note; queued jobs can be cancelled and, in *run on my word* mode, \"Run queue\" is offered. The screen updates live while open and shows the Mac's current state on reopening; the Mac is the source of truth; no push notifications. No operational-complexity signal.",
-      "architecture": "C1, C2, C3; new job/project component pending owner agreement (see Follow-ups)",
+      "architecture": "C1, C2, C4, C16 (job/project component agreed as C16, D-M36-1; D-M49-1)",
       "requirements": [
         "FR74"
       ],
       "traces": "FR65 (new job, cancel, Run queue on the phone), FR66 (questions and scenario approval on the phone)",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "beddbfe07afcab7e8f93034e97d4247bb2c2327c on m49-ken-code-job-screens",
       "as_built": null,
       "criteria": [
         {
