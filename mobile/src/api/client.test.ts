@@ -2893,3 +2893,108 @@ describe("APIClient projects (FR63, FR64)", () => {
     expect((error as ServerError).code).toBe("folder_exists");
   });
 });
+
+describe("APIClient job calls (FR65, FR66, FR74)", () => {
+  const job = { id: "j1", project: "demo", request: "add a thing", state: "clarifying" };
+  type Seen = { url: string; method: string; auth?: string; body?: unknown };
+  const run = async (
+    call: (c: APIClient) => Promise<unknown>,
+    reply: unknown,
+    status = 200
+  ): Promise<{ seen: Seen; result: unknown }> => {
+    const seen: Seen = { url: "", method: "" };
+    const fetchMock = mock(async (url: string, init?: RequestInit) => {
+      seen.url = url;
+      seen.method = init?.method ?? "";
+      seen.auth = (init?.headers as Record<string, string>).Authorization;
+      seen.body = init?.body === undefined ? undefined : JSON.parse(init.body as string);
+      return jsonResponse(reply, status);
+    });
+    const client = new APIClient(BASE_URL, fetchMock as unknown as typeof fetch);
+    client.setToken("tok");
+    return { seen, result: await call(client) };
+  };
+
+  it("listJobs GETs /v1/jobs and returns jobs with the queue mode", async () => {
+    const reply = { jobs: [job], queue_mode: "run_on_my_word" };
+    const { seen, result } = await run((c) => c.listJobs(), reply);
+    expect(seen).toMatchObject({ url: `${BASE_URL}/v1/jobs`, method: "GET", auth: "Bearer tok" });
+    expect(result).toEqual(reply);
+  });
+
+  it("getJob GETs /v1/jobs/{id}", async () => {
+    const { seen, result } = await run((c) => c.getJob("j1"), job);
+    expect(seen).toMatchObject({ url: `${BASE_URL}/v1/jobs/j1`, method: "GET", auth: "Bearer tok" });
+    expect(result).toEqual(job);
+  });
+
+  it("createJob POSTs {project, request} and returns the 201 job", async () => {
+    const { seen, result } = await run((c) => c.createJob("demo", "add a thing"), job, 201);
+    expect(seen).toMatchObject({ url: `${BASE_URL}/v1/jobs`, method: "POST", auth: "Bearer tok" });
+    expect(seen.body).toEqual({ project: "demo", request: "add a thing" });
+    expect(result).toEqual(job);
+  });
+
+  it("answerJob POSTs {answers}", async () => {
+    const answers = [{ question: 0, option: 1 }, { question: 1, text: "hi" }];
+    const { seen, result } = await run((c) => c.answerJob("j1", answers), job);
+    expect(seen).toMatchObject({ url: `${BASE_URL}/v1/jobs/j1/answers`, method: "POST", auth: "Bearer tok" });
+    expect(seen.body).toEqual({ answers });
+    expect(result).toEqual(job);
+  });
+
+  it("approveJob POSTs {} to approve", async () => {
+    const { seen, result } = await run((c) => c.approveJob("j1"), job);
+    expect(seen).toMatchObject({ url: `${BASE_URL}/v1/jobs/j1/approve`, method: "POST", auth: "Bearer tok" });
+    expect(seen.body).toEqual({});
+    expect(result).toEqual(job);
+  });
+
+  it("rejectJob POSTs {note}", async () => {
+    const { seen, result } = await run((c) => c.rejectJob("j1", "not that"), job);
+    expect(seen).toMatchObject({ url: `${BASE_URL}/v1/jobs/j1/reject`, method: "POST", auth: "Bearer tok" });
+    expect(seen.body).toEqual({ note: "not that" });
+    expect(result).toEqual(job);
+  });
+
+  it("cancelJob POSTs to cancel", async () => {
+    const { seen, result } = await run((c) => c.cancelJob("j1"), job);
+    expect(seen).toMatchObject({ url: `${BASE_URL}/v1/jobs/j1/cancel`, method: "POST", auth: "Bearer tok" });
+    expect(result).toEqual(job);
+  });
+
+  it("runQueue POSTs {} to run-queue and returns the queue answer", async () => {
+    const reply = { queue_mode: "run_on_my_word", started: "j1", queued: ["j2"] };
+    const { seen, result } = await run((c) => c.runQueue(), reply);
+    expect(seen).toMatchObject({ url: `${BASE_URL}/v1/jobs/run-queue`, method: "POST", auth: "Bearer tok" });
+    expect(seen.body).toEqual({});
+    expect(result).toEqual(reply);
+  });
+
+  it("a 409 wrong_state throws ServerError with that code", async () => {
+    const fetchMock = mock(async () => jsonResponse({ error: "wrong_state", message: "moved on" }, 409));
+    const client = new APIClient(BASE_URL, fetchMock as unknown as typeof fetch);
+    client.setToken("t");
+    const error = await client.cancelJob("j1").catch((e) => e);
+    expect(error).toBeInstanceOf(ServerError);
+    expect((error as ServerError).code).toBe("wrong_state");
+  });
+
+  it("a 404 job_not_found throws ServerError with that code", async () => {
+    const fetchMock = mock(async () => jsonResponse({ error: "job_not_found", message: "none" }, 404));
+    const client = new APIClient(BASE_URL, fetchMock as unknown as typeof fetch);
+    client.setToken("t");
+    const error = await client.getJob("nope").catch((e) => e);
+    expect(error).toBeInstanceOf(ServerError);
+    expect((error as ServerError).code).toBe("job_not_found");
+  });
+
+  it("a network failure throws UnreachableError", async () => {
+    const fetchMock = mock(async () => {
+      throw new TypeError("fetch failed");
+    });
+    const client = new APIClient(BASE_URL, fetchMock as unknown as typeof fetch);
+    client.setToken("t");
+    await expect(client.listJobs()).rejects.toBeInstanceOf(UnreachableError);
+  });
+});

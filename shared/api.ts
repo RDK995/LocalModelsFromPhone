@@ -161,3 +161,93 @@ export interface CreateProjectRequest {
 export interface CreateProjectResponse {
   project: Extract<Project, { state: "ready" }>;
 }
+
+/** FR65: the eleven states a job can show. Mirrors server/src/jobs/jobStore.ts. */
+export type JobState =
+  | "clarifying"
+  | "waiting_for_you"
+  | "queued"
+  | "running"
+  | "stuck"
+  | "ready_for_sign_off"
+  | "approved"
+  | "stopped"
+  | "interrupted"
+  | "not_agreed"
+  | "thrown_away";
+
+/** FR62: how queued jobs start. */
+export type QueueMode = "start_at_once" | "run_on_my_word";
+
+export interface JobQuestionOption {
+  label: string;
+  suggested: boolean;
+}
+
+export interface JobQuestion {
+  text: string;
+  options: JobQuestionOption[];
+}
+
+/** One answer sent to POST /v1/jobs/{id}/answers. */
+export interface JobAnswerInput {
+  question: number;
+  option?: number;
+  text?: string;
+}
+
+export interface JobPlainStep {
+  keyword: string;
+  text: string;
+  new: boolean;
+}
+
+export interface JobProposalView {
+  n: number;
+  at: string;
+  feature: string;
+  plain_text: { text: string; steps: JobPlainStep[] };
+  decision: { kind: "approved" | "rejected"; at: string; note?: string } | null;
+}
+
+export interface JobCheckView {
+  at: string;
+  /** The task's index; null for the final run after the last task. */
+  task: number | null;
+  check: string;
+  command: string;
+  exit_status: number;
+  output: string;
+}
+
+/** The parts of the server's Job the phone reads (FR65, FR66); extra server fields are ignored. */
+export interface JobView {
+  id: string;
+  project: string;
+  request: string;
+  state: JobState;
+  waiting_for: "answers" | "approval" | "package" | "task_question" | null;
+  created_at: string;
+  updated_at: string;
+  questions: JobQuestion[];
+  answers: Array<JobAnswerInput & { at: string }>;
+  proposals: JobProposalView[];
+  plan: { at: string; tasks: unknown[] } | null;
+  queued_at: string | null;
+  stage: string | null;
+  current_task: number | null;
+  checks: JobCheckView[];
+}
+
+/** 200 answer of GET /v1/jobs. */
+export interface JobsListResponse {
+  jobs: JobView[];
+  queue_mode: QueueMode;
+}
+
+/** 200 answer of POST /v1/jobs/run-queue. */
+export interface RunQueueResponse {
+  queue_mode: QueueMode;
+  started: string | null;
+  queued: string[];
+}

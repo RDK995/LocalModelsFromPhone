@@ -26,6 +26,10 @@ import type {
   Project,
   ProjectsResponse,
   CreateProjectResponse,
+  JobAnswerInput,
+  JobView,
+  JobsListResponse,
+  RunQueueResponse,
 } from "@shared/api";
 import { resumeDelayMs, RESUME_BUDGET_MS } from "./resume";
 
@@ -478,6 +482,62 @@ export class APIClient {
 
     const body: CreateProjectResponse = await response.json();
     return body.project;
+  }
+
+  /** One JSON call to a job route; throws like the other plain JSON calls. */
+  private async jobCall<T>(method: "GET" | "POST", path: string, action: string, body?: unknown): Promise<T> {
+    let response: Response;
+    try {
+      response = await this.fetchImpl(`${this.baseUrl}${path}`, {
+        method,
+        headers: this.getHeaders(),
+        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      });
+    } catch (error) {
+      this.rethrowFetchFailure(error);
+    }
+
+    await this.assertJsonOk(response, action);
+    return (await response.json()) as T;
+  }
+
+  /** FR65: every job and the queue mode, without starting anything. */
+  listJobs(): Promise<JobsListResponse> {
+    return this.jobCall("GET", "/v1/jobs", "list jobs");
+  }
+
+  getJob(id: string): Promise<JobView> {
+    return this.jobCall("GET", `/v1/jobs/${encodeURIComponent(id)}`, "get job");
+  }
+
+  /** FR65: start a new job in a ready project. */
+  createJob(project: string, request: string): Promise<JobView> {
+    return this.jobCall("POST", "/v1/jobs", "create job", { project, request });
+  }
+
+  /** FR66: answer the job's questions. */
+  answerJob(id: string, answers: JobAnswerInput[]): Promise<JobView> {
+    return this.jobCall("POST", `/v1/jobs/${encodeURIComponent(id)}/answers`, "answer job", { answers });
+  }
+
+  /** FR66: approve the proposed scenarios. */
+  approveJob(id: string): Promise<JobView> {
+    return this.jobCall("POST", `/v1/jobs/${encodeURIComponent(id)}/approve`, "approve job", {});
+  }
+
+  /** FR66: reject the proposed scenarios with a note. */
+  rejectJob(id: string, note: string): Promise<JobView> {
+    return this.jobCall("POST", `/v1/jobs/${encodeURIComponent(id)}/reject`, "reject job", { note });
+  }
+
+  /** FR65: cancel a job that has not started. */
+  cancelJob(id: string): Promise<JobView> {
+    return this.jobCall("POST", `/v1/jobs/${encodeURIComponent(id)}/cancel`, "cancel job");
+  }
+
+  /** FR65: "Run queue". */
+  runQueue(): Promise<RunQueueResponse> {
+    return this.jobCall("POST", "/v1/jobs/run-queue", "run queue", {});
   }
 
   /**

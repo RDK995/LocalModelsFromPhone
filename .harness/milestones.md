@@ -987,6 +987,8 @@ beddbfe07afcab7e8f93034e97d4247bb2c2327c on m49-ken-code-job-screens
 
 ### Evidence
 
+- T1 — job wire contract (shared job types, `queue_mode` on GET /v1/jobs, eight phone client job calls, job error sentences): Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3, PASS; verifier re-ran `cd server && bun test src/http && bun run typecheck` (410 pass, exit 0) and `cd mobile && bun test && bun run typecheck` (907 pass, exit 0); `.harness/evidence/M49-T1-verifier.log`. Tests: server/src/http/jobsQueueMode.test.ts, mobile/src/api/client.test.ts, mobile/src/api/errorMessages.test.ts.
+
 ### Validation
 
 ### Review

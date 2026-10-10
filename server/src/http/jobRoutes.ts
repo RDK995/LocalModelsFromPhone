@@ -125,7 +125,7 @@ export function buildJobRoutes(
         return json(service.create({ name: entry.name, language: entry.language }, body.request.trim()), 201);
       },
     },
-    { method: "GET", path: "/v1/jobs", handler: () => json({ jobs: service.list() }) },
+    { method: "GET", path: "/v1/jobs", handler: () => json({ jobs: service.list(), queue_mode: service.queueMode }) },
     {
       // FR62(a) "Run queue". In run-on-my-word mode the queued jobs now start one at a time until the queue
       // is empty; in start-at-once mode it changes nothing. Always 200 with

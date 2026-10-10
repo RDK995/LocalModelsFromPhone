@@ -21339,7 +21339,31 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M49-T1",
+          "title": "job wire contract: shared job types, queue_mode on GET /v1/jobs, phone client job calls",
+          "packet": ".harness/tasks/M49-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "additive server field plus shared wire types and eight client methods; oracle is route and fake-fetch client tests"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS server 410/0 exit 0, mobile 907/0 exit 0, typechecks clean, no files outside allowed, tests not weakened",
+              "evidence": ".harness/evidence/M49-T1-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "notes": "JobCheckView.task is number | null (server CheckRecord.task null for final checks); RunQueueResponse type added"
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],

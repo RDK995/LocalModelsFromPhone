@@ -50,6 +50,17 @@ export const PROJECTS_CONFIG_INVALID_MESSAGE =
 export const PROJECT_CREATE_FAILED_MESSAGE =
   "The Mac couldn't create the project. Try again.";
 
+/** Job refusals (FR65, FR66). */
+export const JOB_NOT_FOUND_MESSAGE = "That job isn't on the Mac any more.";
+export const JOB_UNKNOWN_PROJECT_MESSAGE = "That project isn't on the Mac's list.";
+export const JOB_PROJECT_REFUSED_MESSAGE = "That project can't be used for a job right now.";
+export const JOB_WRONG_STATE_MESSAGE = "That job has moved on, so this can't be done now.";
+export const JOB_INVALID_ANSWERS_MESSAGE = "Those answers didn't fit the questions. Check them and try again.";
+export const JOB_INVALID_NOTE_MESSAGE = "The note can't be used. Check it and try again.";
+export const JOB_INVALID_REQUEST_MESSAGE = "Write what you want done, then try again.";
+export const JOB_MODEL_CONFIG_MESSAGE = "The Mac isn't set up to run jobs yet.";
+export const JOB_CONFIRMATION_REQUIRED_MESSAGE = "A reply is being written. Confirm to go ahead anyway.";
+
 /** `model` unknown (e.g. the operation carried no name) falls back to "the model". */
 export function loadFailedMessage(model?: string): string {
   return `Couldn't load ${model ?? "the model"}. Ollama failed to start it.`;
@@ -108,6 +119,25 @@ export function describeError(error: unknown, model?: string): string {
         return PROJECTS_CONFIG_INVALID_MESSAGE;
       case "create_failed":
         return PROJECT_CREATE_FAILED_MESSAGE;
+      case "job_not_found":
+        return JOB_NOT_FOUND_MESSAGE;
+      case "unknown_project":
+        return JOB_UNKNOWN_PROJECT_MESSAGE;
+      case "project_refused":
+        // A ServerError with no body message carries its code as the message.
+        return error.message && error.message !== error.code ? error.message : JOB_PROJECT_REFUSED_MESSAGE;
+      case "wrong_state":
+        return JOB_WRONG_STATE_MESSAGE;
+      case "invalid_answers":
+        return JOB_INVALID_ANSWERS_MESSAGE;
+      case "invalid_note":
+        return JOB_INVALID_NOTE_MESSAGE;
+      case "invalid_request":
+        return JOB_INVALID_REQUEST_MESSAGE;
+      case "job_model_config":
+        return JOB_MODEL_CONFIG_MESSAGE;
+      case "confirmation_required":
+        return JOB_CONFIRMATION_REQUIRED_MESSAGE;
       default:
         return error.message;
     }

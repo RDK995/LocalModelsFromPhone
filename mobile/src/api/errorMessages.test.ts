@@ -183,3 +183,32 @@ describe("describeError: project refusals (M48)", () => {
     expect(new Set(messages).size).toBe(messages.length);
   });
 });
+
+describe("describeError for job codes (FR65, FR66)", () => {
+  const cases: Array<[string, string]> = [
+    ["job_not_found", "That job isn't on the Mac any more."],
+    ["unknown_project", "That project isn't on the Mac's list."],
+    ["wrong_state", "That job has moved on, so this can't be done now."],
+    ["invalid_answers", "Those answers didn't fit the questions. Check them and try again."],
+    ["invalid_note", "The note can't be used. Check it and try again."],
+    ["invalid_request", "Write what you want done, then try again."],
+    ["job_model_config", "The Mac isn't set up to run jobs yet."],
+    ["confirmation_required", "A reply is being written. Confirm to go ahead anyway."],
+  ];
+
+  for (const [code, sentence] of cases) {
+    it(`maps ServerError('${code}') to its exact sentence`, () => {
+      expect(describeError(new ServerError(code, "server text"))).toBe(sentence);
+    });
+  }
+
+  it("project_refused uses the server's own words when it has them", () => {
+    expect(describeError(new ServerError("project_refused", "That folder is not a git repository."))).toBe(
+      "That folder is not a git repository."
+    );
+  });
+
+  it("project_refused falls back to a plain sentence when the server sent no words", () => {
+    expect(describeError(new ServerError("project_refused"))).toBe("That project can't be used for a job right now.");
+  });
+});
