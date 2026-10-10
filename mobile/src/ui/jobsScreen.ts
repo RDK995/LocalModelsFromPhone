@@ -12,8 +12,11 @@ import type {
   Project,
   QueueMode,
   RunQueueResponse,
+  SignOffApproveResponse,
+  SignOffView,
 } from "@shared/api";
 import type { APIClient } from "@/api/client";
+import { ServerError } from "@/api/client";
 import { describeError } from "@/api/errorMessages";
 
 export const JOB_STATE_LABELS: Record<JobState, string> = {
@@ -238,6 +241,178 @@ export function runQueue(
   client: Pick<APIClient, "runQueue">
 ): Promise<Result<{ response: RunQueueResponse }>> {
   return attempt(() => client.runQueue(), (response) => ({ ok: true as const, response }));
+}
+
+// ---- package requests, stop, resume, throw away, send back (FR70-FR75) ----
+
+export const SEND_BACK_NO_NOTE_MESSAGE = "Say what to change before sending it back.";
+export const THROW_AWAY_PROMPT =
+  "Throw this job away? The work and its branch will be deleted, and this can't be undone.";
+
+export type ActionResult = Result<{ job: JobView }> | { ok: false; needsConfirm: true; message: string };
+
+/** An FR6 "reply being written" warning arrives as a ServerError with this code; the screen asks again with confirm. */
+async function act(call: () => Promise<JobView>): Promise<ActionResult> {
+  try {
+    return { ok: true, job: await call() };
+  } catch (e) {
+    if (e instanceof ServerError && e.code === "confirmation_required") {
+      return { ok: false, needsConfirm: true, message: describeError(e) };
+    }
+    return { ok: false, message: describeError(e) };
+  }
+}
+
+export interface PendingPackage {
+  package: string;
+  version: string;
+  registry: "npm" | "PyPI";
+  reason: string;
+}
+
+export function pendingPackage(job: JobView): PendingPackage | null {
+  if (job.waiting_for !== "package") return null;
+  const reqs = job.package_requests ?? [];
+  const p = reqs[reqs.length - 1];
+  if (!p || p.decision !== null) return null;
+  return { package: p.package, version: p.version, registry: p.registry === "pypi" ? "PyPI" : "npm", reason: p.reason };
+}
+
+export function allowPackage(
+  client: Pick<APIClient, "allowPackage">,
+  jobId: string,
+  confirm?: boolean
+): Promise<ActionResult> {
+  return act(() => client.allowPackage(jobId, confirm));
+}
+
+export function refusePackage(
+  client: Pick<APIClient, "refusePackage">,
+  jobId: string,
+  confirm?: boolean
+): Promise<ActionResult> {
+  return act(() => client.refusePackage(jobId, confirm));
+}
+
+export interface JobActions {
+  stop: boolean;
+  resume: boolean;
+  throwAway: boolean;
+  sendBack: boolean;
+}
+
+/** Follows the server: stop only a running job; resume only stopped or interrupted; send back stuck or ready; throw away those and holding jobs. */
+export function jobActions(job: JobView): JobActions {
+  const s = job.state;
+  const holding = s === "stopped" || s === "interrupted";
+  const review = s === "stuck" || s === "ready_for_sign_off";
+  return { stop: s === "running", resume: holding, throwAway: holding || review, sendBack: review };
+}
+
+export interface StuckModel {
+  failingCheck: string;
+  output: string;
+  tried: string[];
+}
+
+export function stuckView(job: JobView): StuckModel | null {
+  if (job.state !== "stuck" || !job.stuck) return null;
+  const c = job.stuck.failing_check;
+  return {
+    failingCheck: c === null ? "" : (CHECK_LABELS[c] ?? c),
+    output: job.stuck.output.trim(),
+    tried: job.stuck.steps_tried,
+  };
+}
+
+export function stop(client: Pick<APIClient, "stopJob">, jobId: string): Promise<Result<{ job: JobView }>> {
+  return attempt(() => client.stopJob(jobId), (job) => ({ ok: true as const, job }));
+}
+
+export function resume(client: Pick<APIClient, "resumeJob">, jobId: string, confirm?: boolean): Promise<ActionResult> {
+  return act(() => client.resumeJob(jobId, confirm));
+}
+
+/** The server refuses an empty note (invalid_note), so it is refused here first. */
+export async function sendBack(
+  client: Pick<APIClient, "sendBackJob">,
+  jobId: string,
+  note: string,
+  confirm?: boolean
+): Promise<ActionResult> {
+  const n = note.trim();
+  if (n === "") return { ok: false, message: SEND_BACK_NO_NOTE_MESSAGE };
+  return act(() => client.sendBackJob(jobId, n, confirm));
+}
+
+export function throwAwayPrompt(_job: JobView): string {
+  return THROW_AWAY_PROMPT;
+}
+
+/** The only path to throwAwayJob; the screen calls it after the owner agrees to the prompt. */
+export function confirmThrowAway(
+  client: Pick<APIClient, "throwAwayJob">,
+  jobId: string,
+  confirmReply?: boolean
+): Promise<ActionResult> {
+  return act(() => client.throwAwayJob(jobId, confirmReply ? { confirm: true, confirmReply: true } : { confirm: true }));
+}
+
+// ---- sign-off ----
+
+export interface SignOffModel {
+  scenarios: Array<{ name: string; passed: boolean; line: string }>;
+  checks: Array<{ command: string; exitStatus: number; line: string }>;
+  files: Array<{
+    path: string;
+    added: number;
+    removed: number;
+    line: string;
+    diffLines: Array<{ text: string; kind: "add" | "remove" | "context" | "header" }>;
+  }>;
+}
+
+function classifyDiffLine(text: string): "add" | "remove" | "context" | "header" {
+  if (text.startsWith("+++") || text.startsWith("---") || text.startsWith("@@") || text.startsWith("diff ")) return "header";
+  if (text.startsWith("+")) return "add";
+  if (text.startsWith("-")) return "remove";
+  return "context";
+}
+
+export function toSignOffView(view: SignOffView): SignOffModel {
+  return {
+    scenarios: view.scenarios.map((s) => ({
+      name: s.name,
+      passed: s.result === "passed",
+      line: `${s.name}: ${s.result}`,
+    })),
+    checks: view.checks.map((c) => ({
+      command: c.command,
+      exitStatus: c.exit_status,
+      line: `${c.command}: ${c.exit_status === 0 ? "passed" : `failed (exit ${c.exit_status})`}`,
+    })),
+    files: view.files.map((f) => ({
+      path: f.path,
+      added: f.added,
+      removed: f.removed,
+      line: `+${f.added} \u2212${f.removed}`,
+      diffLines: f.diff.split("\n").map((text) => ({ text, kind: classifyDiffLine(text) })),
+    })),
+  };
+}
+
+export function loadSignOff(
+  client: Pick<APIClient, "getSignOff">,
+  jobId: string
+): Promise<Result<{ signOff: SignOffView }>> {
+  return attempt(() => client.getSignOff(jobId), (signOff) => ({ ok: true as const, signOff }));
+}
+
+export function approveSignOff(
+  client: Pick<APIClient, "approveSignOff">,
+  jobId: string
+): Promise<Result<{ job: SignOffApproveResponse; branch: string | null }>> {
+  return attempt(() => client.approveSignOff(jobId), (job) => ({ ok: true as const, job, branch: job.branch }));
 }
 
 // ---- live updates ----

@@ -5,7 +5,7 @@
 import { describe, it, expect } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { JobState, JobView, Project } from "@shared/api";
+import type { JobPackageRequest, JobState, JobView, Project, SignOffView } from "@shared/api";
 import { ServerError } from "@/api/client";
 import {
   describeError,
@@ -13,6 +13,19 @@ import {
   JOB_UNKNOWN_PROJECT_MESSAGE,
 } from "@/api/errorMessages";
 import {
+  allowPackage,
+  approveSignOff,
+  confirmThrowAway,
+  jobActions,
+  loadSignOff,
+  pendingPackage,
+  refusePackage,
+  resume,
+  sendBack,
+  stop,
+  stuckView,
+  throwAwayPrompt,
+  toSignOffView,
   answerFromTap,
   answerFromText,
   approve,
@@ -347,6 +360,144 @@ describe("createJobPoller", () => {
     ft.fire();
     await flush();
     expect(got[1]).toEqual({ ok: true, value: 2 });
+  });
+});
+
+const pkgReq = (over: Partial<JobPackageRequest> = {}): JobPackageRequest => ({
+  n: 1, at: "2026-01-01T00:02:00.000Z", task: 0, registry: "npm", package: "left-pad", version: "1.3.0",
+  reason: "pads strings", decision: null, install: null, ...over,
+});
+
+describe("package requests", () => {
+  it("shows the pending request in plain words", () => {
+    const j = job({ waiting_for: "package", package_requests: [pkgReq({ n: 1, decision: { kind: "allow", at: "x" } }), pkgReq({ n: 2, registry: "pypi", package: "requests", version: "2.0", reason: "http" })] });
+    expect(pendingPackage(j)).toEqual({ package: "requests", version: "2.0", registry: "PyPI", reason: "http" });
+    expect(pendingPackage(job({ waiting_for: "package", package_requests: [pkgReq()] }))?.registry).toBe("npm");
+  });
+  it("is null when not waiting for a package", () => {
+    expect(pendingPackage(job({ package_requests: [pkgReq()] }))).toBeNull();
+    expect(pendingPackage(job({ waiting_for: "package" }))).toBeNull();
+  });
+  it("allow and refuse call the client and return the job", async () => {
+    const calls: string[] = [];
+    const j = job({ state: "running" });
+    const client = {
+      allowPackage: async (id: string) => { calls.push(`allow ${id}`); return j; },
+      refusePackage: async (id: string) => { calls.push(`refuse ${id}`); return j; },
+    };
+    expect(await allowPackage(client, "j1")).toEqual({ ok: true, job: j });
+    expect(await refusePackage(client, "j1")).toEqual({ ok: true, job: j });
+    expect(calls).toEqual(["allow j1", "refuse j1"]);
+  });
+  it("turns a failure into a message", async () => {
+    const err = new ServerError("wrong_state");
+    const r = await allowPackage({ allowPackage: async () => { throw err; } }, "j1");
+    expect(r).toEqual({ ok: false, message: describeError(err) });
+  });
+});
+
+describe("jobActions", () => {
+  const acts = (state: JobState) => jobActions(job({ state }));
+  it("matches what the server accepts", () => {
+    expect(acts("running")).toEqual({ stop: true, resume: false, throwAway: false, sendBack: false });
+    expect(acts("stopped")).toEqual({ stop: false, resume: true, throwAway: true, sendBack: false });
+    expect(acts("interrupted")).toEqual({ stop: false, resume: true, throwAway: true, sendBack: false });
+    expect(acts("stuck")).toEqual({ stop: false, resume: false, throwAway: true, sendBack: true });
+    expect(acts("ready_for_sign_off")).toEqual({ stop: false, resume: false, throwAway: true, sendBack: true });
+    for (const s of ["approved", "queued", "clarifying", "waiting_for_you", "not_agreed", "thrown_away"] as JobState[]) {
+      expect(acts(s)).toEqual({ stop: false, resume: false, throwAway: false, sendBack: false });
+    }
+  });
+});
+
+describe("stuckView", () => {
+  it("gives the failing check, trimmed output and what was tried", () => {
+    const j = job({ state: "stuck", stuck: { reason: "r", failing_check: "unit_tests", output: "  boom\n", steps_tried: ["a", "b"] } });
+    expect(stuckView(j)).toEqual({ failingCheck: "unit tests", output: "boom", tried: ["a", "b"] });
+  });
+  it("copes with no failing check and is null when not stuck", () => {
+    const j = job({ state: "stuck", stuck: { reason: "gave up", failing_check: null, output: "", steps_tried: [] } });
+    expect(stuckView(j)?.tried).toEqual([]);
+    expect(stuckView(job({ state: "running", stuck: null }))).toBeNull();
+    expect(stuckView(job({ state: "stuck" }))).toBeNull();
+  });
+});
+
+describe("job actions as results", () => {
+  const stoppedJob = job({ state: "stopped" });
+  it("stop and resume return the job", async () => {
+    const calls: unknown[][] = [];
+    const client = {
+      stopJob: async (id: string) => { calls.push(["stop", id]); return stoppedJob; },
+      resumeJob: async (id: string, c?: boolean) => { calls.push(["resume", id, c]); return job(); },
+    };
+    const s = await stop(client, "j1");
+    expect(s).toEqual({ ok: true, job: stoppedJob });
+    if (s.ok) expect(JOB_STATE_LABELS[s.job.state]).toBe("Stopped");
+    expect(await resume(client, "j1")).toEqual({ ok: true, job: job() });
+    await resume(client, "j1", true);
+    expect(calls).toEqual([["stop", "j1"], ["resume", "j1", undefined], ["resume", "j1", true]]);
+  });
+  it("sendBack trims the note and refuses a blank one without calling the client", async () => {
+    const calls: unknown[][] = [];
+    const client = { sendBackJob: async (id: string, n: string, c?: boolean) => { calls.push([id, n, c]); return job(); } };
+    const blank = await sendBack(client, "j1", "   ");
+    expect(blank.ok).toBe(false);
+    expect(calls).toEqual([]);
+    expect(await sendBack(client, "j1", "  fix it ")).toEqual({ ok: true, job: job() });
+    expect(calls).toEqual([["j1", "fix it", undefined]]);
+  });
+  it("a reply in progress asks to confirm", async () => {
+    const err = new ServerError("confirmation_required");
+    const r = await stop({ stopJob: async () => { throw err; } }, "j1");
+    expect(r).toEqual({ ok: false, message: describeError(err) });
+    const r2 = await resume({ resumeJob: async () => { throw err; } }, "j1");
+    expect(r2).toEqual({ ok: false, needsConfirm: true, message: describeError(err) });
+    const r3 = await sendBack({ sendBackJob: async () => { throw err; } }, "j1", "x");
+    expect(r3).toMatchObject({ ok: false, needsConfirm: true });
+  });
+  it("throw away is a prompt, then confirmThrowAway with confirm true", async () => {
+    const prompt = throwAwayPrompt(job({ state: "stuck" }));
+    expect(prompt.length).toBeGreaterThan(10);
+    expect(prompt.toLowerCase()).toContain("branch");
+    const calls: unknown[][] = [];
+    const client = { throwAwayJob: async (id: string, o: { confirm: true; confirmReply?: boolean }) => { calls.push([id, o]); return job({ state: "thrown_away" }); } };
+    const r = await confirmThrowAway(client, "j1");
+    expect(r.ok && JOB_STATE_LABELS[r.job.state]).toBe("Thrown away");
+    await confirmThrowAway(client, "j1", true);
+    expect(calls).toEqual([["j1", { confirm: true }], ["j1", { confirm: true, confirmReply: true }]]);
+    const err = new ServerError("confirmation_required");
+    const bad = await confirmThrowAway({ throwAwayJob: async () => { throw err; } }, "j1");
+    expect(bad).toMatchObject({ ok: false, needsConfirm: true });
+  });
+});
+
+describe("sign-off", () => {
+  const view: SignOffView = {
+    branch: "ken/j1", base_commit: "a", head_commit: "b",
+    scenarios: [{ name: "Footer shows", result: "passed" }, { name: "Footer hides", result: "failed" }],
+    checks: [{ at: "x", task: null, check: "lint", command: "bun lint", exit_status: 0, output: "" }, { at: "x", task: null, check: "unit_tests", command: "bun test", exit_status: 1, output: "" }],
+    files: [{ path: "a.ts", added: 12, removed: 3, sha256: "s", diff: "diff --git a/a.ts b/a.ts\n--- a/a.ts\n+++ b/a.ts\n@@ -1,2 +1,2 @@\n ctx\n-old\n+new" }],
+  };
+  it("toSignOffView shapes scenarios, checks and files", () => {
+    const m = toSignOffView(view);
+    expect(m.scenarios.map((s) => [s.name, s.passed])).toEqual([["Footer shows", true], ["Footer hides", false]]);
+    expect(m.scenarios[0]!.line).toContain("passed");
+    expect(m.scenarios[1]!.line).toContain("failed");
+    expect(m.checks.map((c) => [c.command, c.exitStatus])).toEqual([["bun lint", 0], ["bun test", 1]]);
+    expect(m.checks[1]!.line).toContain("bun test");
+    expect(m.files[0]!.line).toBe("+12 \u22123");
+    expect(m.files[0]!.diffLines.map((d) => d.kind)).toEqual(["header", "header", "header", "header", "context", "remove", "add"]);
+    expect(m.files[0]!.diffLines[5]).toEqual({ text: "-old", kind: "remove" });
+  });
+  it("loadSignOff and approveSignOff", async () => {
+    expect(await loadSignOff({ getSignOff: async () => view }, "j1")).toEqual({ ok: true, signOff: view });
+    const bad = new ServerError("wrong_state");
+    expect(await loadSignOff({ getSignOff: async () => { throw bad; } }, "j1")).toEqual({ ok: false, message: describeError(bad) });
+    const approved = { ...job({ state: "approved" }), branch: "ken/j1" };
+    const r = await approveSignOff({ approveSignOff: async () => approved }, "j1");
+    expect(r.ok && r.branch).toBe("ken/j1");
+    expect(r.ok && r.job.state).toBe("approved");
   });
 });
 
