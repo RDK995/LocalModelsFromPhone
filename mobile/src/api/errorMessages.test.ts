@@ -15,7 +15,7 @@ import {
   describeError,
   describeOperationFailure,
 } from "./errorMessages";
-import { ServerError, UnauthorizedError, UnreachableError } from "./client";
+import { APIClient, ServerError, UnauthorizedError, UnreachableError } from "./client";
 import type { Operation } from "@shared/api";
 
 describe("describeError", () => {
@@ -210,5 +210,43 @@ describe("describeError for job codes (FR65, FR66)", () => {
 
   it("project_refused falls back to a plain sentence when the server sent no words", () => {
     expect(describeError(new ServerError("project_refused"))).toBe("That project can't be used for a job right now.");
+  });
+});
+
+describe("job_running (FR73)", () => {
+  const SENTENCE = "A coding job is running \u2014 wait for it or stop it";
+  const refusal = () =>
+    new Response(JSON.stringify({ error: "job_running", message: SENTENCE }), {
+      status: 409,
+      headers: { "Content-Type": "application/json" },
+    });
+  const client = () => {
+    const c = new APIClient("http://mac", (async () => refusal()) as unknown as typeof fetch);
+    c.setToken("t");
+    return c;
+  };
+
+  it("uses the server's sentence when present", () => {
+    expect(describeError(new ServerError("job_running", "Server words."))).toBe("Server words.");
+  });
+
+  it("falls back to the fixed sentence when the server sent no words", () => {
+    expect(describeError(new ServerError("job_running"))).toBe(SENTENCE);
+  });
+
+  it("a chat send refused with 409 job_running shows that sentence", async () => {
+    let shown = "";
+    await client().chat(
+      { model: "m", messages: [{ role: "user", content: "hi" }] } as never,
+      { onEvent: () => {}, onError: () => {}, onComplete: () => {} }
+    ).catch((e) => {
+      shown = describeError(e);
+    });
+    expect(shown).toBe(SENTENCE);
+  });
+
+  it("a model load refused with 409 job_running shows that sentence", async () => {
+    const error = await client().loadModel({ name: "m" }).catch((e) => e);
+    expect(describeError(error, "m")).toBe(SENTENCE);
   });
 });

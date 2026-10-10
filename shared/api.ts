@@ -220,6 +220,52 @@ export interface JobCheckView {
   output: string;
 }
 
+/** FR70: a dependency the worker asked for, as it appears in JobView.package_requests (oldest first; the pending one is last with decision null). */
+export interface JobPackageRequest {
+  n: number;
+  at: string;
+  /** Index into plan.tasks of the task that asked. */
+  task: number;
+  registry: "npm" | "pypi";
+  package: string;
+  version: string;
+  reason: string;
+  decision: { kind: "allow" | "refuse" | "unanswered"; at: string } | null;
+  install: { command: string; exit_status: number; output: string; timed_out: boolean } | null;
+}
+
+/** FR71: why a job became stuck, as JobView.stuck. */
+export interface JobStuckView {
+  reason: string;
+  /** The check whose failure was last seen, or null. */
+  failing_check: string | null;
+  /** Its trimmed output (or the failure reason). */
+  output: string;
+  steps_tried: string[];
+}
+
+/** FR71: the multiple-choice question about a task that keeps failing, as JobView.task_question. */
+export interface JobTaskQuestion {
+  at: string;
+  task: number;
+  question: string;
+  options: string[];
+  decision: { kind: "chosen"; at: string; choice: number; option: string } | { kind: "unanswered"; at: string } | null;
+}
+
+/** FR72: 200 answer of GET /v1/jobs/{id}/sign-off. */
+export interface SignOffView {
+  branch: string;
+  base_commit: string;
+  head_commit: string;
+  scenarios: Array<{ name: string; result: "passed" | "failed" }>;
+  checks: JobCheckView[];
+  files: Array<{ path: string; added: number; removed: number; sha256: string; diff: string }>;
+}
+
+/** 200 answer of POST /v1/jobs/{id}/sign-off/approve: the job plus the branch holding the work. */
+export type SignOffApproveResponse = JobView & { branch: string | null };
+
 /** The parts of the server's Job the phone reads (FR65, FR66); extra server fields are ignored. */
 export interface JobView {
   id: string;
@@ -237,6 +283,12 @@ export interface JobView {
   stage: string | null;
   current_task: number | null;
   checks: JobCheckView[];
+  /** FR70: dependencies the worker asked for, oldest first. */
+  package_requests?: JobPackageRequest[];
+  /** FR71: the latest question about a failing task; null when none. */
+  task_question?: JobTaskQuestion | null;
+  /** FR71: set when the job became stuck through the failing-task ladder. */
+  stuck?: JobStuckView | null;
 }
 
 /** 200 answer of GET /v1/jobs. */

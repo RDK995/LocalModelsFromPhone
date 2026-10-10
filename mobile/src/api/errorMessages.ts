@@ -61,6 +61,9 @@ export const JOB_INVALID_REQUEST_MESSAGE = "Write what you want done, then try a
 export const JOB_MODEL_CONFIG_MESSAGE = "The Mac isn't set up to run jobs yet.";
 export const JOB_CONFIRMATION_REQUIRED_MESSAGE = "A reply is being written. Confirm to go ahead anyway.";
 
+/** FR73: fallback for a `job_running` refusal when the server sent no words of its own. */
+export const JOB_RUNNING_MESSAGE = "A coding job is running \u2014 wait for it or stop it";
+
 /** `model` unknown (e.g. the operation carried no name) falls back to "the model". */
 export function loadFailedMessage(model?: string): string {
   return `Couldn't load ${model ?? "the model"}. Ollama failed to start it.`;
@@ -136,6 +139,8 @@ export function describeError(error: unknown, model?: string): string {
         return JOB_INVALID_REQUEST_MESSAGE;
       case "job_model_config":
         return JOB_MODEL_CONFIG_MESSAGE;
+      case "job_running":
+        return error.message && error.message !== error.code ? error.message : JOB_RUNNING_MESSAGE;
       case "confirmation_required":
         return JOB_CONFIRMATION_REQUIRED_MESSAGE;
       default:

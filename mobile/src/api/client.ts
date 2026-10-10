@@ -30,6 +30,8 @@ import type {
   JobView,
   JobsListResponse,
   RunQueueResponse,
+  SignOffView,
+  SignOffApproveResponse,
 } from "@shared/api";
 import { resumeDelayMs, RESUME_BUDGET_MS } from "./resume";
 
@@ -533,6 +535,52 @@ export class APIClient {
   /** FR65: cancel a job that has not started. */
   cancelJob(id: string): Promise<JobView> {
     return this.jobCall("POST", `/v1/jobs/${encodeURIComponent(id)}/cancel`, "cancel job");
+  }
+
+  /** FR73: stop a running job. */
+  stopJob(id: string): Promise<JobView> {
+    return this.jobCall("POST", `/v1/jobs/${encodeURIComponent(id)}/stop`, "stop job");
+  }
+
+  /** FR75: resume an interrupted or stopped job; `confirm` answers a "reply being written" warning. */
+  resumeJob(id: string, confirm?: boolean): Promise<JobView> {
+    return this.jobCall("POST", `/v1/jobs/${encodeURIComponent(id)}/resume`, "resume job", confirm ? { confirm: true } : {});
+  }
+
+  /** FR72: throw the job's work away; `confirm` confirms the deletion, `confirmReply` the FR6 warning. */
+  throwAwayJob(id: string, opts: { confirm: true; confirmReply?: boolean }): Promise<JobView> {
+    return this.jobCall("POST", `/v1/jobs/${encodeURIComponent(id)}/throw-away`, "throw away job", {
+      confirm: true,
+      ...(opts.confirmReply ? { confirm_reply: true } : {}),
+    });
+  }
+
+  /** FR72: send the work back with a note. */
+  sendBackJob(id: string, note: string, confirm?: boolean): Promise<JobView> {
+    return this.jobCall("POST", `/v1/jobs/${encodeURIComponent(id)}/send-back`, "send back job", {
+      note,
+      ...(confirm ? { confirm: true } : {}),
+    });
+  }
+
+  /** FR72: what the job changed, for sign-off. */
+  getSignOff(id: string): Promise<SignOffView> {
+    return this.jobCall("GET", `/v1/jobs/${encodeURIComponent(id)}/sign-off`, "get sign-off");
+  }
+
+  /** FR72: approve the finished work; the reply names the branch. */
+  approveSignOff(id: string): Promise<SignOffApproveResponse> {
+    return this.jobCall("POST", `/v1/jobs/${encodeURIComponent(id)}/sign-off/approve`, "approve sign-off", {});
+  }
+
+  /** FR70: allow the package the worker asked for. */
+  allowPackage(id: string, confirm?: boolean): Promise<JobView> {
+    return this.jobCall("POST", `/v1/jobs/${encodeURIComponent(id)}/package/allow`, "allow package", confirm ? { confirm: true } : {});
+  }
+
+  /** FR70: refuse the package the worker asked for. */
+  refusePackage(id: string, confirm?: boolean): Promise<JobView> {
+    return this.jobCall("POST", `/v1/jobs/${encodeURIComponent(id)}/package/refuse`, "refuse package", confirm ? { confirm: true } : {});
   }
 
   /** FR65: "Run queue". */

@@ -2971,6 +2971,96 @@ describe("APIClient job calls (FR65, FR66, FR74)", () => {
     expect(result).toEqual(reply);
   });
 
+  it("stopJob POSTs to stop", async () => {
+    const { seen, result } = await run((c) => c.stopJob("j1"), job);
+    expect(seen).toMatchObject({ url: `${BASE_URL}/v1/jobs/j1/stop`, method: "POST", auth: "Bearer tok" });
+    expect(result).toEqual(job);
+  });
+
+  it("resumeJob POSTs {} or {confirm:true} to resume", async () => {
+    const plain = await run((c) => c.resumeJob("j1"), job);
+    expect(plain.seen).toMatchObject({ url: `${BASE_URL}/v1/jobs/j1/resume`, method: "POST" });
+    expect(plain.seen.body).toEqual({});
+    const confirmed = await run((c) => c.resumeJob("j1", true), job);
+    expect(confirmed.seen.body).toEqual({ confirm: true });
+    expect(confirmed.result).toEqual(job);
+  });
+
+  it("throwAwayJob POSTs {confirm:true} and optionally {confirm_reply:true}", async () => {
+    const a = await run((c) => c.throwAwayJob("j1", { confirm: true }), job);
+    expect(a.seen).toMatchObject({ url: `${BASE_URL}/v1/jobs/j1/throw-away`, method: "POST" });
+    expect(a.seen.body).toEqual({ confirm: true });
+    const b = await run((c) => c.throwAwayJob("j1", { confirm: true, confirmReply: true }), job);
+    expect(b.seen.body).toEqual({ confirm: true, confirm_reply: true });
+    expect(b.result).toEqual(job);
+  });
+
+  it("sendBackJob POSTs {note} and optionally confirm", async () => {
+    const a = await run((c) => c.sendBackJob("j1", "fix it"), job);
+    expect(a.seen).toMatchObject({ url: `${BASE_URL}/v1/jobs/j1/send-back`, method: "POST" });
+    expect(a.seen.body).toEqual({ note: "fix it" });
+    const b = await run((c) => c.sendBackJob("j1", "fix it", true), job);
+    expect(b.seen.body).toEqual({ note: "fix it", confirm: true });
+  });
+
+  it("getSignOff GETs the sign-off view with typed scenarios, checks and files", async () => {
+    const view = {
+      branch: "job/j1",
+      base_commit: "aaa",
+      head_commit: "bbb",
+      scenarios: [{ name: "adds", result: "passed" }],
+      checks: [{ at: "t", task: 0, check: "unit", command: "bun test", exit_status: 0, output: "" }],
+      files: [{ path: "a.ts", added: 3, removed: 1, sha256: "x", diff: "@@ -1 +1 @@" }],
+    };
+    const { seen, result } = await run((c) => c.getSignOff("j1"), view);
+    expect(seen).toMatchObject({ url: `${BASE_URL}/v1/jobs/j1/sign-off`, method: "GET", auth: "Bearer tok" });
+    const typed = result as import("@shared/api").SignOffView;
+    expect(typed.scenarios[0].result).toBe("passed");
+    expect(typed.checks[0].exit_status).toBe(0);
+    expect(typed.files[0].added).toBe(3);
+    expect(typed.files[0].diff).toBe("@@ -1 +1 @@");
+    expect(typed.branch).toBe("job/j1");
+  });
+
+  it("approveSignOff POSTs to sign-off/approve and returns the job with its branch", async () => {
+    const reply = { ...job, branch: "job/j1" };
+    const { seen, result } = await run((c) => c.approveSignOff("j1"), reply);
+    expect(seen).toMatchObject({ url: `${BASE_URL}/v1/jobs/j1/sign-off/approve`, method: "POST" });
+    expect(result).toEqual(reply);
+  });
+
+  it("allowPackage and refusePackage POST to their paths with optional confirm", async () => {
+    const a = await run((c) => c.allowPackage("j1"), job);
+    expect(a.seen).toMatchObject({ url: `${BASE_URL}/v1/jobs/j1/package/allow`, method: "POST" });
+    expect(a.seen.body).toEqual({});
+    const b = await run((c) => c.refusePackage("j1", true), job);
+    expect(b.seen).toMatchObject({ url: `${BASE_URL}/v1/jobs/j1/package/refuse`, method: "POST" });
+    expect(b.seen.body).toEqual({ confirm: true });
+  });
+
+  it("every new call maps a 409 wrong_state to ServerError and confirmation_required to its code", async () => {
+    const calls: Array<(c: APIClient) => Promise<unknown>> = [
+      (c) => c.stopJob("j1"),
+      (c) => c.resumeJob("j1"),
+      (c) => c.throwAwayJob("j1", { confirm: true }),
+      (c) => c.sendBackJob("j1", "n"),
+      (c) => c.getSignOff("j1"),
+      (c) => c.approveSignOff("j1"),
+      (c) => c.allowPackage("j1"),
+      (c) => c.refusePackage("j1"),
+    ];
+    for (const code of ["wrong_state", "confirmation_required"]) {
+      for (const call of calls) {
+        const fetchMock = mock(async () => jsonResponse({ error: code, message: "m" }, 409));
+        const client = new APIClient(BASE_URL, fetchMock as unknown as typeof fetch);
+        client.setToken("t");
+        const error = await call(client).catch((e) => e);
+        expect(error).toBeInstanceOf(ServerError);
+        expect((error as ServerError).code).toBe(code);
+      }
+    }
+  });
+
   it("a 409 wrong_state throws ServerError with that code", async () => {
     const fetchMock = mock(async () => jsonResponse({ error: "wrong_state", message: "moved on" }, 409));
     const client = new APIClient(BASE_URL, fetchMock as unknown as typeof fetch);
