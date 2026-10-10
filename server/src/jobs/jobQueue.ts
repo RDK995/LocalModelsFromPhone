@@ -32,8 +32,13 @@ export class JobScheduler {
   constructor(
     private readonly store: JobStore,
     readonly mode: QueueMode,
-    /** Moves the job to "running" (and saves it) synchronously, then runs it in the background. */
-    private readonly start: (job: Job) => void
+    /**
+     * Starts the job: moves it to "running" (and saves it), at once or after FR77's Ollama version verdict, then runs it
+     * in the background. Until it has started or been refused, `starting` is true.
+     */
+    private readonly start: (job: Job) => void,
+    /** FR77: true while a job handed to `start` waits for its verdict; it holds the queue like a running job. */
+    private readonly starting: () => boolean = () => false
   ) {}
 
   /**
@@ -63,13 +68,13 @@ export class JobScheduler {
    */
   wouldStartAdded(released: ReadonlySet<string> = new Set()): boolean {
     const jobs = this.store.list();
-    return !jobs.some((j) => !released.has(j.id) && holdsQueue(j)) && this.queued(jobs).length === 0 && (this.mode === "start_at_once" || this.runRequested);
+    return !this.starting() && !jobs.some((j) => !released.has(j.id) && holdsQueue(j)) && this.queued(jobs).length === 0 && (this.mode === "start_at_once" || this.runRequested);
   }
 
   /** FR6: whether "Run queue" now would start a job: nothing holds the queue (jobs in `released` aside) and one is queued. */
   wouldStartOnRun(released: ReadonlySet<string> = new Set()): boolean {
     const jobs = this.store.list();
-    return !jobs.some((j) => !released.has(j.id) && holdsQueue(j)) && this.queued(jobs).length > 0;
+    return !this.starting() && !jobs.some((j) => !released.has(j.id) && holdsQueue(j)) && this.queued(jobs).length > 0;
   }
 
   /**
@@ -78,7 +83,7 @@ export class JobScheduler {
    */
   wouldStartAfterRelease(id: string): boolean {
     const jobs = this.store.list();
-    return !jobs.some((j) => j.id !== id && holdsQueue(j)) && this.queued(jobs).length > 0 && (this.mode === "start_at_once" || this.runRequested);
+    return !this.starting() && !jobs.some((j) => j.id !== id && holdsQueue(j)) && this.queued(jobs).length > 0 && (this.mode === "start_at_once" || this.runRequested);
   }
 
   /** "Run queue": in run-on-my-word mode the queue now runs to its end. Returns the id of the job this started, if any. */
@@ -91,8 +96,10 @@ export class JobScheduler {
    * Starts the earliest queued job when none is running, interrupted or stopped and the mode allows. Returns its
    * id, or null. An interrupted (FR75) or stopped (FR73) job holds the queue until it is resumed or thrown away; a job
    * waiting for the owner's answer to a package request (FR70) or a task question (FR71) holds it until it is answered.
+   * A job waiting for FR77's verdict holds it until it has started or been refused.
    */
   kick(): string | null {
+    if (this.starting()) return null;
     const jobs = this.store.list();
     if (jobs.some(holdsQueue)) return null;
     const [next] = this.queued(jobs);

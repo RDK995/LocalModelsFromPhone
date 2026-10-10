@@ -638,3 +638,33 @@ describe("OllamaClient chat tools", () => {
     }
   });
 });
+
+describe("OllamaClient version (FR77)", () => {
+  it("version() sends GET /api/version and returns Ollama's version string", async () => {
+    const seen: string[] = [];
+    const server = fakeOllamaHttp((req) => {
+      seen.push(`${req.method} ${new URL(req.url).pathname}`);
+      return new Response(JSON.stringify({ version: "0.32.14" }), { headers: { "Content-Type": "application/json" } });
+    });
+    try {
+      const client = new OllamaClient(`http://127.0.0.1:${server.port}`);
+      expect(await client.version()).toBe("0.32.14");
+      expect(seen).toEqual(["GET /api/version"]);
+    } finally {
+      server.stop(true);
+    }
+  });
+
+  it("version() throws when Ollama answers non-OK or gives no version string", async () => {
+    let body: { status: number; text: string } = { status: 500, text: "{}" };
+    const server = fakeOllamaHttp(() => new Response(body.text, { status: body.status }));
+    try {
+      const client = new OllamaClient(`http://127.0.0.1:${server.port}`);
+      await expect(client.version()).rejects.toThrow();
+      body = { status: 200, text: JSON.stringify({ nothing: true }) };
+      await expect(client.version()).rejects.toThrow();
+    } finally {
+      server.stop(true);
+    }
+  });
+});

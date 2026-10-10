@@ -35,6 +35,18 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { applySearchReplace } from "../src/edits/forgivingApplier";
+import {
+  classifyDecision,
+  classifyDetail,
+  DECISION_COUNT,
+  DECISION_NUM_PREDICT,
+  DECISION_SCHEMA,
+  decisionPrompt,
+  type DecisionClass,
+} from "../src/jobs/jsonValidity";
+
+/** FR62 (4) lives in src/jobs/jsonValidity.ts so the server reuses it (FR77); re-exported for the study's callers. */
+export { classifyDecision, DECISION_SCHEMA };
 
 export const STUDY_NUM_CTX = 40960;
 const NUM_PREDICT = 128;
@@ -114,7 +126,7 @@ export interface StudySummary {
   restore: { before: ResidentModel[]; after: ResidentModel[]; restored: boolean; detail: string };
 }
 
-export type DecisionClass = "valid" | "invalid" | "empty" | "thinking_leaked";
+export type { DecisionClass };
 export interface DecisionFigures {
   requested: number;
   valid: number;
@@ -207,90 +219,6 @@ const searchReplacePrompt = (e: EditCase): string =>
 const wholeFilePrompt = (e: EditCase): string =>
   `Rewrite the file below. Instruction: ${e.instruction}\n\n` +
   `Reply with the complete new file content and nothing else.\n\nFile:\n${e.before}`;
-
-const DECISION_COUNT = 100;
-const DECISION_NUM_PREDICT = 256;
-
-/** The small JSON-schema subset DECISION_SCHEMA uses; the same object is sent as `format` and used by classifyDecision. */
-interface JsonSchema {
-  type?: "object" | "string" | "integer";
-  enum?: readonly string[];
-  properties?: Record<string, JsonSchema>;
-  required?: readonly string[];
-  additionalProperties?: boolean;
-  anyOf?: readonly JsonSchema[];
-}
-
-/** One alternative of the decision schema: `action` is exactly `name`, the listed fields are required, nothing else is allowed. */
-const actionSchema = (name: string, fields: Record<string, "string" | "integer">): JsonSchema => ({
-  type: "object",
-  properties: {
-    action: { type: "string", enum: [name] },
-    ...Object.fromEntries(Object.entries(fields).map(([k, type]) => [k, { type }])),
-  },
-  required: ["action", ...Object.keys(fields)],
-  additionalProperties: false,
-});
-
-/** The worker's one action per turn (FR68): one object per action with exactly the fields it needs. */
-export const DECISION_SCHEMA: JsonSchema = {
-  anyOf: [
-    actionSchema("read_file", { path: "string", start_line: "integer", end_line: "integer" }),
-    actionSchema("search", { query: "string" }),
-    actionSchema("edit", { path: "string", search: "string", replace: "string" }),
-    actionSchema("run_check", { check: "string" }),
-    actionSchema("finish", { summary: "string" }),
-  ],
-};
-
-/** Why `v` fails `schema` (first problem, with its path), or null when it conforms. */
-function schemaErrors(schema: JsonSchema, v: unknown, path = "reply"): string | null {
-  if (schema.anyOf) {
-    const errs = schema.anyOf.map((alt) => schemaErrors(alt, v, path));
-    if (errs.some((e) => e === null)) return null;
-    // an alternative whose `action` matched explains the failure best; otherwise the action itself is the problem
-    return (errs as string[]).find((e) => !e.includes("not in enum")) ?? `unknown action ${JSON.stringify((v as any)?.action)}`;
-  }
-  if (schema.type === "string" && typeof v !== "string") return `${path} is not a string`;
-  if (schema.type === "integer" && !Number.isInteger(v)) return `${path} is not an integer`;
-  if (schema.enum && !schema.enum.includes(v as string)) return `${path} ${JSON.stringify(v)} not in enum`;
-  if (schema.type === "object") {
-    if (typeof v !== "object" || v === null || Array.isArray(v)) return "not a JSON object";
-    const o = v as Record<string, unknown>;
-    const props = schema.properties ?? {};
-    for (const [k, def] of Object.entries(props)) {
-      if (o[k] === undefined) continue;
-      const e = schemaErrors(def, o[k], k);
-      if (e) return e;
-    }
-    for (const k of schema.required ?? []) if (o[k] === undefined) return `field ${k} missing`;
-    if (schema.additionalProperties === false) {
-      const extra = Object.keys(o).find((k) => !(k in props));
-      if (extra !== undefined) return `field ${extra} not allowed`;
-    }
-  }
-  return null;
-}
-
-function classifyDetail(m: { content?: string; thinking?: string }): { cls: DecisionClass; reason?: string } {
-  const content = m.content ?? "";
-  if (typeof m.thinking === "string" && m.thinking.trim() !== "") return { cls: "thinking_leaked", reason: "non-empty thinking field" };
-  if (/<\/?think>/i.test(content)) return { cls: "thinking_leaked", reason: "think tag in content" };
-  if (content.trim() === "") return { cls: "empty" };
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(content);
-  } catch {
-    return { cls: "invalid", reason: "does not parse as JSON" };
-  }
-  const problem = schemaErrors(DECISION_SCHEMA, parsed);
-  return problem ? { cls: "invalid", reason: problem } : { cls: "valid" };
-}
-
-/** Classifies one /api/chat reply message for measurement 4. */
-export function classifyDecision(message: { content?: string; thinking?: string }): DecisionClass {
-  return classifyDetail(message).cls;
-}
 
 interface HttpResult {
   status: number;
@@ -493,30 +421,6 @@ class Study {
     const { cls, reason } = classifyDetail(r.response?.message ?? {});
     return { cls, reason, wall_ms: r.wall_ms };
   }
-}
-
-const SCENARIOS: { task: string; file: string; code: string }[] = [
-  { task: "Fix the off-by-one in the loop", file: "src/loop.ts", code: "for (let i = 0; i <= items.length; i++) total += items[i];" },
-  { task: "Rename the function parse to parseConfig", file: "src/config.ts", code: "export function parse(text: string) { return JSON.parse(text); }" },
-  { task: "Find where the retry limit is defined", file: "src/net.ts", code: "const attempts = 3;\nasync function get(url) { /* retries */ }" },
-  { task: "Add a null check before reading the name", file: "src/user.ts", code: "function label(u) { return u.name.toUpperCase(); }" },
-  { task: "Run the unit tests for the parser", file: "src/parser.ts", code: "export const parse = (s: string) => s.split(',');" },
-  { task: "Make the timeout 5000 ms instead of 1000", file: "src/timeout.ts", code: "export const TIMEOUT_MS = 1000;" },
-  { task: "Check which files import the logger", file: "src/logger.ts", code: "export const log = (m: string) => console.log(m);" },
-  { task: "Report that the work is finished", file: "src/done.ts", code: "export const done = true;" },
-  { task: "Read the first 40 lines of the router", file: "src/router.ts", code: "export function route(path: string) { return handlers[path]; }" },
-  { task: "Replace the deprecated call with fetchJson", file: "src/api.ts", code: "const data = await legacyFetch(url);" },
-];
-
-/** Deterministic, varied worker-style prompt number `i`. */
-function decisionPrompt(i: number): string {
-  const sc = SCENARIOS[i % SCENARIOS.length]!;
-  const variant = Math.floor(i / SCENARIOS.length);
-  return (
-    `You are a coding worker. Task ${i + 1}: ${sc.task} (variant ${variant}).\n` +
-    `File ${sc.file} (line ${variant + 1} onward):\n${sc.code}\n` +
-    `Reply with exactly one action as JSON: one of read_file, search, edit, run_check, finish, with its fields.`
-  );
 }
 
 const SIZES: { label: string; tokens: number }[] = [

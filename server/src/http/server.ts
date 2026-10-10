@@ -43,6 +43,8 @@ export interface OllamaStateClient extends OllamaChatClient {
   load(name: string, options?: { num_ctx?: number }): Promise<void>;
   unload(name: string): Promise<void>;
   show(name: string): Promise<{ capabilities?: string[] }>;
+  /** FR77: the installed Ollama version. When present, every job start is checked against the pinned version. */
+  version?(): Promise<string>;
 }
 
 /** FR34: the one model deep research runs on unless the server setting overrides it. */
@@ -752,6 +754,8 @@ export function createServer({
     // confirmed at the job route (FR6), and while a job runs no chat can start, so this load is confirmed.
     jobModel: { ensureLoaded: (name, numCtx) => modelManager.loadAndWait(name, { confirm: true, numCtx }) },
     replyInProgress: () => genManager.getActiveGeneration() !== null,
+    // FR77: the real client reads Ollama's version; fakes without version() start jobs unchecked.
+    ollamaVersion: ollama.version ? () => ollama.version!() : undefined,
   });
   const routes = [...buildRoutes({
     genManager,

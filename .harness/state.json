@@ -20887,7 +20887,7 @@
               "result": "PASS",
               "verifier": "PASS (server 961/0 incl. 7 new in jobsModelConfig.test.ts, tsc clean; files within allowed list; no test file modified; static check: JOB_MODEL/JOB_NUM_CTX only as fallback defaults, every job chat request carries configured model and options.num_ctx)",
               "artifact": ".harness/evidence/M47-T1-verifier.log",
-              "commit": null
+              "commit": "0e1c90b"
             }
           ],
           "notes": "Worker did not observe the new tests red first (wrote reader before test). createServer with no jobs.jobModel option falls back to JOB_MODEL/JOB_NUM_CTX (keeps existing tests); the Mac entry index.ts always reads PHONE_MODELS_JOB_MODEL_FILE (default ~/.phone-models/job-model.json). Resume refusal is checked before job lookup, so an unknown id also gets 409 job_model_config while config is bad."
@@ -20906,9 +20906,36 @@
             "reason_code": "DIFFICULT_CONCURRENCY",
             "detail": "async, minutes-long gate inserted into the synchronous scheduler start path, with in-flight dedup and interaction with Stop, resume, restart recovery and chat-waits"
           },
+          "status": "ACCEPTED",
+          "attempts": [
+            {
+              "attempt": 4,
+              "tier": "Top",
+              "model": "opus",
+              "result": "PASS",
+              "verifier": "PASS (server 968/0 incl. jobsOllamaVersion.test.ts 5/0 and timing-study tests unchanged; mobile 850/0; both tsc clean; files within allowed list; client.test.ts additions only; moved decision schema/prompt/classifier lines verbatim)",
+              "artifact": ".harness/evidence/M47-T2-verifier.log",
+              "commit": null
+            }
+          ],
+          "notes": "Choices: refusal uses existing state 'stuck' with stuck.reason + event start_refused (no jobStore change); verdict cached per version per process, in-flight shared, checks serialised; version-read failure not cached; scheduler held while a job awaits its verdict (starting() predicate); throwAway accepts a refused stuck job without worktree; refused resume leaves job stopped/interrupted with start_refused event. Worker-reported gaps taken into T3: decision calls bypass the model manager and chat is allowed during a real check (FR6/FR73 risk); refused-resume path untested. Not addressed: runQueue's 'started' id names a job handed to the gate, still queued."
+        },
+        {
+          "id": "T3",
+          "title": "while the Ollama-version check runs the job holds Ollama: chat waits, and the check loads the job model through the model manager",
+          "packet": ".harness/tasks/M47-T3.md",
+          "criteria": [
+            "M47-AC2"
+          ],
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "small, fully specified change to two seams built in T2 (isRunning and the check's start); assertions stated"
+          },
           "status": "PENDING",
           "attempts": [],
-          "notes": ""
+          "notes": "Created from T2's reported unresolved issues (FR6/FR73 gap during a real check; refused resume untested)."
         }
       ],
       "reviews": [],

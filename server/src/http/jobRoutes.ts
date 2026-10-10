@@ -50,7 +50,7 @@ export function buildJobRoutes(
   options: JobsOptions | undefined,
   projects: { configFile: string } | undefined,
   ollama: OllamaChatClient,
-  /** FR73 / FR6: the job-model port (used only when `options.loadJobModel`) and the chat-reply check. */
+  /** FR73 / FR6 / FR77: the job-model port (used only when `options.loadJobModel`), the chat-reply check and the Ollama version reader. */
   models: JobModelOptions = {}
 ): { routes: Route[]; jobRunning: () => boolean } {
   if (!options) return { routes: [], jobRunning: () => false };
@@ -65,6 +65,7 @@ export function buildJobRoutes(
   }, options.worktreesDir, undefined, options.queueMode, options.taskLimits, {
     jobModel: options.loadJobModel ? models.jobModel : undefined,
     replyInProgress: models.replyInProgress,
+    ollamaVersion: models.ollamaVersion,
     config: configResult?.ok ? { model: configResult.model, numCtx: configResult.numCtx } : undefined,
   });
   /** FR77: 409 job_model_config while the job model config is unusable. */

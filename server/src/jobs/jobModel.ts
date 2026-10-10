@@ -6,6 +6,13 @@ import { join } from "path";
 export const JOB_MODEL = "qwen3.6:35b-a3b";
 export const JOB_NUM_CTX = 32768;
 
+/**
+ * FR77: the Ollama version jobs are pinned to, the one the timing study ran on. Source: "reports/Ken Code timing
+ * study.md" line 3 ("Ollama version 0.32.14 (the version FR77 pins)") and .harness/archive/M35.md. Any other
+ * installed version makes the server re-run the study's JSON-validity check (jsonValidity.ts) before a job starts.
+ */
+export const PINNED_OLLAMA_VERSION = "0.32.14";
+
 /** FR77: where the Mac keeps the job model config (override: PHONE_MODELS_JOB_MODEL_FILE). */
 export const DEFAULT_JOB_MODEL_FILE = join(homedir(), ".phone-models", "job-model.json");
 

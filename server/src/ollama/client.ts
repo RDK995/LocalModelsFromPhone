@@ -173,6 +173,21 @@ export class OllamaClient {
   }
 
   /**
+   * The installed Ollama version (GET /api/version, `{"version":"0.32.14"}`), for FR77's pinned-version check
+   */
+  async version(): Promise<string> {
+    const response = await fetch(`${this.baseUrl}/api/version`);
+    if (!response.ok) {
+      throw new Error(`Ollama /api/version failed: ${response.status}`);
+    }
+    const body = (await response.json()) as { version?: unknown };
+    if (typeof body.version !== "string" || body.version === "") {
+      throw new Error("Ollama /api/version gave no version");
+    }
+    return body.version;
+  }
+
+  /**
    * Load or unload a model by sending a generate request with keep_alive
    * keep_alive: -1 means keep resident indefinitely
    * keep_alive: 0 means unload immediately

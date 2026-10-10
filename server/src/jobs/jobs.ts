@@ -10,6 +10,7 @@ import type { OllamaChatClient } from "../generations/manager";
 import type { OllamaChatRequest, OllamaChatResponse } from "../ollama/client";
 import { JOB_MODEL, JOB_NUM_CTX, JOB_NUM_PREDICT, MAX_JOB_MS, MAX_TASK_ATTEMPTS, MAX_TASK_TURNS, MAX_TASK_WALL_MS, logJobCall, type JobCallLog } from "./jobModel";
 import { QUESTIONS_SCHEMA, validateQuestions, type Question } from "./jobQuestions";
+import { OllamaVersionGate, type StartVerdict } from "./jsonValidity";
 import { DEFAULT_WORKTREES_DIR, JobStore, type Job, type JobAnswer, type PackageRequest, type TaskQuestion } from "./jobStore";
 import { INSTALL_TIMEOUT_MS, MANIFEST_FILES, installCommand, runInstall, validatePackageRequest, type InstallRunner, type PackageRequestInput } from "./packageInstall";
 import { DEFAULT_QUEUE_MODE, JobScheduler, type QueueMode } from "./jobQueue";
@@ -136,6 +137,11 @@ export interface JobModelOptions {
   config?: { model: string; numCtx: number };
   jobModel?: JobModelPort;
   replyInProgress?: () => boolean;
+  /**
+   * FR77: reads the installed Ollama version before a job starts; a version other than the pinned one first re-runs
+   * the JSON-validity check. Absent: jobs start with no version check (tests with chat-only fake Ollamas).
+   */
+  ollamaVersion?: () => Promise<string>;
 }
 
 /** FR6: an owner action would start a job while a chat reply is being written, and it was not confirmed. */
@@ -175,6 +181,10 @@ export class JobService {
   private readonly questionWaiters = new Map<string, { job: Job; resolve: (option: string) => void }>();
   /** FR73: one abort controller per run of a job (made in `startJob`); Stop aborts it. */
   private readonly runs = new Map<string, AbortController>();
+  /** FR77: the pinned-Ollama-version gate every start goes through; null when no version reader was given. */
+  private readonly versionGate: OllamaVersionGate | null;
+  /** FR77: the queued job the scheduler handed over that waits for the version verdict (it holds the queue). */
+  private gating: string | null = null;
 
   /** FR77: the Mac-config job model and num_ctx every job model call uses (default: the FR62(b) constants). */
   private get jobModelName(): string {
@@ -198,7 +208,8 @@ export class JobService {
     private readonly models: JobModelOptions = {}
   ) {
     this.store = new JobStore(jobsDir);
-    this.scheduler = new JobScheduler(this.store, queueMode, (job) => this.startJob(job));
+    this.versionGate = models.ollamaVersion ? new OllamaVersionGate(models.ollamaVersion, ollama, this.jobModelName, this.jobNumCtx) : null;
+    this.scheduler = new JobScheduler(this.store, queueMode, (job) => this.beginJob(job), () => this.gating !== null);
     this.recover();
   }
 
@@ -301,11 +312,13 @@ export class JobService {
   }
 
   /**
-   * FR73: true iff some job's state is "running", or a resume or throw-away is about to start one (synchronous;
-   * chat and model load/unload are refused meanwhile).
+   * FR73: true iff some job's state is "running", or a resume, throw-away or FR77 version verdict is about to start
+   * one (synchronous; chat and model load/unload are refused meanwhile). While FR77's JSON-validity check sends its
+   * decisions (minutes) the job has not started, so that wait alone does not refuse chat.
    */
   isRunning(): boolean {
-    return this.starting.size > 0 || this.store.list().some((job) => job.state === "running");
+    const aboutToStart = (this.starting.size > 0 || this.gating !== null) && !this.versionGate?.checking;
+    return aboutToStart || this.store.list().some((job) => job.state === "running");
   }
 
   /** @throws {JobError} wrong_state (409) or invalid_answers (400); null when there is no such job */
@@ -440,7 +453,9 @@ export class JobService {
     if (!job) return null;
     // FR75 / FR73: an interrupted or stopped job holds the queue, and may not have a worktree yet.
     const holding = job.state === "interrupted" || job.state === "stopped";
-    if (!holding && ((job.state !== "ready_for_sign_off" && job.state !== "stuck") || !job.worktree)) {
+    // FR77: a job refused at its start (it never ran, so it may have no worktree) can be thrown away too.
+    const refused = job.state === "stuck" && job.events.some((e) => e.kind === "start_refused");
+    if (!holding && !refused && ((job.state !== "ready_for_sign_off" && job.state !== "stuck") || !job.worktree)) {
       throw new JobError("wrong_state", `The job is ${job.state}; it cannot be thrown away.`);
     }
     if (confirm !== true) {
@@ -508,6 +523,15 @@ export class JobService {
     try {
       // FR73: a stopped job's aborted step and worktree reset finish first.
       if (job.state === "stopped") await this.idle(job.id);
+      // FR77: the Ollama version verdict comes before the job runs again; refused, it stays as it was.
+      const verdict = await this.verdictToStart();
+      if (!verdict.ok) {
+        job.events.push({ at: now(), kind: "start_refused", detail: verdict.reason });
+        job.updated_at = now();
+        this.save(job);
+        return this.store.load(id);
+      }
+      if (verdict.detail) job.events.push({ at: now(), kind: "ollama_version_checked", detail: verdict.detail });
       if (job.worktree) await resetJobWorktree(job.worktree.path);
       const at = now();
       job.decisions.push({ kind: "resume", at });
@@ -696,7 +720,60 @@ export class JobService {
   }
 
   /**
-   * Called by the scheduler only: the job becomes "running" now and runs its pipeline in the background —
+   * Called by the scheduler only. Without a version gate the job starts at once. With one (FR77) the job stays
+   * "queued", holding the queue, until the Ollama version verdict: then it starts, or it is refused (stuck, with
+   * the reason as its stuck view) and the scheduler moves on. No model call for the job is made before the verdict.
+   * The verdict runs on the job's chain, so a background step of the job never overlaps it.
+   */
+  private beginJob(job: Job): void {
+    if (!this.versionGate) {
+      this.startJob(job);
+      return;
+    }
+    this.gating = job.id;
+    this.enqueue(job.id, () => this.startAfterVerdict(job.id));
+  }
+
+  private async startAfterVerdict(id: string): Promise<void> {
+    let verdict: StartVerdict;
+    try {
+      verdict = await this.verdictToStart();
+    } finally {
+      this.gating = null;
+    }
+    const job = this.store.load(id);
+    // A job cancelled meanwhile is not started; the queue moves on.
+    if (job?.state === "queued") {
+      if (verdict.ok) {
+        if (verdict.detail) job.events.push({ at: now(), kind: "ollama_version_checked", detail: verdict.detail });
+        this.startJob(job);
+        return;
+      }
+      const at = now();
+      job.state = "stuck";
+      job.stage = null;
+      job.current_task = null;
+      job.waiting_for = null;
+      job.updated_at = at;
+      job.stuck = { reason: verdict.reason, failing_check: null, output: "", steps_tried: [] };
+      job.events.push({ at, kind: "start_refused", detail: verdict.reason });
+      this.save(job);
+    }
+    this.scheduler.kick();
+  }
+
+  /** FR77: whether a job may start on the installed Ollama (always, without a version gate). Never throws. */
+  private async verdictToStart(): Promise<StartVerdict> {
+    if (!this.versionGate) return { ok: true };
+    try {
+      return await this.versionGate.verdict();
+    } catch (error) {
+      return { ok: false, reason: `The Ollama version check failed: ${error instanceof Error ? error.message : String(error)}; jobs are refused.` };
+    }
+  }
+
+  /**
+   * The job becomes "running" now and runs its pipeline in the background —
    * worktree and red gate (stage "checking") for a newly approved job, planning onwards for a sent-back one.
    * When it leaves "running" the scheduler is asked for the next job.
    *
