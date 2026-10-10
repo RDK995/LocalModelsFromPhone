@@ -134,6 +134,14 @@ export default function ConversationsScreen() {
               <Text style={[styles.headerLink, font, { color: look.accent }]}>Projects</Text>
             </TouchableOpacity>
           )}
+          {showProjectsEntry(mode) && (
+            <TouchableOpacity
+              onPress={() => router.push("/jobs")}
+              testID="jobs-entry"
+            >
+              <Text style={[styles.headerLink, font, { color: look.accent }]}>Jobs</Text>
+            </TouchableOpacity>
+          )}
           <TouchableOpacity onPress={() => router.push("/models")}>
             <Text style={[styles.headerLink, font, { color: look.accent }]}>Models</Text>
           </TouchableOpacity>

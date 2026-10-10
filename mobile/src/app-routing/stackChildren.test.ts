@@ -55,7 +55,7 @@ describe("RootLayout <Stack> children", () => {
     const screenStarts = [...stackBody.matchAll(/<Stack\.Screen\b/g)].map(
       m => m.index as number
     );
-    expect(screenStarts.length).toBe(6);
+    expect(screenStarts.length).toBe(8);
     for (const idx of screenStarts) {
       // The nearest preceding non-whitespace token must not be a
       // conditional-rendering operator (&&, the truthy/falsy side of a

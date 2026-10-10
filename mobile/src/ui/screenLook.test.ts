@@ -21,6 +21,8 @@ const LOOK_FILES = [
   "ui/SourceList.tsx",
   "app/setup.tsx",
   "app/projects.tsx",
+  "app/jobs.tsx",
+  "app/job/[id].tsx",
 ];
 
 function stripComments(source: string): string {

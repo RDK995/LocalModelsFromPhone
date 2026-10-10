@@ -1,0 +1,96 @@
+/**
+ * M49-T3: structure of the Ken Code job screens and the files that wire them in
+ * (screens are .tsx, not bun-importable).
+ */
+
+import { describe, it, expect } from "bun:test";
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { join } from "node:path";
+
+const srcRoot = join(import.meta.dir, "..");
+const src = (f: string) => readFileSync(join(srcRoot, f), "utf8");
+
+function allFiles(dir: string): string[] {
+  return readdirSync(dir).flatMap((n) => {
+    const p = join(dir, n);
+    return statSync(p).isDirectory() ? allFiles(p) : [p];
+  });
+}
+
+describe("jobs.tsx", () => {
+  const s = src("app/jobs.tsx");
+  it("polls the list, shows rows, gates Run queue, creates jobs and opens a job", () => {
+    expect(s.includes("createJobPoller")).toBe(true);
+    expect(s.includes("listJobs")).toBe(true);
+    expect(s.includes("toJobRows")).toBe(true);
+    expect(s.includes("showRunQueue(")).toBe(true);
+    expect(s.includes('testID="run-queue"')).toBe(true);
+    expect(s.includes("readyProjectChoices")).toBe(true);
+    expect(s.includes("submitNewJob")).toBe(true);
+    expect(s.includes("/job/")).toBe(true);
+    expect(s.includes("job-row-")).toBe(true);
+    expect(s.includes("useLook()")).toBe(true);
+    expect(s.includes("useFocusEffect")).toBe(true);
+  });
+});
+
+describe("job/[id].tsx", () => {
+  const s = src("app/job/[id].tsx");
+  it("polls the job inside a focus effect and stops on cleanup", () => {
+    expect(s.includes("useFocusEffect")).toBe(true);
+    expect(s.includes("createJobPoller")).toBe(true);
+    expect(s.includes("getJob")).toBe(true);
+    expect(s).toMatch(/poller\.stop\(\)/);
+    expect(s).toMatch(/return \(\) =>/);
+  });
+  it("uses every job action", () => {
+    for (const name of [
+      "toJobView",
+      "pendingQuestions",
+      "answerFromTap",
+      "answerFromText",
+      "submitAnswers",
+      "pendingProposal",
+      "approve",
+      "reject",
+      "canCancel",
+      "cancel",
+    ]) {
+      expect(s.includes(name)).toBe(true);
+    }
+    expect(s.includes("useLook()")).toBe(true);
+  });
+});
+
+describe("nothing stored, no push", () => {
+  it("neither screen imports from the store", () => {
+    for (const f of ["app/jobs.tsx", "app/job/[id].tsx"]) {
+      expect(src(f)).not.toMatch(/from\s+["'][^"']*store/);
+    }
+  });
+  it("nothing mentions push notification registration", () => {
+    const a = "expo-" + "notifications";
+    const b = "getExpoPush" + "TokenAsync";
+    const files = [...allFiles(srcRoot), join(srcRoot, "..", "package.json")];
+    for (const f of files) {
+      if (f === import.meta.path) continue;
+      const text = readFileSync(f, "utf8");
+      expect(text.includes(a)).toBe(false);
+      expect(text.includes(b)).toBe(false);
+    }
+  });
+});
+
+describe("wiring", () => {
+  it("conversations.tsx pushes /jobs behind showProjectsEntry(mode)", () => {
+    const s = src("app/conversations.tsx");
+    expect(s.includes('router.push("/jobs")')).toBe(true);
+    expect(s.includes('testID="jobs-entry"')).toBe(true);
+    expect(s.includes("showProjectsEntry(mode)")).toBe(true);
+  });
+  it("_layout.tsx registers both routes", () => {
+    const s = src("app/_layout.tsx");
+    expect(s.includes('name="jobs"')).toBe(true);
+    expect(s.includes('name="job/[id]"')).toBe(true);
+  });
+});

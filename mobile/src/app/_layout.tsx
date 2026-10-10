@@ -91,6 +91,20 @@ export default function RootLayout() {
         }}
       />
       <Stack.Screen
+        name="jobs"
+        options={{
+          title: "Jobs",
+          headerShown: true,
+        }}
+      />
+      <Stack.Screen
+        name="job/[id]"
+        options={{
+          title: "Job",
+          headerShown: true,
+        }}
+      />
+      <Stack.Screen
         name="conversations"
         options={{
           title: modeName(mode),
