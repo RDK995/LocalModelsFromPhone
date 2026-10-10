@@ -985,6 +985,9 @@ Cycle-1 validation: .harness/evidence/M46-C1-verifier.log — server 951/0 exit 
 Correction diff: git diff d51a29b0654b7b745b2d28d6fe1d9595ab698186 HEAD
 Files changed by corrections: server/src/jobs/jobs.ts, server/src/http/jobRoutes.ts, server/src/http/jobsJobModel.test.ts, server/src/jobs/jobQueue.ts (plus .harness records). File outside the findings: server/src/jobs/jobQueue.ts is not named by path in any cycle-1 finding (F1 suggests the scheduler query that lives there).
 
+Cycle 2: CHANGES REQUIRED (SUBSTANTIVE, widened to the whole milestone aa6dd07..2f04868) — .harness/reviews/M46-cycle2.md (F1 IMPORTANT: resume/throw-away take the FR6 decision before awaiting the stopped step; F2 OPTIONAL carried from cycle 1); reviewer validation .harness/evidence/M46-cycle2-review.log (server 951/0, mobile 850/0, both typechecks exit 0); M46-AC3 FAIL, AC1/AC2/AC4 PASS
+Pre-correction: 27717ccaf7dba9a59c03c634d5f023ed007f81ab (2f04868 plus the committed cycle-2 review report and log; no code change)
+
 ### Review Cycles
 
 1

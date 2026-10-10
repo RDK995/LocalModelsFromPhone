@@ -20655,6 +20655,18 @@
           "tier": "Mid",
           "model": "sonnet",
           "reason_code": "ORDINARY_IMPLEMENTATION"
+        },
+        {
+          "cycle": 2,
+          "verdict": "CHANGES_REQUIRED",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "aa6dd071fdf72896462c9a7e33c1c2f3e5a7d228..2f04868",
+          "artifact": ".harness/reviews/M46-cycle2.md",
+          "review_log": ".harness/evidence/M46-cycle2-review.log",
+          "pre_correction": "27717ccaf7dba9a59c03c634d5f023ed007f81ab",
+          "correction_diff": null,
+          "correction_files": null,
+          "files_outside_findings": null
         }
       ],
       "findings": [
@@ -20682,6 +20694,20 @@
           "status": "CORRECTED",
           "correction": "M46-C1",
           "commit": "e6bfa1d"
+        },
+        {
+          "cycle": 2,
+          "id": "F1",
+          "severity": "IMPORTANT",
+          "summary": "resume() and throwAway() take the FR6 decision before awaiting idle() of a stopped job's step (up to CHECK_TIMEOUT_MS); a reply started in that window, or a job queued during it, is stopped/started without FR6 confirmation",
+          "status": "OPEN"
+        },
+        {
+          "cycle": 2,
+          "id": "F2",
+          "severity": "OPTIONAL",
+          "summary": "carried from cycle 1: commitUnlessStopped commit-taken-back path (undoLastCommit) has no test",
+          "status": "FOLLOW_UP"
         }
       ],
       "validation": [
