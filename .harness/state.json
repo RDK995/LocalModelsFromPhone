@@ -20693,7 +20693,11 @@
           "pre_correction": "27717ccaf7dba9a59c03c634d5f023ed007f81ab",
           "correction_diff": null,
           "correction_files": null,
-          "files_outside_findings": null
+          "files_outside_findings": null,
+          "tier": "Top",
+          "model": "opus",
+          "reason_code": "DIFFICULT_CONCURRENCY",
+          "tier_note": "inferred by the orchestrator (C1 accepted at Top); the cycle-2 report does not state the review tier - the skill should correct this if it differs"
         }
       ],
       "findings": [
