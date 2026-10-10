@@ -935,7 +935,7 @@ Cycle-1 review tier: Top (opus, CROSS_CUTTING — T1 was an Opus-routed cross-cu
 
 ## M46 — While a job runs, chat and model changes wait, and Stop keeps the work already committed
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -949,12 +949,14 @@ C4, C5, C6; new job/project component pending owner agreement (see Follow-ups)
 
 ### As-Built
 
+.harness/as-built/M46.md — RECORDED - 12 of 12 files attributed; components C4, C5, C16, NEW-server-entry (context C6, C7); 9 edges; 2 claim mismatches (C6 claimed but no server/src/generations/ file changed; claimed 'new job/project component' is C16, owner-agreed under D-M36-1 but absent from architecture.md ## Components); unclaimed NEW-server-entry (server/src/index.ts one-line change)
+
 ### Acceptance Criteria
 
-- [ ] **M46-AC1**: API tests with a scripted fake Ollama: while a job is *running*, `POST /v1/chat` (plain, web and deep research) and model load/unload requests are refused with exactly "A coding job is running — wait for it or stop it"; while a job is *waiting for you* they are allowed.
-- [ ] **M46-AC2**: API tests: Stop on a running job discards the current task's uncommitted changes in the worktree, keeps its committed tasks and makes it *stopped*; resume continues from the last commit; throw away (confirmed) deletes worktree and branch.
-- [ ] **M46-AC3**: API tests: starting or resuming a job loads the job model through the model manager under FR3 (with FR6's warning when a reply is in progress), and a job resumed after another model was loaded meanwhile loads the job model again before its next model call.
-- [ ] **M46-AC4**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0; existing chat, web and deep research tests are unchanged.
+- [x] **M46-AC1**: API tests with a scripted fake Ollama: while a job is *running*, `POST /v1/chat` (plain, web and deep research) and model load/unload requests are refused with exactly "A coding job is running — wait for it or stop it"; while a job is *waiting for you* they are allowed.
+- [x] **M46-AC2**: API tests: Stop on a running job discards the current task's uncommitted changes in the worktree, keeps its committed tasks and makes it *stopped*; resume continues from the last commit; throw away (confirmed) deletes worktree and branch.
+- [x] **M46-AC3**: API tests: starting or resuming a job loads the job model through the model manager under FR3 (with FR6's warning when a reply is in progress), and a job resumed after another model was loaded meanwhile loads the job model again before its next model call.
+- [x] **M46-AC4**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0; existing chat, web and deep research tests are unchanged.
 
 ### Baseline
 
@@ -993,6 +995,9 @@ Corrections (each verifier-confirmed, committed):
 Cycle-2 validation: .harness/evidence/M46-C2-verifier.log — see C2 line (one clean full server run; second run's only failure is the pre-existing flake)
 Correction diff: git diff 27717ccaf7dba9a59c03c634d5f023ed007f81ab HEAD
 Files changed by corrections: server/src/jobs/jobs.ts, server/src/jobs/jobQueue.ts, server/src/http/jobsJobModel.test.ts (plus .harness records). File outside the findings: server/src/jobs/jobQueue.ts is not named by path in cycle-2 F1 (F1 names the wouldStartAfterRelease / approve wouldStartAdded queries that live there).
+
+Cycle 3 (final review after fix cycle 2): PASS — review tier Top (opus, DIFFICULT_CONCURRENCY — cycle-2 correction M46-C2 was Opus-routed), scope widened to the whole milestone aa6dd071fdf72896462c9a7e33c1c2f3e5a7d228..4500361 because jobQueue.ts was outside cycle-2 F1 by path; M46-AC1..AC4 all PASS; 0 BLOCKER, 0 IMPORTANT, 1 OPTIONAL (carried F2: commitUnlessStopped/undoLastCommit untested, in Follow-ups); cycle-2 F1 confirmed resolved; reviewer validation server 954/0 + typecheck 0, mobile 850/0 + typecheck 0 — .harness/evidence/M46-cycle3-review.log; no report written
+Cycle-1 review tier correction: the cycle-1 review ran at Top (opus, DIFFICULT_CONCURRENCY), not Mid/sonnet as first recorded.
 
 ### Review Cycles
 
