@@ -21725,13 +21725,39 @@
             }
           ],
           "status": "ACCEPTED",
-          "commit": "PENDING",
+          "commit": "9bacbeb",
           "evidence": [
             ".harness/evidence/M51a-T1-verifier.log",
             ".harness/evidence/M51a-T1-verifier-a4.log"
           ],
           "criteria": [
             "M51a-AC2"
+          ]
+        },
+        {
+          "id": "M51a-T2",
+          "title": "a reply redefining a library step is rejected before the red gate",
+          "packet": ".harness/tasks/M51a-T2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "reply validation against the project step library for two kits; fake-Ollama API tests are the oracle"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "PENDING",
+          "evidence": [
+            ".harness/evidence/M51a-T2-verifier.log"
+          ],
+          "criteria": [
+            "M51a-AC3"
           ]
         }
       ],

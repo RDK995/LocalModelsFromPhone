@@ -249,4 +249,23 @@ describe("step definitions and the red gate", () => {
     expect(rejected.detail).toContain('names the file "features/steps/dup.steps.ts" more than once');
     expect(rejected.detail).not.toContain("already exists");
   }, 240000);
+
+  it("M51a-AC3: a reply that redefines a kit step is rejected before the red gate; the explanation goes into the next request", async () => {
+    const redefines = reply(
+      "features/steps/again.steps.ts",
+      `${HEAD}When("I greet them", () => {});\nThen("the greeting shouts {string}", (expected: string) => {\n  assert.equal("nothing yet", expected);\n});\n`
+    );
+    const { id, from } = await approved(shout, [redefines, good]);
+    const job = await waitForFrozen(id);
+    const rejected = job.events.filter((e: any) => e.kind === "step_definitions_rejected");
+    expect(rejected.length).toBe(1);
+    expect(rejected[0].detail).toContain('The step "I greet them" is already defined in features/steps/greet.steps.ts');
+    expect(gateEvents(job)).not.toContain("attempt 1");
+    expect(job.model_calls.filter((c: any) => c.step === "step_definitions")[0]).toMatchObject({ outcome: "invalid" });
+    const stepRequests = requests.slice(from).filter((r) => r.format?.properties?.files);
+    expect(stepRequests.length).toBe(2);
+    expect(stepRequests[1].messages[1].content).toContain("Your previous attempt was rejected");
+    expect(stepRequests[1].messages[1].content).toContain('The step "I greet them" is already defined');
+    expect(gateEvents(job)).toContain("attempt 2: passed");
+  }, 240000);
 });

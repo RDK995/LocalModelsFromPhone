@@ -4,6 +4,7 @@ import { tmpdir } from "os";
 import { join } from "path";
 import { createProject } from "./createProject";
 import {
+  extractStepPatterns,
   readStepLibrary,
   proposalSchema,
   validateProposal,
@@ -287,5 +288,16 @@ describe("renderPlainText", () => {
     expect(text).toContain("  And an email is sent (new)");
     expect(text).not.toContain('"Ann" (new)');
     expect(text).toContain("| a |");
+  });
+});
+
+describe("extractStepPatterns", () => {
+  it("lists the unescaped patterns defined in one file's text", () => {
+    expect(extractStepPatterns('When("I greet them", () => {});\nThen(\'it\\\'s {string}\', () => {});', "typescript")).toEqual([
+      "I greet them",
+      "it's {string}",
+    ]);
+    expect(extractStepPatterns('@when("I greet them")\ndef f(): pass\n', "python")).toEqual(["I greet them"]);
+    expect(extractStepPatterns("// nothing", "python")).toEqual([]);
   });
 });

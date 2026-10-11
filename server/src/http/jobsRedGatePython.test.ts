@@ -183,4 +183,23 @@ describe("step definitions and the red gate (Python)", () => {
     expect(job.frozen_checks).toBeNull();
     expect(existsSync(job.worktree.path)).toBe(true);
   }, 240000);
+
+  it("M51a-AC3: a reply that redefines a kit step is rejected before the red gate; the explanation goes into the next request", async () => {
+    const redefines = reply(
+      "features/steps/again_steps.py",
+      HEADER + '@when("I greet them")\ndef step_again(context: Any) -> None:\n    pass\n\n\n' + shoutThen("    assert context.greeting == expected")
+    );
+    const { id, from } = await approved(greet, [redefines, good]);
+    const job = await waitForFrozen(id);
+    const rejected = job.events.filter((e: any) => e.kind === "step_definitions_rejected");
+    expect(rejected.length).toBe(1);
+    expect(rejected[0].detail).toContain('The step "I greet them" is already defined in features/steps/greet_steps.py');
+    expect(gateEvents(job)).not.toContain("attempt 1");
+    expect(job.model_calls.filter((c: any) => c.step === "step_definitions")[0]).toMatchObject({ outcome: "invalid" });
+    const stepRequests = requests.slice(from).filter((r) => r.format?.properties?.files);
+    expect(stepRequests.length).toBe(2);
+    expect(stepRequests[1].messages[1].content).toContain("Your previous attempt was rejected");
+    expect(stepRequests[1].messages[1].content).toContain('The step "I greet them" is already defined');
+    expect(gateEvents(job)).toContain("attempt 2: passed");
+  }, 240000);
 });

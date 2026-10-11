@@ -34,14 +34,18 @@ const unescapeLiteral = (s: string): string => s.replace(/\\(.)/g, "$1");
 const TS_STEP = /\b(?:Given|When|Then)\s*\(\s*(["'`])((?:\\.|(?!\1)[^\\])*)\1/g;
 const PY_STEP = /^[ \t]*@(?:given|when|then|step)\s*\(\s*(["'])((?:\\.|(?!\1)[^\\])*)\1/gm;
 
+/** The step patterns defined in one step file's text, unescaped, in order of appearance. */
+export function extractStepPatterns(text: string, language: "typescript" | "python"): string[] {
+  return [...text.matchAll(language === "typescript" ? TS_STEP : PY_STEP)].map((m) => unescapeLiteral(m[2]));
+}
+
 /** The step phrases defined in the project's step files, in stable order, without duplicates. Read-only. */
 export async function readStepLibrary(projectFolder: string, language: "typescript" | "python"): Promise<string[]> {
   const ts = language === "typescript";
   const files = stepFiles(join(projectFolder, "features", "steps"), ts ? ".ts" : ".py");
   const seen = new Set<string>();
   for (const file of files) {
-    const text = readFileSync(file, "utf8");
-    for (const m of text.matchAll(ts ? TS_STEP : PY_STEP)) seen.add(unescapeLiteral(m[2]));
+    for (const p of extractStepPatterns(readFileSync(file, "utf8"), language)) seen.add(p);
   }
   return [...seen];
 }

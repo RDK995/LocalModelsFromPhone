@@ -11,6 +11,7 @@ import type { OllamaChatRequest } from "../ollama/client";
 import { JOB_MODEL, JOB_NUM_CTX } from "./jobModel";
 import type { GateFailure } from "./redGate";
 import type { Job } from "./jobStore";
+import { extractStepPatterns } from "./scenarios";
 
 type Language = "typescript" | "python";
 export type StepFile = { path: string; content: string };
@@ -48,11 +49,13 @@ const extensionOf = (language: Language) => (language === "typescript" ? ".ts" :
 /**
  * The files the reply names, or the reason the whole attempt is rejected. Never throws, writes nothing.
  * `preJob` is the set of step files that existed before the job's first attempt: only those are refused as existing.
+ * `library` maps each step pattern defined in those files to the file that defines it: a reply may not define one again.
  */
 export function validateStepFiles(
   value: unknown,
   language: Language,
-  preJob: ReadonlySet<string>
+  preJob: ReadonlySet<string>,
+  library: ReadonlyMap<string, string> = new Map()
 ): { files: StepFile[] } | { error: string } {
   const list = (value as { files?: unknown } | null)?.files;
   if (typeof value !== "object" || value === null || !Array.isArray(list) || list.length < 1 || list.length > MAX_FILES) {
@@ -82,7 +85,25 @@ export function validateStepFiles(
     }
     files.push({ path, content: f.content });
   }
+  const again: string[] = [];
+  for (const f of files) {
+    for (const pattern of extractStepPatterns(f.content, language)) {
+      const where = library.get(pattern);
+      if (where !== undefined) again.push(`The step "${pattern}" is already defined in ${where}. Do not define it again; your feature steps can use it as it is.`);
+    }
+  }
+  if (again.length > 0) return { error: [...new Set(again)].join(" ") };
   return { files };
+}
+
+/** Each step pattern defined in the given pre-job step files of the worktree, mapped to the first file that defines it. */
+export function readStepLibraryFiles(worktree: string, language: Language, preJob: ReadonlySet<string>): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const p of [...preJob].sort()) {
+    if (!p.endsWith(extensionOf(language))) continue;
+    for (const pattern of extractStepPatterns(readFileSync(join(worktree, p), "utf8"), language)) if (!out.has(pattern)) out.set(pattern, p);
+  }
+  return out;
 }
 
 function walk(dir: string, rel: string, out: string[]): void {
