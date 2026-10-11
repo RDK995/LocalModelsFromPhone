@@ -22308,7 +22308,7 @@
         },
         {
           "id": "M51-T6",
-          "title": "throw away first-run jobs 04, 05, 06 through the server API, branches kept",
+          "title": "back up job 04's branch (m51-run1/04-py-farewell) and cancel queued jobs 05, 06 (packet rewritten for the owner's 'Copy it, then go' decision)",
           "packet": ".harness/tasks/M51-T6.md",
           "routing": {
             "tier": "Mid",
@@ -22322,11 +22322,24 @@
               "tier": "Mid",
               "result": "FAIL",
               "detail": "stopped by the packet guard before any HTTP call: throwAway deletes worktree and branch (server/src/jobs/jobs.ts:459,500-503) and accepts only interrupted/stopped, start-refused stuck, or ready_for_sign_off/stuck with worktree (jobs.ts:469-476); 04 is waiting_for_you, 05/06 queued -> 409 wrong_state. Orchestrator confirmed by reading the code. Not climbed: the blocker is the consent's premise, not capability."
+            },
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "NOT_COUNTED",
+              "detail": "rewritten packet, first dispatch: job ids shifted by one (copied from the earlier packet; 04 is 328ca322, 05 8f4b3b3c, 06 db46920f per results.json/records); the worker stopped at its guard with no change. Packet defect, not a ladder rung; orchestrator confirmed ids live and corrected the packet."
+            },
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "detail": "m51-run1/04-py-farewell created at 0dd6383e5a6a09a006af9b43166d813dd531652c (ken-code/328ca322 unchanged at same sha); cancel 8f4b3b3c and db46920f HTTP 200 -> thrown_away; 04 unchanged waiting_for_you; m51-py main, clean. Verifier PASS."
             }
           ],
-          "status": "BLOCKED",
+          "status": "ACCEPTED",
           "evidence": [
-            ".harness/evidence/M51/rerun/clear-old-jobs.log"
+            ".harness/evidence/M51/rerun/clear-old-jobs.log",
+            ".harness/evidence/M51-T6-verifier.log"
           ]
         },
         {
@@ -22341,6 +22354,34 @@
           },
           "attempts": [],
           "status": "NOT_DISPATCHED"
+        },
+        {
+          "id": "M51-T8",
+          "title": "throw away job 04 (interrupted after the restart) with confirm",
+          "packet": ".harness/tasks/M51-T8.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "one owner-consented live delete through the API; backup branch already exists"
+          },
+          "attempts": [],
+          "status": "TODO",
+          "evidence": []
+        },
+        {
+          "id": "M51-T9",
+          "title": "the one rerun of the six jobs into .harness/evidence/M51/rerun/",
+          "packet": ".harness/tasks/M51-T9.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "long live run of the verified driver; oracle is its recorded results"
+          },
+          "attempts": [],
+          "status": "TODO",
+          "evidence": []
         }
       ],
       "reviews": [],
