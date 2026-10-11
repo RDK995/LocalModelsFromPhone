@@ -943,59 +943,7 @@ Status: DONE
 
 Fixes the red-gate failures of M51 records 01-03: the model redefined library step "I greet them" (ambiguous); attempt 2 was refused because attempt 1's own file "features/steps/farewell.steps.ts" "already exists"; it imported `given` instead of `Given` (TS2552) twice; and the red-gate stop left the record's `stuck` field null. Inserted before M51's rerun by the owner's decision C (2026-10-11); not a split of M51, no named operational-complexity signal (one subsystem, server/src/jobs; about 4 production files; about 4 worker tasks; no live proof).
 
-Owns: none owned. Traces to: AC46.
-
-### Architecture
-
-C4; new job/project component pending owner agreement (see M51 Follow-ups)
-
-### As-Built
-
-`.harness/as-built/M51a.md` - RECORDED - 8/8 files attributed; components NEW-jobs (C4 context only); 4 edges; 2 claim mismatches (C4 claimed but only C4-located test files changed; 'new job/project component' claimed but server/src/jobs/ pre-existed and no project-side file touched)
-
-### Acceptance Criteria
-
-- [x] **M51a-AC1**: Through the server API with a scripted fake Ollama, for both the TypeScript and the Python kit, the step-definition request a job sends marks each approved step as new or already defined in the project's step library, and includes one existing step-definition file of the project as the pattern to follow (its import line and step functions); a test asserts this on the captured request.
-- [x] **M51a-AC2**: Through the API with a scripted fake Ollama whose first step-definition answer fails the red gate and whose second rewrites the same file path correctly, the job passes the red gate on attempt 2 and goes on to planning; files written by the failed attempt are removed before the retry, and a file that existed in the project before the job is still refused.
-- [x] **M51a-AC3**: A step-definition answer that defines a step already in the project's step library is rejected before the red gate runs, with a plain explanation naming that step that goes back to the model in the next attempt; proven with the fake Ollama for both kits.
-- [x] **M51a-AC4**: When the red gate gives up after its 3 attempts, GET /v1/jobs/{id} shows `stuck` filled in (reason, failing check, trimmed output, what was tried) as the other stuck paths do, and `cd server && bun test && bun run typecheck` exits 0.
-
-### Baseline
-
-dd5eb1ad92287946ab1f894b02ca0337c013e7dc on m51a-fair-red-gate
-
-### Evidence
-
-- T1 (commit 9bacbeb) — failed attempt never blocks its retry (pre-job step-file set; validateStepFiles refuses only pre-job paths; files not in the pre-job set under features/steps/ removed before attempts 2 and 3; duplicate path in one reply gets its own "more than once" message): Mid (sonnet, ORDINARY_IMPLEMENTATION) attempt 3 FAIL (same-path test did not assert planning) -> Top (opus) attempt 4 PASS; verifier re-ran `cd server && bun test src/http/jobsRedGate.test.ts src/http/jobsRedGatePython.test.ts src/jobs && bun run typecheck` exit 0, 220 pass; only allowed files; tests not weakened (additions only); `.harness/evidence/M51a-T1-verifier-a4.log`. Tests: jobsRedGate.test.ts "M51a-AC2: a failed attempt's file never blocks the retry writing the same path; the job reaches planning", "M51a-AC2: a reply naming the same new path twice ...", existing greet.steps.ts "already exists" test. Live root cause (attempt 2 reply naming farewell.steps.ts twice) is inferred, not proven: step-definition replies are not logged.
-- T2 (commit 3fb551b) — library-step redefinition rejected before the red gate (extractStepPatterns in scenarios.ts, reused by readStepLibrary; readStepLibraryFiles builds pattern->file from pre-job step files only; validateStepFiles rejects with `The step "I greet them" is already defined in features/steps/greet.steps.ts. Do not define it again; ...`, recorded as invalid + step_definitions_rejected, fed back as the previous attempt): Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3, PASS; verifier re-ran `cd server && bun test src/http/jobsRedGate.test.ts src/http/jobsRedGatePython.test.ts src/jobs && bun run typecheck` exit 0, 223 pass; only allowed files; tests not weakened (additions only); `.harness/evidence/M51a-T2-verifier.log`. Tests: "M51a-AC3: ..." in jobsRedGate.test.ts (TS kit) and jobsRedGatePython.test.ts (Python kit); scenarios.test.ts "extractStepPatterns". Worker reports tests written after the implementation (no separate red run).
-- T3 (commit 8ded5bd) — step-definition request lists every approved step marked `[new]` or `[already defined - do not define again]` (stepIsDefined matches pre-job library patterns: {string}/{int}/{float}/{word}, other {x} -> .+; fallback to the `new` flag), one "Pattern to follow" section with the first pre-job step file plus `Use exactly this import: ...`, one added system sentence on using the imported names exactly: Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3, PASS (red run first); verifier re-ran `cd server && bun test src/http/jobsRedGate.test.ts src/http/jobsRedGatePython.test.ts src/jobs && bun run typecheck` exit 0, 228 pass; only allowed files; tests not weakened (additions only); `.harness/evidence/M51a-T3-verifier.log`. Tests: "M51a-AC1" in jobsRedGate.test.ts (asserts all 3 steps marked, full greet.steps.ts under the pattern heading, cucumber import line) and jobsRedGatePython.test.ts (3 steps marked, behave import line and step_greet under the heading - narrower than TS: step_name/step_check not asserted, same code path); stepDefinitions.test.ts stepIsDefined unit tests.
-- T4 (commit e43252e) — red-gate give-up fills job.stuck {reason "The step definitions failed the red gate 3 times.", failing_check "red_gate", output = last failure text (<= 4000 chars), steps_tried one line per attempt}; StuckView.failing_check widened to CheckName | "red_gate" | null: Cheap (haiku), attempt 1, PASS (red confirmed first: job.stuck null, .harness/evidence/M51a-T4-red.log); verifier re-ran `cd server && bun test && bun run typecheck` exit 0, 993 pass, 0 fail across 90 files; only allowed files; tests not weakened (additions only); `.harness/evidence/M51a-T4-verifier.log`. Test: jobsRedGate.test.ts "M39-AC2/AC3: pending, no assertion and a compile error ... 3 failures make the job stuck" reads stuck through GET /v1/jobs/{id}.
-
-### Validation
-
-- `cd server && bun test && bun run typecheck`: exit 0, 993 pass, 0 fail across 90 files (474.81 s), run by the T4 verifier on the final tree (.harness/evidence/M51a-T4-verifier.log). For the reviewer to re-run once.
-
-### Review
-
-- Cycle 1: PASS (reviewer tier Top, model opus, reason IMPLEMENTATION_DIFF_HAS_TOP_TASK - T1 was Top-routed; diff dd5eb1a..f0670a3). Per-criterion: AC1 PASS, AC2 PASS, AC3 PASS, AC4 PASS. Findings 0 BLOCKER, 0 IMPORTANT, 3 OPTIONAL (recorded under Follow-ups). Validation re-run by the reviewer: `cd server && bun test && bun run typecheck` exit 0, 993 pass / 0 fail across 90 files (`.harness/evidence/M51a-review.log`).
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Ordering: Inserted before M51's rerun on 2026-10-11 by the owner's decision C on M51's escalation ("Fix first, test again later"). Not a split of M51: M51's four criteria are unchanged and M51 stays IN_PROGRESS; it resumes with the repeat of the whole six-job run (fresh owner OK for the restart and the run) after M51a and M51b are DONE. The fixes are proven with the scripted fake Ollama; whether they are enough for the live job model is shown only by that rerun.
-- Planning note: Shape/size check 2026-10-11 (inserted by the M51 implementation phase): 4 criteria; real entry point the server API (fake Ollama); no named operational-complexity signal.
-- Planning note: Pickup check 2026-10-11 (M51a implementation phase): 4 criteria (run it); shape OK - every criterion runs through the server API with the scripted fake Ollama; operational-complexity signals: none named. Archiving: milestones.md 1210 lines, but the only unarchived settled milestone is M50, the most recently settled (protected), so nothing archived.
-- Step-definition replies are not logged (no chatLogged for step_definitions), so the live M51 record 01 attempt-2 'already exists' refusal could only be attributed by inference to one reply naming farewell.steps.ts twice; logging those replies like plan/worker replies would make such failures provable.
-- Mobile shows a red-gate stuck view's failing_check as the raw text 'red_gate' (mobile/src/ui/jobsScreen.ts ~320-324 has no CHECK_LABELS entry; shared/api.ts:241 types it string | null). A plain label would be a small mobile change.
-- Flaky: deepResearchUnreadable.test.ts 'Deep research replaces unreadable pages (M22 FR47a) AC1' failed once on result ordering in a full run during T4, passed on rerun and in the verifier's full run.
-- The Python M51a-AC1 test asserts the behave import line and step_greet under the pattern heading, not the whole greet_steps.py (the TS test asserts the whole file; same code path).
-- Retry clean-up (removeStepFilesExcept) skips __pycache__/node_modules under features/steps/ (reuses walk).
-- Review cycle 1 OPTIONAL: if the third step-definition attempt is a rejected reply (red gate never ran), the stuck view still says failing_check "red_gate" / "failed the red gate 3 times" (server/src/jobs/jobs.ts ~1033); untested.
-- Review cycle 1 OPTIONAL: stepDefinitionsRequest captures only the first line of a multi-line import (/^(import|from)\s/), so "Use exactly this import" can be incomplete (server/src/jobs/stepDefinitions.ts).
-- Review cycle 1 OPTIONAL: the AC2 same-path retry test in server/src/http/jobsRedGate.test.ts also passes on pre-milestone code; only the duplicate-path test exercises the new pre-job-files logic; a leftover-file-on-disk case would catch a regression.
+Detail: `.harness/archive/M51a.md`
 
 ## M51b — The scripted six-job run can no longer stall on what a real owner would have caught: placeholder scenarios and unanswered task questions
 
@@ -1060,7 +1008,7 @@ b85084d49553367dcbc1d40905c56c0eee9dc29c on m51b-owner-catches-stalls
 
 ## M51 — Six prepared jobs run end to end on the Mac with the chosen job model
 
-Status: IN_PROGRESS
+Status: BLOCKED
 
 ### Outcome
 
@@ -1103,6 +1051,26 @@ C4, C5, C7, C9, C11; new job/project component pending owner agreement (see Foll
 - Owner decision (2026-10-11, asked by the implement skill session). Choices offered (verbatim from the escalation): "A. Accept the result: write down that the Mac's AI could not finish these jobs, clear the three leftover jobs, and move on. No more Mac time." "B. Let the two jobs that never started have their turn: clear the stuck job 04 so 05 and 06 run (about up to 2-3 hours of the Mac's AI being busy). Even if both work, the count would be 2 of 5, still short of 3." "C. Fix first, test again later: work on why the AI keeps failing the first check, then repeat the whole run. Takes building time plus another restart and another long run, each needing your OK." Answer (verbatim): "C". Covers: fix work on the red-gate and stalled-task failures before any rerun, then a repeat of the whole six-job run. Does NOT cover: any com.harness.server restart or the rerun itself (each needs a fresh owner OK, as option C states); throwing away or changing open jobs 04, 05, 06 (left untouched). Escalation resolved; status back to IN_PROGRESS.
 
 - Owner consent for the M51 rerun (2026-10-11, asked by the implement skill session after M51a and M51b were DONE, HEAD 87f350b). Question (verbatim): "The fixes are done: the two repair jobs that came out of the failed test run both passed review. Now we're back to the big test: six small coding jobs on your Mac, run start to finish. To use the fixes, the background server on your Mac needs one restart onto the new code. Anything using it at that moment, like chat on your phone, drops for about a minute. Then the test keeps the Mac's AI busy for a while, probably one to three hours. There's also leftover clutter: three jobs from last time (04, 05, 06) are still open on the server. The server only runs one job at a time, and job 04 is stuck waiting for an answer, so while it's there no new job can start. They have to be thrown away before the new run can work. Their branches in the test projects stay as a record. Can I do all three: throw away the three old jobs, restart the server once, and run the six jobs again?" Options: "Yes, all three (Recommended)" - "I throw away the three old jobs, restart the server once, and run the six jobs once. The Mac's AI is busy for roughly 1-3 hours. If the run fails, I write it down and come back to you rather than retrying."; "Not now"; "Clear old jobs only". Answer (verbatim, selected option): "Yes, all three (Recommended)". Covers: throwing away the still-open jobs 04 (04-py-farewell, waiting on a task question), 05 and 06 from the first run through the server API (their branches kept); exactly one restart of com.harness.server onto code at or after 87f350b (M51b DONE); one repeat of the whole six-job run with the driver. Does NOT cover: a second restart, a second rerun, or changing anything else on the Mac. The first run's evidence (results.json, records/, live-run.log, branch-checks.log) must be preserved, not overwritten - the rerun writes to a separate location.
+
+- Rerun phase 2026-10-11 (branch m51b-owner-catches-stalls, which descends from the Baseline branch m51-six-live-jobs and from 87f350b; kept on it rather than switching back, since the M51a/M51b code the rerun needs lives here and merging is not ours to do). T5 (Cheap, attempt 1, PASS): M51a detail archived to `.harness/archive/M51a.md`, identical to HEAD lines 938-998 (orchestrator diff); milestones.md 1208 -> 1156. T6 (Mid, attempt 3, FAIL - stopped by its guard before any server call, nothing changed on the Mac): the server's throw-away deletes the job's worktree and branch and refuses all three jobs in their current states (`.harness/evidence/M51/rerun/clear-old-jobs.log`; code confirmed by the orchestrator, see Escalation below). Not retried at a higher tier: the problem is the consent's premise, not capability. No restart made (the one consented restart is unused); no rerun started; T7 packet `.harness/tasks/M51-T7.md` written, not dispatched.
+
+#### Escalation (open 2026-10-11 - the consented way to clear the old jobs cannot keep job 04's branch)
+
+Problem:
+The owner's rerun consent covers throwing away first-run jobs 04, 05, 06 "through the server API (their branches kept)". The server cannot do that for 04. `throwAway` (server/src/jobs/jobs.ts:459-503) deletes the job's worktree and branch, and accepts only interrupted/stopped jobs, stuck jobs refused at start, or ready_for_sign_off/stuck jobs with a worktree (jobs.ts:469-476): 04 (waiting_for_you, task_question, has a worktree) and 05/06 (queued) all get 409 wrong_state. `cancel` (jobs.ts:704-723) accepts 05 and 06 (queued, no worktree; they end thrown_away and nothing is deleted) but refuses 04 because it has a worktree. `stop` accepts only running jobs (jobs.ts:571-575). A restart turns 04 into interrupted (startup recovery, jobs.ts:232-246); an interrupted job holds the one-job queue and can only be resumed or thrown away, and throw-away deletes branch ken-code/c530a365-bba6-49fa-9b88-57ad36e483fc (commit 0dd6383 in ~/Projects/ken-code/m51-py).
+
+Requirement/milestone affected:
+M51-AC1 (restart and readiness, not yet done), M51-AC2-AC4 (the rerun cannot start while 04 holds the queue). Traces to AC49.
+
+Attempts made:
+1. T6 read the throw-away route and service before calling anything and stopped at the packet's guard; no HTTP call made (`.harness/evidence/M51/rerun/clear-old-jobs.log`).
+2. Orchestrator read jobs.ts throwAway (459-510), cancel (704-723), stop (571-594), startup recovery (232-246) and the routes (http/jobRoutes.ts:198-210, 284): no route both frees the queue from 04 and keeps its branch. Answering 04's task question would set it running again, which the consent does not cover.
+
+Remaining issue:
+Keeping job 04's branch needs either a backup copy made outside the server (one extra branch in the m51-py test project, not covered by the consent) or the owner accepting that the branch goes. Everything else (cancel 05/06, one restart, readiness, one rerun) is ready.
+
+Recommended decision:
+A: make one backup branch in m51-py at 0dd6383 (e.g. `m51-run1/04-py-farewell`), cancel 05 and 06, do the one consented restart (04 becomes interrupted), throw away 04 (server deletes its original branch; the copy stays), readiness check, then the one rerun into `.harness/evidence/M51/rerun/`. B: the same without the backup copy (its one commit, the lock of an empty step file, is already described in `.harness/evidence/M51/branch-checks.log`). C: not now.
 
 #### Escalation (resolved 2026-10-11 by the owner decision above - the live run failed AC3)
 

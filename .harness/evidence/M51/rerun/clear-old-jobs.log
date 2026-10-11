@@ -1,0 +1,7 @@
+M51-T6: STOPPED before any server call (no HTTP requests made, nothing changed).
+server/src/jobs/jobs.ts:454 doc: "after a confirmation the worktree and branch are deleted"
+server/src/jobs/jobs.ts:469-476: accepts only interrupted, stopped, stuck(start_refused), or ready_for_sign_off/stuck with a worktree; else wrong_state 409.
+  Jobs 04 (waiting_for_you), 05, 06 (queued) would be refused with wrong_state.
+server/src/jobs/jobs.ts:500-503: removeJobWorktree + deleteJobBranch(project.folder, job.id, job.worktree.branch) -> would delete branch ken-code/c530a365-...
+Route: POST /v1/jobs/{id}/throw-away body {"confirm":true[, "confirm_reply":true]} (server/src/http/jobRoutes.ts:~284-300).
+Result: FAIL per packet rule (throw-away deletes the branch).
