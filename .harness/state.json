@@ -21668,7 +21668,7 @@
       "architecture": "C4, C5, C7, C9, C11; new job/project component pending owner agreement (see Follow-ups)",
       "requirements": [],
       "traces": "AC49",
-      "status": "BLOCKED",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "5f73b8d17cfb5ba49c9312dee9847069f51d3583 on m51-six-live-jobs",
@@ -21895,7 +21895,7 @@
         "problem": "The once-only live run finished with 0 of 5 possible jobs at ready for sign-off (AC3 needs 3). 01-03 (TypeScript) ended stuck at the red gate: the job model wrote broken or non-failing step definitions 3 times. 04 (Python farewell) froze its checks, then the worker failed task 1, split it, hit the no-action loop guard and asked an open task question at 15:36Z; it is still waiting on the server. Because the queue runs one job at a time and 04 holds it, 05 and 06 never started; the driver gave up on them after 75 min each. Jobs 04, 05, 06 are still open on the server, untouched.",
         "question": "What to do with the failed run and the three open jobs: accept the result and close M51 short of DONE, let the two never-started jobs run by clearing job 04, or fix the job pipeline first and run again later.",
         "recommended": "Accept the result as the finding (the chosen local model does not yet complete these jobs), close M51 short of DONE by owner decision, and open a follow-up milestone for the red-gate failures; clear the three open jobs (throw away 04, 05, 06) so the server queue is empty.",
-        "resolved": null
+        "resolved": "Owner decision (2026-10-11, asked by the implement skill session). Choices offered (verbatim from the escalation): \"A. Accept the result: write down that the Mac's AI could not finish these jobs, clear the three leftover jobs, and move on. No more Mac time.\" \"B. Let the two jobs that never started have their turn: clear the stuck job 04 so 05 and 06 run (about up to 2-3 hours of the Mac's AI being busy). Even if both work, the count would be 2 of 5, still short of 3.\" \"C. Fix first, test again later: work on why the AI keeps failing the first check, then repeat the whole run. Takes building time plus another restart and another long run, each needing your OK.\" Answer (verbatim): \"C\". Covers: fix work on the red-gate and stalled-task failures before any rerun, then a repeat of the whole six-job run. Does NOT cover: any com.harness.server restart or the rerun itself (each needs a fresh owner OK, as option C states); throwing away or changing open jobs 04, 05, 06 (left untouched). Escalation resolved; status back to IN_PROGRESS."
       }
     },
     "M52": {

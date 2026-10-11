@@ -985,7 +985,7 @@ Cycle 1: PASS — review tier Mid (sonnet, ORDINARY_IMPLEMENTATION — highest s
 
 ## M51 — Six prepared jobs run end to end on the Mac with the chosen job model
 
-Status: BLOCKED
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1025,7 +1025,9 @@ C4, C5, C7, C9, C11; new job/project component pending owner agreement (see Foll
 
 - Owner decision resolving the M51 escalation (2026-10-10, asked by the implement skill session). Question (verbatim): "The test run stopped before the restart. I haven't restarted anything yet, so your yes still stands. Here's what happened: the server needs a small settings file that says which AI model to use for coding jobs. You already picked the model (the big qwen one, with the larger memory size), but that choice was never saved into the file on your Mac. An earlier step left it for you to do, because the file sits in your Mac's own settings folder rather than in the project. Without the file, the server would restart fine but turn down every coding job, so the test can't run. Can I create that one file using the choice you already made?" Options: "Yes, create it (Recommended)" - "I write the one small file with exactly your earlier choice, restart once, and run the six jobs. Nothing else on the Mac changes."; "No, I'll do it myself". Answer (verbatim, selected option): "Yes, create it (Recommended)". Covers creating ~/.phone-models/job-model.json with {"model": "qwen3.6:35b-a3b", "num_ctx": 32768} (matches FR62(b) in requirements Decisions and JOB_MODEL/JOB_NUM_CTX in server/src/jobs/jobModel.ts:6-7, checked before writing); the one consented restart is still unused. Escalation resolved; status back to IN_PROGRESS.
 
-#### Escalation (open, 2026-10-11 - the live run failed AC3)
+- Owner decision (2026-10-11, asked by the implement skill session). Choices offered (verbatim from the escalation): "A. Accept the result: write down that the Mac's AI could not finish these jobs, clear the three leftover jobs, and move on. No more Mac time." "B. Let the two jobs that never started have their turn: clear the stuck job 04 so 05 and 06 run (about up to 2-3 hours of the Mac's AI being busy). Even if both work, the count would be 2 of 5, still short of 3." "C. Fix first, test again later: work on why the AI keeps failing the first check, then repeat the whole run. Takes building time plus another restart and another long run, each needing your OK." Answer (verbatim): "C". Covers: fix work on the red-gate and stalled-task failures before any rerun, then a repeat of the whole six-job run. Does NOT cover: any com.harness.server restart or the rerun itself (each needs a fresh owner OK, as option C states); throwing away or changing open jobs 04, 05, 06 (left untouched). Escalation resolved; status back to IN_PROGRESS.
+
+#### Escalation (resolved 2026-10-11 by the owner decision above - the live run failed AC3)
 
 Problem:
 The once-only live run of the six jobs finished with 0 of 5 possible jobs at ready for sign-off; M51-AC3 needs at least 3. The three TypeScript jobs (01-03) ended stuck at the red gate: the job model wrote broken or not-failing step definitions three times each. The Python farewell job (04) got past the red gate, then its worker failed, split the task, stopped acting and asked an open question; it is still waiting on the server. The server runs one job at a time and 04 holds that slot, so 05 and 06 never started and the driver gave up on them after 75 minutes each. Jobs 04, 05 and 06 remain open on the server, untouched.
