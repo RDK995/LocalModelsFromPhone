@@ -181,6 +181,13 @@ describe("step definitions and the red gate", () => {
     expect(events).toContain("compile_error");
     expect(job.events.at(-1)).toMatchObject({ kind: "stuck" });
     expect(job.events.at(-1).detail).toContain("red gate 3 times");
+    expect(job.stuck.reason).toBe("The step definitions failed the red gate 3 times.");
+    expect(job.stuck.failing_check).toBe("red_gate");
+    expect(job.stuck.output).not.toBe("");
+    expect(job.stuck.output).toContain("compile_error");
+    expect(job.stuck.steps_tried.length).toBe(3);
+    expect(job.stuck.steps_tried[0]).toContain("attempt 1: red gate failed - ");
+    expect(job.stuck.steps_tried[2]).toContain("attempt 3: red gate failed - ");
     expect(job.frozen_checks).toBeNull();
     expect(job.worktree.path).toBe(join(worktreesDir, id));
     expect(existsSync(job.worktree.path)).toBe(true);

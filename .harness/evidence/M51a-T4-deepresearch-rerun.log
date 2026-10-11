@@ -1,0 +1,59 @@
+bun test v1.4.0 (1381054db)
+
+src/http/deepResearchUnreadable.test.ts:
+{"event":"deep_research_model_call","step":"brief","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":0,"eval_duration":0,"thinking_chars":0,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_model_call","step":"plan","think":true,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":0,"eval_duration":0,"thinking_chars":0,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_model_call","step":"queries","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":0,"eval_duration":0,"thinking_chars":0,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_model_call","step":"pages","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":0,"eval_duration":0,"thinking_chars":0,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_page_skipped","url":"https://www.scribd.com/doc/1","reason":"blocked","detail":"Page appears to be a bot challenge or access verification"}
+{"event":"deep_research_page_skipped","url":"https://thin.example/p","reason":"empty","detail":"Page has only 9 words (minimum 40)"}
+{"event":"deep_research_model_call","step":"notes","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":0,"eval_duration":0,"thinking_chars":0,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_model_call","step":"notes","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":0,"eval_duration":0,"thinking_chars":0,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_model_call","step":"write","think":true,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":0,"eval_duration":0,"thinking_chars":0,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_run_end","notes_kept":2,"notes_dropped":0,"pages_read":2,"status":"complete","elapsed_ms":70}
+{"event":"deep_research_model_call","step":"brief","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":0,"eval_duration":0,"thinking_chars":0,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_model_call","step":"plan","think":true,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":0,"eval_duration":0,"thinking_chars":0,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_model_call","step":"queries","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":0,"eval_duration":0,"thinking_chars":0,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_model_call","step":"pages","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":0,"eval_duration":0,"thinking_chars":0,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_page_skipped","url":"https://a.example/blocked","reason":"blocked","detail":"Page appears to be a bot challenge or access verification"}
+{"event":"deep_research_model_call","step":"notes","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":0,"eval_duration":0,"thinking_chars":0,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_page_skipped","url":"https://c.example/blocked","reason":"blocked","detail":"Page appears to be a bot challenge or access verification"}
+{"event":"deep_research_model_call","step":"notes","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":0,"eval_duration":0,"thinking_chars":0,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_model_call","step":"write","think":true,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":0,"eval_duration":0,"thinking_chars":0,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_run_end","notes_kept":2,"notes_dropped":0,"pages_read":2,"status":"complete","elapsed_ms":2}
+{"event":"deep_research_model_call","step":"brief","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":0,"eval_duration":0,"thinking_chars":0,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_model_call","step":"plan","think":true,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":0,"eval_duration":0,"thinking_chars":0,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_model_call","step":"queries","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":0,"eval_duration":0,"thinking_chars":0,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_model_call","step":"pages","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":0,"eval_duration":0,"thinking_chars":0,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_page_skipped","url":"https://a.example/blocked","reason":"blocked","detail":"Page appears to be a bot challenge or access verification"}
+{"event":"deep_research_model_call","step":"notes","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":0,"eval_duration":0,"thinking_chars":0,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_page_skipped","url":"https://c.example/thin","reason":"empty","detail":"Page has only 9 words (minimum 40)"}
+{"event":"deep_research_model_call","step":"write","think":true,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":0,"eval_duration":0,"thinking_chars":0,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_run_end","notes_kept":1,"notes_dropped":0,"pages_read":1,"status":"complete","elapsed_ms":2}
+{"event":"deep_research_model_call","step":"brief","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":0,"eval_duration":0,"thinking_chars":0,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_model_call","step":"plan","think":true,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":0,"eval_duration":0,"thinking_chars":0,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_model_call","step":"queries","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":0,"eval_duration":0,"thinking_chars":0,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_model_call","step":"pages","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":0,"eval_duration":0,"thinking_chars":0,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_page_skipped","url":"https://a.example/blocked","reason":"blocked","detail":"Page appears to be a bot challenge or access verification"}
+{"event":"deep_research_run_end","notes_kept":0,"notes_dropped":0,"pages_read":0,"status":"failed","elapsed_ms":1204}
+{"event":"deep_research_model_call","step":"brief","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":0,"eval_duration":0,"thinking_chars":0,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_model_call","step":"plan","think":true,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":0,"eval_duration":0,"thinking_chars":0,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_model_call","step":"queries","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":0,"eval_duration":0,"thinking_chars":0,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_model_call","step":"pages","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":0,"eval_duration":0,"thinking_chars":0,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_page_skipped","url":"https://a.example/blocked","reason":"blocked","detail":"Page appears to be a bot challenge or access verification"}
+{"event":"deep_research_page_skipped","url":"https://b.example/thin","reason":"empty","detail":"Page has only 9 words (minimum 40)"}
+{"event":"deep_research_page_skipped","url":"https://c.example/blocked","reason":"blocked","detail":"Page appears to be a bot challenge or access verification"}
+{"event":"deep_research_run_end","notes_kept":0,"notes_dropped":0,"pages_read":0,"status":"failed","elapsed_ms":2}
+{"event":"deep_research_model_call","step":"brief","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":0,"eval_duration":0,"thinking_chars":0,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_model_call","step":"plan","think":true,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":0,"eval_duration":0,"thinking_chars":0,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_model_call","step":"queries","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":0,"eval_duration":0,"thinking_chars":0,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_model_call","step":"pages","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":0,"eval_duration":0,"thinking_chars":0,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_page_skipped","url":"https://site.example/challenge","reason":"blocked","detail":"Page appears to be a bot challenge or access verification"}
+{"event":"deep_research_model_call","step":"notes","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":0,"eval_duration":0,"thinking_chars":0,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_model_call","step":"write","think":true,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":0,"prompt_eval_duration":0,"eval_count":0,"eval_duration":0,"thinking_chars":0,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_run_end","notes_kept":1,"notes_dropped":0,"pages_read":1,"status":"complete","elapsed_ms":1}
+
+ 6 pass
+ 0 fail
+ 80 expect() calls
+Ran 6 tests across 1 file. [1406.00ms]

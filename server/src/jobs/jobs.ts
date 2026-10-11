@@ -936,6 +936,8 @@ export class JobService {
     const preJob = new Set(stepFilesOnDisk(worktree));
     const stepLibrary = readStepLibraryFiles(worktree, language, preJob);
     let previous: string | null = null;
+    // M51a/FR71: one short line per attempt, for the stuck view.
+    const stepsTried: string[] = [];
     for (let attempt = 1; attempt <= MAX_STEP_DEFINITION_ATTEMPTS; attempt++) {
       const job = this.store.load(id);
       if (!job) return;
@@ -990,6 +992,7 @@ export class JobService {
             job.events.push({ at, kind: "red_gate", detail: `attempt ${attempt}: passed` });
           } else {
             previous = formatFailures(gate.failures, gate.output, 4000);
+            stepsTried.push(`attempt ${attempt}: red gate failed - ${formatFailures(gate.failures, "", 2000).split("\n")[0].replace(/^- /, "")}`);
             job.events.push({
               at,
               kind: "red_gate",
@@ -999,11 +1002,13 @@ export class JobService {
         } catch (error) {
           at = now();
           previous = `The red gate could not run: ${error instanceof Error ? error.message : String(error)}`;
+          stepsTried.push(`attempt ${attempt}: red gate could not run - ${previous.split("\n")[0]}`);
           job.events.push({ at, kind: "red_gate", detail: `attempt ${attempt}: failed\n${previous}` });
         }
         if (!passed) for (const p of written) rmSync(join(worktree, p), { force: true });
       } else {
         previous = detail ?? "The reply was not usable.";
+        stepsTried.push(`attempt ${attempt}: reply rejected - ${previous.split("\n")[0]}`);
         job.events.push({ at, kind: "step_definitions_rejected", detail: `attempt ${attempt}: ${previous}` });
       }
       job.updated_at = at;
@@ -1025,7 +1030,9 @@ export class JobService {
         return;
       }
       if (attempt === MAX_STEP_DEFINITION_ATTEMPTS) {
-        stuck(job, `The step definitions failed the red gate ${MAX_STEP_DEFINITION_ATTEMPTS} times.`);
+        const reason = `The step definitions failed the red gate ${MAX_STEP_DEFINITION_ATTEMPTS} times.`;
+        job.stuck = { reason, failing_check: "red_gate", output: (previous ?? "").slice(0, 4000), steps_tried: stepsTried };
+        stuck(job, reason);
         return;
       }
       this.save(job);

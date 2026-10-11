@@ -105,8 +105,8 @@ export interface TaskSplit {
 /** FR71: why a job became stuck through the failing-task ladder, and what was tried. */
 export interface StuckView {
   reason: string;
-  /** The check whose failure was last seen, or null when the last failure did not come from a check. */
-  failing_check: CheckName | null;
+  /** The check whose failure was last seen, or null when the last failure did not come from a check. "red_gate" when the step definitions failed the red gate on every attempt (M51a). */
+  failing_check: CheckName | "red_gate" | null;
   /** Its trimmed output (or the failure reason when there was no check output). */
   output: string;
   steps_tried: string[];

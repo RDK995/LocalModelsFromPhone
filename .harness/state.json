@@ -21668,7 +21668,7 @@
       "architecture": "C4; new job/project component pending owner agreement (see M51 Follow-ups)",
       "requirements": [],
       "traces": "AC46",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "dd5eb1ad92287946ab1f894b02ca0337c013e7dc on m51a-fair-red-gate",
@@ -21778,19 +21778,58 @@
             }
           ],
           "status": "ACCEPTED",
-          "commit": "PENDING",
+          "commit": "8ded5bd",
           "evidence": [
             ".harness/evidence/M51a-T3-verifier.log"
           ],
           "criteria": [
             "M51a-AC1"
           ]
+        },
+        {
+          "id": "M51a-T4",
+          "title": "a red-gate give-up fills in the job stuck view",
+          "packet": ".harness/tasks/M51a-T4.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "set an existing structured field on one code path, shape copied from stuckWithView; API test oracle"
+          },
+          "attempts": [
+            {
+              "n": 1,
+              "tier": "Cheap",
+              "result": "PASS"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "PENDING",
+          "evidence": [
+            ".harness/evidence/M51a-T4-verifier.log",
+            ".harness/evidence/M51a-T4-red.log"
+          ],
+          "criteria": [
+            "M51a-AC4"
+          ]
         }
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
-      "follow_ups": [],
+      "validation": [
+        {
+          "command": "cd server && bun test && bun run typecheck",
+          "result": "exit 0, 993 pass, 0 fail across 90 files (474.81 s), run by the T4 verifier on the final tree",
+          "artifact": ".harness/evidence/M51a-T4-verifier.log"
+        }
+      ],
+      "follow_ups": [
+        "Step-definition replies are not logged (no chatLogged for step_definitions), so the live M51 record 01 attempt-2 'already exists' refusal could only be attributed by inference to one reply naming farewell.steps.ts twice; logging those replies like plan/worker replies would make such failures provable.",
+        "Mobile shows a red-gate stuck view's failing_check as the raw text 'red_gate' (mobile/src/ui/jobsScreen.ts ~320-324 has no CHECK_LABELS entry; shared/api.ts:241 types it string | null). A plain label would be a small mobile change.",
+        "Flaky: deepResearchUnreadable.test.ts 'Deep research replaces unreadable pages (M22 FR47a) AC1' failed once on result ordering in a full run during T4, passed on rerun and in the verifier's full run.",
+        "The Python M51a-AC1 test asserts the behave import line and step_greet under the pattern heading, not the whole greet_steps.py (the TS test asserts the whole file; same code path).",
+        "Retry clean-up (removeStepFilesExcept) skips __pycache__/node_modules under features/steps/ (reuses walk)."
+      ],
       "complexity_signals": [],
       "ordering_decision": "Inserted before M51's rerun on 2026-10-11 by the owner's decision C on M51's escalation (\"Fix first, test again later\"). Not a split of M51: M51's four criteria are unchanged and M51 stays IN_PROGRESS; it resumes with the repeat of the whole six-job run (fresh owner OK for the restart and the run) after M51a and M51b are DONE. The fixes are proven with the scripted fake Ollama; whether they are enough for the live job model is shown only by that rerun.",
       "plan": null,
