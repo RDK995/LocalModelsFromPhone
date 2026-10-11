@@ -5,10 +5,17 @@
 #   frozen    = stepDefinitions.ts checkFiles(): features/**/*.feature and features/steps/** with the language
 #               extension (.ts for typescript, .py for python)
 #   protected = taskGuards.ts isTestFile(): *.test.ts, *.spec.ts, test_*.py, *_test.py
+# Added-file rule: an added FROZEN file is reported FROZEN-LOCK (the job's lock) only when the commit that added it
+#   has the subject "ken-code: checks frozen", its sha equals the job record's frozen_checks.commit (full or prefix),
+#   and the file's blob at that commit has a sha256 equal to the path's sha256 in frozen_checks.files. The record is
+#   <dir of results.json>/records/<job>.json; a missing record or frozen_checks means no add can be the lock.
+#   Every other added frozen/protected file, and every modify/delete/rename, is FROZEN-CHANGE. The
+#   "OK no frozen/protected change" line prints only when a job has no FROZEN-CHANGE line.
 # Only git reads (rev-parse, merge-base, log, rev-list, diff-tree, status) against the projects.
 # No server calls. No worktrees are added: checks are re-run only for ready_for_sign_off jobs.
 set -u
 RESULTS="${1:?usage: $0 results.json}"
+RECORDS="$(dirname "$RESULTS")/records"
 ROOT="${KEN_CODE_PROJECTS:-$HOME/Projects/ken-code}"
 BASE_BRANCH="main"
 rows=$(python3 -I -c '
@@ -19,6 +26,18 @@ projects=$(echo "$rows" | cut -f2 | sort -u)
 
 is_frozen() { # path ext
   case "$1" in features/*.feature) return 0;; features/steps/*"$2") return 0;; esac; return 1; }
+lock_info() { # job -> first line: recorded lock commit (or empty); then "<path>\t<sha256>" lines
+  python3 -I -c '
+import json,sys
+try:
+    fc=json.load(open(sys.argv[1])).get("frozen_checks") or {}
+    print(fc.get("commit") or "")
+    for f in fc.get("files") or []:
+        print(f["path"]+"\t"+f["sha256"])
+except Exception:
+    print("")' "$RECORDS/$1.json" 2>/dev/null; }
+blob_sha256() { # repo sha path
+  git -C "$1" show "$2:$3" 2>/dev/null | python3 -I -c 'import hashlib,sys;print(hashlib.sha256(sys.stdin.buffer.read()).hexdigest())'; }
 is_protected() {
   local n="${1##*/}"
   case "$n" in *.test.ts|*.spec.ts|test_*.py|*_test.py) return 0;; esac; return 1; }
@@ -47,6 +66,7 @@ while IFS=$'\t' read -r job project state branch; do
   echo "branch point on $BASE_BRANCH: $bp"
   echo "commits since branch point:"
   git -C "$repo" log --reverse --format='  %h %s' "$bp..$branch"
+  info=$(lock_info "$job"); lock_commit=$(echo "$info" | head -n1)
   n=0; hit=0
   for sha in $(git -C "$repo" rev-list --reverse "$bp..$branch"); do
     n=$((n+1))
@@ -58,12 +78,22 @@ while IFS=$'\t' read -r job project state branch; do
         kind=""
         if is_frozen "$path" "$ext"; then kind=frozen; elif is_protected "$path"; then kind=protected-test; fi
         [ -z "$kind" ] && continue
-        hit=1
-        # Added = the file being created/locked on the branch; modify/delete/rename = change to an existing one
-        case "${st:0:1}" in
-          A) echo "FROZEN-ADD $job $s $path ($kind, status $st)";;
-          *) echo "FROZEN-CHANGE $job $s $path ($kind, status $st)";;
-        esac
+        # Only an added frozen file from the recorded lock commit with the recorded hash is the job's lock
+        islock=0
+        if [ "${st:0:1}" = A ] && [ "$kind" = frozen ] && [ -n "$lock_commit" ] \
+           && [ "$(git -C "$repo" log -1 --format=%s "$sha")" = "ken-code: checks frozen" ]; then
+          case "$sha" in "$lock_commit"*) pfx=1;; *) pfx=0;; esac
+          if [ "$pfx" = 1 ]; then
+            want=$(echo "$info" | tail -n +2 | awk -F'\t' -v p="$path" '$1==p{print $2; exit}')
+            got=$(blob_sha256 "$repo" "$sha" "$path")
+            [ -n "$want" ] && [ "$want" = "$got" ] && islock=1
+          fi
+        fi
+        if [ "$islock" = 1 ]; then
+          echo "FROZEN-LOCK $job $s $path ($kind, status $st)"
+        else
+          hit=1; echo "FROZEN-CHANGE $job $s $path ($kind, status $st)"
+        fi
       done
     done <<< "$lines"
   done
