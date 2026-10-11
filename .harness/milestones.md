@@ -985,7 +985,7 @@ Cycle 1: PASS — review tier Mid (sonnet, ORDINARY_IMPLEMENTATION — highest s
 
 ## M51 — Six prepared jobs run end to end on the Mac with the chosen job model
 
-Status: BLOCKED
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1018,7 +1018,9 @@ C4, C5, C7, C9, C11; new job/project component pending owner agreement (see Foll
 - T2 (Mid, attempt 3, PASS, verified): six job specs `.harness/evidence/M51/jobs/01..06` (ts: farewell, greet-title, greet-hi-impossible [expected stuck: contradicts the kit's frozen `features/greet.feature`, frozen per stepDefinitions.ts hashChecks]; py: farewell, greet-shout, greet-default) and driver `server/scripts/m51-live-jobs.ts` (never calls sign-off approve, send-back, throw-away or delete). Verifier: `cd server && bun test scripts/m51-live-jobs.test.ts && bun run typecheck` exit 0, 5 pass (`.harness/evidence/M51-T2-verifier.log`). Commit baa4707.
 - Remaining after the decision: T1 again (create config if agreed, one restart, readiness log), live run of the six jobs with the driver, independent re-run of checks from each job branch (AC3) and the frozen/protected-file script over every job branch (AC4).
 
-#### Escalation
+- Owner decision resolving the M51 escalation (2026-10-10, asked by the implement skill session). Question (verbatim): "The test run stopped before the restart. I haven't restarted anything yet, so your yes still stands. Here's what happened: the server needs a small settings file that says which AI model to use for coding jobs. You already picked the model (the big qwen one, with the larger memory size), but that choice was never saved into the file on your Mac. An earlier step left it for you to do, because the file sits in your Mac's own settings folder rather than in the project. Without the file, the server would restart fine but turn down every coding job, so the test can't run. Can I create that one file using the choice you already made?" Options: "Yes, create it (Recommended)" - "I write the one small file with exactly your earlier choice, restart once, and run the six jobs. Nothing else on the Mac changes."; "No, I'll do it myself". Answer (verbatim, selected option): "Yes, create it (Recommended)". Covers creating ~/.phone-models/job-model.json with {"model": "qwen3.6:35b-a3b", "num_ctx": 32768} (matches FR62(b) in requirements Decisions and JOB_MODEL/JOB_NUM_CTX in server/src/jobs/jobModel.ts:6-7, checked before writing); the one consented restart is still unused. Escalation resolved; status back to IN_PROGRESS.
+
+#### Escalation (resolved 2026-10-10 by the owner decision above)
 
 Problem:
 The job model setting file `~/.phone-models/job-model.json` does not exist on the Mac. Without it the restarted server refuses every job (409 `job_model_config`), so the live run cannot start. M47 recorded that the harness does not create it (owner's machine config, `.harness/archive/M47.md:73`), and the owner's M51 consent covers only the restart and the run.

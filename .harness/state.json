@@ -21668,7 +21668,7 @@
       "architecture": "C4, C5, C7, C9, C11; new job/project component pending owner agreement (see Follow-ups)",
       "requirements": [],
       "traces": "AC49",
-      "status": "BLOCKED",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "5f73b8d17cfb5ba49c9312dee9847069f51d3583 on m51-six-live-jobs",
@@ -21678,7 +21678,9 @@
           "id": "M51-AC1",
           "text": "Before any restart the owner is asked and agrees to com.harness.server being restarted onto the code at or after M50's last commit (answer recorded verbatim); a read-only readiness check then shows the server running that code with the job model and `num_ctx` of M35's Decisions configured and the pinned Ollama version installed.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/milestones.md M51 Evidence: owner decision 2026-10-10 to create job-model.json"
+          ]
         },
         {
           "id": "M51-AC2",
