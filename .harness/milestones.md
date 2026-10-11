@@ -983,6 +983,85 @@ Cycle 1: PASS — review tier Mid (sonnet, ORDINARY_IMPLEMENTATION — highest s
 - Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and current_milestone was null, so the new milestones run in order M34 ... M52. FR62 says the timing study comes first and nothing else in FR63-FR77 is built until the owner's (a)-(c) choices are recorded, so M34-M35 are the study and every later milestone is gated on M35. After the gate, ordered by integration risk: projects and both starter kits first (M36-M37; the Python toolchain is not installed and cucumber-js under Bun is unchecked), then the server job pipeline as a walking skeleton through the API with a scripted fake Ollama (questions/scenarios M38, red gate M39, tasks to ready for sign-off M40, sign-off and record M41), then deepening it (queue and restarts M42, worker guards M43, allow-list and packages M44, failing tasks M45, chat waits M46, pinned model M47), then the phone screens (M48-M50), then the live Mac run (M51) and the live iPhone proof (M52), which need everything before them.
 - Planning note: Shape/size check 2026-10-07 (generation): 4 criteria; real entry point the app's screens. No operational-complexity signal; the diff view is read-only text in Ken Code's monospace.
 
+## M51a — A job's step definitions get a fair red gate: the model is shown which steps are new and how the project writes them, its own failed attempt never blocks the retry, and a red-gate stop is recorded in full
+
+Status: TODO
+
+### Outcome
+
+Fixes the red-gate failures of M51 records 01-03: the model redefined library step "I greet them" (ambiguous); attempt 2 was refused because attempt 1's own file "features/steps/farewell.steps.ts" "already exists"; it imported `given` instead of `Given` (TS2552) twice; and the red-gate stop left the record's `stuck` field null. Inserted before M51's rerun by the owner's decision C (2026-10-11); not a split of M51, no named operational-complexity signal (one subsystem, server/src/jobs; about 4 production files; about 4 worker tasks; no live proof).
+
+Owns: none owned. Traces to: AC46.
+
+### Architecture
+
+C4; new job/project component pending owner agreement (see M51 Follow-ups)
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M51a-AC1**: Through the server API with a scripted fake Ollama, for both the TypeScript and the Python kit, the step-definition request a job sends marks each approved step as new or already defined in the project's step library, and includes one existing step-definition file of the project as the pattern to follow (its import line and step functions); a test asserts this on the captured request.
+- [ ] **M51a-AC2**: Through the API with a scripted fake Ollama whose first step-definition answer fails the red gate and whose second rewrites the same file path correctly, the job passes the red gate on attempt 2 and goes on to planning; files written by the failed attempt are removed before the retry, and a file that existed in the project before the job is still refused.
+- [ ] **M51a-AC3**: A step-definition answer that defines a step already in the project's step library is rejected before the red gate runs, with a plain explanation naming that step that goes back to the model in the next attempt; proven with the fake Ollama for both kits.
+- [ ] **M51a-AC4**: When the red gate gives up after its 3 attempts, GET /v1/jobs/{id} shows `stuck` filled in (reason, failing check, trimmed output, what was tried) as the other stuck paths do, and `cd server && bun test && bun run typecheck` exits 0.
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Ordering: Inserted before M51's rerun on 2026-10-11 by the owner's decision C on M51's escalation ("Fix first, test again later"). Not a split of M51: M51's four criteria are unchanged and M51 stays IN_PROGRESS; it resumes with the repeat of the whole six-job run (fresh owner OK for the restart and the run) after M51a and M51b are DONE. The fixes are proven with the scripted fake Ollama; whether they are enough for the live job model is shown only by that rerun.
+- Planning note: Shape/size check 2026-10-11 (inserted by the M51 implementation phase): 4 criteria; real entry point the server API (fake Ollama); no named operational-complexity signal.
+
+## M51b — The scripted six-job run can no longer stall on what a real owner would have caught: placeholder scenarios and unanswered task questions
+
+Status: TODO
+
+### Outcome
+
+Fixes the M51 job 04 chain: its scenarios were approved with placeholder values ("name", "expected") for all three, its task then failed, was split, hit the no-action loop guard and asked a task question, and the driver had no answer for it, so the job held the one-job queue (as the requirements' edge case says it should: "the queue behind it does not start") and 05/06 waited out the driver's 75-minute limit. Also the branch-checks FROZEN-ADD labelling follow-up. Inserted before M51's rerun by the owner's decision C (2026-10-11); not a split of M51, no named operational-complexity signal (the scenario-proposal prompt plus the M51 scripts; about 4 production files; about 4 worker tasks; no live proof).
+
+Owns: none owned. Traces to: AC46, AC49.
+
+### Architecture
+
+C4; new job/project component pending owner agreement (see M51 Follow-ups)
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M51b-AC1**: Through the server API with a scripted fake Ollama, the scenario-proposal request (FR66) tells the model to use concrete example values taken from the owner's request and answers, not parameter names; a test asserts this on the captured request.
+- [ ] **M51b-AC2**: `server/scripts/m51-live-jobs.ts`, run against a stub API in `bun test scripts/m51-live-jobs.test.ts`, acts as the scripted owner: it rejects with a note (FR66) a proposal whose quoted values are placeholders such as a parameter name ("name", "expected", "value"); it answers every task question with the job spec's stated choice, and every job spec under `.harness/evidence/M51/jobs/` states one; and a job left waiting with no scripted answer is reported at once as a driver failure instead of holding the queue until the time limit.
+- [ ] **M51b-AC3**: `server/scripts/m51-branch-checks.sh`, run on fixture git repositories, reports an added frozen file as the job's lock only when it was added by the job's "ken-code: checks frozen" commit and its blob matches the hash in the job record, and as FROZEN-CHANGE otherwise.
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Ordering: Inserted before M51's rerun on 2026-10-11 by the owner's decision C on M51's escalation ("Fix first, test again later"). Not a split of M51: M51's four criteria are unchanged and M51 stays IN_PROGRESS; it resumes with the repeat of the whole six-job run (fresh owner OK for the restart and the run) after M51a and M51b are DONE. The fixes are proven with the scripted fake Ollama; whether they are enough for the live job model is shown only by that rerun.
+- Planning note: Shape/size check 2026-10-11 (inserted by the M51 implementation phase): 3 criteria; real entry points the server API (fake Ollama) and the driver and branch-check scripts; no named operational-complexity signal.
+
 ## M51 — Six prepared jobs run end to end on the Mac with the chosen job model
 
 Status: IN_PROGRESS
@@ -1088,6 +1167,7 @@ Create `~/.phone-models/job-model.json` with `{"model": "qwen3.6:35b-a3b", "num_
 - M51 run: job 04 froze an empty (0-byte) features/steps/farewell_steps.py and a .feature with placeholder values ("name", "expected") - the red gate let empty step definitions through (possible defect).
 - M51 run: a job waiting on a task question holds the one-job queue indefinitely, so later jobs never start (05, 06 queued 75 min each).
 - M51 T4: branch-checks.sh labels any added frozen file FROZEN-ADD without confirming it is the lock commit or matching recorded hashes (the verifier checked 04 by hand).
+- Planning note: 2026-10-11 (implementation phase after decision C): the fix work is new implementation with several independently demonstrable outcomes, so it is not done inside M51 (declared proof only). It is planned as M51a (red gate: new/library steps and pattern in the request, a failed attempt's own files removed before the retry, library-step redefinition rejected, red-gate stuck recorded) and M51b (scenario values, driver as scripted owner for placeholders and task questions, branch-check lock labelling), ordered before M51; current_milestone set to M51a. The queue held by a waiting job is the agreed behaviour (requirements edge case: "A job waits overnight for a package or question answer: it stays waiting for you; ... the queue behind it does not start (FR65, FR73)"), so it is fixed in the driver, not the server, and needs no owner choice. M51 resumes after M51b is DONE with: a fresh owner OK for one com.harness.server restart onto the new code and for the repeat of the whole six-job run; the owner's word on the still-open jobs 04, 05, 06 (not covered by decision C).
 
 ## M52 — Ken Code jobs proven live on the owner's iPhone in Expo Go
 
