@@ -3,7 +3,7 @@ import { mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSyn
 import { tmpdir } from "os";
 import { join } from "path";
 import { createServer, setValidToken, type OllamaStateClient } from "../src/http/server";
-import { buildAnswers, loadSpecs, passRate, runAll, type JobSpec } from "./m51-live-jobs";
+import { buildAnswers, loadSpecs, passRate, placeholderValues, runAll, type JobSpec } from "./m51-live-jobs";
 
 const base = mkdtempSync(join(tmpdir(), "m51-live-jobs-"));
 afterAll(() => rmSync(base, { recursive: true, force: true }));
@@ -140,6 +140,41 @@ describe("M51 live-jobs driver", () => {
     expect(record.decisions).toEqual([]);
   }, 240000);
 
+  it("placeholderValues flags parameter-name and bracketed quoted values, not real ones", () => {
+    expect(placeholderValues(['the name is "name"', 'the greeting is "Expected"', 'a value of " <name> "', 'the text is "{text}"'])).toEqual([
+      "name",
+      "Expected",
+      "<name>",
+      "{text}",
+    ]);
+    expect(placeholderValues(['the name is "Ken"', 'the greeting is "Goodbye, Ken!"', 'the greeting is "Hello, Ada"', "no quotes here"])).toEqual([]);
+  });
+
+  it("rejects a proposal whose quoted values are placeholders, with a note, then approves the real one", async () => {
+    const placeholder = JSON.stringify({
+      feature: "Greeting",
+      scenarios: [
+        {
+          name: "Shout at Ann",
+          given: [{ phrase: "the name {string}", args: ["name"] }],
+          when: [{ phrase: "I greet them", args: [] }],
+          then: [{ new_step: 'the greeting shouts "expected"' }],
+        },
+      ],
+    });
+    replies.push(questions, placeholder, shout, steps, plan, fix, finish);
+    const outDir = join(base, "out-placeholder");
+    const lines: string[] = [];
+    const results = await runAll({ baseUrl, token: "t", jobsDir: specsDir, outDir, pollMs: 50, log: (l) => lines.push(l) });
+    expect(results[0]!.final_state).toBe("ready_for_sign_off");
+    const record = JSON.parse(readFileSync(join(outDir, "records", "t1-ts-shout.json"), "utf8"));
+    expect(record.proposals[0].decision.kind).toBe("rejected");
+    expect(record.proposals[0].decision.note).toContain('"name"');
+    expect(record.proposals[0].decision.note).toContain('"expected"');
+    expect(record.proposals[1].decision.kind).toBe("approved");
+    expect(lines.some((l) => l.includes("rejected the proposed scenarios"))).toBe(true);
+  }, 240000);
+
   it("records a failure for a job (here a refused token) and moves on without throwing", async () => {
     const outDir = join(base, "out-bad");
     const results = await runAll({ baseUrl, token: "wrong", jobsDir: specsDir, outDir, pollMs: 50, log: () => {} });
@@ -150,6 +185,6 @@ describe("M51 live-jobs driver", () => {
 
   it("never calls the sign-off, send-back, throw-away or delete routes", () => {
     const src = readFileSync(join(import.meta.dir, "m51-live-jobs.ts"), "utf8");
-    expect(src).not.toMatch(/sign-off\/approve|send-back|throw-away|"DELETE"|\/reject|\/stop|\/resume|\/cancel/);
+    expect(src).not.toMatch(/sign-off\/approve|send-back|throw-away|"DELETE"|\/stop|\/resume|\/cancel/);
   });
 });

@@ -6,7 +6,8 @@
  *
  * It never signs off, sends back, throws away or deletes anything: the only routes it uses are
  * GET /v1/projects, POST /v1/projects, POST /v1/jobs, GET /v1/jobs/{id}, POST /v1/jobs/{id}/answers,
- * POST /v1/jobs/{id}/approve, POST /v1/jobs/{id}/package/{allow|refuse} and POST /v1/jobs/{id}/task-question
+ * POST /v1/jobs/{id}/approve (or POST /v1/jobs/{id}/reject with a note when the proposal's quoted values are
+ * placeholders), POST /v1/jobs/{id}/package/{allow|refuse} and POST /v1/jobs/{id}/task-question
  * (the last only when a spec names a choice).
  *
  * Usage (from server/):
@@ -93,6 +94,29 @@ export function buildAnswers(spec: JobSpec, questions: Array<{ options: Array<{ 
     }
     return { question, text: spec.fallback_answer ?? DEFAULT_FALLBACK_ANSWER };
   });
+}
+
+const PLACEHOLDER_WORDS = new Set([
+  "name", "expected", "value", "actual", "input", "output", "result", "text", "string",
+  "number", "param", "parameter", "arg", "argument", "placeholder", "example",
+]);
+
+/** The quoted values in these steps that are placeholders (a parameter name, or wrapped in <> or {}), as written. */
+export function placeholderValues(steps: string[]): string[] {
+  const found: string[] = [];
+  for (const step of steps) {
+    for (const m of step.matchAll(/"([^"]*)"/g)) {
+      const raw = m[1]!.trim();
+      const v = raw.toLowerCase();
+      if (PLACEHOLDER_WORDS.has(v) || (/^<.*>$/.test(v) && v.length > 2) || (/^\{.*\}$/.test(v) && v.length > 2)) found.push(raw);
+    }
+  }
+  return found;
+}
+
+function rejectionNote(found: string[]): string {
+  const list = [...new Set(found)].map((v) => `"${v}"`).join(", ");
+  return `These quoted values are placeholders, not real examples: ${list}. Please use concrete example values taken from my request (for instance a real name and the exact expected text).`;
 }
 
 export function modelCallsByStep(job: { model_calls?: Array<{ step: string }> }): Record<string, number> {
@@ -196,9 +220,17 @@ async function runJob(api: Api, spec: JobSpec, opts: Required<Pick<RunOptions, "
         answeredQuestions = true;
         log(`${spec.job}: answered ${(job.questions ?? []).length} question(s)`);
       } else if (job.waiting_for === "approval") {
-        const r = await api.call("POST", `/v1/jobs/${id}/approve`);
-        if (r.status === 200) log(`${spec.job}: approved the proposed scenarios`);
-        else if (++approveTries >= 5) throw new Error(describeFailure("approving the scenarios", r));
+        const latest = (job.proposals ?? []).at(-1);
+        const found = placeholderValues((latest?.plain_text?.steps ?? []).map((st: { text: string }) => st.text));
+        if (found.length > 0) {
+          const r = await api.call("POST", `/v1/jobs/${id}/reject`, { note: rejectionNote(found) });
+          if (r.status === 200) log(`${spec.job}: rejected the proposed scenarios (placeholder values: ${[...new Set(found)].join(", ")})`);
+          else if (++approveTries >= 5) throw new Error(describeFailure("rejecting the scenarios", r));
+        } else {
+          const r = await api.call("POST", `/v1/jobs/${id}/approve`);
+          if (r.status === 200) log(`${spec.job}: approved the proposed scenarios`);
+          else if (++approveTries >= 5) throw new Error(describeFailure("approving the scenarios", r));
+        }
       } else if (job.waiting_for === "package") {
         const pending = (job.package_requests ?? []).at(-1);
         if (pending && pending.decision === null && !answeredPackages.has(pending.n)) {
