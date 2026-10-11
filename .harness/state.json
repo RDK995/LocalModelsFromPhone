@@ -21668,10 +21668,10 @@
       "architecture": "C4; new job/project component pending owner agreement (see M51 Follow-ups)",
       "requirements": [],
       "traces": "AC46",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "dd5eb1ad92287946ab1f894b02ca0337c013e7dc on m51a-fair-red-gate",
       "as_built": null,
       "criteria": [
         {
@@ -21708,7 +21708,8 @@
       "ordering_decision": "Inserted before M51's rerun on 2026-10-11 by the owner's decision C on M51's escalation (\"Fix first, test again later\"). Not a split of M51: M51's four criteria are unchanged and M51 stays IN_PROGRESS; it resumes with the repeat of the whole six-job run (fresh owner OK for the restart and the run) after M51a and M51b are DONE. The fixes are proven with the scripted fake Ollama; whether they are enough for the live job model is shown only by that rerun.",
       "plan": null,
       "planning_notes": [
-        "Shape/size check 2026-10-11 (inserted by the M51 implementation phase): 4 criteria; real entry point the server API (fake Ollama); no named operational-complexity signal."
+        "Shape/size check 2026-10-11 (inserted by the M51 implementation phase): 4 criteria; real entry point the server API (fake Ollama); no named operational-complexity signal.",
+        "Pickup check 2026-10-11 (M51a implementation phase): 4 criteria (run it); shape OK - every criterion runs through the server API with the scripted fake Ollama; operational-complexity signals: none named. Archiving: milestones.md 1210 lines, but the only unarchived settled milestone is M50, the most recently settled (protected), so nothing archived."
       ]
     },
     "M51b": {

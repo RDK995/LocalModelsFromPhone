@@ -985,7 +985,7 @@ Cycle 1: PASS — review tier Mid (sonnet, ORDINARY_IMPLEMENTATION — highest s
 
 ## M51a — A job's step definitions get a fair red gate: the model is shown which steps are new and how the project writes them, its own failed attempt never blocks the retry, and a red-gate stop is recorded in full
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1008,6 +1008,8 @@ C4; new job/project component pending owner agreement (see M51 Follow-ups)
 
 ### Baseline
 
+dd5eb1ad92287946ab1f894b02ca0337c013e7dc on m51a-fair-red-gate
+
 ### Evidence
 
 ### Validation
@@ -1022,6 +1024,7 @@ C4; new job/project component pending owner agreement (see M51 Follow-ups)
 
 - Ordering: Inserted before M51's rerun on 2026-10-11 by the owner's decision C on M51's escalation ("Fix first, test again later"). Not a split of M51: M51's four criteria are unchanged and M51 stays IN_PROGRESS; it resumes with the repeat of the whole six-job run (fresh owner OK for the restart and the run) after M51a and M51b are DONE. The fixes are proven with the scripted fake Ollama; whether they are enough for the live job model is shown only by that rerun.
 - Planning note: Shape/size check 2026-10-11 (inserted by the M51 implementation phase): 4 criteria; real entry point the server API (fake Ollama); no named operational-complexity signal.
+- Planning note: Pickup check 2026-10-11 (M51a implementation phase): 4 criteria (run it); shape OK - every criterion runs through the server API with the scripted fake Ollama; operational-complexity signals: none named. Archiving: milestones.md 1210 lines, but the only unarchived settled milestone is M50, the most recently settled (protected), so nothing archived.
 
 ## M51b — The scripted six-job run can no longer stall on what a real owner would have caught: placeholder scenarios and unanswered task questions
 
