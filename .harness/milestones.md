@@ -999,7 +999,7 @@ dd5eb1ad92287946ab1f894b02ca0337c013e7dc on m51a-fair-red-gate
 
 ## M51b — The scripted six-job run can no longer stall on what a real owner would have caught: placeholder scenarios and unanswered task questions
 
-Status: TODO
+Status: REVIEW
 
 ### Outcome
 
@@ -1021,9 +1021,21 @@ C4; new job/project component pending owner agreement (see M51 Follow-ups)
 
 ### Baseline
 
+b85084d49553367dcbc1d40905c56c0eee9dc29c on m51b-owner-catches-stalls
+
 ### Evidence
 
+- T1 (commit 4705e46) — Cheap, attempt 1, PASS. proposalRequest system prompt (server/src/jobs/jobs.ts) tells the model to use concrete example values taken from the owner's request and answers, not parameter names; API test "M51b-AC1: the scenario proposal asks for concrete example values, not parameter names" (server/src/http/jobsProposals.test.ts) asserts it on the captured proposal request; red against the baseline prompt (.harness/evidence/M51b-T1-worker.log, M51b-T1-verifier.log). AC1.
+- T2 (commit 9eb4ccf) — Mid, attempt 3, PASS. Driver exports placeholderValues(steps); on approval it reads the latest proposal's plain_text.steps and POSTs /v1/jobs/{id}/reject { note } naming the placeholders, else approves; e2e test (placeholder proposal rejected with a note naming "name"/"expected", real one approved, job reaches ready_for_sign_off) and a unit test. Verifier flagged the existing forbidden-route guard losing `\/reject`; judged a required amendment (AC2 requires reject; sign-off/send-back/throw-away/DELETE/stop/resume/cancel still forbidden) (.harness/evidence/M51b-T2-verifier.log). AC2 clause 1.
+- T3 (commit b6fc1b5) — Mid, attempt 3, PASS. Every task question answered with spec.task_question_choice (tracked by task_question.at); no/invalid choice or unhandled waiting_for is a driver failure at once and later specs are recorded not_run naming the held queue; all six specs state "task_question_choice": 0. Tests: two questions both answered; no-choice job fails in <120 s with jobLimitMs 10 min and the next spec not_run; every spec states an integer choice. Verifier red check in a scratch copy: both behavioural tests fail on the old driver (.harness/evidence/M51b-T3-verifier.log). AC2 clauses 2-3.
+- T4 (commit 1fcb137) — Mid, attempt 3, PASS. m51-branch-checks.sh prints FROZEN-LOCK only when the adding commit's subject is "ken-code: checks frozen", its sha matches the record's frozen_checks.commit and the blob sha256 matches the record; everything else FROZEN-CHANGE; FROZEN-ADD removed; new fixture-repo test server/scripts/m51-branch-checks.test.ts (5 cases), all red on the old script (.harness/evidence/M51b-T4-verifier.log). AC3.
+
 ### Validation
+
+- `cd server && bun test src/http/jobsProposals.test.ts && bun run typecheck`: exit 0, 10 pass (.harness/evidence/M51b-T1-verifier.log).
+- `cd server && bun test scripts/m51-live-jobs.test.ts && bun run typecheck`: exit 0, 9 pass on the final driver tree (.harness/evidence/M51b-T3-verifier.log).
+- `cd server && bun test scripts/m51-branch-checks.test.ts && bun run typecheck`: exit 0, 5 pass (.harness/evidence/M51b-T4-verifier.log).
+- Milestone validation for the reviewer to run once on the final tree: `cd server && bun test && bun run typecheck` (baseline 936c8a8: exit 0, 993 pass, 0 fail across 90 files).
 
 ### Review
 
@@ -1033,6 +1045,11 @@ C4; new job/project component pending owner agreement (see M51 Follow-ups)
 
 ### Follow-ups
 
+- T3 (verifier): the driver-failure branches for an out-of-range task_question_choice and an unhandled waiting_for value have no test; with waiting_for task_question but no job.task_question the driver polls to the job limit.
+- T4 (verifier): a very short recorded frozen_checks.commit prefix could prefix-match unrelated commits (still gated by exact subject and blob sha256); a missing record file is not tested.
+- T2: placeholderValues checks quoted values in step text only, not Scenario Outline Examples tables.
+- T1 (verifier): comma splice in the new prompt text ('..."Goodbye, Ken!"), Do not use parameter names'); cosmetic.
+- Pickup check 2026-10-11 (implementation): 3 criteria; real entry points the server API with the fake Ollama (AC1), the driver script against a stub API (AC2), the branch-check script on fixture repos (AC3); no named operational-complexity signal. Run as written. Tasks: T1 Cheap (AC1), T2 Mid (AC2 placeholder rejection), T3 Mid (AC2 task questions, specs, no-answer failure), T4 Mid (AC3); packets .harness/tasks/M51b-T1..T4.md.
 - Ordering: Inserted before M51's rerun on 2026-10-11 by the owner's decision C on M51's escalation ("Fix first, test again later"). Not a split of M51: M51's four criteria are unchanged and M51 stays IN_PROGRESS; it resumes with the repeat of the whole six-job run (fresh owner OK for the restart and the run) after M51a and M51b are DONE. The fixes are proven with the scripted fake Ollama; whether they are enough for the live job model is shown only by that rerun.
 - Planning note: Shape/size check 2026-10-11 (inserted by the M51 implementation phase): 3 criteria; real entry points the server API (fake Ollama) and the driver and branch-check scripts; no named operational-complexity signal.
 
