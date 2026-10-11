@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M51a",
+  "current_milestone": "M51b",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -21668,34 +21668,37 @@
       "architecture": "C4; new job/project component pending owner agreement (see M51 Follow-ups)",
       "requirements": [],
       "traces": "AC46",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "dd5eb1ad92287946ab1f894b02ca0337c013e7dc on m51a-fair-red-gate",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M51a.md",
+        "result": "RECORDED - 8/8 files attributed; components NEW-jobs (C4 context only); 4 edges; 2 claim mismatches (C4 claimed but only C4-located test files changed; 'new job/project component' claimed but server/src/jobs/ pre-existed and no project-side file touched)"
+      },
       "criteria": [
         {
           "id": "M51a-AC1",
           "text": "Through the server API with a scripted fake Ollama, for both the TypeScript and the Python kit, the step-definition request a job sends marks each approved step as new or already defined in the project's step library, and includes one existing step-definition file of the project as the pattern to follow (its import line and step functions); a test asserts this on the captured request.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": []
         },
         {
           "id": "M51a-AC2",
           "text": "Through the API with a scripted fake Ollama whose first step-definition answer fails the red gate and whose second rewrites the same file path correctly, the job passes the red gate on attempt 2 and goes on to planning; files written by the failed attempt are removed before the retry, and a file that existed in the project before the job is still refused.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": []
         },
         {
           "id": "M51a-AC3",
           "text": "A step-definition answer that defines a step already in the project's step library is rejected before the red gate runs, with a plain explanation naming that step that goes back to the model in the next attempt; proven with the fake Ollama for both kits.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": []
         },
         {
           "id": "M51a-AC4",
           "text": "When the red gate gives up after its 3 attempts, GET /v1/jobs/{id} shows `stuck` filled in (reason, failing check, trimmed output, what was tried) as the other stuck paths do, and `cd server && bun test && bun run typecheck` exits 0.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": []
         }
       ],
@@ -21814,7 +21817,29 @@
           ]
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "tier": "Top",
+          "model": "opus",
+          "reason_code": "IMPLEMENTATION_DIFF_HAS_TOP_TASK",
+          "diff_range": "dd5eb1ad92287946ab1f894b02ca0337c013e7dc..f0670a3",
+          "artifact": null,
+          "review_log": ".harness/evidence/M51a-review.log",
+          "per_criterion": {
+            "M51a-AC1": "PASS",
+            "M51a-AC2": "PASS",
+            "M51a-AC3": "PASS",
+            "M51a-AC4": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 3
+          }
+        }
+      ],
       "findings": [],
       "validation": [
         {
@@ -21828,7 +21853,10 @@
         "Mobile shows a red-gate stuck view's failing_check as the raw text 'red_gate' (mobile/src/ui/jobsScreen.ts ~320-324 has no CHECK_LABELS entry; shared/api.ts:241 types it string | null). A plain label would be a small mobile change.",
         "Flaky: deepResearchUnreadable.test.ts 'Deep research replaces unreadable pages (M22 FR47a) AC1' failed once on result ordering in a full run during T4, passed on rerun and in the verifier's full run.",
         "The Python M51a-AC1 test asserts the behave import line and step_greet under the pattern heading, not the whole greet_steps.py (the TS test asserts the whole file; same code path).",
-        "Retry clean-up (removeStepFilesExcept) skips __pycache__/node_modules under features/steps/ (reuses walk)."
+        "Retry clean-up (removeStepFilesExcept) skips __pycache__/node_modules under features/steps/ (reuses walk).",
+        "Review cycle 1 OPTIONAL: if the third step-definition attempt is a rejected reply (red gate never ran), the stuck view still says failing_check \"red_gate\" / \"failed the red gate 3 times\" (server/src/jobs/jobs.ts ~1033); untested.",
+        "Review cycle 1 OPTIONAL: stepDefinitionsRequest captures only the first line of a multi-line import (/^(import|from)\\s/), so \"Use exactly this import\" can be incomplete (server/src/jobs/stepDefinitions.ts).",
+        "Review cycle 1 OPTIONAL: the AC2 same-path retry test in server/src/http/jobsRedGate.test.ts also passes on pre-milestone code; only the duplicate-path test exercises the new pre-job-files logic; a leftover-file-on-disk case would catch a regression."
       ],
       "complexity_signals": [],
       "ordering_decision": "Inserted before M51's rerun on 2026-10-11 by the owner's decision C on M51's escalation (\"Fix first, test again later\"). Not a split of M51: M51's four criteria are unchanged and M51 stays IN_PROGRESS; it resumes with the repeat of the whole six-job run (fresh owner OK for the restart and the run) after M51a and M51b are DONE. The fixes are proven with the scripted fake Ollama; whether they are enough for the live job model is shown only by that rerun.",
