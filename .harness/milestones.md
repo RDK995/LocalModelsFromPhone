@@ -999,7 +999,7 @@ dd5eb1ad92287946ab1f894b02ca0337c013e7dc on m51a-fair-red-gate
 
 ## M51b — The scripted six-job run can no longer stall on what a real owner would have caught: placeholder scenarios and unanswered task questions
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1013,11 +1013,13 @@ C4; new job/project component pending owner agreement (see M51 Follow-ups)
 
 ### As-Built
 
+`.harness/as-built/M51b.md` - RECORDED - 6/6 files attributed; components C16, NEW-m51-acceptance-scripts; 7 edges; 3 claim mismatches (C4 claimed but only a C16 test changed under server/src/http/; 'new job/project component' claimed but jobs is C16 per D-M36-1 and pre-existed; NEW-m51-acceptance-scripts observed, unclaimed)
+
 ### Acceptance Criteria
 
-- [ ] **M51b-AC1**: Through the server API with a scripted fake Ollama, the scenario-proposal request (FR66) tells the model to use concrete example values taken from the owner's request and answers, not parameter names; a test asserts this on the captured request.
-- [ ] **M51b-AC2**: `server/scripts/m51-live-jobs.ts`, run against a stub API in `bun test scripts/m51-live-jobs.test.ts`, acts as the scripted owner: it rejects with a note (FR66) a proposal whose quoted values are placeholders such as a parameter name ("name", "expected", "value"); it answers every task question with the job spec's stated choice, and every job spec under `.harness/evidence/M51/jobs/` states one; and a job left waiting with no scripted answer is reported at once as a driver failure instead of holding the queue until the time limit.
-- [ ] **M51b-AC3**: `server/scripts/m51-branch-checks.sh`, run on fixture git repositories, reports an added frozen file as the job's lock only when it was added by the job's "ken-code: checks frozen" commit and its blob matches the hash in the job record, and as FROZEN-CHANGE otherwise.
+- [x] **M51b-AC1**: Through the server API with a scripted fake Ollama, the scenario-proposal request (FR66) tells the model to use concrete example values taken from the owner's request and answers, not parameter names; a test asserts this on the captured request.
+- [x] **M51b-AC2**: `server/scripts/m51-live-jobs.ts`, run against a stub API in `bun test scripts/m51-live-jobs.test.ts`, acts as the scripted owner: it rejects with a note (FR66) a proposal whose quoted values are placeholders such as a parameter name ("name", "expected", "value"); it answers every task question with the job spec's stated choice, and every job spec under `.harness/evidence/M51/jobs/` states one; and a job left waiting with no scripted answer is reported at once as a driver failure instead of holding the queue until the time limit.
+- [x] **M51b-AC3**: `server/scripts/m51-branch-checks.sh`, run on fixture git repositories, reports an added frozen file as the job's lock only when it was added by the job's "ken-code: checks frozen" commit and its blob matches the hash in the job record, and as FROZEN-CHANGE otherwise.
 
 ### Baseline
 
@@ -1039,12 +1041,15 @@ b85084d49553367dcbc1d40905c56c0eee9dc29c on m51b-owner-catches-stalls
 
 ### Review
 
+- Cycle 1: PASS (reviewer tier Mid, model sonnet, reason IMPLEMENTATION_DIFF_HIGHEST_MID_TASK - T2-T4 Mid, T1 Cheap; diff b85084d..01d4ba3). Per-criterion: AC1 PASS, AC2 PASS, AC3 PASS. Findings 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. The reviewer confirmed the T2 guard-test amendment (dropping `/reject` from the forbidden routes) as required by AC2. Validation re-run by the reviewer: `cd server && bun test && bun run typecheck` exit 0, 1003 pass / 0 fail across 91 files.
+
 ### Review Cycles
 
 0
 
 ### Follow-ups
 
+- Review cycle 1 (reviewer, not a finding): if the model keeps proposing placeholder values, the driver keeps rejecting until the job time limit (bounded by that limit).
 - T3 (verifier): the driver-failure branches for an out-of-range task_question_choice and an unhandled waiting_for value have no test; with waiting_for task_question but no job.task_question the driver polls to the job limit.
 - T4 (verifier): a very short recorded frozen_checks.commit prefix could prefix-match unrelated commits (still gated by exact subject and blob sha256); a missing record file is not tested.
 - T2: placeholderValues checks quoted values in step text only, not Scenario Outline Examples tables.

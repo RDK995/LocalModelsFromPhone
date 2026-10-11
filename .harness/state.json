@@ -21873,28 +21873,31 @@
       "architecture": "C4; new job/project component pending owner agreement (see M51 Follow-ups)",
       "requirements": [],
       "traces": "AC46, AC49",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "b85084d49553367dcbc1d40905c56c0eee9dc29c on m51b-owner-catches-stalls",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M51b.md",
+        "result": "RECORDED - 6/6 files attributed; components C16, NEW-m51-acceptance-scripts; 7 edges; 3 claim mismatches (C4 claimed but only a C16 test changed under server/src/http/; 'new job/project component' claimed but jobs is C16 per D-M36-1 and pre-existed; NEW-m51-acceptance-scripts observed, unclaimed)"
+      },
       "criteria": [
         {
           "id": "M51b-AC1",
           "text": "Through the server API with a scripted fake Ollama, the scenario-proposal request (FR66) tells the model to use concrete example values taken from the owner's request and answers, not parameter names; a test asserts this on the captured request.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": []
         },
         {
           "id": "M51b-AC2",
           "text": "`server/scripts/m51-live-jobs.ts`, run against a stub API in `bun test scripts/m51-live-jobs.test.ts`, acts as the scripted owner: it rejects with a note (FR66) a proposal whose quoted values are placeholders such as a parameter name (\"name\", \"expected\", \"value\"); it answers every task question with the job spec's stated choice, and every job spec under `.harness/evidence/M51/jobs/` states one; and a job left waiting with no scripted answer is reported at once as a driver failure instead of holding the queue until the time limit.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": []
         },
         {
           "id": "M51b-AC3",
           "text": "`server/scripts/m51-branch-checks.sh`, run on fixture git repositories, reports an added frozen file as the job's lock only when it was added by the job's \"ken-code: checks frozen\" commit and its blob matches the hash in the job record, and as FROZEN-CHANGE otherwise.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": []
         }
       ],
@@ -22011,7 +22014,28 @@
           ]
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "IMPLEMENTATION_DIFF_HIGHEST_MID_TASK",
+          "diff_range": "b85084d49553367dcbc1d40905c56c0eee9dc29c..01d4ba3",
+          "artifact": null,
+          "review_log": null,
+          "per_criterion": {
+            "M51b-AC1": "PASS",
+            "M51b-AC2": "PASS",
+            "M51b-AC3": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 0
+          }
+        }
+      ],
       "findings": [],
       "validation": [
         {
@@ -22039,7 +22063,8 @@
         "T3 (verifier): the driver-failure branches for an out-of-range task_question_choice and for an unhandled waiting_for value are implemented but have no test; and if waiting_for is task_question while job.task_question is missing, the driver polls until the job limit.",
         "T4 (verifier): a very short recorded frozen_checks.commit prefix could prefix-match unrelated commits (still gated by exact subject and blob sha256); a missing record file is handled but not tested.",
         "T2: placeholderValues inspects quoted values in step text only, not Scenario Outline Examples tables.",
-        "T1 (verifier): the new prompt text has a comma splice ('...\"Goodbye, Ken!\"), Do not use parameter names'); cosmetic."
+        "T1 (verifier): the new prompt text has a comma splice ('...\"Goodbye, Ken!\"), Do not use parameter names'); cosmetic.",
+        "Review cycle 1 (reviewer, not a finding): if the model keeps proposing placeholder values, the driver keeps rejecting until the job time limit (bounded by that limit)."
       ],
       "complexity_signals": [],
       "ordering_decision": "Inserted before M51's rerun on 2026-10-11 by the owner's decision C on M51's escalation (\"Fix first, test again later\"). Not a split of M51: M51's four criteria are unchanged and M51 stays IN_PROGRESS; it resumes with the repeat of the whole six-job run (fresh owner OK for the restart and the run) after M51a and M51b are DONE. The fixes are proven with the scripted fake Ollama; whether they are enough for the live job model is shown only by that rerun.",
