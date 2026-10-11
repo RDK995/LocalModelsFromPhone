@@ -1,0 +1,24 @@
+== pgrep
+ls: .harness/evidence/M51/rerun/live-run.log: No such file or directory
+== readiness
+OK launchd: state=running pid=52886
+OK process-start: Sun 11 Oct 22:34:56 2026 (epoch 1791754496)
+OK commit: HEAD d3eda979025639d63b684d87359ef77b01bb8edf descends from 5f73b8d
+FAIL started-after-head: process start 1791754496 not after HEAD commit time 1791754681
+OK server-reply: GET /v1/state -> 200
+OK job-model-config: /Users/ryankenny/.phone-models/job-model.json: model=qwen3.6:35b-a3b num_ctx=32768
+OK ollama-version: 0.32.14
+OK model-installed: qwen3.6:35b-a3b in /api/tags
+failures: 1
+== restart HEAD
+3:OK commit: HEAD 6cdaa8098dac11a0e40944d75631a0528da62cc4 descends from 5f73b8d
+4:OK started-after-head: process start 1791754496 > HEAD commit time 1791754473
+11:HEAD: 6cdaa8098dac11a0e40944d75631a0528da62cc4
+12:87f350b ancestor of HEAD exit: 0
+== state
+== state (7789)
+0 jobs []
+['models', 'resident', 'operation', 'generation', 'deep_research_model']
+== diff since restart HEAD: only .harness/ (verified)
+['thrown_away', 'thrown_away', 'thrown_away', 'stuck', 'stuck', 'stuck']
+driver launched 2026-10-11T21:38:27Z local Sun 11 Oct 2026 22:38:27 BST

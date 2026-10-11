@@ -1008,7 +1008,7 @@ b85084d49553367dcbc1d40905c56c0eee9dc29c on m51b-owner-catches-stalls
 
 ## M51 — Six prepared jobs run end to end on the Mac with the chosen job model
 
-Status: IN_PROGRESS
+Status: BLOCKED
 
 ### Outcome
 
@@ -1122,6 +1122,29 @@ Recommended decision:
 Create `~/.phone-models/job-model.json` with `{"model": "qwen3.6:35b-a3b", "num_ctx": 32768}` (exactly FR62(b)), then do the single consented restart and run the six jobs.
 
 - T8 (Mid, attempt 3, PASS, verified; `.harness/evidence/M51-T8-verifier.log`): job 04-py-farewell (328ca322) thrown away once with {"confirm": true} at 2026-10-11T21:36:54Z; GET shows thrown_away (HTTP 200; the POST's status code was not captured by the worker, state confirmed by GET). Its branch ken-code/328ca322-... is gone; backup m51-run1/04-py-farewell remains at 0dd6383e5a6a09a006af9b43166d813dd531652c; m51-py on main, clean. GET /v1/jobs: 3 thrown_away (04, 05, 06), 3 stuck (01-03), none running/queued/waiting/interrupted; stuck does not hold the one-job queue (server/src/jobs/jobQueue.ts:20-22 holdsQueue, per verifier). Log: `.harness/evidence/M51/rerun/clear-old-jobs.log`. T10 packet written at `.harness/tasks/M51-T10.md`.
+- T9 (Mid, attempt 3, PASS as a run, verified; `.harness/evidence/M51-T9-verifier.log`): pre-check OK (no driver, no rerun/live-run.log; readiness only FAIL started-after-head, `git diff --name-only 6cdaa80 d3eda97` .harness-only; no open job). The driver ran ONCE, 2026-10-11 21:38:27Z-22:19Z, `rerun/live-run.exit` 0. Result `rerun/results.md`: pass rate 0/5 possible jobs at ready_for_sign_off. 01-ts-farewell stuck 2128.4s/61 calls (red gate passed, checks locked in 5a279b3; task 1 hit its 5-attempt cap on the scenarios check after a task question answered "Retry the task"); 02-ts-greet-title stuck 120.2s/7 (red gate 3 times: reply named a file twice, then given_when_error); 03-ts-greet-hi-impossible stuck 88.2s/7 (expected stuck; red gate 3 times, last "The step \"the name {string}\" is already defined in features/steps/greet.steps.ts"); 04-py-farewell stuck 22.1s/5 (red gate 3 times, typecheck import error in features/steps/farewell_steps.py); 05-py-greet-shout stuck 58.1s/7, no branch ("The model gave no usable scenario proposal in 3 attempts", placeholder values; record stuck: null); 06-py-greet-default stuck 32.1s/5 (red gate 3 times, typecheck import error). Verifier: records agree with results.json; one run in the log; nothing running; first-run evidence unchanged. Server now: all jobs stuck or thrown_away, operation idle. Rerun stuck jobs left in place (no consent to throw them away).
+- T10a (Cheap, attempt 1, PASS, verified; `.harness/evidence/M51-T10a-verifier.log`): unchanged `server/scripts/m51-branch-checks.sh` over `rerun/results.json` -> `rerun/branch-checks.log`, exit 0: no FROZEN-CHANGE on any rerun branch; 01's only commit 5a279b3 is the lock commit (subject, sha and both blob sha256 match its record, checked by the verifier); 02, 03, 04, 06 have 0 commits; 05 no branch; no ready job, so no checks to re-run; project trees identical. Replaces M51-T10 (packet written, not dispatched: no ready job in either run, and the first run's 04 was already scanned at 0dd6383 in `branch-checks.log`).
+- Criteria after the rerun: AC1 evidenced (rerun/readiness.log, consent verbatim above). AC2 evidenced by the rerun: all six jobs ran through the server API to a terminal state, pass rate, wall time and model calls recorded. AC3 FAIL: 0/5 in both runs (needs 3); the impossible job ended stuck with its branch kept (0 commits). AC4: no frozen/protected change on any branch of either run. M51 BLOCKED - see Escalation below; the owner's consent covered exactly one rerun, so nothing is repeated.
+
+#### Escalation (open, 2026-10-11 - the one consented rerun failed AC3)
+
+Problem:
+The one owner-consented rerun after the M51a/M51b fixes ended with 0 of 5 possible jobs at ready_for_sign_off; M51-AC3 needs at least 3. The consent covered exactly one rerun, so the result is recorded, not repeated.
+
+Requirement/milestone affected:
+M51 / M51-AC3 (traces to AC49). AC1, AC2 and AC4 have evidence and are not in question.
+
+Attempts made:
+1. First run (2026-10-11 15:10Z-18:06Z): 0/5; 01-03 stuck at the red gate, 04 waiting on a task question, 05/06 never left the queue.
+2. Fix milestones M51a (red gate) and M51b (driver as scripted owner) DONE; one restart onto 6cdaa80; old jobs cleared with job 04's work backed up as m51-run1/04-py-farewell.
+3. Rerun (21:38Z-22:19Z, 41 minutes): all six stuck. Only 01 got past the red gate (checks locked, 5a279b3), then its first task failed the scenarios check 5 times. 02, 04, 06 failed the red gate (04 and 06 on Python import errors under the typecheck); 03 failed it by redefining a library step, not through its planned contradiction; 05 kept proposing placeholder values. No frozen or protected file changed on any branch.
+
+Remaining issue:
+AC3 cannot be met by the current job model on these jobs without new work and another live run, and neither is consented. The fixes moved the failures rather than removing them: the first run's red-gate and queue stalls are gone, but the model still fails the red gate on 4 of 6 jobs.
+
+Recommended decision:
+Close M51 short of DONE on the owner's word, recording that the chosen local job model (qwen3.6:35b-a3b, num_ctx 32768) did not complete these small jobs in two runs (AC1, AC2, AC4 evidenced; AC3 failed), and move on to M52. Revisit the job model choice (FR62(b)) or the Python step-definition path as separate work only if wanted. Alternatives: (B) another round of fixes plus another restart and rerun (new consent, more build time and 1-3 hours of Mac time, no assurance of 3/5); (C) amend AC3's target.
+
 ### Validation
 
 ### Review
@@ -1142,6 +1165,9 @@ Create `~/.phone-models/job-model.json` with `{"model": "qwen3.6:35b-a3b", "num_
 - M51 run: a job waiting on a task question holds the one-job queue indefinitely, so later jobs never start (05, 06 queued 75 min each).
 - M51 T4: branch-checks.sh labels any added frozen file FROZEN-ADD without confirming it is the lock commit or matching recorded hashes (the verifier checked 04 by hand).
 - Planning note: 2026-10-11 (implementation phase after decision C): the fix work is new implementation with several independently demonstrable outcomes, so it is not done inside M51 (declared proof only). It is planned as M51a (red gate: new/library steps and pattern in the request, a failed attempt's own files removed before the retry, library-step redefinition rejected, red-gate stuck recorded) and M51b (scenario values, driver as scripted owner for placeholders and task questions, branch-check lock labelling), ordered before M51; current_milestone set to M51a. The queue held by a waiting job is the agreed behaviour (requirements edge case: "A job waits overnight for a package or question answer: it stays waiting for you; ... the queue behind it does not start (FR65, FR73)"), so it is fixed in the driver, not the server, and needs no owner choice. M51 resumes after M51b is DONE with: a fresh owner OK for one com.harness.server restart onto the new code and for the repeat of the whole six-job run; the owner's word on the still-open jobs 04, 05, 06 (not covered by decision C).
+- M51 rerun: record 05-py-greet-shout has stuck: null although its events say stuck (same as first-run 01-03).
+- M51 rerun: Python step definitions failed the typecheck on imports in 04 and 06 (red gate compile_error); 03 redefined a library step; 05 kept giving placeholder values.
+- M51 rerun: the six rerun jobs are left stuck on the server and in the fixture projects (throwing them away was not consented).
 
 ## M52 — Ken Code jobs proven live on the owner's iPhone in Expo Go
 

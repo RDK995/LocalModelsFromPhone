@@ -1,0 +1,354 @@
+{
+  "id": "8fbeaae1-f470-48d7-8315-3b68d42c551d",
+  "project": "m51-py",
+  "request": "Let greet take an optional keyword argument loud (default False); greet(\"Ken\", loud=True) returns \"HELLO, KEN!\" and greet(\"Ken\") still returns \"Hello, Ken!\". Change only src/kit/greet.py and add a test for it.",
+  "state": "stuck",
+  "waiting_for": null,
+  "created_at": "2026-10-11T22:17:46.653Z",
+  "updated_at": "2026-10-11T22:18:43.372Z",
+  "questions": [],
+  "answers": [],
+  "proposals": [
+    {
+      "n": 1,
+      "at": "2026-10-11T22:18:02.909Z",
+      "proposal": {
+        "feature": "Greet Function with Optional Loud Argument",
+        "scenarios": [
+          {
+            "name": "Loud greeting enabled",
+            "given": [
+              {
+                "phrase": "the greeting is \"{expected}\"",
+                "args": [
+                  "expected"
+                ]
+              }
+            ],
+            "when": [
+              {
+                "new_step": "I call greet with name \"Ken\" and loud=True"
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the greeting is \"{expected}\"",
+                "args": [
+                  "expected"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Loud greeting disabled",
+            "given": [
+              {
+                "phrase": "the greeting is \"{expected}\"",
+                "args": [
+                  "expected"
+                ]
+              }
+            ],
+            "when": [
+              {
+                "new_step": "I call greet with name \"Ken\" and loud=False"
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the greeting is \"{expected}\"",
+                "args": [
+                  "expected"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Loud argument defaults to False",
+            "given": [
+              {
+                "phrase": "the greeting is \"{expected}\"",
+                "args": [
+                  "expected"
+                ]
+              }
+            ],
+            "when": [
+              {
+                "new_step": "I call greet with name \"Ken\" and no loud argument"
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the greeting is \"{expected}\"",
+                "args": [
+                  "expected"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "feature": "Feature: Greet Function with Optional Loud Argument\n\n  Scenario: Loud greeting enabled\n    Given the greeting is \"expected\"\n    When I call greet with name \"Ken\" and loud=True\n    Then the greeting is \"expected\"\n\n  Scenario: Loud greeting disabled\n    Given the greeting is \"expected\"\n    When I call greet with name \"Ken\" and loud=False\n    Then the greeting is \"expected\"\n\n  Scenario: Loud argument defaults to False\n    Given the greeting is \"expected\"\n    When I call greet with name \"Ken\" and no loud argument\n    Then the greeting is \"expected\"\n",
+      "plain_text": {
+        "text": "Feature: Greet Function with Optional Loud Argument\n\nScenario: Loud greeting enabled\n  Given the greeting is \"expected\"\n  When I call greet with name \"Ken\" and loud=True (new)\n  Then the greeting is \"expected\"\n\nScenario: Loud greeting disabled\n  Given the greeting is \"expected\"\n  When I call greet with name \"Ken\" and loud=False (new)\n  Then the greeting is \"expected\"\n\nScenario: Loud argument defaults to False\n  Given the greeting is \"expected\"\n  When I call greet with name \"Ken\" and no loud argument (new)\n  Then the greeting is \"expected\"\n",
+        "steps": [
+          {
+            "keyword": "Given",
+            "text": "the greeting is \"expected\"",
+            "new": false
+          },
+          {
+            "keyword": "When",
+            "text": "I call greet with name \"Ken\" and loud=True",
+            "new": true
+          },
+          {
+            "keyword": "Then",
+            "text": "the greeting is \"expected\"",
+            "new": false
+          },
+          {
+            "keyword": "Given",
+            "text": "the greeting is \"expected\"",
+            "new": false
+          },
+          {
+            "keyword": "When",
+            "text": "I call greet with name \"Ken\" and loud=False",
+            "new": true
+          },
+          {
+            "keyword": "Then",
+            "text": "the greeting is \"expected\"",
+            "new": false
+          },
+          {
+            "keyword": "Given",
+            "text": "the greeting is \"expected\"",
+            "new": false
+          },
+          {
+            "keyword": "When",
+            "text": "I call greet with name \"Ken\" and no loud argument",
+            "new": true
+          },
+          {
+            "keyword": "Then",
+            "text": "the greeting is \"expected\"",
+            "new": false
+          }
+        ]
+      },
+      "decision": {
+        "kind": "rejected",
+        "at": "2026-10-11T22:18:04.693Z",
+        "note": "These quoted values are placeholders, not real examples: \"expected\". Please use concrete example values taken from my request (for instance a real name and the exact expected text)."
+      }
+    },
+    {
+      "n": 2,
+      "at": "2026-10-11T22:18:11.329Z",
+      "proposal": {
+        "feature": "greet with loud argument",
+        "scenarios": [
+          {
+            "name": "Default greeting is title case",
+            "given": [
+              {
+                "phrase": "the greeting is \"{expected}\"",
+                "args": [
+                  "Hello, Ken!"
+                ]
+              }
+            ],
+            "when": [
+              {
+                "new_step": "I call greet with name \"{name}\""
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the greeting is \"{expected}\"",
+                "args": [
+                  "Hello, Ken!"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Loud greeting is uppercase",
+            "given": [
+              {
+                "phrase": "the greeting is \"{expected}\"",
+                "args": [
+                  "HELLO, KEN!"
+                ]
+              }
+            ],
+            "when": [
+              {
+                "new_step": "I call greet with name \"{name}\" and loud true"
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the greeting is \"{expected}\"",
+                "args": [
+                  "HELLO, KEN!"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "feature": "Feature: greet with loud argument\n\n  Scenario: Default greeting is title case\n    Given the greeting is \"Hello, Ken!\"\n    When I call greet with name \"{name}\"\n    Then the greeting is \"Hello, Ken!\"\n\n  Scenario: Loud greeting is uppercase\n    Given the greeting is \"HELLO, KEN!\"\n    When I call greet with name \"{name}\" and loud true\n    Then the greeting is \"HELLO, KEN!\"\n",
+      "plain_text": {
+        "text": "Feature: greet with loud argument\n\nScenario: Default greeting is title case\n  Given the greeting is \"Hello, Ken!\"\n  When I call greet with name \"{name}\" (new)\n  Then the greeting is \"Hello, Ken!\"\n\nScenario: Loud greeting is uppercase\n  Given the greeting is \"HELLO, KEN!\"\n  When I call greet with name \"{name}\" and loud true (new)\n  Then the greeting is \"HELLO, KEN!\"\n",
+        "steps": [
+          {
+            "keyword": "Given",
+            "text": "the greeting is \"Hello, Ken!\"",
+            "new": false
+          },
+          {
+            "keyword": "When",
+            "text": "I call greet with name \"{name}\"",
+            "new": true
+          },
+          {
+            "keyword": "Then",
+            "text": "the greeting is \"Hello, Ken!\"",
+            "new": false
+          },
+          {
+            "keyword": "Given",
+            "text": "the greeting is \"HELLO, KEN!\"",
+            "new": false
+          },
+          {
+            "keyword": "When",
+            "text": "I call greet with name \"{name}\" and loud true",
+            "new": true
+          },
+          {
+            "keyword": "Then",
+            "text": "the greeting is \"HELLO, KEN!\"",
+            "new": false
+          }
+        ]
+      },
+      "decision": {
+        "kind": "rejected",
+        "at": "2026-10-11T22:18:12.717Z",
+        "note": "These quoted values are placeholders, not real examples: \"{name}\". Please use concrete example values taken from my request (for instance a real name and the exact expected text)."
+      }
+    }
+  ],
+  "approved_scenarios": null,
+  "worktree": null,
+  "frozen_checks": null,
+  "protected_tests": [],
+  "plan": null,
+  "earlier_plans": [],
+  "queued_at": null,
+  "stage": null,
+  "current_task": null,
+  "checks": [],
+  "sign_off": null,
+  "decisions": [],
+  "package_requests": [],
+  "task_question": null,
+  "task_splits": [],
+  "stuck": null,
+  "model_calls": [
+    {
+      "at": "2026-10-11T22:17:47.149Z",
+      "step": "questions",
+      "model": "qwen3.6:35b-a3b",
+      "duration_ms": 495,
+      "outcome": "ok"
+    },
+    {
+      "at": "2026-10-11T22:17:55.964Z",
+      "step": "proposal",
+      "model": "qwen3.6:35b-a3b",
+      "duration_ms": 8813,
+      "outcome": "invalid",
+      "detail": "The reply was not a valid scenario proposal."
+    },
+    {
+      "at": "2026-10-11T22:18:02.909Z",
+      "step": "proposal",
+      "model": "qwen3.6:35b-a3b",
+      "duration_ms": 6943,
+      "outcome": "ok"
+    },
+    {
+      "at": "2026-10-11T22:18:11.329Z",
+      "step": "proposal",
+      "model": "qwen3.6:35b-a3b",
+      "duration_ms": 6632,
+      "outcome": "ok"
+    },
+    {
+      "at": "2026-10-11T22:18:21.225Z",
+      "step": "proposal",
+      "model": "qwen3.6:35b-a3b",
+      "duration_ms": 8505,
+      "outcome": "invalid",
+      "detail": "The reply was not a valid scenario proposal."
+    },
+    {
+      "at": "2026-10-11T22:18:26.555Z",
+      "step": "proposal",
+      "model": "qwen3.6:35b-a3b",
+      "duration_ms": 5327,
+      "outcome": "invalid",
+      "detail": "The reply was not a valid scenario proposal."
+    },
+    {
+      "at": "2026-10-11T22:18:43.372Z",
+      "step": "proposal",
+      "model": "qwen3.6:35b-a3b",
+      "duration_ms": 16815,
+      "outcome": "invalid",
+      "detail": "The reply was not a valid scenario proposal."
+    }
+  ],
+  "events": [
+    {
+      "at": "2026-10-11T22:17:46.653Z",
+      "kind": "created"
+    },
+    {
+      "at": "2026-10-11T22:17:47.149Z",
+      "kind": "no_questions"
+    },
+    {
+      "at": "2026-10-11T22:18:02.909Z",
+      "kind": "proposed",
+      "detail": "proposal 1"
+    },
+    {
+      "at": "2026-10-11T22:18:04.693Z",
+      "kind": "rejected",
+      "detail": "These quoted values are placeholders, not real examples: \"expected\". Please use concrete example values taken from my request (for instance a real name and the exact expected text)."
+    },
+    {
+      "at": "2026-10-11T22:18:11.329Z",
+      "kind": "proposed",
+      "detail": "proposal 2"
+    },
+    {
+      "at": "2026-10-11T22:18:12.717Z",
+      "kind": "rejected",
+      "detail": "These quoted values are placeholders, not real examples: \"{name}\". Please use concrete example values taken from my request (for instance a real name and the exact expected text)."
+    },
+    {
+      "at": "2026-10-11T22:18:43.372Z",
+      "kind": "stuck",
+      "detail": "The model gave no usable scenario proposal in 3 attempts."
+    }
+  ]
+}

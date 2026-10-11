@@ -22081,7 +22081,7 @@
       "architecture": "C4, C5, C7, C9, C11; new job/project component pending owner agreement (see Follow-ups)",
       "requirements": [],
       "traces": "AC49",
-      "status": "IN_PROGRESS",
+      "status": "BLOCKED",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "5f73b8d17cfb5ba49c9312dee9847069f51d3583 on m51-six-live-jobs",
@@ -22110,7 +22110,12 @@
             ".harness/evidence/M51/live-run.log",
             ".harness/evidence/M51/records/",
             ".harness/evidence/M51/jobs/",
-            ".harness/evidence/M51-T3-verifier.log"
+            ".harness/evidence/M51-T3-verifier.log",
+            ".harness/evidence/M51/rerun/results.json",
+            ".harness/evidence/M51/rerun/results.md",
+            ".harness/evidence/M51/rerun/records/",
+            ".harness/evidence/M51/rerun/live-run.log",
+            ".harness/evidence/M51-T9-verifier.log"
           ]
         },
         {
@@ -22119,7 +22124,9 @@
           "status": "FAIL",
           "evidence": [
             ".harness/evidence/M51/results.json: 0/5 possible jobs at ready_for_sign_off; 03 impossible job stuck",
-            ".harness/evidence/M51/branch-checks.log: no ready job to re-run; 03 branch exists with 0 commits"
+            ".harness/evidence/M51/branch-checks.log: no ready job to re-run; 03 branch exists with 0 commits",
+            ".harness/evidence/M51/rerun/results.json: rerun 0/5 possible jobs at ready_for_sign_off; 03 impossible job stuck (red gate, library step redefinition) with branch kept, 0 commits",
+            ".harness/evidence/M51/rerun/branch-checks.log: no ready job to re-run"
           ]
         },
         {
@@ -22129,7 +22136,10 @@
           "evidence": [
             ".harness/evidence/M51/branch-checks.log (exit 0, no FROZEN-CHANGE; 04 lock commit 0dd6383 adds the frozen files, matches recorded hashes)",
             ".harness/evidence/M51-T4-verifier.log",
-            ".harness/evidence/M51/records/"
+            ".harness/evidence/M51/records/",
+            ".harness/evidence/M51/rerun/branch-checks.log (exit 0, no FROZEN-CHANGE; 01 lock commit 5a279b3 matches recorded hashes)",
+            ".harness/evidence/M51-T10a-verifier.log",
+            ".harness/evidence/M51/rerun/records/"
           ]
         }
       ],
@@ -22380,9 +22390,19 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "one owner-consented live delete through the API; backup branch already exists"
           },
-          "attempts": [],
-          "status": "TODO",
-          "evidence": []
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "detail": "job 04 (328ca322) thrown away once with confirm at 2026-10-11T21:36:54Z; GET thrown_away HTTP 200 (POST status code not captured, state confirmed by GET); backup m51-run1/04-py-farewell at 0dd6383e5a6a; no open job; stuck does not hold the queue (jobQueue.ts:20-22)."
+            }
+          ],
+          "status": "ACCEPTED",
+          "evidence": [
+            ".harness/evidence/M51/rerun/clear-old-jobs.log",
+            ".harness/evidence/M51-T8-verifier.log"
+          ]
         },
         {
           "id": "M51-T9",
@@ -22394,9 +22414,49 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "long live run of the verified driver; oracle is its recorded results"
           },
-          "attempts": [],
-          "status": "TODO",
-          "evidence": []
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "detail": "driver run once 2026-10-11T21:38:27Z-22:19Z, exit 0; all six jobs stuck, 0/5 possible at ready_for_sign_off. Verifier: one run in the log, no driver running, records agree with results.json, first-run evidence unchanged, pre-run only FAIL started-after-head with .harness-only diff 6cdaa80..d3eda97."
+            }
+          ],
+          "status": "ACCEPTED",
+          "evidence": [
+            ".harness/evidence/M51/rerun/results.json",
+            ".harness/evidence/M51/rerun/results.md",
+            ".harness/evidence/M51/rerun/records/",
+            ".harness/evidence/M51/rerun/live-run.log",
+            ".harness/evidence/M51/rerun/live-run.exit",
+            ".harness/evidence/M51/rerun/pre-run-readiness.log",
+            ".harness/evidence/M51-T9-verifier.log"
+          ]
+        },
+        {
+          "id": "M51-T10a",
+          "title": "existing branch-check script over the rerun's results (AC4)",
+          "packet": ".harness/tasks/M51-T10a.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "run one verified read-only script unchanged; replaces M51-T10 because no rerun job is ready, so no check re-run is needed"
+          },
+          "attempts": [
+            {
+              "n": 1,
+              "tier": "Cheap",
+              "result": "PASS",
+              "detail": "exit 0; no FROZEN-CHANGE; 01 lock commit 5a279b3 checked against its record by the verifier; 05 no branch; no ready job; project trees identical"
+            }
+          ],
+          "status": "ACCEPTED",
+          "evidence": [
+            ".harness/evidence/M51/rerun/branch-checks.log",
+            ".harness/evidence/M51/rerun/branch-checks.exit",
+            ".harness/evidence/M51-T10a-verifier.log"
+          ]
         }
       ],
       "reviews": [],
@@ -22408,7 +22468,10 @@
         "M51 run: job 04 froze features/steps/farewell_steps.py as an empty (0-byte) file and a .feature with placeholder values (\"name\", \"expected\") - the red gate let empty step definitions through (possible defect).",
         "M51 run: a job waiting on a task question holds the single-job queue indefinitely, so later jobs never start (05, 06 queued 75 min).",
         "M51 T4 script classifies any Added frozen file as FROZEN-ADD without checking it is the lock commit or matching recorded hashes (verifier checked 04 by hand).",
-        "Planning 2026-10-11: fix work moved to M51a and M51b, ordered before M51's rerun (see planning_notes)."
+        "Planning 2026-10-11: fix work moved to M51a and M51b, ordered before M51's rerun (see planning_notes).",
+        "M51 rerun: record 05-py-greet-shout has stuck: null although its events say stuck (same as first-run 01-03).",
+        "M51 rerun: Python step definitions failed the typecheck on imports in 04 and 06 (red gate compile_error); 03 redefined a library step; 05 kept giving placeholder values.",
+        "M51: .harness/tasks/M51-T10.md (check re-runs from ready branches, first-run 04 rescan from the backup) not dispatched: no ready job in either run, and the first run's 04 was already scanned at 0dd6383 in branch-checks.log."
       ],
       "complexity_signals": [
         "IMPLEMENTATION_PLUS_LIVE_PROOF"
@@ -22424,7 +22487,17 @@
         "Owner decision resolving the job-04 escalation (2026-10-11, asked by the implement skill session). Question (verbatim): \"Nothing on the Mac has changed yet. Before the new run, the three old jobs have to be cleared. Jobs 05 and 06 never started, so cancelling them loses nothing. Job 04 is the problem: the server's only way to clear it also deletes its saved work in the test project, and you said to keep that. The saved work is small. It's one step where the AI locked in an empty file, and it's already described in the written record. What should I do?\" Options: \"Copy it, then go (Recommended)\" - \"I first save a copy of job 04's work under a backup name in the test project. Then I clear all three jobs, restart the server once and run the six jobs once. The copy stays; only the server's own original is deleted.\"; \"Go without a copy\"; \"Not now\". Answer (verbatim, selected option): \"Copy it, then go (Recommended)\". Covers the escalation's recommended sequence: in ~/Projects/ken-code/m51-py create one backup branch at 0dd6383 (e.g. m51-run1/04-py-farewell); cancel 05 and 06; the one consented restart onto code at or after 87f350b with readiness check; throw away 04 (now interrupted) with confirm, letting the server delete its original branch ken-code/c530a365-bba6-49fa-9b88-57ad36e483fc; then the one rerun to .harness/evidence/M51/rerun/. Still no second restart or second rerun. Escalation resolved; status back to IN_PROGRESS."
       ],
       "owner_consent": "2026-10-10, asked by the implement skill session just before dispatch. Question (verbatim): \"Next up is the big test run on your Mac: six small coding jobs, run start to finish by the server, to see how many it actually gets right. For that, the server program that runs in the background on your Mac has to be switched over to the newest code (everything finished up to the phone job screens). Switching it means a short restart \u2014 anything using it right then (chat on your phone, for example) would drop for a minute or so. The test itself then keeps the Mac's AI busy for a while, possibly an hour or more. Can I restart the server onto the new code and run the test?\" Answer (verbatim, selected option): \"Yes, restart and run\". Covers one restart of com.harness.server onto code at or after 5f73b8d and running the M51 live jobs; nothing else.",
-      "escalation": null
+      "escalation": {
+        "problem": "The one owner-consented rerun (after the M51a/M51b fixes) finished with 0 of 5 possible jobs at ready_for_sign_off; M51-AC3 needs at least 3. The owner's consent covers exactly one rerun, so it is recorded and not repeated.",
+        "affected": "M51 / M51-AC3 (AC49); AC1, AC2, AC4 have evidence and are not in question.",
+        "attempts": [
+          "First run (2026-10-11 15:10Z-18:06Z): 0/5; 01-03 stuck at the red gate, 04 waiting on a task question, 05/06 never left the queue.",
+          "Fix milestones M51a (red gate) and M51b (driver as scripted owner) DONE; one restart onto 6cdaa80; old jobs cleared with job 04's work backed up (m51-run1/04-py-farewell).",
+          "Rerun (2026-10-11 21:38Z-22:19Z, 41 min): all six stuck. 01 got past the red gate and locked its checks (commit 5a279b3) but task 1 hit its 5-attempt cap on the scenarios check (2128s, 61 calls); 02, 04, 06 failed the red gate 3 times (02 wrong file / reply named a file twice; 04 and 06 Python import errors in step definitions under the typecheck); 03 (impossible) failed the red gate by redefining a library step, not through its contradiction; 05 gave placeholder scenario values 3 times. No frozen or protected file changed on any branch."
+        ],
+        "remaining": "AC3 cannot be met by the current job model on these jobs without new work and another live run, neither of which is consented. The job records of 05 (and 01-03 of the first run) have stuck: null although events say stuck.",
+        "recommendation": "Close M51 short of DONE by owner decision, recording that the chosen local job model (qwen3.6:35b-a3b, num_ctx 32768) did not complete these small jobs in two runs; AC1, AC2, AC4 evidenced, AC3 failed. Revisit the job model choice (FR62(b)) or the Python step-definition path as separate work only if the owner wants it. Alternatives: (B) another round of fixes plus a rerun (new restart and rerun consent, hours of Mac time); (C) amend AC3's target."
+      }
     },
     "M52": {
       "id": "M52",
