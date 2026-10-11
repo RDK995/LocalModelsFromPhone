@@ -22094,7 +22094,10 @@
           "evidence": [
             ".harness/milestones.md M51 Evidence: owner decision 2026-10-10 to create job-model.json",
             ".harness/evidence/M51/readiness.log",
-            ".harness/evidence/M51-T1b-verifier.log"
+            ".harness/evidence/M51-T1b-verifier.log",
+            ".harness/milestones.md M51 Evidence: owner consent for the rerun and 'Copy it, then go' decision, 2026-10-11",
+            ".harness/evidence/M51/rerun/readiness.log",
+            ".harness/evidence/M51-T7-verifier.log"
           ]
         },
         {
@@ -22352,8 +22355,20 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "single live restart plus existing read-only check"
           },
-          "attempts": [],
-          "status": "NOT_DISPATCHED"
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "detail": "one kickstart 2026-10-11 22:34:56 BST; pid 15373 -> 52886; readiness exit 0, all OK at HEAD 6cdaa80 (descends from 87f350b, exit 0); job 04 (328ca322) interrupted after restart. Verifier re-ran readiness and ancestry: exit 0 both; kickstart count rests on the worker's log plus launchd runs counter."
+            }
+          ],
+          "status": "ACCEPTED",
+          "evidence": [
+            ".harness/evidence/M51/rerun/readiness.log",
+            ".harness/evidence/M51/rerun/readiness.exit",
+            ".harness/evidence/M51-T7-verifier.log"
+          ]
         },
         {
           "id": "M51-T8",
