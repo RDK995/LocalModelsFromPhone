@@ -205,4 +205,48 @@ describe("step definitions and the red gate", () => {
     expect(existsSync(join(wt, "features/steps/greet.steps.ts"))).toBe(true);
     expect(job.worktree).not.toBeNull();
   }, 240000);
+
+  it("M51a-AC2: a failed attempt's file never blocks the retry writing the same path; the job reaches planning", async () => {
+    const failing = reply(
+      "features/steps/farewell.steps.ts",
+      `${HEAD}Then("the greeting shouts {string}", (_expected: string) => {});\n`
+    );
+    const fixed = reply(
+      "features/steps/farewell.steps.ts",
+      `${HEAD}Then("the greeting shouts {string}", (expected: string) => {\n  assert.equal("nothing yet", expected);\n});\n`
+    );
+    const { id, from } = await approved(shout, [failing, fixed]);
+    const job = await waitForFrozen(id);
+    expect(gateEvents(job)).toContain("attempt 1: failed");
+    expect(gateEvents(job)).toContain("attempt 2: passed");
+    expect(job.events.map((e: any) => e.kind)).not.toContain("step_definitions_rejected");
+    expect(job.frozen_checks.files.map((f: any) => f.path)).toContain("features/steps/farewell.steps.ts");
+    // the job went on to planning: this job's requests (from its approval on) are 2 step-definition requests, then a plan request
+    const mine = requests.slice(from);
+    const kinds = mine.map((r) => (r.format?.properties?.files ? "steps" : r.format?.properties?.tasks ? "plan" : "other"));
+    expect(kinds.slice(0, 2)).toEqual(["steps", "steps"]);
+    expect(kinds.slice(2)).toContain("plan");
+    expect(job.model_calls.filter((c: any) => c.step === "plan").length).toBeGreaterThan(0);
+    // the pre-job kit file was never removed or rewritten by the retry clean-up
+    const wt = job.worktree.path;
+    expect(existsSync(join(wt, "features/steps/greet.steps.ts"))).toBe(true);
+    expect(readFileSync(join(wt, "features/steps/greet.steps.ts"), "utf-8")).toBe(
+      readFileSync(join(folder, "features/steps/greet.steps.ts"), "utf-8")
+    );
+    expect(readFileSync(join(wt, "features/steps/farewell.steps.ts"), "utf-8")).toContain('assert.equal("nothing yet", expected)');
+  }, 240000);
+
+  it("M51a-AC2: a reply naming the same new path twice gets its own message, not 'already exists'", async () => {
+    const twice = JSON.stringify({
+      files: [
+        { path: "features/steps/dup.steps.ts", content: "// one\n" },
+        { path: "features/steps/dup.steps.ts", content: "// two\n" },
+      ],
+    });
+    const { id } = await approved(shout, [twice, good]);
+    const job = await waitForFrozen(id);
+    const rejected = job.events.find((e: any) => e.kind === "step_definitions_rejected");
+    expect(rejected.detail).toContain('names the file "features/steps/dup.steps.ts" more than once');
+    expect(rejected.detail).not.toContain("already exists");
+  }, 240000);
 });

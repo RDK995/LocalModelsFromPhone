@@ -21699,7 +21699,42 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M51a-T1",
+          "title": "a failed step-definition attempt never blocks its own retry",
+          "packet": ".harness/tasks/M51a-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "red-gate retry loop change with a root cause to confirm; fake-Ollama API test is the oracle"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "FAIL",
+              "detail": "same-path retry test did not assert the job reached planning"
+            },
+            {
+              "n": 4,
+              "tier": "Top",
+              "result": "PASS",
+              "escalated": true
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "PENDING",
+          "evidence": [
+            ".harness/evidence/M51a-T1-verifier.log",
+            ".harness/evidence/M51a-T1-verifier-a4.log"
+          ],
+          "criteria": [
+            "M51a-AC2"
+          ]
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],

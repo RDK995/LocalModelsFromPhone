@@ -5,7 +5,7 @@
  */
 
 import { createHash } from "crypto";
-import { existsSync, readdirSync, readFileSync } from "fs";
+import { existsSync, readdirSync, readFileSync, rmSync } from "fs";
 import { isAbsolute, join } from "path";
 import type { OllamaChatRequest } from "../ollama/client";
 import { JOB_MODEL, JOB_NUM_CTX } from "./jobModel";
@@ -45,11 +45,14 @@ export const STEP_DEFINITIONS_SCHEMA: Record<string, unknown> = {
 
 const extensionOf = (language: Language) => (language === "typescript" ? ".ts" : ".py");
 
-/** The files the reply names, or the reason the whole attempt is rejected. Never throws, writes nothing. */
+/**
+ * The files the reply names, or the reason the whole attempt is rejected. Never throws, writes nothing.
+ * `preJob` is the set of step files that existed before the job's first attempt: only those are refused as existing.
+ */
 export function validateStepFiles(
   value: unknown,
   language: Language,
-  worktree: string
+  preJob: ReadonlySet<string>
 ): { files: StepFile[] } | { error: string } {
   const list = (value as { files?: unknown } | null)?.files;
   if (typeof value !== "object" || value === null || !Array.isArray(list) || list.length < 1 || list.length > MAX_FILES) {
@@ -71,7 +74,10 @@ export function validateStepFiles(
     if (!path.endsWith(extensionOf(language))) {
       return { error: `The path "${path}" must end in ${extensionOf(language)}.` };
     }
-    if (existsSync(join(worktree, path)) || files.some((x) => x.path === path)) {
+    if (files.some((x) => x.path === path)) {
+      return { error: `The reply names the file "${path}" more than once. Name each new file once.` };
+    }
+    if (preJob.has(path)) {
       return { error: `The file "${path}" already exists. Only new step-definition files may be written; do not rewrite existing ones.` };
     }
     files.push({ path, content: f.content });
@@ -86,6 +92,18 @@ function walk(dir: string, rel: string, out: string[]): void {
     if (e.isDirectory()) walk(join(dir, e.name), `${rel}/${e.name}`, out);
     else if (e.isFile()) out.push(`${rel}/${e.name}`);
   }
+}
+
+/** Every file (any extension) under features/steps/, relative to the worktree. */
+export function stepFilesOnDisk(worktree: string): string[] {
+  const out: string[] = [];
+  walk(join(worktree, "features/steps"), "features/steps", out);
+  return out;
+}
+
+/** Remove every file under features/steps/ that is not in `keep`, so an attempt starts from the pre-job state. */
+export function removeStepFilesExcept(worktree: string, keep: ReadonlySet<string>): void {
+  for (const p of stepFilesOnDisk(worktree)) if (!keep.has(p)) rmSync(join(worktree, p), { force: true });
 }
 
 /** Every feature file and step-definition file under features/, relative to the worktree, sorted. */

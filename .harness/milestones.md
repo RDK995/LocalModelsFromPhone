@@ -1012,6 +1012,8 @@ dd5eb1ad92287946ab1f894b02ca0337c013e7dc on m51a-fair-red-gate
 
 ### Evidence
 
+- T1 — failed attempt never blocks its retry (pre-job step-file set; validateStepFiles refuses only pre-job paths; files not in the pre-job set under features/steps/ removed before attempts 2 and 3; duplicate path in one reply gets its own "more than once" message): Mid (sonnet, ORDINARY_IMPLEMENTATION) attempt 3 FAIL (same-path test did not assert planning) -> Top (opus) attempt 4 PASS; verifier re-ran `cd server && bun test src/http/jobsRedGate.test.ts src/http/jobsRedGatePython.test.ts src/jobs && bun run typecheck` exit 0, 220 pass; only allowed files; tests not weakened (additions only); `.harness/evidence/M51a-T1-verifier-a4.log`. Tests: jobsRedGate.test.ts "M51a-AC2: a failed attempt's file never blocks the retry writing the same path; the job reaches planning", "M51a-AC2: a reply naming the same new path twice ...", existing greet.steps.ts "already exists" test. Live root cause (attempt 2 reply naming farewell.steps.ts twice) is inferred, not proven: step-definition replies are not logged.
+
 ### Validation
 
 ### Review

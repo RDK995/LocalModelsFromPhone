@@ -17,7 +17,7 @@ import { DEFAULT_QUEUE_MODE, JobScheduler, type QueueMode } from "./jobQueue";
 import { TYPESCRIPT_COMMANDS, PYTHON_COMMANDS, TYPESCRIPT_FILE_COMMANDS, PYTHON_FILE_COMMANDS } from "./createProject";
 import type { ProjectCommands } from "./projects";
 import { runRedGate } from "./redGate";
-import { formatFailures, hashChecks, stepDefinitionsRequest, validateStepFiles, type StepFile } from "./stepDefinitions";
+import { formatFailures, hashChecks, removeStepFilesExcept, stepDefinitionsRequest, stepFilesOnDisk, validateStepFiles, type StepFile } from "./stepDefinitions";
 import { runFailFirst } from "./taskFailFirst";
 import { commitPaths, restoreAfterRejection, runGuard, sha256Of, violationText } from "./taskGuards";
 import { CHECK_TIMEOUT_MS, runFinalChecks, runTaskChecks, type CheckName } from "./taskChecks";
@@ -932,10 +932,13 @@ export class JobService {
     first.events.push({ at: now(), kind: "feature_written", detail: featurePath });
     this.save(first);
 
+    // Step files present before the first attempt: only these are refused; every retry starts from this state.
+    const preJob = new Set(stepFilesOnDisk(worktree));
     let previous: string | null = null;
     for (let attempt = 1; attempt <= MAX_STEP_DEFINITION_ATTEMPTS; attempt++) {
       const job = this.store.load(id);
       if (!job) return;
+      if (attempt > 1) removeStepFilesExcept(worktree, preJob);
       await this.ensureJobModel(id);
       const startedAt = Date.now();
       let outcome: "ok" | "invalid" | "error" = "error";
@@ -949,7 +952,7 @@ export class JobService {
         } catch {
           parsed = undefined;
         }
-        const checked = validateStepFiles(parsed, language, worktree);
+        const checked = validateStepFiles(parsed, language, preJob);
         if ("files" in checked) {
           files = checked.files;
           outcome = "ok";
