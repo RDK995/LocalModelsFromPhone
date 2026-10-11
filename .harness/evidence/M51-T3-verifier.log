@@ -1,0 +1,12 @@
+VERIFIER LOG M51-T3 (read-only artifact verification; HEAD 5cb0db4)
+Tests command (driver run) NOT re-run by verifier: user instruction, once-only live run.
+Recorded driver exit status (.harness/evidence/M51/live-run.exit): 0
+pgrep -fl m51-live-jobs: no process
+git status --porcelain outside .harness/: empty
+git diff --name-only a06662b HEAD outside .harness/: none
+commits after a06662b: 117b80f (.harness/tasks/M51-T3.md only), 92c2ae9, 3c650eb, 5cb0db4 (all .harness/ only)
+pre-run-readiness.log: FAIL started-after-head only; process start 1791731311 (15:08:31Z) vs HEAD 117b80f time 1791731402 (15:10:02Z)
+results.json vs records/*.json: job_id, final_state, waiting_for, model_calls (len and per-step), branch all match for 01-06
+wall_s vs live-run.log asked-to-ended deltas: 146.4/30.1/72.1/1280/4501.7/4500.3 all match
+results.md vs results.json: all rows match
+records stuck field: null for 01-03 while events contain kind=stuck

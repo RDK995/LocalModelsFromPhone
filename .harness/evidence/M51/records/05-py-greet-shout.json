@@ -1,0 +1,309 @@
+{
+  "id": "8f4b3b3c-6d08-4f99-a9f8-cdd3c970340a",
+  "project": "m51-py",
+  "request": "Let greet take an optional keyword argument loud (default False); greet(\"Ken\", loud=True) returns \"HELLO, KEN!\" and greet(\"Ken\") still returns \"Hello, Ken!\". Change only src/kit/greet.py and add a test for it.",
+  "state": "queued",
+  "waiting_for": null,
+  "created_at": "2026-10-11T15:36:21.403Z",
+  "updated_at": "2026-10-11T15:36:33.445Z",
+  "questions": [
+    {
+      "text": "What should be the filename for the new test file?",
+      "options": [
+        {
+          "label": "test_greet.py",
+          "suggested": true
+        },
+        {
+          "label": "greet_test.py",
+          "suggested": false
+        }
+      ]
+    },
+    {
+      "text": "Which testing framework is used in this project?",
+      "options": [
+        {
+          "label": "pytest",
+          "suggested": true
+        },
+        {
+          "label": "unittest",
+          "suggested": false
+        }
+      ]
+    },
+    {
+      "text": "Where should the new test file be located?",
+      "options": [
+        {
+          "label": "tests/test_greet.py",
+          "suggested": true
+        },
+        {
+          "label": "src/kit/tests/test_greet.py",
+          "suggested": false
+        }
+      ]
+    }
+  ],
+  "answers": [
+    {
+      "question": 0,
+      "option": 0,
+      "at": "2026-10-11T15:36:27.423Z"
+    },
+    {
+      "question": 1,
+      "option": 0,
+      "at": "2026-10-11T15:36:27.423Z"
+    },
+    {
+      "question": 2,
+      "option": 0,
+      "at": "2026-10-11T15:36:27.423Z"
+    }
+  ],
+  "proposals": [
+    {
+      "n": 1,
+      "at": "2026-10-11T15:36:32.854Z",
+      "proposal": {
+        "feature": "greet function supports loud argument",
+        "scenarios": [
+          {
+            "name": "verify default behavior returns standard greeting",
+            "given": [
+              {
+                "phrase": "the greeting is \"{expected}\"",
+                "args": [
+                  "expected"
+                ]
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I greet them",
+                "args": []
+              }
+            ],
+            "then": [
+              {
+                "phrase": "I greet them",
+                "args": []
+              }
+            ]
+          },
+          {
+            "name": "verify loud argument returns uppercase greeting",
+            "given": [
+              {
+                "phrase": "the greeting is \"{expected}\"",
+                "args": [
+                  "expected"
+                ]
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I greet them",
+                "args": []
+              }
+            ],
+            "then": [
+              {
+                "phrase": "I greet them",
+                "args": []
+              }
+            ]
+          }
+        ]
+      },
+      "feature": "Feature: greet function supports loud argument\n\n  Scenario: verify default behavior returns standard greeting\n    Given the greeting is \"expected\"\n    When I greet them\n    Then I greet them\n\n  Scenario: verify loud argument returns uppercase greeting\n    Given the greeting is \"expected\"\n    When I greet them\n    Then I greet them\n",
+      "plain_text": {
+        "text": "Feature: greet function supports loud argument\n\nScenario: verify default behavior returns standard greeting\n  Given the greeting is \"expected\"\n  When I greet them\n  Then I greet them\n\nScenario: verify loud argument returns uppercase greeting\n  Given the greeting is \"expected\"\n  When I greet them\n  Then I greet them\n",
+        "steps": [
+          {
+            "keyword": "Given",
+            "text": "the greeting is \"expected\"",
+            "new": false
+          },
+          {
+            "keyword": "When",
+            "text": "I greet them",
+            "new": false
+          },
+          {
+            "keyword": "Then",
+            "text": "I greet them",
+            "new": false
+          },
+          {
+            "keyword": "Given",
+            "text": "the greeting is \"expected\"",
+            "new": false
+          },
+          {
+            "keyword": "When",
+            "text": "I greet them",
+            "new": false
+          },
+          {
+            "keyword": "Then",
+            "text": "I greet them",
+            "new": false
+          }
+        ]
+      },
+      "decision": {
+        "kind": "approved",
+        "at": "2026-10-11T15:36:33.445Z"
+      }
+    }
+  ],
+  "approved_scenarios": {
+    "proposal": {
+      "feature": "greet function supports loud argument",
+      "scenarios": [
+        {
+          "name": "verify default behavior returns standard greeting",
+          "given": [
+            {
+              "phrase": "the greeting is \"{expected}\"",
+              "args": [
+                "expected"
+              ]
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I greet them",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "I greet them",
+              "args": []
+            }
+          ]
+        },
+        {
+          "name": "verify loud argument returns uppercase greeting",
+          "given": [
+            {
+              "phrase": "the greeting is \"{expected}\"",
+              "args": [
+                "expected"
+              ]
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I greet them",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "I greet them",
+              "args": []
+            }
+          ]
+        }
+      ]
+    },
+    "feature": "Feature: greet function supports loud argument\n\n  Scenario: verify default behavior returns standard greeting\n    Given the greeting is \"expected\"\n    When I greet them\n    Then I greet them\n\n  Scenario: verify loud argument returns uppercase greeting\n    Given the greeting is \"expected\"\n    When I greet them\n    Then I greet them\n",
+    "plain_text": {
+      "text": "Feature: greet function supports loud argument\n\nScenario: verify default behavior returns standard greeting\n  Given the greeting is \"expected\"\n  When I greet them\n  Then I greet them\n\nScenario: verify loud argument returns uppercase greeting\n  Given the greeting is \"expected\"\n  When I greet them\n  Then I greet them\n",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "the greeting is \"expected\"",
+          "new": false
+        },
+        {
+          "keyword": "When",
+          "text": "I greet them",
+          "new": false
+        },
+        {
+          "keyword": "Then",
+          "text": "I greet them",
+          "new": false
+        },
+        {
+          "keyword": "Given",
+          "text": "the greeting is \"expected\"",
+          "new": false
+        },
+        {
+          "keyword": "When",
+          "text": "I greet them",
+          "new": false
+        },
+        {
+          "keyword": "Then",
+          "text": "I greet them",
+          "new": false
+        }
+      ]
+    }
+  },
+  "worktree": null,
+  "frozen_checks": null,
+  "protected_tests": [],
+  "plan": null,
+  "earlier_plans": [],
+  "queued_at": "2026-10-11T15:36:33.446Z",
+  "stage": null,
+  "current_task": null,
+  "checks": [],
+  "sign_off": null,
+  "decisions": [],
+  "package_requests": [],
+  "task_question": null,
+  "task_splits": [],
+  "stuck": null,
+  "model_calls": [
+    {
+      "at": "2026-10-11T15:36:26.399Z",
+      "step": "questions",
+      "model": "qwen3.6:35b-a3b",
+      "duration_ms": 4994,
+      "outcome": "ok"
+    },
+    {
+      "at": "2026-10-11T15:36:32.854Z",
+      "step": "proposal",
+      "model": "qwen3.6:35b-a3b",
+      "duration_ms": 5426,
+      "outcome": "ok"
+    }
+  ],
+  "events": [
+    {
+      "at": "2026-10-11T15:36:21.403Z",
+      "kind": "created"
+    },
+    {
+      "at": "2026-10-11T15:36:26.399Z",
+      "kind": "questions_asked",
+      "detail": "3 question(s)"
+    },
+    {
+      "at": "2026-10-11T15:36:27.423Z",
+      "kind": "answered"
+    },
+    {
+      "at": "2026-10-11T15:36:32.854Z",
+      "kind": "proposed",
+      "detail": "proposal 1"
+    },
+    {
+      "at": "2026-10-11T15:36:33.445Z",
+      "kind": "approved",
+      "detail": "proposal 1; queued"
+    }
+  ]
+}
