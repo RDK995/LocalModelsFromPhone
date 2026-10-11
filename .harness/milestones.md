@@ -1008,7 +1008,7 @@ b85084d49553367dcbc1d40905c56c0eee9dc29c on m51b-owner-catches-stalls
 
 ## M51 — Six prepared jobs run end to end on the Mac with the chosen job model
 
-Status: BLOCKED
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1054,7 +1054,9 @@ C4, C5, C7, C9, C11; new job/project component pending owner agreement (see Foll
 
 - Rerun phase 2026-10-11 (branch m51b-owner-catches-stalls, which descends from the Baseline branch m51-six-live-jobs and from 87f350b; kept on it rather than switching back, since the M51a/M51b code the rerun needs lives here and merging is not ours to do). T5 (Cheap, attempt 1, PASS): M51a detail archived to `.harness/archive/M51a.md`, identical to HEAD lines 938-998 (orchestrator diff); milestones.md 1208 -> 1156. T6 (Mid, attempt 3, FAIL - stopped by its guard before any server call, nothing changed on the Mac): the server's throw-away deletes the job's worktree and branch and refuses all three jobs in their current states (`.harness/evidence/M51/rerun/clear-old-jobs.log`; code confirmed by the orchestrator, see Escalation below). Not retried at a higher tier: the problem is the consent's premise, not capability. No restart made (the one consented restart is unused); no rerun started; T7 packet `.harness/tasks/M51-T7.md` written, not dispatched.
 
-#### Escalation (open 2026-10-11 - the consented way to clear the old jobs cannot keep job 04's branch)
+- Owner decision resolving the job-04 escalation (2026-10-11, asked by the implement skill session). Question (verbatim): "Nothing on the Mac has changed yet. Before the new run, the three old jobs have to be cleared. Jobs 05 and 06 never started, so cancelling them loses nothing. Job 04 is the problem: the server's only way to clear it also deletes its saved work in the test project, and you said to keep that. The saved work is small. It's one step where the AI locked in an empty file, and it's already described in the written record. What should I do?" Options: "Copy it, then go (Recommended)" - "I first save a copy of job 04's work under a backup name in the test project. Then I clear all three jobs, restart the server once and run the six jobs once. The copy stays; only the server's own original is deleted."; "Go without a copy"; "Not now". Answer (verbatim, selected option): "Copy it, then go (Recommended)". Covers the escalation's recommended sequence: in ~/Projects/ken-code/m51-py create one backup branch at 0dd6383 (e.g. m51-run1/04-py-farewell); cancel 05 and 06; the one consented restart onto code at or after 87f350b with readiness check; throw away 04 (now interrupted) with confirm, letting the server delete its original branch ken-code/c530a365-bba6-49fa-9b88-57ad36e483fc; then the one rerun to .harness/evidence/M51/rerun/. Still no second restart or second rerun. Escalation resolved; status back to IN_PROGRESS.
+
+#### Escalation (resolved 2026-10-11 by the owner decision above - the consented way to clear the old jobs cannot keep job 04's branch)
 
 Problem:
 The owner's rerun consent covers throwing away first-run jobs 04, 05, 06 "through the server API (their branches kept)". The server cannot do that for 04. `throwAway` (server/src/jobs/jobs.ts:459-503) deletes the job's worktree and branch, and accepts only interrupted/stopped jobs, stuck jobs refused at start, or ready_for_sign_off/stuck jobs with a worktree (jobs.ts:469-476): 04 (waiting_for_you, task_question, has a worktree) and 05/06 (queued) all get 409 wrong_state. `cancel` (jobs.ts:704-723) accepts 05 and 06 (queued, no worktree; they end thrown_away and nothing is deleted) but refuses 04 because it has a worktree. `stop` accepts only running jobs (jobs.ts:571-575). A restart turns 04 into interrupted (startup recovery, jobs.ts:232-246); an interrupted job holds the one-job queue and can only be resumed or thrown away, and throw-away deletes branch ken-code/c530a365-bba6-49fa-9b88-57ad36e483fc (commit 0dd6383 in ~/Projects/ken-code/m51-py).
