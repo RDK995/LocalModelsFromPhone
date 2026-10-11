@@ -946,7 +946,7 @@ export class JobService {
       let detail: string | undefined;
       let files: StepFile[] | null = null;
       try {
-        const content = await this.chat(stepDefinitionsRequest(job, language, worktree, featurePath, previous, { model: this.jobModelName, numCtx: this.jobNumCtx }), this.signalFor(id));
+        const content = await this.chat(stepDefinitionsRequest(job, language, worktree, featurePath, previous, { model: this.jobModelName, numCtx: this.jobNumCtx }, preJob), this.signalFor(id));
         let parsed: unknown;
         try {
           parsed = JSON.parse(content);

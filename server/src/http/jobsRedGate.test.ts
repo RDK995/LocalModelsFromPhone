@@ -268,4 +268,19 @@ describe("step definitions and the red gate", () => {
     expect(stepRequests[1].messages[1].content).toContain('The step "I greet them" is already defined');
     expect(gateEvents(job)).toContain("attempt 2: passed");
   }, 240000);
+
+  it("M51a-AC1: the step-definition request marks each step new or already defined and shows one step file as the pattern", async () => {
+    const { id, from } = await approved(shout, [good]);
+    await waitForFrozen(id);
+    const first = requests.slice(from).filter((r) => r.format?.properties?.files)[0].messages[1].content as string;
+    expect(first).toContain('- [already defined - do not define again] Given the name "Ann"');
+    expect(first).toContain("- [already defined - do not define again] When I greet them");
+    expect(first).toContain('- [new] Then the greeting shouts "HELLO, ANN!"');
+    const heading = first.indexOf("Pattern to follow (an existing step file of this project");
+    expect(heading).toBeGreaterThan(-1);
+    const pattern = first.slice(heading);
+    expect(pattern).toContain(readFileSync(join(folder, "features/steps/greet.steps.ts"), "utf-8").trim());
+    expect(pattern).toContain('Use exactly this import: import { Given, Then, When } from "@cucumber/cucumber";');
+    expect(first.match(/Pattern to follow/g)?.length).toBe(1);
+  }, 240000);
 });

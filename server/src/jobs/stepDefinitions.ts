@@ -155,26 +155,70 @@ export function formatFailures(failures: GateFailure[], output: string, limit: n
 
 const clip = (s: string) => (s.length <= FILE_LIMIT ? s : `${s.slice(0, FILE_LIMIT)}\n...`);
 
+/** A step pattern (cucumber expression or behave parse string) as a regex over whole step texts. */
+function patternRegex(pattern: string): RegExp {
+  const body = pattern
+    .split(/(\{[^{}]*\})/)
+    .map((part) => {
+      if (!/^\{[^{}]*\}$/.test(part)) return part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      switch (part) {
+        case "{string}":
+          return `("[^"]*"|'[^']*')`;
+        case "{int}":
+          return "-?\\d+";
+        case "{float}":
+          return "-?\\d*\\.?\\d+";
+        case "{word}":
+          return "\\S+";
+        default:
+          return ".+";
+      }
+    })
+    .join("");
+  return new RegExp(`^${body}$`);
+}
+
+/** True when the step text is matched by one of the library's step patterns. */
+export function stepIsDefined(text: string, patterns: Iterable<string>): boolean {
+  for (const p of patterns) if (patternRegex(p).test(text)) return true;
+  return false;
+}
+
 export function stepDefinitionsRequest(
   job: Job,
   language: Language,
   worktree: string,
   featurePath: string,
   previous: string | null,
-  config: { model: string; numCtx: number } = { model: JOB_MODEL, numCtx: JOB_NUM_CTX }
+  config: { model: string; numCtx: number } = { model: JOB_MODEL, numCtx: JOB_NUM_CTX },
+  preJob: ReadonlySet<string> = new Set(stepFilesOnDisk(worktree))
 ): OllamaChatRequest {
   const steps = job.approved_scenarios?.plain_text.steps ?? [];
-  const fresh = [...new Set(steps.filter((s) => s.new).map((s) => s.text))];
-  const known = [...new Set(steps.filter((s) => !s.new).map((s) => s.text))];
-  const existing = checkFiles(worktree, language)
-    .filter((p) => p.startsWith("features/steps/"))
-    .map((p) => `--- ${p}\n${clip(readFileSync(join(worktree, p), "utf8"))}`);
+  const patterns = [...readStepLibraryFiles(worktree, language, preJob).keys()];
+  const seen = new Set<string>();
+  const marked: string[] = [];
+  for (const s of steps) {
+    const line = `${s.keyword} ${s.text}`;
+    if (seen.has(line)) continue;
+    seen.add(line);
+    // The library decides; the `new` flag is only the fallback when no pattern matches.
+    const defined = stepIsDefined(s.text, patterns) || !s.new;
+    marked.push(`- ${defined ? "[already defined - do not define again]" : "[new]"} ${line}`);
+  }
+  const patternFile = [...preJob].filter((p) => p.endsWith(extensionOf(language))).sort()[0];
   const parts = [
     `Language: ${language}\n\nThe approved feature (${featurePath}):\n${job.approved_scenarios?.feature ?? ""}`,
-    `NEW steps that need a definition:\n${fresh.map((s) => `- ${s}`).join("\n") || "(none)"}`,
-    `Steps already defined in the existing step files (do NOT define these again):\n${known.map((s) => `- ${s}`).join("\n") || "(none)"}`,
-    `Existing step files (follow their import style; do not rewrite them):\n${existing.join("\n\n") || "(none)"}`,
+    `The approved steps, each marked new (needs a definition) or already defined in the project's step library:\n${marked.join("\n") || "(none)"}`,
   ];
+  if (patternFile) {
+    const text = readFileSync(join(worktree, patternFile), "utf8");
+    const imports = text.split("\n").filter((l) => /^(import|from)\s/.test(l));
+    const framework = imports.filter((l) => /cucumber|behave/.test(l));
+    parts.push(
+      `Pattern to follow (an existing step file of this project; copy its import line exactly and write step functions the same way; do not change this file):\n--- ${patternFile}\n${clip(text)}`,
+      (framework.length > 0 ? framework : imports).map((l) => `Use exactly this import: ${l}`).join("\n") || "(the pattern file has no import line)"
+    );
+  }
   if (previous) parts.push(`Your previous attempt was rejected. What went wrong:\n${previous}\n\nFix it and answer again.`);
   return {
     model: config.model,
@@ -185,7 +229,8 @@ export function stepDefinitionsRequest(
           "You write step definitions for a behaviour-driven coding job. Write definitions for the NEW steps only, in NEW files " +
           "under features/steps/ (never change existing files, never write outside features/steps/). Every Then step must " +
           "assert something about the result. The implementation does not exist yet, so the scenarios must fail on an " +
-          'assertion for now. Reply with JSON only: {"files":[{"path":"...","content":"..."}]}.',
+          "assertion for now. Use the decorators/functions exactly as the pattern file imports them (same names and case). " +
+          'Reply with JSON only: {"files":[{"path":"...","content":"..."}]}.',
       },
       { role: "user", content: parts.join("\n\n") },
     ],

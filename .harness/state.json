@@ -21752,12 +21752,38 @@
             }
           ],
           "status": "ACCEPTED",
-          "commit": "PENDING",
+          "commit": "3fb551b",
           "evidence": [
             ".harness/evidence/M51a-T2-verifier.log"
           ],
           "criteria": [
             "M51a-AC3"
+          ]
+        },
+        {
+          "id": "M51a-T3",
+          "title": "step-definition request marks each step new or already defined and shows one pattern file",
+          "packet": ".harness/tasks/M51a-T3.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "prompt construction change for two kits with assertions on the captured request"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "PENDING",
+          "evidence": [
+            ".harness/evidence/M51a-T3-verifier.log"
+          ],
+          "criteria": [
+            "M51a-AC1"
           ]
         }
       ],
