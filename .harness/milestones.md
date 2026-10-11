@@ -1121,6 +1121,7 @@ Owner permission to create one config file on the Mac.
 Recommended decision:
 Create `~/.phone-models/job-model.json` with `{"model": "qwen3.6:35b-a3b", "num_ctx": 32768}` (exactly FR62(b)), then do the single consented restart and run the six jobs.
 
+- T8 (Mid, attempt 3, PASS, verified; `.harness/evidence/M51-T8-verifier.log`): job 04-py-farewell (328ca322) thrown away once with {"confirm": true} at 2026-10-11T21:36:54Z; GET shows thrown_away (HTTP 200; the POST's status code was not captured by the worker, state confirmed by GET). Its branch ken-code/328ca322-... is gone; backup m51-run1/04-py-farewell remains at 0dd6383e5a6a09a006af9b43166d813dd531652c; m51-py on main, clean. GET /v1/jobs: 3 thrown_away (04, 05, 06), 3 stuck (01-03), none running/queued/waiting/interrupted; stuck does not hold the one-job queue (server/src/jobs/jobQueue.ts:20-22 holdsQueue, per verifier). Log: `.harness/evidence/M51/rerun/clear-old-jobs.log`. T10 packet written at `.harness/tasks/M51-T10.md`.
 ### Validation
 
 ### Review

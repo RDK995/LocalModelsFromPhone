@@ -33,3 +33,15 @@ rev-parse m51-run1/04-py-farewell = 0dd6383e5a6a09a006af9b43166d813dd531652c
 rev-parse ken-code/328ca322-... = 0dd6383e5a6a09a006af9b43166d813dd531652c
 m51-py git status --porcelain empty; checked-out branch main (unchanged).
 Result: PASS
+
+## 2026-10-11 throw-away of 04 after the restart
+(token REDACTED)
+Before: job 328ca322-cb9f-480b-ad88-ae19750bd3bc state=interrupted; /v1/state operation idle, generation null.
+m51-py branches before: ken-code/328ca322-... 0dd6383; m51-run1/04-py-farewell 0dd6383; main* c187837. backup sha 0dd6383e5a6a09a006af9b43166d813dd531652c. status clean.
+Call: POST /v1/jobs/328ca322-cb9f-480b-ad88-ae19750bd3bc/throw-away {"confirm": true}, once.
+Response body (trimmed): state=thrown_away, waiting_for=null, updated_at 2026-10-11T21:36:54.034Z. HTTP status line was cut off by output truncation in my capture (not recorded); the body and the later GET confirm success.
+After: GET job -> state thrown_away. /v1/state: operation idle, generation null.
+GET /v1/jobs: db46920f thrown_away, 8f4b3b3c thrown_away, 328ca322 thrown_away, c530a365 stuck, f5400332 stuck, 4a1b75b1 stuck. No running/queued/waiting_for_you/interrupted job.
+m51-py branches after: m51-run1/04-py-farewell 0dd6383; main* c187837 (ken-code/328ca322-... branch deleted).
+rev-parse m51-run1/04-py-farewell = 0dd6383e5a6a09a006af9b43166d813dd531652c
+git status --porcelain: empty; checked-out branch main.
