@@ -933,55 +933,7 @@ Status: DONE
 
 Gated on FR62: not started until M35 is DONE and the owner's FR62(a)-(c) choices (queue mode; job model and num_ctx; turn, wall-clock, attempt caps and job time budget) are recorded in Decisions of .harness/requirements.md. The job screen shows a package request (package, version, registry, reason) with allow and refuse; Stop on a running job, and resume or throw away for *stopped*, *interrupted* and *stuck* jobs (stuck shows the failing check, trimmed output and what was tried, and offers send back with a note); and, at *ready for sign-off*, each approved scenario and its result, each check command with its exit status, the changed files with lines added and removed, and a read-only diff of each file, with approve, send back with a note, and throw away after a confirmation. While a job runs, chat and model changes on the phone show the server's refusal in plain words. Phone parts of FR70-FR73 and FR75; owns no requirement. No operational-complexity signal.
 
-Owns: none owned. Traces to: FR70, FR71, FR72, FR73, FR75 (phone parts), FR74.
-
-### Architecture
-
-C1, C2, C16 (job/project component agreed as C16, D-M36-1); C3 context only (nothing about jobs is stored on the phone)
-
-### As-Built
-
-.harness/as-built/M50.md — RECORDED - 9 of 9 files attributed; components C1, C2, NEW-shared-api-types (context only: C3, C4; C16 not observed); 6 edges; 2 claim mismatches (C16 claimed but no change-set file constitutes it — diff has no server/ paths; shared/api.ts observed as shared API types but not claimed)
-
-### Acceptance Criteria
-
-- [x] **M50-AC1**: App tests against a fake server: a package request shows package, version, registry and reason, and allow and refuse call the server; a running job shows Stop; *stopped* and *interrupted* jobs offer resume and throw away; a *stuck* job shows the failing check, its trimmed output and what was tried, and offers send back with a note and throw away.
-- [x] **M50-AC2**: App tests: at *ready for sign-off* the screen shows each approved scenario with its result, each check command with its exit status, each changed file with lines added and removed, and a read-only diff per file; approve, send back with a note and throw away (only after a confirmation) call the server and the screen shows the resulting state and, for approve, the branch name.
-- [x] **M50-AC3**: App tests: while a job is running, sending a chat or loading a model shows "A coding job is running — wait for it or stop it" from the server.
-- [x] **M50-AC4**: All existing tests pass: `cd server && bun test && bun run typecheck` and `cd mobile && bun test && bun run typecheck` exit 0.
-
-### Baseline
-
-3b904a863baba7a2840ae53ca4ac2d9719fbe2f9 on m50-ken-code-job-actions-sign-off
-
-### Evidence
-
-- T1 — job wire contract (shared JobPackageRequest/JobStuckView/JobTaskQuestion/SignOffView/SignOffApproveResponse; APIClient stopJob, resumeJob, throwAwayJob, sendBackJob, getSignOff, approveSignOff, allowPackage, refusePackage; describeError job_running -> "A coding job is running — wait for it or stop it", proven through client.chat and client.loadModel): Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3, PASS, commit c6c4d98; verifier re-ran `cd mobile && bun test && bun run typecheck && cd ../server && bun run typecheck` (959 pass, exit 0); only allowed files; tests not weakened; `.harness/evidence/M50-T1-verifier.log`. Field names spot-checked against server/src/jobs/jobStore.ts (stuck.failing_check, steps_tried; package_requests) and jobRoutes.ts:251 (approve reply branch). Tests: mobile/src/api/client.test.ts, mobile/src/api/errorMessages.test.ts.
-- T2 — pure job-screen logic in mobile/src/ui/jobsScreen.ts (pendingPackage, allowPackage, refusePackage, jobActions, stuckView, stop, resume, sendBack, throwAwayPrompt, confirmThrowAway, toSignOffView, loadSignOff, approveSignOff; confirmation_required -> needsConfirm): Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3, PASS, commit 12e8fc9; verifier re-ran `cd mobile && bun test && bun run typecheck` (972 pass, exit 0); only allowed files; tests not weakened; `.harness/evidence/M50-T2-verifier.log`. Server rules followed: resume only for stopped/interrupted (jobs.ts ~533); throw away for stopped/interrupted/stuck/ready_for_sign_off (~470); send back for stuck/ready_for_sign_off with a required note. Tests: mobile/src/ui/jobsScreen.test.ts.
-- T3 — job screen (mobile/src/app/job/[id].tsx: package panel with Allow/Refuse, Stop/Resume/Throw away/Send back per jobActions, stuck panel, throw away only via Alert.alert(throwAwayPrompt) then confirmThrowAway, needsConfirm retry, sign-off scenarios/check exit statuses/files +a −r/read-only Text diff per file, Branch: <name> after approve): Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3, PASS, commit 352afd2; verifier re-ran the packet command: mobile 977 pass + typecheck clean; server 977 pass / 1 fail in jobsAllowList.test.ts (load-dependent, see Follow-ups; no server file changed); only allowed files; tests not weakened (additions only); `.harness/evidence/M50-T3-verifier.log`. Tests: mobile/src/app-routing/jobsScreens.structure.test.ts.
-
-### Validation
-
-- `cd mobile && bun test && bun run typecheck`: exit 0, 977 pass, 0 fail (.harness/evidence/M50-validation-mobile.log)
-- `cd server && bun test && bun run typecheck`: exit 0, 978 pass, 0 fail across 88 files, load average ~3 (.harness/evidence/M50-validation-server.log; typecheck rerun alone exit 0 in .harness/evidence/M50-validation-server-typecheck.log)
-
-### Review
-
-Cycle 1: PASS — review tier Mid (sonnet, ORDINARY_IMPLEMENTATION — highest substantive task tier in the implementation diff 3b904a8..e536254 is Mid, T1-T3); whole milestone; M50-AC1, AC2, AC3, AC4 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; reviewer validation .harness/evidence/M50-review.log (server 978/0 across 88 files, typecheck 0; mobile 977/0, typecheck 0). Residual non-blocking notes from the reviewer: structure tests check screen source text rather than rendering; send back offered for every stuck job (already in Follow-ups); no task_question panel (already in Follow-ups).
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Continuation 2 (2026-10-10): the orphaned server run (pid 60354) was stopped before finishing (EXIT=143, .harness/evidence/M50-validation-server.attempt1-killed.log, incomplete, not evidence). On a quiet machine (load ~3) the full server suite passed 978/0 including server/src/http/jobsAllowList.test.ts, so the earlier failure at line 186 was load-dependent timing as recorded; no baseline comparison was needed. The server log's last lines carry an interleaved-write artefact (a stray `-noEmit` / second `EXIT=0` after the summary), so the typecheck was rerun alone (exit 0). Possible follow-up outside M50: the M44a allow-list test's 1500 ms workerCommandTimeoutMs is sensitive to machine load.
-- T3/handoff (continuation 1): T3 accepted at 352afd2. Mobile suite 977 pass + typecheck exit 0 (.harness/evidence/M50-validation-mobile.log). Server: server/src/http/jobsAllowList.test.ts 'M44a-AC1: an allowed command runs ...' failed 3 times (verifier full run, verifier single-file, orchestrator single-file) at line 186 recorded[2].exit_status 143 (allowed command killed at the 1500 ms workerCommandTimeoutMs) while load average was ~19 with Spotlight mds at ~90% CPU; M50 touches no server/ file, so this is load-dependent timing in an M44a test, not M50 work. A full server run was still in flight at handoff (.harness/evidence/M50-validation-server.log, incomplete). Remaining: rerun `cd server && bun test && bun run typecheck` on a quieter machine, record M50 Validation, set REVIEW. T3 test notes (verifier): the needsConfirm test only checks the string is present, and the branch test checks `Branch: ${` and testID job-branch, not order; the stop( regex would also match poller.stop() though the screen does call jobsScreen stop at job/[id].tsx:506. Send back clears the typed note even on failure; the sign-off view is fetched once on entering ready_for_sign_off.
-- T2 notes (verifier): jobActions offers send back for every stuck job, but the server refuses send back on a stuck job whose checks were never frozen (jobs.ts ~401) and throw away on a stuck job with no worktree and no start_refused event; the screen then shows the server's wrong-state sentence. A comment in jobsScreen.ts names the blank-note refusal `invalid_note`; the server answers 400 invalid_request. Handoff: T1 and T2 accepted; remaining T3 (job screen, packet .harness/tasks/M50-T3.md, Mid), then milestone validation and REVIEW.
-- T1 note: the server also sends JobView.task_question (FR71 multiple-choice question during a task) with route POST /v1/jobs/{id}/task-question; no M50 criterion names it, so the phone has no call or panel for it. Remaining after T1: T2 (pure logic, packet .harness/tasks/M50-T2.md), T3 (job screen, packet .harness/tasks/M50-T3.md).
-- Pickup check 2026-10-10 (implementation): 4 criteria; real entry point the app's job screen against the server's job routes. One operational-complexity signal, MULTIPLE_OUTCOMES (stop/resume/package actions and sign-off are separately demonstrable); seam check: both are owner actions on the one existing job screen through the one client, every server route already exists (M41-M46), and splitting would leave two milestones editing the same three files, so it runs as planned. Recon: the phone client lacks stop, resume, throw-away, send-back, sign-off view/approve and package allow/refuse calls; describeError has no `job_running` sentence. Archived M48 (1136 -> 1093 lines; archive/M48.md 55 lines); the file stays above 400 lines because only pointer stubs, M49 (most recently settled) and M50-M52 remain.
-- Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and current_milestone was null, so the new milestones run in order M34 ... M52. FR62 says the timing study comes first and nothing else in FR63-FR77 is built until the owner's (a)-(c) choices are recorded, so M34-M35 are the study and every later milestone is gated on M35. After the gate, ordered by integration risk: projects and both starter kits first (M36-M37; the Python toolchain is not installed and cucumber-js under Bun is unchecked), then the server job pipeline as a walking skeleton through the API with a scripted fake Ollama (questions/scenarios M38, red gate M39, tasks to ready for sign-off M40, sign-off and record M41), then deepening it (queue and restarts M42, worker guards M43, allow-list and packages M44, failing tasks M45, chat waits M46, pinned model M47), then the phone screens (M48-M50), then the live Mac run (M51) and the live iPhone proof (M52), which need everything before them.
-- Planning note: Shape/size check 2026-10-07 (generation): 4 criteria; real entry point the app's screens. No operational-complexity signal; the diff view is read-only text in Ken Code's monospace.
+Detail: `.harness/archive/M50.md`
 
 ## M51a — A job's step definitions get a fair red gate: the model is shown which steps are new and how the project writes them, its own failed attempt never blocks the retry, and a red-gate stop is recorded in full
 
