@@ -21668,7 +21668,7 @@
       "architecture": "C4, C5, C7, C9, C11; new job/project component pending owner agreement (see Follow-ups)",
       "requirements": [],
       "traces": "AC49",
-      "status": "IN_PROGRESS",
+      "status": "BLOCKED",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "5f73b8d17cfb5ba49c9312dee9847069f51d3583 on m51-six-live-jobs",
@@ -21688,19 +21688,33 @@
           "id": "M51-AC2",
           "text": "At least 6 prepared small-change jobs (their requests, scripted answers and expected checks stored under `.harness/evidence/M51/`) across one TypeScript and one Python fixture project created from the kits, one with an impossible check, run end to end through the server API on the live Mac; the pass rate, wall time per job and number of model calls per job are recorded.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M51/results.json",
+            ".harness/evidence/M51/results.md",
+            ".harness/evidence/M51/live-run.log",
+            ".harness/evidence/M51/records/",
+            ".harness/evidence/M51/jobs/",
+            ".harness/evidence/M51-T3-verifier.log"
+          ]
         },
         {
           "id": "M51-AC3",
           "text": "At least 3 of the 5 possible jobs reach *ready for sign-off* with every check passing (re-run independently from the job branch), and the impossible job ends *stuck* with its branch and commits kept.",
-          "status": "PENDING",
-          "evidence": []
+          "status": "FAIL",
+          "evidence": [
+            ".harness/evidence/M51/results.json: 0/5 possible jobs at ready_for_sign_off; 03 impossible job stuck",
+            ".harness/evidence/M51/branch-checks.log: no ready job to re-run; 03 branch exists with 0 commits"
+          ]
         },
         {
           "id": "M51-AC4",
           "text": "A script over every job branch shows that no commit changed a frozen `.feature` or step-definition file or a protected unit test; the job records are saved under `.harness/evidence/M51/`.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M51/branch-checks.log (exit 0, no FROZEN-CHANGE; 04 lock commit 0dd6383 adds the frozen files, matches recorded hashes)",
+            ".harness/evidence/M51-T4-verifier.log",
+            ".harness/evidence/M51/records/"
+          ]
         }
       ],
       "tasks": [
@@ -21820,20 +21834,52 @@
             {
               "n": 3,
               "tier": "Mid",
-              "result": "IN_FLIGHT",
-              "detail": "re-dispatched with corrected packet 2026-10-11; driver running in the worker's background; outcome not yet collected"
+              "result": "PASS",
+              "detail": "driver ran once 15:10:50Z-18:06:23Z, live-run.exit 0; outcome 0/5 ready (01-03 stuck at red gate, 04 waiting_for_you task_question, 05-06 queued behind 04 and timed out); verifier cross-checked results vs records vs log read-only, driver not re-run (once-only)"
             }
           ],
-          "status": "IN_FLIGHT",
-          "commit": null,
-          "evidence": []
+          "status": "ACCEPTED",
+          "commit": "5cb7a20",
+          "evidence": [
+            ".harness/evidence/M51-T3-verifier.log",
+            ".harness/evidence/M51/results.json"
+          ]
+        },
+        {
+          "id": "M51-T4",
+          "title": "read-only branch scan of all job branches; re-run checks of ready jobs",
+          "packet": ".harness/tasks/M51-T4.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "small read-only check script over git branches; oracle is the recorded output"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "detail": "exit 0; no FROZEN-CHANGE on any branch; no ready job so no check re-runs; project trees identical before/after; verifier re-ran identically"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "94850f2",
+          "evidence": [
+            ".harness/evidence/M51-T4-verifier.log",
+            ".harness/evidence/M51/branch-checks.log"
+          ]
         }
       ],
       "reviews": [],
       "findings": [],
       "validation": [],
       "follow_ups": [
-        "T2 noted: the driver refuses every package request by default (all six specs set package_decision refuse); a job that needs a package would end stuck or take another path."
+        "T2 noted: the driver refuses every package request by default (all six specs set package_decision refuse); a job that needs a package would end stuck or take another path.",
+        "M51 run: records of stuck jobs 01-03 have stuck: null although state and events say stuck (possible defect in the job record).",
+        "M51 run: job 04 froze features/steps/farewell_steps.py as an empty (0-byte) file and a .feature with placeholder values (\"name\", \"expected\") - the red gate let empty step definitions through (possible defect).",
+        "M51 run: a job waiting on a task question holds the single-job queue indefinitely, so later jobs never start (05, 06 queued 75 min).",
+        "M51 T4 script classifies any Added frozen file as FROZEN-ADD without checking it is the lock commit or matching recorded hashes (verifier checked 04 by hand)."
       ],
       "complexity_signals": [
         "IMPLEMENTATION_PLUS_LIVE_PROOF"
@@ -21846,9 +21892,10 @@
       ],
       "owner_consent": "2026-10-10, asked by the implement skill session just before dispatch. Question (verbatim): \"Next up is the big test run on your Mac: six small coding jobs, run start to finish by the server, to see how many it actually gets right. For that, the server program that runs in the background on your Mac has to be switched over to the newest code (everything finished up to the phone job screens). Switching it means a short restart — anything using it right then (chat on your phone, for example) would drop for a minute or so. The test itself then keeps the Mac's AI busy for a while, possibly an hour or more. Can I restart the server onto the new code and run the test?\" Answer (verbatim, selected option): \"Yes, restart and run\". Covers one restart of com.harness.server onto code at or after 5f73b8d and running the M51 live jobs; nothing else.",
       "escalation": {
-        "problem": "~/.phone-models/job-model.json is missing on the Mac; without it the restarted server refuses all jobs (409 job_model_config). M47 follow-up (.harness/archive/M47.md:73) recorded that the harness does not create it (owner's machine config), and the M51 consent covers only the restart and the run.",
-        "question": "May the harness create ~/.phone-models/job-model.json with {\"model\": \"qwen3.6:35b-a3b\", \"num_ctx\": 32768} (the FR62(b) decision) before the one consented restart?",
-        "recommended": "Yes: create the file with exactly those values, then do the single restart and the run under the existing consent."
+        "problem": "The once-only live run finished with 0 of 5 possible jobs at ready for sign-off (AC3 needs 3). 01-03 (TypeScript) ended stuck at the red gate: the job model wrote broken or non-failing step definitions 3 times. 04 (Python farewell) froze its checks, then the worker failed task 1, split it, hit the no-action loop guard and asked an open task question at 15:36Z; it is still waiting on the server. Because the queue runs one job at a time and 04 holds it, 05 and 06 never started; the driver gave up on them after 75 min each. Jobs 04, 05, 06 are still open on the server, untouched.",
+        "question": "What to do with the failed run and the three open jobs: accept the result and close M51 short of DONE, let the two never-started jobs run by clearing job 04, or fix the job pipeline first and run again later.",
+        "recommended": "Accept the result as the finding (the chosen local model does not yet complete these jobs), close M51 short of DONE by owner decision, and open a follow-up milestone for the red-gate failures; clear the three open jobs (throw away 04, 05, 06) so the server queue is empty.",
+        "resolved": null
       }
     },
     "M52": {
