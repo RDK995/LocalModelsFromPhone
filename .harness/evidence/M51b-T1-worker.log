@@ -1,0 +1,32 @@
+== bun test src/http/jobsProposals.test.ts (RED: run before jobs.ts change)
+bun test v1.4.0 (1381054db)
+
+src/http/jobsProposals.test.ts:
+241 |   it("M51b-AC1: the scenario proposal asks for concrete example values, not parameter names", async () => {
+242 |     requests.length = 0;
+243 |     await proposed();
+244 |     const proposalRequest = requests.find((r) => r.format?.properties?.scenarios);
+245 |     const system = proposalRequest.messages.find((m: any) => m.role === "system").content;
+246 |     expect(system).toMatch(/concrete example values/i);
+                         ^
+error: expect(received).toMatch(expected)
+
+Expected substring or pattern: /concrete example values/i
+Received: "You propose 1 to 3 behaviour scenarios (Given/When/Then) for a coding job. Reuse the existing step phrases wherever possible; only when none fits, give a step as new_step. Reply with JSON only."
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsProposals.test.ts:246:20)
+(fail) job scenario proposals > M51b-AC1: the scenario proposal asks for concrete example values, not parameter names [1.71ms]
+
+ 9 pass
+ 1 fail
+ 65 expect() calls
+Ran 10 tests across 1 file. [797.00ms]
+== GREEN (after jobs.ts system prompt change)
+bun test v1.4.0 (1381054db)
+
+ 10 pass
+ 0 fail
+ 68 expect() calls
+Ran 10 tests across 1 file. [1160.00ms]
+== TYPECHECK
+$ tsc --noEmit

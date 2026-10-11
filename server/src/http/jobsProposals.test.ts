@@ -237,4 +237,15 @@ describe("job scenario proposals", () => {
     expect(onDisk(id).state).toBe("running");
     expect(after).toEqual(before);
   });
+
+  it("M51b-AC1: the scenario proposal asks for concrete example values, not parameter names", async () => {
+    requests.length = 0;
+    await proposed();
+    const proposalRequest = requests.find((r) => r.format?.properties?.scenarios);
+    const system = proposalRequest.messages.find((m: any) => m.role === "system").content;
+    expect(system).toMatch(/concrete example values/i);
+    expect(system).toMatch(/owner's request/i);
+    expect(system).toMatch(/answers/i);
+    expect(system).toMatch(/not .*parameter names/i);
+  });
 });

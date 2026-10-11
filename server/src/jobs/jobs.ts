@@ -1853,7 +1853,9 @@ export class JobService {
           role: "system",
           content:
             "You propose 1 to 3 behaviour scenarios (Given/When/Then) for a coding job. Reuse the existing step phrases " +
-            "wherever possible; only when none fits, give a step as new_step. Reply with JSON only.",
+            "wherever possible; only when none fits, give a step as new_step. Fill every quoted value in a step with " +
+            "concrete example values taken from the owner's request and answers (for example \"Ken\" or \"Goodbye, Ken!\"), " +
+            "Do not use parameter names such as \"name\", \"expected\" or \"value\". Reply with JSON only.",
         },
         { role: "user", content: parts.join("\n\n") },
       ],
