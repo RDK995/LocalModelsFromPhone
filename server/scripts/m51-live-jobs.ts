@@ -8,7 +8,9 @@
  * GET /v1/projects, POST /v1/projects, POST /v1/jobs, GET /v1/jobs/{id}, POST /v1/jobs/{id}/answers,
  * POST /v1/jobs/{id}/approve (or POST /v1/jobs/{id}/reject with a note when the proposal's quoted values are
  * placeholders), POST /v1/jobs/{id}/package/{allow|refuse} and POST /v1/jobs/{id}/task-question
- * (the last only when a spec names a choice).
+ * (the last answers every task question with the spec's `task_question_choice`). A job waiting for something the script has no answer
+ * for (a task question the spec states no usable choice for, or any other waiting state) is recorded at once as a driver failure;
+ * it holds the server's one-job queue, so the remaining specs are recorded as not run.
  *
  * Usage (from server/):
  *   PHONE_MODELS_TOKEN_FILE=~/.phone-models/token bun run scripts/m51-live-jobs.ts \
@@ -41,7 +43,7 @@ export interface JobSpec {
   fallback_answer?: string;
   expected_checks: string[];
   package_decision?: "allow" | "refuse";
-  /** Optional: answer a "task keeps failing" question with this option index; otherwise the driver stops there. */
+  /** Answers every "task keeps failing" question with this option index (0 is the first offered option); every prepared spec states one. */
   task_question_choice?: number;
   why_impossible?: string;
   expected: "ready_for_sign_off" | "stuck";
@@ -200,9 +202,10 @@ async function runJob(api: Api, spec: JobSpec, opts: Required<Pick<RunOptions, "
   let lastNote = "";
   let approveTries = 0;
   const answeredPackages = new Set<number>();
-  let answeredTaskQuestion = false;
+  const answeredTaskQuestions = new Set<string>();
   let job: any = created.body;
   let timedOut = false;
+  let driverFailure: string | null = null;
   for (;;) {
     const got = await api.call("GET", `/v1/jobs/${id}`);
     if (got.status !== 200) throw new Error(describeFailure("reading the job", got));
@@ -241,12 +244,23 @@ async function runJob(api: Api, spec: JobSpec, opts: Required<Pick<RunOptions, "
           log(`${spec.job}: package request ${pending.package}@${pending.version}: ${decision}`);
         }
       } else if (job.waiting_for === "task_question") {
-        if (spec.task_question_choice === undefined) break;
-        if (!answeredTaskQuestion) {
-          const r = await api.call("POST", `/v1/jobs/${id}/task-question`, { choice: spec.task_question_choice });
+        const pending = job.task_question;
+        const choice = spec.task_question_choice;
+        if (pending && pending.decision === null && !answeredTaskQuestions.has(pending.at)) {
+          if (choice === undefined || !Number.isInteger(choice) || choice < 0 || choice >= (pending.options ?? []).length) {
+            driverFailure = `driver failure: job waiting for a task question with no scripted answer (${
+              choice === undefined ? "the spec states no task_question_choice" : `the spec's task_question_choice ${choice} is not one of the ${(pending.options ?? []).length} options`
+            })`;
+            break;
+          }
+          const r = await api.call("POST", `/v1/jobs/${id}/task-question`, { choice });
           if (r.status !== 200) throw new Error(describeFailure("answering the task question", r));
-          answeredTaskQuestion = true;
+          answeredTaskQuestions.add(pending.at);
+          log(`${spec.job}: task question answered with option ${choice}: ${pending.options[choice]}`);
         }
+      } else if (job.waiting_for !== "answers" && job.waiting_for !== "approval" && job.waiting_for !== "package") {
+        driverFailure = `driver failure: job waiting for ${job.waiting_for ?? "something unnamed"} with no scripted answer`;
+        break;
       }
     }
     if (Date.now() - t0 > opts.jobLimitMs) {
@@ -255,7 +269,7 @@ async function runJob(api: Api, spec: JobSpec, opts: Required<Pick<RunOptions, "
     }
     await Bun.sleep(opts.pollMs);
   }
-  return { job, wallS: Math.round((Date.now() - t0) / 100) / 10, timedOut };
+  return { job, wallS: Math.round((Date.now() - t0) / 100) / 10, timedOut, driverFailure };
 }
 
 export async function runAll(options: RunOptions): Promise<JobResult[]> {
@@ -266,10 +280,36 @@ export async function runAll(options: RunOptions): Promise<JobResult[]> {
   mkdirSync(join(options.outDir, "records"), { recursive: true });
   const startedAt = new Date().toISOString();
   const results: JobResult[] = [];
+  // Written after every job so a long run keeps what it has.
+  const writeResults = () => {
+    writeFileSync(join(options.outDir, "results.json"), JSON.stringify({ started_at: startedAt, pass: passRate(results), jobs: results }, null, 2) + "\n");
+    writeFileSync(join(options.outDir, "results.md"), renderMarkdown(results, startedAt));
+  };
   const ensured = new Map<string, string | null>();
+  let holdingQueue: string | null = null;
   for (const spec of specs) {
     const base = { job: spec.job, project: PROJECT_NAMES[spec.project], expected: spec.expected };
     let result: JobResult;
+    if (holdingQueue) {
+      // A job left waiting holds the server's one-job queue, so this one could never start.
+      log(`${spec.job}: not run (${holdingQueue} holds the queue)`);
+      result = {
+        ...base,
+        final_state: "not_run",
+        waiting_for: null,
+        timed_out: false,
+        wall_s: null,
+        model_calls: null,
+        model_calls_by_step: {},
+        branch: null,
+        job_id: null,
+        error: `not run: job ${holdingQueue} is waiting with no scripted answer and holds the server's queue`,
+        met_expectation: false,
+      };
+      results.push(result);
+      writeResults();
+      continue;
+    }
     try {
       if (!ensured.has(spec.project)) {
         try {
@@ -281,7 +321,7 @@ export async function runAll(options: RunOptions): Promise<JobResult[]> {
       }
       const projectError = ensured.get(spec.project);
       if (projectError) throw new Error(projectError);
-      const { job, wallS, timedOut } = await runJob(api, spec, opts, log);
+      const { job, wallS, timedOut, driverFailure } = await runJob(api, spec, opts, log);
       writeFileSync(join(options.outDir, "records", `${spec.job}.json`), JSON.stringify(job, null, 2) + "\n");
       result = {
         ...base,
@@ -293,9 +333,13 @@ export async function runAll(options: RunOptions): Promise<JobResult[]> {
         model_calls_by_step: modelCallsByStep(job),
         branch: job.worktree?.branch ?? null,
         job_id: job.id,
-        error: null,
-        met_expectation: job.state === spec.expected,
+        error: driverFailure,
+        met_expectation: driverFailure === null && job.state === spec.expected,
       };
+      if (driverFailure) {
+        log(`${spec.job}: FAILED ${driverFailure}`);
+        holdingQueue = spec.job;
+      }
     } catch (e) {
       log(`${spec.job}: FAILED ${(e as Error).message}`);
       result = {
@@ -314,9 +358,7 @@ export async function runAll(options: RunOptions): Promise<JobResult[]> {
     }
     log(`${spec.job}: ended ${result.final_state} in ${result.wall_s}s, ${result.model_calls} model calls, branch ${result.branch}`);
     results.push(result);
-    // Written after every job so a long run keeps what it has.
-    writeFileSync(join(options.outDir, "results.json"), JSON.stringify({ started_at: startedAt, pass: passRate(results), jobs: results }, null, 2) + "\n");
-    writeFileSync(join(options.outDir, "results.md"), renderMarkdown(results, startedAt));
+    writeResults();
   }
   return results;
 }

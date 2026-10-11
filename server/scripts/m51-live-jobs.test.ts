@@ -38,6 +38,15 @@ const server = createServer({
 });
 afterAll(() => server.stop(true));
 const baseUrl = `http://127.0.0.1:${server.port}`;
+// A second server on the same projects whose tasks get two turns per attempt, so a scripted "finish" ends an attempt at once.
+const tightServer = createServer({
+  ollama: fakeOllama,
+  port: 0,
+  projects: { configFile },
+  jobs: { jobsDir: join(base, "jobs-tight"), worktreesDir: join(base, "worktrees-tight"), taskLimits: { taskTurnCap: 2, taskWallMs: 600_000 } },
+});
+afterAll(() => tightServer.stop(true));
+const tightUrl = `http://127.0.0.1:${tightServer.port}`;
 
 const spec: JobSpec = {
   job: "t1-ts-shout",
@@ -108,6 +117,7 @@ describe("M51 live-jobs driver", () => {
     expect(specs.filter((s) => s.expected === "stuck").length).toBe(1);
     expect(new Set(specs.map((s) => s.project))).toEqual(new Set(["ts", "py"]));
     expect(specs.every((s) => s.request && s.expected_checks.length > 0)).toBe(true);
+    expect(specs.every((s) => Number.isInteger(s.task_question_choice))).toBe(true);
   });
 
   it("creates the project from the kit, drives a possible job to ready for sign-off and writes the results", async () => {
@@ -173,6 +183,63 @@ describe("M51 live-jobs driver", () => {
     expect(record.proposals[0].decision.note).toContain('"expected"');
     expect(record.proposals[1].decision.kind).toBe("approved");
     expect(lines.some((l) => l.includes("rejected the proposed scenarios"))).toBe(true);
+  }, 240000);
+
+  it("answers every task question with the spec's choice, not just the first", async () => {
+    const twoTasks = JSON.stringify({
+      tasks: [
+        { goal: "shout the greeting", files: ["src/greet.ts"], unit_test_command: "bun test", scenarios: ["Shout at Ann"] },
+        { goal: "shout it again", files: ["src/greet.ts"], unit_test_command: "bun test", scenarios: ["Shout at Ann"] },
+      ],
+    });
+    const brk = JSON.stringify({
+      action: "edit",
+      path: "src/greet.ts",
+      content: "export function greet(name: string, loud = false): string {\n  return loud ? `HELLO, ${name}!` : `Hello, ${name}!`;\n}\n",
+    });
+    const dir = join(base, "specs-two-questions");
+    mkdirSync(dir);
+    writeFileSync(join(dir, "t1.json"), JSON.stringify({ ...spec, task_question_choice: 0 }));
+    replies.push(questions, shout, steps, twoTasks);
+    // task 1: three failed attempts (two turns each), a skipped split, a fixed-options question, then it passes
+    replies.push(finish, finish, finish, finish, finish, finish, "{}", "{}", "{}", "{}", fix, finish);
+    // task 2 (the scenario already passes, so each failing attempt breaks it first): the same again
+    replies.push(brk, finish, brk, finish, brk, finish, "{}", "{}", "{}", "{}", fix, finish);
+    const outDir = join(base, "out-two-questions");
+    const lines: string[] = [];
+    const results = await runAll({ baseUrl: tightUrl, token: "t", jobsDir: dir, outDir, pollMs: 50, log: (l) => lines.push(l) });
+    expect(results[0]!.error).toBeNull();
+    expect(results[0]!.final_state).toBe("ready_for_sign_off");
+    const record = JSON.parse(readFileSync(join(outDir, "records", "t1-ts-shout.json"), "utf8"));
+    expect(record.events.filter((e: { kind: string }) => e.kind === "task_question_answered")).toHaveLength(2);
+    expect(lines.filter((l) => l.includes("task question answered with option 0"))).toHaveLength(2);
+  }, 240000);
+
+  it("a job waiting for a task question with no scripted answer is a driver failure at once, and the rest are not run", async () => {
+    const dir = join(base, "specs-no-choice");
+    mkdirSync(dir);
+    writeFileSync(join(dir, "a.json"), JSON.stringify({ ...spec, job: "a-no-choice" }));
+    writeFileSync(join(dir, "b.json"), JSON.stringify({ ...spec, job: "b-after", task_question_choice: 0 }));
+    // three failed attempts, a skipped split, a fixed-options question; the driver has no answer for it
+    replies.push(questions, shout, steps, plan, finish, finish, finish, finish, finish, finish, "{}", "{}", "{}", "{}");
+    const outDir = join(base, "out-no-choice");
+    const started = Date.now();
+    const results = await runAll({ baseUrl: tightUrl, token: "t", jobsDir: dir, outDir, pollMs: 50, jobLimitMs: 10 * 60 * 1000, log: () => {} });
+    expect(Date.now() - started).toBeLessThan(120_000);
+    expect(results).toHaveLength(2);
+    expect(results[0]!.error).toContain("driver failure");
+    expect(results[0]!.error).toContain("task question");
+    expect(results[0]!.error).toContain("no scripted answer");
+    expect(results[0]!.timed_out).toBe(false);
+    expect(results[0]!.waiting_for).toBe("task_question");
+    expect(results[0]!.met_expectation).toBe(false);
+    expect(results[1]!.final_state).toBe("not_run");
+    expect(results[1]!.error).toContain("a-no-choice");
+    expect(results[1]!.error).toContain("queue");
+    expect(results[1]!.job_id).toBeNull();
+    expect(results[1]!.met_expectation).toBe(false);
+    const json = JSON.parse(readFileSync(join(outDir, "results.json"), "utf8"));
+    expect(json.jobs).toHaveLength(2);
   }, 240000);
 
   it("records a failure for a job (here a refused token) and moves on without throwing", async () => {

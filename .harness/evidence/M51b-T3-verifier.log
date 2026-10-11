@@ -1,0 +1,56 @@
+commit: 1fcb13771ab30feedaa1cbc764e1ef1645b36016
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test scripts/m51-live-jobs.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+scripts/m51-live-jobs.test.ts:
+{"event":"job_model_call","step":"plan","think":true,"attempt":1,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","think":false,"attempt":1,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","think":false,"attempt":2,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","think":true,"attempt":1,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","think":false,"attempt":1,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","think":false,"attempt":2,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","think":true,"attempt":1,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","think":false,"attempt":1,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","think":false,"attempt":2,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","think":false,"attempt":1,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","think":false,"attempt":2,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","think":true,"attempt":1,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","think":true,"attempt":2,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","think":true,"attempt":1,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","think":true,"attempt":2,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","think":true,"attempt":1,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","think":true,"attempt":2,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","think":false,"attempt":1,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","think":false,"attempt":2,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","think":false,"attempt":1,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","think":false,"attempt":2,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","think":true,"attempt":1,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","think":true,"attempt":2,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","think":true,"attempt":1,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","think":true,"attempt":2,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","think":true,"attempt":1,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","think":true,"attempt":2,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","think":true,"attempt":1,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","think":false,"attempt":1,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","think":false,"attempt":2,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","think":false,"attempt":1,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","think":false,"attempt":2,"wall_ms":1,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","think":true,"attempt":1,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","think":true,"attempt":2,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","think":true,"attempt":1,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","think":true,"attempt":2,"wall_ms":0,"load_duration":1,"prompt_eval_count":2,"prompt_eval_duration":3,"eval_count":4,"eval_duration":5,"thinking_chars":3,"outcome":"ok"}
+
+ 9 pass
+ 0 fail
+ 54 expect() calls
+Ran 9 tests across 1 file. [41.72s]
+$ tsc --noEmit
+EXIT_STATUS=0
+
+=== RED CHECK (scratch copy only; repo untouched) ===
+driver: git show 1fcb137:server/scripts/m51-live-jobs.ts, test file: current working tree, specs: current working tree
+(fail) M51 live-jobs driver > answers every task question with the spec's choice, not just the first [240002.05ms]
+(fail) M51 live-jobs driver > a job waiting for a task question with no scripted answer is a driver failure at once, and the rest are not run [240001.45ms]
+ 7 pass
+ 2 fail
+RED_EXIT=1

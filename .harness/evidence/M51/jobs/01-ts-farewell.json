@@ -10,5 +10,6 @@
     "lint, typecheck, unit and scenarios all exit 0; at most 2 files touched (src/farewell.ts, src/farewell.test.ts)."
   ],
   "package_decision": "refuse",
+  "task_question_choice": 0,
   "expected": "ready_for_sign_off"
 }
