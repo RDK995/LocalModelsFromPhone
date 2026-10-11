@@ -21679,7 +21679,9 @@
           "text": "Before any restart the owner is asked and agrees to com.harness.server being restarted onto the code at or after M50's last commit (answer recorded verbatim); a read-only readiness check then shows the server running that code with the job model and `num_ctx` of M35's Decisions configured and the pinned Ollama version installed.",
           "status": "PENDING",
           "evidence": [
-            ".harness/milestones.md M51 Evidence: owner decision 2026-10-10 to create job-model.json"
+            ".harness/milestones.md M51 Evidence: owner decision 2026-10-10 to create job-model.json",
+            ".harness/evidence/M51/readiness.log",
+            ".harness/evidence/M51-T1b-verifier.log"
           ]
         },
         {
@@ -21743,10 +21745,36 @@
               "detail": "stopped before restarting, as the packet requires: ~/.phone-models/job-model.json does not exist, so a restarted server would refuse every job (409 job_model_config). Restart count 0. Readiness script written (server/scripts/m51-readiness.sh, uncommitted, not yet verified); pre-restart run exit 1 with FAIL started-after-head (expected) and FAIL job-model-config."
             }
           ],
-          "status": "BLOCKED",
+          "status": "SUPERSEDED",
           "commit": null,
           "evidence": [
             ".harness/evidence/M51/pre-restart-readiness.log"
+          ],
+          "detail": "blocker resolved by owner decision 2026-10-10; resumed as M51-T1b"
+        },
+        {
+          "id": "M51-T1b",
+          "title": "create owner-approved job model config, one restart, readiness check",
+          "packet": ".harness/tasks/M51-T1b.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "M51-T1 resumed after the owner resolved its blocker; not a capability failure, so it stays at Mid"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "detail": "config created (47 bytes, exact FR62(b) values); one restart 2026-10-11 16:08:31 BST, pid 41137 -> 15373; readiness exit 0 all OK. Verifier re-ran readiness: exit 0, all 8 checks OK; flagged readiness.exit empty (worker used ${PIPESTATUS[0]} under zsh) and that 'exactly one restart' cannot be proven from launchd's runs counter. Orchestrator judgement: accepted - exit status is carried by the verifier's own run (M51-T1b-verifier.log), the empty readiness.exit was removed rather than hand-filled; restart count judged one: old pid 41137 (started 2026-10-10 18:32:25) was still running immediately before the restart per the worker, and the current process start (16:08:31) equals the stated restart time, so no later restart occurred."
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": null,
+          "evidence": [
+            ".harness/evidence/M51/readiness.log",
+            ".harness/evidence/M51-T1b-verifier.log"
           ]
         },
         {
