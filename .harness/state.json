@@ -21799,6 +21799,34 @@
           "evidence": [
             ".harness/evidence/M51-T2-verifier.log"
           ]
+        },
+        {
+          "id": "M51-T3",
+          "title": "live run of the six jobs with the driver",
+          "packet": ".harness/tasks/M51-T3.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "long live run of an already-verified driver; no code"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "VOID",
+              "detail": "packet defect (orchestrator): pre-check required readiness exit 0, but a .harness-only commit after the restart made started-after-head fail; worker correctly stopped, no jobs ran. Packet corrected (step 1 accepts only that FAIL when git diff a06662b HEAD is .harness-only)."
+            },
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "IN_FLIGHT",
+              "detail": "re-dispatched with corrected packet 2026-10-11; driver running in the worker's background; outcome not yet collected"
+            }
+          ],
+          "status": "IN_FLIGHT",
+          "commit": null,
+          "evidence": []
         }
       ],
       "reviews": [],
