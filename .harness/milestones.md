@@ -1006,6 +1006,84 @@ b85084d49553367dcbc1d40905c56c0eee9dc29c on m51b-owner-catches-stalls
 - Ordering: Inserted before M51's rerun on 2026-10-11 by the owner's decision C on M51's escalation ("Fix first, test again later"). Not a split of M51: M51's four criteria are unchanged and M51 stays IN_PROGRESS; it resumes with the repeat of the whole six-job run (fresh owner OK for the restart and the run) after M51a and M51b are DONE. The fixes are proven with the scripted fake Ollama; whether they are enough for the live job model is shown only by that rerun.
 - Planning note: Shape/size check 2026-10-11 (inserted by the M51 implementation phase): 3 criteria; real entry points the server API (fake Ollama) and the driver and branch-check scripts; no named operational-complexity signal.
 
+## M51c — A Python job's step definitions can pass the red gate before the code they test exists, and the model is told how
+
+Status: TODO
+
+### Outcome
+
+Fixes the rerun's red-gate failures of jobs 04-py-farewell and 06-py-greet-default (records under .harness/evidence/M51/rerun/records/): all six attempts failed `uv run pyright` (strict, kits/python/pyproject.toml:27-31) with errors that come from the code not existing yet - 04 `Import "kit.farewell" could not be resolved (reportMissingImports)`, 06 `Argument missing for parameter "name" (reportCallIssue)` against greet's current signature - plus 06's strict `Import "then" is not accessed (reportUnusedImport)`. FR67 says a compile-time error does not count as red, so the gate stays as it is and the request changes: the model is told the code under test does not exist yet and shown a way to reach it that typechecks and fails on a Then assertion. Inserted before M51's third run by the owner's decision of 2026-10-12; not a split of M51, no named operational-complexity signal (one subsystem, server/src/jobs; about 2-3 production files; about 3 worker tasks; no live proof).
+
+Owns: none owned. Traces to: AC46.
+
+### Architecture
+
+C4; new job/project component pending owner agreement (see M51 Follow-ups)
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M51c-AC1**: Through the server API with a scripted fake Ollama, for both the TypeScript and the Python kit, the step-definition request tells the model that the code the new steps exercise does not exist yet (or does not yet have the new behaviour), that the kit's typecheck is strict (for Python: pyright strict, so no unused imports), and shows how a step definition reaches not-yet-written code so that the typecheck passes and the scenario fails on a Then assertion rather than at import or in a Given/When step; a test asserts this on the captured request.
+- [ ] **M51c-AC2**: Through the API with a scripted fake Ollama on a project created from the Python kit, using the kit's real `uv run pyright` and behave, a step-definition answer for a new `farewell` function that reaches `kit.farewell` the way the request shows passes the red gate (typecheck clean, every scenario fails on a Then assertion) and the job goes on to planning.
+- [ ] **M51c-AC3**: In the same setting, a step-definition answer with a top-level `from kit.farewell import farewell` (the rerun's job 04 shape) still fails the red gate as compile_error, and the next step-definition request carries the pyright error text back to the model; `cd server && bun test && bun run typecheck` exits 0.
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Ordering: Inserted before M51's third run on 2026-10-12 by the owner's decision on M51's rerun escalation ("Another round of fixes"). Not a split of M51: M51's four criteria are unchanged and M51 stays IN_PROGRESS; it resumes after M51c and M51d are DONE, and only with a fresh owner OK for one com.harness.server restart and for a third six-job run. The rerun's six stuck jobs stay on the server as a record (owner: "Leave them"). The fixes are proven with the scripted fake Ollama and the kits' real toolchains; whether they are enough for the live job model is shown only by a third run.
+- Planning note: Shape/size check 2026-10-12 (inserted by the M51 implementation phase): 3 criteria; real entry point the server API with the fake Ollama and the Python kit's real toolchain; no named operational-complexity signal. FR67 (requirements.md:603-612) keeps compile-time errors out of red, so accepting the 04/06 typecheck errors as red was rejected as contradicting FR67; the fix is in the request. How a step reaches unwritten code (for example a run-time lookup inside the Then step) is a design choice for the worker packet, routed Top (NO_TEST_ORACLE/AMBIGUOUS) at pickup.
+
+## M51d — A step-definition reply that redefines library steps keeps its new steps, and a scenario-proposal stop is recorded in full
+
+Status: TODO
+
+### Outcome
+
+Fixes the rerun's remaining pre-gate stalls: 03-ts-greet-hi-impossible lost all three step-definition attempts to the M51a library check ("The step \"I greet them\" is already defined in features/steps/greet.steps.ts") and never reached the red gate, and 02-ts-greet-title lost its first attempt the same way; 05-py-greet-shout ended stuck with `stuck: null` after "The model gave no usable scenario proposal in 3 attempts" (jobs.ts:1822-1830 sets state but not job.stuck); 02's approved scenarios used a file path ("src/greet.ts") as the expected greeting, which the driver's placeholder check did not catch. Supersedes M51a-AC3's reject-the-whole-reply behaviour for replies that also define new steps (a reply with nothing but redefinitions is still rejected with M51a's explanation). Inserted before M51's third run by the owner's decision of 2026-10-12; not a split of M51, no named operational-complexity signal (server/src/jobs plus the M51 driver script; about 3-4 production files; about 3-4 worker tasks; no live proof).
+
+Owns: none owned. Traces to: AC46, AC49.
+
+### Architecture
+
+C4; new job/project component pending owner agreement (see M51 Follow-ups)
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M51d-AC1**: Through the server API with a scripted fake Ollama, for both kits, a step-definition answer that defines one new step and also redefines a step already in the project's step library (the rerun's job 03 shape, redefining "I greet them") has the redefinition removed by the server before the red gate, the remaining new definition goes through the red gate, the job reaches planning, and the job's events name each removed step; an answer that defines nothing but library steps is still rejected with M51a's explanation.
+- [ ] **M51d-AC2**: When the scenario proposal gives up after its 3 attempts, GET /v1/jobs/{id} shows `stuck` filled in (reason, failing check, trimmed last model reply or rejection note, and one line per attempt in what was tried) as the red-gate and task stuck paths do.
+- [ ] **M51d-AC3**: `server/scripts/m51-live-jobs.ts`, run against a stub API in `bun test scripts/m51-live-jobs.test.ts`, also rejects with a note a proposal whose quoted expected value is a file path such as "src/greet.ts", and still approves the real proposals of all six job specs under `.harness/evidence/M51/jobs/`; `cd server && bun test && bun run typecheck` exits 0.
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Ordering: Inserted before M51's third run on 2026-10-12 by the owner's decision on M51's rerun escalation ("Another round of fixes"). Not a split of M51: M51's four criteria are unchanged and M51 stays IN_PROGRESS; it resumes after M51c and M51d are DONE, and only with a fresh owner OK for one com.harness.server restart and for a third six-job run. The rerun's six stuck jobs stay on the server as a record (owner: "Leave them"). The fixes are proven with the scripted fake Ollama and the kits' real toolchains; whether they are enough for the live job model is shown only by a third run.
+- Planning note: Shape/size check 2026-10-12 (inserted by the M51 implementation phase): 3 criteria; real entry points the server API with the fake Ollama and the driver script against a stub API; no named operational-complexity signal.
+
 ## M51 — Six prepared jobs run end to end on the Mac with the chosen job model
 
 Status: IN_PROGRESS
@@ -1170,6 +1248,8 @@ Close M51 short of DONE on the owner's word, recording that the chosen local job
 - M51 rerun: record 05-py-greet-shout has stuck: null although its events say stuck (same as first-run 01-03).
 - M51 rerun: Python step definitions failed the typecheck on imports in 04 and 06 (red gate compile_error); 03 redefined a library step; 05 kept giving placeholder values.
 - M51 rerun: the six rerun jobs are left stuck on the server and in the fixture projects (throwing them away was not consented).
+- Planning note: 2026-10-12 (implementation phase after the owner's "Another round of fixes"): the fixes are new implementation with several independently demonstrable outcomes, so they are not done inside M51 (proof only). Planned as M51c (Python step definitions that typecheck before the code exists) and M51d (library-step redefinitions removed rather than rejected; scenario-proposal stuck recorded; driver catches file-path values), ordered before M51; current_milestone set to M51c. Not planned: job 01's task hitting its 5-attempt cap on the scenarios check and 05's three invalid proposals after rejection - no defect found in the records (the model's replies, not the server), see Follow-ups. M51 resumes after M51d is DONE only with a fresh owner OK for one restart and a third run.
+- M51 rerun, not planned as a fix: job 01's task 1 failed the scenarios check on all 5 attempts (AssertionError on the Then step; one task question answered "Retry the task") and 05's model gave 3 invalid scenario proposals after two placeholder rejections - model capability on these jobs, not a server defect found in the records; revisit with FR62(b) (the job model choice) if a third run fails the same way.
 
 ## M52 — Ken Code jobs proven live on the owner's iPhone in Expo Go
 
