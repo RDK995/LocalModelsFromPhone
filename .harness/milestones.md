@@ -1008,7 +1008,7 @@ b85084d49553367dcbc1d40905c56c0eee9dc29c on m51b-owner-catches-stalls
 
 ## M51 — Six prepared jobs run end to end on the Mac with the chosen job model
 
-Status: BLOCKED
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1126,7 +1126,9 @@ Create `~/.phone-models/job-model.json` with `{"model": "qwen3.6:35b-a3b", "num_
 - T10a (Cheap, attempt 1, PASS, verified; `.harness/evidence/M51-T10a-verifier.log`): unchanged `server/scripts/m51-branch-checks.sh` over `rerun/results.json` -> `rerun/branch-checks.log`, exit 0: no FROZEN-CHANGE on any rerun branch; 01's only commit 5a279b3 is the lock commit (subject, sha and both blob sha256 match its record, checked by the verifier); 02, 03, 04, 06 have 0 commits; 05 no branch; no ready job, so no checks to re-run; project trees identical. Replaces M51-T10 (packet written, not dispatched: no ready job in either run, and the first run's 04 was already scanned at 0dd6383 in `branch-checks.log`).
 - Criteria after the rerun: AC1 evidenced (rerun/readiness.log, consent verbatim above). AC2 evidenced by the rerun: all six jobs ran through the server API to a terminal state, pass rate, wall time and model calls recorded. AC3 FAIL: 0/5 in both runs (needs 3); the impossible job ended stuck with its branch kept (0 commits). AC4: no frozen/protected change on any branch of either run. M51 BLOCKED - see Escalation below; the owner's consent covered exactly one rerun, so nothing is repeated.
 
-#### Escalation (open, 2026-10-11 - the one consented rerun failed AC3)
+- Owner decision resolving the rerun escalation (2026-10-12, asked by the implement skill session). Question 1 (verbatim): "The second test run is finished, and it went no better than the first. None of the six jobs got to the point where you could sign off; we needed at least three. One job got furthest: it passed the first check, then failed the main check five times. The other five stopped right at the start, because the AI kept writing broken test code or placeholder examples. Nothing protected was touched, and the one restart you allowed is used up. The six failed jobs are still sitting on the server. The phone test that comes next was meant to wait until this one passed. What do you want to do?" Options: "Accept and move on (Recommended)"; "Another round of fixes" - "More building work, then another restart and another 1-3 hour run, each needing your OK. No promise it gets to 3 of 5."; "Lower the bar"; "Stop here for now". Answer (verbatim): "Another round of fixes". Question 2 (verbatim): "The six failed jobs from this run are still on the server. They don't block anything new. Should I clear them?" Options: "Leave them (Recommended)" - "Nothing is deleted. They stay as a record you can look at on your phone, and can be cleared any time later."; "Clear them". Answer (verbatim): "Leave them (Recommended)". Covers: planning and building another round of fixes for the rerun's failures (scenarios-check attempt cap on 01; red-gate failures of 02, 04, 06 - Python step-definition imports under the typecheck, wrong file / file named twice; 03 redefining a library step; 05 placeholder scenario values despite M51b; stuck: null in 05's record), ordered before M51 as M51a/M51b were. Does NOT cover: any com.harness.server restart or a third run (each needs a fresh owner OK); throwing away or changing the six rerun jobs, which stay on the server as a record (they are stuck and do not hold the queue, jobQueue.ts:20-22 per T8 verifier) - a later run would need the owner's word if they ever must be cleared. Escalation resolved; status back to IN_PROGRESS.
+
+#### Escalation (resolved 2026-10-12 by the owner decision above - the one consented rerun failed AC3)
 
 Problem:
 The one owner-consented rerun after the M51a/M51b fixes ended with 0 of 5 possible jobs at ready_for_sign_off; M51-AC3 needs at least 3. The consent covered exactly one rerun, so the result is recorded, not repeated.
