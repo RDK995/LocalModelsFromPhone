@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M51e",
+  "current_milestone": "M51f",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -22619,10 +22619,10 @@
       "architecture": "C16 (jobs and projects, D-M36-1)",
       "requirements": [],
       "traces": "AC46, AC47, AC49",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "7a38358af9fdd070525333032d06d9f2cc56ef3a on m51f-plan-sent-back-with-reason",
       "as_built": null,
       "criteria": [
         {

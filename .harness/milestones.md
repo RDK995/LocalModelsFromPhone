@@ -979,54 +979,7 @@ Fixes the rerun's remaining pre-gate stalls: 03-ts-greet-hi-impossible lost all 
 
 Owns: none owned. Traces to: AC46, AC49.
 
-### Architecture
-
-C4; new job/project component pending owner agreement (see M51 Follow-ups)
-
-### As-Built
-
-.harness/as-built/M51d.md - RECORDED - 9/9 files attributed; components C16, NEW-live-job-driver (C4 context only); 5 edges; 3 claim mismatches (C4 claimed but no C4 production file changed; 'new job/project component' claimed but observed code is C16 per D-M36-1, absent from architecture ## Components; NEW-live-job-driver server/scripts/m51-live-jobs.ts observed but not claimed)
-
-### Acceptance Criteria
-
-- [x] **M51d-AC1**: Through the server API with a scripted fake Ollama, for both kits, a step-definition answer that defines one new step and also redefines a step already in the project's step library (the rerun's job 03 shape, redefining "I greet them") has the redefinition removed by the server before the red gate, the remaining new definition goes through the red gate, the job reaches planning, and the job's events name each removed step; an answer that defines nothing but library steps is still rejected with M51a's explanation.
-- [x] **M51d-AC2**: When the scenario proposal gives up after its 3 attempts, GET /v1/jobs/{id} shows `stuck` filled in (reason, failing check, trimmed last model reply or rejection note, and one line per attempt in what was tried) as the red-gate and task stuck paths do.
-- [x] **M51d-AC3**: `server/scripts/m51-live-jobs.ts`, run against a stub API in `bun test scripts/m51-live-jobs.test.ts`, also rejects with a note a proposal whose quoted expected value is a file path such as "src/greet.ts", and still approves the real proposals of all six job specs under `.harness/evidence/M51/jobs/`; `cd server && bun test && bun run typecheck` exits 0.
-
-### Baseline
-
-d7c3a0a7e0f14f84e23107c7fa24915224014349 on m51d-library-redefinitions-proposal-stuck
-
-### Evidence
-
-Tasks:
-- T1 — Strip library redefinitions from mixed step-definition replies: Mid (sonnet, ORDINARY_IMPLEMENTATION), Mid attempt 3 PASS (verified), commit d1832c2
-- T2 — Scenario-proposal give-up fills job.stuck: Cheap (haiku, BOUNDED_LOW_RISK), Cheap attempt 1 PASS (verified), commit d9ca831
-- T3 — Driver flags file-path quoted values: Cheap (haiku, BOUNDED_LOW_RISK), Cheap attempt 1 PASS (verified), commit 3032d9a
-
-- M51d-AC1: T1 (d1832c2): server/src/jobs/stepDefinitions.ts removeLibraryRedefinitions + validateStepFiles {files, removed}; jobs.ts emits step_definitions_redefinitions_removed per removed step. Tests: jobsRedGate.test.ts and jobsRedGatePython.test.ts 'M51d-AC1: a redefinition of a kit step is removed from a reply that also defines a new step; the red gate passes on attempt 1' (TS and Python); M51a-AC3 tests now use a library-only reply and keep every original assertion (rejection with M51a's explanation); stepDefinitions.test.ts removeLibraryRedefinitions (M51d) x4, validateStepFiles redefinitions (M51d) x2. Verifier: bun test src/http/jobsRedGate.test.ts src/http/jobsRedGatePython.test.ts src/jobs/ && bun run typecheck exit 0, 240 pass 0 fail; .harness/evidence/M51d-T1-verifier.log
-- M51d-AC2: T2 (d9ca831): proposeScenarios sets job.stuck {reason 'The model gave no usable scenario proposal in 3 attempts.', failing_check 'scenario_proposal' (new StuckView literal, jobStore.ts), output last reply/error sliced to 4000, steps_tried one line per attempt}. Test: jobsProposals.test.ts 'M51d-AC2: the give-up after 3 unusable proposals fills in stuck ...' via GET /v1/jobs/{id}. Verifier: bun test src/http/jobsProposals.test.ts && bun run typecheck exit 0, 11 pass; .harness/evidence/M51d-T2-verifier.log. 4000-char trim not covered by a test.
-- M51d-AC3: T3 (3032d9a): server/scripts/m51-live-jobs.ts isFilePath + placeholderValues flags quoted file paths. Tests in scripts/m51-live-jobs.test.ts: 'placeholderValues flags quoted file paths, not greetings'; stub-API 'rejects a proposal whose quoted expected value is a file path, with a note, then approves the real one'; 'the six prepared job specs yield no placeholder values from their expected values' (proxy built from each spec's expected_checks; specs hold no proposal text). Verifier: bun test scripts/m51-live-jobs.test.ts && bun run typecheck exit 0, 12 pass; full bun test 1019 pass 0 fail (exit not captured); recorded clean proposals under .harness/evidence/M51/records and rerun/records yield no new flags, rerun/02 ('src/greet.ts') is now flagged as intended; .harness/evidence/M51d-T3-verifier.log
-
-### Validation
-
-Milestone validation for the reviewer: `cd server && bun test && bun run typecheck` (also focused: `bun test src/http/jobsRedGate.test.ts src/http/jobsRedGatePython.test.ts src/jobs/ src/http/jobsProposals.test.ts scripts/m51-live-jobs.test.ts`). Baseline full suite at d7c3a0a: 1007 pass 0 fail, exit 0; typecheck exit 0. Reviewer note: AC3 'still approves the real proposals of all six job specs' is evidenced by a proxy over the specs' expected values plus the verifier's check of recorded clean proposals; no test drives the six specs through the stub approval path.
-
-### Review
-
-Cycle 1: PASS - implementation diff d7c3a0a..cb8758b; review tier Mid (sonnet, IMPLEMENTATION_DIFF_HIGHEST_MID_TASK_SONNET - T1 Mid, T2/T3 Cheap); M51d-AC1..AC3 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; validation `cd server && bun test && bun run typecheck` re-run by the reviewer: 1019 pass, 0 fail, typecheck clean (.harness/evidence/M51d-review.log). Reviewer notes (not findings): AC2's 4000-char trim has no test; AC3's six-spec approval is shown by a proxy test built from each spec's expected values, judged acceptable.
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Ordering: Inserted before M51's third run on 2026-10-12 by the owner's decision on M51's rerun escalation ("Another round of fixes"). Not a split of M51: M51's four criteria are unchanged and M51 stays IN_PROGRESS; it resumes after M51c and M51d are DONE, and only with a fresh owner OK for one com.harness.server restart and for a third six-job run. The rerun's six stuck jobs stay on the server as a record (owner: "Leave them"). The fixes are proven with the scripted fake Ollama and the kits' real toolchains; whether they are enough for the live job model is shown only by a third run.
-- Planning note: Shape/size check 2026-10-12 (inserted by the M51 implementation phase): 3 criteria; real entry points the server API with the fake Ollama and the driver script against a stub API; no named operational-complexity signal.
-- Follow-up (M51d implementation): Python removal drops only unused framework-name imports (given/when/then); another import used only by a removed body (pyright strict reportUnusedImport) would still fail the red gate on that attempt. TS kit has no noUnusedLocals.
-- Follow-up (M51d implementation): mobile/src/ui/jobsScreen.ts CHECK_LABELS (lines 44-50) has no label for 'scenario_proposal' (nor 'red_gate'); the phone shows the raw word.
-- Follow-up (M51d implementation): M51 driver: placeholderValues reads only double-quoted values; single-quoted values in plain_text (e.g. records/02 'Hello, Dr Ada!') are never checked. Its rejection note still says 'placeholders' when the flagged value is a file path.
-- Follow-up (M51d implementation): Flaky/failing outside scope: server/src/http/deepResearchUnreadable.test.ts AC1 failed in the T2 verifier's runs including on a clean d1832c2 copy, yet the baseline and T3 full-suite runs passed; jobsAllowList.test.ts M44a-AC1 exited 143 under full-suite load and passed isolated.
+Detail: `.harness/archive/M51d.md`
 
 ## M51e — Python jobs tell set-up, action and check steps apart: a library step used as another kind is a new step, and the job's matching definition for it is kept and passes the red gate
 
@@ -1088,7 +1041,7 @@ Cycle 1: PASS - implementation diff 392c5b7..23737d3; review tier Mid (sonnet, I
 
 ## M51f — A plan that checks nothing new is sent back, and every rejected plan or step-definition answer is retried with the reason and the model's earlier answer
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1109,6 +1062,8 @@ C16 (jobs and projects, D-M36-1)
 - [ ] **M51f-AC3**: A step-definition retry after a rejected reply or a failed red gate sends the model's earlier reply as an assistant message followed by the reason, as seen by the fake Ollama; `cd server && bun test && bun run typecheck` exits 0.
 
 ### Baseline
+
+7a38358af9fdd070525333032d06d9f2cc56ef3a on m51f-plan-sent-back-with-reason
 
 ### Evidence
 
