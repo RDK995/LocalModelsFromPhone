@@ -22875,6 +22875,31 @@
             ".harness/evidence/M51/rerun/branch-checks.exit",
             ".harness/evidence/M51-T10a-verifier.log"
           ]
+        },
+        {
+          "id": "M51-T11",
+          "title": "archive M51c's detail out of milestones.md",
+          "packet": ".harness/tasks/M51-T11.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "mechanical move of one settled milestone's detail, content unchanged"
+          },
+          "attempts": [
+            {
+              "n": 1,
+              "tier": "Cheap",
+              "result": "PASS",
+              "detail": "archive cmp-identical to HEAD lines 960-1020; 1287 -> 1238 lines; check-state exit 0"
+            }
+          ],
+          "status": "ACCEPTED",
+          "evidence": [
+            ".harness/archive/M51c.md",
+            ".harness/evidence/M51-T11-worker.log",
+            ".harness/evidence/M51-T11-verifier.log"
+          ]
         }
       ],
       "reviews": [],
