@@ -1008,7 +1008,7 @@ b85084d49553367dcbc1d40905c56c0eee9dc29c on m51b-owner-catches-stalls
 
 ## M51c — A Python job's step definitions can pass the red gate before the code they test exists, and the model is told how
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1022,11 +1022,13 @@ C4; new job/project component pending owner agreement (see M51 Follow-ups)
 
 ### As-Built
 
+.harness/as-built/M51c.md - RECORDED - 3/3 files attributed; components C16, C4 (context, test-file location only); 3 edges; 2 claim mismatches (C4 claimed but only two C4-directory test files changed; 'new job/project component' claimed but the observed component is pre-existing C16 server/src/jobs/, absent from architecture ## Components)
+
 ### Acceptance Criteria
 
-- [ ] **M51c-AC1**: Through the server API with a scripted fake Ollama, for both the TypeScript and the Python kit, the step-definition request tells the model that the code the new steps exercise does not exist yet (or does not yet have the new behaviour), that the kit's typecheck is strict (for Python: pyright strict, so no unused imports), and shows how a step definition reaches not-yet-written code so that the typecheck passes and the scenario fails on a Then assertion rather than at import or in a Given/When step; a test asserts this on the captured request.
-- [ ] **M51c-AC2**: Through the API with a scripted fake Ollama on a project created from the Python kit, using the kit's real `uv run pyright` and behave, a step-definition answer for a new `farewell` function that reaches `kit.farewell` the way the request shows passes the red gate (typecheck clean, every scenario fails on a Then assertion) and the job goes on to planning.
-- [ ] **M51c-AC3**: In the same setting, a step-definition answer with a top-level `from kit.farewell import farewell` (the rerun's job 04 shape) still fails the red gate as compile_error, and the next step-definition request carries the pyright error text back to the model; `cd server && bun test && bun run typecheck` exits 0.
+- [x] **M51c-AC1**: Through the server API with a scripted fake Ollama, for both the TypeScript and the Python kit, the step-definition request tells the model that the code the new steps exercise does not exist yet (or does not yet have the new behaviour), that the kit's typecheck is strict (for Python: pyright strict, so no unused imports), and shows how a step definition reaches not-yet-written code so that the typecheck passes and the scenario fails on a Then assertion rather than at import or in a Given/When step; a test asserts this on the captured request.
+- [x] **M51c-AC2**: Through the API with a scripted fake Ollama on a project created from the Python kit, using the kit's real `uv run pyright` and behave, a step-definition answer for a new `farewell` function that reaches `kit.farewell` the way the request shows passes the red gate (typecheck clean, every scenario fails on a Then assertion) and the job goes on to planning.
+- [x] **M51c-AC3**: In the same setting, a step-definition answer with a top-level `from kit.farewell import farewell` (the rerun's job 04 shape) still fails the red gate as compile_error, and the next step-definition request carries the pyright error text back to the model; `cd server && bun test && bun run typecheck` exits 0.
 
 ### Baseline
 
@@ -1052,6 +1054,7 @@ Corrections (each verifier-confirmed, committed):
 Cycle-1 validation: `cd server && bun test && bun run typecheck` exit 0 at 38469fc content - 1007 pass, 0 fail, typecheck 0 (.harness/evidence/M51c-C1-verifier2.log)
 Correction diff: git diff 80abb3b4f0e1c7fd0129a283cfc24f5e11435b15 HEAD
 Files changed by corrections: server/src/jobs/stepDefinitions.ts, server/src/http/jobsRedGatePython.test.ts, server/src/http/jobsRedGate.test.ts (plus .harness records). Files outside the finding: none - all three are named in F1 (stepDefinitions.ts; jobsRedGatePython.test.ts; jobsRedGate.test.ts "if the shared wording changes", which it did). The shared system-message and pattern wording also changes the TypeScript request (F1 allowed it); no test asserts the new Pattern heading text or the TypeScript system sentence directly (verifier coverage note; source grep only).
+Cycle 2: PASS - correction diff 80abb3b..b8862f6; review tier Mid (sonnet, CORRECTION_DIFF_HIGHEST_CHEAP_TASK_SONNET_FLOOR - M51c-C1 was Cheap); M51c-AC1..AC3 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; F1 resolved; validation `cd server && bun test && bun run typecheck` re-run by the reviewer: exit 0, 1007 pass, 0 fail across 91 files (.harness/evidence/M51c-review.log).
 
 ### Review Cycles
 
