@@ -22317,16 +22317,19 @@
       "architecture": "C4; new job/project component pending owner agreement (see M51 Follow-ups)",
       "requirements": [],
       "traces": "AC46, AC49",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "d7c3a0a7e0f14f84e23107c7fa24915224014349 on m51d-library-redefinitions-proposal-stuck",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M51d.md",
+        "result": "RECORDED - 9/9 files attributed; components C16, NEW-live-job-driver (C4 context only); 5 edges; 3 claim mismatches (C4 claimed but no C4 production file changed; 'new job/project component' claimed but observed code is C16 per D-M36-1, absent from architecture ## Components; NEW-live-job-driver server/scripts/m51-live-jobs.ts observed but not claimed)"
+      },
       "criteria": [
         {
           "id": "M51d-AC1",
           "text": "Through the server API with a scripted fake Ollama, for both kits, a step-definition answer that defines one new step and also redefines a step already in the project's step library (the rerun's job 03 shape, redefining \"I greet them\") has the redefinition removed by the server before the red gate, the remaining new definition goes through the red gate, the job reaches planning, and the job's events name each removed step; an answer that defines nothing but library steps is still rejected with M51a's explanation.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "T1 (d1832c2): server/src/jobs/stepDefinitions.ts removeLibraryRedefinitions + validateStepFiles {files, removed}; jobs.ts emits step_definitions_redefinitions_removed per removed step. Tests: jobsRedGate.test.ts and jobsRedGatePython.test.ts 'M51d-AC1: a redefinition of a kit step is removed from a reply that also defines a new step; the red gate passes on attempt 1' (TS and Python); M51a-AC3 tests now use a library-only reply and keep every original assertion (rejection with M51a's explanation); stepDefinitions.test.ts removeLibraryRedefinitions (M51d) x4, validateStepFiles redefinitions (M51d) x2. Verifier: bun test src/http/jobsRedGate.test.ts src/http/jobsRedGatePython.test.ts src/jobs/ && bun run typecheck exit 0, 240 pass 0 fail; .harness/evidence/M51d-T1-verifier.log"
           ]
@@ -22334,7 +22337,7 @@
         {
           "id": "M51d-AC2",
           "text": "When the scenario proposal gives up after its 3 attempts, GET /v1/jobs/{id} shows `stuck` filled in (reason, failing check, trimmed last model reply or rejection note, and one line per attempt in what was tried) as the red-gate and task stuck paths do.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "T2 (d9ca831): proposeScenarios sets job.stuck {reason 'The model gave no usable scenario proposal in 3 attempts.', failing_check 'scenario_proposal' (new StuckView literal, jobStore.ts), output last reply/error sliced to 4000, steps_tried one line per attempt}. Test: jobsProposals.test.ts 'M51d-AC2: the give-up after 3 unusable proposals fills in stuck ...' via GET /v1/jobs/{id}. Verifier: bun test src/http/jobsProposals.test.ts && bun run typecheck exit 0, 11 pass; .harness/evidence/M51d-T2-verifier.log. 4000-char trim not covered by a test."
           ]
@@ -22342,7 +22345,7 @@
         {
           "id": "M51d-AC3",
           "text": "`server/scripts/m51-live-jobs.ts`, run against a stub API in `bun test scripts/m51-live-jobs.test.ts`, also rejects with a note a proposal whose quoted expected value is a file path such as \"src/greet.ts\", and still approves the real proposals of all six job specs under `.harness/evidence/M51/jobs/`; `cd server && bun test && bun run typecheck` exits 0.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "T3 (3032d9a): server/scripts/m51-live-jobs.ts isFilePath + placeholderValues flags quoted file paths. Tests in scripts/m51-live-jobs.test.ts: 'placeholderValues flags quoted file paths, not greetings'; stub-API 'rejects a proposal whose quoted expected value is a file path, with a note, then approves the real one'; 'the six prepared job specs yield no placeholder values from their expected values' (proxy built from each spec's expected_checks; specs hold no proposal text). Verifier: bun test scripts/m51-live-jobs.test.ts && bun run typecheck exit 0, 12 pass; full bun test 1019 pass 0 fail (exit not captured); recorded clean proposals under .harness/evidence/M51/records and rerun/records yield no new flags, rerun/02 ('src/greet.ts') is now flagged as intended; .harness/evidence/M51d-T3-verifier.log"
           ]
@@ -22431,7 +22434,28 @@
           ]
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "IMPLEMENTATION_DIFF_HIGHEST_MID_TASK_SONNET",
+          "diff_range": "d7c3a0a7e0f14f84e23107c7fa24915224014349..cb8758b",
+          "artifact": null,
+          "review_log": ".harness/evidence/M51d-review.log",
+          "per_criterion": {
+            "M51d-AC1": "PASS",
+            "M51d-AC2": "PASS",
+            "M51d-AC3": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 0
+          }
+        }
+      ],
       "findings": [],
       "validation": [
         {

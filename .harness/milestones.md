@@ -1020,7 +1020,7 @@ Cycle 2: PASS - correction diff 80abb3b..b8862f6; review tier Mid (sonnet, CORRE
 
 ## M51d — A step-definition reply that redefines library steps keeps its new steps, and a scenario-proposal stop is recorded in full
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1034,11 +1034,13 @@ C4; new job/project component pending owner agreement (see M51 Follow-ups)
 
 ### As-Built
 
+.harness/as-built/M51d.md - RECORDED - 9/9 files attributed; components C16, NEW-live-job-driver (C4 context only); 5 edges; 3 claim mismatches (C4 claimed but no C4 production file changed; 'new job/project component' claimed but observed code is C16 per D-M36-1, absent from architecture ## Components; NEW-live-job-driver server/scripts/m51-live-jobs.ts observed but not claimed)
+
 ### Acceptance Criteria
 
-- [ ] **M51d-AC1**: Through the server API with a scripted fake Ollama, for both kits, a step-definition answer that defines one new step and also redefines a step already in the project's step library (the rerun's job 03 shape, redefining "I greet them") has the redefinition removed by the server before the red gate, the remaining new definition goes through the red gate, the job reaches planning, and the job's events name each removed step; an answer that defines nothing but library steps is still rejected with M51a's explanation.
-- [ ] **M51d-AC2**: When the scenario proposal gives up after its 3 attempts, GET /v1/jobs/{id} shows `stuck` filled in (reason, failing check, trimmed last model reply or rejection note, and one line per attempt in what was tried) as the red-gate and task stuck paths do.
-- [ ] **M51d-AC3**: `server/scripts/m51-live-jobs.ts`, run against a stub API in `bun test scripts/m51-live-jobs.test.ts`, also rejects with a note a proposal whose quoted expected value is a file path such as "src/greet.ts", and still approves the real proposals of all six job specs under `.harness/evidence/M51/jobs/`; `cd server && bun test && bun run typecheck` exits 0.
+- [x] **M51d-AC1**: Through the server API with a scripted fake Ollama, for both kits, a step-definition answer that defines one new step and also redefines a step already in the project's step library (the rerun's job 03 shape, redefining "I greet them") has the redefinition removed by the server before the red gate, the remaining new definition goes through the red gate, the job reaches planning, and the job's events name each removed step; an answer that defines nothing but library steps is still rejected with M51a's explanation.
+- [x] **M51d-AC2**: When the scenario proposal gives up after its 3 attempts, GET /v1/jobs/{id} shows `stuck` filled in (reason, failing check, trimmed last model reply or rejection note, and one line per attempt in what was tried) as the red-gate and task stuck paths do.
+- [x] **M51d-AC3**: `server/scripts/m51-live-jobs.ts`, run against a stub API in `bun test scripts/m51-live-jobs.test.ts`, also rejects with a note a proposal whose quoted expected value is a file path such as "src/greet.ts", and still approves the real proposals of all six job specs under `.harness/evidence/M51/jobs/`; `cd server && bun test && bun run typecheck` exits 0.
 
 ### Baseline
 
@@ -1061,6 +1063,7 @@ Milestone validation for the reviewer: `cd server && bun test && bun run typeche
 
 ### Review
 
+Cycle 1: PASS - implementation diff d7c3a0a..cb8758b; review tier Mid (sonnet, IMPLEMENTATION_DIFF_HIGHEST_MID_TASK_SONNET - T1 Mid, T2/T3 Cheap); M51d-AC1..AC3 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; validation `cd server && bun test && bun run typecheck` re-run by the reviewer: 1019 pass, 0 fail, typecheck clean (.harness/evidence/M51d-review.log). Reviewer notes (not findings): AC2's 4000-char trim has no test; AC3's six-spec approval is shown by a proxy test built from each spec's expected values, judged acceptable.
 ### Review Cycles
 
 0
