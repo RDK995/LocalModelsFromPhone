@@ -160,7 +160,7 @@ describe("the job record (FR76)", () => {
     }
     // every FR41 log line has a matching entry, same step and order
     expect(logLines.length).toBeGreaterThan(0);
-    expect(logLines.map((l) => l.step)).toEqual(rec.model_calls.map((c: any) => c.step).filter((s: string) => s === "plan" || s === "worker"));
+    expect(logLines.map((l) => l.step)).toEqual(rec.model_calls.map((c: any) => c.step).filter((s: string) => s === "plan" || s === "worker" || s === "proposal" || s === "step_definitions"));
 
     expect(rec.checks.length).toBeGreaterThan(0);
     for (const c of rec.checks) {

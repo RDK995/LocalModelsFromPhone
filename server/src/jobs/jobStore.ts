@@ -44,6 +44,14 @@ export interface JobModelCall {
   duration_ms: number;
   outcome: "ok" | "invalid" | "error";
   detail?: string;
+  /** M51g: the model's reply text, clipped to MODEL_REPLY_CLIP_CHARS (absent on old records). */
+  reply?: string;
+  /** M51g: full length of the reply text before clipping. */
+  reply_chars?: number;
+  /** M51g: true when `reply` was cut. */
+  reply_clipped?: boolean;
+  /** M51g: total length of thinking text received (0 when none). */
+  thinking_chars?: number;
 }
 
 export interface JobEvent {

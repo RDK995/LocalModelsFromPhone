@@ -8,7 +8,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "fs";
 import { dirname, join } from "path";
 import type { OllamaChatClient } from "../generations/manager";
 import type { OllamaChatRequest, OllamaChatResponse } from "../ollama/client";
-import { JOB_MODEL, JOB_NUM_CTX, JOB_NUM_PREDICT, MAX_JOB_MS, MAX_TASK_ATTEMPTS, MAX_TASK_TURNS, MAX_TASK_WALL_MS, logJobCall, type JobCallLog } from "./jobModel";
+import { JOB_MODEL, JOB_NUM_CTX, JOB_NUM_PREDICT, MAX_JOB_MS, MAX_TASK_ATTEMPTS, MAX_TASK_TURNS, MAX_TASK_WALL_MS, logJobCall, replyRecord, type JobCallLog, type ReplySink } from "./jobModel";
 import { QUESTIONS_SCHEMA, validateQuestions, type Question } from "./jobQuestions";
 import { OllamaVersionGate, type StartVerdict } from "./jsonValidity";
 import { DEFAULT_WORKTREES_DIR, JobStore, type Job, type JobAnswer, type PackageRequest, type TaskQuestion } from "./jobStore";
@@ -214,7 +214,7 @@ export class JobService {
     private readonly ollama: OllamaChatClient,
     private readonly resolveProject: ProjectResolver = () => null,
     private readonly worktreesDir: string = DEFAULT_WORKTREES_DIR,
-    /** FR41: receives one line per plan or worker model request; defaults to `logJobCall`. */
+    /** FR41: receives one line per plan, worker, scenario-proposal or step-definition model request; defaults to `logJobCall`. */
     private readonly log: (line: JobCallLog) => void = logJobCall,
     /** FR62(a): when queued jobs start. */
     queueMode: QueueMode = DEFAULT_QUEUE_MODE,
@@ -952,8 +952,9 @@ export class JobService {
       let files: StepFile[] | null = null;
       let removedRedefinitions: Array<{ pattern: string; where: string }> = [];
       let replyText: string | null = null;
+      const sink: ReplySink = { content: "", thinkingChars: 0 };
       try {
-        const content = await this.chat(stepDefinitionsRequest(job, language, worktree, featurePath, previous, { model: this.jobModelName, numCtx: this.jobNumCtx }, preJob, previousReply), this.signalFor(id));
+        const content = await this.chatLogged(stepDefinitionsRequest(job, language, worktree, featurePath, previous, { model: this.jobModelName, numCtx: this.jobNumCtx }, preJob, previousReply), "step_definitions", attempt, this.signalFor(id), sink);
         replyText = content;
         let parsed: unknown;
         try {
@@ -980,6 +981,7 @@ export class JobService {
         model: this.jobModelName,
         duration_ms: Date.now() - startedAt,
         outcome,
+        ...replyRecord(sink.content, sink.thinkingChars),
         ...(detail === undefined ? {} : { detail }),
       });
       job.updated_at = at;
@@ -1158,8 +1160,9 @@ export class JobService {
       let outcome: "ok" | "invalid" | "error" = "error";
       let detail: string | undefined;
       let accepted: { tasks: import("./taskPlan").PlannedTask[] } | null = null;
+      const sink: ReplySink = { content: "", thinkingChars: 0 };
       try {
-        const content = await this.chatLogged(request, "plan", attempt, this.signalFor(job.id));
+        const content = await this.chatLogged(request, "plan", attempt, this.signalFor(job.id), sink);
         const checked = validatePlan(content, { approvedScenarioNames: names, worktreePath: worktree });
         if (checked.ok) {
           accepted = checked.plan;
@@ -1180,6 +1183,7 @@ export class JobService {
         model: this.jobModelName,
         duration_ms: Date.now() - startedAt,
         outcome,
+        ...replyRecord(sink.content, sink.thinkingChars),
         ...(detail === undefined ? {} : { detail }),
       });
       job.updated_at = at;
@@ -1331,8 +1335,9 @@ export class JobService {
       let outcome: "ok" | "invalid" | "error" = "error";
       let detail: string | undefined;
       let into: PlannedTask[] | null = null;
+      const sink: ReplySink = { content: "", thinkingChars: 0 };
       try {
-        const content = await this.chatLogged(request, "plan", attempt, this.signalFor(job.id));
+        const content = await this.chatLogged(request, "plan", attempt, this.signalFor(job.id), sink);
         const checked = validatePlan(content, { approvedScenarioNames: task.scenarios, worktreePath: worktree });
         reasons = checked.ok ? [] : checked.reasons;
         if (checked.ok) {
@@ -1352,7 +1357,7 @@ export class JobService {
         detail = error instanceof Error ? error.message : String(error);
         reasons = [`The model call failed: ${detail}`];
       }
-      job.model_calls.push({ at: now(), step: "split", model: this.jobModelName, duration_ms: Date.now() - startedAt, outcome, ...(detail === undefined ? {} : { detail }) });
+      job.model_calls.push({ at: now(), step: "split", model: this.jobModelName, duration_ms: Date.now() - startedAt, outcome, ...replyRecord(sink.content, sink.thinkingChars), ...(detail === undefined ? {} : { detail }) });
       job.updated_at = now();
       this.save(job);
       if (into) return into;
@@ -1388,8 +1393,9 @@ export class JobService {
       const startedAt = Date.now();
       let outcome: "ok" | "invalid" | "error" = "error";
       let detail: string | undefined;
+      const sink: ReplySink = { content: "", thinkingChars: 0 };
       try {
-        const content = await this.chat(request, this.signalFor(job.id));
+        const content = await this.chat(request, this.signalFor(job.id), sink);
         let parsed: { question?: unknown; options?: unknown } | null = null;
         try {
           parsed = JSON.parse(content);
@@ -1411,7 +1417,7 @@ export class JobService {
       } catch (error) {
         detail = error instanceof Error ? error.message : String(error);
       }
-      job.model_calls.push({ at: now(), step: "task_question", model: this.jobModelName, duration_ms: Date.now() - startedAt, outcome, ...(detail === undefined ? {} : { detail }) });
+      job.model_calls.push({ at: now(), step: "task_question", model: this.jobModelName, duration_ms: Date.now() - startedAt, outcome, ...replyRecord(sink.content, sink.thinkingChars), ...(detail === undefined ? {} : { detail }) });
     }
     const { question, options } = asked ?? { question: `Task ${index + 1} ("${task.goal}") keeps failing. How should I go on?`, options: [...FALLBACK_TASK_OPTIONS] };
     const at = now();
@@ -1516,8 +1522,9 @@ export class JobService {
       let action: string | null = null;
       let isError = false;
       let callMs: number | undefined;
+      const sink: ReplySink = { content: "", thinkingChars: 0 };
       try {
-        content = await this.chatLogged(request, "worker", turn, this.signalFor(job.id));
+        content = await this.chatLogged(request, "worker", turn, this.signalFor(job.id), sink);
         callMs = Date.now() - startedAt;
         const parsed = parseWorkerAction(content);
         if (!("error" in parsed)) action = canonicalAction(parsed.action);
@@ -1601,6 +1608,7 @@ export class JobService {
         model: this.jobModelName,
         duration_ms: callMs ?? Date.now() - startedAt,
         outcome,
+        ...replyRecord(sink.content, sink.thinkingChars),
         ...(detail === undefined ? {} : { detail }),
       });
       job.updated_at = at;
@@ -1801,8 +1809,9 @@ export class JobService {
       let outcome: "ok" | "invalid" | "error" = "error";
       let detail: string | undefined;
       let proposal: Proposal | null = null;
+      const sink: ReplySink = { content: "", thinkingChars: 0 };
       try {
-        const content = await this.chat(this.proposalRequest(job, language, library, rejectedAttempt));
+        const content = await this.chatLogged(this.proposalRequest(job, language, library, rejectedAttempt), "proposal", attempt, undefined, sink);
         lastOutput = content;
         let parsed: unknown;
         try {
@@ -1829,6 +1838,7 @@ export class JobService {
         model: this.jobModelName,
         duration_ms: Date.now() - startedAt,
         outcome,
+        ...replyRecord(sink.content, sink.thinkingChars),
         ...(detail === undefined ? {} : { detail }),
       });
       job.updated_at = at;
@@ -1913,8 +1923,9 @@ export class JobService {
       let outcome: "ok" | "invalid" | "error" = "error";
       let detail: string | undefined;
       let questions: Question[] | null = null;
+      const sink: ReplySink = { content: "", thinkingChars: 0 };
       try {
-        const content = await this.callModel(job, language);
+        const content = await this.callModel(job, language, sink);
         let parsed: unknown;
         try {
           parsed = JSON.parse(content);
@@ -1934,6 +1945,7 @@ export class JobService {
         model: this.jobModelName,
         duration_ms: Date.now() - startedAt,
         outcome,
+        ...replyRecord(sink.content, sink.thinkingChars),
         ...(detail === undefined ? {} : { detail }),
       });
       job.updated_at = at;
@@ -1964,7 +1976,7 @@ export class JobService {
     }
   }
 
-  private async callModel(job: Job, language: string): Promise<string> {
+  private async callModel(job: Job, language: string, sink: ReplySink): Promise<string> {
     const request: OllamaChatRequest = {
       model: this.jobModelName,
       messages: [
@@ -1984,7 +1996,7 @@ export class JobService {
       options: { num_ctx: this.jobNumCtx },
       think: false,
     };
-    return this.chat(request);
+    return this.chat(request, undefined, sink);
   }
 
   /**
@@ -2053,7 +2065,7 @@ export class JobService {
   }
 
   /** `chat` that also writes the FR41 log line for the request. */
-  private async chatLogged(request: OllamaChatRequest, step: JobCallLog["step"], attempt: number, signal?: AbortSignal): Promise<string> {
+  private async chatLogged(request: OllamaChatRequest, step: JobCallLog["step"], attempt: number, signal?: AbortSignal, sink?: ReplySink): Promise<string> {
     const startedAt = Date.now();
     let content = "";
     let thinkingChars = 0;
@@ -2061,8 +2073,14 @@ export class JobService {
     let outcome: JobCallLog["outcome"] = "error";
     try {
       for await (const chunk of this.replyChunks(request, signal)) {
-        if (chunk.message?.content) content += chunk.message.content;
-        if (chunk.message?.thinking) thinkingChars += chunk.message.thinking.length;
+        if (chunk.message?.content) {
+          content += chunk.message.content;
+          if (sink) sink.content = content;
+        }
+        if (chunk.message?.thinking) {
+          thinkingChars += chunk.message.thinking.length;
+          if (sink) sink.thinkingChars = thinkingChars;
+        }
         if (chunk.done) last = chunk;
       }
       outcome = "ok";
@@ -2084,10 +2102,14 @@ export class JobService {
     }
   }
 
-  private async chat(request: OllamaChatRequest, signal?: AbortSignal): Promise<string> {
+  private async chat(request: OllamaChatRequest, signal?: AbortSignal, sink?: ReplySink): Promise<string> {
     let content = "";
     for await (const chunk of this.replyChunks(request, signal)) {
-      if (chunk.message?.content) content += chunk.message.content;
+      if (chunk.message?.content) {
+        content += chunk.message.content;
+        if (sink) sink.content = content;
+      }
+      if (chunk.message?.thinking && sink) sink.thinkingChars += chunk.message.thinking.length;
     }
     return content;
   }

@@ -57,7 +57,7 @@ export const MAX_JOB_MS = 60 * 60 * 1000;
 
 /** FR41: one job model request (one attempt of one step). Same fields as deep research's log line. */
 export interface JobCallLog {
-  step: "plan" | "worker";
+  step: "plan" | "worker" | "proposal" | "step_definitions";
   think: boolean | undefined;
   /** The attempt number; for worker calls, the turn number within the task. */
   attempt: number;
@@ -69,6 +69,31 @@ export interface JobCallLog {
   eval_duration: number | null;
   thinking_chars: number;
   outcome: "ok" | "error";
+}
+
+/** M51g: the longest reply text kept on a `model_calls[]` entry; longer replies are cut and marked. */
+export const MODEL_REPLY_CLIP_CHARS = 4000;
+
+/** Filled as a model reply arrives, so the text survives a call that throws part-way. */
+export interface ReplySink {
+  content: string;
+  thinkingChars: number;
+}
+
+/** M51g: the reply fields recorded on a `model_calls[]` entry. */
+export function replyRecord(
+  content: string,
+  thinkingChars: number,
+): { reply: string; reply_chars: number; reply_clipped: boolean; thinking_chars: number } {
+  const clipped = content.length > MODEL_REPLY_CLIP_CHARS;
+  return {
+    reply: clipped
+      ? `${content.slice(0, MODEL_REPLY_CLIP_CHARS)}\n…[clipped: ${content.length - MODEL_REPLY_CLIP_CHARS} more characters]`
+      : content,
+    reply_chars: content.length,
+    reply_clipped: clipped,
+    thinking_chars: thinkingChars,
+  };
 }
 
 /** Default logger: one JSON line on stdout. */
