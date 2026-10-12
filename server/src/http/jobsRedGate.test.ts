@@ -358,4 +358,42 @@ describe("step definitions and the red gate", () => {
     expect(gateEvents(job)).toContain("attempt 1: passed");
     expect(existsSync(join(job.worktree.path, "src/farewell.ts"))).toBe(false);
   }, 240000);
+
+  // M51e: cucumber-js matches a phrase under any keyword, so a kit Then phrase used as a Given is still a library step.
+  const thenAsGiven = JSON.stringify({
+    feature: "Greeting",
+    scenarios: [
+      {
+        name: "Shout at nobody",
+        given: [{ phrase: "the greeting is {string}", args: [""] }],
+        when: [library("I greet them")],
+        then: [{ new_step: 'the greeting shouts "HELLO, ANN!"' }],
+      },
+    ],
+  });
+
+  it("M51e-AC3: a kit Then phrase used as a Given is not marked new and is listed as already defined", async () => {
+    const { id, from } = await approved(thenAsGiven, [good]);
+    const job = await waitForFrozen(id);
+    const plain = job.proposals[0].plain_text;
+    expect(plain.text).toContain('Given the greeting is ""\n');
+    expect(plain.steps.find((s: any) => s.keyword === "Given")).toMatchObject({ new: false });
+    const first = requests.slice(from).filter((r) => r.format?.properties?.files)[0].messages[1].content as string;
+    expect(first).toContain('- [already defined - do not define again] Given the greeting is ""');
+  }, 240000);
+
+  it("M51e-AC3: a reply redefining the kit Then phrase under Given is still treated as a redefinition and removed", async () => {
+    const mixed = reply(
+      "features/steps/again.steps.ts",
+      'import assert from "node:assert/strict";\nimport { Given, Then } from "@cucumber/cucumber";\n\nGiven("the greeting is {string}", (_value: string) => {});\nThen("the greeting shouts {string}", (expected: string) => {\n  assert.equal("nothing yet", expected);\n});\n'
+    );
+    const { id } = await approved(thenAsGiven, [mixed]);
+    const job = await waitForFrozen(id);
+    const removed = job.events.filter((e: any) => e.kind === "step_definitions_redefinitions_removed");
+    expect(removed.length).toBe(1);
+    expect(removed[0].detail).toContain('"the greeting is {string}"');
+    const written = readFileSync(join(job.worktree.path, "features/steps/again.steps.ts"), "utf-8");
+    expect(written).not.toContain("the greeting is {string}");
+    expect(job.stage).toBe("planning");
+  }, 240000);
 });

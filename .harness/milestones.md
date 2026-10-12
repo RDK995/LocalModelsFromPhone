@@ -1030,7 +1030,7 @@ Cycle 1: PASS - implementation diff d7c3a0a..cb8758b; review tier Mid (sonnet, I
 
 ## M51e — Python jobs tell set-up, action and check steps apart: a library step used as another kind is a new step, and the job's matching definition for it is kept and passes the red gate
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1051,6 +1051,8 @@ C16 (jobs and projects, D-M36-1)
 - [ ] **M51e-AC3**: For the TypeScript kit, a library phrase used under any keyword is still a library step - not marked new, and a reply defining it is still treated as a redefinition as before; `cd server && bun test && bun run typecheck` exits 0.
 
 ### Baseline
+
+392c5b78184bdc1887c7f6ce08deaa6b35107585 on m51e-python-step-keywords
 
 ### Evidence
 

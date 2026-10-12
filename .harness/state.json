@@ -22499,10 +22499,10 @@
       "architecture": "C16 (jobs and projects, D-M36-1)",
       "requirements": [],
       "traces": "AC46, AC47, AC49",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "392c5b78184bdc1887c7f6ce08deaa6b35107585 on m51e-python-step-keywords",
       "as_built": null,
       "criteria": [
         {

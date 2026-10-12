@@ -314,4 +314,49 @@ describe("step definitions and the red gate (Python)", () => {
     expect(retry).toContain("could not be resolved");
     expect(gateEvents(job)).toContain("attempt 2: passed");
   }, 240000);
+
+  // M51e: behave matches a step only among definitions registered under its keyword, so a kit @then phrase used as a Given is a new step.
+  const greetingIs = (arg: string) => ({ phrase: 'the greeting is "{expected}"', args: [arg] });
+  const thenAsGiven = proposal(greetingIs("Alice"), library("I greet them"), greetingIs("Goodbye, Alice!"));
+  const givenDefinition = '@given(\'the greeting is "{expected}"\')\ndef step_given_greeting(context: Any, expected: str) -> None:\n    context.name = expected\n';
+
+  it("M51e-AC1: a kit Then phrase used as a Given is marked new in the plain text and listed as [new] Given in the request", async () => {
+    const { id, from } = await approved(thenAsGiven, [reply("features/steps/given_greeting_steps.py", HEADER + givenDefinition)]);
+    const job = await waitForFrozen(id);
+    const plain = job.proposals[0].plain_text;
+    expect(plain.text).toContain('Given the greeting is "Alice" (new)');
+    expect(plain.text).toContain('Then the greeting is "Goodbye, Alice!"\n');
+    expect(plain.text).not.toContain('Goodbye, Alice!" (new)');
+    expect(plain.steps.find((s: any) => s.keyword === "Given")).toMatchObject({ new: true });
+    expect(plain.steps.find((s: any) => s.keyword === "Then")).toMatchObject({ new: false });
+    const first = requests.slice(from).filter((r) => r.format?.properties?.files)[0].messages[1].content as string;
+    expect(first).toContain('- [new] Given the greeting is "Alice"');
+    expect(first).toContain('- [already defined - do not define again] Then the greeting is "Goodbye, Alice!"');
+  }, 240000);
+
+  it("M51e-AC2: a reply defining the phrase under the Given keyword is kept; the dry run finds no undefined step and the job reaches planning", async () => {
+    const { id } = await approved(thenAsGiven, [reply("features/steps/given_greeting_steps.py", HEADER + givenDefinition)]);
+    const job = await waitForFrozen(id);
+    expect(job.events.filter((e: any) => e.kind === "step_definitions_redefinitions_removed").length).toBe(0);
+    expect(job.events.filter((e: any) => e.kind === "step_definitions_rejected").length).toBe(0);
+    expect(readFileSync(join(job.worktree.path, "features/steps/given_greeting_steps.py"), "utf-8")).toContain("@given('the greeting is \"{expected}\"')");
+    expect(gateEvents(job)).toContain("attempt 1: passed");
+    expect(job.stage).toBe("planning");
+  }, 240000);
+
+  it("M51e-AC2: a Then definition of the kit's Then phrase is still removed while the Given definition is kept", async () => {
+    const both = reply(
+      "features/steps/given_greeting_steps.py",
+      HEADER + givenDefinition + '\n\n@then(\'the greeting is "{expected}"\')\ndef step_again(context: Any, expected: str) -> None:\n    pass\n'
+    );
+    const { id } = await approved(thenAsGiven, [both]);
+    const job = await waitForFrozen(id);
+    const removed = job.events.filter((e: any) => e.kind === "step_definitions_redefinitions_removed");
+    expect(removed.length).toBe(1);
+    expect(removed[0].detail).toContain('the greeting is "{expected}"');
+    const written = readFileSync(join(job.worktree.path, "features/steps/given_greeting_steps.py"), "utf-8");
+    expect(written).toContain("@given(");
+    expect(written).not.toContain("@then(");
+    expect(job.stage).toBe("planning");
+  }, 240000);
 });

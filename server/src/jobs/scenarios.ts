@@ -12,7 +12,11 @@ export type Step = { phrase: string; args: string[] } | { new_step: string };
 export type Examples = { header: string[]; rows: string[][] };
 export type ProposedScenario = { name: string; given: Step[]; when: Step[]; then: Step[]; examples?: Examples };
 export type Proposal = { feature: string; scenarios: ProposedScenario[] };
-export type PlainStep = { keyword: string; text: string; new: boolean };
+export type StepKind = "given" | "when" | "then";
+/** `kind` is the step's effective keyword (And/But inherit their group); set for the Python kit only, absent on TypeScript and on records written before M51e. */
+export type PlainStep = { keyword: string; text: string; new: boolean; kind?: StepKind };
+/** A step definition of the library: `step` matches any keyword; `any` is a phrase of unknown keyword (the server store). */
+export type LibraryEntry = { keyword: StepKind | "step" | "any"; pattern: string };
 
 const MAX_SCENARIOS = 3;
 
@@ -31,12 +35,37 @@ function stepFiles(dir: string, ext: string): string[] {
 
 const unescapeLiteral = (s: string): string => s.replace(/\\(.)/g, "$1");
 
-const TS_STEP = /\b(?:Given|When|Then)\s*\(\s*(["'`])((?:\\.|(?!\1)[^\\])*)\1/g;
-const PY_STEP = /^[ \t]*@(?:given|when|then|step)\s*\(\s*(["'])((?:\\.|(?!\1)[^\\])*)\1/gm;
+const TS_STEP = /\b(Given|When|Then)\s*\(\s*(["'`])((?:\\.|(?!\2)[^\\])*)\2/g;
+const PY_STEP = /^[ \t]*@(given|when|then|step)\s*\(\s*(["'])((?:\\.|(?!\2)[^\\])*)\2/gm;
 
 /** The step patterns defined in one step file's text, unescaped, in order of appearance. */
 export function extractStepPatterns(text: string, language: "typescript" | "python"): string[] {
-  return [...text.matchAll(language === "typescript" ? TS_STEP : PY_STEP)].map((m) => unescapeLiteral(m[2]));
+  return [...text.matchAll(language === "typescript" ? TS_STEP : PY_STEP)].map((m) => unescapeLiteral(m[3]));
+}
+
+/** M51e: the (keyword, pattern) of every step definition in one step file's text, in order of appearance. */
+export function extractStepDefinitions(text: string, language: "typescript" | "python"): LibraryEntry[] {
+  return [...text.matchAll(language === "typescript" ? TS_STEP : PY_STEP)].map((m) => ({
+    keyword: m[1].toLowerCase() as LibraryEntry["keyword"],
+    pattern: unescapeLiteral(m[3]),
+  }));
+}
+
+/** M51e: the project's step definitions as (keyword, pattern) pairs, in stable order, without duplicates. Read-only. */
+export async function readStepLibraryEntries(projectFolder: string, language: "typescript" | "python"): Promise<LibraryEntry[]> {
+  const files = stepFiles(join(projectFolder, "features", "steps"), language === "typescript" ? ".ts" : ".py");
+  const seen = new Set<string>();
+  const out: LibraryEntry[] = [];
+  for (const file of files) {
+    for (const e of extractStepDefinitions(readFileSync(file, "utf8"), language)) {
+      const key = `${e.keyword}\0${e.pattern}`;
+      if (!seen.has(key)) {
+        seen.add(key);
+        out.push(e);
+      }
+    }
+  }
+  return out;
 }
 
 /** The step phrases defined in the project's step files, in stable order, without duplicates. Read-only. */
@@ -203,9 +232,9 @@ function stepText(step: Step): string {
 }
 
 /** Steps of one scenario with their keywords: the first of each group, then And. */
-function keyed(sc: ProposedScenario): { keyword: string; step: Step }[] {
-  const groups: [string, Step[]][] = [["Given", sc.given], ["When", sc.when], ["Then", sc.then]];
-  return groups.flatMap(([kw, steps]) => steps.map((step, i) => ({ keyword: i === 0 ? kw : "And", step })));
+function keyed(sc: ProposedScenario): { keyword: string; kind: StepKind; step: Step }[] {
+  const groups: [string, StepKind, Step[]][] = [["Given", "given", sc.given], ["When", "when", sc.when], ["Then", "then", sc.then]];
+  return groups.flatMap(([kw, kind, steps]) => steps.map((step, i) => ({ keyword: i === 0 ? kw : "And", kind, step })));
 }
 
 function table(ex: Examples, indent: string): string[] {
@@ -222,15 +251,22 @@ export function renderFeature(p: Proposal): string {
   return out.join("\n") + "\n";
 }
 
-export function renderPlainText(p: Proposal): { text: string; steps: PlainStep[] } {
+/**
+ * M51e: for the Python kit pass the keyword-aware `library`: behave matches a step only among definitions registered under
+ * its keyword (or `@step`), so a library phrase used under another keyword is a new step. Without it (TypeScript) only
+ * `new_step` steps are new.
+ */
+export function renderPlainText(p: Proposal, library?: readonly LibraryEntry[]): { text: string; steps: PlainStep[] } {
   const steps: PlainStep[] = [];
   const out: string[] = [`Feature: ${line(p.feature)}`];
   for (const sc of p.scenarios) {
     out.push("", `${sc.examples ? "Scenario Outline" : "Scenario"}: ${line(sc.name)}`);
-    for (const { keyword, step } of keyed(sc)) {
-      const isNew = "new_step" in step;
+    for (const { keyword, kind, step } of keyed(sc)) {
+      const isNew =
+        "new_step" in step ||
+        (library !== undefined && !library.some((e) => e.pattern === step.phrase && (e.keyword === kind || e.keyword === "step" || e.keyword === "any")));
       const text = stepText(step);
-      steps.push({ keyword, text, new: isNew });
+      steps.push(library === undefined ? { keyword, text, new: isNew } : { keyword, text, new: isNew, kind });
       out.push(`  ${keyword} ${text}${isNew ? " (new)" : ""}`);
     }
     if (sc.examples) out.push("  Examples:", ...table(sc.examples, "    "));

@@ -4,8 +4,10 @@ import { tmpdir } from "os";
 import { join } from "path";
 import { createProject } from "./createProject";
 import {
+  extractStepDefinitions,
   extractStepPatterns,
   readStepLibrary,
+  readStepLibraryEntries,
   proposalSchema,
   validateProposal,
   renderFeature,
@@ -299,5 +301,70 @@ describe("extractStepPatterns", () => {
     ]);
     expect(extractStepPatterns('@when("I greet them")\ndef f(): pass\n', "python")).toEqual(["I greet them"]);
     expect(extractStepPatterns("// nothing", "python")).toEqual([]);
+  });
+});
+
+describe("M51e keyword-aware step library", () => {
+  const PY_SRC = '@given(\'the name "{name}"\')\ndef a(c): pass\n\n@then("shared")\ndef b(c): pass\n\n@step("anything goes")\ndef d(c): pass\n';
+  it("extractStepDefinitions keeps the decorator keyword, lowercased, for Python and TypeScript", () => {
+    expect(extractStepDefinitions(PY_SRC, "python")).toEqual([
+      { keyword: "given", pattern: 'the name "{name}"' },
+      { keyword: "then", pattern: "shared" },
+      { keyword: "step", pattern: "anything goes" },
+    ]);
+    expect(extractStepDefinitions('Given("a {string}", f);\nThen("b", g);', "typescript")).toEqual([
+      { keyword: "given", pattern: "a {string}" },
+      { keyword: "then", pattern: "b" },
+    ]);
+  });
+  it("readStepLibraryEntries reads (keyword, phrase) pairs of the Python kit", async () => {
+    const d = mkdtempSync(join(tmpdir(), "scenarios-pyk-"));
+    dirs.push(d);
+    cpSync(join(import.meta.dir, "..", "..", "..", "kits", "python"), d, { recursive: true });
+    expect(await readStepLibraryEntries(d, "python")).toEqual([
+      { keyword: "given", pattern: 'the name "{name}"' },
+      { keyword: "when", pattern: "I greet them" },
+      { keyword: "then", pattern: 'the greeting is "{expected}"' },
+    ]);
+  });
+  const entries = [
+    { keyword: "given" as const, pattern: 'the name "{name}"' },
+    { keyword: "then" as const, pattern: 'the greeting is "{expected}"' },
+    { keyword: "step" as const, pattern: "anything goes" },
+    { keyword: "any" as const, pattern: "from the server store" },
+  ];
+  const asGiven = (): Proposal => ({
+    feature: "F",
+    scenarios: [
+      {
+        name: "S",
+        given: [{ phrase: 'the greeting is "{expected}"', args: ["a"] }, { phrase: 'the name "{name}"', args: ["Ann"] }],
+        when: [{ phrase: "anything goes", args: [] }],
+        then: [{ phrase: 'the greeting is "{expected}"', args: ["b"] }, { phrase: "from the server store", args: [] }],
+      },
+    ],
+  });
+  it("marks a library phrase new when used under a keyword it is not defined under; And inherits the group; @step and server phrases match any", () => {
+    const { text, steps } = renderPlainText(asGiven(), entries);
+    expect(steps.map((s) => [s.keyword, s.kind, s.new])).toEqual([
+      ["Given", "given", true],
+      ["And", "given", false],
+      ["When", "when", false],
+      ["Then", "then", false],
+      ["And", "then", false],
+    ]);
+    expect(text).toContain('Given the greeting is "a" (new)');
+    expect(text).toContain('And the name "Ann"\n');
+    const andAsThen = asGiven();
+    andAsThen.scenarios[0].then.push({ phrase: 'the name "{name}"', args: ["Cy"] });
+    const all = renderPlainText(andAsThen, entries).steps;
+    expect(all[all.length - 1]).toMatchObject({ keyword: "And", kind: "then", new: true });
+  });
+  it("without a keyword-aware library (TypeScript) nothing is marked new and no kind is recorded", () => {
+    const { steps } = renderPlainText(asGiven());
+    expect(steps.every((s) => !s.new && s.kind === undefined)).toBe(true);
+  });
+  it("renderFeature is unchanged by the new marking", () => {
+    expect(renderFeature(asGiven())).toContain('Given the greeting is "a"\n');
   });
 });

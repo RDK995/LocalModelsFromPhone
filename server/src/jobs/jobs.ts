@@ -17,7 +17,7 @@ import { DEFAULT_QUEUE_MODE, JobScheduler, type QueueMode } from "./jobQueue";
 import { TYPESCRIPT_COMMANDS, PYTHON_COMMANDS, TYPESCRIPT_FILE_COMMANDS, PYTHON_FILE_COMMANDS } from "./createProject";
 import type { ProjectCommands } from "./projects";
 import { runRedGate } from "./redGate";
-import { formatFailures, hashChecks, readStepLibraryFiles, removeStepFilesExcept, stepDefinitionsRequest, stepFilesOnDisk, validateStepFiles, type StepFile } from "./stepDefinitions";
+import { formatFailures, hashChecks, readStepLibraryDefinitions, readStepLibraryFiles, removeStepFilesExcept, stepDefinitionsRequest, stepFilesOnDisk, validateStepFiles, type StepFile } from "./stepDefinitions";
 import { runFailFirst } from "./taskFailFirst";
 import { commitPaths, restoreAfterRejection, runGuard, sha256Of, violationText } from "./taskGuards";
 import { CHECK_TIMEOUT_MS, runFinalChecks, runTaskChecks, type CheckName } from "./taskChecks";
@@ -29,7 +29,7 @@ import { readRange, runCheckAction, runCommandAction, runFileChecks, searchFiles
 import { captureSignOff, signOffView } from "./signOff";
 import { createJobWorktree, deleteJobBranch, removeJobWorktree, resetJobWorktree, undoLastCommit } from "./worktree";
 import { addToStepLibrary, readServerStepLibrary } from "./stepLibrary";
-import { proposalSchema, readStepLibrary, renderFeature, renderPlainText, validateProposal, type Proposal } from "./scenarios";
+import { proposalSchema, readStepLibrary, readStepLibraryEntries, renderFeature, renderPlainText, validateProposal, type Proposal } from "./scenarios";
 
 export const MAX_QUESTION_ATTEMPTS = 3;
 export const MAX_PROPOSAL_ATTEMPTS = 3;
@@ -935,6 +935,8 @@ export class JobService {
     // Step files present before the first attempt: only these are refused; every retry starts from this state.
     const preJob = new Set(stepFilesOnDisk(worktree));
     const stepLibrary = readStepLibraryFiles(worktree, language, preJob);
+    // M51e: behave matches a step only under its own keyword, so the Python comparison is on (keyword, pattern) pairs.
+    const stepLibraryKeyed = language === "python" ? readStepLibraryDefinitions(worktree, language, preJob) : undefined;
     let previous: string | null = null;
     // M51a/FR71: one short line per attempt, for the stuck view.
     const stepsTried: string[] = [];
@@ -956,7 +958,7 @@ export class JobService {
         } catch {
           parsed = undefined;
         }
-        const checked = validateStepFiles(parsed, language, preJob, stepLibrary);
+        const checked = validateStepFiles(parsed, language, preJob, stepLibrary, stepLibraryKeyed);
         if ("files" in checked) {
           files = checked.files;
           removedRedefinitions = checked.removed ?? [];
@@ -1777,7 +1779,13 @@ export class JobService {
       this.save(first);
       return;
     }
-    const library = [...new Set([...(await readStepLibrary(project.folder, language)), ...readServerStepLibrary(this.jobsDir, first.project).map((e) => e.phrase)])];
+    const serverPhrases = readServerStepLibrary(this.jobsDir, first.project).map((e) => e.phrase);
+    const library = [...new Set([...(await readStepLibrary(project.folder, language)), ...serverPhrases])];
+    // M51e: for Python a library phrase used under a keyword it is not defined under is a new step; store phrases carry no keyword.
+    const keyedLibrary =
+      language === "python"
+        ? [...(await readStepLibraryEntries(project.folder, language)), ...serverPhrases.map((pattern) => ({ keyword: "any" as const, pattern }))]
+        : undefined;
     // FR71: what the give-up shows: the last reply (or rejection note) and one line per unusable attempt.
     let lastOutput = "";
     const stepsTried: string[] = [];
@@ -1822,7 +1830,7 @@ export class JobService {
           at,
           proposal,
           feature: renderFeature(proposal),
-          plain_text: renderPlainText(proposal),
+          plain_text: renderPlainText(proposal, keyedLibrary),
           decision: null,
         });
         job.state = "waiting_for_you";

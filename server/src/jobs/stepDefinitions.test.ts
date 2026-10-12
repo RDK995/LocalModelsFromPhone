@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { removeLibraryRedefinitions, stepIsDefined, validateStepFiles } from "./stepDefinitions";
+import { removeLibraryRedefinitions, stepIsDefined, stepIsDefinedAs, validateStepFiles } from "./stepDefinitions";
 import { extractStepPatterns } from "./scenarios";
 
 describe("stepIsDefined", () => {
@@ -112,5 +112,52 @@ describe("validateStepFiles redefinitions (M51d)", () => {
       lib
     );
     expect("files" in r && r.files.map((x) => x.path)).toEqual(["features/steps/b.steps.ts"]);
+  });
+});
+
+describe("Python keyword-aware redefinitions (M51e)", () => {
+  const lib = new Map([["the greeting is \"{expected}\"", "features/steps/greet_steps.py"], ["anything goes", "features/steps/x.py"]]);
+  const keyed = [
+    { keyword: "then" as const, pattern: 'the greeting is "{expected}"' },
+    { keyword: "step" as const, pattern: "anything goes" },
+  ];
+  const def = (kw: string, p: string) => `@${kw}('${p}')\ndef f(context):\n    pass\n`;
+  it("keeps a definition under a different keyword than the library's", () => {
+    const src = `from behave import given\n\n\n${def("given", 'the greeting is "{expected}"')}`;
+    expect(removeLibraryRedefinitions(src, "python", lib, keyed)).toEqual({ content: src, removed: [] });
+  });
+  it("removes a definition under the library's keyword, and a @step definition of any library phrase", () => {
+    const same = removeLibraryRedefinitions(def("then", 'the greeting is "{expected}"') + "\n\n" + def("given", "new"), "python", lib, keyed);
+    expect(same.removed).toEqual(['the greeting is "{expected}"']);
+    const viaStep = removeLibraryRedefinitions(def("step", 'the greeting is "{expected}"'), "python", lib, keyed);
+    expect(viaStep.removed).toEqual(['the greeting is "{expected}"']);
+  });
+  it("removes any-keyword definition of a phrase the library defines with @step", () => {
+    expect(removeLibraryRedefinitions(def("when", "anything goes"), "python", lib, keyed).removed).toEqual(["anything goes"]);
+  });
+  it("without keyed entries the comparison stays text-only", () => {
+    expect(removeLibraryRedefinitions(def("given", 'the greeting is "{expected}"'), "python", lib).removed).toEqual(['the greeting is "{expected}"']);
+  });
+  it("validateStepFiles keeps the Given reply and rejects a Then-only reply", () => {
+    const f = (content: string) => ({ files: [{ path: "features/steps/a_steps.py", content }] });
+    const kept = validateStepFiles(f(def("given", 'the greeting is "{expected}"')), "python", new Set(), lib, keyed);
+    expect(kept).toMatchObject({ files: [{ path: "features/steps/a_steps.py" }] });
+    expect("removed" in kept).toBe(false);
+    const only = validateStepFiles(f(def("then", 'the greeting is "{expected}"')), "python", new Set(), lib, keyed);
+    expect("error" in only && only.error).toContain("already defined in features/steps/greet_steps.py");
+  });
+});
+
+describe("stepIsDefinedAs (M51e)", () => {
+  const entries = [
+    { keyword: "then" as const, pattern: 'the greeting is "{expected}"' },
+    { keyword: "step" as const, pattern: "anything goes" },
+    { keyword: "any" as const, pattern: "server" },
+  ];
+  it("needs the pattern to match and the keyword to agree, unless the library keyword is step or any", () => {
+    expect(stepIsDefinedAs('the greeting is "x"', "then", entries)).toBe(true);
+    expect(stepIsDefinedAs('the greeting is "x"', "given", entries)).toBe(false);
+    expect(stepIsDefinedAs("anything goes", "when", entries)).toBe(true);
+    expect(stepIsDefinedAs("server", "given", entries)).toBe(true);
   });
 });

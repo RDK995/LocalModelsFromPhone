@@ -11,7 +11,7 @@ import type { OllamaChatRequest } from "../ollama/client";
 import { JOB_MODEL, JOB_NUM_CTX } from "./jobModel";
 import type { GateFailure } from "./redGate";
 import type { Job } from "./jobStore";
-import { extractStepPatterns } from "./scenarios";
+import { extractStepDefinitions, extractStepPatterns, type LibraryEntry, type StepKind } from "./scenarios";
 
 type Language = "typescript" | "python";
 export type StepFile = { path: string; content: string };
@@ -50,12 +50,14 @@ const extensionOf = (language: Language) => (language === "typescript" ? ".ts" :
  * The files the reply names (M51d: minus any step definition already in the library, listed in `removed`), or the reason the whole attempt is rejected. Never throws, writes nothing.
  * `preJob` is the set of step files that existed before the job's first attempt: only those are refused as existing.
  * `library` maps each step pattern defined in those files to the file that defines it: a reply may not define one again.
+ * M51e: `keyed` (Python) is the same library as (keyword, pattern) pairs: a definition under another keyword is then not a redefinition.
  */
 export function validateStepFiles(
   value: unknown,
   language: Language,
   preJob: ReadonlySet<string>,
-  library: ReadonlyMap<string, string> = new Map()
+  library: ReadonlyMap<string, string> = new Map(),
+  keyed?: readonly LibraryEntry[]
 ): { files: StepFile[]; removed?: Array<{ pattern: string; where: string }> } | { error: string } {
   const list = (value as { files?: unknown } | null)?.files;
   if (typeof value !== "object" || value === null || !Array.isArray(list) || list.length < 1 || list.length > MAX_FILES) {
@@ -88,7 +90,7 @@ export function validateStepFiles(
   const removed: Array<{ pattern: string; where: string }> = [];
   const kept: StepFile[] = [];
   for (const f of files) {
-    const out = removeLibraryRedefinitions(f.content, language, library);
+    const out = removeLibraryRedefinitions(f.content, language, library, keyed);
     removed.push(...out.removed.map((pattern) => ({ pattern, where: library.get(pattern) ?? "" })));
     if (out.removed.length === 0) {
       kept.push(f);
@@ -172,7 +174,8 @@ function dropUnusedImports(text: string, names: Set<string>, language: Language)
 export function removeLibraryRedefinitions(
   content: string,
   language: Language,
-  library: ReadonlyMap<string, string>
+  library: ReadonlyMap<string, string>,
+  keyed?: readonly LibraryEntry[]
 ): { content: string; removed: string[] } {
   const removed: string[] = [];
   const names = new Set<string>();
@@ -180,6 +183,8 @@ export function removeLibraryRedefinitions(
   for (const m of [...content.matchAll(language === "typescript" ? TS_CALL : PY_CALL)].reverse()) {
     const pattern = m[3].replace(/\\(.)/g, "$1");
     if (!library.has(pattern)) continue;
+    // M51e: behave matches a step only under its own keyword (or @step), so a Python definition under another keyword is new.
+    if (language === "python" && keyed && !keyed.some((e) => e.pattern === pattern && (e.keyword === m[1] || e.keyword === "step" || m[1] === "step"))) continue;
     const start = m.index ?? 0;
     let from = start;
     let end = closingParen(text, text.indexOf("(", start), language);
@@ -208,6 +213,16 @@ export function readStepLibraryFiles(worktree: string, language: Language, preJo
   for (const p of [...preJob].sort()) {
     if (!p.endsWith(extensionOf(language))) continue;
     for (const pattern of extractStepPatterns(readFileSync(join(worktree, p), "utf8"), language)) if (!out.has(pattern)) out.set(pattern, p);
+  }
+  return out;
+}
+
+/** M51e: each step definition of the given pre-job step files as (keyword, pattern), in stable order. */
+export function readStepLibraryDefinitions(worktree: string, language: Language, preJob: ReadonlySet<string>): LibraryEntry[] {
+  const out: LibraryEntry[] = [];
+  for (const p of [...preJob].sort()) {
+    if (!p.endsWith(extensionOf(language))) continue;
+    out.push(...extractStepDefinitions(readFileSync(join(worktree, p), "utf8"), language));
   }
   return out;
 }
@@ -288,6 +303,11 @@ function patternRegex(pattern: string): RegExp {
 export function stepIsDefined(text: string, patterns: Iterable<string>): boolean {
   for (const p of patterns) if (patternRegex(p).test(text)) return true;
   return false;
+}
+
+/** M51e: true when a library entry matches the step text under the step's effective keyword (`step` and `any` entries match every keyword). */
+export function stepIsDefinedAs(text: string, kind: StepKind, entries: readonly LibraryEntry[]): boolean {
+  return entries.some((e) => (e.keyword === kind || e.keyword === "step" || e.keyword === "any") && patternRegex(e.pattern).test(text));
 }
 
 const NOT_WRITTEN_YET =
@@ -373,12 +393,19 @@ export function stepDefinitionsRequest(
   const patterns = [...readStepLibraryFiles(worktree, language, preJob).keys()];
   const seen = new Set<string>();
   const marked: string[] = [];
+  const entries = language === "python" ? readStepLibraryDefinitions(worktree, language, preJob) : [];
   for (const s of steps) {
-    const line = `${s.keyword} ${s.text}`;
+    // M51e (Python): the step's effective keyword decides, since behave matches only under the same keyword (records without it fall back to the text).
+    const keyed = language === "python" && s.kind !== undefined;
+    const defined = keyed
+      ? stepIsDefinedAs(s.text, s.kind!, entries) || !s.new
+      : // The library decides; the `new` flag is only the fallback when no pattern matches.
+        stepIsDefined(s.text, patterns) || !s.new;
+    // A new Python step shows its effective keyword, so the model knows which decorator to use (And/But carry none).
+    const keyword = keyed && !defined ? s.kind!.charAt(0).toUpperCase() + s.kind!.slice(1) : s.keyword;
+    const line = `${keyword} ${s.text}`;
     if (seen.has(line)) continue;
     seen.add(line);
-    // The library decides; the `new` flag is only the fallback when no pattern matches.
-    const defined = stepIsDefined(s.text, patterns) || !s.new;
     marked.push(`- ${defined ? "[already defined - do not define again]" : "[new]"} ${line}`);
   }
   const patternFile = [...preJob].filter((p) => p.endsWith(extensionOf(language))).sort()[0];
