@@ -1008,7 +1008,7 @@ b85084d49553367dcbc1d40905c56c0eee9dc29c on m51b-owner-catches-stalls
 
 ## M51c — A Python job's step definitions can pass the red gate before the code they test exists, and the model is told how
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -1034,7 +1034,14 @@ C4; new job/project component pending owner agreement (see M51 Follow-ups)
 
 ### Evidence
 
+- T1 (commit 0470696) — Top, attempt 4, PASS — routed Top: NO_TEST_ORACLE/AMBIGUOUS (how a step reaches unwritten code under a strict typecheck and still fails on a Then assertion was an open design choice, per the planning note). stepDefinitionsRequest (server/src/jobs/stepDefinitions.ts) adds a per-language section: the code under test does not exist yet or lacks the new behaviour; the typecheck is strict (Python: pyright strict - missing module, signature mismatch, unused import; TypeScript: tsc strict); a short example where the When step looks the code up at run time (importlib.import_module + getattr / dynamic `await import(modulePath)`) inside try/except, keeps the result or error, and the Then step only asserts. Red gate and kits/ unchanged. API tests "M51c-AC1" (both kits; the TS one also runs the verbatim TS example through the real tsc/cucumber gate) and "M51c-AC2" (verbatim Python example passes the real pyright/behave gate on attempt 1 with src/kit/farewell.py absent; checks frozen; job.stage planning; a plan model call) (.harness/evidence/M51c-T1-worker.log, M51c-T1-verifier.log). AC1, AC2.
+- T2 (commit 2555f14) — Cheap, attempt 1, PASS. API test "M51c-AC3" in server/src/http/jobsRedGatePython.test.ts: a top-level `from kit.farewell import farewell` fails the real red gate as compile_error on attempt 1; the second step-definition request contains "kit.farewell" and "could not be resolved"; attempt 2 (the AC2 example) passes. No production change (.harness/evidence/M51c-T2-worker.log, M51c-T2-verifier.log). AC3.
+
 ### Validation
+
+- `cd server && bun test src/http/jobsRedGatePython.test.ts src/http/jobsRedGate.test.ts src/jobs/stepDefinitions.test.ts && bun run typecheck`: exit 0, 22 pass (.harness/evidence/M51c-T1-verifier.log).
+- `cd server && bun test src/http/jobsRedGatePython.test.ts && bun run typecheck`: exit 0, 10 pass (.harness/evidence/M51c-T2-verifier.log).
+- `cd server && bun test && bun run typecheck`: exit 0, 1007 pass, 0 fail across 91 files on the T2 tree (.harness/evidence/M51c-full-suite.log). Milestone validation for the reviewer to run once on the final tree (baseline 9814fe5: 1003 pass, 0 fail, typecheck exit 0).
 
 ### Review
 
@@ -1046,6 +1053,9 @@ C4; new job/project component pending owner agreement (see M51 Follow-ups)
 
 - Ordering: Inserted before M51's third run on 2026-10-12 by the owner's decision on M51's rerun escalation ("Another round of fixes"). Not a split of M51: M51's four criteria are unchanged and M51 stays IN_PROGRESS; it resumes after M51c and M51d are DONE, and only with a fresh owner OK for one com.harness.server restart and for a third six-job run. The rerun's six stuck jobs stay on the server as a record (owner: "Leave them"). The fixes are proven with the scripted fake Ollama and the kits' real toolchains; whether they are enough for the live job model is shown only by a third run.
 - Planning note: Shape/size check 2026-10-12 (inserted by the M51 implementation phase): 3 criteria; real entry point the server API with the fake Ollama and the Python kit's real toolchain; no named operational-complexity signal. FR67 (requirements.md:603-612) keeps compile-time errors out of red, so accepting the 04/06 typecheck errors as red was rejected as contradicting FR67; the fix is in the request. How a step reaches unwritten code (for example a run-time lookup inside the Then step) is a design choice for the worker packet, routed Top (NO_TEST_ORACLE/AMBIGUOUS) at pickup.
+- T1 (worker): the M51a line "Use exactly this import: from behave import given, then, when ..." still tells the model to copy the pattern's import line exactly, while the new M51c text says to drop any decorator the file does not use (pyright strict reportUnusedImport, the rerun's job 06 error). The two sit slightly against each other; a later change may reword the M51a line.
+- `bun test -t <name>` on jobsRedGate*.test.ts skips the file's setup test and hangs; run whole files.
+- State file size: ~1300 lines, but every settled milestone before M51b is already an archived stub; the rest (M51b-M52) is active or unsettled, so nothing further can be archived.
 
 ## M51d — A step-definition reply that redefines library steps keeps its new steps, and a scenario-proposal stop is recorded in full
 

@@ -22081,7 +22081,7 @@
       "architecture": "C4; new job/project component pending owner agreement (see M51 Follow-ups)",
       "requirements": [],
       "traces": "AC46",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "9814fe561ec58082100aab8890af1f9e7085ac6c on m51c-python-red-gate-request",
@@ -22091,19 +22091,25 @@
           "id": "M51c-AC1",
           "text": "Through the server API with a scripted fake Ollama, for both the TypeScript and the Python kit, the step-definition request tells the model that the code the new steps exercise does not exist yet (or does not yet have the new behaviour), that the kit's typecheck is strict (for Python: pyright strict, so no unused imports), and shows how a step definition reaches not-yet-written code so that the typecheck passes and the scenario fails on a Then assertion rather than at import or in a Given/When step; a test asserts this on the captured request.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T1 (0470696): server/src/jobs/stepDefinitions.ts notWrittenYet(language) section; API tests 'M51c-AC1' in server/src/http/jobsRedGatePython.test.ts and server/src/http/jobsRedGate.test.ts assert it on the captured request (.harness/evidence/M51c-T1-verifier.log)"
+          ]
         },
         {
           "id": "M51c-AC2",
           "text": "Through the API with a scripted fake Ollama on a project created from the Python kit, using the kit's real `uv run pyright` and behave, a step-definition answer for a new `farewell` function that reaches `kit.farewell` the way the request shows passes the red gate (typecheck clean, every scenario fails on a Then assertion) and the job goes on to planning.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T1 (0470696): API test 'M51c-AC2' in server/src/http/jobsRedGatePython.test.ts - the request's verbatim Python example passes the real pyright/behave gate on attempt 1 with src/kit/farewell.py absent; checks frozen; job.stage planning; a plan model call (.harness/evidence/M51c-T1-verifier.log)"
+          ]
         },
         {
           "id": "M51c-AC3",
           "text": "In the same setting, a step-definition answer with a top-level `from kit.farewell import farewell` (the rerun's job 04 shape) still fails the red gate as compile_error, and the next step-definition request carries the pyright error text back to the model; `cd server && bun test && bun run typecheck` exits 0.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T2 (2555f14): API test 'M51c-AC3' in server/src/http/jobsRedGatePython.test.ts - top-level `from kit.farewell import farewell` gives compile_error on attempt 1; the second step-definition request contains 'kit.farewell' and 'could not be resolved' (.harness/evidence/M51c-T2-verifier.log); full suite + typecheck exit 0 (.harness/evidence/M51c-full-suite.log)"
+          ]
         }
       ],
       "tasks": [
@@ -22154,7 +22160,7 @@
             }
           ],
           "status": "ACCEPTED",
-          "commit": null,
+          "commit": "2555f14",
           "evidence": [
             ".harness/evidence/M51c-T2-worker.log",
             ".harness/evidence/M51c-T2-verifier.log",
@@ -22167,8 +22173,28 @@
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
-      "follow_ups": [],
+      "validation": [
+        {
+          "command": "cd server && bun test src/http/jobsRedGatePython.test.ts src/http/jobsRedGate.test.ts src/jobs/stepDefinitions.test.ts && bun run typecheck",
+          "result": "exit 0, 22 pass, 0 fail (T1 verifier)",
+          "artifact": ".harness/evidence/M51c-T1-verifier.log"
+        },
+        {
+          "command": "cd server && bun test src/http/jobsRedGatePython.test.ts && bun run typecheck",
+          "result": "exit 0, 10 pass, 0 fail (T2 verifier)",
+          "artifact": ".harness/evidence/M51c-T2-verifier.log"
+        },
+        {
+          "command": "cd server && bun test && bun run typecheck",
+          "result": "exit 0, 1007 pass, 0 fail across 91 files on the T2 tree (T2 verifier); milestone validation for the reviewer to run once on the final tree; baseline 9814fe5 was 1003 pass, 0 fail, typecheck exit 0",
+          "artifact": ".harness/evidence/M51c-full-suite.log"
+        }
+      ],
+      "follow_ups": [
+        "T1 (worker): the M51a line 'Use exactly this import: from behave import given, then, when ...' still tells the model to copy the pattern's import line exactly, while the new M51c text says to drop from it any decorator the file does not use (pyright strict reportUnusedImport, the rerun's job 06 error). The two sit slightly against each other; a later change may reword the M51a line.",
+        "T1/T2 note: `bun test -t <name>` on jobsRedGate*.test.ts skips the file's setup test and hangs; run whole files.",
+        "State file size: milestones.md is ~1300 lines, but every settled milestone except the most recent (M51b) is already archived to a heading/Status/Outcome/Detail stub; the rest is M51b-M52 (active or unsettled), so nothing further can be archived."
+      ],
       "complexity_signals": [],
       "ordering_decision": "Inserted before M51's third run on 2026-10-12 by the owner's decision on M51's rerun escalation (\"Another round of fixes\"). Not a split of M51: M51's four criteria are unchanged and M51 stays IN_PROGRESS; it resumes after M51c and M51d are DONE, and only with a fresh owner OK for one com.harness.server restart and for a third six-job run. The rerun's six stuck jobs stay on the server as a record (owner: \"Leave them\"). The fixes are proven with the scripted fake Ollama and the kits' real toolchains; whether they are enough for the live job model is shown only by a third run.",
       "plan": null,
