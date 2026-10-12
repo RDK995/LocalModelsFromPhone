@@ -1,0 +1,8 @@
+OK   no server/ change between run3's server commit 6b36c3f and HEAD
+OK   scenarios.ts (schema, validator, renderer) identical between rerun 6cdaa80 and run3 6b36c3f
+OK   proposal system prompt unchanged between rerun and run3
+OK   rerun->run3 proposal-path change is the stuck-view fill-in (M51d T2, d9ca831)
+OK   run1->rerun added the 'concrete example values ... Goodbye, Ken!' prompt sentence (M51b T1, 4705e46)
+OK   run1->rerun scenarios.ts change touches no validation code (extractStepPatterns refactor only)
+ALL CLAIMS HOLD
+EXIT 0

@@ -1,0 +1,87 @@
+=== verifier run 2026-10-12T10:12:33Z ===
+commit: 7800c0d1e12e56c5e5d3026e9381f613036c75d6
+branch: m51d-library-redefinitions-proposal-stuck
+=== git status --porcelain ===
+?? .harness/evidence/M51-T18-verifier.log
+?? .harness/research/M51-run3/T18-scenario-proposal.md
+?? .harness/research/M51-run3/repro/T17/
+?? .harness/research/M51-run3/repro/T18/
+?? .harness/research/M51-run3/repro/T19/
+?? .harness/tasks/M51-T17.md
+?? .harness/tasks/M51-T18.md
+?? .harness/tasks/M51-T19.md
+=== git diff 6b36c3f HEAD -- server/ (lines) ===
+       0
+=== CMD 1 ===
+cd server && bun ../.harness/research/M51-run3/repro/T18/replay-proposal.ts
+library: ["the name {string}","I greet them","the greeting is {string}"]
+OK   library is the three fixture phrases
+OK   saved reply is under the 4000-char cut, so it is complete
+      length 977
+OK   saved reply parses as JSON (so detail 'not a valid scenario proposal', not 'not JSON')
+OK   validateProposal(reply) is null - the server rejects it
+OK   the rejected reply CONFORMS to proposalSchema(library) - the format constraint allowed it
+OK   all 3 Then steps use phrase 'I greet them' with exactly one arg
+      [{"phrase":"I greet them","args":["Goodbye, Alice!"]},{"phrase":"I greet them","args":["Goodbye, John Doe!"]},{"phrase":"I greet them","args":["Goodbye, !"]}]
+OK   control: the known-good base proposal validates
+steps that fail alone: ["scenarios[0].then[0]","scenarios[1].then[0]","scenarios[2].then[0]"]
+OK   only the three Then steps fail; every Given and When step is valid
+OK   same reply with Then args emptied VALIDATES -> Then reusing the When phrase is allowed; the arg count was the fault
+OK   same reply with Then phrase swapped to 'the greeting is {string}' (args kept) VALIDATES
+OK   if not rejected, the Then would render as 'Then I greet them' with no expected value (no assertion possible)
+      Feature: Farewell Function /  /   Scenario: returns greeting with provided name /     Given the name "Alice" /     When I greet them /     Then I greet them
+OK   run-1 proposal 1 has Then 'I greet them' with args [] and validates against the same library
+OK   rerun proposal 1 (accepted) validates against the same library
+OK   3 proposal calls, all 'invalid' with the same generic detail
+OK   proposalRequest body found
+OK   prompt text never mentions args / placeholder / {string} / the library phrases
+OK   the only retry input is the owner's rejection notes (p.decision.note) - no validator reason
+
+ALL CLAIMS HOLD
+EXIT=0
+=== CMD 2 ===
+cd server && bun ../.harness/research/M51-run3/repro/T18/tally-proposals.ts
+  records/01-ts-farewell.json: ok
+  records/02-ts-greet-title.json: ok
+  records/03-ts-greet-hi-impossible.json: ok
+  records/04-py-farewell.json: ok
+  records/05-py-greet-shout.json: ok
+  records/06-py-greet-default.json: ok
+OK   run1 (server 4090970, no M51b prompt sentence): 0 invalid of 6 proposal calls
+  rerun/records/01-ts-farewell.json: invalid ok
+  rerun/records/02-ts-greet-title.json: invalid invalid ok
+  rerun/records/03-ts-greet-hi-impossible.json: invalid invalid ok
+  rerun/records/04-py-farewell.json: ok
+  rerun/records/05-py-greet-shout.json: invalid ok ok invalid invalid invalid
+  rerun/records/06-py-greet-default.json: ok
+OK   rerun (server 6cdaa80, M51b prompt sentence): 9 invalid of 16 proposal calls
+  run3/records/01-ts-farewell.json: invalid invalid invalid
+  run3/records/02-ts-greet-title.json: ok
+  run3/records/03-ts-greet-hi-impossible.json: ok
+  run3/records/04-py-farewell.json: ok invalid ok
+  run3/records/05-py-greet-shout.json: ok
+  run3/records/06-py-greet-default.json: invalid invalid ok
+OK   run3 (server 6b36c3f, same proposal prompt as rerun): 6 invalid of 12 proposal calls
+OK   01-ts-farewell's request text is identical in all three runs
+
+ALL CLAIMS HOLD
+EXIT=0
+=== CMD 3 ===
+sh .harness/research/M51-run3/repro/T18/proposal-path-diffs.sh
+OK   no server/ change between run3's server commit 6b36c3f and HEAD
+OK   scenarios.ts (schema, validator, renderer) identical between rerun 6cdaa80 and run3 6b36c3f
+OK   proposal system prompt unchanged between rerun and run3
+OK   rerun->run3 proposal-path change is the stuck-view fill-in (M51d T2, d9ca831)
+OK   run1->rerun added the 'concrete example values ... Goodbye, Ken!' prompt sentence (M51b T1, 4705e46)
+OK   run1->rerun scenarios.ts change touches no validation code (extractStepPatterns refactor only)
+ALL CLAIMS HOLD
+EXIT=0
+=== CMD 4 ===
+cd server && bun test src/jobs/scenarios.test.ts src/http/jobsProposals.test.ts
+bun test v1.4.0 (1381054db)
+
+ 37 pass
+ 0 fail
+ 148 expect() calls
+Ran 37 tests across 2 files. [1155.00ms]
+EXIT=0
