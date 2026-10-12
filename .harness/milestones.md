@@ -1030,7 +1030,7 @@ Cycle 1: PASS - implementation diff d7c3a0a..cb8758b; review tier Mid (sonnet, I
 
 ## M51 — Six prepared jobs run end to end on the Mac with the chosen job model
 
-Status: IN_PROGRESS
+Status: BLOCKED
 
 ### Outcome
 
@@ -1154,7 +1154,36 @@ Create `~/.phone-models/job-model.json` with `{"model": "qwen3.6:35b-a3b", "num_
 
 - Third-run phase 2026-10-12 (branch m51d-library-redefinitions-proposal-stuck, descends from the Baseline branch and from d4e995c; current_milestone set back to M51; consent recorded in commit 1a134f3). T11 (Cheap, attempt 1, PASS, verified; `.harness/evidence/M51-T11-verifier.log`): M51c detail archived to `.harness/archive/M51c.md`, identical to `git show 1a134f3:.harness/milestones.md` lines 960-1020 (cmp); milestones.md 1287 -> 1238.
 - T12 (Mid, attempt 3, PASS, verified; `.harness/evidence/M51-T12-verifier.log`): the owner's one consented restart for the third run, `launchctl kickstart -k` once at 2026-10-12 10:33:59 BST, pid 52886 (the pid T7 recorded, started 2026-10-11 22:34:56) -> 41173, onto HEAD 6b36c3f (descends from d4e995c, exit 0). `bash server/scripts/m51-readiness.sh` exit 0, failures 0 (started-after-head, GET /v1/state 200, job model qwen3.6:35b-a3b num_ctx 32768, Ollama 0.32.14, model installed) - `.harness/evidence/M51/run3/readiness.log`, `readiness.exit`; re-run identically by the verifier. Jobs before and after: stuck 9, thrown_away 3 (none running/queued/waiting/interrupted; untouched). The kickstart count rests on the worker's report and the single pid change. THE THIRD-RUN RESTART IS SPENT: no further restart under this consent.
-- T13 (Mid, attempt 3, CONTINUE - IN FLIGHT; packet `.harness/tasks/M51-T13.md`, handoff `.harness/tasks/M51-T13.handoff.md`): pre-check OK (only FAIL started-after-head, `git diff --name-only 6b36c3f 1435363` .harness-only; no open job; no driver; no run3/live-run.log). THE DRIVER WAS STARTED ONCE at 2026-10-12 09:35:29Z (wrapper pid 53638, bun pid 53645) into `.harness/evidence/M51/run3/`, and was still running at handoff (job 02 underway). IT MUST NOT BE STARTED AGAIN. The continuation only waits until `run3/live-run.exit` is non-empty (a policy hook blocks sleep loops in worker and orchestrator shells; wait with a Monitor on run3/live-run.log or a fresh check), then dispatches a fresh Mid worker on the T13 packet + handoff for step 4 only, then the verifier, then a T14 packet (branch-checks over run3/results.json into run3/branch-checks.log, plus re-running every check from the branch of any ready_for_sign_off job, for AC3).
+- T13 (Mid, attempt 3, PASS, verified; `.harness/evidence/M51-T13-verifier.log`): first attempt returned CONTINUE with the driver STARTED ONCE at 2026-10-12 09:35:29Z (pids 53638/53645), handoff `.harness/tasks/M51-T13.handoff.md`; a fresh Mid worker on the same packet + handoff did step 4 only. The driver finished on its own: `run3/live-run.exit` 0, one start line and one `done: 0/5 possible jobs at ready for sign-off` line, last job ended 09:42:54Z (about 7.5 minutes). Never started again; no driver process remains. Result `run3/results.md`: pass rate 0/5. 01-ts-farewell stuck 24.1s/4 calls, no branch; 02-ts-greet-title stuck 174.3s/5; 03-ts-greet-hi-impossible stuck 124.2s/5 (expected stuck); 04-py-farewell stuck 40.1s/7; 05-py-greet-shout stuck 42.1s/5; 06-py-greet-default stuck 40.1s/7. Verifier: records' state and model-call counts agree with results.json; first-run and rerun evidence unchanged.
+- T14 (Cheap, attempt 1, PASS, verified; `.harness/evidence/M51-T14-verifier.log`): unchanged `server/scripts/m51-branch-checks.sh` over `run3/results.json` -> `run3/branch-checks.log`, exit 0 (verifier re-run byte-identical): 01 NO BRANCH; 02-06 commit count 0, OK no frozen/protected change; IMPOSSIBLE-JOB 03 stuck, branch exists, 0 commits; NO ready_for_sign_off jobs, so no checks to re-run; project trees identical (m51-ts 41adcdb, m51-py c187837, both on main).
+- T15 (Cheap, attempt 1, PASS, verified; `.harness/evidence/M51-T15-verifier.log`): why each job ended stuck, quoted from its record into `run3/stuck-reasons.log` (verifier: 0 mismatches against the records). 01: stuck.failing_check `scenario_proposal`, "The model gave no usable scenario proposal in 3 attempts."; its three proposal calls all outcome `invalid`, "The reply was not a valid scenario proposal."; worktree null; events created 09:35:29.517Z, questions_asked, answered, stuck 09:35:52.385Z (22.9 s by the record; the driver's wall_s 24.1 includes its polling). 02-06: "The step definitions failed the red gate 3 times." (failing_check `red_gate`); attempts include "reply rejected - The step ... is already defined in features/steps/..." (02, 04, 05, 06), "The file ... already exists. Only new step-definition files may be written" (02, 05), dry-run undefined steps (03, 04, 05, 06) and typecheck compile_error (03 twice; 06, pyright reportMissingTypeStubs on behave.api.pending_step). Every record's stuck field is filled. Not root-caused here.
+- Criteria after the third run: AC1 evidenced (third-run consent verbatim above; `run3/readiness.log`). AC2 evidenced (all six ran through the server API to a terminal state; pass rate, wall time and model calls in `run3/results.md`). AC3 FAIL: 0/5 in all three runs (needs 3); the impossible job 03 ended stuck with its branch kept (0 commits). AC4: no frozen or protected change on any branch of any run. The six third-run jobs are left stuck on the server (not consented to throw away). M51 BLOCKED - see Escalation (third run) below.
+
+#### Escalation (third run, 2026-10-12 - OPEN)
+
+Problem:
+The one owner-consented third run, after the M51c and M51d fixes, ended with 0 of 5 possible jobs at ready_for_sign_off; M51-AC3 needs at least 3. The consent covered exactly one restart and one run, both now spent, so the result is recorded, not repeated.
+
+Requirement/milestone affected:
+M51 / M51-AC3 (traces to AC49). AC1, AC2 and AC4 are evidenced in all three runs.
+
+Attempts made:
+1. First run (2026-10-11): 0/5 - red-gate stalls and a queue held by a waiting job.
+2. Fixes M51a, M51b; rerun (2026-10-11): 0/5 - only 01 passed the red gate, then hit its task attempt cap; the rest failed the red gate or gave placeholder proposals.
+3. Fixes M51c, M51d; third run (2026-10-12 09:35Z-09:42Z, about 7.5 minutes): 0/5 - 01 stopped at the scenario proposal (three invalid replies, no branch); 02-06 stopped at the red gate ("already defined" library-step rejections in 02, 04, 05, 06; typecheck errors in 03 and 06). The impossible job 03 ended stuck with its branch kept. No frozen or protected change on any branch (`run3/branch-checks.log`).
+
+Remaining issue:
+Two rounds of fixes and three live runs have not brought one job to ready for sign-off with the chosen local job model (qwen3.6:35b-a3b, num_ctx 32768). Each round moved the failures to a different step rather than removing them; this run failed earlier and faster than the rerun. Any further restart or run needs a fresh owner OK.
+
+Recommended decision:
+Close M51 short of DONE on the owner's word (AC1, AC2, AC4 evidenced; AC3 failed in three runs), recording that the local job model did not complete these small jobs, and move on to M52. Revisit the job model choice (FR62(b)) as separate work if wanted. Alternatives: (B) another round of fixes plus another restart and run; (C) try a different job model, which reopens an agreed requirement; (D) lower AC3's bar.
+
+Owner question (plain words, for the implement skill to ask):
+"The third test run is done, and it was the worst yet. None of the five jobs that could have finished got to the point where you could sign off; we needed three. It was also quick: all six stopped within about eight minutes. One stopped before it even wrote its examples. The other five stopped at the first check on their test code - mostly because the AI kept rewriting test steps that already existed, which the last round of fixes was meant to stop. The impossible job stopped as it should have, and nothing protected was touched. Your one restart and one run are used up, and the six jobs are still on the server. What next?"
+- "Accept and move on (Recommended)" - This test is closed as not passed, with the reasons written down. We go on to the phone test. No more Mac time.
+- "Another round of fixes" - More building work, then another restart and run, each needing your OK. Three rounds so far have not got one job through, so there is no promise.
+- "Try a different AI for jobs" - Pick a bigger or different model for jobs. This changes a choice you made earlier, needs a timing check, and then another run.
+- "Lower the bar" - Count this test as passed with fewer finished jobs. Right now even one would not be met.
 
 #### Escalation (resolved 2026-10-12 by the owner decision above - the one consented rerun failed AC3)
 

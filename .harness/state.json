@@ -22499,7 +22499,7 @@
       "architecture": "C4, C5, C7, C9, C11; new job/project component pending owner agreement (see Follow-ups)",
       "requirements": [],
       "traces": "AC49",
-      "status": "IN_PROGRESS",
+      "status": "BLOCKED",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "5f73b8d17cfb5ba49c9312dee9847069f51d3583 on m51-six-live-jobs",
@@ -22515,7 +22515,10 @@
             ".harness/evidence/M51-T1b-verifier.log",
             ".harness/milestones.md M51 Evidence: owner consent for the rerun and 'Copy it, then go' decision, 2026-10-11",
             ".harness/evidence/M51/rerun/readiness.log",
-            ".harness/evidence/M51-T7-verifier.log"
+            ".harness/evidence/M51-T7-verifier.log",
+            ".harness/milestones.md M51 Evidence: owner consent for the third run, 2026-10-12",
+            ".harness/evidence/M51/run3/readiness.log",
+            ".harness/evidence/M51-T12-verifier.log"
           ]
         },
         {
@@ -22533,7 +22536,12 @@
             ".harness/evidence/M51/rerun/results.md",
             ".harness/evidence/M51/rerun/records/",
             ".harness/evidence/M51/rerun/live-run.log",
-            ".harness/evidence/M51-T9-verifier.log"
+            ".harness/evidence/M51-T9-verifier.log",
+            ".harness/evidence/M51/run3/results.json",
+            ".harness/evidence/M51/run3/results.md",
+            ".harness/evidence/M51/run3/live-run.log",
+            ".harness/evidence/M51/run3/records/",
+            ".harness/evidence/M51-T13-verifier.log"
           ]
         },
         {
@@ -22544,7 +22552,10 @@
             ".harness/evidence/M51/results.json: 0/5 possible jobs at ready_for_sign_off; 03 impossible job stuck",
             ".harness/evidence/M51/branch-checks.log: no ready job to re-run; 03 branch exists with 0 commits",
             ".harness/evidence/M51/rerun/results.json: rerun 0/5 possible jobs at ready_for_sign_off; 03 impossible job stuck (red gate, library step redefinition) with branch kept, 0 commits",
-            ".harness/evidence/M51/rerun/branch-checks.log: no ready job to re-run"
+            ".harness/evidence/M51/rerun/branch-checks.log: no ready job to re-run",
+            ".harness/evidence/M51/run3/results.md (0/5 at ready_for_sign_off; 03 stuck, branch kept, 0 commits)",
+            ".harness/evidence/M51/run3/stuck-reasons.log",
+            ".harness/evidence/M51/run3/branch-checks.log"
           ]
         },
         {
@@ -22557,7 +22568,10 @@
             ".harness/evidence/M51/records/",
             ".harness/evidence/M51/rerun/branch-checks.log (exit 0, no FROZEN-CHANGE; 01 lock commit 5a279b3 matches recorded hashes)",
             ".harness/evidence/M51-T10a-verifier.log",
-            ".harness/evidence/M51/rerun/records/"
+            ".harness/evidence/M51/rerun/records/",
+            ".harness/evidence/M51/run3/branch-checks.log",
+            ".harness/evidence/M51-T14-verifier.log",
+            ".harness/evidence/M51/run3/records/"
           ]
         }
       ],
@@ -22942,12 +22956,73 @@
               "tier": "Mid",
               "result": "CONTINUE",
               "detail": "pre-check OK; driver started ONCE 2026-10-12T09:35:29Z (pids 53638/53645), still running at handoff; must not be started again; handoff .harness/tasks/M51-T13.handoff.md"
+            },
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "detail": "continuation (fresh Mid worker, same packet + handoff), step 4 only: driver had finished, live-run.exit 0, one start and one done line (09:35:29Z-09:42:54Z); six jobs all stuck, 0/5 at ready_for_sign_off; first-run and rerun evidence unchanged; no driver process; verifier re-ran both Tests, records agree with results.json"
             }
           ],
-          "status": "IN_PROGRESS",
+          "status": "ACCEPTED",
           "evidence": [
             ".harness/evidence/M51/run3/pre-run-readiness.log",
-            ".harness/tasks/M51-T13.handoff.md"
+            ".harness/tasks/M51-T13.handoff.md",
+            ".harness/evidence/M51/run3/live-run.log",
+            ".harness/evidence/M51/run3/live-run.exit",
+            ".harness/evidence/M51/run3/results.json",
+            ".harness/evidence/M51/run3/results.md",
+            ".harness/evidence/M51/run3/records/",
+            ".harness/evidence/M51-T13-verifier.log"
+          ]
+        },
+        {
+          "id": "M51-T14",
+          "title": "branch checks over the third run's results (AC4)",
+          "packet": ".harness/tasks/M51-T14.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "run one existing, verified read-only script and save its output; no code change"
+          },
+          "attempts": [
+            {
+              "n": 1,
+              "tier": "Cheap",
+              "result": "PASS",
+              "detail": "m51-branch-checks.sh unchanged over run3/results.json, exit 0; 01 NO BRANCH; 02-06 0 commits, OK no frozen/protected change; IMPOSSIBLE-JOB 03 stuck, branch kept, 0 commits; no ready job; project trees identical; verifier re-run byte-identical"
+            }
+          ],
+          "status": "ACCEPTED",
+          "evidence": [
+            ".harness/evidence/M51/run3/branch-checks.log",
+            ".harness/evidence/M51/run3/branch-checks.exit",
+            ".harness/evidence/M51-T14-verifier.log"
+          ]
+        },
+        {
+          "id": "M51-T15",
+          "title": "why each third-run job ended stuck, quoted from its record",
+          "packet": ".harness/tasks/M51-T15.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "read-only extraction of fields from six saved JSON records into one log"
+          },
+          "attempts": [
+            {
+              "n": 1,
+              "tier": "Cheap",
+              "result": "PASS",
+              "detail": "six sections; verifier compared every field and last-8 events against the records, 0 mismatches"
+            }
+          ],
+          "status": "ACCEPTED",
+          "evidence": [
+            ".harness/evidence/M51/run3/stuck-reasons.log",
+            ".harness/evidence/M51-T15-verifier.log"
           ]
         }
       ],
@@ -22964,7 +23039,12 @@
         "M51 rerun: record 05-py-greet-shout has stuck: null although its events say stuck (same as first-run 01-03).",
         "M51 rerun: Python step definitions failed the typecheck on imports in 04 and 06 (red gate compile_error); 03 redefined a library step; 05 kept giving placeholder values.",
         "M51: .harness/tasks/M51-T10.md (check re-runs from ready branches, first-run 04 rescan from the backup) not dispatched: no ready job in either run, and the first run's 04 was already scanned at 0dd6383 in branch-checks.log.",
-        "M51 rerun, not planned as a fix: job 01's task 1 failed the scenarios check on all 5 attempts (AssertionError on the Then step; one task question answered \"Retry the task\") and 05's model gave 3 invalid scenario proposals after two placeholder rejections - model capability on these jobs, not a server defect found in the records; revisit with FR62(b) (the job model choice) if a third run fails the same way."
+        "M51 rerun, not planned as a fix: job 01's task 1 failed the scenarios check on all 5 attempts (AssertionError on the Then step; one task question answered \"Retry the task\") and 05's model gave 3 invalid scenario proposals after two placeholder rejections - model capability on these jobs, not a server defect found in the records; revisit with FR62(b) (the job model choice) if a third run fails the same way.",
+        "M51 third run: job 01-ts-farewell ended stuck in 22.9 s by its record (created 09:35:29.517Z to stuck 09:35:52.385Z; the driver's wall_s 24.1) with no branch or worktree: stuck.failing_check scenario_proposal, 'The model gave no usable scenario proposal in 3 attempts.', all three proposal calls outcome invalid 'The reply was not a valid scenario proposal.' (the saved output has a Then step reusing the When phrase 'I greet them'). Not root-caused.",
+        "M51 third run: records of 02, 04, 05 and 06 show red-gate attempts 'reply rejected - The step ... is already defined in features/steps/...' and (02 attempt 2, 05 attempt 3) 'The file ... already exists. Only new step-definition files may be written'; M51d was meant to remove library-step redefinitions rather than reject the reply. Observed in the records, not root-caused.",
+        "M51 third run: 06's last red-gate attempt failed the Python typecheck (pyright reportMissingTypeStubs on behave.api.pending_step); 03's on compile_error twice then undefined steps (not its planned contradiction). Not root-caused.",
+        "M51 third run: the record's stuck field is filled for all six jobs (stuck: null no longer seen).",
+        "M51 third run: the six third-run jobs are left stuck on the server and in the fixture projects (throwing them away not consented)."
       ],
       "complexity_signals": [
         "IMPLEMENTATION_PLUS_LIVE_PROOF"
@@ -22983,7 +23063,17 @@
         "2026-10-12 (implementation phase after the owner's \"Another round of fixes\"): the fixes are new implementation with several independently demonstrable outcomes, so they are not done inside M51 (proof only). Planned as M51c (Python step definitions that typecheck before the code exists) and M51d (library-step redefinitions removed rather than rejected; scenario-proposal stuck recorded; driver catches file-path values), ordered before M51; current_milestone set to M51c. Not planned: job 01's task hitting its 5-attempt cap on the scenarios check and 05's three invalid proposals after rejection - no defect found in the records (the model's replies, not the server), see Follow-ups. M51 resumes after M51d is DONE only with a fresh owner OK for one restart and a third run."
       ],
       "owner_consent": "2026-10-10, asked by the implement skill session just before dispatch. Question (verbatim): \"Next up is the big test run on your Mac: six small coding jobs, run start to finish by the server, to see how many it actually gets right. For that, the server program that runs in the background on your Mac has to be switched over to the newest code (everything finished up to the phone job screens). Switching it means a short restart — anything using it right then (chat on your phone, for example) would drop for a minute or so. The test itself then keeps the Mac's AI busy for a while, possibly an hour or more. Can I restart the server onto the new code and run the test?\" Answer (verbatim, selected option): \"Yes, restart and run\". Covers one restart of com.harness.server onto code at or after 5f73b8d and running the M51 live jobs; nothing else. | 2026-10-12 third run: Owner consent for the M51 third run (2026-10-12, asked by the implement skill session after M51c and M51d were DONE, HEAD d4e995c). Question (verbatim): \"The second round of fixes is finished and reviewed. They target what went wrong last time: broken Python test code, the AI redefining steps it shouldn't, and gaps in what gets recorded when a job gets stuck. To find out if they helped, the server on the Mac has to restart onto the new code, and then the same six practice jobs run again. That keeps the Mac's AI busy for about 1–3 hours. The six failed jobs from last time stay on the server untouched. The bar is still 3 of the 5 possible jobs ready for your sign-off, and there's no guarantee we reach it. Go ahead with the restart and the third run?\" Options: \"Yes, restart and run\" - \"One restart, one run of the six jobs, about 1–3 hours of Mac time. The result gets written down whatever it is, and nothing is repeated without asking you again.\"; \"Not yet\"; \"Accept and move on\". Answer (verbatim): \"Yes, restart and run\". Covers: exactly ONE com.harness.server restart onto the current code (at or after d4e995c) and exactly ONE run of the six prepared jobs. Does NOT cover: a second restart or another run; throwing away or changing the six earlier rerun jobs (they stay on the server as a record; they are stuck and do not hold the queue). If the run cannot proceed without touching them or anything else outside this consent, stop and escalate. Third-run evidence goes under `.harness/evidence/M51/run3/`, separate from the first run and the rerun.",
-      "escalation": null
+      "escalation": {
+        "problem": "The one owner-consented third run (after the M51c and M51d fixes) ended with 0 of 5 possible jobs at ready_for_sign_off; M51-AC3 needs at least 3. The consent covered exactly one restart and one run, both spent, so the result is recorded, not repeated.",
+        "affected": "M51 / M51-AC3 (traces to AC49). AC1, AC2 and AC4 evidenced in all three runs.",
+        "attempts": [
+          "First run 2026-10-11: 0/5 (red gate and queue stalls).",
+          "Fixes M51a, M51b; rerun 2026-10-11: 0/5 (01 passed the red gate then hit its task attempt cap; others red gate or placeholder proposals).",
+          "Fixes M51c, M51d; third run 2026-10-12 09:35Z-09:42Z (7.5 min): 0/5. 01 stuck at the scenario proposal (3 invalid replies, no branch); 02-06 stuck at the red gate (library-step 'already defined' rejections in 02, 04, 05, 06; typecheck errors in 03, 06). 03 (impossible) stuck with branch kept. No frozen or protected change on any branch."
+        ],
+        "remaining": "Three live runs and two rounds of fixes have not got a single job to ready for sign-off with the chosen local job model; each fix round moved the failures to an earlier or different step. Any further run needs new owner consent.",
+        "recommended": "Close M51 short of DONE on the owner's word (AC1, AC2, AC4 evidenced; AC3 failed in three runs), record that qwen3.6:35b-a3b at num_ctx 32768 did not complete these jobs, and move on to M52; revisit the job model choice FR62(b) as separate work if wanted. Alternatives: another fix round plus a new restart and run; try a different job model; amend AC3."
+      }
     },
     "M52": {
       "id": "M52",
