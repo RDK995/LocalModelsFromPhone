@@ -22125,7 +22125,7 @@
             }
           ],
           "status": "ACCEPTED",
-          "commit": null,
+          "commit": "0470696",
           "evidence": [
             ".harness/evidence/M51c-T1-worker.log",
             ".harness/evidence/M51c-T1-full.log",
@@ -22134,6 +22134,34 @@
           "criteria": [
             "M51c-AC1",
             "M51c-AC2"
+          ]
+        },
+        {
+          "id": "M51c-T2",
+          "title": "API test: top-level `from kit.farewell import farewell` still fails the red gate as compile_error and the pyright text reaches the next request",
+          "packet": ".harness/tasks/M51c-T2.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "one API test written from an assertion stated in the packet, following existing tests in the same file; no production change"
+          },
+          "attempts": [
+            {
+              "n": 1,
+              "tier": "Cheap",
+              "result": "PASS"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": null,
+          "evidence": [
+            ".harness/evidence/M51c-T2-worker.log",
+            ".harness/evidence/M51c-T2-verifier.log",
+            ".harness/evidence/M51c-full-suite.log"
+          ],
+          "criteria": [
+            "M51c-AC3"
           ]
         }
       ],

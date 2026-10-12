@@ -269,4 +269,24 @@ describe("step definitions and the red gate (Python)", () => {
     expect(job.stage).toBe("planning");
     expect(job.model_calls.some((c: any) => c.step === "plan")).toBe(true);
   }, 240000);
+
+  it("M51c-AC3: a step file importing kit.farewell before it exists fails the red gate as compile_error; the next request carries the pyright error back", async () => {
+    // The rerun's job 04 shape: a top-level import of a module that does not exist yet.
+    const topLevelImport = reply(
+      "features/steps/farewell_steps.py",
+      `from typing import Any\n\nfrom behave import then, when  # pyright: ignore[reportUnknownVariableType]\nfrom kit.farewell import farewell\n\n\n` +
+        `@when("I say farewell to them")\ndef step_farewell(context: Any) -> None:\n    context.result = farewell(context.name)\n\n\n` +
+        `@then('the farewell is "{expected}"')\ndef step_check(context: Any, expected: str) -> None:\n    assert context.result == expected\n`
+    );
+    const { id, from } = await approved(farewellProposal, [topLevelImport, reply("features/steps/farewell_steps.py", FAREWELL_STEPS)]);
+    const job = await waitForFrozen(id);
+    expect(gateEvents(job)).toContain("compile_error");
+    expect(gateEvents(job)).toContain("attempt 1: failed");
+    const stepRequests = requests.slice(from).filter((r) => r.format?.properties?.files);
+    expect(stepRequests.length).toBe(2);
+    const retry = stepRequests[1].messages[1].content as string;
+    expect(retry).toContain("kit.farewell");
+    expect(retry).toContain("could not be resolved");
+    expect(gateEvents(job)).toContain("attempt 2: passed");
+  }, 240000);
 });
