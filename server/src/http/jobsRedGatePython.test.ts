@@ -206,11 +206,8 @@ describe("step definitions and the red gate (Python)", () => {
     expect(existsSync(job.worktree.path)).toBe(true);
   }, 240000);
 
-  it("M51a-AC3: a reply that redefines a kit step is rejected before the red gate; the explanation goes into the next request", async () => {
-    const redefines = reply(
-      "features/steps/again_steps.py",
-      HEADER + '@when("I greet them")\ndef step_again(context: Any) -> None:\n    pass\n\n\n' + shoutThen("    assert context.greeting == expected")
-    );
+  it("M51a-AC3 (M51d-AC1): a reply that defines nothing but kit steps is rejected before the red gate; the explanation goes into the next request", async () => {
+    const redefines = reply("features/steps/again_steps.py", HEADER + '@when("I greet them")\ndef step_again(context: Any) -> None:\n    pass\n');
     const { id, from } = await approved(greet, [redefines, good]);
     const job = await waitForFrozen(id);
     const rejected = job.events.filter((e: any) => e.kind === "step_definitions_rejected");
@@ -223,6 +220,28 @@ describe("step definitions and the red gate (Python)", () => {
     expect(stepRequests[1].messages[1].content).toContain("Your previous attempt was rejected");
     expect(stepRequests[1].messages[1].content).toContain('The step "I greet them" is already defined');
     expect(gateEvents(job)).toContain("attempt 2: passed");
+  }, 240000);
+
+  it("M51d-AC1: a redefinition of a kit step is removed from a reply that also defines a new step; the red gate passes on attempt 1", async () => {
+    const mixed = reply(
+      "features/steps/again_steps.py",
+      HEADER + '@when("I greet them")\ndef step_again(context: Any) -> None:\n    pass\n\n\n' + shoutThen("    assert context.greeting == expected")
+    );
+    const { id } = await approved(greet, [mixed]);
+    const job = await waitForFrozen(id);
+    expect(job.events.filter((e: any) => e.kind === "step_definitions_rejected").length).toBe(0);
+    expect(gateEvents(job)).toContain("attempt 1: passed");
+    const removed = job.events.filter((e: any) => e.kind === "step_definitions_redefinitions_removed");
+    expect(removed.length).toBe(1);
+    expect(removed[0].detail).toContain('"I greet them"');
+    expect(removed[0].detail).toContain("features/steps/greet_steps.py");
+    expect(job.model_calls.filter((c: any) => c.step === "step_definitions")[0]).toMatchObject({ outcome: "ok" });
+    const written = readFileSync(join(job.worktree.path, "features/steps/again_steps.py"), "utf-8");
+    expect(written).not.toContain("I greet them");
+    expect(written).not.toContain("step_again");
+    expect(written).toContain("the greeting shouts");
+    expect(job.frozen_checks.files.map((f: any) => f.path)).toContain("features/steps/again_steps.py");
+    expect(job.stage).toBe("planning");
   }, 240000);
 
   it("M51a-AC1: the step-definition request marks each step new or already defined and shows one step file as the pattern", async () => {

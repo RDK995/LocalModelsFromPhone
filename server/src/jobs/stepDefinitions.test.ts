@@ -1,5 +1,6 @@
 import { describe, expect, it } from "bun:test";
-import { stepIsDefined } from "./stepDefinitions";
+import { removeLibraryRedefinitions, stepIsDefined, validateStepFiles } from "./stepDefinitions";
+import { extractStepPatterns } from "./scenarios";
 
 describe("stepIsDefined", () => {
   it("matches cucumber expressions", () => {
@@ -19,5 +20,97 @@ describe("stepIsDefined", () => {
   it("treats regex characters in a pattern literally", () => {
     expect(stepIsDefined("cost (usd)", ["cost (usd)"])).toBe(true);
     expect(stepIsDefined("cost usd", ["cost (usd)"])).toBe(false);
+  });
+});
+
+describe("removeLibraryRedefinitions (M51d)", () => {
+  const lib = new Map([["I greet them", "features/steps/greet.steps.ts"]]);
+  it("removes a multi-line TypeScript definition whose body has brackets in strings, and the import only it used", () => {
+    const src = [
+      'import assert from "node:assert/strict";',
+      'import { Then, When } from "@cucumber/cucumber";',
+      "",
+      'When("I greet them", async () => {',
+      '  const s = ") } (";',
+      "  if (s) {",
+      "    foo(1, (2));",
+      "  }",
+      "});",
+      "",
+      'Then("new {string}", (e: string) => {',
+      "  assert.equal(1, 1);",
+      "});",
+      "",
+    ].join("\n");
+    const out = removeLibraryRedefinitions(src, "typescript", lib);
+    expect(out.removed).toEqual(["I greet them"]);
+    expect(out.content).not.toContain("greet");
+    expect(out.content).toContain('import { Then } from "@cucumber/cucumber";');
+    expect(out.content).toContain('Then("new {string}"');
+    expect(extractStepPatterns(out.content, "typescript")).toEqual(["new {string}"]);
+  });
+  it("keeps an import that another definition still uses, and leaves a file with no redefinition unchanged", () => {
+    const src = 'import { When } from "@cucumber/cucumber";\nWhen("I greet them", () => {});\nWhen("other", () => {});\n';
+    const out = removeLibraryRedefinitions(src, "typescript", lib);
+    expect(out.content).toBe('import { When } from "@cucumber/cucumber";\nWhen("other", () => {});\n');
+    const same = removeLibraryRedefinitions(out.content, "typescript", lib);
+    expect(same).toEqual({ content: out.content, removed: [] });
+  });
+  it("removes a Python decorated function with its body and the unused behave name, keeping the comment", () => {
+    const src = [
+      "from typing import Any",
+      "",
+      "from behave import given, then, when  # pyright: ignore[reportUnknownVariableType]",
+      "",
+      "",
+      '@when("I greet them")',
+      "def step_again(",
+      "    context: Any,",
+      ") -> None:",
+      "    x = 1",
+      "",
+      "    pass",
+      "",
+      "",
+      '@then("new")',
+      "def step_new(context: Any) -> None:",
+      "    assert True",
+      "",
+    ].join("\n");
+    const out = removeLibraryRedefinitions(src, "python", lib);
+    expect(out.removed).toEqual(["I greet them"]);
+    expect(out.content).not.toContain("step_again");
+    expect(out.content).not.toContain("x = 1");
+    expect(out.content).toContain("from behave import given, then  # pyright: ignore[reportUnknownVariableType]");
+    expect(out.content).toContain('@then("new")\ndef step_new(context: Any) -> None:\n    assert True\n');
+    expect(extractStepPatterns(out.content, "python")).toEqual(["new"]);
+  });
+  it("removes only the decorator line when another decorator is stacked on the same function", () => {
+    const src = 'from behave import given, when\n\n\n@when("I greet them")\n@when("other")\ndef step(context):\n    pass\n';
+    const out = removeLibraryRedefinitions(src, "python", lib);
+    expect(out.content).toContain('@when("other")\ndef step(context):');
+    expect(out.content).not.toContain("I greet them");
+  });
+});
+
+describe("validateStepFiles redefinitions (M51d)", () => {
+  const lib = new Map([["I greet them", "features/steps/greet.steps.ts"]]);
+  const f = (content: string) => ({ files: [{ path: "features/steps/a.steps.ts", content }] });
+  it("removes redefinitions when a new step remains, and rejects a reply of library steps only", () => {
+    const mixed = validateStepFiles(f('When("I greet them", () => {});\nThen("new", () => {});\n'), "typescript", new Set(), lib);
+    expect(mixed).toMatchObject({ removed: [{ pattern: "I greet them", where: "features/steps/greet.steps.ts" }] });
+    const only = validateStepFiles(f('When("I greet them", () => {});\n'), "typescript", new Set(), lib);
+    expect(only).toEqual({
+      error: 'The step "I greet them" is already defined in features/steps/greet.steps.ts. Do not define it again; your feature steps can use it as it is.',
+    });
+  });
+  it("drops a file left with no definitions when another file keeps a new one", () => {
+    const r = validateStepFiles(
+      { files: [{ path: "features/steps/a.steps.ts", content: 'When("I greet them", () => {});\n' }, { path: "features/steps/b.steps.ts", content: 'Then("new", () => {});\n' }] },
+      "typescript",
+      new Set(),
+      lib
+    );
+    expect("files" in r && r.files.map((x) => x.path)).toEqual(["features/steps/b.steps.ts"]);
   });
 });

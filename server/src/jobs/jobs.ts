@@ -947,6 +947,7 @@ export class JobService {
       let outcome: "ok" | "invalid" | "error" = "error";
       let detail: string | undefined;
       let files: StepFile[] | null = null;
+      let removedRedefinitions: Array<{ pattern: string; where: string }> = [];
       try {
         const content = await this.chat(stepDefinitionsRequest(job, language, worktree, featurePath, previous, { model: this.jobModelName, numCtx: this.jobNumCtx }, preJob), this.signalFor(id));
         let parsed: unknown;
@@ -958,6 +959,7 @@ export class JobService {
         const checked = validateStepFiles(parsed, language, preJob, stepLibrary);
         if ("files" in checked) {
           files = checked.files;
+          removedRedefinitions = checked.removed ?? [];
           outcome = "ok";
         } else {
           outcome = "invalid";
@@ -976,6 +978,10 @@ export class JobService {
         ...(detail === undefined ? {} : { detail }),
       });
       job.updated_at = at;
+      // M51d: a redefinition of a library step is removed from the reply; say which ones.
+      for (const r of removedRedefinitions) {
+        job.events.push({ at, kind: "step_definitions_redefinitions_removed", detail: `attempt ${attempt}: removed "${r.pattern}" (already defined in ${r.where})` });
+      }
       let passed = false;
       if (files) {
         const written: string[] = [];

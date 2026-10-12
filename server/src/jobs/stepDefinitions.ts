@@ -47,7 +47,7 @@ export const STEP_DEFINITIONS_SCHEMA: Record<string, unknown> = {
 const extensionOf = (language: Language) => (language === "typescript" ? ".ts" : ".py");
 
 /**
- * The files the reply names, or the reason the whole attempt is rejected. Never throws, writes nothing.
+ * The files the reply names (M51d: minus any step definition already in the library, listed in `removed`), or the reason the whole attempt is rejected. Never throws, writes nothing.
  * `preJob` is the set of step files that existed before the job's first attempt: only those are refused as existing.
  * `library` maps each step pattern defined in those files to the file that defines it: a reply may not define one again.
  */
@@ -56,7 +56,7 @@ export function validateStepFiles(
   language: Language,
   preJob: ReadonlySet<string>,
   library: ReadonlyMap<string, string> = new Map()
-): { files: StepFile[] } | { error: string } {
+): { files: StepFile[]; removed?: Array<{ pattern: string; where: string }> } | { error: string } {
   const list = (value as { files?: unknown } | null)?.files;
   if (typeof value !== "object" || value === null || !Array.isArray(list) || list.length < 1 || list.length > MAX_FILES) {
     return { error: `The reply must be JSON with 1 to ${MAX_FILES} files: {"files":[{"path","content"}]}.` };
@@ -85,15 +85,121 @@ export function validateStepFiles(
     }
     files.push({ path, content: f.content });
   }
-  const again: string[] = [];
+  const removed: Array<{ pattern: string; where: string }> = [];
+  const kept: StepFile[] = [];
   for (const f of files) {
-    for (const pattern of extractStepPatterns(f.content, language)) {
-      const where = library.get(pattern);
-      if (where !== undefined) again.push(`The step "${pattern}" is already defined in ${where}. Do not define it again; your feature steps can use it as it is.`);
+    const out = removeLibraryRedefinitions(f.content, language, library);
+    removed.push(...out.removed.map((pattern) => ({ pattern, where: library.get(pattern) ?? "" })));
+    if (out.removed.length === 0) {
+      kept.push(f);
+      continue;
     }
+    // A file whose every definition was a redefinition has nothing left to write.
+    if (extractStepPatterns(out.content, language).length > 0) kept.push({ path: f.path, content: out.content });
   }
-  if (again.length > 0) return { error: [...new Set(again)].join(" ") };
-  return { files };
+  if (removed.length > 0 && kept.length === 0) {
+    // M51a: a reply that defines nothing but library steps is still rejected as a whole.
+    const again = removed.map(
+      (r) => `The step "${r.pattern}" is already defined in ${r.where}. Do not define it again; your feature steps can use it as it is.`
+    );
+    return { error: [...new Set(again)].join(" ") };
+  }
+  return removed.length > 0 ? { files: kept, removed } : { files };
+}
+
+// M51d: the same notion of a step definition as extractStepPatterns (scenarios.ts), but with positions.
+const TS_CALL = /\b(Given|When|Then)\s*\(\s*(["'`])((?:\\.|(?!\2)[^\\])*)\2/g;
+const PY_CALL = /^[ \t]*@(given|when|then|step)\s*\(\s*(["'])((?:\\.|(?!\2)[^\\])*)\2/gm;
+
+/** Index just after the parenthesis that closes the one at `open`, skipping string literals and comments. */
+function closingParen(text: string, open: number, language: Language): number {
+  let depth = 0;
+  for (let i = open; i < text.length; i++) {
+    const c = text[i];
+    if (c === '"' || c === "'" || c === "`") {
+      for (i++; i < text.length && text[i] !== c; i++) if (text[i] === "\\") i++;
+    } else if (language === "python" ? c === "#" : c === "/" && text[i + 1] === "/") {
+      for (; i < text.length && text[i] !== "\n"; i++);
+    } else if (language === "typescript" && c === "/" && text[i + 1] === "*") {
+      const end = text.indexOf("*/", i + 2);
+      i = end < 0 ? text.length : end + 1;
+    } else if (c === "(") depth++;
+    else if (c === ")" && --depth === 0) return i + 1;
+  }
+  return text.length;
+}
+
+/**
+ * Where the Python function decorated by the statement ending at `at` ends: after its body and the blank lines that follow.
+ * Null when another decorator is stacked on the same function (only the decorator line is then removed).
+ */
+function pythonDefEnd(text: string, at: number): number | null {
+  const lines = text.slice(at).split("\n");
+  // lines[0] is the rest of the decorator's last line
+  let i = 1;
+  for (; i < lines.length && lines[i].trim() === ""; i++);
+  if (i >= lines.length || !/^(async\s+def|def)\b/.test(lines[i])) return null;
+  i++;
+  // body: blank, indented, or closing-bracket continuation lines; the next top-level statement ends it
+  for (; i < lines.length && (lines[i].trim() === "" || /^[ \t)\]]/.test(lines[i])); i++);
+  return Math.min(at + lines.slice(0, i).join("\n").length + 1, text.length);
+}
+
+/** Drop the framework imports named in `names` that nothing else in the file uses any more. */
+function dropUnusedImports(text: string, names: Set<string>, language: Language): string {
+  const re =
+    language === "typescript"
+      ? /^import\s*\{([^}]*)\}\s*from\s*["']@cucumber\/cucumber["'];?[ \t]*\n/m
+      : /^from\s+behave\s+import\s+([^#\n]+?)[ \t]*(#[^\n]*)?\n/m;
+  const m = re.exec(text);
+  if (!m) return text;
+  const rest = text.slice(0, m.index) + text.slice(m.index + m[0].length);
+  const listed = m[1].split(",").map((n) => n.trim()).filter((n) => n !== "");
+  const keep = listed.filter((n) => !names.has(n) || new RegExp(`\\b${n}\\b`).test(rest));
+  if (keep.length === listed.length) return text;
+  if (keep.length === 0) return rest;
+  const line =
+    language === "typescript"
+      ? `import { ${keep.join(", ")} } from "@cucumber/cucumber";\n`
+      : `from behave import ${keep.join(", ")}${m[2] ? `  ${m[2]}` : ""}\n`;
+  return text.slice(0, m.index) + line + text.slice(m.index + m[0].length);
+}
+
+/**
+ * M51d: the file's text without any step definition whose pattern is already in the library, and the patterns removed.
+ * An import of a framework name that only a removed definition used goes too (the strict typecheck rejects an unused import).
+ */
+export function removeLibraryRedefinitions(
+  content: string,
+  language: Language,
+  library: ReadonlyMap<string, string>
+): { content: string; removed: string[] } {
+  const removed: string[] = [];
+  const names = new Set<string>();
+  let text = content;
+  for (const m of [...content.matchAll(language === "typescript" ? TS_CALL : PY_CALL)].reverse()) {
+    const pattern = m[3].replace(/\\(.)/g, "$1");
+    if (!library.has(pattern)) continue;
+    const start = m.index ?? 0;
+    let from = start;
+    let end = closingParen(text, text.indexOf("(", start), language);
+    if (language === "typescript") {
+      if (text[end] === ";") end++;
+      for (; text[end] === " " || text[end] === "\t"; end++);
+      if (text[end] === "\n") end++;
+    } else {
+      from = text.lastIndexOf("\n", start - 1) + 1;
+      const defEnd = pythonDefEnd(text, end);
+      if (defEnd !== null) end = defEnd;
+      else end = text.indexOf("\n", end) < 0 ? text.length : text.indexOf("\n", end) + 1;
+    }
+    text = text.slice(0, from) + text.slice(end);
+    removed.unshift(pattern);
+    names.add(m[1]);
+  }
+  if (removed.length === 0) return { content, removed };
+  text = dropUnusedImports(text, names, language).replace(/\n{4,}/g, "\n\n\n").replace(/\n+$/, "\n");
+  return { content: text, removed };
 }
 
 /** Each step pattern defined in the given pre-job step files of the worktree, mapped to the first file that defines it. */
