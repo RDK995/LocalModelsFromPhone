@@ -1057,7 +1057,7 @@ Cycle 1: PASS - implementation diff 7a38358..e0e8c3c (production 7a38358..20a9f1
 
 ## M51g — Every model answer in a job is kept, clipped, in its record, and scenario and step-definition calls are logged like the other job calls
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -1082,7 +1082,17 @@ f59f3a80e41eccae7b6b11478116ea1355398efb on m51g-model-answers-kept-and-logged
 
 ### Evidence
 
+Tasks:
+- T1 — clipped reply, reply length and thinking length on every model_calls[] entry; proposal and step-definition calls through chatLogged (jobs.ts, jobStore.ts, jobModel.ts + tests)   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS — commit ae819f0; packet .harness/tasks/M51g-T1.md; worker .harness/evidence/M51g-T1-worker.log; verifier .harness/evidence/M51g-T1-verifier.log
+
+Per criterion (verifier-confirmed test locations; the reviewer's evidence table decides):
+- M51g-AC1: server/src/http/jobsModelReplies.test.ts:125-158 (questions, not-JSON then accepted proposal, step definitions, plan with thinking, worker); :175-193 (clipped at MODEL_REPLY_CLIP_CHARS = 4000 with marker; thrown call keeps partial text); :195-205 (split, task_question)
+- M51g-AC2: server/src/http/jobsModelReplies.test.ts:161-173 (proposal lines), :155-158 (step_definitions line); server/src/http/jobsRecord.test.ts:163; full suite below
+
 ### Validation
+
+- `cd server && bun test src/http/jobsModelReplies.test.ts src/http/jobsJobModel.test.ts src/http/jobsPlan.test.ts src/http/jobsProposals.test.ts src/http/jobsRedGate.test.ts src/http/jobs.test.ts` — exit 0, 67 pass, 0 fail (T1 verifier)
+- Milestone validation for the reviewer to run once: `cd server && bun test && bun run typecheck` — T1 verifier observed 1049 pass, 0 fail, typecheck exit 0
 
 ### Review
 
@@ -1094,6 +1104,9 @@ f59f3a80e41eccae7b6b11478116ea1355398efb on m51g-model-answers-kept-and-logged
 
 - Ordering: Inserted before M51's fourth run on 2026-10-12 by the owner's decision on M51's research escalation ("Top five (Recommended)"). Not a split of M51: M51's four criteria are unchanged; M51 is IN_PROGRESS and resumes after M51e-M51h are DONE, only with a fresh owner OK for one com.harness.server restart and a fourth six-job run. The third run's jobs stay on the server untouched.
 - Planning note: Shape/size check 2026-10-12 (planning phase after the owner's decision): 2 criteria; real entry point the server API with the scripted fake Ollama; no named operational-complexity signal.
+- Implementation note: the worker implemented before writing the tests, so no failing (red) run was observed; the verifier could not confirm Red.
+- Implementation note: the FR41 tests assert hard-coded line counts for this scripted job (jobsModelReplies.test.ts:156, :169) rather than cross-checking against the proposal and step_definitions entries in model_calls[].
+- Implementation note: the split call still logs its FR41 line as step "plan" (unchanged; out of scope).
 
 ## M51h — A worker turn that thinks has room to finish, and a reply cut off at the length limit is reported as cut off
 

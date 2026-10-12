@@ -22730,7 +22730,7 @@
       "architecture": "C16 (jobs and projects, D-M36-1)",
       "requirements": [],
       "traces": "AC46, AC47, AC49",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "f59f3a80e41eccae7b6b11478116ea1355398efb on m51g-model-answers-kept-and-logged",
@@ -22740,20 +22740,63 @@
           "id": "M51g-AC1",
           "text": "Through the server API with a scripted fake Ollama, every job model call - questions, scenario proposal, step definitions, planning, split, task question and worker turn - appears in GET /v1/jobs/{id} `model_calls[]` with the model's reply text clipped to a stated limit (clipping marked) and the length of any thinking text, including replies that were rejected or were not JSON.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsModelReplies.test.ts:125-158 (questions :137, not-JSON then accepted proposal :140-142, step_definitions :145, plan with thinking :148, worker :151-152)",
+            "server/src/http/jobsModelReplies.test.ts:175-193 (over-limit reply clipped with marker; thrown call keeps partial text)",
+            "server/src/http/jobsModelReplies.test.ts:195-205 (split, task_question) - .harness/evidence/M51g-T1-verifier.log"
+          ]
         },
         {
           "id": "M51g-AC2",
           "text": "Scenario-proposal and step-definition calls each produce one FR41 log line through the same logging path as plan and worker calls (seen through the injected log in a test); `cd server && bun test && bun run typecheck` exits 0.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsModelReplies.test.ts:161-173 (one FR41 line per proposal call), :155-158 (one per step-definition call)",
+            "server/src/http/jobsRecord.test.ts:163 (FR41 steps equal model_calls steps)",
+            "cd server && bun test && bun run typecheck: 1049 pass, 0 fail, exit 0 - .harness/evidence/M51g-T1-verifier.log"
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M51g-T1",
+          "title": "Clipped reply, reply length and thinking length on every model_calls[] entry; proposal and step-definition calls through the FR41 logged path",
+          "packet": ".harness/tasks/M51g-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "reply recording on seven call sites and logged-path switch for two, across 3 production files of server/src/jobs with fake-Ollama API test oracles"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS"
+            }
+          ],
+          "commit": "ae819f0"
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
-      "follow_ups": [],
+      "validation": [
+        {
+          "command": "cd server && bun test src/http/jobsModelReplies.test.ts src/http/jobsJobModel.test.ts src/http/jobsPlan.test.ts src/http/jobsProposals.test.ts src/http/jobsRedGate.test.ts src/http/jobs.test.ts",
+          "result": "exit 0, 67 pass, 0 fail (T1 verifier)",
+          "artifact": ".harness/evidence/M51g-T1-verifier.log"
+        },
+        {
+          "command": "cd server && bun test && bun run typecheck",
+          "result": "milestone validation for the reviewer to run once on the final tree; T1 verifier observed 1049 pass, 0 fail, typecheck exit 0 on the T1 tree; baseline f59f3a8 had 1044 pass (M51f record)",
+          "artifact": ".harness/evidence/M51g-T1-verifier.log"
+        }
+      ],
+      "follow_ups": [
+        "Implementation note: the worker implemented before writing the tests, so no failing (red) run was observed; the verifier could not confirm Red.",
+        "Implementation note: the FR41 tests assert hard-coded line counts for this scripted job (jobsModelReplies.test.ts:156, :169) rather than cross-checking against the number of proposal and step_definitions entries in model_calls[].",
+        "Implementation note: the split call still logs its FR41 line as step \"plan\" (unchanged; out of scope)."
+      ],
       "complexity_signals": [],
       "ordering_decision": "Inserted before M51's fourth run on 2026-10-12 by the owner's decision on M51's research escalation (\"Top five (Recommended)\"); not a split of M51. Order M51e -> M51f -> M51g -> M51h (M51f uses M51e's keyword rule; then by the report's rank).",
       "plan": null,
