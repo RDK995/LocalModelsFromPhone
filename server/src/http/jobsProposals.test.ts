@@ -50,7 +50,7 @@ const noQuestions = JSON.stringify({ questions: [] });
 const askQ = JSON.stringify({
   questions: [{ text: "Which greeting?", options: [{ label: "Hello", suggested: true }, { label: "Hi", suggested: false }] }],
 });
-const good = (feature = "Greeting", extra: unknown[] = []) =>
+const good = (feature = "Greeting", extra: unknown[] = [{ new_step: "a log line is written" }]) =>
   JSON.stringify({
     feature,
     scenarios: [
@@ -63,6 +63,26 @@ const good = (feature = "Greeting", extra: unknown[] = []) =>
     ],
   });
 const withNew = good("Greeting", [{ new_step: "a log line is written" }]);
+/** M51f: every step is already in the library, so the plan adds nothing new to check. */
+const allLibrary = good("Greeting", []);
+/** Run 3 job 01's saved reply, verbatim (.harness/research/M51-run3/T18-scenario-proposal.md): a Then step "I greet them" given one value. */
+const run3Job01 = JSON.stringify({
+  feature: "Farewell Function",
+  scenarios: [
+    { name: "returns greeting with provided name",
+      given: [{ phrase: "the name {string}", args: ["Alice"] }],
+      when: [{ phrase: "I greet them", args: [] }],
+      then: [{ phrase: "I greet them", args: ["Goodbye, Alice!"] }] },
+    { name: "handles names with spaces",
+      given: [{ phrase: "the name {string}", args: ["John Doe"] }],
+      when: [{ phrase: "I greet them", args: [] }],
+      then: [{ phrase: "I greet them", args: ["Goodbye, John Doe!"] }] },
+    { name: "handles empty name",
+      given: [{ phrase: "the name {string}", args: [""] }],
+      when: [{ phrase: "I greet them", args: [] }],
+      then: [{ phrase: "I greet them", args: ["Goodbye, !"] }] },
+  ],
+});
 
 /** A job that reaches waiting_for_you/approval (no questions asked). */
 async function proposed(first = good()): Promise<any> {
@@ -144,6 +164,53 @@ describe("job scenario proposals", () => {
       expect(shown.proposals).toHaveLength(1);
       expect(shown.model_calls.map((c: any) => `${c.step}:${c.outcome}`)).toEqual(["questions:ok", "proposal:invalid", "proposal:ok"]);
     }
+  });
+
+  it("M51f-AC1: a plan whose every step is already in the library is rejected before the owner sees it; 3 of them make the job stuck", async () => {
+    requests.length = 0;
+    replies.length = 0;
+    replies.push(noQuestions, allLibrary, allLibrary, allLibrary);
+    const res = await post("/v1/jobs", { project: "demo", request: "x" });
+    const stuck = await waitFor(((await res.json()) as any).id, "stuck");
+    expect(stuck.proposals).toEqual([]);
+    expect(stuck.model_calls.map((c: any) => `${c.step}:${c.outcome}`)).toEqual(["questions:ok", "proposal:invalid", "proposal:invalid", "proposal:invalid"]);
+    expect(stuck.model_calls[1].detail).toContain("adds no new step to check");
+    expect(stuck.stuck.reason).toBe("The model gave no usable scenario proposal in 3 attempts.");
+    expect(stuck.stuck.failing_check).toBe("scenario_proposal");
+    expect(stuck.stuck.output).toBe(allLibrary);
+    expect(stuck.stuck.steps_tried).toHaveLength(3);
+    expect(requests.some((r) => r.format?.properties?.files)).toBe(false);
+  });
+
+  it("M51f-AC1: one all-library plan is rejected and the next plan with a new step is shown", async () => {
+    replies.length = 0;
+    replies.push(noQuestions, allLibrary, withNew);
+    const res = await post("/v1/jobs", { project: "demo", request: "x" });
+    const shown = await waitFor(((await res.json()) as any).id, "waiting_for_you");
+    expect(shown.proposals).toHaveLength(1);
+    expect(shown.model_calls.map((c: any) => `${c.step}:${c.outcome}`)).toEqual(["questions:ok", "proposal:invalid", "proposal:ok"]);
+  });
+
+  it("M51f-AC2: a rejected proposal gets a specific reason, kept in the events, and the next request carries the earlier reply and the reason", async () => {
+    requests.length = 0;
+    replies.length = 0;
+    replies.push(noQuestions, run3Job01, withNew);
+    const res = await post("/v1/jobs", { project: "demo", request: "x" });
+    const shown = await waitFor(((await res.json()) as any).id, "waiting_for_you");
+    const rejected = shown.events.find((e: any) => e.kind === "proposal_rejected");
+    expect(rejected.detail).toContain('Scenario "returns greeting with provided name"');
+    expect(rejected.detail).toContain('Then step "I greet them"');
+    expect(rejected.detail).toContain("takes no values");
+    expect(shown.model_calls[1].detail).toContain("takes no values");
+    const proposalRequests = requests.filter((r) => r.format?.properties?.scenarios);
+    expect(proposalRequests).toHaveLength(2);
+    expect(proposalRequests[0].messages).toHaveLength(2);
+    const msgs = proposalRequests[1].messages;
+    expect(msgs).toHaveLength(4);
+    expect(msgs[2]).toEqual({ role: "assistant", content: run3Job01 });
+    expect(msgs[3].role).toBe("user");
+    expect(msgs[3].content).toContain("takes no values");
+    expect(msgs[3].content).toContain('Scenario "returns greeting with provided name"');
   });
 
   it("goes stuck after 3 invalid proposals", async () => {

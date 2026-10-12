@@ -195,10 +195,18 @@ describe("step definitions and the red gate", () => {
     // the frozen job moves on to planning; only the step-definition requests (answering a `files` schema) are counted here
     const stepRequests = requests.slice(from).filter((r) => r.format?.properties?.files);
     expect(stepRequests.length).toBe(2);
-    const second = stepRequests[1].messages[1].content as string;
+    // M51f-AC3: user (original request), assistant (the earlier reply, verbatim), user (the reason)
+    expect(stepRequests[0].messages).toHaveLength(2);
+    expect(stepRequests[1].messages).toHaveLength(4);
+    expect(stepRequests[1].messages[1].content).toBe(stepRequests[0].messages[1].content);
+    expect(stepRequests[1].messages[2]).toEqual({ role: "assistant", content: leavesUndefined });
+    const second = stepRequests[1].messages[3].content as string;
+    expect(stepRequests[1].messages[3].role).toBe("user");
+    expect(second).toContain("Your previous attempt was rejected");
     expect(second).toContain("undefined");
     expect(second).toContain("the greeting shouts");
     expect(stepRequests[0].messages[1].content).not.toContain("Your previous attempt was rejected");
+    expect(stepRequests[1].messages[1].content).not.toContain("Your previous attempt was rejected");
     // the failed attempt's file was removed
     expect(existsSync(join(job.worktree.path, "features/steps/other.steps.ts"))).toBe(false);
     expect(job.model_calls.filter((c: any) => c.step === "step_definitions").length).toBe(2);
@@ -300,8 +308,12 @@ describe("step definitions and the red gate", () => {
     expect(job.model_calls.filter((c: any) => c.step === "step_definitions")[0]).toMatchObject({ outcome: "invalid" });
     const stepRequests = requests.slice(from).filter((r) => r.format?.properties?.files);
     expect(stepRequests.length).toBe(2);
-    expect(stepRequests[1].messages[1].content).toContain("Your previous attempt was rejected");
-    expect(stepRequests[1].messages[1].content).toContain('The step "I greet them" is already defined');
+    // M51f-AC3: the earlier (rejected) reply goes back as an assistant message, then the reason as a user message
+    expect(stepRequests[1].messages.map((m: any) => m.role)).toEqual(["system", "user", "assistant", "user"]);
+    expect(stepRequests[1].messages[2].content).toBe(redefines);
+    expect(stepRequests[1].messages[3].content).toContain("Your previous attempt was rejected");
+    expect(stepRequests[1].messages[3].content).toContain('The step "I greet them" is already defined');
+    expect(stepRequests[1].messages[1].content).not.toContain("Your previous attempt was rejected");
     expect(gateEvents(job)).toContain("attempt 2: passed");
   }, 240000);
 

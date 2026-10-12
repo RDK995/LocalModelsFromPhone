@@ -29,7 +29,7 @@ import { readRange, runCheckAction, runCommandAction, runFileChecks, searchFiles
 import { captureSignOff, signOffView } from "./signOff";
 import { createJobWorktree, deleteJobBranch, removeJobWorktree, resetJobWorktree, undoLastCommit } from "./worktree";
 import { addToStepLibrary, readServerStepLibrary } from "./stepLibrary";
-import { proposalSchema, readStepLibrary, readStepLibraryEntries, renderFeature, renderPlainText, validateProposal, type Proposal } from "./scenarios";
+import { proposalSchema, readStepLibrary, readStepLibraryEntries, renderFeature, renderPlainText, checkProposal, type Proposal } from "./scenarios";
 
 export const MAX_QUESTION_ATTEMPTS = 3;
 export const MAX_PROPOSAL_ATTEMPTS = 3;
@@ -938,6 +938,7 @@ export class JobService {
     // M51e: behave matches a step only under its own keyword, so the Python comparison is on (keyword, pattern) pairs.
     const stepLibraryKeyed = language === "python" ? readStepLibraryDefinitions(worktree, language, preJob) : undefined;
     let previous: string | null = null;
+    let previousReply: string | null = null;
     // M51a/FR71: one short line per attempt, for the stuck view.
     const stepsTried: string[] = [];
     for (let attempt = 1; attempt <= MAX_STEP_DEFINITION_ATTEMPTS; attempt++) {
@@ -950,8 +951,10 @@ export class JobService {
       let detail: string | undefined;
       let files: StepFile[] | null = null;
       let removedRedefinitions: Array<{ pattern: string; where: string }> = [];
+      let replyText: string | null = null;
       try {
-        const content = await this.chat(stepDefinitionsRequest(job, language, worktree, featurePath, previous, { model: this.jobModelName, numCtx: this.jobNumCtx }, preJob), this.signalFor(id));
+        const content = await this.chat(stepDefinitionsRequest(job, language, worktree, featurePath, previous, { model: this.jobModelName, numCtx: this.jobNumCtx }, preJob, previousReply), this.signalFor(id));
+        replyText = content;
         let parsed: unknown;
         try {
           parsed = JSON.parse(content);
@@ -984,6 +987,7 @@ export class JobService {
       for (const r of removedRedefinitions) {
         job.events.push({ at, kind: "step_definitions_redefinitions_removed", detail: `attempt ${attempt}: removed "${r.pattern}" (already defined in ${r.where})` });
       }
+      previousReply = replyText;
       let passed = false;
       if (files) {
         const written: string[] = [];
@@ -1788,6 +1792,7 @@ export class JobService {
         : undefined;
     // FR71: what the give-up shows: the last reply (or rejection note) and one line per unusable attempt.
     let lastOutput = "";
+    let rejectedAttempt: { reply: string; reason: string } | null = null;
     const stepsTried: string[] = [];
     for (let attempt = 1; attempt <= MAX_PROPOSAL_ATTEMPTS; attempt++) {
       const job = this.store.load(id);
@@ -1797,7 +1802,7 @@ export class JobService {
       let detail: string | undefined;
       let proposal: Proposal | null = null;
       try {
-        const content = await this.chat(this.proposalRequest(job, language, library));
+        const content = await this.chat(this.proposalRequest(job, language, library, rejectedAttempt));
         lastOutput = content;
         let parsed: unknown;
         try {
@@ -1806,9 +1811,13 @@ export class JobService {
           parsed = undefined;
           detail = "The reply was not JSON.";
         }
-        proposal = validateProposal(parsed, library);
+        if (parsed !== undefined) {
+          const checked = checkProposal(parsed, library, keyedLibrary, true);
+          if (checked.ok) proposal = checked.value;
+          else detail = checked.reason;
+        }
         outcome = proposal ? "ok" : "invalid";
-        if (!proposal) detail = parsed === undefined ? "The reply was not JSON." : "The reply was not a valid scenario proposal.";
+        if (!proposal) rejectedAttempt = { reply: content, reason: detail ?? "The reply was not a valid scenario proposal." };
       } catch (error) {
         detail = error instanceof Error ? error.message : String(error);
         lastOutput = detail;
@@ -1839,6 +1848,7 @@ export class JobService {
         this.save(job);
         return;
       }
+      if (outcome === "invalid") job.events.push({ at, kind: "proposal_rejected", detail: `attempt ${attempt}: ${detail}` });
       stepsTried.push(`attempt ${attempt}: ${outcome === "error" ? "model call failed" : "reply rejected"} - ${(detail ?? "").split("\n")[0]}`);
       if (attempt === MAX_PROPOSAL_ATTEMPTS) {
         const reason = `The model gave no usable scenario proposal in ${MAX_PROPOSAL_ATTEMPTS} attempts.`;
@@ -1851,7 +1861,7 @@ export class JobService {
     }
   }
 
-  private proposalRequest(job: Job, language: string, library: string[]): OllamaChatRequest {
+  private proposalRequest(job: Job, language: string, library: string[], rejected: { reply: string; reason: string } | null = null): OllamaChatRequest {
     const qa = job.questions.map((q, i) => {
       const a = job.answers.find((x) => x.question === i);
       const answer = a ? (a.option !== undefined ? q.options[a.option]?.label : a.text) : "(no answer)";
@@ -1877,6 +1887,12 @@ export class JobService {
             "Do not use parameter names such as \"name\", \"expected\" or \"value\". Reply with JSON only.",
         },
         { role: "user", content: parts.join("\n\n") },
+        ...(rejected
+          ? [
+              { role: "assistant" as const, content: rejected.reply },
+              { role: "user" as const, content: `Your previous answer was rejected. What went wrong:\n${rejected.reason}\n\nFix it and answer again.` },
+            ]
+          : []),
       ],
       format: proposalSchema(library),
       options: { num_ctx: this.jobNumCtx },

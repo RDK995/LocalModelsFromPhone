@@ -217,8 +217,12 @@ describe("step definitions and the red gate (Python)", () => {
     expect(job.model_calls.filter((c: any) => c.step === "step_definitions")[0]).toMatchObject({ outcome: "invalid" });
     const stepRequests = requests.slice(from).filter((r) => r.format?.properties?.files);
     expect(stepRequests.length).toBe(2);
-    expect(stepRequests[1].messages[1].content).toContain("Your previous attempt was rejected");
-    expect(stepRequests[1].messages[1].content).toContain('The step "I greet them" is already defined');
+    // M51f-AC3: the earlier (rejected) reply goes back as an assistant message, then the reason as a user message
+    expect(stepRequests[1].messages.map((m: any) => m.role)).toEqual(["system", "user", "assistant", "user"]);
+    expect(stepRequests[1].messages[2].content).toBe(redefines);
+    expect(stepRequests[1].messages[3].content).toContain("Your previous attempt was rejected");
+    expect(stepRequests[1].messages[3].content).toContain('The step "I greet them" is already defined');
+    expect(stepRequests[1].messages[1].content).not.toContain("Your previous attempt was rejected");
     expect(gateEvents(job)).toContain("attempt 2: passed");
   }, 240000);
 
@@ -309,10 +313,35 @@ describe("step definitions and the red gate (Python)", () => {
     expect(gateEvents(job)).toContain("attempt 1: failed");
     const stepRequests = requests.slice(from).filter((r) => r.format?.properties?.files);
     expect(stepRequests.length).toBe(2);
-    const retry = stepRequests[1].messages[1].content as string;
+    // M51f-AC3: a failed red gate sends the earlier reply back as an assistant message, then the failure as a user message
+    expect(stepRequests[1].messages.map((m: any) => m.role)).toEqual(["system", "user", "assistant", "user"]);
+    expect(stepRequests[1].messages[2].content).toBe(topLevelImport);
+    const retry = stepRequests[1].messages[3].content as string;
     expect(retry).toContain("kit.farewell");
     expect(retry).toContain("could not be resolved");
     expect(gateEvents(job)).toContain("attempt 2: passed");
+  }, 240000);
+
+  // M51f-AC1: a plan that uses only kit phrases, each under its own keyword, adds no new step to check.
+  it("M51f-AC1: a plan of only kit steps under their own keywords is rejected before the owner sees it; 3 of them make the job stuck, with no step-definition call", async () => {
+    const allKit = proposal(name("Alice"), library("I greet them"), { phrase: 'the greeting is "{expected}"', args: ["Hello, Alice!"] });
+    replies.length = 0;
+    const from = requests.length;
+    replies.push(JSON.stringify({ questions: [] }), allKit, allKit, allKit);
+    const created = (await (await post("/v1/jobs", { project: "demo", request: "greet someone" })).json()) as any;
+    let job: any;
+    for (const deadline = Date.now() + 240000; Date.now() < deadline; await Bun.sleep(50)) {
+      job = (await (await get(`/v1/jobs/${created.id}`)).json()) as any;
+      if (job.state === "stuck" || job.state === "waiting_for_you") break;
+    }
+    expect(job.state).toBe("stuck");
+    expect(job.proposals).toEqual([]);
+    expect(job.model_calls.filter((c: any) => c.step === "proposal").map((c: any) => c.outcome)).toEqual(["invalid", "invalid", "invalid"]);
+    expect(job.model_calls.find((c: any) => c.step === "proposal").detail).toContain("adds no new step to check");
+    expect(job.stuck.failing_check).toBe("scenario_proposal");
+    expect(job.stuck.reason).toBe("The model gave no usable scenario proposal in 3 attempts.");
+    expect(job.stuck.output).toBe(allKit);
+    expect(requests.slice(from).some((r: any) => r.format?.properties?.files)).toBe(false);
   }, 240000);
 
   // M51e: behave matches a step only among definitions registered under its keyword, so a kit @then phrase used as a Given is a new step.

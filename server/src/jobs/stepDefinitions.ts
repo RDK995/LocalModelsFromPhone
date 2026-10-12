@@ -387,7 +387,9 @@ export function stepDefinitionsRequest(
   featurePath: string,
   previous: string | null,
   config: { model: string; numCtx: number } = { model: JOB_MODEL, numCtx: JOB_NUM_CTX },
-  preJob: ReadonlySet<string> = new Set(stepFilesOnDisk(worktree))
+  preJob: ReadonlySet<string> = new Set(stepFilesOnDisk(worktree)),
+  /** The model's earlier reply, verbatim: with `previous`, it goes back as an assistant message followed by the reason. */
+  previousReply: string | null = null
 ): OllamaChatRequest {
   const steps = job.approved_scenarios?.plain_text.steps ?? [];
   const patterns = [...readStepLibraryFiles(worktree, language, preJob).keys()];
@@ -423,7 +425,9 @@ export function stepDefinitionsRequest(
     );
   }
   parts.push(notWrittenYet(language));
-  if (previous) parts.push(`Your previous attempt was rejected. What went wrong:\n${previous}\n\nFix it and answer again.`);
+  const retry = previous ? `Your previous attempt was rejected. What went wrong:\n${previous}\n\nFix it and answer again.` : null;
+  // Without an earlier reply to show (none was received), the reason stays in the single user message as before.
+  if (retry && previousReply === null) parts.push(retry);
   return {
     model: config.model,
     messages: [
@@ -437,6 +441,7 @@ export function stepDefinitionsRequest(
           'Reply with JSON only: {"files":[{"path":"...","content":"..."}]}.',
       },
       { role: "user", content: parts.join("\n\n") },
+      ...(retry && previousReply !== null ? [{ role: "assistant" as const, content: previousReply }, { role: "user" as const, content: retry }] : []),
     ],
     format: STEP_DEFINITIONS_SCHEMA,
     options: { num_ctx: config.numCtx },

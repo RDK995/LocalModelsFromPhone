@@ -37,7 +37,7 @@ const proposal = JSON.stringify({
       name: "Greet Ann",
       given: [{ phrase: "the name {string}", args: ["Ann"] }],
       when: [{ phrase: "I greet them", args: [] }],
-      then: [{ phrase: "the greeting is {string}", args: ["Hello, Ann!"] }],
+      then: [{ phrase: "the greeting is {string}", args: ["Hello, Ann!"] }, { new_step: "a log line is written" }],
     },
   ],
 });

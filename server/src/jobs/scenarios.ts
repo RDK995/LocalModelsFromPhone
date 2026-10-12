@@ -146,65 +146,104 @@ const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "obj
 const isStrings = (v: unknown): v is string[] => Array.isArray(v) && v.every((x) => typeof x === "string");
 const nonEmpty = (v: unknown): v is string => typeof v === "string" && v.trim() !== "";
 
-function validateStep(v: unknown, library: Set<string>): Step | null {
-  if (!isRecord(v)) return null;
+type Checked<T> = { ok: true; value: T } | { ok: false; reason: string };
+const fail = (reason: string): { ok: false; reason: string } => ({ ok: false, reason });
+const GROUP_NAMES = { given: "Given", when: "When", then: "Then" } as const;
+
+function validateStep(v: unknown, library: Set<string>, where: string): Checked<Step> {
+  if (!isRecord(v)) return fail(`${where}: a step must be an object with a "phrase" and "args", or a "new_step".`);
   if (typeof v.phrase === "string") {
-    if (!library.has(v.phrase) || !isStrings(v.args)) return null;
-    if (v.args.length !== placeholders(v.phrase).length) return null;
-    return { phrase: v.phrase, args: [...v.args] };
+    const at = `${where} "${v.phrase}"`;
+    if (!library.has(v.phrase)) return fail(`${at}: this phrase is not in the step library. Use a library phrase exactly, or give the step as new_step.`);
+    if (!isStrings(v.args)) return fail(`${at}: "args" must be a list of strings.`);
+    const wanted = placeholders(v.phrase).length;
+    if (v.args.length !== wanted) {
+      return fail(
+        wanted === 0
+          ? `${at}: this phrase has no {placeholders}, so it takes no values, but ${v.args.length} ${v.args.length === 1 ? "was" : "were"} given. Give "args" as an empty list.`
+          : `${at}: this phrase has ${wanted} {placeholder${wanted === 1 ? "" : "s"}}, so it takes exactly ${wanted} value${wanted === 1 ? "" : "s"}, but ${v.args.length} ${v.args.length === 1 ? "was" : "were"} given.`
+      );
+    }
+    return { ok: true, value: { phrase: v.phrase, args: [...v.args] } };
   }
-  if (nonEmpty(v.new_step)) return { new_step: v.new_step };
-  return null;
+  if (nonEmpty(v.new_step)) return { ok: true, value: { new_step: v.new_step } };
+  return fail(`${where}: a step needs either a "phrase" (a library phrase) or a non-empty "new_step".`);
 }
 
-function validateSteps(v: unknown, library: Set<string>): Step[] | null {
-  if (!Array.isArray(v) || v.length === 0) return null;
+function validateSteps(v: unknown, library: Set<string>, scenario: string, group: keyof typeof GROUP_NAMES): Checked<Step[]> {
+  const name = GROUP_NAMES[group];
+  if (!Array.isArray(v) || v.length === 0) return fail(`${scenario}: the ${name} group must be a list with at least one step.`);
   const out: Step[] = [];
   for (const s of v) {
-    const step = validateStep(s, library);
-    if (!step) return null;
-    out.push(step);
+    const step = validateStep(s, library, `${scenario}, ${name} step`);
+    if (!step.ok) return step;
+    out.push(step.value);
   }
-  return out;
+  return { ok: true, value: out };
 }
 
-function validateExamples(v: unknown): Examples | null {
-  if (!isRecord(v) || !isStrings(v.header) || v.header.length === 0 || !Array.isArray(v.rows) || v.rows.length === 0) return null;
+function validateExamples(v: unknown, scenario: string): Checked<Examples> {
+  const at = `${scenario}, Examples table`;
+  if (!isRecord(v) || !isStrings(v.header) || v.header.length === 0) return fail(`${at}: "header" must be a non-empty list of strings.`);
+  if (!Array.isArray(v.rows) || v.rows.length === 0) return fail(`${at}: "rows" must be a non-empty list of rows.`);
   const width = v.header.length;
   const rows: string[][] = [];
   for (const r of v.rows) {
-    if (!isStrings(r) || r.length !== width) return null;
+    if (!isStrings(r)) return fail(`${at}: every row must be a list of strings.`);
+    if (r.length !== width) return fail(`${at}: every row must have ${width} cell${width === 1 ? "" : "s"} (one per header column), but a row has ${r.length}.`);
     rows.push([...r]);
   }
-  return { header: [...v.header], rows };
+  return { ok: true, value: { header: [...v.header], rows } };
 }
 
-/** The typed proposal, or null when the model's reply does not meet the rules. Never throws. */
-export function validateProposal(value: unknown, library: string[]): Proposal | null {
+export const NO_NEW_STEP_REASON =
+  "The plan adds no new step to check: every step is already in the step library. Add at least one new step (new_step) that checks the behaviour this job asks for.";
+
+/**
+ * The typed proposal, or the specific reason the model's reply does not meet the rules (scenario, step and rule broken).
+ * `keyedLibrary` (Python kit, M51e) decides which phrases are existing steps: a library phrase under a keyword it is not
+ * defined under is a new step. With `requireNewStep`, a plan with no new step at all is rejected. Never throws.
+ */
+export function checkProposal(value: unknown, library: string[], keyedLibrary?: readonly LibraryEntry[], requireNewStep = false): Checked<Proposal> {
   try {
-    if (!isRecord(value) || !nonEmpty(value.feature)) return null;
+    if (!isRecord(value)) return fail("The reply must be a JSON object with a feature and scenarios.");
+    if (!nonEmpty(value.feature)) return fail('The proposal needs a non-empty "feature" title.');
     const list = value.scenarios;
-    if (!Array.isArray(list) || list.length < 1 || list.length > MAX_SCENARIOS) return null;
+    if (!Array.isArray(list) || list.length < 1 || list.length > MAX_SCENARIOS) return fail(`"scenarios" must be a list of 1 to ${MAX_SCENARIOS} scenarios.`);
     const lib = new Set(library);
     const scenarios: ProposedScenario[] = [];
-    for (const s of list) {
-      if (!isRecord(s) || !nonEmpty(s.name)) return null;
-      const given = validateSteps(s.given, lib);
-      const when = validateSteps(s.when, lib);
-      const then = validateSteps(s.then, lib);
-      if (!given || !when || !then) return null;
-      const scenario: ProposedScenario = { name: s.name, given, when, then };
+    for (const [i, s] of list.entries()) {
+      if (!isRecord(s) || !nonEmpty(s.name)) return fail(`Scenario ${i + 1}: every scenario needs a non-empty "name".`);
+      const at = `Scenario "${s.name}"`;
+      const given = validateSteps(s.given, lib, at, "given");
+      if (!given.ok) return given;
+      const when = validateSteps(s.when, lib, at, "when");
+      if (!when.ok) return when;
+      const then = validateSteps(s.then, lib, at, "then");
+      if (!then.ok) return then;
+      const scenario: ProposedScenario = { name: s.name, given: given.value, when: when.value, then: then.value };
       if (s.examples !== undefined) {
-        const examples = validateExamples(s.examples);
-        if (!examples) return null;
-        scenario.examples = examples;
+        const examples = validateExamples(s.examples, at);
+        if (!examples.ok) return examples;
+        scenario.examples = examples.value;
       }
       scenarios.push(scenario);
     }
-    return { feature: value.feature, scenarios };
+    const proposal: Proposal = { feature: value.feature, scenarios };
+    if (requireNewStep) {
+      const anyNew = renderPlainText(proposal, keyedLibrary ?? library.map((pattern) => ({ keyword: "any" as const, pattern }))).steps.some((st) => st.new);
+      if (!anyNew) return fail(NO_NEW_STEP_REASON);
+    }
+    return { ok: true, value: proposal };
   } catch {
-    return null;
+    return fail("The reply was not a valid scenario proposal.");
   }
+}
+
+/** The typed proposal, or null when the model's reply does not meet the shape rules (the no-new-step rule is `checkProposal`'s). Never throws. */
+export function validateProposal(value: unknown, library: string[]): Proposal | null {
+  const r = checkProposal(value, library);
+  return r.ok ? r.value : null;
 }
 
 // ---------------------------------------------------------------- rendering

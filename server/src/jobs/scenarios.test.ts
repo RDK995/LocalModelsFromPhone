@@ -10,6 +10,7 @@ import {
   readStepLibraryEntries,
   proposalSchema,
   validateProposal,
+  checkProposal,
   renderFeature,
   renderPlainText,
   type Proposal,
@@ -366,5 +367,71 @@ describe("M51e keyword-aware step library", () => {
   });
   it("renderFeature is unchanged by the new marking", () => {
     expect(renderFeature(asGiven())).toContain('Given the greeting is "a"\n');
+  });
+});
+
+describe("checkProposal (M51f)", () => {
+  const reason = (v: unknown, requireNewStep = false, keyed?: Parameters<typeof checkProposal>[2]): string => {
+    const r = checkProposal(v, lib, keyed, requireNewStep);
+    if (r.ok) throw new Error("expected a rejection");
+    return r.reason;
+  };
+
+  it("names the scenario, the step and the rule: a phrase without placeholders takes no values", () => {
+    const p = raw();
+    p.scenarios[0].then = [{ phrase: "I greet them", args: ["Goodbye, Alice!"] }];
+    const r = reason(p);
+    expect(r).toContain(`Scenario "${p.scenarios[0].name}"`);
+    expect(r).toContain('Then step "I greet them"');
+    expect(r).toContain("takes no values");
+  });
+
+  it("says when too few values are given, and when the phrase is unknown or the values are not strings", () => {
+    const few = raw();
+    few.scenarios[0].given = [{ phrase: "the name {string}", args: [] }];
+    expect(reason(few)).toContain("takes exactly 1 value, but 0 were given");
+    const unknown = raw();
+    unknown.scenarios[0].when = [{ phrase: "nope", args: [] }];
+    expect(reason(unknown)).toContain('When step "nope": this phrase is not in the step library');
+    const nonString = raw();
+    nonString.scenarios[0].given = [{ phrase: "the name {string}", args: [5] }];
+    expect(reason(nonString)).toContain('Given step "the name {string}": "args" must be a list of strings');
+  });
+
+  it("says which group is empty, and what is wrong with an examples table, a title or the scenario list", () => {
+    const empty = raw();
+    empty.scenarios[0].when = [];
+    expect(reason(empty)).toContain("the When group must be a list with at least one step");
+    const ex = raw();
+    ex.scenarios[0].examples = { header: ["a", "b"], rows: [["1"]] };
+    expect(reason(ex)).toContain("Examples table");
+    expect(reason({ feature: " ", scenarios: [] })).toContain("feature");
+    expect(reason({ feature: "f", scenarios: [] })).toContain("1 to 3 scenarios");
+    expect(reason(null)).toContain("JSON object");
+  });
+
+  it("rejects a plan with no new step only when asked to, and accepts one with a new step", () => {
+    expect(checkProposal(simple(), lib).ok).toBe(true);
+    expect(reason(simple(), true)).toContain("adds no new step to check");
+    const p = raw();
+    p.scenarios[0].then.push({ new_step: "a log line is written" });
+    expect(checkProposal(p, lib, undefined, true).ok).toBe(true);
+  });
+
+  it("Python (M51e): a library phrase under another keyword is a new step, so it is not 'all library'", () => {
+    const keyed = PY_LIBRARY.map((pattern, i) => ({ keyword: (["given", "when", "then"] as const)[i], pattern }));
+    const py = (steps: any) => ({ feature: "F", scenarios: [{ name: "s", ...steps }] });
+    const own = py({
+      given: [{ phrase: PY_LIBRARY[0], args: ["Alice"] }],
+      when: [{ phrase: "I greet them", args: [] }],
+      then: [{ phrase: PY_LIBRARY[2], args: ["Hi"] }],
+    });
+    expect(checkProposal(own, PY_LIBRARY, keyed, true)).toMatchObject({ ok: false });
+    const other = py({
+      given: [{ phrase: PY_LIBRARY[2], args: ["Alice"] }],
+      when: [{ phrase: "I greet them", args: [] }],
+      then: [{ phrase: PY_LIBRARY[2], args: ["Hi"] }],
+    });
+    expect(checkProposal(other, PY_LIBRARY, keyed, true).ok).toBe(true);
   });
 });
