@@ -22730,16 +22730,19 @@
       "architecture": "C16 (jobs and projects, D-M36-1)",
       "requirements": [],
       "traces": "AC46, AC47, AC49",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "f59f3a80e41eccae7b6b11478116ea1355398efb on m51g-model-answers-kept-and-logged",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M51g.md",
+        "result": "RECORDED - 5/5 files attributed; components C16; 2 edges; no claim mismatches"
+      },
       "criteria": [
         {
           "id": "M51g-AC1",
           "text": "Through the server API with a scripted fake Ollama, every job model call - questions, scenario proposal, step definitions, planning, split, task question and worker turn - appears in GET /v1/jobs/{id} `model_calls[]` with the model's reply text clipped to a stated limit (clipping marked) and the length of any thinking text, including replies that were rejected or were not JSON.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/jobsModelReplies.test.ts:125-158 (questions :137, not-JSON then accepted proposal :140-142, step_definitions :145, plan with thinking :148, worker :151-152)",
             "server/src/http/jobsModelReplies.test.ts:175-193 (over-limit reply clipped with marker; thrown call keeps partial text)",
@@ -22749,7 +22752,7 @@
         {
           "id": "M51g-AC2",
           "text": "Scenario-proposal and step-definition calls each produce one FR41 log line through the same logging path as plan and worker calls (seen through the injected log in a test); `cd server && bun test && bun run typecheck` exits 0.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/jobsModelReplies.test.ts:161-173 (one FR41 line per proposal call), :155-158 (one per step-definition call)",
             "server/src/http/jobsRecord.test.ts:163 (FR41 steps equal model_calls steps)",
@@ -22778,7 +22781,27 @@
           "commit": "ae819f0"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "IMPLEMENTATION_DIFF_HIGHEST_MID_TASK_SONNET",
+          "diff_range": "f59f3a80e41eccae7b6b11478116ea1355398efb..d6ea4c6",
+          "artifact": null,
+          "review_log": ".harness/evidence/M51g-review.log",
+          "per_criterion": {
+            "M51g-AC1": "PASS",
+            "M51g-AC2": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 0
+          }
+        }
+      ],
       "findings": [],
       "validation": [
         {

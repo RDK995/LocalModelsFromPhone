@@ -1057,7 +1057,7 @@ Cycle 1: PASS - implementation diff 7a38358..e0e8c3c (production 7a38358..20a9f1
 
 ## M51g — Every model answer in a job is kept, clipped, in its record, and scenario and step-definition calls are logged like the other job calls
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1071,10 +1071,12 @@ C16 (jobs and projects, D-M36-1)
 
 ### As-Built
 
+.harness/as-built/M51g.md - RECORDED - 5/5 files attributed; components C16; 2 edges; no claim mismatches
+
 ### Acceptance Criteria
 
-- [ ] **M51g-AC1**: Through the server API with a scripted fake Ollama, every job model call - questions, scenario proposal, step definitions, planning, split, task question and worker turn - appears in GET /v1/jobs/{id} `model_calls[]` with the model's reply text clipped to a stated limit (clipping marked) and the length of any thinking text, including replies that were rejected or were not JSON.
-- [ ] **M51g-AC2**: Scenario-proposal and step-definition calls each produce one FR41 log line through the same logging path as plan and worker calls (seen through the injected log in a test); `cd server && bun test && bun run typecheck` exits 0.
+- [x] **M51g-AC1**: Through the server API with a scripted fake Ollama, every job model call - questions, scenario proposal, step definitions, planning, split, task question and worker turn - appears in GET /v1/jobs/{id} `model_calls[]` with the model's reply text clipped to a stated limit (clipping marked) and the length of any thinking text, including replies that were rejected or were not JSON.
+- [x] **M51g-AC2**: Scenario-proposal and step-definition calls each produce one FR41 log line through the same logging path as plan and worker calls (seen through the injected log in a test); `cd server && bun test && bun run typecheck` exits 0.
 
 ### Baseline
 
@@ -1095,6 +1097,8 @@ Per criterion (verifier-confirmed test locations; the reviewer's evidence table 
 - Milestone validation for the reviewer to run once: `cd server && bun test && bun run typecheck` — T1 verifier observed 1049 pass, 0 fail, typecheck exit 0
 
 ### Review
+
+Cycle 1: PASS - implementation diff f59f3a8..d6ea4c6 (production f59f3a8..ae819f0); review tier Mid (sonnet, IMPLEMENTATION_DIFF_HIGHEST_MID_TASK_SONNET - T1 Mid); M51g-AC1..AC2 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; validation `cd server && bun test && bun run typecheck` re-run by the reviewer: 1049 pass, 0 fail, typecheck clean (.harness/evidence/M51g-review.log).
 
 ### Review Cycles
 
