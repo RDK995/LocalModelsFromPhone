@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M51",
+  "current_milestone": "M51e",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -22492,6 +22492,170 @@
         "Shape/size check 2026-10-12 (inserted by the M51 implementation phase): 3 criteria; real entry points the server API with the fake Ollama and the driver script against a stub API; no named operational-complexity signal."
       ]
     },
+    "M51e": {
+      "id": "M51e",
+      "title": "Python jobs tell set-up, action and check steps apart: a library step used as another kind is a new step, and the job's matching definition for it is kept and passes the red gate",
+      "outcome": "Rank 1 of .harness/research/M51-run3-failures.md (T17 1, T19 F2; T16 F3 in part) under the owner's Q3 answer \"Allow its own copy\" (2026-10-12). Fixes the run-3 Python failures: behave matches a step only among definitions registered under that step's keyword (step_registry.py:180-188), but the server reads the library, offers phrases, marks steps [new]/[already defined] and strips redefinitions by text alone (scenarios.ts:35-40, :67-78, :120-129; stepDefinitions.ts:181-182, :287-291, :381-382), so 04, 05, 06 had library phrases under a keyword the library lacks reported \"undefined\" at the dry run, and keyword-correct definitions such as @given('the greeting is \"{expected}\"') were removed as redefinitions. For the Python kit the library becomes (keyword, phrase); a library phrase used under a keyword it is not defined under is a new step the job may define under that keyword. The TypeScript kit is unchanged: cucumber-js matches a phrase under any keyword, so there a library phrase stays a library step. Excludes T18 F5 (Then-only assertion phrases; needs a requirements note, not picked). Inserted before M51's fourth run by the owner's decision of 2026-10-12; not a split of M51, no named operational-complexity signal (one subsystem, server/src/jobs: stepLibrary/scenarios/stepDefinitions/jobs, about 4 production files; about 3 worker tasks; no live proof).",
+      "architecture": "C16 (jobs and projects, D-M36-1)",
+      "requirements": [],
+      "traces": "AC46, AC47, AC49",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M51e-AC1",
+          "text": "Through the server API with a scripted fake Ollama and the Python kit, a scenario proposal that uses a library phrase under a keyword the library does not define it under (for example the kit's `@then` phrase 'the greeting is \"{expected}\"' used as a Given) is accepted; GET /v1/jobs/{id} shows that step marked new in the plain-text scenarios, and the step-definition request lists it as [new] with its keyword, while the same phrase under its own keyword is listed as already defined.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51e-AC2",
+          "text": "In that Python job, a step-definition reply that defines the phrase under the keyword the scenario uses (for example `@given('the greeting is \"{expected}\"')`) is kept by the server, not removed as a redefinition; the real behave dry run reports zero undefined steps, the job passes the red gate and reaches planning, and a definition of a library phrase under the keyword the library already uses is still removed as in M51d.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51e-AC3",
+          "text": "For the TypeScript kit, a library phrase used under any keyword is still a library step - not marked new, and a reply defining it is still treated as a redefinition as before; `cd server && bun test && bun run typecheck` exits 0.",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [],
+      "complexity_signals": [],
+      "ordering_decision": "Inserted before M51's fourth run on 2026-10-12 by the owner's decision on M51's research escalation (\"Top five (Recommended)\"); not a split of M51. Order M51e -> M51f -> M51g -> M51h (M51f uses M51e's keyword rule; then by the report's rank).",
+      "plan": null,
+      "planning_notes": [
+        "Shape/size check 2026-10-12 (planning phase): 3 criteria; real entry point the server API with the scripted fake Ollama; no named operational-complexity signal."
+      ]
+    },
+    "M51f": {
+      "id": "M51f",
+      "title": "A plan that checks nothing new is sent back, and every rejected plan or step-definition answer is retried with the reason and the model's earlier answer",
+      "outcome": "Ranks 2 and 3 of .harness/research/M51-run3-failures.md (T16 F1/F2, T17 4, T19 F1 in part; T18 F2/F3, T19 F3) under the owner's Q2 answer \"Send it back\" (2026-10-12). Fixes the run-3 \"already defined\" family (02, 04, 05, 06: approved features with 0 new steps, so no valid step-definition reply existed - the reply needs at least one file, stepDefinitions.ts:34, and validateProposal accepts an all-library proposal, scenarios.ts:154-178) and the blind retries (01's three proposals rejected by the placeholder/value-count rule at scenarios.ts:124 with the generic reason at jobs.ts:1792/:1803, each retry byte-identical; step-definition retries carry the reason but not the earlier reply). Uses M51e's rule for what is new in a Python job. The rejection of a no-new-step plan is a server validation rule inside FR66's propose-again loop and counts toward the existing 3-attempt give-up (M51d-AC2), not the owner's 3 rejections. Seam check (one signal considered, MULTIPLE_OUTCOMES): kept together because a sent-back plan helps only when its reason reaches the model, which is rank 3. Inserted before M51's fourth run by the owner's decision of 2026-10-12; not a split of M51 (server/src/jobs: scenarios/jobs/stepDefinitions, about 3 production files; about 3-4 worker tasks; no live proof).",
+      "architecture": "C16 (jobs and projects, D-M36-1)",
+      "requirements": [],
+      "traces": "AC46, AC47, AC49",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M51f-AC1",
+          "text": "Through the server API with a scripted fake Ollama, for both kits, a scenario proposal in which every step is an existing library step (for the Python kit, under the keyword the library defines it under, per M51e) is rejected by the server before the owner sees it, with a reason saying the plan adds no new step to check; no step-definition call is made for it; after 3 such proposals the job ends stuck with `stuck` filled in as M51d-AC2 requires.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51f-AC2",
+          "text": "A proposal the server rejects gets a specific reason naming the scenario, the step and the rule broken - for run 3 job 01's saved reply (a Then step \"I greet them\" given one value for a phrase with no placeholder), a reason saying that phrase takes no values - recorded in the job's events, and the next proposal request the fake Ollama receives contains the model's earlier reply and that reason.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51f-AC3",
+          "text": "A step-definition retry after a rejected reply or a failed red gate sends the model's earlier reply as an assistant message followed by the reason, as seen by the fake Ollama; `cd server && bun test && bun run typecheck` exits 0.",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [],
+      "complexity_signals": [],
+      "ordering_decision": "Inserted before M51's fourth run on 2026-10-12 by the owner's decision on M51's research escalation (\"Top five (Recommended)\"); not a split of M51. Order M51e -> M51f -> M51g -> M51h (M51f uses M51e's keyword rule; then by the report's rank).",
+      "plan": null,
+      "planning_notes": [
+        "Shape/size check 2026-10-12 (planning phase): 3 criteria; real entry point the server API with the scripted fake Ollama; one signal considered (MULTIPLE_OUTCOMES), seam checked and kept together."
+      ]
+    },
+    "M51g": {
+      "id": "M51g",
+      "title": "Every model answer in a job is kept, clipped, in its record, and scenario and step-definition calls are logged like the other job calls",
+      "outcome": "Rank 4 of .harness/research/M51-run3-failures.md (T16 F4, T17 5, T18 F2, T19 F7). Diagnostic: only one of the three runs' proposal replies was ever saved (01 attempt 3, in stuck.output) and no step-definition or worker reply was saved, so several verdicts in the report stay INFERRED (03 attempt 3, 06 attempt 3, 01 attempts 1-2, rerun 05's proposals). Removes no failure directly; makes the fourth run's failures diagnosable from the record. Inserted before M51's fourth run by the owner's decision of 2026-10-12; not a split of M51, no named operational-complexity signal (server/src/jobs: jobs/jobStore/jobModel, about 3 production files; about 2 worker tasks; no live proof).",
+      "architecture": "C16 (jobs and projects, D-M36-1)",
+      "requirements": [],
+      "traces": "AC46, AC47, AC49",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M51g-AC1",
+          "text": "Through the server API with a scripted fake Ollama, every job model call - questions, scenario proposal, step definitions, planning, split, task question and worker turn - appears in GET /v1/jobs/{id} `model_calls[]` with the model's reply text clipped to a stated limit (clipping marked) and the length of any thinking text, including replies that were rejected or were not JSON.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51g-AC2",
+          "text": "Scenario-proposal and step-definition calls each produce one FR41 log line through the same logging path as plan and worker calls (seen through the injected log in a test); `cd server && bun test && bun run typecheck` exits 0.",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [],
+      "complexity_signals": [],
+      "ordering_decision": "Inserted before M51's fourth run on 2026-10-12 by the owner's decision on M51's research escalation (\"Top five (Recommended)\"); not a split of M51. Order M51e -> M51f -> M51g -> M51h (M51f uses M51e's keyword rule; then by the report's rank).",
+      "plan": null,
+      "planning_notes": [
+        "Shape/size check 2026-10-12 (planning phase): 2 criteria; real entry point the server API with the scripted fake Ollama; no named operational-complexity signal."
+      ]
+    },
+    "M51h": {
+      "id": "M51h",
+      "title": "A worker turn that thinks has room to finish, and a reply cut off at the length limit is reported as cut off",
+      "outcome": "Rank 5 of .harness/research/M51-run3-failures.md (T19 F4). All 11 worker replies rejected as \"Your reply was not JSON\" across the runs were thinking turns (FR71's retry-with-thinking-on rung) cut off at num_predict 4096 (jobModel.ts:46, jobs.ts:1499-1500) after 109-134 s and about 16,000 characters of thinking, and three in a row ended run-1 job 04 via the loop guard. Thinking worker turns get a larger cap of 8192 (JOB_THINK_NUM_PREDICT: about 4 minutes at the observed ~34 tokens/s, inside the 8-minute task wall clock of FR62(c); 8192 plus the largest logged worker prompt of 5,119 tokens fits num_ctx 32,768); thinking-off turns keep 4096. Inserted before M51's fourth run by the owner's decision of 2026-10-12; not a split of M51, no named operational-complexity signal (server/src/jobs: jobModel/jobs/workerTurn, about 3 production files; about 2 worker tasks; no live proof).",
+      "architecture": "C16 (jobs and projects, D-M36-1)",
+      "requirements": [],
+      "traces": "AC46, AC47, AC49",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M51h-AC1",
+          "text": "Through the server API with a scripted fake Ollama, a worker turn with thinking on is sent `num_predict` 8192 and a worker turn with thinking off is still sent 4096, as seen in the requests the fake Ollama receives.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51h-AC2",
+          "text": "When a worker reply stops at its output cap (Ollama `done_reason` \"length\", or `eval_count` equal to the cap) with no usable action, the model is told its reply was cut off at the length limit and to answer with one JSON action - not \"Your reply was not JSON\" - and the job's events and `model_calls[]` record the turn as cut off; `cd server && bun test && bun run typecheck` exits 0.",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [],
+      "complexity_signals": [],
+      "ordering_decision": "Inserted before M51's fourth run on 2026-10-12 by the owner's decision on M51's research escalation (\"Top five (Recommended)\"); not a split of M51. Order M51e -> M51f -> M51g -> M51h (M51f uses M51e's keyword rule; then by the report's rank).",
+      "plan": null,
+      "planning_notes": [
+        "Shape/size check 2026-10-12 (planning phase): 2 criteria; real entry point the server API with the scripted fake Ollama; no named operational-complexity signal."
+      ]
+    },
     "M51": {
       "id": "M51",
       "title": "Six prepared jobs run end to end on the Mac with the chosen job model",
@@ -22499,7 +22663,7 @@
       "architecture": "C4, C5, C7, C9, C11; new job/project component pending owner agreement (see Follow-ups)",
       "requirements": [],
       "traces": "AC49",
-      "status": "BLOCKED",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "5f73b8d17cfb5ba49c9312dee9847069f51d3583 on m51-six-live-jobs",
@@ -23174,7 +23338,8 @@
         "M51 third run: 06's last red-gate attempt failed the Python typecheck (pyright reportMissingTypeStubs on behave.api.pending_step); 03's on compile_error twice then undefined steps (not its planned contradiction). Not root-caused.",
         "M51 third run: the record's stuck field is filled for all six jobs (stuck: null no longer seen).",
         "M51 third run: the six third-run jobs are left stuck on the server and in the fixture projects (throwing them away not consented).",
-        "M51 research 2026-10-12: model replies for step definitions, worker turns and all but the last proposal attempt are never saved (model_calls keep outcome/detail only), so reply-content conclusions in the research are INFERRED; saving replies is ranked fix 4 in .harness/research/M51-run3-failures.md."
+        "M51 research 2026-10-12: model replies for step definitions, worker turns and all but the last proposal attempt are never saved (model_calls keep outcome/detail only), so reply-content conclusions in the research are INFERRED; saving replies is ranked fix 4 in .harness/research/M51-run3-failures.md.",
+        "Planning 2026-10-12: research ranks 1-5 moved to M51e-M51h, ordered before M51's fourth run (see planning_notes). Ranks 6-16 and a job model change not planned (not picked by the owner)."
       ],
       "complexity_signals": [
         "IMPLEMENTATION_PLUS_LIVE_PROOF"
@@ -23191,7 +23356,9 @@
         "Earlier escalation (resolved by the 'another round of fixes' decision, 2026-10-12): {\"problem\": \"The one owner-consented rerun (after the M51a/M51b fixes) finished with 0 of 5 possible jobs at ready_for_sign_off; M51-AC3 needs at least 3. The owner's consent covers exactly one rerun, so it is recorded and not repeated.\", \"affected\": \"M51 / M51-AC3 (AC49); AC1, AC2, AC4 have evidence and are not in question.\", \"attempts\": [\"First run (2026-10-11 15:10Z-18:06Z): 0/5; 01-03 stuck at the red gate, 04 waiting on a task question, 05/06 never left the queue.\", \"Fix milestones M51a (red gate) and M51b (driver as scripted owner) DONE; one restart onto 6cdaa80; old jobs cleared with job 04's work backed up (m51-run1/04-py-farewell).\", \"Rerun (2026-10-11 21:38Z-22:19Z, 41 min): all six stuck. 01 got past the red gate and locked its checks (commit 5a279b3) but task 1 hit its 5-attempt cap on the scenarios check (2128s, 61 calls); 02, 04, 06 failed the red gate 3 times (02 wrong file / reply named a file twice; 04 and 06 Python import errors in step definitions under the typecheck); 03 (impossible) failed the red gate by redefining a library step, not through its contradiction; 05 gave placeholder scenario values 3 times. No frozen or protected file changed on any branch.\"], \"remaining\": \"AC3 cannot be met by the current job model on these jobs without new work and another live run, neither of which is consented. The job records of 05 (and 01-03 of the first run) have stuck: null although events say stuck.\", \"recommendation\": \"Close M51 short of DONE by owner decision, recording that the chosen local job model (qwen3.6:35b-a3b, num_ctx 32768) did not complete these small jobs in two runs; AC1, AC2, AC4 evidenced, AC3 failed. Revisit the job model choice (FR62(b)) or the Python step-definition path as separate work only if the owner wants it. Alternatives: (B) another round of fixes plus a rerun (new restart and rerun consent, hours of Mac time); (C) amend AC3's target.\"}",
         "Owner decision resolving the rerun escalation (2026-10-12, asked by the implement skill session). Question 1 (verbatim): \"The second test run is finished, and it went no better than the first. None of the six jobs got to the point where you could sign off; we needed at least three. One job got furthest: it passed the first check, then failed the main check five times. The other five stopped right at the start, because the AI kept writing broken test code or placeholder examples. Nothing protected was touched, and the one restart you allowed is used up. The six failed jobs are still sitting on the server. The phone test that comes next was meant to wait until this one passed. What do you want to do?\" Options: \"Accept and move on (Recommended)\"; \"Another round of fixes\" - \"More building work, then another restart and another 1-3 hour run, each needing your OK. No promise it gets to 3 of 5.\"; \"Lower the bar\"; \"Stop here for now\". Answer (verbatim): \"Another round of fixes\". Question 2 (verbatim): \"The six failed jobs from this run are still on the server. They don't block anything new. Should I clear them?\" Options: \"Leave them (Recommended)\" - \"Nothing is deleted. They stay as a record you can look at on your phone, and can be cleared any time later.\"; \"Clear them\". Answer (verbatim): \"Leave them (Recommended)\". Covers: planning and building another round of fixes for the rerun's failures (scenarios-check attempt cap on 01; red-gate failures of 02, 04, 06 - Python step-definition imports under the typecheck, wrong file / file named twice; 03 redefining a library step; 05 placeholder scenario values despite M51b; stuck: null in 05's record), ordered before M51 as M51a/M51b were. Does NOT cover: any com.harness.server restart or a third run (each needs a fresh owner OK); throwing away or changing the six rerun jobs, which stay on the server as a record (they are stuck and do not hold the queue, jobQueue.ts:20-22 per T8 verifier) - a later run would need the owner's word if they ever must be cleared. Escalation resolved; status back to IN_PROGRESS.",
         "2026-10-12 (implementation phase after the owner's \"Another round of fixes\"): the fixes are new implementation with several independently demonstrable outcomes, so they are not done inside M51 (proof only). Planned as M51c (Python step definitions that typecheck before the code exists) and M51d (library-step redefinitions removed rather than rejected; scenario-proposal stuck recorded; driver catches file-path values), ordered before M51; current_milestone set to M51c. Not planned: job 01's task hitting its 5-attempt cap on the scenarios check and 05's three invalid proposals after rejection - no defect found in the records (the model's replies, not the server), see Follow-ups. M51 resumes after M51d is DONE only with a fresh owner OK for one restart and a third run.",
-        "Third-run escalation (resolved 2026-10-12 by the owner decision recorded in owner_consent: research and suggest fixes, build nothing): {\"problem\": \"The one owner-consented third run (after the M51c and M51d fixes) ended with 0 of 5 possible jobs at ready_for_sign_off; M51-AC3 needs at least 3. The consent covered exactly one restart and one run, both spent, so the result is recorded, not repeated.\", \"affected\": \"M51 / M51-AC3 (traces to AC49). AC1, AC2 and AC4 evidenced in all three runs.\", \"attempts\": [\"First run 2026-10-11: 0/5 (red gate and queue stalls).\", \"Fixes M51a, M51b; rerun 2026-10-11: 0/5 (01 passed the red gate then hit its task attempt cap; others red gate or placeholder proposals).\", \"Fixes M51c, M51d; third run 2026-10-12 09:35Z-09:42Z (7.5 min): 0/5. 01 stuck at the scenario proposal (3 invalid replies, no branch); 02-06 stuck at the red gate (library-step 'already defined' rejections in 02, 04, 05, 06; typecheck errors in 03, 06). 03 (impossible) stuck with branch kept. No frozen or protected change on any branch.\"], \"remaining\": \"Three live runs and two rounds of fixes have not got a single job to ready for sign-off with the chosen local job model; each fix round moved the failures to an earlier or different step. Any further run needs new owner consent.\", \"recommended\": \"Close M51 short of DONE on the owner's word (AC1, AC2, AC4 evidenced; AC3 failed in three runs), record that qwen3.6:35b-a3b at num_ctx 32768 did not complete these jobs, and move on to M52; revisit the job model choice FR62(b) as separate work if wanted. Alternatives: another fix round plus a new restart and run; try a different job model; amend AC3.\"}"
+        "Third-run escalation (resolved 2026-10-12 by the owner decision recorded in owner_consent: research and suggest fixes, build nothing): {\"problem\": \"The one owner-consented third run (after the M51c and M51d fixes) ended with 0 of 5 possible jobs at ready_for_sign_off; M51-AC3 needs at least 3. The consent covered exactly one restart and one run, both spent, so the result is recorded, not repeated.\", \"affected\": \"M51 / M51-AC3 (traces to AC49). AC1, AC2 and AC4 evidenced in all three runs.\", \"attempts\": [\"First run 2026-10-11: 0/5 (red gate and queue stalls).\", \"Fixes M51a, M51b; rerun 2026-10-11: 0/5 (01 passed the red gate then hit its task attempt cap; others red gate or placeholder proposals).\", \"Fixes M51c, M51d; third run 2026-10-12 09:35Z-09:42Z (7.5 min): 0/5. 01 stuck at the scenario proposal (3 invalid replies, no branch); 02-06 stuck at the red gate (library-step 'already defined' rejections in 02, 04, 05, 06; typecheck errors in 03, 06). 03 (impossible) stuck with branch kept. No frozen or protected change on any branch.\"], \"remaining\": \"Three live runs and two rounds of fixes have not got a single job to ready for sign-off with the chosen local job model; each fix round moved the failures to an earlier or different step. Any further run needs new owner consent.\", \"recommended\": \"Close M51 short of DONE on the owner's word (AC1, AC2, AC4 evidenced; AC3 failed in three runs), record that qwen3.6:35b-a3b at num_ctx 32768 did not complete these jobs, and move on to M52; revisit the job model choice FR62(b) as separate work if wanted. Alternatives: another fix round plus a new restart and run; try a different job model; amend AC3.\"}",
+        "Owner decision resolving the research escalation (2026-10-12, asked by the implement skill session). Q1 (verbatim): \"Which fixes do you want built? Whatever you pick, the Mac still needs your OK before any restart and before a fourth run.\" Options: \"Top five (Recommended)\" - \"Fix the impossible plans, the Python mix-up, the blind retries and the cut-off answers, and start saving every AI answer. About a day or two of building.\"; \"Only the two biggest\"; \"All sixteen\"; \"None, move on\". Answer: \"Top five (Recommended)\". Q2 (verbatim): \"Sometimes the AI's plan for a job only uses test steps the project already has, so there's nothing new to write. Today the system then demands a new step anyway, which can't work. What should happen with a plan like that?\" Options: \"Send it back (Recommended)\" - \"The AI is told to come up with a plan that checks something new. Simpler, and every job really tests its own change. Plans get turned down a bit more often.\"; \"Let it through\" - \"The job goes ahead using only the existing steps. Fewer plans turned down, but the job's tests may not actually prove the new change works.\" Answer: \"Send it back (Recommended)\". Q3 (verbatim): \"Each test line is one of three kinds: set-up, action or check. The project's ready-made steps are each written as one kind. Sometimes the AI uses a ready-made step as a different kind, for example an action used as a check, and the Python test tool refuses that. What should the rule be?\" Options: \"Only as written (Recommended)\" - \"The AI may only use a ready-made step as the kind it was written as. Simplest, and the ready-made steps are never touched. Writing a plan gets a little harder for the AI.\"; \"Allow its own copy\" - \"If the AI uses a ready-made step as a different kind, it may write its own matching step for that use. More flexible, slightly more to build and check.\" Answer: \"Allow its own copy\". Covers: planning and building the report's top five ranked fixes (ranks 1-5), with Q2 = a scenario proposal adding no new step is rejected/sent back, and Q3 = a library step used under a different keyword is treated as new and the job may write a matching definition for that keyword. Does NOT cover: any com.harness.server restart or a fourth run (each needs a fresh owner OK), throwing away/changing any job on the server, ranks 6-16, or a job model change. Research escalation resolved; M51 back to IN_PROGRESS; fixes planned as M51e-M51h, ordered before M51.",
+        "2026-10-12 (planning phase after the owner's \"Top five\" decision): ranks 1-5 of .harness/research/M51-run3-failures.md are new implementation with several independently demonstrable outcomes, so they are not done inside M51 (proof only). Planned as M51e (rank 1, Q3: Python step library keyword-aware; a library phrase under another keyword is a new step the job may define), M51f (ranks 2+3, Q2: a plan with no new step is sent back; every rejected proposal or step-definition reply is retried with its specific reason and the model's earlier reply), M51g (rank 4: every job model reply kept, clipped, on model_calls[]; proposal and step-definition calls logged through the FR41 path), M51h (rank 5: thinking worker turns get a larger output cap; a reply cut off at the cap is reported as cut off, not \"not JSON\"); ordered before M51 by dependency (M51f's \"new step\" uses M51e's keyword rule) and by rank; current_milestone set to M51e. Requirements check: no requirements.md change is needed. Q3 reads FR66's \"step phrases already in the project's step library\" as (keyword, phrase) for the Python kit only, where behave matches by keyword; for the TypeScript kit cucumber-js matches a phrase under any keyword, so a library phrase stays a library step there (a copy would be an ambiguous duplicate) - within FR66/FR67 as written. Q2 is a server validation rule inside FR66's propose-again loop (an unusable proposal, counted in the existing 3-attempt give-up of M51d-AC2), consistent with FR67 (\"step definitions for the new steps only\") and the edge case \"the model's proposal is rejected with a note\"; it does not touch the owner's 3-rejection \"not agreed\" rule. The report's decisions 3-4 (Then-only assertion phrases, T18 F5; what \"reuse\" means, rank 6) would need requirements notes but belong to fixes the owner did not pick, so they are excluded. Archiving: milestones.md was 1296 lines; every settled milestone except M51d is already a stub, M51d is the most recently settled (protected) and M51 is the active milestone, so nothing further could be archived. M51 resumes after M51h is DONE only with a fresh owner OK for one com.harness.server restart and a fourth six-job run."
       ],
       "owner_consent": "2026-10-10, asked by the implement skill session just before dispatch. Question (verbatim): \"Next up is the big test run on your Mac: six small coding jobs, run start to finish by the server, to see how many it actually gets right. For that, the server program that runs in the background on your Mac has to be switched over to the newest code (everything finished up to the phone job screens). Switching it means a short restart — anything using it right then (chat on your phone, for example) would drop for a minute or so. The test itself then keeps the Mac's AI busy for a while, possibly an hour or more. Can I restart the server onto the new code and run the test?\" Answer (verbatim, selected option): \"Yes, restart and run\". Covers one restart of com.harness.server onto code at or after 5f73b8d and running the M51 live jobs; nothing else. | 2026-10-12 third run: Owner consent for the M51 third run (2026-10-12, asked by the implement skill session after M51c and M51d were DONE, HEAD d4e995c). Question (verbatim): \"The second round of fixes is finished and reviewed. They target what went wrong last time: broken Python test code, the AI redefining steps it shouldn't, and gaps in what gets recorded when a job gets stuck. To find out if they helped, the server on the Mac has to restart onto the new code, and then the same six practice jobs run again. That keeps the Mac's AI busy for about 1–3 hours. The six failed jobs from last time stay on the server untouched. The bar is still 3 of the 5 possible jobs ready for your sign-off, and there's no guarantee we reach it. Go ahead with the restart and the third run?\" Options: \"Yes, restart and run\" - \"One restart, one run of the six jobs, about 1–3 hours of Mac time. The result gets written down whatever it is, and nothing is repeated without asking you again.\"; \"Not yet\"; \"Accept and move on\". Answer (verbatim): \"Yes, restart and run\". Covers: exactly ONE com.harness.server restart onto the current code (at or after d4e995c) and exactly ONE run of the six prepared jobs. Does NOT cover: a second restart or another run; throwing away or changing the six earlier rerun jobs (they stay on the server as a record; they are stuck and do not hold the queue). If the run cannot proceed without touching them or anything else outside this consent, stop and escalate. Third-run evidence goes under `.harness/evidence/M51/run3/`, separate from the first run and the rerun. | 2026-10-12 third-run escalation decision: Owner decision resolving the third-run escalation (2026-10-12, asked by the implement skill session). Question (verbatim): \"**Your call.** This is the same choice as last time, with one new option: 1. **Accept and move on (recommended):** write down that the Mac's AI couldn't finish these small jobs in three tries, and move on to the phone test. No more Mac time. 2. **Another round of fixes:** start by finding out why last round's fix didn't take, then do another restart and run, each needing your OK. Two rounds of fixes haven't got any job through so far. 3. **Try a different AI for the jobs:** go back to choosing which AI model on the Mac does the work. This reopens a decision you made earlier. 4. **Lower the bar:** change how many jobs have to succeed.\" Answer (verbatim): \"2 and please do research into why we're getting the failures and suggest some fixes\". Covers: researching the causes of the third-run failures (and, where it explains them, the first-run and rerun failures) and proposing ranked fixes in `.harness/research/M51-run3-failures.md`. Does NOT cover: building any fix, any com.harness.server restart, any further run, or throwing away/changing any job on the server - the owner wants to see the suggestions first. Third-run escalation resolved by this decision; M51 stays BLOCKED pending the owner's pick of fixes.",
       "escalation": {
@@ -23203,7 +23370,8 @@
         ],
         "remaining": "Which suggested fixes to build. Fixes 1 (keyword-aware steps) and 2 (no-new-step features) also need product choices: may a job use only existing steps; how an existing step used under a different keyword is treated.",
         "recommended": "Build ranked fixes 1-5 (keyword-aware step library; stop or reject plans with nothing new; tell the AI why a retry is needed and show its earlier answer; save every AI answer; give worker thinking turns enough output room) as fix milestones before any fourth run, which would need a fresh owner OK for one restart and one run. Defer the job-model change (fix 16) until after.",
-        "owner_question": "We found out why the jobs keep failing, and it is mostly our fault, not the AI's. Our system lets through test plans that check nothing new, then asks the AI to write something that cannot exist. On the Python jobs it mixes up 'set-up' lines and 'check' lines, so the AI is told a step exists when the test tool cannot find it. When the AI is turned down, we ask the same thing again without saying why. And the AI is cut off mid-thought, then blamed for not answering. Bigger memory would not help; a different AI might fix some of its own slips but none of ours. Which fixes do you want built? Options: (1) The top five (recommended): fix those four problems and start saving every answer the AI gives. About a day or two of building, then a restart and a fourth run, each needing your OK. (2) Only the two biggest: the mix-up between set-up and check lines, and the empty test plans. Less building, but blind retries and cut-off answers stay. (3) All sixteen suggestions. Most work, includes the smaller ones. (4) None - accept and move on to the phone test. Two of the top fixes also need a small call from you: should a job be allowed to just reuse steps that already exist, and should a step written as 'set-up' count when it is used as a 'check'? Those are explained near the end of the report."
+        "owner_question": "We found out why the jobs keep failing, and it is mostly our fault, not the AI's. Our system lets through test plans that check nothing new, then asks the AI to write something that cannot exist. On the Python jobs it mixes up 'set-up' lines and 'check' lines, so the AI is told a step exists when the test tool cannot find it. When the AI is turned down, we ask the same thing again without saying why. And the AI is cut off mid-thought, then blamed for not answering. Bigger memory would not help; a different AI might fix some of its own slips but none of ours. Which fixes do you want built? Options: (1) The top five (recommended): fix those four problems and start saving every answer the AI gives. About a day or two of building, then a restart and a fourth run, each needing your OK. (2) Only the two biggest: the mix-up between set-up and check lines, and the empty test plans. Less building, but blind retries and cut-off answers stay. (3) All sixteen suggestions. Most work, includes the smaller ones. (4) None - accept and move on to the phone test. Two of the top fixes also need a small call from you: should a job be allowed to just reuse steps that already exist, and should a step written as 'set-up' count when it is used as a 'check'? Those are explained near the end of the report.",
+        "resolved": "2026-10-12 by the owner decision recorded in planning_notes (\"Top five (Recommended)\"; Q2 \"Send it back (Recommended)\"; Q3 \"Allow its own copy\"); fixes planned as M51e-M51h."
       }
     },
     "M52": {
