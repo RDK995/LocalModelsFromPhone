@@ -1008,7 +1008,7 @@ b85084d49553367dcbc1d40905c56c0eee9dc29c on m51b-owner-catches-stalls
 
 ## M51c — A Python job's step definitions can pass the red gate before the code they test exists, and the model is told how
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1029,6 +1029,8 @@ C4; new job/project component pending owner agreement (see M51 Follow-ups)
 - [ ] **M51c-AC3**: In the same setting, a step-definition answer with a top-level `from kit.farewell import farewell` (the rerun's job 04 shape) still fails the red gate as compile_error, and the next step-definition request carries the pyright error text back to the model; `cd server && bun test && bun run typecheck` exits 0.
 
 ### Baseline
+
+9814fe561ec58082100aab8890af1f9e7085ac6c on m51c-python-red-gate-request
 
 ### Evidence
 

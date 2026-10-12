@@ -22081,10 +22081,10 @@
       "architecture": "C4; new job/project component pending owner agreement (see M51 Follow-ups)",
       "requirements": [],
       "traces": "AC46",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "9814fe561ec58082100aab8890af1f9e7085ac6c on m51c-python-red-gate-request",
       "as_built": null,
       "criteria": [
         {
@@ -22106,7 +22106,37 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M51c-T1",
+          "title": "step-definition request: code under test does not exist yet, strict typecheck, how to reach unwritten code (TS + Python); AC1/AC2 API tests",
+          "packet": ".harness/tasks/M51c-T1.md",
+          "routing": {
+            "tier": "Top",
+            "model": "opus",
+            "reason_code": "NO_TEST_ORACLE",
+            "detail": "how a step reaches not-yet-written code under strict typecheck and still fails on a Then assertion is an open design choice; routing note recorded at planning (NO_TEST_ORACLE/AMBIGUOUS)"
+          },
+          "attempts": [
+            {
+              "n": 4,
+              "tier": "Top",
+              "result": "PASS"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": null,
+          "evidence": [
+            ".harness/evidence/M51c-T1-worker.log",
+            ".harness/evidence/M51c-T1-full.log",
+            ".harness/evidence/M51c-T1-verifier.log"
+          ],
+          "criteria": [
+            "M51c-AC1",
+            "M51c-AC2"
+          ]
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],

@@ -184,6 +184,76 @@ export function stepIsDefined(text: string, patterns: Iterable<string>): boolean
   return false;
 }
 
+const NOT_WRITTEN_YET =
+  "The code these new steps exercise does not exist yet, or does not yet have the new behaviour: it is written later, " +
+  "after these checks are frozen. Your step definitions must still pass the typecheck, and every scenario must fail " +
+  "on a Then assertion - not when the step file is loaded, and not in a Given or When step (an error there is " +
+  "rejected, and so is a Then step that fails with an error that is not an assertion).";
+
+// M51c: how a step definition reaches not-yet-written code so the strict typecheck passes and a Then assertion fails.
+const PYTHON_EXAMPLE = `import importlib
+from typing import Any
+
+from behave import then, when  # pyright: ignore[reportUnknownVariableType]
+
+
+@when("I say farewell to them")
+def step_farewell(context: Any) -> None:
+    try:
+        farewell = getattr(importlib.import_module("kit.farewell"), "farewell")
+        context.result = farewell(context.name)
+    except Exception as error:  # not written yet: keep the error for the Then step
+        context.result = error
+
+
+@then('the farewell is "{expected}"')
+def step_check(context: Any, expected: str) -> None:
+    assert context.result == expected, f"expected {expected!r}, got {context.result!r}"
+`;
+
+const TYPESCRIPT_EXAMPLE = `import assert from "node:assert/strict";
+import { Then, When } from "@cucumber/cucumber";
+
+let result: unknown;
+
+When("I say farewell to {string}", async (name: string) => {
+  const modulePath: string = "../../src/farewell.ts";
+  try {
+    const mod = await import(modulePath);
+    result = mod.farewell(name);
+  } catch (error) {
+    result = error; // not written yet: keep the error for the Then step
+  }
+});
+
+Then("the farewell is {string}", (expected: string) => {
+  assert.equal(result, expected);
+});
+`;
+
+function notWrittenYet(language: Language): string {
+  const how =
+    language === "python"
+      ? "The typecheck is pyright in strict mode (uv run pyright). It fails on an import of a module that does not exist " +
+        "yet, on a call that does not match a function's current signature, and on an unused import (import only the " +
+        "names your file uses: leave out of the behave import line any of given/when/then that your file does not use). " +
+        "So do not import the new code at the top of the file. In the When step, look it up at run time with " +
+        "importlib.import_module and getattr, call it inside try/except Exception, and keep the result (or the error) on " +
+        "context; the Then step only asserts on what was kept. Example for a new function farewell in src/kit/farewell.py " +
+        "(use your job's own module, function and steps):\n```python\n" +
+        PYTHON_EXAMPLE +
+        "```"
+      : "The typecheck is tsc in strict mode (bun run typecheck). It fails on a static import of a file or an export that " +
+        "does not exist yet, and on a call that does not match a function's current signature. So do not import the new " +
+        "code at the top of the file. In the When step, load it with a dynamic import of a path held in a string variable " +
+        "(await import(modulePath), which the typecheck does not resolve), call it inside try/catch, and keep the result " +
+        "(or the error) in a variable; the Then step only asserts on what was kept. Example for a new function farewell in " +
+        "src/farewell.ts (use your job's own module, function and steps):\n```typescript\n" +
+        TYPESCRIPT_EXAMPLE +
+        "```";
+  return `${NOT_WRITTEN_YET}\n\n${how}`;
+}
+
 export function stepDefinitionsRequest(
   job: Job,
   language: Language,
@@ -219,6 +289,7 @@ export function stepDefinitionsRequest(
       (framework.length > 0 ? framework : imports).map((l) => `Use exactly this import: ${l}`).join("\n") || "(the pattern file has no import line)"
     );
   }
+  parts.push(notWrittenYet(language));
   if (previous) parts.push(`Your previous attempt was rejected. What went wrong:\n${previous}\n\nFix it and answer again.`);
   return {
     model: config.model,

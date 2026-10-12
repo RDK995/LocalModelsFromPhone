@@ -117,6 +117,28 @@ const thenWithOnlyPrint = reply(
   HEADER + SAY_WHEN_OK + hearThen("    print(context.greeting)")
 );
 
+// M51c: the example the step-definition request shows for the Python kit, copied verbatim.
+const FAREWELL_STEPS = `import importlib
+from typing import Any
+
+from behave import then, when  # pyright: ignore[reportUnknownVariableType]
+
+
+@when("I say farewell to them")
+def step_farewell(context: Any) -> None:
+    try:
+        farewell = getattr(importlib.import_module("kit.farewell"), "farewell")
+        context.result = farewell(context.name)
+    except Exception as error:  # not written yet: keep the error for the Then step
+        context.result = error
+
+
+@then('the farewell is "{expected}"')
+def step_check(context: Any, expected: str) -> None:
+    assert context.result == expected, f"expected {expected!r}, got {context.result!r}"
+`;
+const farewellProposal = proposal(name("Alice"), { new_step: "I say farewell to them" }, { new_step: 'the farewell is "Goodbye, Alice!"' });
+
 let folder = "";
 const gitIn = (cwd: string, ...args: string[]) => {
   const r = Bun.spawnSync(["git", ...args], { cwd });
@@ -217,5 +239,34 @@ describe("step definitions and the red gate (Python)", () => {
     expect(pattern).toContain("def step_greet(context: Any) -> None:");
     expect(pattern).toContain('Use exactly this import: from behave import given, then, when');
     expect(first.match(/Pattern to follow/g)?.length).toBe(1);
+  }, 240000);
+
+  it("M51c-AC1: the step-definition request says the code is not written yet, pyright is strict, and shows how to reach the code so a Then assertion fails", async () => {
+    const { id, from } = await approved(farewellProposal, [reply("features/steps/farewell_steps.py", FAREWELL_STEPS)]);
+    await waitForFrozen(id);
+    const request = requests.slice(from).filter((r) => r.format?.properties?.files)[0];
+    const first = request.messages[1].content as string;
+    expect(first).toContain("does not exist yet, or does not yet have the new behaviour");
+    expect(first).toContain("pyright in strict mode");
+    expect(first).toContain("an unused import");
+    expect(first).toContain("importlib.import_module");
+    expect(first).toContain("try/except Exception");
+    expect(first).toContain("fail on a Then assertion");
+    expect(first).toContain("not in a Given or When step");
+    expect(first).toContain(FAREWELL_STEPS);
+    expect(first).not.toContain("tsc");
+    // The M51a parts are still there.
+    expect(first).toContain("- [new] When I say farewell to them");
+    expect(first).toContain("Use exactly this import: from behave import given, then, when");
+  }, 240000);
+
+  it("M51c-AC2: the request's example for a new farewell function passes the real pyright and behave red gate; the job goes on to planning", async () => {
+    const { id } = await approved(farewellProposal, [reply("features/steps/farewell_steps.py", FAREWELL_STEPS)]);
+    const job = await waitForFrozen(id);
+    expect(gateEvents(job)).toContain("attempt 1: passed");
+    expect(existsSync(join(job.worktree.path, "src/kit/farewell.py"))).toBe(false);
+    expect(job.frozen_checks.files.map((f: any) => f.path)).toContain("features/steps/farewell_steps.py");
+    expect(job.stage).toBe("planning");
+    expect(job.model_calls.some((c: any) => c.step === "plan")).toBe(true);
   }, 240000);
 });

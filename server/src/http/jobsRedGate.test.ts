@@ -112,6 +112,38 @@ const throwingGiven = reply(
 const outside = reply("src/greet.ts", "export const greet = () => 'hacked';\n");
 const rewrite = reply("features/steps/greet.steps.ts", "// rewritten\n");
 
+// M51c: the example the step-definition request shows for the TypeScript kit, copied verbatim.
+const FAREWELL_STEPS = `import assert from "node:assert/strict";
+import { Then, When } from "@cucumber/cucumber";
+
+let result: unknown;
+
+When("I say farewell to {string}", async (name: string) => {
+  const modulePath: string = "../../src/farewell.ts";
+  try {
+    const mod = await import(modulePath);
+    result = mod.farewell(name);
+  } catch (error) {
+    result = error; // not written yet: keep the error for the Then step
+  }
+});
+
+Then("the farewell is {string}", (expected: string) => {
+  assert.equal(result, expected);
+});
+`;
+const farewell = JSON.stringify({
+  feature: "Farewell",
+  scenarios: [
+    {
+      name: "Say goodbye to Ann",
+      given: [{ phrase: "the name {string}", args: ["Ann"] }],
+      when: [{ new_step: 'I say farewell to "Ann"' }],
+      then: [{ new_step: 'the farewell is "Goodbye, Ann!"' }],
+    },
+  ],
+});
+
 let folder = "";
 const gitIn = (cwd: string, ...args: string[]) => {
   const r = Bun.spawnSync(["git", ...args], { cwd });
@@ -289,5 +321,22 @@ describe("step definitions and the red gate", () => {
     expect(pattern).toContain(readFileSync(join(folder, "features/steps/greet.steps.ts"), "utf-8").trim());
     expect(pattern).toContain('Use exactly this import: import { Given, Then, When } from "@cucumber/cucumber";');
     expect(first.match(/Pattern to follow/g)?.length).toBe(1);
+  }, 240000);
+
+  it("M51c-AC1: the step-definition request says the code is not written yet, tsc is strict, and shows how to reach the code so a Then assertion fails", async () => {
+    const { id, from } = await approved(farewell, [reply("features/steps/farewell.steps.ts", FAREWELL_STEPS)]);
+    const job = await waitForFrozen(id);
+    const first = requests.slice(from).filter((r) => r.format?.properties?.files)[0].messages[1].content as string;
+    expect(first).toContain("does not exist yet, or does not yet have the new behaviour");
+    expect(first).toContain("tsc in strict mode");
+    expect(first).toContain("await import(modulePath)");
+    expect(first).toContain("try/catch");
+    expect(first).toContain("fail on a Then assertion");
+    expect(first).toContain("not in a Given or When step");
+    expect(first).toContain(FAREWELL_STEPS);
+    expect(first).not.toContain("pyright");
+    // The example itself passes the real tsc and cucumber-js red gate.
+    expect(gateEvents(job)).toContain("attempt 1: passed");
+    expect(existsSync(join(job.worktree.path, "src/farewell.ts"))).toBe(false);
   }, 240000);
 });
