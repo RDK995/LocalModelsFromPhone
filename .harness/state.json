@@ -22499,16 +22499,19 @@
       "architecture": "C16 (jobs and projects, D-M36-1)",
       "requirements": [],
       "traces": "AC46, AC47, AC49",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "392c5b78184bdc1887c7f6ce08deaa6b35107585 on m51e-python-step-keywords",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M51e.md",
+        "result": "RECORDED - 7/7 files attributed; components C16; 2 boundary edges; 1 claim mismatch (jobsRedGate.test.ts and jobsRedGatePython.test.ts sit under C4's Location server/src/http/ but test C16 job routes; no C4 production file changed)"
+      },
       "criteria": [
         {
           "id": "M51e-AC1",
           "text": "Through the server API with a scripted fake Ollama and the Python kit, a scenario proposal that uses a library phrase under a keyword the library does not define it under (for example the kit's `@then` phrase 'the greeting is \"{expected}\"' used as a Given) is accepted; GET /v1/jobs/{id} shows that step marked new in the plain-text scenarios, and the step-definition request lists it as [new] with its keyword, while the same phrase under its own keyword is listed as already defined.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/jobsRedGatePython.test.ts:323 (plain text '(new)' on Given use, steps[] new flags, request '[new] Given ...' and '[already defined - do not define again] Then ...') - .harness/evidence/M51e-T1-verifier.log"
           ]
@@ -22516,7 +22519,7 @@
         {
           "id": "M51e-AC2",
           "text": "In that Python job, a step-definition reply that defines the phrase under the keyword the scenario uses (for example `@given('the greeting is \"{expected}\"')`) is kept by the server, not removed as a redefinition; the real behave dry run reports zero undefined steps, the job passes the red gate and reaches planning, and a definition of a library phrase under the keyword the library already uses is still removed as in M51d.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/jobsRedGatePython.test.ts:337 (@given kept, no removal/rejection events, red gate 'attempt 1: passed' with real behave, stage planning)",
             "server/src/http/jobsRedGatePython.test.ts:347 (@then redefinition still removed)",
@@ -22526,7 +22529,7 @@
         {
           "id": "M51e-AC3",
           "text": "For the TypeScript kit, a library phrase used under any keyword is still a library step - not marked new, and a reply defining it is still treated as a redefinition as before; `cd server && bun test && bun run typecheck` exits 0.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/jobsRedGate.test.ts:375 (TS Then-phrase as Given not new, listed already defined)",
             "server/src/http/jobsRedGate.test.ts:385 (TS Given redefinition removed)",
@@ -22566,7 +22569,28 @@
           ]
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "IMPLEMENTATION_DIFF_HIGHEST_MID_TASK_SONNET",
+          "diff_range": "392c5b78184bdc1887c7f6ce08deaa6b35107585..23737d3",
+          "artifact": null,
+          "review_log": ".harness/evidence/M51e-review.log",
+          "per_criterion": {
+            "M51e-AC1": "PASS",
+            "M51e-AC2": "PASS",
+            "M51e-AC3": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 0
+          }
+        }
+      ],
       "findings": [],
       "validation": [
         {

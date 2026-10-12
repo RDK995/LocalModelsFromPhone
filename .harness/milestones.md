@@ -1030,7 +1030,7 @@ Cycle 1: PASS - implementation diff d7c3a0a..cb8758b; review tier Mid (sonnet, I
 
 ## M51e — Python jobs tell set-up, action and check steps apart: a library step used as another kind is a new step, and the job's matching definition for it is kept and passes the red gate
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1044,11 +1044,13 @@ C16 (jobs and projects, D-M36-1)
 
 ### As-Built
 
+.harness/as-built/M51e.md - RECORDED - 7/7 files attributed; components C16; 2 boundary edges; 1 claim mismatch (jobsRedGate.test.ts and jobsRedGatePython.test.ts sit under C4's Location server/src/http/ but test C16 job routes; no C4 production file changed)
+
 ### Acceptance Criteria
 
-- [ ] **M51e-AC1**: Through the server API with a scripted fake Ollama and the Python kit, a scenario proposal that uses a library phrase under a keyword the library does not define it under (for example the kit's `@then` phrase 'the greeting is "{expected}"' used as a Given) is accepted; GET /v1/jobs/{id} shows that step marked new in the plain-text scenarios, and the step-definition request lists it as [new] with its keyword, while the same phrase under its own keyword is listed as already defined.
-- [ ] **M51e-AC2**: In that Python job, a step-definition reply that defines the phrase under the keyword the scenario uses (for example `@given('the greeting is "{expected}"')`) is kept by the server, not removed as a redefinition; the real behave dry run reports zero undefined steps, the job passes the red gate and reaches planning, and a definition of a library phrase under the keyword the library already uses is still removed as in M51d.
-- [ ] **M51e-AC3**: For the TypeScript kit, a library phrase used under any keyword is still a library step - not marked new, and a reply defining it is still treated as a redefinition as before; `cd server && bun test && bun run typecheck` exits 0.
+- [x] **M51e-AC1**: Through the server API with a scripted fake Ollama and the Python kit, a scenario proposal that uses a library phrase under a keyword the library does not define it under (for example the kit's `@then` phrase 'the greeting is "{expected}"' used as a Given) is accepted; GET /v1/jobs/{id} shows that step marked new in the plain-text scenarios, and the step-definition request lists it as [new] with its keyword, while the same phrase under its own keyword is listed as already defined.
+- [x] **M51e-AC2**: In that Python job, a step-definition reply that defines the phrase under the keyword the scenario uses (for example `@given('the greeting is "{expected}"')`) is kept by the server, not removed as a redefinition; the real behave dry run reports zero undefined steps, the job passes the red gate and reaches planning, and a definition of a library phrase under the keyword the library already uses is still removed as in M51d.
+- [x] **M51e-AC3**: For the TypeScript kit, a library phrase used under any keyword is still a library step - not marked new, and a reply defining it is still treated as a redefinition as before; `cd server && bun test && bun run typecheck` exits 0.
 
 ### Baseline
 
@@ -1070,6 +1072,8 @@ Per criterion (verifier-confirmed test locations; the reviewer's evidence table 
 - Milestone validation for the reviewer to run once: `cd server && bun test && bun run typecheck` — T1 verifier observed 1035 pass, 0 fail, typecheck exit 0; baseline 392c5b7: 1019 pass, 0 fail, exit 0
 
 ### Review
+
+Cycle 1: PASS - implementation diff 392c5b7..23737d3; review tier Mid (sonnet, IMPLEMENTATION_DIFF_HIGHEST_MID_TASK_SONNET - T1 Mid); M51e-AC1..AC3 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; validation `cd server && bun test && bun run typecheck` re-run by the reviewer: 1035 pass, 0 fail, typecheck clean (.harness/evidence/M51e-review.log).
 
 ### Review Cycles
 
