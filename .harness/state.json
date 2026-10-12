@@ -22082,7 +22082,7 @@
       "requirements": [],
       "traces": "AC46",
       "status": "REVIEW",
-      "review_cycles": 0,
+      "review_cycles": 1,
       "review_override": null,
       "baseline": "9814fe561ec58082100aab8890af1f9e7085ac6c on m51c-python-red-gate-request",
       "as_built": null,
@@ -22169,6 +22169,42 @@
           "criteria": [
             "M51c-AC3"
           ]
+        },
+        {
+          "id": "M51c-C1",
+          "title": "F1: request says one consistent thing about the import line - same module, names and case as the pattern, keep only the names the file uses",
+          "packet": ".harness/tasks/M51c-C1.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "wording change with exact new text stated in the packet, plus assertions updated to it; settled by the focused API tests"
+          },
+          "attempts": [
+            {
+              "n": 1,
+              "tier": "Cheap",
+              "result": "FAIL",
+              "note": "system-message trailing space lost (\"does not use.Reply\")"
+            },
+            {
+              "n": 2,
+              "tier": "Cheap",
+              "result": "PASS"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "38469fc",
+          "evidence": [
+            ".harness/evidence/M51c-C1-worker.log",
+            ".harness/evidence/M51c-C1-verifier.log",
+            ".harness/evidence/M51c-C1-worker2.log",
+            ".harness/evidence/M51c-C1-verifier2.log"
+          ],
+          "criteria": [
+            "M51c-AC1"
+          ],
+          "finding": "M51c-cycle1-F1"
         }
       ],
       "reviews": [
@@ -22179,16 +22215,43 @@
           "diff_range": "9814fe561ec58082100aab8890af1f9e7085ac6c..613525d",
           "artifact": ".harness/reviews/M51c-cycle1.md",
           "review_log": ".harness/evidence/M51c-review.log",
-          "pre_correction": "80abb3b4f0e1c7fd0129a283cfc24f5e11435b15"
+          "pre_correction": "80abb3b4f0e1c7fd0129a283cfc24f5e11435b15",
+          "correction_diff": "80abb3b4f0e1c7fd0129a283cfc24f5e11435b15..HEAD",
+          "correction_files": [
+            "server/src/http/jobsRedGate.test.ts",
+            "server/src/http/jobsRedGatePython.test.ts",
+            "server/src/jobs/stepDefinitions.ts"
+          ],
+          "files_outside_findings": "none; all three files are named in F1. Shared wording also changes the TypeScript request (allowed by F1); no test asserts the new Pattern heading or the TypeScript system sentence directly",
+          "cycle_validation": {
+            "command": "cd server && bun test && bun run typecheck",
+            "result": "exit 0, 1007 pass, 0 fail across 91 files; typecheck 0 at 38469fc",
+            "artifact": ".harness/evidence/M51c-C1-verifier2.log"
+          },
+          "tier": "Top",
+          "model": "opus",
+          "reason_code": "IMPLEMENTATION_DIFF_HIGHEST_TOP_TASK",
+          "per_criterion": {
+            "M51c-AC1": "PASS",
+            "M51c-AC2": "PASS",
+            "M51c-AC3": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 1,
+            "OPTIONAL": 0
+          },
+          "tier_note": "tier derived by the fix cycle from the review routing rule (T1 in the implementation diff was Top); not stated in the review report or the dispatch"
         }
       ],
       "findings": [
         {
           "id": "M51c-cycle1-F1",
           "severity": "IMPORTANT",
-          "status": "OPEN",
+          "status": "CORRECTED",
           "correction_task": "M51c-C1",
-          "report": ".harness/reviews/M51c-cycle1.md"
+          "report": ".harness/reviews/M51c-cycle1.md",
+          "note": "corrected by M51c-C1 (38469fc); awaiting cycle-2 review"
         }
       ],
       "validation": [
@@ -22206,10 +22269,14 @@
           "command": "cd server && bun test && bun run typecheck",
           "result": "exit 0, 1007 pass, 0 fail across 91 files on the T2 tree (T2 verifier); milestone validation for the reviewer to run once on the final tree; baseline 9814fe5 was 1003 pass, 0 fail, typecheck exit 0",
           "artifact": ".harness/evidence/M51c-full-suite.log"
+        },
+        {
+          "command": "cd server && bun test && bun run typecheck",
+          "result": "exit 0, 1007 pass, 0 fail across 91 files; typecheck 0 at 38469fc (cycle-1 corrections)",
+          "artifact": ".harness/evidence/M51c-C1-verifier2.log"
         }
       ],
       "follow_ups": [
-        "T1 (worker): the M51a line 'Use exactly this import: from behave import given, then, when ...' still tells the model to copy the pattern's import line exactly, while the new M51c text says to drop from it any decorator the file does not use (pyright strict reportUnusedImport, the rerun's job 06 error). The two sit slightly against each other; a later change may reword the M51a line.",
         "T1/T2 note: `bun test -t <name>` on jobsRedGate*.test.ts skips the file's setup test and hangs; run whole files.",
         "State file size: milestones.md is ~1300 lines, but every settled milestone except the most recent (M51b) is already archived to a heading/Status/Outcome/Detail stub; the rest is M51b-M52 (active or unsettled), so nothing further can be archived."
       ],
