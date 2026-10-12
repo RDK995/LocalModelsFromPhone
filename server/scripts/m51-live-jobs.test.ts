@@ -3,7 +3,7 @@ import { mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSyn
 import { tmpdir } from "os";
 import { join } from "path";
 import { createServer, setValidToken, type OllamaStateClient } from "../src/http/server";
-import { buildAnswers, loadSpecs, passRate, placeholderValues, runAll, type JobSpec } from "./m51-live-jobs";
+import { buildAnswers, isFilePath, loadSpecs, passRate, placeholderValues, runAll, type JobSpec } from "./m51-live-jobs";
 
 const base = mkdtempSync(join(tmpdir(), "m51-live-jobs-"));
 afterAll(() => rmSync(base, { recursive: true, force: true }));
@@ -160,6 +160,25 @@ describe("M51 live-jobs driver", () => {
     expect(placeholderValues(['the name is "Ken"', 'the greeting is "Goodbye, Ken!"', 'the greeting is "Hello, Ada"', "no quotes here"])).toEqual([]);
   });
 
+  it("placeholderValues flags quoted file paths, not greetings", () => {
+    expect(
+      placeholderValues(['the greeting is "src/greet.ts"', 'the file is "kit/farewell.py"', 'a step "features/steps/x.steps.ts"', 'a bare "greet.ts"', 'an absolute "/repo/src/greet.ts"'])
+    ).toEqual(["src/greet.ts", "kit/farewell.py", "features/steps/x.steps.ts", "greet.ts", "/repo/src/greet.ts"]);
+    expect(placeholderValues(['the greeting is "Hello, Ada!"', 'the greeting is "HELLO, ADA!"', 'the greeting is "Hi there. Bye"', 'a version "v1.2"', 'a name "Ada.Lovelace"'])).toEqual([]);
+  });
+
+  it("the six prepared job specs yield no placeholder values from their expected values", () => {
+    const specs = loadSpecs(join(import.meta.dir, "..", "..", ".harness", "evidence", "M51", "jobs"));
+    expect(specs).toHaveLength(6);
+    for (const s of specs) {
+      // A realistic proposal built from the spec's own expected values (the quoted examples in its checks, minus file paths).
+      const values = s.expected_checks.flatMap((c) => [...c.matchAll(/"([^"]*)"/g)].map((m) => m[1]!)).filter((v) => !isFilePath(v));
+      expect(values.length, s.job).toBeGreaterThan(0);
+      const steps = values.map((v) => `the greeting says "${v}"`);
+      expect(placeholderValues(steps), s.job).toEqual([]);
+    }
+  });
+
   it("rejects a proposal whose quoted values are placeholders, with a note, then approves the real one", async () => {
     const placeholder = JSON.stringify({
       feature: "Greeting",
@@ -181,6 +200,30 @@ describe("M51 live-jobs driver", () => {
     expect(record.proposals[0].decision.kind).toBe("rejected");
     expect(record.proposals[0].decision.note).toContain('"name"');
     expect(record.proposals[0].decision.note).toContain('"expected"');
+    expect(record.proposals[1].decision.kind).toBe("approved");
+    expect(lines.some((l) => l.includes("rejected the proposed scenarios"))).toBe(true);
+  }, 240000);
+
+  it("rejects a proposal whose quoted expected value is a file path, with a note, then approves the real one", async () => {
+    const filePath = JSON.stringify({
+      feature: "Greeting",
+      scenarios: [
+        {
+          name: "Shout at Ann",
+          given: [{ phrase: "the name {string}", args: ["Ann"] }],
+          when: [{ phrase: "I greet them", args: [] }],
+          then: [{ new_step: 'the greeting shouts "src/greet.ts"' }],
+        },
+      ],
+    });
+    replies.push(questions, filePath, shout, steps, plan, fix, finish);
+    const outDir = join(base, "out-file-path");
+    const lines: string[] = [];
+    const results = await runAll({ baseUrl, token: "t", jobsDir: specsDir, outDir, pollMs: 50, log: (l) => lines.push(l) });
+    expect(results[0]!.final_state).toBe("ready_for_sign_off");
+    const record = JSON.parse(readFileSync(join(outDir, "records", "t1-ts-shout.json"), "utf8"));
+    expect(record.proposals[0].decision.kind).toBe("rejected");
+    expect(record.proposals[0].decision.note).toContain('"src/greet.ts"');
     expect(record.proposals[1].decision.kind).toBe("approved");
     expect(lines.some((l) => l.includes("rejected the proposed scenarios"))).toBe(true);
   }, 240000);

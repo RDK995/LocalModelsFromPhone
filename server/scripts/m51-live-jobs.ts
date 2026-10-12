@@ -103,14 +103,19 @@ const PLACEHOLDER_WORDS = new Set([
   "number", "param", "parameter", "arg", "argument", "placeholder", "example",
 ]);
 
-/** The quoted values in these steps that are placeholders (a parameter name, or wrapped in <> or {}), as written. */
+/** A quoted value that is a relative or absolute source-file path (no spaces): e.g. "src/greet.ts", "greet.ts". */
+export function isFilePath(v: string): boolean {
+  return /^(\/|\.{1,2}\/)?([\w.-]+\/)*[\w.-]+\.(ts|tsx|js|jsx|mjs|cjs|py|feature|md|json|ya?ml|toml|txt|sh|go|rs|rb)$/i.test(v);
+}
+
+/** The quoted values in these steps that are placeholders (a parameter name, wrapped in <> or {}, or a file path), as written. */
 export function placeholderValues(steps: string[]): string[] {
   const found: string[] = [];
   for (const step of steps) {
     for (const m of step.matchAll(/"([^"]*)"/g)) {
       const raw = m[1]!.trim();
       const v = raw.toLowerCase();
-      if (PLACEHOLDER_WORDS.has(v) || (/^<.*>$/.test(v) && v.length > 2) || (/^\{.*\}$/.test(v) && v.length > 2)) found.push(raw);
+      if (PLACEHOLDER_WORDS.has(v) || (/^<.*>$/.test(v) && v.length > 2) || (/^\{.*\}$/.test(v) && v.length > 2) || isFilePath(raw)) found.push(raw);
     }
   }
   return found;
