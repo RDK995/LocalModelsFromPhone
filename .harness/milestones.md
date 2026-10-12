@@ -1041,7 +1041,7 @@ Cycle 1: PASS - implementation diff 392c5b7..23737d3; review tier Mid (sonnet, I
 
 ## M51f — A plan that checks nothing new is sent back, and every rejected plan or step-definition answer is retried with the reason and the model's earlier answer
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1054,6 +1054,8 @@ Owns: none owned. Traces to: AC46, AC47, AC49.
 C16 (jobs and projects, D-M36-1)
 
 ### As-Built
+
+.harness/as-built/M51f.md - RECORDED - 9/9 files attributed; components C16; 2 boundary edges (context, pre-existing: C16->C6, C16->C7); no claim mismatches
 
 ### Acceptance Criteria
 
@@ -1082,6 +1084,8 @@ Per criterion (verifier-confirmed test locations; the reviewer's evidence table 
 
 ### Review
 
+Cycle 1: PASS - implementation diff 7a38358..e0e8c3c (production 7a38358..20a9f15); review tier Mid (sonnet, IMPLEMENTATION_DIFF_HIGHEST_MID_TASK_SONNET - T1 Mid); M51f-AC1..AC3 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; validation `cd server && bun test && bun run typecheck` re-run by the reviewer: 1044 pass, 0 fail, typecheck printed no errors (exit code not captured by the reviewer; T1 verifier recorded exit 0) (.harness/evidence/M51f-review.log).
+
 ### Review Cycles
 
 0
@@ -1091,6 +1095,11 @@ Per criterion (verifier-confirmed test locations; the reviewer's evidence table 
 - Ordering: Inserted before M51's fourth run on 2026-10-12 by the owner's decision on M51's research escalation ("Top five (Recommended)"). Not a split of M51: M51's four criteria are unchanged; M51 is IN_PROGRESS and resumes after M51e-M51h are DONE, only with a fresh owner OK for one com.harness.server restart and a fourth six-job run. The third run's jobs stay on the server untouched.
 - Planning note: Shape/size check 2026-10-12 (planning phase after the owner's decision): 3 criteria; real entry point the server API with the scripted fake Ollama; one signal considered (MULTIPLE_OUTCOMES), seam checked and kept together - see Outcome.
 - Implementation note: new job event kind `proposal_rejected` ("attempt N: <reason>") added because the proposal loop emitted no event for an invalid reply; JobEvent.kind is a plain string (server/src/jobs/jobStore.ts:49) and no client consumes job event kinds. A step-definition retry after a model-call error (no reply text) keeps the old inline reason paragraph, since there is no earlier reply to send.
+- Noticed while explaining the job flow to the owner (2026-10-12, read-only review of committed code at 7a38358; not verified by a test, not implemented):
+  - Approved jobs' new step phrases are added to the server step library (stepLibrary.ts) but the job branch is never merged, so a later job is offered those phrases as already defined while their definitions exist only on the old branch; likely fails the red-gate dry run as undefined. Not yet hit: no run has reached sign-off approval.
+  - Python: a step that is new only because of its keyword (M51e) is not added to the step library at sign-off approval; only steps proposed as new are.
+  - Three stuck paths still record a one-line reason only, without the full stuck detail M51a/M51d added: questions giving up, planning giving up, final checks failing.
+  - The re-plan retry (taskPlan) sends reasons but not the model's earlier plan; M51f covered proposals and step definitions only.
 
 ## M51g — Every model answer in a job is kept, clipped, in its record, and scenario and step-definition calls are logged like the other job calls
 
