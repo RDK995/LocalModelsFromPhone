@@ -22925,6 +22925,30 @@
             ".harness/evidence/M51/run3/readiness.exit",
             ".harness/evidence/M51-T12-verifier.log"
           ]
+        },
+        {
+          "id": "M51-T13",
+          "title": "the one third run of the six jobs into .harness/evidence/M51/run3/",
+          "packet": ".harness/tasks/M51-T13.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "long live run of the verified driver; oracle is its recorded results"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "CONTINUE",
+              "detail": "pre-check OK; driver started ONCE 2026-10-12T09:35:29Z (pids 53638/53645), still running at handoff; must not be started again; handoff .harness/tasks/M51-T13.handoff.md"
+            }
+          ],
+          "status": "IN_PROGRESS",
+          "evidence": [
+            ".harness/evidence/M51/run3/pre-run-readiness.log",
+            ".harness/tasks/M51-T13.handoff.md"
+          ]
         }
       ],
       "reviews": [],
