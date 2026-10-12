@@ -22619,7 +22619,7 @@
       "architecture": "C16 (jobs and projects, D-M36-1)",
       "requirements": [],
       "traces": "AC46, AC47, AC49",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "7a38358af9fdd070525333032d06d9f2cc56ef3a on m51f-plan-sent-back-with-reason",
@@ -22628,27 +22628,70 @@
         {
           "id": "M51f-AC1",
           "text": "Through the server API with a scripted fake Ollama, for both kits, a scenario proposal in which every step is an existing library step (for the Python kit, under the keyword the library defines it under, per M51e) is rejected by the server before the owner sees it, with a reason saying the plan adds no new step to check; no step-definition call is made for it; after 3 such proposals the job ends stuck with `stuck` filled in as M51d-AC2 requires.",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "server/src/http/jobsProposals.test.ts:169, :185 (TS: 3 all-library plans -> stuck, failing_check scenario_proposal, detail \"adds no new step to check\", no step-definition request)",
+            "server/src/http/jobsRedGatePython.test.ts:326 (Python: kit steps under own keywords rejected, stuck after 3, no step-definition request)",
+            "server/src/jobs/scenarios.test.ts:421 (Python other-keyword plan stays ok) - .harness/evidence/M51f-T1-verifier.log"
+          ]
         },
         {
           "id": "M51f-AC2",
           "text": "A proposal the server rejects gets a specific reason naming the scenario, the step and the rule broken - for run 3 job 01's saved reply (a Then step \"I greet them\" given one value for a phrase with no placeholder), a reason saying that phrase takes no values - recorded in the job's events, and the next proposal request the fake Ollama receives contains the model's earlier reply and that reason.",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "server/src/http/jobsProposals.test.ts:194 (run-3 job 01 reply; proposal_rejected event names scenario, Then step \"I greet them\", \"takes no values\"; next request messages[2] assistant = earlier reply, messages[3] user = reason) - .harness/evidence/M51f-T1-verifier.log"
+          ]
         },
         {
           "id": "M51f-AC3",
           "text": "A step-definition retry after a rejected reply or a failed red gate sends the model's earlier reply as an assistant message followed by the reason, as seen by the fake Ollama; `cd server && bun test && bun run typecheck` exits 0.",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "server/src/http/jobsRedGate.test.ts:191 (TS failed red gate), :300 (TS rejected reply)",
+            "server/src/http/jobsRedGatePython.test.ts:209 (Python rejected reply), :302 (Python failed red gate) - [system,user,assistant(earlier reply),user(reason)]",
+            "full suite: bun test 1044 pass 0 fail, typecheck exit 0 - .harness/evidence/M51f-T1-verifier.log"
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M51f-T1",
+          "title": "Specific proposal rejection reasons, no-new-step rule, retries carry earlier reply and reason (proposals and step definitions)",
+          "packet": ".harness/tasks/M51f-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "specific rejection reasons, no-new-step rule and informed retries across 3 production files of server/src/jobs with fake-Ollama API test oracles"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS"
+            }
+          ],
+          "commit": "20a9f15"
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
-      "follow_ups": [],
+      "validation": [
+        {
+          "command": "cd server && bun test src/jobs/scenarios.test.ts src/jobs/stepDefinitions.test.ts src/http/jobsProposals.test.ts src/http/jobsRedGate.test.ts src/http/jobsRedGatePython.test.ts",
+          "result": "exit 0, 93 pass, 0 fail (T1 verifier)",
+          "artifact": ".harness/evidence/M51f-T1-verifier.log"
+        },
+        {
+          "command": "cd server && bun test && bun run typecheck",
+          "result": "milestone validation for the reviewer to run once on the final tree; T1 verifier observed 1044 pass, 0 fail, typecheck exit 0 on 20a9f15's tree; baseline 7a38358 1035 pass, 0 fail, exit 0",
+          "artifact": ".harness/evidence/M51f-T1-verifier.log"
+        }
+      ],
+      "follow_ups": [
+        "New job event kind proposal_rejected (\"attempt N: <reason>\") added because the proposal loop emitted no event for an invalid reply; JobEvent.kind is a plain string (jobStore.ts:49) and no client consumes job event kinds. Step-definition retry after a model-call error (no reply text) keeps the old inline reason paragraph, since there is no earlier reply to send."
+      ],
       "complexity_signals": [],
       "ordering_decision": "Inserted before M51's fourth run on 2026-10-12 by the owner's decision on M51's research escalation (\"Top five (Recommended)\"); not a split of M51. Order M51e -> M51f -> M51g -> M51h (M51f uses M51e's keyword rule; then by the report's rank).",
       "plan": null,
