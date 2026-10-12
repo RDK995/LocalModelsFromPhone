@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M51f",
+  "current_milestone": "M51g",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -22730,10 +22730,10 @@
       "architecture": "C16 (jobs and projects, D-M36-1)",
       "requirements": [],
       "traces": "AC46, AC47, AC49",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "f59f3a80e41eccae7b6b11478116ea1355398efb on m51g-model-answers-kept-and-logged",
       "as_built": null,
       "criteria": [
         {
@@ -22758,7 +22758,8 @@
       "ordering_decision": "Inserted before M51's fourth run on 2026-10-12 by the owner's decision on M51's research escalation (\"Top five (Recommended)\"); not a split of M51. Order M51e -> M51f -> M51g -> M51h (M51f uses M51e's keyword rule; then by the report's rank).",
       "plan": null,
       "planning_notes": [
-        "Shape/size check 2026-10-12 (planning phase): 2 criteria; real entry point the server API with the scripted fake Ollama; no named operational-complexity signal."
+        "Shape/size check 2026-10-12 (planning phase): 2 criteria; real entry point the server API with the scripted fake Ollama; no named operational-complexity signal.",
+        "Implementation-phase size/shape check 2026-10-12: 2 criteria; real entry point GET /v1/jobs/{id} and the injected FR41 log with the scripted fake Ollama; no named operational-complexity signal (3 production files, 1 worker task, no live proof)."
       ]
     },
     "M51h": {
