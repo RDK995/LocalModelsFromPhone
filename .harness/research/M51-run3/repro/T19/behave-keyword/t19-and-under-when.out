@@ -1,0 +1,25 @@
+
+You can implement step definitions for undefined steps with these snippets:
+
+from behave.api.pending_step import StepNotImplementedError
+@when(u'the name "Ken"')
+def step_impl(context):
+    raise StepNotImplementedError(u'When the name "Ken"')
+
+
+@then(u'I greet them')
+def step_impl(context):
+    raise StepNotImplementedError(u'Then I greet them')
+
+
+USING RUNNER: behave.runner:Runner
+Feature: T19 keyword probe built from run3 05 steps
+
+  Scenario: And under When
+    Given the name "Ken" ... untested in 0.000s
+    When I greet them ... untested in 0.000s
+
+  Scenario: Then with a when-phrase
+    Given the name "Ken" ... untested in 0.000s
+    When I greet them ... untested in 0.000s
+

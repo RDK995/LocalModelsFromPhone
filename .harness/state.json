@@ -23024,6 +23024,135 @@
             ".harness/evidence/M51/run3/stuck-reasons.log",
             ".harness/evidence/M51-T15-verifier.log"
           ]
+        },
+        {
+          "id": "M51-T16",
+          "title": "research: run-3 'already defined' / 'already exists' red-gate rejections",
+          "packet": ".harness/tasks/M51-T16.md",
+          "routing": {
+            "tier": "Top",
+            "model": "opus",
+            "reason_code": "NO_TEST_ORACLE",
+            "detail": "root-causing a fix that appeared not to take"
+          },
+          "attempts": [
+            {
+              "n": 4,
+              "tier": "Top",
+              "result": "PASS",
+              "detail": "verifier PASS, 5 spot-checks hold"
+            }
+          ],
+          "status": "ACCEPTED",
+          "evidence": [
+            ".harness/research/M51-run3/T16-redgate-rejections.md",
+            ".harness/research/M51-run3/repro/T16/",
+            ".harness/evidence/M51-T16-verifier.log"
+          ]
+        },
+        {
+          "id": "M51-T17",
+          "title": "research: run-3 dry-run undefined steps and typecheck errors",
+          "packet": ".harness/tasks/M51-T17.md",
+          "routing": {
+            "tier": "Top",
+            "model": "opus",
+            "reason_code": "NO_TEST_ORACLE",
+            "detail": "unclear bug"
+          },
+          "attempts": [
+            {
+              "n": 4,
+              "tier": "Top",
+              "result": "PASS",
+              "detail": "verifier PASS; reply-content claims INFERRED (replies never saved)"
+            }
+          ],
+          "status": "ACCEPTED",
+          "evidence": [
+            ".harness/research/M51-run3/T17-dryrun-typecheck.md",
+            ".harness/research/M51-run3/repro/T17/",
+            ".harness/evidence/M51-T17-verifier.log"
+          ]
+        },
+        {
+          "id": "M51-T18",
+          "title": "research: job 01 run-3 scenario proposal rejections, no branch",
+          "packet": ".harness/tasks/M51-T18.md",
+          "routing": {
+            "tier": "Top",
+            "model": "opus",
+            "reason_code": "NO_TEST_ORACLE",
+            "detail": "unclear bug"
+          },
+          "attempts": [
+            {
+              "n": 4,
+              "tier": "Top",
+              "result": "INTERRUPTED",
+              "detail": "turn limit, no return; findings file persisted complete; verifier PASS on the persisted output (rule is arg-count at scenarios.ts:124; only the last of three replies saved)"
+            }
+          ],
+          "status": "ACCEPTED",
+          "evidence": [
+            ".harness/research/M51-run3/T18-scenario-proposal.md",
+            ".harness/research/M51-run3/repro/T18/",
+            ".harness/evidence/M51-T18-verifier.log"
+          ]
+        },
+        {
+          "id": "M51-T19",
+          "title": "research: cross-run defect vs model-limit classification",
+          "packet": ".harness/tasks/M51-T19.md",
+          "routing": {
+            "tier": "Top",
+            "model": "opus",
+            "reason_code": "AMBIGUOUS",
+            "detail": "classification across three runs, no test oracle"
+          },
+          "attempts": [
+            {
+              "n": 4,
+              "tier": "Top",
+              "result": "INTERRUPTED",
+              "detail": "turn limit before findings file; repro scripts left"
+            },
+            {
+              "n": 4,
+              "tier": "Top",
+              "result": "PASS",
+              "detail": "fresh worker from persisted state; verifier returned FAIL solely because the per-stage reply quote was partial and 'the findings do not state that gap'; orchestrator override: the findings do state it (lines 30, 248, 283) and the replies exist nowhere, all commands exit 0 and claims 1-5 hold; accepted"
+            }
+          ],
+          "status": "ACCEPTED",
+          "evidence": [
+            ".harness/research/M51-run3/T19-cross-run-classification.md",
+            ".harness/research/M51-run3/repro/T19/",
+            ".harness/evidence/M51-T19-verifier.log"
+          ]
+        },
+        {
+          "id": "M51-T20",
+          "title": "owner research report: findings (a)-(e) and ranked fixes",
+          "packet": ".harness/tasks/M51-T20.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "synthesis of four findings files with ranking judgment"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "detail": "packet tests (6 sections; no identifiers in owner summary) re-run by orchestrator at commit time; summary and ranking read by orchestrator against the findings"
+            }
+          ],
+          "status": "ACCEPTED",
+          "evidence": [
+            ".harness/research/M51-run3-failures.md"
+          ]
         }
       ],
       "reviews": [],
@@ -23044,7 +23173,8 @@
         "M51 third run: records of 02, 04, 05 and 06 show red-gate attempts 'reply rejected - The step ... is already defined in features/steps/...' and (02 attempt 2, 05 attempt 3) 'The file ... already exists. Only new step-definition files may be written'; M51d was meant to remove library-step redefinitions rather than reject the reply. Observed in the records, not root-caused.",
         "M51 third run: 06's last red-gate attempt failed the Python typecheck (pyright reportMissingTypeStubs on behave.api.pending_step); 03's on compile_error twice then undefined steps (not its planned contradiction). Not root-caused.",
         "M51 third run: the record's stuck field is filled for all six jobs (stuck: null no longer seen).",
-        "M51 third run: the six third-run jobs are left stuck on the server and in the fixture projects (throwing them away not consented)."
+        "M51 third run: the six third-run jobs are left stuck on the server and in the fixture projects (throwing them away not consented).",
+        "M51 research 2026-10-12: model replies for step definitions, worker turns and all but the last proposal attempt are never saved (model_calls keep outcome/detail only), so reply-content conclusions in the research are INFERRED; saving replies is ranked fix 4 in .harness/research/M51-run3-failures.md."
       ],
       "complexity_signals": [
         "IMPLEMENTATION_PLUS_LIVE_PROOF"
@@ -23065,15 +23195,15 @@
       ],
       "owner_consent": "2026-10-10, asked by the implement skill session just before dispatch. Question (verbatim): \"Next up is the big test run on your Mac: six small coding jobs, run start to finish by the server, to see how many it actually gets right. For that, the server program that runs in the background on your Mac has to be switched over to the newest code (everything finished up to the phone job screens). Switching it means a short restart — anything using it right then (chat on your phone, for example) would drop for a minute or so. The test itself then keeps the Mac's AI busy for a while, possibly an hour or more. Can I restart the server onto the new code and run the test?\" Answer (verbatim, selected option): \"Yes, restart and run\". Covers one restart of com.harness.server onto code at or after 5f73b8d and running the M51 live jobs; nothing else. | 2026-10-12 third run: Owner consent for the M51 third run (2026-10-12, asked by the implement skill session after M51c and M51d were DONE, HEAD d4e995c). Question (verbatim): \"The second round of fixes is finished and reviewed. They target what went wrong last time: broken Python test code, the AI redefining steps it shouldn't, and gaps in what gets recorded when a job gets stuck. To find out if they helped, the server on the Mac has to restart onto the new code, and then the same six practice jobs run again. That keeps the Mac's AI busy for about 1–3 hours. The six failed jobs from last time stay on the server untouched. The bar is still 3 of the 5 possible jobs ready for your sign-off, and there's no guarantee we reach it. Go ahead with the restart and the third run?\" Options: \"Yes, restart and run\" - \"One restart, one run of the six jobs, about 1–3 hours of Mac time. The result gets written down whatever it is, and nothing is repeated without asking you again.\"; \"Not yet\"; \"Accept and move on\". Answer (verbatim): \"Yes, restart and run\". Covers: exactly ONE com.harness.server restart onto the current code (at or after d4e995c) and exactly ONE run of the six prepared jobs. Does NOT cover: a second restart or another run; throwing away or changing the six earlier rerun jobs (they stay on the server as a record; they are stuck and do not hold the queue). If the run cannot proceed without touching them or anything else outside this consent, stop and escalate. Third-run evidence goes under `.harness/evidence/M51/run3/`, separate from the first run and the rerun. | 2026-10-12 third-run escalation decision: Owner decision resolving the third-run escalation (2026-10-12, asked by the implement skill session). Question (verbatim): \"**Your call.** This is the same choice as last time, with one new option: 1. **Accept and move on (recommended):** write down that the Mac's AI couldn't finish these small jobs in three tries, and move on to the phone test. No more Mac time. 2. **Another round of fixes:** start by finding out why last round's fix didn't take, then do another restart and run, each needing your OK. Two rounds of fixes haven't got any job through so far. 3. **Try a different AI for the jobs:** go back to choosing which AI model on the Mac does the work. This reopens a decision you made earlier. 4. **Lower the bar:** change how many jobs have to succeed.\" Answer (verbatim): \"2 and please do research into why we're getting the failures and suggest some fixes\". Covers: researching the causes of the third-run failures (and, where it explains them, the first-run and rerun failures) and proposing ranked fixes in `.harness/research/M51-run3-failures.md`. Does NOT cover: building any fix, any com.harness.server restart, any further run, or throwing away/changing any job on the server - the owner wants to see the suggestions first. Third-run escalation resolved by this decision; M51 stays BLOCKED pending the owner's pick of fixes.",
       "escalation": {
-        "problem": "The one owner-consented third run (after the M51c and M51d fixes) ended with 0 of 5 possible jobs at ready_for_sign_off; M51-AC3 needs at least 3. The consent covered exactly one restart and one run, both spent, so the result is recorded, not repeated.",
-        "affected": "M51 / M51-AC3 (traces to AC49). AC1, AC2 and AC4 evidenced in all three runs.",
+        "problem": "The owner asked (2026-10-12) for research into why the three M51 runs failed and for suggested fixes, before anything is built. The research is done: .harness/research/M51-run3-failures.md (16 ranked fixes, from T16-T19 findings). Nothing may be built, restarted or run until the owner picks.",
+        "affected": "M51 / M51-AC3 (traces to AC49); AC1, AC2, AC4 evidenced in all three runs.",
         "attempts": [
-          "First run 2026-10-11: 0/5 (red gate and queue stalls).",
-          "Fixes M51a, M51b; rerun 2026-10-11: 0/5 (01 passed the red gate then hit its task attempt cap; others red gate or placeholder proposals).",
-          "Fixes M51c, M51d; third run 2026-10-12 09:35Z-09:42Z (7.5 min): 0/5. 01 stuck at the scenario proposal (3 invalid replies, no branch); 02-06 stuck at the red gate (library-step 'already defined' rejections in 02, 04, 05, 06; typecheck errors in 03, 06). 03 (impossible) stuck with branch kept. No frozen or protected change on any branch."
+          "First run, rerun and third run: 0/5 at ready_for_sign_off each.",
+          "Research T16-T19 (verified) and report T20: the main causes are server/harness defects - approved features with no new step (9 of 16 across runs) make a valid step-definition reply impossible ('already defined', which M51d's strip cannot fix because it only fires after stripping everything); the step library ignores Given/When/Then while behave does not (Python 'undefined' steps, and correct replies stripped); proposal and step retries are blind (no reason or earlier reply); worker thinking turns cut at the 4096-token output cap reported as 'not JSON' (11 of 11). Model's own slips are secondary (TS type errors, editing the library file, bad read actions). num_ctx is not a factor (largest prompt 15,685 tokens)."
         ],
-        "remaining": "Three live runs and two rounds of fixes have not got a single job to ready for sign-off with the chosen local job model; each fix round moved the failures to an earlier or different step. Any further run needs new owner consent.",
-        "recommended": "Close M51 short of DONE on the owner's word (AC1, AC2, AC4 evidenced; AC3 failed in three runs), record that qwen3.6:35b-a3b at num_ctx 32768 did not complete these jobs, and move on to M52; revisit the job model choice FR62(b) as separate work if wanted. Alternatives: another fix round plus a new restart and run; try a different job model; amend AC3."
+        "remaining": "Which suggested fixes to build. Fixes 1 (keyword-aware steps) and 2 (no-new-step features) also need product choices: may a job use only existing steps; how an existing step used under a different keyword is treated.",
+        "recommended": "Build ranked fixes 1-5 (keyword-aware step library; stop or reject plans with nothing new; tell the AI why a retry is needed and show its earlier answer; save every AI answer; give worker thinking turns enough output room) as fix milestones before any fourth run, which would need a fresh owner OK for one restart and one run. Defer the job-model change (fix 16) until after.",
+        "owner_question": "We found out why the jobs keep failing, and it is mostly our fault, not the AI's. Our system lets through test plans that check nothing new, then asks the AI to write something that cannot exist. On the Python jobs it mixes up 'set-up' lines and 'check' lines, so the AI is told a step exists when the test tool cannot find it. When the AI is turned down, we ask the same thing again without saying why. And the AI is cut off mid-thought, then blamed for not answering. Bigger memory would not help; a different AI might fix some of its own slips but none of ours. Which fixes do you want built? Options: (1) The top five (recommended): fix those four problems and start saving every answer the AI gives. About a day or two of building, then a restart and a fourth run, each needing your OK. (2) Only the two biggest: the mix-up between set-up and check lines, and the empty test plans. Less building, but blind retries and cut-off answers stay. (3) All sixteen suggestions. Most work, includes the smaller ones. (4) None - accept and move on to the phone test. Two of the top fixes also need a small call from you: should a job be allowed to just reuse steps that already exist, and should a step written as 'set-up' count when it is used as a 'check'? Those are explained near the end of the report."
       }
     },
     "M52": {
