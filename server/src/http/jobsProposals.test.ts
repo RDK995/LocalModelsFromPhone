@@ -154,6 +154,20 @@ describe("job scenario proposals", () => {
     expect(stuck.proposals).toEqual([]);
   });
 
+  it("M51d-AC2: the give-up after 3 unusable proposals fills in stuck (reason, check, last reply, one line per attempt)", async () => {
+    replies.length = 0;
+    replies.push(noQuestions, "x", JSON.stringify({ feature: "F" }), "{}");
+    const res = await post("/v1/jobs", { project: "demo", request: "x" });
+    const stuck = await waitFor(((await res.json()) as any).id, "stuck");
+    expect(stuck.stuck.reason).toBe("The model gave no usable scenario proposal in 3 attempts.");
+    expect(stuck.stuck.failing_check).toBe("scenario_proposal");
+    expect(stuck.stuck.output).toBe("{}");
+    expect(stuck.stuck.steps_tried).toHaveLength(3);
+    expect(stuck.stuck.steps_tried[0].startsWith("attempt 1: ")).toBe(true);
+    expect(stuck.stuck.steps_tried[1].startsWith("attempt 2: ")).toBe(true);
+    expect(stuck.stuck.steps_tried[2].startsWith("attempt 3: ")).toBe(true);
+  });
+
   it("AC3: rejection carries the note into the next request; the 3rd rejection is not_agreed", async () => {
     const job = await proposed();
     expect((await post(`/v1/jobs/${job.id}/reject`, { note: "  " })).status).toBe(400);

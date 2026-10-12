@@ -1778,6 +1778,9 @@ export class JobService {
       return;
     }
     const library = [...new Set([...(await readStepLibrary(project.folder, language)), ...readServerStepLibrary(this.jobsDir, first.project).map((e) => e.phrase)])];
+    // FR71: what the give-up shows: the last reply (or rejection note) and one line per unusable attempt.
+    let lastOutput = "";
+    const stepsTried: string[] = [];
     for (let attempt = 1; attempt <= MAX_PROPOSAL_ATTEMPTS; attempt++) {
       const job = this.store.load(id);
       if (!job || job.state === "thrown_away") return;
@@ -1787,17 +1790,20 @@ export class JobService {
       let proposal: Proposal | null = null;
       try {
         const content = await this.chat(this.proposalRequest(job, language, library));
+        lastOutput = content;
         let parsed: unknown;
         try {
           parsed = JSON.parse(content);
         } catch {
           parsed = undefined;
+          detail = "The reply was not JSON.";
         }
         proposal = validateProposal(parsed, library);
         outcome = proposal ? "ok" : "invalid";
-        if (!proposal) detail = "The reply was not a valid scenario proposal.";
+        if (!proposal) detail = parsed === undefined ? "The reply was not JSON." : "The reply was not a valid scenario proposal.";
       } catch (error) {
         detail = error instanceof Error ? error.message : String(error);
+        lastOutput = detail;
       }
       const at = now();
       job.model_calls.push({
@@ -1825,14 +1831,13 @@ export class JobService {
         this.save(job);
         return;
       }
+      stepsTried.push(`attempt ${attempt}: ${outcome === "error" ? "model call failed" : "reply rejected"} - ${(detail ?? "").split("\n")[0]}`);
       if (attempt === MAX_PROPOSAL_ATTEMPTS) {
+        const reason = `The model gave no usable scenario proposal in ${MAX_PROPOSAL_ATTEMPTS} attempts.`;
+        job.stuck = { reason, failing_check: "scenario_proposal", output: lastOutput.slice(0, 4000), steps_tried: stepsTried };
         job.state = "stuck";
         job.waiting_for = null;
-        job.events.push({
-          at,
-          kind: "stuck",
-          detail: `The model gave no usable scenario proposal in ${MAX_PROPOSAL_ATTEMPTS} attempts.`,
-        });
+        job.events.push({ at, kind: "stuck", detail: reason });
       }
       this.save(job);
     }

@@ -1,0 +1,25 @@
+HEAD: d1832c2
+Command: cd server && bun test src/http/jobsProposals.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 11 pass
+ 0 fail
+ 75 expect() calls
+Ran 11 tests across 1 file. [905.00ms]
+EXIT1=0
+$ tsc --noEmit
+EXIT2=0
+
+=== bun test src/http/ (full HTTP dir, run from server/) ===
+EXIT3=1 (exit status recorded in verifier report)
+(fail) allow-list (FR70) > M44a-AC1: an allowed command runs in the job worktree and is recorded; a slow one is stopped at its limit and recorded; the job continues [8722.14ms]
+(fail) Deep research replaces unreadable pages (M22 FR47a) > AC1: a bot-check page and a near-empty page are replaced by the next unread results, with no extra search [68.96ms]
+ 422 pass
+ 2 fail
+Ran 424 tests across 59 files. [515.08s]
+=== isolated re-run of the two failing files ===
+EXIT4=1
+(fail) Deep research replaces unreadable pages (M22 FR47a) > AC1: a bot-check page and a near-empty page are replaced by the next unread results, with no extra search [179.11ms]
+ 12 pass
+ 1 fail
+=== clean HEAD copy, deepResearchUnreadable.test.ts: EXIT=1, 0 pass 1 fail (pre-existing)
