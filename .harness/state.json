@@ -22900,6 +22900,31 @@
             ".harness/evidence/M51-T11-worker.log",
             ".harness/evidence/M51-T11-verifier.log"
           ]
+        },
+        {
+          "id": "M51-T12",
+          "title": "the one consented restart for the third run, then readiness (AC1)",
+          "packet": ".harness/tasks/M51-T12.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "single live restart, once only, plus the existing read-only readiness script"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "detail": "one kickstart 2026-10-12 10:33:59 BST, pid 52886 -> 41173, HEAD 6b36c3f descends from d4e995c; readiness exit 0, failures 0; verifier re-ran readiness exit 0; jobs stuck 9 / thrown_away 3 unchanged"
+            }
+          ],
+          "status": "ACCEPTED",
+          "evidence": [
+            ".harness/evidence/M51/run3/readiness.log",
+            ".harness/evidence/M51/run3/readiness.exit",
+            ".harness/evidence/M51-T12-verifier.log"
+          ]
         }
       ],
       "reviews": [],
