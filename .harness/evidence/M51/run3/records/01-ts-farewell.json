@@ -1,0 +1,114 @@
+{
+  "id": "80477463-68b5-4c1b-9ecc-6c5aa8894303",
+  "project": "m51-ts",
+  "request": "Add a farewell(name) function in a new file src/farewell.ts that returns \"Goodbye, <name>!\", with a unit test in src/farewell.test.ts.",
+  "state": "stuck",
+  "waiting_for": null,
+  "created_at": "2026-10-12T09:35:29.517Z",
+  "updated_at": "2026-10-12T09:35:52.385Z",
+  "questions": [
+    {
+      "text": "Which testing framework should be used for the unit test?",
+      "options": [
+        {
+          "label": "Jest",
+          "suggested": true
+        },
+        {
+          "label": "Mocha",
+          "suggested": false
+        },
+        {
+          "label": "Vitest",
+          "suggested": false
+        }
+      ]
+    }
+  ],
+  "answers": [
+    {
+      "question": 0,
+      "option": 0,
+      "at": "2026-10-12T09:35:33.528Z"
+    }
+  ],
+  "proposals": [],
+  "approved_scenarios": null,
+  "worktree": null,
+  "frozen_checks": null,
+  "protected_tests": [],
+  "plan": null,
+  "earlier_plans": [],
+  "queued_at": null,
+  "stage": null,
+  "current_task": null,
+  "checks": [],
+  "sign_off": null,
+  "decisions": [],
+  "package_requests": [],
+  "task_question": null,
+  "task_splits": [],
+  "stuck": {
+    "reason": "The model gave no usable scenario proposal in 3 attempts.",
+    "failing_check": "scenario_proposal",
+    "output": "{\n  \"feature\": \"Farewell Function\",\n  \"scenarios\": [\n    {\n      \"name\": \"returns greeting with provided name\",\n      \"given\": [\n        { \"phrase\": \"the name {string}\", \"args\": [\"Alice\"] }\n      ],\n      \"when\": [\n        { \"phrase\": \"I greet them\", \"args\": [] }\n      ],\n      \"then\": [\n        { \"phrase\": \"I greet them\", \"args\": [\"Goodbye, Alice!\"] }\n      ]\n    },\n    {\n      \"name\": \"handles names with spaces\",\n      \"given\": [\n        { \"phrase\": \"the name {string}\", \"args\": [\"John Doe\"] }\n      ],\n      \"when\": [\n        { \"phrase\": \"I greet them\", \"args\": [] }\n      ],\n      \"then\": [\n        { \"phrase\": \"I greet them\", \"args\": [\"Goodbye, John Doe!\"] }\n      ]\n    },\n    {\n      \"name\": \"handles empty name\",\n      \"given\": [\n        { \"phrase\": \"the name {string}\", \"args\": [\"\"] }\n      ],\n      \"when\": [\n        { \"phrase\": \"I greet them\", \"args\": [] }\n      ],\n      \"then\": [\n        { \"phrase\": \"I greet them\", \"args\": [\"Goodbye, !\"] }\n      ]\n    }\n  ]\n}",
+    "steps_tried": [
+      "attempt 1: reply rejected - The reply was not a valid scenario proposal.",
+      "attempt 2: reply rejected - The reply was not a valid scenario proposal.",
+      "attempt 3: reply rejected - The reply was not a valid scenario proposal."
+    ]
+  },
+  "model_calls": [
+    {
+      "at": "2026-10-12T09:35:32.360Z",
+      "step": "questions",
+      "model": "qwen3.6:35b-a3b",
+      "duration_ms": 2842,
+      "outcome": "ok"
+    },
+    {
+      "at": "2026-10-12T09:35:42.408Z",
+      "step": "proposal",
+      "model": "qwen3.6:35b-a3b",
+      "duration_ms": 8874,
+      "outcome": "invalid",
+      "detail": "The reply was not a valid scenario proposal."
+    },
+    {
+      "at": "2026-10-12T09:35:45.715Z",
+      "step": "proposal",
+      "model": "qwen3.6:35b-a3b",
+      "duration_ms": 3305,
+      "outcome": "invalid",
+      "detail": "The reply was not a valid scenario proposal."
+    },
+    {
+      "at": "2026-10-12T09:35:52.385Z",
+      "step": "proposal",
+      "model": "qwen3.6:35b-a3b",
+      "duration_ms": 6668,
+      "outcome": "invalid",
+      "detail": "The reply was not a valid scenario proposal."
+    }
+  ],
+  "events": [
+    {
+      "at": "2026-10-12T09:35:29.517Z",
+      "kind": "created"
+    },
+    {
+      "at": "2026-10-12T09:35:32.360Z",
+      "kind": "questions_asked",
+      "detail": "1 question(s)"
+    },
+    {
+      "at": "2026-10-12T09:35:33.528Z",
+      "kind": "answered"
+    },
+    {
+      "at": "2026-10-12T09:35:52.385Z",
+      "kind": "stuck",
+      "detail": "The model gave no usable scenario proposal in 3 attempts."
+    }
+  ]
+}
