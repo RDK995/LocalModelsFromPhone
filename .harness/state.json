@@ -22317,7 +22317,7 @@
       "architecture": "C4; new job/project component pending owner agreement (see M51 Follow-ups)",
       "requirements": [],
       "traces": "AC46, AC49",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "d7c3a0a7e0f14f84e23107c7fa24915224014349 on m51d-library-redefinitions-proposal-stuck",
@@ -22327,26 +22327,140 @@
           "id": "M51d-AC1",
           "text": "Through the server API with a scripted fake Ollama, for both kits, a step-definition answer that defines one new step and also redefines a step already in the project's step library (the rerun's job 03 shape, redefining \"I greet them\") has the redefinition removed by the server before the red gate, the remaining new definition goes through the red gate, the job reaches planning, and the job's events name each removed step; an answer that defines nothing but library steps is still rejected with M51a's explanation.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T1 (d1832c2): server/src/jobs/stepDefinitions.ts removeLibraryRedefinitions + validateStepFiles {files, removed}; jobs.ts emits step_definitions_redefinitions_removed per removed step. Tests: jobsRedGate.test.ts and jobsRedGatePython.test.ts 'M51d-AC1: a redefinition of a kit step is removed from a reply that also defines a new step; the red gate passes on attempt 1' (TS and Python); M51a-AC3 tests now use a library-only reply and keep every original assertion (rejection with M51a's explanation); stepDefinitions.test.ts removeLibraryRedefinitions (M51d) x4, validateStepFiles redefinitions (M51d) x2. Verifier: bun test src/http/jobsRedGate.test.ts src/http/jobsRedGatePython.test.ts src/jobs/ && bun run typecheck exit 0, 240 pass 0 fail; .harness/evidence/M51d-T1-verifier.log"
+          ]
         },
         {
           "id": "M51d-AC2",
           "text": "When the scenario proposal gives up after its 3 attempts, GET /v1/jobs/{id} shows `stuck` filled in (reason, failing check, trimmed last model reply or rejection note, and one line per attempt in what was tried) as the red-gate and task stuck paths do.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T2 (d9ca831): proposeScenarios sets job.stuck {reason 'The model gave no usable scenario proposal in 3 attempts.', failing_check 'scenario_proposal' (new StuckView literal, jobStore.ts), output last reply/error sliced to 4000, steps_tried one line per attempt}. Test: jobsProposals.test.ts 'M51d-AC2: the give-up after 3 unusable proposals fills in stuck ...' via GET /v1/jobs/{id}. Verifier: bun test src/http/jobsProposals.test.ts && bun run typecheck exit 0, 11 pass; .harness/evidence/M51d-T2-verifier.log. 4000-char trim not covered by a test."
+          ]
         },
         {
           "id": "M51d-AC3",
           "text": "`server/scripts/m51-live-jobs.ts`, run against a stub API in `bun test scripts/m51-live-jobs.test.ts`, also rejects with a note a proposal whose quoted expected value is a file path such as \"src/greet.ts\", and still approves the real proposals of all six job specs under `.harness/evidence/M51/jobs/`; `cd server && bun test && bun run typecheck` exits 0.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T3 (3032d9a): server/scripts/m51-live-jobs.ts isFilePath + placeholderValues flags quoted file paths. Tests in scripts/m51-live-jobs.test.ts: 'placeholderValues flags quoted file paths, not greetings'; stub-API 'rejects a proposal whose quoted expected value is a file path, with a note, then approves the real one'; 'the six prepared job specs yield no placeholder values from their expected values' (proxy built from each spec's expected_checks; specs hold no proposal text). Verifier: bun test scripts/m51-live-jobs.test.ts && bun run typecheck exit 0, 12 pass; full bun test 1019 pass 0 fail (exit not captured); recorded clean proposals under .harness/evidence/M51/records and rerun/records yield no new flags, rerun/02 ('src/greet.ts') is now flagged as intended; .harness/evidence/M51d-T3-verifier.log"
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M51d-T1",
+          "title": "Strip library redefinitions from mixed step-definition replies",
+          "packet": ".harness/tasks/M51d-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "source-text removal of step definitions in TS and Python with strict-typecheck side effects"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "d1832c2",
+          "evidence": [
+            ".harness/evidence/M51d-T1-worker.log",
+            ".harness/evidence/M51d-T1-verifier.log"
+          ],
+          "criteria": [
+            "M51d-AC1"
+          ]
+        },
+        {
+          "id": "M51d-T2",
+          "title": "Scenario-proposal give-up fills job.stuck",
+          "packet": ".harness/tasks/M51d-T2.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "fill an existing struct on one existing give-up path, copying the red-gate path's shape"
+          },
+          "attempts": [
+            {
+              "n": 1,
+              "tier": "Cheap",
+              "result": "PASS"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "d9ca831",
+          "evidence": [
+            ".harness/evidence/M51d-T2-worker.log",
+            ".harness/evidence/M51d-T2-verifier.log"
+          ],
+          "criteria": [
+            "M51d-AC2"
+          ]
+        },
+        {
+          "id": "M51d-T3",
+          "title": "Driver flags file-path quoted values",
+          "packet": ".harness/tasks/M51d-T3.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "small isolated pure function with stated input/output plus tests"
+          },
+          "attempts": [
+            {
+              "n": 1,
+              "tier": "Cheap",
+              "result": "PASS"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "3032d9a",
+          "evidence": [
+            ".harness/evidence/M51d-T3-worker.log",
+            ".harness/evidence/M51d-T3-verifier.log"
+          ],
+          "criteria": [
+            "M51d-AC3"
+          ]
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
-      "follow_ups": [],
+      "validation": [
+        {
+          "command": "cd server && bun test src/http/jobsRedGate.test.ts src/http/jobsRedGatePython.test.ts src/jobs/ && bun run typecheck",
+          "result": "exit 0, 240 pass, 0 fail (T1 verifier)",
+          "artifact": ".harness/evidence/M51d-T1-verifier.log"
+        },
+        {
+          "command": "cd server && bun test src/http/jobsProposals.test.ts && bun run typecheck",
+          "result": "exit 0, 11 pass, 0 fail (T2 verifier)",
+          "artifact": ".harness/evidence/M51d-T2-verifier.log"
+        },
+        {
+          "command": "cd server && bun test scripts/m51-live-jobs.test.ts && bun run typecheck",
+          "result": "exit 0, 12 pass, 0 fail (T3 verifier)",
+          "artifact": ".harness/evidence/M51d-T3-verifier.log"
+        },
+        {
+          "command": "cd server && bun test && bun run typecheck",
+          "result": "milestone validation for the reviewer to run once on the final tree; T3 verifier observed 1019 pass, 0 fail on the T2+T3 tree (exit not captured); baseline d7c3a0a 1007 pass, 0 fail, exit 0; typecheck exit 0",
+          "artifact": ".harness/evidence/M51d-T3-verifier.log"
+        }
+      ],
+      "follow_ups": [
+        "Python removal drops only unused framework-name imports (given/when/then); another import used only by a removed body (pyright strict reportUnusedImport) would still fail the red gate on that attempt. TS kit has no noUnusedLocals.",
+        "mobile/src/ui/jobsScreen.ts CHECK_LABELS (lines 44-50) has no label for 'scenario_proposal' (nor 'red_gate'); the phone shows the raw word.",
+        "M51 driver: placeholderValues reads only double-quoted values; single-quoted values in plain_text (e.g. records/02 'Hello, Dr Ada!') are never checked. Its rejection note still says 'placeholders' when the flagged value is a file path.",
+        "Flaky/failing outside scope: server/src/http/deepResearchUnreadable.test.ts AC1 failed in the T2 verifier's runs including on a clean d1832c2 copy, yet the baseline and T3 full-suite runs passed; jobsAllowList.test.ts M44a-AC1 exited 143 under full-suite load and passed isolated."
+      ],
       "complexity_signals": [],
       "ordering_decision": "Inserted before M51's third run on 2026-10-12 by the owner's decision on M51's rerun escalation (\"Another round of fixes\"). Not a split of M51: M51's four criteria are unchanged and M51 stays IN_PROGRESS; it resumes after M51c and M51d are DONE, and only with a fresh owner OK for one com.harness.server restart and for a third six-job run. The rerun's six stuck jobs stay on the server as a record (owner: \"Leave them\"). The fixes are proven with the scripted fake Ollama and the kits' real toolchains; whether they are enough for the live job model is shown only by a third run.",
       "plan": null,
