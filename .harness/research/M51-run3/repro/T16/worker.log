@@ -1,0 +1,49 @@
+commit a77b41c080d63ce36a23cb7baf655307c73fcae7
+$ cd server && bun ../.harness/research/M51-run3/repro/T16/replay.ts
+== A. Every approved step of jobs 02/04/05/06 is a library step: the prompt marks none of them [new]
+OK   02-ts-greet-title.json: 7 distinct step lines, 0 marked [new], 0 new_step in the approved proposal
+OK   02-ts-greet-title.json: schema still demands at least one file (minItems 1)
+OK   04-py-farewell.json: 3 distinct step lines, 0 marked [new], 0 new_step in the approved proposal
+OK   04-py-farewell.json: schema still demands at least one file (minItems 1)
+OK   05-py-greet-shout.json: 4 distinct step lines, 0 marked [new], 0 new_step in the approved proposal
+OK   05-py-greet-shout.json: schema still demands at least one file (minItems 1)
+OK   06-py-greet-default.json: 4 distinct step lines, 0 marked [new], 0 new_step in the approved proposal
+OK   06-py-greet-default.json: schema still demands at least one file (minItems 1)
+
+== B. Replaying the reconstructed rejected replies gives the recorded error, verbatim
+OK   02-ts-greet-title.json attempt 3 (model_calls[4].detail): M51d strip ran, removed everything, reply rejected
+       got: The step "I greet them" is already defined in features/steps/greet.steps.ts. Do not define it again; your feat...
+OK   04-py-farewell.json attempt 1 (model_calls[4].detail): M51d strip ran, removed everything, reply rejected
+       got: The step "I greet them" is already defined in features/steps/greet_steps.py. Do not define it again; your feat...
+OK   04-py-farewell.json attempt 3 (model_calls[6].detail): M51d strip ran, removed everything, reply rejected
+       got: The step "I greet them" is already defined in features/steps/greet_steps.py. Do not define it again; your feat...
+OK   05-py-greet-shout.json attempt 1 (model_calls[2].detail): M51d strip ran, removed everything, reply rejected
+       got: The step "the greeting is "{expected}"" is already defined in features/steps/greet_steps.py. Do not define it ...
+OK   06-py-greet-default.json attempt 1 (model_calls[4].detail): M51d strip ran, removed everything, reply rejected
+       got: The step "I greet them" is already defined in features/steps/greet_steps.py. Do not define it again; your feat...
+
+== C. Same reply plus one NEW step: M51d keeps the new step and strips the rest (as in 05 attempt 2, 06 attempt 3)
+OK   python reply with 2 library redefinitions + 1 new step is accepted; 2 removed; new step kept
+OK   typescript: removeLibraryRedefinitions strips the redefinition, keeps the new Then
+
+== D. 'The file ... already exists' (02 attempt 2, 05 attempt 3): the file is the fixture's own library file
+OK   02-ts-greet-title.json: preJob (fixture at base commit 41adcdb) is exactly {features/steps/greet.steps.ts}
+OK   02-ts-greet-title.json model_calls[3].detail reproduced verbatim
+OK   02-ts-greet-title.json: a file with any other name passes the path check (a file with no step at all is accepted too)
+OK   05-py-greet-shout.json: preJob (fixture at base commit c187837) is exactly {features/steps/greet_steps.py}
+OK   05-py-greet-shout.json model_calls[4].detail reproduced verbatim
+OK   05-py-greet-shout.json: a file with any other name passes the path check (a file with no step at all is accepted too)
+
+== E. A proposal made only of library phrases passes validateProposal (no new step is required)
+OK   04's approved proposal re-validates against the python library
+
+ALL CLAIMS HOLD
+exit=0
+$ cd server && bun test src/jobs/stepDefinitions.test.ts src/jobs/scenarios.test.ts
+bun test v1.4.0 (1381054db)
+
+ 35 pass
+ 0 fail
+ 101 expect() calls
+Ran 35 tests across 2 files. [662.00ms]
+exit=0
