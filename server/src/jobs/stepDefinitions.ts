@@ -285,8 +285,8 @@ export function stepDefinitionsRequest(
     const imports = text.split("\n").filter((l) => /^(import|from)\s/.test(l));
     const framework = imports.filter((l) => /cucumber|behave/.test(l));
     parts.push(
-      `Pattern to follow (an existing step file of this project; copy its import line exactly and write step functions the same way; do not change this file):\n--- ${patternFile}\n${clip(text)}`,
-      (framework.length > 0 ? framework : imports).map((l) => `Use exactly this import: ${l}`).join("\n") || "(the pattern file has no import line)"
+      `Pattern to follow (an existing step file of this project; import from the same module with the same names and case as its import line, keeping only the names your file uses, and write step functions the same way; do not change this file):\n--- ${patternFile}\n${clip(text)}`,
+      (framework.length > 0 ? framework : imports).map((l) => `Take your import from this line, keeping only the names your file uses (the strict typecheck rejects an unused import): ${l}`).join("\n") || "(the pattern file has no import line)"
     );
   }
   parts.push(notWrittenYet(language));
@@ -300,7 +300,7 @@ export function stepDefinitionsRequest(
           "You write step definitions for a behaviour-driven coding job. Write definitions for the NEW steps only, in NEW files " +
           "under features/steps/ (never change existing files, never write outside features/steps/). Every Then step must " +
           "assert something about the result. The implementation does not exist yet, so the scenarios must fail on an " +
-          "assertion for now. Use the decorators/functions exactly as the pattern file imports them (same names and case). " +
+          "assertion for now. Import the decorators/functions from the same module with the same names and case as the pattern file, leaving out any your file does not use. " +
           'Reply with JSON only: {"files":[{"path":"...","content":"..."}]}.',
       },
       { role: "user", content: parts.join("\n\n") },

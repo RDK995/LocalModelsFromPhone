@@ -319,7 +319,7 @@ describe("step definitions and the red gate", () => {
     expect(heading).toBeGreaterThan(-1);
     const pattern = first.slice(heading);
     expect(pattern).toContain(readFileSync(join(folder, "features/steps/greet.steps.ts"), "utf-8").trim());
-    expect(pattern).toContain('Use exactly this import: import { Given, Then, When } from "@cucumber/cucumber";');
+    expect(pattern).toContain('Take your import from this line, keeping only the names your file uses (the strict typecheck rejects an unused import): import { Given, Then, When } from "@cucumber/cucumber";');
     expect(first.match(/Pattern to follow/g)?.length).toBe(1);
   }, 240000);
 

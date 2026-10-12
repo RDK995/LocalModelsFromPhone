@@ -1045,6 +1045,9 @@ C4; new job/project component pending owner agreement (see M51 Follow-ups)
 
 ### Review
 
+Cycle 1: CHANGES REQUIRED (SUBSTANTIVE) — .harness/reviews/M51c-cycle1.md (F1 IMPORTANT: the Python request contradicts itself - "copy/use exactly this import" vs "leave out unused given/when/then"); M51c-AC1..AC3 PASS; reviewer validation .harness/evidence/M51c-review.log (server 1007/0 across 91 files, typecheck 0)
+Pre-correction: 80abb3b4f0e1c7fd0129a283cfc24f5e11435b15 (613525d plus the committed review report and log; no code change)
+
 ### Review Cycles
 
 0

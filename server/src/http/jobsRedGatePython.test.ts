@@ -237,7 +237,7 @@ describe("step definitions and the red gate (Python)", () => {
     const pattern = first.slice(heading);
     expect(pattern).toContain("from behave import given, then, when");
     expect(pattern).toContain("def step_greet(context: Any) -> None:");
-    expect(pattern).toContain('Use exactly this import: from behave import given, then, when');
+    expect(pattern).toContain('Take your import from this line, keeping only the names your file uses (the strict typecheck rejects an unused import): from behave import given, then, when');
     expect(first.match(/Pattern to follow/g)?.length).toBe(1);
   }, 240000);
 
@@ -257,7 +257,13 @@ describe("step definitions and the red gate (Python)", () => {
     expect(first).not.toContain("tsc");
     // The M51a parts are still there.
     expect(first).toContain("- [new] When I say farewell to them");
-    expect(first).toContain("Use exactly this import: from behave import given, then, when");
+    expect(first).toContain("Take your import from this line, keeping only the names your file uses (the strict typecheck rejects an unused import): from behave import given, then, when");
+    expect(first).not.toContain("Use exactly this import");
+    expect(first).not.toContain("copy its import line exactly");
+    const system = request.messages[0].content as string;
+    expect(system).toContain("leaving out any your file does not use");
+    expect(system).toContain("leaving out any your file does not use. Reply with JSON only");
+    expect(system).not.toContain("exactly as the pattern file imports them");
   }, 240000);
 
   it("M51c-AC2: the request's example for a new farewell function passes the real pyright and behave red gate; the job goes on to planning", async () => {

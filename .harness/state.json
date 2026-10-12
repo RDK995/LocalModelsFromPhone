@@ -22171,8 +22171,26 @@
           ]
         }
       ],
-      "reviews": [],
-      "findings": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "CHANGES_REQUIRED",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "9814fe561ec58082100aab8890af1f9e7085ac6c..613525d",
+          "artifact": ".harness/reviews/M51c-cycle1.md",
+          "review_log": ".harness/evidence/M51c-review.log",
+          "pre_correction": "80abb3b4f0e1c7fd0129a283cfc24f5e11435b15"
+        }
+      ],
+      "findings": [
+        {
+          "id": "M51c-cycle1-F1",
+          "severity": "IMPORTANT",
+          "status": "OPEN",
+          "correction_task": "M51c-C1",
+          "report": ".harness/reviews/M51c-cycle1.md"
+        }
+      ],
       "validation": [
         {
           "command": "cd server && bun test src/http/jobsRedGatePython.test.ts src/http/jobsRedGate.test.ts src/jobs/stepDefinitions.test.ts && bun run typecheck",
