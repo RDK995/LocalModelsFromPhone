@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M51c",
+  "current_milestone": "M51d",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -22317,10 +22317,10 @@
       "architecture": "C4; new job/project component pending owner agreement (see M51 Follow-ups)",
       "requirements": [],
       "traces": "AC46, AC49",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "d7c3a0a7e0f14f84e23107c7fa24915224014349 on m51d-library-redefinitions-proposal-stuck",
       "as_built": null,
       "criteria": [
         {
