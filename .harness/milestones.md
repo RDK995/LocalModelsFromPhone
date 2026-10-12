@@ -1030,7 +1030,7 @@ Cycle 1: PASS - implementation diff d7c3a0a..cb8758b; review tier Mid (sonnet, I
 
 ## M51e — Python jobs tell set-up, action and check steps apart: a library step used as another kind is a new step, and the job's matching definition for it is kept and passes the red gate
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -1056,7 +1056,18 @@ C16 (jobs and projects, D-M36-1)
 
 ### Evidence
 
+Tasks:
+- T1 — keyword-aware Python step library (scenarios.ts, stepDefinitions.ts, jobs.ts + tests)   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS — commit 77f8aef; packet .harness/tasks/M51e-T1.md; worker .harness/evidence/M51e-T1-worker.log, .harness/evidence/M51e-T1-worker-full.log; verifier .harness/evidence/M51e-T1-verifier.log
+
+Per criterion (verifier-confirmed test locations; the reviewer's evidence table decides):
+- M51e-AC1: server/src/http/jobsRedGatePython.test.ts:323
+- M51e-AC2: server/src/http/jobsRedGatePython.test.ts:337, :347; server/src/jobs/stepDefinitions.test.ts:118-149
+- M51e-AC3: server/src/http/jobsRedGate.test.ts:375, :385; full suite below
+
 ### Validation
+
+- `cd server && bun test src/jobs/ src/http/jobsRedGatePython.test.ts src/http/jobsRedGate.test.ts src/http/jobsProposals.test.ts && bun run typecheck` — exit 0, 267 pass, 0 fail (T1 verifier)
+- Milestone validation for the reviewer to run once: `cd server && bun test && bun run typecheck` — T1 verifier observed 1035 pass, 0 fail, typecheck exit 0; baseline 392c5b7: 1019 pass, 0 fail, exit 0
 
 ### Review
 
@@ -1068,6 +1079,8 @@ C16 (jobs and projects, D-M36-1)
 
 - Ordering: Inserted before M51's fourth run on 2026-10-12 by the owner's decision on M51's research escalation ("Top five (Recommended)"). Not a split of M51: M51's four criteria are unchanged; M51 is IN_PROGRESS and resumes after M51e-M51h are DONE, only with a fresh owner OK for one com.harness.server restart and a fourth six-job run. The third run's jobs stay on the server untouched.
 - Planning note: Shape/size check 2026-10-12 (planning phase after the owner's decision): 3 criteria; real entry point the server API with the scripted fake Ollama; no named operational-complexity signal.
+- Implementation note: PlainStep.kind (effective keyword) is set only for Python steps, so TypeScript plain text and request output stay byte-identical to before; old job records without kind fall back to text-only marking. The worker wrote tests before the code but did not run them to observe the red failure first (reported in its return).
+- Implementation note: "zero undefined steps" in M51e-AC2 is shown through the real behave red gate passing on attempt 1 (the red gate fails on undefined steps, per M51c), not through a direct count assertion.
 
 ## M51f — A plan that checks nothing new is sent back, and every rejected plan or step-definition answer is retried with the reason and the model's earlier answer
 

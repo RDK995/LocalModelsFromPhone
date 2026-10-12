@@ -22499,7 +22499,7 @@
       "architecture": "C16 (jobs and projects, D-M36-1)",
       "requirements": [],
       "traces": "AC46, AC47, AC49",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "392c5b78184bdc1887c7f6ce08deaa6b35107585 on m51e-python-step-keywords",
@@ -22509,25 +22509,77 @@
           "id": "M51e-AC1",
           "text": "Through the server API with a scripted fake Ollama and the Python kit, a scenario proposal that uses a library phrase under a keyword the library does not define it under (for example the kit's `@then` phrase 'the greeting is \"{expected}\"' used as a Given) is accepted; GET /v1/jobs/{id} shows that step marked new in the plain-text scenarios, and the step-definition request lists it as [new] with its keyword, while the same phrase under its own keyword is listed as already defined.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsRedGatePython.test.ts:323 (plain text '(new)' on Given use, steps[] new flags, request '[new] Given ...' and '[already defined - do not define again] Then ...') - .harness/evidence/M51e-T1-verifier.log"
+          ]
         },
         {
           "id": "M51e-AC2",
           "text": "In that Python job, a step-definition reply that defines the phrase under the keyword the scenario uses (for example `@given('the greeting is \"{expected}\"')`) is kept by the server, not removed as a redefinition; the real behave dry run reports zero undefined steps, the job passes the red gate and reaches planning, and a definition of a library phrase under the keyword the library already uses is still removed as in M51d.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsRedGatePython.test.ts:337 (@given kept, no removal/rejection events, red gate 'attempt 1: passed' with real behave, stage planning)",
+            "server/src/http/jobsRedGatePython.test.ts:347 (@then redefinition still removed)",
+            "server/src/jobs/stepDefinitions.test.ts:118-149 - .harness/evidence/M51e-T1-verifier.log"
+          ]
         },
         {
           "id": "M51e-AC3",
           "text": "For the TypeScript kit, a library phrase used under any keyword is still a library step - not marked new, and a reply defining it is still treated as a redefinition as before; `cd server && bun test && bun run typecheck` exits 0.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsRedGate.test.ts:375 (TS Then-phrase as Given not new, listed already defined)",
+            "server/src/http/jobsRedGate.test.ts:385 (TS Given redefinition removed)",
+            "full suite: bun test 1035 pass 0 fail, typecheck exit 0 - .harness/evidence/M51e-T1-verifier.log"
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M51e-T1",
+          "title": "Keyword-aware Python step library through scenario marking, step-definition request and redefinition removal",
+          "packet": ".harness/tasks/M51e-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "keyword-aware library threaded through 3 production files of one subsystem with clear API-level test oracles"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "77f8aef",
+          "evidence": [
+            ".harness/evidence/M51e-T1-worker.log",
+            ".harness/evidence/M51e-T1-worker-full.log",
+            ".harness/evidence/M51e-T1-verifier.log"
+          ],
+          "criteria": [
+            "M51e-AC1",
+            "M51e-AC2",
+            "M51e-AC3"
+          ]
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "cd server && bun test src/jobs/ src/http/jobsRedGatePython.test.ts src/http/jobsRedGate.test.ts src/http/jobsProposals.test.ts && bun run typecheck",
+          "result": "exit 0, 267 pass, 0 fail (T1 verifier)",
+          "artifact": ".harness/evidence/M51e-T1-verifier.log"
+        },
+        {
+          "command": "cd server && bun test && bun run typecheck",
+          "result": "milestone validation for the reviewer to run once on the final tree; T1 verifier observed 1035 pass, 0 fail, typecheck exit 0 on 77f8aef's tree; baseline 392c5b7 1019 pass, 0 fail, exit 0",
+          "artifact": ".harness/evidence/M51e-T1-verifier.log"
+        }
+      ],
       "follow_ups": [],
       "complexity_signals": [],
       "ordering_decision": "Inserted before M51's fourth run on 2026-10-12 by the owner's decision on M51's research escalation (\"Top five (Recommended)\"); not a split of M51. Order M51e -> M51f -> M51g -> M51h (M51f uses M51e's keyword rule; then by the report's rank).",
