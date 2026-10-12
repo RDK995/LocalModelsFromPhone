@@ -1,0 +1,107 @@
+# VERIFIER LOG M51-T17
+commit: d3d2b13006d918af0ac8425b62848b456000b7f8
+Mon 12 Oct 2026 11:15:41 BST
+
+=== cd server && bun ../.harness/research/M51-run3/repro/T17/py-behave-keyword.ts
+
+== 04-py-farewell: library ["the name \"{name}\"","I greet them","the greeting is \"{expected}\""]
+- [already defined - do not define again] Given the greeting is "Greeting"
+- [already defined - do not define again] When I greet them
+- [already defined - do not define again] Then the greeting is "Greeting"
+OK   04-py-farewell: the prompt marks no step [new] (every step is a library phrase)
+OK   04-py-farewell: the prompt never mentions behave.api.pending_step
+OK   04-py-farewell: library-only dry run == recorded red_gate attempt 2
+OK   04-py-farewell: the attempt-3 feedback carries behave's snippet importing behave.api.pending_step with an unannotated context
+   undefined step texts: ["the greeting is \"Greeting\""]
+OK   04-py-farewell: validateStepFiles rejects the keyword-correct definition as a redefinition
+   server says: The step "the greeting is "{expected}"" is already defined in features/steps/greet_steps.py. Do not define it again; your feature steps can use it as it is.
+OK   04-py-farewell: with keyword-correct definitions the dry run passes (later stages: given_when_error)
+
+== 05-py-greet-shout: library ["the name \"{name}\"","I greet them","the greeting is \"{expected}\""]
+- [already defined - do not define again] Given the greeting is "Hello, Ken!"
+- [already defined - do not define again] When I greet them
+- [already defined - do not define again] And the name "Ken"
+- [already defined - do not define again] Then I greet them
+OK   05-py-greet-shout: the prompt marks no step [new] (every step is a library phrase)
+OK   05-py-greet-shout: the prompt never mentions behave.api.pending_step
+OK   05-py-greet-shout: library-only dry run == recorded red_gate attempt 2
+OK   05-py-greet-shout: the attempt-3 feedback carries behave's snippet importing behave.api.pending_step with an unannotated context
+   undefined step texts: ["the greeting is \"Hello, Ken!\"","the name \"Ken\"","I greet them"]
+OK   05-py-greet-shout: validateStepFiles rejects the keyword-correct definition as a redefinition
+   server says: The step "the greeting is "{expected}"" is already defined in features/steps/greet_steps.py. Do not define it again; your feature steps can use it as it is. The step "the name "{name}"" is already defined in features/steps/greet_steps.py. Do not define it again; your feature steps can use it as it is. The step "I greet them" is already defined in features/steps/greet_steps.py. Do not define it again; your feature steps can use it as it is.
+OK   05-py-greet-shout: with keyword-correct definitions the dry run passes (later stages: given_when_error)
+
+== 06-py-greet-default: library ["the name \"{name}\"","I greet them","the greeting is \"{expected}\""]
+- [already defined - do not define again] Given I greet them
+- [already defined - do not define again] When I greet them
+- [already defined - do not define again] Then the greeting is ""Hello, friend!""
+- [already defined - do not define again] Then the greeting is ""Hello, Ken!""
+OK   06-py-greet-default: the prompt marks no step [new] (every step is a library phrase)
+OK   06-py-greet-default: the prompt never mentions behave.api.pending_step
+OK   06-py-greet-default: library-only dry run == recorded red_gate attempt 2
+OK   06-py-greet-default: the attempt-3 feedback carries behave's snippet importing behave.api.pending_step with an unannotated context
+   undefined step texts: ["I greet them"]
+OK   06-py-greet-default: validateStepFiles rejects the keyword-correct definition as a redefinition
+   server says: The step "I greet them" is already defined in features/steps/greet_steps.py. Do not define it again; your feature steps can use it as it is.
+OK   06-py-greet-default: with keyword-correct definitions the dry run passes (later stages: ok)
+OK   06 shape: a @given + @when 'I greet them' reply loses both (two removal events, as recorded)
+ALL CHECKS REPRODUCED
+EXIT=0
+
+=== cd server && bun ../.harness/research/M51-run3/repro/T17/py-pending-step-typecheck.ts
+recorded errors (stuck.output, job 06):
+  4:37 - error: Import "StepNotImplementedError" is not accessed (reportUnusedImport)
+  4:6 - error: Stub file not found for "behave.api.pending_step" (reportMissingTypeStubs)
+  8:16 - error: Type annotation is missing for parameter "context" (reportMissingParameterType)
+  8:16 - error: Type of parameter "context" is unknown (reportUnknownParameterType)
+  8:5 - error: Function "_get_greet" is not accessed (reportUnusedFunction)
+OK   fixture pyproject.toml sets [tool.pyright] typeCheckingMode = "strict"
+OK   control: fixture as shipped passes strict pyright (top-level behave import is fine)
+reproduced errors:
+  4:37 - error: Import "StepNotImplementedError" is not accessed (reportUnusedImport)
+  4:6 - error: Stub file not found for "behave.api.pending_step" (reportMissingTypeStubs)
+  8:16 - error: Type annotation is missing for parameter "context" (reportMissingParameterType)
+  8:16 - error: Type of parameter "context" is unknown (reportUnknownParameterType)
+  8:5 - error: Function "_get_greet" is not accessed (reportUnusedFunction)
+OK   the red gate stops at compile_error, exit 1 (redGatePython.ts:186-190)
+OK   the five recorded pyright errors are reproduced exactly (same line:col, message and rule)
+OK   in standard mode reportMissingTypeStubs is not reported (strict mode is what makes it an error)
+OK   with `# pyright: ignore[reportMissingTypeStubs]` on the import the stub error goes (other strict errors remain)
+ALL CHECKS REPRODUCED
+EXIT=0
+
+=== cd server && bun ../.harness/research/M51-run3/repro/T17/ts-03-dryrun-typecheck.ts
+- [already defined - do not define again] Given the greeting is "\"Hello\""
+- [new] When I change the greeting to "Hi"
+- [already defined - do not define again] Then the greeting is "\"Hi\""
+- [new] Given I have a greet function
+- [new] When I call the greet function with "World"
+- [already defined - do not define again] Then the greeting is "\"Hi, World!\""
+- [new] When I run the existing tests
+- [already defined - do not define again] Then the greeting is "\"Hello\""
+OK   03 prompt marks both later-undefined steps [new]
+OK   03 prompt's TypeScript example keeps the result as `unknown` and assigns the catch variable to it
+OK   {string} definitions in a NEW file are found: no dry_run failure (later stages: given_when_error)
+OK   patterns with "{string}" in quotes reproduce the recorded attempt-3 red_gate event exactly
+The typecheck failed (exit 2).
+features/steps/new-change-greeting.steps.ts(9,5): error TS2322: Type 'unknown' is not assignable to type 'string | Error | undefined'.
+features/steps/new-greet.steps.ts(6,1): error TS2552: Cannot find name 'given'. Did you mean 'Given'?
+features/steps/new-greet.steps.ts(8,1): error TS2552: Cannot find name 'when'. Did you mean 'When'?
+features/steps/new-greet.steps.ts(14,5): error TS2322: Type 'unknown' is not assignable to type 'string'.
+$ tsc --noEmit
+
+OK   lowercase given/when reproduce the recorded TS2552 errors
+OK   assigning the catch variable to a `string` reproduces the recorded TS2322 (attempt 1)
+OK   assigning the catch variable to `string | Error | undefined` reproduces the recorded TS2322 (attempt 2)
+OK   the gate reports exit 2 as recorded
+ALL CHECKS REPRODUCED
+EXIT=0
+
+=== cd server && bun test src/jobs/stepDefinitions.test.ts src/jobs/redGatePython.test.ts src/jobs/scenarios.test.ts
+bun test v1.4.0 (1381054db)
+
+ 51 pass
+ 0 fail
+ 129 expect() calls
+Ran 51 tests across 3 files. [12.39s]
+EXIT=0
