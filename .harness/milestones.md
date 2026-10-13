@@ -1113,6 +1113,8 @@ Question put to the owner by the implement session, in plain words, from the Esc
 
 T1 — readiness trial-model override   Cheap, attempt 1, PASS — verifier .harness/evidence/M51i-T1-verifier.log: with M51_JOB_MODEL unset output and exit identical to the HEAD copy (diff exit 0); with M51_JOB_MODEL=some-other-model `FAIL job-model-config ... (want some-other-model / 32768)`, exit 1.
 
+T2 — trial model on, one restart, readiness   Mid (routed: ORDINARY_IMPLEMENTATION), attempt 3, PASS — `~/.phone-models/job-model.json` now qwen3-coder-next:latest / 32768 (previous saved to .harness/evidence/M51i/job-model.before.json: qwen3.6:35b-a3b / 32768); one `launchctl kickstart -k` at 2026-10-13T09:06:49Z, pid 23797 -> 78016; `M51_JOB_MODEL=qwen3-coder-next:latest bash server/scripts/m51-readiness.sh` exit 0, failures 0, HEAD at restart 3ec2cac (.harness/evidence/M51i/readiness.log, re-run by verifier .harness/evidence/M51i-T2-verifier.log). The single restart is evidenced by the pid change and start time; launchd's run counter has no baseline. GET /v1/jobs: none running/queued/waiting_for_you/interrupted (21 old M51 jobs stuck, 3 thrown_away, untouched).
+
 #### Escalation (answered 2026-10-13 - see Owner answer above; block lifted)
 
 Problem:

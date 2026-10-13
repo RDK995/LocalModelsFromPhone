@@ -23017,8 +23017,17 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "live config change and restart under one-time consent"
           },
-          "attempts": [],
-          "status": "TODO"
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "evidence": ".harness/evidence/M51i/readiness.log; .harness/evidence/M51i-T2-verifier.log",
+              "note": "job-model.json -> qwen3-coder-next:latest/32768 (before.json qwen3.6:35b-a3b/32768); one kickstart 2026-10-13T09:06:49Z pid 23797->78016; readiness exit 0 failures 0 (worker and verifier re-run); exactly-one-kickstart evidenced by pid/start time only"
+            }
+          ],
+          "status": "DONE"
         },
         {
           "id": "M51i-T3",
