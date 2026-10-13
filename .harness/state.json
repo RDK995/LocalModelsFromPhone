@@ -23260,7 +23260,7 @@
           "text": "Through the server API with a scripted fake Ollama, the scenario proposal request the fake Ollama receives lists each library step phrase with the number of values it takes, and a phrase with no {placeholders} (the Python kit's \"I greet them\") is shown as taking no values (args an empty list).",
           "status": "PASS",
           "evidence": [
-            "server/src/http/jobsProposalRules.test.ts \"M51j-AC1: each library phrase is listed with its value count; a phrase with no placeholders takes no values\" (asserts the request the fake Ollama received contains '- \"I greet them\" - takes no values (args: [])' and a count line per phrase); scenarios.test.ts \"placeholderCount (M51j)\"; verifier exit 0 — .harness/evidence/M51j-T1-verifier.log"
+            "server/src/http/jobsProposalRules.test.ts \"M51j-AC1: each library phrase is listed with its value count; a phrase with no placeholders takes no values\" (asserts the request the fake Ollama received contains '- \"I greet them\" - takes no values (args: [])' and a count line per phrase); scenarios.test.ts \"placeholderCount (M51j)\"; verifier exit 0 \u2014 .harness/evidence/M51j-T1-verifier.log"
           ]
         },
         {
@@ -23268,7 +23268,7 @@
           "text": "The proposal request's instructions say the proposal must include at least one new step (new_step) that checks the behaviour the job asks for, and no longer say to give a new_step only when no library phrase fits; a proposal with no new step is still rejected with NO_NEW_STEP_REASON and a library phrase given values is still rejected; `cd server && bun test && bun run typecheck` exits 0.",
           "status": "PASS",
           "evidence": [
-            "jobsProposalRules.test.ts \"M51j-AC2: the instructions require at least one new step ...\" (contains 'MUST include at least one new step (new_step) that checks the behaviour the job asks for', not 'only when none fits'), \"...no new step is still rejected with NO_NEW_STEP_REASON\", \"...values given to a no-placeholder phrase are still rejected\"; cd server && bun test 1060 pass 0 fail exit 0, bun run typecheck exit 0 — .harness/evidence/M51j-T1-verifier.log"
+            "jobsProposalRules.test.ts \"M51j-AC2: the instructions require at least one new step ...\" (contains 'MUST include at least one new step (new_step) that checks the behaviour the job asks for', not 'only when none fits'), \"...no new step is still rejected with NO_NEW_STEP_REASON\", \"...values given to a no-placeholder phrase are still rejected\"; cd server && bun test 1060 pass 0 fail exit 0, bun run typecheck exit 0 \u2014 .harness/evidence/M51j-T1-verifier.log"
           ]
         }
       ],
@@ -23344,10 +23344,10 @@
       "architecture": "C16 (jobs and projects, D-M36-1)",
       "requirements": [],
       "traces": "AC46, AC47, AC49",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "4647b2f9d3bbec066dce5cc5b79156ac98868079 on m51k-unused-import-removed",
       "as_built": null,
       "criteria": [
         {
@@ -23372,7 +23372,8 @@
       "ordering_decision": "Inserted before M51's fifth run by the owner's decision of 2026-10-13 (\"Fix our mistakes (Recommended)\", M51 Evidence); not a split of M51. M51 resumes after M51j-M51m are DONE, only with a fresh owner OK for a restart and a fifth run.",
       "plan": null,
       "planning_notes": [
-        "Shape/size check 2026-10-13 (planning phase after the owner's decision): 2 criteria; real entry point the server API with the scripted fake Ollama; no named operational-complexity signal."
+        "Shape/size check 2026-10-13 (planning phase after the owner's decision): 2 criteria; real entry point the server API with the scripted fake Ollama; no named operational-complexity signal.",
+        "Implementation-phase size/shape check 2026-10-13: 2 criteria (run it); real entry point the server API with the scripted fake Ollama (AC1); complexity signals: none named. State file 1593 lines at open: M51i archived to .harness/archive/M51i.md (1593 -> 1496; 109 lines out, 12-line stub in, 108-line archive file); nothing else archivable (M51j most recently settled, M51 IN_PROGRESS)."
       ]
     },
     "M51l": {

@@ -1098,7 +1098,7 @@ M51j-T1 — proposal request states the rules   Mid (ORDINARY_IMPLEMENTATION), a
 
 ## M51k — A Python job's step definitions are not failed at the red gate for an import they do not use
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1118,6 +1118,8 @@ C16 (jobs and projects, D-M36-1)
 - [ ] **M51k-AC2**: A Python step-definition reply with a real type error (not an unused import) still fails the red gate with `compile_error`, and an import the file does use is kept; `cd server && bun test && bun run typecheck` exits 0.
 
 ### Baseline
+
+4647b2f9d3bbec066dce5cc5b79156ac98868079 on m51k-unused-import-removed
 
 ### Evidence
 
