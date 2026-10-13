@@ -211,6 +211,23 @@ describe("renderFeature", () => {
     );
   });
 
+  it("M51n-AC2: the @keeps_working tag appears only above keeps_working scenarios; unlabelled and new render as before", () => {
+    const plain = renderFeature(simple());
+    const p = simple();
+    p.scenarios[0].label = "new";
+    expect(renderFeature(p)).toBe(plain);
+    expect(plain).not.toContain("@");
+    p.scenarios.push({ ...simple().scenarios[0], name: "Greet Bo", label: "keeps_working" });
+    const outline = { ...simple().scenarios[0], name: "Greet many", label: "keeps_working" as const, examples: { header: ["a"], rows: [["b"]] } };
+    p.scenarios.push(outline);
+    const text = renderFeature(p);
+    expect(text.match(/@keeps_working/g)?.length).toBe(2);
+    expect(text).toContain("\n  @keeps_working\n  Scenario: Greet Bo\n");
+    expect(text).toContain("\n  @keeps_working\n  Scenario Outline: Greet many\n");
+    expect(text).toContain("\n  Scenario: Greet Ann\n");
+    expect(text).not.toContain("@keeps_working\n  Scenario: Greet Ann");
+  });
+
   it("escapes quotes and backslashes in string args, leaves other args bare", () => {
     const p = simple();
     p.scenarios[0].given = [{ phrase: "the name {string}", args: ['say "hi" \\ there'] }];

@@ -3,7 +3,8 @@
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import { delimiter, join } from "path";
-import { DEFAULT_GATE_TIMEOUT_MS, truncateOutput, type GateFailure, type GateInput, type GateResult } from "./redGate";
+import { KEEPS_WORKING_TAG } from "./scenarios";
+import { DEFAULT_GATE_TIMEOUT_MS, keepsWorkingDetail, truncateOutput, type GateFailure, type GateInput, type GateResult } from "./redGate";
 
 interface Run {
   code: number;
@@ -118,7 +119,7 @@ class RedGateFormatter(Formatter):
         self.results = {}
 
     def scenario(self, scenario):
-        self.current = {"name": scenario.name.strip(), "steps": []}
+        self.current = {"name": scenario.name.strip(), "tags": [str(tag) for tag in scenario.effective_tags], "steps": []}
         self.scenarios.append(self.current)
 
     def step(self, step):
@@ -146,6 +147,8 @@ interface StepOutcome {
 }
 interface ScenarioOutcome {
   name: string;
+  /** behave tag names, without the @. */
+  tags?: string[];
   steps: StepOutcome[];
 }
 
@@ -247,6 +250,13 @@ export async function runRedGatePython(input: GateInput): Promise<GateResult> {
   const failures: GateFailure[] = [];
   for (const s of real.scenarios) {
     const bad = s.steps.find((st) => st.status !== "passed");
+    if ((s.tags ?? []).includes(KEEPS_WORKING_TAG.slice(1))) {
+      if (bad) {
+        const how = bad.status === "failed" || bad.status === "error" ? `${bad.status}: ${lastLine(bad.error)}` : `ended ${bad.status}`;
+        failures.push({ kind: "keeps_working_failed", scenario: s.name, step: bad.name, detail: keepsWorkingDetail(s.name, bad.name, how) });
+      }
+      continue;
+    }
     if (!bad) {
       failures.push({ kind: "passed", scenario: s.name, detail: `Scenario "${s.name}" passed. It must fail first.` });
       continue;

@@ -23730,6 +23730,29 @@
             }
           ],
           "status": "DONE",
+          "commit": "131f4307eab294f234ca0ece3edf861ac6c1ae6c"
+        },
+        {
+          "id": "M51n-T2",
+          "title": "at the red gate only new scenarios must fail first; a keeps working scenario must pass",
+          "packet": ".harness/tasks/M51n-T2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "red-gate rule change in both language adapters plus feature rendering, with HTTP-level fake-Ollama tests that run the real cucumber/behave gate"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "evidence": ".harness/evidence/M51n-T2-verifier.log",
+              "note": "Verifier: focused 80/0 exit 0, full bun test 1109/0 exit 0, typecheck exit 0; files within allowed list; jobs.ts untouched; tests weakened NO (additions only). Label carried to the gate as an @keeps_working tag in the rendered .feature (only above keeps_working scenarios; unlabelled output byte-identical)."
+            }
+          ],
+          "status": "DONE",
           "commit": null
         }
       ],

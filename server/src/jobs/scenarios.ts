@@ -295,10 +295,15 @@ function table(ex: Examples, indent: string): string[] {
   return [ex.header, ...ex.rows].map((r) => `${indent}| ${r.map(cell).join(" | ")} |`);
 }
 
+/** M51n: the Gherkin tag above a keeps_working scenario in the approved feature file; the red gate requires those scenarios to pass. */
+export const KEEPS_WORKING_TAG = "@keeps_working";
+
 export function renderFeature(p: Proposal): string {
   const out: string[] = [`Feature: ${line(p.feature)}`];
   for (const sc of p.scenarios) {
-    out.push("", `  ${sc.examples ? "Scenario Outline" : "Scenario"}: ${line(sc.name)}`);
+    out.push("");
+    if (sc.label === "keeps_working") out.push(`  ${KEEPS_WORKING_TAG}`); // M51n: the red gate reads the label from this tag
+    out.push(`  ${sc.examples ? "Scenario Outline" : "Scenario"}: ${line(sc.name)}`);
     for (const { keyword, step } of keyed(sc)) out.push(`    ${keyword} ${stepText(step)}`);
     if (sc.examples) out.push("", "    Examples:", ...table(sc.examples, "      "));
   }

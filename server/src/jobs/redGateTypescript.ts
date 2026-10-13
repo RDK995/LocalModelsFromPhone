@@ -4,7 +4,8 @@ import { mkdtempSync, readFileSync, rmSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
 import ts from "typescript";
-import { DEFAULT_GATE_TIMEOUT_MS, truncateOutput, type GateFailure, type GateInput, type GateResult } from "./redGate";
+import { KEEPS_WORKING_TAG } from "./scenarios";
+import { DEFAULT_GATE_TIMEOUT_MS, keepsWorkingDetail, truncateOutput, type GateFailure, type GateInput, type GateResult } from "./redGate";
 
 /** Step texts of Then(...) definitions whose callback body holds no assertion. */
 export function lintThenAssertionsTs(source: string): string[] {
@@ -64,7 +65,7 @@ async function run(cmd: string[], cwd: string, timeoutMs: number): Promise<Run> 
 
 // Subset of the Cucumber message envelopes this adapter reads.
 interface Envelope {
-  pickle?: { id: string; name: string; steps: { id: string; text: string; type?: string }[] };
+  pickle?: { id: string; name: string; tags?: { name: string }[]; steps: { id: string; text: string; type?: string }[] };
   testCase?: { id: string; pickleId: string; testSteps: { id: string; pickleStepId?: string }[] };
   testCaseStarted?: { id: string; testCaseId: string };
   testStepFinished?: {
@@ -83,6 +84,7 @@ interface StepOutcome {
 }
 interface ScenarioOutcome {
   scenario: string;
+  keepsWorking: boolean;
   steps: StepOutcome[];
 }
 
@@ -139,7 +141,7 @@ function readMessages(file: string): ScenarioOutcome[] {
         message: r.exception?.message ?? r.message,
       });
     }
-    outcomes.push({ scenario: pickle.name, steps });
+    outcomes.push({ scenario: pickle.name, keepsWorking: (pickle.tags ?? []).some((t) => t.name === KEEPS_WORKING_TAG), steps });
   }
   return outcomes;
 }
@@ -228,7 +230,12 @@ export async function runRedGateTypescript(input: GateInput): Promise<GateResult
   const failures: GateFailure[] = [];
   for (const s of real.scenarios) {
     const bad = s.steps.find((st) => st.status !== "PASSED");
-    if (!bad) {
+    if (s.keepsWorking) {
+      if (bad) {
+        const how = bad.status === "FAILED" ? `failed: ${bad.message ?? ""}` : `ended ${bad.status.toLowerCase()}`;
+        failures.push({ kind: "keeps_working_failed", scenario: s.scenario, step: bad.step, detail: keepsWorkingDetail(s.scenario, bad.step, how) });
+      }
+    } else if (!bad) {
       failures.push({ kind: "passed", scenario: s.scenario, detail: `Scenario "${s.scenario}" passed. It must fail first.` });
     } else if (NOT_RUN.has(bad.status)) {
       const kind = bad.status.toLowerCase() as "undefined" | "pending" | "ambiguous";

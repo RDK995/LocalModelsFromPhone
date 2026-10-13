@@ -17,7 +17,8 @@ export type GateFailureKind =
   | "ambiguous"
   | "given_when_error" // first failing step is a Given/When (incl. And/But under them)
   | "then_not_assertion" // a Then step failed with an error that is not an assertion failure
-  | "passed"; // the scenario passed: it must fail first
+  | "passed" // the scenario passed: it must fail first
+  | "keeps_working_failed"; // a scenario tagged @keeps_working (M51n) did not pass: existing behaviour must pass
 
 export interface GateFailure {
   kind: GateFailureKind;
@@ -35,6 +36,11 @@ export interface GateInput {
   /** Paths relative to folder: the NEW step-definition files only. */
   stepFiles: string[];
   timeoutMs?: number;
+}
+
+/** The reason sent to the model when a keeps_working scenario does not pass (M51n). `how` is e.g. `failed: <message>`. */
+export function keepsWorkingDetail(scenario: string, step: string, how: string): string {
+  return `Scenario "${scenario}" is labelled keeps_working, so it must pass now, but step "${step}" ${how}. Fix the step definitions so this existing behaviour passes.`;
 }
 
 export const DEFAULT_GATE_TIMEOUT_MS = 120_000;
