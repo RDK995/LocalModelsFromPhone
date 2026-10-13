@@ -1111,7 +1111,7 @@ M51k-T1 — unused Python imports removed before the red gate   Mid (ORDINARY_IM
 
 ## M51l — A plan whose unit test command the job may not run is sent back with the reason
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1125,10 +1125,12 @@ C16 (jobs and projects, D-M36-1)
 
 ### As-Built
 
+.harness/as-built/M51l.md — RECORDED: 8/8 files attributed; component C16 (C4, C7 context); 2 edges; 0 claim mismatches.
+
 ### Acceptance Criteria
 
-- [ ] **M51l-AC1**: Through the server API with a scripted fake Ollama, a Python job's plan reply with a task whose unit_test_command is "python -m pytest tests/test_greet.py -q" is rejected with a reason naming that command as not allowed, the retry request carries the reason, and a following plan using "uv run pytest tests/test_greet.py -q" is accepted; a task-split plan with a refused unit_test_command is rejected the same way.
-- [ ] **M51l-AC2**: The plan request the fake Ollama receives names the unit test commands allowed for the project's language; `cd server && bun test && bun run typecheck` exits 0.
+- [x] **M51l-AC1**: Through the server API with a scripted fake Ollama, a Python job's plan reply with a task whose unit_test_command is "python -m pytest tests/test_greet.py -q" is rejected with a reason naming that command as not allowed, the retry request carries the reason, and a following plan using "uv run pytest tests/test_greet.py -q" is accepted; a task-split plan with a refused unit_test_command is rejected the same way.
+- [x] **M51l-AC2**: The plan request the fake Ollama receives names the unit test commands allowed for the project's language; `cd server && bun test && bun run typecheck` exits 0.
 
 ### Baseline
 
@@ -1145,6 +1147,8 @@ e8e9517de0190ed3666f56e03c5b80c4f016fdd5 on m51l-plan-unit-command-allowed
 - `cd server && bun test && bun run typecheck` — exit 0 (1079 pass, 0 fail; tsc clean), verifier run on the T1 tree — `.harness/evidence/M51l-T1-verifier.log`. Reviewer to re-run.
 
 ### Review
+
+- Cycle 1: PASS — tier Top (opus), reason: implementation diff contains a Top-routed task (T1 attempt 4); diff e8e9517..9d0ceb6, whole milestone. M51l-AC1 PASS, M51l-AC2 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran `cd server && bun test && bun run typecheck`: 1079 pass, 0 fail, tsc exit 0 — `.harness/evidence/M51l-review.log`. No report written (PASS).
 
 ### Review Cycles
 

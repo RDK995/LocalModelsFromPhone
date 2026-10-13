@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M51l",
+  "current_milestone": "M51m",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -23444,29 +23444,34 @@
       "architecture": "C16 (jobs and projects, D-M36-1)",
       "requirements": [],
       "traces": "AC46, AC47, AC49",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "e8e9517de0190ed3666f56e03c5b80c4f016fdd5 on m51l-plan-unit-command-allowed",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M51l.md",
+        "result": "RECORDED - 8/8 files attributed; component C16 (C4, C7 context); 2 edges; 0 claim mismatches"
+      },
       "criteria": [
         {
           "id": "M51l-AC1",
           "text": "Through the server API with a scripted fake Ollama, a Python job's plan reply with a task whose unit_test_command is \"python -m pytest tests/test_greet.py -q\" is rejected with a reason naming that command as not allowed, the retry request carries the reason, and a following plan using \"uv run pytest tests/test_greet.py -q\" is accepted; a task-split plan with a refused unit_test_command is rejected the same way.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/jobsPlanAllowList.test.ts \"M51l-AC1: a Python plan with 'python -m pytest' is rejected naming it, the retry carries the reason, and 'uv run pytest' is accepted\"",
             "server/src/http/jobsLadder.test.ts \"M51l-AC1: a split whose unit_test_command the allow-list refuses is rejected naming the command, and the retry carries the reason\"",
-            ".harness/evidence/M51l-T1-verifier.log"
+            ".harness/evidence/M51l-T1-verifier.log",
+            "review cycle 1 PASS (opus), .harness/evidence/M51l-review.log"
           ]
         },
         {
           "id": "M51l-AC2",
           "text": "The plan request the fake Ollama receives names the unit test commands allowed for the project's language; `cd server && bun test && bun run typecheck` exits 0.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/jobsPlanAllowList.test.ts \"M51l-AC2: the plan request names the allowed unit test commands of a Python project\" and \"... of a TypeScript project\"",
-            "cd server && bun test && bun run typecheck exit 0 (1079 pass, 0 fail) \u2014 .harness/evidence/M51l-T1-verifier.log"
+            "cd server && bun test && bun run typecheck exit 0 (1079 pass, 0 fail) \u2014 .harness/evidence/M51l-T1-verifier.log",
+            "review cycle 1 PASS (opus), .harness/evidence/M51l-review.log"
           ]
         }
       ],
@@ -23503,7 +23508,28 @@
           "commit": "04e22e9302819f976ec3ed697aee7a256652861d"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "tier": "Top",
+          "model": "opus",
+          "reason_code": "IMPLEMENTATION_DIFF_HIGHEST_TOP_TASK_OPUS",
+          "diff_range": "e8e9517de0190ed3666f56e03c5b80c4f016fdd5..9d0ceb6",
+          "scope": "whole milestone (cycle 1); every criterion graded",
+          "artifact": null,
+          "review_log": ".harness/evidence/M51l-review.log",
+          "per_criterion": {
+            "M51l-AC1": "PASS",
+            "M51l-AC2": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 0
+          }
+        }
+      ],
       "findings": [],
       "validation": [
         {
