@@ -1,0 +1,116 @@
+{
+  "id": "165caf65-fd2a-4b51-83aa-92fec08eda3f",
+  "project": "m51-ts",
+  "request": "Add a farewell(name) function in a new file src/farewell.ts that returns \"Goodbye, <name>!\", with a unit test in src/farewell.test.ts.",
+  "state": "stuck",
+  "waiting_for": null,
+  "created_at": "2026-10-13T09:08:45.789Z",
+  "updated_at": "2026-10-13T09:09:36.118Z",
+  "questions": [],
+  "answers": [],
+  "proposals": [],
+  "approved_scenarios": null,
+  "worktree": null,
+  "frozen_checks": null,
+  "protected_tests": [],
+  "plan": null,
+  "earlier_plans": [],
+  "queued_at": null,
+  "stage": null,
+  "current_task": null,
+  "checks": [],
+  "sign_off": null,
+  "decisions": [],
+  "package_requests": [],
+  "task_question": null,
+  "task_splits": [],
+  "stuck": {
+    "reason": "The model gave no usable scenario proposal in 3 attempts.",
+    "failing_check": "scenario_proposal",
+    "output": "{\n  \"feature\": \"Farewell function implementation\",\n  \"scenarios\": [\n    {\n      \"name\": \"Farewell function returns correct message\",\n      \"given\": [\n        {\n          \"phrase\": \"I greet them\",\n          \"args\": []\n        }\n      ],\n      \"when\": [\n        {\n          \"phrase\": \"I greet them\",\n          \"args\": []\n        }\n      ],\n      \"then\": [\n        {\n          \"phrase\": \"the greeting is {string}\",\n          \"args\": [\"Goodbye, Ken!\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"Farewell function handles empty name\",\n      \"given\": [\n        {\n          \"phrase\": \"I greet them\",\n          \"args\": []\n        }\n      ],\n      \"when\": [\n        {\n          \"phrase\": \"I greet them\",\n          \"args\": []\n        }\n      ],\n      \"then\": [\n        {\n          \"phrase\": \"the greeting is {string}\",\n          \"args\": [\"Goodbye, !\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"Farewell function handles special characters in name\",\n      \"given\": [\n        {\n          \"phrase\": \"I greet them\",\n          \"args\": []\n        }\n      ],\n      \"when\": [\n        {\n          \"phrase\": \"I greet them\",\n          \"args\": []\n        }\n      ],\n      \"then\": [\n        {\n          \"phrase\": \"the greeting is {string}\",\n          \"args\": [\"Goodbye, O'Brien!\"]\n        }\n      ]\n    }\n  ]\n}",
+    "steps_tried": [
+      "attempt 1: reply rejected - Scenario \"Farewell function returns correct message\", Given step \"I greet them\": this phrase has no {placeholders}, so it takes no values, but 1 was given. Give \"args\" as an empty list.",
+      "attempt 2: reply rejected - Scenario \"Farewell function returns correct message\", When step \"I greet them\": this phrase has no {placeholders}, so it takes no values, but 1 was given. Give \"args\" as an empty list.",
+      "attempt 3: reply rejected - The plan adds no new step to check: every step is already in the step library. Add at least one new step (new_step) that checks the behaviour this job asks for."
+    ]
+  },
+  "model_calls": [
+    {
+      "at": "2026-10-13T09:09:09.271Z",
+      "step": "questions",
+      "model": "qwen3-coder-next:latest",
+      "duration_ms": 23479,
+      "outcome": "ok",
+      "reply": "{\n  \"questions\": []\n}",
+      "reply_chars": 21,
+      "reply_clipped": false,
+      "thinking_chars": 0
+    },
+    {
+      "at": "2026-10-13T09:09:18.520Z",
+      "step": "proposal",
+      "model": "qwen3-coder-next:latest",
+      "duration_ms": 9217,
+      "outcome": "invalid",
+      "reply": "{\n  \"feature\": \"Farewell function implementation\",\n  \"scenarios\": [\n    {\n      \"name\": \"Farewell function returns correct message\",\n      \"given\": [\n        {\n          \"phrase\": \"I greet them\",\n          \"args\": [\"Ken\"]\n        }\n      ],\n      \"when\": [\n        {\n          \"phrase\": \"I greet them\",\n          \"args\": [\"Ken\"]\n        }\n      ],\n      \"then\": [\n        {\n          \"phrase\": \"the greeting is {string}\",\n          \"args\": [\"Goodbye, Ken!\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"Farewell function handles empty name\",\n      \"given\": [\n        {\n          \"phrase\": \"I greet them\",\n          \"args\": [\"\"]\n        }\n      ],\n      \"when\": [\n        {\n          \"phrase\": \"I greet them\",\n          \"args\": [\"\"]\n        }\n      ],\n      \"then\": [\n        {\n          \"phrase\": \"the greeting is {string}\",\n          \"args\": [\"Goodbye, !\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"Farewell function handles special characters in name\",\n      \"given\": [\n        {\n          \"phrase\": \"I greet them\",\n          \"args\": [\"O'Brien\"]\n        }\n      ],\n      \"when\": [\n        {\n          \"phrase\": \"I greet them\",\n          \"args\": [\"O'Brien\"]\n        }\n      ],\n      \"then\": [\n        {\n          \"phrase\": \"the greeting is {string}\",\n          \"args\": [\"Goodbye, O'Brien!\"]\n        }\n      ]\n    }\n  ]\n}",
+      "reply_chars": 1326,
+      "reply_clipped": false,
+      "thinking_chars": 0,
+      "detail": "Scenario \"Farewell function returns correct message\", Given step \"I greet them\": this phrase has no {placeholders}, so it takes no values, but 1 was given. Give \"args\" as an empty list."
+    },
+    {
+      "at": "2026-10-13T09:09:27.420Z",
+      "step": "proposal",
+      "model": "qwen3-coder-next:latest",
+      "duration_ms": 8898,
+      "outcome": "invalid",
+      "reply": "{\n  \"feature\": \"Farewell function implementation\",\n  \"scenarios\": [\n    {\n      \"name\": \"Farewell function returns correct message\",\n      \"given\": [\n        {\n          \"phrase\": \"I greet them\",\n          \"args\": []\n        }\n      ],\n      \"when\": [\n        {\n          \"phrase\": \"I greet them\",\n          \"args\": [\"Ken\"]\n        }\n      ],\n      \"then\": [\n        {\n          \"phrase\": \"the greeting is {string}\",\n          \"args\": [\"Goodbye, Ken!\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"Farewell function handles empty name\",\n      \"given\": [\n        {\n          \"phrase\": \"I greet them\",\n          \"args\": []\n        }\n      ],\n      \"when\": [\n        {\n          \"phrase\": \"I greet them\",\n          \"args\": [\"\"]\n        }\n      ],\n      \"then\": [\n        {\n          \"phrase\": \"the greeting is {string}\",\n          \"args\": [\"Goodbye, !\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"Farewell function handles special characters in name\",\n      \"given\": [\n        {\n          \"phrase\": \"I greet them\",\n          \"args\": []\n        }\n      ],\n      \"when\": [\n        {\n          \"phrase\": \"I greet them\",\n          \"args\": [\"O'Brien\"]\n        }\n      ],\n      \"then\": [\n        {\n          \"phrase\": \"the greeting is {string}\",\n          \"args\": [\"Goodbye, O'Brien!\"]\n        }\n      ]\n    }\n  ]\n}",
+      "reply_chars": 1310,
+      "reply_clipped": false,
+      "thinking_chars": 0,
+      "detail": "Scenario \"Farewell function returns correct message\", When step \"I greet them\": this phrase has no {placeholders}, so it takes no values, but 1 was given. Give \"args\" as an empty list."
+    },
+    {
+      "at": "2026-10-13T09:09:36.118Z",
+      "step": "proposal",
+      "model": "qwen3-coder-next:latest",
+      "duration_ms": 8696,
+      "outcome": "invalid",
+      "reply": "{\n  \"feature\": \"Farewell function implementation\",\n  \"scenarios\": [\n    {\n      \"name\": \"Farewell function returns correct message\",\n      \"given\": [\n        {\n          \"phrase\": \"I greet them\",\n          \"args\": []\n        }\n      ],\n      \"when\": [\n        {\n          \"phrase\": \"I greet them\",\n          \"args\": []\n        }\n      ],\n      \"then\": [\n        {\n          \"phrase\": \"the greeting is {string}\",\n          \"args\": [\"Goodbye, Ken!\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"Farewell function handles empty name\",\n      \"given\": [\n        {\n          \"phrase\": \"I greet them\",\n          \"args\": []\n        }\n      ],\n      \"when\": [\n        {\n          \"phrase\": \"I greet them\",\n          \"args\": []\n        }\n      ],\n      \"then\": [\n        {\n          \"phrase\": \"the greeting is {string}\",\n          \"args\": [\"Goodbye, !\"]\n        }\n      ]\n    },\n    {\n      \"name\": \"Farewell function handles special characters in name\",\n      \"given\": [\n        {\n          \"phrase\": \"I greet them\",\n          \"args\": []\n        }\n      ],\n      \"when\": [\n        {\n          \"phrase\": \"I greet them\",\n          \"args\": []\n        }\n      ],\n      \"then\": [\n        {\n          \"phrase\": \"the greeting is {string}\",\n          \"args\": [\"Goodbye, O'Brien!\"]\n        }\n      ]\n    }\n  ]\n}",
+      "reply_chars": 1294,
+      "reply_clipped": false,
+      "thinking_chars": 0,
+      "detail": "The plan adds no new step to check: every step is already in the step library. Add at least one new step (new_step) that checks the behaviour this job asks for."
+    }
+  ],
+  "events": [
+    {
+      "at": "2026-10-13T09:08:45.789Z",
+      "kind": "created"
+    },
+    {
+      "at": "2026-10-13T09:09:09.271Z",
+      "kind": "no_questions"
+    },
+    {
+      "at": "2026-10-13T09:09:18.520Z",
+      "kind": "proposal_rejected",
+      "detail": "attempt 1: Scenario \"Farewell function returns correct message\", Given step \"I greet them\": this phrase has no {placeholders}, so it takes no values, but 1 was given. Give \"args\" as an empty list."
+    },
+    {
+      "at": "2026-10-13T09:09:27.420Z",
+      "kind": "proposal_rejected",
+      "detail": "attempt 2: Scenario \"Farewell function returns correct message\", When step \"I greet them\": this phrase has no {placeholders}, so it takes no values, but 1 was given. Give \"args\" as an empty list."
+    },
+    {
+      "at": "2026-10-13T09:09:36.118Z",
+      "kind": "proposal_rejected",
+      "detail": "attempt 3: The plan adds no new step to check: every step is already in the step library. Add at least one new step (new_step) that checks the behaviour this job asks for."
+    },
+    {
+      "at": "2026-10-13T09:09:36.118Z",
+      "kind": "stuck",
+      "detail": "The model gave no usable scenario proposal in 3 attempts."
+    }
+  ]
+}
