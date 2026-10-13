@@ -1098,7 +1098,7 @@ M51j-T1 — proposal request states the rules   Mid (ORDINARY_IMPLEMENTATION), a
 
 ## M51k — A Python job's step definitions are not failed at the red gate for an import they do not use
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -1123,7 +1123,16 @@ C16 (jobs and projects, D-M36-1)
 
 ### Evidence
 
+Tasks:
+```
+M51k-T1 — unused Python imports removed before the red gate   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS — commit 98415cf
+```
+- M51k-AC1: server/src/http/jobsRedGatePython.test.ts "M51k-AC1: an unused import in a step reply is removed..." (real pyright/behave: no step_definitions_rejected, 'attempt 1: passed', exactly one step_definitions_unused_imports_removed event whose detail contains "importlib", written step file lacks 'import importlib'); stepDefinitions.test.ts removeUnusedPythonImports unit tests - .harness/evidence/M51k-T1-verifier.log
+- M51k-AC2: jobsRedGatePython.test.ts "M51k-AC2 (type error)" (gate events contain compile_error and 'attempt 1: failed', no unused-import event) and "M51k-AC2 (used import kept)" (written file keeps 'import importlib', 'attempt 1: passed', no event); cd server && bun test && bun run typecheck exit 0, 1069 pass - .harness/evidence/M51k-T1-verifier.log
+
 ### Validation
+
+- `cd server && bun test && bun run typecheck` — exit 0 (1069 pass, 0 fail; tsc clean), verifier run on the T1 tree — `.harness/evidence/M51k-T1-verifier.log`. Reviewer to re-run.
 
 ### Review
 
@@ -1135,6 +1144,9 @@ C16 (jobs and projects, D-M36-1)
 
 - Ordering: Inserted before M51's fifth run by the owner's decision of 2026-10-13 ("Fix our mistakes (Recommended)", M51 Evidence); not a split of M51. M51 stays IN_PROGRESS and resumes after M51j-M51m are DONE, only with a fresh owner OK for one com.harness.server restart and a fifth six-job run on qwen3.6:35b-a3b. Jobs from earlier runs stay on the server untouched.
 - Planning note: Shape/size check 2026-10-13 (planning phase after the owner's decision): 2 criteria; real entry point the server API with the scripted fake Ollama; no named operational-complexity signal.
+- An unused import whose line carries '# pyright: ignore', '# noqa' or '# type: ignore' is left in place by removeUnusedPythonImports (it cannot raise reportUnusedImport, so the red gate is unaffected).
+- jobsRedGatePython.test.ts cannot be run with a -t name filter: its tests depend on the file's earlier setup test, and a filtered run hung over 600 s in the worker's session (pre-existing, outside M51k scope).
+- Planning note: implementation-phase check 2026-10-13: 2 criteria, real entry point the server API with the scripted fake Ollama, no named complexity signal. M51i archived to .harness/archive/M51i.md at phase open (milestones.md 1593 -> 1496 lines; remaining length is M51 IN_PROGRESS and stubs, nothing else archivable).
 
 ## M51l — A plan whose unit test command the job may not run is sent back with the reason
 
