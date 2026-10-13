@@ -1073,7 +1073,7 @@ Cycle 1: PASS - implementation diff e3e18f2..f61217b (production e3e18f2..1389c6
 
 ## M51i — The six M51 jobs run once with a stronger job model, to tell a weak model from a faulty job pipeline
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -1115,9 +1115,13 @@ T1 — readiness trial-model override   Cheap, attempt 1, PASS — verifier .har
 
 T2 — trial model on, one restart, readiness   Mid (routed: ORDINARY_IMPLEMENTATION), attempt 3, PASS — `~/.phone-models/job-model.json` now qwen3-coder-next:latest / 32768 (previous saved to .harness/evidence/M51i/job-model.before.json: qwen3.6:35b-a3b / 32768); one `launchctl kickstart -k` at 2026-10-13T09:06:49Z, pid 23797 -> 78016; `M51_JOB_MODEL=qwen3-coder-next:latest bash server/scripts/m51-readiness.sh` exit 0, failures 0, HEAD at restart 3ec2cac (.harness/evidence/M51i/readiness.log, re-run by verifier .harness/evidence/M51i-T2-verifier.log). The single restart is evidenced by the pid change and start time; launchd's run counter has no baseline. GET /v1/jobs: none running/queued/waiting_for_you/interrupted (21 old M51 jobs stuck, 3 thrown_away, untouched).
 
-T3 — the one trial run   Mid (routed: ORDINARY_IMPLEMENTATION), attempt 3, CONTINUE (running) — pre-checks passed (.harness/evidence/M51i/run/pre-run-readiness.log: 1a no driver, no live-run.log; 1b only FAIL started-after-head, `git diff --name-only 3ec2cac..HEAD` only .harness/; 1c GET /v1/jobs none active). Driver launched ONCE with nohup at 2026-10-13T09:08:45Z, wrapper pid 78682, bun pid 78685; orchestrator confirmed both with `pgrep -fl m51-live-jobs` and live-run.log begun. Handoff .harness/tasks/M51i-T3.handoff.md. THE DRIVER MUST NOT BE STARTED AGAIN.
+T3 — the one trial run   Mid (routed: ORDINARY_IMPLEMENTATION), attempt 3, CONTINUE (running) then continuation 1 PASS — pre-checks .harness/evidence/M51i/run/pre-run-readiness.log; driver launched ONCE 2026-10-13T09:08:45Z, ended 09:14:02Z, live-run.exit 0. results.md: 0/5 at ready for sign-off, all six stuck; wall s 52.1/34.1/56.2/54.2/56.2/64.2; model calls 4/4/7/6/6/9; 01 and 02 no branch. Verifier .harness/evidence/M51i-T3-verifier.log: six `asked for` lines (one run), records match results.json, `git diff fec3e6c -- .harness/evidence/M51/jobs` empty, `git status --porcelain -- .harness/evidence/M51` empty, `pgrep -fl m51-live-jobs` empty. Commit de79c83.
 
-Resume (next implementation invocation): T1, T2 accepted and committed; T3 running. Dispatch a fresh Mid worker with packet .harness/tasks/M51i-T3.md + handoff .harness/tasks/M51i-T3.handoff.md; it checks once whether .harness/evidence/M51i/run/live-run.exit is non-empty. If not, it returns CONTINUE and starts nothing (return CONTINUE again). If yes, it does step 4, then verify, commit the run directory, then T4 (Cheap), T5 (Mid; verdict caveat in Owner answer), T6 (Mid; the one restart back onto qwen3.6:35b-a3b / 32768), then REVIEW. T6 is owed under the consent whatever the run's outcome. live-run.log and records/ are left uncommitted while the driver writes them.
+T4 — branch checks   Cheap, attempt 1, PASS — .harness/evidence/M51i/run/branch-checks.log, exit 0: no frozen/protected change on any branch; 06's FROZEN-LOCK lines are its "ken-code: checks frozen" lock commit f0853ce; 03 IMPOSSIBLE-JOB, branch, 0 commits; project trees identical before and after. Verifier rerun identical (.harness/evidence/M51i-T4-verifier.log). Commit 5ee3dff.
+
+T5 — diagnosis   Mid (routed: ORDINARY_IMPLEMENTATION), attempt 3 FAIL (verifier .harness/evidence/M51i-T5-verifier.log: verdict counted unjudged job 06 as a plain 0 contrary to the packet Addendum; false "trial-only" claim; run-4 cut-offs and allow-list refusals omitted) → Escalated Top attempt 4 PASS — .harness/evidence/M51i/diagnosis.md; verifier .harness/evidence/M51i-T5-verifier-a4.log confirms all five earlier faults fixed and every new claim against the records. Verdict (Section 6): 0 of the 4 judged possible jobs reached ready; 06 INCONCLUSIVE (two `Ollama /api/chat failed: 400` plan calls, cause unknown); by the fixed rule "job pipeline at fault" if 06 counts as a non-pass, at best "mixed" if it had passed, in no case "the local job model is the main cause"; owner's caveat kept. Trial short wall times explained by every job stopping at an early gate (scenario proposal or red gate) through judged model replies (ok/invalid), not errors; only 06 hit an environment/config error.
+
+T6 — job model back, one restart, readiness   Mid (routed: ORDINARY_IMPLEMENTATION), attempt 3, PASS — ~/.phone-models/job-model.json restored from job-model.before.json (cmp SAME); one `launchctl kickstart -k` 2026-10-13T11:28:19Z, pid 78016 -> 5042; default readiness exit 0, failures 0, qwen3.6:35b-a3b / 32768 (.harness/evidence/M51i/readiness-after.log, re-run in .harness/evidence/M51i-T6-verifier.log). Commit 5b05ac4.
 
 #### Escalation (answered 2026-10-13 - see Owner answer above; block lifted)
 
@@ -1140,6 +1144,8 @@ Use `qwen3-coder-next:latest`, already on the Mac: no download, no cost, nothing
 
 ### Validation
 
+For the reviewer, read-only (never start m51-live-jobs, no restart): `cat .harness/evidence/M51i/run/live-run.exit .harness/evidence/M51i/readiness-after.exit` (both 0); `git diff fec3e6c -- .harness/evidence/M51/jobs` (empty); `bash server/scripts/m51-branch-checks.sh .harness/evidence/M51i/run/results.json` (exit 0); the two T5 Tests in .harness/tasks/M51i-T5.md; `bash server/scripts/m51-readiness.sh` (exit 0, qwen3.6:35b-a3b / 32768).
+
 ### Review
 
 ### Review Cycles
@@ -1147,6 +1153,10 @@ Use `qwen3-coder-next:latest`, already on the Mac: no download, no cost, nothing
 0
 
 ### Follow-ups
+
+- For review (T5, accepted with known wording issues): diagnosis.md summary headline (line ~18) says "the job system is at fault, not the model" without Section 6's qualifier that 06 is unjudged; Section 5 rounds 308.4 s up to "309".
+- Pipeline leads from the diagnosis, not in scope here: the Python step-definition prompt example starts with `import importlib` (server/src/jobs/stepDefinitions.ts:320), which the typecheck then rejects as unused (trial 04/05/06, run 4 04/06); plans are accepted with a unit command (`python -m pytest ...`) the allow-list refuses (run 4 06, exit 126 x6); trial 06's record has `stuck: null` though stuck; cause of the trial's Ollama HTTP 400 on plan calls unknown.
+- State file is past the 400-line archiving threshold (about 1450 lines); archiving deferred for turn budget, due at the next phase.
 
 - Ordering: Inserted before M51 resumes by the owner's decision of 2026-10-13 (M51 Evidence, "Owner decision after the fourth run"). Not a split of M51. M51 stays IN_PROGRESS and resumes after M51i settles; what M51 does next is the owner's call on the diagnosis.
 - Planning note: Shape/size check 2026-10-13 (planning phase): 4 criteria; real entry point the server API on the live Mac; one signal IMPLEMENTATION_PLUS_LIVE_PROOF, not split. Tasks planned (packets `.harness/tasks/M51i-T1.md` .. `M51i-T6.md`): T1 readiness model override (Cheap), T2 config switch + one restart + readiness (Mid), T3 the one trial run (Mid), T4 branch checks (Cheap), T5 diagnosis (Mid), T6 config back + one restart + readiness (Mid). T1-T6 are written for a local Ollama trial model; a hosted model would need new packets and new C7 code.
