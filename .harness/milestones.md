@@ -1133,7 +1133,7 @@ Cycle 1: PASS (Mid tier, sonnet; reason IMPLEMENTATION_DIFF_HIGHEST_MID_TASK_SON
 
 ## M51n — Each proposed scenario is labelled new or keeps working, and only the new ones must fail first
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1156,6 +1156,8 @@ C16 (jobs and projects, D-M36-1); C1 app job screens
 
 ### Baseline
 
+3a48e8767833d0d4a6f7d04d90b43137126d2690 on m51n-scenario-labels
+
 ### Evidence
 
 ### Validation
@@ -1170,6 +1172,8 @@ C16 (jobs and projects, D-M36-1); C1 app job screens
 
 - Ordering: inserted before M51's sixth run by the owner's decision of 2026-10-13 after run 5 ("Review the checks, tidy them and switch to the coder model, after run 5", Decisions in .harness/requirements.md; FR78-FR81, AC51, AC52). Not a split of M51. Order is the order a job meets them: M51n labels (FR80) -> M51o lint/typecheck and the shared 4-attempt budget (FR79) -> M51p scenario review (FR78 A) -> M51q step-definition review (FR78 B) -> M51r coder model, thinking off (FR81) -> M51s live proof of AC51 on the Mac -> M51 resumes for run 6 (AC52). Nothing on the Mac (job-model file, server restart, live model time) changes without a fresh owner OK.
 - Planning note: Shape/size check 2026-10-13 (planning after run 5): 4 criteria; real entry point the server API with the scripted fake Ollama.
+- Planning note: Implementation-phase check 2026-10-13: 4 criteria; real entry point the server API with the scripted fake Ollama (AC1, AC2) and app tests (AC3); no named operational-complexity signal (server jobs pipeline + app job screen, 2 subsystems; 3 worker tasks). Archiving: milestones.md 1667 lines, but every settled milestone before M51m is already archived or in archived form (M51j-M51l stubs); M51m is the protected most recent settled; the rest is M51 IN_PROGRESS and TODO stubs, so nothing further is archivable.
+- Plan: T1 proposal labels (schema, checker refusal, labels in API) -> T2 red gate: keeps-working scenarios must pass -> T3 labels in sign-off data and on the app approval and sign-off screens. Decision: a parsed scenario with no label is read as new (the schema sent to Ollama requires the label, so live replies always carry one; keeps pre-M51n records and test fixtures readable); a label other than the two values is refused.
 
 ## M51o — Step definitions are tidied, linted and typechecked before they are locked, within four attempts in all
 

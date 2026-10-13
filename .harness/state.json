@@ -23677,10 +23677,10 @@
         "FR80"
       ],
       "traces": "AC51, AC52",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "3a48e8767833d0d4a6f7d04d90b43137126d2690 on m51n-scenario-labels",
       "as_built": null,
       "criteria": [
         {
@@ -23708,16 +23708,41 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M51n-T1",
+          "title": "each proposed scenario carries a label, new or keeps working; a proposal with no new scenario is refused and proposed again",
+          "packet": ".harness/tasks/M51n-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "schema + checker + prompt change in the scenario proposal path, with HTTP-level fake-Ollama tests"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "evidence": ".harness/evidence/M51n-T1-verifier.log",
+              "note": "Verifier: focused 67/0 exit 0, full bun test 1103/0 exit 0, typecheck exit 0; files within allowed list; tests weakened NO (4 expected-value updates in scenarios.test.ts judged: label in schema required list, one enum (the label's) instead of none, label new in expected values, distinct names in the 4-scenario cap test)."
+            }
+          ],
+          "status": "DONE",
+          "commit": null
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
       "follow_ups": [],
       "complexity_signals": [],
       "ordering_decision": "Ordering: inserted before M51's sixth run by the owner's decision of 2026-10-13 after run 5 (\"Review the checks, tidy them and switch to the coder model, after run 5\", Decisions in .harness/requirements.md; FR78-FR81, AC51, AC52). Not a split of M51. Order is the order a job meets them: M51n labels (FR80) -> M51o lint/typecheck and the shared 4-attempt budget (FR79) -> M51p scenario review (FR78 A) -> M51q step-definition review (FR78 B) -> M51r coder model, thinking off (FR81) -> M51s live proof of AC51 on the Mac -> M51 resumes for run 6 (AC52). Nothing on the Mac (job-model file, server restart, live model time) changes without a fresh owner OK.",
-      "plan": null,
+      "plan": "T1 proposal labels (schema, checker refusal, labels in API) -> T2 red gate: keeps-working scenarios must pass -> T3 labels in sign-off data and on the app approval and sign-off screens. Decision: a parsed scenario with no label is read as new (the schema sent to Ollama requires the label, so live replies always carry one; keeps pre-M51n records and test fixtures readable); a label other than the two values is refused.",
       "planning_notes": [
-        "Shape/size check 2026-10-13 (planning after run 5): 4 criteria."
+        "Shape/size check 2026-10-13 (planning after run 5): 4 criteria.",
+        "Implementation-phase check 2026-10-13: 4 criteria; real entry point the server API with the scripted fake Ollama (AC1, AC2) and app tests (AC3); no named operational-complexity signal (server jobs pipeline + app job screen, 2 subsystems; 3 worker tasks). Archiving: milestones.md 1667 lines, but every settled milestone before M51m is already archived or in archived form (M51j-M51l stubs); M51m is the protected most recent settled; the rest is M51 IN_PROGRESS and TODO stubs, so nothing further is archivable."
       ]
     },
     "M51o": {

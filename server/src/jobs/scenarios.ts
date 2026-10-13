@@ -10,7 +10,11 @@ import { join } from "path";
 
 export type Step = { phrase: string; args: string[] } | { new_step: string };
 export type Examples = { header: string[]; rows: string[][] };
-export type ProposedScenario = { name: string; given: Step[]; when: Step[]; then: Step[]; examples?: Examples };
+/** M51n: "new" is behaviour the job adds (fails until the job is done); "keeps_working" is behaviour the project already has. */
+export type ScenarioLabel = "new" | "keeps_working";
+const SCENARIO_LABELS: readonly ScenarioLabel[] = ["new", "keeps_working"];
+/** `label` is optional in the type only so job records written before M51n still load; `checkProposal` always sets it. */
+export type ProposedScenario = { name: string; label?: ScenarioLabel; given: Step[]; when: Step[]; then: Step[]; examples?: Examples };
 export type Proposal = { feature: string; scenarios: ProposedScenario[] };
 export type StepKind = "given" | "when" | "then";
 /** `kind` is the step's effective keyword (And/But inherit their group); set for the Python kit only, absent on TypeScript and on records written before M51e. */
@@ -117,6 +121,7 @@ export function proposalSchema(library: string[]): Schema {
           type: "object",
           properties: {
             name: str,
+            label: { type: "string", enum: [...SCENARIO_LABELS] },
             given: steps,
             when: steps,
             then: steps,
@@ -127,7 +132,7 @@ export function proposalSchema(library: string[]): Schema {
               additionalProperties: false,
             },
           },
-          required: ["name", "given", "when", "then"],
+          required: ["name", "label", "given", "when", "then"],
           additionalProperties: false,
         },
       },
@@ -201,6 +206,9 @@ function validateExamples(v: unknown, scenario: string): Checked<Examples> {
 export const NO_NEW_STEP_REASON =
   "The plan adds no new step to check: every step is already in the step library. Add at least one new step (new_step) that checks the behaviour this job asks for.";
 
+export const NO_NEW_SCENARIO_REASON =
+  "Every scenario is labelled keeps_working. At least one scenario must be labelled new: a behaviour this job adds, which fails until the job is done.";
+
 /**
  * The typed proposal, or the specific reason the model's reply does not meet the rules (scenario, step and rule broken).
  * `keyedLibrary` (Python kit, M51e) decides which phrases are existing steps: a library phrase under a keyword it is not
@@ -217,13 +225,17 @@ export function checkProposal(value: unknown, library: string[], keyedLibrary?: 
     for (const [i, s] of list.entries()) {
       if (!isRecord(s) || !nonEmpty(s.name)) return fail(`Scenario ${i + 1}: every scenario needs a non-empty "name".`);
       const at = `Scenario "${s.name}"`;
+      if (s.label !== undefined && s.label !== "new" && s.label !== "keeps_working") {
+        return fail(`${at}: "label" must be exactly "new" or "keeps_working".`);
+      }
+      if (scenarios.some((x) => x.name === s.name)) return fail(`${at}: two scenarios have this name. Give every scenario its own name.`);
       const given = validateSteps(s.given, lib, at, "given");
       if (!given.ok) return given;
       const when = validateSteps(s.when, lib, at, "when");
       if (!when.ok) return when;
       const then = validateSteps(s.then, lib, at, "then");
       if (!then.ok) return then;
-      const scenario: ProposedScenario = { name: s.name, given: given.value, when: when.value, then: then.value };
+      const scenario: ProposedScenario = { name: s.name, label: s.label ?? "new", given: given.value, when: when.value, then: then.value };
       if (s.examples !== undefined) {
         const examples = validateExamples(s.examples, at);
         if (!examples.ok) return examples;
@@ -231,6 +243,7 @@ export function checkProposal(value: unknown, library: string[], keyedLibrary?: 
       }
       scenarios.push(scenario);
     }
+    if (!scenarios.some((sc) => sc.label === "new")) return fail(NO_NEW_SCENARIO_REASON);
     const proposal: Proposal = { feature: value.feature, scenarios };
     if (requireNewStep) {
       const anyNew = renderPlainText(proposal, keyedLibrary ?? library.map((pattern) => ({ keyword: "any" as const, pattern }))).steps.some((st) => st.new);
@@ -301,7 +314,8 @@ export function renderPlainText(p: Proposal, library?: readonly LibraryEntry[]):
   const steps: PlainStep[] = [];
   const out: string[] = [`Feature: ${line(p.feature)}`];
   for (const sc of p.scenarios) {
-    out.push("", `${sc.examples ? "Scenario Outline" : "Scenario"}: ${line(sc.name)}`);
+    const label = sc.label === undefined ? "" : sc.label === "new" ? " (new)" : " (keeps working)";
+    out.push("", `${sc.examples ? "Scenario Outline" : "Scenario"}: ${line(sc.name)}${label}`);
     for (const { keyword, kind, step } of keyed(sc)) {
       const isNew =
         "new_step" in step ||

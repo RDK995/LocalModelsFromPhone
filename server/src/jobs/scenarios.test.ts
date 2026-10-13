@@ -12,6 +12,7 @@ import {
   placeholderCount,
   validateProposal,
   checkProposal,
+  NO_NEW_SCENARIO_REASON,
   renderFeature,
   renderPlainText,
   type Proposal,
@@ -91,7 +92,7 @@ describe("proposalSchema", () => {
     expect(sc.items.properties.given.minItems).toBe(1);
     expect(sc.items.properties.when.minItems).toBe(1);
     expect(sc.items.properties.then.minItems).toBe(1);
-    expect(sc.items.required).toEqual(["name", "given", "when", "then"]);
+    expect(sc.items.required).toEqual(["name", "label", "given", "when", "then"]);
     expect(sc.items.properties.given.items.anyOf).toHaveLength(2);
   });
 
@@ -100,16 +101,18 @@ describe("proposalSchema", () => {
     const step = schema.properties.scenarios.items.properties.given.items;
     expect(step.anyOf).toBeUndefined();
     expect(Object.keys(step.properties)).toEqual(["new_step"]);
-    expect(JSON.stringify(schema)).not.toContain("enum");
+    // only the scenario label (M51n) is an enum; there are no library phrases to list
+    expect(JSON.stringify(schema).match(/enum/g)).toHaveLength(1);
   });
 });
 
 describe("validateProposal", () => {
   it("accepts a good proposal, with new steps and examples", () => {
-    expect(validateProposal(simple(), lib)).toEqual(simple());
+    expect(validateProposal(simple(), lib)).toEqual({ ...simple(), scenarios: [{ ...simple().scenarios[0], label: "new" }] });
     const p = raw();
     p.scenarios[0].given.push({ new_step: "a thing happens" });
     p.scenarios[0].examples = { header: ["a", "b"], rows: [["1", "2"], ["3", "4"]] };
+    p.scenarios[0].label = "new";
     expect(validateProposal(p, lib)).toEqual(p);
   });
 
@@ -123,7 +126,7 @@ describe("validateProposal", () => {
     const p = raw();
     p.scenarios = [];
     expect(validateProposal(p, lib)).toBeNull();
-    p.scenarios = [raw().scenarios[0], raw().scenarios[0], raw().scenarios[0], raw().scenarios[0]];
+    p.scenarios = [0, 1, 2, 3].map((i) => ({ ...raw().scenarios[0], name: `Greet ${i}` }));
     expect(validateProposal(p, lib)).toBeNull();
     p.scenarios.pop();
     expect(validateProposal(p, lib)).not.toBeNull();
@@ -442,5 +445,61 @@ describe("placeholderCount (M51j)", () => {
     expect(placeholderCount("I greet them")).toBe(0);
     expect(placeholderCount("the name {string}")).toBe(1);
     expect(placeholderCount('the name "{name}" and "{other}"')).toBe(2);
+  });
+});
+
+describe("scenario labels (M51n)", () => {
+  const two = (a?: unknown, b?: unknown): any => {
+    const p = raw();
+    const second = JSON.parse(JSON.stringify(p.scenarios[0]));
+    second.name = "Greet Bob";
+    if (a !== undefined) p.scenarios[0].label = a;
+    if (b !== undefined) second.label = b;
+    p.scenarios.push(second);
+    return p;
+  };
+  const reasonOf = (v: unknown): string => {
+    const r = checkProposal(v, lib);
+    if (r.ok) throw new Error("expected a rejection");
+    return r.reason;
+  };
+
+  it("M51n-AC1: a scenario with no label is read as new, and the accepted scenarios carry their labels", () => {
+    const r = checkProposal(raw(), lib);
+    expect(r.ok && r.value.scenarios[0].label).toBe("new");
+    const mixed = checkProposal(two("new", "keeps_working"), lib);
+    expect(mixed.ok && mixed.value.scenarios.map((s) => s.label)).toEqual(["new", "keeps_working"]);
+  });
+
+  it("M51n-AC1: a label that is not new or keeps_working is refused, naming the scenario and both values", () => {
+    const r = reasonOf(two("old", "new"));
+    expect(r).toContain('Scenario "Greet Ann"');
+    expect(r).toContain('"new"');
+    expect(r).toContain('"keeps_working"');
+  });
+
+  it("M51n-AC1: two scenarios with the same name are refused, naming it", () => {
+    const p = two("new", "keeps_working");
+    p.scenarios[1].name = "Greet Ann";
+    expect(reasonOf(p)).toContain('"Greet Ann"');
+  });
+
+  it("M51n-AC1: a proposal with every scenario keeps_working is refused with NO_NEW_SCENARIO_REASON, even without requireNewStep", () => {
+    expect(reasonOf(two("keeps_working", "keeps_working"))).toBe(NO_NEW_SCENARIO_REASON);
+  });
+
+  it("M51n-AC1: the schema requires a label of new or keeps_working on every scenario", () => {
+    const item = (proposalSchema(lib) as any).properties.scenarios.items;
+    expect(item.properties.label).toEqual({ type: "string", enum: ["new", "keeps_working"] });
+    expect(item.required).toContain("label");
+  });
+
+  it("M51n-AC1: the plain text shows the label on the scenario line; the feature file is unchanged", () => {
+    const p = checkProposal(two("new", "keeps_working"), lib);
+    if (!p.ok) throw new Error("expected acceptance");
+    const text = renderPlainText(p.value).text;
+    expect(text).toContain("Scenario: Greet Ann (new)\n");
+    expect(text).toContain("Scenario: Greet Bob (keeps working)\n");
+    expect(renderFeature(p.value)).toContain("Scenario: Greet Bob\n");
   });
 });
