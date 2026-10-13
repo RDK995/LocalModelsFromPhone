@@ -1133,7 +1133,7 @@ Cycle 1: PASS (Mid tier, sonnet; reason IMPLEMENTATION_DIFF_HIGHEST_MID_TASK_SON
 
 ## M51n — Each proposed scenario is labelled new or keeps working, and only the new ones must fail first
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1147,12 +1147,14 @@ C16 (jobs and projects, D-M36-1); C1 app job screens
 
 ### As-Built
 
+.harness/as-built/M51n.md - RECORDED - 16/16 files attributed; components C1, C16, NEW-shared-api-types; 4 edges; 2 claim mismatches (C16 has no ### entry under ## Components, defined only in D-M36-1; shared/api.ts changed but not claimed)
+
 ### Acceptance Criteria
 
-- [ ] **M51n-AC1**: Through the server API with a scripted fake Ollama, a scenario proposal whose scenarios are all labelled *keeps working* is refused by code and proposed again (the refusal and its reason are in the job record), and an accepted proposal's scenarios carry their labels in the job returned by the API.
-- [ ] **M51n-AC2**: Through the server API with a scripted fake Ollama, at the red gate a job whose *new* scenario fails on a `Then` assertion and whose *keeps working* scenario passes is locked; a job whose *keeps working* scenario fails is sent back to the model with that reason and uses one step-definition attempt.
-- [ ] **M51n-AC3**: Each approved scenario keeps its label in the job record and in the sign-off data; the app's scenario-approval and sign-off screens show each scenario's label (app tests).
-- [ ] **M51n-AC4**: `cd server && bun test && bun run typecheck` exits 0, and the app's test and typecheck commands exit 0.
+- [x] **M51n-AC1**: Through the server API with a scripted fake Ollama, a scenario proposal whose scenarios are all labelled *keeps working* is refused by code and proposed again (the refusal and its reason are in the job record), and an accepted proposal's scenarios carry their labels in the job returned by the API.
+- [x] **M51n-AC2**: Through the server API with a scripted fake Ollama, at the red gate a job whose *new* scenario fails on a `Then` assertion and whose *keeps working* scenario passes is locked; a job whose *keeps working* scenario fails is sent back to the model with that reason and uses one step-definition attempt.
+- [x] **M51n-AC3**: Each approved scenario keeps its label in the job record and in the sign-off data; the app's scenario-approval and sign-off screens show each scenario's label (app tests).
+- [x] **M51n-AC4**: `cd server && bun test && bun run typecheck` exits 0, and the app's test and typecheck commands exit 0.
 
 ### Baseline
 
@@ -1179,6 +1181,7 @@ C16 (jobs and projects, D-M36-1); C1 app job screens
 - Cycle 1: CHANGES REQUIRED, scope SUBSTANTIVE, 1 IMPORTANT (F1: step-definition prompt still says every scenario must fail). Report .harness/reviews/M51n-cycle1.md; reviewer validation .harness/evidence/M51n-review.log. Pre-correction: df91e7eb7d4bf1b936948ceeafdf146e60da4af8
   - C1 (F1, packet .harness/tasks/M51n-C1.md) Cheap (BOUNDED_LOW_RISK) attempt 1 PASS; commit 0de6c57. Verifier .harness/evidence/M51n-C1-verifier.log: focused 58/0, full server 1112/0, typecheck 0; tests weakened NO.
   - Correction diff: df91e7eb7d4bf1b936948ceeafdf146e60da4af8..HEAD. Files changed: server/src/jobs/stepDefinitions.ts, server/src/http/jobsRedGateLabels.test.ts (plus .harness/ records). No correction changed a file no finding named.
+- Cycle 2: PASS (tier Mid, model sonnet, review floor; correction C1 was Cheap). Scope: correction diff df91e7eb7d4bf1b936948ceeafdf146e60da4af8..fe0de69, every criterion graded: M51n-AC1 PASS, M51n-AC2 PASS, M51n-AC3 PASS, M51n-AC4 PASS. Findings 0/0/0; F1 resolved. Reviewer re-ran server bun test 1112/0 + typecheck 0, mobile bun test 982/0 + typecheck 0. Reviewer validation .harness/evidence/M51n-review-cycle2.log (its run had overwritten .harness/evidence/M51n-review.log; the cycle-1 log was restored from git and the cycle-2 tail moved to its own file).
 
 ### Review Cycles
 
