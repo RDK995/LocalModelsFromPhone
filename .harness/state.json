@@ -23799,8 +23799,33 @@
           "commit": "839ef813c44151e402bbd55f4a123ed2dd89fd81"
         }
       ],
-      "reviews": [],
-      "findings": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "CHANGES_REQUIRED",
+          "scope": "SUBSTANTIVE",
+          "tier": "Top",
+          "reason_code": "MILESTONE_REVIEW",
+          "diff_range": "3a48e8767833d0d4a6f7d04d90b43137126d2690..df91e7e",
+          "artifact": ".harness/reviews/M51n-cycle1.md",
+          "validation_log": ".harness/evidence/M51n-review.log",
+          "pre_correction": "df91e7eb7d4bf1b936948ceeafdf146e60da4af8",
+          "correction_diff": "df91e7eb7d4bf1b936948ceeafdf146e60da4af8..HEAD",
+          "correction_files": [],
+          "correction_tiers": [],
+          "files_outside_findings": "pending"
+        }
+      ],
+      "findings": [
+        {
+          "id": "M51n-F1",
+          "cycle": 1,
+          "severity": "IMPORTANT",
+          "summary": "step-definition prompt (NOT_WRITTEN_YET, system prompt) still says every scenario must fail; contradicts the @keeps_working red-gate rule",
+          "source": ".harness/reviews/M51n-cycle1.md",
+          "status": "OPEN"
+        }
+      ],
       "validation": [
         {
           "command": "cd server && bun test && bun run typecheck",

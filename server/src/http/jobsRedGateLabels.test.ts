@@ -158,4 +158,19 @@ describe("M51n: the red gate and scenario labels", () => {
       expect(job.frozen_checks).not.toBeNull();
     }, 480000);
   }
+
+  it("M51n-AC2: the step-definition request says @keeps_working scenarios must pass and new ones must fail on a Then assertion", async () => {
+    const { id, from } = await approved(tsProposal, [tsPolitePasses], "tsdemo");
+    await waitForFrozen(id);
+    const stepRequests = requests.slice(from).filter((r) => r.format?.properties?.files);
+    expect(stepRequests.length).toBeGreaterThan(0);
+    const first = stepRequests[0];
+    const system = first.messages.find((m: any) => m.role === "system").content as string;
+    const user = first.messages.find((m: any) => m.role === "user").content as string;
+    expect(system).toContain("@keeps_working");
+    expect(system).toContain("must pass now");
+    expect(user).toContain("@keeps_working");
+    expect(user).toContain("must PASS now");
+    expect(user).toContain("fail on a Then assertion");
+  }, 480000);
 });

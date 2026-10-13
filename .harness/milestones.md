@@ -1175,6 +1175,8 @@ C16 (jobs and projects, D-M36-1); C1 app job screens
 
 ### Review
 
+- Cycle 1: CHANGES REQUIRED, scope SUBSTANTIVE, 1 IMPORTANT (F1: step-definition prompt still says every scenario must fail). Report .harness/reviews/M51n-cycle1.md; reviewer validation .harness/evidence/M51n-review.log. Pre-correction: df91e7eb7d4bf1b936948ceeafdf146e60da4af8
+
 ### Review Cycles
 
 0

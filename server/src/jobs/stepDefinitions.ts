@@ -366,9 +366,11 @@ export function stepIsDefinedAs(text: string, kind: StepKind, entries: readonly 
 
 const NOT_WRITTEN_YET =
   "The code these new steps exercise does not exist yet, or does not yet have the new behaviour: it is written later, " +
-  "after these checks are frozen. Your step definitions must still pass the typecheck, and every scenario must fail " +
-  "on a Then assertion - not when the step file is loaded, and not in a Given or When step (an error there is " +
-  "rejected, and so is a Then step that fails with an error that is not an assertion).";
+  "after these checks are frozen. Your step definitions must still pass the typecheck. Every new scenario (one with no " +
+  "@keeps_working tag) must fail on a Then assertion - not when the step file is loaded, and not in a Given or When step " +
+  "(an error there is rejected, and so is a Then step that fails with an error that is not an assertion). A scenario " +
+  "tagged @keeps_working describes behaviour the project already has: it must PASS now, every step of it, so its step " +
+  "definitions must use the existing code as it is today.";
 
 // M51c: how a step definition reaches not-yet-written code so the strict typecheck passes and a Then assertion fails.
 const PYTHON_EXAMPLE = `import importlib
@@ -490,8 +492,8 @@ export function stepDefinitionsRequest(
         content:
           "You write step definitions for a behaviour-driven coding job. Write definitions for the NEW steps only, in NEW files " +
           "under features/steps/ (never change existing files, never write outside features/steps/). Every Then step must " +
-          "assert something about the result. The implementation does not exist yet, so the scenarios must fail on an " +
-          "assertion for now. Import the decorators/functions from the same module with the same names and case as the pattern file, leaving out any your file does not use. " +
+          "assert something about the result. The new behaviour is not implemented yet, so every new scenario must fail on an " +
+          "assertion for now; a scenario tagged @keeps_working describes behaviour that already exists and must pass now. Import the decorators/functions from the same module with the same names and case as the pattern file, leaving out any your file does not use. " +
           'Reply with JSON only: {"files":[{"path":"...","content":"..."}]}.',
       },
       { role: "user", content: parts.join("\n\n") },
