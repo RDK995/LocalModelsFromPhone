@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M51k",
+  "current_milestone": "M51l",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -23344,16 +23344,19 @@
       "architecture": "C16 (jobs and projects, D-M36-1)",
       "requirements": [],
       "traces": "AC46, AC47, AC49",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "4647b2f9d3bbec066dce5cc5b79156ac98868079 on m51k-unused-import-removed",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M51k.md",
+        "result": "RECORDED - 4/4 files attributed; component C16 (C7, C6 context); 2 edges (pre-existing type imports, no new cross-component edge); 0 claim mismatches"
+      },
       "criteria": [
         {
           "id": "M51k-AC1",
           "text": "Through the server API with a scripted fake Ollama, a Python job whose step-definition reply is otherwise valid but has an unused import (`import importlib`, not used) passes the red gate's typecheck: the unused import is removed from the written step file before the typecheck, and a job event names the import removed.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/jobsRedGatePython.test.ts \"M51k-AC1: an unused import in a step reply is removed...\" (real pyright/behave: no step_definitions_rejected, 'attempt 1: passed', exactly one step_definitions_unused_imports_removed event whose detail contains \"importlib\", written step file lacks 'import importlib'); stepDefinitions.test.ts removeUnusedPythonImports unit tests - .harness/evidence/M51k-T1-verifier.log"
           ]
@@ -23361,7 +23364,7 @@
         {
           "id": "M51k-AC2",
           "text": "A Python step-definition reply with a real type error (not an unused import) still fails the red gate with `compile_error`, and an import the file does use is kept; `cd server && bun test && bun run typecheck` exits 0.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "jobsRedGatePython.test.ts \"M51k-AC2 (type error)\" (gate events contain compile_error and 'attempt 1: failed', no unused-import event) and \"M51k-AC2 (used import kept)\" (written file keeps 'import importlib', 'attempt 1: passed', no event); cd server && bun test && bun run typecheck exit 0, 1069 pass - .harness/evidence/M51k-T1-verifier.log"
           ]
@@ -23392,7 +23395,28 @@
           "commit": "98415cff05415369f7218923e57acd3a9348eff1"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "IMPLEMENTATION_DIFF_HIGHEST_MID_TASK_SONNET",
+          "diff_range": "4647b2f9d3bbec066dce5cc5b79156ac98868079..478da0c",
+          "scope": "whole milestone (cycle 1); every criterion graded",
+          "artifact": null,
+          "review_log": null,
+          "per_criterion": {
+            "M51k-AC1": "PASS",
+            "M51k-AC2": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 0
+          }
+        }
+      ],
       "findings": [],
       "validation": [
         {

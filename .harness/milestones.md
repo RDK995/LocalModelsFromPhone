@@ -1098,7 +1098,7 @@ M51j-T1 — proposal request states the rules   Mid (ORDINARY_IMPLEMENTATION), a
 
 ## M51k — A Python job's step definitions are not failed at the red gate for an import they do not use
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1112,10 +1112,12 @@ C16 (jobs and projects, D-M36-1)
 
 ### As-Built
 
+`.harness/as-built/M51k.md` — RECORDED: 4/4 files attributed; component C16 (C7, C6 context); 2 edges (pre-existing type imports, no new cross-component edge); 0 claim mismatches.
+
 ### Acceptance Criteria
 
-- [ ] **M51k-AC1**: Through the server API with a scripted fake Ollama, a Python job whose step-definition reply is otherwise valid but has an unused import (`import importlib`, not used) passes the red gate's typecheck: the unused import is removed from the written step file before the typecheck, and a job event names the import removed.
-- [ ] **M51k-AC2**: A Python step-definition reply with a real type error (not an unused import) still fails the red gate with `compile_error`, and an import the file does use is kept; `cd server && bun test && bun run typecheck` exits 0.
+- [x] **M51k-AC1**: Through the server API with a scripted fake Ollama, a Python job whose step-definition reply is otherwise valid but has an unused import (`import importlib`, not used) passes the red gate's typecheck: the unused import is removed from the written step file before the typecheck, and a job event names the import removed.
+- [x] **M51k-AC2**: A Python step-definition reply with a real type error (not an unused import) still fails the red gate with `compile_error`, and an import the file does use is kept; `cd server && bun test && bun run typecheck` exits 0.
 
 ### Baseline
 
@@ -1135,6 +1137,8 @@ M51k-T1 — unused Python imports removed before the red gate   Mid (ORDINARY_IM
 - `cd server && bun test && bun run typecheck` — exit 0 (1069 pass, 0 fail; tsc clean), verifier run on the T1 tree — `.harness/evidence/M51k-T1-verifier.log`. Reviewer to re-run.
 
 ### Review
+
+- Cycle 1: PASS — tier Mid, model sonnet (reason IMPLEMENTATION_DIFF_HIGHEST_MID_TASK_SONNET: the one task, T1, was Mid-routed); diff 4647b2f9d3bbec066dce5cc5b79156ac98868079..478da0c, whole milestone; per-criterion M51k-AC1 PASS, M51k-AC2 PASS; findings 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; reviewer re-ran `cd server && bun test && bun run typecheck` (1069 pass, 0 fail; tsc clean); no report written (PASS); no review log left.
 
 ### Review Cycles
 
