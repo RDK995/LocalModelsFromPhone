@@ -23607,6 +23607,30 @@
           "evidence": [
             ".harness/research/M51-run3-failures.md"
           ]
+        },
+        {
+          "id": "M51-T21",
+          "title": "archive M51g detail",
+          "packet": ".harness/tasks/M51-T21.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "verbatim move of one settled milestone; oracle cmp"
+          },
+          "attempts": [
+            {
+              "n": 1,
+              "tier": "Cheap",
+              "result": "PASS",
+              "detail": "cmp exit 0; 1388 -> 1343"
+            }
+          ],
+          "status": "ACCEPTED",
+          "evidence": [
+            ".harness/archive/M51g.md",
+            ".harness/evidence/M51-T21-verifier.log"
+          ]
         }
       ],
       "reviews": [],

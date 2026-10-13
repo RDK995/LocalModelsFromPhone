@@ -1015,52 +1015,7 @@ Rank 4 of .harness/research/M51-run3-failures.md (T16 F4, T17 5, T18 F2, T19 F7)
 
 Owns: none owned. Traces to: AC46, AC47, AC49.
 
-### Architecture
-
-C16 (jobs and projects, D-M36-1)
-
-### As-Built
-
-.harness/as-built/M51g.md - RECORDED - 5/5 files attributed; components C16; 2 edges; no claim mismatches
-
-### Acceptance Criteria
-
-- [x] **M51g-AC1**: Through the server API with a scripted fake Ollama, every job model call - questions, scenario proposal, step definitions, planning, split, task question and worker turn - appears in GET /v1/jobs/{id} `model_calls[]` with the model's reply text clipped to a stated limit (clipping marked) and the length of any thinking text, including replies that were rejected or were not JSON.
-- [x] **M51g-AC2**: Scenario-proposal and step-definition calls each produce one FR41 log line through the same logging path as plan and worker calls (seen through the injected log in a test); `cd server && bun test && bun run typecheck` exits 0.
-
-### Baseline
-
-f59f3a80e41eccae7b6b11478116ea1355398efb on m51g-model-answers-kept-and-logged
-
-### Evidence
-
-Tasks:
-- T1 — clipped reply, reply length and thinking length on every model_calls[] entry; proposal and step-definition calls through chatLogged (jobs.ts, jobStore.ts, jobModel.ts + tests)   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS — commit ae819f0; packet .harness/tasks/M51g-T1.md; worker .harness/evidence/M51g-T1-worker.log; verifier .harness/evidence/M51g-T1-verifier.log
-
-Per criterion (verifier-confirmed test locations; the reviewer's evidence table decides):
-- M51g-AC1: server/src/http/jobsModelReplies.test.ts:125-158 (questions, not-JSON then accepted proposal, step definitions, plan with thinking, worker); :175-193 (clipped at MODEL_REPLY_CLIP_CHARS = 4000 with marker; thrown call keeps partial text); :195-205 (split, task_question)
-- M51g-AC2: server/src/http/jobsModelReplies.test.ts:161-173 (proposal lines), :155-158 (step_definitions line); server/src/http/jobsRecord.test.ts:163; full suite below
-
-### Validation
-
-- `cd server && bun test src/http/jobsModelReplies.test.ts src/http/jobsJobModel.test.ts src/http/jobsPlan.test.ts src/http/jobsProposals.test.ts src/http/jobsRedGate.test.ts src/http/jobs.test.ts` — exit 0, 67 pass, 0 fail (T1 verifier)
-- Milestone validation for the reviewer to run once: `cd server && bun test && bun run typecheck` — T1 verifier observed 1049 pass, 0 fail, typecheck exit 0
-
-### Review
-
-Cycle 1: PASS - implementation diff f59f3a8..d6ea4c6 (production f59f3a8..ae819f0); review tier Mid (sonnet, IMPLEMENTATION_DIFF_HIGHEST_MID_TASK_SONNET - T1 Mid); M51g-AC1..AC2 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; validation `cd server && bun test && bun run typecheck` re-run by the reviewer: 1049 pass, 0 fail, typecheck clean (.harness/evidence/M51g-review.log).
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Ordering: Inserted before M51's fourth run on 2026-10-12 by the owner's decision on M51's research escalation ("Top five (Recommended)"). Not a split of M51: M51's four criteria are unchanged; M51 is IN_PROGRESS and resumes after M51e-M51h are DONE, only with a fresh owner OK for one com.harness.server restart and a fourth six-job run. The third run's jobs stay on the server untouched.
-- Planning note: Shape/size check 2026-10-12 (planning phase after the owner's decision): 2 criteria; real entry point the server API with the scripted fake Ollama; no named operational-complexity signal.
-- Implementation note: the worker implemented before writing the tests, so no failing (red) run was observed; the verifier could not confirm Red.
-- Implementation note: the FR41 tests assert hard-coded line counts for this scripted job (jobsModelReplies.test.ts:156, :169) rather than cross-checking against the proposal and step_definitions entries in model_calls[].
-- Implementation note: the split call still logs its FR41 line as step "plan" (unchanged; out of scope).
+Detail: `.harness/archive/M51g.md`
 
 ## M51h — A worker turn that thinks has room to finish, and a reply cut off at the length limit is reported as cut off
 
@@ -1319,6 +1274,9 @@ AC3 cannot be met by the current job model on these jobs without new work and an
 
 Recommended decision:
 Close M51 short of DONE on the owner's word, recording that the chosen local job model (qwen3.6:35b-a3b, num_ctx 32768) did not complete these small jobs in two runs (AC1, AC2, AC4 evidenced; AC3 failed), and move on to M52. Revisit the job model choice (FR62(b)) or the Python step-definition path as separate work only if wanted. Alternatives: (B) another round of fixes plus another restart and rerun (new consent, more build time and 1-3 hours of Mac time, no assurance of 3/5); (C) amend AC3's target.
+
+- Fourth-run phase 2026-10-13 (branch m51h-thinking-room-and-cutoff-reported, descends from the Baseline branch and from 7881fb9; consent recorded in commit 5b3b4cc). Before starting: `pgrep -fl m51-live-jobs` printed nothing and `.harness/evidence/M51/run4/` did not exist. Plan, in order: T21 archive (before the restart, so no commit lands between the restart and the driver's pre-check), T22 the ONE restart + readiness (`.harness/tasks/M51-T22.md`), T23 the ONE driver run into `run4/` (`.harness/tasks/M51-T23.md`; its pre-check tolerates a `.harness/`-only diff after the restart, the run-3 lesson), then branch checks over `run4/results.json` (AC4) and, only if a job ends ready_for_sign_off, a read-only check re-run addition to `server/scripts/m51-branch-checks.sh` (it still prints 'check re-runs not implemented', line 108) for AC3. Driver and branch-check script need no change for the new out-dir (`--out-dir` / results-path arguments).
+- T21 (Cheap, attempt 1, PASS, verified; `.harness/evidence/M51-T21-verifier.log`): M51g detail archived to `.harness/archive/M51g.md`, identical to `git show 5b3b4cc:.harness/milestones.md` lines 1008-1064 (cmp exit 0); milestones.md 1388 -> 1343 (stub keeps heading, Status, Outcome, Owns, Detail as M51f's).
 
 ### Validation
 
