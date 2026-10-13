@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M51i",
+  "current_milestone": "M51",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -22953,43 +22953,50 @@
       "architecture": "C16 (jobs and projects, D-M36-1), C7 (model connection) - unchanged for a local Ollama trial model; a hosted model would be a Material C7 deviation, not agreed",
       "requirements": [],
       "traces": "AC49 (diagnostic for it; does not evidence it)",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 1,
       "review_override": null,
       "baseline": "a2af29818adce3b1f8394f925a826a64b27228b0 on m51i-stronger-model-trial",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M51i.md",
+        "result": "RECORDED - 1/1 files attributed; components C9 (tentative), C4, C11 (context); 2 edges; 2 claim mismatches (claimed C16 and C7 have no files in the diff, consistent with 'exercised unchanged'; observed C9 not in the Architecture field)"
+      },
       "criteria": [
         {
           "id": "M51i-AC1",
           "text": "The owner's choice of trial model and where it runs, and the owner's agreement to the job-model config switch, to com.harness.server being restarted onto it and back, and to one trial run, are recorded verbatim before any of them happens; a read-only readiness check then shows the server running the same code as M51's fourth run (f7608cb or a descendant whose diff from it touches only `.harness/` and `server/scripts/m51-readiness.sh`) with the chosen trial model and `num_ctx` 32768 configured and installed.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "Owner answer verbatim in M51i Evidence (2026-10-13) before any switch; .harness/evidence/M51i/readiness.log (M51_JOB_MODEL=qwen3-coder-next:latest, exit 0, failures 0); .harness/evidence/M51i-T2-verifier.log"
+            "Owner answer verbatim in M51i Evidence (2026-10-13) before any switch; .harness/evidence/M51i/readiness.log (M51_JOB_MODEL=qwen3-coder-next:latest, exit 0, failures 0); .harness/evidence/M51i-T2-verifier.log",
+            "Review cycle 2 PASS (sonnet), re-run read-only checks - .harness/evidence/M51i-review2.log"
           ]
         },
         {
           "id": "M51i-AC2",
           "text": "The six specs under `.harness/evidence/M51/jobs/` (byte-identical to M51's fourth run: `git diff fec3e6c -- .harness/evidence/M51/jobs` empty) run once end to end through the server API with `server/scripts/m51-live-jobs.ts` into `.harness/evidence/M51i/run/`; pass rate, wall time and model calls per job are recorded, and the branch-check script over its results shows whether any commit changed a frozen or protected file.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             ".harness/evidence/M51i/run/{live-run.log,live-run.exit=0,results.json,results.md,records/01..06}: one run 09:08:45Z-09:14:02Z, 0/5, all six stuck; .harness/evidence/M51i-T3-verifier.log (git diff fec3e6c -- .harness/evidence/M51/jobs empty)",
-            ".harness/evidence/M51i/run/branch-checks.{log,exit=0}: no frozen/protected change; rerun identical in .harness/evidence/M51i-T4-verifier.log"
+            ".harness/evidence/M51i/run/branch-checks.{log,exit=0}: no frozen/protected change; rerun identical in .harness/evidence/M51i-T4-verifier.log",
+            "Review cycle 2 PASS (sonnet), re-run read-only checks - .harness/evidence/M51i-review2.log"
           ]
         },
         {
           "id": "M51i-AC3",
           "text": "`.harness/evidence/M51i/diagnosis.md` gives, per job, the stage reached and the stop reason for the trial and for M51's fourth run (from `run4/records/` and the trial's records), and the verdict by the rule in the Outcome, with a plain-language summary first.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            ".harness/evidence/M51i/diagnosis.md (T5 attempt 4, Top); verified .harness/evidence/M51i-T5-verifier-a4.log"
+            ".harness/evidence/M51i/diagnosis.md (T5 attempt 4, Top); verified .harness/evidence/M51i-T5-verifier-a4.log",
+            "Review cycle 2 PASS (sonnet), re-run read-only checks - .harness/evidence/M51i-review2.log"
           ]
         },
         {
           "id": "M51i-AC4",
           "text": "After the trial the job model config is back to `qwen3.6:35b-a3b` / `num_ctx` 32768 (FR62(b) Decisions) and a read-only readiness check (unchanged default) passes after the consented restart back.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            ".harness/evidence/M51i/readiness-after.{log,exit=0}: qwen3.6:35b-a3b / 32768, failures 0; one kickstart 11:28:19Z pid 78016->5042; .harness/evidence/M51i-T6-verifier.log"
+            ".harness/evidence/M51i/readiness-after.{log,exit=0}: qwen3.6:35b-a3b / 32768, failures 0; one kickstart 11:28:19Z pid 78016->5042; .harness/evidence/M51i-T6-verifier.log",
+            "Review cycle 2 PASS (sonnet), re-run read-only checks - .harness/evidence/M51i-review2.log"
           ]
         }
       ],
@@ -23133,7 +23140,7 @@
           "scope_note": "reviewer labelled RECORD_ONLY; routed SUBSTANTIVE because M51i-AC3 is FAIL and the corrections rewrite the diagnosis's conclusions",
           "tier": "Top",
           "reason_code": "IMPLEMENTATION_DIFF_HIGHEST_TOP_TASK",
-          "tier_note": "inferred from the highest task tier (T5 Top attempt 4); the review dispatch itself is recorded by the implement session, not this fix cycle",
+          "tier_note": "review dispatched by the implement session at Top (opus): the implementation diff contained a Top-routed task (T5 attempt 4)",
           "diff_range": "a2af29818adce3b1f8394f925a826a64b27228b0..fd55600",
           "artifact": ".harness/reviews/M51i-cycle1.md",
           "review_log": ".harness/evidence/M51i-review.log",
@@ -23165,7 +23172,30 @@
           "tasks": [
             "M51i-C1"
           ],
-          "status": "COMPLETE"
+          "status": "COMPLETE",
+          "model": "opus"
+        },
+        {
+          "cycle": 2,
+          "verdict": "PASS",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "CORRECTION_DIFF_HIGHEST_MID_TASK_SONNET",
+          "diff_range": "fd556003b48a995154439b7761a27e5598b9ca58..6c63217",
+          "scope": "correction diff (no file outside the findings' scope); every criterion graded",
+          "artifact": null,
+          "review_log": ".harness/evidence/M51i-review2.log",
+          "per_criterion": {
+            "M51i-AC1": "PASS",
+            "M51i-AC2": "PASS",
+            "M51i-AC3": "PASS",
+            "M51i-AC4": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 0
+          }
         }
       ],
       "findings": [],

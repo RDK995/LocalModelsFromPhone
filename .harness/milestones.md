@@ -1073,7 +1073,7 @@ Cycle 1: PASS - implementation diff e3e18f2..f61217b (production e3e18f2..1389c6
 
 ## M51i — The six M51 jobs run once with a stronger job model, to tell a weak model from a faulty job pipeline
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1087,12 +1087,14 @@ C16 (jobs and projects, D-M36-1), C7 (model connection) - exercised unchanged fo
 
 ### As-Built
 
+.harness/as-built/M51i.md - RECORDED - 1/1 files attributed; components C9 (tentative), C4, C11 (context); 2 edges; 2 claim mismatches (claimed C16 and C7 have no files in the diff, consistent with 'exercised unchanged'; observed C9 not in the Architecture field)
+
 ### Acceptance Criteria
 
-- [ ] **M51i-AC1**: The owner's choice of trial model and where it runs, and the owner's agreement to the job-model config switch, to com.harness.server being restarted onto it and back, and to one trial run, are recorded verbatim before any of them happens; a read-only readiness check then shows the server running the same code as M51's fourth run (f7608cb or a descendant whose diff from it touches only `.harness/` and `server/scripts/m51-readiness.sh`) with the chosen trial model and `num_ctx` 32768 configured and installed.
-- [ ] **M51i-AC2**: The six specs under `.harness/evidence/M51/jobs/` (byte-identical to M51's fourth run: `git diff fec3e6c -- .harness/evidence/M51/jobs` empty) run once end to end through the server API with `server/scripts/m51-live-jobs.ts` into `.harness/evidence/M51i/run/`; pass rate, wall time and model calls per job are recorded, and the branch-check script over its results shows whether any commit changed a frozen or protected file.
-- [ ] **M51i-AC3**: `.harness/evidence/M51i/diagnosis.md` gives, per job, the stage reached and the stop reason for the trial and for M51's fourth run (from `run4/records/` and the trial's records), and the verdict by the rule in the Outcome, with a plain-language summary first.
-- [ ] **M51i-AC4**: After the trial the job model config is back to `qwen3.6:35b-a3b` / `num_ctx` 32768 (FR62(b) Decisions) and a read-only readiness check (unchanged default) passes after the consented restart back.
+- [x] **M51i-AC1**: The owner's choice of trial model and where it runs, and the owner's agreement to the job-model config switch, to com.harness.server being restarted onto it and back, and to one trial run, are recorded verbatim before any of them happens; a read-only readiness check then shows the server running the same code as M51's fourth run (f7608cb or a descendant whose diff from it touches only `.harness/` and `server/scripts/m51-readiness.sh`) with the chosen trial model and `num_ctx` 32768 configured and installed.
+- [x] **M51i-AC2**: The six specs under `.harness/evidence/M51/jobs/` (byte-identical to M51's fourth run: `git diff fec3e6c -- .harness/evidence/M51/jobs` empty) run once end to end through the server API with `server/scripts/m51-live-jobs.ts` into `.harness/evidence/M51i/run/`; pass rate, wall time and model calls per job are recorded, and the branch-check script over its results shows whether any commit changed a frozen or protected file.
+- [x] **M51i-AC3**: `.harness/evidence/M51i/diagnosis.md` gives, per job, the stage reached and the stop reason for the trial and for M51's fourth run (from `run4/records/` and the trial's records), and the verdict by the rule in the Outcome, with a plain-language summary first.
+- [x] **M51i-AC4**: After the trial the job model config is back to `qwen3.6:35b-a3b` / `num_ctx` 32768 (FR62(b) Decisions) and a read-only readiness check (unchanged default) passes after the consented restart back.
 
 ### Baseline
 
@@ -1157,6 +1159,10 @@ Pre-correction: fd556003b48a995154439b7761a27e5598b9ca58 on m51i-stronger-model-
 C1 — diagnosis correction (F1, F2)   Mid (routed: ORDINARY_IMPLEMENTATION - prose rewrite of one evidence file; no command settles soundness), attempt 3, PASS — packet .harness/tasks/M51i-C1.md; verifier .harness/evidence/M51i-C1-verifier.log: all six packet Tests as required (both ready counts 0; 6 table rows, unchanged; old phrases absent; "inferred" present; F2 sentence at line 61). Code/record checks by the verifier: jobs.ts 1156 (planTasks) and 1331 (splitTask) send `think: true` on step "plan"; 1223 `think: n >= 3`; think off at 1390 (task_question), 1922 (proposal), 2010 (questions), stepDefinitions.ts:448 (step_definitions); trial 36 model calls = 34 think-off (questions 6, proposal 16, step_definitions 12; all ok/invalid) + 2 plan errors (rec 06 [7],[8], 79/53 ms, reply_chars 0) — the reviewer's 37 was off by one, conclusion unchanged; `ollama show qwen3-coder-next:latest` Capabilities completion, tools (no thinking), saved .harness/evidence/M51i/ollama-show.txt. 400 cause stated as INFERRED (response body not recorded). Verdict narrowed to the early gates with the owner's caveat in the headline sentence; owner's rerun choice stated as options, not decided. Commit 599f833.
 
 Correction files (`git diff --name-only fd556003b48a995154439b7761a27e5598b9ca58 HEAD`): .harness/evidence/M51i-C1-verifier.log, .harness/evidence/M51i-review.log, .harness/evidence/M51i/diagnosis.md, .harness/evidence/M51i/ollama-show.txt, .harness/milestones.md, .harness/reviews/M51i-cycle1.md, .harness/state.json, .harness/tasks/M51i-C1.md. Outside the findings' scope: none. Every path is under `.harness/`; no code, test, script, requirement or architecture file changed; the only substantive correction is diagnosis.md (plus its new read-only evidence file ollama-show.txt); the rest is the review report, its log, the packet, the verifier log and the milestone record. No live operation: no driver run, no restart, no job-model change (only read-only `ollama show`).
+
+#### Cycle 2
+
+PASS - tier Mid (sonnet), reason CORRECTION_DIFF_HIGHEST_MID_TASK_SONNET (only correction task M51i-C1 was Mid). Scope: correction diff fd556003b48a995154439b7761a27e5598b9ca58..6c63217 (no file outside the findings' scope); every criterion graded: AC1 PASS, AC2 PASS, AC3 PASS, AC4 PASS; findings 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran read-only checks: .harness/evidence/M51i-review2.log. Cycle 1 review was dispatched at Top (opus) because the implementation diff contained the Top-routed T5.
 
 ### Review Cycles
 

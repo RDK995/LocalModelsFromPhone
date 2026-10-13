@@ -1,0 +1,42 @@
+0
+0
+       0
+bc=0
+bcsame
+OK launchd: state=running pid=5042
+OK process-start: Tue 13 Oct 12:28:19 2026 (epoch 1791890899)
+OK commit: HEAD 6c6321706034ce3c6cf3454e1feadea30fb3ea27 descends from 5f73b8d
+FAIL started-after-head: process start 1791890899 not after HEAD commit time 1791891912
+OK server-reply: GET /v1/state -> 200
+OK job-model-config: /Users/ryankenny/.phone-models/job-model.json: model=qwen3.6:35b-a3b num_ctx=32768
+OK ollama-version: 0.32.14
+OK model-installed: qwen3.6:35b-a3b in /api/tags
+failures: 1
+{"model": "qwen3.6:35b-a3b", "num_ctx": 32768}
+  Model
+    architecture        qwen3next    
+    parameters          79.7B        
+    context length      262144       
+    embedding length    2048         
+    quantization        Q4_K_M       
+    requires            0.15.5       
+
+  Capabilities
+    completion    
+    tools         
+
+  Parameters
+    temperature    1       
+    top_k          40      
+    top_p          0.95    
+
+  License
+    Apache License               
+    Version 2.0, January 2004    
+              "delivers. Every approved scenario must be named by at least one task, using its exact name. Reply with JSON only.",
+          },
+          { role: "user", content: parts.join("\n\n") },
+        ],
+        format: PLAN_SCHEMA,
+        options: { num_ctx: this.jobNumCtx },
+        think: true,
