@@ -1109,6 +1109,10 @@ Question put to the owner by the implement session, in plain words, from the Esc
 - Scope of the consent: exactly one job-model config switch to `qwen3-coder-next:latest` / `num_ctx` 32768 with one restart of com.harness.server onto it, one six-job trial run, and one switch back to `qwen3.6:35b-a3b` / `num_ctx` 32768 with one restart back. Nothing else.
 - Caveat the owner was given in option 1's description, binding on the verdict wording (M51i-AC3): if this model also fails, the job pipeline is probably at fault, but the trial cannot fully rule out that every local model is too weak.
 
+#### Tasks
+
+T1 — readiness trial-model override   Cheap, attempt 1, PASS — verifier .harness/evidence/M51i-T1-verifier.log: with M51_JOB_MODEL unset output and exit identical to the HEAD copy (diff exit 0); with M51_JOB_MODEL=some-other-model `FAIL job-model-config ... (want some-other-model / 32768)`, exit 1.
+
 #### Escalation (answered 2026-10-13 - see Owner answer above; block lifted)
 
 Problem:

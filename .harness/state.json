@@ -22995,8 +22995,17 @@
             "reason_code": "BOUNDED_LOW_RISK",
             "detail": "one optional env override in a read-only shell check"
           },
-          "attempts": [],
-          "status": "TODO"
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "evidence": ".harness/evidence/M51i-T1-verifier.log",
+              "note": "unset override: output/exit identical to HEAD copy (diff 0; exit 1 both, only pre-existing started-after-head); override some-other-model: FAIL job-model-config (want some-other-model / 32768), exit 1"
+            }
+          ],
+          "status": "DONE"
         },
         {
           "id": "M51i-T2",

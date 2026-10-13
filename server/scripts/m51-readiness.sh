@@ -1,13 +1,14 @@
 #!/bin/bash
 # M51-AC1 readiness check: READ-ONLY. Never restarts, writes or sends anything beyond GETs.
 # Prints one line per check: OK|FAIL <name>: <detail>. Exit 0 only when every check holds.
+# Optional M51_JOB_MODEL=<model> overrides the expected job model (default qwen3.6:35b-a3b).
 set -u
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 LABEL="com.harness.server"
 BASE_COMMIT="5f73b8d"
-JOB_MODEL="qwen3.6:35b-a3b"
+JOB_MODEL="${M51_JOB_MODEL:-qwen3.6:35b-a3b}"
 NUM_CTX=32768
 OLLAMA_PINNED="0.32.14"
 OLLAMA_URL="http://127.0.0.1:11434"

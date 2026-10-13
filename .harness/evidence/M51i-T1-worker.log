@@ -1,0 +1,33 @@
+== HEAD bd0ecee182546b237073bbaab7c303fc3cf0fc1a
+== before (pre-edit) exit 1
+OK launchd: state=running pid=23797
+OK process-start: Tue 13 Oct 06:18:54 2026 (epoch 1791868734)
+OK commit: HEAD bd0ecee182546b237073bbaab7c303fc3cf0fc1a descends from 5f73b8d
+FAIL started-after-head: process start 1791868734 not after HEAD commit time 1791882308
+OK server-reply: GET /v1/state -> 200
+OK job-model-config: /Users/ryankenny/.phone-models/job-model.json: model=qwen3.6:35b-a3b num_ctx=32768
+OK ollama-version: 0.32.14
+OK model-installed: qwen3.6:35b-a3b in /api/tags
+failures: 1
+== after (post-edit) exit 1
+OK launchd: state=running pid=23797
+OK process-start: Tue 13 Oct 06:18:54 2026 (epoch 1791868734)
+OK commit: HEAD bd0ecee182546b237073bbaab7c303fc3cf0fc1a descends from 5f73b8d
+FAIL started-after-head: process start 1791868734 not after HEAD commit time 1791882308
+OK server-reply: GET /v1/state -> 200
+OK job-model-config: /Users/ryankenny/.phone-models/job-model.json: model=qwen3.6:35b-a3b num_ctx=32768
+OK ollama-version: 0.32.14
+OK model-installed: qwen3.6:35b-a3b in /api/tags
+failures: 1
+== diff before/after exit 0 (no output)
+== M51_JOB_MODEL=some-other-model
+OK launchd: state=running pid=23797
+OK process-start: Tue 13 Oct 06:18:54 2026 (epoch 1791868734)
+OK commit: HEAD bd0ecee182546b237073bbaab7c303fc3cf0fc1a descends from 5f73b8d
+FAIL started-after-head: process start 1791868734 not after HEAD commit time 1791882308
+OK server-reply: GET /v1/state -> 200
+FAIL job-model-config: /Users/ryankenny/.phone-models/job-model.json: model=qwen3.6:35b-a3b num_ctx=32768 (want some-other-model / 32768)
+OK ollama-version: 0.32.14
+FAIL model-installed: some-other-model not in /api/tags
+failures: 3
+override exit 1
