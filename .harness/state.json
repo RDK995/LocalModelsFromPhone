@@ -23444,10 +23444,10 @@
       "architecture": "C16 (jobs and projects, D-M36-1)",
       "requirements": [],
       "traces": "AC46, AC47, AC49",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "e8e9517de0190ed3666f56e03c5b80c4f016fdd5 on m51l-plan-unit-command-allowed",
       "as_built": null,
       "criteria": [
         {
@@ -23463,7 +23463,21 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M51l-T1",
+          "title": "a plan or task-split plan whose unit_test_command the allow-list refuses is sent back with the reason, and the plan requests name the allowed unit test commands",
+          "packet": ".harness/tasks/M51l-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "adds the existing allow-list check to plan validation for both planner calls and a line naming allowed unit test commands to both plan requests; HTTP-level fake-Ollama tests; must not change the allow-list itself or the runtime checks"
+          },
+          "attempts": [],
+          "status": "IN_PROGRESS"
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
@@ -23472,7 +23486,8 @@
       "ordering_decision": "Inserted before M51's fifth run by the owner's decision of 2026-10-13 (\"Fix our mistakes (Recommended)\", M51 Evidence); not a split of M51. M51 resumes after M51j-M51m are DONE, only with a fresh owner OK for a restart and a fifth run.",
       "plan": null,
       "planning_notes": [
-        "Shape/size check 2026-10-13 (planning phase after the owner's decision): 2 criteria; real entry point the server API with the scripted fake Ollama; no named operational-complexity signal."
+        "Shape/size check 2026-10-13 (planning phase after the owner's decision): 2 criteria; real entry point the server API with the scripted fake Ollama; no named operational-complexity signal.",
+        "Implementation-phase size/shape check 2026-10-13: 2 criteria (run it); AC1/AC2 exercised through the server API with the scripted fake Ollama (shape OK); no named operational-complexity signal (allowList.ts, taskPlan.ts, jobs.ts; 1 worker task; no live proof)."
       ]
     },
     "M51m": {

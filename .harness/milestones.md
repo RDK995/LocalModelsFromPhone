@@ -1051,50 +1051,7 @@ Faults from .harness/evidence/M51i/diagnosis.md Section 4 items 3 and 4 (both mo
 
 Owns: none owned. Traces to: AC46, AC47, AC49.
 
-### Architecture
-
-C16 (jobs and projects, D-M36-1)
-
-### As-Built
-
-`.harness/as-built/M51j.md` — RECORDED: 4/4 files attributed; components C16 (C4, C7 context); 2 edges; 1 claim mismatch (C16 claimed and observed but has no "### C16" entry under Components in architecture.md; defined only in D-M36-1).
-
-### Acceptance Criteria
-
-- [x] **M51j-AC1**: Through the server API with a scripted fake Ollama, the scenario proposal request the fake Ollama receives lists each library step phrase with the number of values it takes, and a phrase with no {placeholders} (the Python kit's "I greet them") is shown as taking no values (args an empty list).
-- [x] **M51j-AC2**: The proposal request's instructions say the proposal must include at least one new step (new_step) that checks the behaviour the job asks for, and no longer say to give a new_step only when no library phrase fits; a proposal with no new step is still rejected with NO_NEW_STEP_REASON and a library phrase given values is still rejected; `cd server && bun test && bun run typecheck` exits 0.
-
-### Baseline
-
-f6a1ba117224ca3a0f6de685a891105bbf35cf63 on m51j-proposal-rules
-
-### Evidence
-
-Tasks:
-```
-M51j-T1 — proposal request states the rules   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS — commit 6033ce6
-```
-- M51j-AC1: server/src/http/jobsProposalRules.test.ts "M51j-AC1: each library phrase is listed with its value count; a phrase with no placeholders takes no values" (asserts the request the fake Ollama received contains '- "I greet them" - takes no values (args: [])' and a count line per phrase); scenarios.test.ts "placeholderCount (M51j)"; verifier exit 0 — .harness/evidence/M51j-T1-verifier.log
-- M51j-AC2: jobsProposalRules.test.ts "M51j-AC2: the instructions require at least one new step ..." (contains 'MUST include at least one new step (new_step) that checks the behaviour the job asks for', not 'only when none fits'), "...no new step is still rejected with NO_NEW_STEP_REASON", "...values given to a no-placeholder phrase are still rejected"; cd server && bun test 1060 pass 0 fail exit 0, bun run typecheck exit 0 — .harness/evidence/M51j-T1-verifier.log
-
-### Validation
-
-- `cd server && bun test && bun run typecheck` — exit 0 (1060 pass, 0 fail; tsc clean), verifier run on the T1 tree — `.harness/evidence/M51j-T1-verifier.log`. Reviewer to re-run.
-- Reviewer re-run (cycle 1): `cd server && bun test` 1060 pass, 0 fail; `bun run typecheck` clean — `.harness/evidence/M51j-review.log`.
-
-### Review
-
-- Cycle 1: PASS — tier Mid, model sonnet (reason IMPLEMENTATION_DIFF_HIGHEST_MID_TASK_SONNET: the one task, T1, was Mid-routed); diff f6a1ba117224ca3a0f6de685a891105bbf35cf63..d605a1f, whole milestone; per-criterion M51j-AC1 PASS, M51j-AC2 PASS; findings 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; no report written (PASS); log `.harness/evidence/M51j-review.log`.
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- jobsAllowList.test.ts "M44a-AC1 ... slow one is stopped at its limit" failed once in the worker's full-suite run (recorded[2].exit_status 143, not 0) and passed on the verifier's full run and alone: a possible timing flake under load, outside M51j scope.
-- Ordering: Inserted before M51's fifth run by the owner's decision of 2026-10-13 ("Fix our mistakes (Recommended)", M51 Evidence); not a split of M51. M51 stays IN_PROGRESS and resumes after M51j-M51m are DONE, only with a fresh owner OK for one com.harness.server restart and a fifth six-job run on qwen3.6:35b-a3b. Jobs from earlier runs stay on the server untouched.
-- Planning note: Shape/size check 2026-10-13 (planning phase after the owner's decision): 2 criteria; real entry point the server API with the scripted fake Ollama; no named operational-complexity signal.
+Detail: `.harness/archive/M51j.md`
 
 ## M51k — A Python job's step definitions are not failed at the red gate for an import they do not use
 
@@ -1154,7 +1111,7 @@ M51k-T1 — unused Python imports removed before the red gate   Mid (ORDINARY_IM
 
 ## M51l — A plan whose unit test command the job may not run is sent back with the reason
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1175,6 +1132,8 @@ C16 (jobs and projects, D-M36-1)
 
 ### Baseline
 
+e8e9517de0190ed3666f56e03c5b80c4f016fdd5 on m51l-plan-unit-command-allowed
+
 ### Evidence
 
 ### Validation
@@ -1189,6 +1148,7 @@ C16 (jobs and projects, D-M36-1)
 
 - Ordering: Inserted before M51's fifth run by the owner's decision of 2026-10-13 ("Fix our mistakes (Recommended)", M51 Evidence); not a split of M51. M51 stays IN_PROGRESS and resumes after M51j-M51m are DONE, only with a fresh owner OK for one com.harness.server restart and a fifth six-job run on qwen3.6:35b-a3b. Jobs from earlier runs stay on the server untouched.
 - Planning note: Shape/size check 2026-10-13 (planning phase after the owner's decision): 2 criteria; real entry point the server API with the scripted fake Ollama; no named operational-complexity signal.
+- Planning note: Implementation-phase size/shape check 2026-10-13: 2 criteria; AC1/AC2 through the server API with the scripted fake Ollama; no named operational-complexity signal; one task, T1 (Mid).
 
 ## M51m — Every job that ends stuck says why in its record
 
