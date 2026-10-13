@@ -1140,7 +1140,7 @@ PASS - tier Mid (sonnet), reason CORRECTION_DIFF_HIGHEST_MID_TASK_SONNET (only c
 
 ## M51j — A scenario proposal is asked for with the rules its checker enforces: how many values each library step takes, and that one new step is required
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1160,6 +1160,8 @@ C16 (jobs and projects, D-M36-1)
 - [ ] **M51j-AC2**: The proposal request's instructions say the proposal must include at least one new step (new_step) that checks the behaviour the job asks for, and no longer say to give a new_step only when no library phrase fits; a proposal with no new step is still rejected with NO_NEW_STEP_REASON and a library phrase given values is still rejected; `cd server && bun test && bun run typecheck` exits 0.
 
 ### Baseline
+
+f6a1ba117224ca3a0f6de685a891105bbf35cf63 on m51j-proposal-rules
 
 ### Evidence
 

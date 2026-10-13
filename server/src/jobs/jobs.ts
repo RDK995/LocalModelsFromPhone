@@ -29,7 +29,7 @@ import { readRange, runCheckAction, runCommandAction, runFileChecks, searchFiles
 import { captureSignOff, signOffView } from "./signOff";
 import { createJobWorktree, deleteJobBranch, removeJobWorktree, resetJobWorktree, undoLastCommit } from "./worktree";
 import { addToStepLibrary, readServerStepLibrary } from "./stepLibrary";
-import { proposalSchema, readStepLibrary, readStepLibraryEntries, renderFeature, renderPlainText, checkProposal, type Proposal } from "./scenarios";
+import { proposalSchema, placeholderCount, readStepLibrary, readStepLibraryEntries, renderFeature, renderPlainText, checkProposal, type Proposal } from "./scenarios";
 
 export const MAX_QUESTION_ATTEMPTS = 3;
 export const MAX_PROPOSAL_ATTEMPTS = 3;
@@ -1898,15 +1898,23 @@ export class JobService {
     if (notes.length > 0) {
       parts.push(`Earlier proposals the owner rejected (propose again, taking every note into account):\n${notes.join("\n")}`);
     }
+    if (library.length > 0) {
+      const lines = library.map((phrase) => {
+        const n = placeholderCount(phrase);
+        return n === 0 ? `- "${phrase}" - takes no values (args: [])` : `- "${phrase}" - takes ${n} value${n === 1 ? "" : "s"} (args: ${n} string${n === 1 ? "" : "s"})`;
+      });
+      parts.push(`Existing library step phrases (use a phrase exactly, with exactly this many values in args):\n${lines.join("\n")}`);
+    }
     return {
       model: this.jobModelName,
       messages: [
         {
           role: "system",
           content:
-            "You propose 1 to 3 behaviour scenarios (Given/When/Then) for a coding job. Reuse the existing step phrases " +
-            "wherever possible; only when none fits, give a step as new_step. Fill every quoted value in a step with " +
-            "concrete example values taken from the owner's request and answers (for example \"Ken\" or \"Goodbye, Ken!\"), " +
+            "You propose 1 to 3 behaviour scenarios (Given/When/Then) for a coding job. Use the existing step phrases " +
+            "for steps that already exist. The proposal MUST include at least one new step (new_step) that checks the " +
+            "behaviour the job asks for. Fill every quoted value in a step with " +
+            "concrete example values taken from the owner's request and answers (for example \"Ken\" or \"Goodbye, Ken!\"). " +
             "Do not use parameter names such as \"name\", \"expected\" or \"value\". Reply with JSON only.",
         },
         { role: "user", content: parts.join("\n\n") },

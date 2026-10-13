@@ -23246,10 +23246,10 @@
       "architecture": "C16 (jobs and projects, D-M36-1)",
       "requirements": [],
       "traces": "AC46, AC47, AC49",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "f6a1ba117224ca3a0f6de685a891105bbf35cf63 on m51j-proposal-rules",
       "as_built": null,
       "criteria": [
         {
@@ -23265,7 +23265,21 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M51j-T1",
+          "title": "the scenario proposal request states the two rules its checker enforces",
+          "packet": ".harness/tasks/M51j-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "prompt/request-building change in jobs.ts plus an HTTP-level test through the scripted fake Ollama; checker behaviour unchanged"
+          },
+          "attempts": [],
+          "status": "IN_PROGRESS"
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],

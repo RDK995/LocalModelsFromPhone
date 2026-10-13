@@ -141,6 +141,8 @@ export function proposalSchema(library: string[]): Schema {
 
 const PLACEHOLDER = /\{[^{}]*\}/g;
 const placeholders = (phrase: string): string[] => phrase.match(PLACEHOLDER) ?? [];
+/** How many values a library phrase takes: the same {placeholder} count `validateStep` enforces. */
+export const placeholderCount = (phrase: string): number => placeholders(phrase).length;
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const isStrings = (v: unknown): v is string[] => Array.isArray(v) && v.every((x) => typeof x === "string");

@@ -9,6 +9,7 @@ import {
   readStepLibrary,
   readStepLibraryEntries,
   proposalSchema,
+  placeholderCount,
   validateProposal,
   checkProposal,
   renderFeature,
@@ -433,5 +434,13 @@ describe("checkProposal (M51f)", () => {
       then: [{ phrase: PY_LIBRARY[2], args: ["Hi"] }],
     });
     expect(checkProposal(other, PY_LIBRARY, keyed, true).ok).toBe(true);
+  });
+});
+
+describe("placeholderCount (M51j)", () => {
+  it("counts the {placeholders} the checker requires values for", () => {
+    expect(placeholderCount("I greet them")).toBe(0);
+    expect(placeholderCount("the name {string}")).toBe(1);
+    expect(placeholderCount('the name "{name}" and "{other}"')).toBe(2);
   });
 });
