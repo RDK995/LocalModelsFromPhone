@@ -1133,7 +1133,7 @@ Cycle 1: PASS (Mid tier, sonnet; reason IMPLEMENTATION_DIFF_HIGHEST_MID_TASK_SON
 
 ## M51n — Each proposed scenario is labelled new or keeps working, and only the new ones must fail first
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -1160,7 +1160,18 @@ C16 (jobs and projects, D-M36-1); C1 app job screens
 
 ### Evidence
 
+- T1 — proposal labels, no-new-scenario refusal (packet .harness/tasks/M51n-T1.md)   Mid (ORDINARY_IMPLEMENTATION), attempt 3 PASS; commit 131f430
+- T2 — red gate: keeps_working must pass, new must fail on Then (packet .harness/tasks/M51n-T2.md)   Mid (ORDINARY_IMPLEMENTATION), attempt 3 PASS; commit 64dafb7
+- T3 — labels in sign-off data and on the app's approval and sign-off screens (packet .harness/tasks/M51n-T3.md)   Mid (ORDINARY_IMPLEMENTATION) attempt 3 FAIL (added one mobile lint error) -> Top attempt 4 PASS; commit 839ef81
+- M51n-AC1: server/src/http/jobsScenarioLabels.test.ts "M51n-AC1: a proposal with every scenario keeps_working is refused, recorded, and proposed again" and "M51n-AC1: the accepted proposal keeps its labels..." (plus invalid-label and schema tests); server/src/jobs/scenarios.test.ts M51n-AC1 unit tests (.harness/evidence/M51n-T1-verifier.log)
+- M51n-AC2: server/src/http/jobsRedGateLabels.test.ts TypeScript and Python "M51n-AC2: ... lock the checks" and "M51n-AC2: ... a keeps_working scenario that fails is sent back with its reason and uses one attempt"; scenarios.test.ts tag rendering test (.harness/evidence/M51n-T2-verifier.log)
+- M51n-AC3: server/src/http/jobsSignOffLabels.test.ts "M51n-AC3: a new and a keeps_working scenario keep their labels in the job record and the sign-off view"; mobile/src/ui/jobsScreen.test.ts four M51n-AC3 tests (approval headings with labels, old-server fallback, count-mismatch fallback, sign-off lines); mobile/src/app-routing/jobsScreens.structure.test.ts M51n-AC3 (source-text check that the screen renders the lines) (.harness/evidence/M51n-T3-verifier.log (Attempt 4))
+- M51n-AC4: cd server && bun test && bun run typecheck exit 0 (1111 pass, 0 fail) on the T3 tree; cd mobile && bun test (982/0) && bun run typecheck exit 0 (.harness/evidence/M51n-T3-verifier.log (Attempt 4))
+
 ### Validation
+
+- `cd server && bun test && bun run typecheck`: exit 0 (1111 pass, 0 fail; tsc clean) at T3 attempt 4 verification on the final tree (.harness/evidence/M51n-T3-verifier.log)
+- `cd mobile && bun test && bun run typecheck`: exit 0 (982 pass, 0 fail; tsc clean) (.harness/evidence/M51n-T3-verifier.log)
 
 ### Review
 
@@ -1174,6 +1185,10 @@ C16 (jobs and projects, D-M36-1); C1 app job screens
 - Planning note: Shape/size check 2026-10-13 (planning after run 5): 4 criteria; real entry point the server API with the scripted fake Ollama.
 - Planning note: Implementation-phase check 2026-10-13: 4 criteria; real entry point the server API with the scripted fake Ollama (AC1, AC2) and app tests (AC3); no named operational-complexity signal (server jobs pipeline + app job screen, 2 subsystems; 3 worker tasks). Archiving: milestones.md 1667 lines, but every settled milestone before M51m is already archived or in archived form (M51j-M51l stubs); M51m is the protected most recent settled; the rest is M51 IN_PROGRESS and TODO stubs, so nothing further is archivable.
 - Plan: T1 proposal labels (schema, checker refusal, labels in API) -> T2 red gate: keeps-working scenarios must pass -> T3 labels in sign-off data and on the app approval and sign-off screens. Decision: a parsed scenario with no label is read as new (the schema sent to Ollama requires the label, so live replies always carry one; keeps pre-M51n records and test fixtures readable); a label other than the two values is refused.
+- Mobile lint (`cd mobile && bun run lint`) already fails at baseline with 39 'Strings must use doublequote' errors in files M51n does not own (e.g. projectsScreen.test.ts, appConfig.test.ts, jobsScreens.structure.test.ts); M51n adds none. Not in M51n's criteria (AC4 names test and typecheck only).
+- Decision for the reviewer: a parsed scenario with no label is read as new (the schema sent to Ollama requires the label); duplicate scenario names in one proposal are now refused. The label reaches the red gate as an @keeps_working tag in the rendered .feature (only above keeps_working scenarios; unlabelled features byte-identical).
+- No test runs a keeps_working Scenario Outline through the real cucumber or behave gate (outline tagging is checked in rendered text only). The Python keeps_working failure text carries only the traceback's last line.
+- The app screens are evidenced by view-model tests and a source-text structure test, not a render test; mobile/src/app/job/[id].tsx is unchanged because it already renders the view-model lines.
 
 ## M51o — Step definitions are tidied, linted and typechecked before they are locked, within four attempts in all
 

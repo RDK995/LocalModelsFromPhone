@@ -23677,7 +23677,7 @@
         "FR80"
       ],
       "traces": "AC51, AC52",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "3a48e8767833d0d4a6f7d04d90b43137126d2690 on m51n-scenario-labels",
@@ -23687,25 +23687,37 @@
           "id": "M51n-AC1",
           "text": "Through the server API with a scripted fake Ollama, a scenario proposal whose scenarios are all labelled *keeps working* is refused by code and proposed again (the refusal and its reason are in the job record), and an accepted proposal's scenarios carry their labels in the job returned by the API.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsScenarioLabels.test.ts \"M51n-AC1: a proposal with every scenario keeps_working is refused, recorded, and proposed again\" and \"M51n-AC1: the accepted proposal keeps its labels...\" (plus invalid-label and schema tests); server/src/jobs/scenarios.test.ts M51n-AC1 unit tests",
+            ".harness/evidence/M51n-T1-verifier.log"
+          ]
         },
         {
           "id": "M51n-AC2",
           "text": "Through the server API with a scripted fake Ollama, at the red gate a job whose *new* scenario fails on a `Then` assertion and whose *keeps working* scenario passes is locked; a job whose *keeps working* scenario fails is sent back to the model with that reason and uses one step-definition attempt.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsRedGateLabels.test.ts TypeScript and Python \"M51n-AC2: ... lock the checks\" and \"M51n-AC2: ... a keeps_working scenario that fails is sent back with its reason and uses one attempt\"; scenarios.test.ts tag rendering test",
+            ".harness/evidence/M51n-T2-verifier.log"
+          ]
         },
         {
           "id": "M51n-AC3",
           "text": "Each approved scenario keeps its label in the job record and in the sign-off data; the app's scenario-approval and sign-off screens show each scenario's label (app tests).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsSignOffLabels.test.ts \"M51n-AC3: a new and a keeps_working scenario keep their labels in the job record and the sign-off view\"; mobile/src/ui/jobsScreen.test.ts four M51n-AC3 tests (approval headings with labels, old-server fallback, count-mismatch fallback, sign-off lines); mobile/src/app-routing/jobsScreens.structure.test.ts M51n-AC3 (source-text check that the screen renders the lines)",
+            ".harness/evidence/M51n-T3-verifier.log (Attempt 4)"
+          ]
         },
         {
           "id": "M51n-AC4",
           "text": "`cd server && bun test && bun run typecheck` exits 0, and the app's test and typecheck commands exit 0.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "cd server && bun test && bun run typecheck exit 0 (1111 pass, 0 fail) on the T3 tree; cd mobile && bun test (982/0) && bun run typecheck exit 0",
+            ".harness/evidence/M51n-T3-verifier.log (Attempt 4)"
+          ]
         }
       ],
       "tasks": [
@@ -23753,13 +23765,60 @@
             }
           ],
           "status": "DONE",
-          "commit": null
+          "commit": "64dafb71b4c16678f0d6f2ad60c26c159c919c8c"
+        },
+        {
+          "id": "M51n-T3",
+          "title": "scenario labels in the sign-off data, and on the phone's scenario-approval and sign-off screens",
+          "packet": ".harness/tasks/M51n-T3.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "small server view change plus app view-model and screen change across two packages, with app and server tests"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "FAIL",
+              "evidence": ".harness/evidence/M51n-T3-verifier.log",
+              "note": "All tests passed (focused 10/0, mobile 982/0, mobile tc 0, server full 1111/0, tc 0) but the task added one mobile lint error (jobsScreens.structure.test.ts:94 single quotes; lint 40 vs baseline 39). Worker also edited shared/api.ts (the app's types live there, not client.ts): packet amended to allow it (types only) after this attempt."
+            },
+            {
+              "attempt": 4,
+              "tier": "Top",
+              "model": "opus",
+              "result": "PASS",
+              "evidence": ".harness/evidence/M51n-T3-verifier.log",
+              "note": "Escalated by the ladder. Fixed the quote, kept attempt 3's work. Verifier (Attempt 4 section): focused 10/0 exit 0, mobile 982/0 exit 0, mobile tc 0, mobile lint 39 = baseline 64dafb7 with no error on a changed line, server full 1111/0 exit 0, tc 0; files within amended allowed list; shared/api.ts types only; tests weakened NO."
+            }
+          ],
+          "status": "DONE",
+          "commit": "839ef813c44151e402bbd55f4a123ed2dd89fd81"
         }
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
-      "follow_ups": [],
+      "validation": [
+        {
+          "command": "cd server && bun test && bun run typecheck",
+          "result": "exit 0 (1111 pass, 0 fail; tsc clean) at T3 attempt 4 verification on the final tree",
+          "artifact": ".harness/evidence/M51n-T3-verifier.log"
+        },
+        {
+          "command": "cd mobile && bun test && bun run typecheck",
+          "result": "exit 0 (982 pass, 0 fail; tsc clean)",
+          "artifact": ".harness/evidence/M51n-T3-verifier.log"
+        }
+      ],
+      "follow_ups": [
+        "Mobile lint (`cd mobile && bun run lint`) already fails at baseline with 39 'Strings must use doublequote' errors in files M51n does not own (e.g. projectsScreen.test.ts, appConfig.test.ts, jobsScreens.structure.test.ts); M51n adds none. Not in M51n's criteria (AC4 names test and typecheck only).",
+        "Decision for the reviewer: a parsed scenario with no label is read as new (the schema sent to Ollama requires the label); duplicate scenario names in one proposal are now refused. The label reaches the red gate as an @keeps_working tag in the rendered .feature (only above keeps_working scenarios; unlabelled features byte-identical).",
+        "No test runs a keeps_working Scenario Outline through the real cucumber or behave gate (outline tagging is checked in rendered text only). The Python keeps_working failure text carries only the traceback's last line.",
+        "The app screens are evidenced by view-model tests and a source-text structure test, not a render test; mobile/src/app/job/[id].tsx is unchanged because it already renders the view-model lines."
+      ],
       "complexity_signals": [],
       "ordering_decision": "Ordering: inserted before M51's sixth run by the owner's decision of 2026-10-13 after run 5 (\"Review the checks, tidy them and switch to the coder model, after run 5\", Decisions in .harness/requirements.md; FR78-FR81, AC51, AC52). Not a split of M51. Order is the order a job meets them: M51n labels (FR80) -> M51o lint/typecheck and the shared 4-attempt budget (FR79) -> M51p scenario review (FR78 A) -> M51q step-definition review (FR78 B) -> M51r coder model, thinking off (FR81) -> M51s live proof of AC51 on the Mac -> M51 resumes for run 6 (AC52). Nothing on the Mac (job-model file, server restart, live model time) changes without a fresh owner OK.",
       "plan": "T1 proposal labels (schema, checker refusal, labels in API) -> T2 red gate: keeps-working scenarios must pass -> T3 labels in sign-off data and on the app approval and sign-off screens. Decision: a parsed scenario with no label is read as new (the schema sent to Ollama requires the label, so live replies always carry one; keeps pre-M51n records and test fixtures readable); a label other than the two values is refused.",
