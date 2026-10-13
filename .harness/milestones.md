@@ -1089,6 +1089,9 @@ e3e18f237a29c964832bdf1a458c78853c74dda8 on m51h-thinking-room-and-cutoff-report
 
 ### Evidence
 
+- T0 (Cheap, attempt 1, PASS; orchestrator diff vs HEAD lines 996-1057: identical): M51f detail archived to `.harness/archive/M51f.md`; stub keeps heading, Status, Outcome, Owns line, Detail pointer; milestones.md 1424 -> 1374. Commit a675f92.
+- T1 (Mid, attempt 3; packet `.harness/tasks/M51h-T1.md`): worker returned PASS (claims focused 34 pass; full `cd server && bun test && bun run typecheck` exit 0, 1054 pass; files jobModel.ts, jobs.ts, jobStore.ts, ollama/client.ts, new http/jobsCutOff.test.ts; worker log `.harness/evidence/M51h-T1-worker.log`). NOT YET ACCEPTED: changes are uncommitted in the working tree; a verifier was dispatched (log target `.harness/evidence/M51h-T1-verifier.log`) and had not reported when this phase handed off. Continuation: dispatch a fresh verifier for T1 (packet path, this return, diff = working tree over a675f92 plus untracked jobsCutOff.test.ts); on a confirmed PASS commit those five paths + .harness as "M51h T1: ...", then record validation and set REVIEW.
+
 ### Validation
 
 ### Review
