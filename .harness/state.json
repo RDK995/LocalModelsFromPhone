@@ -23132,7 +23132,13 @@
       ],
       "findings": [],
       "validation": [],
-      "follow_ups": [],
+      "follow_ups": [
+        {
+          "source": "review cycle 1 F1(d)",
+          "owner_decision": true,
+          "text": "Trial model qwen3-coder-next:latest lacks thinking capability while the pipeline sends think:true on plan, task-split and attempt-3+ worker calls (server/src/jobs/jobs.ts); a fair stronger-model rerun needs (A) a thinking-capable model or (B) thinking off for those calls when unsupported. Owner's call; not decided here."
+        }
+      ],
       "complexity_signals": [
         "IMPLEMENTATION_PLUS_LIVE_PROOF"
       ],
