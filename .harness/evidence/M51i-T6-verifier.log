@@ -1,0 +1,29 @@
+== verifier M51i-T6 at commit b66b77a5b136bc30da23ed5a7fc43977a5537b7c (uncommitted working tree on top) ==
+== Command 1: cat .harness/evidence/M51i/readiness-after.exit; cmp ~/.phone-models/job-model.json .harness/evidence/M51i/job-model.before.json && echo SAME
+0
+SAME
+exit=0
+== Command 2: env -u M51_JOB_MODEL bash server/scripts/m51-readiness.sh (scratch output)
+OK launchd: state=running pid=5042
+OK process-start: Tue 13 Oct 12:28:19 2026 (epoch 1791890899)
+OK commit: HEAD b66b77a5b136bc30da23ed5a7fc43977a5537b7c descends from 5f73b8d
+OK started-after-head: process start 1791890899 > HEAD commit time 1791882553
+OK server-reply: GET /v1/state -> 200
+OK job-model-config: /Users/ryankenny/.phone-models/job-model.json: model=qwen3.6:35b-a3b num_ctx=32768
+OK ollama-version: 0.32.14
+OK model-installed: qwen3.6:35b-a3b in /api/tags
+failures: 0
+exit=0
+== Command 3: ps -o pid,lstart,etime,command -p 5042
+  PID STARTED                      ELAPSED COMMAND
+ 5042 Tue 13 Oct 12:28:19 2026       00:41 /opt/homebrew/bin/bun src/index.ts
+== Command 4: saved readiness-after.log
+OK launchd: state=running pid=5042
+OK process-start: Tue 13 Oct 12:28:19 2026 (epoch 1791890899)
+OK commit: HEAD b66b77a5b136bc30da23ed5a7fc43977a5537b7c descends from 5f73b8d
+OK started-after-head: process start 1791890899 > HEAD commit time 1791882553
+OK server-reply: GET /v1/state -> 200
+OK job-model-config: /Users/ryankenny/.phone-models/job-model.json: model=qwen3.6:35b-a3b num_ctx=32768
+OK ollama-version: 0.32.14
+OK model-installed: qwen3.6:35b-a3b in /api/tags
+failures: 0
