@@ -1,0 +1,11 @@
+M51n-T3 worker attempt 4 (Top) — commit 64dafb71b4c16678f0d6f2ad60c26c159c919c8c + uncommitted working tree, 2026-10-13T22:17:27Z
+Change this attempt: mobile/src/app-routing/jobsScreens.structure.test.ts:94 'testID="job-approve"' -> "testID=\"job-approve\"" (lint quotes rule); attempt 3 work reviewed and kept.
+
+cd server && bun test src/http/jobsSignOffLabels.test.ts src/http/jobsSignOffView.test.ts src/http/jobsSignOff.test.ts src/http/jobsSignOffApprove.test.ts -> exit 0; 10 pass, 0 fail, 96 expect() calls, 4 files
+cd server && bun run typecheck -> exit 0
+cd mobile && bun test -> exit 0; 982 pass, 0 fail, 15166 expect() calls, 63 files
+cd mobile && bun run typecheck -> exit 0
+cd mobile && bun run lint -> exit 1; 39 errors (= baseline 64dafb7 count of 39; attempt 3 had 40)
+cd mobile && npx eslint src/app-routing/jobsScreens.structure.test.ts src/ui/jobsScreen.ts src/ui/jobsScreen.test.ts -> exit 1; 8 errors, all in jobsScreens.structure.test.ts at lines 27,106,113,139,140,145,146 (pre-existing; baseline HEAD version of that file also has 8); none on added lines 93-99; jobsScreen.ts and jobsScreen.test.ts: 0 errors
+cd server && bun test (full) -> exit 0; 1111 pass, 0 fail, 9496 expect() calls, 99 files [593.54s]
+cd server && bun run typecheck -> exit 0

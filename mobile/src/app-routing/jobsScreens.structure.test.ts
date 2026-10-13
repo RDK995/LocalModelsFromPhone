@@ -90,6 +90,13 @@ describe("job/[id].tsx M50 actions", () => {
     expect(alertAt).toBeGreaterThan(-1);
     expect(s.slice(alertAt, call).includes("throwAwayPrompt(")).toBe(true);
   });
+  it("M51n-AC3: renders each scenario's label text on the approval and sign-off sections", () => {
+    const approval = s.slice(s.indexOf("Check these scenarios"), s.indexOf("testID=\"job-approve\""));
+    expect(approval.includes("proposal.lines.map")).toBe(true);
+    expect(approval.includes("{line.text}")).toBe(true);
+    const signOff = s.slice(s.indexOf("Ready for sign-off"), s.indexOf("signOffModel.checks"));
+    expect(signOff.includes("{s.line}")).toBe(true);
+  });
   it("asks again with confirm when the server says a reply is being written", () => {
     expect(s.includes("needsConfirm")).toBe(true);
   });

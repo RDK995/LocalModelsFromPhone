@@ -156,7 +156,7 @@ describe("sign-off view", () => {
     expect(view.branch).toBe(`ken-code/${id}`);
     expect(view.base_commit).toBe(job.worktree.base_commit);
     expect(view.head_commit).toBe(gitOut(repo, "rev-parse", view.branch));
-    expect(view.scenarios).toEqual([{ name: "Shout at Ann", result: "passed" }]);
+    expect(view.scenarios).toEqual([{ name: "Shout at Ann", label: "new", result: "passed" }]);
     expect(view.checks.map((c: any) => [c.check, c.task, c.command, c.exit_status])).toEqual(
       job.checks.map((c: any) => [c.check, c.task, c.command, c.exit_status])
     );

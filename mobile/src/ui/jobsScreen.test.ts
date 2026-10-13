@@ -233,6 +233,68 @@ describe("scenario approval", () => {
     expect(pendingProposal(job({ proposals: [proposal(1, null)] }))).toBeNull();
   });
 
+  const labelled = (
+    scenarios: Array<{ name: string; label?: "new" | "keeps_working"; given: number; when: number; then: number }>,
+    steps: Array<{ keyword: string; text: string; new: boolean }>
+  ) =>
+    job({
+      state: "waiting_for_you", waiting_for: "approval",
+      proposals: [{
+        ...proposal(1, null),
+        plain_text: { text: "t", steps },
+        proposal: {
+          scenarios: scenarios.map((sc) => ({
+            name: sc.name, ...(sc.label ? { label: sc.label } : {}),
+            given: Array(sc.given).fill({}), when: Array(sc.when).fill({}), then: Array(sc.then).fill({}),
+          })),
+        },
+      }],
+    });
+  const twoSteps = [{ keyword: "Given", text: "a page", new: false }, { keyword: "Then", text: "a footer", new: true }];
+
+  it("M51n-AC3: each scenario shows a heading with new / keeps working and its steps beneath it", () => {
+    const steps = [...twoSteps, { keyword: "Given", text: "a header", new: false }, { keyword: "Then", text: "a title", new: false }];
+    const j = labelled(
+      [{ name: "Footer shows", label: "new", given: 1, when: 0, then: 1 }, { name: "Header stays", label: "keeps_working", given: 1, when: 0, then: 1 }],
+      steps
+    );
+    const texts = pendingProposal(j)!.lines.map((l) => l.text);
+    expect(texts).toEqual([
+      "Scenario: Footer shows \u2014 new", "Given a page", "Then a footer",
+      "Scenario: Header stays \u2014 keeps working", "Given a header", "Then a title",
+    ]);
+    expect(texts.join("\n")).not.toContain("keeps_working");
+  });
+
+  it("M51n-AC3: a proposal from an older server with no labels shows new", () => {
+    const j = labelled([{ name: "Footer shows", given: 1, when: 0, then: 1 }], twoSteps);
+    expect(pendingProposal(j)!.lines[0]!.text).toBe("Scenario: Footer shows \u2014 new");
+  });
+
+  it("M51n-AC3: counts that do not add up fall back to the headings then the flat steps", () => {
+    const j = labelled(
+      [{ name: "Footer shows", label: "new", given: 1, when: 0, then: 1 }, { name: "Header stays", label: "keeps_working", given: 3, when: 0, then: 3 }],
+      twoSteps
+    );
+    expect(pendingProposal(j)!.lines.map((l) => l.text)).toEqual([
+      "Scenario: Footer shows \u2014 new", "Scenario: Header stays \u2014 keeps working", "Given a page", "Then a footer",
+    ]);
+  });
+
+  it("M51n-AC3: the sign-off model's scenario lines include the label in plain words", () => {
+    const m = toSignOffView({
+      branch: "b", base_commit: "a", head_commit: "b", checks: [], files: [],
+      scenarios: [
+        { name: "Footer shows", label: "new", result: "passed" },
+        { name: "Header stays", label: "keeps_working", result: "failed" },
+        { name: "Old record", result: "passed" },
+      ],
+    });
+    expect(m.scenarios.map((s) => s.line)).toEqual([
+      "Footer shows (new) \u2014 passed", "Header stays (keeps working) \u2014 failed", "Old record (new) \u2014 passed",
+    ]);
+  });
+
   it("approve and reject call the client; reject needs a note", async () => {
     const calls: unknown[][] = [];
     const client = {

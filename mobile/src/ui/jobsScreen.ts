@@ -193,19 +193,39 @@ export interface PendingProposal {
   lines: Array<{ text: string; isNew: boolean; label: string }>;
 }
 
+/** FR66: the owner sees "new" / "keeps working", never the raw wire value; a missing label (older server) is "new". */
+export function scenarioLabelText(label: "new" | "keeps_working" | undefined): string {
+  return label === "keeps_working" ? "keeps working" : "new";
+}
+
 export function pendingProposal(job: JobView): PendingProposal | null {
   if (job.waiting_for !== "approval") return null;
   const open = job.proposals.filter((p) => p.decision === null);
   const p = open[open.length - 1];
   if (!p) return null;
-  return {
-    n: p.n,
-    lines: p.plain_text.steps.map((s) => ({
-      text: `${s.keyword} ${s.text}`,
-      isNew: s.new,
-      label: s.new ? "new" : "",
-    })),
-  };
+  const steps = p.plain_text.steps.map((s) => ({
+    text: `${s.keyword} ${s.text}`,
+    isNew: s.new,
+    label: s.new ? "new" : "",
+  }));
+  const scenarios = p.proposal?.scenarios ?? [];
+  const heading = (sc: (typeof scenarios)[number]) => ({
+    text: `Scenario: ${sc.name} \u2014 ${scenarioLabelText(sc.label)}`,
+    isNew: false,
+    label: "",
+  });
+  const counts = scenarios.map((sc) => (sc.given?.length ?? 0) + (sc.when?.length ?? 0) + (sc.then?.length ?? 0));
+  if (scenarios.length > 0 && counts.reduce((a, b) => a + b, 0) === steps.length) {
+    const lines: PendingProposal["lines"] = [];
+    let at = 0;
+    scenarios.forEach((sc, i) => {
+      lines.push(heading(sc), ...steps.slice(at, at + counts[i]!));
+      at += counts[i]!;
+    });
+    return { n: p.n, lines };
+  }
+  // unexpected shape: the scenario headings, then today's flat step list
+  return { n: p.n, lines: [...scenarios.map(heading), ...steps] };
 }
 
 export function approve(client: Pick<APIClient, "approveJob">, jobId: string): Promise<Result<{ job: JobView }>> {
@@ -384,7 +404,7 @@ export function toSignOffView(view: SignOffView): SignOffModel {
     scenarios: view.scenarios.map((s) => ({
       name: s.name,
       passed: s.result === "passed",
-      line: `${s.name}: ${s.result}`,
+      line: `${s.name} (${scenarioLabelText(s.label)}) \u2014 ${s.result}`,
     })),
     checks: view.checks.map((c) => ({
       command: c.command,

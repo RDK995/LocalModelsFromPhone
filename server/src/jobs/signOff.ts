@@ -53,7 +53,7 @@ export function signOffView(job: Job) {
     branch: signOff.branch,
     base_commit: signOff.base_commit,
     head_commit: signOff.head_commit,
-    scenarios: (job.approved_scenarios?.proposal.scenarios ?? []).map((s) => ({ name: s.name, result })),
+    scenarios: (job.approved_scenarios?.proposal.scenarios ?? []).map((s) => ({ name: s.name, label: s.label ?? "new", result })),
     checks: job.checks,
     files: signOff.files,
   };

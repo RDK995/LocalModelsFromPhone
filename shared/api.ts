@@ -207,6 +207,8 @@ export interface JobProposalView {
   at: string;
   feature: string;
   plain_text: { text: string; steps: JobPlainStep[] };
+  /** FR66: the proposed scenarios; `label` is absent on a record from before labels (read as "new"). */
+  proposal?: { scenarios: Array<{ name: string; label?: "new" | "keeps_working"; given: unknown[]; when: unknown[]; then: unknown[] }> };
   decision: { kind: "approved" | "rejected"; at: string; note?: string } | null;
 }
 
@@ -258,7 +260,7 @@ export interface SignOffView {
   branch: string;
   base_commit: string;
   head_commit: string;
-  scenarios: Array<{ name: string; result: "passed" | "failed" }>;
+  scenarios: Array<{ name: string; label?: "new" | "keeps_working"; result: "passed" | "failed" }>;
   checks: JobCheckView[];
   files: Array<{ path: string; added: number; removed: number; sha256: string; diff: string }>;
 }
