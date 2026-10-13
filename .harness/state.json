@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M51j",
+  "current_milestone": "M51k",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -23246,16 +23246,19 @@
       "architecture": "C16 (jobs and projects, D-M36-1)",
       "requirements": [],
       "traces": "AC46, AC47, AC49",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "f6a1ba117224ca3a0f6de685a891105bbf35cf63 on m51j-proposal-rules",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M51j.md",
+        "result": "RECORDED - 4/4 files attributed; components C16 (C4, C7 context); 2 edges; 1 claim mismatch (C16 claimed and observed but has no \"### C16\" entry under Components in architecture.md; defined only in D-M36-1)"
+      },
       "criteria": [
         {
           "id": "M51j-AC1",
           "text": "Through the server API with a scripted fake Ollama, the scenario proposal request the fake Ollama receives lists each library step phrase with the number of values it takes, and a phrase with no {placeholders} (the Python kit's \"I greet them\") is shown as taking no values (args an empty list).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/jobsProposalRules.test.ts \"M51j-AC1: each library phrase is listed with its value count; a phrase with no placeholders takes no values\" (asserts the request the fake Ollama received contains '- \"I greet them\" - takes no values (args: [])' and a count line per phrase); scenarios.test.ts \"placeholderCount (M51j)\"; verifier exit 0 — .harness/evidence/M51j-T1-verifier.log"
           ]
@@ -23263,7 +23266,7 @@
         {
           "id": "M51j-AC2",
           "text": "The proposal request's instructions say the proposal must include at least one new step (new_step) that checks the behaviour the job asks for, and no longer say to give a new_step only when no library phrase fits; a proposal with no new step is still rejected with NO_NEW_STEP_REASON and a library phrase given values is still rejected; `cd server && bun test && bun run typecheck` exits 0.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "jobsProposalRules.test.ts \"M51j-AC2: the instructions require at least one new step ...\" (contains 'MUST include at least one new step (new_step) that checks the behaviour the job asks for', not 'only when none fits'), \"...no new step is still rejected with NO_NEW_STEP_REASON\", \"...values given to a no-placeholder phrase are still rejected\"; cd server && bun test 1060 pass 0 fail exit 0, bun run typecheck exit 0 — .harness/evidence/M51j-T1-verifier.log"
           ]
@@ -23294,7 +23297,28 @@
           "commit": "6033ce699016c998521b7834ff24586abff40707"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "IMPLEMENTATION_DIFF_HIGHEST_MID_TASK_SONNET",
+          "diff_range": "f6a1ba117224ca3a0f6de685a891105bbf35cf63..d605a1f",
+          "scope": "whole milestone (cycle 1); every criterion graded",
+          "artifact": null,
+          "review_log": ".harness/evidence/M51j-review.log",
+          "per_criterion": {
+            "M51j-AC1": "PASS",
+            "M51j-AC2": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 0
+          }
+        }
+      ],
       "findings": [],
       "validation": [
         {

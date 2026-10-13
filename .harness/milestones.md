@@ -1140,7 +1140,7 @@ PASS - tier Mid (sonnet), reason CORRECTION_DIFF_HIGHEST_MID_TASK_SONNET (only c
 
 ## M51j — A scenario proposal is asked for with the rules its checker enforces: how many values each library step takes, and that one new step is required
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1153,6 +1153,8 @@ Owns: none owned. Traces to: AC46, AC47, AC49.
 C16 (jobs and projects, D-M36-1)
 
 ### As-Built
+
+`.harness/as-built/M51j.md` — RECORDED: 4/4 files attributed; components C16 (C4, C7 context); 2 edges; 1 claim mismatch (C16 claimed and observed but has no "### C16" entry under Components in architecture.md; defined only in D-M36-1).
 
 ### Acceptance Criteria
 
@@ -1175,8 +1177,11 @@ M51j-T1 — proposal request states the rules   Mid (ORDINARY_IMPLEMENTATION), a
 ### Validation
 
 - `cd server && bun test && bun run typecheck` — exit 0 (1060 pass, 0 fail; tsc clean), verifier run on the T1 tree — `.harness/evidence/M51j-T1-verifier.log`. Reviewer to re-run.
+- Reviewer re-run (cycle 1): `cd server && bun test` 1060 pass, 0 fail; `bun run typecheck` clean — `.harness/evidence/M51j-review.log`.
 
 ### Review
+
+- Cycle 1: PASS — tier Mid, model sonnet (reason IMPLEMENTATION_DIFF_HIGHEST_MID_TASK_SONNET: the one task, T1, was Mid-routed); diff f6a1ba117224ca3a0f6de685a891105bbf35cf63..d605a1f, whole milestone; per-criterion M51j-AC1 PASS, M51j-AC2 PASS; findings 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; no report written (PASS); log `.harness/evidence/M51j-review.log`.
 
 ### Review Cycles
 
