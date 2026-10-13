@@ -1075,47 +1075,7 @@ Fault from .harness/evidence/M51i/diagnosis.md Section 4 "Allow-list vs accepted
 
 Owns: none owned. Traces to: AC46, AC47, AC49.
 
-### Architecture
-
-C16 (jobs and projects, D-M36-1)
-
-### As-Built
-
-.harness/as-built/M51l.md — RECORDED: 8/8 files attributed; component C16 (C4, C7 context); 2 edges; 0 claim mismatches.
-
-### Acceptance Criteria
-
-- [x] **M51l-AC1**: Through the server API with a scripted fake Ollama, a Python job's plan reply with a task whose unit_test_command is "python -m pytest tests/test_greet.py -q" is rejected with a reason naming that command as not allowed, the retry request carries the reason, and a following plan using "uv run pytest tests/test_greet.py -q" is accepted; a task-split plan with a refused unit_test_command is rejected the same way.
-- [x] **M51l-AC2**: The plan request the fake Ollama receives names the unit test commands allowed for the project's language; `cd server && bun test && bun run typecheck` exits 0.
-
-### Baseline
-
-e8e9517de0190ed3666f56e03c5b80c4f016fdd5 on m51l-plan-unit-command-allowed
-
-### Evidence
-
-- T1 — plan/split unit_test_command checked against the allow-list; plan requests name allowed unit test commands. Mid attempt 3 FAIL (full suite 1078/1: jobsAllowList.test.ts M44a-AC1 runtime-refusal test now stops at planning; that file was outside the packet's allowed list — a packet scope gap) → Top attempt 4 (Escalated: tier), PASS. Commit 04e22e9. Verifier: `.harness/evidence/M51l-T1-verifier.log`.
-- M51l-AC1: server/src/http/jobsPlanAllowList.test.ts "M51l-AC1: a Python plan with 'python -m pytest' is rejected naming it, the retry carries the reason, and 'uv run pytest' is accepted"; server/src/http/jobsLadder.test.ts "M51l-AC1: a split whose unit_test_command the allow-list refuses is rejected naming the command, and the retry carries the reason".
-- M51l-AC2: server/src/http/jobsPlanAllowList.test.ts "M51l-AC2: the plan request names the allowed unit test commands of a Python project" and "... of a TypeScript project"; full suite below.
-
-### Validation
-
-- `cd server && bun test && bun run typecheck` — exit 0 (1079 pass, 0 fail; tsc clean), verifier run on the T1 tree — `.harness/evidence/M51l-T1-verifier.log`. Reviewer to re-run.
-
-### Review
-
-- Cycle 1: PASS — tier Top (opus), reason: implementation diff contains a Top-routed task (T1 attempt 4); diff e8e9517..9d0ceb6, whole milestone. M51l-AC1 PASS, M51l-AC2 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran `cd server && bun test && bun run typecheck`: 1079 pass, 0 fail, tsc exit 0 — `.harness/evidence/M51l-review.log`. No report written (PASS).
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Ordering: Inserted before M51's fifth run by the owner's decision of 2026-10-13 ("Fix our mistakes (Recommended)", M51 Evidence); not a split of M51. M51 stays IN_PROGRESS and resumes after M51j-M51m are DONE, only with a fresh owner OK for one com.harness.server restart and a fifth six-job run on qwen3.6:35b-a3b. Jobs from earlier runs stay on the server untouched.
-- Planning note: Shape/size check 2026-10-13 (planning phase after the owner's decision): 2 criteria; real entry point the server API with the scripted fake Ollama; no named operational-complexity signal.
-- Planning note: Implementation-phase size/shape check 2026-10-13: 2 criteria; AC1/AC2 through the server API with the scripted fake Ollama; no named operational-complexity signal; one task, T1 (Mid).
-- Test change for the reviewer: server/src/http/jobsAllowList.test.ts M44a-AC1 test rewritten (authorised in the T1 packet) because an off-list planner unit_test_command is now refused at planning and can no longer reach the runtime check through the API; the runtime exit-126 refusal stays covered by server/src/jobs/taskChecks.test.ts:84 (unchanged).
+Detail: `.harness/archive/M51l.md`
 
 ## M51m — Every job that ends stuck says why in its record
 
@@ -1385,6 +1345,7 @@ Close M51 short of DONE on the owner's word, recording that the chosen local job
 - Owner decision after the M51i trial (2026-10-13, asked by the implement skill session). Question (verbatim): "We ran the six practice coding jobs again with the biggest coding AI your Mac can hold. It also got 0 out of 5. The trial still taught us something. Both AIs tripped over the same walls, in the same places, with the same error messages. That points at our job system, not the AI. We found a few concrete mistakes of ours. The worked example we show the AI includes a line that our own checker then rejects, and both AIs copied it. The system also accepted a plan whose test command it then refused to run. On top of that, the stronger AI never got a fair go at planning: our system asks it to 'think' at that step, and this AI can't, so it was refused straight away. What next? Whatever you pick, each Mac restart and each test run still needs your OK first." Options offered: "Fix our mistakes (Recommended)" - "Build fixes for the concrete faults the trial found, then do a fifth run of the six jobs on the current AI. Probably about a day of building. Four rounds of fixes haven't got a job through yet, but these faults are new and clearly ours."; "Give the strong AI a fair go" - "Change the system so it doesn't ask for 'thinking' from an AI that can't, then repeat the trial with the stronger AI. Small change. It tests the AI, not our mistakes, so it may fail at the same walls again."; "Both, fixes first" - "Fix our mistakes and the thinking problem, then run with the current AI, and the stronger one too if that still fails. Most building and the most Mac time, but answers both questions."; "Accept and move on" - "Write down that coding jobs on the Mac don't work yet, with the reasons we found, and go on to the phone test. No more Mac time. The six-job test stays failed on the record." Answer (verbatim): "Fix our mistakes (Recommended)". Covers: planning and building fixes for the concrete pipeline faults the M51i diagnosis identified (.harness/evidence/M51i/diagnosis.md Section 4 and M51i Follow-ups "Pipeline leads"), then a fifth six-job run on the current job model qwen3.6:35b-a3b. Does NOT cover: the think-capability change for non-thinking models, a job-model change, a stronger-model re-trial, any com.harness.server restart or the fifth run itself (each needs a fresh owner OK once the fixes are DONE), or throwing away/changing jobs on the server. Planned as M51j-M51m, ordered before M51; M51 stays IN_PROGRESS.
 - Owner consent for the M51 fifth run (2026-10-13, obtained by the implement skill session after M51j-M51m were DONE, HEAD 9a5554f on m51m-stuck-says-why). Question (verbatim): "We've built the four fixes you picked after the trial: clearer instructions for the AI, no failing a job over a harmless unused line, sending back plans whose test command we won't run, and every stuck job now recording why it got stuck. Next is the fifth try of the six practice jobs on the Mac's current AI. That means restarting the Mac's job server once (any phone chat in progress gets cut off) and then letting the six jobs run, which took about an hour and a quarter last time. The old stuck jobs on the Mac stay as they are. Can I go ahead?" Options offered: "Yes, restart and run (Recommended)" - "One restart of the Mac's job server, then one run of the six jobs. About 1-1.5 hours of Mac time. If it fails I'll report back to you rather than try again."; "Not now" - "Nothing runs. The test stays paused until you say go."; "Accept and move on" - "No more Mac time. Write down that the six-job test failed, with the reasons we found, and move on to the phone test." Answer (verbatim): "Yes, restart and run (Recommended)". Covers: exactly ONE com.harness.server restart onto the current code (at or after 9a5554f) and exactly ONE driver run of the six jobs into a new out-dir (`.harness/evidence/M51/run5/`), plus read-only readiness and branch checks. Does NOT cover: a second restart or run, throwing away or changing any existing job on the server, a job-model change, or any fix. If the run fails AC3, record it and escalate (BLOCKED) - do not repeat.
 - Fifth-run phase 2026-10-13 (branch m51m-stuck-says-why, descends from the Baseline branch and from 9a5554f; one branch continued as in run 4). Plan, in order: T25 archive M51l (before the restart), T26 the ONE restart + readiness (`.harness/tasks/M51-T26.md`), T27 the ONE driver run into `run5/` (`.harness/tasks/M51-T27.md`; started once in the background, continuations only check and never restart it), T28 branch checks over `run5/results.json` (AC4) and, only if a job ends ready_for_sign_off, a read-only check re-run addition for AC3.
+- T25 (Cheap, attempt 1, PASS, verified; `.harness/evidence/M51-T25-verifier.log`): M51l detail archived to `.harness/archive/M51l.md`, identical to `git show 4f2810d:.harness/milestones.md` lines 1068-1119 (cmp exit 0); milestones.md 1459 -> 1419 (stub keeps heading, Status, Outcome, Owns, Detail as M51k's).
 
 ### Validation
 
