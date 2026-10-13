@@ -1114,7 +1114,7 @@ Cycle 1: PASS - implementation diff f59f3a8..d6ea4c6 (production f59f3a8..ae819f
 
 ## M51h — A worker turn that thinks has room to finish, and a reply cut off at the length limit is reported as cut off
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1134,6 +1134,8 @@ C16 (jobs and projects, D-M36-1)
 - [ ] **M51h-AC2**: When a worker reply stops at its output cap (Ollama `done_reason` "length", or `eval_count` equal to the cap) with no usable action, the model is told its reply was cut off at the length limit and to answer with one JSON action - not "Your reply was not JSON" - and the job's events and `model_calls[]` record the turn as cut off; `cd server && bun test && bun run typecheck` exits 0.
 
 ### Baseline
+
+e3e18f237a29c964832bdf1a458c78853c74dda8 on m51h-thinking-room-and-cutoff-reported
 
 ### Evidence
 

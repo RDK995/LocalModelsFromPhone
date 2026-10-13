@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M51g",
+  "current_milestone": "M51h",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -22835,10 +22835,10 @@
       "architecture": "C16 (jobs and projects, D-M36-1)",
       "requirements": [],
       "traces": "AC46, AC47, AC49",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "e3e18f237a29c964832bdf1a458c78853c74dda8 on m51h-thinking-room-and-cutoff-reported",
       "as_built": null,
       "criteria": [
         {
