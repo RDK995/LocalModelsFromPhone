@@ -22954,7 +22954,7 @@
       "requirements": [],
       "traces": "AC49 (diagnostic for it; does not evidence it)",
       "status": "REVIEW",
-      "review_cycles": 0,
+      "review_cycles": 1,
       "review_override": null,
       "baseline": "a2af29818adce3b1f8394f925a826a64b27228b0 on m51i-stronger-model-trial",
       "as_built": null,
@@ -23098,6 +23098,31 @@
           },
           "attempts": [],
           "status": "TODO"
+        },
+        {
+          "id": "M51i-C1",
+          "title": "diagnosis corrected per review cycle 1 (F1 think-capability cause, narrowed verdict; F2 summary)",
+          "packet": ".harness/tasks/M51i-C1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "prose rewrite of one evidence file; no command settles soundness"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "evidence": ".harness/evidence/M51i-C1-verifier.log"
+            }
+          ],
+          "commit": "599f833",
+          "answers": [
+            "F1",
+            "F2"
+          ]
         }
       ],
       "reviews": [
@@ -23125,9 +23150,22 @@
           },
           "pre_correction": "fd556003b48a995154439b7761a27e5598b9ca58",
           "correction_diff": "fd556003b48a995154439b7761a27e5598b9ca58..HEAD",
-          "correction_files": null,
-          "files_outside_findings": null,
-          "constraints": "record only: no driver run, no server restart, no job-model change"
+          "correction_files": [
+            ".harness/evidence/M51i-C1-verifier.log",
+            ".harness/evidence/M51i-review.log",
+            ".harness/evidence/M51i/diagnosis.md",
+            ".harness/evidence/M51i/ollama-show.txt",
+            ".harness/milestones.md",
+            ".harness/reviews/M51i-cycle1.md",
+            ".harness/state.json",
+            ".harness/tasks/M51i-C1.md"
+          ],
+          "files_outside_findings": "none; all under .harness/; diagnosis.md (+ read-only evidence ollama-show.txt) answers F1/F2; the rest is review report, review log, packet, verifier log and milestone record",
+          "constraints": "record only: no driver run, no server restart, no job-model change",
+          "tasks": [
+            "M51i-C1"
+          ],
+          "status": "COMPLETE"
         }
       ],
       "findings": [],
