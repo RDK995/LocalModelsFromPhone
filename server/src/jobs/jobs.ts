@@ -8,7 +8,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "fs";
 import { dirname, join } from "path";
 import type { OllamaChatClient } from "../generations/manager";
 import type { OllamaChatRequest, OllamaChatResponse } from "../ollama/client";
-import { JOB_MODEL, JOB_NUM_CTX, JOB_NUM_PREDICT, MAX_JOB_MS, MAX_TASK_ATTEMPTS, MAX_TASK_TURNS, MAX_TASK_WALL_MS, logJobCall, replyRecord, type JobCallLog, type ReplySink } from "./jobModel";
+import { JOB_MODEL, JOB_NUM_CTX, JOB_NUM_PREDICT, JOB_THINK_NUM_PREDICT, MAX_JOB_MS, MAX_TASK_ATTEMPTS, MAX_TASK_TURNS, MAX_TASK_WALL_MS, logJobCall, replyRecord, type JobCallLog, type ReplySink } from "./jobModel";
 import { QUESTIONS_SCHEMA, validateQuestions, type Question } from "./jobQuestions";
 import { OllamaVersionGate, type StartVerdict } from "./jsonValidity";
 import { DEFAULT_WORKTREES_DIR, JobStore, type Job, type JobAnswer, type PackageRequest, type TaskQuestion } from "./jobStore";
@@ -1508,7 +1508,7 @@ export class JobService {
         model: this.jobModelName,
         messages: [...messages],
         format: WORKER_ACTION_SCHEMA,
-        options: { num_ctx: this.jobNumCtx, num_predict: JOB_NUM_PREDICT },
+        options: { num_ctx: this.jobNumCtx, num_predict: attempt.think ? JOB_THINK_NUM_PREDICT : JOB_NUM_PREDICT },
         think: attempt.think,
         keep_alive: -1,
       };
@@ -1522,6 +1522,7 @@ export class JobService {
       let action: string | null = null;
       let isError = false;
       let callMs: number | undefined;
+      let cutOff = false;
       const sink: ReplySink = { content: "", thinkingChars: 0 };
       try {
         content = await this.chatLogged(request, "worker", turn, this.signalFor(job.id), sink);
@@ -1532,6 +1533,17 @@ export class JobService {
           outcome = "invalid";
           detail = parsed.error;
           feedback = parsed.error;
+          const cap = request.options?.num_predict;
+          if (sink.doneReason === "length" || (sink.evalCount !== undefined && sink.evalCount === cap)) {
+            cutOff = true;
+            detail = `Your reply was cut off at the length limit (${cap} tokens) before it gave an action. Reply with one JSON action only, and keep any thinking short.`;
+            feedback = detail;
+            job.events.push({
+              at: now(),
+              kind: "worker_reply_cut_off",
+              detail: `task ${index + 1} turn ${turn}: stopped at ${sink.evalCount ?? "?"} of ${cap} tokens (done_reason ${sink.doneReason ?? "none"})`,
+            });
+          }
         } else if (parsed.action.action === "edit") {
           const result = applyEdit(worktree, task.files, parsed.action, failedApplies);
           outcome = result.ok ? "ok" : "invalid";
@@ -1610,6 +1622,7 @@ export class JobService {
         outcome,
         ...replyRecord(sink.content, sink.thinkingChars),
         ...(detail === undefined ? {} : { detail }),
+        ...(cutOff ? { cut_off: true } : {}),
       });
       job.updated_at = at;
       if (content) messages.push({ role: "assistant", content });
@@ -2081,7 +2094,13 @@ export class JobService {
           thinkingChars += chunk.message.thinking.length;
           if (sink) sink.thinkingChars = thinkingChars;
         }
-        if (chunk.done) last = chunk;
+        if (chunk.done) {
+          last = chunk;
+          if (sink) {
+            sink.doneReason = chunk.done_reason;
+            sink.evalCount = chunk.eval_count;
+          }
+        }
       }
       outcome = "ok";
       return content;
@@ -2110,6 +2129,10 @@ export class JobService {
         if (sink) sink.content = content;
       }
       if (chunk.message?.thinking && sink) sink.thinkingChars += chunk.message.thinking.length;
+      if (chunk.done && sink) {
+        sink.doneReason = chunk.done_reason;
+        sink.evalCount = chunk.eval_count;
+      }
     }
     return content;
   }

@@ -91,6 +91,7 @@ export interface OllamaChatResponse {
     tool_calls?: OllamaToolCall[];
   };
   done: boolean;
+  done_reason?: string;
   total_duration: number;
   load_duration: number;
   prompt_eval_count: number;

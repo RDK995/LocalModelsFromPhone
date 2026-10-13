@@ -42,8 +42,10 @@ export function readJobModelConfig(path: string): JobModelConfigResult {
   }
   return { ok: true, model: model.trim(), numCtx };
 }
-/** Worker turns cap their reply length (M40a). */
+/** Worker turns with thinking off cap their reply length (M40a). */
 export const JOB_NUM_PREDICT = 4096;
+/** M51h: worker turns with thinking on cap their reply at 8192 tokens (about 4 minutes at ~34 tokens/s, inside FR62(c)'s 8-minute task wall clock; 8192 + the largest logged worker prompt of 5,119 tokens fits num_ctx 32,768). A harness choice, not a recorded Decision. */
+export const JOB_THINK_NUM_PREDICT = 8192;
 /** FR68 short-file threshold in lines: a file this short is rewritten whole. Chosen by the harness at M43; no Decision fixes it. */
 export const SHORT_FILE_LINES = 100;
 /** FR62(c), as recorded in requirements.md Decisions: per task at most 12 turns. */
@@ -78,6 +80,10 @@ export const MODEL_REPLY_CLIP_CHARS = 4000;
 export interface ReplySink {
   content: string;
   thinkingChars: number;
+  /** M51h: the final chunk's `done_reason`. */
+  doneReason?: string;
+  /** M51h: the final chunk's `eval_count`. */
+  evalCount?: number;
 }
 
 /** M51g: the reply fields recorded on a `model_calls[]` entry. */

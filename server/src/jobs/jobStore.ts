@@ -52,6 +52,8 @@ export interface JobModelCall {
   reply_clipped?: boolean;
   /** M51g: total length of thinking text received (0 when none). */
   thinking_chars?: number;
+  /** M51h: true when the reply stopped at its output cap. */
+  cut_off?: boolean;
 }
 
 export interface JobEvent {
