@@ -1111,7 +1111,7 @@ M51k-T1 — unused Python imports removed before the red gate   Mid (ORDINARY_IM
 
 ## M51l — A plan whose unit test command the job may not run is sent back with the reason
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -1136,7 +1136,13 @@ e8e9517de0190ed3666f56e03c5b80c4f016fdd5 on m51l-plan-unit-command-allowed
 
 ### Evidence
 
+- T1 — plan/split unit_test_command checked against the allow-list; plan requests name allowed unit test commands. Mid attempt 3 FAIL (full suite 1078/1: jobsAllowList.test.ts M44a-AC1 runtime-refusal test now stops at planning; that file was outside the packet's allowed list — a packet scope gap) → Top attempt 4 (Escalated: tier), PASS. Commit 04e22e9. Verifier: `.harness/evidence/M51l-T1-verifier.log`.
+- M51l-AC1: server/src/http/jobsPlanAllowList.test.ts "M51l-AC1: a Python plan with 'python -m pytest' is rejected naming it, the retry carries the reason, and 'uv run pytest' is accepted"; server/src/http/jobsLadder.test.ts "M51l-AC1: a split whose unit_test_command the allow-list refuses is rejected naming the command, and the retry carries the reason".
+- M51l-AC2: server/src/http/jobsPlanAllowList.test.ts "M51l-AC2: the plan request names the allowed unit test commands of a Python project" and "... of a TypeScript project"; full suite below.
+
 ### Validation
+
+- `cd server && bun test && bun run typecheck` — exit 0 (1079 pass, 0 fail; tsc clean), verifier run on the T1 tree — `.harness/evidence/M51l-T1-verifier.log`. Reviewer to re-run.
 
 ### Review
 
@@ -1149,6 +1155,7 @@ e8e9517de0190ed3666f56e03c5b80c4f016fdd5 on m51l-plan-unit-command-allowed
 - Ordering: Inserted before M51's fifth run by the owner's decision of 2026-10-13 ("Fix our mistakes (Recommended)", M51 Evidence); not a split of M51. M51 stays IN_PROGRESS and resumes after M51j-M51m are DONE, only with a fresh owner OK for one com.harness.server restart and a fifth six-job run on qwen3.6:35b-a3b. Jobs from earlier runs stay on the server untouched.
 - Planning note: Shape/size check 2026-10-13 (planning phase after the owner's decision): 2 criteria; real entry point the server API with the scripted fake Ollama; no named operational-complexity signal.
 - Planning note: Implementation-phase size/shape check 2026-10-13: 2 criteria; AC1/AC2 through the server API with the scripted fake Ollama; no named operational-complexity signal; one task, T1 (Mid).
+- Test change for the reviewer: server/src/http/jobsAllowList.test.ts M44a-AC1 test rewritten (authorised in the T1 packet) because an off-list planner unit_test_command is now refused at planning and can no longer reach the runtime check through the API; the runtime exit-126 refusal stays covered by server/src/jobs/taskChecks.test.ts:84 (unchanged).
 
 ## M51m — Every job that ends stuck says why in its record
 

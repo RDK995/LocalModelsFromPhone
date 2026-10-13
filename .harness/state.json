@@ -23444,7 +23444,7 @@
       "architecture": "C16 (jobs and projects, D-M36-1)",
       "requirements": [],
       "traces": "AC46, AC47, AC49",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "e8e9517de0190ed3666f56e03c5b80c4f016fdd5 on m51l-plan-unit-command-allowed",
@@ -23454,13 +23454,20 @@
           "id": "M51l-AC1",
           "text": "Through the server API with a scripted fake Ollama, a Python job's plan reply with a task whose unit_test_command is \"python -m pytest tests/test_greet.py -q\" is rejected with a reason naming that command as not allowed, the retry request carries the reason, and a following plan using \"uv run pytest tests/test_greet.py -q\" is accepted; a task-split plan with a refused unit_test_command is rejected the same way.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsPlanAllowList.test.ts \"M51l-AC1: a Python plan with 'python -m pytest' is rejected naming it, the retry carries the reason, and 'uv run pytest' is accepted\"",
+            "server/src/http/jobsLadder.test.ts \"M51l-AC1: a split whose unit_test_command the allow-list refuses is rejected naming the command, and the retry carries the reason\"",
+            ".harness/evidence/M51l-T1-verifier.log"
+          ]
         },
         {
           "id": "M51l-AC2",
           "text": "The plan request the fake Ollama receives names the unit test commands allowed for the project's language; `cd server && bun test && bun run typecheck` exits 0.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsPlanAllowList.test.ts \"M51l-AC2: the plan request names the allowed unit test commands of a Python project\" and \"... of a TypeScript project\"",
+            "cd server && bun test && bun run typecheck exit 0 (1079 pass, 0 fail) \u2014 .harness/evidence/M51l-T1-verifier.log"
+          ]
         }
       ],
       "tasks": [
@@ -23474,14 +23481,40 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "adds the existing allow-list check to plan validation for both planner calls and a line naming allowed unit test commands to both plan requests; HTTP-level fake-Ollama tests; must not change the allow-list itself or the runtime checks"
           },
-          "attempts": [],
-          "status": "IN_PROGRESS"
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "FAIL",
+              "evidence": ".harness/evidence/M51l-T1-worker-full.log",
+              "note": "implementation and focused tests green (78/0); full suite 1078/1: server/src/http/jobsAllowList.test.ts M44a-AC1 runtime-refusal test now stopped at planning; file was outside Files Allowed To Change (packet scope gap, orchestrator's), worker correctly stopped"
+            },
+            {
+              "attempt": 4,
+              "tier": "Top",
+              "model": "opus",
+              "result": "PASS",
+              "evidence": ".harness/evidence/M51l-T1-verifier.log",
+              "note": "Escalated: tier. Packet widened to that one test; kept attempt 3's changes; rewrote the M44a-AC1 HTTP test to assert refusal at planning (every plan call invalid naming the command, retry carries reason, job stuck with no plan, marker never created, no unit check run); removed now-unused checksOf helper. Verifier: focused 93/0 exit 0, full bun test 1079/0 exit 0, typecheck exit 0; files within allowed list; tests weakened NO. Runtime exit-126 refusal for an off-list planner command now covered at unit level only (taskChecks.test.ts:84, unchanged)."
+            }
+          ],
+          "status": "DONE",
+          "commit": "04e22e9302819f976ec3ed697aee7a256652861d"
         }
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
-      "follow_ups": [],
+      "validation": [
+        {
+          "command": "cd server && bun test && bun run typecheck",
+          "result": "exit 0 (1079 pass, 0 fail; tsc clean) at task verification on the T1 tree",
+          "artifact": ".harness/evidence/M51l-T1-verifier.log"
+        }
+      ],
+      "follow_ups": [
+        "Test change for the reviewer: server/src/http/jobsAllowList.test.ts M44a-AC1 test rewritten (with the orchestrator's authorisation in the T1 packet) because an off-list planner unit_test_command is now refused at planning and can no longer reach the runtime check through the API; the runtime exit-126 refusal stays covered by server/src/jobs/taskChecks.test.ts:84 (unchanged)."
+      ],
       "complexity_signals": [],
       "ordering_decision": "Inserted before M51's fifth run by the owner's decision of 2026-10-13 (\"Fix our mistakes (Recommended)\", M51 Evidence); not a split of M51. M51 resumes after M51j-M51m are DONE, only with a fresh owner OK for a restart and a fifth run.",
       "plan": null,
