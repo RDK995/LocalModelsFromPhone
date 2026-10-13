@@ -1172,14 +1172,17 @@ C16 (jobs and projects, D-M36-1); C1 app job screens
 
 - `cd server && bun test && bun run typecheck`: exit 0 (1111 pass, 0 fail; tsc clean) at T3 attempt 4 verification on the final tree (.harness/evidence/M51n-T3-verifier.log)
 - `cd mobile && bun test && bun run typecheck`: exit 0 (982 pass, 0 fail; tsc clean) (.harness/evidence/M51n-T3-verifier.log)
+- `cd server && bun test && bun run typecheck`: exit 0 (1112 pass, 0 fail) after review-cycle-1 correction C1 (.harness/evidence/M51n-C1-verifier.log)
 
 ### Review
 
 - Cycle 1: CHANGES REQUIRED, scope SUBSTANTIVE, 1 IMPORTANT (F1: step-definition prompt still says every scenario must fail). Report .harness/reviews/M51n-cycle1.md; reviewer validation .harness/evidence/M51n-review.log. Pre-correction: df91e7eb7d4bf1b936948ceeafdf146e60da4af8
+  - C1 (F1, packet .harness/tasks/M51n-C1.md) Cheap (BOUNDED_LOW_RISK) attempt 1 PASS; commit 0de6c57. Verifier .harness/evidence/M51n-C1-verifier.log: focused 58/0, full server 1112/0, typecheck 0; tests weakened NO.
+  - Correction diff: df91e7eb7d4bf1b936948ceeafdf146e60da4af8..HEAD. Files changed: server/src/jobs/stepDefinitions.ts, server/src/http/jobsRedGateLabels.test.ts (plus .harness/ records). No correction changed a file no finding named.
 
 ### Review Cycles
 
-0
+1
 
 ### Follow-ups
 
