@@ -23246,7 +23246,7 @@
       "architecture": "C16 (jobs and projects, D-M36-1)",
       "requirements": [],
       "traces": "AC46, AC47, AC49",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "f6a1ba117224ca3a0f6de685a891105bbf35cf63 on m51j-proposal-rules",
@@ -23256,13 +23256,17 @@
           "id": "M51j-AC1",
           "text": "Through the server API with a scripted fake Ollama, the scenario proposal request the fake Ollama receives lists each library step phrase with the number of values it takes, and a phrase with no {placeholders} (the Python kit's \"I greet them\") is shown as taking no values (args an empty list).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsProposalRules.test.ts \"M51j-AC1: each library phrase is listed with its value count; a phrase with no placeholders takes no values\" (asserts the request the fake Ollama received contains '- \"I greet them\" - takes no values (args: [])' and a count line per phrase); scenarios.test.ts \"placeholderCount (M51j)\"; verifier exit 0 — .harness/evidence/M51j-T1-verifier.log"
+          ]
         },
         {
           "id": "M51j-AC2",
           "text": "The proposal request's instructions say the proposal must include at least one new step (new_step) that checks the behaviour the job asks for, and no longer say to give a new_step only when no library phrase fits; a proposal with no new step is still rejected with NO_NEW_STEP_REASON and a library phrase given values is still rejected; `cd server && bun test && bun run typecheck` exits 0.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "jobsProposalRules.test.ts \"M51j-AC2: the instructions require at least one new step ...\" (contains 'MUST include at least one new step (new_step) that checks the behaviour the job asks for', not 'only when none fits'), \"...no new step is still rejected with NO_NEW_STEP_REASON\", \"...values given to a no-placeholder phrase are still rejected\"; cd server && bun test 1060 pass 0 fail exit 0, bun run typecheck exit 0 — .harness/evidence/M51j-T1-verifier.log"
+          ]
         }
       ],
       "tasks": [
@@ -23276,14 +23280,32 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "prompt/request-building change in jobs.ts plus an HTTP-level test through the scripted fake Ollama; checker behaviour unchanged"
           },
-          "attempts": [],
-          "status": "IN_PROGRESS"
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "evidence": ".harness/evidence/M51j-T1-verifier.log",
+              "note": "verifier: focused 56/0 exit 0; full bun test 1060/0 exit 0; typecheck exit 0; files within allowed list; no test weakened. Worker's own full run had one jobsAllowList M44a-AC1 timing failure (exit 143) not reproduced by the verifier"
+            }
+          ],
+          "status": "DONE",
+          "commit": "6033ce699016c998521b7834ff24586abff40707"
         }
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
-      "follow_ups": [],
+      "validation": [
+        {
+          "command": "cd server && bun test && bun run typecheck",
+          "result": "exit 0 (1060 pass, 0 fail; tsc clean) at task verification on the T1 tree",
+          "artifact": ".harness/evidence/M51j-T1-verifier.log"
+        }
+      ],
+      "follow_ups": [
+        "jobsAllowList.test.ts \"M44a-AC1 ... slow one is stopped at its limit\" failed once in the worker's full-suite run (recorded[2].exit_status 143, not 0) and passed on the verifier's full run and alone: a possible timing flake under load, outside M51j scope."
+      ],
       "complexity_signals": [],
       "ordering_decision": "Inserted before M51's fifth run by the owner's decision of 2026-10-13 (\"Fix our mistakes (Recommended)\", M51 Evidence); not a split of M51. M51 resumes after M51j-M51m are DONE, only with a fresh owner OK for a restart and a fifth run.",
       "plan": null,

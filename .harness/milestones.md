@@ -1140,7 +1140,7 @@ PASS - tier Mid (sonnet), reason CORRECTION_DIFF_HIGHEST_MID_TASK_SONNET (only c
 
 ## M51j — A scenario proposal is asked for with the rules its checker enforces: how many values each library step takes, and that one new step is required
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -1156,8 +1156,8 @@ C16 (jobs and projects, D-M36-1)
 
 ### Acceptance Criteria
 
-- [ ] **M51j-AC1**: Through the server API with a scripted fake Ollama, the scenario proposal request the fake Ollama receives lists each library step phrase with the number of values it takes, and a phrase with no {placeholders} (the Python kit's "I greet them") is shown as taking no values (args an empty list).
-- [ ] **M51j-AC2**: The proposal request's instructions say the proposal must include at least one new step (new_step) that checks the behaviour the job asks for, and no longer say to give a new_step only when no library phrase fits; a proposal with no new step is still rejected with NO_NEW_STEP_REASON and a library phrase given values is still rejected; `cd server && bun test && bun run typecheck` exits 0.
+- [x] **M51j-AC1**: Through the server API with a scripted fake Ollama, the scenario proposal request the fake Ollama receives lists each library step phrase with the number of values it takes, and a phrase with no {placeholders} (the Python kit's "I greet them") is shown as taking no values (args an empty list).
+- [x] **M51j-AC2**: The proposal request's instructions say the proposal must include at least one new step (new_step) that checks the behaviour the job asks for, and no longer say to give a new_step only when no library phrase fits; a proposal with no new step is still rejected with NO_NEW_STEP_REASON and a library phrase given values is still rejected; `cd server && bun test && bun run typecheck` exits 0.
 
 ### Baseline
 
@@ -1165,7 +1165,16 @@ f6a1ba117224ca3a0f6de685a891105bbf35cf63 on m51j-proposal-rules
 
 ### Evidence
 
+Tasks:
+```
+M51j-T1 — proposal request states the rules   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS — commit 6033ce6
+```
+- M51j-AC1: server/src/http/jobsProposalRules.test.ts "M51j-AC1: each library phrase is listed with its value count; a phrase with no placeholders takes no values" (asserts the request the fake Ollama received contains '- "I greet them" - takes no values (args: [])' and a count line per phrase); scenarios.test.ts "placeholderCount (M51j)"; verifier exit 0 — .harness/evidence/M51j-T1-verifier.log
+- M51j-AC2: jobsProposalRules.test.ts "M51j-AC2: the instructions require at least one new step ..." (contains 'MUST include at least one new step (new_step) that checks the behaviour the job asks for', not 'only when none fits'), "...no new step is still rejected with NO_NEW_STEP_REASON", "...values given to a no-placeholder phrase are still rejected"; cd server && bun test 1060 pass 0 fail exit 0, bun run typecheck exit 0 — .harness/evidence/M51j-T1-verifier.log
+
 ### Validation
+
+- `cd server && bun test && bun run typecheck` — exit 0 (1060 pass, 0 fail; tsc clean), verifier run on the T1 tree — `.harness/evidence/M51j-T1-verifier.log`. Reviewer to re-run.
 
 ### Review
 
@@ -1175,6 +1184,7 @@ f6a1ba117224ca3a0f6de685a891105bbf35cf63 on m51j-proposal-rules
 
 ### Follow-ups
 
+- jobsAllowList.test.ts "M44a-AC1 ... slow one is stopped at its limit" failed once in the worker's full-suite run (recorded[2].exit_status 143, not 0) and passed on the verifier's full run and alone: a possible timing flake under load, outside M51j scope.
 - Ordering: Inserted before M51's fifth run by the owner's decision of 2026-10-13 ("Fix our mistakes (Recommended)", M51 Evidence); not a split of M51. M51 stays IN_PROGRESS and resumes after M51j-M51m are DONE, only with a fresh owner OK for one com.harness.server restart and a fifth six-job run on qwen3.6:35b-a3b. Jobs from earlier runs stay on the server untouched.
 - Planning note: Shape/size check 2026-10-13 (planning phase after the owner's decision): 2 criteria; real entry point the server API with the scripted fake Ollama; no named operational-complexity signal.
 
