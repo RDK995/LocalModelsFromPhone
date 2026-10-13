@@ -2,7 +2,7 @@ import { describe, it, expect, afterAll } from "bun:test";
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
-import { checkCommand, commandArguments, LANGUAGE_TOOLS, pathCandidates } from "./allowList";
+import { allowedUnitTestCommands, checkCommand, commandArguments, LANGUAGE_TOOLS, pathCandidates } from "./allowList";
 import { PYTHON_COMMANDS, TYPESCRIPT_COMMANDS } from "./createProject";
 import type { ProjectCommands } from "./projects";
 import { runFailFirst } from "./taskFailFirst";
@@ -250,5 +250,17 @@ describe("allow-list: shared path candidates and argument words (M44a review cyc
     expect(commandArguments(words("bun /opt/tools/probe.ts sleep"), own, "typescript")).toEqual(["sleep"]);
     expect(commandArguments(words("bun run format"), own, "typescript")).toEqual([]);
     expect(commandArguments(words("curl x"), own, "typescript")).toBeNull();
+  });
+});
+
+describe("allowedUnitTestCommands", () => {
+  it("python: the project's own unit command first, then the language test runners, without repeats", () => {
+    expect(allowedUnitTestCommands(PYTHON_COMMANDS, "python")).toEqual([PYTHON_COMMANDS.unit, "uv run pytest", "pytest"].filter((c, i, a) => c && a.indexOf(c) === i));
+    expect(allowedUnitTestCommands({ ...PYTHON_COMMANDS, unit: "make unit" }, "python")).toEqual(["make unit", "uv run pytest", "pytest"]);
+  });
+  it("typescript: with and without a project unit command", () => {
+    expect(allowedUnitTestCommands({ ...TYPESCRIPT_COMMANDS, unit: "bun test" }, "typescript")).toEqual(["bun test", "bun run test"]);
+    expect(allowedUnitTestCommands({ ...TYPESCRIPT_COMMANDS, unit: "" }, "typescript")).toEqual(["bun test", "bun run test"]);
+    expect(allowedUnitTestCommands({ ...TYPESCRIPT_COMMANDS, unit: "deno test" }, "typescript")).toEqual(["deno test", "bun test", "bun run test"]);
   });
 });

@@ -56,6 +56,13 @@ export const LANGUAGE_TOOLS: Record<AllowListLanguage, readonly string[][]> = {
   ].map(split),
 };
 
+/** The unit test commands a plan may use: the project's own `commands.unit`, then the language's test runners, without repeats. */
+export function allowedUnitTestCommands(commands: ProjectCommands, language: AllowListLanguage): string[] {
+  const own = typeof commands.unit === "string" && commands.unit.trim() !== "" ? [split(commands.unit)] : [];
+  const runners = (language === "python" ? ["uv run pytest", "pytest"] : ["bun test", "bun run test"]).map(split);
+  return [...new Set([...own, ...runners].map((p) => p.join(" ")))];
+}
+
 /** Git subcommands named in the refusal because a job must never do them (FR70). */
 const NAMED_GIT = new Set(["push", "merge", "rebase"]);
 

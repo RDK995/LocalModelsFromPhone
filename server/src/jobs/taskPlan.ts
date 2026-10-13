@@ -53,7 +53,12 @@ export function pathInsideWorktree(path: string, worktreePath: string): boolean 
 /** Never throws. `plan` may be the parsed reply or the raw reply text. */
 export function validatePlan(
   plan: unknown,
-  opts: { approvedScenarioNames: string[]; worktreePath: string }
+  opts: {
+    approvedScenarioNames: string[];
+    worktreePath: string;
+    /** When given, each task's unit_test_command (split into words) is checked; a refusal rejects the plan. */
+    checkUnitCommand?: (argv: string[]) => { ok: true } | { ok: false; reason: string };
+  }
 ): { ok: true; plan: TaskPlan } | { ok: false; reasons: string[] } {
   let value = plan;
   if (typeof value === "string") {
@@ -89,6 +94,11 @@ export function validatePlan(
       if (!pathInsideWorktree(f, opts.worktreePath)) {
         reasons.push(`Task ${n} names the file "${f}", which is absolute, contains "..", or is outside the project.`);
       }
+    }
+    const argv = task.unit_test_command.trim().split(/\s+/).filter((w) => w !== "");
+    if (opts.checkUnitCommand && argv.length > 0) {
+      const checked = opts.checkUnitCommand(argv);
+      if (!checked.ok) reasons.push(`Task ${n}'s unit_test_command "${argv.join(" ")}" is not allowed. ${checked.reason}`);
     }
     for (const s of task.scenarios) {
       if (opts.approvedScenarioNames.includes(s)) covered.add(s);

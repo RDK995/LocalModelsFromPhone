@@ -4,6 +4,7 @@ import { tmpdir } from "os";
 import { join } from "path";
 import { createServer, setValidToken, type OllamaStateClient } from "./server";
 import { createProject } from "../jobs/createProject";
+import { MAX_PLAN_ATTEMPTS } from "../jobs/jobs";
 
 const base = mkdtempSync(join(tmpdir(), "jobs-allow-list-"));
 afterAll(() => rmSync(base, { recursive: true, force: true }));
@@ -120,7 +121,6 @@ async function approved(afterApprove: Array<string | (() => string)>): Promise<s
 }
 const workerRequests = () => requests.filter((r) => r.format?.properties?.action);
 const kinds = (job: any) => job.events.map((e: any) => e.kind);
-const checksOf = (job: any) => job.checks.map((c: any) => `${c.check}:${c.exit_status === 0 ? "ok" : "fail"}`);
 const lastUser = (r: any) => r.messages.at(-1).content as string;
 
 const check = (name: string) => JSON.stringify({ action: "check", check: name });
@@ -187,23 +187,35 @@ describe("allow-list (FR70)", () => {
     expect(kinds(job)).toContain("task_checked");
   }, 240000);
 
-  it("M44a-AC1: a planner unit test command that is not on the allow-list is refused, recorded as a failed check, and not run", async () => {
+  it("M44a-AC1 (M51l): a planner unit test command that is not on the allow-list is refused at planning with the reason and never run", async () => {
+    // M51l: plan validation applies the allow-list, so the refusal now happens at planning; the runtime refusal
+    // (exit 126 recorded as a failed unit check) stays covered at unit level in jobs/taskChecks.test.ts.
     const marker = join(base, "planner-marker");
-    const plan = planOf({ ...goodTask, unit_test_command: `touch ${marker}` });
-    const id = await approved([plan, check("unit"), fix, finish, finish, finish, finish]);
+    const refused = `touch ${marker}`;
+    const plan = planOf({ ...goodTask, unit_test_command: refused });
+    const id = await approved(Array.from({ length: MAX_PLAN_ATTEMPTS }, () => plan));
     const job = await waitUntil(id, (j) => j.state === "stuck", "stuck");
-    expect(existsSync(marker)).toBe(false);
-    expect(lastUser(workerRequests()[1])).toContain("not on the allow-list");
-    expect(workerCommands(job)).toEqual([]);
-    const unit = job.checks.filter((c: any) => c.check === "unit");
-    expect(unit.length).toBeGreaterThan(0);
-    for (const c of unit) {
-      expect(c.exit_status).toBe(126);
-      expect(c.command).toBe(`touch ${marker}`);
-      expect(c.output).toContain("not on the allow-list");
+    const notAllowed = `unit_test_command "${refused}" is not allowed`;
+    const planCalls = job.model_calls.filter((c: any) => c.step === "plan");
+    expect(planCalls.length).toBe(MAX_PLAN_ATTEMPTS);
+    for (const c of planCalls) {
+      expect(c.outcome).toBe("invalid");
+      expect(c.detail).toContain(notAllowed);
+      expect(c.detail).toContain("not on the allow-list");
     }
-    expect(checksOf(job).slice(0, 3)).toEqual(["lint:ok", "typecheck:ok", "unit:fail"]);
-    expect(kinds(job)).not.toContain("task_checked");
+    const plans = requests.filter((r) => r.format?.properties?.tasks);
+    expect(plans.length).toBe(MAX_PLAN_ATTEMPTS);
+    expect(lastUser(plans[0])).not.toContain("rejected");
+    expect(lastUser(plans[1])).toContain("Your previous plan was rejected");
+    expect(lastUser(plans[1])).toContain(notAllowed);
+    expect(kinds(job).filter((k: string) => k === "plan_rejected").length).toBe(MAX_PLAN_ATTEMPTS);
+    expect(job.events.at(-1)).toMatchObject({ kind: "stuck" });
+    expect(job.events.at(-1).detail).toContain(notAllowed);
+    expect(job.plan).toBeNull();
+    expect(workerRequests()).toEqual([]);
+    expect(job.checks.filter((c: any) => c.check === "unit")).toEqual([]);
+    expect(workerCommands(job)).toEqual([]);
+    expect(existsSync(marker)).toBe(false);
   }, 240000);
 
   it("M44a-AC1/AC2: an allowed tool handed a path outside the worktree is refused with a reason and not run", async () => {

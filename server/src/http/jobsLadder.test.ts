@@ -259,6 +259,26 @@ describe("a failing task climbs the FR71 ladder (M45-AC1, M45-AC2)", () => {
     expectKept(job);
   }, 240000);
 
+  it("M51l-AC1: a split whose unit_test_command the allow-list refuses is rejected naming the command, and the retry carries the reason", async () => {
+    const L = serverWith("splitallow", { taskTurnCap: 1, taskWallMs: 600_000 });
+    const refused = (goal: string, scenarios?: string[]) => ({ ...task(goal, scenarios), unit_test_command: "npx jest src/greet.test.ts" });
+    const badSplit = planOf(refused("make greet take a loud flag"), refused("tidy greet", []));
+    const id = await approved(L, [planOf(task("shout the greeting")), "{}", "{}", "{}", badSplit, "not json", "{}", "{}"]);
+    const waiting = await waitingForQuestion(L, id);
+    const plans = planRequests();
+    expect(plans.length).toBe(3);
+    // the planner is told which unit test commands are allowed, in both plan requests
+    expect(plans[0].messages[0].content).toContain("bun test");
+    expect(plans[1].messages[0].content).toContain("bun test");
+    expect(firstUser(plans[1])).not.toContain("rejected");
+    expect(firstUser(plans[2])).toContain("Your previous split was rejected");
+    expect(firstUser(plans[2])).toContain('unit_test_command "npx jest src/greet.test.ts" is not allowed');
+    const splitCalls = waiting.model_calls.filter((c: any) => c.step === "split");
+    expect(splitCalls[0].outcome).toBe("invalid");
+    expect(splitCalls[0].detail).toContain('"npx jest src/greet.test.ts" is not allowed');
+    expect(waiting.task_splits ?? []).toEqual([]);
+  }, 240000);
+
   it("the job time budget makes the job stuck; the earlier task's commit is kept", async () => {
     const B = serverWith("budget", { taskTurnCap: 2, taskWallMs: 600_000, jobBudgetMs: 10_000 });
     const spend = () => {

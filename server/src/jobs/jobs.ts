@@ -21,11 +21,12 @@ import { formatFailures, hashChecks, readStepLibraryDefinitions, readStepLibrary
 import { runFailFirst } from "./taskFailFirst";
 import { commitPaths, restoreAfterRejection, runGuard, sha256Of, violationText } from "./taskGuards";
 import { CHECK_TIMEOUT_MS, runFinalChecks, runTaskChecks, type CheckName } from "./taskChecks";
+import { allowedUnitTestCommands } from "./allowList";
 import { PLAN_SCHEMA, validatePlan, type PlannedTask } from "./taskPlan";
 import { trimFailureOutput } from "./trimOutput";
 import { WORKER_ACTION_SCHEMA, applyEdit, editFormNote, parseWorkerAction } from "./workerTurn";
 import { canonicalAction, detectLoop, type TurnRecord } from "./loopGuards";
-import { readRange, runCheckAction, runCommandAction, runFileChecks, searchFiles } from "./workerActions";
+import { checkCommandInWorktree, readRange, runCheckAction, runCommandAction, runFileChecks, searchFiles } from "./workerActions";
 import { captureSignOff, signOffView } from "./signOff";
 import { createJobWorktree, deleteJobBranch, removeJobWorktree, resetJobWorktree, undoLastCommit } from "./worktree";
 import { addToStepLibrary, readServerStepLibrary } from "./stepLibrary";
@@ -1122,6 +1123,17 @@ export class JobService {
     this.save(job);
   }
 
+  /** The unit-test-command check for plan validation, and the sentence naming the allowed commands (M51l). */
+  private unitCommandRules(job: Job, worktree: string) {
+    const project = this.resolveProject(job.project);
+    const commands = project?.commands ?? (project?.language === "python" ? PYTHON_COMMANDS : TYPESCRIPT_COMMANDS);
+    const language = project?.language === "python" ? "python" : "typescript";
+    return {
+      check: (argv: string[]) => checkCommandInWorktree(worktree, argv, commands, language),
+      sentence: ` The unit test command must start with one of these allowed commands (a test file or flags may follow): ${allowedUnitTestCommands(commands, language).join(", ")}.`,
+    };
+  }
+
   private async planTasks(job: Job, worktree: string, stuck: (detail: string) => void) {
     const names = job.approved_scenarios!.proposal.scenarios.map((s) => s.name);
     let listing = "";
@@ -1131,6 +1143,7 @@ export class JobService {
     } catch {
       listing = "(the file list is not available)";
     }
+    const unitRules = this.unitCommandRules(job, worktree);
     let reasons: string[] = [];
     for (let attempt = 1; attempt <= MAX_PLAN_ATTEMPTS; attempt++) {
       const parts = [
@@ -1153,7 +1166,8 @@ export class JobService {
             content:
               "You split a coding job into tasks. Each task has a goal, 1 or 2 files to change (relative paths inside the project, " +
               "no .., new files allowed), the command that runs its unit tests, and the names of the approved scenarios it " +
-              "delivers. Every approved scenario must be named by at least one task, using its exact name. Reply with JSON only.",
+              "delivers. Every approved scenario must be named by at least one task, using its exact name." +
+              unitRules.sentence + " Reply with JSON only.",
           },
           { role: "user", content: parts.join("\n\n") },
         ],
@@ -1169,7 +1183,7 @@ export class JobService {
       const sink: ReplySink = { content: "", thinkingChars: 0 };
       try {
         const content = await this.chatLogged(request, "plan", attempt, this.signalFor(job.id), sink);
-        const checked = validatePlan(content, { approvedScenarioNames: names, worktreePath: worktree });
+        const checked = validatePlan(content, { approvedScenarioNames: names, worktreePath: worktree, checkUnitCommand: unitRules.check });
         if (checked.ok) {
           accepted = checked.plan;
           outcome = "ok";
@@ -1312,6 +1326,7 @@ export class JobService {
    */
   private async splitTask(job: Job, index: number, worktree: string, failure: AttemptFailure): Promise<PlannedTask[] | null> {
     const task = job.plan!.tasks[index];
+    const unitRules = this.unitCommandRules(job, worktree);
     let reasons: string[] = [];
     for (let attempt = 1; attempt <= MAX_SPLIT_ATTEMPTS; attempt++) {
       const parts = [
@@ -1328,7 +1343,8 @@ export class JobService {
             content:
               "A task of a coding job keeps failing. Split it into 2 or more smaller tasks, in the order to do them. Each smaller task " +
               "has a goal, files to change chosen only from the failing task's files, the command that runs its unit tests, and scenario " +
-              "names chosen only from the failing task's scenarios; together they must name every one of its scenarios. Reply with JSON only.",
+              "names chosen only from the failing task's scenarios; together they must name every one of its scenarios." +
+              unitRules.sentence + " Reply with JSON only.",
           },
           { role: "user", content: parts.join("\n\n") },
         ],
@@ -1344,7 +1360,7 @@ export class JobService {
       const sink: ReplySink = { content: "", thinkingChars: 0 };
       try {
         const content = await this.chatLogged(request, "plan", attempt, this.signalFor(job.id), sink);
-        const checked = validatePlan(content, { approvedScenarioNames: task.scenarios, worktreePath: worktree });
+        const checked = validatePlan(content, { approvedScenarioNames: task.scenarios, worktreePath: worktree, checkUnitCommand: unitRules.check });
         reasons = checked.ok ? [] : checked.reasons;
         if (checked.ok) {
           if (checked.plan.tasks.length < 2) reasons.push(`The split has ${checked.plan.tasks.length} task; it needs 2 or more.`);

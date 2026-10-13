@@ -44,4 +44,37 @@ describe("validatePlan", () => {
     expect(reasons({ tasks: [task({ scenarios: ["Shout at Ann"] })] })).toContain('"Whisper" is not covered');
     expect(reasons({ tasks: [task({ scenarios: ["Shout at Ann", "Whisper", "Invented"] })] })).toContain('"Invented", which is not one');
   });
+
+  it("with checkUnitCommand, a refused unit_test_command is rejected naming the command and 'not allowed'", () => {
+    const seen: string[][] = [];
+    const checkUnitCommand = (argv: string[]) => {
+      seen.push(argv);
+      return argv[0] === "python" ? { ok: false as const, reason: 'Refused: "python -m pytest -q" was not run. It is not on the allow-list.' } : { ok: true as const };
+    };
+    const bad = { tasks: [task({ scenarios: ["Shout at Ann", "Whisper"], unit_test_command: "  python   -m pytest -q " })] };
+    const r = validatePlan(bad, { ...opts, checkUnitCommand });
+    if (r.ok) throw new Error("expected a rejection");
+    expect(r.reasons.join("\n")).toContain('Task 1\'s unit_test_command "python -m pytest -q" is not allowed.');
+    expect(r.reasons.join("\n")).toContain("not on the allow-list");
+    expect(seen).toEqual([["python", "-m", "pytest", "-q"]]);
+  });
+
+  it("with checkUnitCommand, an allowed command is accepted; an empty command is not checked", () => {
+    const checkUnitCommand = () => ({ ok: true as const });
+    const plan = { tasks: [task()] };
+    expect(validatePlan(plan, { ...opts, checkUnitCommand })).toEqual({ ok: true, plan });
+    let called = 0;
+    const counting = () => {
+      called++;
+      return { ok: false as const, reason: "no" };
+    };
+    const blank = { tasks: [task({ unit_test_command: "   " })] };
+    expect(validatePlan(blank, { ...opts, checkUnitCommand: counting })).toEqual({ ok: true, plan: blank });
+    expect(called).toBe(0);
+  });
+
+  it("without checkUnitCommand an odd command is accepted as before", () => {
+    const plan = { tasks: [task({ unit_test_command: "python -m pytest" })] };
+    expect(validatePlan(plan, opts)).toEqual({ ok: true, plan });
+  });
 });
