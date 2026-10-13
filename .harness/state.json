@@ -22953,10 +22953,10 @@
       "architecture": "C16 (jobs and projects, D-M36-1), C7 (model connection) - unchanged for a local Ollama trial model; a hosted model would be a Material C7 deviation, not agreed",
       "requirements": [],
       "traces": "AC49 (diagnostic for it; does not evidence it)",
-      "status": "BLOCKED",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "a2af29818adce3b1f8394f925a826a64b27228b0 on m51i-stronger-model-trial",
       "as_built": null,
       "criteria": [
         {
@@ -23077,7 +23077,15 @@
         "Shape/size check 2026-10-13: 4 criteria; real entry point the server API on the live Mac; one signal IMPLEMENTATION_PLUS_LIVE_PROOF, not split.",
         "Requirements: no change needed for a local installed Ollama trial model (temporary FR77 config change with consent; AC49 not claimed). A hosted model would need a requirements amendment, a Material C7 deviation and new code."
       ],
-      "owner_consent": null,
+      "owner_consent": {
+        "date": "2026-10-13",
+        "trial_model": "qwen3-coder-next:latest",
+        "where": "local Ollama on the Mac",
+        "answer_model_verbatim": "Big coding AI on the Mac (Recommended)",
+        "answer_mac_time_verbatim": "Yes, go ahead",
+        "scope": "one config switch + one restart onto qwen3-coder-next:latest/32768, one six-job trial run, one switch + one restart back onto qwen3.6:35b-a3b/32768",
+        "verdict_caveat": "if this model also fails the pipeline is probably at fault, but it cannot fully rule out that every local model is too weak"
+      },
       "escalation": {
         "problem": "The owner chose (2026-10-13) to run the six M51 jobs once with a stronger model to tell a weak model from a faulty job pipeline, but did not choose which model or where it runs. That choice decides cost, whether project code leaves the Mac, and whether new code is needed, so it is not the harness's to make. Nothing may be switched, restarted, downloaded or run until it is settled.",
         "affected": "M51i (all four criteria; M51i-AC1 records the answer). Gates M51 resuming. Requirements: FR77 (one pinned job model, Mac config from FR62(b)); the Overview's \"the Mac's own model makes the change\"; Non-Goal \"Downloading, deleting or configuring models\" (app features; one-off pulls have been owner-approved before).",
@@ -23089,7 +23097,7 @@
         "remaining": "Which model the trial uses, and the owner's OK for the config switch, the restart onto it and back, and the one trial run (about 1-3 hours of Mac time, like the four M51 runs).",
         "recommended": "Use `qwen3-coder-next:latest`, already on the Mac: no download, no cost, nothing leaves the Mac, no new code (one Cheap script change), and it is the strongest coding model the Mac has at roughly the current model's speed. Its risk: it uses most of the Mac's memory while loaded, so chat with another model waits during the trial. Alternatives: (B) the dense `qwen3.6:27b` - stronger reasoning per step but about three times slower, so jobs may hit the 8-minute task limit and blur the answer; (C) a hosted model such as Claude through its API - the clearest test of \"is it the model\", but it costs money per run, sends the two small test projects and the job prompts off the Mac, needs an API key, and needs new code plus a requirements and architecture change first (days, not hours).",
         "owner_question": null,
-        "resolved": null
+        "resolved": "2026-10-13 owner chose option 1 (qwen3-coder-next:latest) and consented"
       }
     },
     "M51": {

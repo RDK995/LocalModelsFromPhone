@@ -1073,7 +1073,7 @@ Cycle 1: PASS - implementation diff e3e18f2..f61217b (production e3e18f2..1389c6
 
 ## M51i — The six M51 jobs run once with a stronger job model, to tell a weak model from a faulty job pipeline
 
-Status: BLOCKED
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1096,9 +1096,20 @@ C16 (jobs and projects, D-M36-1), C7 (model connection) - exercised unchanged fo
 
 ### Baseline
 
+a2af29818adce3b1f8394f925a826a64b27228b0 on m51i-stronger-model-trial
+
 ### Evidence
 
-#### Escalation (open - which stronger model, and where it runs)
+#### Owner answer (2026-10-13) - M51i-AC1 consent, recorded before any switch, restart or run
+
+Question put to the owner by the implement session, in plain words, from the Escalation below. Options as presented: 1 "Big coding AI on the Mac (Recommended)", 2 "Slower 'thinks harder' AI on Mac", 3 "Paid online AI (e.g. Claude)"; and "Whichever AI you pick, the Mac's job server restarts twice (once onto the trial AI, once back afterwards), and the trial ties up the Mac for 1-3 hours. Is that OK?"
+
+- Trial AI, verbatim: "Big coding AI on the Mac (Recommended)" = option 1 = `qwen3-coder-next:latest`, local Ollama on the Mac (installed, `ollama list` 2026-10-13: ca06e9e4087c, 51 GB; no download).
+- Mac time, verbatim: "Yes, go ahead" (two restarts and one trial run, up to about 3 hours).
+- Scope of the consent: exactly one job-model config switch to `qwen3-coder-next:latest` / `num_ctx` 32768 with one restart of com.harness.server onto it, one six-job trial run, and one switch back to `qwen3.6:35b-a3b` / `num_ctx` 32768 with one restart back. Nothing else.
+- Caveat the owner was given in option 1's description, binding on the verdict wording (M51i-AC3): if this model also fails, the job pipeline is probably at fault, but the trial cannot fully rule out that every local model is too weak.
+
+#### Escalation (answered 2026-10-13 - see Owner answer above; block lifted)
 
 Problem:
 The owner chose (2026-10-13) to run the six M51 jobs once with a stronger model to tell a weak model from a faulty job pipeline, but did not choose which model or where it runs. That choice decides cost, whether project code leaves the Mac, and whether new code is needed, so it is not the harness's to make. Nothing may be switched, restarted, downloaded or run until it is settled.
