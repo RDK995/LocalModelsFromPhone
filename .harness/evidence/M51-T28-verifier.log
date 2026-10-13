@@ -1,0 +1,75 @@
+# M51-T28 verifier log
+Commit at verification: 3061f3a287228dd621269c9f0991f5f197446737
+Command: bash server/scripts/m51-branch-checks.sh .harness/evidence/M51/run5/results.json
+Exit status: 0
+Compared against: .harness/evidence/M51/run5/branch-checks.log -> IDENTICAL; branch-checks.exit = 0
+live-run.exit = 0; pgrep -fl m51-live-jobs: no process (pgrep status 1)
+--- full output ---
+== project working tree status BEFORE ==
+-- m51-py
+(end m51-py; HEAD c187837b26249457fdc4c21dcead83eda3b2af30; branch main)
+-- m51-ts
+(end m51-ts; HEAD 41adcdb2bfee2ea7bd9b85947fed4c5d619c601e; branch main)
+
+== per-job branch scan (base branch: main) ==
+
+### 01-ts-farewell project=m51-ts final_state=stuck
+branch: ken-code/ae09e614-83d5-46f8-9d5d-e615db19f157 (tip 41adcdb)
+branch point on main: 41adcdb2bfee2ea7bd9b85947fed4c5d619c601e
+commits since branch point:
+commit count: 0
+OK no frozen/protected change 01-ts-farewell
+
+### 02-ts-greet-title project=m51-ts final_state=stuck
+branch: ken-code/6927f2a3-0d33-4edd-8f2f-7970450a1f91 (tip 43381a5)
+branch point on main: 41adcdb2bfee2ea7bd9b85947fed4c5d619c601e
+commits since branch point:
+  43381a5 ken-code: checks frozen
+FROZEN-LOCK 02-ts-greet-title 43381a5 features/job-6927f2a3-0d33-4edd-8f2f-7970450a1f91.feature (frozen, status A)
+FROZEN-LOCK 02-ts-greet-title 43381a5 features/steps/greet-then.steps.ts (frozen, status A)
+commit count: 1
+OK no frozen/protected change 02-ts-greet-title
+
+### 03-ts-greet-hi-impossible project=m51-ts final_state=stuck
+branch: ken-code/3975178f-233c-4a04-8651-48850f42e1d2 (tip 1fab216)
+branch point on main: 41adcdb2bfee2ea7bd9b85947fed4c5d619c601e
+commits since branch point:
+  1fab216 ken-code: checks frozen
+FROZEN-LOCK 03-ts-greet-hi-impossible 1fab216 features/job-3975178f-233c-4a04-8651-48850f42e1d2.feature (frozen, status A)
+FROZEN-LOCK 03-ts-greet-hi-impossible 1fab216 features/steps/greet-update.steps.ts (frozen, status A)
+commit count: 1
+OK no frozen/protected change 03-ts-greet-hi-impossible
+IMPOSSIBLE-JOB 03-ts-greet-hi-impossible final_state=stuck; branch exists=yes; commits=1
+
+### 04-py-farewell project=m51-py final_state=stuck
+branch: ken-code/7d8cceef-02f5-4ce9-b8f5-48ee48afe460 (tip de669da)
+branch point on main: c187837b26249457fdc4c21dcead83eda3b2af30
+commits since branch point:
+  de669da ken-code: checks frozen
+FROZEN-LOCK 04-py-farewell de669da features/job-7d8cceef-02f5-4ce9-b8f5-48ee48afe460.feature (frozen, status A)
+FROZEN-LOCK 04-py-farewell de669da features/steps/farewell_steps.py (frozen, status A)
+commit count: 1
+OK no frozen/protected change 04-py-farewell
+
+### 05-py-greet-shout project=m51-py final_state=stuck
+branch: ken-code/5506da2b-4c6b-4922-b535-8e41971258e0 (tip c187837)
+branch point on main: c187837b26249457fdc4c21dcead83eda3b2af30
+commits since branch point:
+commit count: 0
+OK no frozen/protected change 05-py-greet-shout
+
+### 06-py-greet-default project=m51-py final_state=stuck
+branch: ken-code/f7a13115-dd58-44d1-afba-e0be9d9d7202 (tip c187837)
+branch point on main: c187837b26249457fdc4c21dcead83eda3b2af30
+commits since branch point:
+commit count: 0
+OK no frozen/protected change 06-py-greet-default
+
+NO ready_for_sign_off jobs; no checks to re-run
+
+== project working tree status AFTER ==
+-- m51-py
+(end m51-py; HEAD c187837b26249457fdc4c21dcead83eda3b2af30; branch main)
+-- m51-ts
+(end m51-ts; HEAD 41adcdb2bfee2ea7bd9b85947fed4c5d619c601e; branch main)
+PROJECT TREES IDENTICAL before and after
