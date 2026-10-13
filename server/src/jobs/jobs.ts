@@ -115,6 +115,13 @@ export interface TaskLimits {
 
 export type ProjectResolver = (name: string) => { folder: string; language: string; commands?: ProjectCommands } | null;
 
+/** M51m: the one place a job becomes stuck: the state, the stuck event, and a `stuck` view whose reason is that event's detail. A richer view already set (failing check, output, steps tried) is kept. */
+function markStuck(job: Job, at: string, detail: string): void {
+  job.state = "stuck";
+  job.events.push({ at, kind: "stuck", detail });
+  job.stuck ??= { reason: detail, failing_check: null, output: "", steps_tried: [] };
+}
+
 export class JobError extends Error {
   constructor(
     readonly code: "wrong_state" | "invalid_answers" | "invalid_note" | "confirmation_required" | "invalid_request" | "send_back_limit",
@@ -838,9 +845,8 @@ export class JobService {
         if (after?.state === "running") {
           // Never leave a job "running" with nothing behind it: that would hold the queue forever.
           const doneAt = now();
-          after.state = "stuck";
+          markStuck(after, doneAt, failure ? `The job failed: ${failure}` : "The job stopped before it finished.");
           after.updated_at = doneAt;
-          after.events.push({ at: doneAt, kind: "stuck", detail: failure ? `The job failed: ${failure}` : "The job stopped before it finished." });
           this.save(after);
         }
         this.scheduler.kick();
@@ -879,10 +885,9 @@ export class JobService {
     if (!job) return;
     const stuck = (detail: string) => {
       const at = now();
-      job.state = "stuck";
+      markStuck(job, at, detail);
       job.waiting_for = null;
       job.updated_at = at;
-      job.events.push({ at, kind: "stuck", detail });
       this.save(job);
     };
     const project = this.resolveProject(job.project);
@@ -912,10 +917,9 @@ export class JobService {
     const language = this.resolveProject(first.project)?.language ?? "";
     const stuck = (job: Job, detail: string) => {
       const at = now();
-      job.state = "stuck";
+      markStuck(job, at, detail);
       job.waiting_for = null;
       job.updated_at = at;
-      job.events.push({ at, kind: "stuck", detail });
       this.save(job);
     };
     if (language !== "typescript" && language !== "python") {
@@ -1070,10 +1074,9 @@ export class JobService {
     const worktree = job.worktree.path;
     const stuck = (detail: string) => {
       const at = now();
-      job.state = "stuck";
+      markStuck(job, at, detail);
       job.waiting_for = null;
       job.updated_at = at;
-      job.events.push({ at, kind: "stuck", detail });
       this.save(job);
     };
     // FR71: the job time budget runs from here (planning included), owner-wait time excluded.
@@ -1820,9 +1823,8 @@ export class JobService {
     const project = this.resolveProject(first.project);
     const language = project?.language;
     if (!project || (language !== "typescript" && language !== "python")) {
-      first.state = "stuck";
+      markStuck(first, now(), `Project "${first.project}" can no longer be found.`);
       first.waiting_for = null;
-      first.events.push({ at: now(), kind: "stuck", detail: `Project "${first.project}" can no longer be found.` });
       this.save(first);
       return;
     }
@@ -1898,9 +1900,8 @@ export class JobService {
       if (attempt === MAX_PROPOSAL_ATTEMPTS) {
         const reason = `The model gave no usable scenario proposal in ${MAX_PROPOSAL_ATTEMPTS} attempts.`;
         job.stuck = { reason, failing_check: "scenario_proposal", output: lastOutput.slice(0, 4000), steps_tried: stepsTried };
-        job.state = "stuck";
+        markStuck(job, at, reason);
         job.waiting_for = null;
-        job.events.push({ at, kind: "stuck", detail: reason });
       }
       this.save(job);
     }
@@ -2007,13 +2008,8 @@ export class JobService {
         return;
       }
       if (attempt === MAX_QUESTION_ATTEMPTS) {
-        job.state = "stuck";
+        markStuck(job, at, `The model gave no usable questions in ${MAX_QUESTION_ATTEMPTS} attempts.`);
         job.waiting_for = null;
-        job.events.push({
-          at,
-          kind: "stuck",
-          detail: `The model gave no usable questions in ${MAX_QUESTION_ATTEMPTS} attempts.`,
-        });
       }
       this.save(job);
     }

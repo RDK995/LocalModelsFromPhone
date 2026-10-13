@@ -323,7 +323,8 @@ describe("a job loads its model through the model manager (FR73, FR3, FR6, M46-A
     expect(job.events.at(-1).detail).toContain("Load failed: the runner fell over");
     // Only the clarifying calls made before approval; none once the job was running.
     expect(job.model_calls.map((c: any) => c.step)).toEqual(["questions", "proposal"]);
-    expect(job.stuck).toBeNull();
+    // M51m: a stuck job's record says why, matching the stuck event.
+    expect(job.stuck?.reason).toBe(job.events.at(-1).detail);
     const after = since(mark);
     expect(jobChats(after)).toEqual([]);
     expect(after.slice(0, 2)).toEqual([{ op: "unload", name: OTHER }, loadOfJobModel]);
