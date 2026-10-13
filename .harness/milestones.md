@@ -1064,7 +1064,7 @@ Cycle 1: PASS - implementation diff f59f3a8..d6ea4c6 (production f59f3a8..ae819f
 
 ## M51h — A worker turn that thinks has room to finish, and a reply cut off at the length limit is reported as cut off
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1078,10 +1078,12 @@ C16 (jobs and projects, D-M36-1)
 
 ### As-Built
 
+.harness/as-built/M51h.md - RECORDED - 5/5 files attributed; components C16, C7 (context C6, C4); 3 edges; 2 claim mismatches (C7 ollama client gained done_reason but is not in the Architecture field; C16 change covers cut-off reporting only, no projects-registry or starter-kit file)
+
 ### Acceptance Criteria
 
-- [ ] **M51h-AC1**: Through the server API with a scripted fake Ollama, a worker turn with thinking on is sent `num_predict` 8192 and a worker turn with thinking off is still sent 4096, as seen in the requests the fake Ollama receives.
-- [ ] **M51h-AC2**: When a worker reply stops at its output cap (Ollama `done_reason` "length", or `eval_count` equal to the cap) with no usable action, the model is told its reply was cut off at the length limit and to answer with one JSON action - not "Your reply was not JSON" - and the job's events and `model_calls[]` record the turn as cut off; `cd server && bun test && bun run typecheck` exits 0.
+- [x] **M51h-AC1**: Through the server API with a scripted fake Ollama, a worker turn with thinking on is sent `num_predict` 8192 and a worker turn with thinking off is still sent 4096, as seen in the requests the fake Ollama receives.
+- [x] **M51h-AC2**: When a worker reply stops at its output cap (Ollama `done_reason` "length", or `eval_count` equal to the cap) with no usable action, the model is told its reply was cut off at the length limit and to answer with one JSON action - not "Your reply was not JSON" - and the job's events and `model_calls[]` record the turn as cut off; `cd server && bun test && bun run typecheck` exits 0.
 
 ### Baseline
 
@@ -1101,6 +1103,8 @@ e3e18f237a29c964832bdf1a458c78853c74dda8 on m51h-thinking-room-and-cutoff-report
 
 ### Review
 
+Cycle 1: PASS - implementation diff e3e18f2..f61217b (production e3e18f2..1389c6d); review tier Mid (sonnet, IMPLEMENTATION_DIFF_HIGHEST_MID_TASK_SONNET - T1 Mid, T0 Cheap); M51h-AC1..AC2 PASS; 0 BLOCKER, 0 IMPORTANT, 1 OPTIONAL; validation `cd server && bun test && bun run typecheck` re-run by the reviewer: 1054 pass, 0 fail, typecheck clean (.harness/evidence/M51h-review.log).
+
 ### Review Cycles
 
 0
@@ -1110,6 +1114,7 @@ e3e18f237a29c964832bdf1a458c78853c74dda8 on m51h-thinking-room-and-cutoff-report
 - Ordering: Inserted before M51's fourth run on 2026-10-12 by the owner's decision on M51's research escalation ("Top five (Recommended)"). Not a split of M51: M51's four criteria are unchanged; M51 is IN_PROGRESS and resumes after M51e-M51h are DONE, only with a fresh owner OK for one com.harness.server restart and a fourth six-job run. The third run's jobs stay on the server untouched.
 - Planning note: Shape/size check 2026-10-12 (planning phase after the owner's decision): 2 criteria; real entry point the server API with the scripted fake Ollama; no named operational-complexity signal.
 - Planning note: the 8192 cap is a harness choice, not a recorded Decision; a thinking turn may still be cut off, and at ~4 minutes it uses half an 8-minute attempt. The fourth run's model_calls (M51g) will show whether it is enough.
+- Review note (OPTIONAL, cycle 1): the header comment of server/src/http/jobsCutOff.test.ts (lines 8-10) is copied from M51g and does not describe the M51h cap and cut-off tests; not changed.
 
 ## M51 — Six prepared jobs run end to end on the Mac with the chosen job model
 
