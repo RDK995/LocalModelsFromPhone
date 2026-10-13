@@ -1003,57 +1003,7 @@ Ranks 2 and 3 of .harness/research/M51-run3-failures.md (T16 F1/F2, T17 4, T19 F
 
 Owns: none owned. Traces to: AC46, AC47, AC49.
 
-### Architecture
-
-C16 (jobs and projects, D-M36-1)
-
-### As-Built
-
-.harness/as-built/M51f.md - RECORDED - 9/9 files attributed; components C16; 2 boundary edges (context, pre-existing: C16->C6, C16->C7); no claim mismatches
-
-### Acceptance Criteria
-
-- [x] **M51f-AC1**: Through the server API with a scripted fake Ollama, for both kits, a scenario proposal in which every step is an existing library step (for the Python kit, under the keyword the library defines it under, per M51e) is rejected by the server before the owner sees it, with a reason saying the plan adds no new step to check; no step-definition call is made for it; after 3 such proposals the job ends stuck with `stuck` filled in as M51d-AC2 requires.
-- [x] **M51f-AC2**: A proposal the server rejects gets a specific reason naming the scenario, the step and the rule broken - for run 3 job 01's saved reply (a Then step "I greet them" given one value for a phrase with no placeholder), a reason saying that phrase takes no values - recorded in the job's events, and the next proposal request the fake Ollama receives contains the model's earlier reply and that reason.
-- [x] **M51f-AC3**: A step-definition retry after a rejected reply or a failed red gate sends the model's earlier reply as an assistant message followed by the reason, as seen by the fake Ollama; `cd server && bun test && bun run typecheck` exits 0.
-
-### Baseline
-
-7a38358af9fdd070525333032d06d9f2cc56ef3a on m51f-plan-sent-back-with-reason
-
-### Evidence
-
-Tasks:
-- T1 — no-new-step rule, specific rejection reasons, informed proposal and step-definition retries (scenarios.ts, jobs.ts, stepDefinitions.ts + tests)   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS — commit 20a9f15; packet .harness/tasks/M51f-T1.md; worker .harness/evidence/M51f-T1-worker.log; verifier .harness/evidence/M51f-T1-verifier.log
-
-Per criterion (verifier-confirmed test locations; the reviewer's evidence table decides):
-- M51f-AC1: server/src/http/jobsProposals.test.ts:169, :185 (TS); server/src/http/jobsRedGatePython.test.ts:326 (Python); server/src/jobs/scenarios.test.ts:421 (Python other-keyword plan not rejected)
-- M51f-AC2: server/src/http/jobsProposals.test.ts:194 (run-3 job 01 reply, fixture compact JSON of .harness/research/M51-run3/T18-scenario-proposal.md:43-60)
-- M51f-AC3: server/src/http/jobsRedGate.test.ts:191, :300; server/src/http/jobsRedGatePython.test.ts:209, :302; full suite below
-
-### Validation
-
-- `cd server && bun test src/jobs/scenarios.test.ts src/jobs/stepDefinitions.test.ts src/http/jobsProposals.test.ts src/http/jobsRedGate.test.ts src/http/jobsRedGatePython.test.ts` — exit 0, 93 pass, 0 fail (T1 verifier)
-- Milestone validation for the reviewer to run once: `cd server && bun test && bun run typecheck` — T1 verifier observed 1044 pass, 0 fail, typecheck exit 0; baseline 7a38358: 1035 pass, 0 fail, exit 0
-
-### Review
-
-Cycle 1: PASS - implementation diff 7a38358..e0e8c3c (production 7a38358..20a9f15); review tier Mid (sonnet, IMPLEMENTATION_DIFF_HIGHEST_MID_TASK_SONNET - T1 Mid); M51f-AC1..AC3 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; validation `cd server && bun test && bun run typecheck` re-run by the reviewer: 1044 pass, 0 fail, typecheck printed no errors (exit code not captured by the reviewer; T1 verifier recorded exit 0) (.harness/evidence/M51f-review.log).
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Ordering: Inserted before M51's fourth run on 2026-10-12 by the owner's decision on M51's research escalation ("Top five (Recommended)"). Not a split of M51: M51's four criteria are unchanged; M51 is IN_PROGRESS and resumes after M51e-M51h are DONE, only with a fresh owner OK for one com.harness.server restart and a fourth six-job run. The third run's jobs stay on the server untouched.
-- Planning note: Shape/size check 2026-10-12 (planning phase after the owner's decision): 3 criteria; real entry point the server API with the scripted fake Ollama; one signal considered (MULTIPLE_OUTCOMES), seam checked and kept together - see Outcome.
-- Implementation note: new job event kind `proposal_rejected` ("attempt N: <reason>") added because the proposal loop emitted no event for an invalid reply; JobEvent.kind is a plain string (server/src/jobs/jobStore.ts:49) and no client consumes job event kinds. A step-definition retry after a model-call error (no reply text) keeps the old inline reason paragraph, since there is no earlier reply to send.
-- Noticed while explaining the job flow to the owner (2026-10-12, read-only review of committed code at 7a38358; not verified by a test, not implemented):
-  - Approved jobs' new step phrases are added to the server step library (stepLibrary.ts) but the job branch is never merged, so a later job is offered those phrases as already defined while their definitions exist only on the old branch; likely fails the red-gate dry run as undefined. Not yet hit: no run has reached sign-off approval.
-  - Python: a step that is new only because of its keyword (M51e) is not added to the step library at sign-off approval; only steps proposed as new are.
-  - Three stuck paths still record a one-line reason only, without the full stuck detail M51a/M51d added: questions giving up, planning giving up, final checks failing.
-  - The re-plan retry (taskPlan) sends reasons but not the model's earlier plan; M51f covered proposals and step definitions only.
+Detail: `.harness/archive/M51f.md`
 
 ## M51g — Every model answer in a job is kept, clipped, in its record, and scenario and step-definition calls are logged like the other job calls
 
