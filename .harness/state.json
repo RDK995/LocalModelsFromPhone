@@ -23556,7 +23556,7 @@
       "architecture": "C16 (jobs and projects, D-M36-1)",
       "requirements": [],
       "traces": "AC46, AC47, AC49",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "fadb5261f2516ed9067a6a3b82ec89129b704d52 on m51m-stuck-says-why",
@@ -23566,13 +23566,20 @@
           "id": "M51m-AC1",
           "text": "Through the server API with a scripted fake Ollama, a job stopped because its plan was rejected twice when both plan model calls fail (the trial 06 case) ends with state \"stuck\" and a non-null `stuck` whose reason matches the stuck event's detail.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsStuckReason.test.ts \"M51m-AC1: both plan model calls failing makes the job stuck with the plan-rejected reason\"",
+            ".harness/evidence/M51m-T1-verifier.log"
+          ]
         },
         {
           "id": "M51m-AC2",
           "text": "For each other place the server sets a job's state to \"stuck\", a test shows the job's `stuck` is non-null with a reason matching its stuck event; `cd server && bun test && bun run typecheck` exits 0.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsStuckReason.test.ts 11 M51m-AC2 runtime tests (questions, scenario proposal, project gone at proposal and at approve, worktree creation, feature file, red gate, frozen-checks commit, ladder, final checks) and the source guard \"M51m-AC2: every stuck transition in jobs.ts goes through the one helper\"",
+            "server/src/http/jobsJobModel.test.ts case (e) (step-wrapper path, jobs.ts:848)",
+            "cd server && bun test && bun run typecheck exit 0 (1092 pass, 0 fail) - .harness/evidence/M51m-T1-verifier.log"
+          ]
         }
       ],
       "tasks": [
@@ -23586,15 +23593,42 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "one helper in jobs.ts used by every stuck transition, plus HTTP-level fake-Ollama tests per path; no state-transition change"
           },
-          "attempts": [],
-          "status": "TODO",
-          "commit": null
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "INTERRUPTED",
+              "evidence": ".harness/evidence/M51m-T1-worker.log",
+              "note": "worker hit its 40-turn limit with no report; work persisted on disk (markStuck helper, 13 tests); full suite then 1090/2. Not a spent rung."
+            },
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "evidence": ".harness/evidence/M51m-T1-verifier.log",
+              "note": "continuation from persisted state; fixed jobsJobModel.test.ts:326 (asserted stuck null, the fault itself) to assert stuck.reason equals event detail; other earlier failure did not reproduce. Verifier: focused 63/0 exit 0, full bun test 1092/0 exit 0, typecheck exit 0; files within allowed list; tests weakened NO."
+            }
+          ],
+          "status": "DONE",
+          "commit": "d2f0d55bff33b62ece35622a112d9f338f4629df"
         }
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
-      "follow_ups": [],
+      "validation": [
+        {
+          "command": "cd server && bun test && bun run typecheck",
+          "result": "exit 0 (1092 pass, 0 fail; tsc clean) at task verification on the T1 tree",
+          "artifact": ".harness/evidence/M51m-T1-verifier.log"
+        }
+      ],
+      "follow_ups": [
+        "For the reviewer: three stuck paths have no runtime test, only the source guard (markStuck is the only state=\"stuck\" site besides start-refused): project gone inside writeAndProveChecks (jobs.ts:926), project gone before final checks (jobs.ts:1103), recording sign-off changes failed (jobs.ts:1117). The worker did not give a reason they are unreachable without a new seam.",
+        "Test change for the reviewer: server/src/http/jobsJobModel.test.ts:326 `expect(job.stuck).toBeNull()` (asserted the fault) now asserts stuck.reason equals the last event's detail; authorised by the T1 packet.",
+        "An unidentified full-suite failure seen once in the interrupted worker's run (1090/2) did not reproduce in two later full runs; possible flake."
+      ],
       "complexity_signals": [],
       "ordering_decision": "Inserted before M51's fifth run by the owner's decision of 2026-10-13 (\"Fix our mistakes (Recommended)\", M51 Evidence); not a split of M51. M51 resumes after M51j-M51m are DONE, only with a fresh owner OK for a restart and a fifth run.",
       "plan": null,

@@ -1119,7 +1119,7 @@ e8e9517de0190ed3666f56e03c5b80c4f016fdd5 on m51l-plan-unit-command-allowed
 
 ## M51m — Every job that ends stuck says why in its record
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -1144,9 +1144,13 @@ fadb5261f2516ed9067a6a3b82ec89129b704d52 on m51m-stuck-says-why
 
 ### Evidence
 
-- T1 packet .harness/tasks/M51m-T1.md (Mid, sonnet, ORDINARY_IMPLEMENTATION): pending
+- T1 — every stuck path sets `stuck` (packet .harness/tasks/M51m-T1.md)   Mid (ORDINARY_IMPLEMENTATION), attempt 3 INTERRUPTED (turn limit, work persisted) -> continuation at Mid, PASS; commit d2f0d55
+- M51m-AC1: jobsStuckReason.test.ts "M51m-AC1: both plan model calls failing makes the job stuck with the plan-rejected reason" (verifier log .harness/evidence/M51m-T1-verifier.log)
+- M51m-AC2: jobsStuckReason.test.ts 11 runtime M51m-AC2 tests plus source guard "every stuck transition in jobs.ts goes through the one helper"; jobsJobModel.test.ts case (e) for the step wrapper (jobs.ts:848); full suite exit 0
 
 ### Validation
+
+`cd server && bun test && bun run typecheck` - exit 0 (1092 pass, 0 fail; tsc clean) on the T1 tree, .harness/evidence/M51m-T1-verifier.log
 
 ### Review
 
@@ -1159,6 +1163,9 @@ fadb5261f2516ed9067a6a3b82ec89129b704d52 on m51m-stuck-says-why
 - Ordering: Inserted before M51's fifth run by the owner's decision of 2026-10-13 ("Fix our mistakes (Recommended)", M51 Evidence); not a split of M51. M51 stays IN_PROGRESS and resumes after M51j-M51m are DONE, only with a fresh owner OK for one com.harness.server restart and a fifth six-job run on qwen3.6:35b-a3b. Jobs from earlier runs stay on the server untouched.
 - Planning note: Shape/size check 2026-10-13 (planning phase after the owner's decision): 2 criteria; real entry point the server API with the scripted fake Ollama; no named operational-complexity signal.
 - Planning note: implementation-phase check 2026-10-13: 2 criteria, real entry point the server API with the scripted fake Ollama, no named complexity signal. M51k archived to .harness/archive/M51k.md at phase open (milestones.md 1485 -> 1441 lines; remaining length is M51 IN_PROGRESS and stubs).
+- For the reviewer: three stuck paths have no runtime test, only the source guard (markStuck is the only state="stuck" site besides start-refused): project gone inside writeAndProveChecks (jobs.ts:926), project gone before final checks (jobs.ts:1103), recording sign-off changes failed (jobs.ts:1117). The worker did not give a reason they are unreachable without a new seam.
+- Test change for the reviewer: server/src/http/jobsJobModel.test.ts:326 `expect(job.stuck).toBeNull()` (asserted the fault) now asserts stuck.reason equals the last event's detail; authorised by the T1 packet.
+- An unidentified full-suite failure seen once in the interrupted worker's run (1090/2) did not reproduce in two later full runs; possible flake.
 
 ## M51 — Six prepared jobs run end to end on the Mac with the chosen job model
 
