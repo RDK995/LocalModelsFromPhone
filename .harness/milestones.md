@@ -1063,51 +1063,7 @@ Fault from .harness/evidence/M51i/diagnosis.md Section 4 item 5 (both models; tr
 
 Owns: none owned. Traces to: AC46, AC47, AC49.
 
-### Architecture
-
-C16 (jobs and projects, D-M36-1)
-
-### As-Built
-
-`.harness/as-built/M51k.md` — RECORDED: 4/4 files attributed; component C16 (C7, C6 context); 2 edges (pre-existing type imports, no new cross-component edge); 0 claim mismatches.
-
-### Acceptance Criteria
-
-- [x] **M51k-AC1**: Through the server API with a scripted fake Ollama, a Python job whose step-definition reply is otherwise valid but has an unused import (`import importlib`, not used) passes the red gate's typecheck: the unused import is removed from the written step file before the typecheck, and a job event names the import removed.
-- [x] **M51k-AC2**: A Python step-definition reply with a real type error (not an unused import) still fails the red gate with `compile_error`, and an import the file does use is kept; `cd server && bun test && bun run typecheck` exits 0.
-
-### Baseline
-
-4647b2f9d3bbec066dce5cc5b79156ac98868079 on m51k-unused-import-removed
-
-### Evidence
-
-Tasks:
-```
-M51k-T1 — unused Python imports removed before the red gate   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS — commit 98415cf
-```
-- M51k-AC1: server/src/http/jobsRedGatePython.test.ts "M51k-AC1: an unused import in a step reply is removed..." (real pyright/behave: no step_definitions_rejected, 'attempt 1: passed', exactly one step_definitions_unused_imports_removed event whose detail contains "importlib", written step file lacks 'import importlib'); stepDefinitions.test.ts removeUnusedPythonImports unit tests - .harness/evidence/M51k-T1-verifier.log
-- M51k-AC2: jobsRedGatePython.test.ts "M51k-AC2 (type error)" (gate events contain compile_error and 'attempt 1: failed', no unused-import event) and "M51k-AC2 (used import kept)" (written file keeps 'import importlib', 'attempt 1: passed', no event); cd server && bun test && bun run typecheck exit 0, 1069 pass - .harness/evidence/M51k-T1-verifier.log
-
-### Validation
-
-- `cd server && bun test && bun run typecheck` — exit 0 (1069 pass, 0 fail; tsc clean), verifier run on the T1 tree — `.harness/evidence/M51k-T1-verifier.log`. Reviewer to re-run.
-
-### Review
-
-- Cycle 1: PASS — tier Mid, model sonnet (reason IMPLEMENTATION_DIFF_HIGHEST_MID_TASK_SONNET: the one task, T1, was Mid-routed); diff 4647b2f9d3bbec066dce5cc5b79156ac98868079..478da0c, whole milestone; per-criterion M51k-AC1 PASS, M51k-AC2 PASS; findings 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; reviewer re-ran `cd server && bun test && bun run typecheck` (1069 pass, 0 fail; tsc clean); no report written (PASS); no review log left.
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Ordering: Inserted before M51's fifth run by the owner's decision of 2026-10-13 ("Fix our mistakes (Recommended)", M51 Evidence); not a split of M51. M51 stays IN_PROGRESS and resumes after M51j-M51m are DONE, only with a fresh owner OK for one com.harness.server restart and a fifth six-job run on qwen3.6:35b-a3b. Jobs from earlier runs stay on the server untouched.
-- Planning note: Shape/size check 2026-10-13 (planning phase after the owner's decision): 2 criteria; real entry point the server API with the scripted fake Ollama; no named operational-complexity signal.
-- An unused import whose line carries '# pyright: ignore', '# noqa' or '# type: ignore' is left in place by removeUnusedPythonImports (it cannot raise reportUnusedImport, so the red gate is unaffected).
-- jobsRedGatePython.test.ts cannot be run with a -t name filter: its tests depend on the file's earlier setup test, and a filtered run hung over 600 s in the worker's session (pre-existing, outside M51k scope).
-- Planning note: implementation-phase check 2026-10-13: 2 criteria, real entry point the server API with the scripted fake Ollama, no named complexity signal. M51i archived to .harness/archive/M51i.md at phase open (milestones.md 1593 -> 1496 lines; remaining length is M51 IN_PROGRESS and stubs, nothing else archivable).
+Detail: `.harness/archive/M51k.md`
 
 ## M51l — A plan whose unit test command the job may not run is sent back with the reason
 
@@ -1163,7 +1119,7 @@ e8e9517de0190ed3666f56e03c5b80c4f016fdd5 on m51l-plan-unit-command-allowed
 
 ## M51m — Every job that ends stuck says why in its record
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1184,7 +1140,11 @@ C16 (jobs and projects, D-M36-1)
 
 ### Baseline
 
+fadb5261f2516ed9067a6a3b82ec89129b704d52 on m51m-stuck-says-why
+
 ### Evidence
+
+- T1 packet .harness/tasks/M51m-T1.md (Mid, sonnet, ORDINARY_IMPLEMENTATION): pending
 
 ### Validation
 
@@ -1198,6 +1158,7 @@ C16 (jobs and projects, D-M36-1)
 
 - Ordering: Inserted before M51's fifth run by the owner's decision of 2026-10-13 ("Fix our mistakes (Recommended)", M51 Evidence); not a split of M51. M51 stays IN_PROGRESS and resumes after M51j-M51m are DONE, only with a fresh owner OK for one com.harness.server restart and a fifth six-job run on qwen3.6:35b-a3b. Jobs from earlier runs stay on the server untouched.
 - Planning note: Shape/size check 2026-10-13 (planning phase after the owner's decision): 2 criteria; real entry point the server API with the scripted fake Ollama; no named operational-complexity signal.
+- Planning note: implementation-phase check 2026-10-13: 2 criteria, real entry point the server API with the scripted fake Ollama, no named complexity signal. M51k archived to .harness/archive/M51k.md at phase open (milestones.md 1485 -> 1441 lines; remaining length is M51 IN_PROGRESS and stubs).
 
 ## M51 — Six prepared jobs run end to end on the Mac with the chosen job model
 
