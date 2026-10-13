@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M51m",
+  "current_milestone": "M51",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -23556,29 +23556,35 @@
       "architecture": "C16 (jobs and projects, D-M36-1)",
       "requirements": [],
       "traces": "AC46, AC47, AC49",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "fadb5261f2516ed9067a6a3b82ec89129b704d52 on m51m-stuck-says-why",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M51m.md",
+        "result": "RECORDED - 3/3 files attributed; component C16; 1 edge; 1 claim mismatch (architecture.md has no ### C16 entry under ## Components; C16 defined only in D-M36-1)"
+      },
       "criteria": [
         {
           "id": "M51m-AC1",
           "text": "Through the server API with a scripted fake Ollama, a job stopped because its plan was rejected twice when both plan model calls fail (the trial 06 case) ends with state \"stuck\" and a non-null `stuck` whose reason matches the stuck event's detail.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/jobsStuckReason.test.ts \"M51m-AC1: both plan model calls failing makes the job stuck with the plan-rejected reason\"",
-            ".harness/evidence/M51m-T1-verifier.log"
+            ".harness/evidence/M51m-T1-verifier.log",
+            "review cycle 1 PASS (sonnet), .harness/evidence/M51m-review.log"
           ]
         },
         {
           "id": "M51m-AC2",
           "text": "For each other place the server sets a job's state to \"stuck\", a test shows the job's `stuck` is non-null with a reason matching its stuck event; `cd server && bun test && bun run typecheck` exits 0.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "server/src/http/jobsStuckReason.test.ts 11 M51m-AC2 runtime tests (questions, scenario proposal, project gone at proposal and at approve, worktree creation, feature file, red gate, frozen-checks commit, ladder, final checks) and the source guard \"M51m-AC2: every stuck transition in jobs.ts goes through the one helper\"",
-            "server/src/http/jobsJobModel.test.ts case (e) (step-wrapper path, jobs.ts:848)",
-            "cd server && bun test && bun run typecheck exit 0 (1092 pass, 0 fail) - .harness/evidence/M51m-T1-verifier.log"
+            "server/src/http/jobsStuckReason.test.ts 11 runtime M51m-AC2 tests plus source guard \"every stuck transition in jobs.ts goes through the one helper\"",
+            "server/src/http/jobsJobModel.test.ts case (e) (step wrapper)",
+            "cd server && bun test && bun run typecheck exit 0 (1092 pass, 0 fail)",
+            ".harness/evidence/M51m-T1-verifier.log",
+            "review cycle 1 PASS (sonnet), .harness/evidence/M51m-review.log"
           ]
         }
       ],
@@ -23615,7 +23621,28 @@
           "commit": "d2f0d55bff33b62ece35622a112d9f338f4629df"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "IMPLEMENTATION_DIFF_HIGHEST_MID_TASK_SONNET",
+          "diff_range": "fadb5261f2516ed9067a6a3b82ec89129b704d52..16fe3e1",
+          "scope": "whole milestone (cycle 1); every criterion graded",
+          "artifact": null,
+          "review_log": ".harness/evidence/M51m-review.log",
+          "per_criterion": {
+            "M51m-AC1": "PASS",
+            "M51m-AC2": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 0
+          }
+        }
+      ],
       "findings": [],
       "validation": [
         {

@@ -1119,7 +1119,7 @@ e8e9517de0190ed3666f56e03c5b80c4f016fdd5 on m51l-plan-unit-command-allowed
 
 ## M51m — Every job that ends stuck says why in its record
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1133,10 +1133,12 @@ C16 (jobs and projects, D-M36-1)
 
 ### As-Built
 
+.harness/as-built/M51m.md — RECORDED - 3/3 files attributed; component C16; 1 edge; 1 claim mismatch (architecture.md has no ### C16 entry under ## Components; C16 defined only in D-M36-1)
+
 ### Acceptance Criteria
 
-- [ ] **M51m-AC1**: Through the server API with a scripted fake Ollama, a job stopped because its plan was rejected twice when both plan model calls fail (the trial 06 case) ends with state "stuck" and a non-null `stuck` whose reason matches the stuck event's detail.
-- [ ] **M51m-AC2**: For each other place the server sets a job's state to "stuck", a test shows the job's `stuck` is non-null with a reason matching its stuck event; `cd server && bun test && bun run typecheck` exits 0.
+- [x] **M51m-AC1**: Through the server API with a scripted fake Ollama, a job stopped because its plan was rejected twice when both plan model calls fail (the trial 06 case) ends with state "stuck" and a non-null `stuck` whose reason matches the stuck event's detail.
+- [x] **M51m-AC2**: For each other place the server sets a job's state to "stuck", a test shows the job's `stuck` is non-null with a reason matching its stuck event; `cd server && bun test && bun run typecheck` exits 0.
 
 ### Baseline
 
@@ -1153,6 +1155,8 @@ fadb5261f2516ed9067a6a3b82ec89129b704d52 on m51m-stuck-says-why
 `cd server && bun test && bun run typecheck` - exit 0 (1092 pass, 0 fail; tsc clean) on the T1 tree, .harness/evidence/M51m-T1-verifier.log
 
 ### Review
+
+Cycle 1: PASS (Mid tier, sonnet; reason IMPLEMENTATION_DIFF_HIGHEST_MID_TASK_SONNET; diff fadb526..16fe3e1, whole milestone, every criterion graded). M51m-AC1 PASS, M51m-AC2 PASS; findings 0 BLOCKER / 0 IMPORTANT / 0 OPTIONAL; no report file. Log .harness/evidence/M51m-review.log.
 
 ### Review Cycles
 
