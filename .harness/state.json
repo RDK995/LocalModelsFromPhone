@@ -23690,7 +23690,10 @@
             ".harness/evidence/M51-T7-verifier.log",
             ".harness/milestones.md M51 Evidence: owner consent for the third run, 2026-10-12",
             ".harness/evidence/M51/run3/readiness.log",
-            ".harness/evidence/M51-T12-verifier.log"
+            ".harness/evidence/M51-T12-verifier.log",
+            ".harness/milestones.md M51 Evidence: owner consent for the fifth run, 2026-10-13",
+            ".harness/evidence/M51/run5/readiness.log",
+            ".harness/evidence/M51-T26-verifier.log"
           ]
         },
         {
@@ -24429,6 +24432,78 @@
           "evidence": [
             ".harness/evidence/M51/run4/branch-checks.log",
             ".harness/evidence/M51-T24-verifier.log"
+          ]
+        },
+        {
+          "id": "M51-T25",
+          "title": "archive M51l detail",
+          "packet": ".harness/tasks/M51-T25.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "move one settled milestone's text verbatim to an archive file"
+          },
+          "attempts": [
+            {
+              "n": 1,
+              "tier": "Cheap",
+              "result": "PASS"
+            }
+          ],
+          "status": "DONE",
+          "evidence": [
+            ".harness/archive/M51l.md",
+            ".harness/evidence/M51-T25-verifier.log"
+          ]
+        },
+        {
+          "id": "M51-T26",
+          "title": "fifth-run restart and readiness",
+          "packet": ".harness/tasks/M51-T26.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "single live restart, once only, plus existing read-only readiness script"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "detail": "one kickstart 2026-10-13 19:11:23 BST, pid 5042 -> 58544, readiness exit 0"
+            }
+          ],
+          "status": "ACCEPTED",
+          "evidence": [
+            ".harness/evidence/M51/run5/readiness.log",
+            ".harness/evidence/M51/run5/readiness.exit",
+            ".harness/evidence/M51-T26-verifier.log"
+          ]
+        },
+        {
+          "id": "M51-T27",
+          "title": "fifth run of the six jobs with the driver",
+          "packet": ".harness/tasks/M51-T27.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "long live-environment run of an already-verified driver"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "CONTINUE",
+              "detail": "driver started once 2026-10-13 18:12:09Z, pids 59451/59456; handoff .harness/tasks/M51-T27.handoff.md; must never be started again"
+            }
+          ],
+          "status": "IN_PROGRESS",
+          "evidence": [
+            ".harness/evidence/M51/run5/pre-run-readiness.log",
+            ".harness/tasks/M51-T27.handoff.md"
           ]
         }
       ],

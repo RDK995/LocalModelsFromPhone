@@ -1,0 +1,22 @@
+== pgrep
+== live-run.log exists?
+ls: .harness/evidence/M51/run5/live-run.log: No such file or directory
+== readiness
+OK launchd: state=running pid=58544
+OK process-start: Tue 13 Oct 19:11:23 2026 (epoch 1791915083)
+OK commit: HEAD 44b7e80a5df96be6670b3cc3a27a682b7dc103d4 descends from 5f73b8d
+OK started-after-head: process start 1791915083 > HEAD commit time 1791915066
+OK server-reply: GET /v1/state -> 200
+OK job-model-config: /Users/ryankenny/.phone-models/job-model.json: model=qwen3.6:35b-a3b num_ctx=32768
+OK ollama-version: 0.32.14
+OK model-installed: qwen3.6:35b-a3b in /api/tags
+failures: 0
+== restart head
+OK commit: HEAD 44b7e80a5df96be6670b3cc3a27a682b7dc103d4 descends from 5f73b8d
+OK started-after-head: process start 1791915083 > HEAD commit time 1791915066
+HEAD: 44b7e80a5df96be6670b3cc3a27a682b7dc103d4
+merge-base --is-ancestor 9a5554f HEAD: exit 0
+== HEAD
+44b7e80a5df96be6670b3cc3a27a682b7dc103d4
+Counter({'stuck': 27, 'thrown_away': 3})
+driver started: 2026-10-13 19:12:09 +0100
