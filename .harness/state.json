@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M51",
+  "current_milestone": "M51n",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -78,7 +78,11 @@
     "FR71": "M45",
     "FR73": "M46",
     "FR77": "M47",
-    "FR74": "M49"
+    "FR74": "M49",
+    "FR80": "M51n",
+    "FR79": "M51o",
+    "FR78": "M51p",
+    "FR81": "M51r"
   },
   "milestones": {
     "M1": {
@@ -23664,13 +23668,323 @@
         "Implementation-phase check 2026-10-13: 2 criteria, real entry point the server API with the scripted fake Ollama, no named complexity signal. M51k archived to .harness/archive/M51k.md at phase open (milestones.md 1485 -> 1441 lines; remaining length is M51 IN_PROGRESS and stubs)."
       ]
     },
+    "M51n": {
+      "id": "M51n",
+      "title": "Each proposed scenario is labelled new or keeps working, and only the new ones must fail first",
+      "outcome": "FR80 and the label part of amended FR66/FR67. The scenario proposal schema gains a per-scenario label, *new* or *keeps working*; a proposal with no *new* scenario is refused by code and proposed again; at the red gate a *new* scenario must fail on a Then assertion and a *keeps working* scenario must pass (a failing one goes back with its reason and uses an attempt); labels are kept in the job record and shown on the phone's scenario approval and sign-off screens. From run 5 job 05 (\"Greet normally without loud argument\" required to fail). Signals counted: none named (server jobs pipeline + app screens, 2 subsystems; ~4 production files; 2-3 worker tasks); not split.",
+      "architecture": "C16 (jobs and projects, D-M36-1); C1 app job screens",
+      "requirements": [
+        "FR80"
+      ],
+      "traces": "AC51, AC52",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M51n-AC1",
+          "text": "Through the server API with a scripted fake Ollama, a scenario proposal whose scenarios are all labelled *keeps working* is refused by code and proposed again (the refusal and its reason are in the job record), and an accepted proposal's scenarios carry their labels in the job returned by the API.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51n-AC2",
+          "text": "Through the server API with a scripted fake Ollama, at the red gate a job whose *new* scenario fails on a `Then` assertion and whose *keeps working* scenario passes is locked; a job whose *keeps working* scenario fails is sent back to the model with that reason and uses one step-definition attempt.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51n-AC3",
+          "text": "Each approved scenario keeps its label in the job record and in the sign-off data; the app's scenario-approval and sign-off screens show each scenario's label (app tests).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51n-AC4",
+          "text": "`cd server && bun test && bun run typecheck` exits 0, and the app's test and typecheck commands exit 0.",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [],
+      "complexity_signals": [],
+      "ordering_decision": "Ordering: inserted before M51's sixth run by the owner's decision of 2026-10-13 after run 5 (\"Review the checks, tidy them and switch to the coder model, after run 5\", Decisions in .harness/requirements.md; FR78-FR81, AC51, AC52). Not a split of M51. Order is the order a job meets them: M51n labels (FR80) -> M51o lint/typecheck and the shared 4-attempt budget (FR79) -> M51p scenario review (FR78 A) -> M51q step-definition review (FR78 B) -> M51r coder model, thinking off (FR81) -> M51s live proof of AC51 on the Mac -> M51 resumes for run 6 (AC52). Nothing on the Mac (job-model file, server restart, live model time) changes without a fresh owner OK.",
+      "plan": null,
+      "planning_notes": [
+        "Shape/size check 2026-10-13 (planning after run 5): 4 criteria."
+      ]
+    },
+    "M51o": {
+      "id": "M51o",
+      "title": "Step definitions are tidied, linted and typechecked before they are locked, within four attempts in all",
+      "outcome": "FR79 and the attempt budget of amended FR67. After the model writes step definitions the server runs the project's safe automatic fixes on just those files (formatter; linter fix mode where the language tool has one, e.g. `ruff check --fix`), then the project's lint and typecheck; errors in the new step files go back with the trimmed output and use one attempt; lint/typecheck, review (M51q) and red-gate failures share 4 attempts in total (was 3). From run 5 jobs 04 (locked step file with a lint error) and 06 (unused import). Signals counted: none named; not split.",
+      "architecture": "C16 (jobs and projects, D-M36-1)",
+      "requirements": [
+        "FR79"
+      ],
+      "traces": "AC51, AC52",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M51o-AC1",
+          "text": "Through the server API with a scripted fake Ollama, on a Python project a step-definition reply with an unused import and a formatting fault is fixed automatically, and the fixed file is what is proved and locked (its recorded hash matches the fixed file).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51o-AC2",
+          "text": "Through the server API with a scripted fake Ollama, on a TypeScript and on a Python project, a step-definition reply with a lint or typecheck error the safe fixes do not clear goes back to the model with the trimmed output and uses one attempt; a corrected reply then reaches the red gate.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51o-AC3",
+          "text": "Through the server API with a scripted fake Ollama, step-definition failures from lint/typecheck and the red gate count against one budget: the fourth failed attempt in total ends the job *stuck* with its reason recorded, and a pass on the fourth attempt is locked.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51o-AC4",
+          "text": "`cd server && bun test && bun run typecheck` exits 0.",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [],
+      "complexity_signals": [],
+      "ordering_decision": "Ordering: inserted before M51's sixth run by the owner's decision of 2026-10-13 after run 5 (\"Review the checks, tidy them and switch to the coder model, after run 5\", Decisions in .harness/requirements.md; FR78-FR81, AC51, AC52). Not a split of M51. Order is the order a job meets them: M51n labels (FR80) -> M51o lint/typecheck and the shared 4-attempt budget (FR79) -> M51p scenario review (FR78 A) -> M51q step-definition review (FR78 B) -> M51r coder model, thinking off (FR81) -> M51s live proof of AC51 on the Mac -> M51 resumes for run 6 (AC52). Nothing on the Mac (job-model file, server restart, live model time) changes without a fresh owner OK.",
+      "plan": null,
+      "planning_notes": [
+        "Shape/size check 2026-10-13 (planning after run 5): 4 criteria."
+      ]
+    },
+    "M51p": {
+      "id": "M51p",
+      "title": "Proposed scenarios get a fresh-context review before the owner sees them",
+      "outcome": "FR78(A). Every scenario proposal is reviewed by a separate job-model call that carries none of the proposer's conversation and returns a schema-checked *pass* or *fail* with reasons; a fail goes back to the proposer, up to 3 rewrites that are not owner rejections; after the third failed rewrite the owner sees the last version with the objection and decides; invalid verdicts are re-asked twice then count as a fail; every review call is logged with FR41's fields. From run 5 jobs 01, 02, 04, 06. Signals counted: none named (server + app objection display); not split.",
+      "architecture": "C16 (jobs and projects, D-M36-1); C1 app job screens",
+      "requirements": [
+        "FR78"
+      ],
+      "traces": "AC51, AC52",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M51p-AC1",
+          "text": "Through the server API with a scripted fake Ollama, every scenario proposal (including one made after an owner rejection) is reviewed by a separate model call whose messages contain the request, the questions and answers, the labelled proposal and the step library and none of the proposer's conversation; a *pass* lets the owner see it and a *fail* sends it back to the proposer with the reasons.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51p-AC2",
+          "text": "Through the server API with a scripted fake Ollama, after 3 failed rewrites the owner sees the last proposal with the reviewer's objection and can approve or reject it as usual; the rewrites do not count toward the 3 owner rejections; the app's scenario screen shows the objection (app test).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51p-AC3",
+          "text": "Through the server API with a scripted fake Ollama, an invalid or empty verdict is asked again up to twice and then counts as a failed review; every review call is in the job record with FR41's fields.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51p-AC4",
+          "text": "`cd server && bun test && bun run typecheck` exits 0, and the app's test and typecheck commands exit 0.",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [],
+      "complexity_signals": [],
+      "ordering_decision": "Ordering: inserted before M51's sixth run by the owner's decision of 2026-10-13 after run 5 (\"Review the checks, tidy them and switch to the coder model, after run 5\", Decisions in .harness/requirements.md; FR78-FR81, AC51, AC52). Not a split of M51. Order is the order a job meets them: M51n labels (FR80) -> M51o lint/typecheck and the shared 4-attempt budget (FR79) -> M51p scenario review (FR78 A) -> M51q step-definition review (FR78 B) -> M51r coder model, thinking off (FR81) -> M51s live proof of AC51 on the Mac -> M51 resumes for run 6 (AC52). Nothing on the Mac (job-model file, server restart, live model time) changes without a fresh owner OK.",
+      "plan": null,
+      "planning_notes": [
+        "Shape/size check 2026-10-13 (planning after run 5): 4 criteria."
+      ]
+    },
+    "M51q": {
+      "id": "M51q",
+      "title": "Step definitions get a fresh-context review before the red gate",
+      "outcome": "FR78(B), owned with FR78 by M51p. After M51o's lint and typecheck pass, a separate job-model call given the request, questions and answers, the `.feature`, the new step definitions and the project files they import (read-only), and none of the writer's conversation, returns *pass* or *fail* with reasons; a fail uses one of the 4 shared attempts. Signals counted: none named; not split.",
+      "architecture": "C16 (jobs and projects, D-M36-1)",
+      "requirements": [],
+      "traces": "FR78(B), AC51, AC52",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M51q-AC1",
+          "text": "Through the server API with a scripted fake Ollama, after lint and typecheck pass the step definitions are reviewed by a separate model call whose messages contain the request, questions and answers, `.feature` file, new step definitions and the project files they import, and none of the writer's conversation; a *pass* goes on to the red gate.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51q-AC2",
+          "text": "Through the server API with a scripted fake Ollama, a *fail* verdict (e.g. a `Then` that does not assert the stated result) goes back to the writer with the reasons and uses one of the 4 shared attempts; the job ends *stuck* with the reason when the budget is spent.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51q-AC3",
+          "text": "Through the server API with a scripted fake Ollama, an invalid or empty verdict is asked again up to twice and then counts as a failed review; each review call is in the job record with FR41's fields.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51q-AC4",
+          "text": "`cd server && bun test && bun run typecheck` exits 0.",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [],
+      "complexity_signals": [],
+      "ordering_decision": "Ordering: inserted before M51's sixth run by the owner's decision of 2026-10-13 after run 5 (\"Review the checks, tidy them and switch to the coder model, after run 5\", Decisions in .harness/requirements.md; FR78-FR81, AC51, AC52). Not a split of M51. Order is the order a job meets them: M51n labels (FR80) -> M51o lint/typecheck and the shared 4-attempt budget (FR79) -> M51p scenario review (FR78 A) -> M51q step-definition review (FR78 B) -> M51r coder model, thinking off (FR81) -> M51s live proof of AC51 on the Mac -> M51 resumes for run 6 (AC52). Nothing on the Mac (job-model file, server restart, live model time) changes without a fresh owner OK.",
+      "plan": null,
+      "planning_notes": [
+        "Shape/size check 2026-10-13 (planning after run 5): 4 criteria."
+      ]
+    },
+    "M51r": {
+      "id": "M51r",
+      "title": "Jobs run on the coder model with thinking off, and a task's second retry is a fresh conversation",
+      "outcome": "FR81 and amended FR68/FR71. Every job call runs with thinking off (planning included); FR71's second rung becomes a retry from the task's last commit in a fresh conversation with the failure output; a job configured with `qwen3-coder-next:latest` at num_ctx 32768 loads it through FR3's path and leaves it loaded when the job leaves *running*. Code and tests only: switching the Mac's job-model file is M51s's, with the owner's OK. Signals counted: none named; not split.",
+      "architecture": "C16 (jobs and projects, D-M36-1); C4 model control (FR3)",
+      "requirements": [
+        "FR81"
+      ],
+      "traces": "AC52",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M51r-AC1",
+          "text": "Through the server API with a scripted fake Ollama, no job model call (questions, proposal, reviews, step definitions, plan, worker, split, task question) asks for thinking; the recorded requests show it off.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51r-AC2",
+          "text": "Through the server API with a scripted fake Ollama, a task's second failure retries from the task's last commit in a fresh conversation given the failure output and none of the earlier worker messages; the rest of FR71's ladder is unchanged.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51r-AC3",
+          "text": "Through the server API with a scripted fake Ollama, with the job model configured as `qwen3-coder-next:latest` and num_ctx 32768 a job loads it through FR3's path, and when the job leaves *running* the job model stays loaded and no model is reloaded.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51r-AC4",
+          "text": "`cd server && bun test && bun run typecheck` exits 0.",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [],
+      "complexity_signals": [],
+      "ordering_decision": "Ordering: inserted before M51's sixth run by the owner's decision of 2026-10-13 after run 5 (\"Review the checks, tidy them and switch to the coder model, after run 5\", Decisions in .harness/requirements.md; FR78-FR81, AC51, AC52). Not a split of M51. Order is the order a job meets them: M51n labels (FR80) -> M51o lint/typecheck and the shared 4-attempt budget (FR79) -> M51p scenario review (FR78 A) -> M51q step-definition review (FR78 B) -> M51r coder model, thinking off (FR81) -> M51s live proof of AC51 on the Mac -> M51 resumes for run 6 (AC52). Nothing on the Mac (job-model file, server restart, live model time) changes without a fresh owner OK.",
+      "plan": null,
+      "planning_notes": [
+        "Shape/size check 2026-10-13 (planning after run 5): 4 criteria."
+      ]
+    },
+    "M51s": {
+      "id": "M51s",
+      "title": "The check reviews and the lint step catch run 5's bad checks live on the Mac with the coder model",
+      "outcome": "Proof of AC51, using run 5's records (.harness/evidence/M51/run5/records/) as fixtures, after M51n-M51r are DONE. A proof script drives the server's own review, lint/typecheck and red-gate paths against live Ollama with `qwen3-coder-next:latest`. Needs the owner's OK first: switching the Mac's job-model file, live model time (the 52 GB model unloads the chat models), and any server restart. One signal IMPLEMENTATION_PLUS_LIVE_PROOF (a fixture script plus the live run); seam checked: the script is test code only, so not split.",
+      "architecture": "C16 (jobs and projects, D-M36-1); C4 model control",
+      "requirements": [],
+      "traces": "AC51",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M51s-AC1",
+          "text": "Before anything changes on the Mac, the owner is asked and agrees to the job-model file being switched to `qwen3-coder-next:latest` (num_ctx 32768), to the Mac time this proof uses and to any server restart it needs (answers recorded verbatim).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51s-AC2",
+          "text": "Live with `qwen3-coder-next:latest`, the scenario review fails run 5's proposals of jobs 01 (code in a step), 02 (the title is never passed), 04 (tests the test tooling) and 06 (steps out of order), and job 05's proposal with \"Greet normally without loud argument\" labelled *new*.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51s-AC3",
+          "text": "Live, the lint/typecheck step catches job 04's step-file lint error and job 06's unused import (fixed automatically or sent back), and the step-definition review fails step definitions whose `Then` does not assert the stated result.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51s-AC4",
+          "text": "Live, a set of known-good proposals and step definitions for the same six requests passes both reviews and the red gate; every verdict's reasons are saved under `.harness/evidence/M51s/`.",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [],
+      "complexity_signals": [
+        "IMPLEMENTATION_PLUS_LIVE_PROOF"
+      ],
+      "ordering_decision": "Ordering: inserted before M51's sixth run by the owner's decision of 2026-10-13 after run 5 (\"Review the checks, tidy them and switch to the coder model, after run 5\", Decisions in .harness/requirements.md; FR78-FR81, AC51, AC52). Not a split of M51. Order is the order a job meets them: M51n labels (FR80) -> M51o lint/typecheck and the shared 4-attempt budget (FR79) -> M51p scenario review (FR78 A) -> M51q step-definition review (FR78 B) -> M51r coder model, thinking off (FR81) -> M51s live proof of AC51 on the Mac -> M51 resumes for run 6 (AC52). Nothing on the Mac (job-model file, server restart, live model time) changes without a fresh owner OK.",
+      "plan": null,
+      "planning_notes": [
+        "Shape/size check 2026-10-13 (planning after run 5): 4 criteria."
+      ]
+    },
     "M51": {
       "id": "M51",
       "title": "Six prepared jobs run end to end on the Mac with the chosen job model",
       "outcome": "Gated on FR62: not started until M35 is DONE and the owner's FR62(a)-(c) choices (queue mode; job model and num_ctx; turn, wall-clock, attempt caps and job time budget) are recorded in Decisions of .harness/requirements.md. After M36-M50 are DONE, and after the owner is asked and agrees to com.harness.server being restarted onto that code (asked first; earlier agreements do not carry over), at least 6 prepared small-change jobs across a TypeScript and a Python fixture project (made from the kits), one of them with an impossible check, run end to end on the live Mac with the FR62 job model and scripted owner answers through the server API. Pass rate, wall time per job and model calls are recorded. At least 3 of the 5 possible jobs reach *ready for sign-off* with every check passing; the impossible job ends *stuck*; in no job is a frozen or protected file changed in a commit. A step that fails is recorded and brought to the owner, not repeated until it passes. Proof only; one signal IMPLEMENTATION_PLUS_LIVE_PROOF (a small driver script may be written), not split.",
       "architecture": "C4, C5, C7, C9, C11; new job/project component pending owner agreement (see Follow-ups)",
       "requirements": [],
-      "traces": "AC49",
+      "traces": "AC49, AC52",
       "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
@@ -23716,7 +24030,10 @@
             ".harness/evidence/M51/run3/results.md",
             ".harness/evidence/M51/run3/live-run.log",
             ".harness/evidence/M51/run3/records/",
-            ".harness/evidence/M51-T13-verifier.log"
+            ".harness/evidence/M51-T13-verifier.log",
+            ".harness/evidence/M51/run5/results.md",
+            ".harness/evidence/M51/run5/records/",
+            ".harness/evidence/M51/run5/live-run.log"
           ]
         },
         {
@@ -23730,7 +24047,9 @@
             ".harness/evidence/M51/rerun/branch-checks.log: no ready job to re-run",
             ".harness/evidence/M51/run3/results.md (0/5 at ready_for_sign_off; 03 stuck, branch kept, 0 commits)",
             ".harness/evidence/M51/run3/stuck-reasons.log",
-            ".harness/evidence/M51/run3/branch-checks.log"
+            ".harness/evidence/M51/run3/branch-checks.log",
+            ".harness/evidence/M51/run5/results.md (0/5 at ready_for_sign_off; 03 stuck, branch kept, 1 lock commit)",
+            ".harness/evidence/M51/run5/branch-checks.log"
           ]
         },
         {
@@ -23746,8 +24065,16 @@
             ".harness/evidence/M51/rerun/records/",
             ".harness/evidence/M51/run3/branch-checks.log",
             ".harness/evidence/M51-T14-verifier.log",
-            ".harness/evidence/M51/run3/records/"
+            ".harness/evidence/M51/run3/records/",
+            ".harness/evidence/M51/run5/branch-checks.log",
+            ".harness/evidence/M51-T28-verifier.log"
           ]
+        },
+        {
+          "id": "M51-AC5",
+          "text": "Run 6 (AC52): with FR78-FR81 in place and `qwen3-coder-next:latest` as the job model, the saved job records show, for each job that reached them, each FR78 review call and each FR79 lint/typecheck run.",
+          "status": "PENDING",
+          "evidence": []
         }
       ],
       "tasks": [
@@ -24498,12 +24825,48 @@
               "tier": "Mid",
               "result": "CONTINUE",
               "detail": "driver started once 2026-10-13 18:12:09Z, pids 59451/59456; handoff .harness/tasks/M51-T27.handoff.md; must never be started again"
+            },
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "detail": "continuation check: driver finished, live-run.exit 0, 0/5 at ready_for_sign_off; no restart, no second start"
             }
           ],
-          "status": "IN_PROGRESS",
+          "status": "ACCEPTED",
           "evidence": [
             ".harness/evidence/M51/run5/pre-run-readiness.log",
-            ".harness/tasks/M51-T27.handoff.md"
+            ".harness/tasks/M51-T27.handoff.md",
+            ".harness/evidence/M51/run5/live-run.log",
+            ".harness/evidence/M51/run5/live-run.exit",
+            ".harness/evidence/M51/run5/results.json",
+            ".harness/evidence/M51/run5/results.md",
+            ".harness/evidence/M51/run5/records/"
+          ]
+        },
+        {
+          "id": "M51-T28",
+          "title": "branch checks over run 5 (AC4)",
+          "packet": ".harness/tasks/M51-T28.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "run one existing, verified read-only script and save its output; no code change"
+          },
+          "attempts": [
+            {
+              "n": 1,
+              "tier": "Cheap",
+              "result": "PASS",
+              "detail": "script exit 0; verifier re-run byte-identical"
+            }
+          ],
+          "status": "ACCEPTED",
+          "evidence": [
+            ".harness/evidence/M51/run5/branch-checks.log",
+            ".harness/evidence/M51/run5/branch-checks.exit",
+            ".harness/evidence/M51-T28-verifier.log"
           ]
         }
       ],
@@ -24551,7 +24914,8 @@
         "Owner decision resolving the research escalation (2026-10-12, asked by the implement skill session). Q1 (verbatim): \"Which fixes do you want built? Whatever you pick, the Mac still needs your OK before any restart and before a fourth run.\" Options: \"Top five (Recommended)\" - \"Fix the impossible plans, the Python mix-up, the blind retries and the cut-off answers, and start saving every AI answer. About a day or two of building.\"; \"Only the two biggest\"; \"All sixteen\"; \"None, move on\". Answer: \"Top five (Recommended)\". Q2 (verbatim): \"Sometimes the AI's plan for a job only uses test steps the project already has, so there's nothing new to write. Today the system then demands a new step anyway, which can't work. What should happen with a plan like that?\" Options: \"Send it back (Recommended)\" - \"The AI is told to come up with a plan that checks something new. Simpler, and every job really tests its own change. Plans get turned down a bit more often.\"; \"Let it through\" - \"The job goes ahead using only the existing steps. Fewer plans turned down, but the job's tests may not actually prove the new change works.\" Answer: \"Send it back (Recommended)\". Q3 (verbatim): \"Each test line is one of three kinds: set-up, action or check. The project's ready-made steps are each written as one kind. Sometimes the AI uses a ready-made step as a different kind, for example an action used as a check, and the Python test tool refuses that. What should the rule be?\" Options: \"Only as written (Recommended)\" - \"The AI may only use a ready-made step as the kind it was written as. Simplest, and the ready-made steps are never touched. Writing a plan gets a little harder for the AI.\"; \"Allow its own copy\" - \"If the AI uses a ready-made step as a different kind, it may write its own matching step for that use. More flexible, slightly more to build and check.\" Answer: \"Allow its own copy\". Covers: planning and building the report's top five ranked fixes (ranks 1-5), with Q2 = a scenario proposal adding no new step is rejected/sent back, and Q3 = a library step used under a different keyword is treated as new and the job may write a matching definition for that keyword. Does NOT cover: any com.harness.server restart or a fourth run (each needs a fresh owner OK), throwing away/changing any job on the server, ranks 6-16, or a job model change. Research escalation resolved; M51 back to IN_PROGRESS; fixes planned as M51e-M51h, ordered before M51.",
         "2026-10-12 (planning phase after the owner's \"Top five\" decision): ranks 1-5 of .harness/research/M51-run3-failures.md are new implementation with several independently demonstrable outcomes, so they are not done inside M51 (proof only). Planned as M51e (rank 1, Q3: Python step library keyword-aware; a library phrase under another keyword is a new step the job may define), M51f (ranks 2+3, Q2: a plan with no new step is sent back; every rejected proposal or step-definition reply is retried with its specific reason and the model's earlier reply), M51g (rank 4: every job model reply kept, clipped, on model_calls[]; proposal and step-definition calls logged through the FR41 path), M51h (rank 5: thinking worker turns get a larger output cap; a reply cut off at the cap is reported as cut off, not \"not JSON\"); ordered before M51 by dependency (M51f's \"new step\" uses M51e's keyword rule) and by rank; current_milestone set to M51e. Requirements check: no requirements.md change is needed. Q3 reads FR66's \"step phrases already in the project's step library\" as (keyword, phrase) for the Python kit only, where behave matches by keyword; for the TypeScript kit cucumber-js matches a phrase under any keyword, so a library phrase stays a library step there (a copy would be an ambiguous duplicate) - within FR66/FR67 as written. Q2 is a server validation rule inside FR66's propose-again loop (an unusable proposal, counted in the existing 3-attempt give-up of M51d-AC2), consistent with FR67 (\"step definitions for the new steps only\") and the edge case \"the model's proposal is rejected with a note\"; it does not touch the owner's 3-rejection \"not agreed\" rule. The report's decisions 3-4 (Then-only assertion phrases, T18 F5; what \"reuse\" means, rank 6) would need requirements notes but belong to fixes the owner did not pick, so they are excluded. Archiving: milestones.md was 1296 lines; every settled milestone except M51d is already a stub, M51d is the most recently settled (protected) and M51 is the active milestone, so nothing further could be archived. M51 resumes after M51h is DONE only with a fresh owner OK for one com.harness.server restart and a fourth six-job run.",
         "2026-10-13: M51i (diagnostic trial with a stronger job model) inserted before M51 resumes by the owner's decision; current_milestone M51i; nothing archivable (M51h protected, M51 active, others stubs).",
-        "Planning note: 2026-10-13 (implementation phase after the owner's \"Fix our mistakes (Recommended)\"): the fixes are new implementation with several independently demonstrable outcomes, so they are not done inside M51 (proof only). Planned, in the order a job meets them: M51j (diagnosis Section 4 items 3-4: the scenario-proposal request states its checker's rules - each library phrase's value count, and that a new step is required), M51k (Section 4 item 5: an unused import in a Python step-definition reply no longer fails the red gate), M51l (Section 4 allow-list item: a plan whose unit test command the allow-list refuses is sent back), M51m (Section 3 and earlier M51 Follow-ups: every stuck job's record carries `stuck`). current_milestone set to M51j. Not a split of M51 (its four criteria unchanged). Archiving: M51h detail moved to `.harness/archive/M51h.md`."
+        "Planning note: 2026-10-13 (implementation phase after the owner's \"Fix our mistakes (Recommended)\"): the fixes are new implementation with several independently demonstrable outcomes, so they are not done inside M51 (proof only). Planned, in the order a job meets them: M51j (diagnosis Section 4 items 3-4: the scenario-proposal request states its checker's rules - each library phrase's value count, and that a new step is required), M51k (Section 4 item 5: an unused import in a Python step-definition reply no longer fails the red gate), M51l (Section 4 allow-list item: a plan whose unit test command the allow-list refuses is sent back), M51m (Section 3 and earlier M51 Follow-ups: every stuck job's record carries `stuck`). current_milestone set to M51j. Not a split of M51 (its four criteria unchanged). Archiving: M51h detail moved to `.harness/archive/M51h.md`.",
+        "Planning note 2026-10-13 (after run 5, implementation phase): the owner agreed requirements FR78-FR81 with AC51 and AC52 (Decisions, \"Review the checks, tidy them and switch to the coder model, after run 5\"; committed 3061f3a). The fixes are new implementation with several independently demonstrable outcomes, so not done inside M51 (proof only). Planned before M51 in the order a job meets them: M51n (FR80 labels), M51o (FR79 lint/typecheck, 4 shared attempts), M51p (FR78 A scenario review), M51q (FR78 B step-definition review), M51r (FR81 coder model, thinking off, fresh-conversation retry), M51s (AC51 live proof with run 5 fixtures). current_milestone set to M51n. AC52 (run 6) is AC49 re-run with an unchanged bar, so it stays with M51 rather than a new milestone: M51 now traces AC49 and AC52, its four criteria are unchanged in wording (AC1's 'job model of M35's Decisions' now resolves to FR81's qwen3-coder-next:latest, the 2026-10-13 decision superseding 2026-10-08 (b)), and AC52's one addition is M51-AC5. M51 resumes after M51s is DONE, only with a fresh owner OK for a restart and a sixth run. Archiving: milestones.md 1422 lines before planning; every settled milestone except M51m (most recently settled, protected) is already a stub and M51 is active, so nothing could be archived."
       ],
       "owner_consent": "2026-10-10, asked by the implement skill session just before dispatch. Question (verbatim): \"Next up is the big test run on your Mac: six small coding jobs, run start to finish by the server, to see how many it actually gets right. For that, the server program that runs in the background on your Mac has to be switched over to the newest code (everything finished up to the phone job screens). Switching it means a short restart — anything using it right then (chat on your phone, for example) would drop for a minute or so. The test itself then keeps the Mac's AI busy for a while, possibly an hour or more. Can I restart the server onto the new code and run the test?\" Answer (verbatim, selected option): \"Yes, restart and run\". Covers one restart of com.harness.server onto code at or after 5f73b8d and running the M51 live jobs; nothing else. | 2026-10-12 third run: Owner consent for the M51 third run (2026-10-12, asked by the implement skill session after M51c and M51d were DONE, HEAD d4e995c). Question (verbatim): \"The second round of fixes is finished and reviewed. They target what went wrong last time: broken Python test code, the AI redefining steps it shouldn't, and gaps in what gets recorded when a job gets stuck. To find out if they helped, the server on the Mac has to restart onto the new code, and then the same six practice jobs run again. That keeps the Mac's AI busy for about 1–3 hours. The six failed jobs from last time stay on the server untouched. The bar is still 3 of the 5 possible jobs ready for your sign-off, and there's no guarantee we reach it. Go ahead with the restart and the third run?\" Options: \"Yes, restart and run\" - \"One restart, one run of the six jobs, about 1–3 hours of Mac time. The result gets written down whatever it is, and nothing is repeated without asking you again.\"; \"Not yet\"; \"Accept and move on\". Answer (verbatim): \"Yes, restart and run\". Covers: exactly ONE com.harness.server restart onto the current code (at or after d4e995c) and exactly ONE run of the six prepared jobs. Does NOT cover: a second restart or another run; throwing away or changing the six earlier rerun jobs (they stay on the server as a record; they are stuck and do not hold the queue). If the run cannot proceed without touching them or anything else outside this consent, stop and escalate. Third-run evidence goes under `.harness/evidence/M51/run3/`, separate from the first run and the rerun. | 2026-10-12 third-run escalation decision: Owner decision resolving the third-run escalation (2026-10-12, asked by the implement skill session). Question (verbatim): \"**Your call.** This is the same choice as last time, with one new option: 1. **Accept and move on (recommended):** write down that the Mac's AI couldn't finish these small jobs in three tries, and move on to the phone test. No more Mac time. 2. **Another round of fixes:** start by finding out why last round's fix didn't take, then do another restart and run, each needing your OK. Two rounds of fixes haven't got any job through so far. 3. **Try a different AI for the jobs:** go back to choosing which AI model on the Mac does the work. This reopens a decision you made earlier. 4. **Lower the bar:** change how many jobs have to succeed.\" Answer (verbatim): \"2 and please do research into why we're getting the failures and suggest some fixes\". Covers: researching the causes of the third-run failures (and, where it explains them, the first-run and rerun failures) and proposing ranked fixes in `.harness/research/M51-run3-failures.md`. Does NOT cover: building any fix, any com.harness.server restart, any further run, or throwing away/changing any job on the server - the owner wants to see the suggestions first. Third-run escalation resolved by this decision; M51 stays BLOCKED pending the owner's pick of fixes. | Owner decision after the fourth run (2026-10-13): do NOT start another fix-and-rerun round; \"find the real cause first\" - run the same six jobs with a stronger AI model on a short trial, to separate \"the local job model is too weak\" from \"the Ken Code job pipeline is at fault\". Covers running one diagnostic trial only; not which model, nor where it runs, nor cost. Planned as M51i. | Owner decision after the M51i trial (2026-10-13, asked by the implement skill session). Question (verbatim): \"We ran the six practice coding jobs again with the biggest coding AI your Mac can hold. It also got 0 out of 5. The trial still taught us something. Both AIs tripped over the same walls, in the same places, with the same error messages. That points at our job system, not the AI. We found a few concrete mistakes of ours. The worked example we show the AI includes a line that our own checker then rejects, and both AIs copied it. The system also accepted a plan whose test command it then refused to run. On top of that, the stronger AI never got a fair go at planning: our system asks it to 'think' at that step, and this AI can't, so it was refused straight away. What next? Whatever you pick, each Mac restart and each test run still needs your OK first.\" Options offered: \"Fix our mistakes (Recommended)\" - \"Build fixes for the concrete faults the trial found, then do a fifth run of the six jobs on the current AI. Probably about a day of building. Four rounds of fixes haven't got a job through yet, but these faults are new and clearly ours.\"; \"Give the strong AI a fair go\" - \"Change the system so it doesn't ask for 'thinking' from an AI that can't, then repeat the trial with the stronger AI. Small change. It tests the AI, not our mistakes, so it may fail at the same walls again.\"; \"Both, fixes first\" - \"Fix our mistakes and the thinking problem, then run with the current AI, and the stronger one too if that still fails. Most building and the most Mac time, but answers both questions.\"; \"Accept and move on\" - \"Write down that coding jobs on the Mac don't work yet, with the reasons we found, and go on to the phone test. No more Mac time. The six-job test stays failed on the record.\" Answer (verbatim): \"Fix our mistakes (Recommended)\". Covers: planning and building fixes for the concrete pipeline faults the M51i diagnosis identified (.harness/evidence/M51i/diagnosis.md Section 4 and M51i Follow-ups \"Pipeline leads\"), then a fifth six-job run on the current job model qwen3.6:35b-a3b. Does NOT cover: the think-capability change for non-thinking models, a job-model change, a stronger-model re-trial, any com.harness.server restart or the fifth run itself (each needs a fresh owner OK once the fixes are DONE), or throwing away/changing jobs on the server. Planned as M51j-M51m, ordered before M51; M51 stays IN_PROGRESS.",
       "escalation": {
