@@ -23039,8 +23039,17 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "long live run of an already-verified driver"
           },
-          "attempts": [],
-          "status": "TODO"
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "CONTINUE",
+              "evidence": ".harness/evidence/M51i/run/pre-run-readiness.log; .harness/tasks/M51i-T3.handoff.md",
+              "note": "pre-checks 1a/1b/1c passed; driver launched ONCE 2026-10-13T09:08:45Z, wrapper pid 78682, bun pid 78685; orchestrator confirmed both processes and live-run.log begun (01-ts-farewell clarifying). Not a spent rung."
+            }
+          ],
+          "status": "IN_PROGRESS"
         },
         {
           "id": "M51i-T4",
