@@ -23631,6 +23631,55 @@
             ".harness/archive/M51g.md",
             ".harness/evidence/M51-T21-verifier.log"
           ]
+        },
+        {
+          "id": "M51-T22",
+          "title": "fourth-run restart and readiness",
+          "packet": ".harness/tasks/M51-T22.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "single live restart, once only, plus existing read-only readiness script"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "detail": "one kickstart 2026-10-13 06:18:54 BST, pid 41173 -> 23797, readiness exit 0"
+            }
+          ],
+          "status": "ACCEPTED",
+          "evidence": [
+            ".harness/evidence/M51/run4/readiness.log",
+            ".harness/evidence/M51/run4/readiness.exit",
+            ".harness/evidence/M51-T22-verifier.log"
+          ]
+        },
+        {
+          "id": "M51-T23",
+          "title": "fourth run of the six jobs with the driver",
+          "packet": ".harness/tasks/M51-T23.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "long live-environment run of an already-verified driver"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "CONTINUE",
+              "detail": "driver started once 2026-10-13 05:19:37Z, pids 24134/24137; handoff .harness/tasks/M51-T23.handoff.md; must never be started again"
+            }
+          ],
+          "status": "IN_PROGRESS",
+          "evidence": [
+            ".harness/evidence/M51/run4/pre-run-readiness.log",
+            ".harness/tasks/M51-T23.handoff.md"
+          ]
         }
       ],
       "reviews": [],
