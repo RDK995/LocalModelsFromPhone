@@ -22835,7 +22835,7 @@
       "architecture": "C16 (jobs and projects, D-M36-1)",
       "requirements": [],
       "traces": "AC46, AC47, AC49",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "e3e18f237a29c964832bdf1a458c78853c74dda8 on m51h-thinking-room-and-cutoff-reported",
@@ -22845,19 +22845,74 @@
           "id": "M51h-AC1",
           "text": "Through the server API with a scripted fake Ollama, a worker turn with thinking on is sent `num_predict` 8192 and a worker turn with thinking off is still sent 4096, as seen in the requests the fake Ollama receives.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsCutOff.test.ts \"M51h-AC1: thinking-on worker turns are sent num_predict 8192, thinking-off ones 4096\" (both kinds asserted non-empty) - .harness/evidence/M51h-T1-verifier.log"
+          ]
         },
         {
           "id": "M51h-AC2",
           "text": "When a worker reply stops at its output cap (Ollama `done_reason` \"length\", or `eval_count` equal to the cap) with no usable action, the model is told its reply was cut off at the length limit and to answer with one JSON action - not \"Your reply was not JSON\" - and the job's events and `model_calls[]` record the turn as cut off; `cd server && bun test && bun run typecheck` exits 0.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsCutOff.test.ts \"M51h-AC2: done_reason length ...\" and \"M51h-AC2: eval_count equal to the cap ...\" (feedback text, worker_reply_cut_off event, model_calls cut_off true / outcome invalid); control test for done_reason stop; production jobs.ts:1539, :1543, :1625",
+            "cd server && bun test && bun run typecheck exit 0, 1054 pass - .harness/evidence/M51h-T1-verifier.log"
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M51h-T0",
+          "title": "Archive M51f detail to .harness/archive/M51f.md",
+          "packet": ".harness/tasks/M51h-T0.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "verbatim move of settled milestone detail"
+          },
+          "attempts": [
+            {
+              "n": 1,
+              "tier": "Cheap",
+              "result": "PASS"
+            }
+          ],
+          "commit": "a675f92"
+        },
+        {
+          "id": "M51h-T1",
+          "title": "Thinking worker turns sent num_predict 8192; replies cut off at the cap reported as cut off in feedback, events and model_calls[]",
+          "packet": ".harness/tasks/M51h-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "cap selection and cut-off detection across 4 production files of server/src/jobs and ollama client with fake-Ollama API test oracles"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS"
+            }
+          ],
+          "commit": "1389c6d"
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "cd server && bun test src/http/jobsCutOff.test.ts src/http/jobsModelReplies.test.ts src/http/jobsLadder.test.ts src/http/jobsWorkerActions.test.ts src/http/jobsLoopGuards.test.ts",
+          "result": "exit 0, 34 pass, 0 fail (T1 verifier)",
+          "artifact": ".harness/evidence/M51h-T1-verifier.log"
+        },
+        {
+          "command": "cd server && bun test && bun run typecheck",
+          "result": "milestone validation for the reviewer to run once on the final tree; T1 verifier observed 1054 pass, 0 fail, typecheck exit 0 on the T1 tree; baseline e3e18f2 had 1049 pass (M51g record)",
+          "artifact": ".harness/evidence/M51h-T1-verifier.log"
+        }
+      ],
       "follow_ups": [],
       "complexity_signals": [],
       "ordering_decision": "Inserted before M51's fourth run on 2026-10-12 by the owner's decision on M51's research escalation (\"Top five (Recommended)\"); not a split of M51. Order M51e -> M51f -> M51g -> M51h (M51f uses M51e's keyword rule; then by the report's rank).",

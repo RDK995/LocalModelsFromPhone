@@ -1064,7 +1064,7 @@ Cycle 1: PASS - implementation diff f59f3a8..d6ea4c6 (production f59f3a8..ae819f
 
 ## M51h — A worker turn that thinks has room to finish, and a reply cut off at the length limit is reported as cut off
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -1090,9 +1090,14 @@ e3e18f237a29c964832bdf1a458c78853c74dda8 on m51h-thinking-room-and-cutoff-report
 ### Evidence
 
 - T0 (Cheap, attempt 1, PASS; orchestrator diff vs HEAD lines 996-1057: identical): M51f detail archived to `.harness/archive/M51f.md`; stub keeps heading, Status, Outcome, Owns line, Detail pointer; milestones.md 1424 -> 1374. Commit a675f92.
-- T1 (Mid, attempt 3; packet `.harness/tasks/M51h-T1.md`): worker returned PASS (claims focused 34 pass; full `cd server && bun test && bun run typecheck` exit 0, 1054 pass; files jobModel.ts, jobs.ts, jobStore.ts, ollama/client.ts, new http/jobsCutOff.test.ts; worker log `.harness/evidence/M51h-T1-worker.log`). NOT YET ACCEPTED: changes are uncommitted in the working tree; a verifier was dispatched (log target `.harness/evidence/M51h-T1-verifier.log`) and had not reported when this phase handed off. Continuation: dispatch a fresh verifier for T1 (packet path, this return, diff = working tree over a675f92 plus untracked jobsCutOff.test.ts); on a confirmed PASS commit those five paths + .harness as "M51h T1: ...", then record validation and set REVIEW.
+- T1 (Mid, attempt 3, PASS; routed Mid: ORDINARY_IMPLEMENTATION; packet `.harness/tasks/M51h-T1.md`): thinking-on worker turns sent num_predict 8192, thinking-off 4096; a reply with done_reason "length" or eval_count == cap and no usable action gets "cut off at the length limit ... one JSON action" feedback, a `worker_reply_cut_off` event and `cut_off: true` on its model_calls[] entry (jobs.ts:1539, :1543, :1625). Files: server/src/jobs/jobModel.ts, jobs.ts, jobStore.ts, server/src/ollama/client.ts (done_reason?: string), new server/src/http/jobsCutOff.test.ts. Verifier (fresh, after hand-off): focused exit 0, 34 pass; `cd server && bun test && bun run typecheck` exit 0, 1054 pass; all files allowed; tests weakened NO; no discrepancy with worker claim. Artifact `.harness/evidence/M51h-T1-verifier.log`. Commit 1389c6d.
+- M51h-AC1: jobsCutOff.test.ts "M51h-AC1: thinking-on worker turns are sent num_predict 8192, thinking-off ones 4096" (both kinds asserted non-empty) - `.harness/evidence/M51h-T1-verifier.log`.
+- M51h-AC2: jobsCutOff.test.ts "M51h-AC2: done_reason length ...", "M51h-AC2: eval_count equal to the cap ...", plus the done_reason "stop" control; milestone command exit 0, 1054 pass - `.harness/evidence/M51h-T1-verifier.log`.
 
 ### Validation
+
+- `cd server && bun test src/http/jobsCutOff.test.ts src/http/jobsModelReplies.test.ts src/http/jobsLadder.test.ts src/http/jobsWorkerActions.test.ts src/http/jobsLoopGuards.test.ts` - exit 0, 34 pass (T1 verifier).
+- Milestone command for the reviewer to run once on the final tree: `cd server && bun test && bun run typecheck` - T1 verifier observed exit 0, 1054 pass, typecheck clean; baseline e3e18f2 had 1049 pass (M51g record). Artifact `.harness/evidence/M51h-T1-verifier.log`.
 
 ### Review
 
