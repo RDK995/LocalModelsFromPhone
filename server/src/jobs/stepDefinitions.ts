@@ -58,7 +58,7 @@ export function validateStepFiles(
   preJob: ReadonlySet<string>,
   library: ReadonlyMap<string, string> = new Map(),
   keyed?: readonly LibraryEntry[]
-): { files: StepFile[]; removed?: Array<{ pattern: string; where: string }> } | { error: string } {
+): { files: StepFile[]; removed?: Array<{ pattern: string; where: string }>; unusedImports?: Array<{ path: string; name: string }> } | { error: string } {
   const list = (value as { files?: unknown } | null)?.files;
   if (typeof value !== "object" || value === null || !Array.isArray(list) || list.length < 1 || list.length > MAX_FILES) {
     return { error: `The reply must be JSON with 1 to ${MAX_FILES} files: {"files":[{"path","content"}]}.` };
@@ -106,7 +106,61 @@ export function validateStepFiles(
     );
     return { error: [...new Set(again)].join(" ") };
   }
-  return removed.length > 0 ? { files: kept, removed } : { files };
+  // M51k: a Python import nothing in the file uses is removed too (the strict typecheck rejects it).
+  const unusedImports: Array<{ path: string; name: string }> = [];
+  if (language === "python") {
+    for (const f of kept) {
+      const out = removeUnusedPythonImports(f.content);
+      if (out.removed.length === 0) continue;
+      f.content = out.content;
+      unusedImports.push(...out.removed.map((name) => ({ path: f.path, name })));
+    }
+  }
+  return {
+    files: removed.length > 0 ? kept : files,
+    ...(removed.length > 0 ? { removed } : {}),
+    ...(unusedImports.length > 0 ? { unusedImports } : {}),
+  };
+}
+
+const PY_IDENT = "[A-Za-z_]\\w*";
+const PY_IMPORT_LINE = /^import[ \t]+([^#\n]+?)[ \t]*(#.*)?$/;
+const PY_FROM_LINE = /^from[ \t]+([\w.]+)[ \t]+import[ \t]+([^#\n]+?)[ \t]*(#.*)?$/;
+const PY_IMPORT_ITEM = new RegExp(`^(${PY_IDENT}(?:\\.${PY_IDENT})*)(?:[ \\t]+as[ \\t]+(${PY_IDENT}))?$`);
+const PY_FROM_ITEM = new RegExp(`^(${PY_IDENT})(?:[ \\t]+as[ \\t]+(${PY_IDENT}))?$`);
+
+/**
+ * M51k: the Python file's text without top-level single-line imports whose bound name appears nowhere else in the file, and what was removed
+ * (the module for `import a.b`, "name from module" for `from m import name`). Conservative: anything it cannot parse, an import carrying a
+ * `# pyright: ignore` / `# noqa` / `# type: ignore` comment, `from __future__`, `*`, and parenthesised or indented imports stay as they are.
+ */
+export function removeUnusedPythonImports(content: string): { content: string; removed: string[] } {
+  const lines = content.split("\n");
+  const removed: string[] = [];
+  const out: string[] = [];
+  lines.forEach((line, i) => {
+    const imp = PY_IMPORT_LINE.exec(line);
+    const from = imp ? null : PY_FROM_LINE.exec(line);
+    const m = imp ?? from;
+    if (!m || (from && from[1] === "__future__") || /pyright:\s*ignore|noqa|type:\s*ignore/.test(m[3] ?? "")) return void out.push(line);
+    const items = (imp ? m[1] : m[2]).split(",").map((t) => t.trim());
+    const parsed = items.map((t) => (imp ? PY_IMPORT_ITEM : PY_FROM_ITEM).exec(t));
+    if (parsed.some((p) => p === null)) return void out.push(line);
+    const rest = lines.filter((_, j) => j !== i).join("\n");
+    const keep: string[] = [];
+    items.forEach((text, k) => {
+      const p = parsed[k]!;
+      const bound = p[2] ?? p[1].split(".")[0];
+      if (new RegExp(`\\b${bound}\\b`).test(rest)) keep.push(text);
+      else removed.push(imp ? p[1] : `${p[1]} from ${from![1]}`);
+    });
+    if (keep.length === items.length) return void out.push(line);
+    if (keep.length === 0) return;
+    const comment = m[3] ? `  ${m[3]}` : "";
+    out.push(imp ? `import ${keep.join(", ")}${comment}` : `from ${from![1]} import ${keep.join(", ")}${comment}`);
+  });
+  if (removed.length === 0) return { content, removed };
+  return { content: out.join("\n").replace(/^\n+/, "").replace(/\n{4,}/g, "\n\n\n"), removed };
 }
 
 // M51d: the same notion of a step definition as extractStepPatterns (scenarios.ts), but with positions.

@@ -951,6 +951,7 @@ export class JobService {
       let detail: string | undefined;
       let files: StepFile[] | null = null;
       let removedRedefinitions: Array<{ pattern: string; where: string }> = [];
+      let removedUnusedImports: Array<{ path: string; name: string }> = [];
       let replyText: string | null = null;
       const sink: ReplySink = { content: "", thinkingChars: 0 };
       try {
@@ -966,6 +967,7 @@ export class JobService {
         if ("files" in checked) {
           files = checked.files;
           removedRedefinitions = checked.removed ?? [];
+          removedUnusedImports = checked.unusedImports ?? [];
           outcome = "ok";
         } else {
           outcome = "invalid";
@@ -988,6 +990,10 @@ export class JobService {
       // M51d: a redefinition of a library step is removed from the reply; say which ones.
       for (const r of removedRedefinitions) {
         job.events.push({ at, kind: "step_definitions_redefinitions_removed", detail: `attempt ${attempt}: removed "${r.pattern}" (already defined in ${r.where})` });
+      }
+      // M51k: an unused Python import is removed from the reply; say which ones.
+      for (const r of removedUnusedImports) {
+        job.events.push({ at, kind: "step_definitions_unused_imports_removed", detail: `attempt ${attempt}: removed unused import "${r.name}" from ${r.path}` });
       }
       previousReply = replyText;
       let passed = false;

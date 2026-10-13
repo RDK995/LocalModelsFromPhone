@@ -7,7 +7,7 @@ import { createServer, setValidToken, type OllamaStateClient } from "./server";
 import { createProject } from "../jobs/createProject";
 
 const base = mkdtempSync(join(tmpdir(), "jobs-rg-py-"));
-afterAll(() => rmSync(base, { recursive: true, force: true }));
+afterAll(() => rmSync(base, { recursive: true, force: true }), 60000);
 
 const replies: string[] = [];
 const requests: any[] = [];
@@ -246,6 +246,35 @@ describe("step definitions and the red gate (Python)", () => {
     expect(written).toContain("the greeting shouts");
     expect(job.frozen_checks.files.map((f: any) => f.path)).toContain("features/steps/again_steps.py");
     expect(job.stage).toBe("planning");
+  }, 240000);
+
+  it("M51k-AC1: an unused import in a step reply is removed before the typecheck; the red gate passes on attempt 1 and an event names the import", async () => {
+    const withUnused = reply("features/steps/shout_steps.py", "import importlib\n" + HEADER + shoutThen("    assert context.greeting == expected"));
+    const { id } = await approved(greet, [withUnused]);
+    const job = await waitForFrozen(id);
+    expect(job.events.filter((e: any) => e.kind === "step_definitions_rejected").length).toBe(0);
+    expect(gateEvents(job)).toContain("attempt 1: passed");
+    const events = job.events.filter((e: any) => e.kind === "step_definitions_unused_imports_removed");
+    expect(events.length).toBe(1);
+    expect(events[0].detail).toContain("importlib");
+    expect(readFileSync(join(job.worktree.path, "features/steps/shout_steps.py"), "utf-8")).not.toContain("import importlib");
+  }, 240000);
+
+  it("M51k-AC2 (type error): a real type error still fails the red gate as compile_error, with no unused-import event", async () => {
+    const typeError = reply("features/steps/shout_steps.py", HEADER + "n: int = \"x\"\n\n\n" + shoutThen("    assert context.greeting == expected"));
+    const { id } = await approved(greet, [typeError, good]);
+    const job = await waitForFrozen(id);
+    expect(gateEvents(job)).toContain("compile_error");
+    expect(gateEvents(job)).toContain("attempt 1: failed");
+    expect(job.events.filter((e: any) => e.kind === "step_definitions_unused_imports_removed").length).toBe(0);
+  }, 240000);
+
+  it("M51k-AC2 (used import kept): an import the file uses stays in the written file", async () => {
+    const { id } = await approved(farewellProposal, [reply("features/steps/farewell_steps.py", FAREWELL_STEPS)]);
+    const job = await waitForFrozen(id);
+    expect(gateEvents(job)).toContain("attempt 1: passed");
+    expect(job.events.filter((e: any) => e.kind === "step_definitions_unused_imports_removed").length).toBe(0);
+    expect(readFileSync(join(job.worktree.path, "features/steps/farewell_steps.py"), "utf-8")).toContain("import importlib");
   }, 240000);
 
   it("M51a-AC1: the step-definition request marks each step new or already defined and shows one step file as the pattern", async () => {

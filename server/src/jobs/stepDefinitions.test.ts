@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { removeLibraryRedefinitions, stepIsDefined, stepIsDefinedAs, validateStepFiles } from "./stepDefinitions";
+import { removeLibraryRedefinitions, removeUnusedPythonImports, stepIsDefined, stepIsDefinedAs, validateStepFiles } from "./stepDefinitions";
 import { extractStepPatterns } from "./scenarios";
 
 describe("stepIsDefined", () => {
@@ -159,5 +159,45 @@ describe("stepIsDefinedAs (M51e)", () => {
     expect(stepIsDefinedAs('the greeting is "x"', "given", entries)).toBe(false);
     expect(stepIsDefinedAs("anything goes", "when", entries)).toBe(true);
     expect(stepIsDefinedAs("server", "given", entries)).toBe(true);
+  });
+});
+
+describe("removeUnusedPythonImports (M51k)", () => {
+  it("removes an import nothing uses", () => {
+    const out = removeUnusedPythonImports("import importlib\nfrom typing import Any\n\n\ndef f(x: Any) -> None:\n    pass\n");
+    expect(out.removed).toEqual(["importlib"]);
+    expect(out.content).toBe("from typing import Any\n\n\ndef f(x: Any) -> None:\n    pass\n");
+  });
+  it("keeps an import the file uses, and from-imports whose name is used", () => {
+    const text = "import importlib\nfrom typing import Any\n\nx: Any = importlib.import_module('a')\n";
+    expect(removeUnusedPythonImports(text)).toEqual({ content: text, removed: [] });
+  });
+  it("drops only the unused names of a multi-name line and keeps a trailing comment", () => {
+    const out = removeUnusedPythonImports("from typing import Any, List  # note\n\nx: List[int] = []\n");
+    expect(out.removed).toEqual(["Any from typing"]);
+    expect(out.content).toBe("from typing import List  # note\n\nx: List[int] = []\n");
+    expect(removeUnusedPythonImports("import os, sys\nprint(sys.argv)\n").content).toBe("import sys\nprint(sys.argv)\n");
+  });
+  it("treats import a.b as binding a, and import a as b as binding b", () => {
+    expect(removeUnusedPythonImports("import os.path\nprint(os.sep)\n").removed).toEqual([]);
+    expect(removeUnusedPythonImports("import os.path\nprint(1)\n").removed).toEqual(["os.path"]);
+    expect(removeUnusedPythonImports("import numpy as np\nprint(numpy)\n").removed).toEqual(["numpy"]);
+  });
+  it("leaves __future__, star, parenthesised, indented and pyright-ignored imports alone", () => {
+    const text =
+      "from __future__ import annotations\nfrom m import *\nfrom m import (\n    a,\n    b,\n)\n" +
+      "from behave import then, when  # pyright: ignore[reportUnknownVariableType]\n\n\ndef f() -> None:\n    import json\n";
+    expect(removeUnusedPythonImports(text)).toEqual({ content: text, removed: [] });
+  });
+  it("is used by validateStepFiles for Python only, and reports the removal", () => {
+    const content = "import importlib\nfrom behave import then\n\n\n@then('x')\ndef s() -> None:\n    pass\n";
+    const reply = { files: [{ path: "features/steps/a_steps.py", content }] };
+    const py = validateStepFiles(reply, "python", new Set());
+    expect(py).toEqual({
+      files: [{ path: "features/steps/a_steps.py", content: content.replace("import importlib\n", "") }],
+      unusedImports: [{ path: "features/steps/a_steps.py", name: "importlib" }],
+    });
+    const ts = validateStepFiles({ files: [{ path: "features/steps/a_steps.ts", content: "import importlib\n" }] }, "typescript", new Set());
+    expect(ts).toEqual({ files: [{ path: "features/steps/a_steps.ts", content: "import importlib\n" }] });
   });
 });
