@@ -23100,7 +23100,36 @@
           "status": "TODO"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "CHANGES_REQUIRED",
+          "scope": "SUBSTANTIVE",
+          "scope_note": "reviewer labelled RECORD_ONLY; routed SUBSTANTIVE because M51i-AC3 is FAIL and the corrections rewrite the diagnosis's conclusions",
+          "tier": "Top",
+          "reason_code": "IMPLEMENTATION_DIFF_HIGHEST_TOP_TASK",
+          "tier_note": "inferred from the highest task tier (T5 Top attempt 4); the review dispatch itself is recorded by the implement session, not this fix cycle",
+          "diff_range": "a2af29818adce3b1f8394f925a826a64b27228b0..fd55600",
+          "artifact": ".harness/reviews/M51i-cycle1.md",
+          "review_log": ".harness/evidence/M51i-review.log",
+          "per_criterion": {
+            "M51i-AC1": "PASS",
+            "M51i-AC2": "PASS",
+            "M51i-AC3": "FAIL",
+            "M51i-AC4": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 1,
+            "IMPORTANT": 1,
+            "OPTIONAL": 0
+          },
+          "pre_correction": "fd556003b48a995154439b7761a27e5598b9ca58",
+          "correction_diff": "fd556003b48a995154439b7761a27e5598b9ca58..HEAD",
+          "correction_files": null,
+          "files_outside_findings": null,
+          "constraints": "record only: no driver run, no server restart, no job-model change"
+        }
+      ],
       "findings": [],
       "validation": [],
       "follow_ups": [],

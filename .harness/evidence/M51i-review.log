@@ -1,0 +1,135 @@
+== ancestry
+f7608cb-ancestor-of-3ec2cac
+server/scripts/m51-readiness.sh
+== diff names outside .harness in milestone
+server/scripts/m51-readiness.sh
+== jobs diff
+(empty above = ok)
+== exits
+0
+0
+0
+0
+== readiness.log
+OK launchd: state=running pid=78016
+OK process-start: Tue 13 Oct 10:06:49 2026 (epoch 1791882409)
+OK commit: HEAD 3ec2cac4007e190bb30f3326b3d26098525cc9fd descends from 5f73b8d
+OK started-after-head: process start 1791882409 > HEAD commit time 1791882373
+OK server-reply: GET /v1/state -> 200
+OK job-model-config: /Users/ryankenny/.phone-models/job-model.json: model=qwen3-coder-next:latest num_ctx=32768
+OK ollama-version: 0.32.14
+OK model-installed: qwen3-coder-next:latest in /api/tags
+failures: 0
+== readiness-after.log
+OK launchd: state=running pid=5042
+OK process-start: Tue 13 Oct 12:28:19 2026 (epoch 1791890899)
+OK commit: HEAD b66b77a5b136bc30da23ed5a7fc43977a5537b7c descends from 5f73b8d
+OK started-after-head: process start 1791890899 > HEAD commit time 1791882553
+OK server-reply: GET /v1/state -> 200
+OK job-model-config: /Users/ryankenny/.phone-models/job-model.json: model=qwen3.6:35b-a3b num_ctx=32768
+OK ollama-version: 0.32.14
+OK model-installed: qwen3.6:35b-a3b in /api/tags
+failures: 0
+== job-model now
+{"model": "qwen3.6:35b-a3b", "num_ctx": 32768}
+
+{"model": "qwen3.6:35b-a3b", "num_ctx": 32768}
+== live readiness default (read-only)
+OK launchd: state=running pid=5042
+OK process-start: Tue 13 Oct 12:28:19 2026 (epoch 1791890899)
+OK commit: HEAD fd556003b48a995154439b7761a27e5598b9ca58 descends from 5f73b8d
+FAIL started-after-head: process start 1791890899 not after HEAD commit time 1791891446
+OK server-reply: GET /v1/state -> 200
+OK job-model-config: /Users/ryankenny/.phone-models/job-model.json: model=qwen3.6:35b-a3b num_ctx=32768
+OK ollama-version: 0.32.14
+OK model-installed: qwen3.6:35b-a3b in /api/tags
+failures: 1
+exit=1
+== branch checks rerun
+exit=0
+branch-checks-identical
+== T5 tests
+
+Files Allowed To Change: .harness/evidence/M51i/diagnosis.md (new)
+
+Constraints: read-only otherwise; no server calls, no job actions, no restart, no commits, no stash.
+
+Tests:
+python3 -c "import json;[print(p,sum(j['final_state']=='ready_for_sign_off' for j in json.load(open(p))['jobs'])) for p in ['.harness/evidence/M51i/run/results.json','.harness/evidence/M51/run4/results.json']]"
+grep -c -E '^\| 0[1-6]-' .harness/evidence/M51i/diagnosis.md   -> 6 or more
+
+Return: Summary; Files changed; Tests run; Test result; the verdict line verbatim; Unresolved issues.
+== b66b77a..HEAD outside .harness
+(none = ok)
+== T5 test 1
+.harness/evidence/M51i/run/results.json 0
+.harness/evidence/M51/run4/results.json 0
+== T5 test 2
+6
+# M51 live jobs results
+
+Started 2026-10-13T09:08:45.784Z. Pass rate (possible jobs at ready for sign-off): 0/5 = 0%.
+
+| job | project | expected outcome | final state | wall time (s) | model calls | branch |
+| --- | --- | --- | --- | --- | --- | --- |
+| 01-ts-farewell | m51-ts | ready_for_sign_off | stuck | 52.1 | 4 | - |
+| 02-ts-greet-title | m51-ts | ready_for_sign_off | stuck | 34.1 | 4 | - |
+| 03-ts-greet-hi-impossible | m51-ts | stuck | stuck | 56.2 | 7 | ken-code/1556fbcc-f58e-48dc-b278-680dbe2f13df |
+| 04-py-farewell | m51-py | ready_for_sign_off | stuck | 54.2 | 6 | ken-code/6d878ba3-b67e-4be4-ae2d-1579669eb347 |
+| 05-py-greet-shout | m51-py | ready_for_sign_off | stuck | 56.2 | 6 | ken-code/5031aff3-31e0-4562-96c6-81d17a179712 |
+| 06-py-greet-default | m51-py | ready_for_sign_off | stuck | 64.2 | 9 | ken-code/c1960a22-02d2-4f36-8378-96a4539c7875 |
+# M51 live jobs results
+
+Started 2026-10-13T05:19:37.980Z. Pass rate (possible jobs at ready for sign-off): 0/5 = 0%.
+
+| job | project | expected outcome | final state | wall time (s) | model calls | branch |
+| --- | --- | --- | --- | --- | --- | --- |
+| 01-ts-farewell | m51-ts | ready_for_sign_off | stuck | 2545.9 | 56 | ken-code/3eaaad4e-5a35-4d8e-987c-30b22160ef72 |
+| 02-ts-greet-title | m51-ts | ready_for_sign_off | stuck | 84.2 | 9 | ken-code/5c1ba4ef-64ee-4241-be62-8fecb1051314 |
+| 03-ts-greet-hi-impossible | m51-ts | stuck | stuck | 38.1 | 5 | ken-code/96e75ff2-0ea4-41c2-ac03-640e09b236bf |
+| 04-py-farewell | m51-py | ready_for_sign_off | stuck | 56.2 | 6 | ken-code/c33fcc27-4e71-43f7-8b57-5d14ad572b09 |
+| 05-py-greet-shout | m51-py | ready_for_sign_off | stuck | 30.1 | 4 | - |
+| 06-py-greet-default | m51-py | ready_for_sign_off | stuck | 1700.7 | 56 | ken-code/30f7b659-0cfa-444a-82da-f80afafaae85 |
+## .harness/evidence/M51i/run/records
+01 state stuck stuck The model gave no usable scenario proposal in 3 attempts. | failing scenario_proposal
+  outcomes [('questions', 'ok', 0, 21, 23479), ('proposal', 'invalid', 0, 1326, 9217), ('proposal', 'invalid', 0, 1310, 8898), ('proposal', 'invalid', 0, 1294, 8696)]
+  importlib False  greet-them-args True  no-new-step 3
+02 state stuck stuck The model gave no usable scenario proposal in 3 attempts. | failing scenario_proposal
+  outcomes [('questions', 'ok', 0, 532, 4533), ('proposal', 'invalid', 0, 1329, 9112), ('proposal', 'invalid', 0, 1305, 9034), ('proposal', 'invalid', 0, 1305, 9023)]
+  importlib False  greet-them-args True  no-new-step 6
+03 state stuck stuck The step definitions failed the red gate 3 times. | failing red_gate
+  outcomes [('questions', 'ok', 0, 466, 3976), ('proposal', 'invalid', 0, 545, 4421), ('proposal', 'invalid', 0, 1464, 10010), ('proposal', 'ok', 0, 1487, 10712), ('step_definitions', 'ok', 0, 688, 7646), ('step_definitions', 'ok', 0, 688, 6497), ('step_definitions', 'ok', 0, 688, 6453)]
+  importlib False  greet-them-args False  no-new-step 4
+04 state stuck stuck The step definitions failed the red gate 3 times. | failing red_gate
+  outcomes [('questions', 'ok', 0, 805, 5615), ('proposal', 'invalid', 0, 1604, 10237), ('proposal', 'ok', 0, 1589, 10581), ('step_definitions', 'ok', 0, 659, 7059), ('step_definitions', 'ok', 0, 653, 5544), ('step_definitions', 'ok', 0, 721, 7952)]
+  importlib True  greet-them-args True  no-new-step 0
+05 state stuck stuck The step definitions failed the red gate 3 times. | failing red_gate
+  outcomes [('questions', 'ok', 0, 1670, 9912), ('proposal', 'invalid', 0, 1025, 7263), ('proposal', 'ok', 0, 998, 6818), ('step_definitions', 'ok', 0, 895, 8638), ('step_definitions', 'ok', 0, 354, 6603), ('step_definitions', 'ok', 0, 795, 10707)]
+  importlib True  greet-them-args True  no-new-step 0
+06 state stuck stuck None | failing None
+  outcomes [('questions', 'ok', 0, 1090, 7504), ('proposal', 'invalid', 0, 1119, 7782), ('proposal', 'invalid', 0, 1007, 7154), ('proposal', 'ok', 0, 992, 6903), ('step_definitions', 'ok', 0, 826, 7720), ('step_definitions', 'ok', 0, 1127, 10600), ('step_definitions', 'ok', 0, 1109, 9876), ('plan', 'error', 0, 0, 79), ('plan', 'error', 0, 0, 53)]
+  importlib True  greet-them-args True  no-new-step 0
+## .harness/evidence/M51/run4/records
+01 state stuck stuck Task 2 ("Add unit tests for the remaining scenarios to src/farewell.test.ts.") reached its attempt cap (5 attempts). The last failure: Task 2 ("Add unit tests for the remaining scenarios to src/farewell.test.ts.") reached its 8 minute time limit. | failing None
+  outcomes [('questions', 'ok', 0, 21, 1013), ('proposal', 'ok', 0, 983, 6756), ('step_definitions', 'ok', 0, 1312, 9363), ('plan', 'ok', 5700, 372, 36747), ('worker', 'ok', 0, 200, 2286), ('worker', 'ok', 0, 528, 3819), ('worker', 'ok', 0, 33, 1026), ('worker', 'ok', 0, 207, 1261), ('worker', 'ok', 0, 60, 1080), ('worker', 'ok', 0, 392, 2290), ('worker', 'ok', 0, 38, 1029), ('worker', 'invalid', 0, 47, 1017)]
+  importlib False  greet-them-args False  no-new-step 0
+02 state stuck stuck The step definitions failed the red gate 3 times. | failing red_gate
+  outcomes [('questions', 'ok', 0, 873, 5228), ('proposal', 'invalid', 0, 1054, 7875), ('proposal', 'ok', 0, 1004, 7128), ('proposal', 'invalid', 0, 760, 6297), ('proposal', 'invalid', 0, 1117, 7933), ('proposal', 'ok', 0, 1094, 7833), ('step_definitions', 'ok', 0, 1616, 11573), ('step_definitions', 'ok', 0, 1874, 13184), ('step_definitions', 'ok', 0, 1314, 9090)]
+  importlib False  greet-them-args True  no-new-step 4
+03 state stuck stuck The step definitions failed the red gate 3 times. | failing red_gate
+  outcomes [('questions', 'ok', 0, 1137, 6823), ('proposal', 'ok', 0, 1371, 9545), ('step_definitions', 'ok', 0, 613, 5790), ('step_definitions', 'ok', 0, 613, 5574), ('step_definitions', 'ok', 0, 625, 5697)]
+  importlib False  greet-them-args False  no-new-step 0
+04 state stuck stuck The step definitions failed the red gate 3 times. | failing red_gate
+  outcomes [('questions', 'ok', 0, 21, 913), ('proposal', 'ok', 0, 1092, 8077), ('proposal', 'ok', 0, 1539, 9391), ('step_definitions', 'ok', 0, 1283, 9179), ('step_definitions', 'ok', 0, 1629, 11507), ('step_definitions', 'ok', 0, 1635, 10870)]
+  importlib True  greet-them-args False  no-new-step 0
+05 state stuck stuck The model gave no usable scenario proposal in 3 attempts. | failing scenario_proposal
+  outcomes [('questions', 'ok', 0, 371, 3035), ('proposal', 'invalid', 0, 1352, 8626), ('proposal', 'invalid', 0, 1298, 8398), ('proposal', 'invalid', 0, 1331, 8253)]
+  importlib False  greet-them-args True  no-new-step 0
+06 state stuck stuck Task 1 ("Update src/kit/greet.py to allow the 'greet' function to be called without arguments by defining a default value of "friend" for its 'name' parameter.") reached its attempt cap (5 attempts). The last failure: Task 1 ("Update src/kit/greet.py to allow the 'greet' function to be called without arguments by defining a default value of "friend" for its 'name' parameter.") reached its 8 minute time limit. | failing unit
+  outcomes [('questions', 'ok', 0, 390, 2716), ('proposal', 'invalid', 0, 1274, 8399), ('proposal', 'invalid', 0, 1657, 9775), ('proposal', 'ok', 0, 1607, 9367), ('step_definitions', 'ok', 0, 313, 3469), ('step_definitions', 'ok', 0, 295, 2582), ('plan', 'ok', 11251, 968, 73746), ('worker', 'ok', 0, 193, 2225), ('worker', 'ok', 0, 200, 2125), ('worker', 'invalid', 0, 42, 1053), ('worker', 'ok', 0, 76, 1178), ('worker', 'ok', 0, 47, 1065)]
+  importlib True  greet-them-args True  no-new-step 0
+
+// M51c: how a step definition reaches not-yet-written code so the strict typecheck passes and a Then assertion fails.
+const PYTHON_EXAMPLE = `import importlib
+from typing import Any
+

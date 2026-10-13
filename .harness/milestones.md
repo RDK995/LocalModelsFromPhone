@@ -1148,6 +1148,12 @@ For the reviewer, read-only (never start m51-live-jobs, no restart): `cat .harne
 
 ### Review
 
+#### Cycle 1
+
+Report: .harness/reviews/M51i-cycle1.md (CHANGES REQUIRED: AC1 PASS, AC2 PASS, AC3 FAIL, AC4 PASS; F1 BLOCKER, F2 IMPORTANT); reviewer evidence .harness/evidence/M51i-review.log. Reviewer labelled scope RECORD_ONLY; routed SUBSTANTIVE (an original criterion row is FAIL and the corrections rewrite the diagnosis's conclusions). Corrections confined to the record: no driver run, no restart, no job-model change.
+
+Pre-correction: fd556003b48a995154439b7761a27e5598b9ca58 on m51i-stronger-model-trial
+
 ### Review Cycles
 
 0
