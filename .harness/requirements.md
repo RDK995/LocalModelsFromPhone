@@ -594,25 +594,33 @@ requirements → milestones → review flow) come later.
   multiple-choice questions, each with 2–4 options and one marked suggested, returned as
   schema-checked JSON; the owner taps an option or types an answer. The model then proposes 1–3
   Given/When/Then scenarios by filling a JSON schema (feature, scenarios with name, given, when,
-  then, optional examples table); server code renders the `.feature` file, so it is always
-  well-formed, and shows the scenarios on the phone in plain text. Step phrases already in the
+  then, optional examples table, and a label: *new* — behaviour the change adds — or *keeps
+  working* — behaviour the project already has that must survive); server code renders the
+  `.feature` file, so it is always well-formed, and shows the scenarios on the phone in plain text
+  with each label. A proposal with no *new* scenario is refused by code and proposed again. Step phrases already in the
   project's step library are offered to the model as allowed values; a phrase not in the library is
   allowed only as a new step and is marked "new" on the phone. The owner approves, or rejects with a
-  note and the model proposes again; after 3 rejected proposals the job ends *not agreed*. Nothing
-  in the project changes before approval.
+  note and the model proposes again; after 3 rejected proposals the job ends *not agreed*. Every
+  proposal passes FR78's scenario review before the owner sees it. Nothing in the project changes
+  before approval. (Amended 2026-10-13: labels and FR78's review.)
 - [FR67] **Checks fail first, then are locked.** After approval, the worker writes step definitions
-  for the new steps only. The server then proves: a strict dry run reports zero undefined or pending
-  steps; every approved scenario fails, and fails on a `Then` step's assertion — a scenario that is
-  undefined, pending, or errors in a `Given`/`When` step or at compile time does not count; and
-  every `Then` step definition contains an assertion (a lint). Step definitions that fail this get
-  up to 2 retries, then the job is *stuck* (FR71). Once proven, the server records hashes of the
+  for the new steps only. They then pass, in order and stopping at the first failure: FR79's lint
+  and typecheck; FR78's step-definition review; and the red gate, where the server proves: a strict
+  dry run reports zero undefined or pending steps; every *new* scenario fails, and fails on a `Then`
+  step's assertion — a scenario that is undefined, pending, or errors in a `Given`/`When` step or at
+  compile time does not count; every *keeps working* scenario passes (one that fails is wrong and
+  goes back); and every `Then` step definition contains an assertion (a lint). Any failure in this
+  chain goes back to the model with its reason and uses one attempt; after 4 attempts in total the
+  job is *stuck* (FR71). Once proven, the server records hashes of the
   `.feature` files and step-definition files; any later change to them by the job fails that task
   (FR69). New unit tests follow the same rule inside each task: they must fail before the change
   and are protected once they do. New steps join the project's step library, frozen, when the job
-  is approved (FR72).
+  is approved (FR72). (Amended 2026-10-13: FR78–FR80; only *new* scenarios must fail first; 4
+  attempts in total, was 3.)
 - [FR68] **The work, in small steps.** Each job works in its own git worktree on a new branch
   `ken-code/<job id>` made from the project's current commit (uncommitted changes in the owner's
-  folder are not included). A planning call (thinking allowed, schema-checked) splits the job into
+  folder are not included). A planning call (schema-checked; thinking only if the job model
+  supports it, FR81) splits the job into
   tasks, each naming its goal, the files it may change (at most 2, existing or new inside the
   project), its unit test command and the scenarios it serves; code rejects a plan that leaves an
   approved scenario uncovered, names files outside the project or exceeds 2 files per task, and
@@ -643,8 +651,9 @@ requirements → milestones → review flow) come later.
   "refuse" the model is told and continues without it or the task goes to FR71. Nothing else in a
   job is given network access by the server. This is an allow-list, not a sandbox: a test the
   model writes runs with the owner's account permissions (accepted risk, Decisions 2026-10-07).
-- [FR71] **When a task keeps failing.** In order: retry with the real failure output; retry with
-  thinking on; ask the planner to split the task smaller (once); ask the owner a multiple-choice
+- [FR71] **When a task keeps failing.** In order: retry with the real failure output; retry from
+  the last commit in a fresh conversation with the failure output (was "retry with thinking on";
+  amended 2026-10-13, FR81); ask the planner to split the task smaller (once); ask the owner a multiple-choice
   question on the phone. A task has a hard attempt cap (default 5, set in FR62(c)) and the job a
   time budget. When either is reached, or the same scenario keeps failing across tasks, the job
   becomes *stuck*: the phone shows the failing check, its trimmed output and what was tried, and
@@ -684,6 +693,44 @@ requirements → milestones → review flow) come later.
   The Ollama version is pinned to the one the study used; if the installed version differs, the
   server re-runs FR62's JSON-validity check (4) for the job model before starting a job, and
   refuses jobs with the reason if fewer than 95 of 100 decisions are valid.
+- [FR78] **A fresh-context review of the checks.** The job model, called with none of the writer's
+  conversation, reviews the checks twice and returns a schema-checked verdict: *pass*, or *fail*
+  with a reason per scenario or step. (A) **Scenario review**, before the owner sees a proposal
+  (FR66): given the owner's request, the questions and answers, the proposal with its labels and
+  the project's step library, it fails a proposal whose scenarios do not match the request and
+  answers; that correct code could not pass (e.g. a `When` that never passes the new argument the
+  `Then` depends on); that put code or implementation detail in a step; whose steps are not in
+  Given → When → Then order or do not read as plain sentences; that test the test tooling rather
+  than behaviour (e.g. "the test file exists", "pytest passes"); or whose *new* / *keeps working*
+  labels are wrong. A failed proposal goes back to the proposer with the reasons, up to 3
+  rewrites; these do not count as the owner's rejections. If the third rewrite still fails, the
+  owner sees the last version with the reviewer's objection shown and approves or rejects as
+  usual. A proposal made after an owner rejection is reviewed again. (B) **Step-definition
+  review**, after FR79 and before the red gate (FR67): given the same inputs plus the
+  `.feature` file, the new step definitions and the project files they import (read-only), it
+  fails step definitions that do not do what their step's words say, a `Then` that does not
+  assert the stated result, or code that depends on something the approved change will not
+  provide. A failure uses one of FR67's attempts. Every review call is logged with FR41's fields
+  in the job record (FR76); an invalid or empty verdict is re-asked up to twice, then counts as a
+  failed review.
+- [FR79] **Lint and typecheck the test files before locking.** After the model writes step
+  definitions, the server runs the project's safe automatic fixes on just those files (the
+  formatter, and the linter's fix mode where its language tool has one, e.g. `ruff check --fix`),
+  then the project's lint and typecheck; errors in the new step-definition files go back to the
+  model with the trimmed output and use one of FR67's attempts. Locked test files therefore always
+  pass lint and typecheck.
+- [FR80] **Only new scenarios must fail first.** Each approved scenario keeps its FR66 label in
+  the job record and on the sign-off screen. At the red gate (FR67) a *new* scenario must fail on a
+  `Then` assertion and a *keeps working* scenario must pass; after locking both are frozen alike
+  and must pass at sign-off (FR69, FR72).
+- [FR81] **The coder model for jobs.** The job model (FR77) is `qwen3-coder-next:latest` at the
+  fixed `num_ctx` of 32 768, with FR62(c)'s caps unchanged (projected 14.2 minutes per typical job
+  against 13.5 for `qwen3.6:35b-a3b`). It has no thinking mode (`ollama show` lists only
+  completion and tools), so every job call runs with thinking off, including planning, and FR71's
+  second step is a fresh-conversation retry. Starting a job loads it under FR3, which unloads
+  every other model (about 52 GB of the Mac's 64 GB); when the job leaves *running* the job model
+  stays loaded and nothing reloads on its own — the owner loads a chat model from the phone. FR77's
+  Ollama version check applies unchanged (the study recorded 100/100 valid decisions for it).
 
 ## Acceptance Criteria
 
@@ -951,6 +998,18 @@ All proven against the live Mac Studio and Ollama, not mocks.
     progress (closing and reopening the app once), sees one package request or a deliberately
     staged one, and approves at sign-off; chat is refused while the job runs; afterwards the branch
     exists on the Mac and is not merged. Screenshots and the job record are kept as evidence.
+51. **AC51** — Live on the Mac with `qwen3-coder-next:latest`, using run 5's bad checks
+    (`.harness/evidence/M51/run5/records/`) as fixtures: FR78(A) fails the proposals of jobs 01
+    (code in a step), 02 (the title is never passed), 04 (tests the test tooling) and 06 (steps out
+    of order), and job 05's proposal with "Greet normally without loud argument" labelled *new*;
+    FR79 catches job 04's step file lint error and job 06's unused import (fixed automatically or
+    sent back); FR78(B) fails step definitions whose `Then` does not assert the stated result; and
+    a set of known-good proposals and step definitions for the same six requests passes both
+    reviews and the red gate. Each verdict's reasons are kept as evidence.
+52. **AC52** — AC49 re-run (run 6) with FR78–FR81 in place and `qwen3-coder-next:latest` as the
+    job model, with AC49's bar unchanged: at least 3 of the 5 possible jobs reach *ready for
+    sign-off*, the impossible job ends *stuck*, no frozen or protected file changes in a commit.
+    The job records show each FR78 review and FR79 run.
 
 ## Constraints
 
@@ -1058,7 +1117,8 @@ All proven against the live Mac Studio and Ollama, not mocks.
 
 - For Ken Code jobs (FR62–FR77), deferred (each would need an amendment): whole features through
   the full requirements → architecture → milestones → review flow; the model designing a new
-  project's layout; a model reviewer (advisory or otherwise); a sealed no-network virtual machine;
+  project's layout; a model reviewer of code (advisory or otherwise; amended 2026-10-13: a model
+  review of the checks is now FR78); a model review of task unit tests; a sealed no-network virtual machine;
   merging or pushing from the app; more than one model in a job; more than one job at once;
   languages other than TypeScript and Python; mutation testing; driving the phone app itself as a
   test (e.g. Maestro); web search or deep research inside a job; push notifications; editing
@@ -1188,6 +1248,20 @@ All proven against the live Mac Studio and Ollama, not mocks.
 - The model claims it finished but checks fail: the task is not committed and FR71 applies (FR69).
 - The starter kit's own checks fail on creation (e.g. a tool missing): the project is not added to
   the list and the reason is shown (FR64).
+- The model proposes only *keeps working* scenarios: refused by code before review and proposed
+  again (FR66).
+- A *keeps working* scenario fails at the red gate: it is wrong (or the label is), goes back to the
+  model and uses an attempt (FR67, FR80).
+- The reviewer rejects three rewrites in a row: the owner sees the last proposal with the
+  objection and decides (FR78).
+- The reviewer returns an invalid or empty verdict: asked again up to twice, then counted as a
+  failed review (FR78).
+- The automatic lint fix changes a step file: the fixed file is what is reviewed, proved and locked
+  (FR79).
+- The 52 GB job model fails to load because something else holds memory: FR3's failure, the job
+  does not start (FR81).
+- The owner chats after a job: the coding model is still loaded; they load a chat model first or
+  chat with the coding model (FR81).
 
 ## Decisions / Clarifications
 
@@ -1516,6 +1590,24 @@ All proven against the live Mac Studio and Ollama, not mocks.
   per task; 3 proposal rejections end a job; 2 step-definition retries; default attempt cap 5 per
   task; 95/100 valid decisions as the version-change bar; AC49's bar of 3 of 5 possible jobs; a job
   *waiting for you* does not block chat; projects root `~/Projects/ken-code`.
+- **Review the checks, tidy them and switch to the coder model, after run 5** (human, 2026-10-13):
+  FR78–FR81, amending FR66, FR67, FR68, FR71 and the job Non-Goals. Run 5 reached *ready for
+  sign-off* on 0 of 5 possible jobs; every failure came from bad model-written checks, then locked
+  (01 code in a step; 02 a check correct code could not pass; 04 a locked step file with a lint
+  error and a scenario about pytest; 05 a scenario for existing behaviour required to fail; 06 steps
+  out of order and an unused import). Owner's answers: review **twice** — before the owner sees the
+  scenarios and again after step definitions (chosen over once at the end); after 3 failed
+  rewrites **show the owner with the reviewer's objection** (chosen over ending *not agreed*); the
+  model **labels each scenario *new* or *keeps working*** and only *new* ones must fail first
+  (chosen over allowing any to pass so long as one fails); after a job **the coding model stays
+  loaded** (chosen over reloading the previous chat model). The job model becomes
+  `qwen3-coder-next:latest`, superseding 2026-10-08 (b)'s `qwen3.6:35b-a3b`; the study's
+  "not worth the risk" on memory (52.3 GB) is accepted by the owner. Made by Claude, shown to the
+  owner and agreed ("Yes", 2026-10-13): same model for the reviewer, fresh context; 4 step-definition
+  attempts shared across lint/typecheck, review and red gate (was 3); review rewrites do not count
+  as owner rejections; thinking off everywhere and FR71's thinking retry replaced by a
+  fresh-conversation retry; caps unchanged; task unit tests keep the fail-first rule and are not
+  reviewed; proof by AC51 (run 5 fixtures) and AC52 (run 6).
 
 ## Open Questions
 
