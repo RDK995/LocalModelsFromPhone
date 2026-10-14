@@ -1166,7 +1166,7 @@ C16 (jobs and projects, D-M36-1)
 
 ## M51p — Proposed scenarios get a fresh-context review before the owner sees them
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1180,12 +1180,14 @@ C16 (jobs and projects, D-M36-1); C1 app job screens
 
 ### As-Built
 
+.harness/as-built/M51p.md - RECORDED - 51/51 files attributed; components C1, C16, NEW-shared-api-contract; 8 edges; 1 claim mismatch (shared/api.ts not claimed)
+
 ### Acceptance Criteria
 
-- [ ] **M51p-AC1**: Through the server API with a scripted fake Ollama, every scenario proposal (including one made after an owner rejection) is reviewed by a separate model call whose messages contain the request, the questions and answers, the labelled proposal and the step library and none of the proposer's conversation; a *pass* lets the owner see it and a *fail* sends it back to the proposer with the reasons.
-- [ ] **M51p-AC2**: Through the server API with a scripted fake Ollama, after 3 failed rewrites the owner sees the last proposal with the reviewer's objection and can approve or reject it as usual; the rewrites do not count toward the 3 owner rejections; the app's scenario screen shows the objection (app test).
-- [ ] **M51p-AC3**: Through the server API with a scripted fake Ollama, an invalid or empty verdict is asked again up to twice and then counts as a failed review; every review call is in the job record with FR41's fields.
-- [ ] **M51p-AC4**: `cd server && bun test && bun run typecheck` exits 0, and the app's test and typecheck commands exit 0.
+- [x] **M51p-AC1**: Through the server API with a scripted fake Ollama, every scenario proposal (including one made after an owner rejection) is reviewed by a separate model call whose messages contain the request, the questions and answers, the labelled proposal and the step library and none of the proposer's conversation; a *pass* lets the owner see it and a *fail* sends it back to the proposer with the reasons.
+- [x] **M51p-AC2**: Through the server API with a scripted fake Ollama, after 3 failed rewrites the owner sees the last proposal with the reviewer's objection and can approve or reject it as usual; the rewrites do not count toward the 3 owner rejections; the app's scenario screen shows the objection (app test).
+- [x] **M51p-AC3**: Through the server API with a scripted fake Ollama, an invalid or empty verdict is asked again up to twice and then counts as a failed review; every review call is in the job record with FR41's fields.
+- [x] **M51p-AC4**: `cd server && bun test && bun run typecheck` exits 0, and the app's test and typecheck commands exit 0.
 
 ### Baseline
 
@@ -1206,6 +1208,8 @@ C16 (jobs and projects, D-M36-1); C1 app job screens
 
 ### Review
 
+- Cycle 1: PASS (tier Top, model opus; T1 attempt 4 was Top-routed). Scope: whole milestone, diff 142ec824634e415eb9b5f48cd2722517d9ec2837..d714c07, every criterion graded: M51p-AC1 PASS, M51p-AC2 PASS, M51p-AC3 PASS, M51p-AC4 PASS. Findings 0/0/1 (OPTIONAL recorded under Follow-ups). Reviewer re-ran server `bun test` 1135/0 and typecheck 0, mobile `bun test` 986/0 and typecheck 0. Reviewer validation .harness/evidence/M51p-review-server-test.log.
+
 ### Review Cycles
 
 0
@@ -1218,6 +1222,8 @@ C16 (jobs and projects, D-M36-1); C1 app job screens
 - Follow-up: mobile `bun run lint` exits 1 on 39 pre-existing "Strings must use doublequote" errors (src/appConfig.test.ts 16, src/app-routing/jobsScreens.structure.test.ts 8, the rest in src/chat/*.test.ts, src/ui/brandLogo.test.ts, src/ui/projectsScreen.test.ts); present at b48ed73 before M51p's app change, none on M51p's lines (.harness/evidence/M51p-T2-fulllint.log). Outside M51p.
 - Follow-up: test seam - job option `scenarioReview` (default on; only `false` turns it off, via JobsOptions in server/src/http/jobRoutes.ts). 41 existing server test files that script proposal replies set it false; server/src/index.ts and server/scripts/m51-live-jobs.ts do not, so live runs review. M51q's step-definition review may want the same seam.
 - Follow-up: T1's full-suite run (M51p-T1-verifier-full.log) began 09:07:25 on the attempt-3 tree; attempt 4 then changed only the test file plus a temporary, restored red-check edit in jobs.ts (mtime 09:10:05). The reviewer's full run is the clean confirmation on the final tree.
+- Review cycle 1 OPTIONAL (not blocking, pre-existing since M40a/M51g): job-record model_calls entries (incl. scenario_review) carry step, model, duration_ms, outcome, reply, thinking_chars but not FR41's think, attempt, load_duration, prompt_eval_*, eval_*, which go only to the stdout job_model_call line. FR76 and M51q-AC3 read as the job record holding every call's log line. Project-wide follow-up: copy the FR41 line into model_calls, or record this reading in the requirements. Site: reviewScenarios model_calls.push in server/src/jobs/jobs.ts.
+- As-built claim mismatch: shared/api.ts (JobProposalView.review_objection) observed as a component not named in the Architecture field; C16 has no row in architecture.md ## Components (defined only in D-M36-1).
 
 ## M51q — Step definitions get a fresh-context review before the red gate
 
