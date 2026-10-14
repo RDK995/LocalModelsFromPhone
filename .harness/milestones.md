@@ -1215,7 +1215,7 @@ eab5dea2c02df0f0a551728c5054dc34a1dd170e on m51r-coder-model-thinking-off
 ### Evidence
 
 - M51r-T1 (Mid, ORDINARY_IMPLEMENTATION): in flight. Packet .harness/tasks/M51r-T1.md
-- M51r-T2 (Cheap, BOUNDED_LOW_RISK): in flight. Packet .harness/tasks/M51r-T2.md
+- M51r-T2 — AC3 coder model load test     Cheap (BOUNDED_LOW_RISK), attempt 1, PASS (verifier: 3 pass/0 fail, tsc clean; .harness/evidence/M51r-T2-verifier.log)
 
 ### Validation
 

@@ -24399,7 +24399,9 @@
           "id": "M51r-AC3",
           "text": "Through the server API with a scripted fake Ollama, with the job model configured as `qwen3-coder-next:latest` and num_ctx 32768 a job loads it through FR3's path, and when the job leaves *running* the job model stays loaded and no model is reloaded.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsCoderModel.test.ts (M51r-T2), .harness/evidence/M51r-T2-verifier.log"
+          ]
         },
         {
           "id": "M51r-AC4",
@@ -24433,8 +24435,17 @@
             "reason_code": "BOUNDED_LOW_RISK",
             "detail": "one new HTTP test file of behaviour expected to exist since M47; no production change allowed"
           },
-          "attempts": [],
-          "status": "IN_PROGRESS",
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "evidence": ".harness/evidence/M51r-T2-verifier.log",
+              "note": "verifier PASS: bun test src/http/jobsCoderModel.test.ts exit 0, 3 pass/0 fail, 21 expects; tsc --noEmit clean; caveats: job-model file is test-written (parsed by readJobModelConfig, passed as jobModel to createServer), unload asserted by client op name not keep_alive:0 wire body; covers stuck and stopped exits"
+            }
+          ],
+          "status": "ACCEPTED",
           "commit": null
         }
       ],
