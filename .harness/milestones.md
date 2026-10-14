@@ -1186,7 +1186,7 @@ C16 (jobs and projects, D-M36-1)
 ### Evidence
 
 - M51o-T1 (Mid, attempt 3, PASS; commit 2d8ae31): server/src/jobs/stepFileChecks.ts `tidyAndCheckStepFiles` - safe fixes (ruff format, ruff check --fix / biome format --write, biome lint --write) on just the step files, then the project lint and typecheck, failing only on errors naming a step file. Verifier: focused 7/0, full bun test 1119/0, typecheck exit 0 (.harness/evidence/M51o-T1-verifier.log).
-- M51o-T2 (Mid, attempt 3): IN FLIGHT at handoff - wiring into jobs.ts writeAndProveChecks and MAX_STEP_DEFINITION_ATTEMPTS 3 -> 4 (packet .harness/tasks/M51o-T2.md). Not verified, not committed. Remaining after T2: record AC1-AC4 evidence and validation, set REVIEW.
+- M51o-T2 (Mid, attempt 3): IN FLIGHT at handoff - wiring into jobs.ts writeAndProveChecks and MAX_STEP_DEFINITION_ATTEMPTS 3 -> 4 (packet .harness/tasks/M51o-T2.md). Not verified, not committed. Remaining after T2: record AC1-AC4 evidence and validation, set REVIEW. Continuation 1 (2026-10-14 07:3x): the interrupted run's full `bun test` (pid 38333, started 07:25:18, log /private/tmp/claude-501/full.log) was still running in the tree, so no new worker was dispatched; packet amended (jobStore.ts failing_check widening and requirement-consequent red-gate test fixture updates now allowed; continuation note added). Next: once no earlier process is active, dispatch a fresh Mid worker on the amended packet (INTERRUPTED spent no rung; still attempt 3), then verifier.
 
 ### Validation
 
