@@ -24621,11 +24621,47 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M51s-T1",
+          "title": "proof script: run 5 and known-good checks through the server's real scenario review, lint/typecheck, step-definition review and red gate (fixture-replay Ollama proxy)",
+          "packet": ".harness/tasks/M51s-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new test-only proof script plus offline test; no production code"
+          },
+          "attempts": [
+            "Mid attempt 3: INTERRUPTED at worker turn limit, no report; draft left on disk (not a ladder rung)",
+            "Mid attempt 3 continuation (fresh worker): PASS, draft unchanged; verifier 9 pass/0 fail, tsc clean, scope OK, tests not weakened"
+          ],
+          "status": "ACCEPTED",
+          "commit": "e09930d",
+          "evidence": [
+            ".harness/evidence/M51s-T1-verifier.log"
+          ]
+        },
+        {
+          "id": "M51s-T2",
+          "title": "live run on the Mac with qwen3-coder-next:latest (AC2-AC4)",
+          "packet": ".harness/tasks/M51s-T2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "operate accepted script live; long-running, judged from saved evidence"
+          },
+          "attempts": [],
+          "status": "PENDING"
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
-      "follow_ups": [],
+      "follow_ups": [
+        "M51s-T1 verifier caveat: offline test runs the full checks only for job 03 (bad+good) and job 05 (good); the README claim that all six good fixtures pass lint/red gate is first exercised by the live run (T2). README line refs for jobs 01, 02, 04 and 06 lint lines were not spot-checked (03 and 06 Then refs matched verbatim)."
+      ],
       "complexity_signals": [
         "IMPLEMENTATION_PLUS_LIVE_PROOF"
       ],

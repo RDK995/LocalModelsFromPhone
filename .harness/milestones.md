@@ -1238,6 +1238,10 @@ f0cc224670bf458fe252188caf71573560f110d4 on m51s-live-check-review-proof
   Owner's answer (selected option): "Yes, go ahead" — "Switch the job model, use the Mac for the test, and restart the server if needed. Chat on the Mac will be slow or unavailable while it runs."
   Covers exactly: the job-model file switched to qwen3-coder-next:latest (num_ctx 32768), live model time for this proof, a Ken Code server restart if needed. Anything beyond needs a fresh owner OK.
 
+- M51s-T1 — proof script (server/scripts/m51s-check-proof.ts + offline test + fixtures/m51s)     Mid (ORDINARY_IMPLEMENTATION), attempt 3: first worker INTERRUPTED at turn limit (draft on disk, no rung spent); fresh continuation PASS (draft unchanged). Verifier: 9 pass/0 fail, tsc clean, scope OK, tests not weakened (.harness/evidence/M51s-T1-verifier.log); commit e09930d
+- Continuation 1 handoff (CONTINUE): remaining is M51s-T2, the live run (packet .harness/tasks/M51s-T2.md, Mid, not yet dispatched; nothing on the Mac has changed yet). Next: dispatch harness:worker (sonnet) on that packet; it switches ~/.phone-models/job-model.json, starts the run detached with log .harness/evidence/M51s/live-run.log, and may return CONTINUE with .harness/tasks/M51s-T2.md.handoff.md while the run goes on. When the log ends EXIT=, verify the evidence against AC2-AC4, record, set REVIEW (validation for the reviewer: `cd server && bun test scripts/m51s-check-proof.test.ts && bun run typecheck` plus the saved live evidence; the reviewer must not need to rerun the live hour).
+  Note: coordinator brief said the launchd server com.harness.server was running (pid 58544); this navigator's ps grep saw no server process. Check before relying on either.
+
 ### Validation
 
 ### Review
@@ -1248,6 +1252,7 @@ f0cc224670bf458fe252188caf71573560f110d4 on m51s-live-check-review-proof
 
 ### Follow-ups
 
+- M51s-T1 verifier caveat: offline test runs the full checks only for job 03 (bad+good) and job 05 (good); the claim that all six good fixtures pass lint/red gate is first exercised by the live run. README lint line refs for jobs 01, 02, 04, 06 not spot-checked (03 and 06 Then refs matched verbatim).
 - Planning note: Pick-up check 2026-10-14 (continuation 1): 4 criteria (run it); shape OK (AC2-AC4 live through the server's own review, lint/typecheck and red-gate paths via a proof script); complexity signal IMPLEMENTATION_PLUS_LIVE_PROOF only, seam checked: not split.
 - Ordering: inserted before M51's sixth run by the owner's decision of 2026-10-13 after run 5 ("Review the checks, tidy them and switch to the coder model, after run 5", Decisions in .harness/requirements.md; FR78-FR81, AC51, AC52). Not a split of M51. Order is the order a job meets them: M51n labels (FR80) -> M51o lint/typecheck and the shared 4-attempt budget (FR79) -> M51p scenario review (FR78 A) -> M51q step-definition review (FR78 B) -> M51r coder model, thinking off (FR81) -> M51s live proof of AC51 on the Mac -> M51 resumes for run 6 (AC52). Nothing on the Mac (job-model file, server restart, live model time) changes without a fresh owner OK.
 - Planning note: Shape/size check 2026-10-13 (planning after run 5): 4 criteria; real entry point the live Mac via a proof script over the server's job paths.
