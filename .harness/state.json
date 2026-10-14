@@ -23977,6 +23977,29 @@
             }
           ],
           "status": "DONE",
+          "commit": "2d8ae310475ab3c76bf269ec419ed8a4b509446b"
+        },
+        {
+          "id": "M51o-T2",
+          "title": "wire the step-file tidy-and-check into the job before the red gate, one shared budget of 4 step-definition attempts",
+          "packet": ".harness/tasks/M51o-T2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "wiring a tested module into the step-definition attempt loop in jobs.ts and raising the shared cap, with HTTP-level fake-Ollama tests"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "INTERRUPTED",
+              "evidence": null,
+              "note": "Attempt 3 dispatched; orchestrator handed off while the worker was still running its full suite. Not verified, not committed. Its uncommitted changes may be in the tree; a continuation must verify them against the packet (verifier) before accepting, or treat the attempt as INTERRUPTED and re-dispatch from the committed state."
+            }
+          ],
+          "status": "IN_PROGRESS",
           "commit": null
         }
       ],

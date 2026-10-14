@@ -1185,6 +1185,9 @@ C16 (jobs and projects, D-M36-1)
 
 ### Evidence
 
+- M51o-T1 (Mid, attempt 3, PASS; commit 2d8ae31): server/src/jobs/stepFileChecks.ts `tidyAndCheckStepFiles` - safe fixes (ruff format, ruff check --fix / biome format --write, biome lint --write) on just the step files, then the project lint and typecheck, failing only on errors naming a step file. Verifier: focused 7/0, full bun test 1119/0, typecheck exit 0 (.harness/evidence/M51o-T1-verifier.log).
+- M51o-T2 (Mid, attempt 3): IN FLIGHT at handoff - wiring into jobs.ts writeAndProveChecks and MAX_STEP_DEFINITION_ATTEMPTS 3 -> 4 (packet .harness/tasks/M51o-T2.md). Not verified, not committed. Remaining after T2: record AC1-AC4 evidence and validation, set REVIEW.
+
 ### Validation
 
 ### Review
