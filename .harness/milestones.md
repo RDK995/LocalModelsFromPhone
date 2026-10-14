@@ -1206,7 +1206,7 @@ eab5dea2c02df0f0a551728c5054dc34a1dd170e on m51r-coder-model-thinking-off
 
 ## M51s — The check reviews and the lint step catch run 5's bad checks live on the Mac with the coder model
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1222,14 +1222,21 @@ C16 (jobs and projects, D-M36-1); C4 model control
 
 ### Acceptance Criteria
 
-- [ ] **M51s-AC1**: Before anything changes on the Mac, the owner is asked and agrees to the job-model file being switched to `qwen3-coder-next:latest` (num_ctx 32768), to the Mac time this proof uses and to any server restart it needs (answers recorded verbatim).
+- [x] **M51s-AC1**: Before anything changes on the Mac, the owner is asked and agrees to the job-model file being switched to `qwen3-coder-next:latest` (num_ctx 32768), to the Mac time this proof uses and to any server restart it needs (answers recorded verbatim).
 - [ ] **M51s-AC2**: Live with `qwen3-coder-next:latest`, the scenario review fails run 5's proposals of jobs 01 (code in a step), 02 (the title is never passed), 04 (tests the test tooling) and 06 (steps out of order), and job 05's proposal with "Greet normally without loud argument" labelled *new*.
 - [ ] **M51s-AC3**: Live, the lint/typecheck step catches job 04's step-file lint error and job 06's unused import (fixed automatically or sent back), and the step-definition review fails step definitions whose `Then` does not assert the stated result.
 - [ ] **M51s-AC4**: Live, a set of known-good proposals and step definitions for the same six requests passes both reviews and the red gate; every verdict's reasons are saved under `.harness/evidence/M51s/`.
 
 ### Baseline
 
+f0cc224670bf458fe252188caf71573560f110d4 on m51s-live-check-review-proof
+
 ### Evidence
+
+- M51s-AC1 — owner consent 2026-10-14, obtained by the implement session before any dispatch or Mac change.
+  Question asked: "The new checks that should have caught run 5's bad tests are built. Now they need a real test on your Mac. To do that I need to: (1) switch the Mac's job setting so jobs use the big coding model instead of the current one. That model is 52 GB, so while it's loaded your normal chat models get pushed out of memory and will be slow to come back. (2) Use the Mac's model for a while. I don't have a firm estimate, but expect it to be busy for roughly an hour or more. (3) Restart the Ken Code server on the Mac if the new setting needs it. Nothing else changes on the Mac. Is that OK?"
+  Owner's answer (selected option): "Yes, go ahead" — "Switch the job model, use the Mac for the test, and restart the server if needed. Chat on the Mac will be slow or unavailable while it runs."
+  Covers exactly: the job-model file switched to qwen3-coder-next:latest (num_ctx 32768), live model time for this proof, a Ken Code server restart if needed. Anything beyond needs a fresh owner OK.
 
 ### Validation
 
@@ -1241,6 +1248,7 @@ C16 (jobs and projects, D-M36-1); C4 model control
 
 ### Follow-ups
 
+- Planning note: Pick-up check 2026-10-14 (continuation 1): 4 criteria (run it); shape OK (AC2-AC4 live through the server's own review, lint/typecheck and red-gate paths via a proof script); complexity signal IMPLEMENTATION_PLUS_LIVE_PROOF only, seam checked: not split.
 - Ordering: inserted before M51's sixth run by the owner's decision of 2026-10-13 after run 5 ("Review the checks, tidy them and switch to the coder model, after run 5", Decisions in .harness/requirements.md; FR78-FR81, AC51, AC52). Not a split of M51. Order is the order a job meets them: M51n labels (FR80) -> M51o lint/typecheck and the shared 4-attempt budget (FR79) -> M51p scenario review (FR78 A) -> M51q step-definition review (FR78 B) -> M51r coder model, thinking off (FR81) -> M51s live proof of AC51 on the Mac -> M51 resumes for run 6 (AC52). Nothing on the Mac (job-model file, server restart, live model time) changes without a fresh owner OK.
 - Planning note: Shape/size check 2026-10-13 (planning after run 5): 4 criteria; real entry point the live Mac via a proof script over the server's job paths.
 
