@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M51q",
+  "current_milestone": "M51r",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -24377,10 +24377,10 @@
         "FR81"
       ],
       "traces": "AC52",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "eab5dea2c02df0f0a551728c5054dc34a1dd170e on m51r-coder-model-thinking-off",
       "as_built": null,
       "criteria": [
         {
@@ -24408,7 +24408,36 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M51r-T1",
+          "title": "every job call sends think:false; FR71 rung 2 retries from the task's last commit in a fresh conversation (server, HTTP tests)",
+          "packet": ".harness/tasks/M51r-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "ladder and request changes in server/src/jobs/jobs.ts with HTTP-level fake-Ollama tests; existing tests encoding the superseded thinking rung are updated"
+          },
+          "attempts": [],
+          "status": "IN_PROGRESS",
+          "commit": null
+        },
+        {
+          "id": "M51r-T2",
+          "title": "test: qwen3-coder-next:latest at num_ctx 32768 loads via FR3 and stays loaded when the job leaves running",
+          "packet": ".harness/tasks/M51r-T2.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "one new HTTP test file of behaviour expected to exist since M47; no production change allowed"
+          },
+          "attempts": [],
+          "status": "IN_PROGRESS",
+          "commit": null
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
@@ -24417,7 +24446,8 @@
       "ordering_decision": "Ordering: inserted before M51's sixth run by the owner's decision of 2026-10-13 after run 5 (\"Review the checks, tidy them and switch to the coder model, after run 5\", Decisions in .harness/requirements.md; FR78-FR81, AC51, AC52). Not a split of M51. Order is the order a job meets them: M51n labels (FR80) -> M51o lint/typecheck and the shared 4-attempt budget (FR79) -> M51p scenario review (FR78 A) -> M51q step-definition review (FR78 B) -> M51r coder model, thinking off (FR81) -> M51s live proof of AC51 on the Mac -> M51 resumes for run 6 (AC52). Nothing on the Mac (job-model file, server restart, live model time) changes without a fresh owner OK.",
       "plan": null,
       "planning_notes": [
-        "Shape/size check 2026-10-13 (planning after run 5): 4 criteria."
+        "Shape/size check 2026-10-13 (planning after run 5): 4 criteria.",
+        "Pick-up check 2026-10-14: 4 criteria (run it); shape OK (AC1-AC3 through the server API with the scripted fake Ollama); complexity signals: none named (server/src/jobs only, ~2 production files, 2 worker tasks, no live proof, no lifecycle ownership change). Not split. Archived M51p (milestones.md 1610 -> 1561 lines, archive/M51p.md 61 lines; 1610-61+12=1561); file stays above 400: M51q most recently settled, M51r/M51s/M51/M52 open."
       ]
     },
     "M51s": {

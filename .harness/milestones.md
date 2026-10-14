@@ -1123,56 +1123,7 @@ FR78(A). Every scenario proposal is reviewed by a separate job-model call that c
 
 Owns: FR78. Traces to: AC51, AC52.
 
-### Architecture
-
-C16 (jobs and projects, D-M36-1); C1 app job screens
-
-### As-Built
-
-.harness/as-built/M51p.md - RECORDED - 51/51 files attributed; components C1, C16, NEW-shared-api-contract; 8 edges; 1 claim mismatch (shared/api.ts not claimed)
-
-### Acceptance Criteria
-
-- [x] **M51p-AC1**: Through the server API with a scripted fake Ollama, every scenario proposal (including one made after an owner rejection) is reviewed by a separate model call whose messages contain the request, the questions and answers, the labelled proposal and the step library and none of the proposer's conversation; a *pass* lets the owner see it and a *fail* sends it back to the proposer with the reasons.
-- [x] **M51p-AC2**: Through the server API with a scripted fake Ollama, after 3 failed rewrites the owner sees the last proposal with the reviewer's objection and can approve or reject it as usual; the rewrites do not count toward the 3 owner rejections; the app's scenario screen shows the objection (app test).
-- [x] **M51p-AC3**: Through the server API with a scripted fake Ollama, an invalid or empty verdict is asked again up to twice and then counts as a failed review; every review call is in the job record with FR41's fields.
-- [x] **M51p-AC4**: `cd server && bun test && bun run typecheck` exits 0, and the app's test and typecheck commands exit 0.
-
-### Baseline
-
-142ec824634e415eb9b5f48cd2722517d9ec2837 on m51p-scenario-review
-
-### Evidence
-
-- M51p-T1 (Mid attempt 3 FAIL -> Top attempt 4 PASS; commit b48ed73): server/src/jobs/jobs.ts `scenarioReviewRequest` (fresh system+user messages: request, Q&A, labelled proposal, step library), `checkVerdict`, `reviewScenarios` (up to 3 calls per review), rewrite loop of up to 3 rewrites around the existing code-check loop, `JobProposal.review_objection` and `JobProposalView.review_objection` (shared/api.ts), `scenario_review` model_calls + FR41 line via chatLogged; job option `scenarioReview` (default on) via server/src/http/jobRoutes.ts. Attempt 3 failed verification: the AC1 test asserted no step-library phrase. Attempt 4 (Escalated: Top) added a library-only phrase assertion; job code unchanged. Verifier: focused 28/0, server+mobile typecheck 0 (.harness/evidence/M51p-T1-verifier-a4.log); full `bun test` 1135/0 EXIT_STATUS=0 (.harness/evidence/M51p-T1-verifier-full.log); 41 existing server test files changed only by adding `scenarioReview: false`; Tests Weakened NO.
-- M51p-T2 (Cheap attempt 1 PASS; commit bc3cc60): mobile/src/ui/jobsScreen.ts `reviewObjection(job)` and its render above Approve in mobile/src/app/job/[id].tsx. The worker returned FAIL only on the packet's full `bun run lint` (39 pre-existing errors, see Follow-ups); packet amended to lint the touched files. Verifier: mobile bun test 986/0, typecheck 0, eslint on the touched files 0 (.harness/evidence/M51p-T2-verifier.log).
-- M51p-AC1: jobsScenarioReview.test.ts 'M51p-AC1: a passing review lets the owner see the proposal; the review call is fresh and carries request, answers, labelled proposal and library', 'M51p-AC1: a failed review sends the proposal back to the proposer with the reasons; the owner sees the rewrite', 'M51p-AC1: a proposal made after an owner rejection is reviewed again'. Evidence: M51p-T1-verifier-a4.log, M51p-T1-verifier-full.log.
-- M51p-AC2: 'M51p-AC2: after 3 failed rewrites the owner sees the last proposal with the objection and can approve; rewrites are not rejections', 'M51p-AC2: the owner can reject the objected proposal as usual and the rewrites do not count toward the 3 rejections'; app: jobsScreen.test.ts 'M51p-AC2: a proposal with review_objection shows the heading and each scenario: reason line' (+ absent/decided -> nothing) and jobsScreens.structure.test.ts 'M51p-AC2: renders the reviewer's objection above the approve control'. Evidence: M51p-T1-verifier-a4.log, M51p-T2-verifier.log.
-- M51p-AC3: 'M51p-AC3: an empty verdict, then an invalid one, then a valid pass: three review calls, and the proposal is shown' (model_calls step scenario_review with model, duration_ms, outcome; FR41 line per call), 'M51p-AC3: a fail verdict with no reasons is invalid too', 'M51p-AC3: three invalid verdicts count as a failed review and the proposer is told the reviewer gave no valid verdict'. Evidence: M51p-T1-verifier-a4.log.
-- M51p-AC4: server `bun test` 1135/0 (M51p-T1-verifier-full.log), server typecheck 0 (M51p-T1-verifier-a4.log), mobile `bun test` 986/0 and typecheck 0 (M51p-T2-verifier.log).
-
-### Validation
-
-- `cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test && bun run typecheck && cd ../mobile && bun test && bun run typecheck` - reviewer runs once (server full suite about 13 min). Artifacts: .harness/evidence/M51p-T1-verifier.log, M51p-T1-verifier-a4.log, M51p-T1-verifier-full.log, M51p-T2-verifier.log, M51p-T2-fulllint.log.
-
-### Review
-
-- Cycle 1: PASS (tier Top, model opus; T1 attempt 4 was Top-routed). Scope: whole milestone, diff 142ec824634e415eb9b5f48cd2722517d9ec2837..d714c07, every criterion graded: M51p-AC1 PASS, M51p-AC2 PASS, M51p-AC3 PASS, M51p-AC4 PASS. Findings 0/0/1 (OPTIONAL recorded under Follow-ups). Reviewer re-ran server `bun test` 1135/0 and typecheck 0, mobile `bun test` 986/0 and typecheck 0. Reviewer validation .harness/evidence/M51p-review-server-test.log.
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Ordering: inserted before M51's sixth run by the owner's decision of 2026-10-13 after run 5 ("Review the checks, tidy them and switch to the coder model, after run 5", Decisions in .harness/requirements.md; FR78-FR81, AC51, AC52). Not a split of M51. Order is the order a job meets them: M51n labels (FR80) -> M51o lint/typecheck and the shared 4-attempt budget (FR79) -> M51p scenario review (FR78 A) -> M51q step-definition review (FR78 B) -> M51r coder model, thinking off (FR81) -> M51s live proof of AC51 on the Mac -> M51 resumes for run 6 (AC52). Nothing on the Mac (job-model file, server restart, live model time) changes without a fresh owner OK.
-- Planning note: Shape/size check 2026-10-13 (planning after run 5): 4 criteria; real entry point the server API with the scripted fake Ollama.
-- Planning note: Pick-up check 2026-10-14: 4 criteria (run it); shape OK (AC1-AC3 through the server API with the scripted fake Ollama, AC2 also an app test); complexity signals: none named (server/src/jobs + one app screen, 2 subsystems; ~4 production files; 3 worker tasks; no live proof, no lifecycle ownership change). Not split.
-- Follow-up: mobile `bun run lint` exits 1 on 39 pre-existing "Strings must use doublequote" errors (src/appConfig.test.ts 16, src/app-routing/jobsScreens.structure.test.ts 8, the rest in src/chat/*.test.ts, src/ui/brandLogo.test.ts, src/ui/projectsScreen.test.ts); present at b48ed73 before M51p's app change, none on M51p's lines (.harness/evidence/M51p-T2-fulllint.log). Outside M51p.
-- Follow-up: test seam - job option `scenarioReview` (default on; only `false` turns it off, via JobsOptions in server/src/http/jobRoutes.ts). 41 existing server test files that script proposal replies set it false; server/src/index.ts and server/scripts/m51-live-jobs.ts do not, so live runs review. M51q's step-definition review may want the same seam.
-- Follow-up: T1's full-suite run (M51p-T1-verifier-full.log) began 09:07:25 on the attempt-3 tree; attempt 4 then changed only the test file plus a temporary, restored red-check edit in jobs.ts (mtime 09:10:05). The reviewer's full run is the clean confirmation on the final tree.
-- Review cycle 1 OPTIONAL (not blocking, pre-existing since M40a/M51g): job-record model_calls entries (incl. scenario_review) carry step, model, duration_ms, outcome, reply, thinking_chars but not FR41's think, attempt, load_duration, prompt_eval_*, eval_*, which go only to the stdout job_model_call line. FR76 and M51q-AC3 read as the job record holding every call's log line. Project-wide follow-up: copy the FR41 line into model_calls, or record this reading in the requirements. Site: reviewScenarios model_calls.push in server/src/jobs/jobs.ts.
-- As-built claim mismatch: shared/api.ts (JobProposalView.review_objection) observed as a component not named in the Architecture field; C16 has no row in architecture.md ## Components (defined only in D-M36-1).
+Detail: `.harness/archive/M51p.md`
 
 ## M51q — Step definitions get a fresh-context review before the red gate
 
@@ -1236,7 +1187,7 @@ cef5eae8e8f4c8c073f394af439f133eb61c31ec on m51q-step-definition-review
 
 ## M51r — Jobs run on the coder model with thinking off, and a task's second retry is a fresh conversation
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1259,7 +1210,12 @@ C16 (jobs and projects, D-M36-1); C4 model control (FR3)
 
 ### Baseline
 
+eab5dea2c02df0f0a551728c5054dc34a1dd170e on m51r-coder-model-thinking-off
+
 ### Evidence
+
+- M51r-T1 (Mid, ORDINARY_IMPLEMENTATION): in flight. Packet .harness/tasks/M51r-T1.md
+- M51r-T2 (Cheap, BOUNDED_LOW_RISK): in flight. Packet .harness/tasks/M51r-T2.md
 
 ### Validation
 
@@ -1273,6 +1229,7 @@ C16 (jobs and projects, D-M36-1); C4 model control (FR3)
 
 - Ordering: inserted before M51's sixth run by the owner's decision of 2026-10-13 after run 5 ("Review the checks, tidy them and switch to the coder model, after run 5", Decisions in .harness/requirements.md; FR78-FR81, AC51, AC52). Not a split of M51. Order is the order a job meets them: M51n labels (FR80) -> M51o lint/typecheck and the shared 4-attempt budget (FR79) -> M51p scenario review (FR78 A) -> M51q step-definition review (FR78 B) -> M51r coder model, thinking off (FR81) -> M51s live proof of AC51 on the Mac -> M51 resumes for run 6 (AC52). Nothing on the Mac (job-model file, server restart, live model time) changes without a fresh owner OK.
 - Planning note: Shape/size check 2026-10-13 (planning after run 5): 4 criteria; real entry point the server API with the scripted fake Ollama.
+- Planning note: Pick-up check 2026-10-14: 4 criteria (run it); shape OK (AC1-AC3 through the server API with the scripted fake Ollama); complexity signals: none named. Not split. Archived M51p (1610 -> 1561 lines).
 
 ## M51s — The check reviews and the lint step catch run 5's bad checks live on the Mac with the coder model
 
