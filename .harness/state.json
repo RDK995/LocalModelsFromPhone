@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M51p",
+  "current_milestone": "M51q",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -24248,10 +24248,10 @@
       "architecture": "C16 (jobs and projects, D-M36-1)",
       "requirements": [],
       "traces": "FR78(B), AC51, AC52",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "cef5eae8e8f4c8c073f394af439f133eb61c31ec on m51q-step-definition-review",
       "as_built": null,
       "criteria": [
         {
@@ -24279,7 +24279,22 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M51q-T1",
+          "title": "step definitions get a fresh-context review between lint/typecheck and the red gate; a fail uses one of the 4 shared attempts (server, HTTP tests)",
+          "packet": ".harness/tasks/M51q-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new review call inside writeAndProveChecks in server/src/jobs/jobs.ts mirroring M51p's scenario review, import collection from the worktree, HTTP-level scripted-fake-Ollama tests; existing step-definition tests opt out via a default-on job option"
+          },
+          "attempts": [],
+          "status": "IN_PROGRESS",
+          "commit": null
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
@@ -24288,7 +24303,8 @@
       "ordering_decision": "Ordering: inserted before M51's sixth run by the owner's decision of 2026-10-13 after run 5 (\"Review the checks, tidy them and switch to the coder model, after run 5\", Decisions in .harness/requirements.md; FR78-FR81, AC51, AC52). Not a split of M51. Order is the order a job meets them: M51n labels (FR80) -> M51o lint/typecheck and the shared 4-attempt budget (FR79) -> M51p scenario review (FR78 A) -> M51q step-definition review (FR78 B) -> M51r coder model, thinking off (FR81) -> M51s live proof of AC51 on the Mac -> M51 resumes for run 6 (AC52). Nothing on the Mac (job-model file, server restart, live model time) changes without a fresh owner OK.",
       "plan": null,
       "planning_notes": [
-        "Shape/size check 2026-10-13 (planning after run 5): 4 criteria."
+        "Shape/size check 2026-10-13 (planning after run 5): 4 criteria.",
+        "Pick-up check 2026-10-14: 4 criteria (run it); shape OK (AC1-AC3 through the server API with the scripted fake Ollama); complexity signals: none named (server/src/jobs only, 1 subsystem; ~3-4 production files; 1 worker task; no live proof, no lifecycle ownership change). Not split."
       ]
     },
     "M51r": {

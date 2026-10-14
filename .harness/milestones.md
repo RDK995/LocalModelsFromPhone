@@ -1176,7 +1176,7 @@ C16 (jobs and projects, D-M36-1); C1 app job screens
 
 ## M51q — Step definitions get a fresh-context review before the red gate
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1199,6 +1199,8 @@ C16 (jobs and projects, D-M36-1)
 
 ### Baseline
 
+cef5eae8e8f4c8c073f394af439f133eb61c31ec on m51q-step-definition-review
+
 ### Evidence
 
 ### Validation
@@ -1213,6 +1215,7 @@ C16 (jobs and projects, D-M36-1)
 
 - Ordering: inserted before M51's sixth run by the owner's decision of 2026-10-13 after run 5 ("Review the checks, tidy them and switch to the coder model, after run 5", Decisions in .harness/requirements.md; FR78-FR81, AC51, AC52). Not a split of M51. Order is the order a job meets them: M51n labels (FR80) -> M51o lint/typecheck and the shared 4-attempt budget (FR79) -> M51p scenario review (FR78 A) -> M51q step-definition review (FR78 B) -> M51r coder model, thinking off (FR81) -> M51s live proof of AC51 on the Mac -> M51 resumes for run 6 (AC52). Nothing on the Mac (job-model file, server restart, live model time) changes without a fresh owner OK.
 - Planning note: Shape/size check 2026-10-13 (planning after run 5): 4 criteria; real entry point the server API with the scripted fake Ollama.
+- Planning note: Pick-up check 2026-10-14: 4 criteria (run it); shape OK (AC1-AC3 through the server API with the scripted fake Ollama); complexity signals: none named (server/src/jobs only, 1 subsystem; ~3-4 production files; 1 worker task; no live proof, no lifecycle ownership change). Not split.
 
 ## M51r — Jobs run on the coder model with thinking off, and a task's second retry is a fresh conversation
 
