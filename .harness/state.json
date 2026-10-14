@@ -23924,7 +23924,7 @@
         "FR79"
       ],
       "traces": "AC51, AC52",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "1915b280f0d34c34487b2d27a49e054fce6caf07 on m51o-step-defs-linted",
@@ -23934,25 +23934,33 @@
           "id": "M51o-AC1",
           "text": "Through the server API with a scripted fake Ollama, on a Python project a step-definition reply with an unused import and a formatting fault is fixed automatically, and the fixed file is what is proved and locked (its recorded hash matches the fixed file).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsStepFileChecks.test.ts 'M51o-AC1' (Python reply with unused Optional import + formatting fault; file on disk fixed; frozen_checks sha256 == sha of fixed file, != sha of reply) - verifier focused run 20/0 and full 1126/0, .harness/evidence/M51o-T2-verifier.log, M51o-T2-verifier-full.log"
+          ]
         },
         {
           "id": "M51o-AC2",
           "text": "Through the server API with a scripted fake Ollama, on a TypeScript and on a Python project, a step-definition reply with a lint or typecheck error the safe fixes do not clear goes back to the model with the trimmed output and uses one attempt; a corrected reply then reaches the red gate.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "jobsStepFileChecks.test.ts 'M51o-AC2 (TypeScript)' (typecheck failure, retry request carries typecheck output naming the step file, red gate skipped for attempt 1, attempt 2 passes and locks) and 'M51o-AC2 (Python)' (ruff F821 lint failure, same shape) - .harness/evidence/M51o-T2-verifier-full.log"
+          ]
         },
         {
           "id": "M51o-AC3",
           "text": "Through the server API with a scripted fake Ollama, step-definition failures from lint/typecheck and the red gate count against one budget: the fourth failed attempt in total ends the job *stuck* with its reason recorded, and a pass on the fourth attempt is locked.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "jobsStepFileChecks.test.ts three 'M51o-AC3' tests: 4 mixed failures -> stuck, reason 'failed their checks 4 times; the last failure was the red gate'; 4th failure typecheck -> failing_check step_file_checks; 3 mixed failures then pass on 4th -> checks_frozen. Also jobsRedGate/jobsRedGatePython/jobsStuckReason updated to the 4-attempt budget - .harness/evidence/M51o-T2-verifier-full.log"
+          ]
         },
         {
           "id": "M51o-AC4",
           "text": "`cd server && bun test && bun run typecheck` exits 0.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "cd server && bun test: 1126 pass / 0 fail, exit 0 (.harness/evidence/M51o-T2-verifier-full.log); bun run typecheck exit 0 (.harness/evidence/M51o-T2-verifier.log); same source tree as commit 542699e"
+          ]
         }
       ],
       "tasks": [
@@ -24002,19 +24010,35 @@
               "attempt": 3,
               "tier": "Mid",
               "model": "sonnet",
-              "result": "PASS_CLAIMED_VERIFYING",
+              "result": "PASS",
               "evidence": ".harness/evidence/M51o-T2-verifier.log",
-              "note": "Continuation-1 worker returned PASS (log .harness/evidence/M51o-T2-worker.log; it did not re-run the full suite after final edits). Continuation 2 verifier: focused (jobsStepFileChecks + jobsRedGate) 20 pass/0 fail exit 0; typecheck exit 0; tests weakened NO; AC1-AC3 tests present and match packet; AC1 asserts recorded sha256 == sha of fixed file on disk. Full bun test still running at handoff (pid 52470, log .harness/evidence/M51o-T2-verifier-full.log, started ~07:55). Orchestrator scope judgment: jobsStuckReason (3->4 replies, reason prefix) and jobsJobModel (jobChats 3->4: after approval only step-definition calls happen, so this is the cap) are cap/reason assertions, allowed; jobsPackages and jobsPlanAllowList changed only the Python step-file fixture header to drop unused imports that FR79 lint now rejects, no assertion changed -- accepted as requirement-consequent fixture updates of the kind the amended packet allows for jobsRedGate/jobsRedGatePython. Not yet committed."
+              "note": "Continuation-1 worker returned PASS (log .harness/evidence/M51o-T2-worker.log; it did not re-run the full suite after final edits). Continuation 2 verifier: focused (jobsStepFileChecks + jobsRedGate) 20 pass/0 fail exit 0; typecheck exit 0; tests weakened NO; AC1-AC3 tests present and match packet; AC1 asserts recorded sha256 == sha of fixed file on disk. Full bun test still running at handoff (pid 52470, log .harness/evidence/M51o-T2-verifier-full.log, started ~07:55). Orchestrator scope judgment: jobsStuckReason (3->4 replies, reason prefix) and jobsJobModel (jobChats 3->4: after approval only step-definition calls happen, so this is the cap) are cap/reason assertions, allowed; jobsPackages and jobsPlanAllowList changed only the Python step-file fixture header to drop unused imports that FR79 lint now rejects, no assertion changed -- accepted as requirement-consequent fixture updates of the kind the amended packet allows for jobsRedGate/jobsRedGatePython. Not yet committed. Continuation 3: verifier returned PASS; full bun test 1126 pass/0 fail exit 0 (.harness/evidence/M51o-T2-verifier-full.log, started 07:55:49 after the last source edit at 07:52:58, so it ran on the committed tree). Orchestrator accepted the verifier's conditions: jobsPackages/jobsPlanAllowList header fixtures (unused imports dropped; lint now rejects them), jobsJobModel jobChats 3->4 (cap), jobsRedGate M39-AC2/AC3 stuck.output 'compile_error'->'pending' (the 4th attempt is the pending reply and stuck.output is the last failure's output; the type error is still asserted, now as a step_file_checks typecheck failure on attempt 3). jobsRedGatePython throwingGiven/throwingWhen 'assert False'->'raise AssertionError' still a failing Then. Committed 542699e."
             }
           ],
-          "status": "VERIFYING",
-          "commit": null
+          "status": "DONE",
+          "commit": "542699e"
         }
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
-      "follow_ups": [],
+      "validation": [
+        {
+          "command": "cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test && bun run typecheck",
+          "note": "reviewer runs once (full suite ~13 min)",
+          "artifacts": [
+            ".harness/evidence/M51o-T1-verifier.log",
+            ".harness/evidence/M51o-T2-verifier.log",
+            ".harness/evidence/M51o-T2-verifier-full.log"
+          ],
+          "status": "PENDING_REVIEWER_RUN"
+        }
+      ],
+      "follow_ups": [
+        "Possible T1 defect flagged by the T2 worker (not verified, not in M51o's criteria): ruff's F401 safe fix on an import line carrying '# pyright: ignore[...]' may rewrite it to a multi-line form that pyright then flags. Worth a test and fix before run 6.",
+        "T1 verifier gap: no test of the TypeScript biome-lint failure path (AC2 TS covers typecheck).",
+        "jobsRedGate M39-AC2/AC3 stuck.output now contains 'pending' (4th attempt's red-gate output) instead of 'compile_error', because type errors now fail at step_file_checks before the gate.",
+        "State file .harness/milestones.md is ~1700 lines, past the 400-line archiving threshold; archive settled milestones at the next phase open."
+      ],
       "complexity_signals": [],
       "ordering_decision": "Ordering: inserted before M51's sixth run by the owner's decision of 2026-10-13 after run 5 (\"Review the checks, tidy them and switch to the coder model, after run 5\", Decisions in .harness/requirements.md; FR78-FR81, AC51, AC52). Not a split of M51. Order is the order a job meets them: M51n labels (FR80) -> M51o lint/typecheck and the shared 4-attempt budget (FR79) -> M51p scenario review (FR78 A) -> M51q step-definition review (FR78 B) -> M51r coder model, thinking off (FR81) -> M51s live proof of AC51 on the Mac -> M51 resumes for run 6 (AC52). Nothing on the Mac (job-model file, server restart, live model time) changes without a fresh owner OK.",
       "plan": null,

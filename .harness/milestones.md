@@ -1158,7 +1158,7 @@ C16 (jobs and projects, D-M36-1); C1 app job screens
 
 ## M51o — Step definitions are tidied, linted and typechecked before they are locked, within four attempts in all
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -1189,7 +1189,15 @@ C16 (jobs and projects, D-M36-1)
 - M51o-T2 (Mid, attempt 3): IN FLIGHT at handoff - wiring into jobs.ts writeAndProveChecks and MAX_STEP_DEFINITION_ATTEMPTS 3 -> 4 (packet .harness/tasks/M51o-T2.md). Not verified, not committed. Remaining after T2: record AC1-AC4 evidence and validation, set REVIEW. Continuation 1 (2026-10-14 07:3x): the interrupted run's full `bun test` (pid 38333, started 07:25:18, log /private/tmp/claude-501/full.log) was still running in the tree, so no new worker was dispatched; packet amended (jobStore.ts failing_check widening and requirement-consequent red-gate test fixture updates now allowed; continuation note added). Next: once no earlier process is active, dispatch a fresh Mid worker on the amended packet (INTERRUPTED spent no rung; still attempt 3), then verifier.
 - M51o-T2 continuation 2 (2026-10-14 ~07:57): the attempt-3 worker returned PASS (log .harness/evidence/M51o-T2-worker.log; it did not re-run the full suite after its final edits). Verifier: focused `bun test src/http/jobsStepFileChecks.test.ts src/http/jobsRedGate.test.ts` 20 pass / 0 fail exit 0; `bun run typecheck` exit 0 (.harness/evidence/M51o-T2-verifier.log); tests weakened NO; AC1/AC2 (TS, Py)/AC3 (stuck after 4 mixed, pass on 4th locked) tests present in server/src/http/jobsStepFileChecks.test.ts; AC1 asserts recorded sha256 equals the fixed file on disk. Full `bun test` STILL RUNNING at handoff (pid 52470, writing .harness/evidence/M51o-T2-verifier-full.log, ends with an `exit status:` line). Scope judged: jobsStuckReason and jobsJobModel changes are cap/reason assertions (allowed); jobsPackages and jobsPlanAllowList only drop unused imports from a Python step-file fixture header, no assertion changed - accepted as requirement-consequent. NOT COMMITTED. Next: when that log has its `exit status:` line, judge it; if exit 0 with 0 fail, commit T2 by path (jobs.ts, jobStore.ts, the 7 test files, .harness), record AC1-AC4 evidence and Validation, set REVIEW. If it fails, T2 attempt 3 failed -> Top attempt 4 with a Previous Attempt block.
 
+- M51o-T2 (Mid, attempt 3, PASS; commit 542699e): continuation 3 - verifier PASS; full `bun test` 1126 pass / 0 fail exit 0 (.harness/evidence/M51o-T2-verifier-full.log; run started 07:55:49, after the last source edit at 07:52:58, so it ran on exactly the committed tree); focused 20/0 and typecheck exit 0 (.harness/evidence/M51o-T2-verifier.log). Accepted the verifier's conditions: jobsPackages/jobsPlanAllowList header fixtures drop unused imports FR79's lint now rejects (no assertion changed); jobsJobModel jobChats 3->4 is the cap; jobsRedGate M39-AC2/AC3 stuck.output 'compile_error'->'pending' because the 4th reply is the pending one and stuck.output is the last failure (the type error is still asserted, as a step_file_checks typecheck failure on attempt 3).
+- M51o-AC1: jobsStepFileChecks.test.ts 'M51o-AC1' - Python reply with unused `Optional` import and formatting fault is fixed on disk; frozen sha256 equals sha of fixed file and differs from the reply's. Evidence: M51o-T2-verifier-full.log.
+- M51o-AC2: 'M51o-AC2 (TypeScript)' (typecheck error; retry request carries the typecheck output naming the step file; gate skipped for attempt 1; attempt 2 passes) and 'M51o-AC2 (Python)' (ruff F821, same shape). Evidence: M51o-T2-verifier-full.log.
+- M51o-AC3: three 'M51o-AC3' tests - 4 mixed failures -> stuck with reason "failed their checks 4 times; the last failure was the red gate"; 4th failure a typecheck -> failing_check step_file_checks; 3 mixed failures then a pass on attempt 4 -> checks_frozen. Evidence: M51o-T2-verifier-full.log.
+- M51o-AC4: `bun test` 1126/0 exit 0 (M51o-T2-verifier-full.log); `bun run typecheck` exit 0 (M51o-T2-verifier.log).
+
 ### Validation
+
+- `cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test && bun run typecheck` - reviewer runs once (full suite about 13 min). Artifacts: .harness/evidence/M51o-T1-verifier.log, .harness/evidence/M51o-T2-verifier.log, .harness/evidence/M51o-T2-verifier-full.log.
 
 ### Review
 
@@ -1199,6 +1207,8 @@ C16 (jobs and projects, D-M36-1)
 
 ### Follow-ups
 
+- T1 verifier gap: no test of the TypeScript biome-lint failure path (AC2 TS covers the typecheck path).
+- State file is about 1700 lines, past the 400-line archiving threshold; archive settled milestones at the next phase open.
 - Ordering: inserted before M51's sixth run by the owner's decision of 2026-10-13 after run 5 ("Review the checks, tidy them and switch to the coder model, after run 5", Decisions in .harness/requirements.md; FR78-FR81, AC51, AC52). Not a split of M51. Order is the order a job meets them: M51n labels (FR80) -> M51o lint/typecheck and the shared 4-attempt budget (FR79) -> M51p scenario review (FR78 A) -> M51q step-definition review (FR78 B) -> M51r coder model, thinking off (FR81) -> M51s live proof of AC51 on the Mac -> M51 resumes for run 6 (AC52). Nothing on the Mac (job-model file, server restart, live model time) changes without a fresh owner OK.
 - Planning note: Shape/size check 2026-10-13 (planning after run 5): 4 criteria; real entry point the server API with the scripted fake Ollama.
 - Pick-up check 2026-10-14: 4 criteria (run it); shape OK (AC1-AC3 through the server API with the scripted fake Ollama); operational-complexity signals: none (server/src/jobs only: one new module + jobs.ts wiring, about 2 production files, 2 worker tasks, no live proof, no lifecycle change). Not split.
