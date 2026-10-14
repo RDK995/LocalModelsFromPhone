@@ -97,6 +97,12 @@ describe("job/[id].tsx M50 actions", () => {
     const signOff = s.slice(s.indexOf("Ready for sign-off"), s.indexOf("signOffModel.checks"));
     expect(signOff.includes("{s.line}")).toBe(true);
   });
+  it("M51p-AC2: renders the reviewer's objection above the approve control", () => {
+    const approval = s.slice(s.indexOf("Check these scenarios"), s.indexOf("testID=\"job-approve\""));
+    expect(s.includes("reviewObjection(job)")).toBe(true);
+    expect(approval.includes("objection.heading")).toBe(true);
+    expect(approval.includes("objection.lines.map")).toBe(true);
+  });
   it("asks again with confirm when the server says a reply is being written", () => {
     expect(s.includes("needsConfirm")).toBe(true);
   });

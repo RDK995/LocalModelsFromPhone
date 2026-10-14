@@ -198,10 +198,15 @@ export function scenarioLabelText(label: "new" | "keeps_working" | undefined): s
   return label === "keeps_working" ? "keeps working" : "new";
 }
 
-export function pendingProposal(job: JobView): PendingProposal | null {
+/** The latest proposal still waiting for the owner, if the job is at approval. */
+function openProposal(job: JobView): JobView["proposals"][number] | null {
   if (job.waiting_for !== "approval") return null;
   const open = job.proposals.filter((p) => p.decision === null);
-  const p = open[open.length - 1];
+  return open[open.length - 1] ?? null;
+}
+
+export function pendingProposal(job: JobView): PendingProposal | null {
+  const p = openProposal(job);
   if (!p) return null;
   const steps = p.plain_text.steps.map((s) => ({
     text: `${s.keyword} ${s.text}`,
@@ -226,6 +231,21 @@ export function pendingProposal(job: JobView): PendingProposal | null {
   }
   // unexpected shape: the scenario headings, then today's flat step list
   return { n: p.n, lines: [...scenarios.map(heading), ...steps] };
+}
+
+export interface ReviewObjectionModel {
+  heading: string;
+  lines: string[];
+}
+
+/** FR78 (A): the reviewer's objection to the latest proposal, shown above approve/reject; null when there is none. */
+export function reviewObjection(job: JobView): ReviewObjectionModel | null {
+  const reasons = openProposal(job)?.review_objection?.reasons;
+  if (!reasons) return null;
+  return {
+    heading: "The reviewer still objects:",
+    lines: reasons.map((r) => `${r.scenario}: ${r.reason}`),
+  };
 }
 
 export function approve(client: Pick<APIClient, "approveJob">, jobId: string): Promise<Result<{ job: JobView }>> {

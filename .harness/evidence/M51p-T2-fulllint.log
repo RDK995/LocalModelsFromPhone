@@ -1,0 +1,59 @@
+$ eslint src --max-warnings 0
+
+/Users/ryankenny/Projects/CodingHarnessv2/mobile/src/app-routing/jobsScreens.structure.test.ts
+   27:23  error  Strings must use doublequote  quotes
+  112:37  error  Strings must use doublequote  quotes
+  112:74  error  Strings must use doublequote  quotes
+  119:23  error  Strings must use doublequote  quotes
+  145:23  error  Strings must use doublequote  quotes
+  146:23  error  Strings must use doublequote  quotes
+  151:23  error  Strings must use doublequote  quotes
+  152:23  error  Strings must use doublequote  quotes
+
+/Users/ryankenny/Projects/CodingHarnessv2/mobile/src/appConfig.test.ts
+   1:40  error  Strings must use doublequote  quotes
+   2:42  error  Strings must use doublequote  quotes
+   3:22  error  Strings must use doublequote  quotes
+   4:48  error  Strings must use doublequote  quotes
+   6:36  error  Strings must use doublequote  quotes
+   7:49  error  Strings must use doublequote  quotes
+   7:62  error  Strings must use doublequote  quotes
+  12:10  error  Strings must use doublequote  quotes
+  13:8   error  Strings must use doublequote  quotes
+  14:28  error  Strings must use doublequote  quotes
+  17:8   error  Strings must use doublequote  quotes
+  21:29  error  Strings must use doublequote  quotes
+  25:41  error  Strings must use doublequote  quotes
+  28:8   error  Strings must use doublequote  quotes
+  35:8   error  Strings must use doublequote  quotes
+  47:8   error  Strings must use doublequote  quotes
+
+/Users/ryankenny/Projects/CodingHarnessv2/mobile/src/chat/codingChat.test.ts
+  126:9  error  Strings must use doublequote  quotes
+
+/Users/ryankenny/Projects/CodingHarnessv2/mobile/src/chat/modeFlipStream.test.ts
+  61:39  error  Strings must use doublequote  quotes
+  66:39  error  Strings must use doublequote  quotes
+  69:9   error  Strings must use doublequote  quotes
+
+/Users/ryankenny/Projects/CodingHarnessv2/mobile/src/chat/webQuietSession.test.ts
+  255:9   error  Strings must use doublequote  quotes
+  258:9   error  Strings must use doublequote  quotes
+  261:9   error  Strings must use doublequote  quotes
+  264:9   error  Strings must use doublequote  quotes
+  333:15  error  Strings must use doublequote  quotes
+
+/Users/ryankenny/Projects/CodingHarnessv2/mobile/src/ui/brandLogo.test.ts
+   51:6   error  Strings must use doublequote  quotes
+  126:27  error  Strings must use doublequote  quotes
+  127:27  error  Strings must use doublequote  quotes
+
+/Users/ryankenny/Projects/CodingHarnessv2/mobile/src/ui/projectsScreen.test.ts
+  167:23  error  Strings must use doublequote  quotes
+  168:23  error  Strings must use doublequote  quotes
+  172:44  error  Strings must use doublequote  quotes
+
+✖ 39 problems (39 errors, 0 warnings)
+  39 errors and 0 warnings potentially fixable with the `--fix` option.
+
+error: script "lint" exited with code 1

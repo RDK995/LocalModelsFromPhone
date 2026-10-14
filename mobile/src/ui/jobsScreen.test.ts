@@ -36,6 +36,7 @@ import {
   pendingProposal,
   pendingQuestions,
   readyProjectChoices,
+  reviewObjection,
   reject,
   runQueue,
   showRunQueue,
@@ -293,6 +294,41 @@ describe("scenario approval", () => {
     expect(m.scenarios.map((s) => s.line)).toEqual([
       "Footer shows (new) \u2014 passed", "Header stays (keeps working) \u2014 failed", "Old record (new) \u2014 passed",
     ]);
+  });
+
+  it("M51p-AC2: a proposal with review_objection shows the heading and each scenario: reason line", () => {
+    const j = job({
+      state: "waiting_for_you", waiting_for: "approval",
+      proposals: [{
+        ...proposal(1, null),
+        review_objection: {
+          reasons: [
+            { scenario: "Footer shows", reason: "the footer is never checked" },
+            { scenario: "Header stays", reason: "no step names the header" },
+          ],
+        },
+      }],
+    });
+    expect(reviewObjection(j)).toEqual({
+      heading: "The reviewer still objects:",
+      lines: [
+        "Footer shows: the footer is never checked",
+        "Header stays: no step names the header",
+      ],
+    });
+  });
+
+  it("M51p-AC2: a proposal without review_objection shows nothing", () => {
+    const j = job({ state: "waiting_for_you", waiting_for: "approval", proposals: [proposal(1, null)] });
+    expect(reviewObjection(j)).toBeNull();
+  });
+
+  it("M51p-AC2: an objection on an already decided proposal shows nothing", () => {
+    const j = job({
+      state: "waiting_for_you", waiting_for: "approval",
+      proposals: [{ ...proposal(1, { kind: "rejected", at: "x", note: "no" }), review_objection: { reasons: [{ scenario: "A", reason: "B" }] } }],
+    });
+    expect(reviewObjection(j)).toBeNull();
   });
 
   it("approve and reject call the client; reject needs a note", async () => {

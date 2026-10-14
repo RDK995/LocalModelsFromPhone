@@ -35,6 +35,7 @@ import {
   loadSignOff,
   pendingPackage,
   pendingProposal,
+  reviewObjection,
   pendingQuestions,
   refusePackage,
   reject,
@@ -148,6 +149,7 @@ export default function JobScreen() {
   const view = toJobView(job, new Date());
   const questions = pendingQuestions(job);
   const proposal = pendingProposal(job);
+  const objection = reviewObjection(job);
 
   const actions = jobActions(job);
   const pkg = pendingPackage(job);
@@ -318,6 +320,16 @@ export default function JobScreen() {
                 {line.isNew ? `  ${line.label}` : ""}
               </Text>
             ))}
+            {objection !== null && (
+              <View>
+                <Text style={[styles.heading, font, { color: look.danger }]}>{objection.heading}</Text>
+                {objection.lines.map((line, i) => (
+                  <Text key={i} style={[styles.line, font, { color: look.text }]}>
+                    {line}
+                  </Text>
+                ))}
+              </View>
+            )}
             <TouchableOpacity
               style={[styles.button, { backgroundColor: look.buttonPrimary }]}
               onPress={async () => apply(await approve(clientRef.current, job.id))}

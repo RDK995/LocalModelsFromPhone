@@ -24148,7 +24148,7 @@
             }
           ],
           "status": "DONE",
-          "commit": null
+          "commit": "b48ed7319262324cfeccce3866a2f269d8290cd2"
         },
         {
           "id": "M51p-T2",
@@ -24160,8 +24160,17 @@
             "reason_code": "BOUNDED_LOW_RISK",
             "detail": "display an optional API field on the existing scenario approval view with an app unit test; depends on T1's review_objection field"
           },
-          "attempts": [],
-          "status": "TODO",
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "IN_FLIGHT",
+              "evidence": null,
+              "note": "dispatched"
+            }
+          ],
+          "status": "IN_PROGRESS",
           "commit": null
         }
       ],
