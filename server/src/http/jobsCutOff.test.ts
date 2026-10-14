@@ -4,6 +4,7 @@ import { tmpdir } from "os";
 import { join } from "path";
 import { createServer, setValidToken, type OllamaStateClient } from "./server";
 import { createProject } from "../jobs/createProject";
+import { JOB_NUM_PREDICT } from "../jobs/jobModel";
 
 /**
  * M51g-AC1/AC2: every job model call records the reply text (clipped, marked), its full length and the thinking
@@ -128,17 +129,14 @@ describe("a worker reply cut off at its length limit (M51h)", () => {
     await createProject(configFile, { name: "demo", language: "typescript" });
   }, 240000);
 
-  it("M51h-AC1: thinking-on worker turns are sent num_predict 8192, thinking-off ones 4096", async () => {
+  it("M51h-AC1 (amended by FR81): every worker turn is sent think:false and num_predict 4096", async () => {
     const api = serverWith("cap", { taskTurnCap: 1, taskAttemptCap: 3, taskWallMs: 600_000 });
     const id = await startJob(api, [noQuestions, shout], [goodSteps, planOf(task("shout the greeting")), finish, finish, finish]);
     await waitUntil(api, id, (j) => j.state === "stuck" || (j.state === "waiting_for_you" && j.waiting_for === "task_question"), "stuck");
     const workers = workerRequests();
-    const on = workers.filter((r) => r.think === true);
-    const off = workers.filter((r) => !r.think);
-    expect(on.length).toBeGreaterThan(0);
-    expect(off.length).toBeGreaterThan(0);
-    expect(on.every((r) => r.options.num_predict === 8192)).toBe(true);
-    expect(off.every((r) => r.options.num_predict === 4096)).toBe(true);
+    expect(workers.length).toBeGreaterThan(0);
+    expect(workers.every((r) => r.think === false)).toBe(true);
+    expect(workers.every((r) => r.options.num_predict === JOB_NUM_PREDICT)).toBe(true);
   }, 240000);
 
   async function runTwoTurns(name: string, first: Scripted) {
