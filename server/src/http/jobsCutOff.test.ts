@@ -58,7 +58,7 @@ function serverWith(name: string, taskLimits: object) {
     ollama: fakeOllama,
     port: 0,
     projects: { configFile },
-    jobs: { scenarioReview: false, jobsDir: join(base, `jobs-${name}`), worktreesDir: join(base, `wt-${name}`), taskLimits },
+    jobs: { scenarioReview: false, stepDefinitionReview: false, jobsDir: join(base, `jobs-${name}`), worktreesDir: join(base, `wt-${name}`), taskLimits },
   });
   servers.push(server);
   return {

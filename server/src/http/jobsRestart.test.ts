@@ -100,8 +100,8 @@ console.log = (...args: unknown[]) => {
 const configFile = join(base, "projects.json");
 setValidToken("t");
 const dirs = {
-  atOnce: { scenarioReview: false, jobsDir: join(base, "jobs-a"), worktreesDir: join(base, "wt-a") },
-  onWord: { scenarioReview: false, jobsDir: join(base, "jobs-b"), worktreesDir: join(base, "wt-b"), queueMode: "run_on_my_word" as const },
+  atOnce: { scenarioReview: false, stepDefinitionReview: false, jobsDir: join(base, "jobs-a"), worktreesDir: join(base, "wt-a") },
+  onWord: { scenarioReview: false, stepDefinitionReview: false, jobsDir: join(base, "jobs-b"), worktreesDir: join(base, "wt-b"), queueMode: "run_on_my_word" as const },
 };
 const start = (jobs: (typeof dirs)[keyof typeof dirs]) => createServer({ ollama: fakeOllama, port: 0, projects: { configFile }, jobs });
 let atOnce = start(dirs.atOnce);

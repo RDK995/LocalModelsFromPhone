@@ -22,7 +22,7 @@ const make = (name: string, queueMode?: "start_at_once" | "run_on_my_word") =>
     ollama,
     port: 0,
     projects: { configFile: join(base, "projects.json") },
-    jobs: { scenarioReview: false, jobsDir: join(base, `jobs-${name}`), worktreesDir: join(base, `wt-${name}`), queueMode },
+    jobs: { scenarioReview: false, stepDefinitionReview: false, jobsDir: join(base, `jobs-${name}`), worktreesDir: join(base, `wt-${name}`), queueMode },
   });
 const servers = [make("default"), make("onword", "run_on_my_word"), make("once", "start_at_once")];
 afterAll(() => servers.forEach((s) => s.stop(true)));

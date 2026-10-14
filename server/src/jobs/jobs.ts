@@ -17,6 +17,7 @@ import { DEFAULT_QUEUE_MODE, JobScheduler, type QueueMode } from "./jobQueue";
 import { TYPESCRIPT_COMMANDS, PYTHON_COMMANDS, TYPESCRIPT_FILE_COMMANDS, PYTHON_FILE_COMMANDS } from "./createProject";
 import type { ProjectCommands } from "./projects";
 import { runRedGate } from "./redGate";
+import { collectImportedFiles } from "./stepReview";
 import { tidyAndCheckStepFiles } from "./stepFileChecks";
 import { formatFailures, hashChecks, readStepLibraryDefinitions, readStepLibraryFiles, removeStepFilesExcept, stepDefinitionsRequest, stepFilesOnDisk, validateStepFiles, type StepFile } from "./stepDefinitions";
 import { runFailFirst } from "./taskFailFirst";
@@ -157,6 +158,8 @@ export interface JobModelOptions {
   jobModel?: JobModelPort;
   /** FR78 (A): review every scenario proposal before the owner sees it. Default true; only tests that script proposal replies turn it off. */
   scenarioReview?: boolean;
+  /** FR78 (B): review the new step definitions before the red gate. Default true; only tests that script step-definition replies turn it off. */
+  stepDefinitionReview?: boolean;
   replyInProgress?: () => boolean;
   /**
    * FR77: reads the installed Ollama version before a job starts; a version other than the pinned one first re-runs
@@ -175,8 +178,8 @@ export class ReplyInProgressError extends Error {
 
 const now = () => new Date().toISOString();
 
-/** FR78 (A): the scenario reviewer's reply shape. */
-const SCENARIO_REVIEW_SCHEMA = {
+/** FR78: a reviewer's reply shape; each reason names what is wrong under `key` ("scenario" for part A, "step" for part B). */
+const reviewSchema = (key: "scenario" | "step") => ({
   type: "object",
   properties: {
     verdict: { type: "string", enum: ["pass", "fail"] },
@@ -184,18 +187,20 @@ const SCENARIO_REVIEW_SCHEMA = {
       type: "array",
       items: {
         type: "object",
-        properties: { scenario: { type: "string" }, reason: { type: "string" } },
-        required: ["scenario", "reason"],
+        properties: { [key]: { type: "string" }, reason: { type: "string" } },
+        required: [key, "reason"],
         additionalProperties: false,
       },
     },
   },
   required: ["verdict", "reasons"],
   additionalProperties: false,
-};
+});
+const SCENARIO_REVIEW_SCHEMA = reviewSchema("scenario");
+const STEP_DEFINITION_REVIEW_SCHEMA = reviewSchema("step");
 
 /** FR78: a verdict is valid when it parses, says pass or fail, and a fail has at least one non-empty reason. */
-function checkVerdict(content: string): { ok: true; value: { passed: boolean; reasons: Array<{ scenario: string; reason: string }> } } | { ok: false; reason: string } {
+function parseVerdict(content: string, key: "scenario" | "step"): { ok: true; value: { passed: boolean; reasons: Array<Record<string, string>> } } | { ok: false; reason: string } {
   let parsed: unknown;
   try {
     parsed = JSON.parse(content);
@@ -206,12 +211,16 @@ function checkVerdict(content: string): { ok: true; value: { passed: boolean; re
   if (typeof v !== "object" || v === null || (v.verdict !== "pass" && v.verdict !== "fail")) return { ok: false, reason: 'The verdict was not "pass" or "fail".' };
   if (v.verdict === "pass") return { ok: true, value: { passed: true, reasons: [] } };
   const reasons = (Array.isArray(v.reasons) ? v.reasons : []).flatMap((r: unknown) => {
-    const x = r as { scenario?: unknown; reason?: unknown } | null;
+    const x = r as Record<string, unknown> | null;
     return typeof x === "object" && x !== null && typeof x.reason === "string" && x.reason.trim() !== ""
-      ? [{ scenario: typeof x.scenario === "string" ? x.scenario : "", reason: x.reason.trim() }]
+      ? [{ [key]: typeof x[key] === "string" ? (x[key] as string) : "", reason: x.reason.trim() }]
       : [];
   });
   return reasons.length > 0 ? { ok: true, value: { passed: false, reasons } } : { ok: false, reason: "A fail verdict gave no reason." };
+}
+
+function checkVerdict(content: string): { ok: true; value: { passed: boolean; reasons: Array<{ scenario: string; reason: string }> } } | { ok: false; reason: string } {
+  return parseVerdict(content, "scenario") as ReturnType<typeof checkVerdict>;
 }
 
 export class JobService {
@@ -992,7 +1001,7 @@ export class JobService {
     let previousReply: string | null = null;
     const commands = this.resolveProject(first.project)?.commands ?? (language === "python" ? PYTHON_COMMANDS : TYPESCRIPT_COMMANDS);
     // Which check failed last, for the stuck record (FR71).
-    let lastFailure: { failing_check: "red_gate" | "step_file_checks"; name: string } = { failing_check: "red_gate", name: "red gate" };
+    let lastFailure: { failing_check: "red_gate" | "step_file_checks" | "step_definition_review"; name: string } = { failing_check: "red_gate", name: "red gate" };
     // M51a/FR71: one short line per attempt, for the stuck view.
     const stepsTried: string[] = [];
     for (let attempt = 1; attempt <= MAX_STEP_DEFINITION_ATTEMPTS; attempt++) {
@@ -1059,7 +1068,7 @@ export class JobService {
             writeFileSync(join(worktree, f.path), f.content);
             written.push(f.path);
           }
-          // FR79: safe fixes, then lint and typecheck, on just these files; the red gate then proves the fixed files. (FR78's review will slot in here.)
+          // FR79: safe fixes, then lint and typecheck, on just these files; the red gate then proves the fixed files. FR78 (B): then a fresh-context review of the step definitions, before the red gate.
           const tidy = await tidyAndCheckStepFiles({ folder: worktree, language, commands, stepFiles: written });
           at = now();
           if (!tidy.ok) {
@@ -1074,6 +1083,23 @@ export class JobService {
               kind: "step_file_checks",
               detail: `attempt ${attempt}: passed${tidy.fixed.length > 0 ? `; safe fixes changed ${tidy.fixed.join(", ")}` : ""}`,
             });
+            let reviewFailure: string | null = null;
+            if (this.models.stepDefinitionReview !== false) {
+              this.save(job);
+              const review = await this.reviewStepDefinitions(id, language, worktree, featurePath, written, attempt);
+              if (review === null) return;
+              // Carry on with the job as saved by the review (its model calls and events).
+              const fresh = this.store.load(id);
+              if (!fresh || fresh.state === "thrown_away") return;
+              Object.assign(job, fresh);
+              at = now();
+              if (!review.passed) reviewFailure = review.reasons.map((r) => `- ${r.step}: ${r.reason}`).join("\n");
+            }
+            if (reviewFailure !== null) {
+              previous = `A reviewer read your step definitions and sent them back. Fix every point and answer again:\n${reviewFailure}`;
+              lastFailure = { failing_check: "step_definition_review", name: "step-definition review" };
+              stepsTried.push(`attempt ${attempt}: step-definition review failed - ${reviewFailure.split("\n")[0].replace(/^- /, "")}`);
+            } else {
             const gate = await runRedGate({ folder: worktree, language, featureFiles: [featurePath], stepFiles: written });
             at = now();
             if (gate.ok) {
@@ -1088,6 +1114,7 @@ export class JobService {
                 kind: "red_gate",
                 detail: `attempt ${attempt}: failed\n${formatFailures(gate.failures, "", 2000)}`,
               });
+            }
             }
           }
         } catch (error) {
@@ -2067,6 +2094,100 @@ export class JobService {
     return result;
   }
 
+  /**
+   * FR78 (B): a fresh-context review of the step definitions just written (none of the writer's conversation), after lint and
+   * typecheck and before the red gate. Up to MAX_REVIEW_CALLS calls: an invalid or empty verdict is asked again, and after the last
+   * one the review counts as failed. Every call is logged (FR41) and recorded in `model_calls`; the review is one event.
+   * Returns null when the job was thrown away meanwhile.
+   */
+  private async reviewStepDefinitions(
+    id: string,
+    language: "typescript" | "python",
+    worktree: string,
+    featurePath: string,
+    written: string[],
+    writerAttempt: number
+  ): Promise<{ passed: boolean; reasons: Array<{ step: string; reason: string }> } | null> {
+    let verdict: { passed: boolean; reasons: Array<{ step: string; reason: string }> } | null = null;
+    for (let attempt = 1; attempt <= MAX_REVIEW_CALLS && !verdict; attempt++) {
+      const job = this.store.load(id);
+      if (!job || job.state === "thrown_away") return null;
+      const startedAt = Date.now();
+      let outcome: "ok" | "invalid" | "error" = "error";
+      let detail: string | undefined;
+      const sink: ReplySink = { content: "", thinkingChars: 0 };
+      try {
+        const content = await this.chatLogged(this.stepDefinitionReviewRequest(job, language, worktree, featurePath, written), "step_definition_review", attempt, this.signalFor(id), sink);
+        const checked = parseVerdict(content, "step");
+        if (checked.ok) verdict = checked.value as { passed: boolean; reasons: Array<{ step: string; reason: string }> };
+        else detail = checked.reason;
+        outcome = checked.ok ? "ok" : "invalid";
+      } catch (error) {
+        detail = error instanceof Error ? error.message : String(error);
+      }
+      const at = now();
+      job.model_calls.push({
+        at,
+        step: "step_definition_review",
+        model: this.jobModelName,
+        duration_ms: Date.now() - startedAt,
+        outcome,
+        ...replyRecord(sink.content, sink.thinkingChars),
+        ...(sink.fr41 ?? {}),
+        ...(detail === undefined ? {} : { detail }),
+      });
+      job.updated_at = at;
+      this.save(job);
+    }
+    const result = verdict ?? {
+      passed: false,
+      reasons: [{ step: "(the whole step definitions)", reason: `The reviewer did not return a valid verdict after ${MAX_REVIEW_CALLS} tries.` }],
+    };
+    const job = this.store.load(id);
+    if (!job || job.state === "thrown_away") return null;
+    const at = now();
+    const summary = verdict === null ? "no valid verdict" : result.passed ? "passed" : `failed\n${result.reasons.map((r) => `${r.step}: ${r.reason}`).join("\n")}`;
+    job.events.push({ at, kind: "step_definition_review", detail: `attempt ${writerAttempt}: review: ${summary}` });
+    job.updated_at = at;
+    this.save(job);
+    return result;
+  }
+
+  /** FR78 (B): a new messages array - the writer's system prompt, turns and rejected-reply feedback are not in it. */
+  private stepDefinitionReviewRequest(job: Job, language: "typescript" | "python", worktree: string, featurePath: string, written: string[]): OllamaChatRequest {
+    const parts = this.requestParts(job, language);
+    parts.push(`The approved feature (${featurePath}):\n${job.approved_scenarios?.feature ?? ""}`);
+    const stepFiles = written.map((path) => ({ path, content: readFileSync(join(worktree, path), "utf8") }));
+    parts.push(`The new step definitions to review:\n${stepFiles.map((f) => `--- ${f.path}\n${f.content}`).join("\n\n")}`);
+    const imported = collectImportedFiles(worktree, language, stepFiles);
+    parts.push(
+      imported.length > 0
+        ? `Project files the step definitions import (read-only, for reference):\n${imported.map((f) => `--- ${f.path}\n${f.content}`).join("\n\n")}`
+        : "The step definitions import no project files."
+    );
+    return {
+      model: this.jobModelName,
+      messages: [
+        {
+          role: "system",
+          content:
+            "You review the step definitions written for a behaviour-driven coding job, before the red gate runs them. " +
+            "You did not write them. The new behaviour is not implemented yet, so a new scenario is expected to fail on an assertion for now. " +
+            "Fail the step definitions if any of these is true: " +
+            "(1) a step definition does not do what its step's words say; " +
+            "(2) a Then step does not assert the result its words state; " +
+            "(3) the code depends on something the approved change will not provide (a file, function or value that neither exists in the project nor is part of the change). " +
+            "Otherwise pass them. Reply with JSON only: {\"verdict\": \"pass\" or \"fail\", \"reasons\": [{\"step\": the step's words, \"reason\": what is wrong}]}. " +
+            "A fail needs at least one reason; a pass needs none.",
+        },
+        { role: "user", content: parts.join("\n\n") },
+      ],
+      format: STEP_DEFINITION_REVIEW_SCHEMA,
+      options: { num_ctx: this.jobNumCtx },
+      think: false,
+    };
+  }
+
   /** The owner's request, the questions and answers, as the proposer and the reviewer both read them. */
   private requestParts(job: Job, language: string): string[] {
     const qa = job.questions.map((q, i) => {
@@ -2328,6 +2449,17 @@ export class JobService {
       outcome = "ok";
       return content;
     } finally {
+      if (sink) {
+        sink.fr41 = {
+          think: request.think,
+          attempt,
+          load_duration: last?.load_duration ?? null,
+          prompt_eval_count: last?.prompt_eval_count ?? null,
+          prompt_eval_duration: last?.prompt_eval_duration ?? null,
+          eval_count: last?.eval_count ?? null,
+          eval_duration: last?.eval_duration ?? null,
+        };
+      }
       this.log({
         step,
         think: request.think,

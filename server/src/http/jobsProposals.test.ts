@@ -27,7 +27,7 @@ const fakeOllama = {
 const configFile = join(base, "projects.json");
 const jobsDir = join(base, "jobs");
 setValidToken("t");
-const server = createServer({ ollama: fakeOllama, port: 0, projects: { configFile }, jobs: { scenarioReview: false, jobsDir, worktreesDir: join(base, "worktrees") } });
+const server = createServer({ ollama: fakeOllama, port: 0, projects: { configFile }, jobs: { scenarioReview: false, stepDefinitionReview: false, jobsDir, worktreesDir: join(base, "worktrees") } });
 afterAll(() => server.stop(true));
 const url = (p: string) => `http://127.0.0.1:${server.port}${p}`;
 const auth = { Authorization: "Bearer t", "Content-Type": "application/json" };

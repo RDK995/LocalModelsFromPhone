@@ -57,7 +57,7 @@ const server = createServer({
   researchModel: MODEL,
   port: 0,
   projects: { configFile },
-  jobs: { scenarioReview: false, jobsDir: join(base, "jobs"), worktreesDir: join(base, "wt") },
+  jobs: { scenarioReview: false, stepDefinitionReview: false, jobsDir: join(base, "jobs"), worktreesDir: join(base, "wt") },
 });
 afterAll(() => server.stop(true));
 const post = (path: string, body?: unknown) =>

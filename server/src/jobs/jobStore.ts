@@ -54,6 +54,14 @@ export interface JobModelCall {
   thinking_chars?: number;
   /** M51h: true when the reply stopped at its output cap. */
   cut_off?: boolean;
+  /** M51q: FR41's per-call fields, on step-definition review entries (null when Ollama did not return them). */
+  think?: boolean;
+  attempt?: number;
+  load_duration?: number | null;
+  prompt_eval_count?: number | null;
+  prompt_eval_duration?: number | null;
+  eval_count?: number | null;
+  eval_duration?: number | null;
 }
 
 export interface JobEvent {
@@ -118,7 +126,7 @@ export interface TaskSplit {
 export interface StuckView {
   reason: string;
   /** The check whose failure was last seen, or null when the last failure did not come from a check. "red_gate" when the step definitions failed the red gate on every attempt (M51a). "scenario_proposal" when the scenario proposal gave no usable reply in MAX_PROPOSAL_ATTEMPTS attempts (M51d). */
-  failing_check: CheckName | "red_gate" | "step_file_checks" | "scenario_proposal" | null;
+  failing_check: CheckName | "red_gate" | "step_file_checks" | "step_definition_review" | "scenario_proposal" | null;
   /** Its trimmed output (or the failure reason when there was no check output). */
   output: string;
   steps_tried: string[];

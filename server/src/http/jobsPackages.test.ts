@@ -58,7 +58,7 @@ const server = createServer({
   port: 0,
   projects: { configFile },
 // FR71 (M45): one attempt per task, so a failing task makes the job stuck at once, as these tests were written to show.
-  jobs: { scenarioReview: false, jobsDir, worktreesDir, taskLimits: { taskAttemptCap: 1, taskTurnCap: 8, taskWallMs: 1000, clock: () => clockMs, installRunner, installTimeoutMs: 1234 } },
+  jobs: { scenarioReview: false, stepDefinitionReview: false, jobsDir, worktreesDir, taskLimits: { taskAttemptCap: 1, taskTurnCap: 8, taskWallMs: 1000, clock: () => clockMs, installRunner, installTimeoutMs: 1234 } },
 });
 afterAll(() => server.stop(true));
 const auth = { Authorization: "Bearer t", "Content-Type": "application/json" };
@@ -243,7 +243,7 @@ describe("package requests (FR70, M44b-AC1)", () => {
     writeFileSync(join(restartDir, `${id}.json`), JSON.stringify(record));
     const answersId = "00000000-0000-0000-0000-00000000a115";
     writeFileSync(join(restartDir, `${answersId}.json`), JSON.stringify({ ...record, id: answersId, waiting_for: "answers", package_requests: [], worktree: null }));
-    const restarted = createServer({ ollama: fakeOllama, port: 0, projects: { configFile }, jobs: { scenarioReview: false, jobsDir: restartDir, worktreesDir: join(base, "wt-restart") } });
+    const restarted = createServer({ ollama: fakeOllama, port: 0, projects: { configFile }, jobs: { scenarioReview: false, stepDefinitionReview: false, jobsDir: restartDir, worktreesDir: join(base, "wt-restart") } });
     try {
       const r = apiOf(() => restarted.port);
       const interrupted = (await (await r.get(`/v1/jobs/${id}`)).json()) as any;

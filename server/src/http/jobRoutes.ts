@@ -31,6 +31,8 @@ export interface JobsOptions {
   jobModel?: JobModelConfigResult;
   /** FR78 (A): review every scenario proposal with a fresh job-model call before the owner sees it. On unless set to false (tests that script proposal replies turn it off). */
   scenarioReview?: boolean;
+  /** FR78 (B): review the new step definitions with a fresh job-model call before the red gate. On unless set to false (tests that script step-definition replies turn it off). */
+  stepDefinitionReview?: boolean;
 }
 
 function json(data: unknown, status = 200): Response {
@@ -71,6 +73,7 @@ export function buildJobRoutes(
     jobModel: options.loadJobModel ? models.jobModel : undefined,
     replyInProgress: models.replyInProgress,
     scenarioReview: options.scenarioReview,
+    stepDefinitionReview: options.stepDefinitionReview,
     ollamaVersion: models.ollamaVersion,
     config: configResult?.ok ? { model: configResult.model, numCtx: configResult.numCtx } : undefined,
     configRefusal: configResult && !configResult.ok ? configResult.reason : undefined,

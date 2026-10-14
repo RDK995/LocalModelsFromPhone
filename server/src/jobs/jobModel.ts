@@ -59,7 +59,7 @@ export const MAX_JOB_MS = 60 * 60 * 1000;
 
 /** FR41: one job model request (one attempt of one step). Same fields as deep research's log line. */
 export interface JobCallLog {
-  step: "plan" | "worker" | "proposal" | "scenario_review" | "step_definitions";
+  step: "plan" | "worker" | "proposal" | "scenario_review" | "step_definitions" | "step_definition_review";
   think: boolean | undefined;
   /** The attempt number; for worker calls, the turn number within the task. */
   attempt: number;
@@ -84,6 +84,19 @@ export interface ReplySink {
   doneReason?: string;
   /** M51h: the final chunk's `eval_count`. */
   evalCount?: number;
+  /** M51q: set by `chatLogged` when the call ends: the FR41 numbers it logged, for a `model_calls[]` entry to carry too. */
+  fr41?: Fr41Numbers;
+}
+
+/** FR41's per-call numbers (null when Ollama did not return them). */
+export interface Fr41Numbers {
+  think: boolean | undefined;
+  attempt: number;
+  load_duration: number | null;
+  prompt_eval_count: number | null;
+  prompt_eval_duration: number | null;
+  eval_count: number | null;
+  eval_duration: number | null;
 }
 
 /** M51g: the reply fields recorded on a `model_calls[]` entry. */
