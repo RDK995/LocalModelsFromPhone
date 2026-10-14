@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M51o",
+  "current_milestone": "M51p",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -23924,42 +23924,49 @@
         "FR79"
       ],
       "traces": "AC51, AC52",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "1915b280f0d34c34487b2d27a49e054fce6caf07 on m51o-step-defs-linted",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M51o.md",
+        "result": "RECORDED - 11/11 files attributed; component C16; 3 edges (C4->C16, C16->C7, C16->C6 type-only); no claim mismatches"
+      },
       "criteria": [
         {
           "id": "M51o-AC1",
           "text": "Through the server API with a scripted fake Ollama, on a Python project a step-definition reply with an unused import and a formatting fault is fixed automatically, and the fixed file is what is proved and locked (its recorded hash matches the fixed file).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "server/src/http/jobsStepFileChecks.test.ts 'M51o-AC1' (Python reply with unused Optional import + formatting fault; file on disk fixed; frozen_checks sha256 == sha of fixed file, != sha of reply) - verifier focused run 20/0 and full 1126/0, .harness/evidence/M51o-T2-verifier.log, M51o-T2-verifier-full.log"
+            "server/src/http/jobsStepFileChecks.test.ts 'M51o-AC1' (Python reply with unused Optional import + formatting fault; file on disk fixed; frozen_checks sha256 == sha of fixed file, != sha of reply) - verifier focused run 20/0 and full 1126/0, .harness/evidence/M51o-T2-verifier.log, M51o-T2-verifier-full.log",
+            "Reviewer cycle 1 PASS; reviewer re-ran server bun test 1126/0 + typecheck 0 (.harness/evidence/M51o-review.log)"
           ]
         },
         {
           "id": "M51o-AC2",
           "text": "Through the server API with a scripted fake Ollama, on a TypeScript and on a Python project, a step-definition reply with a lint or typecheck error the safe fixes do not clear goes back to the model with the trimmed output and uses one attempt; a corrected reply then reaches the red gate.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "jobsStepFileChecks.test.ts 'M51o-AC2 (TypeScript)' (typecheck failure, retry request carries typecheck output naming the step file, red gate skipped for attempt 1, attempt 2 passes and locks) and 'M51o-AC2 (Python)' (ruff F821 lint failure, same shape) - .harness/evidence/M51o-T2-verifier-full.log"
+            "jobsStepFileChecks.test.ts 'M51o-AC2 (TypeScript)' (typecheck failure, retry request carries typecheck output naming the step file, red gate skipped for attempt 1, attempt 2 passes and locks) and 'M51o-AC2 (Python)' (ruff F821 lint failure, same shape) - .harness/evidence/M51o-T2-verifier-full.log",
+            "Reviewer cycle 1 PASS; reviewer re-ran server bun test 1126/0 + typecheck 0 (.harness/evidence/M51o-review.log)"
           ]
         },
         {
           "id": "M51o-AC3",
           "text": "Through the server API with a scripted fake Ollama, step-definition failures from lint/typecheck and the red gate count against one budget: the fourth failed attempt in total ends the job *stuck* with its reason recorded, and a pass on the fourth attempt is locked.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "jobsStepFileChecks.test.ts three 'M51o-AC3' tests: 4 mixed failures -> stuck, reason 'failed their checks 4 times; the last failure was the red gate'; 4th failure typecheck -> failing_check step_file_checks; 3 mixed failures then pass on 4th -> checks_frozen. Also jobsRedGate/jobsRedGatePython/jobsStuckReason updated to the 4-attempt budget - .harness/evidence/M51o-T2-verifier-full.log"
+            "jobsStepFileChecks.test.ts three 'M51o-AC3' tests: 4 mixed failures -> stuck, reason 'failed their checks 4 times; the last failure was the red gate'; 4th failure typecheck -> failing_check step_file_checks; 3 mixed failures then pass on 4th -> checks_frozen. Also jobsRedGate/jobsRedGatePython/jobsStuckReason updated to the 4-attempt budget - .harness/evidence/M51o-T2-verifier-full.log",
+            "Reviewer cycle 1 PASS; reviewer re-ran server bun test 1126/0 + typecheck 0 (.harness/evidence/M51o-review.log)"
           ]
         },
         {
           "id": "M51o-AC4",
           "text": "`cd server && bun test && bun run typecheck` exits 0.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "cd server && bun test: 1126 pass / 0 fail, exit 0 (.harness/evidence/M51o-T2-verifier-full.log); bun run typecheck exit 0 (.harness/evidence/M51o-T2-verifier.log); same source tree as commit 542699e"
+            "cd server && bun test: 1126 pass / 0 fail, exit 0 (.harness/evidence/M51o-T2-verifier-full.log); bun run typecheck exit 0 (.harness/evidence/M51o-T2-verifier.log); same source tree as commit 542699e",
+            "Reviewer cycle 1 PASS; reviewer re-ran server bun test 1126/0 + typecheck 0 (.harness/evidence/M51o-review.log)"
           ]
         }
       ],
@@ -24019,18 +24026,42 @@
           "commit": "542699e"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "MILESTONE_REVIEW_HIGHEST_MID_TASK",
+          "diff_range": "1915b280f0d34c34487b2d27a49e054fce6caf07..efc89d1",
+          "scope": "whole milestone (cycle 1); every criterion graded",
+          "artifact": null,
+          "review_log": ".harness/evidence/M51o-review.log",
+          "per_criterion": {
+            "M51o-AC1": "PASS",
+            "M51o-AC2": "PASS",
+            "M51o-AC3": "PASS",
+            "M51o-AC4": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 0
+          }
+        }
+      ],
       "findings": [],
       "validation": [
         {
           "command": "cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test && bun run typecheck",
-          "note": "reviewer runs once (full suite ~13 min)",
+          "note": "reviewer ran once: 1126 pass / 0 fail, typecheck exit 0",
           "artifacts": [
             ".harness/evidence/M51o-T1-verifier.log",
             ".harness/evidence/M51o-T2-verifier.log",
-            ".harness/evidence/M51o-T2-verifier-full.log"
+            ".harness/evidence/M51o-T2-verifier-full.log",
+            ".harness/evidence/M51o-review.log"
           ],
-          "status": "PENDING_REVIEWER_RUN"
+          "status": "PASS"
         }
       ],
       "follow_ups": [

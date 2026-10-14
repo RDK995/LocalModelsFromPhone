@@ -1158,7 +1158,7 @@ C16 (jobs and projects, D-M36-1); C1 app job screens
 
 ## M51o — Step definitions are tidied, linted and typechecked before they are locked, within four attempts in all
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1172,12 +1172,14 @@ C16 (jobs and projects, D-M36-1)
 
 ### As-Built
 
+.harness/as-built/M51o.md - RECORDED - 11/11 files attributed; component C16; 3 edges (C4->C16, C16->C7, C16->C6 type-only); no claim mismatches
+
 ### Acceptance Criteria
 
-- [ ] **M51o-AC1**: Through the server API with a scripted fake Ollama, on a Python project a step-definition reply with an unused import and a formatting fault is fixed automatically, and the fixed file is what is proved and locked (its recorded hash matches the fixed file).
-- [ ] **M51o-AC2**: Through the server API with a scripted fake Ollama, on a TypeScript and on a Python project, a step-definition reply with a lint or typecheck error the safe fixes do not clear goes back to the model with the trimmed output and uses one attempt; a corrected reply then reaches the red gate.
-- [ ] **M51o-AC3**: Through the server API with a scripted fake Ollama, step-definition failures from lint/typecheck and the red gate count against one budget: the fourth failed attempt in total ends the job *stuck* with its reason recorded, and a pass on the fourth attempt is locked.
-- [ ] **M51o-AC4**: `cd server && bun test && bun run typecheck` exits 0.
+- [x] **M51o-AC1**: Through the server API with a scripted fake Ollama, on a Python project a step-definition reply with an unused import and a formatting fault is fixed automatically, and the fixed file is what is proved and locked (its recorded hash matches the fixed file).
+- [x] **M51o-AC2**: Through the server API with a scripted fake Ollama, on a TypeScript and on a Python project, a step-definition reply with a lint or typecheck error the safe fixes do not clear goes back to the model with the trimmed output and uses one attempt; a corrected reply then reaches the red gate.
+- [x] **M51o-AC3**: Through the server API with a scripted fake Ollama, step-definition failures from lint/typecheck and the red gate count against one budget: the fourth failed attempt in total ends the job *stuck* with its reason recorded, and a pass on the fourth attempt is locked.
+- [x] **M51o-AC4**: `cd server && bun test && bun run typecheck` exits 0.
 
 ### Baseline
 
@@ -1200,6 +1202,8 @@ C16 (jobs and projects, D-M36-1)
 - `cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test && bun run typecheck` - reviewer runs once (full suite about 13 min). Artifacts: .harness/evidence/M51o-T1-verifier.log, .harness/evidence/M51o-T2-verifier.log, .harness/evidence/M51o-T2-verifier-full.log.
 
 ### Review
+
+- Cycle 1: PASS (tier Mid, model sonnet; every task in the diff was Mid-routed). Scope: whole milestone, diff 1915b280f0d34c34487b2d27a49e054fce6caf07..efc89d1, every criterion graded: M51o-AC1 PASS, M51o-AC2 PASS, M51o-AC3 PASS, M51o-AC4 PASS. Findings 0/0/0. Reviewer re-ran `cd server && bun test && bun run typecheck`: 1126/0, exit 0. Reviewer validation .harness/evidence/M51o-review.log.
 
 ### Review Cycles
 
