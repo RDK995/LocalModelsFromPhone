@@ -210,6 +210,8 @@ export interface JobProposalView {
   /** FR66: the proposed scenarios; `label` is absent on a record from before labels (read as "new"). */
   proposal?: { scenarios: Array<{ name: string; label?: "new" | "keeps_working"; given: unknown[]; when: unknown[]; then: unknown[] }> };
   decision: { kind: "approved" | "rejected"; at: string; note?: string } | null;
+  /** FR78 (A): present when the last rewrite still failed the scenario review; the reviewer's reasons, shown with the proposal. */
+  review_objection?: { reasons: Array<{ scenario: string; reason: string }> };
 }
 
 export interface JobCheckView {

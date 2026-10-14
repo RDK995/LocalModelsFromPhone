@@ -109,7 +109,7 @@ const server = createServer({
   researchModel: MODEL,
   port: 0,
   projects: { configFile },
-  jobs: { jobsDir: join(base, "jobs"), worktreesDir: join(base, "wt") },
+  jobs: { scenarioReview: false, jobsDir: join(base, "jobs"), worktreesDir: join(base, "wt") },
 });
 afterAll(() => {
   server.stop(true);

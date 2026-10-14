@@ -34,7 +34,7 @@ const server = createServer({
   ollama: fakeOllama,
   port: 0,
   projects: { configFile },
-  jobs: { jobsDir: join(base, "jobs"), worktreesDir: join(base, "worktrees") },
+  jobs: { scenarioReview: false, jobsDir: join(base, "jobs"), worktreesDir: join(base, "worktrees") },
 });
 afterAll(() => server.stop(true));
 const baseUrl = `http://127.0.0.1:${server.port}`;
@@ -43,7 +43,7 @@ const tightServer = createServer({
   ollama: fakeOllama,
   port: 0,
   projects: { configFile },
-  jobs: { jobsDir: join(base, "jobs-tight"), worktreesDir: join(base, "worktrees-tight"), taskLimits: { taskTurnCap: 2, taskWallMs: 600_000 } },
+  jobs: { scenarioReview: false, jobsDir: join(base, "jobs-tight"), worktreesDir: join(base, "worktrees-tight"), taskLimits: { taskTurnCap: 2, taskWallMs: 600_000 } },
 });
 afterAll(() => tightServer.stop(true));
 const tightUrl = `http://127.0.0.1:${tightServer.port}`;

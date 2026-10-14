@@ -70,6 +70,8 @@ export interface JobProposal {
   feature: string;
   plain_text: { text: string; steps: PlainStep[] };
   decision: { kind: "approved" | "rejected"; at: string; note?: string } | null;
+  /** FR78 (A): the reviewer's objection to this proposal after the 3rd rewrite still failed review; absent when the review passed. */
+  review_objection?: { reasons: Array<{ scenario: string; reason: string }> };
 }
 
 export interface JobPlan {

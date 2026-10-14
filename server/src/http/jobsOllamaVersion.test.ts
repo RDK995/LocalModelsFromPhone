@@ -119,7 +119,7 @@ function world(version: () => Promise<string>, invalidDecisions = 0, hold?: Prom
     ollama: fake,
     port: 0,
     projects: { configFile },
-    jobs: { jobsDir: join(dir, "jobs"), worktreesDir: join(dir, "wt"), jobModel: { ok: true, ...CONFIGURED }, loadJobModel },
+    jobs: { scenarioReview: false, jobsDir: join(dir, "jobs"), worktreesDir: join(dir, "wt"), jobModel: { ok: true, ...CONFIGURED }, loadJobModel },
   });
   const url = `http://127.0.0.1:${server.port}`;
   const post = (path: string, body?: unknown) =>

@@ -11,7 +11,7 @@ import type { OllamaChatRequest, OllamaChatResponse } from "../ollama/client";
 import { JOB_MODEL, JOB_NUM_CTX, JOB_NUM_PREDICT, JOB_THINK_NUM_PREDICT, MAX_JOB_MS, MAX_TASK_ATTEMPTS, MAX_TASK_TURNS, MAX_TASK_WALL_MS, logJobCall, replyRecord, type JobCallLog, type ReplySink } from "./jobModel";
 import { QUESTIONS_SCHEMA, validateQuestions, type Question } from "./jobQuestions";
 import { OllamaVersionGate, type StartVerdict } from "./jsonValidity";
-import { DEFAULT_WORKTREES_DIR, JobStore, type Job, type JobAnswer, type PackageRequest, type TaskQuestion } from "./jobStore";
+import { DEFAULT_WORKTREES_DIR, JobStore, type Job, type JobAnswer, type JobProposal, type PackageRequest, type TaskQuestion } from "./jobStore";
 import { INSTALL_TIMEOUT_MS, MANIFEST_FILES, installCommand, runInstall, validatePackageRequest, type InstallRunner, type PackageRequestInput } from "./packageInstall";
 import { DEFAULT_QUEUE_MODE, JobScheduler, type QueueMode } from "./jobQueue";
 import { TYPESCRIPT_COMMANDS, PYTHON_COMMANDS, TYPESCRIPT_FILE_COMMANDS, PYTHON_FILE_COMMANDS } from "./createProject";
@@ -36,6 +36,10 @@ import { proposalSchema, placeholderCount, readStepLibrary, readStepLibraryEntri
 export const MAX_QUESTION_ATTEMPTS = 3;
 export const MAX_PROPOSAL_ATTEMPTS = 3;
 export const MAX_REJECTIONS = 3;
+/** FR78 (A): a proposal that fails review goes back to the proposer at most this many times; these are not the owner's rejections. */
+export const MAX_REVIEW_REWRITES = 3;
+/** FR78: an invalid or empty verdict is re-asked up to twice, so 3 review calls at most. */
+export const MAX_REVIEW_CALLS = 3;
 /** 4 attempts in total, shared by lint/typecheck (FR79), the step-definition review (FR78, later) and the red gate (FR67 as amended 2026-10-13). */
 export const MAX_STEP_DEFINITION_ATTEMPTS = 4;
 
@@ -151,6 +155,8 @@ export interface JobModelOptions {
    */
   configRefusal?: string;
   jobModel?: JobModelPort;
+  /** FR78 (A): review every scenario proposal before the owner sees it. Default true; only tests that script proposal replies turn it off. */
+  scenarioReview?: boolean;
   replyInProgress?: () => boolean;
   /**
    * FR77: reads the installed Ollama version before a job starts; a version other than the pinned one first re-runs
@@ -168,6 +174,45 @@ export class ReplyInProgressError extends Error {
 }
 
 const now = () => new Date().toISOString();
+
+/** FR78 (A): the scenario reviewer's reply shape. */
+const SCENARIO_REVIEW_SCHEMA = {
+  type: "object",
+  properties: {
+    verdict: { type: "string", enum: ["pass", "fail"] },
+    reasons: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: { scenario: { type: "string" }, reason: { type: "string" } },
+        required: ["scenario", "reason"],
+        additionalProperties: false,
+      },
+    },
+  },
+  required: ["verdict", "reasons"],
+  additionalProperties: false,
+};
+
+/** FR78: a verdict is valid when it parses, says pass or fail, and a fail has at least one non-empty reason. */
+function checkVerdict(content: string): { ok: true; value: { passed: boolean; reasons: Array<{ scenario: string; reason: string }> } } | { ok: false; reason: string } {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(content);
+  } catch {
+    return { ok: false, reason: content.trim() === "" ? "The reply was empty." : "The reply was not JSON." };
+  }
+  const v = parsed as { verdict?: unknown; reasons?: unknown } | null;
+  if (typeof v !== "object" || v === null || (v.verdict !== "pass" && v.verdict !== "fail")) return { ok: false, reason: 'The verdict was not "pass" or "fail".' };
+  if (v.verdict === "pass") return { ok: true, value: { passed: true, reasons: [] } };
+  const reasons = (Array.isArray(v.reasons) ? v.reasons : []).flatMap((r: unknown) => {
+    const x = r as { scenario?: unknown; reason?: unknown } | null;
+    return typeof x === "object" && x !== null && typeof x.reason === "string" && x.reason.trim() !== ""
+      ? [{ scenario: typeof x.scenario === "string" ? x.scenario : "", reason: x.reason.trim() }]
+      : [];
+  });
+  return reasons.length > 0 ? { ok: true, value: { passed: false, reasons } } : { ok: false, reason: "A fail verdict gave no reason." };
+}
 
 export class JobService {
   private readonly store: JobStore;
@@ -1862,39 +1907,143 @@ export class JobService {
     let lastOutput = "";
     let rejectedAttempt: { reply: string; reason: string } | null = null;
     const stepsTried: string[] = [];
-    for (let attempt = 1; attempt <= MAX_PROPOSAL_ATTEMPTS; attempt++) {
+    // FR78 (A): the reviewer's reasons on the last failed review (fed back to the proposer), and how many reviews were made.
+    let reviewNote = "";
+    let reviews = 0;
+    for (let round = 0; round <= MAX_REVIEW_REWRITES; round++) {
+      let rewrite = false;
+      for (let attempt = 1; attempt <= MAX_PROPOSAL_ATTEMPTS && !rewrite; attempt++) {
+        const job = this.store.load(id);
+        if (!job || job.state === "thrown_away") return;
+        const startedAt = Date.now();
+        let outcome: "ok" | "invalid" | "error" = "error";
+        let detail: string | undefined;
+        let proposal: Proposal | null = null;
+        const sink: ReplySink = { content: "", thinkingChars: 0 };
+        try {
+          const content = await this.chatLogged(this.proposalRequest(job, language, library, rejectedAttempt), "proposal", attempt, undefined, sink);
+          lastOutput = content;
+          let parsed: unknown;
+          try {
+            parsed = JSON.parse(content);
+          } catch {
+            parsed = undefined;
+            detail = "The reply was not JSON.";
+          }
+          if (parsed !== undefined) {
+            const checked = checkProposal(parsed, library, keyedLibrary, true);
+            if (checked.ok) proposal = checked.value;
+            else detail = checked.reason;
+          }
+          outcome = proposal ? "ok" : "invalid";
+          if (!proposal) {
+            const objection = reviewNote === "" ? "" : `\n\nA reviewer also objected to your earlier version:\n${reviewNote}`;
+            rejectedAttempt = { reply: content, reason: (detail ?? "The reply was not a valid scenario proposal.") + objection };
+          }
+        } catch (error) {
+          detail = error instanceof Error ? error.message : String(error);
+          lastOutput = detail;
+        }
+        const at = now();
+        job.model_calls.push({
+          at,
+          step: "proposal",
+          model: this.jobModelName,
+          duration_ms: Date.now() - startedAt,
+          outcome,
+          ...replyRecord(sink.content, sink.thinkingChars),
+          ...(detail === undefined ? {} : { detail }),
+        });
+        job.updated_at = at;
+        if (proposal) {
+          const plainText = renderPlainText(proposal, keyedLibrary);
+          let objection: JobProposal["review_objection"];
+          if (this.models.scenarioReview !== false) {
+            this.save(job);
+            reviews++;
+            const verdict = await this.reviewScenarios(id, language, library, plainText.text, reviews);
+            if (verdict === null) return;
+            if (!verdict.passed) {
+              if (round < MAX_REVIEW_REWRITES) {
+                // Back to the proposer with the reasons; this is not an owner rejection and is not kept in job.proposals.
+                reviewNote = verdict.reasons.map((r) => `- ${r.scenario}: ${r.reason}`).join("\n");
+                rejectedAttempt = {
+                  reply: lastOutput,
+                  reason: `A reviewer read your proposal and sent it back. Fix every point and answer again:\n${reviewNote}`,
+                };
+                rewrite = true;
+                continue;
+              }
+              objection = { reasons: verdict.reasons };
+            }
+            // Carry on with the job as saved by the review (its model calls and events).
+            const fresh = this.store.load(id);
+            if (!fresh || fresh.state === "thrown_away") return;
+            Object.assign(job, fresh);
+          }
+          const n = job.proposals.length + 1;
+          job.proposals.push({
+            n,
+            at,
+            proposal,
+            feature: renderFeature(proposal),
+            plain_text: plainText,
+            decision: null,
+            ...(objection ? { review_objection: objection } : {}),
+          });
+          job.state = "waiting_for_you";
+          job.waiting_for = "approval";
+          job.events.push({ at, kind: "proposed", detail: `proposal ${n}` });
+          this.save(job);
+          return;
+        }
+        if (outcome === "invalid") job.events.push({ at, kind: "proposal_rejected", detail: `attempt ${attempt}: ${detail}` });
+        stepsTried.push(`attempt ${attempt}: ${outcome === "error" ? "model call failed" : "reply rejected"} - ${(detail ?? "").split("\n")[0]}`);
+        if (attempt === MAX_PROPOSAL_ATTEMPTS) {
+          const reason = `The model gave no usable scenario proposal in ${MAX_PROPOSAL_ATTEMPTS} attempts.`;
+          job.stuck = { reason, failing_check: "scenario_proposal", output: lastOutput.slice(0, 4000), steps_tried: stepsTried };
+          markStuck(job, at, reason);
+          job.waiting_for = null;
+        }
+        this.save(job);
+      }
+      if (!rewrite) return;
+    }
+  }
+
+  /**
+   * FR78 (A): a fresh-context review of one proposal (none of the proposer's conversation). Up to MAX_REVIEW_CALLS calls: an invalid
+   * or empty verdict is asked again, and after the last one the review counts as failed. Every call is logged (FR41) and recorded in
+   * `model_calls`; the review is one event. Returns null when the job was thrown away meanwhile.
+   */
+  private async reviewScenarios(
+    id: string,
+    language: string,
+    library: string[],
+    proposalText: string,
+    reviewNo: number
+  ): Promise<{ passed: boolean; reasons: Array<{ scenario: string; reason: string }> } | null> {
+    let verdict: { passed: boolean; reasons: Array<{ scenario: string; reason: string }> } | null = null;
+    for (let attempt = 1; attempt <= MAX_REVIEW_CALLS && !verdict; attempt++) {
       const job = this.store.load(id);
-      if (!job || job.state === "thrown_away") return;
+      if (!job || job.state === "thrown_away") return null;
       const startedAt = Date.now();
       let outcome: "ok" | "invalid" | "error" = "error";
       let detail: string | undefined;
-      let proposal: Proposal | null = null;
       const sink: ReplySink = { content: "", thinkingChars: 0 };
       try {
-        const content = await this.chatLogged(this.proposalRequest(job, language, library, rejectedAttempt), "proposal", attempt, undefined, sink);
-        lastOutput = content;
-        let parsed: unknown;
-        try {
-          parsed = JSON.parse(content);
-        } catch {
-          parsed = undefined;
-          detail = "The reply was not JSON.";
-        }
-        if (parsed !== undefined) {
-          const checked = checkProposal(parsed, library, keyedLibrary, true);
-          if (checked.ok) proposal = checked.value;
-          else detail = checked.reason;
-        }
-        outcome = proposal ? "ok" : "invalid";
-        if (!proposal) rejectedAttempt = { reply: content, reason: detail ?? "The reply was not a valid scenario proposal." };
+        const content = await this.chatLogged(this.scenarioReviewRequest(job, language, library, proposalText), "scenario_review", attempt, undefined, sink);
+        const checked = checkVerdict(content);
+        if (checked.ok) verdict = checked.value;
+        else detail = checked.reason;
+        outcome = checked.ok ? "ok" : "invalid";
       } catch (error) {
         detail = error instanceof Error ? error.message : String(error);
-        lastOutput = detail;
       }
       const at = now();
       job.model_calls.push({
         at,
-        step: "proposal",
+        step: "scenario_review",
         model: this.jobModelName,
         duration_ms: Date.now() - startedAt,
         outcome,
@@ -1902,45 +2051,69 @@ export class JobService {
         ...(detail === undefined ? {} : { detail }),
       });
       job.updated_at = at;
-      if (proposal) {
-        const n = job.proposals.length + 1;
-        job.proposals.push({
-          n,
-          at,
-          proposal,
-          feature: renderFeature(proposal),
-          plain_text: renderPlainText(proposal, keyedLibrary),
-          decision: null,
-        });
-        job.state = "waiting_for_you";
-        job.waiting_for = "approval";
-        job.events.push({ at, kind: "proposed", detail: `proposal ${n}` });
-        this.save(job);
-        return;
-      }
-      if (outcome === "invalid") job.events.push({ at, kind: "proposal_rejected", detail: `attempt ${attempt}: ${detail}` });
-      stepsTried.push(`attempt ${attempt}: ${outcome === "error" ? "model call failed" : "reply rejected"} - ${(detail ?? "").split("\n")[0]}`);
-      if (attempt === MAX_PROPOSAL_ATTEMPTS) {
-        const reason = `The model gave no usable scenario proposal in ${MAX_PROPOSAL_ATTEMPTS} attempts.`;
-        job.stuck = { reason, failing_check: "scenario_proposal", output: lastOutput.slice(0, 4000), steps_tried: stepsTried };
-        markStuck(job, at, reason);
-        job.waiting_for = null;
-      }
       this.save(job);
     }
+    const result = verdict ?? {
+      passed: false,
+      reasons: [{ scenario: "(the whole proposal)", reason: `The reviewer did not return a valid verdict after ${MAX_REVIEW_CALLS} tries.` }],
+    };
+    const job = this.store.load(id);
+    if (!job || job.state === "thrown_away") return null;
+    const at = now();
+    const summary = verdict === null ? "no valid verdict" : result.passed ? "passed" : `failed\n${result.reasons.map((r) => `${r.scenario}: ${r.reason}`).join("\n")}`;
+    job.events.push({ at, kind: "scenario_review", detail: `review ${reviewNo}: ${summary}` });
+    job.updated_at = at;
+    this.save(job);
+    return result;
   }
 
-  private proposalRequest(job: Job, language: string, library: string[], rejected: { reply: string; reason: string } | null = null): OllamaChatRequest {
+  /** The owner's request, the questions and answers, as the proposer and the reviewer both read them. */
+  private requestParts(job: Job, language: string): string[] {
     const qa = job.questions.map((q, i) => {
       const a = job.answers.find((x) => x.question === i);
       const answer = a ? (a.option !== undefined ? q.options[a.option]?.label : a.text) : "(no answer)";
       return `Q: ${q.text}\nA: ${answer}`;
     });
+    const parts = [`Project: ${job.project}\nLanguage: ${language}\n\nThe owner's request:\n${job.request}`];
+    if (qa.length > 0) parts.push(`Clarifying questions and the owner's answers:\n${qa.join("\n\n")}`);
+    return parts;
+  }
+
+  /** FR78 (A): a new messages array - the proposer's system prompt, turns and rejected-reply feedback are not in it. */
+  private scenarioReviewRequest(job: Job, language: string, library: string[], proposalText: string): OllamaChatRequest {
+    const parts = this.requestParts(job, language);
+    parts.push(`The proposal to review (each scenario shows its label, "(new)" or "(keeps working)"; a step marked "(new)" is a step that does not exist yet):\n${proposalText}`);
+    parts.push(library.length > 0 ? `The project's existing step library:\n${library.map((phrase) => `- "${phrase}"`).join("\n")}` : "The project's existing step library is empty.");
+    return {
+      model: this.jobModelName,
+      messages: [
+        {
+          role: "system",
+          content:
+            "You review a proposed set of behaviour scenarios (Given/When/Then) for a coding job before the owner sees it. " +
+            "You did not write it. Fail the proposal if any of these is true: " +
+            "(1) the scenarios do not match the owner's request and answers; " +
+            "(2) correct code could not pass them (for example a When that never passes the new value the Then depends on); " +
+            "(3) a step holds code or implementation detail; " +
+            "(4) the steps are not in Given, When, Then order or do not read as plain sentences; " +
+            "(5) a scenario tests the test tooling rather than behaviour (for example \"the test file exists\" or \"pytest passes\"); " +
+            "(6) a label is wrong: \"new\" is behaviour this job adds (it must fail before the work is done), \"keeps_working\" is behaviour the project already has. " +
+            "Otherwise pass it. Reply with JSON only: {\"verdict\": \"pass\" or \"fail\", \"reasons\": [{\"scenario\": the scenario's name, \"reason\": what is wrong}]}. " +
+            "A fail needs at least one reason; a pass needs none.",
+        },
+        { role: "user", content: parts.join("\n\n") },
+      ],
+      format: SCENARIO_REVIEW_SCHEMA,
+      options: { num_ctx: this.jobNumCtx },
+      think: false,
+    };
+  }
+
+  private proposalRequest(job: Job, language: string, library: string[], rejected: { reply: string; reason: string } | null = null): OllamaChatRequest {
     const notes = job.proposals.flatMap((p) =>
       p.decision?.kind === "rejected" ? [`Proposal ${p.n} was rejected. The owner's note: ${p.decision.note}`] : []
     );
-    const parts = [`Project: ${job.project}\nLanguage: ${language}\n\nThe owner's request:\n${job.request}`];
-    if (qa.length > 0) parts.push(`Clarifying questions and the owner's answers:\n${qa.join("\n\n")}`);
+    const parts = this.requestParts(job, language);
     if (notes.length > 0) {
       parts.push(`Earlier proposals the owner rejected (propose again, taking every note into account):\n${notes.join("\n")}`);
     }

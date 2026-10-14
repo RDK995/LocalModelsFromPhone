@@ -110,6 +110,7 @@ function start(jobModel: JobModelConfigResult, name: string) {
     port: 0,
     projects: { configFile },
     jobs: {
+      scenarioReview: false,
       jobsDir: join(base, `jobs-${name}`),
       worktreesDir: join(base, `wt-${name}`),
       loadJobModel: true,
@@ -246,7 +247,7 @@ describe("an unusable job model config refuses every job model call, after a res
       models: new ModelManager(holdingOllama, generations, { pollIntervalMs: 10, maxWaitMs: 5000 }),
       port: 0,
       projects: { configFile },
-      jobs: { jobsDir, worktreesDir, loadJobModel: true, jobModel },
+      jobs: { scenarioReview: false, jobsDir, worktreesDir, loadJobModel: true, jobModel },
     });
     const call = (method: string, path: string, body?: unknown) =>
       fetch(`http://127.0.0.1:${server.port}${path}`, { method, headers: auth, body: body === undefined ? undefined : JSON.stringify(body) });

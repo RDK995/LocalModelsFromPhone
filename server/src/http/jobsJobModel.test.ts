@@ -116,6 +116,7 @@ const server = createServer({
   port: 0,
   projects: { configFile },
   jobs: {
+    scenarioReview: false,
     jobsDir,
     worktreesDir: join(base, "wt"),
     loadJobModel: true,

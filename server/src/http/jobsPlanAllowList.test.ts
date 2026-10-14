@@ -31,7 +31,7 @@ const server = createServer({
   ollama: fakeOllama,
   port: 0,
   projects: { configFile },
-  jobs: { jobsDir: join(base, "jobs"), worktreesDir: join(base, "worktrees"), taskLimits: { taskAttemptCap: 1 } },
+  jobs: { scenarioReview: false, jobsDir: join(base, "jobs"), worktreesDir: join(base, "worktrees"), taskLimits: { taskAttemptCap: 1 } },
 });
 afterAll(() => server.stop(true));
 const auth = { Authorization: "Bearer t", "Content-Type": "application/json" };

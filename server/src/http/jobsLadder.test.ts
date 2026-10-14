@@ -53,7 +53,7 @@ function serverWith(name: string, limits: TaskLimits) {
     ollama: fakeOllama,
     port: 0,
     projects: { configFile },
-    jobs: { jobsDir: join(base, `jobs-${name}`), worktreesDir: join(base, `wt-${name}`), taskLimits: { clock: () => clockMs, ...limits } },
+    jobs: { scenarioReview: false, jobsDir: join(base, `jobs-${name}`), worktreesDir: join(base, `wt-${name}`), taskLimits: { clock: () => clockMs, ...limits } },
   });
   servers.push(server);
   return { server, jobsDir: join(base, `jobs-${name}`), ...apiOf(() => server.port) };
@@ -188,7 +188,7 @@ describe("a failing task climbs the FR71 ladder (M45-AC1, M45-AC2)", () => {
     const restartDir = join(base, "jobs-ladder-restart");
     mkdirSync(restartDir, { recursive: true });
     writeFileSync(join(restartDir, `${id}.json`), readFileSync(join(L.jobsDir, `${id}.json`), "utf-8"));
-    const restarted = createServer({ ollama: fakeOllama, port: 0, projects: { configFile }, jobs: { jobsDir: restartDir, worktreesDir: join(base, "wt-restart") } });
+    const restarted = createServer({ ollama: fakeOllama, port: 0, projects: { configFile }, jobs: { scenarioReview: false, jobsDir: restartDir, worktreesDir: join(base, "wt-restart") } });
     try {
       const r = apiOf(() => restarted.port);
       const interrupted = (await (await r.get(`/v1/jobs/${id}`)).json()) as any;

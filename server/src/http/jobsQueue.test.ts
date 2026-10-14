@@ -92,13 +92,13 @@ const atOnce = createServer({
   ollama: fakeOllama,
   port: 0,
   projects: { configFile },
-  jobs: { jobsDir: join(base, "jobs-a"), worktreesDir: join(base, "wt-a") },
+  jobs: { scenarioReview: false, jobsDir: join(base, "jobs-a"), worktreesDir: join(base, "wt-a") },
 });
 const onWord = createServer({
   ollama: fakeOllama,
   port: 0,
   projects: { configFile },
-  jobs: { jobsDir: join(base, "jobs-b"), worktreesDir: join(base, "wt-b"), queueMode: "run_on_my_word" },
+  jobs: { scenarioReview: false, jobsDir: join(base, "jobs-b"), worktreesDir: join(base, "wt-b"), queueMode: "run_on_my_word" },
 });
 afterAll(() => {
   atOnce.stop(true);

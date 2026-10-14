@@ -24118,7 +24118,53 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M51p-T1",
+          "title": "every scenario proposal gets a fresh-context review by a separate job-model call before the owner sees it (server, API view field, HTTP tests)",
+          "packet": ".harness/tasks/M51p-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new review call and rewrite loop inside proposeScenarios in server/src/jobs/jobs.ts, with HTTP-level scripted-fake-Ollama tests; existing proposal tests opt out via a default-on job option"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "FAIL",
+              "evidence": ".harness/evidence/M51p-T1-verifier.log",
+              "note": "Worker PASS (focused 28/0, full 1135/0 claimed, typechecks 0). Verifier: focused 28/0 exit 0, server+mobile typecheck exit 0, files allowed (jobRoutes.ts via packet amendment: opt-out pass-through), 42 existing test files changed only by adding scenarioReview: false, Tests Weakened NO, production default-on confirmed. FAIL: AC1 test asserts no step-library phrase (packet requires it). Full suite run by verifier not finished at its return (.harness/evidence/M51p-T1-verifier-full.log)."
+            },
+            {
+              "attempt": 4,
+              "tier": "Top",
+              "model": "opus",
+              "result": "PASS",
+              "evidence": ".harness/evidence/M51p-T1-verifier-a4.log",
+              "note": "Worker returned CONTINUE (full suite not run; handoff .harness/tasks/M51p-T1.md.handoff.md); test-only change: AC1 review-messages test now asserts a library-only phrase ('the farewell banner is shown', via addToStepLibrary) and a kit step-file phrase in the review request; red shown by temporarily removing the library line, jobs.ts restored. Verifier a4: focused 28/0 exit 0, server+mobile typecheck exit 0, AC1 library assertion real, scenarioReviewRequest fresh (system+user only), all files allowed, Tests Weakened NO. Full suite: .harness/evidence/M51p-T1-verifier-full.log 1135 pass/0 fail EXIT_STATUS=0 (started 09:07:25 on the attempt-3 tree; jobs.ts mtime 09:10:05 from attempt 4's temporary red-check toggle, restored byte-identical per worker; the final tree's new test ran in the focused run). Orchestrator accepted: the CONTINUE's only remaining work was the full run, covered by the verifier's run; reviewer re-runs the full suite."
+            }
+          ],
+          "status": "DONE",
+          "commit": null
+        },
+        {
+          "id": "M51p-T2",
+          "title": "the app's scenario screen shows the reviewer's objection (app test)",
+          "packet": ".harness/tasks/M51p-T2.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "display an optional API field on the existing scenario approval view with an app unit test; depends on T1's review_objection field"
+          },
+          "attempts": [],
+          "status": "TODO",
+          "commit": null
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],

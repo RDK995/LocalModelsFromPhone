@@ -51,7 +51,7 @@ const configFile = join(base, "projects.json");
 const jobsDir = join(base, "jobs");
 const worktreesDir = join(base, "worktrees");
 setValidToken("t");
-let server = createServer({ ollama: fakeOllama, port: 0, projects: { configFile }, jobs: { jobsDir, worktreesDir } });
+let server = createServer({ ollama: fakeOllama, port: 0, projects: { configFile }, jobs: { scenarioReview: false, jobsDir, worktreesDir } });
 afterAll(() => server.stop(true));
 const url = (p: string) => `http://127.0.0.1:${server.port}${p}`;
 const auth = { Authorization: "Bearer t", "Content-Type": "application/json" };
@@ -199,7 +199,7 @@ describe("the job record (FR76)", () => {
     expect((before.b.signOff as any).files.length).toBeGreaterThan(0);
     expect((before.a.job as any).state).toBe("approved");
     server.stop(true);
-    server = createServer({ ollama: fakeOllama, port: 0, projects: { configFile }, jobs: { jobsDir, worktreesDir } });
+    server = createServer({ ollama: fakeOllama, port: 0, projects: { configFile }, jobs: { scenarioReview: false, jobsDir, worktreesDir } });
     expect(await bodies(idA)).toEqual(before.a);
     expect(await bodies(idB)).toEqual(before.b);
   }, 240000);

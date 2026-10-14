@@ -29,6 +29,8 @@ export interface JobsOptions {
    * can lead to a job model call is refused (409 job_model_config) and the scheduler refuses any job it would start.
    */
   jobModel?: JobModelConfigResult;
+  /** FR78 (A): review every scenario proposal with a fresh job-model call before the owner sees it. On unless set to false (tests that script proposal replies turn it off). */
+  scenarioReview?: boolean;
 }
 
 function json(data: unknown, status = 200): Response {
@@ -68,6 +70,7 @@ export function buildJobRoutes(
   }, options.worktreesDir, undefined, options.queueMode, options.taskLimits, {
     jobModel: options.loadJobModel ? models.jobModel : undefined,
     replyInProgress: models.replyInProgress,
+    scenarioReview: options.scenarioReview,
     ollamaVersion: models.ollamaVersion,
     config: configResult?.ok ? { model: configResult.model, numCtx: configResult.numCtx } : undefined,
     configRefusal: configResult && !configResult.ok ? configResult.reason : undefined,
