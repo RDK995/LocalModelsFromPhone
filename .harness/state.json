@@ -24377,7 +24377,7 @@
         "FR81"
       ],
       "traces": "AC52",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "eab5dea2c02df0f0a551728c5054dc34a1dd170e on m51r-coder-model-thinking-off",
@@ -24387,13 +24387,17 @@
           "id": "M51r-AC1",
           "text": "Through the server API with a scripted fake Ollama, no job model call (questions, proposal, reviews, step definitions, plan, worker, split, task question) asks for thinking; the recorded requests show it off.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsThinkingOff.test.ts (fake /api/show reports thinking; every kind occurs; every /api/chat think===false) (M51r-T1), .harness/evidence/M51r-T1-verifier.log"
+          ]
         },
         {
           "id": "M51r-AC2",
           "text": "Through the server API with a scripted fake Ollama, a task's second failure retries from the task's last commit in a fresh conversation given the failure output and none of the earlier worker messages; the rest of FR71's ladder is unchanged.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsThinkingOff.test.ts (MARK-ONE kept at attempt 2; attempt 3 starts system+user only with failure output, no MARK-ONE/MARK-TWO, file reset) and updated jobsLadder.test.ts (M51r-T1), .harness/evidence/M51r-T1-verifier.log"
+          ]
         },
         {
           "id": "M51r-AC3",
@@ -24421,8 +24425,17 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "ladder and request changes in server/src/jobs/jobs.ts with HTTP-level fake-Ollama tests; existing tests encoding the superseded thinking rung are updated"
           },
-          "attempts": [],
-          "status": "IN_PROGRESS",
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "evidence": ".harness/evidence/M51r-T1-verifier.log",
+              "note": "verifier PASS: focused 5 files 33 pass/0 fail, 342 expects, tsc --noEmit 0; every job chat call sets think:false (jobs.ts plan, split, task_question, worker, step_definition_review, scenario_review, proposal, questions; stepDefinitions.ts step_definitions); rung 2 resetJobWorktree before attempt 3, rung 1 no reset; jobsLadder/jobsPlan edits only superseded think:true / task_retry_thinking / 'thinking' wording; worker's background full-suite run never started (no `timeout` command), its empty log discarded"
+            }
+          ],
+          "status": "ACCEPTED",
           "commit": null
         },
         {
@@ -24451,8 +24464,23 @@
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
-      "follow_ups": [],
+      "validation": [
+        {
+          "command": "cd server && bun test && bun run typecheck",
+          "result": "PENDING_REVIEWER_RERUN",
+          "artifacts": [
+            ".harness/evidence/M51r-T1-verifier.log",
+            ".harness/evidence/M51r-T2-verifier.log"
+          ]
+        }
+      ],
+      "follow_ups": [
+        "Full server suite not run during implementation (worker's background run failed: no `timeout` command on macOS); the reviewer's `cd server && bun test && bun run typecheck` is the first full run on the final tree.",
+        "Rung-2 reset uses resetJobWorktree (git reset --hard HEAD; git clean -fd); jobsThinkingOff.test.ts asserts the tracked-edit reset only, not removal of an untracked file.",
+        "Event kind renamed task_retry_thinking -> task_retry_fresh; older stored job records keep the old kind (nothing in server/src or mobile/src renders it specially).",
+        "JOB_MODEL default in server/src/jobs/jobModel.ts is still qwen3.6:35b-a3b; FR81's model is reached through the job-model file (M51s, with the owner's OK). Changing the code default was left out of this milestone deliberately.",
+        "M51r-AC3 test (jobsCoderModel.test.ts) uses an inline scripted fake copied from jobsJobModel.test.ts and a test-written job-model file parsed by readJobModelConfig; covers stuck and stopped exits, not ready-for-sign-off."
+      ],
       "complexity_signals": [],
       "ordering_decision": "Ordering: inserted before M51's sixth run by the owner's decision of 2026-10-13 after run 5 (\"Review the checks, tidy them and switch to the coder model, after run 5\", Decisions in .harness/requirements.md; FR78-FR81, AC51, AC52). Not a split of M51. Order is the order a job meets them: M51n labels (FR80) -> M51o lint/typecheck and the shared 4-attempt budget (FR79) -> M51p scenario review (FR78 A) -> M51q step-definition review (FR78 B) -> M51r coder model, thinking off (FR81) -> M51s live proof of AC51 on the Mac -> M51 resumes for run 6 (AC52). Nothing on the Mac (job-model file, server restart, live model time) changes without a fresh owner OK.",
       "plan": null,

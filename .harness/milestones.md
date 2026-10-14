@@ -1187,7 +1187,7 @@ cef5eae8e8f4c8c073f394af439f133eb61c31ec on m51q-step-definition-review
 
 ## M51r — Jobs run on the coder model with thinking off, and a task's second retry is a fresh conversation
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -1214,10 +1214,12 @@ eab5dea2c02df0f0a551728c5054dc34a1dd170e on m51r-coder-model-thinking-off
 
 ### Evidence
 
-- M51r-T1 (Mid, ORDINARY_IMPLEMENTATION): in flight. Packet .harness/tasks/M51r-T1.md
+- M51r-T1 — AC1 thinking off, AC2 rung 2 fresh from last commit     Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS (verifier: 5 files 33 pass/0 fail, tsc clean; tests not weakened; .harness/evidence/M51r-T1-verifier.log)
 - M51r-T2 — AC3 coder model load test     Cheap (BOUNDED_LOW_RISK), attempt 1, PASS (verifier: 3 pass/0 fail, tsc clean; .harness/evidence/M51r-T2-verifier.log)
 
 ### Validation
+
+- `cd server && bun test && bun run typecheck` — PENDING_REVIEWER_RERUN (focused evidence: .harness/evidence/M51r-T1-verifier.log, .harness/evidence/M51r-T2-verifier.log)
 
 ### Review
 
@@ -1230,6 +1232,11 @@ eab5dea2c02df0f0a551728c5054dc34a1dd170e on m51r-coder-model-thinking-off
 - Ordering: inserted before M51's sixth run by the owner's decision of 2026-10-13 after run 5 ("Review the checks, tidy them and switch to the coder model, after run 5", Decisions in .harness/requirements.md; FR78-FR81, AC51, AC52). Not a split of M51. Order is the order a job meets them: M51n labels (FR80) -> M51o lint/typecheck and the shared 4-attempt budget (FR79) -> M51p scenario review (FR78 A) -> M51q step-definition review (FR78 B) -> M51r coder model, thinking off (FR81) -> M51s live proof of AC51 on the Mac -> M51 resumes for run 6 (AC52). Nothing on the Mac (job-model file, server restart, live model time) changes without a fresh owner OK.
 - Planning note: Shape/size check 2026-10-13 (planning after run 5): 4 criteria; real entry point the server API with the scripted fake Ollama.
 - Planning note: Pick-up check 2026-10-14: 4 criteria (run it); shape OK (AC1-AC3 through the server API with the scripted fake Ollama); complexity signals: none named. Not split. Archived M51p (1610 -> 1561 lines).
+- Full server suite not run during implementation (worker's background run failed: no `timeout` command on macOS); the reviewer's `cd server && bun test && bun run typecheck` is the first full run on the final tree.
+- Rung-2 reset uses resetJobWorktree (git reset --hard HEAD; git clean -fd); jobsThinkingOff.test.ts asserts the tracked-edit reset only, not removal of an untracked file.
+- Event kind renamed task_retry_thinking -> task_retry_fresh; older stored job records keep the old kind (nothing in server/src or mobile/src renders it specially).
+- JOB_MODEL default in server/src/jobs/jobModel.ts is still qwen3.6:35b-a3b; FR81's model is reached through the job-model file (M51s, with the owner's OK). Changing the code default was left out of this milestone deliberately.
+- M51r-AC3 test (jobsCoderModel.test.ts) uses an inline scripted fake copied from jobsJobModel.test.ts and a test-written job-model file parsed by readJobModelConfig; covers stuck and stopped exits, not ready-for-sign-off.
 
 ## M51s — The check reviews and the lint step catch run 5's bad checks live on the Mac with the coder model
 
