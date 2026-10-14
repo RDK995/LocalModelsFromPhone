@@ -1176,7 +1176,7 @@ C16 (jobs and projects, D-M36-1); C1 app job screens
 
 ## M51q — Step definitions get a fresh-context review before the red gate
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -1203,7 +1203,15 @@ cef5eae8e8f4c8c073f394af439f133eb61c31ec on m51q-step-definition-review
 
 ### Evidence
 
+- M51q-T1 (Mid/sonnet, attempt 3, PASS; commit d4b5ff2): verifier focused 52/0 + typecheck 0 (.harness/evidence/M51q-T1-verifier2.log). 41 existing test files differ from HEAD only by the `stepDefinitionReview: false` token; server/src/index.ts and server/scripts/m51-live-jobs.ts unchanged.
+- M51q-AC1: jobsStepDefinitionReview.test.ts "M51q-AC1: after lint and typecheck ... a pass reaches the red gate" (review = system+user; request, Q&A, .feature, step file, imported-helper-only line present; writer prompt absent) and "M51q-AC1: no review call is made for an attempt that fails typecheck"; import collector unit tests server/src/jobs/stepReview.test.ts.
+- M51q-AC2: "...a fail verdict goes back to the writer with its reasons..." and "M51q-AC2: a fail on all 4 attempts makes the job stuck..." (4 writer calls; stuck reason names the step-definition review; reason in stuck.output).
+- M51q-AC3: "...empty verdict, then invalid JSON, then a pass..." (model_calls carry FR41 fields; 3 FR41 sink lines) and "M51q-AC3: three invalid verdicts count as a failed review...".
+- M51q-AC4: worker full run 1145/0 exit 0 (.harness/evidence/M51q-T1-worker-full.log, claim); verifier typecheck 0; independent full run .harness/evidence/M51q-T1-verifier-full.log still running at REVIEW.
+
 ### Validation
+
+`cd server && bun test && bun run typecheck` - reviewer reruns once. Artifacts: .harness/evidence/M51q-T1-verifier2.log, M51q-T1-worker-full.log, M51q-T1-verifier-full.log.
 
 ### Review
 
@@ -1218,6 +1226,9 @@ cef5eae8e8f4c8c073f394af439f133eb61c31ec on m51q-step-definition-review
 - Planning note: Pick-up check 2026-10-14: 4 criteria (run it); shape OK (AC1-AC3 through the server API with the scripted fake Ollama); complexity signals: none named (server/src/jobs only, 1 subsystem; ~3-4 production files; 1 worker task; no live proof, no lifecycle ownership change). Not split.
 - Handoff 2026-10-14 (orchestrator CONTINUE): M51q-T1 (packet .harness/tasks/M51q-T1.md, Mid/sonnet attempt 3) was dispatched and was still running its full `bun test` when this phase handed off; its changes are uncommitted in the working tree and NOT yet verified. Next phase: check whether the worker finished (.harness/evidence/M51q-T1-worker.log, M51q-T1-worker-full.log), then run the verifier on the tree against the packet before accepting or retrying. No task accepted yet.
 - Handoff 2026-10-14 (continuation 1, CONTINUE): the T1 worker (Mid/sonnet, attempt 3) returned PASS (claim only): focused 52/0, typecheck 0, full bun test 1145/0 exit 0 (.harness/evidence/M51q-T1-worker-full.log). Its declared issues, judged by the coordinator: (1) jobStore.ts StuckView.failing_check gained "step_definition_review" beyond the packet's FR41-only limit; a one-line type change required by the new stuck path (jobs.ts:1154) - acceptable scope note; (2) no code outside server/ reads failing_check (grep), so no web change needed; (3) `stepDefinitionReview: false` was added by blanket edit to every test passing `scenarioReview: false`, including some that never reach that stage - harmless if no assertion changed; (4) the review passes the job's stop signal, unlike the scenario review - acceptable. A verifier was dispatched on the uncommitted tree (full run writing .harness/evidence/M51q-T1-verifier-full.log) and had NOT reported when this phase handed off. Next phase: if that log ends with `exit 0` and no other bun test runs, re-dispatch a verifier (or read its report if delivered) to judge scope/assertions/AC tests, then commit T1 by path and set REVIEW. T1 still NOT accepted.
+- Continuation 2 (2026-10-14): T1 verified (.harness/evidence/M51q-T1-verifier2.log), accepted and committed d4b5ff2; status REVIEW.
+- Scope note (T1): jobStore.ts StuckView.failing_check gained "step_definition_review" beyond the packet's FR41-only allowance for that file; one-line type widening required by the new stuck path. Accepted.
+- Observation (T1): `stepDefinitionReview: false` was added to every test passing `scenarioReview: false`, including some that never reach the step-definition stage; token-only, harmless.
 
 ## M51r — Jobs run on the coder model with thinking off, and a task's second retry is a fresh conversation
 
