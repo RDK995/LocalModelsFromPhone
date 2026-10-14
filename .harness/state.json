@@ -24378,7 +24378,7 @@
       ],
       "traces": "AC52",
       "status": "REVIEW",
-      "review_cycles": 0,
+      "review_cycles": 1,
       "review_override": null,
       "baseline": "eab5dea2c02df0f0a551728c5054dc34a1dd170e on m51r-coder-model-thinking-off",
       "as_built": null,
@@ -24476,13 +24476,13 @@
               "attempt": 1,
               "tier": "Cheap",
               "model": "haiku",
-              "result": "CONTINUE",
-              "evidence": ".harness/evidence/M51r-C1-focused.log",
-              "note": "worker CONTINUE (not a ladder rung): test rewritten, focused file 5 pass/0 fail; full suite still running in background (log .harness/evidence/M51r-C1-full.log, no EXIT line yet, 0 (fail) lines at handoff); handoff .harness/tasks/M51r-C1.md.handoff.md; NOT yet verified, NOT committed; continuation 1: verifier (.harness/evidence/M51r-C1-verifier.log) focused jobsCutOff.test.ts 5 pass/0 fail exit 0, tsc --noEmit exit 0, only allowed file changed, tests not weakened (explicit think===false, workers.length>0, JOB_NUM_PREDICT=4096); grep of server/src for 8192/thinking-on/task_retry_thinking/think).toBe(true) outside excluded files: no hits. Full suite (pid 94329) still running at 13 min with 0 (fail) lines and no EXIT= line; acceptance waits on that log"
+              "result": "PASS",
+              "evidence": ".harness/evidence/M51r-C1-verifier.log, .harness/evidence/M51r-C1-full.log",
+              "note": "worker CONTINUE (not a ladder rung): test rewritten, focused file 5 pass/0 fail; full suite still running in background (log .harness/evidence/M51r-C1-full.log, no EXIT line yet, 0 (fail) lines at handoff); handoff .harness/tasks/M51r-C1.md.handoff.md; NOT yet verified, NOT committed; continuation 1: verifier (.harness/evidence/M51r-C1-verifier.log) focused jobsCutOff.test.ts 5 pass/0 fail exit 0, tsc --noEmit exit 0, only allowed file changed, tests not weakened (explicit think===false, workers.length>0, JOB_NUM_PREDICT=4096); grep of server/src for 8192/thinking-on/task_retry_thinking/think).toBe(true) outside excluded files: no hits. Full suite (pid 94329) still running at 13 min with 0 (fail) lines and no EXIT= line; acceptance waits on that log; continuation 2: full suite log .harness/evidence/M51r-C1-full.log read: 1150 pass / 0 fail across 106 files, tsc --noEmit, EXIT=0, no (fail) lines (deepResearchUnreadable AC1 passed in this run); accepted and committed 7ebd9d4"
             }
           ],
-          "status": "IN_PROGRESS",
-          "commit": null
+          "status": "ACCEPTED",
+          "commit": "7ebd9d4"
         }
       ],
       "reviews": [
@@ -24508,16 +24508,22 @@
             "OPTIONAL": 0
           },
           "pre_correction": "7dbd32b60d0b2aaf5f2cbb7f2621531c15186326",
-          "note": "Highest routed task tier in the implementation diff was Mid. Review log partial (full suite stopped unfinished): (fail) in jobsCutOff.test.ts M51h-AC1 (F1) and deepResearchUnreadable.test.ts AC1 (no finding; 5/5 alone passes at 7dbd32b, timing dependent)."
+          "note": "Highest routed task tier in the implementation diff was Mid. Review log partial (full suite stopped unfinished): (fail) in jobsCutOff.test.ts M51h-AC1 (F1) and deepResearchUnreadable.test.ts AC1 (no finding; 5/5 alone passes at 7dbd32b, timing dependent).",
+          "correction_files": [
+            "server/src/http/jobsCutOff.test.ts"
+          ],
+          "correction_range": "7dbd32b60d0b2aaf5f2cbb7f2621531c15186326..7ebd9d4",
+          "correction_note": "git diff --name-only 7dbd32b HEAD: server/src/http/jobsCutOff.test.ts plus .harness/ records only (evidence logs, review report, tasks, state, milestones). No correction touched a file the finding did not name."
         }
       ],
       "findings": [
         {
           "id": "M51r-cycle1-F1",
           "severity": "BLOCKER",
-          "status": "OPEN",
+          "status": "RESOLVED",
           "correction_task": "M51r-C1",
-          "report": ".harness/reviews/M51r-cycle1.md"
+          "report": ".harness/reviews/M51r-cycle1.md",
+          "resolved_by": "7ebd9d4"
         }
       ],
       "validation": [
@@ -24526,12 +24532,14 @@
           "result": "PENDING_REVIEWER_RERUN",
           "artifacts": [
             ".harness/evidence/M51r-T1-verifier.log",
-            ".harness/evidence/M51r-T2-verifier.log"
-          ]
+            ".harness/evidence/M51r-T2-verifier.log",
+            ".harness/evidence/M51r-C1-full.log"
+          ],
+          "note": "Full `cd server && bun test && bun run typecheck` on the C1 tree (uncommitted at run time, identical to 7ebd9d4): 1150 pass / 0 fail, tsc exit 0, EXIT=0. Reviewer still reruns."
         }
       ],
       "follow_ups": [
-        "Full server suite not run during implementation (worker's background run failed: no `timeout` command on macOS); the reviewer's `cd server && bun test && bun run typecheck` is the first full run on the final tree.",
+        "Full server suite: first complete run is .harness/evidence/M51r-C1-full.log on the C1 tree (1150 pass / 0 fail, EXIT=0, 831 s); the worker's earlier background run failed (no `timeout` command on macOS).",
         "Rung-2 reset uses resetJobWorktree (git reset --hard HEAD; git clean -fd); jobsThinkingOff.test.ts asserts the tracked-edit reset only, not removal of an untracked file.",
         "Event kind renamed task_retry_thinking -> task_retry_fresh; older stored job records keep the old kind (nothing in server/src or mobile/src renders it specially).",
         "JOB_MODEL default in server/src/jobs/jobModel.ts is still qwen3.6:35b-a3b; FR81's model is reached through the job-model file (M51s, with the owner's OK). Changing the code default was left out of this milestone deliberately.",

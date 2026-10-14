@@ -1216,10 +1216,12 @@ eab5dea2c02df0f0a551728c5054dc34a1dd170e on m51r-coder-model-thinking-off
 
 - M51r-T1 — AC1 thinking off, AC2 rung 2 fresh from last commit     Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS (verifier: 5 files 33 pass/0 fail, tsc clean; tests not weakened; .harness/evidence/M51r-T1-verifier.log)
 - M51r-T2 — AC3 coder model load test     Cheap (BOUNDED_LOW_RISK), attempt 1, PASS (verifier: 3 pass/0 fail, tsc clean; .harness/evidence/M51r-T2-verifier.log)
+- M51r-C1 — cycle-1 F1, M51h-AC1 test amended by FR81     Cheap (BOUNDED_LOW_RISK), attempt 1 (one CONTINUE handoff), PASS (verifier: focused 5 pass/0 fail, tsc clean, scope and tests-not-weakened confirmed, .harness/evidence/M51r-C1-verifier.log; full suite 1150 pass/0 fail EXIT=0, .harness/evidence/M51r-C1-full.log); commit 7ebd9d4
 
 ### Validation
 
 - `cd server && bun test && bun run typecheck` — PENDING_REVIEWER_RERUN (focused evidence: .harness/evidence/M51r-T1-verifier.log, .harness/evidence/M51r-T2-verifier.log)
+- Full `cd server && bun test && bun run typecheck` on the C1 tree (identical to 7ebd9d4): 1150 pass / 0 fail across 106 files, tsc exit 0, EXIT=0 — .harness/evidence/M51r-C1-full.log. Reviewer still reruns.
 
 ### Review
 
@@ -1228,10 +1230,12 @@ eab5dea2c02df0f0a551728c5054dc34a1dd170e on m51r-coder-model-thinking-off
   Fix cycle 1 status (unfinished; CONTINUE, Review Cycles not incremented): F1 -> M51r-C1, Cheap (BOUNDED_LOW_RISK), attempt 1 worker CONTINUE: server/src/http/jobsCutOff.test.ts rewritten (uncommitted, unverified), focused file 5 pass/0 fail (.harness/evidence/M51r-C1-focused.log); full `bun test && bun run typecheck` still running at handoff, log .harness/evidence/M51r-C1-full.log (EXIT= line appended on completion). Remaining: read that log (or rerun), dispatch harness:verifier on .harness/tasks/M51r-C1.md, commit, record correction files.
   Continuation 1: cycle-1 review entry written to state.json (reviewer Mid/sonnet, ORDINARY_IMPLEMENTATION, eab5dea..7dbd32b, pre_correction 7dbd32b). Verifier on C1: focused 5 pass/0 fail exit 0, typecheck exit 0, scope and tests-not-weakened confirmed (.harness/evidence/M51r-C1-verifier.log); no stale thinking-on hits left in server/src. Still uncommitted: C1 is accepted only once .harness/evidence/M51r-C1-full.log ends EXIT=0 with no (fail) lines (run still going at handoff, 0 fails so far). Next: read that log's EXIT= line; if 0, commit server/src/http/jobsCutOff.test.ts + .harness, record correction files (git diff --name-only 7dbd32b HEAD), set Review Cycles 1, return REVIEW; if a failure is only deepResearchUnreadable AC1, rerun that file alone and judge.
   deepResearchUnreadable.test.ts AC1 (the second "(fail)" in the review log, named by no finding): navigator ran it alone 5 times at 7dbd32b, 5/5 pass (6 pass/0 fail each). It expects pages read in order but delays good.example/two by 60 ms, so it looks timing dependent under full-suite load; M51r reaches it only transitively (server.ts -> jobRoutes.ts -> jobs/jobs.ts).
+  Continuation 2: full-suite log read: 1150 pass / 0 fail, `$ tsc --noEmit`, EXIT=0, no (fail) lines (deepResearchUnreadable AC1 passed in it). C1 accepted, committed 7ebd9d4. F1 RESOLVED. Cycle 1 complete; returned REVIEW.
+  Corrected files (`git diff --name-only 7dbd32b HEAD`): server/src/http/jobsCutOff.test.ts; plus .harness/ records only (.harness/evidence/M51r-C1-focused.log, M51r-C1-full.log, M51r-C1-verifier.log, M51r-review.log, .harness/milestones.md, .harness/reviews/M51r-cycle1.md, .harness/state.json, .harness/tasks/M51r-C1.md, .harness/tasks/M51r-C1.md.handoff.md). No correction touched a non-.harness file the finding did not name.
 
 ### Review Cycles
 
-0
+1
 
 ### Follow-ups
 
