@@ -24248,42 +24248,49 @@
       "architecture": "C16 (jobs and projects, D-M36-1)",
       "requirements": [],
       "traces": "FR78(B), AC51, AC52",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "cef5eae8e8f4c8c073f394af439f133eb61c31ec on m51q-step-definition-review",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M51q.md",
+        "result": "RECORDED - 48/48 files attributed; components C16 (C4 context); 3 edges; 2 claim mismatches (C16 absent from Components table, only in D-M36-1; job routes in jobRoutes.ts not the predicted projectRoutes.ts)"
+      },
       "criteria": [
         {
           "id": "M51q-AC1",
           "text": "Through the server API with a scripted fake Ollama, after lint and typecheck pass the step definitions are reviewed by a separate model call whose messages contain the request, questions and answers, `.feature` file, new step definitions and the project files they import, and none of the writer's conversation; a *pass* goes on to the red gate.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "server/src/http/jobsStepDefinitionReview.test.ts 'M51q-AC1: after lint and typecheck ... a pass reaches the red gate' (review messages system+user only; request, Q&A, .feature, step-file line and imported-helper-only line present; writer system prompt absent; red_gate attempt 1 passed) and 'M51q-AC1: no review call is made for an attempt that fails typecheck'; import collector unit tests server/src/jobs/stepReview.test.ts - verifier focused 52/0 + typecheck 0 (.harness/evidence/M51q-T1-verifier2.log)"
+            "server/src/http/jobsStepDefinitionReview.test.ts 'M51q-AC1: after lint and typecheck ... a pass reaches the red gate' (review messages system+user only; request, Q&A, .feature, step-file line and imported-helper-only line present; writer system prompt absent; red_gate attempt 1 passed) and 'M51q-AC1: no review call is made for an attempt that fails typecheck'; import collector unit tests server/src/jobs/stepReview.test.ts - verifier focused 52/0 + typecheck 0 (.harness/evidence/M51q-T1-verifier2.log)",
+            "server/src/http/jobsStepDefinitionReview.test.ts M51q-AC1 tests (fresh review messages, pass reaches red gate; no review when typecheck fails); server/src/jobs/stepReview.test.ts (cycle-1 reviewer row PASS)"
           ]
         },
         {
           "id": "M51q-AC2",
           "text": "Through the server API with a scripted fake Ollama, a *fail* verdict (e.g. a `Then` that does not assert the stated result) goes back to the writer with the reasons and uses one of the 4 shared attempts; the job ends *stuck* with the reason when the budget is spent.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "jobsStepDefinitionReview.test.ts 'M51q-AC2: ...a fail verdict goes back to the writer with its reasons...' (reason in next writer request; red gate only on attempt 2) and 'M51q-AC2: a fail on all 4 attempts makes the job stuck...' (4 writer calls; stuck.reason names the step-definition review; failing_check step_definition_review; reason in stuck.output) - .harness/evidence/M51q-T1-verifier2.log"
+            "jobsStepDefinitionReview.test.ts 'M51q-AC2: ...a fail verdict goes back to the writer with its reasons...' (reason in next writer request; red gate only on attempt 2) and 'M51q-AC2: a fail on all 4 attempts makes the job stuck...' (4 writer calls; stuck.reason names the step-definition review; failing_check step_definition_review; reason in stuck.output) - .harness/evidence/M51q-T1-verifier2.log",
+            "server/src/http/jobsStepDefinitionReview.test.ts M51q-AC2 tests (fail goes back to writer then pass; fail on all 4 attempts ends stuck naming the step-definition review) (cycle-1 reviewer row PASS)"
           ]
         },
         {
           "id": "M51q-AC3",
           "text": "Through the server API with a scripted fake Ollama, an invalid or empty verdict is asked again up to twice and then counts as a failed review; each review call is in the job record with FR41's fields.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "jobsStepDefinitionReview.test.ts 'M51q-AC3: an empty verdict, then invalid JSON, then a pass: three review calls...' (outcomes invalid,invalid,ok; each model_calls entry carries think, attempt, load_duration, prompt_eval_count, prompt_eval_duration, eval_count, eval_duration, thinking_chars; 3 FR41 sink lines) and 'M51q-AC3: three invalid verdicts count as a failed review...' - .harness/evidence/M51q-T1-verifier2.log"
+            "jobsStepDefinitionReview.test.ts 'M51q-AC3: an empty verdict, then invalid JSON, then a pass: three review calls...' (outcomes invalid,invalid,ok; each model_calls entry carries think, attempt, load_duration, prompt_eval_count, prompt_eval_duration, eval_count, eval_duration, thinking_chars; 3 FR41 sink lines) and 'M51q-AC3: three invalid verdicts count as a failed review...' - .harness/evidence/M51q-T1-verifier2.log",
+            "server/src/http/jobsStepDefinitionReview.test.ts M51q-AC3 tests (empty, invalid then pass with FR41 fields in model_calls and log; three invalid verdicts count as a failed review) (cycle-1 reviewer row PASS)"
           ]
         },
         {
           "id": "M51q-AC4",
           "text": "`cd server && bun test && bun run typecheck` exits 0.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "Worker full server bun test 1145/0 exit 0 (.harness/evidence/M51q-T1-worker-full.log, claim); verifier typecheck exit 0 (.harness/evidence/M51q-T1-verifier2.log); independent full run .harness/evidence/M51q-T1-verifier-full.log was still running at REVIEW - reviewer reruns `cd server && bun test && bun run typecheck`"
+            "Worker full server bun test 1145/0 exit 0 (.harness/evidence/M51q-T1-worker-full.log, claim); verifier typecheck exit 0 (.harness/evidence/M51q-T1-verifier2.log); independent full run .harness/evidence/M51q-T1-verifier-full.log was still running at REVIEW - reviewer reruns `cd server && bun test && bun run typecheck`",
+            ".harness/evidence/M51q-review.log: cd server && bun test (1145 pass, 0 fail, 104 files) && bun run typecheck (tsc --noEmit, exit 0) on HEAD a6f51ad (cycle-1 reviewer row PASS)"
           ]
         }
       ],
@@ -24312,7 +24319,31 @@
           "commit": "d4b5ff2"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "ORDINARY_IMPLEMENTATION",
+          "diff_range": "cef5eae8e8f4c8c073f394af439f133eb61c31ec..a6f51ad",
+          "scope": "whole milestone (cycle 1); every criterion graded",
+          "artifact": null,
+          "review_log": ".harness/evidence/M51q-review.log",
+          "per_criterion": {
+            "M51q-AC1": "PASS",
+            "M51q-AC2": "PASS",
+            "M51q-AC3": "PASS",
+            "M51q-AC4": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 0
+          },
+          "note": "First reviewer attempt returned INCOMPLETE (could not wait for the ~14-min full suite; not counted as a cycle); it started the full run writing .harness/evidence/M51q-review.log. Retry 1 graded every criterion PASS, relying on that finished log for AC4."
+        }
+      ],
       "findings": [],
       "validation": [
         {

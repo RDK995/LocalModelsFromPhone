@@ -1176,7 +1176,7 @@ C16 (jobs and projects, D-M36-1); C1 app job screens
 
 ## M51q — Step definitions get a fresh-context review before the red gate
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1190,12 +1190,14 @@ C16 (jobs and projects, D-M36-1)
 
 ### As-Built
 
+.harness/as-built/M51q.md - RECORDED - 48/48 files attributed; components C16 (C4 context); 3 edges; 2 claim mismatches (C16 absent from Components table, only in D-M36-1; job routes in jobRoutes.ts not the predicted projectRoutes.ts)
+
 ### Acceptance Criteria
 
-- [ ] **M51q-AC1**: Through the server API with a scripted fake Ollama, after lint and typecheck pass the step definitions are reviewed by a separate model call whose messages contain the request, questions and answers, `.feature` file, new step definitions and the project files they import, and none of the writer's conversation; a *pass* goes on to the red gate.
-- [ ] **M51q-AC2**: Through the server API with a scripted fake Ollama, a *fail* verdict (e.g. a `Then` that does not assert the stated result) goes back to the writer with the reasons and uses one of the 4 shared attempts; the job ends *stuck* with the reason when the budget is spent.
-- [ ] **M51q-AC3**: Through the server API with a scripted fake Ollama, an invalid or empty verdict is asked again up to twice and then counts as a failed review; each review call is in the job record with FR41's fields.
-- [ ] **M51q-AC4**: `cd server && bun test && bun run typecheck` exits 0.
+- [x] **M51q-AC1**: Through the server API with a scripted fake Ollama, after lint and typecheck pass the step definitions are reviewed by a separate model call whose messages contain the request, questions and answers, `.feature` file, new step definitions and the project files they import, and none of the writer's conversation; a *pass* goes on to the red gate.
+- [x] **M51q-AC2**: Through the server API with a scripted fake Ollama, a *fail* verdict (e.g. a `Then` that does not assert the stated result) goes back to the writer with the reasons and uses one of the 4 shared attempts; the job ends *stuck* with the reason when the budget is spent.
+- [x] **M51q-AC3**: Through the server API with a scripted fake Ollama, an invalid or empty verdict is asked again up to twice and then counts as a failed review; each review call is in the job record with FR41's fields.
+- [x] **M51q-AC4**: `cd server && bun test && bun run typecheck` exits 0.
 
 ### Baseline
 
@@ -1214,6 +1216,8 @@ cef5eae8e8f4c8c073f394af439f133eb61c31ec on m51q-step-definition-review
 `cd server && bun test && bun run typecheck` - reviewer reruns once. Artifacts: .harness/evidence/M51q-T1-verifier2.log, M51q-T1-worker-full.log, M51q-T1-verifier-full.log.
 
 ### Review
+
+- Cycle 1: PASS (tier Mid, model sonnet; T1 was Mid-routed). Scope: whole milestone, diff cef5eae8e8f4c8c073f394af439f133eb61c31ec..a6f51ad, every criterion graded: M51q-AC1 PASS, M51q-AC2 PASS, M51q-AC3 PASS, M51q-AC4 PASS. Findings 0/0/0. First reviewer attempt returned INCOMPLETE (could not wait for the ~14-min full suite; not a cycle) after starting `cd server && bun test && bun run typecheck` on a6f51ad, which finished 1145/0 with typecheck exit 0 in .harness/evidence/M51q-review.log; retry 1 relied on that log for AC4. .harness/evidence/M51q-T1-verifier-full.log named under Validation was an unfinished run, removed; not evidence.
 
 ### Review Cycles
 
