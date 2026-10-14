@@ -23997,9 +23997,17 @@
               "result": "INTERRUPTED",
               "evidence": null,
               "note": "Attempt 3 dispatched; orchestrator handed off while the worker was still running its full suite. Not verified, not committed. Its uncommitted changes may be in the tree; a continuation must verify them against the packet (verifier) before accepting, or treat the attempt as INTERRUPTED and re-dispatch from the committed state."
+            },
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS_CLAIMED_VERIFYING",
+              "evidence": ".harness/evidence/M51o-T2-verifier.log",
+              "note": "Continuation-1 worker returned PASS (log .harness/evidence/M51o-T2-worker.log; it did not re-run the full suite after final edits). Continuation 2 verifier: focused (jobsStepFileChecks + jobsRedGate) 20 pass/0 fail exit 0; typecheck exit 0; tests weakened NO; AC1-AC3 tests present and match packet; AC1 asserts recorded sha256 == sha of fixed file on disk. Full bun test still running at handoff (pid 52470, log .harness/evidence/M51o-T2-verifier-full.log, started ~07:55). Orchestrator scope judgment: jobsStuckReason (3->4 replies, reason prefix) and jobsJobModel (jobChats 3->4: after approval only step-definition calls happen, so this is the cap) are cap/reason assertions, allowed; jobsPackages and jobsPlanAllowList changed only the Python step-file fixture header to drop unused imports that FR79 lint now rejects, no assertion changed -- accepted as requirement-consequent fixture updates of the kind the amended packet allows for jobsRedGate/jobsRedGatePython. Not yet committed."
             }
           ],
-          "status": "IN_PROGRESS",
+          "status": "VERIFYING",
           "commit": null
         }
       ],
