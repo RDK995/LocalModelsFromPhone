@@ -250,7 +250,7 @@ describe("a job loads its model through the model manager (FR73, FR3, FR6, M46-A
     expect(after.slice(0, 3)).toEqual([{ op: "unload", name: OTHER }, loadOfJobModel, { op: "job_chat", model: JOB_MODEL }]);
     // One load for the whole run: the later model calls find the job model already resident.
     expect(after.filter((c) => c.op === "load" || c.op === "unload").length).toBe(2);
-    expect(jobChats(after).length).toBe(3);
+    expect(jobChats(after).length).toBe(4);
     expect(resident).toEqual([JOB_MODEL]);
   }, 120000);
 
@@ -261,7 +261,7 @@ describe("a job loads its model through the model manager (FR73, FR3, FR6, M46-A
     await notRunning(id);
     const after = since(mark);
     expect(after.filter((c) => c.op === "load" || c.op === "unload")).toEqual([]);
-    expect(jobChats(after).length).toBe(3);
+    expect(jobChats(after).length).toBe(4);
   }, 120000);
 
   it("(b) approving while a reply is being written needs confirm; with it the reply stops and the job loads its model and runs", async () => {

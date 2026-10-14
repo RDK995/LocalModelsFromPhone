@@ -71,13 +71,9 @@ const soundOn = proposal({ new_step: "the sound system is on" }, library("I gree
 });
 const saySomething = proposal(name("Bob"), { new_step: "I say something" }, { new_step: "I should hear a response" });
 
-const HEADER = `from typing import Any
-
-from behave import given, then, when  # pyright: ignore[reportUnknownVariableType, reportUnusedImport]
-
-from kit.greet import greet  # pyright: ignore[reportUnusedImport]
-
-`;
+// M51o: the step files now pass the project's lint and typecheck before the red gate, so each header imports only the behave names its file uses.
+const header = (names: string) =>
+  `from typing import Any\n\nfrom behave import ${names}  # pyright: ignore[reportUnknownVariableType]\n\n\n`;
 const reply = (path: string, content: string) => JSON.stringify({ files: [{ path, content }] });
 const GIVEN_OK = '@given("the sound system is on")\ndef step_sound(context: Any) -> None:\n    context.name = "Alice"\n\n\n';
 const shoutThen = (body: string) =>
@@ -85,36 +81,36 @@ const shoutThen = (body: string) =>
 const SAY_WHEN_OK = '@when("I say something")\ndef step_say(context: Any) -> None:\n    context.greeting = "Hello"\n\n\n';
 const hearThen = (body: string) => `@then("I should hear a response")\ndef step_response(context: Any) -> None:\n${body}\n`;
 
-const good = reply("features/steps/shout_steps.py", HEADER + shoutThen("    assert context.greeting == expected"));
+const good = reply("features/steps/shout_steps.py", header("then") + shoutThen("    assert context.greeting == expected"));
 const leavesUndefined = reply(
   "features/steps/other_steps.py",
-  `${HEADER}@then("something unrelated")\ndef step_other(context: Any) -> None:\n    assert True\n`
+  `${header("then")}@then("something unrelated")\ndef step_other(context: Any) -> None:\n    assert True\n`
 );
 const pending = reply(
   "features/steps/job_steps.py",
-  HEADER + GIVEN_OK + shoutThen("    assert True\n    raise NotImplementedError")
+  header("given, then") + GIVEN_OK + shoutThen("    assert True\n    raise NotImplementedError")
 );
 const throwingGiven = reply(
   "features/steps/job_steps.py",
-  `${HEADER}@given("the sound system is on")\ndef step_sound(context: Any) -> None:\n    raise ValueError("no power")\n\n\n` +
-    shoutThen("    assert False")
+  `${header("given, then")}@given("the sound system is on")\ndef step_sound(context: Any) -> None:\n    raise ValueError("no power")\n\n\n` +
+    shoutThen("    raise AssertionError(\"expected failure\")")
 );
 const wontCompile = reply(
   "features/steps/job_steps.py",
-  `${HEADER}broken: int = "not an int"\n\n\n` + GIVEN_OK + shoutThen("    assert broken == expected")
+  `${header("given, then")}broken: int = "not an int"\n\n\n` + GIVEN_OK + shoutThen("    assert broken == expected")
 );
 const throwingWhen = reply(
   "features/steps/job_steps.py",
-  `${HEADER}@when("I say something")\ndef step_say(context: Any) -> None:\n    raise ValueError("cannot speak")\n\n\n` +
-    hearThen("    assert False")
+  `${header("then, when")}@when("I say something")\ndef step_say(context: Any) -> None:\n    raise ValueError("cannot speak")\n\n\n` +
+    hearThen("    raise AssertionError(\"expected failure\")")
 );
 const thenRaisesTypeError = reply(
   "features/steps/job_steps.py",
-  HEADER + SAY_WHEN_OK + hearThen('    raise TypeError("not an assertion")')
+  header("then, when") + SAY_WHEN_OK + hearThen('    raise TypeError("not an assertion")')
 );
 const thenWithOnlyPrint = reply(
   "features/steps/job_steps.py",
-  HEADER + SAY_WHEN_OK + hearThen("    print(context.greeting)")
+  header("then, when") + SAY_WHEN_OK + hearThen("    print(context.greeting)")
 );
 
 // M51c: the example the step-definition request shows for the Python kit, copied verbatim.
@@ -183,13 +179,18 @@ describe("step definitions and the red gate (Python)", () => {
     expect(existsSync(join(job.worktree.path, "features/steps/other_steps.py"))).toBe(false);
   }, 240000);
 
-  it("M39-AC2: pending, a raising Given and a type error are each rejected; 3 failures make the job stuck", async () => {
-    const { id } = await approved(soundOn, [pending, throwingGiven, wontCompile]);
+  it("M39-AC2: pending, a raising Given and a type error are each rejected; 4 failures in total make the job stuck", async () => {
+    // M51o: the type error is caught by the pyright check before the red gate; the budget is 4 attempts in total.
+    const { id } = await approved(soundOn, [pending, throwingGiven, wontCompile, pending]);
     const job = await waitFor(id, "stuck");
     const events = gateEvents(job);
     expect(events).toMatch(/pending|dry_run/);
     expect(events).toContain("given_when_error");
-    expect(events).toContain("compile_error");
+    const fileChecks = job.events.filter((e: any) => e.kind === "step_file_checks").map((e: any) => e.detail).join("\n");
+    expect(fileChecks).toContain("attempt 3: failed (typecheck)");
+    expect(fileChecks).toContain("is not assignable to declared type");
+    expect(events).not.toContain("attempt 3");
+    expect(job.stuck.reason).toBe("The step definitions failed their checks 4 times; the last failure was the red gate.");
     expect(job.frozen_checks).toBeNull();
     expect(existsSync(job.worktree.path)).toBe(true);
     expect(gitIn(folder, "branch", "--list", `ken-code/${id}`)).toContain(`ken-code/${id}`);
@@ -207,7 +208,7 @@ describe("step definitions and the red gate (Python)", () => {
   }, 240000);
 
   it("M51a-AC3 (M51d-AC1): a reply that defines nothing but kit steps is rejected before the red gate; the explanation goes into the next request", async () => {
-    const redefines = reply("features/steps/again_steps.py", HEADER + '@when("I greet them")\ndef step_again(context: Any) -> None:\n    pass\n');
+    const redefines = reply("features/steps/again_steps.py", header("when") + '@when("I greet them")\ndef step_again(context: Any) -> None:\n    pass\n');
     const { id, from } = await approved(greet, [redefines, good]);
     const job = await waitForFrozen(id);
     const rejected = job.events.filter((e: any) => e.kind === "step_definitions_rejected");
@@ -229,7 +230,7 @@ describe("step definitions and the red gate (Python)", () => {
   it("M51d-AC1: a redefinition of a kit step is removed from a reply that also defines a new step; the red gate passes on attempt 1", async () => {
     const mixed = reply(
       "features/steps/again_steps.py",
-      HEADER + '@when("I greet them")\ndef step_again(context: Any) -> None:\n    pass\n\n\n' + shoutThen("    assert context.greeting == expected")
+      header("then, when") + '@when("I greet them")\ndef step_again(context: Any) -> None:\n    pass\n\n\n' + shoutThen("    assert context.greeting == expected")
     );
     const { id } = await approved(greet, [mixed]);
     const job = await waitForFrozen(id);
@@ -249,7 +250,7 @@ describe("step definitions and the red gate (Python)", () => {
   }, 240000);
 
   it("M51k-AC1: an unused import in a step reply is removed before the typecheck; the red gate passes on attempt 1 and an event names the import", async () => {
-    const withUnused = reply("features/steps/shout_steps.py", "import importlib\n" + HEADER + shoutThen("    assert context.greeting == expected"));
+    const withUnused = reply("features/steps/shout_steps.py", "import importlib\n" + header("then") + shoutThen("    assert context.greeting == expected"));
     const { id } = await approved(greet, [withUnused]);
     const job = await waitForFrozen(id);
     expect(job.events.filter((e: any) => e.kind === "step_definitions_rejected").length).toBe(0);
@@ -261,11 +262,14 @@ describe("step definitions and the red gate (Python)", () => {
   }, 240000);
 
   it("M51k-AC2 (type error): a real type error still fails the red gate as compile_error, with no unused-import event", async () => {
-    const typeError = reply("features/steps/shout_steps.py", HEADER + "n: int = \"x\"\n\n\n" + shoutThen("    assert context.greeting == expected"));
+    const typeError = reply("features/steps/shout_steps.py", header("then") + "n: int = \"x\"\n\n\n" + shoutThen("    assert context.greeting == expected"));
     const { id } = await approved(greet, [typeError, good]);
     const job = await waitForFrozen(id);
-    expect(gateEvents(job)).toContain("compile_error");
-    expect(gateEvents(job)).toContain("attempt 1: failed");
+    // M51o: pyright now runs before the red gate, so the type error is reported as a failed step-file check and the gate does not run for attempt 1.
+    const fileChecks = job.events.filter((e: any) => e.kind === "step_file_checks").map((e: any) => e.detail).join("\n");
+    expect(fileChecks).toContain("attempt 1: failed (typecheck)");
+    expect(gateEvents(job)).not.toContain("attempt 1");
+    expect(gateEvents(job)).toContain("attempt 2: passed");
     expect(job.events.filter((e: any) => e.kind === "step_definitions_unused_imports_removed").length).toBe(0);
   }, 240000);
 
@@ -328,7 +332,7 @@ describe("step definitions and the red gate (Python)", () => {
     expect(job.model_calls.some((c: any) => c.step === "plan")).toBe(true);
   }, 240000);
 
-  it("M51c-AC3: a step file importing kit.farewell before it exists fails the red gate as compile_error; the next request carries the pyright error back", async () => {
+  it("M51c-AC3: a step file importing kit.farewell before it exists fails the typecheck before the red gate (M51o); the next request carries the pyright error back", async () => {
     // The rerun's job 04 shape: a top-level import of a module that does not exist yet.
     const topLevelImport = reply(
       "features/steps/farewell_steps.py",
@@ -338,8 +342,9 @@ describe("step definitions and the red gate (Python)", () => {
     );
     const { id, from } = await approved(farewellProposal, [topLevelImport, reply("features/steps/farewell_steps.py", FAREWELL_STEPS)]);
     const job = await waitForFrozen(id);
-    expect(gateEvents(job)).toContain("compile_error");
-    expect(gateEvents(job)).toContain("attempt 1: failed");
+    const fileChecks = job.events.filter((e: any) => e.kind === "step_file_checks").map((e: any) => e.detail).join("\n");
+    expect(fileChecks).toContain("attempt 1: failed (typecheck)");
+    expect(gateEvents(job)).not.toContain("attempt 1");
     const stepRequests = requests.slice(from).filter((r) => r.format?.properties?.files);
     expect(stepRequests.length).toBe(2);
     // M51f-AC3: a failed red gate sends the earlier reply back as an assistant message, then the failure as a user message
@@ -379,7 +384,7 @@ describe("step definitions and the red gate (Python)", () => {
   const givenDefinition = '@given(\'the greeting is "{expected}"\')\ndef step_given_greeting(context: Any, expected: str) -> None:\n    context.name = expected\n';
 
   it("M51e-AC1: a kit Then phrase used as a Given is marked new in the plain text and listed as [new] Given in the request", async () => {
-    const { id, from } = await approved(thenAsGiven, [reply("features/steps/given_greeting_steps.py", HEADER + givenDefinition)]);
+    const { id, from } = await approved(thenAsGiven, [reply("features/steps/given_greeting_steps.py", header("given") + givenDefinition)]);
     const job = await waitForFrozen(id);
     const plain = job.proposals[0].plain_text;
     expect(plain.text).toContain('Given the greeting is "Alice" (new)');
@@ -393,7 +398,7 @@ describe("step definitions and the red gate (Python)", () => {
   }, 240000);
 
   it("M51e-AC2: a reply defining the phrase under the Given keyword is kept; the dry run finds no undefined step and the job reaches planning", async () => {
-    const { id } = await approved(thenAsGiven, [reply("features/steps/given_greeting_steps.py", HEADER + givenDefinition)]);
+    const { id } = await approved(thenAsGiven, [reply("features/steps/given_greeting_steps.py", header("given") + givenDefinition)]);
     const job = await waitForFrozen(id);
     expect(job.events.filter((e: any) => e.kind === "step_definitions_redefinitions_removed").length).toBe(0);
     expect(job.events.filter((e: any) => e.kind === "step_definitions_rejected").length).toBe(0);
@@ -405,7 +410,7 @@ describe("step definitions and the red gate (Python)", () => {
   it("M51e-AC2: a Then definition of the kit's Then phrase is still removed while the Given definition is kept", async () => {
     const both = reply(
       "features/steps/given_greeting_steps.py",
-      HEADER + givenDefinition + '\n\n@then(\'the greeting is "{expected}"\')\ndef step_again(context: Any, expected: str) -> None:\n    pass\n'
+      header("given, then") + givenDefinition + '\n\n@then(\'the greeting is "{expected}"\')\ndef step_again(context: Any, expected: str) -> None:\n    pass\n'
     );
     const { id } = await approved(thenAsGiven, [both]);
     const job = await waitForFrozen(id);

@@ -203,9 +203,9 @@ describe("a stuck job says why (M51m)", () => {
 
   it("M51m-AC2: the step definitions fail the red gate every time (keeps its richer stuck view)", async () => {
     const id = await proposed();
-    await approve(id, ["{}", "{}", "{}"]);
+    await approve(id, ["{}", "{}", "{}", "{}"]);
     const job = await stuckOf(id);
-    expectReasonMatchesEvent(job, "The step definitions failed the red gate 3 times.");
+    expectReasonMatchesEvent(job, "The step definitions failed their checks 4 times;");
     expect(job.stuck.failing_check).toBe("red_gate");
   }, 240000);
 

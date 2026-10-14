@@ -17,6 +17,7 @@ import { DEFAULT_QUEUE_MODE, JobScheduler, type QueueMode } from "./jobQueue";
 import { TYPESCRIPT_COMMANDS, PYTHON_COMMANDS, TYPESCRIPT_FILE_COMMANDS, PYTHON_FILE_COMMANDS } from "./createProject";
 import type { ProjectCommands } from "./projects";
 import { runRedGate } from "./redGate";
+import { tidyAndCheckStepFiles } from "./stepFileChecks";
 import { formatFailures, hashChecks, readStepLibraryDefinitions, readStepLibraryFiles, removeStepFilesExcept, stepDefinitionsRequest, stepFilesOnDisk, validateStepFiles, type StepFile } from "./stepDefinitions";
 import { runFailFirst } from "./taskFailFirst";
 import { commitPaths, restoreAfterRejection, runGuard, sha256Of, violationText } from "./taskGuards";
@@ -35,8 +36,8 @@ import { proposalSchema, placeholderCount, readStepLibrary, readStepLibraryEntri
 export const MAX_QUESTION_ATTEMPTS = 3;
 export const MAX_PROPOSAL_ATTEMPTS = 3;
 export const MAX_REJECTIONS = 3;
-/** One attempt plus two retries (FR67). */
-export const MAX_STEP_DEFINITION_ATTEMPTS = 3;
+/** 4 attempts in total, shared by lint/typecheck (FR79), the step-definition review (FR78, later) and the red gate (FR67 as amended 2026-10-13). */
+export const MAX_STEP_DEFINITION_ATTEMPTS = 4;
 
 /** One planning attempt plus one re-plan (FR68). */
 export const MAX_PLAN_ATTEMPTS = 2;
@@ -944,6 +945,9 @@ export class JobService {
     const stepLibraryKeyed = language === "python" ? readStepLibraryDefinitions(worktree, language, preJob) : undefined;
     let previous: string | null = null;
     let previousReply: string | null = null;
+    const commands = this.resolveProject(first.project)?.commands ?? (language === "python" ? PYTHON_COMMANDS : TYPESCRIPT_COMMANDS);
+    // Which check failed last, for the stuck record (FR71).
+    let lastFailure: { failing_check: "red_gate" | "step_file_checks"; name: string } = { failing_check: "red_gate", name: "red gate" };
     // M51a/FR71: one short line per attempt, for the stuck view.
     const stepsTried: string[] = [];
     for (let attempt = 1; attempt <= MAX_STEP_DEFINITION_ATTEMPTS; attempt++) {
@@ -1010,29 +1014,48 @@ export class JobService {
             writeFileSync(join(worktree, f.path), f.content);
             written.push(f.path);
           }
-          const gate = await runRedGate({ folder: worktree, language, featureFiles: [featurePath], stepFiles: written });
+          // FR79: safe fixes, then lint and typecheck, on just these files; the red gate then proves the fixed files. (FR78's review will slot in here.)
+          const tidy = await tidyAndCheckStepFiles({ folder: worktree, language, commands, stepFiles: written });
           at = now();
-          if (gate.ok) {
-            passed = true;
-            job.events.push({ at, kind: "red_gate", detail: `attempt ${attempt}: passed` });
+          if (!tidy.ok) {
+            const firstLine = tidy.output.split("\n")[0];
+            previous = `The step definitions failed the project's ${tidy.check} after the automatic fixes.\n${tidy.output}`;
+            lastFailure = { failing_check: "step_file_checks", name: tidy.check };
+            stepsTried.push(`attempt ${attempt}: ${tidy.check} failed - ${firstLine}`);
+            job.events.push({ at, kind: "step_file_checks", detail: `attempt ${attempt}: failed (${tidy.check})\n${tidy.output}` });
           } else {
-            previous = formatFailures(gate.failures, gate.output, 4000);
-            stepsTried.push(`attempt ${attempt}: red gate failed - ${formatFailures(gate.failures, "", 2000).split("\n")[0].replace(/^- /, "")}`);
             job.events.push({
               at,
-              kind: "red_gate",
-              detail: `attempt ${attempt}: failed\n${formatFailures(gate.failures, "", 2000)}`,
+              kind: "step_file_checks",
+              detail: `attempt ${attempt}: passed${tidy.fixed.length > 0 ? `; safe fixes changed ${tidy.fixed.join(", ")}` : ""}`,
             });
+            const gate = await runRedGate({ folder: worktree, language, featureFiles: [featurePath], stepFiles: written });
+            at = now();
+            if (gate.ok) {
+              passed = true;
+              job.events.push({ at, kind: "red_gate", detail: `attempt ${attempt}: passed` });
+            } else {
+              previous = formatFailures(gate.failures, gate.output, 4000);
+              lastFailure = { failing_check: "red_gate", name: "red gate" };
+              stepsTried.push(`attempt ${attempt}: red gate failed - ${formatFailures(gate.failures, "", 2000).split("\n")[0].replace(/^- /, "")}`);
+              job.events.push({
+                at,
+                kind: "red_gate",
+                detail: `attempt ${attempt}: failed\n${formatFailures(gate.failures, "", 2000)}`,
+              });
+            }
           }
         } catch (error) {
           at = now();
           previous = `The red gate could not run: ${error instanceof Error ? error.message : String(error)}`;
+          lastFailure = { failing_check: "red_gate", name: "red gate" };
           stepsTried.push(`attempt ${attempt}: red gate could not run - ${previous.split("\n")[0]}`);
           job.events.push({ at, kind: "red_gate", detail: `attempt ${attempt}: failed\n${previous}` });
         }
         if (!passed) for (const p of written) rmSync(join(worktree, p), { force: true });
       } else {
         previous = detail ?? "The reply was not usable.";
+        lastFailure = { failing_check: "red_gate", name: "reply being rejected" };
         stepsTried.push(`attempt ${attempt}: reply rejected - ${previous.split("\n")[0]}`);
         job.events.push({ at, kind: "step_definitions_rejected", detail: `attempt ${attempt}: ${previous}` });
       }
@@ -1055,8 +1078,8 @@ export class JobService {
         return;
       }
       if (attempt === MAX_STEP_DEFINITION_ATTEMPTS) {
-        const reason = `The step definitions failed the red gate ${MAX_STEP_DEFINITION_ATTEMPTS} times.`;
-        job.stuck = { reason, failing_check: "red_gate", output: (previous ?? "").slice(0, 4000), steps_tried: stepsTried };
+        const reason = `The step definitions failed their checks ${MAX_STEP_DEFINITION_ATTEMPTS} times; the last failure was the ${lastFailure.name}.`;
+        job.stuck = { reason, failing_check: lastFailure.failing_check, output: (previous ?? "").slice(0, 4000), steps_tried: stepsTried };
         stuck(job, reason);
         return;
       }

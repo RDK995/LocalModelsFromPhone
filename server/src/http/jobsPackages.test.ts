@@ -124,9 +124,7 @@ const pyProposal = JSON.stringify({
 });
 const PY_HEADER = `from typing import Any
 
-from behave import given, then, when  # pyright: ignore[reportUnknownVariableType, reportUnusedImport]
-
-from kit.greet import greet  # pyright: ignore[reportUnusedImport]
+from behave import then  # pyright: ignore[reportUnknownVariableType]
 
 `;
 const pySteps = JSON.stringify({

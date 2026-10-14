@@ -212,22 +212,27 @@ describe("step definitions and the red gate", () => {
     expect(job.model_calls.filter((c: any) => c.step === "step_definitions").length).toBe(2);
   }, 240000);
 
-  it("M39-AC2/AC3: pending, no assertion and a compile error are each rejected; 3 failures make the job stuck, worktree and branch kept", async () => {
-    const { id } = await approved(shout, [pending, noAssertion, wontCompile]);
+  it("M39-AC2/AC3: pending, no assertion and a compile error are each rejected; 4 failures in total make the job stuck, worktree and branch kept", async () => {
+    // M51o: the compile error is caught by the typecheck before the red gate; the budget is 4 attempts in total.
+    const { id } = await approved(shout, [pending, noAssertion, wontCompile, pending]);
     const job = await waitFor(id, "stuck");
     const events = gateEvents(job);
     expect(events).toContain("pending");
     expect(events).toContain("no_assertion");
-    expect(events).toContain("compile_error");
+    const fileChecks = job.events.filter((e: any) => e.kind === "step_file_checks").map((e: any) => e.detail).join("\n");
+    expect(fileChecks).toContain("attempt 3: failed (typecheck)");
+    expect(fileChecks).toContain("features/steps/shout.steps.ts");
+    expect(events).not.toContain("attempt 3");
     expect(job.events.at(-1)).toMatchObject({ kind: "stuck" });
-    expect(job.events.at(-1).detail).toContain("red gate 3 times");
-    expect(job.stuck.reason).toBe("The step definitions failed the red gate 3 times.");
+    expect(job.events.at(-1).detail).toContain("failed their checks 4 times");
+    expect(job.stuck.reason).toBe("The step definitions failed their checks 4 times; the last failure was the red gate.");
     expect(job.stuck.failing_check).toBe("red_gate");
     expect(job.stuck.output).not.toBe("");
-    expect(job.stuck.output).toContain("compile_error");
-    expect(job.stuck.steps_tried.length).toBe(3);
+    expect(job.stuck.output).toContain("pending");
+    expect(job.stuck.steps_tried.length).toBe(4);
     expect(job.stuck.steps_tried[0]).toContain("attempt 1: red gate failed - ");
-    expect(job.stuck.steps_tried[2]).toContain("attempt 3: red gate failed - ");
+    expect(job.stuck.steps_tried[2]).toContain("attempt 3: typecheck failed - ");
+    expect(job.stuck.steps_tried[3]).toContain("attempt 4: red gate failed - ");
     expect(job.frozen_checks).toBeNull();
     expect(job.worktree.path).toBe(join(worktreesDir, id));
     expect(existsSync(job.worktree.path)).toBe(true);
@@ -236,7 +241,7 @@ describe("step definitions and the red gate", () => {
   }, 240000);
 
   it("M39-AC2/AC3: a throwing Given is rejected; writes outside features/steps/ or over existing step files are refused and change nothing", async () => {
-    const { id } = await approved(brokenGiven, [throwingGiven, outside, rewrite]);
+    const { id } = await approved(brokenGiven, [throwingGiven, outside, rewrite, throwingGiven]);
     const job = await waitFor(id, "stuck");
     expect(gateEvents(job)).toContain("given_when_error");
     const invalid = job.model_calls.filter((c: any) => c.step === "step_definitions" && c.outcome === "invalid");

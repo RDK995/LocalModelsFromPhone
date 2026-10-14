@@ -116,7 +116,7 @@ export interface TaskSplit {
 export interface StuckView {
   reason: string;
   /** The check whose failure was last seen, or null when the last failure did not come from a check. "red_gate" when the step definitions failed the red gate on every attempt (M51a). "scenario_proposal" when the scenario proposal gave no usable reply in MAX_PROPOSAL_ATTEMPTS attempts (M51d). */
-  failing_check: CheckName | "red_gate" | "scenario_proposal" | null;
+  failing_check: CheckName | "red_gate" | "step_file_checks" | "scenario_proposal" | null;
   /** Its trimmed output (or the failure reason when there was no check output). */
   output: string;
   steps_tried: string[];
