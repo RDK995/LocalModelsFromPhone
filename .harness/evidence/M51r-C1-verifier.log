@@ -1,0 +1,32 @@
+== VERIFIER M51r-C1 ==
+commit: c21cec6
+Wed 14 Oct 2026 20:59:24 BST
+== CMD 1: cd server && bun test src/http/jobsCutOff.test.ts
+bun test v1.4.0 (1381054db)
+
+ 5 pass
+ 0 fail
+ 23 expect() calls
+Ran 5 tests across 1 file. [20.44s]
+EXIT=0
+== CMD 2: cd server && bun run typecheck
+$ tsc --noEmit
+EXIT=0
+== STATUS
+ M .harness/state.json
+ M server/src/http/jobsCutOff.test.ts
+?? .harness/evidence/M51r-C1-full.log
+?? .harness/evidence/M51r-C1-verifier.log
+== FULL LOG (existing, not started by verifier) tail
+{"event":"deep_research_model_call","step":"notes","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1249,"prompt_eval_duration":0,"eval_count":56,"eval_duration":1000000000,"thinking_chars":0,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_model_call","step":"notes","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1250,"prompt_eval_duration":0,"eval_count":56,"eval_duration":1000000000,"thinking_chars":0,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_model_call","step":"notes","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1251,"prompt_eval_duration":0,"eval_count":56,"eval_duration":1000000000,"thinking_chars":0,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_model_call","step":"write","think":true,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1252,"prompt_eval_duration":0,"eval_count":56,"eval_duration":1000000000,"thinking_chars":0,"thinking_detected":false,"outcome":"ok"}
+{"event":"deep_research_run_end","notes_kept":6,"notes_dropped":0,"pages_read":6,"status":"complete","elapsed_ms":2}
+== FULL LOG (fail) lines
+== FULL LOG EXIT= lines
+== pid 94329
+  PID COMMAND
+94329 bun test
+== JOB_NUM_PREDICT
+46:export const JOB_NUM_PREDICT = 4096;
