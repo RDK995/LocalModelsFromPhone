@@ -1187,7 +1187,7 @@ cef5eae8e8f4c8c073f394af439f133eb61c31ec on m51q-step-definition-review
 
 ## M51r — Jobs run on the coder model with thinking off, and a task's second retry is a fresh conversation
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1201,12 +1201,14 @@ C16 (jobs and projects, D-M36-1); C4 model control (FR3)
 
 ### As-Built
 
+- .harness/as-built/M51r.md — RECORDED - 7/7 files attributed; components C16, C4 (tests only), context C7/C5/C6; 5 edges (1 production C16->C7); 3 claim mismatches (no C4 production code changed; no C16 project files changed; C7/C5/C6 observed but unclaimed)
+
 ### Acceptance Criteria
 
-- [ ] **M51r-AC1**: Through the server API with a scripted fake Ollama, no job model call (questions, proposal, reviews, step definitions, plan, worker, split, task question) asks for thinking; the recorded requests show it off.
-- [ ] **M51r-AC2**: Through the server API with a scripted fake Ollama, a task's second failure retries from the task's last commit in a fresh conversation given the failure output and none of the earlier worker messages; the rest of FR71's ladder is unchanged.
-- [ ] **M51r-AC3**: Through the server API with a scripted fake Ollama, with the job model configured as `qwen3-coder-next:latest` and num_ctx 32768 a job loads it through FR3's path, and when the job leaves *running* the job model stays loaded and no model is reloaded.
-- [ ] **M51r-AC4**: `cd server && bun test && bun run typecheck` exits 0.
+- [x] **M51r-AC1**: Through the server API with a scripted fake Ollama, no job model call (questions, proposal, reviews, step definitions, plan, worker, split, task question) asks for thinking; the recorded requests show it off.
+- [x] **M51r-AC2**: Through the server API with a scripted fake Ollama, a task's second failure retries from the task's last commit in a fresh conversation given the failure output and none of the earlier worker messages; the rest of FR71's ladder is unchanged.
+- [x] **M51r-AC3**: Through the server API with a scripted fake Ollama, with the job model configured as `qwen3-coder-next:latest` and num_ctx 32768 a job loads it through FR3's path, and when the job leaves *running* the job model stays loaded and no model is reloaded.
+- [x] **M51r-AC4**: `cd server && bun test && bun run typecheck` exits 0.
 
 ### Baseline
 
@@ -1220,7 +1222,7 @@ eab5dea2c02df0f0a551728c5054dc34a1dd170e on m51r-coder-model-thinking-off
 
 ### Validation
 
-- `cd server && bun test && bun run typecheck` — PENDING_REVIEWER_RERUN (focused evidence: .harness/evidence/M51r-T1-verifier.log, .harness/evidence/M51r-T2-verifier.log)
+- `cd server && bun test && bun run typecheck` — PASS (cycle-2 reviewer rerun: 1150 pass / 0 fail, tsc exit 0) (focused evidence: .harness/evidence/M51r-T1-verifier.log, .harness/evidence/M51r-T2-verifier.log)
 - Full `cd server && bun test && bun run typecheck` on the C1 tree (identical to 7ebd9d4): 1150 pass / 0 fail across 106 files, tsc exit 0, EXIT=0 — .harness/evidence/M51r-C1-full.log. Reviewer still reruns.
 
 ### Review
@@ -1232,6 +1234,8 @@ eab5dea2c02df0f0a551728c5054dc34a1dd170e on m51r-coder-model-thinking-off
   deepResearchUnreadable.test.ts AC1 (the second "(fail)" in the review log, named by no finding): navigator ran it alone 5 times at 7dbd32b, 5/5 pass (6 pass/0 fail each). It expects pages read in order but delays good.example/two by 60 ms, so it looks timing dependent under full-suite load; M51r reaches it only transitively (server.ts -> jobRoutes.ts -> jobs/jobs.ts).
   Continuation 2: full-suite log read: 1150 pass / 0 fail, `$ tsc --noEmit`, EXIT=0, no (fail) lines (deepResearchUnreadable AC1 passed in it). C1 accepted, committed 7ebd9d4. F1 RESOLVED. Cycle 1 complete; returned REVIEW.
   Corrected files (`git diff --name-only 7dbd32b HEAD`): server/src/http/jobsCutOff.test.ts; plus .harness/ records only (.harness/evidence/M51r-C1-focused.log, M51r-C1-full.log, M51r-C1-verifier.log, M51r-review.log, .harness/milestones.md, .harness/reviews/M51r-cycle1.md, .harness/state.json, .harness/tasks/M51r-C1.md, .harness/tasks/M51r-C1.md.handoff.md). No correction touched a non-.harness file the finding did not name.
+
+- Cycle 2: PASS. Tier sonnet (review floor; correction C1 routed Cheap), reason_code BOUNDED_LOW_RISK, scope correction diff 7dbd32b..6c853f8, every criterion graded. Per criterion: AC1 PASS, AC2 PASS, AC3 PASS, AC4 PASS. Findings: 0. Reviewer reran the full suite in three parts (1150 pass / 0 fail, 106 files), tsc exit 0.
 
 ### Review Cycles
 

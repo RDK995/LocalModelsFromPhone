@@ -24377,16 +24377,19 @@
         "FR81"
       ],
       "traces": "AC52",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 1,
       "review_override": null,
       "baseline": "eab5dea2c02df0f0a551728c5054dc34a1dd170e on m51r-coder-model-thinking-off",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M51r.md",
+        "result": "RECORDED - 7/7 files attributed; components C16, C4 (tests only), context C7/C5/C6; 5 edges (1 production C16->C7); 3 claim mismatches (no C4 production code changed; no C16 project files changed; C7/C5/C6 observed but unclaimed)"
+      },
       "criteria": [
         {
           "id": "M51r-AC1",
           "text": "Through the server API with a scripted fake Ollama, no job model call (questions, proposal, reviews, step definitions, plan, worker, split, task question) asks for thinking; the recorded requests show it off.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/jobsThinkingOff.test.ts (fake /api/show reports thinking; every kind occurs; every /api/chat think===false) (M51r-T1), .harness/evidence/M51r-T1-verifier.log"
           ]
@@ -24394,7 +24397,7 @@
         {
           "id": "M51r-AC2",
           "text": "Through the server API with a scripted fake Ollama, a task's second failure retries from the task's last commit in a fresh conversation given the failure output and none of the earlier worker messages; the rest of FR71's ladder is unchanged.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/jobsThinkingOff.test.ts (MARK-ONE kept at attempt 2; attempt 3 starts system+user only with failure output, no MARK-ONE/MARK-TWO, file reset) and updated jobsLadder.test.ts (M51r-T1), .harness/evidence/M51r-T1-verifier.log"
           ]
@@ -24402,7 +24405,7 @@
         {
           "id": "M51r-AC3",
           "text": "Through the server API with a scripted fake Ollama, with the job model configured as `qwen3-coder-next:latest` and num_ctx 32768 a job loads it through FR3's path, and when the job leaves *running* the job model stays loaded and no model is reloaded.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/jobsCoderModel.test.ts (M51r-T2), .harness/evidence/M51r-T2-verifier.log"
           ]
@@ -24410,8 +24413,10 @@
         {
           "id": "M51r-AC4",
           "text": "`cd server && bun test && bun run typecheck` exits 0.",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "cycle-2 reviewer full rerun in parts: src/http 510/0, other src dirs + top-level 570/0, scripts 70/0 = 1150 pass / 0 fail across 106 files; tsc --noEmit exit 0"
+          ]
         }
       ],
       "tasks": [
@@ -24514,6 +24519,29 @@
           ],
           "correction_range": "7dbd32b60d0b2aaf5f2cbb7f2621531c15186326..7ebd9d4",
           "correction_note": "git diff --name-only 7dbd32b HEAD: server/src/http/jobsCutOff.test.ts plus .harness/ records only (evidence logs, review report, tasks, state, milestones). No correction touched a file the finding did not name."
+        },
+        {
+          "cycle": 2,
+          "verdict": "PASS",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "BOUNDED_LOW_RISK",
+          "diff_range": "7dbd32b60d0b2aaf5f2cbb7f2621531c15186326..6c853f8",
+          "scope": "correction diff (7dbd32b..HEAD); every criterion graded",
+          "artifact": null,
+          "review_log": null,
+          "per_criterion": {
+            "M51r-AC1": "PASS",
+            "M51r-AC2": "PASS",
+            "M51r-AC3": "PASS",
+            "M51r-AC4": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 0
+          },
+          "note": "Correction task C1 routed Cheap; sonnet review floor. Reviewer reran the full suite in three foreground parts (1150 pass / 0 fail, 106 files) and typecheck exit 0; it saved no log under .harness/evidence. AC1-AC3 carried forward from cycle 1 and confirmed green in the full run."
         }
       ],
       "findings": [
@@ -24529,13 +24557,13 @@
       "validation": [
         {
           "command": "cd server && bun test && bun run typecheck",
-          "result": "PENDING_REVIEWER_RERUN",
+          "result": "PASS",
           "artifacts": [
             ".harness/evidence/M51r-T1-verifier.log",
             ".harness/evidence/M51r-T2-verifier.log",
             ".harness/evidence/M51r-C1-full.log"
           ],
-          "note": "Full `cd server && bun test && bun run typecheck` on the C1 tree (uncommitted at run time, identical to 7ebd9d4): 1150 pass / 0 fail, tsc exit 0, EXIT=0. Reviewer still reruns."
+          "note": "Full `cd server && bun test && bun run typecheck` on the C1 tree (uncommitted at run time, identical to 7ebd9d4): 1150 pass / 0 fail, tsc exit 0, EXIT=0. Reviewer still reruns. Cycle-2 reviewer rerun: 1150 pass / 0 fail across 106 files (run in 3 parts), tsc exit 0."
         }
       ],
       "follow_ups": [
