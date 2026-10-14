@@ -24087,10 +24087,10 @@
         "FR78"
       ],
       "traces": "AC51, AC52",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "142ec824634e415eb9b5f48cd2722517d9ec2837 on m51p-scenario-review",
       "as_built": null,
       "criteria": [
         {
@@ -24127,7 +24127,8 @@
       "ordering_decision": "Ordering: inserted before M51's sixth run by the owner's decision of 2026-10-13 after run 5 (\"Review the checks, tidy them and switch to the coder model, after run 5\", Decisions in .harness/requirements.md; FR78-FR81, AC51, AC52). Not a split of M51. Order is the order a job meets them: M51n labels (FR80) -> M51o lint/typecheck and the shared 4-attempt budget (FR79) -> M51p scenario review (FR78 A) -> M51q step-definition review (FR78 B) -> M51r coder model, thinking off (FR81) -> M51s live proof of AC51 on the Mac -> M51 resumes for run 6 (AC52). Nothing on the Mac (job-model file, server restart, live model time) changes without a fresh owner OK.",
       "plan": null,
       "planning_notes": [
-        "Shape/size check 2026-10-13 (planning after run 5): 4 criteria."
+        "Shape/size check 2026-10-13 (planning after run 5): 4 criteria.",
+        "Pick-up check 2026-10-14: 4 criteria (run it); shape OK (AC1-AC3 through the server API with the scripted fake Ollama, AC2 also an app test); complexity signals: none named (server/src/jobs + one app screen, 2 subsystems; ~4 production files; 3 worker tasks; no live proof, no lifecycle ownership change). Not split."
       ]
     },
     "M51q": {
