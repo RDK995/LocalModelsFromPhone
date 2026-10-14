@@ -8,7 +8,7 @@ import type { TaskLimits } from "../jobs/jobs";
 
 /**
  * FR71 / M45-AC1, M45-AC2: a task that keeps failing climbs the ladder (retry with the real failure output,
- * retry with thinking on, one planner split, a multiple-choice question to the owner), and the job becomes
+ * retry from the last commit in a fresh conversation, one planner split, a multiple-choice question to the owner), and the job becomes
  * stuck only at the task attempt cap, the job time budget, or when the same scenario fails across tasks.
  * A stuck job shows the failing check, its trimmed output and the steps tried, and keeps its branch,
  * commits and worktree.
@@ -123,7 +123,7 @@ const planRequests = () => requests.filter((r) => r.format?.properties?.tasks);
 const questionRequests = () => requests.filter((r) => r.format?.properties?.question);
 const firstUser = (r: any) => r.messages.find((m: any) => m.role === "user").content as string;
 const kinds = (job: any) => job.events.map((e: any) => e.kind);
-const LADDER = new Set(["task_retry", "task_retry_thinking", "task_split", "task_question", "task_question_answered"]);
+const LADDER = new Set(["task_retry", "task_retry_fresh", "task_split", "task_question", "task_question_answered"]);
 const ladderKinds = (job: any) => kinds(job).filter((k: string) => LADDER.has(k));
 const gitOut = (cwd: string, ...args: string[]) => Bun.spawnSync(["git", ...args], { cwd }).stdout.toString();
 function expectKept(job: any) {
@@ -138,7 +138,7 @@ describe("a failing task climbs the FR71 ladder (M45-AC1, M45-AC2)", () => {
     await createProject(configFile, { name: "demo", language: "typescript" });
   }, 240000);
 
-  it("retry with the failure output, retry with thinking, a split, a question answered through the API, then attempt 5; the cap makes it stuck", async () => {
+  it("retry with the failure output, retry from the last commit in a fresh conversation, a split, a question answered through the API, then attempt 5; the cap makes it stuck", async () => {
     const L = serverWith("ladder", { taskTurnCap: 1, taskWallMs: 600_000 });
     const split = planOf(task("make greet take a loud flag"), task("tidy greet", []));
     const question = JSON.stringify({ question: "The greeting task keeps failing. How should I go on?", options: ["Rewrite greet from scratch", "Stop the job"] });
@@ -147,7 +147,7 @@ describe("a failing task climbs the FR71 ladder (M45-AC1, M45-AC2)", () => {
     expect(waiting.state).toBe("waiting_for_you");
     expect(waiting.waiting_for).toBe("task_question");
     expect(waiting.task_question).toMatchObject({ task: 0, question: "The greeting task keeps failing. How should I go on?", options: ["Rewrite greet from scratch", "Stop the job"], decision: null });
-    expect(ladderKinds(waiting)).toEqual(["task_retry", "task_retry_thinking", "task_split", "task_question"]);
+    expect(ladderKinds(waiting)).toEqual(["task_retry", "task_retry_fresh", "task_split", "task_question"]);
 
     const w = workerRequests();
     expect(w.length).toBe(4);
@@ -159,21 +159,21 @@ describe("a failing task climbs the FR71 ladder (M45-AC1, M45-AC2)", () => {
     expect(firstUser(w[1])).toContain("The previous attempt failed:");
     expect(firstUser(w[1])).toContain("scenarios check failed");
     expect(w[1].think).toBe(false);
-    // attempt 3: the same, thinking on
+    // attempt 3: the same, from the task's last commit, thinking off
     expect(firstUser(w[2])).toContain("The previous attempt failed:");
-    expect(w[2].think).toBe(true);
-    // the split: one planner call with thinking on, naming the task
+    expect(w[2].think).toBe(false);
+    // the split: one planner call with thinking off, naming the task
     const plans = planRequests();
     expect(plans.length).toBe(2);
-    expect(plans[1].think).toBe(true);
+    expect(plans[1].think).toBe(false);
     expect(firstUser(plans[1])).toContain("shout the greeting");
     expect(waiting.plan.tasks.map((t: any) => t.goal)).toEqual(["make greet take a loud flag", "tidy greet"]);
     expect(waiting.task_splits[0].original.goal).toBe("shout the greeting");
     expect(waiting.task_splits[0].into.map((t: any) => t.goal)).toEqual(["make greet take a loud flag", "tidy greet"]);
-    // attempt 4 is the first subtask's first run: thinking on, with the parent's failure output
+    // attempt 4 is the first subtask's first run: thinking off, with the parent's failure output
     expect(firstUser(w[3])).toContain("Goal: make greet take a loud flag");
     expect(firstUser(w[3])).toContain("The previous attempt failed:");
-    expect(w[3].think).toBe(true);
+    expect(w[3].think).toBe(false);
     expect(questionRequests().length).toBe(1);
 
     // a bad choice is 400; the job keeps waiting
@@ -216,15 +216,15 @@ describe("a failing task climbs the FR71 ladder (M45-AC1, M45-AC2)", () => {
     const all = workerRequests();
     expect(all.length).toBe(5);
     expect(firstUser(all[4])).toContain("The owner chose: Rewrite greet from scratch");
-    expect(all[4].think).toBe(true);
-    expect(ladderKinds(job)).toEqual(["task_retry", "task_retry_thinking", "task_split", "task_question", "task_question_answered"]);
+    expect(all[4].think).toBe(false);
+    expect(ladderKinds(job)).toEqual(["task_retry", "task_retry_fresh", "task_split", "task_question", "task_question_answered"]);
     // the attempt cap (5), not the time budget, made it stuck; the stuck view says why
     expect(job.stuck.reason).toContain("5 attempts");
     expect(job.stuck.failing_check).toBe("scenarios");
     expect(job.stuck.output).toContain("scenarios check failed");
     expect(job.stuck.output.length).toBeLessThanOrEqual(2000);
     expect(job.stuck.steps_tried.length).toBeGreaterThanOrEqual(5);
-    expect(job.stuck.steps_tried.join("\n")).toContain("thinking");
+    expect(job.stuck.steps_tried.join("\n")).toContain("last commit");
     expect(job.stuck.steps_tried.join("\n")).toContain("split");
     expect(job.stuck.steps_tried.join("\n")).toContain("Rewrite greet from scratch");
     expect(kinds(job).at(-1)).toBe("stuck");
@@ -247,7 +247,7 @@ describe("a failing task climbs the FR71 ladder (M45-AC1, M45-AC2)", () => {
     expect(waiting.task_splits ?? []).toEqual([]);
     expect(planRequests().length).toBe(3);
     expect(workerRequests().length).toBe(3);
-    expect(ladderKinds(waiting)).toEqual(["task_retry", "task_retry_thinking", "task_question"]);
+    expect(ladderKinds(waiting)).toEqual(["task_retry", "task_retry_fresh", "task_question"]);
     expect(kinds(waiting)).toContain("task_split_skipped");
 
     const r = await L.post(`/v1/jobs/${id}/task-question`, { choice: 1 });

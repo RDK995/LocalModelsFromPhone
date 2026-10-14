@@ -134,9 +134,9 @@ describe("planning and worker turns", () => {
     expect(readFileSync(join(job.worktree.path, "src/greet.ts"), "utf-8")).toContain("HELLO");
     // the frozen checks and the passing task are the only two commits on top of the base commit
     expect(Bun.spawnSync(["git", "rev-parse", "HEAD~2"], { cwd: job.worktree.path }).stdout.toString().trim()).toBe(job.worktree.base_commit);
-    // planning is asked with thinking on; the plan request names the scenario and the project files
+    // planning is asked with thinking off (FR81); the plan request names the scenario and the project files
     const [p] = planRequests();
-    expect(p.think).toBe(true);
+    expect(p.think).toBe(false);
     expect(p.messages[1].content).toContain("Shout at Ann");
     expect(p.messages[1].content).toContain("src/greet.ts");
     // every worker request has the worker settings, and every worker call carries FR41's fields
@@ -162,7 +162,7 @@ describe("planning and worker turns", () => {
       });
       expect(typeof l.wall_ms).toBe("number");
     }
-    expect(logLines.find((l) => l.step === "plan")).toMatchObject({ think: true, attempt: 1, thinking_chars: 3 });
+    expect(logLines.find((l) => l.step === "plan")).toMatchObject({ think: false, attempt: 1, thinking_chars: 3 });
   }, 240000);
 
   const badPlans: Array<[string, string, string]> = [

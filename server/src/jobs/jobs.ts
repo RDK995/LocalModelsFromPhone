@@ -8,7 +8,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "fs";
 import { dirname, join } from "path";
 import type { OllamaChatClient } from "../generations/manager";
 import type { OllamaChatRequest, OllamaChatResponse } from "../ollama/client";
-import { JOB_MODEL, JOB_NUM_CTX, JOB_NUM_PREDICT, JOB_THINK_NUM_PREDICT, MAX_JOB_MS, MAX_TASK_ATTEMPTS, MAX_TASK_TURNS, MAX_TASK_WALL_MS, logJobCall, replyRecord, type JobCallLog, type ReplySink } from "./jobModel";
+import { JOB_MODEL, JOB_NUM_CTX, JOB_NUM_PREDICT, MAX_JOB_MS, MAX_TASK_ATTEMPTS, MAX_TASK_TURNS, MAX_TASK_WALL_MS, logJobCall, replyRecord, type JobCallLog, type ReplySink } from "./jobModel";
 import { QUESTIONS_SCHEMA, validateQuestions, type Question } from "./jobQuestions";
 import { OllamaVersionGate, type StartVerdict } from "./jsonValidity";
 import { DEFAULT_WORKTREES_DIR, JobStore, type Job, type JobAnswer, type JobProposal, type PackageRequest, type TaskQuestion } from "./jobStore";
@@ -1271,7 +1271,7 @@ export class JobService {
         ],
         format: PLAN_SCHEMA,
         options: { num_ctx: this.jobNumCtx },
-        think: true,
+        think: false,
       };
       await this.ensureJobModel(job.id);
       const startedAt = Date.now();
@@ -1323,9 +1323,9 @@ export class JobService {
 
   /**
    * FR71: works the task at `index` attempt by attempt until it passes (true) or the job is stuck (false).
-   * After a failed attempt: 1 → retry with the failure output; 2 → retry with thinking on; then, once, a
+   * After a failed attempt: 1 → retry with the failure output; 2 → retry from the last commit (worktree reset) in a fresh conversation; then, once, a
    * planner split (the subtasks inherit the ladder, so the first subtask's first run is the next attempt);
-   * then, once, a multiple-choice question to the owner; after that, retries with thinking on. The attempt
+   * then, once, a multiple-choice question to the owner; after that, retries with the failure output. The attempt
    * cap, the job time budget, the same scenario failing in SAME_SCENARIO_TASKS different tasks, or the
    * owner choosing "Stop the job" make the job stuck with a stuck view.
    */
@@ -1338,7 +1338,7 @@ export class JobService {
       ctx.ladders.set(task, ladder);
       ladder.attempts += 1;
       const n = ladder.attempts;
-      const result = await this.workTask(job, index, worktree, ctx, { think: n >= 3, failure: ladder.failure, chosen: ladder.chosen });
+      const result = await this.workTask(job, index, worktree, ctx, { failure: ladder.failure, chosen: ladder.chosen });
       if (result === true) return true;
       if (result === "budget") {
         const budget = this.limits.jobBudgetMs ?? MAX_JOB_MS;
@@ -1373,7 +1373,8 @@ export class JobService {
         continue;
       }
       if (n === 2) {
-        step("task_retry_thinking", "retried with the failure output and thinking on");
+        await resetJobWorktree(worktree);
+        step("task_retry_fresh", "retried from the last commit in a fresh conversation with the failure output");
         continue;
       }
       if (!ladder.split) {
@@ -1401,7 +1402,7 @@ export class JobService {
         ladder.chosen = asked.option;
         continue;
       }
-      step("task_retry_thinking", "retried with the failure output and thinking on");
+      step("task_retry", "retried with the failure output");
     }
   }
 
@@ -1418,7 +1419,7 @@ export class JobService {
   }
 
   /**
-   * FR71: one planner call (thinking on; one retry) to split a failing task into 2 or more smaller tasks
+   * FR71: one planner call (thinking off; one retry) to split a failing task into 2 or more smaller tasks
    * whose files are among its files and whose scenarios are among its scenarios (all of them covered).
    * The reply is checked as a plan is. Null when no usable split came back.
    */
@@ -1448,7 +1449,7 @@ export class JobService {
         ],
         format: PLAN_SCHEMA,
         options: { num_ctx: this.jobNumCtx },
-        think: true,
+        think: false,
       };
       await this.ensureJobModel(job.id);
       const startedAt = Date.now();
@@ -1559,14 +1560,14 @@ export class JobService {
    * One attempt (FR71) at one task: a fresh conversation of worker turns. True when the task passed its
    * checks; "budget" when the job time budget ran out; otherwise why the attempt failed (turn cap, task
    * wall-clock limit, loop guard). `failure` and `chosen` are the previous attempt's failure and the
-   * owner's answer to a task question; `think` turns thinking on for every worker call of the attempt.
+   * owner's answer to a task question. Every worker call runs with thinking off (FR81).
    */
   private async workTask(
     job: Job,
     index: number,
     worktree: string,
     ctx: RunContext,
-    attempt: { think: boolean; failure: AttemptFailure | null; chosen: string | null }
+    attempt: { failure: AttemptFailure | null; chosen: string | null }
   ): Promise<true | "budget" | AttemptFailure> {
     const task = job.plan!.tasks[index];
     const label = `Task ${index + 1} ("${task.goal}")`;
@@ -1628,8 +1629,8 @@ export class JobService {
         model: this.jobModelName,
         messages: [...messages],
         format: WORKER_ACTION_SCHEMA,
-        options: { num_ctx: this.jobNumCtx, num_predict: attempt.think ? JOB_THINK_NUM_PREDICT : JOB_NUM_PREDICT },
-        think: attempt.think,
+        options: { num_ctx: this.jobNumCtx, num_predict: JOB_NUM_PREDICT },
+        think: false,
         keep_alive: -1,
       };
       await this.ensureJobModel(job.id);
