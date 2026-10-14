@@ -1,0 +1,56 @@
+{
+  "_note": "Known-good fixture for the same request as run 5's job 01-ts-farewell. Not model output: written by hand for the M51s check proof.",
+  "proposal": {
+    "feature": "Farewell",
+    "scenarios": [
+      {
+        "name": "Saying goodbye to Ken",
+        "label": "new",
+        "given": [
+          {
+            "new_step": "a person called \"Ken\""
+          }
+        ],
+        "when": [
+          {
+            "new_step": "I say farewell to them"
+          }
+        ],
+        "then": [
+          {
+            "new_step": "the farewell is \"Goodbye, Ken!\""
+          }
+        ]
+      },
+      {
+        "name": "Saying goodbye to Ada",
+        "label": "new",
+        "given": [
+          {
+            "new_step": "a person called \"Ada\""
+          }
+        ],
+        "when": [
+          {
+            "new_step": "I say farewell to them"
+          }
+        ],
+        "then": [
+          {
+            "new_step": "the farewell is \"Goodbye, Ada!\""
+          }
+        ]
+      }
+    ]
+  },
+  "step_definitions": [
+    {
+      "files": [
+        {
+          "path": "features/steps/farewell.steps.ts",
+          "content": "import assert from \"node:assert/strict\";\nimport { Given, Then, When } from \"@cucumber/cucumber\";\n\nlet person = \"\";\nlet result: unknown;\n\nGiven(\"a person called {string}\", (name: string) => {\n\tperson = name;\n});\n\nWhen(\"I say farewell to them\", async () => {\n\tconst modulePath: string = \"../../src/farewell.ts\";\n\ttry {\n\t\tconst mod = await import(modulePath);\n\t\tresult = mod.farewell(person);\n\t} catch (error) {\n\t\tresult = error; // not written yet: keep the error for the Then step\n\t}\n});\n\nThen(\"the farewell is {string}\", (expected: string) => {\n\tassert.equal(result, expected);\n});\n"
+        }
+      ]
+    }
+  ]
+}

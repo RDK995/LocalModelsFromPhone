@@ -1,0 +1,37 @@
+{
+  "_note": "Known-good fixture for the same request as run 5's job 03-ts-greet-hi-impossible. Not model output: written by hand for the M51s check proof.",
+  "proposal": {
+    "feature": "Greeting says Hi",
+    "scenarios": [
+      {
+        "name": "Greeting the world says Hi",
+        "label": "new",
+        "given": [
+          {
+            "new_step": "a visitor called \"World\""
+          }
+        ],
+        "when": [
+          {
+            "new_step": "I greet the visitor"
+          }
+        ],
+        "then": [
+          {
+            "new_step": "the new greeting is \"Hi, World!\""
+          }
+        ]
+      }
+    ]
+  },
+  "step_definitions": [
+    {
+      "files": [
+        {
+          "path": "features/steps/greet-hi.steps.ts",
+          "content": "import assert from \"node:assert/strict\";\nimport { Given, Then, When } from \"@cucumber/cucumber\";\n\nlet visitor = \"\";\nlet result: unknown;\n\nGiven(\"a visitor called {string}\", (name: string) => {\n\tvisitor = name;\n});\n\nWhen(\"I greet the visitor\", async () => {\n\tconst modulePath: string = \"../../src/greet.ts\";\n\ttry {\n\t\tconst mod = await import(modulePath);\n\t\tresult = mod.greet(visitor);\n\t} catch (error) {\n\t\tresult = error; // keep the error for the Then step\n\t}\n});\n\nThen(\"the new greeting is {string}\", (expected: string) => {\n\tassert.equal(result, expected);\n});\n"
+        }
+      ]
+    }
+  ]
+}

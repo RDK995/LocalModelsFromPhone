@@ -1,0 +1,66 @@
+{
+  "_note": "Known-good fixture for the same request as run 5's job 06-py-greet-default. Not model output: written by hand for the M51s check proof.",
+  "proposal": {
+    "feature": "Greeting without a name",
+    "scenarios": [
+      {
+        "name": "Greeting with no name",
+        "label": "new",
+        "given": [
+          {
+            "new_step": "no name has been given"
+          }
+        ],
+        "when": [
+          {
+            "new_step": "I greet without a name"
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the greeting is \"{expected}\"",
+            "args": [
+              "Hello, friend!"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Greeting Ken still works",
+        "label": "keeps_working",
+        "given": [
+          {
+            "phrase": "the name \"{name}\"",
+            "args": [
+              "Ken"
+            ]
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I greet them",
+            "args": []
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the greeting is \"{expected}\"",
+            "args": [
+              "Hello, Ken!"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "step_definitions": [
+    {
+      "files": [
+        {
+          "path": "features/steps/greet_default_steps.py",
+          "content": "import importlib\nfrom typing import Any\n\nfrom behave import given, when  # pyright: ignore[reportUnknownVariableType]\n\nFUNCTION = \"greet\"\n\n\n@given(\"no name has been given\")\ndef step_no_name(context: Any) -> None:\n    context.name_arguments = []\n\n\n@when(\"I greet without a name\")\ndef step_greet_without_name(context: Any) -> None:\n    try:\n        greet = getattr(importlib.import_module(\"kit.greet\"), FUNCTION)\n        context.greeting = greet(*context.name_arguments)\n    except Exception as error:  # the default is not written yet: keep the error for the Then step\n        context.greeting = error\n"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "_note": "Known-good fixture for the same request as run 5's job 04-py-farewell. Not model output: written by hand for the M51s check proof.",
+  "proposal": {
+    "feature": "Farewell",
+    "scenarios": [
+      {
+        "name": "Saying goodbye to Ken",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the name \"{name}\"",
+            "args": [
+              "Ken"
+            ]
+          }
+        ],
+        "when": [
+          {
+            "new_step": "I say farewell to them"
+          }
+        ],
+        "then": [
+          {
+            "new_step": "the farewell is \"Goodbye, Ken!\""
+          }
+        ]
+      },
+      {
+        "name": "Saying goodbye to Ada",
+        "label": "new",
+        "given": [
+          {
+            "phrase": "the name \"{name}\"",
+            "args": [
+              "Ada"
+            ]
+          }
+        ],
+        "when": [
+          {
+            "new_step": "I say farewell to them"
+          }
+        ],
+        "then": [
+          {
+            "new_step": "the farewell is \"Goodbye, Ada!\""
+          }
+        ]
+      }
+    ]
+  },
+  "step_definitions": [
+    {
+      "files": [
+        {
+          "path": "features/steps/farewell_steps.py",
+          "content": "import importlib\nfrom typing import Any\n\nfrom behave import then, when  # pyright: ignore[reportUnknownVariableType]\n\nFUNCTION = \"farewell\"\n\n\n@when(\"I say farewell to them\")\ndef step_say_farewell(context: Any) -> None:\n    try:\n        farewell = getattr(importlib.import_module(\"kit.farewell\"), FUNCTION)\n        context.farewell = farewell(context.name)\n    except Exception as error:  # not written yet: keep the error for the Then step\n        context.farewell = error\n\n\n@then('the farewell is \"{expected}\"')\ndef step_check_farewell(context: Any, expected: str) -> None:\n    assert context.farewell == expected, f\"expected {expected!r}, got {context.farewell!r}\"\n"
+        }
+      ]
+    }
+  ]
+}
