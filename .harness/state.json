@@ -23924,10 +23924,10 @@
         "FR79"
       ],
       "traces": "AC51, AC52",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "1915b280f0d34c34487b2d27a49e054fce6caf07 on m51o-step-defs-linted",
       "as_built": null,
       "criteria": [
         {
@@ -23955,7 +23955,31 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M51o-T1",
+          "title": "step-file tidy-and-check module: safe fixes on just the new step files, then the project's lint and typecheck, reporting only errors in those files",
+          "packet": ".harness/tasks/M51o-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new server module running real ruff/pyright/biome/tsc on Python and TypeScript projects, unit-tested on temp kit projects"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "evidence": ".harness/evidence/M51o-T1-verifier.log",
+              "note": "Verifier: focused 7/0 exit 0, full bun test 1119/0 exit 0 (610 s), typecheck exit 0; files within allowed list; tests weakened NO (new file only); interface matches packet; no unsafe fix flags. Worker deviation: when trimFailureOutput keeps no line naming a step file (ruff prints rule and --> path on separate lines) the raw output capped at MAX_TRIMMED_CHARS is used. Gap noted: no test of the TypeScript biome-lint failure path."
+            }
+          ],
+          "status": "DONE",
+          "commit": null
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
@@ -23964,7 +23988,8 @@
       "ordering_decision": "Ordering: inserted before M51's sixth run by the owner's decision of 2026-10-13 after run 5 (\"Review the checks, tidy them and switch to the coder model, after run 5\", Decisions in .harness/requirements.md; FR78-FR81, AC51, AC52). Not a split of M51. Order is the order a job meets them: M51n labels (FR80) -> M51o lint/typecheck and the shared 4-attempt budget (FR79) -> M51p scenario review (FR78 A) -> M51q step-definition review (FR78 B) -> M51r coder model, thinking off (FR81) -> M51s live proof of AC51 on the Mac -> M51 resumes for run 6 (AC52). Nothing on the Mac (job-model file, server restart, live model time) changes without a fresh owner OK.",
       "plan": null,
       "planning_notes": [
-        "Shape/size check 2026-10-13 (planning after run 5): 4 criteria."
+        "Shape/size check 2026-10-13 (planning after run 5): 4 criteria.",
+        "Pick-up check 2026-10-14: 4 criteria (run it); shape OK (AC1-AC3 through the server API with the scripted fake Ollama); complexity signals: none (about 2 production files in server/src/jobs, 2 worker tasks, no live proof). Not split."
       ]
     },
     "M51p": {

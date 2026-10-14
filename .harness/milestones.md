@@ -1158,7 +1158,7 @@ C16 (jobs and projects, D-M36-1); C1 app job screens
 
 ## M51o — Step definitions are tidied, linted and typechecked before they are locked, within four attempts in all
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1181,6 +1181,8 @@ C16 (jobs and projects, D-M36-1)
 
 ### Baseline
 
+1915b280f0d34c34487b2d27a49e054fce6caf07 on m51o-step-defs-linted
+
 ### Evidence
 
 ### Validation
@@ -1195,6 +1197,7 @@ C16 (jobs and projects, D-M36-1)
 
 - Ordering: inserted before M51's sixth run by the owner's decision of 2026-10-13 after run 5 ("Review the checks, tidy them and switch to the coder model, after run 5", Decisions in .harness/requirements.md; FR78-FR81, AC51, AC52). Not a split of M51. Order is the order a job meets them: M51n labels (FR80) -> M51o lint/typecheck and the shared 4-attempt budget (FR79) -> M51p scenario review (FR78 A) -> M51q step-definition review (FR78 B) -> M51r coder model, thinking off (FR81) -> M51s live proof of AC51 on the Mac -> M51 resumes for run 6 (AC52). Nothing on the Mac (job-model file, server restart, live model time) changes without a fresh owner OK.
 - Planning note: Shape/size check 2026-10-13 (planning after run 5): 4 criteria; real entry point the server API with the scripted fake Ollama.
+- Pick-up check 2026-10-14: 4 criteria (run it); shape OK (AC1-AC3 through the server API with the scripted fake Ollama); operational-complexity signals: none (server/src/jobs only: one new module + jobs.ts wiring, about 2 production files, 2 worker tasks, no live proof, no lifecycle change). Not split.
 
 ## M51p — Proposed scenarios get a fresh-context review before the owner sees them
 
