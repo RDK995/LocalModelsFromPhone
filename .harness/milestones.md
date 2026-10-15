@@ -1233,7 +1233,7 @@ Add a correction milestone (e.g. M51t) that amends the M51p/M51q review prompts 
 
 ## M51t — The two check reviews accept new steps and calls to code the change will write, and give the same verdict every time
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -1261,7 +1261,22 @@ C16 (jobs and projects, D-M36-1)
 
 ### Evidence
 
+Tasks (diff `git diff 981c072 HEAD`):
+- M51t-T1 scenario review new-step sentence + `REVIEW_SAMPLING` {temperature 0, seed 78} (server/src/jobs/jobs.ts, server/src/http/jobsScenarioReview.test.ts) - Cheap (haiku, BOUNDED_LOW_RISK), attempt 1, PASS; commit 8ae40cc; `.harness/evidence/M51t-T1-verifier.log`
+- M51t-T2 step-definition review calls-to-new-code sentence + same sampling (server/src/jobs/jobs.ts, server/src/http/jobsStepDefinitionReview.test.ts) - Cheap (haiku, BOUNDED_LOW_RISK), attempt 1, PASS; commit ee1eef8; `.harness/evidence/M51t-T2-verifier.log`
+
+Per criterion:
+- M51t-AC1: jobsScenarioReview.test.ts request-contents test asserts the new-step sentence and all six fail grounds on the request the fake Ollama received; verifier 9 pass/0 fail (T1).
+- M51t-AC2: jobsStepDefinitionReview.test.ts M51q-AC1 test asserts the calls-to-new-code sentence and the three fail grounds; verifier 16 pass/0 fail (T2).
+- M51t-AC3: both files assert temperature 0 / seed 78 on every review call incl. the empty/invalid re-ask tests, and no temperature/seed on every non-review request.
+- M51t-AC4: `bun test scripts/m51s-check-proof.test.ts` 9 pass/0 fail, exit 0 (T2 verifier).
+- M51t-AC5: not run this phase (full suite ~15 min); baseline 981c072 was 1159 pass/0 fail exit 0; tsc clean after T1 and T2. For the reviewer.
+
 ### Validation
+
+- `cd server && bun test && bun run typecheck` (M51t-AC5; reviewer runs once)
+- `cd server && bun test scripts/m51s-check-proof.test.ts` (M51t-AC4) - exit 0
+- `cd server && bun test src/http/jobsScenarioReview.test.ts src/http/jobsStepDefinitionReview.test.ts && bun run typecheck` (AC1-AC3) - exit 0
 
 ### Review
 

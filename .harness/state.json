@@ -24722,7 +24722,7 @@
         "FR78"
       ],
       "traces": "FR78, AC51, AC52",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "981c072275ce53c0f0cee2fabe60c5fe4d2fb688 on m51t-check-review-instructions",
@@ -24732,31 +24732,41 @@
           "id": "M51t-AC1",
           "text": "Through the server API with a scripted fake Ollama, the scenario review's request tells the reviewer that a step not yet in the step library is expected and is never a reason to fail on its own, and still lists FR78(A)'s fail grounds (including wrong *new* / *keeps working* labels); the requests the fake Ollama receives show it.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsScenarioReview.test.ts (M51p request-contents test: system message has new-step sentence and all six fail grounds incl. labels) - verifier 9 pass/0 fail, .harness/evidence/M51t-T1-verifier.log"
+          ]
         },
         {
           "id": "M51t-AC2",
           "text": "Through the server API with a scripted fake Ollama, the step-definition review's request tells the reviewer that calling code the approved change will write (e.g. a new argument the request adds) is expected and is not a reason to fail, and still lists FR78(B)'s fail grounds (a step definition that does not do what its step's words say, a `Then` that does not assert the stated result, code that depends on something the approved change will not provide).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsStepDefinitionReview.test.ts (M51q-AC1 test: system message has the calls-to-new-code sentence and the three fail grounds) - verifier 16 pass/0 fail, .harness/evidence/M51t-T2-verifier.log"
+          ]
         },
         {
           "id": "M51t-AC3",
           "text": "Through the server API with a scripted fake Ollama, every scenario-review and step-definition-review call, re-asks after an invalid verdict included, is sent with temperature 0 and the same fixed seed, as the requests the fake Ollama receives show; the options of the other job calls are unchanged.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "Both review tests assert temperature 0 / seed 78 (REVIEW_SAMPLING) on every review call incl. the empty/invalid re-ask tests, and no temperature/seed on any non-review request; .harness/evidence/M51t-T1-verifier.log, .harness/evidence/M51t-T2-verifier.log"
+          ]
         },
         {
           "id": "M51t-AC4",
           "text": "The accepted M51s proof script's offline test passes on the amended reviews: `cd server && bun test scripts/m51s-check-proof.test.ts` exits 0.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "cd server && bun test scripts/m51s-check-proof.test.ts -> 9 pass/0 fail, exit 0 at ee1eef8 tree; .harness/evidence/M51t-T2-verifier.log"
+          ]
         },
         {
           "id": "M51t-AC5",
           "text": "`cd server && bun test && bun run typecheck` exits 0.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "Not run in this phase (full suite ~15 min); baseline 981c072 full bun test 1159 pass/0 fail exit 0 (navigator brief); tsc --noEmit exit 0 at T1 and T2. Reviewer to run: cd server && bun test && bun run typecheck"
+          ]
         }
       ],
       "tasks": [
@@ -24774,16 +24784,53 @@
             "Cheap attempt 1: PASS; verifier 9 pass/0 fail, tsc clean, scope OK, tests not weakened"
           ],
           "status": "ACCEPTED",
-          "commit": null,
+          "commit": "8ae40cc",
           "evidence": [
             ".harness/evidence/M51t-T1-verifier.log",
             ".harness/evidence/M51t-T1-worker.log"
+          ]
+        },
+        {
+          "id": "M51t-T2",
+          "title": "step-definition review: calls-to-new-code sentence and REVIEW_SAMPLING",
+          "packet": ".harness/tasks/M51t-T2.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "one prompt sentence and one options change in one request builder, reusing T1's constant; assertions stated in packet"
+          },
+          "attempts": [
+            "Cheap attempt 1: PASS; verifier 16 pass/0 fail on both review files, tsc clean, scope OK, tests not weakened; m51s-check-proof.test.ts 9 pass/0 fail exit 0"
+          ],
+          "status": "ACCEPTED",
+          "commit": "ee1eef8",
+          "evidence": [
+            ".harness/evidence/M51t-T2-verifier.log",
+            ".harness/evidence/M51t-T2-worker.log",
+            ".harness/evidence/M51t-T2-red.log"
           ]
         }
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "cd server && bun test && bun run typecheck",
+          "purpose": "M51t-AC5 milestone validation (reviewer runs once)",
+          "result": "not run by orchestrator"
+        },
+        {
+          "command": "cd server && bun test scripts/m51s-check-proof.test.ts",
+          "purpose": "M51t-AC4",
+          "result": "exit 0, 9 pass (verifier, T2)"
+        },
+        {
+          "command": "cd server && bun test src/http/jobsScenarioReview.test.ts src/http/jobsStepDefinitionReview.test.ts && bun run typecheck",
+          "purpose": "M51t-AC1..AC3 focused",
+          "result": "exit 0, 16 pass (verifier, T2)"
+        }
+      ],
       "follow_ups": [
         "Planning note: Planned 2026-10-15 (owner decision \"Update plan, carry on\"). Size/shape: 5 criteria (run it); shape OK (AC1-AC3 through the server API with the scripted fake Ollama); complexity signals: none named; not split.",
         "Not covered by amended FR78's text, so M51u may still miss on them (AC51 allows one more round): the first run's job 05 scenario reviews never objected to the *new* label (bad/05), and the step-definition review passed bad/06 attempt 2 and bad/02 attempt 3. Instruction changes beyond amended FR78 are out of scope here.",
