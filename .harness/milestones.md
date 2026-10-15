@@ -1233,7 +1233,7 @@ Add a correction milestone (e.g. M51t) that amends the M51p/M51q review prompts 
 
 ## M51t — The two check reviews accept new steps and calls to code the change will write, and give the same verdict every time
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1247,13 +1247,15 @@ C16 (jobs and projects, D-M36-1)
 
 ### As-Built
 
+.harness/as-built/M51t.md - RECORDED - 3/3 files attributed; component C16; 4 cross-component edges; 1 claim mismatch (documentary: C16 defined only under ## Deviations D-M36-1, not ## Components)
+
 ### Acceptance Criteria
 
-- [ ] **M51t-AC1**: Through the server API with a scripted fake Ollama, the scenario review's request tells the reviewer that a step not yet in the step library is expected and is never a reason to fail on its own, and still lists FR78(A)'s fail grounds (including wrong *new* / *keeps working* labels); the requests the fake Ollama receives show it.
-- [ ] **M51t-AC2**: Through the server API with a scripted fake Ollama, the step-definition review's request tells the reviewer that calling code the approved change will write (e.g. a new argument the request adds) is expected and is not a reason to fail, and still lists FR78(B)'s fail grounds (a step definition that does not do what its step's words say, a `Then` that does not assert the stated result, code that depends on something the approved change will not provide).
-- [ ] **M51t-AC3**: Through the server API with a scripted fake Ollama, every scenario-review and step-definition-review call, re-asks after an invalid verdict included, is sent with temperature 0 and the same fixed seed, as the requests the fake Ollama receives show; the options of the other job calls are unchanged.
-- [ ] **M51t-AC4**: The accepted M51s proof script's offline test passes on the amended reviews: `cd server && bun test scripts/m51s-check-proof.test.ts` exits 0.
-- [ ] **M51t-AC5**: `cd server && bun test && bun run typecheck` exits 0.
+- [x] **M51t-AC1**: Through the server API with a scripted fake Ollama, the scenario review's request tells the reviewer that a step not yet in the step library is expected and is never a reason to fail on its own, and still lists FR78(A)'s fail grounds (including wrong *new* / *keeps working* labels); the requests the fake Ollama receives show it.
+- [x] **M51t-AC2**: Through the server API with a scripted fake Ollama, the step-definition review's request tells the reviewer that calling code the approved change will write (e.g. a new argument the request adds) is expected and is not a reason to fail, and still lists FR78(B)'s fail grounds (a step definition that does not do what its step's words say, a `Then` that does not assert the stated result, code that depends on something the approved change will not provide).
+- [x] **M51t-AC3**: Through the server API with a scripted fake Ollama, every scenario-review and step-definition-review call, re-asks after an invalid verdict included, is sent with temperature 0 and the same fixed seed, as the requests the fake Ollama receives show; the options of the other job calls are unchanged.
+- [x] **M51t-AC4**: The accepted M51s proof script's offline test passes on the amended reviews: `cd server && bun test scripts/m51s-check-proof.test.ts` exits 0.
+- [x] **M51t-AC5**: `cd server && bun test && bun run typecheck` exits 0.
 
 ### Baseline
 
@@ -1279,6 +1281,8 @@ Per criterion:
 - `cd server && bun test src/http/jobsScenarioReview.test.ts src/http/jobsStepDefinitionReview.test.ts && bun run typecheck` (AC1-AC3) - exit 0
 
 ### Review
+
+- Cycle 1: PASS. Reviewer tier Mid (sonnet; ORDINARY_IMPLEMENTATION; both tasks Cheap/haiku, sonnet is the review floor), diff 981c072..c984807, whole milestone, every criterion graded. Per criterion: AC1 PASS, AC2 PASS, AC3 PASS, AC4 PASS, AC5 PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Review log .harness/evidence/M51t-review.log (full suite 1159 pass/0 fail, tsc clean).
 
 ### Review Cycles
 
