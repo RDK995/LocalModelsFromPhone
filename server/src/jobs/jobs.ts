@@ -41,6 +41,8 @@ export const MAX_REJECTIONS = 3;
 export const MAX_REVIEW_REWRITES = 3;
 /** FR78: an invalid or empty verdict is re-asked up to twice, so 3 review calls at most. */
 export const MAX_REVIEW_CALLS = 3;
+/** FR78 (amended 2026-10-15): both reviews run with temperature 0 and a fixed seed, so the same inputs get the same verdict. */
+export const REVIEW_SAMPLING = { temperature: 0, seed: 78 } as const;
 /** 4 attempts in total, shared by lint/typecheck (FR79), the step-definition review (FR78, later) and the red gate (FR67 as amended 2026-10-13). */
 export const MAX_STEP_DEFINITION_ATTEMPTS = 4;
 
@@ -2220,13 +2222,14 @@ export class JobService {
             "(4) the steps are not in Given, When, Then order or do not read as plain sentences; " +
             "(5) a scenario tests the test tooling rather than behaviour (for example \"the test file exists\" or \"pytest passes\"); " +
             "(6) a label is wrong: \"new\" is behaviour this job adds (it must fail before the work is done), \"keeps_working\" is behaviour the project already has. " +
+            "A step that is not yet in the project's step library is expected: the library shows which steps exist, and a new step is never a reason to fail on its own. " +
             "Otherwise pass it. Reply with JSON only: {\"verdict\": \"pass\" or \"fail\", \"reasons\": [{\"scenario\": the scenario's name, \"reason\": what is wrong}]}. " +
             "A fail needs at least one reason; a pass needs none.",
         },
         { role: "user", content: parts.join("\n\n") },
       ],
       format: SCENARIO_REVIEW_SCHEMA,
-      options: { num_ctx: this.jobNumCtx },
+      options: { num_ctx: this.jobNumCtx, ...REVIEW_SAMPLING },
       think: false,
     };
   }

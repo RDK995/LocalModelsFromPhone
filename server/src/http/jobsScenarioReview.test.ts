@@ -5,6 +5,7 @@ import { join } from "path";
 import { createServer, setValidToken, type OllamaStateClient } from "./server";
 import { createProject } from "../jobs/createProject";
 import { addToStepLibrary } from "../jobs/stepLibrary";
+import { REVIEW_SAMPLING } from "../jobs/jobs";
 
 /** M51p / FR78 (A): every scenario proposal is reviewed by a fresh-context job-model call before the owner sees it. */
 
@@ -143,6 +144,25 @@ describe("M51p scenario review", () => {
     expect(text).not.toContain('"scenarios"');
     expect(reviews[0].think).toBe(false);
     expect(reviews[0].options.num_ctx).toBe(32768);
+    // M51t-AC1: the reviewer is told a new step is expected, and every fail ground is still listed
+    const system = reviews[0].messages.find((m: any) => m.role === "system").content;
+    expect(system).toContain("a new step is never a reason to fail on its own");
+    expect(system).toContain("do not match the owner's request");
+    expect(system).toContain("correct code could not pass");
+    expect(system).toContain("code or implementation detail");
+    expect(system).toContain("Given, When, Then order");
+    expect(system).toContain("tests the test tooling");
+    expect(system).toContain('"new"');
+    expect(system).toContain("keeps_working");
+    // M51t-AC3: the review is sampled with temperature 0 and a fixed seed; the other job calls carry neither
+    expect(reviews[0].options.temperature).toBe(0);
+    expect(reviews[0].options.seed).toBe(78);
+    expect(reviews[0].options).toEqual({ num_ctx: 32768, ...REVIEW_SAMPLING });
+    for (const r of requests.filter((x) => !isReview(x))) {
+      expect(r.options.temperature).toBeUndefined();
+      expect(r.options.seed).toBeUndefined();
+      expect(r.options.num_ctx).toBe(32768);
+    }
     // the review comes after the proposal request and before anything else
     expect(requests.map((r) => (isReview(r) ? "review" : isProposal(r) ? "proposal" : "other")).slice(-2)).toEqual(["proposal", "review"]);
   }
@@ -251,6 +271,11 @@ describe("M51p scenario review", () => {
     }
     expect(requests.filter(isReview)).toHaveLength(3);
     expect(textOf(requests.filter(isReview)[2])).toBe(textOf(requests.filter(isReview)[0]));
+    // M51t-AC3: the re-asks are sampled the same way as the first call
+    for (const r of requests.filter(isReview)) {
+      expect(r.options.temperature).toBe(0);
+      expect(r.options.seed).toBe(78);
+    }
     expect(steps(shown)).toEqual(["questions:ok", "proposal:ok", "scenario_review:invalid", "scenario_review:invalid", "scenario_review:ok"]);
     expect(shown.proposals).toHaveLength(1);
     expect(shown.proposals[0].review_objection).toBeUndefined();
