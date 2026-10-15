@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M51s",
+  "current_milestone": "M51t",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -81,7 +81,7 @@
     "FR74": "M49",
     "FR80": "M51n",
     "FR79": "M51o",
-    "FR78": "M51p",
+    "FR78": "M51t",
     "FR81": "M51r"
   },
   "milestones": {
@@ -24588,7 +24588,7 @@
       "architecture": "C16 (jobs and projects, D-M36-1); C4 model control",
       "requirements": [],
       "traces": "AC51",
-      "status": "BLOCKED",
+      "status": "DEFERRED",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "f0cc224670bf458fe252188caf71573560f110d4 on m51s-live-check-review-proof",
@@ -24682,7 +24682,8 @@
         "M51s-T1 verifier caveat: offline test runs the full checks only for job 03 (bad+good) and job 05 (good); the README claim that all six good fixtures pass lint/red gate is first exercised by the live run (T2). README line refs for jobs 01, 02, 04 and 06 lint lines were not spot-checked (03 and 06 Then refs matched verbatim).",
         "Job-model file ~/.phone-models/job-model.json left on {\"model\": \"qwen3-coder-next:latest\", \"num_ctx\": 32768} (before: qwen3.6:35b-a3b, job-model-before.json). Restoring it is not covered by the owner consent; FR81 names the coder model as the job model, so likely keep - owner question.",
         "Live reviews are not stable: bad/05 scenario review failed twice then passed the identical proposal; consider whether a single review call is enough.",
-        "State file is ~1550 lines but every settled milestone before M51s is already a stub; the bulk is M51 (IN_PROGRESS). Archiving cannot reduce it further until M51 settles."
+        "State file is ~1550 lines but every settled milestone before M51s is already a stub; the bulk is M51 (IN_PROGRESS). Archiving cannot reduce it further until M51 settles.",
+        "M51s closed short of DONE — owner decision 2026-10-15 (implement session). Question asked: \"Yesterday you decided how to fix the check reviews: new steps and calls to not-yet-written code are allowed, reviews always give the same answer, and all twelve sets have to come out right in one run, with one retry allowed. That decision is written into the requirements. But the step-by-step plan still shows the live test as stuck, and there's no step yet for actually changing the reviews. The rules I follow say not to unstick it myself, because rearranging the plan is your call. Should I update the plan and carry on?\" Owner's answer (selected option): \"Update plan, carry on\" — \"Add a new step that changes the two reviews (instructions, same answer every time) and builds that. Then move the live test after it, with its pass bar changed to your new 'all twelve right' rule. This session only plans and builds. Nothing on the Mac changes, and I'll ask before the roughly 10-minute live re-run.\" Effect: M51s settles as DEFERRED, not DONE. AC1 stays PASS and AC2-AC4 stay FAIL as recorded; nothing is re-graded. The first live run (.harness/evidence/M51s/) is kept as the record of the reviews before the 2026-10-15 amendment (AC51 as amended, commit 9436133). The review fix is M51t (amended FR78) and the live re-run is M51u (amended AC51's pass bar), both after this milestone. The job-model file stays on qwen3-coder-next:latest (Decisions, \"Fix the check reviews and re-run AC51's proof\"), which answers this milestone's follow-up about restoring it."
       ],
       "complexity_signals": [
         "IMPLEMENTATION_PLUS_LIVE_PROOF"
@@ -24703,7 +24704,129 @@
         ],
         "remaining": "Decide whether to change the scenario and step-definition review instructions (tell the reviewer new steps are expected and code the change will write is allowed) and re-run this 8-minute proof, or accept the reviews as they are.",
         "recommended": "Reopen as a new correction milestone (e.g. M51t) that amends the M51p/M51q review prompts, then re-run M51s live (about 10 minutes of Mac time). Separately decide whether the Mac job-model file stays on qwen3-coder-next:latest (FR81 makes it the job model) or goes back to qwen3.6:35b-a3b."
+      },
+      "closure": {
+        "by": "human",
+        "date": "2026-10-15",
+        "decision": "close short of DONE; first live run kept as the record of the reviews before the 2026-10-15 amendment; review fix M51t, live re-run M51u",
+        "question": "Yesterday you decided how to fix the check reviews: new steps and calls to not-yet-written code are allowed, reviews always give the same answer, and all twelve sets have to come out right in one run, with one retry allowed. That decision is written into the requirements. But the step-by-step plan still shows the live test as stuck, and there's no step yet for actually changing the reviews. The rules I follow say not to unstick it myself, because rearranging the plan is your call. Should I update the plan and carry on?",
+        "answer": "\"Update plan, carry on\" — \"Add a new step that changes the two reviews (instructions, same answer every time) and builds that. Then move the live test after it, with its pass bar changed to your new 'all twelve right' rule. This session only plans and builds. Nothing on the Mac changes, and I'll ask before the roughly 10-minute live re-run.\""
       }
+    },
+    "M51t": {
+      "id": "M51t",
+      "title": "The two check reviews accept new steps and calls to code the change will write, and give the same verdict every time",
+      "outcome": "Amended FR78 (owner decisions 2026-10-15: Decisions \"Fix the check reviews and re-run AC51's proof\", commit 9436133; and \"Update plan, carry on\"), after the first AC51 live run (M51s, DEFERRED; .harness/evidence/M51s/) failed known-good checks. The FR78(A) scenario review's instructions say a step not yet in the step library is expected and is never a reason to fail on its own; the FR78(B) step-definition review's instructions say calling code the approved change will write (e.g. a new argument the request adds) is expected and is not a reason to fail; both review calls run with temperature 0 and a fixed seed, so the same inputs get the same verdict. Code and offline tests only: nothing on the Mac changes; the live proof is M51u. FR78 ownership moves here from M51p (DONE before the amendment). Signals counted: none named (one subsystem, server/src/jobs; about 2-3 production files; about 3 worker tasks; no live proof); not split.",
+      "architecture": "C16 (jobs and projects, D-M36-1)",
+      "requirements": [
+        "FR78"
+      ],
+      "traces": "FR78, AC51, AC52",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M51t-AC1",
+          "text": "Through the server API with a scripted fake Ollama, the scenario review's request tells the reviewer that a step not yet in the step library is expected and is never a reason to fail on its own, and still lists FR78(A)'s fail grounds (including wrong *new* / *keeps working* labels); the requests the fake Ollama receives show it.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51t-AC2",
+          "text": "Through the server API with a scripted fake Ollama, the step-definition review's request tells the reviewer that calling code the approved change will write (e.g. a new argument the request adds) is expected and is not a reason to fail, and still lists FR78(B)'s fail grounds (a step definition that does not do what its step's words say, a `Then` that does not assert the stated result, code that depends on something the approved change will not provide).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51t-AC3",
+          "text": "Through the server API with a scripted fake Ollama, every scenario-review and step-definition-review call, re-asks after an invalid verdict included, is sent with temperature 0 and the same fixed seed, as the requests the fake Ollama receives show; the options of the other job calls are unchanged.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51t-AC4",
+          "text": "The accepted M51s proof script's offline test passes on the amended reviews: `cd server && bun test scripts/m51s-check-proof.test.ts` exits 0.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51t-AC5",
+          "text": "`cd server && bun test && bun run typecheck` exits 0.",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [
+        "Planning note: Planned 2026-10-15 (owner decision \"Update plan, carry on\"). Size/shape: 5 criteria (run it); shape OK (AC1-AC3 through the server API with the scripted fake Ollama); complexity signals: none named; not split.",
+        "Not covered by amended FR78's text, so M51u may still miss on them (AC51 allows one more round): the first run's job 05 scenario reviews never objected to the *new* label (bad/05), and the step-definition review passed bad/06 attempt 2 and bad/02 attempt 3. Instruction changes beyond amended FR78 are out of scope here.",
+        "M51p's archived Outcome still reads \"Owns: FR78\"; ownership in state.json moved to M51t on 2026-10-15 for the amendment. The archive is left unchanged (content is moved, never edited)."
+      ],
+      "complexity_signals": [],
+      "plan": null,
+      "planning_notes": [
+        "Planning note: Planned 2026-10-15 (owner decision \"Update plan, carry on\"). Size/shape: 5 criteria (run it); shape OK (AC1-AC3 through the server API with the scripted fake Ollama); complexity signals: none named; not split."
+      ]
+    },
+    "M51u": {
+      "id": "M51u",
+      "title": "The amended check reviews get all twelve of run 5's check sets right in one live run on the Mac",
+      "outcome": "Re-run of AC51's live proof as amended 2026-10-15, after M51t is DONE. Replaces M51s's live run (M51s DEFERRED by the owner's decision of 2026-10-15; its first run, .harness/evidence/M51s/, is kept as the record of the reviews before the amendment). Reuses the accepted proof script (M51s-T1, e09930d, server/scripts/m51s-check-proof.ts) with `--out ../.harness/evidence/M51u` so the first run's evidence is not overwritten. Pass bar: all twelve sets (six of run 5's bad sets, six known-good) right in one run, and a bad set counts as caught only when the review's reason names its run 5 fault (job 05: the mislabelled *new* scenario). If the run misses, AC51 allows one more round of fixes and one more run: set this milestone BLOCKED with the misses, and the fixes go in a correction milestone inserted before a second run; if that run also misses, the work goes back to the owner. The Mac's job-model file stays on `qwen3-coder-next:latest` (num_ctx 32768). Nothing runs on the Mac without a fresh owner OK for the roughly 10 minutes of Mac time. Signals counted: at most IMPLEMENTATION_PLUS_LIVE_PROOF (any script change is test code only); seam checked: not split.",
+      "architecture": "C16 (jobs and projects, D-M36-1); C4 model control",
+      "requirements": [],
+      "traces": "AC51",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M51u-AC1",
+          "text": "Before anything runs on the Mac, the owner is asked and agrees to the roughly 10 minutes of Mac time this run uses and to any Ken Code server restart it needs (answers recorded verbatim); `~/.phone-models/job-model.json` reads `{\"model\": \"qwen3-coder-next:latest\", \"num_ctx\": 32768}` before and after the run and is not changed.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51u-AC2",
+          "text": "Live with `qwen3-coder-next:latest` on M51t's code, through the accepted proof script, the scenario review fails run 5's proposals of jobs 01, 02, 04, 06 and 05, each with a reason that names its run 5 fault: 01 code in a step, 02 the title is never passed, 04 tests the test tooling, 06 steps out of order, 05 \"Greet normally without loud argument\" mislabelled *new*.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51u-AC3",
+          "text": "In the same run, the lint/typecheck step catches job 04's step-file lint error and job 06's unused import (fixed automatically or sent back), and the step-definition review fails run 5's step definitions whose `Then` does not assert the stated result, with a reason that names that fault.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51u-AC4",
+          "text": "In the same run, the known-good proposals and step definitions for all six requests pass both reviews and the red gate, so all twelve sets are right in one run; every verdict's reasons are saved under `.harness/evidence/M51u/`.",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [
+        "Planning note: Planned 2026-10-15 (owner decision \"Update plan, carry on\"). Size/shape: 4 criteria (run it); shape OK (AC2-AC4 live through the server's own review, lint/typecheck and red-gate paths via the proof script); complexity signal at most IMPLEMENTATION_PLUS_LIVE_PROOF, seam checked: not split.",
+        "Whether a reason \"names its run 5 fault\" is judged from the saved reasons against the faults listed in AC51; the proof script's pass/fail table does not decide it on its own."
+      ],
+      "complexity_signals": [
+        "IMPLEMENTATION_PLUS_LIVE_PROOF"
+      ],
+      "plan": null,
+      "planning_notes": [
+        "Planning note: Planned 2026-10-15 (owner decision \"Update plan, carry on\"). Size/shape: 4 criteria (run it); shape OK (AC2-AC4 live through the server's own review, lint/typecheck and red-gate paths via the proof script); complexity signal at most IMPLEMENTATION_PLUS_LIVE_PROOF, seam checked: not split."
+      ]
     },
     "M51": {
       "id": "M51",
