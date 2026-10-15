@@ -24887,17 +24887,19 @@
       "architecture": "C16 (jobs and projects, D-M36-1); C4 model control",
       "requirements": [],
       "traces": "AC51",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "29472e81fcd08a523eb739d339c47b77cd53ea95 on m51u-live-check-rerun",
       "as_built": null,
       "criteria": [
         {
           "id": "M51u-AC1",
           "text": "Before anything runs on the Mac, the owner is asked and agrees to the roughly 10 minutes of Mac time this run uses and to any Ken Code server restart it needs (answers recorded verbatim); `~/.phone-models/job-model.json` reads `{\"model\": \"qwen3-coder-next:latest\", \"num_ctx\": 32768}` before and after the run and is not changed.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/milestones.md M51u Evidence: owner OK 2026-10-15 (verbatim)"
+          ]
         },
         {
           "id": "M51u-AC2",
@@ -24918,7 +24920,23 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M51u-T1",
+          "title": "live re-run of the check proof with qwen3-coder-next:latest",
+          "packet": ".harness/tasks/M51u-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "operate an accepted script live (about 10 minutes); no code change; judged from saved evidence"
+          },
+          "attempts": [],
+          "status": "DISPATCHED",
+          "commit": null,
+          "evidence": []
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],

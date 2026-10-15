@@ -1226,7 +1226,7 @@ Per criterion:
 
 ## M51u — The amended check reviews get all twelve of run 5's check sets right in one live run on the Mac
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1249,7 +1249,12 @@ C16 (jobs and projects, D-M36-1); C4 model control
 
 ### Baseline
 
+29472e81fcd08a523eb739d339c47b77cd53ea95 on m51u-live-check-rerun
+
 ### Evidence
+
+- M51u-AC1 consent: Owner OK for M51u-AC1, asked by the implement session on 2026-10-15 before dispatch. Question asked verbatim: "We changed how the AI checks its own work plans, and now we need to see if it gets all twelve test cases right. There are six bad plans it should reject and six good ones it should accept. To find out, it has to run for real on your Mac with the coding model for about 10 minutes. The Ken Code server on the Mac might need a restart while that happens. The model settings on the Mac stay exactly as they are. Can I go ahead?" Owner's answer verbatim: "Yes, go ahead" (option description: "Uses about 10 minutes of the Mac, and restarts the Ken Code server if needed. Your answer gets recorded as the OK."). Covers this one run only; a second run (AC51's allowed fix round) needs a fresh owner OK. ~/.phone-models/job-model.json read {"model": "qwen3-coder-next:latest", "num_ctx": 32768} at phase open, before dispatch.
+- M51u-T1 — live re-run     Mid (ORDINARY_IMPLEMENTATION), attempt 3: dispatched (packet .harness/tasks/M51u-T1.md)
 
 ### Validation
 
