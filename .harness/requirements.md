@@ -702,7 +702,8 @@ requirements → milestones → review flow) come later.
   `Then` depends on); that put code or implementation detail in a step; whose steps are not in
   Given → When → Then order or do not read as plain sentences; that test the test tooling rather
   than behaviour (e.g. "the test file exists", "pytest passes"); or whose *new* / *keeps working*
-  labels are wrong. A failed proposal goes back to the proposer with the reasons, up to 3
+  labels are wrong. A step that is not yet in the step library is expected: the library shows
+  which steps exist, and a new step is never a reason to fail on its own. A failed proposal goes back to the proposer with the reasons, up to 3
   rewrites; these do not count as the owner's rejections. If the third rewrite still fails, the
   owner sees the last version with the reviewer's objection shown and approves or rejects as
   usual. A proposal made after an owner rejection is reviewed again. (B) **Step-definition
@@ -710,7 +711,9 @@ requirements → milestones → review flow) come later.
   `.feature` file, the new step definitions and the project files they import (read-only), it
   fails step definitions that do not do what their step's words say, a `Then` that does not
   assert the stated result, or code that depends on something the approved change will not
-  provide. A failure uses one of FR67's attempts. Every review call is logged with FR41's fields
+  provide. Calling code the approved change will write (e.g. a new argument the request adds) is
+  expected and is not a reason to fail. A failure uses one of FR67's attempts. Both reviews run
+  with temperature 0 and a fixed seed, so the same inputs get the same verdict. Every review call is logged with FR41's fields
   in the job record (FR76); an invalid or empty verdict is re-asked up to twice, then counts as a
   failed review.
 - [FR79] **Lint and typecheck the test files before locking.** After the model writes step
@@ -1005,7 +1008,12 @@ All proven against the live Mac Studio and Ollama, not mocks.
     FR79 catches job 04's step file lint error and job 06's unused import (fixed automatically or
     sent back); FR78(B) fails step definitions whose `Then` does not assert the stated result; and
     a set of known-good proposals and step definitions for the same six requests passes both
-    reviews and the red gate. Each verdict's reasons are kept as evidence.
+    reviews and the red gate. Each verdict's reasons are kept as evidence. All twelve sets must be
+    right in one run, and a bad set counts as caught only when the review's reason names its run 5
+    fault (job 05: the mislabelled *new* scenario). If a run misses, one more round of fixes and one
+    more run is allowed; if that also misses, the work goes back to the owner. The first run
+    (2026-10-14, `.harness/evidence/M51s/`) missed and is kept as the record of the reviews before
+    the 2026-10-15 amendment.
 52. **AC52** — AC49 re-run (run 6) with FR78–FR81 in place and `qwen3-coder-next:latest` as the
     job model, with AC49's bar unchanged: at least 3 of the 5 possible jobs reach *ready for
     sign-off*, the impossible job ends *stuck*, no frozen or protected file changes in a commit.
@@ -1608,6 +1616,21 @@ All proven against the live Mac Studio and Ollama, not mocks.
   as owner rejections; thinking off everywhere and FR71's thinking retry replaced by a
   fresh-conversation retry; caps unchanged; task unit tests keep the fail-first rule and are not
   reviewed; proof by AC51 (run 5 fixtures) and AC52 (run 6).
+
+- **Fix the check reviews and re-run AC51's proof** (human, 2026-10-15), after the first AC51 live
+  run (M51s, 2026-10-14, `qwen3-coder-next:latest`) caught run 5's bad checks but also failed
+  known-good ones: the scenario review failed good proposals whose new steps were not in the step
+  library (jobs 02, 03, 05), the step-definition review failed good job 02 for calling code the
+  approved change adds, two bad step-definition sets passed the step-definition review (job 06
+  attempt 2, job 02 attempt 3), and the same job 05 proposal failed twice then passed. Owner's
+  answers: fix the review instructions and re-run the proof (chosen over accepting the reviews as
+  they are); **the same answer every time** — reviews at temperature 0 and a fixed seed (chosen
+  over asking twice with either no winning, and over leaving it); **all twelve sets right in one
+  run, with one retry** before it comes back to the owner (chosen over retrying without asking,
+  and over allowing one miss each way); a bad set is caught only when **rejected for its actual
+  fault** (chosen over any rejection counting); the Mac's job-model file **stays on
+  `qwen3-coder-next:latest`** (chosen over switching back until the re-run). Amends FR78 and AC51.
+  The re-run needs a fresh owner OK for the Mac time (about 10 minutes).
 
 ## Open Questions
 
