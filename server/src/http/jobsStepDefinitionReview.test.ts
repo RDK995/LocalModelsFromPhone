@@ -4,6 +4,7 @@ import { tmpdir } from "os";
 import { join } from "path";
 import { createServer, setValidToken, type OllamaStateClient } from "./server";
 import { createProject } from "../jobs/createProject";
+import { REVIEW_SAMPLING } from "../jobs/jobs";
 
 /** M51q / FR78 (B): the new step definitions are reviewed by a fresh-context job-model call after lint/typecheck and before the red gate. */
 
@@ -145,6 +146,21 @@ describe("M51q step-definition review", () => {
     expect(text).toContain("features/steps/shout.steps.ts");
     expect(text).toContain("HELPER-ONLY-LINE-4417");
     expect(text).toContain("src/shoutHelper.ts");
+    // M51t-AC2: the review is told that calling code the approved change will write is expected, and keeps every fail ground
+    const system = review.messages[0].content as string;
+    expect(system).toContain("Calling code the approved change will write");
+    expect(system).toContain("is not a reason to fail");
+    expect(system).toContain("does not do what its step's words say");
+    expect(system).toContain("does not assert the result its words state");
+    expect(system).toContain("depends on something the approved change will not provide");
+    // M51t-AC3: the review is sampled like the scenario review; every other job call carries no temperature or seed
+    expect(review.options).toMatchObject(REVIEW_SAMPLING);
+    expect(review.options.temperature).toBe(0);
+    expect(review.options.seed).toBe(78);
+    for (const r of requests.slice(from).filter((r) => !isReview(r))) {
+      expect(r.options).not.toHaveProperty("temperature");
+      expect(r.options).not.toHaveProperty("seed");
+    }
     expect(text).not.toContain(WRITER_PROMPT);
     expect(text).not.toContain("Pattern to follow");
     expect(eventsOf(job, "step_definition_review")).toEqual(["attempt 1: review: passed"]);
@@ -214,6 +230,11 @@ describe("M51q step-definition review", () => {
     }
     const reviews = requests.slice(from).filter(isReview);
     expect(reviews).toHaveLength(3);
+    // M51t-AC3: re-asks after an invalid verdict are sampled the same way as the first call
+    for (const r of reviews) {
+      expect(r.options.temperature).toBe(0);
+      expect(r.options.seed).toBe(78);
+    }
     expect(textOf(reviews[2])).toBe(textOf(reviews[0]));
     expect(eventsOf(job, "red_gate")).toEqual(["attempt 1: passed"]);
     const calls = job.model_calls.filter((c: any) => c.step === "step_definition_review");

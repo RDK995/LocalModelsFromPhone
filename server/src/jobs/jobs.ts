@@ -2180,13 +2180,14 @@ export class JobService {
             "(1) a step definition does not do what its step's words say; " +
             "(2) a Then step does not assert the result its words state; " +
             "(3) the code depends on something the approved change will not provide (a file, function or value that neither exists in the project nor is part of the change). " +
+            "Calling code the approved change will write (for example a new argument the request adds) is expected and is not a reason to fail. " +
             "Otherwise pass them. Reply with JSON only: {\"verdict\": \"pass\" or \"fail\", \"reasons\": [{\"step\": the step's words, \"reason\": what is wrong}]}. " +
             "A fail needs at least one reason; a pass needs none.",
         },
         { role: "user", content: parts.join("\n\n") },
       ],
       format: STEP_DEFINITION_REVIEW_SCHEMA,
-      options: { num_ctx: this.jobNumCtx },
+      options: { num_ctx: this.jobNumCtx, ...REVIEW_SAMPLING },
       think: false,
     };
   }

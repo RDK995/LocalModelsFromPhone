@@ -1,0 +1,72 @@
+bun test v1.4.0 (1381054db)
+
+src/http/jobsStepDefinitionReview.test.ts:
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":0,"load_duration":11,"prompt_eval_count":22,"prompt_eval_duration":33,"eval_count":44,"eval_duration":55,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":1,"wall_ms":0,"load_duration":11,"prompt_eval_count":22,"prompt_eval_duration":33,"eval_count":44,"eval_duration":55,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":0,"load_duration":11,"prompt_eval_count":22,"prompt_eval_duration":33,"eval_count":44,"eval_duration":55,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","think":false,"attempt":1,"wall_ms":0,"load_duration":11,"prompt_eval_count":22,"prompt_eval_duration":33,"eval_count":44,"eval_duration":55,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","think":false,"attempt":2,"wall_ms":0,"load_duration":11,"prompt_eval_count":22,"prompt_eval_duration":33,"eval_count":44,"eval_duration":55,"thinking_chars":0,"outcome":"ok"}
+146 |     expect(text).toContain("features/steps/shout.steps.ts");
+147 |     expect(text).toContain("HELPER-ONLY-LINE-4417");
+148 |     expect(text).toContain("src/shoutHelper.ts");
+149 |     // M51t-AC2: the review is told that calling code the approved change will write is expected, and keeps every fail ground
+150 |     const system = review.messages[0].content as string;
+151 |     expect(system).toContain("Calling code the approved change will write");
+                         ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "Calling code the approved change will write"
+Received: "You review the step definitions written for a behaviour-driven coding job, before the red gate runs them. You did not write them. The new behaviour is not implemented yet, so a new scenario is expected to fail on an assertion for now. Fail the step definitions if any of these is true: (1) a step definition does not do what its step's words say; (2) a Then step does not assert the result its words state; (3) the code depends on something the approved change will not provide (a file, function or value that neither exists in the project nor is part of the change). Otherwise pass them. Reply with JSON only: {\"verdict\": \"pass\" or \"fail\", \"reasons\": [{\"step\": the step's words, \"reason\": what is wrong}]}. A fail needs at least one reason; a pass needs none."
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsStepDefinitionReview.test.ts:151:20)
+(fail) M51q step-definition review > M51q-AC1: after lint and typecheck the step definitions are reviewed by a fresh call carrying request, answers, feature, step file and the imported file; a pass reaches the red gate [3488.89ms]
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":0,"load_duration":11,"prompt_eval_count":22,"prompt_eval_duration":33,"eval_count":44,"eval_duration":55,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":1,"wall_ms":0,"load_duration":11,"prompt_eval_count":22,"prompt_eval_duration":33,"eval_count":44,"eval_duration":55,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":2,"wall_ms":0,"load_duration":11,"prompt_eval_count":22,"prompt_eval_duration":33,"eval_count":44,"eval_duration":55,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":0,"load_duration":11,"prompt_eval_count":22,"prompt_eval_duration":33,"eval_count":44,"eval_duration":55,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","think":false,"attempt":1,"wall_ms":0,"load_duration":11,"prompt_eval_count":22,"prompt_eval_duration":33,"eval_count":44,"eval_duration":55,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","think":false,"attempt":2,"wall_ms":0,"load_duration":11,"prompt_eval_count":22,"prompt_eval_duration":33,"eval_count":44,"eval_duration":55,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":0,"load_duration":11,"prompt_eval_count":22,"prompt_eval_duration":33,"eval_count":44,"eval_duration":55,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":1,"wall_ms":0,"load_duration":11,"prompt_eval_count":22,"prompt_eval_duration":33,"eval_count":44,"eval_duration":55,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":0,"load_duration":11,"prompt_eval_count":22,"prompt_eval_duration":33,"eval_count":44,"eval_duration":55,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":2,"wall_ms":0,"load_duration":11,"prompt_eval_count":22,"prompt_eval_duration":33,"eval_count":44,"eval_duration":55,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":0,"load_duration":11,"prompt_eval_count":22,"prompt_eval_duration":33,"eval_count":44,"eval_duration":55,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","think":false,"attempt":1,"wall_ms":0,"load_duration":11,"prompt_eval_count":22,"prompt_eval_duration":33,"eval_count":44,"eval_duration":55,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","think":false,"attempt":2,"wall_ms":0,"load_duration":11,"prompt_eval_count":22,"prompt_eval_duration":33,"eval_count":44,"eval_duration":55,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":0,"load_duration":11,"prompt_eval_count":22,"prompt_eval_duration":33,"eval_count":44,"eval_duration":55,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":1,"wall_ms":0,"load_duration":11,"prompt_eval_count":22,"prompt_eval_duration":33,"eval_count":44,"eval_duration":55,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":0,"load_duration":11,"prompt_eval_count":22,"prompt_eval_duration":33,"eval_count":44,"eval_duration":55,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":2,"wall_ms":1,"load_duration":11,"prompt_eval_count":22,"prompt_eval_duration":33,"eval_count":44,"eval_duration":55,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":0,"load_duration":11,"prompt_eval_count":22,"prompt_eval_duration":33,"eval_count":44,"eval_duration":55,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":3,"wall_ms":0,"load_duration":11,"prompt_eval_count":22,"prompt_eval_duration":33,"eval_count":44,"eval_duration":55,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":1,"load_duration":11,"prompt_eval_count":22,"prompt_eval_duration":33,"eval_count":44,"eval_duration":55,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":4,"wall_ms":0,"load_duration":11,"prompt_eval_count":22,"prompt_eval_duration":33,"eval_count":44,"eval_duration":55,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":1,"load_duration":11,"prompt_eval_count":22,"prompt_eval_duration":33,"eval_count":44,"eval_duration":55,"thinking_chars":0,"outcome":"ok"}
+230 |     }
+231 |     const reviews = requests.slice(from).filter(isReview);
+232 |     expect(reviews).toHaveLength(3);
+233 |     // M51t-AC3: re-asks after an invalid verdict are sampled the same way as the first call
+234 |     for (const r of reviews) {
+235 |       expect(r.options.temperature).toBe(0);
+                                          ^
+error: expect(received).toBe(expected)
+
+Expected: 0
+Received: undefined
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsStepDefinitionReview.test.ts:235:37)
+(fail) M51q step-definition review > M51q-AC3: an empty verdict, then invalid JSON, then a pass: three review calls, the red gate runs, and every call is in the record with FR41's fields [3252.94ms]
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":0,"load_duration":11,"prompt_eval_count":22,"prompt_eval_duration":33,"eval_count":44,"eval_duration":55,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":1,"wall_ms":0,"load_duration":11,"prompt_eval_count":22,"prompt_eval_duration":33,"eval_count":44,"eval_duration":55,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":0,"load_duration":11,"prompt_eval_count":22,"prompt_eval_duration":33,"eval_count":44,"eval_duration":55,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":2,"wall_ms":0,"load_duration":11,"prompt_eval_count":22,"prompt_eval_duration":33,"eval_count":44,"eval_duration":55,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":3,"wall_ms":0,"load_duration":11,"prompt_eval_count":22,"prompt_eval_duration":33,"eval_count":44,"eval_duration":55,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":2,"wall_ms":0,"load_duration":11,"prompt_eval_count":22,"prompt_eval_duration":33,"eval_count":44,"eval_duration":55,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":0,"load_duration":11,"prompt_eval_count":22,"prompt_eval_duration":33,"eval_count":44,"eval_duration":55,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","think":false,"attempt":1,"wall_ms":0,"load_duration":11,"prompt_eval_count":22,"prompt_eval_duration":33,"eval_count":44,"eval_duration":55,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","think":false,"attempt":2,"wall_ms":0,"load_duration":11,"prompt_eval_count":22,"prompt_eval_duration":33,"eval_count":44,"eval_duration":55,"thinking_chars":0,"outcome":"ok"}
+
+ 5 pass
+ 2 fail
+ 48 expect() calls
+Ran 7 tests across 1 file. [23.86s]
