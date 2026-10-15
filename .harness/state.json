@@ -24588,7 +24588,7 @@
       "architecture": "C16 (jobs and projects, D-M36-1); C4 model control",
       "requirements": [],
       "traces": "AC51",
-      "status": "IN_PROGRESS",
+      "status": "BLOCKED",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "f0cc224670bf458fe252188caf71573560f110d4 on m51s-live-check-review-proof",
@@ -24605,20 +24605,26 @@
         {
           "id": "M51s-AC2",
           "text": "Live with `qwen3-coder-next:latest`, the scenario review fails run 5's proposals of jobs 01 (code in a step), 02 (the title is never passed), 04 (tests the test tooling) and 06 (steps out of order), and job 05's proposal with \"Greet normally without loud argument\" labelled *new*.",
-          "status": "PENDING",
-          "evidence": []
+          "status": "FAIL",
+          "evidence": [
+            ".harness/evidence/M51s/summary.md: scenario review failed every review of run 5 proposals for jobs 01, 02, 04, 06 (bad/0{1,2,4,6}-*.json scenario_reviews, 4/4 fail each). Job 05 (bad/05-py-greet-shout.json): reviews 1-2 failed but neither reason objects to \"Greet normally without loud argument\" being labelled new; review 3 passed the same single proposal. Job-05 clause not met."
+          ]
         },
         {
           "id": "M51s-AC3",
           "text": "Live, the lint/typecheck step catches job 04's step-file lint error and job 06's unused import (fixed automatically or sent back), and the step-definition review fails step definitions whose `Then` does not assert the stated result.",
-          "status": "PENDING",
-          "evidence": []
+          "status": "FAIL",
+          "evidence": [
+            "PARTIAL (recorded as FAIL): .harness/evidence/M51s/bad/04-py-farewell.json and bad/06-py-greet-default.json: lint/typecheck passed with fixed_automatically on every attempt (unused import importlib removed). Step-definition review failed most bad step definitions, but passed bad/06 attempt 2 (red gate then failed: \"got Hello, None!\") and bad/02 attempt 3 (red gate passed). Lint clause met; step-review clause met only in part."
+          ]
         },
         {
           "id": "M51s-AC4",
           "text": "Live, a set of known-good proposals and step definitions for the same six requests passes both reviews and the red gate; every verdict's reasons are saved under `.harness/evidence/M51s/`.",
-          "status": "PENDING",
-          "evidence": []
+          "status": "FAIL",
+          "evidence": [
+            ".harness/evidence/M51s/summary.md: known-good set passed both reviews and the red gate only for jobs 01 and 06 (04 after one failed review). Good 02, 03, 05: scenario review failed 4/4, reasons \"steps not in the existing step library\" (good/0{2,3,5}-*.json scenario_reviews) - not a FR78(A) ground. Good 02: step-definition review failed 4/4, reasons \"imports src/greet.ts directly\" and \"greet does not take a title yet\" (the change will provide it) - not a FR78(B) ground. Reasons are saved (clause 2 met)."
+          ]
         }
       ],
       "tasks": [
@@ -24652,15 +24658,31 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "operate accepted script live; long-running, judged from saved evidence"
           },
-          "attempts": [],
-          "status": "PENDING"
+          "attempts": [
+            "Mid attempt 3: CONTINUE (no rung spent): job-model file switched, run started detached 2026-10-14T21:00:14Z, handoff .harness/tasks/M51s-T2.md.handoff.md",
+            "Run finished 2026-10-14T21:08:05Z, live-run.log ends EXIT=0, 12 job runs written; outputs judged by the coordinator directly from the saved JSON; no worker continuation dispatched because the results block the milestone (AC4 fails on the server reviews, not on the script)"
+          ],
+          "status": "RUN_COMPLETE_BLOCKED",
+          "evidence": [
+            ".harness/evidence/M51s/live-run.log",
+            ".harness/evidence/M51s/summary.md",
+            ".harness/evidence/M51s/summary.json",
+            ".harness/evidence/M51s/bad/",
+            ".harness/evidence/M51s/good/",
+            ".harness/evidence/M51s/job-model-before.json",
+            ".harness/evidence/M51s/job-model-after.json",
+            ".harness/evidence/M51s/ollama-ps-before.json"
+          ]
         }
       ],
       "reviews": [],
       "findings": [],
       "validation": [],
       "follow_ups": [
-        "M51s-T1 verifier caveat: offline test runs the full checks only for job 03 (bad+good) and job 05 (good); the README claim that all six good fixtures pass lint/red gate is first exercised by the live run (T2). README line refs for jobs 01, 02, 04 and 06 lint lines were not spot-checked (03 and 06 Then refs matched verbatim)."
+        "M51s-T1 verifier caveat: offline test runs the full checks only for job 03 (bad+good) and job 05 (good); the README claim that all six good fixtures pass lint/red gate is first exercised by the live run (T2). README line refs for jobs 01, 02, 04 and 06 lint lines were not spot-checked (03 and 06 Then refs matched verbatim).",
+        "Job-model file ~/.phone-models/job-model.json left on {\"model\": \"qwen3-coder-next:latest\", \"num_ctx\": 32768} (before: qwen3.6:35b-a3b, job-model-before.json). Restoring it is not covered by the owner consent; FR81 names the coder model as the job model, so likely keep - owner question.",
+        "Live reviews are not stable: bad/05 scenario review failed twice then passed the identical proposal; consider whether a single review call is enough.",
+        "State file is ~1550 lines but every settled milestone before M51s is already a stub; the bulk is M51 (IN_PROGRESS). Archiving cannot reduce it further until M51 settles."
       ],
       "complexity_signals": [
         "IMPLEMENTATION_PLUS_LIVE_PROOF"
@@ -24670,7 +24692,18 @@
       "planning_notes": [
         "Shape/size check 2026-10-13 (planning after run 5): 4 criteria.",
         "Pick-up check 2026-10-14 (continuation 1): 4 criteria (run it); shape OK (AC2-AC4 live through the server's own review, lint/typecheck and red-gate paths via a proof script); complexity signal IMPLEMENTATION_PLUS_LIVE_PROOF only, seam checked (script is test code only): not split. M51q archived by the previous invocation (1588 -> 1540 lines)."
-      ]
+      ],
+      "escalation": {
+        "problem": "The live run (EXIT=0, 8 minutes) shows the FR78 reviews on qwen3-coder-next:latest reject known-good checks for reasons FR78 does not allow: scenario review fails good proposals of jobs 02, 03, 05 every time because their new steps are not in the existing step library; step-definition review fails good job 02 every time because it calls code the approved change has not written yet. AC4 cannot pass, and AC2 (job 05) and AC3 (step review) pass only in part.",
+        "affected": "M51s-AC2 (job 05 clause), M51s-AC3 (step-review clause), M51s-AC4; AC51; FR78(A)/(B) as built in M51p/M51q (DONE).",
+        "attempts": [
+          "Live run with the accepted proof script (M51s-T1, e09930d): all 12 job/set runs completed, verdicts and reasons in .harness/evidence/M51s/.",
+          "Checked FR78 text (requirements.md 696-712): neither \"step not in the library\" nor \"calls code not yet written\" is a fail ground; new steps and red-first step definitions are the normal case (FR67, FR80).",
+          "No repository-only fix: M51s owns no production code (test script only); changing the review instructions belongs to M51p/M51q and needs a fresh live run."
+        ],
+        "remaining": "Decide whether to change the scenario and step-definition review instructions (tell the reviewer new steps are expected and code the change will write is allowed) and re-run this 8-minute proof, or accept the reviews as they are.",
+        "recommended": "Reopen as a new correction milestone (e.g. M51t) that amends the M51p/M51q review prompts, then re-run M51s live (about 10 minutes of Mac time). Separately decide whether the Mac job-model file stays on qwen3-coder-next:latest (FR81 makes it the job model) or goes back to qwen3.6:35b-a3b."
+      }
     },
     "M51": {
       "id": "M51",

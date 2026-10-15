@@ -1206,7 +1206,7 @@ eab5dea2c02df0f0a551728c5054dc34a1dd170e on m51r-coder-model-thinking-off
 
 ## M51s — The check reviews and the lint step catch run 5's bad checks live on the Mac with the coder model
 
-Status: IN_PROGRESS
+Status: BLOCKED
 
 ### Outcome
 
@@ -1242,6 +1242,29 @@ f0cc224670bf458fe252188caf71573560f110d4 on m51s-live-check-review-proof
 - Continuation 1 handoff (CONTINUE): remaining is M51s-T2, the live run (packet .harness/tasks/M51s-T2.md, Mid, not yet dispatched; nothing on the Mac has changed yet). Next: dispatch harness:worker (sonnet) on that packet; it switches ~/.phone-models/job-model.json, starts the run detached with log .harness/evidence/M51s/live-run.log, and may return CONTINUE with .harness/tasks/M51s-T2.md.handoff.md while the run goes on. When the log ends EXIT=, verify the evidence against AC2-AC4, record, set REVIEW (validation for the reviewer: `cd server && bun test scripts/m51s-check-proof.test.ts && bun run typecheck` plus the saved live evidence; the reviewer must not need to rerun the live hour).
   Note: coordinator brief said the launchd server com.harness.server was running (pid 58544); this navigator's ps grep saw no server process. Check before relying on either.
 - Continuation 2 (CONTINUE): server check 2026-10-14: com.harness.server IS running (pid 58544, started 2026-10-13 19:11:23; not restarted). M51s-T2 dispatched, Mid (sonnet), attempt 3: worker returned CONTINUE (no rung spent) with handoff .harness/tasks/M51s-T2.md.handoff.md. Done on the Mac: ~/.phone-models/job-model.json switched from {"model": "qwen3.6:35b-a3b", "num_ctx": 32768} (.harness/evidence/M51s/job-model-before.json) to {"model": "qwen3-coder-next:latest", "num_ctx": 32768} (job-model-after.json); /api/ps before run in ollama-ps-before.json. Live run started detached 2026-10-14T21:00:14Z, pids 28585 (sh) / 28587 (bun), log .harness/evidence/M51s/live-run.log; first line confirms 'job model in use: qwen3-coder-next:latest (num_ctx 32768)'; at 21:00:33Z the first scenario_review call (01-ts-farewell/bad) was forwarded to Ollama, /api/ps empty (model loading). Next: DO NOT start the run again (pgrep -f m51s-check-proof); wait until the log ends EXIT= (expected an hour or more), then dispatch a fresh Mid worker continuation with the packet + handoff paths to report per job/set, verify with harness:verifier, judge against AC2-AC4, commit evidence, set REVIEW.
+- M51s-T2 — live run on the Mac      Mid, attempt 3: CONTINUE (no rung spent) while the detached run went on; run finished 2026-10-14T21:08:05Z (started 21:00:14Z, about 8 minutes), .harness/evidence/M51s/live-run.log ends EXIT=0, 12 job/set runs written (bad/, good/, summary.md, summary.json). Judged by the coordinator directly from the saved JSON; no further worker dispatched because the results block the milestone.
+- M51s-AC2 — FAIL (job 05 clause). Scenario review failed 4/4 reviews of run 5's proposals for jobs 01, 02, 04, 06 (bad/0{1,2,4,6}-*.json scenario_reviews). Job 05 (bad/05-py-greet-shout.json): reviews 1-2 failed, neither reason objects to "Greet normally without loud argument" being labelled new; review 3 passed the same single proposal.
+- M51s-AC3 — FAIL (partial). Lint/typecheck: jobs 04 and 06 bad passed with fixed_automatically on every attempt (unused import importlib removed) - met. Step-definition review failed most bad step definitions but passed bad/06 attempt 2 (red gate then failed, "got 'Hello, None!'") and bad/02 attempt 3 (red gate passed) - met only in part.
+- M51s-AC4 — FAIL. Known-good set passed both reviews and the red gate only for jobs 01 and 06 (04 after one failed review). Good 02, 03, 05: scenario review failed 4/4 because their new steps "are not in the existing step library" - not an FR78(A) ground. Good 02: step-definition review failed 4/4 because it "imports src/greet.ts directly" and greet "does not take a title yet" (the approved change provides it) - not an FR78(B) ground. Every verdict's reasons are saved under .harness/evidence/M51s/ (that clause met).
+
+### Escalation
+
+Problem:
+The live proof ran to completion (EXIT=0, about 8 minutes). The FR78 reviews on qwen3-coder-next:latest catch run 5's bad checks, but they also reject known-good checks for reasons FR78 does not allow: the scenario review fails good proposals for jobs 02, 03 and 05 every time because their new steps are not already in the step library, and the step-definition review fails good job 02 every time because it calls code the approved change has not written yet.
+
+Requirement/milestone affected:
+M51s-AC4 (fails), M51s-AC2 job-05 clause (fails), M51s-AC3 step-review clause (partial); AC51; FR78(A)/(B) as built in M51p/M51q (DONE).
+
+Attempts made:
+1. Live run with the accepted proof script (M51s-T1, e09930d); all 12 job/set runs completed; verdicts and reasons in .harness/evidence/M51s/ (summary.md table).
+2. Checked FR78 (requirements.md 696-712): neither "step not in the library" nor "calls code not yet written" is a fail ground; new steps and red-first step definitions are the normal case (FR67, FR80).
+3. No fix is possible inside M51s: it owns test code only; changing the review instructions is M51p/M51q production code and needs a fresh live run.
+
+Remaining issue:
+Whether to change the two review instructions and re-run this proof, or accept the reviews as they are.
+
+Recommended decision:
+Add a correction milestone (e.g. M51t) that amends the M51p/M51q review prompts to say new steps are expected and code the approved change will write is allowed, then re-run M51s live (about 10 minutes of Mac time, needs a fresh owner OK). Separately: decide whether the Mac job-model file stays on qwen3-coder-next:latest (FR81 makes it the job model) or goes back to qwen3.6:35b-a3b.
 
 ### Validation
 
@@ -1257,6 +1280,10 @@ f0cc224670bf458fe252188caf71573560f110d4 on m51s-live-check-review-proof
 - Planning note: Pick-up check 2026-10-14 (continuation 1): 4 criteria (run it); shape OK (AC2-AC4 live through the server's own review, lint/typecheck and red-gate paths via a proof script); complexity signal IMPLEMENTATION_PLUS_LIVE_PROOF only, seam checked: not split.
 - Ordering: inserted before M51's sixth run by the owner's decision of 2026-10-13 after run 5 ("Review the checks, tidy them and switch to the coder model, after run 5", Decisions in .harness/requirements.md; FR78-FR81, AC51, AC52). Not a split of M51. Order is the order a job meets them: M51n labels (FR80) -> M51o lint/typecheck and the shared 4-attempt budget (FR79) -> M51p scenario review (FR78 A) -> M51q step-definition review (FR78 B) -> M51r coder model, thinking off (FR81) -> M51s live proof of AC51 on the Mac -> M51 resumes for run 6 (AC52). Nothing on the Mac (job-model file, server restart, live model time) changes without a fresh owner OK.
 - Planning note: Shape/size check 2026-10-13 (planning after run 5): 4 criteria; real entry point the live Mac via a proof script over the server's job paths.
+- Job-model file ~/.phone-models/job-model.json left on {"model": "qwen3-coder-next:latest", "num_ctx": 32768} (before: qwen3.6:35b-a3b, job-model-before.json). Restoring it is not covered by the owner consent; FR81 names the coder model as the job model, so likely keep - owner question.
+- Live reviews are not stable: bad/05 scenario review failed twice then passed the identical proposal.
+- milestones.md is ~1550 lines but every settled milestone before M51s is already a stub; the bulk is M51 (IN_PROGRESS), so archiving cannot shrink it further until M51 settles.
+
 
 ## M51 — Six prepared jobs run end to end on the Mac with the chosen job model
 
