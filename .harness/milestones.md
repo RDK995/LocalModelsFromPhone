@@ -1233,7 +1233,7 @@ Add a correction milestone (e.g. M51t) that amends the M51p/M51q review prompts 
 
 ## M51t — The two check reviews accept new steps and calls to code the change will write, and give the same verdict every time
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1256,6 +1256,8 @@ C16 (jobs and projects, D-M36-1)
 - [ ] **M51t-AC5**: `cd server && bun test && bun run typecheck` exits 0.
 
 ### Baseline
+
+981c072275ce53c0f0cee2fabe60c5fe4d2fb688 on m51t-check-review-instructions
 
 ### Evidence
 

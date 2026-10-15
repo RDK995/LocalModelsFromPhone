@@ -24722,10 +24722,10 @@
         "FR78"
       ],
       "traces": "FR78, AC51, AC52",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "981c072275ce53c0f0cee2fabe60c5fe4d2fb688 on m51t-check-review-instructions",
       "as_built": null,
       "criteria": [
         {
@@ -24769,7 +24769,12 @@
         "M51p's archived Outcome still reads \"Owns: FR78\"; ownership in state.json moved to M51t on 2026-10-15 for the amendment. The archive is left unchanged (content is moved, never edited)."
       ],
       "complexity_signals": [],
-      "plan": null,
+      "plan": {
+        "tasks": [
+          "M51t-T1",
+          "M51t-T2"
+        ]
+      },
       "planning_notes": [
         "Planning note: Planned 2026-10-15 (owner decision \"Update plan, carry on\"). Size/shape: 5 criteria (run it); shape OK (AC1-AC3 through the server API with the scripted fake Ollama); complexity signals: none named; not split."
       ]
