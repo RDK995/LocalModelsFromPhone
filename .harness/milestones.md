@@ -1195,62 +1195,11 @@ Correction milestone for AC51's one allowed round of fixes (owner decision 2026-
 
 Owns: none owned. Traces to: AC51, AC52.
 
-### Architecture
-
-C16 (jobs and projects, D-M36-1)
-
-### As-Built
-
-.harness/as-built/M51v.md - RECORDED - 8/8 files attributed; component C16; 4 edges (3 component/test, 1 to external uv/ruff); no claim mismatches (note: C16 defined only under ## Deviations D-M36-1, not ## Components)
-
-### Acceptance Criteria
-
-- [x] **M51v-AC1**: Through the server API with a scripted fake Ollama, the scenario review's request includes worked examples, each marked as a pass, of proposals that use steps not yet in the step library, written from the good proposals M51u's scenario review failed (jobs 01, 03 and 06 under `.harness/evidence/M51u/good/`); the request still carries the new-step sentence and FR78(A)'s fail grounds, as the requests the fake Ollama receives show.
-- [x] **M51v-AC2**: Through the server API with a scripted fake Ollama, the step-definition review's request tells the reviewer that the red gate requires each *new* scenario to fail before the change is made, so a `Then` whose assertion fails until the change is made is expected and is not a reason to fail, and includes worked examples, each marked as a pass, written from the step definitions M51u's review failed (job 02: a call to `greet(guest, title)` the change will add; job 03: an assertion that fails until `greet` is changed); the request still carries the calls-to-new-code sentence and FR78(B)'s fail grounds.
-- [x] **M51v-AC3**: Through the server API with a scripted fake Ollama, a scenario-review or step-definition-review reply of at least 4,000 characters is read in full and kept in full in the job record, and a review reply that stops at the length limit (`done_reason` "length") is recorded as cut off and re-asked as an invalid verdict rather than read as a verdict; review calls still run with temperature 0 and seed 78.
-- [x] **M51v-AC4**: Through the server API, when a Python job's step file has a lint finding that the safe fixes resolve, the job record's lint/typecheck entry names each resolved finding (its rule and file), not only the files the fixes changed.
-- [x] **M51v-AC5**: `cd server && bun test scripts/m51s-check-proof.test.ts && bun test && bun run typecheck` exits 0.
-
-### Baseline
-
-1211d09e6c8eeb49957850c0e623a44b53de8842 on m51v-review-fixes
-
-### Evidence
-
-- M51v-T1 — worked pass examples in both review prompts; step-definition review told new scenarios must fail first   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS. Verifier PASS: Tests command exit 0, 25 pass, scope OK, tests not weakened (.harness/evidence/M51v-T1-verifier.log). Commit 8710980.
-- M51v-T2 — review replies read and kept in full (REVIEW_NUM_PREDICT 8192, review replies unclipped); done_reason length recorded cut_off and re-asked   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS. Verifier PASS: Tests command exit 0, 284 pass, scope OK, tests not weakened (.harness/evidence/M51v-T2-verifier.log). Commit fda79f8.
-- M51v-T3 — lint record names each resolved finding; full suite   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS. Verifier PASS: full chain EXIT 0 (proof 9 pass, bun test 1166 pass/0 fail, tsc clean) on the T3 tree; fresh focused run 16 pass; scope OK; tests not weakened (Python toEqual split keeps ok and the exact fixed list, adds resolved F401; worker's I001 reason unconfirmed) (.harness/evidence/M51v-T3-verifier.log). Commit aeb2546.
-- M51v-AC1: server/src/http/jobsScenarioReview.test.ts, worked pass examples in the scenario review request (T1, .harness/evidence/M51v-T1-verifier.log).
-- M51v-AC2: server/src/http/jobsStepDefinitionReview.test.ts, red-gate sentence and worked pass examples in the step-definition review request (T1, .harness/evidence/M51v-T1-verifier.log).
-- M51v-AC3: T2 API tests, long review reply kept in full; done_reason length recorded cut_off and re-asked; temperature 0, seed 78 (.harness/evidence/M51v-T2-verifier.log).
-- M51v-AC4: server/src/http/jobsStepFileChecks.test.ts M51o-AC1 test, job record contains "safe fixes resolved F401 in features/steps/shout_steps.py" (T3, .harness/evidence/M51v-T3-verifier.log).
-- M51v-AC5: full chain EXIT 0, 1166 pass/0 fail, tsc clean (.harness/evidence/M51v-T3-verifier.log).
-
-### Validation
-
-- `cd server && bun test scripts/m51s-check-proof.test.ts && bun test && bun run typecheck` (M51v-AC5; reviewer runs once): exit 0 on the T3 tree, .harness/evidence/M51v-T3-verifier.log.
-- `cd server && bun test src/jobs/stepFileChecks.test.ts src/http/jobsStepFileChecks.test.ts` (M51v-AC4 focused): exit 0, 16 pass (verifier, T3).
-
-### Review
-
-- Cycle 1: PASS. Reviewer tier Mid (sonnet; ORDINARY_IMPLEMENTATION; all three tasks Mid/sonnet), diff 1211d09..00befaa, whole milestone, every criterion graded. Per criterion: AC1 PASS, AC2 PASS, AC3 PASS, AC4 PASS, AC5 PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 1 OPTIONAL (recorded under Follow-ups). Review log .harness/evidence/M51v-review.log (proof 9 pass; full suite 1166 pass/0 fail; tsc clean).
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Review cycle 1 OPTIONAL (not implemented): when a later check fails after the safe fixes, the failed step_file_checks event does not name the findings the safe fixes resolved, although the result carries `resolved` (server/src/jobs/jobs.ts, failed-event push near line 1090). Suggested: append the same resolved list to the failed event's detail.
-- Planning note: Planned 2026-10-16 (owner decision "1", fix and retry). Size/shape: 5 criteria (run it); shape OK (AC1-AC4 through the server API with the scripted fake Ollama); complexity signals: none named; not split.
-- The worked examples are written from the proof's own known-good fixtures (the owner's chosen fix), so a pass in M51w shows the reviews accept these shapes, not that they generalise; AC52 (run 6) is the wider test.
-- Not directly addressed by this round's fixes, so M51w may still miss on them: M51u's bad/04 and bad/05 scenario-review reasons did not name their run 5 faults, and the step-definition review passed bad/05's step definitions on all four attempts. Fix (c) may help bad/06, whose reply was cut off.
-- Out of AC51's scope: Ollama returned 503 on the plan step after the checks (M51u good/01, 04, 05, 06); run 6 (AC52) would hit it.
-- Verifier caveats on T3 for the reviewer: (a) the API test pins only the F401 resolved finding; the fixture may also yield I001 and no test asserts it; (b) jobs.ts names resolved findings only on the passed branch, so when lint still fails after the safe fixes the 'failed (lint)' entry does not name what the fixes resolved; no test covers that.
+Detail: `.harness/archive/M51v.md`
 
 ## M51w — The check reviews get all twelve of run 5's check sets right in the second and final live run on the Mac
 
-Status: BLOCKED
+Status: DEFERRED
 
 ### Outcome
 
@@ -1323,6 +1272,140 @@ Owner to choose: (a) change AC51/FR78 so the two model reviews advise rather tha
 - Whether a reason "names its run 5 fault" is judged from the saved reasons against the faults listed in AC51; the proof script's pass/fail table does not decide it on its own.
 - The packet's `tail -f | grep -m1` wait did not return after EXIT=0 and left waiter processes; future live-run packets need another wait method.
 - All 12 job runs end final_state "stuck" after the checks; not examined here.
+- M51w closed short of DONE - owner decision 2026-10-16, Decisions "A separate review model, and the step-definition review sees existing step files", commit 744b87c. The escalation offered (a) advisory reviews, (b) run the reviews on a stronger model than the job model, then one new live run, or (c) drop the automatic reviews. After the owner's own trials on branch trial-thinking-checkers (.harness/evidence/M51w-trial/, .harness/evidence/review-bench/: qwen3.8:27b think-off with existing step files shown, 26/26 tuning, 24/26 held-out), the owner chose a form of (b), agreeing FR82 (separate review model qwen3.8:27b, thinking off) and FR83 (the step-definition review sees existing step files) ("Yes, write it up"), and on proof chose one live AC51 run with no retry (over one retry, and over trusting the bench and going straight to run 6). Effect: M51w settles as DEFERRED, not DONE; AC1 stays PASS and AC2-AC4 stay FAIL as recorded; nothing is re-graded. Its run (.harness/evidence/M51w/) and the escalation above are kept as the record of the reviews with the job model as reviewer. The work is M51x (FR83) and M51y (FR82), code and offline tests only, then M51z, the one live AC51 run with the review model (fresh owner OK; a miss goes straight back to the owner).
+
+## M51x — The step-definition review is shown the project's existing step files, marked as not under review
+
+Status: TODO
+
+### Outcome
+
+FR83 (owner decision 2026-10-16, Decisions "A separate review model, and the step-definition review sees existing step files", commit 744b87c), after M51w (DEFERRED; .harness/evidence/M51w/). FR78(B)'s request includes the project's step-definition files as they were before the job (the step library's code), marked as already in the project and not under review, so the review can tell a step the feature reuses from a missing one and can fail new files that define an existing step again. Code and offline tests only: nothing on the Mac changes. Planned as three milestones from that decision (M51x FR83, M51y FR82, M51z the one live AC51 run): the decision carries two independently demonstrable outcomes (MULTIPLE_OUTCOMES) and FR82 changes which model is loaded during and after a job (CONCURRENCY_LIFECYCLE) - two signals require a split - and the live proof (IMPLEMENTATION_PLUS_LIVE_PROOF) is kept apart from the code. Signals counted for this part: none named (one subsystem, server/src/jobs; about 1-2 production files; about 2 worker tasks; no live proof); not split.
+
+Owns: FR83. Traces to: AC53, AC51, AC52.
+
+### Architecture
+
+C16 (jobs and projects, D-M36-1)
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M51x-AC1**: Through the server API with a scripted fake Ollama, for a TypeScript and a Python project that already have step-definition files, the step-definition review's request contains each of the project's step-definition files with its content as it was before the job, marked as already in the project and not under review, apart from the new step definitions under review; a step-definition file the job changes appears there only in its pre-job form, and a file the job adds appears only among the files under review.
+- [ ] **M51x-AC2**: Through the server API with a scripted fake Ollama, the step-definition review's instructions say the existing files are the step library's code and are not under review, and that a new step definition that defines again a step the existing files already define is a reason to fail; FR78(B)'s other fail grounds, M51v's worked pass examples and red-gate sentence, and temperature 0 with seed 78 are still in the request.
+- [ ] **M51x-AC3**: Through the server API with a scripted fake Ollama, a job on a project with no existing step-definition files still gets its step-definition review, and the request says there are none.
+- [ ] **M51x-AC4**: `cd server && bun test scripts/m51s-check-proof.test.ts && bun test && bun run typecheck` exits 0.
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planning note: Planned 2026-10-16 (owner decision 2026-10-16, Decisions "A separate review model, and the step-definition review sees existing step files", commit 744b87c). Size/shape: 4 criteria (run it); shape OK (AC1-AC3 through the server API with the scripted fake Ollama); complexity signals for this part: none named; first part of a three-way plan split on MULTIPLE_OUTCOMES + CONCURRENCY_LIFECYCLE.
+- AC53's FR83 clause (the step-definition review request contains the pre-job step-definition files marked as not under review) is proven here; AC53's FR82 clauses are M51y's.
+- Made by Claude (recorded in the Decisions entry): FR83 sends all pre-job step-definition files; toy projects are small, so no size cap is planned.
+- Ordering: inserted after M51w (DEFERRED) by the owner decision 2026-10-16, Decisions "A separate review model, and the step-definition review sees existing step files", commit 744b87c (FR82, FR83, AC53; AC51 amended to one live run with no retry): M51x FR83 (code and offline tests) -> M51y FR82 (code and offline tests) -> M51z the one live AC51 run with the review model (fresh owner OK; a miss goes straight back to the owner) -> M51 resumes for run 6 (AC52, amended). Split three ways on MULTIPLE_OUTCOMES + CONCURRENCY_LIFECYCLE, with IMPLEMENTATION_PLUS_LIVE_PROOF kept apart from the code. Ownership: FR83 -> M51x; FR82 -> M51y; FR77 (from M47), FR78 (from M51t), FR81 (from M51r) -> M51y for their 2026-10-16 amendments. Nothing on the Mac changes without a fresh owner OK.
+
+## M51y — Both check reviews run on a separate review model swapped in for each review, and the job model is always loaded back
+
+Status: TODO
+
+### Outcome
+
+FR82 and the 2026-10-16 amendments to FR77, FR78 and FR81 (owner decision 2026-10-16, Decisions "A separate review model, and the step-definition review sees existing step files", commit 744b87c), after M51x. Both FR78 reviews run on the review model named in `~/.phone-models/job-model.json` beside the job model (qwen3.8:27b on the Mac), thinking off, at the job's num_ctx (32768); the job model does all writing, planning and coding. Each review is a swap: load the review model, review, load the job model back before the writer's next call; when the job leaves *running* the job model is the one left loaded. Swap time is outside FR71's job time budget. A job does not start when the review model is missing, with the reason; a review-model load failure mid-job is a failed review call under FR78's re-ask rule, and the job model is never the reviewer. FR77's Ollama version check covers the review model. Each review call's FR41 record names the answering model. Code and offline tests only (AC53, scripted fake Ollama): the Mac's config file is not changed here; adding the review model name to it is M51z's, with the owner's OK. Ownership: FR82 here; FR77 (from M47), FR78 (from M51t) and FR81 (from M51r) move here because their 2026-10-16 amendments are built here. Signals counted: CONCURRENCY_LIFECYCLE (which model is loaded during and after a job); seam checked: routing the reviews, swapping and the end-of-job reload are one mechanism and cannot be demonstrated apart; refusal and budget are small edges of it; not split further. 6 criteria: size noted under Follow-ups.
+
+Owns: FR82, FR77, FR78, FR81. Traces to: AC53, AC51, AC52.
+
+### Architecture
+
+C16 (jobs and projects, D-M36-1); C4 model control
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M51y-AC1**: Through the server API with a scripted fake Ollama and a job-model config that names a job model and a review model, both FR78 reviews (scenario and step-definition) are sent to the review model with thinking off and the job's num_ctx, every other job call (questions, proposal, step definitions, planning, worker turns) is sent to the job model, and each review call's FR41 record in the job record names the review model as the model that answered.
+- [ ] **M51y-AC2**: Through the server API with a scripted fake Ollama, the review model is loaded before each review and the job model is loaded back with its num_ctx before the writer's next call; when the job leaves *running* (ready for sign-off, *stuck* or thrown away) while the review model is resident, the job model is loaded back first and is the model left loaded.
+- [ ] **M51y-AC3**: Through the server API, a job does not start when the configured review model is not installed in Ollama, or when the config names no review model, and the reason is shown in the job's record and API response; when the installed Ollama version differs from the pinned one, FR77's JSON-validity check runs for the review model as well as the job model, and a review model with fewer than 95 of 100 valid decisions refuses the job with the reason.
+- [ ] **M51y-AC4**: Through the server API with a scripted fake Ollama, when the review model fails to load mid-job, that review counts as a failed review call under FR78's re-ask rule, the job goes on from there, and the job model is never sent a review request.
+- [ ] **M51y-AC5**: Through the server API with a scripted fake Ollama whose model loads take measurable time, the swap time spent in the check phase is not counted toward FR71's job time budget, which starts at planning.
+- [ ] **M51y-AC6**: `cd server && bun test scripts/m51s-check-proof.test.ts && bun test && bun run typecheck` exits 0.
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planning note: Planned 2026-10-16 (owner decision 2026-10-16, Decisions "A separate review model, and the step-definition review sees existing step files", commit 744b87c). Size/shape: 6 criteria (run it; size noted here); shape OK (AC1-AC5 through the server API, AC1, AC2, AC4, AC5 with the scripted fake Ollama); complexity signal CONCURRENCY_LIFECYCLE, seam checked: not split further.
+- Planning decision (Claude): a config that names no review model is treated as a missing review model (the job does not start, with the reason), because FR82 forbids the job model standing in as reviewer. Until M51z adds the name on the Mac, jobs there would be refused once this code runs; this milestone restarts nothing on the Mac.
+- The config field name for the review model is this milestone's to choose and document; M51z writes it on the Mac.
+- FR73 (chat waits while a job runs) applies unchanged to the swaps: they are the server's, not a phone action (Edge cases, FR3/FR82). No criterion; do not change it.
+- The proof script (server/scripts/m51s-check-proof.ts) on the owner's trial branch has trial-only `--review-model`/`--review-think` options that reroute reviews in its proxy; FR82 makes that the server's job. Any change to the script is test code; M51z must not use the trial override.
+- Ordering: inserted after M51w (DEFERRED) by the owner decision 2026-10-16, Decisions "A separate review model, and the step-definition review sees existing step files", commit 744b87c (FR82, FR83, AC53; AC51 amended to one live run with no retry): M51x FR83 (code and offline tests) -> M51y FR82 (code and offline tests) -> M51z the one live AC51 run with the review model (fresh owner OK; a miss goes straight back to the owner) -> M51 resumes for run 6 (AC52, amended). Split three ways on MULTIPLE_OUTCOMES + CONCURRENCY_LIFECYCLE, with IMPLEMENTATION_PLUS_LIVE_PROOF kept apart from the code. Ownership: FR83 -> M51x; FR82 -> M51y; FR77 (from M47), FR78 (from M51t), FR81 (from M51r) -> M51y for their 2026-10-16 amendments. Nothing on the Mac changes without a fresh owner OK.
+
+## M51z — The check reviews on the review model get all twelve of run 5's check sets right in one live run on the Mac
+
+Status: TODO
+
+### Outcome
+
+AC51's live proof as amended 2026-10-16 (owner decision 2026-10-16, Decisions "A separate review model, and the step-definition review sees existing step files", commit 744b87c): one run with qwen3.8:27b as FR82's review model and FR83 in place, and no retry. After M51x and M51y are DONE. Only with a fresh owner OK (about 15 minutes of Mac time, adding the review model name to `~/.phone-models/job-model.json`, and any Ken Code server restart onto M51x/M51y's code); the job model stays `qwen3-coder-next:latest` at num_ctx 32768. Reuses the accepted proof script (M51s-T1, e09930d, server/scripts/m51s-check-proof.ts) with `--out ../.harness/evidence/M51z` so the M51s, M51u and M51w runs are kept, and without the trial-only review-model options: the server's own FR82 routing must send the reviews. Pass bar unchanged: all twelve sets (six of run 5's bad sets, six known-good) right in one run, and a bad set counts as caught only when the review's reason names its run 5 fault (job 05: the mislabelled *new* scenario). No retry: a miss sets this milestone BLOCKED with the misses and goes straight back to the owner; no correction milestone and no second run without a new owner decision. Signals counted: at most IMPLEMENTATION_PLUS_LIVE_PROOF (any script change is test code only, e.g. letting the proof's proxy pass the server's model-load calls through); seam checked: not split.
+
+Owns: none owned. Traces to: AC51.
+
+### Architecture
+
+C16 (jobs and projects, D-M36-1); C4 model control
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M51z-AC1**: Before anything runs on the Mac, the owner is asked afresh and agrees to the roughly 15 minutes of Mac time this run uses, to the review model's name being added to `~/.phone-models/job-model.json`, and to any Ken Code server restart it needs (answers recorded verbatim; earlier OKs do not carry over); `qwen3.8:27b` is installed; the file names `qwen3-coder-next:latest` with num_ctx 32768 as the job model and `qwen3.8:27b` as the review model before the run, and is unchanged after it.
+- [ ] **M51z-AC2**: Live with `qwen3-coder-next:latest` as the job model and `qwen3.8:27b` as the review model on M51x's and M51y's code, through the accepted proof script with no trial review-model override, the scenario review fails run 5's proposals of jobs 01, 02, 04, 06 and 05, each with a reason that names its run 5 fault: 01 code in a step, 02 the title is never passed, 04 tests the test tooling, 06 steps out of order, 05 "Greet normally without loud argument" mislabelled *new*.
+- [ ] **M51z-AC3**: In the same run, the lint/typecheck step catches job 04's step-file lint error and job 06's unused import (fixed automatically or sent back, with the record naming what was caught), and the step-definition review fails run 5's step definitions whose `Then` does not assert the stated result, with a reason that names that fault.
+- [ ] **M51z-AC4**: In the same run, the known-good proposals and step definitions for all six requests pass both reviews and the red gate, so all twelve sets are right in one run; every review call's record names `qwen3.8:27b` as the answering model; every verdict's reasons are saved under `.harness/evidence/M51z/`.
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planning note: Planned 2026-10-16 (owner decision 2026-10-16, Decisions "A separate review model, and the step-definition review sees existing step files", commit 744b87c). Size/shape: 4 criteria (run it); shape OK (AC2-AC4 live through the server's own review, lint/typecheck and red-gate paths via the proof script); complexity signal at most IMPLEMENTATION_PLUS_LIVE_PROOF, seam checked: not split.
+- One run, no retry (owner's choice 2026-10-16): a miss sets BLOCKED and goes straight back to the owner; do not insert a correction milestone.
+- Whether a reason "names its run 5 fault" is judged from the saved reasons against the faults listed in AC51; the proof script's pass/fail table does not decide it on its own.
+- The proof's proxy forwards only the two review calls and refuses the others (HTTP 503); the server's FR82 swap loads may need passing through. Check this before the live run; any change is test code.
+- M51w's packet wait (`tail -f | grep -m1`) left waiter processes; use another wait method.
+- All 12 M51w job runs ended stuck after the checks (the proxy refuses the plan step by design); not part of AC51.
+- Ordering: inserted after M51w (DEFERRED) by the owner decision 2026-10-16, Decisions "A separate review model, and the step-definition review sees existing step files", commit 744b87c (FR82, FR83, AC53; AC51 amended to one live run with no retry): M51x FR83 (code and offline tests) -> M51y FR82 (code and offline tests) -> M51z the one live AC51 run with the review model (fresh owner OK; a miss goes straight back to the owner) -> M51 resumes for run 6 (AC52, amended). Split three ways on MULTIPLE_OUTCOMES + CONCURRENCY_LIFECYCLE, with IMPLEMENTATION_PLUS_LIVE_PROOF kept apart from the code. Ownership: FR83 -> M51x; FR82 -> M51y; FR77 (from M47), FR78 (from M51t), FR81 (from M51r) -> M51y for their 2026-10-16 amendments. Nothing on the Mac changes without a fresh owner OK.
 
 ## M51 — Six prepared jobs run end to end on the Mac with the chosen job model
 
@@ -1578,6 +1661,7 @@ Close M51 short of DONE on the owner's word, recording that the chosen local job
 - Needs the owner (not planned as a fix; a product choice, not a defect): worker replies still cut off at the 8192-token cap (run 4: five replies, 259-309 s each of an 8-minute task, diagnosis Sections 4-5). Raising the cap (M51h's JOB_THINK_NUM_PREDICT) trades directly against the owner's FR62(c) 8-minute task limit (16384 tokens at ~34 tokens/s is the whole 8 minutes), and the other lever is when thinking is turned on (FR71's rung), which sits next to the think change the owner left out. Options for the owner: leave it; raise the cap; or think less on worker retries.
 - Leads seen in the M51i/run-4 records but not established as faults by the diagnosis, so not planned (revisit if the fifth run stops there): a step with an empty value (trial 04 "the name \"\"" undefined or pending; behave's {name} may not match an empty string); doubled quotes in a step text (run 4 04 "the greeting is \"\"Goodbye, Ken!\"\""); "I greet them" raising AttributeError 'Context' object has no attribute 'name' when no Given set the name (trial 05); TypeScript step-definition typecheck failures (run 4 02, exit 2); job 03's undefined steps (both runs).
 - Planning note 2026-10-13 (after run 5, implementation phase): the owner agreed requirements FR78-FR81 with AC51 and AC52 (Decisions, "Review the checks, tidy them and switch to the coder model, after run 5"; committed 3061f3a). The fixes are new implementation with several independently demonstrable outcomes, so not done inside M51 (proof only). Planned before M51 in the order a job meets them: M51n (FR80 labels), M51o (FR79 lint/typecheck, 4 shared attempts), M51p (FR78 A scenario review), M51q (FR78 B step-definition review), M51r (FR81 coder model, thinking off, fresh-conversation retry), M51s (AC51 live proof with run 5 fixtures). current_milestone set to M51n. AC52 (run 6) is AC49 re-run with an unchanged bar, so it stays with M51 rather than a new milestone: M51 now traces AC49 and AC52, its four criteria are unchanged in wording (AC1's 'job model of M35's Decisions' now resolves to FR81's qwen3-coder-next:latest, the 2026-10-13 decision superseding 2026-10-08 (b)), and AC52's one addition is M51-AC5. M51 resumes after M51s is DONE, only with a fresh owner OK for a restart and a sixth run. Archiving: milestones.md 1422 lines before planning; every settled milestone except M51m (most recently settled, protected) is already a stub and M51 is active, so nothing could be archived.
+- 2026-10-16 (owner decision 2026-10-16, Decisions "A separate review model, and the step-definition review sees existing step files", commit 744b87c): run 6 (AC52, amended: FR78-FR83 in place, qwen3.8:27b as the review model) waits on M51x, M51y and M51z.
 
 ## M52 — Ken Code jobs proven live on the owner's iPhone in Expo Go
 
