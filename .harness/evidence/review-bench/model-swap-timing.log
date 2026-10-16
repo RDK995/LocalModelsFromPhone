@@ -1,0 +1,18 @@
+== start 16:23:11Z
+qwen3-coder-next:latest    ca06e9e4087c    52 GB    100% GPU     32768      Forever    
+== A: ask for checker model while coding model stays loaded (no explicit unload)
+load qwen3.8:27b: wall 8.3s, ollama load_duration 0.0s 
+qwen3.8:27b    22130167c4c2    17 GB    100% GPU     32768      4 minutes from now    
+== cycle 1
+load qwen3-coder-next:latest: wall 19.3s, ollama load_duration 0.0s 
+load qwen3.8:27b: wall 7.3s, ollama load_duration 0.0s 
+== cycle 2
+load qwen3-coder-next:latest: wall 45.2s, ollama load_duration 0.0s 
+load qwen3.8:27b: wall 15.4s, ollama load_duration 0.0s 
+== cycle 3
+load qwen3-coder-next:latest: wall 19.2s, ollama load_duration 0.0s 
+load qwen3.8:27b: wall 15.7s, ollama load_duration 0.0s 
+load qwen3-coder-next:latest: wall 19.1s, ollama load_duration 0.0s 
+== end 16:25:42Z
+qwen3-coder-next:latest    ca06e9e4087c    52 GB    100% GPU     32768      Forever    
+{"model": "qwen3-coder-next:latest", "num_ctx": 32768}
