@@ -1,0 +1,13 @@
+COMMIT: bfa017049f26353de9391c021a50b697457d59f7 (+ uncommitted working tree)
+COMMAND: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsReviewModel.test.ts && bun run typecheck
+Fri 16 Oct 2026 23:59:13 BST
+----
+bun test v1.4.0 (1381054db)
+
+ 8 pass
+ 0 fail
+ 96 expect() calls
+Ran 8 tests across 1 file. [25.31s]
+bun test exit: 0
+$ tsc --noEmit
+typecheck exit: 0

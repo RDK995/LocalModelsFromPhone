@@ -1,0 +1,11 @@
+# commit: bfa017049f26353de9391c021a50b697457d59f7
+# cmd: bun test src/http/jobsReviewModel.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 8 pass
+ 0 fail
+ 96 expect() calls
+Ran 8 tests across 1 file. [25.83s]
+# bun test exit 0
+$ tsc --noEmit
+# typecheck exit 0

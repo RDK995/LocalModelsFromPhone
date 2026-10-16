@@ -85,6 +85,8 @@ const defaults: Record<Kind, string> = {
 };
 /** M51y: which loads fail (asked once per load of a model the fake does not hold). */
 let loadFails: (model: string) => boolean = () => false;
+/** M51y-AC5: how long a load of the named model takes (ms); the fake sleeps for it on a load that happens. */
+let loadDelayMs: (model: string) => number = () => 0;
 /** When set, a step-definition review reply streams slowly (so the test can stop the job while it is being written). */
 let slowStepReview = false;
 
@@ -97,6 +99,7 @@ const fake = startFakeOllama({
   },
   chatChunks: (req) => (slowStepReview && kindOf(req) === "step_definition_review" ? { chunks: Array.from({ length: 40 }, () => ({ content: "" })), delayMs: 100 } : undefined),
   loadFails: (model) => loadFails(model),
+  loadDelayMs: (model) => loadDelayMs(model),
 });
 afterAll(() => fake.stop());
 
@@ -388,4 +391,89 @@ describe("a separate review model for the check reviews (M51y, FR82)", () => {
       loadFails = () => false;
     }
   }, 240000);
+
+  it("M51y-AC5: model swap time spent in the check phase is not counted toward the job time budget, which starts at planning", async () => {
+    const DELAY = 400;
+    const BUDGET = 1000;
+    // Every model load takes DELAY; the step-definition review fails once, so the check phase swaps the review model in and the job model back twice.
+    loadDelayMs = () => DELAY;
+    for (const k of Object.keys(queues)) delete queues[k as Kind];
+    queues.step_definition_review = [STEP_FAIL, PASS];
+    queues.worker = [fix, finish];
+    // Measured, not counted: every load the budgeted server makes is timed around the real client call (the fake sleeps inside it).
+    // Each chat marks where the step-definition stage starts and where planning starts, in swap-index terms.
+    const swaps: Array<{ model: string; ms: number }> = [];
+    const marks: { stepDefs?: number; plan?: number } = {};
+    const timed: OllamaStateClient = {
+      ...ollama,
+      load: async (n, o) => {
+        const t0 = performance.now();
+        try {
+          return await ollama.load(n, o);
+        } finally {
+          swaps.push({ model: n, ms: performance.now() - t0 });
+        }
+      },
+      chat: (r, s, t) => {
+        const kind = kindOf(r);
+        if (kind === "step_definitions" && marks.stepDefs === undefined) marks.stepDefs = swaps.length;
+        if (kind === "plan" && marks.plan === undefined) marks.plan = swaps.length;
+        return ollama.chat(r, s, t);
+      },
+    };
+    // A second server, the same as the shared one, with a small job time budget.
+    const budgeted = createServer({
+      ollama: timed,
+      manager: generations,
+      models: new ModelManager(timed, generations, { pollIntervalMs: 10, maxWaitMs: 5000 }),
+      port: 0,
+      projects: { configFile },
+      jobs: {
+        jobsDir: join(base, "jobs-budget"),
+        worktreesDir: join(base, "wt-budget"),
+        loadJobModel: true,
+        jobModel: { ok: true, model: JOB, numCtx: CTX, reviewModel: REVIEW },
+        taskLimits: { taskTurnCap: 2, taskAttemptCap: 1, jobBudgetMs: BUDGET },
+      },
+    });
+    const send = (method: string, path: string, body?: unknown) =>
+      fetch(`http://127.0.0.1:${budgeted.port}${path}`, { method, headers: auth, body: body === undefined ? undefined : JSON.stringify(body) });
+    const read = async (id: string): Promise<any> => (await (await send("GET", `/v1/jobs/${id}`)).json()) as any;
+    try {
+      const created = (await (await send("POST", "/v1/jobs", { project: "demo", request: "shout at people" })).json()) as any;
+      const deadline = Date.now() + 240000;
+      while ((await read(created.id)).state !== "waiting_for_you") {
+        if (Date.now() > deadline) throw new Error("the proposal never reached approval");
+        await Bun.sleep(25);
+      }
+      const mark = fake.requests.length;
+      expect((await send("POST", `/v1/jobs/${created.id}/approve`)).status).toBe(200);
+      let job = await read(created.id);
+      while (job.state === "queued" || job.state === "running") {
+        if (Date.now() > deadline) throw new Error(`the job stayed ${job.state}/${job.stage}`);
+        await Bun.sleep(25);
+        job = await read(created.id);
+      }
+      // The job reached sign-off: the swaps did not run its time budget out.
+      expect(job.stuck ?? null).toBeNull();
+      expect(job.state).toBe("ready_for_sign_off");
+
+      // The check-phase swaps happened before planning: the review model loaded for each step-definition review, the job model loaded back after each.
+      const ops = opsSince(mark);
+      const planAt = ops.findIndex((o) => o.op === "chat" && o.kind === "plan");
+      expect(planAt).toBeGreaterThan(0);
+      const before = loads(ops.slice(0, planAt));
+      expect(before.filter((o) => o.model === REVIEW)).toHaveLength(2);
+      // The swap time was real and above the budget, so the pass shows the swaps are not counted: the wall-clock time of the
+      // loads between the start of the step-definition stage and the start of planning (the check phase) exceeds the budget.
+      expect(marks.stepDefs).toBeDefined();
+      expect(marks.plan).toBeDefined();
+      const checkPhaseSwapMs = swaps.slice(marks.stepDefs!, marks.plan!).reduce((sum, s) => sum + s.ms, 0);
+      expect(checkPhaseSwapMs).toBeGreaterThan(BUDGET);
+      expect(job.model_calls.filter((c: any) => c.step === "step_definition_review").map((c: any) => c.model)).toEqual([REVIEW, REVIEW]);
+    } finally {
+      loadDelayMs = () => 0;
+      budgeted.stop(true);
+    }
+  }, 300000);
 });
