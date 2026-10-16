@@ -5,6 +5,7 @@ import { join } from "path";
 import { startFakeOllama } from "./fake-ollama";
 import { checkProposal, readStepLibrary } from "../src/jobs/scenarios";
 import {
+  applyReviewOverride,
   classifyRequest,
   DEFAULT_CALL_TIMEOUT_MS,
   JOB_IDS,
@@ -252,4 +253,14 @@ describe("M51s check proof", () => {
       fake.stop();
     }
   }, 900000);
+});
+
+describe("trial review override", () => {
+  it("rewrites only model, think and the named options, keeping the rest of the request", () => {
+    const body = { model: "job", think: false, format: { type: "object" }, messages: [{ role: "user", content: "x" }], options: { num_ctx: 32768, num_predict: 8192, temperature: 0 } };
+    const out = applyReviewOverride(body, { model: "qwen3.8:27b", think: true, numPredict: 32768 });
+    expect(out).toEqual({ ...body, model: "qwen3.8:27b", think: true, options: { num_ctx: 32768, num_predict: 32768, temperature: 0 } });
+    expect(body.model).toBe("job");
+    expect(applyReviewOverride(body, undefined)).toBe(body);
+  });
 });

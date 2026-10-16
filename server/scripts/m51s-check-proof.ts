@@ -17,6 +17,7 @@
  * Usage (from server/):
  *   bun run scripts/m51s-check-proof.ts [--ollama http://localhost:11434] [--out ../.harness/evidence/M51s] \
  *     [--set bad|good|both] [--job <id>] [--call-timeout-minutes 30] [--job-limit-minutes 120] [--poll-ms 2000]
+ *     [--review-model <name>] [--review-think] [--review-num-predict N] [--review-num-ctx N]   (trial only: reroutes the two reviews)
  * Output: <out>/<set>/<job>.json (verdicts, reasons, outputs), <out>/<set>/<job>.record.json (the whole job record),
  * <out>/summary.json and <out>/summary.md. Nothing is written outside <out> and the temporary folder, which is removed.
  * Exit: 0 when the run finished (whatever the verdicts), 2 on a tool error.
@@ -122,6 +123,24 @@ export interface ProxyCall {
   model?: string;
   think?: boolean;
   num_ctx?: number;
+  /** Set when a review override rewrote the forwarded request: what Ollama was actually asked for. */
+  forwarded_as?: { model: string; think: boolean | undefined; num_ctx?: number; num_predict?: number };
+}
+
+/** Trial only: rewrites the two forwarded review calls (never the replayed or refused ones) to another model and/or thinking setting. */
+export interface ReviewOverride {
+  model?: string;
+  think?: boolean;
+  numPredict?: number;
+  numCtx?: number;
+}
+
+export function applyReviewOverride(body: any, o: ReviewOverride | undefined): any {
+  if (!o) return body;
+  const options = { ...(body.options ?? {}) };
+  if (o.numPredict !== undefined) options.num_predict = o.numPredict;
+  if (o.numCtx !== undefined) options.num_ctx = o.numCtx;
+  return { ...body, ...(o.model !== undefined ? { model: o.model } : {}), ...(o.think !== undefined ? { think: o.think } : {}), options };
 }
 
 export interface ReplayProxy {
@@ -149,7 +168,7 @@ function ndjson(model: string, content: string): Response {
   return new Response(JSON.stringify(line) + "\n", { headers: { "Content-Type": "application/x-ndjson" } });
 }
 
-export function startReplayProxy(options: { upstream: string; callTimeoutMs: number; log?: (line: string) => void }): ReplayProxy {
+export function startReplayProxy(options: { upstream: string; callTimeoutMs: number; log?: (line: string) => void; reviewOverride?: ReviewOverride }): ReplayProxy {
   const upstream = options.upstream.replace(/\/$/, "");
   const calls: ProxyCall[] = [];
   let plan: Replay | null = null;
@@ -181,8 +200,14 @@ export function startReplayProxy(options: { upstream: string; callTimeoutMs: num
         }
         if (call === "scenario_review" || call === "step_definition_review") {
           entry.action = "forwarded";
-          log(`${label}: forwarding ${call} call to ${upstream}`);
-          return forward(upstream, path, req, text, options.callTimeoutMs);
+          let sent = text;
+          if (options.reviewOverride) {
+            const rewritten = applyReviewOverride(body, options.reviewOverride);
+            sent = JSON.stringify(rewritten);
+            entry.forwarded_as = { model: rewritten.model, think: rewritten.think, num_ctx: rewritten.options?.num_ctx, num_predict: rewritten.options?.num_predict };
+          }
+          log(`${label}: forwarding ${call} call to ${upstream}${entry.forwarded_as ? ` as ${entry.forwarded_as.model} think:${entry.forwarded_as.think}` : ""}`);
+          return forward(upstream, path, req, sent, options.callTimeoutMs);
         }
         log(`${label}: refusing ${call} call (not part of the proof)`);
         return Response.json({ error: `m51s-check-proof: the ${call} model call is not part of the proof and is not answered` }, { status: 503 });
@@ -307,6 +332,8 @@ export interface ProofOptions {
   jobLimitMs?: number;
   pollMs?: number;
   log?: (line: string) => void;
+  /** Trial only (not part of the AC51 proof): send the two reviews to another model / thinking setting. */
+  reviewOverride?: ReviewOverride;
 }
 
 export interface ProofEntry {
@@ -353,11 +380,12 @@ function summarise(job: string, set: ProofSet, file: string, record: any, v: any
   };
 }
 
-export function renderSummary(entries: ProofEntry[], model: string, numCtx: number, startedAt: string): string {
+export function renderSummary(entries: ProofEntry[], model: string, numCtx: number, startedAt: string, reviewOverride?: ReviewOverride): string {
   const lines = [
     "# M51s check proof",
     "",
     `Started ${startedAt}. Job model ${model}, num_ctx ${numCtx}. One cell per attempt, in order; "bad" is run 5's own content, "good" is a known-good fixture.`,
+    ...(reviewOverride ? ["", `TRIAL, not the AC51 proof: both reviews were sent as ${JSON.stringify(reviewOverride)} instead of the job model's own settings.`] : []),
     "",
     "| job | set | final state | scenario review | lint/typecheck | step-definition review | red gate | detail |",
     "| --- | --- | --- | --- | --- | --- | --- | --- |",
@@ -400,7 +428,8 @@ export async function runProof(options: ProofOptions): Promise<{ entries: ProofE
 
   const startedAt = new Date().toISOString();
   const base = mkdtempSync(join(tmpdir(), "m51s-proof-"));
-  const proxy = startReplayProxy({ upstream: options.ollamaUrl, callTimeoutMs, log });
+  if (options.reviewOverride) log(`TRIAL review override: ${JSON.stringify(options.reviewOverride)} (records still name the job model; the proxy's forwarded_as is what ran)`);
+  const proxy = startReplayProxy({ upstream: options.ollamaUrl, callTimeoutMs, log, reviewOverride: options.reviewOverride });
   const client = new OllamaClient(proxy.url);
   // No `version`: the pinned-version gate is the production server's concern and would make extra model calls; none of it is under test.
   const ollama: OllamaStateClient = {
@@ -526,7 +555,7 @@ export async function runProof(options: ProofOptions): Promise<{ entries: ProofE
         log(`${label}: ended ${entry.final_state}; scenario review ${entry.scenario_review}; lint/typecheck ${entry.lint_typecheck}; step review ${entry.step_definition_review}; red gate ${entry.red_gate}`);
         // Written after every job so a long run keeps what it has.
         writeFileSync(join(options.outDir, "summary.json"), JSON.stringify({ started_at: startedAt, model: config.model, num_ctx: config.numCtx, ollama: options.ollamaUrl, entries }, null, 2) + "\n");
-        writeFileSync(join(options.outDir, "summary.md"), renderSummary(entries, config.model, config.numCtx, startedAt));
+        writeFileSync(join(options.outDir, "summary.md"), renderSummary(entries, config.model, config.numCtx, startedAt, options.reviewOverride));
       }
     }
   } finally {
@@ -558,6 +587,15 @@ if (import.meta.main) {
       callTimeoutMs: callMinutes * 60000,
       jobLimitMs: arg("--job-limit-minutes") ? Number(arg("--job-limit-minutes")) * 60000 : undefined,
       pollMs: arg("--poll-ms") ? Number(arg("--poll-ms")) : undefined,
+      reviewOverride:
+        arg("--review-model") || process.argv.includes("--review-think") || arg("--review-num-predict") || arg("--review-num-ctx")
+          ? {
+              ...(arg("--review-model") ? { model: arg("--review-model") } : {}),
+              ...(process.argv.includes("--review-think") ? { think: true } : {}),
+              ...(arg("--review-num-predict") ? { numPredict: Number(arg("--review-num-predict")) } : {}),
+              ...(arg("--review-num-ctx") ? { numCtx: Number(arg("--review-num-ctx")) } : {}),
+            }
+          : undefined,
     });
     console.log(`done: ${entries.length} job run(s) written to ${out}`);
     process.exit(0);
