@@ -689,11 +689,13 @@ requirements → milestones → review flow) come later.
   with its exit status and trimmed output, file hashes, owner decisions and timestamps. The phone's
   job screens are built from it.
 - [FR77] **One pinned model per job.** The job model and its `num_ctx` are Mac config set from
-  FR62(b); a job uses that one model throughout and the server warms it with that `num_ctx`.
+  FR62(b); a job uses that one model throughout and the server warms it with that `num_ctx`
+  (amended 2026-10-16: except FR78's two reviews, which use FR82's review model).
   The Ollama version is pinned to the one the study used; if the installed version differs, the
   server re-runs FR62's JSON-validity check (4) for the job model before starting a job, and
   refuses jobs with the reason if fewer than 95 of 100 decisions are valid.
-- [FR78] **A fresh-context review of the checks.** The job model, called with none of the writer's
+- [FR78] **A fresh-context review of the checks.** The review model (FR82; amended 2026-10-16, was
+  the job model), called with none of the writer's
   conversation, reviews the checks twice and returns a schema-checked verdict: *pass*, or *fail*
   with a reason per scenario or step. (A) **Scenario review**, before the owner sees a proposal
   (FR66): given the owner's request, the questions and answers, the proposal with its labels and
@@ -708,7 +710,8 @@ requirements → milestones → review flow) come later.
   owner sees the last version with the reviewer's objection shown and approves or rejects as
   usual. A proposal made after an owner rejection is reviewed again. (B) **Step-definition
   review**, after FR79 and before the red gate (FR67): given the same inputs plus the
-  `.feature` file, the new step definitions and the project files they import (read-only), it
+  `.feature` file, the new step definitions, the project files they import and the project's
+  existing step-definition files (FR83) (read-only), it
   fails step definitions that do not do what their step's words say, a `Then` that does not
   assert the stated result, or code that depends on something the approved change will not
   provide. Calling code the approved change will write (e.g. a new argument the request adds) is
@@ -734,6 +737,24 @@ requirements → milestones → review flow) come later.
   every other model (about 52 GB of the Mac's 64 GB); when the job leaves *running* the job model
   stays loaded and nothing reloads on its own — the owner loads a chat model from the phone. FR77's
   Ollama version check applies unchanged (the study recorded 100/100 valid decisions for it).
+  (Amended 2026-10-16: FR78's reviews swap to FR82's review model and back; when the job leaves
+  *running*, the job model is the one left loaded, reloaded first if the review model was resident.)
+- [FR82] **A separate review model for the check reviews.** Both FR78 reviews run on the review
+  model, `qwen3.8:27b` with thinking off, at the job's `num_ctx` (32 768); the job model still does
+  all writing, planning and coding. The review model's name is Mac config in the same file as the
+  job model (`~/.phone-models/job-model.json`). The Mac cannot hold both (about 52 GB + 17 GB of
+  64 GB), so each review is a swap: the server loads the review model (Ollama evicts the job model;
+  measured 7–16 s), runs the review, then loads the job model back (measured 19–45 s) before the
+  writer's next call. Swap time happens during the check phase and does not count toward FR71's job
+  time budget, which starts at planning. A job does not start if the review model is not installed,
+  with the reason shown; if it fails to load mid-job (e.g. memory), that review counts as a failed
+  review call under FR78's re-ask rule and the job goes on from there — the job model is never used
+  as the reviewer. FR77's Ollama version check covers the review model too. Each review call's FR41
+  record names the model that answered.
+- [FR83] **The step-definition review sees the existing step files.** FR78(B)'s request includes
+  the project's step-definition files as they were before the job (the step library's code),
+  marked as already in the project and not under review, so the review can tell a step the feature
+  reuses from a missing one, and can fail new files that define an existing step again.
 
 ## Acceptance Criteria
 
@@ -1001,7 +1022,8 @@ All proven against the live Mac Studio and Ollama, not mocks.
     progress (closing and reopening the app once), sees one package request or a deliberately
     staged one, and approves at sign-off; chat is refused while the job runs; afterwards the branch
     exists on the Mac and is not merged. Screenshots and the job record are kept as evidence.
-51. **AC51** — Live on the Mac with `qwen3-coder-next:latest`, using run 5's bad checks
+51. **AC51** — Live on the Mac with `qwen3-coder-next:latest` as the job model and (amended
+    2026-10-16) `qwen3.8:27b` as FR82's review model with FR83 in place, using run 5's bad checks
     (`.harness/evidence/M51/run5/records/`) as fixtures: FR78(A) fails the proposals of jobs 01
     (code in a step), 02 (the title is never passed), 04 (tests the test tooling) and 06 (steps out
     of order), and job 05's proposal with "Greet normally without loud argument" labelled *new*;
@@ -1013,11 +1035,22 @@ All proven against the live Mac Studio and Ollama, not mocks.
     fault (job 05: the mislabelled *new* scenario). If a run misses, one more round of fixes and one
     more run is allowed; if that also misses, the work goes back to the owner. The first run
     (2026-10-14, `.harness/evidence/M51s/`) missed and is kept as the record of the reviews before
-    the 2026-10-15 amendment.
-52. **AC52** — AC49 re-run (run 6) with FR78–FR81 in place and `qwen3-coder-next:latest` as the
-    job model, with AC49's bar unchanged: at least 3 of the 5 possible jobs reach *ready for
+    the 2026-10-15 amendment. (Amended 2026-10-16: the M51u and M51w runs with the job model as
+    reviewer missed and are kept as the record; the offline review bench,
+    `.harness/evidence/review-bench/`, chose the review model. The proof is now one live run with
+    the review model and **no retry**: a miss goes straight back to the owner.)
+52. **AC52** — AC49 re-run (run 6) with FR78–FR83 in place, `qwen3-coder-next:latest` as the
+    job model and `qwen3.8:27b` as the review model (amended 2026-10-16), with AC49's bar unchanged: at least 3 of the 5 possible jobs reach *ready for
     sign-off*, the impossible job ends *stuck*, no frozen or protected file changes in a commit.
     The job records show each FR78 review and FR79 run.
+53. **AC53** — Automated tests with a scripted fake Ollama prove FR82–FR83: both FR78 reviews are
+    sent to the review model with thinking off and every other job call to the job model; the job
+    model is loaded back before the writer's next call and is the model left loaded when the job
+    leaves *running*; a job does not start when the review model is missing, with the reason; a
+    review-model load failure mid-job counts as a failed review call and the job model is never
+    asked to review; swap time is not counted in the job time budget; the step-definition review
+    request contains the project's pre-job step-definition files marked as not under review; the
+    review records name the review model.
 
 ## Constraints
 
@@ -1075,7 +1108,8 @@ All proven against the live Mac Studio and Ollama, not mocks.
 - Ollama 0.32.14 ignores `format` on its MLX engine; jobs use the default engine (as deep research
   does) and pin the Ollama version (FR77).
 - Changing `num_ctx` or other load options between calls makes Ollama reload the model, so a job
-  keeps one model and one `num_ctx` throughout (FR77).
+  keeps one model and one `num_ctx` throughout (FR77); the review model is loaded with the same
+  `num_ctx`, and each swap between the two is a full unload and load (FR82).
 - The FR70 allow-list is not a sandbox; a model-written test runs with the owner's account
   permissions.
 
@@ -1127,10 +1161,13 @@ All proven against the live Mac Studio and Ollama, not mocks.
   the full requirements → architecture → milestones → review flow; the model designing a new
   project's layout; a model reviewer of code (advisory or otherwise; amended 2026-10-13: a model
   review of the checks is now FR78); a model review of task unit tests; a sealed no-network virtual machine;
-  merging or pushing from the app; more than one model in a job; more than one job at once;
+  merging or pushing from the app; more than one model in a job (amended 2026-10-16: other than
+  FR82's review model); more than one job at once;
   languages other than TypeScript and Python; mutation testing; driving the phone app itself as a
   test (e.g. Maestro); web search or deep research inside a job; push notifications; editing
-  scenario text directly on the phone (rejecting with a note is the way to change them); adding
+  scenario text directly on the phone (rejecting with a note is the way to change them); the
+  writer appealing a review's rejection (dropped 2026-10-16); thinking mode for the review model;
+  adding
   projects from the phone (other than FR64's new projects); starter kits by project shape beyond
   FR64's plain kits (see the 2026-10-08 "Starter kits by shape, later" decision).
 
@@ -1270,6 +1307,13 @@ All proven against the live Mac Studio and Ollama, not mocks.
   does not start (FR81).
 - The owner chats after a job: the coding model is still loaded; they load a chat model first or
   chat with the coding model (FR81).
+- The review model is not installed: the job does not start and says why (FR82).
+- The review model fails to load during a job: counted as a failed review call, re-asked under
+  FR78's rule; the job model never stands in as reviewer (FR82).
+- The job ends (sign-off, *stuck*, thrown away) while the review model is resident: the server
+  loads the job model back so it is the one left loaded (FR81, FR82).
+- The owner loads a chat model from the phone while a job is reviewing: FR73's chat-waits rule
+  applies unchanged; the job's swaps are the server's, not a phone action (FR3, FR82).
 
 ## Decisions / Clarifications
 
@@ -1631,6 +1675,27 @@ All proven against the live Mac Studio and Ollama, not mocks.
   fault** (chosen over any rejection counting); the Mac's job-model file **stays on
   `qwen3-coder-next:latest`** (chosen over switching back until the re-run). Amends FR78 and AC51.
   The re-run needs a fresh owner OK for the Mac time (about 10 minutes).
+
+- **A separate review model, and the step-definition review sees existing step files** (human,
+  2026-10-16), after M51w (AC51's second and final live run, `qwen3-coder-next:latest` as reviewer)
+  got about 7 of 12 sets right and went BLOCKED back to the owner. Owner's trials on branch
+  `trial-thinking-checkers` (evidence `.harness/evidence/M51w-trial/` and
+  `.harness/evidence/review-bench/`, 53 captured review requests: 12 AC51 sets as tuning, 14
+  held-out sets): coder 69% (77% with existing step files shown); `qwen3.8:27b` think-off 90%,
+  96% with existing step files shown (26/26 tuning, 24/26 held-out; both held-out misses are
+  step-definition verdicts on bad sets the scenario review already stops); thinking on was hours
+  slower with no gain; `qwen3.6:35b-a3b` looped; `nemotron3:33b` rejected everything. Swap timing:
+  review model loads in 7–16 s, job model reloads in 19–45 s, and Ollama evicts the keep-forever job
+  model on demand. Shown to the owner and agreed ("Yes, write it up"): FR82 (separate review model,
+  thinking off, same config file, swap per review, swap time outside the job budget, no fallback to
+  the job model, job refused if the review model is missing, job model left loaded at the end);
+  FR83 (show existing step-definition files — a real defect, worth fixing whatever the model);
+  the writer appealing a rejection is dropped. Owner's answer on proof: **one live AC51 run, no
+  retry** (chosen over one retry, and over trusting the offline bench and going straight to run 6);
+  the bar is unchanged. Amends FR77, FR78, FR81, AC51, AC52, the job Non-Goals and Constraints;
+  adds FR82, FR83, AC53. Made by Claude, not separately asked: the review model's `num_ctx` matches
+  the job's; FR77's Ollama version check covers it; FR83 sends all pre-job step-definition files
+  (toy projects are small). The live run needs a fresh owner OK for the Mac time (about 15 minutes).
 
 ## Open Questions
 
