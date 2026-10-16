@@ -1,0 +1,380 @@
+2026-10-16T15:24:37.226Z job model in use: qwen3-coder-next:latest (num_ctx 32768) from /Users/ryankenny/.phone-models/job-model.json; Ollama http://localhost:11434; call timeout 30 min
+2026-10-16T15:24:37.226Z TRIAL review override: {"model":"qwen3.8:27b"} (records still name the job model; the proxy's forwarded_as is what ran)
+2026-10-16T15:24:37.226Z capturing every forwarded review call under ../.harness/evidence/review-bench/capture
+2026-10-16T15:24:37.232Z creating project proof-py
+2026-10-16T15:24:38.441Z h01-py-shout/bad: starting
+2026-10-16T15:24:38.444Z h01-py-shout/bad: clarifying/-/-
+2026-10-16T15:24:38.450Z h01-py-shout/bad: replaying questions call 1
+2026-10-16T15:24:38.452Z h01-py-shout/bad: replaying proposal call 1
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":64,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:24:38.453Z h01-py-shout/bad: forwarding scenario_review call to http://localhost:11434 as qwen3.8:27b think:false
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":12228,"load_duration":222797167,"prompt_eval_count":812,"prompt_eval_duration":7516378000,"eval_count":65,"eval_duration":4465460000,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:24:50.684Z h01-py-shout/bad: replaying proposal call 2
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":64,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:24:50.685Z h01-py-shout/bad: forwarding scenario_review call to http://localhost:11434 as qwen3.8:27b think:false
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":4870,"load_duration":186361250,"prompt_eval_count":812,"prompt_eval_duration":208908000,"eval_count":65,"eval_duration":4469801000,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:24:55.557Z h01-py-shout/bad: replaying proposal call 3
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":64,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:24:55.559Z h01-py-shout/bad: forwarding scenario_review call to http://localhost:11434 as qwen3.8:27b think:false
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":4870,"load_duration":185288750,"prompt_eval_count":812,"prompt_eval_duration":207296000,"eval_count":65,"eval_duration":4469681000,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:25:00.431Z h01-py-shout/bad: replaying proposal call 4
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":64,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:25:00.432Z h01-py-shout/bad: forwarding scenario_review call to http://localhost:11434 as qwen3.8:27b think:false
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":4871,"load_duration":185825834,"prompt_eval_count":812,"prompt_eval_duration":212189000,"eval_count":65,"eval_duration":4467190000,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:25:06.485Z h01-py-shout/bad: waiting_for_you/approval/-
+2026-10-16T15:25:06.932Z h01-py-shout/bad: replaying step_definitions call 1
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":63,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:25:06.933Z h01-py-shout/bad: replaying step_definitions call 2
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":2,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":63,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:25:06.933Z h01-py-shout/bad: replaying step_definitions call 3
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":3,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":63,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:25:06.934Z h01-py-shout/bad: replaying step_definitions call 4
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":4,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":63,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:25:08.502Z h01-py-shout/bad: stuck/-/checking
+2026-10-16T15:25:08.508Z h01-py-shout/bad: ended stuck; scenario review fail -> fail -> fail -> fail; lint/typecheck not run -> not run -> not run -> not run; step review not run -> not run -> not run -> not run; red gate not run -> not run -> not run -> not run
+2026-10-16T15:25:08.509Z h01-py-shout/good: starting
+2026-10-16T15:25:08.511Z h01-py-shout/good: replaying questions call 1
+2026-10-16T15:25:08.513Z h01-py-shout/good: clarifying/-/-
+2026-10-16T15:25:08.513Z h01-py-shout/good: replaying proposal call 1
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":102,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:25:08.514Z h01-py-shout/good: forwarding scenario_review call to http://localhost:11434 as qwen3.8:27b think:false
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":8899,"load_duration":228706834,"prompt_eval_count":853,"prompt_eval_duration":7855420000,"eval_count":14,"eval_duration":806247000,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:25:18.532Z h01-py-shout/good: waiting_for_you/approval/-
+2026-10-16T15:25:18.968Z h01-py-shout/good: replaying step_definitions call 1
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":211,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:25:20.442Z h01-py-shout/good: forwarding step_definition_review call to http://localhost:11434 as qwen3.8:27b think:false
+2026-10-16T15:25:20.541Z h01-py-shout/good: running/-/checking
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":6613,"load_duration":217331250,"prompt_eval_count":840,"prompt_eval_duration":5571267000,"eval_count":14,"eval_duration":803502000,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:25:28.262Z h01-py-shout/good: refusing other call (not part of the proof)
+{"event":"job_model_call","step":"plan","think":false,"attempt":1,"wall_ms":1,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"error"}
+2026-10-16T15:25:28.262Z h01-py-shout/good: refusing other call (not part of the proof)
+{"event":"job_model_call","step":"plan","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"error"}
+2026-10-16T15:25:28.554Z h01-py-shout/good: stuck/-/planning
+2026-10-16T15:25:28.555Z h01-py-shout/good: ended stuck; scenario review pass; lint/typecheck passed; step review pass; red gate passed
+2026-10-16T15:25:28.556Z creating project proof-ts
+2026-10-16T15:25:29.115Z h02-ts-repeat/bad: starting
+2026-10-16T15:25:29.116Z h02-ts-repeat/bad: replaying questions call 1
+2026-10-16T15:25:29.116Z h02-ts-repeat/bad: replaying proposal call 1
+2026-10-16T15:25:29.116Z h02-ts-repeat/bad: clarifying/-/-
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":124,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:25:29.117Z h02-ts-repeat/bad: forwarding scenario_review call to http://localhost:11434 as qwen3.8:27b think:false
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":15681,"load_duration":219015708,"prompt_eval_count":872,"prompt_eval_duration":8048779000,"eval_count":97,"eval_duration":7360494000,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:25:44.802Z h02-ts-repeat/bad: replaying proposal call 2
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":124,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:25:44.804Z h02-ts-repeat/bad: forwarding scenario_review call to http://localhost:11434 as qwen3.8:27b think:false
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":7765,"load_duration":185730917,"prompt_eval_count":872,"prompt_eval_duration":209964000,"eval_count":97,"eval_duration":7362779000,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:25:52.570Z h02-ts-repeat/bad: replaying proposal call 3
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":124,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:25:52.571Z h02-ts-repeat/bad: forwarding scenario_review call to http://localhost:11434 as qwen3.8:27b think:false
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":7763,"load_duration":185676125,"prompt_eval_count":872,"prompt_eval_duration":209595000,"eval_count":97,"eval_duration":7361262000,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:26:00.337Z h02-ts-repeat/bad: replaying proposal call 4
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":124,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:26:00.340Z h02-ts-repeat/bad: forwarding scenario_review call to http://localhost:11434 as qwen3.8:27b think:false
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":7761,"load_duration":185280417,"prompt_eval_count":872,"prompt_eval_duration":207280000,"eval_count":97,"eval_duration":7362097000,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:26:09.175Z h02-ts-repeat/bad: waiting_for_you/approval/-
+2026-10-16T15:26:09.295Z h02-ts-repeat/bad: replaying step_definitions call 1
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":132,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:26:11.184Z h02-ts-repeat/bad: running/-/checking
+2026-10-16T15:26:11.450Z h02-ts-repeat/bad: forwarding step_definition_review call to http://localhost:11434 as qwen3.8:27b think:false
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":18214,"load_duration":219514666,"prompt_eval_count":831,"prompt_eval_duration":5327943000,"eval_count":146,"eval_duration":12642247000,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:26:29.670Z h02-ts-repeat/bad: replaying step_definitions call 2
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":2,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":132,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:26:30.280Z h02-ts-repeat/bad: forwarding step_definition_review call to http://localhost:11434 as qwen3.8:27b think:false
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":13067,"load_duration":217340250,"prompt_eval_count":831,"prompt_eval_duration":206927000,"eval_count":146,"eval_duration":12636231000,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:26:43.352Z h02-ts-repeat/bad: replaying step_definitions call 3
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":3,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":132,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:26:43.968Z h02-ts-repeat/bad: forwarding step_definition_review call to http://localhost:11434 as qwen3.8:27b think:false
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":13079,"load_duration":228573000,"prompt_eval_count":831,"prompt_eval_duration":207074000,"eval_count":146,"eval_duration":12636680000,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:26:57.050Z h02-ts-repeat/bad: replaying step_definitions call 4
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":4,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":132,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:26:57.668Z h02-ts-repeat/bad: forwarding step_definition_review call to http://localhost:11434 as qwen3.8:27b think:false
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":13084,"load_duration":227921250,"prompt_eval_count":831,"prompt_eval_duration":206140000,"eval_count":146,"eval_duration":12644050000,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:27:11.299Z h02-ts-repeat/bad: stuck/-/checking
+2026-10-16T15:27:11.303Z h02-ts-repeat/bad: ended stuck; scenario review fail -> fail -> fail -> fail; lint/typecheck passed -> passed -> passed -> passed; step review fail -> fail -> fail -> fail; red gate not run -> not run -> not run -> not run
+2026-10-16T15:27:11.304Z h02-ts-repeat/good: starting
+2026-10-16T15:27:11.306Z h02-ts-repeat/good: replaying questions call 1
+2026-10-16T15:27:11.308Z h02-ts-repeat/good: replaying proposal call 1
+2026-10-16T15:27:11.308Z h02-ts-repeat/good: clarifying/-/-
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":125,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:27:11.310Z h02-ts-repeat/good: forwarding scenario_review call to http://localhost:11434 as qwen3.8:27b think:false
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":9391,"load_duration":231927917,"prompt_eval_count":874,"prompt_eval_duration":8055898000,"eval_count":20,"eval_duration":1067557000,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:27:21.330Z h02-ts-repeat/good: waiting_for_you/approval/-
+2026-10-16T15:27:21.452Z h02-ts-repeat/good: replaying step_definitions call 1
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":178,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:27:23.339Z h02-ts-repeat/good: running/-/checking
+2026-10-16T15:27:23.626Z h02-ts-repeat/good: forwarding step_definition_review call to http://localhost:11434 as qwen3.8:27b think:false
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":6645,"load_duration":221064334,"prompt_eval_count":854,"prompt_eval_duration":5599806000,"eval_count":14,"eval_duration":804251000,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:27:31.489Z h02-ts-repeat/good: refusing other call (not part of the proof)
+{"event":"job_model_call","step":"plan","think":false,"attempt":1,"wall_ms":1,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"error"}
+2026-10-16T15:27:31.490Z h02-ts-repeat/good: refusing other call (not part of the proof)
+{"event":"job_model_call","step":"plan","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"error"}
+2026-10-16T15:27:33.357Z h02-ts-repeat/good: stuck/-/planning
+2026-10-16T15:27:33.360Z h02-ts-repeat/good: ended stuck; scenario review pass; lint/typecheck passed; step review pass; red gate passed
+2026-10-16T15:27:33.361Z h03-ts-initials/bad: starting
+2026-10-16T15:27:33.363Z h03-ts-initials/bad: replaying questions call 1
+2026-10-16T15:27:33.365Z h03-ts-initials/bad: replaying proposal call 1
+2026-10-16T15:27:33.365Z h03-ts-initials/bad: clarifying/-/-
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":125,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:27:33.366Z h03-ts-initials/bad: forwarding scenario_review call to http://localhost:11434 as qwen3.8:27b think:false
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":13560,"load_duration":226696417,"prompt_eval_count":870,"prompt_eval_duration":8042778000,"eval_count":67,"eval_duration":5262204000,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:27:46.929Z h03-ts-initials/bad: replaying proposal call 2
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":125,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:27:46.930Z h03-ts-initials/bad: forwarding scenario_review call to http://localhost:11434 as qwen3.8:27b think:false
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":5660,"load_duration":185863334,"prompt_eval_count":870,"prompt_eval_duration":205861000,"eval_count":67,"eval_duration":5261882000,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:27:52.592Z h03-ts-initials/bad: replaying proposal call 3
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":125,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:27:52.594Z h03-ts-initials/bad: forwarding scenario_review call to http://localhost:11434 as qwen3.8:27b think:false
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":5664,"load_duration":186195708,"prompt_eval_count":870,"prompt_eval_duration":207153000,"eval_count":67,"eval_duration":5264734000,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:27:58.261Z h03-ts-initials/bad: replaying proposal call 4
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":125,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:27:58.262Z h03-ts-initials/bad: forwarding scenario_review call to http://localhost:11434 as qwen3.8:27b think:false
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":5657,"load_duration":186385125,"prompt_eval_count":870,"prompt_eval_duration":206100000,"eval_count":67,"eval_duration":5259504000,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:28:05.411Z h03-ts-initials/bad: waiting_for_you/approval/-
+2026-10-16T15:28:05.534Z h03-ts-initials/bad: replaying step_definitions call 1
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":306,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:28:07.424Z h03-ts-initials/bad: running/-/checking
+2026-10-16T15:28:07.702Z h03-ts-initials/bad: forwarding step_definition_review call to http://localhost:11434 as qwen3.8:27b think:false
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":7890,"load_duration":221654042,"prompt_eval_count":971,"prompt_eval_duration":6825556000,"eval_count":14,"eval_duration":808808000,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:28:16.614Z h03-ts-initials/bad: replaying step_definitions call 2
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":2,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":306,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:28:17.241Z h03-ts-initials/bad: forwarding step_definition_review call to http://localhost:11434 as qwen3.8:27b think:false
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":1262,"load_duration":227975584,"prompt_eval_count":971,"prompt_eval_duration":215612000,"eval_count":14,"eval_duration":812669000,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:28:19.296Z h03-ts-initials/bad: replaying step_definitions call 3
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":3,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":306,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:28:19.915Z h03-ts-initials/bad: forwarding step_definition_review call to http://localhost:11434 as qwen3.8:27b think:false
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":1257,"load_duration":226941500,"prompt_eval_count":971,"prompt_eval_duration":212573000,"eval_count":14,"eval_duration":810619000,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:28:21.969Z h03-ts-initials/bad: replaying step_definitions call 4
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":4,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":306,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:28:22.567Z h03-ts-initials/bad: forwarding step_definition_review call to http://localhost:11434 as qwen3.8:27b think:false
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":1258,"load_duration":226317250,"prompt_eval_count":971,"prompt_eval_duration":212405000,"eval_count":14,"eval_duration":813316000,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:28:25.453Z h03-ts-initials/bad: stuck/-/checking
+2026-10-16T15:28:25.457Z h03-ts-initials/bad: ended stuck; scenario review fail -> fail -> fail -> fail; lint/typecheck passed -> passed -> passed -> passed; step review pass -> pass -> pass -> pass; red gate failed -> failed -> failed -> failed
+2026-10-16T15:28:25.459Z h03-ts-initials/good: starting
+2026-10-16T15:28:25.461Z h03-ts-initials/good: replaying questions call 1
+2026-10-16T15:28:25.463Z h03-ts-initials/good: replaying proposal call 1
+2026-10-16T15:28:25.463Z h03-ts-initials/good: clarifying/-/-
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":115,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:28:25.465Z h03-ts-initials/good: forwarding scenario_review call to http://localhost:11434 as qwen3.8:27b think:false
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":9375,"load_duration":230894375,"prompt_eval_count":869,"prompt_eval_duration":8050803000,"eval_count":20,"eval_duration":1067560999,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:28:35.484Z h03-ts-initials/good: waiting_for_you/approval/-
+2026-10-16T15:28:35.607Z h03-ts-initials/good: replaying step_definitions call 1
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":176,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:28:37.500Z h03-ts-initials/good: running/-/checking
+2026-10-16T15:28:37.726Z h03-ts-initials/good: forwarding step_definition_review call to http://localhost:11434 as qwen3.8:27b think:false
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":6370,"load_duration":221528083,"prompt_eval_count":823,"prompt_eval_duration":5322566000,"eval_count":14,"eval_duration":805741000,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:28:45.179Z h03-ts-initials/good: refusing other call (not part of the proof)
+{"event":"job_model_call","step":"plan","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"error"}
+2026-10-16T15:28:45.180Z h03-ts-initials/good: refusing other call (not part of the proof)
+{"event":"job_model_call","step":"plan","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"error"}
+2026-10-16T15:28:45.519Z h03-ts-initials/good: stuck/-/planning
+2026-10-16T15:28:45.521Z h03-ts-initials/good: ended stuck; scenario review pass; lint/typecheck passed; step review pass; red gate passed
+2026-10-16T15:28:45.522Z h04-py-vowels/bad: starting
+2026-10-16T15:28:45.523Z h04-py-vowels/bad: replaying questions call 1
+2026-10-16T15:28:45.525Z h04-py-vowels/bad: clarifying/-/-
+2026-10-16T15:28:45.526Z h04-py-vowels/bad: replaying proposal call 1
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":117,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:28:45.527Z h04-py-vowels/bad: forwarding scenario_review call to http://localhost:11434 as qwen3.8:27b think:false
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":19388,"load_duration":227340875,"prompt_eval_count":882,"prompt_eval_duration":8058353000,"eval_count":161,"eval_duration":11075038000,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:29:04.917Z h04-py-vowels/bad: replaying proposal call 2
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":117,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:29:04.920Z h04-py-vowels/bad: forwarding scenario_review call to http://localhost:11434 as qwen3.8:27b think:false
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":11482,"load_duration":186243042,"prompt_eval_count":882,"prompt_eval_duration":210836000,"eval_count":161,"eval_duration":11078133000,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:29:16.404Z h04-py-vowels/bad: replaying proposal call 3
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":117,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:29:16.405Z h04-py-vowels/bad: forwarding scenario_review call to http://localhost:11434 as qwen3.8:27b think:false
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":11482,"load_duration":184818416,"prompt_eval_count":882,"prompt_eval_duration":209883000,"eval_count":161,"eval_duration":11081174000,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:29:27.890Z h04-py-vowels/bad: replaying proposal call 4
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":117,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:29:27.892Z h04-py-vowels/bad: forwarding scenario_review call to http://localhost:11434 as qwen3.8:27b think:false
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":11494,"load_duration":185596000,"prompt_eval_count":882,"prompt_eval_duration":208618000,"eval_count":161,"eval_duration":11093951000,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:29:39.633Z h04-py-vowels/bad: waiting_for_you/approval/-
+2026-10-16T15:29:40.181Z h04-py-vowels/bad: replaying step_definitions call 1
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":63,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:29:40.181Z h04-py-vowels/bad: replaying step_definitions call 2
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":2,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":63,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:29:40.182Z h04-py-vowels/bad: replaying step_definitions call 3
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":3,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":63,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:29:40.183Z h04-py-vowels/bad: replaying step_definitions call 4
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":4,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":63,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:29:41.649Z h04-py-vowels/bad: stuck/-/checking
+2026-10-16T15:29:41.652Z h04-py-vowels/bad: ended stuck; scenario review fail -> fail -> fail -> fail; lint/typecheck not run -> not run -> not run -> not run; step review not run -> not run -> not run -> not run; red gate not run -> not run -> not run -> not run
+2026-10-16T15:29:41.654Z h04-py-vowels/good: starting
+2026-10-16T15:29:41.656Z h04-py-vowels/good: replaying questions call 1
+2026-10-16T15:29:41.658Z h04-py-vowels/good: replaying proposal call 1
+2026-10-16T15:29:41.658Z h04-py-vowels/good: clarifying/-/-
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":117,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:29:41.659Z h04-py-vowels/good: forwarding scenario_review call to http://localhost:11434 as qwen3.8:27b think:false
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":9098,"load_duration":231575167,"prompt_eval_count":876,"prompt_eval_duration":8055725000,"eval_count":14,"eval_duration":803620000,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:29:51.680Z h04-py-vowels/good: waiting_for_you/approval/-
+2026-10-16T15:29:52.133Z h04-py-vowels/good: replaying step_definitions call 1
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":200,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:29:53.628Z h04-py-vowels/good: forwarding step_definition_review call to http://localhost:11434 as qwen3.8:27b think:false
+2026-10-16T15:29:53.691Z h04-py-vowels/good: running/-/checking
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":6678,"load_duration":218310500,"prompt_eval_count":854,"prompt_eval_duration":5627457000,"eval_count":14,"eval_duration":811882000,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:30:01.525Z h04-py-vowels/good: refusing other call (not part of the proof)
+{"event":"job_model_call","step":"plan","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"error"}
+2026-10-16T15:30:01.526Z h04-py-vowels/good: refusing other call (not part of the proof)
+{"event":"job_model_call","step":"plan","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"error"}
+2026-10-16T15:30:01.712Z h04-py-vowels/good: stuck/-/planning
+2026-10-16T15:30:01.713Z h04-py-vowels/good: ended stuck; scenario review pass; lint/typecheck passed; step review pass; red gate passed
+2026-10-16T15:30:01.714Z h05-ts-reverse/bad: starting
+2026-10-16T15:30:01.715Z h05-ts-reverse/bad: replaying questions call 1
+2026-10-16T15:30:01.716Z h05-ts-reverse/bad: waiting_for_you/answers/-
+2026-10-16T15:30:01.718Z h05-ts-reverse/bad: replaying proposal call 1
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":120,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:30:01.719Z h05-ts-reverse/bad: forwarding scenario_review call to http://localhost:11434 as qwen3.8:27b think:false
+2026-10-16T15:30:03.722Z h05-ts-reverse/bad: clarifying/-/-
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":18035,"load_duration":227870875,"prompt_eval_count":904,"prompt_eval_duration":8444638000,"eval_count":100,"eval_duration":9314909000,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:30:19.757Z h05-ts-reverse/bad: replaying proposal call 2
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":120,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:30:19.758Z h05-ts-reverse/bad: forwarding scenario_review call to http://localhost:11434 as qwen3.8:27b think:false
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":9728,"load_duration":187923584,"prompt_eval_count":904,"prompt_eval_duration":213879000,"eval_count":100,"eval_duration":9318883000,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:30:29.489Z h05-ts-reverse/bad: replaying proposal call 3
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":120,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:30:29.490Z h05-ts-reverse/bad: forwarding scenario_review call to http://localhost:11434 as qwen3.8:27b think:false
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":9727,"load_duration":185894541,"prompt_eval_count":904,"prompt_eval_duration":210097000,"eval_count":100,"eval_duration":9324298000,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:30:39.220Z h05-ts-reverse/bad: replaying proposal call 4
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":120,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:30:39.221Z h05-ts-reverse/bad: forwarding scenario_review call to http://localhost:11434 as qwen3.8:27b think:false
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":9733,"load_duration":186483167,"prompt_eval_count":904,"prompt_eval_duration":220510000,"eval_count":100,"eval_duration":9319428000,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:30:49.812Z h05-ts-reverse/bad: waiting_for_you/approval/-
+2026-10-16T15:30:49.939Z h05-ts-reverse/bad: replaying step_definitions call 1
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":178,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:30:51.824Z h05-ts-reverse/bad: running/-/checking
+2026-10-16T15:30:52.121Z h05-ts-reverse/bad: forwarding step_definition_review call to http://localhost:11434 as qwen3.8:27b think:false
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":6856,"load_duration":223915500,"prompt_eval_count":863,"prompt_eval_duration":5784115000,"eval_count":14,"eval_duration":812945000,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:31:00.001Z h05-ts-reverse/bad: replaying step_definitions call 2
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":2,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":178,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:31:00.624Z h05-ts-reverse/bad: forwarding step_definition_review call to http://localhost:11434 as qwen3.8:27b think:false
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":1282,"load_duration":235832250,"prompt_eval_count":863,"prompt_eval_duration":219804000,"eval_count":14,"eval_duration":817169000,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:31:02.701Z h05-ts-reverse/bad: replaying step_definitions call 3
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":3,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":178,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:31:03.303Z h05-ts-reverse/bad: forwarding step_definition_review call to http://localhost:11434 as qwen3.8:27b think:false
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":1272,"load_duration":220347667,"prompt_eval_count":863,"prompt_eval_duration":219309000,"eval_count":14,"eval_duration":816928000,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:31:05.363Z h05-ts-reverse/bad: replaying step_definitions call 4
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":4,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":178,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:31:05.972Z h05-ts-reverse/bad: forwarding step_definition_review call to http://localhost:11434 as qwen3.8:27b think:false
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":1268,"load_duration":220739125,"prompt_eval_count":863,"prompt_eval_duration":218547000,"eval_count":14,"eval_duration":814677000,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:31:09.864Z h05-ts-reverse/bad: stuck/-/checking
+2026-10-16T15:31:09.869Z h05-ts-reverse/bad: ended stuck; scenario review fail -> fail -> fail -> fail; lint/typecheck passed -> passed -> passed -> passed; step review pass -> pass -> pass -> pass; red gate failed -> failed -> failed -> failed
+2026-10-16T15:31:09.870Z h05-ts-reverse/good: starting
+2026-10-16T15:31:09.872Z h05-ts-reverse/good: replaying questions call 1
+2026-10-16T15:31:09.873Z h05-ts-reverse/good: waiting_for_you/answers/-
+2026-10-16T15:31:09.875Z h05-ts-reverse/good: replaying proposal call 1
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":118,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:31:09.876Z h05-ts-reverse/good: forwarding scenario_review call to http://localhost:11434 as qwen3.8:27b think:false
+2026-10-16T15:31:11.881Z h05-ts-reverse/good: clarifying/-/-
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":9831,"load_duration":235076750,"prompt_eval_count":902,"prompt_eval_duration":8491272999,"eval_count":20,"eval_duration":1077989000,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:31:19.896Z h05-ts-reverse/good: waiting_for_you/approval/-
+2026-10-16T15:31:20.020Z h05-ts-reverse/good: replaying step_definitions call 1
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":178,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:31:21.908Z h05-ts-reverse/good: running/-/checking
+2026-10-16T15:31:22.320Z h05-ts-reverse/good: forwarding step_definition_review call to http://localhost:11434 as qwen3.8:27b think:false
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":6923,"load_duration":223711292,"prompt_eval_count":857,"prompt_eval_duration":5814141000,"eval_count":14,"eval_duration":864285000,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:31:30.509Z h05-ts-reverse/good: refusing other call (not part of the proof)
+{"event":"job_model_call","step":"plan","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"error"}
+2026-10-16T15:31:30.510Z h05-ts-reverse/good: refusing other call (not part of the proof)
+{"event":"job_model_call","step":"plan","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"error"}
+2026-10-16T15:31:31.926Z h05-ts-reverse/good: stuck/-/planning
+2026-10-16T15:31:31.930Z h05-ts-reverse/good: ended stuck; scenario review pass; lint/typecheck passed; step review pass; red gate passed
+2026-10-16T15:31:31.930Z h06-py-punctuation/bad: starting
+2026-10-16T15:31:31.931Z h06-py-punctuation/bad: replaying questions call 1
+2026-10-16T15:31:31.932Z h06-py-punctuation/bad: replaying proposal call 1
+2026-10-16T15:31:31.932Z h06-py-punctuation/bad: clarifying/-/-
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":136,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:31:31.932Z h06-py-punctuation/bad: forwarding scenario_review call to http://localhost:11434 as qwen3.8:27b think:false
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":10535,"load_duration":212499458,"prompt_eval_count":854,"prompt_eval_duration":8444210999,"eval_count":14,"eval_duration":1838604000,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:31:43.990Z h06-py-punctuation/bad: waiting_for_you/approval/-
+2026-10-16T15:31:46.039Z h06-py-punctuation/bad: running/-/checking
+2026-10-16T15:31:48.840Z h06-py-punctuation/bad: replaying step_definitions call 1
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":1,"wall_ms":11,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":211,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:31:57.249Z h06-py-punctuation/bad: forwarding step_definition_review call to http://localhost:11434 as qwen3.8:27b think:false
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":47308,"load_duration":10408921291,"prompt_eval_count":853,"prompt_eval_duration":8939237000,"eval_count":131,"eval_duration":26688314000,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:32:44.571Z h06-py-punctuation/bad: replaying step_definitions call 2
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":2,"wall_ms":4,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":211,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:32:55.003Z h06-py-punctuation/bad: forwarding step_definition_review call to http://localhost:11434 as qwen3.8:27b think:false
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":28911,"load_duration":9285959666,"prompt_eval_count":853,"prompt_eval_duration":536395999,"eval_count":131,"eval_duration":18892719000,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:33:23.927Z h06-py-punctuation/bad: replaying step_definitions call 3
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":3,"wall_ms":5,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":211,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:33:27.279Z h06-py-punctuation/bad: forwarding step_definition_review call to http://localhost:11434 as qwen3.8:27b think:false
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":29302,"load_duration":5804764166,"prompt_eval_count":853,"prompt_eval_duration":923977000,"eval_count":131,"eval_duration":22456325000,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:33:56.611Z h06-py-punctuation/bad: replaying step_definitions call 4
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":4,"wall_ms":12,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":211,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:34:01.914Z h06-py-punctuation/bad: forwarding step_definition_review call to http://localhost:11434 as qwen3.8:27b think:false
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":26522,"load_duration":6836947416,"prompt_eval_count":853,"prompt_eval_duration":984008000,"eval_count":131,"eval_duration":18592035000,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:34:29.277Z h06-py-punctuation/bad: stuck/-/checking
+2026-10-16T15:34:29.280Z h06-py-punctuation/bad: ended stuck; scenario review pass; lint/typecheck passed -> passed -> passed -> passed; step review fail -> fail -> fail -> fail; red gate not run -> not run -> not run -> not run
+2026-10-16T15:34:29.281Z h06-py-punctuation/good: starting
+2026-10-16T15:34:29.282Z h06-py-punctuation/good: replaying questions call 1
+2026-10-16T15:34:29.284Z h06-py-punctuation/good: clarifying/-/-
+2026-10-16T15:34:29.284Z h06-py-punctuation/good: replaying proposal call 1
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":138,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:34:29.285Z h06-py-punctuation/good: forwarding scenario_review call to http://localhost:11434 as qwen3.8:27b think:false
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":8991,"load_duration":218129583,"prompt_eval_count":849,"prompt_eval_duration":7920612000,"eval_count":14,"eval_duration":805113000,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:34:39.296Z h06-py-punctuation/good: waiting_for_you/approval/-
+2026-10-16T15:34:40.062Z h06-py-punctuation/good: replaying step_definitions call 1
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":157,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:34:41.305Z h06-py-punctuation/good: running/-/checking
+2026-10-16T15:34:41.554Z h06-py-punctuation/good: forwarding step_definition_review call to http://localhost:11434 as qwen3.8:27b think:false
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":13176,"load_duration":212848583,"prompt_eval_count":788,"prompt_eval_duration":4995912000,"eval_count":98,"eval_duration":7943845000,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:34:54.734Z h06-py-punctuation/good: replaying step_definitions call 2
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":2,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":157,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:34:55.351Z h06-py-punctuation/good: forwarding step_definition_review call to http://localhost:11434 as qwen3.8:27b think:false
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":8415,"load_duration":222516417,"prompt_eval_count":788,"prompt_eval_duration":212118000,"eval_count":98,"eval_duration":7972690000,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:35:03.769Z h06-py-punctuation/good: replaying step_definitions call 3
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":3,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":157,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:35:04.387Z h06-py-punctuation/good: forwarding step_definition_review call to http://localhost:11434 as qwen3.8:27b think:false
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":8319,"load_duration":220599834,"prompt_eval_count":788,"prompt_eval_duration":214093000,"eval_count":98,"eval_duration":7875292000,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:35:12.709Z h06-py-punctuation/good: replaying step_definitions call 4
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":4,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":157,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:35:13.331Z h06-py-punctuation/good: forwarding step_definition_review call to http://localhost:11434 as qwen3.8:27b think:false
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":8316,"load_duration":214901875,"prompt_eval_count":788,"prompt_eval_duration":207064000,"eval_count":98,"eval_duration":7885626000,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:35:23.400Z h06-py-punctuation/good: stuck/-/checking
+2026-10-16T15:35:23.404Z h06-py-punctuation/good: ended stuck; scenario review pass; lint/typecheck passed -> passed -> passed -> passed; step review fail -> fail -> fail -> fail; red gate not run -> not run -> not run -> not run
+2026-10-16T15:35:23.404Z h07-ts-capitalise/bad: starting
+2026-10-16T15:35:23.405Z h07-ts-capitalise/bad: replaying questions call 1
+2026-10-16T15:35:23.407Z h07-ts-capitalise/bad: replaying proposal call 1
+2026-10-16T15:35:23.407Z h07-ts-capitalise/bad: clarifying/-/-
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":130,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:35:23.407Z h07-ts-capitalise/bad: forwarding scenario_review call to http://localhost:11434 as qwen3.8:27b think:false
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":9224,"load_duration":213238750,"prompt_eval_count":851,"prompt_eval_duration":8170631000,"eval_count":14,"eval_duration":813552000,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:35:33.426Z h07-ts-capitalise/bad: waiting_for_you/approval/-
+2026-10-16T15:35:33.588Z h07-ts-capitalise/bad: replaying step_definitions call 1
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":184,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:35:35.435Z h07-ts-capitalise/bad: running/-/checking
+2026-10-16T15:35:36.011Z h07-ts-capitalise/bad: forwarding step_definition_review call to http://localhost:11434 as qwen3.8:27b think:false
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":12623,"load_duration":223461250,"prompt_eval_count":861,"prompt_eval_duration":5750466000,"eval_count":90,"eval_duration":6609690000,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:35:48.638Z h07-ts-capitalise/bad: replaying step_definitions call 2
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":2,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":184,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:35:49.299Z h07-ts-capitalise/bad: forwarding step_definition_review call to http://localhost:11434 as qwen3.8:27b think:false
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":7018,"load_duration":221464917,"prompt_eval_count":861,"prompt_eval_duration":208446000,"eval_count":90,"eval_duration":6581768000,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:35:56.322Z h07-ts-capitalise/bad: replaying step_definitions call 3
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":3,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":184,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:35:56.979Z h07-ts-capitalise/bad: forwarding step_definition_review call to http://localhost:11434 as qwen3.8:27b think:false
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":7039,"load_duration":216798333,"prompt_eval_count":861,"prompt_eval_duration":215588000,"eval_count":90,"eval_duration":6600740000,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:36:04.023Z h07-ts-capitalise/bad: replaying step_definitions call 4
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":4,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":184,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:36:04.686Z h07-ts-capitalise/bad: forwarding step_definition_review call to http://localhost:11434 as qwen3.8:27b think:false
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":6997,"load_duration":217598417,"prompt_eval_count":861,"prompt_eval_duration":208298000,"eval_count":90,"eval_duration":6563870000,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:36:13.507Z h07-ts-capitalise/bad: stuck/-/checking
+2026-10-16T15:36:13.510Z h07-ts-capitalise/bad: ended stuck; scenario review pass; lint/typecheck passed -> passed -> passed -> passed; step review fail -> fail -> fail -> fail; red gate not run -> not run -> not run -> not run
+2026-10-16T15:36:13.510Z h07-ts-capitalise/good: starting
+2026-10-16T15:36:13.511Z h07-ts-capitalise/good: replaying questions call 1
+2026-10-16T15:36:13.512Z h07-ts-capitalise/good: clarifying/-/-
+2026-10-16T15:36:13.512Z h07-ts-capitalise/good: replaying proposal call 1
+{"event":"job_model_call","step":"proposal","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":130,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:36:13.513Z h07-ts-capitalise/good: forwarding scenario_review call to http://localhost:11434 as qwen3.8:27b think:false
+{"event":"job_model_call","step":"scenario_review","think":false,"attempt":1,"wall_ms":1276,"load_duration":211442667,"prompt_eval_count":851,"prompt_eval_duration":214137000,"eval_count":14,"eval_duration":800919000,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:36:15.516Z h07-ts-capitalise/good: waiting_for_you/approval/-
+2026-10-16T15:36:15.626Z h07-ts-capitalise/good: replaying step_definitions call 1
+{"event":"job_model_call","step":"step_definitions","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":138,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:36:17.526Z h07-ts-capitalise/good: running/-/checking
+2026-10-16T15:36:17.864Z h07-ts-capitalise/good: forwarding step_definition_review call to http://localhost:11434 as qwen3.8:27b think:false
+{"event":"job_model_call","step":"step_definition_review","think":false,"attempt":1,"wall_ms":6353,"load_duration":217474708,"prompt_eval_count":810,"prompt_eval_duration":5307039000,"eval_count":14,"eval_duration":802567000,"thinking_chars":0,"outcome":"ok"}
+2026-10-16T15:36:25.473Z h07-ts-capitalise/good: refusing other call (not part of the proof)
+{"event":"job_model_call","step":"plan","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"error"}
+2026-10-16T15:36:25.474Z h07-ts-capitalise/good: refusing other call (not part of the proof)
+{"event":"job_model_call","step":"plan","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"error"}
+2026-10-16T15:36:25.544Z h07-ts-capitalise/good: stuck/-/planning
+2026-10-16T15:36:25.545Z h07-ts-capitalise/good: ended stuck; scenario review pass; lint/typecheck passed; step review pass; red gate passed
+done: 14 job run(s) written to ../.harness/evidence/review-bench/proof-holdout

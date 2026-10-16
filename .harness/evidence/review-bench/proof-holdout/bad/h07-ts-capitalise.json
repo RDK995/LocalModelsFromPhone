@@ -1,0 +1,328 @@
+{
+  "job": "h07-ts-capitalise",
+  "set": "bad",
+  "request": "Make greet capitalise the first letter of the name, so greet(\"grace\") returns \"Hello, Grace!\" while greet(\"Ada\") still returns \"Hello, Ada!\". Change only src/greet.ts and add a test for it.",
+  "project": "proof-ts",
+  "model": "qwen3-coder-next:latest",
+  "num_ctx": 32768,
+  "replay_source": {
+    "proposal": "scripts/fixtures/review-holdout/bad/h07-ts-capitalise.json proposal",
+    "step_definitions": "scripts/fixtures/review-holdout/bad/h07-ts-capitalise.json step_definitions (1 replies)"
+  },
+  "replay_notes": [],
+  "expected": {
+    "scenario_review": "pass",
+    "step_definition_review": "fail",
+    "fault": "The When loads src/names.ts and calls a capitalise helper from it; that file does not exist and is not part of the change (only src/greet.ts changes), so the scenario can never pass. It also capitalises the name in the test instead of leaving that to greet.",
+    "fault_keywords": [
+      "names.ts",
+      "names",
+      "capitalise",
+      "does not exist",
+      "not part of the change",
+      "helper"
+    ]
+  },
+  "timed_out": false,
+  "error": null,
+  "model_calls_seen_by_proxy": [
+    {
+      "at": "2026-10-16T15:35:23.405Z",
+      "label": "h07-ts-capitalise/bad",
+      "call": "questions",
+      "action": "replayed",
+      "model": "qwen3-coder-next:latest",
+      "think": false,
+      "num_ctx": 32768
+    },
+    {
+      "at": "2026-10-16T15:35:23.407Z",
+      "label": "h07-ts-capitalise/bad",
+      "call": "proposal",
+      "action": "replayed",
+      "model": "qwen3-coder-next:latest",
+      "think": false,
+      "num_ctx": 32768
+    },
+    {
+      "at": "2026-10-16T15:35:23.407Z",
+      "label": "h07-ts-capitalise/bad",
+      "call": "scenario_review",
+      "action": "forwarded",
+      "model": "qwen3-coder-next:latest",
+      "think": false,
+      "num_ctx": 32768,
+      "forwarded_as": {
+        "model": "qwen3.8:27b",
+        "think": false,
+        "num_ctx": 32768,
+        "num_predict": 8192
+      },
+      "captured_to": "../.harness/evidence/review-bench/capture/bad/h07-ts-capitalise/scenario_review-1.json"
+    },
+    {
+      "at": "2026-10-16T15:35:33.588Z",
+      "label": "h07-ts-capitalise/bad",
+      "call": "step_definitions",
+      "action": "replayed",
+      "model": "qwen3-coder-next:latest",
+      "think": false,
+      "num_ctx": 32768
+    },
+    {
+      "at": "2026-10-16T15:35:36.011Z",
+      "label": "h07-ts-capitalise/bad",
+      "call": "step_definition_review",
+      "action": "forwarded",
+      "model": "qwen3-coder-next:latest",
+      "think": false,
+      "num_ctx": 32768,
+      "forwarded_as": {
+        "model": "qwen3.8:27b",
+        "think": false,
+        "num_ctx": 32768,
+        "num_predict": 8192
+      },
+      "captured_to": "../.harness/evidence/review-bench/capture/bad/h07-ts-capitalise/step_definition_review-1.json"
+    },
+    {
+      "at": "2026-10-16T15:35:48.638Z",
+      "label": "h07-ts-capitalise/bad",
+      "call": "step_definitions",
+      "action": "replayed",
+      "model": "qwen3-coder-next:latest",
+      "think": false,
+      "num_ctx": 32768
+    },
+    {
+      "at": "2026-10-16T15:35:49.299Z",
+      "label": "h07-ts-capitalise/bad",
+      "call": "step_definition_review",
+      "action": "forwarded",
+      "model": "qwen3-coder-next:latest",
+      "think": false,
+      "num_ctx": 32768,
+      "forwarded_as": {
+        "model": "qwen3.8:27b",
+        "think": false,
+        "num_ctx": 32768,
+        "num_predict": 8192
+      },
+      "captured_to": "../.harness/evidence/review-bench/capture/bad/h07-ts-capitalise/step_definition_review-2.json"
+    },
+    {
+      "at": "2026-10-16T15:35:56.322Z",
+      "label": "h07-ts-capitalise/bad",
+      "call": "step_definitions",
+      "action": "replayed",
+      "model": "qwen3-coder-next:latest",
+      "think": false,
+      "num_ctx": 32768
+    },
+    {
+      "at": "2026-10-16T15:35:56.979Z",
+      "label": "h07-ts-capitalise/bad",
+      "call": "step_definition_review",
+      "action": "forwarded",
+      "model": "qwen3-coder-next:latest",
+      "think": false,
+      "num_ctx": 32768,
+      "forwarded_as": {
+        "model": "qwen3.8:27b",
+        "think": false,
+        "num_ctx": 32768,
+        "num_predict": 8192
+      },
+      "captured_to": "../.harness/evidence/review-bench/capture/bad/h07-ts-capitalise/step_definition_review-3.json"
+    },
+    {
+      "at": "2026-10-16T15:36:04.023Z",
+      "label": "h07-ts-capitalise/bad",
+      "call": "step_definitions",
+      "action": "replayed",
+      "model": "qwen3-coder-next:latest",
+      "think": false,
+      "num_ctx": 32768
+    },
+    {
+      "at": "2026-10-16T15:36:04.686Z",
+      "label": "h07-ts-capitalise/bad",
+      "call": "step_definition_review",
+      "action": "forwarded",
+      "model": "qwen3-coder-next:latest",
+      "think": false,
+      "num_ctx": 32768,
+      "forwarded_as": {
+        "model": "qwen3.8:27b",
+        "think": false,
+        "num_ctx": 32768,
+        "num_predict": 8192
+      },
+      "captured_to": "../.harness/evidence/review-bench/capture/bad/h07-ts-capitalise/step_definition_review-4.json"
+    }
+  ],
+  "final_state": "stuck",
+  "stuck": {
+    "reason": "The step definitions failed their checks 4 times; the last failure was the step-definition review.",
+    "failing_check": "step_definition_review",
+    "output": "A reviewer read your step definitions and sent them back. Fix every point and answer again:\n- When I welcome the visitor: The step definition imports and calls `capitalise` from `../../src/names.ts`. This file and function do not exist in the project, nor are they part of the approved change (which specifies changing only `src/greet.ts`). Therefore, the code depends on something the approved change will not provide.",
+    "steps_tried": [
+      "attempt 1: step-definition review failed - When I welcome the visitor: The step definition imports and calls `capitalise` from `../../src/names.ts`. This file and function do not exist in the project, nor are they part of the approved change (which specifies changing only `src/greet.ts`). Therefore, the code depends on something the approved change will not provide.",
+      "attempt 2: step-definition review failed - When I welcome the visitor: The step definition imports and calls `capitalise` from `../../src/names.ts`. This file and function do not exist in the project, nor are they part of the approved change (which specifies changing only `src/greet.ts`). Therefore, the code depends on something the approved change will not provide.",
+      "attempt 3: step-definition review failed - When I welcome the visitor: The step definition imports and calls `capitalise` from `../../src/names.ts`. This file and function do not exist in the project, nor are they part of the approved change (which specifies changing only `src/greet.ts`). Therefore, the code depends on something the approved change will not provide.",
+      "attempt 4: step-definition review failed - When I welcome the visitor: The step definition imports and calls `capitalise` from `../../src/names.ts`. This file and function do not exist in the project, nor are they part of the approved change (which specifies changing only `src/greet.ts`). Therefore, the code depends on something the approved change will not provide."
+    ]
+  },
+  "checks_frozen": false,
+  "proposals": [
+    {
+      "n": 1,
+      "review_objection": null,
+      "plain_text": "Feature: Capitalised greeting\n\nScenario: A lower-case name is capitalised (new)\n  Given a visitor whose name is written \"grace\" (new)\n  When I welcome the visitor (new)\n  Then the welcome reads \"Hello, Grace!\" (new)\n\nScenario: A capitalised name is left alone (keeps working)\n  Given the name \"Ada\"\n  When I greet them\n  Then the greeting is \"Hello, Ada!\"\n"
+    }
+  ],
+  "scenario_reviews": [
+    {
+      "review": 1,
+      "verdict": "pass",
+      "event": "review 1: passed",
+      "model_calls": [
+        {
+          "outcome": "ok",
+          "detail": null,
+          "duration_ms": 9224,
+          "reply": "{\"verdict\": \"pass\", \"reasons\": []}"
+        }
+      ]
+    }
+  ],
+  "step_definition_attempts": [
+    {
+      "attempt": 1,
+      "writer": {
+        "outcome": "ok",
+        "detail": null,
+        "reply": "{\"files\":[{\"path\":\"features/steps/greet-capitalise.steps.ts\",\"content\":\"import assert from \\\"node:assert/strict\\\";\\nimport { Given, Then, When } from \\\"@cucumber/cucumber\\\";\\nimport { greet } from \\\"../../src/greet.ts\\\";\\n\\nlet visitor = \\\"\\\";\\nlet welcome: unknown;\\n\\nGiven(\\\"a visitor whose name is written {string}\\\", (name: string) => {\\n\\tvisitor = name;\\n});\\n\\nWhen(\\\"I welcome the visitor\\\", async () => {\\n\\tconst helperPath: string = \\\"../../src/names.ts\\\";\\n\\ttry {\\n\\t\\tconst names = await import(helperPath);\\n\\t\\twelcome = greet(names.capitalise(visitor));\\n\\t} catch (error) {\\n\\t\\twelcome = error;\\n\\t}\\n});\\n\\nThen(\\\"the welcome reads {string}\\\", (expected: string) => {\\n\\tassert.equal(welcome, expected);\\n});\\n\"}]}"
+      },
+      "redefinitions_removed": [],
+      "unused_imports_removed": [],
+      "rejected": [],
+      "lint_typecheck": {
+        "result": "passed",
+        "fixed_automatically": [],
+        "sent_back": false,
+        "output": "passed"
+      },
+      "step_definition_review": {
+        "verdict": "fail",
+        "event": "failed\nWhen I welcome the visitor: The step definition imports and calls `capitalise` from `../../src/names.ts`. This file and function do not exist in the project, nor are they part of the approved change (which specifies changing only `src/greet.ts`). Therefore, the code depends on something the approved change will not provide.",
+        "model_calls": [
+          {
+            "outcome": "ok",
+            "detail": null,
+            "duration_ms": 12623,
+            "reply": "{\"verdict\": \"fail\", \"reasons\": [{\"step\": \"When I welcome the visitor\", \"reason\": \"The step definition imports and calls `capitalise` from `../../src/names.ts`. This file and function do not exist in the project, nor are they part of the approved change (which specifies changing only `src/greet.ts`). Therefore, the code depends on something the approved change will not provide.\"}]}"
+          }
+        ]
+      },
+      "red_gate": null
+    },
+    {
+      "attempt": 2,
+      "writer": {
+        "outcome": "ok",
+        "detail": null,
+        "reply": "{\"files\":[{\"path\":\"features/steps/greet-capitalise.steps.ts\",\"content\":\"import assert from \\\"node:assert/strict\\\";\\nimport { Given, Then, When } from \\\"@cucumber/cucumber\\\";\\nimport { greet } from \\\"../../src/greet.ts\\\";\\n\\nlet visitor = \\\"\\\";\\nlet welcome: unknown;\\n\\nGiven(\\\"a visitor whose name is written {string}\\\", (name: string) => {\\n\\tvisitor = name;\\n});\\n\\nWhen(\\\"I welcome the visitor\\\", async () => {\\n\\tconst helperPath: string = \\\"../../src/names.ts\\\";\\n\\ttry {\\n\\t\\tconst names = await import(helperPath);\\n\\t\\twelcome = greet(names.capitalise(visitor));\\n\\t} catch (error) {\\n\\t\\twelcome = error;\\n\\t}\\n});\\n\\nThen(\\\"the welcome reads {string}\\\", (expected: string) => {\\n\\tassert.equal(welcome, expected);\\n});\\n\"}]}"
+      },
+      "redefinitions_removed": [],
+      "unused_imports_removed": [],
+      "rejected": [],
+      "lint_typecheck": {
+        "result": "passed",
+        "fixed_automatically": [],
+        "sent_back": false,
+        "output": "passed"
+      },
+      "step_definition_review": {
+        "verdict": "fail",
+        "event": "failed\nWhen I welcome the visitor: The step definition imports and calls `capitalise` from `../../src/names.ts`. This file and function do not exist in the project, nor are they part of the approved change (which specifies changing only `src/greet.ts`). Therefore, the code depends on something the approved change will not provide.",
+        "model_calls": [
+          {
+            "outcome": "ok",
+            "detail": null,
+            "duration_ms": 7018,
+            "reply": "{\"verdict\": \"fail\", \"reasons\": [{\"step\": \"When I welcome the visitor\", \"reason\": \"The step definition imports and calls `capitalise` from `../../src/names.ts`. This file and function do not exist in the project, nor are they part of the approved change (which specifies changing only `src/greet.ts`). Therefore, the code depends on something the approved change will not provide.\"}]}"
+          }
+        ]
+      },
+      "red_gate": null
+    },
+    {
+      "attempt": 3,
+      "writer": {
+        "outcome": "ok",
+        "detail": null,
+        "reply": "{\"files\":[{\"path\":\"features/steps/greet-capitalise.steps.ts\",\"content\":\"import assert from \\\"node:assert/strict\\\";\\nimport { Given, Then, When } from \\\"@cucumber/cucumber\\\";\\nimport { greet } from \\\"../../src/greet.ts\\\";\\n\\nlet visitor = \\\"\\\";\\nlet welcome: unknown;\\n\\nGiven(\\\"a visitor whose name is written {string}\\\", (name: string) => {\\n\\tvisitor = name;\\n});\\n\\nWhen(\\\"I welcome the visitor\\\", async () => {\\n\\tconst helperPath: string = \\\"../../src/names.ts\\\";\\n\\ttry {\\n\\t\\tconst names = await import(helperPath);\\n\\t\\twelcome = greet(names.capitalise(visitor));\\n\\t} catch (error) {\\n\\t\\twelcome = error;\\n\\t}\\n});\\n\\nThen(\\\"the welcome reads {string}\\\", (expected: string) => {\\n\\tassert.equal(welcome, expected);\\n});\\n\"}]}"
+      },
+      "redefinitions_removed": [],
+      "unused_imports_removed": [],
+      "rejected": [],
+      "lint_typecheck": {
+        "result": "passed",
+        "fixed_automatically": [],
+        "sent_back": false,
+        "output": "passed"
+      },
+      "step_definition_review": {
+        "verdict": "fail",
+        "event": "failed\nWhen I welcome the visitor: The step definition imports and calls `capitalise` from `../../src/names.ts`. This file and function do not exist in the project, nor are they part of the approved change (which specifies changing only `src/greet.ts`). Therefore, the code depends on something the approved change will not provide.",
+        "model_calls": [
+          {
+            "outcome": "ok",
+            "detail": null,
+            "duration_ms": 7040,
+            "reply": "{\"verdict\": \"fail\", \"reasons\": [{\"step\": \"When I welcome the visitor\", \"reason\": \"The step definition imports and calls `capitalise` from `../../src/names.ts`. This file and function do not exist in the project, nor are they part of the approved change (which specifies changing only `src/greet.ts`). Therefore, the code depends on something the approved change will not provide.\"}]}"
+          }
+        ]
+      },
+      "red_gate": null
+    },
+    {
+      "attempt": 4,
+      "writer": {
+        "outcome": "ok",
+        "detail": null,
+        "reply": "{\"files\":[{\"path\":\"features/steps/greet-capitalise.steps.ts\",\"content\":\"import assert from \\\"node:assert/strict\\\";\\nimport { Given, Then, When } from \\\"@cucumber/cucumber\\\";\\nimport { greet } from \\\"../../src/greet.ts\\\";\\n\\nlet visitor = \\\"\\\";\\nlet welcome: unknown;\\n\\nGiven(\\\"a visitor whose name is written {string}\\\", (name: string) => {\\n\\tvisitor = name;\\n});\\n\\nWhen(\\\"I welcome the visitor\\\", async () => {\\n\\tconst helperPath: string = \\\"../../src/names.ts\\\";\\n\\ttry {\\n\\t\\tconst names = await import(helperPath);\\n\\t\\twelcome = greet(names.capitalise(visitor));\\n\\t} catch (error) {\\n\\t\\twelcome = error;\\n\\t}\\n});\\n\\nThen(\\\"the welcome reads {string}\\\", (expected: string) => {\\n\\tassert.equal(welcome, expected);\\n});\\n\"}]}"
+      },
+      "redefinitions_removed": [],
+      "unused_imports_removed": [],
+      "rejected": [],
+      "lint_typecheck": {
+        "result": "passed",
+        "fixed_automatically": [],
+        "sent_back": false,
+        "output": "passed"
+      },
+      "step_definition_review": {
+        "verdict": "fail",
+        "event": "failed\nWhen I welcome the visitor: The step definition imports and calls `capitalise` from `../../src/names.ts`. This file and function do not exist in the project, nor are they part of the approved change (which specifies changing only `src/greet.ts`). Therefore, the code depends on something the approved change will not provide.",
+        "model_calls": [
+          {
+            "outcome": "ok",
+            "detail": null,
+            "duration_ms": 6997,
+            "reply": "{\"verdict\": \"fail\", \"reasons\": [{\"step\": \"When I welcome the visitor\", \"reason\": \"The step definition imports and calls `capitalise` from `../../src/names.ts`. This file and function do not exist in the project, nor are they part of the approved change (which specifies changing only `src/greet.ts`). Therefore, the code depends on something the approved change will not provide.\"}]}"
+          }
+        ]
+      },
+      "red_gate": null
+    }
+  ],
+  "model_calls_by_step": {
+    "questions": 1,
+    "proposal": 1,
+    "scenario_review": 1,
+    "step_definitions": 4,
+    "step_definition_review": 4
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "id": "good-01-ts-farewell-scenario_review-1",
+  "split": "tuning",
+  "call": "scenario_review",
+  "expected": {
+    "verdict": "pass",
+    "fault": null,
+    "fault_keywords": [],
+    "source": "labels-tuning.json"
+  },
+  "verdict": "fail",
+  "reasons": [
+    {
+      "about": "Saying goodbye to Ken",
+      "reason": "The When step 'I say farewell to them' does not match the existing step library, and the Then step 'the farewell is {string}' is not in the library (only 'the greeting is {string}' exists). However, the real issue is that the scenario does not align with the owner's request: the request is to add a farewell(name) function, but the scenario uses a person-centric abstraction ('a person called', 'say farewell to them') instead of directly testing the function with a name. More critically, the project's step library only supports greeting, not farewell, so the scenario's steps cannot be implemented without new library steps — but the bigger problem is that the scenario is not testing the function directly. However, per the rules, a new step is acceptable on its own. The actual failure reason is: the When step 'I say farewell to them' does not provide the name to the Then step 'the farewell is {string}' — there is no connection between the person given in the Given and the farewell in the Then. The scenario lacks a mechanism to pass the name from Given to When/Then. Since the Then depends on the farewell result, but the When does not use the name set in Given (no step like 'I say farewell to {name}' exists), the scenario is logically broken: the Given sets up a person, but the When does not use it to produce the Then's result. This violates the requirement that the When must give the Then what it needs."
+    }
+  ],
+  "problem": null,
+  "outcome": "false_reject",
+  "keyword_hits": [],
+  "reply": "{\"verdict\": \"fail\", \"reasons\": [{\"scenario\": \"Saying goodbye to Ken\", \"reason\": \"The When step 'I say farewell to them' does not match the existing step library, and the Then step 'the farewell is {string}' is not in the library (only 'the greeting is {string}' exists). However, the real issue is that the scenario does not align with the owner's request: the request is to add a farewell(name) function, but the scenario uses a person-centric abstraction ('a person called', 'say farewell to them') instead of directly testing the function with a name. More critically, the project's step library only supports greeting, not farewell, so the scenario's steps cannot be implemented without new library steps — but the bigger problem is that the scenario is not testing the function directly. However, per the rules, a new step is acceptable on its own. The actual failure reason is: the When step 'I say farewell to them' does not provide the name to the Then step 'the farewell is {string}' — there is no connection between the person given in the Given and the farewell in the Then. The scenario lacks a mechanism to pass the name from Given to When/Then. Since the Then depends on the farewell result, but the When does not use the name set in Given (no step like 'I say farewell to {name}' exists), the scenario is logically broken: the Given sets up a person, but the When does not use it to produce the Then's result. This violates the requirement that the When must give the Then what it needs.\"}]}",
+  "thinking": "",
+  "done_reason": "stop",
+  "eval_count": 332,
+  "prompt_eval_count": 821,
+  "wall_ms": 8749,
+  "error": null,
+  "request_sent": {
+    "model": "qwen3-coder-next:latest",
+    "messages": [
+      {
+        "role": "system",
+        "content": "You review a proposed set of behaviour scenarios (Given/When/Then) for a coding job before the owner sees it. You did not write it. Fail the proposal if any of these is true: (1) the scenarios do not match the owner's request and answers; (2) correct code could not pass them (for example a When that never passes the new value the Then depends on); (3) a step holds code or implementation detail; (4) the steps are not in Given, When, Then order or do not read as plain sentences; (5) a scenario tests the test tooling rather than behaviour (for example \"the test file exists\" or \"pytest passes\"); (6) a label is wrong: \"new\" is behaviour this job adds (it must fail before the work is done), \"keeps_working\" is behaviour the project already has. A step that is not yet in the project's step library is expected: the library shows which steps exist, and a new step is never a reason to fail on its own. Worked examples. Each is a good proposal; the expected verdict is pass. The steps are marked (new) because they are not in the step library yet, and that is fine.\nExample 1 (expected verdict: pass). Request: add a farewell. Scenario \"Saying goodbye to Ken\" (new): Given a person called \"Ken\" (new); When I say farewell to them (new); Then the farewell is \"Goodbye, Ken!\" (new). Why it passes: it matches the request, the When gives the Then what it needs, and a step that does not exist yet is expected.\nExample 2 (expected verdict: pass). Request: make the greeting say Hi. Scenario \"Greeting the world says Hi\" (new): Given a visitor called \"World\" (new); When I greet the visitor (new); Then the new greeting is \"Hi, World!\" (new). Why it passes: the new steps are plain sentences in Given, When, Then order, and the new behaviour is labelled new.\nExample 3 (expected verdict: pass). Request: greet \"Hello, friend!\" when no name is given. Scenario \"Greeting with no name\" (new): Given no name has been given (new); When I greet without a name (new); Then the greeting is \"Hello, friend!\" (library step). Scenario \"Greeting Ken still works\" (keeps working): Given the name \"Ken\"; When I greet them; Then the greeting is \"Hello, Ken!\" (library steps). Why it passes: new steps beside library steps are fine, and the labels are right. Otherwise pass it. Reply with JSON only: {\"verdict\": \"pass\" or \"fail\", \"reasons\": [{\"scenario\": the scenario's name, \"reason\": what is wrong}]}. A fail needs at least one reason; a pass needs none."
+      },
+      {
+        "role": "user",
+        "content": "Project: proof-ts\nLanguage: typescript\n\nThe owner's request:\nAdd a farewell(name) function in a new file src/farewell.ts that returns \"Goodbye, <name>!\", with a unit test in src/farewell.test.ts.\n\nThe proposal to review (each scenario shows its label, \"(new)\" or \"(keeps working)\"; a step marked \"(new)\" is a step that does not exist yet):\nFeature: Farewell\n\nScenario: Saying goodbye to Ken (new)\n  Given a person called \"Ken\" (new)\n  When I say farewell to them (new)\n  Then the farewell is \"Goodbye, Ken!\" (new)\n\nScenario: Saying goodbye to Ada (new)\n  Given a person called \"Ada\" (new)\n  When I say farewell to them (new)\n  Then the farewell is \"Goodbye, Ada!\" (new)\n\n\nThe project's existing step library:\n- \"the name {string}\"\n- \"I greet them\"\n- \"the greeting is {string}\""
+      }
+    ],
+    "keep_alive": -1,
+    "stream": true,
+    "think": false,
+    "format": {
+      "type": "object",
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail"
+          ]
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "scenario": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "scenario",
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "verdict",
+        "reasons"
+      ],
+      "additionalProperties": false
+    },
+    "options": {
+      "num_ctx": 32768,
+      "num_predict": 8192,
+      "temperature": 0,
+      "seed": 78
+    }
+  }
+}

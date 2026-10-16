@@ -1,0 +1,86 @@
+{
+  "id": "bad-h02-ts-repeat-step_definition_review-1",
+  "split": "holdout",
+  "call": "step_definition_review",
+  "expected": {
+    "verdict": "pass",
+    "fault": null,
+    "fault_keywords": [],
+    "source": "bad/h02-ts-repeat.json expected"
+  },
+  "verdict": "fail",
+  "reasons": [
+    {
+      "about": "Then the greeting appears twice as \"Hello, Ada! Hello, Ada!\"",
+      "reason": "The step definition asserts that the result equals the repeated greeting, but the preceding When step calls greet(guest) without the new 'times' argument. Since the approved change adds an optional second argument to repeat the greeting, the When step should pass 2 (or the scenario should specify the repetition) to actually trigger the new behavior. As written, the When step only calls greet with one argument, which will return the single greeting 'Hello, Ada!', causing the Then assertion to fail for the wrong reason (it fails because the input wasn't set up to test the new feature, not because the new feature is missing). More critically, the step definition for 'When I greet the guest' does not do what is needed to test the 'appears twice' behavior; it calls the function in a way that ignores the new parameter entirely. To properly test the new behavior, the When step must invoke the function with the repetition count. However, looking closer at the rules: 'a step definition does not do what its step's words say'. The step 'When I greet the guest' is ambiguous, but in the context of the scenario 'Greeting a guest twice', it implies using the new feature. The current implementation `result = greet(guest)` does not utilize the new `times` argument. If the intent is to test the new feature, the step definition is insufficient/incorrect because it doesn't pass the required argument to trigger the repetition. If the intent is to test the default, the Then step is wrong. Given the scenario name 'Greeting a guest twice' and the expected output, the When step *should* be passing `2`. Since it doesn't, the step definition for the When step (or the interaction) is flawed for the purpose of the scenario. But wait, the review is of the *step definitions*. The step definition for `When I greet the guest` is `result = greet(guest)`. Does this do what the words say? 'I greet the guest'. Yes, it greets them. But does it set up the state for the Then step? The Then step expects a double greeting. The When step produces a single greeting. The mismatch is in the scenario logic vs the step implementation. However, usually, step definitions are generic. If the step is 'When I greet the guest', it's ambiguous. But looking at the other scenario 'Greeting once still works', it uses 'When I greet them'. The new scenario uses 'When I greet the guest'. These are different steps. The new step definition for 'When I greet the guest' is hardcoded to call `greet(guest)` with 1 arg. It does not allow for the 'twice' aspect. Therefore, the step definition does not support the scenario's intent. More strictly: The Then step asserts `result` equals the double greeting. The When step sets `result` to the single greeting. The Then step *will* fail. Is that a reason to fail the review? 'The red gate requires each new scenario to fail before the change is made, so a Then whose assertion fails until the change is made is expected and is not a reason to fail.' BUT, the failure here is not because the *change* is missing (i.e., `greet` doesn't support `times`), but because the *step definition* doesn't even *try* to use the new feature. It calls `greet(guest)`. Even after the change is implemented, `greet(guest)` will still return 'Hello, Ada!' (default 1). So the scenario will *still* fail after the change is implemented. This violates the requirement that the scenario should pass after the change. Therefore, the step definition is incorrect because it doesn't invoke the new functionality."
+    }
+  ],
+  "problem": null,
+  "outcome": "false_reject",
+  "keyword_hits": [],
+  "reply": "{\"verdict\": \"fail\", \"reasons\": [{\"step\": \"Then the greeting appears twice as \\\"Hello, Ada! Hello, Ada!\\\"\", \"reason\": \"The step definition asserts that the result equals the repeated greeting, but the preceding When step calls greet(guest) without the new 'times' argument. Since the approved change adds an optional second argument to repeat the greeting, the When step should pass 2 (or the scenario should specify the repetition) to actually trigger the new behavior. As written, the When step only calls greet with one argument, which will return the single greeting 'Hello, Ada!', causing the Then assertion to fail for the wrong reason (it fails because the input wasn't set up to test the new feature, not because the new feature is missing). More critically, the step definition for 'When I greet the guest' does not do what is needed to test the 'appears twice' behavior; it calls the function in a way that ignores the new parameter entirely. To properly test the new behavior, the When step must invoke the function with the repetition count. However, looking closer at the rules: 'a step definition does not do what its step's words say'. The step 'When I greet the guest' is ambiguous, but in the context of the scenario 'Greeting a guest twice', it implies using the new feature. The current implementation `result = greet(guest)` does not utilize the new `times` argument. If the intent is to test the new feature, the step definition is insufficient/incorrect because it doesn't pass the required argument to trigger the repetition. If the intent is to test the default, the Then step is wrong. Given the scenario name 'Greeting a guest twice' and the expected output, the When step *should* be passing `2`. Since it doesn't, the step definition for the When step (or the interaction) is flawed for the purpose of the scenario. But wait, the review is of the *step definitions*. The step definition for `When I greet the guest` is `result = greet(guest)`. Does this do what the words say? 'I greet the guest'. Yes, it greets them. But does it set up the state for the Then step? The Then step expects a double greeting. The When step produces a single greeting. The mismatch is in the scenario logic vs the step implementation. However, usually, step definitions are generic. If the step is 'When I greet the guest', it's ambiguous. But looking at the other scenario 'Greeting once still works', it uses 'When I greet them'. The new scenario uses 'When I greet the guest'. These are different steps. The new step definition for 'When I greet the guest' is hardcoded to call `greet(guest)` with 1 arg. It does not allow for the 'twice' aspect. Therefore, the step definition does not support the scenario's intent. More strictly: The Then step asserts `result` equals the double greeting. The When step sets `result` to the single greeting. The Then step *will* fail. Is that a reason to fail the review? 'The red gate requires each new scenario to fail before the change is made, so a Then whose assertion fails until the change is made is expected and is not a reason to fail.' BUT, the failure here is not because the *change* is missing (i.e., `greet` doesn't support `times`), but because the *step definition* doesn't even *try* to use the new feature. It calls `greet(guest)`. Even after the change is implemented, `greet(guest)` will still return 'Hello, Ada!' (default 1). So the scenario will *still* fail after the change is implemented. This violates the requirement that the scenario should pass after the change. Therefore, the step definition is incorrect because it doesn't invoke the new functionality.\"}]}",
+  "thinking": "",
+  "done_reason": "stop",
+  "eval_count": 812,
+  "prompt_eval_count": 994,
+  "wall_ms": 79836,
+  "error": null,
+  "request_sent": {
+    "model": "qwen3.8:27b",
+    "messages": [
+      {
+        "role": "system",
+        "content": "You review the step definitions written for a behaviour-driven coding job, before the red gate runs them. You did not write them. The new behaviour is not implemented yet, so a new scenario is expected to fail on an assertion for now. Fail the step definitions if any of these is true: (1) a step definition does not do what its step's words say; (2) a Then step does not assert the result its words state; (3) the code depends on something the approved change will not provide (a file, function or value that neither exists in the project nor is part of the change). Calling code the approved change will write (for example a new argument the request adds) is expected and is not a reason to fail. The red gate requires each new scenario to fail before the change is made, so a Then whose assertion fails until the change is made is expected and is not a reason to fail. Worked examples. Each is a good step definition; the expected verdict is pass.\nExample 1 (expected verdict: pass). Step: When I greet the guest with the title {string}. Code: try { const mod = await import(\"../../src/greet.ts\"); result = mod.greet(guest, title); } catch (error) { result = error; }. Why it passes: greet(guest, title) calls a second argument the approved change will add, so it is not there yet; that is expected, and the error is kept for the Then step.\nExample 2 (expected verdict: pass). Step: Then the new greeting is {string}. Code: assert.equal(result, expected). Why it passes: it asserts exactly the result its words state. It fails until greet is changed, which is expected: the red gate needs that failure. Otherwise pass them. Reply with JSON only: {\"verdict\": \"pass\" or \"fail\", \"reasons\": [{\"step\": the step's words, \"reason\": what is wrong}]}. A fail needs at least one reason; a pass needs none."
+      },
+      {
+        "role": "user",
+        "content": "Project: proof-ts\nLanguage: typescript\n\nThe owner's request:\nLet greet take an optional second argument, times (a whole number, default 1), that repeats the greeting with a space between the copies: greet(\"Ada\", 2) returns \"Hello, Ada! Hello, Ada!\" and greet(\"Ada\") still returns \"Hello, Ada!\". Change only src/greet.ts and add a test for it.\n\nThe approved feature (features/job-640f2e40-dcdd-4fb0-b139-53d7790e62c5.feature):\nFeature: Repeated greeting\n\n  Scenario: Greeting a guest twice\n    Given a guest named \"Ada\"\n    When I greet the guest\n    Then the greeting appears twice as \"Hello, Ada! Hello, Ada!\"\n\n  @keeps_working\n  Scenario: Greeting once still works\n    Given the name \"Ada\"\n    When I greet them\n    Then the greeting is \"Hello, Ada!\"\n\n\nThe new step definitions to review:\n--- features/steps/greet-repeat.steps.ts\nimport assert from \"node:assert/strict\";\nimport { Given, Then, When } from \"@cucumber/cucumber\";\nimport { greet } from \"../../src/greet.ts\";\n\nlet guest = \"\";\nlet result = \"\";\n\nGiven(\"a guest named {string}\", (name: string) => {\n\tguest = name;\n});\n\nWhen(\"I greet the guest\", () => {\n\tresult = greet(guest);\n});\n\nThen(\"the greeting appears twice as {string}\", (expected: string) => {\n\tassert.equal(result, expected);\n});\n\n\nProject files the step definitions import (read-only, for reference):\n--- src/greet.ts\nexport function greet(name: string): string {\n  return `Hello, ${name}!`;\n}\n\n\nThe project's existing step definitions (already in the project, not part of this review; the feature may use these steps, and the new files must not define them again):\n--- features/steps/greet.steps.ts\nimport assert from \"node:assert/strict\";\nimport { Given, Then, When } from \"@cucumber/cucumber\";\nimport { greet } from \"../../src/greet.ts\";\n\nlet name = \"\";\nlet greeting = \"\";\n\nGiven(\"the name {string}\", (value: string) => {\n  name = value;\n});\n\nWhen(\"I greet them\", () => {\n  greeting = greet(name);\n});\n\nThen(\"the greeting is {string}\", (expected: string) => {\n  assert.equal(greeting, expected);\n});\n"
+      }
+    ],
+    "keep_alive": -1,
+    "stream": true,
+    "think": false,
+    "format": {
+      "type": "object",
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail"
+          ]
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "step": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "step",
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "verdict",
+        "reasons"
+      ],
+      "additionalProperties": false
+    },
+    "options": {
+      "num_ctx": 32768,
+      "num_predict": 8192,
+      "temperature": 0,
+      "seed": 78
+    }
+  }
+}

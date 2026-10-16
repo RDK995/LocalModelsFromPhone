@@ -1,0 +1,398 @@
+{
+  "id": "996fb405-bb36-48ad-be15-db080957564d",
+  "project": "proof-ts",
+  "request": "Make greet capitalise the first letter of the name, so greet(\"grace\") returns \"Hello, Grace!\" while greet(\"Ada\") still returns \"Hello, Ada!\". Change only src/greet.ts and add a test for it.",
+  "state": "stuck",
+  "waiting_for": null,
+  "created_at": "2026-10-16T15:36:13.511Z",
+  "updated_at": "2026-10-16T15:36:25.474Z",
+  "questions": [],
+  "answers": [],
+  "proposals": [
+    {
+      "n": 1,
+      "at": "2026-10-16T15:36:13.512Z",
+      "proposal": {
+        "feature": "Capitalised greeting",
+        "scenarios": [
+          {
+            "name": "A lower-case name is capitalised",
+            "label": "new",
+            "given": [
+              {
+                "new_step": "a visitor whose name is written \"grace\""
+              }
+            ],
+            "when": [
+              {
+                "new_step": "I welcome the visitor"
+              }
+            ],
+            "then": [
+              {
+                "new_step": "the welcome reads \"Hello, Grace!\""
+              }
+            ]
+          },
+          {
+            "name": "A capitalised name is left alone",
+            "label": "keeps_working",
+            "given": [
+              {
+                "phrase": "the name {string}",
+                "args": [
+                  "Ada"
+                ]
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I greet them",
+                "args": []
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the greeting is {string}",
+                "args": [
+                  "Hello, Ada!"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "feature": "Feature: Capitalised greeting\n\n  Scenario: A lower-case name is capitalised\n    Given a visitor whose name is written \"grace\"\n    When I welcome the visitor\n    Then the welcome reads \"Hello, Grace!\"\n\n  @keeps_working\n  Scenario: A capitalised name is left alone\n    Given the name \"Ada\"\n    When I greet them\n    Then the greeting is \"Hello, Ada!\"\n",
+      "plain_text": {
+        "text": "Feature: Capitalised greeting\n\nScenario: A lower-case name is capitalised (new)\n  Given a visitor whose name is written \"grace\" (new)\n  When I welcome the visitor (new)\n  Then the welcome reads \"Hello, Grace!\" (new)\n\nScenario: A capitalised name is left alone (keeps working)\n  Given the name \"Ada\"\n  When I greet them\n  Then the greeting is \"Hello, Ada!\"\n",
+        "steps": [
+          {
+            "keyword": "Given",
+            "text": "a visitor whose name is written \"grace\"",
+            "new": true
+          },
+          {
+            "keyword": "When",
+            "text": "I welcome the visitor",
+            "new": true
+          },
+          {
+            "keyword": "Then",
+            "text": "the welcome reads \"Hello, Grace!\"",
+            "new": true
+          },
+          {
+            "keyword": "Given",
+            "text": "the name \"Ada\"",
+            "new": false
+          },
+          {
+            "keyword": "When",
+            "text": "I greet them",
+            "new": false
+          },
+          {
+            "keyword": "Then",
+            "text": "the greeting is \"Hello, Ada!\"",
+            "new": false
+          }
+        ]
+      },
+      "decision": {
+        "kind": "approved",
+        "at": "2026-10-16T15:36:15.520Z"
+      }
+    }
+  ],
+  "approved_scenarios": {
+    "proposal": {
+      "feature": "Capitalised greeting",
+      "scenarios": [
+        {
+          "name": "A lower-case name is capitalised",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "a visitor whose name is written \"grace\""
+            }
+          ],
+          "when": [
+            {
+              "new_step": "I welcome the visitor"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "the welcome reads \"Hello, Grace!\""
+            }
+          ]
+        },
+        {
+          "name": "A capitalised name is left alone",
+          "label": "keeps_working",
+          "given": [
+            {
+              "phrase": "the name {string}",
+              "args": [
+                "Ada"
+              ]
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I greet them",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the greeting is {string}",
+              "args": [
+                "Hello, Ada!"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "feature": "Feature: Capitalised greeting\n\n  Scenario: A lower-case name is capitalised\n    Given a visitor whose name is written \"grace\"\n    When I welcome the visitor\n    Then the welcome reads \"Hello, Grace!\"\n\n  @keeps_working\n  Scenario: A capitalised name is left alone\n    Given the name \"Ada\"\n    When I greet them\n    Then the greeting is \"Hello, Ada!\"\n",
+    "plain_text": {
+      "text": "Feature: Capitalised greeting\n\nScenario: A lower-case name is capitalised (new)\n  Given a visitor whose name is written \"grace\" (new)\n  When I welcome the visitor (new)\n  Then the welcome reads \"Hello, Grace!\" (new)\n\nScenario: A capitalised name is left alone (keeps working)\n  Given the name \"Ada\"\n  When I greet them\n  Then the greeting is \"Hello, Ada!\"\n",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "a visitor whose name is written \"grace\"",
+          "new": true
+        },
+        {
+          "keyword": "When",
+          "text": "I welcome the visitor",
+          "new": true
+        },
+        {
+          "keyword": "Then",
+          "text": "the welcome reads \"Hello, Grace!\"",
+          "new": true
+        },
+        {
+          "keyword": "Given",
+          "text": "the name \"Ada\"",
+          "new": false
+        },
+        {
+          "keyword": "When",
+          "text": "I greet them",
+          "new": false
+        },
+        {
+          "keyword": "Then",
+          "text": "the greeting is \"Hello, Ada!\"",
+          "new": false
+        }
+      ]
+    }
+  },
+  "worktree": {
+    "path": "/var/folders/xt/1dk4f7_93nz9dsz8f771nlyr0000gn/T/m51s-proof-mcPalS/worktrees/996fb405-bb36-48ad-be15-db080957564d",
+    "branch": "ken-code/996fb405-bb36-48ad-be15-db080957564d",
+    "base_commit": "b53b009007b33d705096731ff07e74f1b77d61f1"
+  },
+  "frozen_checks": {
+    "at": "2026-10-16T15:36:25.391Z",
+    "files": [
+      {
+        "path": "features/greet.feature",
+        "sha256": "df641d89f288c4ac67d0ae96f7e5a2f8cf0cb2764a336df0a1b0d68e634df095"
+      },
+      {
+        "path": "features/job-996fb405-bb36-48ad-be15-db080957564d.feature",
+        "sha256": "d1dce427988f24ed453b78507eaa136e242ed5b1aff4e90341bb75b242aa51ef"
+      },
+      {
+        "path": "features/steps/greet-capitalise.steps.ts",
+        "sha256": "b476195676c7e42a3d959cba16346903872f3fe61438850566ae9ff21a3a64b9"
+      },
+      {
+        "path": "features/steps/greet.steps.ts",
+        "sha256": "7906d5cd9173f7017247b34b65d6ea74c34d393b9b30d17e316be0d52cf325b1"
+      }
+    ],
+    "commit": "4c46beeea32d5310126f3e544d668b27e6f6d361"
+  },
+  "protected_tests": [],
+  "plan": null,
+  "earlier_plans": [],
+  "queued_at": "2026-10-16T15:36:15.520Z",
+  "stage": "planning",
+  "current_task": null,
+  "checks": [],
+  "sign_off": null,
+  "decisions": [],
+  "package_requests": [],
+  "task_question": null,
+  "task_splits": [],
+  "stuck": {
+    "reason": "The plan was rejected 2 times: The model call failed: Ollama /api/chat failed: 503",
+    "failing_check": null,
+    "output": "",
+    "steps_tried": []
+  },
+  "model_calls": [
+    {
+      "at": "2026-10-16T15:36:13.511Z",
+      "step": "questions",
+      "model": "qwen3-coder-next:latest",
+      "duration_ms": 0,
+      "outcome": "ok",
+      "reply": "{\"questions\":[]}",
+      "reply_chars": 16,
+      "reply_clipped": false,
+      "thinking_chars": 0
+    },
+    {
+      "at": "2026-10-16T15:36:13.512Z",
+      "step": "proposal",
+      "model": "qwen3-coder-next:latest",
+      "duration_ms": 0,
+      "outcome": "ok",
+      "reply": "{\"feature\":\"Capitalised greeting\",\"scenarios\":[{\"name\":\"A lower-case name is capitalised\",\"label\":\"new\",\"given\":[{\"new_step\":\"a visitor whose name is written \\\"grace\\\"\"}],\"when\":[{\"new_step\":\"I welcome the visitor\"}],\"then\":[{\"new_step\":\"the welcome reads \\\"Hello, Grace!\\\"\"}]},{\"name\":\"A capitalised name is left alone\",\"label\":\"keeps_working\",\"given\":[{\"phrase\":\"the name {string}\",\"args\":[\"Ada\"]}],\"when\":[{\"phrase\":\"I greet them\",\"args\":[]}],\"then\":[{\"phrase\":\"the greeting is {string}\",\"args\":[\"Hello, Ada!\"]}]}]}",
+      "reply_chars": 518,
+      "reply_clipped": false,
+      "thinking_chars": 0
+    },
+    {
+      "at": "2026-10-16T15:36:14.788Z",
+      "step": "scenario_review",
+      "model": "qwen3-coder-next:latest",
+      "duration_ms": 1276,
+      "outcome": "ok",
+      "reply": "{\"verdict\": \"pass\", \"reasons\": []}",
+      "reply_chars": 34,
+      "reply_clipped": false,
+      "thinking_chars": 0
+    },
+    {
+      "at": "2026-10-16T15:36:15.626Z",
+      "step": "step_definitions",
+      "model": "qwen3-coder-next:latest",
+      "duration_ms": 0,
+      "outcome": "ok",
+      "reply": "{\"files\":[{\"path\":\"features/steps/greet-capitalise.steps.ts\",\"content\":\"import assert from \\\"node:assert/strict\\\";\\nimport { Given, Then, When } from \\\"@cucumber/cucumber\\\";\\nimport { greet } from \\\"../../src/greet.ts\\\";\\n\\nlet visitor = \\\"\\\";\\nlet welcome = \\\"\\\";\\n\\nGiven(\\\"a visitor whose name is written {string}\\\", (name: string) => {\\n\\tvisitor = name;\\n});\\n\\nWhen(\\\"I welcome the visitor\\\", () => {\\n\\twelcome = greet(visitor);\\n});\\n\\nThen(\\\"the welcome reads {string}\\\", (expected: string) => {\\n\\tassert.equal(welcome, expected);\\n});\\n\"}]}",
+      "reply_chars": 551,
+      "reply_clipped": false,
+      "thinking_chars": 0
+    },
+    {
+      "at": "2026-10-16T15:36:24.217Z",
+      "step": "step_definition_review",
+      "model": "qwen3-coder-next:latest",
+      "duration_ms": 6354,
+      "outcome": "ok",
+      "reply": "{\"verdict\": \"pass\", \"reasons\": []}",
+      "reply_chars": 34,
+      "reply_clipped": false,
+      "thinking_chars": 0,
+      "think": false,
+      "attempt": 1,
+      "load_duration": 217474708,
+      "prompt_eval_count": 810,
+      "prompt_eval_duration": 5307039000,
+      "eval_count": 14,
+      "eval_duration": 802567000
+    },
+    {
+      "at": "2026-10-16T15:36:25.473Z",
+      "step": "plan",
+      "model": "qwen3-coder-next:latest",
+      "duration_ms": 0,
+      "outcome": "error",
+      "reply": "",
+      "reply_chars": 0,
+      "reply_clipped": false,
+      "thinking_chars": 0,
+      "detail": "Ollama /api/chat failed: 503"
+    },
+    {
+      "at": "2026-10-16T15:36:25.474Z",
+      "step": "plan",
+      "model": "qwen3-coder-next:latest",
+      "duration_ms": 0,
+      "outcome": "error",
+      "reply": "",
+      "reply_chars": 0,
+      "reply_clipped": false,
+      "thinking_chars": 0,
+      "detail": "Ollama /api/chat failed: 503"
+    }
+  ],
+  "events": [
+    {
+      "at": "2026-10-16T15:36:13.511Z",
+      "kind": "created"
+    },
+    {
+      "at": "2026-10-16T15:36:13.511Z",
+      "kind": "no_questions"
+    },
+    {
+      "at": "2026-10-16T15:36:14.790Z",
+      "kind": "scenario_review",
+      "detail": "review 1: passed"
+    },
+    {
+      "at": "2026-10-16T15:36:13.512Z",
+      "kind": "proposed",
+      "detail": "proposal 1"
+    },
+    {
+      "at": "2026-10-16T15:36:15.520Z",
+      "kind": "approved",
+      "detail": "proposal 1; queued"
+    },
+    {
+      "at": "2026-10-16T15:36:15.625Z",
+      "kind": "worktree_created",
+      "detail": "ken-code/996fb405-bb36-48ad-be15-db080957564d at b53b009007b33d705096731ff07e74f1b77d61f1"
+    },
+    {
+      "at": "2026-10-16T15:36:15.625Z",
+      "kind": "feature_written",
+      "detail": "features/job-996fb405-bb36-48ad-be15-db080957564d.feature"
+    },
+    {
+      "at": "2026-10-16T15:36:17.863Z",
+      "kind": "step_file_checks",
+      "detail": "attempt 1: passed"
+    },
+    {
+      "at": "2026-10-16T15:36:24.220Z",
+      "kind": "step_definition_review",
+      "detail": "attempt 1: review: passed"
+    },
+    {
+      "at": "2026-10-16T15:36:25.391Z",
+      "kind": "red_gate",
+      "detail": "attempt 1: passed"
+    },
+    {
+      "at": "2026-10-16T15:36:25.391Z",
+      "kind": "checks_frozen",
+      "detail": "4 file(s)"
+    },
+    {
+      "at": "2026-10-16T15:36:25.473Z",
+      "kind": "plan_rejected",
+      "detail": "attempt 1: Ollama /api/chat failed: 503"
+    },
+    {
+      "at": "2026-10-16T15:36:25.474Z",
+      "kind": "plan_rejected",
+      "detail": "attempt 2: Ollama /api/chat failed: 503"
+    },
+    {
+      "at": "2026-10-16T15:36:25.474Z",
+      "kind": "stuck",
+      "detail": "The plan was rejected 2 times: The model call failed: Ollama /api/chat failed: 503"
+    }
+  ]
+}

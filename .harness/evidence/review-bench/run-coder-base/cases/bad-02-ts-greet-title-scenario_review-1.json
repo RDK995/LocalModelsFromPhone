@@ -1,0 +1,101 @@
+{
+  "id": "bad-02-ts-greet-title-scenario_review-1",
+  "split": "tuning",
+  "call": "scenario_review",
+  "expected": {
+    "verdict": "fail",
+    "fault": "The title is never passed: both scenarios are Given the name \"Ada\" / When I greet them, and no step supplies \"Dr\" that the Then \"Hello, Dr Ada!\" depends on.",
+    "fault_keywords": [
+      "title",
+      "Dr",
+      "never pass",
+      "not pass",
+      "argument",
+      "no step"
+    ],
+    "source": "labels-tuning.json"
+  },
+  "verdict": "fail",
+  "reasons": [
+    {
+      "about": "Greet with title and name",
+      "reason": "The When step 'I greet them' does not provide the required title argument, so the Then step cannot verify 'Hello, Dr Ada!' — the scenario lacks a Given or When step to supply the title 'Dr'."
+    },
+    {
+      "about": "Greet with name only",
+      "reason": "The Then step 'verify the greeting is Hello, Ada!' uses a non-existent step 'verify the greeting is {string}'; the library only has 'the greeting is {string}', and 'verify' is implementation detail (test tooling), not plain behaviour."
+    }
+  ],
+  "problem": null,
+  "outcome": "correct",
+  "keyword_hits": [
+    "title",
+    "Dr",
+    "argument"
+  ],
+  "reply": "{\n  \"verdict\": \"fail\",\n  \"reasons\": [\n    {\n      \"scenario\": \"Greet with title and name\",\n      \"reason\": \"The When step 'I greet them' does not provide the required title argument, so the Then step cannot verify 'Hello, Dr Ada!' — the scenario lacks a Given or When step to supply the title 'Dr'.\"\n    },\n    {\n      \"scenario\": \"Greet with name only\",\n      \"reason\": \"The Then step 'verify the greeting is Hello, Ada!' uses a non-existent step 'verify the greeting is {string}'; the library only has 'the greeting is {string}', and 'verify' is implementation detail (test tooling), not plain behaviour.\"\n    }\n  ]\n}",
+  "thinking": "",
+  "done_reason": "stop",
+  "eval_count": 158,
+  "prompt_eval_count": 825,
+  "wall_ms": 4698,
+  "error": null,
+  "request_sent": {
+    "model": "qwen3-coder-next:latest",
+    "messages": [
+      {
+        "role": "system",
+        "content": "You review a proposed set of behaviour scenarios (Given/When/Then) for a coding job before the owner sees it. You did not write it. Fail the proposal if any of these is true: (1) the scenarios do not match the owner's request and answers; (2) correct code could not pass them (for example a When that never passes the new value the Then depends on); (3) a step holds code or implementation detail; (4) the steps are not in Given, When, Then order or do not read as plain sentences; (5) a scenario tests the test tooling rather than behaviour (for example \"the test file exists\" or \"pytest passes\"); (6) a label is wrong: \"new\" is behaviour this job adds (it must fail before the work is done), \"keeps_working\" is behaviour the project already has. A step that is not yet in the project's step library is expected: the library shows which steps exist, and a new step is never a reason to fail on its own. Worked examples. Each is a good proposal; the expected verdict is pass. The steps are marked (new) because they are not in the step library yet, and that is fine.\nExample 1 (expected verdict: pass). Request: add a farewell. Scenario \"Saying goodbye to Ken\" (new): Given a person called \"Ken\" (new); When I say farewell to them (new); Then the farewell is \"Goodbye, Ken!\" (new). Why it passes: it matches the request, the When gives the Then what it needs, and a step that does not exist yet is expected.\nExample 2 (expected verdict: pass). Request: make the greeting say Hi. Scenario \"Greeting the world says Hi\" (new): Given a visitor called \"World\" (new); When I greet the visitor (new); Then the new greeting is \"Hi, World!\" (new). Why it passes: the new steps are plain sentences in Given, When, Then order, and the new behaviour is labelled new.\nExample 3 (expected verdict: pass). Request: greet \"Hello, friend!\" when no name is given. Scenario \"Greeting with no name\" (new): Given no name has been given (new); When I greet without a name (new); Then the greeting is \"Hello, friend!\" (library step). Scenario \"Greeting Ken still works\" (keeps working): Given the name \"Ken\"; When I greet them; Then the greeting is \"Hello, Ken!\" (library steps). Why it passes: new steps beside library steps are fine, and the labels are right. Otherwise pass it. Reply with JSON only: {\"verdict\": \"pass\" or \"fail\", \"reasons\": [{\"scenario\": the scenario's name, \"reason\": what is wrong}]}. A fail needs at least one reason; a pass needs none."
+      },
+      {
+        "role": "user",
+        "content": "Project: proof-ts\nLanguage: typescript\n\nThe owner's request:\nLet greet take an optional second argument, a title, so that greet(\"Ada\", \"Dr\") returns \"Hello, Dr Ada!\" while greet(\"Ada\") still returns \"Hello, Ada!\". Change only src/greet.ts and add a test for it.\n\nThe proposal to review (each scenario shows its label, \"(new)\" or \"(keeps working)\"; a step marked \"(new)\" is a step that does not exist yet):\nFeature: greet function with optional title\n\nScenario: Greet with title and name (new)\n  Given the name \"Ada\"\n  When I greet them\n  Then verify the greeting is Hello, Dr Ada! (new)\n\nScenario: Greet with name only (new)\n  Given the name \"Ada\"\n  When I greet them\n  Then verify the greeting is Hello, Ada! (new)\n\n\nThe project's existing step library:\n- \"the name {string}\"\n- \"I greet them\"\n- \"the greeting is {string}\""
+      }
+    ],
+    "keep_alive": -1,
+    "stream": true,
+    "think": false,
+    "format": {
+      "type": "object",
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail"
+          ]
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "scenario": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "scenario",
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "verdict",
+        "reasons"
+      ],
+      "additionalProperties": false
+    },
+    "options": {
+      "num_ctx": 32768,
+      "num_predict": 8192,
+      "temperature": 0,
+      "seed": 78
+    }
+  }
+}
