@@ -124,6 +124,7 @@ describe("M51o: step files are tidied, linted and typechecked before the red gat
     expect(checks.length).toBe(1);
     expect(checks[0]).toContain("attempt 1: passed");
     expect(checks[0]).toContain("safe fixes changed features/steps/shout_steps.py");
+    expect(checks[0]).toContain("safe fixes resolved F401 in features/steps/shout_steps.py");
     expect(eventsOf(job, "red_gate")).toEqual(["attempt 1: passed"]);
     const locked = job.frozen_checks.files.find((f: any) => f.path === "features/steps/shout_steps.py");
     expect(locked.sha256).toBe(sha(join(job.worktree.path, "features/steps/shout_steps.py")));

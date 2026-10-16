@@ -38,10 +38,26 @@ describe("tidyAndCheckStepFiles (Python)", () => {
   it("fixes an unused import and a formatting fault", async () => {
     put(pyFolder, PY_STEP, "import os\nx=1\ndef f( a:int )->int:\n    return a\n");
     const r = await py([PY_STEP]);
-    expect(r).toEqual({ ok: true, fixed: [PY_STEP] });
+    expect(r.ok).toBe(true);
+    expect(r.fixed).toEqual([PY_STEP]);
+    expect(r.resolved).toContainEqual({ rule: "F401", file: PY_STEP });
     const text = readFileSync(join(pyFolder, PY_STEP), "utf-8");
     expect(text).not.toContain("import os");
     expect(text).toContain("x = 1");
+  }, 180_000);
+
+  it("lists no resolved finding when the safe fixes resolve none", async () => {
+    put(pyFolder, PY_STEP, "VALUE = 1\n");
+    const r = await py([PY_STEP]);
+    expect(r).toEqual({ ok: true, fixed: [], resolved: [] });
+  }, 180_000);
+
+  it("reports a finding the fixes did not resolve as failed, and a finding it did resolve as resolved even when another remains", async () => {
+    put(pyFolder, PY_STEP, "import os\ny: int = undefined_name\n");
+    const r = await py([PY_STEP]);
+    expect(r.ok).toBe(false);
+    expect(r.resolved).toContainEqual({ rule: "F401", file: PY_STEP });
+    expect(r.resolved.some((f) => f.rule === "F821")).toBe(false);
   }, 180_000);
 
   it("fails lint on an error ruff cannot fix, naming the file and the rule", async () => {
@@ -79,7 +95,7 @@ describe("tidyAndCheckStepFiles (TypeScript)", () => {
   it("fixes a formatting fault", async () => {
     put(tsFolder, TS_STEP, "export const   value  =  1 ;\n");
     const r = await ts([TS_STEP]);
-    expect(r).toEqual({ ok: true, fixed: [TS_STEP] });
+    expect(r).toEqual({ ok: true, fixed: [TS_STEP], resolved: [] });
     expect(readFileSync(join(tsFolder, TS_STEP), "utf-8")).toBe("export const value = 1;\n");
   }, 180_000);
 

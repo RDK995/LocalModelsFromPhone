@@ -1092,7 +1092,7 @@ export class JobService {
             job.events.push({
               at,
               kind: "step_file_checks",
-              detail: `attempt ${attempt}: passed${tidy.fixed.length > 0 ? `; safe fixes changed ${tidy.fixed.join(", ")}` : ""}`,
+              detail: `attempt ${attempt}: passed${tidy.fixed.length > 0 ? `; safe fixes changed ${tidy.fixed.join(", ")}` : ""}${tidy.resolved.map((r) => `; safe fixes resolved ${r.rule} in ${r.file}`).join("")}`,
             });
             let reviewFailure: string | null = null;
             if (this.models.stepDefinitionReview !== false) {

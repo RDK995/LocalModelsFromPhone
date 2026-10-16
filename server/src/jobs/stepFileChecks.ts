@@ -17,9 +17,14 @@ export interface StepFileCheckInput {
   stepFiles: string[]; // worktree-relative paths just written, e.g. "features/steps/job_x_steps.py"
   timeoutMs?: number;
 }
+/** A lint finding (rule code and worktree-relative file) the safe fixes resolved. */
+export interface ResolvedFinding {
+  rule: string;
+  file: string;
+}
 export type StepFileCheckResult =
-  | { ok: true; fixed: string[] } // fixed = step files whose bytes the safe fixes changed
-  | { ok: false; check: "lint" | "typecheck"; output: string; fixed: string[] }; // output = trimmed, names the command and exit status
+  | { ok: true; fixed: string[]; resolved: ResolvedFinding[] } // fixed = step files whose bytes the safe fixes changed
+  | { ok: false; check: "lint" | "typecheck"; output: string; fixed: string[]; resolved: ResolvedFinding[] }; // output = trimmed, names the command and exit status
 
 const words = (command: string) => command.trim().split(/\s+/).filter((w) => w !== "");
 
@@ -43,6 +48,45 @@ function trimmed(raw: string, stepFiles: string[]): string {
   return stepFiles.some((f) => text.includes(f)) ? text : raw.replace(/\r/g, "").trim().slice(0, MAX_TRIMMED_CHARS);
 }
 
+/**
+ * The linter's findings on just these files, read report-only (no fix flag). Python only (ruff's JSON output);
+ * a linter that cannot run or whose output cannot be read yields no findings and never fails the job.
+ */
+async function findings(input: StepFileCheckInput, timeoutMs: number): Promise<ResolvedFinding[]> {
+  if (input.language !== "python") return [];
+  const r = await run(["uv", "run", "ruff", "check", "--output-format", "json", ...input.stepFiles], input.folder, timeoutMs);
+  if (r.timedOut) return [];
+  const start = r.output.indexOf("[");
+  const end = r.output.lastIndexOf("]");
+  if (start < 0 || end < start) return [];
+  try {
+    const parsed = JSON.parse(r.output.slice(start, end + 1)) as unknown;
+    if (!Array.isArray(parsed)) return [];
+    const out: ResolvedFinding[] = [];
+    for (const item of parsed as Array<{ code?: unknown; filename?: unknown }>) {
+      if (typeof item?.code !== "string" || typeof item.filename !== "string") continue;
+      const name = item.filename;
+      const file = input.stepFiles.find((f) => name === f || name === join(input.folder, f) || name.endsWith(`/${f}`));
+      if (file !== undefined) out.push({ rule: item.code, file });
+    }
+    return out;
+  } catch {
+    return [];
+  }
+}
+
+/** Findings present before the fixes and absent after, counting repeats of the same rule in the same file. */
+function resolvedBetween(before: ResolvedFinding[], after: ResolvedFinding[]): ResolvedFinding[] {
+  const remaining = [...after];
+  const gone: ResolvedFinding[] = [];
+  for (const f of before) {
+    const i = remaining.findIndex((a) => a.rule === f.rule && a.file === f.file);
+    if (i >= 0) remaining.splice(i, 1);
+    else if (!gone.some((g) => g.rule === f.rule && g.file === f.file)) gone.push(f);
+  }
+  return gone;
+}
+
 const snapshot = (folder: string, files: string[]) =>
   files.map((f) => {
     try {
@@ -56,10 +100,12 @@ export async function tidyAndCheckStepFiles(input: StepFileCheckInput): Promise<
   const { folder, stepFiles } = input;
   const timeoutMs = input.timeoutMs ?? CHECK_TIMEOUT_MS;
   const before = snapshot(folder, stepFiles);
+  const findingsBefore = await findings(input, timeoutMs);
   // A fix command that cannot run, times out or exits non-zero (unfixable errors remain) is not a failure here.
   for (const argv of fixCommands(input.language, input.commands)) await run([...argv, ...stepFiles], folder, timeoutMs);
   const after = snapshot(folder, stepFiles);
   const fixed = stepFiles.filter((_, i) => before[i] !== after[i]);
+  const resolved = findingsBefore.length === 0 ? [] : resolvedBetween(findingsBefore, await findings(input, timeoutMs));
 
   for (const check of ["lint", "typecheck"] as const) {
     const argv = words(input.commands[check]);
@@ -67,11 +113,11 @@ export async function tidyAndCheckStepFiles(input: StepFileCheckInput): Promise<
     const command = argv.join(" ");
     const r = await run(argv, folder, timeoutMs);
     if (r.timedOut) {
-      return { ok: false, check, fixed, output: `The ${check} check (${command}) did not finish within ${timeoutMs} ms and was stopped.` };
+      return { ok: false, check, fixed, resolved, output: `The ${check} check (${command}) did not finish within ${timeoutMs} ms and was stopped.` };
     }
     if (r.code !== 0 && r.output.split("\n").some((line) => stepFiles.some((f) => line.includes(f)))) {
-      return { ok: false, check, fixed, output: `The ${check} check failed (${command}, exit ${r.code}).\n${trimmed(r.output, stepFiles)}` };
+      return { ok: false, check, fixed, resolved, output: `The ${check} check failed (${command}, exit ${r.code}).\n${trimmed(r.output, stepFiles)}` };
     }
   }
-  return { ok: true, fixed };
+  return { ok: true, fixed, resolved };
 }
