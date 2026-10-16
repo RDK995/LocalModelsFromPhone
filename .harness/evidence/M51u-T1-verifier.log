@@ -1,0 +1,34 @@
+# VERIFIER M51u-T1
+commit: afb0725
+date: 2026-10-16T06:19:53Z
+command: cd /Users/ryankenny/Projects/CodingHarnessv2 && tail -5 .harness/evidence/M51u/live-run.log && ls .harness/evidence/M51u && cat .harness/evidence/M51u/job-model-before.json .harness/evidence/M51u/job-model-after.json && cat ~/.phone-models/job-model.json
+----- output -----
+{"event":"job_model_call","step":"plan","think":false,"attempt":2,"wall_ms":1,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"error"}
+2026-10-15T15:07:07.232Z 06-py-greet-default/good: stuck/-/planning
+2026-10-15T15:07:07.238Z 06-py-greet-default/good: ended stuck; scenario review fail -> fail -> fail -> fail; lint/typecheck passed; step review pass; red gate passed
+done: 12 job run(s) written to ../.harness/evidence/M51u
+EXIT=0
+bad
+good
+job-model-after.json
+job-model-before.json
+live-run.log
+ollama-ps-before.json
+summary.json
+summary.md
+{"model": "qwen3-coder-next:latest", "num_ctx": 32768}
+{"model": "qwen3-coder-next:latest", "num_ctx": 32768}
+{"model": "qwen3-coder-next:latest", "num_ctx": 32768}
+exit status: 0
+----- supporting checks -----
+git status --porcelain (outside .harness):
+(end)
+diff afb0725 outside .harness:
+(end)
+server/ and M51s status:
+(end)
+job model in use count: 1
+pgrep m51s-check-proof:
+pgrep exit=1 (1 = none)
+cmp before/after OK
+cmp after/phone-models OK

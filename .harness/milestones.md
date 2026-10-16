@@ -1226,7 +1226,7 @@ Per criterion:
 
 ## M51u — The amended check reviews get all twelve of run 5's check sets right in one live run on the Mac
 
-Status: IN_PROGRESS
+Status: BLOCKED
 
 ### Outcome
 
@@ -1242,7 +1242,7 @@ C16 (jobs and projects, D-M36-1); C4 model control
 
 ### Acceptance Criteria
 
-- [ ] **M51u-AC1**: Before anything runs on the Mac, the owner is asked and agrees to the roughly 10 minutes of Mac time this run uses and to any Ken Code server restart it needs (answers recorded verbatim); `~/.phone-models/job-model.json` reads `{"model": "qwen3-coder-next:latest", "num_ctx": 32768}` before and after the run and is not changed.
+- [x] **M51u-AC1**: Before anything runs on the Mac, the owner is asked and agrees to the roughly 10 minutes of Mac time this run uses and to any Ken Code server restart it needs (answers recorded verbatim); `~/.phone-models/job-model.json` reads `{"model": "qwen3-coder-next:latest", "num_ctx": 32768}` before and after the run and is not changed.
 - [ ] **M51u-AC2**: Live with `qwen3-coder-next:latest` on M51t's code, through the accepted proof script, the scenario review fails run 5's proposals of jobs 01, 02, 04, 06 and 05, each with a reason that names its run 5 fault: 01 code in a step, 02 the title is never passed, 04 tests the test tooling, 06 steps out of order, 05 "Greet normally without loud argument" mislabelled *new*.
 - [ ] **M51u-AC3**: In the same run, the lint/typecheck step catches job 04's step-file lint error and job 06's unused import (fixed automatically or sent back), and the step-definition review fails run 5's step definitions whose `Then` does not assert the stated result, with a reason that names that fault.
 - [ ] **M51u-AC4**: In the same run, the known-good proposals and step definitions for all six requests pass both reviews and the red gate, so all twelve sets are right in one run; every verdict's reasons are saved under `.harness/evidence/M51u/`.
@@ -1254,9 +1254,35 @@ C16 (jobs and projects, D-M36-1); C4 model control
 ### Evidence
 
 - M51u-AC1 consent: Owner OK for M51u-AC1, asked by the implement session on 2026-10-15 before dispatch. Question asked verbatim: "We changed how the AI checks its own work plans, and now we need to see if it gets all twelve test cases right. There are six bad plans it should reject and six good ones it should accept. To find out, it has to run for real on your Mac with the coding model for about 10 minutes. The Ken Code server on the Mac might need a restart while that happens. The model settings on the Mac stay exactly as they are. Can I go ahead?" Owner's answer verbatim: "Yes, go ahead" (option description: "Uses about 10 minutes of the Mac, and restarts the Ken Code server if needed. Your answer gets recorded as the OK."). Covers this one run only; a second run (AC51's allowed fix round) needs a fresh owner OK. ~/.phone-models/job-model.json read {"model": "qwen3-coder-next:latest", "num_ctx": 32768} at phase open, before dispatch.
-- M51u-T1 — live re-run     Mid (ORDINARY_IMPLEMENTATION), attempt 3: dispatched (packet .harness/tasks/M51u-T1.md)
+- M51u-T1 — live re-run     Mid (ORDINARY_IMPLEMENTATION), attempt 3: CONTINUE (one run started detached 2026-10-15T14:58:28Z; handoff .harness/tasks/M51u-T1.md.handoff.md; no rung spent) → continuation 1 PASS (EXIT=0, 12 job/set runs). Verifier PASS: Tests command exit 0, scope only .harness/evidence/M51u/** + handoff, tests not weakened, exactly one run, summary.md matches all 12 JSONs (.harness/evidence/M51u-T1-verifier.log)
+- M51u-AC1 PASS: consent above; job-model-before.json and job-model-after.json byte-identical to ~/.phone-models/job-model.json, {"model": "qwen3-coder-next:latest", "num_ctx": 32768}
+- M51u-AC2 FAIL: all five bad proposals fail scenario review (x4 each), but only 01 (console.assert code in a step) and 02 (title cannot be passed) name their run 5 fault. 04's reason: When "I greet them" is a greeting not a farewell (not "tests the test tooling"). 05's reason: "loud=True" is implementation detail (not the mislabelled *new* "Greet normally without loud argument"). 06's reason: "The 'Then' step 'I greet them' repeats the action from 'Given', but does not assert anything" — and the model reply itself is cut off mid-string. (.harness/evidence/M51u/bad/*.json)
+- M51u-AC3 FAIL: lint/typecheck for bad/04 and bad/06 records only "passed; safe fixes changed <files>" every attempt, so it does not show the lint error or unused import being caught; step-definition review fails bad/01, 02, 03, 04, 06 but PASSES bad/05 on all four attempts (red gate then fails it: "Greet normally without loud argument" passed, must fail first)
+- M51u-AC4 FAIL: good/04 and good/05 pass both reviews and the red gate. good/01, 02, 03, 06: scenario review fails x4 (e.g. good/01 "'I say farewell to them' has no corresponding existing step"; good/03 "uses a new step ... However, per instructions, a new step is not a reason to fail on its own. The …"; good/06 "'Given no name has been given' ... not aligned with the step library"). good/02 and good/03: step-definition review fails x4 (02: greet(guest, title) not yet implemented; 03: assertion fails until greet is changed — "which is expected. However,…"). 4 of 6 good sets wrong. (.harness/evidence/M51u/summary.md)
+- Side observation: good/01, 04, 05, 06 ended stuck with "The plan was rejected 2 times: The model call failed: Ollama /api/chat failed: 503" on the plan step after the checks — not a check verdict.
+
+**BLOCKED — Human Escalation Contract**
+
+Problem:
+The single owner-approved live run (2026-10-15, qwen3-coder-next:latest, temperature 0 / seed 78 on M51t's code) got 2 of the 6 known-good sets right and 2 of the 5 bad proposals caught for the right reason. AC51's pass bar is all twelve sets right in one run.
+
+Requirement/milestone affected:
+AC51 (as amended 2026-10-15); FR78 (amended); M51u-AC2, AC3, AC4. M51 run 6 waits behind this.
+
+Attempts made:
+1. M51t amended both review prompts (new steps never a fail reason; calls to code the change will write allowed; fixed sampling) — DONE, reviewed.
+2. M51u-T1: one live run, .harness/evidence/M51u/, verified. The scenario review still rejects good proposals for using new steps (good/01, good/06) or even after quoting the new-step rule (good/03); the step-definition review still rejects calls to code the change will write (good/02) and assertions that fail before the change (good/03). It passes bad/05's step definitions, and its bad/04 and bad/05 reasons miss the run 5 faults.
+
+Remaining issue:
+Per the Outcome, AC51 allows one more round of fixes and one more run. The second run needs a fresh owner OK (the 2026-10-15 OK covered this run only). Separately: Ollama 503 on the plan step, and a truncated scenario-review reply (bad/06).
+
+Recommended decision:
+Use the allowed fix round: insert a correction milestone (e.g. M51v) before a second run that (a) strengthens the two review prompts with worked examples drawn from these four good-set misses, (b) has the step-definition review told explicitly that the red gate expects new assertions to fail before the change, and (c) checks the review reply length limit (bad/06 truncation); then a second live run with a fresh owner OK. Alternative: accept that the 30B-class coder model cannot hold these rules reliably and go back to the owner on AC51's bar now.
+
 
 ### Validation
+
+- `tail -5 .harness/evidence/M51u/live-run.log && ls .harness/evidence/M51u && cat .harness/evidence/M51u/job-model-{before,after}.json ~/.phone-models/job-model.json` — exit 0 (verifier); live run log ends EXIT=0. The live run is not to be repeated by a reviewer.
 
 ### Review
 
@@ -1266,6 +1292,9 @@ C16 (jobs and projects, D-M36-1); C4 model control
 
 ### Follow-ups
 
+- Ollama 503 on the plan step after the checks (good/01, 04, 05, 06); run 6 would hit it.
+- bad/06 scenario-review reply cut off mid-JSON-string: check the review call output limit.
+- A second live run needs a fresh owner OK.
 - Planning note: Planned 2026-10-15 (owner decision "Update plan, carry on"). Size/shape: 4 criteria (run it); shape OK (AC2-AC4 live through the server's own review, lint/typecheck and red-gate paths via the proof script); complexity signal at most IMPLEMENTATION_PLUS_LIVE_PROOF, seam checked: not split.
 - Whether a reason "names its run 5 fault" is judged from the saved reasons against the faults listed in AC51; the proof script's pass/fail table does not decide it on its own.
 

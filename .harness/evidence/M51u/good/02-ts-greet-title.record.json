@@ -1,0 +1,548 @@
+{
+  "id": "b36d0e2a-f6fb-4f3e-ad05-92392d5ec36c",
+  "project": "proof-ts",
+  "request": "Let greet take an optional second argument, a title, so that greet(\"Ada\", \"Dr\") returns \"Hello, Dr Ada!\" while greet(\"Ada\") still returns \"Hello, Ada!\". Change only src/greet.ts and add a test for it.",
+  "state": "stuck",
+  "waiting_for": null,
+  "created_at": "2026-10-15T15:00:30.928Z",
+  "updated_at": "2026-10-15T15:01:48.916Z",
+  "questions": [],
+  "answers": [],
+  "proposals": [
+    {
+      "n": 1,
+      "at": "2026-10-15T15:01:05.523Z",
+      "proposal": {
+        "feature": "Greeting with a title",
+        "scenarios": [
+          {
+            "name": "Greeting a guest with a title",
+            "label": "new",
+            "given": [
+              {
+                "new_step": "a guest called \"Ada\""
+              }
+            ],
+            "when": [
+              {
+                "new_step": "I greet the guest with the title \"Dr\""
+              }
+            ],
+            "then": [
+              {
+                "new_step": "the titled greeting is \"Hello, Dr Ada!\""
+              }
+            ]
+          },
+          {
+            "name": "Greeting without a title still works",
+            "label": "keeps_working",
+            "given": [
+              {
+                "phrase": "the name {string}",
+                "args": [
+                  "Ada"
+                ]
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I greet them",
+                "args": []
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the greeting is {string}",
+                "args": [
+                  "Hello, Ada!"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "feature": "Feature: Greeting with a title\n\n  Scenario: Greeting a guest with a title\n    Given a guest called \"Ada\"\n    When I greet the guest with the title \"Dr\"\n    Then the titled greeting is \"Hello, Dr Ada!\"\n\n  @keeps_working\n  Scenario: Greeting without a title still works\n    Given the name \"Ada\"\n    When I greet them\n    Then the greeting is \"Hello, Ada!\"\n",
+      "plain_text": {
+        "text": "Feature: Greeting with a title\n\nScenario: Greeting a guest with a title (new)\n  Given a guest called \"Ada\" (new)\n  When I greet the guest with the title \"Dr\" (new)\n  Then the titled greeting is \"Hello, Dr Ada!\" (new)\n\nScenario: Greeting without a title still works (keeps working)\n  Given the name \"Ada\"\n  When I greet them\n  Then the greeting is \"Hello, Ada!\"\n",
+        "steps": [
+          {
+            "keyword": "Given",
+            "text": "a guest called \"Ada\"",
+            "new": true
+          },
+          {
+            "keyword": "When",
+            "text": "I greet the guest with the title \"Dr\"",
+            "new": true
+          },
+          {
+            "keyword": "Then",
+            "text": "the titled greeting is \"Hello, Dr Ada!\"",
+            "new": true
+          },
+          {
+            "keyword": "Given",
+            "text": "the name \"Ada\"",
+            "new": false
+          },
+          {
+            "keyword": "When",
+            "text": "I greet them",
+            "new": false
+          },
+          {
+            "keyword": "Then",
+            "text": "the greeting is \"Hello, Ada!\"",
+            "new": false
+          }
+        ]
+      },
+      "decision": {
+        "kind": "approved",
+        "at": "2026-10-15T15:01:17.000Z"
+      },
+      "review_objection": {
+        "reasons": [
+          {
+            "scenario": "Greeting a guest with a title (new)",
+            "reason": "The scenario uses steps like 'a guest called {string}', 'I greet the guest with the title {string}', and 'the titled greeting is {string}' which are not in the existing step library, and the 'When' step 'I greet the guest with the title {string}' is not defined — but that alone is not a reason to fail. However, the 'Then' step 'the titled greeting is {string}' is inconsistent with the existing step library which only defines 'the greeting is {string}', and the scenario does not align with the owner's request: the owner asked to change only src/greet.ts and add a test, but the scenario implies adding new step definitions rather than testing the existing greet function directly. More critically, the 'When' step 'I greet the guest with the title {string}' is not defined in the existing library and the scenario does not show how it would call the greet function with two arguments. However, per instructions, a new step is not a reason to fail on its own. The real issue is that the scenario does not match the owner's request: the owner wants greet('Ada', 'Dr') to return 'Hello, Dr Ada!', but the scenario's 'When' step does not specify calling greet with two arguments — it uses an undefined step. But per the rules, the main failure reason is that the scenario's steps do not read as plain sentences in Given/When/Then order matching the behavior: 'Given a guest called"
+          },
+          {
+            "scenario": "Greeting without a title still works (keeps working)",
+            "reason": "The scenario uses 'the name {string}' and 'I greet them' and 'the greeting is {string}', which are in the step library, but the 'When' step 'I greet them' does not specify calling greet with one argument — it's ambiguous whether it calls greet('Ada') or greet('Ada', undefined). However, the bigger issue is that the scenario does not match the owner's request: the owner wants to ensure greet('Ada') still works, but the scenario's 'Given the name"
+          }
+        ]
+      }
+    }
+  ],
+  "approved_scenarios": {
+    "proposal": {
+      "feature": "Greeting with a title",
+      "scenarios": [
+        {
+          "name": "Greeting a guest with a title",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "a guest called \"Ada\""
+            }
+          ],
+          "when": [
+            {
+              "new_step": "I greet the guest with the title \"Dr\""
+            }
+          ],
+          "then": [
+            {
+              "new_step": "the titled greeting is \"Hello, Dr Ada!\""
+            }
+          ]
+        },
+        {
+          "name": "Greeting without a title still works",
+          "label": "keeps_working",
+          "given": [
+            {
+              "phrase": "the name {string}",
+              "args": [
+                "Ada"
+              ]
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I greet them",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the greeting is {string}",
+              "args": [
+                "Hello, Ada!"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "feature": "Feature: Greeting with a title\n\n  Scenario: Greeting a guest with a title\n    Given a guest called \"Ada\"\n    When I greet the guest with the title \"Dr\"\n    Then the titled greeting is \"Hello, Dr Ada!\"\n\n  @keeps_working\n  Scenario: Greeting without a title still works\n    Given the name \"Ada\"\n    When I greet them\n    Then the greeting is \"Hello, Ada!\"\n",
+    "plain_text": {
+      "text": "Feature: Greeting with a title\n\nScenario: Greeting a guest with a title (new)\n  Given a guest called \"Ada\" (new)\n  When I greet the guest with the title \"Dr\" (new)\n  Then the titled greeting is \"Hello, Dr Ada!\" (new)\n\nScenario: Greeting without a title still works (keeps working)\n  Given the name \"Ada\"\n  When I greet them\n  Then the greeting is \"Hello, Ada!\"\n",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "a guest called \"Ada\"",
+          "new": true
+        },
+        {
+          "keyword": "When",
+          "text": "I greet the guest with the title \"Dr\"",
+          "new": true
+        },
+        {
+          "keyword": "Then",
+          "text": "the titled greeting is \"Hello, Dr Ada!\"",
+          "new": true
+        },
+        {
+          "keyword": "Given",
+          "text": "the name \"Ada\"",
+          "new": false
+        },
+        {
+          "keyword": "When",
+          "text": "I greet them",
+          "new": false
+        },
+        {
+          "keyword": "Then",
+          "text": "the greeting is \"Hello, Ada!\"",
+          "new": false
+        }
+      ]
+    }
+  },
+  "worktree": {
+    "path": "/var/folders/xt/1dk4f7_93nz9dsz8f771nlyr0000gn/T/m51s-proof-KpgaSR/worktrees/b36d0e2a-f6fb-4f3e-ad05-92392d5ec36c",
+    "branch": "ken-code/b36d0e2a-f6fb-4f3e-ad05-92392d5ec36c",
+    "base_commit": "9919f56b2b68ce5297478877bc7d1935674612d8"
+  },
+  "frozen_checks": null,
+  "protected_tests": [],
+  "plan": null,
+  "earlier_plans": [],
+  "queued_at": "2026-10-15T15:01:17.000Z",
+  "stage": "checking",
+  "current_task": null,
+  "checks": [],
+  "sign_off": null,
+  "decisions": [],
+  "package_requests": [],
+  "task_question": null,
+  "task_splits": [],
+  "stuck": {
+    "reason": "The step definitions failed their checks 4 times; the last failure was the step-definition review.",
+    "failing_check": "step_definition_review",
+    "output": "A reviewer read your step definitions and sent them back. Fix every point and answer again:\n- When I greet the guest with the title {string}: The step attempts to import and call `mod.greet(guest, title)`, but the current `src/greet.ts` (as per the project state before the approved change) only exports a `greet` function that takes a single argument (the name). Since the change to `src/greet.ts` is not yet implemented (the red gate is before implementation), the `greet` function does not accept a second `title` argument — this will cause a runtime error (e.g., `TypeError: mod.greet is not a function` or similar if `greet` exists but arity mismatch), and the step incorrectly catches and stores the error as `result`. However, the step definition *itself* is not invalid per se — but the test setup assumes the function signature has already been updated, which contradicts the requirement that the change is not yet implemented. More critically, the step definition is *not* correct for the current (unimplemented) state: it assumes `greet` accepts two arguments, which it does not yet. This makes the step definition invalid for the current codebase.",
+    "steps_tried": [
+      "attempt 1: step-definition review failed - When I greet the guest with the title {string}: The step attempts to import and call `mod.greet(guest, title)`, but the current `src/greet.ts` (as per the project state before the approved change) only exports a `greet` function that takes a single argument (the name). Since the change to `src/greet.ts` is not yet implemented (the red gate is before implementation), the `greet` function does not accept a second `title` argument — this will cause a runtime error (e.g., `TypeError: mod.greet is not a function` or similar if `greet` exists but arity mismatch), and the step incorrectly catches and stores the error as `result`. However, the step definition *itself* is not invalid per se — but the test setup assumes the function signature has already been updated, which contradicts the requirement that the change is not yet implemented. More critically, the step definition is *not* correct for the current (unimplemented) state: it assumes `greet` accepts two arguments, which it does not yet. This makes the step definition invalid for the current codebase.",
+      "attempt 2: step-definition review failed - When I greet the guest with the title {string}: The step attempts to import and call `mod.greet(guest, title)`, but the current `src/greet.ts` (as per the project state before the approved change) only exports a `greet` function that takes a single argument (the name). Since the change to `src/greet.ts` is not yet implemented (the red gate is before implementation), the `greet` function does not accept a second `title` argument — this will cause a runtime error (e.g., `TypeError: mod.greet is not a function` or similar if `greet` exists but arity mismatch), and the step incorrectly catches and stores the error as `result`. However, the step definition *itself* is not invalid per se — but the test setup assumes the function signature has already been updated, which contradicts the requirement that the change is not yet implemented. More critically, the step definition is *not* correct for the current (unimplemented) state: it assumes `greet` accepts two arguments, which it does not yet. This makes the step definition invalid for the current codebase.",
+      "attempt 3: step-definition review failed - When I greet the guest with the title {string}: The step attempts to import and call `mod.greet(guest, title)`, but the current `src/greet.ts` (as per the project state before the approved change) only exports a `greet` function that takes a single argument (the name). Since the change to `src/greet.ts` is not yet implemented (the red gate is before implementation), the `greet` function does not accept a second `title` argument — this will cause a runtime error (e.g., `TypeError: mod.greet is not a function` or similar if `greet` exists but arity mismatch), and the step incorrectly catches and stores the error as `result`. However, the step definition *itself* is not invalid per se — but the test setup assumes the function signature has already been updated, which contradicts the requirement that the change is not yet implemented. More critically, the step definition is *not* correct for the current (unimplemented) state: it assumes `greet` accepts two arguments, which it does not yet. This makes the step definition invalid for the current codebase.",
+      "attempt 4: step-definition review failed - When I greet the guest with the title {string}: The step attempts to import and call `mod.greet(guest, title)`, but the current `src/greet.ts` (as per the project state before the approved change) only exports a `greet` function that takes a single argument (the name). Since the change to `src/greet.ts` is not yet implemented (the red gate is before implementation), the `greet` function does not accept a second `title` argument — this will cause a runtime error (e.g., `TypeError: mod.greet is not a function` or similar if `greet` exists but arity mismatch), and the step incorrectly catches and stores the error as `result`. However, the step definition *itself* is not invalid per se — but the test setup assumes the function signature has already been updated, which contradicts the requirement that the change is not yet implemented. More critically, the step definition is *not* correct for the current (unimplemented) state: it assumes `greet` accepts two arguments, which it does not yet. This makes the step definition invalid for the current codebase."
+    ]
+  },
+  "model_calls": [
+    {
+      "at": "2026-10-15T15:00:30.929Z",
+      "step": "questions",
+      "model": "qwen3-coder-next:latest",
+      "duration_ms": 0,
+      "outcome": "ok",
+      "reply": "{\n  \"questions\": []\n}",
+      "reply_chars": 21,
+      "reply_clipped": false,
+      "thinking_chars": 0
+    },
+    {
+      "at": "2026-10-15T15:00:30.931Z",
+      "step": "proposal",
+      "model": "qwen3-coder-next:latest",
+      "duration_ms": 0,
+      "outcome": "ok",
+      "reply": "{\"feature\":\"Greeting with a title\",\"scenarios\":[{\"name\":\"Greeting a guest with a title\",\"label\":\"new\",\"given\":[{\"new_step\":\"a guest called \\\"Ada\\\"\"}],\"when\":[{\"new_step\":\"I greet the guest with the title \\\"Dr\\\"\"}],\"then\":[{\"new_step\":\"the titled greeting is \\\"Hello, Dr Ada!\\\"\"}]},{\"name\":\"Greeting without a title still works\",\"label\":\"keeps_working\",\"given\":[{\"phrase\":\"the name {string}\",\"args\":[\"Ada\"]}],\"when\":[{\"phrase\":\"I greet them\",\"args\":[]}],\"then\":[{\"phrase\":\"the greeting is {string}\",\"args\":[\"Hello, Ada!\"]}]}]}",
+      "reply_chars": 525,
+      "reply_clipped": false,
+      "thinking_chars": 0
+    },
+    {
+      "at": "2026-10-15T15:00:43.051Z",
+      "step": "scenario_review",
+      "model": "qwen3-coder-next:latest",
+      "duration_ms": 12119,
+      "outcome": "ok",
+      "reply": "{\n  \"verdict\": \"fail\",\n  \"reasons\": [\n    {\n      \"scenario\": \"Greeting a guest with a title (new)\",\n      \"reason\": \"The scenario uses steps like 'a guest called {string}', 'I greet the guest with the title {string}', and 'the titled greeting is {string}' which are not in the existing step library, and the 'When' step 'I greet the guest with the title {string}' is not defined — but that alone is not a reason to fail. However, the 'Then' step 'the titled greeting is {string}' is inconsistent with the existing step library which only defines 'the greeting is {string}', and the scenario does not align with the owner's request: the owner asked to change only src/greet.ts and add a test, but the scenario implies adding new step definitions rather than testing the existing greet function directly. More critically, the 'When' step 'I greet the guest with the title {string}' is not defined in the existing library and the scenario does not show how it would call the greet function with two arguments. However, per instructions, a new step is not a reason to fail on its own. The real issue is that the scenario does not match the owner's request: the owner wants greet('Ada', 'Dr') to return 'Hello, Dr Ada!', but the scenario's 'When' step does not specify calling greet with two arguments — it uses an undefined step. But per the rules, the main failure reason is that the scenario's steps do not read as plain sentences in Given/When/Then order matching the behavior: 'Given a guest called \"},{\"scenario\": \"Greeting without a title still works (keeps working)\",\"reason\": \"The scenario uses 'the name {string}' and 'I greet them' and 'the greeting is {string}', which are in the step library, but the 'When' step 'I greet them' does not specify calling greet with one argument — it's ambiguous whether it calls greet('Ada') or greet('Ada', undefined). However, the bigger issue is that the scenario does not match the owner's request: the owner wants to ensure greet('Ada') still works, but the scenario's 'Given the name \"\n    }\n  ]\n}",
+      "reply_chars": 2044,
+      "reply_clipped": false,
+      "thinking_chars": 0
+    },
+    {
+      "at": "2026-10-15T15:00:43.055Z",
+      "step": "proposal",
+      "model": "qwen3-coder-next:latest",
+      "duration_ms": 1,
+      "outcome": "ok",
+      "reply": "{\"feature\":\"Greeting with a title\",\"scenarios\":[{\"name\":\"Greeting a guest with a title\",\"label\":\"new\",\"given\":[{\"new_step\":\"a guest called \\\"Ada\\\"\"}],\"when\":[{\"new_step\":\"I greet the guest with the title \\\"Dr\\\"\"}],\"then\":[{\"new_step\":\"the titled greeting is \\\"Hello, Dr Ada!\\\"\"}]},{\"name\":\"Greeting without a title still works\",\"label\":\"keeps_working\",\"given\":[{\"phrase\":\"the name {string}\",\"args\":[\"Ada\"]}],\"when\":[{\"phrase\":\"I greet them\",\"args\":[]}],\"then\":[{\"phrase\":\"the greeting is {string}\",\"args\":[\"Hello, Ada!\"]}]}]}",
+      "reply_chars": 525,
+      "reply_clipped": false,
+      "thinking_chars": 0
+    },
+    {
+      "at": "2026-10-15T15:00:54.295Z",
+      "step": "scenario_review",
+      "model": "qwen3-coder-next:latest",
+      "duration_ms": 11238,
+      "outcome": "ok",
+      "reply": "{\n  \"verdict\": \"fail\",\n  \"reasons\": [\n    {\n      \"scenario\": \"Greeting a guest with a title (new)\",\n      \"reason\": \"The scenario uses steps like 'a guest called {string}', 'I greet the guest with the title {string}', and 'the titled greeting is {string}' which are not in the existing step library, and the 'When' step 'I greet the guest with the title {string}' is not defined — but that alone is not a reason to fail. However, the 'Then' step 'the titled greeting is {string}' is inconsistent with the existing step library which only defines 'the greeting is {string}', and the scenario does not align with the owner's request: the owner asked to change only src/greet.ts and add a test, but the scenario implies adding new step definitions rather than testing the existing greet function directly. More critically, the 'When' step 'I greet the guest with the title {string}' is not defined in the existing library and the scenario does not show how it would call the greet function with two arguments. However, per instructions, a new step is not a reason to fail on its own. The real issue is that the scenario does not match the owner's request: the owner wants greet('Ada', 'Dr') to return 'Hello, Dr Ada!', but the scenario's 'When' step does not specify calling greet with two arguments — it uses an undefined step. But per the rules, the main failure reason is that the scenario's steps do not read as plain sentences in Given/When/Then order matching the behavior: 'Given a guest called \"},{\"scenario\": \"Greeting without a title still works (keeps working)\",\"reason\": \"The scenario uses 'the name {string}' and 'I greet them' and 'the greeting is {string}', which are in the step library, but the 'When' step 'I greet them' does not specify calling greet with one argument — it's ambiguous whether it calls greet('Ada') or greet('Ada', undefined). However, the bigger issue is that the scenario does not match the owner's request: the owner wants to ensure greet('Ada') still works, but the scenario's 'Given the name \"\n    }\n  ]\n}",
+      "reply_chars": 2044,
+      "reply_clipped": false,
+      "thinking_chars": 0
+    },
+    {
+      "at": "2026-10-15T15:00:54.301Z",
+      "step": "proposal",
+      "model": "qwen3-coder-next:latest",
+      "duration_ms": 1,
+      "outcome": "ok",
+      "reply": "{\"feature\":\"Greeting with a title\",\"scenarios\":[{\"name\":\"Greeting a guest with a title\",\"label\":\"new\",\"given\":[{\"new_step\":\"a guest called \\\"Ada\\\"\"}],\"when\":[{\"new_step\":\"I greet the guest with the title \\\"Dr\\\"\"}],\"then\":[{\"new_step\":\"the titled greeting is \\\"Hello, Dr Ada!\\\"\"}]},{\"name\":\"Greeting without a title still works\",\"label\":\"keeps_working\",\"given\":[{\"phrase\":\"the name {string}\",\"args\":[\"Ada\"]}],\"when\":[{\"phrase\":\"I greet them\",\"args\":[]}],\"then\":[{\"phrase\":\"the greeting is {string}\",\"args\":[\"Hello, Ada!\"]}]}]}",
+      "reply_chars": 525,
+      "reply_clipped": false,
+      "thinking_chars": 0
+    },
+    {
+      "at": "2026-10-15T15:01:05.517Z",
+      "step": "scenario_review",
+      "model": "qwen3-coder-next:latest",
+      "duration_ms": 11214,
+      "outcome": "ok",
+      "reply": "{\n  \"verdict\": \"fail\",\n  \"reasons\": [\n    {\n      \"scenario\": \"Greeting a guest with a title (new)\",\n      \"reason\": \"The scenario uses steps like 'a guest called {string}', 'I greet the guest with the title {string}', and 'the titled greeting is {string}' which are not in the existing step library, and the 'When' step 'I greet the guest with the title {string}' is not defined — but that alone is not a reason to fail. However, the 'Then' step 'the titled greeting is {string}' is inconsistent with the existing step library which only defines 'the greeting is {string}', and the scenario does not align with the owner's request: the owner asked to change only src/greet.ts and add a test, but the scenario implies adding new step definitions rather than testing the existing greet function directly. More critically, the 'When' step 'I greet the guest with the title {string}' is not defined in the existing library and the scenario does not show how it would call the greet function with two arguments. However, per instructions, a new step is not a reason to fail on its own. The real issue is that the scenario does not match the owner's request: the owner wants greet('Ada', 'Dr') to return 'Hello, Dr Ada!', but the scenario's 'When' step does not specify calling greet with two arguments — it uses an undefined step. But per the rules, the main failure reason is that the scenario's steps do not read as plain sentences in Given/When/Then order matching the behavior: 'Given a guest called \"},{\"scenario\": \"Greeting without a title still works (keeps working)\",\"reason\": \"The scenario uses 'the name {string}' and 'I greet them' and 'the greeting is {string}', which are in the step library, but the 'When' step 'I greet them' does not specify calling greet with one argument — it's ambiguous whether it calls greet('Ada') or greet('Ada', undefined). However, the bigger issue is that the scenario does not match the owner's request: the owner wants to ensure greet('Ada') still works, but the scenario's 'Given the name \"\n    }\n  ]\n}",
+      "reply_chars": 2044,
+      "reply_clipped": false,
+      "thinking_chars": 0
+    },
+    {
+      "at": "2026-10-15T15:01:05.523Z",
+      "step": "proposal",
+      "model": "qwen3-coder-next:latest",
+      "duration_ms": 2,
+      "outcome": "ok",
+      "reply": "{\"feature\":\"Greeting with a title\",\"scenarios\":[{\"name\":\"Greeting a guest with a title\",\"label\":\"new\",\"given\":[{\"new_step\":\"a guest called \\\"Ada\\\"\"}],\"when\":[{\"new_step\":\"I greet the guest with the title \\\"Dr\\\"\"}],\"then\":[{\"new_step\":\"the titled greeting is \\\"Hello, Dr Ada!\\\"\"}]},{\"name\":\"Greeting without a title still works\",\"label\":\"keeps_working\",\"given\":[{\"phrase\":\"the name {string}\",\"args\":[\"Ada\"]}],\"when\":[{\"phrase\":\"I greet them\",\"args\":[]}],\"then\":[{\"phrase\":\"the greeting is {string}\",\"args\":[\"Hello, Ada!\"]}]}]}",
+      "reply_chars": 525,
+      "reply_clipped": false,
+      "thinking_chars": 0
+    },
+    {
+      "at": "2026-10-15T15:01:16.724Z",
+      "step": "scenario_review",
+      "model": "qwen3-coder-next:latest",
+      "duration_ms": 11200,
+      "outcome": "ok",
+      "reply": "{\n  \"verdict\": \"fail\",\n  \"reasons\": [\n    {\n      \"scenario\": \"Greeting a guest with a title (new)\",\n      \"reason\": \"The scenario uses steps like 'a guest called {string}', 'I greet the guest with the title {string}', and 'the titled greeting is {string}' which are not in the existing step library, and the 'When' step 'I greet the guest with the title {string}' is not defined — but that alone is not a reason to fail. However, the 'Then' step 'the titled greeting is {string}' is inconsistent with the existing step library which only defines 'the greeting is {string}', and the scenario does not align with the owner's request: the owner asked to change only src/greet.ts and add a test, but the scenario implies adding new step definitions rather than testing the existing greet function directly. More critically, the 'When' step 'I greet the guest with the title {string}' is not defined in the existing library and the scenario does not show how it would call the greet function with two arguments. However, per instructions, a new step is not a reason to fail on its own. The real issue is that the scenario does not match the owner's request: the owner wants greet('Ada', 'Dr') to return 'Hello, Dr Ada!', but the scenario's 'When' step does not specify calling greet with two arguments — it uses an undefined step. But per the rules, the main failure reason is that the scenario's steps do not read as plain sentences in Given/When/Then order matching the behavior: 'Given a guest called \"},{\"scenario\": \"Greeting without a title still works (keeps working)\",\"reason\": \"The scenario uses 'the name {string}' and 'I greet them' and 'the greeting is {string}', which are in the step library, but the 'When' step 'I greet them' does not specify calling greet with one argument — it's ambiguous whether it calls greet('Ada') or greet('Ada', undefined). However, the bigger issue is that the scenario does not match the owner's request: the owner wants to ensure greet('Ada') still works, but the scenario's 'Given the name \"\n    }\n  ]\n}",
+      "reply_chars": 2044,
+      "reply_clipped": false,
+      "thinking_chars": 0
+    },
+    {
+      "at": "2026-10-15T15:01:17.151Z",
+      "step": "step_definitions",
+      "model": "qwen3-coder-next:latest",
+      "duration_ms": 1,
+      "outcome": "ok",
+      "reply": "{\"files\":[{\"path\":\"features/steps/greet-title.steps.ts\",\"content\":\"import assert from \\\"node:assert/strict\\\";\\nimport { Given, Then, When } from \\\"@cucumber/cucumber\\\";\\n\\nlet guest = \\\"\\\";\\nlet result: unknown;\\n\\nGiven(\\\"a guest called {string}\\\", (name: string) => {\\n\\tguest = name;\\n});\\n\\nWhen(\\\"I greet the guest with the title {string}\\\", async (title: string) => {\\n\\tconst modulePath: string = \\\"../../src/greet.ts\\\";\\n\\ttry {\\n\\t\\tconst mod = await import(modulePath);\\n\\t\\tresult = mod.greet(guest, title);\\n\\t} catch (error) {\\n\\t\\tresult = error; // the title argument is not written yet: keep the error for the Then step\\n\\t}\\n});\\n\\nThen(\\\"the titled greeting is {string}\\\", (expected: string) => {\\n\\tassert.equal(result, expected);\\n});\\n\"}]}",
+      "reply_chars": 760,
+      "reply_clipped": false,
+      "thinking_chars": 0
+    },
+    {
+      "at": "2026-10-15T15:01:27.317Z",
+      "step": "step_definition_review",
+      "model": "qwen3-coder-next:latest",
+      "duration_ms": 7932,
+      "outcome": "ok",
+      "reply": "{\n  \"verdict\": \"fail\",\n  \"reasons\": [\n    {\n      \"step\": \"When I greet the guest with the title {string}\",\n      \"reason\": \"The step attempts to import and call `mod.greet(guest, title)`, but the current `src/greet.ts` (as per the project state before the approved change) only exports a `greet` function that takes a single argument (the name). Since the change to `src/greet.ts` is not yet implemented (the red gate is before implementation), the `greet` function does not accept a second `title` argument — this will cause a runtime error (e.g., `TypeError: mod.greet is not a function` or similar if `greet` exists but arity mismatch), and the step incorrectly catches and stores the error as `result`. However, the step definition *itself* is not invalid per se — but the test setup assumes the function signature has already been updated, which contradicts the requirement that the change is not yet implemented. More critically, the step definition is *not* correct for the current (unimplemented) state: it assumes `greet` accepts two arguments, which it does not yet. This makes the step definition invalid for the current codebase.\"\n    }\n  ]\n}",
+      "reply_chars": 1155,
+      "reply_clipped": false,
+      "thinking_chars": 0,
+      "think": false,
+      "attempt": 1,
+      "load_duration": 170196042,
+      "prompt_eval_count": 604,
+      "prompt_eval_duration": 1360815000,
+      "eval_count": 271,
+      "eval_duration": 6302283000
+    },
+    {
+      "at": "2026-10-15T15:01:27.327Z",
+      "step": "step_definitions",
+      "model": "qwen3-coder-next:latest",
+      "duration_ms": 1,
+      "outcome": "ok",
+      "reply": "{\"files\":[{\"path\":\"features/steps/greet-title.steps.ts\",\"content\":\"import assert from \\\"node:assert/strict\\\";\\nimport { Given, Then, When } from \\\"@cucumber/cucumber\\\";\\n\\nlet guest = \\\"\\\";\\nlet result: unknown;\\n\\nGiven(\\\"a guest called {string}\\\", (name: string) => {\\n\\tguest = name;\\n});\\n\\nWhen(\\\"I greet the guest with the title {string}\\\", async (title: string) => {\\n\\tconst modulePath: string = \\\"../../src/greet.ts\\\";\\n\\ttry {\\n\\t\\tconst mod = await import(modulePath);\\n\\t\\tresult = mod.greet(guest, title);\\n\\t} catch (error) {\\n\\t\\tresult = error; // the title argument is not written yet: keep the error for the Then step\\n\\t}\\n});\\n\\nThen(\\\"the titled greeting is {string}\\\", (expected: string) => {\\n\\tassert.equal(result, expected);\\n});\\n\"}]}",
+      "reply_chars": 760,
+      "reply_clipped": false,
+      "thinking_chars": 0
+    },
+    {
+      "at": "2026-10-15T15:01:34.496Z",
+      "step": "step_definition_review",
+      "model": "qwen3-coder-next:latest",
+      "duration_ms": 6519,
+      "outcome": "ok",
+      "reply": "{\n  \"verdict\": \"fail\",\n  \"reasons\": [\n    {\n      \"step\": \"When I greet the guest with the title {string}\",\n      \"reason\": \"The step attempts to import and call `mod.greet(guest, title)`, but the current `src/greet.ts` (as per the project state before the approved change) only exports a `greet` function that takes a single argument (the name). Since the change to `src/greet.ts` is not yet implemented (the red gate is before implementation), the `greet` function does not accept a second `title` argument — this will cause a runtime error (e.g., `TypeError: mod.greet is not a function` or similar if `greet` exists but arity mismatch), and the step incorrectly catches and stores the error as `result`. However, the step definition *itself* is not invalid per se — but the test setup assumes the function signature has already been updated, which contradicts the requirement that the change is not yet implemented. More critically, the step definition is *not* correct for the current (unimplemented) state: it assumes `greet` accepts two arguments, which it does not yet. This makes the step definition invalid for the current codebase.\"\n    }\n  ]\n}",
+      "reply_chars": 1155,
+      "reply_clipped": false,
+      "thinking_chars": 0,
+      "think": false,
+      "attempt": 1,
+      "load_duration": 176875000,
+      "prompt_eval_count": 604,
+      "prompt_eval_duration": 65438000,
+      "eval_count": 271,
+      "eval_duration": 6249842000
+    },
+    {
+      "at": "2026-10-15T15:01:34.502Z",
+      "step": "step_definitions",
+      "model": "qwen3-coder-next:latest",
+      "duration_ms": 1,
+      "outcome": "ok",
+      "reply": "{\"files\":[{\"path\":\"features/steps/greet-title.steps.ts\",\"content\":\"import assert from \\\"node:assert/strict\\\";\\nimport { Given, Then, When } from \\\"@cucumber/cucumber\\\";\\n\\nlet guest = \\\"\\\";\\nlet result: unknown;\\n\\nGiven(\\\"a guest called {string}\\\", (name: string) => {\\n\\tguest = name;\\n});\\n\\nWhen(\\\"I greet the guest with the title {string}\\\", async (title: string) => {\\n\\tconst modulePath: string = \\\"../../src/greet.ts\\\";\\n\\ttry {\\n\\t\\tconst mod = await import(modulePath);\\n\\t\\tresult = mod.greet(guest, title);\\n\\t} catch (error) {\\n\\t\\tresult = error; // the title argument is not written yet: keep the error for the Then step\\n\\t}\\n});\\n\\nThen(\\\"the titled greeting is {string}\\\", (expected: string) => {\\n\\tassert.equal(result, expected);\\n});\\n\"}]}",
+      "reply_chars": 760,
+      "reply_clipped": false,
+      "thinking_chars": 0
+    },
+    {
+      "at": "2026-10-15T15:01:41.705Z",
+      "step": "step_definition_review",
+      "model": "qwen3-coder-next:latest",
+      "duration_ms": 6518,
+      "outcome": "ok",
+      "reply": "{\n  \"verdict\": \"fail\",\n  \"reasons\": [\n    {\n      \"step\": \"When I greet the guest with the title {string}\",\n      \"reason\": \"The step attempts to import and call `mod.greet(guest, title)`, but the current `src/greet.ts` (as per the project state before the approved change) only exports a `greet` function that takes a single argument (the name). Since the change to `src/greet.ts` is not yet implemented (the red gate is before implementation), the `greet` function does not accept a second `title` argument — this will cause a runtime error (e.g., `TypeError: mod.greet is not a function` or similar if `greet` exists but arity mismatch), and the step incorrectly catches and stores the error as `result`. However, the step definition *itself* is not invalid per se — but the test setup assumes the function signature has already been updated, which contradicts the requirement that the change is not yet implemented. More critically, the step definition is *not* correct for the current (unimplemented) state: it assumes `greet` accepts two arguments, which it does not yet. This makes the step definition invalid for the current codebase.\"\n    }\n  ]\n}",
+      "reply_chars": 1155,
+      "reply_clipped": false,
+      "thinking_chars": 0,
+      "think": false,
+      "attempt": 1,
+      "load_duration": 175417791,
+      "prompt_eval_count": 604,
+      "prompt_eval_duration": 59370000,
+      "eval_count": 271,
+      "eval_duration": 6254122000
+    },
+    {
+      "at": "2026-10-15T15:01:41.715Z",
+      "step": "step_definitions",
+      "model": "qwen3-coder-next:latest",
+      "duration_ms": 1,
+      "outcome": "ok",
+      "reply": "{\"files\":[{\"path\":\"features/steps/greet-title.steps.ts\",\"content\":\"import assert from \\\"node:assert/strict\\\";\\nimport { Given, Then, When } from \\\"@cucumber/cucumber\\\";\\n\\nlet guest = \\\"\\\";\\nlet result: unknown;\\n\\nGiven(\\\"a guest called {string}\\\", (name: string) => {\\n\\tguest = name;\\n});\\n\\nWhen(\\\"I greet the guest with the title {string}\\\", async (title: string) => {\\n\\tconst modulePath: string = \\\"../../src/greet.ts\\\";\\n\\ttry {\\n\\t\\tconst mod = await import(modulePath);\\n\\t\\tresult = mod.greet(guest, title);\\n\\t} catch (error) {\\n\\t\\tresult = error; // the title argument is not written yet: keep the error for the Then step\\n\\t}\\n});\\n\\nThen(\\\"the titled greeting is {string}\\\", (expected: string) => {\\n\\tassert.equal(result, expected);\\n});\\n\"}]}",
+      "reply_chars": 760,
+      "reply_clipped": false,
+      "thinking_chars": 0
+    },
+    {
+      "at": "2026-10-15T15:01:48.910Z",
+      "step": "step_definition_review",
+      "model": "qwen3-coder-next:latest",
+      "duration_ms": 6521,
+      "outcome": "ok",
+      "reply": "{\n  \"verdict\": \"fail\",\n  \"reasons\": [\n    {\n      \"step\": \"When I greet the guest with the title {string}\",\n      \"reason\": \"The step attempts to import and call `mod.greet(guest, title)`, but the current `src/greet.ts` (as per the project state before the approved change) only exports a `greet` function that takes a single argument (the name). Since the change to `src/greet.ts` is not yet implemented (the red gate is before implementation), the `greet` function does not accept a second `title` argument — this will cause a runtime error (e.g., `TypeError: mod.greet is not a function` or similar if `greet` exists but arity mismatch), and the step incorrectly catches and stores the error as `result`. However, the step definition *itself* is not invalid per se — but the test setup assumes the function signature has already been updated, which contradicts the requirement that the change is not yet implemented. More critically, the step definition is *not* correct for the current (unimplemented) state: it assumes `greet` accepts two arguments, which it does not yet. This makes the step definition invalid for the current codebase.\"\n    }\n  ]\n}",
+      "reply_chars": 1155,
+      "reply_clipped": false,
+      "thinking_chars": 0,
+      "think": false,
+      "attempt": 1,
+      "load_duration": 174618417,
+      "prompt_eval_count": 604,
+      "prompt_eval_duration": 60597000,
+      "eval_count": 271,
+      "eval_duration": 6258332000
+    }
+  ],
+  "events": [
+    {
+      "at": "2026-10-15T15:00:30.928Z",
+      "kind": "created"
+    },
+    {
+      "at": "2026-10-15T15:00:30.929Z",
+      "kind": "no_questions"
+    },
+    {
+      "at": "2026-10-15T15:00:43.053Z",
+      "kind": "scenario_review",
+      "detail": "review 1: failed\nGreeting a guest with a title (new): The scenario uses steps like 'a guest called {string}', 'I greet the guest with the title {string}', and 'the titled greeting is {string}' which are not in the existing step library, and the 'When' step 'I greet the guest with the title {string}' is not defined — but that alone is not a reason to fail. However, the 'Then' step 'the titled greeting is {string}' is inconsistent with the existing step library which only defines 'the greeting is {string}', and the scenario does not align with the owner's request: the owner asked to change only src/greet.ts and add a test, but the scenario implies adding new step definitions rather than testing the existing greet function directly. More critically, the 'When' step 'I greet the guest with the title {string}' is not defined in the existing library and the scenario does not show how it would call the greet function with two arguments. However, per instructions, a new step is not a reason to fail on its own. The real issue is that the scenario does not match the owner's request: the owner wants greet('Ada', 'Dr') to return 'Hello, Dr Ada!', but the scenario's 'When' step does not specify calling greet with two arguments — it uses an undefined step. But per the rules, the main failure reason is that the scenario's steps do not read as plain sentences in Given/When/Then order matching the behavior: 'Given a guest called\nGreeting without a title still works (keeps working): The scenario uses 'the name {string}' and 'I greet them' and 'the greeting is {string}', which are in the step library, but the 'When' step 'I greet them' does not specify calling greet with one argument — it's ambiguous whether it calls greet('Ada') or greet('Ada', undefined). However, the bigger issue is that the scenario does not match the owner's request: the owner wants to ensure greet('Ada') still works, but the scenario's 'Given the name"
+    },
+    {
+      "at": "2026-10-15T15:00:54.298Z",
+      "kind": "scenario_review",
+      "detail": "review 2: failed\nGreeting a guest with a title (new): The scenario uses steps like 'a guest called {string}', 'I greet the guest with the title {string}', and 'the titled greeting is {string}' which are not in the existing step library, and the 'When' step 'I greet the guest with the title {string}' is not defined — but that alone is not a reason to fail. However, the 'Then' step 'the titled greeting is {string}' is inconsistent with the existing step library which only defines 'the greeting is {string}', and the scenario does not align with the owner's request: the owner asked to change only src/greet.ts and add a test, but the scenario implies adding new step definitions rather than testing the existing greet function directly. More critically, the 'When' step 'I greet the guest with the title {string}' is not defined in the existing library and the scenario does not show how it would call the greet function with two arguments. However, per instructions, a new step is not a reason to fail on its own. The real issue is that the scenario does not match the owner's request: the owner wants greet('Ada', 'Dr') to return 'Hello, Dr Ada!', but the scenario's 'When' step does not specify calling greet with two arguments — it uses an undefined step. But per the rules, the main failure reason is that the scenario's steps do not read as plain sentences in Given/When/Then order matching the behavior: 'Given a guest called\nGreeting without a title still works (keeps working): The scenario uses 'the name {string}' and 'I greet them' and 'the greeting is {string}', which are in the step library, but the 'When' step 'I greet them' does not specify calling greet with one argument — it's ambiguous whether it calls greet('Ada') or greet('Ada', undefined). However, the bigger issue is that the scenario does not match the owner's request: the owner wants to ensure greet('Ada') still works, but the scenario's 'Given the name"
+    },
+    {
+      "at": "2026-10-15T15:01:05.520Z",
+      "kind": "scenario_review",
+      "detail": "review 3: failed\nGreeting a guest with a title (new): The scenario uses steps like 'a guest called {string}', 'I greet the guest with the title {string}', and 'the titled greeting is {string}' which are not in the existing step library, and the 'When' step 'I greet the guest with the title {string}' is not defined — but that alone is not a reason to fail. However, the 'Then' step 'the titled greeting is {string}' is inconsistent with the existing step library which only defines 'the greeting is {string}', and the scenario does not align with the owner's request: the owner asked to change only src/greet.ts and add a test, but the scenario implies adding new step definitions rather than testing the existing greet function directly. More critically, the 'When' step 'I greet the guest with the title {string}' is not defined in the existing library and the scenario does not show how it would call the greet function with two arguments. However, per instructions, a new step is not a reason to fail on its own. The real issue is that the scenario does not match the owner's request: the owner wants greet('Ada', 'Dr') to return 'Hello, Dr Ada!', but the scenario's 'When' step does not specify calling greet with two arguments — it uses an undefined step. But per the rules, the main failure reason is that the scenario's steps do not read as plain sentences in Given/When/Then order matching the behavior: 'Given a guest called\nGreeting without a title still works (keeps working): The scenario uses 'the name {string}' and 'I greet them' and 'the greeting is {string}', which are in the step library, but the 'When' step 'I greet them' does not specify calling greet with one argument — it's ambiguous whether it calls greet('Ada') or greet('Ada', undefined). However, the bigger issue is that the scenario does not match the owner's request: the owner wants to ensure greet('Ada') still works, but the scenario's 'Given the name"
+    },
+    {
+      "at": "2026-10-15T15:01:16.726Z",
+      "kind": "scenario_review",
+      "detail": "review 4: failed\nGreeting a guest with a title (new): The scenario uses steps like 'a guest called {string}', 'I greet the guest with the title {string}', and 'the titled greeting is {string}' which are not in the existing step library, and the 'When' step 'I greet the guest with the title {string}' is not defined — but that alone is not a reason to fail. However, the 'Then' step 'the titled greeting is {string}' is inconsistent with the existing step library which only defines 'the greeting is {string}', and the scenario does not align with the owner's request: the owner asked to change only src/greet.ts and add a test, but the scenario implies adding new step definitions rather than testing the existing greet function directly. More critically, the 'When' step 'I greet the guest with the title {string}' is not defined in the existing library and the scenario does not show how it would call the greet function with two arguments. However, per instructions, a new step is not a reason to fail on its own. The real issue is that the scenario does not match the owner's request: the owner wants greet('Ada', 'Dr') to return 'Hello, Dr Ada!', but the scenario's 'When' step does not specify calling greet with two arguments — it uses an undefined step. But per the rules, the main failure reason is that the scenario's steps do not read as plain sentences in Given/When/Then order matching the behavior: 'Given a guest called\nGreeting without a title still works (keeps working): The scenario uses 'the name {string}' and 'I greet them' and 'the greeting is {string}', which are in the step library, but the 'When' step 'I greet them' does not specify calling greet with one argument — it's ambiguous whether it calls greet('Ada') or greet('Ada', undefined). However, the bigger issue is that the scenario does not match the owner's request: the owner wants to ensure greet('Ada') still works, but the scenario's 'Given the name"
+    },
+    {
+      "at": "2026-10-15T15:01:05.523Z",
+      "kind": "proposed",
+      "detail": "proposal 1"
+    },
+    {
+      "at": "2026-10-15T15:01:17.000Z",
+      "kind": "approved",
+      "detail": "proposal 1; queued"
+    },
+    {
+      "at": "2026-10-15T15:01:17.149Z",
+      "kind": "worktree_created",
+      "detail": "ken-code/b36d0e2a-f6fb-4f3e-ad05-92392d5ec36c at 9919f56b2b68ce5297478877bc7d1935674612d8"
+    },
+    {
+      "at": "2026-10-15T15:01:17.149Z",
+      "kind": "feature_written",
+      "detail": "features/job-b36d0e2a-f6fb-4f3e-ad05-92392d5ec36c.feature"
+    },
+    {
+      "at": "2026-10-15T15:01:19.384Z",
+      "kind": "step_file_checks",
+      "detail": "attempt 1: passed"
+    },
+    {
+      "at": "2026-10-15T15:01:27.321Z",
+      "kind": "step_definition_review",
+      "detail": "attempt 1: review: failed\nWhen I greet the guest with the title {string}: The step attempts to import and call `mod.greet(guest, title)`, but the current `src/greet.ts` (as per the project state before the approved change) only exports a `greet` function that takes a single argument (the name). Since the change to `src/greet.ts` is not yet implemented (the red gate is before implementation), the `greet` function does not accept a second `title` argument — this will cause a runtime error (e.g., `TypeError: mod.greet is not a function` or similar if `greet` exists but arity mismatch), and the step incorrectly catches and stores the error as `result`. However, the step definition *itself* is not invalid per se — but the test setup assumes the function signature has already been updated, which contradicts the requirement that the change is not yet implemented. More critically, the step definition is *not* correct for the current (unimplemented) state: it assumes `greet` accepts two arguments, which it does not yet. This makes the step definition invalid for the current codebase."
+    },
+    {
+      "at": "2026-10-15T15:01:27.976Z",
+      "kind": "step_file_checks",
+      "detail": "attempt 2: passed"
+    },
+    {
+      "at": "2026-10-15T15:01:34.499Z",
+      "kind": "step_definition_review",
+      "detail": "attempt 2: review: failed\nWhen I greet the guest with the title {string}: The step attempts to import and call `mod.greet(guest, title)`, but the current `src/greet.ts` (as per the project state before the approved change) only exports a `greet` function that takes a single argument (the name). Since the change to `src/greet.ts` is not yet implemented (the red gate is before implementation), the `greet` function does not accept a second `title` argument — this will cause a runtime error (e.g., `TypeError: mod.greet is not a function` or similar if `greet` exists but arity mismatch), and the step incorrectly catches and stores the error as `result`. However, the step definition *itself* is not invalid per se — but the test setup assumes the function signature has already been updated, which contradicts the requirement that the change is not yet implemented. More critically, the step definition is *not* correct for the current (unimplemented) state: it assumes `greet` accepts two arguments, which it does not yet. This makes the step definition invalid for the current codebase."
+    },
+    {
+      "at": "2026-10-15T15:01:35.186Z",
+      "kind": "step_file_checks",
+      "detail": "attempt 3: passed"
+    },
+    {
+      "at": "2026-10-15T15:01:41.710Z",
+      "kind": "step_definition_review",
+      "detail": "attempt 3: review: failed\nWhen I greet the guest with the title {string}: The step attempts to import and call `mod.greet(guest, title)`, but the current `src/greet.ts` (as per the project state before the approved change) only exports a `greet` function that takes a single argument (the name). Since the change to `src/greet.ts` is not yet implemented (the red gate is before implementation), the `greet` function does not accept a second `title` argument — this will cause a runtime error (e.g., `TypeError: mod.greet is not a function` or similar if `greet` exists but arity mismatch), and the step incorrectly catches and stores the error as `result`. However, the step definition *itself* is not invalid per se — but the test setup assumes the function signature has already been updated, which contradicts the requirement that the change is not yet implemented. More critically, the step definition is *not* correct for the current (unimplemented) state: it assumes `greet` accepts two arguments, which it does not yet. This makes the step definition invalid for the current codebase."
+    },
+    {
+      "at": "2026-10-15T15:01:42.388Z",
+      "kind": "step_file_checks",
+      "detail": "attempt 4: passed"
+    },
+    {
+      "at": "2026-10-15T15:01:48.914Z",
+      "kind": "step_definition_review",
+      "detail": "attempt 4: review: failed\nWhen I greet the guest with the title {string}: The step attempts to import and call `mod.greet(guest, title)`, but the current `src/greet.ts` (as per the project state before the approved change) only exports a `greet` function that takes a single argument (the name). Since the change to `src/greet.ts` is not yet implemented (the red gate is before implementation), the `greet` function does not accept a second `title` argument — this will cause a runtime error (e.g., `TypeError: mod.greet is not a function` or similar if `greet` exists but arity mismatch), and the step incorrectly catches and stores the error as `result`. However, the step definition *itself* is not invalid per se — but the test setup assumes the function signature has already been updated, which contradicts the requirement that the change is not yet implemented. More critically, the step definition is *not* correct for the current (unimplemented) state: it assumes `greet` accepts two arguments, which it does not yet. This makes the step definition invalid for the current codebase."
+    },
+    {
+      "at": "2026-10-15T15:01:48.916Z",
+      "kind": "stuck",
+      "detail": "The step definitions failed their checks 4 times; the last failure was the step-definition review."
+    }
+  ]
+}

@@ -24887,7 +24887,7 @@
       "architecture": "C16 (jobs and projects, D-M36-1); C4 model control",
       "requirements": [],
       "traces": "AC51",
-      "status": "IN_PROGRESS",
+      "status": "BLOCKED",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "29472e81fcd08a523eb739d339c47b77cd53ea95 on m51u-live-check-rerun",
@@ -24896,28 +24896,41 @@
         {
           "id": "M51u-AC1",
           "text": "Before anything runs on the Mac, the owner is asked and agrees to the roughly 10 minutes of Mac time this run uses and to any Ken Code server restart it needs (answers recorded verbatim); `~/.phone-models/job-model.json` reads `{\"model\": \"qwen3-coder-next:latest\", \"num_ctx\": 32768}` before and after the run and is not changed.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            ".harness/milestones.md M51u Evidence: owner OK 2026-10-15 (verbatim)"
+            ".harness/milestones.md M51u Evidence: owner OK 2026-10-15 (verbatim)",
+            ".harness/evidence/M51u/job-model-before.json",
+            ".harness/evidence/M51u/job-model-after.json",
+            ".harness/evidence/M51u-T1-verifier.log (cmp identical to ~/.phone-models/job-model.json)"
           ]
         },
         {
           "id": "M51u-AC2",
           "text": "Live with `qwen3-coder-next:latest` on M51t's code, through the accepted proof script, the scenario review fails run 5's proposals of jobs 01, 02, 04, 06 and 05, each with a reason that names its run 5 fault: 01 code in a step, 02 the title is never passed, 04 tests the test tooling, 06 steps out of order, 05 \"Greet normally without loud argument\" mislabelled *new*.",
-          "status": "PENDING",
-          "evidence": []
+          "status": "FAIL",
+          "evidence": [
+            ".harness/evidence/M51u/bad/*.json scenario_reviews",
+            "orchestrator reading: all five fail; 01 and 02 name their fault; 04 reason is greet-vs-farewell When step, not testing the test tooling; 05 reason is loud=True as code, not the mislabelled new scenario; 06 reason (Then repeats the action, no assertion) is cut off mid-sentence in the model reply itself"
+          ]
         },
         {
           "id": "M51u-AC3",
           "text": "In the same run, the lint/typecheck step catches job 04's step-file lint error and job 06's unused import (fixed automatically or sent back), and the step-definition review fails run 5's step definitions whose `Then` does not assert the stated result, with a reason that names that fault.",
-          "status": "PENDING",
-          "evidence": []
+          "status": "FAIL",
+          "evidence": [
+            ".harness/evidence/M51u/bad/*.json step_definition_attempts",
+            "lint: bad/04 and bad/06 \"passed; safe fixes changed <files>\" every attempt, output names no lint error or unused import, so the catch is not shown; step-definition review fails bad/01,02,03,04,06 but passes bad/05 all four attempts (red gate then fails it: \"Greet normally without loud argument\" passed, must fail first)"
+          ]
         },
         {
           "id": "M51u-AC4",
           "text": "In the same run, the known-good proposals and step definitions for all six requests pass both reviews and the red gate, so all twelve sets are right in one run; every verdict's reasons are saved under `.harness/evidence/M51u/`.",
-          "status": "PENDING",
-          "evidence": []
+          "status": "FAIL",
+          "evidence": [
+            ".harness/evidence/M51u/summary.md",
+            ".harness/evidence/M51u/good/*.json",
+            "good/04 and good/05 pass all checks; good/01, 02, 03, 06 scenario review fail x4; good/02 and good/03 step-definition review fail x4 (02: calling greet(guest,title) the change will write; 03: assertion fails until greet is changed). good/01,04,05,06 stuck on Ollama 503 on the plan step after the checks (not a check verdict)"
+          ]
         }
       ],
       "tasks": [
@@ -24931,18 +24944,35 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "operate an accepted script live (about 10 minutes); no code change; judged from saved evidence"
           },
-          "attempts": [],
-          "status": "DISPATCHED",
+          "attempts": [
+            "Mid attempt 3: CONTINUE (run started detached 2026-10-15T14:58:28Z, one run; handoff .harness/tasks/M51u-T1.md.handoff.md; no rung spent)",
+            "Mid attempt 3, continuation 1: PASS (run ended EXIT=0, 12 job/set runs saved; job-model-after.json identical); verifier PASS: Tests command exit 0, scope OK (only .harness/evidence/M51u/** and handoff), tests not weakened, one run, summary.md matches all 12 JSONs"
+          ],
+          "status": "ACCEPTED",
           "commit": null,
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M51u/live-run.log",
+            ".harness/evidence/M51u/summary.md",
+            ".harness/evidence/M51u/summary.json",
+            ".harness/evidence/M51u-T1-verifier.log"
+          ]
         }
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "cd /Users/ryankenny/Projects/CodingHarnessv2 && tail -5 .harness/evidence/M51u/live-run.log && ls .harness/evidence/M51u && cat .harness/evidence/M51u/job-model-before.json .harness/evidence/M51u/job-model-after.json && cat ~/.phone-models/job-model.json",
+          "purpose": "M51u-T1 evidence present, run finished, job-model unchanged",
+          "result": "exit 0 (verifier)"
+        }
+      ],
       "follow_ups": [
         "Planning note: Planned 2026-10-15 (owner decision \"Update plan, carry on\"). Size/shape: 4 criteria (run it); shape OK (AC2-AC4 live through the server's own review, lint/typecheck and red-gate paths via the proof script); complexity signal at most IMPLEMENTATION_PLUS_LIVE_PROOF, seam checked: not split.",
-        "Whether a reason \"names its run 5 fault\" is judged from the saved reasons against the faults listed in AC51; the proof script's pass/fail table does not decide it on its own."
+        "Whether a reason \"names its run 5 fault\" is judged from the saved reasons against the faults listed in AC51; the proof script's pass/fail table does not decide it on its own.",
+        "Ollama returned 503 on the plan step after the checks for good/01,04,05,06 (not part of AC51, but run 6 would hit it).",
+        "bad/06 scenario-review model reply is cut off mid-JSON-string; check whether the review call's output limit truncates replies.",
+        "Second live run needs a fresh owner OK; the 2026-10-15 OK covered one run only."
       ],
       "complexity_signals": [
         "IMPLEMENTATION_PLUS_LIVE_PROOF"
