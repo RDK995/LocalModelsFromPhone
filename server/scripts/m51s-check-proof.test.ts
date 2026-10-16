@@ -31,7 +31,10 @@ const PASS = JSON.stringify({ verdict: "pass", reasons: [] });
 const reviewer = (req: any) => {
   const prompt = (req.messages ?? []).map((m: any) => m.content).join("\n");
   const kind = classifyRequest(req);
-  const bad = kind === "scenario_review" ? prompt.includes("verify the greeting starts with") : prompt.includes('greeting = ""');
+  // FR83: the step-definition review also shows the project's existing step files (the kit's greet.steps.ts has `greeting = ""`),
+  // so judge only the section under review: from "The new step definitions to review" up to the imported project files.
+  const underReview = prompt.slice(prompt.indexOf("The new step definitions to review")).split("Project files the step definitions import")[0];
+  const bad = kind === "scenario_review" ? prompt.includes("verify the greeting starts with") : underReview.includes('greeting = ""');
   const verdict = bad ? (kind === "scenario_review" ? SCENARIO_FAIL : STEP_FAIL) : PASS;
   return { message: { role: "assistant", content: verdict } };
 };

@@ -17,7 +17,7 @@ import { DEFAULT_QUEUE_MODE, JobScheduler, type QueueMode } from "./jobQueue";
 import { TYPESCRIPT_COMMANDS, PYTHON_COMMANDS, TYPESCRIPT_FILE_COMMANDS, PYTHON_FILE_COMMANDS } from "./createProject";
 import type { ProjectCommands } from "./projects";
 import { runRedGate } from "./redGate";
-import { collectImportedFiles } from "./stepReview";
+import { collectImportedFiles, readPreJobStepFiles } from "./stepReview";
 import { tidyAndCheckStepFiles } from "./stepFileChecks";
 import { formatFailures, hashChecks, readStepLibraryDefinitions, readStepLibraryFiles, removeStepFilesExcept, stepDefinitionsRequest, stepFilesOnDisk, validateStepFiles, type StepFile } from "./stepDefinitions";
 import { runFailFirst } from "./taskFailFirst";
@@ -2178,7 +2178,14 @@ export class JobService {
     const parts = this.requestParts(job, language);
     parts.push(`The approved feature (${featurePath}):\n${job.approved_scenarios?.feature ?? ""}`);
     const stepFiles = written.map((path) => ({ path, content: readFileSync(join(worktree, path), "utf8") }));
-    parts.push(`The new step definitions to review:\n${stepFiles.map((f) => `--- ${f.path}\n${f.content}`).join("\n\n")}`);
+    // FR83: the step library's code as it was before the job (read from the base commit), kept apart from the new files under review.
+    const existing = job.worktree ? readPreJobStepFiles(worktree, language, job.worktree.base_commit) : [];
+    parts.push(
+      existing.length > 0
+        ? `The project's existing step-definition files (already in the project, as they were before this job; the step library's code, not under review):\n${existing.map((f) => `--- ${f.path}\n${f.content}`).join("\n\n")}`
+        : "The project has no existing step-definition files."
+    );
+    parts.push(`The new step definitions to review (these are the files under review):\n${stepFiles.map((f) => `--- ${f.path}\n${f.content}`).join("\n\n")}`);
     const imported = collectImportedFiles(worktree, language, stepFiles);
     parts.push(
       imported.length > 0
@@ -2196,7 +2203,9 @@ export class JobService {
             "Fail the step definitions if any of these is true: " +
             "(1) a step definition does not do what its step's words say; " +
             "(2) a Then step does not assert the result its words state; " +
-            "(3) the code depends on something the approved change will not provide (a file, function or value that neither exists in the project nor is part of the change). " +
+            "(3) the code depends on something the approved change will not provide (a file, function or value that neither exists in the project nor is part of the change); " +
+            "(4) a new step definition defines again a step that the existing step-definition files already define. " +
+            "The existing step-definition files, when shown, are the step library's code: they are already in the project and are not under review. " +
             "Calling code the approved change will write (for example a new argument the request adds) is expected and is not a reason to fail. " +
             "The red gate requires each new scenario to fail before the change is made, so a Then whose assertion fails until the change is made is expected and is not a reason to fail. " +
             STEP_DEFINITION_REVIEW_EXAMPLES + " " +

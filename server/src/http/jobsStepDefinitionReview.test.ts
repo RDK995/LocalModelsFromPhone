@@ -131,6 +131,7 @@ describe("M51q step-definition review", () => {
     writeFileSync(configFile, JSON.stringify({ projects_root: join(base, "root"), projects: [] }));
     folder = (await createProject(configFile, { name: "demo", language: "typescript" })).folder;
     writeFileSync(join(folder, "src/shoutHelper.ts"), 'export const shoutHelper = (name: string): string => `HELPER-ONLY-LINE-4417 ${name}`;\n');
+    writeFileSync(join(folder, "features/steps/zz_library.steps.ts"), `// EXISTING-LIBRARY-MARKER-5502\nexport const libraryMarker = 1;\n`);
     gitIn(folder, "add", "-A");
     gitIn(folder, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-m", "helper");
   }, 240000);
@@ -320,5 +321,82 @@ describe("M51q step-definition review", () => {
     } finally {
       cutOffReplies.clear();
     }
+  }, 240000);
+
+  it("M51x-AC1: the request carries the project's existing step-definition files, marked as already in the project and not under review, apart from the new files under review", async () => {
+    const { id, from } = await approved([good, pass]);
+    await waitForFrozen(id);
+    const review = requests.slice(from).filter(isReview)[0];
+    const user = review.messages[1].content as string;
+    const existingAt = user.indexOf("The project's existing step-definition files");
+    const reviewAt = user.indexOf("The new step definitions to review");
+    expect(existingAt).toBeGreaterThan(-1);
+    expect(reviewAt).toBeGreaterThan(existingAt);
+    const existingSection = user.slice(existingAt, reviewAt);
+    const reviewSection = user.slice(reviewAt);
+    expect(existingSection).toContain("already in the project");
+    expect(existingSection).toContain("not under review");
+    expect(existingSection).toContain("features/steps/zz_library.steps.ts");
+    expect(existingSection).toContain("EXISTING-LIBRARY-MARKER-5502");
+    // the file the job adds appears only among the files under review
+    expect(existingSection).not.toContain("features/steps/shout.steps.ts");
+    expect(existingSection).not.toContain("STEPFILE-LINE-7731");
+    expect(reviewSection).toContain("features/steps/shout.steps.ts");
+    expect(reviewSection).toContain("STEPFILE-LINE-7731");
+    expect(reviewSection).not.toContain("EXISTING-LIBRARY-MARKER-5502");
+  }, 240000);
+
+  it("M51x-AC2: the instructions say the existing files are the step library's code and not under review, and that defining a step again is a reason to fail; the other grounds, examples, red-gate sentence and sampling remain", async () => {
+    const { id, from } = await approved([good, pass]);
+    await waitForFrozen(id);
+    const review = requests.slice(from).filter(isReview)[0];
+    const system = review.messages[0].content as string;
+    expect(system).toContain("step library's code");
+    expect(system).toContain("already in the project and are not under review");
+    expect(system).toContain("defines again a step that the existing step-definition files already define");
+    expect(system).toContain("(4) a new step definition defines again");
+    expect(system).toContain("(1) a step definition does not do what");
+    expect(system).toContain("(2) a Then step does not assert");
+    expect(system).toContain("(3) the code depends on something");
+    expect(system).toContain("red gate requires each new scenario to fail before the change is made");
+    expect(system.match(/expected verdict: pass/g)?.length).toBe(2);
+    expect(review.options.temperature).toBe(0);
+    expect(review.options.seed).toBe(78);
+  }, 240000);
+
+  it("M51x-AC3: a project with no existing step-definition files still gets its review, and the request says there are none", async () => {
+    const bare = (await createProject(configFile, { name: "bare", language: "typescript" })).folder;
+    writeFileSync(join(bare, "src/shoutHelper.ts"), 'export const shoutHelper = (name: string): string => `HELPER-ONLY-LINE-4417 ${name}`;\n');
+    Bun.spawnSync(["git", "rm", "-r", "-q", "-f", "--ignore-unmatch", "features/steps"], { cwd: bare });
+    gitIn(bare, "add", "-A");
+    gitIn(bare, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-m", "no step files");
+    // no step library, so every step in the scenario is new and the reply defines all three
+    const bareProposal = JSON.stringify({
+      feature: "Greeting",
+      scenarios: [{ name: "Shout at Ann", given: [{ new_step: 'the name is "Ann"' }], when: [{ new_step: "I greet them" }], then: [{ new_step: 'the greeting shouts "HELLO, ANN!"' }] }],
+    });
+    const bareSteps = reply(
+      "features/steps/shout.steps.ts",
+      `import assert from "node:assert/strict";\nimport { Given, Then, When } from "@cucumber/cucumber";\nimport { shoutHelper } from "../../src/shoutHelper";\n\n${THEN_LINE}\nlet greeting = "";\n` +
+        `Given("the name is {string}", (name: string) => {\n  greeting = name;\n});\nWhen("I greet them", () => {\n  greeting = shoutHelper(greeting);\n});\n` +
+        `Then("the greeting shouts {string}", (expected: string) => {\n  assert.equal(greeting, expected);\n});\n`
+    );
+    replies.length = 0;
+    replies.push(askQ, bareProposal);
+    const id = ((await (await post("/v1/jobs", { project: "bare", request: "shout at people" })).json()) as any).id as string;
+    await waitFor(id, "waiting_for_you", "answers");
+    expect((await post(`/v1/jobs/${id}/answers`, { answers: [{ question: 0, option: 0 }] })).status).toBe(200);
+    await waitFor(id, "waiting_for_you", "approval");
+    replies.push(bareSteps, pass);
+    const from = requests.length;
+    expect((await post(`/v1/jobs/${id}/approve`)).status).toBe(200);
+    const job = await waitForFrozen(id);
+    const review = requests.slice(from).filter(isReview);
+    expect(review).toHaveLength(1);
+    const user = review[0].messages[1].content as string;
+    expect(user).toContain("The project has no existing step-definition files.");
+    expect(user).not.toContain("The project's existing step-definition files");
+    expect(user).toContain("STEPFILE-LINE-7731");
+    expect(eventsOf(job, "step_definition_review")).toEqual(["attempt 1: review: passed"]);
   }, 240000);
 });

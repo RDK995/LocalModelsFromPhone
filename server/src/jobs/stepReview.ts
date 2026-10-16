@@ -122,3 +122,24 @@ export function collectImportedFiles(
   }
   return out;
 }
+
+/**
+ * FR83: the project's step-definition files (the code files under features/steps/ for the language) as they were at the job's
+ * base commit, read from git so a file the job changes shows only its pre-job form and a file the job adds is not listed.
+ * Sorted by path. Empty when the commit has no such files or git cannot read it.
+ */
+export function readPreJobStepFiles(worktree: string, language: Language, baseCommit: string): ImportedFile[] {
+  const ext = language === "typescript" ? ".ts" : ".py";
+  const run = (args: string[]): string | null => {
+    const r = Bun.spawnSync(["git", ...args], { cwd: worktree, stdout: "pipe", stderr: "ignore", stdin: "ignore" });
+    return r.exitCode === 0 ? new TextDecoder().decode(r.stdout) : null;
+  };
+  const listed = run(["ls-tree", "-r", "--name-only", baseCommit, "--", "features/steps"]);
+  if (listed === null) return [];
+  const out: ImportedFile[] = [];
+  for (const path of listed.split("\n").filter((p) => p.endsWith(ext)).sort()) {
+    const content = run(["show", `${baseCommit}:${path}`]);
+    if (content !== null) out.push({ path, content });
+  }
+  return out;
+}

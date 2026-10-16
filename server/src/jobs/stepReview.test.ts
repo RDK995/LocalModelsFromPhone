@@ -2,7 +2,7 @@ import { describe, it, expect, afterAll } from "bun:test";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
-import { collectImportedFiles } from "./stepReview";
+import { collectImportedFiles, readPreJobStepFiles } from "./stepReview";
 
 const base = mkdtempSync(join(tmpdir(), "step-review-"));
 afterAll(() => rmSync(base, { recursive: true, force: true }));
@@ -55,5 +55,44 @@ describe("M51q: collectImportedFiles", () => {
     expect(files).toHaveLength(1);
     expect(files[0].content.startsWith("x".repeat(100))).toBe(true);
     expect(files[0].content).toContain("[clipped: 400 more characters]");
+  });
+});
+
+describe("M51x: readPreJobStepFiles", () => {
+  const git = (cwd: string, ...args: string[]) => {
+    const r = Bun.spawnSync(["git", "-c", "user.name=t", "-c", "user.email=t@t", ...args], { cwd });
+    return new TextDecoder().decode(r.stdout).trim();
+  };
+
+  it("M51x-AC1: a step file changed or added after the base commit is read in its base-commit form or left out; other extensions and folders are left out", () => {
+    const root = join(base, "preJob");
+    mkdirSync(root, { recursive: true });
+    git(root, "init", "-q");
+    put(root, "features/steps/a.steps.ts", "ORIGINAL-A\n");
+    put(root, "features/steps/sub/b.steps.ts", "ORIGINAL-B\n");
+    put(root, "features/steps/notes.md", "not code\n");
+    put(root, "features/steps/c_steps.py", "# python\n");
+    put(root, "src/other.ts", "not a step file\n");
+    git(root, "add", "-A");
+    git(root, "commit", "-q", "-m", "base");
+    const baseCommit = git(root, "rev-parse", "HEAD");
+    put(root, "features/steps/a.steps.ts", "CHANGED-A\n");
+    put(root, "features/steps/new.steps.ts", "ADDED\n");
+    expect(readPreJobStepFiles(root, "typescript", baseCommit)).toEqual([
+      { path: "features/steps/a.steps.ts", content: "ORIGINAL-A\n" },
+      { path: "features/steps/sub/b.steps.ts", content: "ORIGINAL-B\n" },
+    ]);
+    expect(readPreJobStepFiles(root, "python", baseCommit)).toEqual([{ path: "features/steps/c_steps.py", content: "# python\n" }]);
+  });
+
+  it("M51x-AC3: no step files at the base commit, or an unknown commit, gives an empty list", () => {
+    const root = join(base, "preJobNone");
+    mkdirSync(root, { recursive: true });
+    git(root, "init", "-q");
+    put(root, "README.md", "x\n");
+    git(root, "add", "-A");
+    git(root, "commit", "-q", "-m", "base");
+    expect(readPreJobStepFiles(root, "typescript", git(root, "rev-parse", "HEAD"))).toEqual([]);
+    expect(readPreJobStepFiles(root, "typescript", "0".repeat(40))).toEqual([]);
   });
 });
