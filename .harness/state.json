@@ -25300,10 +25300,10 @@
         "FR83"
       ],
       "traces": "AC53, AC51, AC52",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "99d860771e51a6000c2f311d7a3e8bdd097261ec on m51x-existing-step-files-in-review",
       "as_built": null,
       "criteria": [
         {
@@ -25331,7 +25331,24 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M51x-T1",
+          "title": "step-definition review request carries pre-job step-definition files marked not under review; new fail ground for redefining an existing step; none-case line",
+          "packet": ".harness/tasks/M51x-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "ordinary change to one review request builder and a pre-job file reader, proven by API tests with the scripted fake Ollama"
+          },
+          "attempts": [
+            "Mid attempt 3: FAIL (worker: change complete, 30 pass/1 fail; scripts/m51s-check-proof.test.ts fake reviewer keys on whole-prompt text `greeting = \"\"`, now present via the kit's pre-job greet.steps.ts; file outside Files Allowed To Change - orchestrator scoping gap, packet amended)",
+            "Top attempt 4 (opus, escalated after Mid attempt 3 FAIL): DISPATCHED, not yet reported when this phase handed back CONTINUE; its uncommitted edits may be in the working tree and are not verified"
+          ],
+          "status": "IN_FLIGHT"
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],

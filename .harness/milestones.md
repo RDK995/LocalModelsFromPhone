@@ -1276,7 +1276,7 @@ Owner to choose: (a) change AC51/FR78 so the two model reviews advise rather tha
 
 ## M51x — The step-definition review is shown the project's existing step files, marked as not under review
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1299,6 +1299,8 @@ C16 (jobs and projects, D-M36-1)
 
 ### Baseline
 
+99d860771e51a6000c2f311d7a3e8bdd097261ec on m51x-existing-step-files-in-review
+
 ### Evidence
 
 ### Validation
@@ -1311,6 +1313,7 @@ C16 (jobs and projects, D-M36-1)
 
 ### Follow-ups
 
+- Handoff 2026-10-16 (implementation continuation 1, CONTINUE): M51x-T1 (packet .harness/tasks/M51x-T1.md, Mid ORDINARY_IMPLEMENTATION) - Mid attempt 3 FAIL (change complete but scripts/m51s-check-proof.test.ts fake reviewer keys on whole-prompt text `greeting = ""`, now present via the kit's pre-job greet.steps.ts; file was outside Files Allowed To Change, packet amended); Top attempt 4 dispatched and still running at handoff. Working tree holds unverified, uncommitted edits to server/src/jobs/jobs.ts, stepReview.ts, stepReview.test.ts, server/src/http/jobsStepDefinitionReview.test.ts, jobsStepDefinitionReviewPython.test.ts (new), possibly server/scripts/m51s-check-proof.test.ts. Next: if attempt 4 has not finished, re-dispatch Top attempt 4 fresh with the packet; then verifier on the packet, judge, commit, record evidence, set REVIEW. Ladder has no rung beyond attempt 4.
 - Planning note: Planned 2026-10-16 (owner decision 2026-10-16, Decisions "A separate review model, and the step-definition review sees existing step files", commit 744b87c). Size/shape: 4 criteria (run it); shape OK (AC1-AC3 through the server API with the scripted fake Ollama); complexity signals for this part: none named; first part of a three-way plan split on MULTIPLE_OUTCOMES + CONCURRENCY_LIFECYCLE.
 - AC53's FR83 clause (the step-definition review request contains the pre-job step-definition files marked as not under review) is proven here; AC53's FR82 clauses are M51y's.
 - Made by Claude (recorded in the Decisions entry): FR83 sends all pre-job step-definition files; toy projects are small, so no size cap is planned.
