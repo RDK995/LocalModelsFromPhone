@@ -25007,10 +25007,10 @@
       "architecture": "C16 (jobs and projects, D-M36-1)",
       "requirements": [],
       "traces": "AC51, AC52",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "1211d09e6c8eeb49957850c0e623a44b53de8842 on m51v-review-fixes",
       "as_built": null,
       "criteria": [
         {
@@ -25044,7 +25044,53 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M51v-T1",
+          "title": "worked examples in both review prompts; step-definition review told new scenarios must fail first",
+          "packet": ".harness/tasks/M51v-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "prompt text written from fixtures plus API tests with the scripted fake Ollama; judgement on example wording"
+          },
+          "attempts": [],
+          "status": "PENDING",
+          "commit": null,
+          "evidence": []
+        },
+        {
+          "id": "M51v-T2",
+          "title": "review replies read and kept in full; a reply stopped at the length limit is cut off and re-asked",
+          "packet": ".harness/tasks/M51v-T2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "ordinary change to review call options, record clipping and verdict handling with API tests"
+          },
+          "attempts": [],
+          "status": "PENDING",
+          "commit": null,
+          "evidence": []
+        },
+        {
+          "id": "M51v-T3",
+          "title": "lint/typecheck record names each finding the safe fixes resolved; full suite green",
+          "packet": ".harness/tasks/M51v-T3.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "ordinary change to stepFileChecks and the job record; needs real ruff behaviour understood"
+          },
+          "attempts": [],
+          "status": "PENDING",
+          "commit": null,
+          "evidence": []
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],

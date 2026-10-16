@@ -1250,7 +1250,7 @@ Use the allowed fix round: insert a correction milestone (e.g. M51v) before a se
 
 ## M51v — The check reviews carry worked examples of good checks, expect new checks to fail first, keep whole replies, and the lint record names what it fixed
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1273,6 +1273,8 @@ C16 (jobs and projects, D-M36-1)
 - [ ] **M51v-AC5**: `cd server && bun test scripts/m51s-check-proof.test.ts && bun test && bun run typecheck` exits 0.
 
 ### Baseline
+
+1211d09e6c8eeb49957850c0e623a44b53de8842 on m51v-review-fixes
 
 ### Evidence
 
