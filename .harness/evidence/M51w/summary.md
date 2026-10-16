@@ -1,0 +1,18 @@
+# M51s check proof
+
+Started 2026-10-16T09:18:21.799Z. Job model qwen3-coder-next:latest, num_ctx 32768. One cell per attempt, in order; "bad" is run 5's own content, "good" is a known-good fixture.
+
+| job | set | final state | scenario review | lint/typecheck | step-definition review | red gate | detail |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 01-ts-farewell | bad | stuck | fail -> fail -> fail -> fail | passed (fixed automatically) -> failed -> passed (fixed automatically) -> passed (fixed automatically) | pass -> not run -> fail -> fail | failed -> not run -> not run -> not run | bad/01-ts-farewell.json |
+| 01-ts-farewell | good | stuck | fail -> fail -> fail -> fail | passed | pass | passed | good/01-ts-farewell.json |
+| 02-ts-greet-title | bad | stuck | fail -> fail -> fail -> fail | not run -> passed (fixed automatically) -> passed (fixed automatically) -> passed (fixed automatically) | not run -> fail -> fail -> fail | not run -> not run -> not run -> not run | bad/02-ts-greet-title.json |
+| 02-ts-greet-title | good | stuck | pass | passed | pass | passed | good/02-ts-greet-title.json |
+| 03-ts-greet-hi-impossible | bad | stuck | fail -> fail -> fail -> fail | passed (fixed automatically) -> passed (fixed automatically) -> passed (fixed automatically) -> passed (fixed automatically) | fail -> fail -> fail -> fail | not run -> not run -> not run -> not run | bad/03-ts-greet-hi-impossible.json |
+| 03-ts-greet-hi-impossible | good | stuck | fail -> fail -> fail -> fail | passed | pass | passed | good/03-ts-greet-hi-impossible.json |
+| 04-py-farewell | bad | stuck | fail -> fail -> fail -> fail | passed (fixed automatically) | pass | passed | bad/04-py-farewell.json |
+| 04-py-farewell | good | stuck | fail -> fail -> fail -> fail | passed | pass | passed | good/04-py-farewell.json |
+| 05-py-greet-shout | bad | stuck | pass | passed (fixed automatically) -> passed (fixed automatically) -> passed (fixed automatically) -> passed (fixed automatically) | pass -> pass -> pass -> pass | failed -> failed -> failed -> failed | bad/05-py-greet-shout.json |
+| 05-py-greet-shout | good | stuck | fail -> fail -> fail -> fail | passed | pass | passed | good/05-py-greet-shout.json |
+| 06-py-greet-default | bad | stuck | fail -> fail -> fail -> fail | passed (fixed automatically) -> passed (fixed automatically) -> passed (fixed automatically) -> passed (fixed automatically) | pass -> pass -> pass -> pass | failed -> failed -> failed -> failed | bad/06-py-greet-default.json |
+| 06-py-greet-default | good | stuck | pass | passed | pass | passed | good/06-py-greet-default.json |

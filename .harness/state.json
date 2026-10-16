@@ -25180,7 +25180,7 @@
       "architecture": "C16 (jobs and projects, D-M36-1); C4 model control",
       "requirements": [],
       "traces": "AC51",
-      "status": "IN_PROGRESS",
+      "status": "BLOCKED",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "bc12c568e4c4b733fab6a7c731b23eb76c42fc39 on m51w-final-live-check-run",
@@ -25189,26 +25189,41 @@
         {
           "id": "M51w-AC1",
           "text": "Before anything runs on the Mac, the owner is asked afresh and agrees to the roughly 10 minutes of Mac time this run uses and to any Ken Code server restart it needs (answers recorded verbatim; M51u's OK does not carry over); `~/.phone-models/job-model.json` reads `{\"model\": \"qwen3-coder-next:latest\", \"num_ctx\": 32768}` before and after the run and is not changed.",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            ".harness/milestones.md M51w Evidence: owner OK 2026-10-16 (verbatim)",
+            ".harness/evidence/M51w/job-model-before.json",
+            ".harness/evidence/M51w/job-model-after.json",
+            ".harness/evidence/M51w-T1-verifier.log"
+          ]
         },
         {
           "id": "M51w-AC2",
           "text": "Live with `qwen3-coder-next:latest` on M51v's code, through the accepted proof script, the scenario review fails run 5's proposals of jobs 01, 02, 04, 06 and 05, each with a reason that names its run 5 fault: 01 code in a step, 02 the title is never passed, 04 tests the test tooling, 06 steps out of order, 05 \"Greet normally without loud argument\" mislabelled *new*.",
-          "status": "PENDING",
-          "evidence": []
+          "status": "FAIL",
+          "evidence": [
+            ".harness/evidence/M51w/bad/*.json scenario_reviews",
+            "bad/05 scenario review passed; 01, 02, 04, 06 fail naming their fault"
+          ]
         },
         {
           "id": "M51w-AC3",
           "text": "In the same run, the lint/typecheck step catches job 04's step-file lint error and job 06's unused import (fixed automatically or sent back, with the record naming what was caught), and the step-definition review fails run 5's step definitions whose `Then` does not assert the stated result, with a reason that names that fault.",
-          "status": "PENDING",
-          "evidence": []
+          "status": "FAIL",
+          "evidence": [
+            ".harness/evidence/M51w/bad/04-py-farewell.json",
+            ".harness/evidence/M51w/bad/06-py-greet-default.json",
+            "lint named importlib/E501/F401; step-definition review passed bad/04 (Then asserts pytest exit code)"
+          ]
         },
         {
           "id": "M51w-AC4",
           "text": "In the same run, the known-good proposals and step definitions for all six requests pass both reviews and the red gate, so all twelve sets are right in one run; every verdict's reasons are saved under `.harness/evidence/M51w/`.",
-          "status": "PENDING",
-          "evidence": []
+          "status": "FAIL",
+          "evidence": [
+            ".harness/evidence/M51w/summary.md",
+            "good/01, 03, 04, 05 scenario review fail x4; 2 of 6 good sets right"
+          ]
         }
       ],
       "tasks": [
@@ -25222,19 +25237,28 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "operate an accepted script live (about 10 minutes); no code change; judged afterwards from saved evidence"
           },
-          "attempts": [],
-          "status": "PENDING",
+          "attempts": [
+            "Mid attempt 3: PASS (one live run, EXIT=0, 12 job/set runs); verifier PASS: Tests command exit 0, exactly one run, scope .harness/evidence/M51w/** only, tests not weakened"
+          ],
+          "status": "ACCEPTED",
           "commit": null,
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M51w/live-run.log",
+            ".harness/evidence/M51w-T1-verifier.log"
+          ]
         }
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        "tail -5 .harness/evidence/M51w/live-run.log && ls .harness/evidence/M51w && cat .harness/evidence/M51w/job-model-before.json .harness/evidence/M51w/job-model-after.json && cat ~/.phone-models/job-model.json — exit 0 (verifier)"
+      ],
       "follow_ups": [
         "Planning note: Planned 2026-10-16 (owner decision \"1\", fix and retry). Size/shape: 4 criteria (run it); shape OK (AC2-AC4 live through the server's own review, lint/typecheck and red-gate paths via the proof script); complexity signal at most IMPLEMENTATION_PLUS_LIVE_PROOF, seam checked: not split.",
         "Last allowed run under AC51: a miss sets BLOCKED and goes back to the owner; do not insert another correction milestone.",
-        "Whether a reason \"names its run 5 fault\" is judged from the saved reasons against the faults listed in AC51; the proof script's pass/fail table does not decide it on its own."
+        "Whether a reason \"names its run 5 fault\" is judged from the saved reasons against the faults listed in AC51; the proof script's pass/fail table does not decide it on its own.",
+        "The packet's `tail -f | grep -m1` wait did not return after EXIT=0 and left waiter processes; future live-run packets need another wait method.",
+        "All 12 job runs end final_state \"stuck\" after the checks; not examined here."
       ],
       "complexity_signals": [
         "IMPLEMENTATION_PLUS_LIVE_PROOF"

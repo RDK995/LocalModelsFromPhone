@@ -1250,7 +1250,7 @@ C16 (jobs and projects, D-M36-1)
 
 ## M51w — The check reviews get all twelve of run 5's check sets right in the second and final live run on the Mac
 
-Status: IN_PROGRESS
+Status: BLOCKED
 
 ### Outcome
 
@@ -1266,7 +1266,7 @@ C16 (jobs and projects, D-M36-1); C4 model control
 
 ### Acceptance Criteria
 
-- [ ] **M51w-AC1**: Before anything runs on the Mac, the owner is asked afresh and agrees to the roughly 10 minutes of Mac time this run uses and to any Ken Code server restart it needs (answers recorded verbatim; M51u's OK does not carry over); `~/.phone-models/job-model.json` reads `{"model": "qwen3-coder-next:latest", "num_ctx": 32768}` before and after the run and is not changed.
+- [x] **M51w-AC1**: Before anything runs on the Mac, the owner is asked afresh and agrees to the roughly 10 minutes of Mac time this run uses and to any Ken Code server restart it needs (answers recorded verbatim; M51u's OK does not carry over); `~/.phone-models/job-model.json` reads `{"model": "qwen3-coder-next:latest", "num_ctx": 32768}` before and after the run and is not changed.
 - [ ] **M51w-AC2**: Live with `qwen3-coder-next:latest` on M51v's code, through the accepted proof script, the scenario review fails run 5's proposals of jobs 01, 02, 04, 06 and 05, each with a reason that names its run 5 fault: 01 code in a step, 02 the title is never passed, 04 tests the test tooling, 06 steps out of order, 05 "Greet normally without loud argument" mislabelled *new*.
 - [ ] **M51w-AC3**: In the same run, the lint/typecheck step catches job 04's step-file lint error and job 06's unused import (fixed automatically or sent back, with the record naming what was caught), and the step-definition review fails run 5's step definitions whose `Then` does not assert the stated result, with a reason that names that fault.
 - [ ] **M51w-AC4**: In the same run, the known-good proposals and step definitions for all six requests pass both reviews and the red gate, so all twelve sets are right in one run; every verdict's reasons are saved under `.harness/evidence/M51w/`.
@@ -1279,8 +1279,36 @@ bc12c568e4c4b733fab6a7c731b23eb76c42fc39 on m51w-final-live-check-run
 
 - M51w-AC1 consent: Owner OK asked afresh by the implement session on 2026-10-16, before anything ran on the Mac. Question asked verbatim: "The next step is the second and last live test of the new checks on your Mac. They get six bad sets of checks from the last run and six good ones, and need to get all twelve right. It keeps your Mac busy for about 10 minutes, and the Ken Code server on the Mac may need a restart partway through. Your OK from the last run only covered that run, so I'm asking again. The AI model the Mac uses won't be changed. Can it go ahead?" Options offered verbatim: "Yes, go now" / "Yes, but no restart" / "Not now". Owner's answer verbatim: "Yes, go now" (covers about 10 minutes of Mac time and a Ken Code server restart if needed). Covers this one run only. ~/.phone-models/job-model.json read {"model": "qwen3-coder-next:latest", "num_ctx": 32768} at phase open (orchestrator, before dispatch).
 - Archived M51u to .harness/archive/M51u.md at phase open (state file past 400 lines; wc -l 1648 -> 1585, 63 lines = 75-line section less 12-line stub).
+- M51w-T1 — live run     Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS: one detached run started 2026-10-16T09:18:21Z, ended EXIT=0 at about 09:25Z, 12 job/set runs written. Verifier PASS: Tests command exit 0, exactly one start/done/EXIT line, scope only .harness/evidence/M51w/**, M51s and M51u evidence clean vs HEAD, no script/test change, summary.md review cells match all 12 JSONs (.harness/evidence/M51w-T1-verifier.log). Two leftover `tail -f` waiter processes from the packet's wait step were killed by the orchestrator afterwards; the proof run itself was never touched.
+- M51w-AC1 PASS: consent above; job-model-before.json and job-model-after.json byte-identical to ~/.phone-models/job-model.json, {"model": "qwen3-coder-next:latest", "num_ctx": 32768} (verifier cmp).
+- M51w-AC2 FAIL: bad/05 scenario review PASSED ("review 1: passed"); its mislabelled *new* "Greet normally without loud argument" was caught only by the red gate ("Scenario \"Greet normally without loud argument\" passed. It must fail first.", x4). The other four fail x4 and name their fault in the saved reasons: 01 "the assertion step contains implementation detail (console.assert)"; 02 "does not provide the required title argument"; 04 "This scenario tests the test tooling (pytest execution and pass status)"; 06 "this is not a valid sequence: Given should set up state, When should trigger the action, and Then should assert" (bad/*.json scenario_reviews[].event).
+- M51w-AC3 FAIL: lint/typecheck parts caught and named: bad/04 "removed unused import \"importlib\"" and "safe fixes resolved E501 in features/steps/farewell_steps.py"; bad/06 "safe fixes resolved F401 in features/steps/new_greet_steps_name.py". Step-definition review: bad/03 fails x4 naming the fault (the Then checks a file-local `greeting = ""` "instead of calling the greet function"), but bad/04's step definitions, whose `@then("all tests pass")` asserts pytest's exit code (server/scripts/fixtures/m51s/README.md "FR78 (B)"), PASSED with no reasons ({"verdict": "pass", "reasons": []}) and went through the red gate.
+- M51w-AC4 FAIL: good/02 and good/06 pass both reviews and the red gate. good/01, 03, 04, 05: scenario review fails x4 (e.g. good/01 "'the farewell is {string}' is not in the library"; good/03 "the existing step library only provides ..."; good/04 "'I say farewell to them' is not in the step library"; good/05 "'I greet them loudly' is not a plain sentence"), although their step definitions then pass review and the red gate. 2 of 6 good sets right. All 12 job runs end final_state "stuck". Reasons saved under .harness/evidence/M51w/ (bad/, good/, summary.md, digest.md).
+- Score: 7 of 12 sets right at best (bad 01, 02, 03, 06 and good 02, 06, plus bad/04 at scenario review only; bad/04 missed at step-definition review; bad/05 missed). M51u: 2 of 6 good sets; M51w: 2 of 6 good sets.
+
+**BLOCKED — Human Escalation Contract**
+
+Problem:
+The second and final live run allowed by AC51 (2026-10-16, qwen3-coder-next:latest, M51v's code) missed the pass bar. AC51 needs all twelve sets right in one run. This run: the scenario review still rejects four of the six known-good proposals (good/01, 03, 04, 05), mostly because they use steps not yet in the step library, despite M51t's rule and M51v's worked pass examples; it passed bad/05's mislabelled scenario; and the step-definition review passed bad/04's step that asserts pytest's exit code.
+
+Requirement/milestone affected:
+AC51 (as amended 2026-10-15); FR78 (amended); M51w-AC2, AC3, AC4. M51 run 6 and M52 wait behind this.
+
+Attempts made:
+1. M51s first live run (DEFERRED; .harness/evidence/M51s/).
+2. M51t amended both review prompts (new steps never a fail reason; fixed sampling); M51u live run: 2 of 6 good sets right (.harness/evidence/M51u/).
+3. M51v (the one allowed fix round): worked pass examples written from M51u's wrongly rejected good sets, red-gate rule, whole replies, named lint fixes. DONE, reviewed.
+4. M51w-T1: one live run, verified (.harness/evidence/M51w/): still 2 of 6 good sets right; bad/05 missed at scenario review; bad/04 missed at step-definition review.
+
+Remaining issue:
+AC51 allows no further fix round; per the milestone rule no correction milestone is inserted without a new owner decision. Two fix rounds have not moved the good-set score (2 of 6 both times), which points to the coder model not holding the review rules reliably rather than a prompt gap. Separately, all 12 runs ended stuck.
+
+Recommended decision:
+Owner to choose: (a) change AC51/FR78 so the two model reviews advise rather than block (their reasons shown to the owner at approval), keeping the red gate and lint as the hard checks, which caught bad/05 and the lint faults in this run; or (b) run the reviews on a stronger model than the job model, accepting the extra Mac memory and time, then one new live run; or (c) drop the automatic reviews and leave check quality to the owner's approval. Recommended: (a), because the deterministic gates did their job in both runs and the reviews are what keeps rejecting good work.
 
 ### Validation
+
+- `tail -5 .harness/evidence/M51w/live-run.log && ls .harness/evidence/M51w && cat .harness/evidence/M51w/job-model-before.json .harness/evidence/M51w/job-model-after.json && cat ~/.phone-models/job-model.json` — exit 0 (verifier); live run log ends EXIT=0. The live run is not to be repeated by a reviewer.
 
 ### Review
 
@@ -1293,6 +1321,8 @@ bc12c568e4c4b733fab6a7c731b23eb76c42fc39 on m51w-final-live-check-run
 - Planning note: Planned 2026-10-16 (owner decision "1", fix and retry). Size/shape: 4 criteria (run it); shape OK (AC2-AC4 live through the server's own review, lint/typecheck and red-gate paths via the proof script); complexity signal at most IMPLEMENTATION_PLUS_LIVE_PROOF, seam checked: not split.
 - Last allowed run under AC51: a miss sets BLOCKED and goes back to the owner; do not insert another correction milestone.
 - Whether a reason "names its run 5 fault" is judged from the saved reasons against the faults listed in AC51; the proof script's pass/fail table does not decide it on its own.
+- The packet's `tail -f | grep -m1` wait did not return after EXIT=0 and left waiter processes; future live-run packets need another wait method.
+- All 12 job runs end final_state "stuck" after the checks; not examined here.
 
 ## M51 — Six prepared jobs run end to end on the Mac with the chosen job model
 
