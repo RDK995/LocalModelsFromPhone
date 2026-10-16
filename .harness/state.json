@@ -25079,7 +25079,7 @@
             "Mid attempt 3: PASS (worker: REVIEW_NUM_PREDICT 8192, review replies unclipped, done_reason length -> invalid cut_off and re-asked; 284 pass, typecheck 0); verifier PASS: Tests command exit 0, 284 pass, scope OK, tests not weakened (edited option assertion still exact equality, now pins num_predict), T1 prompt text untouched, other steps keep 4000-char clip"
           ],
           "status": "ACCEPTED",
-          "commit": null,
+          "commit": "fda79f8af73dc7e9cdc7ecf42f2d548b919c043f",
           "evidence": [
             ".harness/evidence/M51v-T2-worker.log",
             ".harness/evidence/M51v-T2-verifier.log"
@@ -25095,10 +25095,14 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "ordinary change to stepFileChecks and the job record; needs real ruff behaviour understood"
           },
-          "attempts": [],
-          "status": "PENDING",
+          "attempts": [
+            "Mid attempt 3: worker PASS (ruff --output-format json before/after safe fixes; resolved {rule,file} named in step_file_checks detail; full suite 1166 pass, typecheck 0). Verification PENDING at orchestrator handoff: verifier dispatched, not reported; worker changes left UNCOMMITTED in the tree (server/src/jobs/stepFileChecks.ts, stepFileChecks.test.ts, jobs.ts, server/src/http/jobsStepFileChecks.test.ts). Continuation: re-verify against HEAD with the packet path; check the edited Python toEqual in stepFileChecks.test.ts is not weakened; then commit or retry."
+          ],
+          "status": "IN_PROGRESS",
           "commit": null,
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M51v-T3-worker.log"
+          ]
         }
       ],
       "reviews": [],

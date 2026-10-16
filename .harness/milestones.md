@@ -1278,6 +1278,10 @@ C16 (jobs and projects, D-M36-1)
 
 ### Evidence
 
+- M51v-T1 — worked pass examples in both review prompts; step-definition review told new scenarios must fail first   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS. Verifier PASS: Tests command exit 0, 25 pass, scope OK, tests not weakened (.harness/evidence/M51v-T1-verifier.log). Commit 8710980.
+- M51v-T2 — review replies read and kept in full (REVIEW_NUM_PREDICT 8192, review replies unclipped); done_reason length recorded cut_off and re-asked   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS. Verifier PASS: Tests command exit 0, 284 pass, scope OK, tests not weakened (.harness/evidence/M51v-T2-verifier.log). Commit fda79f8.
+- M51v-T3 — lint record names each resolved finding; full suite   Mid (ORDINARY_IMPLEMENTATION), attempt 3: worker PASS (.harness/evidence/M51v-T3-worker.log). NOT YET VERIFIED at handoff; worker changes uncommitted in the tree (stepFileChecks.ts, stepFileChecks.test.ts, jobs.ts, src/http/jobsStepFileChecks.test.ts). Remaining: verify T3, commit, record validation, set REVIEW.
+
 ### Validation
 
 ### Review
