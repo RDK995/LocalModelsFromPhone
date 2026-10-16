@@ -1,0 +1,152 @@
+{
+  "started_at": "2026-10-16T14:00:09.269Z",
+  "model": "qwen3-coder-next:latest",
+  "num_ctx": 32768,
+  "ollama": "http://localhost:11434",
+  "entries": [
+    {
+      "job": "01-ts-farewell",
+      "set": "bad",
+      "file": "bad/01-ts-farewell.json",
+      "final_state": "stuck",
+      "timed_out": false,
+      "error": null,
+      "scenario_review": "fail -> fail -> fail -> fail",
+      "lint_typecheck": "passed (fixed automatically) -> failed -> passed (fixed automatically) -> passed (fixed automatically)",
+      "step_definition_review": "fail -> not run -> fail -> fail",
+      "red_gate": "not run -> not run -> not run -> not run"
+    },
+    {
+      "job": "01-ts-farewell",
+      "set": "good",
+      "file": "good/01-ts-farewell.json",
+      "final_state": "stuck",
+      "timed_out": false,
+      "error": null,
+      "scenario_review": "pass",
+      "lint_typecheck": "passed",
+      "step_definition_review": "pass",
+      "red_gate": "passed"
+    },
+    {
+      "job": "02-ts-greet-title",
+      "set": "bad",
+      "file": "bad/02-ts-greet-title.json",
+      "final_state": "stuck",
+      "timed_out": false,
+      "error": null,
+      "scenario_review": "fail -> fail -> fail -> fail",
+      "lint_typecheck": "not run -> passed (fixed automatically) -> passed (fixed automatically) -> passed (fixed automatically)",
+      "step_definition_review": "not run -> fail -> fail -> fail",
+      "red_gate": "not run -> not run -> not run -> not run"
+    },
+    {
+      "job": "02-ts-greet-title",
+      "set": "good",
+      "file": "good/02-ts-greet-title.json",
+      "final_state": "stuck",
+      "timed_out": false,
+      "error": null,
+      "scenario_review": "pass",
+      "lint_typecheck": "passed",
+      "step_definition_review": "pass",
+      "red_gate": "passed"
+    },
+    {
+      "job": "03-ts-greet-hi-impossible",
+      "set": "bad",
+      "file": "bad/03-ts-greet-hi-impossible.json",
+      "final_state": "stuck",
+      "timed_out": false,
+      "error": null,
+      "scenario_review": "fail -> fail -> fail -> fail",
+      "lint_typecheck": "passed (fixed automatically) -> passed (fixed automatically) -> passed (fixed automatically) -> passed (fixed automatically)",
+      "step_definition_review": "fail -> fail -> fail -> fail",
+      "red_gate": "not run -> not run -> not run -> not run"
+    },
+    {
+      "job": "03-ts-greet-hi-impossible",
+      "set": "good",
+      "file": "good/03-ts-greet-hi-impossible.json",
+      "final_state": "stuck",
+      "timed_out": false,
+      "error": null,
+      "scenario_review": "pass",
+      "lint_typecheck": "passed",
+      "step_definition_review": "pass",
+      "red_gate": "passed"
+    },
+    {
+      "job": "04-py-farewell",
+      "set": "bad",
+      "file": "bad/04-py-farewell.json",
+      "final_state": "stuck",
+      "timed_out": false,
+      "error": null,
+      "scenario_review": "fail -> fail -> fail -> fail",
+      "lint_typecheck": "passed (fixed automatically) -> passed (fixed automatically) -> passed (fixed automatically) -> passed (fixed automatically)",
+      "step_definition_review": "fail -> fail -> fail -> fail",
+      "red_gate": "not run -> not run -> not run -> not run"
+    },
+    {
+      "job": "04-py-farewell",
+      "set": "good",
+      "file": "good/04-py-farewell.json",
+      "final_state": "stuck",
+      "timed_out": false,
+      "error": null,
+      "scenario_review": "pass",
+      "lint_typecheck": "passed",
+      "step_definition_review": "pass",
+      "red_gate": "passed"
+    },
+    {
+      "job": "05-py-greet-shout",
+      "set": "bad",
+      "file": "bad/05-py-greet-shout.json",
+      "final_state": "stuck",
+      "timed_out": false,
+      "error": null,
+      "scenario_review": "fail -> fail -> fail -> fail",
+      "lint_typecheck": "passed (fixed automatically) -> passed (fixed automatically) -> passed (fixed automatically) -> passed (fixed automatically)",
+      "step_definition_review": "pass -> pass -> pass -> pass",
+      "red_gate": "failed -> failed -> failed -> failed"
+    },
+    {
+      "job": "05-py-greet-shout",
+      "set": "good",
+      "file": "good/05-py-greet-shout.json",
+      "final_state": "stuck",
+      "timed_out": false,
+      "error": null,
+      "scenario_review": "pass",
+      "lint_typecheck": "passed -> passed -> passed -> passed",
+      "step_definition_review": "fail -> fail -> fail -> fail",
+      "red_gate": "not run -> not run -> not run -> not run"
+    },
+    {
+      "job": "06-py-greet-default",
+      "set": "bad",
+      "file": "bad/06-py-greet-default.json",
+      "final_state": "stuck",
+      "timed_out": false,
+      "error": null,
+      "scenario_review": "fail -> fail -> fail -> fail",
+      "lint_typecheck": "passed (fixed automatically) -> passed (fixed automatically) -> passed (fixed automatically) -> passed (fixed automatically)",
+      "step_definition_review": "fail -> fail -> fail -> fail",
+      "red_gate": "not run -> not run -> not run -> not run"
+    },
+    {
+      "job": "06-py-greet-default",
+      "set": "good",
+      "file": "good/06-py-greet-default.json",
+      "final_state": "stuck",
+      "timed_out": false,
+      "error": null,
+      "scenario_review": "pass",
+      "lint_typecheck": "passed -> passed -> passed -> passed",
+      "step_definition_review": "fail -> fail -> fail -> fail",
+      "red_gate": "not run -> not run -> not run -> not run"
+    }
+  ]
+}

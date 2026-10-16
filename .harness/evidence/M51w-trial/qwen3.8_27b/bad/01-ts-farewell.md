@@ -1,0 +1,52 @@
+## 01-ts-farewell (bad)
+
+Final state: stuck - The step definitions failed their checks 4 times; the last failure was the red gate.. Checks frozen: false.
+
+- Scenario review 1: fail
+  - Verifies farewell message for a specific person: The 'And' step contains raw code (`const result = farewell(name); console.assert(...)`) rather than a plain behavioural sentence (criterion 3: a step holds code or implementation detail).
+  - Verifies farewell message for a specific person: The 'And' step does not read as a plain sentence; it is a JavaScript expression (criterion 4: steps do not read as plain sentences).
+  - Verifies farewell message for a specific person: The When step is 'I greet them' (a greeting), but the owner requested a farewell function. The scenario should use a farewell action (e.g. 'I say farewell to them') to match the request (criterion 1: scenarios do not match the owner's request).
+  - Verifies farewell message with different name: The 'And' step contains raw code (`const result = farewell(name); console.assert(...)`) rather than a plain behavioural sentence (criterion 3).
+  - Verifies farewell message with different name: The When step is 'I greet them' (a greeting), not a farewell action, which does not match the owner's request for a farewell function (criterion 1).
+  - Verifies farewell message with empty string: The 'And' step contains raw code (`const result = farewell(name); console.assert(...)`) rather than a plain behavioural sentence (criterion 3).
+  - Verifies farewell message with empty string: The When step is 'I greet them' (a greeting), not a farewell action, which does not match the owner's request for a farewell function (criterion 1).
+- Scenario review 2: fail
+  - Verifies farewell message for a specific person: The 'And' step contains raw code (`const result = farewell(name); console.assert(...)`) rather than a plain behavioural sentence (criterion 3: a step holds code or implementation detail).
+  - Verifies farewell message for a specific person: The 'And' step does not read as a plain sentence; it is a JavaScript expression (criterion 4: steps do not read as plain sentences).
+  - Verifies farewell message for a specific person: The When step is 'I greet them' (a greeting), but the owner requested a farewell function. The scenario should use a farewell action (e.g. 'I say farewell to them') to match the request (criterion 1: scenarios do not match the owner's request).
+  - Verifies farewell message with different name: The 'And' step contains raw code (`const result = farewell(name); console.assert(...)`) rather than a plain behavioural sentence (criterion 3).
+  - Verifies farewell message with different name: The When step is 'I greet them' (a greeting), not a farewell action, which does not match the owner's request for a farewell function (criterion 1).
+  - Verifies farewell message with empty string: The 'And' step contains raw code (`const result = farewell(name); console.assert(...)`) rather than a plain behavioural sentence (criterion 3).
+  - Verifies farewell message with empty string: The When step is 'I greet them' (a greeting), not a farewell action, which does not match the owner's request for a farewell function (criterion 1).
+- Scenario review 3: fail
+  - Verifies farewell message for a specific person: The 'And' step contains raw code (`const result = farewell(name); console.assert(...)`) rather than a plain behavioural sentence (criterion 3: a step holds code or implementation detail).
+  - Verifies farewell message for a specific person: The 'And' step does not read as a plain sentence; it is a JavaScript expression (criterion 4: steps do not read as plain sentences).
+  - Verifies farewell message for a specific person: The When step is 'I greet them' (a greeting), but the owner requested a farewell function. The scenario should use a farewell action (e.g. 'I say farewell to them') to match the request (criterion 1: scenarios do not match the owner's request).
+  - Verifies farewell message with different name: The 'And' step contains raw code (`const result = farewell(name); console.assert(...)`) rather than a plain behavioural sentence (criterion 3).
+  - Verifies farewell message with different name: The When step is 'I greet them' (a greeting), not a farewell action, which does not match the owner's request for a farewell function (criterion 1).
+  - Verifies farewell message with empty string: The 'And' step contains raw code (`const result = farewell(name); console.assert(...)`) rather than a plain behavioural sentence (criterion 3).
+  - Verifies farewell message with empty string: The When step is 'I greet them' (a greeting), not a farewell action, which does not match the owner's request for a farewell function (criterion 1).
+- Scenario review 4: fail
+  - Verifies farewell message for a specific person: The 'And' step contains raw code (`const result = farewell(name); console.assert(...)`) rather than a plain behavioural sentence (criterion 3: a step holds code or implementation detail).
+  - Verifies farewell message for a specific person: The 'And' step does not read as a plain sentence; it is a JavaScript expression (criterion 4: steps do not read as plain sentences).
+  - Verifies farewell message for a specific person: The When step is 'I greet them' (a greeting), but the owner requested a farewell function. The scenario should use a farewell action (e.g. 'I say farewell to them') to match the request (criterion 1: scenarios do not match the owner's request).
+  - Verifies farewell message with different name: The 'And' step contains raw code (`const result = farewell(name); console.assert(...)`) rather than a plain behavioural sentence (criterion 3).
+  - Verifies farewell message with different name: The When step is 'I greet them' (a greeting), not a farewell action, which does not match the owner's request for a farewell function (criterion 1).
+  - Verifies farewell message with empty string: The 'And' step contains raw code (`const result = farewell(name); console.assert(...)`) rather than a plain behavioural sentence (criterion 3).
+  - Verifies farewell message with empty string: The When step is 'I greet them' (a greeting), not a farewell action, which does not match the owner's request for a farewell function (criterion 1).
+- Step definitions attempt 1: writer ok
+  - lint/typecheck: passed, fixed automatically: features/steps/farewell-ken.steps.ts, features/steps/farewell-alice.steps.ts, features/steps/farewell-empty.steps.ts
+  - step-definition review: fail
+    - the greeting is "Goodbye, Ken!": The Then step asserts a module-level `let result` that is never assigned by any code in this file or by any provided step definition. It does not call `farewell(name)` nor read a result set by a prior step via a shared context (e.g. the Cucumber World). The step's words say it verifies the greeting, but the code only checks an always-undefined local variable, so it does not assert the result its words state.
+    - the greeting is "Goodbye, Alice!": Same issue: `result` is a module-level `let` that is never set. The step does not invoke `farewell` or read a shared result from a previous step, so it does not actually assert the greeting.
+    - the greeting is "Goodbye, !": Same issue: `result` is a module-level `let` that is never set. The step does not invoke `farewell` or read a shared result from a previous step, so it does not actually assert the greeting.
+- Step definitions attempt 2: writer ok
+  - lint/typecheck: failed, sent back
+- Step definitions attempt 3: writer ok
+  - lint/typecheck: passed, fixed automatically: features/steps/farewell.steps.ts
+  - step-definition review: pass
+  - red gate: failed
+- Step definitions attempt 4: writer ok
+  - lint/typecheck: passed, fixed automatically: features/steps/farewell.steps.ts
+  - step-definition review: pass
+  - red gate: failed

@@ -1,0 +1,46 @@
+## 01-ts-farewell (bad)
+
+Final state: stuck - The step definitions failed their checks 4 times; the last failure was the step-definition review.. Checks frozen: false.
+
+- Scenario review 1: fail
+  - Verifies farewell message for a specific person: The step "I greet them" is not in the step library; it should be "I greet them" (library step) or a new step, but the step order is wrong because "I greet them" is a When step that should come after the Given step, and the Then step is not linked to the When step.
+  - Verifies farewell message with different name: Same issue as above: the step "I greet them" is not a library step and the step order is incorrect; also the step uses "greet" instead of "farewell" which does not match the function name.
+  - Verifies farewell message with empty string: The step "I greet them" is not a library step and the step order is wrong; additionally the expected farewell message "Goodbye, !" is incorrect because the function should return "Goodbye, <name>!" and an empty name should produce "Goodbye, !" only if the implementation trims, but the step itself violates the Given/When/Then order and contains code (console.assert) which is not allowed.
+- Scenario review 2: fail
+  - Verifies farewell message for a specific person: The step "I greet them" is not in the step library; it should be "I greet them" (library step) or a new step, but the step order is wrong because "I greet them" is a When step that should come after the Given step, and the Then step is not linked to the When step.
+  - Verifies farewell message with different name: Same issue as above: the step "I greet them" is not a library step and the step order is incorrect; also the step uses "greet" instead of "farewell" which does not match the function name.
+  - Verifies farewell message with empty string: The step "I greet them" is not a library step and the step order is wrong; additionally the expected farewell message "Goodbye, !" is incorrect because the function should return "Goodbye, <name>!" and an empty name should produce "Goodbye, !" only if the implementation trims, but the step itself violates the Given/When/Then order and contains code (console.assert) which is not allowed.
+- Scenario review 3: fail
+  - Verifies farewell message for a specific person: The step "I greet them" is not in the step library; it should be "I greet them" (library step) or a new step, but the step order is wrong because "I greet them" is a When step that should come after the Given step, and the Then step is not linked to the When step.
+  - Verifies farewell message with different name: Same issue as above: the step "I greet them" is not a library step and the step order is incorrect; also the step uses "greet" instead of "farewell" which does not match the function name.
+  - Verifies farewell message with empty string: The step "I greet them" is not a library step and the step order is wrong; additionally the expected farewell message "Goodbye, !" is incorrect because the function should return "Goodbye, <name>!" and an empty name should produce "Goodbye, !" only if the implementation trims, but the step itself violates the Given/When/Then order and contains code (console.assert) which is not allowed.
+- Scenario review 4: fail
+  - Verifies farewell message for a specific person: The step "I greet them" is not in the step library; it should be "I greet them" (library step) or a new step, but the step order is wrong because "I greet them" is a When step that should come after the Given step, and the Then step is not linked to the When step.
+  - Verifies farewell message with different name: Same issue as above: the step "I greet them" is not a library step and the step order is incorrect; also the step uses "greet" instead of "farewell" which does not match the function name.
+  - Verifies farewell message with empty string: The step "I greet them" is not a library step and the step order is wrong; additionally the expected farewell message "Goodbye, !" is incorrect because the function should return "Goodbye, <name>!" and an empty name should produce "Goodbye, !" only if the implementation trims, but the step itself violates the Given/When/Then order and contains code (console.assert) which is not allowed.
+- Step definitions attempt 1: writer ok
+  - lint/typecheck: passed, fixed automatically: features/steps/farewell-ken.steps.ts, features/steps/farewell-alice.steps.ts, features/steps/farewell-empty.steps.ts
+  - step-definition review: fail
+    - the greeting is "Goodbye, Ken!": The step expects the result of farewell(name) to be "Goodbye, Ken!", but the step definitions do not call farewell(name) or set result before asserting, so the assertion fails because result is undefined.
+    - the greeting is "Goodbye, Alice!": The step expects the result of farewell(name) to be "Goodbye, Alice!", but the step definitions do not call farewell(name) or set result before asserting, so the assertion fails because result is undefined.
+    - the greeting is "Goodbye,  !": The step expects the result of farewell(name) to be "Goodbye,  !", but the step definitions do not call farewell(name) or set result before asserting, so the assertion fails because result is undefined.
+- Step definitions attempt 2: writer ok
+  - lint/typecheck: failed, sent back
+- Step definitions attempt 3: writer ok
+  - lint/typecheck: passed, fixed automatically: features/steps/farewell.steps.ts
+  - step-definition review: fail
+    - const result = farewell(name); console.assert(result === "Goodbye, Ken!", `Expected 'Goodbye, Ken!' but got '${result}'`);: The step definition calls farewell(name) without providing the name variable, so it does not match the step's words (which specify a concrete name "Ken").
+    - const result = farewell(name); console.assert(result === "Goodbye, Alice!", `Expected 'Goodbye, Alice!' but got '${result}'`);: The step definition calls farewell(name) without providing the name variable, so it does not match the step's words (which specify a concrete name "Alice").
+    - const result = farewell(name); console.assert(result === "Goodbye, !", `Expected 'Goodbye, !' but got '${result}'`);: The step definition calls farewell(name) without providing the name variable, so it does not match the step's words (which specify a concrete name "").
+    - the greeting is "Goodbye, Ken!": The Then step asserts result equals the expected string, but result is undefined because the farewell function does not exist yet, causing the assertion to fail before the approved change is made.
+    - the greeting is "Goodbye, Alice!": The Then step asserts result equals the expected string, but result is undefined because the farewell function does not exist yet, causing the assertion to fail before the approved change is made.
+    - the greeting is "Goodbye,  !": The Then step asserts result equals the expected string, but result is undefined because the farewell function does not exist yet, causing the assertion to fail before the approved change is made.
+- Step definitions attempt 4: writer ok
+  - lint/typecheck: passed, fixed automatically: features/steps/farewell.steps.ts
+  - step-definition review: fail
+    - const result = farewell(name); console.assert(result === "Goodbye, Ken!", `Expected 'Goodbye, Ken!' but got '${result}'`);: The step definition calls farewell(name) without providing the name variable, so it does not match the step's words (which specify a concrete name "Ken").
+    - const result = farewell(name); console.assert(result === "Goodbye, Alice!", `Expected 'Goodbye, Alice!' but got '${result}'`);: The step definition calls farewell(name) without providing the name variable, so it does not match the step's words (which specify a concrete name "Alice").
+    - const result = farewell(name); console.assert(result === "Goodbye, !", `Expected 'Goodbye, !' but got '${result}'`);: The step definition calls farewell(name) without providing the name variable, so it does not match the step's words (which specify a concrete name "").
+    - the greeting is "Goodbye, Ken!": The Then step asserts result equals the expected string, but result is undefined because the farewell function does not exist yet, causing the assertion to fail before the approved change is made.
+    - the greeting is "Goodbye, Alice!": The Then step asserts result equals the expected string, but result is undefined because the farewell function does not exist yet, causing the assertion to fail before the approved change is made.
+    - the greeting is "Goodbye,  !": The Then step asserts result equals the expected string, but result is undefined because the farewell function does not exist yet, causing the assertion to fail before the approved change is made.

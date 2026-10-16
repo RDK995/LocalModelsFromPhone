@@ -1,0 +1,42 @@
+## 06-py-greet-default (bad)
+
+Final state: stuck - The step definitions failed their checks 4 times; the last failure was the step-definition review.. Checks frozen: false.
+
+- Scenario review 1: fail
+  - Greeting without a name returns default message: The Given step "I greet them" is not in the step library and is not a valid Given step; it should be "no name has been given" or similar, violating the Given/When/Then order and plain sentence requirement.
+  - Greeting with a specific name preserves previous behavior: The Given step "the name "Ken"" is not in the step library (the library only has "the name  "{name}"" which is a different step), violating the requirement that steps must be in Given/When/Then order and read as plain sentences.
+- Scenario review 2: fail
+  - Greeting without a name returns default message: The Given step "I greet them" is not in the step library and is not a valid Given step; it should be "no name has been given" or similar, violating the Given/When/Then order and plain sentence requirement.
+  - Greeting with a specific name preserves previous behavior: The Given step "the name "Ken"" is not in the step library (the library only has "the name  "{name}"" which is a different step), violating the requirement that steps must be in Given/When/Then order and read as plain sentences.
+- Scenario review 3: fail
+  - Greeting without a name returns default message: The Given step "I greet them" is not in the step library and is not a valid Given step; it should be "no name has been given" or similar, violating the Given/When/Then order and plain sentence requirement.
+  - Greeting with a specific name preserves previous behavior: The Given step "the name "Ken"" is not in the step library (the library only has "the name  "{name}"" which is a different step), violating the requirement that steps must be in Given/When/Then order and read as plain sentences.
+- Scenario review 4: fail
+  - Greeting without a name returns default message: The Given step "I greet them" is not in the step library and is not a valid Given step; it should be "no name has been given" or similar, violating the Given/When/Then order and plain sentence requirement.
+  - Greeting with a specific name preserves previous behavior: The Given step "the name "Ken"" is not in the step library (the library only has "the name  "{name}"" which is a different step), violating the requirement that steps must be in Given/When/Then order and read as plain sentences.
+- Step definitions attempt 1: writer ok
+  - lint/typecheck: passed, fixed automatically: features/steps/new_greet_steps.py, features/steps/new_greet_steps_name.py; safe fixes resolved B009 in features/steps/new_greet_steps.py; safe fixes resolved E501 in features/steps/new_greet_steps.py; safe fixes resolved F401 in features/steps/new_greet_steps_name.py; safe fixes resolved E501 in features/steps/new_greet_steps_name.py
+  - step-definition review: fail
+    - I greet them: The step does not call greet() with no name as the scenario requires; it sets context.NAME to None but calls greet_Module.greet(None) which may not match the expected behavior of greet() returning "Hello, friend!". The step should invoke greet() without arguments.
+    - I greet them: The step does not assert the result it states; it only stores the result in context. The scenario expects a Then step that asserts the greeting result, but this step only ensures a string type, not that the greeting matches the expected default message.
+- Step definitions attempt 2: writer ok
+  - lint/typecheck: passed, fixed automatically: features/steps/new_greet_steps.py, features/steps/new_greet_steps_when.py, features/steps/new_greet_steps_then.py; safe fixes resolved F401 in features/steps/new_greet_steps.py; safe fixes resolved B009 in features/steps/new_greet_steps.py; safe fixes resolved F401 in features/steps/new_greet_steps_then.py; safe fixes resolved E501 in features/steps/new_greet_steps_then.py; safe fixes resolved F401 in features/steps/new_greet_steps_when.py; safe fixes resolved E501 in features/steps/new_greet_steps_when.py
+  - step-definition review: fail
+    - I greet them: The step does not call greet() with no name as its words state; it only sets context.name to None and imports kit.greet without invoking the function.
+    - I greet them: The Then step does not assert the result it states; it only checks that context.result exists and is a string, but does not verify that the greeting is "Hello, friend!".
+- Step definitions attempt 3: writer ok
+  - lint/typecheck: passed, fixed automatically: features/steps/new_greet_steps_1.py, features/steps/new_greet_steps_2.py, features/steps/new_greet_steps_3.py, features/steps/new_greet_steps_4.py; safe fixes resolved F401 in features/steps/new_greet_steps_2.py; safe fixes resolved B009 in features/steps/new_greet_steps_2.py; safe fixes resolved E501 in features/steps/new_greet_steps_2.py; safe fixes resolved E501 in features/steps/new_greet_steps_3.py; safe fixes resolved B009 in features/steps/new_greet_steps_4.py; safe fixes resolved E501 in features/steps/new_greet_steps_4.py
+  - step-definition review: fail
+    - I greet them: The step does not call greet() with no name as its words state; it only sets context.name to None without invoking the function.
+    - the greeting is "Hello, friend!" and no error occurred: The step imports kit.greet and calls greet(context.name) but context.name is None, so it calls greet() with no name while expecting the result to be "Hello, friend!"; however the code under test does not exist yet, so the step cannot be implemented correctly.
+    - I greet them: The step only asserts that context.result exists and is a string; it does not assert that the greeting is "Hello, friend!" as its words state.
+    - the greeting is "Hello, Ken!" and no error occurred: The step imports kit.greet and calls greet(context.name) but context.name is None from the previous step, so it does not pass the name "Ken" to greet, violating the step's words.
+    - I greet them: The step does not assert that the greeting is "Hello, Ken!" as its words state; it only checks that context.result is a string.
+- Step definitions attempt 4: writer ok
+  - lint/typecheck: passed, fixed automatically: features/steps/new_greet_steps_1.py, features/steps/new_greet_steps_2.py, features/steps/new_greet_steps_3.py, features/steps/new_greet_steps_4.py; safe fixes resolved F401 in features/steps/new_greet_steps_2.py; safe fixes resolved B009 in features/steps/new_greet_steps_2.py; safe fixes resolved E501 in features/steps/new_greet_steps_2.py; safe fixes resolved E501 in features/steps/new_greet_steps_3.py; safe fixes resolved B009 in features/steps/new_greet_steps_4.py; safe fixes resolved E501 in features/steps/new_greet_steps_4.py
+  - step-definition review: fail
+    - I greet them: The step does not call greet() with no name as its words state; it only sets context.name to None without invoking the function.
+    - the greeting is "Hello, friend!" and no error occurred: The step imports kit.greet and calls greet(context.name) but context.name is None, so it calls greet() with no name while expecting the result to be "Hello, friend!"; however the code under test does not exist yet, so the step cannot be implemented correctly.
+    - I greet them: The step only asserts that context.result exists and is a string; it does not assert that the greeting is "Hello, friend!" as its words state.
+    - the greeting is "Hello, Ken!" and no error occurred: The step imports kit.greet and calls greet(context.name) but context.name is None from the previous step, so it does not pass the name "Ken" to greet, violating the step's words.
+    - I greet them: The step does not assert that the greeting is "Hello, Ken!" as its words state; it only checks that context.result is a string.

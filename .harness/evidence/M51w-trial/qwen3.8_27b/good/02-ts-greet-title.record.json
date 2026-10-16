@@ -1,0 +1,398 @@
+{
+  "id": "f6f4c488-77df-4380-a90d-00472e4c14b6",
+  "project": "proof-ts",
+  "request": "Let greet take an optional second argument, a title, so that greet(\"Ada\", \"Dr\") returns \"Hello, Dr Ada!\" while greet(\"Ada\") still returns \"Hello, Ada!\". Change only src/greet.ts and add a test for it.",
+  "state": "stuck",
+  "waiting_for": null,
+  "created_at": "2026-10-16T10:53:52.130Z",
+  "updated_at": "2026-10-16T10:55:37.556Z",
+  "questions": [],
+  "answers": [],
+  "proposals": [
+    {
+      "n": 1,
+      "at": "2026-10-16T10:53:52.134Z",
+      "proposal": {
+        "feature": "Greeting with a title",
+        "scenarios": [
+          {
+            "name": "Greeting a guest with a title",
+            "label": "new",
+            "given": [
+              {
+                "new_step": "a guest called \"Ada\""
+              }
+            ],
+            "when": [
+              {
+                "new_step": "I greet the guest with the title \"Dr\""
+              }
+            ],
+            "then": [
+              {
+                "new_step": "the titled greeting is \"Hello, Dr Ada!\""
+              }
+            ]
+          },
+          {
+            "name": "Greeting without a title still works",
+            "label": "keeps_working",
+            "given": [
+              {
+                "phrase": "the name {string}",
+                "args": [
+                  "Ada"
+                ]
+              }
+            ],
+            "when": [
+              {
+                "phrase": "I greet them",
+                "args": []
+              }
+            ],
+            "then": [
+              {
+                "phrase": "the greeting is {string}",
+                "args": [
+                  "Hello, Ada!"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "feature": "Feature: Greeting with a title\n\n  Scenario: Greeting a guest with a title\n    Given a guest called \"Ada\"\n    When I greet the guest with the title \"Dr\"\n    Then the titled greeting is \"Hello, Dr Ada!\"\n\n  @keeps_working\n  Scenario: Greeting without a title still works\n    Given the name \"Ada\"\n    When I greet them\n    Then the greeting is \"Hello, Ada!\"\n",
+      "plain_text": {
+        "text": "Feature: Greeting with a title\n\nScenario: Greeting a guest with a title (new)\n  Given a guest called \"Ada\" (new)\n  When I greet the guest with the title \"Dr\" (new)\n  Then the titled greeting is \"Hello, Dr Ada!\" (new)\n\nScenario: Greeting without a title still works (keeps working)\n  Given the name \"Ada\"\n  When I greet them\n  Then the greeting is \"Hello, Ada!\"\n",
+        "steps": [
+          {
+            "keyword": "Given",
+            "text": "a guest called \"Ada\"",
+            "new": true
+          },
+          {
+            "keyword": "When",
+            "text": "I greet the guest with the title \"Dr\"",
+            "new": true
+          },
+          {
+            "keyword": "Then",
+            "text": "the titled greeting is \"Hello, Dr Ada!\"",
+            "new": true
+          },
+          {
+            "keyword": "Given",
+            "text": "the name \"Ada\"",
+            "new": false
+          },
+          {
+            "keyword": "When",
+            "text": "I greet them",
+            "new": false
+          },
+          {
+            "keyword": "Then",
+            "text": "the greeting is \"Hello, Ada!\"",
+            "new": false
+          }
+        ]
+      },
+      "decision": {
+        "kind": "approved",
+        "at": "2026-10-16T10:54:40.209Z"
+      }
+    }
+  ],
+  "approved_scenarios": {
+    "proposal": {
+      "feature": "Greeting with a title",
+      "scenarios": [
+        {
+          "name": "Greeting a guest with a title",
+          "label": "new",
+          "given": [
+            {
+              "new_step": "a guest called \"Ada\""
+            }
+          ],
+          "when": [
+            {
+              "new_step": "I greet the guest with the title \"Dr\""
+            }
+          ],
+          "then": [
+            {
+              "new_step": "the titled greeting is \"Hello, Dr Ada!\""
+            }
+          ]
+        },
+        {
+          "name": "Greeting without a title still works",
+          "label": "keeps_working",
+          "given": [
+            {
+              "phrase": "the name {string}",
+              "args": [
+                "Ada"
+              ]
+            }
+          ],
+          "when": [
+            {
+              "phrase": "I greet them",
+              "args": []
+            }
+          ],
+          "then": [
+            {
+              "phrase": "the greeting is {string}",
+              "args": [
+                "Hello, Ada!"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "feature": "Feature: Greeting with a title\n\n  Scenario: Greeting a guest with a title\n    Given a guest called \"Ada\"\n    When I greet the guest with the title \"Dr\"\n    Then the titled greeting is \"Hello, Dr Ada!\"\n\n  @keeps_working\n  Scenario: Greeting without a title still works\n    Given the name \"Ada\"\n    When I greet them\n    Then the greeting is \"Hello, Ada!\"\n",
+    "plain_text": {
+      "text": "Feature: Greeting with a title\n\nScenario: Greeting a guest with a title (new)\n  Given a guest called \"Ada\" (new)\n  When I greet the guest with the title \"Dr\" (new)\n  Then the titled greeting is \"Hello, Dr Ada!\" (new)\n\nScenario: Greeting without a title still works (keeps working)\n  Given the name \"Ada\"\n  When I greet them\n  Then the greeting is \"Hello, Ada!\"\n",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "a guest called \"Ada\"",
+          "new": true
+        },
+        {
+          "keyword": "When",
+          "text": "I greet the guest with the title \"Dr\"",
+          "new": true
+        },
+        {
+          "keyword": "Then",
+          "text": "the titled greeting is \"Hello, Dr Ada!\"",
+          "new": true
+        },
+        {
+          "keyword": "Given",
+          "text": "the name \"Ada\"",
+          "new": false
+        },
+        {
+          "keyword": "When",
+          "text": "I greet them",
+          "new": false
+        },
+        {
+          "keyword": "Then",
+          "text": "the greeting is \"Hello, Ada!\"",
+          "new": false
+        }
+      ]
+    }
+  },
+  "worktree": {
+    "path": "/var/folders/xt/1dk4f7_93nz9dsz8f771nlyr0000gn/T/m51s-proof-LiZuMF/worktrees/f6f4c488-77df-4380-a90d-00472e4c14b6",
+    "branch": "ken-code/f6f4c488-77df-4380-a90d-00472e4c14b6",
+    "base_commit": "2e283000a932a0282481cf0c8ee405fa1963ecfb"
+  },
+  "frozen_checks": {
+    "at": "2026-10-16T10:55:37.480Z",
+    "files": [
+      {
+        "path": "features/greet.feature",
+        "sha256": "df641d89f288c4ac67d0ae96f7e5a2f8cf0cb2764a336df0a1b0d68e634df095"
+      },
+      {
+        "path": "features/job-f6f4c488-77df-4380-a90d-00472e4c14b6.feature",
+        "sha256": "82154632c930a7354e795e23e90adee2b628c1ec77a3565026ec1e54e83b5296"
+      },
+      {
+        "path": "features/steps/greet-title.steps.ts",
+        "sha256": "365798408770eb1837421e86a81032d9e7b7a728901e429ab36f9a4889383ed5"
+      },
+      {
+        "path": "features/steps/greet.steps.ts",
+        "sha256": "7906d5cd9173f7017247b34b65d6ea74c34d393b9b30d17e316be0d52cf325b1"
+      }
+    ],
+    "commit": "0c6bd41f3bb8bf2b5e74f818fafe2c79297a487e"
+  },
+  "protected_tests": [],
+  "plan": null,
+  "earlier_plans": [],
+  "queued_at": "2026-10-16T10:54:40.210Z",
+  "stage": "planning",
+  "current_task": null,
+  "checks": [],
+  "sign_off": null,
+  "decisions": [],
+  "package_requests": [],
+  "task_question": null,
+  "task_splits": [],
+  "stuck": {
+    "reason": "The plan was rejected 2 times: The model call failed: Ollama /api/chat failed: 503",
+    "failing_check": null,
+    "output": "",
+    "steps_tried": []
+  },
+  "model_calls": [
+    {
+      "at": "2026-10-16T10:53:52.131Z",
+      "step": "questions",
+      "model": "qwen3-coder-next:latest",
+      "duration_ms": 0,
+      "outcome": "ok",
+      "reply": "{\n  \"questions\": []\n}",
+      "reply_chars": 21,
+      "reply_clipped": false,
+      "thinking_chars": 0
+    },
+    {
+      "at": "2026-10-16T10:53:52.134Z",
+      "step": "proposal",
+      "model": "qwen3-coder-next:latest",
+      "duration_ms": 1,
+      "outcome": "ok",
+      "reply": "{\"feature\":\"Greeting with a title\",\"scenarios\":[{\"name\":\"Greeting a guest with a title\",\"label\":\"new\",\"given\":[{\"new_step\":\"a guest called \\\"Ada\\\"\"}],\"when\":[{\"new_step\":\"I greet the guest with the title \\\"Dr\\\"\"}],\"then\":[{\"new_step\":\"the titled greeting is \\\"Hello, Dr Ada!\\\"\"}]},{\"name\":\"Greeting without a title still works\",\"label\":\"keeps_working\",\"given\":[{\"phrase\":\"the name {string}\",\"args\":[\"Ada\"]}],\"when\":[{\"phrase\":\"I greet them\",\"args\":[]}],\"then\":[{\"phrase\":\"the greeting is {string}\",\"args\":[\"Hello, Ada!\"]}]}]}",
+      "reply_chars": 525,
+      "reply_clipped": false,
+      "thinking_chars": 0
+    },
+    {
+      "at": "2026-10-16T10:54:38.927Z",
+      "step": "scenario_review",
+      "model": "qwen3-coder-next:latest",
+      "duration_ms": 46792,
+      "outcome": "ok",
+      "reply": "{\"verdict\": \"pass\", \"reasons\": []}",
+      "reply_chars": 34,
+      "reply_clipped": false,
+      "thinking_chars": 1926
+    },
+    {
+      "at": "2026-10-16T10:54:40.329Z",
+      "step": "step_definitions",
+      "model": "qwen3-coder-next:latest",
+      "duration_ms": 1,
+      "outcome": "ok",
+      "reply": "{\"files\":[{\"path\":\"features/steps/greet-title.steps.ts\",\"content\":\"import assert from \\\"node:assert/strict\\\";\\nimport { Given, Then, When } from \\\"@cucumber/cucumber\\\";\\n\\nlet guest = \\\"\\\";\\nlet result: unknown;\\n\\nGiven(\\\"a guest called {string}\\\", (name: string) => {\\n\\tguest = name;\\n});\\n\\nWhen(\\\"I greet the guest with the title {string}\\\", async (title: string) => {\\n\\tconst modulePath: string = \\\"../../src/greet.ts\\\";\\n\\ttry {\\n\\t\\tconst mod = await import(modulePath);\\n\\t\\tresult = mod.greet(guest, title);\\n\\t} catch (error) {\\n\\t\\tresult = error; // the title argument is not written yet: keep the error for the Then step\\n\\t}\\n});\\n\\nThen(\\\"the titled greeting is {string}\\\", (expected: string) => {\\n\\tassert.equal(result, expected);\\n});\\n\"}]}",
+      "reply_chars": 760,
+      "reply_clipped": false,
+      "thinking_chars": 0
+    },
+    {
+      "at": "2026-10-16T10:55:36.358Z",
+      "step": "step_definition_review",
+      "model": "qwen3-coder-next:latest",
+      "duration_ms": 53733,
+      "outcome": "ok",
+      "reply": "{\"verdict\":\"pass\",\"reasons\":[]}",
+      "reply_chars": 31,
+      "reply_clipped": false,
+      "thinking_chars": 2175,
+      "think": false,
+      "attempt": 1,
+      "load_duration": 228733875,
+      "prompt_eval_count": 1368,
+      "prompt_eval_duration": 4641795000,
+      "eval_count": 11,
+      "eval_duration": 832585000
+    },
+    {
+      "at": "2026-10-16T10:55:37.556Z",
+      "step": "plan",
+      "model": "qwen3-coder-next:latest",
+      "duration_ms": 1,
+      "outcome": "error",
+      "reply": "",
+      "reply_chars": 0,
+      "reply_clipped": false,
+      "thinking_chars": 0,
+      "detail": "Ollama /api/chat failed: 503"
+    },
+    {
+      "at": "2026-10-16T10:55:37.556Z",
+      "step": "plan",
+      "model": "qwen3-coder-next:latest",
+      "duration_ms": 0,
+      "outcome": "error",
+      "reply": "",
+      "reply_chars": 0,
+      "reply_clipped": false,
+      "thinking_chars": 0,
+      "detail": "Ollama /api/chat failed: 503"
+    }
+  ],
+  "events": [
+    {
+      "at": "2026-10-16T10:53:52.130Z",
+      "kind": "created"
+    },
+    {
+      "at": "2026-10-16T10:53:52.131Z",
+      "kind": "no_questions"
+    },
+    {
+      "at": "2026-10-16T10:54:38.929Z",
+      "kind": "scenario_review",
+      "detail": "review 1: passed"
+    },
+    {
+      "at": "2026-10-16T10:53:52.134Z",
+      "kind": "proposed",
+      "detail": "proposal 1"
+    },
+    {
+      "at": "2026-10-16T10:54:40.209Z",
+      "kind": "approved",
+      "detail": "proposal 1; queued"
+    },
+    {
+      "at": "2026-10-16T10:54:40.327Z",
+      "kind": "worktree_created",
+      "detail": "ken-code/f6f4c488-77df-4380-a90d-00472e4c14b6 at 2e283000a932a0282481cf0c8ee405fa1963ecfb"
+    },
+    {
+      "at": "2026-10-16T10:54:40.328Z",
+      "kind": "feature_written",
+      "detail": "features/job-f6f4c488-77df-4380-a90d-00472e4c14b6.feature"
+    },
+    {
+      "at": "2026-10-16T10:54:42.626Z",
+      "kind": "step_file_checks",
+      "detail": "attempt 1: passed"
+    },
+    {
+      "at": "2026-10-16T10:55:36.360Z",
+      "kind": "step_definition_review",
+      "detail": "attempt 1: review: passed"
+    },
+    {
+      "at": "2026-10-16T10:55:37.480Z",
+      "kind": "red_gate",
+      "detail": "attempt 1: passed"
+    },
+    {
+      "at": "2026-10-16T10:55:37.480Z",
+      "kind": "checks_frozen",
+      "detail": "4 file(s)"
+    },
+    {
+      "at": "2026-10-16T10:55:37.556Z",
+      "kind": "plan_rejected",
+      "detail": "attempt 1: Ollama /api/chat failed: 503"
+    },
+    {
+      "at": "2026-10-16T10:55:37.556Z",
+      "kind": "plan_rejected",
+      "detail": "attempt 2: Ollama /api/chat failed: 503"
+    },
+    {
+      "at": "2026-10-16T10:55:37.556Z",
+      "kind": "stuck",
+      "detail": "The plan was rejected 2 times: The model call failed: Ollama /api/chat failed: 503"
+    }
+  ]
+}
