@@ -25055,10 +25055,15 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "prompt text written from fixtures plus API tests with the scripted fake Ollama; judgement on example wording"
           },
-          "attempts": [],
-          "status": "PENDING",
+          "attempts": [
+            "Mid attempt 3: PASS (worker: red 14 pass/2 fail, green 25 pass, typecheck 0); verifier PASS: Tests command exit 0, 25 pass, scope OK, tests not weakened (additions only), AC1/AC2 asserted on the fake Ollama's review requests"
+          ],
+          "status": "ACCEPTED",
           "commit": null,
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M51v-T1-worker.log",
+            ".harness/evidence/M51v-T1-verifier.log"
+          ]
         },
         {
           "id": "M51v-T2",

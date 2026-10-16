@@ -154,6 +154,15 @@ describe("M51p scenario review", () => {
     expect(system).toContain("tests the test tooling");
     expect(system).toContain('"new"');
     expect(system).toContain("keeps_working");
+    // M51v-AC1: worked examples, each marked as a pass, of proposals whose steps are not yet in the library; the fail grounds stay
+    expect(system.match(/expected verdict: pass/g)?.length).toBe(3);
+    expect(system).toContain("I say farewell to them");
+    expect(system).toContain("the farewell is \"Goodbye, Ken!\"");
+    expect(system).toContain("the new greeting is \"Hi, World!\"");
+    expect(system).toContain("no name has been given");
+    expect(system).toContain("I greet without a name");
+    expect(system).toContain("(1) the scenarios do not match");
+    expect(system).toContain("(6) a label is wrong");
     // M51t-AC3: the review is sampled with temperature 0 and a fixed seed; the other job calls carry neither
     expect(reviews[0].options.temperature).toBe(0);
     expect(reviews[0].options.seed).toBe(78);

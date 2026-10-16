@@ -33,6 +33,7 @@ import { captureSignOff, signOffView } from "./signOff";
 import { createJobWorktree, deleteJobBranch, removeJobWorktree, resetJobWorktree, undoLastCommit } from "./worktree";
 import { addToStepLibrary, readServerStepLibrary } from "./stepLibrary";
 import { proposalSchema, placeholderCount, readStepLibrary, readStepLibraryEntries, renderFeature, renderPlainText, checkProposal, type Proposal } from "./scenarios";
+import { SCENARIO_REVIEW_EXAMPLES, STEP_DEFINITION_REVIEW_EXAMPLES } from "./reviewExamples";
 
 export const MAX_QUESTION_ATTEMPTS = 3;
 export const MAX_PROPOSAL_ATTEMPTS = 3;
@@ -2181,6 +2182,8 @@ export class JobService {
             "(2) a Then step does not assert the result its words state; " +
             "(3) the code depends on something the approved change will not provide (a file, function or value that neither exists in the project nor is part of the change). " +
             "Calling code the approved change will write (for example a new argument the request adds) is expected and is not a reason to fail. " +
+            "The red gate requires each new scenario to fail before the change is made, so a Then whose assertion fails until the change is made is expected and is not a reason to fail. " +
+            STEP_DEFINITION_REVIEW_EXAMPLES + " " +
             "Otherwise pass them. Reply with JSON only: {\"verdict\": \"pass\" or \"fail\", \"reasons\": [{\"step\": the step's words, \"reason\": what is wrong}]}. " +
             "A fail needs at least one reason; a pass needs none.",
         },
@@ -2224,6 +2227,7 @@ export class JobService {
             "(5) a scenario tests the test tooling rather than behaviour (for example \"the test file exists\" or \"pytest passes\"); " +
             "(6) a label is wrong: \"new\" is behaviour this job adds (it must fail before the work is done), \"keeps_working\" is behaviour the project already has. " +
             "A step that is not yet in the project's step library is expected: the library shows which steps exist, and a new step is never a reason to fail on its own. " +
+            SCENARIO_REVIEW_EXAMPLES + " " +
             "Otherwise pass it. Reply with JSON only: {\"verdict\": \"pass\" or \"fail\", \"reasons\": [{\"scenario\": the scenario's name, \"reason\": what is wrong}]}. " +
             "A fail needs at least one reason; a pass needs none.",
         },

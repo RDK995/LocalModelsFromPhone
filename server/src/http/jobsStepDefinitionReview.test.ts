@@ -153,6 +153,14 @@ describe("M51q step-definition review", () => {
     expect(system).toContain("does not do what its step's words say");
     expect(system).toContain("does not assert the result its words state");
     expect(system).toContain("depends on something the approved change will not provide");
+    // M51v-AC2: the red gate is explained, and worked examples (each a pass) show a call to new code and an assertion that fails until the change
+    expect(system).toContain("red gate requires each new scenario to fail before the change is made");
+    expect(system).toContain("fails until the change is made is expected and is not a reason to fail");
+    expect(system.match(/expected verdict: pass/g)?.length).toBe(2);
+    expect(system).toContain("mod.greet(guest, title)");
+    expect(system).toContain("assert.equal(result, expected)");
+    expect(system).toContain("(1) a step definition does not do what");
+    expect(system).toContain("(3) the code depends on something");
     // M51t-AC3: the review is sampled like the scenario review; every other job call carries no temperature or seed
     expect(review.options).toMatchObject(REVIEW_SAMPLING);
     expect(review.options.temperature).toBe(0);
