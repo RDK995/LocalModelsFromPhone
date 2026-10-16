@@ -1298,6 +1298,9 @@ C16 (jobs and projects, D-M36-1); C4 model control
 
 ### Evidence
 
+- T1 (Mid, attempt 3, PASS, verified; commit e83bbb6): AC3 - `review_model` field in job-model.json; job refused with the reason (record and API) when the config names no review model or it is not installed; FR77 JSON-validity check also runs for the review model when the Ollama version differs (<95/100 refuses, naming it). Verifier run (`.harness/evidence/M51y-T1-verifier.log`): packet Tests command - focused 27 pass exit 0; full `bun test` 1195 pass 0 fail exit 0; `bun run typecheck` exit 0. Files changed all within the packet's allowed list (server.ts added to the packet after attempt 3 as an orchestrator scoping gap). Orchestrator read the test diffs: only setup lines supplying a review model changed; no assertion removed or altered (Tests Weakened: NO). A duplicate verifier dispatched in continuation 1 was cancelled before finishing; its incomplete log was deleted.
+- T2 (Top, attempt 4, DIFFICULT_CONCURRENCY): dispatched in continuation 1; the worker stopped at its turn limit with its own test run still in the background and no report = INTERRUPTED (no ladder rung spent). Its uncommitted changes, if any, are in the working tree and are NOT accepted. Continuation 2: check `git status`/`git diff e83bbb6`, then either dispatch a fresh Top worker with the packet plus a handoff note describing the tree state, or a verifier if the tree looks complete. T3 (Cheap) not yet dispatched; it depends on T2's fake-Ollama load-delay hook.
+
 ### Validation
 
 ### Review
