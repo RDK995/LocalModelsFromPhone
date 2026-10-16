@@ -29,7 +29,12 @@ export interface FakeOllama {
   preload(name: string, contextLength: number): void;
   stop(): void;
 }
+/** M51y: the review model the fake always reports installed (/api/tags), so a job-model config can name it. */
+export const FAKE_REVIEW_MODEL = "fake-review:latest";
+
 export interface FakeScript {
+  /** Further model names /api/tags reports as installed (besides FAKE_REVIEW_MODEL). */
+  installed?: string[];
   /** Fields merged over the default reply. A `__status` field makes the reply an HTTP error. */
   chatReply?: (req: any) => Partial<ChatResponse> & { __status?: number; done_reason?: string };
   /**
@@ -86,6 +91,9 @@ export function startFakeOllama(script: FakeScript = {}): FakeOllama {
             expires_at: "2999-01-01T00:00:00Z",
           })),
         });
+      }
+      if (path === "/api/tags") {
+        return json({ models: [FAKE_REVIEW_MODEL, ...(script.installed ?? [])].map((name) => ({ name, model: name, size: 1_000_000_000, details: {} })) });
       }
       if (path === "/api/show") {
         return json({ details: { format: "gguf", quantization_level: "Q4_K_M" }, model_info: {} });

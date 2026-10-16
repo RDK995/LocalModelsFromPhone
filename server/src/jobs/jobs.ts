@@ -159,7 +159,7 @@ export interface JobModelPort {
 /** C5/C6 facts a job needs: its model port (absent: model calls go straight to the client) and whether a chat reply is being written. */
 export interface JobModelOptions {
   /** FR77: the job model and its num_ctx, from Mac config; absent means the FR62(b) constants. */
-  config?: { model: string; numCtx: number };
+  config?: { model: string; numCtx: number; reviewModel?: string };
   /**
    * FR77: set (to the reason) when a job model config was given and is unusable. Then no job may make a model call:
    * a job the scheduler would start is refused (stuck, start_refused) and resume is refused, both with this reason.
@@ -177,6 +177,11 @@ export interface JobModelOptions {
    * the JSON-validity check. Absent: jobs start with no version check (tests with chat-only fake Ollamas).
    */
   ollamaVersion?: () => Promise<string>;
+  /**
+   * FR82: the names of the models installed in Ollama, read before a job starts to check the review model is among
+   * them. Absent: the review model is not checked for being installed (tests with fakes that list no models).
+   */
+  installedModels?: () => Promise<string[]>;
 }
 
 /** FR6: an owner action would start a job while a chat reply is being written, and it was not confirmed. */
@@ -298,7 +303,7 @@ export class JobService {
   ) {
     this.store = new JobStore(jobsDir);
     // FR77: with an unusable job model config no job starts, so there is nothing to check the version for.
-    this.versionGate = models.ollamaVersion && models.configRefusal === undefined ? new OllamaVersionGate(models.ollamaVersion, ollama, this.jobModelName, this.jobNumCtx, models.jobModel ? () => models.jobModel!.ensureLoaded(this.jobModelName, this.jobNumCtx) : undefined) : null;
+    this.versionGate = models.ollamaVersion && models.configRefusal === undefined ? new OllamaVersionGate(models.ollamaVersion, ollama, this.jobModelName, this.jobNumCtx, models.jobModel ? (name) => models.jobModel!.ensureLoaded(name, this.jobNumCtx) : undefined, models.config?.reviewModel) : null;
     this.scheduler = new JobScheduler(this.store, queueMode, (job) => this.beginJob(job), () => this.gating !== null);
     this.recover();
   }
@@ -818,7 +823,8 @@ export class JobService {
    */
   private beginJob(job: Job): void {
     // FR77: an unusable job model config refuses the job through the same verdict path (no version check is run).
-    if (!this.versionGate && this.models.configRefusal === undefined) {
+    // FR82: a given config (the review model is checked at every start) goes through the verdict too.
+    if (!this.versionGate && this.models.configRefusal === undefined && !this.models.config) {
       this.startJob(job);
       return;
     }
@@ -855,13 +861,37 @@ export class JobService {
   }
 
   /**
+   * FR82: why a job may not start for want of a review model, or undefined. With a job model config given, the config
+   * must name a review model (there is no default) and Ollama must have it installed. No config given: nothing to check.
+   */
+  private async reviewModelRefusal(): Promise<string | undefined> {
+    const config = this.models.config;
+    if (!config) return undefined;
+    if (!config.reviewModel) {
+      return 'The job model config names no review model; add "review_model" (an installed Ollama model) to it. Jobs are refused until it does.';
+    }
+    if (!this.models.installedModels) return undefined;
+    let installed: string[];
+    try {
+      installed = await this.models.installedModels();
+    } catch (error) {
+      return `The installed Ollama models could not be listed (${error instanceof Error ? error.message : String(error)}), so the review model ${config.reviewModel} cannot be checked; jobs are refused.`;
+    }
+    return installed.includes(config.reviewModel)
+      ? undefined
+      : `The review model ${config.reviewModel} is not installed in Ollama; pull it or name another "review_model" in the job model config. Jobs are refused until then.`;
+  }
+
+  /**
    * FR77: whether a job may start: never with an unusable job model config (its reason); otherwise on the installed
    * Ollama (always, without a version gate). Never throws.
    */
   private async verdictToStart(): Promise<StartVerdict> {
     if (this.models.configRefusal !== undefined) return { ok: false, reason: this.models.configRefusal };
-    if (!this.versionGate) return { ok: true };
     try {
+      const review = await this.reviewModelRefusal();
+      if (review) return { ok: false, reason: review };
+      if (!this.versionGate) return { ok: true };
       return await this.versionGate.verdict();
     } catch (error) {
       return { ok: false, reason: `The Ollama version check failed: ${error instanceof Error ? error.message : String(error)}; jobs are refused.` };

@@ -16,10 +16,14 @@ export const PINNED_OLLAMA_VERSION = "0.32.14";
 /** FR77: where the Mac keeps the job model config (override: PHONE_MODELS_JOB_MODEL_FILE). */
 export const DEFAULT_JOB_MODEL_FILE = join(homedir(), ".phone-models", "job-model.json");
 
-/** FR77: the job model and its num_ctx as read from the Mac config file, or why they could not be. */
-export type JobModelConfigResult = { ok: true; model: string; numCtx: number } | { ok: false; reason: string };
+/**
+ * FR77 / FR82: the job model and its num_ctx as read from the Mac config file, or why they could not be. `reviewModel`
+ * is the config's "review_model"; it is left out when the file names none (a job then does not start: the server
+ * refuses at job start, not at config read, so an old config still starts the server and serves chat).
+ */
+export type JobModelConfigResult = { ok: true; model: string; numCtx: number; reviewModel?: string } | { ok: false; reason: string };
 
-/** FR77: read {"model": "...", "num_ctx": N} from `path`. Never throws; a bad file gives ok:false and a reason naming the path. */
+/** FR77: read {"model": "...", "num_ctx": N, "review_model": "..."} from `path`. Never throws; a bad file gives ok:false and a reason naming the path. */
 export function readJobModelConfig(path: string): JobModelConfigResult {
   if (!existsSync(path)) {
     return { ok: false, reason: `The job model config file ${path} does not exist; it must give "model" and "num_ctx".` };
@@ -33,14 +37,15 @@ export function readJobModelConfig(path: string): JobModelConfigResult {
   if (typeof raw !== "object" || raw === null || Array.isArray(raw)) {
     return { ok: false, reason: `The job model config file ${path} is not a valid JSON object.` };
   }
-  const { model, num_ctx: numCtx } = raw as { model?: unknown; num_ctx?: unknown };
+  const { model, num_ctx: numCtx, review_model: reviewModel } = raw as { model?: unknown; num_ctx?: unknown; review_model?: unknown };
   if (typeof model !== "string" || model.trim() === "") {
     return { ok: false, reason: `The job model config file ${path} must give "model" as a non-blank model name.` };
   }
   if (typeof numCtx !== "number" || !Number.isInteger(numCtx) || numCtx <= 0) {
     return { ok: false, reason: `The job model config file ${path} must give "num_ctx" as a positive integer.` };
   }
-  return { ok: true, model: model.trim(), numCtx };
+  const review = typeof reviewModel === "string" ? reviewModel.trim() : "";
+  return review === "" ? { ok: true, model: model.trim(), numCtx } : { ok: true, model: model.trim(), numCtx, reviewModel: review };
 }
 /** Worker turns cap their reply length (M40a); every job call runs with thinking off (FR81). */
 export const JOB_NUM_PREDICT = 4096;

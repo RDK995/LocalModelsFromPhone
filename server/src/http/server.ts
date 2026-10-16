@@ -756,6 +756,8 @@ export function createServer({
     replyInProgress: () => genManager.getActiveGeneration() !== null,
     // FR77: the real client reads Ollama's version; fakes without version() start jobs unchecked.
     ollamaVersion: ollama.version ? () => ollama.version!() : undefined,
+    // FR82: the review model must be installed before a job starts.
+    installedModels: async () => (await ollama.tags()).models.map((m) => m.name),
   });
   const routes = [...buildRoutes({
     genManager,

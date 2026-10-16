@@ -18,6 +18,7 @@ const base = mkdtempSync(join(tmpdir(), "jobs-ollama-version-"));
 afterAll(() => rmSync(base, { recursive: true, force: true }));
 
 const CONFIGURED = { model: "job-model:test", numCtx: 12288 };
+const REVIEW = "review-model:test";
 const configFile = join(base, "projects.json");
 setValidToken("t");
 const auth = { Authorization: "Bearer t", "Content-Type": "application/json" };
@@ -34,6 +35,8 @@ afterAll(() => {
 });
 
 type Chat = { kind: "decision" | "job"; model: string; num_ctx: unknown; think: unknown; temperature: unknown };
+/** M51y: how the fake Ollama treats the review model: named in the config or not, installed or not, and how many of its first decisions are invalid. */
+type ReviewSetup = { named?: boolean; installed?: boolean; invalid?: number };
 
 const shout = JSON.stringify({
   feature: "Greeting",
@@ -53,11 +56,14 @@ const VALID_DECISION = JSON.stringify({ action: "finish", summary: "done" });
  * the first `invalidDecisions` decision requests get an invalid reply, the rest a valid one. Clarifying calls
  * take the scripted replies; once they run out a job call streams until it is stopped, so a started job stays "running".
  */
-function world(version: () => Promise<string>, invalidDecisions = 0, hold?: Promise<void>, loadJobModel = false) {
+function world(version: () => Promise<string>, invalidDecisions = 0, hold?: Promise<void>, loadJobModel = false, review: ReviewSetup = {}) {
   let readVersion = version;
   /** Models Ollama reports as loaded; a test adds a chat model to it. */
   const resident: string[] = [];
   const chats: Chat[] = [];
+  /** M51y: decision requests sent to the review model (kept apart from `chats`, which are the job model's). */
+  const reviewChats: Chat[] = [];
+  let reviewDecisions = 0;
   /** Every load and decision request in the order Ollama saw them. */
   const order: string[] = [];
   const replies: string[] = [];
@@ -79,6 +85,14 @@ function world(version: () => Promise<string>, invalidDecisions = 0, hold?: Prom
     version: () => readVersion(),
     chat: (request: { model: string; format?: unknown; think?: boolean; options?: Record<string, unknown> }, signal?: AbortSignal) => {
       const isDecision = request.format !== undefined && JSON.stringify(request.format) === schema;
+      if (isDecision && request.model === REVIEW) {
+        reviewChats.push({ kind: "decision", model: request.model, num_ctx: request.options?.num_ctx, think: request.think, temperature: request.options?.temperature });
+        reviewDecisions += 1;
+        const content = reviewDecisions <= (review.invalid ?? 0) ? "this is not JSON" : VALID_DECISION;
+        return (async function* () {
+          yield { message: { role: "assistant", content }, done: true };
+        })();
+      }
       chats.push({ kind: isDecision ? "decision" : "job", model: request.model, num_ctx: request.options?.num_ctx, think: request.think, temperature: request.options?.temperature });
       if (isDecision) {
         decisions += 1;
@@ -103,7 +117,7 @@ function world(version: () => Promise<string>, invalidDecisions = 0, hold?: Prom
         throw new Error("aborted");
       })();
     },
-    tags: async () => ({ models: [{ name: CONFIGURED.model, size: 1, details: {} }] }),
+    tags: async () => ({ models: [{ name: CONFIGURED.model, size: 1, details: {} }, ...(review.installed === false ? [] : [{ name: REVIEW, size: 2, details: {} }])] }),
     ps: async () => ({ models: resident.map((name) => ({ name })) }),
     load: async (name: string, options?: { num_ctx?: number }) => {
       order.push(`load ${name} ${options?.num_ctx}`);
@@ -119,7 +133,7 @@ function world(version: () => Promise<string>, invalidDecisions = 0, hold?: Prom
     ollama: fake,
     port: 0,
     projects: { configFile },
-    jobs: { scenarioReview: false, stepDefinitionReview: false, jobsDir: join(dir, "jobs"), worktreesDir: join(dir, "wt"), jobModel: { ok: true, ...CONFIGURED }, loadJobModel },
+    jobs: { scenarioReview: false, stepDefinitionReview: false, jobsDir: join(dir, "jobs"), worktreesDir: join(dir, "wt"), jobModel: { ok: true, ...CONFIGURED, ...(review.named === false ? {} : { reviewModel: REVIEW }) }, loadJobModel },
   });
   const url = `http://127.0.0.1:${server.port}`;
   const post = (path: string, body?: unknown) =>
@@ -149,7 +163,7 @@ function world(version: () => Promise<string>, invalidDecisions = 0, hold?: Prom
     await Bun.sleep(100);
     server.stop(true);
   };
-  return { chats, order, resident, setVersion, setFailing, post, get, waitUntil, awaitingApproval, close };
+  return { chats, reviewChats, order, resident, setVersion, setFailing, post, get, waitUntil, awaitingApproval, close };
 }
 
 const anyRunning = async (w: ReturnType<typeof world>) => ((await w.get("/v1/jobs")).jobs as any[]).some((j) => j.state === "running");
@@ -337,5 +351,77 @@ describe("the version check holds Ollama like a running job (FR77, FR73, FR6)", 
     const body: any = after.status === 409 ? await after.json() : {};
     expect(body.error).not.toBe("job_running");
     await w.close();
+  }, 120000);
+});
+
+describe("the review model is checked too (FR82, FR77 amended, M51y-AC3)", () => {
+  it("M51y-AC3: the config names no review model: the job does not start, the record and the API show why, and no model call is made", async () => {
+    const w = world(async () => "0.32.14", 0, undefined, false, { named: false });
+    const id = await w.awaitingApproval();
+    const mark = w.chats.length;
+    expect((await w.post(`/v1/jobs/${id}/approve`)).status).toBe(200);
+    const refused = await w.waitUntil(id, (j) => j.state !== "queued", "refused");
+    expect(refused.state).toBe("stuck");
+    expect(refused.stuck.reason).toContain("no review model");
+    expect(refused.events.at(-1).kind).toBe("start_refused");
+    expect(refused.events.at(-1).detail).toBe(refused.stuck.reason);
+    const listed = ((await w.get("/v1/jobs")).jobs as any[]).find((j) => j.id === id);
+    expect(listed.stuck.reason).toBe(refused.stuck.reason);
+    expect(w.chats.slice(mark)).toEqual([]);
+    await w.close();
+  }, 120000);
+
+  it("M51y-AC3: the named review model is not installed in Ollama: the job does not start and the reason names the review model", async () => {
+    const w = world(async () => "0.32.14", 0, undefined, false, { installed: false });
+    const id = await w.awaitingApproval();
+    const mark = w.chats.length;
+    expect((await w.post(`/v1/jobs/${id}/approve`)).status).toBe(200);
+    const refused = await w.waitUntil(id, (j) => j.state !== "queued", "refused");
+    expect(refused.state).toBe("stuck");
+    expect(refused.stuck.reason).toContain(REVIEW);
+    expect(refused.stuck.reason).toContain("not installed");
+    expect(refused.events.at(-1).kind).toBe("start_refused");
+    expect(w.chats.slice(mark)).toEqual([]);
+    await w.close();
+  }, 120000);
+
+  it("M51y-AC3: another Ollama version, review model 95 of 100 valid: 100 decisions on the review model at the job's num_ctx with thinking off, then the job model is the one loaded for the job's first call", async () => {
+    const w = world(async () => "0.33.0", 0, undefined, true, { invalid: 5 });
+    const id = await w.awaitingApproval();
+    expect((await w.post(`/v1/jobs/${id}/approve`)).status).toBe(200);
+    const job = await w.waitUntil(id, (j) => j.state === "running" && w.chats.some((c) => c.kind === "job"), "running with its first model call");
+    expect(job.stuck).toBeNull();
+    expect(w.reviewChats.length).toBe(100);
+    for (const d of w.reviewChats) expect(d).toEqual({ kind: "decision", model: REVIEW, num_ctx: CONFIGURED.numCtx, think: false, temperature: 0 });
+    expect(w.chats.filter((c) => c.kind === "decision").length).toBe(100);
+    const loads = w.order.filter((o) => o.startsWith("load "));
+    expect(loads[loads.length - 1]).toBe(`load ${CONFIGURED.model} ${CONFIGURED.numCtx}`);
+    expect(w.resident[w.resident.length - 1]).toBe(CONFIGURED.model);
+    await w.close([id]);
+  }, 120000);
+
+  it("M51y-AC3: another Ollama version, review model 94 of 100 valid: the job does not start; the reason names the review model and 94 of 100", async () => {
+    const w = world(async () => "0.33.0", 0, undefined, false, { invalid: 6 });
+    const id = await w.awaitingApproval();
+    const mark = w.chats.length;
+    expect((await w.post(`/v1/jobs/${id}/approve`)).status).toBe(200);
+    const refused = await w.waitUntil(id, (j) => j.state !== "queued", "refused");
+    expect(refused.state).toBe("stuck");
+    expect(refused.stuck.reason).toContain(REVIEW);
+    expect(refused.stuck.reason).toContain("94 of 100");
+    expect(refused.stuck.reason).toContain("0.33.0");
+    expect(refused.events.at(-1).detail).toBe(refused.stuck.reason);
+    expect(w.reviewChats.length).toBe(100);
+    expect(w.chats.slice(mark).filter((c) => c.kind === "job")).toEqual([]);
+    await w.close();
+  }, 120000);
+
+  it("M51y-AC3: the pinned Ollama version: no decision is sent to the review model", async () => {
+    const w = world(async () => "0.32.14");
+    const id = await w.awaitingApproval();
+    expect((await w.post(`/v1/jobs/${id}/approve`)).status).toBe(200);
+    await w.waitUntil(id, (j) => j.state === "running", "running");
+    expect(w.reviewChats).toEqual([]);
+    await w.close([id]);
   }, 120000);
 });

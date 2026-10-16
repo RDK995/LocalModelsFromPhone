@@ -75,7 +75,8 @@ export function buildJobRoutes(
     scenarioReview: options.scenarioReview,
     stepDefinitionReview: options.stepDefinitionReview,
     ollamaVersion: models.ollamaVersion,
-    config: configResult?.ok ? { model: configResult.model, numCtx: configResult.numCtx } : undefined,
+    installedModels: models.installedModels,
+    config: configResult?.ok ? { model: configResult.model, numCtx: configResult.numCtx, reviewModel: configResult.reviewModel } : undefined,
     configRefusal: configResult && !configResult.ok ? configResult.reason : undefined,
   });
   /** FR77: 409 job_model_config while the job model config is unusable. */

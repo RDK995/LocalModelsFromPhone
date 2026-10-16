@@ -25,6 +25,8 @@ const OTHER = "other:7b";
 const jobModelFile = join(base, "job-model.json");
 writeFileSync(jobModelFile, JSON.stringify({ model: JOB, num_ctx: JOB_CTX }));
 const jobModel = readJobModelConfig(jobModelFile);
+// M51y: a job needs a review model too (Mac config "review_model"); this test supplies one the fake Ollama reports installed.
+const REVIEW = "review:test";
 
 type Call =
   | { op: "load"; name: string; num_ctx: number | undefined }
@@ -55,7 +57,7 @@ const fakeOllama = {
       yield { message: { role: "assistant", content }, done: true };
     })();
   },
-  tags: async () => ({ models: [{ name: OTHER, size: 1, details: {} }, { name: JOB, size: 2, details: {} }] }),
+  tags: async () => ({ models: [{ name: OTHER, size: 1, details: {} }, { name: JOB, size: 2, details: {} }, { name: REVIEW, size: 3, details: {} }] }),
   ps: async () => ({ models: resident.map((name) => ({ name })) }),
   load: async (name: string, options?: { num_ctx?: number }) => {
     calls.push({ op: "load", name, num_ctx: options?.num_ctx });
@@ -107,7 +109,7 @@ const server = createServer({
     jobsDir,
     worktreesDir: join(base, "wt"),
     loadJobModel: true,
-    jobModel,
+    jobModel: jobModel.ok ? { ...jobModel, reviewModel: REVIEW } : jobModel,
     taskLimits: {
       taskAttemptCap: 1,
       taskTurnCap: 2,

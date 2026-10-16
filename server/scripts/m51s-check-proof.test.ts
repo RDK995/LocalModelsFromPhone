@@ -2,7 +2,7 @@ import { describe, it, expect, afterAll } from "bun:test";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "fs";
 import { homedir, tmpdir } from "os";
 import { join } from "path";
-import { startFakeOllama } from "./fake-ollama";
+import { FAKE_REVIEW_MODEL, startFakeOllama } from "./fake-ollama";
 import { checkProposal, readStepLibrary } from "../src/jobs/scenarios";
 import {
   applyReviewOverride,
@@ -21,7 +21,7 @@ afterAll(() => rmSync(base, { recursive: true, force: true }));
 const MODEL = "proof-model:1b";
 const NUM_CTX = 12345;
 const configFile = join(base, "job-model.json");
-writeFileSync(configFile, JSON.stringify({ model: MODEL, num_ctx: NUM_CTX }));
+writeFileSync(configFile, JSON.stringify({ model: MODEL, num_ctx: NUM_CTX, review_model: FAKE_REVIEW_MODEL }));
 const KITS = join(import.meta.dir, "..", "..", "kits");
 
 // What the scripted "reviewer" says. Run 5's content is told apart from the known-good content by a marker in the prompt.

@@ -179,8 +179,10 @@ export class OllamaVersionGate {
     private readonly ollama: Pick<OllamaChatClient, "chat">,
     private readonly model: string,
     private readonly numCtx: number,
-    /** Loads the job model through the model manager before the first decision; absent: no warm-up. */
-    private readonly warmUp?: () => Promise<void>
+    /** Loads a model (at the job's num_ctx) through the model manager before its first decision; absent: no warm-up. */
+    private readonly warmUp?: (model: string) => Promise<void>,
+    /** FR82: the review model, checked the same way before the job model (so the job model is the one left loaded); absent: not checked. */
+    private readonly reviewModel?: string
   ) {}
 
   async verdict(): Promise<StartVerdict> {
@@ -202,25 +204,37 @@ export class OllamaVersionGate {
   }
 
   private async check(version: string): Promise<StartVerdict> {
+    // The review model first, the job model last: the job model is the one left loaded for the job's first call.
+    const details: string[] = [];
+    const targets = [...(this.reviewModel ? [{ name: this.reviewModel, role: "review model", what: "review-model" }] : []), { name: this.model, role: "job model", what: "job-model" }];
+    for (const { name, role, what } of targets) {
+      const verdict = await this.checkModel(version, name, role, what);
+      if (!verdict.ok) return verdict;
+      if (verdict.detail) details.push(verdict.detail);
+    }
+    return { ok: true, detail: details.join(" ") };
+  }
+
+  private async checkModel(version: string, model: string, role: string, what: string): Promise<StartVerdict> {
     if (this.warmUp) {
       try {
-        await this.warmUp();
+        await this.warmUp(model);
       } catch (error) {
         // Not kept: the next start tries the load again.
         this.verdicts.delete(version);
         const why = error instanceof Error ? error.message : String(error);
-        return { ok: false, reason: `Ollama is ${version}, not the pinned ${PINNED_OLLAMA_VERSION}, and the job model ${this.model} could not be loaded for the JSON-validity check (${why}); jobs are refused.` };
+        return { ok: false, reason: `Ollama is ${version}, not the pinned ${PINNED_OLLAMA_VERSION}, and the ${role} ${model} could not be loaded for the JSON-validity check (${why}); jobs are refused.` };
       }
     }
-    const { valid, unanswered } = await runJsonValidityCheck(this.ollama, this.model, this.numCtx);
+    const { valid, unanswered } = await runJsonValidityCheck(this.ollama, model, this.numCtx);
     if (unanswered > 0) {
       // Not kept: the check did not get its answers, so the next start runs it again.
       this.verdicts.delete(version);
-      return { ok: false, reason: `Ollama is ${version}, not the pinned ${PINNED_OLLAMA_VERSION}, and the JSON-validity check could not reach the job model ${this.model} (${unanswered} of ${DECISION_COUNT} calls got no answer); jobs are refused.` };
+      return { ok: false, reason: `Ollama is ${version}, not the pinned ${PINNED_OLLAMA_VERSION}, and the JSON-validity check could not reach the ${role} ${model} (${unanswered} of ${DECISION_COUNT} calls got no answer); jobs are refused.` };
     }
-    const counted = `${valid} of ${DECISION_COUNT} job-model decisions were valid JSON (${DECISION_VALID_NEEDED} needed)`;
+    const counted = `${valid} of ${DECISION_COUNT} ${what} decisions were valid JSON (${DECISION_VALID_NEEDED} needed)`;
     return valid >= DECISION_VALID_NEEDED
-      ? { ok: true, detail: `Ollama is ${version}, not the pinned ${PINNED_OLLAMA_VERSION}; ${counted}, so jobs may run.` }
-      : { ok: false, reason: `Ollama is ${version}, not the pinned ${PINNED_OLLAMA_VERSION}, and only ${counted}; jobs are refused.` };
+      ? { ok: true, detail: `Ollama is ${version}, not the pinned ${PINNED_OLLAMA_VERSION}; ${counted} for ${model}, so jobs may run.` }
+      : { ok: false, reason: `Ollama is ${version}, not the pinned ${PINNED_OLLAMA_VERSION}, and only ${counted} for the ${role} ${model}; jobs are refused.` };
   }
 }

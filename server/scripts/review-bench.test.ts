@@ -2,7 +2,7 @@ import { afterAll, describe, expect, it } from "bun:test";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { startFakeOllama } from "./fake-ollama";
+import { FAKE_REVIEW_MODEL, startFakeOllama } from "./fake-ollama";
 import { classifyRequest, HOLDOUT_FIXTURES_DIR, listFixtureJobs, loadReplay, MIN_CALL_TIMEOUT_MS, runProof, startReplayProxy } from "./m51s-check-proof";
 import { buildCases, DEFAULT_LABELS_FILE } from "./review-bench-build";
 import { loadCases, loadVariant, prepareRequest, runBench } from "./review-bench";
@@ -11,7 +11,7 @@ import { parseReviewVerdict, stableStringify, type BenchCase } from "./review-be
 const base = mkdtempSync(join(tmpdir(), "review-bench-test-"));
 afterAll(() => rmSync(base, { recursive: true, force: true }));
 const configFile = join(base, "job-model.json");
-writeFileSync(configFile, JSON.stringify({ model: "bench-model:1b", num_ctx: 4096 }));
+writeFileSync(configFile, JSON.stringify({ model: "bench-model:1b", num_ctx: 4096, review_model: FAKE_REVIEW_MODEL }));
 
 const SCEN_FORMAT = { type: "object", properties: { verdict: {}, reasons: { items: { properties: { scenario: {}, reason: {} } } } } };
 const STEP_FORMAT = { type: "object", properties: { verdict: {}, reasons: { items: { properties: { step: {}, reason: {} } } } } };

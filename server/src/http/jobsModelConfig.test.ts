@@ -28,6 +28,16 @@ describe("readJobModelConfig (FR77)", () => {
     write(JSON.stringify({ model: "test-job-model:1b", num_ctx: 8192 }));
     expect(readJobModelConfig(file)).toEqual({ ok: true, model: "test-job-model:1b", numCtx: 8192 });
   });
+  it("M51y-AC3: review_model is read when it is a non-blank string, and left out of the result when the file names none", () => {
+    write(JSON.stringify({ model: "m", num_ctx: 8192, review_model: " rev:1b " }));
+    expect(readJobModelConfig(file)).toEqual({ ok: true, model: "m", numCtx: 8192, reviewModel: "rev:1b" });
+    for (const review_model of [undefined, "", "  ", 7]) {
+      write(JSON.stringify({ model: "m", num_ctx: 8192, review_model }));
+      const result = readJobModelConfig(file);
+      expect(result).toEqual({ ok: true, model: "m", numCtx: 8192 });
+      expect(result.ok && result.reviewModel).toBeFalsy();
+    }
+  });
   it("a missing file names the path, model and num_ctx", () => {
     const missing = join(base, "nope.json");
     const reason = failure(readJobModelConfig(missing));
@@ -62,6 +72,7 @@ describe("readJobModelConfig (FR77)", () => {
 
 const CONFIGURED = "test-job-model:1b";
 const CONFIGURED_CTX = 8192;
+const REVIEW = "fake-review:latest";
 const chats: any[] = [];
 const loads: { name: string; num_ctx: number | undefined }[] = [];
 let resident: string[] = [];
@@ -74,7 +85,7 @@ const fakeOllama = {
       yield { message: { role: "assistant", content }, done: true };
     })();
   },
-  tags: async () => ({ models: [{ name: CONFIGURED, size: 1, details: {} }, { name: JOB_MODEL, size: 2, details: {} }] }),
+  tags: async () => ({ models: [{ name: CONFIGURED, size: 1, details: {} }, { name: JOB_MODEL, size: 2, details: {} }, { name: REVIEW, size: 3, details: {} }] }),
   ps: async () => ({ models: resident.map((name) => ({ name })) }),
   load: async (name: string, options?: { num_ctx?: number }) => {
     loads.push({ name, num_ctx: options?.num_ctx });
@@ -147,7 +158,7 @@ const goodSteps = JSON.stringify({
 const goodPlan = JSON.stringify({ tasks: [{ goal: "shout the greeting", files: ["src/greet.ts"], unit_test_command: "bun test", scenarios: ["Shout at Ann"] }] });
 
 describe("every job model call uses the configured model and num_ctx (FR77, M47-AC1)", () => {
-  const api = start({ ok: true, model: CONFIGURED, numCtx: CONFIGURED_CTX }, "ok");
+  const api = start({ ok: true, model: CONFIGURED, numCtx: CONFIGURED_CTX, reviewModel: REVIEW }, "ok");
 
   async function waitUntil(id: string, ok: (job: any) => boolean, what: string): Promise<any> {
     const deadline = Date.now() + 120000;
@@ -225,7 +236,7 @@ describe("an unusable job model config refuses every job model call, after a res
         yield { message: { role: "assistant", content }, done: true };
       })();
     },
-    tags: async () => ({ models: [{ name: CONFIGURED, size: 1, details: {} }, { name: JOB_MODEL, size: 2, details: {} }] }),
+    tags: async () => ({ models: [{ name: CONFIGURED, size: 1, details: {} }, { name: JOB_MODEL, size: 2, details: {} }, { name: REVIEW, size: 3, details: {} }] }),
     ps: async () => ({ models: present.map((name) => ({ name })) }),
     load: async (name: string) => {
       seen.loads.push(name);
@@ -278,7 +289,7 @@ describe("an unusable job model config refuses every job model call, after a res
       writeFileSync(configFile, JSON.stringify({ projects_root: join(base, "root"), projects: [] }));
       await createProject(configFile, { name: "demo", language: "typescript" });
     }
-    const before = boot({ ok: true, model: CONFIGURED, numCtx: CONFIGURED_CTX });
+    const before = boot({ ok: true, model: CONFIGURED, numCtx: CONFIGURED_CTX, reviewModel: REVIEW });
     for (const key of ["a", "b", "c"] as const) {
       queue.push(JSON.stringify({ questions: [] }), shout);
       const created = await before.post("/v1/jobs", { project: "demo", request: `shout at people (${key})` });
@@ -355,3 +366,37 @@ function readProjectsConfigSafe(): any[] {
     return [];
   }
 }
+
+describe("M51y-AC3: a job needs a named, installed review model (FR82)", () => {
+  const noReview = start({ ok: true, model: CONFIGURED, numCtx: CONFIGURED_CTX }, "no-review");
+  const uninstalled = start({ ok: true, model: CONFIGURED, numCtx: CONFIGURED_CTX, reviewModel: "missing-review:1b" }, "uninstalled-review");
+  async function refusedJob(api: ReturnType<typeof start>): Promise<any> {
+    replies.length = 0;
+    replies.push(JSON.stringify({ questions: [] }), shout);
+    const created = (await (await api.post("/v1/jobs", { project: "demo", request: "shout at people" })).json()) as any;
+    const get = async () => (await (await api.get(`/v1/jobs/${created.id}`)).json()) as any;
+    for (let job = await get(); ; job = await get()) {
+      if (job.state === "waiting_for_you" && job.waiting_for === "approval") break;
+      await Bun.sleep(25);
+    }
+    expect((await api.post(`/v1/jobs/${created.id}/approve`)).status).toBe(200);
+    for (let job = await get(); ; job = await get()) {
+      if (job.state !== "queued" && job.state !== "running") return job;
+      await Bun.sleep(25);
+    }
+  }
+
+  it("M51y-AC3: a config that names no review model: the job is stuck, with the reason in its record", async () => {
+    const job = await refusedJob(noReview);
+    expect(job.state).toBe("stuck");
+    expect(job.stuck.reason).toContain("no review model");
+    expect(job.events.at(-1)).toMatchObject({ kind: "start_refused", detail: job.stuck.reason });
+  }, 60000);
+
+  it("M51y-AC3: a review model Ollama does not have: the job is stuck, naming it", async () => {
+    const job = await refusedJob(uninstalled);
+    expect(job.state).toBe("stuck");
+    expect(job.stuck.reason).toContain("missing-review:1b");
+    expect(job.stuck.reason).toContain("not installed");
+  }, 60000);
+});
