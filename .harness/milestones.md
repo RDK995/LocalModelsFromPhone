@@ -1171,62 +1171,11 @@ Amended FR78 (owner decisions 2026-10-15: Decisions "Fix the check reviews and r
 
 Owns: FR78. Traces to: AC51, AC52.
 
-### Architecture
-
-C16 (jobs and projects, D-M36-1)
-
-### As-Built
-
-.harness/as-built/M51t.md - RECORDED - 3/3 files attributed; component C16; 4 cross-component edges; 1 claim mismatch (documentary: C16 defined only under ## Deviations D-M36-1, not ## Components)
-
-### Acceptance Criteria
-
-- [x] **M51t-AC1**: Through the server API with a scripted fake Ollama, the scenario review's request tells the reviewer that a step not yet in the step library is expected and is never a reason to fail on its own, and still lists FR78(A)'s fail grounds (including wrong *new* / *keeps working* labels); the requests the fake Ollama receives show it.
-- [x] **M51t-AC2**: Through the server API with a scripted fake Ollama, the step-definition review's request tells the reviewer that calling code the approved change will write (e.g. a new argument the request adds) is expected and is not a reason to fail, and still lists FR78(B)'s fail grounds (a step definition that does not do what its step's words say, a `Then` that does not assert the stated result, code that depends on something the approved change will not provide).
-- [x] **M51t-AC3**: Through the server API with a scripted fake Ollama, every scenario-review and step-definition-review call, re-asks after an invalid verdict included, is sent with temperature 0 and the same fixed seed, as the requests the fake Ollama receives show; the options of the other job calls are unchanged.
-- [x] **M51t-AC4**: The accepted M51s proof script's offline test passes on the amended reviews: `cd server && bun test scripts/m51s-check-proof.test.ts` exits 0.
-- [x] **M51t-AC5**: `cd server && bun test && bun run typecheck` exits 0.
-
-### Baseline
-
-981c072275ce53c0f0cee2fabe60c5fe4d2fb688 on m51t-check-review-instructions
-
-### Evidence
-
-Tasks (diff `git diff 981c072 HEAD`):
-- M51t-T1 scenario review new-step sentence + `REVIEW_SAMPLING` {temperature 0, seed 78} (server/src/jobs/jobs.ts, server/src/http/jobsScenarioReview.test.ts) - Cheap (haiku, BOUNDED_LOW_RISK), attempt 1, PASS; commit 8ae40cc; `.harness/evidence/M51t-T1-verifier.log`
-- M51t-T2 step-definition review calls-to-new-code sentence + same sampling (server/src/jobs/jobs.ts, server/src/http/jobsStepDefinitionReview.test.ts) - Cheap (haiku, BOUNDED_LOW_RISK), attempt 1, PASS; commit ee1eef8; `.harness/evidence/M51t-T2-verifier.log`
-
-Per criterion:
-- M51t-AC1: jobsScenarioReview.test.ts request-contents test asserts the new-step sentence and all six fail grounds on the request the fake Ollama received; verifier 9 pass/0 fail (T1).
-- M51t-AC2: jobsStepDefinitionReview.test.ts M51q-AC1 test asserts the calls-to-new-code sentence and the three fail grounds; verifier 16 pass/0 fail (T2).
-- M51t-AC3: both files assert temperature 0 / seed 78 on every review call incl. the empty/invalid re-ask tests, and no temperature/seed on every non-review request.
-- M51t-AC4: `bun test scripts/m51s-check-proof.test.ts` 9 pass/0 fail, exit 0 (T2 verifier).
-- M51t-AC5: not run this phase (full suite ~15 min); baseline 981c072 was 1159 pass/0 fail exit 0; tsc clean after T1 and T2. For the reviewer.
-
-### Validation
-
-- `cd server && bun test && bun run typecheck` (M51t-AC5; reviewer runs once)
-- `cd server && bun test scripts/m51s-check-proof.test.ts` (M51t-AC4) - exit 0
-- `cd server && bun test src/http/jobsScenarioReview.test.ts src/http/jobsStepDefinitionReview.test.ts && bun run typecheck` (AC1-AC3) - exit 0
-
-### Review
-
-- Cycle 1: PASS. Reviewer tier Mid (sonnet; ORDINARY_IMPLEMENTATION; both tasks Cheap/haiku, sonnet is the review floor), diff 981c072..c984807, whole milestone, every criterion graded. Per criterion: AC1 PASS, AC2 PASS, AC3 PASS, AC4 PASS, AC5 PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Review log .harness/evidence/M51t-review.log (full suite 1159 pass/0 fail, tsc clean).
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Planning note: Planned 2026-10-15 (owner decision "Update plan, carry on"). Size/shape: 5 criteria (run it); shape OK (AC1-AC3 through the server API with the scripted fake Ollama); complexity signals: none named; not split.
-- Not covered by amended FR78's text, so M51u may still miss on them (AC51 allows one more round): the first run's job 05 scenario reviews never objected to the *new* label (bad/05), and the step-definition review passed bad/06 attempt 2 and bad/02 attempt 3. Instruction changes beyond amended FR78 are out of scope here.
-- M51p's archived Outcome still reads "Owns: FR78"; ownership in state.json moved to M51t on 2026-10-15 for the amendment. The archive is left unchanged (content is moved, never edited).
+Detail: `.harness/archive/M51t.md`
 
 ## M51u — The amended check reviews get all twelve of run 5's check sets right in one live run on the Mac
 
-Status: BLOCKED
+Status: DEFERRED
 
 ### Outcome
 
@@ -1296,6 +1245,91 @@ Use the allowed fix round: insert a correction milestone (e.g. M51v) before a se
 - bad/06 scenario-review reply cut off mid-JSON-string: check the review call output limit.
 - A second live run needs a fresh owner OK.
 - Planning note: Planned 2026-10-15 (owner decision "Update plan, carry on"). Size/shape: 4 criteria (run it); shape OK (AC2-AC4 live through the server's own review, lint/typecheck and red-gate paths via the proof script); complexity signal at most IMPLEMENTATION_PLUS_LIVE_PROOF, seam checked: not split.
+- Whether a reason "names its run 5 fault" is judged from the saved reasons against the faults listed in AC51; the proof script's pass/fail table does not decide it on its own.
+- M51u closed short of DONE — owner decision 2026-10-16 (implement session). Options put to the owner verbatim: (1) "Fix and retry (recommended). Give the checker clear examples of the good plans it just wrongly rejected. Tell it that new tests are meant to fail until the change is made. Check the length limit. Then do one more 10-minute run on the Mac, which I'd ask you about first. If that run also misses, it comes back to you." (2) "Rethink the goal now." Owner's answer verbatim: "1". Effect: AC51's one allowed round of fixes and one more run is used. M51u settles as DEFERRED, not DONE; AC1 stays PASS and AC2-AC4 stay FAIL as recorded; nothing is re-graded. Its run (.harness/evidence/M51u/) is kept as the record of the reviews after the 2026-10-15 amendment. The fixes are M51v (correction milestone, code and offline tests only) and the second and final live run is M51w, which needs a fresh owner OK. This is the last allowed fix round under AC51: if M51w misses, the work goes back to the owner.
+
+## M51v — The check reviews carry worked examples of good checks, expect new checks to fail first, keep whole replies, and the lint record names what it fixed
+
+Status: TODO
+
+### Outcome
+
+Correction milestone for AC51's one allowed round of fixes (owner decision 2026-10-16, answer "1": fix and retry), after M51u's live run (DEFERRED; .harness/evidence/M51u/) got 2 of the 6 known-good sets right and named the run 5 fault for only 2 of the 5 bad proposals. The fixes come from M51u's escalation: (a) both review prompts carry worked examples, written from the good sets M51u's reviews wrongly rejected, shown as passes; (b) the step-definition review is told the red gate requires a *new* scenario to fail before the change is made, so an assertion that fails until then is expected; (c) the review reply length: neither the review call's output limit nor the job record's clip cuts a review reply short (bad/06's reply was cut off mid-string), and a reply stopped at the length limit is reported as cut off and re-asked; (d) M51u-AC3's evidence gap is a fix, not a run artefact: job 06's unused import was shown removed (unused_imports_removed), but the lint/typecheck record only says "safe fixes changed <file>" and never names job 04's lint error, so the record must name each finding the safe fixes resolved. Within amended FR78 and FR79 as written; requirements.md is unchanged. Code and offline tests only: nothing runs on the Mac; the second and final live run is M51w. Signals counted: none named (one subsystem, server/src/jobs; about 2-3 production files: jobs.ts, stepFileChecks.ts; about 4 worker tasks; no live proof); not split.
+
+Owns: none owned. Traces to: AC51, AC52.
+
+### Architecture
+
+C16 (jobs and projects, D-M36-1)
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M51v-AC1**: Through the server API with a scripted fake Ollama, the scenario review's request includes worked examples, each marked as a pass, of proposals that use steps not yet in the step library, written from the good proposals M51u's scenario review failed (jobs 01, 03 and 06 under `.harness/evidence/M51u/good/`); the request still carries the new-step sentence and FR78(A)'s fail grounds, as the requests the fake Ollama receives show.
+- [ ] **M51v-AC2**: Through the server API with a scripted fake Ollama, the step-definition review's request tells the reviewer that the red gate requires each *new* scenario to fail before the change is made, so a `Then` whose assertion fails until the change is made is expected and is not a reason to fail, and includes worked examples, each marked as a pass, written from the step definitions M51u's review failed (job 02: a call to `greet(guest, title)` the change will add; job 03: an assertion that fails until `greet` is changed); the request still carries the calls-to-new-code sentence and FR78(B)'s fail grounds.
+- [ ] **M51v-AC3**: Through the server API with a scripted fake Ollama, a scenario-review or step-definition-review reply of at least 4,000 characters is read in full and kept in full in the job record, and a review reply that stops at the length limit (`done_reason` "length") is recorded as cut off and re-asked as an invalid verdict rather than read as a verdict; review calls still run with temperature 0 and seed 78.
+- [ ] **M51v-AC4**: Through the server API, when a Python job's step file has a lint finding that the safe fixes resolve, the job record's lint/typecheck entry names each resolved finding (its rule and file), not only the files the fixes changed.
+- [ ] **M51v-AC5**: `cd server && bun test scripts/m51s-check-proof.test.ts && bun test && bun run typecheck` exits 0.
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planning note: Planned 2026-10-16 (owner decision "1", fix and retry). Size/shape: 5 criteria (run it); shape OK (AC1-AC4 through the server API with the scripted fake Ollama); complexity signals: none named; not split.
+- The worked examples are written from the proof's own known-good fixtures (the owner's chosen fix), so a pass in M51w shows the reviews accept these shapes, not that they generalise; AC52 (run 6) is the wider test.
+- Not directly addressed by this round's fixes, so M51w may still miss on them: M51u's bad/04 and bad/05 scenario-review reasons did not name their run 5 faults, and the step-definition review passed bad/05's step definitions on all four attempts. Fix (c) may help bad/06, whose reply was cut off.
+- Out of AC51's scope: Ollama returned 503 on the plan step after the checks (M51u good/01, 04, 05, 06); run 6 (AC52) would hit it.
+
+## M51w — The check reviews get all twelve of run 5's check sets right in the second and final live run on the Mac
+
+Status: TODO
+
+### Outcome
+
+Second and final live run of AC51's proof (owner decision 2026-10-16, answer "1"), after M51v is DONE. AC51 allows one more round of fixes and one more run after a miss; M51v is that round and this is that run. This is the last allowed fix round: if this run misses any of the twelve sets, set this milestone BLOCKED with the misses and the work goes back to the owner; no further correction milestone is inserted without a new owner decision. Reuses the accepted proof script (M51s-T1, e09930d, server/scripts/m51s-check-proof.ts) with `--out ../.harness/evidence/M51w` so the M51s and M51u runs are kept. Pass bar unchanged: all twelve sets (six of run 5's bad sets, six known-good) right in one run, and a bad set counts as caught only when the review's reason names its run 5 fault (job 05: the mislabelled *new* scenario). Nothing runs on the Mac without a fresh owner OK for the roughly 10 minutes of Mac time: M51u's 2026-10-15 OK covered its run only. The Mac's job-model file stays on `qwen3-coder-next:latest` (num_ctx 32768). Signals counted: at most IMPLEMENTATION_PLUS_LIVE_PROOF (no code change planned; any script change is test code only); seam checked: not split.
+
+Owns: none owned. Traces to: AC51.
+
+### Architecture
+
+C16 (jobs and projects, D-M36-1); C4 model control
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M51w-AC1**: Before anything runs on the Mac, the owner is asked afresh and agrees to the roughly 10 minutes of Mac time this run uses and to any Ken Code server restart it needs (answers recorded verbatim; M51u's OK does not carry over); `~/.phone-models/job-model.json` reads `{"model": "qwen3-coder-next:latest", "num_ctx": 32768}` before and after the run and is not changed.
+- [ ] **M51w-AC2**: Live with `qwen3-coder-next:latest` on M51v's code, through the accepted proof script, the scenario review fails run 5's proposals of jobs 01, 02, 04, 06 and 05, each with a reason that names its run 5 fault: 01 code in a step, 02 the title is never passed, 04 tests the test tooling, 06 steps out of order, 05 "Greet normally without loud argument" mislabelled *new*.
+- [ ] **M51w-AC3**: In the same run, the lint/typecheck step catches job 04's step-file lint error and job 06's unused import (fixed automatically or sent back, with the record naming what was caught), and the step-definition review fails run 5's step definitions whose `Then` does not assert the stated result, with a reason that names that fault.
+- [ ] **M51w-AC4**: In the same run, the known-good proposals and step definitions for all six requests pass both reviews and the red gate, so all twelve sets are right in one run; every verdict's reasons are saved under `.harness/evidence/M51w/`.
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planning note: Planned 2026-10-16 (owner decision "1", fix and retry). Size/shape: 4 criteria (run it); shape OK (AC2-AC4 live through the server's own review, lint/typecheck and red-gate paths via the proof script); complexity signal at most IMPLEMENTATION_PLUS_LIVE_PROOF, seam checked: not split.
+- Last allowed run under AC51: a miss sets BLOCKED and goes back to the owner; do not insert another correction milestone.
 - Whether a reason "names its run 5 fault" is judged from the saved reasons against the faults listed in AC51; the proof script's pass/fail table does not decide it on its own.
 
 ## M51 — Six prepared jobs run end to end on the Mac with the chosen job model
