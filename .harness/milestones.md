@@ -1269,7 +1269,7 @@ C16 (jobs and projects, D-M36-1)
 
 ## M51y — Both check reviews run on a separate review model swapped in for each review, and the job model is always loaded back
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1283,14 +1283,16 @@ C16 (jobs and projects, D-M36-1); C4 model control
 
 ### As-Built
 
+.harness/as-built/M51y.md - RECORDED - 13/13 files attributed; components C4, C16, NEW-ollama-test-double, NEW-review-proof-tooling (context C5, C6, C7); 10 edges; 3 claim mismatches (claimed 'C4 model control' but only server.ts wiring in C4 and no C5 file changed; fake-ollama test double and review proof tooling observed, not claimed)
+
 ### Acceptance Criteria
 
-- [ ] **M51y-AC1**: Through the server API with a scripted fake Ollama and a job-model config that names a job model and a review model, both FR78 reviews (scenario and step-definition) are sent to the review model with thinking off and the job's num_ctx, every other job call (questions, proposal, step definitions, planning, worker turns) is sent to the job model, and each review call's FR41 record in the job record names the review model as the model that answered.
-- [ ] **M51y-AC2**: Through the server API with a scripted fake Ollama, the review model is loaded before each review and the job model is loaded back with its num_ctx before the writer's next call; when the job leaves *running* (ready for sign-off, *stuck* or thrown away) while the review model is resident, the job model is loaded back first and is the model left loaded.
-- [ ] **M51y-AC3**: Through the server API, a job does not start when the configured review model is not installed in Ollama, or when the config names no review model, and the reason is shown in the job's record and API response; when the installed Ollama version differs from the pinned one, FR77's JSON-validity check runs for the review model as well as the job model, and a review model with fewer than 95 of 100 valid decisions refuses the job with the reason.
-- [ ] **M51y-AC4**: Through the server API with a scripted fake Ollama, when the review model fails to load mid-job, that review counts as a failed review call under FR78's re-ask rule, the job goes on from there, and the job model is never sent a review request.
-- [ ] **M51y-AC5**: Through the server API with a scripted fake Ollama whose model loads take measurable time, the swap time spent in the check phase is not counted toward FR71's job time budget, which starts at planning.
-- [ ] **M51y-AC6**: `cd server && bun test scripts/m51s-check-proof.test.ts && bun test && bun run typecheck` exits 0.
+- [x] **M51y-AC1**: Through the server API with a scripted fake Ollama and a job-model config that names a job model and a review model, both FR78 reviews (scenario and step-definition) are sent to the review model with thinking off and the job's num_ctx, every other job call (questions, proposal, step definitions, planning, worker turns) is sent to the job model, and each review call's FR41 record in the job record names the review model as the model that answered.
+- [x] **M51y-AC2**: Through the server API with a scripted fake Ollama, the review model is loaded before each review and the job model is loaded back with its num_ctx before the writer's next call; when the job leaves *running* (ready for sign-off, *stuck* or thrown away) while the review model is resident, the job model is loaded back first and is the model left loaded.
+- [x] **M51y-AC3**: Through the server API, a job does not start when the configured review model is not installed in Ollama, or when the config names no review model, and the reason is shown in the job's record and API response; when the installed Ollama version differs from the pinned one, FR77's JSON-validity check runs for the review model as well as the job model, and a review model with fewer than 95 of 100 valid decisions refuses the job with the reason.
+- [x] **M51y-AC4**: Through the server API with a scripted fake Ollama, when the review model fails to load mid-job, that review counts as a failed review call under FR78's re-ask rule, the job goes on from there, and the job model is never sent a review request.
+- [x] **M51y-AC5**: Through the server API with a scripted fake Ollama whose model loads take measurable time, the swap time spent in the check phase is not counted toward FR71's job time budget, which starts at planning.
+- [x] **M51y-AC6**: `cd server && bun test scripts/m51s-check-proof.test.ts && bun test && bun run typecheck` exits 0.
 
 ### Baseline
 
@@ -1307,6 +1309,8 @@ C16 (jobs and projects, D-M36-1); C4 model control
 - `cd server && bun test scripts/m51s-check-proof.test.ts && bun test && bun run typecheck` (M51y-AC6; reviewer to run once, alone - the full suite takes ~15 min). Last observed at T2 (bfa0170) by the verifier: 1202 pass 0 fail, exit 0 (`.harness/evidence/M51y-T2-verifier.log`); T3 added one test after that.
 
 ### Review
+
+- Cycle 1: PASS. Reviewer tier Top (opus; T2 Top-routed, DIFFICULT_CONCURRENCY), diff 6e026ed..70510ba, whole milestone, every criterion graded. Per criterion: AC1 PASS, AC2 PASS, AC3 PASS, AC4 PASS, AC5 PASS, AC6 PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 2 OPTIONAL (failed job-model reload mislabelled as a red-gate failure; AC5 test real-clock timing - both already under Follow-ups). Review log .harness/evidence/M51y-review.log (proof 10 pass; full suite 1203 pass/0 fail across 110 files; tsc clean).
 
 ### Review Cycles
 

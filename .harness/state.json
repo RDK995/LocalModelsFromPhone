@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M51y",
+  "current_milestone": "M51z",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -25414,11 +25414,14 @@
         "FR81"
       ],
       "traces": "AC53, AC51, AC52",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "6e026ed418886b65b0e48f9fe41a35169e3a515e on m51y-separate-review-model",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M51y.md",
+        "result": "RECORDED - 13/13 files attributed; components C4, C16, NEW-ollama-test-double, NEW-review-proof-tooling (context C5, C6, C7); 10 edges; 3 claim mismatches (claimed 'C4 model control' but only server.ts wiring in C4 and no C5 file changed; fake-ollama test double and review proof tooling observed, not claimed)"
+      },
       "criteria": [
         {
           "id": "M51y-AC1",
@@ -25463,8 +25466,10 @@
         {
           "id": "M51y-AC6",
           "text": "`cd server && bun test scripts/m51s-check-proof.test.ts && bun test && bun run typecheck` exits 0.",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "Reviewer ran once at 70510ba: exit 0, .harness/evidence/M51y-review.log"
+          ]
         }
       ],
       "tasks": [
@@ -25517,7 +25522,33 @@
           "status": "ACCEPTED"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "tier": "Top",
+          "model": "opus",
+          "reason_code": "DIFFICULT_CONCURRENCY",
+          "diff_range": "6e026ed418886b65b0e48f9fe41a35169e3a515e..70510ba",
+          "scope": "whole milestone (cycle 1); every criterion graded",
+          "artifact": null,
+          "review_log": ".harness/evidence/M51y-review.log",
+          "per_criterion": {
+            "M51y-AC1": "PASS",
+            "M51y-AC2": "PASS",
+            "M51y-AC3": "PASS",
+            "M51y-AC4": "PASS",
+            "M51y-AC5": "PASS",
+            "M51y-AC6": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 2
+          },
+          "note": "Reviewer at Top (opus) because T2 (Top, DIFFICULT_CONCURRENCY) is in the diff. Validation run once by the reviewer at 70510ba: proof 10 pass; full suite 1203 pass/0 fail across 110 files (926s); tsc clean. OPTIONAL: (1) a failed job-model reload after a step-definition review is recorded as 'The red gate could not run' rather than stuck, contrary to restoreJobModel's comment, untested (already under Follow-ups); (2) the AC5 test uses the real clock with a 1000 ms budget (already under Follow-ups)."
+        }
+      ],
       "findings": [],
       "validation": [
         "cd server && bun test scripts/m51s-check-proof.test.ts && bun test && bun run typecheck (M51y-AC6; reviewer to run once, alone - the full suite takes ~15 min). Last observed at T2 (bfa0170) by the verifier: 1202 pass 0 fail, exit 0 (.harness/evidence/M51y-T2-verifier.log); T3 added one test after that."
