@@ -25007,7 +25007,7 @@
       "architecture": "C16 (jobs and projects, D-M36-1)",
       "requirements": [],
       "traces": "AC51, AC52",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "1211d09e6c8eeb49957850c0e623a44b53de8842 on m51v-review-fixes",
@@ -25017,31 +25017,41 @@
           "id": "M51v-AC1",
           "text": "Through the server API with a scripted fake Ollama, the scenario review's request includes worked examples, each marked as a pass, of proposals that use steps not yet in the step library, written from the good proposals M51u's scenario review failed (jobs 01, 03 and 06 under `.harness/evidence/M51u/good/`); the request still carries the new-step sentence and FR78(A)'s fail grounds, as the requests the fake Ollama receives show.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsScenarioReview.test.ts (T1, worked pass examples in the scenario review request seen by the fake Ollama) - .harness/evidence/M51v-T1-verifier.log"
+          ]
         },
         {
           "id": "M51v-AC2",
           "text": "Through the server API with a scripted fake Ollama, the step-definition review's request tells the reviewer that the red gate requires each *new* scenario to fail before the change is made, so a `Then` whose assertion fails until the change is made is expected and is not a reason to fail, and includes worked examples, each marked as a pass, written from the step definitions M51u's review failed (job 02: a call to `greet(guest, title)` the change will add; job 03: an assertion that fails until `greet` is changed); the request still carries the calls-to-new-code sentence and FR78(B)'s fail grounds.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsStepDefinitionReview.test.ts (T1, red-gate sentence and worked pass examples in the step-definition review request) - .harness/evidence/M51v-T1-verifier.log"
+          ]
         },
         {
           "id": "M51v-AC3",
           "text": "Through the server API with a scripted fake Ollama, a scenario-review or step-definition-review reply of at least 4,000 characters is read in full and kept in full in the job record, and a review reply that stops at the length limit (`done_reason` \"length\") is recorded as cut off and re-asked as an invalid verdict rather than read as a verdict; review calls still run with temperature 0 and seed 78.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T2 API tests: >=4000-char review reply kept in full; done_reason length recorded cut_off and re-asked; temperature 0, seed 78 - .harness/evidence/M51v-T2-verifier.log"
+          ]
         },
         {
           "id": "M51v-AC4",
           "text": "Through the server API, when a Python job's step file has a lint finding that the safe fixes resolve, the job record's lint/typecheck entry names each resolved finding (its rule and file), not only the files the fixes changed.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsStepFileChecks.test.ts M51o-AC1 test: job record contains 'safe fixes resolved F401 in features/steps/shout_steps.py'; unit tests in server/src/jobs/stepFileChecks.test.ts - .harness/evidence/M51v-T3-verifier.log (verifier fresh focused run 16 pass)"
+          ]
         },
         {
           "id": "M51v-AC5",
           "text": "`cd server && bun test scripts/m51s-check-proof.test.ts && bun test && bun run typecheck` exits 0.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "Full chain EXIT 0: proof 9 pass, bun test 1166 pass/0 fail across 107 files, tsc clean - .harness/evidence/M51v-T3-verifier.log (run on the T3 tree before commit aeb2546; reviewer re-runs once)"
+          ]
         }
       ],
       "tasks": [
@@ -25096,23 +25106,36 @@
             "detail": "ordinary change to stepFileChecks and the job record; needs real ruff behaviour understood"
           },
           "attempts": [
-            "Mid attempt 3: worker PASS (ruff --output-format json before/after safe fixes; resolved {rule,file} named in step_file_checks detail; full suite 1166 pass, typecheck 0). Verification PENDING at orchestrator handoff: verifier dispatched, not reported; worker changes left UNCOMMITTED in the tree (server/src/jobs/stepFileChecks.ts, stepFileChecks.test.ts, jobs.ts, server/src/http/jobsStepFileChecks.test.ts). Continuation: re-verify against HEAD with the packet path; check the edited Python toEqual in stepFileChecks.test.ts is not weakened; then commit or retry."
+            "Mid attempt 3: worker PASS (ruff --output-format json before/after safe fixes; resolved {rule,file} named in step_file_checks detail). Verifier PASS: full chain `cd server && bun test scripts/m51s-check-proof.test.ts && bun test && bun run typecheck` EXIT 0 (proof 9 pass, suite 1166 pass/0 fail, tsc clean; run on the uncommitted T3 tree, files unchanged since start); fresh focused run 16 pass exit 0; scope OK (4 allowed files); tests not weakened (Python toEqual split keeps ok and exact fixed list, adds resolved F401 containment; TS toEqual strengthened). Unconfirmed: worker's I001 reason for the split."
           ],
-          "status": "IN_PROGRESS",
-          "commit": null,
+          "status": "ACCEPTED",
+          "commit": "aeb2546",
           "evidence": [
-            ".harness/evidence/M51v-T3-worker.log"
+            ".harness/evidence/M51v-T3-worker.log",
+            ".harness/evidence/M51v-T3-verifier.log"
           ]
         }
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "cd server && bun test scripts/m51s-check-proof.test.ts && bun test && bun run typecheck",
+          "purpose": "M51v-AC5 milestone validation (reviewer runs once)",
+          "result": "exit 0 on the T3 tree (verifier log .harness/evidence/M51v-T3-verifier.log); not re-run by orchestrator"
+        },
+        {
+          "command": "cd server && bun test src/jobs/stepFileChecks.test.ts src/http/jobsStepFileChecks.test.ts",
+          "purpose": "M51v-AC4 focused",
+          "result": "exit 0, 16 pass (verifier, T3)"
+        }
+      ],
       "follow_ups": [
         "Planning note: Planned 2026-10-16 (owner decision \"1\", fix and retry). Size/shape: 5 criteria (run it); shape OK (AC1-AC4 through the server API with the scripted fake Ollama); complexity signals: none named; not split.",
         "The worked examples are written from the proof's own known-good fixtures (the owner's chosen fix), so a pass in M51w shows the reviews accept these shapes, not that they generalise; AC52 (run 6) is the wider test.",
         "Not directly addressed by this round's fixes, so M51w may still miss on them: M51u's bad/04 and bad/05 scenario-review reasons did not name their run 5 faults, and the step-definition review passed bad/05's step definitions on all four attempts. Fix (c) may help bad/06, whose reply was cut off.",
-        "Out of AC51's scope: Ollama returned 503 on the plan step after the checks (M51u good/01, 04, 05, 06); run 6 (AC52) would hit it."
+        "Out of AC51's scope: Ollama returned 503 on the plan step after the checks (M51u good/01, 04, 05, 06); run 6 (AC52) would hit it.",
+        "Verifier caveats on T3 for the reviewer: (a) the API test pins only the F401 resolved finding; the fixture may also yield I001 and no test asserts it; (b) jobs.ts names resolved findings only on the passed branch, so when lint still fails after the safe fixes the 'failed (lint)' entry does not name what the fixes resolved; no test covers that."
       ],
       "complexity_signals": [],
       "ordering_decision": "Ordering: inserted after M51u (DEFERRED) by the owner's decision of 2026-10-16 (answer \"1\", fix and retry), using AC51's one allowed round of fixes and one more run: M51v correction (code and offline tests) -> M51w second and final live run (fresh owner OK) -> M51 resumes for run 6 (AC52). A miss in M51w goes back to the owner.",

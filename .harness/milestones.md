@@ -1250,7 +1250,7 @@ Use the allowed fix round: insert a correction milestone (e.g. M51v) before a se
 
 ## M51v — The check reviews carry worked examples of good checks, expect new checks to fail first, keep whole replies, and the lint record names what it fixed
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -1280,9 +1280,17 @@ C16 (jobs and projects, D-M36-1)
 
 - M51v-T1 — worked pass examples in both review prompts; step-definition review told new scenarios must fail first   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS. Verifier PASS: Tests command exit 0, 25 pass, scope OK, tests not weakened (.harness/evidence/M51v-T1-verifier.log). Commit 8710980.
 - M51v-T2 — review replies read and kept in full (REVIEW_NUM_PREDICT 8192, review replies unclipped); done_reason length recorded cut_off and re-asked   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS. Verifier PASS: Tests command exit 0, 284 pass, scope OK, tests not weakened (.harness/evidence/M51v-T2-verifier.log). Commit fda79f8.
-- M51v-T3 — lint record names each resolved finding; full suite   Mid (ORDINARY_IMPLEMENTATION), attempt 3: worker PASS (.harness/evidence/M51v-T3-worker.log). NOT YET VERIFIED at handoff; worker changes uncommitted in the tree (stepFileChecks.ts, stepFileChecks.test.ts, jobs.ts, src/http/jobsStepFileChecks.test.ts). Remaining: verify T3, commit, record validation, set REVIEW.
+- M51v-T3 — lint record names each resolved finding; full suite   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS. Verifier PASS: full chain EXIT 0 (proof 9 pass, bun test 1166 pass/0 fail, tsc clean) on the T3 tree; fresh focused run 16 pass; scope OK; tests not weakened (Python toEqual split keeps ok and the exact fixed list, adds resolved F401; worker's I001 reason unconfirmed) (.harness/evidence/M51v-T3-verifier.log). Commit aeb2546.
+- M51v-AC1: server/src/http/jobsScenarioReview.test.ts, worked pass examples in the scenario review request (T1, .harness/evidence/M51v-T1-verifier.log).
+- M51v-AC2: server/src/http/jobsStepDefinitionReview.test.ts, red-gate sentence and worked pass examples in the step-definition review request (T1, .harness/evidence/M51v-T1-verifier.log).
+- M51v-AC3: T2 API tests, long review reply kept in full; done_reason length recorded cut_off and re-asked; temperature 0, seed 78 (.harness/evidence/M51v-T2-verifier.log).
+- M51v-AC4: server/src/http/jobsStepFileChecks.test.ts M51o-AC1 test, job record contains "safe fixes resolved F401 in features/steps/shout_steps.py" (T3, .harness/evidence/M51v-T3-verifier.log).
+- M51v-AC5: full chain EXIT 0, 1166 pass/0 fail, tsc clean (.harness/evidence/M51v-T3-verifier.log).
 
 ### Validation
+
+- `cd server && bun test scripts/m51s-check-proof.test.ts && bun test && bun run typecheck` (M51v-AC5; reviewer runs once): exit 0 on the T3 tree, .harness/evidence/M51v-T3-verifier.log.
+- `cd server && bun test src/jobs/stepFileChecks.test.ts src/http/jobsStepFileChecks.test.ts` (M51v-AC4 focused): exit 0, 16 pass (verifier, T3).
 
 ### Review
 
@@ -1296,6 +1304,7 @@ C16 (jobs and projects, D-M36-1)
 - The worked examples are written from the proof's own known-good fixtures (the owner's chosen fix), so a pass in M51w shows the reviews accept these shapes, not that they generalise; AC52 (run 6) is the wider test.
 - Not directly addressed by this round's fixes, so M51w may still miss on them: M51u's bad/04 and bad/05 scenario-review reasons did not name their run 5 faults, and the step-definition review passed bad/05's step definitions on all four attempts. Fix (c) may help bad/06, whose reply was cut off.
 - Out of AC51's scope: Ollama returned 503 on the plan step after the checks (M51u good/01, 04, 05, 06); run 6 (AC52) would hit it.
+- Verifier caveats on T3 for the reviewer: (a) the API test pins only the F401 resolved finding; the fixture may also yield I001 and no test asserts it; (b) jobs.ts names resolved findings only on the passed branch, so when lint still fails after the safe fixes the 'failed (lint)' entry does not name what the fixes resolved; no test covers that.
 
 ## M51w — The check reviews get all twelve of run 5's check sets right in the second and final live run on the Mac
 
