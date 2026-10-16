@@ -25180,10 +25180,10 @@
       "architecture": "C16 (jobs and projects, D-M36-1); C4 model control",
       "requirements": [],
       "traces": "AC51",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "bc12c568e4c4b733fab6a7c731b23eb76c42fc39 on m51w-final-live-check-run",
       "as_built": null,
       "criteria": [
         {
@@ -25211,7 +25211,23 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M51w-T1",
+          "title": "the one live run of the check proof on M51v's code",
+          "packet": ".harness/tasks/M51w-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "operate an accepted script live (about 10 minutes); no code change; judged afterwards from saved evidence"
+          },
+          "attempts": [],
+          "status": "PENDING",
+          "commit": null,
+          "evidence": []
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
