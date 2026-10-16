@@ -1276,7 +1276,7 @@ Owner to choose: (a) change AC51/FR78 so the two model reviews advise rather tha
 
 ## M51x — The step-definition review is shown the project's existing step files, marked as not under review
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1290,12 +1290,14 @@ C16 (jobs and projects, D-M36-1)
 
 ### As-Built
 
+.harness/as-built/M51x.md - RECORDED - 6/6 files attributed; component C16 (context C4, C6, C7, external git CLI); 6 edges; no claim mismatches
+
 ### Acceptance Criteria
 
-- [ ] **M51x-AC1**: Through the server API with a scripted fake Ollama, for a TypeScript and a Python project that already have step-definition files, the step-definition review's request contains each of the project's step-definition files with its content as it was before the job, marked as already in the project and not under review, apart from the new step definitions under review; a step-definition file the job changes appears there only in its pre-job form, and a file the job adds appears only among the files under review.
-- [ ] **M51x-AC2**: Through the server API with a scripted fake Ollama, the step-definition review's instructions say the existing files are the step library's code and are not under review, and that a new step definition that defines again a step the existing files already define is a reason to fail; FR78(B)'s other fail grounds, M51v's worked pass examples and red-gate sentence, and temperature 0 with seed 78 are still in the request.
-- [ ] **M51x-AC3**: Through the server API with a scripted fake Ollama, a job on a project with no existing step-definition files still gets its step-definition review, and the request says there are none.
-- [ ] **M51x-AC4**: `cd server && bun test scripts/m51s-check-proof.test.ts && bun test && bun run typecheck` exits 0.
+- [x] **M51x-AC1**: Through the server API with a scripted fake Ollama, for a TypeScript and a Python project that already have step-definition files, the step-definition review's request contains each of the project's step-definition files with its content as it was before the job, marked as already in the project and not under review, apart from the new step definitions under review; a step-definition file the job changes appears there only in its pre-job form, and a file the job adds appears only among the files under review.
+- [x] **M51x-AC2**: Through the server API with a scripted fake Ollama, the step-definition review's instructions say the existing files are the step library's code and are not under review, and that a new step definition that defines again a step the existing files already define is a reason to fail; FR78(B)'s other fail grounds, M51v's worked pass examples and red-gate sentence, and temperature 0 with seed 78 are still in the request.
+- [x] **M51x-AC3**: Through the server API with a scripted fake Ollama, a job on a project with no existing step-definition files still gets its step-definition review, and the request says there are none.
+- [x] **M51x-AC4**: `cd server && bun test scripts/m51s-check-proof.test.ts && bun test && bun run typecheck` exits 0.
 
 ### Baseline
 
@@ -1314,6 +1316,8 @@ C16 (jobs and projects, D-M36-1)
 - `cd server && bun test scripts/m51s-check-proof.test.ts && bun test && bun run typecheck` (M51x-AC4) — reviewer to run once.
 
 ### Review
+
+- Cycle 1: PASS. Reviewer tier Top (opus; T1 accepted from Top attempt 4, escalated from Mid), diff 99d8607..f794347, whole milestone, every criterion graded. Per criterion: AC1 PASS, AC2 PASS, AC3 PASS, AC4 PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Review log .harness/evidence/M51x-review.log (proof 10 pass; full suite 1187 pass/0 fail across 109 files; tsc clean).
 
 ### Review Cycles
 

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M51x",
+  "current_milestone": "M51y",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -25300,16 +25300,19 @@
         "FR83"
       ],
       "traces": "AC53, AC51, AC52",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "99d860771e51a6000c2f311d7a3e8bdd097261ec on m51x-existing-step-files-in-review",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M51x.md",
+        "result": "RECORDED - 6/6 files attributed; component C16 (context C4, C6, C7, external git CLI); 6 edges; no claim mismatches"
+      },
       "criteria": [
         {
           "id": "M51x-AC1",
           "text": "Through the server API with a scripted fake Ollama, for a TypeScript and a Python project that already have step-definition files, the step-definition review's request contains each of the project's step-definition files with its content as it was before the job, marked as already in the project and not under review, apart from the new step definitions under review; a step-definition file the job changes appears there only in its pre-job form, and a file the job adds appears only among the files under review.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/jobsStepDefinitionReview.test.ts:326 (TypeScript, API) and server/src/http/jobsStepDefinitionReviewPython.test.ts:154 (Python, API): existing-files section marked already in the project / not under review, added file only under review; changed-file clause by unit test server/src/jobs/stepReview.test.ts:67 (readPreJobStepFiles reads base-commit content), the alternative the packet allowed - no API test of a changed file; verifier PASS, .harness/evidence/M51x-T1-verifier.log"
           ]
@@ -25317,7 +25320,7 @@
         {
           "id": "M51x-AC2",
           "text": "Through the server API with a scripted fake Ollama, the step-definition review's instructions say the existing files are the step library's code and are not under review, and that a new step definition that defines again a step the existing files already define is a reason to fail; FR78(B)'s other fail grounds, M51v's worked pass examples and red-gate sentence, and temperature 0 with seed 78 are still in the request.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/jobsStepDefinitionReview.test.ts:349 and jobsStepDefinitionReviewPython.test.ts:172: step library's code / not under review wording, fail ground (4) redefining an existing step, grounds (1)-(3), red-gate sentence, two worked pass examples, temperature 0 seed 78; verifier PASS, .harness/evidence/M51x-T1-verifier.log"
           ]
@@ -25325,7 +25328,7 @@
         {
           "id": "M51x-AC3",
           "text": "Through the server API with a scripted fake Ollama, a job on a project with no existing step-definition files still gets its step-definition review, and the request says there are none.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/jobsStepDefinitionReview.test.ts:367 and jobsStepDefinitionReviewPython.test.ts:180: 'The project has no existing step-definition files.' and the review ran; unit server/src/jobs/stepReview.test.ts:88; verifier PASS, .harness/evidence/M51x-T1-verifier.log"
           ]
@@ -25333,7 +25336,7 @@
         {
           "id": "M51x-AC4",
           "text": "`cd server && bun test scripts/m51s-check-proof.test.ts && bun test && bun run typecheck` exits 0.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "Not yet run in full by an independent check: focused part (scripts/m51s-check-proof.test.ts) and typecheck pass in .harness/evidence/M51x-T1-verifier.log; full bun test is for the reviewer to run"
           ]
@@ -25357,7 +25360,31 @@
           "status": "ACCEPTED"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "tier": "Top",
+          "model": "opus",
+          "reason_code": "ORDINARY_IMPLEMENTATION",
+          "diff_range": "99d860771e51a6000c2f311d7a3e8bdd097261ec..f794347",
+          "scope": "whole milestone (cycle 1); every criterion graded",
+          "artifact": null,
+          "review_log": ".harness/evidence/M51x-review.log",
+          "per_criterion": {
+            "M51x-AC1": "PASS",
+            "M51x-AC2": "PASS",
+            "M51x-AC3": "PASS",
+            "M51x-AC4": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 0
+          },
+          "note": "Reviewer at Top (opus) because T1's accepted code came from Top attempt 4 (escalated from Mid). Validation run once by the reviewer: proof test 10 pass; full suite 1187 pass/0 fail across 109 files; tsc clean."
+        }
+      ],
       "findings": [],
       "validation": [
         "cd server && bun test scripts/m51s-check-proof.test.ts && bun test && bun run typecheck (M51x-AC4; reviewer to run once)"
