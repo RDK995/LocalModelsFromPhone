@@ -25059,7 +25059,7 @@
             "Mid attempt 3: PASS (worker: red 14 pass/2 fail, green 25 pass, typecheck 0); verifier PASS: Tests command exit 0, 25 pass, scope OK, tests not weakened (additions only), AC1/AC2 asserted on the fake Ollama's review requests"
           ],
           "status": "ACCEPTED",
-          "commit": null,
+          "commit": "8710980507377488451d7c38a2f8d5b823b9a119",
           "evidence": [
             ".harness/evidence/M51v-T1-worker.log",
             ".harness/evidence/M51v-T1-verifier.log"
@@ -25075,10 +25075,15 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "ordinary change to review call options, record clipping and verdict handling with API tests"
           },
-          "attempts": [],
-          "status": "PENDING",
+          "attempts": [
+            "Mid attempt 3: PASS (worker: REVIEW_NUM_PREDICT 8192, review replies unclipped, done_reason length -> invalid cut_off and re-asked; 284 pass, typecheck 0); verifier PASS: Tests command exit 0, 284 pass, scope OK, tests not weakened (edited option assertion still exact equality, now pins num_predict), T1 prompt text untouched, other steps keep 4000-char clip"
+          ],
+          "status": "ACCEPTED",
           "commit": null,
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M51v-T2-worker.log",
+            ".harness/evidence/M51v-T2-verifier.log"
+          ]
         },
         {
           "id": "M51v-T3",

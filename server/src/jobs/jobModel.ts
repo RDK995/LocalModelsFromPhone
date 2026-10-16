@@ -74,6 +74,9 @@ export interface JobCallLog {
 /** M51g: the longest reply text kept on a `model_calls[]` entry; longer replies are cut and marked. */
 export const MODEL_REPLY_CLIP_CHARS = 4000;
 
+/** M51v: the two review steps keep their whole reply in the job record (a review reply is bounded by REVIEW_NUM_PREDICT). */
+export const REVIEW_REPLY_CLIP_CHARS = Number.POSITIVE_INFINITY;
+
 /** Filled as a model reply arrives, so the text survives a call that throws part-way. */
 export interface ReplySink {
   content: string;
@@ -101,11 +104,12 @@ export interface Fr41Numbers {
 export function replyRecord(
   content: string,
   thinkingChars: number,
+  clipChars: number = MODEL_REPLY_CLIP_CHARS,
 ): { reply: string; reply_chars: number; reply_clipped: boolean; thinking_chars: number } {
-  const clipped = content.length > MODEL_REPLY_CLIP_CHARS;
+  const clipped = content.length > clipChars;
   return {
     reply: clipped
-      ? `${content.slice(0, MODEL_REPLY_CLIP_CHARS)}\n…[clipped: ${content.length - MODEL_REPLY_CLIP_CHARS} more characters]`
+      ? `${content.slice(0, clipChars)}\n…[clipped: ${content.length - clipChars} more characters]`
       : content,
     reply_chars: content.length,
     reply_clipped: clipped,

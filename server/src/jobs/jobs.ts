@@ -8,7 +8,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "fs";
 import { dirname, join } from "path";
 import type { OllamaChatClient } from "../generations/manager";
 import type { OllamaChatRequest, OllamaChatResponse } from "../ollama/client";
-import { JOB_MODEL, JOB_NUM_CTX, JOB_NUM_PREDICT, MAX_JOB_MS, MAX_TASK_ATTEMPTS, MAX_TASK_TURNS, MAX_TASK_WALL_MS, logJobCall, replyRecord, type JobCallLog, type ReplySink } from "./jobModel";
+import { JOB_MODEL, JOB_NUM_CTX, JOB_NUM_PREDICT, MAX_JOB_MS, MAX_TASK_ATTEMPTS, MAX_TASK_TURNS, MAX_TASK_WALL_MS, logJobCall, replyRecord, REVIEW_REPLY_CLIP_CHARS, type JobCallLog, type ReplySink } from "./jobModel";
 import { QUESTIONS_SCHEMA, validateQuestions, type Question } from "./jobQuestions";
 import { OllamaVersionGate, type StartVerdict } from "./jsonValidity";
 import { DEFAULT_WORKTREES_DIR, JobStore, type Job, type JobAnswer, type JobProposal, type PackageRequest, type TaskQuestion } from "./jobStore";
@@ -44,6 +44,14 @@ export const MAX_REVIEW_REWRITES = 3;
 export const MAX_REVIEW_CALLS = 3;
 /** FR78 (amended 2026-10-15): both reviews run with temperature 0 and a fixed seed, so the same inputs get the same verdict. */
 export const REVIEW_SAMPLING = { temperature: 0, seed: 78 } as const;
+/** M51v: the output limit, in tokens, of a scenario or step-definition review call; room for a reply far over 4,000 characters. */
+export const REVIEW_NUM_PREDICT = 8192;
+
+/** M51v: a message when a review reply stopped at its output limit (so it is never read as a verdict), else undefined. */
+function reviewCutOff(sink: ReplySink): string | undefined {
+  if (sink.doneReason !== "length" && sink.evalCount !== REVIEW_NUM_PREDICT) return undefined;
+  return `The reviewer's reply was cut off at the length limit (${REVIEW_NUM_PREDICT} tokens) before it was finished.`;
+}
 /** 4 attempts in total, shared by lint/typecheck (FR79), the step-definition review (FR78, later) and the red gate (FR67 as amended 2026-10-13). */
 export const MAX_STEP_DEFINITION_ATTEMPTS = 4;
 
@@ -2061,10 +2069,13 @@ export class JobService {
       const startedAt = Date.now();
       let outcome: "ok" | "invalid" | "error" = "error";
       let detail: string | undefined;
+      let cutOff = false;
       const sink: ReplySink = { content: "", thinkingChars: 0 };
       try {
         const content = await this.chatLogged(this.scenarioReviewRequest(job, language, library, proposalText), "scenario_review", attempt, undefined, sink);
-        const checked = checkVerdict(content);
+        const cutOffAt = reviewCutOff(sink);
+        const checked = cutOffAt === undefined ? checkVerdict(content) : { ok: false as const, reason: cutOffAt };
+        if (cutOffAt !== undefined) cutOff = true;
         if (checked.ok) verdict = checked.value;
         else detail = checked.reason;
         outcome = checked.ok ? "ok" : "invalid";
@@ -2078,8 +2089,9 @@ export class JobService {
         model: this.jobModelName,
         duration_ms: Date.now() - startedAt,
         outcome,
-        ...replyRecord(sink.content, sink.thinkingChars),
+        ...replyRecord(sink.content, sink.thinkingChars, REVIEW_REPLY_CLIP_CHARS),
         ...(detail === undefined ? {} : { detail }),
+        ...(cutOff ? { cut_off: true } : {}),
       });
       job.updated_at = at;
       this.save(job);
@@ -2119,10 +2131,13 @@ export class JobService {
       const startedAt = Date.now();
       let outcome: "ok" | "invalid" | "error" = "error";
       let detail: string | undefined;
+      let cutOff = false;
       const sink: ReplySink = { content: "", thinkingChars: 0 };
       try {
         const content = await this.chatLogged(this.stepDefinitionReviewRequest(job, language, worktree, featurePath, written), "step_definition_review", attempt, this.signalFor(id), sink);
-        const checked = parseVerdict(content, "step");
+        const cutOffAt = reviewCutOff(sink);
+        const checked = cutOffAt === undefined ? parseVerdict(content, "step") : { ok: false as const, reason: cutOffAt };
+        if (cutOffAt !== undefined) cutOff = true;
         if (checked.ok) verdict = checked.value as { passed: boolean; reasons: Array<{ step: string; reason: string }> };
         else detail = checked.reason;
         outcome = checked.ok ? "ok" : "invalid";
@@ -2136,9 +2151,10 @@ export class JobService {
         model: this.jobModelName,
         duration_ms: Date.now() - startedAt,
         outcome,
-        ...replyRecord(sink.content, sink.thinkingChars),
+        ...replyRecord(sink.content, sink.thinkingChars, REVIEW_REPLY_CLIP_CHARS),
         ...(sink.fr41 ?? {}),
         ...(detail === undefined ? {} : { detail }),
+        ...(cutOff ? { cut_off: true } : {}),
       });
       job.updated_at = at;
       this.save(job);
@@ -2190,7 +2206,7 @@ export class JobService {
         { role: "user", content: parts.join("\n\n") },
       ],
       format: STEP_DEFINITION_REVIEW_SCHEMA,
-      options: { num_ctx: this.jobNumCtx, ...REVIEW_SAMPLING },
+      options: { num_ctx: this.jobNumCtx, num_predict: REVIEW_NUM_PREDICT, ...REVIEW_SAMPLING },
       think: false,
     };
   }
@@ -2234,7 +2250,7 @@ export class JobService {
         { role: "user", content: parts.join("\n\n") },
       ],
       format: SCENARIO_REVIEW_SCHEMA,
-      options: { num_ctx: this.jobNumCtx, ...REVIEW_SAMPLING },
+      options: { num_ctx: this.jobNumCtx, num_predict: REVIEW_NUM_PREDICT, ...REVIEW_SAMPLING },
       think: false,
     };
   }

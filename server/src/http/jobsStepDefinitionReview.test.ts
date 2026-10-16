@@ -4,7 +4,7 @@ import { tmpdir } from "os";
 import { join } from "path";
 import { createServer, setValidToken, type OllamaStateClient } from "./server";
 import { createProject } from "../jobs/createProject";
-import { REVIEW_SAMPLING } from "../jobs/jobs";
+import { REVIEW_NUM_PREDICT, REVIEW_SAMPLING } from "../jobs/jobs";
 
 /** M51q / FR78 (B): the new step definitions are reviewed by a fresh-context job-model call after lint/typecheck and before the red gate. */
 
@@ -13,6 +13,8 @@ afterAll(() => rmSync(base, { recursive: true, force: true }), 60000);
 
 const replies: string[] = [];
 const requests: any[] = [];
+/** Replies in this set end with done_reason "length", as Ollama reports a reply that hit its output limit. */
+const cutOffReplies = new Set<string>();
 const fakeOllama = {
   chat: (request: any) => {
     requests.push(JSON.parse(JSON.stringify(request)));
@@ -21,6 +23,7 @@ const fakeOllama = {
       yield {
         message: { role: "assistant", content },
         done: true,
+        done_reason: cutOffReplies.has(content) ? "length" : "stop",
         load_duration: 11,
         prompt_eval_count: 22,
         prompt_eval_duration: 33,
@@ -91,6 +94,8 @@ const good = reply(
 const typeError = reply("features/steps/shout.steps.ts", `${HEAD}const n: number = "a";\nassert.ok(n);\nThen("the greeting shouts {string}", () => {\n  assert.ok(true);\n});\n`);
 
 const pass = JSON.stringify({ verdict: "pass", reasons: [] });
+/** A complete, valid pass written out differently, so a test can mark just this reply as stopped at the length limit. */
+const cutPass = JSON.stringify({ verdict: "pass", reasons: [] }, null, 1);
 const failing = (reason: string) => JSON.stringify({ verdict: "fail", reasons: [{ step: "the greeting shouts", reason }] });
 
 const isReview = (r: any) => r.format?.properties?.verdict !== undefined;
@@ -163,6 +168,7 @@ describe("M51q step-definition review", () => {
     expect(system).toContain("(3) the code depends on something");
     // M51t-AC3: the review is sampled like the scenario review; every other job call carries no temperature or seed
     expect(review.options).toMatchObject(REVIEW_SAMPLING);
+    expect(review.options.num_predict).toBe(REVIEW_NUM_PREDICT);
     expect(review.options.temperature).toBe(0);
     expect(review.options.seed).toBe(78);
     for (const r of requests.slice(from).filter((r) => !isReview(r))) {
@@ -276,5 +282,43 @@ describe("M51q step-definition review", () => {
     expect(eventsOf(job, "step_definition_review")).toEqual(["attempt 1: review: no valid verdict", "attempt 2: review: passed"]);
     expect(job.model_calls.filter((c: any) => c.step === "step_definition_review").map((c: any) => c.outcome)).toEqual(["invalid", "invalid", "invalid", "ok"]);
     expect(eventsOf(job, "red_gate")).toEqual(["attempt 2: passed"]);
+  }, 240000);
+
+  it("M51v-AC3: a review reply of well over 4,000 characters is read in full and kept in full in the job record", async () => {
+    const long = JSON.stringify({ verdict: "fail", reasons: [{ step: "the greeting shouts", reason: `${"The assertion never reads the greeting. ".repeat(250)}END-OF-LONG-REASON` }] });
+    expect(long.length).toBeGreaterThan(8000);
+    const { id, from } = await approved([good, long, good, pass]);
+    const job = await waitForFrozen(id);
+    const calls = job.model_calls.filter((c: any) => c.step === "step_definition_review");
+    expect(calls.map((c: any) => c.outcome)).toEqual(["ok", "ok"]);
+    expect(calls[0].reply).toBe(long);
+    expect(calls[0].reply_chars).toBe(long.length);
+    expect(calls[0].reply_clipped).toBe(false);
+    const writers = requests.slice(from).filter(isWriter);
+    expect(textOf(writers[1])).toContain("END-OF-LONG-REASON");
+  }, 240000);
+
+  it("M51v-AC3: a review reply that stops at the length limit is recorded as cut off and re-asked, even when the cut text parses as a verdict", async () => {
+    cutOffReplies.add(cutPass);
+    try {
+      const { id, from } = await approved([good, cutPass, pass]);
+      const job = await waitForFrozen(id);
+      const calls = job.model_calls.filter((c: any) => c.step === "step_definition_review");
+      expect(calls.map((c: any) => c.outcome)).toEqual(["invalid", "ok"]);
+      expect(calls[0].cut_off).toBe(true);
+      expect(calls[0].detail).toContain("cut off at the length limit");
+      expect(calls[1].cut_off).toBeUndefined();
+      const reviews = requests.slice(from).filter(isReview);
+      expect(reviews).toHaveLength(2);
+      expect(textOf(reviews[1])).toBe(textOf(reviews[0]));
+      for (const r of reviews) {
+        expect(r.options.temperature).toBe(0);
+        expect(r.options.seed).toBe(78);
+        expect(r.options.num_predict).toBe(REVIEW_NUM_PREDICT);
+      }
+      expect(eventsOf(job, "red_gate")).toEqual(["attempt 1: passed"]);
+    } finally {
+      cutOffReplies.clear();
+    }
   }, 240000);
 });

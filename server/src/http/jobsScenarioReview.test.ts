@@ -5,7 +5,7 @@ import { join } from "path";
 import { createServer, setValidToken, type OllamaStateClient } from "./server";
 import { createProject } from "../jobs/createProject";
 import { addToStepLibrary } from "../jobs/stepLibrary";
-import { REVIEW_SAMPLING } from "../jobs/jobs";
+import { REVIEW_NUM_PREDICT, REVIEW_SAMPLING } from "../jobs/jobs";
 
 /** M51p / FR78 (A): every scenario proposal is reviewed by a fresh-context job-model call before the owner sees it. */
 
@@ -18,12 +18,14 @@ dirs.push(base);
 
 const replies: string[] = [];
 const requests: any[] = [];
+/** Replies in this set end with done_reason "length", as Ollama reports a reply that hit its output limit. */
+const cutOffReplies = new Set<string>();
 const fakeOllama = {
   chat: (request: any) => {
     requests.push(JSON.parse(JSON.stringify(request)));
     const content = replies.shift() ?? "{}";
     return (async function* () {
-      yield { message: { role: "assistant", content }, done: true };
+      yield { message: { role: "assistant", content }, done: true, ...(cutOffReplies.has(content) ? { done_reason: "length" } : { done_reason: "stop" }) };
     })();
   },
 } as unknown as OllamaStateClient;
@@ -76,6 +78,8 @@ const proposal = (feature: string, label: "new" | "keeps_working" = "new") =>
     ],
   });
 const pass = JSON.stringify({ verdict: "pass", reasons: [] });
+/** A complete, valid pass written out differently, so a test can mark just this reply as stopped at the length limit. */
+const cutPass = JSON.stringify({ verdict: "pass", reasons: [] }, null, 1);
 const failing = (reason: string, scenario = "Greet Ann") => JSON.stringify({ verdict: "fail", reasons: [{ scenario, reason }] });
 
 const isReview = (r: any) => r.format?.properties?.verdict !== undefined;
@@ -166,7 +170,7 @@ describe("M51p scenario review", () => {
     // M51t-AC3: the review is sampled with temperature 0 and a fixed seed; the other job calls carry neither
     expect(reviews[0].options.temperature).toBe(0);
     expect(reviews[0].options.seed).toBe(78);
-    expect(reviews[0].options).toEqual({ num_ctx: 32768, ...REVIEW_SAMPLING });
+    expect(reviews[0].options).toEqual({ num_ctx: 32768, num_predict: REVIEW_NUM_PREDICT, ...REVIEW_SAMPLING });
     for (const r of requests.filter((x) => !isReview(x))) {
       expect(r.options.temperature).toBeUndefined();
       expect(r.options.seed).toBeUndefined();
@@ -326,5 +330,57 @@ describe("M51p scenario review", () => {
     expect(shown.proposals).toHaveLength(1);
     expect(shown.proposals[0].feature).toContain("Feature: Second");
     expect(shown.events.some((e: any) => e.kind === "scenario_review" && e.detail === "review 1: no valid verdict")).toBe(true);
+  });
+
+  it("M51v-AC3: a review reply of well over 4,000 characters is read in full and kept in full in the job record", async () => {
+    const long = JSON.stringify({ verdict: "fail", reasons: [{ scenario: "Greet Ann", reason: `${"The When never passes the name. ".repeat(250)}END-OF-LONG-REASON` }] });
+    expect(long.length).toBeGreaterThan(8000);
+    const id = await start([noQuestions, proposal("First"), long, proposal("Second"), pass]);
+    const shown = await waitFor(id, "waiting_for_you");
+    const calls = shown.model_calls.filter((c: any) => c.step === "scenario_review");
+    expect(calls.map((c: any) => c.outcome)).toEqual(["ok", "ok"]);
+    expect(calls[0].reply).toBe(long);
+    expect(calls[0].reply_chars).toBe(long.length);
+    expect(calls[0].reply_clipped).toBe(false);
+    // the whole reason reached the proposer
+    expect(textOf(requests.filter(isProposal)[1])).toContain("END-OF-LONG-REASON");
+    expect(onDisk(id).model_calls.find((c: any) => c.step === "scenario_review").reply).toBe(long);
+  });
+
+  it("M51v-AC3: a review reply that stops at the length limit is recorded as cut off and re-asked, even when the cut text parses as a verdict", async () => {
+    cutOffReplies.add(cutPass);
+    try {
+      const id = await start([noQuestions, proposal("Greeting"), cutPass, pass]);
+      const shown = await waitFor(id, "waiting_for_you");
+      const calls = shown.model_calls.filter((c: any) => c.step === "scenario_review");
+      expect(calls.map((c: any) => c.outcome)).toEqual(["invalid", "ok"]);
+      expect(calls[0].cut_off).toBe(true);
+      expect(calls[0].detail).toContain("cut off at the length limit");
+      expect(calls[0].reply).toBe(cutPass);
+      expect(calls[1].cut_off).toBeUndefined();
+      const reviews = requests.filter(isReview);
+      expect(reviews).toHaveLength(2);
+      expect(textOf(reviews[1])).toBe(textOf(reviews[0]));
+      for (const r of reviews) {
+        expect(r.options.temperature).toBe(0);
+        expect(r.options.seed).toBe(78);
+        expect(r.options.num_predict).toBe(REVIEW_NUM_PREDICT);
+      }
+    } finally {
+      cutOffReplies.clear();
+    }
+  });
+
+  it("M51v-AC3: three cut-off review replies count as a failed review", async () => {
+    cutOffReplies.add(cutPass);
+    try {
+      const id = await start([noQuestions, proposal("First"), cutPass, cutPass, cutPass, proposal("Second"), pass]);
+      const shown = await waitFor(id, "waiting_for_you");
+      const calls = shown.model_calls.filter((c: any) => c.step === "scenario_review");
+      expect(calls.slice(0, 3).map((c: any) => `${c.outcome}:${c.cut_off}`)).toEqual(["invalid:true", "invalid:true", "invalid:true"]);
+      expect(shown.events.some((e: any) => e.kind === "scenario_review" && e.detail === "review 1: no valid verdict")).toBe(true);
+    } finally {
+      cutOffReplies.clear();
+    }
   });
 });
