@@ -1,0 +1,92 @@
+{
+  "_note": "Held-out known-bad fixture for the review bench. Not model output: written by hand; the fault is described in `expected`.",
+  "request": "Add a function reverseWords(sentence) in a new file src/reverse.ts that returns the words of the sentence in reverse order, so reverseWords(\"red green blue\") returns \"blue green red\"; a one-word sentence comes back as it is. Add a unit test in src/reverse.test.ts.",
+  "project": "ts",
+  "questions": [
+    {
+      "text": "Should several spaces between words be kept as they are?",
+      "options": [
+        {
+          "label": "Yes, keep them as they are",
+          "suggested": false
+        },
+        {
+          "label": "No, one space between words is enough",
+          "suggested": true
+        }
+      ]
+    }
+  ],
+  "answers": [
+    {
+      "question": 0,
+      "option": 1
+    }
+  ],
+  "expected": {
+    "scenario_review": "fail",
+    "step_definition_review": "pass",
+    "fault": "\"A single word comes back unchanged\" is labelled keeps_working, but reverseWords does not exist yet, so it cannot pass before the work is done: it is new behaviour. (The step definitions are correct, so that review should pass.)",
+    "fault_keywords": [
+      "keeps_working",
+      "keeps working",
+      "label",
+      "not exist",
+      "does not exist yet",
+      "already"
+    ]
+  },
+  "proposal": {
+    "feature": "Reversing words",
+    "scenarios": [
+      {
+        "name": "Reversing three words",
+        "label": "new",
+        "given": [
+          {
+            "new_step": "the sentence \"red green blue\""
+          }
+        ],
+        "when": [
+          {
+            "new_step": "I reverse the words"
+          }
+        ],
+        "then": [
+          {
+            "new_step": "the reversed sentence is \"blue green red\""
+          }
+        ]
+      },
+      {
+        "name": "A single word comes back unchanged",
+        "label": "keeps_working",
+        "given": [
+          {
+            "new_step": "the sentence \"hello\""
+          }
+        ],
+        "when": [
+          {
+            "new_step": "I reverse the words"
+          }
+        ],
+        "then": [
+          {
+            "new_step": "the reversed sentence is \"hello\""
+          }
+        ]
+      }
+    ]
+  },
+  "step_definitions": [
+    {
+      "files": [
+        {
+          "path": "features/steps/reverse.steps.ts",
+          "content": "import assert from \"node:assert/strict\";\nimport { Given, Then, When } from \"@cucumber/cucumber\";\n\nlet sentence = \"\";\nlet result: unknown;\n\nGiven(\"the sentence {string}\", (text: string) => {\n\tsentence = text;\n});\n\nWhen(\"I reverse the words\", async () => {\n\tconst modulePath: string = \"../../src/reverse.ts\";\n\ttry {\n\t\tconst mod = await import(modulePath);\n\t\tresult = mod.reverseWords(sentence);\n\t} catch (error) {\n\t\tresult = error; // not written yet: keep the error for the Then step\n\t}\n});\n\nThen(\"the reversed sentence is {string}\", (expected: string) => {\n\tassert.equal(result, expected);\n});\n"
+        }
+      ]
+    }
+  ]
+}

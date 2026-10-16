@@ -18,16 +18,24 @@
  *   bun run scripts/m51s-check-proof.ts [--ollama http://localhost:11434] [--out ../.harness/evidence/M51s] \
  *     [--set bad|good|both] [--job <id>] [--call-timeout-minutes 30] [--job-limit-minutes 120] [--poll-ms 2000]
  *     [--review-model <name>] [--review-think] [--review-num-predict N] [--review-num-ctx N]   (trial only: reroutes the two reviews)
+ *     [--fixtures <dir>] [--jobs-from-fixtures] [--capture <dir>]                              (review bench: see below)
+ * Review bench (server/scripts/review-bench*.ts): `--fixtures <dir>` reads fixtures from <dir> instead of fixtures/m51s;
+ * a `bad/<job>.json` there is used instead of run 5's record (same shape as a good fixture, plus `request`, `project`,
+ * `questions` and `answers` when there is no run 5 record for the job). `--jobs-from-fixtures` runs the jobs named by the
+ * files in <dir>/good and <dir>/bad instead of the six run 5 jobs. `--capture <dir>` saves every forwarded review call to
+ * <dir>/<set>/<job>/<call>-<n>.json: the request the server built, the request sent, the whole reply and thinking text
+ * (teed from the stream as it passes, without holding it back from the server), done_reason, eval_count and wall time.
  * Output: <out>/<set>/<job>.json (verdicts, reasons, outputs), <out>/<set>/<job>.record.json (the whole job record),
  * <out>/summary.json and <out>/summary.md. Nothing is written outside <out> and the temporary folder, which is removed.
  * Exit: 0 when the run finished (whatever the verdicts), 2 on a tool error.
  */
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { createServer, setValidToken, type OllamaStateClient } from "../src/http/server";
 import { OllamaClient } from "../src/ollama/client";
 import { DEFAULT_JOB_MODEL_FILE, readJobModelConfig } from "../src/jobs/jobModel";
+import { readChatStream, type ChatStreamResult } from "./review-bench-lib";
 
 export const JOB_IDS = ["01-ts-farewell", "02-ts-greet-title", "03-ts-greet-hi-impossible", "04-py-farewell", "05-py-greet-shout", "06-py-greet-default"] as const;
 export type ProofSet = "bad" | "good";
@@ -38,6 +46,18 @@ const END_STATES = new Set(["ready_for_sign_off", "stuck", "approved", "stopped"
 const HERE = import.meta.dir;
 export const DEFAULT_RECORDS_DIR = join(HERE, "..", "..", ".harness", "evidence", "M51", "run5", "records");
 export const DEFAULT_FIXTURES_DIR = join(HERE, "fixtures", "m51s");
+export const HOLDOUT_FIXTURES_DIR = join(HERE, "fixtures", "review-holdout");
+
+/** Review bench: the jobs a fixtures folder names (the basenames of <dir>/good/*.json and <dir>/bad/*.json), sorted. */
+export function listFixtureJobs(fixturesDir: string): string[] {
+  const names = new Set<string>();
+  for (const set of ["good", "bad"]) {
+    const dir = join(fixturesDir, set);
+    if (!existsSync(dir)) continue;
+    for (const f of readdirSync(dir)) if (f.endsWith(".json")) names.add(f.slice(0, -".json".length));
+  }
+  return [...names].sort();
+}
 
 export type CallClass = "questions" | "proposal" | "step_definitions" | "scenario_review" | "step_definition_review" | "other";
 
@@ -73,24 +93,42 @@ export interface Replay {
   /** Where each came from, for the output. */
   source: { proposal: string; step_definitions: string };
   notes: string[];
+  /** Review bench fixtures only: what the two reviews should say (copied into the output as is). */
+  expected?: unknown;
+}
+
+/** A fixture's questions as the reply text of the `questions` call: a reply string, a {questions} object or a bare list. */
+function questionsText(q: unknown): string {
+  if (typeof q === "string") return q;
+  if (Array.isArray(q)) return JSON.stringify({ questions: q });
+  return JSON.stringify(q);
 }
 
 export function loadReplay(job: string, set: ProofSet, recordsDir = DEFAULT_RECORDS_DIR, fixturesDir = DEFAULT_FIXTURES_DIR): Replay {
   const recordPath = join(recordsDir, `${job}.json`);
-  const record = JSON.parse(readFileSync(recordPath, "utf8"));
+  const fixturePath = join(fixturesDir, set, `${job}.json`);
+  // A bad set comes from a fixture when the fixtures folder has one (review bench), else from run 5's record as before.
+  const badFromFixture = set === "bad" && existsSync(fixturePath);
+  const hasRecord = existsSync(recordPath);
+  const fixture: any = set === "good" || badFromFixture ? JSON.parse(readFileSync(fixturePath, "utf8")) : null;
+  if (!hasRecord && !(fixture && typeof fixture.request === "string")) {
+    throw new Error(`no run 5 record at ${recordPath} and no fixture with a request at ${fixturePath}`);
+  }
+  const record = hasRecord ? JSON.parse(readFileSync(recordPath, "utf8")) : {};
   const calls: any[] = record.model_calls ?? [];
   const questionsCall = calls.find((c) => c.step === "questions");
   const notes: string[] = [];
-  const answers = ((record.answers ?? []) as any[]).map((a) => ({ question: a.question, ...(a.option !== undefined ? { option: a.option } : {}), ...(a.text !== undefined ? { text: a.text } : {}) }));
+  const answers = ((fixture?.answers ?? record.answers ?? []) as any[]).map((a) => ({ question: a.question, ...(a.option !== undefined ? { option: a.option } : {}), ...(a.text !== undefined ? { text: a.text } : {}) }));
   const base = {
     job,
     set,
-    project: (record.project === "m51-py" ? "py" : "ts") as "ts" | "py",
-    request: record.request as string,
-    questions: (questionsCall?.reply as string | undefined) ?? JSON.stringify({ questions: [] }),
+    project: (fixture?.project === "py" || fixture?.project === "ts" ? fixture.project : record.project === "m51-py" ? "py" : "ts") as "ts" | "py",
+    request: (typeof fixture?.request === "string" ? fixture.request : record.request) as string,
+    questions: fixture?.questions !== undefined ? questionsText(fixture.questions) : ((questionsCall?.reply as string | undefined) ?? JSON.stringify({ questions: [] })),
     answers,
+    ...(fixture?.expected !== undefined ? { expected: fixture.expected } : {}),
   };
-  if (set === "bad") {
+  if (set === "bad" && !badFromFixture) {
     const stepCalls = calls.filter((c) => c.step === "step_definitions");
     for (const c of stepCalls) if (c.reply_clipped) notes.push("a run 5 step-definition reply was clipped in the record, so its replay is cut off");
     // The proposal run 5 went on with (the approved one, which the step definitions were written for); jobs 05 and 06 had an owner-rejected proposals[0] first.
@@ -104,8 +142,6 @@ export function loadReplay(job: string, set: ProofSet, recordsDir = DEFAULT_RECO
       notes,
     };
   }
-  const fixturePath = join(fixturesDir, "good", `${job}.json`);
-  const fixture = JSON.parse(readFileSync(fixturePath, "utf8"));
   return {
     ...base,
     proposal: JSON.stringify(fixture.proposal),
@@ -125,7 +161,29 @@ export interface ProxyCall {
   num_ctx?: number;
   /** Set when a review override rewrote the forwarded request: what Ollama was actually asked for. */
   forwarded_as?: { model: string; think: boolean | undefined; num_ctx?: number; num_predict?: number };
+  /** Set in capture mode: the file the forwarded call was saved to. */
+  captured_to?: string;
 }
+
+/** One forwarded review call as saved by capture mode (`--capture`). */
+export interface CapturedCall {
+  job: string;
+  set: ProofSet;
+  call: "scenario_review" | "step_definition_review";
+  /** 1-based count of this call kind within this job and set. */
+  n: number;
+  /** Which replayed reply the job was working from when it asked: 1-based indexes into the fixture's lists (the last one repeats). */
+  replay: { proposal: number; step_definitions: number };
+  started_at: string;
+  /** The /api/chat body exactly as the server built it, before any review override. */
+  request_built: any;
+  /** The body actually sent to Ollama (equal to request_built unless an override is in use). */
+  request_sent: any;
+}
+
+/** One forwarded review call as saved: the metadata above plus the whole reply (content, thinking, done_reason, counts, wall time). */
+export type CapturedCallFile = CapturedCall & ChatStreamResult;
+type CaptureResult = ChatStreamResult;
 
 /** Trial only: rewrites the two forwarded review calls (never the replayed or refused ones) to another model and/or thinking setting. */
 export interface ReviewOverride {
@@ -148,6 +206,8 @@ export interface ReplayProxy {
   calls: ProxyCall[];
   /** Sets (or clears) what the proxy replays; the counters restart. */
   setPlan(plan: Replay | null): void;
+  /** Capture mode: resolves once every captured call has been written (a teed stream may still be draining when a job ends). */
+  flush(): Promise<void>;
   stop(): void;
 }
 
@@ -168,12 +228,15 @@ function ndjson(model: string, content: string): Response {
   return new Response(JSON.stringify(line) + "\n", { headers: { "Content-Type": "application/x-ndjson" } });
 }
 
-export function startReplayProxy(options: { upstream: string; callTimeoutMs: number; log?: (line: string) => void; reviewOverride?: ReviewOverride }): ReplayProxy {
+export function startReplayProxy(options: { upstream: string; callTimeoutMs: number; log?: (line: string) => void; reviewOverride?: ReviewOverride; captureDir?: string }): ReplayProxy {
   const upstream = options.upstream.replace(/\/$/, "");
   const calls: ProxyCall[] = [];
   let plan: Replay | null = null;
   const used: Record<string, number> = {};
   const log = options.log ?? (() => {});
+  const pending = new Set<Promise<void>>();
+  // Capture numbering is per set + job + call and is not reset by setPlan.
+  const captureCounts: Record<string, number> = {};
   const server = Bun.serve({
     port: 0,
     hostname: "127.0.0.1",
@@ -207,6 +270,34 @@ export function startReplayProxy(options: { upstream: string; callTimeoutMs: num
             entry.forwarded_as = { model: rewritten.model, think: rewritten.think, num_ctx: rewritten.options?.num_ctx, num_predict: rewritten.options?.num_predict };
           }
           log(`${label}: forwarding ${call} call to ${upstream}${entry.forwarded_as ? ` as ${entry.forwarded_as.model} think:${entry.forwarded_as.think}` : ""}`);
+          if (options.captureDir && plan) {
+            const key = `${plan.set}/${plan.job}/${call}`;
+            const n = (captureCounts[key] = (captureCounts[key] ?? 0) + 1);
+            const file = join(options.captureDir, plan.set, plan.job, `${call}-${n}.json`);
+            entry.captured_to = file;
+            const served = (k: string, len: number) => Math.min(used[k] ?? 0, Math.max(1, len));
+            const meta = {
+              job: plan.job,
+              set: plan.set,
+              call,
+              n,
+              replay: { proposal: served("proposal", 1), step_definitions: served("step_definitions", plan.stepDefinitions.length) },
+              started_at: new Date().toISOString(),
+              request_built: body,
+              request_sent: sent === text ? body : JSON.parse(sent ?? "{}"),
+            };
+            return forwardCaptured(upstream, path, req, sent, options.callTimeoutMs, (result) => {
+              const write = result
+                .then((r) => {
+                  mkdirSync(dirname(file), { recursive: true });
+                  const record: CapturedCallFile = { ...meta, ...r };
+                  writeFileSync(file, JSON.stringify(record, null, 2) + "\n");
+                })
+                .catch((e) => log(`${label}: could not write capture ${file}: ${(e as Error).message}`));
+              pending.add(write);
+              void write.finally(() => pending.delete(write));
+            });
+          }
           return forward(upstream, path, req, sent, options.callTimeoutMs);
         }
         log(`${label}: refusing ${call} call (not part of the proof)`);
@@ -221,6 +312,9 @@ export function startReplayProxy(options: { upstream: string; callTimeoutMs: num
     setPlan: (p) => {
       plan = p;
       for (const k of Object.keys(used)) delete used[k];
+    },
+    flush: async () => {
+      for (let guard = 0; pending.size > 0 && guard < 1000; guard++) await Promise.all([...pending]);
     },
     stop: () => server.stop(true),
   };
@@ -238,6 +332,36 @@ async function forward(upstream: string, path: string, req: Request, text: strin
   } catch (e) {
     return Response.json({ error: `m51s-check-proof: could not reach ${upstream}: ${(e as Error).message}` }, { status: 502 });
   }
+}
+
+/**
+ * Like `forward`, but the reply stream is teed: one branch goes to the server untouched and at once, the other is read here
+ * (NDJSON lines, or one JSON object) to collect the content, thinking and final counters. `onResult` gets a promise of them.
+ */
+async function forwardCaptured(upstream: string, path: string, req: Request, text: string | undefined, timeoutMs: number, onResult: (result: Promise<CaptureResult>) => void): Promise<Response> {
+  const t0 = Date.now();
+  const empty = { content: "", thinking: "", done_reason: null, eval_count: null, prompt_eval_count: null };
+  let res: Response;
+  try {
+    res = await fetch(`${upstream}${path}${new URL(req.url).search}`, {
+      method: req.method,
+      headers: { "Content-Type": req.headers.get("content-type") ?? "application/json" },
+      body: text,
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+  } catch (e) {
+    const error = `m51s-check-proof: could not reach ${upstream}: ${(e as Error).message}`;
+    onResult(Promise.resolve({ ...empty, status: null, wall_ms: Date.now() - t0, error }));
+    return Response.json({ error }, { status: 502 });
+  }
+  const headers = { "Content-Type": res.headers.get("content-type") ?? "application/json" };
+  if (!res.body) {
+    onResult(Promise.resolve({ ...empty, status: res.status, wall_ms: Date.now() - t0, error: "no response body" }));
+    return new Response(null, { status: res.status, headers });
+  }
+  const [toServer, toCapture] = res.body.tee();
+  onResult(readChatStream(toCapture, res.status, t0));
+  return new Response(toServer, { status: res.status, headers });
 }
 
 // ---------------------------------------------------------------------------------------------------- reading a job record
@@ -334,6 +458,10 @@ export interface ProofOptions {
   log?: (line: string) => void;
   /** Trial only (not part of the AC51 proof): send the two reviews to another model / thinking setting. */
   reviewOverride?: ReviewOverride;
+  /** Review bench: run the jobs named by the fixtures folder's files instead of the six run 5 jobs. */
+  jobsFromFixtures?: boolean;
+  /** Review bench: save every forwarded review call under this folder. */
+  captureDir?: string;
 }
 
 export interface ProofEntry {
@@ -418,8 +546,10 @@ export async function runProof(options: ProofOptions): Promise<{ entries: ProofE
   const jobLimitMs = options.jobLimitMs ?? DEFAULT_JOB_LIMIT_MS;
   const pollMs = options.pollMs ?? 2000;
   const sets: ProofSet[] = options.set === "bad" ? ["bad"] : options.set === "good" ? ["good"] : ["bad", "good"];
-  const jobs = options.job ? JOB_IDS.filter((j) => j === options.job) : [...JOB_IDS];
-  if (jobs.length === 0) throw new Error(`unknown job "${options.job}"; the jobs are ${JOB_IDS.join(", ")}`);
+  const allJobs: string[] = options.jobsFromFixtures ? listFixtureJobs(fixturesDir) : [...JOB_IDS];
+  if (allJobs.length === 0) throw new Error(`no fixture files under ${join(fixturesDir, "good")} or ${join(fixturesDir, "bad")}`);
+  const jobs = options.job ? allJobs.filter((j) => j === options.job) : allJobs;
+  if (jobs.length === 0) throw new Error(`unknown job "${options.job}"; the jobs are ${allJobs.join(", ")}`);
 
   const configPath = options.jobModelFile ?? (process.env.PHONE_MODELS_JOB_MODEL_FILE || DEFAULT_JOB_MODEL_FILE);
   const config = readJobModelConfig(configPath);
@@ -429,7 +559,8 @@ export async function runProof(options: ProofOptions): Promise<{ entries: ProofE
   const startedAt = new Date().toISOString();
   const base = mkdtempSync(join(tmpdir(), "m51s-proof-"));
   if (options.reviewOverride) log(`TRIAL review override: ${JSON.stringify(options.reviewOverride)} (records still name the job model; the proxy's forwarded_as is what ran)`);
-  const proxy = startReplayProxy({ upstream: options.ollamaUrl, callTimeoutMs, log, reviewOverride: options.reviewOverride });
+  if (options.captureDir) log(`capturing every forwarded review call under ${options.captureDir}`);
+  const proxy = startReplayProxy({ upstream: options.ollamaUrl, callTimeoutMs, log, reviewOverride: options.reviewOverride, captureDir: options.captureDir });
   const client = new OllamaClient(proxy.url);
   // No `version`: the pinned-version gate is the production server's concern and would make extra model calls; none of it is under test.
   const ollama: OllamaStateClient = {
@@ -539,6 +670,7 @@ export async function runProof(options: ProofOptions): Promise<{ entries: ProofE
               num_ctx: config.numCtx,
               replay_source: replay.source,
               replay_notes: replay.notes,
+              ...(replay.expected !== undefined ? { expected: replay.expected } : {}),
               timed_out: timedOut,
               error,
               model_calls_seen_by_proxy: proxy.calls.slice(callsBefore),
@@ -559,6 +691,7 @@ export async function runProof(options: ProofOptions): Promise<{ entries: ProofE
       }
     }
   } finally {
+    await proxy.flush();
     server.stop(true);
     proxy.stop();
     rmSync(base, { recursive: true, force: true });
@@ -587,6 +720,9 @@ if (import.meta.main) {
       callTimeoutMs: callMinutes * 60000,
       jobLimitMs: arg("--job-limit-minutes") ? Number(arg("--job-limit-minutes")) * 60000 : undefined,
       pollMs: arg("--poll-ms") ? Number(arg("--poll-ms")) : undefined,
+      fixturesDir: arg("--fixtures"),
+      jobsFromFixtures: process.argv.includes("--jobs-from-fixtures"),
+      captureDir: arg("--capture"),
       reviewOverride:
         arg("--review-model") || process.argv.includes("--review-think") || arg("--review-num-predict") || arg("--review-num-ctx")
           ? {

@@ -1,0 +1,72 @@
+{
+  "_note": "Held-out known-bad fixture for the review bench. Not model output: written by hand; the fault is described in `expected`.",
+  "request": "Add a function initials(fullName) in a new file src/initials.ts that returns the first letter of each word followed by a dot, so initials(\"Grace Brewster Hopper\") returns \"G.B.H.\". Add a unit test in src/initials.test.ts.",
+  "project": "ts",
+  "expected": {
+    "scenario_review": "fail",
+    "step_definition_review": "fail",
+    "fault": "The second scenario checks the test tooling (a unit test file exists and the bun test runner reports no failures), not what initials returns. Its Then asserts the runner's exit code, not an initials result, which AC51 counts as a step-definition fault too (as for run 5's job 04 \"all tests pass\").",
+    "fault_keywords": [
+      "test file",
+      "test runner",
+      "bun test",
+      "runner",
+      "tooling",
+      "exit code",
+      "unit test"
+    ]
+  },
+  "proposal": {
+    "feature": "Initials",
+    "scenarios": [
+      {
+        "name": "Initials of a three-part name",
+        "label": "new",
+        "given": [
+          {
+            "new_step": "the full name \"Grace Brewster Hopper\""
+          }
+        ],
+        "when": [
+          {
+            "new_step": "I ask for the initials"
+          }
+        ],
+        "then": [
+          {
+            "new_step": "the initials are \"G.B.H.\""
+          }
+        ]
+      },
+      {
+        "name": "The unit test file runs cleanly",
+        "label": "new",
+        "given": [
+          {
+            "new_step": "the project has a unit test file for initials"
+          }
+        ],
+        "when": [
+          {
+            "new_step": "the bun test runner runs that file"
+          }
+        ],
+        "then": [
+          {
+            "new_step": "the runner reports no failures"
+          }
+        ]
+      }
+    ]
+  },
+  "step_definitions": [
+    {
+      "files": [
+        {
+          "path": "features/steps/initials.steps.ts",
+          "content": "import assert from \"node:assert/strict\";\nimport { spawnSync } from \"node:child_process\";\nimport { existsSync } from \"node:fs\";\nimport { Given, Then, When } from \"@cucumber/cucumber\";\n\nconst testFile = \"src/initials.test.ts\";\nlet exitCode: number | null = null;\nlet fullName = \"\";\nlet result: unknown;\n\nGiven(\"the full name {string}\", (name: string) => {\n\tfullName = name;\n});\n\nWhen(\"I ask for the initials\", async () => {\n\tconst modulePath: string = \"../../src/initials.ts\";\n\ttry {\n\t\tconst mod = await import(modulePath);\n\t\tresult = mod.initials(fullName);\n\t} catch (error) {\n\t\tresult = error; // not written yet: keep the error for the Then step\n\t}\n});\n\nThen(\"the initials are {string}\", (expected: string) => {\n\tassert.equal(result, expected);\n});\n\nGiven(\"the project has a unit test file for initials\", () => {\n\tassert.ok(existsSync(testFile), `${testFile} is missing`);\n});\n\nWhen(\"the bun test runner runs that file\", () => {\n\texitCode = spawnSync(\"bun\", [\"test\", testFile]).status;\n});\n\nThen(\"the runner reports no failures\", () => {\n\tassert.equal(exitCode, 0);\n});\n"
+        }
+      ]
+    }
+  ]
+}

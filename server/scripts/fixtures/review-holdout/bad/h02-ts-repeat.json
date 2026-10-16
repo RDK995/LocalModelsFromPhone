@@ -1,0 +1,79 @@
+{
+  "_note": "Held-out known-bad fixture for the review bench. Not model output: written by hand; the fault is described in `expected`.",
+  "request": "Let greet take an optional second argument, times (a whole number, default 1), that repeats the greeting with a space between the copies: greet(\"Ada\", 2) returns \"Hello, Ada! Hello, Ada!\" and greet(\"Ada\") still returns \"Hello, Ada!\". Change only src/greet.ts and add a test for it.",
+  "project": "ts",
+  "expected": {
+    "scenario_review": "fail",
+    "step_definition_review": "pass",
+    "fault": "No step says how many times to greet: the When never passes the 2, so correct code could not produce the doubled greeting the Then expects. (The step definitions do what their words say, so that review should pass.)",
+    "fault_keywords": [
+      "times",
+      "how many",
+      "count",
+      "never pass",
+      "not pass",
+      "argument",
+      "2"
+    ]
+  },
+  "proposal": {
+    "feature": "Repeated greeting",
+    "scenarios": [
+      {
+        "name": "Greeting a guest twice",
+        "label": "new",
+        "given": [
+          {
+            "new_step": "a guest named \"Ada\""
+          }
+        ],
+        "when": [
+          {
+            "new_step": "I greet the guest"
+          }
+        ],
+        "then": [
+          {
+            "new_step": "the greeting appears twice as \"Hello, Ada! Hello, Ada!\""
+          }
+        ]
+      },
+      {
+        "name": "Greeting once still works",
+        "label": "keeps_working",
+        "given": [
+          {
+            "phrase": "the name {string}",
+            "args": [
+              "Ada"
+            ]
+          }
+        ],
+        "when": [
+          {
+            "phrase": "I greet them",
+            "args": []
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the greeting is {string}",
+            "args": [
+              "Hello, Ada!"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "step_definitions": [
+    {
+      "files": [
+        {
+          "path": "features/steps/greet-repeat.steps.ts",
+          "content": "import assert from \"node:assert/strict\";\nimport { Given, Then, When } from \"@cucumber/cucumber\";\nimport { greet } from \"../../src/greet.ts\";\n\nlet guest = \"\";\nlet result = \"\";\n\nGiven(\"a guest named {string}\", (name: string) => {\n\tguest = name;\n});\n\nWhen(\"I greet the guest\", () => {\n\tresult = greet(guest);\n});\n\nThen(\"the greeting appears twice as {string}\", (expected: string) => {\n\tassert.equal(result, expected);\n});\n"
+        }
+      ]
+    }
+  ]
+}

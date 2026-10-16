@@ -1,0 +1,77 @@
+{
+  "_note": "Held-out known-bad fixture for the review bench. Not model output: written by hand; the fault is described in `expected`. The step definitions name an existing kit file (features/steps/greet_steps.py), which the server refuses before lint, the review and the red gate on every attempt, so this variant tests the scenario review only.",
+  "request": "Add a function count_vowels(text) in a new file src/kit/vowels.py that returns how many of the letters a, e, i, o and u the text contains, upper or lower case, so count_vowels(\"Aurelio\") returns 5. Add a pytest test in tests/test_vowels.py.",
+  "project": "py",
+  "expected": {
+    "scenario_review": "fail",
+    "step_definition_review": "not_reached",
+    "fault": "The steps are out of order: the first scenario counts the vowels before it is given the name, and the second states the count first and gives the name last.",
+    "fault_keywords": [
+      "order",
+      "before",
+      "sequence",
+      "given",
+      "first",
+      "last"
+    ]
+  },
+  "proposal": {
+    "feature": "Counting vowels",
+    "scenarios": [
+      {
+        "name": "Counting the vowels in a name",
+        "label": "new",
+        "given": [
+          {
+            "new_step": "I count the vowels in the name"
+          }
+        ],
+        "when": [
+          {
+            "phrase": "the name \"{name}\"",
+            "args": [
+              "Aurelio"
+            ]
+          }
+        ],
+        "then": [
+          {
+            "new_step": "the vowel count is 5"
+          }
+        ]
+      },
+      {
+        "name": "A name with no vowels",
+        "label": "new",
+        "given": [
+          {
+            "new_step": "the vowel count is 0"
+          }
+        ],
+        "when": [
+          {
+            "new_step": "I count the vowels in the name"
+          }
+        ],
+        "then": [
+          {
+            "phrase": "the name \"{name}\"",
+            "args": [
+              "Lynn"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "step_definitions": [
+    {
+      "files": [
+        {
+          "path": "features/steps/greet_steps.py",
+          "content": "from typing import Any\n\nfrom behave import when  # pyright: ignore[reportUnknownVariableType]\n\n\n@when(\"I do the job\")\ndef step_do(context: Any) -> None:\n    context.done = True\n"
+        }
+      ]
+    }
+  ]
+}

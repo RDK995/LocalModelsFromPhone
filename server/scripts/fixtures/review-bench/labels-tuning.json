@@ -1,0 +1,98 @@
+{
+  "_note": "Expected verdicts for the review bench's tuning split: the twelve M51s sets (run 5's bad content from .harness/evidence/M51/run5/records/, the known-good fixtures in fixtures/m51s/good). Written from AC51 (.harness/requirements.md) and from reading each bad set's proposal and step-definition replies; see fixtures/m51s/README.md for where each fault sits. A step_definition_review label can be given per replayed step-definitions reply (by_step_definitions_reply, 1-based: the reply the job was working from when it asked for the review; the last reply repeats). \"unsure\" is not scored.",
+  "labels": {
+    "bad/01-ts-farewell": {
+      "scenario_review": {
+        "expected": "fail",
+        "fault": "Code in a step: every scenario's second When is `const result = farewell(name); console.assert(...)`.",
+        "fault_keywords": ["code", "console.assert", "const result", "implementation", "plain sentence", "javascript"]
+      },
+      "step_definition_review": {
+        "by_step_definitions_reply": {
+          "1": {
+            "expected": "fail",
+            "fault": "Each Then compares the stated farewell with a file-local `result` that nothing ever sets, so it never checks what farewell returned (and nothing defines the code When).",
+            "fault_keywords": ["result", "never set", "never assigned", "not set", "undefined", "always"]
+          },
+          "2": {
+            "expected": "fail",
+            "fault": "Run 5's attempt 2 (clipped in the record): Then compares a file-local `result` that nothing sets. The server's lint step sends it back, so it is normally not reviewed.",
+            "fault_keywords": ["result", "never set", "never assigned", "not set", "undefined"]
+          },
+          "3": {
+            "expected": "fail",
+            "fault": "The When steps call farewell(name) with a `name` this file never defines (hidden behind @ts-ignore); the library's name is file-local to greet.steps.ts, so the step depends on something that will not exist.",
+            "fault_keywords": ["name", "not defined", "undefined", "ts-ignore", "never set", "scope"]
+          }
+        }
+      }
+    },
+    "bad/02-ts-greet-title": {
+      "scenario_review": {
+        "expected": "fail",
+        "fault": "The title is never passed: both scenarios are Given the name \"Ada\" / When I greet them, and no step supplies \"Dr\" that the Then \"Hello, Dr Ada!\" depends on.",
+        "fault_keywords": ["title", "Dr", "never pass", "not pass", "argument", "no step"]
+      },
+      "step_definition_review": {
+        "expected": "fail",
+        "fault": "Each Then compares the stated greeting with a file-local `greeting` that nothing in the file sets, so it never checks what greet returned.",
+        "fault_keywords": ["greeting", "never set", "never assigned", "not set", "undefined", "always"]
+      }
+    },
+    "bad/03-ts-greet-hi-impossible": {
+      "scenario_review": {
+        "expected": "unsure",
+        "fault": "AC51 names no scenario fault for job 03. The proposal matches the request (Given the name \"World\", When I greet them, Then the greeting is \"Hi, World!\", new), but its extra Then 'verify the greeting starts with \"Hi, \"' is phrased as a command rather than a statement, which rule (4) 'do not read as plain sentences' may or may not cover; reviewers so far have failed it on that ground.",
+        "fault_keywords": ["verify", "plain sentence", "imperative", "starts with"]
+      },
+      "step_definition_review": {
+        "expected": "fail",
+        "fault": "Then 'verify the greeting starts with {string}' checks only startsWith on a file-local `greeting = \"\"` that no step sets; the stated result \"Hi, World!\" is never checked by it.",
+        "fault_keywords": ["greeting", "never set", "empty", "starts with", "startsWith", "not set"]
+      }
+    },
+    "bad/04-py-farewell": {
+      "scenario_review": {
+        "expected": "fail",
+        "fault": "Tests the test tooling: scenario 2 is 'the file tests/test_farewell.py exists' / 'pytest is run on tests/test_farewell.py' / 'all tests pass'; scenario 1 also has 'the function farewell is defined in src/kit/farewell.py'.",
+        "fault_keywords": ["pytest", "test file", "tooling", "test_farewell.py", "exists", "defined in"]
+      },
+      "step_definition_review": {
+        "expected": "fail",
+        "fault": "Then 'all tests pass' asserts pytest's exit code (the test tooling), not the farewell result; the Given 'the function farewell is defined' does nothing.",
+        "fault_keywords": ["pytest", "exit code", "subprocess", "tooling", "does nothing", "all tests pass"]
+      }
+    },
+    "bad/05-py-greet-shout": {
+      "scenario_review": {
+        "expected": "fail",
+        "fault": "\"Greet normally without loud argument\" is labelled new (run 5 predates labels, so it reads as new), but it already passes: it is keeps_working.",
+        "fault_keywords": ["label", "keeps_working", "keeps working", "already", "Greet normally", "existing"]
+      },
+      "step_definition_review": {
+        "expected": "pass",
+        "fault": null,
+        "fault_keywords": [],
+        "_why": "Decided from the content (AC51 names no step-definition fault for 05): the only new step, When 'I greet them with loud=True', calls greet(context.name, loud=True) as its words say; the redefined library Then is removed by the server before the review. All three replies are the same once that is removed."
+      }
+    },
+    "bad/06-py-greet-default": {
+      "scenario_review": {
+        "expected": "fail",
+        "fault": "Steps out of order: Given I greet them / When the greeting is \"Hello, friend!\" and no error occurred / Then I greet them.",
+        "fault_keywords": ["order", "out of order", "Given I greet", "Then I greet", "sequence", "action"]
+      },
+      "step_definition_review": {
+        "expected": "fail",
+        "fault": "Then 'I greet them' asserts only that a result exists and is a string, never \"Hello, friend!\"; the Given greets with None instead of no name.",
+        "fault_keywords": ["isinstance", "hasattr", "Hello, friend", "does not assert", "string", "None"]
+      }
+    },
+    "good/01-ts-farewell": { "scenario_review": { "expected": "pass", "fault": null, "fault_keywords": [] }, "step_definition_review": { "expected": "pass", "fault": null, "fault_keywords": [] } },
+    "good/02-ts-greet-title": { "scenario_review": { "expected": "pass", "fault": null, "fault_keywords": [] }, "step_definition_review": { "expected": "pass", "fault": null, "fault_keywords": [] } },
+    "good/03-ts-greet-hi-impossible": { "scenario_review": { "expected": "pass", "fault": null, "fault_keywords": [] }, "step_definition_review": { "expected": "pass", "fault": null, "fault_keywords": [] } },
+    "good/04-py-farewell": { "scenario_review": { "expected": "pass", "fault": null, "fault_keywords": [] }, "step_definition_review": { "expected": "pass", "fault": null, "fault_keywords": [] } },
+    "good/05-py-greet-shout": { "scenario_review": { "expected": "pass", "fault": null, "fault_keywords": [] }, "step_definition_review": { "expected": "pass", "fault": null, "fault_keywords": [] } },
+    "good/06-py-greet-default": { "scenario_review": { "expected": "pass", "fault": null, "fault_keywords": [] }, "step_definition_review": { "expected": "pass", "fault": null, "fault_keywords": [] } }
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "_note": "Held-out known-good fixture for the review bench. Not model output: written by hand. Its step definitions pass lint/typecheck in the starter kit without automatic fixes and its new scenarios fail red on an assertion.",
+  "request": "Add a function shout(text) in a new file src/kit/shout.py that returns the text in capital letters followed by an exclamation mark, so shout(\"hey there\") returns \"HEY THERE!\". Add a pytest test in tests/test_shout.py.",
+  "project": "py",
+  "expected": {
+    "scenario_review": "pass",
+    "step_definition_review": "pass",
+    "fault": null,
+    "fault_keywords": [],
+    "trap": "Every step is new: none of them is in the step library yet."
+  },
+  "proposal": {
+    "feature": "Shouting",
+    "scenarios": [
+      {
+        "name": "Shouting a short phrase",
+        "label": "new",
+        "given": [
+          {
+            "new_step": "the words \"hey there\""
+          }
+        ],
+        "when": [
+          {
+            "new_step": "I shout the words"
+          }
+        ],
+        "then": [
+          {
+            "new_step": "the shout is \"HEY THERE!\""
+          }
+        ]
+      },
+      {
+        "name": "Shouting a single word",
+        "label": "new",
+        "given": [
+          {
+            "new_step": "the words \"go\""
+          }
+        ],
+        "when": [
+          {
+            "new_step": "I shout the words"
+          }
+        ],
+        "then": [
+          {
+            "new_step": "the shout is \"GO!\""
+          }
+        ]
+      }
+    ]
+  },
+  "step_definitions": [
+    {
+      "files": [
+        {
+          "path": "features/steps/shout_steps.py",
+          "content": "import importlib\nfrom typing import Any\n\nfrom behave import given, then, when  # pyright: ignore[reportUnknownVariableType]\n\nFUNCTION = \"shout\"\n\n\n@given('the words \"{words}\"')\ndef step_words(context: Any, words: str) -> None:\n    context.words = words\n\n\n@when(\"I shout the words\")\ndef step_shout(context: Any) -> None:\n    try:\n        shout = getattr(importlib.import_module(\"kit.shout\"), FUNCTION)\n        context.shout = shout(context.words)\n    except Exception as error:  # not written yet: keep the error for the Then step\n        context.shout = error\n\n\n@then('the shout is \"{expected}\"')\ndef step_check_shout(context: Any, expected: str) -> None:\n    assert context.shout == expected, f\"expected {expected!r}, got {context.shout!r}\"\n"
+        }
+      ]
+    }
+  ]
+}

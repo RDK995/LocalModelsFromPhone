@@ -31,7 +31,14 @@ export interface FakeOllama {
 }
 export interface FakeScript {
   /** Fields merged over the default reply. A `__status` field makes the reply an HTTP error. */
-  chatReply?: (req: any) => Partial<ChatResponse> & { __status?: number };
+  chatReply?: (req: any) => Partial<ChatResponse> & { __status?: number; done_reason?: string };
+  /**
+   * Optional: stream the /api/chat reply as NDJSON lines. Each chunk becomes one `done:false` line carrying its content and/or
+   * thinking, then `chatReply`'s message content (if it gives one) as one more line; a last `done:true` line carries the counters
+   * and `chatReply`'s other fields (`done_reason` included). `delayMs`
+   * waits between lines. When absent (or it returns undefined) the reply is the single JSON object as before.
+   */
+  chatChunks?: (req: any) => { chunks: Array<{ content?: string; thinking?: string }>; delayMs?: number } | undefined;
 }
 
 /** Fake tokenizer: a letter run costs ceil(len/3), every digit 1, every other non-space character 1. */
@@ -121,6 +128,24 @@ export function startFakeOllama(script: FakeScript = {}): FakeOllama {
         };
         if (rest.total_duration === undefined) {
           reply.total_duration = reply.load_duration + reply.prompt_eval_duration + reply.eval_duration;
+        }
+        const streamed = script.chatChunks?.(body);
+        if (streamed) {
+          const enc = new TextEncoder();
+          const { message: _m, ...counters } = reply;
+          const stream = new ReadableStream({
+            async start(controller) {
+              const chunks = [...streamed.chunks, ...(rest.message?.content ? [{ content: rest.message.content }] : [])];
+              for (const c of chunks) {
+                const line = { model, created_at: new Date().toISOString(), message: { role: "assistant", content: c.content ?? "", ...(c.thinking !== undefined ? { thinking: c.thinking } : {}) }, done: false };
+                controller.enqueue(enc.encode(JSON.stringify(line) + "\n"));
+                if (streamed.delayMs) await Bun.sleep(streamed.delayMs);
+              }
+              controller.enqueue(enc.encode(JSON.stringify({ ...counters, message: { role: "assistant", content: "" }, done_reason: rest.done_reason ?? "stop" }) + "\n"));
+              controller.close();
+            },
+          });
+          return new Response(stream, { headers: { "Content-Type": "application/x-ndjson" } });
         }
         return json(reply);
       }
