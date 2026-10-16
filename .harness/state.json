@@ -25414,7 +25414,7 @@
         "FR81"
       ],
       "traces": "AC53, AC51, AC52",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "6e026ed418886b65b0e48f9fe41a35169e3a515e on m51y-separate-review-model",
@@ -25423,32 +25423,42 @@
         {
           "id": "M51y-AC1",
           "text": "Through the server API with a scripted fake Ollama and a job-model config that names a job model and a review model, both FR78 reviews (scenario and step-definition) are sent to the review model with thinking off and the job's num_ctx, every other job call (questions, proposal, step definitions, planning, worker turns) is sent to the job model, and each review call's FR41 record in the job record names the review model as the model that answered.",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "server/src/http/jobsReviewModel.test.ts:214-251 (both reviews to the review model, think off, job num_ctx; other calls to the job model; job record and FR41 log name the answering model) and :254-284 (scenario review path); verifier PASS .harness/evidence/M51y-T2-verifier.log; commit bfa0170"
+          ]
         },
         {
           "id": "M51y-AC2",
           "text": "Through the server API with a scripted fake Ollama, the review model is loaded before each review and the job model is loaded back with its num_ctx before the writer's next call; when the job leaves *running* (ready for sign-off, *stuck* or thrown away) while the review model is resident, the job model is loaded back first and is the model left loaded.",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "server/src/http/jobsReviewModel.test.ts:240-251 (review model loaded before each step-definition review, job model loaded back after; job model left at sign-off), :286-311 (stuck, then thrown away: job model left), :314-340 (stopped during the review while the review model is resident: job model loaded back and left); reload in reviewStepDefinitions' finally (jobs.ts:2209-2211); verifier PASS; commit bfa0170. Verifier caveat: review-model-resident-at-exit is exercised directly only for stopped"
+          ]
         },
         {
           "id": "M51y-AC3",
           "text": "Through the server API, a job does not start when the configured review model is not installed in Ollama, or when the config names no review model, and the reason is shown in the job's record and API response; when the installed Ollama version differs from the pinned one, FR77's JSON-validity check runs for the review model as well as the job model, and a review model with fewer than 95 of 100 valid decisions refuses the job with the reason.",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "T1 commit e83bbb6: API tests (refusal when no review model / not installed, reason in record and API response; FR77 JSON-validity check for the review model, <95/100 refuses); verifier PASS, .harness/evidence/M51y-T1-verifier.log"
+          ]
         },
         {
           "id": "M51y-AC4",
           "text": "Through the server API with a scripted fake Ollama, when the review model fails to load mid-job, that review counts as a failed review call under FR78's re-ask rule, the job goes on from there, and the job model is never sent a review request.",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "server/src/http/jobsReviewModel.test.ts:342-371 (load failure = failed review call, outcome error 'could not be loaded'; job goes on; no review chat to the job model, :363-365) and :373-390 (scenario review re-asked; every review call on the review model, :385); verifier PASS; commit bfa0170"
+          ]
         },
         {
           "id": "M51y-AC5",
           "text": "Through the server API with a scripted fake Ollama whose model loads take measurable time, the swap time spent in the check phase is not counted toward FR71's job time budget, which starts at planning.",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "server/src/http/jobsReviewModel.test.ts:395 (budget 1000 ms, 400 ms real loads; job reaches ready_for_sign_off, not stuck, :458-459; two review-model loads before planning, :466; measured check-phase swap time > budget, :471-472); FR71 ctx.start set in runJob (jobs.ts:1231) after the check phase; verifier PASS .harness/evidence/M51y-T3-verifier.log; commit 3ddf389"
+          ]
         },
         {
           "id": "M51y-AC6",
@@ -25457,16 +25467,73 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M51y-T1",
+          "title": "review_model config; job refused when the review model is missing or not installed; FR77 JSON-validity check covers the review model",
+          "packet": ".harness/tasks/M51y-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "config field plus start-time refusal and version-check extension, proven by API tests"
+          },
+          "attempts": [
+            "Mid attempt 3: PASS - verified by harness:verifier (.harness/evidence/M51y-T1-verifier.log): focused 27 pass exit 0; full bun test 1195 pass 0 fail exit 0; typecheck exit 0; files within allowed list (server.ts added to the packet after attempt 3 as an orchestrator scoping gap); Tests Weakened NO; committed e83bbb6"
+          ],
+          "status": "ACCEPTED"
+        },
+        {
+          "id": "M51y-T2",
+          "title": "both FR78 reviews routed to the review model with a swap before each review and the job model loaded back; reload on every exit from running; review-model load failure is a failed review call; FR41 line names the model",
+          "packet": ".harness/tasks/M51y-T2.md",
+          "routing": {
+            "tier": "Top",
+            "model": "opus",
+            "reason_code": "DIFFICULT_CONCURRENCY",
+            "detail": "lifecycle ownership of which model is resident during and after a job across many exit paths in jobs.ts"
+          },
+          "attempts": [
+            "Top attempt 4, run 1 (continuation 1): reported INTERRUPTED by the previous orchestrator, but the worker was still alive waiting on its background test run; it later completed and returned PASS to the coordinator (files: jobs.ts, jobModel.ts, fake-ollama.ts, jobsReviewModel.test.ts new, m51s-check-proof.test.ts, jobsModelReplies.test.ts; 7/10/1202 pass, typecheck clean; log .harness/evidence/M51y-T2-worker.log)",
+            "Top attempt 4, run 2 (continuation 2, dispatched with handoff .harness/tasks/M51y-T2-handoff.md before run 1 was known to be alive): stopped by the orchestrator once run 1 reported; made no source edits (only .harness/evidence/M51y-T2-worker-c2.log); not a ladder rung",
+            "Verified by harness:verifier (.harness/evidence/M51y-T2-verifier.log): packet Tests command exit 0 - jobsReviewModel 7 pass, m51s-check-proof 10 pass, full bun test 1202 pass 0 fail across 110 files (918.9s), typecheck exit 0; files within allowed list (jobsModelReplies.test.ts judged by the orchestrator as within the exception: its exact FR41 key set must gain the packet-required `model` field; additive, stricter); Tests Weakened NO; committed bfa0170"
+          ],
+          "status": "ACCEPTED"
+        },
+        {
+          "id": "M51y-T3",
+          "title": "AC5 test: check-phase swap time not counted toward FR71 budget",
+          "packet": ".harness/tasks/M51y-T3.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "a test written from an assertion stated in the packet, using T2's fake Ollama load-delay hook"
+          },
+          "attempts": [
+            "Cheap attempt 1: FAIL - test passed (8 pass, typecheck 0) but its non-vacuity assertion multiplied a load-op count by the configured delay (jobsReviewModel.test.ts:447) instead of measuring elapsed swap time as the packet required (verifier)",
+            "Cheap attempt 2: PASS - verified by harness:verifier (.harness/evidence/M51y-T3-verifier.log): packet Tests command exit 0, 8 pass 0 fail (96 expect), typecheck exit 0; only jobsReviewModel.test.ts changed (88+/0-); no jobs.ts change needed; Tests Weakened NO; committed 3ddf389"
+          ],
+          "status": "ACCEPTED"
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        "cd server && bun test scripts/m51s-check-proof.test.ts && bun test && bun run typecheck (M51y-AC6; reviewer to run once, alone - the full suite takes ~15 min). Last observed at T2 (bfa0170) by the verifier: 1202 pass 0 fail, exit 0 (.harness/evidence/M51y-T2-verifier.log); T3 added one test after that."
+      ],
       "follow_ups": [
         "Planning note: Planned 2026-10-16 (owner decision 2026-10-16, Decisions \"A separate review model, and the step-definition review sees existing step files\", commit 744b87c). Size/shape: 6 criteria (run it; size noted here); shape OK (AC1-AC5 through the server API, AC1, AC2, AC4, AC5 with the scripted fake Ollama); complexity signal CONCURRENCY_LIFECYCLE, seam checked: not split further.",
         "Planning decision (Claude): a config that names no review model is treated as a missing review model (the job does not start, with the reason), because FR82 forbids the job model standing in as reviewer. Until M51z adds the name on the Mac, jobs there would be refused once this code runs; this milestone restarts nothing on the Mac.",
         "The config field name for the review model is this milestone's to choose and document; M51z writes it on the Mac.",
         "FR73 (chat waits while a job runs) applies unchanged to the swaps: they are the server's, not a phone action (Edge cases, FR3/FR82). No criterion; do not change it.",
-        "The proof script (server/scripts/m51s-check-proof.ts) on the owner's trial branch has trial-only `--review-model`/`--review-think` options that reroute reviews in its proxy; FR82 makes that the server's job. Any change to the script is test code; M51z must not use the trial override."
+        "The proof script (server/scripts/m51s-check-proof.ts) on the owner's trial branch has trial-only `--review-model`/`--review-think` options that reroute reviews in its proxy; FR82 makes that the server's job. Any change to the script is test code; M51z must not use the trial override.",
+        "server/scripts/m51-readiness.sh never checks review_model (reads only model/num_ctx, lines 17, 64-65, 79-81); it needs a review_model check before M51z's live run. Outside M51y's criteria.",
+        "restoreJobModel throws inside reviewStepDefinitions' finally; its caller (jobs.ts:1142, inside the try at ~1121) records the error as 'The red gate could not run: ...' and the writer loop goes on, not a stuck job as the comment at jobs.ts:2486 says. The next writer attempt reloads the job model (jobs.ts:1064). No test covers a failed reload. (verifier, M51y-T2)",
+        "The scenario review (before approval) loads the review model implicitly by its chat call and not through the model manager (that load path uses confirm=true); after it the review model can stay resident until the job starts (jobsReviewModel.test.ts:279). If the job is cancelled or thrown away before starting, nothing loads the job model back. AC2 speaks of leaving *running*, so this is outside it. (M51y-T2)",
+        "server/scripts/m51s-check-proof.ts:561 log text 'records still name the job model' is now stale: review records name the review model. Script left unchanged per the T2 packet.",
+        "The full `bun test` suite now takes ~15 minutes (918.9s) and two concurrent runs collide on m51s-proof-* temp dirs; run it alone.",
+        "The M51y-AC5 test (jobsReviewModel.test.ts:395) uses the real clock with a 1000 ms budget; the job's planning-and-task phase must stay under it, which could be flaky on a slow machine. Tests in jobsReviewModel.test.ts depend on its first 'setup' test and fail when run alone by name pattern."
       ],
       "complexity_signals": [
         "CONCURRENCY_LIFECYCLE"

@@ -1269,7 +1269,7 @@ C16 (jobs and projects, D-M36-1)
 
 ## M51y — Both check reviews run on a separate review model swapped in for each review, and the job model is always loaded back
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -1299,9 +1299,12 @@ C16 (jobs and projects, D-M36-1); C4 model control
 ### Evidence
 
 - T1 (Mid, attempt 3, PASS, verified; commit e83bbb6): AC3 - `review_model` field in job-model.json; job refused with the reason (record and API) when the config names no review model or it is not installed; FR77 JSON-validity check also runs for the review model when the Ollama version differs (<95/100 refuses, naming it). Verifier run (`.harness/evidence/M51y-T1-verifier.log`): packet Tests command - focused 27 pass exit 0; full `bun test` 1195 pass 0 fail exit 0; `bun run typecheck` exit 0. Files changed all within the packet's allowed list (server.ts added to the packet after attempt 3 as an orchestrator scoping gap). Orchestrator read the test diffs: only setup lines supplying a review model changed; no assertion removed or altered (Tests Weakened: NO). A duplicate verifier dispatched in continuation 1 was cancelled before finishing; its incomplete log was deleted.
-- T2 (Top, attempt 4, DIFFICULT_CONCURRENCY): dispatched in continuation 1; the worker stopped at its turn limit with its own test run still in the background and no report = INTERRUPTED (no ladder rung spent). Its uncommitted changes, if any, are in the working tree and are NOT accepted. Continuation 2: check `git status`/`git diff e83bbb6`, then either dispatch a fresh Top worker with the packet plus a handoff note describing the tree state, or a verifier if the tree looks complete. T3 (Cheap) not yet dispatched; it depends on T2's fake-Ollama load-delay hook.
+- T2 (Top, attempt 4, DIFFICULT_CONCURRENCY, PASS, verified; commit bfa0170): AC1, AC2, AC4. Run 1 (continuation 1) was recorded INTERRUPTED but was still alive waiting on its own test run; it completed and returned PASS to the coordinator. Run 2 (continuation 2, handoff `.harness/tasks/M51y-T2-handoff.md`) was stopped once run 1 reported and made no source edits. Verifier (`.harness/evidence/M51y-T2-verifier.log`): packet Tests command exit 0 - jobsReviewModel 7 pass, m51s-check-proof 10 pass, full `bun test` 1202 pass 0 fail across 110 files (918.9s), typecheck exit 0; files within the allowed list (jobsModelReplies.test.ts: exact FR41 key set gains the packet-required `model` field plus a job-model check; additive); Tests Weakened: NO. Tests: AC1 jobsReviewModel.test.ts:214-251, :254-284; AC2 :240-251, :286-311, :314-340 (review-model-resident-at-exit exercised directly only for stopped); AC4 :342-371, :373-390. Reload sits in reviewStepDefinitions' finally (jobs.ts:2209-2211).
+- T3 (Cheap, BOUNDED_LOW_RISK; attempt 1 FAIL: non-vacuity assertion was load count x configured delay, not measured time; attempt 2 PASS, verified; commit 3ddf389): AC5 - jobsReviewModel.test.ts:395, budget 1000 ms with 400 ms real loads; job reaches ready_for_sign_off not stuck (:458-459); two review-model loads before planning (:466); measured check-phase swap time > budget (:471-472). FR71's ctx.start is set in runJob (jobs.ts:1231), after the check phase. Verifier (`.harness/evidence/M51y-T3-verifier.log`): 8 pass 0 fail, typecheck exit 0, only the test file changed (88+/0-), Tests Weakened: NO.
 
 ### Validation
+
+- `cd server && bun test scripts/m51s-check-proof.test.ts && bun test && bun run typecheck` (M51y-AC6; reviewer to run once, alone - the full suite takes ~15 min). Last observed at T2 (bfa0170) by the verifier: 1202 pass 0 fail, exit 0 (`.harness/evidence/M51y-T2-verifier.log`); T3 added one test after that.
 
 ### Review
 
@@ -1316,6 +1319,12 @@ C16 (jobs and projects, D-M36-1); C4 model control
 - The config field name for the review model is this milestone's to choose and document; M51z writes it on the Mac.
 - FR73 (chat waits while a job runs) applies unchanged to the swaps: they are the server's, not a phone action (Edge cases, FR3/FR82). No criterion; do not change it.
 - The proof script (server/scripts/m51s-check-proof.ts) on the owner's trial branch has trial-only `--review-model`/`--review-think` options that reroute reviews in its proxy; FR82 makes that the server's job. Any change to the script is test code; M51z must not use the trial override.
+- server/scripts/m51-readiness.sh never checks review_model (reads only model/num_ctx, lines 17, 64-65, 79-81); it needs a review_model check before M51z's live run. Outside M51y's criteria.
+- restoreJobModel throws inside reviewStepDefinitions' finally; its caller (jobs.ts:1142, inside the try at ~1121) records it as 'The red gate could not run: ...' and the writer loop goes on, not a stuck job as the comment at jobs.ts:2486 says; the next writer attempt reloads the job model (jobs.ts:1064). No test covers a failed reload.
+- The scenario review (before approval) loads the review model implicitly by its chat call, not through the model manager (that path uses confirm=true); the review model can stay resident until the job starts (jobsReviewModel.test.ts:279), and a job cancelled or thrown away before starting does not load the job model back. AC2 speaks of leaving *running*, so this is outside it.
+- server/scripts/m51s-check-proof.ts:561 log text 'records still name the job model' is now stale (review records name the review model); left unchanged per the T2 packet.
+- The full `bun test` suite now takes ~15 minutes (918.9s); two concurrent runs collide on m51s-proof-* temp dirs. Run it alone.
+- The M51y-AC5 test (jobsReviewModel.test.ts:395) uses the real clock with a 1000 ms budget; the planning-and-task phase must stay under it, which could be flaky on a slow machine. Tests in jobsReviewModel.test.ts depend on its first 'setup' test and fail when run alone by name pattern.
 - Ordering: inserted after M51w (DEFERRED) by the owner decision 2026-10-16, Decisions "A separate review model, and the step-definition review sees existing step files", commit 744b87c (FR82, FR83, AC53; AC51 amended to one live run with no retry): M51x FR83 (code and offline tests) -> M51y FR82 (code and offline tests) -> M51z the one live AC51 run with the review model (fresh owner OK; a miss goes straight back to the owner) -> M51 resumes for run 6 (AC52, amended). Split three ways on MULTIPLE_OUTCOMES + CONCURRENCY_LIFECYCLE, with IMPLEMENTATION_PLUS_LIVE_PROOF kept apart from the code. Ownership: FR83 -> M51x; FR82 -> M51y; FR77 (from M47), FR78 (from M51t), FR81 (from M51r) -> M51y for their 2026-10-16 amendments. Nothing on the Mac changes without a fresh owner OK.
 
 ## M51z — The check reviews on the review model get all twelve of run 5's check sets right in one live run on the Mac
