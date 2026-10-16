@@ -44,6 +44,16 @@ export interface FakeScript {
    * waits between lines. When absent (or it returns undefined) the reply is the single JSON object as before.
    */
   chatChunks?: (req: any) => { chunks: Array<{ content?: string; thinking?: string }>; delayMs?: number } | undefined;
+  /**
+   * M51y: optional wait, in ms, before a model is loaded (an /api/generate load, or a /api/chat that has to load its model
+   * first). Absent: loads are instant, as before.
+   */
+  loadDelayMs?: (model: string) => number;
+  /**
+   * M51y: optional load failure (e.g. out of memory). Asked on each such load; true makes that request an HTTP 500 and nothing is
+   * loaded (the models resident before stay resident). Absent: loads always succeed, as before.
+   */
+  loadFails?: (model: string) => boolean;
 }
 
 /** Fake tokenizer: a letter run costs ceil(len/3), every digit 1, every other non-space character 1. */
@@ -73,6 +83,15 @@ export function startFakeOllama(script: FakeScript = {}): FakeOllama {
     return true;
   };
   const json = (o: unknown, status = 200) => Response.json(o, { status });
+  /** M51y: the scripted delay and failure of a load that would happen; a Response when the load fails. */
+  const scriptedLoad = async (name: string, ctx: number): Promise<Response | null> => {
+    const cur = loaded.get(name);
+    if (cur && cur.context_length === ctx) return null;
+    const delay = script.loadDelayMs?.(name) ?? 0;
+    if (delay > 0) await Bun.sleep(delay);
+    if (script.loadFails?.(name)) return json({ error: `scripted load failure: model ${name} could not be loaded` }, 500);
+    return null;
+  };
 
   const server = Bun.serve({
     port: 0,
@@ -104,6 +123,8 @@ export function startFakeOllama(script: FakeScript = {}): FakeOllama {
           lastPrompt.delete(body.model);
           return json({ model: body.model, done: true, done_reason: "unload" });
         }
+        const failed = await scriptedLoad(body.model, body.options?.num_ctx ?? 4096);
+        if (failed) return failed;
         load(body.model, body.options?.num_ctx ?? 4096);
         return json({ model: body.model, done: true, done_reason: "load" });
       }
@@ -111,6 +132,8 @@ export function startFakeOllama(script: FakeScript = {}): FakeOllama {
         const extra = script.chatReply?.(body) ?? {};
         if (extra.__status) return json({ error: "scripted failure" }, extra.__status);
         const model: string = body.model;
+        const failedLoad = await scriptedLoad(model, body.options?.num_ctx ?? 4096);
+        if (failedLoad) return failedLoad;
         const freshLoad = load(model, body.options?.num_ctx ?? 4096);
         const prompt = (body.messages ?? []).map((m: any) => m.content).join("\n");
         const prev = lastPrompt.get(model) ?? "";

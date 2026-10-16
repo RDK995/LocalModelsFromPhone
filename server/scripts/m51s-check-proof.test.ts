@@ -208,21 +208,22 @@ describe("M51s check proof", () => {
       expect(good.step_definition_attempts[0].red_gate.result).toBe("passed");
       expect(good.checks_frozen).toBe(true);
 
-      // the model's questions/proposal/step-definition calls were answered by the replay; the reviews reached the fake with think:false
+      // the model's questions/proposal/step-definition calls were answered by the replay; the reviews reached the fake with think:false on the review model (FR82)
       for (const seen of [bad, good]) {
         const by = (c: string, a: string) => seen.model_calls_seen_by_proxy.filter((x: any) => x.call === c && x.action === a).length;
         expect(by("questions", "replayed")).toBeGreaterThanOrEqual(1);
         expect(by("proposal", "replayed")).toBeGreaterThanOrEqual(1);
         expect(by("step_definitions", "replayed")).toBeGreaterThanOrEqual(1);
         expect(by("scenario_review", "forwarded")).toBeGreaterThanOrEqual(1);
-        expect(seen.model_calls_seen_by_proxy.filter((x: any) => x.action === "forwarded").every((x: any) => x.think === false && x.model === MODEL && x.num_ctx === NUM_CTX)).toBe(true);
+        expect(seen.model_calls_seen_by_proxy.filter((x: any) => x.action === "forwarded").every((x: any) => x.think === false && x.model === FAKE_REVIEW_MODEL && x.num_ctx === NUM_CTX)).toBe(true);
       }
       const classes = fake.requests.filter((r) => r.path === "/api/chat").map((r) => classifyRequest(r.body));
       expect(classes.length).toBeGreaterThan(0);
       expect(classes.every((c) => c === "scenario_review" || c === "step_definition_review")).toBe(true);
       for (const r of fake.requests.filter((r) => r.path === "/api/chat")) {
         expect(r.body.think).toBe(false);
-        expect(r.body.model).toBe(MODEL);
+        // FR82: the reviews (the only calls forwarded) run on the config's review model.
+        expect(r.body.model).toBe(FAKE_REVIEW_MODEL);
         expect(r.body.options.num_ctx).toBe(NUM_CTX);
       }
 

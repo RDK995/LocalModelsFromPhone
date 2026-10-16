@@ -4,7 +4,7 @@ import { tmpdir } from "os";
 import { join } from "path";
 import { createServer, setValidToken, type OllamaStateClient } from "./server";
 import { createProject } from "../jobs/createProject";
-import { MODEL_REPLY_CLIP_CHARS } from "../jobs/jobModel";
+import { JOB_MODEL, MODEL_REPLY_CLIP_CHARS } from "../jobs/jobModel";
 
 /**
  * M51g-AC1/AC2: every job model call records the reply text (clipped, marked), its full length and the thinking
@@ -167,8 +167,10 @@ describe("model replies are kept on model_calls[] (M51g)", () => {
     await waitUntil(api, job.id, (j) => j.state === "waiting_for_you" && j.waiting_for === "approval", "waiting for approval");
     const proposalLogs = logLines.filter((l) => l.step === "proposal");
     expect(proposalLogs.map((l) => [l.attempt, l.outcome])).toEqual([[1, "ok"], [2, "ok"]]);
+    expect(proposalLogs.every((l) => l.model === JOB_MODEL)).toBe(true);
     expect(Object.keys(proposalLogs[0]).sort()).toEqual(
-      ["event", "step", "think", "attempt", "wall_ms", "load_duration", "prompt_eval_count", "prompt_eval_duration", "eval_count", "eval_duration", "thinking_chars", "outcome"].sort()
+      // FR82: the line also names the model that answered.
+      ["event", "step", "model", "think", "attempt", "wall_ms", "load_duration", "prompt_eval_count", "prompt_eval_duration", "eval_count", "eval_duration", "thinking_chars", "outcome"].sort()
     );
   }, 240000);
 

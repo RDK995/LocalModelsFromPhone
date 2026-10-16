@@ -266,6 +266,11 @@ export class JobService {
   private readonly questionWaiters = new Map<string, { job: Job; resolve: (option: string) => void }>();
   /** FR73: one abort controller per run of a job (made in `startJob`); Stop aborts it. */
   private readonly runs = new Map<string, AbortController>();
+  /**
+   * FR82: jobs whose step-definition review has (or may have) swapped the review model in and not yet loaded the job model
+   * back. While any is here `isRunning()` stays true, so a job stopped mid-review cannot have a chat reply cut by its swap back.
+   */
+  private readonly reviewSwapped = new Set<string>();
   /** FR77: the pinned-Ollama-version gate every start goes through; null when no version reader was given. */
   private readonly versionGate: OllamaVersionGate | null;
   /** FR77: the queued job the scheduler handed over that waits for the version verdict (it holds the queue). */
@@ -283,6 +288,13 @@ export class JobService {
   private get jobNumCtx(): number {
     this.refuseUnusableConfig();
     return this.models.config?.numCtx ?? JOB_NUM_CTX;
+  }
+  /**
+   * FR82: the model FR78's two reviews run on: the config's "review_model". A config without one never starts a job
+   * (reviewModelRefusal), so the job model stands in only when no config was given at all (the FR62(b) defaults, tests).
+   */
+  private get reviewModelName(): string {
+    return this.models.config?.reviewModel ?? this.jobModelName;
   }
   private refuseUnusableConfig(): void {
     if (this.models.configRefusal !== undefined) throw new Error(this.models.configRefusal);
@@ -412,7 +424,7 @@ export class JobService {
    * pre-start step on the job model, so it holds Ollama too: chat waits, and no reply is cut when the job then starts.
    */
   isRunning(): boolean {
-    const aboutToStart = this.starting.size > 0 || this.gating !== null;
+    const aboutToStart = this.starting.size > 0 || this.gating !== null || this.reviewSwapped.size > 0;
     return aboutToStart || this.store.list().some((job) => job.state === "running");
   }
 
@@ -2116,7 +2128,7 @@ export class JobService {
       job.model_calls.push({
         at,
         step: "scenario_review",
-        model: this.jobModelName,
+        model: this.reviewModelName,
         duration_ms: Date.now() - startedAt,
         outcome,
         ...replyRecord(sink.content, sink.thinkingChars, REVIEW_REPLY_CLIP_CHARS),
@@ -2155,6 +2167,7 @@ export class JobService {
     writerAttempt: number
   ): Promise<{ passed: boolean; reasons: Array<{ step: string; reason: string }> } | null> {
     let verdict: { passed: boolean; reasons: Array<{ step: string; reason: string }> } | null = null;
+    try {
     for (let attempt = 1; attempt <= MAX_REVIEW_CALLS && !verdict; attempt++) {
       const job = this.store.load(id);
       if (!job || job.state === "thrown_away") return null;
@@ -2164,6 +2177,8 @@ export class JobService {
       let cutOff = false;
       const sink: ReplySink = { content: "", thinkingChars: 0 };
       try {
+        // FR82: the review model is loaded first; a failed load is this call failing (no request is sent to any model).
+        await this.ensureReviewModel(id);
         const content = await this.chatLogged(this.stepDefinitionReviewRequest(job, language, worktree, featurePath, written), "step_definition_review", attempt, this.signalFor(id), sink);
         const cutOffAt = reviewCutOff(sink);
         const checked = cutOffAt === undefined ? parseVerdict(content, "step") : { ok: false as const, reason: cutOffAt };
@@ -2178,7 +2193,7 @@ export class JobService {
       job.model_calls.push({
         at,
         step: "step_definition_review",
-        model: this.jobModelName,
+        model: this.reviewModelName,
         duration_ms: Date.now() - startedAt,
         outcome,
         ...replyRecord(sink.content, sink.thinkingChars, REVIEW_REPLY_CLIP_CHARS),
@@ -2188,6 +2203,11 @@ export class JobService {
       });
       job.updated_at = at;
       this.save(job);
+    }
+    } finally {
+      // FR82 / FR81: the job model goes back in before anything else happens to the job: the writer's next call, or its
+      // leaving running (stuck, stopped, ready for sign-off), all of which come after this review.
+      await this.restoreJobModel(id);
     }
     const result = verdict ?? {
       passed: false,
@@ -2223,7 +2243,7 @@ export class JobService {
         : "The step definitions import no project files."
     );
     return {
-      model: this.jobModelName,
+      model: this.reviewModelName,
       messages: [
         {
           role: "system",
@@ -2268,7 +2288,7 @@ export class JobService {
     parts.push(`The proposal to review (each scenario shows its label, "(new)" or "(keeps working)"; a step marked "(new)" is a step that does not exist yet):\n${proposalText}`);
     parts.push(library.length > 0 ? `The project's existing step library:\n${library.map((phrase) => `- "${phrase}"`).join("\n")}` : "The project's existing step library is empty.");
     return {
-      model: this.jobModelName,
+      model: this.reviewModelName,
       messages: [
         {
           role: "system",
@@ -2444,6 +2464,39 @@ export class JobService {
     }
   }
 
+  /**
+   * FR82: before each step-definition review call (the job is running), the review model becomes the resident model through
+   * the model manager, at the job's num_ctx; the job is marked swapped first, as a failed load may already have unloaded the
+   * job model. Throws (the review call then counts as failed) when the job was stopped or the load fails.
+   */
+  private async ensureReviewModel(id: string): Promise<void> {
+    if (this.stopped(id)) throw new Error("The job was stopped.");
+    const port = this.models.jobModel;
+    if (!port) return;
+    this.reviewSwapped.add(id);
+    try {
+      await port.ensureLoaded(this.reviewModelName, this.jobNumCtx);
+    } catch (error) {
+      throw new Error(`The review model ${this.reviewModelName} could not be loaded: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  }
+
+  /**
+   * FR82 / FR81: after a review that swapped the review model in, the job model is loaded back at its num_ctx, also when the
+   * job was stopped meanwhile (it is the model left loaded). A failed load throws, which ends the step (the job is stuck).
+   */
+  private async restoreJobModel(id: string): Promise<void> {
+    const port = this.models.jobModel;
+    if (!port || !this.reviewSwapped.has(id)) return;
+    try {
+      await port.ensureLoaded(this.jobModelName, this.jobNumCtx);
+    } catch (error) {
+      throw new Error(`The job model ${this.jobModelName} could not be loaded: ${error instanceof Error ? error.message : String(error)}`);
+    } finally {
+      this.reviewSwapped.delete(id);
+    }
+  }
+
   /** FR73: the abort signal of the job's current run, if it has one. */
   private signalFor(id: string): AbortSignal | undefined {
     return this.runs.get(id)?.signal;
@@ -2526,6 +2579,7 @@ export class JobService {
       }
       this.log({
         step,
+        model: request.model,
         think: request.think,
         attempt,
         wall_ms: Date.now() - startedAt,

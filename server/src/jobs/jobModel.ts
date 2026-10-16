@@ -63,6 +63,8 @@ export const MAX_JOB_MS = 60 * 60 * 1000;
 /** FR41: one job model request (one attempt of one step). Same fields as deep research's log line. */
 export interface JobCallLog {
   step: "plan" | "worker" | "proposal" | "scenario_review" | "step_definitions" | "step_definition_review";
+  /** FR82: the model that answered (the review model for FR78's two reviews, the job model for every other call). */
+  model: string;
   think: boolean | undefined;
   /** The attempt number; for worker calls, the turn number within the task. */
   attempt: number;
