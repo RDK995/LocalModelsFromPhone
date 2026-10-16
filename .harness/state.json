@@ -25300,7 +25300,7 @@
         "FR83"
       ],
       "traces": "AC53, AC51, AC52",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "99d860771e51a6000c2f311d7a3e8bdd097261ec on m51x-existing-step-files-in-review",
@@ -25310,25 +25310,33 @@
           "id": "M51x-AC1",
           "text": "Through the server API with a scripted fake Ollama, for a TypeScript and a Python project that already have step-definition files, the step-definition review's request contains each of the project's step-definition files with its content as it was before the job, marked as already in the project and not under review, apart from the new step definitions under review; a step-definition file the job changes appears there only in its pre-job form, and a file the job adds appears only among the files under review.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsStepDefinitionReview.test.ts:326 (TypeScript, API) and server/src/http/jobsStepDefinitionReviewPython.test.ts:154 (Python, API): existing-files section marked already in the project / not under review, added file only under review; changed-file clause by unit test server/src/jobs/stepReview.test.ts:67 (readPreJobStepFiles reads base-commit content), the alternative the packet allowed - no API test of a changed file; verifier PASS, .harness/evidence/M51x-T1-verifier.log"
+          ]
         },
         {
           "id": "M51x-AC2",
           "text": "Through the server API with a scripted fake Ollama, the step-definition review's instructions say the existing files are the step library's code and are not under review, and that a new step definition that defines again a step the existing files already define is a reason to fail; FR78(B)'s other fail grounds, M51v's worked pass examples and red-gate sentence, and temperature 0 with seed 78 are still in the request.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsStepDefinitionReview.test.ts:349 and jobsStepDefinitionReviewPython.test.ts:172: step library's code / not under review wording, fail ground (4) redefining an existing step, grounds (1)-(3), red-gate sentence, two worked pass examples, temperature 0 seed 78; verifier PASS, .harness/evidence/M51x-T1-verifier.log"
+          ]
         },
         {
           "id": "M51x-AC3",
           "text": "Through the server API with a scripted fake Ollama, a job on a project with no existing step-definition files still gets its step-definition review, and the request says there are none.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsStepDefinitionReview.test.ts:367 and jobsStepDefinitionReviewPython.test.ts:180: 'The project has no existing step-definition files.' and the review ran; unit server/src/jobs/stepReview.test.ts:88; verifier PASS, .harness/evidence/M51x-T1-verifier.log"
+          ]
         },
         {
           "id": "M51x-AC4",
           "text": "`cd server && bun test scripts/m51s-check-proof.test.ts && bun test && bun run typecheck` exits 0.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "Not yet run in full by an independent check: focused part (scripts/m51s-check-proof.test.ts) and typecheck pass in .harness/evidence/M51x-T1-verifier.log; full bun test is for the reviewer to run"
+          ]
         }
       ],
       "tasks": [
@@ -25344,18 +25352,21 @@
           },
           "attempts": [
             "Mid attempt 3: FAIL (worker: change complete, 30 pass/1 fail; scripts/m51s-check-proof.test.ts fake reviewer keys on whole-prompt text `greeting = \"\"`, now present via the kit's pre-job greet.steps.ts; file outside Files Allowed To Change - orchestrator scoping gap, packet amended)",
-            "Top attempt 4 (opus, escalated after Mid attempt 3 FAIL): DISPATCHED, not yet reported when this phase handed back CONTINUE; its uncommitted edits may be in the working tree and are not verified"
+            "Top attempt 4 (opus, escalated after Mid attempt 3 FAIL): PASS - worker return lost (completed after the previous orchestrator ended); verified from the repository by harness:verifier: packet Tests command (incl. jobsStepDefinitionReviewPython.test.ts) 31 pass/0 fail, typecheck exit 0, no scope violations, no tests weakened (.harness/evidence/M51x-T1-verifier.log); committed 7b9a992"
           ],
-          "status": "IN_FLIGHT"
+          "status": "ACCEPTED"
         }
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        "cd server && bun test scripts/m51s-check-proof.test.ts && bun test && bun run typecheck (M51x-AC4; reviewer to run once)"
+      ],
       "follow_ups": [
         "Planning note: Planned 2026-10-16 (owner decision 2026-10-16, Decisions \"A separate review model, and the step-definition review sees existing step files\", commit 744b87c). Size/shape: 4 criteria (run it); shape OK (AC1-AC3 through the server API with the scripted fake Ollama); complexity signals for this part: none named; first part of a three-way plan split on MULTIPLE_OUTCOMES + CONCURRENCY_LIFECYCLE.",
         "AC53's FR83 clause (the step-definition review request contains the pre-job step-definition files marked as not under review) is proven here; AC53's FR82 clauses are M51y's.",
-        "Made by Claude (recorded in the Decisions entry): FR83 sends all pre-job step-definition files; toy projects are small, so no size cap is planned."
+        "Made by Claude (recorded in the Decisions entry): FR83 sends all pre-job step-definition files; toy projects are small, so no size cap is planned.",
+        "Verifier observation (T1): the calls-to-new-code sentence, think:false and the JSON schema are kept in the request but not asserted by M51x tests (AC2 does not name them)."
       ],
       "complexity_signals": [],
       "ordering_decision": "Ordering: inserted after M51w (DEFERRED) by the owner decision 2026-10-16, Decisions \"A separate review model, and the step-definition review sees existing step files\", commit 744b87c (FR82, FR83, AC53; AC51 amended to one live run with no retry): M51x FR83 (code and offline tests) -> M51y FR82 (code and offline tests) -> M51z the one live AC51 run with the review model (fresh owner OK; a miss goes straight back to the owner) -> M51 resumes for run 6 (AC52, amended). Split three ways on MULTIPLE_OUTCOMES + CONCURRENCY_LIFECYCLE, with IMPLEMENTATION_PLUS_LIVE_PROOF kept apart from the code. Ownership: FR83 -> M51x; FR82 -> M51y; FR77 (from M47), FR78 (from M51t), FR81 (from M51r) -> M51y for their 2026-10-16 amendments. Nothing on the Mac changes without a fresh owner OK.",
