@@ -1250,7 +1250,7 @@ Use the allowed fix round: insert a correction milestone (e.g. M51v) before a se
 
 ## M51v — The check reviews carry worked examples of good checks, expect new checks to fail first, keep whole replies, and the lint record names what it fixed
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1264,13 +1264,15 @@ C16 (jobs and projects, D-M36-1)
 
 ### As-Built
 
+.harness/as-built/M51v.md - RECORDED - 8/8 files attributed; component C16; 4 edges (3 component/test, 1 to external uv/ruff); no claim mismatches (note: C16 defined only under ## Deviations D-M36-1, not ## Components)
+
 ### Acceptance Criteria
 
-- [ ] **M51v-AC1**: Through the server API with a scripted fake Ollama, the scenario review's request includes worked examples, each marked as a pass, of proposals that use steps not yet in the step library, written from the good proposals M51u's scenario review failed (jobs 01, 03 and 06 under `.harness/evidence/M51u/good/`); the request still carries the new-step sentence and FR78(A)'s fail grounds, as the requests the fake Ollama receives show.
-- [ ] **M51v-AC2**: Through the server API with a scripted fake Ollama, the step-definition review's request tells the reviewer that the red gate requires each *new* scenario to fail before the change is made, so a `Then` whose assertion fails until the change is made is expected and is not a reason to fail, and includes worked examples, each marked as a pass, written from the step definitions M51u's review failed (job 02: a call to `greet(guest, title)` the change will add; job 03: an assertion that fails until `greet` is changed); the request still carries the calls-to-new-code sentence and FR78(B)'s fail grounds.
-- [ ] **M51v-AC3**: Through the server API with a scripted fake Ollama, a scenario-review or step-definition-review reply of at least 4,000 characters is read in full and kept in full in the job record, and a review reply that stops at the length limit (`done_reason` "length") is recorded as cut off and re-asked as an invalid verdict rather than read as a verdict; review calls still run with temperature 0 and seed 78.
-- [ ] **M51v-AC4**: Through the server API, when a Python job's step file has a lint finding that the safe fixes resolve, the job record's lint/typecheck entry names each resolved finding (its rule and file), not only the files the fixes changed.
-- [ ] **M51v-AC5**: `cd server && bun test scripts/m51s-check-proof.test.ts && bun test && bun run typecheck` exits 0.
+- [x] **M51v-AC1**: Through the server API with a scripted fake Ollama, the scenario review's request includes worked examples, each marked as a pass, of proposals that use steps not yet in the step library, written from the good proposals M51u's scenario review failed (jobs 01, 03 and 06 under `.harness/evidence/M51u/good/`); the request still carries the new-step sentence and FR78(A)'s fail grounds, as the requests the fake Ollama receives show.
+- [x] **M51v-AC2**: Through the server API with a scripted fake Ollama, the step-definition review's request tells the reviewer that the red gate requires each *new* scenario to fail before the change is made, so a `Then` whose assertion fails until the change is made is expected and is not a reason to fail, and includes worked examples, each marked as a pass, written from the step definitions M51u's review failed (job 02: a call to `greet(guest, title)` the change will add; job 03: an assertion that fails until `greet` is changed); the request still carries the calls-to-new-code sentence and FR78(B)'s fail grounds.
+- [x] **M51v-AC3**: Through the server API with a scripted fake Ollama, a scenario-review or step-definition-review reply of at least 4,000 characters is read in full and kept in full in the job record, and a review reply that stops at the length limit (`done_reason` "length") is recorded as cut off and re-asked as an invalid verdict rather than read as a verdict; review calls still run with temperature 0 and seed 78.
+- [x] **M51v-AC4**: Through the server API, when a Python job's step file has a lint finding that the safe fixes resolve, the job record's lint/typecheck entry names each resolved finding (its rule and file), not only the files the fixes changed.
+- [x] **M51v-AC5**: `cd server && bun test scripts/m51s-check-proof.test.ts && bun test && bun run typecheck` exits 0.
 
 ### Baseline
 
@@ -1294,12 +1296,15 @@ C16 (jobs and projects, D-M36-1)
 
 ### Review
 
+- Cycle 1: PASS. Reviewer tier Mid (sonnet; ORDINARY_IMPLEMENTATION; all three tasks Mid/sonnet), diff 1211d09..00befaa, whole milestone, every criterion graded. Per criterion: AC1 PASS, AC2 PASS, AC3 PASS, AC4 PASS, AC5 PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 1 OPTIONAL (recorded under Follow-ups). Review log .harness/evidence/M51v-review.log (proof 9 pass; full suite 1166 pass/0 fail; tsc clean).
+
 ### Review Cycles
 
 0
 
 ### Follow-ups
 
+- Review cycle 1 OPTIONAL (not implemented): when a later check fails after the safe fixes, the failed step_file_checks event does not name the findings the safe fixes resolved, although the result carries `resolved` (server/src/jobs/jobs.ts, failed-event push near line 1090). Suggested: append the same resolved list to the failed event's detail.
 - Planning note: Planned 2026-10-16 (owner decision "1", fix and retry). Size/shape: 5 criteria (run it); shape OK (AC1-AC4 through the server API with the scripted fake Ollama); complexity signals: none named; not split.
 - The worked examples are written from the proof's own known-good fixtures (the owner's chosen fix), so a pass in M51w shows the reviews accept these shapes, not that they generalise; AC52 (run 6) is the wider test.
 - Not directly addressed by this round's fixes, so M51w may still miss on them: M51u's bad/04 and bad/05 scenario-review reasons did not name their run 5 faults, and the step-definition review passed bad/05's step definitions on all four attempts. Fix (c) may help bad/06, whose reply was cut off.
