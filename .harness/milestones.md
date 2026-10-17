@@ -1301,7 +1301,7 @@ e3b82c8bd400bce516db497f0bc75ad77292958a on m51za-brace-check
 
 ## M51zb — The scenario proposal request and the no-new-step send-back show a literal new-step example, and the proposal schema refuses an empty Examples table
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -1328,9 +1328,15 @@ bae14a890028efdf190214fc346816e9e2d74b11 on m51zb-new-step-example
 
 ### Evidence
 
-- CONTINUE handoff 2026-10-17: T1 (Mid, attempt 3, ORDINARY_IMPLEMENTATION) worker returned PASS; changes UNCOMMITTED in server/src/jobs/scenarios.ts, server/src/jobs/jobs.ts, server/src/http/jobsProposalRules.test.ts. Verifier: focused leg 70 pass 0 fail, files within allowed list, Tests Weakened NO, AC1-AC3 named tests present; full bun test + typecheck legs still running (pid 10402) writing .harness/evidence/M51zb-T1-verifier.log, no EXIT= yet. T1 NOT yet accepted. Next: when that log has EXIT=0 with full-suite 0 fail and clean typecheck (or a fresh verifier re-run), accept, commit T1 by path, record evidence, set REVIEW.
+- T1 (Mid, attempt 3, ORDINARY_IMPLEMENTATION, PASS, verified; commit 20e9bf7): `NEW_STEP_EXAMPLE` (`{"new_step": "farewell returns \"Goodbye, Ken!\""}`) and `NEW_STEP_PLACE` exported from server/src/jobs/scenarios.ts; both added to the proposal request system text (server/src/jobs/jobs.ts proposalRequest, existing sentences kept) and appended to NO_NEW_STEP_REASON (existing text kept as prefix); proposalSchema Examples `header` and `rows` get `minItems: 1`; validator unchanged. Continuation 1: the first verifier's background run completed - focused 70 pass / 0 fail, full `bun test` 1219 pass / 0 fail across 110 files (951.82 s), `tsc --noEmit` clean, EXIT=0 (`.harness/evidence/M51zb-T1-verifier.log`); sources last modified 15:27, before that run started, and the commits between its header (00d5597) and the accepted tree are .harness-only. A second verifier confirmed files changed are within Files Allowed To Change and Tests Weakened NO (test diff is additions only); its redundant full-suite re-run was stopped and its partial log removed.
+- M51zb-AC1: `it("M51zb-AC1: ...")` in server/src/http/jobsProposalRules.test.ts - request system text contains NEW_STEP_EXAMPLE and "never an Examples column name"; a proposal with the example step is accepted with no proposal_rejected (`.harness/evidence/M51zb-T1-verifier.log`).
+- M51zb-AC2: `it("M51zb-AC2: ...")` same file - the proposal_rejected reason contains NO_NEW_STEP_REASON with the example and the column statement; the retry request contains it (`.harness/evidence/M51zb-T1-verifier.log`).
+- M51zb-AC3: `it("M51zb-AC3: ...")` same file - format Examples `header.minItems` and `rows.minItems` are 1; a proposal with no Examples is accepted; `header: []` is refused with '"header" must be a non-empty list of strings', carried on the retry (`.harness/evidence/M51zb-T1-verifier.log`).
+- M51zb-AC4: full suite 1219 pass / 0 fail, typecheck clean, EXIT=0; no test removed or weakened (`.harness/evidence/M51zb-T1-verifier.log`).
 
 ### Validation
+
+- `cd server && bun test && bun run typecheck` - PASS on the T1 tree (commit 20e9bf7): 1219 pass / 0 fail, typecheck clean, EXIT=0 (`.harness/evidence/M51zb-T1-verifier.log`). Full suite takes about 16 minutes; run it in the background or in file groups.
 
 ### Review
 
