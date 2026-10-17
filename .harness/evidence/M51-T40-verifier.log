@@ -1,0 +1,37 @@
+commit f8c8ed0
+$ packet tests
+7
+exit 0
+?? .harness/evidence/M51-T40-verifier.log
+?? .harness/evidence/M51/run7-diagnosis/
+bun test v1.4.0 (1381054db)
+
+ 16 pass
+ 0 fail
+ 44 expect() calls
+Ran 16 tests across 2 files. [2.32s]
+bun exit 0
+== pytest
+tests/test_greet.py ...                                                  [100%]
+
+============================== 3 passed in 0.01s ===============================
+exit 0
+== behave
+    Then the greeting is "Hello, Ken!"    # features/steps/greet_steps.py:18
+
+1 feature passed, 0 failed, 1 skipped
+3 scenarios passed, 0 failed, 1 skipped
+9 steps passed, 0 failed, 3 skipped
+Took 0min 0.000s
+exit 0
+== full pytest
+
+============================== 3 passed in 0.00s ===============================
+exit 0
+== full behave
+
+2 features passed, 0 failed, 0 skipped
+4 scenarios passed, 0 failed, 0 skipped
+12 steps passed, 0 failed, 0 skipped
+Took 0min 0.001s
+exit 0
