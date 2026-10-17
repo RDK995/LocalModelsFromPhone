@@ -26663,9 +26663,19 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "long live-environment run of an already-verified driver; started detached, checked by continuations"
           },
-          "attempts": [],
-          "status": "DISPATCHED",
-          "evidence": []
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "CONTINUE",
+              "detail": "driver started ONCE, detached, 2026-10-17 10:36:48 BST, pids 24940 (bash) / 24942 (bun); handoff .harness/tasks/M51-T30.handoff.md; must never be started again"
+            }
+          ],
+          "status": "RUNNING",
+          "evidence": [
+            ".harness/evidence/M51/run6/pre-run-readiness.log",
+            ".harness/tasks/M51-T30.handoff.md"
+          ]
         }
       ],
       "reviews": [],
