@@ -1299,7 +1299,7 @@ Evidence check (do NOT re-run the live run): `tail -5 .harness/evidence/M51z/liv
 
 ## M51za — A plan whose new step holds a {placeholder} is sent back, and a new step that no step definition matches is named to the writer before the red gate
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1321,6 +1321,8 @@ C16 (jobs and projects, D-M36-1)
 - [ ] **M51za-AC4**: `cd server && bun test && bun run typecheck` pass with no test removed or weakened.
 
 ### Baseline
+
+e3b82c8bd400bce516db497f0bc75ad77292958a on m51za-brace-check
 
 ### Evidence
 

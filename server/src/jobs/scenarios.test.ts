@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll, afterAll } from "bun:test";
-import { mkdtempSync, rmSync, writeFileSync, cpSync, mkdirSync } from "fs";
+import { mkdtempSync, rmSync, writeFileSync, cpSync, mkdirSync, readFileSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
 import { createProject } from "./createProject";
@@ -13,6 +13,7 @@ import {
   validateProposal,
   checkProposal,
   NO_NEW_SCENARIO_REASON,
+  NEW_STEP_BRACE_REASON,
   renderFeature,
   renderPlainText,
   type Proposal,
@@ -193,6 +194,37 @@ describe("validateProposal", () => {
     const b = raw();
     b.scenarios[0].given = [{ foo: "bar" }];
     expect(validateProposal(b, lib)).toBeNull();
+  });
+
+  it("M51za-AC1: a new_step containing { or } is rejected with the quoted-value reason, naming the step", () => {
+    for (const text of ["I call farewell with {string}", "I say {", "I say }"]) {
+      const p = raw();
+      p.scenarios[0].when = [{ new_step: text }];
+      const r = checkProposal(p, lib);
+      if (r.ok) throw new Error(`expected "${text}" to be rejected`);
+      expect(r.reason).toContain(NEW_STEP_BRACE_REASON);
+      expect(r.reason).toContain(`Scenario "Greet Ann", When step "${text}"`);
+    }
+    expect(NEW_STEP_BRACE_REASON).toContain('I call farewell with "Ken"');
+    expect(NEW_STEP_BRACE_REASON).toContain("I call farewell with {string}");
+  });
+
+  it("M51za-AC1: a new_step with the value written in quotes is accepted, and library phrases with {placeholders} are unaffected", () => {
+    const p = raw();
+    p.scenarios[0].when = [{ new_step: 'I call farewell with "Ken"' }];
+    expect(checkProposal(p, lib).ok).toBe(true);
+    const q = raw();
+    q.scenarios[0].given = [{ phrase: "the name {string}", args: ["Ann"] }];
+    expect(checkProposal(q, lib).ok).toBe(true);
+  });
+
+  it("M51za-AC2: run 6 job 01's stored proposal is rejected by the brace rule, with no model call", () => {
+    const path = join(import.meta.dir, "..", "..", "..", ".harness", "evidence", "M51", "run6", "records", "01-ts-farewell.json");
+    const stored = JSON.parse(readFileSync(path, "utf8"));
+    const r = checkProposal(stored.approved_scenarios.proposal, lib);
+    if (r.ok) throw new Error("expected the stored proposal to be rejected");
+    expect(r.reason).toContain(NEW_STEP_BRACE_REASON);
+    expect(r.reason).toContain('When step "I call farewell with {string}"');
   });
 });
 

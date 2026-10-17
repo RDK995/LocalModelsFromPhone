@@ -4,7 +4,7 @@ import { tmpdir } from "os";
 import { join } from "path";
 import { createServer, setValidToken, type OllamaStateClient } from "./server";
 import { createProject } from "../jobs/createProject";
-import { NO_NEW_STEP_REASON } from "../jobs/scenarios";
+import { NO_NEW_STEP_REASON, NEW_STEP_BRACE_REASON } from "../jobs/scenarios";
 
 // M51j: the proposal request states the two rules its checker enforces (values per library phrase; at least one new step).
 const base = mkdtempSync(join(tmpdir(), "jobs-prop-rules-"));
@@ -112,5 +112,21 @@ describe("proposal request states its rules (Python kit)", () => {
     const rejected = shown.events.find((e: any) => e.kind === "proposal_rejected");
     expect(rejected.detail).toContain('"I greet them"');
     expect(rejected.detail).toContain("takes no values");
+  });
+
+  it("M51za-AC1: a new step with { or } is rejected with the quoted-value reason; the retry carries it and a quoted step is accepted", async () => {
+    const withStep = (when: string) =>
+      JSON.stringify({ feature: "Greeting", scenarios: [{ name: "Greet", given: [{ phrase: 'the name "{name}"', args: ["Ann"] }], when: [{ new_step: when }], then: [{ new_step: "the greeting is polite" }] }] });
+    const job = await run(withStep("I call farewell with {string}"), withStep('I call farewell with "Ken"'));
+    const shown = await waitFor(job.id, "waiting_for_you");
+    const rejected = shown.events.find((e: any) => e.kind === "proposal_rejected");
+    expect(rejected.detail).toContain(NEW_STEP_BRACE_REASON);
+    expect(rejected.detail).toContain('When step "I call farewell with {string}"');
+    const retry = proposalRequests()[1];
+    expect(retry).toBeDefined();
+    const retryText = retry.messages.map((m: any) => m.content).join("\n");
+    expect(retryText).toContain(NEW_STEP_BRACE_REASON);
+    expect(shown.proposals).toHaveLength(1);
+    expect(JSON.stringify(shown.proposals[0])).toContain('I call farewell with \\"Ken\\"');
   });
 });

@@ -1,0 +1,4 @@
+$ tsc --noEmit
+src/jobs/jobs.ts(1140,27): error TS2304: Cannot find name 'unmatchedNewSteps'.
+src/jobs/jobs.ts(1145,67): error TS7006: Parameter 'u' implicitly has an 'any' type.
+src/jobs/jobs.ts(1146,114): error TS7006: Parameter 'c' implicitly has an 'any' type.

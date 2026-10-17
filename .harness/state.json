@@ -25719,10 +25719,10 @@
       "architecture": "C16 (jobs and projects, D-M36-1)",
       "requirements": [],
       "traces": "AC46, AC49, AC52",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "e3b82c8bd400bce516db497f0bc75ad77292958a on m51za-brace-check",
       "as_built": null,
       "criteria": [
         {

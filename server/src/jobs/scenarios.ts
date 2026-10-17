@@ -173,7 +173,10 @@ function validateStep(v: unknown, library: Set<string>, where: string): Checked<
     }
     return { ok: true, value: { phrase: v.phrase, args: [...v.args] } };
   }
-  if (nonEmpty(v.new_step)) return { ok: true, value: { new_step: v.new_step } };
+  if (nonEmpty(v.new_step)) {
+    if (/[{}]/.test(v.new_step)) return fail(`${where} "${v.new_step}": ${NEW_STEP_BRACE_REASON}`);
+    return { ok: true, value: { new_step: v.new_step } };
+  }
   return fail(`${where}: a step needs either a "phrase" (a library phrase) or a non-empty "new_step".`);
 }
 
@@ -202,6 +205,10 @@ function validateExamples(v: unknown, scenario: string): Checked<Examples> {
   }
   return { ok: true, value: { header: [...v.header], rows } };
 }
+
+/** M51za: a new step is plain text, so braces in it are refused; the value goes in quotes instead of a {placeholder}. */
+export const NEW_STEP_BRACE_REASON =
+  'A new step is plain text with no placeholders, so it must not contain { or }. Write the actual value in quotes instead, for example I call farewell with "Ken" instead of I call farewell with {string}.';
 
 export const NO_NEW_STEP_REASON =
   "The plan adds no new step to check: every step is already in the step library. Add at least one new step (new_step) that checks the behaviour this job asks for.";
