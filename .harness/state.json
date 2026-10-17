@@ -25719,7 +25719,7 @@
       "architecture": "C4, C5, C7, C9, C11; new job/project component pending owner agreement (see Follow-ups)",
       "requirements": [],
       "traces": "AC49, AC52",
-      "status": "IN_PROGRESS",
+      "status": "BLOCKED",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "5f73b8d17cfb5ba49c9312dee9847069f51d3583 on m51-six-live-jobs",
@@ -25742,7 +25742,8 @@
             ".harness/milestones.md M51 Evidence: owner consent for the fifth run, 2026-10-13",
             ".harness/evidence/M51/run5/readiness.log",
             ".harness/evidence/M51-T26-verifier.log",
-            ".harness/evidence/M51/run6/readiness.log (run 6: one restart 2026-10-17 10:35:11, pid 1061 -> 24505, readiness exit 0 with M51_JOB_MODEL=qwen3-coder-next:latest; review_model qwen3.8:27b; verifier .harness/evidence/M51-T29-verifier.log)"
+            ".harness/evidence/M51/run6/readiness.log (run 6: one restart 2026-10-17 10:35:11, pid 1061 -> 24505, readiness exit 0 with M51_JOB_MODEL=qwen3-coder-next:latest; review_model qwen3.8:27b; verifier .harness/evidence/M51-T29-verifier.log)",
+            ".harness/evidence/M51/run6/readiness.log (run 6, T29)"
           ]
         },
         {
@@ -25768,7 +25769,12 @@
             ".harness/evidence/M51-T13-verifier.log",
             ".harness/evidence/M51/run5/results.md",
             ".harness/evidence/M51/run5/records/",
-            ".harness/evidence/M51/run5/live-run.log"
+            ".harness/evidence/M51/run5/live-run.log",
+            ".harness/evidence/M51/run6/results.json",
+            ".harness/evidence/M51/run6/results.md",
+            ".harness/evidence/M51/run6/live-run.log",
+            ".harness/evidence/M51/run6/records/",
+            ".harness/evidence/M51-T30-verifier.log"
           ]
         },
         {
@@ -25784,7 +25790,9 @@
             ".harness/evidence/M51/run3/stuck-reasons.log",
             ".harness/evidence/M51/run3/branch-checks.log",
             ".harness/evidence/M51/run5/results.md (0/5 at ready_for_sign_off; 03 stuck, branch kept, 1 lock commit)",
-            ".harness/evidence/M51/run5/branch-checks.log"
+            ".harness/evidence/M51/run5/branch-checks.log",
+            ".harness/evidence/M51/run6/results.json: run 6 0/5 possible jobs at ready_for_sign_off; 03 impossible job stuck before any branch was created (no branch/commits to keep)",
+            ".harness/evidence/M51/run6/branch-checks.log: no ready job to re-run"
           ]
         },
         {
@@ -25802,14 +25810,20 @@
             ".harness/evidence/M51-T14-verifier.log",
             ".harness/evidence/M51/run3/records/",
             ".harness/evidence/M51/run5/branch-checks.log",
-            ".harness/evidence/M51-T28-verifier.log"
+            ".harness/evidence/M51-T28-verifier.log",
+            ".harness/evidence/M51/run6/branch-checks.log (exit 0; only 05 lock commit ccb1c66, FROZEN-LOCK lines only; OK on every branch)",
+            ".harness/evidence/M51-T31-verifier.log",
+            ".harness/evidence/M51/run6/records/"
           ]
         },
         {
           "id": "M51-AC5",
           "text": "Run 6 (AC52): with FR78-FR81 in place and `qwen3-coder-next:latest` as the job model, the saved job records show, for each job that reached them, each FR78 review call and each FR79 lint/typecheck run.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M51/run6/record-findings.md: FR78 calls 01:8, 02:6, 05:4 (qwen3.8:27b); FR79 step_file_checks 01:4, 02:4, 05:2; 03/04/06 never reached them",
+            ".harness/evidence/M51-T31-verifier.log"
+          ]
         }
       ],
       "tasks": [
@@ -26669,12 +26683,46 @@
               "tier": "Mid",
               "result": "CONTINUE",
               "detail": "driver started ONCE, detached, 2026-10-17 10:36:48 BST, pids 24940 (bash) / 24942 (bun); handoff .harness/tasks/M51-T30.handoff.md; must never be started again"
+            },
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "detail": "continuation: step 4 only; driver finished exit 0; 0/5 at ready_for_sign_off; verified"
             }
           ],
-          "status": "RUNNING",
+          "status": "DONE",
           "evidence": [
             ".harness/evidence/M51/run6/pre-run-readiness.log",
-            ".harness/tasks/M51-T30.handoff.md"
+            ".harness/tasks/M51-T30.handoff.md",
+            ".harness/evidence/M51/run6/results.json",
+            ".harness/evidence/M51/run6/live-run.log",
+            ".harness/evidence/M51-T30-verifier.log"
+          ]
+        },
+        {
+          "id": "M51-T31",
+          "title": "run-6 branch checks (AC4) and FR78/FR79 record read (AC5)",
+          "packet": ".harness/tasks/M51-T31.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "read-only evidence extraction across six job records; judgement to locate FR78/FR79 in the record shape"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "detail": "branch-checks exit 0, verifier re-run identical; record-findings quotes verified"
+            }
+          ],
+          "status": "DONE",
+          "evidence": [
+            ".harness/evidence/M51/run6/branch-checks.log",
+            ".harness/evidence/M51/run6/record-findings.md",
+            ".harness/evidence/M51-T31-verifier.log"
           ]
         }
       ],
@@ -26726,21 +26774,28 @@
         "Planning note: 2026-10-13 (implementation phase after the owner's \"Fix our mistakes (Recommended)\"): the fixes are new implementation with several independently demonstrable outcomes, so they are not done inside M51 (proof only). Planned, in the order a job meets them: M51j (diagnosis Section 4 items 3-4: the scenario-proposal request states its checker's rules - each library phrase's value count, and that a new step is required), M51k (Section 4 item 5: an unused import in a Python step-definition reply no longer fails the red gate), M51l (Section 4 allow-list item: a plan whose unit test command the allow-list refuses is sent back), M51m (Section 3 and earlier M51 Follow-ups: every stuck job's record carries `stuck`). current_milestone set to M51j. Not a split of M51 (its four criteria unchanged). Archiving: M51h detail moved to `.harness/archive/M51h.md`.",
         "Planning note 2026-10-13 (after run 5, implementation phase): the owner agreed requirements FR78-FR81 with AC51 and AC52 (Decisions, \"Review the checks, tidy them and switch to the coder model, after run 5\"; committed 3061f3a). The fixes are new implementation with several independently demonstrable outcomes, so not done inside M51 (proof only). Planned before M51 in the order a job meets them: M51n (FR80 labels), M51o (FR79 lint/typecheck, 4 shared attempts), M51p (FR78 A scenario review), M51q (FR78 B step-definition review), M51r (FR81 coder model, thinking off, fresh-conversation retry), M51s (AC51 live proof with run 5 fixtures). current_milestone set to M51n. AC52 (run 6) is AC49 re-run with an unchanged bar, so it stays with M51 rather than a new milestone: M51 now traces AC49 and AC52, its four criteria are unchanged in wording (AC1's 'job model of M35's Decisions' now resolves to FR81's qwen3-coder-next:latest, the 2026-10-13 decision superseding 2026-10-08 (b)), and AC52's one addition is M51-AC5. M51 resumes after M51s is DONE, only with a fresh owner OK for a restart and a sixth run. Archiving: milestones.md 1422 lines before planning; every settled milestone except M51m (most recently settled, protected) is already a stub and M51 is active, so nothing could be archived.",
         "Run-6 phase 2026-10-17: Run-6 phase opened 2026-10-17 (branch m51z-review-model-live-run at 13882a6, which descends from the Baseline 5f73b8d on m51-six-live-jobs and carries the M51x-M51z code the run needs; kept on it, as runs 3-5 were, since merging is not ours to do). current_milestone set back to M51 from M51z. Read-only facts (orchestrator, 2026-10-17): com.harness.server is pid 1061 (`/opt/homebrew/bin/bun src/index.ts`, cwd server/), started 2026-10-16 21:46:41 BST - after M51x DONE (6e026ed, 21:23:09) but BEFORE the M51y code commits (bfa0170 23:40:20 onward), so it does not run FR82 and a restart onto HEAD is required for run 6 (AC52: FR78-FR83 in place). ~/.phone-models/job-model.json = {\"model\": \"qwen3-coder-next:latest\", \"num_ctx\": 32768, \"review_model\": \"qwen3.8:27b\"} (FR81/FR82 values; mode 0644). Ollama 0.32.14 (pinned); qwen3-coder-next:latest and qwen3.8:27b installed. No m51-live-jobs process; no run6 evidence directory. server/scripts/m51-readiness.sh defaults its expected job model to qwen3.6:35b-a3b (line 11) - run 6 must set M51_JOB_MODEL=qwen3-coder-next:latest; it does not check review_model. No earlier consent covers this restart or run (each earlier one was spent). Nothing restarted, nothing run, no task dispatched. M51 BLOCKED on the owner's fresh OK - see Escalation (run 6 consent).",
-        "Run-6 consent 2026-10-17 recorded; M51 IN_PROGRESS. Plan: T28a (Cheap) archive M51y detail before the restart; T29 one restart + readiness (M51_JOB_MODEL=qwen3-coder-next:latest); T30 one background driver run into run6/ (never re-started); T31 branch checks (AC4) + record read for FR78/FR79 (AC5); AC3 read-only check re-run only for a ready_for_sign_off job."
+        "Run-6 consent 2026-10-17 recorded; M51 IN_PROGRESS. Plan: T28a (Cheap) archive M51y detail before the restart; T29 one restart + readiness (M51_JOB_MODEL=qwen3-coder-next:latest); T30 one background driver run into run6/ (never re-started); T31 branch checks (AC4) + record read for FR78/FR79 (AC5); AC3 read-only check re-run only for a ready_for_sign_off job.",
+        "Escalation (run 6 consent) resolved 2026-10-17 and superseded: {\"problem\": \"Run 6 (AC52) needs one restart of com.harness.server onto the current code (it still runs code from before M51y, started 2026-10-16 21:46:41) and one six-job run, and M51-AC1 plus the mil..."
       ],
       "owner_consent": "2026-10-10, asked by the implement skill session just before dispatch. Question (verbatim): \"Next up is the big test run on your Mac: six small coding jobs, run start to finish by the server, to see how many it actually gets right. For that, the server program that runs in the background on your Mac has to be switched over to the newest code (everything finished up to the phone job screens). Switching it means a short restart \u2014 anything using it right then (chat on your phone, for example) would drop for a minute or so. The test itself then keeps the Mac's AI busy for a while, possibly an hour or more. Can I restart the server onto the new code and run the test?\" Answer (verbatim, selected option): \"Yes, restart and run\". Covers one restart of com.harness.server onto code at or after 5f73b8d and running the M51 live jobs; nothing else. | 2026-10-12 third run: Owner consent for the M51 third run (2026-10-12, asked by the implement skill session after M51c and M51d were DONE, HEAD d4e995c). Question (verbatim): \"The second round of fixes is finished and reviewed. They target what went wrong last time: broken Python test code, the AI redefining steps it shouldn't, and gaps in what gets recorded when a job gets stuck. To find out if they helped, the server on the Mac has to restart onto the new code, and then the same six practice jobs run again. That keeps the Mac's AI busy for about 1\u20133 hours. The six failed jobs from last time stay on the server untouched. The bar is still 3 of the 5 possible jobs ready for your sign-off, and there's no guarantee we reach it. Go ahead with the restart and the third run?\" Options: \"Yes, restart and run\" - \"One restart, one run of the six jobs, about 1\u20133 hours of Mac time. The result gets written down whatever it is, and nothing is repeated without asking you again.\"; \"Not yet\"; \"Accept and move on\". Answer (verbatim): \"Yes, restart and run\". Covers: exactly ONE com.harness.server restart onto the current code (at or after d4e995c) and exactly ONE run of the six prepared jobs. Does NOT cover: a second restart or another run; throwing away or changing the six earlier rerun jobs (they stay on the server as a record; they are stuck and do not hold the queue). If the run cannot proceed without touching them or anything else outside this consent, stop and escalate. Third-run evidence goes under `.harness/evidence/M51/run3/`, separate from the first run and the rerun. | 2026-10-12 third-run escalation decision: Owner decision resolving the third-run escalation (2026-10-12, asked by the implement skill session). Question (verbatim): \"**Your call.** This is the same choice as last time, with one new option: 1. **Accept and move on (recommended):** write down that the Mac's AI couldn't finish these small jobs in three tries, and move on to the phone test. No more Mac time. 2. **Another round of fixes:** start by finding out why last round's fix didn't take, then do another restart and run, each needing your OK. Two rounds of fixes haven't got any job through so far. 3. **Try a different AI for the jobs:** go back to choosing which AI model on the Mac does the work. This reopens a decision you made earlier. 4. **Lower the bar:** change how many jobs have to succeed.\" Answer (verbatim): \"2 and please do research into why we're getting the failures and suggest some fixes\". Covers: researching the causes of the third-run failures (and, where it explains them, the first-run and rerun failures) and proposing ranked fixes in `.harness/research/M51-run3-failures.md`. Does NOT cover: building any fix, any com.harness.server restart, any further run, or throwing away/changing any job on the server - the owner wants to see the suggestions first. Third-run escalation resolved by this decision; M51 stays BLOCKED pending the owner's pick of fixes. | Owner decision after the fourth run (2026-10-13): do NOT start another fix-and-rerun round; \"find the real cause first\" - run the same six jobs with a stronger AI model on a short trial, to separate \"the local job model is too weak\" from \"the Ken Code job pipeline is at fault\". Covers running one diagnostic trial only; not which model, nor where it runs, nor cost. Planned as M51i. | Owner decision after the M51i trial (2026-10-13, asked by the implement skill session). Question (verbatim): \"We ran the six practice coding jobs again with the biggest coding AI your Mac can hold. It also got 0 out of 5. The trial still taught us something. Both AIs tripped over the same walls, in the same places, with the same error messages. That points at our job system, not the AI. We found a few concrete mistakes of ours. The worked example we show the AI includes a line that our own checker then rejects, and both AIs copied it. The system also accepted a plan whose test command it then refused to run. On top of that, the stronger AI never got a fair go at planning: our system asks it to 'think' at that step, and this AI can't, so it was refused straight away. What next? Whatever you pick, each Mac restart and each test run still needs your OK first.\" Options offered: \"Fix our mistakes (Recommended)\" - \"Build fixes for the concrete faults the trial found, then do a fifth run of the six jobs on the current AI. Probably about a day of building. Four rounds of fixes haven't got a job through yet, but these faults are new and clearly ours.\"; \"Give the strong AI a fair go\" - \"Change the system so it doesn't ask for 'thinking' from an AI that can't, then repeat the trial with the stronger AI. Small change. It tests the AI, not our mistakes, so it may fail at the same walls again.\"; \"Both, fixes first\" - \"Fix our mistakes and the thinking problem, then run with the current AI, and the stronger one too if that still fails. Most building and the most Mac time, but answers both questions.\"; \"Accept and move on\" - \"Write down that coding jobs on the Mac don't work yet, with the reasons we found, and go on to the phone test. No more Mac time. The six-job test stays failed on the record.\" Answer (verbatim): \"Fix our mistakes (Recommended)\". Covers: planning and building fixes for the concrete pipeline faults the M51i diagnosis identified (.harness/evidence/M51i/diagnosis.md Section 4 and M51i Follow-ups \"Pipeline leads\"), then a fifth six-job run on the current job model qwen3.6:35b-a3b. Does NOT cover: the think-capability change for non-thinking models, a job-model change, a stronger-model re-trial, any com.harness.server restart or the fifth run itself (each needs a fresh owner OK once the fixes are DONE), or throwing away/changing jobs on the server. Planned as M51j-M51m, ordered before M51; M51 stays IN_PROGRESS. | Owner consent for the M51 sixth run (2026-10-17, asked by the implement skill session as a multiple-choice question after M51z DONE, HEAD 3d62322). Question (verbatim, as put to the owner): \"The fixes to how the coding AI's tests get checked are done, and this morning they passed their own live test, 12 out of 12. Next is the sixth try at the big test: the same six small coding jobs, run start to finish on your Mac. The coding AI you picked does the work, and the second AI checks its tests. The background server on your Mac is still running last night's code, from before the last two fixes, so it needs one restart. Anything using it at that moment, like chat on your phone, drops for about a minute. Then the Mac's AI is busy for about 1\u20132 hours. If the run fails, I'll write down what happened and come back to you. I won't retry on my own. Can I restart the server once and run the six jobs once?\" Answer (verbatim, selected option): \"Yes, restart and run (Recommended)\" - option description: \"One restart (about a minute without chat), then about 1\u20132 hours of Mac time for one run. Nothing else on the Mac changes.\" Covers: exactly ONE restart of com.harness.server onto the current code (at or after 3d62322, carrying M51x-M51z) with the readiness check (M51_JOB_MODEL=qwen3-coder-next:latest), and ONE run of the six prepared jobs with the driver into `.harness/evidence/M51/run6/`, then the read-only branch checks and check re-runs (AC3-AC5). Does NOT cover: a second restart, a second run or any retry after a failure, throwing away or changing any job left on the server, or any other change on the Mac. Escalation (run 6 consent) resolved; status back to IN_PROGRESS.",
       "escalation": {
-        "problem": "Run 6 (AC52) needs one restart of com.harness.server onto the current code (it still runs code from before M51y, started 2026-10-16 21:46:41) and one six-job run, and M51-AC1 plus the milestone text require a fresh owner OK for each restart; earlier consents do not carry over and all are spent.",
-        "requirement": "M51-AC1 (restart consent and readiness), and through it M51-AC2..AC5; traces to AC49, AC52.",
+        "problem": "The one consented sixth run finished (exit 0) with 0 of 5 possible jobs at ready for sign-off; M51-AC3 needs at least 3. The run-6 consent (one restart, one run) is spent.",
+        "requirement": "M51-AC3 (and the milestone outcome); traces to AC49, AC52.",
         "attempts": [
-          "Read-only readiness facts gathered 2026-10-17: server pid 1061 predates the M51y commits; job-model.json holds qwen3-coder-next:latest / 32768 / review_model qwen3.8:27b; Ollama 0.32.14 with both models installed; no driver running; no run6 evidence.",
-          "No restart, run or task dispatched without consent."
+          "Run 6: 01 stuck at red_gate, 02 at step_definition_review, 03/04/06 at proposal_rejected, 05 at task 1 attempt cap after package_refused (run6/results.md, run6/record-findings.md)",
+          "T31 branch checks: no frozen/protected change; no ready job to re-run",
+          "Runs 1, rerun, 3, 4, M51i trial and 5 also 0/5"
         ],
-        "remaining": "The owner's fresh OK for exactly one restart and one run of the six jobs into .harness/evidence/M51/run6/.",
-        "recommended": "Ask the owner the question below. On 'Yes, restart and run': record the answer verbatim, set M51 IN_PROGRESS, then T29 one restart + readiness (M51_JOB_MODEL=qwen3-coder-next:latest), T30 one driver run into run6/ started in the background and checked by later continuations (never re-started), T31 branch checks over run6/results.json (AC4) plus a read of each record for FR78 review calls and FR79 runs (AC5), and a read-only check re-run only if a job is ready_for_sign_off (AC3). On failure of AC3: record and BLOCK, no repeat.",
-        "owner_question": "The fixes to how the AI's test plans get checked are finished, and this morning they passed their own live test: 12 out of 12 right. Next is the sixth try of the big test: the same six small coding jobs, run start to finish on your Mac, now with the coding AI you picked doing the work and the second AI checking its tests. The background server on your Mac is still running yesterday evening's code, from before the last two fixes, so it has to be restarted once onto the new code. Anything using it at that moment, like chat on your phone, drops for about a minute. Then the Mac's AI is busy for roughly 1-2 hours (the last run took about 2). The old stuck jobs on the server stay as they are. If the run fails, I write down what happened and come back to you; I won't try again on my own. Can I restart the server once and run the six jobs once?",
-        "options": "\"Yes, restart and run (Recommended)\" - \"One restart of the Mac's job server, then one run of the six jobs. About 1-2 hours of Mac time. Nothing else on the Mac changes.\"; \"Not now\" - \"Nothing runs. The test stays paused until you say go.\"; \"Accept and move on\" - \"No more Mac time. Write down that the six-job test has not passed, with the reasons found so far, and move on to the phone test.\"",
-        "resolved": "2026-10-17: owner answered \"Yes, restart and run (Recommended)\" - see owner_consent (sixth run)"
+        "remaining": "AC3 not met; no further restart or run authorised.",
+        "recommended": "Ask the owner the plain-words question in milestones.md M51 'Escalation (run 6 failed AC3 - open, 2026-10-17)'.",
+        "owner_question": "Sixth try failed: none of the five possible jobs finished (needed three); impossible job failed as it should; no protected file touched. Three fell at the plan step, one at the test check, one ran out of tries while coding. What do you want to do?",
+        "options": [
+          "Look into why first (Recommended)",
+          "Accept and move on",
+          "Try a different AI for the jobs",
+          "Lower the bar"
+        ],
+        "resolved": null
       }
     },
     "M52": {
