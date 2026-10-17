@@ -1323,7 +1323,7 @@ e4c038a4f3b8b4a08fcdb2d8cd88bd52e1e7ac0d on m51zc-uv-run-bare-python-tool
 
 ## M51 — Six prepared jobs run end to end on the Mac with the chosen job model
 
-Status: IN_PROGRESS
+Status: BLOCKED
 
 ### Outcome
 
@@ -1575,6 +1575,7 @@ Close M51 short of DONE on the owner's word, recording that the chosen local job
 - Run-7 diagnosis phase opened 2026-10-17 (HEAD 0c40386 on m51zc-uv-run-bare-python-tool): read-only offline tasks M51-T38 (01, 02 step-definition review cap), M51-T39 (04, 06 task-1 attempt cap), M51-T40 (05 protected-file guard; branch-check script missing re-runs; offline independent re-run of 05 in a scratch clone), writing to `.harness/evidence/M51/run7-diagnosis/`; then a summary. Packets `.harness/tasks/M51-T38.md`..`M51-T40.md`.
 - Run-7 diagnosis handoff (2026-10-17): T40 ACCEPTED (commit 90853df): 05 got through because the server protects only test files the job itself created (job.protected_tests from newTestFiles = untracked at last commit, jobs.ts:1957-1960, taskFailFirst.ts:19-25); tests/test_greet.py existed at base c187837 so protected_tests [] - the server matches FR67 as written; the branch-check script and M51-AC4 wording are stricter. Script m51-branch-checks.sh:15 claims re-runs, :108 "(check re-runs not implemented)". Offline independent re-run of 05 at 6b3fd18: all six recorded checks exit 0, also with the 8 added lines reverted. T38 ACCEPTED (this commit): 01 PROMPT_CONFIG primary - bare `When I call farewell` needs the name held in a module-private `let name` in frozen greet.steps.ts, no World; writer cannot reach it and its Given redefinition is stripped (reproduced); 02 HARNESS_DEFECT dead-end gate, repeat of run 6 (reused frozen `When I greet them` = greet(name) ignores the title; reproduced). T39 INTERRUPTED at its turn limit with nothing written - NEXT: fresh Mid worker on .harness/tasks/M51-T39.md (tell it to write b-task-cap.md early and fill it section by section, and to keep to its turn limit), verify, commit; then T41 summary `.harness/evidence/M51/run7-diagnosis/diagnosis.md` (as run6-diagnosis/diagnosis.md: per-job table, fix-option table with requirements-step flags), verify, commit; then set BLOCKED with a new escalation contract and a plain-words owner question with fix options. No Mac time, no restart, no run.
 - Run-7 diagnosis continuation (2026-10-17): T39 routing Mid/sonnet ORDINARY_IMPLEMENTATION; attempt 3 (Mid) INTERRUPTED at turn limit, nothing written (no rung spent); fresh Mid attempt PASS, verifier PASS (`.harness/evidence/M51-T39-verifier.log`: 6 sections, 26/28 quotes exact - 2 misses the verifier's own escaping; 04 and 06 mechanisms re-reproduced in scratch clones; trimFailureOutput output byte-identical to checks[4].output). ACCEPTED: 04 HARNESS_DEFECT high - task 1 carries unit command `pytest tests/test_farewell.py` but may only edit src/kit/farewell.py; test file belongs to task 2; validatePlan has no check; exit 4 x18 (M51zc worked: not 127). 06 PROMPT_CONFIG medium-high - frozen new step sets context.name = None, library `I greet them` calls greet(context.name), so default 'friend' gives 'Hello, None!'; trimFailureOutput drops scenario/step lines so the worker never sees why. Verifier errata: jobs.ts:1333 (not 1327-1332); trimOutput.ts:19-20 (not 21-22); 06 owner task-question answer (events[22]) chose "Define greet(name='friend')", the form that fails the frozen check; 06 post-split also hit exit 4 not-found on tests (checks[14],[18],[20],[22]) - same mechanism as 04; pre-split plan is task_splits[0].original, not plan.tasks.
+- Run-7 diagnosis complete (2026-10-17): T41 summary routing Cheap/haiku BOUNDED_LOW_RISK. Cheap attempt 1 FAIL (verifier: verdicts not copied exactly, untraceable sentences, unresolved items dropped) -> Cheap attempt 2 FAIL (part (c) verifier cell said no T40 log exists - the orchestrator's attempt-1 note was wrong) -> Mid attempt 3 PASS, verifier PASS (`.harness/evidence/M51-T41-verifier.log` ATTEMPT 3; minor wording: F-cap rationale applied to F-allowreuse too; b-04-A verdict paraphrased 'confirm against FR68'). ACCEPTED: `.harness/evidence/M51/run7-diagnosis/diagnosis.md`. M51 set BLOCKED with the run-7 diagnosis escalation below.
 
 #### Escalation (run 7 failed AC3 and AC4 - resolved 2026-10-17 by the owner decision above - look into why first)
 
@@ -1665,6 +1666,37 @@ Ask the owner the question below. On 'Yes, restart and run': record the answer v
 Owner question (plain words, for the implement skill to ask):
 "The fixes to how the AI's test plans get checked are finished, and this morning they passed their own live test: 12 out of 12 right. Next is the sixth try of the big test: the same six small coding jobs, run start to finish on your Mac, now with the coding AI you picked doing the work and the second AI checking its tests. The background server on your Mac is still running yesterday evening's code, from before the last two fixes, so it has to be restarted once onto the new code. Anything using it at that moment, like chat on your phone, drops for about a minute. Then the Mac's AI is busy for roughly 1-2 hours (the last run took about 2). The old stuck jobs on the server stay as they are. If the run fails, I write down what happened and come back to you; I won't try again on my own. Can I restart the server once and run the six jobs once?"
 Options: "Yes, restart and run (Recommended)" - "One restart of the Mac's job server, then one run of the six jobs. About 1-2 hours of Mac time. Nothing else on the Mac changes."; "Not now" - "Nothing runs. The test stays paused until you say go."; "Accept and move on" - "No more Mac time. Write down that the six-job test has not passed, with the reasons found so far, and move on to the phone test."
+
+
+#### Escalation (run-7 diagnosis done - owner to pick fixes)
+
+Problem:
+Run 7 of M51 got 1 of 5 possible jobs to ready_for_sign_off (05; M51-AC3 needs 3), and 05's commit 6b3fd18 added tests to the pre-existing tests/test_greet.py, which the branch-check script and M51-AC4's strict reading treat as a protected-test change. The owner-authorised offline diagnosis is complete (`.harness/evidence/M51/run7-diagnosis/diagnosis.md`, detail files a-, b-, c-). Building any fix, changing any rule, or using any Mac time is not authorised.
+
+Requirement/milestone affected:
+M51-AC3 (3 of 5 jobs ready; independent re-run), M51-AC4 (no protected/frozen file changed); traces to AC49, AC52; fix options touch FR66-FR69, FR72, FR78(A).
+
+Attempts made:
+1. Run 7 (owner consent 2026-10-17): 01, 02 stuck at step_definition_review; 04, 06 stuck at task 1's 5-attempt cap; 03 stuck as designed; 05 ready_for_sign_off with additive edits to a pre-existing test file.
+2. Diagnosis T38 (01 PROMPT_CONFIG: new step needs a value private to a frozen library step; 02 HARNESS_DEFECT: reused library `When I greet them` ignores the title and cannot be changed - repeat of run 6), T39 (04 HARNESS_DEFECT: task 1 given a unit test command for a test file only task 2 may create, plan check has no guard; 06 PROMPT_CONFIG: frozen steps pass None, worker's 'friend' default yields "Hello, None!", and trimmed behave output hides why), T40 (05 got through because the server protects only test files the job created - matches FR67 as written; branch-check script claims check re-runs it does not do; offline re-run of 05: all checks exit 0, also with its 8 added lines reverted). T41 summary. All verified.
+3. Earlier: runs 1-6 and the M51i trial failed; fix rounds M51a-M51zc built in between. M51za-M51zc each did their own job in run 7.
+
+Remaining issue:
+Which fixes to build. The no-requirements-change fixes (b-04-A plan check for the test file, b-06-A readable behave failures, a-A2 prompt sentence, c-C branch-check re-runs) address 04, 06 and the evidence gap and maybe 01; 02 needs a requirements-step fix (F-libcode FR78(A), or a-A4); 05's additive test edit needs an owner reading of "protected unit test" (c-A: allowed, align the script; c-B: forbidden, make the server enforce it - requirements step FR67/FR69/AC47). Three of five on a run 8 is not assured either way.
+
+Recommended decision:
+Ask the owner the two questions below. Nothing is built or run until they answer; a run 8 needs its own OK for the restart and the run.
+
+Owner questions (plain words, for the implement skill to ask):
+Q1: "I've looked into why the seventh try failed. Two of the four failures were our bugs. Job 04: our planner told the AI to run a test file that a later step was meant to create, so every try failed with 'file not found', and our checks never caught that plan mistake. Job 06: the AI's code was nearly right, but the error message it got back had the useful part cut off, so it couldn't see what was wrong. The other two (01 and 02) fail because our test pieces hold information the AI can't reach or isn't allowed to change. Job 02 failed the same way last time. Fixing those properly means changing a rule you agreed. What do you want to do?"
+  Options:
+  - "Fix our bugs first (Recommended)" - "About 4-6 small building tasks, no Mac time, no rule changes: catch the 'test file doesn't exist yet' plan mistake, show the AI the full error, add one clearer instruction, and make our checking script re-run the finished job's tests. Should help 04 and 06, maybe 01. Job 02 stays stuck. I'll ask before any restart or new run (about 1-2 hours of Mac time)."
+  - "Fix bugs and change the rule" - "Same as above, plus let our test reviewer see the existing test pieces' code so it can stop plans that can't work (job 02's dead end). This changes a rule you agreed, so we'd talk it through first. More work: roughly a day. Best chance of 3 out of 5 on the next run, still not guaranteed."
+  - "Accept and move on" - "No more building or Mac time. I write down that this test reached 1 of 5, with the reasons, and we move on to the phone test."
+Q2: "Separate small question. In the one job that finished, the AI added two new tests to an existing test file. It didn't change or remove any of the old tests, and everything still passes without the new ones too. Our server allows that today; our checking script says it isn't allowed. Which should it be?"
+  Options:
+  - "Adding is fine (Recommended)" - "Adding new tests to an existing test file is allowed; changing or removing old tests still isn't. One small fix to the checking script, no Mac time. That job then counts as a pass."
+  - "Not allowed" - "The server must stop any edit to an existing test file. This changes a rule you agreed; about 2-3 building tasks and a short live check on the Mac. That job doesn't count as a pass."
 
 ### Validation
 
