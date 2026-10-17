@@ -26724,6 +26724,84 @@
             ".harness/evidence/M51/run6/record-findings.md",
             ".harness/evidence/M51-T31-verifier.log"
           ]
+        },
+        {
+          "id": "M51-T32",
+          "title": "run-6 diagnosis: proposals rejected (03, 04, 06)",
+          "packet": ".harness/tasks/M51-T32.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "read-only root-cause analysis; oracle is records + code"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "detail": "verifier PASS; errata: 4 of 9 not 5, 8 of 9 not 7"
+            }
+          ],
+          "status": "DONE",
+          "evidence": [
+            ".harness/evidence/M51/run6-diagnosis/a-proposals.md",
+            ".harness/evidence/M51-T32-verifier.log"
+          ]
+        },
+        {
+          "id": "M51-T33",
+          "title": "run-6 diagnosis: red-gate undefined (01), step-definition cap (02)",
+          "packet": ".harness/tasks/M51-T33.md",
+          "routing": {
+            "tier": "Top",
+            "model": "opus",
+            "reason_code": "NO_TEST_ORACLE",
+            "detail": "unclear bug across the step-definition pipeline"
+          },
+          "attempts": [
+            {
+              "n": 4,
+              "tier": "Top",
+              "result": "INTERRUPTED",
+              "detail": "turn limit, nothing written; fresh invocation, no rung spent"
+            },
+            {
+              "n": 4,
+              "tier": "Top",
+              "result": "PASS",
+              "detail": "verifier PASS, mechanism re-reproduced"
+            }
+          ],
+          "status": "DONE",
+          "evidence": [
+            ".harness/evidence/M51/run6-diagnosis/b-step-definitions.md",
+            ".harness/evidence/M51-T33-verifier.log"
+          ]
+        },
+        {
+          "id": "M51-T34",
+          "title": "run-6 diagnosis: task cap after refused pytest (05)",
+          "packet": ".harness/tasks/M51-T34.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "read-only root-cause analysis; oracle is records + code"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "detail": "verifier PASS with citation errata; no verifier log"
+            }
+          ],
+          "status": "DONE",
+          "evidence": [
+            ".harness/evidence/M51/run6-diagnosis/c-package-cap.md",
+            ".harness/evidence/M51/run6-diagnosis/diagnosis.md"
+          ]
         }
       ],
       "reviews": [],
@@ -26779,23 +26857,34 @@
       ],
       "owner_consent": "2026-10-10, asked by the implement skill session just before dispatch. Question (verbatim): \"Next up is the big test run on your Mac: six small coding jobs, run start to finish by the server, to see how many it actually gets right. For that, the server program that runs in the background on your Mac has to be switched over to the newest code (everything finished up to the phone job screens). Switching it means a short restart \u2014 anything using it right then (chat on your phone, for example) would drop for a minute or so. The test itself then keeps the Mac's AI busy for a while, possibly an hour or more. Can I restart the server onto the new code and run the test?\" Answer (verbatim, selected option): \"Yes, restart and run\". Covers one restart of com.harness.server onto code at or after 5f73b8d and running the M51 live jobs; nothing else. | 2026-10-12 third run: Owner consent for the M51 third run (2026-10-12, asked by the implement skill session after M51c and M51d were DONE, HEAD d4e995c). Question (verbatim): \"The second round of fixes is finished and reviewed. They target what went wrong last time: broken Python test code, the AI redefining steps it shouldn't, and gaps in what gets recorded when a job gets stuck. To find out if they helped, the server on the Mac has to restart onto the new code, and then the same six practice jobs run again. That keeps the Mac's AI busy for about 1\u20133 hours. The six failed jobs from last time stay on the server untouched. The bar is still 3 of the 5 possible jobs ready for your sign-off, and there's no guarantee we reach it. Go ahead with the restart and the third run?\" Options: \"Yes, restart and run\" - \"One restart, one run of the six jobs, about 1\u20133 hours of Mac time. The result gets written down whatever it is, and nothing is repeated without asking you again.\"; \"Not yet\"; \"Accept and move on\". Answer (verbatim): \"Yes, restart and run\". Covers: exactly ONE com.harness.server restart onto the current code (at or after d4e995c) and exactly ONE run of the six prepared jobs. Does NOT cover: a second restart or another run; throwing away or changing the six earlier rerun jobs (they stay on the server as a record; they are stuck and do not hold the queue). If the run cannot proceed without touching them or anything else outside this consent, stop and escalate. Third-run evidence goes under `.harness/evidence/M51/run3/`, separate from the first run and the rerun. | 2026-10-12 third-run escalation decision: Owner decision resolving the third-run escalation (2026-10-12, asked by the implement skill session). Question (verbatim): \"**Your call.** This is the same choice as last time, with one new option: 1. **Accept and move on (recommended):** write down that the Mac's AI couldn't finish these small jobs in three tries, and move on to the phone test. No more Mac time. 2. **Another round of fixes:** start by finding out why last round's fix didn't take, then do another restart and run, each needing your OK. Two rounds of fixes haven't got any job through so far. 3. **Try a different AI for the jobs:** go back to choosing which AI model on the Mac does the work. This reopens a decision you made earlier. 4. **Lower the bar:** change how many jobs have to succeed.\" Answer (verbatim): \"2 and please do research into why we're getting the failures and suggest some fixes\". Covers: researching the causes of the third-run failures (and, where it explains them, the first-run and rerun failures) and proposing ranked fixes in `.harness/research/M51-run3-failures.md`. Does NOT cover: building any fix, any com.harness.server restart, any further run, or throwing away/changing any job on the server - the owner wants to see the suggestions first. Third-run escalation resolved by this decision; M51 stays BLOCKED pending the owner's pick of fixes. | Owner decision after the fourth run (2026-10-13): do NOT start another fix-and-rerun round; \"find the real cause first\" - run the same six jobs with a stronger AI model on a short trial, to separate \"the local job model is too weak\" from \"the Ken Code job pipeline is at fault\". Covers running one diagnostic trial only; not which model, nor where it runs, nor cost. Planned as M51i. | Owner decision after the M51i trial (2026-10-13, asked by the implement skill session). Question (verbatim): \"We ran the six practice coding jobs again with the biggest coding AI your Mac can hold. It also got 0 out of 5. The trial still taught us something. Both AIs tripped over the same walls, in the same places, with the same error messages. That points at our job system, not the AI. We found a few concrete mistakes of ours. The worked example we show the AI includes a line that our own checker then rejects, and both AIs copied it. The system also accepted a plan whose test command it then refused to run. On top of that, the stronger AI never got a fair go at planning: our system asks it to 'think' at that step, and this AI can't, so it was refused straight away. What next? Whatever you pick, each Mac restart and each test run still needs your OK first.\" Options offered: \"Fix our mistakes (Recommended)\" - \"Build fixes for the concrete faults the trial found, then do a fifth run of the six jobs on the current AI. Probably about a day of building. Four rounds of fixes haven't got a job through yet, but these faults are new and clearly ours.\"; \"Give the strong AI a fair go\" - \"Change the system so it doesn't ask for 'thinking' from an AI that can't, then repeat the trial with the stronger AI. Small change. It tests the AI, not our mistakes, so it may fail at the same walls again.\"; \"Both, fixes first\" - \"Fix our mistakes and the thinking problem, then run with the current AI, and the stronger one too if that still fails. Most building and the most Mac time, but answers both questions.\"; \"Accept and move on\" - \"Write down that coding jobs on the Mac don't work yet, with the reasons we found, and go on to the phone test. No more Mac time. The six-job test stays failed on the record.\" Answer (verbatim): \"Fix our mistakes (Recommended)\". Covers: planning and building fixes for the concrete pipeline faults the M51i diagnosis identified (.harness/evidence/M51i/diagnosis.md Section 4 and M51i Follow-ups \"Pipeline leads\"), then a fifth six-job run on the current job model qwen3.6:35b-a3b. Does NOT cover: the think-capability change for non-thinking models, a job-model change, a stronger-model re-trial, any com.harness.server restart or the fifth run itself (each needs a fresh owner OK once the fixes are DONE), or throwing away/changing jobs on the server. Planned as M51j-M51m, ordered before M51; M51 stays IN_PROGRESS. | Owner consent for the M51 sixth run (2026-10-17, asked by the implement skill session as a multiple-choice question after M51z DONE, HEAD 3d62322). Question (verbatim, as put to the owner): \"The fixes to how the coding AI's tests get checked are done, and this morning they passed their own live test, 12 out of 12. Next is the sixth try at the big test: the same six small coding jobs, run start to finish on your Mac. The coding AI you picked does the work, and the second AI checks its tests. The background server on your Mac is still running last night's code, from before the last two fixes, so it needs one restart. Anything using it at that moment, like chat on your phone, drops for about a minute. Then the Mac's AI is busy for about 1\u20132 hours. If the run fails, I'll write down what happened and come back to you. I won't retry on my own. Can I restart the server once and run the six jobs once?\" Answer (verbatim, selected option): \"Yes, restart and run (Recommended)\" - option description: \"One restart (about a minute without chat), then about 1\u20132 hours of Mac time for one run. Nothing else on the Mac changes.\" Covers: exactly ONE restart of com.harness.server onto the current code (at or after 3d62322, carrying M51x-M51z) with the readiness check (M51_JOB_MODEL=qwen3-coder-next:latest), and ONE run of the six prepared jobs with the driver into `.harness/evidence/M51/run6/`, then the read-only branch checks and check re-runs (AC3-AC5). Does NOT cover: a second restart, a second run or any retry after a failure, throwing away or changing any job left on the server, or any other change on the Mac. Escalation (run 6 consent) resolved; status back to IN_PROGRESS.",
       "escalation": {
-        "problem": "The one consented sixth run finished (exit 0) with 0 of 5 possible jobs at ready for sign-off; M51-AC3 needs at least 3. The run-6 consent (one restart, one run) is spent.",
-        "requirement": "M51-AC3 (and the milestone outcome); traces to AC49, AC52.",
+        "problem": "Read-only run-6 diagnosis done (.harness/evidence/M51/run6-diagnosis/diagnosis.md): 01, 02, 05 harness defects; 03 prompt/config; 04, 06 model errors at the proposal stage. Owner must choose which fixes, if any, to build.",
+        "requirement": "M51-AC3 (0/5; 03 did not end stuck with a branch); AC49, AC52. F-values, F-libcode, F-cap, F-allowreuse need the requirements step.",
         "attempts": [
-          "Run 6: 01 stuck at red_gate, 02 at step_definition_review, 03/04/06 at proposal_rejected, 05 at task 1 attempt cap after package_refused (run6/results.md, run6/record-findings.md)",
-          "T31 branch checks: no frozen/protected change; no ready job to re-run",
-          "Runs 1, rerun, 3, 4, M51i trial and 5 also 0/5"
+          "T32/T33/T34 read-only diagnoses, verified",
+          "No-model reproductions of 01 undefined steps, 05 exit 127, 03/04/06 proposal rejections"
         ],
-        "remaining": "AC3 not met; no further restart or run authorised.",
-        "recommended": "Ask the owner the plain-words question in milestones.md M51 'Escalation (run 6 failed AC3 - open, 2026-10-17)'.",
-        "owner_question": "Sixth try failed: none of the five possible jobs finished (needed three); impossible job failed as it should; no protected file touched. Three fell at the plan step, one at the test check, one ran out of tries while coding. What do you want to do?",
+        "remaining": "AC3 not met; no fix chosen; no restart or run authorised.",
+        "recommended": "Build F-pytest, F-brace, F-prompt (no requirements change) as milestones before M51; ask separately for one restart and one run.",
+        "owner_question": "I've looked into why all six jobs failed last time. Short version: the coding AI isn't the main problem. In two of the jobs, our own system set them up to fail, so the AI never had a chance. One job wrote the right code early, but our system tried to run its tests with a tool it couldn't find, so every try failed. Another job had a test plan written in a way the test checker can't read, so its tests could never even start. Both of these are small fixes on our side. A third job hit a wall built into our own rules: it had to reuse an old test piece that can't handle the new detail it was adding, and it isn't allowed to replace that piece. The other three jobs fell at the very first step, writing a test plan. Two of those were the AI's own mistakes. The third was the job that's meant to be impossible, and it stopped too early: it never got far enough to show it was impossible. So it doesn't count as the right kind of failure. What do you want to do?",
         "options": [
-          "Look into why first (Recommended)",
-          "Accept and move on",
-          "Try a different AI for the jobs",
-          "Lower the bar"
+          {
+            "label": "Fix the small things on our side (Recommended)",
+            "description": "About 4-7 small building jobs, no Mac time while building, and no change to the rules you agreed. It fixes the missing test tool, the unreadable test plan, and adds clearer examples for the planning step. Afterwards I come back and ask before any restart or test run. Likely result of a later run: better than 0, but not certain to reach 3 of 5, because one job still hits the rule about the old test piece and the AI still makes some planning mistakes."
+          },
+          {
+            "label": "Fix those, and also change some of the rules",
+            "description": "Everything in the first option, plus letting new test steps carry their own values, showing the plan checker the old test pieces' actual code, and possibly allowing more tries at the plan. These change rules you agreed, so we'd first go back over them with you (an extra step), then more building. Bigger chance of reaching 3 of 5, more of your time and more building."
+          },
+          {
+            "label": "Accept and move on",
+            "description": "No more building and no Mac time. I write down that the six-job test failed, with these reasons, and move on to the phone test. The two bugs on our side would stay in place until some later piece of work fixes them."
+          },
+          {
+            "label": "Stop here for now",
+            "description": "Nothing changes. The diagnosis stays on file and you decide later."
+          }
         ],
-        "resolved": null
+        "previous_owner_answer": "2026-10-17: \"1\" - Look into why first (recommended)."
       }
     },
     "M52": {
