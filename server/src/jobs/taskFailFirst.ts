@@ -10,7 +10,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "fs";
 import { dirname, join } from "path";
 import type { AllowListLanguage } from "./allowList";
 import type { ProjectCommands } from "./projects";
-import { CHECK_TIMEOUT_MS, REFUSED_EXIT_STATUS, run } from "./taskChecks";
+import { CHECK_TIMEOUT_MS, REFUSED_EXIT_STATUS, run, unitTestArgv } from "./taskChecks";
 import { isTestFile, isTracked } from "./taskGuards";
 import { trimFailureOutput } from "./trimOutput";
 import { checkCommandInWorktree } from "./workerActions";
@@ -83,7 +83,7 @@ export async function runFailFirst(input: {
 }): Promise<FailFirstResult> {
   const newTests = await newTestFiles(input.worktree, input.changed);
   if (newTests.length === 0) return { newTests, rejected: false, output: "" };
-  const argv = input.unitTestCommand.trim().split(/\s+/).filter((w) => w !== "");
+  const argv = unitTestArgv(input.unitTestCommand, input.commands);
   const command = argv.join(" ");
   const allowed = argv.length === 0 ? ({ ok: true } as const) : checkCommandInWorktree(input.worktree, argv, input.commands, input.language);
   if (!allowed.ok) {

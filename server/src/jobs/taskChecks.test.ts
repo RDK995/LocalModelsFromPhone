@@ -2,7 +2,9 @@ import { describe, it, expect, afterAll } from "bun:test";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
-import { type CheckRecord, REFUSED_EXIT_STATUS, run, runTaskChecks, scenariosExecuted } from "./taskChecks";
+import { LANGUAGE_TOOLS, allowedUnitTestCommands, checkCommand } from "./allowList";
+import { PYTHON_COMMANDS } from "./createProject";
+import { type CheckRecord, REFUSED_EXIT_STATUS, planChecks, run, runTaskChecks, scenariosExecuted, unitTestArgv } from "./taskChecks";
 
 describe("scenariosExecuted", () => {
   it("cucumber-js: a run that matched nothing executed zero", () => {
@@ -93,4 +95,67 @@ describe("planner unit_test_command through a symlink pointing outside (M44a rev
     expect(records[2].output).toContain('"./link/a.test.ts"');
     expect(existsSync(marker)).toBe(false);
   }, 30000);
+});
+
+describe("a bare Python tool in a unit test command runs as `uv run` (M51zc-AC2)", () => {
+  const TS_COMMANDS = { unit: "bun test", typecheck: "bun run typecheck", lint: "bun run lint", scenarios: "bun run scenarios" };
+  const NON_UV_PY = { unit: "pytest", typecheck: "pyright", lint: "ruff check", scenarios: "behave" };
+  const task = (unit_test_command: string) => ({ goal: "g", files: ["src/a.py"], unit_test_command, scenarios: [] });
+  const unitArgv = (commands: typeof PYTHON_COMMANDS, command: string) => planChecks(commands, task(command)).find((c) => c.check === "unit")?.argv;
+  // the bare tools the allow-list offers, derived so a tool added later is covered
+  const bareTools = [...new Set(LANGUAGE_TOOLS.python.filter((p) => p[0] !== "uv").map((p) => p[0]))];
+
+  it("the bare tools derived from the allow-list are pytest, pyright, mypy, behave, ruff", () => {
+    expect(bareTools).toEqual(["pytest", "pyright", "mypy", "behave", "ruff"]);
+  });
+
+  it("each bare Python tool becomes `uv run <same words>` for a project whose commands use uv run", () => {
+    for (const command of ["pytest tests/test_greet.py", "pyright", "mypy src", "behave", "ruff check src", "ruff format"]) {
+      expect(unitArgv(PYTHON_COMMANDS, command)).toEqual(["uv", "run", ...command.split(" ")]);
+    }
+    for (const tool of bareTools) expect(unitTestArgv(`${tool} x`, PYTHON_COMMANDS)).toEqual(["uv", "run", tool, "x"]);
+  });
+
+  it("a project is one that uses uv run when any one of its unit, lint, typecheck or scenarios commands does", () => {
+    expect(unitTestArgv("pytest", { ...NON_UV_PY, lint: "uv run ruff check" })).toEqual(["uv", "run", "pytest"]);
+    expect(unitTestArgv("pytest", { ...NON_UV_PY, scenarios: "uv run behave" })).toEqual(["uv", "run", "pytest"]);
+  });
+
+  it("a command that already starts with uv run is unchanged", () => {
+    expect(unitArgv(PYTHON_COMMANDS, "uv run pytest tests/x.py")).toEqual(["uv", "run", "pytest", "tests/x.py"]);
+  });
+
+  it("a TypeScript project's unit command is unchanged", () => {
+    expect(unitArgv(TS_COMMANDS, "bun test src/x.test.ts")).toEqual(["bun", "test", "src/x.test.ts"]);
+    expect(unitArgv(TS_COMMANDS, "pytest tests/x.py")).toEqual(["pytest", "tests/x.py"]);
+  });
+
+  it("a Python-tool command for a project whose commands do not use uv run is unchanged", () => {
+    expect(unitArgv(NON_UV_PY, "pytest tests/x.py")).toEqual(["pytest", "tests/x.py"]);
+  });
+
+  it("other commands and an empty command are unchanged", () => {
+    expect(unitTestArgv("python -m pytest", PYTHON_COMMANDS)).toEqual(["python", "-m", "pytest"]);
+    expect(unitTestArgv("  ", PYTHON_COMMANDS)).toEqual([]);
+  });
+
+  it("the allow-list is unchanged: a plan may still name bare pytest", () => {
+    expect(allowedUnitTestCommands(PYTHON_COMMANDS, "python")).toEqual(["uv run pytest", "pytest"]);
+    expect(checkCommand(["pytest", "tests/test_greet.py"], PYTHON_COMMANDS, "python")).toEqual({ ok: true });
+    expect(checkCommand(["uv", "run", "pytest", "tests/test_greet.py"], PYTHON_COMMANDS, "python")).toEqual({ ok: true });
+  });
+
+  it("runTaskChecks records and allow-list-checks the rewritten command", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "task-checks-uv-"));
+    try {
+      const records: CheckRecord[] = [];
+      const commands = { unit: "uv run pytest", typecheck: "true", lint: "true", scenarios: "true" };
+      await runTaskChecks({ worktree: dir, commands, language: "python", task: task("pytest tests/test_greet.py"), taskIndex: 0 }, (c) => records.push(c));
+      const unit = records.find((c) => c.check === "unit");
+      expect(unit?.command).toBe("uv run pytest tests/test_greet.py");
+      expect(unit?.exit_status).not.toBe(REFUSED_EXIT_STATUS);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }, 60000);
 });

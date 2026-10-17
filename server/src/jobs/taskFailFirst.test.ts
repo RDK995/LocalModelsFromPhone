@@ -92,3 +92,14 @@ describe("fail-first unit command through a symlink pointing outside (M44a revie
     expect(existsSync(marker)).toBe(false);
   }, 30000);
 });
+
+describe("fail-first run of a bare Python tool (M51zc-AC2)", () => {
+  it("runs and records `uv run pytest ...` for a project whose commands use uv run", async () => {
+    const d = await repo();
+    writeFileSync(join(d, "src/test_b.py"), "b\n");
+    const commands = { unit: "uv run pytest", typecheck: "uv run pyright", lint: "uv run ruff check", scenarios: "uv run behave" };
+    const r = await runFailFirst({ worktree: d, changed: ["src/test_b.py"], unitTestCommand: "pytest src/test_b.py", taskFiles: [], commands, language: "python" });
+    expect(r.command).toBe("uv run pytest src/test_b.py");
+    expect(r.exitStatus).not.toBe(126);
+  }, 60000);
+});

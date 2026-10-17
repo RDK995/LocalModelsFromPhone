@@ -9,7 +9,7 @@
  * small spawner with the same shape.
  */
 
-import type { AllowListLanguage } from "./allowList";
+import { LANGUAGE_TOOLS, type AllowListLanguage } from "./allowList";
 import type { ProjectCommands } from "./projects";
 import { DEFAULT_GATE_TIMEOUT_MS } from "./redGate";
 import type { PlannedTask } from "./taskPlan";
@@ -36,12 +36,31 @@ export interface CheckRecord {
 const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const words = (command: string) => command.trim().split(/\s+/).filter((w) => w !== "");
 
+/** The bare Python tools the allow-list offers (pytest, pyright, ...), derived from LANGUAGE_TOOLS.python. */
+const BARE_PYTHON_TOOLS = new Set(LANGUAGE_TOOLS.python.filter((p) => p[0] !== "uv").map((p) => p[0]));
+
+/**
+ * The argv to run for the planner's `unit_test_command`: its words, with `uv run` put in front when the first
+ * word is a bare Python tool and the project's own commands use `uv run` (the server's PATH has no pytest, so a
+ * bare one exits 127 although `uv run pytest` passes). This is a runner fix, not a new allowance: the allow-list
+ * (allowList.ts LANGUAGE_TOOLS, allowedUnitTestCommands) is unchanged, a plan may still name bare `pytest`, and it
+ * is now run the way the project runs its tools.
+ */
+export function unitTestArgv(command: string, commands: ProjectCommands): string[] {
+  const argv = words(command);
+  const usesUvRun = [commands.unit, commands.lint, commands.typecheck, commands.scenarios].some((c) => {
+    const w = typeof c === "string" ? words(c) : [];
+    return w[0] === "uv" && w[1] === "run";
+  });
+  return usesUvRun && BARE_PYTHON_TOOLS.has(argv[0]) ? ["uv", "run", ...argv] : argv;
+}
+
 /** The checks to run for a task, in order. Cucumber-js and behave both take `--name <regex>`. */
 export function planChecks(commands: ProjectCommands, task: PlannedTask): Array<{ check: CheckName; argv: string[] }> {
   const checks: Array<{ check: CheckName; argv: string[] }> = [
     { check: "lint", argv: words(commands.lint) },
     { check: "typecheck", argv: words(commands.typecheck) },
-    { check: "unit", argv: words(task.unit_test_command) },
+    { check: "unit", argv: unitTestArgv(task.unit_test_command, commands) },
   ];
   if (task.scenarios.length > 0) {
     checks.push({ check: "scenarios", argv: [...words(commands.scenarios), ...task.scenarios.flatMap((n) => ["--name", `^${escapeRegex(n)}$`])] });
