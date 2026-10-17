@@ -1299,7 +1299,7 @@ Evidence check (do NOT re-run the live run): `tail -5 .harness/evidence/M51z/liv
 
 ## M51za — A plan whose new step holds a {placeholder} is sent back, and a new step that no step definition matches is named to the writer before the red gate
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1313,12 +1313,14 @@ C16 (jobs and projects, D-M36-1)
 
 ### As-Built
 
+.harness/as-built/M51za.md — RECORDED - 9/9 files attributed; component C16; 3 edges (2 pre-existing type-only C16->C6, C16->C7; 1 test-only C16 tests->C4); claim mismatches NONE
+
 ### Acceptance Criteria
 
-- [ ] **M51za-AC1**: Through the server API with a scripted fake Ollama, a scenario proposal whose new step contains `{` or `}` (run 6 job 01's `I call farewell with {string}`) is rejected with a reason that tells the model to write the actual value in quotes and gives a concrete example (such as `I call farewell with "Ken"`); the retry request carries that reason, and a following proposal whose new step writes the value in quotes is accepted. Library phrases whose `{placeholders}` are filled by args are not affected.
-- [ ] **M51za-AC2**: Run 6 job 01's stored approved proposal (from `.harness/evidence/M51/run6/records/01-ts-farewell.json`) is rejected by the proposal check with the AC1 reason, in an offline test that reads the stored proposal (no model call).
-- [ ] **M51za-AC3**: Through the server API with a scripted fake Ollama, for a TypeScript job and for a Python job whose step-definition reply leaves a new feature step with no matching definition, the job finds this before the red gate runs, and the writer's next request names the unmatched feature line and the step expressions it was compared against; the attempt counts against the same cap as the red-gate "undefined" failure it replaces (no added attempts, no cap changed), and a reply whose definitions match all new steps goes on to the red gate as before. Nothing containing a literal brace is escaped into the step library.
-- [ ] **M51za-AC4**: `cd server && bun test && bun run typecheck` pass with no test removed or weakened.
+- [x] **M51za-AC1**: Through the server API with a scripted fake Ollama, a scenario proposal whose new step contains `{` or `}` (run 6 job 01's `I call farewell with {string}`) is rejected with a reason that tells the model to write the actual value in quotes and gives a concrete example (such as `I call farewell with "Ken"`); the retry request carries that reason, and a following proposal whose new step writes the value in quotes is accepted. Library phrases whose `{placeholders}` are filled by args are not affected.
+- [x] **M51za-AC2**: Run 6 job 01's stored approved proposal (from `.harness/evidence/M51/run6/records/01-ts-farewell.json`) is rejected by the proposal check with the AC1 reason, in an offline test that reads the stored proposal (no model call).
+- [x] **M51za-AC3**: Through the server API with a scripted fake Ollama, for a TypeScript job and for a Python job whose step-definition reply leaves a new feature step with no matching definition, the job finds this before the red gate runs, and the writer's next request names the unmatched feature line and the step expressions it was compared against; the attempt counts against the same cap as the red-gate "undefined" failure it replaces (no added attempts, no cap changed), and a reply whose definitions match all new steps goes on to the red gate as before. Nothing containing a literal brace is escaped into the step library.
+- [x] **M51za-AC4**: `cd server && bun test && bun run typecheck` pass with no test removed or weakened.
 
 ### Baseline
 
@@ -1335,6 +1337,8 @@ e3b82c8bd400bce516db497f0bc75ad77292958a on m51za-brace-check
 `cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test && bun run typecheck` - for the reviewer to run once in full (about 16 minutes; run in background or in file groups). Last evidence: full suite 1214 pass / 2 fail at T2+T3, both fixed by T4 (test file only); typecheck exit 0.
 
 ### Review
+
+- Cycle 1: PASS — reviewer tier Mid (sonnet), reason_code ORDINARY_IMPLEMENTATION (highest routed task T2 Mid; T1, T3, T4 Cheap); diff e3b82c8bd400bce516db497f0bc75ad77292958a..614af59, whole milestone, every criterion graded; per-criterion AC1=PASS, AC2=PASS, AC3=PASS, AC4=PASS; findings 0 BLOCKER / 0 IMPORTANT / 0 OPTIONAL; no report written. Reviewer ran typecheck (clean) and the full suite in four file groups, 1216 pass / 0 fail (.harness/evidence/M51za-review-a.log, -b.log, -c.log).
 
 ### Review Cycles
 

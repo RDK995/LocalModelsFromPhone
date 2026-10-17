@@ -1,0 +1,6 @@
+{"event":"deep_research_run_end","notes_kept":4,"notes_dropped":0,"pages_read":4,"status":"complete","elapsed_ms":114}
+
+ 214 pass
+ 0 fail
+ 2657 expect() calls
+Ran 214 tests across 28 files. [22.39s]
