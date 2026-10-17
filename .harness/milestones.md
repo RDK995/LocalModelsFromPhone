@@ -1219,53 +1219,7 @@ FR83 (owner decision 2026-10-16, Decisions "A separate review model, and the ste
 
 Owns: FR83. Traces to: AC53, AC51, AC52.
 
-### Architecture
-
-C16 (jobs and projects, D-M36-1)
-
-### As-Built
-
-.harness/as-built/M51x.md - RECORDED - 6/6 files attributed; component C16 (context C4, C6, C7, external git CLI); 6 edges; no claim mismatches
-
-### Acceptance Criteria
-
-- [x] **M51x-AC1**: Through the server API with a scripted fake Ollama, for a TypeScript and a Python project that already have step-definition files, the step-definition review's request contains each of the project's step-definition files with its content as it was before the job, marked as already in the project and not under review, apart from the new step definitions under review; a step-definition file the job changes appears there only in its pre-job form, and a file the job adds appears only among the files under review.
-- [x] **M51x-AC2**: Through the server API with a scripted fake Ollama, the step-definition review's instructions say the existing files are the step library's code and are not under review, and that a new step definition that defines again a step the existing files already define is a reason to fail; FR78(B)'s other fail grounds, M51v's worked pass examples and red-gate sentence, and temperature 0 with seed 78 are still in the request.
-- [x] **M51x-AC3**: Through the server API with a scripted fake Ollama, a job on a project with no existing step-definition files still gets its step-definition review, and the request says there are none.
-- [x] **M51x-AC4**: `cd server && bun test scripts/m51s-check-proof.test.ts && bun test && bun run typecheck` exits 0.
-
-### Baseline
-
-99d860771e51a6000c2f311d7a3e8bdd097261ec on m51x-existing-step-files-in-review
-
-### Evidence
-
-- T1 (packet .harness/tasks/M51x-T1.md) — routed Mid (ORDINARY_IMPLEMENTATION). Mid attempt 3 FAIL (scripts/m51s-check-proof.test.ts fake reviewer keyed on whole-prompt text; file outside the packet's allowed list, packet amended) → Top attempt 4 (opus, escalated) PASS: worker return lost, verified from the repository by harness:verifier — packet Tests command incl. jobsStepDefinitionReviewPython.test.ts 31 pass / 0 fail, typecheck exit 0, no scope violations, no tests weakened (.harness/evidence/M51x-T1-verifier.log). Commit 7b9a992.
-- M51x-AC1: server/src/http/jobsStepDefinitionReview.test.ts:326 (TypeScript, API), server/src/http/jobsStepDefinitionReviewPython.test.ts:154 (Python, API); the "file the job changes" clause by unit test server/src/jobs/stepReview.test.ts:67 (readPreJobStepFiles reads base-commit content), the alternative the packet allowed — no API test of a changed file.
-- M51x-AC2: server/src/http/jobsStepDefinitionReview.test.ts:349, server/src/http/jobsStepDefinitionReviewPython.test.ts:172.
-- M51x-AC3: server/src/http/jobsStepDefinitionReview.test.ts:367, server/src/http/jobsStepDefinitionReviewPython.test.ts:180; unit server/src/jobs/stepReview.test.ts:88.
-- M51x-AC4: focused part and typecheck pass in the verifier log; the full command is for the reviewer.
-
-### Validation
-
-- `cd server && bun test scripts/m51s-check-proof.test.ts && bun test && bun run typecheck` (M51x-AC4) — reviewer to run once.
-
-### Review
-
-- Cycle 1: PASS. Reviewer tier Top (opus; T1 accepted from Top attempt 4, escalated from Mid), diff 99d8607..f794347, whole milestone, every criterion graded. Per criterion: AC1 PASS, AC2 PASS, AC3 PASS, AC4 PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Review log .harness/evidence/M51x-review.log (proof 10 pass; full suite 1187 pass/0 fail across 109 files; tsc clean).
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Handoff 2026-10-16 (implementation continuation 1, CONTINUE; resolved by continuation 2, T1 accepted): M51x-T1 (packet .harness/tasks/M51x-T1.md, Mid ORDINARY_IMPLEMENTATION) - Mid attempt 3 FAIL (change complete but scripts/m51s-check-proof.test.ts fake reviewer keys on whole-prompt text `greeting = ""`, now present via the kit's pre-job greet.steps.ts; file was outside Files Allowed To Change, packet amended); Top attempt 4 dispatched and still running at handoff. Working tree holds unverified, uncommitted edits to server/src/jobs/jobs.ts, stepReview.ts, stepReview.test.ts, server/src/http/jobsStepDefinitionReview.test.ts, jobsStepDefinitionReviewPython.test.ts (new), possibly server/scripts/m51s-check-proof.test.ts. Next: if attempt 4 has not finished, re-dispatch Top attempt 4 fresh with the packet; then verifier on the packet, judge, commit, record evidence, set REVIEW. Ladder has no rung beyond attempt 4.
-- Planning note: Planned 2026-10-16 (owner decision 2026-10-16, Decisions "A separate review model, and the step-definition review sees existing step files", commit 744b87c). Size/shape: 4 criteria (run it); shape OK (AC1-AC3 through the server API with the scripted fake Ollama); complexity signals for this part: none named; first part of a three-way plan split on MULTIPLE_OUTCOMES + CONCURRENCY_LIFECYCLE.
-- AC53's FR83 clause (the step-definition review request contains the pre-job step-definition files marked as not under review) is proven here; AC53's FR82 clauses are M51y's.
-- Made by Claude (recorded in the Decisions entry): FR83 sends all pre-job step-definition files; toy projects are small, so no size cap is planned.
-- Ordering: inserted after M51w (DEFERRED) by the owner decision 2026-10-16, Decisions "A separate review model, and the step-definition review sees existing step files", commit 744b87c (FR82, FR83, AC53; AC51 amended to one live run with no retry): M51x FR83 (code and offline tests) -> M51y FR82 (code and offline tests) -> M51z the one live AC51 run with the review model (fresh owner OK; a miss goes straight back to the owner) -> M51 resumes for run 6 (AC52, amended). Split three ways on MULTIPLE_OUTCOMES + CONCURRENCY_LIFECYCLE, with IMPLEMENTATION_PLUS_LIVE_PROOF kept apart from the code. Ownership: FR83 -> M51x; FR82 -> M51y; FR77 (from M47), FR78 (from M51t), FR81 (from M51r) -> M51y for their 2026-10-16 amendments. Nothing on the Mac changes without a fresh owner OK.
-- Verifier observation (T1): the calls-to-new-code sentence, think:false and the JSON schema are kept in the request but not asserted by M51x tests (AC2 does not name them).
+Detail: `.harness/archive/M51x.md`
 
 ## M51y — Both check reviews run on a separate review model swapped in for each review, and the job model is always loaded back
 
@@ -1333,7 +1287,7 @@ C16 (jobs and projects, D-M36-1); C4 model control
 
 ## M51z — The check reviews on the review model get all twelve of run 5's check sets right in one live run on the Mac
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1356,7 +1310,12 @@ C16 (jobs and projects, D-M36-1); C4 model control
 
 ### Baseline
 
+a6063eb788ce2c7a7f6baecc94bcea733e896a9e on m51z-review-model-live-run
+
 ### Evidence
+
+- M51z-AC1 owner consent, asked afresh 2026-10-17. Question (verbatim): "Next is the real test of the new checker. Your Mac would run the same twelve practice jobs as before: six that we know were bad and six that are fine. A second, separate AI model does the checking this time. It's already installed. The run takes about 15 minutes of Mac time. To set it up I'd add one line to your Mac's model settings file naming the checker model (your main model stays exactly as it is), and the Ken Code server might need a restart so it picks up the new code. We get one try: if the checker gets even one of the twelve wrong, I stop and bring the results back to you. No second attempt without your say-so. Go ahead?" Options offered: "Yes, run it" (About 15 minutes of Mac time. Adds one line to the settings file and may restart the Ken Code server. One attempt only.) / "Not now". Owner's answer (verbatim): "Yes, run it"
+- T1 (live run): Mid (sonnet), ORDINARY_IMPLEMENTATION - in progress; packet .harness/tasks/M51z-T1.md
 
 ### Validation
 
@@ -1375,6 +1334,7 @@ C16 (jobs and projects, D-M36-1); C4 model control
 - M51w's packet wait (`tail -f | grep -m1`) left waiter processes; use another wait method.
 - All 12 M51w job runs ended stuck after the checks (the proxy refuses the plan step by design); not part of AC51.
 - Ordering: inserted after M51w (DEFERRED) by the owner decision 2026-10-16, Decisions "A separate review model, and the step-definition review sees existing step files", commit 744b87c (FR82, FR83, AC53; AC51 amended to one live run with no retry): M51x FR83 (code and offline tests) -> M51y FR82 (code and offline tests) -> M51z the one live AC51 run with the review model (fresh owner OK; a miss goes straight back to the owner) -> M51 resumes for run 6 (AC52, amended). Split three ways on MULTIPLE_OUTCOMES + CONCURRENCY_LIFECYCLE, with IMPLEMENTATION_PLUS_LIVE_PROOF kept apart from the code. Ownership: FR83 -> M51x; FR82 -> M51y; FR77 (from M47), FR78 (from M51t), FR81 (from M51r) -> M51y for their 2026-10-16 amendments. Nothing on the Mac changes without a fresh owner OK.
+- Pre-run check 2026-10-17: the proof script builds its own in-process server from the checked-out code (createServer at m51s-check-proof.ts:578) and reads ~/.phone-models/job-model.json, so no Ken Code server restart is needed; the proxy forwards every non-/api/chat path verbatim (line 306), so the FR82 /api/generate swap loads pass through with no script change.
 
 ## M51 — Six prepared jobs run end to end on the Mac with the chosen job model
 
