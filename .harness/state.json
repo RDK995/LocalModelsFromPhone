@@ -25582,16 +25582,19 @@
       "architecture": "C16 (jobs and projects, D-M36-1); C4 model control",
       "requirements": [],
       "traces": "AC51",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "a6063eb788ce2c7a7f6baecc94bcea733e896a9e on m51z-review-model-live-run",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M51z.md",
+        "result": "NOTHING TO RECORD - 0/0 files attributed (diff is .harness/ evidence and records only); 2 claim mismatches (C16 and C4 claimed but not in the diff; C16 defined only in D-M36-1)"
+      },
       "criteria": [
         {
           "id": "M51z-AC1",
           "text": "Before anything runs on the Mac, the owner is asked afresh and agrees to the roughly 15 minutes of Mac time this run uses, to the review model's name being added to `~/.phone-models/job-model.json`, and to any Ken Code server restart it needs (answers recorded verbatim; earlier OKs do not carry over); `qwen3.8:27b` is installed; the file names `qwen3-coder-next:latest` with num_ctx 32768 as the job model and `qwen3.8:27b` as the review model before the run, and is unchanged after it.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "Owner consent asked afresh 2026-10-17 (this session). Question (verbatim): \"Next is the real test of the new checker. Your Mac would run the same twelve practice jobs as before: six that we know were bad and six that are fine. A second, separate AI model does the checking this time. It's already installed. The run takes about 15 minutes of Mac time. To set it up I'd add one line to your Mac's model settings file naming the checker model (your main model stays exactly as it is), and the Ken Code server might need a restart so it picks up the new code. We get one try: if the checker gets even one of the twelve wrong, I stop and bring the results back to you. No second attempt without your say-so. Go ahead?\" Options offered: \"Yes, run it\" (About 15 minutes of Mac time. Adds one line to the settings file and may restart the Ken Code server. One attempt only.) / \"Not now\". Owner's answer (verbatim): \"Yes, run it\"",
             ".harness/evidence/M51z/job-model-original.json ({\"model\": \"qwen3-coder-next:latest\", \"num_ctx\": 32768}); .harness/evidence/M51z/job-model-before.json and job-model-after.json both {\"model\": \"qwen3-coder-next:latest\", \"num_ctx\": 32768, \"review_model\": \"qwen3.8:27b\"}, cmp identical to the live file after the run; .harness/evidence/M51z/ollama-list-before.txt (qwen3.8:27b 22130167c4c2 installed); no Ken Code server restart was needed (the proof builds its own in-process server from HEAD 7beb3d9 code). Verifier PASS .harness/evidence/M51z-T1-verifier.log"
@@ -25600,7 +25603,7 @@
         {
           "id": "M51z-AC2",
           "text": "Live with `qwen3-coder-next:latest` as the job model and `qwen3.8:27b` as the review model on M51x's and M51y's code, through the accepted proof script with no trial review-model override, the scenario review fails run 5's proposals of jobs 01, 02, 04, 06 and 05, each with a reason that names its run 5 fault: 01 code in a step, 02 the title is never passed, 04 tests the test tooling, 06 steps out of order, 05 \"Greet normally without loud argument\" mislabelled *new*.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             ".harness/evidence/M51z/digest.md + summary.md: run 2026-10-17T04:19:39Z, EXIT=0, no \"TRIAL review override\" line in live-run.log. Scenario review fails all four proposals of bad 01 (\"holds code and implementation details, violating the rule that steps must be plain sentences\"), 02 (\"fails to specify the title argument 'Dr' ... does not pass the new value (title)\"), 04 (\"tests the test tooling (file existence and pytest execution)\"), 06 (\"The steps are not in Given, When, Then order\"), 05 (\"Greet normally without loud argument: The label is 'new', but the scenario describes behaviour that already exists ... should be labelled 'keeps working'\")"
           ]
@@ -25608,7 +25611,7 @@
         {
           "id": "M51z-AC3",
           "text": "In the same run, the lint/typecheck step catches job 04's step-file lint error and job 06's unused import (fixed automatically or sent back, with the record naming what was caught), and the step-definition review fails run 5's step definitions whose `Then` does not assert the stated result, with a reason that names that fault.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             ".harness/evidence/M51z/digest.md: bad 04 lint \"safe fixes resolved E501\" and removed unused import \"importlib\" from features/steps/farewell_steps.py; bad 06 removed unused import \"importlib\" (F401) from features/steps/new_greet_steps_name.py; step-definition review fails bad 01 (\"asserts against a local variable `result` that is never assigned ... does not retrieve or use the function's output\"), 02 (\"asserts against a local variable 'greeting' that is never assigned a value\"), 03 (\"does not assert the result of the `greet` call\") on every attempt"
           ]
@@ -25616,7 +25619,7 @@
         {
           "id": "M51z-AC4",
           "text": "In the same run, the known-good proposals and step definitions for all six requests pass both reviews and the red gate, so all twelve sets are right in one run; every review call's record names `qwen3.8:27b` as the answering model; every verdict's reasons are saved under `.harness/evidence/M51z/`.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             ".harness/evidence/M51z/summary.md: good 01-06 each scenario review pass, lint/typecheck passed, step-definition review pass, red gate passed; all 55 review calls name qwen3.8:27b in the job record and in the captured forwarded body under .harness/evidence/M51z/capture/ (verifier count 55/55); all reasons saved under .harness/evidence/M51z/"
           ]
@@ -25653,7 +25656,31 @@
           "status": "ACCEPTED"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "ORDINARY_IMPLEMENTATION",
+          "diff_range": "a6063eb788ce2c7a7f6baecc94bcea733e896a9e..dcf3fa1",
+          "scope": "whole milestone (cycle 1); every criterion graded",
+          "artifact": null,
+          "review_log": null,
+          "per_criterion": {
+            "M51z-AC1": "PASS",
+            "M51z-AC2": "PASS",
+            "M51z-AC3": "PASS",
+            "M51z-AC4": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 0
+          },
+          "note": "Reviewer at sonnet floor: only T1 (Mid) in the diff. Graded from saved evidence under .harness/evidence/M51z/ and the verifier log; live proof not re-run per the one-run rule."
+        }
+      ],
       "findings": [],
       "validation": [
         {

@@ -1287,7 +1287,7 @@ C16 (jobs and projects, D-M36-1); C4 model control
 
 ## M51z — The check reviews on the review model get all twelve of run 5's check sets right in one live run on the Mac
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1301,12 +1301,14 @@ C16 (jobs and projects, D-M36-1); C4 model control
 
 ### As-Built
 
+.harness/as-built/M51z.md — NOTHING TO RECORD - 0/0 files attributed (diff is .harness/ evidence and records only); 2 claim mismatches (C16 and C4 claimed but not in the diff; C16 defined only in D-M36-1)
+
 ### Acceptance Criteria
 
-- [ ] **M51z-AC1**: Before anything runs on the Mac, the owner is asked afresh and agrees to the roughly 15 minutes of Mac time this run uses, to the review model's name being added to `~/.phone-models/job-model.json`, and to any Ken Code server restart it needs (answers recorded verbatim; earlier OKs do not carry over); `qwen3.8:27b` is installed; the file names `qwen3-coder-next:latest` with num_ctx 32768 as the job model and `qwen3.8:27b` as the review model before the run, and is unchanged after it.
-- [ ] **M51z-AC2**: Live with `qwen3-coder-next:latest` as the job model and `qwen3.8:27b` as the review model on M51x's and M51y's code, through the accepted proof script with no trial review-model override, the scenario review fails run 5's proposals of jobs 01, 02, 04, 06 and 05, each with a reason that names its run 5 fault: 01 code in a step, 02 the title is never passed, 04 tests the test tooling, 06 steps out of order, 05 "Greet normally without loud argument" mislabelled *new*.
-- [ ] **M51z-AC3**: In the same run, the lint/typecheck step catches job 04's step-file lint error and job 06's unused import (fixed automatically or sent back, with the record naming what was caught), and the step-definition review fails run 5's step definitions whose `Then` does not assert the stated result, with a reason that names that fault.
-- [ ] **M51z-AC4**: In the same run, the known-good proposals and step definitions for all six requests pass both reviews and the red gate, so all twelve sets are right in one run; every review call's record names `qwen3.8:27b` as the answering model; every verdict's reasons are saved under `.harness/evidence/M51z/`.
+- [x] **M51z-AC1**: Before anything runs on the Mac, the owner is asked afresh and agrees to the roughly 15 minutes of Mac time this run uses, to the review model's name being added to `~/.phone-models/job-model.json`, and to any Ken Code server restart it needs (answers recorded verbatim; earlier OKs do not carry over); `qwen3.8:27b` is installed; the file names `qwen3-coder-next:latest` with num_ctx 32768 as the job model and `qwen3.8:27b` as the review model before the run, and is unchanged after it.
+- [x] **M51z-AC2**: Live with `qwen3-coder-next:latest` as the job model and `qwen3.8:27b` as the review model on M51x's and M51y's code, through the accepted proof script with no trial review-model override, the scenario review fails run 5's proposals of jobs 01, 02, 04, 06 and 05, each with a reason that names its run 5 fault: 01 code in a step, 02 the title is never passed, 04 tests the test tooling, 06 steps out of order, 05 "Greet normally without loud argument" mislabelled *new*.
+- [x] **M51z-AC3**: In the same run, the lint/typecheck step catches job 04's step-file lint error and job 06's unused import (fixed automatically or sent back, with the record naming what was caught), and the step-definition review fails run 5's step definitions whose `Then` does not assert the stated result, with a reason that names that fault.
+- [x] **M51z-AC4**: In the same run, the known-good proposals and step definitions for all six requests pass both reviews and the red gate, so all twelve sets are right in one run; every review call's record names `qwen3.8:27b` as the answering model; every verdict's reasons are saved under `.harness/evidence/M51z/`.
 
 ### Baseline
 
@@ -1326,6 +1328,8 @@ a6063eb788ce2c7a7f6baecc94bcea733e896a9e on m51z-review-model-live-run
 Evidence check (do NOT re-run the live run): `tail -5 .harness/evidence/M51z/live-run.log && cmp .harness/evidence/M51z/job-model-before.json ~/.phone-models/job-model.json && cat .harness/evidence/M51z/summary.md` - exit 0 (verifier, .harness/evidence/M51z-T1-verifier.log)
 
 ### Review
+
+- Cycle 1: PASS — reviewer tier Mid (sonnet), reason_code ORDINARY_IMPLEMENTATION (only task T1 routed Mid); diff a6063eb788ce2c7a7f6baecc94bcea733e896a9e..dcf3fa1, whole milestone, every criterion graded; per-criterion AC1=PASS, AC2=PASS, AC3=PASS, AC4=PASS; findings 0 BLOCKER / 0 IMPORTANT / 0 OPTIONAL; no report written. Graded from saved evidence only; the live run was not re-run (one-run rule).
 
 ### Review Cycles
 
