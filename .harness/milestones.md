@@ -1313,7 +1313,7 @@ bae14a890028efdf190214fc346816e9e2d74b11 on m51zb-new-step-example
 
 ## M51zc — A Python task's unit check written as a bare tool name runs through the project's own runner
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -1339,10 +1339,14 @@ e4c038a4f3b8b4a08fcdb2d8cd88bd52e1e7ac0d on m51zc-uv-run-bare-python-tool
 
 ### Evidence
 
-- T1 (bare Python tool in a task's unit command runs as `uv run <same words>`; packet .harness/tasks/M51zc-T1.md): Mid (sonnet), attempt 3, routed ORDINARY_IMPLEMENTATION. Worker PASS (.harness/evidence/M51zc-T1-worker.log). Verifier (.harness/evidence/M51zc-T1-verifier.log): focused `bun test src/jobs/taskChecks.test.ts src/jobs/allowList.test.ts src/http/jobsUnitCommandUvRun.test.ts` 67 pass / 0 fail EXIT=0; `bun run typecheck` EXIT=0; allowList.ts unchanged; changed files all within Files Allowed To Change; Tests Weakened NO. The worker's 74 counts taskFailFirst.test.ts as well, which explains the gap. `tests/test_greet.py`, which the AC1 test's unit check runs, comes from the Python kit (kits/python/tests/test_greet.py). NOT YET ACCEPTED: the verifier's full `bun test` (pid 40643) had not finished at handoff. Its output and `EXIT=<n>` are appended to the verifier log when it ends. The code is uncommitted on the branch until that result is judged.
-- Remaining: judge the full-suite EXIT line in .harness/evidence/M51zc-T1-verifier.log (if absent or the process died, re-dispatch the verifier for the full suite alone). If EXIT=0 with 0 fail, commit T1 by path (server/src/jobs/taskChecks.ts, server/src/jobs/taskFailFirst.ts, server/src/jobs/taskChecks.test.ts, server/src/jobs/taskFailFirst.test.ts, server/src/http/jobsUnitCommandUvRun.test.ts), record the validation command and set REVIEW. No other task is planned.
+- T1 (bare Python tool in a task's unit command runs as `uv run <same words>`; packet .harness/tasks/M51zc-T1.md): Mid (sonnet), attempt 3, routed ORDINARY_IMPLEMENTATION, PASS. Worker PASS (.harness/evidence/M51zc-T1-worker.log). Verifier (.harness/evidence/M51zc-T1-verifier.log): focused `bun test src/jobs/taskChecks.test.ts src/jobs/allowList.test.ts src/http/jobsUnitCommandUvRun.test.ts` 67 pass / 0 fail EXIT=0; `bun run typecheck` EXIT=0; full `bun test` 1230 pass / 0 fail across 111 files [974.71s] EXIT=0; allowList.ts unchanged; changed files all within Files Allowed To Change; Tests Weakened NO. The worker's 74 counts taskFailFirst.test.ts as well. `tests/test_greet.py`, which the AC1 test's unit check runs, comes from the Python kit (kits/python/tests/test_greet.py). Accepted and committed 62862f1.
+- M51zc-AC1: server/src/http/jobsUnitCommandUvRun.test.ts describe("a bare pytest in a Python plan runs as uv run pytest (M51zc-AC1)").
+- M51zc-AC2: server/src/jobs/taskChecks.test.ts describe("a bare Python tool in a unit test command runs as `uv run` (M51zc-AC2)") (allow-list unchanged, `uv run` unchanged, TypeScript unchanged); server/src/jobs/taskFailFirst.test.ts describe("fail-first run of a bare Python tool (M51zc-AC2)"); `git diff e4c038a -- server/src/jobs/allowList.ts` empty.
+- M51zc-AC3: full suite and typecheck above (.harness/evidence/M51zc-T1-verifier.log).
 
 ### Validation
+
+`cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test && bun run typecheck` - for the reviewer to run once in full (about 16 minutes; run in background or in file groups). Last evidence: full suite 1230 pass / 0 fail at T1 (62862f1); typecheck exit 0.
 
 ### Review
 
