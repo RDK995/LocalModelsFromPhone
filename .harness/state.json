@@ -25915,42 +25915,49 @@
       "architecture": "C16 (jobs and projects, D-M36-1)",
       "requirements": [],
       "traces": "AC46, AC49, AC52",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "bae14a890028efdf190214fc346816e9e2d74b11 on m51zb-new-step-example",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M51zb.md",
+        "result": "RECORDED - 3/3 files attributed; component C16; 3 edges (2 pre-existing type-only C16->C6, C16->C7; 1 test-only C16 tests->C4); claim mismatches 1 (architecture.md ## Components has no C16 entry; C16 defined only in D-M36-1)"
+      },
       "criteria": [
         {
           "id": "M51zb-AC1",
           "text": "Through the server API with a scripted fake Ollama, the scenario proposal request the fake Ollama receives contains a literal example of a new step object (a `{\"new_step\": ...}` entry in a scenario's steps, with a concrete quoted value and no `{` or `}`) and states that `new_step` is a step in the steps list, never an Examples column name; the example step, put in a proposal, passes the proposal check.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "server/src/http/jobsProposalRules.test.ts it(\"M51zb-AC1: ...\") - first proposal request system text contains NEW_STEP_EXAMPLE and NEW_STEP_PLACE (\"never an Examples column name\"); a proposal with the example step is accepted, no proposal_rejected. Focused 70 pass / 0 fail (.harness/evidence/M51zb-T1-verifier.log, commit 20e9bf7)"
+            "server/src/http/jobsProposalRules.test.ts it(\"M51zb-AC1: ...\") - first proposal request system text contains NEW_STEP_EXAMPLE and NEW_STEP_PLACE (\"never an Examples column name\"); a proposal with the example step is accepted, no proposal_rejected. Focused 70 pass / 0 fail (.harness/evidence/M51zb-T1-verifier.log, commit 20e9bf7)",
+            "cycle-1 review PASS (.harness/evidence/M51zb-review.log)"
           ]
         },
         {
           "id": "M51zb-AC2",
           "text": "Through the server API with a scripted fake Ollama, a proposal sent back because it adds no new step carries a reason containing the same literal new-step example, and the retry request the fake Ollama receives contains that reason.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "server/src/http/jobsProposalRules.test.ts it(\"M51zb-AC2: ...\") - proposal_rejected detail contains NO_NEW_STEP_REASON incl. NEW_STEP_EXAMPLE and the column statement; retry request contains the reason (.harness/evidence/M51zb-T1-verifier.log, commit 20e9bf7)"
+            "server/src/http/jobsProposalRules.test.ts it(\"M51zb-AC2: ...\") - proposal_rejected detail contains NO_NEW_STEP_REASON incl. NEW_STEP_EXAMPLE and the column statement; retry request contains the reason (.harness/evidence/M51zb-T1-verifier.log, commit 20e9bf7)",
+            "cycle-1 review PASS (.harness/evidence/M51zb-review.log)"
           ]
         },
         {
           "id": "M51zb-AC3",
           "text": "The proposal format schema in the request the fake Ollama receives gives the Examples `header` and `rows` `minItems: 1`; a proposal with no Examples table is still accepted, and a proposal with an empty `header` (run 6 job 04 attempt 3 form) is still refused with its reason passed back on the retry.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "server/src/http/jobsProposalRules.test.ts it(\"M51zb-AC3: ...\") - format examples header.minItems === 1 and rows.minItems === 1 (scenarios.ts proposalSchema); no-Examples proposal accepted; header: [] refused with '\"header\" must be a non-empty list of strings' carried on retry (.harness/evidence/M51zb-T1-verifier.log, commit 20e9bf7)"
+            "server/src/http/jobsProposalRules.test.ts it(\"M51zb-AC3: ...\") - format examples header.minItems === 1 and rows.minItems === 1 (scenarios.ts proposalSchema); no-Examples proposal accepted; header: [] refused with '\"header\" must be a non-empty list of strings' carried on retry (.harness/evidence/M51zb-T1-verifier.log, commit 20e9bf7)",
+            "cycle-1 review PASS (.harness/evidence/M51zb-review.log)"
           ]
         },
         {
           "id": "M51zb-AC4",
           "text": "`cd server && bun test && bun run typecheck` pass with no test removed or weakened.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "cd server && bun test && bun run typecheck: full suite 1219 pass / 0 fail across 110 files (951.82 s), tsc --noEmit clean, EXIT=0 (.harness/evidence/M51zb-T1-verifier.log; run by verifier on the T1 tree, sources unchanged since 15:27, committed as 20e9bf7). Verifier: test diff additions only, Tests Weakened NO."
+            "cd server && bun test && bun run typecheck: full suite 1219 pass / 0 fail across 110 files (951.82 s), tsc --noEmit clean, EXIT=0 (.harness/evidence/M51zb-T1-verifier.log; run by verifier on the T1 tree, sources unchanged since 15:27, committed as 20e9bf7). Verifier: test diff additions only, Tests Weakened NO.",
+            "cycle-1 review PASS (.harness/evidence/M51zb-review.log)"
           ]
         }
       ],
@@ -25980,7 +25987,33 @@
           "commit": "20e9bf7"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "ORDINARY_IMPLEMENTATION",
+          "diff_range": "bae14a890028efdf190214fc346816e9e2d74b11..6df8cc5",
+          "scope": "whole milestone (cycle 1); every criterion graded",
+          "artifact": null,
+          "review_log": [
+            ".harness/evidence/M51zb-review.log"
+          ],
+          "per_criterion": {
+            "M51zb-AC1": "PASS",
+            "M51zb-AC2": "PASS",
+            "M51zb-AC3": "PASS",
+            "M51zb-AC4": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 0
+          },
+          "note": "Reviewer at sonnet floor: only routed task T1 was Mid. Reviewer ran typecheck (clean) and the jobs + proposal-rules test groups (283 pass / 0 fail across 18 files); it did not re-run the full ~16-minute suite, so AC4 rests on those group runs, the additions-only test diff and the T1 verifier's full run (1219 pass / 0 fail, .harness/evidence/M51zb-T1-verifier.log)."
+        }
+      ],
       "findings": [],
       "validation": [
         {

@@ -1301,7 +1301,7 @@ e3b82c8bd400bce516db497f0bc75ad77292958a on m51za-brace-check
 
 ## M51zb — The scenario proposal request and the no-new-step send-back show a literal new-step example, and the proposal schema refuses an empty Examples table
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1315,12 +1315,14 @@ C16 (jobs and projects, D-M36-1)
 
 ### As-Built
 
+.harness/as-built/M51zb.md — RECORDED - 3/3 files attributed; component C16; 3 edges (2 pre-existing type-only C16->C6, C16->C7; 1 test-only C16 tests->C4); claim mismatches 1 (architecture.md ## Components has no C16 entry; C16 defined only in D-M36-1)
+
 ### Acceptance Criteria
 
-- [ ] **M51zb-AC1**: Through the server API with a scripted fake Ollama, the scenario proposal request the fake Ollama receives contains a literal example of a new step object (a `{"new_step": ...}` entry in a scenario's steps, with a concrete quoted value and no `{` or `}`) and states that `new_step` is a step in the steps list, never an Examples column name; the example step, put in a proposal, passes the proposal check.
-- [ ] **M51zb-AC2**: Through the server API with a scripted fake Ollama, a proposal sent back because it adds no new step carries a reason containing the same literal new-step example, and the retry request the fake Ollama receives contains that reason.
-- [ ] **M51zb-AC3**: The proposal format schema in the request the fake Ollama receives gives the Examples `header` and `rows` `minItems: 1`; a proposal with no Examples table is still accepted, and a proposal with an empty `header` (run 6 job 04 attempt 3 form) is still refused with its reason passed back on the retry.
-- [ ] **M51zb-AC4**: `cd server && bun test && bun run typecheck` pass with no test removed or weakened.
+- [x] **M51zb-AC1**: Through the server API with a scripted fake Ollama, the scenario proposal request the fake Ollama receives contains a literal example of a new step object (a `{"new_step": ...}` entry in a scenario's steps, with a concrete quoted value and no `{` or `}`) and states that `new_step` is a step in the steps list, never an Examples column name; the example step, put in a proposal, passes the proposal check.
+- [x] **M51zb-AC2**: Through the server API with a scripted fake Ollama, a proposal sent back because it adds no new step carries a reason containing the same literal new-step example, and the retry request the fake Ollama receives contains that reason.
+- [x] **M51zb-AC3**: The proposal format schema in the request the fake Ollama receives gives the Examples `header` and `rows` `minItems: 1`; a proposal with no Examples table is still accepted, and a proposal with an empty `header` (run 6 job 04 attempt 3 form) is still refused with its reason passed back on the retry.
+- [x] **M51zb-AC4**: `cd server && bun test && bun run typecheck` pass with no test removed or weakened.
 
 ### Baseline
 
@@ -1339,6 +1341,8 @@ bae14a890028efdf190214fc346816e9e2d74b11 on m51zb-new-step-example
 - `cd server && bun test && bun run typecheck` - PASS on the T1 tree (commit 20e9bf7): 1219 pass / 0 fail, typecheck clean, EXIT=0 (`.harness/evidence/M51zb-T1-verifier.log`). Full suite takes about 16 minutes; run it in the background or in file groups.
 
 ### Review
+
+- Cycle 1: PASS — reviewer tier Mid (sonnet), reason_code ORDINARY_IMPLEMENTATION (only routed task T1 Mid); diff bae14a890028efdf190214fc346816e9e2d74b11..6df8cc5, whole milestone, every criterion graded; per-criterion AC1=PASS, AC2=PASS, AC3=PASS, AC4=PASS; findings 0 BLOCKER / 0 IMPORTANT / 0 OPTIONAL; no report written. Reviewer ran typecheck (clean) and the jobs + proposal-rules test groups, 283 pass / 0 fail across 18 files (.harness/evidence/M51zb-review.log); it did not re-run the full suite, so AC4 rests on those runs, the additions-only test diff and the T1 verifier full run (1219 pass / 0 fail).
 
 ### Review Cycles
 
