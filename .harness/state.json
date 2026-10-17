@@ -26038,36 +26038,42 @@
       "architecture": "C16 (jobs and projects, D-M36-1)",
       "requirements": [],
       "traces": "AC47, AC49, AC52",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "e4c038a4f3b8b4a08fcdb2d8cd88bd52e1e7ac0d on m51zc-uv-run-bare-python-tool",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M51zc.md",
+        "result": "RECORDED - 5/5 files attributed; component C16 (C4 context only, crossed by a test); 2 edges; claim mismatches NONE"
+      },
       "criteria": [
         {
           "id": "M51zc-AC1",
           "text": "Through the server API with a scripted fake Ollama, a Python job whose plan's task has the unit test command `pytest tests/test_greet.py` (run 6 job 05 form) runs its unit check as `uv run pytest tests/test_greet.py`, with a PATH that has no `pytest` on it (as the server's, per the diagnosis's reproduction); the check passes on code that passes its tests instead of exiting 127, and the task's check record names the command actually run.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "server/src/http/jobsUnitCommandUvRun.test.ts describe(\"a bare pytest in a Python plan runs as uv run pytest (M51zc-AC1)\") it(\"passes on code that passes its tests with no pytest on PATH, and the check record names `uv run pytest tests/test_greet.py`\")"
+            "server/src/http/jobsUnitCommandUvRun.test.ts describe(\"a bare pytest in a Python plan runs as uv run pytest (M51zc-AC1)\") it(\"passes on code that passes its tests with no pytest on PATH, and the check record names `uv run pytest tests/test_greet.py`\")",
+            "cycle-1 review PASS (.harness/evidence/M51zc-review.log)"
           ]
         },
         {
           "id": "M51zc-AC2",
           "text": "In tests, each bare Python tool the allow-list offers for a unit command is run as `uv run <same words>` for a Python project whose own commands use `uv run`; a command that already starts with `uv run` is run unchanged, a TypeScript project's unit command is run unchanged, and the allow-list (what a plan may name) is unchanged.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/jobs/taskChecks.test.ts describe(\"a bare Python tool in a unit test command runs as `uv run` (M51zc-AC2)\") (8 its incl. allow-list unchanged, uv run unchanged, TypeScript unchanged)",
             "server/src/jobs/taskFailFirst.test.ts describe(\"fail-first run of a bare Python tool (M51zc-AC2)\")",
-            "git diff e4c038a -- server/src/jobs/allowList.ts is empty"
+            "git diff e4c038a -- server/src/jobs/allowList.ts is empty",
+            "cycle-1 review PASS (.harness/evidence/M51zc-review.log)"
           ]
         },
         {
           "id": "M51zc-AC3",
           "text": "`cd server && bun test && bun run typecheck` pass with no test removed or weakened.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            ".harness/evidence/M51zc-T1-verifier.log: full bun test 1230 pass / 0 fail EXIT=0; bun run typecheck EXIT=0; verifier Tests Weakened NO"
+            ".harness/evidence/M51zc-T1-verifier.log: full bun test 1230 pass / 0 fail EXIT=0; bun run typecheck EXIT=0; verifier Tests Weakened NO",
+            "cycle-1 review PASS (.harness/evidence/M51zc-review.log)"
           ]
         }
       ],
@@ -26097,7 +26103,32 @@
           "commit": "62862f1f291fdeea686322ae3a10f794e82f1a92"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "ORDINARY_IMPLEMENTATION",
+          "diff_range": "e4c038a4f3b8b4a08fcdb2d8cd88bd52e1e7ac0d..7635990",
+          "scope": "whole milestone (cycle 1); every criterion graded",
+          "artifact": null,
+          "review_log": [
+            ".harness/evidence/M51zc-review.log"
+          ],
+          "per_criterion": {
+            "M51zc-AC1": "PASS",
+            "M51zc-AC2": "PASS",
+            "M51zc-AC3": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 0
+          },
+          "note": "Reviewer at sonnet floor: only routed task T1 was Mid. Reviewer re-ran the full suite and typecheck itself: 1230 pass / 0 fail across 111 files, tsc clean, exit 0 (.harness/evidence/M51zc-review.log)."
+        }
+      ],
       "findings": [],
       "validation": [
         {

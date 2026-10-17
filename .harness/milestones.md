@@ -1313,7 +1313,7 @@ bae14a890028efdf190214fc346816e9e2d74b11 on m51zb-new-step-example
 
 ## M51zc — A Python task's unit check written as a bare tool name runs through the project's own runner
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1327,11 +1327,13 @@ C16 (jobs and projects, D-M36-1)
 
 ### As-Built
 
+.harness/as-built/M51zc.md — RECORDED - 5/5 files attributed; component C16 (C4 context only, crossed by a test); 2 edges; claim mismatches NONE
+
 ### Acceptance Criteria
 
-- [ ] **M51zc-AC1**: Through the server API with a scripted fake Ollama, a Python job whose plan's task has the unit test command `pytest tests/test_greet.py` (run 6 job 05 form) runs its unit check as `uv run pytest tests/test_greet.py`, with a PATH that has no `pytest` on it (as the server's, per the diagnosis's reproduction); the check passes on code that passes its tests instead of exiting 127, and the task's check record names the command actually run.
-- [ ] **M51zc-AC2**: In tests, each bare Python tool the allow-list offers for a unit command is run as `uv run <same words>` for a Python project whose own commands use `uv run`; a command that already starts with `uv run` is run unchanged, a TypeScript project's unit command is run unchanged, and the allow-list (what a plan may name) is unchanged.
-- [ ] **M51zc-AC3**: `cd server && bun test && bun run typecheck` pass with no test removed or weakened.
+- [x] **M51zc-AC1**: Through the server API with a scripted fake Ollama, a Python job whose plan's task has the unit test command `pytest tests/test_greet.py` (run 6 job 05 form) runs its unit check as `uv run pytest tests/test_greet.py`, with a PATH that has no `pytest` on it (as the server's, per the diagnosis's reproduction); the check passes on code that passes its tests instead of exiting 127, and the task's check record names the command actually run.
+- [x] **M51zc-AC2**: In tests, each bare Python tool the allow-list offers for a unit command is run as `uv run <same words>` for a Python project whose own commands use `uv run`; a command that already starts with `uv run` is run unchanged, a TypeScript project's unit command is run unchanged, and the allow-list (what a plan may name) is unchanged.
+- [x] **M51zc-AC3**: `cd server && bun test && bun run typecheck` pass with no test removed or weakened.
 
 ### Baseline
 
@@ -1349,6 +1351,8 @@ e4c038a4f3b8b4a08fcdb2d8cd88bd52e1e7ac0d on m51zc-uv-run-bare-python-tool
 `cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test && bun run typecheck` - for the reviewer to run once in full (about 16 minutes; run in background or in file groups). Last evidence: full suite 1230 pass / 0 fail at T1 (62862f1); typecheck exit 0.
 
 ### Review
+
+- Cycle 1: PASS — reviewer tier Mid (sonnet), reason_code ORDINARY_IMPLEMENTATION (only routed task T1 Mid); diff e4c038a4f3b8b4a08fcdb2d8cd88bd52e1e7ac0d..7635990, whole milestone, every criterion graded; per-criterion AC1=PASS, AC2=PASS, AC3=PASS; findings 0 BLOCKER / 0 IMPORTANT / 0 OPTIONAL; no report written. Reviewer re-ran `cd server && bun test && bun run typecheck` itself: 1230 pass / 0 fail across 111 files, typecheck clean, exit 0 (.harness/evidence/M51zc-review.log).
 
 ### Review Cycles
 
