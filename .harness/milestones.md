@@ -1351,7 +1351,7 @@ Evidence check (do NOT re-run the live run): `tail -5 .harness/evidence/M51z/liv
 
 ## M51 — Six prepared jobs run end to end on the Mac with the chosen job model
 
-Status: IN_PROGRESS
+Status: BLOCKED
 
 ### Outcome
 
@@ -1570,6 +1570,30 @@ Close M51 short of DONE on the owner's word, recording that the chosen local job
 - T27 result (Mid, attempt 3 CONTINUE -> run complete; driver started once, never restarted): continuation 2026-10-13 found no `m51-live-jobs` process and `run5/live-run.exit` 0. Fifth run (18:12:09Z, about 2 h): 0/5 possible jobs at ready_for_sign_off (`run5/results.json`, `results.md`, `records/`, `live-run.log`): 01-ts-farewell stuck 78.2 s / 5 calls (3 step-definition calls); 02-ts-greet-title stuck 1465.3 s / 40; 03-ts-greet-hi-impossible stuck 2190.5 s / 37 (expected stuck, branch kept); 04-py-farewell stuck 2088.4 s / 34; 05-py-greet-shout stuck 40.1 s / 6; 06-py-greet-default stuck 60.1 s / 7. Evidence committed by path with T28.
 - T28 (Cheap, attempt 1, PASS, verified; packet `.harness/tasks/M51-T28.md`; `.harness/evidence/M51-T28-verifier.log`): `bash server/scripts/m51-branch-checks.sh .harness/evidence/M51/run5/results.json` exit 0, verifier re-run byte-identical to `run5/branch-checks.log`. 01, 05, 06: 0 commits, OK; 02 (43381a5), 03 (1fab216), 04 (de669da): one lock commit each, FROZEN-LOCK lines only, OK no frozen/protected change; IMPOSSIBLE-JOB 03 stuck, branch kept, commits=1; 'NO ready_for_sign_off jobs; no checks to re-run'; 'PROJECT TREES IDENTICAL before and after'.
 - Criteria after run 5: AC1 evidenced (run5/readiness.log, T26). AC2 evidenced for run 5 (six jobs ran end to end through the API; pass rate, wall time and model calls in run5/results.md). AC3 FAIL again: 0 of 5 (needs 3); 03 ended stuck with its branch and lock commit kept. AC4: no frozen or protected file changed on any run-5 branch (run5/branch-checks.log). Runs 1, rerun, 3, 4, M51i trial and 5 all 0/5.
+
+- Run-6 phase opened 2026-10-17 (branch m51z-review-model-live-run at 13882a6, which descends from the Baseline 5f73b8d on m51-six-live-jobs and carries the M51x-M51z code the run needs; kept on it, as runs 3-5 were, since merging is not ours to do). current_milestone set back to M51 from M51z. Read-only facts (orchestrator, 2026-10-17): com.harness.server is pid 1061 (`/opt/homebrew/bin/bun src/index.ts`, cwd server/), started 2026-10-16 21:46:41 BST - after M51x DONE (6e026ed, 21:23:09) but BEFORE the M51y code commits (bfa0170 23:40:20 onward), so it does not run FR82 and a restart onto HEAD is required for run 6 (AC52: FR78-FR83 in place). ~/.phone-models/job-model.json = {"model": "qwen3-coder-next:latest", "num_ctx": 32768, "review_model": "qwen3.8:27b"} (FR81/FR82 values; mode 0644). Ollama 0.32.14 (pinned); qwen3-coder-next:latest and qwen3.8:27b installed. No m51-live-jobs process; no run6 evidence directory. server/scripts/m51-readiness.sh defaults its expected job model to qwen3.6:35b-a3b (line 11) - run 6 must set M51_JOB_MODEL=qwen3-coder-next:latest; it does not check review_model. No earlier consent covers this restart or run (each earlier one was spent). Nothing restarted, nothing run, no task dispatched. M51 BLOCKED on the owner's fresh OK - see Escalation (run 6 consent).
+
+#### Escalation (run 6 consent - open)
+
+Problem:
+Run 6 (AC52) needs one restart of com.harness.server onto the current code (it still runs code from before M51y, started 2026-10-16 21:46:41) and one six-job run, and M51-AC1 plus the milestone text require a fresh owner OK for each restart; earlier consents do not carry over and all are spent.
+
+Requirement/milestone affected:
+M51-AC1 (restart consent and readiness), and through it M51-AC2..AC5; traces to AC49, AC52.
+
+Attempts made:
+1. Read-only readiness facts gathered 2026-10-17: server pid 1061 predates the M51y commits; job-model.json holds qwen3-coder-next:latest / 32768 / review_model qwen3.8:27b; Ollama 0.32.14 with both models installed; no driver running; no run6 evidence.
+2. No restart, run or task dispatched without consent.
+
+Remaining issue:
+The owner's fresh OK for exactly one restart and one run of the six jobs into .harness/evidence/M51/run6/.
+
+Recommended decision:
+Ask the owner the question below. On 'Yes, restart and run': record the answer verbatim, set M51 IN_PROGRESS, then T29 one restart + readiness (M51_JOB_MODEL=qwen3-coder-next:latest), T30 one driver run into run6/ started in the background and checked by later continuations (never re-started), T31 branch checks over run6/results.json (AC4) plus a read of each record for FR78 review calls and FR79 runs (AC5), and a read-only check re-run only if a job is ready_for_sign_off (AC3). On failure of AC3: record and BLOCK, no repeat.
+
+Owner question (plain words, for the implement skill to ask):
+"The fixes to how the AI's test plans get checked are finished, and this morning they passed their own live test: 12 out of 12 right. Next is the sixth try of the big test: the same six small coding jobs, run start to finish on your Mac, now with the coding AI you picked doing the work and the second AI checking its tests. The background server on your Mac is still running yesterday evening's code, from before the last two fixes, so it has to be restarted once onto the new code. Anything using it at that moment, like chat on your phone, drops for about a minute. Then the Mac's AI is busy for roughly 1-2 hours (the last run took about 2). The old stuck jobs on the server stay as they are. If the run fails, I write down what happened and come back to you; I won't try again on my own. Can I restart the server once and run the six jobs once?"
+Options: "Yes, restart and run (Recommended)" - "One restart of the Mac's job server, then one run of the six jobs. About 1-2 hours of Mac time. Nothing else on the Mac changes."; "Not now" - "Nothing runs. The test stays paused until you say go."; "Accept and move on" - "No more Mac time. Write down that the six-job test has not passed, with the reasons found so far, and move on to the phone test."
 
 ### Validation
 
