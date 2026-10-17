@@ -25915,10 +25915,10 @@
       "architecture": "C16 (jobs and projects, D-M36-1)",
       "requirements": [],
       "traces": "AC46, AC49, AC52",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "bae14a890028efdf190214fc346816e9e2d74b11 on m51zb-new-step-example",
       "as_built": null,
       "criteria": [
         {
