@@ -25719,7 +25719,7 @@
       "architecture": "C16 (jobs and projects, D-M36-1)",
       "requirements": [],
       "traces": "AC46, AC49, AC52",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "e3b82c8bd400bce516db497f0bc75ad77292958a on m51za-brace-check",
@@ -25729,32 +25729,141 @@
           "id": "M51za-AC1",
           "text": "Through the server API with a scripted fake Ollama, a scenario proposal whose new step contains `{` or `}` (run 6 job 01's `I call farewell with {string}`) is rejected with a reason that tells the model to write the actual value in quotes and gives a concrete example (such as `I call farewell with \"Ken\"`); the retry request carries that reason, and a following proposal whose new step writes the value in quotes is accepted. Library phrases whose `{placeholders}` are filled by args are not affected.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsProposalRules.test.ts \"M51za-AC1: a new step with { or } is rejected...\" and server/src/jobs/scenarios.test.ts M51za-AC1 tests - .harness/evidence/M51za-T1-verifier.log, .harness/evidence/M51za-T4-verifier.log"
+          ]
         },
         {
           "id": "M51za-AC2",
           "text": "Run 6 job 01's stored approved proposal (from `.harness/evidence/M51/run6/records/01-ts-farewell.json`) is rejected by the proposal check with the AC1 reason, in an offline test that reads the stored proposal (no model call).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/jobs/scenarios.test.ts \"M51za-AC2: run 6 job 01's stored proposal is rejected by the brace rule, with no model call\" - .harness/evidence/M51za-T1-verifier.log"
+          ]
         },
         {
           "id": "M51za-AC3",
           "text": "Through the server API with a scripted fake Ollama, for a TypeScript job and for a Python job whose step-definition reply leaves a new feature step with no matching definition, the job finds this before the red gate runs, and the writer's next request names the unmatched feature line and the step expressions it was compared against; the attempt counts against the same cap as the red-gate \"undefined\" failure it replaces (no added attempts, no cap changed), and a reply whose definitions match all new steps goes on to the red gate as before. Nothing containing a literal brace is escaped into the step library.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsRedGate.test.ts and jobsRedGatePython.test.ts M51za-AC3 tests (unmatched named, red gate skipped, 4-call cap, Python keyword case, no escaped brace) and stepDefinitions.test.ts unmatchedNewSteps (M51za) - .harness/evidence/M51za-T2-verifier.log, .harness/evidence/M51za-T4-verifier.log"
+          ]
         },
         {
           "id": "M51za-AC4",
           "text": "`cd server && bun test && bun run typecheck` pass with no test removed or weakened.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "full bun test at T2+T3: 1214 pass / 2 fail across 110 files (.harness/evidence/M51za-T2-verifier.log); the 2 (jobsStepFileChecks M51o-AC3) fixed by T4 (test-file-only change), 7/7 pass; typecheck exit 0 (.harness/evidence/M51za-T4-verifier.log). Reviewer to rerun the full command."
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M51za-T1",
+          "title": "proposal check sends back a new step holding { or } (NEW_STEP_BRACE_REASON)",
+          "packet": ".harness/tasks/M51za-T1.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "one validation branch in validateStep plus tests in existing patterns"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "detail": "focused tests 67 pass; typecheck errors only in concurrent T2 jobs.ts edit; verifier .harness/evidence/M51za-T1-verifier.log (tests exit 0, no T1 file in typecheck errors); typecheck clean after T2 (T4 verifier exit 0)"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "780b059"
+        },
+        {
+          "id": "M51za-T2",
+          "title": "pre-red-gate step matching check names an unmatched new feature step to the writer",
+          "packet": ".harness/tasks/M51za-T2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new check in the step-definition attempt loop for TS and Python, keyword-aware matching, API tests for both languages"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "FAIL",
+              "detail": "implementation and new tests pass, typecheck 0; two existing red-gate tests failed because the packet forbade editing existing fixtures (orchestrator scoping, not capability); work kept and completed by fixture-only tasks T3/T4; tests written after implementation (not red first) - verifier confirmed step_match_check absent at HEAD so the AC3 tests cannot pass there"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "ba811ec",
+          "note": "accepted together with T3 and T4 on .harness/evidence/M51za-T2-verifier.log (focused 61 pass; full suite 1214 pass / 2 fail, the two fixed by T4) and .harness/evidence/M51za-T4-verifier.log"
+        },
+        {
+          "id": "M51za-T3",
+          "title": "two existing red-gate undefined tests use a fallback-form fixture so they still reach the red gate",
+          "packet": ".harness/tasks/M51za-T3.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "test fixture change behind a settled interface; assertions untouched"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "detail": "61 pass, typecheck 0; Python use_step_matcher form rejected by pyright, variable decorator used; verifier .harness/evidence/M51za-T2-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "ba811ec"
+        },
+        {
+          "id": "M51za-T4",
+          "title": "jobsStepFileChecks M51o-AC3 fixture uses the fallback form",
+          "packet": ".harness/tasks/M51za-T4.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "same fixture change as T3 in a further test file; assertions untouched"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "detail": "verifier .harness/evidence/M51za-T4-verifier.log: 6 files 121 pass 0 fail, typecheck 0; verifier's -t filtered background rerun timed out, contradiction resolved by orchestrator whole-file rerun 7 pass 0 fail (.harness/evidence/M51za-T4-orchestrator-rerun.log)"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "ba811ec"
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
-      "follow_ups": [],
+      "validation": [
+        {
+          "command": "cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test && bun run typecheck",
+          "result": "not yet run green in one piece: full suite at T2+T3 1214 pass / 2 fail, both fixed by T4 (test fixture only); typecheck exit 0",
+          "artifact": ".harness/evidence/M51za-T4-verifier.log",
+          "note": "Full-suite run at T2+T3 is in .harness/evidence/M51za-T2-verifier.log. Full suite takes about 16 minutes (964 s); run it in the background or in file groups. Do not run with -t filters on jobsStepFileChecks (observed 240 s timeouts)."
+        }
+      ],
+      "follow_ups": [
+        "Python fixture reachesGateUndefined relies on the matcher not reading a non-literal decorator argument; if the extractor learns variables it needs another fallback form.",
+        "jobs.ts review block was wrapped in an extra else without re-indentation (style only).",
+        "A new step that cucumber/behave sees as undefined despite a regex match (e.g. optional text / alternation definitions) still reaches the red gate by design (conservative fallback)."
+      ],
       "complexity_signals": [],
       "ordering_decision": "Ordering: inserted before M51 by the owner decision 2026-10-17 \"Fix our small bugs (Recommended)\" on the run-6 diagnosis (.harness/evidence/M51/run6-diagnosis/diagnosis.md): M51za F-brace (diagnosis b options F2 + F3 feedback only: a new step holding { or } is sent back; an unmatched new feature step is named to the writer before the red gate) -> M51zb F-prompt (diagnosis a options A + B with minItems only: a literal new-step example in the proposal request and the no-new-step send-back; Examples header/rows minItems 1) -> M51zc F-pytest (diagnosis c option A: a bare Python tool in a task's unit command runs as `uv run <tool>`) -> M51 resumes for run 7 only with a fresh owner OK for one restart and one run. Split three ways: the decision carries three independently demonstrable outcomes (MULTIPLE_OUTCOMES), each a separate seam in server/src/jobs (proposal check + pre-red-gate check; proposal prompt/schema; task check runner), as M51j-M51l were. Ordered as a job meets them, and F-brace before F-prompt so the prompt's example obeys the brace rule. Code and offline tests only: nothing on the Mac changes. Owns no requirement: these make FR63, FR66, FR67, FR69, FR70 and FR72 work as agreed; no requirement is amended.",
       "plan": null,
