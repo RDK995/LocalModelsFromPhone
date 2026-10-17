@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M51zb",
+  "current_milestone": "M51zc",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -26038,10 +26038,10 @@
       "architecture": "C16 (jobs and projects, D-M36-1)",
       "requirements": [],
       "traces": "AC47, AC49, AC52",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "e4c038a4f3b8b4a08fcdb2d8cd88bd52e1e7ac0d on m51zc-uv-run-bare-python-tool",
       "as_built": null,
       "criteria": [
         {
