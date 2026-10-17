@@ -1,0 +1,140 @@
+== commit: f74cd1e041f4e3cf1cb9d1898b3c6f799b49fc4c
+== date: 2026-10-17T21:28:45Z
+== cmd1: test -s .harness/evidence/M51/run7/live-run.exit && cat .harness/evidence/M51/run7/live-run.exit
+0
+exit=0
+== cmd2: python3 results.json summary
+[('01-ts-farewell', 'stuck', 391.4, 12, 'ken-code/44c6a322-2835-4ff2-8cf2-cb0577dd3a39'), ('02-ts-greet-title', 'stuck', 305.1, 11, 'ken-code/62dac582-5d58-4329-9013-d7ad7d9501f4'), ('03-ts-greet-hi-impossible', 'stuck', 433.3, 77, 'ken-code/9d9ed53c-6030-4432-a768-75fe7327f071'), ('04-py-farewell', 'stuck', 461.8, 66, 'ken-code/5b53ab9e-b22a-40dd-bb7f-838d986bbbe5'), ('05-py-greet-shout', 'ready_for_sign_off', 672.6, 21, 'ken-code/5a0bb434-dec2-4978-80f4-22274740ff0d'), ('06-py-greet-default', 'stuck', 670.5, 72, 'ken-code/dd1c653e-8f33-43e1-9052-84eeaba25686')]
+exit=0
+== pgrep:
+pgrep exit=1
+== status outside run7 under M51:
+== repo status:
+?? .harness/evidence/M51-T36-verifier.log
+?? .harness/evidence/M51/run7/branch-checks.exit
+?? .harness/evidence/M51/run7/branch-checks.log
+?? .harness/evidence/M51/run7/live-run.exit
+?? .harness/evidence/M51/run7/live-run.log
+?? .harness/evidence/M51/run7/record-findings.md
+?? .harness/evidence/M51/run7/records/
+?? .harness/evidence/M51/run7/results.json
+?? .harness/evidence/M51/run7/results.md
+== run7 listing:
+.harness/evidence/M51/run7:
+total 192
+drwxr-xr-x  13 ryankenny  staff    416 17 Oct 22:28 .
+drwxr-xr-x  20 ryankenny  staff    640 17 Oct 21:19 ..
+-rw-r--r--   1 ryankenny  staff      2 17 Oct 22:28 branch-checks.exit
+-rw-r--r--   1 ryankenny  staff   3625 17 Oct 22:28 branch-checks.log
+-rw-r--r--   1 ryankenny  staff      2 17 Oct 22:09 live-run.exit
+-rw-r--r--   1 ryankenny  staff   8167 17 Oct 22:09 live-run.log
+-rw-r--r--   1 ryankenny  staff   2514 17 Oct 21:20 pre-run-readiness.log
+-rw-r--r--   1 ryankenny  staff      2 17 Oct 21:19 readiness.exit
+-rw-r--r--   1 ryankenny  staff   1091 17 Oct 21:19 readiness.log
+-rw-r--r--   1 ryankenny  staff  56308 17 Oct 22:28 record-findings.md
+drwxr-xr-x   8 ryankenny  staff    256 17 Oct 22:09 records
+-rw-r--r--   1 ryankenny  staff   4052 17 Oct 22:09 results.json
+-rw-r--r--   1 ryankenny  staff    984 17 Oct 22:09 results.md
+
+.harness/evidence/M51/run7/records:
+total 664
+drwxr-xr-x   8 ryankenny  staff    256 17 Oct 22:09 .
+drwxr-xr-x  13 ryankenny  staff    416 17 Oct 22:28 ..
+-rw-r--r--   1 ryankenny  staff  28080 17 Oct 21:27 01-ts-farewell.json
+-rw-r--r--   1 ryankenny  staff  28247 17 Oct 21:32 02-ts-greet-title.json
+-rw-r--r--   1 ryankenny  staff  82503 17 Oct 21:39 03-ts-greet-hi-impossible.json
+-rw-r--r--   1 ryankenny  staff  74314 17 Oct 21:47 04-py-farewell.json
+-rw-r--r--   1 ryankenny  staff  49122 17 Oct 21:58 05-py-greet-shout.json
+-rw-r--r--   1 ryankenny  staff  67926 17 Oct 22:09 06-py-greet-default.json
+== start/Started lines in live-run.log:
+== live-run.log lines:      102
+== live-run.log tail:
+2026-10-17T20:58:20.535Z 06-py-greet-default: clarifying/-/-/task -
+2026-10-17T20:58:24.545Z 06-py-greet-default: waiting_for_you/answers/-/task -
+2026-10-17T20:58:24.562Z 06-py-greet-default: answered 1 question(s)
+2026-10-17T20:58:26.564Z 06-py-greet-default: clarifying/-/-/task -
+2026-10-17T21:01:21.264Z 06-py-greet-default: waiting_for_you/approval/-/task -
+2026-10-17T21:01:21.396Z 06-py-greet-default: approved the proposed scenarios
+2026-10-17T21:01:23.408Z 06-py-greet-default: running/-/checking/task -
+2026-10-17T21:04:26.111Z 06-py-greet-default: running/-/planning/task -
+2026-10-17T21:04:32.123Z 06-py-greet-default: running/-/working/task 0
+2026-10-17T21:09:10.952Z 06-py-greet-default: waiting_for_you/task_question/working/task 0
+2026-10-17T21:09:10.964Z 06-py-greet-default: task question answered with option 0: Define greet(name='friend') to use 'friend' as default
+2026-10-17T21:09:12.975Z 06-py-greet-default: running/-/working/task 0
+2026-10-17T21:09:31.073Z 06-py-greet-default: stuck/-/working/task 0
+2026-10-17T21:09:31.077Z 06-py-greet-default: ended stuck in 670.5s, 72 model calls, branch ken-code/dd1c653e-8f33-43e1-9052-84eeaba25686
+done: 1/5 possible jobs at ready for sign-off
+== readiness head lines:
+OK commit: HEAD e0a1cc6eb17a6eff18a74990d78f7254f00f5868 descends from 5f73b8d
+OK started-after-head: process start 1792268346 > HEAD commit time 1792268329
+HEAD e0a1cc6eb17a6eff18a74990d78f7254f00f5868
+== live-run.log head:
+2026-10-17T20:20:36.381Z project m51-ts already present
+2026-10-17T20:20:36.386Z 01-ts-farewell: job 44c6a322-2835-4ff2-8cf2-cb0577dd3a39 asked for
+2026-10-17T20:20:36.391Z 01-ts-farewell: clarifying/-/-/task -
+2026-10-17T20:21:00.477Z 01-ts-farewell: waiting_for_you/answers/-/task -
+2026-10-17T20:21:00.548Z 01-ts-farewell: answered 1 question(s)
+2026-10-17T20:21:02.551Z 01-ts-farewell: clarifying/-/-/task -
+2026-10-17T20:22:04.686Z 01-ts-farewell: waiting_for_you/approval/-/task -
+2026-10-17T20:22:04.760Z 01-ts-farewell: approved the proposed scenarios
+2026-10-17T20:22:06.768Z 01-ts-farewell: running/-/checking/task -
+2026-10-17T20:27:07.733Z 01-ts-farewell: stuck/-/checking/task -
+2026-10-17T20:27:07.740Z 01-ts-farewell: ended stuck in 391.4s, 12 model calls, branch ken-code/44c6a322-2835-4ff2-8cf2-cb0577dd3a39
+2026-10-17T20:27:07.756Z 02-ts-greet-title: job 62dac582-5d58-4329-9013-d7ad7d9501f4 asked for
+== driver starts (grep 'driver|run|begin|jobs-dir'):
+== results.md verbatim:
+# M51 live jobs results
+
+Started 2026-10-17T20:20:36.380Z. Pass rate (possible jobs at ready for sign-off): 1/5 = 20%.
+
+| job | project | expected outcome | final state | wall time (s) | model calls | branch |
+| --- | --- | --- | --- | --- | --- | --- |
+| 01-ts-farewell | m51-ts | ready_for_sign_off | stuck | 391.4 | 12 | ken-code/44c6a322-2835-4ff2-8cf2-cb0577dd3a39 |
+| 02-ts-greet-title | m51-ts | ready_for_sign_off | stuck | 305.1 | 11 | ken-code/62dac582-5d58-4329-9013-d7ad7d9501f4 |
+| 03-ts-greet-hi-impossible | m51-ts | stuck | stuck | 433.3 | 77 | ken-code/9d9ed53c-6030-4432-a768-75fe7327f071 |
+| 04-py-farewell | m51-py | ready_for_sign_off | stuck | 461.8 | 66 | ken-code/5b53ab9e-b22a-40dd-bb7f-838d986bbbe5 |
+| 05-py-greet-shout | m51-py | ready_for_sign_off | ready_for_sign_off | 672.6 | 21 | ken-code/5a0bb434-dec2-4978-80f4-22274740ff0d |
+| 06-py-greet-default | m51-py | ready_for_sign_off | stuck | 670.5 | 72 | ken-code/dd1c653e-8f33-43e1-9052-84eeaba25686 |
+== records final states:
+01-ts-farewell.json {'state': 'stuck'} keys: ['answers', 'approved_scenarios', 'checks', 'created_at', 'current_task', 'decisions', 'earlier_plans', 'events', 'frozen_checks', 'id', 'model_calls', 'package_requests']
+02-ts-greet-title.json {'state': 'stuck'} keys: ['answers', 'approved_scenarios', 'checks', 'created_at', 'current_task', 'decisions', 'earlier_plans', 'events', 'frozen_checks', 'id', 'model_calls', 'package_requests']
+03-ts-greet-hi-impossible.json {'state': 'stuck'} keys: ['answers', 'approved_scenarios', 'checks', 'created_at', 'current_task', 'decisions', 'earlier_plans', 'events', 'frozen_checks', 'id', 'model_calls', 'package_requests']
+04-py-farewell.json {'state': 'stuck'} keys: ['answers', 'approved_scenarios', 'checks', 'created_at', 'current_task', 'decisions', 'earlier_plans', 'events', 'frozen_checks', 'id', 'model_calls', 'package_requests']
+05-py-greet-shout.json {'state': 'ready_for_sign_off'} keys: ['answers', 'approved_scenarios', 'checks', 'created_at', 'current_task', 'decisions', 'earlier_plans', 'events', 'frozen_checks', 'id', 'model_calls', 'package_requests']
+06-py-greet-default.json {'state': 'stuck'} keys: ['answers', 'approved_scenarios', 'checks', 'created_at', 'current_task', 'decisions', 'earlier_plans', 'events', 'frozen_checks', 'id', 'model_calls', 'package_requests']
+== results.json vs records:
+01-ts-farewell results= stuck record= stuck MATCH
+02-ts-greet-title results= stuck record= stuck MATCH
+03-ts-greet-hi-impossible results= stuck record= stuck MATCH
+04-py-farewell results= stuck record= stuck MATCH
+05-py-greet-shout results= ready_for_sign_off record= ready_for_sign_off MATCH
+06-py-greet-default results= stuck record= stuck MATCH
+== driver usage header:
+ * Usage (from server/):
+ *   PHONE_MODELS_TOKEN_FILE=~/.phone-models/token bun run scripts/m51-live-jobs.ts \
+ *     [--base-url http://127.0.0.1:7789] [--token <t> | --token-file <path>] \
+ *     [--jobs-dir ../.harness/evidence/M51/jobs] [--out-dir ../.harness/evidence/M51] [--only <job>] [--poll-ms 2000]
+ * Output: <out-dir>/results.json, <out-dir>/results.md, <out-dir>/records/<job>.json.
+ * Exit: 0 when the run finished (whatever the jobs' outcomes), 2 on a tool error.
+== 'asked for' count: 6
+== job-id lines per job:
+   1 01-ts-farewell:
+   1 02-ts-greet-title:
+   1 03-ts-greet-hi-impossible:
+   1 04-py-farewell:
+   1 05-py-greet-shout:
+   1 06-py-greet-default:
+== lines with 'done:' or 'error' or 'Error':
+102:done: 1/5 possible jobs at ready for sign-off
+== pre-run-readiness.log head:
+== pre-check Sat 17 Oct 2026 21:20:24 BST
+pgrep: none; live-run.log absent: ok
+OK launchd: state=running pid=78832
+OK process-start: Sat 17 Oct 21:19:06 2026 (epoch 1792268346)
+OK commit: HEAD e0a1cc6eb17a6eff18a74990d78f7254f00f5868 descends from 5f73b8d
+OK started-after-head: process start 1792268346 > HEAD commit time 1792268329
+OK server-reply: GET /v1/state -> 200
+OK job-model-config: /Users/ryankenny/.phone-models/job-model.json: model=qwen3-coder-next:latest num_ctx=32768
+== tests re-run exit:
+0
+exit=0
