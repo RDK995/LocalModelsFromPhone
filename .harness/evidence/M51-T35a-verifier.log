@@ -1,0 +1,17 @@
+== verifier run 2026-10-17T20:19:52Z
+commit: e0a1cc6eb17a6eff18a74990d78f7254f00f5868
+--- cmd 1: git show HEAD:.harness/milestones.md | sed -n 1260,1313p | cmp - .harness/archive/M51zb.md
+exit=0
+--- cmd 2: git diff --stat
+ .harness/milestones.md | 44 +-------------------------------------------
+ 1 file changed, 1 insertion(+), 43 deletions(-)
+exit=0
+--- wc -l milestones.md (working tree)
+    1710 .harness/milestones.md
+--- wc -l HEAD milestones.md
+    1752
+--- wc -l archive/M51zb.md
+      54 .harness/archive/M51zb.md
+--- line checks
+## M51zb — The scenario proposal request and the no-new-step send-back show a literal new-step example, and the proposal schema refuses an empty Examples table
+
