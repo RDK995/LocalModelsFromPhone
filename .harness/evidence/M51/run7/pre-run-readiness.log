@@ -1,0 +1,36 @@
+== pre-check Sat 17 Oct 2026 21:20:24 BST
+pgrep: none; live-run.log absent: ok
+OK launchd: state=running pid=78832
+OK process-start: Sat 17 Oct 21:19:06 2026 (epoch 1792268346)
+OK commit: HEAD e0a1cc6eb17a6eff18a74990d78f7254f00f5868 descends from 5f73b8d
+OK started-after-head: process start 1792268346 > HEAD commit time 1792268329
+OK server-reply: GET /v1/state -> 200
+OK job-model-config: /Users/ryankenny/.phone-models/job-model.json: model=qwen3-coder-next:latest num_ctx=32768
+OK ollama-version: 0.32.14
+OK model-installed: qwen3-coder-next:latest in /api/tags
+failures: 0
+diff names vs e0a1cc6:
+jobs:
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import json,sys;d=json.load(sys.stdin);j=d.get('jobs',d) if isinstance(d,dict) else d;from collections import Counter;print(Counter(x.get('state') for x in j))
+                      ~~~~~~~~~^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/json/__init__.py", line 298, in load
+    return loads(fp.read(),
+        cls=cls, object_hook=object_hook,
+        parse_float=parse_float, parse_int=parse_int,
+        parse_constant=parse_constant, object_pairs_hook=object_pairs_hook, **kw)
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/json/__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/json/decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/json/decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+jobs check (127.0.0.1:7789):
+Counter({'stuck': 39, 'thrown_away': 3})
+driver started: Sat 17 Oct 2026 21:20:36 BST
+79466 bash -c PHONE_MODELS_TOKEN_FILE=$HOME/.phone-models/token bun run scripts/m51-live-jobs.ts --jobs-dir ../.harness/evidence/M51/jobs --out-dir ../.harness/evidence/M51/run7 > ../.harness/evidence/M51/run7/live-run.log 2>&1; echo $? > ../.harness/evidence/M51/run7/live-run.exit
+79469 bun run scripts/m51-live-jobs.ts --jobs-dir ../.harness/evidence/M51/jobs --out-dir ../.harness/evidence/M51/run7
