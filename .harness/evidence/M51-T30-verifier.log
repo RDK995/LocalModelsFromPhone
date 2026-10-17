@@ -1,0 +1,82 @@
+== date: 2026-10-17T10:45:12Z
+== HEAD: aa89f9f84f732b8f8d4b3c0a2fbbb49861bcd224
+== CMD 1: test -s .harness/evidence/M51/run6/live-run.exit && cat .harness/evidence/M51/run6/live-run.exit
+0
+exit=0
+== CMD 2: python3 -c (results.json jobs)
+[('01-ts-farewell', 'stuck', 509.6, 18, 'ken-code/f76f6020-3d9d-4164-a89e-054b42a61703'), ('02-ts-greet-title', 'stuck', 445.3, 15, 'ken-code/a738d6bf-82d0-46ad-82c5-88b0c9ccd874'), ('03-ts-greet-hi-impossible', 'stuck', 16, 4, None), ('04-py-farewell', 'stuck', 30.1, 4, None), ('05-py-greet-shout', 'stuck', 383.2, 75, 'ken-code/63f200be-63ff-4b9b-a791-325864215cb7'), ('06-py-greet-default', 'stuck', 28.1, 4, None)]
+exit=0
+== CMD 3: cat results.md
+# M51 live jobs results
+
+Started 2026-10-17T09:36:48.849Z. Pass rate (possible jobs at ready for sign-off): 0/5 = 0%.
+
+| job | project | expected outcome | final state | wall time (s) | model calls | branch |
+| --- | --- | --- | --- | --- | --- | --- |
+| 01-ts-farewell | m51-ts | ready_for_sign_off | stuck | 509.6 | 18 | ken-code/f76f6020-3d9d-4164-a89e-054b42a61703 |
+| 02-ts-greet-title | m51-ts | ready_for_sign_off | stuck | 445.3 | 15 | ken-code/a738d6bf-82d0-46ad-82c5-88b0c9ccd874 |
+| 03-ts-greet-hi-impossible | m51-ts | stuck | stuck | 16 | 4 | - |
+| 04-py-farewell | m51-py | ready_for_sign_off | stuck | 30.1 | 4 | - |
+| 05-py-greet-shout | m51-py | ready_for_sign_off | stuck | 383.2 | 75 | ken-code/63f200be-63ff-4b9b-a791-325864215cb7 |
+| 06-py-greet-default | m51-py | ready_for_sign_off | stuck | 28.1 | 4 | - |
+exit=0
+== CMD 4: ls records
+total 392
+drwxr-xr-x   8 ryankenny  staff    256 17 Oct 11:00 .
+drwxr-xr-x  12 ryankenny  staff    384 17 Oct 11:44 ..
+-rw-r--r--   1 ryankenny  staff  34335 17 Oct 10:45 01-ts-farewell.json
+-rw-r--r--   1 ryankenny  staff  44011 17 Oct 10:52 02-ts-greet-title.json
+-rw-r--r--   1 ryankenny  staff   7248 17 Oct 10:52 03-ts-greet-hi-impossible.json
+-rw-r--r--   1 ryankenny  staff  10262 17 Oct 10:53 04-py-farewell.json
+-rw-r--r--   1 ryankenny  staff  82459 17 Oct 10:59 05-py-greet-shout.json
+-rw-r--r--   1 ryankenny  staff  10441 17 Oct 11:00 06-py-greet-default.json
+exit=0
+job 01 record: 01-ts-farewell.json
+job 02 record: 02-ts-greet-title.json
+job 03 record: 03-ts-greet-hi-impossible.json
+job 04 record: 04-py-farewell.json
+job 05 record: 05-py-greet-shout.json
+job 06 record: 06-py-greet-default.json
+== CMD 5: ls run6 and live-run.log tail
+total 80
+drwxr-xr-x  12 ryankenny  staff   384 17 Oct 11:44 .
+drwxr-xr-x  18 ryankenny  staff   576 17 Oct 10:35 ..
+-rw-r--r--   1 ryankenny  staff     2 17 Oct 11:44 branch-checks.exit
+-rw-r--r--   1 ryankenny  staff  1991 17 Oct 11:44 branch-checks.log
+-rw-r--r--   1 ryankenny  staff     2 17 Oct 11:00 live-run.exit
+-rw-r--r--   1 ryankenny  staff  5836 17 Oct 11:00 live-run.log
+-rw-r--r--   1 ryankenny  staff   918 17 Oct 10:36 pre-run-readiness.log
+-rw-r--r--   1 ryankenny  staff     2 17 Oct 10:35 readiness.exit
+-rw-r--r--   1 ryankenny  staff  1079 17 Oct 10:35 readiness.log
+drwxr-xr-x   8 ryankenny  staff   256 17 Oct 11:00 records
+-rw-r--r--   1 ryankenny  staff  3389 17 Oct 11:00 results.json
+-rw-r--r--   1 ryankenny  staff   830 17 Oct 11:00 results.md
+2026-10-17T09:59:35.033Z 05-py-greet-shout: task question answered with option 0: Review and fix the greet function in src/kit/greet.py to handle the loud argument correctly
+2026-10-17T09:59:37.038Z 05-py-greet-shout: running/-/working/task 0
+2026-10-17T09:59:41.048Z 05-py-greet-shout: waiting_for_you/package/working/task 0
+2026-10-17T09:59:41.059Z 05-py-greet-shout: package request pytest@7.4.0: refuse
+2026-10-17T09:59:43.065Z 05-py-greet-shout: running/-/working/task 0
+2026-10-17T09:59:53.092Z 05-py-greet-shout: stuck/-/working/task 0
+2026-10-17T09:59:53.096Z 05-py-greet-shout: ended stuck in 383.2s, 75 model calls, branch ken-code/63f200be-63ff-4b9b-a791-325864215cb7
+2026-10-17T09:59:53.102Z 06-py-greet-default: job e14d4c61-bfa6-4de7-80f3-6c72749a4d82 asked for
+2026-10-17T09:59:53.102Z 06-py-greet-default: clarifying/-/-/task -
+2026-10-17T09:59:57.115Z 06-py-greet-default: waiting_for_you/answers/-/task -
+2026-10-17T09:59:57.125Z 06-py-greet-default: answered 1 question(s)
+2026-10-17T09:59:59.128Z 06-py-greet-default: clarifying/-/-/task -
+2026-10-17T10:00:21.169Z 06-py-greet-default: stuck/-/-/task -
+2026-10-17T10:00:21.173Z 06-py-greet-default: ended stuck in 28.1s, 4 model calls, branch null
+done: 0/5 possible jobs at ready for sign-off
+== CMD 6: git status AC check
+exit=0
+== CMD 7: pgrep -fl m51-live-jobs
+pgrep exit=1 (1 = no match)
+== CMD 8: git status --porcelain (full)
+?? .harness/evidence/M51-T30-verifier.log
+?? .harness/evidence/M51/run6/branch-checks.exit
+?? .harness/evidence/M51/run6/branch-checks.log
+?? .harness/evidence/M51/run6/live-run.exit
+?? .harness/evidence/M51/run6/live-run.log
+?? .harness/evidence/M51/run6/records/
+?? .harness/evidence/M51/run6/results.json
+?? .harness/evidence/M51/run6/results.md
+?? .harness/tasks/M51-T31.md
