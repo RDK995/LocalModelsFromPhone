@@ -1351,7 +1351,7 @@ Evidence check (do NOT re-run the live run): `tail -5 .harness/evidence/M51z/liv
 
 ## M51 — Six prepared jobs run end to end on the Mac with the chosen job model
 
-Status: BLOCKED
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1573,7 +1573,9 @@ Close M51 short of DONE on the owner's word, recording that the chosen local job
 
 - Run-6 phase opened 2026-10-17 (branch m51z-review-model-live-run at 13882a6, which descends from the Baseline 5f73b8d on m51-six-live-jobs and carries the M51x-M51z code the run needs; kept on it, as runs 3-5 were, since merging is not ours to do). current_milestone set back to M51 from M51z. Read-only facts (orchestrator, 2026-10-17): com.harness.server is pid 1061 (`/opt/homebrew/bin/bun src/index.ts`, cwd server/), started 2026-10-16 21:46:41 BST - after M51x DONE (6e026ed, 21:23:09) but BEFORE the M51y code commits (bfa0170 23:40:20 onward), so it does not run FR82 and a restart onto HEAD is required for run 6 (AC52: FR78-FR83 in place). ~/.phone-models/job-model.json = {"model": "qwen3-coder-next:latest", "num_ctx": 32768, "review_model": "qwen3.8:27b"} (FR81/FR82 values; mode 0644). Ollama 0.32.14 (pinned); qwen3-coder-next:latest and qwen3.8:27b installed. No m51-live-jobs process; no run6 evidence directory. server/scripts/m51-readiness.sh defaults its expected job model to qwen3.6:35b-a3b (line 11) - run 6 must set M51_JOB_MODEL=qwen3-coder-next:latest; it does not check review_model. No earlier consent covers this restart or run (each earlier one was spent). Nothing restarted, nothing run, no task dispatched. M51 BLOCKED on the owner's fresh OK - see Escalation (run 6 consent).
 
-#### Escalation (run 6 consent - open)
+- Owner consent for the M51 sixth run (2026-10-17, asked by the implement skill session as a multiple-choice question after M51z DONE, HEAD 3d62322). Question (verbatim, as put to the owner): "The fixes to how the coding AI's tests get checked are done, and this morning they passed their own live test, 12 out of 12. Next is the sixth try at the big test: the same six small coding jobs, run start to finish on your Mac. The coding AI you picked does the work, and the second AI checks its tests. The background server on your Mac is still running last night's code, from before the last two fixes, so it needs one restart. Anything using it at that moment, like chat on your phone, drops for about a minute. Then the Mac's AI is busy for about 1–2 hours. If the run fails, I'll write down what happened and come back to you. I won't retry on my own. Can I restart the server once and run the six jobs once?" Answer (verbatim, selected option): "Yes, restart and run (Recommended)" - option description: "One restart (about a minute without chat), then about 1–2 hours of Mac time for one run. Nothing else on the Mac changes." Covers: exactly ONE restart of com.harness.server onto the current code (at or after 3d62322, carrying M51x-M51z) with the readiness check (M51_JOB_MODEL=qwen3-coder-next:latest), and ONE run of the six prepared jobs with the driver into `.harness/evidence/M51/run6/`, then the read-only branch checks and check re-runs (AC3-AC5). Does NOT cover: a second restart, a second run or any retry after a failure, throwing away or changing any job left on the server, or any other change on the Mac. Escalation (run 6 consent) resolved; status back to IN_PROGRESS.
+
+#### Escalation (run 6 consent - resolved 2026-10-17 by the owner consent above)
 
 Problem:
 Run 6 (AC52) needs one restart of com.harness.server onto the current code (it still runs code from before M51y, started 2026-10-16 21:46:41) and one six-job run, and M51-AC1 plus the milestone text require a fresh owner OK for each restart; earlier consents do not carry over and all are spent.
