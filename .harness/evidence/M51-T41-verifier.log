@@ -1,0 +1,132 @@
+VERIFIER REPORT - M51-T41 (run-7 diagnosis summary diagnosis.md)
+Commit at verification: 4a131a6bce729a91adc513169a668c11f92c4738
+Result: FAIL (packet Tests and scope pass; traceability acceptance criterion not met on the points listed below)
+
+1. Packet Tests (run as three checks, then git status)
+   $ test -s .harness/evidence/M51/run7-diagnosis/diagnosis.md   -> exit 0
+   $ grep -c '^## ' .harness/evidence/M51/run7-diagnosis/diagnosis.md   -> 5 (exit 0)
+   $ wc -l < .harness/evidence/M51/run7-diagnosis/diagnosis.md   -> 63 (exit 0)
+   $ git status --porcelain   -> "?? .harness/evidence/M51/run7-diagnosis/diagnosis.md" (exit 0)
+   $ git diff --name-only 4a131a6 -- . ':!.harness'   -> empty
+   Scope: no tracked file changed; the only new file outside .harness/ evidence is none. diagnosis.md is the sole change.
+
+2. Traceability findings (diagnosis.md vs a-step-definitions.md, b-task-cap.md, c-protected-file.md, T38/T39 logs)
+   Checked and matching: causes, categories and confidences for 01, 02, 04, 05, 06 and the branch-check row; file:line cites (greet.steps.ts:5,13; stepDefinitions.ts:85,93; jobs.ts:1534; taskPlan.ts:55-113; jobs.ts:1957-1960; taskFailFirst.ts:18-25; m51-branch-checks.sh:6-7,15,108; trimOutput.ts:19-20 per T39 errata); fix-option labels and build/time/requirements verdicts for a-A1..a-A4, b-04-A..b-04-C, b-06-A, b-06-C, c-A..c-C; errata content vs T39 log lines 31-34.
+
+   D1 (verdict not copied): fix row "a-A1 + b-06-B" says "b-06-B worker side not verdicted". b-task-cap.md line 136 gives a verdict: "worker-side display alone is probably not covered by an FR - to be checked at the requirements read".
+   D2 (label not in source): repeats bullet for 04 says run 6 flagged ::test_greet_loud "(inferred there)". b-task-cap.md line 122 says the run-6 note records exit 4 as the next blocker, with no "inferred" label. run6-diagnosis/diagnosis.md line 21 has "(inferred)", but run6-diagnosis/diagnosis.md line 47 corrects it: the failure did run, "partly demonstrated, not only inferred".
+   D3 (new assertion): "What the no-requirements-change fixes would..." paragraph says "05 counts only if the owner settles the protected-file reading". No detail file says that. c-protected-file.md line 132 says only that the protected question is an owner decision between A and B.
+   D4 (overstated): repeats bullet says run 6's 01 failure "was cured by M51za and M51zb". a-step-definitions.md Question 4 / Repeat section say the failure "did not recur" / "did not recur" in run 7, not that it was cured.
+   D5 (fix row addressee extended): fix row b-04-A says "04 (and 06 after the split, per errata)". b-task-cap.md line 132 does not name 06; the T39 log line 33 says the 06 post-split failure "is the 04 mechanism" and the errata line says it "bears on b-04-A". "Addresses 06" is the summary's extension, not the detail file's.
+   D6 (source outside cited files): row 03 "as M51-AC3 requires" is from milestones.md line 1344 (AC3 text), not from b-task-cap.md. The row's "Expected by design; no category" matches b-task-cap.md Q4.
+   D7 (verdict for c row): detail-files table gives c as "verifier report (PASS ...)". No T40 verifier log exists in .harness/evidence. milestones.md line 1576 says "T40 ACCEPTED". "PASS" is not in any file.
+   D8 (verdict wording for a row): detail-files table says "(accepted; no errata listed)". milestones.md line 1576 says "T38 ACCEPTED". M51-T38-verifier.log has no verdict line (only commit 90853df, count 7, exit 0, git status, a scratch repro line).
+   D9 (unresolved not carried): a-step-definitions.md "Unresolved" lists (i) the review-A request text is not in the records, so "review A sees phrases only" is read from jobs.ts:2300-2303, and (ii) whether the reviewer would accept a hard-coded value is untested. diagnosis.md does not mention either. The packet requires "unresolved" items to be carried.
+   D10 (opening line): "no server restarted, no driver run" is not stated in any detail file; it is supported by milestones.md line 1570 ("Driver not started again; nothing restarted"). Consistent with the packet, but not traceable to the cited detail files.
+
+3. Fix-option coverage
+   a-A1..a-A4, b-04-A..b-04-C, b-06-A, b-06-C, c-A..c-C all present. b-06-B is merged into the F-libcode row. F-cap (a and b) and F-allowreuse (a) are not in either table; diagnosis.md states that and why. Nothing else missing.
+
+Tests Weakened: NO (no test file touched; no test command altered by the worker).
+Files Changed: .harness/evidence/M51/run7-diagnosis/diagnosis.md (allowed, untracked). This verifier log is the verifier's own artifact.
+Unresolved: D2 and D5 are wording points that a reader could dispute; D1, D3, D4, D7, D8, D9 are concrete mismatches with the cited sources.
+
+==================================================================
+VERIFIER REPORT - M51-T41 (run-7 diagnosis summary diagnosis.md) - ATTEMPT 2
+Commit at verification: 4a131a6bce729a91adc513169a668c11f92c4738 (diagnosis.md uncommitted, attempt 2 edited in place)
+Result: FAIL (packet Tests and scope pass; traceability fails on one new factual error in the detail-files table, row (c))
+
+1. Packet Tests (run as four checks)
+   $ test -s .harness/evidence/M51/run7-diagnosis/diagnosis.md   -> exit 0
+   $ grep -c '^## ' .harness/evidence/M51/run7-diagnosis/diagnosis.md   -> 6 (exit 0)
+   $ wc -l < .harness/evidence/M51/run7-diagnosis/diagnosis.md   -> 69 (exit 0)
+   $ git status --porcelain   -> " M .harness/tasks/M51-T41.md" (packet, orchestrator's), "?? .harness/evidence/M51-T41-verifier.log" (verifier's), "?? .harness/evidence/M51/run7-diagnosis/diagnosis.md" (task output) (exit 0)
+   Outside .harness/: no entries. No tracked file changed. Only diagnosis.md is the task's output.
+
+2. Attempt-1 corrections (D1-D10 from the previous report)
+   D1 OK: row "a-A1 + b-06-B" now quotes b-task-cap.md line 136 verbatim.
+   D2 OK: run-6 ::test_greet_loud now "partly demonstrated there, not only inferred (run6-diagnosis/diagnosis.md line 47)"; "(inferred there)" removed. Line 47 of run6 diagnosis confirmed.
+   D3 OK: "05 counts only if the owner settles..." removed; line 56 now says c-protected-file.md leaves it as an owner decision between c-A and c-B (c line 132).
+   D4 OK: now "did not recur in run 7 (a-step-definitions.md, Question 4)".
+   D5 OK: b-04-A Addresses "04 (bears on 06 after the split, per errata)".
+   D6 OK: row 03 cites milestones.md M51 for AC3 (milestones.md line 1344: "ends stuck with its branch and commits kept").
+   D7 NOT OK: see N1. The row now states a fact that the repository contradicts.
+   D8 OK: row (a) cites .harness/evidence/M51-T38-verifier.log, "log has no verdict line or errata" (matches the log).
+   D9 OK: "## Unresolved" added before Errata; carries a's two items, b's inference and the 06-A kit location, c's inferred intent (c has no Unresolved list; stated).
+   D10 OK: line 3 cites milestones.md M51; "no server restarted, no driver run" matches milestones.md line 1570.
+
+3. Traceability re-check (all against the cited detail files and verifier logs)
+   Summary rows 01, 02, 03, 04, 05, 06 and the branch-check row: causes, file:line cites, categories and confidences all match a-step-definitions.md (l.114-126, l.13-14, l.56, l.65, l.83, l.106, l.124), b-task-cap.md (l.9-10, 31, 35, 81, 114, 116, 122, 135), c-protected-file.md (l.23-39, 64, 71-73, 83-84, 101-102, 115-120) and the T39 verifier errata for trimOutput.ts:19-20 and jobs.ts:1333.
+   Fix-option rows: labels, build sizes, Mac-time figures and requirements verdicts match a (l.140-143), b (l.132-137) and c (l.128-130). b-06-B merged into the a-A1 row as F-libcode. b-06-C carries a's F-values mention.
+   Repeats section: matches a Q4/Repeat section, b l.122 and c l.107; M51za, M51zb, M51zc built and not failing their own jobs (a l.132, b l.128).
+   Unresolved items: match a l.149-150, b l.110, b l.135, c l.101.
+   Errata: match T39 log lines 31-34 and the run-6 errata.
+
+   N1 (FAIL basis): detail-files table, row (c), Verifier column: "no verifier log; task accepted per milestones.md M51 Evidence".
+     This is false. `.harness/evidence/M51-T40-verifier.log` exists (ls -l: 900 bytes, 17 Oct 23:06) and is tracked in commit 90853df. Its content: "$ packet tests / 7 / exit 0", bun test "16 pass / 0 fail" (exit 0), pytest "3 passed in 0.01s" (exit 0), behave "3 scenarios passed, 0 failed, 1 skipped" (exit 0), full pytest "3 passed in 0.00s" (exit 0), full behave "4 scenarios passed, 0 failed, 0 skipped" (exit 0). It has no PASS/FAIL line. milestones.md line 1576 records "T40 ACCEPTED (commit 90853df)".
+     Cause: attempt 1's D7 said "No T40 verifier log exists", which was wrong, and the worker followed the correction. Suggested wording: ".harness/evidence/M51-T40-verifier.log (check-run log, all exit 0; no verdict line; task accepted per milestones.md M51 Evidence)". This is a one-row edit; nothing else in the file depends on it.
+
+   N2 (minor, untraceable): line 33 "M51zc did not address the 04 or 06 causes". b-task-cap.md l.122 supports the 04 part ("the cause here is different"). No detail file says anything about M51zc and 06.
+   N3 (minor, untraceable): line 56 "01, 04 and 06 each depend on a model following a new instruction". b-06-A (make behave failures readable; trimOutput.ts) is not a model instruction, so the sentence overreaches for 06.
+   N4 (minor, wording): errata line 67 "which bears on b-04-A". The T39 log says the post-split 06 failure is "the 04 mechanism recurring"; the link to b-04-A is the summary's own. Acceptable only with that attribution.
+   N5 (disclosed, not an error): line 37 says F-cap and F-allowreuse are not listed because "both detail files judge F-cap not compelling". The packet's example merges F-cap into one row. The worker's omission is stated in the file. F-allowreuse is "irrelevant" (a) and "not touched" (b), not "not compelling".
+   N6 (checked, OK): line 56 says 05 "needs that owner decision". c-A's own text says run 7's 05 would pass AC4 offline under option A, so this is a synthesis of c l.128-132. Treated as traceable.
+
+4. Other checks
+   Tests Weakened: NO (no test file in git status; no test command altered).
+   Files Changed: .harness/evidence/M51/run7-diagnosis/diagnosis.md (allowed, untracked).
+   Line count 69 < 80. Six "## " sections as the packet requires: Summary by job, Repeats of earlier runs, Fix options, What the no-requirements-change fixes would and would not fix, Unresolved, Errata.
+   Packet asked for one row per job 01, 02, 03, 04, 05, 06 plus branch-check row: all present.
+
+Criteria Exercised:
+   - Exists with every section: diagnosis.md sections present (title, owner line, detail-files table, six ## sections). Checked by reading the file.
+   - Traceability: FAIL on N1 (row (c) Verifier column). All other causes, categories, confidences, file:line and requirements verdicts traced; N2-N4 are minor untraceable phrases the orchestrator may wish to tighten.
+   - Under 80 lines: 69 (wc -l).
+   - No change outside diagnosis.md: git status (above) shows none.
+
+Unresolved for the orchestrator: none in the verifier's own checks. The verifier did not run any model, server or driver; this is a read-only check.
+
+Result: FAIL (single cause: N1, the row (c) verifier-column statement is contradicted by .harness/evidence/M51-T40-verifier.log).
+
+===== ATTEMPT 3 (verifier, Mid) =====
+Commit at verification: 4a131a6bce729a91adc513169a668c11f92c4738
+Diagnosis file: .harness/evidence/M51/run7-diagnosis/diagnosis.md (69 lines)
+
+1. Packet Tests (run by verifier, foreground)
+   $ test -s .harness/evidence/M51/run7-diagnosis/diagnosis.md && grep -c '^## ' .harness/evidence/M51/run7-diagnosis/diagnosis.md && wc -l < .harness/evidence/M51/run7-diagnosis/diagnosis.md; echo "exit=$?"
+   6
+   69
+   exit=0
+   $ git status --porcelain
+    M .harness/tasks/M51-T41.md            (orchestrator's packet edit, excluded)
+   ?? .harness/evidence/M51-T41-verifier.log   (verifier log, excluded)
+   ?? .harness/evidence/M51/run7-diagnosis/diagnosis.md   (task output, allowed)
+   exit=0
+   No tracked file changed.
+
+2. Worker's requested fixes
+   D7 (part c Verifier cell): line 11 names .harness/evidence/M51-T40-verifier.log. The file is tracked in git (git ls-files). Its content: all exit 0 (bun, pytest, behave, full pytest, full behave), no verdict line. Milestones line 1576 "T40 ACCEPTED (commit 90853df)". PASS.
+   (i) line 33 "M51zc worked in 04 (exit 4, not 127)": traceable to b-task-cap.md line 31 and milestones line 1577 "M51zc worked: not 127". PASS.
+   (ii) line 56 closing sentence names a-A2 (a-step-definitions.md A2 row: "relies on a small model following a prompt sentence") and b-04-A's planning-prompt sentence (b-task-cap.md line 132). PASS.
+   (iii) Errata line 67 "the same mechanism as 04": M51-T39-verifier.log item 4 says "This is the 04 mechanism ... recurring after the split". PASS.
+   D1 (F-libcode row, b-06-B verdict "probably not covered by an FR - to be checked at the requirements read"): present, matches b-task-cap.md line 136. PASS.
+   D2 (run 6 ::test_greet_loud "partly demonstrated, not only inferred"): present at line 31; run6-diagnosis/diagnosis.md line 47 contains "partly demonstrated, not only inferred". PASS.
+   D3 (protected-file row): line 56 says only "owner decision between c-A and c-B", matching c-protected-file.md line 132. PASS.
+   D4 ("did not recur in run 7"): line 30, matches a-step-definitions.md Q4. PASS.
+   D5 (b-04-A Addresses "04 (bears on 06 after the split, per errata)"): line 45. PASS.
+   D8 (part a Verifier cell, "log has no verdict line or errata"): T38 log is 6 lines with no verdict or errata. PASS.
+   D9 (Unresolved section before Errata, carrying a, b, c items): lines 58-62. PASS.
+   D6/D10 (milestones.md M51 source): present at line 3. PASS.
+
+3. Traceability re-check (every sentence against detail files, T38/T39/T40 logs, milestones.md M51, results.md, run6 diagnosis)
+   Summary rows 01-06, branch-check row: causes, categories, confidences, file:line values and requirement verdicts match a/b/c detail files. Errata lines 66-69 match T39 log items 2-4 and c/a sections. Run-7 grading (1/5, 05 ready, 03 stuck) matches results.md.
+   Minor, not failures:
+   - line 37 says "both detail files judge F-cap not compelling, so neither is listed" - the rationale is applied to F-allowreuse too, but a-step-definitions.md calls F-allowreuse "irrelevant" and b-task-cap.md says "not touched". Wording only.
+   - line 45 b-04-A verdict is "no (confirm against FR68 wording ...)"; the detail file verdict is "no (a validation inside FR68's re-plan rule ...)". Close, not exact.
+   - a-step-definitions.md line 118 "inferred" (tidy/strip flow hides the Given removal) is not marked as inferred in the summary. Not a verdict; no action needed unless the packet's "inferred" rule is read strictly.
+   Not established: milestones.md M51 (owner-decision line 1574) gives "No Mac time" and "read-only offline"; I did not locate the exact words "no model called / no server restarted / no driver run" in milestones.md, so the header's parenthetical attribution to milestones.md M51 for those four negatives is only partly confirmed.
+
+4. Tests Weakened: NO (only a markdown file added; no test or command altered).
+
+Result: PASS (packet Tests exit 0; the one file changed is allowed; D1-D10 corrections present; no untraceable verdict found; the minor wording points above are not failures).
+Addendum (same attempt, later check): milestones.md M51 has "Driver not started again; nothing restarted" (continuation entry on the run-7 live-run exit) and "read-only offline" (line 1575). Together with "No Mac time" (owner decision, line 1574) these support the header's no-model / no-server-restart / no-driver statement. The "no code changed outside .harness/" part is confirmed by git status (section 1). Result unchanged: PASS.
