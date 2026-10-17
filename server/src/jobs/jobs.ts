@@ -32,7 +32,7 @@ import { checkCommandInWorktree, readRange, runCheckAction, runCommandAction, ru
 import { captureSignOff, signOffView } from "./signOff";
 import { createJobWorktree, deleteJobBranch, removeJobWorktree, resetJobWorktree, undoLastCommit } from "./worktree";
 import { addToStepLibrary, readServerStepLibrary } from "./stepLibrary";
-import { proposalSchema, placeholderCount, readStepLibrary, readStepLibraryEntries, renderFeature, renderPlainText, checkProposal, type Proposal } from "./scenarios";
+import { proposalSchema, placeholderCount, NEW_STEP_EXAMPLE, NEW_STEP_PLACE, readStepLibrary, readStepLibraryEntries, renderFeature, renderPlainText, checkProposal, type Proposal } from "./scenarios";
 import { SCENARIO_REVIEW_EXAMPLES, STEP_DEFINITION_REVIEW_EXAMPLES } from "./reviewExamples";
 
 export const MAX_QUESTION_ATTEMPTS = 3;
@@ -2351,7 +2351,7 @@ export class JobService {
           content:
             "You propose 1 to 3 behaviour scenarios (Given/When/Then) for a coding job. Use the existing step phrases " +
             "for steps that already exist. The proposal MUST include at least one new step (new_step) that checks the " +
-            "behaviour the job asks for. Label every scenario: \"new\" for behaviour this job adds (it must fail before the work is done) " +
+            "behaviour the job asks for. A new step looks like this, as one entry in a steps list: " + NEW_STEP_EXAMPLE + ". " + NEW_STEP_PLACE + " Label every scenario: \"new\" for behaviour this job adds (it must fail before the work is done) " +
             "or \"keeps_working\" for behaviour the project already has that must keep passing; at least one scenario must be \"new\". Fill every quoted value in a step with " +
             "concrete example values taken from the owner's request and answers (for example \"Ken\" or \"Goodbye, Ken!\"). " +
             "Do not use parameter names such as \"name\", \"expected\" or \"value\". Reply with JSON only.",

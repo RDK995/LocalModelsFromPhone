@@ -127,7 +127,7 @@ export function proposalSchema(library: string[]): Schema {
             then: steps,
             examples: {
               type: "object",
-              properties: { header: strings, rows: { type: "array", items: strings } },
+              properties: { header: { ...strings, minItems: 1 }, rows: { type: "array", items: strings, minItems: 1 } },
               required: ["header", "rows"],
               additionalProperties: false,
             },
@@ -210,8 +210,15 @@ function validateExamples(v: unknown, scenario: string): Checked<Examples> {
 export const NEW_STEP_BRACE_REASON =
   'A new step is plain text with no placeholders, so it must not contain { or }. Write the actual value in quotes instead, for example I call farewell with "Ken" instead of I call farewell with {string}.';
 
+/** M51zb: a literal new step as it sits in a scenario's steps list: concrete, quoted, no { or } in the step text. */
+export const NEW_STEP_EXAMPLE = '{"new_step": "farewell returns \\"Goodbye, Ken!\\""}';
+
+/** M51zb: where a new step goes; run 6 replies used new_step as an Examples column name. */
+export const NEW_STEP_PLACE = "new_step is a step in a scenario's steps list (given, when or then), never an Examples column name.";
+
 export const NO_NEW_STEP_REASON =
-  "The plan adds no new step to check: every step is already in the step library. Add at least one new step (new_step) that checks the behaviour this job asks for.";
+  "The plan adds no new step to check: every step is already in the step library. Add at least one new step (new_step) that checks the behaviour this job asks for. " +
+  `Write it as a step in a steps list, for example ${NEW_STEP_EXAMPLE}. ${NEW_STEP_PLACE}`;
 
 export const NO_NEW_SCENARIO_REASON =
   "Every scenario is labelled keeps_working. At least one scenario must be labelled new: a behaviour this job adds, which fails until the job is done.";

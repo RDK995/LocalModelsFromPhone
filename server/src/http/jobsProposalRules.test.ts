@@ -4,7 +4,7 @@ import { tmpdir } from "os";
 import { join } from "path";
 import { createServer, setValidToken, type OllamaStateClient } from "./server";
 import { createProject } from "../jobs/createProject";
-import { NO_NEW_STEP_REASON, NEW_STEP_BRACE_REASON } from "../jobs/scenarios";
+import { NO_NEW_STEP_REASON, NEW_STEP_BRACE_REASON, NEW_STEP_EXAMPLE } from "../jobs/scenarios";
 
 // M51j: the proposal request states the two rules its checker enforces (values per library phrase; at least one new step).
 const base = mkdtempSync(join(tmpdir(), "jobs-prop-rules-"));
@@ -128,5 +128,60 @@ describe("proposal request states its rules (Python kit)", () => {
     expect(retryText).toContain(NEW_STEP_BRACE_REASON);
     expect(shown.proposals).toHaveLength(1);
     expect(JSON.stringify(shown.proposals[0])).toContain('I call farewell with \\"Ken\\"');
+  });
+
+  const NEVER_COLUMN = "never an Examples column name";
+  const exampleStep = JSON.parse(NEW_STEP_EXAMPLE);
+
+  it("M51zb-AC1: the proposal request carries the literal new-step example and says new_step is a step, never an Examples column; the example step is accepted", async () => {
+    expect(Object.keys(exampleStep)).toEqual(["new_step"]);
+    expect(exampleStep.new_step).not.toMatch(/[{}]/);
+    const job = await run(
+      JSON.stringify({ feature: "Greeting", scenarios: [{ name: "Greet", given: [{ new_step: "a name is set" }], when: [{ phrase: "I greet them", args: [] }], then: [exampleStep] }] })
+    );
+    const shown = await waitFor(job.id, "waiting_for_you");
+    const system = proposalRequests()[0].messages.find((m: any) => m.role === "system").content as string;
+    expect(system).toContain(NEW_STEP_EXAMPLE);
+    expect(system).toContain(NEVER_COLUMN);
+    expect(system).toContain("MUST include at least one new step (new_step) that checks the behaviour the job asks for");
+    expect(shown.events.find((e: any) => e.kind === "proposal_rejected")).toBeUndefined();
+    expect(shown.proposals).toHaveLength(1);
+    expect(JSON.stringify(shown.proposals[0])).toContain(exampleStep.new_step.replace(/"/g, '\\"'));
+  });
+
+  it("M51zb-AC2: a no-new-step rejection carries the example; the retry request contains that reason", async () => {
+    const job = await run(noNew, withNew);
+    const shown = await waitFor(job.id, "waiting_for_you");
+    const detail = shown.events.find((e: any) => e.kind === "proposal_rejected").detail as string;
+    expect(detail).toContain(NO_NEW_STEP_REASON);
+    expect(detail).toContain(NEW_STEP_EXAMPLE);
+    expect(detail).toContain(NEVER_COLUMN);
+    const retry = proposalRequests()[1];
+    expect(retry).toBeDefined();
+    const retryText = retry.messages.map((m: any) => m.content).join("\n");
+    expect(retryText).toContain(NO_NEW_STEP_REASON);
+    expect(retryText).toContain(NEW_STEP_EXAMPLE);
+  });
+
+  it("M51zb-AC3: Examples header and rows need at least one entry in the format; no Examples is accepted; an empty header is refused and passed back", async () => {
+    const withExamples = (examples?: unknown) =>
+      JSON.stringify({
+        feature: "Greeting",
+        scenarios: [{ name: "Greet", given: [{ new_step: "a name is set" }], when: [{ phrase: "I greet them", args: [] }], then: [{ new_step: "the greeting is polite" }], ...(examples === undefined ? {} : { examples }) }],
+      });
+    const accepted = await run(withExamples());
+    const ok = await waitFor(accepted.id, "waiting_for_you");
+    const ex = proposalRequests()[0].format.properties.scenarios.items.properties.examples;
+    expect(ex.properties.header.minItems).toBe(1);
+    expect(ex.properties.rows.minItems).toBe(1);
+    expect(ok.events.find((e: any) => e.kind === "proposal_rejected")).toBeUndefined();
+    expect(ok.proposals).toHaveLength(1);
+
+    const job = await run(withExamples({ header: [], rows: [["Ann"]] }), withExamples());
+    const shown = await waitFor(job.id, "waiting_for_you");
+    const rejected = shown.events.find((e: any) => e.kind === "proposal_rejected");
+    expect(rejected.detail).toContain('"header" must be a non-empty list of strings');
+    const retryText = proposalRequests()[1].messages.map((m: any) => m.content).join("\n");
+    expect(retryText).toContain('"header" must be a non-empty list of strings');
   });
 });
