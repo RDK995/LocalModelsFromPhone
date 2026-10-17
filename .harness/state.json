@@ -26602,6 +26602,44 @@
             ".harness/evidence/M51/run5/branch-checks.exit",
             ".harness/evidence/M51-T28-verifier.log"
           ]
+        },
+        {
+          "id": "M51-T28a",
+          "title": "archive M51y detail",
+          "packet": ".harness/tasks/M51-T28a.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "move one settled milestone's text verbatim to an archive file"
+          },
+          "attempts": [
+            {
+              "n": 1,
+              "tier": "Cheap",
+              "result": "PASS",
+              "detail": "cmp exit 0; milestones.md 1672 -> 1620"
+            }
+          ],
+          "status": "DONE",
+          "evidence": [
+            ".harness/archive/M51y.md",
+            ".harness/evidence/M51-T28a-verifier.log"
+          ]
+        },
+        {
+          "id": "M51-T29",
+          "title": "one restart onto current code + readiness (run 6)",
+          "packet": ".harness/tasks/M51-T29.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "single live restart, once only, plus an existing read-only check script"
+          },
+          "attempts": [],
+          "status": "DISPATCHED",
+          "evidence": []
         }
       ],
       "reviews": [],

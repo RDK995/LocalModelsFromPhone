@@ -1231,59 +1231,7 @@ FR82 and the 2026-10-16 amendments to FR77, FR78 and FR81 (owner decision 2026-1
 
 Owns: FR82, FR77, FR78, FR81. Traces to: AC53, AC51, AC52.
 
-### Architecture
-
-C16 (jobs and projects, D-M36-1); C4 model control
-
-### As-Built
-
-.harness/as-built/M51y.md - RECORDED - 13/13 files attributed; components C4, C16, NEW-ollama-test-double, NEW-review-proof-tooling (context C5, C6, C7); 10 edges; 3 claim mismatches (claimed 'C4 model control' but only server.ts wiring in C4 and no C5 file changed; fake-ollama test double and review proof tooling observed, not claimed)
-
-### Acceptance Criteria
-
-- [x] **M51y-AC1**: Through the server API with a scripted fake Ollama and a job-model config that names a job model and a review model, both FR78 reviews (scenario and step-definition) are sent to the review model with thinking off and the job's num_ctx, every other job call (questions, proposal, step definitions, planning, worker turns) is sent to the job model, and each review call's FR41 record in the job record names the review model as the model that answered.
-- [x] **M51y-AC2**: Through the server API with a scripted fake Ollama, the review model is loaded before each review and the job model is loaded back with its num_ctx before the writer's next call; when the job leaves *running* (ready for sign-off, *stuck* or thrown away) while the review model is resident, the job model is loaded back first and is the model left loaded.
-- [x] **M51y-AC3**: Through the server API, a job does not start when the configured review model is not installed in Ollama, or when the config names no review model, and the reason is shown in the job's record and API response; when the installed Ollama version differs from the pinned one, FR77's JSON-validity check runs for the review model as well as the job model, and a review model with fewer than 95 of 100 valid decisions refuses the job with the reason.
-- [x] **M51y-AC4**: Through the server API with a scripted fake Ollama, when the review model fails to load mid-job, that review counts as a failed review call under FR78's re-ask rule, the job goes on from there, and the job model is never sent a review request.
-- [x] **M51y-AC5**: Through the server API with a scripted fake Ollama whose model loads take measurable time, the swap time spent in the check phase is not counted toward FR71's job time budget, which starts at planning.
-- [x] **M51y-AC6**: `cd server && bun test scripts/m51s-check-proof.test.ts && bun test && bun run typecheck` exits 0.
-
-### Baseline
-
-6e026ed418886b65b0e48f9fe41a35169e3a515e on m51y-separate-review-model
-
-### Evidence
-
-- T1 (Mid, attempt 3, PASS, verified; commit e83bbb6): AC3 - `review_model` field in job-model.json; job refused with the reason (record and API) when the config names no review model or it is not installed; FR77 JSON-validity check also runs for the review model when the Ollama version differs (<95/100 refuses, naming it). Verifier run (`.harness/evidence/M51y-T1-verifier.log`): packet Tests command - focused 27 pass exit 0; full `bun test` 1195 pass 0 fail exit 0; `bun run typecheck` exit 0. Files changed all within the packet's allowed list (server.ts added to the packet after attempt 3 as an orchestrator scoping gap). Orchestrator read the test diffs: only setup lines supplying a review model changed; no assertion removed or altered (Tests Weakened: NO). A duplicate verifier dispatched in continuation 1 was cancelled before finishing; its incomplete log was deleted.
-- T2 (Top, attempt 4, DIFFICULT_CONCURRENCY, PASS, verified; commit bfa0170): AC1, AC2, AC4. Run 1 (continuation 1) was recorded INTERRUPTED but was still alive waiting on its own test run; it completed and returned PASS to the coordinator. Run 2 (continuation 2, handoff `.harness/tasks/M51y-T2-handoff.md`) was stopped once run 1 reported and made no source edits. Verifier (`.harness/evidence/M51y-T2-verifier.log`): packet Tests command exit 0 - jobsReviewModel 7 pass, m51s-check-proof 10 pass, full `bun test` 1202 pass 0 fail across 110 files (918.9s), typecheck exit 0; files within the allowed list (jobsModelReplies.test.ts: exact FR41 key set gains the packet-required `model` field plus a job-model check; additive); Tests Weakened: NO. Tests: AC1 jobsReviewModel.test.ts:214-251, :254-284; AC2 :240-251, :286-311, :314-340 (review-model-resident-at-exit exercised directly only for stopped); AC4 :342-371, :373-390. Reload sits in reviewStepDefinitions' finally (jobs.ts:2209-2211).
-- T3 (Cheap, BOUNDED_LOW_RISK; attempt 1 FAIL: non-vacuity assertion was load count x configured delay, not measured time; attempt 2 PASS, verified; commit 3ddf389): AC5 - jobsReviewModel.test.ts:395, budget 1000 ms with 400 ms real loads; job reaches ready_for_sign_off not stuck (:458-459); two review-model loads before planning (:466); measured check-phase swap time > budget (:471-472). FR71's ctx.start is set in runJob (jobs.ts:1231), after the check phase. Verifier (`.harness/evidence/M51y-T3-verifier.log`): 8 pass 0 fail, typecheck exit 0, only the test file changed (88+/0-), Tests Weakened: NO.
-
-### Validation
-
-- `cd server && bun test scripts/m51s-check-proof.test.ts && bun test && bun run typecheck` (M51y-AC6; reviewer to run once, alone - the full suite takes ~15 min). Last observed at T2 (bfa0170) by the verifier: 1202 pass 0 fail, exit 0 (`.harness/evidence/M51y-T2-verifier.log`); T3 added one test after that.
-
-### Review
-
-- Cycle 1: PASS. Reviewer tier Top (opus; T2 Top-routed, DIFFICULT_CONCURRENCY), diff 6e026ed..70510ba, whole milestone, every criterion graded. Per criterion: AC1 PASS, AC2 PASS, AC3 PASS, AC4 PASS, AC5 PASS, AC6 PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 2 OPTIONAL (failed job-model reload mislabelled as a red-gate failure; AC5 test real-clock timing - both already under Follow-ups). Review log .harness/evidence/M51y-review.log (proof 10 pass; full suite 1203 pass/0 fail across 110 files; tsc clean).
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Planning note: Planned 2026-10-16 (owner decision 2026-10-16, Decisions "A separate review model, and the step-definition review sees existing step files", commit 744b87c). Size/shape: 6 criteria (run it; size noted here); shape OK (AC1-AC5 through the server API, AC1, AC2, AC4, AC5 with the scripted fake Ollama); complexity signal CONCURRENCY_LIFECYCLE, seam checked: not split further.
-- Planning decision (Claude): a config that names no review model is treated as a missing review model (the job does not start, with the reason), because FR82 forbids the job model standing in as reviewer. Until M51z adds the name on the Mac, jobs there would be refused once this code runs; this milestone restarts nothing on the Mac.
-- The config field name for the review model is this milestone's to choose and document; M51z writes it on the Mac.
-- FR73 (chat waits while a job runs) applies unchanged to the swaps: they are the server's, not a phone action (Edge cases, FR3/FR82). No criterion; do not change it.
-- The proof script (server/scripts/m51s-check-proof.ts) on the owner's trial branch has trial-only `--review-model`/`--review-think` options that reroute reviews in its proxy; FR82 makes that the server's job. Any change to the script is test code; M51z must not use the trial override.
-- server/scripts/m51-readiness.sh never checks review_model (reads only model/num_ctx, lines 17, 64-65, 79-81); it needs a review_model check before M51z's live run. Outside M51y's criteria.
-- restoreJobModel throws inside reviewStepDefinitions' finally; its caller (jobs.ts:1142, inside the try at ~1121) records it as 'The red gate could not run: ...' and the writer loop goes on, not a stuck job as the comment at jobs.ts:2486 says; the next writer attempt reloads the job model (jobs.ts:1064). No test covers a failed reload.
-- The scenario review (before approval) loads the review model implicitly by its chat call, not through the model manager (that path uses confirm=true); the review model can stay resident until the job starts (jobsReviewModel.test.ts:279), and a job cancelled or thrown away before starting does not load the job model back. AC2 speaks of leaving *running*, so this is outside it.
-- server/scripts/m51s-check-proof.ts:561 log text 'records still name the job model' is now stale (review records name the review model); left unchanged per the T2 packet.
-- The full `bun test` suite now takes ~15 minutes (918.9s); two concurrent runs collide on m51s-proof-* temp dirs. Run it alone.
-- The M51y-AC5 test (jobsReviewModel.test.ts:395) uses the real clock with a 1000 ms budget; the planning-and-task phase must stay under it, which could be flaky on a slow machine. Tests in jobsReviewModel.test.ts depend on its first 'setup' test and fail when run alone by name pattern.
-- Ordering: inserted after M51w (DEFERRED) by the owner decision 2026-10-16, Decisions "A separate review model, and the step-definition review sees existing step files", commit 744b87c (FR82, FR83, AC53; AC51 amended to one live run with no retry): M51x FR83 (code and offline tests) -> M51y FR82 (code and offline tests) -> M51z the one live AC51 run with the review model (fresh owner OK; a miss goes straight back to the owner) -> M51 resumes for run 6 (AC52, amended). Split three ways on MULTIPLE_OUTCOMES + CONCURRENCY_LIFECYCLE, with IMPLEMENTATION_PLUS_LIVE_PROOF kept apart from the code. Ownership: FR83 -> M51x; FR82 -> M51y; FR77 (from M47), FR78 (from M51t), FR81 (from M51r) -> M51y for their 2026-10-16 amendments. Nothing on the Mac changes without a fresh owner OK.
+Detail: `.harness/archive/M51y.md`
 
 ## M51z — The check reviews on the review model get all twelve of run 5's check sets right in one live run on the Mac
 
@@ -1574,6 +1522,7 @@ Close M51 short of DONE on the owner's word, recording that the chosen local job
 - Run-6 phase opened 2026-10-17 (branch m51z-review-model-live-run at 13882a6, which descends from the Baseline 5f73b8d on m51-six-live-jobs and carries the M51x-M51z code the run needs; kept on it, as runs 3-5 were, since merging is not ours to do). current_milestone set back to M51 from M51z. Read-only facts (orchestrator, 2026-10-17): com.harness.server is pid 1061 (`/opt/homebrew/bin/bun src/index.ts`, cwd server/), started 2026-10-16 21:46:41 BST - after M51x DONE (6e026ed, 21:23:09) but BEFORE the M51y code commits (bfa0170 23:40:20 onward), so it does not run FR82 and a restart onto HEAD is required for run 6 (AC52: FR78-FR83 in place). ~/.phone-models/job-model.json = {"model": "qwen3-coder-next:latest", "num_ctx": 32768, "review_model": "qwen3.8:27b"} (FR81/FR82 values; mode 0644). Ollama 0.32.14 (pinned); qwen3-coder-next:latest and qwen3.8:27b installed. No m51-live-jobs process; no run6 evidence directory. server/scripts/m51-readiness.sh defaults its expected job model to qwen3.6:35b-a3b (line 11) - run 6 must set M51_JOB_MODEL=qwen3-coder-next:latest; it does not check review_model. No earlier consent covers this restart or run (each earlier one was spent). Nothing restarted, nothing run, no task dispatched. M51 BLOCKED on the owner's fresh OK - see Escalation (run 6 consent).
 
 - Owner consent for the M51 sixth run (2026-10-17, asked by the implement skill session as a multiple-choice question after M51z DONE, HEAD 3d62322). Question (verbatim, as put to the owner): "The fixes to how the coding AI's tests get checked are done, and this morning they passed their own live test, 12 out of 12. Next is the sixth try at the big test: the same six small coding jobs, run start to finish on your Mac. The coding AI you picked does the work, and the second AI checks its tests. The background server on your Mac is still running last night's code, from before the last two fixes, so it needs one restart. Anything using it at that moment, like chat on your phone, drops for about a minute. Then the Mac's AI is busy for about 1–2 hours. If the run fails, I'll write down what happened and come back to you. I won't retry on my own. Can I restart the server once and run the six jobs once?" Answer (verbatim, selected option): "Yes, restart and run (Recommended)" - option description: "One restart (about a minute without chat), then about 1–2 hours of Mac time for one run. Nothing else on the Mac changes." Covers: exactly ONE restart of com.harness.server onto the current code (at or after 3d62322, carrying M51x-M51z) with the readiness check (M51_JOB_MODEL=qwen3-coder-next:latest), and ONE run of the six prepared jobs with the driver into `.harness/evidence/M51/run6/`, then the read-only branch checks and check re-runs (AC3-AC5). Does NOT cover: a second restart, a second run or any retry after a failure, throwing away or changing any job left on the server, or any other change on the Mac. Escalation (run 6 consent) resolved; status back to IN_PROGRESS.
+- T28a (Cheap, attempt 1, PASS, verified `.harness/evidence/M51-T28a-verifier.log`): M51y detail archived to `.harness/archive/M51y.md`, byte-identical to 17f5116 lines 1224-1287 (cmp exit 0); milestones.md 1672 -> 1620. T29 (restart + readiness, Mid) dispatched next; T30 packet `.harness/tasks/M51-T30.md` written.
 
 #### Escalation (run 6 consent - resolved 2026-10-17 by the owner consent above)
 
