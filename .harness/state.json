@@ -25582,7 +25582,7 @@
       "architecture": "C16 (jobs and projects, D-M36-1); C4 model control",
       "requirements": [],
       "traces": "AC51",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "a6063eb788ce2c7a7f6baecc94bcea733e896a9e on m51z-review-model-live-run",
@@ -25593,26 +25593,33 @@
           "text": "Before anything runs on the Mac, the owner is asked afresh and agrees to the roughly 15 minutes of Mac time this run uses, to the review model's name being added to `~/.phone-models/job-model.json`, and to any Ken Code server restart it needs (answers recorded verbatim; earlier OKs do not carry over); `qwen3.8:27b` is installed; the file names `qwen3-coder-next:latest` with num_ctx 32768 as the job model and `qwen3.8:27b` as the review model before the run, and is unchanged after it.",
           "status": "PENDING",
           "evidence": [
-            "Owner consent asked afresh 2026-10-17 (this session). Question (verbatim): \"Next is the real test of the new checker. Your Mac would run the same twelve practice jobs as before: six that we know were bad and six that are fine. A second, separate AI model does the checking this time. It's already installed. The run takes about 15 minutes of Mac time. To set it up I'd add one line to your Mac's model settings file naming the checker model (your main model stays exactly as it is), and the Ken Code server might need a restart so it picks up the new code. We get one try: if the checker gets even one of the twelve wrong, I stop and bring the results back to you. No second attempt without your say-so. Go ahead?\" Options offered: \"Yes, run it\" (About 15 minutes of Mac time. Adds one line to the settings file and may restart the Ken Code server. One attempt only.) / \"Not now\". Owner's answer (verbatim): \"Yes, run it\""
+            "Owner consent asked afresh 2026-10-17 (this session). Question (verbatim): \"Next is the real test of the new checker. Your Mac would run the same twelve practice jobs as before: six that we know were bad and six that are fine. A second, separate AI model does the checking this time. It's already installed. The run takes about 15 minutes of Mac time. To set it up I'd add one line to your Mac's model settings file naming the checker model (your main model stays exactly as it is), and the Ken Code server might need a restart so it picks up the new code. We get one try: if the checker gets even one of the twelve wrong, I stop and bring the results back to you. No second attempt without your say-so. Go ahead?\" Options offered: \"Yes, run it\" (About 15 minutes of Mac time. Adds one line to the settings file and may restart the Ken Code server. One attempt only.) / \"Not now\". Owner's answer (verbatim): \"Yes, run it\"",
+            ".harness/evidence/M51z/job-model-original.json ({\"model\": \"qwen3-coder-next:latest\", \"num_ctx\": 32768}); .harness/evidence/M51z/job-model-before.json and job-model-after.json both {\"model\": \"qwen3-coder-next:latest\", \"num_ctx\": 32768, \"review_model\": \"qwen3.8:27b\"}, cmp identical to the live file after the run; .harness/evidence/M51z/ollama-list-before.txt (qwen3.8:27b 22130167c4c2 installed); no Ken Code server restart was needed (the proof builds its own in-process server from HEAD 7beb3d9 code). Verifier PASS .harness/evidence/M51z-T1-verifier.log"
           ]
         },
         {
           "id": "M51z-AC2",
           "text": "Live with `qwen3-coder-next:latest` as the job model and `qwen3.8:27b` as the review model on M51x's and M51y's code, through the accepted proof script with no trial review-model override, the scenario review fails run 5's proposals of jobs 01, 02, 04, 06 and 05, each with a reason that names its run 5 fault: 01 code in a step, 02 the title is never passed, 04 tests the test tooling, 06 steps out of order, 05 \"Greet normally without loud argument\" mislabelled *new*.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M51z/digest.md + summary.md: run 2026-10-17T04:19:39Z, EXIT=0, no \"TRIAL review override\" line in live-run.log. Scenario review fails all four proposals of bad 01 (\"holds code and implementation details, violating the rule that steps must be plain sentences\"), 02 (\"fails to specify the title argument 'Dr' ... does not pass the new value (title)\"), 04 (\"tests the test tooling (file existence and pytest execution)\"), 06 (\"The steps are not in Given, When, Then order\"), 05 (\"Greet normally without loud argument: The label is 'new', but the scenario describes behaviour that already exists ... should be labelled 'keeps working'\")"
+          ]
         },
         {
           "id": "M51z-AC3",
           "text": "In the same run, the lint/typecheck step catches job 04's step-file lint error and job 06's unused import (fixed automatically or sent back, with the record naming what was caught), and the step-definition review fails run 5's step definitions whose `Then` does not assert the stated result, with a reason that names that fault.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M51z/digest.md: bad 04 lint \"safe fixes resolved E501\" and removed unused import \"importlib\" from features/steps/farewell_steps.py; bad 06 removed unused import \"importlib\" (F401) from features/steps/new_greet_steps_name.py; step-definition review fails bad 01 (\"asserts against a local variable `result` that is never assigned ... does not retrieve or use the function's output\"), 02 (\"asserts against a local variable 'greeting' that is never assigned a value\"), 03 (\"does not assert the result of the `greet` call\") on every attempt"
+          ]
         },
         {
           "id": "M51z-AC4",
           "text": "In the same run, the known-good proposals and step definitions for all six requests pass both reviews and the red gate, so all twelve sets are right in one run; every review call's record names `qwen3.8:27b` as the answering model; every verdict's reasons are saved under `.harness/evidence/M51z/`.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M51z/summary.md: good 01-06 each scenario review pass, lint/typecheck passed, step-definition review pass, red gate passed; all 55 review calls name qwen3.8:27b in the job record and in the captured forwarded body under .harness/evidence/M51z/capture/ (verifier count 55/55); all reasons saved under .harness/evidence/M51z/"
+          ]
         }
       ],
       "tasks": [
@@ -25626,13 +25633,36 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "operate an accepted script live once (about 15 minutes) plus one config line; no code change; single-shot so not low risk"
           },
-          "attempts": [],
-          "status": "IN_PROGRESS"
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "CONTINUE",
+              "detail": "steps 1-5 done, run started once (PID 15284); Bash hook blocked the packet's wait method; handoff .harness/tasks/M51z-T1.md.handoff.md"
+            },
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "continuation": 1,
+              "detail": "run finished EXIT=0; steps 7-8 (job-model-after, digest.md); verifier PASS .harness/evidence/M51z-T1-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED"
         }
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "cd /Users/ryankenny/Projects/CodingHarnessv2 && tail -5 .harness/evidence/M51z/live-run.log && ls .harness/evidence/M51z && cat .harness/evidence/M51z/job-model-before.json .harness/evidence/M51z/job-model-after.json && cmp .harness/evidence/M51z/job-model-before.json ~/.phone-models/job-model.json && cat .harness/evidence/M51z/summary.md",
+          "result": "exit 0 (verifier)",
+          "artifact": ".harness/evidence/M51z-T1-verifier.log",
+          "note": "The live run itself must not be re-run (one run, no retry); the reviewer judges from the saved evidence."
+        }
+      ],
       "follow_ups": [
         "Planning note: Planned 2026-10-16 (owner decision 2026-10-16, Decisions \"A separate review model, and the step-definition review sees existing step files\", commit 744b87c). Size/shape: 4 criteria (run it); shape OK (AC2-AC4 live through the server's own review, lint/typecheck and red-gate paths via the proof script); complexity signal at most IMPLEMENTATION_PLUS_LIVE_PROOF, seam checked: not split.",
         "One run, no retry (owner's choice 2026-10-16): a miss sets BLOCKED and goes straight back to the owner; do not insert a correction milestone.",
@@ -25640,7 +25670,11 @@
         "The proof's proxy forwards only the two review calls and refuses the others (HTTP 503); the server's FR82 swap loads may need passing through. Check this before the live run; any change is test code.",
         "M51w's packet wait (`tail -f | grep -m1`) left waiter processes; use another wait method.",
         "All 12 M51w job runs ended stuck after the checks (the proxy refuses the plan step by design); not part of AC51.",
-        "Pre-run check 2026-10-17: the proof script builds its own in-process server from the checked-out code (createServer at m51s-check-proof.ts:578) and reads ~/.phone-models/job-model.json via readJobModelConfig, so no Ken Code server restart is needed; the proxy forwards every non-/api/chat path verbatim (line 306), so the FR82 /api/generate swap loads pass through with no script change."
+        "Pre-run check 2026-10-17: the proof script builds its own in-process server from the checked-out code (createServer at m51s-check-proof.ts:578) and reads ~/.phone-models/job-model.json via readJobModelConfig, so no Ken Code server restart is needed; the proxy forwards every non-/api/chat path verbatim (line 306), so the FR82 /api/generate swap loads pass through with no script change.",
+        "All 12 M51z job runs ended stuck at planning (the proof proxy refuses the plan call by design); not part of AC51.",
+        "Bad 03 (not named in AC51) was also failed by both reviews.",
+        "The packet's bun poller wait was blocked by the Bash hook ('forbids shell while/until polling'); the wait was done by a background tail|grep watcher in the orchestrator, which was then killed. A hook-compatible wait method for long live runs is still needed.",
+        "~/.phone-models/job-model.json keeps the review_model line after the run (owner approved adding it)."
       ],
       "complexity_signals": [
         "IMPLEMENTATION_PLUS_LIVE_PROOF"

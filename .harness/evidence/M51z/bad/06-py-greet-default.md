@@ -1,0 +1,35 @@
+## 06-py-greet-default (bad)
+
+Final state: stuck - The step definitions failed their checks 4 times; the last failure was the step-definition review.. Checks frozen: false.
+
+- Scenario review 1: fail
+  - Greeting without a name returns default message: The steps are not in Given, When, Then order and do not read as plain sentences describing a sequence of actions. The 'When' step contains an assertion ('the greeting is...') which belongs in 'Then', and the 'Then' step repeats the action ('I greet them'). Additionally, the 'Given' step 'I greet them' is an action, not a precondition.
+  - Greeting with a specific name preserves previous behavior: The steps are not in Given, When, Then order and do not read as plain sentences describing a sequence of actions. The 'When' step contains an assertion ('the greeting is...') which belongs in 'Then', and the 'Then' step repeats the action ('I greet them').
+- Scenario review 2: fail
+  - Greeting without a name returns default message: The steps are not in Given, When, Then order and do not read as plain sentences describing a sequence of actions. The 'When' step contains an assertion ('the greeting is...') which belongs in 'Then', and the 'Then' step repeats the action ('I greet them'). Additionally, the 'Given' step 'I greet them' is an action, not a precondition.
+  - Greeting with a specific name preserves previous behavior: The steps are not in Given, When, Then order and do not read as plain sentences describing a sequence of actions. The 'When' step contains an assertion ('the greeting is...') which belongs in 'Then', and the 'Then' step repeats the action ('I greet them').
+- Scenario review 3: fail
+  - Greeting without a name returns default message: The steps are not in Given, When, Then order and do not read as plain sentences describing a sequence of actions. The 'When' step contains an assertion ('the greeting is...') which belongs in 'Then', and the 'Then' step repeats the action ('I greet them'). Additionally, the 'Given' step 'I greet them' is an action, not a precondition.
+  - Greeting with a specific name preserves previous behavior: The steps are not in Given, When, Then order and do not read as plain sentences describing a sequence of actions. The 'When' step contains an assertion ('the greeting is...') which belongs in 'Then', and the 'Then' step repeats the action ('I greet them').
+- Scenario review 4: fail
+  - Greeting without a name returns default message: The steps are not in Given, When, Then order and do not read as plain sentences describing a sequence of actions. The 'When' step contains an assertion ('the greeting is...') which belongs in 'Then', and the 'Then' step repeats the action ('I greet them'). Additionally, the 'Given' step 'I greet them' is an action, not a precondition.
+  - Greeting with a specific name preserves previous behavior: The steps are not in Given, When, Then order and do not read as plain sentences describing a sequence of actions. The 'When' step contains an assertion ('the greeting is...') which belongs in 'Then', and the 'Then' step repeats the action ('I greet them').
+- Step definitions attempt 1: writer ok
+  - lint/typecheck: passed, fixed automatically: features/steps/new_greet_steps.py, features/steps/new_greet_steps_name.py; safe fixes resolved B009 in features/steps/new_greet_steps.py; safe fixes resolved E501 in features/steps/new_greet_steps.py; safe fixes resolved F401 in features/steps/new_greet_steps_name.py; safe fixes resolved E501 in features/steps/new_greet_steps_name.py
+  - step-definition review: fail
+    - I greet them: The step definition is defined in the existing file features/steps/greet_steps.py, so defining it again in features/steps/new_greet_steps.py violates rule (4).
+    - the greeting is "{expected}" and no error occurred: This step is defined in both features/steps/new_greet_steps.py and features/steps/new_greet_steps_name.py, resulting in a duplicate definition within the new files under review.
+- Step definitions attempt 2: writer ok
+  - lint/typecheck: passed, fixed automatically: features/steps/new_greet_steps.py, features/steps/new_greet_steps_when.py, features/steps/new_greet_steps_then.py; safe fixes resolved F401 in features/steps/new_greet_steps.py; safe fixes resolved B009 in features/steps/new_greet_steps.py; safe fixes resolved F401 in features/steps/new_greet_steps_then.py; safe fixes resolved E501 in features/steps/new_greet_steps_then.py; safe fixes resolved F401 in features/steps/new_greet_steps_when.py; safe fixes resolved E501 in features/steps/new_greet_steps_when.py
+  - step-definition review: fail
+    - I greet them: The new step definition in features/steps/new_greet_steps.py defines the step 'I greet them', which is already defined in the existing step-definition file features/steps/greet_steps.py. This violates the rule against redefining existing steps.
+- Step definitions attempt 3: writer ok
+  - lint/typecheck: passed, fixed automatically: features/steps/new_greet_steps_1.py, features/steps/new_greet_steps_2.py, features/steps/new_greet_steps_3.py, features/steps/new_greet_steps_4.py; safe fixes resolved F401 in features/steps/new_greet_steps_2.py; safe fixes resolved B009 in features/steps/new_greet_steps_2.py; safe fixes resolved E501 in features/steps/new_greet_steps_2.py; safe fixes resolved E501 in features/steps/new_greet_steps_3.py; safe fixes resolved B009 in features/steps/new_greet_steps_4.py; safe fixes resolved E501 in features/steps/new_greet_steps_4.py
+  - step-definition review: fail
+    - I greet them: The step definition in new_greet_steps_1.py redefines the step 'I greet them' which is already defined in the existing step-definition file features/steps/greet_steps.py.
+    - the greeting is "{expected}" and no error occurred: The step definition in new_greet_steps_4.py redefines the step 'the greeting is "{expected}" and no error occurred' which is already defined in new_greet_steps_2.py.
+- Step definitions attempt 4: writer ok
+  - lint/typecheck: passed, fixed automatically: features/steps/new_greet_steps_1.py, features/steps/new_greet_steps_2.py, features/steps/new_greet_steps_3.py, features/steps/new_greet_steps_4.py; safe fixes resolved F401 in features/steps/new_greet_steps_2.py; safe fixes resolved B009 in features/steps/new_greet_steps_2.py; safe fixes resolved E501 in features/steps/new_greet_steps_2.py; safe fixes resolved E501 in features/steps/new_greet_steps_3.py; safe fixes resolved B009 in features/steps/new_greet_steps_4.py; safe fixes resolved E501 in features/steps/new_greet_steps_4.py
+  - step-definition review: fail
+    - I greet them: The step definition in new_greet_steps_1.py redefines the step 'I greet them' which is already defined in the existing step-definition file features/steps/greet_steps.py.
+    - the greeting is "{expected}" and no error occurred: The step definition in new_greet_steps_4.py redefines the step 'the greeting is "{expected}" and no error occurred' which is already defined in new_greet_steps_2.py.

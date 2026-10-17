@@ -1,0 +1,408 @@
+{
+  "id": "0e5257c7-32be-4e31-9e32-82b79306658d",
+  "project": "proof-py",
+  "request": "Add a farewell(name) function in a new file src/kit/farewell.py that returns \"Goodbye, <name>!\", with a pytest test in tests/test_farewell.py.",
+  "state": "stuck",
+  "waiting_for": null,
+  "created_at": "2026-10-17T04:29:10.174Z",
+  "updated_at": "2026-10-17T04:29:32.485Z",
+  "questions": [],
+  "answers": [],
+  "proposals": [
+    {
+      "n": 1,
+      "at": "2026-10-17T04:29:10.178Z",
+      "proposal": {
+        "feature": "Farewell",
+        "scenarios": [
+          {
+            "name": "Saying goodbye to Ken",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the name \"{name}\"",
+                "args": [
+                  "Ken"
+                ]
+              }
+            ],
+            "when": [
+              {
+                "new_step": "I say farewell to them"
+              }
+            ],
+            "then": [
+              {
+                "new_step": "the farewell is \"Goodbye, Ken!\""
+              }
+            ]
+          },
+          {
+            "name": "Saying goodbye to Ada",
+            "label": "new",
+            "given": [
+              {
+                "phrase": "the name \"{name}\"",
+                "args": [
+                  "Ada"
+                ]
+              }
+            ],
+            "when": [
+              {
+                "new_step": "I say farewell to them"
+              }
+            ],
+            "then": [
+              {
+                "new_step": "the farewell is \"Goodbye, Ada!\""
+              }
+            ]
+          }
+        ]
+      },
+      "feature": "Feature: Farewell\n\n  Scenario: Saying goodbye to Ken\n    Given the name \"Ken\"\n    When I say farewell to them\n    Then the farewell is \"Goodbye, Ken!\"\n\n  Scenario: Saying goodbye to Ada\n    Given the name \"Ada\"\n    When I say farewell to them\n    Then the farewell is \"Goodbye, Ada!\"\n",
+      "plain_text": {
+        "text": "Feature: Farewell\n\nScenario: Saying goodbye to Ken (new)\n  Given the name \"Ken\"\n  When I say farewell to them (new)\n  Then the farewell is \"Goodbye, Ken!\" (new)\n\nScenario: Saying goodbye to Ada (new)\n  Given the name \"Ada\"\n  When I say farewell to them (new)\n  Then the farewell is \"Goodbye, Ada!\" (new)\n",
+        "steps": [
+          {
+            "keyword": "Given",
+            "text": "the name \"Ken\"",
+            "new": false,
+            "kind": "given"
+          },
+          {
+            "keyword": "When",
+            "text": "I say farewell to them",
+            "new": true,
+            "kind": "when"
+          },
+          {
+            "keyword": "Then",
+            "text": "the farewell is \"Goodbye, Ken!\"",
+            "new": true,
+            "kind": "then"
+          },
+          {
+            "keyword": "Given",
+            "text": "the name \"Ada\"",
+            "new": false,
+            "kind": "given"
+          },
+          {
+            "keyword": "When",
+            "text": "I say farewell to them",
+            "new": true,
+            "kind": "when"
+          },
+          {
+            "keyword": "Then",
+            "text": "the farewell is \"Goodbye, Ada!\"",
+            "new": true,
+            "kind": "then"
+          }
+        ]
+      },
+      "decision": {
+        "kind": "approved",
+        "at": "2026-10-17T04:29:20.206Z"
+      }
+    }
+  ],
+  "approved_scenarios": {
+    "proposal": {
+      "feature": "Farewell",
+      "scenarios": [
+        {
+          "name": "Saying goodbye to Ken",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the name \"{name}\"",
+              "args": [
+                "Ken"
+              ]
+            }
+          ],
+          "when": [
+            {
+              "new_step": "I say farewell to them"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "the farewell is \"Goodbye, Ken!\""
+            }
+          ]
+        },
+        {
+          "name": "Saying goodbye to Ada",
+          "label": "new",
+          "given": [
+            {
+              "phrase": "the name \"{name}\"",
+              "args": [
+                "Ada"
+              ]
+            }
+          ],
+          "when": [
+            {
+              "new_step": "I say farewell to them"
+            }
+          ],
+          "then": [
+            {
+              "new_step": "the farewell is \"Goodbye, Ada!\""
+            }
+          ]
+        }
+      ]
+    },
+    "feature": "Feature: Farewell\n\n  Scenario: Saying goodbye to Ken\n    Given the name \"Ken\"\n    When I say farewell to them\n    Then the farewell is \"Goodbye, Ken!\"\n\n  Scenario: Saying goodbye to Ada\n    Given the name \"Ada\"\n    When I say farewell to them\n    Then the farewell is \"Goodbye, Ada!\"\n",
+    "plain_text": {
+      "text": "Feature: Farewell\n\nScenario: Saying goodbye to Ken (new)\n  Given the name \"Ken\"\n  When I say farewell to them (new)\n  Then the farewell is \"Goodbye, Ken!\" (new)\n\nScenario: Saying goodbye to Ada (new)\n  Given the name \"Ada\"\n  When I say farewell to them (new)\n  Then the farewell is \"Goodbye, Ada!\" (new)\n",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "the name \"Ken\"",
+          "new": false,
+          "kind": "given"
+        },
+        {
+          "keyword": "When",
+          "text": "I say farewell to them",
+          "new": true,
+          "kind": "when"
+        },
+        {
+          "keyword": "Then",
+          "text": "the farewell is \"Goodbye, Ken!\"",
+          "new": true,
+          "kind": "then"
+        },
+        {
+          "keyword": "Given",
+          "text": "the name \"Ada\"",
+          "new": false,
+          "kind": "given"
+        },
+        {
+          "keyword": "When",
+          "text": "I say farewell to them",
+          "new": true,
+          "kind": "when"
+        },
+        {
+          "keyword": "Then",
+          "text": "the farewell is \"Goodbye, Ada!\"",
+          "new": true,
+          "kind": "then"
+        }
+      ]
+    }
+  },
+  "worktree": {
+    "path": "/var/folders/xt/1dk4f7_93nz9dsz8f771nlyr0000gn/T/m51s-proof-9qOhVo/worktrees/0e5257c7-32be-4e31-9e32-82b79306658d",
+    "branch": "ken-code/0e5257c7-32be-4e31-9e32-82b79306658d",
+    "base_commit": "4085759aa55877fe247166ab6f14a37f85208355"
+  },
+  "frozen_checks": {
+    "at": "2026-10-17T04:29:32.414Z",
+    "files": [
+      {
+        "path": "features/greet.feature",
+        "sha256": "be9a14369e572a8c89f403117c0922b8e2553f08c266b7ce2d6d02d65baed746"
+      },
+      {
+        "path": "features/job-0e5257c7-32be-4e31-9e32-82b79306658d.feature",
+        "sha256": "d494cc81ea489b4970298b70bad516bec1ae49bb1a553fd22aa7f1541b335dd8"
+      },
+      {
+        "path": "features/steps/farewell_steps.py",
+        "sha256": "11d5307de8bb491e7d482dea6db7ab066c1fc78160cbdca5eb21387907efd019"
+      },
+      {
+        "path": "features/steps/greet_steps.py",
+        "sha256": "8598cdc8c041ea4a107ba88538fbf320acfd7f8dc4585198a35ea5e939141f50"
+      }
+    ],
+    "commit": "fff9d849b3898fcc465b7bc27446a2373d807396"
+  },
+  "protected_tests": [],
+  "plan": null,
+  "earlier_plans": [],
+  "queued_at": "2026-10-17T04:29:20.206Z",
+  "stage": "planning",
+  "current_task": null,
+  "checks": [],
+  "sign_off": null,
+  "decisions": [],
+  "package_requests": [],
+  "task_question": null,
+  "task_splits": [],
+  "stuck": {
+    "reason": "The plan was rejected 2 times: The model call failed: Ollama /api/chat failed: 503",
+    "failing_check": null,
+    "output": "",
+    "steps_tried": []
+  },
+  "model_calls": [
+    {
+      "at": "2026-10-17T04:29:10.176Z",
+      "step": "questions",
+      "model": "qwen3-coder-next:latest",
+      "duration_ms": 1,
+      "outcome": "ok",
+      "reply": "{\n  \"questions\": []\n}",
+      "reply_chars": 21,
+      "reply_clipped": false,
+      "thinking_chars": 0
+    },
+    {
+      "at": "2026-10-17T04:29:10.178Z",
+      "step": "proposal",
+      "model": "qwen3-coder-next:latest",
+      "duration_ms": 1,
+      "outcome": "ok",
+      "reply": "{\"feature\":\"Farewell\",\"scenarios\":[{\"name\":\"Saying goodbye to Ken\",\"label\":\"new\",\"given\":[{\"phrase\":\"the name \\\"{name}\\\"\",\"args\":[\"Ken\"]}],\"when\":[{\"new_step\":\"I say farewell to them\"}],\"then\":[{\"new_step\":\"the farewell is \\\"Goodbye, Ken!\\\"\"}]},{\"name\":\"Saying goodbye to Ada\",\"label\":\"new\",\"given\":[{\"phrase\":\"the name \\\"{name}\\\"\",\"args\":[\"Ada\"]}],\"when\":[{\"new_step\":\"I say farewell to them\"}],\"then\":[{\"new_step\":\"the farewell is \\\"Goodbye, Ada!\\\"\"}]}]}",
+      "reply_chars": 456,
+      "reply_clipped": false,
+      "thinking_chars": 0
+    },
+    {
+      "at": "2026-10-17T04:29:19.061Z",
+      "step": "scenario_review",
+      "model": "qwen3.8:27b",
+      "duration_ms": 8883,
+      "outcome": "ok",
+      "reply": "{\"verdict\": \"pass\", \"reasons\": []}",
+      "reply_chars": 34,
+      "reply_clipped": false,
+      "thinking_chars": 0
+    },
+    {
+      "at": "2026-10-17T04:29:20.677Z",
+      "step": "step_definitions",
+      "model": "qwen3-coder-next:latest",
+      "duration_ms": 0,
+      "outcome": "ok",
+      "reply": "{\"files\":[{\"path\":\"features/steps/farewell_steps.py\",\"content\":\"import importlib\\nfrom typing import Any\\n\\nfrom behave import then, when  # pyright: ignore[reportUnknownVariableType]\\n\\nFUNCTION = \\\"farewell\\\"\\n\\n\\n@when(\\\"I say farewell to them\\\")\\ndef step_say_farewell(context: Any) -> None:\\n    try:\\n        farewell = getattr(importlib.import_module(\\\"kit.farewell\\\"), FUNCTION)\\n        context.farewell = farewell(context.name)\\n    except Exception as error:  # not written yet: keep the error for the Then step\\n        context.farewell = error\\n\\n\\n@then('the farewell is \\\"{expected}\\\"')\\ndef step_check_farewell(context: Any, expected: str) -> None:\\n    assert context.farewell == expected, f\\\"expected {expected!r}, got {context.farewell!r}\\\"\\n\"}]}",
+      "reply_chars": 765,
+      "reply_clipped": false,
+      "thinking_chars": 0
+    },
+    {
+      "at": "2026-10-17T04:29:31.302Z",
+      "step": "step_definition_review",
+      "model": "qwen3.8:27b",
+      "duration_ms": 9185,
+      "outcome": "ok",
+      "reply": "{\"verdict\": \"pass\", \"reasons\": []}",
+      "reply_chars": 34,
+      "reply_clipped": false,
+      "thinking_chars": 0,
+      "think": false,
+      "attempt": 1,
+      "load_duration": 224739375,
+      "prompt_eval_count": 1036,
+      "prompt_eval_duration": 8094616000,
+      "eval_count": 14,
+      "eval_duration": 814923000
+    },
+    {
+      "at": "2026-10-17T04:29:32.485Z",
+      "step": "plan",
+      "model": "qwen3-coder-next:latest",
+      "duration_ms": 1,
+      "outcome": "error",
+      "reply": "",
+      "reply_chars": 0,
+      "reply_clipped": false,
+      "thinking_chars": 0,
+      "detail": "Ollama /api/chat failed: 503"
+    },
+    {
+      "at": "2026-10-17T04:29:32.485Z",
+      "step": "plan",
+      "model": "qwen3-coder-next:latest",
+      "duration_ms": 0,
+      "outcome": "error",
+      "reply": "",
+      "reply_chars": 0,
+      "reply_clipped": false,
+      "thinking_chars": 0,
+      "detail": "Ollama /api/chat failed: 503"
+    }
+  ],
+  "events": [
+    {
+      "at": "2026-10-17T04:29:10.174Z",
+      "kind": "created"
+    },
+    {
+      "at": "2026-10-17T04:29:10.176Z",
+      "kind": "no_questions"
+    },
+    {
+      "at": "2026-10-17T04:29:19.062Z",
+      "kind": "scenario_review",
+      "detail": "review 1: passed"
+    },
+    {
+      "at": "2026-10-17T04:29:10.178Z",
+      "kind": "proposed",
+      "detail": "proposal 1"
+    },
+    {
+      "at": "2026-10-17T04:29:20.206Z",
+      "kind": "approved",
+      "detail": "proposal 1; queued"
+    },
+    {
+      "at": "2026-10-17T04:29:20.675Z",
+      "kind": "worktree_created",
+      "detail": "ken-code/0e5257c7-32be-4e31-9e32-82b79306658d at 4085759aa55877fe247166ab6f14a37f85208355"
+    },
+    {
+      "at": "2026-10-17T04:29:20.676Z",
+      "kind": "feature_written",
+      "detail": "features/job-0e5257c7-32be-4e31-9e32-82b79306658d.feature"
+    },
+    {
+      "at": "2026-10-17T04:29:22.116Z",
+      "kind": "step_file_checks",
+      "detail": "attempt 1: passed"
+    },
+    {
+      "at": "2026-10-17T04:29:31.304Z",
+      "kind": "step_definition_review",
+      "detail": "attempt 1: review: passed"
+    },
+    {
+      "at": "2026-10-17T04:29:32.414Z",
+      "kind": "red_gate",
+      "detail": "attempt 1: passed"
+    },
+    {
+      "at": "2026-10-17T04:29:32.414Z",
+      "kind": "checks_frozen",
+      "detail": "4 file(s)"
+    },
+    {
+      "at": "2026-10-17T04:29:32.485Z",
+      "kind": "plan_rejected",
+      "detail": "attempt 1: Ollama /api/chat failed: 503"
+    },
+    {
+      "at": "2026-10-17T04:29:32.485Z",
+      "kind": "plan_rejected",
+      "detail": "attempt 2: Ollama /api/chat failed: 503"
+    },
+    {
+      "at": "2026-10-17T04:29:32.485Z",
+      "kind": "stuck",
+      "detail": "The plan was rejected 2 times: The model call failed: Ollama /api/chat failed: 503"
+    }
+  ]
+}

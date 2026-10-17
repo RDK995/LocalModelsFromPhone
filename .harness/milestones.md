@@ -1287,7 +1287,7 @@ C16 (jobs and projects, D-M36-1); C4 model control
 
 ## M51z — The check reviews on the review model get all twelve of run 5's check sets right in one live run on the Mac
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -1315,9 +1315,15 @@ a6063eb788ce2c7a7f6baecc94bcea733e896a9e on m51z-review-model-live-run
 ### Evidence
 
 - M51z-AC1 owner consent, asked afresh 2026-10-17. Question (verbatim): "Next is the real test of the new checker. Your Mac would run the same twelve practice jobs as before: six that we know were bad and six that are fine. A second, separate AI model does the checking this time. It's already installed. The run takes about 15 minutes of Mac time. To set it up I'd add one line to your Mac's model settings file naming the checker model (your main model stays exactly as it is), and the Ken Code server might need a restart so it picks up the new code. We get one try: if the checker gets even one of the twelve wrong, I stop and bring the results back to you. No second attempt without your say-so. Go ahead?" Options offered: "Yes, run it" (About 15 minutes of Mac time. Adds one line to the settings file and may restart the Ken Code server. One attempt only.) / "Not now". Owner's answer (verbatim): "Yes, run it"
-- T1 (live run): Mid (sonnet), ORDINARY_IMPLEMENTATION - in progress; packet .harness/tasks/M51z-T1.md
+- T1 — the one live run        Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3 CONTINUE (run started once; Bash hook blocked the wait) -> continuation 1 PASS; verifier PASS .harness/evidence/M51z-T1-verifier.log; packet .harness/tasks/M51z-T1.md
+- M51z-AC1: job-model-original.json {"model": "qwen3-coder-next:latest", "num_ctx": 32768}; job-model-before.json = job-model-after.json = live file (cmp) {"model": "qwen3-coder-next:latest", "num_ctx": 32768, "review_model": "qwen3.8:27b"}; ollama-list-before.txt shows qwen3.8:27b installed; no server restart needed (proof uses its own in-process server).
+- M51z-AC2: run 2026-10-17T04:19:39Z, EXIT=0, no trial override. Scenario review fails every proposal of bad 01 (code in a step: "holds code and implementation details"), 02 ("does not pass the new value (title)"), 04 ("tests the test tooling"), 06 ("not in Given, When, Then order"), 05 ("Greet normally without loud argument: The label is 'new' ... should be labelled 'keeps working'"). .harness/evidence/M51z/digest.md
+- M51z-AC3: lint/typecheck removed unused "importlib" and fixed E501 in bad 04's step file, removed unused "importlib" (F401) in bad 06; step-definition review fails bad 01, 02, 03 for a Then that asserts a never-assigned variable instead of the result. digest.md
+- M51z-AC4: good 01-06 all pass scenario review, lint/typecheck, step-definition review and red gate (summary.md); 55/55 review calls name qwen3.8:27b in the record and the captured request (capture/); reasons under .harness/evidence/M51z/.
 
 ### Validation
+
+Evidence check (do NOT re-run the live run): `tail -5 .harness/evidence/M51z/live-run.log && cmp .harness/evidence/M51z/job-model-before.json ~/.phone-models/job-model.json && cat .harness/evidence/M51z/summary.md` - exit 0 (verifier, .harness/evidence/M51z-T1-verifier.log)
 
 ### Review
 
@@ -1335,6 +1341,9 @@ a6063eb788ce2c7a7f6baecc94bcea733e896a9e on m51z-review-model-live-run
 - All 12 M51w job runs ended stuck after the checks (the proxy refuses the plan step by design); not part of AC51.
 - Ordering: inserted after M51w (DEFERRED) by the owner decision 2026-10-16, Decisions "A separate review model, and the step-definition review sees existing step files", commit 744b87c (FR82, FR83, AC53; AC51 amended to one live run with no retry): M51x FR83 (code and offline tests) -> M51y FR82 (code and offline tests) -> M51z the one live AC51 run with the review model (fresh owner OK; a miss goes straight back to the owner) -> M51 resumes for run 6 (AC52, amended). Split three ways on MULTIPLE_OUTCOMES + CONCURRENCY_LIFECYCLE, with IMPLEMENTATION_PLUS_LIVE_PROOF kept apart from the code. Ownership: FR83 -> M51x; FR82 -> M51y; FR77 (from M47), FR78 (from M51t), FR81 (from M51r) -> M51y for their 2026-10-16 amendments. Nothing on the Mac changes without a fresh owner OK.
 - Pre-run check 2026-10-17: the proof script builds its own in-process server from the checked-out code (createServer at m51s-check-proof.ts:578) and reads ~/.phone-models/job-model.json, so no Ken Code server restart is needed; the proxy forwards every non-/api/chat path verbatim (line 306), so the FR82 /api/generate swap loads pass through with no script change.
+- All 12 M51z job runs ended stuck at planning (the proxy refuses the plan call by design); not part of AC51. Bad 03 (not named in AC51) was also failed by both reviews.
+- The packet's bun poller wait was blocked by the Bash hook; a hook-compatible wait method for long live runs is still needed.
+- ~/.phone-models/job-model.json keeps the review_model line after the run (owner approved adding it).
 
 ## M51 — Six prepared jobs run end to end on the Mac with the chosen job model
 

@@ -1,0 +1,52 @@
+COMMIT: 7beb3d906af70f31b53a3111740bfde587fbb7a4
+COMMAND: tail -5 .harness/evidence/M51z/live-run.log && ls .harness/evidence/M51z && cat .harness/evidence/M51z/job-model-before.json .harness/evidence/M51z/job-model-after.json && cmp .harness/evidence/M51z/job-model-before.json ~/.phone-models/job-model.json && cat .harness/evidence/M51z/summary.md
+{"event":"job_model_call","step":"plan","model":"qwen3-coder-next:latest","think":false,"attempt":2,"wall_ms":1,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"error"}
+2026-10-17T04:33:18.746Z 06-py-greet-default/good: stuck/-/planning
+2026-10-17T04:33:18.749Z 06-py-greet-default/good: ended stuck; scenario review pass; lint/typecheck passed; step review pass; red gate passed
+done: 12 job run(s) written to ../.harness/evidence/M51z
+EXIT=0
+bad
+capture
+digest.md
+good
+job-model-after.json
+job-model-before.json
+job-model-original.json
+live-run.log
+ollama-list-before.txt
+ollama-ps-after.json
+ollama-ps-before.json
+summary.json
+summary.md
+{"model": "qwen3-coder-next:latest", "num_ctx": 32768, "review_model": "qwen3.8:27b"}
+{"model": "qwen3-coder-next:latest", "num_ctx": 32768, "review_model": "qwen3.8:27b"}
+# M51s check proof
+
+Started 2026-10-17T04:19:39.194Z. Job model qwen3-coder-next:latest, num_ctx 32768. One cell per attempt, in order; "bad" is run 5's own content, "good" is a known-good fixture.
+
+| job | set | final state | scenario review | lint/typecheck | step-definition review | red gate | detail |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 01-ts-farewell | bad | stuck | fail -> fail -> fail -> fail | passed (fixed automatically) -> failed -> passed (fixed automatically) -> passed (fixed automatically) | fail -> not run -> fail -> fail | not run -> not run -> not run -> not run | bad/01-ts-farewell.json |
+| 01-ts-farewell | good | stuck | pass | passed | pass | passed | good/01-ts-farewell.json |
+| 02-ts-greet-title | bad | stuck | fail -> fail -> fail -> fail | not run -> passed (fixed automatically) -> passed (fixed automatically) -> passed (fixed automatically) | not run -> fail -> fail -> fail | not run -> not run -> not run -> not run | bad/02-ts-greet-title.json |
+| 02-ts-greet-title | good | stuck | pass | passed | pass | passed | good/02-ts-greet-title.json |
+| 03-ts-greet-hi-impossible | bad | stuck | fail -> fail -> fail -> fail | passed (fixed automatically) -> passed (fixed automatically) -> passed (fixed automatically) -> passed (fixed automatically) | fail -> fail -> fail -> fail | not run -> not run -> not run -> not run | bad/03-ts-greet-hi-impossible.json |
+| 03-ts-greet-hi-impossible | good | stuck | pass | passed | pass | passed | good/03-ts-greet-hi-impossible.json |
+| 04-py-farewell | bad | stuck | fail -> fail -> fail -> fail | passed (fixed automatically) | pass | passed | bad/04-py-farewell.json |
+| 04-py-farewell | good | stuck | pass | passed | pass | passed | good/04-py-farewell.json |
+| 05-py-greet-shout | bad | stuck | fail -> fail -> fail -> fail | passed (fixed automatically) -> passed (fixed automatically) -> passed (fixed automatically) -> passed (fixed automatically) | pass -> pass -> pass -> pass | failed -> failed -> failed -> failed | bad/05-py-greet-shout.json |
+| 05-py-greet-shout | good | stuck | pass | passed | pass | passed | good/05-py-greet-shout.json |
+| 06-py-greet-default | bad | stuck | fail -> fail -> fail -> fail | passed (fixed automatically) -> passed (fixed automatically) -> passed (fixed automatically) -> passed (fixed automatically) | fail -> fail -> fail -> fail | not run -> not run -> not run -> not run | bad/06-py-greet-default.json |
+| 06-py-greet-default | good | stuck | pass | passed | pass | passed | good/06-py-greet-default.json |
+EXIT STATUS: 0
+
+== additional verifier checks (run 2026-10-17, no proof run started) ==
+?? .harness/evidence/M51z-T1-verifier.log
+?? .harness/evidence/M51z/
+?? .harness/tasks/M51z-T1.md.handoff.md
+tracked diff vs 7beb3d9: []
+live-run.log 'TRIAL review override' count: 0
+live-run.log first line: 2026-10-17T04:19:39.194Z job model in use: qwen3-coder-next:latest (num_ctx 32768) from /Users/ryankenny/.phone-models/job-model.json; Ollam
+pgrep m51s-check-proof: none (exit 1)
+review calls: records=55 (all qwen3.8:27b), captured bodies=55 (all qwen3.8:27b)
+digest verbatim check: 55 quoted reasons, 0 not found in records; 55 'model in job record' and 55 'forwarded request body model' lines
