@@ -26063,7 +26063,31 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M51zc-T1",
+          "title": "bare Python tool in a task's unit command runs as `uv run <same words>` (planChecks + runFailFirst), unit and API tests",
+          "packet": ".harness/tasks/M51zc-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "one argv-rewrite helper used by the task-check and fail-first runners, unit tests plus one API test through the scripted fake Ollama with a PATH lacking pytest"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "result": "PASS (worker: focused 74/0 over 4 files incl. taskFailFirst.test.ts, full 1230/0, typecheck clean); verifier: focused 67/0 over the packet's 3 files EXIT=0, typecheck EXIT=0, allowList.ts unchanged, files within allowed list, Tests Weakened NO; full bun test started as pid 40643, result not yet observed (appends EXIT=<n> to the verifier log)"
+            }
+          ],
+          "status": "VERIFYING",
+          "evidence": [
+            ".harness/evidence/M51zc-T1-worker.log",
+            ".harness/evidence/M51zc-T1-verifier.log"
+          ]
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],

@@ -1339,6 +1339,9 @@ e4c038a4f3b8b4a08fcdb2d8cd88bd52e1e7ac0d on m51zc-uv-run-bare-python-tool
 
 ### Evidence
 
+- T1 (bare Python tool in a task's unit command runs as `uv run <same words>`; packet .harness/tasks/M51zc-T1.md): Mid (sonnet), attempt 3, routed ORDINARY_IMPLEMENTATION. Worker PASS (.harness/evidence/M51zc-T1-worker.log). Verifier (.harness/evidence/M51zc-T1-verifier.log): focused `bun test src/jobs/taskChecks.test.ts src/jobs/allowList.test.ts src/http/jobsUnitCommandUvRun.test.ts` 67 pass / 0 fail EXIT=0; `bun run typecheck` EXIT=0; allowList.ts unchanged; changed files all within Files Allowed To Change; Tests Weakened NO. The worker's 74 counts taskFailFirst.test.ts as well, which explains the gap. `tests/test_greet.py`, which the AC1 test's unit check runs, comes from the Python kit (kits/python/tests/test_greet.py). NOT YET ACCEPTED: the verifier's full `bun test` (pid 40643) had not finished at handoff. Its output and `EXIT=<n>` are appended to the verifier log when it ends. The code is uncommitted on the branch until that result is judged.
+- Remaining: judge the full-suite EXIT line in .harness/evidence/M51zc-T1-verifier.log (if absent or the process died, re-dispatch the verifier for the full suite alone). If EXIT=0 with 0 fail, commit T1 by path (server/src/jobs/taskChecks.ts, server/src/jobs/taskFailFirst.ts, server/src/jobs/taskChecks.test.ts, server/src/jobs/taskFailFirst.test.ts, server/src/http/jobsUnitCommandUvRun.test.ts), record the validation command and set REVIEW. No other task is planned.
+
 ### Validation
 
 ### Review

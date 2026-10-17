@@ -1,0 +1,20 @@
+commit e5dc00292132671567a28ae8d8b723fb629857a9
+$ focused
+{"event":"job_model_call","step":"worker","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","model":"qwen3.6:35b-a3b","think":false,"attempt":4,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"worker","model":"qwen3.6:35b-a3b","think":false,"attempt":5,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+
+ 74 pass
+ 0 fail
+ 262 expect() calls
+Ran 74 tests across 4 files. [8.60s]
+exit 
+$ typecheck
+$ tsc --noEmit
+exit 
+$ cd server && bun test (full)
+ 1230 pass
+ 0 fail
+Ran 1230 tests across 111 files. [964.60s]
+exit 0
+typecheck: tsc --noEmit clean (exit 0)
