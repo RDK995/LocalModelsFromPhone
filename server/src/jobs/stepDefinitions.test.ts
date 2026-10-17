@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { removeLibraryRedefinitions, removeUnusedPythonImports, stepIsDefined, stepIsDefinedAs, validateStepFiles } from "./stepDefinitions";
+import { removeLibraryRedefinitions, removeUnusedPythonImports, stepIsDefined, stepIsDefinedAs, unmatchedNewSteps, validateStepFiles } from "./stepDefinitions";
 import { extractStepPatterns } from "./scenarios";
 
 describe("stepIsDefined", () => {
@@ -199,5 +199,36 @@ describe("removeUnusedPythonImports (M51k)", () => {
     });
     const ts = validateStepFiles({ files: [{ path: "features/steps/a_steps.ts", content: "import importlib\n" }] }, "typescript", new Set());
     expect(ts).toEqual({ files: [{ path: "features/steps/a_steps.ts", content: "import importlib\n" }] });
+  });
+});
+
+describe("unmatchedNewSteps (M51za)", () => {
+  const jobWith = (steps: Array<{ keyword: string; text: string; kind?: string }>) =>
+    ({ approved_scenarios: { plain_text: { steps: steps.map((s) => ({ ...s, new: true })) } } }) as any;
+  const run = (steps: Array<{ keyword: string; text: string; kind?: string }>, language: "typescript" | "python", texts: string[]) =>
+    unmatchedNewSteps(jobWith(steps), language, "/nonexistent", new Set(), texts).unmatched;
+  const ts = (expr: string) => `Then(${JSON.stringify(expr)}, () => {});\n`;
+
+  it("TypeScript: any keyword matches; different wording is unmatched", () => {
+    const step = { keyword: "Given", text: 'the name "Ann"' };
+    expect(run([step], "typescript", [ts("the name {string}").replace("Then", "When")])).toEqual([]);
+    expect(run([step], "typescript", [ts("the nombre {string}")])).toEqual(['Given the name "Ann"']);
+  });
+  it("a literal {string} in a feature line is not matched by the expression {string}", () => {
+    expect(run([{ keyword: "Given", text: "the name {string}" }], "typescript", [ts("the name {string}")])).toEqual(["Given the name {string}"]);
+  });
+  it("falls back to silence for a regex literal, optional text, alternation or a computed pattern", () => {
+    const step = [{ keyword: "Then", text: "something odd" }];
+    expect(run(step, "typescript", ["Then(/^other$/, () => {});\n"])).toEqual([]);
+    expect(run(step, "typescript", [ts("other(s)")])).toEqual([]);
+    expect(run(step, "typescript", [ts("a/b")])).toEqual([]);
+    expect(run(step, "typescript", ["Then(PATTERN, () => {});\n"])).toEqual([]);
+  });
+  it("Python: only the step's own keyword or @step matches; And inherits via kind", () => {
+    const steps = [{ keyword: "And", text: "it ends", kind: "then" }];
+    expect(run(steps, "python", ['@when("it ends")\ndef f(c): pass\n'])).toEqual(["And it ends (a Then step)"]);
+    expect(run(steps, "python", ['@then("it ends")\ndef f(c): pass\n'])).toEqual([]);
+    expect(run(steps, "python", ['@step("it ends")\ndef f(c): pass\n'])).toEqual([]);
+    expect(run(steps, "python", ['use_step_matcher("re")\n@when("x")\ndef f(c): pass\n'])).toEqual([]);
   });
 });

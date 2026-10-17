@@ -19,7 +19,7 @@ import type { ProjectCommands } from "./projects";
 import { runRedGate } from "./redGate";
 import { collectImportedFiles, readPreJobStepFiles } from "./stepReview";
 import { tidyAndCheckStepFiles } from "./stepFileChecks";
-import { formatFailures, hashChecks, readStepLibraryDefinitions, readStepLibraryFiles, removeStepFilesExcept, stepDefinitionsRequest, stepFilesOnDisk, validateStepFiles, type StepFile } from "./stepDefinitions";
+import { formatFailures, hashChecks, readStepLibraryDefinitions, readStepLibraryFiles, removeStepFilesExcept, stepDefinitionsRequest, stepFilesOnDisk, unmatchedNewSteps, validateStepFiles, type StepFile } from "./stepDefinitions";
 import { runFailFirst } from "./taskFailFirst";
 import { commitPaths, restoreAfterRejection, runGuard, sha256Of, violationText } from "./taskGuards";
 import { CHECK_TIMEOUT_MS, runFinalChecks, runTaskChecks, type CheckName } from "./taskChecks";
@@ -1136,6 +1136,19 @@ export class JobService {
               kind: "step_file_checks",
               detail: `attempt ${attempt}: passed${tidy.fixed.length > 0 ? `; safe fixes changed ${tidy.fixed.join(", ")}` : ""}${tidy.resolved.map((r) => `; safe fixes resolved ${r.rule} in ${r.file}`).join("")}`,
             });
+            // M51za: every new feature step must be matched by a written definition before the review and the red gate; feedback only.
+            const match = unmatchedNewSteps(job, language, worktree, preJob, written.map((p) => readFileSync(join(worktree, p), "utf8")));
+            if (match.unmatched.length > 0) {
+              previous =
+                "Your step definitions were not run: these new feature steps are matched by none of the step definitions you wrote. " +
+                "A step is matched only when its feature text fits the definition's expression exactly (quotes included; under Python also the same keyword, or @step).\n" +
+                `Unmatched feature steps:\n${match.unmatched.map((u) => `- ${u}`).join("\n")}\n` +
+                `Step expressions they were compared against:\n${match.compared.length > 0 ? match.compared.map((c) => `- ${c}`).join("\n") : "- (none)"}\n` +
+                "Write an expression that matches each unmatched feature line exactly. The feature cannot change.";
+              lastFailure = { failing_check: "red_gate", name: "step matching check" };
+              stepsTried.push(`attempt ${attempt}: step matching check failed - no definition matches ${match.unmatched[0]}`);
+              job.events.push({ at, kind: "step_match_check", detail: `attempt ${attempt}: failed\n${previous}` });
+            } else {
             let reviewFailure: string | null = null;
             if (this.models.stepDefinitionReview !== false) {
               this.save(job);
@@ -1167,6 +1180,7 @@ export class JobService {
                 kind: "red_gate",
                 detail: `attempt ${attempt}: failed\n${formatFailures(gate.failures, "", 2000)}`,
               });
+            }
             }
             }
           }

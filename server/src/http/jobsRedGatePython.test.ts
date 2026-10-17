@@ -86,6 +86,11 @@ const leavesUndefined = reply(
   "features/steps/other_steps.py",
   `${header("then")}@then("something unrelated")\ndef step_other(context: Any) -> None:\n    assert True\n`
 );
+// A decorator argument that is a variable, not a string literal, is not read by the step matching check, so it stays silent and the red gate reports "undefined".
+const reachesGateUndefined = reply(
+  "features/steps/other_steps.py",
+  `${header("then")}UNRELATED = "something unrelated"\n\n\n@then(UNRELATED)\ndef step_other(context: Any) -> None:\n    assert True\n`
+);
 const pending = reply(
   "features/steps/job_steps.py",
   header("given, then") + GIVEN_OK + shoutThen("    assert True\n    raise NotImplementedError")
@@ -172,11 +177,54 @@ describe("step definitions and the red gate (Python)", () => {
   }, 240000);
 
   it("M39-AC2: an undefined step is rejected, then a good reply is accepted", async () => {
-    const { id, from } = await approved(greet, [leavesUndefined, good]);
+    const { id, from } = await approved(greet, [reachesGateUndefined, good]);
     const job = await waitForFrozen(id);
     expect(gateEvents(job)).toMatch(/dry_run|undefined/);
     expect(requests.slice(from).filter((r) => r.format?.properties?.files).length).toBe(2);
     expect(existsSync(join(job.worktree.path, "features/steps/other_steps.py"))).toBe(false);
+  }, 240000);
+
+  it("M51za-AC3: a new step no written definition matches is named to the writer before the red gate; the next attempt passes", async () => {
+    const { id, from } = await approved(greet, [leavesUndefined, good]);
+    const job = await waitForFrozen(id);
+    expect(gateEvents(job)).not.toContain("attempt 1");
+    expect(gateEvents(job)).toContain("attempt 2: passed");
+    const checks = job.events.filter((e: any) => e.kind === "step_match_check");
+    expect(checks.length).toBe(1);
+    expect(checks[0].detail).toStartWith("attempt 1: failed");
+    const stepRequests = requests.slice(from).filter((r) => r.format?.properties?.files);
+    expect(stepRequests.length).toBe(2);
+    const second = stepRequests[1].messages[3].content as string;
+    expect(second).toContain('Then the greeting shouts "HELLO, ALICE!"');
+    expect(second).toContain("@then: something unrelated");
+    for (const f of job.frozen_checks.files) expect(readFileSync(join(job.worktree.path, f.path), "utf-8")).not.toMatch(/\\[{}]/);
+  }, 240000);
+
+  it("M51za-AC3: a definition under @when does not match a Then feature step; it is reported unmatched", async () => {
+    const wrongKeyword = reply(
+      "features/steps/shout_steps.py",
+      header("when") + `@when('the greeting shouts "{expected}"')\ndef step_check(context: Any, expected: str) -> None:\n    assert context.greeting == expected\n`
+    );
+    const { id, from } = await approved(greet, [wrongKeyword, good]);
+    const job = await waitForFrozen(id);
+    expect(job.events.filter((e: any) => e.kind === "step_match_check").length).toBe(1);
+    expect(gateEvents(job)).not.toContain("attempt 1");
+    const stepRequests = requests.slice(from).filter((r) => r.format?.properties?.files);
+    const second = stepRequests[1].messages[3].content as string;
+    expect(second).toContain('Then the greeting shouts "HELLO, ALICE!"');
+    expect(second).toContain('@when: the greeting shouts "{expected}"');
+  }, 240000);
+
+  it("M51za-AC3: every reply unmatched ends stuck after exactly 4 step_definitions calls, as a red_gate failure, with no red gate run", async () => {
+    const { id, from } = await approved(greet, [leavesUndefined, leavesUndefined, leavesUndefined, leavesUndefined]);
+    const job = await waitFor(id, "stuck");
+    expect(requests.slice(from).filter((r) => r.format?.properties?.files).length).toBe(4);
+    expect(job.model_calls.filter((c: any) => c.step === "step_definitions").length).toBe(4);
+    expect(job.events.filter((e: any) => e.kind === "step_match_check").length).toBe(4);
+    expect(gateEvents(job)).toBe("");
+    expect(job.stuck.failing_check).toBe("red_gate");
+    expect(job.stuck.reason).toBe("The step definitions failed their checks 4 times; the last failure was the step matching check.");
+    expect(job.frozen_checks).toBeNull();
   }, 240000);
 
   it("M39-AC2: pending, a raising Given and a type error are each rejected; 4 failures in total make the job stuck", async () => {

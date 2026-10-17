@@ -11,7 +11,7 @@ import type { OllamaChatRequest } from "../ollama/client";
 import { JOB_MODEL, JOB_NUM_CTX } from "./jobModel";
 import type { GateFailure } from "./redGate";
 import type { Job } from "./jobStore";
-import { extractStepDefinitions, extractStepPatterns, type LibraryEntry, type StepKind } from "./scenarios";
+import { extractStepDefinitions, extractStepPatterns, type LibraryEntry, type PlainStep, type StepKind } from "./scenarios";
 
 type Language = "typescript" | "python";
 export type StepFile = { path: string; content: string };
@@ -364,6 +364,89 @@ export function stepIsDefinedAs(text: string, kind: StepKind, entries: readonly 
   return entries.some((e) => (e.keyword === kind || e.keyword === "step" || e.keyword === "any") && patternRegex(e.pattern).test(text));
 }
 
+/** The approved steps as the writer is shown them: deduplicated lines, each defined by the library already or new. */
+function markedSteps(job: Job, language: Language, worktree: string, preJob: ReadonlySet<string>): Array<{ line: string; defined: boolean; step: PlainStep }> {
+  const steps = job.approved_scenarios?.plain_text.steps ?? [];
+  const patterns = [...readStepLibraryFiles(worktree, language, preJob).keys()];
+  const seen = new Set<string>();
+  const marked: Array<{ line: string; defined: boolean; step: PlainStep }> = [];
+  const entries = language === "python" ? readStepLibraryDefinitions(worktree, language, preJob) : [];
+  for (const s of steps) {
+    // M51e (Python): the step's effective keyword decides, since behave matches only under the same keyword (records without it fall back to the text).
+    const keyed = language === "python" && s.kind !== undefined;
+    const defined = keyed
+      ? stepIsDefinedAs(s.text, s.kind!, entries) || !s.new
+      : // The library decides; the `new` flag is only the fallback when no pattern matches.
+        stepIsDefined(s.text, patterns) || !s.new;
+    // A new Python step shows its effective keyword, so the model knows which decorator to use (And/But carry none).
+    const keyword = keyed && !defined ? s.kind!.charAt(0).toUpperCase() + s.kind!.slice(1) : s.keyword;
+    const line = `${keyword} ${s.text}`;
+    if (seen.has(line)) continue;
+    seen.add(line);
+    marked.push({ line, defined, step: s });
+  }
+  return marked;
+}
+
+const TS_ANY_CALL = /\b(?:Given|When|Then|defineStep)\s*\(/g;
+const PY_ANY_CALL = /^[ \t]*@(?:given|when|then|step)\b/gm;
+
+/** True when the pattern uses syntax patternRegex does not model (cucumber optional text or alternation, escapes, odd braces, or not a regex at all). */
+function patternUnmodelled(pattern: string, language: Language): boolean {
+  if (/\\/.test(pattern)) return true;
+  if (language === "typescript" && /[()/]/.test(pattern)) return true;
+  const open = (pattern.match(/\{/g) ?? []).length;
+  const close = (pattern.match(/\}/g) ?? []).length;
+  if (open !== close) return true;
+  try {
+    patternRegex(pattern);
+  } catch {
+    return true;
+  }
+  return false;
+}
+
+/**
+ * M51za: the NEW feature steps (those the writer is told are "[new]") that none of the written step files defines, and the
+ * expressions they were compared against. Conservative: a definition the regex conversion does not model (a regex-literal or
+ * computed first argument, cucumber optional text or alternation, a behave regex matcher) counts as matching every step, so the
+ * red gate decides. Feedback only: nothing is written or escaped.
+ */
+export function unmatchedNewSteps(
+  job: Job,
+  language: Language,
+  worktree: string,
+  preJob: ReadonlySet<string>,
+  writtenTexts: readonly string[]
+): { unmatched: string[]; compared: string[] } {
+  const defs: LibraryEntry[] = [];
+  let wildcardAll = false;
+  for (const text of writtenTexts) {
+    const found = extractStepDefinitions(text, language);
+    defs.push(...found);
+    const raw = (text.match(language === "typescript" ? TS_ANY_CALL : PY_ANY_CALL) ?? []).length;
+    if (raw > found.length || (language === "python" && /use_step_matcher/.test(text))) wildcardAll = true;
+  }
+  const compared = defs.map((d) => (language === "python" ? `@${d.keyword}: ${d.pattern}` : `${d.keyword.charAt(0).toUpperCase()}${d.keyword.slice(1)}: ${d.pattern}`));
+  if (wildcardAll) return { unmatched: [], compared };
+  const unmatched: string[] = [];
+  for (const m of markedSteps(job, language, worktree, preJob)) {
+    if (m.defined) continue;
+    // An outline placeholder is only replaced by an example value when the scenario runs.
+    if (/<[^<>\s][^<>]*>/.test(m.step.text)) continue;
+    const kind = language === "python" ? m.step.kind : undefined;
+    const matched = defs.some(
+      (d) =>
+        (kind === undefined || d.keyword === kind || d.keyword === "step" || d.keyword === "any") &&
+        (patternUnmodelled(d.pattern, language) || patternRegex(d.pattern).test(m.step.text))
+    );
+    if (matched) continue;
+    const effective = language === "python" && m.step.kind && m.step.keyword !== m.line.split(" ")[0] ? m.line.split(" ")[0] : null;
+    unmatched.push(effective ? `${m.step.keyword} ${m.step.text} (a ${effective} step)` : m.line);
+  }
+  return { unmatched, compared };
+}
+
 const NOT_WRITTEN_YET =
   "The code these new steps exercise does not exist yet, or does not yet have the new behaviour: it is written later, " +
   "after these checks are frozen. Your step definitions must still pass the typecheck. Every new scenario (one with no " +
@@ -447,25 +530,7 @@ export function stepDefinitionsRequest(
   /** The model's earlier reply, verbatim: with `previous`, it goes back as an assistant message followed by the reason. */
   previousReply: string | null = null
 ): OllamaChatRequest {
-  const steps = job.approved_scenarios?.plain_text.steps ?? [];
-  const patterns = [...readStepLibraryFiles(worktree, language, preJob).keys()];
-  const seen = new Set<string>();
-  const marked: string[] = [];
-  const entries = language === "python" ? readStepLibraryDefinitions(worktree, language, preJob) : [];
-  for (const s of steps) {
-    // M51e (Python): the step's effective keyword decides, since behave matches only under the same keyword (records without it fall back to the text).
-    const keyed = language === "python" && s.kind !== undefined;
-    const defined = keyed
-      ? stepIsDefinedAs(s.text, s.kind!, entries) || !s.new
-      : // The library decides; the `new` flag is only the fallback when no pattern matches.
-        stepIsDefined(s.text, patterns) || !s.new;
-    // A new Python step shows its effective keyword, so the model knows which decorator to use (And/But carry none).
-    const keyword = keyed && !defined ? s.kind!.charAt(0).toUpperCase() + s.kind!.slice(1) : s.keyword;
-    const line = `${keyword} ${s.text}`;
-    if (seen.has(line)) continue;
-    seen.add(line);
-    marked.push(`- ${defined ? "[already defined - do not define again]" : "[new]"} ${line}`);
-  }
+  const marked = markedSteps(job, language, worktree, preJob).map((m) => `- ${m.defined ? "[already defined - do not define again]" : "[new]"} ${m.line}`);
   const patternFile = [...preJob].filter((p) => p.endsWith(extensionOf(language))).sort()[0];
   const parts = [
     `Language: ${language}\n\nThe approved feature (${featurePath}):\n${job.approved_scenarios?.feature ?? ""}`,

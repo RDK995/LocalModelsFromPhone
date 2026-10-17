@@ -71,7 +71,8 @@ const tsThen = `Then("the greeting shouts {string}", (expected: string) => {\n  
 const tsGood = reply("features/steps/shout.steps.ts", TS_HEAD + tsThen);
 const tsTypeError = reply("features/steps/shout.steps.ts", `${TS_HEAD}const n: number = "a";\nassert.ok(n);\n${tsThen}`);
 // Passes lint and typecheck, but defines nothing the feature uses: the red gate fails it.
-const tsGateFail = reply("features/steps/other.steps.ts", `${TS_HEAD}Then("something unrelated", () => {\n  assert.ok(true);\n});\n`);
+// Parentheses in a pattern are not modelled by the step matching check, so it stays silent and the red gate reports "undefined".
+const tsGateFail = reply("features/steps/other.steps.ts", `${TS_HEAD}Then("something (unrelated)", () => {\n  assert.ok(true);\n});\n`);
 
 // Python replies.
 const PY_HEAD = `from typing import Any
