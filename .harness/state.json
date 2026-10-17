@@ -25946,7 +25946,31 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M51zb-T1",
+          "title": "literal new-step example in proposal request and no-new-step reason; Examples header/rows minItems 1",
+          "packet": ".harness/tasks/M51zb-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "prompt text + shared constant + model-facing schema across jobs.ts and scenarios.ts, with API tests"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "result": "PASS (worker); verification incomplete: full suite pending"
+            }
+          ],
+          "status": "PENDING_VERIFICATION",
+          "evidence": [
+            ".harness/evidence/M51zb-T1-worker.log",
+            ".harness/evidence/M51zb-T1-verifier.log (partial)"
+          ]
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],

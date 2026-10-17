@@ -1328,6 +1328,8 @@ bae14a890028efdf190214fc346816e9e2d74b11 on m51zb-new-step-example
 
 ### Evidence
 
+- CONTINUE handoff 2026-10-17: T1 (Mid, attempt 3, ORDINARY_IMPLEMENTATION) worker returned PASS; changes UNCOMMITTED in server/src/jobs/scenarios.ts, server/src/jobs/jobs.ts, server/src/http/jobsProposalRules.test.ts. Verifier: focused leg 70 pass 0 fail, files within allowed list, Tests Weakened NO, AC1-AC3 named tests present; full bun test + typecheck legs still running (pid 10402) writing .harness/evidence/M51zb-T1-verifier.log, no EXIT= yet. T1 NOT yet accepted. Next: when that log has EXIT=0 with full-suite 0 fail and clean typecheck (or a fresh verifier re-run), accept, commit T1 by path, record evidence, set REVIEW.
+
 ### Validation
 
 ### Review
