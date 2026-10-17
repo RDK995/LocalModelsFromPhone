@@ -1297,9 +1297,128 @@ Evidence check (do NOT re-run the live run): `tail -5 .harness/evidence/M51z/liv
 - The packet's bun poller wait was blocked by the Bash hook; a hook-compatible wait method for long live runs is still needed.
 - ~/.phone-models/job-model.json keeps the review_model line after the run (owner approved adding it).
 
+## M51za — A plan whose new step holds a {placeholder} is sent back, and a new step that no step definition matches is named to the writer before the red gate
+
+Status: TODO
+
+### Outcome
+
+F-brace (owner decision 2026-10-17 "Fix our small bugs (Recommended)" on the run-6 diagnosis (.harness/evidence/M51/run6-diagnosis/diagnosis.md); diagnosis b options F2 and F3, feedback only). Run 6 job 01 froze new steps holding the literal text `{string}` (`When I call farewell with {string}`); new steps are free text with no values, so no Cucumber expression can match them and all four red-gate attempts failed "Step ... is undefined". The proposal check now sends back a new step that holds { or }, telling the model to write the actual value in quotes; and before the red gate the job checks that each new feature step is matched by a step definition, and names an unmatched line to the writer, counted as the red-gate failure it replaces. No literal brace is escaped into the step library (FR72 unchanged), no cap changes. First of three milestones planned from that decision (M51za F-brace, M51zb F-prompt, M51zc F-pytest), split on MULTIPLE_OUTCOMES. Signals counted for this part: none named (one subsystem, server/src/jobs; about 2-4 production files; about 2 worker tasks; no live proof); not split. Code and offline tests only.
+
+Owns: none owned. Traces to: AC46, AC49, AC52.
+
+### Architecture
+
+C16 (jobs and projects, D-M36-1)
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M51za-AC1**: Through the server API with a scripted fake Ollama, a scenario proposal whose new step contains `{` or `}` (run 6 job 01's `I call farewell with {string}`) is rejected with a reason that tells the model to write the actual value in quotes and gives a concrete example (such as `I call farewell with "Ken"`); the retry request carries that reason, and a following proposal whose new step writes the value in quotes is accepted. Library phrases whose `{placeholders}` are filled by args are not affected.
+- [ ] **M51za-AC2**: Run 6 job 01's stored approved proposal (from `.harness/evidence/M51/run6/records/01-ts-farewell.json`) is rejected by the proposal check with the AC1 reason, in an offline test that reads the stored proposal (no model call).
+- [ ] **M51za-AC3**: Through the server API with a scripted fake Ollama, for a TypeScript job and for a Python job whose step-definition reply leaves a new feature step with no matching definition, the job finds this before the red gate runs, and the writer's next request names the unmatched feature line and the step expressions it was compared against; the attempt counts against the same cap as the red-gate "undefined" failure it replaces (no added attempts, no cap changed), and a reply whose definitions match all new steps goes on to the red gate as before. Nothing containing a literal brace is escaped into the step library.
+- [ ] **M51za-AC4**: `cd server && bun test && bun run typecheck` pass with no test removed or weakened.
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planning note: Planned 2026-10-17 (owner decision 2026-10-17 "Fix our small bugs (Recommended)" on the run-6 diagnosis (.harness/evidence/M51/run6-diagnosis/diagnosis.md)). Size/shape: 4 criteria (run it); shape OK (AC1 and AC3 through the server API with the scripted fake Ollama); complexity signals for this part: none named; first part of a three-way plan split on MULTIPLE_OUTCOMES. Not planned here (needs the requirements step): F-values, letting new steps carry values properly (FR66, FR67/FR72).
+- Ordering: inserted before M51 by the owner decision 2026-10-17 "Fix our small bugs (Recommended)" on the run-6 diagnosis (.harness/evidence/M51/run6-diagnosis/diagnosis.md): M51za F-brace (diagnosis b options F2 + F3 feedback only: a new step holding { or } is sent back; an unmatched new feature step is named to the writer before the red gate) -> M51zb F-prompt (diagnosis a options A + B with minItems only: a literal new-step example in the proposal request and the no-new-step send-back; Examples header/rows minItems 1) -> M51zc F-pytest (diagnosis c option A: a bare Python tool in a task's unit command runs as `uv run <tool>`) -> M51 resumes for run 7 only with a fresh owner OK for one restart and one run. Split three ways: the decision carries three independently demonstrable outcomes (MULTIPLE_OUTCOMES), each a separate seam in server/src/jobs (proposal check + pre-red-gate check; proposal prompt/schema; task check runner), as M51j-M51l were. Ordered as a job meets them, and F-brace before F-prompt so the prompt's example obeys the brace rule. Code and offline tests only: nothing on the Mac changes. Owns no requirement: these make FR63, FR66, FR67, FR69, FR70 and FR72 work as agreed; no requirement is amended.
+
+## M51zb — The scenario proposal request and the no-new-step send-back show a literal new-step example, and the proposal schema refuses an empty Examples table
+
+Status: TODO
+
+### Outcome
+
+F-prompt (owner decision 2026-10-17 "Fix our small bugs (Recommended)" on the run-6 diagnosis (.harness/evidence/M51/run6-diagnosis/diagnosis.md); diagnosis a options A and B with minItems only). In run 6, 0 of 9 rejected proposal replies wrote a `{"new_step": ...}` object and 4 of 9 used `new_step` as an Examples column name; M51j's sentence "The proposal MUST include at least one new step (new_step)" was not enough. The proposal request and the no-new-step rejection reason now carry a literal new-step object as an example, using a concrete quoted value that itself passes M51za's brace rule, and say that `new_step` is a step, never an Examples column; the model-facing proposal schema gives the Examples `header` and `rows` at least one item each (run 6 job 04 attempt 3 sent an empty `header: []` that the schema allowed and the validator forbids). Prompt and schema only; FR66's optional Examples table and the one-new-step rule are unchanged. Whether the model then complies needs Mac time and is not claimed here. After M51za. Second of three milestones from that decision (MULTIPLE_OUTCOMES). Signals counted for this part: none named (one subsystem; about 1-2 production files; about 1-2 worker tasks; no live proof); not split. Code and offline tests only.
+
+Owns: none owned. Traces to: AC46, AC49, AC52.
+
+### Architecture
+
+C16 (jobs and projects, D-M36-1)
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M51zb-AC1**: Through the server API with a scripted fake Ollama, the scenario proposal request the fake Ollama receives contains a literal example of a new step object (a `{"new_step": ...}` entry in a scenario's steps, with a concrete quoted value and no `{` or `}`) and states that `new_step` is a step in the steps list, never an Examples column name; the example step, put in a proposal, passes the proposal check.
+- [ ] **M51zb-AC2**: Through the server API with a scripted fake Ollama, a proposal sent back because it adds no new step carries a reason containing the same literal new-step example, and the retry request the fake Ollama receives contains that reason.
+- [ ] **M51zb-AC3**: The proposal format schema in the request the fake Ollama receives gives the Examples `header` and `rows` `minItems: 1`; a proposal with no Examples table is still accepted, and a proposal with an empty `header` (run 6 job 04 attempt 3 form) is still refused with its reason passed back on the retry.
+- [ ] **M51zb-AC4**: `cd server && bun test && bun run typecheck` pass with no test removed or weakened.
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planning note: Planned 2026-10-17 (owner decision 2026-10-17 "Fix our small bugs (Recommended)" on the run-6 diagnosis (.harness/evidence/M51/run6-diagnosis/diagnosis.md)). Size/shape: 4 criteria (run it); shape OK (AC1-AC3 through the server API with the scripted fake Ollama); complexity signals for this part: none named; second part of a three-way plan split on MULTIPLE_OUTCOMES. Not planned here (needs the requirements step): F-cap, more proposal tries (FR66, FR71, M51d-AC2); F-allowreuse, plans with no new step (FR67, owner decision 2026-10-12). Do not re-propose M51j's sentence alone (diagnosis a, "Repeat of an earlier run?").
+- Ordering: inserted before M51 by the owner decision 2026-10-17 "Fix our small bugs (Recommended)" on the run-6 diagnosis (.harness/evidence/M51/run6-diagnosis/diagnosis.md): M51za F-brace (diagnosis b options F2 + F3 feedback only: a new step holding { or } is sent back; an unmatched new feature step is named to the writer before the red gate) -> M51zb F-prompt (diagnosis a options A + B with minItems only: a literal new-step example in the proposal request and the no-new-step send-back; Examples header/rows minItems 1) -> M51zc F-pytest (diagnosis c option A: a bare Python tool in a task's unit command runs as `uv run <tool>`) -> M51 resumes for run 7 only with a fresh owner OK for one restart and one run. Split three ways: the decision carries three independently demonstrable outcomes (MULTIPLE_OUTCOMES), each a separate seam in server/src/jobs (proposal check + pre-red-gate check; proposal prompt/schema; task check runner), as M51j-M51l were. Ordered as a job meets them, and F-brace before F-prompt so the prompt's example obeys the brace rule. Code and offline tests only: nothing on the Mac changes. Owns no requirement: these make FR63, FR66, FR67, FR69, FR70 and FR72 work as agreed; no requirement is amended.
+
+## M51zc — A Python task's unit check written as a bare tool name runs through the project's own runner
+
+Status: TODO
+
+### Outcome
+
+F-pytest (owner decision 2026-10-17 "Fix our small bugs (Recommended)" on the run-6 diagnosis (.harness/evidence/M51/run6-diagnosis/diagnosis.md); diagnosis c option A). In run 6 job 05 the planner chose `pytest tests/test_greet.py`, which the allow-list and the planning prompt both offer, but the server ran it bare; the server's PATH has no pytest, so every unit check exited 127 "Executable not found" although the model's code passed `uv run pytest`, and the task hit its 5-attempt cap after refused pytest package requests (a partial repeat of run 4 job 06, fix 04e22e9). Wherever the server runs a task's unit test command, a command that starts with a bare Python tool the allow-list offers is run as `uv run <same words>` when the project's own commands use `uv run`. This is a runner fix, not a new allowance: the allow-list text is unchanged, commands already starting `uv run` and TypeScript commands are unchanged. After M51zb. Third of three milestones from that decision (MULTIPLE_OUTCOMES). Signals counted for this part: none named (one subsystem; about 1-2 production files, server/src/jobs/taskChecks.ts; about 1-2 worker tasks; no live proof); not split. Code and offline tests only.
+
+Owns: none owned. Traces to: AC47, AC49, AC52.
+
+### Architecture
+
+C16 (jobs and projects, D-M36-1)
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M51zc-AC1**: Through the server API with a scripted fake Ollama, a Python job whose plan's task has the unit test command `pytest tests/test_greet.py` (run 6 job 05 form) runs its unit check as `uv run pytest tests/test_greet.py`, with a PATH that has no `pytest` on it (as the server's, per the diagnosis's reproduction); the check passes on code that passes its tests instead of exiting 127, and the task's check record names the command actually run.
+- [ ] **M51zc-AC2**: In tests, each bare Python tool the allow-list offers for a unit command is run as `uv run <same words>` for a Python project whose own commands use `uv run`; a command that already starts with `uv run` is run unchanged, a TypeScript project's unit command is run unchanged, and the allow-list (what a plan may name) is unchanged.
+- [ ] **M51zc-AC3**: `cd server && bun test && bun run typecheck` pass with no test removed or weakened.
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planning note: Planned 2026-10-17 (owner decision 2026-10-17 "Fix our small bugs (Recommended)" on the run-6 diagnosis (.harness/evidence/M51/run6-diagnosis/diagnosis.md)). Size/shape: 3 criteria (run it); shape OK (AC1 through the server API with the scripted fake Ollama); complexity signals for this part: none named; third part of a three-way plan split on MULTIPLE_OUTCOMES. Watch on the next live run, not planned (inference, partly demonstrated in diagnosis c errata): split commands naming `::test_greet_loud`, a test that task 1 may not create.
+- Ordering: inserted before M51 by the owner decision 2026-10-17 "Fix our small bugs (Recommended)" on the run-6 diagnosis (.harness/evidence/M51/run6-diagnosis/diagnosis.md): M51za F-brace (diagnosis b options F2 + F3 feedback only: a new step holding { or } is sent back; an unmatched new feature step is named to the writer before the red gate) -> M51zb F-prompt (diagnosis a options A + B with minItems only: a literal new-step example in the proposal request and the no-new-step send-back; Examples header/rows minItems 1) -> M51zc F-pytest (diagnosis c option A: a bare Python tool in a task's unit command runs as `uv run <tool>`) -> M51 resumes for run 7 only with a fresh owner OK for one restart and one run. Split three ways: the decision carries three independently demonstrable outcomes (MULTIPLE_OUTCOMES), each a separate seam in server/src/jobs (proposal check + pre-red-gate check; proposal prompt/schema; task check runner), as M51j-M51l were. Ordered as a job meets them, and F-brace before F-prompt so the prompt's example obeys the brace rule. Code and offline tests only: nothing on the Mac changes. Owns no requirement: these make FR63, FR66, FR67, FR69, FR70 and FR72 work as agreed; no requirement is amended.
+
 ## M51 — Six prepared jobs run end to end on the Mac with the chosen job model
 
-Status: BLOCKED
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1529,14 +1648,17 @@ Close M51 short of DONE on the owner's word, recording that the chosen local job
 - T30 result (Mid, attempt 3 CONTINUE -> step 4 PASS, verified `.harness/evidence/M51-T30-verifier.log`; driver started once, never restarted; committed 0210158): continuation 2026-10-17 11:43 BST found no `m51-live-jobs` process and `run6/live-run.exit` 0. Sixth run (09:36:48Z, about 23 min, job model qwen3-coder-next:latest, review model qwen3.8:27b): 0/5 possible jobs at ready_for_sign_off (`run6/results.json`, `results.md`, `records/`, `live-run.log`): 01-ts-farewell stuck 509.6 s / 18 calls; 02-ts-greet-title stuck 445.3 s / 15; 03-ts-greet-hi-impossible stuck 16 s / 4 (expected stuck; no branch created); 04-py-farewell stuck 30.1 s / 4; 05-py-greet-shout stuck 383.2 s / 75; 06-py-greet-default stuck 28.1 s / 4. Earlier runs' evidence unchanged (scoped git status empty).
 - T31 (Mid, attempt 3, PASS, verified `.harness/evidence/M51-T31-verifier.log`; packet `.harness/tasks/M51-T31.md`): `bash server/scripts/m51-branch-checks.sh .harness/evidence/M51/run6/results.json` exit 0, verifier re-run matches `run6/branch-checks.log` line for line: 01, 02 branches with 0 commits OK; 03, 04, 06 no branch; 05 one lock commit ccb1c66 'ken-code: checks frozen' (FROZEN-LOCK lines only) OK no frozen/protected change; 'NO ready_for_sign_off jobs; no checks to re-run'; 'PROJECT TREES IDENTICAL before and after'. `run6/record-findings.md` (quotes verified as exact substrings of the records by the verifier): FR78 calls (model_calls[].step scenario_review / step_definition_review, all on qwen3.8:27b) - 01: 8, 02: 6, 05: 4; FR79 runs (events[].kind step_file_checks) - 01: 4, 02: 4 (02 attempt 1 'failed (typecheck) ... bun run typecheck, exit 2'), 05: 2 ('safe fixes resolved B009'); 03, 04, 06 never reached FR78/FR79. Stuck points: 01 red_gate ('Step ... is undefined' on all 4 attempts though each step review passed); 02 step_definition_review (4 failed attempts); 03, 04, 06 proposal_rejected ('The model gave no usable scenario proposal in 3 attempts'; 06's three proposals each 'The plan adds no new step to check'); 05 passed its red gate on attempt 3, then task 1 reached its 5-attempt cap after a refused pytest package request (package_refused). Limit: passing step_file_checks events do not say whether lint, typecheck or both ran.
 - AC3 read-only check re-run: not applicable - no run-6 job reached ready_for_sign_off.
-- Criteria after run 6 (graded from the recorded results only): AC1 evidenced (run6/readiness.log, T29). AC2 evidenced for run 6. AC3 FAIL: 0 of 5 possible jobs at ready for sign-off (needs 3); 03 ended stuck as required but before any branch was created, so there is no branch or commit to keep. AC4 PASS for run 6 (no frozen/protected change on any branch; records saved under run6/records/). AC5 evidenced: for each job that reached them (01, 02, 05) the records show each FR78 review call and each FR79 step-file check run. Runs 1, rerun, 3, 4, M51i trial, 5 and 6 all 0/5. THE RUN-6 CONSENT IS SPENT (one restart, one run): no repeat. M51 BLOCKED - see Escalation (run 6 failed AC3).
+- Criteria after run 6 (graded from the recorded results only): AC1 evidenced (run6/readiness.log, T29). AC2 evidenced for run 6. AC3 FAIL: 0 of 5 possible jobs at ready for sign-off (needs 3); 03 ended stuck before any branch was created, so there is no branch or commit to keep [corrected 2026-10-17 per run6-diagnosis/diagnosis.md: this line first said 03 "ended stuck as required"; it did NOT meet its AC3 outcome - it stuck at the plan stage with no branch, for the proposal reason that stopped 04 and 06]. AC4 PASS for run 6 (no frozen/protected change on any branch; records saved under run6/records/). AC5 evidenced: for each job that reached them (01, 02, 05) the records show each FR78 review call and each FR79 step-file check run. Runs 1, rerun, 3, 4, M51i trial, 5 and 6 all 0/5. THE RUN-6 CONSENT IS SPENT (one restart, one run): no repeat. M51 BLOCKED - see Escalation (run 6 failed AC3).
 
 - Owner decision on the run-6 escalation (2026-10-17, asked by the implement skill session). Answer (verbatim): "1" - selecting option 1 as presented to the owner: "Look into why first (recommended). This uses no Mac time. I study each job's record, explain why it failed and suggest fixes. You pick before anything is built or run." Covers: a read-only diagnosis of run 6's failures from `.harness/evidence/M51/run6/` and the source, written under `.harness/evidence/M51/`, then a fresh owner question on which fixes (if any) to pursue. Does NOT cover: any Mac model time, any com.harness.server restart, any driver run, any code change outside `.harness/`, or building any fix. Escalation (run 6 failed AC3) resolved into the diagnosis phase; M51 stays BLOCKED until the owner picks.
 - Run-6 diagnosis phase (2026-10-17, HEAD 799802d on m51z-review-model-live-run): read-only tasks T32 (scenario proposals rejected: 03, 04, 06), T33 (red-gate "undefined" steps on 01; step-definition-review cap on 02), T34 (task cap after a refused pytest package on 05). Packets `.harness/tasks/M51-T32.md`..`M51-T34.md`.
 
 - Run-6 diagnosis (2026-10-17, read-only; no model call, no restart, no driver run, no code change outside .harness/): T32 (Mid, attempt 3, PASS; verifier `.harness/evidence/M51-T32-verifier.log` PASS, errata noted), T33 (Top, attempt 4 INTERRUPTED at its turn limit with nothing written - not a rung spent; fresh Top attempt PASS; verifier `.harness/evidence/M51-T33-verifier.log` PASS, mechanism re-reproduced), T34 (Mid, attempt 3, PASS; verifier PASS with citation errata, no log written). Committed 5d9ed42, feedc01. Summary `.harness/evidence/M51/run6-diagnosis/diagnosis.md`; detail `a-proposals.md`, `b-step-definitions.md`, `c-package-cap.md`. Causes: 01 HARNESS_DEFECT (approved new steps contain literal `{string}`, which no Cucumber expression matches; reproduced); 02 HARNESS_DEFECT (reused library step ignores the title, writer may not change it; latent unquoted value); 05 HARNESS_DEFECT (bare `pytest` unit check exit 127, not on the server PATH, no `uv run`; reproduced); 03 PROMPT_CONFIG, 04 and 06 MODEL_LIMIT at the proposal stage (no `new_step` object in 0 of 9 replies). Job 03 does NOT meet its AC3 outcome: stuck at the plan stage with no branch, for the same reason as 04/06 (corrects the T31 line "03 ended stuck as required"). M51 stays BLOCKED - see Escalation (run-6 diagnosis).
 
-#### Escalation (run-6 diagnosis - open, 2026-10-17)
+- Owner decision on the run-6 diagnosis escalation (2026-10-17, asked by the implement skill session as a multiple-choice question). Question (verbatim, as put): "The look into why is done. Three of the five failures were bugs on our side, not the coding AI being too weak. Job 01: the plan put a blank placeholder where real words should go, and our code couldn't match it to anything, so all four tries were doomed. Job 05: we told the AI to use a testing tool and then started that tool the wrong way, so every check broke even though its code was mostly right. That's half of an older bug we thought we'd fixed. Job 02: the plan reused an old step that ignores part of the job, and the AI isn't allowed to change old steps, so the checker rightly said no each time. Job 03 (the impossible one): a rule says every plan must add a new step, and its plan didn't need one, so it was rejected before it really started. That doesn't count as getting stuck properly. Jobs 04 and 06 were the AI's own mistakes, but a clearer example in our instructions could help. What do you want to do?" Answer (verbatim, selected option): "Fix our small bugs (Recommended)" - option description: "About 4–7 small building tasks, no Mac time, no rule changes: start the testing tool properly, catch blank placeholders before testing, and give the AI a clearer example. I'll ask before any restart or new run. Three of five passing still isn't guaranteed." Covers: building the diagnosis's no-requirements-change fixes F-pytest, F-brace and F-prompt, offline only (unit and offline API tests with the scripted fake Ollama), planned as M51za (F-brace), M51zb (F-prompt), M51zc (F-pytest) before M51. Does NOT cover: any Mac model time, any com.harness.server restart, any live run (a run 7 of M51 needs a fresh owner OK for its restart and its run), or any fix that needs the requirements step (F-values FR66/FR67/FR72; F-libcode FR78(A); F-cap FR66/FR71/M51d-AC2; F-allowreuse FR67 and the owner's 2026-10-12 decision) - recorded as follow-ups. Escalation (run-6 diagnosis) resolved; M51 status back to IN_PROGRESS behind M51za-M51zc.
+- Planning 2026-10-17: Ordering: inserted before M51 by the owner decision 2026-10-17 "Fix our small bugs (Recommended)" on the run-6 diagnosis (.harness/evidence/M51/run6-diagnosis/diagnosis.md): M51za F-brace (diagnosis b options F2 + F3 feedback only: a new step holding { or } is sent back; an unmatched new feature step is named to the writer before the red gate) -> M51zb F-prompt (diagnosis a options A + B with minItems only: a literal new-step example in the proposal request and the no-new-step send-back; Examples header/rows minItems 1) -> M51zc F-pytest (diagnosis c option A: a bare Python tool in a task's unit command runs as `uv run <tool>`) -> M51 resumes for run 7 only with a fresh owner OK for one restart and one run. Split three ways: the decision carries three independently demonstrable outcomes (MULTIPLE_OUTCOMES), each a separate seam in server/src/jobs (proposal check + pre-red-gate check; proposal prompt/schema; task check runner), as M51j-M51l were. Ordered as a job meets them, and F-brace before F-prompt so the prompt's example obeys the brace rule. Code and offline tests only: nothing on the Mac changes. Owns no requirement: these make FR63, FR66, FR67, FR69, FR70 and FR72 work as agreed; no requirement is amended. current_milestone set to M51za. RUN 7 NEEDS A FRESH OWNER OK for its one restart and its one run.
+
+#### Escalation (run-6 diagnosis - resolved 2026-10-17 by the owner decision above - fix our small bugs)
 
 Problem:
 The read-only diagnosis the owner asked for is done (`.harness/evidence/M51/run6-diagnosis/diagnosis.md`). Three of the six failures are demonstrated defects in the server (01, 02, 05), three are at the proposal stage (03 prompt/config, 04 and 06 model errors). Which fixes, if any, to build is an owner decision; nothing may be built, restarted or run without it.
@@ -1636,6 +1758,10 @@ Options: "Yes, restart and run (Recommended)" - "One restart of the Mac's job se
 - Leads seen in the M51i/run-4 records but not established as faults by the diagnosis, so not planned (revisit if the fifth run stops there): a step with an empty value (trial 04 "the name \"\"" undefined or pending; behave's {name} may not match an empty string); doubled quotes in a step text (run 4 04 "the greeting is \"\"Goodbye, Ken!\"\""); "I greet them" raising AttributeError 'Context' object has no attribute 'name' when no Given set the name (trial 05); TypeScript step-definition typecheck failures (run 4 02, exit 2); job 03's undefined steps (both runs).
 - Planning note 2026-10-13 (after run 5, implementation phase): the owner agreed requirements FR78-FR81 with AC51 and AC52 (Decisions, "Review the checks, tidy them and switch to the coder model, after run 5"; committed 3061f3a). The fixes are new implementation with several independently demonstrable outcomes, so not done inside M51 (proof only). Planned before M51 in the order a job meets them: M51n (FR80 labels), M51o (FR79 lint/typecheck, 4 shared attempts), M51p (FR78 A scenario review), M51q (FR78 B step-definition review), M51r (FR81 coder model, thinking off, fresh-conversation retry), M51s (AC51 live proof with run 5 fixtures). current_milestone set to M51n. AC52 (run 6) is AC49 re-run with an unchanged bar, so it stays with M51 rather than a new milestone: M51 now traces AC49 and AC52, its four criteria are unchanged in wording (AC1's 'job model of M35's Decisions' now resolves to FR81's qwen3-coder-next:latest, the 2026-10-13 decision superseding 2026-10-08 (b)), and AC52's one addition is M51-AC5. M51 resumes after M51s is DONE, only with a fresh owner OK for a restart and a sixth run. Archiving: milestones.md 1422 lines before planning; every settled milestone except M51m (most recently settled, protected) is already a stub and M51 is active, so nothing could be archived.
 - 2026-10-16 (owner decision 2026-10-16, Decisions "A separate review model, and the step-definition review sees existing step files", commit 744b87c): run 6 (AC52, amended: FR78-FR83 in place, qwen3.8:27b as the review model) waits on M51x, M51y and M51z.
+- Run 7 of M51 needs a fresh owner OK for its one com.harness.server restart and its one run, asked after M51za-M51zc are DONE; the run-6 consent is spent and no earlier OK carries over.
+- Needs the requirements step, not authorised by the 2026-10-17 decision (diagnosis.md fix table): F-values - new steps carry quoted values properly (FR66, FR67/FR72); F-libcode - scenario review A sees the library steps' code (FR78(A)), for job 02's dead end; F-cap - more proposal tries (FR66, FR71, M51d-AC2); F-allowreuse - allow plans with no new step (FR67; reverses the owner's 2026-10-12 decision), for job 03.
+- Correction 2026-10-17: the T31 grading line "03 ended stuck as required" is corrected per run6-diagnosis/diagnosis.md - job 03 stuck at the plan stage with no branch, for the proposal reason that stopped 04 and 06, so it does not meet AC3's impossible-job outcome.
+- Planning note: 2026-10-17: 2026-10-17 (planning after the owner's "Fix our small bugs (Recommended)" on the run-6 diagnosis): Ordering: inserted before M51 by the owner decision 2026-10-17 "Fix our small bugs (Recommended)" on the run-6 diagnosis (.harness/evidence/M51/run6-diagnosis/diagnosis.md): M51za F-brace (diagnosis b options F2 + F3 feedback only: a new step holding { or } is sent back; an unmatched new feature step is named to the writer before the red gate) -> M51zb F-prompt (diagnosis a options A + B with minItems only: a literal new-step example in the proposal request and the no-new-step send-back; Examples header/rows minItems 1) -> M51zc F-pytest (diagnosis c option A: a bare Python tool in a task's unit command runs as `uv run <tool>`) -> M51 resumes for run 7 only with a fresh owner OK for one restart and one run. Split three ways: the decision carries three independently demonstrable outcomes (MULTIPLE_OUTCOMES), each a separate seam in server/src/jobs (proposal check + pre-red-gate check; proposal prompt/schema; task check runner), as M51j-M51l were. Ordered as a job meets them, and F-brace before F-prompt so the prompt's example obeys the brace rule. Code and offline tests only: nothing on the Mac changes. Owns no requirement: these make FR63, FR66, FR67, FR69, FR70 and FR72 work as agreed; no requirement is amended. current_milestone set to M51za. Archiving: milestones.md over 400 lines, but every settled milestone except M51z (most recently settled, protected) is already a stub and M51 is active, so nothing could be archived.
 
 ## M52 — Ken Code jobs proven live on the owner's iPhone in Expo Go
 
