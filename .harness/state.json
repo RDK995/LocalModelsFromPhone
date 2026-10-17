@@ -25741,7 +25741,8 @@
             ".harness/evidence/M51-T12-verifier.log",
             ".harness/milestones.md M51 Evidence: owner consent for the fifth run, 2026-10-13",
             ".harness/evidence/M51/run5/readiness.log",
-            ".harness/evidence/M51-T26-verifier.log"
+            ".harness/evidence/M51-T26-verifier.log",
+            ".harness/evidence/M51/run6/readiness.log (run 6: one restart 2026-10-17 10:35:11, pid 1061 -> 24505, readiness exit 0 with M51_JOB_MODEL=qwen3-coder-next:latest; review_model qwen3.8:27b; verifier .harness/evidence/M51-T29-verifier.log)"
           ]
         },
         {
@@ -26636,6 +26637,31 @@
             "model": "sonnet",
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "single live restart, once only, plus an existing read-only check script"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "INTERRUPTED",
+              "detail": "worker return truncated ('placeholder'); persisted state shows the one restart done 2026-10-17 10:35:11 BST and readiness exit 0; not re-dispatched (restart spent)"
+            }
+          ],
+          "status": "ACCEPTED",
+          "evidence": [
+            ".harness/evidence/M51/run6/readiness.log",
+            ".harness/evidence/M51/run6/readiness.exit",
+            ".harness/evidence/M51-T29-verifier.log"
+          ]
+        },
+        {
+          "id": "M51-T30",
+          "title": "sixth run of the six jobs with the driver (background, once)",
+          "packet": ".harness/tasks/M51-T30.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "long live-environment run of an already-verified driver; started detached, checked by continuations"
           },
           "attempts": [],
           "status": "DISPATCHED",

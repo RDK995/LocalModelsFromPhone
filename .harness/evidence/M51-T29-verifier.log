@@ -1,0 +1,23 @@
+=== commit: ee1a9b5fcae0c5d5430024836d1977be0e72121e
+=== date: Sat 17 Oct 2026 10:35:40 BST
+=== CMD: M51_JOB_MODEL=qwen3-coder-next:latest bash server/scripts/m51-readiness.sh
+OK launchd: state=running pid=24505
+OK process-start: Sat 17 Oct 10:35:11 2026 (epoch 1792229711)
+OK commit: HEAD ee1a9b5fcae0c5d5430024836d1977be0e72121e descends from 5f73b8d
+OK started-after-head: process start 1792229711 > HEAD commit time 1792229695
+OK server-reply: GET /v1/state -> 200
+OK job-model-config: /Users/ryankenny/.phone-models/job-model.json: model=qwen3-coder-next:latest num_ctx=32768
+OK ollama-version: 0.32.14
+OK model-installed: qwen3-coder-next:latest in /api/tags
+failures: 0
+=== EXIT: 0
+=== second batch (read-only checks), run after readiness above
+--- ps -o pid=,lstart= -p 24505: 24505 Sat 17 Oct 10:35:11 2026
+--- ps -o pid=,lstart= -p 1061: (no output, rc=1: old pid no longer running)
+--- git log -1 HEAD commit time: ee1a9b5fcae0c5d5430024836d1977be0e72121e 2026-10-17T10:34:55+01:00
+--- GET /v1/state (curl --max-time 5, bearer token not printed): HTTP 200
+--- GET /v1/jobs: HTTP 200; total 36; {'stuck': 33, 'thrown_away': 3}
+--- pgrep -fl m51-live-jobs: (no output) rc=1
+--- git status --porcelain:
+?? .harness/evidence/M51-T29-verifier.log
+?? .harness/evidence/M51/run6/
