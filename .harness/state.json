@@ -26828,7 +26828,7 @@
       "architecture": "C16 (jobs and projects, D-M36-1)",
       "requirements": [],
       "traces": "AC55, AC52",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "97111b1a907c41de6b3c114109544ff9ecc8b1f4 on m51zi-plan-check-fix-hints",
@@ -26838,32 +26838,107 @@
           "id": "M51zi-AC1",
           "text": "Through the server API with a scripted fake Ollama, a plan whose later task only adds a new test file for code an earlier task changes is sent back with a reason saying to put the new test in the same task as the code it tests, and the planner's retry request carries that reason; a plan with each new test in the same task as its code is accepted.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsPlanTestOnlyTask.test.ts 'M51zi-AC1: ...' (API, fake Ollama): plan [code task, test-only task] -> plan call invalid with 'Task 2 only adds the new test file(s)' + 'Put a new test in the same task as the code it tests'; retry request carries it; one-task plan with code+test accepted (.harness/evidence/M51zi-T2-verifier.log)",
+            "server/src/jobs/taskPlan.test.ts 7 M51zi-AC1 unit tests: TS and Python rejection, combined task accepted, four not-rejected shapes (.harness/evidence/M51zi-T1-verifier.log)"
+          ]
         },
         {
           "id": "M51zi-AC2",
           "text": "Every reason the plan check returns (taskPlan.ts reject paths) states how to fix the plan as well as the fault; a test per reject path asserts the fix wording, and through the server API with a scripted fake Ollama the retry request after a rejected plan contains it.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/jobs/taskPlan.test.ts 9 M51zi-AC2 tests, one per reject path, asserting fault text + fix sentence (.harness/evidence/M51zi-T1-verifier.log)",
+            "server/src/http/jobsPlanTestOnlyTask.test.ts 'M51zi-AC2: ...': retry request contains 'Use the exact name of an approved scenario, or remove \"Invented\" from task 1.' (.harness/evidence/M51zi-T2-verifier.log)"
+          ]
         },
         {
           "id": "M51zi-AC3",
           "text": "The planning request the fake Ollama receives says, in one sentence, that a new test goes in the same task as the code it tests; existing plan-check tests (M51f, M51l, M51za, M51ze) still pass unchanged.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsPlanTestOnlyTask.test.ts 'M51zi-AC3: ...': planning system prompt contains NEW_TEST_SAME_TASK_RULE and UNIT_TEST_FILE_RULE (worker red: failed before jobs.ts change)",
+            "existing plan-check tests (taskPlan.test.ts, jobsPlanTestFile, jobsPlanAllowList, jobsAllowList, jobsLadder, jobsProposals, jobsProposalRules) pass unchanged: 82 pass 0 fail; no removed line in any test file vs 97111b1 (.harness/evidence/M51zi-T2-verifier.log)"
+          ]
         },
         {
           "id": "M51zi-AC4",
           "text": "`cd server && bun test && bun run typecheck` pass with no test removed or weakened (full suite run as foreground groups of explicit test files, each under the 10-minute shell cap).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "typecheck exit 0; focused + directly dependent files 82 pass 0 fail; no test removed or weakened (git diff 97111b1). Full server suite deliberately NOT run per owner instruction 2026-10-18 (full suite to run once after the current milestone batch); 86 of 114 files (groups G1-G10) happened to run before the instruction arrived, all pass (.harness/evidence/M51zi-T2-verifier.log)"
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M51zi-T1",
+          "title": "every validatePlan reject reason appends how to fix it; a later task that only adds new test files for code an earlier task changes is sent back; NEW_TEST_SAME_TASK_RULE exported",
+          "packet": ".harness/tasks/M51zi-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new validation rule plus wording on all reject paths with unit tests; the test-only-task definition (file classes, existence, earlier task) is more than mechanical"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M51zi-T1-verifier.log",
+              "worker_log": ".harness/evidence/M51zi-T1-worker.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "f461f57"
+        },
+        {
+          "id": "M51zi-T2",
+          "title": "planner system prompt carries NEW_TEST_SAME_TASK_RULE; API tests (scripted fake Ollama) for the new reason, the fix wording in the retry request, and the prompt sentence",
+          "packet": ".harness/tasks/M51zi-T2.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "one prompt concatenation from an exported constant plus API tests copied from an existing pattern with every assertion stated"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M51zi-T2-verifier.log",
+              "worker_log": ".harness/evidence/M51zi-T2-worker.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "389b447"
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
-      "follow_ups": [],
+      "validation": [
+        {
+          "command": "cd server && bun test src/jobs/taskPlan.test.ts src/http/jobsPlanTestOnlyTask.test.ts src/http/jobsPlanTestFile.test.ts src/http/jobsPlanAllowList.test.ts src/http/jobsAllowList.test.ts src/http/jobsLadder.test.ts src/http/jobsProposals.test.ts src/http/jobsProposalRules.test.ts && bun run typecheck",
+          "result": "PASS (verifier) 82 pass 0 fail, typecheck exit 0",
+          "artifact": ".harness/evidence/M51zi-T2-verifier.log"
+        },
+        {
+          "command": "full server bun test",
+          "result": "NOT RUN - owner instruction 2026-10-18: focused tests only for this milestone; full suite run once after the current milestone batch (86/114 files ran before the instruction, all pass)",
+          "artifact": ".harness/evidence/M51zi-T2-verifier.log"
+        }
+      ],
+      "follow_ups": [
+        "The split-a-failing-task prompt (server/src/jobs/jobs.ts ~l.1513) also feeds validatePlan (jobs.ts:1529) but does not carry NEW_TEST_SAME_TASK_RULE; a split plan can now be sent back by the new rule without being told the rule up front. Outside M51zi-AC3 (planning request only).",
+        "validatePlan's 'earlier task lists this test file' check ignores malformed earlier tasks (verifier note, taskPlan.ts ~l.138); only adds an extra reason to a plan already rejected; no outcome change.",
+        "AC4 full-suite run deferred by owner instruction 2026-10-18 to the end of the current milestone batch."
+      ],
       "complexity_signals": [
         "MULTIPLE_OUTCOMES",
         "IMPLEMENTATION_PLUS_LIVE_PROOF"
