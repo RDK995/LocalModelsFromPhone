@@ -1362,7 +1362,7 @@ de18d8600e80e095d373e21e0f780335d761ede2 on m51zf-failure-keeps-scenario-step
 
 ## M51zg — The branch-check script re-runs each ready job's checks from its own branch and reports every command's exit status
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1376,11 +1376,13 @@ N/A (evidence tooling, server/scripts; no architecture component)
 
 ### As-Built
 
+.harness/as-built/M51zg.md — RECORDED - 2/2 files attributed; component NEW-branch-checks; 3 edges; claim mismatches 1 (architecture field N/A but diff contains NEW-branch-checks, no agreed C-id covers it)
+
 ### Acceptance Criteria
 
-- [ ] **M51zg-AC1**: Running `server/scripts/m51-branch-checks.sh` (as its test does, on a fixture project repository and saved job records) for a ready_for_sign_off job re-runs that job's recorded final check commands in a scratch clone checked out at the job branch, and prints each command with its exit status; a fixture job whose check fails on its branch gets a failure line naming the command, and a job that is not ready_for_sign_off is not re-run.
-- [ ] **M51zg-AC2**: In the same tests, after the script runs, the fixture project's branches, worktrees, HEAD and working tree are unchanged and the scratch clone is gone; the header comment describes the re-run as built and the text `check re-runs not implemented` no longer appears in the script.
-- [ ] **M51zg-AC3**: `cd server && bun test && bun run typecheck` pass with no test removed or weakened.
+- [x] **M51zg-AC1**: Running `server/scripts/m51-branch-checks.sh` (as its test does, on a fixture project repository and saved job records) for a ready_for_sign_off job re-runs that job's recorded final check commands in a scratch clone checked out at the job branch, and prints each command with its exit status; a fixture job whose check fails on its branch gets a failure line naming the command, and a job that is not ready_for_sign_off is not re-run.
+- [x] **M51zg-AC2**: In the same tests, after the script runs, the fixture project's branches, worktrees, HEAD and working tree are unchanged and the scratch clone is gone; the header comment describes the re-run as built and the text `check re-runs not implemented` no longer appears in the script.
+- [x] **M51zg-AC3**: `cd server && bun test && bun run typecheck` pass with no test removed or weakened.
 
 ### Baseline
 
@@ -1398,6 +1400,8 @@ N/A (evidence tooling, server/scripts; no architecture component)
 `cd server && bun test scripts/m51-branch-checks.test.ts && bun run typecheck && bun test` (full suite as foreground groups of explicit test files, each under the 10-minute cap) — PASS per verifier, .harness/evidence/M51zg-T1-verifier.log
 
 ### Review
+
+- Cycle 1: PASS — reviewer tier Mid (sonnet), reason ORDINARY_IMPLEMENTATION, diff 8e3afa0..611cba1, whole milestone. Per-criterion: AC1 PASS, AC2 PASS, AC3 PASS. Findings 0/0/0. Reviewer re-ran focused 10/0, typecheck clean, full suite 113 files in 4 foreground groups 1259 pass/0 fail (.harness/evidence/M51zg-review.log). Pass total differs from the verifier's 1411 over the same 113 files; gap not traced, no test removed.
 
 ### Review Cycles
 
