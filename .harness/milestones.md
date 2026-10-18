@@ -1336,7 +1336,7 @@ C16 (jobs and projects, D-M36-1)
 
 ## M51ze — A plan whose task runs a unit test file that does not exist yet and is not one of that task's files is sent back with the reason
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1350,12 +1350,14 @@ C16 (jobs and projects, D-M36-1)
 
 ### As-Built
 
+.harness/as-built/M51ze.md — RECORDED - 4/4 files attributed; component C16; 3 edges; claim mismatches NONE
+
 ### Acceptance Criteria
 
-- [ ] **M51ze-AC1**: Through the server API with a scripted fake Ollama, a Python job whose first plan gives task 1 the unit test command `pytest tests/test_farewell.py` while `tests/test_farewell.py` is not in the worktree and is listed only in task 2's files (run 7 job 04 form) has that plan sent back with a reason naming task 1 and `tests/test_farewell.py`; the re-plan request the fake Ollama receives carries the reason, and a corrected re-plan is accepted and the job goes on to its tasks.
-- [ ] **M51ze-AC2**: In tests, the plan check accepts a unit test command whose test file is in the worktree or is one of that task's own files, checks a `path::test_name` or `-k`/`-v` form by its file path (accepting `uv run pytest tests/test_greet.py::test_greet_no_name -v` when tests/test_greet.py exists), applies the same rule to a TypeScript command (`bun test src/farewell.test.ts`), and leaves a command that names no test file to the existing rules; the existing plan rejections and the re-plan limit are unchanged.
-- [ ] **M51ze-AC3**: The planning request the fake Ollama receives contains one sentence saying that a task's unit test file must already exist or be one of that task's files.
-- [ ] **M51ze-AC4**: `cd server && bun test && bun run typecheck` pass with no test removed or weakened.
+- [x] **M51ze-AC1**: Through the server API with a scripted fake Ollama, a Python job whose first plan gives task 1 the unit test command `pytest tests/test_farewell.py` while `tests/test_farewell.py` is not in the worktree and is listed only in task 2's files (run 7 job 04 form) has that plan sent back with a reason naming task 1 and `tests/test_farewell.py`; the re-plan request the fake Ollama receives carries the reason, and a corrected re-plan is accepted and the job goes on to its tasks.
+- [x] **M51ze-AC2**: In tests, the plan check accepts a unit test command whose test file is in the worktree or is one of that task's own files, checks a `path::test_name` or `-k`/`-v` form by its file path (accepting `uv run pytest tests/test_greet.py::test_greet_no_name -v` when tests/test_greet.py exists), applies the same rule to a TypeScript command (`bun test src/farewell.test.ts`), and leaves a command that names no test file to the existing rules; the existing plan rejections and the re-plan limit are unchanged.
+- [x] **M51ze-AC3**: The planning request the fake Ollama receives contains one sentence saying that a task's unit test file must already exist or be one of that task's files.
+- [x] **M51ze-AC4**: `cd server && bun test && bun run typecheck` pass with no test removed or weakened.
 
 ### Baseline
 
@@ -1375,6 +1377,8 @@ C16 (jobs and projects, D-M36-1)
 - Milestone validation for the reviewer: `cd server && bun test && bun run typecheck`. The full suite takes ~16 minutes, over the 10-minute per-call limit: run it as foreground groups of explicit files (the T1 verifier's 7 groups of 16 covered all 112 files, list in .harness/evidence/M51ze-T1-filelist.txt), never as a background run. Last result: PASS, 1244 pass / 0 fail, typecheck clean (.harness/evidence/M51ze-T1-verifier-full.log); after T2 the changed file's group re-ran 115 / 0 (.harness/evidence/M51ze-T2-verifier.log).
 
 ### Review
+
+- Cycle 1: PASS (tier Mid -> reviewer sonnet; reason ORDINARY_IMPLEMENTATION; diff 06c7315..76e1d6b; whole-milestone scope). Per-criterion: AC1 PASS, AC2 PASS, AC3 PASS, AC4 PASS. Findings 0 BLOCKER / 0 IMPORTANT / 0 OPTIONAL. For AC4 the reviewer re-ran typecheck (clean), the 4 focused files (25/0) and verifier groups 3 and 4 (115/0, 121/0); a wider 68-file run hit the Bash cap with no failures and is not counted; the other 5 groups rest on the T1 verifier full run (1244/0, 112 files): .harness/evidence/M51ze-review.log.
 
 ### Review Cycles
 
