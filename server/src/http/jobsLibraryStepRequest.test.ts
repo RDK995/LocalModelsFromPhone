@@ -43,8 +43,8 @@ async function waitFor(id: string, state: string, waitingFor?: string): Promise<
   for (;;) {
     const job = (await (await get(`/v1/jobs/${id}`)).json()) as any;
     if (job.state === state && (waitingFor === undefined || job.waiting_for === waitingFor)) return job;
-    // A job that has stopped on its own (stuck/failed) will never reach the wanted state: fail now instead of polling to the deadline.
-    if (job.state === "stuck" || job.state === "failed") throw new Error(`job stopped ${job.state}/${job.waiting_for}, wanted ${state}/${waitingFor}: ${JSON.stringify(job.events.slice(-3))}`);
+    // A job that has stopped on its own (stuck) will never reach the wanted state: fail now instead of polling to the deadline.
+    if (job.state === "stuck") throw new Error(`job stopped ${job.state}/${job.waiting_for}, wanted ${state}/${waitingFor}: ${JSON.stringify(job.events.slice(-3))}`);
     if (Date.now() > deadline) throw new Error(`job stayed ${job.state}/${job.waiting_for}, wanted ${state}/${waitingFor}`);
     await Bun.sleep(50);
   }
@@ -215,5 +215,20 @@ describe("M51zk library-step replacement request", () => {
     expect(eventKinds(job, "library_step_requested")).toHaveLength(0);
     expect(eventKinds(job, "step_definitions_rejected")[0].detail).toContain("attempt 1: The step \"When I never greet anyone\" is not a step the approved scenarios use");
     expect(eventKinds(job, "red_gate").map((e: any) => e.detail)).toEqual(["attempt 2: passed"]);
+  }, 240000);
+
+  it("M51zk-FR84: while a job waits for a library-step answer, a second approved job stays queued (the queue holds)", async () => {
+    const id = await approved([replaceReq(), good]);
+    await waitFor(id, "waiting_for_you", "library_step");
+    // the paused job makes no model calls, so the second job's replies go first
+    replies.unshift(JSON.stringify({ questions: [] }), shout);
+    const second = (await (await post("/v1/jobs", { project: "demo", request: "another" })).json()) as any;
+    await waitFor(second.id, "waiting_for_you", "approval");
+    expect((await post(`/v1/jobs/${second.id}/approve`)).status).toBe(200);
+    await Bun.sleep(200);
+    expect(((await (await get(`/v1/jobs/${second.id}`)).json()) as any).state).toBe("queued");
+    expect((await post(`/v1/jobs/${second.id}/cancel`)).status).toBe(200);
+    expect((await post(`/v1/jobs/${id}/library-step/refuse`)).status).toBe(200);
+    await waitForFrozen(id);
   }, 240000);
 });

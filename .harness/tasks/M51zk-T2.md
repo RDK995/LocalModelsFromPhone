@@ -23,7 +23,8 @@ Files Allowed To Change:
 
 Change:
 1. In `holdsQueue`, add `|| j.waiting_for === "library_step"` to the waiting_for condition. Update the two doc comments to mention a library-step replacement request (FR84) alongside the package request (FR70).
-2. In jobsLibraryStepRequest.test.ts add one test (write it first and see it fail before step 1): while job A is paused waiting_for "library_step", a second approved job B is still "queued" (GET /v1/jobs/B state "queued"); after A's request is answered (allow or refuse), the existing flow continues. Mirror jobsPackages.test.ts:177-200 for how the second job is created and approved.
+2. Also in jobsLibraryStepRequest.test.ts: the `waitFor` helper has a fail-fast line checking `job.state === "failed"`; "failed" is not a JobState (server/src/jobs/jobStore.ts:19-31), so drop that dead half and keep the `"stuck"` check unchanged.
+3. In jobsLibraryStepRequest.test.ts add one test (write it first and see it fail before step 1): while job A is paused waiting_for "library_step", a second approved job B is still "queued" (GET /v1/jobs/B state "queued"); after A's request is answered (allow or refuse), the existing flow continues. Mirror jobsPackages.test.ts:177-200 for how the second job is created and approved.
 
 Constraints:
 - Follow existing repository patterns. Do not change unrelated behaviour. Do not weaken tests.

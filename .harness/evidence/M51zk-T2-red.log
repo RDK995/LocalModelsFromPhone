@@ -1,0 +1,27 @@
+bun test v1.4.0 (1381054db)
+
+src/http/jobsLibraryStepRequest.test.ts:
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+224 |     replies.unshift(JSON.stringify({ questions: [] }), shout);
+225 |     const second = (await (await post("/v1/jobs", { project: "demo", request: "another" })).json()) as any;
+226 |     await waitFor(second.id, "waiting_for_you", "approval");
+227 |     expect((await post(`/v1/jobs/${second.id}/approve`)).status).toBe(200);
+228 |     await Bun.sleep(200);
+229 |     expect(((await (await get(`/v1/jobs/${second.id}`)).json()) as any).state).toBe("queued");
+                                                                                     ^
+error: expect(received).toBe(expected)
+
+Expected: "queued"
+Received: "running"
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsLibraryStepRequest.test.ts:229:80)
+(fail) M51zk library-step replacement request > M51zk-FR84: while a job waits for a library-step answer, a second approved job stays queued (the queue holds) [328.56ms]
+
+ 1 pass
+ 7 filtered out
+ 1 fail
+ 4 expect() calls
+Ran 2 tests across 1 file. [1368.00ms]

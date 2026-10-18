@@ -1,0 +1,12 @@
+RED CHECK: HEAD jobQueue.ts in place, -t FR84 only
+bun test v1.4.0 (1381054db)
+
+src/http/jobsLibraryStepRequest.test.ts:
+(fail) M51zk library-step replacement request > M51zk-FR84: while a job waits for a library-step answer, a second approved job stays queued (the queue holds) [240001.35ms]
+  ^ this test timed out after 240000ms.
+
+ 0 pass
+ 8 filtered out
+ 1 fail
+Ran 1 test across 1 file. [240.05s]
+exit status: 1
