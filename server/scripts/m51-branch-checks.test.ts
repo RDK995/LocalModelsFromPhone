@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { createHash } from "node:crypto";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
@@ -163,5 +163,104 @@ describe("m51-branch-checks.sh frozen add classification", () => {
     expect(changes[0]).toContain("features/x.feature");
     expect(changes[0]).toContain("status M");
     expect(out).not.toContain("FROZEN-ADD");
+  });
+});
+
+interface ReRunFixture {
+  repo: string;
+  scratch: string;
+  run: () => string;
+  snapshot: () => string;
+}
+
+function reRunFixture(
+  finalState: string,
+  checks: { check: string; command: string; exit_status: number }[] | undefined,
+): ReRunFixture {
+  const f = fixture();
+  commitFiles(f.repo, "branch work", { "branch-only.txt": "x\n" });
+  git(f.repo, "checkout", "-q", "main");
+  writeFileSync(
+    join(f.out, "results.json"),
+    JSON.stringify({ jobs: [{ job: JOB, project: "m51-ts", final_state: finalState, branch: "job/branch" }] }),
+  );
+  const record: Record<string, unknown> = { job: JOB };
+  if (checks) record.checks = checks.map((c) => ({ task: null, ...c }));
+  writeFileSync(join(f.out, "records", `${JOB}.json`), JSON.stringify(record));
+  const scratch = mkdtempSync(join(tmpdir(), "m51-bc-scratch-"));
+  dirs.push(scratch);
+  const projects = dirname(f.repo);
+  return {
+    repo: f.repo,
+    scratch,
+    run() {
+      const r = Bun.spawnSync(["bash", SCRIPT, join(f.out, "results.json")], {
+        env: { ...process.env, KEN_CODE_PROJECTS: projects, TMPDIR: scratch },
+      });
+      return r.stdout.toString() + r.stderr.toString();
+    },
+    snapshot() {
+      return [
+        git(f.repo, "for-each-ref", "refs/heads"),
+        git(f.repo, "worktree", "list", "--porcelain"),
+        git(f.repo, "rev-parse", "HEAD"),
+        git(f.repo, "rev-parse", "--abbrev-ref", "HEAD"),
+        git(f.repo, "status", "--porcelain", "--untracked-files=all"),
+      ].join("\n--\n");
+    },
+  };
+}
+
+const finalChecks = [
+  { check: "final_unit", command: "test -f branch-only.txt", exit_status: 0 },
+  { check: "final_scenarios", command: "test -f missing.txt", exit_status: 1 },
+];
+
+describe("m51-branch-checks.sh final check re-runs (M51zg)", () => {
+  test("M51zg-AC1: a ready_for_sign_off job's final checks run in a clone at the job branch", () => {
+    const f = reRunFixture("ready_for_sign_off", finalChecks);
+    const out = f.run();
+    expect(lines(out, "CHECK ")).toContain(`CHECK ${JOB} final_unit exit 0: test -f branch-only.txt`);
+    const scen = lines(out, "CHECK ").filter((l) => l.startsWith(`CHECK ${JOB} final_scenarios exit `));
+    expect(scen.length).toBe(1);
+    expect(scen[0]).not.toContain("exit 0:");
+    expect(scen[0]).toContain(": test -f missing.txt");
+    const fails = lines(out, "CHECK-FAIL");
+    expect(fails.length).toBe(1);
+    expect(fails[0]).toContain(`CHECK-FAIL ${JOB} final_scenarios exit `);
+    expect(fails[0]).toContain("test -f missing.txt");
+    expect(out).toContain("ready_for_sign_off jobs: 1; final checks re-run in scratch clones");
+  });
+
+  test("M51zg-AC1: a job that is not ready_for_sign_off is not re-run", () => {
+    const f = reRunFixture("failed", finalChecks);
+    const out = f.run();
+    expect(lines(out, "CHECK ")).toEqual([]);
+    expect(lines(out, "CHECK-FAIL")).toEqual([]);
+    expect(out).toContain("NO ready_for_sign_off jobs; no checks to re-run");
+  });
+
+  test("M51zg-AC1: a ready job with no final checks in its record prints NO FINAL CHECKS", () => {
+    const f = reRunFixture("ready_for_sign_off", undefined);
+    const out = f.run();
+    expect(out).toContain(`NO FINAL CHECKS ${JOB}`);
+    expect(lines(out, "CHECK ")).toEqual([]);
+  });
+
+  test("M51zg-AC2: project repo is unchanged and the scratch clone is removed", () => {
+    const f = reRunFixture("ready_for_sign_off", finalChecks);
+    const before = f.snapshot();
+    const out = f.run();
+    expect(lines(out, "CHECK ").length).toBe(2);
+    expect(f.snapshot()).toBe(before);
+    expect(readdirSync(f.scratch)).toEqual([]);
+  });
+
+  test("M51zg-AC2: the script no longer says re-runs are unimplemented and its header describes the re-run", () => {
+    const text = readFileSync(SCRIPT, "utf8");
+    expect(text).not.toContain("check re-runs not implemented");
+    const header = text.split("\nset -u")[0]!;
+    expect(header).toContain("scratch clone");
+    expect(header).toContain("CHECK-FAIL");
   });
 });
