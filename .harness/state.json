@@ -26208,7 +26208,8 @@
             ".harness/evidence/M51zd-T1-verifier.log",
             ".harness/evidence/M51zd-T1-worker.log",
             ".harness/evidence/M51zd-T1-chunk-http.log"
-          ]
+          ],
+          "commit": "8875675"
         }
       ],
       "reviews": [],
