@@ -1433,7 +1433,7 @@ Tasks (routing: entered tier, then each rung):
 
 ## M51zl — An allowed library-step replacement is kept, checked as new code, proven against the project's existing scenarios, frozen, and becomes the library definition on approve
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1447,13 +1447,15 @@ C16 (jobs and projects, D-M36-1)
 
 ### As-Built
 
+.harness/as-built/M51zl.md — RECORDED: 13/13 files attributed; components C16; 3 edges; claim mismatches NONE
+
 ### Acceptance Criteria
 
-- [ ] **M51zl-AC1**: Through the server API with a scripted fake Ollama, after the owner allows a replacement, the replacement is kept in the job's step files in place of the library definition (not stripped) and goes through FR79's lint and typecheck and FR78(B)'s step-definition review as new code.
-- [ ] **M51zl-AC2**: At the red gate every existing scenario in the project that uses the replaced step is also run: if one fails, the red gate fails with that scenario named; when they pass and FR67's own rules hold, the replacement is hashed and frozen with the other step files (FR69).
-- [ ] **M51zl-AC3**: A change to a library step file without an allowed request still fails as a frozen-file change, in the step-definition stage and in the per-task frozen-file guard.
-- [ ] **M51zl-AC4**: On approve at sign-off the project's library step file holds the replacement on the approved branch; the starter kit files are unchanged.
-- [ ] **M51zl-AC5**: Focused server tests (the test files for the code this milestone changes, plus directly dependent test files) and `cd server && bun run typecheck` pass, with no test removed or weakened. The full `bun test` suite is not run per milestone (owner instruction 2026-10-18: "running this every milestone is too much. Let's just run a subset of the tests and the whole lot at the end when milestones are complete"); it is run once in M51zo-AC4.
+- [x] **M51zl-AC1**: Through the server API with a scripted fake Ollama, after the owner allows a replacement, the replacement is kept in the job's step files in place of the library definition (not stripped) and goes through FR79's lint and typecheck and FR78(B)'s step-definition review as new code.
+- [x] **M51zl-AC2**: At the red gate every existing scenario in the project that uses the replaced step is also run: if one fails, the red gate fails with that scenario named; when they pass and FR67's own rules hold, the replacement is hashed and frozen with the other step files (FR69).
+- [x] **M51zl-AC3**: A change to a library step file without an allowed request still fails as a frozen-file change, in the step-definition stage and in the per-task frozen-file guard.
+- [x] **M51zl-AC4**: On approve at sign-off the project's library step file holds the replacement on the approved branch; the starter kit files are unchanged.
+- [x] **M51zl-AC5**: Focused server tests (the test files for the code this milestone changes, plus directly dependent test files) and `cd server && bun run typecheck` pass, with no test removed or weakened. The full `bun test` suite is not run per milestone (owner instruction 2026-10-18: "running this every milestone is too much. Let's just run a subset of the tests and the whole lot at the end when milestones are complete"); it is run once in M51zo-AC4.
 
 ### Baseline
 
@@ -1480,6 +1482,8 @@ C16 (jobs and projects, D-M36-1)
 - `full server bun test` — NOT RUN - owner instruction 2026-10-18 (M51zl-AC5); full suite runs once in M51zo-AC4
 
 ### Review
+
+- Cycle 1: PASS — tier Mid, reviewer sonnet (ORDINARY_IMPLEMENTATION), diff 93fa98a..edf71b2, whole milestone; per-criterion AC1-AC5 all PASS; findings 0 BLOCKER, 0 IMPORTANT, 2 OPTIONAL (both already in follow-ups); reviewer re-ran 14 focused files 169 pass 0 fail and server typecheck clean; full suite not run (owner instruction 2026-10-18, runs in M51zo-AC4). No report file (PASS).
 
 ### Review Cycles
 
