@@ -1350,7 +1350,7 @@ C16 (jobs and projects, D-M36-1)
 
 ## M51zf — A failed scenario check sent back to the worker keeps the failing scenario and step lines
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1371,6 +1371,8 @@ C16 (jobs and projects, D-M36-1)
 - [ ] **M51zf-AC3**: `cd server && bun test && bun run typecheck` pass with no test removed or weakened.
 
 ### Baseline
+
+de18d8600e80e095d373e21e0f780335d761ede2 on m51zf-failure-keeps-scenario-step
 
 ### Evidence
 

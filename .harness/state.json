@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M51ze",
+  "current_milestone": "M51zf",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -26422,10 +26422,10 @@
       "architecture": "C16 (jobs and projects, D-M36-1)",
       "requirements": [],
       "traces": "AC47, AC49, AC52",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "de18d8600e80e095d373e21e0f780335d761ede2 on m51zf-failure-keeps-scenario-step",
       "as_built": null,
       "criteria": [
         {
