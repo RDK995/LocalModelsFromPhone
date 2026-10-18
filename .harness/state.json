@@ -26989,7 +26989,7 @@
       "architecture": "C16 (jobs and projects, D-M36-1)",
       "requirements": [],
       "traces": "AC55, AC52",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "be06a52221a81e02011f33f2315124c06db59a7b on m51zj-proposal-new-step-matches-library",
@@ -27001,25 +27001,28 @@
         {
           "id": "M51zj-AC1",
           "text": "Through the server API with a scripted fake Ollama, a scenario proposal in which a step labelled new matches a library step pattern (a TypeScript cucumber-expression library step and a Python behave library step) is sent back with a reason naming the step and the library step it matches, and the retry request carries that reason.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "server/src/http/jobsProposalLibraryMatch.test.ts:68-82 'M51zj-AC1' (API, scripted fake Ollama, TypeScript kit pattern `the greeting is {string}` and Python kit pattern `the greeting is \"{expected}\"`): the library Then marked new_step is sent back; detail names the step text, 'matches the library step \"<pattern>\"' and NEW_STEP_MATCHES_LIBRARY; the second proposal request carries it (l.79-81). Unit: scenarios.test.ts:570-592 (TS; Python Then rejected, same text as When accepted). Red at baseline: these 4 tests fail with production code at be06a52 (verifier scratch-worktree run) (.harness/evidence/M51zj-T1-verifier.log)"
+            "server/src/http/jobsProposalLibraryMatch.test.ts:68-82 'M51zj-AC1' (API, scripted fake Ollama, TypeScript kit pattern `the greeting is {string}` and Python kit pattern `the greeting is \"{expected}\"`): the library Then marked new_step is sent back; detail names the step text, 'matches the library step \"<pattern>\"' and NEW_STEP_MATCHES_LIBRARY; the second proposal request carries it (l.79-81). Unit: scenarios.test.ts:570-592 (TS; Python Then rejected, same text as When accepted). Red at baseline: these 4 tests fail with production code at be06a52 (verifier scratch-worktree run) (.harness/evidence/M51zj-T1-verifier.log)",
+            "Cycle-1 review PASS (sonnet, 2026-10-18): reviewer per-criterion row PASS."
           ]
         },
         {
           "id": "M51zj-AC2",
           "text": "In the same tests, a proposal whose new steps match no library step, and one that reuses a library step unlabelled as new, pass the proposal check as before; existing proposal-check tests still pass unchanged.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "jobsProposalLibraryMatch.test.ts:84-109 (both kits): new steps matching no library step pass on the first reply; a library step reused as {phrase,args} plus another new step passes on the first reply. Unit scenarios.test.ts:594-608 (incl. unmodelled pattern `I have (a )cucumber` never sends back). Existing proposal-check tests pass unchanged; scenarios.test.ts diff vs HEAD is additions only; no other existing test file changed (.harness/evidence/M51zj-T1-verifier.log)"
+            "jobsProposalLibraryMatch.test.ts:84-109 (both kits): new steps matching no library step pass on the first reply; a library step reused as {phrase,args} plus another new step passes on the first reply. Unit scenarios.test.ts:594-608 (incl. unmodelled pattern `I have (a )cucumber` never sends back). Existing proposal-check tests pass unchanged; scenarios.test.ts diff vs HEAD is additions only; no other existing test file changed (.harness/evidence/M51zj-T1-verifier.log)",
+            "Cycle-1 review PASS (sonnet, 2026-10-18): reviewer per-criterion row PASS."
           ]
         },
         {
           "id": "M51zj-AC3",
           "text": "Focused server tests (the test files for the code this milestone changes, plus directly dependent test files) and `cd server && bun run typecheck` pass, with no test removed or weakened. The full `bun test` suite is not run per milestone (owner instruction 2026-10-18: \"running this every milestone is too much. Let's just run a subset of the tests and the whole lot at the end when milestones are complete\"); it is run once in M51zo-AC4.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "Focused command (changed test files + dependent proposal/step-definition files) exit 0: 114 pass 0 fail across 6 files; `bun run typecheck` (tsc --noEmit) exit 0. Full `bun test` deliberately NOT run per owner instruction 2026-10-18 (runs once in M51zo-AC4) (.harness/evidence/M51zj-T1-verifier.log)"
+            "Focused command (changed test files + dependent proposal/step-definition files) exit 0: 114 pass 0 fail across 6 files; `bun run typecheck` (tsc --noEmit) exit 0. Full `bun test` deliberately NOT run per owner instruction 2026-10-18 (runs once in M51zo-AC4) (.harness/evidence/M51zj-T1-verifier.log)",
+            "Cycle-1 review PASS (sonnet, 2026-10-18): reviewer per-criterion row PASS."
           ]
         }
       ],
@@ -27049,7 +27052,30 @@
           "commit": "0e07e08"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "ORDINARY_IMPLEMENTATION",
+          "diff_range": "be06a52221a81e02011f33f2315124c06db59a7b..24114f3",
+          "scope": "whole milestone (cycle 1); every criterion graded",
+          "artifact": null,
+          "review_log": [],
+          "per_criterion": {
+            "M51zj-AC1": "PASS",
+            "M51zj-AC2": "PASS",
+            "M51zj-AC3": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 0
+          },
+          "note": "Only task T1 routed Mid (sonnet) -> reviewer sonnet. Reviewer re-ran 6 focused files 114/0 and typecheck; full suite not run per owner instruction 2026-10-18 (deferred to M51zo-AC4)."
+        }
+      ],
       "findings": [],
       "validation": [
         {

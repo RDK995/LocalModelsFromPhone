@@ -1404,7 +1404,7 @@ Cycle 1: PASS - tier Mid, reviewer sonnet (reason ORDINARY_IMPLEMENTATION), diff
 
 ## M51zj — A proposed step marked new whose words match a library step is sent back with the reason
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1422,9 +1422,9 @@ C16 (jobs and projects, D-M36-1)
 
 ### Acceptance Criteria
 
-- [ ] **M51zj-AC1**: Through the server API with a scripted fake Ollama, a scenario proposal in which a step labelled new matches a library step pattern (a TypeScript cucumber-expression library step and a Python behave library step) is sent back with a reason naming the step and the library step it matches, and the retry request carries that reason.
-- [ ] **M51zj-AC2**: In the same tests, a proposal whose new steps match no library step, and one that reuses a library step unlabelled as new, pass the proposal check as before; existing proposal-check tests still pass unchanged.
-- [ ] **M51zj-AC3**: Focused server tests (the test files for the code this milestone changes, plus directly dependent test files) and `cd server && bun run typecheck` pass, with no test removed or weakened. The full `bun test` suite is not run per milestone (owner instruction 2026-10-18: "running this every milestone is too much. Let's just run a subset of the tests and the whole lot at the end when milestones are complete"); it is run once in M51zo-AC4.
+- [x] **M51zj-AC1**: Through the server API with a scripted fake Ollama, a scenario proposal in which a step labelled new matches a library step pattern (a TypeScript cucumber-expression library step and a Python behave library step) is sent back with a reason naming the step and the library step it matches, and the retry request carries that reason.
+- [x] **M51zj-AC2**: In the same tests, a proposal whose new steps match no library step, and one that reuses a library step unlabelled as new, pass the proposal check as before; existing proposal-check tests still pass unchanged.
+- [x] **M51zj-AC3**: Focused server tests (the test files for the code this milestone changes, plus directly dependent test files) and `cd server && bun run typecheck` pass, with no test removed or weakened. The full `bun test` suite is not run per milestone (owner instruction 2026-10-18: "running this every milestone is too much. Let's just run a subset of the tests and the whole lot at the end when milestones are complete"); it is run once in M51zo-AC4.
 
 ### Baseline
 
@@ -1445,6 +1445,8 @@ Tasks (routing: entered tier, then each rung):
 - Full server `bun test`: deliberately NOT run for this milestone per owner instruction 2026-10-18 (M51zj-AC3); it runs once in M51zo-AC4.
 
 ### Review
+
+Cycle 1: PASS - tier Mid, reviewer sonnet (reason ORDINARY_IMPLEMENTATION), diff be06a52..24114f3, whole milestone; AC1-AC3 all PASS; findings 0/0/0; scope RECORD_ONLY (nothing to correct). Reviewer re-ran 6 focused files 114/0 and typecheck; full suite not run per owner instruction 2026-10-18 (deferred to M51zo-AC4).
 
 ### Review Cycles
 
