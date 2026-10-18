@@ -1349,7 +1349,7 @@ C16 (jobs and projects, D-M36-1)
 
 ### Evidence
 
-- T1 (Cheap, haiku, BOUNDED_LOW_RISK; packet .harness/tasks/M51zd-T1.md): attempt 1 IN FLIGHT at handoff - worker dispatched and running its full `bun test`; no report collected, nothing verified or committed. Continuation: check `git status`/`git diff 622bcb8` for its changes and .harness/evidence/M51zd-T1-worker.log; send its changes to the verifier, or start a fresh attempt 1 from the packet if the tree is incomplete.
+- T1 (Cheap, haiku, BOUNDED_LOW_RISK; packet .harness/tasks/M51zd-T1.md): attempt 1 - worker return never collected; uncommitted tree diff (fingerprint a7086af6) touches only scenarios.ts, jobs.ts (import + proposal system text), jobsProposalRules.test.ts (new M51zd-AC1/AC2 tests). Verifier, partial (.harness/evidence/M51zd-T1-verifier.log): focused 72 pass/0 fail EXIT=0; typecheck EXIT=0; full-suite group 1 src/http/[a-d]* 115/0 EXIT=0; group 2 src/http/jobs* still running and groups 3-4 not run at continuation-1 handoff; scope OK; Tests Weakened NO. NOT yet accepted or committed: AC3 (full bun test) unverified. Worker's own full run (.harness/evidence/M51zd-T1-worker.log, pid 4601) also still running. Next: confirm diff fingerprint unchanged, fresh verifier runs full suite in groups covering every test file, then accept + commit T1, record validation, set REVIEW.
 
 ### Validation
 
