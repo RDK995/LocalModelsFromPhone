@@ -15,6 +15,8 @@ export interface StepFileCheckInput {
   language: "typescript" | "python";
   commands: ProjectCommands; // project.commands, or the language defaults
   stepFiles: string[]; // worktree-relative paths just written, e.g. "features/steps/job_x_steps.py"
+  /** FR84: files (e.g. an allowed library-step replacement) that are linted and typechecked like step files but never passed to the fix commands. */
+  checkOnlyFiles?: string[];
   timeoutMs?: number;
 }
 /** A lint finding (rule code and worktree-relative file) the safe fixes resolved. */
@@ -98,6 +100,7 @@ const snapshot = (folder: string, files: string[]) =>
 
 export async function tidyAndCheckStepFiles(input: StepFileCheckInput): Promise<StepFileCheckResult> {
   const { folder, stepFiles } = input;
+  const reported = [...stepFiles, ...(input.checkOnlyFiles ?? []).filter((f) => !stepFiles.includes(f))];
   const timeoutMs = input.timeoutMs ?? CHECK_TIMEOUT_MS;
   const before = snapshot(folder, stepFiles);
   const findingsBefore = await findings(input, timeoutMs);
@@ -115,8 +118,8 @@ export async function tidyAndCheckStepFiles(input: StepFileCheckInput): Promise<
     if (r.timedOut) {
       return { ok: false, check, fixed, resolved, output: `The ${check} check (${command}) did not finish within ${timeoutMs} ms and was stopped.` };
     }
-    if (r.code !== 0 && r.output.split("\n").some((line) => stepFiles.some((f) => line.includes(f)))) {
-      return { ok: false, check, fixed, resolved, output: `The ${check} check failed (${command}, exit ${r.code}).\n${trimmed(r.output, stepFiles)}` };
+    if (r.code !== 0 && r.output.split("\n").some((line) => reported.some((f) => line.includes(f)))) {
+      return { ok: false, check, fixed, resolved, output: `The ${check} check failed (${command}, exit ${r.code}).\n${trimmed(r.output, reported)}` };
     }
   }
   return { ok: true, fixed, resolved };

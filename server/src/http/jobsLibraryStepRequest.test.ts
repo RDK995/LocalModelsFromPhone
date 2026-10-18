@@ -150,7 +150,7 @@ describe("M51zk library-step replacement request", () => {
     const job = await waitForFrozen(id);
     const asked = writerRequests(from);
     expect(asked).toHaveLength(1);
-    expect(textOf(asked[0])).toContain('The owner allowed replacing the library step "When I greet them". Reply with your step files.');
+    expect(textOf(asked[0])).toContain('The owner allowed replacing the library step "When I greet them". Its replacement is now in features/steps/greet.steps.ts in place of the old definition; do not define that step again in your files. Reply with your step files.');
     expect(job.model_calls.filter((c: any) => c.step === "step_definitions")).toHaveLength(2);
     expect(eventKinds(job, "step_definitions_rejected")).toHaveLength(0);
     expect(eventKinds(job, "red_gate").map((e: any) => e.detail)).toEqual(["attempt 1: passed"]);

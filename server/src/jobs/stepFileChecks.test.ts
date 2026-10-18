@@ -116,3 +116,31 @@ describe("tidyAndCheckStepFiles (TypeScript)", () => {
     expect(r.ok).toBe(true);
   }, 180_000);
 });
+
+describe("tidyAndCheckStepFiles checkOnlyFiles (FR84)", () => {
+  const LIB = "features/steps/job_lib.steps.ts";
+  it("never passes a check-only file to the fix commands and does not count it as fixed", async () => {
+    put(tsFolder, TS_STEP, "export const   value  =  1 ;\n");
+    put(tsFolder, LIB, "export const   other  =  2 ;\n");
+    const r = await tidyAndCheckStepFiles({ folder: tsFolder, language: "typescript", commands: TYPESCRIPT_COMMANDS, stepFiles: [TS_STEP], checkOnlyFiles: [LIB], timeoutMs: 120_000 });
+    expect(r.fixed).toEqual([TS_STEP]);
+    expect(readFileSync(join(tsFolder, LIB), "utf-8")).toBe("export const   other  =  2 ;\n");
+  }, 180_000);
+
+  it("fails the check on a type error in a check-only file, naming it, like a step file", async () => {
+    put(tsFolder, TS_STEP, "export const value = 1;\n");
+    put(tsFolder, LIB, 'export const bad: number = "a";\n');
+    const r = await tidyAndCheckStepFiles({ folder: tsFolder, language: "typescript", commands: TYPESCRIPT_COMMANDS, stepFiles: [TS_STEP], checkOnlyFiles: [LIB], timeoutMs: 120_000 });
+    expect(r.ok).toBe(false);
+    if (!r.ok) {
+      expect(r.check).toBe("typecheck");
+      expect(r.output).toContain(LIB);
+    }
+  }, 180_000);
+
+  it("without checkOnlyFiles the same broken library file is not blamed on the step files", async () => {
+    put(tsFolder, TS_STEP, "export const value = 1;\n");
+    put(tsFolder, LIB, 'export const bad: number = "a";\n');
+    expect((await ts([TS_STEP])).ok).toBe(true);
+  }, 180_000);
+});

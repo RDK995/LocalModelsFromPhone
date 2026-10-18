@@ -1,5 +1,8 @@
 import { describe, expect, it } from "bun:test";
-import { removeLibraryRedefinitions, removeUnusedPythonImports, stepIsDefined, stepIsDefinedAs, unmatchedNewSteps, validateStepFiles } from "./stepDefinitions";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "fs";
+import { tmpdir } from "os";
+import { join } from "path";
+import { frozenStepFileChanges, removeLibraryRedefinitions, removeUnusedPythonImports, stepIsDefined, stepIsDefinedAs, snapshotStepFiles, unmatchedNewSteps, validateStepFiles } from "./stepDefinitions";
 import { extractStepPatterns } from "./scenarios";
 
 describe("stepIsDefined", () => {
@@ -230,5 +233,47 @@ describe("unmatchedNewSteps (M51za)", () => {
     expect(run(steps, "python", ['@then("it ends")\ndef f(c): pass\n'])).toEqual([]);
     expect(run(steps, "python", ['@step("it ends")\ndef f(c): pass\n'])).toEqual([]);
     expect(run(steps, "python", ['use_step_matcher("re")\n@when("x")\ndef f(c): pass\n'])).toEqual([]);
+  });
+});
+
+describe("frozenStepFileChanges (FR84 / FR67)", () => {
+  const LIB = "features/steps/greet.steps.ts";
+  const setup = () => {
+    const dir = mkdtempSync(join(tmpdir(), "frozen-"));
+    mkdirSync(join(dir, "features/steps"), { recursive: true });
+    writeFileSync(join(dir, LIB), "original\n");
+    return dir;
+  };
+  it("reports nothing for an unchanged library file", () => {
+    const dir = setup();
+    expect(frozenStepFileChanges(dir, snapshotStepFiles(dir, [LIB]))).toEqual([]);
+    rmSync(dir, { recursive: true, force: true });
+  });
+  it("reports a changed library file and a missing one", () => {
+    const dir = setup();
+    const snap = snapshotStepFiles(dir, [LIB]);
+    writeFileSync(join(dir, LIB), "changed\n");
+    expect(frozenStepFileChanges(dir, snap)).toEqual([LIB]);
+    rmSync(join(dir, LIB));
+    expect(frozenStepFileChanges(dir, snap)).toEqual([LIB]);
+    rmSync(dir, { recursive: true, force: true });
+  });
+  it("does not report an allowed replacement's expected content, but reports a different change to that file", () => {
+    const dir = setup();
+    const snap = snapshotStepFiles(dir, [LIB]);
+    writeFileSync(join(dir, LIB), "replaced\n");
+    const allowed = new Map([[LIB, "replaced\n"]]);
+    expect(frozenStepFileChanges(dir, snap, allowed)).toEqual([]);
+    writeFileSync(join(dir, LIB), "replaced and more\n");
+    expect(frozenStepFileChanges(dir, snap, allowed)).toEqual([LIB]);
+    rmSync(dir, { recursive: true, force: true });
+  });
+});
+
+describe("validateStepFiles frozen library file (FR84)", () => {
+  it("a reply naming an existing library step file is rejected as a frozen library step file", () => {
+    const r = validateStepFiles({ files: [{ path: "features/steps/greet.steps.ts", content: "x" }] }, "typescript", new Set(["features/steps/greet.steps.ts"]));
+    expect("error" in r && r.error).toContain("already exists");
+    expect("error" in r && r.error).toContain("frozen library step file; to replace a library step, ask with replace_library_step.");
   });
 });

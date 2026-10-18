@@ -16,11 +16,13 @@ import { INSTALL_TIMEOUT_MS, MANIFEST_FILES, installCommand, runInstall, validat
 import { DEFAULT_QUEUE_MODE, JobScheduler, type QueueMode } from "./jobQueue";
 import { TYPESCRIPT_COMMANDS, PYTHON_COMMANDS, TYPESCRIPT_FILE_COMMANDS, PYTHON_FILE_COMMANDS } from "./createProject";
 import type { ProjectCommands } from "./projects";
-import { runRedGate } from "./redGate";
+import { runRedGate, type GateFailure } from "./redGate";
+import { lintThenAssertionsTs } from "./redGateTypescript";
+import { lintThenAssertionsPy } from "./redGatePython";
 import { collectImportedFiles, readPreJobStepFiles } from "./stepReview";
 import { tidyAndCheckStepFiles } from "./stepFileChecks";
 import { isLibraryStepRequest, validateLibraryStepRequest, type LibraryStepRequestInput } from "./libraryStepReplacement";
-import { formatFailures, hashChecks, readStepLibraryDefinitions, readStepLibraryFiles, removeStepFilesExcept, stepDefinitionsRequest, stepFilesOnDisk, unmatchedNewSteps, validateStepFiles, type StepFile } from "./stepDefinitions";
+import { formatFailures, frozenStepFileChanges, hashChecks, readStepLibraryDefinitions, readStepLibraryFiles, removeStepFilesExcept, snapshotStepFiles, stepDefinitionsRequest, stepFilesOnDisk, unmatchedNewSteps, validateStepFiles, type StepFile } from "./stepDefinitions";
 import { runFailFirst } from "./taskFailFirst";
 import { commitPaths, restoreAfterRejection, runGuard, sha256Of, violationText } from "./taskGuards";
 import { CHECK_TIMEOUT_MS, runFinalChecks, runTaskChecks, type CheckName } from "./taskChecks";
@@ -84,6 +86,15 @@ const TASK_QUESTION_SCHEMA: Record<string, unknown> = {
 };
 
 /** FR71: why one attempt at a task failed. */
+/** FR84: an allowed library-step replacement written into its library file; `expected` is that file's whole content right after the write. */
+interface AppliedReplacement {
+  where: string;
+  pattern: string;
+  step: string;
+  new_code: string;
+  expected: string;
+}
+
 interface AttemptFailure {
   reason: string;
   /** The check whose failure was the attempt's last, or null when no check failed. */
@@ -1094,9 +1105,12 @@ export class JobService {
 
     // Step files present before the first attempt: only these are refused; every retry starts from this state.
     const preJob = new Set(stepFilesOnDisk(worktree));
-    const stepLibrary = readStepLibraryFiles(worktree, language, preJob);
+    let stepLibrary = readStepLibraryFiles(worktree, language, preJob);
     // M51e: behave matches a step only under its own keyword, so the Python comparison is on (keyword, pattern) pairs.
-    const stepLibraryKeyed = language === "python" ? readStepLibraryDefinitions(worktree, language, preJob) : undefined;
+    let stepLibraryKeyed = language === "python" ? readStepLibraryDefinitions(worktree, language, preJob) : undefined;
+    // FR84: the library files as they were, and the replacements the owner allowed (kept for the rest of this stage).
+    const libraryAtStart = snapshotStepFiles(worktree, preJob);
+    const applied: AppliedReplacement[] = [];
     let previous: string | null = null;
     let previousReply: string | null = null;
     const commands = this.resolveProject(first.project)?.commands ?? (language === "python" ? PYTHON_COMMANDS : TYPESCRIPT_COMMANDS);
@@ -1150,10 +1164,22 @@ export class JobService {
             const sent = job.library_step_requests.filter((r) => r.decision?.kind !== "refused_by_code").length;
             if (sent < MAX_LIBRARY_STEP_REQUESTS_PER_JOB) {
               const answered = await this.waitForLibraryStepAnswer(job, attempt, asked.request);
+              const kept = answered.decision?.kind === "allow" ? this.applyLibraryReplacement(job, worktree, asked.request, applied) : null;
+              if (kept !== null) {
+                // The old definition could not be found to replace: the job never silently diverges from what the owner allowed.
+                answered.decision = { kind: "refused_by_code", at: now(), reason: kept };
+                job.events.push({ at: now(), kind: "library_step_refused_by_code", detail: `${asked.request.step}: ${kept}` });
+                this.save(job);
+              } else if (answered.decision?.kind === "allow") {
+                stepLibrary = readStepLibraryFiles(worktree, language, preJob);
+                stepLibraryKeyed = language === "python" ? readStepLibraryDefinitions(worktree, language, preJob) : undefined;
+              }
               askPrevious =
                 answered.decision?.kind === "allow"
-                  ? `The owner allowed replacing the library step "${asked.request.step}". Reply with your step files.`
-                  : `The owner refused replacing the library step "${asked.request.step}". Keep the library definition and reply with your step files without replacing it.`;
+                  ? `The owner allowed replacing the library step "${asked.request.step}". Its replacement is now in ${asked.request.where} in place of the old definition; do not define that step again in your files. Reply with your step files.`
+                  : kept !== null
+                    ? `The library step "${asked.request.step}" could not be replaced: ${kept} Keep the library definition and reply with your step files without replacing it.`
+                    : `The owner refused replacing the library step "${asked.request.step}". Keep the library definition and reply with your step files without replacing it.`;
             } else {
               const entry: LibraryStepRequest = {
                 n: job.library_step_requests.length + 1,
@@ -1217,7 +1243,8 @@ export class JobService {
             written.push(f.path);
           }
           // FR79: safe fixes, then lint and typecheck, on just these files; the red gate then proves the fixed files. FR78 (B): then a fresh-context review of the step definitions, before the red gate.
-          const tidy = await tidyAndCheckStepFiles({ folder: worktree, language, commands, stepFiles: written });
+          const replacedFiles = [...new Set(applied.map((a) => a.where))];
+          const tidy = await tidyAndCheckStepFiles({ folder: worktree, language, commands, stepFiles: written, ...(replacedFiles.length > 0 ? { checkOnlyFiles: replacedFiles } : {}) });
           at = now();
           if (!tidy.ok) {
             const firstLine = tidy.output.split("\n")[0];
@@ -1231,6 +1258,21 @@ export class JobService {
               kind: "step_file_checks",
               detail: `attempt ${attempt}: passed${tidy.fixed.length > 0 ? `; safe fixes changed ${tidy.fixed.join(", ")}` : ""}${tidy.resolved.map((r) => `; safe fixes resolved ${r.rule} in ${r.file}`).join("")}`,
             });
+            // FR84 / FR67: a library step file may change only by an allowed replacement; anything else fails the attempt.
+            const allowedContent = new Map(applied.map((a) => [a.where, a.expected] as const));
+            const frozen = frozenStepFileChanges(worktree, libraryAtStart, allowedContent);
+            if (frozen.length > 0) {
+              previous = frozen
+                .map((p) => `Frozen-file change: ${p} is a library step file and was changed. Library step files may not be changed; to replace a library step, ask with replace_library_step.`)
+                .join(" ");
+              for (const p of frozen) {
+                const content = allowedContent.get(p) ?? libraryAtStart.get(p);
+                if (content !== undefined) writeFileSync(join(worktree, p), content);
+              }
+              lastFailure = { failing_check: "step_file_checks", name: "frozen-file check" };
+              stepsTried.push(`attempt ${attempt}: frozen-file check failed - ${frozen[0]} was changed`);
+              job.events.push({ at, kind: "step_files_frozen_change", detail: `attempt ${attempt}: ${frozen.join(", ")}` });
+            } else {
             // M51za: every new feature step must be matched by a written definition before the review and the red gate; feedback only.
             const match = unmatchedNewSteps(job, language, worktree, preJob, written.map((p) => readFileSync(join(worktree, p), "utf8")));
             if (match.unmatched.length > 0) {
@@ -1247,7 +1289,7 @@ export class JobService {
             let reviewFailure: string | null = null;
             if (this.models.stepDefinitionReview !== false) {
               this.save(job);
-              const review = await this.reviewStepDefinitions(id, language, worktree, featurePath, written, attempt);
+              const review = await this.reviewStepDefinitions(id, language, worktree, featurePath, written, attempt, applied);
               if (review === null) return;
               // Carry on with the job as saved by the review (its model calls and events).
               const fresh = this.store.load(id);
@@ -1261,7 +1303,11 @@ export class JobService {
               lastFailure = { failing_check: "step_definition_review", name: "step-definition review" };
               stepsTried.push(`attempt ${attempt}: step-definition review failed - ${reviewFailure.split("\n")[0].replace(/^- /, "")}`);
             } else {
-            const gate = await runRedGate({ folder: worktree, language, featureFiles: [featurePath], stepFiles: written });
+            // FR67: a replacement counts as new code, so its Then steps need an assertion too (the gate itself lints only the new files).
+            const noAssertion = await this.replacementsWithoutAssertion(applied, language, worktree);
+            const gate = noAssertion.length > 0
+              ? { ok: false as const, failures: noAssertion, output: "" }
+              : await runRedGate({ folder: worktree, language, featureFiles: [featurePath], stepFiles: written });
             at = now();
             if (gate.ok) {
               passed = true;
@@ -1275,6 +1321,7 @@ export class JobService {
                 kind: "red_gate",
                 detail: `attempt ${attempt}: failed\n${formatFailures(gate.failures, "", 2000)}`,
               });
+            }
             }
             }
             }
@@ -1957,6 +2004,42 @@ export class JobService {
   }
 
   /**
+   * FR84: writes the allowed replacement into its library file: the request's `old_code` (the definition text read from this same
+   * file) becomes `new_code`, and the result is recorded in `applied`. Returns null, or a plain reason when nothing could be written.
+   */
+  private applyLibraryReplacement(job: Job, worktree: string, request: LibraryStepRequestInput, applied: AppliedReplacement[]): string | null {
+    const file = join(worktree, request.where);
+    let source: string;
+    try {
+      source = readFileSync(file, "utf8");
+    } catch {
+      return `The library file ${request.where} could not be read.`;
+    }
+    const at = source.indexOf(request.old_code);
+    if (at < 0) return `The old definition of the step was not found in ${request.where}.`;
+    const expected = source.slice(0, at) + request.new_code + source.slice(at + request.old_code.length);
+    try {
+      writeFileSync(file, expected);
+    } catch {
+      return `The library file ${request.where} could not be written.`;
+    }
+    applied.push({ where: request.where, pattern: request.pattern, step: request.step, new_code: request.new_code, expected });
+    job.events.push({ at: now(), kind: "library_step_replaced", detail: `${request.step} in ${request.where}` });
+    this.save(job);
+    return null;
+  }
+
+  /** FR67: the Then steps of the applied replacements that hold no assertion, as red-gate failures. */
+  private async replacementsWithoutAssertion(applied: readonly AppliedReplacement[], language: "typescript" | "python", worktree: string): Promise<GateFailure[]> {
+    const out: GateFailure[] = [];
+    for (const r of applied) {
+      const missing = language === "typescript" ? lintThenAssertionsTs(r.new_code) : await lintThenAssertionsPy(r.new_code, worktree);
+      for (const step of missing) out.push({ kind: "no_assertion", file: r.where, step, detail: `The Then step "${step}" in ${r.where} has no assertion.` });
+    }
+    return out;
+  }
+
+  /**
    * FR84: a valid library-step replacement request pauses step-definition writing. The request is recorded, the job waits for
    * you, and this resolves once the owner answered through `allowLibraryStep`/`refuseLibraryStep`, which mutate this same Job
    * object and move it back to "running".
@@ -2290,7 +2373,8 @@ export class JobService {
     worktree: string,
     featurePath: string,
     written: string[],
-    writerAttempt: number
+    writerAttempt: number,
+    replacements: readonly AppliedReplacement[] = []
   ): Promise<{ passed: boolean; reasons: Array<{ step: string; reason: string }> } | null> {
     let verdict: { passed: boolean; reasons: Array<{ step: string; reason: string }> } | null = null;
     try {
@@ -2305,7 +2389,7 @@ export class JobService {
       try {
         // FR82: the review model is loaded first; a failed load is this call failing (no request is sent to any model).
         await this.ensureReviewModel(id);
-        const content = await this.chatLogged(this.stepDefinitionReviewRequest(job, language, worktree, featurePath, written), "step_definition_review", attempt, this.signalFor(id), sink);
+        const content = await this.chatLogged(this.stepDefinitionReviewRequest(job, language, worktree, featurePath, written, replacements), "step_definition_review", attempt, this.signalFor(id), sink);
         const cutOffAt = reviewCutOff(sink);
         const checked = cutOffAt === undefined ? parseVerdict(content, "step") : { ok: false as const, reason: cutOffAt };
         if (cutOffAt !== undefined) cutOff = true;
@@ -2350,7 +2434,7 @@ export class JobService {
   }
 
   /** FR78 (B): a new messages array - the writer's system prompt, turns and rejected-reply feedback are not in it. */
-  private stepDefinitionReviewRequest(job: Job, language: "typescript" | "python", worktree: string, featurePath: string, written: string[]): OllamaChatRequest {
+  private stepDefinitionReviewRequest(job: Job, language: "typescript" | "python", worktree: string, featurePath: string, written: string[], replacements: readonly AppliedReplacement[] = []): OllamaChatRequest {
     const parts = this.requestParts(job, language);
     parts.push(`The approved feature (${featurePath}):\n${job.approved_scenarios?.feature ?? ""}`);
     const stepFiles = written.map((path) => ({ path, content: readFileSync(join(worktree, path), "utf8") }));
@@ -2362,6 +2446,10 @@ export class JobService {
         : "The project has no existing step-definition files."
     );
     parts.push(`The new step definitions to review (these are the files under review):\n${stepFiles.map((f) => `--- ${f.path}\n${f.content}`).join("\n\n")}`);
+    // FR84 / FR78 (B): an approved replacement of a library step is new code, so it is under review too.
+    for (const r of replacements) {
+      parts.push(`The approved replacement of a library step, under review as new code (it replaces the library definition of "${r.pattern}" in ${r.where}):\n${r.new_code}`);
+    }
     const imported = collectImportedFiles(worktree, language, stepFiles);
     parts.push(
       imported.length > 0

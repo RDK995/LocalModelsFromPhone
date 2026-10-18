@@ -89,7 +89,7 @@ export function validateStepFiles(
       return { error: `The reply names the file "${path}" more than once. Name each new file once.` };
     }
     if (preJob.has(path)) {
-      return { error: `The file "${path}" already exists. Only new step-definition files may be written; do not rewrite existing ones.` };
+      return { error: `The file "${path}" already exists. Only new step-definition files may be written; do not rewrite existing ones. It is a frozen library step file; to replace a library step, ask with replace_library_step.` };
     }
     files.push({ path, content: f.content });
   }
@@ -294,6 +294,38 @@ function walk(dir: string, rel: string, out: string[]): void {
     if (e.isDirectory()) walk(join(dir, e.name), `${rel}/${e.name}`, out);
     else if (e.isFile()) out.push(`${rel}/${e.name}`);
   }
+}
+
+/** The content of each given step file, for the frozen-file check. */
+export function snapshotStepFiles(worktree: string, paths: Iterable<string>): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const p of paths) {
+    try {
+      out.set(p, readFileSync(join(worktree, p), "utf8"));
+    } catch {
+      // a file already missing is reported by the check itself
+    }
+  }
+  return out;
+}
+
+/**
+ * FR84 / FR67: the pre-job step files (in `snapshot`) whose content now differs from what it may be - the snapshot, or for a file
+ * with an allowed replacement the content right after that replacement was written (`allowed`) - or that are missing. Reads only.
+ */
+export function frozenStepFileChanges(worktree: string, snapshot: ReadonlyMap<string, string>, allowed: ReadonlyMap<string, string> = new Map()): string[] {
+  const changed: string[] = [];
+  for (const [path, original] of snapshot) {
+    const expected = allowed.get(path) ?? original;
+    let current: string | null;
+    try {
+      current = readFileSync(join(worktree, path), "utf8");
+    } catch {
+      current = null;
+    }
+    if (current !== expected) changed.push(path);
+  }
+  return changed.sort();
 }
 
 /** Every file (any extension) under features/steps/, relative to the worktree. */
