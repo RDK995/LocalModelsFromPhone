@@ -1,0 +1,10 @@
+bun test v1.4.0 (1381054db)
+
+src/http/jobsSignOffApprove.test.ts:
+(fail) approve at sign-off > M41-AC2: approve removes the worktree, keeps the branch, merges and pushes nothing, and the new steps join the library, frozen [240001.00ms]
+  ^ this test timed out after 240000ms.
+
+ 1 pass
+ 1 fail
+ 34 expect() calls
+Ran 2 tests across 1 file. [240.41s]
