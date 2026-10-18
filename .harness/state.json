@@ -28054,9 +28054,20 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "single live restart, once only, plus an existing read-only check script; oracle is the readiness script's output"
           },
-          "attempts": [],
-          "status": "IN_PROGRESS",
-          "evidence": []
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "detail": "one kickstart 2026-10-18 17:22:41 BST, pid 78832->12992, runs 3->4; readiness exit 0; verifier PASS"
+            }
+          ],
+          "status": "ACCEPTED",
+          "evidence": [
+            ".harness/evidence/M51/run8/readiness.log",
+            ".harness/evidence/M51/run8/readiness.exit",
+            ".harness/evidence/M51-T42-verifier.log"
+          ]
         },
         {
           "id": "M51-T43",

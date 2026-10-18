@@ -1,0 +1,29 @@
+VERIFIER LOG M51-T42 (read-only verification of run-8 restart and readiness)
+commit (HEAD): b27e987014921626b382bc221ce2f61344c0d0c5
+date: 2026-10-18
+
+[1] M51_JOB_MODEL=qwen3-coder-next:latest bash server/scripts/m51-readiness.sh  -> exit 0
+OK launchd: state=running pid=12992
+OK process-start: Sun 18 Oct 17:22:41 2026 (epoch 1792340561)
+OK commit: HEAD b27e987014921626b382bc221ce2f61344c0d0c5 descends from 5f73b8d
+OK started-after-head: process start 1792340561 > HEAD commit time 1792340546
+OK server-reply: GET /v1/state -> 200
+OK job-model-config: model=qwen3-coder-next:latest num_ctx=32768
+OK ollama-version: 0.32.14
+OK model-installed: qwen3-coder-next:latest in /api/tags
+failures: 0
+
+[2] git merge-base --is-ancestor 28c3adf HEAD  -> exit 0
+
+[3] launchctl print gui/501/com.harness.server: runs = 4, pid = 12992
+    ps -p 12992: Sun 18 Oct 17:22:41 2026
+    ps -p 78832 (old pid): not running (exit 1)
+
+[4] ~/.phone-models/job-model.json: {"model": "qwen3-coder-next:latest", "num_ctx": 32768, "review_model": "qwen3.8:27b"}
+[5] ollama list: qwen3-coder-next:latest (51 GB) present; qwen3.8:27b (17 GB) present
+[6] .harness/evidence/M51/run8/readiness.exit: 0
+[7] GET /v1/jobs (read-only): stuck 44, thrown_away 3, ready_for_sign_off 1 (48 total)
+[8] pgrep -fl m51-live-jobs: no output (exit 1)
+[9] git status --porcelain: only "?? .harness/evidence/M51/run8/"; no non-.harness diffs
+
+Result: PASS for the packet's read-only Tests; restart evidence (runs 3->4, pid 78832->12992) consistent with one kickstart.
