@@ -26422,7 +26422,7 @@
       "architecture": "C16 (jobs and projects, D-M36-1)",
       "requirements": [],
       "traces": "AC47, AC49, AC52",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "de18d8600e80e095d373e21e0f780335d761ede2 on m51zf-failure-keeps-scenario-step",
@@ -26432,26 +26432,95 @@
           "id": "M51zf-AC1",
           "text": "Through the server API with a scripted fake Ollama, a Python job whose task's scenarios check fails at a `Then` step whose assert has no message (run 7 job 06 form, behave printing `ASSERT FAILED:` with nothing after it) sends the next worker turn a failure message that contains the failing scenario's `Scenario:` line and the failing `Then` step line as well as the assertion line.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "test \"M51zf-AC1: a message-less assert failing at a Then step sends the worker the Scenario: line and the Then step line as well as ASSERT FAILED:\" in server/src/http/jobsFailureScenarioLines.test.ts passes (.harness/evidence/M51zf-T1-verifier.log)"
+          ]
         },
         {
           "id": "M51zf-AC2",
           "text": "In tests, trimFailureOutput keeps the failing scenario and failing step lines from behave output and from cucumber-js output, still drops stack frames that name none of the task's files and banner/progress/passing lines, still caps at MAX_TRIMMED_CHARS and still falls back to the first non-frame lines when nothing matches; the existing trimOutput tests pass unchanged.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "describe \"trimFailureOutput keeps the failing scenario and step (M51zf)\" in server/src/jobs/trimOutput.test.ts l.180-270 passes; existing tests l.7-112 unchanged (158 insertions/0 deletions) (.harness/evidence/M51zf-T1-verifier.log)"
+          ]
         },
         {
           "id": "M51zf-AC3",
           "text": "`cd server && bun test && bun run typecheck` pass with no test removed or weakened.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "full suite 113 files as 7 foreground groups, 1254 pass/0 fail, typecheck EXIT=0 (.harness/evidence/M51zf-T1-verifier.log); one existing assertion narrowed by T2 (jobsThinkingOff.test.ts l.172), intent kept, recorded for review"
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M51zf-T1",
+          "title": "trimFailureOutput keeps the failing scenario header, the failing step line and behave's captured output for it (behave and cucumber-js); AC2 unit tests with real runner output; AC1 API test",
+          "packet": ".harness/tasks/M51zf-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "pure trimming rule with lookback/lookahead over two runners' real output, plus unit tests and one API test through the scripted fake Ollama"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "result": "Worker FAIL as the packet instructed: rule and AC1/AC2 tests done (focused 18/0, typecheck 0), but existing jobsThinkingOff.test.ts l.172 not.toContain(\"HELLO\") failed because the kept step line quotes \"HELLO, ANN!\"; worker did not edit it. Not a capability failure: the guard was routed as T2. Verifier (with T2 present): focused 18/0 EXIT=0, typecheck EXIT=0, full suite 113 files in 7 foreground groups, 1254 pass/0 fail, every EXIT=0, coverage exact; trimOutput.test.ts 158 insertions/0 deletions; AC1 test uses real createServer/createProject/behave, no stub. Verifier's file-scope FAIL was jobsThinkingOff.test.ts, which is T2's file (misattribution). Accepted with T2."
+            }
+          ],
+          "status": "ACCEPTED",
+          "evidence": [
+            ".harness/evidence/M51zf-T1-worker.log",
+            ".harness/evidence/M51zf-T1-verifier.log",
+            ".harness/evidence/M51zf-T1-files.txt"
+          ],
+          "commit": "4324f34"
+        },
+        {
+          "id": "M51zf-T2",
+          "title": "jobsThinkingOff M51r-AC2 attempt-3 guard asserts on the read result (w[7]'s last message) instead of all of w[7]",
+          "packet": ".harness/tasks/M51zf-T2.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "one assertion in one test, exact replacement stated in the packet"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "result": "PASS. Verifier: bun test src/http/jobsThinkingOff.test.ts 2 pass/0 fail EXIT=0, typecheck EXIT=0; only that file changed, exact packet replacement; MARK-ONE/MARK-TWO assertions unchanged. Narrowing recorded: the guard's intent (attempt 2's change gone from the file attempt 3 reads) is kept; the failure output in w[7]'s first user message now legitimately quotes the failing step."
+            }
+          ],
+          "status": "ACCEPTED",
+          "evidence": [
+            ".harness/evidence/M51zf-T2-worker.log",
+            ".harness/evidence/M51zf-T2-verifier.log"
+          ],
+          "commit": "8122da2"
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
-      "follow_ups": [],
+      "validation": [
+        {
+          "command": "cd server && bun test && bun run typecheck",
+          "result": "PASS (verifier: 113 files as 7 foreground groups of explicit files, 1254 pass/0 fail, typecheck EXIT=0). Full suite ~16 min > 10-min cap: run as foreground groups, never background.",
+          "artifacts": [
+            ".harness/evidence/M51zf-T1-verifier.log",
+            ".harness/evidence/M51zf-T1-files.txt",
+            ".harness/evidence/M51zf-T2-verifier.log"
+          ]
+        }
+      ],
+      "follow_ups": [
+        "For review: T2 narrowed jobsThinkingOff.test.ts l.172 from text(w[7]) to w[7]'s last message (the read result); the verifier inferred, not printed, that this message is the read result (w[7] has 4 messages, the 3rd is the read action). Reviewer should confirm.",
+        "For review: the cucumber-js pretty-formatter fixture in trimOutput.test.ts (~l.228) and the behave/cucumber fixtures are claimed real scratch runs by the worker; the verifier did not check provenance. The server's own cucumber-js invocation uses the progress formatter, which prints `1) <name> # file.feature:N` and no Scenario: keyword."
+      ],
       "complexity_signals": [],
       "ordering_decision": "Ordering: inserted before M51 by the owner decision 2026-10-18 Q1 \"Fix our bugs first (Recommended)\" on the run-7 diagnosis (.harness/evidence/M51/run7-diagnosis/diagnosis.md) and owner decision 2026-10-18 Q2 \"Adding is fine (Recommended)\" on the run-7 diagnosis (.harness/evidence/M51/run7-diagnosis/diagnosis.md): M51zd a-A2 (proposal request: a new When/Then carries every value it needs in its own words; a library When that ignores the new detail is replaced by a new When) -> M51ze b-04-A (plan check: a task's unit test file must already exist or be one of that task's files; one planning-prompt sentence) -> M51zf b-06-A server part (trimmed failure output keeps the failing scenario and step lines) -> M51zg c-C (branch-check script re-runs each ready job's checks from its branch in a scratch clone) -> M51zh Q2 (branch-check script accepts tests added to an existing test file, still flags changed or removed existing tests) -> M51 resumes for run 8 only with a fresh owner OK for one restart and one run. Split five ways on MULTIPLE_OUTCOMES: five independently demonstrable outcomes on separate seams (proposal prompt in jobs.ts/scenarios.ts; validatePlan in taskPlan.ts + planner prompt; trimOutput.ts; m51-branch-checks.sh re-runs; m51-branch-checks.sh test-change classification), as M51za-M51zc were. Ordered as a job meets them, then the evidence script; re-runs before the Q2 rule so the Q2 milestone's offline run-7 check grades job 05 with both. Code and offline tests only: nothing on the Mac changes, no model call. Owns no requirement: these make FR66, FR67, FR68, FR69 and M51-AC3/AC4 work as agreed; no requirement is amended.",
       "plan": null,
