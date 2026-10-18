@@ -83,6 +83,44 @@ export async function readStepLibrary(projectFolder: string, language: "typescri
   return [...seen];
 }
 
+/** A step pattern (cucumber expression or behave parse string) as a regex over whole step texts. */
+export function patternRegex(pattern: string): RegExp {
+  const body = pattern
+    .split(/(\{[^{}]*\})/)
+    .map((part) => {
+      if (!/^\{[^{}]*\}$/.test(part)) return part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      switch (part) {
+        case "{string}":
+          return `("[^"]*"|'[^']*')`;
+        case "{int}":
+          return "-?\\d+";
+        case "{float}":
+          return "-?\\d*\\.?\\d+";
+        case "{word}":
+          return "\\S+";
+        default:
+          return ".+";
+      }
+    })
+    .join("");
+  return new RegExp(`^${body}$`);
+}
+
+/** True when the pattern uses syntax patternRegex does not model (cucumber optional text or alternation, escapes, odd braces, or not a regex at all). */
+export function patternUnmodelled(pattern: string, language: "typescript" | "python"): boolean {
+  if (/\\/.test(pattern)) return true;
+  if (language === "typescript" && /[()/]/.test(pattern)) return true;
+  const open = (pattern.match(/\{/g) ?? []).length;
+  const close = (pattern.match(/\}/g) ?? []).length;
+  if (open !== close) return true;
+  try {
+    patternRegex(pattern);
+  } catch {
+    return true;
+  }
+  return false;
+}
+
 // ---------------------------------------------------------------- schema
 
 type Schema = Record<string, unknown>;
@@ -229,6 +267,18 @@ export const LIBRARY_WHEN_IGNORES_DETAIL =
   "If a library When step ignores the new detail this job adds (for example a title or a name the job asks for), do not reuse it: " +
   "write a new When step that carries that detail instead.";
 
+/** M51zj: a step marked new must not be worded as a step the library already defines (run 8: the library Then was proposed as new and its definition later stripped). */
+export const NEW_STEP_MATCHES_LIBRARY = "A step marked new must be worded as your own new step, not a library step";
+
+/** M51zj: the library pattern a new step's text matches, or undefined. Python (keyedLibrary) matches only under the step's keyword, `step` or `any`; patterns the regex does not model never match. */
+function libraryPatternMatching(text: string, kind: StepKind, library: readonly string[], keyedLibrary?: readonly LibraryEntry[]): string | undefined {
+  const language = keyedLibrary ? "python" : "typescript";
+  const candidates = keyedLibrary
+    ? keyedLibrary.filter((e) => e.keyword === kind || e.keyword === "step" || e.keyword === "any").map((e) => e.pattern)
+    : library;
+  return candidates.find((p) => !patternUnmodelled(p, language) && patternRegex(p).test(text));
+}
+
 export const NO_NEW_STEP_REASON =
   "The plan adds no new step to check: every step is already in the step library. Add at least one new step (new_step) that checks the behaviour this job asks for. " +
   `Write it as a step in a steps list, for example ${NEW_STEP_EXAMPLE}. ${NEW_STEP_PLACE}`;
@@ -269,6 +319,19 @@ export function checkProposal(value: unknown, library: string[], keyedLibrary?: 
         scenario.examples = examples.value;
       }
       scenarios.push(scenario);
+    }
+    for (const sc of scenarios) {
+      for (const kind of ["given", "when", "then"] as const) {
+        for (const st of sc[kind]) {
+          if (!("new_step" in st)) continue;
+          const pattern = libraryPatternMatching(st.new_step, kind, library, keyedLibrary);
+          if (pattern !== undefined) {
+            return fail(
+              `Scenario "${sc.name}": the new step "${st.new_step}" matches the library step "${pattern}". ${NEW_STEP_MATCHES_LIBRARY}: either use the library step as {"phrase": "${pattern}", "args": [...]}, or word your new step differently so no library step matches it.`
+            );
+          }
+        }
+      }
     }
     if (!scenarios.some((sc) => sc.label === "new")) return fail(NO_NEW_SCENARIO_REASON);
     const proposal: Proposal = { feature: value.feature, scenarios };

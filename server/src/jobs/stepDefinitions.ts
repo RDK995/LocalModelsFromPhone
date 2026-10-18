@@ -11,7 +11,7 @@ import type { OllamaChatRequest } from "../ollama/client";
 import { JOB_MODEL, JOB_NUM_CTX } from "./jobModel";
 import type { GateFailure } from "./redGate";
 import type { Job } from "./jobStore";
-import { extractStepDefinitions, extractStepPatterns, type LibraryEntry, type PlainStep, type StepKind } from "./scenarios";
+import { extractStepDefinitions, extractStepPatterns, patternRegex, patternUnmodelled, type LibraryEntry, type PlainStep, type StepKind } from "./scenarios";
 
 type Language = "typescript" | "python";
 export type StepFile = { path: string; content: string };
@@ -330,29 +330,6 @@ export function formatFailures(failures: GateFailure[], output: string, limit: n
 
 const clip = (s: string) => (s.length <= FILE_LIMIT ? s : `${s.slice(0, FILE_LIMIT)}\n...`);
 
-/** A step pattern (cucumber expression or behave parse string) as a regex over whole step texts. */
-function patternRegex(pattern: string): RegExp {
-  const body = pattern
-    .split(/(\{[^{}]*\})/)
-    .map((part) => {
-      if (!/^\{[^{}]*\}$/.test(part)) return part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      switch (part) {
-        case "{string}":
-          return `("[^"]*"|'[^']*')`;
-        case "{int}":
-          return "-?\\d+";
-        case "{float}":
-          return "-?\\d*\\.?\\d+";
-        case "{word}":
-          return "\\S+";
-        default:
-          return ".+";
-      }
-    })
-    .join("");
-  return new RegExp(`^${body}$`);
-}
-
 /** True when the step text is matched by one of the library's step patterns. */
 export function stepIsDefined(text: string, patterns: Iterable<string>): boolean {
   for (const p of patterns) if (patternRegex(p).test(text)) return true;
@@ -390,21 +367,6 @@ function markedSteps(job: Job, language: Language, worktree: string, preJob: Rea
 
 const TS_ANY_CALL = /\b(?:Given|When|Then|defineStep)\s*\(/g;
 const PY_ANY_CALL = /^[ \t]*@(?:given|when|then|step)\b/gm;
-
-/** True when the pattern uses syntax patternRegex does not model (cucumber optional text or alternation, escapes, odd braces, or not a regex at all). */
-function patternUnmodelled(pattern: string, language: Language): boolean {
-  if (/\\/.test(pattern)) return true;
-  if (language === "typescript" && /[()/]/.test(pattern)) return true;
-  const open = (pattern.match(/\{/g) ?? []).length;
-  const close = (pattern.match(/\}/g) ?? []).length;
-  if (open !== close) return true;
-  try {
-    patternRegex(pattern);
-  } catch {
-    return true;
-  }
-  return false;
-}
 
 /**
  * M51za: the NEW feature steps (those the writer is told are "[new]") that none of the written step files defines, and the

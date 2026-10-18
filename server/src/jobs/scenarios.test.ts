@@ -14,6 +14,7 @@ import {
   checkProposal,
   NO_NEW_SCENARIO_REASON,
   NEW_STEP_BRACE_REASON,
+  NEW_STEP_MATCHES_LIBRARY,
   renderFeature,
   renderPlainText,
   type Proposal,
@@ -550,5 +551,58 @@ describe("scenario labels (M51n)", () => {
     expect(text).toContain("Scenario: Greet Ann (new)\n");
     expect(text).toContain("Scenario: Greet Bob (keeps working)\n");
     expect(renderFeature(p.value)).toContain("Scenario: Greet Bob\n");
+  });
+});
+
+describe("checkProposal new step matching a library step (M51zj)", () => {
+  const prop = (given: unknown[], when: unknown[], then: unknown[]) => ({
+    feature: "Greeting",
+    scenarios: [{ name: "Greets", label: "new", given, when, then }],
+  });
+  const tsLib = ["the name {string}", "I greet them", "the greeting is {string}"];
+  const pyKeyed = [
+    { keyword: "given" as const, pattern: 'the name "{name}"' },
+    { keyword: "when" as const, pattern: "I greet them" },
+    { keyword: "then" as const, pattern: 'the greeting is "{expected}"' },
+  ];
+  const pyLib = pyKeyed.map((e) => e.pattern);
+
+  it("M51zj-AC1: TypeScript: a new step the library pattern matches is sent back naming the step and the pattern", () => {
+    const r = checkProposal(
+      prop([{ phrase: "the name {string}", args: ['"Ann"'] }], [{ new_step: "I wave" }], [{ new_step: 'the greeting is "Hello, Ann!"' }]),
+      tsLib
+    );
+    expect(r.ok).toBe(false);
+    if (r.ok) return;
+    expect(r.reason).toContain('the new step "the greeting is "Hello, Ann!""');
+    expect(r.reason).toContain('"the greeting is {string}"');
+    expect(r.reason).toContain(NEW_STEP_MATCHES_LIBRARY);
+    expect(r.reason).toContain('Scenario "Greets"');
+  });
+
+  it("M51zj-AC1: Python: a Then new step matching a library Then is sent back; the same text as a When new step is not", () => {
+    const thenNew = checkProposal(prop([{ new_step: "x" }], [{ new_step: "I wave" }], [{ new_step: 'the greeting is "Hello, Ann!"' }]), pyLib, pyKeyed);
+    expect(thenNew.ok).toBe(false);
+    if (!thenNew.ok) {
+      expect(thenNew.reason).toContain('"the greeting is "{expected}""');
+      expect(thenNew.reason).toContain(NEW_STEP_MATCHES_LIBRARY);
+    }
+    const whenNew = checkProposal(prop([{ new_step: "x" }], [{ new_step: 'the greeting is "Hello, Ann!"' }], [{ new_step: "y" }]), pyLib, pyKeyed);
+    expect(whenNew.ok).toBe(true);
+  });
+
+  it("M51zj-AC2: new steps matching no library step, and library steps reused as phrase/args, pass", () => {
+    const own = checkProposal(prop([{ new_step: "a farewell" }], [{ new_step: "I wave" }], [{ new_step: 'the farewell is "Bye"' }]), tsLib);
+    expect(own.ok).toBe(true);
+    const reused = checkProposal(
+      prop([{ phrase: "the name {string}", args: ['"Ann"'] }], [{ phrase: "I greet them", args: [] }], [{ phrase: "the greeting is {string}", args: ['"Hi"'] }, { new_step: "other" }]),
+      tsLib
+    );
+    expect(reused.ok).toBe(true);
+  });
+
+  it("M51zj-AC2: a library pattern the regex does not model never sends a proposal back", () => {
+    const r = checkProposal(prop([{ new_step: "I have a cucumber" }], [{ new_step: "I wave" }], [{ new_step: "I have cucumber" }]), ["I have (a )cucumber"]);
+    expect(r.ok).toBe(true);
   });
 });
