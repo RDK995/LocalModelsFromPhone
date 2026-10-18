@@ -1373,7 +1373,7 @@ N/A (evidence tooling, server/scripts; no architecture component)
 
 ## M51zh — The branch-check script accepts tests added to an existing test file and still flags a changed or removed existing test
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1386,6 +1386,8 @@ Owns: none owned. Traces to: AC49, AC52.
 N/A (evidence tooling, server/scripts; no architecture component)
 
 ### As-Built
+
+.harness/as-built/M51zh.md — RECORDED - 2/2 files attributed; component NEW-branch-check-script; 2 edges; claim mismatches 1 (architecture field N/A but diff contains NEW-branch-check-script, no agreed C-id covers it)
 
 ### Acceptance Criteria
 
@@ -1412,6 +1414,8 @@ c14795d7bcbf5a52026d9274c7a44c83f74a5c87 on m51zh-test-additions-allowed
 `cd server && bun test scripts/m51-branch-checks.test.ts && bun run typecheck && bun test` (full suite as foreground groups of explicit test files, each under the 10-minute cap) — PASS per verifier, .harness/evidence/M51zh-T1-verifier.log; `bash server/scripts/m51-branch-checks.sh .harness/evidence/M51/run7/results.json` (read-only, run 7) — exit 0, .harness/evidence/M51zh/run7-branch-checks.log
 
 ### Review
+
+- Cycle 1: PASS — reviewer tier Mid (sonnet), reason ORDINARY_IMPLEMENTATION, diff c14795d..945a777, whole milestone. Per-criterion: AC1 PASS, AC2 PASS, AC3 PASS, AC4 PASS. Findings 0/0/0. Highest routed tier Mid (T1 sonnet; T2 Cheap haiku) -> reviewer sonnet. Reviewer re-ran focused m51-branch-checks.test.ts (23/0), typecheck exit 0, and the read-only run-7 branch check (05 TEST-ADD new tests only, OK line, pytest/behave exit 0, project trees identical, repo clean after); did not re-run the full suite (diff touches only the script and its test), relied on the verifier's 113 files in 8 foreground groups 1272/0.
 
 ### Review Cycles
 

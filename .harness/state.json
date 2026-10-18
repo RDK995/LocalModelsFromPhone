@@ -26678,18 +26678,22 @@
       "architecture": "N/A (evidence tooling, server/scripts; no architecture component)",
       "requirements": [],
       "traces": "AC49, AC52",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "c14795d7bcbf5a52026d9274c7a44c83f74a5c87 on m51zh-test-additions-allowed",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M51zh.md",
+        "result": "RECORDED - 2/2 files attributed; component NEW-branch-check-script; 2 edges; claim mismatches 1 (architecture field N/A but diff contains NEW-branch-check-script, no agreed C-id covers it)"
+      },
       "criteria": [
         {
           "id": "M51zh-AC1",
           "text": "In the script's tests on fixture repositories, a task commit that only appends new test functions to a test file that existed at the job's base commit (Python `def test_...` and TypeScript `test(...)`) is reported as an allowed test addition and not as FROZEN-CHANGE, and a task commit that adds a new test file is not reported as FROZEN-CHANGE.",
           "status": "PASS",
           "evidence": [
-            "4 named AC1 tests in server/scripts/m51-branch-checks.test.ts (python append, python append + import, TS append, new py/ts test files status A) pass: TEST-ADD line, no FROZEN-CHANGE, OK line (focused 23/0; .harness/evidence/M51zh-T1-verifier.log)"
+            "4 named AC1 tests in server/scripts/m51-branch-checks.test.ts (python append, python append + import, TS append, new py/ts test files status A) pass: TEST-ADD line, no FROZEN-CHANGE, OK line (focused 23/0; .harness/evidence/M51zh-T1-verifier.log)",
+            "cycle 1 review PASS (reviewer sonnet; re-ran focused 23/0, typecheck clean, run-7 branch check re-run)"
           ]
         },
         {
@@ -26697,7 +26701,8 @@
           "text": "In the same tests, a commit that changes a line of an existing test, removes an existing test, or adds a line inside an existing test's body is reported as FROZEN-CHANGE protected-test; a change to a frozen `.feature` or step-definition file, or to a test the job created and made protected, is still FROZEN-CHANGE.",
           "status": "PASS",
           "evidence": [
-            "named AC2 tests pass: changed line, removed test, line inserted in python body, line inserted in TS callback, skip decorator above existing test, import-only addition, job-protected test (protected_tests) gaining a test after its add, modified frozen .feature -> FROZEN-CHANGE (plus existing 'a modified frozen file is FROZEN-CHANGE')"
+            "named AC2 tests pass: changed line, removed test, line inserted in python body, line inserted in TS callback, skip decorator above existing test, import-only addition, job-protected test (protected_tests) gaining a test after its add, modified frozen .feature -> FROZEN-CHANGE (plus existing 'a modified frozen file is FROZEN-CHANGE')",
+            "cycle 1 review PASS (reviewer sonnet; re-ran focused 23/0, typecheck clean, run-7 branch check re-run)"
           ]
         },
         {
@@ -26705,7 +26710,8 @@
           "text": "Run read-only on run 7's saved job records and fixture projects (no server call, no model call, no change to the fixture projects), the script reports job 05's commit 6b3fd18 change to tests/test_greet.py as an allowed test addition, prints the OK no-frozen/protected-change line for 05, and re-runs 05's checks with every exit status 0; the output is saved under `.harness/evidence/M51zh/`.",
           "status": "PASS",
           "evidence": [
-            ".harness/evidence/M51zh/run7-branch-checks.log (exit 0): `TEST-ADD 05-py-greet-shout 6b3fd18 tests/test_greet.py (protected-test, status M, new tests only)`, no FROZEN-CHANGE 05 line, `OK no frozen/protected change 05-py-greet-shout`, `CHECK ... final_unit exit 0: uv run pytest`, `CHECK ... final_scenarios exit 0: uv run behave`, no CHECK-FAIL, `PROJECT TREES IDENTICAL before and after`; verifier re-run .harness/evidence/M51zh/run7-branch-checks.verifier.log identical except temp path/timing; ken-code m51-py and m51-ts status empty"
+            ".harness/evidence/M51zh/run7-branch-checks.log (exit 0): `TEST-ADD 05-py-greet-shout 6b3fd18 tests/test_greet.py (protected-test, status M, new tests only)`, no FROZEN-CHANGE 05 line, `OK no frozen/protected change 05-py-greet-shout`, `CHECK ... final_unit exit 0: uv run pytest`, `CHECK ... final_scenarios exit 0: uv run behave`, no CHECK-FAIL, `PROJECT TREES IDENTICAL before and after`; verifier re-run .harness/evidence/M51zh/run7-branch-checks.verifier.log identical except temp path/timing; ken-code m51-py and m51-ts status empty",
+            "cycle 1 review PASS (reviewer sonnet; re-ran focused 23/0, typecheck clean, run-7 branch check re-run)"
           ]
         },
         {
@@ -26713,7 +26719,8 @@
           "text": "`cd server && bun test && bun run typecheck` pass with no test removed or weakened.",
           "status": "PASS",
           "evidence": [
-            "typecheck exit 0; full suite 113 files in 8 foreground groups, all exit 0, 1272 pass/0 fail (verifier); test-file diff deletes only 2 helper-signature lines (fixture() gained optional baseFiles), no test removed or weakened"
+            "typecheck exit 0; full suite 113 files in 8 foreground groups, all exit 0, 1272 pass/0 fail (verifier); test-file diff deletes only 2 helper-signature lines (fixture() gained optional baseFiles), no test removed or weakened",
+            "cycle 1 review PASS (reviewer sonnet; re-ran focused 23/0, typecheck clean, run-7 branch check re-run)"
           ]
         }
       ],
@@ -26765,7 +26772,31 @@
           "status": "ACCEPTED"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "ORDINARY_IMPLEMENTATION",
+          "diff_range": "c14795d7bcbf5a52026d9274c7a44c83f74a5c87..945a777",
+          "scope": "whole milestone (cycle 1); every criterion graded",
+          "artifact": null,
+          "review_log": [],
+          "per_criterion": {
+            "M51zh-AC1": "PASS",
+            "M51zh-AC2": "PASS",
+            "M51zh-AC3": "PASS",
+            "M51zh-AC4": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 0
+          },
+          "note": "Highest routed tier Mid (T1 sonnet; T2 Cheap haiku) -> reviewer sonnet. Reviewer re-ran focused m51-branch-checks.test.ts (23/0), typecheck exit 0, and the read-only run-7 branch check (05 TEST-ADD new tests only, OK line, pytest/behave exit 0, project trees identical, repo clean after); did not re-run the full suite (diff touches only the script and its test), relied on the verifier's 113 files in 8 foreground groups 1272/0."
+        }
+      ],
       "findings": [],
       "validation": [
         {
