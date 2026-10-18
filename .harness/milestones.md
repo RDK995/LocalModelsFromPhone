@@ -1323,7 +1323,7 @@ e4c038a4f3b8b4a08fcdb2d8cd88bd52e1e7ac0d on m51zc-uv-run-bare-python-tool
 
 ## M51zd — The scenario proposal request says a new step carries every value it needs in its own words, and a library step that ignores the new detail is replaced by a new one
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1345,7 +1345,11 @@ C16 (jobs and projects, D-M36-1)
 
 ### Baseline
 
+622bcb82791bc21228f6f81399cf7e6eebb5f5f2 on m51zd-proposal-step-values
+
 ### Evidence
+
+- T1 (Cheap, haiku, BOUNDED_LOW_RISK; packet .harness/tasks/M51zd-T1.md): attempt 1 IN FLIGHT at handoff - worker dispatched and running its full `bun test`; no report collected, nothing verified or committed. Continuation: check `git status`/`git diff 622bcb8` for its changes and .harness/evidence/M51zd-T1-worker.log; send its changes to the verifier, or start a fresh attempt 1 from the packet if the tree is incomplete.
 
 ### Validation
 

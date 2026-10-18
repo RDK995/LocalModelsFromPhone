@@ -26153,10 +26153,10 @@
       "architecture": "C16 (jobs and projects, D-M36-1)",
       "requirements": [],
       "traces": "AC46, AC49, AC52",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "622bcb82791bc21228f6f81399cf7e6eebb5f5f2 on m51zd-proposal-step-values",
       "as_built": null,
       "criteria": [
         {
@@ -26178,7 +26178,27 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M51zd-T1",
+          "title": "proposal request: new When/Then carries its own values; library When ignoring the new detail is replaced by a new When",
+          "packet": ".harness/tasks/M51zd-T1.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "two prompt sentences as exported constants in the proposal request system text, with API tests whose assertions the packet states"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "result": "IN_FLIGHT at handoff: worker dispatched, running its full bun test; no report collected, not verified, not committed"
+            }
+          ],
+          "status": "IN_FLIGHT"
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
@@ -26187,7 +26207,8 @@
       "ordering_decision": "Ordering: inserted before M51 by the owner decision 2026-10-18 Q1 \"Fix our bugs first (Recommended)\" on the run-7 diagnosis (.harness/evidence/M51/run7-diagnosis/diagnosis.md) and owner decision 2026-10-18 Q2 \"Adding is fine (Recommended)\" on the run-7 diagnosis (.harness/evidence/M51/run7-diagnosis/diagnosis.md): M51zd a-A2 (proposal request: a new When/Then carries every value it needs in its own words; a library When that ignores the new detail is replaced by a new When) -> M51ze b-04-A (plan check: a task's unit test file must already exist or be one of that task's files; one planning-prompt sentence) -> M51zf b-06-A server part (trimmed failure output keeps the failing scenario and step lines) -> M51zg c-C (branch-check script re-runs each ready job's checks from its branch in a scratch clone) -> M51zh Q2 (branch-check script accepts tests added to an existing test file, still flags changed or removed existing tests) -> M51 resumes for run 8 only with a fresh owner OK for one restart and one run. Split five ways on MULTIPLE_OUTCOMES: five independently demonstrable outcomes on separate seams (proposal prompt in jobs.ts/scenarios.ts; validatePlan in taskPlan.ts + planner prompt; trimOutput.ts; m51-branch-checks.sh re-runs; m51-branch-checks.sh test-change classification), as M51za-M51zc were. Ordered as a job meets them, then the evidence script; re-runs before the Q2 rule so the Q2 milestone's offline run-7 check grades job 05 with both. Code and offline tests only: nothing on the Mac changes, no model call. Owns no requirement: these make FR66, FR67, FR68, FR69 and M51-AC3/AC4 work as agreed; no requirement is amended.",
       "plan": null,
       "planning_notes": [
-        "Planning note: Planned 2026-10-18 (owner decision 2026-10-18 Q1 \"Fix our bugs first (Recommended)\" on the run-7 diagnosis (.harness/evidence/M51/run7-diagnosis/diagnosis.md)). Size/shape: 3 criteria (run it); shape OK (AC1-AC2 through the server API with the scripted fake Ollama); complexity signals for this part: none named; part 1 of a five-way plan split on MULTIPLE_OUTCOMES."
+        "Planning note: Planned 2026-10-18 (owner decision 2026-10-18 Q1 \"Fix our bugs first (Recommended)\" on the run-7 diagnosis (.harness/evidence/M51/run7-diagnosis/diagnosis.md)). Size/shape: 3 criteria (run it); shape OK (AC1-AC2 through the server API with the scripted fake Ollama); complexity signals for this part: none named; part 1 of a five-way plan split on MULTIPLE_OUTCOMES.",
+        "Implementation phase 1 (2026-10-18): size/shape re-checked - 3 criteria, AC1-AC2 through the server API, no complexity signals; not split. State-file archiving: 1984 lines but every settled milestone except M51zc (most recent settled) is already archived; the bulk is M51 (IN_PROGRESS) and TODO milestones, so nothing further can be archived."
       ]
     },
     "M51ze": {
