@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M51zd",
+  "current_milestone": "M51ze",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -26271,10 +26271,10 @@
       "architecture": "C16 (jobs and projects, D-M36-1)",
       "requirements": [],
       "traces": "AC47, AC49, AC52",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "06c7315cf0190c08272ede11ddd378e25e554771 on m51ze-plan-test-file-exists",
       "as_built": null,
       "criteria": [
         {

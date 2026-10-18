@@ -1336,7 +1336,7 @@ C16 (jobs and projects, D-M36-1)
 
 ## M51ze — A plan whose task runs a unit test file that does not exist yet and is not one of that task's files is sent back with the reason
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1358,6 +1358,8 @@ C16 (jobs and projects, D-M36-1)
 - [ ] **M51ze-AC4**: `cd server && bun test && bun run typecheck` pass with no test removed or weakened.
 
 ### Baseline
+
+06c7315cf0190c08272ede11ddd378e25e554771 on m51ze-plan-test-file-exists
 
 ### Evidence
 
