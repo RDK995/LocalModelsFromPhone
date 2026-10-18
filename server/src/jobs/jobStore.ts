@@ -103,6 +103,23 @@ export interface PackageRequest {
   install: { command: string; exit_status: number; output: string; timed_out: boolean } | null;
 }
 
+/** FR84: a request to replace a library step's definition while writing step definitions, and the owner's answer; the pending one is last with decision null. */
+export interface LibraryStepRequest {
+  n: number;
+  at: string;
+  /** The FR67 step-definition attempt during which the model asked. */
+  attempt: number;
+  step: string;
+  pattern: string;
+  /** The library file that defines the step. */
+  where: string;
+  reason: string;
+  old_code: string;
+  new_code: string;
+  /** "refused_by_code": the job had already sent 2 requests to the owner; "unanswered": the server restarted while waiting (FR75). */
+  decision: { kind: "allow" | "refuse" | "refused_by_code" | "unanswered"; at: string; reason?: string } | null;
+}
+
 /** FR71: the multiple-choice question asked when a task keeps failing; the owner answers with an option index. */
 export interface TaskQuestion {
   at: string;
@@ -140,7 +157,7 @@ export interface Job {
   project: string;
   request: string;
   state: JobState;
-  waiting_for: "answers" | "approval" | "package" | "task_question" | null;
+  waiting_for: "answers" | "approval" | "package" | "library_step" | "task_question" | null;
   created_at: string;
   updated_at: string;
   questions: Question[];
@@ -176,6 +193,8 @@ export interface Job {
   decisions: Array<{ kind: "approve" | "send_back" | "throw_away" | "resume" | "stop"; at: string; note?: string }>;
   /** Dependencies the worker asked for (FR70), oldest first. */
   package_requests: PackageRequest[];
+  /** FR84: requests to replace a library step's definition, oldest first. */
+  library_step_requests: LibraryStepRequest[];
   /** FR71: the latest question about a failing task; null when none was asked. */
   task_question: TaskQuestion | null;
   /** FR71: tasks split into smaller tasks, oldest first. */
@@ -217,6 +236,7 @@ export class JobStore {
       job.sign_off ??= null;
       job.decisions ??= [];
       job.package_requests ??= [];
+      job.library_step_requests ??= [];
       job.task_question ??= null;
       job.task_splits ??= [];
       job.stuck ??= null;

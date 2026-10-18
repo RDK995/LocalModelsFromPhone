@@ -238,6 +238,21 @@ export interface JobPackageRequest {
   install: { command: string; exit_status: number; output: string; timed_out: boolean } | null;
 }
 
+/** FR84: a request to replace a library step's definition, as it appears in JobView.library_step_requests (oldest first; the pending one is last with decision null). */
+export interface JobLibraryStepRequest {
+  n: number;
+  at: string;
+  /** The step-definition attempt during which the model asked. */
+  attempt: number;
+  step: string;
+  pattern: string;
+  where: string;
+  reason: string;
+  old_code: string;
+  new_code: string;
+  decision: { kind: "allow" | "refuse" | "refused_by_code" | "unanswered"; at: string; reason?: string } | null;
+}
+
 /** FR71: why a job became stuck, as JobView.stuck. */
 export interface JobStuckView {
   reason: string;
@@ -276,7 +291,7 @@ export interface JobView {
   project: string;
   request: string;
   state: JobState;
-  waiting_for: "answers" | "approval" | "package" | "task_question" | null;
+  waiting_for: "answers" | "approval" | "package" | "library_step" | "task_question" | null;
   created_at: string;
   updated_at: string;
   questions: JobQuestion[];
@@ -289,6 +304,7 @@ export interface JobView {
   checks: JobCheckView[];
   /** FR70: dependencies the worker asked for, oldest first. */
   package_requests?: JobPackageRequest[];
+  library_step_requests?: JobLibraryStepRequest[];
   /** FR71: the latest question about a failing task; null when none. */
   task_question?: JobTaskQuestion | null;
   /** FR71: set when the job became stuck through the failing-task ladder. */

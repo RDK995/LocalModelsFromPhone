@@ -11,7 +11,7 @@ import type { OllamaChatRequest, OllamaChatResponse } from "../ollama/client";
 import { JOB_MODEL, JOB_NUM_CTX, JOB_NUM_PREDICT, MAX_JOB_MS, MAX_TASK_ATTEMPTS, MAX_TASK_TURNS, MAX_TASK_WALL_MS, logJobCall, replyRecord, REVIEW_REPLY_CLIP_CHARS, type JobCallLog, type ReplySink } from "./jobModel";
 import { QUESTIONS_SCHEMA, validateQuestions, type Question } from "./jobQuestions";
 import { OllamaVersionGate, type StartVerdict } from "./jsonValidity";
-import { DEFAULT_WORKTREES_DIR, JobStore, type Job, type JobAnswer, type JobProposal, type PackageRequest, type TaskQuestion } from "./jobStore";
+import { DEFAULT_WORKTREES_DIR, JobStore, type Job, type JobAnswer, type JobProposal, type LibraryStepRequest, type PackageRequest, type TaskQuestion } from "./jobStore";
 import { INSTALL_TIMEOUT_MS, MANIFEST_FILES, installCommand, runInstall, validatePackageRequest, type InstallRunner, type PackageRequestInput } from "./packageInstall";
 import { DEFAULT_QUEUE_MODE, JobScheduler, type QueueMode } from "./jobQueue";
 import { TYPESCRIPT_COMMANDS, PYTHON_COMMANDS, TYPESCRIPT_FILE_COMMANDS, PYTHON_FILE_COMMANDS } from "./createProject";
@@ -19,6 +19,7 @@ import type { ProjectCommands } from "./projects";
 import { runRedGate } from "./redGate";
 import { collectImportedFiles, readPreJobStepFiles } from "./stepReview";
 import { tidyAndCheckStepFiles } from "./stepFileChecks";
+import { isLibraryStepRequest, validateLibraryStepRequest, type LibraryStepRequestInput } from "./libraryStepReplacement";
 import { formatFailures, hashChecks, readStepLibraryDefinitions, readStepLibraryFiles, removeStepFilesExcept, stepDefinitionsRequest, stepFilesOnDisk, unmatchedNewSteps, validateStepFiles, type StepFile } from "./stepDefinitions";
 import { runFailFirst } from "./taskFailFirst";
 import { commitPaths, restoreAfterRejection, runGuard, sha256Of, violationText } from "./taskGuards";
@@ -54,6 +55,10 @@ function reviewCutOff(sink: ReplySink): string | undefined {
 }
 /** 4 attempts in total, shared by lint/typecheck (FR79), the step-definition review (FR78, later) and the red gate (FR67 as amended 2026-10-13). */
 export const MAX_STEP_DEFINITION_ATTEMPTS = 4;
+/** FR84: replacement requests that may reach the owner in one job, and request replies the model may send within one step-definition attempt. */
+export const MAX_LIBRARY_STEP_REQUESTS_PER_JOB = 2;
+export const MAX_LIBRARY_STEP_REPLIES_PER_ATTEMPT = 3;
+const LIBRARY_STEP_CAP_MESSAGE = `At most ${MAX_LIBRARY_STEP_REQUESTS_PER_JOB} library-step replacement requests are allowed in a job, and this job has used them. Keep the library definition and reply with your step files without replacing it.`;
 
 /** One planning attempt plus one re-plan (FR68). */
 export const MAX_PLAN_ATTEMPTS = 2;
@@ -262,6 +267,8 @@ export class JobService {
    * one the loop holds and saves), never a freshly loaded copy, then resolves the loop's wait.
    */
   private readonly packageWaiters = new Map<string, { job: Job; resolve: () => void }>();
+  /** FR84: step-definition writing paused on a library-step replacement request, by job id; answered the same way as `packageWaiters`. */
+  private readonly libraryStepWaiters = new Map<string, { job: Job; resolve: () => void }>();
   /** FR71: task loops paused on a task question, by job id; answered the same way as `packageWaiters`. */
   private readonly questionWaiters = new Map<string, { job: Job; resolve: (option: string) => void }>();
   /** FR73: one abort controller per run of a job (made in `startJob`); Stop aborts it. */
@@ -330,8 +337,9 @@ export class JobService {
   private recover(): void {
     for (const job of this.store.list()) {
       const waitingForPackage = job.state === "waiting_for_you" && job.waiting_for === "package";
+      const waitingForLibraryStep = job.state === "waiting_for_you" && job.waiting_for === "library_step";
       const waitingForQuestion = job.state === "waiting_for_you" && job.waiting_for === "task_question";
-      if (job.state !== "running" && !waitingForPackage && !waitingForQuestion) continue;
+      if (job.state !== "running" && !waitingForPackage && !waitingForLibraryStep && !waitingForQuestion) continue;
       const at = now();
       job.state = "interrupted";
       job.waiting_for = null;
@@ -340,12 +348,18 @@ export class JobService {
         const pending = job.package_requests[job.package_requests.length - 1];
         if (pending && !pending.decision) pending.decision = { kind: "unanswered", at };
       }
+      if (waitingForLibraryStep) {
+        const pending = job.library_step_requests[job.library_step_requests.length - 1];
+        if (pending && !pending.decision) pending.decision = { kind: "unanswered", at };
+      }
       if (waitingForQuestion && job.task_question && !job.task_question.decision) job.task_question.decision = { kind: "unanswered", at };
       job.events.push({
         at,
         kind: "interrupted",
         detail: waitingForPackage
           ? "The server restarted while this job was waiting for a package answer."
+          : waitingForLibraryStep
+            ? "The server restarted while this job was waiting for an answer to a library-step replacement request."
           : waitingForQuestion
             ? "The server restarted while this job was waiting for an answer to a task question."
             : "The server restarted while this job was running.",
@@ -399,6 +413,7 @@ export class JobService {
       sign_off: null,
       decisions: [],
       package_requests: [],
+      library_step_requests: [],
       task_question: null,
       task_splits: [],
       stuck: null,
@@ -740,6 +755,38 @@ export class JobService {
     return this.store.load(id);
   }
 
+  /** FR84: the owner allows the pending library-step replacement request; the paused step-definition writing carries on. @throws {JobError} wrong_state (409); null when there is no such job */
+  allowLibraryStep(id: string, confirm?: unknown): Job | null {
+    return this.answerLibraryStep(id, "allow", confirm);
+  }
+
+  /** FR84: the owner refuses the pending library-step replacement request; the model is told and carries on. @throws {JobError} wrong_state (409); null when there is no such job */
+  refuseLibraryStep(id: string, confirm?: unknown): Job | null {
+    return this.answerLibraryStep(id, "refuse", confirm);
+  }
+
+  private answerLibraryStep(id: string, kind: "allow" | "refuse", confirm?: unknown): Job | null {
+    const stored = this.store.load(id);
+    if (!stored) return null;
+    const waiter = this.libraryStepWaiters.get(id);
+    const job = waiter?.job;
+    const pending = job ? job.library_step_requests[job.library_step_requests.length - 1] : undefined;
+    if (stored.state !== "waiting_for_you" || stored.waiting_for !== "library_step" || !waiter || !job || !pending || pending.decision) {
+      throw new JobError("wrong_state", `The job is ${stored.state}; it is not waiting for a library-step replacement answer.`);
+    }
+    this.confirmPastReply(confirm);
+    const at = now();
+    pending.decision = { kind, at };
+    job.state = "running";
+    job.waiting_for = null;
+    job.updated_at = at;
+    job.events.push({ at, kind: kind === "allow" ? "library_step_allowed" : "library_step_refused", detail: pending.step });
+    this.save(job);
+    this.libraryStepWaiters.delete(id);
+    waiter.resolve();
+    return this.store.load(id);
+  }
+
   /**
    * FR71: the owner answers the question about a task that keeps failing with an option index; the job runs
    * again and the task's next attempt carries the chosen option.
@@ -1062,32 +1109,80 @@ export class JobService {
       if (!job) return;
       if (attempt > 1) removeStepFilesExcept(worktree, preJob);
       await this.ensureJobModel(id);
-      const startedAt = Date.now();
+      let startedAt = Date.now();
       let outcome: "ok" | "invalid" | "error" = "error";
       let detail: string | undefined;
       let files: StepFile[] | null = null;
       let removedRedefinitions: Array<{ pattern: string; where: string }> = [];
       let removedUnusedImports: Array<{ path: string; name: string }> = [];
       let replyText: string | null = null;
-      const sink: ReplySink = { content: "", thinkingChars: 0 };
+      let sink: ReplySink = { content: "", thinkingChars: 0 };
       try {
-        const content = await this.chatLogged(stepDefinitionsRequest(job, language, worktree, featurePath, previous, { model: this.jobModelName, numCtx: this.jobNumCtx }, preJob, previousReply), "step_definitions", attempt, this.signalFor(id), sink);
-        replyText = content;
-        let parsed: unknown;
-        try {
-          parsed = JSON.parse(content);
-        } catch {
-          parsed = undefined;
-        }
-        const checked = validateStepFiles(parsed, language, preJob, stepLibrary, stepLibraryKeyed);
-        if ("files" in checked) {
-          files = checked.files;
-          removedRedefinitions = checked.removed ?? [];
-          removedUnusedImports = checked.unusedImports ?? [];
-          outcome = "ok";
-        } else {
-          outcome = "invalid";
-          detail = checked.error;
+        // FR84: the model may instead ask to replace a library step; the owner's answer is told to it within this same attempt.
+        let askPrevious = previous;
+        let askPreviousReply = previousReply;
+        let requestReplies = 0;
+        for (;;) {
+          const content = await this.chatLogged(stepDefinitionsRequest(job, language, worktree, featurePath, askPrevious, { model: this.jobModelName, numCtx: this.jobNumCtx }, preJob, askPreviousReply), "step_definitions", attempt, this.signalFor(id), sink);
+          replyText = content;
+          let parsed: unknown;
+          try {
+            parsed = JSON.parse(content);
+          } catch {
+            parsed = undefined;
+          }
+          if (isLibraryStepRequest(parsed)) {
+            if (++requestReplies > MAX_LIBRARY_STEP_REPLIES_PER_ATTEMPT) {
+              outcome = "invalid";
+              detail = LIBRARY_STEP_CAP_MESSAGE;
+              break;
+            }
+            const asked = validateLibraryStepRequest(parsed, { language, worktree, preJob, steps: job.approved_scenarios?.plain_text.steps ?? [] });
+            if (!asked.ok) {
+              outcome = "invalid";
+              detail = asked.error;
+              break;
+            }
+            // The request reply is one more model call of this attempt.
+            const askedAt = now();
+            job.model_calls.push({ at: askedAt, step: "step_definitions", model: this.jobModelName, duration_ms: Date.now() - startedAt, outcome: "ok", ...replyRecord(sink.content, sink.thinkingChars) });
+            job.updated_at = askedAt;
+            const sent = job.library_step_requests.filter((r) => r.decision?.kind !== "refused_by_code").length;
+            if (sent < MAX_LIBRARY_STEP_REQUESTS_PER_JOB) {
+              const answered = await this.waitForLibraryStepAnswer(job, attempt, asked.request);
+              askPrevious =
+                answered.decision?.kind === "allow"
+                  ? `The owner allowed replacing the library step "${asked.request.step}". Reply with your step files.`
+                  : `The owner refused replacing the library step "${asked.request.step}". Keep the library definition and reply with your step files without replacing it.`;
+            } else {
+              const entry: LibraryStepRequest = {
+                n: job.library_step_requests.length + 1,
+                at: askedAt,
+                attempt,
+                ...asked.request,
+                decision: { kind: "refused_by_code", at: askedAt, reason: LIBRARY_STEP_CAP_MESSAGE },
+              };
+              job.library_step_requests.push(entry);
+              job.events.push({ at: askedAt, kind: "library_step_refused_by_code", detail: `${asked.request.step}: ${LIBRARY_STEP_CAP_MESSAGE}` });
+              this.save(job);
+              askPrevious = LIBRARY_STEP_CAP_MESSAGE;
+            }
+            askPreviousReply = content;
+            startedAt = Date.now();
+            sink = { content: "", thinkingChars: 0 };
+            continue;
+          }
+          const checked = validateStepFiles(parsed, language, preJob, stepLibrary, stepLibraryKeyed);
+          if ("files" in checked) {
+            files = checked.files;
+            removedRedefinitions = checked.removed ?? [];
+            removedUnusedImports = checked.unusedImports ?? [];
+            outcome = "ok";
+          } else {
+            outcome = "invalid";
+            detail = checked.error;
+          }
+          break;
         }
       } catch (error) {
         detail = error instanceof Error ? error.message : String(error);
@@ -1859,6 +1954,23 @@ export class JobService {
     job.events.push({ at, kind: "package_requested", detail: `${entry.registry} ${entry.package}@${entry.version}: ${entry.reason}` });
     this.save(job);
     return new Promise((resolve) => this.packageWaiters.set(job.id, { job, resolve: () => resolve(entry) }));
+  }
+
+  /**
+   * FR84: a valid library-step replacement request pauses step-definition writing. The request is recorded, the job waits for
+   * you, and this resolves once the owner answered through `allowLibraryStep`/`refuseLibraryStep`, which mutate this same Job
+   * object and move it back to "running".
+   */
+  private waitForLibraryStepAnswer(job: Job, attempt: number, request: LibraryStepRequestInput): Promise<LibraryStepRequest> {
+    const at = now();
+    const entry: LibraryStepRequest = { n: job.library_step_requests.length + 1, at, attempt, ...request, decision: null };
+    job.library_step_requests.push(entry);
+    job.state = "waiting_for_you";
+    job.waiting_for = "library_step";
+    job.updated_at = at;
+    job.events.push({ at, kind: "library_step_requested", detail: `${entry.step}: ${entry.reason}` });
+    this.save(job);
+    return new Promise((resolve) => this.libraryStepWaiters.set(job.id, { job, resolve: () => resolve(entry) }));
   }
 
   /**

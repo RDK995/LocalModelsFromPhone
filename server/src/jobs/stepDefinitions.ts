@@ -39,8 +39,14 @@ export const STEP_DEFINITIONS_SCHEMA: Record<string, unknown> = {
         additionalProperties: false,
       },
     },
+    // FR84: instead of files, a request to replace the definition of a library step the scenarios use.
+    replace_library_step: {
+      type: "object",
+      properties: { step: { type: "string" }, reason: { type: "string" }, code: { type: "string" } },
+      required: ["step", "reason", "code"],
+      additionalProperties: false,
+    },
   },
-  required: ["files"],
   additionalProperties: false,
 };
 
@@ -521,7 +527,10 @@ export function stepDefinitionsRequest(
           "under features/steps/ (never change existing files, never write outside features/steps/). Every Then step must " +
           "assert something about the result. The new behaviour is not implemented yet, so every new scenario must fail on an " +
           "assertion for now; a scenario tagged @keeps_working describes behaviour that already exists and must pass now. Import the decorators/functions from the same module with the same names and case as the pattern file, leaving out any your file does not use. " +
-          'Reply with JSON only: {"files":[{"path":"...","content":"..."}]}.',
+          'Reply with JSON only: {"files":[{"path":"...","content":"..."}]}. ' +
+          "If a library step the scenarios use cannot work with your new code (for example a library Then reads state a new When cannot set), you may instead reply with " +
+          '{"replace_library_step":{"step":"<the step sentence as written in the scenarios>","reason":"<plain words>","code":"<the complete new definition code for that step>"}} to ask the owner to replace it; ' +
+          "at most 2 such requests per job; otherwise do not redefine library steps.",
       },
       { role: "user", content: parts.join("\n\n") },
       ...(retry && previousReply !== null ? [{ role: "assistant" as const, content: previousReply }, { role: "user" as const, content: retry }] : []),

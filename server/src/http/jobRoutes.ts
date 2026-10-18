@@ -234,6 +234,23 @@ export function buildJobRoutes(
       }),
     },
     {
+      // FR84: answer a worker's request to replace a library step's definition. 409 wrong_state unless the job is waiting for one.
+      method: "POST",
+      path: "/v1/jobs/{id}/library-step/allow",
+      handler: needsJobModel(async (req, params) => {
+        const confirm = await readConfirm(req);
+        return decide(() => service.allowLibraryStep(params.id, confirm));
+      }),
+    },
+    {
+      method: "POST",
+      path: "/v1/jobs/{id}/library-step/refuse",
+      handler: needsJobModel(async (req, params) => {
+        const confirm = await readConfirm(req);
+        return decide(() => service.refuseLibraryStep(params.id, confirm));
+      }),
+    },
+    {
       // FR71: answer the multiple-choice question about a task that keeps failing: {"choice": <option index>}.
       // 409 wrong_state unless the job is waiting for a task question; 400 invalid_request for a bad choice.
       method: "POST",

@@ -1,0 +1,46 @@
+commit: 4c74bafa512b5ce75ca063d6a1cb03e6e82a5ed4
+date: Sun 18 Oct 2026 21:26:24 BST
+== status
+ M server/src/http/jobRoutes.ts
+ M server/src/jobs/jobStore.ts
+ M server/src/jobs/jobs.ts
+ M server/src/jobs/stepDefinitions.ts
+ M shared/api.ts
+?? .harness/evidence/M51zk-T1-verifier.log
+?? .harness/evidence/M51zk-T1-worker.log
+?? .harness/tasks/M51zk-T1.md
+?? server/src/http/jobsLibraryStepRequest.test.ts
+?? server/src/jobs/libraryStepReplacement.test.ts
+?? server/src/jobs/libraryStepReplacement.ts
+== diff names vs HEAD
+server/src/http/jobRoutes.ts
+server/src/jobs/jobStore.ts
+server/src/jobs/jobs.ts
+server/src/jobs/stepDefinitions.ts
+shared/api.ts
+== numstat tracked
+17	0	server/src/http/jobRoutes.ts
+21	1	server/src/jobs/jobStore.ts
+133	21	server/src/jobs/jobs.ts
+11	2	server/src/jobs/stepDefinitions.ts
+17	1	shared/api.ts
+
+== CMD1: cd server && bun test src/http/jobsLibraryStepRequest.test.ts src/jobs/stepDefinitions.test.ts src/http/jobsPackages.test.ts src/http/jobsStepDefinitionReview.test.ts src/http/jobsStepDefinitionReviewPython.test.ts src/http/jobsRedGate.test.ts src/http/jobsStepFileChecks.test.ts src/jobs/stepLibrary.test.ts src/jobs/libraryStepReplacement.test.ts
+EXIT=0 (from run)
+ 85 pass
+ 0 fail
+Ran 85 tests across 9 files. [195.14s]
+== CMD2: cd server && bun run typecheck
+EXIT=0
+$ tsc --noEmit
+== CMD3: cd mobile && npx tsc --noEmit
+EXIT=0
+== CMD4 baseline (scratch copy of HEAD + new API test file): bun test src/http/jobsLibraryStepRequest.test.ts --timeout 20000
+(fail) M51zk library-step replacement request > M51zk-AC1: a replacement request pauses the job as waiting for you, and the job shows the step, reason, old and new code [240000.31ms]
+error: job stayed stuck/null, wanted waiting_for_you/library_step
+== baseline run tail
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+== BASELINE NOTE: no git worktree was created; the baseline was a git archive of HEAD into the session scratchpad with the new API test file copied in. Orchestrator stopped the run (pid 50503) after ~7 min; process did not exit. Observed before stop: AC1 test failed at its 240000ms limit with 'job stayed stuck/null, wanted waiting_for_you/library_step'. Remaining tests were not observed individually at baseline. Counted as RED.
+== CLEANUP: scratch baseline copy removed
