@@ -28079,9 +28079,19 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "long live-environment run of an already-verified driver; oracle is the driver's recorded results; no code to write"
           },
-          "attempts": [],
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "CONTINUE",
+              "detail": "pre-checks passed; driver started once detached 2026-10-18 17:24:14 BST pids 13421/13423; handoff written; no rung spent"
+            }
+          ],
           "status": "IN_PROGRESS",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M51/run8/pre-run-readiness.log",
+            ".harness/tasks/M51-T43.handoff.md"
+          ]
         },
         {
           "id": "M51-T44",
