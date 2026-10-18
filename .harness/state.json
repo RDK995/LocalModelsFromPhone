@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M51zj",
+  "current_milestone": "M51zk",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -27106,10 +27106,10 @@
       "architecture": "C4 (server HTTP layer), C16 (jobs and projects, D-M36-1)",
       "requirements": [],
       "traces": "FR84, AC54",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "9c22a957af4c82042b904c50b45d65401f9c03ec on m51zk-library-step-replacement-request",
       "as_built": null,
       "criteria": [
         {
