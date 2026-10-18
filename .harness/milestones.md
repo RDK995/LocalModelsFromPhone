@@ -1388,7 +1388,7 @@ c14795d7bcbf5a52026d9274c7a44c83f74a5c87 on m51zh-test-additions-allowed
 
 ## M51zi — A plan the plan check sends back is told how to fix it, and a task that only adds a test for code an earlier task wrote is sent back
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1410,6 +1410,8 @@ C16 (jobs and projects, D-M36-1)
 - [ ] **M51zi-AC4**: `cd server && bun test && bun run typecheck` pass with no test removed or weakened (full suite run as foreground groups of explicit test files, each under the 10-minute shell cap).
 
 ### Baseline
+
+97111b1a907c41de6b3c114109544ff9ecc8b1f4 on m51zi-plan-check-fix-hints
 
 ### Evidence
 

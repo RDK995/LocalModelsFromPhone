@@ -26828,10 +26828,10 @@
       "architecture": "C16 (jobs and projects, D-M36-1)",
       "requirements": [],
       "traces": "AC55, AC52",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "97111b1a907c41de6b3c114109544ff9ecc8b1f4 on m51zi-plan-check-fix-hints",
       "as_built": null,
       "criteria": [
         {
