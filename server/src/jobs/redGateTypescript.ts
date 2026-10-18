@@ -5,7 +5,7 @@ import { tmpdir } from "os";
 import { join } from "path";
 import ts from "typescript";
 import { KEEPS_WORKING_TAG } from "./scenarios";
-import { DEFAULT_GATE_TIMEOUT_MS, keepsWorkingDetail, truncateOutput, type GateFailure, type GateInput, type GateResult } from "./redGate";
+import { DEFAULT_GATE_TIMEOUT_MS, existingScenarioDetail, keepsWorkingDetail, truncateOutput, usesReplacedStep, type GateFailure, type GateInput, type GateResult } from "./redGate";
 
 /** Step texts of Then(...) definitions whose callback body holds no assertion. */
 export function lintThenAssertionsTs(source: string): string[] {
@@ -65,7 +65,7 @@ async function run(cmd: string[], cwd: string, timeoutMs: number): Promise<Run> 
 
 // Subset of the Cucumber message envelopes this adapter reads.
 interface Envelope {
-  pickle?: { id: string; name: string; tags?: { name: string }[]; steps: { id: string; text: string; type?: string }[] };
+  pickle?: { id: string; name: string; uri?: string; tags?: { name: string }[]; steps: { id: string; text: string; type?: string }[] };
   testCase?: { id: string; pickleId: string; testSteps: { id: string; pickleStepId?: string }[] };
   testCaseStarted?: { id: string; testCaseId: string };
   testStepFinished?: {
@@ -84,6 +84,8 @@ interface StepOutcome {
 }
 interface ScenarioOutcome {
   scenario: string;
+  /** The feature file the scenario came from (relative to the project folder). */
+  uri: string;
   keepsWorking: boolean;
   steps: StepOutcome[];
 }
@@ -141,7 +143,7 @@ function readMessages(file: string): ScenarioOutcome[] {
         message: r.exception?.message ?? r.message,
       });
     }
-    outcomes.push({ scenario: pickle.name, keepsWorking: (pickle.tags ?? []).some((t) => t.name === KEEPS_WORKING_TAG), steps });
+    outcomes.push({ scenario: pickle.name, uri: pickle.uri ?? "", keepsWorking: (pickle.tags ?? []).some((t) => t.name === KEEPS_WORKING_TAG), steps });
   }
   return outcomes;
 }
@@ -156,7 +158,7 @@ async function cucumber(input: GateInput, args: string[], timeoutMs: number): Pr
   const messages = join(dir, "messages.ndjson");
   try {
     const r = await run(
-      ["bun", "--bun", "cucumber-js", ...args, "--format", `message:${messages}`, ...input.featureFiles],
+      ["bun", "--bun", "cucumber-js", ...args, "--format", `message:${messages}`, ...input.featureFiles, ...existingFiles(input)],
       input.folder,
       timeoutMs
     );
@@ -164,6 +166,11 @@ async function cucumber(input: GateInput, args: string[], timeoutMs: number): Pr
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+}
+
+/** Pre-existing feature files to run as well (FR84), without any that are already the job's own. */
+function existingFiles(input: GateInput): string[] {
+  return (input.existing?.featureFiles ?? []).filter((f) => !input.featureFiles.includes(f));
 }
 
 const NOT_RUN = new Set(["UNDEFINED", "PENDING", "AMBIGUOUS"]);
@@ -208,11 +215,21 @@ export async function runRedGateTypescript(input: GateInput): Promise<GateResult
       { kind: "compile_error", detail: `The step files could not be loaded (exit ${dry.run.code}).\n${truncateOutput(dry.run.output)}` },
     ]);
   }
+  const patterns = input.existing?.patterns ?? [];
+  const existing = new Set(existingFiles(input));
+  const isExisting = (s: ScenarioOutcome): boolean => existing.has(s.uri);
+  const usesReplaced = (s: ScenarioOutcome): boolean => s.steps.some((st) => usesReplacedStep(st.step, undefined, patterns));
   const dryFailures: GateFailure[] = [];
   for (const s of dry.scenarios) {
+    if (isExisting(s) && !usesReplaced(s)) continue; // not judged
     for (const st of s.steps) {
       if (NOT_RUN.has(st.status)) {
-        dryFailures.push({ kind: "dry_run", scenario: s.scenario, step: st.step, detail: `Step "${st.step}" is ${st.status.toLowerCase()}.` });
+        const how = `is ${st.status.toLowerCase()}`;
+        dryFailures.push(
+          isExisting(s)
+            ? { kind: "existing_scenario_failed", scenario: s.scenario, file: s.uri, step: st.step, detail: existingScenarioDetail(s.scenario, s.uri, st.step, how) }
+            : { kind: "dry_run", scenario: s.scenario, step: st.step, detail: `Step "${st.step}" is ${st.status.toLowerCase()}.` }
+        );
       }
     }
   }
@@ -230,6 +247,19 @@ export async function runRedGateTypescript(input: GateInput): Promise<GateResult
   const failures: GateFailure[] = [];
   for (const s of real.scenarios) {
     const bad = s.steps.find((st) => st.status !== "PASSED");
+    if (isExisting(s)) {
+      if (bad && usesReplaced(s)) {
+        const how = bad.status === "FAILED" ? `failed: ${bad.message ?? ""}` : `ended ${bad.status.toLowerCase()}`;
+        failures.push({
+          kind: "existing_scenario_failed",
+          scenario: s.scenario,
+          file: s.uri,
+          step: bad.step,
+          detail: existingScenarioDetail(s.scenario, s.uri, bad.step, how),
+        });
+      }
+      continue;
+    }
     if (s.keepsWorking) {
       if (bad) {
         const how = bad.status === "FAILED" ? `failed: ${bad.message ?? ""}` : `ended ${bad.status.toLowerCase()}`;

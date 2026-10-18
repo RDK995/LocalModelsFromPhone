@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import { delimiter, join } from "path";
 import { KEEPS_WORKING_TAG } from "./scenarios";
-import { DEFAULT_GATE_TIMEOUT_MS, keepsWorkingDetail, truncateOutput, type GateFailure, type GateInput, type GateResult } from "./redGate";
+import { DEFAULT_GATE_TIMEOUT_MS, existingScenarioDetail, keepsWorkingDetail, truncateOutput, usesReplacedStep, type GateFailure, type GateInput, type GateResult } from "./redGate";
 
 interface Run {
   code: number;
@@ -119,7 +119,7 @@ class RedGateFormatter(Formatter):
         self.results = {}
 
     def scenario(self, scenario):
-        self.current = {"name": scenario.name.strip(), "tags": [str(tag) for tag in scenario.effective_tags], "steps": []}
+        self.current = {"name": scenario.name.strip(), "file": str(scenario.filename), "tags": [str(tag) for tag in scenario.effective_tags], "steps": []}
         self.scenarios.append(self.current)
 
     def step(self, step):
@@ -147,6 +147,8 @@ interface StepOutcome {
 }
 interface ScenarioOutcome {
   name: string;
+  /** The feature file the scenario came from (relative to the project folder). */
+  file?: string;
   /** behave tag names, without the @. */
   tags?: string[];
   steps: StepOutcome[];
@@ -167,12 +169,17 @@ async function behave(input: GateInput, dryRun: boolean, timeoutMs: number): Pro
   try {
     writeFileSync(join(dir, `${FORMATTER_MODULE}.py`), FORMATTER);
     const args = ["uv", "run", "behave", ...(dryRun ? ["--dry-run"] : [])];
-    args.push("--format", `${FORMATTER_MODULE}:RedGateFormatter`, "--outfile", results, "--format", "plain", ...input.featureFiles);
+    args.push("--format", `${FORMATTER_MODULE}:RedGateFormatter`, "--outfile", results, "--format", "plain", ...input.featureFiles, ...existingFiles(input));
     const r = await run(args, input.folder, timeoutMs, { pythonPath: dir });
     return { run: r, scenarios: readScenarios(results) };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+}
+
+/** Pre-existing feature files to run as well (FR84), without any that are already the job's own. */
+function existingFiles(input: GateInput): string[] {
+  return (input.existing?.featureFiles ?? []).filter((f) => !input.featureFiles.includes(f));
 }
 
 const lastLine = (text: string): string => text.trim().split("\n").pop()?.trim() ?? "";
@@ -227,12 +234,22 @@ export async function runRedGatePython(input: GateInput): Promise<GateResult> {
       { kind, detail: `The step files could not be loaded (exit ${dry.run.code}).\n${truncateOutput(dry.run.output)}` },
     ]);
   }
+  const patterns = input.existing?.patterns ?? [];
+  const existing = new Set(existingFiles(input));
+  const isExisting = (s: ScenarioOutcome): boolean => existing.has(s.file ?? "");
+  const usesReplaced = (s: ScenarioOutcome): boolean => s.steps.some((st) => usesReplacedStep(st.name, st.step_type, patterns));
   const dryFailures: GateFailure[] = [];
   for (const s of dry.scenarios) {
+    if (isExisting(s) && !usesReplaced(s)) continue; // not judged
     for (const st of s.steps) {
       // A dry run reports no result for an undefined step.
       if (st.status === "noresult" || st.status === "undefined" || st.status === "pending") {
-        dryFailures.push({ kind: "dry_run", scenario: s.name, step: st.name, detail: `Step "${st.name}" is undefined or pending.` });
+        const how = "is undefined or pending";
+        dryFailures.push(
+          isExisting(s)
+            ? { kind: "existing_scenario_failed", scenario: s.name, file: s.file, step: st.name, detail: existingScenarioDetail(s.name, s.file ?? "", st.name, how) }
+            : { kind: "dry_run", scenario: s.name, step: st.name, detail: `Step "${st.name}" is undefined or pending.` }
+        );
       }
     }
   }
@@ -250,6 +267,19 @@ export async function runRedGatePython(input: GateInput): Promise<GateResult> {
   const failures: GateFailure[] = [];
   for (const s of real.scenarios) {
     const bad = s.steps.find((st) => st.status !== "passed");
+    if (isExisting(s)) {
+      if (bad && usesReplaced(s)) {
+        const how = bad.status === "failed" || bad.status === "error" ? `${bad.status}: ${lastLine(bad.error)}` : `ended ${bad.status}`;
+        failures.push({
+          kind: "existing_scenario_failed",
+          scenario: s.name,
+          file: s.file,
+          step: bad.name,
+          detail: existingScenarioDetail(s.name, s.file ?? "", bad.name, how),
+        });
+      }
+      continue;
+    }
     if ((s.tags ?? []).includes(KEEPS_WORKING_TAG.slice(1))) {
       if (bad) {
         const how = bad.status === "failed" || bad.status === "error" ? `${bad.status}: ${lastLine(bad.error)}` : `ended ${bad.status}`;

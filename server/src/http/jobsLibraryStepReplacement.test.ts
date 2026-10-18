@@ -1,4 +1,5 @@
 import { describe, it, expect, afterAll } from "bun:test";
+import { createHash } from "crypto";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
@@ -81,7 +82,10 @@ const filesReply = (content: string) => JSON.stringify({ files: [{ path: "featur
 const good = filesReply(HEAD + THEN);
 const redefinesToo = filesReply(`import assert from "node:assert/strict";\nimport { Then, When } from "@cucumber/cucumber";\nWhen("I greet them", () => {\n  void 0;\n});\n${THEN}`);
 const pass = JSON.stringify({ verdict: "pass", reasons: [] });
-const NEW_CODE = 'When("I greet them", () => {\n  greeting = greet(name).toUpperCase();\n});';
+// Keeps the project's existing "I greet them" scenario (features/greet.feature) passing, as FR84 requires at the red gate.
+const NEW_CODE = 'When("I greet them", () => {\n  greeting = greet(name).trim();\n});';
+// Breaks that existing scenario: it expects "Hello, Ada!".
+const BREAKING_CODE = 'When("I greet them", () => {\n  greeting = greet(name).toUpperCase();\n});';
 const replaceWith = (code: string) =>
   JSON.stringify({ replace_library_step: { step: "When I greet them", reason: "the shouting Then cannot read what this When sets", code } });
 
@@ -143,6 +147,28 @@ describe("M51zl allowed library-step replacement is kept", () => {
     expect(asked).toContain("The new step definitions to review");
   }, 240000);
 
+  it("M51zl-AC2: a replacement that breaks an existing scenario using the step fails the red gate naming that scenario", async () => {
+    const id = await allowed([replaceWith(BREAKING_CODE), good, pass]);
+    const job = await waitFor(id, "stuck");
+    const gate = eventsOf(job, "red_gate").map((e: any) => e.detail);
+    expect(gate[0]).toContain("attempt 1: failed");
+    expect(gate[0]).toContain("existing_scenario_failed");
+    expect(gate[0]).toContain('Existing scenario "Greeting someone by name" (features/greet.feature)');
+    expect(job.stuck.steps_tried[0]).toContain("attempt 1: red gate failed");
+    expect(eventsOf(job, "checks_frozen")).toHaveLength(0);
+  }, 240000);
+
+  it("M51zl-AC2: a replacement that keeps the existing scenario passing freezes, and the frozen checks hold the replaced library file with its sha256", async () => {
+    const id = await allowed([replaceWith(NEW_CODE), good, pass]);
+    const job = await waitForFrozen(id);
+    expect(eventsOf(job, "red_gate").map((e: any) => e.detail)).toEqual(["attempt 1: passed"]);
+    const onDisk = readFileSync(join(job.worktree.path, LIB));
+    const locked = job.frozen_checks.files.find((f: any) => f.path === LIB);
+    expect(locked?.sha256).toBe(createHash("sha256").update(onDisk).digest("hex"));
+    expect(onDisk.toString()).toContain(NEW_CODE);
+    expect(job.frozen_checks.files.some((f: any) => f.path === "features/greet.feature")).toBe(true);
+  }, 240000);
+
   it("M51zl-AC1 (FR79): a replacement with a type error fails the attempt as a step-file check naming the library file", async () => {
     const bad = 'When("I greet them", () => {\n  greeting = 42;\n});';
     const id = await allowed([replaceWith(bad), good]);
@@ -158,8 +184,6 @@ describe("M51zl allowed library-step replacement is kept", () => {
 
   it("M51zl-AC1 (Then lint): a replacement Then step without an assertion fails the attempt as a red-gate failure naming the library file", async () => {
     const code = 'Then("the greeting is {string}", (_expected: string) => {\n  void 0;\n});';
-    const id = approved;
-    void id;
     const withLibraryThen = JSON.stringify({
       feature: "Greeting",
       scenarios: [

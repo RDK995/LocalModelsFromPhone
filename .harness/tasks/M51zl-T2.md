@@ -26,6 +26,7 @@ Design (decided; follow it):
    - If an existing scenario that uses a replaced step does not appear in the run output at all, that is not checked (the job only passes files that contain one).
 4. jobs.ts (step-definition loop, the `runRedGate({...})` call ~1264): when the job has applied replacements (T1 added an in-loop list of applied replacements with `where`, `pattern`, `step`; read the code on this branch to find it), compute the existing feature files: every `.feature` file under the worktree's `features/` (use the existing walk helpers in stepDefinitions.ts, e.g. checkFiles filtered to `.feature`) other than the job's own `featurePath`, keeping only files whose text contains a step line matching a replaced pattern (same matching as item 3; a cheap line scan of Given/When/Then/And/But lines is enough). Pass them and the patterns (Python: the keyword of the replaced library definition — the request's library definition keyword; derive it from the decorator in the replacement's `new_code` or the old definition, whichever T1 kept) as `existing`. With no applied replacements pass nothing (unchanged behaviour).
 5. formatFailures in jobs.ts must render the new kind like the others (check it handles any kind generically; add the minimum if not).
+7. Two small tidy-ups left by T1 (verifier notes): in jobs.ts the doc comment `/** FR71: why one attempt at a task failed. */` now sits above the new `AppliedReplacement` interface instead of above `AttemptFailure` — move it back above `AttemptFailure`; in server/src/http/jobsLibraryStepReplacement.test.ts remove the dead lines `const id = approved; void id;` in the Then-lint test (only if removing them changes no assertion).
 6. Freezing: no code change expected — `hashChecks` already hashes every features/steps file and `.feature` file. Prove it in the API test.
 
 Relevant Files:
@@ -44,7 +45,8 @@ Files Allowed To Change:
 - server/src/jobs/jobs.ts
 - server/src/jobs/redGate.test.ts (additions only)
 - server/src/jobs/redGatePython.test.ts (additions only)
-- server/src/http/jobsLibraryStepReplacement.test.ts (additions only)
+- server/src/http/jobsLibraryStepReplacement.test.ts (additions only, plus the fixture change below)
+- server/src/http/jobsLibraryStepRequest.test.ts (packet amendment after attempt 3: ONLY the scripted replacement fixture code, e.g. line ~81, may change so it no longer breaks the kit's existing scenario "Greeting someone by name" — e.g. `greeting = greet(name).trim();`; no assertion may change)
 - server/src/jobs/jobStore.ts (only if a type union needs the new kind)
 - shared/api.ts (only if a gate-failure kind union is mirrored there)
 

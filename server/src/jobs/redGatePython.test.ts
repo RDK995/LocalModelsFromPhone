@@ -132,6 +132,59 @@ describe("runRedGate (Python)", () => {
   }, 180_000);
 });
 
+describe("runRedGate (Python) with existing scenarios that use a replaced step (FR84)", () => {
+  const EXISTING = `Feature: Existing
+
+  Scenario: Old goodbye
+    Given a person called "Bob"
+    When I say goodbye to them
+    Then the farewell is "Hello, Bob!"
+
+  Scenario: Unrelated and broken
+    Given a person called "Cy"
+    Then the farewell is "never"
+`;
+  async function gateExisting(existingFeature: string, keyword = "when"): Promise<GateResult> {
+    writeFileSync(join(folder, "features/job.feature"), FEATURE);
+    writeFileSync(join(folder, "features/existing.feature"), existingFeature);
+    writeFileSync(join(folder, "features/steps/job_steps.py"), HEADER + GIVEN + WHEN + THEN_FALSE);
+    try {
+      return await runRedGate({
+        folder,
+        language: "python",
+        featureFiles: ["features/job.feature"],
+        stepFiles: ["features/steps/job_steps.py"],
+        existing: { featureFiles: ["features/existing.feature"], patterns: [{ pattern: "I say goodbye to them", keyword }] },
+        timeoutMs: 120_000,
+      });
+    } finally {
+      rmSync(join(folder, "features/existing.feature"), { force: true });
+    }
+  }
+
+  it("passes when the existing scenario using the step passes and the unrelated one is not judged", async () => {
+    expect(await gateExisting(EXISTING)).toEqual({ ok: true });
+  }, 180_000);
+
+  it("fails with existing_scenario_failed naming the scenario when it no longer passes", async () => {
+    const r = await gateExisting(EXISTING.replace('"Hello, Bob!"', '"Bye, Bob!"'));
+    expect(kinds(r)).toEqual(["existing_scenario_failed"]);
+    if (!r.ok) {
+      expect(r.failures[0]?.scenario).toBe("Old goodbye");
+      expect(r.failures[0]?.file).toBe("features/existing.feature");
+    }
+  }, 180_000);
+
+  it("does not judge a scenario whose step has a different keyword than the replaced one", async () => {
+    const r = await gateExisting(EXISTING.replace('"Hello, Bob!"', '"Bye, Bob!"'), "given");
+    expect(r).toEqual({ ok: true });
+  }, 180_000);
+
+  it("is unchanged without existing input", async () => {
+    expect(await gate(HEADER + GIVEN + WHEN + THEN_FALSE)).toEqual({ ok: true });
+  }, 180_000);
+});
+
 describe("lintThenAssertionsPy", () => {
   const then = (body: string, decorator = "@then('x {v}')") => `${decorator}\ndef step(context, v):\n${body}\n`;
   const lint = (source: string) => lintThenAssertionsPy(source, folder);

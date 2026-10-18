@@ -16,13 +16,13 @@ import { INSTALL_TIMEOUT_MS, MANIFEST_FILES, installCommand, runInstall, validat
 import { DEFAULT_QUEUE_MODE, JobScheduler, type QueueMode } from "./jobQueue";
 import { TYPESCRIPT_COMMANDS, PYTHON_COMMANDS, TYPESCRIPT_FILE_COMMANDS, PYTHON_FILE_COMMANDS } from "./createProject";
 import type { ProjectCommands } from "./projects";
-import { runRedGate, type GateFailure } from "./redGate";
+import { runRedGate, usesReplacedStep, type GateFailure, type GateInput } from "./redGate";
 import { lintThenAssertionsTs } from "./redGateTypescript";
 import { lintThenAssertionsPy } from "./redGatePython";
 import { collectImportedFiles, readPreJobStepFiles } from "./stepReview";
 import { tidyAndCheckStepFiles } from "./stepFileChecks";
 import { isLibraryStepRequest, validateLibraryStepRequest, type LibraryStepRequestInput } from "./libraryStepReplacement";
-import { formatFailures, frozenStepFileChanges, hashChecks, readStepLibraryDefinitions, readStepLibraryFiles, removeStepFilesExcept, snapshotStepFiles, stepDefinitionsRequest, stepFilesOnDisk, unmatchedNewSteps, validateStepFiles, type StepFile } from "./stepDefinitions";
+import { checkFiles, formatFailures, frozenStepFileChanges, hashChecks, readStepLibraryDefinitions, readStepLibraryFiles, removeStepFilesExcept, snapshotStepFiles, stepDefinitionsRequest, stepFilesOnDisk, unmatchedNewSteps, validateStepFiles, type StepFile } from "./stepDefinitions";
 import { runFailFirst } from "./taskFailFirst";
 import { commitPaths, restoreAfterRejection, runGuard, sha256Of, violationText } from "./taskGuards";
 import { CHECK_TIMEOUT_MS, runFinalChecks, runTaskChecks, type CheckName } from "./taskChecks";
@@ -85,7 +85,6 @@ const TASK_QUESTION_SCHEMA: Record<string, unknown> = {
   additionalProperties: false,
 };
 
-/** FR71: why one attempt at a task failed. */
 /** FR84: an allowed library-step replacement written into its library file; `expected` is that file's whole content right after the write. */
 interface AppliedReplacement {
   where: string;
@@ -95,6 +94,32 @@ interface AppliedReplacement {
   expected: string;
 }
 
+/**
+ * FR84: the project's other feature files that have a step line using a replaced library step, with the replaced patterns
+ * (Python also carries the keyword of the replacement's decorator), so the red gate runs and judges those scenarios too.
+ */
+function existingScenarioInput(worktree: string, language: "typescript" | "python", featurePath: string, applied: readonly AppliedReplacement[]): NonNullable<GateInput["existing"]> {
+  const patterns = applied.map((a) => ({
+    pattern: a.pattern,
+    ...(language === "python" ? { keyword: /^\s*@(given|when|then|step)\b/im.exec(a.new_code)?.[1]?.toLowerCase() } : {}),
+  }));
+  const featureFiles = checkFiles(worktree, language).filter((f) => {
+    if (!f.endsWith(".feature") || f === featurePath) return false;
+    let text: string;
+    try {
+      text = readFileSync(join(worktree, f), "utf8");
+    } catch {
+      return false;
+    }
+    return text.split("\n").some((line) => {
+      const m = /^\s*(?:Given|When|Then|And|But|\*)\s+(.*?)\s*$/.exec(line);
+      return m !== null && usesReplacedStep(m[1], undefined, patterns);
+    });
+  });
+  return { featureFiles, patterns };
+}
+
+/** FR71: why one attempt at a task failed. */
 interface AttemptFailure {
   reason: string;
   /** The check whose failure was the attempt's last, or null when no check failed. */
@@ -1307,7 +1332,13 @@ export class JobService {
             const noAssertion = await this.replacementsWithoutAssertion(applied, language, worktree);
             const gate = noAssertion.length > 0
               ? { ok: false as const, failures: noAssertion, output: "" }
-              : await runRedGate({ folder: worktree, language, featureFiles: [featurePath], stepFiles: written });
+              : await runRedGate({
+                  folder: worktree,
+                  language,
+                  featureFiles: [featurePath],
+                  stepFiles: written,
+                  ...(applied.length > 0 ? { existing: existingScenarioInput(worktree, language, featurePath, applied) } : {}),
+                });
             at = now();
             if (gate.ok) {
               passed = true;

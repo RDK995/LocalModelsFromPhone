@@ -127,6 +127,64 @@ describe("runRedGate (TypeScript)", () => {
   }, 180_000);
 });
 
+describe("runRedGate (TypeScript) with existing scenarios that use a replaced step (FR84)", () => {
+  const EXISTING = `Feature: Existing
+
+  Scenario: Old goodbye
+    Given a person called "Bob"
+    When I say goodbye to them
+    Then the farewell is "Hello, Bob!"
+
+  Scenario: Unrelated and broken
+    Given a person called "Cy"
+    Then the farewell is "never"
+`;
+  async function gateExisting(existingFeature: string, steps = HEADER + GIVEN + WHEN + THEN_FALSE): Promise<GateResult> {
+    writeFileSync(join(folder, "features/job.feature"), FEATURE);
+    writeFileSync(join(folder, "features/existing.feature"), existingFeature);
+    writeFileSync(join(folder, "features/steps/job.steps.ts"), steps);
+    try {
+      return await runRedGate({
+        folder,
+        language: "typescript",
+        featureFiles: ["features/job.feature"],
+        stepFiles: ["features/steps/job.steps.ts"],
+        existing: { featureFiles: ["features/existing.feature"], patterns: [{ pattern: "I say goodbye to them" }] },
+        timeoutMs: 120_000,
+      });
+    } finally {
+      rmSync(join(folder, "features/existing.feature"), { force: true });
+    }
+  }
+
+  it("passes when the existing scenario using the step passes and the unrelated one is not judged", async () => {
+    expect(await gateExisting(EXISTING)).toEqual({ ok: true });
+  }, 180_000);
+
+  it("fails with existing_scenario_failed naming the scenario when it no longer passes", async () => {
+    const r = await gateExisting(EXISTING.replace('"Hello, Bob!"', '"Bye, Bob!"'));
+    expect(kinds(r)).toEqual(["existing_scenario_failed"]);
+    if (!r.ok) {
+      expect(r.failures[0]?.scenario).toBe("Old goodbye");
+      expect(r.failures[0]?.file).toBe("features/existing.feature");
+      expect(r.failures[0]?.detail).toContain('Existing scenario "Old goodbye"');
+    }
+  }, 180_000);
+
+  it("is unchanged without existing input", async () => {
+    writeFileSync(join(folder, "features/job.feature"), FEATURE);
+    writeFileSync(join(folder, "features/steps/job.steps.ts"), HEADER + GIVEN + WHEN + THEN_FALSE);
+    const r = await runRedGate({
+      folder,
+      language: "typescript",
+      featureFiles: ["features/job.feature"],
+      stepFiles: ["features/steps/job.steps.ts"],
+      timeoutMs: 120_000,
+    });
+    expect(r).toEqual({ ok: true });
+  }, 180_000);
+});
+
 describe("lintThenAssertionsTs", () => {
   const then = (body: string) => `Then("x {string}", (v: string) => {\n${body}\n});`;
   it("reports a Then that only logs", () => {

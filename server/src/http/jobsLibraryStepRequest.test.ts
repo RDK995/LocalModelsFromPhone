@@ -78,7 +78,7 @@ const HEAD = 'import assert from "node:assert/strict";\nimport { Then } from "@c
 const good = JSON.stringify({
   files: [{ path: "features/steps/shout.steps.ts", content: `${HEAD}Then("the greeting shouts {string}", (expected: string) => {\n  assert.equal("nothing yet", expected);\n});\n` }],
 });
-const NEW_CODE = 'When("I greet them", () => {\n  greeting = greet(name).toUpperCase();\n});';
+const NEW_CODE = 'When("I greet them", () => {\n  greeting = greet(name).trim();\n});';
 const replaceReq = (step = "When I greet them") =>
   JSON.stringify({ replace_library_step: { step, reason: "the shouting Then cannot read what this When sets", code: NEW_CODE } });
 

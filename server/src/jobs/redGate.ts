@@ -4,6 +4,7 @@
  * types and the dispatch; each language has its own adapter.
  */
 
+import { patternRegex } from "./scenarios";
 import { runRedGatePython } from "./redGatePython";
 import { runRedGateTypescript } from "./redGateTypescript";
 
@@ -18,7 +19,8 @@ export type GateFailureKind =
   | "given_when_error" // first failing step is a Given/When (incl. And/But under them)
   | "then_not_assertion" // a Then step failed with an error that is not an assertion failure
   | "passed" // the scenario passed: it must fail first
-  | "keeps_working_failed"; // a scenario tagged @keeps_working (M51n) did not pass: existing behaviour must pass
+  | "keeps_working_failed" // a scenario tagged @keeps_working (M51n) did not pass: existing behaviour must pass
+  | "existing_scenario_failed"; // an existing scenario that uses an allowed replaced library step no longer passes (FR84)
 
 export interface GateFailure {
   kind: GateFailureKind;
@@ -36,6 +38,22 @@ export interface GateInput {
   /** Paths relative to folder: the NEW step-definition files only. */
   stepFiles: string[];
   timeoutMs?: number;
+  /**
+   * FR84: the project's pre-existing feature files to run as well, and the replaced library steps.
+   * Only scenarios in these files that use one of the patterns are judged (they must pass).
+   * `keyword` (Python only) is lower-case given/when/then/step.
+   */
+  existing?: { featureFiles: string[]; patterns: Array<{ pattern: string; keyword?: string }> };
+}
+
+/** The reason sent to the model when an existing scenario using a replaced library step does not pass (FR84). `how` is e.g. `failed: <message>`. */
+export function existingScenarioDetail(scenario: string, file: string, step: string, how: string): string {
+  return `Existing scenario "${scenario}" (${file}) uses the replaced library step and must still pass, but step "${step}" ${how}. Fix the replacement so the project's existing behaviour still passes.`;
+}
+
+/** True when the step text (keyword stripped) matches one of the replaced patterns; `keyword` is the step's effective given/when/then (Python). */
+export function usesReplacedStep(text: string, keyword: string | undefined, patterns: NonNullable<GateInput["existing"]>["patterns"]): boolean {
+  return patterns.some((p) => patternRegex(p.pattern).test(text) && (!p.keyword || p.keyword === "step" || keyword === undefined || p.keyword === keyword));
 }
 
 /** The reason sent to the model when a keeps_working scenario does not pass (M51n). `how` is e.g. `failed: <message>`. */
