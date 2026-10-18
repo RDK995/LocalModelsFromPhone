@@ -26989,10 +26989,10 @@
       "architecture": "C16 (jobs and projects, D-M36-1)",
       "requirements": [],
       "traces": "AC55, AC52",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "be06a52221a81e02011f33f2315124c06db59a7b on m51zj-proposal-new-step-matches-library",
       "as_built": null,
       "criteria": [
         {
@@ -27014,7 +27014,21 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M51zj-T1",
+          "title": "checkProposal sends back a proposal whose new_step text matches a library step pattern (TS keyword-free, Python keyword-aware), naming the step and the pattern; unit and API tests in both kits",
+          "packet": ".harness/tasks/M51zj-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new rule in checkProposal reusing the existing pattern-to-regex matcher across a module boundary (possible import cycle), keyword-aware for Python, plus unit and API tests in both kits"
+          },
+          "attempts": [],
+          "status": "PENDING"
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
