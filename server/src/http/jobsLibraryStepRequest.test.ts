@@ -43,6 +43,8 @@ async function waitFor(id: string, state: string, waitingFor?: string): Promise<
   for (;;) {
     const job = (await (await get(`/v1/jobs/${id}`)).json()) as any;
     if (job.state === state && (waitingFor === undefined || job.waiting_for === waitingFor)) return job;
+    // A job that has stopped on its own (stuck/failed) will never reach the wanted state: fail now instead of polling to the deadline.
+    if (job.state === "stuck" || job.state === "failed") throw new Error(`job stopped ${job.state}/${job.waiting_for}, wanted ${state}/${waitingFor}: ${JSON.stringify(job.events.slice(-3))}`);
     if (Date.now() > deadline) throw new Error(`job stayed ${job.state}/${job.waiting_for}, wanted ${state}/${waitingFor}`);
     await Bun.sleep(50);
   }
