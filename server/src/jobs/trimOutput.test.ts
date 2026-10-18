@@ -114,3 +114,161 @@ describe("trimFailureOutput", () => {
     expect(out).toBe("something odd happened");
   });
 });
+
+// M51zf: the failing scenario and failing step lines are kept. The two fixtures below are real runner
+// output (behave via `uv run behave`, cucumber-js via `bun run scenarios`) from scratch copies of the
+// starter kits; only the scratch directory path in the cucumber stack frame was shortened to /tmp/k.
+const BEHAVE_REAL = [
+  "USING RUNNER: behave.runner:Runner",
+  "Feature: Greeting # features/greet.feature:1",
+  "",
+  "  Scenario: Greet a person by name     # features/greet.feature:2",
+  '    Given the name "Ken"               # features/steps/greet_steps.py:8',
+  "    When I greet them                  # features/steps/greet_steps.py:13",
+  '    Then the greeting is "Hello, Ken!" # features/steps/greet_steps.py:18',
+  "",
+  "  Scenario: Greet with no name            # features/greet.feature:7",
+  "    Given the name is missing             # features/steps/greet_steps.py:23",
+  "    When I greet them                     # features/steps/greet_steps.py:13",
+  '    Then the greeting is "Hello, friend!" # features/steps/greet_steps.py:18',
+  "      ASSERT FAILED:",
+  "",
+  "----",
+  "CAPTURED STDOUT: scenario",
+  "name is None",
+  "---- CAPTURED_SCENARIO_OUTPUT_END ----",
+  "",
+  "",
+  "Failing scenarios:",
+  "  features/greet.feature:7  Greet with no name",
+  "",
+  "0 features passed, 1 failed, 0 skipped",
+  "1 scenario passed, 1 failed, 0 skipped",
+  "5 steps passed, 1 failed, 0 skipped",
+  "Took 0min 0.000s",
+].join("\n");
+
+const CUCUMBER_REAL = [
+  "$ bun --bun cucumber-js",
+  ".....F",
+  "",
+  "Failed scenarios:",
+  "  1) Greet a person with a title # features/greet.feature:7",
+  '       Then the greeting is "Hello, Dr Ken!" # features/steps/greet.steps.ts:16',
+  "           AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
+  "           + actual - expected",
+  "           ",
+  "           + 'Hello, Ken!'",
+  "           - 'Hello, Dr Ken!'",
+  "                     ^",
+  "           ",
+  "               + expected - actual",
+  "           ",
+  "               -Hello, Ken!",
+  "               +Hello, Dr Ken!",
+  "           ",
+  "               at <anonymous> (/tmp/k/features/steps/greet.steps.ts:17:10)",
+  "               at new Promise (node_modules/@cucumber/cucumber/lib/runtime.js:1:1)",
+  "",
+  "2 scenarios (1 passed, 1 failed)",
+  "6 steps (5 passed, 1 failed)",
+  "0m 0.008s (0m 0.001s executing your code)",
+  'error: "cucumber-js" exited with code 1',
+  'error: script "scenarios" exited with code 1',
+].join("\n");
+
+describe("trimFailureOutput keeps the failing scenario and step (M51zf)", () => {
+  it("M51zf-AC2: behave: keeps the failing Scenario: line, the failing Then line and ASSERT FAILED:, drops the passing scenario and passing steps", () => {
+    const out = trimFailureOutput(BEHAVE_REAL, ["src/kit/greet.py"]);
+    const lines = out.split("\n");
+    expect(lines).toContain("  Scenario: Greet with no name            # features/greet.feature:7");
+    expect(lines).toContain('    Then the greeting is "Hello, friend!" # features/steps/greet_steps.py:18');
+    expect(lines).toContain("      ASSERT FAILED:");
+    expect(out).not.toContain("Greet a person by name");
+    expect(out).not.toContain("Hello, Ken!");
+    expect(out).not.toContain("Given the name");
+    expect(out).not.toContain("When I greet them");
+    expect(out).not.toContain("USING RUNNER");
+    expect(out).not.toContain("Took 0min");
+    // original order, each line once
+    expect(lines.indexOf("  Scenario: Greet with no name            # features/greet.feature:7")).toBeLessThan(
+      lines.indexOf('    Then the greeting is "Hello, friend!" # features/steps/greet_steps.py:18')
+    );
+    expect(lines.indexOf('    Then the greeting is "Hello, friend!" # features/steps/greet_steps.py:18')).toBeLessThan(lines.indexOf("      ASSERT FAILED:"));
+    expect(new Set(lines).size).toBe(lines.length);
+  });
+
+  it("M51zf-AC2: behave: keeps the captured output of the failing step", () => {
+    const out = trimFailureOutput(BEHAVE_REAL, ["src/kit/greet.py"]);
+    expect(out).toContain("CAPTURED STDOUT: scenario\nname is None");
+    expect(out).not.toContain("CAPTURED_SCENARIO_OUTPUT_END");
+    const older = ["  Scenario: s # f.feature:2", '    Then x is "1" # steps.py:3', "      Assertion Failed: nope", "      Captured stdout:", "      hello there", "      second line", "", "      Captured logging:", "      INFO foo", "", "0 features passed, 1 failed, 0 skipped"].join("\n");
+    const out2 = trimFailureOutput(older, []);
+    expect(out2).toContain("Captured stdout:\n      hello there\n      second line");
+    expect(out2).toContain("Captured logging:\n      INFO foo");
+  });
+
+  it("M51zf-AC2: behave: a Scenario: line with no failure in it is dropped even when another scenario fails", () => {
+    const out = trimFailureOutput(BEHAVE_REAL, []);
+    expect(out).not.toContain("Scenario: Greet a person by name");
+    expect(trimFailureOutput("  Scenario: all good # f.feature:2\n    Given a # s.py:1\n1 scenario passed, 0 failed, 0 skipped", [])).not.toContain("Scenario:");
+  });
+
+  it("M51zf-AC2: cucumber-js: keeps the failing scenario line, the failing step line and the assertion, drops the progress line and passing counts", () => {
+    const out = trimFailureOutput(CUCUMBER_REAL, ["features/steps/greet.steps.ts"]);
+    expect(out).toContain("1) Greet a person with a title # features/greet.feature:7");
+    expect(out).toContain('Then the greeting is "Hello, Dr Ken!" # features/steps/greet.steps.ts:16');
+    expect(out).toContain("AssertionError [ERR_ASSERTION]");
+    expect(out).not.toContain(".....F");
+    expect(out).not.toContain("$ bun --bun cucumber-js");
+    expect(out).not.toContain("0m 0.008s");
+    expect(out.indexOf("1) Greet a person")).toBeLessThan(out.indexOf("Then the greeting is"));
+  });
+
+  it("M51zf-AC2: cucumber-js: with the pretty formatter the ✖ step and its Scenario: line are kept and ✔ steps and the passing scenario are dropped", () => {
+    const raw = [
+      "Feature: Greeting",
+      "  Scenario: Greet a person by name",
+      "    ✔ Given the name \"Ken\"",
+      "    ✔ Then the greeting is \"Hello, Ken!\"",
+      "  Scenario: Greet with a title",
+      "    ✔ Given the name \"Ken\"",
+      "    ✔ When I greet them",
+      "    ✖ Then the greeting is \"Hello, Dr Ken!\"",
+      "        AssertionError [ERR_ASSERTION]: Expected values to be strictly equal",
+      "    - Then something skipped",
+      "2 scenarios (1 passed, 1 failed)",
+    ].join("\n");
+    const out = trimFailureOutput(raw, []);
+    expect(out).toContain("Scenario: Greet with a title");
+    expect(out).toContain('✖ Then the greeting is "Hello, Dr Ken!"');
+    expect(out).toContain("AssertionError");
+    expect(out).not.toContain("Scenario: Greet a person by name");
+    expect(out).not.toContain("✔");
+    expect(out).not.toContain("skipped");
+  });
+
+  it("M51zf-AC2: still drops a frame naming none of the task's files and keeps one naming a task file, in the same output", () => {
+    const withFrames = CUCUMBER_REAL.replace(
+      "               at new Promise",
+      "               at greet (/tmp/k/src/greet.ts:2:10)\n               at new Promise"
+    );
+    const out = trimFailureOutput(withFrames, ["src/greet.ts"]);
+    expect(out).toContain("src/greet.ts:2:10");
+    expect(out).not.toContain("greet.steps.ts:17:10");
+    expect(out).not.toContain("node_modules");
+    expect(out).toContain("1) Greet a person with a title");
+  });
+
+  it("M51zf-AC2: output longer than MAX_TRIMMED_CHARS is still capped to exactly MAX_TRIMMED_CHARS with the head kept", () => {
+    const raw = BEHAVE_REAL + "\n" + Array.from({ length: 500 }, (_, i) => `error: problem number ${i}`).join("\n");
+    const out = trimFailureOutput(raw, []);
+    expect(out.length).toBe(MAX_TRIMMED_CHARS);
+    expect(out.startsWith("  Scenario: Greet with no name")).toBe(true);
+  });
+
+  it("M51zf-AC2: with nothing matching, still falls back to the first non-frame lines", () => {
+    const raw = ["  Scenario: quiet # f.feature:2", '    Given the name "Ken" # s.py:1', "   at /x/node_modules/y.js:1:1", "all done"].join("\n");
+    expect(trimFailureOutput(raw, [])).toBe(['  Scenario: quiet # f.feature:2', '    Given the name "Ken" # s.py:1', "all done"].join("\n"));
+  });
+});
