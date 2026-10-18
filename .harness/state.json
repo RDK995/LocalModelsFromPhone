@@ -26271,7 +26271,7 @@
       "architecture": "C16 (jobs and projects, D-M36-1)",
       "requirements": [],
       "traces": "AC47, AC49, AC52",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "06c7315cf0190c08272ede11ddd378e25e554771 on m51ze-plan-test-file-exists",
@@ -26281,31 +26281,99 @@
           "id": "M51ze-AC1",
           "text": "Through the server API with a scripted fake Ollama, a Python job whose first plan gives task 1 the unit test command `pytest tests/test_farewell.py` while `tests/test_farewell.py` is not in the worktree and is listed only in task 2's files (run 7 job 04 form) has that plan sent back with a reason naming task 1 and `tests/test_farewell.py`; the re-plan request the fake Ollama receives carries the reason, and a corrected re-plan is accepted and the job goes on to its tasks.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "test \"M51ze-AC1: a plan whose task 1 runs task 2's absent test file is sent back with the reason; the corrected re-plan is accepted and the job goes on to its tasks\" server/src/http/jobsPlanTestFile.test.ts passes (.harness/evidence/M51ze-T2-verifier.log, .harness/evidence/M51ze-T1-verifier-full.log)"
+          ]
         },
         {
           "id": "M51ze-AC2",
           "text": "In tests, the plan check accepts a unit test command whose test file is in the worktree or is one of that task's own files, checks a `path::test_name` or `-k`/`-v` form by its file path (accepting `uv run pytest tests/test_greet.py::test_greet_no_name -v` when tests/test_greet.py exists), applies the same rule to a TypeScript command (`bun test src/farewell.test.ts`), and leaves a command that names no test file to the existing rules; the existing plan rejections and the re-plan limit are unchanged.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "test \"M51ze-AC2\" cases in server/src/jobs/taskPlan.test.ts (~l.98-144) pass; existing taskPlan.test.ts, jobsPlanAllowList.test.ts, jobsUnitCommandUvRun.test.ts unchanged and pass (.harness/evidence/M51ze-T1-verifier.log)"
+          ]
         },
         {
           "id": "M51ze-AC3",
           "text": "The planning request the fake Ollama receives contains one sentence saying that a task's unit test file must already exist or be one of that task's files.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "test \"M51ze-AC3\" in server/src/http/jobsPlanTestFile.test.ts asserts the first plan request's system text contains UNIT_TEST_FILE_RULE (.harness/evidence/M51ze-T1-verifier.log)"
+          ]
         },
         {
           "id": "M51ze-AC4",
           "text": "`cd server && bun test && bun run typecheck` pass with no test removed or weakened.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "typecheck EXIT=0; full suite 112 files in 7 foreground groups, 1244 pass / 0 fail (.harness/evidence/M51ze-T1-verifier-full.log); after T2 (test file only) group 3 re-run 115/0 (.harness/evidence/M51ze-T2-verifier.log)"
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M51ze-T1",
+          "title": "validatePlan sends back a task whose unit test file neither exists in the worktree nor is one of its files; UNIT_TEST_FILE_RULE sentence in planning and re-split prompts",
+          "packet": ".harness/tasks/M51ze-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new validatePlan rule (command-word parsing, existence check) plus one prompt sentence and API/unit tests; may surface existing fixture plans the rule refuses"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "result": "PASS. Verifier: focused 4 files 25 pass/0 fail EXIT=0; typecheck EXIT=0; full suite 112 files in 7 foreground groups of 16, union set-equal to enumeration, 1244 pass/0 fail, every EXIT=0; scope OK (taskPlan.ts, jobs.ts import + two sentence appends, taskPlan.test.ts, new jobsPlanTestFile.test.ts); Tests Weakened NO. Verifier noted AC1 test asserted only up to plan_accepted -> T2."
+            }
+          ],
+          "status": "ACCEPTED",
+          "evidence": [
+            ".harness/evidence/M51ze-T1-verifier.log",
+            ".harness/evidence/M51ze-T1-verifier-full.log",
+            ".harness/evidence/M51ze-T1-filelist.txt",
+            ".harness/evidence/M51ze-T1-worker.log"
+          ],
+          "commit": "435badf"
+        },
+        {
+          "id": "M51ze-T2",
+          "title": "AC1 API test also asserts the fixture test file was absent and that a worker turn for the tasks began",
+          "packet": ".harness/tasks/M51ze-T2.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "assertions added to one new test file, content stated in the packet"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "result": "PASS. Verifier: focused 3 files 24 pass/0 fail + typecheck EXIT=0; group 3 (16 files incl. jobsPlanTestFile.test.ts) 115 pass/0 fail EXIT=0; only jobsPlanTestFile.test.ts changed, additions + title suffix only; Tests Weakened NO."
+            }
+          ],
+          "status": "ACCEPTED",
+          "evidence": [
+            ".harness/evidence/M51ze-T2-verifier.log",
+            ".harness/evidence/M51ze-T2-worker.log"
+          ],
+          "commit": "d79ca57"
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "cd server && bun test && bun run typecheck",
+          "result": "PASS (verifier T1: 112 files as 7 foreground groups of explicit files, 1244 pass/0 fail, typecheck EXIT=0; T2 changed only jobsPlanTestFile.test.ts, its group re-run 115/0). Full suite ~16 min > 10-min cap: run as foreground groups, never background.",
+          "artifacts": [
+            ".harness/evidence/M51ze-T1-verifier-full.log",
+            ".harness/evidence/M51ze-T2-verifier.log"
+          ]
+        }
+      ],
       "follow_ups": [],
       "complexity_signals": [],
       "ordering_decision": "Ordering: inserted before M51 by the owner decision 2026-10-18 Q1 \"Fix our bugs first (Recommended)\" on the run-7 diagnosis (.harness/evidence/M51/run7-diagnosis/diagnosis.md) and owner decision 2026-10-18 Q2 \"Adding is fine (Recommended)\" on the run-7 diagnosis (.harness/evidence/M51/run7-diagnosis/diagnosis.md): M51zd a-A2 (proposal request: a new When/Then carries every value it needs in its own words; a library When that ignores the new detail is replaced by a new When) -> M51ze b-04-A (plan check: a task's unit test file must already exist or be one of that task's files; one planning-prompt sentence) -> M51zf b-06-A server part (trimmed failure output keeps the failing scenario and step lines) -> M51zg c-C (branch-check script re-runs each ready job's checks from its branch in a scratch clone) -> M51zh Q2 (branch-check script accepts tests added to an existing test file, still flags changed or removed existing tests) -> M51 resumes for run 8 only with a fresh owner OK for one restart and one run. Split five ways on MULTIPLE_OUTCOMES: five independently demonstrable outcomes on separate seams (proposal prompt in jobs.ts/scenarios.ts; validatePlan in taskPlan.ts + planner prompt; trimOutput.ts; m51-branch-checks.sh re-runs; m51-branch-checks.sh test-change classification), as M51za-M51zc were. Ordered as a job meets them, then the evidence script; re-runs before the Q2 rule so the Q2 milestone's offline run-7 check grades job 05 with both. Code and offline tests only: nothing on the Mac changes, no model call. Owns no requirement: these make FR66, FR67, FR68, FR69 and M51-AC3/AC4 work as agreed; no requirement is amended.",

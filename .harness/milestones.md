@@ -1336,7 +1336,7 @@ C16 (jobs and projects, D-M36-1)
 
 ## M51ze — A plan whose task runs a unit test file that does not exist yet and is not one of that task's files is sent back with the reason
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -1363,7 +1363,16 @@ C16 (jobs and projects, D-M36-1)
 
 ### Evidence
 
+- T1 (validatePlan: a task's unit test file must exist in the worktree or be one of its files; UNIT_TEST_FILE_RULE sentence; packet .harness/tasks/M51ze-T1.md): Mid (sonnet), attempt 3, routed ORDINARY_IMPLEMENTATION, PASS. Verifier (.harness/evidence/M51ze-T1-verifier.log, .harness/evidence/M51ze-T1-verifier-full.log): focused `bun test src/jobs/taskPlan.test.ts src/http/jobsPlanTestFile.test.ts src/http/jobsPlanAllowList.test.ts src/http/jobsUnitCommandUvRun.test.ts` 25 pass / 0 fail EXIT=0; `bun run typecheck` EXIT=0; full suite as 7 foreground groups, union set-equal to all 112 test files, 1244 pass / 0 fail, every EXIT=0; changed files taskPlan.ts, jobs.ts (import + two sentence appends only), taskPlan.test.ts (additions only), new jobsPlanTestFile.test.ts; Tests Weakened NO. No existing fixture plan was refused by the new rule. Accepted and committed 435badf.
+- T2 (AC1 test also asserts tests/test_farewell.py absent from the fixture project and that a `worker` model call follows plan_accepted; packet .harness/tasks/M51ze-T2.md): Cheap (haiku), attempt 1, PASS. Verifier (.harness/evidence/M51ze-T2-verifier.log): focused 24 / 0 + typecheck EXIT=0; group of 16 files including jobsPlanTestFile.test.ts 115 / 0 EXIT=0; only that test file changed, additions plus a title suffix; Tests Weakened NO. Accepted and committed d79ca57.
+- M51ze-AC1: server/src/http/jobsPlanTestFile.test.ts it("M51ze-AC1: ... and the job goes on to its tasks").
+- M51ze-AC2: server/src/jobs/taskPlan.test.ts M51ze-AC2 cases (~l.98-144); existing plan tests unchanged and passing.
+- M51ze-AC3: server/src/http/jobsPlanTestFile.test.ts it("M51ze-AC3: ...").
+- M51ze-AC4: typecheck EXIT=0 and full suite 1244 / 0 across 112 files (.harness/evidence/M51ze-T1-verifier-full.log).
+
 ### Validation
+
+- Milestone validation for the reviewer: `cd server && bun test && bun run typecheck`. The full suite takes ~16 minutes, over the 10-minute per-call limit: run it as foreground groups of explicit files (the T1 verifier's 7 groups of 16 covered all 112 files, list in .harness/evidence/M51ze-T1-filelist.txt), never as a background run. Last result: PASS, 1244 pass / 0 fail, typecheck clean (.harness/evidence/M51ze-T1-verifier-full.log); after T2 the changed file's group re-ran 115 / 0 (.harness/evidence/M51ze-T2-verifier.log).
 
 ### Review
 
