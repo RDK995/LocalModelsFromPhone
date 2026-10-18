@@ -1,0 +1,122 @@
+# M51-T47 verifier log (offline, read-only except this file)
+commit: 03c821d598dcd4bd32c643aa6d3564ed7d2111cd (working tree on top of it)
+git status --porcelain (before this log was written):
+?? .harness/evidence/M51/run8-diagnosis/diagnosis.md
+
+## Command 1 (packet Tests, first line)
+command: test -s .harness/evidence/M51/run8-diagnosis/diagnosis.md && grep -c '^## ' .harness/evidence/M51/run8-diagnosis/diagnosis.md
+output: 8
+exit: 0
+
+## Command 2 (packet Tests, name loop)
+command: for j in 01-ts-farewell 02-ts-greet-title 03-ts-greet-hi-impossible 04-py-farewell 05-py-greet-shout M51zd M51ze M51zf M51zg M51zh; do grep -q "$j" .harness/evidence/M51/run8-diagnosis/diagnosis.md && echo "ok $j" || echo "MISSING $j"; done
+output:
+ok 01-ts-farewell
+ok 02-ts-greet-title
+ok 03-ts-greet-hi-impossible
+ok 04-py-farewell
+ok 05-py-greet-shout
+ok M51zd
+ok M51ze
+ok M51zf
+ok M51zg
+ok M51zh
+exit: 0 (every name present)
+
+## Source checks run (read-only)
+- run8/records/*.json via python3 -I spot script: 04 checks[14],[29] fail_first exit 0; 01 checks [] and plan calls invalid x2; 01 plan_rejected 2 / 04 plan_rejected 1; 02 step_definitions 4 and step_definition_review 4, red_gate none; 03 model_calls 77, model_calls[8] scenario_review 285870 ms, checks[16] output as quoted, unit checks exit 1 x10, checks[15],[29] bun test exit 0, model_calls[19] refusal text, one approved proposal.
+- run8/05-at-close.json: state waiting_for_you, waiting_for approval, stage/current_task/stuck null, one question with options A,B,D false and C suggested true, answer option 2 at 16:59:01.926Z, proposal n 1 at 17:05:13.022Z, decision null.
+- run8/stop-closure.md, results.md (0/3 = 0%), branch-checks.log (line 48 "NO ready_for_sign_off jobs; no checks to re-run"; OK lines for 01-04), record-findings.md 05 and 06 sections.
+- .harness/milestones.md line 1651 (owner stop; "at most 2 of 5"; "left as is on the server - nothing thrown away"), line 1409 (M51-AC3 "At least 3 of the 5"), lines 1652-1653 (tiers of T44/T45/T46: Mid attempt 3 FAIL, Top attempt 4 PASS).
+- .harness/evidence/M51-T44-verifier.log line 61 "## attempt 4".
+- Code (server/src): taskPlan.ts:19,55,120-128 (reason text line 127); jobs.ts:59,1322-1325,1335,1382-1383,1534,2300-2303,2355; jobModel.ts:59; taskFailFirst.ts:92,101-108; workerTurn.ts:129; scenarios.ts:224,228-230; stepDefinitions.ts:85-86,93-96,228,379-380,533; server/src/jobs/jobQueue.ts:21-22.
+- Fixture (~/Projects/ken-code/m51-ts main): features/steps/greet.steps.ts lines 5-6, 8, 12-13, 16-18; src/greet.test.ts line 5.
+- run7-diagnosis/diagnosis.md line 56 (M51j single sentence, a-step-definitions.md A2); run7-diagnosis/b-task-cap.md ("18 of 18" via run7 diagnosis.md line 22).
+
+## Command 3 (git scope)
+command: git status --porcelain ; git diff --stat
+output: only the untracked diagnosis.md (see above); no tracked file changed.
+
+## Diagnosis.md audit: discrepancies found
+1. Line 9-11 (section 1 table): tier "Mid" for M51-T44, M51-T45, M51-T46. Milestones lines 1652-1653 record each as "Mid attempt 3 FAIL ... -> Top attempt 4 PASS"; T44 verifier log line 61 is "## attempt 4". The cited verified attempt is Top, attempt 4.
+2. Line 72 (section 7): "The fixes that remove the root conflict, b-A3 (FR78(A)), b-A5 (FR67/FR72/M51d) and b-A6, need a requirements step". Part b line 201 says neither fixes the root rule conflict; only b-A4 or b-A5 would. Section 6 line 64 of the diagnosis says the same. Part b gives no such claim for b-A3 or b-A6.
+3. Line 25 (section 3, 05 row): "(options A, B, C suggested, D)". 05-at-close.json has four options; only C has suggested true. Wording copied from stop-closure.md line 35.
+4. Line 34 (section 4, M51zg row): "`record-findings.md` header" cited for "NO ready_for_sign_off jobs; no checks to re-run". That text is only in branch-checks.log line 48; record-findings.md has no such text.
+
+Verdict for the packet Tests: command exit 0 (8 headings; 10 names ok).
+Verdict for the acceptance criterion "No statement lacks a source among the inputs": NOT MET (items 1-4 above).
+
+## attempt 4
+commit: 03c821d598dcd4bd32c643aa6d3564ed7d2111cd (working tree on top of it)
+git status --porcelain (before this append): ?? .harness/evidence/M51-T47-verifier.log, ?? .harness/evidence/M51-T47-worker.log, ?? .harness/evidence/M51/run8-diagnosis/diagnosis.md
+git diff --name-only HEAD: (empty; no tracked file changed)
+
+### Command 1 (packet Tests, first line), run this attempt
+command: test -s .harness/evidence/M51/run8-diagnosis/diagnosis.md && grep -c '^## ' .harness/evidence/M51/run8-diagnosis/diagnosis.md
+output: 8
+exit: 0
+
+### Command 2 (packet Tests, name loop), run this attempt
+output: ok 01-ts-farewell / ok 02-ts-greet-title / ok 03-ts-greet-hi-impossible / ok 04-py-farewell / ok 05-py-greet-shout / ok M51zd / ok M51ze / ok M51zf / ok M51zg / ok M51zh
+exit: 0 (every name present)
+
+### Attempt 3 findings (four): all FIXED
+1. Section 1 tiers: milestones.md line 1652 (T44) and 1653 (T45, T46) read "Mid attempt 3 FAIL ... -> Top attempt 4 PASS"; verifier logs carry "## attempt 4" at M51-T44-verifier.log:61, M51-T45-verifier.log:51, M51-T46-verifier.log:43. Diagnosis rows match.
+2. Section 7 root-conflict sentence: part b line 201 says "Neither fixes the root rule conflict ... b-A4 or b-A5 would". Section 7 now names only b-A3 and b-A6 as needing a requirements step and says part b does not name either as removing the root conflict. Matches.
+3. Section 3, 05 row: 05-at-close.json questions[0].options = A false, B false, C true, D false. Diagnosis now says four options, only C suggested. Matches.
+4. Section 4, M51zg row: branch-checks.log line 48 reads "NO ready_for_sign_off jobs; no checks to re-run". Quote exact; citation now correct.
+
+### Further worker changes, checked against source
+- Section 4 M51zh row: branch-checks.log lines 17, 24, 34, 46 are "OK no frozen/protected change" for 01, 02, 03, 04. Whole log read: no TEST-ADD line. Matches.
+- Section 2, 06 source: record-findings.md line 194 (05 section), 199 (06 section), 201 ("never submitted"). Matches.
+- Section 8, M51zg/zh item: branch-checks.log line 48 and no TEST-ADD line. Matches.
+
+### Spot checks (statements in sections 3-8 against inputs), all matched unless noted
+- 01: records/01 state stuck, stage planning, checks 0, plan_rejected 2, plan calls outcome invalid x2; a-plan Q1 quotes; taskPlan.ts:55, 122-129 (reason text line 127), 19; jobs.ts:59, 1323-1325, 1335, 1382-1383; jobModel.ts:59 (MAX_TASK_ATTEMPTS 5).
+- 02: stage checking, checks 0, no red_gate event; greet.steps.ts lines 5-6, 8, 12-13, 16-18 (git show main); src/greet.test.ts line 5; stepDefinitions.ts:85-86, 93-96, 228, 379-380, 533 (quoted marker text matches); scenarios.ts:224, 228-230; jobs.ts:2300-2303, 2355.
+- 03: checks[16] worker_command, exit 1, output quoted in section 4 matches the record verbatim; stuck reason "reached its attempt cap (5 attempts)"; model_calls 77; mc[8] scenario_review 285870 ms; mc[19] detail "Rejected: src/greet.test.ts is not one of this task's files (src/greet.ts)."; branch-checks.log line 30 (202863c checks frozen), line 33 (commit count 1).
+- 04: checks[14] and checks[29] fail_first exit 0 with the quoted text; stuck reason cap 5 with failing_check fail_first; split_skipped 1; taskFailFirst.ts:92, 96, 101-108; workerTurn.ts:128-129; jobs.ts:1534; d0e5657 in branch-checks.log line 42.
+- 05: state waiting_for_you, waiting_for approval, stage/current_task/stuck null, decision null, question text, answer option 2 at 16:59:01.926Z, proposal n 1 at 17:05:13.022Z, scenarios new_loud_true (label new) and existing_default_greeting (label keeps_working); jobQueue.ts:21-22 holdsQueue text; milestones.md 1651 "left as is on the server - nothing thrown away"; no 05 record file in run8/records/.
+- 06: record-findings.md 199-201 "never submitted"; no 06 record file.
+- Grading: results.md "Pass rate ... 0/3 = 0%", wall times 319.1 and 398.7; milestones.md 1651 "at most 2 of 5"; milestones.md 1409 "At least 3 of the 5" (M51-AC3).
+- Requirements: FR66 line 601-602; FR67 606-607, 616-617; FR68 624-627 (re-plans once at 627); FR78(A) 697-704; FR78(B) 709-716; FR83 754. All match the diagnosis's citations.
+- M51zd-M51zh milestone headings at milestones.md 1284, 1296, 1308, 1320, 1332 exist (archive pointers not checked).
+
+### Defect found this attempt (one citation)
+- Section 8, last Unresolved item for 03 "commits kept": cites "(`milestones.md:1427`)" for earlier runs' 03 branches recorded as "0 commits". The text "0 commits" is at milestones.md line 1426 ("01-03 branches exist at main 41adcdb with 0 commits"). Line 1427 reads "03 ended stuck with its branch kept but it has no commits" and does not contain "0 commits". Pointer is off by one line; the same wrong pointer appears in part b (b-step-definitions.md Q2.4 and Unresolved), which the diagnosis copies.
+  Narrow fix: change 1427 to 1426 in diagnosis.md section 8. Nothing else in the diagnosis was found wrong.
+
+### Verdict for this attempt
+Packet Tests: exit 0, all 10 names present, 8 level-2 headings.
+Attempt 3 findings: 4 of 4 fixed correctly.
+Acceptance criterion "No statement lacks a source among the inputs": NOT MET on the one line pointer above (1427 should be 1426).
+Files outside .harness/: none changed; diagnosis.md is the only new non-.harness file and is in the allowed list.
+
+## M51-T47b
+
+Commit at check: 03c821d598dcd4bd32c643aa6d3564ed7d2111cd (HEAD). Working tree checked, not committed.
+Check run by: verifier, offline, no model/API/job calls.
+
+Command 1: grep -c 'milestones.md:1426-1427' .harness/evidence/M51/run8-diagnosis/diagnosis.md
+Exit: 0. Output: 1 (expect >= 1)
+
+Command 2: grep -n 'milestones.md:1427' .harness/evidence/M51/run8-diagnosis/diagnosis.md
+Exit: 1. Output: none (expect no output, exit 1)
+
+Command 3: grep -c '^## ' .harness/evidence/M51/run8-diagnosis/diagnosis.md
+Exit: 0. Output: 8 (expect 8)
+
+Line count: before 87, after 87 (before = scratchpad copy diagnosis.before.md).
+Diff against pre-task copy: exactly one changed line (diff shows 1 '<' and 1 '>' line, both on line 84):
+  < ... as earlier runs' 03 branches were recorded as "0 commits" (`milestones.md:1427`) (part b Q2.4).
+  > ... as earlier runs' 03 branches were recorded as "0 commits" (`milestones.md:1426-1427`) (part b Q2.4).
+
+Cited lines in .harness/milestones.md:
+  1426: contains "0 commits" (T4 entry: "01-03 branches exist at main 41adcdb with 0 commits")
+  1427: contains "no commits" ("03 ended stuck with its branch kept but it has no commits")
+  Both texts confirmed with grep -o.
+
+git status --porcelain outside .harness/: none. Tracked diff vs HEAD outside .harness/: none.
+Other untracked entries (all .harness/): .harness/evidence/M51-T47-verifier.log, .harness/evidence/M51-T47-worker.log, .harness/evidence/M51/run8-diagnosis/diagnosis.md, .harness/tasks/M51-T47b.md.
+
+Result: PASS

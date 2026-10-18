@@ -1,0 +1,20 @@
+commit: 03c821d598dcd4bd32c643aa6d3564ed7d2111cd
+$ test -s ... && grep -c "^## " ...
+8
+exit: 0
+$ name loop
+ok 01-ts-farewell
+ok 02-ts-greet-title
+ok 03-ts-greet-hi-impossible
+ok 04-py-farewell
+ok 05-py-greet-shout
+ok M51zd
+ok M51ze
+ok M51zf
+ok M51zg
+ok M51zh
+exit: 0
+$ git status --porcelain
+?? .harness/evidence/M51-T47-verifier.log
+?? .harness/evidence/M51-T47-worker.log
+?? .harness/evidence/M51/run8-diagnosis/diagnosis.md
