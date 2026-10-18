@@ -143,3 +143,133 @@ describe("M51ze: a task's unit test file must exist or be one of its files", () 
     expect(unitTestFilesInCommand(["python", "-m", "pytest", "-q", "--x.py"])).toEqual([]);
   });
 });
+
+describe("validatePlan fix wording and test-only tasks (M51zi)", () => {
+  const wt = mkdtempSync(join(tmpdir(), "plan-fixwording-"));
+  mkdirSync(join(wt, "tests"), { recursive: true });
+  writeFileSync(join(wt, "tests", "test_old.py"), "");
+  const o = { approvedScenarioNames: ["Shout at Ann", "Whisper"], worktreePath: wt };
+  const why = (plan: unknown, extra: object = {}): string => {
+    const r = validatePlan(plan, { ...o, ...extra });
+    if (r.ok) throw new Error("expected a rejection");
+    return r.reasons.join("\n");
+  };
+  afterAll(() => rmSync(wt, { recursive: true, force: true }));
+
+  it("M51zi-AC2: not JSON says to reply with only the JSON plan", () => {
+    const r = why("not json");
+    expect(r).toContain("The reply was not JSON. Reply with only the JSON plan and no other text.");
+  });
+
+  it("M51zi-AC2: wrong shape says to give one object with a tasks list", () => {
+    const r = why({ tasks: [] });
+    expect(r).toContain("with at least one task.");
+    expect(r).toContain(' Reply with one JSON object whose "tasks" list holds at least one task.');
+  });
+
+  it("M51zi-AC2: missing fields says to give all four fields", () => {
+    const r = why({ tasks: [task(), { goal: "x" }] });
+    expect(r).toContain("Task 2 needs a goal (text)");
+    expect(r).toContain(" Give task 2 all four fields with those types.");
+  });
+
+  it("M51zi-AC2: file count says how to fix the count", () => {
+    const r = why({ tasks: [task({ files: ["a.ts", "b.ts", "c.ts"] })] });
+    expect(r).toContain("lists 3 files; a task must list 1 to 2.");
+    expect(r).toContain(" Give task 1 1 to 2 files: list the file it changes, or move extra files into another task.");
+  });
+
+  it("M51zi-AC2: bad path says to use a relative path", () => {
+    const r = why({ tasks: [task({ files: ["../outside.ts"] })] });
+    expect(r).toContain('Task 1 names the file "../outside.ts", which is absolute, contains "..", or is outside the project.');
+    expect(r).toContain(' Use a path relative to the project folder, such as "src/name.ts", with no "..".');
+  });
+
+  it("M51zi-AC2: a refused unit command says to use an allowed command", () => {
+    const checkUnitCommand = () => ({ ok: false as const, reason: "Refused." });
+    const r = why({ tasks: [task({ unit_test_command: "python x" })] }, { checkUnitCommand });
+    expect(r).toContain('Task 1\'s unit_test_command "python x" is not allowed. Refused.');
+    expect(r).toContain(" Use one of the allowed unit test commands named in the instructions.");
+  });
+
+  it("M51zi-AC2: a missing test file says to add it to the task or run an existing one", () => {
+    const r = why({ tasks: [task({ unit_test_command: "pytest tests/test_farewell.py" })] });
+    expect(r).toContain("A task's unit test file must already exist or be one of that task's files.");
+    expect(r).toContain(` Add "tests/test_farewell.py" to task 1's files, or run a test file that already exists.`);
+  });
+
+  it("M51zi-AC2: an unapproved scenario says to use an approved name or remove it", () => {
+    const r = why({ tasks: [task({ scenarios: ["Shout at Ann", "Whisper", "Invented"] })] });
+    expect(r).toContain('Task 1 names the scenario "Invented", which is not one of the approved scenarios.');
+    expect(r).toContain(' Use the exact name of an approved scenario, or remove "Invented" from task 1.');
+  });
+
+  it("M51zi-AC2: an uncovered scenario says to add it to a task", () => {
+    const r = why({ tasks: [task({ scenarios: ["Shout at Ann"] })] });
+    expect(r).toContain('The approved scenario "Whisper" is not covered by any task.');
+    expect(r).toContain(' Add "Whisper" to the scenarios of the task that delivers it.');
+  });
+
+  it("M51zi-AC1: a later task that only adds a new test file for earlier code is rejected", () => {
+    const plan = {
+      tasks: [
+        task({ files: ["src/farewell.ts"], scenarios: ["Shout at Ann"] }),
+        task({ files: ["src/farewell.test.ts"], unit_test_command: "bun test src/farewell.test.ts", scenarios: ["Whisper"] }),
+      ],
+    };
+    const r = why(plan);
+    expect(r).toContain('Task 2 only adds the new test file(s) "src/farewell.test.ts" for code that task 1 changes');
+    expect(r).toContain("Put a new test in the same task as the code it tests");
+    expect(r).toContain("list it in task 1's files, have task 1's unit_test_command run it, and move task 2's scenarios to task 1.");
+  });
+
+  it("M51zi-AC1: the Python shape is rejected the same way", () => {
+    const plan = {
+      tasks: [
+        task({ files: ["greet/farewell.py"], scenarios: ["Shout at Ann"] }),
+        task({ files: ["tests/test_farewell.py"], unit_test_command: "pytest tests/test_farewell.py", scenarios: ["Whisper"] }),
+      ],
+    };
+    expect(why(plan)).toContain('Task 2 only adds the new test file(s) "tests/test_farewell.py" for code that task 1 changes');
+  });
+
+  it("M51zi-AC1: code and its new test together in one task is accepted", () => {
+    const plan = { tasks: [task({ files: ["src/farewell.ts", "src/farewell.test.ts"], unit_test_command: "bun test src/farewell.test.ts" })] };
+    expect(validatePlan(plan, o).ok).toBe(true);
+  });
+
+  it("M51zi-AC1: task 1 holding only a new test file is not rejected", () => {
+    const plan = { tasks: [task({ files: ["src/farewell.test.ts"], unit_test_command: "bun test src/farewell.test.ts" })] };
+    expect(validatePlan(plan, o).ok).toBe(true);
+  });
+
+  it("M51zi-AC1: a test-only task whose test file already exists is not rejected", () => {
+    const plan = {
+      tasks: [
+        task({ files: ["greet/farewell.py"], scenarios: ["Shout at Ann"] }),
+        task({ files: ["tests/test_old.py"], unit_test_command: "pytest tests/test_old.py", scenarios: ["Whisper"] }),
+      ],
+    };
+    expect(validatePlan(plan, o).ok).toBe(true);
+  });
+
+  it("M51zi-AC1: a test-only task is not rejected when every earlier task lists only test files", () => {
+    const plan = {
+      tasks: [
+        task({ files: ["src/a.test.ts"], unit_test_command: "bun test src/a.test.ts", scenarios: ["Shout at Ann"] }),
+        task({ files: ["src/b.test.ts"], unit_test_command: "bun test src/b.test.ts", scenarios: ["Whisper"] }),
+      ],
+    };
+    expect(validatePlan(plan, o).ok).toBe(true);
+  });
+
+  it("M51zi-AC1: a test-only task whose test file an earlier task already lists is not rejected", () => {
+    const plan = {
+      tasks: [
+        task({ files: ["src/farewell.ts", "src/farewell.test.ts"], unit_test_command: "bun test src/farewell.test.ts", scenarios: ["Shout at Ann"] }),
+        task({ files: ["./src/farewell.test.ts"], unit_test_command: "bun test src/farewell.test.ts", scenarios: ["Whisper"] }),
+      ],
+    };
+    expect(validatePlan(plan, o).ok).toBe(true);
+  });
+});

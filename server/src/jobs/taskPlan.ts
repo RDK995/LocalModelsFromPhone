@@ -5,6 +5,7 @@
 
 import { existsSync } from "fs";
 import { isAbsolute, resolve, sep } from "path";
+import { isTestFile } from "./taskGuards";
 
 export interface PlannedTask {
   goal: string;
@@ -54,6 +55,9 @@ export function pathInsideWorktree(path: string, worktreePath: string): boolean 
 /** Planning-prompt sentence for the unit test file check in validatePlan. */
 export const UNIT_TEST_FILE_RULE = "The unit test command's test file must already exist in the project or be one of that task's own files.";
 
+/** Planning-prompt sentence for the test-only-task check in validatePlan. */
+export const NEW_TEST_SAME_TASK_RULE = "A new test goes in the same task as the code it tests, never in a later task on its own.";
+
 const SOURCE_EXT = /\.(py|ts|tsx|js|jsx|mjs|cjs)$/;
 
 /** The test file paths a unit test command names: words ending in a source extension, cut at `::`, never a flag or the value after `-k`. */
@@ -84,15 +88,16 @@ export function validatePlan(
     try {
       value = JSON.parse(value);
     } catch {
-      return { ok: false, reasons: ["The reply was not JSON."] };
+      return { ok: false, reasons: ["The reply was not JSON. Reply with only the JSON plan and no other text."] };
     }
   }
   const tasks = (value as { tasks?: unknown } | null)?.tasks;
   if (typeof value !== "object" || value === null || !Array.isArray(tasks) || tasks.length < 1) {
-    return { ok: false, reasons: ['The reply must be JSON shaped {"tasks":[{"goal","files","unit_test_command","scenarios"}]} with at least one task.'] };
+    return { ok: false, reasons: ['The reply must be JSON shaped {"tasks":[{"goal","files","unit_test_command","scenarios"}]} with at least one task. Reply with one JSON object whose "tasks" list holds at least one task.'] };
   }
   const reasons: string[] = [];
   const covered = new Set<string>();
+  const wellFormed: (PlannedTask | null)[] = [];
   tasks.forEach((t: unknown, i) => {
     const n = i + 1;
     const task = t as Partial<PlannedTask> | null;
@@ -103,37 +108,59 @@ export function validatePlan(
       typeof task.unit_test_command !== "string" ||
       !isStringArray(task.scenarios)
     ) {
-      reasons.push(`Task ${n} needs a goal (text), files (list of text), unit_test_command (text) and scenarios (list of text).`);
+      reasons.push(`Task ${n} needs a goal (text), files (list of text), unit_test_command (text) and scenarios (list of text). Give task ${n} all four fields with those types.`);
+      wellFormed.push(null);
       return;
     }
+    wellFormed.push(task as PlannedTask);
     if (task.files.length < 1 || task.files.length > MAX_TASK_FILES) {
-      reasons.push(`Task ${n} lists ${task.files.length} files; a task must list 1 to ${MAX_TASK_FILES}.`);
+      reasons.push(`Task ${n} lists ${task.files.length} files; a task must list 1 to ${MAX_TASK_FILES}. Give task ${n} 1 to ${MAX_TASK_FILES} files: list the file it changes, or move extra files into another task.`);
     }
     for (const f of task.files) {
       if (!pathInsideWorktree(f, opts.worktreePath)) {
-        reasons.push(`Task ${n} names the file "${f}", which is absolute, contains "..", or is outside the project.`);
+        reasons.push(`Task ${n} names the file "${f}", which is absolute, contains "..", or is outside the project. Use a path relative to the project folder, such as "src/name.ts", with no "..".`);
       }
     }
     const argv = task.unit_test_command.trim().split(/\s+/).filter((w) => w !== "");
     if (opts.checkUnitCommand && argv.length > 0) {
       const checked = opts.checkUnitCommand(argv);
-      if (!checked.ok) reasons.push(`Task ${n}'s unit_test_command "${argv.join(" ")}" is not allowed. ${checked.reason}`);
+      if (!checked.ok) reasons.push(`Task ${n}'s unit_test_command "${argv.join(" ")}" is not allowed. ${checked.reason} Use one of the allowed unit test commands named in the instructions.`);
     }
     for (const file of unitTestFilesInCommand(argv)) {
       const own = task.files.some((f) => stripDotSlash(f) === stripDotSlash(file));
       if (own) continue;
       if (pathInsideWorktree(file, opts.worktreePath) && existsSync(resolve(opts.worktreePath, file))) continue;
       reasons.push(
-        `Task ${n}'s unit_test_command "${argv.join(" ")}" runs the test file "${file}", which does not exist yet and is not one of task ${n}'s files. A task's unit test file must already exist or be one of that task's files.`
+        `Task ${n}'s unit_test_command "${argv.join(" ")}" runs the test file "${file}", which does not exist yet and is not one of task ${n}'s files. A task's unit test file must already exist or be one of that task's files. Add "${file}" to task ${n}'s files, or run a test file that already exists.`
       );
+    }
+    if (task.files.length > 0 && task.files.every((f) => isTestFile(f))) {
+      const earlier = wellFormed.slice(0, i);
+      const listed = new Set(earlier.flatMap((e) => (e ? e.files.map(stripDotSlash) : [])));
+      const allNew = task.files.every(
+        (f) => !listed.has(stripDotSlash(f)) && !(pathInsideWorktree(f, opts.worktreePath) && existsSync(resolve(opts.worktreePath, f)))
+      );
+      let j = -1;
+      for (let x = i - 1; x >= 0; x--) {
+        if (wellFormed[x]?.files.some((f) => !isTestFile(f))) {
+          j = x + 1;
+          break;
+        }
+      }
+      if (allNew && j > 0) {
+        const list = task.files.map((f) => `"${f}"`).join(", ");
+        reasons.push(
+          `Task ${n} only adds the new test file(s) ${list} for code that task ${j} changes; a test added after its code cannot fail first. Put a new test in the same task as the code it tests: list it in task ${j}'s files, have task ${j}'s unit_test_command run it, and move task ${n}'s scenarios to task ${j}.`
+        );
+      }
     }
     for (const s of task.scenarios) {
       if (opts.approvedScenarioNames.includes(s)) covered.add(s);
-      else reasons.push(`Task ${n} names the scenario "${s}", which is not one of the approved scenarios.`);
+      else reasons.push(`Task ${n} names the scenario "${s}", which is not one of the approved scenarios. Use the exact name of an approved scenario, or remove "${s}" from task ${n}.`);
     }
   });
   for (const name of opts.approvedScenarioNames) {
-    if (!covered.has(name)) reasons.push(`The approved scenario "${name}" is not covered by any task.`);
+    if (!covered.has(name)) reasons.push(`The approved scenario "${name}" is not covered by any task. Add "${name}" to the scenarios of the task that delivers it.`);
   }
   if (reasons.length > 0) return { ok: false, reasons };
   return { ok: true, plan: { tasks: tasks as PlannedTask[] } };

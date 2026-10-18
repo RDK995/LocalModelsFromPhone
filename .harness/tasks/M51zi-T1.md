@@ -19,7 +19,7 @@ A. Every reason it returns states the fault AND how to fix it. Keep every existi
 
 B. New reject rule (FR68 within AC55): a task k (k >= 2) is a "test-only task that follows its code" when
   - every entry of task k's files is a test file per `isTestFile` (server/src/jobs/taskGuards.ts:47-50; import it — check there is no import cycle; if there is, move nothing and instead copy the predicate into taskPlan.ts as a non-exported helper with a comment naming the original), AND
-  - every one of those test files does not exist yet in the worktree (same existence check the code already uses at l.124: `pathInsideWorktree(f, wt) && existsSync(resolve(wt, f))` means it exists), AND
+  - every one of those test files is NEW: it does not exist yet in the worktree (same existence check the code already uses at l.124: `pathInsideWorktree(f, wt) && existsSync(resolve(wt, f))` means it exists) AND no earlier task j < k lists it in its files (compare with stripDotSlash). A test file an earlier task already creates is not new for task k — the existing M51ze API test server/src/http/jobsPlanTestFile.test.ts plans task 1 = ["src/kit/farewell.py", "tests/test_farewell.py"] then task 2 = ["tests/test_farewell.py"] and that plan MUST stay accepted, AND
   - some earlier task j < k (well-formed, i.e. one that passed the l.99-107 field check) lists at least one file that is NOT a test file. Use the nearest such j (largest j < k).
   Then push exactly:
   `Task ${k} only adds the new test file(s) ${list} for code that task ${j} changes; a test added after its code cannot fail first. Put a new test in the same task as the code it tests: list it in task ${j}'s files, have task ${j}'s unit_test_command run it, and move task ${k}'s scenarios to task ${j}.`
@@ -41,7 +41,7 @@ Tests to add, in server/src/jobs/taskPlan.test.ts, in a NEW `describe("validateP
 - AC2: one test per reject path 1-9 above, each asserting the reason contains the appended fix sentence (with variables filled in), and still contains the original fault text.
 - AC1: rejected — task 1 files ["src/farewell.ts"], task 2 files ["src/farewell.test.ts"] (not on disk) -> reason contains `Task 2 only adds the new test file(s) "src/farewell.test.ts" for code that task 1 changes` and `Put a new test in the same task as the code it tests`. Python variant: ["greet/farewell.py"] then ["tests/test_farewell.py"].
 - AC1: accepted — one task with files ["src/farewell.ts", "src/farewell.test.ts"] and unit_test_command running that test -> ok: true.
-- AC1 not rejected: task 1 test-only new file (plus valid scenarios coverage); task 2 test-only but its test file exists on disk (use the existing temp-worktree setup in the file); every earlier task lists only test files.
+- AC1 not rejected: task 1 = ["src/farewell.ts", "src/farewell.test.ts"], task 2 = ["src/farewell.test.ts"] (earlier task already lists it); task 1 test-only new file (plus valid scenarios coverage); task 2 test-only but its test file exists on disk (use the existing temp-worktree setup in the file); every earlier task lists only test files.
 Use the file's existing helpers (task(), opts, temp worktree) where they fit; extend them only additively.
 
 Relevant Files:
