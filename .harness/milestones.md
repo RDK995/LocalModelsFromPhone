@@ -1373,7 +1373,7 @@ N/A (evidence tooling, server/scripts; no architecture component)
 
 ## M51zh — The branch-check script accepts tests added to an existing test file and still flags a changed or removed existing test
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -1389,10 +1389,10 @@ N/A (evidence tooling, server/scripts; no architecture component)
 
 ### Acceptance Criteria
 
-- [ ] **M51zh-AC1**: In the script's tests on fixture repositories, a task commit that only appends new test functions to a test file that existed at the job's base commit (Python `def test_...` and TypeScript `test(...)`) is reported as an allowed test addition and not as FROZEN-CHANGE, and a task commit that adds a new test file is not reported as FROZEN-CHANGE.
-- [ ] **M51zh-AC2**: In the same tests, a commit that changes a line of an existing test, removes an existing test, or adds a line inside an existing test's body is reported as FROZEN-CHANGE protected-test; a change to a frozen `.feature` or step-definition file, or to a test the job created and made protected, is still FROZEN-CHANGE.
-- [ ] **M51zh-AC3**: Run read-only on run 7's saved job records and fixture projects (no server call, no model call, no change to the fixture projects), the script reports job 05's commit 6b3fd18 change to tests/test_greet.py as an allowed test addition, prints the OK no-frozen/protected-change line for 05, and re-runs 05's checks with every exit status 0; the output is saved under `.harness/evidence/M51zh/`.
-- [ ] **M51zh-AC4**: `cd server && bun test && bun run typecheck` pass with no test removed or weakened.
+- [x] **M51zh-AC1**: In the script's tests on fixture repositories, a task commit that only appends new test functions to a test file that existed at the job's base commit (Python `def test_...` and TypeScript `test(...)`) is reported as an allowed test addition and not as FROZEN-CHANGE, and a task commit that adds a new test file is not reported as FROZEN-CHANGE.
+- [x] **M51zh-AC2**: In the same tests, a commit that changes a line of an existing test, removes an existing test, or adds a line inside an existing test's body is reported as FROZEN-CHANGE protected-test; a change to a frozen `.feature` or step-definition file, or to a test the job created and made protected, is still FROZEN-CHANGE.
+- [x] **M51zh-AC3**: Run read-only on run 7's saved job records and fixture projects (no server call, no model call, no change to the fixture projects), the script reports job 05's commit 6b3fd18 change to tests/test_greet.py as an allowed test addition, prints the OK no-frozen/protected-change line for 05, and re-runs 05's checks with every exit status 0; the output is saved under `.harness/evidence/M51zh/`.
+- [x] **M51zh-AC4**: `cd server && bun test && bun run typecheck` pass with no test removed or weakened.
 
 ### Baseline
 
@@ -1400,7 +1400,16 @@ c14795d7bcbf5a52026d9274c7a44c83f74a5c87 on m51zh-test-additions-allowed
 
 ### Evidence
 
+- T1 — TEST-ADD rule for test-only additions; protected_tests and frozen rules unchanged: Mid (ORDINARY_IMPLEMENTATION), attempt 3 PASS, verifier PASS; packet .harness/tasks/M51zh-T1.md; commit e501564
+- T2 — run 7 read-only branch checks saved: Cheap (BOUNDED_LOW_RISK), attempt 1 PASS, verifier PASS (independent re-run, identical check lines); packet .harness/tasks/M51zh-T2.md; commit 9c927b0
+- M51zh-AC1: 4 named AC1 tests in server/scripts/m51-branch-checks.test.ts (python append, python append + import, TS append, new py/ts test files status A) pass: TEST-ADD line, no FROZEN-CHANGE, OK line (focused 23/0; .harness/evidence/M51zh-T1-verifier.log)
+- M51zh-AC2: named AC2 tests pass: changed line, removed test, line inserted in python body, line inserted in TS callback, skip decorator above existing test, import-only addition, job-protected test (protected_tests) gaining a test after its add, modified frozen .feature -> FROZEN-CHANGE (plus existing 'a modified frozen file is FROZEN-CHANGE')
+- M51zh-AC3: .harness/evidence/M51zh/run7-branch-checks.log (exit 0): `TEST-ADD 05-py-greet-shout 6b3fd18 tests/test_greet.py (protected-test, status M, new tests only)`, no FROZEN-CHANGE 05 line, `OK no frozen/protected change 05-py-greet-shout`, `CHECK ... final_unit exit 0: uv run pytest`, `CHECK ... final_scenarios exit 0: uv run behave`, no CHECK-FAIL, `PROJECT TREES IDENTICAL before and after`; verifier re-run .harness/evidence/M51zh/run7-branch-checks.verifier.log identical except temp path/timing; ken-code m51-py and m51-ts status empty
+- M51zh-AC4: typecheck exit 0; full suite 113 files in 8 foreground groups, all exit 0, 1272 pass/0 fail (verifier); test-file diff deletes only 2 helper-signature lines (fixture() gained optional baseFiles), no test removed or weakened
+
 ### Validation
+
+`cd server && bun test scripts/m51-branch-checks.test.ts && bun run typecheck && bun test` (full suite as foreground groups of explicit test files, each under the 10-minute cap) — PASS per verifier, .harness/evidence/M51zh-T1-verifier.log; `bash server/scripts/m51-branch-checks.sh .harness/evidence/M51/run7/results.json` (read-only, run 7) — exit 0, .harness/evidence/M51zh/run7-branch-checks.log
 
 ### Review
 
