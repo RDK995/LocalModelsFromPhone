@@ -216,6 +216,19 @@ export const NEW_STEP_EXAMPLE = '{"new_step": "farewell returns \\"Goodbye, Ken!
 /** M51zb: where a new step goes; run 6 replies used new_step as an Examples column name. */
 export const NEW_STEP_PLACE = "new_step is a step in a scenario's steps list (given, when or then), never an Examples column name.";
 
+/** M51zd: the literal new When/Then step the own-values rule points at; it contains no { or }. */
+export const NEW_STEP_OWN_VALUES_EXAMPLE = 'I call farewell with "Ken"';
+
+/** M51zd: a new When or Then step carries its own values, because it cannot read a library step's values (run 7: a frozen step held the name). */
+export const NEW_STEP_OWN_VALUES =
+  "A new When or Then step must carry every value it needs in its own words, because a new step cannot read the values of a library step; " +
+  `for example write ${NEW_STEP_OWN_VALUES_EXAMPLE}, not I call farewell.`;
+
+/** M51zd: a library When step whose code ignores the job's new detail is not reused; the proposal writes a new When step that carries the detail (run 7: a frozen step ignored the title). */
+export const LIBRARY_WHEN_IGNORES_DETAIL =
+  "If a library When step ignores the new detail this job adds (for example a title or a name the job asks for), do not reuse it: " +
+  "write a new When step that carries that detail instead.";
+
 export const NO_NEW_STEP_REASON =
   "The plan adds no new step to check: every step is already in the step library. Add at least one new step (new_step) that checks the behaviour this job asks for. " +
   `Write it as a step in a steps list, for example ${NEW_STEP_EXAMPLE}. ${NEW_STEP_PLACE}`;

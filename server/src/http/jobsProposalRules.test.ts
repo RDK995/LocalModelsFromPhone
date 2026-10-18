@@ -4,7 +4,7 @@ import { tmpdir } from "os";
 import { join } from "path";
 import { createServer, setValidToken, type OllamaStateClient } from "./server";
 import { createProject } from "../jobs/createProject";
-import { NO_NEW_STEP_REASON, NEW_STEP_BRACE_REASON, NEW_STEP_EXAMPLE } from "../jobs/scenarios";
+import { NO_NEW_STEP_REASON, NEW_STEP_BRACE_REASON, NEW_STEP_EXAMPLE, NEW_STEP_PLACE, NEW_STEP_OWN_VALUES, NEW_STEP_OWN_VALUES_EXAMPLE, LIBRARY_WHEN_IGNORES_DETAIL } from "../jobs/scenarios";
 
 // M51j: the proposal request states the two rules its checker enforces (values per library phrase; at least one new step).
 const base = mkdtempSync(join(tmpdir(), "jobs-prop-rules-"));
@@ -183,5 +183,37 @@ describe("proposal request states its rules (Python kit)", () => {
     expect(rejected.detail).toContain('"header" must be a non-empty list of strings');
     const retryText = proposalRequests()[1].messages.map((m: any) => m.content).join("\n");
     expect(retryText).toContain('"header" must be a non-empty list of strings');
+  });
+
+  // M51zd: the proposal request says a new When or Then step carries its own values, and a library When step that ignores the job's detail is not reused.
+  it("M51zd-AC1: the request says a new step carries its own values, with a brace-free quoted example; that example step as a new When step is accepted", async () => {
+    expect(NEW_STEP_OWN_VALUES_EXAMPLE).not.toMatch(/[{}]/);
+    expect(NEW_STEP_OWN_VALUES_EXAMPLE).toContain('"Ken"');
+    const job = await run(
+      JSON.stringify({ feature: "Greeting", scenarios: [{ name: "Greet", given: [{ new_step: "a name is set" }], when: [{ new_step: NEW_STEP_OWN_VALUES_EXAMPLE }], then: [{ new_step: "the greeting is polite" }] }] })
+    );
+    const shown = await waitFor(job.id, "waiting_for_you");
+    const system = proposalRequests()[0].messages.find((m: any) => m.role === "system").content as string;
+    expect(system).toContain(NEW_STEP_OWN_VALUES);
+    expect(system).toContain(NEW_STEP_OWN_VALUES_EXAMPLE);
+    expect(system).toContain("own words");
+    expect(system).toContain("cannot read");
+    expect(shown.events.find((e: any) => e.kind === "proposal_rejected")).toBeUndefined();
+    expect(shown.proposals).toHaveLength(1);
+    expect(JSON.stringify(shown.proposals[0])).toContain(NEW_STEP_OWN_VALUES_EXAMPLE.replace(/"/g, '\\"'));
+  });
+
+  it("M51zd-AC2: the request says a library When step that ignores the new detail is replaced by a new When step; the M51zb example and examples minItems stay", async () => {
+    const job = await run(withNew);
+    await waitFor(job.id, "waiting_for_you");
+    const req = proposalRequests()[0];
+    const system = req.messages.find((m: any) => m.role === "system").content as string;
+    expect(system).toContain(LIBRARY_WHEN_IGNORES_DETAIL);
+    expect(system).toContain("new When step");
+    expect(system).toContain(NEW_STEP_EXAMPLE);
+    expect(system).toContain(NEW_STEP_PLACE);
+    const ex = req.format.properties.scenarios.items.properties.examples;
+    expect(ex.properties.header.minItems).toBe(1);
+    expect(ex.properties.rows.minItems).toBe(1);
   });
 });

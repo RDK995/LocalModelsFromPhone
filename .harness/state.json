@@ -26153,7 +26153,7 @@
       "architecture": "C16 (jobs and projects, D-M36-1)",
       "requirements": [],
       "traces": "AC46, AC49, AC52",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "622bcb82791bc21228f6f81399cf7e6eebb5f5f2 on m51zd-proposal-step-values",
@@ -26163,19 +26163,25 @@
           "id": "M51zd-AC1",
           "text": "Through the server API with a scripted fake Ollama, the scenario proposal request the fake Ollama receives states that a new When or Then step must carry every value it needs in its own words, because a new step cannot read a library step's values, with a literal quoted example (such as `I call farewell with \"Ken\"`) containing no `{` or `}`; the example step, put in a proposal as a new step, passes the proposal check.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "test \"M51zd-AC1: the request says a new step carries its own values...\" server/src/http/jobsProposalRules.test.ts ~l.189 passes (verifier: focused 72/0, group J-runs 0 fail); .harness/evidence/M51zd-T1-verifier-full.log"
+          ]
         },
         {
           "id": "M51zd-AC2",
           "text": "Through the server API with a scripted fake Ollama, the same request states that when a library When step ignores the job's new detail, the proposal writes a new When step instead of reusing it; M51zb's literal new-step example and the Examples `minItems` schema are still in the request.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "test \"M51zd-AC2: the request says a library When step that ignores the new detail...\" server/src/http/jobsProposalRules.test.ts ~l.206 passes; prompt-only, model obedience not claimed; .harness/evidence/M51zd-T1-verifier-full.log"
+          ]
         },
         {
           "id": "M51zd-AC3",
           "text": "`cd server && bun test && bun run typecheck` pass with no test removed or weakened.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "cd server && bun run typecheck EXIT=0; bun test over all 111 test files in 7 foreground groups, 1232 pass/0 fail; Tests Weakened NO; .harness/evidence/M51zd-T1-verifier-full.log"
+          ]
         }
       ],
       "tasks": [
@@ -26193,19 +26199,28 @@
             {
               "attempt": 1,
               "tier": "Cheap",
-              "result": "Worker return never collected (handoff). Tree diff fingerprint a7086af6 (scenarios.ts, jobs.ts import+system text, jobsProposalRules.test.ts: M51zd-AC1/AC2 tests). Verifier (partial): focused 72/0 over 3 files EXIT=0; typecheck EXIT=0; full suite group 1 src/http/[a-d]* 115/0 EXIT=0; group 2 src/http/jobs* still running, groups 3-4 not run; scope OK; Tests Weakened NO. NOT accepted, NOT committed: AC3 full bun test unverified at continuation-1 handoff."
+              "result": "PASS. Worker return reached the coordinator late (claim only, not used as evidence): PASS, full suite in two chunks. Independent verifier (continuation 2) on diff fingerprint a7086af6: focused 72/0 EXIT=0; typecheck EXIT=0; full suite 111 files in 7 foreground groups, 1232 pass/0 fail, every EXIT=0, union set-equal to enumeration; scope OK (3 allowed files); Tests Weakened NO. Red-first order not establishable from final tree. Orphaned background runs (pids 4601, 6568) killed unfinished; not used."
             }
           ],
-          "status": "AWAITING_FULL_SUITE_VERIFICATION",
+          "status": "ACCEPTED",
           "evidence": [
+            ".harness/evidence/M51zd-T1-verifier-full.log",
+            ".harness/evidence/M51zd-T1-verifier.log",
             ".harness/evidence/M51zd-T1-worker.log",
-            ".harness/evidence/M51zd-T1-verifier.log"
+            ".harness/evidence/M51zd-T1-chunk-http.log"
           ]
         }
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "cd server && bun test src/jobs/scenarios.test.ts src/http/jobsProposalRules.test.ts src/http/jobsProposals.test.ts && bun run typecheck && bun test",
+          "result": "PASS (verifier, groups of explicit files, 111 files, 1232 pass/0 fail)",
+          "artifact": ".harness/evidence/M51zd-T1-verifier-full.log",
+          "note": "full bun test takes ~16 min; reviewer should run it in foreground groups under 10 min each"
+        }
+      ],
       "follow_ups": [],
       "complexity_signals": [],
       "ordering_decision": "Ordering: inserted before M51 by the owner decision 2026-10-18 Q1 \"Fix our bugs first (Recommended)\" on the run-7 diagnosis (.harness/evidence/M51/run7-diagnosis/diagnosis.md) and owner decision 2026-10-18 Q2 \"Adding is fine (Recommended)\" on the run-7 diagnosis (.harness/evidence/M51/run7-diagnosis/diagnosis.md): M51zd a-A2 (proposal request: a new When/Then carries every value it needs in its own words; a library When that ignores the new detail is replaced by a new When) -> M51ze b-04-A (plan check: a task's unit test file must already exist or be one of that task's files; one planning-prompt sentence) -> M51zf b-06-A server part (trimmed failure output keeps the failing scenario and step lines) -> M51zg c-C (branch-check script re-runs each ready job's checks from its branch in a scratch clone) -> M51zh Q2 (branch-check script accepts tests added to an existing test file, still flags changed or removed existing tests) -> M51 resumes for run 8 only with a fresh owner OK for one restart and one run. Split five ways on MULTIPLE_OUTCOMES: five independently demonstrable outcomes on separate seams (proposal prompt in jobs.ts/scenarios.ts; validatePlan in taskPlan.ts + planner prompt; trimOutput.ts; m51-branch-checks.sh re-runs; m51-branch-checks.sh test-change classification), as M51za-M51zc were. Ordered as a job meets them, then the evidence script; re-runs before the Q2 rule so the Q2 milestone's offline run-7 check grades job 05 with both. Code and offline tests only: nothing on the Mac changes, no model call. Owns no requirement: these make FR66, FR67, FR68, FR69 and M51-AC3/AC4 work as agreed; no requirement is amended.",
@@ -26213,7 +26228,8 @@
       "planning_notes": [
         "Planning note: Planned 2026-10-18 (owner decision 2026-10-18 Q1 \"Fix our bugs first (Recommended)\" on the run-7 diagnosis (.harness/evidence/M51/run7-diagnosis/diagnosis.md)). Size/shape: 3 criteria (run it); shape OK (AC1-AC2 through the server API with the scripted fake Ollama); complexity signals for this part: none named; part 1 of a five-way plan split on MULTIPLE_OUTCOMES.",
         "Implementation phase 1 (2026-10-18): size/shape re-checked - 3 criteria, AC1-AC2 through the server API, no complexity signals; not split. State-file archiving: 1984 lines but every settled milestone except M51zc (most recent settled) is already archived; the bulk is M51 (IN_PROGRESS) and TODO milestones, so nothing further can be archived.",
-        "Continuation 1 (2026-10-18): worker's own full bun test (pid 4601) and verifier group 2 (pid 6568) still running at handoff; harness policy forbids polling. Next continuation: if the tree diff fingerprint is still a7086af6, read FULL_SUITE_EXIT in the worker log and the group results in the verifier log, then have a fresh verifier run the full `cd server && bun test` (in groups covering every test file) and, on PASS, accept and commit T1."
+        "Continuation 1 (2026-10-18): worker's own full bun test (pid 4601) and verifier group 2 (pid 6568) still running at handoff; harness policy forbids polling. Next continuation: if the tree diff fingerprint is still a7086af6, read FULL_SUITE_EXIT in the worker log and the group results in the verifier log, then have a fresh verifier run the full `cd server && bun test` (in groups covering every test file) and, on PASS, accept and commit T1.",
+        "Continuation 2 (2026-10-18): orphaned pids 4601/6568 killed unfinished; fresh verifier ran full suite in 7 foreground groups, PASS; T1 accepted and committed; status REVIEW. State-file size: milestones.md ~1990 lines, nothing further archivable (bulk is M51 IN_PROGRESS and TODO milestones)."
       ]
     },
     "M51ze": {

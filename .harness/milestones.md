@@ -1323,7 +1323,7 @@ e4c038a4f3b8b4a08fcdb2d8cd88bd52e1e7ac0d on m51zc-uv-run-bare-python-tool
 
 ## M51zd — The scenario proposal request says a new step carries every value it needs in its own words, and a library step that ignores the new detail is replaced by a new one
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -1349,9 +1349,14 @@ C16 (jobs and projects, D-M36-1)
 
 ### Evidence
 
-- T1 (Cheap, haiku, BOUNDED_LOW_RISK; packet .harness/tasks/M51zd-T1.md): attempt 1 - worker return never collected; uncommitted tree diff (fingerprint a7086af6) touches only scenarios.ts, jobs.ts (import + proposal system text), jobsProposalRules.test.ts (new M51zd-AC1/AC2 tests). Verifier, partial (.harness/evidence/M51zd-T1-verifier.log): focused 72 pass/0 fail EXIT=0; typecheck EXIT=0; full-suite group 1 src/http/[a-d]* 115/0 EXIT=0; group 2 src/http/jobs* still running and groups 3-4 not run at continuation-1 handoff; scope OK; Tests Weakened NO. NOT yet accepted or committed: AC3 (full bun test) unverified. Worker's own full run (.harness/evidence/M51zd-T1-worker.log, pid 4601) also still running. Next: confirm diff fingerprint unchanged, fresh verifier runs full suite in groups covering every test file, then accept + commit T1, record validation, set REVIEW.
+- T1 (proposal request: new When/Then carries its own values; library When ignoring the new detail is replaced by a new When; packet .harness/tasks/M51zd-T1.md): Cheap (haiku), attempt 1, routed BOUNDED_LOW_RISK, PASS. Worker return reached the coordinator only after its orchestrator ended (claim: PASS, full suite in two chunks; .harness/evidence/M51zd-T1-worker.log, not used as evidence). Orphaned background runs (pids 4601, 6568) were killed unfinished and are not evidence. Verifier on diff fingerprint a7086af6 (.harness/evidence/M51zd-T1-verifier.log, .harness/evidence/M51zd-T1-verifier-full.log): focused `bun test src/jobs/scenarios.test.ts src/http/jobsProposalRules.test.ts src/http/jobsProposals.test.ts` 72 pass / 0 fail EXIT=0; `bun run typecheck` EXIT=0; full suite as 7 foreground groups of explicit files, union set-equal to all 111 test files, 1232 pass / 0 fail, every EXIT=0; changed files only scenarios.ts, jobs.ts (scenarios import + proposalRequest system text), jobsProposalRules.test.ts; Tests Weakened NO. Red-first order not establishable from the final tree. Accepted and committed (M51zd T1 commit).
+- M51zd-AC1: server/src/http/jobsProposalRules.test.ts it("M51zd-AC1: the request says a new step carries its own values...") (~l.189).
+- M51zd-AC2: server/src/http/jobsProposalRules.test.ts it("M51zd-AC2: the request says a library When step that ignores the new detail...") (~l.206). Prompt only: shows the request states it, not that a model obeys it.
+- M51zd-AC3: typecheck EXIT=0 and full suite 1232 / 0 across 111 files (.harness/evidence/M51zd-T1-verifier-full.log).
 
 ### Validation
+
+- Milestone validation for the reviewer: `cd server && bun test && bun run typecheck`. The full suite takes ~16 minutes, over the 10-minute per-call limit: run it as foreground groups of explicit files (the verifier's 7 group lists covered all 111 files), never as a background run. Last result: PASS, 1232 pass / 0 fail, typecheck clean (.harness/evidence/M51zd-T1-verifier-full.log).
 
 ### Review
 
@@ -1363,6 +1368,7 @@ C16 (jobs and projects, D-M36-1)
 
 - Planning note: Planned 2026-10-18 (owner decision 2026-10-18 Q1 "Fix our bugs first (Recommended)" on the run-7 diagnosis (.harness/evidence/M51/run7-diagnosis/diagnosis.md)). Size/shape: 3 criteria (run it); shape OK (AC1-AC2 through the server API with the scripted fake Ollama); complexity signals for this part: none named; part 1 of a five-way plan split on MULTIPLE_OUTCOMES.
 - Ordering: inserted before M51 by the owner decision 2026-10-18 Q1 "Fix our bugs first (Recommended)" on the run-7 diagnosis (.harness/evidence/M51/run7-diagnosis/diagnosis.md) and owner decision 2026-10-18 Q2 "Adding is fine (Recommended)" on the run-7 diagnosis (.harness/evidence/M51/run7-diagnosis/diagnosis.md): M51zd a-A2 (proposal request: a new When/Then carries every value it needs in its own words; a library When that ignores the new detail is replaced by a new When) -> M51ze b-04-A (plan check: a task's unit test file must already exist or be one of that task's files; one planning-prompt sentence) -> M51zf b-06-A server part (trimmed failure output keeps the failing scenario and step lines) -> M51zg c-C (branch-check script re-runs each ready job's checks from its branch in a scratch clone) -> M51zh Q2 (branch-check script accepts tests added to an existing test file, still flags changed or removed existing tests) -> M51 resumes for run 8 only with a fresh owner OK for one restart and one run. Split five ways on MULTIPLE_OUTCOMES: five independently demonstrable outcomes on separate seams (proposal prompt in jobs.ts/scenarios.ts; validatePlan in taskPlan.ts + planner prompt; trimOutput.ts; m51-branch-checks.sh re-runs; m51-branch-checks.sh test-change classification), as M51za-M51zc were. Ordered as a job meets them, then the evidence script; re-runs before the Q2 rule so the Q2 milestone's offline run-7 check grades job 05 with both. Code and offline tests only: nothing on the Mac changes, no model call. Owns no requirement: these make FR66, FR67, FR68, FR69 and M51-AC3/AC4 work as agreed; no requirement is amended.
+- Continuation 2 (2026-10-18): T1 accepted on a fresh verifier full-suite run; status REVIEW. milestones.md ~1990 lines: nothing further archivable (bulk is M51 IN_PROGRESS and TODO milestones; M51zc is most recently settled).
 
 ## M51ze — A plan whose task runs a unit test file that does not exist yet and is not one of that task's files is sent back with the reason
 
