@@ -1,0 +1,4 @@
+commit: c37bac5fc491bf7f13ec53dc9ef9bad223e3385b
+$ test -s .harness/evidence/M51/run8/record-findings.md && grep -c "^## " .harness/evidence/M51/run8/record-findings.md
+7
+exit=0
