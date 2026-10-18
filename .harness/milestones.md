@@ -1407,7 +1407,7 @@ C16 (jobs and projects, D-M36-1)
 - [ ] **M51zi-AC1**: Through the server API with a scripted fake Ollama, a plan whose later task only adds a new test file for code an earlier task changes is sent back with a reason saying to put the new test in the same task as the code it tests, and the planner's retry request carries that reason; a plan with each new test in the same task as its code is accepted.
 - [ ] **M51zi-AC2**: Every reason the plan check returns (taskPlan.ts reject paths) states how to fix the plan as well as the fault; a test per reject path asserts the fix wording, and through the server API with a scripted fake Ollama the retry request after a rejected plan contains it.
 - [ ] **M51zi-AC3**: The planning request the fake Ollama receives says, in one sentence, that a new test goes in the same task as the code it tests; existing plan-check tests (M51f, M51l, M51za, M51ze) still pass unchanged.
-- [ ] **M51zi-AC4**: `cd server && bun test && bun run typecheck` pass with no test removed or weakened (full suite run as foreground groups of explicit test files, each under the 10-minute shell cap).
+- [ ] **M51zi-AC4**: Focused server tests (the test files for the code this milestone changes, plus directly dependent test files) and `cd server && bun run typecheck` pass, with no test removed or weakened. The full `bun test` suite is not run per milestone (owner instruction 2026-10-18: "running this every milestone is too much. Let's just run a subset of the tests and the whole lot at the end when milestones are complete"); it is run once in M51zo-AC4.
 
 ### Baseline
 
@@ -1463,7 +1463,7 @@ C16 (jobs and projects, D-M36-1)
 
 - [ ] **M51zj-AC1**: Through the server API with a scripted fake Ollama, a scenario proposal in which a step labelled new matches a library step pattern (a TypeScript cucumber-expression library step and a Python behave library step) is sent back with a reason naming the step and the library step it matches, and the retry request carries that reason.
 - [ ] **M51zj-AC2**: In the same tests, a proposal whose new steps match no library step, and one that reuses a library step unlabelled as new, pass the proposal check as before; existing proposal-check tests still pass unchanged.
-- [ ] **M51zj-AC3**: `cd server && bun test && bun run typecheck` pass with no test removed or weakened (full suite run as foreground groups of explicit test files, each under the 10-minute shell cap).
+- [ ] **M51zj-AC3**: Focused server tests (the test files for the code this milestone changes, plus directly dependent test files) and `cd server && bun run typecheck` pass, with no test removed or weakened. The full `bun test` suite is not run per milestone (owner instruction 2026-10-18: "running this every milestone is too much. Let's just run a subset of the tests and the whole lot at the end when milestones are complete"); it is run once in M51zo-AC4.
 
 ### Baseline
 
@@ -1504,7 +1504,7 @@ C4 (server HTTP layer), C16 (jobs and projects, D-M36-1)
 - [ ] **M51zk-AC2**: Allow and refuse are answered through new server API routes; on refuse the worker is told and continues within its current attempt, and in both cases the number of FR67 step-definition attempts used is unchanged by the request.
 - [ ] **M51zk-AC3**: A third replacement request in one job is refused by code without pausing the job, and the worker is given the reason.
 - [ ] **M51zk-AC4**: The job record (FR76) holds each request, the owner's answer, and the old and new code.
-- [ ] **M51zk-AC5**: `cd server && bun test && bun run typecheck` pass with no test removed or weakened (full suite run as foreground groups of explicit test files, each under the 10-minute shell cap).
+- [ ] **M51zk-AC5**: Focused server tests (the test files for the code this milestone changes, plus directly dependent test files) and `cd server && bun run typecheck` pass, with no test removed or weakened. The full `bun test` suite is not run per milestone (owner instruction 2026-10-18: "running this every milestone is too much. Let's just run a subset of the tests and the whole lot at the end when milestones are complete"); it is run once in M51zo-AC4.
 
 ### Baseline
 
@@ -1545,7 +1545,7 @@ C16 (jobs and projects, D-M36-1)
 - [ ] **M51zl-AC2**: At the red gate every existing scenario in the project that uses the replaced step is also run: if one fails, the red gate fails with that scenario named; when they pass and FR67's own rules hold, the replacement is hashed and frozen with the other step files (FR69).
 - [ ] **M51zl-AC3**: A change to a library step file without an allowed request still fails as a frozen-file change, in the step-definition stage and in the per-task frozen-file guard.
 - [ ] **M51zl-AC4**: On approve at sign-off the project's library step file holds the replacement on the approved branch; the starter kit files are unchanged.
-- [ ] **M51zl-AC5**: `cd server && bun test && bun run typecheck` pass with no test removed or weakened (full suite run as foreground groups of explicit test files, each under the 10-minute shell cap).
+- [ ] **M51zl-AC5**: Focused server tests (the test files for the code this milestone changes, plus directly dependent test files) and `cd server && bun run typecheck` pass, with no test removed or weakened. The full `bun test` suite is not run per milestone (owner instruction 2026-10-18: "running this every milestone is too much. Let's just run a subset of the tests and the whole lot at the end when milestones are complete"); it is run once in M51zo-AC4.
 
 ### Baseline
 
@@ -1585,7 +1585,7 @@ C16 (jobs and projects, D-M36-1); evidence tooling under server/scripts (no arch
 - [ ] **M51zm-AC1**: Through the server API with a scripted fake Ollama, every model call in a job's record holds the full request it sent (messages and options) as well as its reply.
 - [ ] **M51zm-AC2**: In the driver's tests against a server with a scripted fake Ollama, a job spec's answer for a library-step replacement request (allow or refuse) is given when the job pauses for one; the job 02 spec allows it, and `--only 02-ts-greet-title` runs that job alone.
 - [ ] **M51zm-AC3**: In the branch-check script's tests on fixture repositories, a library step-definition change recorded as an FR84-allowed replacement is reported as allowed, and any other change to a library step file is reported as FROZEN-CHANGE.
-- [ ] **M51zm-AC4**: `cd server && bun test && bun run typecheck` pass with no test removed or weakened (full suite run as foreground groups of explicit test files, each under the 10-minute shell cap).
+- [ ] **M51zm-AC4**: Focused server tests (the test files for the code this milestone changes, plus directly dependent test files) and `cd server && bun run typecheck` pass, with no test removed or weakened. The full `bun test` suite is not run per milestone (owner instruction 2026-10-18: "running this every milestone is too much. Let's just run a subset of the tests and the whole lot at the end when milestones are complete"); it is run once in M51zo-AC4.
 
 ### Baseline
 
@@ -1665,6 +1665,7 @@ C1 (phone screens), C2 (app server client)
 - [ ] **M51zo-AC1**: In the app's tests, the job screen for a job waiting for a library-step replacement answer shows the step's sentence and the reason, with the old and new code folded by default and shown when unfolded.
 - [ ] **M51zo-AC2**: In the same tests, Allow and Refuse call the server's library-step allow and refuse routes for that job, and a job waiting for a package request still shows the package request as before.
 - [ ] **M51zo-AC3**: The app's test suite and typecheck pass with no test removed or weakened, and `cd server && bun run typecheck` passes with the shared API types.
+- [ ] **M51zo-AC4**: End of batch (owner instruction 2026-10-18): the full server suite `cd server && bun test && bun run typecheck` passes with no test removed or weakened against 97111b1, run as foreground groups of explicit test files, each under the 10-minute shell cap; this is the deferred full-suite check for M51zi-M51zo.
 
 ### Baseline
 

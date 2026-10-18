@@ -26863,7 +26863,7 @@
         },
         {
           "id": "M51zi-AC4",
-          "text": "`cd server && bun test && bun run typecheck` pass with no test removed or weakened (full suite run as foreground groups of explicit test files, each under the 10-minute shell cap).",
+          "text": "Focused server tests (the test files for the code this milestone changes, plus directly dependent test files) and `cd server && bun run typecheck` pass, with no test removed or weakened. The full `bun test` suite is not run per milestone (owner instruction 2026-10-18: \"running this every milestone is too much. Let's just run a subset of the tests and the whole lot at the end when milestones are complete\"); it is run once in M51zo-AC4.",
           "status": "PENDING",
           "evidence": [
             "typecheck exit 0; focused + directly dependent files 82 pass 0 fail; no test removed or weakened (git diff 97111b1). Full server suite deliberately NOT run per owner instruction 2026-10-18 (full suite to run once after the current milestone batch); 86 of 114 files (groups G1-G10) happened to run before the instruction arrived, all pass (.harness/evidence/M51zi-T2-verifier.log)"
@@ -26976,7 +26976,7 @@
         },
         {
           "id": "M51zj-AC3",
-          "text": "`cd server && bun test && bun run typecheck` pass with no test removed or weakened (full suite run as foreground groups of explicit test files, each under the 10-minute shell cap).",
+          "text": "Focused server tests (the test files for the code this milestone changes, plus directly dependent test files) and `cd server && bun run typecheck` pass, with no test removed or weakened. The full `bun test` suite is not run per milestone (owner instruction 2026-10-18: \"running this every milestone is too much. Let's just run a subset of the tests and the whole lot at the end when milestones are complete\"); it is run once in M51zo-AC4.",
           "status": "PENDING",
           "evidence": []
         }
@@ -27032,7 +27032,7 @@
         },
         {
           "id": "M51zk-AC5",
-          "text": "`cd server && bun test && bun run typecheck` pass with no test removed or weakened (full suite run as foreground groups of explicit test files, each under the 10-minute shell cap).",
+          "text": "Focused server tests (the test files for the code this milestone changes, plus directly dependent test files) and `cd server && bun run typecheck` pass, with no test removed or weakened. The full `bun test` suite is not run per milestone (owner instruction 2026-10-18: \"running this every milestone is too much. Let's just run a subset of the tests and the whole lot at the end when milestones are complete\"); it is run once in M51zo-AC4.",
           "status": "PENDING",
           "evidence": []
         }
@@ -27088,7 +27088,7 @@
         },
         {
           "id": "M51zl-AC5",
-          "text": "`cd server && bun test && bun run typecheck` pass with no test removed or weakened (full suite run as foreground groups of explicit test files, each under the 10-minute shell cap).",
+          "text": "Focused server tests (the test files for the code this milestone changes, plus directly dependent test files) and `cd server && bun run typecheck` pass, with no test removed or weakened. The full `bun test` suite is not run per milestone (owner instruction 2026-10-18: \"running this every milestone is too much. Let's just run a subset of the tests and the whole lot at the end when milestones are complete\"); it is run once in M51zo-AC4.",
           "status": "PENDING",
           "evidence": []
         }
@@ -27138,7 +27138,7 @@
         },
         {
           "id": "M51zm-AC4",
-          "text": "`cd server && bun test && bun run typecheck` pass with no test removed or weakened (full suite run as foreground groups of explicit test files, each under the 10-minute shell cap).",
+          "text": "Focused server tests (the test files for the code this milestone changes, plus directly dependent test files) and `cd server && bun run typecheck` pass, with no test removed or weakened. The full `bun test` suite is not run per milestone (owner instruction 2026-10-18: \"running this every milestone is too much. Let's just run a subset of the tests and the whole lot at the end when milestones are complete\"); it is run once in M51zo-AC4.",
           "status": "PENDING",
           "evidence": []
         }
@@ -27237,6 +27237,12 @@
         {
           "id": "M51zo-AC3",
           "text": "The app's test suite and typecheck pass with no test removed or weakened, and `cd server && bun run typecheck` passes with the shared API types.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51zo-AC4",
+          "text": "End of batch (owner instruction 2026-10-18): the full server suite `cd server && bun test && bun run typecheck` passes with no test removed or weakened against 97111b1, run as foreground groups of explicit test files, each under the 10-minute shell cap; this is the deferred full-suite check for M51zi-M51zo.",
           "status": "PENDING",
           "evidence": []
         }
