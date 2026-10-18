@@ -1362,7 +1362,7 @@ de18d8600e80e095d373e21e0f780335d761ede2 on m51zf-failure-keeps-scenario-step
 
 ## M51zg — The branch-check script re-runs each ready job's checks from its own branch and reports every command's exit status
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -1388,9 +1388,14 @@ N/A (evidence tooling, server/scripts; no architecture component)
 
 ### Evidence
 
-- T1 — branch-check script re-runs final checks in a scratch clone: Mid (ORDINARY_IMPLEMENTATION), packet .harness/tasks/M51zg-T1.md; in progress
+- T1 — branch-check script re-runs final checks in a scratch clone: Mid (ORDINARY_IMPLEMENTATION), attempt 3 PASS, verifier PASS; packet .harness/tasks/M51zg-T1.md
+- M51zg-AC1: 3 named AC1 tests in server/scripts/m51-branch-checks.test.ts pass (focused 10/0; .harness/evidence/M51zg-T1-verifier.log)
+- M51zg-AC2: 2 named AC2 tests pass (project refs/worktrees/HEAD/status unchanged; scratch TMPDIR empty; old text gone, header describes re-run)
+- M51zg-AC3: typecheck exit 0; full suite 113 files in 7 foreground groups, all exit 0, 1411 pass/0 fail; no test removed or weakened
 
 ### Validation
+
+`cd server && bun test scripts/m51-branch-checks.test.ts && bun run typecheck && bun test` (full suite as foreground groups of explicit test files, each under the 10-minute cap) — PASS per verifier, .harness/evidence/M51zg-T1-verifier.log
 
 ### Review
 
@@ -1403,6 +1408,7 @@ N/A (evidence tooling, server/scripts; no architecture component)
 - Planning note: Planned 2026-10-18 (owner decision 2026-10-18 Q1 "Fix our bugs first (Recommended)" on the run-7 diagnosis (.harness/evidence/M51/run7-diagnosis/diagnosis.md)). Size/shape: 3 criteria (run it); shape OK (AC1-AC2 through the script's own command line, run by its test); complexity signals for this part: none named; part 4 of a five-way plan split on MULTIPLE_OUTCOMES.
 - Ordering: inserted before M51 by the owner decision 2026-10-18 Q1 "Fix our bugs first (Recommended)" on the run-7 diagnosis (.harness/evidence/M51/run7-diagnosis/diagnosis.md) and owner decision 2026-10-18 Q2 "Adding is fine (Recommended)" on the run-7 diagnosis (.harness/evidence/M51/run7-diagnosis/diagnosis.md): M51zd a-A2 (proposal request: a new When/Then carries every value it needs in its own words; a library When that ignores the new detail is replaced by a new When) -> M51ze b-04-A (plan check: a task's unit test file must already exist or be one of that task's files; one planning-prompt sentence) -> M51zf b-06-A server part (trimmed failure output keeps the failing scenario and step lines) -> M51zg c-C (branch-check script re-runs each ready job's checks from its branch in a scratch clone) -> M51zh Q2 (branch-check script accepts tests added to an existing test file, still flags changed or removed existing tests) -> M51 resumes for run 8 only with a fresh owner OK for one restart and one run. Split five ways on MULTIPLE_OUTCOMES: five independently demonstrable outcomes on separate seams (proposal prompt in jobs.ts/scenarios.ts; validatePlan in taskPlan.ts + planner prompt; trimOutput.ts; m51-branch-checks.sh re-runs; m51-branch-checks.sh test-change classification), as M51za-M51zc were. Ordered as a job meets them, then the evidence script; re-runs before the Q2 rule so the Q2 milestone's offline run-7 check grades job 05 with both. Code and offline tests only: nothing on the Mac changes, no model call. Owns no requirement: these make FR66, FR67, FR68, FR69 and M51-AC3/AC4 work as agreed; no requirement is amended.
 - Archiving: milestones.md was 1948 lines at M51zg open; M51ze archived to .harness/archive/M51ze.md (1948 -> 1905 = 1948 - 55 + 12). Remaining length is dominated by M51 (IN_PROGRESS, ~425 lines), which cannot be archived while active.
+- Scratch clones carry no untracked node_modules or .venv: a TypeScript job's `bun test`/cucumber final check may fail in the clone for want of installed packages (not exercised here; run 7's only ready job is Python). Consider linking the project's node_modules into the clone before M51 run 8.
 
 ## M51zh — The branch-check script accepts tests added to an existing test file and still flags a changed or removed existing test
 
