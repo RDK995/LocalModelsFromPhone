@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M51zg",
+  "current_milestone": "M51zh",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -26678,10 +26678,10 @@
       "architecture": "N/A (evidence tooling, server/scripts; no architecture component)",
       "requirements": [],
       "traces": "AC49, AC52",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "c14795d7bcbf5a52026d9274c7a44c83f74a5c87 on m51zh-test-additions-allowed",
       "as_built": null,
       "criteria": [
         {
@@ -26709,11 +26709,27 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M51zh-T1",
+          "title": "branch-check script reports test-only additions to a test file as TEST-ADD; changed/removed/entered existing tests and job-protected tests stay FROZEN-CHANGE",
+          "packet": ".harness/tasks/M51zh-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "bash + inline python3 classification of a per-file diff (test spans old vs new) with fixture-repo tests; span edge cases make it more than mechanical"
+          },
+          "attempts": [],
+          "status": "IN_PROGRESS"
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
-      "follow_ups": [],
+      "follow_ups": [
+        "Archiving: milestones.md was 1920 lines at M51zh open; M51zf archived to .harness/archive/M51zf.md (1920 -> 1877 = 1920 - 55 + 12). Remaining length is dominated by ~125 archived stubs and M51 (IN_PROGRESS, ~425 lines), which cannot be archived while active."
+      ],
       "complexity_signals": [],
       "ordering_decision": "Ordering: inserted before M51 by the owner decision 2026-10-18 Q1 \"Fix our bugs first (Recommended)\" on the run-7 diagnosis (.harness/evidence/M51/run7-diagnosis/diagnosis.md) and owner decision 2026-10-18 Q2 \"Adding is fine (Recommended)\" on the run-7 diagnosis (.harness/evidence/M51/run7-diagnosis/diagnosis.md): M51zd a-A2 (proposal request: a new When/Then carries every value it needs in its own words; a library When that ignores the new detail is replaced by a new When) -> M51ze b-04-A (plan check: a task's unit test file must already exist or be one of that task's files; one planning-prompt sentence) -> M51zf b-06-A server part (trimmed failure output keeps the failing scenario and step lines) -> M51zg c-C (branch-check script re-runs each ready job's checks from its branch in a scratch clone) -> M51zh Q2 (branch-check script accepts tests added to an existing test file, still flags changed or removed existing tests) -> M51 resumes for run 8 only with a fresh owner OK for one restart and one run. Split five ways on MULTIPLE_OUTCOMES: five independently demonstrable outcomes on separate seams (proposal prompt in jobs.ts/scenarios.ts; validatePlan in taskPlan.ts + planner prompt; trimOutput.ts; m51-branch-checks.sh re-runs; m51-branch-checks.sh test-change classification), as M51za-M51zc were. Ordered as a job meets them, then the evidence script; re-runs before the Q2 rule so the Q2 milestone's offline run-7 check grades job 05 with both. Code and offline tests only: nothing on the Mac changes, no model call. Owns no requirement: these make FR66, FR67, FR68, FR69 and M51-AC3/AC4 work as agreed; no requirement is amended.",
       "plan": null,
