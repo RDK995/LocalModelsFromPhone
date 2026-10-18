@@ -1,5 +1,5 @@
 import { describe, it, expect, afterAll } from "bun:test";
-import { mkdtempSync, rmSync, writeFileSync } from "fs";
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
 import { createServer, setValidToken, type OllamaStateClient } from "./server";
@@ -99,7 +99,8 @@ describe("plan unit test file must exist or be a task file (M51ze)", () => {
     await createProject(configFile, { name: "pydemo", language: "python" });
   }, 240000);
 
-  it("M51ze-AC1: a plan whose task 1 runs task 2's absent test file is sent back with the reason; the corrected re-plan is accepted", async () => {
+  it("M51ze-AC1: a plan whose task 1 runs task 2's absent test file is sent back with the reason; the corrected re-plan is accepted and the job goes on to its tasks", async () => {
+    expect(existsSync(join(base, "root", "pydemo", "tests/test_farewell.py"))).toBe(false);
     const id = await approved([plan(task1Bad, task2), plan(task1Good, task2)]);
     const job = await waitUntil(id, (j) => kinds(j).includes("plan_accepted"), "plan_accepted");
     const calls = job.model_calls.filter((c: any) => c.step === "plan");
@@ -112,6 +113,10 @@ describe("plan unit test file must exist or be a task file (M51ze)", () => {
     expect(plans[1].messages[1].content).toContain("Your previous plan was rejected");
     expect(plans[1].messages[1].content).toContain('Task 1\'s unit_test_command "pytest tests/test_farewell.py" runs the test file "tests/test_farewell.py"');
     expect(job.plan.tasks[0].files).toContain("tests/test_farewell.py");
+    const started = await waitUntil(id, (j) => j.model_calls.some((c: any) => c.step === "worker"), "a worker turn for task 1");
+    expect(started.model_calls.some((c: any) => c.step === "worker")).toBe(true);
+    // Let the job settle so its later task turns do not consume the replies or requests of the next test.
+    await waitUntil(id, (j) => j.state !== "queued" && j.state !== "running", "the job to settle");
   }, 240000);
 
   it("M51ze-AC3: the plan request says a task's unit test file must already exist or be one of that task's files", async () => {
