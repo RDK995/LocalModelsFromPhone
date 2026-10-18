@@ -604,7 +604,8 @@ requirements → milestones → review flow) come later.
   proposal passes FR78's scenario review before the owner sees it. Nothing in the project changes
   before approval. (Amended 2026-10-13: labels and FR78's review.)
 - [FR67] **Checks fail first, then are locked.** After approval, the worker writes step definitions
-  for the new steps only. They then pass, in order and stopping at the first failure: FR79's lint
+  for the new steps only, plus any library-step replacement the owner allows under FR84 (amended
+  2026-10-18). They then pass, in order and stopping at the first failure: FR79's lint
   and typecheck; FR78's step-definition review; and the red gate, where the server proves: a strict
   dry run reports zero undefined or pending steps; every *new* scenario fails, and fails on a `Then`
   step's assertion — a scenario that is undefined, pending, or errors in a `Given`/`When` step or at
@@ -755,6 +756,22 @@ requirements → milestones → review flow) come later.
   the project's step-definition files as they were before the job (the step library's code),
   marked as already in the project and not under review, so the review can tell a step the feature
   reuses from a missing one, and can fail new files that define an existing step again.
+- [FR84] **Replacing a library step needs the owner's OK** (added 2026-10-18). While writing step
+  definitions (FR67), the worker may ask to replace the definition of a library step the approved
+  scenarios use, with a plain-words reason (e.g. the library `Then` reads state a new `When`
+  cannot set). The job pauses (*waiting for you*, as FR70) and the phone shows the step's sentence,
+  the reason, and the old and new code (collapsed by default). **Allow:** the replacement is kept in
+  the job's step files in place of the library definition (it is not stripped as a redefinition),
+  FR79 and FR78(B) check it as new code, and at the red gate every existing scenario in the project
+  that uses the step must still pass, as well as FR67's own rules; once proven it is hashed and
+  frozen with the other step files (FR69). **Refuse:** the worker is told and continues within its
+  current attempt. Asking uses none of FR67's attempts; at most 2 replacement requests per job, a
+  third is refused by code with the reason given to the worker. Any change to a library step file
+  other than an allowed replacement is still a frozen-file change (FR69), and the evidence
+  branch-check script reports an allowed replacement as allowed and any other library change as
+  forbidden. On **approve** at sign-off (FR72) the replacement becomes the project's library
+  definition; the starter kits (FR64) do not change. The request, the owner's answer and the old
+  and new code are kept in the job record (FR76).
 
 ## Acceptance Criteria
 
@@ -1051,6 +1068,35 @@ All proven against the live Mac Studio and Ollama, not mocks.
     asked to review; swap time is not counted in the job time budget; the step-definition review
     request contains the project's pre-job step-definition files marked as not under review; the
     review records name the review model.
+54. **AC54** — Automated tests with a scripted fake Ollama prove FR84: a replacement request pauses
+    the job *waiting for you* with the step sentence, reason and old/new code; on allow the
+    replacement is kept (not stripped), goes through FR79 and FR78(B), and the red gate also runs
+    every existing scenario using the step; on refuse the worker is told and no FR67 attempt is
+    used; a third request in a job is refused by code; a library change without an allowed request
+    still fails as a frozen-file change; the branch-check script reports an allowed replacement as
+    allowed and an unallowed library change as forbidden; on approve the replacement is the
+    project's library definition; the job record holds the request, answer and both versions.
+55. **AC55** — Automated tests prove the run-8 fixes within FR66 and FR68 (owner decision
+    2026-10-18): a plan-check refusal tells the planner how to fix the plan, not only the fault; a
+    plan with a task that only adds a new test for code an earlier task changes is sent back
+    (a new test goes in the same task as the code it tests); a proposal step marked *new* whose
+    words match an existing library step is sent back with the reason.
+56. **AC56** — Single-job live proof before the next six-job run (owner decision 2026-10-18): with
+    FR84 and AC55's fixes in place, the prepared job 02 (`02-ts-greet-title`) alone runs end to end
+    on the live Mac through the server API with the FR81/FR82 models and scripted owner answers
+    that allow a library-step replacement request. A Claude session watches the run live, keeps a
+    timestamped log, and may stop the job early once it is *stuck* or shows no new job event for 15
+    minutes. The run records the full request as well as the reply of every model call. One owner
+    OK covers up to 3 tries, each one com.harness.server restart onto the current code plus one run
+    of job 02; between tries only fixes within the agreed requirements are made, through the normal
+    planned build, check and review; a fix needing a requirement change stops and goes to the
+    owner. It passes when job 02 reaches *ready for sign-off*, the branch-check script re-runs its
+    checks from its branch with every check passing, and no frozen or protected file changed other
+    than an FR84-allowed replacement. The tries stop at the first pass; after a third failed try the
+    result goes to the owner. This is the one exception to "a failed step is not repeated" and
+    applies only to these tries. AC52's six-job bar (at least 3 of 5 possible jobs, impossible job
+    stuck, no frozen or protected change) is unchanged and its next run happens only after AC56
+    passes and with a fresh owner OK.
 
 ## Constraints
 
@@ -1696,6 +1742,24 @@ All proven against the live Mac Studio and Ollama, not mocks.
   adds FR82, FR83, AC53. Made by Claude, not separately asked: the review model's `num_ctx` matches
   the job's; FR77's Ollama version check covers it; FR83 sends all pre-job step-definition files
   (toy projects are small). The live run needs a fresh owner OK for the Mac time (about 15 minutes).
+- **After run 8: replace library steps with the owner's OK; job 02 alone first** (human,
+  2026-10-18). Run 8 (owner-stopped, 0 of 3 finished possible jobs; diagnosis
+  `.harness/evidence/M51/run8-diagnosis/diagnosis.md`): 01 and 04 stuck on plan shape, 02 stuck
+  because a frozen library `Then` reads state private to the library step file that a new `When`
+  cannot set, and FR67 forbade changing it. Owner's escalation answer (verbatim): "Fix ours change
+  a rule and then I’d like to run test one that should pass and log and monitor this run closely
+  using Claude, we will focus on getting this one working before moving onto the full suite to
+  save time". Rule fix (asked: fix the kits / let the AI replace old steps / steer around it):
+  "Ai can replace old steps but needs human approval to do to" → FR84. When asked (asked: when the
+  AI needs it / up front with the test plan): "When the AI needs it (Recommended)". Which job
+  (asked: 05 / 01 / 02): "Job 02, the title one". Retries (asked: ask before each / up to 3 then ask
+  / watch only): "Up to 3 tries, then ask" → AC56. Full write-up shown and agreed ("Yes, write it
+  up (Recommended)"). Fixes read as within FR66/FR68 with no amendment (diagnosis a-1, a-2, b-A1)
+  → AC55. Amends FR67 and the M51 "not repeated" rule for AC56's tries only; adds FR84, AC54-AC56.
+  Made by Claude, not separately asked: asking uses no FR67 attempt; at most 2 requests per job;
+  15 minutes with no new job event counts as stuck for early stop; starter kits unchanged; full
+  model request bodies recorded for the AC56 run (the diagnosis found them missing). Each AC56
+  try and the next six-job run still need the owner's OK as stated in AC56.
 
 ## Open Questions
 
