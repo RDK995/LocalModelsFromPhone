@@ -24,7 +24,7 @@ import { runFailFirst } from "./taskFailFirst";
 import { commitPaths, restoreAfterRejection, runGuard, sha256Of, violationText } from "./taskGuards";
 import { CHECK_TIMEOUT_MS, runFinalChecks, runTaskChecks, type CheckName } from "./taskChecks";
 import { allowedUnitTestCommands } from "./allowList";
-import { PLAN_SCHEMA, validatePlan, type PlannedTask } from "./taskPlan";
+import { PLAN_SCHEMA, UNIT_TEST_FILE_RULE, validatePlan, type PlannedTask } from "./taskPlan";
 import { trimFailureOutput } from "./trimOutput";
 import { WORKER_ACTION_SCHEMA, applyEdit, editFormNote, parseWorkerAction } from "./workerTurn";
 import { canonicalAction, detectLoop, type TurnRecord } from "./loopGuards";
@@ -1332,7 +1332,7 @@ export class JobService {
               "You split a coding job into tasks. Each task has a goal, 1 or 2 files to change (relative paths inside the project, " +
               "no .., new files allowed), the command that runs its unit tests, and the names of the approved scenarios it " +
               "delivers. Every approved scenario must be named by at least one task, using its exact name." +
-              unitRules.sentence + " Reply with JSON only.",
+              unitRules.sentence + " " + UNIT_TEST_FILE_RULE + " Reply with JSON only.",
           },
           { role: "user", content: parts.join("\n\n") },
         ],
@@ -1510,7 +1510,7 @@ export class JobService {
               "A task of a coding job keeps failing. Split it into 2 or more smaller tasks, in the order to do them. Each smaller task " +
               "has a goal, files to change chosen only from the failing task's files, the command that runs its unit tests, and scenario " +
               "names chosen only from the failing task's scenarios; together they must name every one of its scenarios." +
-              unitRules.sentence + " Reply with JSON only.",
+              unitRules.sentence + " " + UNIT_TEST_FILE_RULE + " Reply with JSON only.",
           },
           { role: "user", content: parts.join("\n\n") },
         ],

@@ -3,6 +3,7 @@
  * check of its reply, and the rejection text sent back on a re-plan. No model is called here.
  */
 
+import { existsSync } from "fs";
 import { isAbsolute, resolve, sep } from "path";
 
 export interface PlannedTask {
@@ -49,6 +50,24 @@ export function pathInsideWorktree(path: string, worktreePath: string): boolean 
   const full = resolve(root, path);
   return full !== root && full.startsWith(root + sep);
 }
+
+/** Planning-prompt sentence for the unit test file check in validatePlan. */
+export const UNIT_TEST_FILE_RULE = "The unit test command's test file must already exist in the project or be one of that task's own files.";
+
+const SOURCE_EXT = /\.(py|ts|tsx|js|jsx|mjs|cjs)$/;
+
+/** The test file paths a unit test command names: words ending in a source extension, cut at `::`, never a flag or the value after `-k`. */
+export function unitTestFilesInCommand(argv: string[]): string[] {
+  const files: string[] = [];
+  argv.forEach((word, i) => {
+    if (word.startsWith("-") || argv[i - 1] === "-k") return;
+    const file = word.split("::")[0];
+    if (file !== "" && SOURCE_EXT.test(file)) files.push(file);
+  });
+  return files;
+}
+
+const stripDotSlash = (p: string): string => p.replace(/^(\.\/)+/, "");
 
 /** Never throws. `plan` may be the parsed reply or the raw reply text. */
 export function validatePlan(
@@ -99,6 +118,14 @@ export function validatePlan(
     if (opts.checkUnitCommand && argv.length > 0) {
       const checked = opts.checkUnitCommand(argv);
       if (!checked.ok) reasons.push(`Task ${n}'s unit_test_command "${argv.join(" ")}" is not allowed. ${checked.reason}`);
+    }
+    for (const file of unitTestFilesInCommand(argv)) {
+      const own = task.files.some((f) => stripDotSlash(f) === stripDotSlash(file));
+      if (own) continue;
+      if (pathInsideWorktree(file, opts.worktreePath) && existsSync(resolve(opts.worktreePath, file))) continue;
+      reasons.push(
+        `Task ${n}'s unit_test_command "${argv.join(" ")}" runs the test file "${file}", which does not exist yet and is not one of task ${n}'s files. A task's unit test file must already exist or be one of that task's files.`
+      );
     }
     for (const s of task.scenarios) {
       if (opts.approvedScenarioNames.includes(s)) covered.add(s);
