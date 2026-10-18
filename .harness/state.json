@@ -27304,7 +27304,7 @@
       "architecture": "C16 (jobs and projects, D-M36-1)",
       "requirements": [],
       "traces": "FR84, AC54",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "93fa98adec8d4601f6018acf2393a68b692ef7af on m51zl-allowed-replacement-kept",
@@ -27314,38 +27314,164 @@
           "id": "M51zl-AC1",
           "text": "Through the server API with a scripted fake Ollama, after the owner allows a replacement, the replacement is kept in the job's step files in place of the library definition (not stripped) and goes through FR79's lint and typecheck and FR78(B)'s step-definition review as new code.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsLibraryStepReplacement.test.ts 'M51zl-AC1 (kept)' (library file holds new_code, old gone, one definition, event library_step_replaced, review request has the 'under review as new code' part), 'M51zl-AC1 (FR79)' (type-error replacement fails typecheck naming the library file), 'M51zl-AC1 (Then lint)'; server/src/jobs/stepFileChecks.test.ts checkOnlyFiles tests. Red at 93e9dd7 (.harness/evidence/M51zl-T1-verifier.log)."
+          ]
         },
         {
           "id": "M51zl-AC2",
           "text": "At the red gate every existing scenario in the project that uses the replaced step is also run: if one fails, the red gate fails with that scenario named; when they pass and FR67's own rules hold, the replacement is hashed and frozen with the other step files (FR69).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsLibraryStepReplacement.test.ts 'M51zl-AC2: a replacement that breaks an existing scenario' (red_gate attempt 1 failed, existing_scenario_failed, names 'Greeting someone by name' (features/greet.feature), no checks_frozen) and 'M51zl-AC2: ... keeps the existing scenario passing freezes' (frozen_checks entry for the library file, sha256 equals on-disk replaced content); unit: server/src/jobs/redGate.test.ts and redGatePython.test.ts existing_scenario_failed / unrelated not judged / unchanged without existing (red 35/2 before implementation). (.harness/evidence/M51zl-T2-verifier.log)"
+          ]
         },
         {
           "id": "M51zl-AC3",
           "text": "A change to a library step file without an allowed request still fails as a frozen-file change, in the step-definition stage and in the per-task frozen-file guard.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "Step-definition stage: jobsLibraryStepReplacement.test.ts 'M51zl-AC3 (step-definition stage)' (reply naming a library file rejected, 'frozen library step file'); stepDefinitions.test.ts frozenStepFileChanges unit tests (.harness/evidence/M51zl-T1-verifier.log). Per-task guard: server/src/http/jobsLibraryStepApprove.test.ts 'M51zl-AC3 guard' (with allowed replacement) and 'M51zl-AC3 guard, no request' ('Frozen check file <path> was changed; it was restored.', sha256 equals frozen entry) (.harness/evidence/M51zl-T3-verifier.log). Gap noted by verifier: the post-write frozen-change branch in jobs.ts has no end-to-end test (unreachable by a scripted reply)."
+          ]
         },
         {
           "id": "M51zl-AC4",
           "text": "On approve at sign-off the project's library step file holds the replacement on the approved branch; the starter kit files are unchanged.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsLibraryStepApprove.test.ts 'M51zl-AC4' (POST sign-off/approve 200; git show ken-code/<id>:features/steps/greet.steps.ts holds new_code not old_code; kits/typescript and kits/python hashed byte-identical before/after; kit copy keeps old code) (.harness/evidence/M51zl-T3-verifier.log)"
+          ]
         },
         {
           "id": "M51zl-AC5",
           "text": "Focused server tests (the test files for the code this milestone changes, plus directly dependent test files) and `cd server && bun run typecheck` pass, with no test removed or weakened. The full `bun test` suite is not run per milestone (owner instruction 2026-10-18: \"running this every milestone is too much. Let's just run a subset of the tests and the whole lot at the end when milestones are complete\"); it is run once in M51zo-AC4.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "Focused (verifiers): T1 60/0 + 38/0; T2 37/0 + 53/0; T3 new file 4/0, jobsGuards 7/0; bun run typecheck exit 0 each time. jobsSignOffApprove.test.ts M41-AC2 times out at 240 s on this branch AND at baseline 93fa98a (pre-existing; file not changed by this milestone). No test removed or weakened (verifiers). Full suite not run (owner instruction)."
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M51zl-T1",
+          "title": "On allow, write the replacement into the library step file in place of the old definition; FR79 lint/typecheck it (checkOnlyFiles, no safe fixes); FR78(B) review it as new code; Then-assertion lint of it; frozen-file check of library step files in the step-definition stage",
+          "packet": ".harness/tasks/M51zl-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "extends the FR84 allow path in the jobs.ts step-definition loop, stepFileChecks.ts and the review request, following existing patterns"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M51zl-T1-verifier.log",
+              "worker_log": ".harness/evidence/M51zl-T1-worker.log",
+              "note": "worker wrote tests after implementation; verifier red run at 93e9dd7: 6 of 19 fail for missing behaviour (stepDefinitions.test.ts fails to load: missing export)"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "84cfa7b"
+        },
+        {
+          "id": "M51zl-T2",
+          "title": "Red gate (TypeScript and Python) also runs existing feature files and requires every existing scenario using a replaced step to pass (existing_scenario_failed naming it); jobs.ts passes them when a replacement was applied",
+          "packet": ".harness/tasks/M51zl-T2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "extends both red-gate adapters with one more judged scenario class, mirroring M51n keeps_working"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "BLOCKED",
+              "verifier": null,
+              "worker_log": ".harness/evidence/M51zl-T2-worker.log",
+              "note": "implementation complete; 2 M51zk tests failed because their scripted replacement fixture now (correctly) breaks the kit's existing scenario, and that test file was not in the packet's allowed list. Packet gap, not a capability failure: packet amended to allow a fixture-only change"
+            },
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "continuation": 1,
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M51zl-T2-verifier.log",
+              "worker_log": ".harness/evidence/M51zl-T2-worker.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "f5cd960"
+        },
+        {
+          "id": "M51zl-T3",
+          "title": "API tests: per-task frozen-file guard restores a changed library step file (with and without an allowed replacement); approve at sign-off keeps the replacement on the job branch, kits unchanged",
+          "packet": ".harness/tasks/M51zl-T3.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "test-only task from stated assertions on already-built behaviour"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "FAIL (pre-existing only)",
+              "verifier": "new tests PASS; packet command exit 1 solely from jobsSignOffApprove.test.ts M41-AC2 240 s timeout, which also times out at baseline 93fa98a",
+              "evidence": ".harness/evidence/M51zl-T3-verifier.log",
+              "worker_log": ".harness/evidence/M51zl-T3-worker.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "6bded81",
+          "acceptance_note": "Accepted by orchestrator: the task's own tests pass (4/0) and jobsGuards 7/0; the one failure is pre-existing at the milestone baseline (verifier ran it in a 93fa98a worktree) and in a file this milestone does not change; recorded as a follow-up"
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
-      "follow_ups": [],
+      "validation": [
+        {
+          "command": "cd server && bun test src/http/jobsLibraryStepReplacement.test.ts src/http/jobsLibraryStepRequest.test.ts src/http/jobsLibraryStepApprove.test.ts src/jobs/libraryStepReplacement.test.ts src/jobs/stepDefinitions.test.ts src/jobs/stepFileChecks.test.ts src/jobs/redGate.test.ts src/jobs/redGatePython.test.ts",
+          "result": "PASS per task (verifiers); run in the foreground, in groups if slow",
+          "artifact": ".harness/evidence/M51zl-T2-verifier.log"
+        },
+        {
+          "command": "cd server && bun test src/http/jobsStepDefinitionReview.test.ts src/http/jobsStepDefinitionReviewPython.test.ts src/http/jobsStepFileChecks.test.ts src/http/jobsRedGate.test.ts src/http/jobsRedGatePython.test.ts src/http/jobsGuards.test.ts",
+          "result": "PASS (verifiers)",
+          "artifact": ".harness/evidence/M51zl-T1-verifier.log"
+        },
+        {
+          "command": "cd server && bun run typecheck",
+          "result": "PASS exit 0",
+          "artifact": ".harness/evidence/M51zl-T3-verifier.log"
+        },
+        {
+          "command": "cd server && bun test src/http/jobsSignOffApprove.test.ts",
+          "result": "FAIL M41-AC2 timeout 240 s - pre-existing at baseline 93fa98a (verifier)",
+          "artifact": ".harness/evidence/M51zl-T3-verifier.log"
+        },
+        {
+          "command": "full server bun test",
+          "result": "NOT RUN - owner instruction 2026-10-18 (M51zl-AC5); full suite runs once in M51zo-AC4",
+          "artifact": null
+        }
+      ],
+      "follow_ups": [
+        "Pre-existing: server/src/http/jobsSignOffApprove.test.ts 'M41-AC2: approve removes the worktree...' times out at 240 s, on this branch and at baseline 93fa98a (.harness/evidence/M51zl-T3-verifier.log). Not caused by M51zl; needs its own look before the M51zo-AC4 full suite.",
+        "Existing scenarios written as Scenario Outlines with <placeholder> step text are not detected as using a replaced step (line-scan design, T2).",
+        "Python: the FR84 replacement path is unit-tested (red gate) but has no API test; the Python Then lint of a replacement is wired but untested.",
+        "The per-task guard runs after the task's checks pass, so a task that breaks a library step file is reported as a failing check rather than a frozen-file change (existing ordering, unchanged)."
+      ],
       "complexity_signals": [],
       "ordering_decision": "Ordering: inserted before M51 by the owner decision 2026-10-18 on the run-8 diagnosis (.harness/evidence/M51/run8-diagnosis/diagnosis.md), \"Fix ours change a rule and then I'd like to run test one that should pass and log and monitor this run closely using Claude ...\", agreed as FR84 and AC54-AC56 in requirements commit 1c91a32: M51zi (AC55 a-1 + a-2: plan check says how to fix, and sends back a test-only task that follows its code) -> M51zj (AC55 b-A1: a proposal step marked new whose words match a library step is sent back) -> M51zk (FR84 part 1: replacement request pauses the job for the owner; allow/refuse through the API; cap of 2; no attempt used; job record) -> M51zl (FR84 part 2: an allowed replacement is kept, checked as new code, proven against existing scenarios, frozen, and becomes the library definition on approve) -> M51zm (AC56 tooling: driver answers a replacement request as scripted, full model request bodies recorded, branch-check script tells an allowed replacement from a forbidden library change) -> M51zn (AC56 live: job 02 alone on the Mac, watched, up to 3 tries under one owner OK) -> M51zo (FR84 part 3: the phone shows the request and answers it) -> M51 resumes for the six-job run (AC52 bar unchanged) only after M51zn is DONE and with a fresh owner OK. Ordered as a job meets the fixes (plan, proposal, step definitions), then the live-run tooling and the single-job live proof the owner asked to focus on; the phone screen for FR84 is not needed by AC56 (scripted answers) and comes after it, before the six-job run. Split on MULTIPLE_OUTCOMES (seven independently demonstrable outcomes on separate seams: taskPlan.ts validatePlan; scenarios.ts checkProposal; jobs.ts/jobStore.ts/jobRoutes.ts pause and answer; stepDefinitions.ts/redGate*.ts/sign-off; m51-live-jobs.ts + jobModel.ts + m51-branch-checks.sh; the live Mac; mobile job screen) and IMPLEMENTATION_PLUS_LIVE_PROOF (offline code kept apart from the live proof). FR84 is owned by M51zo, the milestone that completes it; M51zk, M51zl and M51zm trace to it.",
       "plan": null,
