@@ -28043,6 +28043,48 @@
             ".harness/evidence/M51-T40-verifier.log"
           ],
           "commit": "90853df"
+        },
+        {
+          "id": "M51-T42",
+          "title": "run 8: the one consented restart onto 28c3adf+ and readiness",
+          "packet": ".harness/tasks/M51-T42.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "single live restart, once only, plus an existing read-only check script; oracle is the readiness script's output"
+          },
+          "attempts": [],
+          "status": "IN_PROGRESS",
+          "evidence": []
+        },
+        {
+          "id": "M51-T43",
+          "title": "run 8: the one driver run of the six jobs into run8/",
+          "packet": ".harness/tasks/M51-T43.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "long live-environment run of an already-verified driver; oracle is the driver's recorded results; no code to write"
+          },
+          "attempts": [],
+          "status": "IN_PROGRESS",
+          "evidence": []
+        },
+        {
+          "id": "M51-T44",
+          "title": "run 8: branch checks, ready-job re-runs, record reads (AC3-AC5)",
+          "packet": ".harness/tasks/M51-T44.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "read-only evidence extraction across six job records plus the branch-check script; oracle is the records and the script output"
+          },
+          "attempts": [],
+          "status": "IN_PROGRESS",
+          "evidence": []
         }
       ],
       "reviews": [],
