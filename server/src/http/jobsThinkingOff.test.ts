@@ -169,7 +169,9 @@ describe("FR81: job calls run with thinking off; the ladder's second rung is a f
     expect(w[7].messages.length).toBe(4);
     expect(text(w[7])).not.toContain("MARK-TWO");
     expect(text(w[7])).not.toContain("MARK-ONE");
-    expect(text(w[7])).not.toContain("HELLO");
+    // the read result (the file as attempt 3 finds it) has none of attempt 2's change; the failure
+    // output in w[7]'s first user message may quote the failing step, which names "HELLO" (M51zf)
+    expect(w[7].messages[w[7].messages.length - 1].content).not.toContain("HELLO");
 
     // the record names the rungs truthfully
     const detail = job.events.filter((e: any) => e.kind === "task_retry" || e.kind.startsWith("task_retry_")).map((e: any) => e.detail).join("\n");
