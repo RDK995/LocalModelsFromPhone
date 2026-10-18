@@ -26153,34 +26153,40 @@
       "architecture": "C16 (jobs and projects, D-M36-1)",
       "requirements": [],
       "traces": "AC46, AC49, AC52",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "622bcb82791bc21228f6f81399cf7e6eebb5f5f2 on m51zd-proposal-step-values",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M51zd.md",
+        "result": "RECORDED - 3/3 files attributed; component C16; 2 edges; claim mismatches NONE"
+      },
       "criteria": [
         {
           "id": "M51zd-AC1",
           "text": "Through the server API with a scripted fake Ollama, the scenario proposal request the fake Ollama receives states that a new When or Then step must carry every value it needs in its own words, because a new step cannot read a library step's values, with a literal quoted example (such as `I call farewell with \"Ken\"`) containing no `{` or `}`; the example step, put in a proposal as a new step, passes the proposal check.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "test \"M51zd-AC1: the request says a new step carries its own values...\" server/src/http/jobsProposalRules.test.ts ~l.189 passes (verifier: focused 72/0, group J-runs 0 fail); .harness/evidence/M51zd-T1-verifier-full.log"
+            "test \"M51zd-AC1: the request says a new step carries its own values...\" server/src/http/jobsProposalRules.test.ts ~l.189 passes (verifier: focused 72/0, group J-runs 0 fail); .harness/evidence/M51zd-T1-verifier-full.log",
+            "cycle-1 review PASS (.harness/evidence/M51zd-review.log)"
           ]
         },
         {
           "id": "M51zd-AC2",
           "text": "Through the server API with a scripted fake Ollama, the same request states that when a library When step ignores the job's new detail, the proposal writes a new When step instead of reusing it; M51zb's literal new-step example and the Examples `minItems` schema are still in the request.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "test \"M51zd-AC2: the request says a library When step that ignores the new detail...\" server/src/http/jobsProposalRules.test.ts ~l.206 passes; prompt-only, model obedience not claimed; .harness/evidence/M51zd-T1-verifier-full.log"
+            "test \"M51zd-AC2: the request says a library When step that ignores the new detail...\" server/src/http/jobsProposalRules.test.ts ~l.206 passes; prompt-only, model obedience not claimed; .harness/evidence/M51zd-T1-verifier-full.log",
+            "cycle-1 review PASS (.harness/evidence/M51zd-review.log)"
           ]
         },
         {
           "id": "M51zd-AC3",
           "text": "`cd server && bun test && bun run typecheck` pass with no test removed or weakened.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "cd server && bun run typecheck EXIT=0; bun test over all 111 test files in 7 foreground groups, 1232 pass/0 fail; Tests Weakened NO; .harness/evidence/M51zd-T1-verifier-full.log"
+            "cd server && bun run typecheck EXIT=0; bun test over all 111 test files in 7 foreground groups, 1232 pass/0 fail; Tests Weakened NO; .harness/evidence/M51zd-T1-verifier-full.log",
+            "cycle-1 review PASS (.harness/evidence/M51zd-review.log)"
           ]
         }
       ],
@@ -26212,7 +26218,32 @@
           "commit": "8875675"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "BOUNDED_LOW_RISK",
+          "diff_range": "622bcb82791bc21228f6f81399cf7e6eebb5f5f2..5c160df",
+          "scope": "whole milestone (cycle 1); every criterion graded",
+          "artifact": null,
+          "review_log": [
+            ".harness/evidence/M51zd-review.log"
+          ],
+          "per_criterion": {
+            "M51zd-AC1": "PASS",
+            "M51zd-AC2": "PASS",
+            "M51zd-AC3": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 0
+          },
+          "note": "Reviewer at sonnet floor: only routed task T1 was Cheap. Reviewer re-ran typecheck and the full suite itself as 7 foreground groups covering all 111 test files: 1232 pass / 0 fail (.harness/evidence/M51zd-review.log)."
+        }
+      ],
       "findings": [],
       "validation": [
         {

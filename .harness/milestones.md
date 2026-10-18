@@ -1323,7 +1323,7 @@ e4c038a4f3b8b4a08fcdb2d8cd88bd52e1e7ac0d on m51zc-uv-run-bare-python-tool
 
 ## M51zd — The scenario proposal request says a new step carries every value it needs in its own words, and a library step that ignores the new detail is replaced by a new one
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1337,11 +1337,13 @@ C16 (jobs and projects, D-M36-1)
 
 ### As-Built
 
+.harness/as-built/M51zd.md — RECORDED - 3/3 files attributed; component C16; 2 edges; claim mismatches NONE
+
 ### Acceptance Criteria
 
-- [ ] **M51zd-AC1**: Through the server API with a scripted fake Ollama, the scenario proposal request the fake Ollama receives states that a new When or Then step must carry every value it needs in its own words, because a new step cannot read a library step's values, with a literal quoted example (such as `I call farewell with "Ken"`) containing no `{` or `}`; the example step, put in a proposal as a new step, passes the proposal check.
-- [ ] **M51zd-AC2**: Through the server API with a scripted fake Ollama, the same request states that when a library When step ignores the job's new detail, the proposal writes a new When step instead of reusing it; M51zb's literal new-step example and the Examples `minItems` schema are still in the request.
-- [ ] **M51zd-AC3**: `cd server && bun test && bun run typecheck` pass with no test removed or weakened.
+- [x] **M51zd-AC1**: Through the server API with a scripted fake Ollama, the scenario proposal request the fake Ollama receives states that a new When or Then step must carry every value it needs in its own words, because a new step cannot read a library step's values, with a literal quoted example (such as `I call farewell with "Ken"`) containing no `{` or `}`; the example step, put in a proposal as a new step, passes the proposal check.
+- [x] **M51zd-AC2**: Through the server API with a scripted fake Ollama, the same request states that when a library When step ignores the job's new detail, the proposal writes a new When step instead of reusing it; M51zb's literal new-step example and the Examples `minItems` schema are still in the request.
+- [x] **M51zd-AC3**: `cd server && bun test && bun run typecheck` pass with no test removed or weakened.
 
 ### Baseline
 
@@ -1359,6 +1361,8 @@ C16 (jobs and projects, D-M36-1)
 - Milestone validation for the reviewer: `cd server && bun test && bun run typecheck`. The full suite takes ~16 minutes, over the 10-minute per-call limit: run it as foreground groups of explicit files (the verifier's 7 group lists covered all 111 files), never as a background run. Last result: PASS, 1232 pass / 0 fail, typecheck clean (.harness/evidence/M51zd-T1-verifier-full.log).
 
 ### Review
+
+- Cycle 1: PASS (tier Cheap -> reviewer sonnet, review floor; reason BOUNDED_LOW_RISK; diff 622bcb8..5c160df; whole-milestone scope). Per-criterion: AC1 PASS, AC2 PASS, AC3 PASS. Findings 0 BLOCKER / 0 IMPORTANT / 0 OPTIONAL. Reviewer re-ran typecheck and full suite (7 foreground groups, 111 files, 1232 pass / 0 fail): .harness/evidence/M51zd-review.log.
 
 ### Review Cycles
 
