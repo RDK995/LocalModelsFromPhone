@@ -1411,7 +1411,7 @@ Cycle 1: PASS - tier Mid, reviewer sonnet (reason ORDINARY_IMPLEMENTATION), diff
 
 ## M51zk — A worker's request to replace a library step pauses the job for the owner, and allow or refuse carries the job on
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1425,13 +1425,15 @@ C4 (server HTTP layer), C16 (jobs and projects, D-M36-1)
 
 ### As-Built
 
+.harness/as-built/M51zk.md — RECORDED: 9/9 files attributed; components C4, C16, NEW-shared-api-types; 4 edges; claim mismatches 1 (shared/api.ts attributed to shared API types, not claimed by the Architecture field)
+
 ### Acceptance Criteria
 
-- [ ] **M51zk-AC1**: Through the server API with a scripted fake Ollama, a worker reply during step-definition writing that asks to replace a library step used by the approved scenarios pauses the job as waiting for you, and GET of the job shows the step's sentence, the plain-words reason, and the old and new code.
-- [ ] **M51zk-AC2**: Allow and refuse are answered through new server API routes; on refuse the worker is told and continues within its current attempt, and in both cases the number of FR67 step-definition attempts used is unchanged by the request.
-- [ ] **M51zk-AC3**: A third replacement request in one job is refused by code without pausing the job, and the worker is given the reason.
-- [ ] **M51zk-AC4**: The job record (FR76) holds each request, the owner's answer, and the old and new code.
-- [ ] **M51zk-AC5**: Focused server tests (the test files for the code this milestone changes, plus directly dependent test files) and `cd server && bun run typecheck` pass, with no test removed or weakened. The full `bun test` suite is not run per milestone (owner instruction 2026-10-18: "running this every milestone is too much. Let's just run a subset of the tests and the whole lot at the end when milestones are complete"); it is run once in M51zo-AC4.
+- [x] **M51zk-AC1**: Through the server API with a scripted fake Ollama, a worker reply during step-definition writing that asks to replace a library step used by the approved scenarios pauses the job as waiting for you, and GET of the job shows the step's sentence, the plain-words reason, and the old and new code.
+- [x] **M51zk-AC2**: Allow and refuse are answered through new server API routes; on refuse the worker is told and continues within its current attempt, and in both cases the number of FR67 step-definition attempts used is unchanged by the request.
+- [x] **M51zk-AC3**: A third replacement request in one job is refused by code without pausing the job, and the worker is given the reason.
+- [x] **M51zk-AC4**: The job record (FR76) holds each request, the owner's answer, and the old and new code.
+- [x] **M51zk-AC5**: Focused server tests (the test files for the code this milestone changes, plus directly dependent test files) and `cd server && bun run typecheck` pass, with no test removed or weakened. The full `bun test` suite is not run per milestone (owner instruction 2026-10-18: "running this every milestone is too much. Let's just run a subset of the tests and the whole lot at the end when milestones are complete"); it is run once in M51zo-AC4.
 
 ### Baseline
 
@@ -1456,6 +1458,8 @@ Tasks (routing: entered tier, then each rung):
 - Full server `bun test`: deliberately NOT run for this milestone per owner instruction 2026-10-18 (M51zk-AC5); it runs once in M51zo-AC4.
 
 ### Review
+
+- Cycle 1: PASS — tier Mid, reviewer sonnet (ORDINARY_IMPLEMENTATION), diff 9c22a95..c162fba, whole milestone; per-criterion AC1-AC5 all PASS; findings 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; reviewer re-ran 11 focused files 96 pass 0 fail, server typecheck and mobile tsc clean; full suite not run (owner instruction 2026-10-18, runs in M51zo-AC4). No report file (PASS).
 
 ### Review Cycles
 
