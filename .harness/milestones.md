@@ -1321,9 +1321,206 @@ e4c038a4f3b8b4a08fcdb2d8cd88bd52e1e7ac0d on m51zc-uv-run-bare-python-tool
 - Planning note: Planned 2026-10-17 (owner decision 2026-10-17 "Fix our small bugs (Recommended)" on the run-6 diagnosis (.harness/evidence/M51/run6-diagnosis/diagnosis.md)). Size/shape: 3 criteria (run it); shape OK (AC1 through the server API with the scripted fake Ollama); complexity signals for this part: none named; third part of a three-way plan split on MULTIPLE_OUTCOMES. Watch on the next live run, not planned (inference, partly demonstrated in diagnosis c errata): split commands naming `::test_greet_loud`, a test that task 1 may not create.
 - Ordering: inserted before M51 by the owner decision 2026-10-17 "Fix our small bugs (Recommended)" on the run-6 diagnosis (.harness/evidence/M51/run6-diagnosis/diagnosis.md): M51za F-brace (diagnosis b options F2 + F3 feedback only: a new step holding { or } is sent back; an unmatched new feature step is named to the writer before the red gate) -> M51zb F-prompt (diagnosis a options A + B with minItems only: a literal new-step example in the proposal request and the no-new-step send-back; Examples header/rows minItems 1) -> M51zc F-pytest (diagnosis c option A: a bare Python tool in a task's unit command runs as `uv run <tool>`) -> M51 resumes for run 7 only with a fresh owner OK for one restart and one run. Split three ways: the decision carries three independently demonstrable outcomes (MULTIPLE_OUTCOMES), each a separate seam in server/src/jobs (proposal check + pre-red-gate check; proposal prompt/schema; task check runner), as M51j-M51l were. Ordered as a job meets them, and F-brace before F-prompt so the prompt's example obeys the brace rule. Code and offline tests only: nothing on the Mac changes. Owns no requirement: these make FR63, FR66, FR67, FR69, FR70 and FR72 work as agreed; no requirement is amended.
 
+## M51zd — The scenario proposal request says a new step carries every value it needs in its own words, and a library step that ignores the new detail is replaced by a new one
+
+Status: TODO
+
+### Outcome
+
+a-A2, "one clearer instruction" (owner decision 2026-10-18 Q1 "Fix our bugs first (Recommended)" on the run-7 diagnosis (.harness/evidence/M51/run7-diagnosis/diagnosis.md); diagnosis a option A2). In run 7 job 01 the approved bare new step `When I call farewell` needed a name held privately by a frozen library step the step-definition writer cannot reach, and job 02 reused the frozen library `When I greet them`, whose code ignores the title (a repeat of run 6's 02); both stuck at step_definition_review after 4 attempts. The scenario proposal request now says that a new When or Then step must carry every value it needs in its own words, with a quoted example (for instance `I call farewell with "Ken"`) that passes M51za's brace rule, because a new step cannot read a library step's values; and that when a library When step ignores the job's new detail, the proposal writes a new When step instead of reusing it. Prompt only: FR66's rules, the proposal check, M51zb's example and schema and FR78(A)'s review inputs are unchanged. Whether the model follows it needs Mac time and is not claimed here. First of five milestones from that decision (MULTIPLE_OUTCOMES). Signals counted for this part: none named (one subsystem, server/src/jobs; about 1-2 production files, jobs.ts and scenarios.ts; about 1 worker task; no live proof); not split. Code and offline tests only.
+
+Owns: none owned. Traces to: AC46, AC49, AC52.
+
+### Architecture
+
+C16 (jobs and projects, D-M36-1)
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M51zd-AC1**: Through the server API with a scripted fake Ollama, the scenario proposal request the fake Ollama receives states that a new When or Then step must carry every value it needs in its own words, because a new step cannot read a library step's values, with a literal quoted example (such as `I call farewell with "Ken"`) containing no `{` or `}`; the example step, put in a proposal as a new step, passes the proposal check.
+- [ ] **M51zd-AC2**: Through the server API with a scripted fake Ollama, the same request states that when a library When step ignores the job's new detail, the proposal writes a new When step instead of reusing it; M51zb's literal new-step example and the Examples `minItems` schema are still in the request.
+- [ ] **M51zd-AC3**: `cd server && bun test && bun run typecheck` pass with no test removed or weakened.
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planning note: Planned 2026-10-18 (owner decision 2026-10-18 Q1 "Fix our bugs first (Recommended)" on the run-7 diagnosis (.harness/evidence/M51/run7-diagnosis/diagnosis.md)). Size/shape: 3 criteria (run it); shape OK (AC1-AC2 through the server API with the scripted fake Ollama); complexity signals for this part: none named; part 1 of a five-way plan split on MULTIPLE_OUTCOMES.
+- Ordering: inserted before M51 by the owner decision 2026-10-18 Q1 "Fix our bugs first (Recommended)" on the run-7 diagnosis (.harness/evidence/M51/run7-diagnosis/diagnosis.md) and owner decision 2026-10-18 Q2 "Adding is fine (Recommended)" on the run-7 diagnosis (.harness/evidence/M51/run7-diagnosis/diagnosis.md): M51zd a-A2 (proposal request: a new When/Then carries every value it needs in its own words; a library When that ignores the new detail is replaced by a new When) -> M51ze b-04-A (plan check: a task's unit test file must already exist or be one of that task's files; one planning-prompt sentence) -> M51zf b-06-A server part (trimmed failure output keeps the failing scenario and step lines) -> M51zg c-C (branch-check script re-runs each ready job's checks from its branch in a scratch clone) -> M51zh Q2 (branch-check script accepts tests added to an existing test file, still flags changed or removed existing tests) -> M51 resumes for run 8 only with a fresh owner OK for one restart and one run. Split five ways on MULTIPLE_OUTCOMES: five independently demonstrable outcomes on separate seams (proposal prompt in jobs.ts/scenarios.ts; validatePlan in taskPlan.ts + planner prompt; trimOutput.ts; m51-branch-checks.sh re-runs; m51-branch-checks.sh test-change classification), as M51za-M51zc were. Ordered as a job meets them, then the evidence script; re-runs before the Q2 rule so the Q2 milestone's offline run-7 check grades job 05 with both. Code and offline tests only: nothing on the Mac changes, no model call. Owns no requirement: these make FR66, FR67, FR68, FR69 and M51-AC3/AC4 work as agreed; no requirement is amended.
+
+## M51ze — A plan whose task runs a unit test file that does not exist yet and is not one of that task's files is sent back with the reason
+
+Status: TODO
+
+### Outcome
+
+b-04-A (owner decision 2026-10-18 Q1 "Fix our bugs first (Recommended)" on the run-7 diagnosis (.harness/evidence/M51/run7-diagnosis/diagnosis.md); diagnosis b option 04-A). In run 7 job 04 the plan gave task 1 the unit test command `pytest tests/test_farewell.py`, but that test file was task 2's and task 1 might only edit src/kit/farewell.py; every unit check exited 4 "file not found" (18 of 18) and the task hit its 5-attempt cap. validatePlan (server/src/jobs/taskPlan.ts) had no check. A plan is now sent back, through FR68's existing re-plan rule (one re-plan, then stuck), when a task's unit test command names a test file that is neither in the job's worktree at plan time nor one of that task's own files, with a reason naming the task and the path; and the planning prompt carries one sentence saying the unit test file must already exist or be one of the task's files. Read as within FR68 ("its unit test command" must run that task's unit tests; the same shape as M51l's send-back of a unit command the allow-list refuses, which needed no requirements change). A test name inside an existing file (`path::test_x`) is checked by its file only. After M51zd. Second of five milestones from that decision (MULTIPLE_OUTCOMES). Signals counted for this part: none named (one subsystem; about 2 production files, taskPlan.ts and jobs.ts; about 1-2 worker tasks; no live proof); not split. Code and offline tests only.
+
+Owns: none owned. Traces to: AC47, AC49, AC52.
+
+### Architecture
+
+C16 (jobs and projects, D-M36-1)
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M51ze-AC1**: Through the server API with a scripted fake Ollama, a Python job whose first plan gives task 1 the unit test command `pytest tests/test_farewell.py` while `tests/test_farewell.py` is not in the worktree and is listed only in task 2's files (run 7 job 04 form) has that plan sent back with a reason naming task 1 and `tests/test_farewell.py`; the re-plan request the fake Ollama receives carries the reason, and a corrected re-plan is accepted and the job goes on to its tasks.
+- [ ] **M51ze-AC2**: In tests, the plan check accepts a unit test command whose test file is in the worktree or is one of that task's own files, checks a `path::test_name` or `-k`/`-v` form by its file path (accepting `uv run pytest tests/test_greet.py::test_greet_no_name -v` when tests/test_greet.py exists), applies the same rule to a TypeScript command (`bun test src/farewell.test.ts`), and leaves a command that names no test file to the existing rules; the existing plan rejections and the re-plan limit are unchanged.
+- [ ] **M51ze-AC3**: The planning request the fake Ollama receives contains one sentence saying that a task's unit test file must already exist or be one of that task's files.
+- [ ] **M51ze-AC4**: `cd server && bun test && bun run typecheck` pass with no test removed or weakened.
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planning note: Planned 2026-10-18 (owner decision 2026-10-18 Q1 "Fix our bugs first (Recommended)" on the run-7 diagnosis (.harness/evidence/M51/run7-diagnosis/diagnosis.md)). Size/shape: 4 criteria (run it); shape OK (AC1 and AC3 through the server API with the scripted fake Ollama); complexity signals for this part: none named; part 2 of a five-way plan split on MULTIPLE_OUTCOMES.
+- Ordering: inserted before M51 by the owner decision 2026-10-18 Q1 "Fix our bugs first (Recommended)" on the run-7 diagnosis (.harness/evidence/M51/run7-diagnosis/diagnosis.md) and owner decision 2026-10-18 Q2 "Adding is fine (Recommended)" on the run-7 diagnosis (.harness/evidence/M51/run7-diagnosis/diagnosis.md): M51zd a-A2 (proposal request: a new When/Then carries every value it needs in its own words; a library When that ignores the new detail is replaced by a new When) -> M51ze b-04-A (plan check: a task's unit test file must already exist or be one of that task's files; one planning-prompt sentence) -> M51zf b-06-A server part (trimmed failure output keeps the failing scenario and step lines) -> M51zg c-C (branch-check script re-runs each ready job's checks from its branch in a scratch clone) -> M51zh Q2 (branch-check script accepts tests added to an existing test file, still flags changed or removed existing tests) -> M51 resumes for run 8 only with a fresh owner OK for one restart and one run. Split five ways on MULTIPLE_OUTCOMES: five independently demonstrable outcomes on separate seams (proposal prompt in jobs.ts/scenarios.ts; validatePlan in taskPlan.ts + planner prompt; trimOutput.ts; m51-branch-checks.sh re-runs; m51-branch-checks.sh test-change classification), as M51za-M51zc were. Ordered as a job meets them, then the evidence script; re-runs before the Q2 rule so the Q2 milestone's offline run-7 check grades job 05 with both. Code and offline tests only: nothing on the Mac changes, no model call. Owns no requirement: these make FR66, FR67, FR68, FR69 and M51-AC3/AC4 work as agreed; no requirement is amended.
+
+## M51zf — A failed scenario check sent back to the worker keeps the failing scenario and step lines
+
+Status: TODO
+
+### Outcome
+
+b-06-A, server part, "show the AI the full error" (owner decision 2026-10-18 Q1 "Fix our bugs first (Recommended)" on the run-7 diagnosis (.harness/evidence/M51/run7-diagnosis/diagnosis.md); diagnosis b option 06-A). In run 7 job 06 the frozen steps passed `None` and the worker's `greet(name='friend')` returned "Hello, None!", but trimFailureOutput (server/src/jobs/trimOutput.ts) dropped behave's Scenario and step lines, so the worker saw only "ASSERT FAILED:" on each of its 5 attempts. Trimmed failure output now keeps the failing scenario's name line and the failing step line (and any captured output behave prints for it) for behave, and the same for cucumber-js, so the worker sees which scenario and which step failed. Read as within FR69's "Failure output is trimmed (the failing assertion, plus stack frames in the task's files)": the failing step is part of the failing assertion's report. The MAX_TRIMMED_CHARS cap, the stack-frame rule and the fallback are unchanged. The other half of option 06-A (kit Then steps assert with a message) changes the starter kits the fixture projects were made from and is not built here (Follow-ups). After M51ze. Third of five milestones from that decision (MULTIPLE_OUTCOMES). Signals counted for this part: none named (one subsystem; about 1 production file, trimOutput.ts; about 1 worker task; no live proof); not split. Code and offline tests only.
+
+Owns: none owned. Traces to: AC47, AC49, AC52.
+
+### Architecture
+
+C16 (jobs and projects, D-M36-1)
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M51zf-AC1**: Through the server API with a scripted fake Ollama, a Python job whose task's scenarios check fails at a `Then` step whose assert has no message (run 7 job 06 form, behave printing `ASSERT FAILED:` with nothing after it) sends the next worker turn a failure message that contains the failing scenario's `Scenario:` line and the failing `Then` step line as well as the assertion line.
+- [ ] **M51zf-AC2**: In tests, trimFailureOutput keeps the failing scenario and failing step lines from behave output and from cucumber-js output, still drops stack frames that name none of the task's files and banner/progress/passing lines, still caps at MAX_TRIMMED_CHARS and still falls back to the first non-frame lines when nothing matches; the existing trimOutput tests pass unchanged.
+- [ ] **M51zf-AC3**: `cd server && bun test && bun run typecheck` pass with no test removed or weakened.
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planning note: Planned 2026-10-18 (owner decision 2026-10-18 Q1 "Fix our bugs first (Recommended)" on the run-7 diagnosis (.harness/evidence/M51/run7-diagnosis/diagnosis.md)). Size/shape: 3 criteria (run it); shape OK (AC1 through the server API with the scripted fake Ollama); complexity signals for this part: none named; part 3 of a five-way plan split on MULTIPLE_OUTCOMES.
+- Ordering: inserted before M51 by the owner decision 2026-10-18 Q1 "Fix our bugs first (Recommended)" on the run-7 diagnosis (.harness/evidence/M51/run7-diagnosis/diagnosis.md) and owner decision 2026-10-18 Q2 "Adding is fine (Recommended)" on the run-7 diagnosis (.harness/evidence/M51/run7-diagnosis/diagnosis.md): M51zd a-A2 (proposal request: a new When/Then carries every value it needs in its own words; a library When that ignores the new detail is replaced by a new When) -> M51ze b-04-A (plan check: a task's unit test file must already exist or be one of that task's files; one planning-prompt sentence) -> M51zf b-06-A server part (trimmed failure output keeps the failing scenario and step lines) -> M51zg c-C (branch-check script re-runs each ready job's checks from its branch in a scratch clone) -> M51zh Q2 (branch-check script accepts tests added to an existing test file, still flags changed or removed existing tests) -> M51 resumes for run 8 only with a fresh owner OK for one restart and one run. Split five ways on MULTIPLE_OUTCOMES: five independently demonstrable outcomes on separate seams (proposal prompt in jobs.ts/scenarios.ts; validatePlan in taskPlan.ts + planner prompt; trimOutput.ts; m51-branch-checks.sh re-runs; m51-branch-checks.sh test-change classification), as M51za-M51zc were. Ordered as a job meets them, then the evidence script; re-runs before the Q2 rule so the Q2 milestone's offline run-7 check grades job 05 with both. Code and offline tests only: nothing on the Mac changes, no model call. Owns no requirement: these make FR66, FR67, FR68, FR69 and M51-AC3/AC4 work as agreed; no requirement is amended.
+
+## M51zg — The branch-check script re-runs each ready job's checks from its own branch and reports every command's exit status
+
+Status: TODO
+
+### Outcome
+
+c-C (owner decision 2026-10-18 Q1 "Fix our bugs first (Recommended)" on the run-7 diagnosis (.harness/evidence/M51/run7-diagnosis/diagnosis.md); diagnosis c option C). The branch-check script server/scripts/m51-branch-checks.sh, M51-AC3's and M51-AC4's evidence, says in its header (line 15) that checks are re-run for ready_for_sign_off jobs, but its code prints "ready_for_sign_off jobs: 1 (check re-runs not implemented)" (line 108); run 7 job 05 was re-run only by hand (T40, all checks exit 0). For each ready_for_sign_off job the script now clones the job's project into a scratch directory outside the project, checks out the job branch, runs the job's recorded final checks (the full unit suite and every scenario, FR69) there, prints each command with its exit status, prints a failure line naming any command that exits non-zero, and removes the clone; the project's own branches, worktrees and working tree are untouched, and the script still makes no server or model call. Test code only (the script is evidence tooling, not server code). After M51zf. Fourth of five milestones from that decision (MULTIPLE_OUTCOMES). Signals counted for this part: none named (one subsystem, server/scripts; about 1-2 files, m51-branch-checks.sh and its test; about 1-2 worker tasks; no live proof); not split. Offline only.
+
+Owns: none owned. Traces to: AC49, AC52.
+
+### Architecture
+
+N/A (evidence tooling, server/scripts; no architecture component)
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M51zg-AC1**: Running `server/scripts/m51-branch-checks.sh` (as its test does, on a fixture project repository and saved job records) for a ready_for_sign_off job re-runs that job's recorded final check commands in a scratch clone checked out at the job branch, and prints each command with its exit status; a fixture job whose check fails on its branch gets a failure line naming the command, and a job that is not ready_for_sign_off is not re-run.
+- [ ] **M51zg-AC2**: In the same tests, after the script runs, the fixture project's branches, worktrees, HEAD and working tree are unchanged and the scratch clone is gone; the header comment describes the re-run as built and the text `check re-runs not implemented` no longer appears in the script.
+- [ ] **M51zg-AC3**: `cd server && bun test && bun run typecheck` pass with no test removed or weakened.
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planning note: Planned 2026-10-18 (owner decision 2026-10-18 Q1 "Fix our bugs first (Recommended)" on the run-7 diagnosis (.harness/evidence/M51/run7-diagnosis/diagnosis.md)). Size/shape: 3 criteria (run it); shape OK (AC1-AC2 through the script's own command line, run by its test); complexity signals for this part: none named; part 4 of a five-way plan split on MULTIPLE_OUTCOMES.
+- Ordering: inserted before M51 by the owner decision 2026-10-18 Q1 "Fix our bugs first (Recommended)" on the run-7 diagnosis (.harness/evidence/M51/run7-diagnosis/diagnosis.md) and owner decision 2026-10-18 Q2 "Adding is fine (Recommended)" on the run-7 diagnosis (.harness/evidence/M51/run7-diagnosis/diagnosis.md): M51zd a-A2 (proposal request: a new When/Then carries every value it needs in its own words; a library When that ignores the new detail is replaced by a new When) -> M51ze b-04-A (plan check: a task's unit test file must already exist or be one of that task's files; one planning-prompt sentence) -> M51zf b-06-A server part (trimmed failure output keeps the failing scenario and step lines) -> M51zg c-C (branch-check script re-runs each ready job's checks from its branch in a scratch clone) -> M51zh Q2 (branch-check script accepts tests added to an existing test file, still flags changed or removed existing tests) -> M51 resumes for run 8 only with a fresh owner OK for one restart and one run. Split five ways on MULTIPLE_OUTCOMES: five independently demonstrable outcomes on separate seams (proposal prompt in jobs.ts/scenarios.ts; validatePlan in taskPlan.ts + planner prompt; trimOutput.ts; m51-branch-checks.sh re-runs; m51-branch-checks.sh test-change classification), as M51za-M51zc were. Ordered as a job meets them, then the evidence script; re-runs before the Q2 rule so the Q2 milestone's offline run-7 check grades job 05 with both. Code and offline tests only: nothing on the Mac changes, no model call. Owns no requirement: these make FR66, FR67, FR68, FR69 and M51-AC3/AC4 work as agreed; no requirement is amended.
+
+## M51zh — The branch-check script accepts tests added to an existing test file and still flags a changed or removed existing test
+
+Status: TODO
+
+### Outcome
+
+Q2 ruling (owner decision 2026-10-18 Q2 "Adding is fine (Recommended)" on the run-7 diagnosis (.harness/evidence/M51/run7-diagnosis/diagnosis.md); diagnosis c option A as amended by the ruling). Run 7 job 05's commit 6b3fd18 added two new tests (8 lines) to tests/test_greet.py, which existed at the job's base commit; it changed and removed no existing test, and every check passes with or without the added lines (T40). The server allowed it (FR67 protects only tests the job created); the branch-check script flagged it. The owner ruled that adding new tests to an existing test file is allowed and changing or removing old tests still is not. The script now reports a commit whose change to a test file only adds new tests (no existing line removed or changed, and no line added inside an existing test's body) as an allowed test addition, not FROZEN-CHANGE; a commit that removes or changes an existing test, or adds lines inside one, is still FROZEN-CHANGE protected-test; a change to a test the job made protected under FR67, and every frozen `.feature` and step-definition rule, are unchanged. M51-AC4 is read test by test as recorded in M51 Evidence (no wording change, no requirements change); the server is unchanged. After M51zg, so its offline check of run 7 grades job 05 with the re-runs too. Fifth of five milestones from those decisions (MULTIPLE_OUTCOMES). Signals counted for this part: none named (one subsystem, server/scripts; about 1-2 files, m51-branch-checks.sh and its test, possibly one small helper; about 1-2 worker tasks; no live proof); not split. Offline only.
+
+Owns: none owned. Traces to: AC49, AC52.
+
+### Architecture
+
+N/A (evidence tooling, server/scripts; no architecture component)
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M51zh-AC1**: In the script's tests on fixture repositories, a task commit that only appends new test functions to a test file that existed at the job's base commit (Python `def test_...` and TypeScript `test(...)`) is reported as an allowed test addition and not as FROZEN-CHANGE, and a task commit that adds a new test file is not reported as FROZEN-CHANGE.
+- [ ] **M51zh-AC2**: In the same tests, a commit that changes a line of an existing test, removes an existing test, or adds a line inside an existing test's body is reported as FROZEN-CHANGE protected-test; a change to a frozen `.feature` or step-definition file, or to a test the job created and made protected, is still FROZEN-CHANGE.
+- [ ] **M51zh-AC3**: Run read-only on run 7's saved job records and fixture projects (no server call, no model call, no change to the fixture projects), the script reports job 05's commit 6b3fd18 change to tests/test_greet.py as an allowed test addition, prints the OK no-frozen/protected-change line for 05, and re-runs 05's checks with every exit status 0; the output is saved under `.harness/evidence/M51zh/`.
+- [ ] **M51zh-AC4**: `cd server && bun test && bun run typecheck` pass with no test removed or weakened.
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planning note: Planned 2026-10-18 (owner decision 2026-10-18 Q2 "Adding is fine (Recommended)" on the run-7 diagnosis (.harness/evidence/M51/run7-diagnosis/diagnosis.md)). Size/shape: 4 criteria (run it); shape OK (AC1-AC3 through the script's own command line; AC3 on run 7's real records); complexity signals for this part: none named; part 5 of a five-way plan split on MULTIPLE_OUTCOMES.
+- Ordering: inserted before M51 by the owner decision 2026-10-18 Q1 "Fix our bugs first (Recommended)" on the run-7 diagnosis (.harness/evidence/M51/run7-diagnosis/diagnosis.md) and owner decision 2026-10-18 Q2 "Adding is fine (Recommended)" on the run-7 diagnosis (.harness/evidence/M51/run7-diagnosis/diagnosis.md): M51zd a-A2 (proposal request: a new When/Then carries every value it needs in its own words; a library When that ignores the new detail is replaced by a new When) -> M51ze b-04-A (plan check: a task's unit test file must already exist or be one of that task's files; one planning-prompt sentence) -> M51zf b-06-A server part (trimmed failure output keeps the failing scenario and step lines) -> M51zg c-C (branch-check script re-runs each ready job's checks from its branch in a scratch clone) -> M51zh Q2 (branch-check script accepts tests added to an existing test file, still flags changed or removed existing tests) -> M51 resumes for run 8 only with a fresh owner OK for one restart and one run. Split five ways on MULTIPLE_OUTCOMES: five independently demonstrable outcomes on separate seams (proposal prompt in jobs.ts/scenarios.ts; validatePlan in taskPlan.ts + planner prompt; trimOutput.ts; m51-branch-checks.sh re-runs; m51-branch-checks.sh test-change classification), as M51za-M51zc were. Ordered as a job meets them, then the evidence script; re-runs before the Q2 rule so the Q2 milestone's offline run-7 check grades job 05 with both. Code and offline tests only: nothing on the Mac changes, no model call. Owns no requirement: these make FR66, FR67, FR68, FR69 and M51-AC3/AC4 work as agreed; no requirement is amended.
+
 ## M51 — Six prepared jobs run end to end on the Mac with the chosen job model
 
-Status: BLOCKED
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1576,6 +1773,9 @@ Close M51 short of DONE on the owner's word, recording that the chosen local job
 - Run-7 diagnosis handoff (2026-10-17): T40 ACCEPTED (commit 90853df): 05 got through because the server protects only test files the job itself created (job.protected_tests from newTestFiles = untracked at last commit, jobs.ts:1957-1960, taskFailFirst.ts:19-25); tests/test_greet.py existed at base c187837 so protected_tests [] - the server matches FR67 as written; the branch-check script and M51-AC4 wording are stricter. Script m51-branch-checks.sh:15 claims re-runs, :108 "(check re-runs not implemented)". Offline independent re-run of 05 at 6b3fd18: all six recorded checks exit 0, also with the 8 added lines reverted. T38 ACCEPTED (this commit): 01 PROMPT_CONFIG primary - bare `When I call farewell` needs the name held in a module-private `let name` in frozen greet.steps.ts, no World; writer cannot reach it and its Given redefinition is stripped (reproduced); 02 HARNESS_DEFECT dead-end gate, repeat of run 6 (reused frozen `When I greet them` = greet(name) ignores the title; reproduced). T39 INTERRUPTED at its turn limit with nothing written - NEXT: fresh Mid worker on .harness/tasks/M51-T39.md (tell it to write b-task-cap.md early and fill it section by section, and to keep to its turn limit), verify, commit; then T41 summary `.harness/evidence/M51/run7-diagnosis/diagnosis.md` (as run6-diagnosis/diagnosis.md: per-job table, fix-option table with requirements-step flags), verify, commit; then set BLOCKED with a new escalation contract and a plain-words owner question with fix options. No Mac time, no restart, no run.
 - Run-7 diagnosis continuation (2026-10-17): T39 routing Mid/sonnet ORDINARY_IMPLEMENTATION; attempt 3 (Mid) INTERRUPTED at turn limit, nothing written (no rung spent); fresh Mid attempt PASS, verifier PASS (`.harness/evidence/M51-T39-verifier.log`: 6 sections, 26/28 quotes exact - 2 misses the verifier's own escaping; 04 and 06 mechanisms re-reproduced in scratch clones; trimFailureOutput output byte-identical to checks[4].output). ACCEPTED: 04 HARNESS_DEFECT high - task 1 carries unit command `pytest tests/test_farewell.py` but may only edit src/kit/farewell.py; test file belongs to task 2; validatePlan has no check; exit 4 x18 (M51zc worked: not 127). 06 PROMPT_CONFIG medium-high - frozen new step sets context.name = None, library `I greet them` calls greet(context.name), so default 'friend' gives 'Hello, None!'; trimFailureOutput drops scenario/step lines so the worker never sees why. Verifier errata: jobs.ts:1333 (not 1327-1332); trimOutput.ts:19-20 (not 21-22); 06 owner task-question answer (events[22]) chose "Define greet(name='friend')", the form that fails the frozen check; 06 post-split also hit exit 4 not-found on tests (checks[14],[18],[20],[22]) - same mechanism as 04; pre-split plan is task_splits[0].original, not plan.tasks.
 - Run-7 diagnosis complete (2026-10-17): T41 summary routing Cheap/haiku BOUNDED_LOW_RISK. Cheap attempt 1 FAIL (verifier: verdicts not copied exactly, untraceable sentences, unresolved items dropped) -> Cheap attempt 2 FAIL (part (c) verifier cell said no T40 log exists - the orchestrator's attempt-1 note was wrong) -> Mid attempt 3 PASS, verifier PASS (`.harness/evidence/M51-T41-verifier.log` ATTEMPT 3; minor wording: F-cap rationale applied to F-allowreuse too; b-04-A verdict paraphrased 'confirm against FR68'). ACCEPTED: `.harness/evidence/M51/run7-diagnosis/diagnosis.md`. M51 set BLOCKED with the run-7 diagnosis escalation below.
+- Owner decision on the run-7 diagnosis escalation, Q1 (2026-10-17/18, asked by the implement skill session as a multiple-choice question). Question (verbatim, as put): "I've looked into why the seventh try failed. Two of the four failures were our bugs. Job 04: our planner told the AI to run a test file that a later step was meant to create, so every try failed with 'file not found', and our checks never caught that plan mistake. Job 06: the AI's code was nearly right, but the error message it got back had the useful part cut off, so it couldn't see what was wrong. The other two (01 and 02) fail because our ready-made test pieces hold information the AI can't reach or isn't allowed to change. Job 02 failed the same way last time. Fixing those properly means changing a rule you agreed. What do you want to do?" Options as put: "Fix our bugs first (Recommended)" - "About 4-6 small building tasks, no Mac time, no rule changes: catch the 'test file doesn't exist yet' plan mistake, show the AI the full error, add one clearer instruction, and make our checking script re-run the finished job's tests itself. Should help 04 and 06, maybe 01. Job 02 stays stuck. I'll ask before any restart or new run (about 1-2 hours of Mac time)."; "Fix bugs and change rule" - "Same as above, plus let our test reviewer see the ready-made test pieces' code, so it can stop plans that can't work (job 02's dead end). This changes a rule you agreed, so we'd talk it through first. Roughly a day more work. Best chance of 3 out of 5 on the next run, still not guaranteed."; "Accept and move on" - "No more building or Mac time. I write down that this test reached 1 of 5, with the reasons, and we move on to the phone test." Answer (verbatim, selected): "Fix our bugs first (Recommended)". Covers: the diagnosis's no-requirements-change fixes b-04-A (plan check: a task's unit test command naming a test file that does not exist yet and is not one of that task's files is sent back; one planning-prompt sentence), b-06-A server part (failure output to the worker keeps the failing scenario and step lines), a-A2 ("one clearer instruction": the proposal request says a new When/Then carries every value it needs in its own words, and a library When that ignores the new detail is replaced by a new When) and c-C (branch-check script re-runs a ready job's checks), offline only, planned as M51zd (a-A2), M51ze (b-04-A), M51zf (b-06-A), M51zg (c-C) before M51. Does NOT cover: any Mac model time, any com.harness.server restart, run 8 (needs its own fresh owner OK), a-A1/F-libcode (FR78(A)), a-A4, b-04-B, b-04-C, b-06-B, b-06-C/F-values, c-B or any other requirement change; a-A3 and the kit-assert half of b-06-A (both change the starter kits the fixtures were made from) are not part of the chosen option and are recorded as follow-ups.
+- Owner decision on the run-7 diagnosis escalation, Q2 (2026-10-17/18, asked by the implement skill session as a multiple-choice question). Question (verbatim, as put): "Separate small question. In the one job that finished, the AI added two new tests to an existing test file. It didn't change or remove any of the old tests, and everything still passes without the new ones too. Our server allows that today, but our checking script says it isn't allowed. Which should it be?" Options as put: "Adding is fine (Recommended)" - "Adding new tests to an existing test file is allowed; changing or removing old tests still isn't. One small fix to the checking script, no Mac time. That job then counts as a pass."; "Not allowed" - "The server must stop any edit to an existing test file. This changes a rule you agreed. About 2-3 building tasks and a short live check on the Mac. That job doesn't count as a pass." Answer (verbatim, selected): "Adding is fine (Recommended)". Covers: the branch-check script (M51-AC4's evidence) accepts tests added to an existing test file, and still flags a changed or removed existing test, planned as M51zh after M51zg. Server unchanged (it matches FR67 as written). Reading against M51-AC4 (recorded, no requirements change): M51-AC4 says "no commit changed a frozen `.feature` or step-definition file or a protected unit test". Read test by test: a commit fails AC4 if it changes or removes a unit test that existed at the job's base commit, or a test the job made protected under FR67 (new unit tests "must fail before the change and are protected once they do"); adding new tests, to a new or to an existing test file, changes no existing test and does not fail AC4. AC49/AC52 ("no frozen or protected file changed in a commit") are unaffected: under FR67 only tests the job created are protected, so a pre-existing test file such as run 7 job 05's tests/test_greet.py is not a protected file in the requirements; the evidence rule's flagging of changes to old tests is stricter than FR67, which a check may be. This is an interpretation of M51-AC4's wording, not an amendment: M51-AC4's text is unchanged and no requirements.md change is needed, so M51 is not BLOCKED for the requirements step. Not covered: making the server refuse a change to an old test (option "Not allowed"/c-B; would need the requirements step, FR67/FR69/AC47).
+- Planning 2026-10-18: Ordering: inserted before M51 by the owner decision 2026-10-18 Q1 "Fix our bugs first (Recommended)" on the run-7 diagnosis (.harness/evidence/M51/run7-diagnosis/diagnosis.md) and owner decision 2026-10-18 Q2 "Adding is fine (Recommended)" on the run-7 diagnosis (.harness/evidence/M51/run7-diagnosis/diagnosis.md): M51zd a-A2 (proposal request: a new When/Then carries every value it needs in its own words; a library When that ignores the new detail is replaced by a new When) -> M51ze b-04-A (plan check: a task's unit test file must already exist or be one of that task's files; one planning-prompt sentence) -> M51zf b-06-A server part (trimmed failure output keeps the failing scenario and step lines) -> M51zg c-C (branch-check script re-runs each ready job's checks from its branch in a scratch clone) -> M51zh Q2 (branch-check script accepts tests added to an existing test file, still flags changed or removed existing tests) -> M51 resumes for run 8 only with a fresh owner OK for one restart and one run. Split five ways on MULTIPLE_OUTCOMES: five independently demonstrable outcomes on separate seams (proposal prompt in jobs.ts/scenarios.ts; validatePlan in taskPlan.ts + planner prompt; trimOutput.ts; m51-branch-checks.sh re-runs; m51-branch-checks.sh test-change classification), as M51za-M51zc were. Ordered as a job meets them, then the evidence script; re-runs before the Q2 rule so the Q2 milestone's offline run-7 check grades job 05 with both. Code and offline tests only: nothing on the Mac changes, no model call. Owns no requirement: these make FR66, FR67, FR68, FR69 and M51-AC3/AC4 work as agreed; no requirement is amended. Escalation (run-7 diagnosis done) resolved; M51 status back to IN_PROGRESS behind M51zd-M51zh; current_milestone set to M51zd. RUN 8 NEEDS A FRESH OWNER OK for its one restart and its one run.
 
 #### Escalation (run 7 failed AC3 and AC4 - resolved 2026-10-17 by the owner decision above - look into why first)
 
@@ -1668,7 +1868,7 @@ Owner question (plain words, for the implement skill to ask):
 Options: "Yes, restart and run (Recommended)" - "One restart of the Mac's job server, then one run of the six jobs. About 1-2 hours of Mac time. Nothing else on the Mac changes."; "Not now" - "Nothing runs. The test stays paused until you say go."; "Accept and move on" - "No more Mac time. Write down that the six-job test has not passed, with the reasons found so far, and move on to the phone test."
 
 
-#### Escalation (run-7 diagnosis done - owner to pick fixes)
+#### Escalation (run-7 diagnosis done - resolved 2026-10-18 by the owner decisions above - fix our bugs first; adding tests is fine)
 
 Problem:
 Run 7 of M51 got 1 of 5 possible jobs to ready_for_sign_off (05; M51-AC3 needs 3), and 05's commit 6b3fd18 added tests to the pre-existing tests/test_greet.py, which the branch-check script and M51-AC4's strict reading treat as a protected-test change. The owner-authorised offline diagnosis is complete (`.harness/evidence/M51/run7-diagnosis/diagnosis.md`, detail files a-, b-, c-). Building any fix, changing any rule, or using any Mac time is not authorised.
@@ -1737,6 +1937,11 @@ Q2: "Separate small question. In the one job that finished, the AI added two new
 - Planning note: 2026-10-17: 2026-10-17 (planning after the owner's "Fix our small bugs (Recommended)" on the run-6 diagnosis): Ordering: inserted before M51 by the owner decision 2026-10-17 "Fix our small bugs (Recommended)" on the run-6 diagnosis (.harness/evidence/M51/run6-diagnosis/diagnosis.md): M51za F-brace (diagnosis b options F2 + F3 feedback only: a new step holding { or } is sent back; an unmatched new feature step is named to the writer before the red gate) -> M51zb F-prompt (diagnosis a options A + B with minItems only: a literal new-step example in the proposal request and the no-new-step send-back; Examples header/rows minItems 1) -> M51zc F-pytest (diagnosis c option A: a bare Python tool in a task's unit command runs as `uv run <tool>`) -> M51 resumes for run 7 only with a fresh owner OK for one restart and one run. Split three ways: the decision carries three independently demonstrable outcomes (MULTIPLE_OUTCOMES), each a separate seam in server/src/jobs (proposal check + pre-red-gate check; proposal prompt/schema; task check runner), as M51j-M51l were. Ordered as a job meets them, and F-brace before F-prompt so the prompt's example obeys the brace rule. Code and offline tests only: nothing on the Mac changes. Owns no requirement: these make FR63, FR66, FR67, FR69, FR70 and FR72 work as agreed; no requirement is amended. current_milestone set to M51za. Archiving: milestones.md over 400 lines, but every settled milestone except M51z (most recently settled, protected) is already a stub and M51 is active, so nothing could be archived.
 - Run 7: `server/scripts/m51-branch-checks.sh` header (line 15) says checks are re-run for ready_for_sign_off jobs, but the code does not (line 108 prints "check re-runs not implemented"); M51-AC3's independent re-run needs it before any further run is graded.
 - Run 7: job 05 commit 6b3fd18 added tests to the protected `tests/test_greet.py` (additions only) and the server's protected-file guard did not stop it; decide whether additive edits to a protected test are allowed, or make the guard refuse them.
+- Planning note: 2026-10-18 (planning after the owner's run-7 diagnosis answers Q1 "Fix our bugs first (Recommended)" and Q2 "Adding is fine (Recommended)"): Ordering: inserted before M51 by the owner decision 2026-10-18 Q1 "Fix our bugs first (Recommended)" on the run-7 diagnosis (.harness/evidence/M51/run7-diagnosis/diagnosis.md) and owner decision 2026-10-18 Q2 "Adding is fine (Recommended)" on the run-7 diagnosis (.harness/evidence/M51/run7-diagnosis/diagnosis.md): M51zd a-A2 (proposal request: a new When/Then carries every value it needs in its own words; a library When that ignores the new detail is replaced by a new When) -> M51ze b-04-A (plan check: a task's unit test file must already exist or be one of that task's files; one planning-prompt sentence) -> M51zf b-06-A server part (trimmed failure output keeps the failing scenario and step lines) -> M51zg c-C (branch-check script re-runs each ready job's checks from its branch in a scratch clone) -> M51zh Q2 (branch-check script accepts tests added to an existing test file, still flags changed or removed existing tests) -> M51 resumes for run 8 only with a fresh owner OK for one restart and one run. Split five ways on MULTIPLE_OUTCOMES: five independently demonstrable outcomes on separate seams (proposal prompt in jobs.ts/scenarios.ts; validatePlan in taskPlan.ts + planner prompt; trimOutput.ts; m51-branch-checks.sh re-runs; m51-branch-checks.sh test-change classification), as M51za-M51zc were. Ordered as a job meets them, then the evidence script; re-runs before the Q2 rule so the Q2 milestone's offline run-7 check grades job 05 with both. Code and offline tests only: nothing on the Mac changes, no model call. Owns no requirement: these make FR66, FR67, FR68, FR69 and M51-AC3/AC4 work as agreed; no requirement is amended. current_milestone set to M51zd. Archiving: milestones.md over 400 lines, but every settled milestone except M51zc (most recently settled, protected) is already a stub and M51 is active, so nothing could be archived. RUN 8 NEEDS A FRESH OWNER OK for its one restart and its one run.
+- Not built, chosen option did not include them (run-7 diagnosis fix table): a-A3 (library steps keep their values on the Cucumber World; changes the starter kits the fixtures were made from) and the kit half of b-06-A (kit Then steps assert with a message; changes the starter kits, and existing fixture projects would not pick it up without being re-made).
+- Needs the requirements step, not authorised by the 2026-10-18 decision: a-A1/F-libcode (scenario review A sees library step code, FR78(A)) for job 02's dead end; a-A4 (writer may replace a library step, FR67/FR72/M51d); b-04-B, b-04-C, b-06-B, b-06-C/F-values; c-B (the server refuses any change to an existing test file, FR67/FR69/AC47). Under the Q2 ruling the server still does not stop a change to an old test (FR67 as written); only the branch-check evidence flags it.
+- Watch on run 8, not planned: a unit command naming a test function (`path::test_x`) that does not exist yet inside an existing file (run 6 `::test_greet_loud`; run 7 06 post-split `::test_greet_no_name`); M51ze checks the file only.
+- Run 8 of M51 needs a fresh owner OK for its one com.harness.server restart and its one run, asked after M51zd-M51zh are DONE; the run-7 consent is spent and no earlier OK carries over.
 
 ## M52 — Ken Code jobs proven live on the owner's iPhone in Expo Go
 
