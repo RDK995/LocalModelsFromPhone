@@ -26422,34 +26422,40 @@
       "architecture": "C16 (jobs and projects, D-M36-1)",
       "requirements": [],
       "traces": "AC47, AC49, AC52",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "de18d8600e80e095d373e21e0f780335d761ede2 on m51zf-failure-keeps-scenario-step",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M51zf.md",
+        "result": "RECORDED - 4/4 files attributed; component C16 (C4, C7 context only); 2 edges; claim mismatches NONE"
+      },
       "criteria": [
         {
           "id": "M51zf-AC1",
           "text": "Through the server API with a scripted fake Ollama, a Python job whose task's scenarios check fails at a `Then` step whose assert has no message (run 7 job 06 form, behave printing `ASSERT FAILED:` with nothing after it) sends the next worker turn a failure message that contains the failing scenario's `Scenario:` line and the failing `Then` step line as well as the assertion line.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "test \"M51zf-AC1: a message-less assert failing at a Then step sends the worker the Scenario: line and the Then step line as well as ASSERT FAILED:\" in server/src/http/jobsFailureScenarioLines.test.ts passes (.harness/evidence/M51zf-T1-verifier.log)"
+            "test \"M51zf-AC1: a message-less assert failing at a Then step sends the worker the Scenario: line and the Then step line as well as ASSERT FAILED:\" in server/src/http/jobsFailureScenarioLines.test.ts passes (.harness/evidence/M51zf-T1-verifier.log)",
+            "cycle-1 review PASS (reviewer sonnet; re-ran focused 20/0, typecheck clean, full suite 113 files in 4 foreground groups 1254/0)"
           ]
         },
         {
           "id": "M51zf-AC2",
           "text": "In tests, trimFailureOutput keeps the failing scenario and failing step lines from behave output and from cucumber-js output, still drops stack frames that name none of the task's files and banner/progress/passing lines, still caps at MAX_TRIMMED_CHARS and still falls back to the first non-frame lines when nothing matches; the existing trimOutput tests pass unchanged.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "describe \"trimFailureOutput keeps the failing scenario and step (M51zf)\" in server/src/jobs/trimOutput.test.ts l.180-270 passes; existing tests l.7-112 unchanged (158 insertions/0 deletions) (.harness/evidence/M51zf-T1-verifier.log)"
+            "describe \"trimFailureOutput keeps the failing scenario and step (M51zf)\" in server/src/jobs/trimOutput.test.ts l.180-270 passes; existing tests l.7-112 unchanged (158 insertions/0 deletions) (.harness/evidence/M51zf-T1-verifier.log)",
+            "cycle-1 review PASS (reviewer sonnet; re-ran focused 20/0, typecheck clean, full suite 113 files in 4 foreground groups 1254/0)"
           ]
         },
         {
           "id": "M51zf-AC3",
           "text": "`cd server && bun test && bun run typecheck` pass with no test removed or weakened.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "full suite 113 files as 7 foreground groups, 1254 pass/0 fail, typecheck EXIT=0 (.harness/evidence/M51zf-T1-verifier.log); one existing assertion narrowed by T2 (jobsThinkingOff.test.ts l.172), intent kept, recorded for review"
+            "full suite 113 files as 7 foreground groups, 1254 pass/0 fail, typecheck EXIT=0 (.harness/evidence/M51zf-T1-verifier.log); one existing assertion narrowed by T2 (jobsThinkingOff.test.ts l.172), intent kept, recorded for review",
+            "cycle-1 review PASS (reviewer sonnet; re-ran focused 20/0, typecheck clean, full suite 113 files in 4 foreground groups 1254/0)"
           ]
         }
       ],
@@ -26504,7 +26510,30 @@
           "commit": "8122da2"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "ORDINARY_IMPLEMENTATION",
+          "diff_range": "de18d8600e80e095d373e21e0f780335d761ede2..2327e9b",
+          "scope": "whole milestone (cycle 1); every criterion graded",
+          "artifact": null,
+          "review_log": [],
+          "per_criterion": {
+            "M51zf-AC1": "PASS",
+            "M51zf-AC2": "PASS",
+            "M51zf-AC3": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 0
+          },
+          "note": "Highest task tier Mid (T1 sonnet; T2 haiku) -> reviewer sonnet. Reviewer re-ran focused trimOutput/jobsFailureScenarioLines/jobsThinkingOff (20/0), typecheck clean, and all 113 files of M51zf-T1-files.txt in 4 foreground groups (285+146+246+577 = 1254 pass/0 fail). Confirmed T2's narrowing of jobsThinkingOff.test.ts l.172 to w[7]'s last message (the read result) keeps its intent; MARK-ONE/MARK-TWO intact. No review log file was written."
+        }
+      ],
       "findings": [],
       "validation": [
         {

@@ -1350,7 +1350,7 @@ C16 (jobs and projects, D-M36-1)
 
 ## M51zf — A failed scenario check sent back to the worker keeps the failing scenario and step lines
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1364,11 +1364,13 @@ C16 (jobs and projects, D-M36-1)
 
 ### As-Built
 
+.harness/as-built/M51zf.md - RECORDED - 4/4 files attributed; component C16 (C4, C7 context only); 2 edges; claim mismatches NONE
+
 ### Acceptance Criteria
 
-- [ ] **M51zf-AC1**: Through the server API with a scripted fake Ollama, a Python job whose task's scenarios check fails at a `Then` step whose assert has no message (run 7 job 06 form, behave printing `ASSERT FAILED:` with nothing after it) sends the next worker turn a failure message that contains the failing scenario's `Scenario:` line and the failing `Then` step line as well as the assertion line.
-- [ ] **M51zf-AC2**: In tests, trimFailureOutput keeps the failing scenario and failing step lines from behave output and from cucumber-js output, still drops stack frames that name none of the task's files and banner/progress/passing lines, still caps at MAX_TRIMMED_CHARS and still falls back to the first non-frame lines when nothing matches; the existing trimOutput tests pass unchanged.
-- [ ] **M51zf-AC3**: `cd server && bun test && bun run typecheck` pass with no test removed or weakened.
+- [x] **M51zf-AC1**: Through the server API with a scripted fake Ollama, a Python job whose task's scenarios check fails at a `Then` step whose assert has no message (run 7 job 06 form, behave printing `ASSERT FAILED:` with nothing after it) sends the next worker turn a failure message that contains the failing scenario's `Scenario:` line and the failing `Then` step line as well as the assertion line.
+- [x] **M51zf-AC2**: In tests, trimFailureOutput keeps the failing scenario and failing step lines from behave output and from cucumber-js output, still drops stack frames that name none of the task's files and banner/progress/passing lines, still caps at MAX_TRIMMED_CHARS and still falls back to the first non-frame lines when nothing matches; the existing trimOutput tests pass unchanged.
+- [x] **M51zf-AC3**: `cd server && bun test && bun run typecheck` pass with no test removed or weakened.
 
 ### Baseline
 
@@ -1387,6 +1389,8 @@ de18d8600e80e095d373e21e0f780335d761ede2 on m51zf-failure-keeps-scenario-step
 - Milestone validation for the reviewer: `cd server && bun test && bun run typecheck`. The full suite takes ~16 minutes, over the 10-minute per-call limit: run it as foreground groups of explicit files (list in .harness/evidence/M51zf-T1-files.txt), never as a background run. Last result: PASS, 1254 pass / 0 fail, typecheck clean (.harness/evidence/M51zf-T1-verifier.log).
 
 ### Review
+
+- Cycle 1: PASS (tier Mid -> reviewer sonnet; reason ORDINARY_IMPLEMENTATION; diff de18d86..2327e9b; whole-milestone scope). Per-criterion: AC1 PASS, AC2 PASS, AC3 PASS. Findings 0 BLOCKER / 0 IMPORTANT / 0 OPTIONAL. Reviewer re-ran focused tests (20/0), typecheck (clean) and the full suite as 113 files in 4 foreground groups (1254 pass/0 fail); confirmed T2's narrowing of jobsThinkingOff.test.ts l.172 keeps its intent. No review log file written.
 
 ### Review Cycles
 
