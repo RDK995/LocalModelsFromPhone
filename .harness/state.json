@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M51zi",
+  "current_milestone": "M51zj",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -26828,45 +26828,52 @@
       "architecture": "C16 (jobs and projects, D-M36-1)",
       "requirements": [],
       "traces": "AC55, AC52",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "97111b1a907c41de6b3c114109544ff9ecc8b1f4 on m51zi-plan-check-fix-hints",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M51zi.md",
+        "result": "RECORDED - 4/4 files attributed; component C16; 1 edge; claim mismatches NONE"
+      },
       "criteria": [
         {
           "id": "M51zi-AC1",
           "text": "Through the server API with a scripted fake Ollama, a plan whose later task only adds a new test file for code an earlier task changes is sent back with a reason saying to put the new test in the same task as the code it tests, and the planner's retry request carries that reason; a plan with each new test in the same task as its code is accepted.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/jobsPlanTestOnlyTask.test.ts 'M51zi-AC1: ...' (API, fake Ollama): plan [code task, test-only task] -> plan call invalid with 'Task 2 only adds the new test file(s)' + 'Put a new test in the same task as the code it tests'; retry request carries it; one-task plan with code+test accepted (.harness/evidence/M51zi-T2-verifier.log)",
-            "server/src/jobs/taskPlan.test.ts 7 M51zi-AC1 unit tests: TS and Python rejection, combined task accepted, four not-rejected shapes (.harness/evidence/M51zi-T1-verifier.log)"
+            "server/src/jobs/taskPlan.test.ts 7 M51zi-AC1 unit tests: TS and Python rejection, combined task accepted, four not-rejected shapes (.harness/evidence/M51zi-T1-verifier.log)",
+            "Cycle-1 review PASS (sonnet, 2026-10-18), reviewer re-ran focused tests 82/0 + typecheck: .harness/evidence/M51zi-review.log"
           ]
         },
         {
           "id": "M51zi-AC2",
           "text": "Every reason the plan check returns (taskPlan.ts reject paths) states how to fix the plan as well as the fault; a test per reject path asserts the fix wording, and through the server API with a scripted fake Ollama the retry request after a rejected plan contains it.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/jobs/taskPlan.test.ts 9 M51zi-AC2 tests, one per reject path, asserting fault text + fix sentence (.harness/evidence/M51zi-T1-verifier.log)",
-            "server/src/http/jobsPlanTestOnlyTask.test.ts 'M51zi-AC2: ...': retry request contains 'Use the exact name of an approved scenario, or remove \"Invented\" from task 1.' (.harness/evidence/M51zi-T2-verifier.log)"
+            "server/src/http/jobsPlanTestOnlyTask.test.ts 'M51zi-AC2: ...': retry request contains 'Use the exact name of an approved scenario, or remove \"Invented\" from task 1.' (.harness/evidence/M51zi-T2-verifier.log)",
+            "Cycle-1 review PASS (sonnet, 2026-10-18), reviewer re-ran focused tests 82/0 + typecheck: .harness/evidence/M51zi-review.log"
           ]
         },
         {
           "id": "M51zi-AC3",
           "text": "The planning request the fake Ollama receives says, in one sentence, that a new test goes in the same task as the code it tests; existing plan-check tests (M51f, M51l, M51za, M51ze) still pass unchanged.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/jobsPlanTestOnlyTask.test.ts 'M51zi-AC3: ...': planning system prompt contains NEW_TEST_SAME_TASK_RULE and UNIT_TEST_FILE_RULE (worker red: failed before jobs.ts change)",
-            "existing plan-check tests (taskPlan.test.ts, jobsPlanTestFile, jobsPlanAllowList, jobsAllowList, jobsLadder, jobsProposals, jobsProposalRules) pass unchanged: 82 pass 0 fail; no removed line in any test file vs 97111b1 (.harness/evidence/M51zi-T2-verifier.log)"
+            "existing plan-check tests (taskPlan.test.ts, jobsPlanTestFile, jobsPlanAllowList, jobsAllowList, jobsLadder, jobsProposals, jobsProposalRules) pass unchanged: 82 pass 0 fail; no removed line in any test file vs 97111b1 (.harness/evidence/M51zi-T2-verifier.log)",
+            "Cycle-1 review PASS (sonnet, 2026-10-18), reviewer re-ran focused tests 82/0 + typecheck: .harness/evidence/M51zi-review.log"
           ]
         },
         {
           "id": "M51zi-AC4",
           "text": "Focused server tests (the test files for the code this milestone changes, plus directly dependent test files) and `cd server && bun run typecheck` pass, with no test removed or weakened. The full `bun test` suite is not run per milestone (owner instruction 2026-10-18: \"running this every milestone is too much. Let's just run a subset of the tests and the whole lot at the end when milestones are complete\"); it is run once in M51zo-AC4.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "typecheck exit 0; focused + directly dependent files 82 pass 0 fail; no test removed or weakened (git diff 97111b1). Full server suite deliberately NOT run per owner instruction 2026-10-18 (full suite to run once after the current milestone batch); 86 of 114 files (groups G1-G10) happened to run before the instruction arrived, all pass (.harness/evidence/M51zi-T2-verifier.log)"
+            "typecheck exit 0; focused + directly dependent files 82 pass 0 fail; no test removed or weakened (git diff 97111b1). Full server suite deliberately NOT run per owner instruction 2026-10-18 (full suite to run once after the current milestone batch); 86 of 114 files (groups G1-G10) happened to run before the instruction arrived, all pass (.harness/evidence/M51zi-T2-verifier.log)",
+            "Cycle-1 review PASS (sonnet, 2026-10-18), reviewer re-ran focused tests 82/0 + typecheck: .harness/evidence/M51zi-review.log"
           ]
         }
       ],
@@ -26920,7 +26927,33 @@
           "commit": "389b447"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "ORDINARY_IMPLEMENTATION",
+          "diff_range": "97111b1a907c41de6b3c114109544ff9ecc8b1f4..93933fb",
+          "scope": "whole milestone (cycle 1); every criterion graded",
+          "artifact": null,
+          "review_log": [
+            ".harness/evidence/M51zi-review.log"
+          ],
+          "per_criterion": {
+            "M51zi-AC1": "PASS",
+            "M51zi-AC2": "PASS",
+            "M51zi-AC3": "PASS",
+            "M51zi-AC4": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 0
+          },
+          "note": "Highest routed tier Mid (T1 sonnet; T2 Cheap haiku) -> reviewer sonnet. Reviewer re-ran 8 focused files 82/0 and typecheck; full suite not run per owner instruction 2026-10-18 (deferred to M51zo-AC4). AC4 graded against its amended text (93933fb)."
+        }
+      ],
       "findings": [],
       "validation": [
         {

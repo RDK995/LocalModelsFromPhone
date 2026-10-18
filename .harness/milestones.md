@@ -1388,7 +1388,7 @@ c14795d7bcbf5a52026d9274c7a44c83f74a5c87 on m51zh-test-additions-allowed
 
 ## M51zi — A plan the plan check sends back is told how to fix it, and a task that only adds a test for code an earlier task wrote is sent back
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1402,12 +1402,14 @@ C16 (jobs and projects, D-M36-1)
 
 ### As-Built
 
+.harness/as-built/M51zi.md - RECORDED: 4/4 files attributed; component C16; 1 edge; claim mismatches NONE
+
 ### Acceptance Criteria
 
-- [ ] **M51zi-AC1**: Through the server API with a scripted fake Ollama, a plan whose later task only adds a new test file for code an earlier task changes is sent back with a reason saying to put the new test in the same task as the code it tests, and the planner's retry request carries that reason; a plan with each new test in the same task as its code is accepted.
-- [ ] **M51zi-AC2**: Every reason the plan check returns (taskPlan.ts reject paths) states how to fix the plan as well as the fault; a test per reject path asserts the fix wording, and through the server API with a scripted fake Ollama the retry request after a rejected plan contains it.
-- [ ] **M51zi-AC3**: The planning request the fake Ollama receives says, in one sentence, that a new test goes in the same task as the code it tests; existing plan-check tests (M51f, M51l, M51za, M51ze) still pass unchanged.
-- [ ] **M51zi-AC4**: Focused server tests (the test files for the code this milestone changes, plus directly dependent test files) and `cd server && bun run typecheck` pass, with no test removed or weakened. The full `bun test` suite is not run per milestone (owner instruction 2026-10-18: "running this every milestone is too much. Let's just run a subset of the tests and the whole lot at the end when milestones are complete"); it is run once in M51zo-AC4.
+- [x] **M51zi-AC1**: Through the server API with a scripted fake Ollama, a plan whose later task only adds a new test file for code an earlier task changes is sent back with a reason saying to put the new test in the same task as the code it tests, and the planner's retry request carries that reason; a plan with each new test in the same task as its code is accepted.
+- [x] **M51zi-AC2**: Every reason the plan check returns (taskPlan.ts reject paths) states how to fix the plan as well as the fault; a test per reject path asserts the fix wording, and through the server API with a scripted fake Ollama the retry request after a rejected plan contains it.
+- [x] **M51zi-AC3**: The planning request the fake Ollama receives says, in one sentence, that a new test goes in the same task as the code it tests; existing plan-check tests (M51f, M51l, M51za, M51ze) still pass unchanged.
+- [x] **M51zi-AC4**: Focused server tests (the test files for the code this milestone changes, plus directly dependent test files) and `cd server && bun run typecheck` pass, with no test removed or weakened. The full `bun test` suite is not run per milestone (owner instruction 2026-10-18: "running this every milestone is too much. Let's just run a subset of the tests and the whole lot at the end when milestones are complete"); it is run once in M51zo-AC4.
 
 ### Baseline
 
@@ -1430,6 +1432,8 @@ Tasks (routing: entered tier, then each rung):
 - Full server `bun test`: deliberately NOT run for this milestone per owner instruction 2026-10-18 (focused tests only; full suite runs once after the current milestone batch).
 
 ### Review
+
+Cycle 1: PASS - tier Mid, reviewer sonnet (reason ORDINARY_IMPLEMENTATION), diff 97111b1..93933fb, whole milestone; AC1-AC4 all PASS; findings 0/0/0; log .harness/evidence/M51zi-review.log. Full suite not run per owner instruction 2026-10-18 (deferred to M51zo-AC4).
 
 ### Review Cycles
 
