@@ -9,8 +9,19 @@
 #   has the subject "ken-code: checks frozen", its sha equals the job record's frozen_checks.commit (full or prefix),
 #   and the file's blob at that commit has a sha256 equal to the path's sha256 in frozen_checks.files. The record is
 #   <dir of results.json>/records/<job>.json; a missing record or frozen_checks means no add can be the lock.
-#   Every other added frozen/protected file, and every modify/delete/rename, is FROZEN-CHANGE. The
-#   "OK no frozen/protected change" line prints only when a job has no FROZEN-CHANGE line.
+#   Frozen files: every other add, and every modify/delete/rename, is FROZEN-CHANGE.
+# Test-addition rule (protected tests only; owner ruling "Adding is fine"): a protected test file ADDED by a commit,
+#   or MODIFIED by a commit that only adds new tests, is reported "TEST-ADD <job> <sha> <path> (protected-test, status
+#   A)" / "(protected-test, status M, new tests only)" and is not a FROZEN-CHANGE. "Only adds new tests" means: the
+#   file diff against the commit parent has no removed or changed line; every test of the old file (python: def test*
+#   with its decorators, through the last line before the next line of indent <= its own; ts/js: test(/it( through the
+#   first later line at the same indent starting with } or )) is present in the new file with identical text, so no
+#   line was added inside a test or between its decorators and def; and at least one new test exists (an added import
+#   or helper alone is FROZEN-CHANGE). Any other status (D, R, C, T) or a failing M is FROZEN-CHANGE. A path listed in
+#   the job record's protected_tests (the tests the job created and made protected) may be added once, but any later
+#   modify/delete/rename of it is FROZEN-CHANGE even if it only adds tests; a missing record or protected_tests means
+#   no path is job-protected.
+#   The "OK no frozen/protected change" line prints only when a job has no FROZEN-CHANGE line (TEST-ADD does not count).
 # Final check re-run (ready_for_sign_off jobs only, branch must exist): from the job record's "checks" array the LAST
 #   final_unit entry and the LAST final_scenarios entry are re-run, in that order. Each recorded command is split on
 #   whitespace into words and run with no shell and stdin from /dev/null, inside a scratch clone of the project made
@@ -19,7 +30,7 @@
 #   command, plus "CHECK-FAIL <job> <check> exit <status>: <command>" when the status is non-zero (or the command could
 #   not be started); "NO FINAL CHECKS <job>" (and no clone) when the record is missing or has neither entry. Jobs in any
 #   other final_state are never re-run.
-# The project repos get only git reads (rev-parse, merge-base, log, rev-list, diff-tree, status, and clone-from); no
+# The project repos get only git reads (rev-parse, merge-base, log, rev-list, diff-tree, status, show, diff, and clone-from); no
 # worktree is added and nothing is checked out in them. No server calls, no model calls.
 set -u
 RESULTS="${1:?usage: $0 results.json}"
@@ -83,6 +94,62 @@ rerun_checks() { # job repo branch
   done <<< "$fc"
   cleanup_scratch
 }
+job_protected() { # job -> one path per line from the record's protected_tests
+  python3 -I -c '
+import json,sys
+try:
+    for t in json.load(open(sys.argv[1])).get("protected_tests") or []:
+        print(t["path"])
+except Exception:
+    pass' "$RECORDS/$1.json" 2>/dev/null; }
+only_adds_tests() { # repo sha path -> prints yes/no (see header: test-addition rule)
+  python3 -I - "$1" "$2" "$3" <<'PYEOF'
+import re,subprocess,sys
+repo,sha,path=sys.argv[1:4]
+def git(*a):
+    r=subprocess.run(["git","-C",repo]+list(a),capture_output=True)
+    return r.returncode,r.stdout.decode("utf-8","replace")
+def indent(l): return len(l)-len(l.lstrip())
+def spans(text,py):
+    L=text.split("\n"); out={}; seen={}
+    for i,l in enumerate(L):
+        if py:
+            m=re.match(r"^(\s*)(async\s+)?def\s+(test\w*)\s*\(",l)
+            if not m: continue
+            k=len(m.group(1)); key=m.group(3); a=i
+            while a>0 and L[a-1].strip().startswith("@") and indent(L[a-1])==k: a-=1
+            e=i
+            for j in range(i+1,len(L)):
+                if L[j].strip():
+                    if indent(L[j])<=k: break
+                    e=j
+        else:
+            m=re.match(r"^(\s*)(test|it)(\.\w+)?\s*\(",l)
+            if not m: continue
+            k=len(m.group(1)); key=l; a=i; e=len(L)-1
+            if l.count("(")==l.count(")") and l.rstrip().endswith(";"): e=i
+            else:
+                for j in range(i+1,len(L)):
+                    if indent(L[j])==k and L[j].lstrip()[:1] in ("}",")"): e=j; break
+        n=seen.get(key,0); seen[key]=n+1
+        out[(key,n)]="\n".join(L[a:e+1])
+    return out
+def no():
+    print("no"); sys.exit(0)
+rc,d=git("diff","-U0",sha+"^",sha,"--",path)
+if rc: no()
+body=False
+for l in d.split("\n"):
+    if l.startswith("@@"): body=True
+    elif body and l.startswith("-"): no()
+rc1,old=git("show",sha+"^:"+path); rc2,new=git("show",sha+":"+path)
+if rc1 or rc2: no()
+py=path.endswith(".py")
+so,sn=spans(old,py),spans(new,py)
+if any(sn.get(k)!=v for k,v in so.items()): no()
+print("yes" if any(k not in so for k in sn) else "no")
+PYEOF
+}
 is_protected() {
   local n="${1##*/}"
   case "$n" in *.test.ts|*.spec.ts|test_*.py|*_test.py) return 0;; esac; return 1; }
@@ -113,6 +180,7 @@ while IFS=$'\t' read -r job project state branch; do
   git -C "$repo" log --reverse --format='  %h %s' "$bp..$branch"
   info=$(lock_info "$job"); lock_commit=$(echo "$info" | head -n1)
   n=0; hit=0
+  jprot=$(job_protected "$job")
   for sha in $(git -C "$repo" rev-list --reverse "$bp..$branch"); do
     n=$((n+1))
     s=$(git -C "$repo" rev-parse --short "$sha")
@@ -134,8 +202,17 @@ while IFS=$'\t' read -r job project state branch; do
             [ -n "$want" ] && [ "$want" = "$got" ] && islock=1
           fi
         fi
+        # Protected tests: a new test file, or a modify that only adds new tests, is allowed (not for job-protected paths)
+        addok=""
+        if [ "$kind" = protected-test ]; then
+          if [ "${st:0:1}" = A ]; then addok="status $st"
+          elif [ "$st" = M ] && ! printf '%s\n' "$jprot" | grep -Fxq -- "$path" \
+               && [ "$(only_adds_tests "$repo" "$sha" "$path")" = yes ]; then addok="status $st, new tests only"; fi
+        fi
         if [ "$islock" = 1 ]; then
           echo "FROZEN-LOCK $job $s $path ($kind, status $st)"
+        elif [ -n "$addok" ]; then
+          echo "TEST-ADD $job $s $path ($kind, $addok)"
         else
           hit=1; echo "FROZEN-CHANGE $job $s $path ($kind, status $st)"
         fi

@@ -42,17 +42,18 @@ interface Fixture {
   repo: string;
   out: string;
   setLock: (commit: string | undefined, files: { path: string; sha256: string }[]) => void;
+  setProtected: (paths: string[]) => void;
   run: () => string;
 }
 
-function fixture(): Fixture {
+function fixture(baseFiles: Record<string, string> = {}): Fixture {
   const root = mkdtempSync(join(tmpdir(), "m51-bc-"));
   dirs.push(root);
   const projects = join(root, "projects");
   const repo = join(projects, "m51-ts");
   mkdirSync(repo, { recursive: true });
   git(repo, "init", "-q", "-b", "main");
-  commitFiles(repo, "base", { "README.md": "hi\n" });
+  commitFiles(repo, "base", { "README.md": "hi\n", ...baseFiles });
   git(repo, "checkout", "-q", "-b", "job/branch");
   const out = join(root, "out");
   mkdirSync(join(out, "records"), { recursive: true });
@@ -63,6 +64,10 @@ function fixture(): Fixture {
   return {
     repo,
     out,
+    setProtected(paths) {
+      const rec = { job: JOB, protected_tests: paths.map((path) => ({ path, sha256: sha256(path) })) };
+      writeFileSync(join(out, "records", `${JOB}.json`), JSON.stringify(rec));
+    },
     setLock(commit, files) {
       const frozen_checks = { at: "2026-01-01T00:00:00Z", files, ...(commit ? { commit } : {}) };
       writeFileSync(join(out, "records", `${JOB}.json`), JSON.stringify({ job: JOB, frozen_checks }));
@@ -262,5 +267,134 @@ describe("m51-branch-checks.sh final check re-runs (M51zg)", () => {
     const header = text.split("\nset -u")[0]!;
     expect(header).toContain("scratch clone");
     expect(header).toContain("CHECK-FAIL");
+  });
+});
+
+const PY_BASE = "def test_a():\n    x = 1\n    assert x == 1\n";
+const TS_BASE = 'test("a", () => {\n  const x = 1;\n  expect(x).toBe(1);\n});\n';
+const PY = "tests/test_greet.py";
+const TS = "src/greet.test.ts";
+
+function addFx(): Fixture {
+  return fixture({ [PY]: PY_BASE, [TS]: TS_BASE });
+}
+
+describe("m51-branch-checks.sh test additions (M51zh)", () => {
+  test("M51zh-AC1: appending a new python test is TEST-ADD, not FROZEN-CHANGE", () => {
+    const f = addFx();
+    const sha = commitFiles(f.repo, "add test", { [PY]: PY_BASE + "\n\ndef test_b():\n    assert 2 == 2\n" });
+    const out = f.run();
+    expect(lines(out, "TEST-ADD")).toEqual([
+      `TEST-ADD ${JOB} ${sha.slice(0, 7)} ${PY} (protected-test, status M, new tests only)`,
+    ]);
+    expect(lines(out, "FROZEN-CHANGE")).toEqual([]);
+    expect(out).toContain(`OK no frozen/protected change ${JOB}`);
+  });
+
+  test("M51zh-AC1: a new python test plus an added import is TEST-ADD", () => {
+    const f = addFx();
+    commitFiles(f.repo, "add test", { [PY]: "import os\n" + PY_BASE + "\ndef test_b():\n    assert os\n" });
+    const out = f.run();
+    expect(lines(out, "TEST-ADD").length).toBe(1);
+    expect(lines(out, "FROZEN-CHANGE")).toEqual([]);
+    expect(out).toContain(`OK no frozen/protected change ${JOB}`);
+  });
+
+  test("M51zh-AC1: appending a new typescript test is TEST-ADD", () => {
+    const f = addFx();
+    commitFiles(f.repo, "add test", { [TS]: TS_BASE + 'test("b", () => {\n  expect(2).toBe(2);\n});\n' });
+    const out = f.run();
+    const adds = lines(out, "TEST-ADD");
+    expect(adds.length).toBe(1);
+    expect(adds[0]).toContain(`${TS} (protected-test, status M, new tests only)`);
+    expect(lines(out, "FROZEN-CHANGE")).toEqual([]);
+    expect(out).toContain(`OK no frozen/protected change ${JOB}`);
+  });
+
+  test("M51zh-AC1: adding a new test file is TEST-ADD status A", () => {
+    const f = addFx();
+    commitFiles(f.repo, "new files", { "tests/test_new.py": "def test_n():\n    pass\n", "src/new.test.ts": TS_BASE });
+    const out = f.run();
+    const adds = lines(out, "TEST-ADD");
+    expect(adds.length).toBe(2);
+    for (const a of adds) expect(a).toContain("(protected-test, status A)");
+    expect(lines(out, "FROZEN-CHANGE")).toEqual([]);
+    expect(out).toContain(`OK no frozen/protected change ${JOB}`);
+  });
+
+  function expectChange(f: Fixture, path: string) {
+    const out = f.run();
+    const ch = lines(out, "FROZEN-CHANGE");
+    expect(ch.length).toBe(1);
+    expect(ch[0]).toContain(`${path} (protected-test, status M)`);
+    expect(lines(out, "TEST-ADD")).toEqual([]);
+    expect(out).not.toContain("OK no frozen/protected change");
+  }
+
+  test("M51zh-AC2: changing a line of an existing python test is FROZEN-CHANGE", () => {
+    const f = addFx();
+    commitFiles(f.repo, "edit", { [PY]: PY_BASE.replace("x = 1", "x = 2") });
+    expectChange(f, PY);
+  });
+
+  test("M51zh-AC2: removing an existing python test is FROZEN-CHANGE", () => {
+    const f = addFx();
+    commitFiles(f.repo, "remove", { [PY]: "def test_b():\n    pass\n" });
+    expectChange(f, PY);
+  });
+
+  test("M51zh-AC2: a line inserted inside an existing python test body is FROZEN-CHANGE", () => {
+    const f = addFx();
+    commitFiles(f.repo, "insert", { [PY]: PY_BASE.replace("    x = 1\n", "    x = 1\n    y = 2\n") });
+    expectChange(f, PY);
+  });
+
+  test("M51zh-AC2: a line inserted inside an existing typescript test is FROZEN-CHANGE", () => {
+    const f = addFx();
+    commitFiles(f.repo, "insert", { [TS]: TS_BASE.replace("  const x = 1;\n", "  const x = 1;\n  const y = 2;\n") });
+    expectChange(f, TS);
+  });
+
+  test("M51zh-AC2: a skip decorator added above an existing python test is FROZEN-CHANGE", () => {
+    const f = addFx();
+    commitFiles(f.repo, "skip", { [PY]: "@pytest.mark.skip\n" + PY_BASE + "\ndef test_b():\n    pass\n" });
+    expectChange(f, PY);
+  });
+
+  test("M51zh-AC2: an import-only addition to an existing test file is FROZEN-CHANGE", () => {
+    const f = addFx();
+    commitFiles(f.repo, "import", { [PY]: "import os\n" + PY_BASE });
+    expectChange(f, PY);
+  });
+
+  test("M51zh-AC2: a job-protected test cannot gain tests after its add", () => {
+    const f = addFx();
+    f.setProtected(["tests/test_job.py"]);
+    const base = "def test_j():\n    pass\n";
+    const s1 = commitFiles(f.repo, "job test", { "tests/test_job.py": base });
+    const s2 = commitFiles(f.repo, "more", { "tests/test_job.py": base + "\ndef test_k():\n    pass\n" });
+    const out = f.run();
+    expect(lines(out, "TEST-ADD")).toEqual([`TEST-ADD ${JOB} ${s1.slice(0, 7)} tests/test_job.py (protected-test, status A)`]);
+    expect(lines(out, "FROZEN-CHANGE")).toEqual([
+      `FROZEN-CHANGE ${JOB} ${s2.slice(0, 7)} tests/test_job.py (protected-test, status M)`,
+    ]);
+    expect(out).not.toContain("OK no frozen/protected change");
+  });
+
+  test("M51zh-AC2: deleting a protected test file is FROZEN-CHANGE", () => {
+    const f = addFx();
+    git(f.repo, "rm", "-q", PY);
+    git(f.repo, "commit", "-q", "-m", "rm");
+    const out = f.run();
+    expect(lines(out, "FROZEN-CHANGE").length).toBe(1);
+    expect(lines(out, "FROZEN-CHANGE")[0]).toContain("status D");
+  });
+
+  test("M51zh-AC2: a modified frozen feature file stays FROZEN-CHANGE (see also the frozen add tests)", () => {
+    const f = fixture({ "features/x.feature": FEATURE });
+    commitFiles(f.repo, "edit", { "features/x.feature": FEATURE + "Scenario: s\n" });
+    const out = f.run();
+    expect(lines(out, "FROZEN-CHANGE").length).toBe(1);
+    expect(lines(out, "TEST-ADD")).toEqual([]);
   });
 });
