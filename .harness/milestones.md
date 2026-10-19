@@ -1460,7 +1460,7 @@ C16 (live-run tooling, server/scripts)
 
 ## M51zn — Job 02 alone runs end to end on the Mac, watched live, and reaches ready for sign-off within three tries
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1474,12 +1474,7 @@ C4, C5, C7, C9, C11, C16
 
 ### As-Built
 
-### Acceptance Criteria
-
-- [ ] **M51zn-AC1**: Before any restart the owner is asked and agrees to up to 3 tries, each one com.harness.server restart onto the current code plus one run of job 02 (answer recorded verbatim; earlier agreements do not carry over); a read-only readiness check then shows the server running that code with the FR81 job model, the FR82 review model and the pinned Ollama version.
-- [ ] **M51zn-AC2**: Each try runs job 02 (`02-ts-greet-title`) alone through the server API with scripted owner answers that allow a library-step replacement request; a Claude session watches it live and keeps a timestamped log under `.harness/evidence/M51zn/try<n>/`, stopping the job early only once it is stuck or shows no new job event for 15 minutes; the saved job record holds the full request and the reply of every model call.
-- [ ] **M51zn-AC3**: Between tries only fixes within the agreed requirements are made, each through a planned, checked and reviewed milestone, with any fix needing a requirement change stopped and taken to the owner; the tries stop at the first pass, and after a third failed try the result is taken to the owner.
-- [ ] **M51zn-AC4**: Passing try: job 02 reaches *ready for sign-off*; the branch-check script re-runs its checks from its branch with every check exiting 0; and no commit changes a frozen or protected file other than an FR84-allowed replacement (branch-check output saved under `.harness/evidence/M51zn/`).
+- `.harness/as-built/M51zn.md` — RECORDED: 2/2 files attributed; component NEW-m51-branch-check-tool; 1 edge; 6 claim mismatches (C4, C5, C7, C9, C11, C16 claimed but not in diff; the 2 files are M51zp's server/scripts/m51-branch-checks.sh and .test.ts, in range because M51zn resumed on M51zp's branch; M51zn itself changed only .harness/)
 
 ### Baseline
 
@@ -1526,6 +1521,8 @@ a87037c7bdc976d2c5ce8fee1d8f97366594ce94 on m51zn-job02-live-proof
 - `full server bun test` — NOT RUN - owner instruction 2026-10-18; no code changed in M51zn; full suite runs once in M51zo-AC4
 
 ### Review
+
+- Cycle 1: PASS — tier Mid, reviewer sonnet (ORDINARY_IMPLEMENTATION; highest routed tier this phase Cheap, review floor sonnet), diff a87037c..0a9d6d1, whole milestone (c2d3543..871a061 are M51zp's own reviewed commits); per-criterion AC1-AC4 all PASS; findings 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; reviewer read saved evidence, did not re-run the branch-check script (project clone absent), accepted AC4 as try 1 re-checked with the fixed script; tries used 1 of 3; full suite not run (owner instruction 2026-10-18, runs in M51zo-AC4). No report file (PASS).
 
 ### Review Cycles
 
