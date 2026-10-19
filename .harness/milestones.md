@@ -1539,7 +1539,7 @@ a87037c7bdc976d2c5ce8fee1d8f97366594ce94 on m51zn-job02-live-proof
 
 ## M51zo — On the phone the owner sees a library-step replacement request, with the old and new code folded, and allows or refuses it
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1561,6 +1561,8 @@ C1 (phone screens), C2 (app server client)
 - [ ] **M51zo-AC4**: End of batch (owner instruction 2026-10-18): the full server suite `cd server && bun test && bun run typecheck` passes with no test removed or weakened against 97111b1, run as foreground groups of explicit test files, each under the 10-minute shell cap; this is the deferred full-suite check for M51zi-M51zo.
 
 ### Baseline
+
+d5f9d304700d24155411edc1e5647a7468f5cc88 on m51zo-phone-library-step
 
 ### Evidence
 

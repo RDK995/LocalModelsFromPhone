@@ -28068,10 +28068,10 @@
         "FR84"
       ],
       "traces": "FR84, AC54",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "d5f9d304700d24155411edc1e5647a7468f5cc88 on m51zo-phone-library-step",
       "as_built": null,
       "criteria": [
         {
