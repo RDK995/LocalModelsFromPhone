@@ -2547,6 +2547,7 @@ export class JobService {
             "(5) a scenario tests the test tooling rather than behaviour (for example \"the test file exists\" or \"pytest passes\"); " +
             "(6) a label is wrong: \"new\" is behaviour this job adds (it must fail before the work is done), \"keeps_working\" is behaviour the project already has. " +
             "A step that is not yet in the project's step library is expected: the library shows which steps exist, and a new step is never a reason to fail on its own. " +
+            "A step marked \"(new)\" may not use the words of an existing library step, so never suggest wording for a new step that matches a library step; suggest a different wording instead. " +
             SCENARIO_REVIEW_EXAMPLES + " " +
             "Otherwise pass it. Reply with JSON only: {\"verdict\": \"pass\" or \"fail\", \"reasons\": [{\"scenario\": the scenario's name, \"reason\": what is wrong}]}. " +
             "A fail needs at least one reason; a pass needs none.",

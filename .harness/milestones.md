@@ -1920,7 +1920,7 @@ Owner question (plain words, for the implement skill to ask):
 
 ## M51zq — After a proposal-check rejection, job 06's retries steer the model to a new wording instead of a dead end
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1944,7 +1944,11 @@ C16 (jobs and projects, D-M36-1)
 
 ### Baseline
 
+3de2c798ea138309f20228e2a6e8aa636437fc98 on m51zq-proposal-retry-fixes
+
 ### Evidence
+
+- T1 — M51zq-AC1 review prompt rule    Cheap, attempt 1, PASS. M51zq-T1 (Cheap, attempt 1, PASS): scenarioReviewRequest system prompt gains the library-wording rule; 'M51zq-AC1' test in server/src/http/jobsProposalRetryFixes.test.ts reads the scenario_review model call through the API; red on old jobs.ts (verifier revert check, exit 1), green after; focused 9-file command 113 pass 0 fail, typecheck exit 0 (.harness/evidence/M51zq-T1-verifier.log).
 
 ### Validation
 
@@ -1956,6 +1960,7 @@ C16 (jobs and projects, D-M36-1)
 
 ### Follow-ups
 
+- Handoff 2026-10-19 (orchestrator turn budget): T1 accepted and committed; T2, T3, T4 remain, in that order, packets at .harness/tasks/M51zq-T2.md..T4.md (each builds on the previous; run sequentially).
 - Planning note: Planned 2026-10-19 (owner decision 2026-10-19 on the run-9 job 06 diagnosis (requirements Decisions, "After run 9: fix job 06's proposal dead end, job 06 alone, then all six, before M52"), "Fix all three of ours (Recommended)", "Before the iPhone test (Recommended)", "Yes, re-run all six", agreed as AC57-AC59 in requirements commit 1b6e42c). Size/shape: 5 criteria (run it); shape OK (server API with a scripted fake Ollama, as M51zj). Operational complexity: no signal (one subsystem, ~2 production files, 4 worker tasks, no live proof). Part 1 of a three-way plan split on IMPLEMENTATION_PLUS_LIVE_PROOF and MULTIPLE_OUTCOMES.
 - Ordering: inserted after M51 and before M52 by the owner decision 2026-10-19 on the run-9 job 06 diagnosis (requirements Decisions, "After run 9: fix job 06's proposal dead end, job 06 alone, then all six, before M52"), "Fix all three of ours (Recommended)", "Before the iPhone test (Recommended)", "Yes, re-run all six", agreed as AC57-AC59 in requirements commit 1b6e42c: M51zq (AC57: the three proposal-loop fixes, automated with a scripted fake Ollama and a replay of run-9 job 06) -> M51zr (AC58: job 06 alone on the live Mac, watched, up to 3 tries under one owner OK) -> M51zs (AC59: six-job re-run once, with a fresh owner OK, AC52's bar unchanged) -> M52, which starts only after M51zs passes or the owner decides otherwise (AC59). Split on IMPLEMENTATION_PLUS_LIVE_PROOF (offline code kept apart from the live proofs) and MULTIPLE_OUTCOMES (three independently demonstrable outcomes: the fixes in tests, the single-job live pass, the six-job run). AC57-AC59 amend no FR (fixes within FR66/FR78), so no FR is owned; each milestone traces to its AC.
 

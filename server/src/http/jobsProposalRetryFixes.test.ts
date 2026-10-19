@@ -1,0 +1,76 @@
+import { describe, it, expect, afterAll } from "bun:test";
+import { mkdtempSync, rmSync, writeFileSync } from "fs";
+import { tmpdir } from "os";
+import { join } from "path";
+import { createServer, setValidToken, type OllamaStateClient } from "./server";
+import { createProject } from "../jobs/createProject";
+
+// M51zq: fixes found in the run-9 job 06 replay (AC57). Each test drives a job through the server API with a scripted fake Ollama.
+const base = mkdtempSync(join(tmpdir(), "jobs-prop-retry-fixes-"));
+afterAll(() => rmSync(base, { recursive: true, force: true }));
+
+const replies: string[] = [];
+const requests: any[] = [];
+const fakeOllama = {
+  chat: (request: any) => {
+    requests.push(JSON.parse(JSON.stringify(request)));
+    const content = replies.shift() ?? "{}";
+    return (async function* () {
+      yield { message: { role: "assistant", content }, done: true, done_reason: "stop" };
+    })();
+  },
+} as unknown as OllamaStateClient;
+
+const configFile = join(base, "projects.json");
+setValidToken("t");
+// scenarioReview is not set: the default (on) is what production runs.
+const server = createServer({ ollama: fakeOllama, port: 0, projects: { configFile }, jobs: { jobsDir: join(base, "jobs"), worktreesDir: join(base, "worktrees") } });
+afterAll(() => server.stop(true));
+const url = (p: string) => `http://127.0.0.1:${server.port}${p}`;
+const auth = { Authorization: "Bearer t", "Content-Type": "application/json" };
+const post = (path: string, body?: unknown) =>
+  fetch(url(path), { method: "POST", headers: auth, body: body === undefined ? undefined : JSON.stringify(body) });
+const get = (path: string) => fetch(url(path), { headers: auth });
+
+async function waitFor(id: string, state: string): Promise<any> {
+  const deadline = Date.now() + 10000;
+  for (;;) {
+    const job = (await (await get(`/v1/jobs/${id}`)).json()) as any;
+    if (job.state === state) return job;
+    if (Date.now() > deadline) throw new Error(`job stayed ${job.state}, wanted ${state}`);
+    await Bun.sleep(5);
+  }
+}
+
+const noQuestions = JSON.stringify({ questions: [] });
+const pass = JSON.stringify({ verdict: "pass", reasons: [] });
+const proposal = (given: unknown[], when: unknown[], then: unknown[]) =>
+  JSON.stringify({ feature: "Greeting", scenarios: [{ name: "Greet", given, when, then }] });
+const isReview = (r: any) => r.format?.properties?.verdict !== undefined;
+
+describe("M51zq scenario review: a new step may not reuse library words", () => {
+  it("setup: a ready TypeScript project", async () => {
+    writeFileSync(configFile, JSON.stringify({ projects_root: join(base, "root"), projects: [] }));
+    await createProject(configFile, { name: "demo", language: "typescript" });
+  }, 240000);
+
+  it("M51zq-AC1: the scenario_review model call tells the reviewer a new step may not use library words and must not be suggested such wording", async () => {
+    replies.length = 0;
+    requests.length = 0;
+    replies.push(
+      noQuestions,
+      proposal([{ new_step: "a name is set" }], [{ new_step: "I wave" }], [{ new_step: 'the farewell is "Bye, Ann!"' }]),
+      pass
+    );
+    const created = (await (await post("/v1/jobs", { project: "demo", request: "greet people" })).json()) as any;
+    const shown = await waitFor(created.id, "waiting_for_you");
+    const review = shown.model_calls.find((c: any) => c.step === "scenario_review");
+    expect(review).toBeDefined();
+    const system = review.request.messages.find((m: any) => m.role === "system").content;
+    expect(system).toContain('A step marked "(new)" may not use the words of an existing library step');
+    expect(system).toContain("never suggest wording for a new step that matches a library step");
+    // the review call sent to the fake is the same one recorded on the job
+    expect(requests.filter(isReview)).toHaveLength(1);
+    expect(requests.filter(isReview)[0].messages.find((m: any) => m.role === "system").content).toBe(system);
+  });
+});

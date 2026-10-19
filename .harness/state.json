@@ -30001,17 +30001,19 @@
       "architecture": "C16 (jobs and projects, D-M36-1)",
       "requirements": [],
       "traces": "AC57",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "3de2c798ea138309f20228e2a6e8aa636437fc98 on m51zq-proposal-retry-fixes",
       "as_built": null,
       "criteria": [
         {
           "id": "M51zq-AC1",
           "text": "Through the server API with a scripted fake Ollama, the FR78(A) scenario-review request recorded in the job's model calls states that a step marked new may not use the words of an existing library step and that the review must not suggest such wording; a test asserts this and fails on the code at 1b6e42c.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "M51zq-T1 (Cheap, attempt 1, PASS): scenarioReviewRequest system prompt gains the library-wording rule; 'M51zq-AC1' test in server/src/http/jobsProposalRetryFixes.test.ts reads the scenario_review model call through the API; red on old jobs.ts (verifier revert check, exit 1), green after; focused 9-file command 113 pass 0 fail, typecheck exit 0 (.harness/evidence/M51zq-T1-verifier.log)."
+          ]
         },
         {
           "id": "M51zq-AC2",
@@ -30039,11 +30041,85 @@
         }
       ],
       "validation": [],
-      "follow_ups": [],
+      "follow_ups": [
+        "Handoff 2026-10-19 (orchestrator turn budget): T1 accepted and committed; T2, T3, T4 remain, in that order, packets at .harness/tasks/M51zq-T2.md..T4.md (each builds on the previous; run sequentially)."
+      ],
       "complexity_signals": [],
       "ordering_decision": "Ordering: inserted after M51 and before M52 by the owner decision 2026-10-19 on the run-9 job 06 diagnosis (requirements Decisions, \"After run 9: fix job 06's proposal dead end, job 06 alone, then all six, before M52\"), \"Fix all three of ours (Recommended)\", \"Before the iPhone test (Recommended)\", \"Yes, re-run all six\", agreed as AC57-AC59 in requirements commit 1b6e42c: M51zq (AC57: the three proposal-loop fixes, automated with a scripted fake Ollama and a replay of run-9 job 06) -> M51zr (AC58: job 06 alone on the live Mac, watched, up to 3 tries under one owner OK) -> M51zs (AC59: six-job re-run once, with a fresh owner OK, AC52's bar unchanged) -> M52, which starts only after M51zs passes or the owner decides otherwise (AC59). Split on IMPLEMENTATION_PLUS_LIVE_PROOF (offline code kept apart from the live proofs) and MULTIPLE_OUTCOMES (three independently demonstrable outcomes: the fixes in tests, the single-job live pass, the six-job run). AC57-AC59 amend no FR (fixes within FR66/FR78), so no FR is owned; each milestone traces to its AC.",
       "planning_notes": [
         "Planning note: Planned 2026-10-19 (owner decision 2026-10-19 on the run-9 job 06 diagnosis (requirements Decisions, \"After run 9: fix job 06's proposal dead end, job 06 alone, then all six, before M52\"), \"Fix all three of ours (Recommended)\", \"Before the iPhone test (Recommended)\", \"Yes, re-run all six\", agreed as AC57-AC59 in requirements commit 1b6e42c). Size/shape: 5 criteria (run it); shape OK (server API with a scripted fake Ollama, as M51zj). Operational complexity: no signal (one subsystem, ~2 production files, 4 worker tasks, no live proof). Part 1 of a three-way plan split on IMPLEMENTATION_PLUS_LIVE_PROOF and MULTIPLE_OUTCOMES."
+      ],
+      "tasks": [
+        {
+          "id": "M51zq-T1",
+          "packet": ".harness/tasks/M51zq-T1.md",
+          "criteria": [
+            "M51zq-AC1"
+          ],
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "prompt text addition plus an API test asserting the stated text"
+          },
+          "attempts": [
+            {
+              "n": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M51zq-T1-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED"
+        },
+        {
+          "id": "M51zq-T2",
+          "packet": ".harness/tasks/M51zq-T2.md",
+          "criteria": [
+            "M51zq-AC2",
+            "M51zq-AC3"
+          ],
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "retry-message composition and conditional check reason"
+          },
+          "attempts": [],
+          "status": "PENDING"
+        },
+        {
+          "id": "M51zq-T3",
+          "packet": ".harness/tasks/M51zq-T3.md",
+          "criteria": [
+            "M51zq-AC4"
+          ],
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "repeat detection in the proposal retry loop"
+          },
+          "attempts": [],
+          "status": "PENDING"
+        },
+        {
+          "id": "M51zq-T4",
+          "packet": ".harness/tasks/M51zq-T4.md",
+          "criteria": [
+            "M51zq-AC5"
+          ],
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "replay test from recorded run-9 job record"
+          },
+          "attempts": [],
+          "status": "PENDING"
+        }
       ]
     },
     "M51zr": {
