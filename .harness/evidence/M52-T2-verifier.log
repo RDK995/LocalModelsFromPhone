@@ -1,0 +1,29 @@
+== verifier M52-T2 2026-10-19T21:19:35Z
+commit: a42b53e9ed867667fe586faa08e3959b16b0d720
+command: cd /Users/ryankenny/Projects/CodingHarnessv2 && M51_JOB_MODEL=qwen3-coder-next:latest bash server/scripts/m51-readiness.sh; echo exit=$?
+---
+OK launchd: state=running pid=31323
+OK process-start: Mon 19 Oct 15:30:40 2026 (epoch 1792420240)
+OK commit: HEAD a42b53e9ed867667fe586faa08e3959b16b0d720 descends from 5f73b8d
+FAIL started-after-head: process start 1792420240 not after HEAD commit time 1792444107
+OK server-reply: GET /v1/state -> 200
+OK job-model-config: /Users/ryankenny/.phone-models/job-model.json: model=qwen3-coder-next:latest num_ctx=32768
+OK ollama-version: 0.32.14
+OK model-installed: qwen3-coder-next:latest in /api/tags
+failures: 1
+exit=1
+---
+launchctl:
+	runs = 9
+	pid = 31323
+	runs = 2
+	pid = 39863
+--- verifier extra checks 2026-10-19T21:20:15Z
+process start server pid 31323: Mon 19 Oct 15:30:40 2026    
+bundle pid 39863 start: Mon 19 Oct 18:31:35 2026    
+last server/ commit: 7f488338d531c8a02f47b64201ca5dd10a394e8c 2026-10-19T14:41:44+01:00 M51zt T1: branch check reports whitespace-only edits to pre-existing tests as TEST-WHITESPACE
+last non-.harness commit: 76e20b8887c22a647fa338d3181381a876260c6b 2026-10-19T22:05:59+01:00 M51zv T1: Projects and Jobs create forms stay above the keyboard; lists keep taps (FR86)
+git status non-.harness: 0 lines
+bundle: manifest http=200 2101 bytes; bundle http=200 4033802 bytes
+grep counts: header-menu-button=1 header-menu-backdrop=1 ☰=4 'A coding job is running'=1 project-name-input=1 job-request-input=1 keyboardVerticalOffset=8 keyboardShouldPersistTaps=19
+tailscale: iphone-15-pro 100.107.223.61 online (no offline tag); ryans-mac-studio.tailc3648a.ts.net

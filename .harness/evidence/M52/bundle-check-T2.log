@@ -1,0 +1,38 @@
+# bundle check T2 2026-10-19T21:18:07Z
+$ curl -s --max-time 180 -H "expo-platform: ios" -H "Accept: application/expo+json" http://127.0.0.1:8081/
+HTTP 200
+{"id":"ac02227a-1e0f-4e3e-805a-8c428206c2ee","createdAt":"2026-10-19T21:18:07.867Z","runtimeVersion":"exposdk:57.0.0","launchAsset":{"key":"bundle","contentType
+bundle url: http://127.0.0.1:8081/expo-router.bundle?platform=ios&dev=false&hot=false&lazy=true&minify=true&transform.engine=hermes&transform.bytecode=1&transform.routerRoot=src%2Fapp&unstable_transformProfile=hermes-stable
+$ curl -s --max-time 180 -o bundle <url> -w %{http_code} %{size_download}
+200 4033802
+grep -a -c -F 'A coding job is running': 1
+grep -a -c -F 'header-menu-button': 1
+grep -a -c -F 'header-menu-backdrop': 1
+grep -a -c -F '☰': 4
+grep -a -c -F 'chats-entry': 1
+grep -a -c -F 'projects-entry': 1
+grep -a -c -F 'jobs-entry': 1
+grep -a -c -F 'project-name-input': 1
+grep -a -c -F 'project-create': 2
+grep -a -c -F 'job-request-input': 1
+grep -a -c -F 'job-create': 2
+grep -a -c -F 'keyboardVerticalOffset': 8
+grep -a -c -F 'keyboardShouldPersistTaps': 13
+grep -a -c -F 'keyboardDismissMode': 6
+grep -a -c -F 'Library step replacement': 1
+grep -a -o count 'keyboardVerticalOffset':        8
+grep -a -o count 'keyboardShouldPersistTaps':       19
+context around 'project-name-input' (800 chars before) containing keyboard terms:
+context around 'job-request-input' (800 chars before) containing keyboard terms:
+
+window +-2500 bytes around project-name-input : {'keyboardVerticalOffset': 0, 'keyboardShouldPersistTaps': 1, 'keyboardDismissMode': 1, 'on-drag': 1, 'handled': 1, 'padding': 5}
+window +-2500 bytes around job-request-input : {'keyboardVerticalOffset': 0, 'keyboardShouldPersistTaps': 0, 'keyboardDismissMode': 0, 'on-drag': 0, 'handled': 0, 'padding': 8}
+header-menu-button context: b'Family\n    };\n    return /*#__PURE__*/(0, _reactJsxRuntime.jsxs)(_reactJsxRuntime.Fragment, {\n      children: [/*#__PURE__*/(0, _reactJsxRuntime.jsx)(_reactNative.TouchableOpacity, {\n        testID: "header-menu-button",\n        accessibilityLabel: "Menu",\n        onPress: () => setMenu((0, _headerMenu.toggleMenu)(menu)),\n        style: styles.button,\n        children: /*#__PURE__*/(0, _reactJsxRuntime.jsx)(_reactNative.Text, {\n          style: ['
+project-name-input KeyboardAvoidingView nearest before at distance 2593
+project-name-input keyboardVerticalOffset nearest before at distance 2504
+project-name-input useHeaderHeight nearest before at distance 5107
+project-name-input keyboardShouldPersistTaps nearest before at distance 2055
+job-request-input KeyboardAvoidingView nearest before at distance 4402
+job-request-input keyboardVerticalOffset nearest before at distance 4313
+job-request-input useHeaderHeight nearest before at distance 7708
+job-request-input keyboardShouldPersistTaps nearest before at distance 4152
