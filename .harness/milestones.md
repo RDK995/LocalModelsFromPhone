@@ -1399,59 +1399,7 @@ AC56 preparation (owner decision 2026-10-18 on the run-8 diagnosis (.harness/evi
 
 Owns: none owned. Traces to: AC56, AC54, FR84.
 
-### Architecture
-
-C16 (jobs and projects, D-M36-1); evidence tooling under server/scripts (no architecture component)
-
-### As-Built
-
-- `.harness/as-built/M51zm.md` — RECORDED: 8/8 files attributed; components C16, NEW-evidence-tooling (context C4, C7); 6 edges; 2 claim mismatches (evidence tooling has no agreed C-id; C16 defined only in D-M36-1, not a ## Components heading)
-
-### Acceptance Criteria
-
-- [x] **M51zm-AC1**: Through the server API with a scripted fake Ollama, every model call in a job's record holds the full request it sent (messages and options) as well as its reply.
-- [x] **M51zm-AC2**: In the driver's tests against a server with a scripted fake Ollama, a job spec's answer for a library-step replacement request (allow or refuse) is given when the job pauses for one; the job 02 spec allows it, and `--only 02-ts-greet-title` runs that job alone.
-- [x] **M51zm-AC3**: In the branch-check script's tests on fixture repositories, a library step-definition change recorded as an FR84-allowed replacement is reported as allowed, and any other change to a library step file is reported as FROZEN-CHANGE.
-- [x] **M51zm-AC4**: Focused server tests (the test files for the code this milestone changes, plus directly dependent test files) and `cd server && bun run typecheck` pass, with no test removed or weakened. The full `bun test` suite is not run per milestone (owner instruction 2026-10-18: "running this every milestone is too much. Let's just run a subset of the tests and the whole lot at the end when milestones are complete"); it is run once in M51zo-AC4.
-
-### Baseline
-
-f91bc247641c723bda4e7205c763093565eb8b13 on m51zm-live-run-tooling
-
-### Evidence
-
-- T1 — full request on every model call record                 Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS (verifier PASS) — 7bf6927
-- T2 — driver answers library-step request; job 02 allows it     Cheap (BOUNDED_LOW_RISK), attempt 1, PASS (verifier PASS) — 5dcad21
-- T3 — branch-check ALLOWED-REPLACEMENT vs FROZEN-CHANGE         Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS (verifier PASS) — a5d6da6
-
-- M51zm-AC1: server/src/http/jobsModelCallRequest.test.ts 'M51zm-AC1: every call's record holds the messages and options it sent, whole, next to its reply' (job run to ready_for_sign_off with a capturing fake Ollama; record count == captured count; each request deep-equals the captured one; >4000-char message stored whole; invalid-outcome call holds its request; reply present). 10/10 model_calls.push sites carry requestRecord(sink) (.harness/evidence/M51zm-T1-verifier.log).
-- M51zm-AC2: server/scripts/m51-live-jobs.test.ts: allow (record library_step_requests[0].decision.kind 'allow' + driver log line, no driver failure), refuse, absent field -> refuse, job 02 spec in the real jobs directory loads alone with library_step_decision 'allow', 'only runs the named job alone through runAll'; CLI --only feeds runAll's only (read) (.harness/evidence/M51zm-T2-verifier.log).
-- M51zm-AC3: server/scripts/m51-branch-checks.test.ts describe 'm51-branch-checks.sh FR84 allowed replacement (M51zm)': allowed -> ALLOWED-REPLACEMENT ... FR84 request 1 and OK line; refused, no request, other where, hash mismatch, non-lock commit -> FROZEN-CHANGE; allowed then later modify -> ALLOWED-REPLACEMENT + FROZEN-CHANGE (.harness/evidence/M51zm-T3-verifier.log).
-- M51zm-AC4: Focused (verifiers): T1 7 files 54 pass / 0 fail; T2 scripts/m51-live-jobs.test.ts 17/0; T3 scripts/m51-branch-checks.test.ts 30/0; bun run typecheck exit 0 (T1, T2 verifiers). Existing test files unchanged except additions-only appends in the two script test files. Full suite not run (owner instruction).
-
-### Validation
-
-- `cd server && bun test src/http/jobsModelCallRequest.test.ts src/http/jobs.test.ts src/http/jobsAllowList.test.ts src/http/jobsLibraryStepReplacement.test.ts src/http/jobsLibraryStepRequest.test.ts src/http/jobsRedGate.test.ts src/http/jobsCoderModel.test.ts` — PASS 54/0 (verifier), ~150 s, run in the foreground (.harness/evidence/M51zm-T1-verifier.log)
-- `cd server && bun test scripts/m51-live-jobs.test.ts scripts/m51-branch-checks.test.ts` — PASS (verifiers: 17/0 and 30/0, run separately) (.harness/evidence/M51zm-T2-verifier.log)
-- `cd server && bun run typecheck` — PASS exit 0 (verifier) (.harness/evidence/M51zm-T2-verifier.log)
-- `full server bun test` — NOT RUN - owner instruction 2026-10-18 (M51zm-AC4); full suite runs once in M51zo-AC4
-
-### Review
-
-- Cycle 1: PASS — tier Mid, reviewer sonnet (ORDINARY_IMPLEMENTATION), diff f91bc24..ce248fe, whole milestone; per-criterion AC1-AC4 all PASS; findings 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; reviewer re-ran 3 focused files 49 pass 0 fail and server typecheck clean; full suite not run (owner instruction 2026-10-18, runs in M51zo-AC4). No report file (PASS).
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Planning note: Planned 2026-10-18 (owner decision 2026-10-18 on the run-8 diagnosis (.harness/evidence/M51/run8-diagnosis/diagnosis.md), "Fix ours change a rule and then I'd like to run test one that should pass and log and monitor this run closely using Claude ...", agreed as FR84 and AC54-AC56 in requirements commit 1c91a32). Size/shape: 4 criteria (run it); shape OK (AC1 through the server API; AC2 through the driver's command line; AC3 through the script's command line); part 5 of a seven-way plan split on MULTIPLE_OUTCOMES and IMPLEMENTATION_PLUS_LIVE_PROOF.
-- Ordering: inserted before M51 by the owner decision 2026-10-18 on the run-8 diagnosis (.harness/evidence/M51/run8-diagnosis/diagnosis.md), "Fix ours change a rule and then I'd like to run test one that should pass and log and monitor this run closely using Claude ...", agreed as FR84 and AC54-AC56 in requirements commit 1c91a32: M51zi (AC55 a-1 + a-2: plan check says how to fix, and sends back a test-only task that follows its code) -> M51zj (AC55 b-A1: a proposal step marked new whose words match a library step is sent back) -> M51zk (FR84 part 1: replacement request pauses the job for the owner; allow/refuse through the API; cap of 2; no attempt used; job record) -> M51zl (FR84 part 2: an allowed replacement is kept, checked as new code, proven against existing scenarios, frozen, and becomes the library definition on approve) -> M51zm (AC56 tooling: driver answers a replacement request as scripted, full model request bodies recorded, branch-check script tells an allowed replacement from a forbidden library change) -> M51zn (AC56 live: job 02 alone on the Mac, watched, up to 3 tries under one owner OK) -> M51zo (FR84 part 3: the phone shows the request and answers it) -> M51 resumes for the six-job run (AC52 bar unchanged) only after M51zn is DONE and with a fresh owner OK. Ordered as a job meets the fixes (plan, proposal, step definitions), then the live-run tooling and the single-job live proof the owner asked to focus on; the phone screen for FR84 is not needed by AC56 (scripted answers) and comes after it, before the six-job run. Split on MULTIPLE_OUTCOMES (seven independently demonstrable outcomes on separate seams: taskPlan.ts validatePlan; scenarios.ts checkProposal; jobs.ts/jobStore.ts/jobRoutes.ts pause and answer; stepDefinitions.ts/redGate*.ts/sign-off; m51-live-jobs.ts + jobModel.ts + m51-branch-checks.sh; the live Mac; mobile job screen) and IMPLEMENTATION_PLUS_LIVE_PROOF (offline code kept apart from the live proof). FR84 is owned by M51zo, the milestone that completes it; M51zk, M51zl and M51zm trace to it.
-- Model-call requests are stored whole on every record; with long task loops a job record may grow to several MB. Watch the record size in M51zn's live run.
-- Replies keep the existing 4000-char clip (MODEL_REPLY_CLIP_CHARS) for most steps; only requests were made whole. If AC56 grading needs whole replies too, that is a separate change.
-- Branch-check FR84 negative tests assert a FROZEN-CHANGE count of 1 rather than matching the path (equivalent in the fixture, weaker than a path match).
-- Pre-existing (carried from M51zl): server/src/http/jobsSignOffApprove.test.ts M41-AC2 times out at 240 s; needs its own look before the M51zo-AC4 full suite.
+Detail: `.harness/archive/M51zm.md`
 
 ## M51zp — The branch-check script's re-run of a TypeScript job's scenarios starts in its scratch clone
 
@@ -1512,7 +1460,7 @@ C16 (live-run tooling, server/scripts)
 
 ## M51zn — Job 02 alone runs end to end on the Mac, watched live, and reaches ready for sign-off within three tries
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -1566,7 +1514,16 @@ a87037c7bdc976d2c5ce8fee1d8f97366594ce94 on m51zn-job02-live-proof
 - T2 (try 1 evidence: branch-check run and model-call completeness) - Cheap (BOUNDED_LOW_RISK), attempt 1, PASS; packet .harness/tasks/M51zn-T2.md.
 - Paused 2026-10-19 for inserted M51zp; resume: re-run the fixed m51-branch-checks.sh once on .harness/evidence/M51zn/try1/results.json, save output under .harness/evidence/M51zn/, judge AC4; no restart, no new job.
 
+- M51zn-AC1 readiness: Readiness (read-only, after the one owner-agreed restart, before launch): .harness/evidence/M51zn/try1/readiness.log exit 0, 0 FAIL - server started after HEAD 69030bf, FR81 job model qwen3-coder-next:latest num_ctx 32768, FR82 review model qwen3.8:27b installed, pinned Ollama 0.32.14. Restart count for try 1: one kickstart (try1/restart.log). Tries used: 1 of 3.
+- T3 (try 1 re-check with the fixed branch-check script, M51zp 871a061) - Cheap (BOUNDED_LOW_RISK), attempt 1, PASS; orchestrator read the artifacts directly (read-only evidence, no code change); packet .harness/tasks/M51zn-T3.md.
+- M51zn-AC3: Between-try fixes: the only fix made was to the checking tool, not the job (branch-check scratch clone lacked installed packages), within agreed AC52/AC56, made through inserted milestone M51zp (planned, verifier-checked, reviewed PASS cycle 1, DONE 871a061). No requirement change needed, so nothing went to the owner. Try 1 passed on re-check, so tries stop at the first pass: 1 of 3 used, no try 2 or 3 run, no further restart.
+- M51zn-AC4: Passing try 1: job bb70efff-cdb6-4f32-9eaf-804dd90de814 reached ready_for_sign_off 2026-10-19T06:27:10Z (try1/results.json). Fixed branch-check script re-run once from the job branch (T3): .harness/evidence/M51zn/branch-checks-rerun.log, exit 0 (branch-checks-rerun.exit): 'INSTALL 02-ts-greet-title exit 0: bun install --frozen-lockfile', 'CHECK 02-ts-greet-title final_unit exit 0: bun test', 'CHECK 02-ts-greet-title final_scenarios exit 0: bun run scenarios', no CHECK-FAIL. Frozen/protected scan: FROZEN-LOCK x2 (2c8b350 lock commit adds the job's feature and steps), TEST-ADD a5babd7 src/greet.test.ts (new tests only), 'OK no frozen/protected change 02-ts-greet-title', no FROZEN-CHANGE, no library-step replacement arose. 'PROJECT TREES IDENTICAL before and after'; job branch tip a5babd7617ce339e8720b4721ee54edd80bb0d6e before and after (branch-tip-rerun.log). Note for reviewer/owner: the first branch-check run (branch-checks.log, T2) failed final_scenarios only because of the tool defect fixed in M51zp; this re-check of the same try, with no new job and no restart, is counted as try 1's AC4 evidence.
+
 ### Validation
+
+- `bash server/scripts/m51-branch-checks.sh .harness/evidence/M51zn/try1/results.json` — PASS exit 0, both final checks exit 0, no frozen/protected change (read-only, from the job branch) (.harness/evidence/M51zn/branch-checks-rerun.log)
+- `python3 record-call completeness check over .harness/evidence/M51zn/try1/records/02-ts-greet-title.json` — PASS 14/14 calls with non-empty request and reply (.harness/evidence/M51zn/try1/record-calls.log)
+- `full server bun test` — NOT RUN - owner instruction 2026-10-18; no code changed in M51zn; full suite runs once in M51zo-AC4
 
 ### Review
 
@@ -1580,6 +1537,8 @@ a87037c7bdc976d2c5ce8fee1d8f97366594ce94 on m51zn-job02-live-proof
 - Planning note: Planned 2026-10-18 (owner decision 2026-10-18 on the run-8 diagnosis (.harness/evidence/M51/run8-diagnosis/diagnosis.md), "Fix ours change a rule and then I'd like to run test one that should pass and log and monitor this run closely using Claude ...", agreed as FR84 and AC54-AC56 in requirements commit 1c91a32). Size/shape: 4 criteria (run it); shape OK (server API on the live Mac). The live tries need a fresh owner OK first (AC1), as M51 and M51z did; part 6 of a seven-way plan split on MULTIPLE_OUTCOMES and IMPLEMENTATION_PLUS_LIVE_PROOF.
 - Ordering: inserted before M51 by the owner decision 2026-10-18 on the run-8 diagnosis (.harness/evidence/M51/run8-diagnosis/diagnosis.md), "Fix ours change a rule and then I'd like to run test one that should pass and log and monitor this run closely using Claude ...", agreed as FR84 and AC54-AC56 in requirements commit 1c91a32: M51zi (AC55 a-1 + a-2: plan check says how to fix, and sends back a test-only task that follows its code) -> M51zj (AC55 b-A1: a proposal step marked new whose words match a library step is sent back) -> M51zk (FR84 part 1: replacement request pauses the job for the owner; allow/refuse through the API; cap of 2; no attempt used; job record) -> M51zl (FR84 part 2: an allowed replacement is kept, checked as new code, proven against existing scenarios, frozen, and becomes the library definition on approve) -> M51zm (AC56 tooling: driver answers a replacement request as scripted, full model request bodies recorded, branch-check script tells an allowed replacement from a forbidden library change) -> M51zn (AC56 live: job 02 alone on the Mac, watched, up to 3 tries under one owner OK) -> M51zo (FR84 part 3: the phone shows the request and answers it) -> M51 resumes for the six-job run (AC52 bar unchanged) only after M51zn is DONE and with a fresh owner OK. Ordered as a job meets the fixes (plan, proposal, step definitions), then the live-run tooling and the single-job live proof the owner asked to focus on; the phone screen for FR84 is not needed by AC56 (scripted answers) and comes after it, before the six-job run. Split on MULTIPLE_OUTCOMES (seven independently demonstrable outcomes on separate seams: taskPlan.ts validatePlan; scenarios.ts checkProposal; jobs.ts/jobStore.ts/jobRoutes.ts pause and answer; stepDefinitions.ts/redGate*.ts/sign-off; m51-live-jobs.ts + jobModel.ts + m51-branch-checks.sh; the live Mac; mobile job screen) and IMPLEMENTATION_PLUS_LIVE_PROOF (offline code kept apart from the live proof). FR84 is owned by M51zo, the milestone that completes it; M51zk, M51zl and M51zm trace to it.
 - Paused 2026-10-19 for inserted M51zp (branch-check scratch clone lacks installed dependencies). Keep branch ken-code/bb70efff-cdb6-4f32-9eaf-804dd90de814 in project m51-ts unchanged until M51zn is settled.
+- Branch: M51zn's baseline branch is m51zn-job02-live-proof, but inserted M51zp branched from it (m51zp-branch-check-deps) and M51zn's resumed phase ran on m51zp-branch-check-deps so the fixed script was in the tree. Baseline..HEAD therefore includes M51zp's commits (4b00109..871a061: server/scripts/m51-branch-checks.sh and its test), reviewed under M51zp. M51zn itself changed no production file.
+- State file still ~2077 lines after archiving M51zm: nearly all remaining bulk is M51 (IN_PROGRESS, not archivable) and the M51zn/M51zo/M52 entries.
 
 ## M51zo — On the phone the owner sees a library-step replacement request, with the old and new code folded, and allows or refuses it
 
