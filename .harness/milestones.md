@@ -1508,6 +1508,45 @@ f91bc247641c723bda4e7205c763093565eb8b13 on m51zm-live-run-tooling
 - Branch-check FR84 negative tests assert a FROZEN-CHANGE count of 1 rather than matching the path (equivalent in the fixture, weaker than a path match).
 - Pre-existing (carried from M51zl): server/src/http/jobsSignOffApprove.test.ts M41-AC2 times out at 240 s; needs its own look before the M51zo-AC4 full suite.
 
+## M51zp — The branch-check script's re-run of a TypeScript job's scenarios starts in its scratch clone
+
+Status: TODO
+
+### Outcome
+
+Inserted 2026-10-19 by the M51zn implementation phase (SPLIT under M51zn-AC3: a fix within the agreed requirements, between tries, through a planned, checked and reviewed milestone). In M51zn try 1 job 02 reached ready_for_sign_off, but server/scripts/m51-branch-checks.sh re-ran 'bun run scenarios' in a fresh git clone of the job branch with no installed dependencies, so it failed with 'Script not found "cucumber-js"' although the job's own final_scenarios check exited 0 (.harness/evidence/M51zn/branch-checks.log). The script now makes the project's dependencies available in the scratch clone before re-running a TypeScript job's final checks, still touching the project repository only with git reads, then it is re-run on try 1's saved results. Signals: none named (one script and its test; 1-2 worker tasks; read-only re-run, no restart). Not split.
+
+Owns: none owned. Traces to: AC56, AC52.
+
+### Architecture
+
+C16 (live-run tooling, server/scripts)
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M51zp-AC1**: In server/scripts/m51-branch-checks.test.ts, running the script on a results.json for a ready_for_sign_off TypeScript job whose final_scenarios command needs an installed package (as `bun run scenarios` needs cucumber-js) prints `CHECK <job> final_scenarios exit 0` and no CHECK-FAIL; the test fails on the script as it was at a87037c.
+- [ ] **M51zp-AC2**: The existing m51-branch-checks tests still pass with none removed or weakened: the project repository gets only git reads and its tree is identical before and after, the scratch directory is removed also when a check fails, a failing check still prints CHECK-FAIL, and Python jobs re-run as before.
+- [ ] **M51zp-AC3**: Run read-only on the Mac against .harness/evidence/M51zn/try1/results.json (job 02, branch ken-code/bb70efff-cdb6-4f32-9eaf-804dd90de814), the fixed script prints both final checks with exit 0, output saved under .harness/evidence/M51zp/; no server restart and no job run.
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Focused tests only (owner 2026-10-18): server/scripts/m51-branch-checks.test.ts plus `cd server && bun run typecheck`; full suite only at batch end (M51zo-AC4).
+- Ordering: Inserted before M51zn (which stays IN_PROGRESS, paused after try 1) so M51zn can judge AC4 on try 1 with a working check tool.
+
 ## M51zn — Job 02 alone runs end to end on the Mac, watched live, and reaches ready for sign-off within three tries
 
 Status: IN_PROGRESS
@@ -1559,6 +1598,10 @@ a87037c7bdc976d2c5ce8fee1d8f97366594ce94 on m51zn-job02-live-proof
 - Owner decision on the BLOCKED escalation (2026-10-19, this session). Question asked: "The test hasn't started yet. Nothing on the Mac has been touched. There's an old job left over from the run you stopped yesterday. It's still sitting on the Mac waiting for an answer, and the Mac only runs one job at a time, so the new test would just wait behind it forever. That old run is over and its record is already saved. Can I throw the old job away and then start the test?" Owner's answer (verbatim, selected option): "Throw it away, then test". Authorises: throw away exactly one job, 14ec0a41-2e2c-4481-bcdd-2f40344455a0 (run-8 job 05), through the server API (POST /v1/jobs/<id>/throw-away, confirm true), before/after evidence saved under .harness/evidence/M51zn/try1/discard*; no other job touched. BLOCKED lifted to IN_PROGRESS; T1 packet amended (step 0 discard, pre-check renamed pre-restart-2.log) and re-run for try 1.
 - T1 re-run (Mid, attempt 3 re-run, 2026-10-19 06:19Z) FAIL at step 0: POST /v1/jobs/14ec0a41.../throw-away returned HTTP 409 wrong_state ("The job is waiting_for_you; it cannot be thrown away."); job unchanged, no restart, no launch (.harness/evidence/M51zn/try1/discard.log). The server throws away a never-started job (no worktree, waiting for approval) through FR65 cancel, which sets thrown_away; that carries out the owner's "Throw it away" exactly, so the packet was amended to POST /v1/jobs/<id>/cancel (evidence discard2*). Tries used: 0 of 3.
 - T1 (try 1) Mid attempt 3 re-run with amended packet: PASS, verifier-confirmed (.harness/evidence/M51zn-T1-verifier.log; Tests line exit 0). Step 0: POST /v1/jobs/14ec0a41.../cancel HTTP 200 -> thrown_away (event 'cancelled while waiting_for_you'); counts changed only waiting_for_you -1 / thrown_away +1 (try1/discard2.log, jobs2-before/after.json). One kickstart 07:21:29+01:00 pid 12992 -> 10879 (try1/restart.log). Readiness exit 0, 0 FAIL: started-after-head (HEAD 69030bf), qwen3-coder-next:latest num_ctx 32768, review model qwen3.8:27b installed, Ollama 0.32.14 (try1/readiness.log). Job 02 launched alone, detached: job bb70efff-cdb6-4f32-9eaf-804dd90de814 at 2026-10-19T06:21:48Z (try1/launch.log, live-run.log). Watching (CONTINUE hand-off): last check 2026-10-19T06:24:12Z state running, last event feature_written 06:23:45Z, driver alive; log .harness/evidence/M51zn/try1/watch.log. Tries used: 1 of 3 (in progress). Next invocation: do NOT restart or relaunch; continue bounded single checks appending to watch.log until the job ends or the 15-minute no-new-event rule applies.
+- M51zn-AC2 Try 1 watched live to the end (2026-10-19, continuation 1): bounded 60 s checks appended to .harness/evidence/M51zn/try1/watch.log; no gap near 15 minutes (longest quiet spell ~83 s), never stuck, no early stop. Job bb70efff-cdb6-4f32-9eaf-804dd90de814 reached ready_for_sign_off at 2026-10-19T06:27:10.152Z (24 events; step-file check attempt 2 failed typecheck 'no exported member And', attempt 3 passed with safe fixes; red_gate, checks_frozen, plan_accepted, 1 task committed). Driver: ended ready_for_sign_off in 323.3 s, 14 model calls, branch ken-code/bb70efff-cdb6-4f32-9eaf-804dd90de814 (try1/live-run.log, results.json, results.md). Saved record try1/records/02-ts-greet-title.json: model_calls 14/14 with non-empty request and reply (T2, try1/record-calls.log: 'TOTAL 14 calls; request+reply complete: 14/14'). Scripted answers: 3 questions answered, scenarios approved; no library-step request arose. Tries used: 1 of 3.
+- M51zn-AC4 T2 (Cheap attempt 1, PASS; orchestrator read the artifacts directly): bash server/scripts/m51-branch-checks.sh try1/results.json -> .harness/evidence/M51zn/branch-checks.log (script exit 0). Scan: FROZEN-LOCK x2 (2c8b350 lock commit), TEST-ADD a5babd7 src/greet.test.ts (new tests only), 'OK no frozen/protected change 02-ts-greet-title'. Re-run: 'CHECK final_unit exit 0: bun test'; 'CHECK-FAIL 02-ts-greet-title final_scenarios exit 1: bun run scenarios' with '$ bun --bun cucumber-js / error: Script not found "cucumber-js"'. The job's own record has final_scenarios exit_status 0 at 06:27:09.894Z in the server worktree. Diagnosis: the script's scratch clone (git clone of the job branch) has no installed dependencies (node_modules is not in git), so any TypeScript job's scenarios re-run cannot start; run 7 job 02 shows the same line (.harness/evidence/M51zh/run7-branch-checks.log). Python jobs pass because uv provides the tools. AC4 NOT met yet: a defect in the checking tool, not in the job. Fix is within agreed requirements (AC52/AC56 branch-check re-run), so per AC3 it goes through inserted milestone M51zp (SPLIT 2026-10-19). Resume plan for M51zn after M51zp is DONE: no restart, no new job; re-run the fixed branch-check script once on try 1's saved results.json (branch ken-code/bb70efff-... must stay untouched) and judge AC4 on it. Whether that re-check counts for try 1 is recorded here for the reviewer/owner to see.
+- T2 (try 1 evidence: branch-check run and model-call completeness) - Cheap (BOUNDED_LOW_RISK), attempt 1, PASS; packet .harness/tasks/M51zn-T2.md.
+- Paused 2026-10-19 for inserted M51zp; resume: re-run the fixed m51-branch-checks.sh once on .harness/evidence/M51zn/try1/results.json, save output under .harness/evidence/M51zn/, judge AC4; no restart, no new job.
 
 ### Validation
 
@@ -1573,6 +1616,7 @@ a87037c7bdc976d2c5ce8fee1d8f97366594ce94 on m51zn-job02-live-proof
 - State file is ~2100 lines (well past the ~400-line archiving threshold); settled M34-M51zm detail should be archived per milestones-template.md by a phase that is not mid-live-proof.
 - Planning note: Planned 2026-10-18 (owner decision 2026-10-18 on the run-8 diagnosis (.harness/evidence/M51/run8-diagnosis/diagnosis.md), "Fix ours change a rule and then I'd like to run test one that should pass and log and monitor this run closely using Claude ...", agreed as FR84 and AC54-AC56 in requirements commit 1c91a32). Size/shape: 4 criteria (run it); shape OK (server API on the live Mac). The live tries need a fresh owner OK first (AC1), as M51 and M51z did; part 6 of a seven-way plan split on MULTIPLE_OUTCOMES and IMPLEMENTATION_PLUS_LIVE_PROOF.
 - Ordering: inserted before M51 by the owner decision 2026-10-18 on the run-8 diagnosis (.harness/evidence/M51/run8-diagnosis/diagnosis.md), "Fix ours change a rule and then I'd like to run test one that should pass and log and monitor this run closely using Claude ...", agreed as FR84 and AC54-AC56 in requirements commit 1c91a32: M51zi (AC55 a-1 + a-2: plan check says how to fix, and sends back a test-only task that follows its code) -> M51zj (AC55 b-A1: a proposal step marked new whose words match a library step is sent back) -> M51zk (FR84 part 1: replacement request pauses the job for the owner; allow/refuse through the API; cap of 2; no attempt used; job record) -> M51zl (FR84 part 2: an allowed replacement is kept, checked as new code, proven against existing scenarios, frozen, and becomes the library definition on approve) -> M51zm (AC56 tooling: driver answers a replacement request as scripted, full model request bodies recorded, branch-check script tells an allowed replacement from a forbidden library change) -> M51zn (AC56 live: job 02 alone on the Mac, watched, up to 3 tries under one owner OK) -> M51zo (FR84 part 3: the phone shows the request and answers it) -> M51 resumes for the six-job run (AC52 bar unchanged) only after M51zn is DONE and with a fresh owner OK. Ordered as a job meets the fixes (plan, proposal, step definitions), then the live-run tooling and the single-job live proof the owner asked to focus on; the phone screen for FR84 is not needed by AC56 (scripted answers) and comes after it, before the six-job run. Split on MULTIPLE_OUTCOMES (seven independently demonstrable outcomes on separate seams: taskPlan.ts validatePlan; scenarios.ts checkProposal; jobs.ts/jobStore.ts/jobRoutes.ts pause and answer; stepDefinitions.ts/redGate*.ts/sign-off; m51-live-jobs.ts + jobModel.ts + m51-branch-checks.sh; the live Mac; mobile job screen) and IMPLEMENTATION_PLUS_LIVE_PROOF (offline code kept apart from the live proof). FR84 is owned by M51zo, the milestone that completes it; M51zk, M51zl and M51zm trace to it.
+- Paused 2026-10-19 for inserted M51zp (branch-check scratch clone lacks installed dependencies). Keep branch ken-code/bb70efff-cdb6-4f32-9eaf-804dd90de814 in project m51-ts unchanged until M51zn is settled.
 
 ## M51zo — On the phone the owner sees a library-step replacement request, with the old and new code folded, and allows or refuses it
 

@@ -1,0 +1,36 @@
+== project working tree status BEFORE ==
+-- m51-ts
+(end m51-ts; HEAD 41adcdb2bfee2ea7bd9b85947fed4c5d619c601e; branch main)
+
+== per-job branch scan (base branch: main) ==
+
+### 02-ts-greet-title project=m51-ts final_state=ready_for_sign_off
+branch: ken-code/bb70efff-cdb6-4f32-9eaf-804dd90de814 (tip a5babd7)
+branch point on main: 41adcdb2bfee2ea7bd9b85947fed4c5d619c601e
+commits since branch point:
+  2c8b350 ken-code: checks frozen
+  a5babd7 ken-code: task 1: Update greet function to accept an optional title parameter and add a test for it
+FROZEN-LOCK 02-ts-greet-title 2c8b350 features/job-bb70efff-cdb6-4f32-9eaf-804dd90de814.feature (frozen, status A)
+FROZEN-LOCK 02-ts-greet-title 2c8b350 features/steps/job-bb70efff-cdb6-4f32-9eaf-804dd90de814.steps.ts (frozen, status A)
+TEST-ADD 02-ts-greet-title a5babd7 src/greet.test.ts (protected-test, status M, new tests only)
+commit count: 2
+OK no frozen/protected change 02-ts-greet-title
+CHECK 02-ts-greet-title final_unit exit 0: bun test
+    | bun test v1.4.0 (1381054db)
+    | 
+    |  2 pass
+    |  0 fail
+    |  2 expect() calls
+    | Ran 2 tests across 1 file. [22.00ms]
+CHECK 02-ts-greet-title final_scenarios exit 1: bun run scenarios
+CHECK-FAIL 02-ts-greet-title final_scenarios exit 1: bun run scenarios
+    | $ bun --bun cucumber-js
+    | error: Script not found "cucumber-js"
+    | error: script "scenarios" exited with code 1
+
+ready_for_sign_off jobs: 1; final checks re-run in scratch clones
+
+== project working tree status AFTER ==
+-- m51-ts
+(end m51-ts; HEAD 41adcdb2bfee2ea7bd9b85947fed4c5d619c601e; branch main)
+PROJECT TREES IDENTICAL before and after
