@@ -1510,7 +1510,7 @@ f91bc247641c723bda4e7205c763093565eb8b13 on m51zm-live-run-tooling
 
 ## M51zn — Job 02 alone runs end to end on the Mac, watched live, and reaches ready for sign-off within three tries
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1533,7 +1533,12 @@ C4, C5, C7, C9, C11, C16
 
 ### Baseline
 
+a87037c7bdc976d2c5ce8fee1d8f97366594ce94 on m51zn-job02-live-proof
+
 ### Evidence
+
+- M51zn-AC1 owner agreement (fresh, 2026-10-19, this session; earlier agreements not relied on). Question asked: "The fixes you asked for after the last failed run are all built and checked. The next step is the real test: on the Mac, restart the server so it's running the new code, then run one prepared job (the small 'greet title' job) from start to finish, with me watching it and keeping a timed log. Each attempt takes roughly an hour or two of the Mac's time and nothing else should use the models while it runs. If an attempt fails, I'd stop, get the problem fixed and reviewed the normal way, then try again — up to 3 attempts total, stopping as soon as one passes. If a fix would mean changing the rules we agreed, I stop and come back to you. Is it OK to go ahead with up to 3 attempts on that basis?" Owner's answer (verbatim, selected option): "Yes, up to 3 attempts". Tries used so far: 0 of 3.
+- T1 (try 1: one restart, readiness, launch job 02 alone) — Mid (ORDINARY_IMPLEMENTATION: live Mac operation with one owner-consented restart), packet .harness/tasks/M51zn-T1.md; in progress.
 
 ### Validation
 

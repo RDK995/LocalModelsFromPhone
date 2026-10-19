@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M51zm",
+  "current_milestone": "M51zn",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -27708,17 +27708,19 @@
       "architecture": "C4, C5, C7, C9, C11, C16",
       "requirements": [],
       "traces": "AC56, AC52",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "a87037c7bdc976d2c5ce8fee1d8f97366594ce94 on m51zn-job02-live-proof",
       "as_built": null,
       "criteria": [
         {
           "id": "M51zn-AC1",
           "text": "Before any restart the owner is asked and agrees to up to 3 tries, each one com.harness.server restart onto the current code plus one run of job 02 (answer recorded verbatim; earlier agreements do not carry over); a read-only readiness check then shows the server running that code with the FR81 job model, the FR82 review model and the pinned Ollama version.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "Owner agreement 2026-10-19 (fresh, this session). Question: \"The fixes you asked for after the last failed run are all built and checked. The next step is the real test: on the Mac, restart the server so it's running the new code, then run one prepared job (the small 'greet title' job) from start to finish, with me watching it and keeping a timed log. Each attempt takes roughly an hour or two of the Mac's time and nothing else should use the models while it runs. If an attempt fails, I'd stop, get the problem fixed and reviewed the normal way, then try again \u2014 up to 3 attempts total, stopping as soon as one passes. If a fix would mean changing the rules we agreed, I stop and come back to you. Is it OK to go ahead with up to 3 attempts on that basis?\" Answer (verbatim): \"Yes, up to 3 attempts\""
+          ]
         },
         {
           "id": "M51zn-AC2",
@@ -27739,7 +27741,21 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M51zn-T1",
+          "title": "try 1: one restart, readiness, launch job 02 alone",
+          "packet": ".harness/tasks/M51zn-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "live Mac operation with one owner-consented restart"
+          },
+          "attempts": [],
+          "status": "IN_PROGRESS"
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
