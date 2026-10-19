@@ -270,6 +270,48 @@ describe("m51-branch-checks.sh final check re-runs (M51zg)", () => {
   });
 });
 
+describe("m51-branch-checks.sh dependency install in the scratch clone (M51zp)", () => {
+  test("M51zp-AC1: a final_scenarios command needing an installed package passes in the scratch clone", () => {
+    const f = fixture({
+      ".gitignore": "node_modules\n",
+      "package.json": JSON.stringify({
+        name: "fx",
+        private: true,
+        scripts: { scenarios: "mybin" },
+        dependencies: { mybin: "file:./tools/mybin" },
+      }),
+      "tools/mybin/package.json": JSON.stringify({ name: "mybin", version: "1.0.0", bin: { mybin: "cli.js" } }),
+      "tools/mybin/cli.js": '#!/usr/bin/env node\nconsole.log("mybin ok");\n',
+    });
+    const inst = Bun.spawnSync(["bun", "install"], { cwd: f.repo });
+    if (inst.exitCode !== 0) throw new Error(`bun install: ${inst.stderr.toString()}`);
+    commitFiles(f.repo, "lockfile", { "branch-only.txt": "x\n" });
+    rmSync(join(f.repo, "node_modules"), { recursive: true, force: true });
+    git(f.repo, "checkout", "-q", "main");
+    writeFileSync(
+      join(f.out, "results.json"),
+      JSON.stringify({ jobs: [{ job: JOB, project: "m51-ts", final_state: "ready_for_sign_off", branch: "job/branch" }] }),
+    );
+    const checks = [
+      { check: "final_unit", command: "test -f branch-only.txt", exit_status: 0 },
+      { check: "final_scenarios", command: "bun run scenarios", exit_status: 0 },
+    ].map((c) => ({ task: null, ...c }));
+    writeFileSync(join(f.out, "records", `${JOB}.json`), JSON.stringify({ job: JOB, checks }));
+    const scratch = mkdtempSync(join(tmpdir(), "m51-bc-scratch-"));
+    dirs.push(scratch);
+    const r = Bun.spawnSync(["bash", SCRIPT, join(f.out, "results.json")], {
+      env: { ...process.env, KEN_CODE_PROJECTS: dirname(f.repo), TMPDIR: scratch },
+    });
+    const out = r.stdout.toString() + r.stderr.toString();
+    expect(out).toContain(`INSTALL ${JOB} exit 0: bun install --frozen-lockfile`);
+    expect(out).toContain(`CHECK ${JOB} final_scenarios exit 0: bun run scenarios`);
+    expect(out).toContain(`CHECK ${JOB} final_unit exit 0: test -f branch-only.txt`);
+    expect(out).not.toContain("CHECK-FAIL");
+    expect(out).toContain("PROJECT TREES IDENTICAL before and after");
+    expect(readdirSync(scratch)).toEqual([]);
+  });
+});
+
 const PY_BASE = "def test_a():\n    x = 1\n    assert x == 1\n";
 const TS_BASE = 'test("a", () => {\n  const x = 1;\n  expect(x).toBe(1);\n});\n';
 const PY = "tests/test_greet.py";

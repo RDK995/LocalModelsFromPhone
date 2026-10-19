@@ -34,7 +34,11 @@
 #   final_unit entry and the LAST final_scenarios entry are re-run, in that order. Each recorded command is split on
 #   whitespace into words and run with no shell and stdin from /dev/null, inside a scratch clone of the project made
 #   under $TMPDIR (default /tmp), i.e. outside the project, and checked out at the job branch. The scratch directory is
-#   removed afterwards, also when a check fails. Output lines: "CHECK <job> <check> exit <status>: <command>" for every
+#   removed afterwards, also when a check fails. When the clone has a package.json at its root (TypeScript projects), first
+#   "bun install --frozen-lockfile" runs inside the clone (no shell, stdin from /dev/null; node_modules is git-ignored so a
+#   fresh clone lacks it) and prints "INSTALL <job> exit <status>: bun install --frozen-lockfile", plus "CHECK-FAIL <job>
+#   install exit <status>: ..." when non-zero, then its output indented; no package.json (Python) means no install step.
+#   Output lines: "CHECK <job> <check> exit <status>: <command>" for every
 #   command, plus "CHECK-FAIL <job> <check> exit <status>: <command>" when the status is non-zero (or the command could
 #   not be started); "NO FINAL CHECKS <job>" (and no clone) when the record is missing or has neither entry. Jobs in any
 #   other final_state are never re-run.
@@ -95,6 +99,14 @@ rerun_checks() { # job repo branch
   SCRATCH=$(mktemp -d "${TMPDIR:-/tmp}/m51-bc.XXXXXX") || { echo "SCRATCH FAILED $job"; SCRATCH=""; return; }
   if ! git clone -q --branch "$branch" "$repo" "$SCRATCH/clone" </dev/null >/dev/null 2>&1; then
     echo "CLONE FAILED $job $branch"; cleanup_scratch; return
+  fi
+  if [ -f "$SCRATCH/clone/package.json" ]; then
+    ( cd "$SCRATCH/clone" && bun install --frozen-lockfile ) </dev/null >"$SCRATCH/install.out" 2>&1
+    status=$?
+    echo "INSTALL $job exit $status: bun install --frozen-lockfile"
+    [ "$status" != 0 ] && echo "CHECK-FAIL $job install exit $status: bun install --frozen-lockfile"
+    sed 's/^/    | /' "$SCRATCH/install.out"
+    rm -f "$SCRATCH/install.out"
   fi
   while IFS=$'\t' read -r check cmd; do
     local -a words

@@ -1,0 +1,10 @@
+commit: c2d35433411523280f6c99d1c4075d2e3889b772
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test scripts/m51-branch-checks.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 31 pass
+ 0 fail
+ 118 expect() calls
+Ran 31 tests across 1 file. [16.36s]
+$ tsc --noEmit
+EXIT=0
