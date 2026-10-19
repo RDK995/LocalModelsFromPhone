@@ -1446,7 +1446,7 @@ C16 (jobs and projects, D-M36-1)
 
 ## M51zm — The live-run tooling answers a library-step request as scripted, keeps every model call's full request, and tells an allowed replacement from a forbidden library change
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1460,12 +1460,14 @@ C16 (jobs and projects, D-M36-1); evidence tooling under server/scripts (no arch
 
 ### As-Built
 
+- `.harness/as-built/M51zm.md` — RECORDED: 8/8 files attributed; components C16, NEW-evidence-tooling (context C4, C7); 6 edges; 2 claim mismatches (evidence tooling has no agreed C-id; C16 defined only in D-M36-1, not a ## Components heading)
+
 ### Acceptance Criteria
 
-- [ ] **M51zm-AC1**: Through the server API with a scripted fake Ollama, every model call in a job's record holds the full request it sent (messages and options) as well as its reply.
-- [ ] **M51zm-AC2**: In the driver's tests against a server with a scripted fake Ollama, a job spec's answer for a library-step replacement request (allow or refuse) is given when the job pauses for one; the job 02 spec allows it, and `--only 02-ts-greet-title` runs that job alone.
-- [ ] **M51zm-AC3**: In the branch-check script's tests on fixture repositories, a library step-definition change recorded as an FR84-allowed replacement is reported as allowed, and any other change to a library step file is reported as FROZEN-CHANGE.
-- [ ] **M51zm-AC4**: Focused server tests (the test files for the code this milestone changes, plus directly dependent test files) and `cd server && bun run typecheck` pass, with no test removed or weakened. The full `bun test` suite is not run per milestone (owner instruction 2026-10-18: "running this every milestone is too much. Let's just run a subset of the tests and the whole lot at the end when milestones are complete"); it is run once in M51zo-AC4.
+- [x] **M51zm-AC1**: Through the server API with a scripted fake Ollama, every model call in a job's record holds the full request it sent (messages and options) as well as its reply.
+- [x] **M51zm-AC2**: In the driver's tests against a server with a scripted fake Ollama, a job spec's answer for a library-step replacement request (allow or refuse) is given when the job pauses for one; the job 02 spec allows it, and `--only 02-ts-greet-title` runs that job alone.
+- [x] **M51zm-AC3**: In the branch-check script's tests on fixture repositories, a library step-definition change recorded as an FR84-allowed replacement is reported as allowed, and any other change to a library step file is reported as FROZEN-CHANGE.
+- [x] **M51zm-AC4**: Focused server tests (the test files for the code this milestone changes, plus directly dependent test files) and `cd server && bun run typecheck` pass, with no test removed or weakened. The full `bun test` suite is not run per milestone (owner instruction 2026-10-18: "running this every milestone is too much. Let's just run a subset of the tests and the whole lot at the end when milestones are complete"); it is run once in M51zo-AC4.
 
 ### Baseline
 
@@ -1490,6 +1492,8 @@ f91bc247641c723bda4e7205c763093565eb8b13 on m51zm-live-run-tooling
 - `full server bun test` — NOT RUN - owner instruction 2026-10-18 (M51zm-AC4); full suite runs once in M51zo-AC4
 
 ### Review
+
+- Cycle 1: PASS — tier Mid, reviewer sonnet (ORDINARY_IMPLEMENTATION), diff f91bc24..ce248fe, whole milestone; per-criterion AC1-AC4 all PASS; findings 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; reviewer re-ran 3 focused files 49 pass 0 fail and server typecheck clean; full suite not run (owner instruction 2026-10-18, runs in M51zo-AC4). No report file (PASS).
 
 ### Review Cycles
 

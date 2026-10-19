@@ -27519,16 +27519,19 @@
       "architecture": "C16 (jobs and projects, D-M36-1); evidence tooling under server/scripts (no architecture component)",
       "requirements": [],
       "traces": "AC56, AC54, FR84",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "f91bc247641c723bda4e7205c763093565eb8b13 on m51zm-live-run-tooling",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M51zm.md",
+        "result": "RECORDED: 8/8 files attributed; components C16, NEW-evidence-tooling (context C4, C7); 6 edges; 2 claim mismatches (evidence tooling has no agreed C-id; C16 defined only in D-M36-1, not a ## Components heading)"
+      },
       "criteria": [
         {
           "id": "M51zm-AC1",
           "text": "Through the server API with a scripted fake Ollama, every model call in a job's record holds the full request it sent (messages and options) as well as its reply.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/jobsModelCallRequest.test.ts 'M51zm-AC1: every call's record holds the messages and options it sent, whole, next to its reply' (job run to ready_for_sign_off with a capturing fake Ollama; record count == captured count; each request deep-equals the captured one; >4000-char message stored whole; invalid-outcome call holds its request; reply present). 10/10 model_calls.push sites carry requestRecord(sink) (.harness/evidence/M51zm-T1-verifier.log)."
           ]
@@ -27536,7 +27539,7 @@
         {
           "id": "M51zm-AC2",
           "text": "In the driver's tests against a server with a scripted fake Ollama, a job spec's answer for a library-step replacement request (allow or refuse) is given when the job pauses for one; the job 02 spec allows it, and `--only 02-ts-greet-title` runs that job alone.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/scripts/m51-live-jobs.test.ts: allow (record library_step_requests[0].decision.kind 'allow' + driver log line, no driver failure), refuse, absent field -> refuse, job 02 spec in the real jobs directory loads alone with library_step_decision 'allow', 'only runs the named job alone through runAll'; CLI --only feeds runAll's only (read) (.harness/evidence/M51zm-T2-verifier.log)."
           ]
@@ -27544,7 +27547,7 @@
         {
           "id": "M51zm-AC3",
           "text": "In the branch-check script's tests on fixture repositories, a library step-definition change recorded as an FR84-allowed replacement is reported as allowed, and any other change to a library step file is reported as FROZEN-CHANGE.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/scripts/m51-branch-checks.test.ts describe 'm51-branch-checks.sh FR84 allowed replacement (M51zm)': allowed -> ALLOWED-REPLACEMENT ... FR84 request 1 and OK line; refused, no request, other where, hash mismatch, non-lock commit -> FROZEN-CHANGE; allowed then later modify -> ALLOWED-REPLACEMENT + FROZEN-CHANGE (.harness/evidence/M51zm-T3-verifier.log)."
           ]
@@ -27552,7 +27555,7 @@
         {
           "id": "M51zm-AC4",
           "text": "Focused server tests (the test files for the code this milestone changes, plus directly dependent test files) and `cd server && bun run typecheck` pass, with no test removed or weakened. The full `bun test` suite is not run per milestone (owner instruction 2026-10-18: \"running this every milestone is too much. Let's just run a subset of the tests and the whole lot at the end when milestones are complete\"); it is run once in M51zo-AC4.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "Focused (verifiers): T1 7 files 54 pass / 0 fail; T2 scripts/m51-live-jobs.test.ts 17/0; T3 scripts/m51-branch-checks.test.ts 30/0; bun run typecheck exit 0 (T1, T2 verifiers). Existing test files unchanged except additions-only appends in the two script test files. Full suite not run (owner instruction)."
           ]
@@ -27635,7 +27638,31 @@
           "commit": "a5d6da6"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "ORDINARY_IMPLEMENTATION",
+          "diff_range": "f91bc247641c723bda4e7205c763093565eb8b13..ce248fe",
+          "scope": "whole milestone (cycle 1); every criterion graded",
+          "artifact": null,
+          "review_log": [],
+          "per_criterion": {
+            "M51zm-AC1": "PASS",
+            "M51zm-AC2": "PASS",
+            "M51zm-AC3": "PASS",
+            "M51zm-AC4": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 0
+          },
+          "note": "Highest routed tier Mid (T1, T3 sonnet; T2 haiku) -> reviewer sonnet. Reviewer re-ran the 3 focused files (49 pass, 0 fail) and server typecheck clean; did not re-run T1's broader 7-file set; full suite not run per owner instruction 2026-10-18 (M51zo-AC4). No report file (PASS)."
+        }
+      ],
       "findings": [],
       "validation": [
         {
