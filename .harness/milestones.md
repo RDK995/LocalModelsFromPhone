@@ -1549,13 +1549,93 @@ b0b5150 on m51zs-six-job-rerun
 - Archived M51zt detail to `.harness/archive/M51zt.md` at M51zs open (milestones.md 1695 -> 1653 lines; 54 section lines moved unchanged, 53-line archive file, heading/Status/Outcome/Owns kept with Detail pointer); file stays long because it is mostly settled-milestone stubs.
 - Job 01-ts-farewell (possible) ended stuck at the red gate this run (step files failed to load, compile_error; run 9 had it ready). Within the bar (4/5); not investigated, not retried. For the owner to judge whether it needs a look before or after M52.
 
-## M52 — Ken Code jobs proven live on the owner's iPhone in Expo Go
+## M51zu — On the conversations list and in chat, the top links become one ☰ menu that fits the phone screen
 
-Status: BLOCKED
+Status: TODO
 
 ### Outcome
 
-Gated on FR62: not started until M35 is DONE and the owner's FR62(a)-(c) choices (queue mode; job model and num_ctx; turn, wall-clock, attempt caps and job time budget) are recorded in Decisions of .harness/requirements.md. After M51 is DONE, the owner on their iPhone in Expo Go against the Mac creates a TypeScript project from the kit, asks for a small change, answers any questions, approves the scenarios, watches the job progress (closing and reopening the app once), sees one package request or a deliberately staged one, and approves at sign-off; chat is refused while the job runs; afterwards the branch exists on the Mac and is not merged. Screenshots and the job record are kept as evidence. Any restart of com.harness.server is asked first. A step that fails is recorded and brought to the owner, not repeated until it passes. Proof only; one signal IMPLEMENTATION_PLUS_LIVE_PROOF, not split.
+FR85 (owner decision 2026-10-19 during M52's phone session (requirements Decisions, "Fix the keyboard and the top menu before the phone test"), "Fix first, then test", "Both screens (Recommended)", "Fix both (Recommended)", "Inside the phone test (Recommended)", agreed as FR85, FR86, AC61 with AC50 amended in requirements commit 36deed2). Owner report: the top navigation row (Ken Code, Projects, Jobs, Models, Settings) runs off the right edge of the iPhone screen. On mobile/src/app/conversations.tsx and mobile/src/app/chat.tsx the in-screen row of header links is replaced by one ☰ button that stays within the screen width; tapping it opens a drop-down of exactly the destinations that screen offers today (conversations list: Projects and Jobs in coding mode only, as showProjectsEntry, then Models, Settings; chat: Chats, Models, Settings); an item navigates and closes the menu, a tap outside closes it without navigating; the brand header title is unchanged. Proven by the mobile test suite (route files are checked statically and menu logic as a pure module, the existing pattern: src/app/*.tsx cannot be rendered under bun test); live proof on the iPhone is part of AC50 in M52. First of two milestones from that decision, split from the FR85/FR86/AC61 plan on MULTIPLE_OUTCOMES (8 criteria combined); signals counted for this part: none (one subsystem C1, about 3-4 files, 2-3 worker tasks, no live proof); not split further.
+
+Owns: FR85. Traces to: FR85, AC61, AC50.
+
+### Architecture
+
+C1
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M51zu-AC1**: Mobile tests show the conversations list's ☰ menu lists Projects, Jobs, Models and Settings in coding mode (as `showProjectsEntry`) and only Models and Settings otherwise, and the chat screen's menu lists Chats, Models and Settings.
+- [ ] **M51zu-AC2**: Mobile tests show each menu item navigates to its route and closes the menu, and a tap outside the menu closes it without navigating.
+- [ ] **M51zu-AC3**: Mobile tests show the old header link row is no longer rendered on the conversations list or the chat screen, one ☰ button is in its place, and the brand header title (logo and mode name) is unchanged; the diff from Baseline changes no other screen and no server file.
+- [ ] **M51zu-AC4**: The existing mobile tests still pass (`cd mobile && bun test`, exit 0), with the mobile type-check if the project has one.
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planning note: Planned 2026-10-19 (owner decision 2026-10-19 during M52's phone session (requirements Decisions, "Fix the keyboard and the top menu before the phone test"), "Fix first, then test", "Both screens (Recommended)", "Fix both (Recommended)", "Inside the phone test (Recommended)", agreed as FR85, FR86, AC61 with AC50 amended in requirements commit 36deed2). Size/shape: 4 criteria (run it); shape OK (the mobile app's own test suite over its screens, as earlier phone milestones; live proof on the iPhone in M52). Operational complexity: no signal for this part. Part 1 of a two-way plan split on MULTIPLE_OUTCOMES (8 criteria combined).
+- Ordering: inserted after M51zs and before M52 by the owner decision 2026-10-19 during M52's phone session (requirements Decisions, "Fix the keyboard and the top menu before the phone test"), "Fix first, then test", "Both screens (Recommended)", "Fix both (Recommended)", "Inside the phone test (Recommended)", agreed as FR85, FR86, AC61 with AC50 amended in requirements commit 36deed2: M51zu (FR85: the ☰ menu on the conversations list and in chat, AC61 menu half) -> M51zv (FR86: Projects and Jobs forms above the keyboard, AC61 keyboard half and the whole-suite check) -> M52, whose phone session starts only after AC61 passes (amended AC50). Split on MULTIPLE_OUTCOMES (the menu and the keyboard fix are independently demonstrable and reviewable) with 8 criteria combined (8+ splits); no other signal. Each milestone owns its FR and traces AC61 and AC50; live proof on the phone stays with M52 (AC61: "Live proof on the phone is part of AC50, not a separate session").
+
+## M51zv — On Projects and Jobs, the create forms stay above the keyboard and Create works on the first tap
+
+Status: TODO
+
+### Outcome
+
+FR86 (owner decision 2026-10-19 during M52's phone session (requirements Decisions, "Fix the keyboard and the top menu before the phone test"), "Fix first, then test", "Both screens (Recommended)", "Fix both (Recommended)", "Inside the phone test (Recommended)", agreed as FR85, FR86, AC61 with AC50 amended in requirements commit 36deed2). Owner report: on Projects, tapping the project name opens the keyboard, which covers the name field, the kit choice, Create and the bottom of the screen. On mobile/src/app/projects.tsx (create-project form) and mobile/src/app/jobs.tsx (new-job form) the form is wrapped in a keyboard-avoiding container following the KeyboardAvoidingView pattern already used by Settings and Setup, so the input, the kit or project choice, Create and any create error stay visible with the keyboard open; their scroll/list containers use keyboardShouldPersistTaps="handled" so a tap on Create or a choice acts first time; the existing lists stay scrollable. Completes AC61 once M51zu is DONE. Proven by the mobile test suite (static route checks as mobile/src/app-routing/keyboardHandling.test.ts); live proof on the iPhone is part of AC50 in M52. Second of two milestones from that decision; signals counted for this part: none (one subsystem C1, about 2-3 files, 2 worker tasks, no live proof); not split.
+
+Owns: FR86. Traces to: FR86, AC61, AC50.
+
+### Architecture
+
+C1
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M51zv-AC1**: Mobile tests show the Projects create-project form and the Jobs new-job form are each wrapped in a keyboard-avoiding container (`KeyboardAvoidingView`, following the Settings/Setup pattern).
+- [ ] **M51zv-AC2**: Mobile tests show the scroll/list containers on both screens use `keyboardShouldPersistTaps="handled"` and the existing lists on both screens are still scrollable.
+- [ ] **M51zv-AC3**: Mobile tests show Create still submits on both screens (the existing project-create and job-create tests still pass unchanged in meaning).
+- [ ] **M51zv-AC4**: The existing mobile tests still pass (`cd mobile && bun test`, exit 0, with the mobile type-check if the project has one), including M51zu's menu tests, so every part of AC61 is green in one run; the diff from Baseline changes no other screen and no server file.
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planning note: Planned 2026-10-19 (owner decision 2026-10-19 during M52's phone session (requirements Decisions, "Fix the keyboard and the top menu before the phone test"), "Fix first, then test", "Both screens (Recommended)", "Fix both (Recommended)", "Inside the phone test (Recommended)", agreed as FR85, FR86, AC61 with AC50 amended in requirements commit 36deed2). Size/shape: 4 criteria (run it); shape OK (the mobile app's own test suite over its screens, as earlier phone milestones; live proof on the iPhone in M52). Operational complexity: no signal for this part. Part 2 of a two-way plan split on MULTIPLE_OUTCOMES (8 criteria combined).
+- Ordering: inserted after M51zs and before M52 by the owner decision 2026-10-19 during M52's phone session (requirements Decisions, "Fix the keyboard and the top menu before the phone test"), "Fix first, then test", "Both screens (Recommended)", "Fix both (Recommended)", "Inside the phone test (Recommended)", agreed as FR85, FR86, AC61 with AC50 amended in requirements commit 36deed2: M51zu (FR85: the ☰ menu on the conversations list and in chat, AC61 menu half) -> M51zv (FR86: Projects and Jobs forms above the keyboard, AC61 keyboard half and the whole-suite check) -> M52, whose phone session starts only after AC61 passes (amended AC50). Split on MULTIPLE_OUTCOMES (the menu and the keyboard fix are independently demonstrable and reviewable) with 8 criteria combined (8+ splits); no other signal. Each milestone owns its FR and traces AC61 and AC50; live proof on the phone stays with M52 (AC61: "Live proof on the phone is part of AC50, not a separate session").
+
+## M52 — Ken Code jobs proven live on the owner's iPhone in Expo Go
+
+Status: TODO
+
+### Outcome
+
+Gated on FR62: not started until M35 is DONE and the owner's FR62(a)-(c) choices (queue mode; job model and num_ctx; turn, wall-clock, attempt caps and job time budget) are recorded in Decisions of .harness/requirements.md. After M51 is DONE, and (amended AC50, 2026-10-19) only after AC61 passes (M51zu and M51zv DONE), the owner on their iPhone in Expo Go against the Mac creates a TypeScript project from the kit, asks for a small change, answers any questions, approves the scenarios, watches the job progress (closing and reopening the app once), sees one package request or a deliberately staged one, and approves at sign-off; chat is refused while the job runs; afterwards the branch exists on the Mac and is not merged. Screenshots and the job record are kept as evidence; the screenshots also show the FR85 ☰ menu open and the Projects create form visible with the keyboard open (FR86). Any restart of com.harness.server is asked first. A step that fails is recorded and brought to the owner, not repeated until it passes. Proof only; one signal IMPLEMENTATION_PLUS_LIVE_PROOF, not split.
 
 Owns: none owned. Traces to: AC50.
 
@@ -1567,8 +1647,8 @@ C1, C2, C3, C4, C5, C7, C8, C10, C11; new job/project component pending owner ag
 
 ### Acceptance Criteria
 
-- [ ] **M52-AC1**: If the server is not already running code at or after M51's last commit, the owner is asked and agrees before it is restarted (answer recorded verbatim); a read-only readiness check shows the server and the bundle host serving that code.
-- [ ] **M52-AC2**: Screenshots from the owner's iPhone in Expo Go show: a TypeScript project created from the kit; a new job asked for; its questions (if any) answered and its scenarios approved; the job screen during the run, before and after closing and reopening the app; and a package request (real or deliberately staged) answered.
+- [ ] **M52-AC1**: If the server is not already running code at or after M51zv's last commit (so the bundle host serves the FR85/FR86 fixes), the owner is asked and agrees before it is restarted (answer recorded verbatim); a read-only readiness check shows the server and the bundle host serving that code.
+- [ ] **M52-AC2**: Screenshots from the owner's iPhone in Expo Go show: a TypeScript project created from the kit; a new job asked for; its questions (if any) answered and its scenarios approved; the job screen during the run, before and after closing and reopening the app; a package request (real or deliberately staged) answered; the FR85 ☰ menu open; and the Projects create form visible with the keyboard open (FR86).
 - [ ] **M52-AC3**: A screenshot shows chat refused with "A coding job is running — wait for it or stop it" while the job runs, and one shows the sign-off screen and the job *approved* with its branch named.
 - [ ] **M52-AC4**: Afterwards a read-only check on the Mac shows the branch `ken-code/<job id>` exists, is not merged into the project's checked-out branch and was not pushed; the screenshots and the job record are saved under `.harness/evidence/M52/`.
 
@@ -1603,3 +1683,5 @@ C1, C2, C3, C4, C5, C7, C8, C10, C11; new job/project component pending owner ag
   Recommended decision: do the phone session above; the next implementation phase (CONTINUE from this record) collects the screenshots and job record into .harness/evidence/M52/ and runs the read-only branch check (exists, not merged, not pushed). If no package request appears naturally, choose between re-asking once with wording that requires the package, or a small new tool to stage one (a planned, reviewed milestone).
 - Owner report 2026-10-19 18:41 (phone session, before step 1), screenshots at ~/.claude/uploads/b660796e-7f63-4a4c-b121-a284a2093cf7/8410a1e4-image.png and 25727730-image.png: (1) On Projects, tapping the project name field opens the keyboard, which covers the create form (name field, kit choice, Create) and the bottom of the screen - no keyboard avoidance. (2) The top navigation row (Ken Code, Projects, Jobs, Models, Settings) runs off the right edge of the screen; owner suggests a burger menu with the items in a drop-down. Owner quote: "When I press project name the keyboard comes up and covers the menu and the bottom. Also the menu at the top goes off the screen probably needs to be a burger menu with all of the items on a drop down menu". Also before this: bundle host com.harness.bundle-host restarted at owner's request ("Reset the app please struggling to access") 2026-10-19, new pid 39863; T1 readiness evidence predates it and must be re-checked. Not in M52's scope (proof only); a UI fix needs agreed requirements before implementation.
 - Owner decision 2026-10-19: "Fix first, then test" - pause the M52 phone test; agree the two screen fixes (keyboard avoidance on the Projects create form; top navigation as a burger/drop-down menu) via roast-requirements, implement and review them, then redo the M52 phone session. M52 stays BLOCKED until then.
+- Unblocked 2026-10-19 (planning for FR85/FR86/AC61): the owner decision "Fix first, then test" resolved the BLOCKED escalation; status BLOCKED -> TODO, waiting behind M51zu and M51zv. The phone session reruns from step (0) after both are DONE (amended AC50: this run starts only after AC61 passes). M52-AC1 and M52-AC2 updated to match amended AC50 (AC1: code at or after M51zv's last commit so the bundle host serves the fixes; AC2: screenshots also show the FR85 ☰ menu open and the Projects create form with the keyboard open). T1 readiness must be re-checked before the session: its evidence predates the bundle-host restart (com.harness.server pid 31323 then; com.harness.bundle-host restarted at the owner's request, new pid 39863) and the M51zu/M51zv mobile commits; AC1's recorded evidence is superseded for that reason. Branch: on resume M52 continues on a branch that contains M51zv's commits (the bundle host serves the working tree, so returning to m52-iphone-proof alone would drop the fixes); Baseline 6897e53 stays as recorded, so M52's diff then includes M51zu/M51zv code, which is reviewed under those milestones; M52 itself owns no code.
+- State-file size at FR85/FR86 planning: milestones.md about 1605 lines before this change, well past 400, but every settled milestone except M51zs (most recently settled, kept) is already an archived stub, and M52 was BLOCKED (kept); nothing archivable, nothing moved.
