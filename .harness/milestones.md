@@ -1455,7 +1455,7 @@ f91bc247641c723bda4e7205c763093565eb8b13 on m51zm-live-run-tooling
 
 ## M51zp — The branch-check script's re-run of a TypeScript job's scenarios starts in its scratch clone
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -1481,7 +1481,18 @@ C16 (live-run tooling, server/scripts)
 
 ### Evidence
 
+- T1 — scratch clone installs TS dependencies before final checks   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS (verifier PASS) — e8fb148
+- T2 — read-only re-run on M51zn try 1 results (job 02)              Cheap (BOUNDED_LOW_RISK), attempt 1, PASS (orchestrator read the saved log; no verifier re-run)
+
+- M51zp-AC1: server/scripts/m51-branch-checks.test.ts 'M51zp-AC1: a final_scenarios command needing an installed package passes in the scratch clone' (TS fixture whose scenarios script runs a bin from a local file: dependency; asserts INSTALL exit 0, CHECK final_scenarios exit 0: bun run scenarios, no CHECK-FAIL, PROJECT TREES IDENTICAL, scratch dir empty). Fails on the script at HEAD c2d3543 (identical to a87037c): final_scenarios exit 127 (.harness/evidence/M51zp-T1-verifier.log).
+- M51zp-AC2: scripts/m51-branch-checks.test.ts 31 pass / 0 fail (30 existing + 1 new); test file diff additions only, 0 lines removed; bun run typecheck exit 0 (.harness/evidence/M51zp-T1-verifier.log). Python clones have no package.json so get no install step.
+- M51zp-AC3: .harness/evidence/M51zp/branch-checks.log (exit 0 in .harness/evidence/M51zp/branch-checks.exit): INSTALL 02-ts-greet-title exit 0; CHECK final_unit exit 0: bun test; CHECK final_scenarios exit 0: bun run scenarios; no CHECK-FAIL; PROJECT TREES IDENTICAL before and after. No server restart, no job run.
+
 ### Validation
+
+- `cd server && bun test scripts/m51-branch-checks.test.ts && bun run typecheck` — PASS exit 0, 31/0 (verifier) (.harness/evidence/M51zp-T1-verifier.log)
+- `bash server/scripts/m51-branch-checks.sh .harness/evidence/M51zn/try1/results.json` — PASS exit 0, both final checks exit 0 (.harness/evidence/M51zp/branch-checks.log)
+- `full server bun test` — NOT RUN - owner instruction 2026-10-18; full suite runs once in M51zo-AC4
 
 ### Review
 
@@ -1492,6 +1503,7 @@ C16 (live-run tooling, server/scripts)
 ### Follow-ups
 
 - Focused tests only (owner 2026-10-18): server/scripts/m51-branch-checks.test.ts plus `cd server && bun run typecheck`; full suite only at batch end (M51zo-AC4).
+- No test covers a failing bun install in the scratch clone (prints CHECK-FAIL <job> install ...); untested path.
 - Ordering: Inserted before M51zn (which stays IN_PROGRESS, paused after try 1) so M51zn can judge AC4 on try 1 with a working check tool.
 
 ## M51zn — Job 02 alone runs end to end on the Mac, watched live, and reaches ready for sign-off within three tries

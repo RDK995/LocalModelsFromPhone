@@ -27708,7 +27708,7 @@
       "architecture": "C16 (live-run tooling, server/scripts)",
       "requirements": [],
       "traces": "AC56, AC52",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "4b0010920459c1cb18fb4319099b0c8cce28b4c3 on m51zp-branch-check-deps",
@@ -27718,27 +27718,101 @@
           "id": "M51zp-AC1",
           "text": "In server/scripts/m51-branch-checks.test.ts, running the script on a results.json for a ready_for_sign_off TypeScript job whose final_scenarios command needs an installed package (as `bun run scenarios` needs cucumber-js) prints `CHECK <job> final_scenarios exit 0` and no CHECK-FAIL; the test fails on the script as it was at a87037c.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/scripts/m51-branch-checks.test.ts 'M51zp-AC1: a final_scenarios command needing an installed package passes in the scratch clone' (TS fixture whose scenarios script runs a bin from a local file: dependency; asserts INSTALL exit 0, CHECK final_scenarios exit 0: bun run scenarios, no CHECK-FAIL, PROJECT TREES IDENTICAL, scratch dir empty). Fails on the script at HEAD c2d3543 (identical to a87037c): final_scenarios exit 127 (.harness/evidence/M51zp-T1-verifier.log)."
+          ]
         },
         {
           "id": "M51zp-AC2",
           "text": "The existing m51-branch-checks tests still pass with none removed or weakened: the project repository gets only git reads and its tree is identical before and after, the scratch directory is removed also when a check fails, a failing check still prints CHECK-FAIL, and Python jobs re-run as before.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "scripts/m51-branch-checks.test.ts 31 pass / 0 fail (30 existing + 1 new); test file diff additions only, 0 lines removed; bun run typecheck exit 0 (.harness/evidence/M51zp-T1-verifier.log). Python clones have no package.json so get no install step."
+          ]
         },
         {
           "id": "M51zp-AC3",
           "text": "Run read-only on the Mac against .harness/evidence/M51zn/try1/results.json (job 02, branch ken-code/bb70efff-cdb6-4f32-9eaf-804dd90de814), the fixed script prints both final checks with exit 0, output saved under .harness/evidence/M51zp/; no server restart and no job run.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M51zp/branch-checks.log (exit 0 in .harness/evidence/M51zp/branch-checks.exit): INSTALL 02-ts-greet-title exit 0; CHECK final_unit exit 0: bun test; CHECK final_scenarios exit 0: bun run scenarios; no CHECK-FAIL; PROJECT TREES IDENTICAL before and after. No server restart, no job run."
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M51zp-T1",
+          "title": "Branch-check script runs bun install --frozen-lockfile in the scratch clone (root package.json only) before re-running final checks; M51zp-AC1 test with an offline file: dependency bin",
+          "packet": ".harness/tasks/M51zp-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "shell script change plus a fixture test that needs an offline-installable dependency"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M51zp-T1-verifier.log",
+              "worker_log": ".harness/evidence/M51zp-T1-worker.log",
+              "note": "Red confirmed independently by verifier: new test run against HEAD c2d3543's script fails (final_scenarios exit 127, mybin not found); 31 pass / 0 fail after; typecheck exit 0; test file additions only"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "e8fb148"
+        },
+        {
+          "id": "M51zp-T2",
+          "title": "Read-only re-run of the fixed script on M51zn try 1 results (job 02); output saved under .harness/evidence/M51zp/",
+          "packet": ".harness/tasks/M51zp-T2.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "run one read-only command and save its output and exit status; no code change"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "ORCHESTRATOR-READ",
+              "evidence": ".harness/evidence/M51zp/branch-checks.log",
+              "worker_log": null,
+              "note": "no verifier re-run (a re-run would repeat the live read-only scan); orchestrator read the saved log: exit file 0, INSTALL exit 0, final_unit exit 0, final_scenarios exit 0, no CHECK-FAIL, PROJECT TREES IDENTICAL; job branch tip still a5babd7 (git read)"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": null
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "cd server && bun test scripts/m51-branch-checks.test.ts && bun run typecheck",
+          "result": "PASS exit 0, 31/0 (verifier)",
+          "artifact": ".harness/evidence/M51zp-T1-verifier.log"
+        },
+        {
+          "command": "bash server/scripts/m51-branch-checks.sh .harness/evidence/M51zn/try1/results.json",
+          "result": "PASS exit 0, both final checks exit 0 (read-only live re-run)",
+          "artifact": ".harness/evidence/M51zp/branch-checks.log"
+        },
+        {
+          "command": "full server bun test",
+          "result": "NOT RUN - owner instruction 2026-10-18; full suite runs once in M51zo-AC4",
+          "artifact": null
+        }
+      ],
       "follow_ups": [
-        "Focused tests only (owner 2026-10-18): server/scripts/m51-branch-checks.test.ts plus `cd server && bun run typecheck`; full suite only at batch end (M51zo-AC4)."
+        "Focused tests only (owner 2026-10-18): server/scripts/m51-branch-checks.test.ts plus `cd server && bun run typecheck`; full suite only at batch end (M51zo-AC4).",
+        "No test covers a failing bun install in the scratch clone (prints CHECK-FAIL <job> install ...); untested path."
       ],
       "complexity_signals": [],
       "ordering_decision": "Inserted before M51zn (which stays IN_PROGRESS, paused after try 1) so M51zn can judge AC4 on try 1 with a working check tool."
