@@ -30897,42 +30897,49 @@
         "FR86"
       ],
       "traces": "FR86, AC61, AC50",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "3ff56a3 on m51zv-forms-above-keyboard",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M51zv.md",
+        "result": "RECORDED: 3 of 3 files attributed, components C1, 2 edges, no claim mismatches"
+      },
       "criteria": [
         {
           "id": "M51zv-AC1",
           "text": "Mobile tests show the Projects create-project form and the Jobs new-job form are each wrapped in a keyboard-avoiding container (`KeyboardAvoidingView`, following the Settings/Setup pattern).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "keyboardHandling.test.ts M51zv-AC1 tests (projects.tsx, jobs.tsx): exactly one <KeyboardAvoidingView>...</KeyboardAvoidingView>, useHeaderHeight + keyboardVerticalOffset={headerHeight}, behavior={Platform.OS === \"ios\" ? \"padding\" : undefined}; opens before <FlatList and styles.form, closes after the Create testID - verifier .harness/evidence/M51zv-T1-verifier.log; commit 76e20b8"
+            "keyboardHandling.test.ts M51zv-AC1 tests (projects.tsx, jobs.tsx): exactly one <KeyboardAvoidingView>...</KeyboardAvoidingView>, useHeaderHeight + keyboardVerticalOffset={headerHeight}, behavior={Platform.OS === \"ios\" ? \"padding\" : undefined}; opens before <FlatList and styles.form, closes after the Create testID - verifier .harness/evidence/M51zv-T1-verifier.log; commit 76e20b8",
+            "Reviewer cycle 1 (sonnet) per-criterion PASS; reviewer re-ran cd mobile && bun test 1023/0 and bun run typecheck exit 0"
           ]
         },
         {
           "id": "M51zv-AC2",
           "text": "Mobile tests show the scroll/list containers on both screens use `keyboardShouldPersistTaps=\"handled\"` and the existing lists on both screens are still scrollable.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "keyboardHandling.test.ts M51zv-AC2 tests: FlatList opening tag carries keyboardShouldPersistTaps=\"handled\", keyboardDismissMode=\"on-drag\", style={styles.flex} (flex: { flex: 1 }), no scrollEnabled={false}; hasDismissMechanism true - verifier .harness/evidence/M51zv-T1-verifier.log; on-device scrolling is live proof in M52/AC50"
+            "keyboardHandling.test.ts M51zv-AC2 tests: FlatList opening tag carries keyboardShouldPersistTaps=\"handled\", keyboardDismissMode=\"on-drag\", style={styles.flex} (flex: { flex: 1 }), no scrollEnabled={false}; hasDismissMechanism true - verifier .harness/evidence/M51zv-T1-verifier.log; on-device scrolling is live proof in M52/AC50",
+            "Reviewer cycle 1 (sonnet) per-criterion PASS; reviewer re-ran cd mobile && bun test 1023/0 and bun run typecheck exit 0"
           ]
         },
         {
           "id": "M51zv-AC3",
           "text": "Mobile tests show Create still submits on both screens (the existing project-create and job-create tests still pass unchanged in meaning).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "keyboardHandling.test.ts M51zv-AC3 tests (onPress={handleCreate} once, project-create/job-create testID once, submitNewProject(/submitNewJob( called); existing projectsScreen.test.ts and jobsScreens.structure.test.ts unmodified and passing - verifier .harness/evidence/M51zv-T1-verifier.log"
+            "keyboardHandling.test.ts M51zv-AC3 tests (onPress={handleCreate} once, project-create/job-create testID once, submitNewProject(/submitNewJob( called); existing projectsScreen.test.ts and jobsScreens.structure.test.ts unmodified and passing - verifier .harness/evidence/M51zv-T1-verifier.log",
+            "Reviewer cycle 1 (sonnet) per-criterion PASS; reviewer re-ran cd mobile && bun test 1023/0 and bun run typecheck exit 0"
           ]
         },
         {
           "id": "M51zv-AC4",
           "text": "The existing mobile tests still pass (`cd mobile && bun test`, exit 0, with the mobile type-check if the project has one), including M51zu's menu tests, so every part of AC61 is green in one run; the diff from Baseline changes no other screen and no server file.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "cd mobile && bun test exit 0, 1023 pass / 0 fail across 65 files (baseline 1017/0; includes M51zu headerMenu.test.ts and headerMenuWiring.test.ts); bun run typecheck exit 0; git diff 3ff56a3..76e20b8 outside .harness touches only mobile/src/app/projects.tsx, mobile/src/app/jobs.tsx, mobile/src/app-routing/keyboardHandling.test.ts - .harness/evidence/M51zv-T1-verifier.log"
+            "cd mobile && bun test exit 0, 1023 pass / 0 fail across 65 files (baseline 1017/0; includes M51zu headerMenu.test.ts and headerMenuWiring.test.ts); bun run typecheck exit 0; git diff 3ff56a3..76e20b8 outside .harness touches only mobile/src/app/projects.tsx, mobile/src/app/jobs.tsx, mobile/src/app-routing/keyboardHandling.test.ts - .harness/evidence/M51zv-T1-verifier.log",
+            "Reviewer cycle 1 (sonnet) per-criterion PASS; reviewer re-ran cd mobile && bun test 1023/0 and bun run typecheck exit 0"
           ]
         }
       ],
@@ -30971,7 +30978,31 @@
           ]
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "ORDINARY_IMPLEMENTATION",
+          "diff_range": "3ff56a3..d462e69 (M51zv commits e60758c, 76e20b8, d462e69)",
+          "scope": "whole milestone (cycle 1); every criterion graded",
+          "artifact": null,
+          "review_log": [],
+          "per_criterion": {
+            "M51zv-AC1": "PASS",
+            "M51zv-AC2": "PASS",
+            "M51zv-AC3": "PASS",
+            "M51zv-AC4": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 0
+          },
+          "note": "Highest routed tier Mid (T1 sonnet) -> reviewer sonnet. Reviewer re-ran mobile bun test (1023 pass/0 fail) and typecheck (exit 0); full server suite not run (owner rule, no server file changed). No report file (PASS)."
+        }
+      ],
       "findings": [],
       "validation": [
         "cd mobile && bun test - exit 0, 1023 pass / 0 fail (.harness/evidence/M51zv-T1-verifier.log)",

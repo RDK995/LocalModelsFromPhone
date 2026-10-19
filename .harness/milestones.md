@@ -1564,7 +1564,7 @@ bbd3e67 on m51zu-top-menu-dropdown
 
 ## M51zv — On Projects and Jobs, the create forms stay above the keyboard and Create works on the first tap
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1578,12 +1578,14 @@ C1
 
 ### As-Built
 
+.harness/as-built/M51zv.md - RECORDED: 3 of 3 files attributed, components C1, 2 edges, no claim mismatches
+
 ### Acceptance Criteria
 
-- [ ] **M51zv-AC1**: Mobile tests show the Projects create-project form and the Jobs new-job form are each wrapped in a keyboard-avoiding container (`KeyboardAvoidingView`, following the Settings/Setup pattern).
-- [ ] **M51zv-AC2**: Mobile tests show the scroll/list containers on both screens use `keyboardShouldPersistTaps="handled"` and the existing lists on both screens are still scrollable.
-- [ ] **M51zv-AC3**: Mobile tests show Create still submits on both screens (the existing project-create and job-create tests still pass unchanged in meaning).
-- [ ] **M51zv-AC4**: The existing mobile tests still pass (`cd mobile && bun test`, exit 0, with the mobile type-check if the project has one), including M51zu's menu tests, so every part of AC61 is green in one run; the diff from Baseline changes no other screen and no server file.
+- [x] **M51zv-AC1**: Mobile tests show the Projects create-project form and the Jobs new-job form are each wrapped in a keyboard-avoiding container (`KeyboardAvoidingView`, following the Settings/Setup pattern).
+- [x] **M51zv-AC2**: Mobile tests show the scroll/list containers on both screens use `keyboardShouldPersistTaps="handled"` and the existing lists on both screens are still scrollable.
+- [x] **M51zv-AC3**: Mobile tests show Create still submits on both screens (the existing project-create and job-create tests still pass unchanged in meaning).
+- [x] **M51zv-AC4**: The existing mobile tests still pass (`cd mobile && bun test`, exit 0, with the mobile type-check if the project has one), including M51zu's menu tests, so every part of AC61 is green in one run; the diff from Baseline changes no other screen and no server file.
 
 ### Baseline
 
@@ -1606,6 +1608,8 @@ C1
 - Milestone validation for the reviewer: `cd mobile && bun test && bun run typecheck`
 
 ### Review
+
+- Cycle 1: PASS - reviewer tier Mid (sonnet), reason ORDINARY_IMPLEMENTATION (highest routed task T1 sonnet); diff 3ff56a3..d462e69, whole milestone; per-criterion AC1-AC4 PASS; findings 0 BLOCKER / 0 IMPORTANT / 0 OPTIONAL; reviewer re-ran cd mobile && bun test (1023/0) and bun run typecheck (exit 0); no report file.
 
 ### Review Cycles
 
