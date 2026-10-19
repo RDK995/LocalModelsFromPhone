@@ -1494,7 +1494,7 @@ a87037c7bdc976d2c5ce8fee1d8f97366594ce94 on m51zn-job02-live-proof
 
 ## M51zo — On the phone the owner sees a library-step replacement request, with the old and new code folded, and allows or refuses it
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1508,12 +1508,14 @@ C1 (phone screens), C2 (app server client)
 
 ### As-Built
 
+- `.harness/as-built/M51zo.md` — RECORDED: 9/9 files attributed; components C1, C2, C4, C12; 2 edges; 2 claim mismatches (C4 and C12 observed in test files only: jobsRecord.test.ts, jobsSignOffApprove.test.ts, deepResearchUnreadable.test.ts; not in claimed C1, C2); noted: C1/C2 Realises lists do not include FR84
+
 ### Acceptance Criteria
 
-- [ ] **M51zo-AC1**: In the app's tests, the job screen for a job waiting for a library-step replacement answer shows the step's sentence and the reason, with the old and new code folded by default and shown when unfolded.
-- [ ] **M51zo-AC2**: In the same tests, Allow and Refuse call the server's library-step allow and refuse routes for that job, and a job waiting for a package request still shows the package request as before.
-- [ ] **M51zo-AC3**: The app's test suite and typecheck pass with no test removed or weakened, and `cd server && bun run typecheck` passes with the shared API types.
-- [ ] **M51zo-AC4**: End of batch (owner instruction 2026-10-18): the full server suite `cd server && bun test && bun run typecheck` passes with no test removed or weakened against 97111b1, run as foreground groups of explicit test files, each under the 10-minute shell cap; this is the deferred full-suite check for M51zi-M51zo.
+- [x] **M51zo-AC1**: In the app's tests, the job screen for a job waiting for a library-step replacement answer shows the step's sentence and the reason, with the old and new code folded by default and shown when unfolded.
+- [x] **M51zo-AC2**: In the same tests, Allow and Refuse call the server's library-step allow and refuse routes for that job, and a job waiting for a package request still shows the package request as before.
+- [x] **M51zo-AC3**: The app's test suite and typecheck pass with no test removed or weakened, and `cd server && bun run typecheck` passes with the shared API types.
+- [x] **M51zo-AC4**: End of batch (owner instruction 2026-10-18): the full server suite `cd server && bun test && bun run typecheck` passes with no test removed or weakened against 97111b1, run as foreground groups of explicit test files, each under the 10-minute shell cap; this is the deferred full-suite check for M51zi-M51zo.
 
 ### Baseline
 
@@ -1540,6 +1542,8 @@ d5f9d304700d24155411edc1e5647a7468f5cc88 on m51zo-phone-library-step
 
 ### Review
 
+- Cycle 1: PASS — tier Top, reviewer opus (highest routed tier in the diff Top: T3 opus AMBIGUOUS, T5 opus DIFFICULT_CONCURRENCY), diff d5f9d30..5b742eb, whole milestone; per-criterion AC1-AC4 all PASS; findings 0 BLOCKER, 0 IMPORTANT, 1 OPTIONAL (recorded under Follow-ups); reviewer re-ran mobile tests 995/0, mobile + server typecheck exit 0, and the full server suite as 12 foreground groups of 10 files, 1358/0 (slowest 224 s), no weakening vs 97111b1; log .harness/evidence/M51zo-review.log. No report file (PASS).
+
 ### Review Cycles
 
 0
@@ -1549,6 +1553,7 @@ d5f9d304700d24155411edc1e5647a7468f5cc88 on m51zo-phone-library-step
 - Server full-suite group 5 (15 files) took 561 s, near the 10-minute shell cap; future full-suite runs should use groups of ~10 files.
 - (T3) Possible product gap, not changed: the server step library stores concrete phrases from approved jobs, but sign-off approve does not merge that job's step file into the project; M51zj's send-back advice ("use the library step as ...") can then lead a later job's fresh worktree to an undefined step. Needs a planner/owner decision.
 - (T3) Test design: waitUntil in jobsRecord.test.ts / jobsSignOffApprove.test.ts ignores `stuck`, so a stuck job shows as a 240 s timeout rather than a fast clear failure.
+- (Review cycle 1, OPTIONAL) mobile/src/app/job/[id].tsx: the library-step code fold state (libCodeOpen) is not reset when a new request (n changes) replaces the old one while the screen stays open, so a second request could show its code already unfolded; FR84 says collapsed by default. Suggested: reset libCodeOpen to false when the pending request's n changes.
 - (T5) Other deep-research tests may record fake-server reads after body parsing the same way (order-sensitive under load); not checked, outside this milestone.
 - Planning note: Planned 2026-10-18 (owner decision 2026-10-18 on the run-8 diagnosis (.harness/evidence/M51/run8-diagnosis/diagnosis.md), "Fix ours change a rule and then I'd like to run test one that should pass and log and monitor this run closely using Claude ...", agreed as FR84 and AC54-AC56 in requirements commit 1c91a32). Size/shape: 3 criteria (run it); shape OK (the app's job screen, the phone entry point, in its tests; live iPhone proof is M52); part 7 of a seven-way plan split on MULTIPLE_OUTCOMES and IMPLEMENTATION_PLUS_LIVE_PROOF.
 - Ordering: inserted before M51 by the owner decision 2026-10-18 on the run-8 diagnosis (.harness/evidence/M51/run8-diagnosis/diagnosis.md), "Fix ours change a rule and then I'd like to run test one that should pass and log and monitor this run closely using Claude ...", agreed as FR84 and AC54-AC56 in requirements commit 1c91a32: M51zi (AC55 a-1 + a-2: plan check says how to fix, and sends back a test-only task that follows its code) -> M51zj (AC55 b-A1: a proposal step marked new whose words match a library step is sent back) -> M51zk (FR84 part 1: replacement request pauses the job for the owner; allow/refuse through the API; cap of 2; no attempt used; job record) -> M51zl (FR84 part 2: an allowed replacement is kept, checked as new code, proven against existing scenarios, frozen, and becomes the library definition on approve) -> M51zm (AC56 tooling: driver answers a replacement request as scripted, full model request bodies recorded, branch-check script tells an allowed replacement from a forbidden library change) -> M51zn (AC56 live: job 02 alone on the Mac, watched, up to 3 tries under one owner OK) -> M51zo (FR84 part 3: the phone shows the request and answers it) -> M51 resumes for the six-job run (AC52 bar unchanged) only after M51zn is DONE and with a fresh owner OK. Ordered as a job meets the fixes (plan, proposal, step definitions), then the live-run tooling and the single-job live proof the owner asked to focus on; the phone screen for FR84 is not needed by AC56 (scripted answers) and comes after it, before the six-job run. Split on MULTIPLE_OUTCOMES (seven independently demonstrable outcomes on separate seams: taskPlan.ts validatePlan; scenarios.ts checkProposal; jobs.ts/jobStore.ts/jobRoutes.ts pause and answer; stepDefinitions.ts/redGate*.ts/sign-off; m51-live-jobs.ts + jobModel.ts + m51-branch-checks.sh; the live Mac; mobile job screen) and IMPLEMENTATION_PLUS_LIVE_PROOF (offline code kept apart from the live proof). FR84 is owned by M51zo, the milestone that completes it; M51zk, M51zl and M51zm trace to it.

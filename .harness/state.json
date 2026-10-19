@@ -28068,43 +28068,50 @@
         "FR84"
       ],
       "traces": "FR84, AC54",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "d5f9d304700d24155411edc1e5647a7468f5cc88 on m51zo-phone-library-step",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M51zo.md",
+        "result": "RECORDED: 9/9 files attributed; components C1, C2, C4, C12; 2 edges; 2 claim mismatches (C4 and C12 observed in test files only: jobsRecord.test.ts, jobsSignOffApprove.test.ts, deepResearchUnreadable.test.ts; not in claimed C1, C2); noted: C1/C2 Realises lists do not include FR84"
+      },
       "criteria": [
         {
           "id": "M51zo-AC1",
           "text": "In the app's tests, the job screen for a job waiting for a library-step replacement answer shows the step's sentence and the reason, with the old and new code folded by default and shown when unfolded.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "mobile/src/ui/jobsScreen.test.ts M51zo-AC1 tests (pendingLibraryStep, libraryStepCode folded/unfolded); mobile/src/app-routing/jobsScreens.structure.test.ts M51zo-AC1 (useState(false) fold flag, testIDs, code behind libCode guard) - .harness/evidence/M51zo-T1-verifier.log"
+            "mobile/src/ui/jobsScreen.test.ts M51zo-AC1 tests (pendingLibraryStep, libraryStepCode folded/unfolded); mobile/src/app-routing/jobsScreens.structure.test.ts M51zo-AC1 (useState(false) fold flag, testIDs, code behind libCode guard) - .harness/evidence/M51zo-T1-verifier.log",
+            "Cycle-1 review (opus) PASS, re-run at 5b742eb - .harness/evidence/M51zo-review.log"
           ]
         },
         {
           "id": "M51zo-AC2",
           "text": "In the same tests, Allow and Refuse call the server's library-step allow and refuse routes for that job, and a job waiting for a package request still shows the package request as before.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "mobile/src/api/client.test.ts M51zo-AC2 (POST /v1/jobs/j1/library-step/allow|refuse, optional confirm); jobsScreen.test.ts M51zo-AC2 (helpers, errors, package unaffected); structure test M51zo-AC2 (runConfirmable allow/refuse with job.id; job-package section present) - .harness/evidence/M51zo-T1-verifier.log"
+            "mobile/src/api/client.test.ts M51zo-AC2 (POST /v1/jobs/j1/library-step/allow|refuse, optional confirm); jobsScreen.test.ts M51zo-AC2 (helpers, errors, package unaffected); structure test M51zo-AC2 (runConfirmable allow/refuse with job.id; job-package section present) - .harness/evidence/M51zo-T1-verifier.log",
+            "Cycle-1 review (opus) PASS, re-run at 5b742eb - .harness/evidence/M51zo-review.log"
           ]
         },
         {
           "id": "M51zo-AC3",
           "text": "The app's test suite and typecheck pass with no test removed or weakened, and `cd server && bun run typecheck` passes with the shared API types.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "cd mobile && bun test && bun run typecheck && cd ../server && bun run typecheck -> exit 0, 995 pass / 0 fail, additions only (verifier) - .harness/evidence/M51zo-T1-verifier.log"
+            "cd mobile && bun test && bun run typecheck && cd ../server && bun run typecheck -> exit 0, 995 pass / 0 fail, additions only (verifier) - .harness/evidence/M51zo-T1-verifier.log",
+            "Cycle-1 review (opus) PASS, re-run at 5b742eb - .harness/evidence/M51zo-review.log"
           ]
         },
         {
           "id": "M51zo-AC4",
           "text": "End of batch (owner instruction 2026-10-18): the full server suite `cd server && bun test && bun run typecheck` passes with no test removed or weakened against 97111b1, run as foreground groups of explicit test files, each under the 10-minute shell cap; this is the deferred full-suite check for M51zi-M51zo.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "T2 run FAILED: 1356/1358, two 240 s timeouts (jobsRecord.test.ts, jobsSignOffApprove.test.ts); typecheck exit 0; no weakening vs 97111b1 - .harness/evidence/M51zo/server-suite.log; fix pending T3, re-run T4",
-            "T3 fixed the two timeouts (fixture inputs; 3cb4450); T4 re-run 1357/1 (intermittent deep-research order failure); T5 fixed it in test setup (fb69f66); T6 re-run at fb69f66: 12 foreground groups of 10, 120 files once, 1358 pass / 0 fail, each group exit 0 (longest 224 s), typecheck exit 0, no deleted test file / removed test / added skip-only vs 97111b1 - .harness/evidence/M51zo/server-suite-rerun2.log, server-tests-vs-97111b1-rerun2.log"
+            "T3 fixed the two timeouts (fixture inputs; 3cb4450); T4 re-run 1357/1 (intermittent deep-research order failure); T5 fixed it in test setup (fb69f66); T6 re-run at fb69f66: 12 foreground groups of 10, 120 files once, 1358 pass / 0 fail, each group exit 0 (longest 224 s), typecheck exit 0, no deleted test file / removed test / added skip-only vs 97111b1 - .harness/evidence/M51zo/server-suite-rerun2.log, server-tests-vs-97111b1-rerun2.log",
+            "Cycle-1 review (opus) PASS, re-run at 5b742eb - .harness/evidence/M51zo-review.log"
           ]
         }
       ],
@@ -28285,7 +28292,33 @@
           "commit": null
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "tier": "Top",
+          "model": "opus",
+          "reason_code": "AMBIGUOUS",
+          "diff_range": "d5f9d304700d24155411edc1e5647a7468f5cc88..5b742eb",
+          "scope": "whole milestone (cycle 1); every criterion graded",
+          "artifact": null,
+          "review_log": [
+            ".harness/evidence/M51zo-review.log"
+          ],
+          "per_criterion": {
+            "M51zo-AC1": "PASS",
+            "M51zo-AC2": "PASS",
+            "M51zo-AC3": "PASS",
+            "M51zo-AC4": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 1
+          },
+          "note": "Highest routed tier in the diff Top (T3 opus AMBIGUOUS, T5 opus DIFFICULT_CONCURRENCY) -> reviewer opus. Reviewer re-ran mobile tests 995/0, mobile+server typecheck exit 0, and the full server suite itself as 12 foreground groups of 10 files: 1358/0, slowest 224 s; no weakening vs 97111b1. OPTIONAL: libCodeOpen fold state not reset when a second library-step request replaces the first while the screen stays open (recorded as follow-up). No report file (PASS)."
+        }
+      ],
       "findings": [],
       "validation": [
         {
@@ -28308,7 +28341,8 @@
         "Server full-suite group 5 (15 files) took 561 s, near the 10-minute shell cap; future full-suite runs should use groups of ~10 files.",
         "(T3) Possible product gap: server step library stores concrete phrases from approved jobs but sign-off approve does not merge that job's step file into the project; M51zj's send-back advice can lead a later job to an undefined step. Needs a planner/owner decision.",
         "(T3) waitUntil in jobsRecord.test.ts / jobsSignOffApprove.test.ts ignores stuck, so a stuck job shows as a 240 s timeout.",
-        "(T5) Other deep-research tests may record fake-server reads after body parsing (order-sensitive under load); not checked."
+        "(T5) Other deep-research tests may record fake-server reads after body parsing (order-sensitive under load); not checked.",
+        "(Review cycle 1, OPTIONAL) mobile/src/app/job/[id].tsx: the library-step code fold state (libCodeOpen) is not reset when a new request (n changes) replaces the old one while the screen stays open, so a second request could show its code already unfolded; FR84 says collapsed by default. Suggested: reset libCodeOpen to false when the pending request's n changes."
       ],
       "complexity_signals": [],
       "ordering_decision": "Ordering: inserted before M51 by the owner decision 2026-10-18 on the run-8 diagnosis (.harness/evidence/M51/run8-diagnosis/diagnosis.md), \"Fix ours change a rule and then I'd like to run test one that should pass and log and monitor this run closely using Claude ...\", agreed as FR84 and AC54-AC56 in requirements commit 1c91a32: M51zi (AC55 a-1 + a-2: plan check says how to fix, and sends back a test-only task that follows its code) -> M51zj (AC55 b-A1: a proposal step marked new whose words match a library step is sent back) -> M51zk (FR84 part 1: replacement request pauses the job for the owner; allow/refuse through the API; cap of 2; no attempt used; job record) -> M51zl (FR84 part 2: an allowed replacement is kept, checked as new code, proven against existing scenarios, frozen, and becomes the library definition on approve) -> M51zm (AC56 tooling: driver answers a replacement request as scripted, full model request bodies recorded, branch-check script tells an allowed replacement from a forbidden library change) -> M51zn (AC56 live: job 02 alone on the Mac, watched, up to 3 tries under one owner OK) -> M51zo (FR84 part 3: the phone shows the request and answers it) -> M51 resumes for the six-job run (AC52 bar unchanged) only after M51zn is DONE and with a fresh owner OK. Ordered as a job meets the fixes (plan, proposal, step definitions), then the live-run tooling and the single-job live proof the owner asked to focus on; the phone screen for FR84 is not needed by AC56 (scripted answers) and comes after it, before the six-job run. Split on MULTIPLE_OUTCOMES (seven independently demonstrable outcomes on separate seams: taskPlan.ts validatePlan; scenarios.ts checkProposal; jobs.ts/jobStore.ts/jobRoutes.ts pause and answer; stepDefinitions.ts/redGate*.ts/sign-off; m51-live-jobs.ts + jobModel.ts + m51-branch-checks.sh; the live Mac; mobile job screen) and IMPLEMENTATION_PLUS_LIVE_PROOF (offline code kept apart from the live proof). FR84 is owned by M51zo, the milestone that completes it; M51zk, M51zl and M51zm trace to it.",

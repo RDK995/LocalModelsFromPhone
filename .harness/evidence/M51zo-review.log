@@ -1,0 +1,80 @@
+== M51zo review Mon 19 Oct 2026 09:45:38 BST HEAD 5b742eb
+
+ 995 pass
+ 0 fail
+ 15214 expect() calls
+Ran 995 tests across 63 files. [2.88s]
+mobile test exit 0
+$ tsc --noEmit
+mobile typecheck exit 0
+$ tsc --noEmit
+server typecheck exit 0
+== server group 1 (files 1-10)
+ 167 pass
+ 0 fail
+Ran 167 tests across 10 files. [148.52s]
+exit 0
+== server group 2 (files 11-20)
+ 167 pass
+ 0 fail
+Ran 167 tests across 10 files. [10.37s]
+exit 0
+== server group 3 (files 21-30)
+ 68 pass
+ 0 fail
+Ran 68 tests across 10 files. [4.28s]
+exit 0
+== server group 4 (files 31-40)
+ 60 pass
+ 0 fail
+Ran 60 tests across 10 files. [188.76s]
+exit 0
+== server group 11 (files 101-110)
+ 188 pass
+ 0 fail
+Ran 188 tests across 10 files. [37.61s]
+exit 0
+== server group 12 (files 111-120)
+ 232 pass
+ 0 fail
+Ran 232 tests across 10 files. [3.36s]
+exit 0
+== server group 5 (files 41-50)
+ 74 pass
+ 0 fail
+Ran 74 tests across 10 files. [170.16s]
+exit 0
+== server group 6 (files 51-60)
+ 68 pass
+ 0 fail
+Ran 68 tests across 10 files. [91.47s]
+exit 0
+== server group 7 (files 61-70)
+ 81 pass
+ 0 fail
+Ran 81 tests across 10 files. [224.40s]
+exit 0
+== server group 10 (files 91-100)
+ 98 pass
+ 0 fail
+Ran 98 tests across 10 files. [4.42s]
+exit 0
+== server group 8 (files 71-80)
+ 57 pass
+ 0 fail
+Ran 57 tests across 10 files. [170.24s]
+exit 0
+== server group 9 (files 81-90)
+ 98 pass
+ 0 fail
+Ran 98 tests across 10 files. [99.85s]
+exit 0
+== server total: 1358 pass / 0 fail across 12 groups, 120 files (list == git ls-files server *.test.ts)
+== weakening vs 97111b1 (server)
+deleted test files:
+removed it/test/describe lines:
+added skip/only/todo:
+removed expect lines:
+== mobile weakening vs baseline
+-import type { JobPackageRequest, JobState, JobView, Project, SignOffView } from "@shared/api";
+removed lines vs 97111b1 (6): replies.push fixtures x3 (jobsRecord, jobsSignOffApprove), readCalls.push + createWebTools (deepResearchUnreadable) - setup only
