@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M51zu",
+  "current_milestone": "M51zv",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -30897,10 +30897,10 @@
         "FR86"
       ],
       "traces": "FR86, AC61, AC50",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "3ff56a3 on m51zv-forms-above-keyboard",
       "as_built": null,
       "criteria": [
         {
@@ -30928,7 +30928,22 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M51zv-T1",
+          "title": "Projects and Jobs forms inside KeyboardAvoidingView, lists keyboardShouldPersistTaps=handled, static tests",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "layout change to two React Native screens; static source checks settle wiring but not on-device layout (live proof in M52/AC50)"
+          },
+          "status": "PENDING",
+          "attempts": 0,
+          "commit": null,
+          "packet": ".harness/tasks/M51zv-T1.md"
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
