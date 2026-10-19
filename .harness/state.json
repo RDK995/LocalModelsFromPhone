@@ -27708,10 +27708,10 @@
       "architecture": "C16 (live-run tooling, server/scripts)",
       "requirements": [],
       "traces": "AC56, AC52",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "4b0010920459c1cb18fb4319099b0c8cce28b4c3 on m51zp-branch-check-deps",
       "as_built": null,
       "criteria": [
         {
