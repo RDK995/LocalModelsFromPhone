@@ -1551,7 +1551,7 @@ b0b5150 on m51zs-six-job-rerun
 
 ## M51zu — On the conversations list and in chat, the top links become one ☰ menu that fits the phone screen
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1565,12 +1565,14 @@ C1
 
 ### As-Built
 
+.harness/as-built/M51zu.md - RECORDED: 9 of 9 files attributed, components C1, 3 edges, no claim mismatches
+
 ### Acceptance Criteria
 
-- [ ] **M51zu-AC1**: Mobile tests show the conversations list's ☰ menu lists Projects, Jobs, Models and Settings in coding mode (as `showProjectsEntry`) and only Models and Settings otherwise, and the chat screen's menu lists Chats, Models and Settings.
-- [ ] **M51zu-AC2**: Mobile tests show each menu item navigates to its route and closes the menu, and a tap outside the menu closes it without navigating.
-- [ ] **M51zu-AC3**: Mobile tests show the old header link row is no longer rendered on the conversations list or the chat screen, one ☰ button is in its place, and the brand header title (logo and mode name) is unchanged; the diff from Baseline changes no other screen and no server file.
-- [ ] **M51zu-AC4**: The existing mobile tests still pass (`cd mobile && bun test`, exit 0), with the mobile type-check if the project has one.
+- [x] **M51zu-AC1**: Mobile tests show the conversations list's ☰ menu lists Projects, Jobs, Models and Settings in coding mode (as `showProjectsEntry`) and only Models and Settings otherwise, and the chat screen's menu lists Chats, Models and Settings.
+- [x] **M51zu-AC2**: Mobile tests show each menu item navigates to its route and closes the menu, and a tap outside the menu closes it without navigating.
+- [x] **M51zu-AC3**: Mobile tests show the old header link row is no longer rendered on the conversations list or the chat screen, one ☰ button is in its place, and the brand header title (logo and mode name) is unchanged; the diff from Baseline changes no other screen and no server file.
+- [x] **M51zu-AC4**: The existing mobile tests still pass (`cd mobile && bun test`, exit 0), with the mobile type-check if the project has one.
 
 ### Baseline
 
@@ -1594,6 +1596,8 @@ bbd3e67 on m51zu-top-menu-dropdown
 
 ### Review
 
+- Cycle 1: PASS - tier Top, reviewer opus (ORDINARY_IMPLEMENTATION; T2 accepted at opus), diff bbd3e67..6e503e0, whole milestone, every criterion graded: AC1-AC4 PASS; 0 BLOCKER, 0 IMPORTANT, 1 OPTIONAL (recorded under Follow-ups). Reviewer re-ran `cd mobile && bun test` 1017/0 exit 0 and `bun run typecheck` exit 0. No report file (PASS); log .harness/evidence/M51zu-review.log.
+
 ### Review Cycles
 
 0
@@ -1606,6 +1610,7 @@ bbd3e67 on m51zu-top-menu-dropdown
 - Repo-wide `cd mobile && bun run lint` already fails at baseline bbd3e67 (46 errors, 'Strings must use doublequote', e.g. brandLogo.test.ts, projectsScreen.test.ts); out of M51zu scope.
 - Not seen on a device: the drop-down's look and position (useSafeAreaInsets().top + 52 fixed offset) and the ☰ button footprint are proven only statically; live check is part of AC50 in M52.
 - Tapping empty space inside the drop-down panel bubbles to the backdrop and closes the menu without navigating (consistent with FR85; noted by the T2 worker).
+- Review cycle 1 OPTIONAL (not routed): headerMenu.test.ts 'M51zu-AC2: dismissMenu on an open menu closes it and never navigates' asserts on a navigate mock never passed to dismissMenu, so its 'never navigates' half proves nothing; the real proof is the backdrop onPress check in headerMenuWiring.test.ts.
 
 ## M51zv — On Projects and Jobs, the create forms stay above the keyboard and Create works on the first tap
 

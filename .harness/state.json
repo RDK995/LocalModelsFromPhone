@@ -30700,44 +30700,51 @@
         "FR85"
       ],
       "traces": "FR85, AC61, AC50",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "bbd3e67 on m51zu-top-menu-dropdown",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M51zu.md",
+        "result": "RECORDED: 9 of 9 files attributed, components C1, 3 edges, no claim mismatches"
+      },
       "criteria": [
         {
           "id": "M51zu-AC1",
           "text": "Mobile tests show the conversations list's ☰ menu lists Projects, Jobs, Models and Settings in coding mode (as `showProjectsEntry`) and only Models and Settings otherwise, and the chat screen's menu lists Chats, Models and Settings.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "headerMenu.test.ts M51zu-AC1 tests (exact label/route/testID arrays for conversations+coding = Projects, Jobs, Models, Settings via showProjectsEntry; conversations+chat = Models, Settings; chat (both modes) = Chats, Models, Settings) - verifier .harness/evidence/M51zu-T1-verifier.log; commit 82af6ab"
+            "headerMenu.test.ts M51zu-AC1 tests (exact label/route/testID arrays for conversations+coding = Projects, Jobs, Models, Settings via showProjectsEntry; conversations+chat = Models, Settings; chat (both modes) = Chats, Models, Settings) - verifier .harness/evidence/M51zu-T1-verifier.log; commit 82af6ab",
+            "Reviewer cycle 1 (opus) per-criterion PASS; reviewer re-ran cd mobile && bun test 1017/0 exit 0 and bun run typecheck exit 0 (.harness/evidence/M51zu-review.log)"
           ]
         },
         {
           "id": "M51zu-AC2",
           "text": "Mobile tests show each menu item navigates to its route and closes the menu, and a tap outside the menu closes it without navigating.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "headerMenu.test.ts M51zu-AC2: selectMenuItem navigates once to each item's route and closes for every item; dismissMenu closes and never navigates; toggleMenu opens/closes (.harness/evidence/M51zu-T1-verifier.log)",
-            "headerMenuWiring.test.ts M51zu-AC2: HeaderMenuView.tsx wires item onPress to selectMenuItem(menu, item, route => router.push(...)), backdrop onPress to setMenu(dismissMenu(menu)), Modal visible={menu.open} (.harness/evidence/M51zu-T2-verifier.log; commit fb646e8)"
+            "headerMenuWiring.test.ts M51zu-AC2: HeaderMenuView.tsx wires item onPress to selectMenuItem(menu, item, route => router.push(...)), backdrop onPress to setMenu(dismissMenu(menu)), Modal visible={menu.open} (.harness/evidence/M51zu-T2-verifier.log; commit fb646e8)",
+            "Reviewer cycle 1 (opus) per-criterion PASS; reviewer re-ran cd mobile && bun test 1017/0 exit 0 and bun run typecheck exit 0 (.harness/evidence/M51zu-review.log)"
           ]
         },
         {
           "id": "M51zu-AC3",
           "text": "Mobile tests show the old header link row is no longer rendered on the conversations list or the chat screen, one ☰ button is in its place, and the brand header title (logo and mode name) is unchanged; the diff from Baseline changes no other screen and no server file.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "headerMenuWiring.test.ts M51zu-AC3: conversations.tsx and chat.tsx each render exactly one <HeaderMenu screen=... mode={mode} />, contain no headerLinks/headerLink/settingsButton nor >Projects</>Jobs</>Models</>Settings</>Conversations< text nodes, keep their BrandHeaderTitle line; HeaderMenuView.tsx has one testID=\"header-menu-button\" and one ☰ (.harness/evidence/M51zu-T2-verifier.log)",
-            "Verifier diff check: conversations.tsx/chat.tsx hunks only the header row, its styles and imports; BrandHeaderTitle.tsx, headerMenu.ts, package.json unchanged; no server file or other screen changed (git diff bbd3e67..fb646e8 touches mobile/src/app/{conversations,chat}.tsx, mobile/src/ui/{headerMenu.ts,headerMenu.test.ts,HeaderMenuView.tsx,headerMenuWiring.test.ts,projectsScreen.test.ts,screenLook.test.ts}, mobile/src/app-routing/jobsScreens.structure.test.ts, .harness/)"
+            "Verifier diff check: conversations.tsx/chat.tsx hunks only the header row, its styles and imports; BrandHeaderTitle.tsx, headerMenu.ts, package.json unchanged; no server file or other screen changed (git diff bbd3e67..fb646e8 touches mobile/src/app/{conversations,chat}.tsx, mobile/src/ui/{headerMenu.ts,headerMenu.test.ts,HeaderMenuView.tsx,headerMenuWiring.test.ts,projectsScreen.test.ts,screenLook.test.ts}, mobile/src/app-routing/jobsScreens.structure.test.ts, .harness/)",
+            "Reviewer cycle 1 (opus) per-criterion PASS; reviewer re-ran cd mobile && bun test 1017/0 exit 0 and bun run typecheck exit 0 (.harness/evidence/M51zu-review.log)"
           ]
         },
         {
           "id": "M51zu-AC4",
           "text": "The existing mobile tests still pass (`cd mobile && bun test`, exit 0), with the mobile type-check if the project has one.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "cd mobile && bun test - exit 0, 1017 pass / 0 fail across 65 files (baseline bbd3e67: 995 pass / 0 fail); bun run typecheck (tsc --noEmit) exit 0 - verifier .harness/evidence/M51zu-T2-verifier.log"
+            "cd mobile && bun test - exit 0, 1017 pass / 0 fail across 65 files (baseline bbd3e67: 995 pass / 0 fail); bun run typecheck (tsc --noEmit) exit 0 - verifier .harness/evidence/M51zu-T2-verifier.log",
+            "Reviewer cycle 1 (opus) per-criterion PASS; reviewer re-ran cd mobile && bun test 1017/0 exit 0 and bun run typecheck exit 0 (.harness/evidence/M51zu-review.log)"
           ]
         }
       ],
@@ -30833,7 +30840,33 @@
           "packet": ".harness/tasks/M51zu-T2.md"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "tier": "Top",
+          "model": "opus",
+          "reason_code": "ORDINARY_IMPLEMENTATION",
+          "diff_range": "bbd3e67..6e503e0 (M51zu commits 82af6ab, fb646e8, 6e503e0)",
+          "scope": "whole milestone (cycle 1); every criterion graded",
+          "artifact": null,
+          "review_log": [
+            ".harness/evidence/M51zu-review.log"
+          ],
+          "per_criterion": {
+            "M51zu-AC1": "PASS",
+            "M51zu-AC2": "PASS",
+            "M51zu-AC3": "PASS",
+            "M51zu-AC4": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 1
+          },
+          "note": "Highest routed tier Top (T2 accepted at opus attempt 4 after escalation; T1 haiku) -> reviewer opus. Reviewer re-ran mobile bun test (1017 pass/0 fail) and typecheck (exit 0); full server suite not run (owner rule, no server file changed). No report file (PASS)."
+        }
+      ],
       "findings": [],
       "validation": [
         "cd mobile && bun test - exit 0, 1017 pass / 0 fail (.harness/evidence/M51zu-T2-verifier.log)",
@@ -30845,7 +30878,8 @@
         "Archiving check at M51zu open: milestones.md 1687 lines, but every settled milestone except M51zs (most recently settled, kept) is already a stub with a Detail pointer (126 archive files); nothing further archivable.",
         "Repo-wide `cd mobile && bun run lint` already fails at baseline bbd3e67 (46 errors, 'Strings must use doublequote', e.g. brandLogo.test.ts, projectsScreen.test.ts); out of M51zu scope.",
         "Not seen on a device: the drop-down's look and position (useSafeAreaInsets().top + 52 fixed offset) and the ☰ button footprint are proven only statically; live check is part of AC50 in M52.",
-        "Tapping empty space inside the drop-down panel bubbles to the backdrop and closes the menu without navigating (consistent with FR85; noted by the T2 worker)."
+        "Tapping empty space inside the drop-down panel bubbles to the backdrop and closes the menu without navigating (consistent with FR85; noted by the T2 worker).",
+        "Review cycle 1 OPTIONAL (not routed): headerMenu.test.ts 'M51zu-AC2: dismissMenu on an open menu closes it and never navigates' asserts on a navigate mock never passed to dismissMenu, so its 'never navigates' half proves nothing; the real proof is the backdrop onPress check in headerMenuWiring.test.ts. Suggested: drop the unused mock assertion or point to the wiring test."
       ],
       "complexity_signals": [],
       "ordering_decision": "Ordering: inserted after M51zs and before M52 by the owner decision 2026-10-19 during M52's phone session (requirements Decisions, \"Fix the keyboard and the top menu before the phone test\"), \"Fix first, then test\", \"Both screens (Recommended)\", \"Fix both (Recommended)\", \"Inside the phone test (Recommended)\", agreed as FR85, FR86, AC61 with AC50 amended in requirements commit 36deed2: M51zu (FR85: the ☰ menu on the conversations list and in chat, AC61 menu half) -> M51zv (FR86: Projects and Jobs forms above the keyboard, AC61 keyboard half and the whole-suite check) -> M52, whose phone session starts only after AC61 passes (amended AC50). Split on MULTIPLE_OUTCOMES (the menu and the keyboard fix are independently demonstrable and reviewable) with 8 criteria combined (8+ splits); no other signal. Each milestone owns its FR and traces AC61 and AC50; live proof on the phone stays with M52 (AC61: \"Live proof on the phone is part of AC50, not a separate session\").",
