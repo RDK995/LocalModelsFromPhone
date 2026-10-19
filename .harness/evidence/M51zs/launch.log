@@ -1,0 +1,4 @@
+launch 2026-10-19T14:31:02Z
+31462 bash -c PHONE_MODELS_TOKEN_FILE=$HOME/.phone-models/token bun run scripts/m51-live-jobs.ts --jobs-dir ../.harness/evidence/M51/jobs --out-dir ../.harness/evidence/M51zs > ../.harness/evidence/M51zs/live-run.log 2>&1; echo $? > ../.harness/evidence/M51zs/live-run.exit
+31463 bun run scripts/m51-live-jobs.ts --jobs-dir ../.harness/evidence/M51/jobs --out-dir ../.harness/evidence/M51zs
+job 42d28b48 state running waiting_for None events 8 last ('feature_written', '2026-10-19T14:31:31.214Z')

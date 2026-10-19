@@ -1,0 +1,23 @@
+time 2026-10-19T14:30:32Z
+--- status
+?? .harness/evidence/M51zs/
+?? .harness/tasks/M51zs-T1.md
+--- HEAD
+587a3eebb5982cc098d567238f0ba2809649a5bf
+2026-10-19T15:29:43+01:00
+--- driver procs
+ls: .harness/evidence/M51zs/live-run.log: No such file or directory
+--- holdsQueue
+const holdsQueue = (j: Job): boolean =>
+  j.state === "running" ||
+  j.state === "interrupted" ||
+  j.state === "stopped" ||
+  (j.state === "waiting_for_you" && (j.waiting_for === "package" || j.waiting_for === "library_step" || j.waiting_for === "task_question"));
+--- launchd
+	runs = 8
+	pid = 28980
+pid 
+curl exit 0
+{'ready_for_sign_off': 8, 'stuck': 50, 'thrown_away': 4}
+--- ollama ps
+{"models":[{"name":"qwen3-coder-next:latest","model":"qwen3-coder-next:latest","size":52193153513,"digest":"ca06e9e4087c714d44355bf954099187890e63084b4a632b8e9956c4b9492074","details":{"parent_model":"","format":"gguf","family":"qwen3next","families":["qwen3next"],"parameter_size":"79.7B","quantization_level":"Q4_K_M"},"expires_at":"2319-01-29T14:04:11.368955807Z","size_vram":52193153513,"context_length":32768}]}old pid 28980 start: Mon 19 Oct 15:08:27 2026    
