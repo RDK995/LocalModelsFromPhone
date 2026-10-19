@@ -27519,7 +27519,7 @@
       "architecture": "C16 (jobs and projects, D-M36-1); evidence tooling under server/scripts (no architecture component)",
       "requirements": [],
       "traces": "AC56, AC54, FR84",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "f91bc247641c723bda4e7205c763093565eb8b13 on m51zm-live-run-tooling",
@@ -27529,32 +27529,142 @@
           "id": "M51zm-AC1",
           "text": "Through the server API with a scripted fake Ollama, every model call in a job's record holds the full request it sent (messages and options) as well as its reply.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsModelCallRequest.test.ts 'M51zm-AC1: every call's record holds the messages and options it sent, whole, next to its reply' (job run to ready_for_sign_off with a capturing fake Ollama; record count == captured count; each request deep-equals the captured one; >4000-char message stored whole; invalid-outcome call holds its request; reply present). 10/10 model_calls.push sites carry requestRecord(sink) (.harness/evidence/M51zm-T1-verifier.log)."
+          ]
         },
         {
           "id": "M51zm-AC2",
           "text": "In the driver's tests against a server with a scripted fake Ollama, a job spec's answer for a library-step replacement request (allow or refuse) is given when the job pauses for one; the job 02 spec allows it, and `--only 02-ts-greet-title` runs that job alone.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/scripts/m51-live-jobs.test.ts: allow (record library_step_requests[0].decision.kind 'allow' + driver log line, no driver failure), refuse, absent field -> refuse, job 02 spec in the real jobs directory loads alone with library_step_decision 'allow', 'only runs the named job alone through runAll'; CLI --only feeds runAll's only (read) (.harness/evidence/M51zm-T2-verifier.log)."
+          ]
         },
         {
           "id": "M51zm-AC3",
           "text": "In the branch-check script's tests on fixture repositories, a library step-definition change recorded as an FR84-allowed replacement is reported as allowed, and any other change to a library step file is reported as FROZEN-CHANGE.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/scripts/m51-branch-checks.test.ts describe 'm51-branch-checks.sh FR84 allowed replacement (M51zm)': allowed -> ALLOWED-REPLACEMENT ... FR84 request 1 and OK line; refused, no request, other where, hash mismatch, non-lock commit -> FROZEN-CHANGE; allowed then later modify -> ALLOWED-REPLACEMENT + FROZEN-CHANGE (.harness/evidence/M51zm-T3-verifier.log)."
+          ]
         },
         {
           "id": "M51zm-AC4",
           "text": "Focused server tests (the test files for the code this milestone changes, plus directly dependent test files) and `cd server && bun run typecheck` pass, with no test removed or weakened. The full `bun test` suite is not run per milestone (owner instruction 2026-10-18: \"running this every milestone is too much. Let's just run a subset of the tests and the whole lot at the end when milestones are complete\"); it is run once in M51zo-AC4.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "Focused (verifiers): T1 7 files 54 pass / 0 fail; T2 scripts/m51-live-jobs.test.ts 17/0; T3 scripts/m51-branch-checks.test.ts 30/0; bun run typecheck exit 0 (T1, T2 verifiers). Existing test files unchanged except additions-only appends in the two script test files. Full suite not run (owner instruction)."
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M51zm-T1",
+          "title": "Every job model call record keeps the full request it sent (model, messages, options, think, format), unclipped, next to its reply",
+          "packet": ".harness/tasks/M51zm-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "one field threaded through all 10 model_calls.push sites in jobs.ts via the ReplySink"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M51zm-T1-verifier.log",
+              "worker_log": ".harness/evidence/M51zm-T1-worker.log",
+              "note": "worker wrote the implementation before the test (no observed Red run); the test asserts request is defined on every record, a field that did not exist at baseline"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "7bf6927"
+        },
+        {
+          "id": "M51zm-T2",
+          "title": "Live-run driver answers a library-step replacement request as the spec says (library_step_decision, absent = refuse); job 02 spec allows it; --only test",
+          "packet": ".harness/tasks/M51zm-T2.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "one more waiting state answered like the package branch, a spec field, tests from stated assertions"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M51zm-T2-verifier.log",
+              "worker_log": ".harness/evidence/M51zm-T2-worker.log",
+              "note": "worker Red run 13 pass / 4 fail before the change (not re-run by verifier)"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "5dcad21"
+        },
+        {
+          "id": "M51zm-T3",
+          "title": "Branch-check script reports an FR84-allowed replacement in the lock commit as ALLOWED-REPLACEMENT; any other library step change stays FROZEN-CHANGE",
+          "packet": ".harness/tasks/M51zm-T3.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new classification rule in an intricate bash scan, depends on how the server commits the replacement"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M51zm-T3-verifier.log",
+              "worker_log": ".harness/evidence/M51zm-T3-worker.log",
+              "note": "worker Red: 2 of 7 new tests failed before the change; verifier confirmed the server commits the rewritten library file in the 'ken-code: checks frozen' lock commit"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "a5d6da6"
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
-      "follow_ups": [],
+      "validation": [
+        {
+          "command": "cd server && bun test src/http/jobsModelCallRequest.test.ts src/http/jobs.test.ts src/http/jobsAllowList.test.ts src/http/jobsLibraryStepReplacement.test.ts src/http/jobsLibraryStepRequest.test.ts src/http/jobsRedGate.test.ts src/http/jobsCoderModel.test.ts",
+          "result": "PASS 54/0 (verifier), ~150 s, run in the foreground",
+          "artifact": ".harness/evidence/M51zm-T1-verifier.log"
+        },
+        {
+          "command": "cd server && bun test scripts/m51-live-jobs.test.ts scripts/m51-branch-checks.test.ts",
+          "result": "PASS (verifiers: 17/0 and 30/0, run separately)",
+          "artifact": ".harness/evidence/M51zm-T2-verifier.log"
+        },
+        {
+          "command": "cd server && bun run typecheck",
+          "result": "PASS exit 0 (verifier)",
+          "artifact": ".harness/evidence/M51zm-T2-verifier.log"
+        },
+        {
+          "command": "full server bun test",
+          "result": "NOT RUN - owner instruction 2026-10-18 (M51zm-AC4); full suite runs once in M51zo-AC4",
+          "artifact": null
+        }
+      ],
+      "follow_ups": [
+        "Model-call requests are stored whole on every record; with long task loops a job record may grow to several MB. Watch the record size in M51zn's live run.",
+        "Replies keep the existing 4000-char clip (MODEL_REPLY_CLIP_CHARS) for most steps; only requests were made whole. If AC56 grading needs whole replies too, that is a separate change.",
+        "Branch-check FR84 negative tests assert a FROZEN-CHANGE count of 1 rather than matching the path (equivalent in the fixture, weaker than a path match).",
+        "Pre-existing (carried from M51zl): server/src/http/jobsSignOffApprove.test.ts M41-AC2 times out at 240 s; needs its own look before the M51zo-AC4 full suite."
+      ],
       "complexity_signals": [
         "MULTIPLE_OUTCOMES"
       ],
