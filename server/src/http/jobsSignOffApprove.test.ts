@@ -90,6 +90,22 @@ const goodSteps = JSON.stringify({
     },
   ],
 });
+/**
+ * A later job on the same project, after an earlier job's shout step was approved into the server
+ * step library: since M51zj a step marked new may not repeat a library step's words, so the later
+ * job words its new step its own way.
+ */
+const shoutAgain = JSON.stringify({
+  feature: "Greeting",
+  scenarios: [
+    {
+      name: "Shout at Ann",
+      given: [{ phrase: "the name {string}", args: ["Ann"] }],
+      when: [{ phrase: "I greet them", args: [] }],
+      then: [{ new_step: 'the loud greeting reads "HELLO, ANN!"' }],
+    },
+  ],
+});
 const planOf = (task: object) => JSON.stringify({ tasks: [task] });
 const goodTask = { goal: "shout the greeting", files: ["src/greet.ts"], unit_test_command: "bun test", scenarios: ["Shout at Ann"] };
 const goodPlan = planOf(goodTask);
@@ -207,7 +223,7 @@ describe("approve at sign-off", () => {
 
     // the next job's scenario proposal is offered the phrase
     replies.length = 0;
-    replies.push(JSON.stringify({ questions: [] }), shout);
+    replies.push(JSON.stringify({ questions: [] }), shoutAgain);
     requests.length = 0;
     const next = (await (await post("/v1/jobs", { project: "demo", request: "again" })).json()) as any;
     await waitUntil(next.id, (j) => j.state === "waiting_for_you", "waiting_for_you");

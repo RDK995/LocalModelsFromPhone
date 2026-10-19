@@ -90,6 +90,31 @@ const goodSteps = JSON.stringify({
     },
   ],
 });
+/**
+ * A later job on the same project, after an earlier job's shout step was approved into the server
+ * step library: since M51zj a step marked new may not repeat a library step's words, so the later
+ * job words its new step its own way.
+ */
+const shoutAgain = JSON.stringify({
+  feature: "Greeting",
+  scenarios: [
+    {
+      name: "Shout at Ann",
+      given: [{ phrase: "the name {string}", args: ["Ann"] }],
+      when: [{ phrase: "I greet them", args: [] }],
+      then: [{ new_step: 'the loud greeting reads "HELLO, ANN!"' }],
+    },
+  ],
+});
+const shoutAgainSteps = JSON.stringify({
+  files: [
+    {
+      path: "features/steps/loud.steps.ts",
+      // red until src/greet.ts gets a loud mode, as goodSteps
+      content: `import { greet } from "../../src/greet.ts";\n${HEAD}const loud = greet as (name: string, loud?: boolean) => string;\nThen("the loud greeting reads {string}", (expected: string) => {\n  assert.equal(loud("Ann", true), expected);\n});\n`,
+    },
+  ],
+});
 const planOf = (task: object) => JSON.stringify({ tasks: [task] });
 const goodTask = { goal: "shout the greeting", files: ["src/greet.ts"], unit_test_command: "bun test", scenarios: ["Shout at Ann"] };
 const goodPlan = planOf(goodTask);
@@ -186,11 +211,11 @@ describe("the job record (FR76)", () => {
 
   it("a second job left at sign-off, then bodies from a new server match", async () => {
     replies.length = 0;
-    replies.push(JSON.stringify({ questions: [] }), shout);
+    replies.push(JSON.stringify({ questions: [] }), shoutAgain);
     const created = (await (await post("/v1/jobs", { project: "demo", request: "shout again" })).json()) as any;
     idB = created.id;
     await waitUntil(idB, (j) => j.waiting_for === "approval", "approval");
-    replies.push(goodSteps, goodPlan, fix, finish);
+    replies.push(shoutAgainSteps, goodPlan, fix, finish);
     expect((await post(`/v1/jobs/${idB}/approve`)).status).toBe(200);
     const ready = await waitUntil(idB, (j) => j.state === "ready_for_sign_off" || j.state === "stuck", "ready_for_sign_off");
     expect(ready.state).toBe("ready_for_sign_off");

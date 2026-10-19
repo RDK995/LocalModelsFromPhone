@@ -1,0 +1,29 @@
+commit: 03aede67c6bb946b989599a362ee5e08379e3fb5
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsRecord.test.ts src/http/jobsSignOffApprove.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 5 pass
+ 0 fail
+ 150 expect() calls
+Ran 5 tests across 2 files. [15.73s]
+EXIT_TESTS=0
+$ tsc --noEmit
+EXIT_TYPECHECK=0
+--- alone: jobsRecord.test.ts
+bun test v1.4.0 (1381054db)
+
+ 3 pass
+ 0 fail
+ 115 expect() calls
+Ran 3 tests across 1 file. [10.35s]
+EXIT=0
+wall=10s
+--- alone: jobsSignOffApprove.test.ts
+bun test v1.4.0 (1381054db)
+
+ 2 pass
+ 0 fail
+ 35 expect() calls
+Ran 2 tests across 1 file. [5.53s]
+EXIT=0
+wall=6s
