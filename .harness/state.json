@@ -29793,10 +29793,20 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "live-environment operation or read-only extraction on already-verified scripts; oracle is the scripts' recorded output"
           },
-          "attempts": [],
-          "status": "TODO",
-          "commit": null,
-          "evidence": []
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "detail": "one kickstart 10:56:43 BST, pid 10879->91059, runs 5->6; readiness exit 0; verified"
+            }
+          ],
+          "status": "DONE",
+          "commit": "(this commit)",
+          "evidence": [
+            ".harness/evidence/M51/run9/readiness.log",
+            ".harness/evidence/M51-T48-verifier.log"
+          ]
         },
         {
           "id": "M51-T49",

@@ -1,0 +1,28 @@
+# M51-T48 verifier log (read-only re-run)
+# date: 2026-10-19 10:57:18 BST
+# HEAD: c6e7c65a604e9203c91495354ac759c1334ea843
+# Command: M51_JOB_MODEL=qwen3-coder-next:latest bash server/scripts/m51-readiness.sh
+# ---- output ----
+OK launchd: state=running pid=91059
+OK process-start: Mon 19 Oct 10:56:43 2026 (epoch 1792403803)
+OK commit: HEAD c6e7c65a604e9203c91495354ac759c1334ea843 descends from 5f73b8d
+OK started-after-head: process start 1792403803 > HEAD commit time 1792403783
+OK server-reply: GET /v1/state -> 200
+OK job-model-config: /Users/ryankenny/.phone-models/job-model.json: model=qwen3-coder-next:latest num_ctx=32768
+OK ollama-version: 0.32.14
+OK model-installed: qwen3-coder-next:latest in /api/tags
+failures: 0
+# EXIT STATUS: 0
+# ---- ancestry ----
+# Command: git -C <repo> merge-base --is-ancestor 5788130 HEAD
+# EXIT STATUS: 0
+
+# ---- VERIFIER REPORT (M51-T48, read-only re-run, 2026-10-19 10:57 BST) ----
+# Checked: current server pid 91059, start Mon 19 Oct 10:56:43 2026; launchd runs = 6 (worker's before value 5).
+# HEAD c6e7c65 committed 10:56:23 +01:00 (epoch 1792403783); descends from 5788130 (exit 0) and from 5f73b8d (readiness OK commit).
+# Job GET /v1/jobs (post-restart): 54 jobs; stuck 48, thrown_away 4, ready_for_sign_off 2; none running/queued/waiting_for_you/interrupted/stopped.
+#   ready_for_sign_off: bb70efff-cdb6-4f32-9eaf-804dd90de814, 5a0bb434-dec2-4978-80f4-22274740ff0d.
+# Not independently observable now: pre-restart counts and pre-restart pid 10879 (only worker's record); a single kickstart is consistent with runs 5->6 but not proven by it.
+# Worker's run9/readiness.log contains a blank "new pid  start ;" line; corrective "new pid 91059 start ..." line follows in the same file.
+# Other src/index.ts process pid 1068 (started 16 Oct) has cwd /Users/ryankenny/Projects/CodingHarnessv2/search, not this server.
+# Result: PASS (tests exit 0; launchd, ancestry, job counts consistent with the packet's acceptance criteria), with the caveats above.
