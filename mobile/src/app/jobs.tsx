@@ -2,12 +2,15 @@
  * Jobs screen (FR65, FR66, FR74): Ken Code lists the Mac's jobs, kept current
  * while the screen is open, starts a new job from a ready project, and taps
  * "Run queue" in run-on-my-word mode. Nothing is stored on the phone: every
- * value is read from the Mac. Ken-GPT never links here.
+ * value is read from the Mac. Ken-GPT never links here. FR86 (M51zv): the
+ * New job form rises above the on-screen keyboard.
  */
 
 import React, { useCallback, useRef, useState } from "react";
 import {
   FlatList,
+  KeyboardAvoidingView,
+  Platform,
   SafeAreaView,
   StyleSheet,
   Text,
@@ -16,6 +19,7 @@ import {
   View,
 } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
+import { useHeaderHeight } from "expo-router/react-navigation";
 import type { JobView, QueueMode } from "@shared/api";
 import { useAppMode } from "@/ui/useAppMode";
 import { useLook } from "@/ui/useLook";
@@ -33,6 +37,7 @@ import {
 
 export default function JobsScreen() {
   const mode = useAppMode();
+  const headerHeight = useHeaderHeight();
   const look = useLook();
   const router = useRouter();
   const font = { fontFamily: look.fontFamily };
@@ -118,109 +123,119 @@ export default function JobsScreen() {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: look.background }]}>
-      <FlatList
-        data={rows}
-        keyExtractor={(row) => row.id}
-        ListHeaderComponent={
-          <View>
-            {loadError !== null && (
-              <Text style={[styles.error, font, { color: look.danger }]} testID="jobs-error">
-                {loadError}
-              </Text>
-            )}
-            {queueMode !== null && showRunQueue(queueMode) && (
-              <TouchableOpacity
-                style={[styles.button, { backgroundColor: look.buttonPrimary }]}
-                onPress={handleRunQueue}
-                testID="run-queue"
-              >
-                <Text style={[styles.buttonText, font, { color: look.onAccent }]}>Run queue</Text>
-              </TouchableOpacity>
-            )}
-            {queueMessage !== null && (
-              <Text style={[styles.error, font, { color: look.danger }]}>{queueMessage}</Text>
-            )}
-          </View>
-        }
-        renderItem={({ item }) => (
-          <TouchableOpacity
-            style={[styles.row, { borderBottomColor: look.divider }]}
-            onPress={() => router.push(`/job/${item.id}`)}
-            testID={`job-row-${item.id}`}
-          >
-            <Text style={[styles.rowName, font, { color: look.text }]}>{item.project}</Text>
-            <Text style={[styles.rowMeta, font, { color: look.textSecondary }]} numberOfLines={2}>
-              {item.request}
-            </Text>
-            <Text style={[styles.rowMeta, font, { color: look.accent }]}>{item.stateLabel}</Text>
-          </TouchableOpacity>
-        )}
-      />
-
-      <View style={[styles.form, { borderTopColor: look.divider }]}>
-        <Text style={[styles.heading, font, { color: look.text }]}>New job</Text>
-        <View style={styles.choices}>
-          {choices.map((name) => {
-            const selected = name === project;
-            return (
-              <TouchableOpacity
-                key={name}
-                style={[
-                  styles.choice,
-                  {
-                    borderColor: look.segmentBorder,
-                    backgroundColor: selected ? look.segmentSelected : look.background,
-                  },
-                ]}
-                onPress={() => setProject(name)}
-                testID={`job-project-${name}`}
-              >
-                <Text
-                  style={[font, { color: selected ? look.segmentTextSelected : look.segmentText }]}
-                >
-                  {name}
+      <KeyboardAvoidingView
+        style={styles.flex}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        keyboardVerticalOffset={headerHeight}
+      >
+        <FlatList
+          style={styles.flex}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          data={rows}
+          keyExtractor={(row) => row.id}
+          ListHeaderComponent={
+            <View>
+              {loadError !== null && (
+                <Text style={[styles.error, font, { color: look.danger }]} testID="jobs-error">
+                  {loadError}
                 </Text>
-              </TouchableOpacity>
-            );
-          })}
-        </View>
-        <TextInput
-          style={[
-            styles.input,
-            font,
-            {
-              color: look.text,
-              backgroundColor: look.inputBackground,
-              borderColor: look.inputBorder,
-            },
-          ]}
-          value={request}
-          onChangeText={setRequest}
-          placeholder="What do you want changed?"
-          placeholderTextColor={look.placeholder}
-          multiline
-          testID="job-request-input"
+              )}
+              {queueMode !== null && showRunQueue(queueMode) && (
+                <TouchableOpacity
+                  style={[styles.button, { backgroundColor: look.buttonPrimary }]}
+                  onPress={handleRunQueue}
+                  testID="run-queue"
+                >
+                  <Text style={[styles.buttonText, font, { color: look.onAccent }]}>Run queue</Text>
+                </TouchableOpacity>
+              )}
+              {queueMessage !== null && (
+                <Text style={[styles.error, font, { color: look.danger }]}>{queueMessage}</Text>
+              )}
+            </View>
+          }
+          renderItem={({ item }) => (
+            <TouchableOpacity
+              style={[styles.row, { borderBottomColor: look.divider }]}
+              onPress={() => router.push(`/job/${item.id}`)}
+              testID={`job-row-${item.id}`}
+            >
+              <Text style={[styles.rowName, font, { color: look.text }]}>{item.project}</Text>
+              <Text style={[styles.rowMeta, font, { color: look.textSecondary }]} numberOfLines={2}>
+                {item.request}
+              </Text>
+              <Text style={[styles.rowMeta, font, { color: look.accent }]}>{item.stateLabel}</Text>
+            </TouchableOpacity>
+          )}
         />
-        {createError !== null && (
-          <Text style={[styles.error, font, { color: look.danger }]} testID="job-create-error">
-            {createError}
-          </Text>
-        )}
-        <TouchableOpacity
-          style={[styles.button, { backgroundColor: look.buttonPrimary }]}
-          onPress={handleCreate}
-          disabled={isCreating}
-          testID="job-create"
-        >
-          <Text style={[styles.buttonText, font, { color: look.onAccent }]}>Create</Text>
-        </TouchableOpacity>
-      </View>
+
+        <View style={[styles.form, { borderTopColor: look.divider }]}>
+          <Text style={[styles.heading, font, { color: look.text }]}>New job</Text>
+          <View style={styles.choices}>
+            {choices.map((name) => {
+              const selected = name === project;
+              return (
+                <TouchableOpacity
+                  key={name}
+                  style={[
+                    styles.choice,
+                    {
+                      borderColor: look.segmentBorder,
+                      backgroundColor: selected ? look.segmentSelected : look.background,
+                    },
+                  ]}
+                  onPress={() => setProject(name)}
+                  testID={`job-project-${name}`}
+                >
+                  <Text
+                    style={[font, { color: selected ? look.segmentTextSelected : look.segmentText }]}
+                  >
+                    {name}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+          <TextInput
+            style={[
+              styles.input,
+              font,
+              {
+                color: look.text,
+                backgroundColor: look.inputBackground,
+                borderColor: look.inputBorder,
+              },
+            ]}
+            value={request}
+            onChangeText={setRequest}
+            placeholder="What do you want changed?"
+            placeholderTextColor={look.placeholder}
+            multiline
+            testID="job-request-input"
+          />
+          {createError !== null && (
+            <Text style={[styles.error, font, { color: look.danger }]} testID="job-create-error">
+              {createError}
+            </Text>
+          )}
+          <TouchableOpacity
+            style={[styles.button, { backgroundColor: look.buttonPrimary }]}
+            onPress={handleCreate}
+            disabled={isCreating}
+            testID="job-create"
+          >
+            <Text style={[styles.buttonText, font, { color: look.onAccent }]}>Create</Text>
+          </TouchableOpacity>
+        </View>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
+  flex: { flex: 1 },
   note: { padding: 20, fontSize: 16 },
   row: { padding: 16, borderBottomWidth: StyleSheet.hairlineWidth },
   rowName: { fontSize: 16, fontWeight: "600" },

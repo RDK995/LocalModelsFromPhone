@@ -1,13 +1,16 @@
 /**
  * Projects screen (FR63, FR64): Ken Code lists the Mac's projects with
  * "ready" or the plain reason one is not ready, and creates a new project
- * from a name and a language. Ken-GPT never links here.
+ * from a name and a language. Ken-GPT never links here. FR86 (M51zv): the
+ * create form rises above the on-screen keyboard.
  */
 
 import React, { useCallback, useRef, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
+  KeyboardAvoidingView,
+  Platform,
   SafeAreaView,
   StyleSheet,
   Text,
@@ -16,6 +19,7 @@ import {
   View,
 } from "react-native";
 import { useFocusEffect } from "expo-router";
+import { useHeaderHeight } from "expo-router/react-navigation";
 import { useAppMode } from "@/ui/useAppMode";
 import { useLook } from "@/ui/useLook";
 import { getToken } from "@/api/secureStoreToken";
@@ -30,6 +34,7 @@ import {
 
 export default function ProjectsScreen() {
   const mode = useAppMode();
+  const headerHeight = useHeaderHeight();
   const look = useLook();
   const font = { fontFamily: look.fontFamily };
   const clientRef = useRef(createAPIClient());
@@ -91,105 +96,117 @@ export default function ProjectsScreen() {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: look.background }]}>
-      {isLoading ? (
-        <ActivityIndicator color={look.spinner} style={styles.spinner} />
-      ) : (
-        <FlatList
-          data={rows}
-          keyExtractor={(row) => row.name}
-          ListHeaderComponent={
-            loadError !== null ? (
-              <Text style={[styles.error, font, { color: look.danger }]} testID="projects-error">
-                {loadError}
-              </Text>
-            ) : null
-          }
-          renderItem={({ item }) => (
-            <View style={[styles.row, { borderBottomColor: look.divider }]}>
-              <Text style={[styles.rowName, font, { color: look.text }]}>{item.name}</Text>
-              <Text style={[styles.rowMeta, font, { color: look.textSecondary }]}>
-                {item.languageLabel}
-              </Text>
-              <Text
-                style={[
-                  styles.rowMeta,
-                  font,
-                  { color: item.status === "ready" ? look.success : look.textSecondary },
-                ]}
-              >
-                {item.status}
-              </Text>
-            </View>
-          )}
-        />
-      )}
-
-      <View style={[styles.form, { borderTopColor: look.divider }]}>
-        <TextInput
-          style={[
-            styles.input,
-            font,
-            {
-              color: look.text,
-              backgroundColor: look.inputBackground,
-              borderColor: look.inputBorder,
-            },
-          ]}
-          value={name}
-          onChangeText={setName}
-          placeholder="project-name"
-          placeholderTextColor={look.placeholder}
-          autoCapitalize="none"
-          autoCorrect={false}
-          testID="project-name-input"
-        />
-        <View style={styles.choices}>
-          {LANGUAGE_CHOICES.map((choice) => {
-            const selected = choice.value === language;
-            return (
-              <TouchableOpacity
-                key={choice.value}
-                style={[
-                  styles.choice,
-                  {
-                    borderColor: look.segmentBorder,
-                    backgroundColor: selected ? look.segmentSelected : look.background,
-                  },
-                ]}
-                onPress={() => setLanguage(choice.value)}
-              >
+      <KeyboardAvoidingView
+        style={styles.flex}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        keyboardVerticalOffset={headerHeight}
+      >
+        {isLoading ? (
+          <View style={styles.flex}>
+            <ActivityIndicator color={look.spinner} style={styles.spinner} />
+          </View>
+        ) : (
+          <FlatList
+            style={styles.flex}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
+            data={rows}
+            keyExtractor={(row) => row.name}
+            ListHeaderComponent={
+              loadError !== null ? (
+                <Text style={[styles.error, font, { color: look.danger }]} testID="projects-error">
+                  {loadError}
+                </Text>
+              ) : null
+            }
+            renderItem={({ item }) => (
+              <View style={[styles.row, { borderBottomColor: look.divider }]}>
+                <Text style={[styles.rowName, font, { color: look.text }]}>{item.name}</Text>
+                <Text style={[styles.rowMeta, font, { color: look.textSecondary }]}>
+                  {item.languageLabel}
+                </Text>
                 <Text
                   style={[
+                    styles.rowMeta,
                     font,
-                    { color: selected ? look.segmentTextSelected : look.segmentText },
+                    { color: item.status === "ready" ? look.success : look.textSecondary },
                   ]}
                 >
-                  {choice.label}
+                  {item.status}
                 </Text>
-              </TouchableOpacity>
-            );
-          })}
-        </View>
-        {createError !== null && (
-          <Text style={[styles.error, font, { color: look.danger }]} testID="project-create-error">
-            {createError}
-          </Text>
+              </View>
+            )}
+          />
         )}
-        <TouchableOpacity
-          style={[styles.createButton, { backgroundColor: look.buttonPrimary }]}
-          onPress={handleCreate}
-          disabled={isCreating}
-          testID="project-create"
-        >
-          <Text style={[styles.createText, font, { color: look.onAccent }]}>Create</Text>
-        </TouchableOpacity>
-      </View>
+
+        <View style={[styles.form, { borderTopColor: look.divider }]}>
+          <TextInput
+            style={[
+              styles.input,
+              font,
+              {
+                color: look.text,
+                backgroundColor: look.inputBackground,
+                borderColor: look.inputBorder,
+              },
+            ]}
+            value={name}
+            onChangeText={setName}
+            placeholder="project-name"
+            placeholderTextColor={look.placeholder}
+            autoCapitalize="none"
+            autoCorrect={false}
+            testID="project-name-input"
+          />
+          <View style={styles.choices}>
+            {LANGUAGE_CHOICES.map((choice) => {
+              const selected = choice.value === language;
+              return (
+                <TouchableOpacity
+                  key={choice.value}
+                  style={[
+                    styles.choice,
+                    {
+                      borderColor: look.segmentBorder,
+                      backgroundColor: selected ? look.segmentSelected : look.background,
+                    },
+                  ]}
+                  onPress={() => setLanguage(choice.value)}
+                >
+                  <Text
+                    style={[
+                      font,
+                      { color: selected ? look.segmentTextSelected : look.segmentText },
+                    ]}
+                  >
+                    {choice.label}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+          {createError !== null && (
+            <Text style={[styles.error, font, { color: look.danger }]} testID="project-create-error">
+              {createError}
+            </Text>
+          )}
+          <TouchableOpacity
+            style={[styles.createButton, { backgroundColor: look.buttonPrimary }]}
+            onPress={handleCreate}
+            disabled={isCreating}
+            testID="project-create"
+          >
+            <Text style={[styles.createText, font, { color: look.onAccent }]}>Create</Text>
+          </TouchableOpacity>
+        </View>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
+  flex: { flex: 1 },
   spinner: { marginTop: 24 },
   note: { padding: 20, fontSize: 16 },
   row: { padding: 16, borderBottomWidth: StyleSheet.hairlineWidth },
