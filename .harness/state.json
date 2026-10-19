@@ -30043,7 +30043,9 @@
           "id": "M51zq-AC5",
           "text": "A test replays run-9 job 06's recorded model exchange (`.harness/evidence/M51/run9/records/06-py-greet-default.json`: the recorded replies served in order by the scripted fake Ollama) through the server API and shows fixes (a), (b) and (c) in the requests sent; the existing proposal, review and library-match tests (scenarios.test.ts, jobsProposalLibraryMatch.test.ts, jobsProposals.test.ts, jobsProposalRules.test.ts, jobsScenarioLabels.test.ts and the scenario-review tests) pass with none removed or weakened, and `bun run typecheck` exits 0. The full server suite is not run for this milestone (owner instruction 2026-10-18).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "M51zq-T4 (Mid, attempt 3, PASS): test-only; \"M51zq-AC5\" replay in server/src/http/jobsProposalRetryFixes.test.ts reads .harness/evidence/M51/run9/records/06-py-greet-default.json and serves its recorded replies by step in order (last proposal repeated), posts recorded answers; asserts (a) review prompt rule, (b) first request after library-match rejection lacks the review advice and offers reword-only, check reason last, (c) repeat note naming step and no identical consecutive proposal requests; ends stuck with the unchanged reason; fails on baseline 3de2c79 production files (exit 1), green focused 9-file command (scenarios, retry-fixes, library-match, proposals, proposal rules, scenario labels, scenario review, review model, thinking off) 119 pass 0 fail, typecheck exit 0; production code unchanged; no test weakened (.harness/evidence/M51zq-T4-verifier.log)."
+          ]
         }
       ],
       "validation": [],
@@ -30141,8 +30143,17 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "replay test from recorded run-9 job record"
           },
-          "attempts": [],
-          "status": "PENDING"
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M51zq-T4-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED"
         }
       ]
     },

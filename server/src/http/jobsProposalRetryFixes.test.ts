@@ -1,5 +1,5 @@
 import { describe, it, expect, afterAll } from "bun:test";
-import { mkdtempSync, rmSync, writeFileSync } from "fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
 import { createServer, setValidToken, type OllamaStateClient } from "./server";
@@ -138,4 +138,63 @@ describe("M51zq retry request: a repeated rejected answer is called out", () => 
     // consecutive recorded proposal requests all differ
     for (let i = 1; i < calls.length; i++) expect(JSON.stringify(calls[i].request)).not.toBe(JSON.stringify(calls[i - 1].request));
   });
+});
+
+describe("M51zq replay: run-9 job 06 recorded model exchange", () => {
+  const proposalRequests = () => requests.filter((r) => r.format?.properties?.scenarios);
+  const lastUser = (r: any) => [...r.messages].reverse().find((m: any) => m.role === "user").content as string;
+  const record = JSON.parse(readFileSync(join(import.meta.dir, "../../../.harness/evidence/M51/run9/records/06-py-greet-default.json"), "utf8"));
+  const recorded = (step: string) => record.model_calls.filter((c: any) => c.step === step).map((c: any) => c.reply as string);
+
+  it("setup: a ready Python project", async () => {
+    await createProject(configFile, { name: "m51-py", language: "python" });
+  }, 240000);
+
+  it("M51zq-AC5: the recorded replies, served in order, show fixes (a), (b) and (c) in the requests sent", async () => {
+    replies.length = 0;
+    requests.length = 0;
+    const [questionsReply] = recorded("questions");
+    const proposalReplies = recorded("proposal");
+    const [reviewReply] = recorded("scenario_review");
+    replies.push(questionsReply);
+    const created = (await (await post("/v1/jobs", { project: "m51-py", request: record.request })).json()) as any;
+    await waitFor(created.id, "waiting_for_you");
+    // proposal 1, the review, then the recorded later proposals; the last recorded reply keeps being served
+    replies.push(proposalReplies[0], reviewReply, ...proposalReplies.slice(1), ...Array(5).fill(proposalReplies[proposalReplies.length - 1]));
+    expect((await post(`/v1/jobs/${created.id}/answers`, { answers: record.answers.map((a: any) => ({ question: a.question, option: a.option })) })).status).toBe(200);
+    const stuck = await waitFor(created.id, "stuck");
+    expect(stuck.stuck.reason).toBe("The model gave no usable scenario proposal in 3 attempts.");
+
+    // (a) the scenario_review request carries the library-wording rule
+    const reviewReq = requests.find(isReview);
+    expect(reviewReq).toBeDefined();
+    const system = reviewReq.messages.find((m: any) => m.role === "system").content as string;
+    expect(system).toContain('A step marked "(new)" may not use the words of an existing library step');
+    expect(system).toContain("never suggest wording for a new step that matches a library step");
+
+    const reqs = proposalRequests();
+    expect(reqs.length).toBeGreaterThanOrEqual(3);
+    // (b) the first request after the check rejection: review objection that suggested the library wording is gone,
+    // the check's reason comes last after the precedence sentence
+    const rejectedAt = reqs.findIndex((r) => lastUser(r).includes("matches the library step"));
+    expect(rejectedAt).toBeGreaterThan(0);
+    // the retry after the review still carried the suggestion; the one after the check does not
+    expect(lastUser(reqs[rejectedAt - 1])).toContain("Then the greeting is 'Hello, friend!'");
+    const retry = lastUser(reqs[rejectedAt]);
+    expect(retry).not.toContain("the greeting is 'Hello, friend!'");
+    // every review objection here repeats the clashing wording, so none is kept and the check's reason is the only advice
+    expect(retry).not.toContain("A reviewer");
+    expect(retry).not.toContain("The steps are not in Given, When, Then order");
+    expect(retry).toContain("matches the library step");
+    // the When is new, so only rewording is offered
+    expect(retry).toContain('for example greet returns "Hello, friend!"');
+    expect(retry).not.toContain("either use the library step");
+    expect(retry.trimEnd().endsWith("Fix it and answer again.")).toBe(true);
+    // (c) a reply identical to the one just rejected is named a repeat with the step to change
+    const repeat = lastUser(reqs[reqs.length - 1]);
+    expect(repeat).toContain("Your answer is the same as the one just rejected");
+    expect(repeat).toContain('Change the step "the greeting is "Hello, friend!"".');
+    // no two consecutive proposal requests are identical
+    for (let i = 1; i < reqs.length; i++) expect(JSON.stringify(reqs[i])).not.toBe(JSON.stringify(reqs[i - 1]));
+  }, 30000);
 });
