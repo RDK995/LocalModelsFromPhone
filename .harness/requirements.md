@@ -1120,7 +1120,10 @@ All proven against the live Mac Studio and Ollama, not mocks.
     for sign-off*, the branch-check script re-runs its checks from its branch with every check
     passing, and no frozen or protected file changed other than an FR84-allowed replacement. The
     tries stop at the first pass; after a third failed try the result goes to the owner. Like AC56,
-    an exception to "a failed step is not repeated" for these tries only.
+    an exception to "a failed step is not repeated" for these tries only. Amended 2026-10-19 after
+    try 1 (owner decision, see Decisions): "protected file changed" is judged by the branch-check
+    script under AC60's whitespace-only rule; try 1 stays a recorded failure (not re-scored) and
+    the next try is try 2 of 3, launched only after AC60 is DONE and with the owner's OK.
 59. **AC59** — Six-job re-run after AC58 (owner decision 2026-10-19): once AC58 passes and with a
     fresh owner OK, the six prepared jobs run once more on the live Mac exactly as AC52's run 9 did
     (one com.harness.server restart onto the current code, one run, branch-check script after). It
@@ -1128,7 +1131,27 @@ All proven against the live Mac Studio and Ollama, not mocks.
     the impossible job ends *stuck*, no frozen or protected file changes in a commit (FR84-allowed
     replacements excepted). Whether job 06 reaches *ready for sign-off* is recorded but not
     required. No retry: a failure goes to the owner. M52 starts only after AC59 passes or the owner
-    decides otherwise.
+    decides otherwise. "Protected file changes" is judged under AC60's whitespace-only rule
+    (amended 2026-10-19).
+60. **AC60** — Branch-check script tolerates whitespace-only edits to pre-existing tests (owner
+    decision 2026-10-19, after AC58 try 1; see Decisions). `server/scripts/m51-branch-checks.sh`
+    treats a test file that existed at the branch point and is not in the job record's
+    `protected_tests` as unchanged in meaning when a commit modifies it (status M) and the old and
+    new file are identical after, on each line, removing trailing spaces/tabs (and a trailing CR),
+    dropping blank lines, and ignoring whether the file ends with a newline. Leading indentation and
+    every other character must be identical. Such a commit is reported on its own line (e.g.
+    `TEST-WHITESPACE <job> <sha> <path> (protected-test, status M, whitespace only)`) and is not a
+    FROZEN-CHANGE. The existing "only adds new tests" rule is applied to the same normalised text,
+    so a commit that adds a new test and also makes whitespace-only edits is TEST-ADD. Anything
+    else stays FROZEN-CHANGE: any other edit (including changed indentation, comments, quotes or
+    layout), delete, rename, and any change at all (whitespace included) to a path in the job's
+    `protected_tests`. Server behaviour (FR67, FR69) is unchanged. Automated tests in
+    `server/scripts/m51-branch-checks.test.ts` prove, on scratch git repos: job 06's try-1 edit
+    (assertion line identical, final newline dropped) is allowed; adding/removing a blank line and
+    adding/removing trailing spaces are allowed; a changed indentation, a changed assertion, a
+    changed comment, a deleted test file and a whitespace-only edit to a `protected_tests` path are
+    FROZEN-CHANGE; a new test plus a whitespace-only edit is TEST-ADD; existing cases still pass.
+    Re-running the script on try 1's saved results is recorded for information only.
 
 ## Constraints
 
@@ -1812,6 +1835,21 @@ All proven against the live Mac Studio and Ollama, not mocks.
   AC55). Made by Claude, not separately asked: AC58 copies AC56's terms (up to 3 tries under one
   OK, 15-minute no-event early stop); AC59 keeps AC52's bar and does not require job 06 to pass;
   FR66's 3 proposal attempts unchanged. AC58's tries and AC59's run each need the owner's OK.
+- **AC58 try 1: whitespace-only edits to existing tests are not protected-file changes** (human,
+  2026-10-19). Try 1 (job 26136ab9, branch tip fe4fe38 in m51-py) reached *ready for sign-off*
+  with every final check exiting 0, but its task-2 commit rewrote the starter kit's
+  `tests/test_greet.py` with the assertion line identical and the final newline dropped. FR67
+  protects only tests the job adds and the server obeyed it (`protected_tests` []); the
+  branch-check script treats every test file as protected, so it reported FROZEN-CHANGE (BLOCKED
+  e2be99d). Owner chose option 2 (escalation): the branch checker accepts edits to existing tests
+  that don't change what they check, for the job-06 retry and the six-job re-run. Asked in plain
+  words: how loose (spacing only / spacing, comments and layout): "Spacing only (Recommended)" →
+  AC60; try 1 (re-check try 1's saved work and count it / run job 06 again): "Run job 06 again" →
+  AC58 amended, try 2 of 3 next. Full write-up shown and agreed ("Yes, save it (Recommended)").
+  Made by Claude, not separately asked: leading indentation is never "spacing" (it changes Python
+  meaning); a path in the job's `protected_tests` stays strict even for whitespace; whitespace
+  edits combined with added tests are TEST-ADD; the allowed edit is reported on its own line; no
+  server change (FR67/FR69 unchanged); earlier runs are not re-scored.
 
 ## Open Questions
 
