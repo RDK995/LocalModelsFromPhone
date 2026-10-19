@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M51zr",
+  "current_milestone": "M51zs",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -30603,17 +30603,19 @@
       "architecture": "C4, C5, C7, C9, C11, C16",
       "requirements": [],
       "traces": "AC59, AC52, AC60",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "b0b5150 on m51zs-six-job-rerun",
       "as_built": null,
       "criteria": [
         {
           "id": "M51zs-AC1",
           "text": "Before any restart the owner is asked and agrees to one com.harness.server restart onto the current code plus one run of the six prepared jobs (answer recorded verbatim; earlier agreements, including M51zr's, do not carry over); a read-only readiness check then shows the server running that code with the FR81 job model, the FR82 review model and the pinned Ollama version.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "Owner fresh OK 2026-10-19 (asked by the implement session after M51zr DONE 4b4894c, before any restart; recorded verbatim in milestones.md M51zs Evidence, commit b0b5150): answer \"Yes, run all six (Recommended)\" - exactly one com.harness.server restart onto the current code plus one run of the six prepared jobs, no retry."
+          ]
         },
         {
           "id": "M51zs-AC2",
@@ -30635,7 +30637,9 @@
         }
       ],
       "validation": [],
-      "follow_ups": [],
+      "follow_ups": [
+        "Archived M51zt detail to .harness/archive/M51zt.md at M51zs open (milestones.md 1695 -> 1653 lines; 54 section lines moved unchanged, 53-line archive file, heading/Status/Outcome/Owns kept with Detail pointer); file stays long because it is mostly settled-milestone stubs."
+      ],
       "complexity_signals": [],
       "ordering_decision": "Ordering: inserted after M51 and before M52 by the owner decision 2026-10-19 on the run-9 job 06 diagnosis (requirements Decisions, \"After run 9: fix job 06's proposal dead end, job 06 alone, then all six, before M52\"), \"Fix all three of ours (Recommended)\", \"Before the iPhone test (Recommended)\", \"Yes, re-run all six\", agreed as AC57-AC59 in requirements commit 1b6e42c: M51zq (AC57: the three proposal-loop fixes, automated with a scripted fake Ollama and a replay of run-9 job 06) -> M51zr (AC58: job 06 alone on the live Mac, watched, up to 3 tries under one owner OK) -> M51zs (AC59: six-job re-run once, with a fresh owner OK, AC52's bar unchanged) -> M52, which starts only after M51zs passes or the owner decides otherwise (AC59). Split on IMPLEMENTATION_PLUS_LIVE_PROOF (offline code kept apart from the live proofs) and MULTIPLE_OUTCOMES (three independently demonstrable outcomes: the fixes in tests, the single-job live pass, the six-job run). AC57-AC59 amend no FR (fixes within FR66/FR78), so no FR is owned; each milestone traces to its AC.",
       "planning_notes": [
