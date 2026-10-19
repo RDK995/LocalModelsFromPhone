@@ -1519,7 +1519,7 @@ C16 (live-run tooling, server/scripts)
 
 ## M51zr — Job 06 alone runs end to end on the Mac, watched live, and reaches ready for sign-off within three tries
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1532,6 +1532,8 @@ Owns: none owned. Traces to: AC58, AC60.
 C4, C5, C7, C9, C11, C16
 
 ### As-Built
+
+NOTHING TO RECORD: M51zr commits touch only .harness/ paths (0 files attributed); claimed C4, C5, C7, C9, C11, C16 not present in the change set; C16 not an id in architecture.md Components (C1-C15); no file written
 
 ### Acceptance Criteria
 
@@ -1594,6 +1596,8 @@ C4, C5, C7, C9, C11, C16
 - full server bun test - NOT RUN (owner instruction 2026-10-18; no code changed in M51zr). Reviewer: re-run the try-2 branch-check script read-only to confirm; do not restart the server or launch a job.
 
 ### Review
+
+- Cycle 1: PASS — tier Mid, reviewer sonnet (highest routed tier Mid: T3 sonnet; T4 haiku), diff 126d46a..c1d2108 restricted to M51zr's commits (M51zt's commits in range out of scope), whole milestone, every criterion graded; per-criterion AC1-AC4 all PASS; findings 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; reviewer re-ran `bash server/scripts/m51-branch-checks.sh .harness/evidence/M51zr/try2/results.json` read-only (exit 0, OK no frozen/protected change; .harness/evidence/M51zr-review.log). No restart, no job launch; full suite not run per owner instruction 2026-10-18. No report file (PASS).
 
 ### Review Cycles
 

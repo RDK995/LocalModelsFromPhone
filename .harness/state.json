@@ -30380,11 +30380,14 @@
       "architecture": "C4, C5, C7, C9, C11, C16",
       "requirements": [],
       "traces": "AC58, AC60",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "126d46a on m51zr-job06-live-proof",
-      "as_built": null,
+      "as_built": {
+        "artifact": null,
+        "result": "NOTHING TO RECORD: M51zr commits touch only .harness/ paths (0 files attributed); claimed C4, C5, C7, C9, C11, C16 not present in the change set; C16 not an id in architecture.md Components (C1-C15); no file written"
+      },
       "criteria": [
         {
           "id": "M51zr-AC1",
@@ -30564,7 +30567,34 @@
         "watcher": ".harness/evidence/M51zr/watch.py",
         "result": "ready_for_sign_off at 2026-10-19T14:16:56.075Z (27 events); longest gap between events 102 s; no early stop; AC4 met",
         "tries_used": 2
-      }
+      },
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "ORDINARY_IMPLEMENTATION",
+          "diff_range": "126d46a..c1d2108 (M51zr commits d386480, 049a7eb, e2be99d, 4ea8d89, a1b5374, 776ad29, e422599, c1d2108; M51zt commits in range out of scope)",
+          "scope": "whole milestone (cycle 1); every criterion graded",
+          "artifact": null,
+          "review_log": [
+            ".harness/evidence/M51zr-review.log"
+          ],
+          "per_criterion": {
+            "M51zr-AC1": "PASS",
+            "M51zr-AC2": "PASS",
+            "M51zr-AC3": "PASS",
+            "M51zr-AC4": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 0
+          },
+          "note": "Highest routed tier Mid (T3 sonnet; T4 haiku) -> reviewer sonnet. Reviewer re-ran the try-2 branch-check script read-only (exit 0, OK no frozen/protected change); no restart, no job launch; full suite not run per owner instruction 2026-10-18. No report file (PASS)."
+        }
+      ]
     },
     "M51zs": {
       "id": "M51zs",
