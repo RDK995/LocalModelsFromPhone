@@ -115,6 +115,38 @@ describe("M51zq retry request: the check's reason wins over conflicting review a
   });
 });
 
+describe("M51zq-AC2: the check's reason wins when every review objection conflicts", () => {
+  const proposalRequests = () => requests.filter((r) => r.format?.properties?.scenarios);
+  const lastUser = (r: any) => [...r.messages].reverse().find((m: any) => m.role === "user").content as string;
+  const conflictOnly = JSON.stringify({
+    verdict: "fail",
+    reasons: [{ scenario: "Greet", reason: "Use the Then step: the greeting is 'Hello, friend!' instead." }],
+  });
+  const first = proposal([{ new_step: "a name is set" }], [{ new_step: "I wave" }], [{ new_step: 'the farewell is "Bye, Ann!"' }]);
+  const clash = proposal([{ new_step: "a name is set" }], [{ new_step: "I wave" }], [{ new_step: 'the greeting is "Hello, friend!"' }]);
+  const good = proposal([{ new_step: "a name is set" }], [{ new_step: "I wave" }], [{ new_step: 'the farewell is "Bye, friend!"' }]);
+
+  it("M51zq-AC2: the only review objection conflicts and is dropped; no reviewer block is sent, and the check's reason comes after the precedence sentence", async () => {
+    replies.length = 0;
+    requests.length = 0;
+    replies.push(noQuestions, first, conflictOnly, clash, good, pass);
+    const created = (await (await post("/v1/jobs", { project: "demo", request: "greet people" })).json()) as any;
+    const shown = await waitFor(created.id, "waiting_for_you");
+    expect(shown.proposals).toHaveLength(1);
+    const reqs = proposalRequests();
+    expect(reqs).toHaveLength(3);
+    // the retry after the review still carries the conflicting advice
+    expect(lastUser(reqs[1])).toContain("the greeting is 'Hello, friend!'");
+    // the retry after the library-match rejection: no conflicting advice, no reviewer block, precedence sentence before the check's reason
+    const retry = lastUser(reqs[2]);
+    expect(retry).not.toContain("the greeting is 'Hello, friend!'");
+    expect(retry).not.toContain("A reviewer also objected to your earlier version:");
+    const precedence = retry.indexOf("This check takes precedence over any earlier reviewer advice:");
+    expect(precedence).toBeGreaterThan(-1);
+    expect(retry.indexOf("matches the library step")).toBeGreaterThan(precedence);
+  });
+});
+
 describe("M51zq retry request: a repeated rejected answer is called out", () => {
   const proposalRequests = () => requests.filter((r) => r.format?.properties?.scenarios);
   const lastUser = (r: any) => [...r.messages].reverse().find((m: any) => m.role === "user").content as string;
@@ -184,6 +216,10 @@ describe("M51zq replay: run-9 job 06 recorded model exchange", () => {
     expect(retry).not.toContain("the greeting is 'Hello, friend!'");
     // every review objection here repeats the clashing wording, so none is kept and the check's reason is the only advice
     expect(retry).not.toContain("A reviewer");
+    // the precedence sentence is sent even though no objection is kept, and it comes before the check's reason
+    const precedence = retry.indexOf("This check takes precedence over any earlier reviewer advice:");
+    expect(precedence).toBeGreaterThan(-1);
+    expect(retry.indexOf("matches the library step")).toBeGreaterThan(precedence);
     expect(retry).not.toContain("The steps are not in Given, When, Then order");
     expect(retry).toContain("matches the library step");
     // the When is new, so only rewording is offered

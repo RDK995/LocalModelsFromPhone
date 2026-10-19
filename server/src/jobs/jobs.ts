@@ -2289,7 +2289,9 @@ export class JobService {
             // M51zq: review advice that clashes with the check's reason is dropped, and the check's reason comes last and wins.
             const checkReason = detail ?? "The reply was not a valid scenario proposal.";
             const kept = reviewReasons.filter((r) => !(libraryMatch && reviewObjectionConflicts(r.reason, libraryMatch)));
-            const objection = kept.length === 0 ? "" : `A reviewer also objected to your earlier version:\n${kept.map((r) => `- ${r.scenario}: ${r.reason}`).join("\n")}\n\nThis check takes precedence over any earlier reviewer advice:\n`;
+            // M51zq: when a review objected but every objection was dropped, the precedence sentence is still sent, without the dropped objections.
+            const precedence = "This check takes precedence over any earlier reviewer advice:\n";
+            const objection = reviewReasons.length === 0 ? "" : kept.length === 0 ? precedence : `A reviewer also objected to your earlier version:\n${kept.map((r) => `- ${r.scenario}: ${r.reason}`).join("\n")}\n\n${precedence}`;
             // M51zq: the same reply as the one just rejected is called out, naming the step to change, so the next request is never identical.
             const previous: string | undefined = (rejectedAttempt as { reply: string; reason: string } | null)?.reply;
             const same: boolean = previous !== undefined && (previous === content || (parsed !== undefined && sameJson(previous, parsed)));

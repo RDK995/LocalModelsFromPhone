@@ -30020,7 +30020,8 @@
           "text": "Through the server API with a scripted fake Ollama: a proposal passes the check, the review fails it with a reason that suggests a library step's wording, and the rewritten proposal marks that wording new and is rejected by the library-match check; the next proposal request's last user message does not repeat the conflicting review objection, ends with the check's reason, and states that this reason takes precedence over earlier review advice. A review objection that does not conflict with the check's reason is still passed on. Tests fail on the code at 1b6e42c.",
           "status": "PENDING",
           "evidence": [
-            "M51zq-T2 (Mid, attempt 3, PASS): proposeScenarios keeps review reasons per scenario, drops ones conflicting with a library-match check reason (normalised quotes/case: rejected new step text or the library pattern fixed words), puts kept objections first and the check reason last after \"This check takes precedence over any earlier reviewer advice:\"; API test in server/src/http/jobsProposalRetryFixes.test.ts asserts conflicting objection absent, non-conflicting \"The Given never says who is greeted.\" kept, order precedence-last; red on HEAD 2303819 production files (verifier revert, exit 1), green focused 9-file command 116 pass 0 fail, typecheck exit 0 (.harness/evidence/M51zq-T2-verifier.log)."
+            "M51zq-T2 (Mid, attempt 3, PASS): proposeScenarios keeps review reasons per scenario, drops ones conflicting with a library-match check reason (normalised quotes/case: rejected new step text or the library pattern fixed words), puts kept objections first and the check reason last after \"This check takes precedence over any earlier reviewer advice:\"; API test in server/src/http/jobsProposalRetryFixes.test.ts asserts conflicting objection absent, non-conflicting \"The Given never says who is greeted.\" kept, order precedence-last; red on HEAD 2303819 production files (verifier revert, exit 1), green focused 9-file command 116 pass 0 fail, typecheck exit 0 (.harness/evidence/M51zq-T2-verifier.log).",
+            "M51zq-T5 (Cheap, attempt 1, PASS): when every review objection conflicts and is dropped, the retry still states \"This check takes precedence over any earlier reviewer advice:\" before the check reason (no reviewer block); new API test \"M51zq-AC2: the check's reason wins when every review objection conflicts\" and an added AC5 replay assertion both fail on HEAD d7679a5 jobs.ts (exit 1, 5 pass 2 fail) and pass after; focused 9-file command 120 pass 0 fail, typecheck exit 0 (.harness/evidence/M51zq-T5-verifier.log)."
           ]
         },
         {
@@ -30151,6 +30152,30 @@
               "result": "PASS",
               "verifier": "PASS",
               "evidence": ".harness/evidence/M51zq-T4-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED"
+        },
+        {
+          "id": "M51zq-T5",
+          "packet": ".harness/tasks/M51zq-T5.md",
+          "criteria": [
+            "M51zq-AC2"
+          ],
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "precedence sentence also when every review objection is dropped; one condition plus stated-assertion tests"
+          },
+          "attempts": [
+            {
+              "n": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M51zq-T5-verifier.log"
             }
           ],
           "status": "ACCEPTED"
