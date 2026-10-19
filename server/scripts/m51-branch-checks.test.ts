@@ -542,3 +542,93 @@ describe("m51-branch-checks.sh FR84 allowed replacement (M51zm)", () => {
     expect(out).not.toContain("OK no frozen/protected change");
   });
 });
+
+describe("m51-branch-checks.sh whitespace-only edits to existing tests (M51zt)", () => {
+  const JOB6 = 'from kit.greet import greet\n\n\ndef test_greet_says_hello() -> None:\n    assert greet("Ken") == "Hello, Ken!"\n';
+  const WS = "tests/test_greet.py";
+
+  function wsCase(base: string, edited: string, prot: string[] = []) {
+    const f = fixture({ [WS]: base });
+    f.setProtected(prot);
+    const sha = commitFiles(f.repo, "edit", { [WS]: edited });
+    return { out: f.run(), sha };
+  }
+  function expectWs(base: string, edited: string) {
+    const { out, sha } = wsCase(base, edited);
+    expect(lines(out, "TEST-WHITESPACE")).toEqual([
+      `TEST-WHITESPACE ${JOB} ${sha.slice(0, 7)} ${WS} (protected-test, status M, whitespace only)`,
+    ]);
+    expect(lines(out, "FROZEN-CHANGE")).toEqual([]);
+    expect(lines(out, "TEST-ADD")).toEqual([]);
+    expect(out).toContain(`OK no frozen/protected change ${JOB}`);
+  }
+  function expectFrozen(base: string, edited: string, prot: string[] = [], status = "M") {
+    const { out, sha } = wsCase(base, edited, prot);
+    expect(lines(out, "FROZEN-CHANGE")).toEqual([
+      `FROZEN-CHANGE ${JOB} ${sha.slice(0, 7)} ${WS} (protected-test, status ${status})`,
+    ]);
+    expect(lines(out, "TEST-WHITESPACE")).toEqual([]);
+    expect(lines(out, "TEST-ADD")).toEqual([]);
+    expect(out).not.toContain("OK no frozen/protected change");
+  }
+
+  test("M51zt-AC1: job 06 case, dropping the final newline is TEST-WHITESPACE", () => {
+    expectWs(JOB6, JOB6.slice(0, -1));
+  });
+  test("M51zt-AC1: adding a blank line is TEST-WHITESPACE", () => {
+    expectWs(JOB6, JOB6.replace("\n\n\ndef", "\n\n\n\ndef"));
+  });
+  test("M51zt-AC1: removing a blank line is TEST-WHITESPACE", () => {
+    expectWs(JOB6, JOB6.replace("\n\n\ndef", "\n\ndef"));
+  });
+  test("M51zt-AC1: adding trailing spaces and tabs is TEST-WHITESPACE", () => {
+    expectWs(JOB6, JOB6.replace("-> None:\n", "-> None: \t\n"));
+  });
+  test("M51zt-AC1: removing trailing spaces is TEST-WHITESPACE", () => {
+    expectWs(JOB6.replace("-> None:\n", "-> None:  \n"), JOB6);
+  });
+  test("M51zt-AC1: a CRLF rewrite is TEST-WHITESPACE", () => {
+    expectWs(JOB6, JOB6.replace(/\n/g, "\r\n"));
+  });
+
+  test("M51zt-AC2: changed indentation is FROZEN-CHANGE", () => {
+    expectFrozen(JOB6, JOB6.replace("    assert", "        assert"));
+    expectFrozen(JOB6, JOB6.replace("    assert", "\tassert"));
+  });
+  test("M51zt-AC2: a changed assertion is FROZEN-CHANGE", () => {
+    expectFrozen(JOB6, JOB6.replace("Hello, Ken!", "Hi, Ken!"));
+  });
+  test("M51zt-AC2: a changed comment is FROZEN-CHANGE", () => {
+    const base = "# first comment\n" + JOB6;
+    expectFrozen(base, base.replace("first", "second"));
+  });
+  test("M51zt-AC2: deleting a pre-existing test file is FROZEN-CHANGE status D", () => {
+    const f = fixture({ [WS]: JOB6 });
+    f.setProtected([]);
+    git(f.repo, "rm", "-q", WS);
+    git(f.repo, "commit", "-q", "-m", "rm");
+    const out = f.run();
+    expect(lines(out, "FROZEN-CHANGE").length).toBe(1);
+    expect(lines(out, "FROZEN-CHANGE")[0]).toContain("status D");
+    expect(lines(out, "TEST-WHITESPACE")).toEqual([]);
+    expect(out).not.toContain("OK no frozen/protected change");
+  });
+  test("M51zt-AC2: a whitespace-only edit to a job-protected path is FROZEN-CHANGE", () => {
+    expectFrozen(JOB6, JOB6.slice(0, -1), [WS]);
+  });
+
+  test("M51zt-AC3: a new test plus whitespace-only edits to an existing test is TEST-ADD", () => {
+    for (const edit of [(s: string) => s.slice(0, -1), (s: string) => s.replace("-> None:\n", "-> None:  \n")]) {
+      const f = fixture({ [WS]: JOB6 });
+      f.setProtected([]);
+      const sha = commitFiles(f.repo, "add", { [WS]: edit(JOB6) + "\n\ndef test_b() -> None:\n    assert 2 == 2\n" });
+      const out = f.run();
+      expect(lines(out, "TEST-ADD")).toEqual([
+        `TEST-ADD ${JOB} ${sha.slice(0, 7)} ${WS} (protected-test, status M, new tests only)`,
+      ]);
+      expect(lines(out, "FROZEN-CHANGE")).toEqual([]);
+      expect(lines(out, "TEST-WHITESPACE")).toEqual([]);
+      expect(out).toContain(`OK no frozen/protected change ${JOB}`);
+    }
+  });
+});

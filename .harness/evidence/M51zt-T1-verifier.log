@@ -1,0 +1,10 @@
+commit: 4ea8d89492c2dca16cb8e46e55463a4c811ee121
+command: cd server && bun test scripts/m51-branch-checks.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 43 pass
+ 0 fail
+ 174 expect() calls
+Ran 43 tests across 1 file. [23.41s]
+$ tsc --noEmit
+EXIT_STATUS=0

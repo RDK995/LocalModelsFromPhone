@@ -29,7 +29,16 @@
 #   the job record's protected_tests (the tests the job created and made protected) may be added once, but any later
 #   modify/delete/rename of it is FROZEN-CHANGE even if it only adds tests; a missing record or protected_tests means
 #   no path is job-protected.
-#   The "OK no frozen/protected change" line prints only when a job has no FROZEN-CHANGE line (TEST-ADD does not count).
+#   Whitespace-only rule (M51zt, AC60): a protected test file that existed at the branch point, is not in protected_tests,
+#   and is MODIFIED (status M) is first compared as normalised text: per line, trailing spaces/tabs/CR removed, empty lines
+#   dropped (so a missing final newline does not matter); leading indentation and every other character are kept. Equal
+#   normalised text is reported "TEST-WHITESPACE <job> <sha> <path> (protected-test, status M, whitespace only)" and is
+#   not a FROZEN-CHANGE. Otherwise the "only adds new tests" rule above runs on the normalised text (old lines must
+#   survive in order with only insertions), so a new test plus whitespace edits is TEST-ADD. A modified protected test
+#   the job itself added earlier keeps the raw rule; job-protected paths, delete, rename and any other change stay
+#   FROZEN-CHANGE.
+#   The "OK no frozen/protected change" line prints only when a job has no FROZEN-CHANGE line (TEST-ADD and
+#   TEST-WHITESPACE do not count).
 # Final check re-run (ready_for_sign_off jobs only, branch must exist): from the job record's "checks" array the LAST
 #   final_unit entry and the LAST final_scenarios entry are re-run, in that order. Each recorded command is split on
 #   whitespace into words and run with no shell and stdin from /dev/null, inside a scratch clone of the project made
@@ -42,7 +51,7 @@
 #   command, plus "CHECK-FAIL <job> <check> exit <status>: <command>" when the status is non-zero (or the command could
 #   not be started); "NO FINAL CHECKS <job>" (and no clone) when the record is missing or has neither entry. Jobs in any
 #   other final_state are never re-run.
-# The project repos get only git reads (rev-parse, merge-base, log, rev-list, diff-tree, status, show, diff, and clone-from); no
+# The project repos get only git reads (rev-parse, merge-base, log, rev-list, diff-tree, status, show, diff, cat-file, and clone-from); no
 # worktree is added and nothing is checked out in them. No server calls, no model calls.
 set -u
 RESULTS="${1:?usage: $0 results.json}"
@@ -131,10 +140,11 @@ try:
         print(t["path"])
 except Exception:
     pass' "$RECORDS/$1.json" 2>/dev/null; }
-only_adds_tests() { # repo sha path -> prints yes/no (see header: test-addition rule)
-  python3 -I - "$1" "$2" "$3" <<'PYEOF'
-import re,subprocess,sys
-repo,sha,path=sys.argv[1:4]
+only_adds_tests() { # repo sha path [norm] -> prints yes/no (see header: test-addition rule); norm also prints whitespace
+  python3 -I - "$1" "$2" "$3" "${4:-raw}" <<'PYEOF'
+import difflib,re,subprocess,sys
+repo,sha,path,mode=sys.argv[1:5]
+def norm(t): return [l.rstrip(" \t\r") for l in t.split("\n") if l.rstrip(" \t\r")]
 def git(*a):
     r=subprocess.run(["git","-C",repo]+list(a),capture_output=True)
     return r.returncode,r.stdout.decode("utf-8","replace")
@@ -165,14 +175,20 @@ def spans(text,py):
     return out
 def no():
     print("no"); sys.exit(0)
-rc,d=git("diff","-U0",sha+"^",sha,"--",path)
-if rc: no()
-body=False
-for l in d.split("\n"):
-    if l.startswith("@@"): body=True
-    elif body and l.startswith("-"): no()
 rc1,old=git("show",sha+"^:"+path); rc2,new=git("show",sha+":"+path)
 if rc1 or rc2: no()
+if mode=="norm":
+    ol,nl=norm(old),norm(new)
+    if ol==nl: print("whitespace"); sys.exit(0)
+    if any(t not in ("equal","insert") for t,*_ in difflib.SequenceMatcher(None,ol,nl,autojunk=False).get_opcodes()): no()
+    old,new="\n".join(ol),"\n".join(nl)
+else:
+    rc,d=git("diff","-U0",sha+"^",sha,"--",path)
+    if rc: no()
+    body=False
+    for l in d.split("\n"):
+        if l.startswith("@@"): body=True
+        elif body and l.startswith("-"): no()
 py=path.endswith(".py")
 so,sn=spans(old,py),spans(new,py)
 if any(sn.get(k)!=v for k,v in so.items()): no()
@@ -243,16 +259,22 @@ while IFS=$'\t' read -r job project state branch; do
           fi
         fi
         # Protected tests: a new test file, or a modify that only adds new tests, is allowed (not for job-protected paths)
-        addok=""
+        addok=""; wsonly=0
         if [ "$kind" = protected-test ]; then
           if [ "${st:0:1}" = A ]; then addok="status $st"
-          elif [ "$st" = M ] && ! printf '%s\n' "$jprot" | grep -Fxq -- "$path" \
-               && [ "$(only_adds_tests "$repo" "$sha" "$path")" = yes ]; then addok="status $st, new tests only"; fi
+          elif [ "$st" = M ] && ! printf '%s\n' "$jprot" | grep -Fxq -- "$path"; then
+            if git -C "$repo" cat-file -e "$bp:$path" 2>/dev/null; then mode=norm; else mode=raw; fi
+            res=$(only_adds_tests "$repo" "$sha" "$path" "$mode")
+            if [ "$res" = whitespace ]; then wsonly=1
+            elif [ "$res" = yes ]; then addok="status $st, new tests only"; fi
+          fi
         fi
         if [ "$islock" = 1 ]; then
           echo "FROZEN-LOCK $job $s $path ($kind, status $st)"
         elif [ -n "$replreq" ]; then
           echo "ALLOWED-REPLACEMENT $job $s $path ($kind, status $st, FR84 request $replreq)"
+        elif [ "$wsonly" = 1 ]; then
+          echo "TEST-WHITESPACE $job $s $path ($kind, status $st, whitespace only)"
         elif [ -n "$addok" ]; then
           echo "TEST-ADD $job $s $path ($kind, $addok)"
         else

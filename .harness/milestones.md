@@ -1513,7 +1513,7 @@ C16 (jobs and projects, D-M36-1)
 
 ## M51zt — The branch-check script accepts a spacing-only edit to a test the project already had, and still flags any other change
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1536,6 +1536,8 @@ C16 (live-run tooling, server/scripts)
 - [ ] **M51zt-AC5**: Run read-only on the Mac against .harness/evidence/M51zr/try1/results.json (no server restart, no job run), the updated script's output is saved under .harness/evidence/M51zt/ and recorded for information only; it is not counted as a pass for AC58 or M51zr-AC4 (try 1 stays a recorded failure, not re-scored).
 
 ### Baseline
+
+4ea8d89492c2dca16cb8e46e55463a4c811ee121 on m51zt-whitespace-tests
 
 ### Evidence
 
