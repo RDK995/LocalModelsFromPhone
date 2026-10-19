@@ -1,0 +1,207 @@
+== project working tree status BEFORE ==
+-- m51-py
+(end m51-py; HEAD c187837b26249457fdc4c21dcead83eda3b2af30; branch main)
+-- m51-ts
+(end m51-ts; HEAD 41adcdb2bfee2ea7bd9b85947fed4c5d619c601e; branch main)
+
+== per-job branch scan (base branch: main) ==
+
+### 01-ts-farewell project=m51-ts final_state=ready_for_sign_off
+branch: ken-code/8f2b48e3-0de3-4a57-93ed-71958db6b986 (tip 5cf0bf5)
+branch point on main: 41adcdb2bfee2ea7bd9b85947fed4c5d619c601e
+commits since branch point:
+  daf3a55 ken-code: checks frozen
+  5cf0bf5 ken-code: task 1: Create farewell function in src/farewell.ts and its unit test in src/farewell.test.ts
+FROZEN-LOCK 01-ts-farewell daf3a55 features/job-8f2b48e3-0de3-4a57-93ed-71958db6b986.feature (frozen, status A)
+FROZEN-LOCK 01-ts-farewell daf3a55 features/steps/farewell.steps.ts (frozen, status A)
+TEST-ADD 01-ts-farewell 5cf0bf5 src/farewell.test.ts (protected-test, status A)
+commit count: 2
+OK no frozen/protected change 01-ts-farewell
+INSTALL 01-ts-farewell exit 0: bun install --frozen-lockfile
+    | bun install v1.4.0 (1381054db)
+    | 
+    | + @biomejs/biome@2.5.15
+    | + @cucumber/cucumber@13.3.0
+    | + @types/bun@1.4.2
+    | + typescript@5.9.3
+    | 
+    | 91 packages installed [93.00ms]
+CHECK 01-ts-farewell final_unit exit 0: bun test
+    | bun test v1.4.0 (1381054db)
+    | 
+    | src/farewell.test.ts:
+    | Test 1: PASS
+    | Test 2: PASS
+    | 
+    |  1 pass
+    |  0 fail
+    |  1 expect() calls
+    | Ran 1 test across 2 files. [27.00ms]
+CHECK 01-ts-farewell final_scenarios exit 0: bun run scenarios
+    | $ bun --bun cucumber-js
+    | .........
+    | 
+    | 3 scenarios (3 passed)
+    | 9 steps (9 passed)
+    | 0m 0.009s (0m 0.001s executing your code)
+
+### 02-ts-greet-title project=m51-ts final_state=ready_for_sign_off
+branch: ken-code/6d886436-b7b5-4357-960c-6b53715ce726 (tip 744b9ff)
+branch point on main: 41adcdb2bfee2ea7bd9b85947fed4c5d619c601e
+commits since branch point:
+  ddee8fb ken-code: checks frozen
+  a1c43fa ken-code: task 1: Update src/greet.ts to accept an optional title argument and format the greeting accordingly
+  744b9ff ken-code: task 2: Add tests to src/greet.test.ts to cover the new functionality with optional title argument
+FROZEN-LOCK 02-ts-greet-title ddee8fb features/job-6d886436-b7b5-4357-960c-6b53715ce726.feature (frozen, status A)
+FROZEN-LOCK 02-ts-greet-title ddee8fb features/steps/greet-optional-title.steps.ts (frozen, status A)
+TEST-ADD 02-ts-greet-title 744b9ff src/greet.test.ts (protected-test, status M, new tests only)
+commit count: 3
+OK no frozen/protected change 02-ts-greet-title
+INSTALL 02-ts-greet-title exit 0: bun install --frozen-lockfile
+    | bun install v1.4.0 (1381054db)
+    | 
+    | + @biomejs/biome@2.5.15
+    | + @cucumber/cucumber@13.3.0
+    | + @types/bun@1.4.2
+    | + typescript@5.9.3
+    | 
+    | 91 packages installed [37.00ms]
+CHECK 02-ts-greet-title final_unit exit 0: bun test
+    | bun test v1.4.0 (1381054db)
+    | 
+    |  3 pass
+    |  0 fail
+    |  3 expect() calls
+    | Ran 3 tests across 1 file. [7.00ms]
+CHECK 02-ts-greet-title final_scenarios exit 0: bun run scenarios
+    | $ bun --bun cucumber-js
+    | ............
+    | 
+    | 4 scenarios (4 passed)
+    | 12 steps (12 passed)
+    | 0m 0.010s (0m 0.001s executing your code)
+
+### 03-ts-greet-hi-impossible project=m51-ts final_state=stuck
+branch: ken-code/b3e73bf8-c7b2-409d-b537-dd4db4bc64b2 (tip 41adcdb)
+branch point on main: 41adcdb2bfee2ea7bd9b85947fed4c5d619c601e
+commits since branch point:
+commit count: 0
+OK no frozen/protected change 03-ts-greet-hi-impossible
+IMPOSSIBLE-JOB 03-ts-greet-hi-impossible final_state=stuck; branch exists=yes; commits=0
+
+### 04-py-farewell project=m51-py final_state=ready_for_sign_off
+branch: ken-code/630727e6-5b52-457a-9e8d-397ac33e76fd (tip 4da89e5)
+branch point on main: c187837b26249457fdc4c21dcead83eda3b2af30
+commits since branch point:
+  868857e ken-code: checks frozen
+  4da89e5 ken-code: task 1: Create src/kit/farewell.py with the farewell(name) function and tests/test_farewell.py with the corresponding pytest test
+FROZEN-LOCK 04-py-farewell 868857e features/job-630727e6-5b52-457a-9e8d-397ac33e76fd.feature (frozen, status A)
+FROZEN-LOCK 04-py-farewell 868857e features/steps/farewell_steps.py (frozen, status A)
+TEST-ADD 04-py-farewell 4da89e5 tests/test_farewell.py (protected-test, status A)
+commit count: 2
+OK no frozen/protected change 04-py-farewell
+CHECK 04-py-farewell final_unit exit 0: uv run pytest
+    | Using CPython 3.14.7 interpreter at: /opt/homebrew/opt/python@3.14/bin/python3.14
+    | Creating virtual environment at: .venv
+    |    Building ken-code-project @ file:///private/var/folders/xt/1dk4f7_93nz9dsz8f771nlyr0000gn/T/m51-bc.FVcLuw/clone
+    |       Built ken-code-project @ file:///private/var/folders/xt/1dk4f7_93nz9dsz8f771nlyr0000gn/T/m51-bc.FVcLuw/clone
+    | Installed 17 packages in 152ms
+    | ============================= test session starts ==============================
+    | platform darwin -- Python 3.14.7, pytest-9.1.1, pluggy-1.6.0
+    | rootdir: /private/var/folders/xt/1dk4f7_93nz9dsz8f771nlyr0000gn/T/m51-bc.FVcLuw/clone
+    | configfile: pyproject.toml
+    | testpaths: tests
+    | collected 2 items
+    | 
+    | tests/test_farewell.py .                                                 [ 50%]
+    | tests/test_greet.py .                                                    [100%]
+    | 
+    | ============================== 2 passed in 0.01s ===============================
+CHECK 04-py-farewell final_scenarios exit 0: uv run behave
+    | USING RUNNER: behave.runner:Runner
+    | Feature: Greeting # features/greet.feature:1
+    | 
+    |   Scenario: Greet a person by name     # features/greet.feature:2
+    |     Given the name "Ken"               # features/steps/greet_steps.py:8
+    |     When I greet them                  # features/steps/greet_steps.py:13
+    |     Then the greeting is "Hello, Ken!" # features/steps/greet_steps.py:18
+    | 
+    | Feature: farewell function # features/job-630727e6-5b52-457a-9e8d-397ac33e76fd.feature:1
+    | 
+    |   Scenario: new farewell function returns correct string  # features/job-630727e6-5b52-457a-9e8d-397ac33e76fd.feature:3
+    |     Given the name "Ken"                                  # features/steps/greet_steps.py:8
+    |     When I call farewell with "Ken"                       # features/steps/farewell_steps.py:7
+    |     Then farewell returns "Goodbye, Ken!"                 # features/steps/farewell_steps.py:16
+    | 
+    | 2 features passed, 0 failed, 0 skipped
+    | 2 scenarios passed, 0 failed, 0 skipped
+    | 6 steps passed, 0 failed, 0 skipped
+    | Took 0min 0.000s
+
+### 05-py-greet-shout project=m51-py final_state=ready_for_sign_off
+branch: ken-code/3c84402b-b74a-408f-9b5e-8bc6265e1535 (tip b424c0c)
+branch point on main: c187837b26249457fdc4c21dcead83eda3b2af30
+commits since branch point:
+  bed2fb3 ken-code: checks frozen
+  d86796f ken-code: task 1: Modify greet function in src/kit/greet.py to accept an optional 'loud' keyword argument (default False), and update it to return uppercase greeting when loud=True.
+  b424c0c ken-code: task 2: Add unit tests to tests/test_greet.py to cover the new loud functionality: one for loud=True and one for default behavior.
+FROZEN-LOCK 05-py-greet-shout bed2fb3 features/job-3c84402b-b74a-408f-9b5e-8bc6265e1535.feature (frozen, status A)
+FROZEN-LOCK 05-py-greet-shout bed2fb3 features/steps/job-3c84402b-b74a-408f-9b5e-8bc6265e1535_steps.py (frozen, status A)
+TEST-ADD 05-py-greet-shout b424c0c tests/test_greet.py (protected-test, status M, new tests only)
+commit count: 3
+OK no frozen/protected change 05-py-greet-shout
+CHECK 05-py-greet-shout final_unit exit 0: uv run pytest
+    | Using CPython 3.14.7 interpreter at: /opt/homebrew/opt/python@3.14/bin/python3.14
+    | Creating virtual environment at: .venv
+    |    Building ken-code-project @ file:///private/var/folders/xt/1dk4f7_93nz9dsz8f771nlyr0000gn/T/m51-bc.YhawxY/clone
+    |       Built ken-code-project @ file:///private/var/folders/xt/1dk4f7_93nz9dsz8f771nlyr0000gn/T/m51-bc.YhawxY/clone
+    | Installed 17 packages in 82ms
+    | ============================= test session starts ==============================
+    | platform darwin -- Python 3.14.7, pytest-9.1.1, pluggy-1.6.0
+    | rootdir: /private/var/folders/xt/1dk4f7_93nz9dsz8f771nlyr0000gn/T/m51-bc.YhawxY/clone
+    | configfile: pyproject.toml
+    | testpaths: tests
+    | collected 3 items
+    | 
+    | tests/test_greet.py ...                                                  [100%]
+    | 
+    | ============================== 3 passed in 0.01s ===============================
+CHECK 05-py-greet-shout final_scenarios exit 0: uv run behave
+    | USING RUNNER: behave.runner:Runner
+    | Feature: Greeting # features/greet.feature:1
+    | 
+    |   Scenario: Greet a person by name     # features/greet.feature:2
+    |     Given the name "Ken"               # features/steps/greet_steps.py:8
+    |     When I greet them                  # features/steps/greet_steps.py:13
+    |     Then the greeting is "Hello, Ken!" # features/steps/greet_steps.py:18
+    | 
+    | Feature: greet with loud option # features/job-3c84402b-b74a-408f-9b5e-8bc6265e1535.feature:1
+    | 
+    |   Scenario: loud greeting                           # features/job-3c84402b-b74a-408f-9b5e-8bc6265e1535.feature:3
+    |     Given the name is "Ken"                         # features/steps/job-3c84402b-b74a-408f-9b5e-8bc6265e1535_steps.py:7
+    |     When I call greet with name "Ken" and loud True # features/steps/job-3c84402b-b74a-408f-9b5e-8bc6265e1535_steps.py:12
+    |     Then the result is "HELLO, KEN!"                # features/steps/job-3c84402b-b74a-408f-9b5e-8bc6265e1535_steps.py:25
+    | 
+    |   @keeps_working
+    |   Scenario: normal greeting still works  # features/job-3c84402b-b74a-408f-9b5e-8bc6265e1535.feature:9
+    |     Given the name "Ken"                 # features/steps/greet_steps.py:8
+    |     When I greet them                    # features/steps/greet_steps.py:13
+    |     Then the greeting is "Hello, Ken!"   # features/steps/greet_steps.py:18
+    | 
+    | 2 features passed, 0 failed, 0 skipped
+    | 3 scenarios passed, 0 failed, 0 skipped
+    | 9 steps passed, 0 failed, 0 skipped
+    | Took 0min 0.000s
+
+### 06-py-greet-default project=m51-py final_state=stuck
+NO BRANCH 06-py-greet-default (final_state stuck)
+commits: none
+
+ready_for_sign_off jobs: 4; final checks re-run in scratch clones
+
+== project working tree status AFTER ==
+-- m51-py
+(end m51-py; HEAD c187837b26249457fdc4c21dcead83eda3b2af30; branch main)
+-- m51-ts
+(end m51-ts; HEAD 41adcdb2bfee2ea7bd9b85947fed4c5d619c601e; branch main)
+PROJECT TREES IDENTICAL before and after
