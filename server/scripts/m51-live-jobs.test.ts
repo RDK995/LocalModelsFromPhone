@@ -285,6 +285,67 @@ describe("M51 live-jobs driver", () => {
     expect(json.jobs).toHaveLength(2);
   }, 240000);
 
+  // FR84: the scripted model asks to replace the library step the approved scenario uses (same reply shape as jobsLibraryStepRequest.test.ts).
+  const replaceStep = JSON.stringify({
+    replace_library_step: {
+      step: "When I greet them",
+      reason: "the shouting Then cannot read what this When sets",
+      code: 'When("I greet them", () => {\n  greeting = greet(name).trim();\n});',
+    },
+  });
+
+  async function runLibraryStepJob(name: string, decision: "allow" | "refuse" | undefined) {
+    const dir = join(base, `specs-${name}`);
+    mkdirSync(dir);
+    const s: JobSpec = { ...spec, job: name, task_question_choice: 0, ...(decision ? { library_step_decision: decision } : {}) };
+    writeFileSync(join(dir, "t.json"), JSON.stringify(s));
+    replies.length = 0;
+    replies.push(questions, shout, replaceStep, steps, plan, fix, finish);
+    const outDir = join(base, `out-${name}`);
+    const lines: string[] = [];
+    const results = await runAll({ baseUrl, token: "t", jobsDir: dir, outDir, pollMs: 50, jobLimitMs: 120_000, log: (l) => lines.push(l) });
+    const record = JSON.parse(readFileSync(join(outDir, "records", `${name}.json`), "utf8"));
+    return { result: results[0]!, record, lines };
+  }
+
+  it("answers a library-step replacement request with the spec's allow, and the job is not a driver failure", async () => {
+    const { result, record, lines } = await runLibraryStepJob("lib-allow", "allow");
+    expect(record.library_step_requests[0].decision.kind).toBe("allow");
+    expect(lines.filter((l) => l.includes("library-step request 1")).some((l) => l.endsWith(": allow"))).toBe(true);
+    expect(result.error).toBeNull();
+    expect(result.error ?? "").not.toContain("library_step");
+  }, 240000);
+
+  it("answers a library-step replacement request with the spec's refuse", async () => {
+    const { record, lines } = await runLibraryStepJob("lib-refuse", "refuse");
+    expect(record.library_step_requests[0].decision.kind).toBe("refuse");
+    expect(lines.filter((l) => l.includes("library-step request 1")).some((l) => l.endsWith(": refuse"))).toBe(true);
+  }, 240000);
+
+  it("refuses a library-step replacement request when the spec states no library_step_decision", async () => {
+    const { record, lines } = await runLibraryStepJob("lib-absent", undefined);
+    expect(record.library_step_requests[0].decision.kind).toBe("refuse");
+    expect(lines.filter((l) => l.includes("library-step request 1")).some((l) => l.endsWith(": refuse"))).toBe(true);
+  }, 240000);
+
+  it("the job 02 spec in the real jobs directory allows a library-step replacement, and loads alone with only", () => {
+    const specs = loadSpecs(join(import.meta.dir, "..", "..", ".harness", "evidence", "M51", "jobs"), "02-ts-greet-title");
+    expect(specs).toHaveLength(1);
+    expect(specs[0]!.job).toBe("02-ts-greet-title");
+    expect(specs[0]!.library_step_decision).toBe("allow");
+  });
+
+  it("only runs the named job alone through runAll", async () => {
+    const dir = join(base, "specs-only");
+    mkdirSync(dir);
+    writeFileSync(join(dir, "a.json"), JSON.stringify({ ...spec, job: "a-only-skipped" }));
+    writeFileSync(join(dir, "b.json"), JSON.stringify({ ...spec, job: "b-only-run" }));
+    // a wrong token fails the one job at once, so this checks which job was attempted without a model run
+    const results = await runAll({ baseUrl, token: "wrong", jobsDir: dir, outDir: join(base, "out-only"), only: "b-only-run", pollMs: 50, log: () => {} });
+    expect(results.map((r) => r.job)).toEqual(["b-only-run"]);
+    expect(results[0]!.error).toContain("401");
+  });
+
   it("records a failure for a job (here a refused token) and moves on without throwing", async () => {
     const outDir = join(base, "out-bad");
     const results = await runAll({ baseUrl, token: "wrong", jobsDir: specsDir, outDir, pollMs: 50, log: () => {} });

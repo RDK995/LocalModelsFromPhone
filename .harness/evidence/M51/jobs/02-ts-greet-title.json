@@ -10,6 +10,7 @@
     "lint, typecheck, unit and scenarios all exit 0; at most 2 files touched."
   ],
   "package_decision": "refuse",
+  "library_step_decision": "allow",
   "task_question_choice": 0,
   "expected": "ready_for_sign_off"
 }

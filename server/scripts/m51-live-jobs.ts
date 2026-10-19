@@ -1,14 +1,15 @@
 /**
  * M51 live-jobs driver. Runs the prepared small-change job specs end to end through the server API, one at a time:
  * make sure the two fixture projects exist (created from the starter kits), ask for the job, answer its clarifying
- * questions from the spec, approve the proposed scenarios, answer package requests as the spec says, then wait until
+ * questions from the spec, approve the proposed scenarios, answer package requests and library-step replacement requests as the spec says, then wait until
  * the job reaches ready for sign-off, stuck (or another end/waiting state) or the per-job wall-clock limit.
  *
  * It never signs off, sends back, throws away or deletes anything: the only routes it uses are
  * GET /v1/projects, POST /v1/projects, POST /v1/jobs, GET /v1/jobs/{id}, POST /v1/jobs/{id}/answers,
  * POST /v1/jobs/{id}/approve (or POST /v1/jobs/{id}/reject with a note when the proposal's quoted values are
- * placeholders), POST /v1/jobs/{id}/package/{allow|refuse} and POST /v1/jobs/{id}/task-question
- * (the last answers every task question with the spec's `task_question_choice`). A job waiting for something the script has no answer
+ * placeholders), POST /v1/jobs/{id}/package/{allow|refuse}, POST /v1/jobs/{id}/library-step/{allow|refuse} and POST /v1/jobs/{id}/task-question
+ * (the last answers every task question with the spec's `task_question_choice`; the library-step pair answers every library-step
+ * replacement request with the spec's `library_step_decision`). A job waiting for something the script has no answer
  * for (a task question the spec states no usable choice for, or any other waiting state) is recorded at once as a driver failure;
  * it holds the server's one-job queue, so the remaining specs are recorded as not run.
  *
@@ -43,6 +44,8 @@ export interface JobSpec {
   fallback_answer?: string;
   expected_checks: string[];
   package_decision?: "allow" | "refuse";
+  /** FR84: the scripted owner answer to every library-step replacement request; absent means refuse, as package_decision. */
+  library_step_decision?: "allow" | "refuse";
   /** Answers every "task keeps failing" question with this option index (0 is the first offered option); every prepared spec states one. */
   task_question_choice?: number;
   why_impossible?: string;
@@ -207,6 +210,7 @@ async function runJob(api: Api, spec: JobSpec, opts: Required<Pick<RunOptions, "
   let lastNote = "";
   let approveTries = 0;
   const answeredPackages = new Set<number>();
+  const answeredLibrarySteps = new Set<number>();
   const answeredTaskQuestions = new Set<string>();
   let job: any = created.body;
   let timedOut = false;
@@ -248,6 +252,15 @@ async function runJob(api: Api, spec: JobSpec, opts: Required<Pick<RunOptions, "
           answeredPackages.add(pending.n);
           log(`${spec.job}: package request ${pending.package}@${pending.version}: ${decision}`);
         }
+      } else if (job.waiting_for === "library_step") {
+        const pending = (job.library_step_requests ?? []).at(-1);
+        if (pending && pending.decision === null && !answeredLibrarySteps.has(pending.n)) {
+          const decision = spec.library_step_decision === "allow" ? "allow" : "refuse";
+          const r = await api.call("POST", `/v1/jobs/${id}/library-step/${decision}`);
+          if (r.status !== 200) throw new Error(describeFailure("answering the library-step request", r));
+          answeredLibrarySteps.add(pending.n);
+          log(`${spec.job}: library-step request ${pending.n} (${pending.step} in ${pending.where}): ${decision}`);
+        }
       } else if (job.waiting_for === "task_question") {
         const pending = job.task_question;
         const choice = spec.task_question_choice;
@@ -263,7 +276,7 @@ async function runJob(api: Api, spec: JobSpec, opts: Required<Pick<RunOptions, "
           answeredTaskQuestions.add(pending.at);
           log(`${spec.job}: task question answered with option ${choice}: ${pending.options[choice]}`);
         }
-      } else if (job.waiting_for !== "answers" && job.waiting_for !== "approval" && job.waiting_for !== "package") {
+      } else if (job.waiting_for !== "answers" && job.waiting_for !== "approval" && job.waiting_for !== "package" && job.waiting_for !== "library_step") {
         driverFailure = `driver failure: job waiting for ${job.waiting_for ?? "something unnamed"} with no scripted answer`;
         break;
       }
