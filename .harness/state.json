@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M51zl",
+  "current_milestone": "M51zm",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -27519,10 +27519,10 @@
       "architecture": "C16 (jobs and projects, D-M36-1); evidence tooling under server/scripts (no architecture component)",
       "requirements": [],
       "traces": "AC56, AC54, FR84",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "f91bc247641c723bda4e7205c763093565eb8b13 on m51zm-live-run-tooling",
       "as_built": null,
       "criteria": [
         {
