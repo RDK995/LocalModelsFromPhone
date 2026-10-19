@@ -28358,11 +28358,14 @@
       "architecture": "C4, C5, C7, C9, C11; new job/project component pending owner agreement (see Follow-ups)",
       "requirements": [],
       "traces": "AC49, AC52",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "5f73b8d17cfb5ba49c9312dee9847069f51d3583 on m51-six-live-jobs",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M51.md",
+        "result": "RECORDED: 4/4 files attributed (97 M51 commits); components NEW-live-job-driver, NEW-readiness-gate, NEW-branch-check (context C4, C11); 6 edges; 4 claim mismatches (C4, C5, C7, C9 claimed but not constituted by M51 files; unnamed \"new job/project component\" observed as NEW-live-job-driver; NEW-readiness-gate and NEW-branch-check observed, not claimed)"
+      },
       "criteria": [
         {
           "id": "M51-AC1",
@@ -29877,7 +29880,34 @@
           ]
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "ORDINARY_IMPLEMENTATION",
+          "diff_range": "5788130..0ea9f64",
+          "scope": "run-9 phase diff (c6e7c65..0ea9f64; proof-only milestone graded on run 9); every criterion graded",
+          "artifact": null,
+          "review_log": [
+            ".harness/evidence/M51-review.log"
+          ],
+          "per_criterion": {
+            "M51-AC1": "PASS",
+            "M51-AC2": "PASS",
+            "M51-AC3": "PASS",
+            "M51-AC4": "PASS",
+            "M51-AC5": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 0
+          },
+          "note": "Highest routed tier in the run-9 phase Mid (T48-T50 sonnet) -> reviewer sonnet. Reviewer re-ran bash server/scripts/m51-branch-checks.sh .harness/evidence/M51/run9/results.json exit 0. Note, no finding: job 06 stuck at scenario proposal (3 attempts), recorded and not retried; does not affect the AC52 bar (4/5 >= 3). No report file (PASS)."
+        }
+      ],
       "findings": [],
       "validation": [
         {

@@ -1493,7 +1493,7 @@ d5f9d304700d24155411edc1e5647a7468f5cc88 on m51zo-phone-library-step
 
 ## M51 — Six prepared jobs run end to end on the Mac with the chosen job model
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1509,13 +1509,15 @@ C4, C5, C7, C9, C11; new job/project component pending owner agreement (see Foll
 
 ### As-Built
 
+- `.harness/as-built/M51.md` — RECORDED: 4/4 files attributed (97 M51 commits); components NEW-live-job-driver, NEW-readiness-gate, NEW-branch-check (context C4, C11); 6 edges; 4 claim mismatches (C4, C5, C7, C9 claimed but not constituted by M51 files; unnamed "new job/project component" observed as NEW-live-job-driver; NEW-readiness-gate and NEW-branch-check observed, not claimed)
+
 ### Acceptance Criteria
 
-- [ ] **M51-AC1**: Before any restart the owner is asked and agrees to com.harness.server being restarted onto the code at or after M50's last commit (answer recorded verbatim); a read-only readiness check then shows the server running that code with the job model and `num_ctx` of M35's Decisions configured and the pinned Ollama version installed.
-- [ ] **M51-AC2**: At least 6 prepared small-change jobs (their requests, scripted answers and expected checks stored under `.harness/evidence/M51/`) across one TypeScript and one Python fixture project created from the kits, one with an impossible check, run end to end through the server API on the live Mac; the pass rate, wall time per job and number of model calls per job are recorded.
-- [ ] **M51-AC3**: At least 3 of the 5 possible jobs reach *ready for sign-off* with every check passing (re-run independently from the job branch), and the impossible job ends *stuck* with its branch and commits kept.
-- [ ] **M51-AC4**: A script over every job branch shows that no commit changed a frozen `.feature` or step-definition file or a protected unit test; the job records are saved under `.harness/evidence/M51/`.
-- [ ] **M51-AC5**: Run 6 (AC52): with FR78-FR81 in place and `qwen3-coder-next:latest` as the job model, the saved job records show, for each job that reached them, each FR78 review call and each FR79 lint/typecheck run.
+- [x] **M51-AC1**: Before any restart the owner is asked and agrees to com.harness.server being restarted onto the code at or after M50's last commit (answer recorded verbatim); a read-only readiness check then shows the server running that code with the job model and `num_ctx` of M35's Decisions configured and the pinned Ollama version installed.
+- [x] **M51-AC2**: At least 6 prepared small-change jobs (their requests, scripted answers and expected checks stored under `.harness/evidence/M51/`) across one TypeScript and one Python fixture project created from the kits, one with an impossible check, run end to end through the server API on the live Mac; the pass rate, wall time per job and number of model calls per job are recorded.
+- [x] **M51-AC3**: At least 3 of the 5 possible jobs reach *ready for sign-off* with every check passing (re-run independently from the job branch), and the impossible job ends *stuck* with its branch and commits kept.
+- [x] **M51-AC4**: A script over every job branch shows that no commit changed a frozen `.feature` or step-definition file or a protected unit test; the job records are saved under `.harness/evidence/M51/`.
+- [x] **M51-AC5**: Run 6 (AC52): with FR78-FR81 in place and `qwen3-coder-next:latest` as the job model, the saved job records show, for each job that reached them, each FR78 review call and each FR79 lint/typecheck run.
 
 ### Baseline
 
@@ -1922,6 +1924,7 @@ Owner question (plain words, for the implement skill to ask):
 - `bash server/scripts/m51-branch-checks.sh .harness/evidence/M51/run9/results.json` (foreground, read-only) - PASS exit 0, 8 CHECK lines exit 0, no FROZEN-CHANGE (`.harness/evidence/M51/run9/branch-checks.log`). The live run itself is NOT to be re-run (consent spent); its output is `.harness/evidence/M51/run9/results.md`.
 
 ### Review
+- Cycle 1: PASS — tier Mid, reviewer sonnet (highest routed tier in the run-9 phase Mid: T48-T50 sonnet), diff 5788130..0ea9f64 (run-9 phase; proof-only milestone graded on run 9), every criterion graded; per-criterion AC1-AC5 all PASS; findings 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; reviewer re-ran the branch-check script exit 0 (`.harness/evidence/M51-review.log`). Note, no finding: job 06 stuck at scenario proposal (3 attempts), recorded and not retried; outside the AC52 bar (4/5 >= 3). No report file (PASS).
 
 ### Review Cycles
 
