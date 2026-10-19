@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M51zq",
+  "current_milestone": "M51zr",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -30231,17 +30231,19 @@
       "architecture": "C4, C5, C7, C9, C11, C16",
       "requirements": [],
       "traces": "AC58",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "126d46a on m51zr-job06-live-proof",
       "as_built": null,
       "criteria": [
         {
           "id": "M51zr-AC1",
           "text": "Before any restart the owner is asked and agrees to up to 3 tries, each one com.harness.server restart onto the current code plus one run of job 06 (answer recorded verbatim; earlier agreements do not carry over); a read-only readiness check then shows the server running that code with the FR81 job model, the FR82 review model and the pinned Ollama version.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "Owner agreement 2026-10-19 (fresh, asked by the implement session before any restart; earlier agreements not relied on). Question: \"Last time, test job 06 got stuck: when the model's first attempt was turned down, the instructions it got next contradicted each other. That's now fixed and passes the offline tests. Next is running job 06 for real on the Mac. Each try restarts the server on the new code, runs that one job (usually 20–40 minutes), and I watch it live and stop it if it hangs for 15 minutes. If a try fails, I can fix it within what we already agreed and try again, up to 3 tries in total. Anything that would change the rules comes back to you. OK to start?\" Options offered: \"Yes, up to 3 tries (Recommended)\" / \"Just 1 try\" / \"Not now\". Answer (verbatim): \"Yes, up to 3 tries (Recommended)\". Covers up to 3 tries, each one com.harness.server restart onto the current code plus one run of job 06 (06-py-greet-default), under AC56 terms with the M51zm/M51zn tooling. Tries used so far: 0 of 3."
+          ]
         },
         {
           "id": "M51zr-AC2",
@@ -30263,12 +30265,15 @@
         }
       ],
       "validation": [],
-      "follow_ups": [],
+      "follow_ups": [
+        "Archived M51 detail to .harness/archive/M51.md at M51zr open (milestones.md 2099 -> 1632 lines; 481 lines moved unchanged, heading/Status/Outcome/Owns kept with Detail pointer)."
+      ],
       "complexity_signals": [],
       "ordering_decision": "Ordering: inserted after M51 and before M52 by the owner decision 2026-10-19 on the run-9 job 06 diagnosis (requirements Decisions, \"After run 9: fix job 06's proposal dead end, job 06 alone, then all six, before M52\"), \"Fix all three of ours (Recommended)\", \"Before the iPhone test (Recommended)\", \"Yes, re-run all six\", agreed as AC57-AC59 in requirements commit 1b6e42c: M51zq (AC57: the three proposal-loop fixes, automated with a scripted fake Ollama and a replay of run-9 job 06) -> M51zr (AC58: job 06 alone on the live Mac, watched, up to 3 tries under one owner OK) -> M51zs (AC59: six-job re-run once, with a fresh owner OK, AC52's bar unchanged) -> M52, which starts only after M51zs passes or the owner decides otherwise (AC59). Split on IMPLEMENTATION_PLUS_LIVE_PROOF (offline code kept apart from the live proofs) and MULTIPLE_OUTCOMES (three independently demonstrable outcomes: the fixes in tests, the single-job live pass, the six-job run). AC57-AC59 amend no FR (fixes within FR66/FR78), so no FR is owned; each milestone traces to its AC.",
       "planning_notes": [
         "Planning note: Planned 2026-10-19 (owner decision 2026-10-19 on the run-9 job 06 diagnosis (requirements Decisions, \"After run 9: fix job 06's proposal dead end, job 06 alone, then all six, before M52\"), \"Fix all three of ours (Recommended)\", \"Before the iPhone test (Recommended)\", \"Yes, re-run all six\", agreed as AC57-AC59 in requirements commit 1b6e42c). Size/shape: 4 criteria (run it); shape OK (server API on the live Mac). The live tries need a fresh owner OK first (AC1), as M51zn did; part 2 of a three-way plan split on IMPLEMENTATION_PLUS_LIVE_PROOF and MULTIPLE_OUTCOMES."
-      ]
+      ],
+      "tasks": []
     },
     "M51zs": {
       "id": "M51zs",
