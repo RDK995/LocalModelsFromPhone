@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M51zs",
+  "current_milestone": "M52",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -30696,17 +30696,19 @@
       "architecture": "C1, C2, C3, C4, C5, C7, C8, C10, C11; new job/project component pending owner agreement (see Follow-ups)",
       "requirements": [],
       "traces": "AC50",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "6897e53 on m52-iphone-proof",
       "as_built": null,
       "criteria": [
         {
           "id": "M52-AC1",
           "text": "If the server is not already running code at or after M51's last commit, the owner is asked and agrees before it is restarted (answer recorded verbatim); a read-only readiness check shows the server and the bundle host serving that code.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "M52-AC1: no restart needed and none done - com.harness.server pid 31323 (launchd runs 9) started Mon 19 Oct 15:30:40 2026 +01:00, after the last non-.harness commit 7f488338 (2026-10-19T14:41:44+01:00; `git log --oneline 587a3ee..HEAD -- . ':!.harness'` empty), i.e. it runs code at or after M51's last commit (M51 and M51zq-M51zs all precede 7f488338/587a3ee), so the owner restart question did not arise. Read-only readiness (.harness/evidence/M52/readiness.md, readiness-server.log): `M51_JOB_MODEL=qwen3-coder-next:latest bash server/scripts/m51-readiness.sh` exit 1, failures 1 - the only FAIL is started-after-head against HEAD 6897e53, a .harness-only commit made after the restart (anticipated in packet M52-T1); OK launchd, server-reply GET /v1/state 200, job model qwen3-coder-next:latest num_ctx 32768, Ollama 0.32.14, model installed. Bundle host com.harness.bundle-host pid 1063 (runs 1, started 16 Oct 21:46:41, expo start --no-dev --minify --port 8081): only mobile commit since then is 74d15c1 (M51zo); served iOS manifest 200 and bundle 200 (~4.03 MB) contain 'A coding job is running' (1) and 74d15c1's 'Library step replacement' / testID job-library-step-code-toggle (1 each) - worker and verifier each fetched it (bundle-check.log, M52-T1-verifier.log)."
+          ]
         },
         {
           "id": "M52-AC2",
@@ -30727,18 +30729,46 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M52-T1",
+          "title": "read-only readiness check and phone facts",
+          "packet": ".harness/tasks/M52-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "read-only live-environment readiness across server, bundle host and app source; bundle freshness not settled by one command"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "FAIL (literal: anticipated started-after-head exit 1); substance confirmed",
+              "accepted": true
+            }
+          ],
+          "evidence": [
+            "T1 (read-only readiness + phone facts) - Mid (ORDINARY_IMPLEMENTATION: read-only live-environment readiness across server, bundle host and app source), attempt 3, worker PASS; verifier reported FAIL solely because the packet's readiness-script Tests line exits 1 on the started-after-head line the packet itself anticipated (HEAD is .harness-only); verifier independently confirmed process start after 7f488338, bundle contains 74d15c1's strings, 68 jobs none holding the queue, iPhone offline in Tailscale. Orchestrator judged: accepted (literal exit 1 is the anticipated artifact, substance confirmed). Packet .harness/tasks/M52-T1.md; evidence .harness/evidence/M52/readiness.md, .harness/evidence/M52-T1-verifier.log."
+          ]
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
-      "follow_ups": [],
+      "follow_ups": [
+        "Archived M51zr detail to `.harness/archive/M51zr.md` at M52 open (milestones.md 1672 -> 1590 lines; 94 section lines moved unchanged, 93-line archive file without the trailing blank line, heading/Status/Outcome/Owns kept with Detail pointer)."
+      ],
       "complexity_signals": [
         "IMPLEMENTATION_PLUS_LIVE_PROOF"
       ],
       "ordering_decision": "Appended after M33 (2026-10-07, extension for FR62-FR77, Ken Code jobs stage two): all earlier milestones are DONE and current_milestone was null, so the new milestones run in order M34 ... M52. FR62 says the timing study comes first and nothing else in FR63-FR77 is built until the owner's (a)-(c) choices are recorded, so M34-M35 are the study and every later milestone is gated on M35. After the gate, ordered by integration risk: projects and both starter kits first (M36-M37; the Python toolchain is not installed and cucumber-js under Bun is unchecked), then the server job pipeline as a walking skeleton through the API with a scripted fake Ollama (questions/scenarios M38, red gate M39, tasks to ready for sign-off M40, sign-off and record M41), then deepening it (queue and restarts M42, worker guards M43, allow-list and packages M44, failing tasks M45, chat waits M46, pinned model M47), then the phone screens (M48-M50), then the live Mac run (M51) and the live iPhone proof (M52), which need everything before them.",
       "plan": null,
       "planning_notes": [
-        "Shape/size check 2026-10-07 (generation): 4 criteria; real entry point the app in Expo Go on the owner's iPhone against the live Mac (as M28, M33). Proof only. Screenshots must not show private individuals (M33 precedent)."
+        "Shape/size check 2026-10-07 (generation): 4 criteria; real entry point the app in Expo Go on the owner's iPhone against the live Mac (as M28, M33). Proof only. Screenshots must not show private individuals (M33 precedent).",
+        "Size/shape check 2026-10-19 (implementation open): 4 criteria (run it); shape OK - real entry point is the app in Expo Go on the owner's iPhone against the live Mac; one signal IMPLEMENTATION_PLUS_LIVE_PROOF but proof only (no implementation), seam check: nothing to separate; not split."
       ]
     }
   }

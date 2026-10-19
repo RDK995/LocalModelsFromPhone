@@ -1,0 +1,22 @@
+=== verifier run 2026-10-19T17:10:31+01:00
+commit: 6897e53f33524962c532659dbf4ac98234a27659
+command: cd /Users/ryankenny/Projects/CodingHarnessv2 && M51_JOB_MODEL=qwen3-coder-next:latest bash server/scripts/m51-readiness.sh; echo exit=$?
+OK launchd: state=running pid=31323
+OK process-start: Mon 19 Oct 15:30:40 2026 (epoch 1792420240)
+OK commit: HEAD 6897e53f33524962c532659dbf4ac98234a27659 descends from 5f73b8d
+FAIL started-after-head: process start 1792420240 not after HEAD commit time 1792423253
+OK server-reply: GET /v1/state -> 200
+OK job-model-config: /Users/ryankenny/.phone-models/job-model.json: model=qwen3-coder-next:latest num_ctx=32768
+OK ollama-version: 0.32.14
+OK model-installed: qwen3-coder-next:latest in /api/tags
+failures: 1
+exit=1
+command: launchctl print gui/$(id -u)/com.harness.server | grep pid|runs
+	runs = 9
+	pid = 31323
+command: launchctl print gui/$(id -u)/com.harness.bundle-host | grep pid|runs
+	runs = 1
+	pid = 1063
+command: grep -n 'Verdict:' .harness/evidence/M52/readiness.md
+56:Verdict: READY
+exit=0
