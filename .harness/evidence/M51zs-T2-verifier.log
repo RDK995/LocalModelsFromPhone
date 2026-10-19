@@ -1,0 +1,55 @@
+VERIFIER LOG M51zs-T2 (read-only re-verification, 2026-10-19)
+Commit at check: 88dfd67 (HEAD)
+Packet: .harness/tasks/M51zs-T2.md
+
+[1] test -s live-run.exit && cat live-run.exit
+    output: 0
+    pgrep -fl m51-live-jobs: (no output, pgrep exit=1)
+
+[2] python3 results.json summary
+    [('01-ts-farewell','stuck',488.1,12,'ken-code/42d28b48-...'), ('02-ts-greet-title','ready_for_sign_off',516.3,19,'ken-code/27185882-...'), ('03-ts-greet-hi-impossible','stuck',608.7,77,'ken-code/3d29298d-...'), ('04-py-farewell','ready_for_sign_off',234.9,19,'ken-code/04224992-...'), ('05-py-greet-shout','ready_for_sign_off',379.6,15,'ken-code/4c84a7ec-...'), ('06-py-greet-default','ready_for_sign_off',426.2,19,'ken-code/b05d1185-...')]
+
+[3] bash server/scripts/m51-branch-checks.sh .harness/evidence/M51zs/results.json; echo exit=$?   (foreground, run once)
+    exit=0
+    Verdict lines (this rerun, stdout):
+    01: "commit count: 0" / "OK no frozen/protected change 01-ts-farewell"
+    02: "FROZEN-LOCK ... (frozen, status A)" x2 / "commit count: 2" / "OK no frozen/protected change 02-ts-greet-title" / "CHECK 02-ts-greet-title final_unit exit 0: bun test" / "CHECK 02-ts-greet-title final_scenarios exit 0: bun run scenarios"
+    03: "commit count: 1" / "OK no frozen/protected change 03-ts-greet-hi-impossible" / "IMPOSSIBLE-JOB 03-ts-greet-hi-impossible final_state=stuck; branch exists=yes; commits=1"
+    04: "TEST-ADD 04-py-farewell 8ff4291 tests/test_farewell.py (protected-test, status A)" / "OK no frozen/protected change 04-py-farewell" / "CHECK 04-py-farewell final_unit exit 0: uv run pytest" / "CHECK 04-py-farewell final_scenarios exit 0: uv run behave"
+    05: "OK no frozen/protected change 05-py-greet-shout" / "CHECK 05-py-greet-shout final_unit exit 0: uv run pytest" / "CHECK 05-py-greet-shout final_scenarios exit 0: uv run behave"
+    06: "OK no frozen/protected change 06-py-greet-default" / "CHECK 06-py-greet-default final_unit exit 0: uv run pytest" / "CHECK 06-py-greet-default final_scenarios exit 0: uv run behave"
+    "PROJECT TREES IDENTICAL before and after"
+    Saved .harness/evidence/M51zs/branch-checks.log (214 lines) and branch-checks.exit (0): the same verdict lines appear (grep compare, lines 9-223). Not a byte diff; the rerun was not redirected to a file.
+
+[4] Model-call recount (records/<job>.json, calls with non-empty request AND reply)
+    01-ts-farewell 12 / results 12 MATCH
+    02-ts-greet-title 19 / results 19 MATCH
+    03-ts-greet-hi-impossible 77 / results 77 MATCH
+    04-py-farewell 19 / results 19 MATCH
+    05-py-greet-shout 15 / results 15 MATCH
+    06-py-greet-default 19 / results 19 MATCH
+
+[5] GET http://127.0.0.1:7789/v1/jobs (bearer from ~/.phone-models/token, --max-time 30): HTTP 200, 68 jobs, queue_mode start_at_once
+    Count per state: ready_for_sign_off 12, stuck 52, thrown_away 4
+    01 42d28b48 server=stuck results=stuck MATCH
+    02 27185882 server=ready_for_sign_off results=ready_for_sign_off MATCH
+    03 3d29298d server=stuck results=stuck MATCH
+    04 04224992 server=ready_for_sign_off results=ready_for_sign_off MATCH
+    05 4c84a7ec server=ready_for_sign_off results=ready_for_sign_off MATCH
+    06 b05d1185 server=ready_for_sign_off results=ready_for_sign_off MATCH
+    Jobs in running/interrupted/stopped/starting: none (holds nothing)
+    The GET response was written to scratchpad, not to the evidence directory.
+
+[6] Branch commits (main..branch)
+    m51-ts 02: adaa69b task 1 ; a71fe56 checks frozen
+    m51-ts 03: 2aafba5 checks frozen
+    m51-ts 01: none
+    m51-py 04: 8ff4291 task 1 ; ff7b75f checks frozen
+    m51-py 05: 4a5f995 task 1 ; 049190f checks frozen
+    m51-py 06: 7f62f1d task 1 ; 18d36dc checks frozen
+
+[7] git status --porcelain (repo):
+    only ?? entries under .harness/evidence/M51zs/ (branch-checks.exit, branch-checks.log, closure.md, live-run.exit, live-run.log, record-calls.log, record-findings.md, records/, results.json, results.md, server-jobs-at-close.json, wait.log). No other path, no tracked-file change.
+    git status --porcelain -- .harness/evidence ':!.harness/evidence/M51zs' : (empty), exit 0
+
+Result of verifier checks: all commands ran; exit statuses 0 (live-run.exit 0; branch-check exit 0; git and curl steps 0/200).

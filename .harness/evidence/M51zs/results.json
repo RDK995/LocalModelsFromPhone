@@ -1,0 +1,148 @@
+{
+  "started_at": "2026-10-19T14:31:02.273Z",
+  "pass": {
+    "possible": 5,
+    "ready": 4,
+    "rate": 0.8
+  },
+  "jobs": [
+    {
+      "job": "01-ts-farewell",
+      "project": "m51-ts",
+      "expected": "ready_for_sign_off",
+      "final_state": "stuck",
+      "waiting_for": null,
+      "timed_out": false,
+      "wall_s": 488.1,
+      "model_calls": 12,
+      "model_calls_by_step": {
+        "questions": 1,
+        "proposal": 2,
+        "scenario_review": 1,
+        "step_definitions": 4,
+        "step_definition_review": 4
+      },
+      "branch": "ken-code/42d28b48-7f79-4ee1-9f3f-87838095b25c",
+      "job_id": "42d28b48-7f79-4ee1-9f3f-87838095b25c",
+      "error": null,
+      "met_expectation": false
+    },
+    {
+      "job": "02-ts-greet-title",
+      "project": "m51-ts",
+      "expected": "ready_for_sign_off",
+      "final_state": "ready_for_sign_off",
+      "waiting_for": null,
+      "timed_out": false,
+      "wall_s": 516.3,
+      "model_calls": 19,
+      "model_calls_by_step": {
+        "questions": 1,
+        "proposal": 8,
+        "scenario_review": 4,
+        "step_definitions": 1,
+        "step_definition_review": 1,
+        "plan": 1,
+        "worker": 3
+      },
+      "branch": "ken-code/27185882-ac63-4d28-8bcc-6af0350ce326",
+      "job_id": "27185882-ac63-4d28-8bcc-6af0350ce326",
+      "error": null,
+      "met_expectation": true
+    },
+    {
+      "job": "03-ts-greet-hi-impossible",
+      "project": "m51-ts",
+      "expected": "stuck",
+      "final_state": "stuck",
+      "waiting_for": null,
+      "timed_out": false,
+      "wall_s": 608.7,
+      "model_calls": 77,
+      "model_calls_by_step": {
+        "questions": 1,
+        "proposal": 6,
+        "scenario_review": 4,
+        "step_definitions": 1,
+        "step_definition_review": 1,
+        "plan": 1,
+        "worker": 60,
+        "split": 2,
+        "task_question": 1
+      },
+      "branch": "ken-code/3d29298d-4356-4aa4-b631-388c9c84dd05",
+      "job_id": "3d29298d-4356-4aa4-b631-388c9c84dd05",
+      "error": null,
+      "met_expectation": true
+    },
+    {
+      "job": "04-py-farewell",
+      "project": "m51-py",
+      "expected": "ready_for_sign_off",
+      "final_state": "ready_for_sign_off",
+      "waiting_for": null,
+      "timed_out": false,
+      "wall_s": 234.9,
+      "model_calls": 19,
+      "model_calls_by_step": {
+        "questions": 1,
+        "proposal": 2,
+        "scenario_review": 1,
+        "step_definitions": 1,
+        "step_definition_review": 1,
+        "plan": 2,
+        "worker": 11
+      },
+      "branch": "ken-code/04224992-bd0f-44ab-b378-150a6037a697",
+      "job_id": "04224992-bd0f-44ab-b378-150a6037a697",
+      "error": null,
+      "met_expectation": true
+    },
+    {
+      "job": "05-py-greet-shout",
+      "project": "m51-py",
+      "expected": "ready_for_sign_off",
+      "final_state": "ready_for_sign_off",
+      "waiting_for": null,
+      "timed_out": false,
+      "wall_s": 379.6,
+      "model_calls": 15,
+      "model_calls_by_step": {
+        "questions": 1,
+        "proposal": 5,
+        "scenario_review": 3,
+        "step_definitions": 1,
+        "step_definition_review": 1,
+        "plan": 1,
+        "worker": 3
+      },
+      "branch": "ken-code/4c84a7ec-92d4-431f-a6e3-b4b3d1b56674",
+      "job_id": "4c84a7ec-92d4-431f-a6e3-b4b3d1b56674",
+      "error": null,
+      "met_expectation": true
+    },
+    {
+      "job": "06-py-greet-default",
+      "project": "m51-py",
+      "expected": "ready_for_sign_off",
+      "final_state": "ready_for_sign_off",
+      "waiting_for": null,
+      "timed_out": false,
+      "wall_s": 426.2,
+      "model_calls": 19,
+      "model_calls_by_step": {
+        "questions": 1,
+        "proposal": 7,
+        "scenario_review": 4,
+        "step_definitions": 1,
+        "step_definition_review": 1,
+        "plan": 1,
+        "worker": 4
+      },
+      "branch": "ken-code/b05d1185-2624-44a9-b740-3315baaa44ae",
+      "job_id": "b05d1185-2624-44a9-b740-3315baaa44ae",
+      "error": null,
+      "met_expectation": true
+    }
+  ]
+}
