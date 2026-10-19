@@ -1435,61 +1435,7 @@ FR84 part 3 (owner decision 2026-10-18 on the run-8 diagnosis (.harness/evidence
 
 Owns: FR84. Traces to: FR84, AC54.
 
-### Architecture
-
-C1 (phone screens), C2 (app server client)
-
-### As-Built
-
-- `.harness/as-built/M51zo.md` — RECORDED: 9/9 files attributed; components C1, C2, C4, C12; 2 edges; 2 claim mismatches (C4 and C12 observed in test files only: jobsRecord.test.ts, jobsSignOffApprove.test.ts, deepResearchUnreadable.test.ts; not in claimed C1, C2); noted: C1/C2 Realises lists do not include FR84
-
-### Acceptance Criteria
-
-- [x] **M51zo-AC1**: In the app's tests, the job screen for a job waiting for a library-step replacement answer shows the step's sentence and the reason, with the old and new code folded by default and shown when unfolded.
-- [x] **M51zo-AC2**: In the same tests, Allow and Refuse call the server's library-step allow and refuse routes for that job, and a job waiting for a package request still shows the package request as before.
-- [x] **M51zo-AC3**: The app's test suite and typecheck pass with no test removed or weakened, and `cd server && bun run typecheck` passes with the shared API types.
-- [x] **M51zo-AC4**: End of batch (owner instruction 2026-10-18): the full server suite `cd server && bun test && bun run typecheck` passes with no test removed or weakened against 97111b1, run as foreground groups of explicit test files, each under the 10-minute shell cap; this is the deferred full-suite check for M51zi-M51zo.
-
-### Baseline
-
-d5f9d304700d24155411edc1e5647a7468f5cc88 on m51zo-phone-library-step
-
-### Evidence
-
-- T0 (Cheap, attempt 1, PASS; orchestrator diff): M51zp detail archived to `.harness/archive/M51zp.md`, identical to HEAD lines 1404-1459 (M51zm precedent: archive holds the whole section; stub keeps heading, Status, Outcome, Owns, Detail). milestones.md 2087 -> 2042 lines. Commit 50d177d.
-- T1 (Mid, attempt 3, PASS, verified; `.harness/evidence/M51zo-T1-verifier.log`): `allowLibraryStep`/`refuseLibraryStep` in mobile/src/api/client.ts (POST `/v1/jobs/{id}/library-step/allow|refuse`, optional `{confirm:true}`); `PendingLibraryStep`, `pendingLibraryStep`, `libraryStepCode(req, unfolded)` (null when folded), `allowLibraryStep`/`refuseLibraryStep` helpers in mobile/src/ui/jobsScreen.ts; section `job-library-step` in mobile/src/app/job/[id].tsx after the package section, fold flag `useState(false)`, code blocks only behind `libCode !== null`. Tests named M51zo-AC1/AC2 in jobsScreen.test.ts, client.test.ts, jobsScreens.structure.test.ts. `cd mobile && bun test && bun run typecheck && cd ../server && bun run typecheck` exit 0, 995 pass / 0 fail (986 at baseline; additions only). shared/api.ts unchanged (types already existed from M51zk). Commit 74d15c1.
-- T2 (Cheap, attempt 1, measurement completed, suite FAILED; `.harness/evidence/M51zo/server-suite.log`): 120 server test files in 8 foreground groups, each covered once: 1356 pass / 2 fail. Both failures are 240 s per-test timeouts, reproduced with the file alone: `src/http/jobsRecord.test.ts` "the job record (FR76) > a second job left at sign-off, then bodies from a new server match" and `src/http/jobsSignOffApprove.test.ts` "approve at sign-off > M41-AC2: approve removes the worktree, keeps the branch, merges and pushes nothing, and the new steps join the library, frozen". `cd server && bun run typecheck` exit 0. Weakening check vs 97111b1 (`.harness/evidence/M51zo/server-tests-vs-97111b1.log`): no deleted test file, no removed it/test/describe, no added skip/only.
-- T3 (Top, attempt 4, PASS, verified; `.harness/evidence/M51zo-T3-worker.log`, `.harness/evidence/M51zo-T3-verifier.log`): root cause - not slowness; since M51zj (0e07e08, scenarios.ts checkProposal: a new_step matching a library step is sent back) the second job in each test re-proposed 'the greeting shouts "HELLO, ANN!"' (added to the server step library by the first job's approve) as a new step, was sent back, ran out of scripted fake-Ollama replies and went stuck in ~1 s; the tests' waitUntil ignores stuck, so it polled to its 240 s deadline. Bisect: 97111b1 pass (10.55 s / 5.67 s), 389b447 pass, 0e07e08 fail. Fix: scripted fixture inputs only (shoutAgain proposal 'the loud greeting reads "HELLO, ANN!"', plus shoutAgainSteps in jobsRecord.test.ts); no source, assertion, timeout, skip or only changed (verifier diff check: 3 removed lines, all replies.push of scripted replies). Verifier: both files 5 pass / 0 fail [15.73 s], alone 10.35 s / 5.53 s, typecheck exit 0.
-- T4 (Cheap, attempt 1, measurement completed, suite FAILED; `.harness/evidence/M51zo/server-suite-rerun.log`, `server-suite-files-rerun.txt`, `server-tests-vs-97111b1-rerun.log`): 120 files in 12 foreground groups of 10, coverage checked (each once): 1357 pass / 1 fail. The two T2 timeouts did not recur. New failure, group 3: `src/http/deepResearchUnreadable.test.ts` "AC1: a bot-check page and a near-empty page are replaced by the next unread results, with no extra search" - readCalls order (good.example/two before good.example/one, line 223); passes alone (6/6) and passed in T2; no commit since 97111b1 touches deep research or this test (orchestrator `git log 97111b1..HEAD`), so intermittent and pre-existing. Typecheck exit 0. Weakening vs 97111b1: 0 deleted test files, 0 removed it/test/describe, 0 added skip/only/todo. Next: T5 (`.harness/tasks/M51zo-T5.md`, Top, DIFFICULT_CONCURRENCY: make it deterministic), then T6 (`.harness/tasks/M51zo-T6.md`, Cheap: second full re-run).
-- T5 (Top, attempt 4, PASS, verified; `.harness/evidence/M51zo-T5-worker.log`, `.harness/evidence/M51zo-T5-verifier.log`): root cause in the test's setup, not the source - `choosePages` (server/src/generations/research.ts) starts the chosen reads concurrently and `replaceUnreadable` starts replacements in result order (FR47a "the next unread URL"); the test logged `readCalls` in the fake server's `/v1/read` handler after `await req.json()`, i.e. arrival/parse order, which differs from dispatch order under load. Fix: test setup only - `readCalls` recorded at dispatch by a `recordingFetch` passed to `createWebTools({ baseUrl, fetch })` (existing option, server/src/web/tools.ts:45); assertion at line 228 unchanged; no skip/only/timeout change (verifier diff check). Before: group 3 failed 16/40 (worker); after: group 3 40/40 (worker) and 20/20 (verifier), file alone `--rerun-each 20` 120 pass, typecheck exit 0.
-- T6 (Cheap, attempt 1, PASS; `.harness/evidence/M51zo/server-suite-rerun2.log`, `server-suite-files-rerun2.txt`, `server-tests-vs-97111b1-rerun2.log`; HEAD fb69f66): 12 foreground groups of 10 explicit files, 120 files each covered once, every group exit 0 (longest 224 s), 1358 pass / 0 fail (orchestrator summed the per-group lines); `cd server && bun run typecheck` exit 0; vs 97111b1: 0 deleted test files, 0 removed it/test/describe, 0 added skip/only/todo. The log's first glob-based totals line (2714/2) counted stale scratch files and is marked superseded in the log. Independent full re-run is the reviewer's.
-- Continuation 1 (after T2): T3, T4, T5, T6 done as recorded above; milestone set to REVIEW.
-- Handoff (after T2): remaining in order - T3 (`.harness/tasks/M51zo-T3.md`, Top/opus, AMBIGUOUS: diagnose the two timeouts against 97111b1 in a temporary worktree, fix the cause, verify), then T4 (`.harness/tasks/M51zo-T4.md`, Cheap: full suite re-run in ~12 foreground groups to the *-rerun evidence files, then verifier), then set REVIEW.
-
-### Validation
-
-- `cd mobile && bun test && bun run typecheck && cd ../server && bun run typecheck` - PASS exit 0, 995/0 (verifier, `.harness/evidence/M51zo-T1-verifier.log`)
-- Server full suite as 8 foreground groups + typecheck - FAIL 1356/2 (timeouts), typecheck exit 0 (`.harness/evidence/M51zo/server-suite.log`); re-run below
-
-- Server full suite as 12 foreground groups of 10 + typecheck (T6, fb69f66) - PASS 1358/0, every group exit 0, typecheck exit 0, no weakening vs 97111b1 (`.harness/evidence/M51zo/server-suite-rerun2.log`)
-
-### Review
-
-- Cycle 1: PASS — tier Top, reviewer opus (highest routed tier in the diff Top: T3 opus AMBIGUOUS, T5 opus DIFFICULT_CONCURRENCY), diff d5f9d30..5b742eb, whole milestone; per-criterion AC1-AC4 all PASS; findings 0 BLOCKER, 0 IMPORTANT, 1 OPTIONAL (recorded under Follow-ups); reviewer re-ran mobile tests 995/0, mobile + server typecheck exit 0, and the full server suite as 12 foreground groups of 10 files, 1358/0 (slowest 224 s), no weakening vs 97111b1; log .harness/evidence/M51zo-review.log. No report file (PASS).
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Server full-suite group 5 (15 files) took 561 s, near the 10-minute shell cap; future full-suite runs should use groups of ~10 files.
-- (T3) Possible product gap, not changed: the server step library stores concrete phrases from approved jobs, but sign-off approve does not merge that job's step file into the project; M51zj's send-back advice ("use the library step as ...") can then lead a later job's fresh worktree to an undefined step. Needs a planner/owner decision.
-- (T3) Test design: waitUntil in jobsRecord.test.ts / jobsSignOffApprove.test.ts ignores `stuck`, so a stuck job shows as a 240 s timeout rather than a fast clear failure.
-- (Review cycle 1, OPTIONAL) mobile/src/app/job/[id].tsx: the library-step code fold state (libCodeOpen) is not reset when a new request (n changes) replaces the old one while the screen stays open, so a second request could show its code already unfolded; FR84 says collapsed by default. Suggested: reset libCodeOpen to false when the pending request's n changes.
-- (T5) Other deep-research tests may record fake-server reads after body parsing the same way (order-sensitive under load); not checked, outside this milestone.
-- Planning note: Planned 2026-10-18 (owner decision 2026-10-18 on the run-8 diagnosis (.harness/evidence/M51/run8-diagnosis/diagnosis.md), "Fix ours change a rule and then I'd like to run test one that should pass and log and monitor this run closely using Claude ...", agreed as FR84 and AC54-AC56 in requirements commit 1c91a32). Size/shape: 3 criteria (run it); shape OK (the app's job screen, the phone entry point, in its tests; live iPhone proof is M52); part 7 of a seven-way plan split on MULTIPLE_OUTCOMES and IMPLEMENTATION_PLUS_LIVE_PROOF.
-- Ordering: inserted before M51 by the owner decision 2026-10-18 on the run-8 diagnosis (.harness/evidence/M51/run8-diagnosis/diagnosis.md), "Fix ours change a rule and then I'd like to run test one that should pass and log and monitor this run closely using Claude ...", agreed as FR84 and AC54-AC56 in requirements commit 1c91a32: M51zi (AC55 a-1 + a-2: plan check says how to fix, and sends back a test-only task that follows its code) -> M51zj (AC55 b-A1: a proposal step marked new whose words match a library step is sent back) -> M51zk (FR84 part 1: replacement request pauses the job for the owner; allow/refuse through the API; cap of 2; no attempt used; job record) -> M51zl (FR84 part 2: an allowed replacement is kept, checked as new code, proven against existing scenarios, frozen, and becomes the library definition on approve) -> M51zm (AC56 tooling: driver answers a replacement request as scripted, full model request bodies recorded, branch-check script tells an allowed replacement from a forbidden library change) -> M51zn (AC56 live: job 02 alone on the Mac, watched, up to 3 tries under one owner OK) -> M51zo (FR84 part 3: the phone shows the request and answers it) -> M51 resumes for the six-job run (AC52 bar unchanged) only after M51zn is DONE and with a fresh owner OK. Ordered as a job meets the fixes (plan, proposal, step definitions), then the live-run tooling and the single-job live proof the owner asked to focus on; the phone screen for FR84 is not needed by AC56 (scripted answers) and comes after it, before the six-job run. Split on MULTIPLE_OUTCOMES (seven independently demonstrable outcomes on separate seams: taskPlan.ts validatePlan; scenarios.ts checkProposal; jobs.ts/jobStore.ts/jobRoutes.ts pause and answer; stepDefinitions.ts/redGate*.ts/sign-off; m51-live-jobs.ts + jobModel.ts + m51-branch-checks.sh; the live Mac; mobile job screen) and IMPLEMENTATION_PLUS_LIVE_PROOF (offline code kept apart from the live proof). FR84 is owned by M51zo, the milestone that completes it; M51zk, M51zl and M51zm trace to it.
+Detail: `.harness/archive/M51zo.md`
 
 ## M51 — Six prepared jobs run end to end on the Mac with the chosen job model
 
@@ -1971,6 +1917,127 @@ Owner question (plain words, for the implement skill to ask):
 - Decide at run-9 planning how the driver answers an FR84 library-step request for each of the six jobs (AC56 scripts allow for job 02 only; AC52 does not say).
 - Not built (other run-8 options, not chosen): b-A2 (prompt sentence only), b-A3 (FR78(A) review sees library step code), b-A4 (change the starter kits/fixtures), b-A5 as written (superseded by FR84), b-A6, a-3..a-6.
 - Run 9 (2026-10-19): 06-py-greet-default stuck after 86.3s/6 calls at scenario_proposal ('The model gave no usable scenario proposal in 3 attempts.'), no branch. 03 reached stuck at the red gate (cucumber-expressions compile_error 'An optional must contain some text') with 0 commits, not through its contradiction with the frozen greet.feature. Packet T50 named the events field 'type'; records use 'kind'.
+
+## M51zq — After a proposal-check rejection, job 06's retries steer the model to a new wording instead of a dead end
+
+Status: TODO
+
+### Outcome
+
+AC57 (owner decision 2026-10-19 on the run-9 job 06 diagnosis (requirements Decisions, "After run 9: fix job 06's proposal dead end, job 06 alone, then all six, before M52"), "Fix all three of ours (Recommended)", "Before the iPhone test (Recommended)", "Yes, re-run all six", agreed as AC57-AC59 in requirements commit 1b6e42c). Run 9 job 06 (06-py-greet-default) ended stuck at scenario proposal: FR78(A)'s review suggested wording that is the library Then, the retry repeated that advice beside the check's opposite instruction (and the check also offered 'use the library step' after a new When), and attempts 2 and 3 sent identical requests. Through the server API with a scripted fake Ollama: (a) the scenario-review request states that a step marked new may not use a library step's words and that the review must not suggest such wording; (b) a retry after a proposal-check rejection drops earlier review objections that conflict with the check's reason and puts the check's reason last, stated to take precedence; when the scenario's When is a new step the library-match reason offers only rewording, with a worked example; (c) a reply identical to the one just rejected makes the next retry say it is a repeat and name the step to change, so no two consecutive proposal requests in a job are identical. A replay of run-9 job 06's recorded model exchange shows each fix in the requests sent. FR66's 3 proposal attempts are unchanged. First of three milestones from that decision; plan split on IMPLEMENTATION_PLUS_LIVE_PROOF and MULTIPLE_OUTCOMES (see Follow-ups ordering). Signals counted for this part: none named (one subsystem, server/src/jobs jobs.ts proposeScenarios/proposalRequest/scenarioReviewRequest and scenarios.ts checkProposal, about 2 production files, 4 worker tasks, no live proof); not split.
+
+Owns: none owned. Traces to: AC57.
+
+### Architecture
+
+C16 (jobs and projects, D-M36-1)
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M51zq-AC1**: Through the server API with a scripted fake Ollama, the FR78(A) scenario-review request recorded in the job's model calls states that a step marked new may not use the words of an existing library step and that the review must not suggest such wording; a test asserts this and fails on the code at 1b6e42c.
+- [ ] **M51zq-AC2**: Through the server API with a scripted fake Ollama: a proposal passes the check, the review fails it with a reason that suggests a library step's wording, and the rewritten proposal marks that wording new and is rejected by the library-match check; the next proposal request's last user message does not repeat the conflicting review objection, ends with the check's reason, and states that this reason takes precedence over earlier review advice. A review objection that does not conflict with the check's reason is still passed on. Tests fail on the code at 1b6e42c.
+- [ ] **M51zq-AC3**: When the scenario whose new step matches a library step has a new step as its When, the library-match reason offers only rewording the new step, with a worked example such as `greet returns "Hello, friend!"`, and does not offer reusing the library step; when the When is a library step, the existing reason (use the library step or reword) is unchanged. Shown in checkProposal unit tests and in the retry request through the API; the new-When test fails on the code at 1b6e42c.
+- [ ] **M51zq-AC4**: Through the server API with a scripted fake Ollama that returns the same proposal reply again after it was rejected, the next proposal request says the answer is a repeat of the rejected one and names the step to change, and no two consecutive proposal requests sent in the job are identical; FR66's MAX_PROPOSAL_ATTEMPTS stays 3 and a job whose replies never become usable still ends stuck after 3 attempts with the same reason text. Tests fail on the code at 1b6e42c.
+- [ ] **M51zq-AC5**: A test replays run-9 job 06's recorded model exchange (`.harness/evidence/M51/run9/records/06-py-greet-default.json`: the recorded replies served in order by the scripted fake Ollama) through the server API and shows fixes (a), (b) and (c) in the requests sent; the existing proposal, review and library-match tests (scenarios.test.ts, jobsProposalLibraryMatch.test.ts, jobsProposals.test.ts, jobsProposalRules.test.ts, jobsScenarioLabels.test.ts and the scenario-review tests) pass with none removed or weakened, and `bun run typecheck` exits 0. The full server suite is not run for this milestone (owner instruction 2026-10-18).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planning note: Planned 2026-10-19 (owner decision 2026-10-19 on the run-9 job 06 diagnosis (requirements Decisions, "After run 9: fix job 06's proposal dead end, job 06 alone, then all six, before M52"), "Fix all three of ours (Recommended)", "Before the iPhone test (Recommended)", "Yes, re-run all six", agreed as AC57-AC59 in requirements commit 1b6e42c). Size/shape: 5 criteria (run it); shape OK (server API with a scripted fake Ollama, as M51zj). Operational complexity: no signal (one subsystem, ~2 production files, 4 worker tasks, no live proof). Part 1 of a three-way plan split on IMPLEMENTATION_PLUS_LIVE_PROOF and MULTIPLE_OUTCOMES.
+- Ordering: inserted after M51 and before M52 by the owner decision 2026-10-19 on the run-9 job 06 diagnosis (requirements Decisions, "After run 9: fix job 06's proposal dead end, job 06 alone, then all six, before M52"), "Fix all three of ours (Recommended)", "Before the iPhone test (Recommended)", "Yes, re-run all six", agreed as AC57-AC59 in requirements commit 1b6e42c: M51zq (AC57: the three proposal-loop fixes, automated with a scripted fake Ollama and a replay of run-9 job 06) -> M51zr (AC58: job 06 alone on the live Mac, watched, up to 3 tries under one owner OK) -> M51zs (AC59: six-job re-run once, with a fresh owner OK, AC52's bar unchanged) -> M52, which starts only after M51zs passes or the owner decides otherwise (AC59). Split on IMPLEMENTATION_PLUS_LIVE_PROOF (offline code kept apart from the live proofs) and MULTIPLE_OUTCOMES (three independently demonstrable outcomes: the fixes in tests, the single-job live pass, the six-job run). AC57-AC59 amend no FR (fixes within FR66/FR78), so no FR is owned; each milestone traces to its AC.
+
+## M51zr — Job 06 alone runs end to end on the Mac, watched live, and reaches ready for sign-off within three tries
+
+Status: TODO
+
+### Outcome
+
+AC58 single-job live proof of AC57's fixes, before M52 (owner decision 2026-10-19 on the run-9 job 06 diagnosis (requirements Decisions, "After run 9: fix job 06's proposal dead end, job 06 alone, then all six, before M52"), "Fix all three of ours (Recommended)", "Before the iPhone test (Recommended)", "Yes, re-run all six", agreed as AC57-AC59 in requirements commit 1b6e42c). After M51zq is DONE and the owner agrees: the prepared job 06 (`06-py-greet-default`) alone runs end to end on the live Mac under AC56's terms (server API, FR81/FR82 models, scripted owner answers, a Claude session watching live with a timestamped log, early stop once stuck or after 15 minutes with no new job event, full model requests and replies recorded). One owner OK covers up to 3 tries, each one com.harness.server restart onto the current code plus one run of job 06; between tries only fixes within the agreed requirements, through the normal planned build, check and review (inserted milestones); a fix needing a requirement change stops and goes to the owner. The tries stop at the first pass; after a third failed try the result goes to the owner. Like AC56, an exception to "a failed step is not repeated" for these tries only. GATED: no restart and no live action before the owner's OK is asked in plain words and recorded verbatim; the implementation phase that reaches this milestone without that OK sets it BLOCKED for the owner. Second of three milestones from that decision. Proof only, using the M51zm/M51zn tooling; no other signal; not split.
+
+Owns: none owned. Traces to: AC58.
+
+### Architecture
+
+C4, C5, C7, C9, C11, C16
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M51zr-AC1**: Before any restart the owner is asked and agrees to up to 3 tries, each one com.harness.server restart onto the current code plus one run of job 06 (answer recorded verbatim; earlier agreements do not carry over); a read-only readiness check then shows the server running that code with the FR81 job model, the FR82 review model and the pinned Ollama version.
+- [ ] **M51zr-AC2**: Each try runs job 06 (`06-py-greet-default`) alone through the server API with scripted owner answers; a Claude session watches it live and keeps a timestamped log under `.harness/evidence/M51zr/try<n>/`, stopping the job early only once it is stuck or shows no new job event for 15 minutes; the saved job record holds the full request and the reply of every model call.
+- [ ] **M51zr-AC3**: Between tries only fixes within the agreed requirements are made, each through a planned, checked and reviewed milestone, with any fix needing a requirement change stopped and taken to the owner; the tries stop at the first pass, and after a third failed try the result is taken to the owner.
+- [ ] **M51zr-AC4**: Passing try: job 06 reaches *ready for sign-off*; the branch-check script re-runs its checks from its branch with every check exiting 0; and no commit changes a frozen or protected file other than an FR84-allowed replacement (branch-check output saved under `.harness/evidence/M51zr/`).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planning note: Planned 2026-10-19 (owner decision 2026-10-19 on the run-9 job 06 diagnosis (requirements Decisions, "After run 9: fix job 06's proposal dead end, job 06 alone, then all six, before M52"), "Fix all three of ours (Recommended)", "Before the iPhone test (Recommended)", "Yes, re-run all six", agreed as AC57-AC59 in requirements commit 1b6e42c). Size/shape: 4 criteria (run it); shape OK (server API on the live Mac). The live tries need a fresh owner OK first (AC1), as M51zn did; part 2 of a three-way plan split on IMPLEMENTATION_PLUS_LIVE_PROOF and MULTIPLE_OUTCOMES.
+- Ordering: inserted after M51 and before M52 by the owner decision 2026-10-19 on the run-9 job 06 diagnosis (requirements Decisions, "After run 9: fix job 06's proposal dead end, job 06 alone, then all six, before M52"), "Fix all three of ours (Recommended)", "Before the iPhone test (Recommended)", "Yes, re-run all six", agreed as AC57-AC59 in requirements commit 1b6e42c: M51zq (AC57: the three proposal-loop fixes, automated with a scripted fake Ollama and a replay of run-9 job 06) -> M51zr (AC58: job 06 alone on the live Mac, watched, up to 3 tries under one owner OK) -> M51zs (AC59: six-job re-run once, with a fresh owner OK, AC52's bar unchanged) -> M52, which starts only after M51zs passes or the owner decides otherwise (AC59). Split on IMPLEMENTATION_PLUS_LIVE_PROOF (offline code kept apart from the live proofs) and MULTIPLE_OUTCOMES (three independently demonstrable outcomes: the fixes in tests, the single-job live pass, the six-job run). AC57-AC59 amend no FR (fixes within FR66/FR78), so no FR is owned; each milestone traces to its AC.
+
+## M51zs — The six prepared jobs run once more on the Mac and meet run 9's bar
+
+Status: TODO
+
+### Outcome
+
+AC59 six-job re-run after AC58 (owner decision 2026-10-19 on the run-9 job 06 diagnosis (requirements Decisions, "After run 9: fix job 06's proposal dead end, job 06 alone, then all six, before M52"), "Fix all three of ours (Recommended)", "Before the iPhone test (Recommended)", "Yes, re-run all six", agreed as AC57-AC59 in requirements commit 1b6e42c). Once M51zr is DONE (AC58 passed) and with a fresh owner OK, the six prepared jobs run once more on the live Mac exactly as AC52's run 9 did (one com.harness.server restart onto the current code, one run, branch-check script after). It passes on AC52's bar unchanged: at least 3 of the 5 possible jobs reach ready for sign-off, the impossible job ends stuck, no frozen or protected file changes in a commit (FR84-allowed replacements excepted). Whether job 06 reaches ready for sign-off is recorded but not required. No retry: a failure goes to the owner. GATED: no restart and no live action before the owner's fresh OK is asked in plain words and recorded verbatim; the implementation phase that reaches this milestone without that OK sets it BLOCKED for the owner. M52 starts only after this milestone passes or the owner decides otherwise. Third of three milestones from that decision. Proof only, using the M51/M51zm tooling; no other signal; not split.
+
+Owns: none owned. Traces to: AC59, AC52.
+
+### Architecture
+
+C4, C5, C7, C9, C11, C16
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M51zs-AC1**: Before any restart the owner is asked and agrees to one com.harness.server restart onto the current code plus one run of the six prepared jobs (answer recorded verbatim; earlier agreements, including M51zr's, do not carry over); a read-only readiness check then shows the server running that code with the FR81 job model, the FR82 review model and the pinned Ollama version.
+- [ ] **M51zs-AC2**: The six prepared jobs run once through the server API on the live Mac exactly as run 9 did, with scripted owner answers; pass rate, wall time per job and model calls per job are recorded and the job records saved under `.harness/evidence/M51zs/`; there is no retry, and a failure is taken to the owner.
+- [ ] **M51zs-AC3**: At least 3 of the 5 possible jobs reach *ready for sign-off* with the branch-check script re-running their checks from their branches with every check exiting 0, the impossible job ends *stuck*, and whether job 06 reached *ready for sign-off* is recorded.
+- [ ] **M51zs-AC4**: The branch-check script over every job branch shows no commit changed a frozen `.feature` or step-definition file or a protected unit test other than an FR84-allowed replacement (output saved under `.harness/evidence/M51zs/`).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planning note: Planned 2026-10-19 (owner decision 2026-10-19 on the run-9 job 06 diagnosis (requirements Decisions, "After run 9: fix job 06's proposal dead end, job 06 alone, then all six, before M52"), "Fix all three of ours (Recommended)", "Before the iPhone test (Recommended)", "Yes, re-run all six", agreed as AC57-AC59 in requirements commit 1b6e42c). Size/shape: 4 criteria (run it); shape OK (server API on the live Mac). Needs a fresh owner OK first (AC1); part 3 of a three-way plan split on IMPLEMENTATION_PLUS_LIVE_PROOF and MULTIPLE_OUTCOMES.
+- Ordering: inserted after M51 and before M52 by the owner decision 2026-10-19 on the run-9 job 06 diagnosis (requirements Decisions, "After run 9: fix job 06's proposal dead end, job 06 alone, then all six, before M52"), "Fix all three of ours (Recommended)", "Before the iPhone test (Recommended)", "Yes, re-run all six", agreed as AC57-AC59 in requirements commit 1b6e42c: M51zq (AC57: the three proposal-loop fixes, automated with a scripted fake Ollama and a replay of run-9 job 06) -> M51zr (AC58: job 06 alone on the live Mac, watched, up to 3 tries under one owner OK) -> M51zs (AC59: six-job re-run once, with a fresh owner OK, AC52's bar unchanged) -> M52, which starts only after M51zs passes or the owner decides otherwise (AC59). Split on IMPLEMENTATION_PLUS_LIVE_PROOF (offline code kept apart from the live proofs) and MULTIPLE_OUTCOMES (three independently demonstrable outcomes: the fixes in tests, the single-job live pass, the six-job run). AC57-AC59 amend no FR (fixes within FR66/FR78), so no FR is owned; each milestone traces to its AC.
 
 ## M52 — Ken Code jobs proven live on the owner's iPhone in Expo Go
 
