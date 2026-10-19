@@ -1097,6 +1097,38 @@ All proven against the live Mac Studio and Ollama, not mocks.
     applies only to these tries. AC52's six-job bar (at least 3 of 5 possible jobs, impossible job
     stuck, no frozen or protected change) is unchanged and its next run happens only after AC56
     passes and with a fresh owner OK.
+57. **AC57** — Automated tests with a scripted fake Ollama prove the run-9 job 06 fixes within FR66
+    and FR78 (owner decision 2026-10-19; diagnosis in Decisions): (a) FR78(A)'s scenario-review
+    request states that a step marked *new* may not use the words of an existing library step and
+    that the review must not suggest such wording; (b) a proposal retry after a proposal-check
+    rejection does not repeat earlier review objections that conflict with the check's reason, and
+    the check's reason comes last and is stated to take precedence; when the scenario's `When` is a
+    new step, the library-match reason offers only rewording the new step (with a worked example
+    such as `greet returns "Hello, friend!"`), not reusing the library step; (c) when the model
+    returns the same proposal it was just rejected for, the next retry says it is a repeat and names
+    the step to change, so no two consecutive proposal requests in a job are identical. A replay of
+    job 06's run-9 model exchange (`.harness/evidence/M51/run9/records/06-py-greet-default.json`)
+    shows each fix in the requests sent. FR66's 3 proposal attempts are unchanged.
+58. **AC58** — Single-job live proof of AC57's fixes, before M52 (owner decision 2026-10-19): the
+    prepared job 06 (`06-py-greet-default`) alone runs end to end on the live Mac under the same
+    terms as AC56 (server API, FR81/FR82 models, scripted owner answers, a Claude session watching
+    live with a timestamped log, early stop once *stuck* or after 15 minutes with no new job event,
+    full model requests and replies recorded; one owner OK covers up to 3 tries, each one
+    com.harness.server restart onto the current code plus one run of job 06; between tries only
+    fixes within the agreed requirements, through the normal planned build, check and review; a fix
+    needing a requirement change stops and goes to the owner). It passes when job 06 reaches *ready
+    for sign-off*, the branch-check script re-runs its checks from its branch with every check
+    passing, and no frozen or protected file changed other than an FR84-allowed replacement. The
+    tries stop at the first pass; after a third failed try the result goes to the owner. Like AC56,
+    an exception to "a failed step is not repeated" for these tries only.
+59. **AC59** — Six-job re-run after AC58 (owner decision 2026-10-19): once AC58 passes and with a
+    fresh owner OK, the six prepared jobs run once more on the live Mac exactly as AC52's run 9 did
+    (one com.harness.server restart onto the current code, one run, branch-check script after). It
+    passes on AC52's bar unchanged: at least 3 of the 5 possible jobs reach *ready for sign-off*,
+    the impossible job ends *stuck*, no frozen or protected file changes in a commit (FR84-allowed
+    replacements excepted). Whether job 06 reaches *ready for sign-off* is recorded but not
+    required. No retry: a failure goes to the owner. M52 starts only after AC59 passes or the owner
+    decides otherwise.
 
 ## Constraints
 
@@ -1760,6 +1792,26 @@ All proven against the live Mac Studio and Ollama, not mocks.
   15 minutes with no new job event counts as stuck for early stop; starter kits unchanged; full
   model request bodies recorded for the AC56 run (the diagnosis found them missing). Each AC56
   try and the next six-job run still need the owner's OK as stated in AC56.
+- **After run 9: fix job 06's proposal dead end, job 06 alone, then all six, before M52** (human,
+  2026-10-19). Run 9 job 06 (`06-py-greet-default`, job 28279a06) ended *stuck* at scenario
+  proposal in 86 s, 6 model calls ("The model gave no usable scenario proposal in 3 attempts").
+  Offline diagnosis from the run-9 record (Claude, no model call): proposal 1 passed the check;
+  FR78(A)'s review (qwen3.8:27b) failed it and suggested `Then the greeting is 'Hello, friend!'`
+  word for word, which is the library Then `the greeting is "{expected}"`; the reworded proposal
+  marked that Then *new*, so M51zj's check sent it back 3 times. Ours: (1) the reviewer is not
+  told the library-match rule and suggested forbidden wording; (2) each retry repeated that review
+  advice beside the check's opposite instruction, and the check's reason also offered "use the
+  library step", a dead end after a new `When`; (3) attempts 2 and 3 sent byte-identical requests
+  (no sampling change), so the model returned the same reply. Jobs 04/05 passed by wording the new
+  Then differently. Owner's answers (asked in plain words): fix (asked: all three of ours / also
+  let code reword the step itself / only the identical-retry fix): "Fix all three of ours
+  (Recommended)" → AC57; order (asked: before / after the iPhone test): "Before the iPhone test
+  (Recommended)" → AC58 and AC59 come before M52; six-job re-run (asked: no, job 06 alone is
+  enough / yes, re-run all six): "Yes, re-run all six" → AC59. Full write-up shown and agreed
+  ("Yes, write it up (Recommended)"). Fixes read as within FR66/FR78 with no FR amendment (as
+  AC55). Made by Claude, not separately asked: AC58 copies AC56's terms (up to 3 tries under one
+  OK, 15-minute no-event early stop); AC59 keeps AC52's bar and does not require job 06 to pass;
+  FR66's 3 proposal attempts unchanged. AC58's tries and AC59's run each need the owner's OK.
 
 ## Open Questions
 
