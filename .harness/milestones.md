@@ -1551,7 +1551,7 @@ b0b5150 on m51zs-six-job-rerun
 
 ## M51zu — On the conversations list and in chat, the top links become one ☰ menu that fits the phone screen
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1573,6 +1573,8 @@ C1
 - [ ] **M51zu-AC4**: The existing mobile tests still pass (`cd mobile && bun test`, exit 0), with the mobile type-check if the project has one.
 
 ### Baseline
+
+bbd3e67 on m51zu-top-menu-dropdown
 
 ### Evidence
 

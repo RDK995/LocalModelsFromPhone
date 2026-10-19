@@ -1,0 +1,19 @@
+commit: bbd3e67b954e77eda0de077a32b98bea7ec90a16
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/mobile && bun test src/ui/headerMenu.test.ts && bun test && bun run typecheck && bunx eslint src/ui/headerMenu.ts src/ui/headerMenu.test.ts --max-warnings 0
+---
+bun test v1.4.0 (1381054db)
+
+ 7 pass
+ 0 fail
+ 65 expect() calls
+Ran 7 tests across 1 file. [8.00ms]
+bun test v1.4.0 (1381054db)
+
+ 1002 pass
+ 0 fail
+ 15292 expect() calls
+Ran 1002 tests across 64 files. [2.85s]
+$ tsc --noEmit
+EXIT_STATUS=0
+eslint_exit=(see above; not in log)
+eslint standalone exit 0 (run by verifier)

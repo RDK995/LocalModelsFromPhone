@@ -1,0 +1,22 @@
+== HEAD: bbd3e67b954e77eda0de077a32b98bea7ec90a16
+== bun test src/ui/headerMenu.test.ts
+bun test v1.4.0 (1381054db)
+
+ 7 pass
+ 0 fail
+ 65 expect() calls
+Ran 7 tests across 1 file. [6.00ms]
+EXIT 0
+== bun test
+bun test v1.4.0 (1381054db)
+
+ 1002 pass
+ 0 fail
+ 15292 expect() calls
+Ran 1002 tests across 64 files. [2.87s]
+EXIT 
+== bun run typecheck
+$ tsc --noEmit
+EXIT 0
+== eslint
+EXIT 0
