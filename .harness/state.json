@@ -30380,7 +30380,7 @@
       "architecture": "C4, C5, C7, C9, C11, C16",
       "requirements": [],
       "traces": "AC58, AC60",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "126d46a on m51zr-job06-live-proof",
@@ -30392,7 +30392,8 @@
           "status": "PASS",
           "evidence": [
             "Owner agreement 2026-10-19 (fresh, asked by the implement session before any restart; earlier agreements not relied on). Question: \"Last time, test job 06 got stuck: when the model's first attempt was turned down, the instructions it got next contradicted each other. That's now fixed and passes the offline tests. Next is running job 06 for real on the Mac. Each try restarts the server on the new code, runs that one job (usually 20–40 minutes), and I watch it live and stop it if it hangs for 15 minutes. If a try fails, I can fix it within what we already agreed and try again, up to 3 tries in total. Anything that would change the rules comes back to you. OK to start?\" Options offered: \"Yes, up to 3 tries (Recommended)\" / \"Just 1 try\" / \"Not now\". Answer (verbatim): \"Yes, up to 3 tries (Recommended)\". Covers up to 3 tries, each one com.harness.server restart onto the current code plus one run of job 06 (06-py-greet-default), under AC56 terms with the M51zm/M51zn tooling. Tries used so far: 0 of 3.",
-            "Readiness after the one owner-agreed restart (T1, verifier PASS): .harness/evidence/M51zr/try1/readiness.log exit 0, failures 0 - started-after-head (HEAD d386480), job model qwen3-coder-next:latest num_ctx 32768, review model qwen3.8:27b installed (FR82), Ollama 0.32.14. One kickstart 2026-10-19T11:45:20Z pid 91059 -> 7721 (try1/restart.log). Tries used: 1 of 3."
+            "Readiness after the one owner-agreed restart (T1, verifier PASS): .harness/evidence/M51zr/try1/readiness.log exit 0, failures 0 - started-after-head (HEAD d386480), job model qwen3-coder-next:latest num_ctx 32768, review model qwen3.8:27b installed (FR82), Ollama 0.32.14. One kickstart 2026-10-19T11:45:20Z pid 91059 -> 7721 (try1/restart.log). Tries used: 1 of 3.",
+            "M51zr-AC1 try 2 readiness (T3, Mid attempt 3, verifier PASS .harness/evidence/M51zr-T3-verifier.log): pre-check 61 jobs all terminal (try2/pre-restart.log); exactly one kickstart 2026-10-19T14:08:27Z pid 7721 -> 28980 (try2/restart.log); try2/readiness.log exit 0, failures 0 - started-after-head (HEAD 776ad29), job model qwen3-coder-next:latest num_ctx 32768 (FR81), review_model qwen3.8:27b and installed (FR82), Ollama 0.32.14. Tries used: 2 of 3."
           ]
         },
         {
@@ -30400,29 +30401,53 @@
           "text": "Each try runs job 06 (`06-py-greet-default`) alone through the server API with scripted owner answers; a Claude session watches it live and keeps a timestamped log under `.harness/evidence/M51zr/try<n>/`, stopping the job early only once it is stuck or shows no new job event for 15 minutes; the saved job record holds the full request and the reply of every model call.",
           "status": "PASS",
           "evidence": [
-            "Try 1: job 06 alone launched by the M51zm driver (spec .harness/evidence/M51/jobs/06-py-greet-default.json) as job 26136ab9-29f0-4936-9f40-8d03e2b65f81 at 11:45:41Z; watched live by this orchestrator session with bounded 60 s checks (.harness/evidence/M51zr/watch.py) appended to try1/watch.log from 11:47:14Z to the end; longest quiet spell under 2 min, never stuck, no early stop; reached ready_for_sign_off 11:52:47.859Z (23 events; scenario reviews 1-4 failed, proposal_rejected attempt 1 (new step matching library step), proposal 1 approved, step-file checks attempt 1 passed, red gate passed, 2 tasks committed 6d3c66e, fe4fe38). Driver: 427.8 s, 21 model calls (try1/results.json, live-run.log). Saved record try1/records/06-py-greet-default.json: 21/21 calls with non-empty request and reply, none clipped (try1/record-calls.log)."
+            "Try 1: job 06 alone launched by the M51zm driver (spec .harness/evidence/M51/jobs/06-py-greet-default.json) as job 26136ab9-29f0-4936-9f40-8d03e2b65f81 at 11:45:41Z; watched live by this orchestrator session with bounded 60 s checks (.harness/evidence/M51zr/watch.py) appended to try1/watch.log from 11:47:14Z to the end; longest quiet spell under 2 min, never stuck, no early stop; reached ready_for_sign_off 11:52:47.859Z (23 events; scenario reviews 1-4 failed, proposal_rejected attempt 1 (new step matching library step), proposal 1 approved, step-file checks attempt 1 passed, red gate passed, 2 tasks committed 6d3c66e, fe4fe38). Driver: 427.8 s, 21 model calls (try1/results.json, live-run.log). Saved record try1/records/06-py-greet-default.json: 21/21 calls with non-empty request and reply, none clipped (try1/record-calls.log).",
+            "M51zr-AC2 try 2: job 06 alone launched by the M51zm driver as job 25fae74b-d950-440d-9867-8118b2cd6fcc at 14:08:46Z (try2/launch.log, live-run.log; verifier confirmed exactly one job created after 14:08:00Z); watched live by the orchestrator session with bounded 60 s checks (.harness/evidence/M51zr/watch.py) in try2/watch.log from 14:10:33Z to the end; longest gap between job events 102 s (feature_written -> step_file_checks), never stuck, no early stop. Reached ready_for_sign_off 14:16:56.075Z (27 events: proposal_rejected x2, scenario_review x2, proposal approved, step-file checks/review x2, red_gate, checks_frozen, plan_accepted, check_failed x3 with task_retry and task_retry_fresh, task_committed, tasks_checked). Saved record try2/records/06-py-greet-default.json: 42/42 model calls with non-empty request and reply, matching driver model_calls 42 (try2/record-calls.log; verifier recount 42/42)."
           ]
         },
         {
           "id": "M51zr-AC3",
           "text": "Between tries only fixes within the agreed requirements are made, each through a planned, checked and reviewed milestone, with any fix needing a requirement change stopped and taken to the owner; the tries stop at the first pass, and after a third failed try the result is taken to the owner. Amended 2026-10-19 (AC58, requirements commit eee88af): try 1 stays a recorded failure (not re-scored); the next try is try 2 of 3, launched only after M51zt (AC60) is DONE and with a fresh owner OK asked in plain words and recorded verbatim.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "After try 1 (1 of 3): no restart, no launch, no code change. The fix try 1 needs is not within the agreed requirements (see next_step / escalation); stopped and taken to the owner per AC3, 2026-10-19.",
-            "Escalation resolved 2026-10-19 by the owner decision 2026-10-19 on the M51zr try-1 escalation (BLOCKED e2be99d; requirements Decisions, \"AC58 try 1: whitespace-only edits to existing tests are not protected-file changes\"), \"Spacing only (Recommended)\", \"Run job 06 again\", full write-up agreed \"Yes, save it (Recommended)\", agreed as AC60 with AC58/AC59 amended in requirements commit eee88af. Owner's answers: how loose (spacing only / spacing, comments and layout): \"Spacing only (Recommended)\" -> AC60; try 1 (re-check try 1's saved work and count it / run job 06 again): \"Run job 06 again\" -> AC58 amended. M51zr BLOCKED -> IN_PROGRESS, waiting behind M51zt. Tries used remain 1 of 3; try 1 stays a recorded failure (not re-scored). Try 2 of 3 is launched only after M51zt (AC60) is DONE and with a fresh owner OK asked in plain words and recorded verbatim (the earlier 'Yes, up to 3 tries' OK is not relied on for try 2). The escalation's recommended decision (protect pre-existing tests in the server) was not taken; FR67/FR69 unchanged."
+            "Escalation resolved 2026-10-19 by the owner decision 2026-10-19 on the M51zr try-1 escalation (BLOCKED e2be99d; requirements Decisions, \"AC58 try 1: whitespace-only edits to existing tests are not protected-file changes\"), \"Spacing only (Recommended)\", \"Run job 06 again\", full write-up agreed \"Yes, save it (Recommended)\", agreed as AC60 with AC58/AC59 amended in requirements commit eee88af. Owner's answers: how loose (spacing only / spacing, comments and layout): \"Spacing only (Recommended)\" -> AC60; try 1 (re-check try 1's saved work and count it / run job 06 again): \"Run job 06 again\" -> AC58 amended. M51zr BLOCKED -> IN_PROGRESS, waiting behind M51zt. Tries used remain 1 of 3; try 1 stays a recorded failure (not re-scored). Try 2 of 3 is launched only after M51zt (AC60) is DONE and with a fresh owner OK asked in plain words and recorded verbatim (the earlier 'Yes, up to 3 tries' OK is not relied on for try 2). The escalation's recommended decision (protect pre-existing tests in the server) was not taken; FR67/FR69 unchanged.",
+            "M51zr-AC3: try 2 of 3 launched only after M51zt (AC60) DONE c858730 and the fresh owner OK 'Yes, tries 2 and 3 (Recommended)'; no code changed between try 1 and try 2 other than the planned, checked and reviewed M51zt; try 2 passed, so the tries stop at the first pass (try 3 not used). Try 1 stays a recorded failure, not re-scored. Tries used: 2 of 3."
           ]
         },
         {
           "id": "M51zr-AC4",
           "text": "Passing try: job 06 reaches *ready for sign-off*; the branch-check script re-runs its checks from its branch with every check exiting 0; and no commit changes a frozen or protected file other than an FR84-allowed replacement, judged by the branch-check script under AC60's whitespace-only rule (a TEST-WHITESPACE line is not a protected-file change) (branch-check output saved under `.harness/evidence/M51zr/`).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "Try 1 NOT passing: job reached ready_for_sign_off and the branch-check script (.harness/evidence/M51zr/branch-checks.log, exit 0, branch tip fe4fe38 unchanged before/after per branch-tip.log) re-ran final_unit (uv run pytest) and final_scenarios (uv run behave) with exit 0, but reports FROZEN-CHANGE 06-py-greet-default fe4fe38 tests/test_greet.py (protected-test, status M) and no OK line. Diff (git -C ~/Projects/ken-code/m51-py show fe4fe38 -- tests/test_greet.py): the existing line `assert greet(\"Ken\") == \"Hello, Ken!\"` is rewritten identically but the file loses its final newline. The record lists protected_tests as [] - the server did not stop the job from touching the existing test file.",
-            "Try 1 stays a recorded failure under AC58 as amended (requirements commit eee88af): not re-scored under AC60. AC4 is PENDING a passing try 2 or 3."
+            "Try 1 stays a recorded failure under AC58 as amended (requirements commit eee88af): not re-scored under AC60. AC4 is PENDING a passing try 2 or 3.",
+            "M51zr-AC4 try 2 PASSING (T4, Cheap attempt 1, verifier PASS .harness/evidence/M51zr-T4-verifier.log): job 06 at ready_for_sign_off; `bash server/scripts/m51-branch-checks.sh .harness/evidence/M51zr/try2/results.json` exit 0 (try2/branch-checks.log): `CHECK 06-py-greet-default final_unit exit 0: uv run pytest`, `CHECK 06-py-greet-default final_scenarios exit 0: uv run behave`, `FROZEN-LOCK` x2 (c1176cb feature + steps, status A), `TEST-ADD 06-py-greet-default 3b68639 tests/test_greet.py (protected-test, status M, new tests only)`, `OK no frozen/protected change 06-py-greet-default`, `PROJECT TREES IDENTICAL before and after`; no FROZEN-CHANGE, CHECK-FAIL, ALLOWED-REPLACEMENT or TEST-WHITESPACE line (AC60's whitespace rule not exercised). Branch ken-code/25fae74b-d950-440d-9867-8118b2cd6fcc tip 3b68639 unchanged before/after (try2/branch-tip.log). Verifier read the test diff c187837..3b68639: additions only, existing test unchanged."
           ]
         }
       ],
-      "validation": [],
+      "validation": [
+        {
+          "command": "bash server/scripts/m51-branch-checks.sh .harness/evidence/M51zr/try2/results.json",
+          "result": "PASS exit 0; final_unit/final_scenarios exit 0; OK no frozen/protected change",
+          "artifact": ".harness/evidence/M51zr/try2/branch-checks.log"
+        },
+        {
+          "command": "record-call completeness over try2/records/06-py-greet-default.json",
+          "result": "42/42",
+          "artifact": ".harness/evidence/M51zr/try2/record-calls.log"
+        },
+        {
+          "command": "M51_JOB_MODEL=qwen3-coder-next:latest bash server/scripts/m51-readiness.sh",
+          "result": "exit 0, failures 0",
+          "artifact": ".harness/evidence/M51zr/try2/readiness.log"
+        },
+        {
+          "command": "full server bun test",
+          "result": "NOT RUN (owner instruction 2026-10-18; no code changed in M51zr)",
+          "artifact": null
+        }
+      ],
       "follow_ups": [
         "Archived M51 detail to .harness/archive/M51.md at M51zr open (milestones.md 2099 -> 1632 lines; 481 lines moved unchanged, heading/Status/Outcome/Owns kept with Detail pointer).",
         "Branch ken-code/26136ab9-29f0-4936-9f40-8d03e2b65f81 in ~/Projects/ken-code/m51-py kept unchanged (tip fe4fe38) as try 1 evidence.",
@@ -30487,8 +30512,37 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "live Mac operation with one owner-consented restart (same tier as M51zr-T1)"
           },
-          "attempts": [],
-          "status": "ROUTED"
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "detail": "pre-check all terminal; one kickstart 14:08:27Z pid 7721->28980; readiness exit 0; job 06 launched as 25fae74b-d950-440d-9867-8118b2cd6fcc at 14:08:46Z; verifier PASS (.harness/evidence/M51zr-T3-verifier.log)"
+            }
+          ],
+          "status": "ACCEPTED"
+        },
+        {
+          "id": "M51zr-T4",
+          "title": "try 2 evidence: branch-check run under AC60 and model-call completeness",
+          "packet": ".harness/tasks/M51zr-T4.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "read-only run of an existing reviewed script plus a counting check"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "detail": "branch-check exit 0, both final checks exit 0, OK no frozen/protected change (TEST-ADD only); 42/42 calls; verifier PASS (.harness/evidence/M51zr-T4-verifier.log)"
+            }
+          ],
+          "status": "ACCEPTED"
         }
       ],
       "live_watch": {
@@ -30500,8 +30554,17 @@
         "result": "ready_for_sign_off at 2026-10-19T11:52:47.859Z (23 events); longest quiet spell ~3 min (11:49:28 feature_written -> 11:51:08 step_file_checks; 11:51:08 -> 11:52:24); no early stop; AC4 failed on try 1 (protected test file changed: final newline dropped)",
         "tries_used": 1
       },
-      "next_step": "Try 2 of 3 (owner OK 'Yes, tries 2 and 3 (Recommended)'): T3 restart+readiness+launch into .harness/evidence/M51zr/try2/, watch live with watch.py into try2/watch.log, then T4 branch-check (AC60) + record-call completeness into try2/. Previous next_step superseded.",
-      "escalation_resolution": "Escalation resolved 2026-10-19 by the owner decision 2026-10-19 on the M51zr try-1 escalation (BLOCKED e2be99d; requirements Decisions, \"AC58 try 1: whitespace-only edits to existing tests are not protected-file changes\"), \"Spacing only (Recommended)\", \"Run job 06 again\", full write-up agreed \"Yes, save it (Recommended)\", agreed as AC60 with AC58/AC59 amended in requirements commit eee88af. Owner's answers: how loose (spacing only / spacing, comments and layout): \"Spacing only (Recommended)\" -> AC60; try 1 (re-check try 1's saved work and count it / run job 06 again): \"Run job 06 again\" -> AC58 amended. M51zr BLOCKED -> IN_PROGRESS, waiting behind M51zt. Tries used remain 1 of 3; try 1 stays a recorded failure (not re-scored). Try 2 of 3 is launched only after M51zt (AC60) is DONE and with a fresh owner OK asked in plain words and recorded verbatim (the earlier 'Yes, up to 3 tries' OK is not relied on for try 2). The escalation's recommended decision (protect pre-existing tests in the server) was not taken; FR67/FR69 unchanged."
+      "next_step": "REVIEW: fresh milestone review of M51zr (proof-only; diff 126d46a..HEAD also carries M51zt's reviewed commits 7f48833..c858730). Reviewer re-runs the try-2 branch-check script read-only; no restart, no job launch. Branch ken-code/25fae74b-d950-440d-9867-8118b2cd6fcc in ~/Projects/ken-code/m51-py (tip 3b68639) and try-1 branch (tip fe4fe38) kept unchanged.",
+      "escalation_resolution": "Escalation resolved 2026-10-19 by the owner decision 2026-10-19 on the M51zr try-1 escalation (BLOCKED e2be99d; requirements Decisions, \"AC58 try 1: whitespace-only edits to existing tests are not protected-file changes\"), \"Spacing only (Recommended)\", \"Run job 06 again\", full write-up agreed \"Yes, save it (Recommended)\", agreed as AC60 with AC58/AC59 amended in requirements commit eee88af. Owner's answers: how loose (spacing only / spacing, comments and layout): \"Spacing only (Recommended)\" -> AC60; try 1 (re-check try 1's saved work and count it / run job 06 again): \"Run job 06 again\" -> AC58 amended. M51zr BLOCKED -> IN_PROGRESS, waiting behind M51zt. Tries used remain 1 of 3; try 1 stays a recorded failure (not re-scored). Try 2 of 3 is launched only after M51zt (AC60) is DONE and with a fresh owner OK asked in plain words and recorded verbatim (the earlier 'Yes, up to 3 tries' OK is not relied on for try 2). The escalation's recommended decision (protect pre-existing tests in the server) was not taken; FR67/FR69 unchanged.",
+      "live_watch_try2": {
+        "try": 2,
+        "job_id": "25fae74b-d950-440d-9867-8118b2cd6fcc",
+        "launched": "2026-10-19T14:08:46Z",
+        "watch_log": ".harness/evidence/M51zr/try2/watch.log",
+        "watcher": ".harness/evidence/M51zr/watch.py",
+        "result": "ready_for_sign_off at 2026-10-19T14:16:56.075Z (27 events); longest gap between events 102 s; no early stop; AC4 met",
+        "tries_used": 2
+      }
     },
     "M51zs": {
       "id": "M51zs",

@@ -1,0 +1,19 @@
+# M51zr-T4 verifier log
+commit: e422599c9833415cd9c83284c247bbc47c318235
+date: 2026-10-19T14:19:00Z
+command: bash -c 'cd /Users/ryankenny/Projects/CodingHarnessv2/.harness/evidence/M51zr/try2 && test "$(cat branch-checks.exit)" = 0 && test "$(grep -c "^CHECK-FAIL\|^FROZEN-CHANGE" branch-checks.log)" = 0 && grep "^CHECK 06-py-greet-default final_.* exit 0" branch-checks.log && grep "^OK no frozen" branch-checks.log && test "$(grep -c ^BEFORE branch-tip.log)" = 1 && test "$(awk "{print \$2}" branch-tip.log | sort -u | wc -l | tr -d " ")" = 1 && tail -1 record-calls.log'
+CHECK 06-py-greet-default final_unit exit 0: uv run pytest
+CHECK 06-py-greet-default final_scenarios exit 0: uv run behave
+OK no frozen/protected change 06-py-greet-default
+TOTAL 42 calls; request+reply complete: 42/42
+exit status: 0
+--- step count check:
+{'questions': 1, 'proposal': 4, 'scenario_review': 2, 'step_definitions': 2, 'step_definition_review': 2, 'plan': 1, 'worker': 30} sum 42
+by_step matches: True
+--- git diff vs e422599 names:
+--- status:
+?? .harness/evidence/M51zr-T4-verifier.log
+?? .harness/evidence/M51zr/try2/branch-checks.exit
+?? .harness/evidence/M51zr/try2/branch-checks.log
+?? .harness/evidence/M51zr/try2/branch-tip.log
+?? .harness/evidence/M51zr/try2/record-calls.log
