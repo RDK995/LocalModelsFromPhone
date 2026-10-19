@@ -114,3 +114,28 @@ describe("M51zq retry request: the check's reason wins over conflicting review a
     expect(retry.slice(matches)).not.toContain("The Given never says");
   });
 });
+
+describe("M51zq retry request: a repeated rejected answer is called out", () => {
+  const proposalRequests = () => requests.filter((r) => r.format?.properties?.scenarios);
+  const lastUser = (r: any) => [...r.messages].reverse().find((m: any) => m.role === "user").content as string;
+  const clash = proposal([{ new_step: "a name is set" }], [{ new_step: "I wave" }], [{ new_step: 'the greeting is "Hello, friend!"' }]);
+
+  it("M51zq-AC4: the same rejected reply again is named a repeat with the step to change, requests never repeat, and 3 attempts still end stuck", async () => {
+    replies.length = 0;
+    requests.length = 0;
+    replies.push(noQuestions, clash, clash, clash);
+    const created = (await (await post("/v1/jobs", { project: "demo", request: "greet people" })).json()) as any;
+    const stuck = await waitFor(created.id, "stuck");
+    expect(stuck.stuck.reason).toBe("The model gave no usable scenario proposal in 3 attempts.");
+    const calls = stuck.model_calls.filter((c: any) => c.step === "proposal");
+    expect(calls).toHaveLength(3);
+    const reqs = proposalRequests();
+    expect(reqs).toHaveLength(3);
+    expect(lastUser(reqs[1])).not.toContain("the same as the one just rejected");
+    const second = lastUser(reqs[2]);
+    expect(second).toContain("Your answer is the same as the one just rejected");
+    expect(second).toContain('Change the step "the greeting is "Hello, friend!"".');
+    // consecutive recorded proposal requests all differ
+    for (let i = 1; i < calls.length; i++) expect(JSON.stringify(calls[i].request)).not.toBe(JSON.stringify(calls[i - 1].request));
+  });
+});

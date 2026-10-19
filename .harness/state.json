@@ -30035,7 +30035,9 @@
           "id": "M51zq-AC4",
           "text": "Through the server API with a scripted fake Ollama that returns the same proposal reply again after it was rejected, the next proposal request says the answer is a repeat of the rejected one and names the step to change, and no two consecutive proposal requests sent in the job are identical; FR66's MAX_PROPOSAL_ATTEMPTS stays 3 and a job whose replies never become usable still ends stuck after 3 attempts with the same reason text. Tests fail on the code at 1b6e42c.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "M51zq-T3 (Mid, attempt 3, PASS): proposeScenarios detects a reply identical (same JSON or text) to the one just rejected and prefixes the next reason with \"Your answer is the same as the one just rejected. Change the step \\\"<step>\\\".\" (libraryMatch.step, else first quoted string, else \"Change the proposal.\"); API test in server/src/http/jobsProposalRetryFixes.test.ts with three identical replies asserts repeat note naming the step, every consecutive pair of recorded proposal requests differs, 3 proposal calls, stuck reason \"The model gave no usable scenario proposal in 3 attempts.\"; red on HEAD 03da7d8 jobs.ts (exit 1), green focused 9-file command 117 pass 0 fail, typecheck exit 0 (.harness/evidence/M51zq-T3-verifier.log). MAX_PROPOSAL_ATTEMPTS unchanged at 3."
+          ]
         },
         {
           "id": "M51zq-AC5",
@@ -30115,8 +30117,17 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "repeat detection in the proposal retry loop"
           },
-          "attempts": [],
-          "status": "PENDING"
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M51zq-T3-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED"
         },
         {
           "id": "M51zq-T4",

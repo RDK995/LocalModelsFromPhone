@@ -40,6 +40,14 @@ import { SCENARIO_REVIEW_EXAMPLES, STEP_DEFINITION_REVIEW_EXAMPLES } from "./rev
 
 export const MAX_QUESTION_ATTEMPTS = 3;
 export const MAX_PROPOSAL_ATTEMPTS = 3;
+const ordinal = (n: number): string => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[n % 10] ?? "th"}`;
+const sameJson = (text: string, value: unknown): boolean => {
+  try {
+    return JSON.stringify(JSON.parse(text)) === JSON.stringify(value);
+  } catch {
+    return false;
+  }
+};
 
 /** M51zq: quotes of every kind to one form, and lower case, so wording in a review reason can be compared with a step. */
 const normaliseWording = (text: string): string => text.replace(/[\u2018\u2019\u201c\u201d'"]/g, '"').toLowerCase();
@@ -2241,6 +2249,7 @@ export class JobService {
     // FR71: what the give-up shows: the last reply (or rejection note) and one line per unusable attempt.
     let lastOutput = "";
     let rejectedAttempt: { reply: string; reason: string } | null = null;
+    let repeats = 0; // M51zq: how many times in a row the model sent back the reply it was just rejected for
     const stepsTried: string[] = [];
     // FR78 (A): the reviewer's reasons on the last failed review (fed back to the proposer), and how many reviews were made.
     let reviewNote = "";
@@ -2281,7 +2290,15 @@ export class JobService {
             const checkReason = detail ?? "The reply was not a valid scenario proposal.";
             const kept = reviewReasons.filter((r) => !(libraryMatch && reviewObjectionConflicts(r.reason, libraryMatch)));
             const objection = kept.length === 0 ? "" : `A reviewer also objected to your earlier version:\n${kept.map((r) => `- ${r.scenario}: ${r.reason}`).join("\n")}\n\nThis check takes precedence over any earlier reviewer advice:\n`;
-            rejectedAttempt = { reply: content, reason: objection + checkReason };
+            // M51zq: the same reply as the one just rejected is called out, naming the step to change, so the next request is never identical.
+            const previous: string | undefined = (rejectedAttempt as { reply: string; reason: string } | null)?.reply;
+            const same: boolean = previous !== undefined && (previous === content || (parsed !== undefined && sameJson(previous, parsed)));
+            repeats = same ? repeats + 1 : 0;
+            const step = libraryMatch?.step ?? /"([^"]+)"/.exec(checkReason)?.[1];
+            const repeatNote: string = same
+              ? `Your answer is the same as the one just rejected${repeats > 1 ? ` (${ordinal(repeats + 1)} time)` : ""}. ${step ? `Change the step "${step}".` : "Change the proposal."}\n`
+              : "";
+            rejectedAttempt = { reply: content, reason: repeatNote + objection + checkReason };
           }
         } catch (error) {
           detail = error instanceof Error ? error.message : String(error);
