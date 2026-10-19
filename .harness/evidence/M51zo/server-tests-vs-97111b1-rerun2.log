@@ -1,0 +1,42 @@
+== git diff --stat 97111b1 HEAD -- server
+ server/scripts/m51-branch-checks.sh                |  44 ++-
+ server/scripts/m51-branch-checks.test.ts           | 144 ++++++++++
+ server/scripts/m51-live-jobs.test.ts               |  61 ++++
+ server/scripts/m51-live-jobs.ts                    |  21 +-
+ server/src/http/deepResearchUnreadable.test.ts     |   9 +-
+ server/src/http/jobRoutes.ts                       |  17 ++
+ server/src/http/jobsLibraryStepApprove.test.ts     | 214 ++++++++++++++
+ server/src/http/jobsLibraryStepReplacement.test.ts | 236 +++++++++++++++
+ server/src/http/jobsLibraryStepRequest.test.ts     | 234 +++++++++++++++
+ server/src/http/jobsModelCallRequest.test.ts       | 122 ++++++++
+ server/src/http/jobsPlanTestOnlyTask.test.ts       | 140 +++++++++
+ server/src/http/jobsProposalLibraryMatch.test.ts   | 102 +++++++
+ server/src/http/jobsRecord.test.ts                 |  29 +-
+ server/src/http/jobsSignOffApprove.test.ts         |  18 +-
+ server/src/jobs/jobModel.ts                        |   8 +
+ server/src/jobs/jobQueue.ts                        |  13 +-
+ server/src/jobs/jobStore.ts                        |  33 ++-
+ server/src/jobs/jobs.ts                            | 319 ++++++++++++++++++---
+ server/src/jobs/libraryStepReplacement.test.ts     |  64 +++++
+ server/src/jobs/libraryStepReplacement.ts          |  65 +++++
+ server/src/jobs/redGate.test.ts                    |  58 ++++
+ server/src/jobs/redGate.ts                         |  20 +-
+ server/src/jobs/redGatePython.test.ts              |  53 ++++
+ server/src/jobs/redGatePython.ts                   |  38 ++-
+ server/src/jobs/redGateTypescript.ts               |  40 ++-
+ server/src/jobs/scenarios.test.ts                  |  54 ++++
+ server/src/jobs/scenarios.ts                       |  63 ++++
+ server/src/jobs/stepDefinitions.test.ts            |  47 ++-
+ server/src/jobs/stepDefinitions.ts                 |  87 +++---
+ server/src/jobs/stepFileChecks.test.ts             |  28 ++
+ server/src/jobs/stepFileChecks.ts                  |   7 +-
+ server/src/jobs/taskPlan.test.ts                   | 130 +++++++++
+ server/src/jobs/taskPlan.ts                        |  45 ++-
+ 33 files changed, 2442 insertions(+), 121 deletions(-)
+exit 0
+== deleted files
+== removed/added skip/only/todo and removed it/test/describe lines in test files
+grep exit 1
+== removed it/test/describe count and added count
+0
+98
