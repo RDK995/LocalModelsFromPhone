@@ -30240,16 +30240,19 @@
         {
           "id": "M51zr-AC1",
           "text": "Before any restart the owner is asked and agrees to up to 3 tries, each one com.harness.server restart onto the current code plus one run of job 06 (answer recorded verbatim; earlier agreements do not carry over); a read-only readiness check then shows the server running that code with the FR81 job model, the FR82 review model and the pinned Ollama version.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "Owner agreement 2026-10-19 (fresh, asked by the implement session before any restart; earlier agreements not relied on). Question: \"Last time, test job 06 got stuck: when the model's first attempt was turned down, the instructions it got next contradicted each other. That's now fixed and passes the offline tests. Next is running job 06 for real on the Mac. Each try restarts the server on the new code, runs that one job (usually 20–40 minutes), and I watch it live and stop it if it hangs for 15 minutes. If a try fails, I can fix it within what we already agreed and try again, up to 3 tries in total. Anything that would change the rules comes back to you. OK to start?\" Options offered: \"Yes, up to 3 tries (Recommended)\" / \"Just 1 try\" / \"Not now\". Answer (verbatim): \"Yes, up to 3 tries (Recommended)\". Covers up to 3 tries, each one com.harness.server restart onto the current code plus one run of job 06 (06-py-greet-default), under AC56 terms with the M51zm/M51zn tooling. Tries used so far: 0 of 3."
+            "Owner agreement 2026-10-19 (fresh, asked by the implement session before any restart; earlier agreements not relied on). Question: \"Last time, test job 06 got stuck: when the model's first attempt was turned down, the instructions it got next contradicted each other. That's now fixed and passes the offline tests. Next is running job 06 for real on the Mac. Each try restarts the server on the new code, runs that one job (usually 20–40 minutes), and I watch it live and stop it if it hangs for 15 minutes. If a try fails, I can fix it within what we already agreed and try again, up to 3 tries in total. Anything that would change the rules comes back to you. OK to start?\" Options offered: \"Yes, up to 3 tries (Recommended)\" / \"Just 1 try\" / \"Not now\". Answer (verbatim): \"Yes, up to 3 tries (Recommended)\". Covers up to 3 tries, each one com.harness.server restart onto the current code plus one run of job 06 (06-py-greet-default), under AC56 terms with the M51zm/M51zn tooling. Tries used so far: 0 of 3.",
+            "Readiness after the one owner-agreed restart (T1, verifier PASS): .harness/evidence/M51zr/try1/readiness.log exit 0, failures 0 - started-after-head (HEAD d386480), job model qwen3-coder-next:latest num_ctx 32768, review model qwen3.8:27b installed (FR82), Ollama 0.32.14. One kickstart 2026-10-19T11:45:20Z pid 91059 -> 7721 (try1/restart.log). Tries used: 1 of 3."
           ]
         },
         {
           "id": "M51zr-AC2",
           "text": "Each try runs job 06 (`06-py-greet-default`) alone through the server API with scripted owner answers; a Claude session watches it live and keeps a timestamped log under `.harness/evidence/M51zr/try<n>/`, stopping the job early only once it is stuck or shows no new job event for 15 minutes; the saved job record holds the full request and the reply of every model call.",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "Try 1: job 06 alone launched by the M51zm driver (spec .harness/evidence/M51/jobs/06-py-greet-default.json) as job 26136ab9-29f0-4936-9f40-8d03e2b65f81 at 11:45:41Z; watched live by this orchestrator session with bounded 60 s checks (.harness/evidence/M51zr/watch.py) appended to try1/watch.log from 11:47:14Z to the end; longest quiet spell under 2 min, never stuck, no early stop; reached ready_for_sign_off 11:52:47.859Z (23 events; scenario reviews 1-4 failed, proposal_rejected attempt 1 (new step matching library step), proposal 1 approved, step-file checks attempt 1 passed, red gate passed, 2 tasks committed 6d3c66e, fe4fe38). Driver: 427.8 s, 21 model calls (try1/results.json, live-run.log). Saved record try1/records/06-py-greet-default.json: 21/21 calls with non-empty request and reply, none clipped (try1/record-calls.log)."
+          ]
         },
         {
           "id": "M51zr-AC3",
@@ -30260,8 +30263,10 @@
         {
           "id": "M51zr-AC4",
           "text": "Passing try: job 06 reaches *ready for sign-off*; the branch-check script re-runs its checks from its branch with every check exiting 0; and no commit changes a frozen or protected file other than an FR84-allowed replacement (branch-check output saved under `.harness/evidence/M51zr/`).",
-          "status": "PENDING",
-          "evidence": []
+          "status": "FAIL",
+          "evidence": [
+            "Try 1 NOT passing: job reached ready_for_sign_off and the branch-check script (.harness/evidence/M51zr/branch-checks.log, exit 0, branch tip fe4fe38 unchanged before/after per branch-tip.log) re-ran final_unit (uv run pytest) and final_scenarios (uv run behave) with exit 0, but reports FROZEN-CHANGE 06-py-greet-default fe4fe38 tests/test_greet.py (protected-test, status M) and no OK line. Diff (git -C ~/Projects/ken-code/m51-py show fe4fe38 -- tests/test_greet.py): the existing line `assert greet(\"Ken\") == \"Hello, Ken!\"` is rewritten identically but the file loses its final newline. The record lists protected_tests as [] - the server did not stop the job from touching the existing test file."
+          ]
         }
       ],
       "validation": [],
@@ -30273,7 +30278,60 @@
       "planning_notes": [
         "Planning note: Planned 2026-10-19 (owner decision 2026-10-19 on the run-9 job 06 diagnosis (requirements Decisions, \"After run 9: fix job 06's proposal dead end, job 06 alone, then all six, before M52\"), \"Fix all three of ours (Recommended)\", \"Before the iPhone test (Recommended)\", \"Yes, re-run all six\", agreed as AC57-AC59 in requirements commit 1b6e42c). Size/shape: 4 criteria (run it); shape OK (server API on the live Mac). The live tries need a fresh owner OK first (AC1), as M51zn did; part 2 of a three-way plan split on IMPLEMENTATION_PLUS_LIVE_PROOF and MULTIPLE_OUTCOMES."
       ],
-      "tasks": []
+      "tasks": [
+        {
+          "id": "M51zr-T1",
+          "title": "try 1: one restart, readiness, launch job 06 alone",
+          "packet": ".harness/tasks/M51zr-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "live Mac operation with one owner-consented restart"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "detail": "pre-check 60 jobs all terminal; one kickstart 11:45:20Z pid 91059->7721; readiness exit 0, 0 FAIL; job 06 launched as 26136ab9-29f0-4936-9f40-8d03e2b65f81 at 11:45:41Z; verifier PASS (.harness/evidence/M51zr-T1-verifier.log)"
+            }
+          ],
+          "status": "ACCEPTED"
+        },
+        {
+          "id": "M51zr-T2",
+          "title": "try 1 evidence: branch-check run and model-call completeness",
+          "packet": ".harness/tasks/M51zr-T2.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "read-only run of an existing reviewed script plus a counting check"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "FAIL (outcome, not execution)",
+              "detail": "steps ran once each as packeted; branch-check exit 0, final_unit and final_scenarios exit 0, model calls 21/21 complete; packet Tests failed only at the 'OK no frozen' grep because the script reports FROZEN-CHANGE fe4fe38 tests/test_greet.py (protected-test, status M). Orchestrator read the artifacts and the diff directly (read-only): the job's task-2 commit rewrote the existing assertion line unchanged except it dropped the file's final newline. Re-running the task cannot change the job branch, so no ladder rung is climbed; the evidence stands."
+            }
+          ],
+          "status": "ACCEPTED (evidence); outcome: AC4 not met on try 1"
+        }
+      ],
+      "live_watch": {
+        "try": 1,
+        "job_id": "26136ab9-29f0-4936-9f40-8d03e2b65f81",
+        "launched": "2026-10-19T11:45:41Z",
+        "watch_log": ".harness/evidence/M51zr/try1/watch.log",
+        "watcher": ".harness/evidence/M51zr/watch.py",
+        "result": "ready_for_sign_off at 2026-10-19T11:52:47.859Z (23 events); longest quiet spell ~3 min (11:49:28 feature_written -> 11:51:08 step_file_checks; 11:51:08 -> 11:52:24); no early stop; AC4 failed on try 1 (protected test file changed: final newline dropped)",
+        "tries_used": 1
+      },
+      "next_step": "CONTINUE (orchestrator turn budget reached). Try 1 used (1 of 3) and failed AC4 only. Next invocation, per M51zr-AC3: do NOT restart or launch. (1) Via navigator, locate the agreed requirement text on protected/existing unit tests (FR/AC that says a job may not change an existing test) and the server code that fills a job record's protected_tests and guards commits against changing them, and why protected_tests was [] for job 26136ab9. (2) If the fix is within agreed requirements (server should have refused/undone a commit that changes an existing test file, or the worker's write tool should not rewrite it), insert a planned milestone (e.g. M51zt) before M51zr's try 2, SPLIT-style return, as M51zp was inserted for M51zn. (3) If deciding needs a requirement change (e.g. whether a whitespace/end-of-file-only change to a protected test counts as a change), stop and take it to the owner in plain words. Keep branch ken-code/26136ab9-29f0-4936-9f40-8d03e2b65f81 in project m51-py unchanged."
     },
     "M51zs": {
       "id": "M51zs",
