@@ -1,0 +1,10 @@
+== verifier run 2026-10-19T07:23:28+01:00
+== HEAD: 69030bfcf2ab9a1d14234bad4d296e6e1ab02b03
+== CMD: grep -q thrown_away .harness/evidence/M51zn/try1/discard2-after.json ; cat .harness/evidence/M51zn/try1/readiness.exit ; grep -c '^FAIL' .harness/evidence/M51zn/try1/readiness.log ; kill -0 $(cat .harness/evidence/M51zn/try1/driver.pid) ; grep 'asked for' .harness/evidence/M51zn/try1/live-run.log
+grep_thrown_away_exit=0
+0
+0
+kill0_exit=0
+2026-10-19T06:21:48.040Z 02-ts-greet-title: job bb70efff-cdb6-4f32-9eaf-804dd90de814 asked for
+grep_asked_exit=0
+== overall exit of test line: 0

@@ -27727,7 +27727,9 @@
           "id": "M51zn-AC2",
           "text": "Each try runs job 02 (`02-ts-greet-title`) alone through the server API with scripted owner answers that allow a library-step replacement request; a Claude session watches it live and keeps a timestamped log under `.harness/evidence/M51zn/try<n>/`, stopping the job early only once it is stuck or shows no new job event for 15 minutes; the saved job record holds the full request and the reply of every model call.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T1 (try 1) Mid attempt 3 re-run with amended packet: PASS, verifier-confirmed (.harness/evidence/M51zn-T1-verifier.log; Tests line exit 0). Step 0: POST /v1/jobs/14ec0a41.../cancel HTTP 200 -> thrown_away (event 'cancelled while waiting_for_you'); counts changed only waiting_for_you -1 / thrown_away +1 (try1/discard2.log, jobs2-before/after.json). One kickstart 07:21:29+01:00 pid 12992 -> 10879 (try1/restart.log). Readiness exit 0, 0 FAIL: started-after-head (HEAD 69030bf), qwen3-coder-next:latest num_ctx 32768, review model qwen3.8:27b installed, Ollama 0.32.14 (try1/readiness.log). Job 02 launched alone, detached: job bb70efff-cdb6-4f32-9eaf-804dd90de814 at 2026-10-19T06:21:48Z (try1/launch.log, live-run.log). Watching (CONTINUE hand-off): last check 2026-10-19T06:24:12Z state running, last event feature_written 06:23:45Z, driver alive; log .harness/evidence/M51zn/try1/watch.log. Tries used: 1 of 3 (in progress). Next invocation: do NOT restart or relaunch; continue bounded single checks appending to watch.log until the job ends or the 15-minute no-new-event rule applies."
+          ]
         },
         {
           "id": "M51zn-AC3",
@@ -27767,9 +27769,16 @@
               "model": "sonnet",
               "result": "FAIL",
               "detail": "step 0: POST /v1/jobs/14ec0a41/throw-away -> HTTP 409 wrong_state (throw-away refuses a never-started waiting_for_you job); job unchanged; no restart, no launch; evidence try1/discard.log. Not a capability failure: wrong route in the packet. Packet amended to FR65 cancel (the server's throw-away for a not-started job, sets thrown_away)."
+            },
+            {
+              "attempt": "3 (re-run, amended packet)",
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "detail": "cancel 14ec0a41 -> thrown_away; one kickstart 12992->10879; readiness 0 FAIL; job 02 launched as bb70efff-cdb6-4f32-9eaf-804dd90de814; verifier PASS"
             }
           ],
-          "status": "IN_PROGRESS",
+          "status": "ACCEPTED",
           "packet_amended": "2026-10-19: step 0 authorised discard of 14ec0a41 added per owner decision; 2026-10-19: step 0b switched to POST /v1/jobs/<id>/cancel after throw-away returned 409"
         }
       ],
@@ -27790,6 +27799,19 @@
           "question": "The test hasn't started yet. Nothing on the Mac has been touched. There's an old job left over from the run you stopped yesterday. It's still sitting on the Mac waiting for an answer, and the Mac only runs one job at a time, so the new test would just wait behind it forever. That old run is over and its record is already saved. Can I throw the old job away and then start the test?",
           "answer": "Throw it away, then test"
         }
+      },
+      "live_watch": {
+        "try": 1,
+        "job_id": "bb70efff-cdb6-4f32-9eaf-804dd90de814",
+        "launched_at": "2026-10-19T06:21:48Z",
+        "driver_pid_file": ".harness/evidence/M51zn/try1/driver.pid",
+        "live_run_log": ".harness/evidence/M51zn/try1/live-run.log",
+        "watch_log": ".harness/evidence/M51zn/try1/watch.log",
+        "last_check": "2026-10-19T06:24:12Z",
+        "last_event_seen": "feature_written 2026-10-19T06:23:45.280Z (state running, 10 events; driver approved scenarios 06:23:44Z)",
+        "restart": "one kickstart 2026-10-19T07:21:29+01:00, pid 12992 -> 10879; NO further restart for try 1",
+        "tries_used": "1 of 3 (in progress)",
+        "stop_rule": "stop early only if stuck or no new job event for 15 minutes (M51zn-AC2)"
       }
     },
     "M51zo": {

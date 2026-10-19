@@ -1,0 +1,11 @@
+OK launchd: state=running pid=10879
+OK process-start: Mon 19 Oct 07:21:29 2026 (epoch 1792390889)
+OK commit: HEAD 69030bfcf2ab9a1d14234bad4d296e6e1ab02b03 descends from 5f73b8d
+OK started-after-head: process start 1792390889 > HEAD commit time 1792390845
+OK server-reply: GET /v1/state -> 200
+OK job-model-config: /Users/ryankenny/.phone-models/job-model.json: model=qwen3-coder-next:latest num_ctx=32768
+OK ollama-version: 0.32.14
+OK model-installed: qwen3-coder-next:latest in /api/tags
+failures: 0
+OK review-model: qwen3.8:27b
+OK review-model-installed: qwen3.8:27b in /api/tags
