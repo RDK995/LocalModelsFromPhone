@@ -1564,7 +1564,7 @@ bbd3e67 on m51zu-top-menu-dropdown
 
 ## M51zv — On Projects and Jobs, the create forms stay above the keyboard and Create works on the first tap
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -1591,7 +1591,19 @@ C1
 
 ### Evidence
 
+- T1 (Projects and Jobs forms inside KeyboardAvoidingView; FlatList keyboardShouldPersistTaps=handled; static tests) - routed Mid (ORDINARY_IMPLEMENTATION: layout change to two React Native screens, static checks do not settle on-device layout), attempt 3, PASS, verifier-confirmed (.harness/evidence/M51zv-T1-verifier.log); packet .harness/tasks/M51zv-T1.md; commit 76e20b8.
+- M51zv-AC1: keyboardHandling.test.ts M51zv-AC1 tests (projects.tsx, jobs.tsx): exactly one <KeyboardAvoidingView>...</KeyboardAvoidingView>, useHeaderHeight + keyboardVerticalOffset={headerHeight}, behavior={Platform.OS === "ios" ? "padding" : undefined}; opens before <FlatList and styles.form, closes after the Create testID - verifier .harness/evidence/M51zv-T1-verifier.log; commit 76e20b8
+- M51zv-AC2: keyboardHandling.test.ts M51zv-AC2 tests: FlatList opening tag carries keyboardShouldPersistTaps="handled", keyboardDismissMode="on-drag", style={styles.flex} (flex: { flex: 1 }), no scrollEnabled={false}; hasDismissMechanism true - verifier .harness/evidence/M51zv-T1-verifier.log; on-device scrolling is live proof in M52/AC50
+- M51zv-AC3: keyboardHandling.test.ts M51zv-AC3 tests (onPress={handleCreate} once, project-create/job-create testID once, submitNewProject(/submitNewJob( called); existing projectsScreen.test.ts and jobsScreens.structure.test.ts unmodified and passing - verifier .harness/evidence/M51zv-T1-verifier.log
+- M51zv-AC4: cd mobile && bun test exit 0, 1023 pass / 0 fail across 65 files (baseline 1017/0; includes M51zu headerMenu.test.ts and headerMenuWiring.test.ts); bun run typecheck exit 0; git diff 3ff56a3..76e20b8 outside .harness touches only mobile/src/app/projects.tsx, mobile/src/app/jobs.tsx, mobile/src/app-routing/keyboardHandling.test.ts - .harness/evidence/M51zv-T1-verifier.log
+
 ### Validation
+
+- `cd mobile && bun test` - exit 0, 1023 pass / 0 fail across 65 files (.harness/evidence/M51zv-T1-verifier.log)
+- `cd mobile && bun run typecheck` - exit 0
+- `cd mobile && bunx eslint src/app/projects.tsx src/app/jobs.tsx src/app-routing/keyboardHandling.test.ts --max-warnings 0` - exit 0
+- full server bun test - NOT RUN (owner rule 2026-10-18; no server file changed)
+- Milestone validation for the reviewer: `cd mobile && bun test && bun run typecheck`
 
 ### Review
 
