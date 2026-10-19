@@ -30001,51 +30001,59 @@
       "architecture": "C16 (jobs and projects, D-M36-1)",
       "requirements": [],
       "traces": "AC57",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "3de2c798ea138309f20228e2a6e8aa636437fc98 on m51zq-proposal-retry-fixes",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M51zq.md",
+        "result": "RECORDED: 4/4 files attributed; component C16 (context C4, C7); 2 edges; no claim mismatches"
+      },
       "criteria": [
         {
           "id": "M51zq-AC1",
           "text": "Through the server API with a scripted fake Ollama, the FR78(A) scenario-review request recorded in the job's model calls states that a step marked new may not use the words of an existing library step and that the review must not suggest such wording; a test asserts this and fails on the code at 1b6e42c.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "M51zq-T1 (Cheap, attempt 1, PASS): scenarioReviewRequest system prompt gains the library-wording rule; 'M51zq-AC1' test in server/src/http/jobsProposalRetryFixes.test.ts reads the scenario_review model call through the API; red on old jobs.ts (verifier revert check, exit 1), green after; focused 9-file command 113 pass 0 fail, typecheck exit 0 (.harness/evidence/M51zq-T1-verifier.log)."
+            "M51zq-T1 (Cheap, attempt 1, PASS): scenarioReviewRequest system prompt gains the library-wording rule; 'M51zq-AC1' test in server/src/http/jobsProposalRetryFixes.test.ts reads the scenario_review model call through the API; red on old jobs.ts (verifier revert check, exit 1), green after; focused 9-file command 113 pass 0 fail, typecheck exit 0 (.harness/evidence/M51zq-T1-verifier.log).",
+            "Reviewer cycle 1 PASS: new review-prompt rule in scenarioReviewRequest (server/src/jobs/jobs.ts); jobsProposalRetryFixes.test.ts reads the recorded scenario_review call through the API and checks both sentences (.harness/evidence/M51zq-review.log)"
           ]
         },
         {
           "id": "M51zq-AC2",
           "text": "Through the server API with a scripted fake Ollama: a proposal passes the check, the review fails it with a reason that suggests a library step's wording, and the rewritten proposal marks that wording new and is rejected by the library-match check; the next proposal request's last user message does not repeat the conflicting review objection, ends with the check's reason, and states that this reason takes precedence over earlier review advice. A review objection that does not conflict with the check's reason is still passed on. Tests fail on the code at 1b6e42c.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "M51zq-T2 (Mid, attempt 3, PASS): proposeScenarios keeps review reasons per scenario, drops ones conflicting with a library-match check reason (normalised quotes/case: rejected new step text or the library pattern fixed words), puts kept objections first and the check reason last after \"This check takes precedence over any earlier reviewer advice:\"; API test in server/src/http/jobsProposalRetryFixes.test.ts asserts conflicting objection absent, non-conflicting \"The Given never says who is greeted.\" kept, order precedence-last; red on HEAD 2303819 production files (verifier revert, exit 1), green focused 9-file command 116 pass 0 fail, typecheck exit 0 (.harness/evidence/M51zq-T2-verifier.log).",
-            "M51zq-T5 (Cheap, attempt 1, PASS): when every review objection conflicts and is dropped, the retry still states \"This check takes precedence over any earlier reviewer advice:\" before the check reason (no reviewer block); new API test \"M51zq-AC2: the check's reason wins when every review objection conflicts\" and an added AC5 replay assertion both fail on HEAD d7679a5 jobs.ts (exit 1, 5 pass 2 fail) and pass after; focused 9-file command 120 pass 0 fail, typecheck exit 0 (.harness/evidence/M51zq-T5-verifier.log)."
+            "M51zq-T5 (Cheap, attempt 1, PASS): when every review objection conflicts and is dropped, the retry still states \"This check takes precedence over any earlier reviewer advice:\" before the check reason (no reviewer block); new API test \"M51zq-AC2: the check's reason wins when every review objection conflicts\" and an added AC5 replay assertion both fail on HEAD d7679a5 jobs.ts (exit 1, 5 pass 2 fail) and pass after; focused 9-file command 120 pass 0 fail, typecheck exit 0 (.harness/evidence/M51zq-T5-verifier.log).",
+            "Reviewer cycle 1 PASS: retry drops conflicting review objections, keeps non-conflicting ones, precedence sentence then check reason last; two API tests incl. all-objections-dropped case (.harness/evidence/M51zq-review.log)"
           ]
         },
         {
           "id": "M51zq-AC3",
           "text": "When the scenario whose new step matches a library step has a new step as its When, the library-match reason offers only rewording the new step, with a worked example such as `greet returns \"Hello, friend!\"`, and does not offer reusing the library step; when the When is a library step, the existing reason (use the library step or reword) is unchanged. Shown in checkProposal unit tests and in the retry request through the API; the new-When test fails on the code at 1b6e42c.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "M51zq-T2 (Mid, attempt 3, PASS): checkProposal library-match reason for a scenario with a new When offers only rewording with example greet returns \"Hello, friend!\" (NEW_STEP_MATCHES_LIBRARY kept); library-When reason unchanged; unit tests in server/src/jobs/scenarios.test.ts for both variants (new-When red on HEAD), API retry request asserts the reword-only text; library-When variant is unit-level only (verifier note) (.harness/evidence/M51zq-T2-verifier.log)."
+            "M51zq-T2 (Mid, attempt 3, PASS): checkProposal library-match reason for a scenario with a new When offers only rewording with example greet returns \"Hello, friend!\" (NEW_STEP_MATCHES_LIBRARY kept); library-When reason unchanged; unit tests in server/src/jobs/scenarios.test.ts for both variants (new-When red on HEAD), API retry request asserts the reword-only text; library-When variant is unit-level only (verifier note) (.harness/evidence/M51zq-T2-verifier.log).",
+            "Reviewer cycle 1 PASS: checkProposal (server/src/jobs/scenarios.ts) gives reword-only advice with greet returns \"Hello, friend!\" example for a new When; library When unchanged; scenarios.test.ts unit tests plus API retry-request test (.harness/evidence/M51zq-review.log)"
           ]
         },
         {
           "id": "M51zq-AC4",
           "text": "Through the server API with a scripted fake Ollama that returns the same proposal reply again after it was rejected, the next proposal request says the answer is a repeat of the rejected one and names the step to change, and no two consecutive proposal requests sent in the job are identical; FR66's MAX_PROPOSAL_ATTEMPTS stays 3 and a job whose replies never become usable still ends stuck after 3 attempts with the same reason text. Tests fail on the code at 1b6e42c.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "M51zq-T3 (Mid, attempt 3, PASS): proposeScenarios detects a reply identical (same JSON or text) to the one just rejected and prefixes the next reason with \"Your answer is the same as the one just rejected. Change the step \\\"<step>\\\".\" (libraryMatch.step, else first quoted string, else \"Change the proposal.\"); API test in server/src/http/jobsProposalRetryFixes.test.ts with three identical replies asserts repeat note naming the step, every consecutive pair of recorded proposal requests differs, 3 proposal calls, stuck reason \"The model gave no usable scenario proposal in 3 attempts.\"; red on HEAD 03da7d8 jobs.ts (exit 1), green focused 9-file command 117 pass 0 fail, typecheck exit 0 (.harness/evidence/M51zq-T3-verifier.log). MAX_PROPOSAL_ATTEMPTS unchanged at 3."
+            "M51zq-T3 (Mid, attempt 3, PASS): proposeScenarios detects a reply identical (same JSON or text) to the one just rejected and prefixes the next reason with \"Your answer is the same as the one just rejected. Change the step \\\"<step>\\\".\" (libraryMatch.step, else first quoted string, else \"Change the proposal.\"); API test in server/src/http/jobsProposalRetryFixes.test.ts with three identical replies asserts repeat note naming the step, every consecutive pair of recorded proposal requests differs, 3 proposal calls, stuck reason \"The model gave no usable scenario proposal in 3 attempts.\"; red on HEAD 03da7d8 jobs.ts (exit 1), green focused 9-file command 117 pass 0 fail, typecheck exit 0 (.harness/evidence/M51zq-T3-verifier.log). MAX_PROPOSAL_ATTEMPTS unchanged at 3.",
+            "Reviewer cycle 1 PASS: identical reply gets repeat note naming the step; consecutive proposal requests differ; MAX_PROPOSAL_ATTEMPTS still 3, ends stuck with same reason (.harness/evidence/M51zq-review.log)"
           ]
         },
         {
           "id": "M51zq-AC5",
           "text": "A test replays run-9 job 06's recorded model exchange (`.harness/evidence/M51/run9/records/06-py-greet-default.json`: the recorded replies served in order by the scripted fake Ollama) through the server API and shows fixes (a), (b) and (c) in the requests sent; the existing proposal, review and library-match tests (scenarios.test.ts, jobsProposalLibraryMatch.test.ts, jobsProposals.test.ts, jobsProposalRules.test.ts, jobsScenarioLabels.test.ts and the scenario-review tests) pass with none removed or weakened, and `bun run typecheck` exits 0. The full server suite is not run for this milestone (owner instruction 2026-10-18).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "M51zq-T4 (Mid, attempt 3, PASS): test-only; \"M51zq-AC5\" replay in server/src/http/jobsProposalRetryFixes.test.ts reads .harness/evidence/M51/run9/records/06-py-greet-default.json and serves its recorded replies by step in order (last proposal repeated), posts recorded answers; asserts (a) review prompt rule, (b) first request after library-match rejection lacks the review advice and offers reword-only, check reason last, (c) repeat note naming step and no identical consecutive proposal requests; ends stuck with the unchanged reason; fails on baseline 3de2c79 production files (exit 1), green focused 9-file command (scenarios, retry-fixes, library-match, proposals, proposal rules, scenario labels, scenario review, review model, thinking off) 119 pass 0 fail, typecheck exit 0; production code unchanged; no test weakened (.harness/evidence/M51zq-T4-verifier.log)."
+            "M51zq-T4 (Mid, attempt 3, PASS): test-only; \"M51zq-AC5\" replay in server/src/http/jobsProposalRetryFixes.test.ts reads .harness/evidence/M51/run9/records/06-py-greet-default.json and serves its recorded replies by step in order (last proposal repeated), posts recorded answers; asserts (a) review prompt rule, (b) first request after library-match rejection lacks the review advice and offers reword-only, check reason last, (c) repeat note naming step and no identical consecutive proposal requests; ends stuck with the unchanged reason; fails on baseline 3de2c79 production files (exit 1), green focused 9-file command (scenarios, retry-fixes, library-match, proposals, proposal rules, scenario labels, scenario review, review model, thinking off) 119 pass 0 fail, typecheck exit 0; production code unchanged; no test weakened (.harness/evidence/M51zq-T4-verifier.log).",
+            "Reviewer cycle 1 PASS: replay of .harness/evidence/M51/run9/records/06-py-greet-default.json asserts fixes (a)(b)(c); existing tests pass, additions only; focused 9-file command 120 pass 0 fail, typecheck exit 0 (.harness/evidence/M51zq-review.log)"
           ]
         }
       ],
@@ -30185,6 +30193,34 @@
             }
           ],
           "status": "ACCEPTED"
+        }
+      ],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "ORDINARY_IMPLEMENTATION",
+          "diff_range": "3de2c798ea138309f20228e2a6e8aa636437fc98..404768d",
+          "scope": "whole milestone (cycle 1); every criterion graded",
+          "artifact": null,
+          "review_log": [
+            ".harness/evidence/M51zq-review.log"
+          ],
+          "per_criterion": {
+            "M51zq-AC1": "PASS",
+            "M51zq-AC2": "PASS",
+            "M51zq-AC3": "PASS",
+            "M51zq-AC4": "PASS",
+            "M51zq-AC5": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 0
+          },
+          "note": "Highest routed tier Mid (T2-T4 sonnet; T1, T5 haiku) -> reviewer sonnet. Reviewer re-ran the focused 9-file command (120 pass, 0 fail) and typecheck exit 0; full suite not run per owner instruction 2026-10-18. Non-blocking notes: conflict detection is a text-matching heuristic that works for the recorded case; repeat ordinal unreachable at 3 attempts. No report file (PASS)."
         }
       ]
     },

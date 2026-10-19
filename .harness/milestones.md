@@ -1920,7 +1920,7 @@ Owner question (plain words, for the implement skill to ask):
 
 ## M51zq — After a proposal-check rejection, job 06's retries steer the model to a new wording instead of a dead end
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1934,13 +1934,15 @@ C16 (jobs and projects, D-M36-1)
 
 ### As-Built
 
+.harness/as-built/M51zq.md — RECORDED: 4/4 files attributed; component C16 (context C4, C7); 2 edges; no claim mismatches
+
 ### Acceptance Criteria
 
-- [ ] **M51zq-AC1**: Through the server API with a scripted fake Ollama, the FR78(A) scenario-review request recorded in the job's model calls states that a step marked new may not use the words of an existing library step and that the review must not suggest such wording; a test asserts this and fails on the code at 1b6e42c.
-- [ ] **M51zq-AC2**: Through the server API with a scripted fake Ollama: a proposal passes the check, the review fails it with a reason that suggests a library step's wording, and the rewritten proposal marks that wording new and is rejected by the library-match check; the next proposal request's last user message does not repeat the conflicting review objection, ends with the check's reason, and states that this reason takes precedence over earlier review advice. A review objection that does not conflict with the check's reason is still passed on. Tests fail on the code at 1b6e42c.
-- [ ] **M51zq-AC3**: When the scenario whose new step matches a library step has a new step as its When, the library-match reason offers only rewording the new step, with a worked example such as `greet returns "Hello, friend!"`, and does not offer reusing the library step; when the When is a library step, the existing reason (use the library step or reword) is unchanged. Shown in checkProposal unit tests and in the retry request through the API; the new-When test fails on the code at 1b6e42c.
-- [ ] **M51zq-AC4**: Through the server API with a scripted fake Ollama that returns the same proposal reply again after it was rejected, the next proposal request says the answer is a repeat of the rejected one and names the step to change, and no two consecutive proposal requests sent in the job are identical; FR66's MAX_PROPOSAL_ATTEMPTS stays 3 and a job whose replies never become usable still ends stuck after 3 attempts with the same reason text. Tests fail on the code at 1b6e42c.
-- [ ] **M51zq-AC5**: A test replays run-9 job 06's recorded model exchange (`.harness/evidence/M51/run9/records/06-py-greet-default.json`: the recorded replies served in order by the scripted fake Ollama) through the server API and shows fixes (a), (b) and (c) in the requests sent; the existing proposal, review and library-match tests (scenarios.test.ts, jobsProposalLibraryMatch.test.ts, jobsProposals.test.ts, jobsProposalRules.test.ts, jobsScenarioLabels.test.ts and the scenario-review tests) pass with none removed or weakened, and `bun run typecheck` exits 0. The full server suite is not run for this milestone (owner instruction 2026-10-18).
+- [x] **M51zq-AC1**: Through the server API with a scripted fake Ollama, the FR78(A) scenario-review request recorded in the job's model calls states that a step marked new may not use the words of an existing library step and that the review must not suggest such wording; a test asserts this and fails on the code at 1b6e42c.
+- [x] **M51zq-AC2**: Through the server API with a scripted fake Ollama: a proposal passes the check, the review fails it with a reason that suggests a library step's wording, and the rewritten proposal marks that wording new and is rejected by the library-match check; the next proposal request's last user message does not repeat the conflicting review objection, ends with the check's reason, and states that this reason takes precedence over earlier review advice. A review objection that does not conflict with the check's reason is still passed on. Tests fail on the code at 1b6e42c.
+- [x] **M51zq-AC3**: When the scenario whose new step matches a library step has a new step as its When, the library-match reason offers only rewording the new step, with a worked example such as `greet returns "Hello, friend!"`, and does not offer reusing the library step; when the When is a library step, the existing reason (use the library step or reword) is unchanged. Shown in checkProposal unit tests and in the retry request through the API; the new-When test fails on the code at 1b6e42c.
+- [x] **M51zq-AC4**: Through the server API with a scripted fake Ollama that returns the same proposal reply again after it was rejected, the next proposal request says the answer is a repeat of the rejected one and names the step to change, and no two consecutive proposal requests sent in the job are identical; FR66's MAX_PROPOSAL_ATTEMPTS stays 3 and a job whose replies never become usable still ends stuck after 3 attempts with the same reason text. Tests fail on the code at 1b6e42c.
+- [x] **M51zq-AC5**: A test replays run-9 job 06's recorded model exchange (`.harness/evidence/M51/run9/records/06-py-greet-default.json`: the recorded replies served in order by the scripted fake Ollama) through the server API and shows fixes (a), (b) and (c) in the requests sent; the existing proposal, review and library-match tests (scenarios.test.ts, jobsProposalLibraryMatch.test.ts, jobsProposals.test.ts, jobsProposalRules.test.ts, jobsScenarioLabels.test.ts and the scenario-review tests) pass with none removed or weakened, and `bun run typecheck` exits 0. The full server suite is not run for this milestone (owner instruction 2026-10-18).
 
 ### Baseline
 
@@ -1959,6 +1961,8 @@ C16 (jobs and projects, D-M36-1)
 - Milestone validation (focused, foreground; full server suite not run per owner instruction 2026-10-18): `cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/scenarios.test.ts src/http/jobsProposalRetryFixes.test.ts src/http/jobsProposalLibraryMatch.test.ts src/http/jobsProposals.test.ts src/http/jobsProposalRules.test.ts src/http/jobsScenarioLabels.test.ts src/http/jobsScenarioReview.test.ts src/http/jobsReviewModel.test.ts src/http/jobsThinkingOff.test.ts && bun run typecheck` - last verified exit 0, 120 pass 0 fail across 9 files, tsc --noEmit clean, at the T5 tree committed 0177cda (.harness/evidence/M51zq-T5-verifier.log). Milestone diff: git diff 3de2c798ea138309f20228e2a6e8aa636437fc98 HEAD.
 
 ### Review
+
+- Cycle 1: PASS — tier Mid, reviewer sonnet (highest routed tier Mid: T2-T4 sonnet; T1, T5 haiku), diff 3de2c79..404768d, whole milestone, every criterion graded; per-criterion AC1-AC5 all PASS; findings 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; reviewer re-ran the focused 9-file command (120 pass, 0 fail) and typecheck exit 0 (`.harness/evidence/M51zq-review.log`). Full suite not run per owner instruction 2026-10-18. No report file (PASS).
 
 ### Review Cycles
 
