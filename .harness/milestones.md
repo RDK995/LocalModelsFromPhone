@@ -1455,7 +1455,7 @@ f91bc247641c723bda4e7205c763093565eb8b13 on m51zm-live-run-tooling
 
 ## M51zp — The branch-check script's re-run of a TypeScript job's scenarios starts in its scratch clone
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1469,11 +1469,13 @@ C16 (live-run tooling, server/scripts)
 
 ### As-Built
 
+- `.harness/as-built/M51zp.md` — RECORDED: 2/2 files attributed; component NEW-m51-branch-checks; 3 edges; 2 claim mismatches (claimed C16 is 'Jobs and projects' at server/src/jobs in D-M36-1, not server/scripts; ## Components lists only C1-C15; branch-check script not claimed under that name)
+
 ### Acceptance Criteria
 
-- [ ] **M51zp-AC1**: In server/scripts/m51-branch-checks.test.ts, running the script on a results.json for a ready_for_sign_off TypeScript job whose final_scenarios command needs an installed package (as `bun run scenarios` needs cucumber-js) prints `CHECK <job> final_scenarios exit 0` and no CHECK-FAIL; the test fails on the script as it was at a87037c.
-- [ ] **M51zp-AC2**: The existing m51-branch-checks tests still pass with none removed or weakened: the project repository gets only git reads and its tree is identical before and after, the scratch directory is removed also when a check fails, a failing check still prints CHECK-FAIL, and Python jobs re-run as before.
-- [ ] **M51zp-AC3**: Run read-only on the Mac against .harness/evidence/M51zn/try1/results.json (job 02, branch ken-code/bb70efff-cdb6-4f32-9eaf-804dd90de814), the fixed script prints both final checks with exit 0, output saved under .harness/evidence/M51zp/; no server restart and no job run.
+- [x] **M51zp-AC1**: In server/scripts/m51-branch-checks.test.ts, running the script on a results.json for a ready_for_sign_off TypeScript job whose final_scenarios command needs an installed package (as `bun run scenarios` needs cucumber-js) prints `CHECK <job> final_scenarios exit 0` and no CHECK-FAIL; the test fails on the script as it was at a87037c.
+- [x] **M51zp-AC2**: The existing m51-branch-checks tests still pass with none removed or weakened: the project repository gets only git reads and its tree is identical before and after, the scratch directory is removed also when a check fails, a failing check still prints CHECK-FAIL, and Python jobs re-run as before.
+- [x] **M51zp-AC3**: Run read-only on the Mac against .harness/evidence/M51zn/try1/results.json (job 02, branch ken-code/bb70efff-cdb6-4f32-9eaf-804dd90de814), the fixed script prints both final checks with exit 0, output saved under .harness/evidence/M51zp/; no server restart and no job run.
 
 ### Baseline
 
@@ -1495,6 +1497,8 @@ C16 (live-run tooling, server/scripts)
 - `full server bun test` — NOT RUN - owner instruction 2026-10-18; full suite runs once in M51zo-AC4
 
 ### Review
+
+- Cycle 1: PASS — tier Mid, reviewer sonnet (ORDINARY_IMPLEMENTATION), diff 4b00109..530f6d3, whole milestone; per-criterion AC1-AC3 all PASS; findings 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; reviewer re-ran scripts/m51-branch-checks.test.ts 31 pass 0 fail and server typecheck clean; full suite not run (owner instruction 2026-10-18, runs in M51zo-AC4). No report file (PASS).
 
 ### Review Cycles
 

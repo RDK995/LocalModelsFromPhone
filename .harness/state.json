@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M51zp",
+  "current_milestone": "M51zn",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -27708,34 +27708,40 @@
       "architecture": "C16 (live-run tooling, server/scripts)",
       "requirements": [],
       "traces": "AC56, AC52",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "4b0010920459c1cb18fb4319099b0c8cce28b4c3 on m51zp-branch-check-deps",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M51zp.md",
+        "result": "RECORDED: 2/2 files attributed; component NEW-m51-branch-checks; 3 edges; 2 claim mismatches (claimed C16 is 'Jobs and projects' at server/src/jobs in D-M36-1, not server/scripts; ## Components lists only C1-C15; branch-check script not claimed under that name)"
+      },
       "criteria": [
         {
           "id": "M51zp-AC1",
           "text": "In server/scripts/m51-branch-checks.test.ts, running the script on a results.json for a ready_for_sign_off TypeScript job whose final_scenarios command needs an installed package (as `bun run scenarios` needs cucumber-js) prints `CHECK <job> final_scenarios exit 0` and no CHECK-FAIL; the test fails on the script as it was at a87037c.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "server/scripts/m51-branch-checks.test.ts 'M51zp-AC1: a final_scenarios command needing an installed package passes in the scratch clone' (TS fixture whose scenarios script runs a bin from a local file: dependency; asserts INSTALL exit 0, CHECK final_scenarios exit 0: bun run scenarios, no CHECK-FAIL, PROJECT TREES IDENTICAL, scratch dir empty). Fails on the script at HEAD c2d3543 (identical to a87037c): final_scenarios exit 127 (.harness/evidence/M51zp-T1-verifier.log)."
+            "server/scripts/m51-branch-checks.test.ts 'M51zp-AC1: a final_scenarios command needing an installed package passes in the scratch clone' (TS fixture whose scenarios script runs a bin from a local file: dependency; asserts INSTALL exit 0, CHECK final_scenarios exit 0: bun run scenarios, no CHECK-FAIL, PROJECT TREES IDENTICAL, scratch dir empty). Fails on the script at HEAD c2d3543 (identical to a87037c): final_scenarios exit 127 (.harness/evidence/M51zp-T1-verifier.log).",
+            "Reviewer cycle 1 PASS: server/scripts/m51-branch-checks.test.ts 'M51zp-AC1' test (TS fixture, local file-dependency bin) asserts INSTALL exit 0, CHECK final_scenarios exit 0, no CHECK-FAIL; red on old script per .harness/evidence/M51zp-T1-verifier.log (exit 127)"
           ]
         },
         {
           "id": "M51zp-AC2",
           "text": "The existing m51-branch-checks tests still pass with none removed or weakened: the project repository gets only git reads and its tree is identical before and after, the scratch directory is removed also when a check fails, a failing check still prints CHECK-FAIL, and Python jobs re-run as before.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "scripts/m51-branch-checks.test.ts 31 pass / 0 fail (30 existing + 1 new); test file diff additions only, 0 lines removed; bun run typecheck exit 0 (.harness/evidence/M51zp-T1-verifier.log). Python clones have no package.json so get no install step."
+            "scripts/m51-branch-checks.test.ts 31 pass / 0 fail (30 existing + 1 new); test file diff additions only, 0 lines removed; bun run typecheck exit 0 (.harness/evidence/M51zp-T1-verifier.log). Python clones have no package.json so get no install step.",
+            "Reviewer cycle 1 PASS: 31 pass 0 fail, 0 test lines removed; trees identical, scratch removed via cleanup_scratch/EXIT trap; CHECK-FAIL kept; no package.json -> no install for Python clones"
           ]
         },
         {
           "id": "M51zp-AC3",
           "text": "Run read-only on the Mac against .harness/evidence/M51zn/try1/results.json (job 02, branch ken-code/bb70efff-cdb6-4f32-9eaf-804dd90de814), the fixed script prints both final checks with exit 0, output saved under .harness/evidence/M51zp/; no server restart and no job run.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            ".harness/evidence/M51zp/branch-checks.log (exit 0 in .harness/evidence/M51zp/branch-checks.exit): INSTALL 02-ts-greet-title exit 0; CHECK final_unit exit 0: bun test; CHECK final_scenarios exit 0: bun run scenarios; no CHECK-FAIL; PROJECT TREES IDENTICAL before and after. No server restart, no job run."
+            ".harness/evidence/M51zp/branch-checks.log (exit 0 in .harness/evidence/M51zp/branch-checks.exit): INSTALL 02-ts-greet-title exit 0; CHECK final_unit exit 0: bun test; CHECK final_scenarios exit 0: bun run scenarios; no CHECK-FAIL; PROJECT TREES IDENTICAL before and after. No server restart, no job run.",
+            "Reviewer cycle 1 PASS: .harness/evidence/M51zp/branch-checks.log shows INSTALL exit 0, final_unit exit 0, final_scenarios exit 0, no CHECK-FAIL, PROJECT TREES IDENTICAL"
           ]
         }
       ],
@@ -27791,7 +27797,30 @@
           "commit": null
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "ORDINARY_IMPLEMENTATION",
+          "diff_range": "4b0010920459c1cb18fb4319099b0c8cce28b4c3..530f6d3",
+          "scope": "whole milestone (cycle 1); every criterion graded",
+          "artifact": null,
+          "review_log": [],
+          "per_criterion": {
+            "M51zp-AC1": "PASS",
+            "M51zp-AC2": "PASS",
+            "M51zp-AC3": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 0
+          },
+          "note": "Highest routed tier Mid (T1 sonnet; T2 haiku) -> reviewer sonnet. Reviewer re-ran scripts/m51-branch-checks.test.ts (31 pass, 0 fail) and server typecheck clean; did not re-run the old script or the live re-run (read saved logs); full suite not run per owner instruction 2026-10-18 (M51zo-AC4). No report file (PASS)."
+        }
+      ],
       "findings": [],
       "validation": [
         {
