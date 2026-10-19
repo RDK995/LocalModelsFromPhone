@@ -29802,7 +29802,7 @@
             }
           ],
           "status": "DONE",
-          "commit": "(this commit)",
+          "commit": "715a4f3",
           "evidence": [
             ".harness/evidence/M51/run9/readiness.log",
             ".harness/evidence/M51-T48-verifier.log"
@@ -29818,10 +29818,20 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "live-environment operation or read-only extraction on already-verified scripts; oracle is the scripts' recorded output"
           },
-          "attempts": [],
-          "status": "TODO",
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "CONTINUE",
+              "detail": "driver started once 10:58:27 BST, pids 91511/91516; handoff .harness/tasks/M51-T49.handoff.md"
+            }
+          ],
+          "status": "IN_PROGRESS",
           "commit": null,
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M51/run9/pre-run-readiness.log",
+            ".harness/tasks/M51-T49.handoff.md"
+          ]
         },
         {
           "id": "M51-T50",
