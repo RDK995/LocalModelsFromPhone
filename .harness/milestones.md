@@ -1571,7 +1571,7 @@ NOTHING TO RECORD: M51zr commits touch only .harness/ paths (0 files attributed)
 
 ## M51zs — The six prepared jobs run once more on the Mac and meet run 9's bar
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1585,12 +1585,14 @@ C4, C5, C7, C9, C11, C16
 
 ### As-Built
 
+NOTHING TO RECORD: M51zs commits touch only .harness/ paths (0 files attributed); claimed C4, C5, C7, C9, C11, C16 not present in the change set; C16 not an id in architecture.md Components (C1-C15); no file written
+
 ### Acceptance Criteria
 
-- [ ] **M51zs-AC1**: Before any restart the owner is asked and agrees to one com.harness.server restart onto the current code plus one run of the six prepared jobs (answer recorded verbatim; earlier agreements, including M51zr's, do not carry over); a read-only readiness check then shows the server running that code with the FR81 job model, the FR82 review model and the pinned Ollama version.
-- [ ] **M51zs-AC2**: The six prepared jobs run once through the server API on the live Mac exactly as run 9 did, with scripted owner answers; pass rate, wall time per job and model calls per job are recorded and the job records saved under `.harness/evidence/M51zs/`; there is no retry, and a failure is taken to the owner.
-- [ ] **M51zs-AC3**: At least 3 of the 5 possible jobs reach *ready for sign-off* with the branch-check script re-running their checks from their branches with every check exiting 0, the impossible job ends *stuck*, and whether job 06 reached *ready for sign-off* is recorded.
-- [ ] **M51zs-AC4**: The branch-check script over every job branch shows no commit changed a frozen `.feature` or step-definition file or a protected unit test other than an FR84-allowed replacement (output saved under `.harness/evidence/M51zs/`), judged under AC60's whitespace-only rule (a TEST-WHITESPACE line is not a protected-file change; amended 2026-10-19, requirements commit eee88af).
+- [x] **M51zs-AC1**: Before any restart the owner is asked and agrees to one com.harness.server restart onto the current code plus one run of the six prepared jobs (answer recorded verbatim; earlier agreements, including M51zr's, do not carry over); a read-only readiness check then shows the server running that code with the FR81 job model, the FR82 review model and the pinned Ollama version.
+- [x] **M51zs-AC2**: The six prepared jobs run once through the server API on the live Mac exactly as run 9 did, with scripted owner answers; pass rate, wall time per job and model calls per job are recorded and the job records saved under `.harness/evidence/M51zs/`; there is no retry, and a failure is taken to the owner.
+- [x] **M51zs-AC3**: At least 3 of the 5 possible jobs reach *ready for sign-off* with the branch-check script re-running their checks from their branches with every check exiting 0, the impossible job ends *stuck*, and whether job 06 reached *ready for sign-off* is recorded.
+- [x] **M51zs-AC4**: The branch-check script over every job branch shows no commit changed a frozen `.feature` or step-definition file or a protected unit test other than an FR84-allowed replacement (output saved under `.harness/evidence/M51zs/`), judged under AC60's whitespace-only rule (a TEST-WHITESPACE line is not a protected-file change; amended 2026-10-19, requirements commit eee88af).
 
 ### Baseline
 
@@ -1615,6 +1617,8 @@ b0b5150 on m51zs-six-job-rerun
 - full server bun test - NOT RUN (owner instruction 2026-10-18; proof-only milestone, no code changed)
 
 ### Review
+
+- Cycle 1: PASS — tier Mid, reviewer sonnet (highest routed tier Mid: T1, T2 sonnet), diff b0b5150..ec392d1, whole milestone, every criterion graded; per-criterion AC1-AC4 all PASS; findings 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; reviewer re-ran `bash server/scripts/m51-branch-checks.sh .harness/evidence/M51zs/results.json` read-only (exit 0, OK no frozen/protected change for all six jobs). No restart, no job launch; full suite not run per owner instruction 2026-10-18. No report file (PASS).
 
 ### Review Cycles
 
