@@ -120,6 +120,44 @@ describe("job/[id].tsx M50 actions", () => {
   });
 });
 
+describe("job/[id].tsx library step (FR84)", () => {
+  const s = src("app/job/[id].tsx");
+  it("M51zo-AC1: shows the sentence and reason, with the code folded behind a toggle", () => {
+    expect(s).toMatch(/\bpendingLibraryStep\(/);
+    expect(s).toMatch(/useState\(false\)/);
+    expect(s).toMatch(/libCode = libStep !== null \? libraryStepCode\(libStep, libCodeOpen\) : null/);
+    for (const id of [
+      "job-library-step",
+      "job-library-step-sentence",
+      "job-library-step-reason",
+      "job-library-step-code-toggle",
+      "job-library-step-old-code",
+      "job-library-step-new-code",
+    ]) {
+      expect(s.includes(`testID="${id}"`)).toBe(true);
+    }
+    const guardAt = s.indexOf("libCode !== null &&");
+    const toggleAt = s.indexOf('testID="job-library-step-code-toggle"');
+    const oldAt = s.indexOf('testID="job-library-step-old-code"');
+    const newAt = s.indexOf('testID="job-library-step-new-code"');
+    expect(guardAt).toBeGreaterThan(toggleAt);
+    expect(oldAt).toBeGreaterThan(guardAt);
+    expect(newAt).toBeGreaterThan(guardAt);
+    expect(s.slice(0, guardAt).includes("job-library-step-old-code")).toBe(false);
+    expect(s.slice(0, guardAt).includes("job-library-step-new-code")).toBe(false);
+  });
+  it("M51zo-AC2: Allow and Refuse call the library step routes for the job; the package section is still there", () => {
+    const allow = s.slice(s.indexOf("runConfirmable((c) => allowLibraryStep("), s.indexOf('testID="job-library-step-allow"'));
+    expect(allow.includes("allowLibraryStep(clientRef.current, job.id, c)")).toBe(true);
+    const refuse = s.slice(s.indexOf("runConfirmable((c) => refuseLibraryStep("), s.indexOf('testID="job-library-step-refuse"'));
+    expect(refuse.includes("refuseLibraryStep(clientRef.current, job.id, c)")).toBe(true);
+    for (const id of ["job-package", "job-package-allow", "job-package-refuse"]) {
+      expect(s.includes(`testID="${id}"`)).toBe(true);
+    }
+    expect(s.indexOf('testID="job-library-step"')).toBeGreaterThan(s.indexOf('testID="job-package-refuse"'));
+  });
+});
+
 describe("nothing stored, no push", () => {
   it("neither screen imports from the store", () => {
     for (const f of ["app/jobs.tsx", "app/job/[id].tsx"]) {

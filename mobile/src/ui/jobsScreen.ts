@@ -334,6 +334,47 @@ export function refusePackage(
   return act(() => client.refusePackage(jobId, confirm));
 }
 
+/** FR84: a pending request to replace a library step's code. */
+export interface PendingLibraryStep {
+  step: string;
+  where: string;
+  reason: string;
+  oldCode: string;
+  newCode: string;
+}
+
+export function pendingLibraryStep(job: JobView): PendingLibraryStep | null {
+  if (job.waiting_for !== "library_step") return null;
+  const reqs = job.library_step_requests ?? [];
+  const r = reqs[reqs.length - 1];
+  if (!r || r.decision !== null) return null;
+  return { step: r.step, where: r.where, reason: r.reason, oldCode: r.old_code, newCode: r.new_code };
+}
+
+/** FR84: the old and new code are folded (hidden) until the owner unfolds them. */
+export function libraryStepCode(
+  req: PendingLibraryStep,
+  unfolded: boolean
+): { oldCode: string; newCode: string } | null {
+  return unfolded ? { oldCode: req.oldCode, newCode: req.newCode } : null;
+}
+
+export function allowLibraryStep(
+  client: Pick<APIClient, "allowLibraryStep">,
+  jobId: string,
+  confirm?: boolean
+): Promise<ActionResult> {
+  return act(() => client.allowLibraryStep(jobId, confirm));
+}
+
+export function refuseLibraryStep(
+  client: Pick<APIClient, "refuseLibraryStep">,
+  jobId: string,
+  confirm?: boolean
+): Promise<ActionResult> {
+  return act(() => client.refuseLibraryStep(jobId, confirm));
+}
+
 export interface JobActions {
   stop: boolean;
   resume: boolean;

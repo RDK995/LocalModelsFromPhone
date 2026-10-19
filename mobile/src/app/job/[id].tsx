@@ -22,6 +22,7 @@ import { useLook } from "@/ui/useLook";
 import { getToken } from "@/api/secureStoreToken";
 import { createAPIClient } from "@/api/expoFetchClient";
 import {
+  allowLibraryStep,
   allowPackage,
   answerFromTap,
   answerFromText,
@@ -33,10 +34,13 @@ import {
   createJobPoller,
   jobActions,
   loadSignOff,
+  libraryStepCode,
+  pendingLibraryStep,
   pendingPackage,
   pendingProposal,
   reviewObjection,
   pendingQuestions,
+  refuseLibraryStep,
   refusePackage,
   reject,
   resume,
@@ -67,6 +71,7 @@ export default function JobScreen() {
   const [signOff, setSignOff] = useState<SignOffView | null>(null);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [branch, setBranch] = useState<string | null>(null);
+  const [libCodeOpen, setLibCodeOpen] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
@@ -153,6 +158,8 @@ export default function JobScreen() {
 
   const actions = jobActions(job);
   const pkg = pendingPackage(job);
+  const libStep = pendingLibraryStep(job);
+  const libCode = libStep !== null ? libraryStepCode(libStep, libCodeOpen) : null;
   const stuck = stuckView(job);
   const signOffModel = signOff !== null ? toSignOffView(signOff) : null;
 
@@ -386,6 +393,50 @@ export default function JobScreen() {
               style={[styles.button, { backgroundColor: look.buttonPrimary }]}
               onPress={() => runConfirmable((c) => refusePackage(clientRef.current, job.id, c))}
               testID="job-package-refuse"
+            >
+              <Text style={[styles.buttonText, font, { color: look.onAccent }]}>Refuse</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+
+        {libStep !== null && (
+          <View style={[styles.section, { borderTopColor: look.divider }]} testID="job-library-step">
+            <Text style={[styles.heading, font, { color: look.text }]}>Library step replacement</Text>
+            <Text style={[styles.line, font, { color: look.text }]} testID="job-library-step-sentence">
+              {libStep.step}
+            </Text>
+            <Text style={[styles.line, font, { color: look.textSecondary }]}>{libStep.where}</Text>
+            <Text style={[styles.line, font, { color: look.textSecondary }]} testID="job-library-step-reason">
+              {libStep.reason}
+            </Text>
+            <TouchableOpacity onPress={() => setLibCodeOpen((o) => !o)} testID="job-library-step-code-toggle">
+              <Text style={[styles.line, font, { color: look.accent }]}>
+                {libCodeOpen ? "Hide old and new code" : "Show old and new code"}
+              </Text>
+            </TouchableOpacity>
+            {libCode !== null && (
+              <View>
+                <Text style={[styles.line, font, { color: look.textSecondary }]}>Old code</Text>
+                <Text style={[styles.mono, font, { color: look.text }]} testID="job-library-step-old-code">
+                  {libCode.oldCode}
+                </Text>
+                <Text style={[styles.line, font, { color: look.textSecondary }]}>New code</Text>
+                <Text style={[styles.mono, font, { color: look.text }]} testID="job-library-step-new-code">
+                  {libCode.newCode}
+                </Text>
+              </View>
+            )}
+            <TouchableOpacity
+              style={[styles.button, { backgroundColor: look.buttonPrimary }]}
+              onPress={() => runConfirmable((c) => allowLibraryStep(clientRef.current, job.id, c))}
+              testID="job-library-step-allow"
+            >
+              <Text style={[styles.buttonText, font, { color: look.onAccent }]}>Allow</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.button, { backgroundColor: look.buttonPrimary }]}
+              onPress={() => runConfirmable((c) => refuseLibraryStep(clientRef.current, job.id, c))}
+              testID="job-library-step-refuse"
             >
               <Text style={[styles.buttonText, font, { color: look.onAccent }]}>Refuse</Text>
             </TouchableOpacity>

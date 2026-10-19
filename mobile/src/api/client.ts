@@ -583,6 +583,16 @@ export class APIClient {
     return this.jobCall("POST", `/v1/jobs/${encodeURIComponent(id)}/package/refuse`, "refuse package", confirm ? { confirm: true } : {});
   }
 
+  /** FR84: allow the library-step replacement the worker asked for. */
+  allowLibraryStep(id: string, confirm?: boolean): Promise<JobView> {
+    return this.jobCall("POST", `/v1/jobs/${encodeURIComponent(id)}/library-step/allow`, "allow library step", confirm ? { confirm: true } : {});
+  }
+
+  /** FR84: refuse the library-step replacement the worker asked for. */
+  refuseLibraryStep(id: string, confirm?: boolean): Promise<JobView> {
+    return this.jobCall("POST", `/v1/jobs/${encodeURIComponent(id)}/library-step/refuse`, "refuse library step", confirm ? { confirm: true } : {});
+  }
+
   /** FR65: "Run queue". */
   runQueue(): Promise<RunQueueResponse> {
     return this.jobCall("POST", "/v1/jobs/run-queue", "run queue", {});

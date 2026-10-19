@@ -3038,6 +3038,15 @@ describe("APIClient job calls (FR65, FR66, FR74)", () => {
     expect(b.seen.body).toEqual({ confirm: true });
   });
 
+  it("M51zo-AC2: allowLibraryStep and refuseLibraryStep POST to their paths with optional confirm", async () => {
+    const a = await run((c) => c.allowLibraryStep("j1"), job);
+    expect(a.seen).toMatchObject({ url: `${BASE_URL}/v1/jobs/j1/library-step/allow`, method: "POST" });
+    expect(a.seen.body).toEqual({});
+    const b = await run((c) => c.refuseLibraryStep("j1", true), job);
+    expect(b.seen).toMatchObject({ url: `${BASE_URL}/v1/jobs/j1/library-step/refuse`, method: "POST" });
+    expect(b.seen.body).toEqual({ confirm: true });
+  });
+
   it("every new call maps a 409 wrong_state to ServerError and confirmation_required to its code", async () => {
     const calls: Array<(c: APIClient) => Promise<unknown>> = [
       (c) => c.stopJob("j1"),

@@ -5,7 +5,7 @@
 import { describe, it, expect } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { JobPackageRequest, JobState, JobView, Project, SignOffView } from "@shared/api";
+import type { JobLibraryStepRequest, JobPackageRequest, JobState, JobView, Project, SignOffView } from "@shared/api";
 import { ServerError } from "@/api/client";
 import {
   describeError,
@@ -13,12 +13,16 @@ import {
   JOB_UNKNOWN_PROJECT_MESSAGE,
 } from "@/api/errorMessages";
 import {
+  allowLibraryStep,
   allowPackage,
   approveSignOff,
   confirmThrowAway,
   jobActions,
   loadSignOff,
+  libraryStepCode,
+  pendingLibraryStep,
   pendingPackage,
+  refuseLibraryStep,
   refusePackage,
   resume,
   sendBack,
@@ -604,5 +608,57 @@ describe("source", () => {
     const src = readFileSync(join(import.meta.dir, "jobsScreen.ts"), "utf8");
     expect(src).not.toMatch(/from\s+["'][^"']*store/);
     expect(src).not.toMatch(/react-native/);
+  });
+});
+
+const libReq = (over: Partial<JobLibraryStepRequest> = {}): JobLibraryStepRequest => ({
+  n: 1, at: "2026-01-01T00:03:00.000Z", attempt: 1, step: "Given a user", pattern: "a user", where: "features/steps/user.ts",
+  reason: "the old step cannot take a name", old_code: "old()", new_code: "new()", decision: null, ...over,
+});
+
+describe("library step replacement requests (FR84)", () => {
+  it("M51zo-AC1: pendingLibraryStep returns the sentence, where, reason and both codes", () => {
+    const j = job({ waiting_for: "library_step", library_step_requests: [libReq({ n: 1, decision: { kind: "allow", at: "x" } }), libReq({ n: 2 })] });
+    expect(pendingLibraryStep(j)).toEqual({
+      step: "Given a user", where: "features/steps/user.ts", reason: "the old step cannot take a name", oldCode: "old()", newCode: "new()",
+    });
+  });
+  it("M51zo-AC1: pendingLibraryStep is null when waiting for something else, the list is empty, or the last has a decision", () => {
+    expect(pendingLibraryStep(job({ waiting_for: "package", library_step_requests: [libReq()] }))).toBeNull();
+    expect(pendingLibraryStep(job({ library_step_requests: [libReq()] }))).toBeNull();
+    expect(pendingLibraryStep(job({ waiting_for: "library_step" }))).toBeNull();
+    expect(pendingLibraryStep(job({ waiting_for: "library_step", library_step_requests: [] }))).toBeNull();
+    expect(pendingLibraryStep(job({ waiting_for: "library_step", library_step_requests: [libReq({ decision: { kind: "refuse", at: "x" } })] }))).toBeNull();
+  });
+  it("M51zo-AC1: libraryStepCode hides both codes when folded and gives them when unfolded", () => {
+    const req = pendingLibraryStep(job({ waiting_for: "library_step", library_step_requests: [libReq()] }))!;
+    expect(libraryStepCode(req, false)).toBeNull();
+    expect(libraryStepCode(req, true)).toEqual({ oldCode: "old()", newCode: "new()" });
+  });
+  it("M51zo-AC2: allowLibraryStep and refuseLibraryStep call the client with the job id and confirm", async () => {
+    const calls: string[] = [];
+    const j = job({ state: "running" });
+    const client = {
+      allowLibraryStep: async (id: string, c?: boolean) => { calls.push(`allow ${id} ${c}`); return j; },
+      refuseLibraryStep: async (id: string, c?: boolean) => { calls.push(`refuse ${id} ${c}`); return j; },
+    };
+    expect(await allowLibraryStep(client, "j1", true)).toEqual({ ok: true, job: j });
+    expect(await refuseLibraryStep(client, "j2")).toEqual({ ok: true, job: j });
+    expect(calls).toEqual(["allow j1 true", "refuse j2 undefined"]);
+  });
+  it("M51zo-AC2: a failure becomes a message, and a confirmation request is flagged", async () => {
+    const err = new ServerError("wrong_state");
+    expect(await allowLibraryStep({ allowLibraryStep: async () => { throw err; } }, "j1")).toEqual({ ok: false, message: describeError(err) });
+    const r = await refuseLibraryStep({ refuseLibraryStep: async () => { throw new ServerError("confirmation_required"); } }, "j1");
+    expect(r.ok).toBe(false);
+    expect("needsConfirm" in r && r.needsConfirm).toBe(true);
+  });
+  it("M51zo-AC2: the package request is unaffected and the two never cross", () => {
+    const pj = job({ waiting_for: "package", package_requests: [pkgReq()], library_step_requests: [libReq()] });
+    expect(pendingPackage(pj)?.package).toBe("left-pad");
+    expect(pendingLibraryStep(pj)).toBeNull();
+    const lj = job({ waiting_for: "library_step", package_requests: [pkgReq()], library_step_requests: [libReq()] });
+    expect(pendingPackage(lj)).toBeNull();
+    expect(pendingLibraryStep(lj)).not.toBeNull();
   });
 });
