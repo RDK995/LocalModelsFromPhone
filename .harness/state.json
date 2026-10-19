@@ -27760,10 +27760,17 @@
               "model": "sonnet",
               "result": "BLOCKED",
               "detail": "pre-check found leftover run-8 job 14ec0a41 waiting_for_you/approval; no restart, no launch"
+            },
+            {
+              "attempt": "3 (re-run after owner decision)",
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "FAIL",
+              "detail": "step 0: POST /v1/jobs/14ec0a41/throw-away -> HTTP 409 wrong_state (throw-away refuses a never-started waiting_for_you job); job unchanged; no restart, no launch; evidence try1/discard.log. Not a capability failure: wrong route in the packet. Packet amended to FR65 cancel (the server's throw-away for a not-started job, sets thrown_away)."
             }
           ],
           "status": "IN_PROGRESS",
-          "packet_amended": "2026-10-19: step 0 authorised discard of 14ec0a41 added per owner decision"
+          "packet_amended": "2026-10-19: step 0 authorised discard of 14ec0a41 added per owner decision; 2026-10-19: step 0b switched to POST /v1/jobs/<id>/cancel after throw-away returned 409"
         }
       ],
       "reviews": [],

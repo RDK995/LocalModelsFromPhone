@@ -1,0 +1,10 @@
+== before 2026-10-19T06:19:45Z
+{'waiting_for_you': 1, 'stuck': 48, 'ready_for_sign_off': 1, 'thrown_away': 3}
+NOT-IDLE 14ec0a41-2e2c-4481-bcdd-2f40344455a0 waiting_for_you
+== POST throw-away 2026-10-19T06:19:45Z
+{"error":"wrong_state","message":"The job is waiting_for_you; it cannot be thrown away.","reason":"The job is waiting_for_you; it cannot be thrown away."}
+HTTP 409
+
+== after 2026-10-19T06:19:45Z
+{'waiting_for_you': 1, 'stuck': 48, 'ready_for_sign_off': 1, 'thrown_away': 3}
+NOT-IDLE 14ec0a41-2e2c-4481-bcdd-2f40344455a0 waiting_for_you
