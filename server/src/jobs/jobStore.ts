@@ -62,6 +62,17 @@ export interface JobModelCall {
   prompt_eval_duration?: number | null;
   eval_count?: number | null;
   eval_duration?: number | null;
+  /** M51zm: the whole request this call sent to Ollama, as sent and never clipped (absent on old records, and on a call that sent nothing). */
+  request?: JobModelRequest;
+}
+
+/** M51zm: what a model call sent to Ollama. */
+export interface JobModelRequest {
+  model: string;
+  messages: Array<{ role: string; content: string; tool_calls?: unknown[]; tool_name?: string }>;
+  options?: Record<string, unknown>;
+  think?: boolean;
+  format?: unknown;
 }
 
 export interface JobEvent {

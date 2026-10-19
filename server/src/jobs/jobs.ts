@@ -8,7 +8,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "fs";
 import { dirname, join } from "path";
 import type { OllamaChatClient } from "../generations/manager";
 import type { OllamaChatRequest, OllamaChatResponse } from "../ollama/client";
-import { JOB_MODEL, JOB_NUM_CTX, JOB_NUM_PREDICT, MAX_JOB_MS, MAX_TASK_ATTEMPTS, MAX_TASK_TURNS, MAX_TASK_WALL_MS, logJobCall, replyRecord, REVIEW_REPLY_CLIP_CHARS, type JobCallLog, type ReplySink } from "./jobModel";
+import { JOB_MODEL, JOB_NUM_CTX, JOB_NUM_PREDICT, MAX_JOB_MS, MAX_TASK_ATTEMPTS, MAX_TASK_TURNS, MAX_TASK_WALL_MS, logJobCall, replyRecord, requestRecord, REVIEW_REPLY_CLIP_CHARS, type JobCallLog, type ReplySink } from "./jobModel";
 import { QUESTIONS_SCHEMA, validateQuestions, type Question } from "./jobQuestions";
 import { OllamaVersionGate, type StartVerdict } from "./jsonValidity";
 import { DEFAULT_WORKTREES_DIR, JobStore, type Job, type JobAnswer, type JobProposal, type LibraryStepRequest, type PackageRequest, type TaskQuestion } from "./jobStore";
@@ -1184,7 +1184,7 @@ export class JobService {
             }
             // The request reply is one more model call of this attempt.
             const askedAt = now();
-            job.model_calls.push({ at: askedAt, step: "step_definitions", model: this.jobModelName, duration_ms: Date.now() - startedAt, outcome: "ok", ...replyRecord(sink.content, sink.thinkingChars) });
+            job.model_calls.push({ at: askedAt, step: "step_definitions", model: this.jobModelName, duration_ms: Date.now() - startedAt, outcome: "ok", ...requestRecord(sink), ...replyRecord(sink.content, sink.thinkingChars) });
             job.updated_at = askedAt;
             const sent = job.library_step_requests.filter((r) => r.decision?.kind !== "refused_by_code").length;
             if (sent < MAX_LIBRARY_STEP_REQUESTS_PER_JOB) {
@@ -1245,7 +1245,7 @@ export class JobService {
         model: this.jobModelName,
         duration_ms: Date.now() - startedAt,
         outcome,
-        ...replyRecord(sink.content, sink.thinkingChars),
+        ...requestRecord(sink), ...replyRecord(sink.content, sink.thinkingChars),
         ...(detail === undefined ? {} : { detail }),
       });
       job.updated_at = at;
@@ -1541,7 +1541,7 @@ export class JobService {
         model: this.jobModelName,
         duration_ms: Date.now() - startedAt,
         outcome,
-        ...replyRecord(sink.content, sink.thinkingChars),
+        ...requestRecord(sink), ...replyRecord(sink.content, sink.thinkingChars),
         ...(detail === undefined ? {} : { detail }),
       });
       job.updated_at = at;
@@ -1718,7 +1718,7 @@ export class JobService {
         detail = error instanceof Error ? error.message : String(error);
         reasons = [`The model call failed: ${detail}`];
       }
-      job.model_calls.push({ at: now(), step: "split", model: this.jobModelName, duration_ms: Date.now() - startedAt, outcome, ...replyRecord(sink.content, sink.thinkingChars), ...(detail === undefined ? {} : { detail }) });
+      job.model_calls.push({ at: now(), step: "split", model: this.jobModelName, duration_ms: Date.now() - startedAt, outcome, ...requestRecord(sink), ...replyRecord(sink.content, sink.thinkingChars), ...(detail === undefined ? {} : { detail }) });
       job.updated_at = now();
       this.save(job);
       if (into) return into;
@@ -1778,7 +1778,7 @@ export class JobService {
       } catch (error) {
         detail = error instanceof Error ? error.message : String(error);
       }
-      job.model_calls.push({ at: now(), step: "task_question", model: this.jobModelName, duration_ms: Date.now() - startedAt, outcome, ...replyRecord(sink.content, sink.thinkingChars), ...(detail === undefined ? {} : { detail }) });
+      job.model_calls.push({ at: now(), step: "task_question", model: this.jobModelName, duration_ms: Date.now() - startedAt, outcome, ...requestRecord(sink), ...replyRecord(sink.content, sink.thinkingChars), ...(detail === undefined ? {} : { detail }) });
     }
     const { question, options } = asked ?? { question: `Task ${index + 1} ("${task.goal}") keeps failing. How should I go on?`, options: [...FALLBACK_TASK_OPTIONS] };
     const at = now();
@@ -1981,7 +1981,7 @@ export class JobService {
         model: this.jobModelName,
         duration_ms: callMs ?? Date.now() - startedAt,
         outcome,
-        ...replyRecord(sink.content, sink.thinkingChars),
+        ...requestRecord(sink), ...replyRecord(sink.content, sink.thinkingChars),
         ...(detail === undefined ? {} : { detail }),
         ...(cutOff ? { cut_off: true } : {}),
       });
@@ -2272,7 +2272,7 @@ export class JobService {
           model: this.jobModelName,
           duration_ms: Date.now() - startedAt,
           outcome,
-          ...replyRecord(sink.content, sink.thinkingChars),
+          ...requestRecord(sink), ...replyRecord(sink.content, sink.thinkingChars),
           ...(detail === undefined ? {} : { detail }),
         });
         job.updated_at = at;
@@ -2371,7 +2371,7 @@ export class JobService {
         model: this.reviewModelName,
         duration_ms: Date.now() - startedAt,
         outcome,
-        ...replyRecord(sink.content, sink.thinkingChars, REVIEW_REPLY_CLIP_CHARS),
+        ...requestRecord(sink), ...replyRecord(sink.content, sink.thinkingChars, REVIEW_REPLY_CLIP_CHARS),
         ...(detail === undefined ? {} : { detail }),
         ...(cutOff ? { cut_off: true } : {}),
       });
@@ -2437,7 +2437,7 @@ export class JobService {
         model: this.reviewModelName,
         duration_ms: Date.now() - startedAt,
         outcome,
-        ...replyRecord(sink.content, sink.thinkingChars, REVIEW_REPLY_CLIP_CHARS),
+        ...requestRecord(sink), ...replyRecord(sink.content, sink.thinkingChars, REVIEW_REPLY_CLIP_CHARS),
         ...(sink.fr41 ?? {}),
         ...(detail === undefined ? {} : { detail }),
         ...(cutOff ? { cut_off: true } : {}),
@@ -2637,7 +2637,7 @@ export class JobService {
         model: this.jobModelName,
         duration_ms: Date.now() - startedAt,
         outcome,
-        ...replyRecord(sink.content, sink.thinkingChars),
+        ...requestRecord(sink), ...replyRecord(sink.content, sink.thinkingChars),
         ...(detail === undefined ? {} : { detail }),
       });
       job.updated_at = at;
@@ -2791,6 +2791,7 @@ export class JobService {
     let thinkingChars = 0;
     let last: Partial<OllamaChatResponse> | undefined;
     let outcome: JobCallLog["outcome"] = "error";
+    if (sink) sink.request = structuredClone(request);
     try {
       for await (const chunk of this.replyChunks(request, signal)) {
         if (chunk.message?.content) {
@@ -2842,6 +2843,7 @@ export class JobService {
 
   private async chat(request: OllamaChatRequest, signal?: AbortSignal, sink?: ReplySink): Promise<string> {
     let content = "";
+    if (sink) sink.request = structuredClone(request);
     for await (const chunk of this.replyChunks(request, signal)) {
       if (chunk.message?.content) {
         content += chunk.message.content;

@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "fs";
 import { homedir } from "os";
 import { join } from "path";
+import type { JobModelRequest } from "./jobStore";
 
 /** FR76 / timing study: the one model jobs run on, with a fixed context window. */
 export const JOB_MODEL = "qwen3.6:35b-a3b";
@@ -94,6 +95,8 @@ export interface ReplySink {
   evalCount?: number;
   /** M51q: set by `chatLogged` when the call ends: the FR41 numbers it logged, for a `model_calls[]` entry to carry too. */
   fr41?: Fr41Numbers;
+  /** M51zm: set when the request is sent: a copy of what was sent, for a `model_calls[]` entry to carry. */
+  request?: JobModelRequest;
 }
 
 /** FR41's per-call numbers (null when Ollama did not return them). */
@@ -127,4 +130,9 @@ export function replyRecord(
 /** Default logger: one JSON line on stdout. */
 export function logJobCall(line: JobCallLog): void {
   console.log(JSON.stringify({ event: "job_model_call", ...line }));
+}
+
+/** M51zm: the `request` field of a `model_calls[]` entry (nothing when the call sent no request). */
+export function requestRecord(sink: ReplySink): { request?: JobModelRequest } {
+  return sink.request ? { request: sink.request } : {};
 }
