@@ -30700,7 +30700,7 @@
         "FR85"
       ],
       "traces": "FR85, AC61, AC50",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "bbd3e67 on m51zu-top-menu-dropdown",
@@ -30710,32 +30710,143 @@
           "id": "M51zu-AC1",
           "text": "Mobile tests show the conversations list's ☰ menu lists Projects, Jobs, Models and Settings in coding mode (as `showProjectsEntry`) and only Models and Settings otherwise, and the chat screen's menu lists Chats, Models and Settings.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "headerMenu.test.ts M51zu-AC1 tests (exact label/route/testID arrays for conversations+coding = Projects, Jobs, Models, Settings via showProjectsEntry; conversations+chat = Models, Settings; chat (both modes) = Chats, Models, Settings) - verifier .harness/evidence/M51zu-T1-verifier.log; commit 82af6ab"
+          ]
         },
         {
           "id": "M51zu-AC2",
           "text": "Mobile tests show each menu item navigates to its route and closes the menu, and a tap outside the menu closes it without navigating.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "headerMenu.test.ts M51zu-AC2: selectMenuItem navigates once to each item's route and closes for every item; dismissMenu closes and never navigates; toggleMenu opens/closes (.harness/evidence/M51zu-T1-verifier.log)",
+            "headerMenuWiring.test.ts M51zu-AC2: HeaderMenuView.tsx wires item onPress to selectMenuItem(menu, item, route => router.push(...)), backdrop onPress to setMenu(dismissMenu(menu)), Modal visible={menu.open} (.harness/evidence/M51zu-T2-verifier.log; commit fb646e8)"
+          ]
         },
         {
           "id": "M51zu-AC3",
           "text": "Mobile tests show the old header link row is no longer rendered on the conversations list or the chat screen, one ☰ button is in its place, and the brand header title (logo and mode name) is unchanged; the diff from Baseline changes no other screen and no server file.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "headerMenuWiring.test.ts M51zu-AC3: conversations.tsx and chat.tsx each render exactly one <HeaderMenu screen=... mode={mode} />, contain no headerLinks/headerLink/settingsButton nor >Projects</>Jobs</>Models</>Settings</>Conversations< text nodes, keep their BrandHeaderTitle line; HeaderMenuView.tsx has one testID=\"header-menu-button\" and one ☰ (.harness/evidence/M51zu-T2-verifier.log)",
+            "Verifier diff check: conversations.tsx/chat.tsx hunks only the header row, its styles and imports; BrandHeaderTitle.tsx, headerMenu.ts, package.json unchanged; no server file or other screen changed (git diff bbd3e67..fb646e8 touches mobile/src/app/{conversations,chat}.tsx, mobile/src/ui/{headerMenu.ts,headerMenu.test.ts,HeaderMenuView.tsx,headerMenuWiring.test.ts,projectsScreen.test.ts,screenLook.test.ts}, mobile/src/app-routing/jobsScreens.structure.test.ts, .harness/)"
+          ]
         },
         {
           "id": "M51zu-AC4",
           "text": "The existing mobile tests still pass (`cd mobile && bun test`, exit 0), with the mobile type-check if the project has one.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "cd mobile && bun test - exit 0, 1017 pass / 0 fail across 65 files (baseline bbd3e67: 995 pass / 0 fail); bun run typecheck (tsc --noEmit) exit 0 - verifier .harness/evidence/M51zu-T2-verifier.log"
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M51zu-T1",
+          "scope": "Pure header menu module mobile/src/ui/headerMenu.ts (headerMenuItems per screen/mode via showProjectsEntry; closedMenu, toggleMenu, selectMenuItem, dismissMenu) with behavioural tests headerMenu.test.ts",
+          "tests": "cd mobile && bun test src/ui/headerMenu.test.ts && bun test && bun run typecheck && bunx eslint src/ui/headerMenu.ts src/ui/headerMenu.test.ts --max-warnings 0",
+          "requirements": [
+            "FR85"
+          ],
+          "criteria": [
+            "M51zu-AC1",
+            "M51zu-AC2"
+          ],
+          "paths": [
+            "mobile/src/ui/headerMenu.ts",
+            "mobile/src/ui/headerMenu.test.ts"
+          ],
+          "depends_on": [],
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "small isolated pure module with stated inputs/outputs and stated test assertions"
+          },
+          "status": "ACCEPTED",
+          "attempts": 1,
+          "attempt_log": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "verdict": "PASS",
+              "artifact": ".harness/evidence/M51zu-T1-verifier.log",
+              "note": "verifier PASS: 7/7 focused, 1002/0 full, typecheck 0, eslint 0"
+            }
+          ],
+          "commit": "82af6ab",
+          "packet": ".harness/tasks/M51zu-T1.md"
+        },
+        {
+          "id": "M51zu-T2",
+          "scope": "HeaderMenu component (mobile/src/ui/HeaderMenuView.tsx) wired into conversations.tsx and chat.tsx in place of the header link row; static wiring tests headerMenuWiring.test.ts; two existing wiring tests moved to the new seam; LOOK_FILES entry",
+          "tests": "cd mobile && bun test src/ui/headerMenuWiring.test.ts src/ui/headerMenu.test.ts src/ui/projectsScreen.test.ts src/app-routing/jobsScreens.structure.test.ts src/ui/screenLook.test.ts src/ui/look.test.ts src/ui/brandLogo.test.ts && bun test && bun run typecheck && bunx eslint src/ui/HeaderMenuView.tsx src/ui/headerMenuWiring.test.ts --max-warnings 0",
+          "requirements": [
+            "FR85"
+          ],
+          "criteria": [
+            "M51zu-AC2",
+            "M51zu-AC3",
+            "M51zu-AC4"
+          ],
+          "paths": [
+            "mobile/src/ui/HeaderMenuView.tsx",
+            "mobile/src/ui/headerMenuWiring.test.ts",
+            "mobile/src/app/conversations.tsx",
+            "mobile/src/app/chat.tsx",
+            "mobile/src/ui/projectsScreen.test.ts",
+            "mobile/src/app-routing/jobsScreens.structure.test.ts",
+            "mobile/src/ui/screenLook.test.ts"
+          ],
+          "depends_on": [
+            "M51zu-T1"
+          ],
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new RN component plus wiring into two screens; .tsx not renderable under bun test; two existing wiring tests moved to the new seam"
+          },
+          "status": "ACCEPTED",
+          "attempts": 2,
+          "attempt_log": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "verdict": "BLOCKED",
+              "note": "packet defect: component file name HeaderMenu.tsx collided with headerMenu.ts on case-insensitive macOS FS (bun resolved ./headerMenu to the .tsx); full suite 980/3 fail/3 errors, typecheck exit 2. Packet amended to HeaderMenuView.tsx (brandLogo.ts/BrandLogoView.tsx pattern)."
+            },
+            {
+              "attempt": 4,
+              "tier": "Top",
+              "model": "opus",
+              "escalated": true,
+              "verdict": "PASS",
+              "artifact": ".harness/evidence/M51zu-T2-verifier.log",
+              "note": "renamed to HeaderMenuView.tsx, removed HeaderMenu.tsx, tightened AC2 wiring checks; verifier PASS: focused 133/0, full 1017/0, typecheck 0, eslint 0; moved tests not weakened"
+            }
+          ],
+          "commit": "fb646e8",
+          "packet": ".harness/tasks/M51zu-T2.md"
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
-      "follow_ups": [],
+      "validation": [
+        "cd mobile && bun test - exit 0, 1017 pass / 0 fail (.harness/evidence/M51zu-T2-verifier.log)",
+        "cd mobile && bun run typecheck - exit 0",
+        "cd mobile && bunx eslint src/ui/headerMenu.ts src/ui/headerMenu.test.ts src/ui/HeaderMenuView.tsx src/ui/headerMenuWiring.test.ts --max-warnings 0 - exit 0 (repo-wide bun run lint exits 1 at baseline bbd3e67 with 46 pre-existing quote errors in other files)",
+        "full server bun test - NOT RUN (owner rule 2026-10-18: focused tests per milestone; no server file changed)"
+      ],
+      "follow_ups": [
+        "Archiving check at M51zu open: milestones.md 1687 lines, but every settled milestone except M51zs (most recently settled, kept) is already a stub with a Detail pointer (126 archive files); nothing further archivable.",
+        "Repo-wide `cd mobile && bun run lint` already fails at baseline bbd3e67 (46 errors, 'Strings must use doublequote', e.g. brandLogo.test.ts, projectsScreen.test.ts); out of M51zu scope.",
+        "Not seen on a device: the drop-down's look and position (useSafeAreaInsets().top + 52 fixed offset) and the ☰ button footprint are proven only statically; live check is part of AC50 in M52.",
+        "Tapping empty space inside the drop-down panel bubbles to the backdrop and closes the menu without navigating (consistent with FR85; noted by the T2 worker)."
+      ],
       "complexity_signals": [],
       "ordering_decision": "Ordering: inserted after M51zs and before M52 by the owner decision 2026-10-19 during M52's phone session (requirements Decisions, \"Fix the keyboard and the top menu before the phone test\"), \"Fix first, then test\", \"Both screens (Recommended)\", \"Fix both (Recommended)\", \"Inside the phone test (Recommended)\", agreed as FR85, FR86, AC61 with AC50 amended in requirements commit 36deed2: M51zu (FR85: the ☰ menu on the conversations list and in chat, AC61 menu half) -> M51zv (FR86: Projects and Jobs forms above the keyboard, AC61 keyboard half and the whole-suite check) -> M52, whose phone session starts only after AC61 passes (amended AC50). Split on MULTIPLE_OUTCOMES (the menu and the keyboard fix are independently demonstrable and reviewable) with 8 criteria combined (8+ splits); no other signal. Each milestone owns its FR and traces AC61 and AC50; live proof on the phone stays with M52 (AC61: \"Live proof on the phone is part of AC50, not a separate session\").",
       "plan": null,
