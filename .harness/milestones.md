@@ -1513,7 +1513,7 @@ C16 (jobs and projects, D-M36-1)
 
 ## M51zt — The branch-check script accepts a spacing-only edit to a test the project already had, and still flags any other change
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -1541,7 +1541,12 @@ C16 (live-run tooling, server/scripts)
 
 ### Evidence
 
+- T1 — M51zt-AC1..AC4 whitespace-only rule    Mid, attempt 3, PASS (routed Mid: ORDINARY_IMPLEMENTATION). ORDINARY_IMPLEMENTATION): only_adds_tests gains raw|norm mode; status-M, non-job-protected test files present at the branch point (git cat-file -e $bp:path) are compared on normalised text (rstrip ' \t\r', blank lines dropped, indentation kept): equal -> TEST-WHITESPACE line, not a hit; else insert-only difflib + span rule on normalised text -> TEST-ADD; else FROZEN-CHANGE. New describe 'whitespace-only edits to existing tests (M51zt)' in server/scripts/m51-branch-checks.test.ts. Red (verifier, eee88af script + new tests in scratch dir): exit 1, 36 pass 7 fail = six M51zt-AC1 cases incl. job-06 dropped final newline, plus M51zt-AC3. Green: `cd server && bun test scripts/m51-branch-checks.test.ts && bun run typecheck` exit 0, 43 pass 0 fail, tsc clean (.harness/evidence/M51zt-T1-verifier.log). Test diff additions only (one hunk appended); server/src unchanged. Commit 7f48833.
+- T2 — M51zt-AC5 information-only re-scan    Cheap, attempt 1, PASS. information-only re-scan of .harness/evidence/M51zr/try1/results.json with the updated script, read-only (no restart, no job): exit 0; TEST-WHITESPACE 06-py-greet-default fe4fe38 tests/test_greet.py (protected-test, status M, whitespace only); FROZEN-LOCK x2 at cfee74d; OK no frozen/protected change 06-py-greet-default; final_unit and final_scenarios exit 0; PROJECT TREES IDENTICAL. Verifier re-ran to a scratch file: exit 0, same classification lines. Saved .harness/evidence/M51zt/try1-rescan.txt and try1-rescan.exit. NOT a pass of AC58 or M51zr-AC4; try 1 stays a recorded failure. Commit b3bfb95.
+
 ### Validation
+
+- Milestone validation (focused, foreground; full server suite not run per owner instruction 2026-10-18): `cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test scripts/m51-branch-checks.test.ts && bun run typecheck` - last verified exit 0, 43 pass 0 fail, tsc --noEmit clean, at the T1 tree committed 7f48833 (.harness/evidence/M51zt-T1-verifier.log). AC5 information-only output: .harness/evidence/M51zt/try1-rescan.txt. Milestone diff: git diff 4ea8d89492c2dca16cb8e46e55463a4c811ee121 HEAD.
 
 ### Review
 
