@@ -1510,7 +1510,7 @@ f91bc247641c723bda4e7205c763093565eb8b13 on m51zm-live-run-tooling
 
 ## M51zn — Job 02 alone runs end to end on the Mac, watched live, and reaches ready for sign-off within three tries
 
-Status: IN_PROGRESS
+Status: BLOCKED
 
 ### Outcome
 
@@ -1538,7 +1538,24 @@ a87037c7bdc976d2c5ce8fee1d8f97366594ce94 on m51zn-job02-live-proof
 ### Evidence
 
 - M51zn-AC1 owner agreement (fresh, 2026-10-19, this session; earlier agreements not relied on). Question asked: "The fixes you asked for after the last failed run are all built and checked. The next step is the real test: on the Mac, restart the server so it's running the new code, then run one prepared job (the small 'greet title' job) from start to finish, with me watching it and keeping a timed log. Each attempt takes roughly an hour or two of the Mac's time and nothing else should use the models while it runs. If an attempt fails, I'd stop, get the problem fixed and reviewed the normal way, then try again — up to 3 attempts total, stopping as soon as one passes. If a fix would mean changing the rules we agreed, I stop and come back to you. Is it OK to go ahead with up to 3 attempts on that basis?" Owner's answer (verbatim, selected option): "Yes, up to 3 attempts". Tries used so far: 0 of 3.
-- T1 (try 1: one restart, readiness, launch job 02 alone) — Mid (ORDINARY_IMPLEMENTATION: live Mac operation with one owner-consented restart), packet .harness/tasks/M51zn-T1.md; in progress.
+- T1 (try 1: one restart, readiness, launch job 02 alone) — Mid (ORDINARY_IMPLEMENTATION: live Mac operation with one owner-consented restart), packet .harness/tasks/M51zn-T1.md; Mid attempt 3 BLOCKED at its pre-check (leftover run-8 job 14ec0a41 waiting_for_you/approval holds the one-job queue); no kickstart used, no readiness run, nothing launched; evidence .harness/evidence/M51zn/try1/pre-restart.log, jobs.json. Tries used: 0 of 3.
+- BLOCKED (Human Escalation Contract):
+
+  Problem:
+  Try 1 cannot start. A job from the owner-stopped run 8 (job 05 `05-py-greet-shout`, id 14ec0a41-2e2c-4481-bcdd-2f40344455a0, project m51-py) is still on the server in waiting_for_you/approval (last updated 2026-10-18T17:06:16Z). It was deliberately left as is when run 8 was stopped ("nothing thrown away", M51 Evidence, stop-closure.md). The server runs one job at a time, so job 02 would queue behind it, and the live-run driver only answers its own job. Clearing it (throw away, or approve/reject) changes owner data that the 2026-10-19 agreement did not cover.
+
+  Requirement/milestone affected:
+  M51zn-AC1 / M51zn-AC2 (AC56). No restart has been made; the owner's 3 tries are all unused (0 of 3).
+
+  Attempts made:
+  1. T1 (Mid, attempt 3, BLOCKED at its pre-check, as the packet required): authenticated GET /v1/jobs at 2026-10-19 07:07 BST - 53 jobs: stuck 48, thrown_away 3, waiting_for_you 1, ready_for_sign_off 1 (.harness/evidence/M51zn/try1/pre-restart.log, jobs.json). Ollama had only qwen3.8:27b loaded. No kickstart, no readiness, no launch.
+  2. Orchestrator re-checked read-only: GET /v1/jobs/14ec0a41-... -> state waiting_for_you, waiting_for approval, its last event a failed scenario review 3 (2026-10-18T17:04:41Z). Repository: no route or script in the M51zm tooling clears another job; the driver never throws away anything by design.
+
+  Remaining issue:
+  The leftover job holds the one-job queue. Someone with the owner's authority must decide what happens to it before job 02 can run. Separately: the harness's shell policy forbids in-session polling loops, so live watching is done as bounded checks across orchestrator invocations (CONTINUE hand-offs recording job id, start time and log path), not one long watch.
+
+  Recommended decision:
+  Throw away the leftover run-8 job 14ec0a41 (its run is over and diagnosed; the record of it is already saved in .harness/evidence/M51/run8/05-at-close.json), then re-run T1 for try 1 unchanged. The ready_for_sign_off job 5a0bb434 (2026-10-17) does not block the queue and can stay.
 
 ### Validation
 
@@ -1550,6 +1567,7 @@ a87037c7bdc976d2c5ce8fee1d8f97366594ce94 on m51zn-job02-live-proof
 
 ### Follow-ups
 
+- State file is ~2100 lines (well past the ~400-line archiving threshold); settled M34-M51zm detail should be archived per milestones-template.md by a phase that is not mid-live-proof.
 - Planning note: Planned 2026-10-18 (owner decision 2026-10-18 on the run-8 diagnosis (.harness/evidence/M51/run8-diagnosis/diagnosis.md), "Fix ours change a rule and then I'd like to run test one that should pass and log and monitor this run closely using Claude ...", agreed as FR84 and AC54-AC56 in requirements commit 1c91a32). Size/shape: 4 criteria (run it); shape OK (server API on the live Mac). The live tries need a fresh owner OK first (AC1), as M51 and M51z did; part 6 of a seven-way plan split on MULTIPLE_OUTCOMES and IMPLEMENTATION_PLUS_LIVE_PROOF.
 - Ordering: inserted before M51 by the owner decision 2026-10-18 on the run-8 diagnosis (.harness/evidence/M51/run8-diagnosis/diagnosis.md), "Fix ours change a rule and then I'd like to run test one that should pass and log and monitor this run closely using Claude ...", agreed as FR84 and AC54-AC56 in requirements commit 1c91a32: M51zi (AC55 a-1 + a-2: plan check says how to fix, and sends back a test-only task that follows its code) -> M51zj (AC55 b-A1: a proposal step marked new whose words match a library step is sent back) -> M51zk (FR84 part 1: replacement request pauses the job for the owner; allow/refuse through the API; cap of 2; no attempt used; job record) -> M51zl (FR84 part 2: an allowed replacement is kept, checked as new code, proven against existing scenarios, frozen, and becomes the library definition on approve) -> M51zm (AC56 tooling: driver answers a replacement request as scripted, full model request bodies recorded, branch-check script tells an allowed replacement from a forbidden library change) -> M51zn (AC56 live: job 02 alone on the Mac, watched, up to 3 tries under one owner OK) -> M51zo (FR84 part 3: the phone shows the request and answers it) -> M51 resumes for the six-job run (AC52 bar unchanged) only after M51zn is DONE and with a fresh owner OK. Ordered as a job meets the fixes (plan, proposal, step definitions), then the live-run tooling and the single-job live proof the owner asked to focus on; the phone screen for FR84 is not needed by AC56 (scripted answers) and comes after it, before the six-job run. Split on MULTIPLE_OUTCOMES (seven independently demonstrable outcomes on separate seams: taskPlan.ts validatePlan; scenarios.ts checkProposal; jobs.ts/jobStore.ts/jobRoutes.ts pause and answer; stepDefinitions.ts/redGate*.ts/sign-off; m51-live-jobs.ts + jobModel.ts + m51-branch-checks.sh; the live Mac; mobile job screen) and IMPLEMENTATION_PLUS_LIVE_PROOF (offline code kept apart from the live proof). FR84 is owned by M51zo, the milestone that completes it; M51zk, M51zl and M51zm trace to it.
 

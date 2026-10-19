@@ -1,0 +1,6 @@
+Mon 19 Oct 2026 07:07:13 BST
+{"jobs":[{"id":"14ec0a41-2e2c-4481-bcdd-2f40344455a0","project":"m51-py","request":"Let greet take an optional keyword argument loud (default False); greet(\"Ken\", loud=True) returns \"HELLO, KEN!\" and greet(\"Ken\") still returns \"Hello, Ken!\". Change only src/kit/greet.py and add a test for it
+--- counts
+Counter({'stuck': 48, 'thrown_away': 3, 'waiting_for_you': 1, 'ready_for_sign_off': 1})
+--- ps
+{"models":[{"name":"qwen3.8:27b","model":"qwen3.8:27b","size":17399724112,"digest":"22130167c4c20e20c7b71454612966ca8e8171e9b3cc8ab6ce8aa6cbfec79643","details":{"parent_model":"","format":"gguf","family":"qwen35","families":["qwen35"],"parameter_size":"27.3B","quantization_level":"Q4_K_M"},"expires_at":"2319-01-28T16:53:33.702951807Z","size_vram":17399724112,"context_length":32768}]}BLOCKED: job in waiting_for_you; no restart done

@@ -27708,7 +27708,7 @@
       "architecture": "C4, C5, C7, C9, C11, C16",
       "requirements": [],
       "traces": "AC56, AC52",
-      "status": "IN_PROGRESS",
+      "status": "BLOCKED",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "a87037c7bdc976d2c5ce8fee1d8f97366594ce94 on m51zn-job02-live-proof",
@@ -27752,8 +27752,16 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "live Mac operation with one owner-consented restart"
           },
-          "attempts": [],
-          "status": "IN_PROGRESS"
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "BLOCKED",
+              "detail": "pre-check found leftover run-8 job 14ec0a41 waiting_for_you/approval; no restart, no launch"
+            }
+          ],
+          "status": "BLOCKED"
         }
       ],
       "reviews": [],
@@ -27765,7 +27773,8 @@
       "plan": null,
       "planning_notes": [
         "Planning note: Planned 2026-10-18 (owner decision 2026-10-18 on the run-8 diagnosis (.harness/evidence/M51/run8-diagnosis/diagnosis.md), \"Fix ours change a rule and then I'd like to run test one that should pass and log and monitor this run closely using Claude ...\", agreed as FR84 and AC54-AC56 in requirements commit 1c91a32). Size/shape: 4 criteria (run it); shape OK (server API on the live Mac). The live tries need a fresh owner OK first (AC1), as M51 and M51z did; part 6 of a seven-way plan split on MULTIPLE_OUTCOMES and IMPLEMENTATION_PLUS_LIVE_PROOF."
-      ]
+      ],
+      "blocked": "Problem:\nTry 1 cannot start. A job from the owner-stopped run 8 (job 05 `05-py-greet-shout`, id 14ec0a41-2e2c-4481-bcdd-2f40344455a0, project m51-py) is still on the server in waiting_for_you/approval (last updated 2026-10-18T17:06:16Z). It was deliberately left as is when run 8 was stopped (\"nothing thrown away\", M51 Evidence, stop-closure.md). The server runs one job at a time, so job 02 would queue behind it, and the live-run driver only answers its own job. Clearing it (throw away, or approve/reject) changes owner data that the 2026-10-19 agreement did not cover.\n\nRequirement/milestone affected:\nM51zn-AC1 / M51zn-AC2 (AC56). No restart has been made; the owner's 3 tries are all unused (0 of 3).\n\nAttempts made:\n1. T1 (Mid, attempt 3, BLOCKED at its pre-check, as the packet required): authenticated GET /v1/jobs at 2026-10-19 07:07 BST - 53 jobs: stuck 48, thrown_away 3, waiting_for_you 1, ready_for_sign_off 1 (.harness/evidence/M51zn/try1/pre-restart.log, jobs.json). Ollama had only qwen3.8:27b loaded. No kickstart, no readiness, no launch.\n2. Orchestrator re-checked read-only: GET /v1/jobs/14ec0a41-... -> state waiting_for_you, waiting_for approval, its last event a failed scenario review 3 (2026-10-18T17:04:41Z). Repository: no route or script in the M51zm tooling clears another job; the driver never throws away anything by design.\n\nRemaining issue:\nThe leftover job holds the one-job queue. Someone with the owner's authority must decide what happens to it before job 02 can run. Separately: the harness's shell policy forbids in-session polling loops, so live watching is done as bounded checks across orchestrator invocations (CONTINUE hand-offs recording job id, start time and log path), not one long watch.\n\nRecommended decision:\nThrow away the leftover run-8 job 14ec0a41 (its run is over and diagnosed; the record of it is already saved in .harness/evidence/M51/run8/05-at-close.json), then re-run T1 for try 1 unchanged. The ready_for_sign_off job 5a0bb434 (2026-10-17) does not block the queue and can stay."
     },
     "M51zo": {
       "id": "M51zo",
