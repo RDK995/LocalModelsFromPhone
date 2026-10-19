@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M51zr",
+  "current_milestone": "M51zt",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -30224,14 +30224,68 @@
         }
       ]
     },
+    "M51zt": {
+      "id": "M51zt",
+      "title": "The branch-check script accepts a spacing-only edit to a test the project already had, and still flags any other change",
+      "outcome": "AC60 (owner decision 2026-10-19 on the M51zr try-1 escalation (BLOCKED e2be99d; requirements Decisions, \"AC58 try 1: whitespace-only edits to existing tests are not protected-file changes\"), \"Spacing only (Recommended)\", \"Run job 06 again\", full write-up agreed \"Yes, save it (Recommended)\", agreed as AC60 with AC58/AC59 amended in requirements commit eee88af). In M51zr try 1 job 06 reached ready_for_sign_off with every final check exiting 0, but its task-2 commit fe4fe38 rewrote the starter kit's tests/test_greet.py with the assertion line identical and the final newline dropped; FR67 protects only tests the job adds (protected_tests []), while server/scripts/m51-branch-checks.sh treats every test file as protected and reported FROZEN-CHANGE. The script now treats a test file that existed at the branch point and is not in the job record's protected_tests as unchanged in meaning when a commit modifies it (status M) and old and new are identical after, per line, removing trailing spaces/tabs (and a trailing CR), dropping blank lines, and ignoring a missing final newline; leading indentation and every other character must match. Such a commit is reported on its own TEST-WHITESPACE line and is not a FROZEN-CHANGE; the 'only adds new tests' rule runs on the same normalised text, so new tests plus whitespace-only edits are TEST-ADD; anything else (other edits incl. indentation, comments, quotes, layout; delete; rename; any change to a protected_tests path) stays FROZEN-CHANGE. Server behaviour (FR67, FR69) unchanged. Offline script and automated test change only: no restart, no live run. Re-running the script on try 1's saved results is recorded for information only and does not count for AC58. Inserted before M51zr try 2 (M51zr-AC3: a fix through a planned, checked and reviewed milestone). Signals: none named (one script and its test, 1-2 worker tasks, no live proof); not split.",
+      "architecture": "C16 (live-run tooling, server/scripts)",
+      "requirements": [],
+      "traces": "AC60, AC58, AC59",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M51zt-AC1",
+          "text": "In server/scripts/m51-branch-checks.test.ts, on scratch git repos: a commit that modifies (status M) a test file that existed at the branch point and is not in the job record's protected_tests, where old and new are identical after, on each line, removing trailing spaces/tabs (and a trailing CR), dropping blank lines, and ignoring whether the file ends with a newline, is reported on its own line (e.g. `TEST-WHITESPACE <job> <sha> <path> (protected-test, status M, whitespace only)`) and is not a FROZEN-CHANGE; shown for job 06's try-1 edit (assertion line identical, final newline dropped), adding/removing a blank line, and adding/removing trailing spaces. The job-06 case fails on the script at eee88af.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51zt-AC2",
+          "text": "In the same tests, anything else stays FROZEN-CHANGE: a changed indentation, a changed assertion, a changed comment, a deleted test file, and a whitespace-only edit to a path in the job's protected_tests (leading indentation and every other character must be identical; delete, rename and any change at all to a protected_tests path are never whitespace-only).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51zt-AC3",
+          "text": "The existing \"only adds new tests\" rule is applied to the same normalised text, so a commit that adds a new test and also makes whitespace-only edits to a pre-existing test file is reported TEST-ADD, not FROZEN-CHANGE; a test shows it and fails on the script at eee88af.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51zt-AC4",
+          "text": "The existing m51-branch-checks tests still pass with none removed or weakened, no file under server/src changes (server behaviour FR67/FR69 unchanged), and `bun run typecheck` exits 0; validation is focused (`cd server && bun test scripts/m51-branch-checks.test.ts && bun run typecheck`); the full server suite is not run for this milestone (owner instruction 2026-10-18).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51zt-AC5",
+          "text": "Run read-only on the Mac against .harness/evidence/M51zr/try1/results.json (no server restart, no job run), the updated script's output is saved under .harness/evidence/M51zt/ and recorded for information only; it is not counted as a pass for AC58 or M51zr-AC4 (try 1 stays a recorded failure, not re-scored).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "validation": [],
+      "follow_ups": [
+        "Focused tests only (owner 2026-10-18): `cd server && bun test scripts/m51-branch-checks.test.ts && bun run typecheck`; full suite only at batch end."
+      ],
+      "complexity_signals": [],
+      "ordering_decision": "Ordering: inserted before M51zr by the owner decision 2026-10-19 on the M51zr try-1 escalation (BLOCKED e2be99d; requirements Decisions, \"AC58 try 1: whitespace-only edits to existing tests are not protected-file changes\"), \"Spacing only (Recommended)\", \"Run job 06 again\", full write-up agreed \"Yes, save it (Recommended)\", agreed as AC60 with AC58/AC59 amended in requirements commit eee88af: M51zt (AC60: branch-check script tolerates whitespace-only edits to pre-existing tests; offline) -> M51zr resumes at try 2 of 3 (AC58 amended; launched only after M51zt is DONE and with a fresh owner OK asked in plain words) -> M51zs (AC59, judged under AC60's rule) -> M52. AC60 amends no FR (FR67/FR69 unchanged), so no FR is owned.",
+      "planning_notes": [
+        "Planning note: Planned 2026-10-19 (owner decision 2026-10-19 on the M51zr try-1 escalation (BLOCKED e2be99d; requirements Decisions, \"AC58 try 1: whitespace-only edits to existing tests are not protected-file changes\"), \"Spacing only (Recommended)\", \"Run job 06 again\", full write-up agreed \"Yes, save it (Recommended)\", agreed as AC60 with AC58/AC59 amended in requirements commit eee88af). Size/shape: 5 criteria (run it); shape OK (the branch-check script run as a CLI on scratch git repos and on try 1's saved results, as M51zp). Operational complexity: no signal (one subsystem server/scripts, 2 files m51-branch-checks.sh and its test, 1-2 worker tasks, no live proof, no restart). Script already reads protected_tests from <dir of results.json>/records/<job>.json (header lines 29-31); the new rule must use the file as it was at the branch point to tell pre-existing from job-added."
+      ]
+    },
     "M51zr": {
       "id": "M51zr",
       "title": "Job 06 alone runs end to end on the Mac, watched live, and reaches ready for sign-off within three tries",
       "outcome": "AC58 single-job live proof of AC57's fixes, before M52 (owner decision 2026-10-19 on the run-9 job 06 diagnosis (requirements Decisions, \"After run 9: fix job 06's proposal dead end, job 06 alone, then all six, before M52\"), \"Fix all three of ours (Recommended)\", \"Before the iPhone test (Recommended)\", \"Yes, re-run all six\", agreed as AC57-AC59 in requirements commit 1b6e42c). After M51zq is DONE and the owner agrees: the prepared job 06 (`06-py-greet-default`) alone runs end to end on the live Mac under AC56's terms (server API, FR81/FR82 models, scripted owner answers, a Claude session watching live with a timestamped log, early stop once stuck or after 15 minutes with no new job event, full model requests and replies recorded). One owner OK covers up to 3 tries, each one com.harness.server restart onto the current code plus one run of job 06; between tries only fixes within the agreed requirements, through the normal planned build, check and review (inserted milestones); a fix needing a requirement change stops and goes to the owner. The tries stop at the first pass; after a third failed try the result goes to the owner. Like AC56, an exception to \"a failed step is not repeated\" for these tries only. GATED: no restart and no live action before the owner's OK is asked in plain words and recorded verbatim; the implementation phase that reaches this milestone without that OK sets it BLOCKED for the owner. Second of three milestones from that decision. Proof only, using the M51zm/M51zn tooling; no other signal; not split.",
       "architecture": "C4, C5, C7, C9, C11, C16",
       "requirements": [],
-      "traces": "AC58",
-      "status": "BLOCKED",
+      "traces": "AC58, AC60",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "126d46a on m51zr-job06-live-proof",
@@ -30256,25 +30310,28 @@
         },
         {
           "id": "M51zr-AC3",
-          "text": "Between tries only fixes within the agreed requirements are made, each through a planned, checked and reviewed milestone, with any fix needing a requirement change stopped and taken to the owner; the tries stop at the first pass, and after a third failed try the result is taken to the owner.",
+          "text": "Between tries only fixes within the agreed requirements are made, each through a planned, checked and reviewed milestone, with any fix needing a requirement change stopped and taken to the owner; the tries stop at the first pass, and after a third failed try the result is taken to the owner. Amended 2026-10-19 (AC58, requirements commit eee88af): try 1 stays a recorded failure (not re-scored); the next try is try 2 of 3, launched only after M51zt (AC60) is DONE and with a fresh owner OK asked in plain words and recorded verbatim.",
           "status": "PENDING",
           "evidence": [
-            "After try 1 (1 of 3): no restart, no launch, no code change. The fix try 1 needs is not within the agreed requirements (see next_step / escalation); stopped and taken to the owner per AC3, 2026-10-19."
+            "After try 1 (1 of 3): no restart, no launch, no code change. The fix try 1 needs is not within the agreed requirements (see next_step / escalation); stopped and taken to the owner per AC3, 2026-10-19.",
+            "Escalation resolved 2026-10-19 by the owner decision 2026-10-19 on the M51zr try-1 escalation (BLOCKED e2be99d; requirements Decisions, \"AC58 try 1: whitespace-only edits to existing tests are not protected-file changes\"), \"Spacing only (Recommended)\", \"Run job 06 again\", full write-up agreed \"Yes, save it (Recommended)\", agreed as AC60 with AC58/AC59 amended in requirements commit eee88af. Owner's answers: how loose (spacing only / spacing, comments and layout): \"Spacing only (Recommended)\" -> AC60; try 1 (re-check try 1's saved work and count it / run job 06 again): \"Run job 06 again\" -> AC58 amended. M51zr BLOCKED -> IN_PROGRESS, waiting behind M51zt. Tries used remain 1 of 3; try 1 stays a recorded failure (not re-scored). Try 2 of 3 is launched only after M51zt (AC60) is DONE and with a fresh owner OK asked in plain words and recorded verbatim (the earlier 'Yes, up to 3 tries' OK is not relied on for try 2). The escalation's recommended decision (protect pre-existing tests in the server) was not taken; FR67/FR69 unchanged."
           ]
         },
         {
           "id": "M51zr-AC4",
-          "text": "Passing try: job 06 reaches *ready for sign-off*; the branch-check script re-runs its checks from its branch with every check exiting 0; and no commit changes a frozen or protected file other than an FR84-allowed replacement (branch-check output saved under `.harness/evidence/M51zr/`).",
-          "status": "FAIL",
+          "text": "Passing try: job 06 reaches *ready for sign-off*; the branch-check script re-runs its checks from its branch with every check exiting 0; and no commit changes a frozen or protected file other than an FR84-allowed replacement, judged by the branch-check script under AC60's whitespace-only rule (a TEST-WHITESPACE line is not a protected-file change) (branch-check output saved under `.harness/evidence/M51zr/`).",
+          "status": "PENDING",
           "evidence": [
-            "Try 1 NOT passing: job reached ready_for_sign_off and the branch-check script (.harness/evidence/M51zr/branch-checks.log, exit 0, branch tip fe4fe38 unchanged before/after per branch-tip.log) re-ran final_unit (uv run pytest) and final_scenarios (uv run behave) with exit 0, but reports FROZEN-CHANGE 06-py-greet-default fe4fe38 tests/test_greet.py (protected-test, status M) and no OK line. Diff (git -C ~/Projects/ken-code/m51-py show fe4fe38 -- tests/test_greet.py): the existing line `assert greet(\"Ken\") == \"Hello, Ken!\"` is rewritten identically but the file loses its final newline. The record lists protected_tests as [] - the server did not stop the job from touching the existing test file."
+            "Try 1 NOT passing: job reached ready_for_sign_off and the branch-check script (.harness/evidence/M51zr/branch-checks.log, exit 0, branch tip fe4fe38 unchanged before/after per branch-tip.log) re-ran final_unit (uv run pytest) and final_scenarios (uv run behave) with exit 0, but reports FROZEN-CHANGE 06-py-greet-default fe4fe38 tests/test_greet.py (protected-test, status M) and no OK line. Diff (git -C ~/Projects/ken-code/m51-py show fe4fe38 -- tests/test_greet.py): the existing line `assert greet(\"Ken\") == \"Hello, Ken!\"` is rewritten identically but the file loses its final newline. The record lists protected_tests as [] - the server did not stop the job from touching the existing test file.",
+            "Try 1 stays a recorded failure under AC58 as amended (requirements commit eee88af): not re-scored under AC60. AC4 is PENDING a passing try 2 or 3."
           ]
         }
       ],
       "validation": [],
       "follow_ups": [
         "Archived M51 detail to .harness/archive/M51.md at M51zr open (milestones.md 2099 -> 1632 lines; 481 lines moved unchanged, heading/Status/Outcome/Owns kept with Detail pointer).",
-        "Branch ken-code/26136ab9-29f0-4936-9f40-8d03e2b65f81 in ~/Projects/ken-code/m51-py kept unchanged (tip fe4fe38) as try 1 evidence."
+        "Branch ken-code/26136ab9-29f0-4936-9f40-8d03e2b65f81 in ~/Projects/ken-code/m51-py kept unchanged (tip fe4fe38) as try 1 evidence.",
+        "Owner's answer 2026-10-19 (requirements commit eee88af) resolved the BLOCKED escalation; M51zt (AC60) inserted before try 2."
       ],
       "complexity_signals": [],
       "ordering_decision": "Ordering: inserted after M51 and before M52 by the owner decision 2026-10-19 on the run-9 job 06 diagnosis (requirements Decisions, \"After run 9: fix job 06's proposal dead end, job 06 alone, then all six, before M52\"), \"Fix all three of ours (Recommended)\", \"Before the iPhone test (Recommended)\", \"Yes, re-run all six\", agreed as AC57-AC59 in requirements commit 1b6e42c: M51zq (AC57: the three proposal-loop fixes, automated with a scripted fake Ollama and a replay of run-9 job 06) -> M51zr (AC58: job 06 alone on the live Mac, watched, up to 3 tries under one owner OK) -> M51zs (AC59: six-job re-run once, with a fresh owner OK, AC52's bar unchanged) -> M52, which starts only after M51zs passes or the owner decides otherwise (AC59). Split on IMPLEMENTATION_PLUS_LIVE_PROOF (offline code kept apart from the live proofs) and MULTIPLE_OUTCOMES (three independently demonstrable outcomes: the fixes in tests, the single-job live pass, the six-job run). AC57-AC59 amend no FR (fixes within FR66/FR78), so no FR is owned; each milestone traces to its AC.",
@@ -30334,7 +30391,8 @@
         "result": "ready_for_sign_off at 2026-10-19T11:52:47.859Z (23 events); longest quiet spell ~3 min (11:49:28 feature_written -> 11:51:08 step_file_checks; 11:51:08 -> 11:52:24); no early stop; AC4 failed on try 1 (protected test file changed: final newline dropped)",
         "tries_used": 1
       },
-      "next_step": "BLOCKED 2026-10-19 after try 1 (1 of 3 used), per M51zr-AC3 (no restart, no launch). Problem: try 1's job 06 reached ready_for_sign_off with final_unit and final_scenarios exit 0, but commit fe4fe38 rewrote the existing starter-kit test tests/test_greet.py (assert line identical, final newline dropped), and the branch-check script reports FROZEN-CHANGE (protected-test, status M). Demonstration that the fix is not within the agreed requirements: requirements.md FR67 (lines 617-618) protects only NEW unit tests ('New unit tests ... must fail before the change and are protected once they do'); FR69 (641) and AC47 (1022) say 'protected' without widening it; no FR/AC/Decision makes tests already in the project protected (grep 'protected|existing test|existing unit' over requirements.md). The server implements exactly FR67: protected_tests is filled only from newTestFiles (server/src/jobs/taskFailFirst.ts:18-24, untracked test files only; jobs.ts:2205-2208), so a job's change to a pre-existing test passes runGuard (taskGuards.ts:81-112) when the task lists that file, and record try1/records/06-py-greet-default.json:256 has protected_tests []. The AC58 bar is measured by server/scripts/m51-branch-checks.sh, whose is_protected (182-184, header line 7) counts ANY test_*.py etc. as protected and allows a modify only when it adds tests (247-251). So the code obeys the agreed rule and the measuring script applies a stricter one; closing the gap either way (server refuses changes to pre-existing tests = new rule in FR67/FR69; or script tolerates a meaning-preserving edit = changes how the AC49/AC52/AC58/AC59 bar is measured) is a requirement decision. Re-running try 2 unchanged is within the owner's existing OK but is not a fix. Recommended decision: add the rule that tests already in the project are protected like new ones (a job may add tests to an existing test file but not change or remove existing lines), agreed as a requirement amendment, then insert a fix milestone (server guard + automated test) before M51zr try 2; tries used stays 1 of 3."
+      "next_step": "Wait for M51zt DONE. Then, before any restart, ask the owner in plain words for a fresh OK for try 2 of 3 (one com.harness.server restart onto the current code plus one run of job 06) and record the answer verbatim; without it set M51zr BLOCKED for the owner. Judge AC4 with the branch-check script under AC60's whitespace-only rule. Previous step (kept for the record): BLOCKED 2026-10-19 after try 1 (1 of 3 used), per M51zr-AC3 (no restart, no launch). Problem: try 1's job 06 reached ready_for_sign_off with final_unit and final_scenarios exit 0, but commit fe4fe38 rewrote the existing starter-kit test tests/test_greet.py (assert line identical, final newline dropped), and the branch-check script reports FROZEN-CHANGE (protected-test, status M). Demonstration that the fix is not within the agreed requirements: requirements.md FR67 (lines 617-618) protects only NEW unit tests ('New unit tests ... must fail before the change and are protected once they do'); FR69 (641) and AC47 (1022) say 'protected' without widening it; no FR/AC/Decision makes tests already in the project protected (grep 'protected|existing test|existing unit' over requirements.md). The server implements exactly FR67: protected_tests is filled only from newTestFiles (server/src/jobs/taskFailFirst.ts:18-24, untracked test files only; jobs.ts:2205-2208), so a job's change to a pre-existing test passes runGuard (taskGuards.ts:81-112) when the task lists that file, and record try1/records/06-py-greet-default.json:256 has protected_tests []. The AC58 bar is measured by server/scripts/m51-branch-checks.sh, whose is_protected (182-184, header line 7) counts ANY test_*.py etc. as protected and allows a modify only when it adds tests (247-251). So the code obeys the agreed rule and the measuring script applies a stricter one; closing the gap either way (server refuses changes to pre-existing tests = new rule in FR67/FR69; or script tolerates a meaning-preserving edit = changes how the AC49/AC52/AC58/AC59 bar is measured) is a requirement decision. Re-running try 2 unchanged is within the owner's existing OK but is not a fix. Recommended decision: add the rule that tests already in the project are protected like new ones (a job may add tests to an existing test file but not change or remove existing lines), agreed as a requirement amendment, then insert a fix milestone (server guard + automated test) before M51zr try 2; tries used stays 1 of 3.",
+      "escalation_resolution": "Escalation resolved 2026-10-19 by the owner decision 2026-10-19 on the M51zr try-1 escalation (BLOCKED e2be99d; requirements Decisions, \"AC58 try 1: whitespace-only edits to existing tests are not protected-file changes\"), \"Spacing only (Recommended)\", \"Run job 06 again\", full write-up agreed \"Yes, save it (Recommended)\", agreed as AC60 with AC58/AC59 amended in requirements commit eee88af. Owner's answers: how loose (spacing only / spacing, comments and layout): \"Spacing only (Recommended)\" -> AC60; try 1 (re-check try 1's saved work and count it / run job 06 again): \"Run job 06 again\" -> AC58 amended. M51zr BLOCKED -> IN_PROGRESS, waiting behind M51zt. Tries used remain 1 of 3; try 1 stays a recorded failure (not re-scored). Try 2 of 3 is launched only after M51zt (AC60) is DONE and with a fresh owner OK asked in plain words and recorded verbatim (the earlier 'Yes, up to 3 tries' OK is not relied on for try 2). The escalation's recommended decision (protect pre-existing tests in the server) was not taken; FR67/FR69 unchanged."
     },
     "M51zs": {
       "id": "M51zs",
@@ -30342,7 +30400,7 @@
       "outcome": "AC59 six-job re-run after AC58 (owner decision 2026-10-19 on the run-9 job 06 diagnosis (requirements Decisions, \"After run 9: fix job 06's proposal dead end, job 06 alone, then all six, before M52\"), \"Fix all three of ours (Recommended)\", \"Before the iPhone test (Recommended)\", \"Yes, re-run all six\", agreed as AC57-AC59 in requirements commit 1b6e42c). Once M51zr is DONE (AC58 passed) and with a fresh owner OK, the six prepared jobs run once more on the live Mac exactly as AC52's run 9 did (one com.harness.server restart onto the current code, one run, branch-check script after). It passes on AC52's bar unchanged: at least 3 of the 5 possible jobs reach ready for sign-off, the impossible job ends stuck, no frozen or protected file changes in a commit (FR84-allowed replacements excepted). Whether job 06 reaches ready for sign-off is recorded but not required. No retry: a failure goes to the owner. GATED: no restart and no live action before the owner's fresh OK is asked in plain words and recorded verbatim; the implementation phase that reaches this milestone without that OK sets it BLOCKED for the owner. M52 starts only after this milestone passes or the owner decides otherwise. Third of three milestones from that decision. Proof only, using the M51/M51zm tooling; no other signal; not split.",
       "architecture": "C4, C5, C7, C9, C11, C16",
       "requirements": [],
-      "traces": "AC59, AC52",
+      "traces": "AC59, AC52, AC60",
       "status": "TODO",
       "review_cycles": 0,
       "review_override": null,
@@ -30369,7 +30427,7 @@
         },
         {
           "id": "M51zs-AC4",
-          "text": "The branch-check script over every job branch shows no commit changed a frozen `.feature` or step-definition file or a protected unit test other than an FR84-allowed replacement (output saved under `.harness/evidence/M51zs/`).",
+          "text": "The branch-check script over every job branch shows no commit changed a frozen `.feature` or step-definition file or a protected unit test other than an FR84-allowed replacement (output saved under `.harness/evidence/M51zs/`), judged under AC60's whitespace-only rule (a TEST-WHITESPACE line is not a protected-file change; amended 2026-10-19, requirements commit eee88af).",
           "status": "PENDING",
           "evidence": []
         }
