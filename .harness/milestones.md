@@ -1638,6 +1638,8 @@ C4, C5, C7, C9, C11, C16
 
 ### Evidence
 
+- M51zs-AC1 fresh owner OK for the six-job re-run (2026-10-19, asked by the implement session after M51zr DONE 4b4894c, before any restart; M51zr's 'Yes, tries 2 and 3' OK and every earlier agreement not relied on). Question asked: "Job 06 (the one that kept getting stuck) now passes on its own on the Mac. The last step before the iPhone test is to run all six practice jobs together once more, the same way as this morning's run, to check fixing job 06 didn't break the others. That means restarting the server on the new code, then running all six one after another. Last time that took about 35 minutes. To pass, at least 3 of the 5 doable jobs need to finish properly, and the one job that's meant to be impossible has to give up. Job 06 passing would be a bonus, not a requirement. There's only one go: if it fails, I bring the result back to you and don't try again. OK to restart the server and run all six?" Options offered: "Yes, run all six (Recommended)" / "Not now". Owner's answer (verbatim, selected option): "Yes, run all six (Recommended)". Covers exactly one com.harness.server restart onto the current code plus one run of the six prepared jobs (AC59); no retry.
+
 ### Validation
 
 ### Review
