@@ -30231,7 +30231,7 @@
       "architecture": "C4, C5, C7, C9, C11, C16",
       "requirements": [],
       "traces": "AC58",
-      "status": "IN_PROGRESS",
+      "status": "BLOCKED",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "126d46a on m51zr-job06-live-proof",
@@ -30258,7 +30258,9 @@
           "id": "M51zr-AC3",
           "text": "Between tries only fixes within the agreed requirements are made, each through a planned, checked and reviewed milestone, with any fix needing a requirement change stopped and taken to the owner; the tries stop at the first pass, and after a third failed try the result is taken to the owner.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "After try 1 (1 of 3): no restart, no launch, no code change. The fix try 1 needs is not within the agreed requirements (see next_step / escalation); stopped and taken to the owner per AC3, 2026-10-19."
+          ]
         },
         {
           "id": "M51zr-AC4",
@@ -30271,7 +30273,8 @@
       ],
       "validation": [],
       "follow_ups": [
-        "Archived M51 detail to .harness/archive/M51.md at M51zr open (milestones.md 2099 -> 1632 lines; 481 lines moved unchanged, heading/Status/Outcome/Owns kept with Detail pointer)."
+        "Archived M51 detail to .harness/archive/M51.md at M51zr open (milestones.md 2099 -> 1632 lines; 481 lines moved unchanged, heading/Status/Outcome/Owns kept with Detail pointer).",
+        "Branch ken-code/26136ab9-29f0-4936-9f40-8d03e2b65f81 in ~/Projects/ken-code/m51-py kept unchanged (tip fe4fe38) as try 1 evidence."
       ],
       "complexity_signals": [],
       "ordering_decision": "Ordering: inserted after M51 and before M52 by the owner decision 2026-10-19 on the run-9 job 06 diagnosis (requirements Decisions, \"After run 9: fix job 06's proposal dead end, job 06 alone, then all six, before M52\"), \"Fix all three of ours (Recommended)\", \"Before the iPhone test (Recommended)\", \"Yes, re-run all six\", agreed as AC57-AC59 in requirements commit 1b6e42c: M51zq (AC57: the three proposal-loop fixes, automated with a scripted fake Ollama and a replay of run-9 job 06) -> M51zr (AC58: job 06 alone on the live Mac, watched, up to 3 tries under one owner OK) -> M51zs (AC59: six-job re-run once, with a fresh owner OK, AC52's bar unchanged) -> M52, which starts only after M51zs passes or the owner decides otherwise (AC59). Split on IMPLEMENTATION_PLUS_LIVE_PROOF (offline code kept apart from the live proofs) and MULTIPLE_OUTCOMES (three independently demonstrable outcomes: the fixes in tests, the single-job live pass, the six-job run). AC57-AC59 amend no FR (fixes within FR66/FR78), so no FR is owned; each milestone traces to its AC.",
@@ -30331,7 +30334,7 @@
         "result": "ready_for_sign_off at 2026-10-19T11:52:47.859Z (23 events); longest quiet spell ~3 min (11:49:28 feature_written -> 11:51:08 step_file_checks; 11:51:08 -> 11:52:24); no early stop; AC4 failed on try 1 (protected test file changed: final newline dropped)",
         "tries_used": 1
       },
-      "next_step": "CONTINUE (orchestrator turn budget reached). Try 1 used (1 of 3) and failed AC4 only. Next invocation, per M51zr-AC3: do NOT restart or launch. (1) Via navigator, locate the agreed requirement text on protected/existing unit tests (FR/AC that says a job may not change an existing test) and the server code that fills a job record's protected_tests and guards commits against changing them, and why protected_tests was [] for job 26136ab9. (2) If the fix is within agreed requirements (server should have refused/undone a commit that changes an existing test file, or the worker's write tool should not rewrite it), insert a planned milestone (e.g. M51zt) before M51zr's try 2, SPLIT-style return, as M51zp was inserted for M51zn. (3) If deciding needs a requirement change (e.g. whether a whitespace/end-of-file-only change to a protected test counts as a change), stop and take it to the owner in plain words. Keep branch ken-code/26136ab9-29f0-4936-9f40-8d03e2b65f81 in project m51-py unchanged."
+      "next_step": "BLOCKED 2026-10-19 after try 1 (1 of 3 used), per M51zr-AC3 (no restart, no launch). Problem: try 1's job 06 reached ready_for_sign_off with final_unit and final_scenarios exit 0, but commit fe4fe38 rewrote the existing starter-kit test tests/test_greet.py (assert line identical, final newline dropped), and the branch-check script reports FROZEN-CHANGE (protected-test, status M). Demonstration that the fix is not within the agreed requirements: requirements.md FR67 (lines 617-618) protects only NEW unit tests ('New unit tests ... must fail before the change and are protected once they do'); FR69 (641) and AC47 (1022) say 'protected' without widening it; no FR/AC/Decision makes tests already in the project protected (grep 'protected|existing test|existing unit' over requirements.md). The server implements exactly FR67: protected_tests is filled only from newTestFiles (server/src/jobs/taskFailFirst.ts:18-24, untracked test files only; jobs.ts:2205-2208), so a job's change to a pre-existing test passes runGuard (taskGuards.ts:81-112) when the task lists that file, and record try1/records/06-py-greet-default.json:256 has protected_tests []. The AC58 bar is measured by server/scripts/m51-branch-checks.sh, whose is_protected (182-184, header line 7) counts ANY test_*.py etc. as protected and allows a modify only when it adds tests (247-251). So the code obeys the agreed rule and the measuring script applies a stricter one; closing the gap either way (server refuses changes to pre-existing tests = new rule in FR67/FR69; or script tolerates a meaning-preserving edit = changes how the AC49/AC52/AC58/AC59 bar is measured) is a requirement decision. Re-running try 2 unchanged is within the owner's existing OK but is not a fix. Recommended decision: add the rule that tests already in the project are protected like new ones (a job may add tests to an existing test file but not change or remove existing lines), agreed as a requirement amendment, then insert a fix milestone (server guard + automated test) before M51zr try 2; tries used stays 1 of 3."
     },
     "M51zs": {
       "id": "M51zs",

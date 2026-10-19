@@ -1513,7 +1513,7 @@ C16 (jobs and projects, D-M36-1)
 
 ## M51zr — Job 06 alone runs end to end on the Mac, watched live, and reaches ready for sign-off within three tries
 
-Status: IN_PROGRESS
+Status: BLOCKED
 
 ### Outcome
 
@@ -1548,6 +1548,24 @@ C4, C5, C7, C9, C11, C16
 - T2 (try 1 evidence: branch-check run, model-call completeness) - Cheap (BOUNDED_LOW_RISK), attempt 1: steps ran once as packeted; packet Tests failed only on the real outcome below (no OK line). Orchestrator read the artifacts and the job diff directly (read-only). A retry cannot change the job branch, so no ladder rung climbed; packet .harness/tasks/M51zr-T2.md.
 - M51zr-AC4 try 1 NOT passing: branch-check script (.harness/evidence/M51zr/branch-checks.log, exit 0; branch tip fe4fe38 unchanged before/after, branch-tip.log) re-ran final_unit `uv run pytest` exit 0 and final_scenarios `uv run behave` exit 0, but reports `FROZEN-CHANGE 06-py-greet-default fe4fe38 tests/test_greet.py (protected-test, status M)` and no OK line. The diff rewrites the existing line `assert greet("Ken") == "Hello, Ken!"` identically but drops the file's final newline. The job record's protected_tests is [] - the server did not stop the job touching the existing test file.
 - CONTINUE (orchestrator turn budget reached). Next step per M51zr-AC3, no restart, no launch: locate the agreed requirement on existing/protected unit tests and the server code that fills protected_tests and guards commits; if the fix is within agreed requirements insert a planned milestone before try 2 (as M51zp was for M51zn); if it needs a requirement change (e.g. whether an end-of-file-only change to a protected test counts), take it to the owner in plain words. Keep branch ken-code/26136ab9-29f0-4936-9f40-8d03e2b65f81 in project m51-py unchanged.
+
+- BLOCKED 2026-10-19 (continuation 1, M51zr-AC3): no restart, no launch, no code change after try 1 (tries used 1 of 3). Human Escalation Contract:
+
+  Problem:
+  Try 1's job 06 reached ready_for_sign_off with every final check exiting 0, but its task-2 commit fe4fe38 rewrote the starter kit's existing test `tests/test_greet.py` (assertion line identical, final newline dropped), and the branch-check script reports `FROZEN-CHANGE 06-py-greet-default fe4fe38 tests/test_greet.py (protected-test, status M)`. The server allowed it because the agreed rule protects only tests the job itself added.
+
+  Requirement/milestone affected:
+  M51zr-AC3/AC4 (AC58); also the AC49/AC52/AC59 bar "no frozen or protected file changes in a commit". FR67 (requirements.md 617-618: "New unit tests ... are protected once they do"), FR69 (641), AC47 (1022). No FR/AC/Decision makes tests already in the project protected. Server matches FR67: `protected_tests` is filled only from `newTestFiles` (server/src/jobs/taskFailFirst.ts:18-24, untracked test files only; jobs.ts:2205-2208); record try1/records/06-py-greet-default.json:256 `"protected_tests": []`. The measuring script server/scripts/m51-branch-checks.sh `is_protected` (182-184, header 7) treats every `test_*.py`/`*_test.py`/`*.test.ts`/`*.spec.ts` as protected and allows a modify only when it only adds tests (247-251).
+
+  Attempts made:
+  1. Try 1 (owner OK, 1 of 3): restart, readiness exit 0, job 26136ab9 reached ready_for_sign_off in 427.8 s, 21/21 calls recorded; branch-check exit 0 with final_unit/final_scenarios exit 0 and one FROZEN-CHANGE.
+  2. Routing check (this invocation, read-only via navigator): located the governing requirement, the server guard and the script rule above. The code obeys the agreed rule; the script applies a stricter one. Either fix (server refuses changes to pre-existing tests, or the script tolerates a meaning-preserving edit) changes a requirement or how the agreed bar is measured, so neither can be inserted as a fix milestone within the agreed requirements.
+
+  Remaining issue:
+  Whether tests already in the project count as protected. Until decided, try 2 could fail the same way (or pass by chance), so it was not launched. Branch ken-code/26136ab9-29f0-4936-9f40-8d03e2b65f81 in ~/Projects/ken-code/m51-py kept unchanged (tip fe4fe38).
+
+  Recommended decision:
+  Amend FR67/FR69: tests already in the project are protected like new ones (a job may add new tests, including to an existing test file, but may not change or remove existing lines), matching the branch-check script and job 06's own spec ("existing tests/test_greet.py unchanged"). Then insert a fix milestone (server guard + automated test, through build, check and review) before M51zr try 2; tries used stays 1 of 3.
 
 ### Validation
 
