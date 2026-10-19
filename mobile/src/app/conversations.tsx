@@ -21,11 +21,11 @@ import { useFocusEffect, useRouter } from "expo-router";
 import { useAppMode } from "@/ui/useAppMode";
 import { useLook } from "@/ui/useLook";
 import { BrandHeaderTitle } from "@/ui/BrandHeaderTitle";
+import { HeaderMenu } from "@/ui/HeaderMenuView";
 import { createConversationStore } from "@/store/conversationStore";
 import { asyncStoragePort } from "@/store/asyncStorage";
 import { getToken } from "@/api/secureStoreToken";
 import { createAPIClient } from "@/api/expoFetchClient";
-import { showProjectsEntry } from "@/ui/projectsScreen";
 import {
   loadListBanner,
   toMarkedRows,
@@ -125,30 +125,7 @@ export default function ConversationsScreen() {
     <SafeAreaView style={[styles.container, { backgroundColor: look.background }]}>
       <View style={[styles.header, { borderBottomColor: look.divider }]}>
         <BrandHeaderTitle screen="conversations" mode={mode} />
-        <View style={styles.headerLinks}>
-          {showProjectsEntry(mode) && (
-            <TouchableOpacity
-              onPress={() => router.push("/projects")}
-              testID="projects-entry"
-            >
-              <Text style={[styles.headerLink, font, { color: look.accent }]}>Projects</Text>
-            </TouchableOpacity>
-          )}
-          {showProjectsEntry(mode) && (
-            <TouchableOpacity
-              onPress={() => router.push("/jobs")}
-              testID="jobs-entry"
-            >
-              <Text style={[styles.headerLink, font, { color: look.accent }]}>Jobs</Text>
-            </TouchableOpacity>
-          )}
-          <TouchableOpacity onPress={() => router.push("/models")}>
-            <Text style={[styles.headerLink, font, { color: look.accent }]}>Models</Text>
-          </TouchableOpacity>
-          <TouchableOpacity onPress={() => router.push("/settings")}>
-            <Text style={[styles.headerLink, font, { color: look.accent }]}>Settings</Text>
-          </TouchableOpacity>
-        </View>
+        <HeaderMenu screen="conversations" mode={mode} />
       </View>
 
       {banner !== null && (
@@ -224,14 +201,6 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 18,
     fontWeight: "bold",
-  },
-  headerLinks: {
-    flexDirection: "row",
-    gap: 16,
-  },
-  headerLink: {
-    fontSize: 16,
-    fontWeight: "500",
   },
   banner: {
     borderWidth: 1,

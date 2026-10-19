@@ -73,6 +73,7 @@ import { leavesChatForOtherMode } from "@/ui/modeSwitchTap";
 import { useAppMode } from "@/ui/useAppMode";
 import { useLook } from "@/ui/useLook";
 import { BrandHeaderTitle } from "@/ui/BrandHeaderTitle";
+import { HeaderMenu } from "@/ui/HeaderMenuView";
 import { contextFigureColor, contextFigureForConversation } from "@/ui/contextFigure";
 import type { Look } from "@/ui/look";
 import type { AppMode } from "@/ui/appMode";
@@ -374,17 +375,7 @@ export default function ChatScreen() {
       >
         <View style={styles.header}>
           <BrandHeaderTitle screen="chat" mode={mode} />
-          <View style={styles.headerLinks}>
-            <TouchableOpacity onPress={() => router.push("/conversations")}>
-              <Text style={styles.settingsButton}>Conversations</Text>
-            </TouchableOpacity>
-            <TouchableOpacity onPress={() => router.push("/models")}>
-              <Text style={styles.settingsButton}>Models</Text>
-            </TouchableOpacity>
-            <TouchableOpacity onPress={() => router.push("/settings")}>
-              <Text style={styles.settingsButton}>Settings</Text>
-            </TouchableOpacity>
-          </View>
+          <HeaderMenu screen="chat" mode={mode} />
         </View>
 
         {isLoadingConversation || belongsToOtherMode ? (
@@ -649,14 +640,6 @@ const layout = StyleSheet.create({
     fontSize: 18,
     fontWeight: "bold",
   },
-  headerLinks: {
-    flexDirection: "row",
-    gap: 16,
-  },
-  settingsButton: {
-    fontSize: 16,
-    fontWeight: "500",
-  },
   loadingContainer: {
     flex: 1,
     alignItems: "center",
@@ -820,7 +803,6 @@ function lookedStyles(look: Look, mode: AppMode) {
     container: [layout.container, { backgroundColor: look.background }],
     header: [layout.header, { borderBottomColor: look.divider }],
     headerTitle: [layout.headerTitle, font, { color: look.text }],
-    settingsButton: [layout.settingsButton, font, { color: look.accent }],
     userMessage: [layout.userMessage, { backgroundColor: look.userBubble }],
     assistantMessage: [
       layout.assistantMessage,

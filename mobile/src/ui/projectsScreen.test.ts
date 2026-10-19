@@ -6,6 +6,7 @@
 import { describe, it, expect } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { headerMenuItems } from "@/ui/headerMenu";
 import type { Project } from "@shared/api";
 import { ServerError, UnreachableError } from "@/api/client";
 import {
@@ -162,11 +163,16 @@ describe("Projects screen wiring (structure)", () => {
     expect(s.includes("LANGUAGE_CHOICES")).toBe(true);
     expect(s.includes("useLook()")).toBe(true);
   });
-  it("conversations.tsx pushes /projects behind showProjectsEntry(mode)", () => {
-    const s = src("app/conversations.tsx");
-    expect(s.includes('router.push("/projects")')).toBe(true);
-    expect(s.includes('testID="projects-entry"')).toBe(true);
-    expect(s.includes("showProjectsEntry(mode)")).toBe(true);
+  it("conversations.tsx offers /projects through the ☰ menu behind showProjectsEntry(mode)", () => {
+    expect(src("app/conversations.tsx").includes('<HeaderMenu screen="conversations" mode={mode}')).toBe(true);
+    expect(src("ui/headerMenu.ts").includes("showProjectsEntry(mode)")).toBe(true);
+    expect(headerMenuItems("conversations", "coding")).toContainEqual({
+      label: "Projects",
+      route: "/projects",
+      testID: "projects-entry",
+    });
+    expect(headerMenuItems("conversations", "chat").some((i) => i.route === "/projects")).toBe(false);
+    expect(src("ui/HeaderMenuView.tsx").includes("router.push")).toBe(true);
   });
   it("_layout.tsx registers the projects route", () => {
     expect(src("app/_layout.tsx").includes('name="projects"')).toBe(true);

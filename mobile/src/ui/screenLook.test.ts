@@ -11,6 +11,7 @@ const srcDir = join(import.meta.dir, "..");
 /** Files that must take every colour and font from the current look. */
 const LOOK_FILES = [
   "app/models.tsx",
+  "ui/HeaderMenuView.tsx",
   "app/conversations.tsx",
   "app/settings.tsx",
   "app/_layout.tsx",

@@ -1,0 +1,22 @@
+commit: 82af6abfeca16bc7569cb5c3cde4a9e2ef5e8fd6 (uncommitted work on top)
+== focused
+bun test v1.4.0 (1381054db)
+
+ 133 pass
+ 0 fail
+ 1939 expect() calls
+Ran 133 tests across 7 files. [28.00ms]
+exit 0
+== full
+bun test v1.4.0 (1381054db)
+
+ 1017 pass
+ 0 fail
+ 15378 expect() calls
+Ran 1017 tests across 65 files. [2.86s]
+exit 0
+== typecheck
+$ tsc --noEmit
+exit 0
+== eslint
+exit 0

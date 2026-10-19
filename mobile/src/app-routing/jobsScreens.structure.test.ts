@@ -6,6 +6,7 @@
 import { describe, it, expect } from "bun:test";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { headerMenuItems } from "../ui/headerMenu";
 
 const srcRoot = join(import.meta.dir, "..");
 const src = (f: string) => readFileSync(join(srcRoot, f), "utf8");
@@ -178,11 +179,16 @@ describe("nothing stored, no push", () => {
 });
 
 describe("wiring", () => {
-  it("conversations.tsx pushes /jobs behind showProjectsEntry(mode)", () => {
-    const s = src("app/conversations.tsx");
-    expect(s.includes('router.push("/jobs")')).toBe(true);
-    expect(s.includes('testID="jobs-entry"')).toBe(true);
-    expect(s.includes("showProjectsEntry(mode)")).toBe(true);
+  it("conversations.tsx offers /jobs through the ☰ menu behind showProjectsEntry(mode)", () => {
+    expect(src("app/conversations.tsx").includes('<HeaderMenu screen="conversations" mode={mode}')).toBe(true);
+    expect(src("ui/headerMenu.ts").includes("showProjectsEntry(mode)")).toBe(true);
+    expect(headerMenuItems("conversations", "coding")).toContainEqual({
+      label: "Jobs",
+      route: "/jobs",
+      testID: "jobs-entry",
+    });
+    expect(headerMenuItems("conversations", "chat").some((i) => i.route === "/jobs")).toBe(false);
+    expect(src("ui/HeaderMenuView.tsx").includes("router.push")).toBe(true);
   });
   it("_layout.tsx registers both routes", () => {
     const s = src("app/_layout.tsx");
