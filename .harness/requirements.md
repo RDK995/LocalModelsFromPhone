@@ -773,6 +773,22 @@ requirements → milestones → review flow) come later.
   definition; the starter kits (FR64) do not change. The request, the owner's answer and the old
   and new code are kept in the job record (FR76).
 
+- [FR85] **Top navigation is a ☰ menu** (added 2026-10-19, owner report during M52). On the
+  conversations list and in the chat screen, the in-screen row of header links is replaced by one ☰
+  button that always stays within the screen width at phone size. Tapping it opens a drop-down
+  listing the same destinations that screen offers today: conversations list — Projects and Jobs
+  (coding mode only, as `showProjectsEntry`), Models, Settings; chat — Chats, Models, Settings.
+  Tapping an item navigates there and closes the menu; tapping outside the menu closes it without
+  navigating. The brand header title (logo and mode name) is unchanged and is not pushed off
+  screen. No other screen, and no server behaviour, changes.
+- [FR86] **Forms stay above the keyboard** (added 2026-10-19, owner report during M52). On the
+  Projects screen (create-project form) and the Jobs screen (new-job form), focusing a text input
+  moves the form above the on-screen keyboard so the input, the kit or project choice, the Create
+  button and any create error stay visible while the keyboard is open, following the
+  `KeyboardAvoidingView` pattern already used by Settings and Setup. A tap on Create or on a choice
+  while the keyboard is open acts on the first tap (`keyboardShouldPersistTaps="handled"`). The
+  existing lists on both screens stay scrollable.
+
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -1039,6 +1055,9 @@ All proven against the live Mac Studio and Ollama, not mocks.
     progress (closing and reopening the app once), sees one package request or a deliberately
     staged one, and approves at sign-off; chat is refused while the job runs; afterwards the branch
     exists on the Mac and is not merged. Screenshots and the job record are kept as evidence.
+    (Amended 2026-10-19, owner decision: the screenshots also show the FR85 ☰ menu open, and the
+    Projects create form visible with the keyboard open (FR86); this run starts only after AC61
+    passes.)
 51. **AC51** — Live on the Mac with `qwen3-coder-next:latest` as the job model and (amended
     2026-10-16) `qwen3.8:27b` as FR82's review model with FR83 in place, using run 5's bad checks
     (`.harness/evidence/M51/run5/records/`) as fixtures: FR78(A) fails the proposals of jobs 01
@@ -1152,6 +1171,15 @@ All proven against the live Mac Studio and Ollama, not mocks.
     changed comment, a deleted test file and a whitespace-only edit to a `protected_tests` path are
     FROZEN-CHANGE; a new test plus a whitespace-only edit is TEST-ADD; existing cases still pass.
     Re-running the script on try 1's saved results is recorded for information only.
+
+61. **AC61** — Automated mobile tests prove FR85 and FR86 (added 2026-10-19): the ☰ menu on the
+    conversations list lists Projects, Jobs, Models and Settings in coding mode and only Models and
+    Settings otherwise; the chat screen's menu lists Chats, Models and Settings; each item navigates
+    to its route and closes the menu; tapping outside closes it without navigating; the old header
+    link row is no longer rendered on either screen. The Projects and Jobs forms are wrapped in a
+    keyboard-avoiding container, their scroll/list containers use
+    `keyboardShouldPersistTaps="handled"`, and Create still submits. Existing mobile tests still
+    pass. Live proof on the phone is part of AC50, not a separate session.
 
 ## Constraints
 
@@ -1850,6 +1878,18 @@ All proven against the live Mac Studio and Ollama, not mocks.
   meaning); a path in the job's `protected_tests` stays strict even for whitespace; whitespace
   edits combined with added tests are TEST-ADD; the allowed edit is reported on its own line; no
   server change (FR67/FR69 unchanged); earlier runs are not re-scored.
+
+- **Fix the keyboard and the top menu before the phone test** (human, 2026-10-19), during M52's
+  phone session the owner reported: "When I press project name the keyboard comes up and covers
+  the menu and the bottom. Also the menu at the top goes off the screen probably needs to be a
+  burger menu with all of the items on a drop down menu". Asked in plain words: fix first or work
+  around now: "Fix first, then test" → FR85, FR86, AC61, M52 paused. Menu on the chat list only or
+  both screens: "Both screens (Recommended)". Keyboard fix on Projects only or also New job: "Fix
+  both (Recommended)". Proof: separate phone check or inside the phone test: "Inside the phone test
+  (Recommended)" → AC50 amended. Full write-up shown and agreed ("Yes, save it (Recommended)").
+  Made by Claude, not separately asked: menu items per screen are exactly today's links; tapping
+  outside closes the menu; the brand title is unchanged; Settings/Setup's existing keyboard pattern
+  is reused; no server change.
 
 ## Open Questions
 
