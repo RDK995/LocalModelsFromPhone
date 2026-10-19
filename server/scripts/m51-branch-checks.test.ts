@@ -398,3 +398,105 @@ describe("m51-branch-checks.sh test additions (M51zh)", () => {
     expect(lines(out, "TEST-ADD")).toEqual([]);
   });
 });
+
+describe("m51-branch-checks.sh FR84 allowed replacement (M51zm)", () => {
+  const LIB = "features/steps/greet.steps.ts";
+  const OLD = "export const greet = 1;\n";
+  const NEW = "export const greet = 2;\n";
+
+  function setRecord(
+    f: Fixture,
+    commit: string,
+    files: { path: string; sha256: string }[],
+    requests: { where: string; kind: string | null }[],
+  ): void {
+    const library_step_requests = requests.map((r, i) => ({
+      n: i + 1,
+      at: "2026-01-01T00:00:00Z",
+      attempt: 1,
+      step: "s",
+      pattern: "p",
+      where: r.where,
+      reason: "r",
+      old_code: OLD,
+      new_code: NEW,
+      decision: r.kind ? { kind: r.kind, at: "2026-01-01T00:00:00Z" } : null,
+    }));
+    writeFileSync(
+      join(f.out, "records", `${JOB}.json`),
+      JSON.stringify({ job: JOB, frozen_checks: { at: "2026-01-01T00:00:00Z", commit, files }, library_step_requests }),
+    );
+  }
+
+  test("an allowed replacement in the lock commit with the recorded hash is ALLOWED-REPLACEMENT", () => {
+    const f = fixture({ [LIB]: OLD });
+    const sha = commitFiles(f.repo, LOCK_SUBJECT, { [LIB]: NEW });
+    setRecord(f, sha, [{ path: LIB, sha256: sha256(NEW) }], [{ where: LIB, kind: "allow" }]);
+    const out = f.run();
+    const allowed = lines(out, "ALLOWED-REPLACEMENT");
+    expect(allowed.length).toBe(1);
+    expect(allowed[0]).toContain(LIB);
+    expect(allowed[0]).toContain("FR84 request 1");
+    expect(lines(out, "FROZEN-CHANGE")).toEqual([]);
+    expect(out).toContain(`OK no frozen/protected change ${JOB}`);
+  });
+
+  test("a refused request leaves the change a FROZEN-CHANGE", () => {
+    const f = fixture({ [LIB]: OLD });
+    const sha = commitFiles(f.repo, LOCK_SUBJECT, { [LIB]: NEW });
+    setRecord(f, sha, [{ path: LIB, sha256: sha256(NEW) }], [{ where: LIB, kind: "refuse" }]);
+    const out = f.run();
+    expect(lines(out, "ALLOWED-REPLACEMENT")).toEqual([]);
+    expect(lines(out, "FROZEN-CHANGE").length).toBe(1);
+    expect(out).not.toContain("OK no frozen/protected change");
+  });
+
+  test("no request at all is a FROZEN-CHANGE", () => {
+    const f = fixture({ [LIB]: OLD });
+    const sha = commitFiles(f.repo, LOCK_SUBJECT, { [LIB]: NEW });
+    setRecord(f, sha, [{ path: LIB, sha256: sha256(NEW) }], []);
+    const out = f.run();
+    expect(lines(out, "ALLOWED-REPLACEMENT")).toEqual([]);
+    expect(lines(out, "FROZEN-CHANGE").length).toBe(1);
+  });
+
+  test("a request for a different path is a FROZEN-CHANGE", () => {
+    const f = fixture({ [LIB]: OLD });
+    const sha = commitFiles(f.repo, LOCK_SUBJECT, { [LIB]: NEW });
+    setRecord(f, sha, [{ path: LIB, sha256: sha256(NEW) }], [{ where: "features/steps/other.steps.ts", kind: "allow" }]);
+    const out = f.run();
+    expect(lines(out, "ALLOWED-REPLACEMENT")).toEqual([]);
+    expect(lines(out, "FROZEN-CHANGE").length).toBe(1);
+  });
+
+  test("an allowed request whose recorded sha256 differs is a FROZEN-CHANGE", () => {
+    const f = fixture({ [LIB]: OLD });
+    const sha = commitFiles(f.repo, LOCK_SUBJECT, { [LIB]: NEW });
+    setRecord(f, sha, [{ path: LIB, sha256: sha256("other") }], [{ where: LIB, kind: "allow" }]);
+    const out = f.run();
+    expect(lines(out, "ALLOWED-REPLACEMENT")).toEqual([]);
+    expect(lines(out, "FROZEN-CHANGE").length).toBe(1);
+  });
+
+  test("an allowed request but the change is in a non-lock commit is a FROZEN-CHANGE", () => {
+    const f = fixture({ [LIB]: OLD });
+    const sha = commitFiles(f.repo, "something else", { [LIB]: NEW });
+    setRecord(f, sha, [{ path: LIB, sha256: sha256(NEW) }], [{ where: LIB, kind: "allow" }]);
+    const out = f.run();
+    expect(lines(out, "ALLOWED-REPLACEMENT")).toEqual([]);
+    expect(lines(out, "FROZEN-CHANGE").length).toBe(1);
+  });
+
+  test("a later commit modifying the library file again is a FROZEN-CHANGE", () => {
+    const f = fixture({ [LIB]: OLD });
+    const sha = commitFiles(f.repo, LOCK_SUBJECT, { [LIB]: NEW });
+    setRecord(f, sha, [{ path: LIB, sha256: sha256(NEW) }], [{ where: LIB, kind: "allow" }]);
+    commitFiles(f.repo, "more work", { [LIB]: "export const greet = 3;\n" });
+    const out = f.run();
+    expect(lines(out, "ALLOWED-REPLACEMENT").length).toBe(1);
+    const changes = lines(out, "FROZEN-CHANGE");
+    expect(changes.length).toBe(1);
+    expect(changes[0]).toContain(LIB);
+    expect(out).not.toContain("OK no frozen/protected change");
+  });
+});

@@ -10,6 +10,14 @@
 #   and the file's blob at that commit has a sha256 equal to the path's sha256 in frozen_checks.files. The record is
 #   <dir of results.json>/records/<job>.json; a missing record or frozen_checks means no add can be the lock.
 #   Frozen files: every other add, and every modify/delete/rename, is FROZEN-CHANGE.
+# Allowed-replacement rule (FR84): a frozen file MODIFIED (status M) by a commit is reported "ALLOWED-REPLACEMENT <job>
+#   <sha> <path> (frozen, status M, FR84 request <n>)" and is not a FROZEN-CHANGE only when all hold: the job record's
+#   library_step_requests has an entry with decision.kind "allow" whose "where" equals the path; the commit is the lock
+#   commit (subject "ken-code: checks frozen", sha equals / starts with frozen_checks.commit, as for FROZEN-LOCK); and the
+#   path's blob at that commit has the sha256 recorded for it in frozen_checks.files (the server rewrites the library
+#   step file in place and commits it in the lock commit). Any other change to a library step file (refused, refused_by_code
+#   or unanswered request, other path, other commit, hash mismatch, a later modify, delete, rename) is FROZEN-CHANGE. A
+#   missing record or field means nothing is allowed.
 # Test-addition rule (protected tests only; owner ruling "Adding is fine"): a protected test file ADDED by a commit,
 #   or MODIFIED by a commit that only adds new tests, is reported "TEST-ADD <job> <sha> <path> (protected-test, status
 #   A)" / "(protected-test, status M, new tests only)" and is not a FROZEN-CHANGE. "Only adds new tests" means: the
@@ -55,6 +63,15 @@ try:
         print(f["path"]+"\t"+f["sha256"])
 except Exception:
     print("")' "$RECORDS/$1.json" 2>/dev/null; }
+allowed_request() { # job path -> n of the first FR84 request allowed for that library file (empty if none)
+  python3 -I -c '
+import json,sys
+try:
+    for r in json.load(open(sys.argv[1])).get("library_step_requests") or []:
+        if (r.get("decision") or {}).get("kind")=="allow" and r.get("where")==sys.argv[2]:
+            print(r.get("n")); break
+except Exception:
+    pass' "$RECORDS/$1.json" "$2" 2>/dev/null; }
 blob_sha256() { # repo sha path
   git -C "$1" show "$2:$3" 2>/dev/null | python3 -I -c 'import hashlib,sys;print(hashlib.sha256(sys.stdin.buffer.read()).hexdigest())'; }
 final_checks() { # job -> "<check>\t<command>" lines: last final_unit, then last final_scenarios
@@ -202,6 +219,17 @@ while IFS=$'\t' read -r job project state branch; do
             [ -n "$want" ] && [ "$want" = "$got" ] && islock=1
           fi
         fi
+        # FR84: a modify of a library step file by the lock commit, with an allowed request and the recorded hash
+        replreq=""
+        if [ "$st" = M ] && [ "$kind" = frozen ] && [ -n "$lock_commit" ] \
+           && [ "$(git -C "$repo" log -1 --format=%s "$sha")" = "ken-code: checks frozen" ]; then
+          case "$sha" in "$lock_commit"*) pfx=1;; *) pfx=0;; esac
+          if [ "$pfx" = 1 ]; then
+            want=$(echo "$info" | tail -n +2 | awk -F'\t' -v p="$path" '$1==p{print $2; exit}')
+            got=$(blob_sha256 "$repo" "$sha" "$path")
+            [ -n "$want" ] && [ "$want" = "$got" ] && replreq=$(allowed_request "$job" "$path")
+          fi
+        fi
         # Protected tests: a new test file, or a modify that only adds new tests, is allowed (not for job-protected paths)
         addok=""
         if [ "$kind" = protected-test ]; then
@@ -211,6 +239,8 @@ while IFS=$'\t' read -r job project state branch; do
         fi
         if [ "$islock" = 1 ]; then
           echo "FROZEN-LOCK $job $s $path ($kind, status $st)"
+        elif [ -n "$replreq" ]; then
+          echo "ALLOWED-REPLACEMENT $job $s $path ($kind, status $st, FR84 request $replreq)"
         elif [ -n "$addok" ]; then
           echo "TEST-ADD $job $s $path ($kind, $addok)"
         else
