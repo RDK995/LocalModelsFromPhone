@@ -28078,32 +28078,157 @@
           "id": "M51zo-AC1",
           "text": "In the app's tests, the job screen for a job waiting for a library-step replacement answer shows the step's sentence and the reason, with the old and new code folded by default and shown when unfolded.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "mobile/src/ui/jobsScreen.test.ts M51zo-AC1 tests (pendingLibraryStep, libraryStepCode folded/unfolded); mobile/src/app-routing/jobsScreens.structure.test.ts M51zo-AC1 (useState(false) fold flag, testIDs, code behind libCode guard) - .harness/evidence/M51zo-T1-verifier.log"
+          ]
         },
         {
           "id": "M51zo-AC2",
           "text": "In the same tests, Allow and Refuse call the server's library-step allow and refuse routes for that job, and a job waiting for a package request still shows the package request as before.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "mobile/src/api/client.test.ts M51zo-AC2 (POST /v1/jobs/j1/library-step/allow|refuse, optional confirm); jobsScreen.test.ts M51zo-AC2 (helpers, errors, package unaffected); structure test M51zo-AC2 (runConfirmable allow/refuse with job.id; job-package section present) - .harness/evidence/M51zo-T1-verifier.log"
+          ]
         },
         {
           "id": "M51zo-AC3",
           "text": "The app's test suite and typecheck pass with no test removed or weakened, and `cd server && bun run typecheck` passes with the shared API types.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "cd mobile && bun test && bun run typecheck && cd ../server && bun run typecheck -> exit 0, 995 pass / 0 fail, additions only (verifier) - .harness/evidence/M51zo-T1-verifier.log"
+          ]
         },
         {
           "id": "M51zo-AC4",
           "text": "End of batch (owner instruction 2026-10-18): the full server suite `cd server && bun test && bun run typecheck` passes with no test removed or weakened against 97111b1, run as foreground groups of explicit test files, each under the 10-minute shell cap; this is the deferred full-suite check for M51zi-M51zo.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T2 run FAILED: 1356/1358, two 240 s timeouts (jobsRecord.test.ts, jobsSignOffApprove.test.ts); typecheck exit 0; no weakening vs 97111b1 - .harness/evidence/M51zo/server-suite.log; fix pending T3, re-run T4"
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M51zo-T0",
+          "title": "Archive M51zp detail to .harness/archive/M51zp.md",
+          "packet": ".harness/tasks/M51zo-T0.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "move settled milestone detail unchanged per precedent"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "orchestrator diff: archive identical to HEAD lines 1404-1459; stub = HEAD 1404-1412 + Detail pointer",
+              "evidence": null,
+              "worker_log": null,
+              "note": "milestones.md 2087 -> 2042, archive 56 lines; followed the M51zm precedent (archive holds the whole section)"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "50d177d"
+        },
+        {
+          "id": "M51zo-T1",
+          "title": "Phone job screen shows a pending library-step replacement request (sentence, where, reason, old/new code folded) with Allow and Refuse calling /library-step/allow|refuse",
+          "packet": ".harness/tasks/M51zo-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new screen section, client calls and helpers with tests mirroring the package request"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M51zo-T1-verifier.log",
+              "worker_log": ".harness/evidence/M51zo-T1-worker.log",
+              "note": "mobile bun test 995 pass / 0 fail (986 at baseline, +9 additions only), mobile and server typecheck exit 0; Red reported by worker (4 fail, 1 error), not reproduced by verifier"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "74d15c1"
+        },
+        {
+          "id": "M51zo-T2",
+          "title": "End-of-batch full server suite in 8 foreground groups + typecheck + weakening check vs 97111b1",
+          "packet": ".harness/tasks/M51zo-T2.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "run and record; no code change; exit statuses are the oracle"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "FAIL (measurement completed; suite failed)",
+              "verifier": "not run - the suite is re-run in T4 after T3",
+              "evidence": ".harness/evidence/M51zo/server-suite.log",
+              "worker_log": ".harness/evidence/M51zo/server-suite.log",
+              "note": "1356 pass / 2 fail of 1358; 120 files covered once; typecheck exit 0; no removed test, deleted test file or added skip/only vs 97111b1 (tests-vs log). Failing (240 s timeout, also alone): src/http/jobsRecord.test.ts 'a second job left at sign-off, then bodies from a new server match'; src/http/jobsSignOffApprove.test.ts 'M41-AC2: approve removes the worktree...'. Group 5 took 561 s."
+            }
+          ],
+          "status": "FINDING",
+          "commit": null
+        },
+        {
+          "id": "M51zo-T3",
+          "title": "Diagnose and fix the two server test timeouts (bisect against 97111b1)",
+          "packet": ".harness/tasks/M51zo-T3.md",
+          "routing": {
+            "tier": "Top",
+            "model": "opus",
+            "reason_code": "AMBIGUOUS",
+            "detail": "unclear bug: cause of two 240 s timeouts unknown (batch regression or pre-existing)"
+          },
+          "attempts": [],
+          "status": "PENDING",
+          "commit": null
+        },
+        {
+          "id": "M51zo-T4",
+          "title": "Re-run the full server suite in ~12 foreground groups after T3",
+          "packet": ".harness/tasks/M51zo-T4.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "run and record; no code change"
+          },
+          "attempts": [],
+          "status": "PENDING",
+          "commit": null
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
-      "follow_ups": [],
+      "validation": [
+        {
+          "command": "cd mobile && bun test && bun run typecheck && cd ../server && bun run typecheck",
+          "result": "PASS exit 0, 995/0 (verifier)",
+          "artifact": ".harness/evidence/M51zo-T1-verifier.log"
+        },
+        {
+          "command": "server full suite as 8 foreground groups of explicit files + bun run typecheck",
+          "result": "FAIL: 1356 pass / 2 fail (timeouts); typecheck exit 0",
+          "artifact": ".harness/evidence/M51zo/server-suite.log"
+        }
+      ],
+      "follow_ups": [
+        "Server full-suite group 5 (15 files) took 561 s, near the 10-minute shell cap; future full-suite runs should use groups of ~10 files."
+      ],
       "complexity_signals": [],
       "ordering_decision": "Ordering: inserted before M51 by the owner decision 2026-10-18 on the run-8 diagnosis (.harness/evidence/M51/run8-diagnosis/diagnosis.md), \"Fix ours change a rule and then I'd like to run test one that should pass and log and monitor this run closely using Claude ...\", agreed as FR84 and AC54-AC56 in requirements commit 1c91a32: M51zi (AC55 a-1 + a-2: plan check says how to fix, and sends back a test-only task that follows its code) -> M51zj (AC55 b-A1: a proposal step marked new whose words match a library step is sent back) -> M51zk (FR84 part 1: replacement request pauses the job for the owner; allow/refuse through the API; cap of 2; no attempt used; job record) -> M51zl (FR84 part 2: an allowed replacement is kept, checked as new code, proven against existing scenarios, frozen, and becomes the library definition on approve) -> M51zm (AC56 tooling: driver answers a replacement request as scripted, full model request bodies recorded, branch-check script tells an allowed replacement from a forbidden library change) -> M51zn (AC56 live: job 02 alone on the Mac, watched, up to 3 tries under one owner OK) -> M51zo (FR84 part 3: the phone shows the request and answers it) -> M51 resumes for the six-job run (AC52 bar unchanged) only after M51zn is DONE and with a fresh owner OK. Ordered as a job meets the fixes (plan, proposal, step definitions), then the live-run tooling and the single-job live proof the owner asked to focus on; the phone screen for FR84 is not needed by AC56 (scripted answers) and comes after it, before the six-job run. Split on MULTIPLE_OUTCOMES (seven independently demonstrable outcomes on separate seams: taskPlan.ts validatePlan; scenarios.ts checkProposal; jobs.ts/jobStore.ts/jobRoutes.ts pause and answer; stepDefinitions.ts/redGate*.ts/sign-off; m51-live-jobs.ts + jobModel.ts + m51-branch-checks.sh; the live Mac; mobile job screen) and IMPLEMENTATION_PLUS_LIVE_PROOF (offline code kept apart from the live proof). FR84 is owned by M51zo, the milestone that completes it; M51zk, M51zl and M51zm trace to it.",
       "plan": null,

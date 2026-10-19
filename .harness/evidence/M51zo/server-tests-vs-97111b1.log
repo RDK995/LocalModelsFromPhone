@@ -1,0 +1,20 @@
+=== git diff --stat 97111b1 HEAD -- server
+ server/src/jobs/taskPlan.test.ts                   | 130 +++++++++
+ server/src/jobs/taskPlan.ts                        |  45 ++-
+ 30 files changed, 2391 insertions(+), 116 deletions(-)
+=== deleted files (97111b1..HEAD, server)
+(end deleted)
+=== removed/added test-declaration and skip/only lines in *.test.ts
+(end grep, exit 1)
+=== sanity: loose pattern on removed test lines (should be near-zero or explained)
+=== declaration count at 97111b1 vs HEAD (it/test/describe starts)
+97111b1:      210
+HEAD:      225
+=== skip/only/todo present at HEAD in server tests
+HEAD:server/src/http/jobsGuards.test.ts:241:    const addSkip = doing(() => appendFileSync(join(wt(), testPath), 'test.skip("later", () => {});\n'), finish);
+HEAD:server/src/http/jobsGuards.test.ts:243:    const unskip = () => edit(testPath, "", readFileSync(join(wt(), testPath), "utf-8").replace('test.skip("later", () => {});\n', ""));
+HEAD:server/src/jobs/taskGuards.test.ts:91:    put("src/a.test.ts", 'import { it } from "bun:test";\nit.skip("works", () => {});\n');
+HEAD:server/src/jobs/taskGuards.test.ts:96:    put("src/a.test.ts", 'import { it } from "bun:test";\nit.skip("works", () => {});\n');
+HEAD:server/src/jobs/taskGuards.test.ts:98:    put("src/a.test.ts", 'import { it } from "bun:test";\nit.skip("works", () => {});\n// edit\n');
+HEAD:server/src/jobs/taskGuards.test.ts:110:    const diff = ["+++ b/x", "+describe.skip('a', f)", "+xit('a', f)", "+xdescribe('a', f)", "+it.todo('a')", "+pytest.skip('r')", "+@unittest.skip('r')", "+ok()", "-it.skip('old')"].join("\n");
+(end)
