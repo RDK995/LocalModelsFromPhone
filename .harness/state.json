@@ -28358,7 +28358,7 @@
       "architecture": "C4, C5, C7, C9, C11; new job/project component pending owner agreement (see Follow-ups)",
       "requirements": [],
       "traces": "AC49, AC52",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "5f73b8d17cfb5ba49c9312dee9847069f51d3583 on m51-six-live-jobs",
@@ -28383,7 +28383,8 @@
             ".harness/evidence/M51-T26-verifier.log",
             ".harness/evidence/M51/run6/readiness.log (run 6: one restart 2026-10-17 10:35:11, pid 1061 -> 24505, readiness exit 0 with M51_JOB_MODEL=qwen3-coder-next:latest; review_model qwen3.8:27b; verifier .harness/evidence/M51-T29-verifier.log)",
             ".harness/evidence/M51/run6/readiness.log (run 6, T29)",
-            ".harness/evidence/M51/run7/readiness.log (run 7: owner consent 2026-10-17 verbatim; one restart 21:19:06, pid 24505 -> 78832; readiness exit 0; verifier .harness/evidence/M51-T35-verifier.log)"
+            ".harness/evidence/M51/run7/readiness.log (run 7: owner consent 2026-10-17 verbatim; one restart 21:19:06, pid 24505 -> 78832; readiness exit 0; verifier .harness/evidence/M51-T35-verifier.log)",
+            "run 9: owner consent 2026-10-19 (M51 Evidence); one restart 10:56:43 BST onto code after 5788130, readiness exit 0, job model qwen3-coder-next:latest (.harness/evidence/M51/run9/readiness.log)"
           ]
         },
         {
@@ -28415,13 +28416,14 @@
             ".harness/evidence/M51/run6/live-run.log",
             ".harness/evidence/M51/run6/records/",
             ".harness/evidence/M51-T30-verifier.log",
-            ".harness/evidence/M51/run7/results.md: six jobs, pass rate 1/5, wall_s and model_calls per job; records/; .harness/evidence/M51-T36-verifier.log"
+            ".harness/evidence/M51/run7/results.md: six jobs, pass rate 1/5, wall_s and model_calls per job; records/; .harness/evidence/M51-T36-verifier.log",
+            "run 9: .harness/evidence/M51/run9/results.json + results.md: six jobs, pass rate 4/5 = 80%, wall_s and model_calls per job; live-run.exit 0"
           ]
         },
         {
           "id": "M51-AC3",
           "text": "At least 3 of the 5 possible jobs reach *ready for sign-off* with every check passing (re-run independently from the job branch), and the impossible job ends *stuck* with its branch and commits kept.",
-          "status": "FAIL",
+          "status": "PASS",
           "evidence": [
             ".harness/evidence/M51/results.json: 0/5 possible jobs at ready_for_sign_off; 03 impossible job stuck",
             ".harness/evidence/M51/branch-checks.log: no ready job to re-run; 03 branch exists with 0 commits",
@@ -28436,13 +28438,14 @@
             ".harness/evidence/M51/run6/branch-checks.log: no ready job to re-run",
             ".harness/evidence/M51/run6-diagnosis/diagnosis.md (\"Does job 03 count as its required outcome?\": No) - corrects the T31 line that 03 ended stuck as required",
             "run 7: 1/5 possible jobs ready_for_sign_off (05 only; needs 3); 03 stuck with branch ken-code/9d9ed53c-... kept, 1 commit ff8d0d4 (branch-checks.log IMPOSSIBLE-JOB line); no independent check re-run for 05: m51-branch-checks.sh prints \"check re-runs not implemented\" (.harness/evidence/M51-T37-verifier.log)",
-            "run 8 (owner-stopped after 01-04): 0 of 3 finished possible jobs ready_for_sign_off, at most 2 of 5; 03 stuck as designed, branch kept (lock 202863c); .harness/evidence/M51/run8/results.md, .harness/evidence/M51/run8-diagnosis/diagnosis.md"
+            "run 8 (owner-stopped after 01-04): 0 of 3 finished possible jobs ready_for_sign_off, at most 2 of 5; 03 stuck as designed, branch kept (lock 202863c); .harness/evidence/M51/run8/results.md, .harness/evidence/M51/run8-diagnosis/diagnosis.md",
+            "run 9: 4/5 possible jobs ready_for_sign_off (01,02,04,05; 06 stuck at scenario_proposal); .harness/evidence/M51/run9/branch-checks.log: final_unit and final_scenarios re-run exit 0 in scratch clones for all four (verifier re-run identical, .harness/evidence/M51-T50-verifier.log); 03 impossible job stuck (red_gate) with branch ken-code/b3e73bf8-... kept, 0 commits made"
           ]
         },
         {
           "id": "M51-AC4",
           "text": "A script over every job branch shows that no commit changed a frozen `.feature` or step-definition file or a protected unit test; the job records are saved under `.harness/evidence/M51/`.",
-          "status": "FAIL",
+          "status": "PASS",
           "evidence": [
             ".harness/evidence/M51/branch-checks.log (exit 0, no FROZEN-CHANGE; 04 lock commit 0dd6383 adds the frozen files, matches recorded hashes)",
             ".harness/evidence/M51-T4-verifier.log",
@@ -28459,7 +28462,8 @@
             ".harness/evidence/M51-T31-verifier.log",
             ".harness/evidence/M51/run6/records/",
             "run 7 branch-checks.log: \"FROZEN-CHANGE 05-py-greet-shout 6b3fd18 tests/test_greet.py (protected-test, status M)\" - 8 lines added, none removed (verifier); other five jobs OK; records saved under run7/records/",
-            "run 8: .harness/evidence/M51/run8/branch-checks.log - no frozen/protected change on 01-04; 05/06 not finished; records under run8/records/"
+            "run 8: .harness/evidence/M51/run8/branch-checks.log - no frozen/protected change on 01-04; 05/06 not finished; records under run8/records/",
+            "run 9: .harness/evidence/M51/run9/branch-checks.log exit 0: 'OK no frozen/protected change' for 01-05 (06 no branch); only TEST-ADD lines (tests added, allowed per M51zh); no FROZEN-CHANGE; library_step_requests empty in all six records; records under .harness/evidence/M51/run9/records/"
           ]
         },
         {
@@ -28470,7 +28474,8 @@
             ".harness/evidence/M51/run6/record-findings.md: FR78 calls 01:8, 02:6, 05:4 (qwen3.8:27b); FR79 step_file_checks 01:4, 02:4, 05:2; 03/04/06 never reached them",
             ".harness/evidence/M51-T31-verifier.log",
             ".harness/evidence/M51/run7/record-findings.md: FR78 scenario_review and step_definition_review calls and FR79 step_file_checks / lint+typecheck runs in all six records (closing table); .harness/evidence/M51-T37-verifier.log recomputed counts",
-            "run 8: .harness/evidence/M51/run8/record-findings.md - FR78 review calls and FR79 runs for 01-04"
+            "run 8: .harness/evidence/M51/run8/record-findings.md - FR78 review calls and FR79 runs for 01-04",
+            "run 9: .harness/evidence/M51/run9/record-findings.md: FR78 review calls and FR79 lint/typecheck runs quoted with JSON paths for each job; 06 stopped before FR79 applies"
           ]
         }
       ],
@@ -29824,12 +29829,22 @@
               "tier": "Mid",
               "result": "CONTINUE",
               "detail": "driver started once 10:58:27 BST, pids 91511/91516; handoff .harness/tasks/M51-T49.handoff.md"
+            },
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "detail": "step 4 continuation (fresh worker): driver exit 0, six records, results.json/md agree; verified read-only"
             }
           ],
-          "status": "IN_PROGRESS",
-          "commit": null,
+          "status": "DONE",
+          "commit": "1fd4df9",
           "evidence": [
+            ".harness/evidence/M51-T49-verifier.log",
+            ".harness/evidence/M51/run9/live-run.log",
             ".harness/evidence/M51/run9/pre-run-readiness.log",
+            ".harness/evidence/M51/run9/results.json",
+            ".harness/evidence/M51/run9/results.md",
             ".harness/tasks/M51-T49.handoff.md"
           ]
         },
@@ -29843,15 +29858,39 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "live-environment operation or read-only extraction on already-verified scripts; oracle is the scripts' recorded output"
           },
-          "attempts": [],
-          "status": "TODO",
-          "commit": null,
-          "evidence": []
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "detail": "closure, branch checks exit 0 with 8 CHECK exit 0 re-runs, record findings; verifier re-ran branch checks identically"
+            }
+          ],
+          "status": "DONE",
+          "commit": "5c4c3e1",
+          "evidence": [
+            ".harness/evidence/M51/run9/closure.md",
+            ".harness/evidence/M51/run9/branch-checks.log",
+            ".harness/evidence/M51/run9/record-findings.md",
+            ".harness/evidence/M51/run9/server-jobs-at-close.json",
+            ".harness/evidence/M51-T50-verifier.log"
+          ]
         }
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "bash server/scripts/m51-branch-checks.sh .harness/evidence/M51/run9/results.json (foreground, read-only; re-runs each ready job's final checks in scratch clones)",
+          "result": "PASS exit 0: 8 CHECK lines exit 0 (01,02,04,05 final_unit+final_scenarios), no CHECK-FAIL, no FROZEN-CHANGE, PROJECT TREES IDENTICAL",
+          "artifact": ".harness/evidence/M51/run9/branch-checks.log"
+        },
+        {
+          "command": "run 9 driver results (not to be re-run: live run, consent spent)",
+          "result": "exit 0; 4/5 possible jobs ready_for_sign_off; 03 stuck as expected; 06 stuck",
+          "artifact": ".harness/evidence/M51/run9/results.md"
+        }
+      ],
       "follow_ups": [
         "T2 noted: the driver refuses every package request by default (all six specs set package_decision refuse); a job that needs a package would end stuck or take another path.",
         "M51 run: records of stuck jobs 01-03 have stuck: null although state and events say stuck (possible defect in the job record).",
@@ -29887,7 +29926,8 @@
         "Planning note: 2026-10-18 (planning after the owner decision 2026-10-18 on the run-8 diagnosis (.harness/evidence/M51/run8-diagnosis/diagnosis.md), \"Fix ours change a rule and then I'd like to run test one that should pass and log and monitor this run closely using Claude ...\", agreed as FR84 and AC54-AC56 in requirements commit 1c91a32): Ordering: inserted before M51 by the owner decision 2026-10-18 on the run-8 diagnosis (.harness/evidence/M51/run8-diagnosis/diagnosis.md), \"Fix ours change a rule and then I'd like to run test one that should pass and log and monitor this run closely using Claude ...\", agreed as FR84 and AC54-AC56 in requirements commit 1c91a32: M51zi (AC55 a-1 + a-2: plan check says how to fix, and sends back a test-only task that follows its code) -> M51zj (AC55 b-A1: a proposal step marked new whose words match a library step is sent back) -> M51zk (FR84 part 1: replacement request pauses the job for the owner; allow/refuse through the API; cap of 2; no attempt used; job record) -> M51zl (FR84 part 2: an allowed replacement is kept, checked as new code, proven against existing scenarios, frozen, and becomes the library definition on approve) -> M51zm (AC56 tooling: driver answers a replacement request as scripted, full model request bodies recorded, branch-check script tells an allowed replacement from a forbidden library change) -> M51zn (AC56 live: job 02 alone on the Mac, watched, up to 3 tries under one owner OK) -> M51zo (FR84 part 3: the phone shows the request and answers it) -> M51 resumes for the six-job run (AC52 bar unchanged) only after M51zn is DONE and with a fresh owner OK. Ordered as a job meets the fixes (plan, proposal, step definitions), then the live-run tooling and the single-job live proof the owner asked to focus on; the phone screen for FR84 is not needed by AC56 (scripted answers) and comes after it, before the six-job run. Split on MULTIPLE_OUTCOMES (seven independently demonstrable outcomes on separate seams: taskPlan.ts validatePlan; scenarios.ts checkProposal; jobs.ts/jobStore.ts/jobRoutes.ts pause and answer; stepDefinitions.ts/redGate*.ts/sign-off; m51-live-jobs.ts + jobModel.ts + m51-branch-checks.sh; the live Mac; mobile job screen) and IMPLEMENTATION_PLUS_LIVE_PROOF (offline code kept apart from the live proof). FR84 is owned by M51zo, the milestone that completes it; M51zk, M51zl and M51zm trace to it. Code and offline tests only before M51zn; M51zn needs its own fresh owner OK. M51 moved BLOCKED -> IN_PROGRESS (as after the run-7 escalation, 622bcb8): it waits behind M51zi-M51zo via current_milestone = M51zi and is not picked up until they are DONE. M51 criteria unchanged; outcome carries the AC56 reading. Archiving: milestones.md 1888 lines at planning, but every settled milestone except M51zh (most recently settled, protected) is already a stub and M51 is active, so nothing could be archived.",
         "Run 9 (the six-job run) needs a fresh owner OK for its one com.harness.server restart and its one run, asked only after M51zn (AC56) is DONE (and M51zo); the run-8 consent is spent and the AC56 OK does not carry over.",
         "Decide at run-9 planning how the driver answers an FR84 library-step request for each of the six jobs (AC56 scripts allow for job 02 only; AC52 does not say).",
-        "Not built (other run-8 options, not chosen): b-A2 (prompt sentence only), b-A3 (FR78(A) review sees library step code), b-A4 (change the starter kits/fixtures), b-A5 as written (superseded by FR84), b-A6, a-3..a-6."
+        "Not built (other run-8 options, not chosen): b-A2 (prompt sentence only), b-A3 (FR78(A) review sees library step code), b-A4 (change the starter kits/fixtures), b-A5 as written (superseded by FR84), b-A6, a-3..a-6.",
+        "Run 9: 06-py-greet-default stuck after 86.3s/6 calls at scenario_proposal ('The model gave no usable scenario proposal in 3 attempts.'), no branch. 03 reached stuck at the red gate (cucumber-expressions compile_error 'An optional must contain some text'), with 0 commits, not through its contradiction with the frozen greet.feature. Packet T50 said events field 'type'; records use 'kind'."
       ],
       "complexity_signals": [
         "IMPLEMENTATION_PLUS_LIVE_PROOF"

@@ -1493,7 +1493,7 @@ d5f9d304700d24155411edc1e5647a7468f5cc88 on m51zo-phone-library-step
 
 ## M51 — Six prepared jobs run end to end on the Mac with the chosen job model
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -1913,7 +1913,13 @@ Owner question (plain words, for the implement skill to ask):
   - "Fix ours and change a rule" - "The same, plus changing one rule you agreed, so old ready-made checks can see new work (or the AI may replace one). That removes the third job's dead end at its root. We'd talk the rule through first. Roughly a day of work, then a full six-job run on the Mac, about 1-2 hours. Best chance yet of three out of five, still not guaranteed."
   - "Accept and move on" - "No more building and no Mac time. I write down that the test never got past one out of five, with the reasons, and we move on to the phone test. The risk is that the coding-jobs feature goes forward without passing this test."
 
+- Run 9 result (2026-10-19). T49 step 4 (Mid, attempt 3, fresh continuation worker, PASS, verified `.harness/evidence/M51-T49-verifier.log`; commit 1fd4df9): the driver ran once 09:58:27Z-10:32:42Z, `run9/live-run.exit` 0, no retry or restart in the log. `run9/results.md`: 4/5 = 80% possible jobs at ready_for_sign_off - 01-ts-farewell 337.5s/18 calls, 02-ts-greet-title 361.6s/20, 04-py-farewell 234.9s/19, 05-py-greet-shout 385.5s/19 all ready_for_sign_off; 03-ts-greet-hi-impossible stuck 649s/18 (expected); 06-py-greet-default stuck 86.3s/6, no branch.
+- T50 (Mid, attempt 3, PASS, verified `.harness/evidence/M51-T50-verifier.log` - branch checks re-run, identical apart from timings; commit 5c4c3e1): `run9/closure.md` (no driver running; GET /v1/jobs 60 jobs: stuck 50, ready_for_sign_off 6, thrown_away 4; no job holds the queue). `run9/branch-checks.log` exit 0: CHECK final_unit and final_scenarios exit 0 in scratch clones for 01, 02, 04, 05; TEST-ADD only (01 src/farewell.test.ts A, 02 src/greet.test.ts M new tests only, 04 tests/test_farewell.py A, 05 tests/test_greet.py M new tests only); 'OK no frozen/protected change' for 01-05; 03 branch kept at main tip with 0 commits; 06 NO BRANCH; PROJECT TREES IDENTICAL. `run9/record-findings.md`: FR78 calls and FR79 runs quoted per job; library_step_requests empty in all six; 03 stuck red_gate ('The step definitions failed their checks 4 times...'), 06 stuck scenario_proposal ('The model gave no usable scenario proposal in 3 attempts.', before FR79 applies).
+- Orchestrator grading after run 9 (for the reviewer to confirm): AC1 PASS (run-9 consent and readiness.log); AC2 PASS (six jobs, pass rate, wall time, calls); AC3 PASS (4 of 5 >= 3, every final check re-run exit 0 from the job branch; 03 stuck with branch kept - it made 0 commits, so there were none to keep); AC4 PASS (no frozen/protected change on any branch; added tests are TEST-ADD); AC5 PASS (record-findings.md). Set REVIEW.
+
 ### Validation
+
+- `bash server/scripts/m51-branch-checks.sh .harness/evidence/M51/run9/results.json` (foreground, read-only) - PASS exit 0, 8 CHECK lines exit 0, no FROZEN-CHANGE (`.harness/evidence/M51/run9/branch-checks.log`). The live run itself is NOT to be re-run (consent spent); its output is `.harness/evidence/M51/run9/results.md`.
 
 ### Review
 
@@ -1961,6 +1967,7 @@ Owner question (plain words, for the implement skill to ask):
 - Run 9 (the six-job run) needs a fresh owner OK for its one com.harness.server restart and its one run, asked only after M51zn (AC56) is DONE (and M51zo); the run-8 consent is spent and the AC56 OK does not carry over.
 - Decide at run-9 planning how the driver answers an FR84 library-step request for each of the six jobs (AC56 scripts allow for job 02 only; AC52 does not say).
 - Not built (other run-8 options, not chosen): b-A2 (prompt sentence only), b-A3 (FR78(A) review sees library step code), b-A4 (change the starter kits/fixtures), b-A5 as written (superseded by FR84), b-A6, a-3..a-6.
+- Run 9 (2026-10-19): 06-py-greet-default stuck after 86.3s/6 calls at scenario_proposal ('The model gave no usable scenario proposal in 3 attempts.'), no branch. 03 reached stuck at the red gate (cucumber-expressions compile_error 'An optional must contain some text') with 0 commits, not through its contradiction with the frozen greet.feature. Packet T50 named the events field 'type'; records use 'kind'.
 
 ## M52 — Ken Code jobs proven live on the owner's iPhone in Expo Go
 
