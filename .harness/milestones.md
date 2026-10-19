@@ -1949,6 +1949,7 @@ C16 (jobs and projects, D-M36-1)
 ### Evidence
 
 - T1 — M51zq-AC1 review prompt rule    Cheap, attempt 1, PASS. M51zq-T1 (Cheap, attempt 1, PASS): scenarioReviewRequest system prompt gains the library-wording rule; 'M51zq-AC1' test in server/src/http/jobsProposalRetryFixes.test.ts reads the scenario_review model call through the API; red on old jobs.ts (verifier revert check, exit 1), green after; focused 9-file command 113 pass 0 fail, typecheck exit 0 (.harness/evidence/M51zq-T1-verifier.log).
+- T2 — M51zq-AC2/AC3 retry reason order and reword-only reason    Mid, attempt 3, PASS (routed Mid: ORDINARY_IMPLEMENTATION). Conflicting review objections dropped, check reason last with precedence sentence; new-When library-match reason offers only rewording with worked example; red on HEAD 2303819 production files (exit 1), green focused 9-file command 116 pass 0 fail, typecheck exit 0 (.harness/evidence/M51zq-T2-verifier.log). Library-When variant shown at unit level only.
 
 ### Validation
 

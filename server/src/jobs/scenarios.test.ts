@@ -601,6 +601,25 @@ describe("checkProposal new step matching a library step (M51zj)", () => {
     expect(reused.ok).toBe(true);
   });
 
+  it("M51zq-AC3: a new step that matches the library and sits in a scenario with a new When is told only to reword, with a worked example", () => {
+    const r = checkProposal(prop([{ new_step: "x" }], [{ new_step: "I wave" }], [{ new_step: 'the greeting is "Hello, Ann!"' }]), tsLib);
+    expect(r.ok).toBe(false);
+    if (r.ok) return;
+    expect(r.reason).toContain(NEW_STEP_MATCHES_LIBRARY);
+    expect(r.reason).toContain('the new step "the greeting is "Hello, Ann!""');
+    expect(r.reason).toContain('word your new step differently so no library step matches it, for example greet returns "Hello, friend!"');
+    expect(r.reason).not.toContain("use the library step");
+  });
+
+  it("M51zq-AC3: with a library When the reason still offers the library step or rewording", () => {
+    const r = checkProposal(prop([{ new_step: "x" }], [{ phrase: "I greet them", args: [] }], [{ new_step: 'the greeting is "Hello, Ann!"' }]), tsLib);
+    expect(r.ok).toBe(false);
+    if (r.ok) return;
+    expect(r.reason).toContain("either use the library step as");
+    expect(r.reason).toContain("or word your new step differently so no library step matches it.");
+    expect(r.reason).not.toContain("greet returns");
+  });
+
   it("M51zj-AC2: a library pattern the regex does not model never sends a proposal back", () => {
     const r = checkProposal(prop([{ new_step: "I have a cucumber" }], [{ new_step: "I wave" }], [{ new_step: "I have cucumber" }]), ["I have (a )cucumber"]);
     expect(r.ok).toBe(true);

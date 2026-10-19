@@ -74,3 +74,43 @@ describe("M51zq scenario review: a new step may not reuse library words", () => 
     expect(requests.filter(isReview)[0].messages.find((m: any) => m.role === "system").content).toBe(system);
   });
 });
+
+describe("M51zq retry request: the check's reason wins over conflicting review advice", () => {
+  const proposalRequests = () => requests.filter((r) => r.format?.properties?.scenarios);
+  const lastUser = (r: any) => [...r.messages].reverse().find((m: any) => m.role === "user").content as string;
+  const failVerdict = JSON.stringify({
+    verdict: "fail",
+    reasons: [
+      { scenario: "Greet", reason: "Use the Then step: the greeting is 'Hello, friend!' instead." },
+      { scenario: "Greet", reason: "The Given never says who is greeted." },
+    ],
+  });
+  const first = proposal([{ new_step: "a name is set" }], [{ new_step: "I wave" }], [{ new_step: 'the farewell is "Bye, Ann!"' }]);
+  const clash = proposal([{ new_step: "a name is set" }], [{ new_step: "I wave" }], [{ new_step: 'the greeting is "Hello, friend!"' }]);
+  const good = proposal([{ new_step: "a name is set" }], [{ new_step: "I wave" }], [{ new_step: 'the farewell is "Bye, friend!"' }]);
+
+  it("M51zq-AC2 and AC3: the conflicting objection is dropped, the other kept, the check's reason is last and takes precedence; a new When gets reword-only advice", async () => {
+    replies.length = 0;
+    requests.length = 0;
+    replies.push(noQuestions, first, failVerdict, clash, good, pass);
+    const created = (await (await post("/v1/jobs", { project: "demo", request: "greet people" })).json()) as any;
+    const shown = await waitFor(created.id, "waiting_for_you");
+    expect(shown.proposals).toHaveLength(1);
+    const reqs = proposalRequests();
+    expect(reqs).toHaveLength(3);
+    // the retry after the review still carries all review advice
+    expect(lastUser(reqs[1])).toContain("the greeting is 'Hello, friend!'");
+    const retry = lastUser(reqs[2]);
+    expect(retry).not.toContain("the greeting is 'Hello, friend!'");
+    expect(retry).toContain("The Given never says who is greeted.");
+    const check = retry.indexOf("This check takes precedence over any earlier reviewer advice:");
+    expect(check).toBeGreaterThan(retry.indexOf("The Given never says who is greeted."));
+    const matches = retry.indexOf("matches the library step");
+    expect(matches).toBeGreaterThan(check);
+    expect(retry.indexOf("A reviewer also objected to your earlier version:")).toBeLessThan(check);
+    // the new When: reword only, with the worked example
+    expect(retry).toContain('for example greet returns "Hello, friend!"');
+    expect(retry).not.toContain("either use the library step");
+    expect(retry.slice(matches)).not.toContain("The Given never says");
+  });
+});

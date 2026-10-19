@@ -191,7 +191,8 @@ const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "obj
 const isStrings = (v: unknown): v is string[] => Array.isArray(v) && v.every((x) => typeof x === "string");
 const nonEmpty = (v: unknown): v is string => typeof v === "string" && v.trim() !== "";
 
-type Checked<T> = { ok: true; value: T } | { ok: false; reason: string };
+/** M51zq: `libraryMatch` names the new step and library pattern behind a library-match rejection, so a retry can drop review advice that clashes with it. */
+type Checked<T> = { ok: true; value: T } | { ok: false; reason: string; libraryMatch?: { step: string; pattern: string } };
 const fail = (reason: string): { ok: false; reason: string } => ({ ok: false, reason });
 const GROUP_NAMES = { given: "Given", when: "When", then: "Then" } as const;
 
@@ -270,6 +271,9 @@ export const LIBRARY_WHEN_IGNORES_DETAIL =
 /** M51zj: a step marked new must not be worded as a step the library already defines (run 8: the library Then was proposed as new and its definition later stripped). */
 export const NEW_STEP_MATCHES_LIBRARY = "A step marked new must be worded as your own new step, not a library step";
 
+/** M51zq: the worked example of a reworded new step in the library-match reason. */
+const NEW_STEP_REWORD_EXAMPLE = 'greet returns "Hello, friend!"';
+
 /** M51zj: the library pattern a new step's text matches, or undefined. Python (keyedLibrary) matches only under the step's keyword, `step` or `any`; patterns the regex does not model never match. */
 function libraryPatternMatching(text: string, kind: StepKind, library: readonly string[], keyedLibrary?: readonly LibraryEntry[]): string | undefined {
   const language = keyedLibrary ? "python" : "typescript";
@@ -326,9 +330,12 @@ export function checkProposal(value: unknown, library: string[], keyedLibrary?: 
           if (!("new_step" in st)) continue;
           const pattern = libraryPatternMatching(st.new_step, kind, library, keyedLibrary);
           if (pattern !== undefined) {
-            return fail(
-              `Scenario "${sc.name}": the new step "${st.new_step}" matches the library step "${pattern}". ${NEW_STEP_MATCHES_LIBRARY}: either use the library step as {"phrase": "${pattern}", "args": [...]}, or word your new step differently so no library step matches it.`
-            );
+            const at = `Scenario "${sc.name}": the new step "${st.new_step}" matches the library step "${pattern}". ${NEW_STEP_MATCHES_LIBRARY}`;
+            // M51zq: a new When is not a library step to reuse, so only rewording is offered (with an example).
+            const reason = sc.when.some((w) => "new_step" in w)
+              ? `${at}: word your new step differently so no library step matches it, for example ${NEW_STEP_REWORD_EXAMPLE}.`
+              : `${at}: either use the library step as {"phrase": "${pattern}", "args": [...]}, or word your new step differently so no library step matches it.`;
+            return { ok: false, reason, libraryMatch: { step: st.new_step, pattern } };
           }
         }
       }

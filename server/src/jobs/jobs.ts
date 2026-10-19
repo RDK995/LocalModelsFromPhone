@@ -40,6 +40,20 @@ import { SCENARIO_REVIEW_EXAMPLES, STEP_DEFINITION_REVIEW_EXAMPLES } from "./rev
 
 export const MAX_QUESTION_ATTEMPTS = 3;
 export const MAX_PROPOSAL_ATTEMPTS = 3;
+
+/** M51zq: quotes of every kind to one form, and lower case, so wording in a review reason can be compared with a step. */
+const normaliseWording = (text: string): string => text.replace(/[\u2018\u2019\u201c\u201d'"]/g, '"').toLowerCase();
+
+/** M51zq: a review objection clashes with a library-match rejection when it quotes the rejected new step (values included) or the matched library step's fixed words around its placeholders. */
+function reviewObjectionConflicts(reason: string, match: { step: string; pattern: string }): boolean {
+  const text = normaliseWording(reason);
+  if (text.includes(normaliseWording(match.step).trim())) return true;
+  const fixed = normaliseWording(match.pattern)
+    .split(/\{[^}]*\}/)
+    .map((x) => x.trim())
+    .filter((x) => /[a-z0-9]/.test(x));
+  return fixed.length > 0 && fixed.every((x) => text.includes(x));
+}
 export const MAX_REJECTIONS = 3;
 /** FR78 (A): a proposal that fails review goes back to the proposer at most this many times; these are not the owner's rejections. */
 export const MAX_REVIEW_REWRITES = 3;
@@ -2230,6 +2244,7 @@ export class JobService {
     const stepsTried: string[] = [];
     // FR78 (A): the reviewer's reasons on the last failed review (fed back to the proposer), and how many reviews were made.
     let reviewNote = "";
+    let reviewReasons: Array<{ scenario: string; reason: string }> = [];
     let reviews = 0;
     for (let round = 0; round <= MAX_REVIEW_REWRITES; round++) {
       let rewrite = false;
@@ -2240,6 +2255,7 @@ export class JobService {
         let outcome: "ok" | "invalid" | "error" = "error";
         let detail: string | undefined;
         let proposal: Proposal | null = null;
+        let libraryMatch: { step: string; pattern: string } | undefined;
         const sink: ReplySink = { content: "", thinkingChars: 0 };
         try {
           const content = await this.chatLogged(this.proposalRequest(job, language, library, rejectedAttempt), "proposal", attempt, undefined, sink);
@@ -2254,12 +2270,18 @@ export class JobService {
           if (parsed !== undefined) {
             const checked = checkProposal(parsed, library, keyedLibrary, true);
             if (checked.ok) proposal = checked.value;
-            else detail = checked.reason;
+            else {
+              detail = checked.reason;
+              libraryMatch = checked.libraryMatch;
+            }
           }
           outcome = proposal ? "ok" : "invalid";
           if (!proposal) {
-            const objection = reviewNote === "" ? "" : `\n\nA reviewer also objected to your earlier version:\n${reviewNote}`;
-            rejectedAttempt = { reply: content, reason: (detail ?? "The reply was not a valid scenario proposal.") + objection };
+            // M51zq: review advice that clashes with the check's reason is dropped, and the check's reason comes last and wins.
+            const checkReason = detail ?? "The reply was not a valid scenario proposal.";
+            const kept = reviewReasons.filter((r) => !(libraryMatch && reviewObjectionConflicts(r.reason, libraryMatch)));
+            const objection = kept.length === 0 ? "" : `A reviewer also objected to your earlier version:\n${kept.map((r) => `- ${r.scenario}: ${r.reason}`).join("\n")}\n\nThis check takes precedence over any earlier reviewer advice:\n`;
+            rejectedAttempt = { reply: content, reason: objection + checkReason };
           }
         } catch (error) {
           detail = error instanceof Error ? error.message : String(error);
@@ -2287,6 +2309,7 @@ export class JobService {
             if (!verdict.passed) {
               if (round < MAX_REVIEW_REWRITES) {
                 // Back to the proposer with the reasons; this is not an owner rejection and is not kept in job.proposals.
+                reviewReasons = verdict.reasons;
                 reviewNote = verdict.reasons.map((r) => `- ${r.scenario}: ${r.reason}`).join("\n");
                 rejectedAttempt = {
                   reply: lastOutput,
