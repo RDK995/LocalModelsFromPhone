@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M51zzb",
+  "current_milestone": "M51zzc",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -31896,34 +31896,40 @@
         "FR67"
       ],
       "traces": "FR67, AC65",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "8e4dab933a30e432c68b6ead26d9af8a813c27dd on m51zzb-phone-sent-back-note",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M51zzb.md",
+        "result": "RECORDED: 8 of 8 files attributed, components C1, C16, NEW-review-bench, 1 edge; 3 claim mismatches (JobProposalView.sent_back added to shared/api.ts in this diff, not M51zza; C16 changed via scenarios.ts/api.ts but named only as a field source; review-bench test not claimed)"
+      },
       "criteria": [
         {
           "id": "M51zzb-AC1",
           "text": "Mobile unit tests (mobile/src/ui/jobsScreen.test.ts) show that an open proposal carrying the sent-back note yields a heading saying the checks were sent back and one line per scenario naming it and what happened, that a proposal without the note yields none, and that the existing review-objection model is unchanged. These tests fail on the code at c1a14fa.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "T1 82fb1eb: jobsScreen.test.ts sentBackNote tests, red then green (.harness/evidence/M51zzb-T1-verifier.log)"
+            "T1 82fb1eb: jobsScreen.test.ts sentBackNote tests, red then green (.harness/evidence/M51zzb-T1-verifier.log)",
+            "Review cycle 1 (2026-10-20, sonnet): PASS"
           ]
         },
         {
           "id": "M51zzb-AC2",
           "text": "The job screen (mobile/src/app/job/[id].tsx) renders the sent-back note with the re-offered proposal, above Approve and Reject (testID job-sent-back-note), and Approve, Reject and the reject note are unchanged, shown by the mobile test suite's route checks; the mobile test suite and typecheck pass.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "T1 82fb1eb: jobsScreens.structure.test.ts M51zzb-AC2 route check; mobile 1028/0, typecheck 0 (.harness/evidence/M51zzb-T1-verifier.log; run2 mobile-suite.log)"
+            "T1 82fb1eb: jobsScreens.structure.test.ts M51zzb-AC2 route check; mobile 1028/0, typecheck 0 (.harness/evidence/M51zzb-T1-verifier.log; run2 mobile-suite.log)",
+            "Review cycle 1 (2026-10-20, sonnet): PASS"
           ]
         },
         {
           "id": "M51zzb-AC3",
           "text": "End of batch (owner instruction 2026-10-18): the full server `bun test` runs once, in foreground groups each under the 10-minute shell limit (never backgrounded), with every test passing, and the full mobile test suite passes; the group commands, counts and exit statuses are saved under `.harness/evidence/M51zzb/`.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "T2 attempt 2 on ea6a384 after T4: server 1418/0 in 16 foreground groups, mobile 1028/0 (.harness/evidence/M51zzb/run2/, .harness/evidence/M51zzb-T2-verifier.log)"
+            "T2 attempt 2 on ea6a384 after T4: server 1418/0 in 16 foreground groups, mobile 1028/0 (.harness/evidence/M51zzb/run2/, .harness/evidence/M51zzb-T2-verifier.log)",
+            "Review cycle 1 (2026-10-20, sonnet): PASS"
           ]
         }
       ],
@@ -31946,7 +31952,29 @@
         "Planning note: Planned 2026-10-20 (owner decision 2026-10-20 after the M51zy diagnosis (requirements Decisions, \"After M51zy: planner gets 3 tries, mislabelled checks go back, then all six once more\"; .harness/evidence/M51zy/diagnosis.md, 4de7403), option \"3\", \"AI redoes, you re-approve (Recommended)\", \"Same problem twice in a row (Recommended)\", \"One go, like before (Recommended)\", full write-up agreed \"Yes, save it (Recommended)\", agreed as FR67 and FR68 amended, AC65 and AC66 in requirements commit c1a14fa). Size/shape: 3 criteria (run it); shape OK (the phone job screen through the mobile test suite, as M51zo and M51zv). Part 3 of the four-way plan split; carries the end-of-batch full suite.",
         "BLOCKED lifted 2026-10-20 (continuation 2): owner decision recorded and AGREED as the AC62 amendment in requirements commit 2c0229c ((a) text between a pair of double quotes is not checked by the plain-words rule; (b) server/scripts/review-bench.test.ts may count a plain-words refusal as caught, fixture h01-py-shout unchanged). Escalation resolved; the fix is T4."
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "diff_range": "8e4dab933a30e432c68b6ead26d9af8a813c27dd..06544c4",
+          "scope": "whole milestone (cycle 1); every criterion graded",
+          "artifact": null,
+          "per_criterion": {
+            "M51zzb-AC1": "PASS",
+            "M51zzb-AC2": "PASS",
+            "M51zzb-AC3": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 0
+          },
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "ORDINARY_IMPLEMENTATION",
+          "note": "Reviewer invoked at sonnet by the implement session (T1 Cheap, T4 Mid, T2 Cheap; T3 Top made no code change). Reviewer re-ran full mobile 1028/0, both typechecks 0, m51-live-jobs + review-bench + scenarios tests 95/0; full server suite credited from run2 group logs. Noted, not a finding: review-bench skip matches any refused proposal call, not only the final one; no current variant affected."
+        }
+      ],
       "tasks": [
         {
           "id": "M51zzb-T1",

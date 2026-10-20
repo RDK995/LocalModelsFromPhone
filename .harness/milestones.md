@@ -1649,7 +1649,7 @@ Tasks:
 
 ## M51zzb — On the phone a sent-back proposal shows why its checks were sent back, and approve or reject works as before
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1663,11 +1663,13 @@ C1 (phone app job screen); reads the C16 job API field added in M51zza
 
 ### As-Built
 
+.harness/as-built/M51zzb.md — RECORDED: 8 of 8 files attributed, components C1, C16, NEW-review-bench, 1 edge; 3 claim mismatches (sent_back added to shared/api.ts here, not M51zza; C16 changed but named only as a field source; review-bench test not claimed)
+
 ### Acceptance Criteria
 
-- [ ] **M51zzb-AC1**: Mobile unit tests (mobile/src/ui/jobsScreen.test.ts) show that an open proposal carrying the sent-back note yields a heading saying the checks were sent back and one line per scenario naming it and what happened, that a proposal without the note yields none, and that the existing review-objection model is unchanged. These tests fail on the code at c1a14fa.
-- [ ] **M51zzb-AC2**: The job screen (mobile/src/app/job/[id].tsx) renders the sent-back note with the re-offered proposal, above Approve and Reject (testID job-sent-back-note), and Approve, Reject and the reject note are unchanged, shown by the mobile test suite's route checks; the mobile test suite and typecheck pass.
-- [ ] **M51zzb-AC3**: End of batch (owner instruction 2026-10-18): the full server `bun test` runs once, in foreground groups each under the 10-minute shell limit (never backgrounded), with every test passing, and the full mobile test suite passes; the group commands, counts and exit statuses are saved under `.harness/evidence/M51zzb/`.
+- [x] **M51zzb-AC1**: Mobile unit tests (mobile/src/ui/jobsScreen.test.ts) show that an open proposal carrying the sent-back note yields a heading saying the checks were sent back and one line per scenario naming it and what happened, that a proposal without the note yields none, and that the existing review-objection model is unchanged. These tests fail on the code at c1a14fa.
+- [x] **M51zzb-AC2**: The job screen (mobile/src/app/job/[id].tsx) renders the sent-back note with the re-offered proposal, above Approve and Reject (testID job-sent-back-note), and Approve, Reject and the reject note are unchanged, shown by the mobile test suite's route checks; the mobile test suite and typecheck pass.
+- [x] **M51zzb-AC3**: End of batch (owner instruction 2026-10-18): the full server `bun test` runs once, in foreground groups each under the 10-minute shell limit (never backgrounded), with every test passing, and the full mobile test suite passes; the group commands, counts and exit statuses are saved under `.harness/evidence/M51zzb/`.
 
 ### Baseline
 
@@ -1699,6 +1701,8 @@ Continuation 2 (IN_PROGRESS) 2026-10-20:
 - Focused for T1: `cd mobile && bun test src/ui/jobsScreen.test.ts src/app-routing/jobsScreens.structure.test.ts` — 72/0
 
 ### Review
+
+- Cycle 1 (2026-10-20): PASS, whole milestone 8e4dab9..06544c4, every criterion PASS (AC1-AC3); findings 0/0/0. Tier Mid / sonnet (T1 Cheap, T4 Mid, T2 Cheap; T3 Top made no code change). Reviewer re-ran full mobile 1028/0, both typechecks 0, m51-live-jobs + review-bench + scenarios tests 95/0; full server suite credited from run2 group logs. No report file (PASS). Noted, not a finding: the review-bench skip matches any refused proposal call, not only the final one; no current variant affected.
 
 ### Review Cycles
 
