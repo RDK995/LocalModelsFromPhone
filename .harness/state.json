@@ -32087,7 +32087,7 @@
       "architecture": "C4, C5, C7, C9, C11, C16",
       "requirements": [],
       "traces": "AC66, AC52, AC60",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "640eb75 on m51zzc-six-job-rerun",
@@ -32098,32 +32098,46 @@
           "text": "Before any restart the owner is asked in plain words and agrees to one com.harness.server restart onto the current code plus one run of the six prepared jobs (answer recorded verbatim; earlier agreements, including M51zy's, do not carry over); a read-only readiness check then shows the server running that code with the FR81 job model, the FR82 review model and the pinned Ollama version.",
           "status": "PENDING",
           "evidence": [
-            "Owner OK 2026-10-20, question (verbatim): \"The fixes from the last three steps are finished and all tests pass. Next is the real-world test: restart the server on your Mac once so it runs the new code, then run the six practice jobs one time, all in one go (expect a few hours, like last time). It passes if at least 3 of the 5 doable jobs finish ready for your sign-off and the one impossible job gets stuck as it should. No retries — if it falls short, I come back to you. Your phone doesn't need to be involved. Can I restart the server and run the six jobs now?\" answer (verbatim): \"Yes, run all six (Recommended)\"; covers one com.harness.server restart onto the current code plus one run of the six prepared jobs, no retry."
+            "Owner OK 2026-10-20, question (verbatim): \"The fixes from the last three steps are finished and all tests pass. Next is the real-world test: restart the server on your Mac once so it runs the new code, then run the six practice jobs one time, all in one go (expect a few hours, like last time). It passes if at least 3 of the 5 doable jobs finish ready for your sign-off and the one impossible job gets stuck as it should. No retries — if it falls short, I come back to you. Your phone doesn't need to be involved. Can I restart the server and run the six jobs now?\" answer (verbatim): \"Yes, run all six (Recommended)\"; covers one com.harness.server restart onto the current code plus one run of the six prepared jobs, no retry.",
+            "M51zzc-AC1 Readiness after the one owner-agreed restart (T1): exactly one kickstart 2026-10-20T21:27:58Z, pid 83219 -> 11977, launchd runs 11 -> 12 (restart.log \"kickstart calls: 1\"); readiness.log exit 0 (readiness.exit), failures 0 - \"OK started-after-head: process start 1792531678 > HEAD commit time 1792531654\" (HEAD 56780ea, 22:27:34+01:00; server start 22:27:58+01:00), job model qwen3-coder-next:latest num_ctx 32768 (FR81), review_model qwen3.8:27b installed (FR82), Ollama 0.32.14; post-restart job counts unchanged."
           ]
         },
         {
           "id": "M51zzc-AC2",
           "text": "The six prepared jobs run once through the server API on the live Mac exactly as AC64's run (M51zy) did, with scripted owner answers that also approve any sent-back proposal; pass rate, wall time per job, model calls per job, and send-backs and plan attempts per job are recorded and the job records saved under `.harness/evidence/M51zzc/`; there is no retry, and a failure is taken to the owner.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "M51zzc-AC2 Launch (T1): the M51zm driver (server/scripts/m51-live-jobs.ts --jobs-dir ../.harness/evidence/M51/jobs --out-dir ../.harness/evidence/M51zzc, same flags as M51zy/M51zs/run 9, all six specs, scripted owner answers) launched once at 2026-10-20T21:28:08Z (launch.log, driver.pid 12094/12097; verifier saw one driver instance); first job 01-ts-farewell id 28cc86f5-9fc1-48a9-95d0-0e78a1e3de8c asked for at 21:28:08.895Z.",
+            "M51zzc-AC2 Run result (T2): one run, no retry; driver ended live-run.exit 0 (\"done: 4/5 possible jobs at ready for sign-off\"), about 40 min (21:28:08Z -> about 22:08Z). Pass rate 4/5 = 80% (results.md). Per job (final state, wall s, model calls, plan attempts, send-backs): 01-ts-farewell stuck 520.5 73 1 0; 02-ts-greet-title ready_for_sign_off 492.2 20 1 0; 03-ts-greet-hi-impossible stuck 480.2 75 1 0; 04-py-farewell ready_for_sign_off 335.5 19 2 0 (one plan_rejected then plan_accepted); 05-py-greet-shout ready_for_sign_off 394 20 1 0; 06-py-greet-default ready_for_sign_off 206.8 12 1 0. Plan attempts counted from events plan_rejected/plan_accepted (server/src/jobs/jobs.ts:1671, :1675, loop :1606, MAX_PLAN_ATTEMPTS = 3 at :98); send-backs from events checks_sent_back (jobs.ts:1514) and proposals[].sent_back / checks_sent_back (jobStore.ts:95, :101) - no job was sent back. Records under .harness/evidence/M51zzc/records/ (6 files); every model call has non-empty request and reply, counts match results.json (record-calls.log). Full per-job findings in record-findings.md."
+          ]
         },
         {
           "id": "M51zzc-AC3",
           "text": "At least 3 of the 5 possible jobs reach *ready for sign-off* with the branch-check script re-running their checks from their branches with every check exiting 0, the impossible job ends *stuck*, and whether job 01 reached *ready for sign-off* is recorded (not required).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "M51zzc-AC3 Bar (T2, branch-checks.log, exit 0): 4 of 5 possible jobs ready for sign-off (02, 04, 05, 06; bar is at least 3) with every re-run check exit 0 from their branches in scratch clones: 02 bun test, bun run scenarios; 04, 05, 06 uv run pytest, uv run behave (all \"CHECK ... exit 0\", no CHECK-FAIL). Impossible job 03 ended stuck (\"IMPOSSIBLE-JOB 03-ts-greet-hi-impossible final_state=stuck; branch exists=yes; commits=1\"). Job 01 did NOT reach ready for sign-off (recorded, not required): plan accepted on attempt 1 (the M51zy planning failure did not recur), stuck at working - task 1 reached its attempt cap (5 attempts), failing check scenarios."
+          ]
         },
         {
           "id": "M51zzc-AC4",
           "text": "The branch-check script over every job branch shows no commit changed a frozen `.feature` or step-definition file or a protected unit test other than an FR84-allowed replacement (output saved under `.harness/evidence/M51zzc/`), judged under AC60's whitespace-only rule (a TEST-WHITESPACE line is not a protected-file change).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "M51zzc-AC4 Frozen/protected (T2, branch-checks.log): \"OK no frozen/protected change\" for all six jobs; TEST-ADD lines (new tests only / new file) for 02 src/greet.test.ts, 04 tests/test_farewell.py, 05 and 06 tests/test_greet.py; no FROZEN-CHANGE, TEST-WHITESPACE or ALLOWED-REPLACEMENT line; FROZEN-LOCK lines (01: the job's own .feature and steps file added in its \"ken-code: checks frozen\" commit, matching frozen_checks; m51-branch-checks.sh header :3-4, :8-10, echo :273) are the lock commit, not a protected-file change. \"PROJECT TREES IDENTICAL before and after\"."
+          ]
         }
       ],
-      "validation": [],
+      "validation": [
+        "`M51_JOB_MODEL=qwen3-coder-next:latest bash server/scripts/m51-readiness.sh` - exit 0, failures 0 at restart (.harness/evidence/M51zzc/readiness.log)",
+        "`bash server/scripts/m51-branch-checks.sh .harness/evidence/M51zzc/results.json` - exit 0; CHECK lines exit 0 for 02, 04, 05, 06; OK no frozen/protected change x6 (.harness/evidence/M51zzc/branch-checks.log)",
+        "record-call completeness over .harness/evidence/M51zzc/records/*.json - 73/73, 20/20, 75/75, 19/19, 20/20, 12/12 (record-calls.log)",
+        "full server bun test - NOT RUN (owner instruction 2026-10-18; proof-only milestone, no code changed)"
+      ],
       "follow_ups": [
         "Archived M51zza detail to `.harness/archive/M51zza.md` at M51zzc open (milestones.md 1833 -> 1769 lines as split on newlines: 76 section lines out, 12-line stub in; archive 75 lines without the trailing blank). M51zzb (most recently settled) and M52 (BLOCKED) kept.",
-        "Size/shape check 2026-10-20 (implementation open): 4 criteria (run it); shape OK - real entry point is the server API on the live Mac via server/scripts/m51-live-jobs.ts; one signal IMPLEMENTATION_PLUS_LIVE_PROOF but proof only (no implementation), seam check: nothing to separate; not split."
+        "Size/shape check 2026-10-20 (implementation open): 4 criteria (run it); shape OK - real entry point is the server API on the live Mac via server/scripts/m51-live-jobs.ts; one signal IMPLEMENTATION_PLUS_LIVE_PROOF but proof only (no implementation), seam check: nothing to separate; not split.",
+        "Job 01-ts-farewell stuck again (third different stage: M51zs red gate, M51zy planning, M51zzc working - task 1 attempt cap 5, failing check scenarios). Not required by AC66; worth a read-only look at its record (.harness/evidence/M51zzc/records/) before or alongside M52 if the owner wants job 01 to pass."
       ],
       "complexity_signals": [
         "IMPLEMENTATION_PLUS_LIVE_PROOF"
@@ -32133,7 +32147,36 @@
         "Planning note: Planned 2026-10-20 (owner decision 2026-10-20 after the M51zy diagnosis (requirements Decisions, \"After M51zy: planner gets 3 tries, mislabelled checks go back, then all six once more\"; .harness/evidence/M51zy/diagnosis.md, 4de7403), option \"3\", \"AI redoes, you re-approve (Recommended)\", \"Same problem twice in a row (Recommended)\", \"One go, like before (Recommended)\", full write-up agreed \"Yes, save it (Recommended)\", agreed as FR67 and FR68 amended, AC65 and AC66 in requirements commit c1a14fa). Size/shape: 4 criteria (run it); shape OK (server API on the live Mac). Needs a fresh owner OK first (AC1); part 4 of the four-way plan split, proof only."
       ],
       "reviews": [],
-      "tasks": []
+      "tasks": [
+        {
+          "id": "M51zzc-T1",
+          "attempts": [
+            "attempt 3 Mid PASS, verifier PASS"
+          ],
+          "packet": ".harness/tasks/M51zzc-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "live Mac operation with one owner-consented restart and one detached driver launch"
+          },
+          "scope": "proof"
+        },
+        {
+          "id": "M51zzc-T2",
+          "attempts": [
+            "attempt 3 Mid PASS, verifier PASS"
+          ],
+          "packet": ".harness/tasks/M51zzc-T2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "bounded wait on a live run plus read-only evidence extraction"
+          },
+          "scope": "proof"
+        }
+      ]
     },
     "M52": {
       "id": "M52",
