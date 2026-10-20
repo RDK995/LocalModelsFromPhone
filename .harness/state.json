@@ -31896,7 +31896,7 @@
         "FR67"
       ],
       "traces": "FR67, AC65",
-      "status": "IN_PROGRESS",
+      "status": "BLOCKED",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "8e4dab933a30e432c68b6ead26d9af8a813c27dd on m51zzb-phone-sent-back-note",
@@ -31924,7 +31924,8 @@
       "validation": [],
       "follow_ups": [
         "Prettier: the four changed mobile files and shared/api.ts were already not prettier-clean at 8e4dab9, and T1's new lines are not prettier-clean either (verifier); eslint on jobsScreens.structure.test.ts has 14 pre-existing doublequote errors (same count before and after). Separate format cleanup if wanted.",
-        ".harness/milestones.md is ~1900 lines, far past the ~400-line archiving threshold; archiving of settled milestones not done in this phase."
+        "Archived M51zz and M51zy (DEFERRED, settled by owner decision) detail to .harness/archive/M51zz.md and .harness/archive/M51zy.md at continuation 1 (milestones.md 1906 -> 1804 lines: 60 + 66 section lines out, two 12-line stubs in; archives 59 and 65 lines without the trailing blank). Nothing else archivable: the rest are stubs, M51zza is the most recently settled, M52 is BLOCKED.",
+        "Process gap: M51zw (AC62) changed checkProposal without the full suite (owner rule: full suite once at batch end), so two script tests outside its focused subset broke unseen until this end-of-batch run. Consider adding scripts/m51-live-jobs.test.ts and scripts/review-bench.test.ts to the focused subset for any change to server/src/jobs/scenarios.ts."
       ],
       "complexity_signals": [],
       "ordering_decision": "Ordering: inserted after M51zy and before M52 by the owner decision 2026-10-20 after the M51zy diagnosis (requirements Decisions, \"After M51zy: planner gets 3 tries, mislabelled checks go back, then all six once more\"; .harness/evidence/M51zy/diagnosis.md, 4de7403), option \"3\", \"AI redoes, you re-approve (Recommended)\", \"Same problem twice in a row (Recommended)\", \"One go, like before (Recommended)\", full write-up agreed \"Yes, save it (Recommended)\", agreed as FR67 and FR68 amended, AC65 and AC66 in requirements commit c1a14fa: M51zz (AC65 (a), FR68 amended: 3 plan attempts and a planning request that names every approved scenario with the coverage rule; replay of M51zy job 01) -> M51zza (AC65 (b)-(d), FR67 amended, server: a scenario shown mislabelled on two red-gate runs in a row sends the job back to the proposer, the rewrite goes to the owner again with a sent-back note, at most 2 send-backs; replays of M51zy jobs 02 and 05) -> M51zzb (FR67 amended, phone: the sent-back note is shown with the re-offered proposal; end-of-batch full suite) -> M51zzc (AC66: six-job re-run once, with a fresh owner OK, AC52's bar unchanged; job 01, send-backs and plan attempts recorded) -> M52, which starts only after AC66 passes (M51zzc DONE) or the owner decides otherwise; AC66 replaces AC64 (M51zy, DEFERRED) as M52's gate. Split on MULTIPLE_OUTCOMES (the planner fix and the mislabel send-back are independently demonstrable, and so are the phone note and the live run), CONCURRENCY_LIFECYCLE (the send-back adds a job lifecycle transition, red gate back to the proposer and the owner) and IMPLEMENTATION_PLUS_LIVE_PROOF (offline code kept apart from the live run). FR68 ownership moves from M43 to M51zz and FR67 ownership from M39 to M51zzb (both DONE before the amendment), as FR78 moved to M51t. Same shape as M51zw -> M51zx -> M51zy.",
@@ -31985,10 +31986,28 @@
             "reason_code": "AMBIGUOUS",
             "detail": "unclear bug: cause and whether code or test expectation is right under amended FR67/FR68 unknown"
           },
-          "attempts": [],
-          "status": "NOT_STARTED"
+          "attempts": [
+            {
+              "attempt": 4,
+              "tier": "Top",
+              "model": "opus",
+              "result": "BLOCKED",
+              "detail": "diagnosis only, no code change: bisect in a scratchpad worktree (removed) - ab8e84e 28 pass/0 fail exit 0, 3bfc5e8 (M51zw T1, AC62) 26 pass/2 fail exit 1; both failures caused by AC62's new-step character rule in server/src/jobs/scenarios.ts validateStep (scans the whole new_step, quoted text included). m51-live-jobs.test.ts:215 new_step 'the greeting shouts \"src/greet.ts\"' refused for '/', so the driver never sees it; review-bench fixture scripts/fixtures/review-holdout/bad/h01-py-shout.json new_step 'context.result = shout(context.words)' refused for '(' before any scenario review. Fix needs an owner decision (AC62 allows exactly one existing-test edit; meaning of \"Double-quoted values stay allowed\"). Orchestrator checked AC62 text (requirements.md:1195-1209), validateStep (:215-221) and both test inputs directly. .harness/evidence/M51zzb/T3-diagnosis.log"
+            }
+          ],
+          "status": "BLOCKED"
         }
-      ]
+      ],
+      "escalation": {
+        "problem": "M51zzb-AC3 needs every server test passing. Two script tests fail, both since 3bfc5e8 (M51zw T1, AC62: checkProposal refuses ( ) { } / \\ in a new step), not because of this batch. Making them pass needs either an edit to existing tests, which AC62 limits to one named test, or a change to how the AC62 rule treats quoted text; both are requirements decisions.",
+        "affected": "AC62 (requirements.md:1195-1209), AC65 (\"existing tests in the touched areas still pass\"), M51zzb-AC3; server/scripts/m51-live-jobs.test.ts, server/scripts/review-bench.test.ts with fixture scripts/fixtures/review-holdout/bad/h01-py-shout.json, server/src/jobs/scenarios.ts validateStep.",
+        "attempts": [
+          "T2 full suite on 82fb1eb: 1411 pass / 2 fail; both fail alone too.",
+          "T3 Top (opus) diagnosis: bisect ab8e84e green, 3bfc5e8 red with the same two tests; causes identified; no change made, by the packet rule."
+        ],
+        "remaining": "Test 1 quotes a file path \"src/greet.ts\" inside a new step; whether a slash inside double quotes is allowed under AC62 (\"Double-quoted values stay allowed\") is unclear. Test 2 uses shout(context.words), which AC62 clearly forbids, so its fixture or expectation must change, an edit to an existing test AC62 does not allow.",
+        "recommended": "Option B: characters inside double quotes are allowed (they become a {string} value, not part of the step pattern), so change validateStep to ignore quoted text (fixes test 1) and allow one more existing-test edit: the h01-py-shout bad fixture gets plain-words step text so it still reaches the scenario review (fixes test 2). Record as an AC62 amendment, then a Mid worker task, then re-run T2."
+      }
     },
     "M51zzc": {
       "id": "M51zzc",

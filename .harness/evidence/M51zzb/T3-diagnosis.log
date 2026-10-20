@@ -1,0 +1,36 @@
+M51zzb T3 diagnosis - 2026-10-20T20:07:09Z - HEAD 9f8866085b3c2d7762725c5d5dc7a8698d61d895 (no code changed)
+
+== RED (re-recorded before any change) on 9f88660 ==
+cmd: cd server && perl -e 'alarm shift; exec @ARGV' 500 bun test scripts/m51-live-jobs.test.ts scripts/review-bench.test.ts -> exit 1, 26 pass / 2 fail
+error: bad/h01-py-shout
+Expected: >= 1
+Received: 0
+(fail) held-out fixtures > good variants pass lint/typecheck untouched and the red gate; bad variants reach the reviews they are meant for [60847.81ms]
+error: expect(received).toBe(expected)
+Expected: "rejected"
+Received: "approved"
+(fail) M51 live-jobs driver > rejects a proposal whose quoted expected value is a file path, with a note, then approves the real one [4907.70ms]
+ 26 pass
+ 2 fail
+
+== BISECT (temporary git worktree under scratchpad, bun install, removed afterwards with git worktree remove) ==
+-- ab8e84e (= 3bfc5e8~1): same cmd -> exit 0
+ 28 pass
+ 0 fail
+-- 3bfc5e8 (M51zw T1: checkProposal refuses ( ) { } / \ in a new step): same cmd -> exit 1
+error: bad/h01-py-shout
+(fail) held-out fixtures > good variants pass lint/typecheck untouched and the red gate; bad variants reach the reviews they are meant for [54026.19ms]
+(fail) M51 live-jobs driver > rejects a proposal whose quoted expected value is a file path, with a note, then approves the real one [4799.45ms]
+ 26 pass
+ 2 fail
+
+First failing commit for BOTH tests: 3bfc5e8 (M51zw T1, AC62). Not M51zz, M51zza or M51zzb T1.
+
+== CAUSE ==
+1. m51-live-jobs.test.ts 'rejects a proposal whose quoted expected value is a file path': the scripted first proposal has new_step 'the greeting shouts "src/greet.ts"'. Since 3bfc5e8 the server's checkProposal (server/src/jobs/scenarios.ts validateStep) refuses it because of the '/' and asks the model again; the next scripted reply (the real 'shout' proposal) is what the owner-driver sees first, so proposals[0] is approved and the driver's own file-path rejection (scripts/m51-live-jobs.ts isFilePath/placeholderValues) is never reached.
+2. review-bench.test.ts held-out fixtures: fixture scripts/fixtures/review-holdout/bad/h01-py-shout.json proposes new_step 'context.result = shout(context.words)'. Since 3bfc5e8 checkProposal refuses it for '(' before any scenario review, so scenario_reviews is empty (0, expected >= 1).
+
+== WHY NOT FIXED (BLOCKED) ==
+AC62 (requirements.md ~1195): 'checkProposal refuses a proposal whose step marked new contains any of ( ) { } / \ ... Double-quoted values stay allowed.' ... 'This is the one allowed edit to an existing test.'
+- Case 2 is exactly the AC62 behaviour (brackets outside quotes). The only fix is changing the test fixture, but the packet allows test changes only for FR67/FR68 changes, and AC62 names a single allowed existing-test edit (jobsProposalRetryFixes.test.ts).
+- Case 1 hinges on 'Double-quoted values stay allowed': if that means special characters INSIDE double quotes are allowed, the code is wrong (it scans the whole step) and fixing scenarios.ts would make test 1 pass; if it means only that the quote character itself is allowed, the code is right and test 1 needs a test edit (e.g. pass src/greet.ts via a library step arg, which AC62 leaves alone). The packet says stop when the right answer is unclear.
