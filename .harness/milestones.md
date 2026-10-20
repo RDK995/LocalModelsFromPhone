@@ -1571,7 +1571,7 @@ C1
 
 ## M51zw — A proposed new step with brackets, braces or slashes is sent back asking for plain words, in both kits
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1585,13 +1585,15 @@ C16 (jobs and projects, D-M36-1)
 
 ### As-Built
 
+.harness/as-built/M51zw.md - RECORDED: 5 of 5 files attributed, components C16, 1 edge, 1 claim mismatch (C16 defined in D-M36-1, not in architecture.md Components C1-C15)
+
 ### Acceptance Criteria
 
-- [ ] **M51zw-AC1**: checkProposal unit tests show a proposal is refused when a step marked new contains any one of `(` `)` `{` `}` `/` `\` (each character tested); the reason names the scenario, the step and the character, asks for plain words, and gives a worked example such as `I say farewell to "Ken"`. A new step with double-quoted values and no such character (e.g. `I say farewell to "Ken"`) passes, and library steps (`phrase` + `args`) are not affected by the rule. The refusal tests fail on the code at 83c6464.
-- [ ] **M51zw-AC2**: Through the server API with a scripted fake Ollama, for a TypeScript-kit project and a Python-kit project alike: the first proposal request recorded in the job's model calls states the rule up front (no ( ) { } / \ in a new step; plain words; double-quoted values allowed), and a proposal with such a character in a new step is refused with checkProposal's reason, which the next proposal request carries. Tests fail on the code at 83c6464.
-- [ ] **M51zw-AC3**: Through the server API with a scripted fake Ollama, a refusal under the new rule uses one of FR66's proposal attempts: MAX_PROPOSAL_ATTEMPTS stays 3, and a job whose replies keep such a character in a new step ends stuck after 3 attempts with the reason text.
-- [ ] **M51zw-AC4**: A test replays job 01's M51zs model exchange (`.harness/evidence/M51zs/records/01-ts-farewell.json`: the recorded replies served in order by the scripted fake Ollama) through the server API and shows the proposal with `I call farewell("Ken")` refused with the new reason (the scenario, the step and the `(` character named) in the request that follows it.
-- [ ] **M51zw-AC5**: The existing proposal, review and library-match tests (scenarios.test.ts, jobsProposalLibraryMatch.test.ts, jobsProposals.test.ts, jobsProposalRules.test.ts, jobsProposalRetryFixes.test.ts, jobsScenarioLabels.test.ts, jobsScenarioReview.test.ts) pass with none removed or weakened, and `bun run typecheck` exits 0. The full server suite is not run for this milestone (owner instruction 2026-10-18); focused foreground groups only.
+- [x] **M51zw-AC1**: checkProposal unit tests show a proposal is refused when a step marked new contains any one of `(` `)` `{` `}` `/` `\` (each character tested); the reason names the scenario, the step and the character, asks for plain words, and gives a worked example such as `I say farewell to "Ken"`. A new step with double-quoted values and no such character (e.g. `I say farewell to "Ken"`) passes, and library steps (`phrase` + `args`) are not affected by the rule. The refusal tests fail on the code at 83c6464.
+- [x] **M51zw-AC2**: Through the server API with a scripted fake Ollama, for a TypeScript-kit project and a Python-kit project alike: the first proposal request recorded in the job's model calls states the rule up front (no ( ) { } / \ in a new step; plain words; double-quoted values allowed), and a proposal with such a character in a new step is refused with checkProposal's reason, which the next proposal request carries. Tests fail on the code at 83c6464.
+- [x] **M51zw-AC3**: Through the server API with a scripted fake Ollama, a refusal under the new rule uses one of FR66's proposal attempts: MAX_PROPOSAL_ATTEMPTS stays 3, and a job whose replies keep such a character in a new step ends stuck after 3 attempts with the reason text.
+- [x] **M51zw-AC4**: A test replays job 01's M51zs model exchange (`.harness/evidence/M51zs/records/01-ts-farewell.json`: the recorded replies served in order by the scripted fake Ollama) through the server API and shows the proposal with `I call farewell("Ken")` refused with the new reason (the scenario, the step and the `(` character named) in the request that follows it.
+- [x] **M51zw-AC5**: The existing proposal, review and library-match tests (scenarios.test.ts, jobsProposalLibraryMatch.test.ts, jobsProposals.test.ts, jobsProposalRules.test.ts, jobsProposalRetryFixes.test.ts, jobsScenarioLabels.test.ts, jobsScenarioReview.test.ts) pass with none removed or weakened, and `bun run typecheck` exits 0. The full server suite is not run for this milestone (owner instruction 2026-10-18); focused foreground groups only.
 
 ### Baseline
 
@@ -1610,6 +1612,8 @@ ab8e84eb31fe1db1bd3bb76fc45c1a89338b80b4 on m51zw-new-step-plain-words
 - M51zw-AC5 focused groups (from server/, foreground, at 3ba001a + T3; .harness/evidence/M51zw-AC5-focused.log): `bun test src/jobs/scenarios.test.ts src/http/jobsProposalLibraryMatch.test.ts src/http/jobsProposals.test.ts src/http/jobsProposalRules.test.ts` exit 0, 95 pass/0 fail; `bun test src/http/jobsProposalRetryFixes.test.ts src/http/jobsScenarioLabels.test.ts src/http/jobsScenarioReview.test.ts src/http/jobsProposalPlainWords.test.ts` exit 0, 32 pass/0 fail; `bun run typecheck` exit 0. Full server suite not run (owner instruction 2026-10-18).
 
 ### Review
+
+- Cycle 1: PASS - tier Mid, reviewer sonnet (highest routed tier Mid), diff ab8e84e..8050ff7, whole milestone, every criterion graded; per-criterion AC1-AC5 all PASS; findings 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; reviewer re-ran the two focused groups (95/0, 32/0) and typecheck (exit 0), log .harness/evidence/M51zw-review.log. Full suite not run (owner instruction 2026-10-18). No report file (PASS).
 
 ### Review Cycles
 

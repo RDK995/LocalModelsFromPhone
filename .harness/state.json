@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M51zw",
+  "current_milestone": "M51zx",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -31025,41 +31025,54 @@
       "architecture": "C16 (jobs and projects, D-M36-1)",
       "requirements": [],
       "traces": "AC62",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "ab8e84eb31fe1db1bd3bb76fc45c1a89338b80b4 on m51zw-new-step-plain-words",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M51zw.md",
+        "result": "RECORDED: 5 of 5 files attributed, components C16, 1 edge, 1 claim mismatch (C16 defined in D-M36-1, not in architecture.md Components C1-C15)"
+      },
       "criteria": [
         {
           "id": "M51zw-AC1",
           "text": "checkProposal unit tests show a proposal is refused when a step marked new contains any one of `(` `)` `{` `}` `/` `\\` (each character tested); the reason names the scenario, the step and the character, asks for plain words, and gives a worked example such as `I say farewell to \"Ken\"`. A new step with double-quoted values and no such character (e.g. `I say farewell to \"Ken\"`) passes, and library steps (`phrase` + `args`) are not affected by the rule. The refusal tests fail on the code at 83c6464.",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "Reviewer cycle 1 (sonnet) per-criterion PASS; reviewer re-ran focused groups 95/0 and 32/0 and bun run typecheck exit 0 (.harness/evidence/M51zw-review.log)"
+          ]
         },
         {
           "id": "M51zw-AC2",
           "text": "Through the server API with a scripted fake Ollama, for a TypeScript-kit project and a Python-kit project alike: the first proposal request recorded in the job's model calls states the rule up front (no ( ) { } / \\ in a new step; plain words; double-quoted values allowed), and a proposal with such a character in a new step is refused with checkProposal's reason, which the next proposal request carries. Tests fail on the code at 83c6464.",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "Reviewer cycle 1 (sonnet) per-criterion PASS; reviewer re-ran focused groups 95/0 and 32/0 and bun run typecheck exit 0 (.harness/evidence/M51zw-review.log)"
+          ]
         },
         {
           "id": "M51zw-AC3",
           "text": "Through the server API with a scripted fake Ollama, a refusal under the new rule uses one of FR66's proposal attempts: MAX_PROPOSAL_ATTEMPTS stays 3, and a job whose replies keep such a character in a new step ends stuck after 3 attempts with the reason text.",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "Reviewer cycle 1 (sonnet) per-criterion PASS; reviewer re-ran focused groups 95/0 and 32/0 and bun run typecheck exit 0 (.harness/evidence/M51zw-review.log)"
+          ]
         },
         {
           "id": "M51zw-AC4",
           "text": "A test replays job 01's M51zs model exchange (`.harness/evidence/M51zs/records/01-ts-farewell.json`: the recorded replies served in order by the scripted fake Ollama) through the server API and shows the proposal with `I call farewell(\"Ken\")` refused with the new reason (the scenario, the step and the `(` character named) in the request that follows it.",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "Reviewer cycle 1 (sonnet) per-criterion PASS; reviewer re-ran focused groups 95/0 and 32/0 and bun run typecheck exit 0 (.harness/evidence/M51zw-review.log)"
+          ]
         },
         {
           "id": "M51zw-AC5",
           "text": "The existing proposal, review and library-match tests (scenarios.test.ts, jobsProposalLibraryMatch.test.ts, jobsProposals.test.ts, jobsProposalRules.test.ts, jobsProposalRetryFixes.test.ts, jobsScenarioLabels.test.ts, jobsScenarioReview.test.ts) pass with none removed or weakened, and `bun run typecheck` exits 0. The full server suite is not run for this milestone (owner instruction 2026-10-18); focused foreground groups only.",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "Reviewer cycle 1 (sonnet) per-criterion PASS; reviewer re-ran focused groups 95/0 and 32/0 and bun run typecheck exit 0 (.harness/evidence/M51zw-review.log)"
+          ]
         }
       ],
       "validation": [
@@ -31076,7 +31089,34 @@
       "planning_notes": [
         "Planning note: Planned 2026-10-20 (owner decision 2026-10-20 on the M51zs job 01 diagnosis (requirements Decisions, \"After M51zs: job 01's step wording, fix it, job 01 alone, then all six, before M52\"), \"Block it early (Recommended)\", \"Re-run all six first\", full write-up agreed \"Yes, save it (Recommended)\", agreed as AC62-AC64 in requirements commit 83c6464). Size/shape: 5 criteria (run it); shape OK (server API with a scripted fake Ollama, as M51zq). Operational complexity: no signal (one subsystem, ~2 production files, 3-4 worker tasks, no live proof). Part 1 of a three-way plan split on IMPLEMENTATION_PLUS_LIVE_PROOF and MULTIPLE_OUTCOMES."
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "ORDINARY_IMPLEMENTATION",
+          "diff_range": "ab8e84e..8050ff7",
+          "scope": "whole milestone (cycle 1); every criterion graded",
+          "artifact": null,
+          "review_log": [
+            ".harness/evidence/M51zw-review.log"
+          ],
+          "per_criterion": {
+            "M51zw-AC1": "PASS",
+            "M51zw-AC2": "PASS",
+            "M51zw-AC3": "PASS",
+            "M51zw-AC4": "PASS",
+            "M51zw-AC5": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 0
+          },
+          "note": "Highest routed tier Mid (T1, T2, T4 sonnet; T3, T5 haiku) -> reviewer sonnet. Full server suite not run (owner rule 2026-10-18). No report file (PASS). No server restart, no live job."
+        }
+      ],
       "tasks": [
         {
           "id": "M51zw-T1",
@@ -31198,8 +31238,7 @@
           ],
           "status": "ACCEPTED"
         }
-      ],
-      "next_step": "Fresh milestone review of M51zw (diff ab8e84e..HEAD)."
+      ]
     },
     "M51zx": {
       "id": "M51zx",
