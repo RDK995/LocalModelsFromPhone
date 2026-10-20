@@ -1724,6 +1724,9 @@ Tasks:
 
 ### Review
 
+- Cycle 1 (2026-10-20): CHANGES REQUIRED, whole milestone 45832e2..41e1232, every criterion PASS; findings IMPORTANT 1 (F1: a sent-back job keeps its worktree, so cancel() refuses it and reject-to-not_agreed leaks the worktree and ken-code/<id> branch), OPTIONAL 1 (F2: mislabel send-back event kind "sent_back" shared with FR72's owner send-back). Report .harness/reviews/M51zza-cycle1.md; reviewer log .harness/evidence/M51zza-review.log.
+  Pre-correction: 41e1232589add0f262f67719f6be48fea766b976
+
 ### Review Cycles
 
 0

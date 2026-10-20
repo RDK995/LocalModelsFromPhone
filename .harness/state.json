@@ -31733,7 +31733,29 @@
       "planning_notes": [
         "Planning note: Planned 2026-10-20 (owner decision 2026-10-20 after the M51zy diagnosis (requirements Decisions, \"After M51zy: planner gets 3 tries, mislabelled checks go back, then all six once more\"; .harness/evidence/M51zy/diagnosis.md, 4de7403), option \"3\", \"AI redoes, you re-approve (Recommended)\", \"Same problem twice in a row (Recommended)\", \"One go, like before (Recommended)\", full write-up agreed \"Yes, save it (Recommended)\", agreed as FR67 and FR68 amended, AC65 and AC66 in requirements commit c1a14fa). Size/shape: 5 criteria (run it); shape OK (server API with a scripted fake Ollama, replays of recorded jobs). One signal CONCURRENCY_LIFECYCLE, seam-checked (phone note to M51zzb, live run to M51zzc). Part 2 of the four-way plan split."
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "CHANGES REQUIRED",
+          "diff_range": "45832e282888695df72bb9cfcd0b07ddca59b31b..41e1232",
+          "scope": "whole milestone (cycle 1); every criterion graded",
+          "artifact": ".harness/reviews/M51zza-cycle1.md",
+          "review_log": ".harness/evidence/M51zza-review.log",
+          "per_criterion": {
+            "M51zza-AC1": "PASS",
+            "M51zza-AC2": "PASS",
+            "M51zza-AC3": "PASS",
+            "M51zza-AC4": "PASS",
+            "M51zza-AC5": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 1,
+            "OPTIONAL": 1
+          },
+          "pre_correction": "41e1232589add0f262f67719f6be48fea766b976"
+        }
+      ],
       "tasks": [
         {
           "id": "M51zza-T1",
