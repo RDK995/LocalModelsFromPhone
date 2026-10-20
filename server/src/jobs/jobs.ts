@@ -1511,7 +1511,7 @@ export class JobService {
     job.current_task = null;
     job.waiting_for = null;
     job.updated_at = at;
-    job.events.push({ at, kind: "sent_back", detail: `The checks were sent back to be proposed again: ${note.reasons.map((r) => r.reason).join(" ")}` });
+    job.events.push({ at, kind: "checks_sent_back", detail: `The checks were sent back to be proposed again: ${note.reasons.map((r) => r.reason).join(" ")}` });
     this.save(job);
     this.enqueue(job.id, () => this.proposeScenarios(job.id));
   }

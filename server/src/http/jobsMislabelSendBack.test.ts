@@ -130,7 +130,7 @@ describe("M51zza: mislabelled scenarios go back to the proposer", () => {
     // Sent back on the SECOND red-gate run, not after 4 attempts.
     expect(gateEvents(offered).length).toBe(2);
     expect(offered.model_calls.filter((c: any) => c.step === "step_definitions").length).toBe(2);
-    const sentBack = offered.events.filter((e: any) => e.kind === "sent_back");
+    const sentBack = offered.events.filter((e: any) => e.kind === "checks_sent_back");
     expect(sentBack.length).toBe(1);
     expect(sentBack[0].detail).toContain("Shout at Ann");
     expect(sentBack[0].detail).toContain("passed before the work although marked new");
@@ -183,7 +183,7 @@ describe("M51zza: mislabelled scenarios go back to the proposer", () => {
     expect(readFileSync(join(wt, `features/job-${id}.feature`), "utf-8")).toContain("Feature: Greeting final");
     expect(git(wt, "rev-parse", "HEAD~1").trim()).toBe(frozen.worktree.base_commit);
     expect(git(wt, "rev-parse", "HEAD").trim()).toBe(frozen.frozen_checks.commit);
-    expect(frozen.events.filter((e: any) => e.kind === "sent_back").length).toBe(1);
+    expect(frozen.events.filter((e: any) => e.kind === "checks_sent_back").length).toBe(1);
   }, 600000);
 
   it("M51zza-AC4: a third mislabel sign after 2 send-backs makes the job stuck with a reason naming the send-backs", async () => {
@@ -199,7 +199,7 @@ describe("M51zza: mislabelled scenarios go back to the proposer", () => {
     replies.push(keepsFails, keepsFails);
     expect((await post(`/v1/jobs/${id}/approve`)).status).toBe(200);
     const job = await waitForStuck(id);
-    expect(job.events.filter((e: any) => e.kind === "sent_back").length).toBe(2);
+    expect(job.events.filter((e: any) => e.kind === "checks_sent_back").length).toBe(2);
     expect(gateEvents(job).length).toBe(6);
     expect(job.stuck.reason).toContain("sent back 2 times");
     expect(job.stuck.reason).toContain("Greet Ann politely");
@@ -216,7 +216,7 @@ describe("M51zza: mislabelled scenarios go back to the proposer", () => {
     replies.push(newPasses, keepsFails, newPasses, keepsFails);
     expect((await post(`/v1/jobs/${id}/approve`)).status).toBe(200);
     const job = await waitForStuck(id);
-    expect(job.events.filter((e: any) => e.kind === "sent_back").length).toBe(0);
+    expect(job.events.filter((e: any) => e.kind === "checks_sent_back").length).toBe(0);
     expect(gateEvents(job).length).toBe(4);
     expect(job.proposals.length).toBe(1);
     expect(job.stuck.reason).toBe("The step definitions failed their checks 4 times; the last failure was the red gate.");
@@ -229,7 +229,7 @@ describe("M51zza: mislabelled scenarios go back to the proposer", () => {
     const offered = await waitForApproval(id, 2);
     expect(gateEvents(offered).length).toBe(2);
     expect(offered.model_calls.filter((c: any) => c.step === "step_definitions").length).toBe(3);
-    expect(offered.events.filter((e: any) => e.kind === "sent_back").length).toBe(1);
+    expect(offered.events.filter((e: any) => e.kind === "checks_sent_back").length).toBe(1);
     expect(offered.proposals[1].sent_back.reasons[0].scenario).toBe("Shout at Ann");
   }, 600000);
 

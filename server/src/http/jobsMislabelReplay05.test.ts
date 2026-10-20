@@ -83,7 +83,7 @@ describe("M51zza-AC2: job 05's M51zy model exchange replayed through the server"
     expect(gateEvents.length).toBe(2);
     for (const g of gateEvents) expect(g).toContain('Scenario "keeps_working_without_loud" is labelled keeps_working, so it must pass now');
     expect(offered.model_calls.filter((c: any) => c.step === "step_definitions").length).toBe(2);
-    const sentBack = offered.events.filter((e: any) => e.kind === "sent_back");
+    const sentBack = offered.events.filter((e: any) => e.kind === "checks_sent_back");
     expect(sentBack.length).toBe(1);
     expect(sentBack[0].detail).toContain("keeps_working_without_loud");
     expect(sentBack[0].detail).toContain("failed although marked keeps working");
