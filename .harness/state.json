@@ -31025,10 +31025,10 @@
       "architecture": "C16 (jobs and projects, D-M36-1)",
       "requirements": [],
       "traces": "AC62",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "ab8e84eb31fe1db1bd3bb76fc45c1a89338b80b4 on m51zw-new-step-plain-words",
       "as_built": null,
       "criteria": [
         {

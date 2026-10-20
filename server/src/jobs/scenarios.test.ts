@@ -14,6 +14,8 @@ import {
   checkProposal,
   NO_NEW_SCENARIO_REASON,
   NEW_STEP_BRACE_REASON,
+  NEW_STEP_SPECIAL_CHARACTERS,
+  NEW_STEP_PLAIN_WORDS_EXAMPLE,
   NEW_STEP_MATCHES_LIBRARY,
   renderFeature,
   renderPlainText,
@@ -226,6 +228,59 @@ describe("validateProposal", () => {
     if (r.ok) throw new Error("expected the stored proposal to be rejected");
     expect(r.reason).toContain(NEW_STEP_BRACE_REASON);
     expect(r.reason).toContain('When step "I call farewell with {string}"');
+  });
+});
+
+describe("M51zw: a new step is plain words", () => {
+  const keyed = PY_LIBRARY.map((pattern, i) => ({ keyword: (["given", "when", "then"] as const)[i], pattern }));
+
+  const pyRaw = (): any => ({
+    feature: "Greeting",
+    scenarios: [
+      {
+        name: "Greet Ann",
+        given: [{ phrase: PY_LIBRARY[0], args: ["Ann"] }],
+        when: [{ phrase: "I greet them", args: [] }],
+        then: [{ phrase: PY_LIBRARY[2], args: ["Hello, Ann!"] }],
+      },
+    ],
+  });
+
+  it("M51zw-AC1: the refused characters are exactly ( ) { } / \\", () => {
+    expect([...NEW_STEP_SPECIAL_CHARACTERS]).toEqual(["(", ")", "{", "}", "/", "\\"]);
+    expect(NEW_STEP_PLAIN_WORDS_EXAMPLE).toBe('I say farewell to "Ken"');
+  });
+
+  for (const ch of ["(", ")", "{", "}", "/", "\\"]) {
+    it(`M51zw-AC1: a new_step containing ${ch} is refused with a plain-words reason naming scenario, step and character`, () => {
+      const text = `I call farewell ${ch} Ken`;
+      for (const kl of [undefined, keyed] as const) {
+        const p = kl ? pyRaw() : raw();
+        p.scenarios[0].when = [{ new_step: text }];
+        const r = kl ? checkProposal(p, PY_LIBRARY, kl) : checkProposal(p, lib);
+        if (r.ok) throw new Error(`expected "${text}" to be rejected`);
+        expect(r.reason).toContain('Scenario "Greet Ann", When step "' + text + '"');
+        expect(r.reason).toContain(`the character "${ch}"`);
+        expect(r.reason).toContain("plain words");
+        expect(r.reason).toContain('I say farewell to "Ken"');
+      }
+    });
+  }
+
+  it("M51zw-AC2: a new_step with a double-quoted value and no special character is accepted, with and without a keyed library", () => {
+    const p = raw();
+    p.scenarios[0].when = [{ new_step: 'I say farewell to "Ken"' }];
+    expect(checkProposal(p, lib).ok).toBe(true);
+    const q = pyRaw();
+    q.scenarios[0].when = [{ new_step: 'I say farewell to "Ken"' }];
+    expect(checkProposal(q, PY_LIBRARY, keyed).ok).toBe(true);
+  });
+
+  it("M51zw-AC2: library steps with {placeholders} are not affected, with and without a keyed library", () => {
+    const p = raw();
+    p.scenarios[0].given = [{ phrase: "the name {string}", args: ["Ann"] }];
+    expect(checkProposal(p, lib).ok).toBe(true);
+    expect(checkProposal(pyRaw(), PY_LIBRARY, keyed).ok).toBe(true);
   });
 });
 

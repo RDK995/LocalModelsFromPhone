@@ -1571,7 +1571,7 @@ C1
 
 ## M51zw — A proposed new step with brackets, braces or slashes is sent back asking for plain words, in both kits
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1594,6 +1594,8 @@ C16 (jobs and projects, D-M36-1)
 - [ ] **M51zw-AC5**: The existing proposal, review and library-match tests (scenarios.test.ts, jobsProposalLibraryMatch.test.ts, jobsProposals.test.ts, jobsProposalRules.test.ts, jobsProposalRetryFixes.test.ts, jobsScenarioLabels.test.ts, jobsScenarioReview.test.ts) pass with none removed or weakened, and `bun run typecheck` exits 0. The full server suite is not run for this milestone (owner instruction 2026-10-18); focused foreground groups only.
 
 ### Baseline
+
+ab8e84eb31fe1db1bd3bb76fc45c1a89338b80b4 on m51zw-new-step-plain-words
 
 ### Evidence
 

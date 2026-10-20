@@ -213,7 +213,11 @@ function validateStep(v: unknown, library: Set<string>, where: string): Checked<
     return { ok: true, value: { phrase: v.phrase, args: [...v.args] } };
   }
   if (nonEmpty(v.new_step)) {
-    if (/[{}]/.test(v.new_step)) return fail(`${where} "${v.new_step}": ${NEW_STEP_BRACE_REASON}`);
+    const special = [...v.new_step].find((c) => (NEW_STEP_SPECIAL_CHARACTERS as readonly string[]).includes(c));
+    if (special !== undefined) {
+      const braces = special === "{" || special === "}";
+      return fail(newStepPlainWordsReason(where, v.new_step, special) + (braces ? ` ${NEW_STEP_BRACE_REASON}` : ""));
+    }
     return { ok: true, value: { new_step: v.new_step } };
   }
   return fail(`${where}: a step needs either a "phrase" (a library phrase) or a non-empty "new_step".`);
@@ -248,6 +252,20 @@ function validateExamples(v: unknown, scenario: string): Checked<Examples> {
 /** M51za: a new step is plain text, so braces in it are refused; the value goes in quotes instead of a {placeholder}. */
 export const NEW_STEP_BRACE_REASON =
   'A new step is plain text with no placeholders, so it must not contain { or }. Write the actual value in quotes instead, for example I call farewell with "Ken" instead of I call farewell with {string}.';
+
+/** M51zw: the characters a new step must not contain; the step-definition tools read them as special. */
+export const NEW_STEP_SPECIAL_CHARACTERS: readonly string[] = ["(", ")", "{", "}", "/", "\\"];
+
+/** M51zw: the worked example of a plain-words new step. */
+export const NEW_STEP_PLAIN_WORDS_EXAMPLE = 'I say farewell to "Ken"';
+
+/** M51zw: the plain-words rule, stated up front in the proposal request and reused in the refusal reason. */
+export const NEW_STEP_PLAIN_WORDS_RULE =
+  `A new step must be plain words: it must not contain any of ( ) { } / \\ because the step-definition tools read them as special characters. Double-quoted values are allowed; for example write ${NEW_STEP_PLAIN_WORDS_EXAMPLE}, not I call farewell("Ken").`;
+
+/** M51zw: why a new step is refused: names the scenario, the step and the character, then states the rule. */
+export const newStepPlainWordsReason = (where: string, step: string, ch: string): string =>
+  `${where} "${step}": this new step contains the character "${ch}". ${NEW_STEP_PLAIN_WORDS_RULE}`;
 
 /** M51zb: a literal new step as it sits in a scenario's steps list: concrete, quoted, no { or } in the step text. */
 export const NEW_STEP_EXAMPLE = '{"new_step": "farewell returns \\"Goodbye, Ken!\\""}';
