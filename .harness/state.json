@@ -31247,17 +31247,19 @@
       "architecture": "C4, C5, C7, C9, C11, C16",
       "requirements": [],
       "traces": "AC63, AC60",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "801fd1a on m51zx-job01-alone",
       "as_built": null,
       "criteria": [
         {
           "id": "M51zx-AC1",
           "text": "Before any restart the owner is asked in plain words and agrees to up to 3 tries, each one com.harness.server restart onto the current code plus one run of job 01 (answer recorded verbatim; earlier agreements, including M51zr's and M51zs's, do not carry over); a read-only readiness check then shows the server running that code with the FR81 job model, the FR82 review model and the pinned Ollama version.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "Owner agreement 2026-10-20 (fresh, asked in plain words by the implement session just before any restart; earlier agreements, including M51zr's and M51zs's, not relied on). Question asked (verbatim): \"Last time, test job 01 (the small \"farewell\" coding job) got stuck because the AI wrote one of its steps with brackets in it, and the checker couldn't handle that. That's now fixed: a step written with brackets gets sent back with a request to use plain words. Next we prove the fix on the real Mac. That means restarting the Mac's job server onto the new code and running job 01 by itself, with me watching and keeping a log. I'll stop it early if it gets stuck or goes 15 minutes with nothing happening. If a try fails, I fix what broke (staying within what we've already agreed) and try again, up to 3 tries total. If all 3 fail, I come back to you. Each try takes around 30–60 minutes, and while it runs the Mac's server isn't free for anything else. OK to go ahead?\" Options offered: \"Yes, up to 3 tries (Recommended)\" / \"Just 1 try for now\" / \"Not now\". Owner's answer (verbatim): \"Yes, up to 3 tries (Recommended)\". Covers up to 3 tries, each one com.harness.server restart onto the current code plus one run of job 01 (01-ts-farewell), for M51zx only; does not carry over to M51zy. Tries used so far: 0 of 3."
+          ]
         },
         {
           "id": "M51zx-AC2",
@@ -31279,13 +31281,16 @@
         }
       ],
       "validation": [],
-      "follow_ups": [],
+      "follow_ups": [
+        "Archiving: milestones.md was 1781 lines at phase open; archived M51zv to .harness/archive/M51zv.md (1781 -> 1735 lines; 58-line section -> 12-line stub, archive file 57 lines, trailing blank dropped). Still above 400: M51zw (most recently settled), M51zx/M51zy (open) and M52 (BLOCKED) are protected; the rest are already stubs."
+      ],
       "complexity_signals": [],
       "ordering_decision": "Ordering: inserted after M51zv and before M52 by the owner decision 2026-10-20 on the M51zs job 01 diagnosis (requirements Decisions, \"After M51zs: job 01's step wording, fix it, job 01 alone, then all six, before M52\"), \"Block it early (Recommended)\", \"Re-run all six first\", full write-up agreed \"Yes, save it (Recommended)\", agreed as AC62-AC64 in requirements commit 83c6464: M51zw (AC62: new steps may not contain ( ) { } / \\, automated with a scripted fake Ollama and a replay of M51zs job 01) -> M51zx (AC63: job 01 alone on the live Mac, watched, up to 3 tries under one owner OK) -> M51zy (AC64: six-job re-run once, with a fresh owner OK, AC52's bar unchanged, job 01 recorded not required) -> M52, which starts only after M51zy passes or the owner decides otherwise (AC64). Split on IMPLEMENTATION_PLUS_LIVE_PROOF (offline code kept apart from the live proofs) and MULTIPLE_OUTCOMES (three independently demonstrable outcomes: the fix in tests, the single-job live pass, the six-job run). AC62-AC64 amend no FR (fix within FR66), so no FR is owned; each milestone traces to its AC. Same shape as M51zq -> M51zr -> M51zs.",
       "planning_notes": [
         "Planning note: Planned 2026-10-20 (owner decision 2026-10-20 on the M51zs job 01 diagnosis (requirements Decisions, \"After M51zs: job 01's step wording, fix it, job 01 alone, then all six, before M52\"), \"Block it early (Recommended)\", \"Re-run all six first\", full write-up agreed \"Yes, save it (Recommended)\", agreed as AC62-AC64 in requirements commit 83c6464). Size/shape: 4 criteria (run it); shape OK (server API on the live Mac). The live tries need a fresh owner OK first (AC1), as M51zn and M51zr did; part 2 of a three-way plan split on IMPLEMENTATION_PLUS_LIVE_PROOF and MULTIPLE_OUTCOMES."
       ],
-      "reviews": []
+      "reviews": [],
+      "tasks": []
     },
     "M51zy": {
       "id": "M51zy",

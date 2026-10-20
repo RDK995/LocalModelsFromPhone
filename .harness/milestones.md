@@ -1521,53 +1521,7 @@ FR86 (owner decision 2026-10-19 during M52's phone session (requirements Decisio
 
 Owns: FR86. Traces to: FR86, AC61, AC50.
 
-### Architecture
-
-C1
-
-### As-Built
-
-.harness/as-built/M51zv.md - RECORDED: 3 of 3 files attributed, components C1, 2 edges, no claim mismatches
-
-### Acceptance Criteria
-
-- [x] **M51zv-AC1**: Mobile tests show the Projects create-project form and the Jobs new-job form are each wrapped in a keyboard-avoiding container (`KeyboardAvoidingView`, following the Settings/Setup pattern).
-- [x] **M51zv-AC2**: Mobile tests show the scroll/list containers on both screens use `keyboardShouldPersistTaps="handled"` and the existing lists on both screens are still scrollable.
-- [x] **M51zv-AC3**: Mobile tests show Create still submits on both screens (the existing project-create and job-create tests still pass unchanged in meaning).
-- [x] **M51zv-AC4**: The existing mobile tests still pass (`cd mobile && bun test`, exit 0, with the mobile type-check if the project has one), including M51zu's menu tests, so every part of AC61 is green in one run; the diff from Baseline changes no other screen and no server file.
-
-### Baseline
-
-3ff56a3 on m51zv-forms-above-keyboard
-
-### Evidence
-
-- T1 (Projects and Jobs forms inside KeyboardAvoidingView; FlatList keyboardShouldPersistTaps=handled; static tests) - routed Mid (ORDINARY_IMPLEMENTATION: layout change to two React Native screens, static checks do not settle on-device layout), attempt 3, PASS, verifier-confirmed (.harness/evidence/M51zv-T1-verifier.log); packet .harness/tasks/M51zv-T1.md; commit 76e20b8.
-- M51zv-AC1: keyboardHandling.test.ts M51zv-AC1 tests (projects.tsx, jobs.tsx): exactly one <KeyboardAvoidingView>...</KeyboardAvoidingView>, useHeaderHeight + keyboardVerticalOffset={headerHeight}, behavior={Platform.OS === "ios" ? "padding" : undefined}; opens before <FlatList and styles.form, closes after the Create testID - verifier .harness/evidence/M51zv-T1-verifier.log; commit 76e20b8
-- M51zv-AC2: keyboardHandling.test.ts M51zv-AC2 tests: FlatList opening tag carries keyboardShouldPersistTaps="handled", keyboardDismissMode="on-drag", style={styles.flex} (flex: { flex: 1 }), no scrollEnabled={false}; hasDismissMechanism true - verifier .harness/evidence/M51zv-T1-verifier.log; on-device scrolling is live proof in M52/AC50
-- M51zv-AC3: keyboardHandling.test.ts M51zv-AC3 tests (onPress={handleCreate} once, project-create/job-create testID once, submitNewProject(/submitNewJob( called); existing projectsScreen.test.ts and jobsScreens.structure.test.ts unmodified and passing - verifier .harness/evidence/M51zv-T1-verifier.log
-- M51zv-AC4: cd mobile && bun test exit 0, 1023 pass / 0 fail across 65 files (baseline 1017/0; includes M51zu headerMenu.test.ts and headerMenuWiring.test.ts); bun run typecheck exit 0; git diff 3ff56a3..76e20b8 outside .harness touches only mobile/src/app/projects.tsx, mobile/src/app/jobs.tsx, mobile/src/app-routing/keyboardHandling.test.ts - .harness/evidence/M51zv-T1-verifier.log
-
-### Validation
-
-- `cd mobile && bun test` - exit 0, 1023 pass / 0 fail across 65 files (.harness/evidence/M51zv-T1-verifier.log)
-- `cd mobile && bun run typecheck` - exit 0
-- `cd mobile && bunx eslint src/app/projects.tsx src/app/jobs.tsx src/app-routing/keyboardHandling.test.ts --max-warnings 0` - exit 0
-- full server bun test - NOT RUN (owner rule 2026-10-18; no server file changed)
-- Milestone validation for the reviewer: `cd mobile && bun test && bun run typecheck`
-
-### Review
-
-- Cycle 1: PASS - reviewer tier Mid (sonnet), reason ORDINARY_IMPLEMENTATION (highest routed task T1 sonnet); diff 3ff56a3..d462e69, whole milestone; per-criterion AC1-AC4 PASS; findings 0 BLOCKER / 0 IMPORTANT / 0 OPTIONAL; reviewer re-ran cd mobile && bun test (1023/0) and bun run typecheck (exit 0); no report file.
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Planning note: Planned 2026-10-19 (owner decision 2026-10-19 during M52's phone session (requirements Decisions, "Fix the keyboard and the top menu before the phone test"), "Fix first, then test", "Both screens (Recommended)", "Fix both (Recommended)", "Inside the phone test (Recommended)", agreed as FR85, FR86, AC61 with AC50 amended in requirements commit 36deed2). Size/shape: 4 criteria (run it); shape OK (the mobile app's own test suite over its screens, as earlier phone milestones; live proof on the iPhone in M52). Operational complexity: no signal for this part. Part 2 of a two-way plan split on MULTIPLE_OUTCOMES (8 criteria combined).
-- Ordering: inserted after M51zs and before M52 by the owner decision 2026-10-19 during M52's phone session (requirements Decisions, "Fix the keyboard and the top menu before the phone test"), "Fix first, then test", "Both screens (Recommended)", "Fix both (Recommended)", "Inside the phone test (Recommended)", agreed as FR85, FR86, AC61 with AC50 amended in requirements commit 36deed2: M51zu (FR85: the ☰ menu on the conversations list and in chat, AC61 menu half) -> M51zv (FR86: Projects and Jobs forms above the keyboard, AC61 keyboard half and the whole-suite check) -> M52, whose phone session starts only after AC61 passes (amended AC50). Split on MULTIPLE_OUTCOMES (the menu and the keyboard fix are independently demonstrable and reviewable) with 8 criteria combined (8+ splits); no other signal. Each milestone owns its FR and traces AC61 and AC50; live proof on the phone stays with M52 (AC61: "Live proof on the phone is part of AC50, not a separate session").
+Detail: `.harness/archive/M51zv.md`
 
 ## M51zw — A proposed new step with brackets, braces or slashes is sent back asking for plain words, in both kits
 
@@ -1635,7 +1589,7 @@ ab8e84eb31fe1db1bd3bb76fc45c1a89338b80b4 on m51zw-new-step-plain-words
 
 ## M51zx — Job 01 alone runs end to end on the Mac, watched live, and reaches ready for sign-off within three tries
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1658,7 +1612,11 @@ C4, C5, C7, C9, C11, C16
 
 ### Baseline
 
+801fd1a on m51zx-job01-alone
+
 ### Evidence
+
+- M51zx-AC1 owner agreement 2026-10-20 (fresh, asked in plain words by the implement session just before any restart; earlier agreements, including M51zr's and M51zs's, not relied on). Question asked (verbatim): "Last time, test job 01 (the small "farewell" coding job) got stuck because the AI wrote one of its steps with brackets in it, and the checker couldn't handle that. That's now fixed: a step written with brackets gets sent back with a request to use plain words. Next we prove the fix on the real Mac. That means restarting the Mac's job server onto the new code and running job 01 by itself, with me watching and keeping a log. I'll stop it early if it gets stuck or goes 15 minutes with nothing happening. If a try fails, I fix what broke (staying within what we've already agreed) and try again, up to 3 tries total. If all 3 fail, I come back to you. Each try takes around 30–60 minutes, and while it runs the Mac's server isn't free for anything else. OK to go ahead?" Options offered: "Yes, up to 3 tries (Recommended)" / "Just 1 try for now" / "Not now". Owner's answer (verbatim): "Yes, up to 3 tries (Recommended)". Covers up to 3 tries, each one com.harness.server restart onto the current code plus one run of job 01 (01-ts-farewell), for M51zx only; does not carry over to M51zy. Tries used so far: 0 of 3.
 
 ### Validation
 
@@ -1669,6 +1627,8 @@ C4, C5, C7, C9, C11, C16
 0
 
 ### Follow-ups
+
+- Archiving: milestones.md was 1781 lines at phase open; archived M51zv to .harness/archive/M51zv.md (1781 -> 1735 lines; 58-line section -> 12-line stub, archive file 57 lines, trailing blank dropped). Still above 400: M51zw (most recently settled), M51zx/M51zy (open) and M52 (BLOCKED) are protected; the rest are already stubs.
 
 - Planning note: Planned 2026-10-20 (owner decision 2026-10-20 on the M51zs job 01 diagnosis (requirements Decisions, "After M51zs: job 01's step wording, fix it, job 01 alone, then all six, before M52"), "Block it early (Recommended)", "Re-run all six first", full write-up agreed "Yes, save it (Recommended)", agreed as AC62-AC64 in requirements commit 83c6464). Size/shape: 4 criteria (run it); shape OK (server API on the live Mac). The live tries need a fresh owner OK first (AC1), as M51zn and M51zr did; part 2 of a three-way plan split on IMPLEMENTATION_PLUS_LIVE_PROOF and MULTIPLE_OUTCOMES.
 - Ordering: inserted after M51zv and before M52 by the owner decision 2026-10-20 on the M51zs job 01 diagnosis (requirements Decisions, "After M51zs: job 01's step wording, fix it, job 01 alone, then all six, before M52"), "Block it early (Recommended)", "Re-run all six first", full write-up agreed "Yes, save it (Recommended)", agreed as AC62-AC64 in requirements commit 83c6464: M51zw (AC62: new steps may not contain ( ) { } / \, automated with a scripted fake Ollama and a replay of M51zs job 01) -> M51zx (AC63: job 01 alone on the live Mac, watched, up to 3 tries under one owner OK) -> M51zy (AC64: six-job re-run once, with a fresh owner OK, AC52's bar unchanged, job 01 recorded not required) -> M52, which starts only after M51zy passes or the owner decides otherwise (AC64). Split on IMPLEMENTATION_PLUS_LIVE_PROOF (offline code kept apart from the live proofs) and MULTIPLE_OUTCOMES (three independently demonstrable outcomes: the fix in tests, the single-job live pass, the six-job run). AC62-AC64 amend no FR (fix within FR66), so no FR is owned; each milestone traces to its AC. Same shape as M51zq -> M51zr -> M51zs.
