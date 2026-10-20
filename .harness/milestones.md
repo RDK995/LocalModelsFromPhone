@@ -1650,7 +1650,7 @@ No artifact - NOTHING TO RECORD: 0 of 0 files attributed (all 25 changed files u
 
 ## M51zy — The six prepared jobs run once more on the Mac and meet run 9's bar, after job 01's fix
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1673,7 +1673,11 @@ C4, C5, C7, C9, C11, C16
 
 ### Baseline
 
+795252d on m51zy-six-job-rerun
+
 ### Evidence
+
+- M51zy-AC1 Owner agreement 2026-10-20 (fresh, asked in plain words by the implement session after M51zx DONE 795252d, before any restart; M51zx's and every earlier agreement not relied on). Question asked (verbatim): "Test job 01 (the small "farewell" job) now passes on its own on the Mac — the brackets fix worked first time. The last check before the iPhone test is to run all six practice jobs together once more, the same way as yesterday's run. This makes sure the fix didn't break any of the others. To do that I restart the Mac's job server onto the new code and run all six jobs once. Last time this took about 45 minutes, and the server can't do anything else while it runs. There is only one go: no retries. To pass, at least 3 of the 5 jobs that can be finished need to finish properly. The one job that's impossible on purpose needs to end up stuck. Job 01 passing is a bonus, not a requirement. If it falls short, I come back to you. OK to go ahead?" Options offered: "Yes, run all six (Recommended)" / "Not now". Owner's answer (verbatim): "Yes, run all six (Recommended)". Covers exactly one com.harness.server restart onto the current code plus one run of the six prepared jobs, for M51zy only; no retry.
 
 ### Validation
 
