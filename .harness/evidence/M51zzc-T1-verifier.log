@@ -1,0 +1,51 @@
+=== verifier run 2026-10-20T21:29:21Z
+commit: 56780ea5e463569a3460e8f4bd99ea732be7dcb0 time 2026-10-20T22:27:34+01:00
+--- Tests command (exact):
+bash -c 'cd /Users/ryankenny/Projects/CodingHarnessv2/.harness/evidence/M51zzc && test "$(cat readiness.exit)" = 0 && ! grep -q "^FAIL" readiness.log && test -s restart.log && grep "asked for" live-run.log && pgrep -fl m51-live-jobs'
+2026-10-20T21:28:08.895Z 01-ts-farewell: job 28cc86f5-9fc1-48a9-95d0-0e78a1e3de8c asked for
+12094 bash -c PHONE_MODELS_TOKEN_FILE=$HOME/.phone-models/token bun run scripts/m51-live-jobs.ts --jobs-dir ../.harness/evidence/M51/jobs --out-dir ../.harness/evidence/M51zzc > ../.harness/evidence/M51zzc/live-run.log 2>&1; echo $? > ../.harness/evidence/M51zzc/live-run.exit
+12097 bun run scripts/m51-live-jobs.ts --jobs-dir ../.harness/evidence/M51/jobs --out-dir ../.harness/evidence/M51zzc
+12320 /bin/zsh -c source /Users/ryankenny/.claude/shell-snapshots/snapshot-zsh-1792183691156-9l28a3.sh 2>/dev/null || true && setopt NO_EXTENDED_GLOB NO_BARE_GLOB_QUAL 2>/dev/null || true && { \builtin unalias -- 'unsetenv'; \builtin unset -f -- 'unsetenv'; } >/dev/null 2>&1 || true && eval 'cd /Users/ryankenny/Projects/CodingHarnessv2/.harness/evidence/M51zzc; python3 -c "import os,time,sys
+p='"'"'live-run.exit'"'"'
+for _ in range(53):
+    if os.path.exists(p) and open(p).read().strip(): print('"'"'EXIT'"'"',open(p).read().strip()); sys.exit(0)
+    time.sleep(10)
+print('"'"'STILL RUNNING'"'"')"; echo "$(date -u +%FT%TZ) | $(pgrep -fl m51-live-jobs | tr '"'"'\n'"'"' '"'"';'"'"' | cut -c1-80) | $(tail -3 live-run.log | tr '"'"'\n'"'"' '"'"'|'"'"')" >> wait.log; tail -1 wait.log' < /dev/null && pwd -P >| /tmp/claude-720a-cwd
+exit status: 0
+--- status porcelain:
+?? .harness/evidence/M51zzc-T1-verifier.log
+?? .harness/evidence/M51zzc/
+--- tracked diff vs HEAD:
+(end)
+--- pid 11977 start:
+11977 Tue 20 Oct 22:27:58 2026     /opt/homebrew/bin/bun src/index.ts
+--- launchctl:
+	runs = 12
+	pid = 11977
+--- ollama:
+ollama version is 0.32.14
+qwen3-coder-next:latest                     ca06e9e4087c    51 GB    12 days ago     
+qwen3.8:27b                                 22130167c4c2    17 GB    6 weeks ago     
+--- api/ps:
+{"models":[{"name":"qwen3.8:27b","model":"qwen3.8:27b","size":18251209767,"digest":"22130167c4c20e20c7b71454612966ca8e8171e9b3cc8ab6ce8aa6cbfec79643","details":{"parent_model":"","format":"gguf","family":"qwen35","families":["qwen35"],"parameter_size":"27.3B","quantization_level":"Q4_K_M"},"expires_at":"2319-01-30T21:16:38.312254807Z","size_vram":18251209767,"context_length":32768}]}
+--- GET /v1/jobs (counts + first job):
+count 76 {'clarifying': 1, 'ready_for_sign_off': 15, 'stuck': 56, 'thrown_away': 4}
+first 28cc86f5-9fc1-48a9-95d0-0e78a1e3de8c clarifying None events 4
+--- GET /v1/jobs/28cc86f5-...:
+state clarifying waiting_for None events 4 last proposal_rejected 2026-10-20T21:28:26.923Z
+--- live-run.log:
+2026-10-20T21:28:08.889Z project m51-ts already present
+2026-10-20T21:28:08.895Z 01-ts-farewell: job 28cc86f5-9fc1-48a9-95d0-0e78a1e3de8c asked for
+2026-10-20T21:28:08.895Z 01-ts-farewell: clarifying/-/-/task -
+2026-10-20T21:28:18.928Z 01-ts-farewell: waiting_for_you/answers/-/task -
+2026-10-20T21:28:18.944Z 01-ts-farewell: answered 1 question(s)
+2026-10-20T21:28:20.946Z 01-ts-farewell: clarifying/-/-/task -
+--- driver processes:
+12094 bash -c PHONE_MODELS_TOKEN_FILE=$HOME/.phone-models/token bun run scripts/m51-live-jobs.ts --jobs-dir ../.harness/evidence/M51/jobs --out-dir ../.harness/evidence/M51zzc > ../.harness/evidence/M51zzc/live-run.log 2>&1; echo $? > ../.harness/evidence/M51zzc/live-run.exit
+12097 bun run scripts/m51-live-jobs.ts --jobs-dir ../.harness/evidence/M51/jobs --out-dir ../.harness/evidence/M51zzc
+12320 /bin/zsh -c source /Users/ryankenny/.claude/shell-snapshots/snapshot-zsh-1792183691156-9l28a3.sh 2>/dev/null || true && setopt NO_EXTENDED_GLOB NO_BARE_GLOB_QUAL 2>/dev/null || true && { \builtin unalias -- 'unsetenv'; \builtin unset -f -- 'unsetenv'; } >/dev/null 2>&1 || true && eval 'cd /Users/ryankenny/Projects/CodingHarnessv2/.harness/evidence/M51zzc; python3 -c "import os,time,sys
+p='"'"'live-run.exit'"'"'
+for _ in range(53):
+    if os.path.exists(p) and open(p).read().strip(): print('"'"'EXIT'"'"',open(p).read().strip()); sys.exit(0)
+    time.sleep(10)
+print('"'"'STILL RUNNING'"'"')"; echo "$(date -u +%FT%TZ) | $(pgrep -fl m51-live-jobs | tr '"'"'\n'"'"' '"'"';'"'"' | cut -c1-80) | $(tail -3 live-run.log | tr '"'"'\n'"'"' '"'"'|'"'"')" >> wait.log; tail -1 wait.log' < /dev/null && pwd -P >| /tmp/claude-720a-cwd

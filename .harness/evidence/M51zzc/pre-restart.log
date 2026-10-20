@@ -1,0 +1,18 @@
+2026-10-20T21:27:53Z git status --porcelain:
+?? .harness/evidence/M51zzc/
+2026-10-20T21:27:53Z HEAD 56780ea5e463569a3460e8f4bd99ea732be7dcb0 commit time 2026-10-20T22:27:34+01:00
+2026-10-20T21:27:53Z pgrep m51-live-jobs: []
+ls: .harness/evidence/M51zzc/live-run.log: No such file or directory
+2026-10-20T21:27:53Z server pid 83219 start: Tue 20 Oct 13:30:46 2026    
+	runs = 11
+2026-10-20T21:27:53Z holdsQueue (server/src/jobs/jobQueue.ts:24-28):
+const holdsQueue = (j: Job): boolean =>
+  j.state === "running" ||
+  j.state === "interrupted" ||
+  j.state === "stopped" ||
+  (j.state === "waiting_for_you" && (j.waiting_for === "package" || j.waiting_for === "library_step" || j.waiting_for === "task_question"));
+server/src/jobs/jobs.ts:226:    readonly code: "wrong_state" | "invalid_answers" | "invalid_note" | "confirmation_required" | "invalid_request" | "send_back_limit",
+server/src/jobs/jobs.ts:575:   * @throws {JobError} wrong_state (409), invalid_request (400) or send_back_limit (409); null when there is no such job
+counts {'ready_for_sign_off': 15, 'stuck': 56, 'thrown_away': 4}
+2026-10-20T21:27:54Z ollama ps:
+{"models":[{"name":"qwen3-coder-next:latest","model":"qwen3-coder-next:latest","size":52193153513,"digest":"ca06e9e4087c714d44355bf954099187890e63084b4a632b8e9956c4b9492074","details":{"parent_model":"","format":"gguf","family":"qwen3next","families":["qwen3next"],"parameter_size":"79.7B","quantization_level":"Q4_K_M"},"expires_at":"2319-01-30T13:07:51.393744807Z","size_vram":52193153513,"context_length":32768}]}
