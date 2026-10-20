@@ -91,6 +91,23 @@ export interface JobProposal {
   decision: { kind: "approved" | "rejected"; at: string; note?: string } | null;
   /** FR78 (A): the reviewer's objection to this proposal after the 3rd rewrite still failed review; absent when the review passed. */
   review_objection?: { reasons: Array<{ scenario: string; reason: string }> };
+  /** FR67 (amended 2026-10-20): on a proposal offered again after the approved checks were sent back for mislabelled scenarios; absent otherwise. */
+  sent_back?: MislabelSendBack;
+  /**
+   * FR67 (amended 2026-10-20): on an approved proposal whose checks were later sent back for mislabelled scenarios. Its decision
+   * stays "approved" (a send-back is not an owner rejection, so the MAX_REJECTIONS count is unchanged); the number of proposals
+   * carrying this marker is the job's mislabel send-back count, so it is persisted with the proposals.
+   */
+  checks_sent_back?: MislabelSendBack & { at: string };
+}
+
+/** FR67: a mislabel sign the red gate showed on two red-gate runs in a row. */
+export type MislabelSign = "new_passed" | "keeps_working_failed";
+
+/** FR67: why approved checks were sent back to the proposer; `output` is the trimmed red-gate output (at most 4000 characters). */
+export interface MislabelSendBack {
+  reasons: Array<{ scenario: string; sign: MislabelSign; reason: string }>;
+  output: string;
 }
 
 export interface JobPlan {

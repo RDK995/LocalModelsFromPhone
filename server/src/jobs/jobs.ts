@@ -11,7 +11,7 @@ import type { OllamaChatRequest, OllamaChatResponse } from "../ollama/client";
 import { JOB_MODEL, JOB_NUM_CTX, JOB_NUM_PREDICT, MAX_JOB_MS, MAX_TASK_ATTEMPTS, MAX_TASK_TURNS, MAX_TASK_WALL_MS, logJobCall, replyRecord, requestRecord, REVIEW_REPLY_CLIP_CHARS, type JobCallLog, type ReplySink } from "./jobModel";
 import { QUESTIONS_SCHEMA, validateQuestions, type Question } from "./jobQuestions";
 import { OllamaVersionGate, type StartVerdict } from "./jsonValidity";
-import { DEFAULT_WORKTREES_DIR, JobStore, type Job, type JobAnswer, type JobProposal, type LibraryStepRequest, type PackageRequest, type TaskQuestion } from "./jobStore";
+import { DEFAULT_WORKTREES_DIR, JobStore, type Job, type JobAnswer, type JobProposal, type LibraryStepRequest, type MislabelSendBack, type MislabelSign, type PackageRequest, type TaskQuestion } from "./jobStore";
 import { INSTALL_TIMEOUT_MS, MANIFEST_FILES, installCommand, runInstall, validatePackageRequest, type InstallRunner, type PackageRequestInput } from "./packageInstall";
 import { DEFAULT_QUEUE_MODE, JobScheduler, type QueueMode } from "./jobQueue";
 import { TYPESCRIPT_COMMANDS, PYTHON_COMMANDS, TYPESCRIPT_FILE_COMMANDS, PYTHON_FILE_COMMANDS } from "./createProject";
@@ -79,6 +79,16 @@ function reviewCutOff(sink: ReplySink): string | undefined {
 }
 /** 4 attempts in total, shared by lint/typecheck (FR79), the step-definition review (FR78, later) and the red gate (FR67 as amended 2026-10-13). */
 export const MAX_STEP_DEFINITION_ATTEMPTS = 4;
+/**
+ * FR67 (amended 2026-10-20): approved checks may be sent back to the proposer for mislabelled scenarios at most this many times
+ * in a job; the next mislabel streak makes the job stuck. Not FR72's sign-off send-backs (MAX_SEND_BACKS).
+ */
+export const MAX_MISLABEL_SEND_BACKS = 2;
+/** FR67: what a mislabel sign means, in the words the owner and the proposer are shown. */
+const MISLABEL_WORDS: Record<MislabelSign, { happened: string; still: string }> = {
+  new_passed: { happened: "passed before the work although marked new", still: "passes before the work although marked new" },
+  keeps_working_failed: { happened: "failed although marked keeps working", still: "fails although marked keeps working" },
+};
 /** FR84: replacement requests that may reach the owner in one job, and request replies the model may send within one step-definition attempt. */
 export const MAX_LIBRARY_STEP_REQUESTS_PER_JOB = 2;
 export const MAX_LIBRARY_STEP_REPLIES_PER_ATTEMPT = 3;
@@ -139,6 +149,15 @@ function existingScenarioInput(worktree: string, language: "typescript" | "pytho
     });
   });
   return { featureFiles, patterns };
+}
+
+/** FR67 (amended 2026-10-20): the red gate's mislabel signs: a *new* scenario that passed, or a *keeps working* scenario that failed. */
+function mislabelSigns(failures: readonly GateFailure[]): Array<{ scenario: string; sign: MislabelSign }> {
+  return failures.flatMap((f) =>
+    f.scenario !== undefined && (f.kind === "passed" || f.kind === "keeps_working_failed")
+      ? [{ scenario: f.scenario, sign: f.kind === "passed" ? ("new_passed" as const) : ("keeps_working_failed" as const) }]
+      : []
+  );
 }
 
 /** FR71: why one attempt at a task failed. */
@@ -1031,7 +1050,8 @@ export class JobService {
     if (fresh) {
       job.stage = "checking";
       job.current_task = null;
-      step = resumed && job.worktree ? () => this.writeAndProveChecks(job.id) : () => this.createWorktree(job.id);
+      // A worktree already exists on resume (FR75), or when checks sent back for mislabelled scenarios (FR67) were approved again.
+      step = job.worktree ? () => this.writeAndProveChecks(job.id) : () => this.createWorktree(job.id);
     } else if (resumed && job.plan && (job.stage === "working" || job.stage === "tasks_checked" || job.stage === "final_checks")) {
       const from = job.stage === "working" ? (job.current_task ?? 0) : job.plan.tasks.length;
       step = () => this.runJob(job.id, from);
@@ -1165,10 +1185,17 @@ export class JobService {
     let lastFailure: { failing_check: "red_gate" | "step_file_checks" | "step_definition_review"; name: string } = { failing_check: "red_gate", name: "red gate" };
     // M51a/FR71: one short line per attempt, for the stuck view.
     const stepsTried: string[] = [];
+    // FR67 (amended 2026-10-20): the mislabel signs of the last red-gate run, keyed "<sign> <scenario>". A red-gate run is an
+    // attempt in which the red gate actually ran. An attempt that failed earlier in the chain (an unusable reply, FR79's lint and
+    // typecheck, the frozen-file or step matching check, FR78 (B)'s review, the replacement assertion lint, or a gate that could
+    // not run) is not a red-gate run: it neither breaks nor extends a streak. A red-gate run without a given sign ends its streak.
+    let lastSigns = new Set<string>();
     for (let attempt = 1; attempt <= MAX_STEP_DEFINITION_ATTEMPTS; attempt++) {
       const job = this.store.load(id);
       if (!job) return;
       if (attempt > 1) removeStepFilesExcept(worktree, preJob);
+      // Set when this attempt's red-gate run repeats a mislabel sign of the last red-gate run for the same scenario.
+      let mislabelled: { signs: Array<{ scenario: string; sign: MislabelSign }>; output: string } | null = null;
       await this.ensureJobModel(id);
       let startedAt = Date.now();
       let outcome: "ok" | "invalid" | "error" = "error";
@@ -1374,6 +1401,13 @@ export class JobService {
                 kind: "red_gate",
                 detail: `attempt ${attempt}: failed\n${formatFailures(gate.failures, "", 2000)}`,
               });
+              if (noAssertion.length === 0) {
+                const signs = mislabelSigns(gate.failures);
+                const key = (x: { scenario: string; sign: MislabelSign }) => `${x.sign} ${x.scenario}`;
+                const repeated = signs.filter((x) => lastSigns.has(key(x)));
+                lastSigns = new Set(signs.map(key));
+                if (repeated.length > 0) mislabelled = { signs: repeated, output: previous.slice(0, 4000) };
+              }
             }
             }
             }
@@ -1411,6 +1445,10 @@ export class JobService {
         await this.runJob(id);
         return;
       }
+      if (mislabelled) {
+        this.sendBackMislabelled(job, worktree, featurePath, preJob, libraryAtStart, mislabelled, stepsTried);
+        return;
+      }
       if (attempt === MAX_STEP_DEFINITION_ATTEMPTS) {
         const reason = `The step definitions failed their checks ${MAX_STEP_DEFINITION_ATTEMPTS} times; the last failure was the ${lastFailure.name}.`;
         job.stuck = { reason, failing_check: lastFailure.failing_check, output: (previous ?? "").slice(0, 4000), steps_tried: stepsTried };
@@ -1419,6 +1457,55 @@ export class JobService {
       }
       this.save(job);
     }
+  }
+
+  /**
+   * FR67 (amended 2026-10-20): the same scenario showed the same mislabel sign on two red-gate runs in a row. Within
+   * MAX_MISLABEL_SEND_BACKS the step-definition attempts stop and the job goes back to the scenario proposer: the approved
+   * proposal is marked `checks_sent_back` (its decision stays "approved"; it is not an owner rejection) and the next proposal is
+   * offered with a `sent_back` note. Nothing was committed (checks are committed only once the red gate passes); this stage's
+   * feature file, step files and any allowed library-step replacement are taken back out of the worktree, so the next approval
+   * starts the checks afresh. One more such streak after that makes the job stuck.
+   */
+  private sendBackMislabelled(
+    job: Job,
+    worktree: string,
+    featurePath: string,
+    preJob: ReadonlySet<string>,
+    libraryAtStart: ReadonlyMap<string, string>,
+    found: { signs: Array<{ scenario: string; sign: MislabelSign }>; output: string },
+    stepsTried: string[]
+  ): void {
+    const at = now();
+    const sentBefore = job.proposals.filter((p) => p.checks_sent_back).length;
+    if (sentBefore >= MAX_MISLABEL_SEND_BACKS) {
+      const still = found.signs.map((x) => `scenario "${x.scenario}" still ${MISLABEL_WORDS[x.sign].still}`).join("; ");
+      const reason = `The checks were sent back ${sentBefore} times for mislabelled scenarios and ${still}.`;
+      job.stuck = { reason, failing_check: "red_gate", output: found.output, steps_tried: stepsTried };
+      markStuck(job, at, reason);
+      job.waiting_for = null;
+      job.updated_at = at;
+      this.save(job);
+      return;
+    }
+    const approved = [...job.proposals].reverse().find((p) => p.decision?.kind === "approved" && !p.checks_sent_back);
+    const note: MislabelSendBack = {
+      reasons: found.signs.map((x) => ({ scenario: x.scenario, sign: x.sign, reason: `Scenario "${x.scenario}" ${MISLABEL_WORDS[x.sign].happened}, on 2 red-gate runs in a row.` })),
+      output: found.output,
+    };
+    rmSync(join(worktree, featurePath), { force: true });
+    removeStepFilesExcept(worktree, preJob);
+    for (const [path, content] of libraryAtStart) writeFileSync(join(worktree, path), content);
+    if (approved) approved.checks_sent_back = { at, ...note };
+    job.approved_scenarios = null;
+    job.state = "clarifying";
+    job.stage = null;
+    job.current_task = null;
+    job.waiting_for = null;
+    job.updated_at = at;
+    job.events.push({ at, kind: "sent_back", detail: `The checks were sent back to be proposed again: ${note.reasons.map((r) => r.reason).join(" ")}` });
+    this.save(job);
+    this.enqueue(job.id, () => this.proposeScenarios(job.id));
   }
 
   /**
@@ -2349,6 +2436,8 @@ export class JobService {
             Object.assign(job, fresh);
           }
           const n = job.proposals.length + 1;
+          // FR67: the first proposal after a mislabel send-back is offered with the sent-back note.
+          const sentBack = job.proposals[job.proposals.length - 1]?.checks_sent_back;
           job.proposals.push({
             n,
             at,
@@ -2357,6 +2446,7 @@ export class JobService {
             plain_text: plainText,
             decision: null,
             ...(objection ? { review_objection: objection } : {}),
+            ...(sentBack ? { sent_back: { reasons: sentBack.reasons, output: sentBack.output } } : {}),
           });
           job.state = "waiting_for_you";
           job.waiting_for = "approval";
@@ -2613,6 +2703,21 @@ export class JobService {
     const parts = this.requestParts(job, language);
     if (notes.length > 0) {
       parts.push(`Earlier proposals the owner rejected (propose again, taking every note into account):\n${notes.join("\n")}`);
+    }
+    // FR67 (amended 2026-10-20): approved proposals whose checks were sent back because a scenario's label did not match what the red gate saw.
+    const sentBack = job.proposals.flatMap((p) =>
+      p.checks_sent_back
+        ? [
+            `Proposal ${p.n} was approved, but its checks were sent back because a scenario's label did not match what the red gate saw:\n` +
+              `${p.checks_sent_back.reasons.map((r) => `- ${r.reason}`).join("\n")}\nThe trimmed red-gate output:\n${p.checks_sent_back.output}`,
+          ]
+        : []
+    );
+    if (sentBack.length > 0) {
+      parts.push(
+        `Checks sent back (propose again: label a scenario "new" only if it fails before the work, "keeps_working" only if the project already does it, ` +
+          `or rewrite the scenario so its label is right):\n${sentBack.join("\n\n")}`
+      );
     }
     if (library.length > 0) {
       const lines = library.map((phrase) => {
