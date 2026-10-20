@@ -1615,7 +1615,7 @@ C4, C5, C7, C9, C11, C16
 
 ## M51zz — A job whose plan leaves an approved scenario uncovered gets a third plan attempt, and the planning request names every approved scenario
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1637,6 +1637,8 @@ C16 (jobs and projects, D-M36-1)
 - [ ] **M51zz-AC4**: Existing tests that use MAX_PLAN_ATTEMPTS or the planning request still pass in focused subsets run from server/ in the foreground (at least jobsPlan*.test.ts, jobsAllowList.test.ts, taskPlan.test.ts, jobsProposalPlainWords.test.ts), with an expectation of 2 plan attempts changed only to the amended 3; `bun run typecheck` exits 0. The full suite runs once at the end of the batch (M51zzb), not here.
 
 ### Baseline
+
+c11ccc891ac31522e7681493b1b61a2852782476 on m51zz-three-plan-attempts
 
 ### Evidence
 

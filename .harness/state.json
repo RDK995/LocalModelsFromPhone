@@ -31511,10 +31511,10 @@
         "FR68"
       ],
       "traces": "FR68, AC65",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "c11ccc891ac31522e7681493b1b61a2852782476 on m51zz-three-plan-attempts",
       "as_built": null,
       "criteria": [
         {
