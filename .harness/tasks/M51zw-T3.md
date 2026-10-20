@@ -40,3 +40,8 @@ Return:
 - Tests run
 - Test result
 - Unresolved issues
+
+Previous Attempt (attempt 1, Cheap, judged FAIL on one gap; its work is still uncommitted in the working tree — keep it and build on it):
+- Done and verified: replay describe block (own setup project `plain-replay-typescript`, 30000 ms timeout), recorded-call assertions (outcome "invalid", detail with scenario name, step, "(" and NEW_STEP_PLAIN_WORDS_RULE), no proposal contains the step; two AC1 title relabels in scenarios.test.ts. 70 pass/0 fail.
+- Gap: the verifier showed the request-side assertions (scenario name, step, "(" in the third proposal request) are also satisfied by earlier-attempt text, so they would not catch the new reason being absent. AC4 requires the new reason to be shown "in the request that follows it".
+- Attempt 2: in the AC4 test only, make the request-side check specific: assert the third proposal request (the one following the refused proposal) contains the exact reason text checkProposal produced for that step — e.g. the full string from the exported reason function in server/src/jobs/scenarios.ts for scenario `new farewell function returns correct message`, step `I call farewell("Ken")`, character `(`, or at minimum the phrase `this new step contains the character "("` — and that the first and second proposal requests do NOT contain that phrase. Change nothing else. Same files allowed; same test command.

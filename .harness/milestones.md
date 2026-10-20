@@ -1571,7 +1571,7 @@ C1
 
 ## M51zw — A proposed new step with brackets, braces or slashes is sent back asking for plain words, in both kits
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -1603,9 +1603,11 @@ ab8e84eb31fe1db1bd3bb76fc45c1a89338b80b4 on m51zw-new-step-plain-words
 - M51zw-T2 (proposal request states the rule; API tests both kits, 3-attempt cap): Mid, attempt 3. New tests in server/src/http/jobsProposalPlainWords.test.ts pass (AC2, AC3, typescript and python); Red at 3bfc5e8: both AC2 tests fail on the request-rule assertion; typecheck exit 0. Packet command exit 1, 45/1: existing M51zq-AC5 fails, caused by T1's agreed rule (worktree runs: ab8e84e 7/0, 3bfc5e8 6/1) (.harness/evidence/M51zw-T2-verifier.log). Ladder not climbed: requirement conflict, not capability.
 - M51zw-T4 (M51zq-AC5 replay strips brackets per AC62 amendment): Mid, attempt 3, PASS. Verifier: `bun test src/http/jobsProposalRetryFixes.test.ts` exit 0, 7 pass/0 fail; diff one hunk (comment, replaceAll on proposal replies only, guard expect); no existing expect changed (.harness/evidence/M51zw-T4-verifier.log).
 - M51zw-T5 (typecheck fix for T4's line): Cheap attempt 1 BLOCKED (annotation-only packet; TS2550 replaceAll not in TS lib) -> Cheap attempt 2 PASS (split/join, same strings). Verifier: `bun run typecheck && bun test src/http/jobsProposalRetryFixes.test.ts` exit 0, 7/0 (.harness/evidence/M51zw-T5-verifier.log).
-- M51zw-T3 (replay of M51zs job 01, AC4): Cheap, packeted (.harness/tasks/M51zw-T3.md), in progress (attempt 1); packet extended before attempt 1 with the AC1 title relabel in scenarios.test.ts.
+- M51zw-T3 (replay of M51zs job 01, AC4; plus AC1 title relabel in scenarios.test.ts): Cheap attempt 1 FAIL (request-side assertions not specific to the new reason) -> Cheap attempt 2 PASS. Verifier: `bun test src/http/jobsProposalPlainWords.test.ts src/jobs/scenarios.test.ts` exit 0, 70/0; mutant withholding the reason from the next request fails AC4 at the request-side assertion (.harness/evidence/M51zw-T3-verifier-attempt2.log).
 
 ### Validation
+
+- M51zw-AC5 focused groups (from server/, foreground, at 3ba001a + T3; .harness/evidence/M51zw-AC5-focused.log): `bun test src/jobs/scenarios.test.ts src/http/jobsProposalLibraryMatch.test.ts src/http/jobsProposals.test.ts src/http/jobsProposalRules.test.ts` exit 0, 95 pass/0 fail; `bun test src/http/jobsProposalRetryFixes.test.ts src/http/jobsScenarioLabels.test.ts src/http/jobsScenarioReview.test.ts src/http/jobsProposalPlainWords.test.ts` exit 0, 32 pass/0 fail; `bun run typecheck` exit 0. Full server suite not run (owner instruction 2026-10-18).
 
 ### Review
 
@@ -1615,6 +1617,7 @@ ab8e84eb31fe1db1bd3bb76fc45c1a89338b80b4 on m51zw-new-step-plain-words
 
 ### Follow-ups
 
+- T3 worker note: jobsProposalPlainWords.test.ts setup tests each rewrite the shared projects config, so a later describe cannot reuse an earlier project (the AC4 replay creates its own project `plain-replay-typescript`); latent test fragility, not changed (out of scope).
 - Escalation resolved by the owner 2026-10-20 (recorded in requirements commit 2873576, AC62 amendment + Decisions entry "M51zw: the old job-06 replay test meets the new bracket rule"). Question asked in plain words: "One old test replays a saved conversation that contains brackets, and the new rule now stops it early. How should we handle it?" Options: "Tweak the old test (Recommended)" / "Allow empty brackets" / "Remove the old test". Owner's answer (verbatim, selected option): "Tweak the old test (Recommended)". Effect: the existing M51zq-AC5 replay test (server/src/http/jobsProposalRetryFixes.test.ts) may strip the brackets from run-9 job 06's recorded steps before replaying (greet() -> greet); nothing else it checks changes; this is the one allowed edit to an existing test. M51zw set back to IN_PROGRESS.
 - BLOCKED for the owner (2026-10-20, implementation phase after T2). Human Escalation Contract:
   Problem: the agreed AC62 rule (no ( ) { } / \ in a new step) breaks an existing test that AC5 says must pass unchanged. M51zq-AC5 in server/src/http/jobsProposalRetryFixes.test.ts replays run-9 job 06's recorded model replies; the first recorded proposal contains the new steps `greet() is called with no arguments` and `the result of greet() is "Hello, friend!"`. The new rule refuses that proposal, so the scenario review the test checks is never asked for and the test fails at line 202 (`requests.find(isReview)` undefined). M51zw-AC1 (refuse parentheses) and M51zw-AC5 (that test passes, none removed or weakened) cannot both hold with the recorded replies as they are.

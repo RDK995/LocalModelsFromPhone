@@ -267,7 +267,7 @@ describe("M51zw: a new step is plain words", () => {
     });
   }
 
-  it("M51zw-AC2: a new_step with a double-quoted value and no special character is accepted, with and without a keyed library", () => {
+  it("M51zw-AC1: a new_step with a double-quoted value and no special character is accepted, with and without a keyed library", () => {
     const p = raw();
     p.scenarios[0].when = [{ new_step: 'I say farewell to "Ken"' }];
     expect(checkProposal(p, lib).ok).toBe(true);
@@ -276,7 +276,7 @@ describe("M51zw: a new step is plain words", () => {
     expect(checkProposal(q, PY_LIBRARY, keyed).ok).toBe(true);
   });
 
-  it("M51zw-AC2: library steps with {placeholders} are not affected, with and without a keyed library", () => {
+  it("M51zw-AC1: library steps with {placeholders} are not affected, with and without a keyed library", () => {
     const p = raw();
     p.scenarios[0].given = [{ phrase: "the name {string}", args: ["Ann"] }];
     expect(checkProposal(p, lib).ok).toBe(true);
