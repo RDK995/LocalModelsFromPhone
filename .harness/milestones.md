@@ -1777,6 +1777,11 @@ C1 (phone app job screen); reads the C16 job API field added in M51zza
 
 ### Evidence
 
+Phase handoff (CONTINUE) 2026-10-20, implementation phase 1:
+- T1 (AC1, AC2) Cheap, attempt 1, PASS — verifier: focused mobile 72/0, full mobile 1028/0, mobile + server typecheck exit 0, test diffs additions only; commit 82fb1eb (.harness/evidence/M51zzb-T1-verifier.log).
+- T2 (AC3) Cheap, attempt 1 — full run on 82fb1eb, 16 foreground groups: server 1411 pass / 2 fail (scripts/m51-live-jobs.test.ts, scripts/review-bench.test.ts, both fail alone too); mobile 1028/0; typechecks 0 (.harness/evidence/M51zzb/full-suite-summary.md). AC3 not met; not yet verifier-checked; to be re-run after T3.
+- Remaining: T3 (Top, packet .harness/tasks/M51zzb-T3.md) diagnose and fix the two failures, verify, commit; then re-run T2 (packet unchanged) and verify; then Validation and REVIEW.
+
 ### Validation
 
 ### Review
@@ -1787,6 +1792,8 @@ C1 (phone app job screen); reads the C16 job API field added in M51zza
 
 ### Follow-ups
 
+- Prettier: the four changed mobile files and shared/api.ts were already not prettier-clean at 8e4dab9, and T1's new lines are not prettier-clean either; eslint on jobsScreens.structure.test.ts has 14 pre-existing doublequote errors (unchanged count). Separate format cleanup if wanted.
+- .harness/milestones.md is ~1900 lines, past the ~400-line archiving threshold; archiving not done in this phase.
 - Planning note: Planned 2026-10-20 (owner decision 2026-10-20 after the M51zy diagnosis (requirements Decisions, "After M51zy: planner gets 3 tries, mislabelled checks go back, then all six once more"; .harness/evidence/M51zy/diagnosis.md, 4de7403), option "3", "AI redoes, you re-approve (Recommended)", "Same problem twice in a row (Recommended)", "One go, like before (Recommended)", full write-up agreed "Yes, save it (Recommended)", agreed as FR67 and FR68 amended, AC65 and AC66 in requirements commit c1a14fa). Size/shape: 3 criteria (run it); shape OK (the phone job screen through the mobile test suite, as M51zo and M51zv). Part 3 of the four-way plan split; carries the end-of-batch full suite.
 - Ordering: inserted after M51zy and before M52 by the owner decision 2026-10-20 after the M51zy diagnosis (requirements Decisions, "After M51zy: planner gets 3 tries, mislabelled checks go back, then all six once more"; .harness/evidence/M51zy/diagnosis.md, 4de7403), option "3", "AI redoes, you re-approve (Recommended)", "Same problem twice in a row (Recommended)", "One go, like before (Recommended)", full write-up agreed "Yes, save it (Recommended)", agreed as FR67 and FR68 amended, AC65 and AC66 in requirements commit c1a14fa: M51zz (AC65 (a), FR68 amended: 3 plan attempts and a planning request that names every approved scenario with the coverage rule; replay of M51zy job 01) -> M51zza (AC65 (b)-(d), FR67 amended, server: a scenario shown mislabelled on two red-gate runs in a row sends the job back to the proposer, the rewrite goes to the owner again with a sent-back note, at most 2 send-backs; replays of M51zy jobs 02 and 05) -> M51zzb (FR67 amended, phone: the sent-back note is shown with the re-offered proposal; end-of-batch full suite) -> M51zzc (AC66: six-job re-run once, with a fresh owner OK, AC52's bar unchanged; job 01, send-backs and plan attempts recorded) -> M52, which starts only after AC66 passes (M51zzc DONE) or the owner decides otherwise; AC66 replaces AC64 (M51zy, DEFERRED) as M52's gate. Split on MULTIPLE_OUTCOMES (the planner fix and the mislabel send-back are independently demonstrable, and so are the phone note and the live run), CONCURRENCY_LIFECYCLE (the send-back adds a job lifecycle transition, red gate back to the proposer and the owner) and IMPLEMENTATION_PLUS_LIVE_PROOF (offline code kept apart from the live run). FR68 ownership moves from M43 to M51zz and FR67 ownership from M39 to M51zzb (both DONE before the amendment), as FR78 moved to M51t. Same shape as M51zw -> M51zx -> M51zy.
 
