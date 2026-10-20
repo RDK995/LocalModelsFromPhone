@@ -1,0 +1,6 @@
+ts 2026-10-20T11:40:49Z
+Counter({'stuck': 52, 'ready_for_sign_off': 12, 'thrown_away': 4})
+--- ollama ps
+{"models":[]}
+8f147ea83b254a02550356335216dcaed19d3a12
+?? .harness/evidence/M51zx/try1/
