@@ -1,0 +1,26 @@
+VERIFIER LOG - M51zzb-T1
+commit (HEAD at verify time): 8e4dab933a30e432c68b6ead26d9af8a813c27dd
+working tree: uncommitted changes in shared/api.ts, mobile/src/ui/jobsScreen.ts, mobile/src/ui/jobsScreen.test.ts, mobile/src/app/job/[id].tsx, mobile/src/app-routing/jobsScreens.structure.test.ts (+ .harness/ excluded)
+
+[1] cd mobile && perl -e 'alarm shift; exec @ARGV' 300 bun test src/ui/jobsScreen.test.ts src/app-routing/jobsScreens.structure.test.ts
+ 72 pass / 0 fail / 523 expect() calls / Ran 72 tests across 2 files / exit 0
+
+[2] cd mobile && perl -e 'alarm shift; exec @ARGV' 580 bun test
+ 1028 pass / 0 fail / 15425 expect() calls / Ran 1028 tests across 65 files / exit 0
+
+[3] cd mobile && perl -e 'alarm shift; exec @ARGV' 300 bun run typecheck
+ $ tsc --noEmit / exit 0
+
+[4] cd server && perl -e 'alarm shift; exec @ARGV' 300 bun run typecheck
+ $ tsc --noEmit / exit 0
+
+[5] test-diff check: git diff HEAD on both test files, lines starting with '-' (excluding '---'): none. Additions only.
+
+[6] HEAD sentBackNote occurrences in mobile/src/ui/jobsScreen.ts: 0 (new tests reference a symbol absent at HEAD; red run not re-executed, not independently reproduced).
+
+[7] eslint (bunx eslint --stdin --stdin-filename), problem count HEAD vs working:
+ jobsScreen.ts 0 / 0; jobsScreen.test.ts 0 / 0; jobsScreens.structure.test.ts 14 / 14 (all "Strings must use doublequote" on pre-existing lines; none on new lines 107-113); job/[id].tsx 0 / 0
+
+[8] prettier --check/--stdin diff line counts, HEAD vs working:
+ jobsScreen.ts 224 / 226; jobsScreen.test.ts 885 / 969; jobsScreens.structure.test.ts 76 / 83; job/[id].tsx 337 / 346; shared/api.ts 59 / 68
+ Files were already non-prettier at HEAD. The added lines are also non-prettier (e.g. api.ts sent_back line, jobsScreen.ts reasons.map line, test sent_back literals, structure test slice/expect lines, [id].tsx heading Text line).

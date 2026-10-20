@@ -1751,7 +1751,7 @@ Tasks:
 
 ## M51zzb — On the phone a sent-back proposal shows why its checks were sent back, and approve or reject works as before
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1772,6 +1772,8 @@ C1 (phone app job screen); reads the C16 job API field added in M51zza
 - [ ] **M51zzb-AC3**: End of batch (owner instruction 2026-10-18): the full server `bun test` runs once, in foreground groups each under the 10-minute shell limit (never backgrounded), with every test passing, and the full mobile test suite passes; the group commands, counts and exit statuses are saved under `.harness/evidence/M51zzb/`.
 
 ### Baseline
+
+8e4dab933a30e432c68b6ead26d9af8a813c27dd on m51zzb-phone-sent-back-note
 
 ### Evidence
 

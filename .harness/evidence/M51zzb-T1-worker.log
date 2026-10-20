@@ -1,0 +1,48 @@
+# M51zzb-T1 worker evidence
+commit: 8e4dab933a30e432c68b6ead26d9af8a813c27dd (uncommitted changes on top)
+## focused (bun test jobsScreen + jobsScreens.structure) exit 0
+bun test v1.4.0 (1381054db)
+
+ 72 pass
+ 0 fail
+ 523 expect() calls
+Ran 72 tests across 2 files. [31.00ms]
+## mobile full suite exit 0
+bun test v1.4.0 (1381054db)
+
+ 1028 pass
+ 0 fail
+ 15425 expect() calls
+Ran 1028 tests across 65 files. [2.88s]
+## mobile typecheck exit 0
+$ tsc --noEmit
+## server typecheck exit 0
+$ tsc --noEmit
+## prettier (mobile, changed files) exit 1 - warnings also at HEAD
+Checking formatting...
+[warn] src/app/job/[id].tsx
+[warn] src/ui/jobsScreen.ts
+[warn] src/ui/jobsScreen.test.ts
+[warn] src/app-routing/jobsScreens.structure.test.ts
+[warn] Code style issues found in 4 files. Run Prettier with --write to fix.
+## eslint (mobile, changed files) exit 1 - 14 errors, all pre-existing lines in jobsScreens.structure.test.ts
+
+/Users/ryankenny/Projects/CodingHarnessv2/mobile/src/app-routing/jobsScreens.structure.test.ts
+   28:23  error  Strings must use doublequote  quotes
+  120:37  error  Strings must use doublequote  quotes
+  120:74  error  Strings must use doublequote  quotes
+  127:23  error  Strings must use doublequote  quotes
+  148:32  error  Strings must use doublequote  quotes
+  149:29  error  Strings must use doublequote  quotes
+  150:29  error  Strings must use doublequote  quotes
+  158:91  error  Strings must use doublequote  quotes
+  160:93  error  Strings must use doublequote  quotes
+  165:22  error  Strings must use doublequote  quotes
+  165:78  error  Strings must use doublequote  quotes
+  190:50  error  Strings must use doublequote  quotes
+  202:23  error  Strings must use doublequote  quotes
+  203:23  error  Strings must use doublequote  quotes
+
+✖ 14 problems (14 errors, 0 warnings)
+  14 errors and 0 warnings potentially fixable with the `--fix` option.
+

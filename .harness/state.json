@@ -31896,10 +31896,10 @@
         "FR67"
       ],
       "traces": "FR67, AC65",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "8e4dab933a30e432c68b6ead26d9af8a813c27dd on m51zzb-phone-sent-back-note",
       "as_built": null,
       "criteria": [
         {

@@ -41,6 +41,7 @@ import {
   pendingQuestions,
   readyProjectChoices,
   reviewObjection,
+  sentBackNote,
   reject,
   runQueue,
   showRunQueue,
@@ -333,6 +334,64 @@ describe("scenario approval", () => {
       proposals: [{ ...proposal(1, { kind: "rejected", at: "x", note: "no" }), review_objection: { reasons: [{ scenario: "A", reason: "B" }] } }],
     });
     expect(reviewObjection(j)).toBeNull();
+  });
+
+  it("M51zzb-AC1: an open proposal with sent_back shows the heading and each scenario: reason line", () => {
+    const j = job({
+      state: "waiting_for_you", waiting_for: "approval",
+      proposals: [{
+        ...proposal(1, null),
+        sent_back: {
+          reasons: [
+            { scenario: "Footer shows", sign: "new_passed", reason: "the footer check passes without the change" },
+            { scenario: "Header stays", sign: "keeps_working_failed", reason: "the header check now fails" },
+          ],
+          output: "raw red-gate output",
+        },
+      }],
+    });
+    expect(sentBackNote(j)).toEqual({
+      heading: "The checks were sent back and proposed again:",
+      lines: [
+        "Footer shows: the footer check passes without the change",
+        "Header stays: the header check now fails",
+      ],
+    });
+  });
+
+  it("M51zzb-AC1: a proposal without sent_back shows nothing", () => {
+    const j = job({ state: "waiting_for_you", waiting_for: "approval", proposals: [proposal(1, null)] });
+    expect(sentBackNote(j)).toBeNull();
+  });
+
+  it("M51zzb-AC1: a sent_back on an already decided proposal shows nothing", () => {
+    const j = job({
+      state: "waiting_for_you", waiting_for: "approval",
+      proposals: [{
+        ...proposal(1, { kind: "rejected", at: "x", note: "no" }),
+        sent_back: { reasons: [{ scenario: "A", sign: "new_passed", reason: "B" }], output: "" },
+      }],
+    });
+    expect(sentBackNote(j)).toBeNull();
+  });
+
+  it("M51zzb-AC1: a job with both review_objection and sent_back keeps the review objection model unchanged", () => {
+    const j = job({
+      state: "waiting_for_you", waiting_for: "approval",
+      proposals: [{
+        ...proposal(1, null),
+        review_objection: { reasons: [{ scenario: "Footer shows", reason: "the footer is never checked" }] },
+        sent_back: { reasons: [{ scenario: "Header stays", sign: "new_passed", reason: "the header check passes" }], output: "" },
+      }],
+    });
+    expect(reviewObjection(j)).toEqual({
+      heading: "The reviewer still objects:",
+      lines: ["Footer shows: the footer is never checked"],
+    });
+    expect(sentBackNote(j)).toEqual({
+      heading: "The checks were sent back and proposed again:",
+      lines: ["Header stays: the header check passes"],
+    });
   });
 
   it("approve and reject call the client; reject needs a note", async () => {

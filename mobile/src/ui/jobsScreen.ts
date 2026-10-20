@@ -248,6 +248,21 @@ export function reviewObjection(job: JobView): ReviewObjectionModel | null {
   };
 }
 
+export interface SentBackNoteModel {
+  heading: string;
+  lines: string[];
+}
+
+/** FR67 (amended 2026-10-20): the checks sent back for mislabelled scenarios, shown with the re-offered proposal; null when there is none. */
+export function sentBackNote(job: JobView): SentBackNoteModel | null {
+  const reasons = openProposal(job)?.sent_back?.reasons;
+  if (!reasons || reasons.length === 0) return null;
+  return {
+    heading: "The checks were sent back and proposed again:",
+    lines: reasons.map((r) => `${r.scenario}: ${r.reason}`),
+  };
+}
+
 export function approve(client: Pick<APIClient, "approveJob">, jobId: string): Promise<Result<{ job: JobView }>> {
   return attempt(() => client.approveJob(jobId), (job) => ({ ok: true as const, job }));
 }

@@ -39,6 +39,7 @@ import {
   pendingPackage,
   pendingProposal,
   reviewObjection,
+  sentBackNote,
   pendingQuestions,
   refuseLibraryStep,
   refusePackage,
@@ -155,6 +156,7 @@ export default function JobScreen() {
   const questions = pendingQuestions(job);
   const proposal = pendingProposal(job);
   const objection = reviewObjection(job);
+  const sentBack = sentBackNote(job);
 
   const actions = jobActions(job);
   const pkg = pendingPackage(job);
@@ -331,6 +333,16 @@ export default function JobScreen() {
               <View>
                 <Text style={[styles.heading, font, { color: look.danger }]}>{objection.heading}</Text>
                 {objection.lines.map((line, i) => (
+                  <Text key={i} style={[styles.line, font, { color: look.text }]}>
+                    {line}
+                  </Text>
+                ))}
+              </View>
+            )}
+            {sentBack !== null && (
+              <View testID="job-sent-back-note">
+                <Text style={[styles.heading, font, { color: look.danger }]}>{sentBack.heading}</Text>
+                {sentBack.lines.map((line, i) => (
                   <Text key={i} style={[styles.line, font, { color: look.text }]}>
                     {line}
                   </Text>

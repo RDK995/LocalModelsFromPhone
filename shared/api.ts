@@ -212,6 +212,8 @@ export interface JobProposalView {
   decision: { kind: "approved" | "rejected"; at: string; note?: string } | null;
   /** FR78 (A): present when the last rewrite still failed the scenario review; the reviewer's reasons, shown with the proposal. */
   review_objection?: { reasons: Array<{ scenario: string; reason: string }> };
+  /** FR67 (amended 2026-10-20): present on a proposal offered again after the approved checks were sent back for mislabelled scenarios; shown with the proposal. */
+  sent_back?: { reasons: Array<{ scenario: string; sign: "new_passed" | "keeps_working_failed"; reason: string }>; output: string };
 }
 
 export interface JobCheckView {

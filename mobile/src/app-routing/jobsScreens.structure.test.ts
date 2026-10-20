@@ -104,6 +104,13 @@ describe("job/[id].tsx M50 actions", () => {
     expect(approval.includes("objection.heading")).toBe(true);
     expect(approval.includes("objection.lines.map")).toBe(true);
   });
+  it("M51zzb-AC2: renders the sent-back note with the proposal above the approve control", () => {
+    const approval = s.slice(s.indexOf("Check these scenarios"), s.indexOf("testID=\"job-approve\""));
+    expect(s.includes("sentBackNote(job)")).toBe(true);
+    expect(approval.includes("testID=\"job-sent-back-note\"")).toBe(true);
+    expect(approval.includes("sentBack.heading")).toBe(true);
+    expect(approval.includes("sentBack.lines.map")).toBe(true);
+  });
   it("asks again with confirm when the server says a reply is being written", () => {
     expect(s.includes("needsConfirm")).toBe(true);
   });
