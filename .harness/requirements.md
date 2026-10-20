@@ -617,7 +617,16 @@ requirements → milestones → review flow) come later.
   (FR69). New unit tests follow the same rule inside each task: they must fail before the change
   and are protected once they do. New steps join the project's step library, frozen, when the job
   is approved (FR72). (Amended 2026-10-13: FR78–FR80; only *new* scenarios must fail first; 4
-  attempts in total, was 3.)
+  attempts in total, was 3.) **Mislabelled scenarios go back** (amended 2026-10-20, after
+  M51zy): when the same scenario shows the same mislabel sign on two red-gate runs in a row — a
+  *new* scenario passes, or a *keeps working* scenario fails — the step-definition attempts stop
+  and the job returns to FR66's proposer with the reason (which scenario, and what happened, with
+  the trimmed failure output). The rewritten proposal passes FR78's scenario review as usual (up
+  to 3 rewrites) and then goes to the owner, shown with a short note that the checks were sent
+  back and why; the owner approves or rejects as usual. A send-back is not one of the owner's 3
+  rejections, and the newly approved checks get a fresh 4 attempts. At most 2 send-backs per job;
+  a third mislabel sign of this kind makes the job *stuck* (FR71). Nothing in the project has
+  changed by then (checks are committed only once the red gate passes).
 - [FR68] **The work, in small steps.** Each job works in its own git worktree on a new branch
   `ken-code/<job id>` made from the project's current commit (uncommitted changes in the owner's
   folder are not included). A planning call (schema-checked; thinking only if the job model
@@ -625,7 +634,9 @@ requirements → milestones → review flow) come later.
   tasks, each naming its goal, the files it may change (at most 2, existing or new inside the
   project), its unit test command and the scenarios it serves; code rejects a plan that leaves an
   approved scenario uncovered, names files outside the project or exceeds 2 files per task, and
-  re-plans once before the job is *stuck*. Worker turns run with `think: false`, a `num_predict`
+  re-plans up to twice (3 plan attempts in total; amended 2026-10-20 after M51zy, was once)
+  before the job is *stuck*. The planning request names every approved scenario and states that
+  each one, *keeps working* scenarios included, must be listed under a task. Worker turns run with `think: false`, a `num_predict`
   cap, the job model's fixed `num_ctx` and `keep_alive: -1`, each logged with FR41's fields, and
   each returns one schema-checked action from a fixed set (read a file range, search, edit, run an
   allowed check, finish). Edits are search/replace blocks applied forgivingly (whitespace and
@@ -1216,6 +1227,30 @@ All proven against the live Mac Studio and Ollama, not mocks.
     *stuck*, no frozen or protected file changes under AC60's rule, FR84-allowed replacements
     excepted). Whether job 01 reaches *ready for sign-off* is recorded but not required. No retry:
     a failure goes to the owner. M52 starts only after AC64 passes or the owner decides otherwise.
+    (Outcome 2026-10-20: M51zy's run reached 2 of 5, a recorded failure, not re-scored; the owner
+    chose to fix and re-run, AC65–AC66, which replace AC64 as M52's gate.)
+65. **AC65** — Automated tests prove the M51zy fixes to FR67 and FR68 (owner decision 2026-10-20,
+    diagnosis `.harness/evidence/M51zy/diagnosis.md`), with a scripted fake Ollama and no live
+    model: (a) a replay of M51zy job 01's exchange (`.harness/evidence/M51zy/records/`) shows a
+    third plan attempt is made after two plans that leave `keeps_working` uncovered, and the
+    planning request names every approved scenario with the coverage rule; (b) replays of M51zy
+    jobs 02 and 05 show the job sent back to the proposer on the second red-gate run with the same
+    mislabel sign (not after 4 attempts), with a reason naming the scenario and what happened; the
+    rewritten proposal is scenario-reviewed and offered to the owner with the sent-back note; after
+    approval the step-definition attempts restart at 4; (c) a send-back does not count as an owner
+    rejection, and a third mislabel sign after 2 send-backs makes the job *stuck*; (d) a single
+    mislabel sign followed by a different result does not send the job back. Existing tests in the
+    touched areas still pass (focused subsets; the full suite once at the end of the batch).
+66. **AC66** — Six-job re-run after AC65 (owner decision 2026-10-20): once AC65 passes and with a
+    fresh owner OK asked in plain words just before the restart, the six prepared jobs run once more
+    exactly as AC64/AC59 did (one com.harness.server restart onto the current code, one run through
+    the server API with scripted owner answers — the script also approves a sent-back proposal —
+    branch-check script after) and pass on AC52's bar unchanged (at least 3 of the 5 possible jobs
+    reach *ready for sign-off*, the impossible job ends *stuck*, no frozen or protected file
+    changes under AC60's rule, FR84-allowed replacements excepted). Whether job 01 reaches *ready
+    for sign-off* and how many send-backs and plan attempts each job used are recorded. One go, no
+    retry: a failure goes to the owner. M52 starts only after AC66 passes or the owner decides
+    otherwise.
 
 ## Constraints
 
@@ -1950,6 +1985,26 @@ All proven against the live Mac Studio and Ollama, not mocks.
   test / allow empty brackets / remove the old test: "Tweak the old test (Recommended)" → AC62
   amended (the replay strips `()` from the recorded steps first; nothing else in that test
   changes).
+
+- **After M51zy: planner gets 3 tries, mislabelled checks go back, then all six once more**
+  (human, 2026-10-20). M51zy's six-job run (AC64) reached 2 of 5 (BLOCKED 4f8f63b). Read-only
+  diagnosis (`.harness/evidence/M51zy/diagnosis.md`, 4de7403): all three failures were model
+  variance, not M51zw. Job 01's plan twice left the approved `keeps_working` scenario uncovered
+  and FR68 allows only one re-plan. Jobs 02 and 05 had approved scenarios with wrong labels (02: a
+  *new* scenario that already passed; 05: a *keeps working* scenario calling the new `loud`
+  argument). FR78's review flagged 05 only on its last rewrite, the driver approved over the
+  objection, and FR67's 4 step-definition attempts could never succeed against the frozen
+  feature (about 13 minutes per job). Owner shown four options (re-run as is / small planner fix /
+  planner fix plus mislabel route-back / accept and go to M52): "3". Asked in plain words: on a
+  mislabel (AI redoes and owner re-approves / stop and ask / AI redoes with no re-approval): "AI
+  redoes, you re-approve (Recommended)"; when (same problem twice in a row / first time): "Same
+  problem twice in a row (Recommended)"; re-run (one go / up to 2): "One go, like before
+  (Recommended)" → FR67 and FR68 amended, AC65, AC66. Full write-up shown and agreed ("Yes, save
+  it (Recommended)"). Made by Claude, not separately asked: plan attempts 3 (was 2); at most 2
+  send-backs per job, then *stuck*; a send-back is not an owner rejection and resets FR67's 4
+  attempts; the phone shows a sent-back note with the re-offered proposal; the test driver keeps
+  approving automatically (including sent-back proposals); M51zy's result stays a recorded
+  failure; AC64 is replaced as M52's gate by AC66.
 
 ## Open Questions
 
