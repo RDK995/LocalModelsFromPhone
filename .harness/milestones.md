@@ -1581,71 +1581,7 @@ FR67 amended (server part), AC65 (b)-(d) (owner decision 2026-10-20 after the M5
 
 Owns: none (FR67 is owned by M51zzb, the last part of its amendment). Traces to: FR67, AC65.
 
-### Architecture
-
-C16 (jobs and projects, D-M36-1)
-
-### As-Built
-
-.harness/as-built/M51zza.md - RECORDED: 5 of 5 files attributed, components C16 (C4, C6, C7 context only), 3 edges (1 new: C16 tests -> C4 createServer), no claim mismatches
-
-### Acceptance Criteria
-
-- [x] **M51zza-AC1**: A replay of M51zy job 02's recorded model exchange (`.harness/evidence/M51zy/records/02-ts-greet-title.json`) through the server API with a scripted fake Ollama shows the job sent back to the proposer on the second red-gate run in which the same *new* scenario passes before the work (not after 4 step-definition attempts), with a job event and a reason that names the scenario, says it passed before the work although marked new, and includes the trimmed red-gate output. This test fails on the code at c1a14fa.
-- [x] **M51zza-AC2**: A replay of M51zy job 05's recorded model exchange (`.harness/evidence/M51zy/records/05-py-greet-shout.json`) through the server API shows the same send-back on the second red-gate run in which the same *keeps working* scenario fails, with a reason that names the scenario, says it failed although marked keeps working, and includes the trimmed failure output. This test fails on the code at c1a14fa.
-- [x] **M51zza-AC3**: Through the server API with a scripted fake Ollama, after a send-back the rewritten proposal goes through FR78(A)'s scenario review as usual (up to 3 rewrites) and then waits for the owner's approval with a sent-back note in the job API naming the scenario and what happened; the send-back is not counted as one of the owner's 3 rejections; after approval the step-definition attempts restart with a fresh 4; no commit is made in the project before the red gate passes.
-- [x] **M51zza-AC4**: Through the server API, a third mislabel sign after 2 send-backs makes the job *stuck* (FR71) with a reason naming the send-backs; a single mislabel sign followed by a different result on the next red-gate run does not send the job back (the attempts continue under FR67's 4).
-- [x] **M51zza-AC5**: Existing tests in the red gate, scenario proposal and review, and stuck-reason areas still pass in focused subsets run from server/ in the foreground (at least jobsRedGate*.test.ts, jobsProposals.test.ts, jobsScenarioReview.test.ts, jobsStuckReason.test.ts, jobsStepDefinitionReview*.test.ts, src/jobs/redGate*.test.ts, src/jobs/scenarios.test.ts); `bun run typecheck` exits 0.
-
-### Baseline
-
-45832e282888695df72bb9cfcd0b07ddca59b31b on m51zza-mislabel-send-back
-
-### Evidence
-
-Tasks:
-- T1 — mislabel send-back, sent_back note, max 2 send-backs (AC3, AC4)   Top (DIFFICULT_CONCURRENCY), attempt 4, PASS — verifier 86/0 + typecheck 0; commit 6c46a9d
-- T2 — replays of M51zy jobs 02 and 05 (AC1, AC2)   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS — verifier 11/0 + AC5 subsets; commit 476664f
-- C1 — cycle 1 F1: send-back deletes the worktree and ken-code/<id> branch   Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS — verifier mislabel trio 11/0 + Restart/Stop/ThrowAway/Queue/Proposals 36/0 + typecheck 0 (.harness/evidence/M51zza-C1-verifier.log); commit 1546310
-- C2 — cycle 1 F2: mislabel send-back event kind checks_sent_back   Cheap (BOUNDED_LOW_RISK), attempt 1, PASS — verifier 13/0 + typecheck 0 (.harness/evidence/M51zza-C2-verifier.log); commit 3f37d7d
-
-- M51zza-AC1: server/src/http/jobsMislabelReplay02.test.ts "M51zza-AC1: sent back to the proposer on the second red-gate run, with the scenario named and the red-gate output" - pass (476664f; .harness/evidence/M51zza-T2-verifier.log): record read at test time, real TS project + real red gate, recorded calls 0-15 served; exactly 2 red_gate events ('Scenario "new without title" passed. It must fail first.') and 2 step_definitions calls; one sent_back event naming the scenario with "passed before the work although marked new"; no stuck; proposals[1].sent_back reasons sign new_passed, output contains the red-gate text, <=4000 chars; the proposal request names the scenario. Red: fails on c1a14fa (job stuck after 4 attempts; .harness/evidence/M51zza-T2-red.log).
-- M51zza-AC2: server/src/http/jobsMislabelReplay05.test.ts "M51zza-AC2: sent back to the proposer on the second red-gate run, with the scenario named and the red-gate output" - pass (476664f; .harness/evidence/M51zza-T2-verifier.log): real Python project + real red gate, recorded calls 0-16 served; 2 red_gate events keeps_working_failed for "keeps_working_without_loud"; sent_back detail "failed although marked keeps working"; output contains "unexpected keyword argument"; no stuck. Red: fails on c1a14fa (stuck after 4 attempts).
-- M51zza-AC3: server/src/http/jobsMislabelSendBack.test.ts "M51zza-AC3: a send-back is scenario-reviewed, offered with a sent_back note, is not an owner rejection, and the approved checks get a fresh 4 attempts; nothing is committed before the red gate passes" - pass (6c46a9d; .harness/evidence/M51zza-T1-verifier.log): send-back on 2nd red-gate run, sent_back event + proposals[1].sent_back {reasons, output<=4000}; rewrite request carries the reason and FR78(A) review ran (fail then pass); proposal 0 stays approved, 0 rejected, 2 owner rejections leave waiting_for_you (3rd-rejection threshold not directly exercised); 6 step_definitions calls (2+4); HEAD == base_commit and clean tree before approval, frozen commit only after red gate. Red: fails on baseline-equivalent code (job stayed stuck).
-- M51zza-AC4: server/src/http/jobsMislabelSendBack.test.ts "M51zza-AC4: a third mislabel sign after 2 send-backs makes the job stuck with a reason naming the send-backs" (2 sent_back events, stuck.reason "sent back 2 times", failing_check red_gate) and "M51zza-AC4: a mislabel sign followed by a different result does not send the job back; 4 attempts then stuck as before" (0 sent_back, 4 red_gate, existing stuck reason) - pass (6c46a9d; .harness/evidence/M51zza-T1-verifier.log); also "an attempt that fails before the red gate neither breaks nor extends a streak".
-- Cycle 1 corrections: M51zza-AC3 now also covered by jobsMislabelSendBack.test.ts "M51zza: after a send-back, cancel while waiting for approval succeeds and leaves no worktree or branch" and "M51zza: after a send-back, 3 owner rejections make the job not agreed and leave no worktree or branch" (the 3rd rejection gives not_agreed, the 2nd does not); the AC3 test's kept-worktree checks were replaced by no worktree, no branch and no "ken-code: checks frozen" commit before approval (1546310). Mislabel events are kind checks_sent_back in all M51zza tests (3f37d7d). git status --porcelain clean outside .harness/.
-- M51zza-AC5: Focused subsets from server/, foreground (verifier, 6c46a9d + T2 tests; .harness/evidence/M51zza-T2-verifier.log): jobsProposals+jobsRedGate+jobsRedGateLabels+jobsRedGatePython 56/0 exit 0; jobsScenarioReview+jobsStepDefinitionReview+jobsStepDefinitionReviewPython+jobsStuckReason 41/0 exit 0; src/jobs/redGate+redGatePython+scenarios 99/0 exit 0; bun run typecheck exit 0.
-
-### Validation
-
-- cd server && bun test src/http/jobsMislabelReplay02.test.ts src/http/jobsMislabelReplay05.test.ts src/http/jobsMislabelSendBack.test.ts src/http/jobsPlanReplay01.test.ts (foreground, ~45 s) - 11/0 exit 0
-- cd server && bun test src/http/jobsProposals.test.ts src/http/jobsRedGate.test.ts src/http/jobsRedGateLabels.test.ts src/http/jobsRedGatePython.test.ts (foreground, ~2.5 min) - 56/0 exit 0
-- cd server && bun test src/http/jobsScenarioReview.test.ts src/http/jobsStepDefinitionReview.test.ts src/http/jobsStepDefinitionReviewPython.test.ts src/http/jobsStuckReason.test.ts (foreground, ~75 s) - 41/0 exit 0
-- cd server && bun test src/jobs/redGate.test.ts src/jobs/redGatePython.test.ts src/jobs/scenarios.test.ts (foreground, ~25 s) - 99/0 exit 0
-- cd server && bun run typecheck - exit 0
-- Cycle 1 corrections (verifiers): bun test src/http/jobsMislabelSendBack.test.ts src/http/jobsMislabelReplay02.test.ts src/http/jobsMislabelReplay05.test.ts src/http/jobsSendBack.test.ts - 13/0 exit 0; bun test src/http/jobsRestart.test.ts src/http/jobsStop.test.ts src/http/jobsThrowAway.test.ts src/http/jobsQueue.test.ts src/http/jobsProposals.test.ts - 36/0 exit 0; typecheck exit 0. The AC5 subsets above were not re-run after the corrections; for the re-review.
-- full server bun test - NOT RUN (owner instruction 2026-10-18: no full suite per milestone; runs once at batch end in M51zzb). timeout/gtimeout not installed: wrap runs as perl -e 'alarm shift; exec @ARGV' <secs> bun test ...
-
-### Review
-
-- Cycle 1 (2026-10-20): CHANGES REQUIRED, whole milestone 45832e2..41e1232, every criterion PASS; findings IMPORTANT 1 (F1: a sent-back job keeps its worktree, so cancel() refuses it and reject-to-not_agreed leaks the worktree and ken-code/<id> branch), OPTIONAL 1 (F2: mislabel send-back event kind "sent_back" shared with FR72's owner send-back). Report .harness/reviews/M51zza-cycle1.md; reviewer log .harness/evidence/M51zza-review.log.
-  Pre-correction: 41e1232589add0f262f67719f6be48fea766b976
-  Corrections: C1 (F1) 1546310, C2 (F2) 3f37d7d. Files changed (git diff --name-only 41e1232 3f37d7d, outside .harness/): server/src/jobs/jobs.ts, server/src/http/jobsMislabelSendBack.test.ts, server/src/http/jobsMislabelReplay02.test.ts, server/src/http/jobsMislabelReplay05.test.ts.
-  Not named by path in any finding: server/src/http/jobsMislabelReplay02.test.ts and server/src/http/jobsMislabelReplay05.test.ts (F2 said only "update the tests' filters"; each changed by one event-kind literal at :86).
-- Cycle 2 (2026-10-20): PASS, correction diff 41e1232..46f3143, every criterion PASS (AC1-AC5); findings 0/0/0; F1 and F2 confirmed fixed. Tier Mid / sonnet (correction tasks C1 sonnet, C2 haiku). Reviewer logs .harness/evidence/M51zza-review2.log, M51zza-review2b.log. No report file (PASS).
-- Review tiers: cycle 1 Top / opus (T1 Top, DIFFICULT_CONCURRENCY); cycle 2 Mid / sonnet.
-
-### Review Cycles
-
-1
-
-### Follow-ups
-
-- Review notes (T1 worker/verifier): event kind 'sent_back' is also used by FR72 sign-off send-back (jobs.ts ~589); the 3rd owner rejection -> not_agreed threshold after a send-back is not directly exercised (test asserts 2 rejections leave waiting_for_you and 0 rejected proposals); throw-away of a job waiting for approval after a mislabel send-back (worktree exists) unchecked; startJob now takes writeAndProveChecks whenever a worktree exists on a fresh start (was resumed && worktree) - orchestrator judged only a mislabel re-approval reaches that path (worktree null at create, created only in createWorktree; FR72 sign-off send-back has frozen_checks).
-- T2 replays build a fresh createProject temp project of the recorded kind, not the record's exact project files (m51-ts / m51-py); the real red gate reproduced the recorded sign on both runs.
-- Planning note: Planned 2026-10-20 (owner decision 2026-10-20 after the M51zy diagnosis (requirements Decisions, "After M51zy: planner gets 3 tries, mislabelled checks go back, then all six once more"; .harness/evidence/M51zy/diagnosis.md, 4de7403), option "3", "AI redoes, you re-approve (Recommended)", "Same problem twice in a row (Recommended)", "One go, like before (Recommended)", full write-up agreed "Yes, save it (Recommended)", agreed as FR67 and FR68 amended, AC65 and AC66 in requirements commit c1a14fa). Size/shape: 5 criteria (run it); shape OK (server API with a scripted fake Ollama, replays of recorded jobs). One signal CONCURRENCY_LIFECYCLE, seam-checked (phone note to M51zzb, live run to M51zzc). Part 2 of the four-way plan split.
-- Ordering: inserted after M51zy and before M52 by the owner decision 2026-10-20 after the M51zy diagnosis (requirements Decisions, "After M51zy: planner gets 3 tries, mislabelled checks go back, then all six once more"; .harness/evidence/M51zy/diagnosis.md, 4de7403), option "3", "AI redoes, you re-approve (Recommended)", "Same problem twice in a row (Recommended)", "One go, like before (Recommended)", full write-up agreed "Yes, save it (Recommended)", agreed as FR67 and FR68 amended, AC65 and AC66 in requirements commit c1a14fa: M51zz (AC65 (a), FR68 amended: 3 plan attempts and a planning request that names every approved scenario with the coverage rule; replay of M51zy job 01) -> M51zza (AC65 (b)-(d), FR67 amended, server: a scenario shown mislabelled on two red-gate runs in a row sends the job back to the proposer, the rewrite goes to the owner again with a sent-back note, at most 2 send-backs; replays of M51zy jobs 02 and 05) -> M51zzb (FR67 amended, phone: the sent-back note is shown with the re-offered proposal; end-of-batch full suite) -> M51zzc (AC66: six-job re-run once, with a fresh owner OK, AC52's bar unchanged; job 01, send-backs and plan attempts recorded) -> M52, which starts only after AC66 passes (M51zzc DONE) or the owner decides otherwise; AC66 replaces AC64 (M51zy, DEFERRED) as M52's gate. Split on MULTIPLE_OUTCOMES (the planner fix and the mislabel send-back are independently demonstrable, and so are the phone note and the live run), CONCURRENCY_LIFECYCLE (the send-back adds a job lifecycle transition, red gate back to the proposer and the owner) and IMPLEMENTATION_PLUS_LIVE_PROOF (offline code kept apart from the live run). FR68 ownership moves from M43 to M51zz and FR67 ownership from M39 to M51zzb (both DONE before the amendment), as FR78 moved to M51t. Same shape as M51zw -> M51zx -> M51zy.
-- Cycle 1 C1 notes (verifier): if the send-back's worktree removal throws, the job is marked stuck with job.worktree kept but job.stuck {reason, failing_check, output} is not set as on the other stuck path (extra guard, not asked for); if resolveProject(job.project) returns nothing, job.worktree is nulled without removing the directory (possible orphan; untested).
+Detail: `.harness/archive/M51zza.md`
 
 ## M51zzb — On the phone a sent-back proposal shows why its checks were sent back, and approve or reject works as before
 
@@ -1725,7 +1661,7 @@ Continuation 2 (IN_PROGRESS) 2026-10-20:
 
 ## M51zzc — The six prepared jobs run once more on the Mac and meet run 9's bar, after the planner and mislabel fixes
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1748,7 +1684,11 @@ C4, C5, C7, C9, C11, C16
 
 ### Baseline
 
+640eb75 on m51zzc-six-job-rerun
+
 ### Evidence
+
+- M51zzc-AC1 Owner OK (asked in plain words in the implement session 2026-10-20, before any restart; earlier agreements including M51zy's not relied on). Question (verbatim): "The fixes from the last three steps are finished and all tests pass. Next is the real-world test: restart the server on your Mac once so it runs the new code, then run the six practice jobs one time, all in one go (expect a few hours, like last time). It passes if at least 3 of the 5 doable jobs finish ready for your sign-off and the one impossible job gets stuck as it should. No retries — if it falls short, I come back to you. Your phone doesn't need to be involved. Can I restart the server and run the six jobs now?" Answer (verbatim): "Yes, run all six (Recommended)". Covers exactly one com.harness.server restart onto the current code plus one run of the six prepared jobs, no retry.
 
 ### Validation
 
@@ -1762,6 +1702,8 @@ C4, C5, C7, C9, C11, C16
 
 - Planning note: Planned 2026-10-20 (owner decision 2026-10-20 after the M51zy diagnosis (requirements Decisions, "After M51zy: planner gets 3 tries, mislabelled checks go back, then all six once more"; .harness/evidence/M51zy/diagnosis.md, 4de7403), option "3", "AI redoes, you re-approve (Recommended)", "Same problem twice in a row (Recommended)", "One go, like before (Recommended)", full write-up agreed "Yes, save it (Recommended)", agreed as FR67 and FR68 amended, AC65 and AC66 in requirements commit c1a14fa). Size/shape: 4 criteria (run it); shape OK (server API on the live Mac). Needs a fresh owner OK first (AC1); part 4 of the four-way plan split, proof only.
 - Ordering: inserted after M51zy and before M52 by the owner decision 2026-10-20 after the M51zy diagnosis (requirements Decisions, "After M51zy: planner gets 3 tries, mislabelled checks go back, then all six once more"; .harness/evidence/M51zy/diagnosis.md, 4de7403), option "3", "AI redoes, you re-approve (Recommended)", "Same problem twice in a row (Recommended)", "One go, like before (Recommended)", full write-up agreed "Yes, save it (Recommended)", agreed as FR67 and FR68 amended, AC65 and AC66 in requirements commit c1a14fa: M51zz (AC65 (a), FR68 amended: 3 plan attempts and a planning request that names every approved scenario with the coverage rule; replay of M51zy job 01) -> M51zza (AC65 (b)-(d), FR67 amended, server: a scenario shown mislabelled on two red-gate runs in a row sends the job back to the proposer, the rewrite goes to the owner again with a sent-back note, at most 2 send-backs; replays of M51zy jobs 02 and 05) -> M51zzb (FR67 amended, phone: the sent-back note is shown with the re-offered proposal; end-of-batch full suite) -> M51zzc (AC66: six-job re-run once, with a fresh owner OK, AC52's bar unchanged; job 01, send-backs and plan attempts recorded) -> M52, which starts only after AC66 passes (M51zzc DONE) or the owner decides otherwise; AC66 replaces AC64 (M51zy, DEFERRED) as M52's gate. Split on MULTIPLE_OUTCOMES (the planner fix and the mislabel send-back are independently demonstrable, and so are the phone note and the live run), CONCURRENCY_LIFECYCLE (the send-back adds a job lifecycle transition, red gate back to the proposer and the owner) and IMPLEMENTATION_PLUS_LIVE_PROOF (offline code kept apart from the live run). FR68 ownership moves from M43 to M51zz and FR67 ownership from M39 to M51zzb (both DONE before the amendment), as FR78 moved to M51t. Same shape as M51zw -> M51zx -> M51zy.
+- Archived M51zza detail to `.harness/archive/M51zza.md` at M51zzc open (milestones.md 1833 -> 1769 lines as split on newlines: 76 section lines out, 12-line stub in; archive 75 lines without the trailing blank). M51zzb (most recently settled) and M52 (BLOCKED) kept.
+- Size/shape check 2026-10-20 (implementation open): 4 criteria (run it); shape OK - real entry point is the server API on the live Mac via server/scripts/m51-live-jobs.ts; one signal IMPLEMENTATION_PLUS_LIVE_PROOF but proof only (no implementation), seam check: nothing to separate; not split.
 
 ## M52 — Ken Code jobs proven live on the owner's iPhone in Expo Go
 

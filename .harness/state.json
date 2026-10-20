@@ -32087,17 +32087,19 @@
       "architecture": "C4, C5, C7, C9, C11, C16",
       "requirements": [],
       "traces": "AC66, AC52, AC60",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "640eb75 on m51zzc-six-job-rerun",
       "as_built": null,
       "criteria": [
         {
           "id": "M51zzc-AC1",
           "text": "Before any restart the owner is asked in plain words and agrees to one com.harness.server restart onto the current code plus one run of the six prepared jobs (answer recorded verbatim; earlier agreements, including M51zy's, do not carry over); a read-only readiness check then shows the server running that code with the FR81 job model, the FR82 review model and the pinned Ollama version.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "Owner OK 2026-10-20, question (verbatim): \"The fixes from the last three steps are finished and all tests pass. Next is the real-world test: restart the server on your Mac once so it runs the new code, then run the six practice jobs one time, all in one go (expect a few hours, like last time). It passes if at least 3 of the 5 doable jobs finish ready for your sign-off and the one impossible job gets stuck as it should. No retries — if it falls short, I come back to you. Your phone doesn't need to be involved. Can I restart the server and run the six jobs now?\" answer (verbatim): \"Yes, run all six (Recommended)\"; covers one com.harness.server restart onto the current code plus one run of the six prepared jobs, no retry."
+          ]
         },
         {
           "id": "M51zzc-AC2",
@@ -32119,8 +32121,13 @@
         }
       ],
       "validation": [],
-      "follow_ups": [],
-      "complexity_signals": [],
+      "follow_ups": [
+        "Archived M51zza detail to `.harness/archive/M51zza.md` at M51zzc open (milestones.md 1833 -> 1769 lines as split on newlines: 76 section lines out, 12-line stub in; archive 75 lines without the trailing blank). M51zzb (most recently settled) and M52 (BLOCKED) kept.",
+        "Size/shape check 2026-10-20 (implementation open): 4 criteria (run it); shape OK - real entry point is the server API on the live Mac via server/scripts/m51-live-jobs.ts; one signal IMPLEMENTATION_PLUS_LIVE_PROOF but proof only (no implementation), seam check: nothing to separate; not split."
+      ],
+      "complexity_signals": [
+        "IMPLEMENTATION_PLUS_LIVE_PROOF"
+      ],
       "ordering_decision": "Ordering: inserted after M51zy and before M52 by the owner decision 2026-10-20 after the M51zy diagnosis (requirements Decisions, \"After M51zy: planner gets 3 tries, mislabelled checks go back, then all six once more\"; .harness/evidence/M51zy/diagnosis.md, 4de7403), option \"3\", \"AI redoes, you re-approve (Recommended)\", \"Same problem twice in a row (Recommended)\", \"One go, like before (Recommended)\", full write-up agreed \"Yes, save it (Recommended)\", agreed as FR67 and FR68 amended, AC65 and AC66 in requirements commit c1a14fa: M51zz (AC65 (a), FR68 amended: 3 plan attempts and a planning request that names every approved scenario with the coverage rule; replay of M51zy job 01) -> M51zza (AC65 (b)-(d), FR67 amended, server: a scenario shown mislabelled on two red-gate runs in a row sends the job back to the proposer, the rewrite goes to the owner again with a sent-back note, at most 2 send-backs; replays of M51zy jobs 02 and 05) -> M51zzb (FR67 amended, phone: the sent-back note is shown with the re-offered proposal; end-of-batch full suite) -> M51zzc (AC66: six-job re-run once, with a fresh owner OK, AC52's bar unchanged; job 01, send-backs and plan attempts recorded) -> M52, which starts only after AC66 passes (M51zzc DONE) or the owner decides otherwise; AC66 replaces AC64 (M51zy, DEFERRED) as M52's gate. Split on MULTIPLE_OUTCOMES (the planner fix and the mislabel send-back are independently demonstrable, and so are the phone note and the live run), CONCURRENCY_LIFECYCLE (the send-back adds a job lifecycle transition, red gate back to the proposer and the owner) and IMPLEMENTATION_PLUS_LIVE_PROOF (offline code kept apart from the live run). FR68 ownership moves from M43 to M51zz and FR67 ownership from M39 to M51zzb (both DONE before the amendment), as FR78 moved to M51t. Same shape as M51zw -> M51zx -> M51zy.",
       "planning_notes": [
         "Planning note: Planned 2026-10-20 (owner decision 2026-10-20 after the M51zy diagnosis (requirements Decisions, \"After M51zy: planner gets 3 tries, mislabelled checks go back, then all six once more\"; .harness/evidence/M51zy/diagnosis.md, 4de7403), option \"3\", \"AI redoes, you re-approve (Recommended)\", \"Same problem twice in a row (Recommended)\", \"One go, like before (Recommended)\", full write-up agreed \"Yes, save it (Recommended)\", agreed as FR67 and FR68 amended, AC65 and AC66 in requirements commit c1a14fa). Size/shape: 4 criteria (run it); shape OK (server API on the live Mac). Needs a fresh owner OK first (AC1); part 4 of the four-way plan split, proof only."
