@@ -1190,7 +1190,12 @@ All proven against the live Mac Studio and Ollama, not mocks.
     are not affected. The rule applies to the TypeScript and Python kits alike. The proposal
     request states the rule up front. A refusal uses one of FR66's 3 proposal attempts (unchanged).
     A replay of job 01's M51zs model exchange (`.harness/evidence/M51zs/records/01-ts-farewell.json`)
-    shows `I call farewell("Ken")` refused with that reason; existing tests still pass.
+    shows `I call farewell("Ken")` refused with that reason; existing tests still pass. Amended
+    2026-10-20 (owner decision, see Decisions): the existing M51zq-AC5 replay test
+    (`server/src/http/jobsProposalRetryFixes.test.ts`) may be changed so that, before replaying
+    run-9 job 06's recorded exchange, it removes the brackets from the recorded steps (`greet()`
+    becomes `greet`); everything else it checks stays unchanged. This is the one allowed edit to an
+    existing test.
 63. **AC63** — Single-job live proof of AC62, before M52 (owner decision 2026-10-20): the prepared
     job 01 (`01-ts-farewell`) alone runs end to end on the live Mac under the same terms as AC56
     and AC58 (server API, FR81/FR82 models, scripted owner answers, a Claude session watching live
@@ -1937,6 +1942,14 @@ All proven against the live Mac Studio and Ollama, not mocks.
   not separately asked: the refused characters are `( ) { } / \` in new steps only, for both
   kits; double quotes stay allowed; the fix is within FR66 (no FR amendment, as AC55/AC57); AC63
   copies AC56/AC58's terms; AC64 copies AC59's terms and does not require job 01 to pass.
+
+- **M51zw: the old job-06 replay test meets the new bracket rule** (human, 2026-10-20). M51zw T1
+  made the proposal check refuse brackets in new steps; the M51zq-AC5 replay of run-9 job 06 then
+  fails (6/1 at 3bfc5e8, 7/0 at ab8e84e) because that recorded proposal used `greet()` in its
+  steps and is now refused before the part the test checks. Asked in plain words: tweak the old
+  test / allow empty brackets / remove the old test: "Tweak the old test (Recommended)" → AC62
+  amended (the replay strips `()` from the recorded steps first; nothing else in that test
+  changes).
 
 ## Open Questions
 
