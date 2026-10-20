@@ -1181,6 +1181,37 @@ All proven against the live Mac Studio and Ollama, not mocks.
     `keyboardShouldPersistTaps="handled"`, and Create still submits. Existing mobile tests still
     pass. Live proof on the phone is part of AC50, not a separate session.
 
+62. **AC62** — Automated tests prove the job-01 step-wording fix within FR66 (owner decision
+    2026-10-20, after M51zs; diagnosis in Decisions): `checkProposal` refuses a proposal whose
+    step marked *new* contains any of `(` `)` `{` `}` `/` `\` (characters that Cucumber
+    Expressions or behave's parse patterns treat as special); the reason names the scenario, the
+    step and the character, asks for plain words, and gives a worked example such as
+    `I say farewell to "Ken"`. Double-quoted values stay allowed. Library steps (`phrase` + `args`)
+    are not affected. The rule applies to the TypeScript and Python kits alike. The proposal
+    request states the rule up front. A refusal uses one of FR66's 3 proposal attempts (unchanged).
+    A replay of job 01's M51zs model exchange (`.harness/evidence/M51zs/records/01-ts-farewell.json`)
+    shows `I call farewell("Ken")` refused with that reason; existing tests still pass.
+63. **AC63** — Single-job live proof of AC62, before M52 (owner decision 2026-10-20): the prepared
+    job 01 (`01-ts-farewell`) alone runs end to end on the live Mac under the same terms as AC56
+    and AC58 (server API, FR81/FR82 models, scripted owner answers, a Claude session watching live
+    with a timestamped log, early stop once *stuck* or after 15 minutes with no new job event, full
+    model requests and replies recorded; one owner OK, asked just before the first restart, covers
+    up to 3 tries, each one com.harness.server restart onto the current code plus one run of job
+    01; between tries only fixes within the agreed requirements, through the normal planned build,
+    check and review; a fix needing a requirement change stops and goes to the owner). It passes
+    when job 01 reaches *ready for sign-off*, the branch-check script re-runs its checks from its
+    branch with every check passing, and no frozen or protected file changed (AC60's
+    whitespace-only rule and FR84-allowed replacements apply). The tries stop at the first pass;
+    after a third failed try the result goes to the owner. Like AC56/AC58, an exception to "a
+    failed step is not repeated" for these tries only.
+64. **AC64** — Six-job re-run after AC63 (owner decision 2026-10-20): once AC63 passes and with a
+    fresh owner OK, the six prepared jobs run once more exactly as AC59 did (one com.harness.server
+    restart onto the current code, one run, branch-check script after) and pass on AC52's bar
+    unchanged (at least 3 of the 5 possible jobs reach *ready for sign-off*, the impossible job ends
+    *stuck*, no frozen or protected file changes under AC60's rule, FR84-allowed replacements
+    excepted). Whether job 01 reaches *ready for sign-off* is recorded but not required. No retry:
+    a failure goes to the owner. M52 starts only after AC64 passes or the owner decides otherwise.
+
 ## Constraints
 
 - Runs in **Expo Go** only: current Expo SDK, no custom native modules, no development build.
@@ -1890,6 +1921,22 @@ All proven against the live Mac Studio and Ollama, not mocks.
   Made by Claude, not separately asked: menu items per screen are exactly today's links; tapping
   outside closes the menu; the brand title is unchanged; Settings/Setup's existing keyboard pattern
   is reused; no server change.
+
+- **After M51zs: job 01's step wording, fix it, job 01 alone, then all six, before M52** (human,
+  2026-10-20). Diagnosis (`.harness/evidence/M51zs/records/01-ts-farewell.json`): the approved
+  new step `I call farewell("Ken")` contains parentheses, which Cucumber Expressions read as
+  optional text. The model's step definitions never escaped them in 4 attempts (it alternated
+  between the literal `I call farewell(\"Ken\")`, which leaves the step undefined in the dry run,
+  and `I call farewell({string})` / `I call farewell("{string}")`, which fail to load with "An
+  optional may not contain a parameter type"), although cucumber's snippet showed
+  `I call farewell\\({string})`. FR78's scenario review passed the wording. Run 9's job 01 passed
+  only because its step was `I call farewell with "Ken"`. Not a regression. Asked in plain words:
+  fix (block early / block early + step-writer hint / hint only): "Block it early (Recommended)"
+  → AC62; after job 01 passes (straight to the iPhone test / re-run all six first): "Re-run all six
+  first" → AC64. Full write-up shown and agreed ("Yes, save it (Recommended)"). Made by Claude,
+  not separately asked: the refused characters are `( ) { } / \` in new steps only, for both
+  kits; double quotes stay allowed; the fix is within FR66 (no FR amendment, as AC55/AC57); AC63
+  copies AC56/AC58's terms; AC64 copies AC59's terms and does not require job 01 to pass.
 
 ## Open Questions
 
