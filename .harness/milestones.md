@@ -1615,7 +1615,7 @@ C4, C5, C7, C9, C11, C16
 
 ## M51zz — A job whose plan leaves an approved scenario uncovered gets a third plan attempt, and the planning request names every approved scenario
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1629,12 +1629,14 @@ C16 (jobs and projects, D-M36-1)
 
 ### As-Built
 
+.harness/as-built/M51zz.md - RECORDED: 5 of 5 files attributed, components C16, 3 edges, no claim mismatches
+
 ### Acceptance Criteria
 
-- [ ] **M51zz-AC1**: Through the server API with a scripted fake Ollama, a job whose first two plans each leave an approved scenario uncovered gets a third plan attempt, and a third plan that covers every approved scenario carries the job on to its tasks; a job whose three plans all leave a scenario uncovered ends *stuck* with a reason saying the plan was rejected 3 times. These tests fail on the code at c1a14fa.
-- [ ] **M51zz-AC2**: The planning request names every approved scenario (by name, with its label) and states that each one, *keeps working* scenarios included, must be listed under a task; a re-plan request still carries the earlier rejection reasons.
-- [ ] **M51zz-AC3**: A replay of M51zy job 01's recorded model exchange (`.harness/evidence/M51zy/records/01-ts-farewell.json`) through the server API, serving its recorded replies in recorded order, shows a third plan attempt made after the two recorded plans that leave `keeps_working` uncovered, and that third planning request names `keeps_working` with the coverage rule.
-- [ ] **M51zz-AC4**: Existing tests that use MAX_PLAN_ATTEMPTS or the planning request still pass in focused subsets run from server/ in the foreground (at least jobsPlan*.test.ts, jobsAllowList.test.ts, taskPlan.test.ts, jobsProposalPlainWords.test.ts), with an expectation of 2 plan attempts changed only to the amended 3; `bun run typecheck` exits 0. The full suite runs once at the end of the batch (M51zzb), not here.
+- [x] **M51zz-AC1**: Through the server API with a scripted fake Ollama, a job whose first two plans each leave an approved scenario uncovered gets a third plan attempt, and a third plan that covers every approved scenario carries the job on to its tasks; a job whose three plans all leave a scenario uncovered ends *stuck* with a reason saying the plan was rejected 3 times. These tests fail on the code at c1a14fa.
+- [x] **M51zz-AC2**: The planning request names every approved scenario (by name, with its label) and states that each one, *keeps working* scenarios included, must be listed under a task; a re-plan request still carries the earlier rejection reasons.
+- [x] **M51zz-AC3**: A replay of M51zy job 01's recorded model exchange (`.harness/evidence/M51zy/records/01-ts-farewell.json`) through the server API, serving its recorded replies in recorded order, shows a third plan attempt made after the two recorded plans that leave `keeps_working` uncovered, and that third planning request names `keeps_working` with the coverage rule.
+- [x] **M51zz-AC4**: Existing tests that use MAX_PLAN_ATTEMPTS or the planning request still pass in focused subsets run from server/ in the foreground (at least jobsPlan*.test.ts, jobsAllowList.test.ts, taskPlan.test.ts, jobsProposalPlainWords.test.ts), with an expectation of 2 plan attempts changed only to the amended 3; `bun run typecheck` exits 0. The full suite runs once at the end of the batch (M51zzb), not here.
 
 ### Baseline
 
@@ -1655,6 +1657,8 @@ c11ccc891ac31522e7681493b1b61a2852782476 on m51zz-three-plan-attempts
 - full server bun test - NOT RUN (owner instruction 2026-10-18: no full suite per milestone; runs once at batch end in M51zzb).
 
 ### Review
+
+- Cycle 1: PASS - tier Mid, reviewer sonnet (highest routed tier Mid: T1, T2 sonnet; T0 haiku), diff c11ccc8..64ce566, whole milestone, every criterion graded; per-criterion AC1-AC4 all PASS; findings 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; reviewer re-ran the focused set from server/ (10 files, 89 pass, 0 fail) and bun run typecheck (exit 0). Full suite not run (owner instruction 2026-10-18; batch end is M51zzb). No report file (PASS).
 
 ### Review Cycles
 
