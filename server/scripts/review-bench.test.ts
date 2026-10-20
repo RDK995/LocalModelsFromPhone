@@ -66,7 +66,10 @@ describe("held-out fixtures", () => {
       for (const e of entries) {
         const v = JSON.parse(readFileSync(join(out, e.file), "utf8"));
         const attempts: any[] = v.step_definition_attempts;
-        expect(v.scenario_reviews.length, `${e.set}/${e.job}`).toBeGreaterThanOrEqual(1);
+        // A bad variant whose proposal the plain-words rule refused (the refusal names the step and the character) is caught before any scenario review.
+        const record = JSON.parse(readFileSync(join(out, e.set, `${e.job}.record.json`), "utf8"));
+        const refusedByPlainWords = e.set === "bad" && (record.model_calls ?? []).some((c: any) => c.step === "proposal" && String(c.detail ?? "").includes("this new step contains the character"));
+        if (!refusedByPlainWords) expect(v.scenario_reviews.length, `${e.set}/${e.job}`).toBeGreaterThanOrEqual(1);
         if (e.set === "good") {
           expect(v.checks_frozen, `${e.job}`).toBe(true);
           expect(attempts).toHaveLength(1);

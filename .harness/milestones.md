@@ -1649,7 +1649,7 @@ Tasks:
 
 ## M51zzb — On the phone a sent-back proposal shows why its checks were sent back, and approve or reject works as before
 
-Status: BLOCKED
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1684,6 +1684,10 @@ Continuation 1 (BLOCKED) 2026-10-20:
 - T3 (cause of the 2 failures) Top, attempt 4 (routed Top: AMBIGUOUS, unclear bug), BLOCKED, no code change. Bisect in a scratchpad worktree (removed): ab8e84e 28 pass / 0 fail exit 0; 3bfc5e8 (M51zw T1, AC62) 26 pass / 2 fail exit 1, same two tests. Cause: AC62's new-step character check, server/src/jobs/scenarios.ts validateStep :215-221, scans the whole new_step including quoted text. scripts/m51-live-jobs.test.ts:215 proposes new_step `the greeting shouts "src/greet.ts"` (refused for `/`, so the driver's file-path rejection is never reached: "approved" not "rejected"); scripts/fixtures/review-holdout/bad/h01-py-shout.json proposes `context.result = shout(context.words)` (refused for `(` before any scenario review: 0 reviews). Orchestrator read AC62 (requirements.md:1195-1209), validateStep and both inputs directly; the diagnosis stands. Not caused by this batch (M51zz, M51zza, M51zzb T1). .harness/evidence/M51zzb/T3-diagnosis.log.
 - AC1, AC2: met by T1 (82fb1eb), awaiting review. AC3: not met (2 failing server tests), blocked on the decision below.
 
+Continuation 2 (IN_PROGRESS) 2026-10-20:
+- BLOCKED lifted 2026-10-20 (continuation 2): owner decision recorded and AGREED as the AC62 amendment in requirements commit 2c0229c ((a) text between a pair of double quotes is not checked by the plain-words rule; (b) server/scripts/review-bench.test.ts may count a plain-words refusal as caught, fixture h01-py-shout unchanged). Escalation resolved; the fix is T4.
+- T4 (AC3 prerequisite: amended AC62 (a) quoted text not checked, (b) review-bench counts a plain-words refusal as caught) Mid, attempt 3 (routed Mid: ORDINARY_IMPLEMENTATION), PASS — verifier: focused 82/0, m51-live-jobs.test.ts 17/0 (unchanged), review-bench.test.ts 11/0 (only the allowed edit), typecheck exit 0, red on 2c0229c 0/5; fixture h01-py-shout unchanged (.harness/evidence/M51zzb-T4-verifier.log).
+
 ### Validation
 
 ### Review
@@ -1694,6 +1698,7 @@ Continuation 1 (BLOCKED) 2026-10-20:
 
 ### Follow-ups
 
+- T4 review-bench edit (verifier observation): the skip predicate checks whether any proposal call in the job record was refused by the plain-words rule, not only the final one; with fixed fixture replays a refused proposal is refused on every attempt, so no current variant is known to be affected. Reviewer to judge.
 - Prettier: the four changed mobile files and shared/api.ts were already not prettier-clean at 8e4dab9, and T1's new lines are not prettier-clean either; eslint on jobsScreens.structure.test.ts has 14 pre-existing doublequote errors (unchanged count). Separate format cleanup if wanted.
 - Archived M51zz and M51zy (DEFERRED, settled by owner decision) detail to `.harness/archive/M51zz.md` and `.harness/archive/M51zy.md` at continuation 1 (milestones.md 1906 -> 1804 lines: 60 + 66 section lines out, two 12-line stubs in; archives 59 and 65 lines without the trailing blank). Nothing else archivable: the rest are stubs, M51zza is the most recently settled, M52 is BLOCKED.
 - Process gap: M51zw (AC62) changed checkProposal with focused tests only, so two script tests outside its subset broke unseen until this end-of-batch run. Consider adding scripts/m51-live-jobs.test.ts and scripts/review-bench.test.ts to the focused subset for any change to server/src/jobs/scenarios.ts.

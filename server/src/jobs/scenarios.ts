@@ -196,6 +196,18 @@ type Checked<T> = { ok: true; value: T } | { ok: false; reason: string; libraryM
 const fail = (reason: string): { ok: false; reason: string } => ({ ok: false, reason });
 const GROUP_NAMES = { given: "Given", when: "When", then: "Then" } as const;
 
+/** M51zzb: the first refused character outside double quotes; text between a pair of double quotes is not checked, an unpaired final quote checks the rest. */
+function firstSpecialOutsideQuotes(text: string): string | undefined {
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i]!;
+    if (c === '"') {
+      const close = text.indexOf('"', i + 1);
+      if (close !== -1) i = close;
+    } else if ((NEW_STEP_SPECIAL_CHARACTERS as readonly string[]).includes(c)) return c;
+  }
+  return undefined;
+}
+
 function validateStep(v: unknown, library: Set<string>, where: string): Checked<Step> {
   if (!isRecord(v)) return fail(`${where}: a step must be an object with a "phrase" and "args", or a "new_step".`);
   if (typeof v.phrase === "string") {
@@ -213,7 +225,7 @@ function validateStep(v: unknown, library: Set<string>, where: string): Checked<
     return { ok: true, value: { phrase: v.phrase, args: [...v.args] } };
   }
   if (nonEmpty(v.new_step)) {
-    const special = [...v.new_step].find((c) => (NEW_STEP_SPECIAL_CHARACTERS as readonly string[]).includes(c));
+    const special = firstSpecialOutsideQuotes(v.new_step);
     if (special !== undefined) {
       const braces = special === "{" || special === "}";
       return fail(newStepPlainWordsReason(where, v.new_step, special) + (braces ? ` ${NEW_STEP_BRACE_REASON}` : ""));
@@ -261,7 +273,7 @@ export const NEW_STEP_PLAIN_WORDS_EXAMPLE = 'I say farewell to "Ken"';
 
 /** M51zw: the plain-words rule, stated up front in the proposal request and reused in the refusal reason. */
 export const NEW_STEP_PLAIN_WORDS_RULE =
-  `A new step must be plain words: it must not contain any of ( ) { } / \\ because the step-definition tools read them as special characters. Double-quoted values are allowed; for example write ${NEW_STEP_PLAIN_WORDS_EXAMPLE}, not I call farewell("Ken").`;
+  `A new step must be plain words: it must not contain any of ( ) { } / \\ because the step-definition tools read them as special characters. Text between a pair of double quotes is not checked, so a double-quoted value may hold any character; for example write ${NEW_STEP_PLAIN_WORDS_EXAMPLE}, not I call farewell("Ken").`;
 
 /** M51zw: why a new step is refused: names the scenario, the step and the character, then states the rule. */
 export const newStepPlainWordsReason = (where: string, step: string, ch: string): string =>

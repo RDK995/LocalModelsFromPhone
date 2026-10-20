@@ -16,6 +16,7 @@ import {
   NEW_STEP_BRACE_REASON,
   NEW_STEP_SPECIAL_CHARACTERS,
   NEW_STEP_PLAIN_WORDS_EXAMPLE,
+  NEW_STEP_PLAIN_WORDS_RULE,
   NEW_STEP_MATCHES_LIBRARY,
   renderFeature,
   renderPlainText,
@@ -274,6 +275,46 @@ describe("M51zw: a new step is plain words", () => {
     const q = pyRaw();
     q.scenarios[0].when = [{ new_step: 'I say farewell to "Ken"' }];
     expect(checkProposal(q, PY_LIBRARY, keyed).ok).toBe(true);
+  });
+
+  for (const ch of ["/", "(", "\\"]) {
+    it(`M51zzb-AC62: a ${ch} inside a pair of double quotes is not checked, the same ${ch} outside quotes is still refused`, () => {
+      const inside = raw();
+      inside.scenarios[0].when = [{ new_step: `the greeting shouts "a${ch}b"` }];
+      expect(checkProposal(inside, lib).ok).toBe(true);
+      const outside = raw();
+      const text = `say "a${ch}b" then c${ch}d`;
+      outside.scenarios[0].when = [{ new_step: text }];
+      const r = checkProposal(outside, lib);
+      if (r.ok) throw new Error(`expected "${text}" to be rejected`);
+      expect(r.reason).toContain('Scenario "Greet Ann", When step "' + text + '"');
+      expect(r.reason).toContain(`the character "${ch}"`);
+    });
+  }
+
+  it("M51zzb-AC62: a file path in quotes is accepted, text after an unpaired double quote is still checked", () => {
+    const ok = raw();
+    ok.scenarios[0].when = [{ new_step: 'the greeting shouts "src/greet.ts"' }];
+    expect(checkProposal(ok, lib).ok).toBe(true);
+    const unpaired = raw();
+    unpaired.scenarios[0].when = [{ new_step: 'say "a/b' }];
+    const r = checkProposal(unpaired, lib);
+    if (r.ok) throw new Error("expected the unpaired quote step to be rejected");
+    expect(r.reason).toContain('the character "/"');
+    const third = raw();
+    third.scenarios[0].when = [{ new_step: 'say "a" and "b" then "c/d' }];
+    const r3 = checkProposal(third, lib);
+    if (r3.ok) throw new Error("expected the third unpaired quote step to be rejected");
+    expect(r3.reason).toContain('the character "/"');
+    const call = raw();
+    call.scenarios[0].when = [{ new_step: 'I call farewell("Ken")' }];
+    const rc = checkProposal(call, lib);
+    if (rc.ok) throw new Error("expected farewell(...) to be rejected");
+    expect(rc.reason).toContain('the character "("');
+  });
+
+  it("M51zzb-AC62: the rule text says text between a pair of double quotes is not checked", () => {
+    expect(NEW_STEP_PLAIN_WORDS_RULE).toContain("between a pair of double quotes is not checked");
   });
 
   it("M51zw-AC1: library steps with {placeholders} are not affected, with and without a keyed library", () => {
