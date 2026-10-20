@@ -31025,7 +31025,7 @@
       "architecture": "C16 (jobs and projects, D-M36-1)",
       "requirements": [],
       "traces": "AC62",
-      "status": "BLOCKED",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "ab8e84eb31fe1db1bd3bb76fc45c1a89338b80b4 on m51zw-new-step-plain-words",
@@ -31065,7 +31065,8 @@
       "validation": [],
       "follow_ups": [
         "State-file size at AC62-AC64 planning: milestones.md 1636 -> 1758 lines, well past 400, but every settled milestone except M51zv (most recently settled, kept) is already an archived stub, and M52 is BLOCKED (kept); nothing archivable, nothing moved.",
-        "BLOCKED for the owner (2026-10-20, implementation phase after T2). Human Escalation Contract:\n  Problem: the agreed AC62 rule (no ( ) { } / \\ in a new step) breaks an existing test that AC5 says must pass unchanged. M51zq-AC5 in server/src/http/jobsProposalRetryFixes.test.ts replays run-9 job 06's recorded model replies; the first recorded proposal contains the new steps `greet() is called with no arguments` and `the result of greet() is \"Hello, friend!\"`. The new rule refuses that proposal, so the scenario review the test checks is never asked for and the test fails at line 202 (`requests.find(isReview)` undefined). M51zw-AC1 (refuse parentheses) and M51zw-AC5 (that test passes, none removed or weakened) cannot both hold with the recorded replies as they are.\n  Requirement/milestone affected: AC62; M51zw-AC1, M51zw-AC5 (and the M51zq-AC5 test from AC57-AC59's work).\n  Attempts made: 1. T1 (Mid, accepted 3bfc5e8): rule + unit tests, 73/0. 2. T2 (Mid): prompt states the rule + API tests for both kits, new tests green, typecheck 0; packet command 45/1. Verifier ran jobsProposalRetryFixes.test.ts in temporary worktrees: ab8e84e 7 pass/0 fail, 3bfc5e8 6 pass/1 fail, same failure; record checked: first proposal reply has `greet()` in two new steps. Nothing in the repository resolves it: the rule has no switch, and allowing `()` would let the same Cucumber optional-text trap back in (job 06's own wording `greet()` would hit it).\n  Remaining issue: the old replay test needs changing, or the rule needs an exception; either is the owner's call. T3 (replay of M51zs job 01, AC4) is packeted and not started.\n  Recommended decision: let the old replay test be adjusted so it still checks what it was written for: before serving run-9 job 06's first recorded proposal, rewrite `greet()` to `greet` in its two new steps (the rest of the recording served unchanged), with a comment citing AC62. Then run T3 and the focused groups and send M51zw to review."
+        "BLOCKED for the owner (2026-10-20, implementation phase after T2). Human Escalation Contract:\n  Problem: the agreed AC62 rule (no ( ) { } / \\ in a new step) breaks an existing test that AC5 says must pass unchanged. M51zq-AC5 in server/src/http/jobsProposalRetryFixes.test.ts replays run-9 job 06's recorded model replies; the first recorded proposal contains the new steps `greet() is called with no arguments` and `the result of greet() is \"Hello, friend!\"`. The new rule refuses that proposal, so the scenario review the test checks is never asked for and the test fails at line 202 (`requests.find(isReview)` undefined). M51zw-AC1 (refuse parentheses) and M51zw-AC5 (that test passes, none removed or weakened) cannot both hold with the recorded replies as they are.\n  Requirement/milestone affected: AC62; M51zw-AC1, M51zw-AC5 (and the M51zq-AC5 test from AC57-AC59's work).\n  Attempts made: 1. T1 (Mid, accepted 3bfc5e8): rule + unit tests, 73/0. 2. T2 (Mid): prompt states the rule + API tests for both kits, new tests green, typecheck 0; packet command 45/1. Verifier ran jobsProposalRetryFixes.test.ts in temporary worktrees: ab8e84e 7 pass/0 fail, 3bfc5e8 6 pass/1 fail, same failure; record checked: first proposal reply has `greet()` in two new steps. Nothing in the repository resolves it: the rule has no switch, and allowing `()` would let the same Cucumber optional-text trap back in (job 06's own wording `greet()` would hit it).\n  Remaining issue: the old replay test needs changing, or the rule needs an exception; either is the owner's call. T3 (replay of M51zs job 01, AC4) is packeted and not started.\n  Recommended decision: let the old replay test be adjusted so it still checks what it was written for: before serving run-9 job 06's first recorded proposal, rewrite `greet()` to `greet` in its two new steps (the rest of the recording served unchanged), with a comment citing AC62. Then run T3 and the focused groups and send M51zw to review.",
+        "Escalation resolved by the owner 2026-10-20 (recorded in requirements commit 2873576, AC62 amendment + Decisions entry \"M51zw: the old job-06 replay test meets the new bracket rule\"). Question asked in plain words: \"One old test replays a saved conversation that contains brackets, and the new rule now stops it early. How should we handle it?\" Options: \"Tweak the old test (Recommended)\" / \"Allow empty brackets\" / \"Remove the old test\". Owner's answer (verbatim, selected option): \"Tweak the old test (Recommended)\". Effect: the existing M51zq-AC5 replay test (server/src/http/jobsProposalRetryFixes.test.ts) may strip the brackets from run-9 job 06's recorded steps before replaying (greet() -> greet); nothing else it checks changes; this is the one allowed edit to an existing test. M51zw set back to IN_PROGRESS."
       ],
       "complexity_signals": [],
       "ordering_decision": "Ordering: inserted after M51zv and before M52 by the owner decision 2026-10-20 on the M51zs job 01 diagnosis (requirements Decisions, \"After M51zs: job 01's step wording, fix it, job 01 alone, then all six, before M52\"), \"Block it early (Recommended)\", \"Re-run all six first\", full write-up agreed \"Yes, save it (Recommended)\", agreed as AC62-AC64 in requirements commit 83c6464: M51zw (AC62: new steps may not contain ( ) { } / \\, automated with a scripted fake Ollama and a replay of M51zs job 01) -> M51zx (AC63: job 01 alone on the live Mac, watched, up to 3 tries under one owner OK) -> M51zy (AC64: six-job re-run once, with a fresh owner OK, AC52's bar unchanged, job 01 recorded not required) -> M52, which starts only after M51zy passes or the owner decides otherwise (AC64). Split on IMPLEMENTATION_PLUS_LIVE_PROOF (offline code kept apart from the live proofs) and MULTIPLE_OUTCOMES (three independently demonstrable outcomes: the fix in tests, the single-job live pass, the six-job run). AC62-AC64 amend no FR (fix within FR66), so no FR is owned; each milestone traces to its AC. Same shape as M51zq -> M51zr -> M51zs.",
@@ -31129,9 +31130,30 @@
           },
           "attempts": [],
           "status": "NOT STARTED (waiting on owner decision)"
+        },
+        {
+          "id": "M51zw-T4",
+          "title": "M51zq-AC5 replay test strips brackets from run-9 job 06's recorded steps (AC62 amendment)",
+          "packet": ".harness/tasks/M51zw-T4.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "the one owner-allowed edit to an existing test; weakening it would be costly"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "detail": "verifier: bun test src/http/jobsProposalRetryFixes.test.ts exit 0, 7 pass/0 fail, 77 expects; one hunk: AC62 comment, replaceAll greet()->greet and greet(\"Ken\")->greet \"Ken\" on proposal replies only, guard expect no ( ) in served new_steps; no expect/test removed or modified (.harness/evidence/M51zw-T4-verifier.log)"
+            }
+          ],
+          "status": "ACCEPTED"
         }
       ],
-      "next_step": "Owner decides how M51zq-AC5's replay test meets the AC62 rule; then a fix task for that test (Cheap/Mid), T3, focused groups + typecheck, REVIEW."
+      "next_step": "T4 (replay-test bracket strip, Mid), T3 (job 01 replay + AC1 test relabel, Cheap), focused AC5 groups + typecheck, REVIEW."
     },
     "M51zx": {
       "id": "M51zx",

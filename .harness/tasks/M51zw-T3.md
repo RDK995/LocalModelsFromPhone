@@ -22,14 +22,17 @@ Relevant Files:
 - .harness/evidence/M51zs/records/01-ts-farewell.json (read-only input)
 - server/src/jobs/scenarios.ts (reason function / constants to import)
 
+Second, small item (added 2026-10-20 before the first attempt): in server/src/jobs/scenarios.test.ts two tests from T1 are titled "M51zw-AC2: ..." (around lines 270 and 279: "a new_step with a double-quoted value and no special character is accepted..." and "library steps with {placeholders} are not affected...") but they test M51zw-AC1's clauses. Change only the "M51zw-AC2" prefix in those two titles to "M51zw-AC1". Nothing else in that file changes.
+
 Files Allowed To Change:
 - server/src/http/jobsProposalPlainWords.test.ts (add the test; do not change T2's existing tests)
+- server/src/jobs/scenarios.test.ts (only the two title prefixes above)
 
 Constraints:
-- Do not modify the evidence record. Do not change production code. Do not weaken tests. Never git stash, never commit. Foreground tests only.
+- Do not modify the evidence record. Do not change production code. Do not weaken tests. Never git stash, never commit. Foreground tests only. Another worker may concurrently edit server/src/http/jobsProposalRetryFixes.test.ts — do not touch it, and ignore its changes in git status.
 
 Tests (run from /Users/ryankenny/Projects/CodingHarnessv2/server):
-bun test src/http/jobsProposalPlainWords.test.ts
+bun test src/http/jobsProposalPlainWords.test.ts src/jobs/scenarios.test.ts
 
 Return:
 - Summary

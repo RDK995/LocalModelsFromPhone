@@ -186,7 +186,12 @@ describe("M51zq replay: run-9 job 06 recorded model exchange", () => {
     replies.length = 0;
     requests.length = 0;
     const [questionsReply] = recorded("questions");
-    const proposalReplies = recorded("proposal");
+    // AC62 amendment (2026-10-20, owner decision "Tweak the old test"): a new step may no longer contain ( ), so the
+    // brackets are removed from the recorded steps before they are served (greet() becomes greet).
+    const proposalReplies = recorded("proposal").map((r) => r.replaceAll("greet()", "greet").replaceAll('greet(\\"Ken\\")', 'greet \\"Ken\\"'));
+    for (const r of proposalReplies) {
+      for (const step of [...r.matchAll(/"new_step":\s*"((?:[^"\\]|\\.)*)"/g)].map((m) => m[1])) expect(step).not.toMatch(/[()]/);
+    }
     const [reviewReply] = recorded("scenario_review");
     replies.push(questionsReply);
     const created = (await (await post("/v1/jobs", { project: "m51-py", request: record.request })).json()) as any;
