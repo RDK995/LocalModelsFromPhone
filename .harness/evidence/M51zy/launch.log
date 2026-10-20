@@ -1,0 +1,4 @@
+launch 2026-10-20T12:31:08Z
+driver pids 83437 (bash) 83438 (bun), alive
+first job 1a3ea988-232f-4c53-9d91-6145ec94939d (01-ts-farewell) asked for
+state clarifying waiting_for None events 3 last ('proposal_rejected', '2026-10-20T12:31:17.786Z')

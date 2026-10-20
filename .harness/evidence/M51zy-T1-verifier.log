@@ -1,0 +1,9 @@
+VERIFIER M51zy-T1 at 2026-10-20T12:31:56Z
+Commit at check: 4da5f5cfd8598b2f1e4bb2311faa8a09ea8cc80b (HEAD commit 2026-10-20T13:31:21+01:00)
+Command: bash -c 'cd /Users/ryankenny/Projects/CodingHarnessv2/.harness/evidence/M51zy && test "$(cat readiness.exit)" = 0 && ! grep -q "^FAIL" readiness.log && test -s restart.log && grep "asked for" live-run.log && pgrep -fl m51-live-jobs'
+Exit status: 0
+Output:
+2026-10-20T12:31:08.501Z 01-ts-farewell: job 1a3ea988-232f-4c53-9d91-6145ec94939d asked for
+83437 bash -c PHONE_MODELS_TOKEN_FILE=... (driver wrapper)
+83438 bun run scripts/m51-live-jobs.ts --jobs-dir ../.harness/evidence/M51/jobs --out-dir ../.harness/evidence/M51zy
+launchd: com.harness.server runs=11 pid=83219 (one WILL_SPAWN at 2026-10-20 13:30:46 local = 12:30:46Z in system log)

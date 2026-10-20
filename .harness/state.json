@@ -31408,14 +31408,17 @@
           "text": "Before any restart the owner is asked in plain words and agrees to one com.harness.server restart onto the current code plus one run of the six prepared jobs (answer recorded verbatim; earlier agreements, including M51zx's, do not carry over); a read-only readiness check then shows the server running that code with the FR81 job model, the FR82 review model and the pinned Ollama version.",
           "status": "PENDING",
           "evidence": [
-            "Owner agreement 2026-10-20 (fresh, asked in plain words by the implement session after M51zx DONE 795252d, before any restart; M51zx's and every earlier agreement not relied on). Question asked (verbatim): \"Test job 01 (the small \"farewell\" job) now passes on its own on the Mac — the brackets fix worked first time. The last check before the iPhone test is to run all six practice jobs together once more, the same way as yesterday's run. This makes sure the fix didn't break any of the others. To do that I restart the Mac's job server onto the new code and run all six jobs once. Last time this took about 45 minutes, and the server can't do anything else while it runs. There is only one go: no retries. To pass, at least 3 of the 5 jobs that can be finished need to finish properly. The one job that's impossible on purpose needs to end up stuck. Job 01 passing is a bonus, not a requirement. If it falls short, I come back to you. OK to go ahead?\" Options offered: \"Yes, run all six (Recommended)\" / \"Not now\". Owner's answer (verbatim): \"Yes, run all six (Recommended)\". Covers exactly one com.harness.server restart onto the current code plus one run of the six prepared jobs, for M51zy only; no retry."
+            "Owner agreement 2026-10-20 (fresh, asked in plain words by the implement session after M51zx DONE 795252d, before any restart; M51zx's and every earlier agreement not relied on). Question asked (verbatim): \"Test job 01 (the small \"farewell\" job) now passes on its own on the Mac — the brackets fix worked first time. The last check before the iPhone test is to run all six practice jobs together once more, the same way as yesterday's run. This makes sure the fix didn't break any of the others. To do that I restart the Mac's job server onto the new code and run all six jobs once. Last time this took about 45 minutes, and the server can't do anything else while it runs. There is only one go: no retries. To pass, at least 3 of the 5 jobs that can be finished need to finish properly. The one job that's impossible on purpose needs to end up stuck. Job 01 passing is a bonus, not a requirement. If it falls short, I come back to you. OK to go ahead?\" Options offered: \"Yes, run all six (Recommended)\" / \"Not now\". Owner's answer (verbatim): \"Yes, run all six (Recommended)\". Covers exactly one com.harness.server restart onto the current code plus one run of the six prepared jobs, for M51zy only; no retry.",
+            "Readiness after the one owner-agreed restart (T1): exactly one kickstart 2026-10-20T12:30:46Z, pid 78137 -> 83219, launchd runs 10 -> 11 (restart.log; verifier saw exactly one spawn for 83219 in the launchd log); readiness.log exit 0 (readiness.exit), failures 0 - started-after-head (HEAD ab5e686 committed 13:30:14+01:00, server start 13:30:46+01:00), job model qwen3-coder-next:latest num_ctx 32768 (FR81), review_model qwen3.8:27b and installed (FR82), Ollama 0.32.14; post-restart job counts unchanged."
           ]
         },
         {
           "id": "M51zy-AC2",
           "text": "The six prepared jobs run once through the server API on the live Mac exactly as AC59's run (M51zs) did, with scripted owner answers; pass rate, wall time per job and model calls per job are recorded and the job records saved under `.harness/evidence/M51zy/`; there is no retry, and a failure is taken to the owner.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "Launch (T1): the M51zm driver (server/scripts/m51-live-jobs.ts --jobs-dir ../.harness/evidence/M51/jobs --out-dir ../.harness/evidence/M51zy, same flags as M51zs/run 9, all six specs, scripted owner answers) launched once at 2026-10-20T12:31:08Z (launch.log, driver.pid 83437/83438; verifier saw one driver instance); first job 01-ts-farewell id 1a3ea988-232f-4c53-9d91-6145ec94939d asked for at 12:31:08.501Z."
+          ]
         },
         {
           "id": "M51zy-AC3",
@@ -31437,7 +31440,27 @@
       "planning_notes": [
         "Planning note: Planned 2026-10-20 (owner decision 2026-10-20 on the M51zs job 01 diagnosis (requirements Decisions, \"After M51zs: job 01's step wording, fix it, job 01 alone, then all six, before M52\"), \"Block it early (Recommended)\", \"Re-run all six first\", full write-up agreed \"Yes, save it (Recommended)\", agreed as AC62-AC64 in requirements commit 83c6464). Size/shape: 4 criteria (run it); shape OK (server API on the live Mac). Needs a fresh owner OK first (AC1); part 3 of a three-way plan split on IMPLEMENTATION_PLUS_LIVE_PROOF and MULTIPLE_OUTCOMES."
       ],
-      "reviews": []
+      "reviews": [],
+      "tasks": [
+        {
+          "id": "M51zy-T1",
+          "packet": ".harness/tasks/M51zy-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "live Mac operation with one owner-consented restart and one detached driver launch"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "verifier": ".harness/evidence/M51zy-T1-verifier.log"
+            }
+          ]
+        }
+      ]
     },
     "M52": {
       "id": "M52",

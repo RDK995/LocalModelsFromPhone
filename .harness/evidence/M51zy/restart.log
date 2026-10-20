@@ -1,0 +1,7 @@
+kickstart exit 0 at 2026-10-20T12:30:46Z
+200
+restart time 2026-10-20T12:30:46Z
+old pid 78137 start Tue 20 Oct 12:41:06 2026 (runs 10)
+new pid 83219 start Tue 20 Oct 13:30:46 2026    
+	runs = 11
+kickstart calls: 1

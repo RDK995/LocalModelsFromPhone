@@ -1,0 +1,23 @@
+time 2026-10-20T12:30:40Z
+--- status
+?? .harness/evidence/M51zy/
+--- HEAD
+ab5e686f3a53a4f95c52a48240fe641d816ab570
+2026-10-20T13:30:14+01:00
+--- driver procs
+pgrep exit 1
+ls: .harness/evidence/M51zy/live-run.log: No such file or directory
+--- holdsQueue
+const holdsQueue = (j: Job): boolean =>
+  j.state === "running" ||
+  j.state === "interrupted" ||
+  j.state === "stopped" ||
+  (j.state === "waiting_for_you" && (j.waiting_for === "package" || j.waiting_for === "library_step" || j.waiting_for === "task_question"));
+--- launchd
+	runs = 10
+	pid = 78137
+old pid 78137 start: Tue 20 Oct 12:41:06 2026    
+curl exit 0
+{'ready_for_sign_off': 13, 'stuck': 52, 'thrown_away': 4}
+--- ollama ps
+{"models":[{"name":"qwen3-coder-next:latest","model":"qwen3-coder-next:latest","size":52193153513,"digest":"ca06e9e4087c714d44355bf954099187890e63084b4a632b8e9956c4b9492074","details":{"parent_model":"","format":"gguf","family":"qwen3next","families":["qwen3next"],"parameter_size":"79.7B","quantization_level":"Q4_K_M"},"expires_at":"2319-01-30T11:34:14.046573807Z","size_vram":52193153513,"context_length":32768}]}
