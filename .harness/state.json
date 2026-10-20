@@ -31151,6 +31151,34 @@
             }
           ],
           "status": "ACCEPTED"
+        },
+        {
+          "id": "M51zw-T5",
+          "title": "typecheck error in T4's replay-test transform",
+          "packet": ".harness/tasks/M51zw-T5.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "one-line type fix; tsc settles it"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "BLOCKED",
+              "detail": "(r: string) fixed TS7006, then TS2550 replaceAll not in TS lib; packet limited to annotation"
+            },
+            {
+              "attempt": 2,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "detail": "packet widened: replaceAll -> split/join same strings, line 191 only; verifier: bun run typecheck exit 0 (whole project incl. T3's uncommitted files) && bun test src/http/jobsProposalRetryFixes.test.ts 7/0 (.harness/evidence/M51zw-T5-verifier.log)"
+            }
+          ],
+          "status": "ACCEPTED"
         }
       ],
       "next_step": "T4 (replay-test bracket strip, Mid), T3 (job 01 replay + AC1 test relabel, Cheap), focused AC5 groups + typecheck, REVIEW."

@@ -188,7 +188,7 @@ describe("M51zq replay: run-9 job 06 recorded model exchange", () => {
     const [questionsReply] = recorded("questions");
     // AC62 amendment (2026-10-20, owner decision "Tweak the old test"): a new step may no longer contain ( ), so the
     // brackets are removed from the recorded steps before they are served (greet() becomes greet).
-    const proposalReplies = recorded("proposal").map((r) => r.replaceAll("greet()", "greet").replaceAll('greet(\\"Ken\\")', 'greet \\"Ken\\"'));
+    const proposalReplies = recorded("proposal").map((r: string) => r.split("greet()").join("greet").split('greet(\\"Ken\\")').join('greet \\"Ken\\"'));
     for (const r of proposalReplies) {
       for (const step of [...r.matchAll(/"new_step":\s*"((?:[^"\\]|\\.)*)"/g)].map((m) => m[1])) expect(step).not.toMatch(/[()]/);
     }
