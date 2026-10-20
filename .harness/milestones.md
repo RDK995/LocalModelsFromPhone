@@ -1649,7 +1649,7 @@ Tasks:
 
 ## M51zzb — On the phone a sent-back proposal shows why its checks were sent back, and approve or reject works as before
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -1687,8 +1687,16 @@ Continuation 1 (BLOCKED) 2026-10-20:
 Continuation 2 (IN_PROGRESS) 2026-10-20:
 - BLOCKED lifted 2026-10-20 (continuation 2): owner decision recorded and AGREED as the AC62 amendment in requirements commit 2c0229c ((a) text between a pair of double quotes is not checked by the plain-words rule; (b) server/scripts/review-bench.test.ts may count a plain-words refusal as caught, fixture h01-py-shout unchanged). Escalation resolved; the fix is T4.
 - T4 (AC3 prerequisite: amended AC62 (a) quoted text not checked, (b) review-bench counts a plain-words refusal as caught) Mid, attempt 3 (routed Mid: ORDINARY_IMPLEMENTATION), PASS — verifier: focused 82/0, m51-live-jobs.test.ts 17/0 (unchanged), review-bench.test.ts 11/0 (only the allowed edit), typecheck exit 0, red on 2c0229c 0/5; fixture h01-py-shout unchanged (.harness/evidence/M51zzb-T4-verifier.log).
+- T2 (AC3) Cheap, attempt 2 (re-run after T4, commit ea6a384), PASS — 127 server files in 16 foreground groups (max 204 s): 1418 pass / 0 fail; mobile 1028/0; server + mobile typecheck exit 0. Verifier: file list rediscovered identical, group logs sum to 1418/0, group 01 re-run 153/0 exit 0, group 14 +5 = T4's new tests (.harness/evidence/M51zzb/run2/full-suite-summary.md, .harness/evidence/M51zzb-T2-verifier.log). Run 1's failing logs kept one level up.
+- AC1, AC2: T1 (82fb1eb). AC3: T2 attempt 2. All three await review.
 
 ### Validation
+
+- `cd server && perl -e 'alarm shift; exec @ARGV' 570 bun test <group files>` — 16 foreground groups of <=8 files from .harness/evidence/M51zzb/run2/server-suite-files.txt; on ea6a384 1418 pass / 0 fail, every group exit 0, max 204 s (.harness/evidence/M51zzb/run2/full-suite-summary.md)
+- `cd mobile && perl -e 'alarm shift; exec @ARGV' 570 bun test` — 1028 pass / 0 fail, exit 0
+- `cd server && bun run typecheck; cd mobile && bun run typecheck` — both exit 0
+- Focused for T4: `cd server && bun test src/jobs/scenarios.test.ts src/http/jobsProposalPlainWords.test.ts src/http/jobsProposalRetryFixes.test.ts scripts/m51-live-jobs.test.ts scripts/review-bench.test.ts` — 82/0 + 17/0 + 11/0
+- Focused for T1: `cd mobile && bun test src/ui/jobsScreen.test.ts src/app-routing/jobsScreens.structure.test.ts` — 72/0
 
 ### Review
 

@@ -31896,7 +31896,7 @@
         "FR67"
       ],
       "traces": "FR67, AC65",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "8e4dab933a30e432c68b6ead26d9af8a813c27dd on m51zzb-phone-sent-back-note",
@@ -31906,22 +31906,34 @@
           "id": "M51zzb-AC1",
           "text": "Mobile unit tests (mobile/src/ui/jobsScreen.test.ts) show that an open proposal carrying the sent-back note yields a heading saying the checks were sent back and one line per scenario naming it and what happened, that a proposal without the note yields none, and that the existing review-objection model is unchanged. These tests fail on the code at c1a14fa.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T1 82fb1eb: jobsScreen.test.ts sentBackNote tests, red then green (.harness/evidence/M51zzb-T1-verifier.log)"
+          ]
         },
         {
           "id": "M51zzb-AC2",
           "text": "The job screen (mobile/src/app/job/[id].tsx) renders the sent-back note with the re-offered proposal, above Approve and Reject (testID job-sent-back-note), and Approve, Reject and the reject note are unchanged, shown by the mobile test suite's route checks; the mobile test suite and typecheck pass.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T1 82fb1eb: jobsScreens.structure.test.ts M51zzb-AC2 route check; mobile 1028/0, typecheck 0 (.harness/evidence/M51zzb-T1-verifier.log; run2 mobile-suite.log)"
+          ]
         },
         {
           "id": "M51zzb-AC3",
           "text": "End of batch (owner instruction 2026-10-18): the full server `bun test` runs once, in foreground groups each under the 10-minute shell limit (never backgrounded), with every test passing, and the full mobile test suite passes; the group commands, counts and exit statuses are saved under `.harness/evidence/M51zzb/`.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T2 attempt 2 on ea6a384 after T4: server 1418/0 in 16 foreground groups, mobile 1028/0 (.harness/evidence/M51zzb/run2/, .harness/evidence/M51zzb-T2-verifier.log)"
+          ]
         }
       ],
-      "validation": [],
+      "validation": [
+        "cd server && perl -e 'alarm shift; exec @ARGV' 570 bun test <group files>  # 16 foreground groups of <=8 files from .harness/evidence/M51zzb/run2/server-suite-files.txt; on ea6a384 1418 pass / 0 fail, every group exit 0, max 204 s (.harness/evidence/M51zzb/run2/full-suite-summary.md)",
+        "cd mobile && perl -e 'alarm shift; exec @ARGV' 570 bun test  # 1028 pass / 0 fail, exit 0",
+        "cd server && bun run typecheck; cd mobile && bun run typecheck  # both exit 0",
+        "Focused for T4: cd server && bun test src/jobs/scenarios.test.ts src/http/jobsProposalPlainWords.test.ts src/http/jobsProposalRetryFixes.test.ts scripts/m51-live-jobs.test.ts scripts/review-bench.test.ts  # 82/0 + 17/0 + 11/0",
+        "Focused for T1: cd mobile && bun test src/ui/jobsScreen.test.ts src/app-routing/jobsScreens.structure.test.ts  # 72/0"
+      ],
       "follow_ups": [
         "Prettier: the four changed mobile files and shared/api.ts were already not prettier-clean at 8e4dab9, and T1's new lines are not prettier-clean either (verifier); eslint on jobsScreens.structure.test.ts has 14 pre-existing doublequote errors (same count before and after). Separate format cleanup if wanted.",
         "Archived M51zz and M51zy (DEFERRED, settled by owner decision) detail to .harness/archive/M51zz.md and .harness/archive/M51zy.md at continuation 1 (milestones.md 1906 -> 1804 lines: 60 + 66 section lines out, two 12-line stubs in; archives 59 and 65 lines without the trailing blank). Nothing else archivable: the rest are stubs, M51zza is the most recently settled, M52 is BLOCKED.",
@@ -31974,9 +31986,16 @@
               "model": "haiku",
               "result": "FAIL",
               "detail": "run completed correctly but AC3 not met (worker report, not yet verifier-checked): on 82fb1eb, 127 server files in 16 foreground groups of <=8 files (max 205 s), 1413 tests, 1411 pass, 2 fail; both fail again run alone: scripts/m51-live-jobs.test.ts 'rejects a proposal whose quoted expected value is a file path...' (expected rejected, got approved) and scripts/review-bench.test.ts 'held-out fixtures > ... bad variants reach the reviews' (bad/h01-py-shout 0 >= 1); mobile 1028/0 exit 0; typechecks exit 0; .harness/evidence/M51zzb/full-suite-summary.md. Not a worker failure: the run must be repeated after T3."
+            },
+            {
+              "attempt": 2,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "detail": "re-run on ea6a384: 127 server files (fresh list, identical to run 1) in 16 foreground groups, max 204 s, 1418 pass / 0 fail (group 14 193->198 = the 5 tests added in ea6a384; group 01 151/2 -> 153/0); mobile 1028/0 exit 0; server + mobile typecheck exit 0. Verifier PASS: file list rediscovered (diff empty, no duplicates), group logs all 0 fail summing to 1418, group 01 re-run 153/0 exit 0 (157 s), scenarios.test.ts 67/0, mobile 1028/0, typechecks 0, tree clean outside .harness/; per-group exit codes for 02-16 are the worker's (logs show bun summaries with 0 fail). .harness/evidence/M51zzb/run2/full-suite-summary.md, .harness/evidence/M51zzb-T2-verifier.log"
             }
           ],
-          "status": "PENDING_RERUN"
+          "status": "ACCEPTED"
         },
         {
           "id": "M51zzb-T3",
