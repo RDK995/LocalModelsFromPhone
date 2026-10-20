@@ -1675,7 +1675,7 @@ c11ccc891ac31522e7681493b1b61a2852782476 on m51zz-three-plan-attempts
 
 ## M51zza — A scenario the red gate shows mislabelled twice in a row sends the job back to the proposer, and the rewritten checks go to the owner again
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1698,6 +1698,8 @@ C16 (jobs and projects, D-M36-1)
 - [ ] **M51zza-AC5**: Existing tests in the red gate, scenario proposal and review, and stuck-reason areas still pass in focused subsets run from server/ in the foreground (at least jobsRedGate*.test.ts, jobsProposals.test.ts, jobsScenarioReview.test.ts, jobsStuckReason.test.ts, jobsStepDefinitionReview*.test.ts, src/jobs/redGate*.test.ts, src/jobs/scenarios.test.ts); `bun run typecheck` exits 0.
 
 ### Baseline
+
+45832e282888695df72bb9cfcd0b07ddca59b31b on m51zza-mislabel-send-back
 
 ### Evidence
 

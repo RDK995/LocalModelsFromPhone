@@ -31667,10 +31667,10 @@
       "architecture": "C16 (jobs and projects, D-M36-1)",
       "requirements": [],
       "traces": "FR67, AC65",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "45832e282888695df72bb9cfcd0b07ddca59b31b on m51zza-mislabel-send-back",
       "as_built": null,
       "criteria": [
         {
@@ -31714,7 +31714,21 @@
         "Planning note: Planned 2026-10-20 (owner decision 2026-10-20 after the M51zy diagnosis (requirements Decisions, \"After M51zy: planner gets 3 tries, mislabelled checks go back, then all six once more\"; .harness/evidence/M51zy/diagnosis.md, 4de7403), option \"3\", \"AI redoes, you re-approve (Recommended)\", \"Same problem twice in a row (Recommended)\", \"One go, like before (Recommended)\", full write-up agreed \"Yes, save it (Recommended)\", agreed as FR67 and FR68 amended, AC65 and AC66 in requirements commit c1a14fa). Size/shape: 5 criteria (run it); shape OK (server API with a scripted fake Ollama, replays of recorded jobs). One signal CONCURRENCY_LIFECYCLE, seam-checked (phone note to M51zzb, live run to M51zzc). Part 2 of the four-way plan split."
       ],
       "reviews": [],
-      "tasks": []
+      "tasks": [
+        {
+          "id": "M51zza-T1",
+          "title": "mislabel send-back to proposer, sent_back note, max 2 send-backs; API tests for AC3/AC4",
+          "packet": ".harness/tasks/M51zza-T1.md",
+          "routing": {
+            "tier": "Top",
+            "model": "opus",
+            "reason_code": "DIFFICULT_CONCURRENCY",
+            "detail": "new job lifecycle transition out of the async step-definition loop back to proposal and owner approval, then restart with fresh attempts"
+          },
+          "attempts": [],
+          "status": "IN_PROGRESS"
+        }
+      ]
     },
     "M51zzb": {
       "id": "M51zzb",
