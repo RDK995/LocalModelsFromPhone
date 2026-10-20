@@ -1,0 +1,12 @@
+=== M51zza T2 red check (c1a14fa, detached worktree, copied replay tests, cwd server/)
+date: Tue 20 Oct 2026 17:16:40 BST
+worktree path: /private/tmp/claude-501/-Users-ryankenny-Projects-CodingHarnessv2/ca793a3f-7036-437c-b3cd-1fed12e58713/scratchpad/m51zza-t2-verify-c1a14fa (removed; git worktree list shows main tree only)
+--- job 02 replay: CMD perl -e 'alarm shift; exec @ARGV' 240 bun test src/http/jobsMislabelReplay02.test.ts (exit status not captured: output piped through grep; runner reported failure)
+ 1 pass / 1 fail / 3 expect() calls; Ran 2 tests across 1 file
+(fail) M51zza-AC1: ... sent back to the proposer on the second red-gate run ... [4812.44ms]
+error: job went stuck while waiting for approval with 2 proposal(s): {"reason":"The step definitions failed their checks 4 times; the last failure was the reply being rejected.","failing_check":"red_gate", ... "steps_tried":["attempt 1: red gate failed - passed: Scenario \"new without title\" passed. It must fail first.","attempt 2: red gate failed - passed: Scenario \"new without title\" passed. It must fail first.","attempt 3: reply rejected ...","attempt 4: reply rejected ..."]}
+--- job 05 replay: CMD perl -e 'alarm shift; exec @ARGV' 240 bun test src/http/jobsMislabelReplay05.test.ts; EXIT: 1
+ 1 pass / 1 fail / 3 expect() calls; Ran 2 tests across 1 file
+(fail) M51zza-AC2: ... sent back to the proposer on the second red-gate run ... [4318.39ms]
+error: job went stuck while waiting for approval with 2 proposal(s): {... "steps_tried":["attempt 1: red gate failed - keeps_working_failed: Scenario \"keeps_working_without_loud\" is labelled keeps_working, so it must pass now ...","attempt 2: red gate failed - keeps_working_failed: ...","attempt 3: reply rejected ...","attempt 4: reply rejected ..."]}
+Verdict: both red at c1a14fa (fail before reaching the send-back, as the packet expects). Note: at c1a14fa the failure is the stuck state, i.e. the test fails on the stuck check, not on an assertion about the sign.
