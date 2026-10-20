@@ -45,3 +45,5 @@ Return:
 - Tests run
 - Test result
 - Unresolved issues
+
+Previous Attempt (attempt 1, Cheap, haiku): steps 1-4 done correctly (branch-checks exit 0, BEFORE=AFTER c671cad, 14/14 calls complete, verifier-confirmed), but record-calls.log ends with "DRIVER model_calls: 14" after the TOTAL line, so the acceptance criterion "record-calls.log ends with a TOTAL line" failed (verifier .harness/evidence/M51zx-T2-verifier.log). The packet's step 4 ordering caused it. For this retry: do NOT re-run steps 1-3 (the branch-check must stay a single run; keep branch-checks.*, branch-tip.log untouched). Only rewrite .harness/evidence/M51zx/try1/record-calls.log so the "DRIVER model_calls: <n>" line comes BEFORE the per-call lines and the file's last line is the TOTAL line (regenerate it from the record with the step-4 check, printing the driver count first). Tests (this retry): bash -c 'cd /Users/ryankenny/Projects/CodingHarnessv2/.harness/evidence/M51zx/try1 && tail -1 record-calls.log | grep -q "^TOTAL 14 calls; request+reply complete: 14/14$" && grep -q "^DRIVER model_calls: 14$" record-calls.log && test "$(cat branch-checks.exit)" = 0'

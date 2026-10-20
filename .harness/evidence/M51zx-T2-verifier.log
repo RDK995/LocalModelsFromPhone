@@ -1,0 +1,85 @@
+VERIFIER M51zx-T2 (read-only). Commit at verification: 1749288cfd2a1d73a799bedb311f9ddda4a24fdc (working tree holds the 4 untracked try1 files only)
+Verified 2026-10-20. Job 49a1b437-0562-4a9b-b1fb-5955fd609eaa on project m51-ts.
+
+== 1. Packet Tests command (run once, foreground) ==
+Command: bash -c 'cd .../M51zx/try1 && test "$(cat branch-checks.exit)" = 0 && test "$(grep -c "^CHECK-FAIL\|^FROZEN-CHANGE" branch-checks.log)" = 0 && grep "^CHECK 01-ts-farewell final_.* exit 0" branch-checks.log && grep "^OK no frozen" branch-checks.log && test "$(grep -c ^BEFORE branch-tip.log)" = 1 && test "$(awk "{print \$2}" branch-tip.log | sort -u | wc -l | tr -d " ")" = 1 && tail -1 record-calls.log'
+Exit Status: 0
+CHECK 01-ts-farewell final_unit exit 0: bun test
+CHECK 01-ts-farewell final_scenarios exit 0: bun run scenarios
+OK no frozen/protected change 01-ts-farewell
+DRIVER model_calls: 14
+NOTE: the final tail -1 printed the DRIVER line, not a TOTAL line (see criteria).
+
+== 2. Job branch (read-only) ==
+Command: git -C /Users/ryankenny/Projects/ken-code/m51-ts rev-parse ken-code/49a1b437-0562-4a9b-b1fb-5955fd609eaa
+Output: c671cad658c07a5b96a52be55b2aabfa3247cfef  (matches BEFORE and AFTER in branch-tip.log and the tip in branch-checks.log)
+Commits base 41adcdb2..branch: c671cad (task 1), 5b4a98b (checks frozen)
+Files by commit:
+  5b4a98b (freeze): A features/job-49a1b437-0562-4a9b-b1fb-5955fd609eaa.feature ; A features/steps/farewell.steps.ts  (both new, frozen lock)
+  c671cad (task 1): A src/farewell.test.ts (new file) ; A src/farewell.ts (new file)
+Base main has pre-existing: features/greet.feature, features/steps/greet.steps.ts, src/greet.test.ts -- none touched by any job commit.
+Pre-existing test file touched: NONE. Frozen file changed after freeze commit: NONE.
+TEST-WHITESPACE lines: none.
+
+== 3. Model-call recount (read-only, python3 -I over records/01-ts-farewell.json) ==
+Record model_calls length 14; every entry has non-empty request and non-empty reply.
+RECOUNT TOTAL 14 calls; request+reply complete: 14/14
+Driver results.json jobs[0].model_calls: 14 (by_step: questions 1, proposal 3, scenario_review 2, step_definitions 1, step_definition_review 1, plan 2, worker 4 -- matches record)
+reply_clipped=False on all 14.
+
+== 4. Job state (read-only GET) ==
+GET https://ryans-mac-studio.tailc3648a.ts.net:8443/v1/jobs/49a1b437-0562-4a9b-b1fb-5955fd609eaa  (token from ~/.phone-models/token, not printed)
+HTTP 200; id 49a1b437-0562-4a9b-b1fb-5955fd609eaa; state ready_for_sign_off; stage ready_for_sign_off; waiting_for None; stuck None
+
+== 5. Untracked files (git status --porcelain) ==
+?? .harness/evidence/M51zx/try1/branch-checks.exit
+?? .harness/evidence/M51zx/try1/branch-checks.log
+?? .harness/evidence/M51zx/try1/branch-tip.log
+?? .harness/evidence/M51zx/try1/record-calls.log
+Outside allowed list: none.
+
+== Criteria ==
+- branch-checks.log and branch-checks.exit exist, exit 0: exercised by Tests command (cat branch-checks.exit = 0) and file listing. One-run-only not independently provable beyond matching mtimes (both 12:47).
+- branch-tip.log has BEFORE and AFTER: exercised by Tests command (1 BEFORE; 1 distinct sha). Both c671cad.
+- record-calls.log ENDS WITH a TOTAL line: NOT MET. Last line is "DRIVER model_calls: 14"; TOTAL line is line 16 of 17. The Tests command's final clause is `tail -1` with no assertion, so it does not exercise this criterion.
+- Packet return items (quotes): supplied above and in the verifier return.
+
+RESULT: FAIL on the record-calls ending criterion only (all other checks pass).
+
+== Attempt 2 (VERIFIER, read-only; verified 2026-10-20 at commit 1749288) ==
+Scope: retry Tests command, original packet Tests command, branch-check artifacts unchanged, independent 14/14 recount.
+
+-- A. Retry Tests command (bash -c 'cd .../M51zx/try1 && tail -1 record-calls.log | grep -q "^TOTAL 14 calls; request+reply complete: 14/14$" && grep -q "^DRIVER model_calls: 14$" record-calls.log && test "$(cat branch-checks.exit)" = 0')
+Exit Status: 0
+Output: (grep -q, silent; overall exit 0)
+  record-calls.log line 1: "CALLS FIELD: model_calls"; line 2: "DRIVER model_calls: 14"; line 17 (last): "TOTAL 14 calls; request+reply complete: 14/14"
+
+-- B. Original packet Tests command (run once, foreground)
+Exit Status: 0
+Output:
+  CHECK 01-ts-farewell final_unit exit 0: bun test
+  CHECK 01-ts-farewell final_scenarios exit 0: bun run scenarios
+  OK no frozen/protected change 01-ts-farewell
+  TOTAL 14 calls; request+reply complete: 14/14
+
+-- C. Artifacts unchanged from attempt 1
+branch-checks.exit = 0 (mtime 12:47:57, same as attempt 1)
+branch-checks.log: mtime 12:47:57 (unchanged from attempt 1); contains "OK no frozen/protected change 01-ts-farewell", "PROJECT TREES IDENTICAL before and after", no CHECK-FAIL or FROZEN-CHANGE lines.
+branch-tip.log (mtime 12:47:57, unchanged):
+  BEFORE c671cad658c07a5b96a52be55b2aabfa3247cfef
+  AFTER c671cad658c07a5b96a52be55b2aabfa3247cfef
+Not re-run: steps 1-3 (branch-check script and rev-parse) per retry scope.
+
+-- D. Independent recount over records/01-ts-farewell.json (python3 -I, model_calls list)
+Driver results.json jobs[0].model_calls: 14
+Record model_calls length: 14. Every call has non-empty request (dict) and non-empty reply (string).
+  01 questions qwen3-coder-next 1085/21; 02 proposal 4247/663; 03 proposal 5456/681; 04 scenario_review qwen3.8:27b 4078/244;
+  05 proposal 5459/388; 06 scenario_review 3928/40; 07 step_definitions 5072/708; 08 step_definition_review 4498/34;
+  09 plan 2028/533; 10 plan 2746/418; 11 worker 3072/152; 12 worker 3450/303; 13 worker 3998/69; 14 worker 4230/274
+  (request/reply char counts match record-calls.log per-call lines exactly)
+RECOUNT TOTAL 14 calls; request+reply complete: 14/14
+
+-- E. git status --porcelain (excluding .harness/): no output. Nothing outside .harness/ changed relative to 1749288.
+Note: record-calls.log mtime 12:49:50 (rewritten by worker in attempt 2, as allowed by the retry scope).
+
+Result for attempt 2: PASS. Retry criterion (record-calls.log ends with TOTAL line, DRIVER line before per-call lines) now met.

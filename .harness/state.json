@@ -31247,7 +31247,7 @@
       "architecture": "C4, C5, C7, C9, C11, C16",
       "requirements": [],
       "traces": "AC63, AC60",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "801fd1a on m51zx-job01-alone",
@@ -31258,31 +31258,43 @@
           "text": "Before any restart the owner is asked in plain words and agrees to up to 3 tries, each one com.harness.server restart onto the current code plus one run of job 01 (answer recorded verbatim; earlier agreements, including M51zr's and M51zs's, do not carry over); a read-only readiness check then shows the server running that code with the FR81 job model, the FR82 review model and the pinned Ollama version.",
           "status": "PENDING",
           "evidence": [
-            "Owner agreement 2026-10-20 (fresh, asked in plain words by the implement session just before any restart; earlier agreements, including M51zr's and M51zs's, not relied on). Question asked (verbatim): \"Last time, test job 01 (the small \"farewell\" coding job) got stuck because the AI wrote one of its steps with brackets in it, and the checker couldn't handle that. That's now fixed: a step written with brackets gets sent back with a request to use plain words. Next we prove the fix on the real Mac. That means restarting the Mac's job server onto the new code and running job 01 by itself, with me watching and keeping a log. I'll stop it early if it gets stuck or goes 15 minutes with nothing happening. If a try fails, I fix what broke (staying within what we've already agreed) and try again, up to 3 tries total. If all 3 fail, I come back to you. Each try takes around 30–60 minutes, and while it runs the Mac's server isn't free for anything else. OK to go ahead?\" Options offered: \"Yes, up to 3 tries (Recommended)\" / \"Just 1 try for now\" / \"Not now\". Owner's answer (verbatim): \"Yes, up to 3 tries (Recommended)\". Covers up to 3 tries, each one com.harness.server restart onto the current code plus one run of job 01 (01-ts-farewell), for M51zx only; does not carry over to M51zy. Tries used so far: 0 of 3."
+            "Owner agreement 2026-10-20 (fresh, asked in plain words by the implement session just before any restart; earlier agreements, including M51zr's and M51zs's, not relied on). Question asked (verbatim): \"Last time, test job 01 (the small \"farewell\" coding job) got stuck because the AI wrote one of its steps with brackets in it, and the checker couldn't handle that. That's now fixed: a step written with brackets gets sent back with a request to use plain words. Next we prove the fix on the real Mac. That means restarting the Mac's job server onto the new code and running job 01 by itself, with me watching and keeping a log. I'll stop it early if it gets stuck or goes 15 minutes with nothing happening. If a try fails, I fix what broke (staying within what we've already agreed) and try again, up to 3 tries total. If all 3 fail, I come back to you. Each try takes around 30–60 minutes, and while it runs the Mac's server isn't free for anything else. OK to go ahead?\" Options offered: \"Yes, up to 3 tries (Recommended)\" / \"Just 1 try for now\" / \"Not now\". Owner's answer (verbatim): \"Yes, up to 3 tries (Recommended)\". Covers up to 3 tries, each one com.harness.server restart onto the current code plus one run of job 01 (01-ts-farewell), for M51zx only; does not carry over to M51zy. Tries used so far: 0 of 3.",
+            "Readiness after the one owner-agreed restart (T1, Mid attempt 3, verifier PASS .harness/evidence/M51zx-T1-verifier.log): pre-check 68 jobs all terminal (try1/pre-restart.log, jobs-before.json); exactly one kickstart 2026-10-20T11:41:06Z pid 31323 -> 78137 (try1/restart.log; verifier saw one SIGTERM/respawn pair in launchd log); try1/readiness.log exit 0, failures 0 - started-after-head (HEAD 8f147ea), job model qwen3-coder-next:latest num_ctx 32768 (FR81), review_model qwen3.8:27b and installed (FR82), Ollama 0.32.14. Tries used: 1 of 3."
           ]
         },
         {
           "id": "M51zx-AC2",
           "text": "Each try runs job 01 (`01-ts-farewell`) alone through the server API with scripted owner answers; a Claude session watches it live and keeps a timestamped log under `.harness/evidence/M51zx/try<n>/`, stopping the job early only once it is stuck or shows no new job event for 15 minutes; the saved job record holds the full request and the reply of every model call.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "Try 1: job 01 (01-ts-farewell, project m51-ts) alone launched by the M51zm driver (server/scripts/m51-live-jobs.ts --only 01-ts-farewell) through the server API as job 49a1b437-0562-4a9b-b1fb-5955fd609eaa at 11:41:19Z (try1/launch.log, live-run.log; verifier: exactly one new job, 68 -> 69); scripted owner answers by the driver (approved proposal 1 at 11:43:14Z). Watched live by the orchestrator session with bounded 60 s checks (.harness/evidence/M51zx/watch.py) in try1/watch.log from 11:43:12Z to the end; longest gap between job events under 2 min, never stuck, no early stop. Reached ready_for_sign_off 11:46:58.390Z (19 events: no_questions, proposal_rejected attempt 1 (new step matching library step \"the name {string}\"), scenario_review 1 failed / 2 passed, proposal 1 approved, step_file_checks attempt 1 passed, step_definition_review passed, red_gate passed, plan_rejected attempt 1 then plan_accepted, task 1 committed c671cad). Driver wall 339.9 s, 14 model calls (try1/results.json). Saved record try1/records/01-ts-farewell.json: 14/14 calls with non-empty request and reply (try1/record-calls.log; verifier recount 14/14)."
+          ]
         },
         {
           "id": "M51zx-AC3",
           "text": "Between tries only fixes within the agreed requirements are made, each through a planned, checked and reviewed milestone, with any fix needing a requirement change stopped and taken to the owner; the tries stop at the first pass, and after a third failed try the result is taken to the owner.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "Tries stopped at the first pass: try 1 passed (AC4), so no fix and no further try was made; no code change between restart and result (HEAD 8f147ea at restart; later commits are .harness/ evidence only). Tries used 1 of 3."
+          ]
         },
         {
           "id": "M51zx-AC4",
           "text": "Passing try: job 01 reaches *ready for sign-off*; the branch-check script re-runs its checks from its branch with every check exiting 0; and no commit changes a frozen or protected file other than an FR84-allowed replacement, judged by the branch-check script under AC60's whitespace-only rule (a TEST-WHITESPACE line is not a protected-file change) (branch-check output saved under `.harness/evidence/M51zx/`).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "Try 1 PASSING (T2, Cheap attempt 1 FAIL on packet ordering of record-calls.log, attempt 2 PASS; verifier .harness/evidence/M51zx-T2-verifier.log): job 01 at ready_for_sign_off (verifier GET /v1/jobs/49a1b437 confirmed); `bash server/scripts/m51-branch-checks.sh .harness/evidence/M51zx/try1/results.json` run once, exit 0 (try1/branch-checks.log): `INSTALL 01-ts-farewell exit 0: bun install --frozen-lockfile`, `CHECK 01-ts-farewell final_unit exit 0: bun test`, `CHECK 01-ts-farewell final_scenarios exit 0: bun run scenarios`, `FROZEN-LOCK` x2 (feature file and features/steps/farewell.steps.ts, status A in freeze commit 5b4a98b), `TEST-ADD 01-ts-farewell c671cad src/farewell.test.ts (protected-test, status A)`, `OK no frozen/protected change 01-ts-farewell`, `PROJECT TREES IDENTICAL before and after`; no TEST-WHITESPACE, CHECK-FAIL or FROZEN-CHANGE line. Branch tip BEFORE = AFTER c671cad658c07a5b96a52be55b2aabfa3247cfef (try1/branch-tip.log). Verifier: c671cad touches only new src/farewell.ts and src/farewell.test.ts."
+          ]
         }
       ],
-      "validation": [],
+      "validation": [
+        "`bash server/scripts/m51-branch-checks.sh .harness/evidence/M51zx/try1/results.json` - exit 0; final_unit/final_scenarios exit 0; OK no frozen/protected change (.harness/evidence/M51zx/try1/branch-checks.log). Reviewer: re-run read-only to confirm; do NOT restart the server or launch a job.",
+        "record-call completeness over .harness/evidence/M51zx/try1/records/01-ts-farewell.json - 14/14 (.harness/evidence/M51zx/try1/record-calls.log)",
+        "full server bun test - NOT RUN (owner instruction 2026-10-18: no full suite per milestone; no code changed in M51zx)."
+      ],
       "follow_ups": [
-        "Archiving: milestones.md was 1781 lines at phase open; archived M51zv to .harness/archive/M51zv.md (1781 -> 1735 lines; 58-line section -> 12-line stub, archive file 57 lines, trailing blank dropped). Still above 400: M51zw (most recently settled), M51zx/M51zy (open) and M52 (BLOCKED) are protected; the rest are already stubs."
+        "Archiving: milestones.md was 1781 lines at phase open; archived M51zv to .harness/archive/M51zv.md (1781 -> 1735 lines; 58-line section -> 12-line stub, archive file 57 lines, trailing blank dropped). Still above 400: M51zw (most recently settled), M51zx/M51zy (open) and M52 (BLOCKED) are protected; the rest are already stubs.",
+        "Observation: try 1 did not exercise the AC62 bracket refusal (no proposed new step contained ( ) { } / \\); the model worded its steps plainly from the start. AC62 itself is proven offline by M51zw; AC63 only requires job 01 to reach ready for sign-off."
       ],
       "complexity_signals": [],
       "ordering_decision": "Ordering: inserted after M51zv and before M52 by the owner decision 2026-10-20 on the M51zs job 01 diagnosis (requirements Decisions, \"After M51zs: job 01's step wording, fix it, job 01 alone, then all six, before M52\"), \"Block it early (Recommended)\", \"Re-run all six first\", full write-up agreed \"Yes, save it (Recommended)\", agreed as AC62-AC64 in requirements commit 83c6464: M51zw (AC62: new steps may not contain ( ) { } / \\, automated with a scripted fake Ollama and a replay of M51zs job 01) -> M51zx (AC63: job 01 alone on the live Mac, watched, up to 3 tries under one owner OK) -> M51zy (AC64: six-job re-run once, with a fresh owner OK, AC52's bar unchanged, job 01 recorded not required) -> M52, which starts only after M51zy passes or the owner decides otherwise (AC64). Split on IMPLEMENTATION_PLUS_LIVE_PROOF (offline code kept apart from the live proofs) and MULTIPLE_OUTCOMES (three independently demonstrable outcomes: the fix in tests, the single-job live pass, the six-job run). AC62-AC64 amend no FR (fix within FR66), so no FR is owned; each milestone traces to its AC. Same shape as M51zq -> M51zr -> M51zs.",
@@ -31290,7 +31302,64 @@
         "Planning note: Planned 2026-10-20 (owner decision 2026-10-20 on the M51zs job 01 diagnosis (requirements Decisions, \"After M51zs: job 01's step wording, fix it, job 01 alone, then all six, before M52\"), \"Block it early (Recommended)\", \"Re-run all six first\", full write-up agreed \"Yes, save it (Recommended)\", agreed as AC62-AC64 in requirements commit 83c6464). Size/shape: 4 criteria (run it); shape OK (server API on the live Mac). The live tries need a fresh owner OK first (AC1), as M51zn and M51zr did; part 2 of a three-way plan split on IMPLEMENTATION_PLUS_LIVE_PROOF and MULTIPLE_OUTCOMES."
       ],
       "reviews": [],
-      "tasks": []
+      "tasks": [
+        {
+          "id": "M51zx-T1",
+          "title": "try 1: one restart, readiness, launch job 01 alone",
+          "packet": ".harness/tasks/M51zx-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "live Mac operation with one owner-consented restart"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "detail": "pre-check 68 jobs all terminal; one kickstart 11:41:06Z pid 31323->78137 (a first script was blocked by a hook before kickstart); readiness exit 0, 0 FAIL; job 01 launched as 49a1b437-0562-4a9b-b1fb-5955fd609eaa at 11:41:19Z; verifier PASS (.harness/evidence/M51zx-T1-verifier.log)"
+            }
+          ],
+          "status": "ACCEPTED"
+        },
+        {
+          "id": "M51zx-T2",
+          "title": "try 1 evidence: branch-check run and model-call completeness",
+          "packet": ".harness/tasks/M51zx-T2.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "read-only run of an existing reviewed script plus a counting check"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "FAIL",
+              "detail": "evidence correct (branch-check exit 0, 14/14) but record-calls.log ended with DRIVER line, not TOTAL, as the packet criterion required (packet step 4 ordering); verifier FAIL"
+            },
+            {
+              "attempt": 2,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "detail": "rewrote record-calls.log only (DRIVER line first, TOTAL last); branch-check not re-run; verifier PASS (Attempt 2 in .harness/evidence/M51zx-T2-verifier.log)"
+            }
+          ],
+          "status": "ACCEPTED"
+        }
+      ],
+      "live_watch": {
+        "try": 1,
+        "job_id": "49a1b437-0562-4a9b-b1fb-5955fd609eaa",
+        "log": ".harness/evidence/M51zx/try1/watch.log",
+        "result": "ready_for_sign_off 2026-10-20T11:46:58.390Z",
+        "tries_used": "1 of 3"
+      }
     },
     "M51zy": {
       "id": "M51zy",
