@@ -31725,8 +31725,29 @@
             "reason_code": "DIFFICULT_CONCURRENCY",
             "detail": "new job lifecycle transition out of the async step-definition loop back to proposal and owner approval, then restart with fresh attempts"
           },
-          "attempts": [],
+          "attempts": [
+            {
+              "attempt": 4,
+              "tier": "Top",
+              "model": "opus",
+              "result": "PASS (worker claim, unverified)",
+              "detail": "86/0 focused, typecheck 0; verifier not yet reported at handoff; changes uncommitted"
+            }
+          ],
           "status": "IN_PROGRESS"
+        },
+        {
+          "id": "M51zza-T2",
+          "title": "replays of M51zy jobs 02 and 05 show send-back on second red-gate run",
+          "packet": ".harness/tasks/M51zza-T2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "replay harness over two recorded job records"
+          },
+          "attempts": [],
+          "status": "TODO"
         }
       ]
     },
