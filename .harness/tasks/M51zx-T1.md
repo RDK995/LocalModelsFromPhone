@@ -28,7 +28,7 @@ Acceptance Criteria:
 
 Relevant Files:
 - server/scripts/m51-readiness.sh, server/scripts/m51-live-jobs.ts (usage in its header), .harness/evidence/M51/jobs/01-ts-farewell.json
-- Precedent: .harness/tasks/M51zr-T1.md and .harness/evidence/M51zr/try1/{pre-restart.log,restart.log,readiness.log,launch.log} show the same steps done for try 1 of this job (read them first; repeat them exactly into try2/).
+- Precedent: .harness/tasks/M51zr-T3.md and .harness/evidence/M51zr/try2/{pre-restart.log,restart.log,readiness.log,launch.log} show the same steps done for job 06 (read them first; repeat them exactly into .harness/evidence/M51zx/try1/ for job 01). Job 01 is a TypeScript-kit job; its spec .harness/evidence/M51/jobs/01-ts-farewell.json exists.
 
 Files Allowed To Change:
 - .harness/evidence/M51zx/try1/* (new evidence files only). No source, test, config or spec file changes. Do not edit ~/.phone-models/*.
