@@ -31668,7 +31668,7 @@
       "requirements": [],
       "traces": "FR67, AC65",
       "status": "REVIEW",
-      "review_cycles": 0,
+      "review_cycles": 1,
       "review_override": null,
       "baseline": "45832e282888695df72bb9cfcd0b07ddca59b31b on m51zza-mislabel-send-back",
       "as_built": null,
@@ -31720,11 +31720,13 @@
         "cd server && bun test src/http/jobsScenarioReview.test.ts src/http/jobsStepDefinitionReview.test.ts src/http/jobsStepDefinitionReviewPython.test.ts src/http/jobsStuckReason.test.ts (foreground, ~75 s) - 41/0 exit 0",
         "cd server && bun test src/jobs/redGate.test.ts src/jobs/redGatePython.test.ts src/jobs/scenarios.test.ts (foreground, ~25 s) - 99/0 exit 0",
         "cd server && bun run typecheck - exit 0",
-        "full server bun test - NOT RUN (owner instruction 2026-10-18: no full suite per milestone; runs once at batch end in M51zzb). timeout/gtimeout not installed: wrap runs as perl -e 'alarm shift; exec @ARGV' <secs> bun test ..."
+        "full server bun test - NOT RUN (owner instruction 2026-10-18: no full suite per milestone; runs once at batch end in M51zzb). timeout/gtimeout not installed: wrap runs as perl -e 'alarm shift; exec @ARGV' <secs> bun test ...",
+        "Cycle 1 corrections (verifiers, foreground): cd server && bun test src/http/jobsMislabelSendBack.test.ts src/http/jobsMislabelReplay02.test.ts src/http/jobsMislabelReplay05.test.ts src/http/jobsSendBack.test.ts - 13/0 exit 0; bun test src/http/jobsRestart.test.ts src/http/jobsStop.test.ts src/http/jobsThrowAway.test.ts src/http/jobsQueue.test.ts src/http/jobsProposals.test.ts - 36/0 exit 0; bun run typecheck exit 0. AC5 subsets (RedGate*, ScenarioReview, StepDefinitionReview*, StuckReason, src/jobs) not re-run after the corrections: for the re-review to run."
       ],
       "follow_ups": [
         "Review notes (T1 worker/verifier): event kind 'sent_back' is also used by FR72 sign-off send-back (jobs.ts ~589); the 3rd owner rejection -> not_agreed threshold after a send-back is not directly exercised (test asserts 2 rejections leave waiting_for_you and 0 rejected proposals); throw-away of a job waiting for approval after a mislabel send-back (worktree exists) unchecked; startJob now takes writeAndProveChecks whenever a worktree exists on a fresh start (was resumed && worktree) - orchestrator judged only a mislabel re-approval reaches that path (worktree null at create, created only in createWorktree; FR72 sign-off send-back has frozen_checks).",
-        "T2 replays build a fresh createProject temp project of the recorded kind, not the record's exact project files (m51-ts / m51-py); the real red gate reproduced the recorded sign on both runs."
+        "T2 replays build a fresh createProject temp project of the recorded kind, not the record's exact project files (m51-ts / m51-py); the real red gate reproduced the recorded sign on both runs.",
+        "Cycle 1 C1 notes (verifier): if sendBackMislabelled's worktree removal throws, the job is marked stuck (markStuck) with job.worktree kept, but job.stuck {reason, failing_check, output} is not set as on the other stuck path - extra guard not asked for; if resolveProject(job.project) returns nothing, job.worktree is nulled without removing the directory (possible orphan worktree; untested). milestones.md is ~1900 lines; archiving not run in this fix cycle (prior phases found nothing archivable beyond active/recent milestones)."
       ],
       "complexity_signals": [
         "CONCURRENCY_LIFECYCLE"
@@ -31753,7 +31755,19 @@
             "IMPORTANT": 1,
             "OPTIONAL": 1
           },
-          "pre_correction": "41e1232589add0f262f67719f6be48fea766b976"
+          "pre_correction": "41e1232589add0f262f67719f6be48fea766b976",
+          "correction_files": [
+            "server/src/jobs/jobs.ts",
+            "server/src/http/jobsMislabelSendBack.test.ts",
+            "server/src/http/jobsMislabelReplay02.test.ts",
+            "server/src/http/jobsMislabelReplay05.test.ts"
+          ],
+          "correction_range": "41e1232589add0f262f67719f6be48fea766b976..HEAD",
+          "correction_note": "git diff --name-only 41e1232 3f37d7d: the four files above plus .harness/ records. F1 named jobs.ts and jobsMislabelSendBack.test.ts. F2 named jobs.ts and 'the tests' filters' without paths; jobsMislabelReplay02.test.ts and jobsMislabelReplay05.test.ts changed only by one event-kind literal each (filter at :86) and are not named by path in any finding. jobStore.ts/jobQueue.ts unchanged.",
+          "tier": "Top",
+          "model": "opus",
+          "reason_code": "DIFFICULT_CONCURRENCY",
+          "note": "Tier/model inferred by the fix-cycle orchestrator from the highest routed task tier in the implementation diff (T1 Top, DIFFICULT_CONCURRENCY); the review report does not state the reviewer's model."
         }
       ],
       "tasks": [
@@ -31795,6 +31809,48 @@
               "model": "sonnet",
               "result": "PASS",
               "detail": "verifier PASS: replays+sendback+plan01 11/0, typecheck 0, files allowed, no test weakened (.harness/evidence/M51zza-T2-verifier.log); red at c1a14fa: each replay 1 pass/1 fail, job stuck after 4 attempts (.harness/evidence/M51zza-T2-red.log); commit 476664f"
+            }
+          ],
+          "status": "ACCEPTED"
+        },
+        {
+          "id": "M51zza-C1",
+          "title": "cycle 1 F1: a mislabel send-back deletes the job's worktree and branch (cancel/reject treat it as unstarted)",
+          "packet": ".harness/tasks/M51zza-C1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "bounded correction in one function using existing worktree/branch helpers, API-test oracle"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "detail": "verifier PASS: mislabel trio 11/0 exit 0, Restart+Stop+ThrowAway+Queue+Proposals 36/0 exit 0, typecheck 0, files allowed, no test weakened (AC3 kept-worktree assertions replaced by no-worktree/no-branch + no 'ken-code: checks frozen' commit before approval) (.harness/evidence/M51zza-C1-verifier.log); worker red: 2 new tests + edited AC3 failed on job.worktree not null (not re-run by verifier); commit 1546310"
+            }
+          ],
+          "status": "ACCEPTED"
+        },
+        {
+          "id": "M51zza-C2",
+          "title": "cycle 1 F2: mislabel send-back event kind checks_sent_back",
+          "packet": ".harness/tasks/M51zza-C2.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "rename one event-kind literal and the test filters that read it"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "detail": "verifier PASS: mislabel trio + jobsSendBack 13/0 exit 0, typecheck 0, only the literal changed (.harness/evidence/M51zza-C2-verifier.log); worker red 8/5 exit 1 (.harness/evidence/M51zza-C2-red.log, not re-run by verifier); commit 3f37d7d"
             }
           ],
           "status": "ACCEPTED"
