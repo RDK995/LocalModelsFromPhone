@@ -1050,8 +1050,7 @@ export class JobService {
     if (fresh) {
       job.stage = "checking";
       job.current_task = null;
-      // A worktree already exists on resume (FR75), or when checks sent back for mislabelled scenarios (FR67) were approved again.
-      step = job.worktree ? () => this.writeAndProveChecks(job.id) : () => this.createWorktree(job.id);
+      step = resumed && job.worktree ? () => this.writeAndProveChecks(job.id) : () => this.createWorktree(job.id);
     } else if (resumed && job.plan && (job.stage === "working" || job.stage === "tasks_checked" || job.stage === "final_checks")) {
       const from = job.stage === "working" ? (job.current_task ?? 0) : job.plan.tasks.length;
       step = () => this.runJob(job.id, from);
@@ -1446,7 +1445,7 @@ export class JobService {
         return;
       }
       if (mislabelled) {
-        this.sendBackMislabelled(job, worktree, featurePath, preJob, libraryAtStart, mislabelled, stepsTried);
+        await this.sendBackMislabelled(job, mislabelled, stepsTried);
         return;
       }
       if (attempt === MAX_STEP_DEFINITION_ATTEMPTS) {
@@ -1464,18 +1463,13 @@ export class JobService {
    * MAX_MISLABEL_SEND_BACKS the step-definition attempts stop and the job goes back to the scenario proposer: the approved
    * proposal is marked `checks_sent_back` (its decision stays "approved"; it is not an owner rejection) and the next proposal is
    * offered with a `sent_back` note. Nothing was committed (checks are committed only once the red gate passes); this stage's
-   * feature file, step files and any allowed library-step replacement are taken back out of the worktree, so the next approval
-   * starts the checks afresh. One more such streak after that makes the job stuck.
+   * worktree and branch are deleted, so the next approval starts the checks afresh in a new worktree. One more such streak after that makes the job stuck.
    */
-  private sendBackMislabelled(
+  private async sendBackMislabelled(
     job: Job,
-    worktree: string,
-    featurePath: string,
-    preJob: ReadonlySet<string>,
-    libraryAtStart: ReadonlyMap<string, string>,
     found: { signs: Array<{ scenario: string; sign: MislabelSign }>; output: string },
     stepsTried: string[]
-  ): void {
+  ): Promise<void> {
     const at = now();
     const sentBefore = job.proposals.filter((p) => p.checks_sent_back).length;
     if (sentBefore >= MAX_MISLABEL_SEND_BACKS) {
@@ -1493,9 +1487,23 @@ export class JobService {
       reasons: found.signs.map((x) => ({ scenario: x.scenario, sign: x.sign, reason: `Scenario "${x.scenario}" ${MISLABEL_WORDS[x.sign].happened}, on 2 red-gate runs in a row.` })),
       output: found.output,
     };
-    rmSync(join(worktree, featurePath), { force: true });
-    removeStepFilesExcept(worktree, preJob);
-    for (const [path, content] of libraryAtStart) writeFileSync(join(worktree, path), content);
+    // The job goes back to a job that has not started: its worktree and branch are deleted (as in a throw-away), so
+    // cancel and reject treat it as unstarted and the next approval creates a fresh worktree from the project's base.
+    const project = this.resolveProject(job.project);
+    if (project && job.worktree) {
+      try {
+        await (this.limits.worktreeRemover ?? removeJobWorktree)(project.folder, job.worktree.path);
+        await deleteJobBranch(project.folder, job.id, job.worktree.branch);
+      } catch (error) {
+        const reason = `Could not remove the job's worktree for the send-back: ${error instanceof Error ? error.message : String(error)}`;
+        markStuck(job, at, reason);
+        job.waiting_for = null;
+        job.updated_at = at;
+        this.save(job);
+        return;
+      }
+    }
+    job.worktree = null;
     if (approved) approved.checks_sent_back = { at, ...note };
     job.approved_scenarios = null;
     job.state = "clarifying";

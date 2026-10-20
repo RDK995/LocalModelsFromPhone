@@ -59,6 +59,14 @@ function git(cwd: string, ...args: string[]): string {
   return r.stdout.toString();
 }
 
+const projectFolder = join(base, "root", "tsdemo");
+/** Neither a worktree nor the ken-code/<id> branch of the job exists in the project. */
+function expectNoWorktreeOrBranch(id: string, offered: { worktree: unknown }) {
+  expect(offered.worktree).toBeNull();
+  expect(git(projectFolder, "worktree", "list")).not.toContain(id);
+  expect(git(projectFolder, "branch", "--list", `ken-code/${id}`).trim()).toBe("");
+}
+
 const reply = (content: string) => JSON.stringify({ files: [{ path: "features/steps/mislabel.steps.ts", content }] });
 const TS_HEAD = 'import assert from "node:assert/strict";\nimport { Then } from "@cucumber/cucumber";\n';
 const steps = (shoutBody: string, politeBody: string) =>
@@ -150,11 +158,9 @@ describe("M51zza: mislabelled scenarios go back to the proposer", () => {
     expect(JSON.stringify(proposalRequests[1].messages)).toContain("The label looks wrong.");
     expect(after.filter(isScenarioReview).length).toBe(2);
 
-    // Nothing in the project changed: no commit on the job branch, and the first round's files are gone.
-    const wt = offered.worktree.path;
-    expect(git(wt, "rev-parse", "HEAD").trim()).toBe(offered.worktree.base_commit);
-    expect(git(wt, "status", "--porcelain").trim()).toBe("");
-    expect(existsSync(join(wt, "features/steps/mislabel.steps.ts"))).toBe(false);
+    // Nothing in the project changed: the job's worktree and branch were removed with the send-back, and nothing was committed.
+    expectNoWorktreeOrBranch(id, offered);
+    expect(git(projectFolder, "log", "--oneline", "--all").includes("ken-code: checks frozen")).toBe(false);
 
     // The owner can still reject 2 times without the job ending not agreed: the send-back is not one of the 3 rejections.
     replies.push(proposal("Greeting again"), pass);
@@ -173,6 +179,7 @@ describe("M51zza: mislabelled scenarios go back to the proposer", () => {
     expect(frozen.model_calls.filter((c: any) => c.step === "step_definitions").length).toBe(6);
     expect(gateEvents(frozen)[gateEvents(frozen).length - 1]).toContain("attempt 4: passed");
     expect(frozen.approved_scenarios.proposal.feature).toBe("Greeting final");
+    const wt = frozen.worktree.path;
     expect(readFileSync(join(wt, `features/job-${id}.feature`), "utf-8")).toContain("Feature: Greeting final");
     expect(git(wt, "rev-parse", "HEAD~1").trim()).toBe(frozen.worktree.base_commit);
     expect(git(wt, "rev-parse", "HEAD").trim()).toBe(frozen.frozen_checks.commit);
@@ -224,5 +231,36 @@ describe("M51zza: mislabelled scenarios go back to the proposer", () => {
     expect(offered.model_calls.filter((c: any) => c.step === "step_definitions").length).toBe(3);
     expect(offered.events.filter((e: any) => e.kind === "sent_back").length).toBe(1);
     expect(offered.proposals[1].sent_back.reasons[0].scenario).toBe("Shout at Ann");
+  }, 600000);
+
+  it("M51zza: after a send-back, cancel while waiting for approval succeeds and leaves no worktree or branch", async () => {
+    const id = await newJobWaitingForApproval();
+    replies.push(newPasses, newPasses, proposal("Greeting again"), pass);
+    expect((await post(`/v1/jobs/${id}/approve`)).status).toBe(200);
+    const offered = await waitForApproval(id, 2);
+    expectNoWorktreeOrBranch(id, offered);
+    const cancelled = await post(`/v1/jobs/${id}/cancel`);
+    expect(cancelled.status).toBe(200);
+    const job = (await cancelled.json()) as any;
+    expect(job.state).toBe("thrown_away");
+    expect(job.events.some((e: any) => e.kind === "cancelled")).toBe(true);
+    expectNoWorktreeOrBranch(id, job);
+  }, 600000);
+
+  it("M51zza: after a send-back, 3 owner rejections make the job not agreed and leave no worktree or branch", async () => {
+    const id = await newJobWaitingForApproval();
+    replies.push(newPasses, newPasses, proposal("Greeting again"), pass);
+    expect((await post(`/v1/jobs/${id}/approve`)).status).toBe(200);
+    await waitForApproval(id, 2);
+    for (let n = 1; n <= 2; n++) {
+      replies.push(proposal(`Greeting ${n}`), pass);
+      expect((await post(`/v1/jobs/${id}/reject`, { note: `No ${n}.` })).status).toBe(200);
+      const waiting = await waitForApproval(id, n + 2);
+      expect(waiting.state).toBe("waiting_for_you");
+    }
+    expect((await post(`/v1/jobs/${id}/reject`, { note: "No 3." })).status).toBe(200);
+    const job = await waitUntil(id, (j) => j.state === "not_agreed", "not agreed");
+    expect(job.proposals.filter((p: any) => p.decision?.kind === "rejected").length).toBe(3);
+    expectNoWorktreeOrBranch(id, job);
   }, 600000);
 });
