@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M51zx",
+  "current_milestone": "M51zz",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -67,13 +67,13 @@
     "FR63": "M36",
     "FR64": "M37",
     "FR66": "M38",
-    "FR67": "M39",
+    "FR67": "M51zzb",
     "FR69": "M40b",
     "FR72": "M41",
     "FR76": "M41",
     "FR65": "M42",
     "FR75": "M42",
-    "FR68": "M43",
+    "FR68": "M51zz",
     "FR70": "M44b",
     "FR71": "M45",
     "FR73": "M46",
@@ -31397,7 +31397,7 @@
       "architecture": "C4, C5, C7, C9, C11, C16",
       "requirements": [],
       "traces": "AC64, AC52, AC60",
-      "status": "BLOCKED",
+      "status": "DEFERRED",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "795252d on m51zy-six-job-rerun",
@@ -31446,7 +31446,9 @@
       ],
       "follow_ups": [
         "Archived M51zw detail to `.harness/archive/M51zw.md` at M51zy open (milestones.md 1760 -> 1708 lines; section moved unchanged, verified by diff).",
-        "BLOCKED for the owner (2026-10-20, implementation phase after T2). Human Escalation Contract:\n  Problem: the one agreed six-job run missed AC3's bar: 2 of 5 possible jobs reached ready for sign-off (04, 06); the bar is at least 3. No retry is allowed (AC64, owner OK covered one run).\n  Requirement/milestone affected: AC64 (AC52's bar); M51zy-AC3. M51zy-AC1, AC2 and AC4 have their evidence (one restart, readiness exit 0; run recorded; no frozen/protected change). M52 waits on this (AC64).\n  Attempts made: 1. T1 (Mid, verifier PASS): one kickstart 12:30:46Z pid 78137 -> 83219, readiness exit 0, driver launched once 12:31:08Z. 2. T2 (Mid, verifier PASS): run ended exit 0; 01 stuck at planning (plan rejected twice, scenario \"keeps_working\" not covered by any task - after its checks froze, i.e. the AC62 brackets fix held and job 01 got further than in M51zs); 02 and 05 stuck at checking red_gate 4 failures with 0 commits (both passed in M51zs); 03 stuck as expected; 04, 06 ready, checks re-run exit 0. No job retried. Not yet diagnosed why 02 and 05 hit the red gate this time (records in .harness/evidence/M51zy/records/, findings in record-findings.md).\n  Remaining issue: whether the shortfall is run-to-run variation of the local model (02 and 05 passed yesterday on the same specs) or a new defect, and job 01's new planning dead end. Neither is known without a read-only diagnosis of the three records.\n  Recommended decision: allow a read-only diagnosis of jobs 01, 02 and 05 from their saved records (no restart, no job run), then bring the owner the findings with options (fix, re-run, or accept and move to the iPhone test); M52 stays waiting until then."
+        "BLOCKED for the owner (2026-10-20, implementation phase after T2). Human Escalation Contract:\n  Problem: the one agreed six-job run missed AC3's bar: 2 of 5 possible jobs reached ready for sign-off (04, 06); the bar is at least 3. No retry is allowed (AC64, owner OK covered one run).\n  Requirement/milestone affected: AC64 (AC52's bar); M51zy-AC3. M51zy-AC1, AC2 and AC4 have their evidence (one restart, readiness exit 0; run recorded; no frozen/protected change). M52 waits on this (AC64).\n  Attempts made: 1. T1 (Mid, verifier PASS): one kickstart 12:30:46Z pid 78137 -> 83219, readiness exit 0, driver launched once 12:31:08Z. 2. T2 (Mid, verifier PASS): run ended exit 0; 01 stuck at planning (plan rejected twice, scenario \"keeps_working\" not covered by any task - after its checks froze, i.e. the AC62 brackets fix held and job 01 got further than in M51zs); 02 and 05 stuck at checking red_gate 4 failures with 0 commits (both passed in M51zs); 03 stuck as expected; 04, 06 ready, checks re-run exit 0. No job retried. Not yet diagnosed why 02 and 05 hit the red gate this time (records in .harness/evidence/M51zy/records/, findings in record-findings.md).\n  Remaining issue: whether the shortfall is run-to-run variation of the local model (02 and 05 passed yesterday on the same specs) or a new defect, and job 01's new planning dead end. Neither is known without a read-only diagnosis of the three records.\n  Recommended decision: allow a read-only diagnosis of jobs 01, 02 and 05 from their saved records (no restart, no job run), then bring the owner the findings with options (fix, re-run, or accept and move to the iPhone test); M52 stays waiting until then.",
+        "M51zy closed short of DONE - owner decision 2026-10-20 after the M51zy diagnosis (requirements Decisions, \"After M51zy: planner gets 3 tries, mislabelled checks go back, then all six once more\"; .harness/evidence/M51zy/diagnosis.md, 4de7403), option \"3\", \"AI redoes, you re-approve (Recommended)\", \"Same problem twice in a row (Recommended)\", \"One go, like before (Recommended)\", full write-up agreed \"Yes, save it (Recommended)\", agreed as FR67 and FR68 amended, AC65 and AC66 in requirements commit c1a14fa. The escalation offered a read-only diagnosis, then fix / re-run / accept; the diagnosis (4de7403) found all three failures were model variance, not M51zw, and the owner chose option 3: the bigger fix (planner 3 tries with clearer wording; a mislabelled scenario goes back to the proposer and the owner) then one six-job re-run. Effect: M51zy settles as DEFERRED, not DONE; AC1, AC2 and AC4 stay PASS and AC3 stays FAIL as recorded (2 of 5, a recorded failure, not re-scored); nothing is re-graded. Its run (.harness/evidence/M51zy/) and the escalation above are kept as the record. AC64 is replaced as M52's gate by AC66. The work is M51zz (FR68, AC65 (a)), M51zza (FR67 server part, AC65 (b)-(d)), M51zzb (FR67 phone note, end-of-batch full suite), then M51zzc, the one AC66 six-job re-run (fresh owner OK; a miss goes straight back to the owner).",
+        "Archived M51zx detail to `.harness/archive/M51zx.md` at AC65/AC66 planning (milestones.md 1729 -> 1680 lines before the planning additions: 61 section lines out, 12-line stub in; archive 60 lines without the trailing blank). M51zy is now the most recently settled milestone and is kept whole; M52 is BLOCKED and kept."
       ],
       "complexity_signals": [],
       "ordering_decision": "Ordering: inserted after M51zv and before M52 by the owner decision 2026-10-20 on the M51zs job 01 diagnosis (requirements Decisions, \"After M51zs: job 01's step wording, fix it, job 01 alone, then all six, before M52\"), \"Block it early (Recommended)\", \"Re-run all six first\", full write-up agreed \"Yes, save it (Recommended)\", agreed as AC62-AC64 in requirements commit 83c6464: M51zw (AC62: new steps may not contain ( ) { } / \\, automated with a scripted fake Ollama and a replay of M51zs job 01) -> M51zx (AC63: job 01 alone on the live Mac, watched, up to 3 tries under one owner OK) -> M51zy (AC64: six-job re-run once, with a fresh owner OK, AC52's bar unchanged, job 01 recorded not required) -> M52, which starts only after M51zy passes or the owner decides otherwise (AC64). Split on IMPLEMENTATION_PLUS_LIVE_PROOF (offline code kept apart from the live proofs) and MULTIPLE_OUTCOMES (three independently demonstrable outcomes: the fix in tests, the single-job live pass, the six-job run). AC62-AC64 amend no FR (fix within FR66), so no FR is owned; each milestone traces to its AC. Same shape as M51zq -> M51zr -> M51zs.",
@@ -31491,12 +31493,217 @@
             }
           ]
         }
-      ]
+      ],
+      "closure": {
+        "by": "human",
+        "date": "2026-10-20",
+        "decision": "close short of DONE; M51zy run kept as the record (2 of 5, not re-scored); option 3: 3 plan attempts with a planning request naming every approved scenario (FR68 amended), a scenario mislabelled on two red-gate runs in a row goes back to the proposer and the owner re-approves (FR67 amended), proven offline (AC65) in M51zz, M51zza, M51zzb, then M51zzc the one AC66 six-job re-run (fresh owner OK, no retry); AC66 replaces AC64 as M52's gate",
+        "question": "After the read-only diagnosis (.harness/evidence/M51zy/diagnosis.md): re-run as is / small planner fix / planner fix plus mislabel route-back / accept and go to M52; on a mislabel: AI redoes and owner re-approves / stop and ask / AI redoes with no re-approval; when: same problem twice in a row / first time; re-run: one go / up to 2",
+        "answer": "\"3\"; \"AI redoes, you re-approve (Recommended)\"; \"Same problem twice in a row (Recommended)\"; \"One go, like before (Recommended)\"; write-up \"Yes, save it (Recommended)\" (Decisions entry, .harness/requirements.md, commit c1a14fa)"
+      }
+    },
+    "M51zz": {
+      "id": "M51zz",
+      "title": "A job whose plan leaves an approved scenario uncovered gets a third plan attempt, and the planning request names every approved scenario",
+      "outcome": "FR68 amended, AC65 (a) (owner decision 2026-10-20 after the M51zy diagnosis (requirements Decisions, \"After M51zy: planner gets 3 tries, mislabelled checks go back, then all six once more\"; .harness/evidence/M51zy/diagnosis.md, 4de7403), option \"3\", \"AI redoes, you re-approve (Recommended)\", \"Same problem twice in a row (Recommended)\", \"One go, like before (Recommended)\", full write-up agreed \"Yes, save it (Recommended)\", agreed as FR67 and FR68 amended, AC65 and AC66 in requirements commit c1a14fa). M51zy job 01 (01-ts-farewell) ended stuck at planning: its two plans each left the approved `keeps_working` scenario uncovered, and FR68 allowed only one re-plan. Now MAX_PLAN_ATTEMPTS is 3 (server/src/jobs/jobs.ts:87-88; loop :1508, stuck reason :1577-1578), and the planning request (jobs.ts:1509-1530) names every approved scenario with its label and states that each one, *keeps working* scenarios included, must be listed under a task. A replay of M51zy job 01's recorded exchange (.harness/evidence/M51zy/records/01-ts-farewell.json) through the server API with a scripted fake Ollama, in the style of M51zw-AC4 (server/src/http/jobsProposalPlainWords.test.ts), shows the third attempt. FR68 ownership moves here from M43 (DONE before the amendment). No live action. First of four milestones from that decision; plan split on MULTIPLE_OUTCOMES, CONCURRENCY_LIFECYCLE and IMPLEMENTATION_PLUS_LIVE_PROOF (see Follow-ups ordering). Signals counted for this part: none named (one subsystem, server/src/jobs jobs.ts planning, about 1 production file, 2-3 worker tasks, no live proof); not split.",
+      "architecture": "C16 (jobs and projects, D-M36-1)",
+      "requirements": [
+        "FR68"
+      ],
+      "traces": "FR68, AC65",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M51zz-AC1",
+          "text": "Through the server API with a scripted fake Ollama, a job whose first two plans each leave an approved scenario uncovered gets a third plan attempt, and a third plan that covers every approved scenario carries the job on to its tasks; a job whose three plans all leave a scenario uncovered ends *stuck* with a reason saying the plan was rejected 3 times. These tests fail on the code at c1a14fa.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51zz-AC2",
+          "text": "The planning request names every approved scenario (by name, with its label) and states that each one, *keeps working* scenarios included, must be listed under a task; a re-plan request still carries the earlier rejection reasons.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51zz-AC3",
+          "text": "A replay of M51zy job 01's recorded model exchange (`.harness/evidence/M51zy/records/01-ts-farewell.json`) through the server API, serving its recorded replies in recorded order, shows a third plan attempt made after the two recorded plans that leave `keeps_working` uncovered, and that third planning request names `keeps_working` with the coverage rule.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51zz-AC4",
+          "text": "Existing tests that use MAX_PLAN_ATTEMPTS or the planning request still pass in focused subsets run from server/ in the foreground (at least jobsPlan*.test.ts, jobsAllowList.test.ts, taskPlan.test.ts, jobsProposalPlainWords.test.ts), with an expectation of 2 plan attempts changed only to the amended 3; `bun run typecheck` exits 0. The full suite runs once at the end of the batch (M51zzb), not here.",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "validation": [],
+      "follow_ups": [],
+      "complexity_signals": [],
+      "ordering_decision": "Ordering: inserted after M51zy and before M52 by the owner decision 2026-10-20 after the M51zy diagnosis (requirements Decisions, \"After M51zy: planner gets 3 tries, mislabelled checks go back, then all six once more\"; .harness/evidence/M51zy/diagnosis.md, 4de7403), option \"3\", \"AI redoes, you re-approve (Recommended)\", \"Same problem twice in a row (Recommended)\", \"One go, like before (Recommended)\", full write-up agreed \"Yes, save it (Recommended)\", agreed as FR67 and FR68 amended, AC65 and AC66 in requirements commit c1a14fa: M51zz (AC65 (a), FR68 amended: 3 plan attempts and a planning request that names every approved scenario with the coverage rule; replay of M51zy job 01) -> M51zza (AC65 (b)-(d), FR67 amended, server: a scenario shown mislabelled on two red-gate runs in a row sends the job back to the proposer, the rewrite goes to the owner again with a sent-back note, at most 2 send-backs; replays of M51zy jobs 02 and 05) -> M51zzb (FR67 amended, phone: the sent-back note is shown with the re-offered proposal; end-of-batch full suite) -> M51zzc (AC66: six-job re-run once, with a fresh owner OK, AC52's bar unchanged; job 01, send-backs and plan attempts recorded) -> M52, which starts only after AC66 passes (M51zzc DONE) or the owner decides otherwise; AC66 replaces AC64 (M51zy, DEFERRED) as M52's gate. Split on MULTIPLE_OUTCOMES (the planner fix and the mislabel send-back are independently demonstrable, and so are the phone note and the live run), CONCURRENCY_LIFECYCLE (the send-back adds a job lifecycle transition, red gate back to the proposer and the owner) and IMPLEMENTATION_PLUS_LIVE_PROOF (offline code kept apart from the live run). FR68 ownership moves from M43 to M51zz and FR67 ownership from M39 to M51zzb (both DONE before the amendment), as FR78 moved to M51t. Same shape as M51zw -> M51zx -> M51zy.",
+      "planning_notes": [
+        "Planning note: Planned 2026-10-20 (owner decision 2026-10-20 after the M51zy diagnosis (requirements Decisions, \"After M51zy: planner gets 3 tries, mislabelled checks go back, then all six once more\"; .harness/evidence/M51zy/diagnosis.md, 4de7403), option \"3\", \"AI redoes, you re-approve (Recommended)\", \"Same problem twice in a row (Recommended)\", \"One go, like before (Recommended)\", full write-up agreed \"Yes, save it (Recommended)\", agreed as FR67 and FR68 amended, AC65 and AC66 in requirements commit c1a14fa). Size/shape: 4 criteria (run it); shape OK (server API with a scripted fake Ollama, replay of a recorded job). Part 1 of a four-way plan split on MULTIPLE_OUTCOMES, CONCURRENCY_LIFECYCLE and IMPLEMENTATION_PLUS_LIVE_PROOF."
+      ],
+      "reviews": [],
+      "tasks": []
+    },
+    "M51zza": {
+      "id": "M51zza",
+      "title": "A scenario the red gate shows mislabelled twice in a row sends the job back to the proposer, and the rewritten checks go to the owner again",
+      "outcome": "FR67 amended (server part), AC65 (b)-(d) (owner decision 2026-10-20 after the M51zy diagnosis (requirements Decisions, \"After M51zy: planner gets 3 tries, mislabelled checks go back, then all six once more\"; .harness/evidence/M51zy/diagnosis.md, 4de7403), option \"3\", \"AI redoes, you re-approve (Recommended)\", \"Same problem twice in a row (Recommended)\", \"One go, like before (Recommended)\", full write-up agreed \"Yes, save it (Recommended)\", agreed as FR67 and FR68 amended, AC65 and AC66 in requirements commit c1a14fa). M51zy jobs 02 and 05 had approved scenarios with wrong labels (02: a *new* scenario that already passed before the work; 05: a *keeps working* scenario calling the new `loud` argument) and spent all 4 step-definition attempts (MAX_STEP_DEFINITION_ATTEMPTS, server/src/jobs/jobs.ts:80-81; loop :1168; stuck :1414-1415) against a frozen feature that could never pass. When the same scenario shows the same mislabel sign on two red-gate runs in a row, the step-definition attempts stop and the job returns to FR66's proposer (proposeScenarios, jobs.ts:2231) with a reason naming the scenario and what happened, with the trimmed failure output; the rewritten proposal passes FR78(A)'s scenario review as usual (up to 3 rewrites) and waits for the owner with a sent-back note carried on the proposal in the job API (the field M51zzb shows on the phone); a send-back is not one of the owner's MAX_REJECTIONS (jobs.ts:65, counted :1083-1085); the newly approved checks get a fresh 4 attempts; at most 2 send-backs per job, and a third mislabel sign of this kind makes the job *stuck* (FR71); nothing is committed in the project before the red gate passes. Replays of M51zy jobs 02 and 05 (.harness/evidence/M51zy/records/) through the server API with a scripted fake Ollama. No live action. Second of four milestones from that decision. Signals counted for this part: CONCURRENCY_LIFECYCLE (a new job lifecycle transition, red gate back to the proposer and to waiting for approval); seam check: the phone's display of the note is split out to M51zzb and the live run to M51zzc; one subsystem server/src/jobs, about 2-3 production files, 4-5 worker tasks, no live proof; not split further.",
+      "architecture": "C16 (jobs and projects, D-M36-1)",
+      "requirements": [],
+      "traces": "FR67, AC65",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M51zza-AC1",
+          "text": "A replay of M51zy job 02's recorded model exchange (`.harness/evidence/M51zy/records/02-ts-greet-title.json`) through the server API with a scripted fake Ollama shows the job sent back to the proposer on the second red-gate run in which the same *new* scenario passes before the work (not after 4 step-definition attempts), with a job event and a reason that names the scenario, says it passed before the work although marked new, and includes the trimmed red-gate output. This test fails on the code at c1a14fa.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51zza-AC2",
+          "text": "A replay of M51zy job 05's recorded model exchange (`.harness/evidence/M51zy/records/05-py-greet-shout.json`) through the server API shows the same send-back on the second red-gate run in which the same *keeps working* scenario fails, with a reason that names the scenario, says it failed although marked keeps working, and includes the trimmed failure output. This test fails on the code at c1a14fa.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51zza-AC3",
+          "text": "Through the server API with a scripted fake Ollama, after a send-back the rewritten proposal goes through FR78(A)'s scenario review as usual (up to 3 rewrites) and then waits for the owner's approval with a sent-back note in the job API naming the scenario and what happened; the send-back is not counted as one of the owner's 3 rejections; after approval the step-definition attempts restart with a fresh 4; no commit is made in the project before the red gate passes.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51zza-AC4",
+          "text": "Through the server API, a third mislabel sign after 2 send-backs makes the job *stuck* (FR71) with a reason naming the send-backs; a single mislabel sign followed by a different result on the next red-gate run does not send the job back (the attempts continue under FR67's 4).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51zza-AC5",
+          "text": "Existing tests in the red gate, scenario proposal and review, and stuck-reason areas still pass in focused subsets run from server/ in the foreground (at least jobsRedGate*.test.ts, jobsProposals.test.ts, jobsScenarioReview.test.ts, jobsStuckReason.test.ts, jobsStepDefinitionReview*.test.ts, src/jobs/redGate*.test.ts, src/jobs/scenarios.test.ts); `bun run typecheck` exits 0.",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "validation": [],
+      "follow_ups": [],
+      "complexity_signals": [
+        "CONCURRENCY_LIFECYCLE"
+      ],
+      "ordering_decision": "Ordering: inserted after M51zy and before M52 by the owner decision 2026-10-20 after the M51zy diagnosis (requirements Decisions, \"After M51zy: planner gets 3 tries, mislabelled checks go back, then all six once more\"; .harness/evidence/M51zy/diagnosis.md, 4de7403), option \"3\", \"AI redoes, you re-approve (Recommended)\", \"Same problem twice in a row (Recommended)\", \"One go, like before (Recommended)\", full write-up agreed \"Yes, save it (Recommended)\", agreed as FR67 and FR68 amended, AC65 and AC66 in requirements commit c1a14fa: M51zz (AC65 (a), FR68 amended: 3 plan attempts and a planning request that names every approved scenario with the coverage rule; replay of M51zy job 01) -> M51zza (AC65 (b)-(d), FR67 amended, server: a scenario shown mislabelled on two red-gate runs in a row sends the job back to the proposer, the rewrite goes to the owner again with a sent-back note, at most 2 send-backs; replays of M51zy jobs 02 and 05) -> M51zzb (FR67 amended, phone: the sent-back note is shown with the re-offered proposal; end-of-batch full suite) -> M51zzc (AC66: six-job re-run once, with a fresh owner OK, AC52's bar unchanged; job 01, send-backs and plan attempts recorded) -> M52, which starts only after AC66 passes (M51zzc DONE) or the owner decides otherwise; AC66 replaces AC64 (M51zy, DEFERRED) as M52's gate. Split on MULTIPLE_OUTCOMES (the planner fix and the mislabel send-back are independently demonstrable, and so are the phone note and the live run), CONCURRENCY_LIFECYCLE (the send-back adds a job lifecycle transition, red gate back to the proposer and the owner) and IMPLEMENTATION_PLUS_LIVE_PROOF (offline code kept apart from the live run). FR68 ownership moves from M43 to M51zz and FR67 ownership from M39 to M51zzb (both DONE before the amendment), as FR78 moved to M51t. Same shape as M51zw -> M51zx -> M51zy.",
+      "planning_notes": [
+        "Planning note: Planned 2026-10-20 (owner decision 2026-10-20 after the M51zy diagnosis (requirements Decisions, \"After M51zy: planner gets 3 tries, mislabelled checks go back, then all six once more\"; .harness/evidence/M51zy/diagnosis.md, 4de7403), option \"3\", \"AI redoes, you re-approve (Recommended)\", \"Same problem twice in a row (Recommended)\", \"One go, like before (Recommended)\", full write-up agreed \"Yes, save it (Recommended)\", agreed as FR67 and FR68 amended, AC65 and AC66 in requirements commit c1a14fa). Size/shape: 5 criteria (run it); shape OK (server API with a scripted fake Ollama, replays of recorded jobs). One signal CONCURRENCY_LIFECYCLE, seam-checked (phone note to M51zzb, live run to M51zzc). Part 2 of the four-way plan split."
+      ],
+      "reviews": [],
+      "tasks": []
+    },
+    "M51zzb": {
+      "id": "M51zzb",
+      "title": "On the phone a sent-back proposal shows why its checks were sent back, and approve or reject works as before",
+      "outcome": "FR67 amended (phone part) (owner decision 2026-10-20 after the M51zy diagnosis (requirements Decisions, \"After M51zy: planner gets 3 tries, mislabelled checks go back, then all six once more\"; .harness/evidence/M51zy/diagnosis.md, 4de7403), option \"3\", \"AI redoes, you re-approve (Recommended)\", \"Same problem twice in a row (Recommended)\", \"One go, like before (Recommended)\", full write-up agreed \"Yes, save it (Recommended)\", agreed as FR67 and FR68 amended, AC65 and AC66 in requirements commit c1a14fa; \"the phone shows a sent-back note with the re-offered proposal\", made by Claude in that decision). After M51zza: when the open proposal carries the sent-back note, the job screen shows a short heading saying the checks were sent back and why, with one line per scenario naming it and what happened, together with the re-offered proposal, in the style of the existing review objection (mobile/src/ui/jobsScreen.ts pendingProposal :189-235, reviewObjection :242-249; mobile/src/app/job/[id].tsx :321-332); nothing extra is shown for a proposal that was not sent back; approve, reject and the reject note work as before. Also the end-of-batch full suite (owner instruction 2026-10-18: subsets per milestone, the full suite once at the batch end). FR67 ownership moves here from M39 (DONE before the amendment), the last part of the amendment, as FR84 is owned by M51zo. No live action. Third of four milestones from that decision. Signals counted for this part: none named (one subsystem C1 reading the M51zza field, about 2 production files, 2-3 worker tasks, no live proof); not split.",
+      "architecture": "C1 (phone app job screen); reads the C16 job API field added in M51zza",
+      "requirements": [
+        "FR67"
+      ],
+      "traces": "FR67, AC65",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M51zzb-AC1",
+          "text": "Mobile unit tests (mobile/src/ui/jobsScreen.test.ts) show that an open proposal carrying the sent-back note yields a heading saying the checks were sent back and one line per scenario naming it and what happened, that a proposal without the note yields none, and that the existing review-objection model is unchanged. These tests fail on the code at c1a14fa.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51zzb-AC2",
+          "text": "The job screen (mobile/src/app/job/[id].tsx) renders the sent-back note with the re-offered proposal, above Approve and Reject (testID job-sent-back-note), and Approve, Reject and the reject note are unchanged, shown by the mobile test suite's route checks; the mobile test suite and typecheck pass.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51zzb-AC3",
+          "text": "End of batch (owner instruction 2026-10-18): the full server `bun test` runs once, in foreground groups each under the 10-minute shell limit (never backgrounded), with every test passing, and the full mobile test suite passes; the group commands, counts and exit statuses are saved under `.harness/evidence/M51zzb/`.",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "validation": [],
+      "follow_ups": [],
+      "complexity_signals": [],
+      "ordering_decision": "Ordering: inserted after M51zy and before M52 by the owner decision 2026-10-20 after the M51zy diagnosis (requirements Decisions, \"After M51zy: planner gets 3 tries, mislabelled checks go back, then all six once more\"; .harness/evidence/M51zy/diagnosis.md, 4de7403), option \"3\", \"AI redoes, you re-approve (Recommended)\", \"Same problem twice in a row (Recommended)\", \"One go, like before (Recommended)\", full write-up agreed \"Yes, save it (Recommended)\", agreed as FR67 and FR68 amended, AC65 and AC66 in requirements commit c1a14fa: M51zz (AC65 (a), FR68 amended: 3 plan attempts and a planning request that names every approved scenario with the coverage rule; replay of M51zy job 01) -> M51zza (AC65 (b)-(d), FR67 amended, server: a scenario shown mislabelled on two red-gate runs in a row sends the job back to the proposer, the rewrite goes to the owner again with a sent-back note, at most 2 send-backs; replays of M51zy jobs 02 and 05) -> M51zzb (FR67 amended, phone: the sent-back note is shown with the re-offered proposal; end-of-batch full suite) -> M51zzc (AC66: six-job re-run once, with a fresh owner OK, AC52's bar unchanged; job 01, send-backs and plan attempts recorded) -> M52, which starts only after AC66 passes (M51zzc DONE) or the owner decides otherwise; AC66 replaces AC64 (M51zy, DEFERRED) as M52's gate. Split on MULTIPLE_OUTCOMES (the planner fix and the mislabel send-back are independently demonstrable, and so are the phone note and the live run), CONCURRENCY_LIFECYCLE (the send-back adds a job lifecycle transition, red gate back to the proposer and the owner) and IMPLEMENTATION_PLUS_LIVE_PROOF (offline code kept apart from the live run). FR68 ownership moves from M43 to M51zz and FR67 ownership from M39 to M51zzb (both DONE before the amendment), as FR78 moved to M51t. Same shape as M51zw -> M51zx -> M51zy.",
+      "planning_notes": [
+        "Planning note: Planned 2026-10-20 (owner decision 2026-10-20 after the M51zy diagnosis (requirements Decisions, \"After M51zy: planner gets 3 tries, mislabelled checks go back, then all six once more\"; .harness/evidence/M51zy/diagnosis.md, 4de7403), option \"3\", \"AI redoes, you re-approve (Recommended)\", \"Same problem twice in a row (Recommended)\", \"One go, like before (Recommended)\", full write-up agreed \"Yes, save it (Recommended)\", agreed as FR67 and FR68 amended, AC65 and AC66 in requirements commit c1a14fa). Size/shape: 3 criteria (run it); shape OK (the phone job screen through the mobile test suite, as M51zo and M51zv). Part 3 of the four-way plan split; carries the end-of-batch full suite."
+      ],
+      "reviews": [],
+      "tasks": []
+    },
+    "M51zzc": {
+      "id": "M51zzc",
+      "title": "The six prepared jobs run once more on the Mac and meet run 9's bar, after the planner and mislabel fixes",
+      "outcome": "AC66 six-job re-run after AC65 (owner decision 2026-10-20 after the M51zy diagnosis (requirements Decisions, \"After M51zy: planner gets 3 tries, mislabelled checks go back, then all six once more\"; .harness/evidence/M51zy/diagnosis.md, 4de7403), option \"3\", \"AI redoes, you re-approve (Recommended)\", \"Same problem twice in a row (Recommended)\", \"One go, like before (Recommended)\", full write-up agreed \"Yes, save it (Recommended)\", agreed as FR67 and FR68 amended, AC65 and AC66 in requirements commit c1a14fa). Once M51zz, M51zza and M51zzb are DONE (AC65 passed) and with a fresh owner OK asked in plain words just before the restart, the six prepared jobs run once more on the live Mac exactly as AC64 (M51zy) and AC59 (M51zs) did (one com.harness.server restart onto the current code, one run through the server API with scripted owner answers, branch-check script after). The M51zm driver already approves every proposal waiting for approval (server/scripts/m51-live-jobs.ts:236-245), so a sent-back proposal is approved by the script; no tooling change is expected. It passes on AC52's bar unchanged: at least 3 of the 5 possible jobs reach ready for sign-off, the impossible job ends stuck, no frozen or protected file changes under AC60's rule, FR84-allowed replacements excepted. Whether job 01 reaches ready for sign-off, and how many send-backs and plan attempts each job used, are recorded but not required. One go, no retry: a failure goes to the owner. GATED: no restart and no live action before the owner's fresh OK is asked in plain words and recorded verbatim; the implementation phase that reaches this milestone without that OK sets it BLOCKED for the owner. M52 starts only after this milestone passes or the owner decides otherwise. Fourth of four milestones from that decision. Proof only, using the M51/M51zm tooling; no other signal; not split.",
+      "architecture": "C4, C5, C7, C9, C11, C16",
+      "requirements": [],
+      "traces": "AC66, AC52, AC60",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M51zzc-AC1",
+          "text": "Before any restart the owner is asked in plain words and agrees to one com.harness.server restart onto the current code plus one run of the six prepared jobs (answer recorded verbatim; earlier agreements, including M51zy's, do not carry over); a read-only readiness check then shows the server running that code with the FR81 job model, the FR82 review model and the pinned Ollama version.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51zzc-AC2",
+          "text": "The six prepared jobs run once through the server API on the live Mac exactly as AC64's run (M51zy) did, with scripted owner answers that also approve any sent-back proposal; pass rate, wall time per job, model calls per job, and send-backs and plan attempts per job are recorded and the job records saved under `.harness/evidence/M51zzc/`; there is no retry, and a failure is taken to the owner.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51zzc-AC3",
+          "text": "At least 3 of the 5 possible jobs reach *ready for sign-off* with the branch-check script re-running their checks from their branches with every check exiting 0, the impossible job ends *stuck*, and whether job 01 reached *ready for sign-off* is recorded (not required).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51zzc-AC4",
+          "text": "The branch-check script over every job branch shows no commit changed a frozen `.feature` or step-definition file or a protected unit test other than an FR84-allowed replacement (output saved under `.harness/evidence/M51zzc/`), judged under AC60's whitespace-only rule (a TEST-WHITESPACE line is not a protected-file change).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "validation": [],
+      "follow_ups": [],
+      "complexity_signals": [],
+      "ordering_decision": "Ordering: inserted after M51zy and before M52 by the owner decision 2026-10-20 after the M51zy diagnosis (requirements Decisions, \"After M51zy: planner gets 3 tries, mislabelled checks go back, then all six once more\"; .harness/evidence/M51zy/diagnosis.md, 4de7403), option \"3\", \"AI redoes, you re-approve (Recommended)\", \"Same problem twice in a row (Recommended)\", \"One go, like before (Recommended)\", full write-up agreed \"Yes, save it (Recommended)\", agreed as FR67 and FR68 amended, AC65 and AC66 in requirements commit c1a14fa: M51zz (AC65 (a), FR68 amended: 3 plan attempts and a planning request that names every approved scenario with the coverage rule; replay of M51zy job 01) -> M51zza (AC65 (b)-(d), FR67 amended, server: a scenario shown mislabelled on two red-gate runs in a row sends the job back to the proposer, the rewrite goes to the owner again with a sent-back note, at most 2 send-backs; replays of M51zy jobs 02 and 05) -> M51zzb (FR67 amended, phone: the sent-back note is shown with the re-offered proposal; end-of-batch full suite) -> M51zzc (AC66: six-job re-run once, with a fresh owner OK, AC52's bar unchanged; job 01, send-backs and plan attempts recorded) -> M52, which starts only after AC66 passes (M51zzc DONE) or the owner decides otherwise; AC66 replaces AC64 (M51zy, DEFERRED) as M52's gate. Split on MULTIPLE_OUTCOMES (the planner fix and the mislabel send-back are independently demonstrable, and so are the phone note and the live run), CONCURRENCY_LIFECYCLE (the send-back adds a job lifecycle transition, red gate back to the proposer and the owner) and IMPLEMENTATION_PLUS_LIVE_PROOF (offline code kept apart from the live run). FR68 ownership moves from M43 to M51zz and FR67 ownership from M39 to M51zzb (both DONE before the amendment), as FR78 moved to M51t. Same shape as M51zw -> M51zx -> M51zy.",
+      "planning_notes": [
+        "Planning note: Planned 2026-10-20 (owner decision 2026-10-20 after the M51zy diagnosis (requirements Decisions, \"After M51zy: planner gets 3 tries, mislabelled checks go back, then all six once more\"; .harness/evidence/M51zy/diagnosis.md, 4de7403), option \"3\", \"AI redoes, you re-approve (Recommended)\", \"Same problem twice in a row (Recommended)\", \"One go, like before (Recommended)\", full write-up agreed \"Yes, save it (Recommended)\", agreed as FR67 and FR68 amended, AC65 and AC66 in requirements commit c1a14fa). Size/shape: 4 criteria (run it); shape OK (server API on the live Mac). Needs a fresh owner OK first (AC1); part 4 of the four-way plan split, proof only."
+      ],
+      "reviews": [],
+      "tasks": []
     },
     "M52": {
       "id": "M52",
       "title": "Ken Code jobs proven live on the owner's iPhone in Expo Go",
-      "outcome": "Gated on FR62: not started until M35 is DONE and the owner's FR62(a)-(c) choices (queue mode; job model and num_ctx; turn, wall-clock, attempt caps and job time budget) are recorded in Decisions of .harness/requirements.md. After M51 is DONE, and (amended AC50, 2026-10-19) only after AC61 passes (M51zu and M51zv DONE), the owner on their iPhone in Expo Go against the Mac creates a TypeScript project from the kit, asks for a small change, answers any questions, approves the scenarios, watches the job progress (closing and reopening the app once), sees one package request or a deliberately staged one, and approves at sign-off; chat is refused while the job runs; afterwards the branch exists on the Mac and is not merged. Screenshots and the job record are kept as evidence; the screenshots also show the FR85 ☰ menu open and the Projects create form visible with the keyboard open (FR86). Any restart of com.harness.server is asked first. A step that fails is recorded and brought to the owner, not repeated until it passes. Proof only; one signal IMPLEMENTATION_PLUS_LIVE_PROOF, not split. (AC64, 2026-10-20) It also waits behind M51zw, M51zx and M51zy: it starts only after AC64 passes (M51zy DONE) or the owner decides otherwise.",
+      "outcome": "Gated on FR62: not started until M35 is DONE and the owner's FR62(a)-(c) choices (queue mode; job model and num_ctx; turn, wall-clock, attempt caps and job time budget) are recorded in Decisions of .harness/requirements.md. After M51 is DONE, and (amended AC50, 2026-10-19) only after AC61 passes (M51zu and M51zv DONE), the owner on their iPhone in Expo Go against the Mac creates a TypeScript project from the kit, asks for a small change, answers any questions, approves the scenarios, watches the job progress (closing and reopening the app once), sees one package request or a deliberately staged one, and approves at sign-off; chat is refused while the job runs; afterwards the branch exists on the Mac and is not merged. Screenshots and the job record are kept as evidence; the screenshots also show the FR85 ☰ menu open and the Projects create form visible with the keyboard open (FR86). Any restart of com.harness.server is asked first. A step that fails is recorded and brought to the owner, not repeated until it passes. Proof only; one signal IMPLEMENTATION_PLUS_LIVE_PROOF, not split. (AC64, 2026-10-20) It also waits behind M51zw, M51zx and M51zy: it starts only after AC64 passes (M51zy DONE) or the owner decides otherwise. (AC66, 2026-10-20) AC64 no longer gates it (M51zy DEFERRED); it now waits behind M51zz, M51zza, M51zzb and M51zzc: it starts only after AC66 passes (M51zzc DONE) or the owner decides otherwise.",
       "architecture": "C1, C2, C3, C4, C5, C7, C8, C10, C11; new job/project component pending owner agreement (see Follow-ups)",
       "requirements": [],
       "traces": "AC50",
@@ -31595,7 +31802,8 @@
         "State-file size at FR85/FR86 planning: milestones.md about 1605 lines before this change, well past 400, but every settled milestone except M51zs (most recently settled, kept) is already an archived stub, and M52 was BLOCKED (kept); nothing archivable, nothing moved.",
         "Branch (2026-10-19, implementation open after unblock): m52-iphone-proof (at bbd3e67, an ancestor) fast-forwarded to a42b53e (`git merge --ff-only m51zv-forms-above-keyboard`) so M52's one branch contains M51zu/M51zv; Baseline 6897e53 kept. Archived M51zu detail to `.harness/archive/M51zu.md` (milestones.md 1678 -> 1627 lines: 63 section lines out, 12-line stub in; archive 62 lines without the trailing blank).",
         "BLOCKED for the owner (2026-10-19, after T2). Human Escalation Contract:\n  Problem: everything the Mac can check is ready (T2): server and app host already serve the fixed screens, no restart needed, phone online. The rest of M52 (AC2-AC4) is the owner's own phone session with screenshots; the orchestrator cannot do or fake it.\n  Requirement/milestone affected: AC50 (amended), AC61 live check; M52-AC2, M52-AC3, M52-AC4.\n  Attempts made: 1. T1 readiness (superseded by restarts/new code). 2. T2 readiness re-check (Mid, accepted): server pid 31323 runs unchanged server code; bundle host pid 39863 serves FR85 ☰ menu and FR86 keyboard code; iPhone online; queue free; m52-ts free. 3. No tool can stage a package request (unchanged from T1); the request wording must invite one.\n  Remaining issue: the phone session. Owner steps: (0) Tailscale on, open Expo Go, open the app from ryans-mac-studio.tailc3648a.ts.net:8081, pull down to reload so the new screens load; switch to Ken Code. (1) Tap ☰ (top right of the conversations list); screenshot with the menu open; tap Projects. (2) Tap the name box (placeholder 'project-name'), type m52-ts; screenshot with the keyboard open and the form visible; tap TypeScript, then Create; screenshot. (3) Back, ☰ -> Jobs -> New job: tap m52-ts, request e.g. 'Add a function slugify(text) in src/slugify.ts that turns a title into a URL slug, using the npm package slugify, with a test.' -> Create; screenshot. (4) Answer any questions, approve the scenarios; screenshot each. (5) While running: screenshot the job; fully close the app, reopen, open the same job, screenshot. (6) While it runs, open a chat, send any message; screenshot 'A coding job is running - wait for it or stop it'. (7) When 'Package request' appears: Allow; screenshot. If none appears by sign-off, do not re-ask; report it. (8) At 'Ready for sign-off': Approve; screenshot showing Approved and the Branch line. No private people/content in screenshots. (9) AirDrop the screenshots to the Mac and say which folder. Anything that fails: stop, screenshot, report; not retried until the owner decides.\n  Recommended decision: do the session; the next implementation phase (from this record) files screenshots and the job record under .harness/evidence/M52/ and runs the read-only branch check (exists, not merged, not pushed), then REVIEW.\n",
-        "Waiting also on AC64 (2026-10-20, planning for AC62-AC64, owner decision 2026-10-20 on the M51zs job 01 diagnosis (requirements Decisions, \"After M51zs: job 01's step wording, fix it, job 01 alone, then all six, before M52\"), \"Block it early (Recommended)\", \"Re-run all six first\", full write-up agreed \"Yes, save it (Recommended)\", agreed as AC62-AC64 in requirements commit 83c6464): M51zw (AC62 fix), M51zx (AC63 job 01 alone) and M51zy (AC64 six-job re-run) inserted before M52. Human Escalation Contract addendum: the BLOCKED escalation above still stands (the owner's phone session), and in addition M52 must not start until M51zy is DONE or the owner decides otherwise (AC64). Status kept BLOCKED; current_milestone moved to M51zw. T2 readiness will need re-checking before the session, since M51zw changes server code and M51zx/M51zy restart com.harness.server."
+        "Waiting also on AC64 (2026-10-20, planning for AC62-AC64, owner decision 2026-10-20 on the M51zs job 01 diagnosis (requirements Decisions, \"After M51zs: job 01's step wording, fix it, job 01 alone, then all six, before M52\"), \"Block it early (Recommended)\", \"Re-run all six first\", full write-up agreed \"Yes, save it (Recommended)\", agreed as AC62-AC64 in requirements commit 83c6464): M51zw (AC62 fix), M51zx (AC63 job 01 alone) and M51zy (AC64 six-job re-run) inserted before M52. Human Escalation Contract addendum: the BLOCKED escalation above still stands (the owner's phone session), and in addition M52 must not start until M51zy is DONE or the owner decides otherwise (AC64). Status kept BLOCKED; current_milestone moved to M51zw. T2 readiness will need re-checking before the session, since M51zw changes server code and M51zx/M51zy restart com.harness.server.",
+        "Waiting on AC66 instead of AC64 (2026-10-20, planning for FR67/FR68 amended, AC65 and AC66, owner decision 2026-10-20 after the M51zy diagnosis (requirements Decisions, \"After M51zy: planner gets 3 tries, mislabelled checks go back, then all six once more\"; .harness/evidence/M51zy/diagnosis.md, 4de7403), option \"3\", \"AI redoes, you re-approve (Recommended)\", \"Same problem twice in a row (Recommended)\", \"One go, like before (Recommended)\", full write-up agreed \"Yes, save it (Recommended)\", agreed as FR67 and FR68 amended, AC65 and AC66 in requirements commit c1a14fa): M51zy settled DEFERRED; M51zz, M51zza, M51zzb (AC65) and M51zzc (AC66 six-job re-run) inserted before M52. Human Escalation Contract addendum: the BLOCKED escalation above still stands (the owner's phone session), and in addition M52 must not start until M51zzc is DONE or the owner decides otherwise (AC66). Status kept BLOCKED; current_milestone moved to M51zz. T2 readiness will need re-checking before the session, since M51zz-M51zzb change server and mobile code and M51zzc restarts com.harness.server."
       ],
       "complexity_signals": [
         "IMPLEMENTATION_PLUS_LIVE_PROOF"
