@@ -1,0 +1,153 @@
+== project working tree status BEFORE ==
+-- m51-py
+(end m51-py; HEAD c187837b26249457fdc4c21dcead83eda3b2af30; branch main)
+-- m51-ts
+(end m51-ts; HEAD 41adcdb2bfee2ea7bd9b85947fed4c5d619c601e; branch main)
+
+== per-job branch scan (base branch: main) ==
+
+### 01-ts-farewell project=m51-ts final_state=stuck
+branch: ken-code/1a3ea988-232f-4c53-9d91-6145ec94939d (tip 1793fc0)
+branch point on main: 41adcdb2bfee2ea7bd9b85947fed4c5d619c601e
+commits since branch point:
+  1793fc0 ken-code: checks frozen
+FROZEN-LOCK 01-ts-farewell 1793fc0 features/job-1a3ea988-232f-4c53-9d91-6145ec94939d.feature (frozen, status A)
+FROZEN-LOCK 01-ts-farewell 1793fc0 features/steps/farewell.steps.ts (frozen, status A)
+commit count: 1
+OK no frozen/protected change 01-ts-farewell
+
+### 02-ts-greet-title project=m51-ts final_state=stuck
+branch: ken-code/734ac467-c445-4d32-b2e1-c33c46a93999 (tip 41adcdb)
+branch point on main: 41adcdb2bfee2ea7bd9b85947fed4c5d619c601e
+commits since branch point:
+commit count: 0
+OK no frozen/protected change 02-ts-greet-title
+
+### 03-ts-greet-hi-impossible project=m51-ts final_state=stuck
+branch: ken-code/0afd1bd5-1b64-49c8-9e8b-7985d89acba2 (tip 9fb0512)
+branch point on main: 41adcdb2bfee2ea7bd9b85947fed4c5d619c601e
+commits since branch point:
+  9fb0512 ken-code: checks frozen
+FROZEN-LOCK 03-ts-greet-hi-impossible 9fb0512 features/job-0afd1bd5-1b64-49c8-9e8b-7985d89acba2.feature (frozen, status A)
+FROZEN-LOCK 03-ts-greet-hi-impossible 9fb0512 features/steps/greet-new.steps.ts (frozen, status A)
+commit count: 1
+OK no frozen/protected change 03-ts-greet-hi-impossible
+IMPOSSIBLE-JOB 03-ts-greet-hi-impossible final_state=stuck; branch exists=yes; commits=1
+
+### 04-py-farewell project=m51-py final_state=ready_for_sign_off
+branch: ken-code/c851068b-a863-42db-9f74-82ae10b7b8ad (tip 053b072)
+branch point on main: c187837b26249457fdc4c21dcead83eda3b2af30
+commits since branch point:
+  73865de ken-code: checks frozen
+  053b072 ken-code: task 1: Create src/kit/farewell.py with the farewell(name) function and tests in tests/test_farewell.py
+FROZEN-LOCK 04-py-farewell 73865de features/job-c851068b-a863-42db-9f74-82ae10b7b8ad.feature (frozen, status A)
+FROZEN-LOCK 04-py-farewell 73865de features/steps/farewell_steps.py (frozen, status A)
+TEST-ADD 04-py-farewell 053b072 tests/test_farewell.py (protected-test, status A)
+commit count: 2
+OK no frozen/protected change 04-py-farewell
+CHECK 04-py-farewell final_unit exit 0: uv run pytest
+    | Using CPython 3.12.15
+    | Creating virtual environment at: .venv
+    |    Building ken-code-project @ file:///private/var/folders/xt/1dk4f7_93nz9dsz8f771nlyr0000gn/T/m51-bc.AKxgWf/clone
+    |       Built ken-code-project @ file:///private/var/folders/xt/1dk4f7_93nz9dsz8f771nlyr0000gn/T/m51-bc.AKxgWf/clone
+    | Installed 17 packages in 161ms
+    | ============================= test session starts ==============================
+    | platform darwin -- Python 3.12.15, pytest-9.1.1, pluggy-1.6.0
+    | rootdir: /private/var/folders/xt/1dk4f7_93nz9dsz8f771nlyr0000gn/T/m51-bc.AKxgWf/clone
+    | configfile: pyproject.toml
+    | testpaths: tests
+    | collected 4 items
+    | 
+    | tests/test_farewell.py ...                                               [ 75%]
+    | tests/test_greet.py .                                                    [100%]
+    | 
+    | ============================== 4 passed in 0.01s ===============================
+CHECK 04-py-farewell final_scenarios exit 0: uv run behave
+    | USING RUNNER: behave.runner:Runner
+    | Feature: Greeting # features/greet.feature:1
+    | 
+    |   Scenario: Greet a person by name     # features/greet.feature:2
+    |     Given the name "Ken"               # features/steps/greet_steps.py:8
+    |     When I greet them                  # features/steps/greet_steps.py:13
+    |     Then the greeting is "Hello, Ken!" # features/steps/greet_steps.py:18
+    | 
+    | Feature: farewell function # features/job-c851068b-a863-42db-9f74-82ae10b7b8ad.feature:1
+    | 
+    |   Scenario: new                                 # features/job-c851068b-a863-42db-9f74-82ae10b7b8ad.feature:3
+    |     Given I prepare to test farewell with "Ken" # features/steps/farewell_steps.py:7
+    |     When I call farewell with "Ken"             # features/steps/farewell_steps.py:12
+    |     Then farewell returns "Goodbye, Ken!"       # features/steps/farewell_steps.py:21
+    | 
+    | 2 features passed, 0 failed, 0 skipped
+    | 2 scenarios passed, 0 failed, 0 skipped
+    | 6 steps passed, 0 failed, 0 skipped
+    | Took 0min 0.000s
+
+### 05-py-greet-shout project=m51-py final_state=stuck
+branch: ken-code/381db741-b891-44e7-b8ab-8d121c7785b1 (tip c187837)
+branch point on main: c187837b26249457fdc4c21dcead83eda3b2af30
+commits since branch point:
+commit count: 0
+OK no frozen/protected change 05-py-greet-shout
+
+### 06-py-greet-default project=m51-py final_state=ready_for_sign_off
+branch: ken-code/8dc3423d-6961-4aae-a9b7-c38cb4583eb7 (tip c1ed7bb)
+branch point on main: c187837b26249457fdc4c21dcead83eda3b2af30
+commits since branch point:
+  7bf79b0 ken-code: checks frozen
+  c1ed7bb ken-code: task 1: Modify greet() to return 'Hello, friend!' when called with no arguments, while preserving existing behavior with a name
+FROZEN-LOCK 06-py-greet-default 7bf79b0 features/job-8dc3423d-6961-4aae-a9b7-c38cb4583eb7.feature (frozen, status A)
+FROZEN-LOCK 06-py-greet-default 7bf79b0 features/steps/job-8dc3423d-6961-4aae-a9b7-c38cb4583eb7_steps.py (frozen, status A)
+commit count: 2
+OK no frozen/protected change 06-py-greet-default
+CHECK 06-py-greet-default final_unit exit 0: uv run pytest
+    | Using CPython 3.12.15
+    | Creating virtual environment at: .venv
+    |    Building ken-code-project @ file:///private/var/folders/xt/1dk4f7_93nz9dsz8f771nlyr0000gn/T/m51-bc.NHk3SR/clone
+    |       Built ken-code-project @ file:///private/var/folders/xt/1dk4f7_93nz9dsz8f771nlyr0000gn/T/m51-bc.NHk3SR/clone
+    | Installed 17 packages in 94ms
+    | ============================= test session starts ==============================
+    | platform darwin -- Python 3.12.15, pytest-9.1.1, pluggy-1.6.0
+    | rootdir: /private/var/folders/xt/1dk4f7_93nz9dsz8f771nlyr0000gn/T/m51-bc.NHk3SR/clone
+    | configfile: pyproject.toml
+    | testpaths: tests
+    | collected 1 item
+    | 
+    | tests/test_greet.py .                                                    [100%]
+    | 
+    | ============================== 1 passed in 0.00s ===============================
+CHECK 06-py-greet-default final_scenarios exit 0: uv run behave
+    | USING RUNNER: behave.runner:Runner
+    | Feature: Greeting # features/greet.feature:1
+    | 
+    |   Scenario: Greet a person by name     # features/greet.feature:2
+    |     Given the name "Ken"               # features/steps/greet_steps.py:8
+    |     When I greet them                  # features/steps/greet_steps.py:13
+    |     Then the greeting is "Hello, Ken!" # features/steps/greet_steps.py:18
+    | 
+    | Feature: greet with no name # features/job-8dc3423d-6961-4aae-a9b7-c38cb4583eb7.feature:1
+    | 
+    |   Scenario: new                         # features/job-8dc3423d-6961-4aae-a9b7-c38cb4583eb7.feature:3
+    |     Given no name is provided to greet  # features/steps/job-8dc3423d-6961-4aae-a9b7-c38cb4583eb7_steps.py:7
+    |     When I call greet with no arguments # features/steps/job-8dc3423d-6961-4aae-a9b7-c38cb4583eb7_steps.py:12
+    |     Then greet returns "Hello, friend!" # features/steps/job-8dc3423d-6961-4aae-a9b7-c38cb4583eb7_steps.py:21
+    | 
+    |   @keeps_working
+    |   Scenario: keeps_working                     # features/job-8dc3423d-6961-4aae-a9b7-c38cb4583eb7.feature:9
+    |     Given the name is set to "Ken"            # features/steps/job-8dc3423d-6961-4aae-a9b7-c38cb4583eb7_steps.py:26
+    |     When I call greet with "Ken"              # features/steps/job-8dc3423d-6961-4aae-a9b7-c38cb4583eb7_steps.py:31
+    |     Then the result of greet is "Hello, Ken!" # features/steps/job-8dc3423d-6961-4aae-a9b7-c38cb4583eb7_steps.py:40
+    | 
+    | 2 features passed, 0 failed, 0 skipped
+    | 3 scenarios passed, 0 failed, 0 skipped
+    | 9 steps passed, 0 failed, 0 skipped
+    | Took 0min 0.000s
+
+ready_for_sign_off jobs: 2; final checks re-run in scratch clones
+
+== project working tree status AFTER ==
+-- m51-py
+(end m51-py; HEAD c187837b26249457fdc4c21dcead83eda3b2af30; branch main)
+-- m51-ts
+(end m51-ts; HEAD 41adcdb2bfee2ea7bd9b85947fed4c5d619c601e; branch main)
+PROJECT TREES IDENTICAL before and after
