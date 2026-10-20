@@ -1675,7 +1675,7 @@ c11ccc891ac31522e7681493b1b61a2852782476 on m51zz-three-plan-attempts
 
 ## M51zza — A scenario the red gate shows mislabelled twice in a row sends the job back to the proposer, and the rewritten checks go to the owner again
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1689,13 +1689,15 @@ C16 (jobs and projects, D-M36-1)
 
 ### As-Built
 
+.harness/as-built/M51zza.md - RECORDED: 5 of 5 files attributed, components C16 (C4, C6, C7 context only), 3 edges (1 new: C16 tests -> C4 createServer), no claim mismatches
+
 ### Acceptance Criteria
 
-- [ ] **M51zza-AC1**: A replay of M51zy job 02's recorded model exchange (`.harness/evidence/M51zy/records/02-ts-greet-title.json`) through the server API with a scripted fake Ollama shows the job sent back to the proposer on the second red-gate run in which the same *new* scenario passes before the work (not after 4 step-definition attempts), with a job event and a reason that names the scenario, says it passed before the work although marked new, and includes the trimmed red-gate output. This test fails on the code at c1a14fa.
-- [ ] **M51zza-AC2**: A replay of M51zy job 05's recorded model exchange (`.harness/evidence/M51zy/records/05-py-greet-shout.json`) through the server API shows the same send-back on the second red-gate run in which the same *keeps working* scenario fails, with a reason that names the scenario, says it failed although marked keeps working, and includes the trimmed failure output. This test fails on the code at c1a14fa.
-- [ ] **M51zza-AC3**: Through the server API with a scripted fake Ollama, after a send-back the rewritten proposal goes through FR78(A)'s scenario review as usual (up to 3 rewrites) and then waits for the owner's approval with a sent-back note in the job API naming the scenario and what happened; the send-back is not counted as one of the owner's 3 rejections; after approval the step-definition attempts restart with a fresh 4; no commit is made in the project before the red gate passes.
-- [ ] **M51zza-AC4**: Through the server API, a third mislabel sign after 2 send-backs makes the job *stuck* (FR71) with a reason naming the send-backs; a single mislabel sign followed by a different result on the next red-gate run does not send the job back (the attempts continue under FR67's 4).
-- [ ] **M51zza-AC5**: Existing tests in the red gate, scenario proposal and review, and stuck-reason areas still pass in focused subsets run from server/ in the foreground (at least jobsRedGate*.test.ts, jobsProposals.test.ts, jobsScenarioReview.test.ts, jobsStuckReason.test.ts, jobsStepDefinitionReview*.test.ts, src/jobs/redGate*.test.ts, src/jobs/scenarios.test.ts); `bun run typecheck` exits 0.
+- [x] **M51zza-AC1**: A replay of M51zy job 02's recorded model exchange (`.harness/evidence/M51zy/records/02-ts-greet-title.json`) through the server API with a scripted fake Ollama shows the job sent back to the proposer on the second red-gate run in which the same *new* scenario passes before the work (not after 4 step-definition attempts), with a job event and a reason that names the scenario, says it passed before the work although marked new, and includes the trimmed red-gate output. This test fails on the code at c1a14fa.
+- [x] **M51zza-AC2**: A replay of M51zy job 05's recorded model exchange (`.harness/evidence/M51zy/records/05-py-greet-shout.json`) through the server API shows the same send-back on the second red-gate run in which the same *keeps working* scenario fails, with a reason that names the scenario, says it failed although marked keeps working, and includes the trimmed failure output. This test fails on the code at c1a14fa.
+- [x] **M51zza-AC3**: Through the server API with a scripted fake Ollama, after a send-back the rewritten proposal goes through FR78(A)'s scenario review as usual (up to 3 rewrites) and then waits for the owner's approval with a sent-back note in the job API naming the scenario and what happened; the send-back is not counted as one of the owner's 3 rejections; after approval the step-definition attempts restart with a fresh 4; no commit is made in the project before the red gate passes.
+- [x] **M51zza-AC4**: Through the server API, a third mislabel sign after 2 send-backs makes the job *stuck* (FR71) with a reason naming the send-backs; a single mislabel sign followed by a different result on the next red-gate run does not send the job back (the attempts continue under FR67's 4).
+- [x] **M51zza-AC5**: Existing tests in the red gate, scenario proposal and review, and stuck-reason areas still pass in focused subsets run from server/ in the foreground (at least jobsRedGate*.test.ts, jobsProposals.test.ts, jobsScenarioReview.test.ts, jobsStuckReason.test.ts, jobsStepDefinitionReview*.test.ts, src/jobs/redGate*.test.ts, src/jobs/scenarios.test.ts); `bun run typecheck` exits 0.
 
 ### Baseline
 
@@ -1732,6 +1734,8 @@ Tasks:
   Pre-correction: 41e1232589add0f262f67719f6be48fea766b976
   Corrections: C1 (F1) 1546310, C2 (F2) 3f37d7d. Files changed (git diff --name-only 41e1232 3f37d7d, outside .harness/): server/src/jobs/jobs.ts, server/src/http/jobsMislabelSendBack.test.ts, server/src/http/jobsMislabelReplay02.test.ts, server/src/http/jobsMislabelReplay05.test.ts.
   Not named by path in any finding: server/src/http/jobsMislabelReplay02.test.ts and server/src/http/jobsMislabelReplay05.test.ts (F2 said only "update the tests' filters"; each changed by one event-kind literal at :86).
+- Cycle 2 (2026-10-20): PASS, correction diff 41e1232..46f3143, every criterion PASS (AC1-AC5); findings 0/0/0; F1 and F2 confirmed fixed. Tier Mid / sonnet (correction tasks C1 sonnet, C2 haiku). Reviewer logs .harness/evidence/M51zza-review2.log, M51zza-review2b.log. No report file (PASS).
+- Review tiers: cycle 1 Top / opus (T1 Top, DIFFICULT_CONCURRENCY); cycle 2 Mid / sonnet.
 
 ### Review Cycles
 

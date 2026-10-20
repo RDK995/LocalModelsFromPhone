@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M51zza",
+  "current_milestone": "M51zzb",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -31667,16 +31667,19 @@
       "architecture": "C16 (jobs and projects, D-M36-1)",
       "requirements": [],
       "traces": "FR67, AC65",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 1,
       "review_override": null,
       "baseline": "45832e282888695df72bb9cfcd0b07ddca59b31b on m51zza-mislabel-send-back",
-      "as_built": null,
+      "as_built": {
+        "artifact": ".harness/as-built/M51zza.md",
+        "result": "RECORDED: 5 of 5 files attributed, components C16 (C4, C6, C7 context only), 3 edges (1 new: C16 tests -> C4 createServer), no claim mismatches"
+      },
       "criteria": [
         {
           "id": "M51zza-AC1",
           "text": "A replay of M51zy job 02's recorded model exchange (`.harness/evidence/M51zy/records/02-ts-greet-title.json`) through the server API with a scripted fake Ollama shows the job sent back to the proposer on the second red-gate run in which the same *new* scenario passes before the work (not after 4 step-definition attempts), with a job event and a reason that names the scenario, says it passed before the work although marked new, and includes the trimmed red-gate output. This test fails on the code at c1a14fa.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/jobsMislabelReplay02.test.ts \"M51zza-AC1: sent back to the proposer on the second red-gate run, with the scenario named and the red-gate output\" - pass (476664f; .harness/evidence/M51zza-T2-verifier.log): record read at test time, real TS project + real red gate, recorded calls 0-15 served; exactly 2 red_gate events ('Scenario \"new without title\" passed. It must fail first.') and 2 step_definitions calls; one sent_back event naming the scenario with \"passed before the work although marked new\"; no stuck; proposals[1].sent_back reasons sign new_passed, output contains the red-gate text, <=4000 chars; the proposal request names the scenario. Red: fails on c1a14fa (job stuck after 4 attempts; .harness/evidence/M51zza-T2-red.log)."
           ]
@@ -31684,7 +31687,7 @@
         {
           "id": "M51zza-AC2",
           "text": "A replay of M51zy job 05's recorded model exchange (`.harness/evidence/M51zy/records/05-py-greet-shout.json`) through the server API shows the same send-back on the second red-gate run in which the same *keeps working* scenario fails, with a reason that names the scenario, says it failed although marked keeps working, and includes the trimmed failure output. This test fails on the code at c1a14fa.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/jobsMislabelReplay05.test.ts \"M51zza-AC2: sent back to the proposer on the second red-gate run, with the scenario named and the red-gate output\" - pass (476664f; .harness/evidence/M51zza-T2-verifier.log): real Python project + real red gate, recorded calls 0-16 served; 2 red_gate events keeps_working_failed for \"keeps_working_without_loud\"; sent_back detail \"failed although marked keeps working\"; output contains \"unexpected keyword argument\"; no stuck. Red: fails on c1a14fa (stuck after 4 attempts)."
           ]
@@ -31692,7 +31695,7 @@
         {
           "id": "M51zza-AC3",
           "text": "Through the server API with a scripted fake Ollama, after a send-back the rewritten proposal goes through FR78(A)'s scenario review as usual (up to 3 rewrites) and then waits for the owner's approval with a sent-back note in the job API naming the scenario and what happened; the send-back is not counted as one of the owner's 3 rejections; after approval the step-definition attempts restart with a fresh 4; no commit is made in the project before the red gate passes.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/jobsMislabelSendBack.test.ts \"M51zza-AC3: a send-back is scenario-reviewed, offered with a sent_back note, is not an owner rejection, and the approved checks get a fresh 4 attempts; nothing is committed before the red gate passes\" - pass (6c46a9d; .harness/evidence/M51zza-T1-verifier.log): send-back on 2nd red-gate run, sent_back event + proposals[1].sent_back {reasons, output<=4000}; rewrite request carries the reason and FR78(A) review ran (fail then pass); proposal 0 stays approved, 0 rejected, 2 owner rejections leave waiting_for_you (3rd-rejection threshold not directly exercised); 6 step_definitions calls (2+4); HEAD == base_commit and clean tree before approval, frozen commit only after red gate. Red: fails on baseline-equivalent code (job stayed stuck)."
           ]
@@ -31700,7 +31703,7 @@
         {
           "id": "M51zza-AC4",
           "text": "Through the server API, a third mislabel sign after 2 send-backs makes the job *stuck* (FR71) with a reason naming the send-backs; a single mislabel sign followed by a different result on the next red-gate run does not send the job back (the attempts continue under FR67's 4).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/jobsMislabelSendBack.test.ts \"M51zza-AC4: a third mislabel sign after 2 send-backs makes the job stuck with a reason naming the send-backs\" (2 sent_back events, stuck.reason \"sent back 2 times\", failing_check red_gate) and \"M51zza-AC4: a mislabel sign followed by a different result does not send the job back; 4 attempts then stuck as before\" (0 sent_back, 4 red_gate, existing stuck reason) - pass (6c46a9d; .harness/evidence/M51zza-T1-verifier.log); also \"an attempt that fails before the red gate neither breaks nor extends a streak\"."
           ]
@@ -31708,7 +31711,7 @@
         {
           "id": "M51zza-AC5",
           "text": "Existing tests in the red gate, scenario proposal and review, and stuck-reason areas still pass in focused subsets run from server/ in the foreground (at least jobsRedGate*.test.ts, jobsProposals.test.ts, jobsScenarioReview.test.ts, jobsStuckReason.test.ts, jobsStepDefinitionReview*.test.ts, src/jobs/redGate*.test.ts, src/jobs/scenarios.test.ts); `bun run typecheck` exits 0.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "Focused subsets from server/, foreground (verifier, 6c46a9d + T2 tests; .harness/evidence/M51zza-T2-verifier.log): jobsProposals+jobsRedGate+jobsRedGateLabels+jobsRedGatePython 56/0 exit 0; jobsScenarioReview+jobsStepDefinitionReview+jobsStepDefinitionReviewPython+jobsStuckReason 41/0 exit 0; src/jobs/redGate+redGatePython+scenarios 99/0 exit 0; bun run typecheck exit 0."
           ]
@@ -31767,7 +31770,34 @@
           "tier": "Top",
           "model": "opus",
           "reason_code": "DIFFICULT_CONCURRENCY",
-          "note": "Tier/model inferred by the fix-cycle orchestrator from the highest routed task tier in the implementation diff (T1 Top, DIFFICULT_CONCURRENCY); the review report does not state the reviewer's model."
+          "note": "Reviewer invoked at opus by the implement session (T1 routed Top, DIFFICULT_CONCURRENCY)."
+        },
+        {
+          "cycle": 2,
+          "verdict": "PASS",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "ORDINARY_IMPLEMENTATION",
+          "diff_range": "41e1232589add0f262f67719f6be48fea766b976..46f3143",
+          "scope": "correction diff (Pre-correction 41e1232); every criterion graded",
+          "artifact": null,
+          "review_log": [
+            ".harness/evidence/M51zza-review2.log",
+            ".harness/evidence/M51zza-review2b.log"
+          ],
+          "per_criterion": {
+            "M51zza-AC1": "PASS",
+            "M51zza-AC2": "PASS",
+            "M51zza-AC3": "PASS",
+            "M51zza-AC4": "PASS",
+            "M51zza-AC5": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 0
+          },
+          "note": "Correction tasks C1 Mid (sonnet), C2 Cheap (haiku) -> reviewer sonnet. F1 and F2 confirmed fixed. Reviewer re-ran from server/ in foreground: mislabel trio + jobsSendBack + jobsPlanReplay01 15/0; AC5 subsets 56/0, 41/0, 99/0; Restart/Stop/ThrowAway/Queue 22/0; typecheck 0. Non-finding note: if worktree removal succeeds but branch delete fails at send-back, job is stuck with job.worktree still set; a later throw-away retries the removal."
         }
       ],
       "tasks": [
