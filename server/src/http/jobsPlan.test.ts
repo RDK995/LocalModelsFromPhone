@@ -177,11 +177,11 @@ describe("planning and worker turns", () => {
       const id = await approved([bad, bad]);
       const job = await waitUntil(id, (j) => j.state === "stuck", "stuck");
       const plans = planRequests();
-      expect(plans.length).toBe(2);
+      expect(plans.length).toBe(3);
       expect(plans[0].messages[1].content).not.toContain("rejected");
       expect(plans[1].messages[1].content).toContain(reason);
-      expect(kinds(job).filter((k: string) => k === "plan_rejected").length).toBe(2);
-      expect(job.model_calls.filter((c: any) => c.step === "plan" && c.outcome === "invalid").length).toBe(2);
+      expect(kinds(job).filter((k: string) => k === "plan_rejected").length).toBe(3);
+      expect(job.model_calls.filter((c: any) => c.step === "plan" && c.outcome === "invalid").length).toBe(3);
       expect(job.events.at(-1)).toMatchObject({ kind: "stuck" });
       expect(job.events.at(-1).detail).toContain("plan was rejected");
       expect(job.plan).toBeNull();

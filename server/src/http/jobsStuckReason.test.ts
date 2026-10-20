@@ -127,7 +127,7 @@ describe("a stuck job says why (M51m)", () => {
     const id = await proposed();
     await approve(id, [goodSteps, "here is my plan", "still not a plan"]);
     const job = await stuckOf(id);
-    expectReasonMatchesEvent(job, "The plan was rejected 2 times:");
+    expectReasonMatchesEvent(job, "The plan was rejected 3 times:");
   }, 240000);
 
   it("M51m-AC2: no usable questions in 3 attempts", async () => {

@@ -84,8 +84,8 @@ export const MAX_LIBRARY_STEP_REQUESTS_PER_JOB = 2;
 export const MAX_LIBRARY_STEP_REPLIES_PER_ATTEMPT = 3;
 const LIBRARY_STEP_CAP_MESSAGE = `At most ${MAX_LIBRARY_STEP_REQUESTS_PER_JOB} library-step replacement requests are allowed in a job, and this job has used them. Keep the library definition and reply with your step files without replacing it.`;
 
-/** One planning attempt plus one re-plan (FR68). */
-export const MAX_PLAN_ATTEMPTS = 2;
+/** One planning attempt plus up to two re-plans: 3 attempts in total (FR68, amended 2026-10-20). */
+export const MAX_PLAN_ATTEMPTS = 3;
 /** Rounds of "send back with a note" a job may have at sign-off (FR72). */
 export const MAX_SEND_BACKS = 2;
 const MAX_PLAN_FILES_LISTED = 200;
@@ -1504,11 +1504,15 @@ export class JobService {
       listing = "(the file list is not available)";
     }
     const unitRules = this.unitCommandRules(job, worktree);
+    const scenarioList = job.approved_scenarios!.proposal.scenarios
+      .map((s) => `- "${s.name}" (${s.label === "keeps_working" ? "keeps working" : "new"})`)
+      .join("\n");
     let reasons: string[] = [];
     for (let attempt = 1; attempt <= MAX_PLAN_ATTEMPTS; attempt++) {
       const parts = [
         `The owner's request:\n${job.request}`,
         `The approved scenarios (the feature file):\n${job.approved_scenarios!.feature}`,
+        `Every approved scenario, with its label:\n${scenarioList}\nEach one, the "keeps working" scenarios included, must be listed under at least one task, using its exact name.`,
         `The files in the project:\n${listing}`,
       ];
       const notes = job.decisions.filter((d) => d.kind === "send_back").map((d) => d.note);
