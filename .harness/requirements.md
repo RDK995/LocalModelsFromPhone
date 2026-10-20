@@ -1206,7 +1206,20 @@ All proven against the live Mac Studio and Ollama, not mocks.
     (`server/src/http/jobsProposalRetryFixes.test.ts`) may be changed so that, before replaying
     run-9 job 06's recorded exchange, it removes the brackets from the recorded steps (`greet()`
     becomes `greet`); everything else it checks stays unchanged. This is the one allowed edit to an
-    existing test.
+    existing test. Amended again 2026-10-20 (owner decision after M51zzb's end-of-batch full
+    suite, see Decisions): (a) the refused characters are checked only outside double-quoted
+    values: text between a pair of double quotes is not checked (so
+    `the greeting shouts "src/greet.ts"` is accepted), while text outside quotes, and any text after
+    an unpaired double quote, is checked as before; the proposal request's statement of the rule
+    says so; automated tests show a quoted `/`, `(` or `\` accepted and the same character outside
+    quotes still refused, and `server/scripts/m51-live-jobs.test.ts` ("rejects a proposal whose
+    quoted expected value is a file path...") passes unchanged; (b) a second allowed edit to an
+    existing test: `server/scripts/review-bench.test.ts` ("held-out fixtures > ... bad variants
+    reach the reviews they are meant for") may be changed so that a bad variant whose proposal is
+    refused by this plain-words rule (refusal reason naming the step and the character) counts as
+    caught even with no scenario review; the fixture
+    `scripts/fixtures/review-holdout/bad/h01-py-shout.json` stays unchanged, and every other
+    variant is still checked as before. These two are the only allowed edits to existing tests.
 63. **AC63** — Single-job live proof of AC62, before M52 (owner decision 2026-10-20): the prepared
     job 01 (`01-ts-farewell`) alone runs end to end on the live Mac under the same terms as AC56
     and AC58 (server API, FR81/FR82 models, scripted owner answers, a Claude session watching live
@@ -2005,6 +2018,23 @@ All proven against the live Mac Studio and Ollama, not mocks.
   attempts; the phone shows a sent-back note with the re-offered proposal; the test driver keeps
   approving automatically (including sent-back proposals); M51zy's result stays a recorded
   failure; AC64 is replaced as M52's gate by AC66.
+
+- **M51zzb: the end-of-batch full suite meets AC62's bracket rule** (human, 2026-10-20). M51zzb's
+  end-of-batch full server suite ran 1411 pass / 2 fail (BLOCKED b10b62c; diagnosis
+  `.harness/evidence/M51zzb/T3-diagnosis.log`): both failures bisect to 3bfc5e8 (M51zw T1, AC62),
+  which checks the whole new step including quoted values. `m51-live-jobs.test.ts` uses
+  `the greeting shouts "src/greet.ts"` (slash only inside quotes); the review-bench held-out bad
+  fixture `h01-py-shout` uses `context.result = shout(context.words)` (brackets outside quotes) and
+  is now refused before any scenario review. M51zw had run only focused subsets. Asked in plain
+  words: allow quotes and reword one / keep the rule strict and reword both / stop: "Allow quotes,
+  reword one (Recommended)". Then, since rewording the deliberately bad fixture into plain words
+  would remove its fault: keep it bad and drop the brackets / let the rule count as catching it:
+  "Let the rule count as catching it" → AC62 amended ((a) quoted values not checked; (b) the
+  review-bench test counts a plain-words refusal as caught, fixture unchanged). Full write-up shown
+  and agreed ("Yes, save it (Recommended)"). Made by Claude, not separately asked: text after an
+  unpaired double quote is still checked; the fix is within FR66 (no FR amendment); the work lands
+  in M51zzb, which resumes with the fix, then the full suite again (AC3 unchanged, every test
+  passing).
 
 ## Open Questions
 
