@@ -32842,7 +32842,7 @@
       "architecture": "C4, C5, C7, C9, C11, C16",
       "requirements": [],
       "traces": "AC72, AC60",
-      "status": "IN_PROGRESS",
+      "status": "BLOCKED",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "9491f7a99d1c19ee1357ec7b03556e6968dcd583 on m51zzi-six-job-run",
@@ -32862,14 +32862,17 @@
           "text": "Each try runs the six prepared jobs through the server API on the live Mac as AC69's run (M51zzf) did, with scripted owner answers that also approve any sent-back proposal; a Claude session on Opus watches the whole run live and keeps a timestamped log under `.harness/evidence/M51zzi/try<n>/`, stopping a job early only once it is stuck or shows no new event from it for 15 minutes; pass rate, wall time per job, model calls per job, and send-backs and plan attempts per job are recorded, and the job records, holding the full request and reply of every model call, are saved under `.harness/evidence/M51zzi/try<n>/`.",
           "status": "PENDING",
           "evidence": [
-            "M51zzi-AC2 try 1 launch: six-job M51zm driver (server/scripts/m51-live-jobs.ts, all six M51 specs, no --only) launched once at 2026-10-21T13:12:00Z detached (bash 16827 / bun 16829, try1/driver.pid, launch.log); first job 01-ts-farewell bfc59381-06f1-43de-b27b-6e478d574423 asked for (try1/live-run.log). Live watch: T2 (Opus worker) in progress."
+            "M51zzi-AC2 try 1 launch: six-job M51zm driver (server/scripts/m51-live-jobs.ts, all six M51 specs, no --only) launched once at 2026-10-21T13:12:00Z detached (bash 16827 / bun 16829, try1/driver.pid, launch.log); first job 01-ts-farewell bfc59381-06f1-43de-b27b-6e478d574423 asked for (try1/live-run.log). Live watch: T2 (Opus worker) in progress.",
+            "M51zzi-AC2 try 1 watch (T2, Top attempt 4, opus worker; returned BLOCKED, not verified as a pass): timestamped try1/watch.log 13:14:01Z-14:56:32Z (events back-filled from 13:12:00Z; watcher try1/watch.py, extended copy of M51zzg/watch.py). Per job: 01-ts-farewell bfc59381 ready_for_sign_off, 325.6 s, 14 model calls, 1 send-back, 2 plan attempts; 02-ts-greet-title b786fe90 ready_for_sign_off, 482.2 s, 22 model calls, 4 send-backs, 1 plan attempt; 03-ts-greet-hi-impossible b617d18b NOT stuck - passed planning (approved 14:36:56Z), driver gave up at its 75-min per-job limit at 14:40:29Z (4501.3 s, 28 calls per driver, 69 per server), then waiting_for_you/task_question since 14:43:10Z, unanswered, holding the one-job queue; 2 send-backs, 1 plan attempt; 04-py-farewell 1e0666e0 queued since 14:41:28Z behind 03, never started; 05, 06 not asked for. Early stop: owner \"Step in\" relayed ~14:28Z (job 03 quiet >900 s since 14:01:54Z); logged first, then one POST /v1/jobs/b617d18b/stop -> HTTP 409 wrong_state (\"only a running job can be stopped\"); job moved on by itself. Driver still alive at 14:56Z; no results.json / live-run.exit yet."
           ]
         },
         {
           "id": "M51zzi-AC3",
           "text": "After each failed try the owner gets a short plain-words note on what went wrong and what happens next (each note recorded with its time), and the tries carry on without waiting for an answer; between tries only a fix within the agreed requirements, through a planned, checked and reviewed milestone, or a re-run with no change when the failure is diagnosed as model variance (diagnosis recorded) is made, and a fix needing a requirement change stops and goes to the owner; the tries stop at the first pass; a fix made during this stage does not require M51zzg or M51zzh (AC70, AC71) to be repeated.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "M51zzi-AC3 try 1 FAILED (AC4: impossible job 03 did not end stuck; jobs 04-06 never ran). Owner note try 1 (2026-10-21T14:57:53Z): \"The all-six run did not pass. Jobs 1 and 2 finished fine. Job 3 is the one that is meant to be impossible and should give up, but this time it did not give up. It kept going for over an hour, then asked a question nobody is there to answer. While it waits, jobs 4, 5 and 6 cannot start, because only one job runs at a time. I cannot clear it without doing something to that job that you have not agreed to, so I have stopped and come back to you.\" Tries used: 1. No fix or re-run made; not yet diagnosed (model variance vs. a gap that let the impossible job past planning); a second gap found: the driver gives up on a job at its time limit but leaves it live on the server holding the queue (server/src/jobs/jobs.ts:752: a stopped job also holds the queue). Clearing job 03 (answer, throw away, cancel) or ending the try by stopping the driver is outside the owner OK, so the stage stopped for the owner."
+          ]
         },
         {
           "id": "M51zzi-AC4",
@@ -32886,7 +32889,9 @@
       ],
       "validation": [],
       "follow_ups": [
-        "State file size: .harness/milestones.md is ~1920 lines, mostly already-archived stubs (138 archive files); only M51zzf and M51zzg (~60 lines each) are candidates (M51zzh is the most recently settled and is kept), which would not bring the file near 400 lines, so no archive pass was made this phase."
+        "State file size: .harness/milestones.md is ~1920 lines, mostly already-archived stubs (138 archive files); only M51zzf and M51zzg (~60 lines each) are candidates (M51zzh is the most recently settled and is kept), which would not bring the file near 400 lines, so no archive pass was made this phase.",
+        "Driver gap (try 1): server/scripts/m51-live-jobs.ts gives up on a job at its 75-min per-job limit but leaves that job live on the server, still holding the one-job queue, so every later job sits queued; candidate inserted fix milestone before try 2.",
+        "Uncommitted at return: the still-running driver keeps writing .harness/evidence/M51zzi/try1/live-run.log (and later results.json/records); .watch-seen.json is watcher scratch, not committed."
       ],
       "complexity_signals": [],
       "ordering_decision": "Ordering: inserted after M51zzf and before M52 by the owner decision 2026-10-21 after M51zzf (requirements Decisions, \"After M51zzf: all six correct before the phone, fix 04 and 06 first, no cap on tries\"), \"Fix 04 and 06 first (Recommended)\", \"Keep going until it passes\", \"Watch every run (Recommended)\", \"Each passes once (Recommended)\", \"Stop and ask me (Recommended)\", \"Short note after each fail (Recommended)\", full write-up agreed \"Yes, save it (Recommended)\", agreed as AC70, AC71 and AC72 in requirements commit bd0b6e2: M51zzg (AC70: job 04 alone on the live Mac, watched live by Opus, no cap on tries under one owner OK for the stage, a short plain-words note to the owner after each failed try, between tries a planned fix within the agreed requirements or a re-run with no change when diagnosed as model variance, a fix needing a requirement change stops and goes to the owner) -> M51zzh (AC71: job 06 alone under exactly AC70's terms, its own owner OK) -> M51zzi (AC72: six-job run watched by Opus, its own owner OK, no cap on tries, passing only at 6/6 = all 5 possible jobs ready for sign-off plus the impossible job stuck; a fix during this stage does not require AC70 or AC71 again) -> M52, which starts only after AC72 passes (M51zzi DONE) or the owner decides otherwise; AC72 replaces AC69 (M51zzf, DONE, passed at exactly 3 of 5, 90aae8c) as M52's gate. Split on MULTIPLE_OUTCOMES (job 04 alone passing, job 06 alone passing and the six-job 6/6 run are each independently demonstrable, and the requirements order them). No code is planned in any of the three; fixes found between tries become their own inserted, planned and reviewed milestones. Same shape as M51zze -> M51zzf.",
@@ -32899,10 +32904,6 @@
           "id": "T1",
           "title": "try 1: one restart, readiness, launch six jobs",
           "packet": ".harness/tasks/M51zzi-T1.md",
-          "tier": "Mid",
-          "model": "sonnet",
-          "reason_code": "ORDINARY_IMPLEMENTATION",
-          "detail": "live Mac operation with one owner-consented restart and one detached driver launch",
           "attempts": [
             {
               "n": 3,
@@ -32911,9 +32912,49 @@
               "verifier": ".harness/evidence/M51zzi-T1-verifier.log"
             }
           ],
-          "status": "ACCEPTED"
+          "status": "ACCEPTED",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "live Mac operation with one owner-consented restart and one detached driver launch"
+          }
+        },
+        {
+          "id": "T2",
+          "title": "try 1: Opus live watch of the six-job run",
+          "packet": ".harness/tasks/M51zzi-T2.md",
+          "attempts": [
+            {
+              "n": 4,
+              "tier": "Top",
+              "result": "BLOCKED",
+              "note": "queue deadlock: job 03 waiting_for_you after driver timeout; needs owner decision"
+            }
+          ],
+          "status": "BLOCKED",
+          "routing": {
+            "tier": "Top",
+            "model": "opus",
+            "reason_code": "NO_TEST_ORACLE",
+            "detail": "AC72 requires a Claude session on Opus watching live; judging stuck/quiet early stop has no test oracle"
+          }
+        },
+        {
+          "id": "T3",
+          "title": "try 1 evidence: branch checks and record completeness",
+          "packet": ".harness/tasks/M51zzi-T3.md",
+          "attempts": [],
+          "status": "NOT_STARTED (waits on driver exit)",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "read-only run of existing script plus counting check"
+          }
         }
-      ]
+      ],
+      "escalation": "Problem:\nTry 1 of the six-job run failed and is now stuck in a way I cannot clear inside the owner's OK. The impossible job (03-ts-greet-hi-impossible, b617d18b) did not end stuck: it passed planning, ran past the driver's 75-minute per-job limit (driver moved on 14:40:29Z), then asked a task question at 14:43:10Z that nobody will answer. It holds the server's one-job queue, so 04 (1e0666e0, queued) and 05/06 cannot run; the driver is still alive and would wait ~3.75 h more for nothing.\n\nRequirement/milestone affected:\nM51zzi-AC4 (impossible job must end stuck) failed in try 1; M51zzi-AC2/AC3 (try in progress cannot finish); AC72.\n\nAttempts made:\n1. Try 1 (T1 Mid PASS: one restart 13:11:18Z, readiness exit 0, six-job driver launched 13:12:00Z). Jobs 01, 02 ready_for_sign_off.\n2. Owner \"Step in\" (~14:28Z): one stop call on job 03 under the 15-minute rule -> HTTP 409 wrong_state (job was clarifying, only running jobs can be stopped). A stopped job would still hold the queue anyway (server/src/jobs/jobs.ts:752).\n3. Watcher (Opus) stopped at 14:56:32Z: answering, throwing away or cancelling job 03, or stopping the driver, is outside the packet and the owner OK.\n\nRemaining issue:\n(a) Live: job 03 blocks the queue; try 1 is already failed. (b) Two gaps for diagnosis: why the impossible job got past planning this time (model variance or a gap), and the driver leaving a timed-out job live and holding the queue.\n\nRecommended decision:\nEnd try 1 now: throw away job 03 and the queued job 04 through the server API and stop the driver (one-time owner OK needed for that, since it acts on jobs). Then a short read-only diagnosis of job 03's record. If the driver gap (timed-out job left holding the queue) needs fixing, plan it as its own inserted milestone (within agreed requirements) before try 2; if job 03 passing planning is model variance, try 2 re-runs unchanged.\n"
     },
     "M52": {
       "id": "M52",
