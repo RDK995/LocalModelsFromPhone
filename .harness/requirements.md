@@ -1303,6 +1303,42 @@ All proven against the live Mac Studio and Ollama, not mocks.
     for sign-off*, and send-backs and plan attempts per job, are recorded but not required. One
     go, no retry: a failure goes to the owner. M52 starts only after AC69 passes or the owner
     decides otherwise.
+    (AC69 passed at exactly 3 of 5 (M51zzf, 90aae8c) with jobs 04 and 06 *stuck*; the owner
+    raised the bar to all six correct, AC70–AC72, which replace AC69 as M52's gate.)
+70. **AC70** — Job 04 alone, watched by Opus, until it passes (owner decision 2026-10-21 after
+    M51zzf): the prepared job 04 (`04-py-farewell`) alone runs end to end on the live Mac under
+    AC68's terms (server API, FR81/FR82 models, scripted owner answers, a Claude session on Opus
+    watching live with a timestamped log, early stop once *stuck* or after 15 minutes with no new
+    job event, full model requests and replies recorded, each try one com.harness.server restart
+    onto the current code plus one run of job 04), except that the number of tries is not capped.
+    One owner OK, asked in plain words just before the first restart of this stage, covers every
+    try in it. After each failed try the owner gets a short plain-words note on what went wrong
+    and what happens next, and the tries carry on without waiting for an answer. Between tries:
+    fixes within the agreed requirements through the normal planned build, check and review, or a
+    re-run with no change when the failure is diagnosed as model variance; a fix needing a
+    requirement change stops and goes to the owner. It passes when job 04 reaches *ready for
+    sign-off*, the branch-check script re-runs its checks from its branch with every check
+    passing, and no frozen or protected file changed (AC60's whitespace-only rule and
+    FR84-allowed replacements apply). The tries stop at the first pass. An exception to "a failed
+    step is not repeated" for these tries only.
+71. **AC71** — Job 06 alone, watched by Opus, until it passes (owner decision 2026-10-21 after
+    M51zzf): once AC70 passes, the prepared job 06 (`06-py-greet-default`) alone runs under
+    exactly AC70's terms (its own owner OK for this stage, no cap on tries, a note after each
+    failed try) and passes on AC70's test applied to job 06.
+72. **AC72** — Six-job run, watched by Opus, until all six are correct (owner decision 2026-10-21
+    after M51zzf): once AC71 passes, the six prepared jobs run together as AC69 did (one
+    com.harness.server restart onto the current code and one run through the server API with
+    scripted owner answers per try, branch-check script after), with a Claude session on Opus
+    watching the whole run live with a timestamped log and stopping a job early once it is
+    *stuck* or after 15 minutes with no new event from it. Its own owner OK, asked in plain words
+    just before the first restart of this stage, covers every try; no cap on tries; a note after
+    each failed try; between tries the same fix or re-run rule as AC70. A try passes only when
+    all 5 possible jobs reach *ready for sign-off* with the branch-check script re-running their
+    checks from their branches with every check passing, the impossible job ends *stuck*, and no
+    commit changed a frozen or protected file (AC60's rule, FR84-allowed replacements excepted).
+    The tries stop at the first pass; a fix made during this stage does not require AC70 or AC71
+    to be repeated. Send-backs and plan attempts per job are recorded. M52 starts only after AC72
+    passes or the owner decides otherwise.
 
 ## Constraints
 
@@ -2096,6 +2132,24 @@ All proven against the live Mac Studio and Ollama, not mocks.
   naming it, not as a silent comparison against a callback); a refusal uses one of FR67's 4 attempts; AC68 copies AC63's terms; AC69
   copies AC66's terms and replaces AC66 as M52's gate; the phone's *stuck* screen is unchanged
   (Non-Goals).
+- **After M51zzf: all six correct before the phone, fix 04 and 06 first, no cap on tries**
+  (human, 2026-10-21). M51zzf's six-job run passed AC69 at exactly 3 of 5 (01, 02, 05; 90aae8c);
+  job 04 ended *stuck* with task 1 at its attempt cap (5 attempts, 12 turns each) and job 06 ended
+  *stuck* with no usable scenario proposal in 3 attempts; both had passed in M51zzc. Owner said:
+  "Okay we're going to need to rerun failing tests, opus to monitor. The pass mark is now 6/6 to
+  get past this stage". Asked in plain words: order (fix 04 and 06 first / just run all six
+  again): "Fix 04 and 06 first (Recommended)"; tries (3 per stage / 3 alone, 1 final / keep going
+  until it passes): "Keep going until it passes"; watching (every run / only the 04 and 06 runs):
+  "Watch every run (Recommended)"; 04 and 06 done when (each passes once / both pass in one run):
+  "Each passes once (Recommended)"; a fix needing a rule change (stop and ask / go ahead, tell
+  after): "Stop and ask me (Recommended)"; updates (short note after each fail / only at the
+  end): "Short note after each fail (Recommended)" → AC70, AC71, AC72, which replace AC69 as
+  M52's gate. Full write-up shown and agreed ("Yes, save it (Recommended)"). Made by Claude and
+  stated in the write-up: "6/6" read as the 5 possible jobs at *ready for sign-off* plus the
+  impossible job *stuck*; one owner OK per stage covers every restart in it (three asks); a try
+  may be re-run with no change when the failure is diagnosed as model variance; a fix during the
+  six-job stage does not require AC70/AC71 again; AC70 copies AC68's terms with the cap removed.
+  AC52's bar itself is not changed; it remains the record of the earlier runs.
 
 ## Open Questions
 
