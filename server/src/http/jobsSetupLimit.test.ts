@@ -443,7 +443,7 @@ describe("a time limit on setup (M51zzk, FR87)", () => {
     const id = await newJob(api);
     await awaitingApproval(api, id);
     // After planning: each worker reply takes 15 minutes. The second turn starts at 15 < 20 minutes of budget used.
-    // Were the budget counted from creation, the first turn would start at 25 >= 20 and stop the job.
+    // Setup is 15 minutes here: the step-definition stages advance 0 once `worker` is replaced. Were the budget counted from creation, the second turn would start at 30 >= 20 and stop the job.
     advance = { worker: 15 * MIN };
     queues.worker = [fix, finish];
     expect((await api.post(`/v1/jobs/${id}/approve`, {})).status).toBe(200);

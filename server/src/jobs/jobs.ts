@@ -784,6 +784,8 @@ export class JobService {
         kind: "thrown_away",
         detail: job.worktree ? `worktree and branch ${job.worktree.branch} deleted` : "it had no worktree or branch yet",
       });
+      // FR87: setup ends here (a job thrown away mid-setup).
+      this.pauseSetupClock(job);
       this.save(job);
       // FR75 / FR73: an interrupted or stopped job held the queue; now it proceeds per its mode.
       if (holding) this.scheduler.kick();
@@ -1197,6 +1199,8 @@ export class JobService {
     if (job.proposals.filter((p) => p.decision?.kind === "rejected").length >= MAX_REJECTIONS) {
       job.state = "not_agreed";
       job.events.push({ at, kind: "not_agreed", detail: `${MAX_REJECTIONS} proposals were rejected.` });
+      // FR87: setup ends here.
+      this.pauseSetupClock(job);
       this.save(job);
     } else {
       job.state = "clarifying";
@@ -1213,6 +1217,8 @@ export class JobService {
     if (!job) return;
     const stuck = (detail: string) => {
       const at = now();
+      // FR87: setup ends here.
+      this.pauseSetupClock(job);
       markStuck(job, at, detail);
       job.waiting_for = null;
       job.updated_at = at;
@@ -1245,6 +1251,8 @@ export class JobService {
     const language = this.resolveProject(first.project)?.language ?? "";
     const stuck = (job: Job, detail: string) => {
       const at = now();
+      // FR87: setup ends here.
+      this.pauseSetupClock(job);
       markStuck(job, at, detail);
       job.waiting_for = null;
       job.updated_at = at;
@@ -1596,6 +1604,8 @@ export class JobService {
       const still = found.signs.map((x) => `scenario "${x.scenario}" still ${MISLABEL_WORDS[x.sign].still}`).join("; ");
       const reason = `The checks were sent back ${sentBefore} times for mislabelled scenarios and ${still}.`;
       job.stuck = { reason, failing_check: "red_gate", output: found.output, steps_tried: stepsTried };
+      // FR87: setup ends here.
+      this.pauseSetupClock(job);
       markStuck(job, at, reason);
       job.waiting_for = null;
       job.updated_at = at;
@@ -1616,6 +1626,8 @@ export class JobService {
         await deleteJobBranch(project.folder, job.id, job.worktree.branch);
       } catch (error) {
         const reason = `Could not remove the job's worktree for the send-back: ${error instanceof Error ? error.message : String(error)}`;
+        // FR87: setup ends here.
+        this.pauseSetupClock(job);
         markStuck(job, at, reason);
         job.waiting_for = null;
         job.updated_at = at;
@@ -2591,6 +2603,8 @@ export class JobService {
         if (attempt === MAX_PROPOSAL_ATTEMPTS) {
           const reason = `The model gave no usable scenario proposal in ${MAX_PROPOSAL_ATTEMPTS} attempts.`;
           job.stuck = { reason, failing_check: "scenario_proposal", output: lastOutput.slice(0, 4000), steps_tried: stepsTried };
+          // FR87: setup ends here.
+          this.pauseSetupClock(job);
           markStuck(job, at, reason);
           job.waiting_for = null;
         }
@@ -2961,6 +2975,8 @@ export class JobService {
         return;
       }
       if (attempt === MAX_QUESTION_ATTEMPTS) {
+        // FR87: setup ends here.
+        this.pauseSetupClock(job);
         markStuck(job, at, `The model gave no usable questions in ${MAX_QUESTION_ATTEMPTS} attempts.`);
         job.waiting_for = null;
       }
