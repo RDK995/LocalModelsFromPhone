@@ -1750,7 +1750,7 @@ C16 (jobs and projects, D-M36-1), C4
 
 ## M51zzl — The six-job driver ends the try at once when a job is still live at its per-job limit, and the batch's full suite passes
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1764,11 +1764,13 @@ C16 (jobs and projects, D-M36-1)
 
 ### As-Built
 
+.harness/as-built/M51zzl.md — RECORDED: NEW-live-job-driver observed (C4 as context), 2 edges, 2/2 files attributed; 1 claim mismatch (claimed C16 but no server/src/jobs/ files changed; driver under server/scripts/ recorded as unclaimed NEW-live-job-driver).
+
 ### Acceptance Criteria
 
-- [ ] **M51zzl-AC1**: Automated tests of `server/scripts/m51-live-jobs.ts` against a fake server, run without the live Mac, prove that when the driver reaches its per-job limit and the job is not in a final state (*ready for sign-off*, *stuck*, *not agreed*, *thrown away*, *stopped*), it asks for no further job, records the try as failed with the job id, its state and the reason "job still live at the driver's limit", writes its results files and exits non-zero at once.
-- [ ] **M51zzl-AC2**: The existing driver tests (`server/scripts/m51-live-jobs.test.ts`) still pass, so a job that reaches a final state before the limit is handled as before.
-- [ ] **M51zzl-AC3**: End of batch (M51zzj-M51zzl): the full server `bun test` suite passes, run as foreground groups whose counts are recorded (never in the background), and the mobile suite passes if any batch milestone changed mobile files.
+- [x] **M51zzl-AC1**: Automated tests of `server/scripts/m51-live-jobs.ts` against a fake server, run without the live Mac, prove that when the driver reaches its per-job limit and the job is not in a final state (*ready for sign-off*, *stuck*, *not agreed*, *thrown away*, *stopped*), it asks for no further job, records the try as failed with the job id, its state and the reason "job still live at the driver's limit", writes its results files and exits non-zero at once.
+- [x] **M51zzl-AC2**: The existing driver tests (`server/scripts/m51-live-jobs.test.ts`) still pass, so a job that reaches a final state before the limit is handled as before.
+- [x] **M51zzl-AC3**: End of batch (M51zzj-M51zzl): the full server `bun test` suite passes, run as foreground groups whose counts are recorded (never in the background), and the mobile suite passes if any batch milestone changed mobile files.
 
 ### Baseline
 
@@ -1788,6 +1790,8 @@ C16 (jobs and projects, D-M36-1)
 - End of batch: cd server && perl -e 'alarm shift; exec @ARGV' 570 bun test $(cat ../.harness/evidence/M51zzl/group-files-NN) for NN=00..16, foreground — 1461 pass / 0 fail, every group exit 0; typecheck 0 (.harness/evidence/M51zzl/full-suite-summary.md); mobile suite not required (no mobile files changed in M51zzj-M51zzl)
 
 ### Review
+
+- Cycle 1 (2026-10-21): PASS, tier Mid (sonnet, HIGHEST_TASK_TIER_MID), whole milestone 9a8a07e..33ac9c8, every criterion graded: AC1-AC3 PASS; findings 0/0/0; reviewer re-ran driver test 19/0 + typecheck 0; AC3 from recorded 17-group full-suite evidence (1461/0), 132 test files spot-checked, mobile suite correctly skipped. Report: none (PASS).
 
 ### Review Cycles
 
