@@ -32853,14 +32853,17 @@
           "text": "Before any restart of this stage the owner is asked in plain words and agrees to every try of this stage, each one com.harness.server restart onto the current code plus one run of the six prepared jobs, with no cap on the number of tries (answer recorded verbatim; earlier agreements, including M51zzf's, M51zzg's and M51zzh's, do not carry over); a read-only readiness check after each restart shows the server running the current code with the FR81 job model, the FR82 review model and the pinned Ollama version.",
           "status": "PENDING",
           "evidence": [
-            "M51zzi-AC1 owner agreement 2026-10-21 (fresh, asked in plain words by the implement session before any dispatch, restart or live action of this stage; earlier agreements, including M51zzf's, M51zzg's and M51zzh's, not relied on). Question asked (verbatim): \"Jobs 04 and 06 each passed when run on their own. Now comes the last test before the phone: all six jobs run together, and this time all six have to come out right. That means the five possible jobs finish ready for your sign-off, and the one impossible job gets stuck the way it should. Last time only three of five got there. The plan works like the single-job runs did. I restart the server on the Mac so it's on the latest code, then run all six while Opus watches live. If a try fails, you get a short note saying what went wrong, and I try again straight away without waiting for you. There's no limit on how many tries. It stops at the first try where all six are right. It also stops and comes back to you if a fix would mean changing an agreed rule. Each try is one server restart plus one run of all six, roughly 45 minutes to an hour and a half. The Mac's chat models will be slow while it runs. Go ahead?\" Owner's answer (verbatim): \"Yes, go ahead (Recommended)\". Covers every try of M51zzi only (no cap on tries), each one com.harness.server restart onto the current code plus one run of the six prepared jobs. Tries used so far: 0."
+            "M51zzi-AC1 owner agreement 2026-10-21 (fresh, asked in plain words by the implement session before any dispatch, restart or live action of this stage; earlier agreements, including M51zzf's, M51zzg's and M51zzh's, not relied on). Question asked (verbatim): \"Jobs 04 and 06 each passed when run on their own. Now comes the last test before the phone: all six jobs run together, and this time all six have to come out right. That means the five possible jobs finish ready for your sign-off, and the one impossible job gets stuck the way it should. Last time only three of five got there. The plan works like the single-job runs did. I restart the server on the Mac so it's on the latest code, then run all six while Opus watches live. If a try fails, you get a short note saying what went wrong, and I try again straight away without waiting for you. There's no limit on how many tries. It stops at the first try where all six are right. It also stops and comes back to you if a fix would mean changing an agreed rule. Each try is one server restart plus one run of all six, roughly 45 minutes to an hour and a half. The Mac's chat models will be slow while it runs. Go ahead?\" Owner's answer (verbatim): \"Yes, go ahead (Recommended)\". Covers every try of M51zzi only (no cap on tries), each one com.harness.server restart onto the current code plus one run of the six prepared jobs. Tries used so far: 0.",
+            "M51zzi-AC1 readiness after try 1's one restart (T1, Mid attempt 3, verifier PASS .harness/evidence/M51zzi-T1-verifier.log): pre-check 90 jobs all terminal (61 stuck, 25 ready_for_sign_off, 4 thrown_away; try1/pre-restart.log, jobs-before.json); exactly one kickstart 2026-10-21T13:11:18Z pid 13983 -> 16702, /v1/state 200 (try1/restart.log); try1/readiness.log exit 0, failures 0 - server start after HEAD 89d8267 commit time (M51zzd code 8eb46c1 + .harness only), job model qwen3-coder-next:latest num_ctx 32768 (FR81), review_model qwen3.8:27b configured and installed (FR82), Ollama 0.32.14. Tries used: 1."
           ]
         },
         {
           "id": "M51zzi-AC2",
           "text": "Each try runs the six prepared jobs through the server API on the live Mac as AC69's run (M51zzf) did, with scripted owner answers that also approve any sent-back proposal; a Claude session on Opus watches the whole run live and keeps a timestamped log under `.harness/evidence/M51zzi/try<n>/`, stopping a job early only once it is stuck or shows no new event from it for 15 minutes; pass rate, wall time per job, model calls per job, and send-backs and plan attempts per job are recorded, and the job records, holding the full request and reply of every model call, are saved under `.harness/evidence/M51zzi/try<n>/`.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "M51zzi-AC2 try 1 launch: six-job M51zm driver (server/scripts/m51-live-jobs.ts, all six M51 specs, no --only) launched once at 2026-10-21T13:12:00Z detached (bash 16827 / bun 16829, try1/driver.pid, launch.log); first job 01-ts-farewell bfc59381-06f1-43de-b27b-6e478d574423 asked for (try1/live-run.log). Live watch: T2 (Opus worker) in progress."
+          ]
         },
         {
           "id": "M51zzi-AC3",
@@ -32891,7 +32894,26 @@
         "Planning note: Planned 2026-10-21 (owner decision 2026-10-21 after M51zzf (requirements Decisions, \"After M51zzf: all six correct before the phone, fix 04 and 06 first, no cap on tries\"), \"Fix 04 and 06 first (Recommended)\", \"Keep going until it passes\", \"Watch every run (Recommended)\", \"Each passes once (Recommended)\", \"Stop and ask me (Recommended)\", \"Short note after each fail (Recommended)\", full write-up agreed \"Yes, save it (Recommended)\", agreed as AC70, AC71 and AC72 in requirements commit bd0b6e2). Size/shape: 5 criteria (run it); shape OK (server API on the live Mac). Starts only after M51zzh is DONE; needs its own owner OK for this stage first (AC1); part 3 of the three-way plan split, proof only; replaces M51zzf (AC69) as M52's gate."
       ],
       "reviews": [],
-      "tasks": []
+      "tasks": [
+        {
+          "id": "T1",
+          "title": "try 1: one restart, readiness, launch six jobs",
+          "packet": ".harness/tasks/M51zzi-T1.md",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "ORDINARY_IMPLEMENTATION",
+          "detail": "live Mac operation with one owner-consented restart and one detached driver launch",
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "verifier": ".harness/evidence/M51zzi-T1-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED"
+        }
+      ]
     },
     "M52": {
       "id": "M52",
