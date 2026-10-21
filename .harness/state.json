@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M51zzc",
+  "current_milestone": "M51zzd",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -67,7 +67,7 @@
     "FR63": "M36",
     "FR64": "M37",
     "FR66": "M38",
-    "FR67": "M51zzb",
+    "FR67": "M51zzd",
     "FR69": "M40b",
     "FR72": "M41",
     "FR76": "M41",
@@ -32208,10 +32208,166 @@
         }
       ]
     },
+    "M51zzd": {
+      "id": "M51zzd",
+      "title": "A TypeScript step definition that takes more inputs than its step supplies is sent back before the red gate, naming the step",
+      "outcome": "FR67 amended (\"checks that cannot pass go back\"), AC67 (owner decision 2026-10-21 after M51zzc job 01 (requirements Decisions, \"After M51zzc: catch checks that cannot pass, prove on job 01, then all six again\"), \"Fix first, then run (Recommended)\", \"Stop and ask me (Recommended)\", \"Same bar, 3 of 5 (Recommended)\", full write-up agreed \"Yes, save it (Recommended)\", agreed as FR67 amended, AC67, AC68 and AC69 in requirements commit dfc9e84). M51zzc job 01 (01-ts-farewell) ended stuck with correct code: its frozen `Then` step definitions in features/steps/farewell.steps.ts took an `expected` parameter for step text with no placeholder, so Cucumber passed its callback as that parameter and the assertion could never pass; the red gate accepted them because the scenarios failed on a `Then` assertion. Now, before the red gate, the step-definition chain (server/src/jobs/jobs.ts step-definition loop :1192, MAX_STEP_DEFINITION_ATTEMPTS = 4 at :81, step file checks :1310-1360, last-failure names :1184-1425) also refuses a TypeScript step definition whose function declares more parameters than its Cucumber expression supplies; the refusal names the step and why, goes back to the model with that reason and uses one of the 4 attempts like any other failure in this chain, so a fourth such refusal leaves the job stuck (FR71). A replay of M51zzc job 01's recorded exchange (.harness/evidence/M51zzc/records/01-ts-farewell.json) through the server API with a scripted fake Ollama, in the style of M51zw-AC4 and M51zza-AC1. Also the end-of-batch full suite (owner instruction 2026-10-18: subsets per milestone, the full suite once at the batch end). TypeScript only (requirements Decisions: behave reports an extra parameter as a step error, not a silent comparison). FR67 ownership moves here from M51zzb (DONE before this amendment). No live action. First of three milestones from that decision; plan split on IMPLEMENTATION_PLUS_LIVE_PROOF and MULTIPLE_OUTCOMES (see Follow-ups ordering). Signals counted for this part: none named (one subsystem server/src/jobs, about 1-2 production files, 3-4 worker tasks, no live proof); not split.",
+      "architecture": "C16 (jobs and projects, D-M36-1)",
+      "requirements": [
+        "FR67"
+      ],
+      "traces": "FR67, AC67",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M51zzd-AC1",
+          "text": "A replay of M51zzc job 01's recorded model exchange (`.harness/evidence/M51zzc/records/01-ts-farewell.json`; `Then` step definitions taking an `expected` parameter for step text with no placeholder) through the server API with a scripted fake Ollama shows those step definitions refused before the red gate, with a job event and a reason that names the step and says its function declares more parameters than its Cucumber expression supplies; the reason goes back to the model and the refusal uses one of FR67's 4 step-definition attempts. This test fails on the code at dfc9e84.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51zzd-AC2",
+          "text": "Tests of the new check show TypeScript step definitions whose parameters match their expressions (none for step text with no placeholder; one per `{string}`, `{int}` or other placeholder, including M51zzc job 01's steps rewritten that way) are not refused by it, and that Python (behave) step files are not checked by it.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51zzd-AC3",
+          "text": "Through the server API with a scripted fake Ollama, step definitions refused by this check on all 4 attempts leave the job *stuck* (FR71) with a reason naming the failed check, as FR67's other failures in this chain do.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51zzd-AC4",
+          "text": "Existing tests in the step-definition, red gate and proposal areas still pass in focused subsets run from server/ in the foreground (at least jobsRedGate*.test.ts, jobsStepDefinitionReview*.test.ts, src/jobs/redGate*.test.ts, src/jobs/scenarios.test.ts, scripts/m51-live-jobs.test.ts and scripts/review-bench.test.ts); `bun run typecheck` exits 0.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51zzd-AC5",
+          "text": "End of batch (owner instruction 2026-10-18): the full server `bun test` runs once, in foreground groups each under the 10-minute shell limit (never backgrounded), with every test passing, and the full mobile test suite passes; the group commands, counts and exit statuses are saved under `.harness/evidence/M51zzd/`.",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "validation": [],
+      "follow_ups": [
+        "Material risk for the implementation phase (not a requirement change): Cucumber also passes a data table or doc string as one extra parameter, so a step written with one legitimately declares more parameters than its expression's placeholders; the check must not refuse that case (count the step's table/doc string from the frozen feature, or otherwise leave it alone). If that cannot be done within FR67 as written, stop and take it to the owner.",
+        "Focused subset includes scripts/m51-live-jobs.test.ts and scripts/review-bench.test.ts per the M51zzb process-gap follow-up (a step-check change broke them unseen once before).",
+        "Archived M51zzb detail to `.harness/archive/M51zzb.md` at AC67-AC69 planning (milestones.md 1791 -> 1851 lines by wc: 76 section lines out, 12-line stub in, three new milestones and the M52 note added; archive 75 lines without the trailing blank). Nothing else archivable: the rest are stubs, M51zzc is the most recently settled, M52 is BLOCKED."
+      ],
+      "complexity_signals": [],
+      "ordering_decision": "Ordering: inserted after M51zzc and before M52 by the owner decision 2026-10-21 after M51zzc job 01 (requirements Decisions, \"After M51zzc: catch checks that cannot pass, prove on job 01, then all six again\"), \"Fix first, then run (Recommended)\", \"Stop and ask me (Recommended)\", \"Same bar, 3 of 5 (Recommended)\", full write-up agreed \"Yes, save it (Recommended)\", agreed as FR67 amended, AC67, AC68 and AC69 in requirements commit dfc9e84: M51zzd (AC67, FR67 amended: a TypeScript step definition whose function declares more parameters than its Cucumber expression supplies is refused before the red gate, naming the step, using one of the 4 attempts; replay of M51zzc job 01; end-of-batch full suite) -> M51zze (AC68: job 01 alone on the live Mac, watched, up to 3 tries under one owner OK, a fix needing a requirement change stops and goes to the owner) -> M51zzf (AC69: six-job re-run once, with a fresh owner OK, AC52's bar unchanged; job 01, send-backs and plan attempts recorded) -> M52, which starts only after AC69 passes (M51zzf DONE) or the owner decides otherwise; AC69 replaces AC66 (M51zzc, DONE) as M52's gate. Split on IMPLEMENTATION_PLUS_LIVE_PROOF (offline code kept apart from the live runs) and MULTIPLE_OUTCOMES (the offline refusal, job 01 alone passing, and the six-job bar are each independently demonstrable). FR67 ownership moves from M51zzb (DONE before this amendment) to M51zzd, as it moved from M39 to M51zzb. Same shape as M51zw -> M51zx -> M51zy.",
+      "planning_notes": [
+        "Planning note: Planned 2026-10-21 (owner decision 2026-10-21 after M51zzc job 01 (requirements Decisions, \"After M51zzc: catch checks that cannot pass, prove on job 01, then all six again\"), \"Fix first, then run (Recommended)\", \"Stop and ask me (Recommended)\", \"Same bar, 3 of 5 (Recommended)\", full write-up agreed \"Yes, save it (Recommended)\", agreed as FR67 amended, AC67, AC68 and AC69 in requirements commit dfc9e84). Size/shape: 5 criteria (run it); shape OK (server API with a scripted fake Ollama, replay of a recorded job, as M51zw and M51zza). Operational complexity: no signal. Part 1 of the three-way plan split; carries the end-of-batch full suite."
+      ],
+      "reviews": [],
+      "tasks": []
+    },
+    "M51zze": {
+      "id": "M51zze",
+      "title": "Job 01 alone runs end to end on the Mac, watched live, and reaches ready for sign-off within three tries, after the unpassable-check fix",
+      "outcome": "AC68 single-job live proof of AC67, before the six-job run (owner decision 2026-10-21 after M51zzc job 01 (requirements Decisions, \"After M51zzc: catch checks that cannot pass, prove on job 01, then all six again\"), \"Fix first, then run (Recommended)\", \"Stop and ask me (Recommended)\", \"Same bar, 3 of 5 (Recommended)\", full write-up agreed \"Yes, save it (Recommended)\", agreed as FR67 amended, AC67, AC68 and AC69 in requirements commit dfc9e84). After M51zzd is DONE and the owner agrees: the prepared job 01 (`01-ts-farewell`) alone runs end to end on the live Mac under AC63's terms (M51zx: server API, FR81/FR82 models, scripted owner answers, a Claude session watching live with a timestamped log, early stop once stuck or after 15 minutes with no new job event, full model requests and replies recorded). One owner OK, asked in plain words just before the first restart, covers up to 3 tries, each one com.harness.server restart onto the current code plus one run of job 01; between tries only fixes within the agreed requirements, through the normal planned build, check and review (inserted milestones); a fix needing a requirement change stops and goes to the owner (\"Stop and ask me (Recommended)\"). It passes when job 01 reaches ready for sign-off, the branch-check script re-runs its checks from its branch with every check passing, and no frozen or protected file changed (AC60's whitespace-only rule and FR84-allowed replacements apply). The tries stop at the first pass; after a third failed try the result goes to the owner. An exception to \"a failed step is not repeated\" for these tries only. GATED: no restart and no live action before the owner's OK is asked in plain words and recorded verbatim; the implementation phase that reaches this milestone without that OK sets it BLOCKED for the owner. Second of three milestones from that decision. Proof only, using the M51zm/M51zn/M51zr/M51zx tooling; no other signal; not split.",
+      "architecture": "C4, C5, C7, C9, C11, C16",
+      "requirements": [],
+      "traces": "AC68, AC60",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M51zze-AC1",
+          "text": "Before any restart the owner is asked in plain words and agrees to up to 3 tries, each one com.harness.server restart onto the current code plus one run of job 01 (answer recorded verbatim; earlier agreements, including M51zx's and M51zzc's, do not carry over); a read-only readiness check then shows the server running that code with the FR81 job model, the FR82 review model and the pinned Ollama version.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51zze-AC2",
+          "text": "Each try runs job 01 (`01-ts-farewell`) alone through the server API with scripted owner answers; a Claude session watches it live and keeps a timestamped log under `.harness/evidence/M51zze/try<n>/`, stopping the job early only once it is stuck or shows no new job event for 15 minutes; the saved job record holds the full request and the reply of every model call.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51zze-AC3",
+          "text": "Between tries only fixes within the agreed requirements are made, each through a planned, checked and reviewed milestone, with any fix needing a requirement change stopped and taken to the owner; the tries stop at the first pass, and after a third failed try the result is taken to the owner.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51zze-AC4",
+          "text": "Passing try: job 01 reaches *ready for sign-off*; the branch-check script re-runs its checks from its branch with every check exiting 0; and no commit changes a frozen or protected file other than an FR84-allowed replacement, judged by the branch-check script under AC60's whitespace-only rule (a TEST-WHITESPACE line is not a protected-file change) (branch-check output saved under `.harness/evidence/M51zze/`).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "validation": [],
+      "follow_ups": [],
+      "complexity_signals": [],
+      "ordering_decision": "Ordering: inserted after M51zzc and before M52 by the owner decision 2026-10-21 after M51zzc job 01 (requirements Decisions, \"After M51zzc: catch checks that cannot pass, prove on job 01, then all six again\"), \"Fix first, then run (Recommended)\", \"Stop and ask me (Recommended)\", \"Same bar, 3 of 5 (Recommended)\", full write-up agreed \"Yes, save it (Recommended)\", agreed as FR67 amended, AC67, AC68 and AC69 in requirements commit dfc9e84: M51zzd (AC67, FR67 amended: a TypeScript step definition whose function declares more parameters than its Cucumber expression supplies is refused before the red gate, naming the step, using one of the 4 attempts; replay of M51zzc job 01; end-of-batch full suite) -> M51zze (AC68: job 01 alone on the live Mac, watched, up to 3 tries under one owner OK, a fix needing a requirement change stops and goes to the owner) -> M51zzf (AC69: six-job re-run once, with a fresh owner OK, AC52's bar unchanged; job 01, send-backs and plan attempts recorded) -> M52, which starts only after AC69 passes (M51zzf DONE) or the owner decides otherwise; AC69 replaces AC66 (M51zzc, DONE) as M52's gate. Split on IMPLEMENTATION_PLUS_LIVE_PROOF (offline code kept apart from the live runs) and MULTIPLE_OUTCOMES (the offline refusal, job 01 alone passing, and the six-job bar are each independently demonstrable). FR67 ownership moves from M51zzb (DONE before this amendment) to M51zzd, as it moved from M39 to M51zzb. Same shape as M51zw -> M51zx -> M51zy.",
+      "planning_notes": [
+        "Planning note: Planned 2026-10-21 (owner decision 2026-10-21 after M51zzc job 01 (requirements Decisions, \"After M51zzc: catch checks that cannot pass, prove on job 01, then all six again\"), \"Fix first, then run (Recommended)\", \"Stop and ask me (Recommended)\", \"Same bar, 3 of 5 (Recommended)\", full write-up agreed \"Yes, save it (Recommended)\", agreed as FR67 amended, AC67, AC68 and AC69 in requirements commit dfc9e84). Size/shape: 4 criteria (run it); shape OK (server API on the live Mac). The live tries need a fresh owner OK first (AC1), as M51zn, M51zr and M51zx did; part 2 of the three-way plan split, proof only."
+      ],
+      "reviews": [],
+      "tasks": []
+    },
+    "M51zzf": {
+      "id": "M51zzf",
+      "title": "The six prepared jobs run once more on the Mac and meet run 9's bar, after the unpassable-check fix",
+      "outcome": "AC69 six-job re-run after AC68 (owner decision 2026-10-21 after M51zzc job 01 (requirements Decisions, \"After M51zzc: catch checks that cannot pass, prove on job 01, then all six again\"), \"Fix first, then run (Recommended)\", \"Stop and ask me (Recommended)\", \"Same bar, 3 of 5 (Recommended)\", full write-up agreed \"Yes, save it (Recommended)\", agreed as FR67 amended, AC67, AC68 and AC69 in requirements commit dfc9e84). Once M51zze is DONE (AC68 passed) and with a fresh owner OK asked in plain words just before the restart, the six prepared jobs run once more on the live Mac exactly as AC66 (M51zzc) did (one com.harness.server restart onto the current code, one run through the server API with scripted owner answers, branch-check script after; M51zm driver server/scripts/m51-live-jobs.ts, no tooling change expected). It passes on AC52's bar unchanged (\"Same bar, 3 of 5 (Recommended)\"): at least 3 of the 5 possible jobs reach ready for sign-off, the impossible job ends stuck, no frozen or protected file changes under AC60's rule, FR84-allowed replacements excepted. Whether job 01 reaches ready for sign-off, and how many send-backs and plan attempts each job used, are recorded but not required. One go, no retry: a failure goes to the owner. GATED: no restart and no live action before the owner's fresh OK is asked in plain words and recorded verbatim; the implementation phase that reaches this milestone without that OK sets it BLOCKED for the owner. M52 starts only after this milestone passes or the owner decides otherwise. Third of three milestones from that decision. Proof only, using the M51/M51zm tooling; no other signal; not split.",
+      "architecture": "C4, C5, C7, C9, C11, C16",
+      "requirements": [],
+      "traces": "AC69, AC52, AC60",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M51zzf-AC1",
+          "text": "Before any restart the owner is asked in plain words and agrees to one com.harness.server restart onto the current code plus one run of the six prepared jobs (answer recorded verbatim; earlier agreements, including M51zzc's and M51zze's, do not carry over); a read-only readiness check then shows the server running that code with the FR81 job model, the FR82 review model and the pinned Ollama version.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51zzf-AC2",
+          "text": "The six prepared jobs run once through the server API on the live Mac exactly as AC66's run (M51zzc) did, with scripted owner answers that also approve any sent-back proposal; pass rate, wall time per job, model calls per job, and send-backs and plan attempts per job are recorded and the job records saved under `.harness/evidence/M51zzf/`; there is no retry, and a failure is taken to the owner.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51zzf-AC3",
+          "text": "At least 3 of the 5 possible jobs reach *ready for sign-off* with the branch-check script re-running their checks from their branches with every check exiting 0, the impossible job ends *stuck*, and whether job 01 reached *ready for sign-off* is recorded (not required).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51zzf-AC4",
+          "text": "The branch-check script over every job branch shows no commit changed a frozen `.feature` or step-definition file or a protected unit test other than an FR84-allowed replacement (output saved under `.harness/evidence/M51zzf/`), judged under AC60's whitespace-only rule (a TEST-WHITESPACE line is not a protected-file change).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "validation": [],
+      "follow_ups": [],
+      "complexity_signals": [],
+      "ordering_decision": "Ordering: inserted after M51zzc and before M52 by the owner decision 2026-10-21 after M51zzc job 01 (requirements Decisions, \"After M51zzc: catch checks that cannot pass, prove on job 01, then all six again\"), \"Fix first, then run (Recommended)\", \"Stop and ask me (Recommended)\", \"Same bar, 3 of 5 (Recommended)\", full write-up agreed \"Yes, save it (Recommended)\", agreed as FR67 amended, AC67, AC68 and AC69 in requirements commit dfc9e84: M51zzd (AC67, FR67 amended: a TypeScript step definition whose function declares more parameters than its Cucumber expression supplies is refused before the red gate, naming the step, using one of the 4 attempts; replay of M51zzc job 01; end-of-batch full suite) -> M51zze (AC68: job 01 alone on the live Mac, watched, up to 3 tries under one owner OK, a fix needing a requirement change stops and goes to the owner) -> M51zzf (AC69: six-job re-run once, with a fresh owner OK, AC52's bar unchanged; job 01, send-backs and plan attempts recorded) -> M52, which starts only after AC69 passes (M51zzf DONE) or the owner decides otherwise; AC69 replaces AC66 (M51zzc, DONE) as M52's gate. Split on IMPLEMENTATION_PLUS_LIVE_PROOF (offline code kept apart from the live runs) and MULTIPLE_OUTCOMES (the offline refusal, job 01 alone passing, and the six-job bar are each independently demonstrable). FR67 ownership moves from M51zzb (DONE before this amendment) to M51zzd, as it moved from M39 to M51zzb. Same shape as M51zw -> M51zx -> M51zy.",
+      "planning_notes": [
+        "Planning note: Planned 2026-10-21 (owner decision 2026-10-21 after M51zzc job 01 (requirements Decisions, \"After M51zzc: catch checks that cannot pass, prove on job 01, then all six again\"), \"Fix first, then run (Recommended)\", \"Stop and ask me (Recommended)\", \"Same bar, 3 of 5 (Recommended)\", full write-up agreed \"Yes, save it (Recommended)\", agreed as FR67 amended, AC67, AC68 and AC69 in requirements commit dfc9e84). Size/shape: 4 criteria (run it); shape OK (server API on the live Mac). Needs a fresh owner OK first (AC1); part 3 of the three-way plan split, proof only."
+      ],
+      "reviews": [],
+      "tasks": []
+    },
     "M52": {
       "id": "M52",
       "title": "Ken Code jobs proven live on the owner's iPhone in Expo Go",
-      "outcome": "Gated on FR62: not started until M35 is DONE and the owner's FR62(a)-(c) choices (queue mode; job model and num_ctx; turn, wall-clock, attempt caps and job time budget) are recorded in Decisions of .harness/requirements.md. After M51 is DONE, and (amended AC50, 2026-10-19) only after AC61 passes (M51zu and M51zv DONE), the owner on their iPhone in Expo Go against the Mac creates a TypeScript project from the kit, asks for a small change, answers any questions, approves the scenarios, watches the job progress (closing and reopening the app once), sees one package request or a deliberately staged one, and approves at sign-off; chat is refused while the job runs; afterwards the branch exists on the Mac and is not merged. Screenshots and the job record are kept as evidence; the screenshots also show the FR85 ☰ menu open and the Projects create form visible with the keyboard open (FR86). Any restart of com.harness.server is asked first. A step that fails is recorded and brought to the owner, not repeated until it passes. Proof only; one signal IMPLEMENTATION_PLUS_LIVE_PROOF, not split. (AC64, 2026-10-20) It also waits behind M51zw, M51zx and M51zy: it starts only after AC64 passes (M51zy DONE) or the owner decides otherwise. (AC66, 2026-10-20) AC64 no longer gates it (M51zy DEFERRED); it now waits behind M51zz, M51zza, M51zzb and M51zzc: it starts only after AC66 passes (M51zzc DONE) or the owner decides otherwise.",
+      "outcome": "Gated on FR62: not started until M35 is DONE and the owner's FR62(a)-(c) choices (queue mode; job model and num_ctx; turn, wall-clock, attempt caps and job time budget) are recorded in Decisions of .harness/requirements.md. After M51 is DONE, and (amended AC50, 2026-10-19) only after AC61 passes (M51zu and M51zv DONE), the owner on their iPhone in Expo Go against the Mac creates a TypeScript project from the kit, asks for a small change, answers any questions, approves the scenarios, watches the job progress (closing and reopening the app once), sees one package request or a deliberately staged one, and approves at sign-off; chat is refused while the job runs; afterwards the branch exists on the Mac and is not merged. Screenshots and the job record are kept as evidence; the screenshots also show the FR85 ☰ menu open and the Projects create form visible with the keyboard open (FR86). Any restart of com.harness.server is asked first. A step that fails is recorded and brought to the owner, not repeated until it passes. Proof only; one signal IMPLEMENTATION_PLUS_LIVE_PROOF, not split. (AC64, 2026-10-20) It also waits behind M51zw, M51zx and M51zy: it starts only after AC64 passes (M51zy DONE) or the owner decides otherwise. (AC66, 2026-10-20) AC64 no longer gates it (M51zy DEFERRED); it now waits behind M51zz, M51zza, M51zzb and M51zzc: it starts only after AC66 passes (M51zzc DONE) or the owner decides otherwise. (AC69, 2026-10-21) AC66 no longer gates it (M51zzc DONE, AC66 passed, 1807e3a); it now waits behind M51zzd, M51zze and M51zzf: it starts only after AC69 passes (M51zzf DONE) or the owner decides otherwise.",
       "architecture": "C1, C2, C3, C4, C5, C7, C8, C10, C11; new job/project component pending owner agreement (see Follow-ups)",
       "requirements": [],
       "traces": "AC50",
@@ -32311,7 +32467,8 @@
         "Branch (2026-10-19, implementation open after unblock): m52-iphone-proof (at bbd3e67, an ancestor) fast-forwarded to a42b53e (`git merge --ff-only m51zv-forms-above-keyboard`) so M52's one branch contains M51zu/M51zv; Baseline 6897e53 kept. Archived M51zu detail to `.harness/archive/M51zu.md` (milestones.md 1678 -> 1627 lines: 63 section lines out, 12-line stub in; archive 62 lines without the trailing blank).",
         "BLOCKED for the owner (2026-10-19, after T2). Human Escalation Contract:\n  Problem: everything the Mac can check is ready (T2): server and app host already serve the fixed screens, no restart needed, phone online. The rest of M52 (AC2-AC4) is the owner's own phone session with screenshots; the orchestrator cannot do or fake it.\n  Requirement/milestone affected: AC50 (amended), AC61 live check; M52-AC2, M52-AC3, M52-AC4.\n  Attempts made: 1. T1 readiness (superseded by restarts/new code). 2. T2 readiness re-check (Mid, accepted): server pid 31323 runs unchanged server code; bundle host pid 39863 serves FR85 ☰ menu and FR86 keyboard code; iPhone online; queue free; m52-ts free. 3. No tool can stage a package request (unchanged from T1); the request wording must invite one.\n  Remaining issue: the phone session. Owner steps: (0) Tailscale on, open Expo Go, open the app from ryans-mac-studio.tailc3648a.ts.net:8081, pull down to reload so the new screens load; switch to Ken Code. (1) Tap ☰ (top right of the conversations list); screenshot with the menu open; tap Projects. (2) Tap the name box (placeholder 'project-name'), type m52-ts; screenshot with the keyboard open and the form visible; tap TypeScript, then Create; screenshot. (3) Back, ☰ -> Jobs -> New job: tap m52-ts, request e.g. 'Add a function slugify(text) in src/slugify.ts that turns a title into a URL slug, using the npm package slugify, with a test.' -> Create; screenshot. (4) Answer any questions, approve the scenarios; screenshot each. (5) While running: screenshot the job; fully close the app, reopen, open the same job, screenshot. (6) While it runs, open a chat, send any message; screenshot 'A coding job is running - wait for it or stop it'. (7) When 'Package request' appears: Allow; screenshot. If none appears by sign-off, do not re-ask; report it. (8) At 'Ready for sign-off': Approve; screenshot showing Approved and the Branch line. No private people/content in screenshots. (9) AirDrop the screenshots to the Mac and say which folder. Anything that fails: stop, screenshot, report; not retried until the owner decides.\n  Recommended decision: do the session; the next implementation phase (from this record) files screenshots and the job record under .harness/evidence/M52/ and runs the read-only branch check (exists, not merged, not pushed), then REVIEW.\n",
         "Waiting also on AC64 (2026-10-20, planning for AC62-AC64, owner decision 2026-10-20 on the M51zs job 01 diagnosis (requirements Decisions, \"After M51zs: job 01's step wording, fix it, job 01 alone, then all six, before M52\"), \"Block it early (Recommended)\", \"Re-run all six first\", full write-up agreed \"Yes, save it (Recommended)\", agreed as AC62-AC64 in requirements commit 83c6464): M51zw (AC62 fix), M51zx (AC63 job 01 alone) and M51zy (AC64 six-job re-run) inserted before M52. Human Escalation Contract addendum: the BLOCKED escalation above still stands (the owner's phone session), and in addition M52 must not start until M51zy is DONE or the owner decides otherwise (AC64). Status kept BLOCKED; current_milestone moved to M51zw. T2 readiness will need re-checking before the session, since M51zw changes server code and M51zx/M51zy restart com.harness.server.",
-        "Waiting on AC66 instead of AC64 (2026-10-20, planning for FR67/FR68 amended, AC65 and AC66, owner decision 2026-10-20 after the M51zy diagnosis (requirements Decisions, \"After M51zy: planner gets 3 tries, mislabelled checks go back, then all six once more\"; .harness/evidence/M51zy/diagnosis.md, 4de7403), option \"3\", \"AI redoes, you re-approve (Recommended)\", \"Same problem twice in a row (Recommended)\", \"One go, like before (Recommended)\", full write-up agreed \"Yes, save it (Recommended)\", agreed as FR67 and FR68 amended, AC65 and AC66 in requirements commit c1a14fa): M51zy settled DEFERRED; M51zz, M51zza, M51zzb (AC65) and M51zzc (AC66 six-job re-run) inserted before M52. Human Escalation Contract addendum: the BLOCKED escalation above still stands (the owner's phone session), and in addition M52 must not start until M51zzc is DONE or the owner decides otherwise (AC66). Status kept BLOCKED; current_milestone moved to M51zz. T2 readiness will need re-checking before the session, since M51zz-M51zzb change server and mobile code and M51zzc restarts com.harness.server."
+        "Waiting on AC66 instead of AC64 (2026-10-20, planning for FR67/FR68 amended, AC65 and AC66, owner decision 2026-10-20 after the M51zy diagnosis (requirements Decisions, \"After M51zy: planner gets 3 tries, mislabelled checks go back, then all six once more\"; .harness/evidence/M51zy/diagnosis.md, 4de7403), option \"3\", \"AI redoes, you re-approve (Recommended)\", \"Same problem twice in a row (Recommended)\", \"One go, like before (Recommended)\", full write-up agreed \"Yes, save it (Recommended)\", agreed as FR67 and FR68 amended, AC65 and AC66 in requirements commit c1a14fa): M51zy settled DEFERRED; M51zz, M51zza, M51zzb (AC65) and M51zzc (AC66 six-job re-run) inserted before M52. Human Escalation Contract addendum: the BLOCKED escalation above still stands (the owner's phone session), and in addition M52 must not start until M51zzc is DONE or the owner decides otherwise (AC66). Status kept BLOCKED; current_milestone moved to M51zz. T2 readiness will need re-checking before the session, since M51zz-M51zzb change server and mobile code and M51zzc restarts com.harness.server.",
+        "Waiting on AC69 instead of AC66 (2026-10-21, planning for FR67 amended, AC67, AC68 and AC69, owner decision 2026-10-21 after M51zzc job 01 (requirements Decisions, \"After M51zzc: catch checks that cannot pass, prove on job 01, then all six again\"), \"Fix first, then run (Recommended)\", \"Stop and ask me (Recommended)\", \"Same bar, 3 of 5 (Recommended)\", full write-up agreed \"Yes, save it (Recommended)\", agreed as FR67 amended, AC67, AC68 and AC69 in requirements commit dfc9e84): M51zzc settled DONE (AC66 passed, 4 of 5, job 01 stuck on a frozen check that could not pass); M51zzd (AC67), M51zze (AC68 job 01 alone) and M51zzf (AC69 six-job re-run) inserted before M52. Human Escalation Contract addendum: the BLOCKED escalation above still stands (the owner's phone session), and in addition M52 must not start until M51zzf is DONE or the owner decides otherwise (AC69). Status kept BLOCKED; current_milestone moved to M51zzd. T2 readiness will need re-checking before the session, since M51zzd changes server code and M51zze/M51zzf restart com.harness.server."
       ],
       "complexity_signals": [
         "IMPLEMENTATION_PLUS_LIVE_PROOF"
