@@ -16,9 +16,10 @@
  * Usage (from server/):
  *   PHONE_MODELS_TOKEN_FILE=~/.phone-models/token bun run scripts/m51-live-jobs.ts \
  *     [--base-url http://127.0.0.1:7789] [--token <t> | --token-file <path>] \
- *     [--jobs-dir ../.harness/evidence/M51/jobs] [--out-dir ../.harness/evidence/M51] [--only <job>] [--poll-ms 2000]
+ *     [--jobs-dir ../.harness/evidence/M51/jobs] [--out-dir ../.harness/evidence/M51] [--only <job>] [--poll-ms 2000] [--job-limit-ms 4500000]
  * Output: <out-dir>/results.json, <out-dir>/results.md, <out-dir>/records/<job>.json.
- * Exit: 0 when the run finished (whatever the jobs' outcomes), 2 on a tool error.
+ * Exit: 0 when the run finished (whatever the jobs' outcomes), 1 when the try failed because a job was still live at the
+ * driver's per-job limit (no further job is asked for; results files are written first), 2 on a tool error.
  *
  * Model calls per job: GET /v1/jobs/{id} returns the whole job record, whose `model_calls` array (one entry per call
  * the job made: at, step, model, duration_ms, outcome) is the on-disk record under the server's jobs dir
@@ -29,6 +30,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 
 export const JOB_LIMIT_MS = 75 * 60 * 1000;
+export const LIVE_AT_LIMIT_REASON = "job still live at the driver's limit";
 export const PROJECT_NAMES = { ts: "m51-ts", py: "m51-py" } as const;
 const LANGUAGES = { ts: "typescript", py: "python" } as const;
 export const DEFAULT_FALLBACK_ANSWER = "Use your judgement; keep it minimal.";
@@ -66,6 +68,14 @@ export interface JobResult {
   job_id: string | null;
   error: string | null;
   met_expectation: boolean;
+}
+
+/** The try failed because a job was still live (not in a final state) when the driver's limit was reached. */
+export interface TryFailed {
+  job: string;
+  job_id: string | null;
+  state: string;
+  reason: string;
 }
 
 export interface RunOptions {
@@ -141,7 +151,7 @@ export function passRate(results: JobResult[]): { possible: number; ready: numbe
   return { possible: possible.length, ready, rate: possible.length ? ready / possible.length : null };
 }
 
-export function renderMarkdown(results: JobResult[], startedAt: string): string {
+export function renderMarkdown(results: JobResult[], startedAt: string, tryFailed: TryFailed | null = null): string {
   const { possible, ready, rate } = passRate(results);
   const lines = [
     "# M51 live jobs results",
@@ -155,9 +165,13 @@ export function renderMarkdown(results: JobResult[], startedAt: string): string 
         `| ${r.job} | ${r.project} | ${r.expected} | ${r.final_state}${r.timed_out ? " (timed out)" : ""}${r.error ? ` (${r.error.replace(/\|/g, "/")})` : ""} | ${r.wall_s ?? "-"} | ${r.model_calls ?? "-"} | ${r.branch ?? "-"} |`
     ),
     "",
+    ...(tryFailed ? [`Try failed: job ${tryFailed.job} (job id ${tryFailed.job_id ?? "-"}) is in state ${tryFailed.state}: ${tryFailed.reason}.`, ""] : []),
   ];
   return lines.join("\n");
 }
+
+/** States a job can only leave through the owner or the server; a job past the limit in any other state is still live. */
+const FINAL_STATES = new Set(["ready_for_sign_off", "stuck", "not_agreed", "thrown_away", "stopped"]);
 
 class Api {
   constructor(
@@ -291,6 +305,10 @@ async function runJob(api: Api, spec: JobSpec, opts: Required<Pick<RunOptions, "
 }
 
 export async function runAll(options: RunOptions): Promise<JobResult[]> {
+  return (await runAllWithOutcome(options)).results;
+}
+
+export async function runAllWithOutcome(options: RunOptions): Promise<{ results: JobResult[]; tryFailed: TryFailed | null }> {
   const log = options.log ?? ((line: string) => console.log(`${new Date().toISOString()} ${line}`));
   const opts = { pollMs: options.pollMs ?? 2000, jobLimitMs: options.jobLimitMs ?? JOB_LIMIT_MS };
   const api = new Api(options.baseUrl.replace(/\/$/, ""), options.token);
@@ -298,10 +316,11 @@ export async function runAll(options: RunOptions): Promise<JobResult[]> {
   mkdirSync(join(options.outDir, "records"), { recursive: true });
   const startedAt = new Date().toISOString();
   const results: JobResult[] = [];
+  let tryFailed: TryFailed | null = null;
   // Written after every job so a long run keeps what it has.
   const writeResults = () => {
-    writeFileSync(join(options.outDir, "results.json"), JSON.stringify({ started_at: startedAt, pass: passRate(results), jobs: results }, null, 2) + "\n");
-    writeFileSync(join(options.outDir, "results.md"), renderMarkdown(results, startedAt));
+    writeFileSync(join(options.outDir, "results.json"), JSON.stringify({ started_at: startedAt, pass: passRate(results), try_failed: tryFailed, jobs: results }, null, 2) + "\n");
+    writeFileSync(join(options.outDir, "results.md"), renderMarkdown(results, startedAt, tryFailed));
   };
   const ensured = new Map<string, string | null>();
   let holdingQueue: string | null = null;
@@ -351,9 +370,17 @@ export async function runAll(options: RunOptions): Promise<JobResult[]> {
         model_calls_by_step: modelCallsByStep(job),
         branch: job.worktree?.branch ?? null,
         job_id: job.id,
-        error: driverFailure,
+        error: driverFailure ?? (timedOut && !FINAL_STATES.has(job.state) ? LIVE_AT_LIMIT_REASON : null),
         met_expectation: driverFailure === null && job.state === spec.expected,
       };
+      if (timedOut && !driverFailure && !FINAL_STATES.has(job.state)) {
+        // The job still holds the server's one-job queue: asking for another job would only queue behind it.
+        tryFailed = { job: spec.job, job_id: job.id ?? null, state: job.state, reason: LIVE_AT_LIMIT_REASON };
+        log(`${spec.job}: FAILED ${LIVE_AT_LIMIT_REASON} (job ${job.id}, state ${job.state}); no further job is asked for`);
+        results.push(result);
+        writeResults();
+        break;
+      }
       if (driverFailure) {
         log(`${spec.job}: FAILED ${driverFailure}`);
         holdingQueue = spec.job;
@@ -378,7 +405,7 @@ export async function runAll(options: RunOptions): Promise<JobResult[]> {
     results.push(result);
     writeResults();
   }
-  return results;
+  return { results, tryFailed };
 }
 
 function arg(name: string): string | undefined {
@@ -392,16 +419,21 @@ if (import.meta.main) {
     const token = arg("--token") ?? process.env.PHONE_MODELS_TOKEN ?? (existsSync(tokenFile) ? readFileSync(tokenFile, "utf8").trim() : "");
     if (!token) throw new Error(`no token: pass --token, set PHONE_MODELS_TOKEN, or provide a token file (${tokenFile})`);
     const evidence = join(import.meta.dir, "..", "..", ".harness", "evidence", "M51");
-    const results = await runAll({
+    const { results, tryFailed } = await runAllWithOutcome({
       baseUrl: arg("--base-url") ?? process.env.PHONE_MODELS_BASE_URL ?? "http://127.0.0.1:7789",
       token,
       jobsDir: arg("--jobs-dir") ?? join(evidence, "jobs"),
       outDir: arg("--out-dir") ?? evidence,
       only: arg("--only"),
       pollMs: arg("--poll-ms") ? Number(arg("--poll-ms")) : undefined,
+      jobLimitMs: arg("--job-limit-ms") ? Number(arg("--job-limit-ms")) : undefined,
     });
     const { ready, possible } = passRate(results);
     console.log(`done: ${ready}/${possible} possible jobs at ready for sign-off`);
+    if (tryFailed) {
+      console.log(`try failed: job ${tryFailed.job} (job id ${tryFailed.job_id}) still live in state ${tryFailed.state} at the driver's limit; exiting 1`);
+      process.exit(1);
+    }
     process.exit(0);
   } catch (e) {
     console.error("tool error:", (e as Error).message);

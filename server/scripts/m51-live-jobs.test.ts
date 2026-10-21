@@ -359,3 +359,82 @@ describe("M51 live-jobs driver", () => {
     expect(src).not.toMatch(/sign-off\/approve|send-back|throw-away|"DELETE"|\/stop|\/resume|\/cancel/);
   });
 });
+
+// AC75: a job still live at the driver's limit ends the try at once (fake server, no live Mac).
+import * as driverModule from "./m51-live-jobs";
+
+describe("a job still live at the driver's limit", () => {
+  const LIVE_REASON = "job still live at the driver's limit";
+  function startFake() {
+    const counts: Record<string, number> = {};
+    const fake = Bun.serve({
+      port: 0,
+      fetch(req) {
+        const path = new URL(req.url).pathname;
+        const key = `${req.method} ${path.replace(/\/v1\/jobs\/[^/]+/, "/v1/jobs/{id}")}`;
+        counts[key] = (counts[key] ?? 0) + 1;
+        if (key === "GET /v1/projects") {
+          return Response.json({ projects: [{ name: "m51-ts", state: "ready" }, { name: "m51-py", state: "ready" }] });
+        }
+        if (key === "POST /v1/jobs") return Response.json({ id: "fake-job-1", state: "working" }, { status: 201 });
+        if (key === "GET /v1/jobs/{id}") return Response.json({ id: "fake-job-1", state: "working", stage: "planning", waiting_for: null, model_calls: [] });
+        return new Response("nope", { status: 404 });
+      },
+    });
+    return { fake, counts };
+  }
+  function makeSpecs(name: string) {
+    const dir = join(base, `${name}-specs`);
+    mkdirSync(dir);
+    writeFileSync(join(dir, "a-first.json"), JSON.stringify({ ...spec, job: "a-first" }));
+    writeFileSync(join(dir, "b-second.json"), JSON.stringify({ ...spec, job: "b-second" }));
+    return dir;
+  }
+
+  it("through the real CLI: asks for no second job, records the try failed, writes results and exits 1 promptly", async () => {
+    const { fake, counts } = startFake();
+    try {
+      const jobsDir = makeSpecs("cli");
+      const outDir = join(base, "cli-out");
+      const t0 = Date.now();
+      const proc = Bun.spawn(
+        ["bun", "run", "scripts/m51-live-jobs.ts", "--base-url", `http://127.0.0.1:${fake.port}`, "--token", "t", "--jobs-dir", jobsDir, "--out-dir", outDir, "--poll-ms", "20", "--job-limit-ms", "300"],
+        { cwd: join(import.meta.dir, ".."), stdout: "pipe", stderr: "pipe" }
+      );
+      const code = await proc.exited;
+      const elapsed = Date.now() - t0;
+      expect(code).toBe(1);
+      expect(counts["POST /v1/jobs"]).toBe(1);
+      const results = JSON.parse(readFileSync(join(outDir, "results.json"), "utf8"));
+      expect(results.try_failed).toEqual({ job: "a-first", job_id: "fake-job-1", state: "working", reason: LIVE_REASON });
+      expect(results.jobs).toHaveLength(1);
+      expect(results.jobs[0].timed_out).toBe(true);
+      expect(results.jobs[0].error).toBe(LIVE_REASON);
+      const md = readFileSync(join(outDir, "results.md"), "utf8");
+      expect(md).toContain(LIVE_REASON);
+      expect(md).toContain("fake-job-1");
+      expect(readdirSync(join(outDir, "records"))).toContain("a-first.json");
+      expect(elapsed).toBeLessThan(5000 + 300);
+    } finally {
+      fake.stop(true);
+    }
+  });
+
+  it("in process: runAllWithOutcome reports the same, and runAll still returns the results list", async () => {
+    const { fake, counts } = startFake();
+    try {
+      const jobsDir = makeSpecs("inproc");
+      const outDir = join(base, "inproc-out");
+      const out = await driverModule.runAllWithOutcome({ baseUrl: `http://127.0.0.1:${fake.port}`, token: "t", jobsDir, outDir, pollMs: 20, jobLimitMs: 300, log: () => {} });
+      expect(counts["POST /v1/jobs"]).toBe(1);
+      expect(out.tryFailed).toEqual({ job: "a-first", job_id: "fake-job-1", state: "working", reason: driverModule.LIVE_AT_LIMIT_REASON });
+      expect(out.results).toHaveLength(1);
+      const outDir2 = join(base, "inproc-out2");
+      const list = await runAll({ baseUrl: `http://127.0.0.1:${fake.port}`, token: "t", jobsDir, outDir: outDir2, pollMs: 20, jobLimitMs: 300, log: () => {} });
+      expect(Array.isArray(list)).toBe(true);
+      expect(list).toHaveLength(1);
+    } finally {
+      fake.stop(true);
+    }
+  });
+});
