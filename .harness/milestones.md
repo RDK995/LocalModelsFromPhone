@@ -1770,6 +1770,9 @@ C16 (jobs and projects, D-M36-1), C4
 
 ### Review
 
+- Cycle 1 (2026-10-21): CHANGES REQUIRED, scope SUBSTANTIVE, whole milestone 902662e..0e423fe; AC1 FAIL, AC2/AC3/AC4 PASS; findings BLOCKER 0, IMPORTANT 1 (F1: setup limit not checked between the last step-definition-review check and planning - tidy/lint, red gate, hashChecks, commit - so a job past the limit with a passing red gate goes on to planning), OPTIONAL 2 (F2: setupSince entry not cleared on non-pause setup exits; F3: AC4 budget test comment arithmetic). Report .harness/reviews/M51zzk-cycle1.md; reviewer log .harness/evidence/M51zzk-review.log.
+  Pre-correction: 0e423fe367795b86915afb03c4c89ab7e11349bd
+
 ### Review Cycles
 
 0

@@ -33040,7 +33040,32 @@
       "planning_notes": [
         "Planning note: Planned 2026-10-21 (owner decision 2026-10-21 after M51zzi try 1 (requirements Decisions, \"After M51zzi try 1: shorter review replies, no identical re-ask, a setup time limit, and the driver ends the try\"), \"Change the rule + fix script (Recommended)\", \"Shorter limit, ask differently (Recommended)\", \"Yes, 30 minutes (Recommended)\", write-up agreed \"Yes, write it down (Recommended)\", agreed as FR78 amended, FR87, AC73, AC74 and AC75 in requirements commit 9b1841b). Size/shape: 4 criteria (run it); shape OK (exercised through a real entry point: the server API, or the driver against a fake server)."
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "CHANGES REQUIRED",
+          "scope": "SUBSTANTIVE; whole milestone (cycle 1); every criterion graded",
+          "diff_range": "902662e..0e423fe",
+          "artifact": ".harness/reviews/M51zzk-cycle1.md",
+          "review_log": ".harness/evidence/M51zzk-review.log",
+          "per_criterion": {
+            "M51zzk-AC1": "FAIL",
+            "M51zzk-AC2": "PASS",
+            "M51zzk-AC3": "PASS",
+            "M51zzk-AC4": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 1,
+            "OPTIONAL": 2
+          },
+          "pre_correction": "0e423fe367795b86915afb03c4c89ab7e11349bd",
+          "tier": "Top",
+          "model": "opus",
+          "reason_code": "DIFFICULT_CONCURRENCY",
+          "note": "Reviewer tier not stated in the fix-cycle dispatch; recorded from review routing (T1 Top, DIFFICULT_CONCURRENCY)."
+        }
+      ],
       "tasks": [
         {
           "id": "M51zzk-T0",
