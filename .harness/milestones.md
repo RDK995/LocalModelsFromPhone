@@ -1729,7 +1729,7 @@ C16 (jobs and projects, D-M36-1), C4
 
 ## M51zzk — A job whose setup runs past 30 minutes, not counting time waiting for the owner, becomes stuck with the setup reason and can be thrown away
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -1756,9 +1756,17 @@ C16 (jobs and projects, D-M36-1), C4
 
 ### Evidence
 
+- M51zzk-AC1: server/src/http/jobsSetupLimit.test.ts AC1(a) pre-approval scenario reviews 16 min each -> stuck, reason exactly 'Setup took longer than 30 minutes', output '... during the scenario review.', calls exactly [questions, proposal, scenario_review, scenario_review], none after; AC1(b) after approval step definitions 11 min each -> stuck 'during the step definitions', stage 'checking', 3 calls then none, worktree and branch on disk; AC1(c) setupLimitMs 10 min -> 'Setup took longer than 10 minutes', MAX_SETUP_MS 30 min, parseSetupMinutes; red 2/5 at 3e92e81 (.harness/evidence/M51zzk/T1-red.log); green 57/0 + typecheck 0 (.harness/evidence/M51zzk-T1-verifier.log); commit 3bdb885
+- M51zzk-AC2: jobsSetupLimit.test.ts AC2(a) stuck before approval, no worktree, no branch: 400 without confirm, then thrown_away with confirm, no model call after; AC2(b) stuck in step definitions: worktree dir + ken-code/<id> branch exist, removed after confirmed throw-away; AC2(a) red on 3bdb885 (409 wrong_state, .harness/evidence/M51zzk/T3-red.log, .harness/evidence/M51zzk/T2-run.log) fixed in throwAway guard (SETUP_LIMIT_REASON_PREFIX) commit 252fbc9; green 65/0 + typecheck 0 (.harness/evidence/M51zzk-T2T3-verifier.log); tests commit f257d3c
+- M51zzk-AC3: jobsSetupLimit.test.ts AC3(a) 2 h waiting for answers + 2 h waiting for approval, 10 min setup work -> reaches planning (plan call), never the setup reason; AC3(b) review-model load (FR82 swap) advances clock 31 min -> stuck 'during the step-definition review', no review call, job model restored; green 57/0 (.harness/evidence/M51zzk-T1-verifier.log); commit 3bdb885
+- M51zzk-AC4: jobsSetupLimit.test.ts AC4(a) 25 min setup -> ready_for_sign_off, no setup stuck, same steps/state as control with 1000-min limit; AC4(b) 25 min setup + jobBudgetMs 20 min + 15 min/turn -> not stopped (would trip at 25>=20 if counted from creation, jobs.ts budget check), 21 min/turn -> FR71 'The job reached its 20 minute time budget during', no setup reason; runJob budget code unchanged (verifier); green 65/0 (.harness/evidence/M51zzk-T2T3-verifier.log); commit f257d3c
+- Tasks: T0 Cheap (haiku) attempt 1 PASS, commit 3e92e81; T1 Top (opus, DIFFICULT_CONCURRENCY) attempt 4 PASS, commit 3bdb885; T2 Mid (sonnet, ORDINARY_IMPLEMENTATION) attempt 3 FAIL (tests exposed throw-away defect, handed to T3), re-verified PASS with T3, commit f257d3c; T3 Cheap (haiku) attempt 1 PASS, commit 252fbc9.
+
 ### Validation
 
 - Focused: bun test (from server/) over the new AC74 tests plus the existing setup/throw-away/budget tests the change touches (e.g. server/src/http/jobsRedGate.test.ts, jobsChecks.test.ts); full server suite NOT run here (batch end, M51zzl).
+- cd server && bun test src/http/jobsSetupLimit.test.ts src/http/jobsRedGate.test.ts src/http/jobsChecks.test.ts src/http/jobsScenarioReview.test.ts src/http/jobsReviewModel.test.ts src/http/jobsLadder.test.ts && bun run typecheck - 57/0 exit 0 at T1 (.harness/evidence/M51zzk-T1-verifier.log)
+- Milestone validation for the reviewer: cd server && bun test src/http/jobsSetupLimit.test.ts src/http/jobsThrowAway.test.ts src/http/jobsLadder.test.ts src/http/jobsRedGate.test.ts src/http/jobsChecks.test.ts src/http/jobsScenarioReview.test.ts src/http/jobsReviewModel.test.ts && bun run typecheck (foreground, ~3.5 min) - 65/0 exit 0 (.harness/evidence/M51zzk-T2T3-verifier.log); optional regression: bun test src/http/jobsLibraryStepApprove.test.ts src/http/jobsLibraryStepReplacement.test.ts src/http/jobsLibraryStepRequest.test.ts src/http/jobsStop.test.ts src/http/jobsThrowAway.test.ts src/index.test.ts - 42/0 (.harness/evidence/M51zzk-T1-verifier.log). Full server suite NOT run here (batch end, M51zzl).
 
 ### Review
 
@@ -1768,6 +1776,11 @@ C16 (jobs and projects, D-M36-1), C4
 
 ### Follow-ups
 
+- Orchestrator decision for the owner: the setup clock runs only while setup work is in progress; besides waiting for you (FR87), time queued, stopped or interrupted is not counted either (no setup work happens then; counting queue time would stop a job queued behind another before it starts).
+- The setup limit is checked around model calls only (FR87 'at the latest when the model call in flight returns'); a slow red gate run is not itself cut short and has no 'the red gate' stage label; a failing slow red gate trips at the next step-definition check.
+- Restart mid-setup: the current stretch of setup time since the last pause is kept in memory only and lost on restart (setup_ms saved at each pause is kept).
+- Coverage gap: PHONE_MODELS_JOB_SETUP_MINUTES wiring in index.ts main() is not exercised by a test; only parseSetupMinutes is unit-tested.
+- Throw-away guard identifies a setup-limit stuck job by the reason prefix (shared const SETUP_LIMIT_REASON_PREFIX), not a dedicated marker on the stuck record.
 - Planning note: Planned 2026-10-21 (owner decision 2026-10-21 after M51zzi try 1 (requirements Decisions, "After M51zzi try 1: shorter review replies, no identical re-ask, a setup time limit, and the driver ends the try"), "Change the rule + fix script (Recommended)", "Shorter limit, ask differently (Recommended)", "Yes, 30 minutes (Recommended)", write-up agreed "Yes, write it down (Recommended)", agreed as FR78 amended, FR87, AC73, AC74 and AC75 in requirements commit 9b1841b). Size/shape: 4 criteria (run it); shape OK.
 - Ordering: inserted after M51zzi try 1 and before M51zzi try 2 by the owner decision 2026-10-21 after M51zzi try 1 (requirements Decisions, "After M51zzi try 1: shorter review replies, no identical re-ask, a setup time limit, and the driver ends the try"), "Change the rule + fix script (Recommended)", "Shorter limit, ask differently (Recommended)", "Yes, 30 minutes (Recommended)", write-up agreed "Yes, write it down (Recommended)", agreed as FR78 amended, FR87, AC73, AC74 and AC75 in requirements commit 9b1841b: M51zzj (AC73, FR78 amended: review replies capped at 2 048 tokens, every re-ask carries a fixed reply-only reminder and a different fixed seed, a cut-off reply re-asked once; offline replay of try 1 job 03) -> M51zzk (AC74, FR87: 30-minute setup time limit, owner-wait excluded, swap time counted) -> M51zzl (AC75: the M51zm driver ends the try at once when a job is still live at its per-job limit; end-of-batch full suite) -> M51zzi try 2 under the existing stage OK (M51zzi-AC1, no cap on tries; AC72 unchanged) -> M52. Split on MULTIPLE_OUTCOMES (the review fix, the setup limit and the driver fix are each independently demonstrable through their own entry point) and on file/subsystem seams (review calls in server/src/jobs/jobs.ts :2495-2720; setup chain writeAndProveChecks :1146-1451; driver server/scripts/m51-live-jobs.ts). FR78 ownership moves here from M51y (DONE before this amendment), as FR67 moved from M51zzb to M51zzd. No live action in any of the three; the full server suite runs once at the end of the batch (owner instruction 2026-10-18), in foreground groups, never in the background (~16 min > the 10-min shell cap). Same shape as M51zzd -> M51zze/f.
 

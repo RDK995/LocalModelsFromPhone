@@ -32982,7 +32982,7 @@
         "FR87"
       ],
       "traces": "FR87, AC74, FR71",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "902662e on m51zzk-setup-time-limit",
@@ -32992,31 +32992,47 @@
           "id": "M51zzk-AC1",
           "text": "Through the server API with a fake clock and a scripted fake Ollama, a job whose setup passes 30 minutes (server setting, default 30) becomes *stuck* with the reason \"Setup took longer than 30 minutes\" and the stage it was in, and makes no further model call once the call in flight returns.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsSetupLimit.test.ts AC1(a) pre-approval scenario reviews 16 min each -> stuck, reason exactly 'Setup took longer than 30 minutes', output '... during the scenario review.', calls exactly [questions, proposal, scenario_review, scenario_review], none after; AC1(b) after approval step definitions 11 min each -> stuck 'during the step definitions', stage 'checking', 3 calls then none, worktree and branch on disk; AC1(c) setupLimitMs 10 min -> 'Setup took longer than 10 minutes', MAX_SETUP_MS 30 min, parseSetupMinutes; red 2/5 at 3e92e81 (.harness/evidence/M51zzk/T1-red.log); green 57/0 + typecheck 0 (.harness/evidence/M51zzk-T1-verifier.log); commit 3bdb885"
+          ]
         },
         {
           "id": "M51zzk-AC2",
           "text": "A job stuck on the setup limit keeps its branch and worktree and can be thrown away like any *stuck* job, both when a worktree exists and when it does not yet.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "jobsSetupLimit.test.ts AC2(a) stuck before approval, no worktree, no branch: 400 without confirm, then thrown_away with confirm, no model call after; AC2(b) stuck in step definitions: worktree dir + ken-code/<id> branch exist, removed after confirmed throw-away; AC2(a) red on 3bdb885 (409 wrong_state, .harness/evidence/M51zzk/T3-red.log, .harness/evidence/M51zzk/T2-run.log) fixed in throwAway guard (SETUP_LIMIT_REASON_PREFIX) commit 252fbc9; green 65/0 + typecheck 0 (.harness/evidence/M51zzk-T2T3-verifier.log); tests commit f257d3c"
+          ]
         },
         {
           "id": "M51zzk-AC3",
           "text": "Time *waiting for you* is not counted (a job that waits 2 hours for an answer and has 10 minutes of setup work is not stopped), and FR82 model-swap time is counted.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "jobsSetupLimit.test.ts AC3(a) 2 h waiting for answers + 2 h waiting for approval, 10 min setup work -> reaches planning (plan call), never the setup reason; AC3(b) review-model load (FR82 swap) advances clock 31 min -> stuck 'during the step-definition review', no review call, job model restored; green 57/0 (.harness/evidence/M51zzk-T1-verifier.log); commit 3bdb885"
+          ]
         },
         {
           "id": "M51zzk-AC4",
           "text": "A job finishing setup in under 30 minutes is unaffected, and FR71's job time budget still starts at planning.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "jobsSetupLimit.test.ts AC4(a) 25 min setup -> ready_for_sign_off, no setup stuck, same steps/state as control with 1000-min limit; AC4(b) 25 min setup + jobBudgetMs 20 min + 15 min/turn -> not stopped (would trip at 25>=20 if counted from creation, jobs.ts budget check), 21 min/turn -> FR71 'The job reached its 20 minute time budget during', no setup reason; runJob budget code unchanged (verifier); green 65/0 (.harness/evidence/M51zzk-T2T3-verifier.log); commit f257d3c"
+          ]
         }
       ],
       "validation": [
-        "Focused: bun test (from server/) over the new AC74 tests plus the existing setup/throw-away/budget tests the change touches (e.g. server/src/http/jobsRedGate.test.ts, jobsChecks.test.ts); full server suite NOT run here (batch end, M51zzl)."
+        "Focused: bun test (from server/) over the new AC74 tests plus the existing setup/throw-away/budget tests the change touches (e.g. server/src/http/jobsRedGate.test.ts, jobsChecks.test.ts); full server suite NOT run here (batch end, M51zzl).",
+        "cd server && bun test src/http/jobsSetupLimit.test.ts src/http/jobsRedGate.test.ts src/http/jobsChecks.test.ts src/http/jobsScenarioReview.test.ts src/http/jobsReviewModel.test.ts src/http/jobsLadder.test.ts && bun run typecheck - 57/0 exit 0 at T1 (.harness/evidence/M51zzk-T1-verifier.log)",
+        "Milestone validation for the reviewer: cd server && bun test src/http/jobsSetupLimit.test.ts src/http/jobsThrowAway.test.ts src/http/jobsLadder.test.ts src/http/jobsRedGate.test.ts src/http/jobsChecks.test.ts src/http/jobsScenarioReview.test.ts src/http/jobsReviewModel.test.ts && bun run typecheck (foreground, ~3.5 min) - 65/0 exit 0 (.harness/evidence/M51zzk-T2T3-verifier.log); optional regression: bun test src/http/jobsLibraryStepApprove.test.ts src/http/jobsLibraryStepReplacement.test.ts src/http/jobsLibraryStepRequest.test.ts src/http/jobsStop.test.ts src/http/jobsThrowAway.test.ts src/index.test.ts - 42/0 (.harness/evidence/M51zzk-T1-verifier.log). Full server suite NOT run here (batch end, M51zzl)."
       ],
-      "follow_ups": [],
+      "follow_ups": [
+        "Orchestrator decision for the owner: the setup clock runs only while setup work is in progress; besides waiting for you (FR87), time queued, stopped or interrupted is not counted either (no setup work happens then; counting queue time would stop a job queued behind another before it starts).",
+        "The setup limit is checked around model calls only (FR87 'at the latest when the model call in flight returns'); a slow red gate run is not itself cut short and has no 'the red gate' stage label; a failing slow red gate trips at the next step-definition check.",
+        "Restart mid-setup: the current stretch of setup time since the last pause is kept in memory only and lost on restart (setup_ms saved at each pause is kept).",
+        "Coverage gap: PHONE_MODELS_JOB_SETUP_MINUTES wiring in index.ts main() is not exercised by a test; only parseSetupMinutes is unit-tested.",
+        "Throw-away guard identifies a setup-limit stuck job by the reason prefix (shared const SETUP_LIMIT_REASON_PREFIX), not a dedicated marker on the stuck record."
+      ],
       "complexity_signals": [
         "CONCURRENCY_LIFECYCLE"
       ],
@@ -33025,7 +33041,99 @@
         "Planning note: Planned 2026-10-21 (owner decision 2026-10-21 after M51zzi try 1 (requirements Decisions, \"After M51zzi try 1: shorter review replies, no identical re-ask, a setup time limit, and the driver ends the try\"), \"Change the rule + fix script (Recommended)\", \"Shorter limit, ask differently (Recommended)\", \"Yes, 30 minutes (Recommended)\", write-up agreed \"Yes, write it down (Recommended)\", agreed as FR78 amended, FR87, AC73, AC74 and AC75 in requirements commit 9b1841b). Size/shape: 4 criteria (run it); shape OK (exercised through a real entry point: the server API, or the driver against a fake server)."
       ],
       "reviews": [],
-      "tasks": []
+      "tasks": [
+        {
+          "id": "M51zzk-T0",
+          "title": "archive settled M51zzh to .harness/archive/M51zzh.md",
+          "packet": ".harness/tasks/M51zzk-T0.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "mechanical archive move"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "detail": "milestones.md 2020->1972, archive 59 lines, diff vs HEAD section only the separator blank, check-state OK (orchestrator diff confirmed); commit 3e92e81"
+            }
+          ],
+          "status": "ACCEPTED"
+        },
+        {
+          "id": "M51zzk-T1",
+          "title": "FR87 setup limit: setting, setup clock excluding owner wait, checks around every setup model call, stuck shape; AC1/AC3 tests",
+          "packet": ".harness/tasks/M51zzk-T1.md",
+          "routing": {
+            "tier": "Top",
+            "model": "opus",
+            "reason_code": "DIFFICULT_CONCURRENCY",
+            "detail": "new stuck transition across the async setup chain, resumed through several owner-action entry points and an in-flight model call"
+          },
+          "attempts": [
+            {
+              "attempt": 4,
+              "tier": "Top",
+              "model": "opus",
+              "result": "PASS",
+              "detail": "verifier PASS 57/0 over 6 files + 42/0 regression (library step, stop, throw-away, index), typecheck 0, only allowed files, no test edited (.harness/evidence/M51zzk-T1-verifier.log); gap: env wiring in main() not exercised, only parseSetupMinutes; commit 3bdb885"
+            }
+          ],
+          "status": "ACCEPTED"
+        },
+        {
+          "id": "M51zzk-T2",
+          "title": "AC2 throw-away (with/without worktree) and AC4 (fast setup unaffected, FR71 from planning) tests",
+          "packet": ".harness/tasks/M51zzk-T2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "API-level tests driving two setup points, throw-away flow and FR71 budget with a fake clock"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "FAIL",
+              "detail": "tests correct; AC2(a) exposed production defect (throwAway 409 wrong_state for stuck job without worktree), handed to T3 rather than a ladder climb; tests kept unchanged"
+            },
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "detail": "re-verified with T3: 65/0 over 7 files, typecheck 0, additions only (.harness/evidence/M51zzk-T2T3-verifier.log); commit f257d3c"
+            }
+          ],
+          "status": "ACCEPTED"
+        },
+        {
+          "id": "M51zzk-T3",
+          "title": "throwAway allows a setup-limit stuck job with no worktree",
+          "packet": ".harness/tasks/M51zzk-T3.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "one-condition guard widening with a failing test as oracle"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "detail": "red 20/1 (.harness/evidence/M51zzk/T3-red.log), verifier 65/0 + typecheck 0, guard narrow (only setup-limit stuck), shared SETUP_LIMIT_REASON_PREFIX (.harness/evidence/M51zzk-T2T3-verifier.log); commit 252fbc9"
+            }
+          ],
+          "status": "ACCEPTED"
+        }
+      ]
     },
     "M51zzl": {
       "id": "M51zzl",
