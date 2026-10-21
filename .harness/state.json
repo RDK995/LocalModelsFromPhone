@@ -32983,7 +32983,7 @@
       ],
       "traces": "FR87, AC74, FR71",
       "status": "REVIEW",
-      "review_cycles": 0,
+      "review_cycles": 1,
       "review_override": null,
       "baseline": "902662e on m51zzk-setup-time-limit",
       "as_built": null,
@@ -32993,7 +32993,8 @@
           "text": "Through the server API with a fake clock and a scripted fake Ollama, a job whose setup passes 30 minutes (server setting, default 30) becomes *stuck* with the reason \"Setup took longer than 30 minutes\" and the stage it was in, and makes no further model call once the call in flight returns.",
           "status": "PENDING",
           "evidence": [
-            "server/src/http/jobsSetupLimit.test.ts AC1(a) pre-approval scenario reviews 16 min each -> stuck, reason exactly 'Setup took longer than 30 minutes', output '... during the scenario review.', calls exactly [questions, proposal, scenario_review, scenario_review], none after; AC1(b) after approval step definitions 11 min each -> stuck 'during the step definitions', stage 'checking', 3 calls then none, worktree and branch on disk; AC1(c) setupLimitMs 10 min -> 'Setup took longer than 10 minutes', MAX_SETUP_MS 30 min, parseSetupMinutes; red 2/5 at 3e92e81 (.harness/evidence/M51zzk/T1-red.log); green 57/0 + typecheck 0 (.harness/evidence/M51zzk-T1-verifier.log); commit 3bdb885"
+            "server/src/http/jobsSetupLimit.test.ts AC1(a) pre-approval scenario reviews 16 min each -> stuck, reason exactly 'Setup took longer than 30 minutes', output '... during the scenario review.', calls exactly [questions, proposal, scenario_review, scenario_review], none after; AC1(b) after approval step definitions 11 min each -> stuck 'during the step definitions', stage 'checking', 3 calls then none, worktree and branch on disk; AC1(c) setupLimitMs 10 min -> 'Setup took longer than 10 minutes', MAX_SETUP_MS 30 min, parseSetupMinutes; red 2/5 at 3e92e81 (.harness/evidence/M51zzk/T1-red.log); green 57/0 + typecheck 0 (.harness/evidence/M51zzk-T1-verifier.log); commit 3bdb885",
+            "Cycle-1 F1 correction C1 5915faa: passing red gate past the limit -> stuck 'during the red gate.', no plan call; new jobsSetupLimit.test.ts test red (.harness/evidence/M51zzk/C1-red.log) then green 45/0 + typecheck 0 (.harness/evidence/M51zzk-C1-verifier.log)"
           ]
         },
         {
@@ -33063,7 +33064,13 @@
           "tier": "Top",
           "model": "opus",
           "reason_code": "DIFFICULT_CONCURRENCY",
-          "note": "Reviewer tier not stated in the fix-cycle dispatch; recorded from review routing (T1 Top, DIFFICULT_CONCURRENCY)."
+          "note": "Reviewer tier not stated in the fix-cycle dispatch; recorded from review routing (T1 Top, DIFFICULT_CONCURRENCY).",
+          "correction_files": [
+            "server/src/jobs/jobs.ts",
+            "server/src/http/jobsSetupLimit.test.ts"
+          ],
+          "correction_range": "0e423fe367795b86915afb03c4c89ab7e11349bd..HEAD",
+          "correction_note": "git diff --name-only 0e423fe 7abb257 outside .harness/: the two files above, both named by the findings. C1 (F1) Mid/sonnet attempt 3 PASS 5915faa; C2 (F2,F3) Cheap/haiku attempt 1 PASS 7abb257."
         }
       ],
       "tasks": [
