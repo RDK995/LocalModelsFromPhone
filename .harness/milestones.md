@@ -1812,7 +1812,7 @@ C4, C5, C7, C9, C11, C16
 
 ## M51zzi — The six prepared jobs run on the Mac, watched live by Opus, until all six are correct, with no cap on tries
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1836,7 +1836,11 @@ C4, C5, C7, C9, C11, C16
 
 ### Baseline
 
+9491f7a99d1c19ee1357ec7b03556e6968dcd583 on m51zzi-six-job-run
+
 ### Evidence
+
+- M51zzi-AC1 owner agreement 2026-10-21 (fresh, asked in plain words by the implement session before any dispatch, restart or live action of this stage; earlier agreements, including M51zzf's, M51zzg's and M51zzh's, not relied on). Question asked (verbatim): "Jobs 04 and 06 each passed when run on their own. Now comes the last test before the phone: all six jobs run together, and this time all six have to come out right. That means the five possible jobs finish ready for your sign-off, and the one impossible job gets stuck the way it should. Last time only three of five got there. The plan works like the single-job runs did. I restart the server on the Mac so it's on the latest code, then run all six while Opus watches live. If a try fails, you get a short note saying what went wrong, and I try again straight away without waiting for you. There's no limit on how many tries. It stops at the first try where all six are right. It also stops and comes back to you if a fix would mean changing an agreed rule. Each try is one server restart plus one run of all six, roughly 45 minutes to an hour and a half. The Mac's chat models will be slow while it runs. Go ahead?" Owner's answer (verbatim): "Yes, go ahead (Recommended)". Covers every try of M51zzi only (no cap on tries), each one com.harness.server restart onto the current code plus one run of the six prepared jobs. Tries used so far: 0.
 
 ### Validation
 
@@ -1850,6 +1854,7 @@ C4, C5, C7, C9, C11, C16
 
 - Planning note: Planned 2026-10-21 (owner decision 2026-10-21 after M51zzf (requirements Decisions, "After M51zzf: all six correct before the phone, fix 04 and 06 first, no cap on tries"), "Fix 04 and 06 first (Recommended)", "Keep going until it passes", "Watch every run (Recommended)", "Each passes once (Recommended)", "Stop and ask me (Recommended)", "Short note after each fail (Recommended)", full write-up agreed "Yes, save it (Recommended)", agreed as AC70, AC71 and AC72 in requirements commit bd0b6e2). Size/shape: 5 criteria (run it); shape OK (server API on the live Mac). Starts only after M51zzh is DONE; needs its own owner OK for this stage first (AC1); part 3 of the three-way plan split, proof only; replaces M51zzf (AC69) as M52's gate.
 - Ordering: inserted after M51zzf and before M52 by the owner decision 2026-10-21 after M51zzf (requirements Decisions, "After M51zzf: all six correct before the phone, fix 04 and 06 first, no cap on tries"), "Fix 04 and 06 first (Recommended)", "Keep going until it passes", "Watch every run (Recommended)", "Each passes once (Recommended)", "Stop and ask me (Recommended)", "Short note after each fail (Recommended)", full write-up agreed "Yes, save it (Recommended)", agreed as AC70, AC71 and AC72 in requirements commit bd0b6e2: M51zzg (AC70: job 04 alone on the live Mac, watched live by Opus, no cap on tries under one owner OK for the stage, a short plain-words note to the owner after each failed try, between tries a planned fix within the agreed requirements or a re-run with no change when diagnosed as model variance, a fix needing a requirement change stops and goes to the owner) -> M51zzh (AC71: job 06 alone under exactly AC70's terms, its own owner OK) -> M51zzi (AC72: six-job run watched by Opus, its own owner OK, no cap on tries, passing only at 6/6 = all 5 possible jobs ready for sign-off plus the impossible job stuck; a fix during this stage does not require AC70 or AC71 again) -> M52, which starts only after AC72 passes (M51zzi DONE) or the owner decides otherwise; AC72 replaces AC69 (M51zzf, DONE, passed at exactly 3 of 5, 90aae8c) as M52's gate. Split on MULTIPLE_OUTCOMES (job 04 alone passing, job 06 alone passing and the six-job 6/6 run are each independently demonstrable, and the requirements order them). No code is planned in any of the three; fixes found between tries become their own inserted, planned and reviewed milestones. Same shape as M51zze -> M51zzf.
+- State file size: .harness/milestones.md is ~1920 lines, mostly already-archived stubs (138 archive files); only M51zzf and M51zzg (~60 lines each) are candidates (M51zzh is the most recently settled and is kept), which would not bring the file near 400 lines, so no archive pass was made this phase.
 
 ## M52 — Ken Code jobs proven live on the owner's iPhone in Expo Go
 
