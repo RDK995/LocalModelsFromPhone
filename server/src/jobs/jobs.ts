@@ -70,8 +70,38 @@ export const MAX_REVIEW_REWRITES = 3;
 export const MAX_REVIEW_CALLS = 3;
 /** FR78 (amended 2026-10-15): both reviews run with temperature 0 and a fixed seed, so the same inputs get the same verdict. */
 export const REVIEW_SAMPLING = { temperature: 0, seed: 78 } as const;
-/** M51v: the output limit, in tokens, of a scenario or step-definition review call; room for a reply far over 4,000 characters. */
-export const REVIEW_NUM_PREDICT = 8192;
+/** FR78 (amended 2026-10-21): the output limit, in tokens, of a scenario or step-definition review call; about twice the longest valid review reply recorded (was 8,192). */
+export const REVIEW_NUM_PREDICT = 2048;
+/** FR78 (amended 2026-10-21): every re-ask of a review adds this fixed reminder as a last user message, so a re-ask is never a byte-identical request. */
+export const REVIEW_REASK_REMINDER =
+  "Your earlier reply was not a valid verdict. Reply with only the JSON verdict described above: no other text, and keep each reason short.";
+/** FR78 (amended 2026-10-21): the fixed seeds of a review's re-asks (call 2 uses the first, call 3 the second); both differ from REVIEW_SAMPLING's seed. */
+export const REVIEW_REASK_SEEDS = [79, 80] as const;
+
+/** FR78 (amended 2026-10-21): the request for review call `call` (1-based): call 1 is the request as built; a re-ask adds the reminder and its own seed. */
+function reviewCallRequest(request: OllamaChatRequest, call: number): OllamaChatRequest {
+  if (call <= 1) return request;
+  return {
+    ...request,
+    messages: [...request.messages, { role: "user", content: REVIEW_REASK_REMINDER }],
+    options: { ...request.options, seed: REVIEW_REASK_SEEDS[call - 2] },
+  };
+}
+
+/**
+ * FR78 (amended 2026-10-21): the last review call allowed. A reply cut off at the cap is re-asked at most
+ * once, so once any call was cut off the review ends one call later; otherwise the usual MAX_REVIEW_CALLS applies.
+ */
+function lastReviewCall(firstCutOffCall: number | null): number {
+  return firstCutOffCall === null ? MAX_REVIEW_CALLS : Math.min(MAX_REVIEW_CALLS, firstCutOffCall + 1);
+}
+
+/** The reason a review that made `calls` calls without a valid verdict gives to the proposer or the writer. */
+function failedReviewReason(calls: number, cutOff: boolean): string {
+  return cutOff
+    ? `The reviewer's reply was cut off at the length limit (${REVIEW_NUM_PREDICT} tokens) and the re-ask did not return a valid verdict (${calls} tries).`
+    : `The reviewer did not return a valid verdict after ${calls} tries.`;
+}
 
 /** M51v: a message when a review reply stopped at its output limit (so it is never read as a verdict), else undefined. */
 function reviewCutOff(sink: ReplySink): string | undefined {
@@ -2500,7 +2530,10 @@ export class JobService {
     reviewNo: number
   ): Promise<{ passed: boolean; reasons: Array<{ scenario: string; reason: string }> } | null> {
     let verdict: { passed: boolean; reasons: Array<{ scenario: string; reason: string }> } | null = null;
-    for (let attempt = 1; attempt <= MAX_REVIEW_CALLS && !verdict; attempt++) {
+    let firstCutOffCall: number | null = null;
+    let calls = 0;
+    for (let attempt = 1; attempt <= lastReviewCall(firstCutOffCall) && !verdict; attempt++) {
+      calls = attempt;
       const job = this.store.load(id);
       if (!job || job.state === "thrown_away") return null;
       const startedAt = Date.now();
@@ -2509,10 +2542,13 @@ export class JobService {
       let cutOff = false;
       const sink: ReplySink = { content: "", thinkingChars: 0 };
       try {
-        const content = await this.chatLogged(this.scenarioReviewRequest(job, language, library, proposalText), "scenario_review", attempt, undefined, sink);
+        const content = await this.chatLogged(reviewCallRequest(this.scenarioReviewRequest(job, language, library, proposalText), attempt), "scenario_review", attempt, undefined, sink);
         const cutOffAt = reviewCutOff(sink);
         const checked = cutOffAt === undefined ? checkVerdict(content) : { ok: false as const, reason: cutOffAt };
-        if (cutOffAt !== undefined) cutOff = true;
+        if (cutOffAt !== undefined) {
+          cutOff = true;
+          firstCutOffCall ??= attempt;
+        }
         if (checked.ok) verdict = checked.value;
         else detail = checked.reason;
         outcome = checked.ok ? "ok" : "invalid";
@@ -2535,7 +2571,7 @@ export class JobService {
     }
     const result = verdict ?? {
       passed: false,
-      reasons: [{ scenario: "(the whole proposal)", reason: `The reviewer did not return a valid verdict after ${MAX_REVIEW_CALLS} tries.` }],
+      reasons: [{ scenario: "(the whole proposal)", reason: failedReviewReason(calls, firstCutOffCall !== null) }],
     };
     const job = this.store.load(id);
     if (!job || job.state === "thrown_away") return null;
@@ -2563,8 +2599,11 @@ export class JobService {
     replacements: readonly AppliedReplacement[] = []
   ): Promise<{ passed: boolean; reasons: Array<{ step: string; reason: string }> } | null> {
     let verdict: { passed: boolean; reasons: Array<{ step: string; reason: string }> } | null = null;
+    let firstCutOffCall: number | null = null;
+    let calls = 0;
     try {
-    for (let attempt = 1; attempt <= MAX_REVIEW_CALLS && !verdict; attempt++) {
+    for (let attempt = 1; attempt <= lastReviewCall(firstCutOffCall) && !verdict; attempt++) {
+      calls = attempt;
       const job = this.store.load(id);
       if (!job || job.state === "thrown_away") return null;
       const startedAt = Date.now();
@@ -2575,10 +2614,13 @@ export class JobService {
       try {
         // FR82: the review model is loaded first; a failed load is this call failing (no request is sent to any model).
         await this.ensureReviewModel(id);
-        const content = await this.chatLogged(this.stepDefinitionReviewRequest(job, language, worktree, featurePath, written, replacements), "step_definition_review", attempt, this.signalFor(id), sink);
+        const content = await this.chatLogged(reviewCallRequest(this.stepDefinitionReviewRequest(job, language, worktree, featurePath, written, replacements), attempt), "step_definition_review", attempt, this.signalFor(id), sink);
         const cutOffAt = reviewCutOff(sink);
         const checked = cutOffAt === undefined ? parseVerdict(content, "step") : { ok: false as const, reason: cutOffAt };
-        if (cutOffAt !== undefined) cutOff = true;
+        if (cutOffAt !== undefined) {
+          cutOff = true;
+          firstCutOffCall ??= attempt;
+        }
         if (checked.ok) verdict = checked.value as { passed: boolean; reasons: Array<{ step: string; reason: string }> };
         else detail = checked.reason;
         outcome = checked.ok ? "ok" : "invalid";
@@ -2607,7 +2649,7 @@ export class JobService {
     }
     const result = verdict ?? {
       passed: false,
-      reasons: [{ step: "(the whole step definitions)", reason: `The reviewer did not return a valid verdict after ${MAX_REVIEW_CALLS} tries.` }],
+      reasons: [{ step: "(the whole step definitions)", reason: failedReviewReason(calls, firstCutOffCall !== null) }],
     };
     const job = this.store.load(id);
     if (!job || job.state === "thrown_away") return null;

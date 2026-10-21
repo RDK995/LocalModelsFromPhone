@@ -4,7 +4,7 @@ import { tmpdir } from "os";
 import { join } from "path";
 import { createServer, setValidToken, type OllamaStateClient } from "./server";
 import { createProject } from "../jobs/createProject";
-import { REVIEW_NUM_PREDICT, REVIEW_SAMPLING } from "../jobs/jobs";
+import { REVIEW_NUM_PREDICT, REVIEW_REASK_REMINDER, REVIEW_REASK_SEEDS, REVIEW_SAMPLING } from "../jobs/jobs";
 
 /** M51q / FR78 (B): the new step definitions are reviewed by a fresh-context job-model call after lint/typecheck and before the red gate. */
 
@@ -245,12 +245,10 @@ describe("M51q step-definition review", () => {
     }
     const reviews = requests.slice(from).filter(isReview);
     expect(reviews).toHaveLength(3);
-    // M51t-AC3: re-asks after an invalid verdict are sampled the same way as the first call
-    for (const r of reviews) {
-      expect(r.options.temperature).toBe(0);
-      expect(r.options.seed).toBe(78);
-    }
-    expect(textOf(reviews[2])).toBe(textOf(reviews[0]));
+    // FR78 amended 2026-10-21: a re-ask carries the reply-only reminder and a different seed; the first call is unchanged
+    for (const r of reviews) expect(r.options.temperature).toBe(0);
+    expect(reviews.map((r) => r.options.seed)).toEqual([78, ...REVIEW_REASK_SEEDS]);
+    expect(textOf(reviews[2])).toBe(`${textOf(reviews[0])}\n${REVIEW_REASK_REMINDER}`);
     expect(eventsOf(job, "red_gate")).toEqual(["attempt 1: passed"]);
     const calls = job.model_calls.filter((c: any) => c.step === "step_definition_review");
     expect(calls.map((c: any) => c.outcome)).toEqual(["invalid", "invalid", "ok"]);
@@ -311,10 +309,11 @@ describe("M51q step-definition review", () => {
       expect(calls[1].cut_off).toBeUndefined();
       const reviews = requests.slice(from).filter(isReview);
       expect(reviews).toHaveLength(2);
-      expect(textOf(reviews[1])).toBe(textOf(reviews[0]));
+      // FR78 amended 2026-10-21: the re-ask carries the reply-only reminder and a different seed
+      expect(textOf(reviews[1])).toBe(`${textOf(reviews[0])}\n${REVIEW_REASK_REMINDER}`);
+      expect(reviews.map((r) => r.options.seed)).toEqual([78, REVIEW_REASK_SEEDS[0]]);
       for (const r of reviews) {
         expect(r.options.temperature).toBe(0);
-        expect(r.options.seed).toBe(78);
         expect(r.options.num_predict).toBe(REVIEW_NUM_PREDICT);
       }
       expect(eventsOf(job, "red_gate")).toEqual(["attempt 1: passed"]);

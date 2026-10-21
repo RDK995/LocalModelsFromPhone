@@ -1717,7 +1717,7 @@ C4, C5, C7, C9, C11, C16
 
 ## M51zzj — A review reply that runs to its cap is cut off at 2 048 tokens and re-asked once, differently, never byte-identically
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1739,6 +1739,8 @@ C16 (jobs and projects, D-M36-1), C4
 - [ ] **M51zzj-AC4**: An offline replay of M51zzi try 1's job 03 record (`.harness/evidence/M51zzi/try1/records/03-ts-greet-hi-impossible.json`) through the server API, with the fake model replying as recorded, shows at most two cut-off calls per review instead of three, and every review call logged with FR41's fields in the job record.
 
 ### Baseline
+
+03d7a0a on m51zzj-review-cap-reask
 
 ### Evidence
 

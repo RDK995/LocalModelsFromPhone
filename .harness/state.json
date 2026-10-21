@@ -32845,10 +32845,10 @@
         "FR78"
       ],
       "traces": "FR78, AC73",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "03d7a0a on m51zzj-review-cap-reask",
       "as_built": null,
       "criteria": [
         {
@@ -32883,7 +32883,8 @@
       "complexity_signals": [],
       "ordering_decision": "Ordering: inserted after M51zzi try 1 and before M51zzi try 2 by the owner decision 2026-10-21 after M51zzi try 1 (requirements Decisions, \"After M51zzi try 1: shorter review replies, no identical re-ask, a setup time limit, and the driver ends the try\"), \"Change the rule + fix script (Recommended)\", \"Shorter limit, ask differently (Recommended)\", \"Yes, 30 minutes (Recommended)\", write-up agreed \"Yes, write it down (Recommended)\", agreed as FR78 amended, FR87, AC73, AC74 and AC75 in requirements commit 9b1841b: M51zzj (AC73, FR78 amended: review replies capped at 2 048 tokens, every re-ask carries a fixed reply-only reminder and a different fixed seed, a cut-off reply re-asked once; offline replay of try 1 job 03) -> M51zzk (AC74, FR87: 30-minute setup time limit, owner-wait excluded, swap time counted) -> M51zzl (AC75: the M51zm driver ends the try at once when a job is still live at its per-job limit; end-of-batch full suite) -> M51zzi try 2 under the existing stage OK (M51zzi-AC1, no cap on tries; AC72 unchanged) -> M52. Split on MULTIPLE_OUTCOMES (the review fix, the setup limit and the driver fix are each independently demonstrable through their own entry point) and on file/subsystem seams (review calls in server/src/jobs/jobs.ts :2495-2720; setup chain writeAndProveChecks :1146-1451; driver server/scripts/m51-live-jobs.ts). FR78 ownership moves here from M51y (DONE before this amendment), as FR67 moved from M51zzb to M51zzd. No live action in any of the three; the full server suite runs once at the end of the batch (owner instruction 2026-10-18), in foreground groups, never in the background (~16 min > the 10-min shell cap). Same shape as M51zzd -> M51zze/f.",
       "planning_notes": [
-        "Planning note: Planned 2026-10-21 (owner decision 2026-10-21 after M51zzi try 1 (requirements Decisions, \"After M51zzi try 1: shorter review replies, no identical re-ask, a setup time limit, and the driver ends the try\"), \"Change the rule + fix script (Recommended)\", \"Shorter limit, ask differently (Recommended)\", \"Yes, 30 minutes (Recommended)\", write-up agreed \"Yes, write it down (Recommended)\", agreed as FR78 amended, FR87, AC73, AC74 and AC75 in requirements commit 9b1841b). Size/shape: 4 criteria (run it); shape OK (exercised through a real entry point: the server API, or the driver against a fake server)."
+        "Planning note: Planned 2026-10-21 (owner decision 2026-10-21 after M51zzi try 1 (requirements Decisions, \"After M51zzi try 1: shorter review replies, no identical re-ask, a setup time limit, and the driver ends the try\"), \"Change the rule + fix script (Recommended)\", \"Shorter limit, ask differently (Recommended)\", \"Yes, 30 minutes (Recommended)\", write-up agreed \"Yes, write it down (Recommended)\", agreed as FR78 amended, FR87, AC73, AC74 and AC75 in requirements commit 9b1841b). Size/shape: 4 criteria (run it); shape OK (exercised through a real entry point: the server API, or the driver against a fake server).",
+        "Implementation phase 2026-10-21: size 4 criteria (run it); shape OK (AC1-AC4 through the server API with a scripted fake Ollama); operational signals none (one subsystem server/src/jobs, one production file, 2 worker tasks, no live proof). Archiving checked: milestones.md 2000 lines, but every settled milestone except M51zzh (most recently settled, protected) is already archived; remaining full entries are TODO/BLOCKED, so nothing is archivable."
       ],
       "reviews": [],
       "tasks": []

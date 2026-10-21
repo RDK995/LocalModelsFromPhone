@@ -5,7 +5,7 @@ import { join } from "path";
 import { createServer, setValidToken, type OllamaStateClient } from "./server";
 import { createProject } from "../jobs/createProject";
 import { addToStepLibrary } from "../jobs/stepLibrary";
-import { REVIEW_NUM_PREDICT, REVIEW_SAMPLING } from "../jobs/jobs";
+import { REVIEW_NUM_PREDICT, REVIEW_REASK_REMINDER, REVIEW_REASK_SEEDS, REVIEW_SAMPLING } from "../jobs/jobs";
 
 /** M51p / FR78 (A): every scenario proposal is reviewed by a fresh-context job-model call before the owner sees it. */
 
@@ -283,12 +283,10 @@ describe("M51p scenario review", () => {
       console.log = realLog;
     }
     expect(requests.filter(isReview)).toHaveLength(3);
-    expect(textOf(requests.filter(isReview)[2])).toBe(textOf(requests.filter(isReview)[0]));
-    // M51t-AC3: the re-asks are sampled the same way as the first call
-    for (const r of requests.filter(isReview)) {
-      expect(r.options.temperature).toBe(0);
-      expect(r.options.seed).toBe(78);
-    }
+    // FR78 amended 2026-10-21: a re-ask carries the reply-only reminder and a different seed; the first call is unchanged
+    expect(textOf(requests.filter(isReview)[2])).toBe(`${textOf(requests.filter(isReview)[0])}\n${REVIEW_REASK_REMINDER}`);
+    for (const r of requests.filter(isReview)) expect(r.options.temperature).toBe(0);
+    expect(requests.filter(isReview).map((r) => r.options.seed)).toEqual([78, ...REVIEW_REASK_SEEDS]);
     expect(steps(shown)).toEqual(["questions:ok", "proposal:ok", "scenario_review:invalid", "scenario_review:invalid", "scenario_review:ok"]);
     expect(shown.proposals).toHaveLength(1);
     expect(shown.proposals[0].review_objection).toBeUndefined();
@@ -360,10 +358,11 @@ describe("M51p scenario review", () => {
       expect(calls[1].cut_off).toBeUndefined();
       const reviews = requests.filter(isReview);
       expect(reviews).toHaveLength(2);
-      expect(textOf(reviews[1])).toBe(textOf(reviews[0]));
+      // FR78 amended 2026-10-21: the re-ask carries the reply-only reminder and a different seed
+      expect(textOf(reviews[1])).toBe(`${textOf(reviews[0])}\n${REVIEW_REASK_REMINDER}`);
+      expect(reviews.map((r) => r.options.seed)).toEqual([78, REVIEW_REASK_SEEDS[0]]);
       for (const r of reviews) {
         expect(r.options.temperature).toBe(0);
-        expect(r.options.seed).toBe(78);
         expect(r.options.num_predict).toBe(REVIEW_NUM_PREDICT);
       }
     } finally {
@@ -371,13 +370,15 @@ describe("M51p scenario review", () => {
     }
   });
 
-  it("M51v-AC3: three cut-off review replies count as a failed review", async () => {
+  it("M51v-AC3: two cut-off review replies count as a failed review", async () => {
     cutOffReplies.add(cutPass);
     try {
-      const id = await start([noQuestions, proposal("First"), cutPass, cutPass, cutPass, proposal("Second"), pass]);
+      const id = await start([noQuestions, proposal("First"), cutPass, cutPass, proposal("Second"), pass]);
       const shown = await waitFor(id, "waiting_for_you");
       const calls = shown.model_calls.filter((c: any) => c.step === "scenario_review");
-      expect(calls.slice(0, 3).map((c: any) => `${c.outcome}:${c.cut_off}`)).toEqual(["invalid:true", "invalid:true", "invalid:true"]);
+      // FR78 amended 2026-10-21: a cut-off reply is re-asked at most once, so two calls are made
+      expect(calls.slice(0, 2).map((c: any) => `${c.outcome}:${c.cut_off}`)).toEqual(["invalid:true", "invalid:true"]);
+      expect(requests.filter(isReview).slice(0, 2)).toHaveLength(2);
       expect(shown.events.some((e: any) => e.kind === "scenario_review" && e.detail === "review 1: no valid verdict")).toBe(true);
     } finally {
       cutOffReplies.clear();
