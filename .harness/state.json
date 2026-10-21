@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M51zzj",
+  "current_milestone": "M51zzk",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -32982,10 +32982,10 @@
         "FR87"
       ],
       "traces": "FR87, AC74, FR71",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "902662e on m51zzk-setup-time-limit",
       "as_built": null,
       "criteria": [
         {
