@@ -1752,7 +1752,7 @@ fc44577f024cd9088fddd59b94eec33b7d891758 on m51zzg-job04-alone
 
 ## M51zzh — Job 06 alone runs end to end on the Mac, watched live by Opus, and reaches ready for sign-off, with no cap on tries
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1766,12 +1766,14 @@ C4, C5, C7, C9, C11, C16
 
 ### As-Built
 
+.harness/as-built/M51zzh.md — NOTHING TO RECORD: 0 of 0 files attributed (22 changed paths, all under .harness/); 6 claim mismatches: C4, C5, C7, C9, C11, C16 have no file in the diff
+
 ### Acceptance Criteria
 
-- [ ] **M51zzh-AC1**: Before any restart of this stage the owner is asked in plain words and agrees to every try of this stage, each one com.harness.server restart onto the current code plus one run of job 06 (`06-py-greet-default`), with no cap on the number of tries (answer recorded verbatim; earlier agreements, including M51zzg's, do not carry over); a read-only readiness check after each restart shows the server running the current code with the FR81 job model, the FR82 review model and the pinned Ollama version.
-- [ ] **M51zzh-AC2**: Each try runs job 06 (`06-py-greet-default`) alone through the server API with scripted owner answers, after one com.harness.server restart onto the current code; a Claude session on Opus watches it live and keeps a timestamped log under `.harness/evidence/M51zzh/try<n>/`, stopping the job early only once it is stuck or shows no new job event for 15 minutes; the saved job record holds the full request and the reply of every model call.
-- [ ] **M51zzh-AC3**: After each failed try the owner gets a short plain-words note on what went wrong and what happens next (each note recorded with its time), and the tries carry on without waiting for an answer; between tries only a fix within the agreed requirements, through a planned, checked and reviewed milestone, or a re-run with no change when the failure is diagnosed as model variance (diagnosis recorded) is made, and a fix needing a requirement change stops and goes to the owner; the tries stop at the first pass.
-- [ ] **M51zzh-AC4**: Passing try: job 06 reaches *ready for sign-off*; the branch-check script re-runs its checks from its branch with every check exiting 0; and no commit changes a frozen or protected file other than an FR84-allowed replacement, judged by the branch-check script under AC60's whitespace-only rule (a TEST-WHITESPACE line is not a protected-file change) (branch-check output saved under `.harness/evidence/M51zzh/`).
+- [x] **M51zzh-AC1**: Before any restart of this stage the owner is asked in plain words and agrees to every try of this stage, each one com.harness.server restart onto the current code plus one run of job 06 (`06-py-greet-default`), with no cap on the number of tries (answer recorded verbatim; earlier agreements, including M51zzg's, do not carry over); a read-only readiness check after each restart shows the server running the current code with the FR81 job model, the FR82 review model and the pinned Ollama version.
+- [x] **M51zzh-AC2**: Each try runs job 06 (`06-py-greet-default`) alone through the server API with scripted owner answers, after one com.harness.server restart onto the current code; a Claude session on Opus watches it live and keeps a timestamped log under `.harness/evidence/M51zzh/try<n>/`, stopping the job early only once it is stuck or shows no new job event for 15 minutes; the saved job record holds the full request and the reply of every model call.
+- [x] **M51zzh-AC3**: After each failed try the owner gets a short plain-words note on what went wrong and what happens next (each note recorded with its time), and the tries carry on without waiting for an answer; between tries only a fix within the agreed requirements, through a planned, checked and reviewed milestone, or a re-run with no change when the failure is diagnosed as model variance (diagnosis recorded) is made, and a fix needing a requirement change stops and goes to the owner; the tries stop at the first pass.
+- [x] **M51zzh-AC4**: Passing try: job 06 reaches *ready for sign-off*; the branch-check script re-runs its checks from its branch with every check exiting 0; and no commit changes a frozen or protected file other than an FR84-allowed replacement, judged by the branch-check script under AC60's whitespace-only rule (a TEST-WHITESPACE line is not a protected-file change) (branch-check output saved under `.harness/evidence/M51zzh/`).
 
 ### Baseline
 
@@ -1794,6 +1796,8 @@ C4, C5, C7, C9, C11, C16
 - full server bun test - NOT RUN (owner instruction 2026-10-18: no full suite per milestone; no code changed in M51zzh).
 
 ### Review
+
+- Cycle 1: PASS (tier Mid, reviewer sonnet, reason ORDINARY_IMPLEMENTATION), diff 3aba2b1..6873fe7, whole milestone; AC1-AC4 all PASS; findings 0 BLOCKER / 0 IMPORTANT / 0 OPTIONAL; no report written. Reviewer re-ran the branch-check script read-only (exit 0); no restart, no job launch, no full suite.
 
 ### Review Cycles
 
