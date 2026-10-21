@@ -1,0 +1,8 @@
+./src/http/webReplyInProgress.test.ts
+./src/http/webStop.test.ts
+./src/http/webUnreadable.test.ts
+./src/index.test.ts
+./src/jobs/allowList.test.ts
+./src/jobs/libraryStepReplacement.test.ts
+./src/jobs/loopGuards.test.ts
+./src/jobs/packageInstall.test.ts

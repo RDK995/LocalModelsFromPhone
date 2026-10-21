@@ -1,0 +1,8 @@
+./src/http/jobsSignOffLabels.test.ts
+./src/http/jobsSignOffView.test.ts
+./src/http/jobsStepDefinitionReview.test.ts
+./src/http/jobsStepDefinitionReviewPython.test.ts
+./src/http/jobsStepFileChecks.test.ts
+./src/http/jobsStepParameterReplay01.test.ts
+./src/http/jobsStop.test.ts
+./src/http/jobsStuckExits.test.ts
