@@ -256,6 +256,9 @@ const SETUP_STAGE = {
   stepDefinitionReview: "the step-definition review",
 } as const;
 
+/** FR87: the start of the stuck reason a setup-limit stop gives ("Setup took longer than N minutes"); shared by the stop and by throw-away's state check. */
+const SETUP_LIMIT_REASON_PREFIX = "Setup took longer than ";
+
 /** M51m: the one place a job becomes stuck: the state, the stuck event, and a `stuck` view whose reason is that event's detail. A richer view already set (failing check, output, steps tried) is kept. */
 function markStuck(job: Job, at: string, detail: string): void {
   job.state = "stuck";
@@ -478,7 +481,7 @@ export class JobService {
     const limitMs = this.limits.setupLimitMs ?? MAX_SETUP_MS;
     this.pauseSetupClock(job);
     const at = now();
-    const reason = `Setup took longer than ${limitMs / 60000} minutes`;
+    const reason = `${SETUP_LIMIT_REASON_PREFIX}${limitMs / 60000} minutes`;
     job.stuck = { reason, failing_check: null, output: `${reason}, during ${stage}.`, steps_tried: [] };
     markStuck(job, at, reason);
     job.waiting_for = null;
@@ -729,6 +732,7 @@ export class JobService {
    * State is judged first, then the confirmation; without `confirm === true` nothing changes.
    * A holding (interrupted or stopped) job's throw-away lets a queued job start at once; during a chat reply that
    * needs `confirmReply === true` (FR6), separate from `confirm`, which is only the delete confirmation.
+   * A job stuck on the setup limit (FR87) can be thrown away with or without a worktree, like a refused start (FR77).
    * @throws {JobError} wrong_state (409) or confirmation_required (400); null when there is no such job
    * @throws {ReplyInProgressError} FR6: a queued job would start at once during a chat reply
    */
@@ -739,7 +743,9 @@ export class JobService {
     const holding = job.state === "interrupted" || job.state === "stopped";
     // FR77: a job refused at its start (it never ran, so it may have no worktree) can be thrown away too.
     const refused = job.state === "stuck" && job.events.some((e) => e.kind === "start_refused");
-    if (!holding && !refused && ((job.state !== "ready_for_sign_off" && job.state !== "stuck") || !job.worktree)) {
+    // FR87: a job stopped by the setup limit keeps its branch and worktree, and may have no worktree yet; it can be thrown away too.
+    const setupLimited = job.state === "stuck" && job.stuck?.reason.startsWith(SETUP_LIMIT_REASON_PREFIX) === true;
+    if (!holding && !refused && !setupLimited && ((job.state !== "ready_for_sign_off" && job.state !== "stuck") || !job.worktree)) {
       throw new JobError("wrong_state", `The job is ${job.state}; it cannot be thrown away.`);
     }
     if (confirm !== true) {
