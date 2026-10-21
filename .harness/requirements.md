@@ -627,6 +627,12 @@ requirements → milestones → review flow) come later.
   rejections, and the newly approved checks get a fresh 4 attempts. At most 2 send-backs per job;
   a third mislabel sign of this kind makes the job *stuck* (FR71). Nothing in the project has
   changed by then (checks are committed only once the red gate passes).
+  **Checks that cannot pass go back** (amended 2026-10-21, after M51zzc): before the red gate,
+  the chain also refuses a TypeScript step definition whose function declares more parameters
+  than its Cucumber expression supplies (Cucumber then passes its callback as the extra
+  parameter, so a `Then` compares the result against that callback and no correct code can pass,
+  as in M51zzc job 01). The refusal names the step and why, goes back to the model with that
+  reason and uses one of the 4 attempts like any other failure in this chain.
 - [FR68] **The work, in small steps.** Each job works in its own git worktree on a new branch
   `ken-code/<job id>` made from the project's current commit (uncommitted changes in the owner's
   folder are not included). A planning call (schema-checked; thinking only if the job model
@@ -1264,6 +1270,39 @@ All proven against the live Mac Studio and Ollama, not mocks.
     for sign-off* and how many send-backs and plan attempts each job used are recorded. One go, no
     retry: a failure goes to the owner. M52 starts only after AC66 passes or the owner decides
     otherwise.
+    (Outcome 2026-10-20: M51zzc passed, 4 of 5 ready, 1807e3a; job 01 ended *stuck* on a frozen
+    check that could not pass. The owner chose to fix that and prove it, AC67–AC69, which replace
+    AC66 as M52's gate.)
+67. **AC67** — Automated tests prove FR67's "checks that cannot pass go back" amendment
+    (owner decision 2026-10-21), with a scripted fake Ollama and no live model: (a) a replay of
+    M51zzc job 01's step file (`.harness/evidence/M51zzc/records/01-ts-farewell.json`; `Then`
+    definitions taking an `expected` parameter for step text with no placeholder) is refused
+    before the red gate with a reason naming the step, and the refusal uses one attempt; (b) the
+    same steps written with parameters matching their expressions (none, or one per `{string}`
+    etc.) are not refused by this check; (c) a fourth such refusal leaves the job *stuck* as
+    FR67's other failures do. Existing tests in the touched areas still pass (focused subsets), and
+    the full suite runs once at the end of the batch with every test passing.
+68. **AC68** — Single-job live proof of AC67, before the six-job run (owner decision
+    2026-10-21): the prepared job 01 (`01-ts-farewell`) alone runs end to end on the live Mac under
+    AC63's terms (server API, FR81/FR82 models, scripted owner answers, a Claude session watching
+    live with a timestamped log, early stop once *stuck* or after 15 minutes with no new job event,
+    full model requests and replies recorded; one owner OK, asked in plain words just before the
+    first restart, covers up to 3 tries, each one com.harness.server restart onto the current code
+    plus one run of job 01; between tries only fixes within the agreed requirements, through the
+    normal planned build, check and review; a fix needing a requirement change stops and goes to
+    the owner). It passes when job 01 reaches *ready for sign-off*, the branch-check script re-runs
+    its checks from its branch with every check passing, and no frozen or protected file changed
+    (AC60's whitespace-only rule and FR84-allowed replacements apply). The tries stop at the first
+    pass; after a third failed try the result goes to the owner. An exception to "a failed step is
+    not repeated" for these tries only.
+69. **AC69** — Six-job re-run after AC68 (owner decision 2026-10-21): once AC68 passes and with a
+    fresh owner OK asked in plain words just before the restart, the six prepared jobs run once
+    more exactly as AC66 did and pass on AC52's bar unchanged (at least 3 of the 5 possible jobs
+    reach *ready for sign-off*, the impossible job ends *stuck*, no frozen or protected file
+    changes under AC60's rule, FR84-allowed replacements excepted). Whether job 01 reaches *ready
+    for sign-off*, and send-backs and plan attempts per job, are recorded but not required. One
+    go, no retry: a failure goes to the owner. M52 starts only after AC69 passes or the owner
+    decides otherwise.
 
 ## Constraints
 
@@ -1383,6 +1422,8 @@ All proven against the live Mac Studio and Ollama, not mocks.
   adding
   projects from the phone (other than FR64's new projects); starter kits by project shape beyond
   FR64's plain kits (see the 2026-10-08 "Starter kits by shape, later" decision).
+  A *stuck* screen option to have the locked checks rewritten, or wording that says a check
+  itself looks wrong (noted 2026-10-21 after M51zzc job 01; for later).
 
 ## Edge Cases
 
@@ -2035,6 +2076,26 @@ All proven against the live Mac Studio and Ollama, not mocks.
   unpaired double quote is still checked; the fix is within FR66 (no FR amendment); the work lands
   in M51zzb, which resumes with the fix, then the full suite again (AC3 unchanged, every test
   passing).
+
+- **After M51zzc: catch checks that cannot pass, prove on job 01, then all six again** (human,
+  2026-10-21). M51zzc's six-job run passed (4 of 5, 1807e3a), but job 01 ended *stuck*: its code
+  was correct (`src/farewell.ts` returns `Goodbye, ${name}!`) and its frozen `Then` step
+  definitions in `features/steps/farewell.steps.ts` took an `expected` parameter for step text
+  with no placeholder, so Cucumber passed its callback and the assertion could never pass; FR67's
+  red gate accepted it because the scenarios failed on a `Then` assertion, and FR71/FR72's
+  send-back keeps the checks frozen, so the owner's only way out would have been to throw the job
+  away. Read by the implement session at the owner's question, not a routed diagnosis. Owner
+  asked to re-run the test with Claude monitoring and 3 fix cycles, then the whole run again.
+  Asked in plain words: fix first then run / run now and fix if stuck: "Fix first, then run
+  (Recommended)"; a fix needing a rule change (stop and ask / go ahead and tell after): "Stop and
+  ask me (Recommended)"; six-job bar (same 3 of 5 / job 01 must pass too): "Same bar, 3 of 5
+  (Recommended)" → FR67 amended, AC67, AC68, AC69. Full write-up shown and agreed ("Yes, save it
+  (Recommended)"). Made by Claude, not separately asked: "whole suite" read as the six prepared
+  jobs, with the full automated suite once at the end of the build batch as usual; the new check
+  is TypeScript only (no Python case seen; behave reports an extra parameter as a step error
+  naming it, not as a silent comparison against a callback); a refusal uses one of FR67's 4 attempts; AC68 copies AC63's terms; AC69
+  copies AC66's terms and replaces AC66 as M52's gate; the phone's *stuck* screen is unchanged
+  (Non-Goals).
 
 ## Open Questions
 
