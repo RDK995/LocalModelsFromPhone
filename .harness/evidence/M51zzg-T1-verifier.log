@@ -1,0 +1,16 @@
+Verifier run: 2026-10-21T12:11:30Z
+Commit: d79de53836a881274fe9f78cb911600cb6cc99bd
+Command: bash -c 'cd /Users/ryankenny/Projects/CodingHarnessv2/.harness/evidence/M51zzg/try1 && test "$(cat readiness.exit)" = 0 && ! grep -q "^FAIL" readiness.log && kill -0 "$(cat driver.pid)" && grep "asked for" live-run.log && test -s restart.log'
+2026-10-21T12:09:44.360Z 04-py-farewell: job 675b466d-f182-4201-80c3-9a2eb13c4463 asked for
+Exit status: 0
+
+--- Verifier checks (read-only), 2026-10-21 ~12:11Z ---
+Pre-check counts recorded by worker and matched by verifier: pre-restart.log Counter stuck 61, ready_for_sign_off 23, thrown_away 4 (before: 88 jobs).
+Worker restart evidence: restart.log kickstart 2026-10-21T12:09:34Z, old pid 4120 -> new pid 11754, /v1/state 200 at 12:09:36Z.
+launchctl print now: state = running, pid = 11754, runs = 15. Verifier did not have a pre-kickstart runs baseline for this run (M51zze recorded runs = 12 at its own restart), so one-kickstart is supported by restart.log and the single pid change, not by runs alone.
+readiness.exit = 0; readiness.log has no FAIL lines; failures: 0; OK review_model is qwen3.8:27b; OK ollama has qwen3.8:27b.
+Driver pid 11835 alive at the Tests run (kill -0 succeeded).
+GET /v1/jobs (read-only, HTTP 200): 89 jobs vs 88 before. New id 675b466d-f182-4201-80c3-9a2eb13c4463 (project m51-py, request: farewell(name) in src/kit/farewell.py). Missing ids: none. State changes on pre-existing jobs: none. updated_at changes on pre-existing jobs: 0. queue_mode unchanged (start_at_once).
+New job state at verifier GET: running (worker's launch.log recorded clarifying at 12:11:04Z; job has since advanced).
+git status --porcelain: only ?? .harness/evidence/M51zzg/try1/ and ?? .harness/evidence/M51zzg-T1-verifier.log (both under .harness/). No tracked file changed; nothing outside .harness/.
+Result: PASS
