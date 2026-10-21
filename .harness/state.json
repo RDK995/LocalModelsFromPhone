@@ -32542,7 +32542,14 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "live Mac operation with one owner-consented restart and one detached driver launch"
           },
-          "attempts": []
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "verifier": ".harness/evidence/M51zzf-T1-verifier.log"
+            }
+          ]
         },
         {
           "id": "M51zzf-T2",
