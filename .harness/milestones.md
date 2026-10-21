@@ -1660,7 +1660,7 @@ C4, C5, C7, C9, C11, C16
 
 ## M51zzd — A TypeScript step definition that takes more inputs than its step supplies is sent back before the red gate, naming the step
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1673,6 +1673,8 @@ Owns: FR67. Traces to: FR67, AC67.
 C16 (jobs and projects, D-M36-1)
 
 ### As-Built
+
+.harness/as-built/M51zzd.md — RECORDED: 4 of 4 files attributed; C16 observed (C4 context only); 1 claim mismatch: C16 has no ### heading under ## Components (defined in D-M36-1)
 
 ### Acceptance Criteria
 
@@ -1704,6 +1706,8 @@ C16 (jobs and projects, D-M36-1)
 - full server suite: 17 foreground groups of <=8 files from .harness/evidence/M51zzd/server-suite-files.txt with perl alarm 570 - 1428/0; mobile perl alarm 570 bun test - 1028/0 (.harness/evidence/M51zzd/full-suite-summary.md)
 
 ### Review
+
+- Cycle 1: PASS (tier Mid, reviewer sonnet, reason ORDINARY_IMPLEMENTATION), diff 8372388..6f2ea5b, whole milestone; AC1-AC5 all PASS; findings 0 BLOCKER / 0 IMPORTANT / 0 OPTIONAL; no report written. Reviewer re-ran focused subsets 200/0 (12 files) and typecheck 0; full suite credited from per-group logs.
 
 ### Review Cycles
 
