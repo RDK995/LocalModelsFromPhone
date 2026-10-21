@@ -378,7 +378,9 @@ describe("M51p scenario review", () => {
       const calls = shown.model_calls.filter((c: any) => c.step === "scenario_review");
       // FR78 amended 2026-10-21: a cut-off reply is re-asked at most once, so two calls are made
       expect(calls.slice(0, 2).map((c: any) => `${c.outcome}:${c.cut_off}`)).toEqual(["invalid:true", "invalid:true"]);
-      expect(requests.filter(isReview).slice(0, 2)).toHaveLength(2);
+      // exactly two calls for review 1 (no third), then the one call of review 2 (the second proposal's pass)
+      expect(calls.map((c: any) => `${c.outcome}:${c.cut_off}`)).toEqual(["invalid:true", "invalid:true", "ok:undefined"]);
+      expect(requests.filter(isReview)).toHaveLength(3);
       expect(shown.events.some((e: any) => e.kind === "scenario_review" && e.detail === "review 1: no valid verdict")).toBe(true);
     } finally {
       cutOffReplies.clear();
