@@ -1,0 +1,54 @@
+VERIFIER LOG M51zze-T2 (try 1 evidence)
+Repo HEAD: 7e854d7c3eda535311377ab05e62df9237f3b3d4 (working tree: untracked evidence only)
+Date: 2026-10-21
+
+== 1. Packet Tests command (exact text, run as bash -c) ==
+Exit Status: 0
+Output:
+CHECK 01-ts-farewell final_unit exit 0: bun test
+CHECK 01-ts-farewell final_scenarios exit 0: bun run scenarios
+OK no frozen/protected change 01-ts-farewell
+TOTAL 26 calls; request+reply complete: 26/26
+(the grep -c checks for CHECK-FAIL/FROZEN-CHANGE = 0, BEFORE count = 1, distinct tip sha count = 1 all passed)
+
+== 2. Files under try1 ==
+branch-checks.exit: 0
+branch-tip.log:
+  BEFORE 070bc3d14b39cd4157dee42cd49941821765de89
+  AFTER 070bc3d14b39cd4157dee42cd49941821765de89
+record-calls.log first line: DRIVER model_calls: 26
+record-calls.log last line: TOTAL 26 calls; request+reply complete: 26/26
+
+== 3. branch-checks.log lines (verbatim, filtered prefixes) ==
+FROZEN-LOCK 01-ts-farewell c636df3 features/job-0406e58a-7b5e-40e2-b3a1-cd7f51c706c8.feature (frozen, status A)
+FROZEN-LOCK 01-ts-farewell c636df3 features/steps/farewell.steps.ts (frozen, status A)
+TEST-ADD 01-ts-farewell 070bc3d src/farewell.test.ts (protected-test, status A)
+OK no frozen/protected change 01-ts-farewell
+INSTALL 01-ts-farewell exit 0: bun install --frozen-lockfile
+CHECK 01-ts-farewell final_unit exit 0: bun test
+CHECK 01-ts-farewell final_scenarios exit 0: bun run scenarios
+PROJECT TREES IDENTICAL before and after
+(no CHECK-FAIL, FROZEN-CHANGE, NO FINAL CHECKS, ALLOWED-REPLACEMENT or TEST-WHITESPACE lines)
+
+== 4. Model-call recount (independent, python3 -I over records/01-ts-farewell.json) ==
+model_calls list length 26; driver results.json jobs[0].model_calls = 26
+per-step counts: questions 1, proposal 5, scenario_review 4, step_definitions 2, step_definition_review 1, plan 1, worker 12 (matches model_calls_by_step)
+Every call: request is a non-empty dict with messages (serialized 1085-9619 chars); reply is a non-empty string (34-1460 chars)
+Recount: 26/26 complete.
+Observation (not a criterion): calls 02 and 19 carry outcome "invalid"; recorded as such.
+
+== 5. Live job (read-only GET /v1/jobs/0406e58a-7b5e-40e2-b3a1-cd7f51c706c8, Bearer token, 127.0.0.1:7789, --max-time 20) ==
+state: ready_for_sign_off, waiting_for: None, project: m51-ts
+
+== 6. Commit 070bc3d in ~/Projects/ken-code/m51-ts (git show --stat) ==
+070bc3d14b39cd4157dee42cd49941821765de89
+ken-code: task 1: Create farewell function in src/farewell.ts and add unit test in src/farewell.test.ts
+ src/farewell.test.ts | 14 ++++++++++++++
+ src/farewell.ts      |  3 +++
+ 2 files changed, 17 insertions(+)
+git log 41adcdb..070bc3d: 070bc3d, c636df3 (2 commits)
+
+== 7. Repo scope ==
+git diff --name-only 7e854d7: (empty)
+git status --porcelain excluding .harness: (empty)
+Untracked under .harness/evidence/M51zze/try1: branch-checks.exit, branch-checks.log, branch-tip.log, record-calls.log (all four allowed)

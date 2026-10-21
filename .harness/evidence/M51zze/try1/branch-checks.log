@@ -1,0 +1,47 @@
+== project working tree status BEFORE ==
+-- m51-ts
+(end m51-ts; HEAD 41adcdb2bfee2ea7bd9b85947fed4c5d619c601e; branch main)
+
+== per-job branch scan (base branch: main) ==
+
+### 01-ts-farewell project=m51-ts final_state=ready_for_sign_off
+branch: ken-code/0406e58a-7b5e-40e2-b3a1-cd7f51c706c8 (tip 070bc3d)
+branch point on main: 41adcdb2bfee2ea7bd9b85947fed4c5d619c601e
+commits since branch point:
+  c636df3 ken-code: checks frozen
+  070bc3d ken-code: task 1: Create farewell function in src/farewell.ts and add unit test in src/farewell.test.ts
+FROZEN-LOCK 01-ts-farewell c636df3 features/job-0406e58a-7b5e-40e2-b3a1-cd7f51c706c8.feature (frozen, status A)
+FROZEN-LOCK 01-ts-farewell c636df3 features/steps/farewell.steps.ts (frozen, status A)
+TEST-ADD 01-ts-farewell 070bc3d src/farewell.test.ts (protected-test, status A)
+commit count: 2
+OK no frozen/protected change 01-ts-farewell
+INSTALL 01-ts-farewell exit 0: bun install --frozen-lockfile
+    | bun install v1.4.0 (1381054db)
+    | 
+    | + @biomejs/biome@2.5.15
+    | + @cucumber/cucumber@13.3.0
+    | + @types/bun@1.4.2
+    | + typescript@5.9.3
+    | 
+    | 91 packages installed [90.00ms]
+CHECK 01-ts-farewell final_unit exit 0: bun test
+    | bun test v1.4.0 (1381054db)
+    | 
+    |  3 pass
+    |  0 fail
+    |  3 expect() calls
+    | Ran 3 tests across 2 files. [26.00ms]
+CHECK 01-ts-farewell final_scenarios exit 0: bun run scenarios
+    | $ bun --bun cucumber-js
+    | .........
+    | 
+    | 3 scenarios (3 passed)
+    | 9 steps (9 passed)
+    | 0m 0.009s (0m 0.001s executing your code)
+
+ready_for_sign_off jobs: 1; final checks re-run in scratch clones
+
+== project working tree status AFTER ==
+-- m51-ts
+(end m51-ts; HEAD 41adcdb2bfee2ea7bd9b85947fed4c5d619c601e; branch main)
+PROJECT TREES IDENTICAL before and after

@@ -1,0 +1,51 @@
+VERIFIER REPORT: M51zze-T1 (try 1 of 3)
+Verified at: 2026-10-21 (session clock; UTC timestamps below are from the evidence files)
+HEAD: 93a91d0b4407fa0513078de9d456d9c3c85232c1
+Task packet: .harness/tasks/M51zze-T1.md
+
+Command:
+bash -c 'cd /Users/ryankenny/Projects/CodingHarnessv2/.harness/evidence/M51zze/try1 && test "$(cat readiness.exit)" = 0 && ! grep -q "^FAIL" readiness.log && kill -0 "$(cat driver.pid)" && grep "asked for" live-run.log && test -s restart.log'
+
+Exit Status: 0
+
+Output:
+2026-10-21T09:47:57.971Z 01-ts-farewell: job 0406e58a-7b5e-40e2-b3a1-cd7f51c706c8 asked for
+
+Pre-check (jobs-before.json, recounted by verifier):
+  ready_for_sign_off: 19, stuck: 58, thrown_away: 4 (total 81); no job in any other state.
+Jobs now (GET /v1/jobs, verifier): 82 jobs. New id: 0406e58a-7b5e-40e2-b3a1-cd7f51c706c8 (clarifying, project m51-ts). Missing pre-existing ids: 0. State changes among pre-existing jobs: 0.
+
+Restart:
+  restart.log: "kickstart at 2026-10-21T09:47:40Z; /v1/state http 200 at 2026-10-21T09:47:42Z"; old pid 11977, new pid 91101.
+  launchctl print now: state = running, pid = 91101, runs = 13 (old.txt recorded runs = 12 before the kickstart).
+
+Readiness (readiness.log, readiness.exit = 0): "failures: 0"; OK lines for launchd running pid 91101, process-start after HEAD commit time, server GET /v1/state 200, job model qwen3-coder-next:latest num_ctx=32768, ollama 0.32.14, qwen3-coder-next installed, review_model qwen3.8:27b (FR82), ollama has qwen3.8:27b. No FAIL line.
+
+Launch: launch-time.txt 2026-10-21T09:47:57Z; driver pid 91187 (kill -0 passes); launch.log: "job 0406e58a-7b5e-40e2-b3a1-cd7f51c706c8 launched 2026-10-21T09:47:57Z driver pid 91187".
+  Observed later (launch.log, 09:49:25Z): state clarifying, waiting_for None, 5 events, last scenario_review 2026-10-21T09:49:19.773Z.
+  watch.log (09:49:47Z): proposal_rejected attempt 1 (new-step text contains "/"); scenario_review review 1 failed.
+
+Validation Artifact: .harness/evidence/M51zze-T1-verifier.log
+
+Files Changed (git status --porcelain -uall, git diff --stat HEAD, git diff --name-only 93a91d0):
+- .harness/evidence/M51zze/try1/* (allowed; 13 files: .watch-seen, driver.pid, jobs-before.json, launch-time.txt, launch.log, live-run.log, old.txt, pre-restart.log, readiness.exit, readiness.log, restart.log, watch.log, records/ (empty dir))
+- .harness/tasks/M51zze-T2.md (orchestrator's, ignored per instruction)
+- .harness/tasks/M51zze-T1.md (task packet, untracked)
+- No tracked file modified. .harness/evidence/M51zze/watch.py is tracked and unmodified (orchestrator's, ignored per instruction).
+- No file outside .harness/ changed.
+
+Tests Weakened: NO (no test or source file in the diff)
+
+Criteria Exercised:
+- M51zze-AC1 (readiness half): readiness.log + readiness.exit 0 + no FAIL line (verified by the Tests command); pid/start-after-HEAD, model/num_ctx, Ollama version and review model lines all OK.
+- M51zze-AC2 (launch half): live-run.log "01-ts-farewell: job 0406e58a-... asked for"; driver pid 91187 alive per kill -0; launch.log records job id and launch time.
+- AC68 / AC63 / FR81 / FR82: not separately evidenced beyond the readiness and launch lines above (FR82 checked via review_model OK line).
+
+Result: PASS (for the packet's Tests command and the AC1/AC2 evidence as stated)
+
+Discrepancies With The Worker's Claim:
+- Pre-check counts (58/19/4), one kickstart (pid 11977 -> 91101), readiness exit 0 and launch id all match what I observed.
+- Worker did not list watch.log, .watch-seen or records/ in its return; all three are inside the allowed evidence dir.
+- Worker mentioned a launchd log / restart.log check; no separate launchd log was read by the verifier. Single-restart evidence is restart.log (one kickstart line) plus launchctl runs 12 -> 13.
+- Worker's "hook forbids sleep/while" deviation was not checked (not observable from the logs).
+- Observation only: the driver answered 2 clarifying questions at 09:48:16Z (live-run.log), and the job has since been rejected and sent back once (watch.log). Verifier did not answer or touch the job.
