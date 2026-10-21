@@ -32217,10 +32217,10 @@
         "FR67"
       ],
       "traces": "FR67, AC67",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "8372388 on m51zzd-unpassable-step-params",
       "as_built": null,
       "criteria": [
         {

@@ -23,6 +23,7 @@ import { collectImportedFiles, readPreJobStepFiles } from "./stepReview";
 import { tidyAndCheckStepFiles } from "./stepFileChecks";
 import { isLibraryStepRequest, validateLibraryStepRequest, type LibraryStepRequestInput } from "./libraryStepReplacement";
 import { checkFiles, formatFailures, frozenStepFileChanges, hashChecks, readStepLibraryDefinitions, readStepLibraryFiles, removeStepFilesExcept, snapshotStepFiles, stepDefinitionsRequest, stepFilesOnDisk, unmatchedNewSteps, validateStepFiles, type StepFile } from "./stepDefinitions";
+import { readFeatureTexts, stepParameterProblems, stepParameterReason } from "./stepParameters";
 import { runFailFirst } from "./taskFailFirst";
 import { commitPaths, restoreAfterRejection, runGuard, sha256Of, violationText } from "./taskGuards";
 import { CHECK_TIMEOUT_MS, runFinalChecks, runTaskChecks, type CheckName } from "./taskChecks";
@@ -1348,6 +1349,11 @@ export class JobService {
             } else {
             // M51za: every new feature step must be matched by a written definition before the review and the red gate; feedback only.
             const match = unmatchedNewSteps(job, language, worktree, preJob, written.map((p) => readFileSync(join(worktree, p), "utf8")));
+            // M51zzd: a TypeScript step function with more parameters than its expression supplies can never pass; feedback only.
+            const paramProblems =
+              match.unmatched.length > 0
+                ? []
+                : stepParameterProblems(written.map((p) => readFileSync(join(worktree, p), "utf8")), language, readFeatureTexts(join(worktree, "features")));
             if (match.unmatched.length > 0) {
               previous =
                 "Your step definitions were not run: these new feature steps are matched by none of the step definitions you wrote. " +
@@ -1358,6 +1364,11 @@ export class JobService {
               lastFailure = { failing_check: "red_gate", name: "step matching check" };
               stepsTried.push(`attempt ${attempt}: step matching check failed - no definition matches ${match.unmatched[0]}`);
               job.events.push({ at, kind: "step_match_check", detail: `attempt ${attempt}: failed\n${previous}` });
+            } else if (paramProblems.length > 0) {
+              previous = stepParameterReason(paramProblems);
+              lastFailure = { failing_check: "red_gate", name: "step parameter check" };
+              stepsTried.push(`attempt ${attempt}: step parameter check failed - ${paramProblems[0].keyword}("${paramProblems[0].pattern}") declares ${paramProblems[0].declared} parameter(s), its expression supplies ${paramProblems[0].supplied}`);
+              job.events.push({ at, kind: "step_parameter_check", detail: `attempt ${attempt}: failed\n${previous}` });
             } else {
             let reviewFailure: string | null = null;
             if (this.models.stepDefinitionReview !== false) {

@@ -1660,7 +1660,7 @@ C4, C5, C7, C9, C11, C16
 
 ## M51zzd — A TypeScript step definition that takes more inputs than its step supplies is sent back before the red gate, naming the step
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1683,6 +1683,8 @@ C16 (jobs and projects, D-M36-1)
 - [ ] **M51zzd-AC5**: End of batch (owner instruction 2026-10-18): the full server `bun test` runs once, in foreground groups each under the 10-minute shell limit (never backgrounded), with every test passing, and the full mobile test suite passes; the group commands, counts and exit statuses are saved under `.harness/evidence/M51zzd/`.
 
 ### Baseline
+
+8372388 on m51zzd-unpassable-step-params
 
 ### Evidence
 
