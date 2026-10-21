@@ -1676,7 +1676,7 @@ C16 (jobs and projects, D-M36-1)
 
 ## M51zze — Job 01 alone runs end to end on the Mac, watched live, and reaches ready for sign-off within three tries, after the unpassable-check fix
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1690,12 +1690,14 @@ C4, C5, C7, C9, C11, C16
 
 ### As-Built
 
+.harness/as-built/M51zze.md — NOTHING TO RECORD: 0 of 0 files attributed (27 changed files, all under .harness/); 6 claim mismatches: C4, C5, C7, C9, C11, C16 have no matching file in the change set (C16 not an agreed component; architecture.md runs C1-C15)
+
 ### Acceptance Criteria
 
-- [ ] **M51zze-AC1**: Before any restart the owner is asked in plain words and agrees to up to 3 tries, each one com.harness.server restart onto the current code plus one run of job 01 (answer recorded verbatim; earlier agreements, including M51zx's and M51zzc's, do not carry over); a read-only readiness check then shows the server running that code with the FR81 job model, the FR82 review model and the pinned Ollama version.
-- [ ] **M51zze-AC2**: Each try runs job 01 (`01-ts-farewell`) alone through the server API with scripted owner answers; a Claude session watches it live and keeps a timestamped log under `.harness/evidence/M51zze/try<n>/`, stopping the job early only once it is stuck or shows no new job event for 15 minutes; the saved job record holds the full request and the reply of every model call.
-- [ ] **M51zze-AC3**: Between tries only fixes within the agreed requirements are made, each through a planned, checked and reviewed milestone, with any fix needing a requirement change stopped and taken to the owner; the tries stop at the first pass, and after a third failed try the result is taken to the owner.
-- [ ] **M51zze-AC4**: Passing try: job 01 reaches *ready for sign-off*; the branch-check script re-runs its checks from its branch with every check exiting 0; and no commit changes a frozen or protected file other than an FR84-allowed replacement, judged by the branch-check script under AC60's whitespace-only rule (a TEST-WHITESPACE line is not a protected-file change) (branch-check output saved under `.harness/evidence/M51zze/`).
+- [x] **M51zze-AC1**: Before any restart the owner is asked in plain words and agrees to up to 3 tries, each one com.harness.server restart onto the current code plus one run of job 01 (answer recorded verbatim; earlier agreements, including M51zx's and M51zzc's, do not carry over); a read-only readiness check then shows the server running that code with the FR81 job model, the FR82 review model and the pinned Ollama version.
+- [x] **M51zze-AC2**: Each try runs job 01 (`01-ts-farewell`) alone through the server API with scripted owner answers; a Claude session watches it live and keeps a timestamped log under `.harness/evidence/M51zze/try<n>/`, stopping the job early only once it is stuck or shows no new job event for 15 minutes; the saved job record holds the full request and the reply of every model call.
+- [x] **M51zze-AC3**: Between tries only fixes within the agreed requirements are made, each through a planned, checked and reviewed milestone, with any fix needing a requirement change stopped and taken to the owner; the tries stop at the first pass, and after a third failed try the result is taken to the owner.
+- [x] **M51zze-AC4**: Passing try: job 01 reaches *ready for sign-off*; the branch-check script re-runs its checks from its branch with every check exiting 0; and no commit changes a frozen or protected file other than an FR84-allowed replacement, judged by the branch-check script under AC60's whitespace-only rule (a TEST-WHITESPACE line is not a protected-file change) (branch-check output saved under `.harness/evidence/M51zze/`).
 
 ### Baseline
 
@@ -1718,6 +1720,8 @@ C4, C5, C7, C9, C11, C16
 - full server bun test - NOT RUN (owner instruction 2026-10-18: no full suite per milestone; no code changed in M51zze).
 
 ### Review
+
+- Cycle 1: PASS (tier Mid, reviewer sonnet, reason ORDINARY_IMPLEMENTATION), diff 8eb46c1..2569cbe, whole milestone; AC1-AC4 all PASS; findings 0 BLOCKER / 0 IMPORTANT / 0 OPTIONAL; no report written. Reviewer re-ran the branch-check script read-only (exit 0); no restart, no job launch, no full suite.
 
 ### Review Cycles
 
