@@ -1680,7 +1680,7 @@ C4, C5, C7, C9, C11, C16
 
 ## M51zzf — The six prepared jobs run once more on the Mac and meet run 9's bar, after the unpassable-check fix
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1694,12 +1694,14 @@ C4, C5, C7, C9, C11, C16
 
 ### As-Built
 
+.harness/as-built/M51zzf.md — NOTHING TO RECORD: 0 of 0 files attributed (31 changed files, all under .harness/); 6 claim mismatches: C4, C5, C7, C9, C11, C16 have no matching file in the change set (C16 not an agreed component; architecture.md runs C1-C15)
+
 ### Acceptance Criteria
 
-- [ ] **M51zzf-AC1**: Before any restart the owner is asked in plain words and agrees to one com.harness.server restart onto the current code plus one run of the six prepared jobs (answer recorded verbatim; earlier agreements, including M51zzc's and M51zze's, do not carry over); a read-only readiness check then shows the server running that code with the FR81 job model, the FR82 review model and the pinned Ollama version.
-- [ ] **M51zzf-AC2**: The six prepared jobs run once through the server API on the live Mac exactly as AC66's run (M51zzc) did, with scripted owner answers that also approve any sent-back proposal; pass rate, wall time per job, model calls per job, and send-backs and plan attempts per job are recorded and the job records saved under `.harness/evidence/M51zzf/`; there is no retry, and a failure is taken to the owner.
-- [ ] **M51zzf-AC3**: At least 3 of the 5 possible jobs reach *ready for sign-off* with the branch-check script re-running their checks from their branches with every check exiting 0, the impossible job ends *stuck*, and whether job 01 reached *ready for sign-off* is recorded (not required).
-- [ ] **M51zzf-AC4**: The branch-check script over every job branch shows no commit changed a frozen `.feature` or step-definition file or a protected unit test other than an FR84-allowed replacement (output saved under `.harness/evidence/M51zzf/`), judged under AC60's whitespace-only rule (a TEST-WHITESPACE line is not a protected-file change).
+- [x] **M51zzf-AC1**: Before any restart the owner is asked in plain words and agrees to one com.harness.server restart onto the current code plus one run of the six prepared jobs (answer recorded verbatim; earlier agreements, including M51zzc's and M51zze's, do not carry over); a read-only readiness check then shows the server running that code with the FR81 job model, the FR82 review model and the pinned Ollama version.
+- [x] **M51zzf-AC2**: The six prepared jobs run once through the server API on the live Mac exactly as AC66's run (M51zzc) did, with scripted owner answers that also approve any sent-back proposal; pass rate, wall time per job, model calls per job, and send-backs and plan attempts per job are recorded and the job records saved under `.harness/evidence/M51zzf/`; there is no retry, and a failure is taken to the owner.
+- [x] **M51zzf-AC3**: At least 3 of the 5 possible jobs reach *ready for sign-off* with the branch-check script re-running their checks from their branches with every check exiting 0, the impossible job ends *stuck*, and whether job 01 reached *ready for sign-off* is recorded (not required).
+- [x] **M51zzf-AC4**: The branch-check script over every job branch shows no commit changed a frozen `.feature` or step-definition file or a protected unit test other than an FR84-allowed replacement (output saved under `.harness/evidence/M51zzf/`), judged under AC60's whitespace-only rule (a TEST-WHITESPACE line is not a protected-file change).
 
 ### Baseline
 
@@ -1724,6 +1726,8 @@ a43fa72da5bc5c4d11c714538e14f5c5d72259ab on m51zzf-six-job-rerun
 - full server bun test - NOT RUN (owner instruction 2026-10-18; proof-only milestone, no code changed)
 
 ### Review
+
+- Cycle 1: PASS (tier Mid, reviewer sonnet, reason ORDINARY_IMPLEMENTATION), diff a43fa72..95d99c4, whole milestone; AC1-AC4 all PASS; findings 0 BLOCKER / 0 IMPORTANT / 0 OPTIONAL; no report written. Reviewer re-ran the branch-check script read-only (exit 0); no restart, no job launch, no full suite.
 
 ### Review Cycles
 
