@@ -1,0 +1,3 @@
+$ cd mobile && bun run typecheck; echo EXIT=$?
+$ tsc --noEmit
+EXIT=0

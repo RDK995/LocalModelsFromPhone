@@ -1,0 +1,8 @@
+$ cd server && perl -e 'alarm shift; exec @ARGV' 570 bun test $(sed -n '113,120p' .harness/evidence/M51zzd/server-suite-files.txt)
+bun test v1.4.0 (1381054db)
+
+ 146 pass
+ 0 fail
+ 431 expect() calls
+Ran 146 tests across 8 files. [12.86s]
+EXIT=0
