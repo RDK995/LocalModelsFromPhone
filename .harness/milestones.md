@@ -1694,7 +1694,7 @@ a43fa72da5bc5c4d11c714538e14f5c5d72259ab on m51zzf-six-job-rerun
 
 ## M51zzg — Job 04 alone runs end to end on the Mac, watched live by Opus, and reaches ready for sign-off, with no cap on tries
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1717,7 +1717,11 @@ C4, C5, C7, C9, C11, C16
 
 ### Baseline
 
+fc44577f024cd9088fddd59b94eec33b7d891758 on m51zzg-job04-alone
+
 ### Evidence
+
+- M51zzg-AC1 owner agreement 2026-10-21 (fresh, asked in plain words by the implement session before any restart of this stage; earlier agreements, including M51zze's and M51zzf's, not relied on). Question asked (verbatim): "First of the three stages: job 04 (the Python 'farewell' job) runs on its own until it gets to 'ready for sign-off'. Each try restarts the server on your Mac (a few seconds offline, phone app reconnects) and then runs the job once. That's about 15–40 minutes and a few dozen local AI calls per try. Opus watches each try. If a try fails, you get a short note and it carries on: either a fix inside what we already agreed, or the same job run again. There's no limit on tries. If a fix would mean changing a rule, it stops and asks you. Can it go ahead with this stage?" Owner's answer (verbatim): "Yes, go ahead". Covers every try of M51zzg only (no cap on tries), each one com.harness.server restart onto the current code plus one run of job 04 (04-py-farewell); does not carry over to M51zzh or M51zzi. Tries used so far: 0.
 
 ### Validation
 
