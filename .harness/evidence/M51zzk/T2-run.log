@@ -1,0 +1,23 @@
+bun test v1.4.0 (1381054db)
+
+src/http/jobsSetupLimit.test.ts:
+319 |     const branch = `ken-code/${id}`;
+320 |     expect(gitOk("rev-parse", "--verify", branch)).toBe(false);
+321 | 
+322 |     for (const body of [undefined, {}, { confirm: false }]) {
+323 |       const res = await defaultApi.post(`/v1/jobs/${id}/throw-away`, body);
+324 |       expect(res.status).toBe(400);
+                               ^
+error: expect(received).toBe(expected)
+
+Expected: 400
+Received: 409
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsSetupLimit.test.ts:324:26)
+(fail) a time limit on setup (M51zzk, FR87) > M51zzk-AC2: a job stuck on the setup limit before approval has no worktree yet and can be thrown away; no model call follows [580.32ms]
+
+ 20 pass
+ 1 fail
+ 241 expect() calls
+Ran 21 tests across 3 files. [68.91s]
+$ tsc --noEmit

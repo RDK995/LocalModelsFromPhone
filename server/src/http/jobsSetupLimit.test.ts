@@ -298,4 +298,140 @@ describe("a time limit on setup (M51zzk, FR87)", () => {
     // The job model is loaded back after the swap.
     expect(((await client.ps()).models ?? []).map((m) => m.name)).toEqual([JOB]);
   }, 120000);
+
+  // ---- M51zzk-AC2: a setup-limit stuck job can be thrown away, with and without a worktree ----
+
+  const repo = () => join(base, "root", "demo");
+  const gitOk = (...args: string[]) => Bun.spawnSync(["git", ...args], { cwd: repo() }).exitCode === 0;
+
+  it("M51zzk-AC2: a job stuck on the setup limit before approval has no worktree yet and can be thrown away; no model call follows", async () => {
+    reset();
+    advance = { scenario_review: 16 * MIN };
+    queues.scenario_review = ["not a verdict", "not a verdict", "not a verdict"];
+    const mark = fake.requests.length;
+    const id = await newJob(defaultApi);
+    const job = await settled(defaultApi, id, "stuck");
+    expect(job.state).toBe("stuck");
+    expect(job.stuck.reason).toBe("Setup took longer than 30 minutes");
+    expect(job.worktree ?? null).toBeNull();
+    const calls = chatsSince(mark);
+    await noFurtherCalls(mark, calls.length);
+    const branch = `ken-code/${id}`;
+    expect(gitOk("rev-parse", "--verify", branch)).toBe(false);
+
+    for (const body of [undefined, {}, { confirm: false }]) {
+      const res = await defaultApi.post(`/v1/jobs/${id}/throw-away`, body);
+      expect(res.status).toBe(400);
+      expect(((await res.json()) as any).error).toBe("confirmation_required");
+    }
+    expect(((await (await defaultApi.get(`/v1/jobs/${id}`)).json()) as any).state).toBe("stuck");
+
+    const res = await defaultApi.post(`/v1/jobs/${id}/throw-away`, { confirm: true });
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as any;
+    expect(body.state).toBe("thrown_away");
+    expect(body.decisions[0].kind).toBe("throw_away");
+    expect(body.events.map((e: any) => e.kind)).toContain("thrown_away");
+    expect(((await (await defaultApi.get(`/v1/jobs/${id}`)).json()) as any).state).toBe("thrown_away");
+    expect(gitOk("rev-parse", "--verify", branch)).toBe(false);
+    await noFurtherCalls(mark, calls.length);
+    const again = await defaultApi.post(`/v1/jobs/${id}/throw-away`, { confirm: true });
+    expect(again.status).toBe(409);
+  }, 120000);
+
+  it("M51zzk-AC2: a job stuck on the setup limit after approval keeps its worktree and branch until thrown away, then both are removed", async () => {
+    reset();
+    const id = await newJob(defaultApi);
+    await awaitingApproval(defaultApi, id);
+    advance = { step_definitions: 11 * MIN };
+    queues.step_definitions = ["{}", "{}", "{}", "{}"];
+    const mark = fake.requests.length;
+    expect((await defaultApi.post(`/v1/jobs/${id}/approve`, {})).status).toBe(200);
+    const job = await settled(defaultApi, id, "stuck");
+    expect(job.state).toBe("stuck");
+    expect(job.stuck.reason).toBe("Setup took longer than 30 minutes");
+    const calls = chatsSince(mark);
+    await noFurtherCalls(mark, calls.length);
+    const branch = `ken-code/${id}`;
+    const path = job.worktree.path;
+    expect(job.worktree.branch).toBe(branch);
+    expect(existsSync(path)).toBe(true);
+    expect(gitOk("rev-parse", "--verify", branch)).toBe(true);
+
+    const refused = await defaultApi.post(`/v1/jobs/${id}/throw-away`, { confirm: false });
+    expect(refused.status).toBe(400);
+    expect(existsSync(path)).toBe(true);
+    expect(gitOk("rev-parse", "--verify", branch)).toBe(true);
+
+    const res = await defaultApi.post(`/v1/jobs/${id}/throw-away`, { confirm: true });
+    expect(res.status).toBe(200);
+    expect(((await res.json()) as any).state).toBe("thrown_away");
+    expect(existsSync(path)).toBe(false);
+    expect(Bun.spawnSync(["git", "worktree", "list"], { cwd: repo() }).stdout.toString()).not.toContain(path);
+    expect(gitOk("rev-parse", "--verify", branch)).toBe(false);
+    expect(((await (await defaultApi.get(`/v1/jobs/${id}`)).json()) as any).state).toBe("thrown_away");
+    await noFurtherCalls(mark, calls.length);
+  }, 120000);
+
+  // ---- M51zzk-AC4: a job finishing setup in time is unaffected; FR71's budget still starts at planning ----
+
+  const GREET_LOUD =
+    "export function greet(name: string, loud = false): string {\n  return loud ? `HELLO, ${name.toUpperCase()}!` : `Hello, ${name}!`;\n}\n";
+  const fix = JSON.stringify({ action: "edit", path: "src/greet.ts", content: GREET_LOUD });
+  /** Five setup stages of 5 fake minutes each: 25 minutes of setup work, under the 30-minute limit. */
+  const setup25 = { questions: 5 * MIN, proposal: 5 * MIN, scenario_review: 5 * MIN, step_definitions: 5 * MIN, step_definition_review: 5 * MIN };
+
+  async function runOk(api: Api): Promise<any> {
+    reset();
+    advance = { ...setup25 };
+    queues.worker = [fix, finish];
+    const id = await newJob(api);
+    await awaitingApproval(api, id);
+    expect((await api.post(`/v1/jobs/${id}/approve`, {})).status).toBe(200);
+    return settled(api, id, "ready or stuck");
+  }
+
+  it("M51zzk-AC4: 25 minutes of setup work reaches planning and the work, with the same outcome as with a huge setup limit", async () => {
+    const limited = await runOk(defaultApi);
+    const outcomeLimited = { state: limited.state, calls: limited.model_calls.map((c: any) => c.step) };
+    const control = await runOk(serverWith("huge", { setupLimitMs: 1000 * 60 * MIN }));
+    const outcomeControl = { state: control.state, calls: control.model_calls.map((c: any) => c.step) };
+    expect(limited.state).toBe("ready_for_sign_off");
+    expect(limited.model_calls.some((c: any) => c.step === "plan")).toBe(true);
+    expect(limited.events.some((e: any) => String(e.detail ?? "").startsWith("Setup took longer"))).toBe(false);
+    expect(limited.stuck ?? null).toBeNull();
+    expect(outcomeLimited).toEqual(outcomeControl);
+  }, 240000);
+
+  it("M51zzk-AC4: FR71's job time budget starts at planning, not at creation: 25 minutes of setup then 15 minutes of work is within a 20-minute budget", async () => {
+    const api = serverWith("budget-in", { setupLimitMs: 30 * MIN, jobBudgetMs: 20 * MIN, taskWallMs: 60 * MIN });
+    reset();
+    advance = { ...setup25 };
+    const id = await newJob(api);
+    await awaitingApproval(api, id);
+    // After planning: each worker reply takes 15 minutes. The second turn starts at 15 < 20 minutes of budget used.
+    // Were the budget counted from creation, the first turn would start at 25 >= 20 and stop the job.
+    advance = { worker: 15 * MIN };
+    queues.worker = [fix, finish];
+    expect((await api.post(`/v1/jobs/${id}/approve`, {})).status).toBe(200);
+    const job = await settled(api, id, "ready or stuck");
+    expect(job.state).toBe("ready_for_sign_off");
+    expect(job.stuck ?? null).toBeNull();
+  }, 240000);
+
+  it("M51zzk-AC4: more than 20 minutes after planning does stop the job, with FR71's budget message and not the setup reason", async () => {
+    const api = serverWith("budget-out", { setupLimitMs: 30 * MIN, jobBudgetMs: 20 * MIN, taskWallMs: 60 * MIN });
+    reset();
+    advance = { ...setup25 };
+    const id = await newJob(api);
+    await awaitingApproval(api, id);
+    advance = { worker: 21 * MIN };
+    queues.worker = [fix, finish];
+    expect((await api.post(`/v1/jobs/${id}/approve`, {})).status).toBe(200);
+    const job = await settled(api, id, "stuck");
+    expect(job.state).toBe("stuck");
+    expect(job.stuck.reason).toContain("The job reached its 20 minute time budget during");
+    expect(job.stuck.reason).not.toContain("Setup took longer");
+    expect(job.events.some((e: any) => String(e.detail ?? "").startsWith("Setup took longer"))).toBe(false);
+  }, 240000);
 });
