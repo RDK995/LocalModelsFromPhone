@@ -90,12 +90,15 @@ let clockMs = 0;
 let advance: Partial<Record<Kind, number>> = {};
 /** How far a load of the review model moves the fake clock (FR82 swap time). */
 let reviewLoadAdvanceMs = 0;
+/** Called as each scripted reply is made (a test hook; null when unused). */
+let onReply: ((kind: Kind) => void) | null = null;
 
 const fake = startFakeOllama({
   installed: [JOB],
   chatReply: (req) => {
     const kind = kindOf(req);
     clockMs += advance[kind] ?? 0;
+    onReply?.(kind);
     const content = queues[kind]?.shift() ?? defaults[kind];
     return { message: { role: "assistant", content } };
   },
@@ -182,6 +185,7 @@ function reset(): void {
   for (const k of Object.keys(queues)) delete queues[k as Kind];
   advance = {};
   reviewLoadAdvanceMs = 0;
+  onReply = null;
 }
 
 async function newJob(api: Api): Promise<string> {
@@ -297,6 +301,35 @@ describe("a time limit on setup (M51zzk, FR87)", () => {
     await noFurtherCalls(mark, calls.length);
     // The job model is loaded back after the swap.
     expect(((await client.ps()).models ?? []).map((m) => m.name)).toEqual([JOB]);
+  }, 120000);
+
+  it("M51zzk-AC1: the limit passed during the red gate (no model call in flight) -> stuck during the red gate, no plan call", async () => {
+    reset();
+    // The limit is passed by non-model work (the red gate runs the checks for real), so no scripted reply can move the clock.
+    // Once the step-definition review reply is made the clock starts to creep with real time: it reads "under the limit" for
+    // the first RED_GATE_GRACE_MS (the check right after the review) and 31 minutes later after that. The red gate itself
+    // (a real run of the checks in the worktree) takes well over that, so its result is acted on past the limit.
+    const RED_GATE_GRACE_MS = 600;
+    let armedAt: number | null = null;
+    const api = serverWith("red-gate-clock", {
+      clock: () => clockMs + (armedAt !== null && Date.now() - armedAt > RED_GATE_GRACE_MS ? 31 * MIN : 0),
+    });
+    const id = await newJob(api);
+    await awaitingApproval(api, id);
+    onReply = (kind) => {
+      if (kind === "step_definition_review") armedAt = Date.now();
+    };
+    const mark = fake.requests.length;
+    expect((await api.post(`/v1/jobs/${id}/approve`, {})).status).toBe(200);
+    const job = await settled(api, id, "stuck");
+    expect(job.state).toBe("stuck");
+    expect(job.stuck.reason).toBe("Setup took longer than 30 minutes");
+    expect(job.stuck.output).toContain("during the red gate.");
+    const calls = chatsSince(mark);
+    expect(calls).toEqual(["step_definitions", "step_definition_review"]);
+    await noFurtherCalls(mark, calls.length);
+    expect(job.worktree).not.toBeNull();
+    expect(existsSync(job.worktree.path)).toBe(true);
   }, 120000);
 
   // ---- M51zzk-AC2: a setup-limit stuck job can be thrown away, with and without a worktree ----

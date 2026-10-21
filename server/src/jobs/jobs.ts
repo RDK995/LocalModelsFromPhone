@@ -254,6 +254,7 @@ const SETUP_STAGE = {
   scenarioReview: "the scenario review",
   stepDefinitions: "the step definitions",
   stepDefinitionReview: "the step-definition review",
+  redGate: "the red gate",
 } as const;
 
 /** FR87: the start of the stuck reason a setup-limit stop gives ("Setup took longer than N minutes"); shared by the stop and by throw-away's state check. */
@@ -1543,6 +1544,8 @@ export class JobService {
       }
       job.updated_at = at;
       if (passed) {
+        // FR87: the red gate is setup work with no model call in flight; if the limit was passed meanwhile, do not go on to planning.
+        if (this.setupLimitPassed(job, SETUP_STAGE.redGate)) return;
         job.frozen_checks = hashChecks(worktree, language, at);
         try {
           // Commit the frozen checks first so each later task commit holds only that task's work.
