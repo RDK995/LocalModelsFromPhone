@@ -1,0 +1,6 @@
+task: M51zzi-T3 (verifier)
+commit: d72a26f0d80f979bb9403b3f77264d1aaa0a323e
+command: bash -c 'cd /Users/ryankenny/Projects/CodingHarnessv2/.harness/evidence/M51zzi/try1 && test -s branch-checks.exit && test -s branch-checks.log && test "$(grep -c ^BEFORE branch-tip.log)" = "$(grep -c ^AFTER branch-tip.log)" && tail -1 record-calls.log | grep ^TOTAL && cat branch-checks.exit'
+TOTAL 69 calls across 4 records; request+reply complete: 69/69
+0
+exit status: 0
