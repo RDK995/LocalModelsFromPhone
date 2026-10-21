@@ -32982,43 +32982,50 @@
         "FR87"
       ],
       "traces": "FR87, AC74, FR71",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 1,
       "review_override": null,
       "baseline": "902662e on m51zzk-setup-time-limit",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M51zzk.md",
+        "result": "RECORDED: C4, C16 observed, 6 edges, 5/5 files; 1 claim mismatch (C16 defined only in D-M36-1, no ### C16 component entry)"
+      },
       "criteria": [
         {
           "id": "M51zzk-AC1",
           "text": "Through the server API with a fake clock and a scripted fake Ollama, a job whose setup passes 30 minutes (server setting, default 30) becomes *stuck* with the reason \"Setup took longer than 30 minutes\" and the stage it was in, and makes no further model call once the call in flight returns.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/jobsSetupLimit.test.ts AC1(a) pre-approval scenario reviews 16 min each -> stuck, reason exactly 'Setup took longer than 30 minutes', output '... during the scenario review.', calls exactly [questions, proposal, scenario_review, scenario_review], none after; AC1(b) after approval step definitions 11 min each -> stuck 'during the step definitions', stage 'checking', 3 calls then none, worktree and branch on disk; AC1(c) setupLimitMs 10 min -> 'Setup took longer than 10 minutes', MAX_SETUP_MS 30 min, parseSetupMinutes; red 2/5 at 3e92e81 (.harness/evidence/M51zzk/T1-red.log); green 57/0 + typecheck 0 (.harness/evidence/M51zzk-T1-verifier.log); commit 3bdb885",
-            "Cycle-1 F1 correction C1 5915faa: passing red gate past the limit -> stuck 'during the red gate.', no plan call; new jobsSetupLimit.test.ts test red (.harness/evidence/M51zzk/C1-red.log) then green 45/0 + typecheck 0 (.harness/evidence/M51zzk-C1-verifier.log)"
+            "Cycle-1 F1 correction C1 5915faa: passing red gate past the limit -> stuck 'during the red gate.', no plan call; new jobsSetupLimit.test.ts test red (.harness/evidence/M51zzk/C1-red.log) then green 45/0 + typecheck 0 (.harness/evidence/M51zzk-C1-verifier.log)",
+            "Cycle 2 review PASS 2026-10-21 (sonnet): M51zzk-AC1=PASS; reviewer re-ran 7 focused files 66/0 + typecheck 0 (.harness/evidence/M51zzk-review.log)"
           ]
         },
         {
           "id": "M51zzk-AC2",
           "text": "A job stuck on the setup limit keeps its branch and worktree and can be thrown away like any *stuck* job, both when a worktree exists and when it does not yet.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "jobsSetupLimit.test.ts AC2(a) stuck before approval, no worktree, no branch: 400 without confirm, then thrown_away with confirm, no model call after; AC2(b) stuck in step definitions: worktree dir + ken-code/<id> branch exist, removed after confirmed throw-away; AC2(a) red on 3bdb885 (409 wrong_state, .harness/evidence/M51zzk/T3-red.log, .harness/evidence/M51zzk/T2-run.log) fixed in throwAway guard (SETUP_LIMIT_REASON_PREFIX) commit 252fbc9; green 65/0 + typecheck 0 (.harness/evidence/M51zzk-T2T3-verifier.log); tests commit f257d3c"
+            "jobsSetupLimit.test.ts AC2(a) stuck before approval, no worktree, no branch: 400 without confirm, then thrown_away with confirm, no model call after; AC2(b) stuck in step definitions: worktree dir + ken-code/<id> branch exist, removed after confirmed throw-away; AC2(a) red on 3bdb885 (409 wrong_state, .harness/evidence/M51zzk/T3-red.log, .harness/evidence/M51zzk/T2-run.log) fixed in throwAway guard (SETUP_LIMIT_REASON_PREFIX) commit 252fbc9; green 65/0 + typecheck 0 (.harness/evidence/M51zzk-T2T3-verifier.log); tests commit f257d3c",
+            "Cycle 2 review PASS 2026-10-21 (sonnet): M51zzk-AC2=PASS; reviewer re-ran 7 focused files 66/0 + typecheck 0 (.harness/evidence/M51zzk-review.log)"
           ]
         },
         {
           "id": "M51zzk-AC3",
           "text": "Time *waiting for you* is not counted (a job that waits 2 hours for an answer and has 10 minutes of setup work is not stopped), and FR82 model-swap time is counted.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "jobsSetupLimit.test.ts AC3(a) 2 h waiting for answers + 2 h waiting for approval, 10 min setup work -> reaches planning (plan call), never the setup reason; AC3(b) review-model load (FR82 swap) advances clock 31 min -> stuck 'during the step-definition review', no review call, job model restored; green 57/0 (.harness/evidence/M51zzk-T1-verifier.log); commit 3bdb885"
+            "jobsSetupLimit.test.ts AC3(a) 2 h waiting for answers + 2 h waiting for approval, 10 min setup work -> reaches planning (plan call), never the setup reason; AC3(b) review-model load (FR82 swap) advances clock 31 min -> stuck 'during the step-definition review', no review call, job model restored; green 57/0 (.harness/evidence/M51zzk-T1-verifier.log); commit 3bdb885",
+            "Cycle 2 review PASS 2026-10-21 (sonnet): M51zzk-AC3=PASS; reviewer re-ran 7 focused files 66/0 + typecheck 0 (.harness/evidence/M51zzk-review.log)"
           ]
         },
         {
           "id": "M51zzk-AC4",
           "text": "A job finishing setup in under 30 minutes is unaffected, and FR71's job time budget still starts at planning.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "jobsSetupLimit.test.ts AC4(a) 25 min setup -> ready_for_sign_off, no setup stuck, same steps/state as control with 1000-min limit; AC4(b) 25 min setup + jobBudgetMs 20 min + 15 min/turn -> not stopped (would trip at 25>=20 if counted from creation, jobs.ts budget check), 21 min/turn -> FR71 'The job reached its 20 minute time budget during', no setup reason; runJob budget code unchanged (verifier); green 65/0 (.harness/evidence/M51zzk-T2T3-verifier.log); commit f257d3c"
+            "jobsSetupLimit.test.ts AC4(a) 25 min setup -> ready_for_sign_off, no setup stuck, same steps/state as control with 1000-min limit; AC4(b) 25 min setup + jobBudgetMs 20 min + 15 min/turn -> not stopped (would trip at 25>=20 if counted from creation, jobs.ts budget check), 21 min/turn -> FR71 'The job reached its 20 minute time budget during', no setup reason; runJob budget code unchanged (verifier); green 65/0 (.harness/evidence/M51zzk-T2T3-verifier.log); commit f257d3c",
+            "Cycle 2 review PASS 2026-10-21 (sonnet): M51zzk-AC4=PASS; reviewer re-ran 7 focused files 66/0 + typecheck 0 (.harness/evidence/M51zzk-review.log)"
           ]
         }
       ],
@@ -33071,6 +33078,29 @@
           ],
           "correction_range": "0e423fe367795b86915afb03c4c89ab7e11349bd..HEAD",
           "correction_note": "git diff --name-only 0e423fe 7abb257 outside .harness/: the two files above, both named by the findings. C1 (F1) Mid/sonnet attempt 3 PASS 5915faa; C2 (F2,F3) Cheap/haiku attempt 1 PASS 7abb257."
+        },
+        {
+          "cycle": 2,
+          "verdict": "PASS",
+          "scope": "SUBSTANTIVE; correction diff 0e423fe..316ffa1, every criterion graded",
+          "diff_range": "0e423fe..316ffa1",
+          "artifact": null,
+          "review_log": ".harness/evidence/M51zzk-review.log",
+          "per_criterion": {
+            "M51zzk-AC1": "PASS",
+            "M51zzk-AC2": "PASS",
+            "M51zzk-AC3": "PASS",
+            "M51zzk-AC4": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 0
+          },
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "ORDINARY_IMPLEMENTATION",
+          "note": "correction tasks C1 sonnet, C2 haiku; cycle-1 F1/F2/F3 confirmed fixed"
         }
       ],
       "tasks": [

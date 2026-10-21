@@ -1729,7 +1729,7 @@ C16 (jobs and projects, D-M36-1), C4
 
 ## M51zzk — A job whose setup runs past 30 minutes, not counting time waiting for the owner, becomes stuck with the setup reason and can be thrown away
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1743,12 +1743,14 @@ C16 (jobs and projects, D-M36-1), C4
 
 ### As-Built
 
+.harness/as-built/M51zzk.md — RECORDED: C4, C16 observed, 6 edges, 5/5 files attributed; 1 claim mismatch (C16 defined only in D-M36-1, no ### C16 component entry).
+
 ### Acceptance Criteria
 
-- [ ] **M51zzk-AC1**: Through the server API with a fake clock and a scripted fake Ollama, a job whose setup passes 30 minutes (server setting, default 30) becomes *stuck* with the reason "Setup took longer than 30 minutes" and the stage it was in, and makes no further model call once the call in flight returns.
-- [ ] **M51zzk-AC2**: A job stuck on the setup limit keeps its branch and worktree and can be thrown away like any *stuck* job, both when a worktree exists and when it does not yet.
-- [ ] **M51zzk-AC3**: Time *waiting for you* is not counted (a job that waits 2 hours for an answer and has 10 minutes of setup work is not stopped), and FR82 model-swap time is counted.
-- [ ] **M51zzk-AC4**: A job finishing setup in under 30 minutes is unaffected, and FR71's job time budget still starts at planning.
+- [x] **M51zzk-AC1**: Through the server API with a fake clock and a scripted fake Ollama, a job whose setup passes 30 minutes (server setting, default 30) becomes *stuck* with the reason "Setup took longer than 30 minutes" and the stage it was in, and makes no further model call once the call in flight returns.
+- [x] **M51zzk-AC2**: A job stuck on the setup limit keeps its branch and worktree and can be thrown away like any *stuck* job, both when a worktree exists and when it does not yet.
+- [x] **M51zzk-AC3**: Time *waiting for you* is not counted (a job that waits 2 hours for an answer and has 10 minutes of setup work is not stopped), and FR82 model-swap time is counted.
+- [x] **M51zzk-AC4**: A job finishing setup in under 30 minutes is unaffected, and FR71's job time budget still starts at planning.
 
 ### Baseline
 
@@ -1775,6 +1777,7 @@ C16 (jobs and projects, D-M36-1), C4
   Pre-correction: 0e423fe367795b86915afb03c4c89ab7e11349bd
   Corrections: C1 (F1) 5915faa, C2 (F2, F3) 7abb257. Files changed (git diff --name-only 0e423fe 7abb257, outside .harness/): server/src/jobs/jobs.ts, server/src/http/jobsSetupLimit.test.ts. Both are named by the cycle-1 findings; no file outside the findings was changed.
   Notes for the re-review: C1's new test adds a test-file-only `onReply` hook (reset in reset()) and uses a clock that jumps 31 min once 600 ms of real time pass after the step-definition-review reply (fail-loud if the machine is slow, not a false pass). F3: only one of the two comment sites the report named had the wrong wording; the other AC4 test had no such comment, so one line changed. F2: pauseSetupClock added at reject not_agreed, createWorktree and writeAndProveChecks stuck helpers, both sendBackMislabelled stuck branches, proposal and questions attempt-cap stucks, and throwAway; the proposeScenarios 'Project ... can no longer be found' stuck (~jobs.ts:2469) was not in the list and is unchanged.
+- Cycle 2 (2026-10-21): PASS, tier Mid (sonnet, ORDINARY_IMPLEMENTATION), correction diff 0e423fe..316ffa1, every criterion graded: AC1-AC4 PASS; findings 0/0/0; cycle-1 F1, F2, F3 confirmed fixed; reviewer re-ran 7 focused files 66/0 + typecheck 0 (.harness/evidence/M51zzk-review.log). Report: none (PASS).
 
 ### Review Cycles
 
