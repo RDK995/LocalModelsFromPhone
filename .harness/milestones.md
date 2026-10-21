@@ -1752,7 +1752,7 @@ fc44577f024cd9088fddd59b94eec33b7d891758 on m51zzg-job04-alone
 
 ## M51zzh — Job 06 alone runs end to end on the Mac, watched live by Opus, and reaches ready for sign-off, with no cap on tries
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1775,7 +1775,11 @@ C4, C5, C7, C9, C11, C16
 
 ### Baseline
 
+3aba2b114de72ea38961e472b203cd7f7aa41086 on m51zzh-job06-alone
+
 ### Evidence
+
+- M51zzh-AC1 owner agreement 2026-10-21 (fresh, asked in plain words by the implement session just before any restart of this stage; earlier agreements, including M51zzg's, not relied on). Question asked (verbatim): "Job 04 passed on its own last time. Next up is job 06, the other one that got stuck in the last full run. Job 06 is the one where the AI kept suggesting a new step that was the same as one we already have, and it got turned down three times. The plan is the same as for job 04. I restart the server on the Mac so it's running the latest code, then run job 06 by itself while Opus watches it live. If it fails, you get a short note saying what went wrong, and I try again straight away without waiting for you. There's no limit on how many tries. It stops as soon as one passes, or if fixing it would mean changing an agreed rule, in which case I come back to you. Each try is one server restart plus one run of the job, roughly 20 to 40 minutes. Go ahead?" Owner's answer (verbatim): "Yes, go ahead (Recommended)". Covers every try of M51zzh only (no cap on tries), each one com.harness.server restart onto the current code plus one run of job 06 (06-py-greet-default); does not carry over to M51zzi. Tries used so far: 0.
 
 ### Validation
 
