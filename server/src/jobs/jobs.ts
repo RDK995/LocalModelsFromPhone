@@ -8,7 +8,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "fs";
 import { dirname, join } from "path";
 import type { OllamaChatClient } from "../generations/manager";
 import type { OllamaChatRequest, OllamaChatResponse } from "../ollama/client";
-import { JOB_MODEL, JOB_NUM_CTX, JOB_NUM_PREDICT, MAX_JOB_MS, MAX_TASK_ATTEMPTS, MAX_TASK_TURNS, MAX_TASK_WALL_MS, logJobCall, replyRecord, requestRecord, REVIEW_REPLY_CLIP_CHARS, type JobCallLog, type ReplySink } from "./jobModel";
+import { JOB_MODEL, JOB_NUM_CTX, JOB_NUM_PREDICT, MAX_JOB_MS, MAX_SETUP_MS, MAX_TASK_ATTEMPTS, MAX_TASK_TURNS, MAX_TASK_WALL_MS, logJobCall, replyRecord, requestRecord, REVIEW_REPLY_CLIP_CHARS, type JobCallLog, type ReplySink } from "./jobModel";
 import { QUESTIONS_SCHEMA, validateQuestions, type Question } from "./jobQuestions";
 import { OllamaVersionGate, type StartVerdict } from "./jsonValidity";
 import { DEFAULT_WORKTREES_DIR, JobStore, type Job, type JobAnswer, type JobProposal, type LibraryStepRequest, type MislabelSendBack, type MislabelSign, type PackageRequest, type TaskQuestion } from "./jobStore";
@@ -232,6 +232,8 @@ export interface TaskLimits {
   taskAttemptCap?: number;
   /** FR71: the job time budget, measured from planning on, owner-wait time excluded; defaults to MAX_JOB_MS. */
   jobBudgetMs?: number;
+  /** FR87: the setup time limit (job creation until planning starts), owner-wait time excluded, FR82 swap time included; defaults to MAX_SETUP_MS. */
+  setupLimitMs?: number;
   clock?: () => number;
   /** FR70: time limit for each worker-requested command (either check form); defaults to CHECK_TIMEOUT_MS. */
   workerCommandTimeoutMs?: number;
@@ -244,6 +246,15 @@ export interface TaskLimits {
 }
 
 export type ProjectResolver = (name: string) => { folder: string; language: string; commands?: ProjectCommands } | null;
+
+/** FR87: the plain-words setup stage a job was in when its setup time limit was passed (shown in its stuck view). */
+const SETUP_STAGE = {
+  questions: "the clarifying questions",
+  proposal: "the scenario proposal",
+  scenarioReview: "the scenario review",
+  stepDefinitions: "the step definitions",
+  stepDefinitionReview: "the step-definition review",
+} as const;
 
 /** M51m: the one place a job becomes stuck: the state, the stuck event, and a `stuck` view whose reason is that event's detail. A richer view already set (failing check, output, steps tried) is kept. */
 function markStuck(job: Job, at: string, detail: string): void {
@@ -377,6 +388,8 @@ export class JobService {
   private readonly packageWaiters = new Map<string, { job: Job; resolve: () => void }>();
   /** FR84: step-definition writing paused on a library-step replacement request, by job id; answered the same way as `packageWaiters`. */
   private readonly libraryStepWaiters = new Map<string, { job: Job; resolve: () => void }>();
+  /** FR87: when each job's current stretch of setup work began (the service's clock); absent while setup is paused or over. */
+  private readonly setupSince = new Map<string, number>();
   /** FR71: task loops paused on a task question, by job id; answered the same way as `packageWaiters`. */
   private readonly questionWaiters = new Map<string, { job: Job; resolve: (option: string) => void }>();
   /** FR73: one abort controller per run of a job (made in `startJob`); Stop aborts it. */
@@ -433,6 +446,45 @@ export class JobService {
     this.versionGate = models.ollamaVersion && models.configRefusal === undefined ? new OllamaVersionGate(models.ollamaVersion, ollama, this.jobModelName, this.jobNumCtx, models.jobModel ? (name) => models.jobModel!.ensureLoaded(name, this.jobNumCtx) : undefined, models.config?.reviewModel) : null;
     this.scheduler = new JobScheduler(this.store, queueMode, (job) => this.beginJob(job), () => this.gating !== null);
     this.recover();
+  }
+
+  /** FR87: a stretch of setup work begins (job created, owner answered or approved, a library-step answer came in). */
+  private resumeSetupClock(id: string): void {
+    this.setupSince.set(id, (this.limits.clock ?? Date.now)());
+  }
+
+  /** FR87: the current stretch of setup work ends (the job waits for you, is stopped, is stuck, or planning starts); its time is added to `job.setup_ms`, which the caller saves. */
+  private pauseSetupClock(job: Job): void {
+    const since = this.setupSince.get(job.id);
+    if (since === undefined) return;
+    job.setup_ms = (job.setup_ms ?? 0) + (this.limits.clock ?? Date.now)() - since;
+    this.setupSince.delete(job.id);
+  }
+
+  /** FR87: true when the job's setup work time (saved stretches plus the current one) has reached the limit. */
+  private setupTimeUsedUp(job: Job): boolean {
+    const since = this.setupSince.get(job.id);
+    const usedMs = (job.setup_ms ?? 0) + (since === undefined ? 0 : (this.limits.clock ?? Date.now)() - since);
+    return usedMs >= (this.limits.setupLimitMs ?? MAX_SETUP_MS);
+  }
+
+  /**
+   * FR87: checked before each setup model call and when one returns. Once the setup work time has reached the limit, the job is made
+   * stuck ("Setup took longer than N minutes", during `stage`) and saved, and true is returned: the caller makes no further model call
+   * and returns. Its branch and worktree, if any, are kept.
+   */
+  private setupLimitPassed(job: Job, stage: string): boolean {
+    if (!this.setupTimeUsedUp(job)) return false;
+    const limitMs = this.limits.setupLimitMs ?? MAX_SETUP_MS;
+    this.pauseSetupClock(job);
+    const at = now();
+    const reason = `Setup took longer than ${limitMs / 60000} minutes`;
+    job.stuck = { reason, failing_check: null, output: `${reason}, during ${stage}.`, steps_tried: [] };
+    markStuck(job, at, reason);
+    job.waiting_for = null;
+    job.updated_at = at;
+    this.save(job);
+    return true;
   }
 
   /**
@@ -529,6 +581,7 @@ export class JobService {
       events: [{ at, kind: "created" }],
     };
     this.save(job);
+    this.resumeSetupClock(job.id);
     this.enqueue(job.id, () => this.askQuestions(job.id, project.language));
     return job;
   }
@@ -586,6 +639,7 @@ export class JobService {
     job.updated_at = at;
     job.events.push({ at, kind: "answered" });
     this.save(job);
+    this.resumeSetupClock(job.id);
     this.enqueue(job.id, () => this.proposeScenarios(job.id));
     return job;
   }
@@ -789,6 +843,7 @@ export class JobService {
       throw new JobError("wrong_state", `The job is ${job.state}; only a running job can be stopped.`);
     }
     const at = now();
+    this.pauseSetupClock(job);
     job.state = "stopped";
     job.waiting_for = null;
     job.updated_at = at;
@@ -1081,6 +1136,8 @@ export class JobService {
     if (fresh) {
       job.stage = "checking";
       job.current_task = null;
+      // FR87: setup work goes on (it was paused while the job waited for approval, was queued, stopped or interrupted).
+      this.resumeSetupClock(job.id);
       step = resumed && job.worktree ? () => this.writeAndProveChecks(job.id) : () => this.createWorktree(job.id);
     } else if (resumed && job.plan && (job.stage === "working" || job.stage === "tasks_checked" || job.stage === "final_checks")) {
       const from = job.stage === "working" ? (job.current_task ?? 0) : job.plan.tasks.length;
@@ -1137,6 +1194,7 @@ export class JobService {
     } else {
       job.state = "clarifying";
       this.save(job);
+      this.resumeSetupClock(job.id);
       this.enqueue(job.id, () => this.proposeScenarios(job.id));
     }
     return job;
@@ -1235,14 +1293,22 @@ export class JobService {
       let removedUnusedImports: Array<{ path: string; name: string }> = [];
       let replyText: string | null = null;
       let sink: ReplySink = { content: "", thinkingChars: 0 };
+      // FR87: set when the setup time limit was passed by the time a step-definition call returned.
+      let setupOver = false;
       try {
         // FR84: the model may instead ask to replace a library step; the owner's answer is told to it within this same attempt.
         let askPrevious = previous;
         let askPreviousReply = previousReply;
         let requestReplies = 0;
         for (;;) {
+          if (this.setupLimitPassed(job, SETUP_STAGE.stepDefinitions)) return;
           const content = await this.chatLogged(stepDefinitionsRequest(job, language, worktree, featurePath, askPrevious, { model: this.jobModelName, numCtx: this.jobNumCtx }, preJob, askPreviousReply), "step_definitions", attempt, this.signalFor(id), sink);
           replyText = content;
+          if (this.setupTimeUsedUp(job)) {
+            setupOver = true;
+            outcome = "ok";
+            break;
+          }
           let parsed: unknown;
           try {
             parsed = JSON.parse(content);
@@ -1268,6 +1334,7 @@ export class JobService {
             const sent = job.library_step_requests.filter((r) => r.decision?.kind !== "refused_by_code").length;
             if (sent < MAX_LIBRARY_STEP_REQUESTS_PER_JOB) {
               const answered = await this.waitForLibraryStepAnswer(job, attempt, asked.request);
+              this.resumeSetupClock(id);
               const kept = answered.decision?.kind === "allow" ? this.applyLibraryReplacement(job, worktree, asked.request, applied) : null;
               if (kept !== null) {
                 // The old definition could not be found to replace: the job never silently diverges from what the owner allowed.
@@ -1328,6 +1395,7 @@ export class JobService {
         ...(detail === undefined ? {} : { detail }),
       });
       job.updated_at = at;
+      if (setupOver && this.setupLimitPassed(job, SETUP_STAGE.stepDefinitions)) return;
       // M51d: a redefinition of a library step is removed from the reply; say which ones.
       for (const r of removedRedefinitions) {
         job.events.push({ at, kind: "step_definitions_redefinitions_removed", detail: `attempt ${attempt}: removed "${r.pattern}" (already defined in ${r.where})` });
@@ -1480,6 +1548,8 @@ export class JobService {
         job.state = "running";
         job.stage = "planning";
         job.waiting_for = null;
+        // FR87: setup is over.
+        this.pauseSetupClock(job);
         job.events.push({ at, kind: "checks_frozen", detail: `${job.frozen_checks.files.length} file(s)` });
         this.save(job);
         await this.runJob(id);
@@ -2244,6 +2314,7 @@ export class JobService {
     job.state = "waiting_for_you";
     job.waiting_for = "library_step";
     job.updated_at = at;
+    this.pauseSetupClock(job);
     job.events.push({ at, kind: "library_step_requested", detail: `${entry.step}: ${entry.reason}` });
     this.save(job);
     return new Promise((resolve) => this.libraryStepWaiters.set(job.id, { job, resolve: () => resolve(entry) }));
@@ -2400,6 +2471,7 @@ export class JobService {
       for (let attempt = 1; attempt <= MAX_PROPOSAL_ATTEMPTS && !rewrite; attempt++) {
         const job = this.store.load(id);
         if (!job || job.state === "thrown_away") return;
+        if (this.setupLimitPassed(job, SETUP_STAGE.proposal)) return;
         const startedAt = Date.now();
         let outcome: "ok" | "invalid" | "error" = "error";
         let detail: string | undefined;
@@ -2457,6 +2529,7 @@ export class JobService {
           ...(detail === undefined ? {} : { detail }),
         });
         job.updated_at = at;
+        if (this.setupLimitPassed(job, SETUP_STAGE.proposal)) return;
         if (proposal) {
           const plainText = renderPlainText(proposal, keyedLibrary);
           let objection: JobProposal["review_objection"];
@@ -2499,6 +2572,7 @@ export class JobService {
           });
           job.state = "waiting_for_you";
           job.waiting_for = "approval";
+          this.pauseSetupClock(job);
           job.events.push({ at, kind: "proposed", detail: `proposal ${n}` });
           this.save(job);
           return;
@@ -2536,6 +2610,7 @@ export class JobService {
       calls = attempt;
       const job = this.store.load(id);
       if (!job || job.state === "thrown_away") return null;
+      if (this.setupLimitPassed(job, SETUP_STAGE.scenarioReview)) return null;
       const startedAt = Date.now();
       let outcome: "ok" | "invalid" | "error" = "error";
       let detail: string | undefined;
@@ -2567,6 +2642,7 @@ export class JobService {
         ...(cutOff ? { cut_off: true } : {}),
       });
       job.updated_at = at;
+      if (this.setupLimitPassed(job, SETUP_STAGE.scenarioReview)) return null;
       this.save(job);
     }
     const result = verdict ?? {
@@ -2606,6 +2682,8 @@ export class JobService {
       calls = attempt;
       const job = this.store.load(id);
       if (!job || job.state === "thrown_away") return null;
+      // FR87: checked before the FR82 swap, after it (its time counts) and when the review call returns; the finally below restores the job model.
+      if (this.setupLimitPassed(job, SETUP_STAGE.stepDefinitionReview)) return null;
       const startedAt = Date.now();
       let outcome: "ok" | "invalid" | "error" = "error";
       let detail: string | undefined;
@@ -2614,6 +2692,7 @@ export class JobService {
       try {
         // FR82: the review model is loaded first; a failed load is this call failing (no request is sent to any model).
         await this.ensureReviewModel(id);
+        if (this.setupLimitPassed(job, SETUP_STAGE.stepDefinitionReview)) return null;
         const content = await this.chatLogged(reviewCallRequest(this.stepDefinitionReviewRequest(job, language, worktree, featurePath, written, replacements), attempt), "step_definition_review", attempt, this.signalFor(id), sink);
         const cutOffAt = reviewCutOff(sink);
         const checked = cutOffAt === undefined ? parseVerdict(content, "step") : { ok: false as const, reason: cutOffAt };
@@ -2640,6 +2719,7 @@ export class JobService {
         ...(cutOff ? { cut_off: true } : {}),
       });
       job.updated_at = at;
+      if (this.setupLimitPassed(job, SETUP_STAGE.stepDefinitionReview)) return null;
       this.save(job);
     }
     } finally {
@@ -2824,6 +2904,7 @@ export class JobService {
     for (let attempt = 1; attempt <= MAX_QUESTION_ATTEMPTS; attempt++) {
       const job = this.store.load(id);
       if (!job || job.state === "thrown_away") return;
+      if (this.setupLimitPassed(job, SETUP_STAGE.questions)) return;
       const startedAt = Date.now();
       let outcome: "ok" | "invalid" | "error" = "error";
       let detail: string | undefined;
@@ -2854,10 +2935,12 @@ export class JobService {
         ...(detail === undefined ? {} : { detail }),
       });
       job.updated_at = at;
+      if (this.setupLimitPassed(job, SETUP_STAGE.questions)) return;
       if (questions && questions.length > 0) {
         job.questions = questions;
         job.state = "waiting_for_you";
         job.waiting_for = "answers";
+        this.pauseSetupClock(job);
         job.events.push({ at, kind: "questions_asked", detail: `${questions.length} question(s)` });
         this.save(job);
         return;

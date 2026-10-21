@@ -229,6 +229,8 @@ export interface Job {
   task_splits: TaskSplit[];
   /** FR71: set when the job became stuck through the failing-task ladder; null otherwise. */
   stuck: StuckView | null;
+  /** FR87: setup work time so far (ms, the jobs service's clock), owner-wait, queued, stopped and interrupted time excluded; written when setup pauses or ends. Absent on older records (0). */
+  setup_ms?: number;
   model_calls: JobModelCall[];
   events: JobEvent[];
 }

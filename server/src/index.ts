@@ -25,6 +25,9 @@
  *   PHONE_MODELS_JOB_MODEL_FILE - JSON file {"model": "...", "num_ctx": N} naming the one model coding jobs run on
  *                            and its context window (FR77); an unusable file does not stop startup, but
  *                            creating or resuming a job is refused (default ~/.phone-models/job-model.json)
+ *   PHONE_MODELS_JOB_SETUP_MINUTES - a job's setup time limit in minutes (FR87): from the job being created until
+ *                            planning starts, time waiting for the owner not counted (positive number; absent
+ *                            or invalid -> the 30 default)
  *
  * Test-only overrides (never set these in the LaunchAgent):
  *   PHONE_MODELS_PORT        - listen port (loopback host is not overridable)
@@ -103,6 +106,13 @@ export function parseResearchBudget(value: string | undefined): number | undefin
   return Number.isSafeInteger(ms) ? ms : undefined;
 }
 
+/** FR87: PHONE_MODELS_JOB_SETUP_MINUTES as a limit in ms; undefined (the 30-minute default) unless it is a positive number. */
+export function parseSetupMinutes(value: string | undefined): number | undefined {
+  if (value === undefined || value.trim() === "") return undefined;
+  const minutes = Number(value.trim());
+  return Number.isFinite(minutes) && minutes > 0 ? minutes * 60 * 1000 : undefined;
+}
+
 export function main(env: Record<string, string | undefined> = process.env): void {
   const tokenFile = env.PHONE_MODELS_TOKEN_FILE || DEFAULT_TOKEN_FILE;
   const port = parsePortOverride(env.PHONE_MODELS_PORT) ?? DEFAULT_PORT;
@@ -115,6 +125,7 @@ export function main(env: Record<string, string | undefined> = process.env): voi
   const ollama = new OllamaClient(env.PHONE_MODELS_OLLAMA_URL || OLLAMA_URL);
   const webTools = createWebTools({ baseUrl: env.PHONE_MODELS_SEARCH_URL || SEARCH_URL });
   const budgetMs = parseResearchBudget(env.PHONE_MODELS_RESEARCH_BUDGET_MS);
+  const setupLimitMs = parseSetupMinutes(env.PHONE_MODELS_JOB_SETUP_MINUTES);
   const manager = new GenerationManager(ollama, webTools, budgetMs === undefined ? {} : { budgetMs });
   const server = createServer({
     ollama,
@@ -128,6 +139,7 @@ export function main(env: Record<string, string | undefined> = process.env): voi
       jobsDir: env.PHONE_MODELS_JOBS_DIR || DEFAULT_JOBS_DIR,
       worktreesDir: env.PHONE_MODELS_WORKTREES_DIR || DEFAULT_WORKTREES_DIR,
       queueMode: parseQueueMode(env.PHONE_MODELS_JOB_QUEUE_MODE),
+      taskLimits: setupLimitMs === undefined ? {} : { setupLimitMs },
       loadJobModel: true,
       jobModel: readJobModelConfig(env.PHONE_MODELS_JOB_MODEL_FILE || DEFAULT_JOB_MODEL_FILE),
     },
