@@ -1717,7 +1717,7 @@ C4, C5, C7, C9, C11, C16
 
 ## M51zzj — A review reply that runs to its cap is cut off at 2 048 tokens and re-asked once, differently, never byte-identically
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1731,12 +1731,14 @@ C16 (jobs and projects, D-M36-1), C4
 
 ### As-Built
 
+.harness/as-built/M51zzj.md — RECORDED: 5 of 5 files attributed (C16, context edges into C4, C6, C7); 1 claim mismatch: C4 claimed but no production C4 file in the diff
+
 ### Acceptance Criteria
 
-- [ ] **M51zzj-AC1**: Through the server API with a scripted fake Ollama, both FR78 reviews (scenario review and step-definition review) send `num_predict` 2 048, and the first review call's request is otherwise unchanged (temperature 0, seed 78; the same inputs give the same first request).
-- [ ] **M51zzj-AC2**: Every re-ask in either review carries the fixed reply-only reminder and a different fixed seed, so no re-ask request equals any earlier request of that review; an invalid or empty reply that was not cut off is still re-asked up to twice, then counts as a failed review.
-- [ ] **M51zzj-AC3**: A reply cut off at the cap (Ollama `done_reason` "length") is re-asked exactly once; a second cut-off, or an invalid reply to that re-ask, counts as a failed review: for the scenario review the proposal goes back to the proposer as a failed review does, and for the step-definition review one of FR67's attempts is used.
-- [ ] **M51zzj-AC4**: An offline replay of M51zzi try 1's job 03 record (`.harness/evidence/M51zzi/try1/records/03-ts-greet-hi-impossible.json`) through the server API, with the fake model replying as recorded, shows at most two cut-off calls per review instead of three, and every review call logged with FR41's fields in the job record.
+- [x] **M51zzj-AC1**: Through the server API with a scripted fake Ollama, both FR78 reviews (scenario review and step-definition review) send `num_predict` 2 048, and the first review call's request is otherwise unchanged (temperature 0, seed 78; the same inputs give the same first request).
+- [x] **M51zzj-AC2**: Every re-ask in either review carries the fixed reply-only reminder and a different fixed seed, so no re-ask request equals any earlier request of that review; an invalid or empty reply that was not cut off is still re-asked up to twice, then counts as a failed review.
+- [x] **M51zzj-AC3**: A reply cut off at the cap (Ollama `done_reason` "length") is re-asked exactly once; a second cut-off, or an invalid reply to that re-ask, counts as a failed review: for the scenario review the proposal goes back to the proposer as a failed review does, and for the step-definition review one of FR67's attempts is used.
+- [x] **M51zzj-AC4**: An offline replay of M51zzi try 1's job 03 record (`.harness/evidence/M51zzi/try1/records/03-ts-greet-hi-impossible.json`) through the server API, with the fake model replying as recorded, shows at most two cut-off calls per review instead of three, and every review call logged with FR41's fields in the job record.
 
 ### Baseline
 
@@ -1757,6 +1759,8 @@ C16 (jobs and projects, D-M36-1), C4
 - Milestone validation for the reviewer: cd server && bun test src/http/jobsReviewReask.test.ts src/http/jobsReviewReplay03.test.ts src/http/jobsScenarioReview.test.ts src/http/jobsStepDefinitionReview.test.ts src/http/jobsStepDefinitionReviewPython.test.ts src/http/jobsReviewModel.test.ts && bun run typecheck (foreground, ~2.5 min). Full server suite NOT run here (owner instruction 2026-10-18; batch end in M51zzl).
 
 ### Review
+
+- Cycle 1: PASS (tier Mid, reviewer sonnet, reason ORDINARY_IMPLEMENTATION), diff 03d7a0a..3177a54, whole milestone; AC1-AC4 all PASS; findings 0 BLOCKER / 0 IMPORTANT / 0 OPTIONAL; no report written. Reviewer ran the focused command once (54 pass / 0 fail, typecheck clean, .harness/evidence/M51zzj-review.log); no full suite.
 
 ### Review Cycles
 
