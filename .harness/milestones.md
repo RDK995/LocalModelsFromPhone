@@ -1733,10 +1733,10 @@ C16 (jobs and projects, D-M36-1), C4
 
 ### Acceptance Criteria
 
-- [x] **M51zzj-AC1**: Through the server API with a scripted fake Ollama, both FR78 reviews (scenario review and step-definition review) send `num_predict` 2 048, and the first review call's request is otherwise unchanged (temperature 0, seed 78; the same inputs give the same first request).
-- [x] **M51zzj-AC2**: Every re-ask in either review carries the fixed reply-only reminder and a different fixed seed, so no re-ask request equals any earlier request of that review; an invalid or empty reply that was not cut off is still re-asked up to twice, then counts as a failed review.
-- [x] **M51zzj-AC3**: A reply cut off at the cap (Ollama `done_reason` "length") is re-asked exactly once; a second cut-off, or an invalid reply to that re-ask, counts as a failed review: for the scenario review the proposal goes back to the proposer as a failed review does, and for the step-definition review one of FR67's attempts is used.
-- [x] **M51zzj-AC4**: An offline replay of M51zzi try 1's job 03 record (`.harness/evidence/M51zzi/try1/records/03-ts-greet-hi-impossible.json`) through the server API, with the fake model replying as recorded, shows at most two cut-off calls per review instead of three, and every review call logged with FR41's fields in the job record.
+- [ ] **M51zzj-AC1**: Through the server API with a scripted fake Ollama, both FR78 reviews (scenario review and step-definition review) send `num_predict` 2 048, and the first review call's request is otherwise unchanged (temperature 0, seed 78; the same inputs give the same first request).
+- [ ] **M51zzj-AC2**: Every re-ask in either review carries the fixed reply-only reminder and a different fixed seed, so no re-ask request equals any earlier request of that review; an invalid or empty reply that was not cut off is still re-asked up to twice, then counts as a failed review.
+- [ ] **M51zzj-AC3**: A reply cut off at the cap (Ollama `done_reason` "length") is re-asked exactly once; a second cut-off, or an invalid reply to that re-ask, counts as a failed review: for the scenario review the proposal goes back to the proposer as a failed review does, and for the step-definition review one of FR67's attempts is used.
+- [ ] **M51zzj-AC4**: An offline replay of M51zzi try 1's job 03 record (`.harness/evidence/M51zzi/try1/records/03-ts-greet-hi-impossible.json`) through the server API, with the fake model replying as recorded, shows at most two cut-off calls per review instead of three, and every review call logged with FR41's fields in the job record.
 
 ### Baseline
 
