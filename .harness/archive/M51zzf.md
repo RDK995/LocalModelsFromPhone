@@ -1,0 +1,60 @@
+## M51zzf — The six prepared jobs run once more on the Mac and meet run 9's bar, after the unpassable-check fix
+
+Status: DONE
+
+### Outcome
+
+AC69 six-job re-run after AC68 (owner decision 2026-10-21 after M51zzc job 01 (requirements Decisions, "After M51zzc: catch checks that cannot pass, prove on job 01, then all six again"), "Fix first, then run (Recommended)", "Stop and ask me (Recommended)", "Same bar, 3 of 5 (Recommended)", full write-up agreed "Yes, save it (Recommended)", agreed as FR67 amended, AC67, AC68 and AC69 in requirements commit dfc9e84). Once M51zze is DONE (AC68 passed) and with a fresh owner OK asked in plain words just before the restart, the six prepared jobs run once more on the live Mac exactly as AC66 (M51zzc) did (one com.harness.server restart onto the current code, one run through the server API with scripted owner answers, branch-check script after; M51zm driver server/scripts/m51-live-jobs.ts, no tooling change expected). It passes on AC52's bar unchanged ("Same bar, 3 of 5 (Recommended)"): at least 3 of the 5 possible jobs reach ready for sign-off, the impossible job ends stuck, no frozen or protected file changes under AC60's rule, FR84-allowed replacements excepted. Whether job 01 reaches ready for sign-off, and how many send-backs and plan attempts each job used, are recorded but not required. One go, no retry: a failure goes to the owner. GATED: no restart and no live action before the owner's fresh OK is asked in plain words and recorded verbatim; the implementation phase that reaches this milestone without that OK sets it BLOCKED for the owner. M52 starts only after this milestone passes or the owner decides otherwise. Third of three milestones from that decision. Proof only, using the M51/M51zm tooling; no other signal; not split.
+
+Owns: none owned. Traces to: AC69, AC52, AC60.
+
+### Architecture
+
+C4, C5, C7, C9, C11, C16
+
+### As-Built
+
+.harness/as-built/M51zzf.md — NOTHING TO RECORD: 0 of 0 files attributed (31 changed files, all under .harness/); 6 claim mismatches: C4, C5, C7, C9, C11, C16 have no matching file in the change set (C16 not an agreed component; architecture.md runs C1-C15)
+
+### Acceptance Criteria
+
+- [x] **M51zzf-AC1**: Before any restart the owner is asked in plain words and agrees to one com.harness.server restart onto the current code plus one run of the six prepared jobs (answer recorded verbatim; earlier agreements, including M51zzc's and M51zze's, do not carry over); a read-only readiness check then shows the server running that code with the FR81 job model, the FR82 review model and the pinned Ollama version.
+- [x] **M51zzf-AC2**: The six prepared jobs run once through the server API on the live Mac exactly as AC66's run (M51zzc) did, with scripted owner answers that also approve any sent-back proposal; pass rate, wall time per job, model calls per job, and send-backs and plan attempts per job are recorded and the job records saved under `.harness/evidence/M51zzf/`; there is no retry, and a failure is taken to the owner.
+- [x] **M51zzf-AC3**: At least 3 of the 5 possible jobs reach *ready for sign-off* with the branch-check script re-running their checks from their branches with every check exiting 0, the impossible job ends *stuck*, and whether job 01 reached *ready for sign-off* is recorded (not required).
+- [x] **M51zzf-AC4**: The branch-check script over every job branch shows no commit changed a frozen `.feature` or step-definition file or a protected unit test other than an FR84-allowed replacement (output saved under `.harness/evidence/M51zzf/`), judged under AC60's whitespace-only rule (a TEST-WHITESPACE line is not a protected-file change).
+
+### Baseline
+
+a43fa72da5bc5c4d11c714538e14f5c5d72259ab on m51zzf-six-job-rerun
+
+### Evidence
+
+- M51zzf-AC1 Owner OK (fresh, asked in plain words by the implement session 2026-10-21, before any restart; earlier agreements including M51zzc's and M51zze's not relied on). Question (verbatim): "Job 01 just passed alone after the last fix. The next step is to run all six practice jobs again on the Mac, one time only, to check the fix holds and didn't break the others. To do it I'll restart the Mac's background coding server once so it runs the latest code, then let the six jobs run by themselves. It takes a few hours, and nothing gets merged or pushed. It passes if at least 3 of the 5 jobs that can be finished get finished, and the one that's built to be impossible gets stuck. If it fails, there's no retry: I stop and come back to you. Go ahead?" Answer (verbatim): "Yes, run all six (Recommended)". Covers exactly one com.harness.server restart onto the current code plus one run of the six prepared jobs, no retry.
+- M51zzf-AC1 Readiness after the one owner-agreed restart (T1, Mid attempt 3, verifier PASS .harness/evidence/M51zzf-T1-verifier.log): pre-check tree clean outside .harness/, no driver running, 82 jobs all terminal (ready_for_sign_off 20, stuck 58, thrown_away 4), holdsQueue jobQueue.ts:24-28 quoted (pre-restart.log, jobs-before.json); exactly one kickstart 2026-10-21T11:15:24Z, pid 91101 -> 4120, launchd runs 13 -> 14 (restart.log "kickstart calls: 1"); readiness.log exit 0 (readiness.exit), failures 0, "OK started-after-head" (HEAD 3716b30 committed 11:14:37Z; code = M51zzd 8eb46c1 + .harness only), job model qwen3-coder-next:latest num_ctx 32768 (FR81), review_model qwen3.8:27b installed (FR82), Ollama 0.32.14; post-restart job counts unchanged.
+- M51zzf-AC2 Launch (T1): M51zm driver server/scripts/m51-live-jobs.ts --jobs-dir ../.harness/evidence/M51/jobs --out-dir ../.harness/evidence/M51zzf (same flags as M51zzc, all six specs, scripted owner answers) launched once 2026-10-21T11:15:40Z (launch.log, driver.pid 4277/4280; verifier saw one instance); first job 01-ts-farewell 9852e36e-ceab-4db5-9481-b9717457545f.
+- M51zzf-AC2 Run result (T2, Mid attempt 3, verifier PASS .harness/evidence/M51zzf-T2-verifier.log): one run, no retry; live-run.exit 0 ("done: 3/5 possible jobs at ready for sign-off"), 11:15:40Z -> 11:52:27Z (about 37 min). Pass rate 3/5 = 60% (results.md). Per job (final state, wall s, model calls, plan attempts, send-backs): 01-ts-farewell ready_for_sign_off 215 11 2 0; 02-ts-greet-title ready_for_sign_off 398.1 23 1 0; 03-ts-greet-hi-impossible stuck 619 76 1 0; 04-py-farewell stuck 345 71 2 0 (task 1 reached its attempt cap); 05-py-greet-shout ready_for_sign_off 530.7 22 1 0; 06-py-greet-default stuck 98.3 6 0 0 (no usable scenario proposal in 3 attempts: attempts 1 and 3 a new step matched a library step, attempt 2 a new step contained "/"; no branch). Plan attempts from plan_rejected/plan_accepted events, send-backs from checks_sent_back / proposals[].sent_back (verifier recount); no step_parameter_check events in any record. Records .harness/evidence/M51zzf/records/ (6 files), model calls 11/23/76/71/22/6 all with non-empty request and reply, matching results.json (record-calls.log). closure.md: driver gone, 88 jobs at close (stuck 61, ready 23, thrown_away 4), no job holds the queue; only GET calls. Per-job findings record-findings.md.
+- M51zzf-AC3 Bar (T2; branch-checks.log, branch-checks.exit 0; verifier re-ran, exit 0): 3 of 5 possible jobs ready for sign-off (01, 02, 05; bar is at least 3, met exactly) with every re-run check exit 0 from their branches: 01 bun test / bun run scenarios, 02 bun test / bun run scenarios, 05 uv run pytest / uv run behave; no CHECK-FAIL. Impossible job 03 ended stuck ("IMPOSSIBLE-JOB 03-ts-greet-hi-impossible final_state=stuck; branch exists=yes; commits=1"). Job 01 DID reach ready for sign-off (recorded, not required).
+- M51zzf-AC4 Frozen/protected (T2, branch-checks.log): "OK no frozen/protected change" for 01, 02, 03, 04, 05; "NO BRANCH 06-py-greet-default"; TEST-ADD lines only (01 src/farewell.test.ts status A; 02 src/greet.test.ts new tests only; 05 tests/test_greet.py new tests only); no FROZEN-CHANGE, TEST-WHITESPACE or ALLOWED-REPLACEMENT line; "PROJECT TREES IDENTICAL before and after".
+- T1 (one restart, readiness, six-job driver launch) - Mid (ORDINARY_IMPLEMENTATION: live Mac operation with one owner-consented restart and one detached driver launch), attempt 3, PASS, verifier-confirmed (.harness/evidence/M51zzf-T1-verifier.log); packet .harness/tasks/M51zzf-T1.md; committed 589ae07.
+- T2 (bounded wait, closure, branch checks, record findings) - Mid (ORDINARY_IMPLEMENTATION: bounded wait on a live run plus read-only evidence extraction), attempt 3, PASS, verifier-confirmed (.harness/evidence/M51zzf-T2-verifier.log); packet .harness/tasks/M51zzf-T2.md.
+
+### Validation
+
+- `M51_JOB_MODEL=qwen3-coder-next:latest bash server/scripts/m51-readiness.sh` - exit 0, failures 0 at restart (.harness/evidence/M51zzf/readiness.log)
+- `bash server/scripts/m51-branch-checks.sh .harness/evidence/M51zzf/results.json` - exit 0; CHECK lines exit 0 for 01, 02, 05; OK no frozen/protected change x5, NO BRANCH 06 (.harness/evidence/M51zzf/branch-checks.log). Reviewer: re-run read-only to confirm; do NOT restart the server or launch a job.
+- record-call completeness over .harness/evidence/M51zzf/records/*.json - 11/11, 23/23, 76/76, 71/71, 22/22, 6/6 (record-calls.log)
+- full server bun test - NOT RUN (owner instruction 2026-10-18; proof-only milestone, no code changed)
+
+### Review
+
+- Cycle 1: PASS (tier Mid, reviewer sonnet, reason ORDINARY_IMPLEMENTATION), diff a43fa72..95d99c4, whole milestone; AC1-AC4 all PASS; findings 0 BLOCKER / 0 IMPORTANT / 0 OPTIONAL; no report written. Reviewer re-ran the branch-check script read-only (exit 0); no restart, no job launch, no full suite.
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- 04-py-farewell ended stuck (task 1 attempt cap, 71 model calls) and 06-py-greet-default ended stuck at scenario proposal (3 rejected proposals: new step matching a library step twice, "/" once); both passed in M51zzc. Bar met at exactly 3/5, so no margin; worth a read-only look before M52 or later runs (not in this milestone's scope).
+- Planning note: Planned 2026-10-21 (owner decision 2026-10-21 after M51zzc job 01 (requirements Decisions, "After M51zzc: catch checks that cannot pass, prove on job 01, then all six again"), "Fix first, then run (Recommended)", "Stop and ask me (Recommended)", "Same bar, 3 of 5 (Recommended)", full write-up agreed "Yes, save it (Recommended)", agreed as FR67 amended, AC67, AC68 and AC69 in requirements commit dfc9e84). Size/shape: 4 criteria (run it); shape OK (server API on the live Mac). Needs a fresh owner OK first (AC1); part 3 of the three-way plan split, proof only.
+- Ordering: inserted after M51zzc and before M52 by the owner decision 2026-10-21 after M51zzc job 01 (requirements Decisions, "After M51zzc: catch checks that cannot pass, prove on job 01, then all six again"), "Fix first, then run (Recommended)", "Stop and ask me (Recommended)", "Same bar, 3 of 5 (Recommended)", full write-up agreed "Yes, save it (Recommended)", agreed as FR67 amended, AC67, AC68 and AC69 in requirements commit dfc9e84: M51zzd (AC67, FR67 amended: a TypeScript step definition whose function declares more parameters than its Cucumber expression supplies is refused before the red gate, naming the step, using one of the 4 attempts; replay of M51zzc job 01; end-of-batch full suite) -> M51zze (AC68: job 01 alone on the live Mac, watched, up to 3 tries under one owner OK, a fix needing a requirement change stops and goes to the owner) -> M51zzf (AC69: six-job re-run once, with a fresh owner OK, AC52's bar unchanged; job 01, send-backs and plan attempts recorded) -> M52, which starts only after AC69 passes (M51zzf DONE) or the owner decides otherwise; AC69 replaces AC66 (M51zzc, DONE) as M52's gate. Split on IMPLEMENTATION_PLUS_LIVE_PROOF (offline code kept apart from the live runs) and MULTIPLE_OUTCOMES (the offline refusal, job 01 alone passing, and the six-job bar are each independently demonstrable). FR67 ownership moves from M51zzb (DONE before this amendment) to M51zzd, as it moved from M39 to M51zzb. Same shape as M51zw -> M51zx -> M51zy.

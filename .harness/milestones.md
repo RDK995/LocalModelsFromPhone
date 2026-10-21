@@ -1641,56 +1641,7 @@ AC69 six-job re-run after AC68 (owner decision 2026-10-21 after M51zzc job 01 (r
 
 Owns: none owned. Traces to: AC69, AC52, AC60.
 
-### Architecture
-
-C4, C5, C7, C9, C11, C16
-
-### As-Built
-
-.harness/as-built/M51zzf.md — NOTHING TO RECORD: 0 of 0 files attributed (31 changed files, all under .harness/); 6 claim mismatches: C4, C5, C7, C9, C11, C16 have no matching file in the change set (C16 not an agreed component; architecture.md runs C1-C15)
-
-### Acceptance Criteria
-
-- [x] **M51zzf-AC1**: Before any restart the owner is asked in plain words and agrees to one com.harness.server restart onto the current code plus one run of the six prepared jobs (answer recorded verbatim; earlier agreements, including M51zzc's and M51zze's, do not carry over); a read-only readiness check then shows the server running that code with the FR81 job model, the FR82 review model and the pinned Ollama version.
-- [x] **M51zzf-AC2**: The six prepared jobs run once through the server API on the live Mac exactly as AC66's run (M51zzc) did, with scripted owner answers that also approve any sent-back proposal; pass rate, wall time per job, model calls per job, and send-backs and plan attempts per job are recorded and the job records saved under `.harness/evidence/M51zzf/`; there is no retry, and a failure is taken to the owner.
-- [x] **M51zzf-AC3**: At least 3 of the 5 possible jobs reach *ready for sign-off* with the branch-check script re-running their checks from their branches with every check exiting 0, the impossible job ends *stuck*, and whether job 01 reached *ready for sign-off* is recorded (not required).
-- [x] **M51zzf-AC4**: The branch-check script over every job branch shows no commit changed a frozen `.feature` or step-definition file or a protected unit test other than an FR84-allowed replacement (output saved under `.harness/evidence/M51zzf/`), judged under AC60's whitespace-only rule (a TEST-WHITESPACE line is not a protected-file change).
-
-### Baseline
-
-a43fa72da5bc5c4d11c714538e14f5c5d72259ab on m51zzf-six-job-rerun
-
-### Evidence
-
-- M51zzf-AC1 Owner OK (fresh, asked in plain words by the implement session 2026-10-21, before any restart; earlier agreements including M51zzc's and M51zze's not relied on). Question (verbatim): "Job 01 just passed alone after the last fix. The next step is to run all six practice jobs again on the Mac, one time only, to check the fix holds and didn't break the others. To do it I'll restart the Mac's background coding server once so it runs the latest code, then let the six jobs run by themselves. It takes a few hours, and nothing gets merged or pushed. It passes if at least 3 of the 5 jobs that can be finished get finished, and the one that's built to be impossible gets stuck. If it fails, there's no retry: I stop and come back to you. Go ahead?" Answer (verbatim): "Yes, run all six (Recommended)". Covers exactly one com.harness.server restart onto the current code plus one run of the six prepared jobs, no retry.
-- M51zzf-AC1 Readiness after the one owner-agreed restart (T1, Mid attempt 3, verifier PASS .harness/evidence/M51zzf-T1-verifier.log): pre-check tree clean outside .harness/, no driver running, 82 jobs all terminal (ready_for_sign_off 20, stuck 58, thrown_away 4), holdsQueue jobQueue.ts:24-28 quoted (pre-restart.log, jobs-before.json); exactly one kickstart 2026-10-21T11:15:24Z, pid 91101 -> 4120, launchd runs 13 -> 14 (restart.log "kickstart calls: 1"); readiness.log exit 0 (readiness.exit), failures 0, "OK started-after-head" (HEAD 3716b30 committed 11:14:37Z; code = M51zzd 8eb46c1 + .harness only), job model qwen3-coder-next:latest num_ctx 32768 (FR81), review_model qwen3.8:27b installed (FR82), Ollama 0.32.14; post-restart job counts unchanged.
-- M51zzf-AC2 Launch (T1): M51zm driver server/scripts/m51-live-jobs.ts --jobs-dir ../.harness/evidence/M51/jobs --out-dir ../.harness/evidence/M51zzf (same flags as M51zzc, all six specs, scripted owner answers) launched once 2026-10-21T11:15:40Z (launch.log, driver.pid 4277/4280; verifier saw one instance); first job 01-ts-farewell 9852e36e-ceab-4db5-9481-b9717457545f.
-- M51zzf-AC2 Run result (T2, Mid attempt 3, verifier PASS .harness/evidence/M51zzf-T2-verifier.log): one run, no retry; live-run.exit 0 ("done: 3/5 possible jobs at ready for sign-off"), 11:15:40Z -> 11:52:27Z (about 37 min). Pass rate 3/5 = 60% (results.md). Per job (final state, wall s, model calls, plan attempts, send-backs): 01-ts-farewell ready_for_sign_off 215 11 2 0; 02-ts-greet-title ready_for_sign_off 398.1 23 1 0; 03-ts-greet-hi-impossible stuck 619 76 1 0; 04-py-farewell stuck 345 71 2 0 (task 1 reached its attempt cap); 05-py-greet-shout ready_for_sign_off 530.7 22 1 0; 06-py-greet-default stuck 98.3 6 0 0 (no usable scenario proposal in 3 attempts: attempts 1 and 3 a new step matched a library step, attempt 2 a new step contained "/"; no branch). Plan attempts from plan_rejected/plan_accepted events, send-backs from checks_sent_back / proposals[].sent_back (verifier recount); no step_parameter_check events in any record. Records .harness/evidence/M51zzf/records/ (6 files), model calls 11/23/76/71/22/6 all with non-empty request and reply, matching results.json (record-calls.log). closure.md: driver gone, 88 jobs at close (stuck 61, ready 23, thrown_away 4), no job holds the queue; only GET calls. Per-job findings record-findings.md.
-- M51zzf-AC3 Bar (T2; branch-checks.log, branch-checks.exit 0; verifier re-ran, exit 0): 3 of 5 possible jobs ready for sign-off (01, 02, 05; bar is at least 3, met exactly) with every re-run check exit 0 from their branches: 01 bun test / bun run scenarios, 02 bun test / bun run scenarios, 05 uv run pytest / uv run behave; no CHECK-FAIL. Impossible job 03 ended stuck ("IMPOSSIBLE-JOB 03-ts-greet-hi-impossible final_state=stuck; branch exists=yes; commits=1"). Job 01 DID reach ready for sign-off (recorded, not required).
-- M51zzf-AC4 Frozen/protected (T2, branch-checks.log): "OK no frozen/protected change" for 01, 02, 03, 04, 05; "NO BRANCH 06-py-greet-default"; TEST-ADD lines only (01 src/farewell.test.ts status A; 02 src/greet.test.ts new tests only; 05 tests/test_greet.py new tests only); no FROZEN-CHANGE, TEST-WHITESPACE or ALLOWED-REPLACEMENT line; "PROJECT TREES IDENTICAL before and after".
-- T1 (one restart, readiness, six-job driver launch) - Mid (ORDINARY_IMPLEMENTATION: live Mac operation with one owner-consented restart and one detached driver launch), attempt 3, PASS, verifier-confirmed (.harness/evidence/M51zzf-T1-verifier.log); packet .harness/tasks/M51zzf-T1.md; committed 589ae07.
-- T2 (bounded wait, closure, branch checks, record findings) - Mid (ORDINARY_IMPLEMENTATION: bounded wait on a live run plus read-only evidence extraction), attempt 3, PASS, verifier-confirmed (.harness/evidence/M51zzf-T2-verifier.log); packet .harness/tasks/M51zzf-T2.md.
-
-### Validation
-
-- `M51_JOB_MODEL=qwen3-coder-next:latest bash server/scripts/m51-readiness.sh` - exit 0, failures 0 at restart (.harness/evidence/M51zzf/readiness.log)
-- `bash server/scripts/m51-branch-checks.sh .harness/evidence/M51zzf/results.json` - exit 0; CHECK lines exit 0 for 01, 02, 05; OK no frozen/protected change x5, NO BRANCH 06 (.harness/evidence/M51zzf/branch-checks.log). Reviewer: re-run read-only to confirm; do NOT restart the server or launch a job.
-- record-call completeness over .harness/evidence/M51zzf/records/*.json - 11/11, 23/23, 76/76, 71/71, 22/22, 6/6 (record-calls.log)
-- full server bun test - NOT RUN (owner instruction 2026-10-18; proof-only milestone, no code changed)
-
-### Review
-
-- Cycle 1: PASS (tier Mid, reviewer sonnet, reason ORDINARY_IMPLEMENTATION), diff a43fa72..95d99c4, whole milestone; AC1-AC4 all PASS; findings 0 BLOCKER / 0 IMPORTANT / 0 OPTIONAL; no report written. Reviewer re-ran the branch-check script read-only (exit 0); no restart, no job launch, no full suite.
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- 04-py-farewell ended stuck (task 1 attempt cap, 71 model calls) and 06-py-greet-default ended stuck at scenario proposal (3 rejected proposals: new step matching a library step twice, "/" once); both passed in M51zzc. Bar met at exactly 3/5, so no margin; worth a read-only look before M52 or later runs (not in this milestone's scope).
-- Planning note: Planned 2026-10-21 (owner decision 2026-10-21 after M51zzc job 01 (requirements Decisions, "After M51zzc: catch checks that cannot pass, prove on job 01, then all six again"), "Fix first, then run (Recommended)", "Stop and ask me (Recommended)", "Same bar, 3 of 5 (Recommended)", full write-up agreed "Yes, save it (Recommended)", agreed as FR67 amended, AC67, AC68 and AC69 in requirements commit dfc9e84). Size/shape: 4 criteria (run it); shape OK (server API on the live Mac). Needs a fresh owner OK first (AC1); part 3 of the three-way plan split, proof only.
-- Ordering: inserted after M51zzc and before M52 by the owner decision 2026-10-21 after M51zzc job 01 (requirements Decisions, "After M51zzc: catch checks that cannot pass, prove on job 01, then all six again"), "Fix first, then run (Recommended)", "Stop and ask me (Recommended)", "Same bar, 3 of 5 (Recommended)", full write-up agreed "Yes, save it (Recommended)", agreed as FR67 amended, AC67, AC68 and AC69 in requirements commit dfc9e84: M51zzd (AC67, FR67 amended: a TypeScript step definition whose function declares more parameters than its Cucumber expression supplies is refused before the red gate, naming the step, using one of the 4 attempts; replay of M51zzc job 01; end-of-batch full suite) -> M51zze (AC68: job 01 alone on the live Mac, watched, up to 3 tries under one owner OK, a fix needing a requirement change stops and goes to the owner) -> M51zzf (AC69: six-job re-run once, with a fresh owner OK, AC52's bar unchanged; job 01, send-backs and plan attempts recorded) -> M52, which starts only after AC69 passes (M51zzf DONE) or the owner decides otherwise; AC69 replaces AC66 (M51zzc, DONE) as M52's gate. Split on IMPLEMENTATION_PLUS_LIVE_PROOF (offline code kept apart from the live runs) and MULTIPLE_OUTCOMES (the offline refusal, job 01 alone passing, and the six-job bar are each independently demonstrable). FR67 ownership moves from M51zzb (DONE before this amendment) to M51zzd, as it moved from M39 to M51zzb. Same shape as M51zw -> M51zx -> M51zy.
+Detail: `.harness/archive/M51zzf.md`
 
 ## M51zzg — Job 04 alone runs end to end on the Mac, watched live by Opus, and reaches ready for sign-off, with no cap on tries
 
@@ -1702,53 +1653,7 @@ AC70 job 04 alone, watched by Opus, until it passes (owner decision 2026-10-21 a
 
 Owns: none owned. Traces to: AC70, AC60.
 
-### Architecture
-
-C4, C5, C7, C9, C11, C16
-
-### As-Built
-
-.harness/as-built/M51zzg.md — NOTHING TO RECORD: 0 of 0 files attributed (27 changed paths, all under .harness/); 6 claim mismatches: C4, C5, C7, C9, C11 absent from the change set; C16 not an agreed component (architecture.md runs C1-C15)
-
-### Acceptance Criteria
-
-- [x] **M51zzg-AC1**: Before any restart of this stage the owner is asked in plain words and agrees to every try of this stage, each one com.harness.server restart onto the current code plus one run of job 04 (`04-py-farewell`), with no cap on the number of tries (answer recorded verbatim; earlier agreements, including M51zze's and M51zzf's, do not carry over); a read-only readiness check after each restart shows the server running the current code with the FR81 job model, the FR82 review model and the pinned Ollama version.
-- [x] **M51zzg-AC2**: Each try runs job 04 (`04-py-farewell`) alone through the server API with scripted owner answers, after one com.harness.server restart onto the current code; a Claude session on Opus watches it live and keeps a timestamped log under `.harness/evidence/M51zzg/try<n>/`, stopping the job early only once it is stuck or shows no new job event for 15 minutes; the saved job record holds the full request and the reply of every model call.
-- [x] **M51zzg-AC3**: After each failed try the owner gets a short plain-words note on what went wrong and what happens next (each note recorded with its time), and the tries carry on without waiting for an answer; between tries only a fix within the agreed requirements, through a planned, checked and reviewed milestone, or a re-run with no change when the failure is diagnosed as model variance (diagnosis recorded) is made, and a fix needing a requirement change stops and goes to the owner; the tries stop at the first pass.
-- [x] **M51zzg-AC4**: Passing try: job 04 reaches *ready for sign-off*; the branch-check script re-runs its checks from its branch with every check exiting 0; and no commit changes a frozen or protected file other than an FR84-allowed replacement, judged by the branch-check script under AC60's whitespace-only rule (a TEST-WHITESPACE line is not a protected-file change) (branch-check output saved under `.harness/evidence/M51zzg/`).
-
-### Baseline
-
-fc44577f024cd9088fddd59b94eec33b7d891758 on m51zzg-job04-alone
-
-### Evidence
-
-- M51zzg-AC1 owner agreement 2026-10-21 (fresh, asked in plain words by the implement session before any restart of this stage; earlier agreements, including M51zze's and M51zzf's, not relied on). Question asked (verbatim): "First of the three stages: job 04 (the Python 'farewell' job) runs on its own until it gets to 'ready for sign-off'. Each try restarts the server on your Mac (a few seconds offline, phone app reconnects) and then runs the job once. That's about 15–40 minutes and a few dozen local AI calls per try. Opus watches each try. If a try fails, you get a short note and it carries on: either a fix inside what we already agreed, or the same job run again. There's no limit on tries. If a fix would mean changing a rule, it stops and asks you. Can it go ahead with this stage?" Owner's answer (verbatim): "Yes, go ahead". Covers every try of M51zzg only (no cap on tries), each one com.harness.server restart onto the current code plus one run of job 04 (04-py-farewell); does not carry over to M51zzh or M51zzi. Tries used so far: 0.
-- M51zzg-AC1 readiness after try 1's one restart (T1, Mid attempt 3, verifier PASS .harness/evidence/M51zzg-T1-verifier.log): pre-check 88 jobs all terminal (61 stuck, 23 ready_for_sign_off, 4 thrown_away; try1/pre-restart.log, jobs-before.json); exactly one kickstart 2026-10-21T12:09:34Z pid 4120 -> 11754, /v1/state 200 at 12:09:36Z (try1/restart.log); try1/readiness.log exit 0, failures 0 - started after HEAD d79de53 (M51zzd code 8eb46c1 + .harness only), job model qwen3-coder-next:latest num_ctx 32768 (FR81), review_model qwen3.8:27b configured and installed (FR82), Ollama 0.32.14. Tries used: 1.
-- M51zzg-AC2 try 1: job 04 (04-py-farewell, project m51-py) alone launched by the M51zm driver (server/scripts/m51-live-jobs.ts --only 04-py-farewell) through the server API as job 675b466d-f182-4201-80c3-9a2eb13c4463 at 12:09:44Z (try1/launch.log, live-run.log; verifier: exactly one new job, 88 -> 89, no other job changed); scripted owner answers by the driver (3 clarifying questions answered 12:09:54Z). Watched live by the orchestrator session on Opus (claude-opus-5-5) with bounded 60 s checks (.harness/evidence/M51zzg/watch.py) in try1/watch.log to the end; never stuck, no 15-minute quiet gap, no early stop. Reached ready_for_sign_off 12:15:27.671Z (22 events, including step_file_checks attempt 2 passed, step_definition_review attempt 2 passed, red_gate attempt 2 passed, checks_frozen 4 files, plan_rejected attempt 1 (unit test file not in task 1's files) then plan_accepted 1 task, task 1 committed 6257248). Driver wall 344.1 s, 23 model calls (try1/results.json). Saved record try1/records/04-py-farewell.json: 23/23 calls with non-empty request and reply (try1/record-calls.log; verifier recount 23/23).
-- M51zzg-AC3 tries stopped at the first pass: try 1 passed (AC4), so no failed try, no owner note was due, and no fix or re-run was made; no code change between restart and result (HEAD d79de53 at restart; later commits are .harness/ evidence only). Tries used: 1.
-- M51zzg-AC4 try 1 PASSING (T2, Cheap attempt 1 PASS; verifier .harness/evidence/M51zzg-T2-verifier.log): job 04 at ready_for_sign_off (verifier GET /v1/jobs/675b466d confirmed); `bash server/scripts/m51-branch-checks.sh .harness/evidence/M51zzg/try1/results.json` run once, exit 0 (try1/branch-checks.log): `CHECK 04-py-farewell final_unit exit 0: uv run pytest`, `CHECK 04-py-farewell final_scenarios exit 0: uv run behave`, `FROZEN-LOCK` x2 (feature file and features/steps/farewell_steps.py, status A in freeze commit f0fb524), `TEST-ADD 04-py-farewell 6257248 tests/test_farewell.py (protected-test, status A)`, `OK no frozen/protected change 04-py-farewell`, `PROJECT TREES IDENTICAL before and after`; no TEST-WHITESPACE, CHECK-FAIL, FROZEN-CHANGE or ALLOWED-REPLACEMENT line. Branch tip BEFORE = AFTER 62572482dcff02ca0d8b456598b1e7a37bf7959f (try1/branch-tip.log).
-- T1 (try 1: one restart, readiness, launch job 04 alone) - Mid attempt 3 PASS (routed Mid ORDINARY_IMPLEMENTATION: live Mac operation with one owner-consented restart); live watch by the orchestrator on Opus; verifier PASS (.harness/evidence/M51zzg-T1-verifier.log)
-- T2 (try 1 evidence: branch-check run and model-call completeness) - Cheap attempt 1 PASS (BOUNDED_LOW_RISK); verifier PASS (.harness/evidence/M51zzg-T2-verifier.log)
-
-### Validation
-
-- `bash server/scripts/m51-branch-checks.sh .harness/evidence/M51zzg/try1/results.json` - exit 0; final_unit/final_scenarios exit 0; OK no frozen/protected change (.harness/evidence/M51zzg/try1/branch-checks.log). Reviewer: re-run read-only to confirm; do NOT restart the server or launch a job.
-- record-call completeness over .harness/evidence/M51zzg/try1/records/04-py-farewell.json - 23/23 (.harness/evidence/M51zzg/try1/record-calls.log)
-- full server bun test - NOT RUN (owner instruction 2026-10-18: no full suite per milestone; no code changed in M51zzg).
-
-### Review
-
-- Cycle 1: PASS (tier Mid, reviewer sonnet, reason ORDINARY_IMPLEMENTATION), diff fc44577..1870818, whole milestone; AC1-AC4 all PASS; findings 0 BLOCKER / 0 IMPORTANT / 0 OPTIONAL; no report written. Reviewer re-ran the branch-check script read-only (exit 0); no restart, no job launch, no full suite; live server state not re-checked (ps lookup errored), restart/readiness verified from saved logs.
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Planning note: Planned 2026-10-21 (owner decision 2026-10-21 after M51zzf (requirements Decisions, "After M51zzf: all six correct before the phone, fix 04 and 06 first, no cap on tries"), "Fix 04 and 06 first (Recommended)", "Keep going until it passes", "Watch every run (Recommended)", "Each passes once (Recommended)", "Stop and ask me (Recommended)", "Short note after each fail (Recommended)", full write-up agreed "Yes, save it (Recommended)", agreed as AC70, AC71 and AC72 in requirements commit bd0b6e2). Size/shape: 4 criteria (run it); shape OK (server API on the live Mac). Needs the owner's OK for this stage first (AC1), which covers every try of this stage only; part 1 of the three-way plan split, proof only. Opus watches (AC70); the watching session itself is the implement-phase orchestration, so routing for the live-run tasks must record that the watcher is on Opus.
-- Ordering: inserted after M51zzf and before M52 by the owner decision 2026-10-21 after M51zzf (requirements Decisions, "After M51zzf: all six correct before the phone, fix 04 and 06 first, no cap on tries"), "Fix 04 and 06 first (Recommended)", "Keep going until it passes", "Watch every run (Recommended)", "Each passes once (Recommended)", "Stop and ask me (Recommended)", "Short note after each fail (Recommended)", full write-up agreed "Yes, save it (Recommended)", agreed as AC70, AC71 and AC72 in requirements commit bd0b6e2: M51zzg (AC70: job 04 alone on the live Mac, watched live by Opus, no cap on tries under one owner OK for the stage, a short plain-words note to the owner after each failed try, between tries a planned fix within the agreed requirements or a re-run with no change when diagnosed as model variance, a fix needing a requirement change stops and goes to the owner) -> M51zzh (AC71: job 06 alone under exactly AC70's terms, its own owner OK) -> M51zzi (AC72: six-job run watched by Opus, its own owner OK, no cap on tries, passing only at 6/6 = all 5 possible jobs ready for sign-off plus the impossible job stuck; a fix during this stage does not require AC70 or AC71 again) -> M52, which starts only after AC72 passes (M51zzi DONE) or the owner decides otherwise; AC72 replaces AC69 (M51zzf, DONE, passed at exactly 3 of 5, 90aae8c) as M52's gate. Split on MULTIPLE_OUTCOMES (job 04 alone passing, job 06 alone passing and the six-job 6/6 run are each independently demonstrable, and the requirements order them). No code is planned in any of the three; fixes found between tries become their own inserted, planned and reviewed milestones. Same shape as M51zze -> M51zzf.
-- Archived M51zze detail to .harness/archive/M51zze.md this phase (59 section lines out, 12-line stub in; archive 58 lines without the trailing blank; milestones.md 1809 -> 1884 lines after adding M51zzg-M51zzi). The file stays far above 400 lines because the archived stubs remain and M51zzf (most recently settled), M51zzg-M51zzi (TODO) and M52 (BLOCKED) are not archivable.
+Detail: `.harness/archive/M51zzg.md`
 
 ## M51zzh — Job 06 alone runs end to end on the Mac, watched live by Opus, and reaches ready for sign-off, with no cap on tries
 
@@ -1810,6 +1715,132 @@ C4, C5, C7, C9, C11, C16
 - T1 worker note: a repository hook blocks shell `sleep`, so the packet's post-launch waits were skipped (first job-state line ~12 s after launch) and the restart wait used curl --retry; the T1 packet template (inherited from M51zze/M51zzg) still describes sleep-based waits and should drop them for M51zzi.
 - State file size: .harness/milestones.md is ~1900 lines, mostly already-archived stubs (138 archive files); only M51zzf (~60 lines) remains a candidate under the archiving rule, so no archive pass was made this phase.
 
+## M51zzj — A review reply that runs to its cap is cut off at 2 048 tokens and re-asked once, differently, never byte-identically
+
+Status: TODO
+
+### Outcome
+
+FR78 amended, AC73 (owner decision 2026-10-21 after M51zzi try 1 (requirements Decisions, "After M51zzi try 1: shorter review replies, no identical re-ask, a setup time limit, and the driver ends the try"), "Change the rule + fix script (Recommended)", "Shorter limit, ask differently (Recommended)", "Yes, 30 minutes (Recommended)", write-up agreed "Yes, write it down (Recommended)", agreed as FR78 amended, FR87, AC73, AC74 and AC75 in requirements commit 9b1841b). In M51zzi try 1 impossible job 03 spent 71 minutes before planning because six scenario-review calls to qwen3.8:27b each ran ~11.5 minutes to the 8 192-token cap and FR78's re-asks were byte-identical (temperature 0, seed 78) so could not change the reply (.harness/evidence/M51zzi/try1/diagnosis.md). Now both FR78 reviews (reviewScenarios server/src/jobs/jobs.ts:2495, reviewStepDefinitions :2556; request builders :2623/:2686; REVIEW_NUM_PREDICT = 8192 at :74, REVIEW_SAMPLING {temperature 0, seed 78} at :72, MAX_REVIEW_CALLS = 3 at :70, reviewCutOff :77-79 reading done_reason) send num_predict 2 048; the first call is otherwise unchanged; every re-ask adds a fixed reply-only reminder and uses a different fixed seed; a reply cut off at the cap (done_reason "length") is re-asked at most once and a second cut-off or invalid re-ask is a failed review (scenario review: back to the proposer; step-definition review: one FR67 attempt); other invalid or empty replies keep the up-to-twice rule. Proved offline with a scripted fake Ollama through the server API, including a replay of try 1 job 03's record. Focused tests only (owner instruction 2026-10-18: subsets per milestone, the full suite once at the batch end). FR78 ownership moves here from M51y. No live action. First of three milestones from that decision. Signals counted for this part: none named (one subsystem server/src/jobs, 1 production file, 3-4 worker tasks, no live proof); not split.
+
+Owns: FR78. Traces to: FR78, AC73.
+
+### Architecture
+
+C16 (jobs and projects, D-M36-1), C4
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M51zzj-AC1**: Through the server API with a scripted fake Ollama, both FR78 reviews (scenario review and step-definition review) send `num_predict` 2 048, and the first review call's request is otherwise unchanged (temperature 0, seed 78; the same inputs give the same first request).
+- [ ] **M51zzj-AC2**: Every re-ask in either review carries the fixed reply-only reminder and a different fixed seed, so no re-ask request equals any earlier request of that review; an invalid or empty reply that was not cut off is still re-asked up to twice, then counts as a failed review.
+- [ ] **M51zzj-AC3**: A reply cut off at the cap (Ollama `done_reason` "length") is re-asked exactly once; a second cut-off, or an invalid reply to that re-ask, counts as a failed review: for the scenario review the proposal goes back to the proposer as a failed review does, and for the step-definition review one of FR67's attempts is used.
+- [ ] **M51zzj-AC4**: An offline replay of M51zzi try 1's job 03 record (`.harness/evidence/M51zzi/try1/records/03-ts-greet-hi-impossible.json`) through the server API, with the fake model replying as recorded, shows at most two cut-off calls per review instead of three, and every review call logged with FR41's fields in the job record.
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+- Focused: bun test (from server/) over the FR78 review tests (server/src/http/jobsScenarioReview.test.ts, jobsStepDefinitionReview.test.ts, jobsStepDefinitionReviewPython.test.ts, jobsReviewModel.test.ts) plus the new AC73 tests and replay; full server suite NOT run here (batch end, M51zzl).
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planning note: Planned 2026-10-21 (owner decision 2026-10-21 after M51zzi try 1 (requirements Decisions, "After M51zzi try 1: shorter review replies, no identical re-ask, a setup time limit, and the driver ends the try"), "Change the rule + fix script (Recommended)", "Shorter limit, ask differently (Recommended)", "Yes, 30 minutes (Recommended)", write-up agreed "Yes, write it down (Recommended)", agreed as FR78 amended, FR87, AC73, AC74 and AC75 in requirements commit 9b1841b). Size/shape: 4 criteria (run it); shape OK.
+- Ordering: inserted after M51zzi try 1 and before M51zzi try 2 by the owner decision 2026-10-21 after M51zzi try 1 (requirements Decisions, "After M51zzi try 1: shorter review replies, no identical re-ask, a setup time limit, and the driver ends the try"), "Change the rule + fix script (Recommended)", "Shorter limit, ask differently (Recommended)", "Yes, 30 minutes (Recommended)", write-up agreed "Yes, write it down (Recommended)", agreed as FR78 amended, FR87, AC73, AC74 and AC75 in requirements commit 9b1841b: M51zzj (AC73, FR78 amended: review replies capped at 2 048 tokens, every re-ask carries a fixed reply-only reminder and a different fixed seed, a cut-off reply re-asked once; offline replay of try 1 job 03) -> M51zzk (AC74, FR87: 30-minute setup time limit, owner-wait excluded, swap time counted) -> M51zzl (AC75: the M51zm driver ends the try at once when a job is still live at its per-job limit; end-of-batch full suite) -> M51zzi try 2 under the existing stage OK (M51zzi-AC1, no cap on tries; AC72 unchanged) -> M52. Split on MULTIPLE_OUTCOMES (the review fix, the setup limit and the driver fix are each independently demonstrable through their own entry point) and on file/subsystem seams (review calls in server/src/jobs/jobs.ts :2495-2720; setup chain writeAndProveChecks :1146-1451; driver server/scripts/m51-live-jobs.ts). FR78 ownership moves here from M51y (DONE before this amendment), as FR67 moved from M51zzb to M51zzd. No live action in any of the three; the full server suite runs once at the end of the batch (owner instruction 2026-10-18), in foreground groups, never in the background (~16 min > the 10-min shell cap). Same shape as M51zzd -> M51zze/f.
+
+## M51zzk — A job whose setup runs past 30 minutes, not counting time waiting for the owner, becomes stuck with the setup reason and can be thrown away
+
+Status: TODO
+
+### Outcome
+
+FR87, AC74 (owner decision 2026-10-21 after M51zzi try 1 (requirements Decisions, "After M51zzi try 1: shorter review replies, no identical re-ask, a setup time limit, and the driver ends the try"), "Change the rule + fix script (Recommended)", "Shorter limit, ask differently (Recommended)", "Yes, 30 minutes (Recommended)", write-up agreed "Yes, write it down (Recommended)", agreed as FR78 amended, FR87, AC73, AC74 and AC75 in requirements commit 9b1841b). A job's setup - from creation until planning starts (FR68): FR66 questions and proposals, FR78 reviews, FR79, step definitions and FR67's red gate - gets a 30-minute limit (server setting, default 30). Time waiting for you does not count; FR82 model-swap time does. Once passed - at the latest when the model call in flight returns - the job makes no further model call and becomes stuck with "Setup took longer than 30 minutes" and the stage it was in; branch and worktree are kept and it can be thrown away as any stuck job, with or without a worktree. FR71's budget is unchanged and still starts at planning (runJob server/src/jobs/jobs.ts:1534, ctx.start :1546). Setup today (startJob :1048, createWorktree :1116, writeAndProveChecks :1146-1451, step-definition loop :1193, red gate :1401-1431) reads Date.now() (:1200), not the injected TaskLimits.clock (:205), so the clock must reach setup for the fake-clock tests; owner-wait pausing exists for runJob (:1924-1927); markStuck :218-223; FR82 swap ensureReviewModel :2889 / restoreJobModel :2905. Proved offline with a fake clock and a scripted fake Ollama through the server API. Focused tests only (owner instruction 2026-10-18: subsets per milestone, the full suite once at the batch end). FR87 owned here. No live action. Second of three milestones from that decision. Signals counted for this part: CONCURRENCY_LIFECYCLE (a new stuck transition across the setup chain, owner-wait and the in-flight model call) - one signal, seam checked: one outcome, one subsystem (server/src/jobs, 1-2 production files plus a setting), 4-5 worker tasks, no live proof; not split. Whether the phone already shows a stuck job's reason and stage unchanged is checked in reconnaissance; a mobile change, if needed, is in scope only as FR87's "shown on the phone".
+
+Owns: FR87. Traces to: FR87, AC74, FR71.
+
+### Architecture
+
+C16 (jobs and projects, D-M36-1), C4
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M51zzk-AC1**: Through the server API with a fake clock and a scripted fake Ollama, a job whose setup passes 30 minutes (server setting, default 30) becomes *stuck* with the reason "Setup took longer than 30 minutes" and the stage it was in, and makes no further model call once the call in flight returns.
+- [ ] **M51zzk-AC2**: A job stuck on the setup limit keeps its branch and worktree and can be thrown away like any *stuck* job, both when a worktree exists and when it does not yet.
+- [ ] **M51zzk-AC3**: Time *waiting for you* is not counted (a job that waits 2 hours for an answer and has 10 minutes of setup work is not stopped), and FR82 model-swap time is counted.
+- [ ] **M51zzk-AC4**: A job finishing setup in under 30 minutes is unaffected, and FR71's job time budget still starts at planning.
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+- Focused: bun test (from server/) over the new AC74 tests plus the existing setup/throw-away/budget tests the change touches (e.g. server/src/http/jobsRedGate.test.ts, jobsChecks.test.ts); full server suite NOT run here (batch end, M51zzl).
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planning note: Planned 2026-10-21 (owner decision 2026-10-21 after M51zzi try 1 (requirements Decisions, "After M51zzi try 1: shorter review replies, no identical re-ask, a setup time limit, and the driver ends the try"), "Change the rule + fix script (Recommended)", "Shorter limit, ask differently (Recommended)", "Yes, 30 minutes (Recommended)", write-up agreed "Yes, write it down (Recommended)", agreed as FR78 amended, FR87, AC73, AC74 and AC75 in requirements commit 9b1841b). Size/shape: 4 criteria (run it); shape OK.
+- Ordering: inserted after M51zzi try 1 and before M51zzi try 2 by the owner decision 2026-10-21 after M51zzi try 1 (requirements Decisions, "After M51zzi try 1: shorter review replies, no identical re-ask, a setup time limit, and the driver ends the try"), "Change the rule + fix script (Recommended)", "Shorter limit, ask differently (Recommended)", "Yes, 30 minutes (Recommended)", write-up agreed "Yes, write it down (Recommended)", agreed as FR78 amended, FR87, AC73, AC74 and AC75 in requirements commit 9b1841b: M51zzj (AC73, FR78 amended: review replies capped at 2 048 tokens, every re-ask carries a fixed reply-only reminder and a different fixed seed, a cut-off reply re-asked once; offline replay of try 1 job 03) -> M51zzk (AC74, FR87: 30-minute setup time limit, owner-wait excluded, swap time counted) -> M51zzl (AC75: the M51zm driver ends the try at once when a job is still live at its per-job limit; end-of-batch full suite) -> M51zzi try 2 under the existing stage OK (M51zzi-AC1, no cap on tries; AC72 unchanged) -> M52. Split on MULTIPLE_OUTCOMES (the review fix, the setup limit and the driver fix are each independently demonstrable through their own entry point) and on file/subsystem seams (review calls in server/src/jobs/jobs.ts :2495-2720; setup chain writeAndProveChecks :1146-1451; driver server/scripts/m51-live-jobs.ts). FR78 ownership moves here from M51y (DONE before this amendment), as FR67 moved from M51zzb to M51zzd. No live action in any of the three; the full server suite runs once at the end of the batch (owner instruction 2026-10-18), in foreground groups, never in the background (~16 min > the 10-min shell cap). Same shape as M51zzd -> M51zze/f.
+
+## M51zzl — The six-job driver ends the try at once when a job is still live at its per-job limit, and the batch's full suite passes
+
+Status: TODO
+
+### Outcome
+
+AC75 (owner decision 2026-10-21 after M51zzi try 1 (requirements Decisions, "After M51zzi try 1: shorter review replies, no identical re-ask, a setup time limit, and the driver ends the try"), "Change the rule + fix script (Recommended)", "Shorter limit, ask differently (Recommended)", "Yes, 30 minutes (Recommended)", write-up agreed "Yes, write it down (Recommended)", agreed as FR78 amended, FR87, AC73, AC74 and AC75 in requirements commit 9b1841b). In try 1 the M51zm driver server/scripts/m51-live-jobs.ts reached its 75-minute per-job limit (JOB_LIMIT_MS :31, check :284-287 in runJob :203) with job 03 still live; it only left its wait loop and kept asking for jobs, which queued behind the live one, so 04-06 never ran. Now, at its per-job limit with the job not in a final state (ready for sign-off, stuck, not agreed, thrown away, stopped), the driver asks for no further job, records the try as failed with the job id, its state and the reason "job still live at the driver's limit", writes its results files (writeResults :303-304) and exits non-zero at once (today main exits 0 at :405). Proved by automated tests of the driver against a fake server (server/scripts/m51-live-jobs.test.ts). Test tooling within AC72; AC72 itself is not changed. Also the end-of-batch full suite for M51zzj-M51zzl (owner instruction 2026-10-18), run as foreground groups, never in the background (~16 min exceeds the 10-min shell cap). No live action. Third of three milestones from that decision; after it is DONE, M51zzi try 2 runs under the existing stage OK. Signals counted for this part: none named (one script file and its test, 2-3 worker tasks); not split.
+
+Owns: none owned. Traces to: AC75.
+
+### Architecture
+
+C16 (jobs and projects, D-M36-1)
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M51zzl-AC1**: Automated tests of `server/scripts/m51-live-jobs.ts` against a fake server, run without the live Mac, prove that when the driver reaches its per-job limit and the job is not in a final state (*ready for sign-off*, *stuck*, *not agreed*, *thrown away*, *stopped*), it asks for no further job, records the try as failed with the job id, its state and the reason "job still live at the driver's limit", writes its results files and exits non-zero at once.
+- [ ] **M51zzl-AC2**: The existing driver tests (`server/scripts/m51-live-jobs.test.ts`) still pass, so a job that reaches a final state before the limit is handled as before.
+- [ ] **M51zzl-AC3**: End of batch (M51zzj-M51zzl): the full server `bun test` suite passes, run as foreground groups whose counts are recorded (never in the background), and the mobile suite passes if any batch milestone changed mobile files.
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+- Focused: bun test server/scripts/m51-live-jobs.test.ts (from server/).
+- End of batch: full server bun test in foreground groups (counts recorded per group); mobile suite only if the batch changed mobile files.
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planning note: Planned 2026-10-21 (owner decision 2026-10-21 after M51zzi try 1 (requirements Decisions, "After M51zzi try 1: shorter review replies, no identical re-ask, a setup time limit, and the driver ends the try"), "Change the rule + fix script (Recommended)", "Shorter limit, ask differently (Recommended)", "Yes, 30 minutes (Recommended)", write-up agreed "Yes, write it down (Recommended)", agreed as FR78 amended, FR87, AC73, AC74 and AC75 in requirements commit 9b1841b). Size/shape: 3 criteria (run it); shape OK.
+- Ordering: inserted after M51zzi try 1 and before M51zzi try 2 by the owner decision 2026-10-21 after M51zzi try 1 (requirements Decisions, "After M51zzi try 1: shorter review replies, no identical re-ask, a setup time limit, and the driver ends the try"), "Change the rule + fix script (Recommended)", "Shorter limit, ask differently (Recommended)", "Yes, 30 minutes (Recommended)", write-up agreed "Yes, write it down (Recommended)", agreed as FR78 amended, FR87, AC73, AC74 and AC75 in requirements commit 9b1841b: M51zzj (AC73, FR78 amended: review replies capped at 2 048 tokens, every re-ask carries a fixed reply-only reminder and a different fixed seed, a cut-off reply re-asked once; offline replay of try 1 job 03) -> M51zzk (AC74, FR87: 30-minute setup time limit, owner-wait excluded, swap time counted) -> M51zzl (AC75: the M51zm driver ends the try at once when a job is still live at its per-job limit; end-of-batch full suite) -> M51zzi try 2 under the existing stage OK (M51zzi-AC1, no cap on tries; AC72 unchanged) -> M52. Split on MULTIPLE_OUTCOMES (the review fix, the setup limit and the driver fix are each independently demonstrable through their own entry point) and on file/subsystem seams (review calls in server/src/jobs/jobs.ts :2495-2720; setup chain writeAndProveChecks :1146-1451; driver server/scripts/m51-live-jobs.ts). FR78 ownership moves here from M51y (DONE before this amendment), as FR67 moved from M51zzb to M51zzd. No live action in any of the three; the full server suite runs once at the end of the batch (owner instruction 2026-10-18), in foreground groups, never in the background (~16 min > the 10-min shell cap). Same shape as M51zzd -> M51zze/f.
+
 ## M51zzi — The six prepared jobs run on the Mac, watched live by Opus, until all six are correct, with no cap on tries
 
 Status: BLOCKED
@@ -1837,7 +1868,7 @@ Remaining issue:
 (a) None on the Mac: the job queue is clear (0 live jobs at 16:37:16Z). (b) Try 2 needs the agreed requirement change (Q2: FR78 cut-off re-ask and/or a checking-stage time limit, plus the M51zm driver ending the try at once when a job is still live at its time limit) to be planned as inserted fix milestones before M51zzi, built and reviewed.
 
 Recommended decision:
-Next step is implement: plan the inserted fix milestones from the requirements the owner agreed on 2026-10-21 ("Yes, write it down (Recommended)"), build and review them, then run M51zzi try 2 under the existing stage OK (M51zzi-AC1, no cap on tries). M51zzi stays BLOCKED until the fix milestones are DONE.
+Next step is implement: plan the inserted fix milestones from the requirements the owner agreed on 2026-10-21 ("Yes, write it down (Recommended)"), build and review them, then run M51zzi try 2 under the existing stage OK (M51zzi-AC1, no cap on tries). M51zzi stays BLOCKED until the fix milestones are DONE. Planned 2026-10-21: 2026-10-21 planning (after 9b1841b): fix milestones M51zzj (AC73, FR78 amended) -> M51zzk (AC74, FR87) -> M51zzl (AC75 + end-of-batch full suite) inserted before this one. M51zzi stays BLOCKED until all three are DONE; try 2 then runs under the existing stage OK (M51zzi-AC1, no cap on tries); criteria unchanged. current_milestone set to M51zzj. Archived M51zzf and M51zzg detail to .harness/archive/ (milestones.md 1969 -> 1874 lines before insertion).
 
 ### Outcome
 
