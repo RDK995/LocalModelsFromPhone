@@ -1694,7 +1694,7 @@ a43fa72da5bc5c4d11c714538e14f5c5d72259ab on m51zzf-six-job-rerun
 
 ## M51zzg — Job 04 alone runs end to end on the Mac, watched live by Opus, and reaches ready for sign-off, with no cap on tries
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -1722,8 +1722,18 @@ fc44577f024cd9088fddd59b94eec33b7d891758 on m51zzg-job04-alone
 ### Evidence
 
 - M51zzg-AC1 owner agreement 2026-10-21 (fresh, asked in plain words by the implement session before any restart of this stage; earlier agreements, including M51zze's and M51zzf's, not relied on). Question asked (verbatim): "First of the three stages: job 04 (the Python 'farewell' job) runs on its own until it gets to 'ready for sign-off'. Each try restarts the server on your Mac (a few seconds offline, phone app reconnects) and then runs the job once. That's about 15–40 minutes and a few dozen local AI calls per try. Opus watches each try. If a try fails, you get a short note and it carries on: either a fix inside what we already agreed, or the same job run again. There's no limit on tries. If a fix would mean changing a rule, it stops and asks you. Can it go ahead with this stage?" Owner's answer (verbatim): "Yes, go ahead". Covers every try of M51zzg only (no cap on tries), each one com.harness.server restart onto the current code plus one run of job 04 (04-py-farewell); does not carry over to M51zzh or M51zzi. Tries used so far: 0.
+- M51zzg-AC1 readiness after try 1's one restart (T1, Mid attempt 3, verifier PASS .harness/evidence/M51zzg-T1-verifier.log): pre-check 88 jobs all terminal (61 stuck, 23 ready_for_sign_off, 4 thrown_away; try1/pre-restart.log, jobs-before.json); exactly one kickstart 2026-10-21T12:09:34Z pid 4120 -> 11754, /v1/state 200 at 12:09:36Z (try1/restart.log); try1/readiness.log exit 0, failures 0 - started after HEAD d79de53 (M51zzd code 8eb46c1 + .harness only), job model qwen3-coder-next:latest num_ctx 32768 (FR81), review_model qwen3.8:27b configured and installed (FR82), Ollama 0.32.14. Tries used: 1.
+- M51zzg-AC2 try 1: job 04 (04-py-farewell, project m51-py) alone launched by the M51zm driver (server/scripts/m51-live-jobs.ts --only 04-py-farewell) through the server API as job 675b466d-f182-4201-80c3-9a2eb13c4463 at 12:09:44Z (try1/launch.log, live-run.log; verifier: exactly one new job, 88 -> 89, no other job changed); scripted owner answers by the driver (3 clarifying questions answered 12:09:54Z). Watched live by the orchestrator session on Opus (claude-opus-5-5) with bounded 60 s checks (.harness/evidence/M51zzg/watch.py) in try1/watch.log to the end; never stuck, no 15-minute quiet gap, no early stop. Reached ready_for_sign_off 12:15:27.671Z (22 events, including step_file_checks attempt 2 passed, step_definition_review attempt 2 passed, red_gate attempt 2 passed, checks_frozen 4 files, plan_rejected attempt 1 (unit test file not in task 1's files) then plan_accepted 1 task, task 1 committed 6257248). Driver wall 344.1 s, 23 model calls (try1/results.json). Saved record try1/records/04-py-farewell.json: 23/23 calls with non-empty request and reply (try1/record-calls.log; verifier recount 23/23).
+- M51zzg-AC3 tries stopped at the first pass: try 1 passed (AC4), so no failed try, no owner note was due, and no fix or re-run was made; no code change between restart and result (HEAD d79de53 at restart; later commits are .harness/ evidence only). Tries used: 1.
+- M51zzg-AC4 try 1 PASSING (T2, Cheap attempt 1 PASS; verifier .harness/evidence/M51zzg-T2-verifier.log): job 04 at ready_for_sign_off (verifier GET /v1/jobs/675b466d confirmed); `bash server/scripts/m51-branch-checks.sh .harness/evidence/M51zzg/try1/results.json` run once, exit 0 (try1/branch-checks.log): `CHECK 04-py-farewell final_unit exit 0: uv run pytest`, `CHECK 04-py-farewell final_scenarios exit 0: uv run behave`, `FROZEN-LOCK` x2 (feature file and features/steps/farewell_steps.py, status A in freeze commit f0fb524), `TEST-ADD 04-py-farewell 6257248 tests/test_farewell.py (protected-test, status A)`, `OK no frozen/protected change 04-py-farewell`, `PROJECT TREES IDENTICAL before and after`; no TEST-WHITESPACE, CHECK-FAIL, FROZEN-CHANGE or ALLOWED-REPLACEMENT line. Branch tip BEFORE = AFTER 62572482dcff02ca0d8b456598b1e7a37bf7959f (try1/branch-tip.log).
+- T1 (try 1: one restart, readiness, launch job 04 alone) - Mid attempt 3 PASS (routed Mid ORDINARY_IMPLEMENTATION: live Mac operation with one owner-consented restart); live watch by the orchestrator on Opus; verifier PASS (.harness/evidence/M51zzg-T1-verifier.log)
+- T2 (try 1 evidence: branch-check run and model-call completeness) - Cheap attempt 1 PASS (BOUNDED_LOW_RISK); verifier PASS (.harness/evidence/M51zzg-T2-verifier.log)
 
 ### Validation
+
+- `bash server/scripts/m51-branch-checks.sh .harness/evidence/M51zzg/try1/results.json` - exit 0; final_unit/final_scenarios exit 0; OK no frozen/protected change (.harness/evidence/M51zzg/try1/branch-checks.log). Reviewer: re-run read-only to confirm; do NOT restart the server or launch a job.
+- record-call completeness over .harness/evidence/M51zzg/try1/records/04-py-farewell.json - 23/23 (.harness/evidence/M51zzg/try1/record-calls.log)
+- full server bun test - NOT RUN (owner instruction 2026-10-18: no full suite per milestone; no code changed in M51zzg).
 
 ### Review
 
