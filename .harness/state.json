@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M51zze",
+  "current_milestone": "M51zzf",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -32491,17 +32491,19 @@
       "architecture": "C4, C5, C7, C9, C11, C16",
       "requirements": [],
       "traces": "AC69, AC52, AC60",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "a43fa72da5bc5c4d11c714538e14f5c5d72259ab on m51zzf-six-job-rerun",
       "as_built": null,
       "criteria": [
         {
           "id": "M51zzf-AC1",
           "text": "Before any restart the owner is asked in plain words and agrees to one com.harness.server restart onto the current code plus one run of the six prepared jobs (answer recorded verbatim; earlier agreements, including M51zzc's and M51zze's, do not carry over); a read-only readiness check then shows the server running that code with the FR81 job model, the FR82 review model and the pinned Ollama version.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "M51zzf-AC1 Owner OK (fresh, asked in plain words by the implement session 2026-10-21, before any restart; earlier agreements including M51zzc's and M51zze's not relied on). Question (verbatim): \"Job 01 just passed alone after the last fix. The next step is to run all six practice jobs again on the Mac, one time only, to check the fix holds and didn't break the others. To do it I'll restart the Mac's background coding server once so it runs the latest code, then let the six jobs run by themselves. It takes a few hours, and nothing gets merged or pushed. It passes if at least 3 of the 5 jobs that can be finished get finished, and the one that's built to be impossible gets stuck. If it fails, there's no retry: I stop and come back to you. Go ahead?\" Answer (verbatim): \"Yes, run all six (Recommended)\". Covers exactly one com.harness.server restart onto the current code plus one run of the six prepared jobs, no retry."
+          ]
         },
         {
           "id": "M51zzf-AC2",
@@ -32530,7 +32532,30 @@
         "Planning note: Planned 2026-10-21 (owner decision 2026-10-21 after M51zzc job 01 (requirements Decisions, \"After M51zzc: catch checks that cannot pass, prove on job 01, then all six again\"), \"Fix first, then run (Recommended)\", \"Stop and ask me (Recommended)\", \"Same bar, 3 of 5 (Recommended)\", full write-up agreed \"Yes, save it (Recommended)\", agreed as FR67 amended, AC67, AC68 and AC69 in requirements commit dfc9e84). Size/shape: 4 criteria (run it); shape OK (server API on the live Mac). Needs a fresh owner OK first (AC1); part 3 of the three-way plan split, proof only."
       ],
       "reviews": [],
-      "tasks": []
+      "tasks": [
+        {
+          "id": "M51zzf-T1",
+          "packet": ".harness/tasks/M51zzf-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "live Mac operation with one owner-consented restart and one detached driver launch"
+          },
+          "attempts": []
+        },
+        {
+          "id": "M51zzf-T2",
+          "packet": ".harness/tasks/M51zzf-T2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "bounded wait on a live run plus read-only evidence extraction across six job records"
+          },
+          "attempts": []
+        }
+      ]
     },
     "M52": {
       "id": "M52",
