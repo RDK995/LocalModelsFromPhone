@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M51zzd",
+  "current_milestone": "M51zze",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -32364,17 +32364,19 @@
       "architecture": "C4, C5, C7, C9, C11, C16",
       "requirements": [],
       "traces": "AC68, AC60",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "8eb46c161d38e5044ac1ea8f36d4b5c34262ddfd on m51zze-job01-unpassable-fix",
       "as_built": null,
       "criteria": [
         {
           "id": "M51zze-AC1",
           "text": "Before any restart the owner is asked in plain words and agrees to up to 3 tries, each one com.harness.server restart onto the current code plus one run of job 01 (answer recorded verbatim; earlier agreements, including M51zx's and M51zzc's, do not carry over); a read-only readiness check then shows the server running that code with the FR81 job model, the FR82 review model and the pinned Ollama version.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "M51zze-AC1 owner agreement 2026-10-21 (fresh, asked in plain words by the implement session before any dispatch or Mac change; earlier agreements, including M51zx's and M51zzc's, not relied on). Question asked (verbatim): \"Job 01 kept getting stuck because it was writing a check that could never pass. That's fixed now. Next we test the fix for real by running job 01 on its own on your Mac while I watch. For each try I restart the Ken Code server on the Mac so it uses the new code, then run job 01 once. If a try fails, I fix the problem properly (built, checked and reviewed) and try again, up to 3 tries in total. If a fix would need one of our agreed rules changed, I stop and ask you first. While it runs the Mac's AI models are busy, so chat on the Mac will be slow. Expect roughly an hour per try. Is that OK?\" Owner's answer (selected option, verbatim): \"Yes, up to 3 tries (Recommended)\" - \"I restart the server and run job 01, up to 3 times. I stop at the first pass. Chat on the Mac is slow while it runs.\" Covers up to 3 tries, each one com.harness.server restart onto the current code plus one run of job 01 (01-ts-farewell), for M51zze only; does not carry over to M51zzf. Tries used so far: 0 of 3."
+          ]
         },
         {
           "id": "M51zze-AC2",
