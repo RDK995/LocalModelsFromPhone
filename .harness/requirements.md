@@ -736,7 +736,16 @@ requirements → milestones → review flow) come later.
   expected and is not a reason to fail. A failure uses one of FR67's attempts. Both reviews run
   with temperature 0 and a fixed seed, so the same inputs get the same verdict. Every review call is logged with FR41's fields
   in the job record (FR76); an invalid or empty verdict is re-asked up to twice, then counts as a
-  failed review.
+  failed review. (Amended 2026-10-21, owner decision after M51zzi try 1: each review reply is
+  capped at 2 048 tokens (`num_predict`; was 8 192), about twice the longest valid review reply
+  recorded under FR82's review model (4 565 characters) and well above the 95th percentile
+  (1 733 characters scenario, 1 069 step-definition). Every re-ask adds a fixed reminder to reply
+  with only the JSON verdict and uses a different fixed seed from the first call, so a re-ask is
+  never a byte-identical request; the first call is unchanged, so the same inputs still get the
+  same first verdict. A reply cut off at the cap (Ollama `done_reason` "length") is re-asked at
+  most once; if that re-ask is also cut off, or is invalid, it counts as a failed review (for (A),
+  the proposal goes back to the proposer as a failed review does; for (B), it uses one of FR67's
+  attempts). Other invalid or empty replies keep the up-to-twice rule.)
 - [FR79] **Lint and typecheck the test files before locking.** After the model writes step
   definitions, the server runs the project's safe automatic fixes on just those files (the
   formatter, and the linter's fix mode where its language tool has one, e.g. `ruff check --fix`),
@@ -790,6 +799,15 @@ requirements → milestones → review flow) come later.
   definition; the starter kits (FR64) do not change. The request, the owner's answer and the old
   and new code are kept in the job record (FR76).
 
+- [FR87] **A time limit on setup** (added 2026-10-21, owner decision after M51zzi try 1). A job's
+  setup — from the job being created until planning starts (FR68): FR66's questions and
+  proposals, FR78's reviews, FR79, the step definitions and FR67's red gate — has a limit of 30
+  minutes (server setting, default 30). Time the job spends *waiting for you* does not count;
+  FR82's model-swap time does. Once the limit is passed — at the latest when the model call in
+  flight returns — the job makes no further model call and becomes *stuck* with the reason "Setup
+  took longer than 30 minutes" and the stage it was in shown on the phone; any branch and
+  worktree are kept, and the owner can throw it away from there as from any *stuck* job, whether
+  or not a worktree exists yet. FR71's job time budget is unchanged and still starts at planning.
 - [FR85] **Top navigation is a ☰ menu** (added 2026-10-19, owner report during M52). On the
   conversations list and in the chat screen, the in-screen row of header links is replaced by one ☰
   button that always stays within the screen width at phone size. Tapping it opens a drop-down
@@ -1339,6 +1357,31 @@ All proven against the live Mac Studio and Ollama, not mocks.
     The tries stop at the first pass; a fix made during this stage does not require AC70 or AC71
     to be repeated. Send-backs and plan attempts per job are recorded. M52 starts only after AC72
     passes or the owner decides otherwise.
+73. **AC73** — Shorter review replies and no identical re-ask (FR78 as amended 2026-10-21):
+    automated tests with a scripted fake Ollama, run without the live Mac, prove that both FR78
+    reviews send `num_predict` 2 048; that the first review call's request is unchanged
+    (temperature 0, seed 78, same inputs give the same request); that every re-ask carries the
+    reply-only reminder and a different seed, so no re-ask equals an earlier request; that a reply
+    cut off at the cap is re-asked exactly once and a second cut-off counts as a failed review
+    (scenario review: the proposal goes back to the proposer; step-definition review: one FR67
+    attempt is used); and that other invalid replies are still re-asked up to twice. An offline
+    replay of M51zzi try 1's job 03 record (`.harness/evidence/M51zzi/try1/records/`), with the
+    fake model replying as recorded, shows at most two cut-off calls per review instead of three.
+74. **AC74** — Setup time limit (FR87): automated tests with a fake clock and a scripted fake
+    Ollama prove that a job whose setup passes 30 minutes becomes *stuck* with the setup reason
+    and stage, makes no further model call, and can be thrown away (with and without a worktree);
+    that time *waiting for you* is not counted (a job that waits 2 hours for an answer and has 10
+    minutes of setup work is not stopped); that model-swap time is counted; that a job finishing
+    setup in under 30 minutes is unaffected; and that FR71's job time budget still starts at
+    planning.
+75. **AC75** — The six-job driver ends the try when a job is still live at its limit (owner
+    decision 2026-10-21 after M51zzi try 1): when `server/scripts/m51-live-jobs.ts` reaches its
+    per-job limit and the job is not in a final state (*ready for sign-off*, *stuck*, *not agreed*,
+    *thrown away*, *stopped*), the driver asks for no further job, records the try as failed with
+    the job id, its state and the reason "job still live at the driver's limit", writes its
+    results files and exits non-zero at once. Proved by automated tests of the driver against a
+    fake server, run without the live Mac. AC72's tries continue under M51zzi's existing owner
+    OK once AC73-AC75 pass; AC72 itself is not changed.
 
 ## Constraints
 
@@ -1576,6 +1619,11 @@ All proven against the live Mac Studio and Ollama, not mocks.
   (FR66).
 - A job waits overnight for a package or question answer: it stays *waiting for you*; chat is
   allowed meanwhile; the queue behind it does not start (FR65, FR73).
+- The review model rambles until its reply cap: the reply is cut off at 2 048 tokens, re-asked
+  once with the reply-only reminder and a different seed, then counted as a failed review
+  (FR78 as amended 2026-10-21).
+- A job spends more than 30 minutes in setup, not counting time waiting for the owner: it becomes
+  *stuck* with the setup reason and can be thrown away (FR87).
 - The owner loads another model while a job waits: allowed; resuming the job reloads the job model
   (FR73).
 - Two edits fail to apply on a long file: the file is rewritten whole regardless of length (FR68).
@@ -2150,6 +2198,28 @@ All proven against the live Mac Studio and Ollama, not mocks.
   may be re-run with no change when the failure is diagnosed as model variance; a fix during the
   six-job stage does not require AC70/AC71 again; AC70 copies AC68's terms with the cap removed.
   AC52's bar itself is not changed; it remains the record of the earlier runs.
+- **After M51zzi try 1: shorter review replies, no identical re-ask, a setup time limit, and
+  the driver ends the try** (human, 2026-10-21). Try 1 failed AC72: 01 and 02 reached *ready for
+  sign-off*; impossible job 03 spent 71 minutes before planning because six scenario-review calls
+  to `qwen3.8:27b` each ran about 11.5 minutes to the 8 192-token cap and FR78's re-asks were
+  byte-identical (temperature 0, seed 78), so they could not change the reply; the driver's
+  75-minute per-job limit then fired 24 s into the task stage, job 03's task question went
+  unanswered and held the one-job queue, and 04-06 never ran (diagnosis
+  `.harness/evidence/M51zzi/try1/diagnosis.md`: primary a design gap, contributing model
+  variance). Owner said "Step in" (the watcher's stop got 409, the job was not *running*), then
+  chose "Clear it, then look (Recommended)" and, after the findings, "Change the rule + fix
+  script (Recommended)" (rejected: fix the script only; re-run unchanged). Asked in plain words:
+  a cut-off check (shorter limit, ask differently / cut-off = failed, no re-ask / use the start
+  of the ramble): "Shorter limit, ask differently (Recommended)"; a setup time limit (30 minutes
+  / 15 minutes / none): "Yes, 30 minutes (Recommended)". Write-up shown and agreed ("Yes, write it
+  down (Recommended)") → FR78 amended, FR87, AC73, AC74, AC75. Made by Claude and stated in the
+  write-up: the cap is 2 048 tokens, not the "about a minute" first mentioned, because the
+  recorded valid replies reach 4 565 characters (owner told: "a ramble costs about 3 minutes, not
+  11"); a re-ask is worded differently by a fixed reminder and seed, keeping determinism for the
+  first call; the setup limit counts swap time and excludes owner-wait time; the driver fix is
+  test tooling within AC72. Option 4 of the diagnosis (letting the watcher's 15-minute stop work
+  on a job that is not *running*) was not chosen; FR73 and AC72 are unchanged. M51zzi stays the
+  M52 gate; its try 2 runs under the existing stage OK after AC73-AC75 pass.
 
 ## Open Questions
 
