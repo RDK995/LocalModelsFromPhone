@@ -1749,7 +1749,7 @@ C16 (jobs and projects, D-M36-1)
 
 ## M51zzm — After a send-back, a "new" scenario that already passed before the work is settled as keeps working, so the label review can no longer contradict the red gate
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1763,13 +1763,15 @@ C16 (jobs and projects, D-M36-1)
 
 ### As-Built
 
+- .harness/as-built/M51zzm.md - RECORDED: C16 observed, 3 edges, 4/4 files attributed, no claim mismatches
+
 ### Acceptance Criteria
 
-- [ ] **M51zzm-AC1**: Through the server API with a scripted fake Ollama, run without the live Mac: after a send-back for a *new* scenario that passed before the work, the rewritten proposal carries that scenario as *keeps working* even when the proposer labels it *new*, in that rewrite and in every later rewrite of the job; a scenario the rewrite drops or renames is not locked; and a rewrite left with no *new* scenario by the relabelling is refused by code (FR66) and proposed again.
-- [ ] **M51zzm-AC2**: Through the server API with a scripted fake Ollama: the scenario-review request for each rewrite after a send-back contains the sent-back note and names the settled scenario, and a scenario reviewer's label objection to a settled scenario does not change its label, while the review loop and FR78's owner-sees-objection path otherwise run as before.
-- [ ] **M51zzm-AC3**: Through the server API with a scripted fake Ollama: the owner's sent-back note names the relabelled scenario and why; a failing *keeps working* scenario is still sent back with its label left to the proposer; and the 2-send-back cap per job is unchanged.
-- [ ] **M51zzm-AC4**: An offline replay of M51zzi try 2's job 02 record (`.harness/evidence/M51zzi/try2/records/02-ts-greet-title.json`) through the server API, with the fake model replying as recorded through the first send-back, shows the next approved proposal with "empty title treated as no title" labelled *keeps working*.
-- [ ] **M51zzm-AC5**: End of batch (M51zzm alone): the full server `bun test` suite passes, run as foreground groups whose counts are recorded (never in the background), plus typecheck; the mobile suite passes if the milestone changed mobile files.
+- [x] **M51zzm-AC1**: Through the server API with a scripted fake Ollama, run without the live Mac: after a send-back for a *new* scenario that passed before the work, the rewritten proposal carries that scenario as *keeps working* even when the proposer labels it *new*, in that rewrite and in every later rewrite of the job; a scenario the rewrite drops or renames is not locked; and a rewrite left with no *new* scenario by the relabelling is refused by code (FR66) and proposed again.
+- [x] **M51zzm-AC2**: Through the server API with a scripted fake Ollama: the scenario-review request for each rewrite after a send-back contains the sent-back note and names the settled scenario, and a scenario reviewer's label objection to a settled scenario does not change its label, while the review loop and FR78's owner-sees-objection path otherwise run as before.
+- [x] **M51zzm-AC3**: Through the server API with a scripted fake Ollama: the owner's sent-back note names the relabelled scenario and why; a failing *keeps working* scenario is still sent back with its label left to the proposer; and the 2-send-back cap per job is unchanged.
+- [x] **M51zzm-AC4**: An offline replay of M51zzi try 2's job 02 record (`.harness/evidence/M51zzi/try2/records/02-ts-greet-title.json`) through the server API, with the fake model replying as recorded through the first send-back, shows the next approved proposal with "empty title treated as no title" labelled *keeps working*.
+- [x] **M51zzm-AC5**: End of batch (M51zzm alone): the full server `bun test` suite passes, run as foreground groups whose counts are recorded (never in the background), plus typecheck; the mobile suite passes if the milestone changed mobile files.
 
 ### Baseline
 
@@ -1820,6 +1822,8 @@ Owner decision (2026-10-22, verbatim): "Let's do 1" - option 1 as put in plain w
 Results (2026-10-22): focused T1 command 37/0 + typecheck 0 at 70747ac; T2 command 4/0 + typecheck 0 at bfd9163; end of batch full server suite 17 foreground groups 1469/0/0 + typecheck 0 at bfd9163.
 
 ### Review
+
+- Cycle 1 (2026-10-22): PASS, tier Mid (sonnet, HIGHEST_TASK_TIER_MID), whole milestone 6cc6b11..cd9c22c, every criterion graded: AC1-AC5 PASS; findings 0/0/0; reviewer re-ran 3 focused files 15/0 + typecheck 0 (.harness/evidence/M51zzm-review.log); AC5 from recorded 17-group full-suite evidence (1469/0, at bfd9163, only .harness/ changed since), mobile suite correctly skipped; test edits match owner option 1 + owner OK 2026-10-22. Report: none (PASS).
 
 ### Review Cycles
 

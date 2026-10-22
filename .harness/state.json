@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "current_milestone": "M51zzm",
+ "current_milestone": "M51zzi",
  "requirements": {
   "FR9": "M1",
   "FR12": "M1",
@@ -33332,50 +33332,58 @@
     "FR78"
    ],
    "traces": "FR67, FR78, AC76",
-   "status": "REVIEW",
+   "status": "DONE",
    "review_cycles": 0,
    "review_override": null,
    "baseline": "6cc6b11691ea2c6b0694ad53e03094f3bb9d1898 on m51zzm-red-gate-settles-label",
-   "as_built": null,
+   "as_built": {
+    "path": ".harness/as-built/M51zzm.md",
+    "result": "RECORDED: C16 observed, 3 edges, 4/4 files attributed, no claim mismatches"
+   },
    "criteria": [
     {
      "id": "M51zzm-AC1",
      "text": "Through the server API with a scripted fake Ollama, run without the live Mac: after a send-back for a *new* scenario that passed before the work, the rewritten proposal carries that scenario as *keeps working* even when the proposer labels it *new*, in that rewrite and in every later rewrite of the job; a scenario the rewrite drops or renames is not locked; and a rewrite left with no *new* scenario by the relabelling is refused by code (FR66) and proposed again.",
-     "status": "PENDING",
+     "status": "PASS",
      "evidence": [
-      "server/src/http/jobsSettledLabels.test.ts:148 'M51zzm-AC1: the settled scenario is keeps_working in the rewrite and every later rewrite, a renamed one is not locked' (incl. persisted onDisk check) and :169 'M51zzm-AC1: a rewrite left with no new scenario ... refused by code and proposed again'; verifier focused 7 files 37/0, typecheck 0 (.harness/evidence/M51zzm-T1-verifier.log) at 70747ac"
+      "server/src/http/jobsSettledLabels.test.ts:148 'M51zzm-AC1: the settled scenario is keeps_working in the rewrite and every later rewrite, a renamed one is not locked' (incl. persisted onDisk check) and :169 'M51zzm-AC1: a rewrite left with no new scenario ... refused by code and proposed again'; verifier focused 7 files 37/0, typecheck 0 (.harness/evidence/M51zzm-T1-verifier.log) at 70747ac",
+      "Review cycle 1 (2026-10-22, sonnet): PASS for this criterion."
      ]
     },
     {
      "id": "M51zzm-AC2",
      "text": "Through the server API with a scripted fake Ollama: the scenario-review request for each rewrite after a send-back contains the sent-back note and names the settled scenario, and a scenario reviewer's label objection to a settled scenario does not change its label, while the review loop and FR78's owner-sees-objection path otherwise run as before.",
-     "status": "PENDING",
+     "status": "PASS",
      "evidence": [
-      "server/src/http/jobsSettledLabels.test.ts:184 M51zzm-AC2 (review requests carry sent-back note, settled-label line and 'Rule (6) does not apply'; reviewer objection cannot change settled label; owner sees last rewrite with objection); verifier 37/0 at 70747ac"
+      "server/src/http/jobsSettledLabels.test.ts:184 M51zzm-AC2 (review requests carry sent-back note, settled-label line and 'Rule (6) does not apply'; reviewer objection cannot change settled label; owner sees last rewrite with objection); verifier 37/0 at 70747ac",
+      "Review cycle 1 (2026-10-22, sonnet): PASS for this criterion."
      ]
     },
     {
      "id": "M51zzm-AC3",
      "text": "Through the server API with a scripted fake Ollama: the owner's sent-back note names the relabelled scenario and why; a failing *keeps working* scenario is still sent back with its label left to the proposer; and the 2-send-back cap per job is unchanged.",
-     "status": "PENDING",
+     "status": "PASS",
      "evidence": [
-      "server/src/http/jobsSettledLabels.test.ts:208 M51zzm-AC3 (owner sent_back reason ends 'The server set its label to keeps working because it passed before the work.'; keeps_working_failed sent back with proposer label kept) and :226 (cap: 2 checks_sent_back then stuck 'sent back 2 times'; MAX_MISLABEL_SEND_BACKS untouched); verifier 37/0 at 70747ac"
+      "server/src/http/jobsSettledLabels.test.ts:208 M51zzm-AC3 (owner sent_back reason ends 'The server set its label to keeps working because it passed before the work.'; keeps_working_failed sent back with proposer label kept) and :226 (cap: 2 checks_sent_back then stuck 'sent back 2 times'; MAX_MISLABEL_SEND_BACKS untouched); verifier 37/0 at 70747ac",
+      "Review cycle 1 (2026-10-22, sonnet): PASS for this criterion."
      ]
     },
     {
      "id": "M51zzm-AC4",
      "text": "An offline replay of M51zzi try 2's job 02 record (`.harness/evidence/M51zzi/try2/records/02-ts-greet-title.json`) through the server API, with the fake model replying as recorded through the first send-back, shows the next approved proposal with \"empty title treated as no title\" labelled *keeps working*.",
-     "status": "PENDING",
+     "status": "PASS",
      "evidence": [
-      "server/src/http/jobsSettledLabelsReplay02.test.ts 'M51zzm-AC4: the rewrite after the first send-back, labelled new by the proposer, is offered and approved as keeps_working' - record calls 0-15 served, real red gate sends back once naming 'empty title treated as no title', calls 16-19 served (call 19 labels it new), proposals[1] and job.approved_scenarios label it keeps_working; verifier 4/0 + typecheck 0 (.harness/evidence/M51zzm-T2-verifier.log) at bfd9163; red step run by verifier in an APFS clone with applySettledLabels no-op: fails at line 90 Expected keeps_working Received new"
+      "server/src/http/jobsSettledLabelsReplay02.test.ts 'M51zzm-AC4: the rewrite after the first send-back, labelled new by the proposer, is offered and approved as keeps_working' - record calls 0-15 served, real red gate sends back once naming 'empty title treated as no title', calls 16-19 served (call 19 labels it new), proposals[1] and job.approved_scenarios label it keeps_working; verifier 4/0 + typecheck 0 (.harness/evidence/M51zzm-T2-verifier.log) at bfd9163; red step run by verifier in an APFS clone with applySettledLabels no-op: fails at line 90 Expected keeps_working Received new",
+      "Review cycle 1 (2026-10-22, sonnet): PASS for this criterion."
      ]
     },
     {
      "id": "M51zzm-AC5",
      "text": "End of batch (M51zzm alone): the full server `bun test` suite passes, run as foreground groups whose counts are recorded (never in the background), plus typecheck; the mobile suite passes if the milestone changed mobile files.",
-     "status": "PENDING",
+     "status": "PASS",
      "evidence": [
-      ".harness/evidence/M51zzm/full-suite.md: 17 foreground groups (group-files-00..16, logs group-00..16.log), every group exit 0, 1469 pass / 0 fail / 0 skip over 134 files (union = find, 134), longest group 203 s; typecheck exit 0 (typecheck.log); mobile diff since 6cc6b11 empty so mobile suite not run; at bfd9163. Orchestrator re-tallied the 17 logs: sum 1469 pass, 0 fail."
+      ".harness/evidence/M51zzm/full-suite.md: 17 foreground groups (group-files-00..16, logs group-00..16.log), every group exit 0, 1469 pass / 0 fail / 0 skip over 134 files (union = find, 134), longest group 203 s; typecheck exit 0 (typecheck.log); mobile diff since 6cc6b11 empty so mobile suite not run; at bfd9163. Orchestrator re-tallied the 17 logs: sum 1469 pass, 0 fail.",
+      "Review cycle 1 (2026-10-22, sonnet): PASS for this criterion."
      ]
     }
    ],
@@ -33393,7 +33401,31 @@
    "planning_notes": [
     "Planning note: Planned 2026-10-22 (owner decision 2026-10-22 after M51zzi try 2 (requirements Decisions, \"After M51zzi try 2: the red gate settles a 'new' label that already passes\"), \"Let the real test decide (Recommended)\", \"Only the clear case (Recommended)\", write-up agreed \"Yes, write it down (Recommended)\", agreed as FR67 and FR78(A) amended and AC76 in requirements commit 91270c4). Size/shape: 5 criteria (run it); shape OK (exercised through a real entry point: the server API with a scripted fake Ollama). Full suite decision: run once at the end of this one-milestone batch (owner instruction 2026-10-18), because the change is in shared job setup code (FR67/FR78) and precedes a live try."
    ],
-   "reviews": [],
+   "reviews": [
+    {
+     "cycle": 1,
+     "verdict": "PASS",
+     "scope": "whole milestone (cycle 1); every criterion graded",
+     "diff_range": "6cc6b11..cd9c22c",
+     "artifact": null,
+     "per_criterion": {
+      "M51zzm-AC1": "PASS",
+      "M51zzm-AC2": "PASS",
+      "M51zzm-AC3": "PASS",
+      "M51zzm-AC4": "PASS",
+      "M51zzm-AC5": "PASS"
+     },
+     "findings": {
+      "BLOCKER": 0,
+      "IMPORTANT": 0,
+      "OPTIONAL": 0
+     },
+     "tier": "Mid",
+     "model": "sonnet",
+     "reason_code": "HIGHEST_TASK_TIER_MID",
+     "note": "T1 Mid, T2 Mid, T3 Cheap; reviewer re-ran 3 focused files 15/0 + typecheck 0 (.harness/evidence/M51zzm-review.log); AC5 from recorded 17-group full suite 1469/0 at bfd9163 (only .harness/ changed since); mobile diff empty; test edits in jobsMislabelSendBack.test.ts match owner option 1 + owner OK 2026-10-22; reviewer envelope Scope RECORD_ONLY with 0 findings; full suite not re-run"
+    }
+   ],
    "tasks": [
     {
      "id": "T0",
