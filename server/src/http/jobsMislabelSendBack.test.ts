@@ -78,6 +78,8 @@ const SHOUT_FAILS = 'assert.equal("nothing yet", expected);';
 const SHOUT_PASSES = "assert.ok(expected.length > 0);";
 /** The new scenario fails on its Then assertion and the keeps_working one passes: the red gate passes. */
 const good = steps(SHOUT_FAILS, "assert.equal(1, 1);");
+/** After a send-back "Shout at Ann" is keeps working (it passes) and the extra new scenario "Shout at Bob" fails: the red gate passes. */
+const goodAfterSendBack = steps('assert.equal(expected, "HELLO, ANN!");', "assert.equal(1, 1);");
 /** Mislabel sign: the new scenario passes before the work. */
 const newPasses = steps(SHOUT_PASSES, "assert.equal(1, 1);");
 /** Mislabel sign: the keeps_working scenario fails. */
@@ -95,6 +97,12 @@ const proposal = (feature: string) =>
       { name: "Greet Ann politely", label: "keeps_working", given: [ann], when: [greetThem], then: [{ new_step: "the greeting is polite" }] },
     ],
   });
+/** A rewrite after a send-back: the server relabels "Shout at Ann" as keeps working (it passed before the work), so one more new scenario keeps the proposal valid. */
+const proposalWithExtraNew = (feature: string) => {
+  const p = JSON.parse(proposal(feature));
+  p.scenarios.push({ name: "Shout at Bob", label: "new", given: [{ phrase: "the name {string}", args: ["Bob"] }], when: [greetThem], then: [{ new_step: 'the greeting shouts "HELLO, BOB!"' }] });
+  return JSON.stringify(p);
+};
 const noQuestions = JSON.stringify({ questions: [] });
 const pass = JSON.stringify({ verdict: "pass", reasons: [] });
 const fail = JSON.stringify({ verdict: "fail", reasons: [{ scenario: "Shout at Ann", reason: "The label looks wrong." }] });
@@ -122,7 +130,7 @@ describe("M51zza: mislabelled scenarios go back to the proposer", () => {
     const id = await newJobWaitingForApproval();
     expect(onDisk(id).proposals[0].sent_back).toBeUndefined();
     // Round 1: the new scenario passes on two red-gate runs in a row. Then the proposer rewrites; the first rewrite fails review.
-    replies.push(newPasses, newPasses, proposal("Greeting rewritten"), fail, proposal("Greeting shouted"), pass);
+    replies.push(newPasses, newPasses, proposalWithExtraNew("Greeting rewritten"), fail, proposalWithExtraNew("Greeting shouted"), pass);
     const from = requests.length;
     expect((await post(`/v1/jobs/${id}/approve`)).status).toBe(200);
     const offered = await waitForApproval(id, 2);
@@ -163,17 +171,17 @@ describe("M51zza: mislabelled scenarios go back to the proposer", () => {
     expect(git(projectFolder, "log", "--oneline", "--all").includes("ken-code: checks frozen")).toBe(false);
 
     // The owner can still reject 2 times without the job ending not agreed: the send-back is not one of the 3 rejections.
-    replies.push(proposal("Greeting again"), pass);
+    replies.push(proposalWithExtraNew("Greeting again"), pass);
     expect((await post(`/v1/jobs/${id}/reject`, { note: "Try again." })).status).toBe(200);
     const third = await waitForApproval(id, 3);
     expect(third.proposals[2].sent_back).toBeUndefined();
-    replies.push(proposal("Greeting final"), pass);
+    replies.push(proposalWithExtraNew("Greeting final"), pass);
     expect((await post(`/v1/jobs/${id}/reject`, { note: "Once more." })).status).toBe(200);
     const fourth = await waitForApproval(id, 4);
     expect(fourth.state).toBe("waiting_for_you");
 
     // Approved: a fresh 4 attempts (three unusable replies, then good checks on the 4th), and the checks commit only then.
-    replies.push(unusable, unusable, unusable, good);
+    replies.push(unusable, unusable, unusable, goodAfterSendBack);
     expect((await post(`/v1/jobs/${id}/approve`)).status).toBe(200);
     const frozen = await waitForFrozen(id);
     expect(frozen.model_calls.filter((c: any) => c.step === "step_definitions").length).toBe(6);
@@ -224,7 +232,7 @@ describe("M51zza: mislabelled scenarios go back to the proposer", () => {
 
   it("M51zza: an attempt that fails before the red gate neither breaks nor extends a streak", async () => {
     const id = await newJobWaitingForApproval();
-    replies.push(newPasses, unusable, newPasses, proposal("Greeting again"), pass);
+    replies.push(newPasses, unusable, newPasses, proposalWithExtraNew("Greeting again"), pass);
     expect((await post(`/v1/jobs/${id}/approve`)).status).toBe(200);
     const offered = await waitForApproval(id, 2);
     expect(gateEvents(offered).length).toBe(2);
@@ -235,7 +243,7 @@ describe("M51zza: mislabelled scenarios go back to the proposer", () => {
 
   it("M51zza: after a send-back, cancel while waiting for approval succeeds and leaves no worktree or branch", async () => {
     const id = await newJobWaitingForApproval();
-    replies.push(newPasses, newPasses, proposal("Greeting again"), pass);
+    replies.push(newPasses, newPasses, proposalWithExtraNew("Greeting again"), pass);
     expect((await post(`/v1/jobs/${id}/approve`)).status).toBe(200);
     const offered = await waitForApproval(id, 2);
     expectNoWorktreeOrBranch(id, offered);
@@ -249,11 +257,11 @@ describe("M51zza: mislabelled scenarios go back to the proposer", () => {
 
   it("M51zza: after a send-back, 3 owner rejections make the job not agreed and leave no worktree or branch", async () => {
     const id = await newJobWaitingForApproval();
-    replies.push(newPasses, newPasses, proposal("Greeting again"), pass);
+    replies.push(newPasses, newPasses, proposalWithExtraNew("Greeting again"), pass);
     expect((await post(`/v1/jobs/${id}/approve`)).status).toBe(200);
     await waitForApproval(id, 2);
     for (let n = 1; n <= 2; n++) {
-      replies.push(proposal(`Greeting ${n}`), pass);
+      replies.push(proposalWithExtraNew(`Greeting ${n}`), pass);
       expect((await post(`/v1/jobs/${id}/reject`, { note: `No ${n}.` })).status).toBe(200);
       const waiting = await waitForApproval(id, n + 2);
       expect(waiting.state).toBe("waiting_for_you");
