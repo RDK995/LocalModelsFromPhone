@@ -1,0 +1,21 @@
+OK launchd: state=running pid=7644
+OK process-start: Thu 22 Oct 07:50:15 2026 (epoch 1792651815)
+OK commit: HEAD 7d59364d000a92c3edc9be65b6236f2d23f22970 descends from 5f73b8d
+FAIL started-after-head: process start 1792651815 not after HEAD commit time 1792651820
+OK server-reply: GET /v1/state -> 200
+OK job-model-config: /Users/ryankenny/.phone-models/job-model.json: model=qwen3-coder-next:latest num_ctx=32768
+OK ollama-version: 0.32.14
+OK model-installed: qwen3-coder-next:latest in /api/tags
+failures: 1
+content: {'model': 'qwen3-coder-next:latest', 'num_ctx': 32768, 'review_model': 'qwen3.8:27b'}
+OK job-model.json: model/num_ctx/review_model
+ollama list: qwen3-coder-next:latest                     ca06e9e4087c    51 GB    2 weeks ago     
+ollama list: qwen3.8:27b                                 22130167c4c2    17 GB    6 weeks ago     
+OK model present qwen3-coder-next:latest
+OK model present qwen3.8:27b
+ollama version: ollama version is 0.32.14
+OK ollama 0.32.14
+HEAD 7d59364d000a92c3edc9be65b6236f2d23f22970 commit time 2026-10-22T07:50:20+01:00
+OK server start after HEAD commit: 2026-10-22T07:50:15+01:00 > 2026-10-22T07:49:46+01:00
+OK post-restart jobs 95 {'thrown_away': 7, 'ready_for_sign_off': 27, 'stuck': 61}
+NOTE: started-after-head FAIL is a race: an orchestrator .harness-only commit 7d59364 (07:50:20+01:00, archive M51zzk) landed 5 s after the restart (07:50:15). Server code identical to b63a3ec (diff is .harness/ only). Per task, not launched, not restarted.

@@ -1,0 +1,31 @@
+== pre-check 2026-10-22T06:50:09Z
+-- a git status
+?? .harness/evidence/M51zzi/try1/.watch-seen.json
+?? .harness/evidence/M51zzi/try2/
+HEAD b63a3ec9e29414046f70b26ad79e154a145f8f14
+commit time 2026-10-22T07:49:46+01:00
+-- b
+pgrep: []
+live-run.log absent
+-- c
+	runs = 17
+	pid = 16702
+ps: option requires an argument -- p
+usage: ps [-AaCcEefhjlMmrSTvwXx] [-O fmt | -o fmt] [-G gid[,gid...]]
+          [-g grp[,grp...]] [-u [uid,uid...]]
+          [-p pid[,pid...]] [-t tty[,tty...]] [-U user[,user...]]
+       ps [-L]
+pid  start: 
+-- d
+curl exit 0
+95 {'thrown_away': 7, 'ready_for_sign_off': 27, 'stuck': 61}
+-- holdsQueue
+24:const holdsQueue = (j: Job): boolean =>
+25-  j.state === "running" ||
+26-  j.state === "interrupted" ||
+27-  j.state === "stopped" ||
+28-  (j.state === "waiting_for_you" && (j.waiting_for === "package" || j.waiting_for === "library_step" || j.waiting_for === "task_question"));
+29-
+-- e
+{"models":[{"name":"qwen3-coder-next:latest","model":"qwen3-coder-next:latest","size":52193153513,"digest":"ca06e9e4087c714d44355bf954099187890e63084b4a632b8e9956c4b9492074","details":{"parent_model":"","format":"gguf","family":"qwen3next","families":["qwen3next"],"parameter_size":"79.7B","quantization_level":"Q4_K_M"},"expires_at":"2319-01-31T16:18:29.728101807Z","size_vram":52193153513,"context_length":32768}]}-- c (redo) pid 16702 start: Wed 21 Oct 14:11:18 2026    
+pre-check result: PASS (no live jobs, no stray driver, only .harness untracked)
