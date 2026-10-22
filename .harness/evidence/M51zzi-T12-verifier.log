@@ -1,0 +1,20 @@
+commit: 77716d9a1930f55c43b2b9c6a51167054e7b529e
+command: bash -c 'cd /Users/ryankenny/Projects/CodingHarnessv2/.harness/evidence/M51zzi/try3 && test -s diagnosis.md && test "$(grep -c "^CLASS: " diagnosis.md)" = 1 && test "$(grep -c "^CLASS-04: " diagnosis.md)" = 1 && test "$(grep -c "^CLASS-06: " diagnosis.md)" = 1 && grep -E "^CLASS(-04|-06)?: " diagnosis.md'
+CLASS-04: MODEL_VARIANCE
+CLASS-06: MODEL_VARIANCE
+CLASS: MODEL_VARIANCE
+exit status: 0
+
+--- verifier spot-checks (read only) ---
+git status --porcelain (excluding .harness): empty; no tracked file changed. Only untracked .harness/ files present.
+git diff --name-only 77716d9: empty (no tracked changes).
+git log --oneline b59e1cd..c549f06 -- server/src: bfd9163 M51zzm T2; 70747ac M51zzm T1 (matches diagnosis).
+Test files changed since 77716d9: none.
+server/src/jobs/taskChecks.ts:37: words() = command.trim().split(/\s+/) (confirmed).
+server/src/jobs/jobs.ts:43: MAX_PROPOSAL_ATTEMPTS = 3 (confirmed); :68 MAX_REVIEW_REWRITES = 3; :2644-2645 stuck at attempt 3 (confirmed).
+workerActions.ts:203 and taskPlan.ts:124 whitespace split (confirmed); allowList.ts:21 split (confirmed).
+R04 events: proposal_rejected 15:23:53.509 (name "Alice"); package_refused 15:28:37.039 src@0.0.0, 15:28:51.125 pytest@9.1.1, 15:28:53.161 pytest@8.0.0; red_gate 15:28:05.308 passed; task_split 15:29:38.433; check_failed x3 (15:29:49.625, 15:29:55.741, 15:30:15.010) on 'uv run pytest tests/test_farewell.py -k 'new farewell function returns correct string'' exit 4; stuck 15:30:31.751 (5 attempts). Record contains 66 occurrences of 'file or directory not found: farewell'.
+R06 events: proposal_rejected x5 at 15:43:06.024, 15:43:11.710, 15:44:16.329, 15:44:23.178, 15:44:29.625; stuck 15:44:29.625 'no usable scenario proposal in 3 attempts'. Matched library steps as diagnosis states.
+Passing runs: M51zzg/try1 04 ready (23 calls); M51zzh/try1 06 ready (17 calls); M51zzi/try2 04 and 06 ready (28 and 22 calls); M51zzf 04 stuck, 06 stuck (records exist).
+try3 results.json: pass possible 5, ready 3, rate 0.6.
+Not verified: the per-job pass-history counts (6 of 8 for 04, 7 of 9 for 06) were not recounted.
