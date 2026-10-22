@@ -33332,7 +33332,7 @@
     "FR78"
    ],
    "traces": "FR67, FR78, AC76",
-   "status": "IN_PROGRESS",
+   "status": "BLOCKED",
    "review_cycles": 0,
    "review_override": null,
    "baseline": "6cc6b11691ea2c6b0694ad53e03094f3bb9d1898 on m51zzm-red-gate-settles-label",
@@ -33401,8 +33401,52 @@
       }
      ],
      "status": "NO_CHANGE"
+    },
+    {
+     "id": "T1",
+     "title": "settle new_passed label after send-back; review note; owner note (AC1-AC3)",
+     "routing": {
+      "tier": "Mid",
+      "model": "sonnet",
+      "reason_code": "ORDINARY_IMPLEMENTATION",
+      "detail": "new behaviour in jobs.ts send-back/proposal/review paths with clear test oracle"
+     },
+     "attempts": [
+      {
+       "n": 3,
+       "tier": "Mid",
+       "result": "BLOCKED",
+       "note": "implemented; new tests 6/6, other focused files pass, typecheck 0; 2 existing M51zza tests in jobsMislabelSendBack.test.ts fail (job stuck: rewrite left with no new scenario); parked as .harness/evidence/M51zzm/T1-attempt3-*"
+      }
+     ],
+     "status": "BLOCKED"
+    },
+    {
+     "id": "T2",
+     "title": "offline replay of try 2 job 02 (AC4)",
+     "routing": {
+      "tier": "Mid",
+      "model": "sonnet",
+      "reason_code": "ORDINARY_IMPLEMENTATION",
+      "detail": "replay test mapping a large record"
+     },
+     "attempts": [],
+     "status": "NOT_STARTED"
+    },
+    {
+     "id": "T3",
+     "title": "full server suite as foreground groups (AC5)",
+     "routing": {
+      "tier": "Cheap",
+      "model": "haiku",
+      "reason_code": "BOUNDED_LOW_RISK",
+      "detail": "run and record"
+     },
+     "attempts": [],
+     "status": "NOT_STARTED"
     }
-   ]
+   ],
+   "escalation": "Problem:\nThe amended FR67 (2026-10-22) makes four existing tests in server/src/http/jobsMislabelSendBack.test.ts (M51zza) unable to pass unchanged. Their fixture proposal() has exactly one *new* scenario, \"Shout at Ann\" (line 94), and they script a new_passed send-back on it, then expect the same proposal() as the rewrite to reach the owner. Under the amendment the server now locks \"Shout at Ann\" as keeps working, the rewrite has no *new* scenario left, FR66's refusal fires three times and the job goes stuck, so the tests time out waiting for a second proposal. This is the behaviour the amendment requires, not a bug.\n\nRequirement/milestone affected:\nM51zzm (FR67 + FR78(A) amended, AC76); existing M51zza tests: \"M51zza-AC3 ... fresh 4 attempts\", \"an attempt that fails before the red gate neither breaks nor extends a streak\" (both seen failing, 240 s timeout, job stuck), plus the cancel and 3-rejection tests in the same file that reuse the same flow (not run, same fixture).\n\nAttempts made:\n1. T1 at Mid (sonnet), attempt 3: implemented settling in server/src/jobs/jobs.ts (settledKeepsWorking derived from checks_sent_back reasons with sign new_passed; applySettledLabels before checkProposal on every proposer reply; review request carries sent-back note and settled names; owner note appends why). New tests server/src/http/jobsSettledLabels.test.ts 6/6 pass; jobsSendBack, jobsRedGateLabels, jobsScenarioReview, replay 02/05 pass unchanged (26+4 pass); typecheck 0. jobsMislabelSendBack.test.ts: 2 pass, 2 fail as above. Worker returned BLOCKED rather than edit existing tests (packet forbade it).\n2. Orchestrator confirmed the conflict against the test file: proposal() at lines 94-95 carries one new and one keeps_working scenario, and the send-back assertions at 136-140 are new_passed on \"Shout at Ann\".\nThe unverified T1 work is parked, not committed into the code: .harness/evidence/M51zzm/T1-attempt3-jobs.ts.patch and T1-attempt3-jobsSettledLabels.test.ts; the server tree is back at baseline.\n\nRemaining issue:\nEditing existing tests has needed the owner's OK in this project (AC60, AC62 precedents). The edit needed is to give those tests' rewrite a second *new* scenario (or use the keeps-working-fails sign) so they still test what M51zza tested; no assertion about M51zza behaviour would be removed.\n\nRecommended decision:\nAllow the edit: let jobsMislabelSendBack.test.ts's rewrite in those four tests carry an extra *new* scenario, with nothing else in their checks changed. Then the next implementation phase applies the parked patch, makes that edit, verifies, and continues with the replay (T2) and the full suite (T3)."
   },
   "M51zzi": {
    "id": "M51zzi",

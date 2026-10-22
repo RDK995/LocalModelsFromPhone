@@ -1749,7 +1749,7 @@ C16 (jobs and projects, D-M36-1)
 
 ## M51zzm — After a send-back, a "new" scenario that already passed before the work is settled as keeps working, so the label review can no longer contradict the red gate
 
-Status: IN_PROGRESS
+Status: BLOCKED
 
 ### Outcome
 
@@ -1776,6 +1776,30 @@ C16 (jobs and projects, D-M36-1)
 6cc6b11691ea2c6b0694ad53e03094f3bb9d1898 on m51zzm-red-gate-settles-label (branched from m51zzi-try2; tree clean apart from untracked watcher scratch .harness/evidence/M51zzi/try1/.watch-seen.json, left uncommitted)
 
 ### Evidence
+
+Task routing record:
+- T0 archive settled milestones: Cheap attempt 1, BLOCKED - nothing eligible (143/147 already stubs), no change; follow-up recorded.
+- T1 settle labels + review note (AC1-AC3): Mid (ORDINARY_IMPLEMENTATION) attempt 3, BLOCKED - conflicts with existing M51zza tests; work parked in .harness/evidence/M51zzm/, not committed to code.
+- T2 replay (AC4): Mid, not started. T3 full suite (AC5): Cheap, not started.
+
+#### Escalation
+
+Problem:
+The amended FR67 (2026-10-22) makes four existing tests in server/src/http/jobsMislabelSendBack.test.ts (M51zza) unable to pass unchanged. Their fixture proposal() has exactly one *new* scenario, "Shout at Ann" (line 94), and they script a new_passed send-back on it, then expect the same proposal() as the rewrite to reach the owner. Under the amendment the server now locks "Shout at Ann" as keeps working, the rewrite has no *new* scenario left, FR66's refusal fires three times and the job goes stuck, so the tests time out waiting for a second proposal. This is the behaviour the amendment requires, not a bug.
+
+Requirement/milestone affected:
+M51zzm (FR67 + FR78(A) amended, AC76); existing M51zza tests: "M51zza-AC3 ... fresh 4 attempts", "an attempt that fails before the red gate neither breaks nor extends a streak" (both seen failing, 240 s timeout, job stuck), plus the cancel and 3-rejection tests in the same file that reuse the same flow (not run, same fixture).
+
+Attempts made:
+1. T1 at Mid (sonnet), attempt 3: implemented settling in server/src/jobs/jobs.ts (settledKeepsWorking derived from checks_sent_back reasons with sign new_passed; applySettledLabels before checkProposal on every proposer reply; review request carries sent-back note and settled names; owner note appends why). New tests server/src/http/jobsSettledLabels.test.ts 6/6 pass; jobsSendBack, jobsRedGateLabels, jobsScenarioReview, replay 02/05 pass unchanged (26+4 pass); typecheck 0. jobsMislabelSendBack.test.ts: 2 pass, 2 fail as above. Worker returned BLOCKED rather than edit existing tests (packet forbade it).
+2. Orchestrator confirmed the conflict against the test file: proposal() at lines 94-95 carries one new and one keeps_working scenario, and the send-back assertions at 136-140 are new_passed on "Shout at Ann".
+The unverified T1 work is parked, not committed into the code: .harness/evidence/M51zzm/T1-attempt3-jobs.ts.patch and T1-attempt3-jobsSettledLabels.test.ts; the server tree is back at baseline.
+
+Remaining issue:
+Editing existing tests has needed the owner's OK in this project (AC60, AC62 precedents). The edit needed is to give those tests' rewrite a second *new* scenario (or use the keeps-working-fails sign) so they still test what M51zza tested; no assertion about M51zza behaviour would be removed.
+
+Recommended decision:
+Allow the edit: let jobsMislabelSendBack.test.ts's rewrite in those four tests carry an extra *new* scenario, with nothing else in their checks changed. Then the next implementation phase applies the parked patch, makes that edit, verifies, and continues with the replay (T2) and the full suite (T3).
 
 ### Validation
 
