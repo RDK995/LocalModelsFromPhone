@@ -2518,6 +2518,8 @@ export class JobService {
     let lastOutput = "";
     let rejectedAttempt: { reply: string; reason: string } | null = null;
     let repeats = 0; // M51zq: how many times in a row the model sent back the reply it was just rejected for
+    // M51zzp: every check rejection of this proposal round, in order; it starts over where a reviewer sends the proposal back.
+    let roundRejections: Array<{ attempt: number; reply: string; reason: string; step: string | undefined }> = [];
     const stepsTried: string[] = [];
     // FR78 (A): the reviewer's reasons on the last failed review (fed back to the proposer), and how many reviews were made.
     let reviewNote = "";
@@ -2535,6 +2537,7 @@ export class JobService {
         let proposal: Proposal | null = null;
         let libraryMatch: { step: string; pattern: string } | undefined;
         let relabelled: string[] = [];
+        let earlierRepeat = ""; // M51zzp: set when the reply equals an earlier (not the previous) rejected reply of the round
         const sink: ReplySink = { content: "", thinkingChars: 0 };
         try {
           const content = await this.chatLogged(this.proposalRequest(job, language, library, rejectedAttempt), "proposal", attempt, undefined, sink);
@@ -2572,10 +2575,23 @@ export class JobService {
             const same: boolean = previous !== undefined && (previous === content || (parsed !== undefined && sameJson(previous, parsed)));
             repeats = same ? repeats + 1 : 0;
             const step = libraryMatch?.step ?? /"([^"]+)"/.exec(checkReason)?.[1];
-            const repeatNote: string = same
+            // M51zzp: a reply equal to any earlier rejected reply of the round (not only the previous one) is a repeat too.
+            const earlier = same ? undefined : roundRejections.find((r) => r.reply === content || (parsed !== undefined && sameJson(r.reply, parsed)));
+            let repeatNote: string = same
               ? `Your answer is the same as the one just rejected${repeats > 1 ? ` (${ordinal(repeats + 1)} time)` : ""}. ${step ? `Change the step "${step}".` : "Change the proposal."}\n`
               : "";
-            rejectedAttempt = { reply: content, reason: repeatNote + objection + checkReason };
+            if (earlier) {
+              const earlierStep = earlier.step ?? step;
+              earlierRepeat = `Your answer is the same as the one rejected at attempt ${earlier.attempt}. ${earlierStep ? `Change the step "${earlierStep}".` : "Change the proposal."}`;
+              repeatNote = `${earlierRepeat}\n`;
+            }
+            // M51zzp: every earlier check reason of the round is carried, in order; the latest reason, below them, takes precedence.
+            const earlierReasons =
+              roundRejections.length === 0
+                ? ""
+                : `Earlier answers in this round were also rejected for:\n${roundRejections.map((r) => `- attempt ${r.attempt}: ${r.reason}`).join("\n")}\n\nThe latest reason, below, takes precedence over the earlier ones:\n`;
+            roundRejections.push({ attempt, reply: content, reason: checkReason, step });
+            rejectedAttempt = { reply: content, reason: earlierReasons + repeatNote + objection + checkReason };
           }
         } catch (error) {
           detail = error instanceof Error ? error.message : String(error);
@@ -2610,6 +2626,7 @@ export class JobService {
                   reply: lastOutput,
                   reason: `A reviewer read your proposal and sent it back. Fix every point and answer again:\n${reviewNote}`,
                 };
+                roundRejections = []; // M51zzp: the next proposal round starts fresh
                 rewrite = true;
                 continue;
               }
@@ -2648,7 +2665,7 @@ export class JobService {
           this.save(job);
           return;
         }
-        if (outcome === "invalid") job.events.push({ at, kind: "proposal_rejected", detail: `attempt ${attempt}: ${detail}` });
+        if (outcome === "invalid") job.events.push({ at, kind: "proposal_rejected", detail: `attempt ${attempt}: ${detail}${earlierRepeat ? `\n${earlierRepeat}` : ""}` });
         stepsTried.push(`attempt ${attempt}: ${outcome === "error" ? "model call failed" : "reply rejected"} - ${(detail ?? "").split("\n")[0]}`);
         if (attempt === MAX_PROPOSAL_ATTEMPTS) {
           const reason = `The model gave no usable scenario proposal in ${MAX_PROPOSAL_ATTEMPTS} attempts.`;

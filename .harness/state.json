@@ -33840,6 +33840,26 @@
             }
           ],
           "status": "ACCEPTED"
+        },
+        {
+          "id": "M51zzp-T2",
+          "packet": ".harness/tasks/M51zzp-T2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "proposal retry carries round rejection history and flags repeats of any earlier rejected reply"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "evidence": ".harness/evidence/M51zzp-T2-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "note": "attempt-3 repeat of an earlier reply has no later request, so the repeat sentence is also appended to the proposal_rejected event detail"
         }
       ],
       "escalation": null
