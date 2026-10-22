@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M51zzn",
+  "current_milestone": "M51zzo",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -33519,16 +33519,19 @@
       "architecture": "C16 (jobs and projects, D-M36-1)",
       "requirements": [],
       "traces": "FR66, FR71, AC55",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "411a71891d98d065b7128fb002c77322c3fbe216 on m51zzn-split-new-test-tracked",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M51zzn.md",
+        "result": "RECORDED: C16 observed, 4 edges, 5/5 files attributed, 2 claim mismatches (no ### C16 entry under ## Components; C16 -> git ls-tree edge not in D-M36-1 dependencies)"
+      },
       "criteria": [
         {
           "id": "M51zzn-AC1",
           "text": "Through the server API with a scripted fake Ollama, run without the live Mac: when a task's failed attempt leaves an uncommitted new test file and the planner's FR71 split gives that test's code to a sub-task whose unit command runs the test file but whose files do not include it, the split is refused by the plan check (the file counts as new because it is not tracked at the job branch's last commit) with a reason that says how to fix it, and the planner is asked again.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/jobsSplitNewTest.test.ts 'M51zzn-AC1: a split that runs an uncommitted new test without giving it to the sub-task is refused with a fix-it reason, and the planner is asked again'; unit: server/src/jobs/taskPlan.test.ts 'M51zzn: trackedFiles decides which test files exist'; verifier .harness/evidence/M51zzn-T1-verifier.log (51 pass/0 fail, typecheck 0) at 1318703"
           ]
@@ -33536,7 +33539,7 @@
         {
           "id": "M51zzn-AC2",
           "text": "Through the server API with a scripted fake Ollama: the split planning request contains the same new-test-same-task rule as the first planning request; a split whose sub-task holds both the code and its new test passes the plan check and the job carries on; a test file tracked at the last commit is still treated as existing; and first-plan checking (AC55) is unchanged.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/jobsSplitNewTest.test.ts: rule in split and first-plan requests; code+test split passes and job carries on; tracked test (src/greet.test.ts) still existing; first plan unchanged (planTasks call untouched; jobsLadder, jobsPlanReplay01, existing taskPlan tests pass); .harness/evidence/M51zzn-T1-verifier.log"
           ]
@@ -33544,7 +33547,7 @@
         {
           "id": "M51zzn-AC3",
           "text": "An offline replay of M51zzi try 4's job 04 record (`.harness/evidence/M51zzi/try4/records/04-py-farewell.json`) through the server API, with the fake model replying as recorded up to the split, shows the recorded split refused by the plan check and the planner asked again.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/jobsSplitReplay04.test.ts 'M51zzn-AC3: the recorded split (test file only untracked) is refused by the plan check and the planner is asked again' (replies from records/04-py-farewell.json, split at call 49, outcome invalid, second split request carries the rejection); Red on 411a718 production files in scratch copy (worker-reported); .harness/evidence/M51zzn-T2-verifier.log (2 pass/0 fail, typecheck 0) at 8a41684"
           ]
@@ -33555,14 +33558,37 @@
         "Reviewer: cd server && bun test src/http/jobsSplitNewTest.test.ts src/http/jobsSplitReplay04.test.ts src/jobs/taskPlan.test.ts src/http/jobsLadder.test.ts src/http/jobsPlanReplay01.test.ts && bun run typecheck (foreground; full suite is M51zzo's)"
       ],
       "follow_ups": [
-        "T2 verifier note (OPTIONAL): jobsSplitReplay04 matches 'tests/test_farewell.py' over the whole second split request, not only the rejection note, and does not assert each request lines up with its recorded step; the 'invalid' outcome on the recorded reply is the discriminating assertion."
+        "T2 verifier note (OPTIONAL): jobsSplitReplay04 matches 'tests/test_farewell.py' over the whole second split request, not only the rejection note, and does not assert each request lines up with its recorded step; the 'invalid' outcome on the recorded reply is the discriminating assertion.",
+        "As-built mismatch (architecture record, not fixed here): the new C16 -> git (`git ls-tree`) edge in splitTask is not in D-M36-1 dependency list (C7, C11), and C16 has no ### entry under ## Components; record under architecture ## Deviations or amend D-M36-1."
       ],
       "complexity_signals": [],
       "ordering_decision": "Ordering: inserted after M51zzi try 4 and before M51zzi try 5 under M51zzi-AC3 (fix within the agreed requirements through a planned, checked and reviewed milestone) on the T16 diagnosis: M51zzn (split) -> M51zzo (lint output + batch full suite) -> M51zzi try 5 -> M52.",
       "planning_notes": [
         "Planning note: Planned 2026-10-22 (M51zzi implementation phase, continuation 2). Size/shape: 3 criteria (run it); shape OK (server API with a scripted fake Ollama). No owner OK needed: AC3 allows a fix within the agreed requirements between tries without waiting."
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "whole milestone (cycle 1); every criterion graded",
+          "diff_range": "411a718..25559bb",
+          "artifact": null,
+          "per_criterion": {
+            "M51zzn-AC1": "PASS",
+            "M51zzn-AC2": "PASS",
+            "M51zzn-AC3": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 0
+          },
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "HIGHEST_TASK_TIER_MID",
+          "note": "T0 Cheap, T1 Mid, T2 Mid; reviewer re-ran 5 focused files 53/0 + typecheck clean; full suite not run (M51zzo's AC3)"
+        }
+      ],
       "tasks": [
         {
           "id": "M51zzn-T0",

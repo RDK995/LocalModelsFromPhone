@@ -1793,7 +1793,7 @@ Results (2026-10-22): focused T1 command 37/0 + typecheck 0 at 70747ac; T2 comma
 
 ## M51zzn — A split task always gets a piece it can pass: a test file a failed attempt left uncommitted counts as new, so it must sit in the same sub-task as its code
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1807,11 +1807,13 @@ C16 (jobs and projects, D-M36-1)
 
 ### As-Built
 
+- .harness/as-built/M51zzn.md - RECORDED: C16 observed, 4 edges, 5/5 files attributed, 2 claim mismatches (no ### C16 entry under ## Components; C16 -> git ls-tree edge not in D-M36-1 dependencies)
+
 ### Acceptance Criteria
 
-- [ ] **M51zzn-AC1**: Through the server API with a scripted fake Ollama, run without the live Mac: when a task's failed attempt leaves an uncommitted new test file and the planner's FR71 split gives that test's code to a sub-task whose unit command runs the test file but whose files do not include it, the split is refused by the plan check (the file counts as new because it is not tracked at the job branch's last commit) with a reason that says how to fix it, and the planner is asked again.
-- [ ] **M51zzn-AC2**: Through the server API with a scripted fake Ollama: the split planning request contains the same new-test-same-task rule as the first planning request; a split whose sub-task holds both the code and its new test passes the plan check and the job carries on; a test file tracked at the last commit is still treated as existing; and first-plan checking (AC55) is unchanged.
-- [ ] **M51zzn-AC3**: An offline replay of M51zzi try 4's job 04 record (`.harness/evidence/M51zzi/try4/records/04-py-farewell.json`) through the server API, with the fake model replying as recorded up to the split, shows the recorded split refused by the plan check and the planner asked again.
+- [x] **M51zzn-AC1**: Through the server API with a scripted fake Ollama, run without the live Mac: when a task's failed attempt leaves an uncommitted new test file and the planner's FR71 split gives that test's code to a sub-task whose unit command runs the test file but whose files do not include it, the split is refused by the plan check (the file counts as new because it is not tracked at the job branch's last commit) with a reason that says how to fix it, and the planner is asked again.
+- [x] **M51zzn-AC2**: Through the server API with a scripted fake Ollama: the split planning request contains the same new-test-same-task rule as the first planning request; a split whose sub-task holds both the code and its new test passes the plan check and the job carries on; a test file tracked at the last commit is still treated as existing; and first-plan checking (AC55) is unchanged.
+- [x] **M51zzn-AC3**: An offline replay of M51zzi try 4's job 04 record (`.harness/evidence/M51zzi/try4/records/04-py-farewell.json`) through the server API, with the fake model replying as recorded up to the split, shows the recorded split refused by the plan check and the planner asked again.
 
 ### Baseline
 
@@ -1833,6 +1835,8 @@ C16 (jobs and projects, D-M36-1)
 
 ### Review
 
+- Cycle 1 (2026-10-22): PASS, tier Mid (sonnet, HIGHEST_TASK_TIER_MID), whole milestone 411a718..25559bb, every criterion graded: AC1-AC3 PASS; findings 0/0/0; reviewer re-ran 5 focused files 53/0 + typecheck clean; full suite not run (M51zzo AC3).
+
 ### Review Cycles
 
 0
@@ -1842,6 +1846,7 @@ C16 (jobs and projects, D-M36-1)
 - Planning note: Planned 2026-10-22 (M51zzi implementation phase, continuation 2). Size/shape: 3 criteria (run it); shape OK (server API with a scripted fake Ollama). No owner OK needed: AC3 allows a fix within the agreed requirements between tries without waiting.
 - Ordering: inserted after M51zzi try 4 and before M51zzi try 5 under M51zzi-AC3 (fix within the agreed requirements through a planned, checked and reviewed milestone) on the T16 diagnosis: M51zzn (split) -> M51zzo (lint output + batch full suite) -> M51zzi try 5 -> M52.
 - OPTIONAL (T2 verifier): jobsSplitReplay04 matches tests/test_farewell.py over the whole second split request rather than only the rejection note, and does not align each request with its recorded step; the "invalid" outcome on the recorded reply is the discriminating assertion.
+- As-built mismatch (architecture record, not fixed here): the new C16 -> git (`git ls-tree`) edge in splitTask is not in D-M36-1 dependency list (C7, C11), and C16 has no ### entry under ## Components; record under architecture ## Deviations or amend D-M36-1.
 
 ## M51zzo — A failed lint check shows the worker which rule failed and where
 
