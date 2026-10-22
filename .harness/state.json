@@ -33827,7 +33827,8 @@
             "Try 4 planned 2026-10-22 (implementation phase, continuation 1): branch m51zzi-try4 from 77716d9 (server code c549f06 + .harness only); runs under M51zzi-AC1's existing owner OK on the T12 MODEL_VARIANCE diagnosis (AC3 no-change re-run). Tasks: T13 (restart+readiness+launch, Mid ORDINARY_IMPLEMENTATION), T14 (Opus live watch, Top NO_TEST_ORACLE), T15 (branch checks + record completeness, Cheap BOUNDED_LOW_RISK). Planning commit lands before T13's restart; no commit between restart and readiness.",
             "M51zzi-AC3 try 4 FAILED (AC4: 4/5 possible jobs ready; 04-py-farewell stuck, same job and stage as try 3; 06 now passes). Tries used: 4. Owner note try 4 (2026-10-22T16:45:36Z): \"Try 4 of the all-six run did not pass: five of the six came out right. Job 6, which got stuck last time, passed this time, and the impossible job gave up as it should. But job 4, a small Python job, got stuck again in the same place as last time: the AI kept writing its code so that the test could not find it, and ran out of goes. Because it is the same job failing the same way twice in a row, next I look at the records, without changing anything, to see whether it is still bad luck or a real gap. If it is bad luck I try again straight away; if a fix would need a rule change, I stop and come back to you.\" Not yet diagnosed; job 04 has now failed 2 tries running at task 1 (import of src/kit/farewell.py under pythonpath=[\"src\"], then split), so the next diagnosis must weigh variance against a gap (e.g. task context not stating the import convention; T12 follow-ups on whitespace command splitting and unpassable split checks).",
             "Handoff (CONTINUE, 2026-10-22, continuation 1): try 4 done and recorded. Next phase routes a read-only Top diagnosis of try 4 job 04 (.harness/evidence/M51zzi/try4/records/04-py-farewell.json; precedent packet .harness/tasks/M51zzi-T12.md and try3/diagnosis.md; include 04's full pass history now 6 of 9), then per AC3 a no-change try 5 (one new restart under the existing AC1 OK) on a model-variance diagnosis, a planned fix milestone within the agreed requirements, or BLOCKED for the owner if a requirement change is needed.",
-            "Try 5 planned 2026-10-22 (implementation phase, continuation 3): M51zzn (DONE a4072b9) and M51zzo (DONE f0429b4, batch full suite 1487/0) are the AC3 planned, checked and reviewed fixes for the T16 GAP_WITHIN_REQUIREMENTS diagnosis; branch m51zzi-try5 from f0429b4; runs under M51zzi-AC1's existing owner OK (no cap on tries), no new owner OK. Tasks: T17 (restart+readiness+launch, Mid ORDINARY_IMPLEMENTATION), T18 (Opus live watch, Top NO_TEST_ORACLE), T19 (branch checks + record completeness, Cheap BOUNDED_LOW_RISK). Planning commit lands before T17's restart; no commit between restart and readiness."
+            "Try 5 planned 2026-10-22 (implementation phase, continuation 3): M51zzn (DONE a4072b9) and M51zzo (DONE f0429b4, batch full suite 1487/0) are the AC3 planned, checked and reviewed fixes for the T16 GAP_WITHIN_REQUIREMENTS diagnosis; branch m51zzi-try5 from f0429b4; runs under M51zzi-AC1's existing owner OK (no cap on tries), no new owner OK. Tasks: T17 (restart+readiness+launch, Mid ORDINARY_IMPLEMENTATION), T18 (Opus live watch, Top NO_TEST_ORACLE), T19 (branch checks + record completeness, Cheap BOUNDED_LOW_RISK). Planning commit lands before T17's restart; no commit between restart and readiness.",
+            "M51zzi-AC3 try 5 FAILED (AC4: 4/5 possible jobs ready; 02-ts-greet-title stuck at the step-definition checks, a new failure mode; 04 now passes, M51zzn/M51zzo effective for its try-4 failure). Tries used: 5. Owner note try 5 (2026-10-22T19:27:08Z): \"Try 5 of the all-six run did not pass: five of the six came out right. Job 4, which got stuck the last two times, passed this time, so those fixes worked, and the impossible job gave up as it should. This time job 2, the greeting-with-a-title job, got stuck early. When the AI wrote the code that connects the test wording to the program, it added a line telling the type checker to expect an error that never happened. The type checker then complained about that line, and the AI kept the line in on every retry until it ran out of goes. Next I look at the records, without changing anything, to see whether this is the AI having a bad run or a real gap. If it is a bad run I try again straight away; if a fix would need a rule change, I stop and come back to you.\" Diagnosis T20 (read-only, Top) in progress."
           ]
         },
         {
@@ -33836,7 +33837,8 @@
           "status": "PENDING",
           "evidence": [
             "M51zzi-AC4/AC5/AC2 try 3 checks (T11, Cheap attempt 1 PASS; verifier PASS .harness/evidence/M51zzi-T11-verifier.log): try3/branch-checks.exit 0; final_unit and final_scenarios exit 0 for 01, 02, 05; 'OK no frozen/protected change' for 01-05; no FROZEN-CHANGE, ALLOWED-REPLACEMENT, TEST-WHITESPACE or CHECK-FAIL line; PROJECT TREES IDENTICAL; branch tips identical BEFORE/AFTER (try3/branch-tip.log; 06 NO-BRANCH); try3/record-calls.log 'TOTAL 211 calls across 6 records; request+reply complete: 211/211' (01 12, 02 24, 03 73, 04 72, 05 22, 06 8, matching results.json).",
-            "M51zzi-AC4/AC5/AC2 try 4 checks (T15, Cheap attempt 1 PASS; verifier PASS .harness/evidence/M51zzi-T15-verifier.log, call counts independently recounted): try4/branch-checks.exit 0; final_unit and final_scenarios exit 0 for 01, 02, 05, 06; 'OK no frozen/protected change' for 01-06; no FROZEN-CHANGE, ALLOWED-REPLACEMENT, TEST-WHITESPACE or CHECK-FAIL line; PROJECT TREES IDENTICAL; branch tips identical BEFORE/AFTER for all six (try4/branch-tip.log); try4/record-calls.log 'TOTAL 235 calls across 6 records; request+reply complete: 235/235' (01 30, 02 19, 03 72, 04 75, 05 26, 06 13, matching results.json)."
+            "M51zzi-AC4/AC5/AC2 try 4 checks (T15, Cheap attempt 1 PASS; verifier PASS .harness/evidence/M51zzi-T15-verifier.log, call counts independently recounted): try4/branch-checks.exit 0; final_unit and final_scenarios exit 0 for 01, 02, 05, 06; 'OK no frozen/protected change' for 01-06; no FROZEN-CHANGE, ALLOWED-REPLACEMENT, TEST-WHITESPACE or CHECK-FAIL line; PROJECT TREES IDENTICAL; branch tips identical BEFORE/AFTER for all six (try4/branch-tip.log); try4/record-calls.log 'TOTAL 235 calls across 6 records; request+reply complete: 235/235' (01 30, 02 19, 03 72, 04 75, 05 26, 06 13, matching results.json).",
+            "M51zzi-AC4/AC5/AC2 try 5 checks (T19, Cheap attempt 1 PASS; verifier PASS .harness/evidence/M51zzi-T19-verifier.log, call counts and char counts independently recounted, 0 mismatches): try5/branch-checks.exit 0; final_unit and final_scenarios exit 0 for 01, 04, 05, 06; 'OK no frozen/protected change' for 01-06; no FROZEN-CHANGE, ALLOWED-REPLACEMENT, TEST-WHITESPACE or CHECK-FAIL line; PROJECT TREES IDENTICAL; branch tips identical BEFORE/AFTER for all six (try5/branch-tip.log; 02 at its base 41adcdb, no commits); try5/record-calls.log 'TOTAL 196 calls across 6 records; request+reply complete: 196/196' (01 21, 02 7, 03 78, 04 42, 05 19, 06 29, matching results.json)."
           ]
         },
         {
@@ -33852,7 +33854,8 @@
       "validation": [
         "branch checks / record completeness for try 1 - T3: try1/branch-checks.exit 0 (jobs 01, 02 checks pass; 03 no check, not stuck; 04 no branch); record-calls 69/69 complete.",
         "branch checks / record completeness for try 3 - T11: try3/branch-checks.exit 0 (01, 02, 05 checks pass; 03, 04 stuck no checks; 06 no branch); record-calls 211/211 complete.",
-        "branch checks / record completeness for try 4 - T15: try4/branch-checks.exit 0 (01, 02, 05, 06 checks pass; 03, 04 stuck no checks); record-calls 235/235 complete."
+        "branch checks / record completeness for try 4 - T15: try4/branch-checks.exit 0 (01, 02, 05, 06 checks pass; 03, 04 stuck no checks); record-calls 235/235 complete.",
+        "branch checks / record completeness for try 5 - T19: try5/branch-checks.exit 0 (01, 04, 05, 06 checks pass; 02, 03 stuck no checks); record-calls 196/196 complete."
       ],
       "follow_ups": [
         "State file size: .harness/milestones.md is ~1920 lines, mostly already-archived stubs (138 archive files); only M51zzf and M51zzg (~60 lines each) are candidates (M51zzh is the most recently settled and is kept), which would not bring the file near 400 lines, so no archive pass was made this phase.",
@@ -34253,6 +34256,26 @@
             "model": "opus",
             "reason_code": "NO_TEST_ORACLE",
             "detail": "AC72 requires Opus watching live; early-stop judgement has no test oracle"
+          }
+        },
+        {
+          "id": "T19",
+          "title": "try 5 evidence: branch checks and record completeness",
+          "packet": ".harness/tasks/M51zzi-T19.md",
+          "attempts": [
+            {
+              "n": 1,
+              "tier": "Cheap",
+              "result": "PASS",
+              "verifier": ".harness/evidence/M51zzi-T19-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "read-only run of existing script plus counting check"
           }
         }
       ],
