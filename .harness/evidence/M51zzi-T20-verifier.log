@@ -1,0 +1,20 @@
+Commit: b4a9de2d6c1ceade61a322235c2e571a00194ce2
+Command: bash -c 'cd /Users/ryankenny/Projects/CodingHarnessv2/.harness/evidence/M51zzi/try5 && test -s diagnosis.md && test "$(grep -c "^CLASS-02: " diagnosis.md)" = 1 && grep -E "^CLASS-02: " diagnosis.md'
+CLASS-02: MODEL_VARIANCE - the server and driver behaved as FR67/FR79 require (4 attempts, every failing check's reason and TS2578 line shown, stuck at the cap); job 02 got stuck because qwen3-coder-next never changed its `{string}` step expression to match the unquoted feature line `When I greet them with title Dr`, despite an explicit step-match message, and kept an unneeded `@ts-expect-error` (one byte-identical resend), choices that passing runs (try 3 with the same unquoted pattern, run 9 with the same TS2578 and the same safe-fix conversion) did not make.
+Exit Status: 0
+
+--- VERIFIER SPOT-CHECK (run 2026-10-22, commit b4a9de2d6c1ceade61a322235c2e571a00194ce2) ---
+Diff check: git status --porcelain (excluding .harness/): no tracked changes; untracked .harness/evidence/M51zzi/try5/diagnosis.md (allowed).
+git diff --name-only c549f06 f0429b4 -- server/src: jobs.ts, taskPlan.ts(+test), trimOutput.ts(+test), jobsLintRuleShown/jobsSplitNewTest/jobsSplitReplay04 tests. NOT stepFileChecks.ts, NOT stepDefinitions.ts.
+(1) Pattern: all four step_definitions replies use When("I greet them with title {string}"); feature line unquoted "When I greet them with title Dr" (step_match_check detail, 18:48:07.966). Attempt 3 reply == attempt 2 reply (cmp, identical). Attempt 4 uses "// @ts-ignore" (record model_calls 18:48:28.332).
+(2) TS2578 in feedback: model request at 18:48:22.084 contains "TS2578" = true; 18:48:28.332 contains it = true. trimOutput.ts:27-28 FAILURE regex matches "error" and ^\S+\(\d+,\d+\): lines.
+(3) stepFileChecks.ts:38: [["bunx","biome","format","--write"],["bunx","biome","lint","--write"]] (format and lint in fix mode).
+(4) jobs.ts:112 MAX_STEP_DEFINITION_ATTEMPTS = 4; loop jobs.ts:1323; cap jobs.ts:1606-1607; stuck event 18:48:28.921.
+(5) Confirmed: no stepFileChecks.ts or stepDefinitions.ts in c549f06..f0429b4 server/src diff.
+(6) grep "ts-expect-error|ts-ignore" over server/src and server/scripts excluding *.test.ts: no prompt or template hits; only server/scripts/fixtures/review-bench (labels-tuning.json, bad-01 case) mention ts-ignore as a fault description. Directive originates from model reply at 18:48:04.653 (attempt 1).
+(7) TS2578 in earlier job 02 records: M51 run9 (ts-expect 6, TS2578 4, ready_for_sign_off); M51zzi try3 (TS2578 2, ready_for_sign_off). Both passed the step-definition stage.
+Step-def pass history, job 02, since M51zzc: zzc pass, zzf pass, try1 pass, try2 pass (stuck later at mislabel, step-def stage passed), try3 pass, try4 pass, try5 stuck at typecheck = 6 of 7.
+Verifier note: diagnosis.md section 6 CLASS-02 line exists (one line). Criterion "every factual claim cites a record event or file:line" is not mechanically checkable; spot-checked rows 10, 13, 14 and jobs.ts/trimOutput refs were accurate.
+Biome @ts-ignore -> @ts-expect-error conversion: NOT re-run by verifier (no biome run); inferred from TS2578 at (12,3) on a line the model wrote as @ts-ignore.
+
+Result: FAIL (scoped): Tests command exit 0 and all spot-checks confirmed, but no command demonstrates the acceptance criterion "every factual claim cites a record event or file:line" (NOTHING FOUND for that criterion; coverage gap, not an observed error).
