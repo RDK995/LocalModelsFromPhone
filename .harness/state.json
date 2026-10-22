@@ -33779,7 +33779,7 @@
       "architecture": "C16 (jobs and projects, D-M36-1)",
       "requirements": [],
       "traces": "FR66, AC57",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "c8cf08226248c8ae6352cf6a4917f688cb0d239f on m51zzp-proposal-reject-way-through",
@@ -33815,13 +33815,16 @@
         {
           "id": "M51zzp-AC4",
           "status": "PENDING",
-          "evidence": [],
+          "evidence": [
+            "T4 full server suite 18 foreground groups, 139 files, 1497 pass / 0 fail / 0 skip, every group exit 0; typecheck exit 0; group lists reconcile with find (139, diff empty); mobile unchanged since baseline so mobile suite not required - .harness/evidence/M51zzp/full-suite.md (verifier re-ran all 18 groups: identical counts)"
+          ],
           "text": "End of batch: the full server `bun test` suite passes, run as foreground groups whose counts are recorded (never in the background, one group per turn), plus typecheck; the mobile suite passes if the milestone changed mobile files."
         }
       ],
       "validation": [
         "Focused: bun test (from server/) over the scenario-check and proposal-retry tests and the new replay/API tests, plus bun run typecheck.",
-        "End of batch: full server bun test as foreground groups (perl alarm under the 10-min shell cap, as M51zzo), never in the background, one group per turn; mobile suite only if mobile files changed."
+        "End of batch: full server bun test as foreground groups (perl alarm under the 10-min shell cap, as M51zzo), never in the background, one group per turn; mobile suite only if mobile files changed.",
+        "Result 9ae7a4d: full server suite 1497/0/0 over 139 files in 18 foreground groups, typecheck 0 (.harness/evidence/M51zzp/full-suite.md); mobile untouched."
       ],
       "follow_ups": [],
       "complexity_signals": [],
@@ -33898,8 +33901,15 @@
             "reason_code": "BOUNDED_LOW_RISK",
             "detail": "run the full server suite in foreground groups and record counts; no code change"
           },
-          "attempts": [],
-          "status": "PENDING"
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "result": "PASS",
+              "evidence": ".harness/evidence/M51zzp/full-suite.md"
+            }
+          ],
+          "status": "ACCEPTED"
         }
       ],
       "escalation": null
