@@ -81,6 +81,11 @@ export function validatePlan(
     worktreePath: string;
     /** When given, each task's unit_test_command (split into words) is checked; a refusal rejects the plan. */
     checkUnitCommand?: (argv: string[]) => { ok: true } | { ok: false; reason: string };
+    /**
+     * When given, a test file counts as existing only if its path (relative to the worktree, no "./") is in this set,
+     * for the unit test file check and the test-only task check; a file merely on disk does not. When absent the disk decides.
+     */
+    trackedFiles?: ReadonlySet<string>;
   }
 ): { ok: true; plan: TaskPlan } | { ok: false; reasons: string[] } {
   let value = plan;
@@ -126,10 +131,13 @@ export function validatePlan(
       const checked = opts.checkUnitCommand(argv);
       if (!checked.ok) reasons.push(`Task ${n}'s unit_test_command "${argv.join(" ")}" is not allowed. ${checked.reason} Use one of the allowed unit test commands named in the instructions.`);
     }
+    const exists = (f: string): boolean =>
+      pathInsideWorktree(f, opts.worktreePath) &&
+      (opts.trackedFiles ? opts.trackedFiles.has(stripDotSlash(f)) : existsSync(resolve(opts.worktreePath, f)));
     for (const file of unitTestFilesInCommand(argv)) {
       const own = task.files.some((f) => stripDotSlash(f) === stripDotSlash(file));
       if (own) continue;
-      if (pathInsideWorktree(file, opts.worktreePath) && existsSync(resolve(opts.worktreePath, file))) continue;
+      if (exists(file)) continue;
       reasons.push(
         `Task ${n}'s unit_test_command "${argv.join(" ")}" runs the test file "${file}", which does not exist yet and is not one of task ${n}'s files. A task's unit test file must already exist or be one of that task's files. Add "${file}" to task ${n}'s files, or run a test file that already exists.`
       );
@@ -137,9 +145,7 @@ export function validatePlan(
     if (task.files.length > 0 && task.files.every((f) => isTestFile(f))) {
       const earlier = wellFormed.slice(0, i);
       const listed = new Set(earlier.flatMap((e) => (e ? e.files.map(stripDotSlash) : [])));
-      const allNew = task.files.every(
-        (f) => !listed.has(stripDotSlash(f)) && !(pathInsideWorktree(f, opts.worktreePath) && existsSync(resolve(opts.worktreePath, f)))
-      );
+      const allNew = task.files.every((f) => !listed.has(stripDotSlash(f)) && !exists(f));
       let j = -1;
       for (let x = i - 1; x >= 0; x--) {
         if (wellFormed[x]?.files.some((f) => !isTestFile(f))) {

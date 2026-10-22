@@ -1946,6 +1946,15 @@ export class JobService {
   private async splitTask(job: Job, index: number, worktree: string, failure: AttemptFailure): Promise<PlannedTask[] | null> {
     const task = job.plan!.tasks[index];
     const unitRules = this.unitCommandRules(job, worktree);
+    // A test file counts as existing only when tracked at the last commit: FR71 retries start from there (M51zzn).
+    let trackedFiles: ReadonlySet<string> | undefined;
+    try {
+      const proc = Bun.spawn(["git", "ls-tree", "-r", "--name-only", "HEAD"], { cwd: worktree, stdout: "pipe", stderr: "ignore", stdin: "ignore" });
+      const text = await new Response(proc.stdout).text();
+      if ((await proc.exited) === 0) trackedFiles = new Set(text.split("\n").filter(Boolean));
+    } catch {
+      trackedFiles = undefined;
+    }
     let reasons: string[] = [];
     for (let attempt = 1; attempt <= MAX_SPLIT_ATTEMPTS; attempt++) {
       const parts = [
@@ -1963,7 +1972,7 @@ export class JobService {
               "A task of a coding job keeps failing. Split it into 2 or more smaller tasks, in the order to do them. Each smaller task " +
               "has a goal, files to change chosen only from the failing task's files, the command that runs its unit tests, and scenario " +
               "names chosen only from the failing task's scenarios; together they must name every one of its scenarios." +
-              unitRules.sentence + " " + UNIT_TEST_FILE_RULE + " Reply with JSON only.",
+              unitRules.sentence + " " + UNIT_TEST_FILE_RULE + " " + NEW_TEST_SAME_TASK_RULE + " Reply with JSON only.",
           },
           { role: "user", content: parts.join("\n\n") },
         ],
@@ -1979,7 +1988,7 @@ export class JobService {
       const sink: ReplySink = { content: "", thinkingChars: 0 };
       try {
         const content = await this.chatLogged(request, "plan", attempt, this.signalFor(job.id), sink);
-        const checked = validatePlan(content, { approvedScenarioNames: task.scenarios, worktreePath: worktree, checkUnitCommand: unitRules.check });
+        const checked = validatePlan(content, { approvedScenarioNames: task.scenarios, worktreePath: worktree, checkUnitCommand: unitRules.check, trackedFiles });
         reasons = checked.ok ? [] : checked.reasons;
         if (checked.ok) {
           if (checked.plan.tasks.length < 2) reasons.push(`The split has ${checked.plan.tasks.length} task; it needs 2 or more.`);

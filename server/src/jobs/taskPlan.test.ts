@@ -273,3 +273,46 @@ describe("validatePlan fix wording and test-only tasks (M51zi)", () => {
     expect(validatePlan(plan, o).ok).toBe(true);
   });
 });
+
+describe("M51zzn: trackedFiles decides which test files exist", () => {
+  const wt = mkdtempSync(join(tmpdir(), "plan-tracked-"));
+  mkdirSync(join(wt, "src"), { recursive: true });
+  writeFileSync(join(wt, "src/old.test.ts"), "// tracked\n");
+  writeFileSync(join(wt, "src/left.test.ts"), "// left on disk by a failed attempt, untracked\n");
+  afterAll(() => rmSync(wt, { recursive: true, force: true }));
+  const o = { approvedScenarioNames: ["Shout at Ann"], worktreePath: wt };
+  const tracked = new Set(["src/greet.ts", "src/old.test.ts"]);
+  const running = (file: string) => ({ tasks: [task({ files: ["src/greet.ts"], unit_test_command: `bun test ${file}`, scenarios: ["Shout at Ann"] })] });
+  const testOnly = {
+    tasks: [
+      task({ scenarios: ["Shout at Ann"] }),
+      task({ files: ["src/left.test.ts"], unit_test_command: "bun test src/left.test.ts", scenarios: [] }),
+    ],
+  };
+
+  it("an untracked file on disk counts as new for the unit test file check", () => {
+    const r = validatePlan(running("src/left.test.ts"), { ...o, trackedFiles: tracked });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.reasons.join("\n")).toContain(`Add "src/left.test.ts" to task 1's files`);
+  });
+
+  it("a tracked test file counts as existing for the unit test file check", () => {
+    expect(validatePlan(running("src/old.test.ts"), { ...o, trackedFiles: tracked }).ok).toBe(true);
+  });
+
+  it("an untracked file on disk counts as new for the test-only task check", () => {
+    const r = validatePlan(testOnly, { ...o, trackedFiles: tracked });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.reasons.join("\n")).toContain("a test added after its code cannot fail first");
+  });
+
+  it("a tracked test file is not new for the test-only task check", () => {
+    const plan = { tasks: [testOnly.tasks[0], { ...testOnly.tasks[1], files: ["src/old.test.ts"], unit_test_command: "bun test" }] };
+    expect(validatePlan(plan, { ...o, trackedFiles: tracked }).ok).toBe(true);
+  });
+
+  it("without trackedFiles the disk decides, as before", () => {
+    expect(validatePlan(running("src/left.test.ts"), o).ok).toBe(true);
+    expect(validatePlan(testOnly, o).ok).toBe(true);
+  });
+});
