@@ -33788,19 +33788,28 @@
         {
           "id": "M51zzp-AC1",
           "status": "PENDING",
-          "evidence": [],
+          "evidence": [
+            "T1 unit tests (scenarios.test.ts describe 'checkProposal library-match way through (M51zzp)') - .harness/evidence/M51zzp-T1-verifier.log",
+            "T3 try-6 replay through server API (server/src/http/jobsProposalReplayM51zzp.test.ts) - .harness/evidence/M51zzp-T3-verifier.log"
+          ],
           "text": "Through the server API with a scripted fake Ollama, run without the live Mac: when a proposal's new step matches a library step and using the library step would leave the proposal with no new step (whether the scenario's When is new or a library step), the rejection offers only rewording that new step, with a worked example, and does not offer using the library step; a replay of M51zzi try 6's job 06 proposal exchange (.harness/evidence/M51zzi/try6/records/06-py-greet-default.json) shows this in the next request sent."
         },
         {
           "id": "M51zzp-AC2",
           "status": "PENDING",
-          "evidence": [],
+          "evidence": [
+            "T1 unit test two matched steps named in one rejection - .harness/evidence/M51zzp-T1-verifier.log",
+            "T3 try-3 replay names every matched step (the greeting is \"Hello, friend!\", the name \"Ken\") - .harness/evidence/M51zzp-T3-verifier.log"
+          ],
           "text": "When a proposal has more than one new step that matches a library step, in any of its scenarios, a single rejection names every such step; a replay of M51zzi try 3's job 06 proposal exchange (.harness/evidence/M51zzi/try3/records/) shows every matched step named in the first rejection."
         },
         {
           "id": "M51zzp-AC3",
           "status": "PENDING",
-          "evidence": [],
+          "evidence": [
+            "T2 server/src/http/jobsProposalRoundHistory.test.ts + existing jobsProposalRetryFixes/jobsMislabelSendBack unchanged 17/0 - .harness/evidence/M51zzp-T2-verifier.log",
+            "T3 try-6 replay repeat-of-attempt-1 flagged, reasons in order with precedence, 3 attempts then stuck - .harness/evidence/M51zzp-T3-verifier.log"
+          ],
           "text": "A proposal retry carries every earlier proposal-check rejection reason from the same round, latest last and stated to take precedence; when the model returns any proposal already rejected in that round, the retry says it is a repeat and names the step to change; FR66's 3 proposal attempts are unchanged and the existing AC57 tests pass unchanged."
         },
         {
@@ -33860,6 +33869,37 @@
           ],
           "status": "ACCEPTED",
           "note": "attempt-3 repeat of an earlier reply has no later request, so the repeat sentence is also appended to the proposal_rejected event detail"
+        },
+        {
+          "id": "M51zzp-T3",
+          "packet": ".harness/tasks/M51zzp-T3.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "API replay tests of try 6 and try 3 job 06 records via scripted fake Ollama"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "evidence": ".harness/evidence/M51zzp-T3-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED"
+        },
+        {
+          "id": "M51zzp-T4",
+          "packet": ".harness/tasks/M51zzp-T4.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "run the full server suite in foreground groups and record counts; no code change"
+          },
+          "attempts": [],
+          "status": "PENDING"
         }
       ],
       "escalation": null

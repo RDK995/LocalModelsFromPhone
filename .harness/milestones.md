@@ -1857,6 +1857,11 @@ c8cf08226248c8ae6352cf6a4917f688cb0d239f on m51zzp-proposal-reject-way-through
 
 ### Evidence
 
+- T1 Mid (sonnet, ORDINARY_IMPLEMENTATION) attempt 3 PASS, dbf69a7: library-match rejection names every matched step in one reason; reword-only with example when using the library step would leave no new step (AC1/AC2 unit) - .harness/evidence/M51zzp-T1-verifier.log (78/0, typecheck 0)
+- T2 Mid (sonnet, ORDINARY_IMPLEMENTATION) attempt 3 PASS, 3082a67: retry carries every earlier rejection reason of the round, latest last with precedence; repeat of any earlier rejected reply flagged naming the step (also in the proposal_rejected detail, since an attempt-3 repeat has no later request); 3 attempts unchanged; existing AC57 tests unchanged (AC3) - .harness/evidence/M51zzp-T2-verifier.log (17/0, typecheck 0)
+- T3 Mid (sonnet, ORDINARY_IMPLEMENTATION) attempt 3 PASS: API replays of try 6 (AC1, AC3) and try 3 (AC2) job 06 records, replies read from the record files - server/src/http/jobsProposalReplayM51zzp.test.ts, .harness/evidence/M51zzp-T3-verifier.log (77/0, typecheck 0)
+- Remaining: T4 Cheap (haiku, BOUNDED_LOW_RISK), packet .harness/tasks/M51zzp-T4.md: full server suite as foreground groups + typecheck (AC4); mobile untouched so far. Then set REVIEW.
+
 ### Validation
 
 - Focused: bun test (from server/) over the scenario-check and proposal-retry tests and the new replay/API tests, plus bun run typecheck.
