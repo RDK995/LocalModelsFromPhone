@@ -1749,7 +1749,7 @@ C16 (jobs and projects, D-M36-1)
 
 ## M51zzi — The six prepared jobs run on the Mac, watched live by Opus, until all six are correct, with no cap on tries
 
-Status: BLOCKED
+Status: IN_PROGRESS
 
 Problem:
 Try 2 (2026-10-22): the one server restart is done (06:50:15Z, pid 16702 -> 7644) and the server is healthy on code identical to HEAD, but the read-only readiness check failed one line, started-after-head, because an orchestrator .harness-only commit (7d59364, archive of M51zzk) landed 5 s after the restart. The worker stopped as instructed and did not launch the driver. A launch-only task (T5b) was then refused by this session's permission check as launching past a failed check. The six-job run for try 2 has not started.
@@ -1810,6 +1810,8 @@ C4, C5, C7, C9, C11, C16
 
 - M51zzi-AC1 try 2 restart (T5, Mid attempt 3, FAIL, not verified as a pass): pre-check 95 jobs all terminal (61 stuck, 27 ready_for_sign_off, 7 thrown_away; try2/pre-restart.log, jobs-before.json); exactly one kickstart 2026-10-22T06:50:15Z pid 16702 -> 7644, /v1/state 200, launchd runs 17 -> 18 (try2/restart.log). try2/readiness.exit 1, one FAIL line 'started-after-head: process start 1792651815 not after HEAD commit time 1792651820', caused by orchestrator commit 7d59364 (.harness-only archive of M51zzk) landing 5 s after the restart; every other check OK: job model qwen3-coder-next:latest num_ctx 32768 (FR81), review_model qwen3.8:27b (FR82), Ollama 0.32.14, server start 07:50:15+01:00 after b63a3ec 07:49:46+01:00. Orchestrator check: git diff --name-only b63a3ec 7d59364 = .harness/archive/M51zzk.md, .harness/milestones.md; nothing outside .harness/ changed since 364c741, so the server runs code identical to HEAD. Driver NOT launched (worker stopped on the FAIL as instructed). A launch-only task (.harness/tasks/M51zzi-T5b.md) was refused by the session's permission check as applying past a failed readiness check; the restart for try 2 is spent; the stage goes back to the owner. Tries used: 1 complete, try 2 restart done, run not started.
 - T5 (try 2: one restart, readiness, launch) - Mid attempt 3 FAIL (readiness started-after-head race only; restart done; driver not launched). T5b (launch only, .harness/tasks/M51zzi-T5b.md) - dispatch refused by the session permission check; not attempted.
+
+- M51zzi BLOCKED lifted 2026-10-22 (implement session) after try 2 readiness race (d6b78c9). Implement session verified: readiness.exit 1 with the only FAIL started-after-head (process start 1792651815 vs 7d59364 commit time 1792651820); `git diff --name-only 364c741 HEAD` has no path outside .harness/. Question asked (verbatim): "Try 2 is ready but hasn't started. I restarted the server on the Mac as agreed. Then a safety check failed, but only because I saved some notes 5 seconds after the restart. The check compares times, so it thought the server might be running older code than the latest. The notes don't touch the code at all, and I've checked that the server is running exactly the latest code. Because the check said fail, I won't start the jobs without you. No jobs were created and the queue is empty. What should I do?" Owner's answer (verbatim): "Start the jobs now (Recommended)". Option shown: "Run all six on the server as it is now. About 45 minutes to an hour and a half. No second restart, and nothing else changes." Authorises T5b (launch on the server started 06:50:15Z, pid 7644, no second restart) despite the race-only readiness FAIL; no commits between now and launch.
 
 ### Validation
 
