@@ -33642,10 +33642,10 @@
       "architecture": "C16 (jobs and projects, D-M36-1)",
       "requirements": [],
       "traces": "FR68, FR69",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "a4072b9b607ee73ed44ba262d0adae4b67189cfa on m51zzo-lint-rule-shown",
       "as_built": null,
       "criteria": [
         {
@@ -33675,7 +33675,8 @@
       "complexity_signals": [],
       "ordering_decision": "Ordering: inserted after M51zzi try 4 and before M51zzi try 5 under M51zzi-AC3 (fix within the agreed requirements through a planned, checked and reviewed milestone) on the T16 diagnosis: M51zzn (split) -> M51zzo (lint output + batch full suite) -> M51zzi try 5 -> M52.",
       "planning_notes": [
-        "Planning note: Planned 2026-10-22 (M51zzi implementation phase, continuation 2). Size/shape: 3 criteria (run it); shape OK (server API with a scripted fake Ollama)."
+        "Planning note: Planned 2026-10-22 (M51zzi implementation phase, continuation 2). Size/shape: 3 criteria (run it); shape OK (server API with a scripted fake Ollama).",
+        "Pickup check 2026-10-22: 3 criteria (run it); shape OK (AC1/AC2 through the server API); operational signals none. Tasks: T1 trim keeps ruff rule+location (Cheap), T2 API proof task check + edit-time feedback (Mid), T3 batch full suite (Cheap). Orchestrator archived M51zzm detail to .harness/archive/M51zzm.md (milestones.md 2092 -> 2012 lines; 90-line section -> 10-line stub, archive 88 lines = section minus 2 trailing blank lines)."
       ],
       "reviews": [],
       "tasks": [],
