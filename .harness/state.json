@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "current_milestone": "M51zzi",
+ "current_milestone": "M51zzm",
  "requirements": {
   "FR9": "M1",
   "FR12": "M1",
@@ -67,7 +67,7 @@
   "FR63": "M36",
   "FR64": "M37",
   "FR66": "M38",
-  "FR67": "M51zzd",
+  "FR67": "M51zzm",
   "FR69": "M40b",
   "FR72": "M41",
   "FR76": "M41",
@@ -81,7 +81,7 @@
   "FR74": "M49",
   "FR80": "M51n",
   "FR79": "M51o",
-  "FR78": "M51zzj",
+  "FR78": "M51zzm",
   "FR81": "M51y",
   "FR83": "M51x",
   "FR82": "M51y",
@@ -33322,6 +33322,66 @@
     }
    ]
   },
+  "M51zzm": {
+   "id": "M51zzm",
+   "title": "After a send-back, a \"new\" scenario that already passed before the work is settled as keeps working, so the label review can no longer contradict the red gate",
+   "outcome": "FR67 + FR78(A) amended, AC76 (owner decision 2026-10-22 after M51zzi try 2 (requirements Decisions, \"After M51zzi try 2: the red gate settles a 'new' label that already passes\"), \"Let the real test decide (Recommended)\", \"Only the clear case (Recommended)\", write-up agreed \"Yes, write it down (Recommended)\", agreed as FR67 and FR78(A) amended and AC76 in requirements commit 91270c4). In M51zzi try 2 job 02-ts-greet-title went stuck: the scripted answer made \"empty title treated as no title\" a scenario the old code already passes; the FR78(A) scenario reviewer, which sees neither the code nor the send-back note (server/src/jobs/jobs.ts:2830-2834; the note goes only to the proposer, :2870-2882), demanded *new*; the FR67 red gate refused *new* because it passes before the work; after the 2 allowed send-backs (cap jobs.ts:117; send-back/stuck :1599-1647) the job went stuck (.harness/evidence/M51zzi/try2/diagnosis.md). Now, when a send-back is for a *new* scenario that passed before the work, the server itself sets that scenario's label to *keeps working* in the rewrite and keeps it for the rest of the job, matched by scenario name (a proposer label of *new* now or later is overridden by code; a reviewer objection to that label cannot change it; a dropped or renamed scenario is not locked; a rewrite left with no *new* scenario meets FR66's code refusal and is proposed again); the scenario review of each rewrite is given the sent-back note and told which labels are settled, and its label rule does not apply to them; the owner's sent-back note names each relabelled scenario and why; a failing *keeps working* scenario is still sent back with its label left to the proposer; the 2-send-back cap is unchanged. Proved offline with a scripted fake Ollama through the server API, including a replay of try 2 job 02's record. Focused tests per task (owner instruction 2026-10-18); this one-milestone batch ends with the full server suite, run as foreground groups, never in the background (~16 min exceeds the 10-min shell cap), because it changes the shared job setup code just before a live try. FR67 ownership moves here from M51zzd and FR78 from M51zzj (both DONE before this amendment). No live action, no server restart. After it is DONE, M51zzi try 3 runs under M51zzi-AC1's existing owner OK (AC76; AC72 unchanged). Signals counted for this part: none named (one subsystem server/src/jobs, 1-2 production files, ~5 worker tasks, one outcome, no live proof); not split.",
+   "architecture": "C16 (jobs and projects, D-M36-1)",
+   "requirements": [
+    "FR67",
+    "FR78"
+   ],
+   "traces": "FR67, FR78, AC76",
+   "status": "TODO",
+   "review_cycles": 0,
+   "review_override": null,
+   "baseline": null,
+   "as_built": null,
+   "criteria": [
+    {
+     "id": "M51zzm-AC1",
+     "text": "Through the server API with a scripted fake Ollama, run without the live Mac: after a send-back for a *new* scenario that passed before the work, the rewritten proposal carries that scenario as *keeps working* even when the proposer labels it *new*, in that rewrite and in every later rewrite of the job; a scenario the rewrite drops or renames is not locked; and a rewrite left with no *new* scenario by the relabelling is refused by code (FR66) and proposed again.",
+     "status": "PENDING",
+     "evidence": []
+    },
+    {
+     "id": "M51zzm-AC2",
+     "text": "Through the server API with a scripted fake Ollama: the scenario-review request for each rewrite after a send-back contains the sent-back note and names the settled scenario, and a scenario reviewer's label objection to a settled scenario does not change its label, while the review loop and FR78's owner-sees-objection path otherwise run as before.",
+     "status": "PENDING",
+     "evidence": []
+    },
+    {
+     "id": "M51zzm-AC3",
+     "text": "Through the server API with a scripted fake Ollama: the owner's sent-back note names the relabelled scenario and why; a failing *keeps working* scenario is still sent back with its label left to the proposer; and the 2-send-back cap per job is unchanged.",
+     "status": "PENDING",
+     "evidence": []
+    },
+    {
+     "id": "M51zzm-AC4",
+     "text": "An offline replay of M51zzi try 2's job 02 record (`.harness/evidence/M51zzi/try2/records/02-ts-greet-title.json`) through the server API, with the fake model replying as recorded through the first send-back, shows the next approved proposal with \"empty title treated as no title\" labelled *keeps working*.",
+     "status": "PENDING",
+     "evidence": []
+    },
+    {
+     "id": "M51zzm-AC5",
+     "text": "End of batch (M51zzm alone): the full server `bun test` suite passes, run as foreground groups whose counts are recorded (never in the background), plus typecheck; the mobile suite passes if the milestone changed mobile files.",
+     "status": "PENDING",
+     "evidence": []
+    }
+   ],
+   "validation": [
+    "Focused: bun test (from server/) over the new AC76 tests and replay plus the existing FR67/FR78(A) tests the change touches (server/src/http/jobsSendBack.test.ts, jobsMislabelSendBack.test.ts, jobsRedGateLabels.test.ts, jobsScenarioReview.test.ts) and bun run typecheck.",
+    "End of batch: full server bun test as foreground groups (perl alarm under the 10-min shell cap, as M51zzl), never in the background; mobile suite only if mobile files changed."
+   ],
+   "follow_ups": [],
+   "complexity_signals": [],
+   "ordering_decision": "Ordering: inserted after M51zzi try 2 and before M51zzi try 3 by the owner decision 2026-10-22 after M51zzi try 2 (requirements Decisions, \"After M51zzi try 2: the red gate settles a 'new' label that already passes\"), \"Let the real test decide (Recommended)\", \"Only the clear case (Recommended)\", write-up agreed \"Yes, write it down (Recommended)\", agreed as FR67 and FR78(A) amended and AC76 in requirements commit 91270c4: M51zzm (AC76: the red gate settles a \"new\" label that already passes after a send-back; FR78(A) review given the sent-back note; offline replay of try 2 job 02; end-of-batch full suite) -> M51zzi try 3 under the existing stage OK (M51zzi-AC1, no cap on tries; no new owner OK required by AC76; AC72 unchanged) -> M52. One milestone, not split: one outcome, one subsystem. Same shape as M51zzl -> M51zzi try 2.",
+   "planning_notes": [
+    "Planning note: Planned 2026-10-22 (owner decision 2026-10-22 after M51zzi try 2 (requirements Decisions, \"After M51zzi try 2: the red gate settles a 'new' label that already passes\"), \"Let the real test decide (Recommended)\", \"Only the clear case (Recommended)\", write-up agreed \"Yes, write it down (Recommended)\", agreed as FR67 and FR78(A) amended and AC76 in requirements commit 91270c4). Size/shape: 5 criteria (run it); shape OK (exercised through a real entry point: the server API with a scripted fake Ollama). Full suite decision: run once at the end of this one-milestone batch (owner instruction 2026-10-18), because the change is in shared job setup code (FR67/FR78) and precedes a live try."
+   ],
+   "reviews": [],
+   "tasks": []
+  },
   "M51zzi": {
    "id": "M51zzi",
    "title": "The six prepared jobs run on the Mac, watched live by Opus, until all six are correct, with no cap on tries",
@@ -33329,7 +33389,7 @@
    "architecture": "C4, C5, C7, C9, C11, C16",
    "requirements": [],
    "traces": "AC72, AC60",
-   "status": "BLOCKED",
+   "status": "IN_PROGRESS",
    "review_cycles": 0,
    "review_override": null,
    "baseline": "9491f7a99d1c19ee1357ec7b03556e6968dcd583 on m51zzi-six-job-run (try 1); try 2 on m51zzi-try2 from b59e1cd1e3b8e50a55cae05bdd767b85a2d68c1e (server code 364c741 + .harness only)",
@@ -33391,7 +33451,8 @@
    "ordering_decision": "Ordering: inserted after M51zzf and before M52 by the owner decision 2026-10-21 after M51zzf (requirements Decisions, \"After M51zzf: all six correct before the phone, fix 04 and 06 first, no cap on tries\"), \"Fix 04 and 06 first (Recommended)\", \"Keep going until it passes\", \"Watch every run (Recommended)\", \"Each passes once (Recommended)\", \"Stop and ask me (Recommended)\", \"Short note after each fail (Recommended)\", full write-up agreed \"Yes, save it (Recommended)\", agreed as AC70, AC71 and AC72 in requirements commit bd0b6e2: M51zzg (AC70: job 04 alone on the live Mac, watched live by Opus, no cap on tries under one owner OK for the stage, a short plain-words note to the owner after each failed try, between tries a planned fix within the agreed requirements or a re-run with no change when diagnosed as model variance, a fix needing a requirement change stops and goes to the owner) -> M51zzh (AC71: job 06 alone under exactly AC70's terms, its own owner OK) -> M51zzi (AC72: six-job run watched by Opus, its own owner OK, no cap on tries, passing only at 6/6 = all 5 possible jobs ready for sign-off plus the impossible job stuck; a fix during this stage does not require AC70 or AC71 again) -> M52, which starts only after AC72 passes (M51zzi DONE) or the owner decides otherwise; AC72 replaces AC69 (M51zzf, DONE, passed at exactly 3 of 5, 90aae8c) as M52's gate. Split on MULTIPLE_OUTCOMES (job 04 alone passing, job 06 alone passing and the six-job 6/6 run are each independently demonstrable, and the requirements order them). No code is planned in any of the three; fixes found between tries become their own inserted, planned and reviewed milestones. Same shape as M51zze -> M51zzf.",
    "planning_notes": [
     "Planning note: Planned 2026-10-21 (owner decision 2026-10-21 after M51zzf (requirements Decisions, \"After M51zzf: all six correct before the phone, fix 04 and 06 first, no cap on tries\"), \"Fix 04 and 06 first (Recommended)\", \"Keep going until it passes\", \"Watch every run (Recommended)\", \"Each passes once (Recommended)\", \"Stop and ask me (Recommended)\", \"Short note after each fail (Recommended)\", full write-up agreed \"Yes, save it (Recommended)\", agreed as AC70, AC71 and AC72 in requirements commit bd0b6e2). Size/shape: 5 criteria (run it); shape OK (server API on the live Mac). Starts only after M51zzh is DONE; needs its own owner OK for this stage first (AC1); part 3 of the three-way plan split, proof only; replaces M51zzf (AC69) as M52's gate.",
-    "2026-10-21 planning (after 9b1841b): fix milestones M51zzj (AC73, FR78 amended) -> M51zzk (AC74, FR87) -> M51zzl (AC75 + end-of-batch full suite) inserted before this one. M51zzi stays BLOCKED until all three are DONE; try 2 then runs under the existing stage OK (M51zzi-AC1, no cap on tries); criteria unchanged. current_milestone set to M51zzj. Archived M51zzf and M51zzg detail to .harness/archive/ (milestones.md 1969 -> 1874 lines before insertion)."
+    "2026-10-21 planning (after 9b1841b): fix milestones M51zzj (AC73, FR78 amended) -> M51zzk (AC74, FR87) -> M51zzl (AC75 + end-of-batch full suite) inserted before this one. M51zzi stays BLOCKED until all three are DONE; try 2 then runs under the existing stage OK (M51zzi-AC1, no cap on tries); criteria unchanged. current_milestone set to M51zzj. Archived M51zzf and M51zzg detail to .harness/archive/ (milestones.md 1969 -> 1874 lines before insertion).",
+    "M51zzi BLOCKED lifted 2026-10-22 at planning (91270c4 -> this commit): the escalation's owner decision is made (\"Let the real test decide (Recommended)\", 4fb770d) and agreed as FR67 + FR78(A) amended and AC76 (91270c4). Try 3 waits on M51zzm (AC76) being DONE (current_milestone M51zzm), then runs under M51zzi-AC1's existing owner OK with no new owner OK required (AC76: \"AC72's tries continue under M51zzi's existing owner OK once AC76 passes; AC72 itself is not changed\"). M51zzi criteria unchanged."
    ],
    "reviews": [],
    "tasks": [
