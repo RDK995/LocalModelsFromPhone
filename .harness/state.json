@@ -33519,8 +33519,15 @@
      "id": "T6",
      "title": "try 2: Opus live watch",
      "packet": ".harness/tasks/M51zzi-T6.md",
-     "attempts": [],
-     "status": "IN_PROGRESS",
+     "attempts": [
+      {
+       "n": 4,
+       "tier": "Top",
+       "result": "PASS",
+       "verifier": ".harness/evidence/M51zzi-T6-verifier.log"
+      }
+     ],
+     "status": "ACCEPTED",
      "routing": {
       "tier": "Top",
       "model": "opus",
@@ -33532,13 +33539,33 @@
      "id": "T7",
      "title": "try 2 evidence: branch checks and record completeness",
      "packet": ".harness/tasks/M51zzi-T7.md",
-     "attempts": [],
-     "status": "PENDING",
+     "attempts": [
+      {
+       "n": 1,
+       "tier": "Cheap",
+       "result": "PASS",
+       "verifier": ".harness/evidence/M51zzi-T7-verifier.log"
+      }
+     ],
+     "status": "ACCEPTED",
      "routing": {
       "tier": "Cheap",
       "model": "haiku",
       "reason_code": "BOUNDED_LOW_RISK",
       "detail": "read-only run of existing script plus counting check"
+     }
+    },
+    {
+     "id": "T8",
+     "title": "try 2: read-only diagnosis of job 02 stuck (model variance vs gap)",
+     "packet": ".harness/tasks/M51zzi-T8.md",
+     "attempts": [],
+     "status": "IN_PROGRESS",
+     "routing": {
+      "tier": "Top",
+      "model": "opus",
+      "reason_code": "NO_TEST_ORACLE",
+      "detail": "classifying a live failure as model variance vs a gap decides re-run vs stop; no test oracle"
      }
     }
    ],

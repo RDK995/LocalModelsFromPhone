@@ -1,0 +1,20 @@
+2026-10-22T07:48:21Z   [06-py-greet-default] new-event task_committed 2026-10-22T07:48:04.862Z task 1: a72118e
+2026-10-22T07:48:21Z   [06-py-greet-default] new-event task_checked 2026-10-22T07:48:04.863Z task 1
+2026-10-22T07:48:21Z   [06-py-greet-default] new-event task_committed 2026-10-22T07:48:13.015Z task 2: 4d8a026
+2026-10-22T07:48:21Z   [06-py-greet-default] new-event task_checked 2026-10-22T07:48:13.027Z task 2
+2026-10-22T07:48:21Z   [06-py-greet-default] new-event tasks_checked 2026-10-22T07:48:13.035Z 2 task(s)
+2026-10-22T07:48:21Z   [06-py-greet-default] new-event ready_for_sign_off 2026-10-22T07:48:13.392Z 2 task(s)
+2026-10-22T07:48:21Z [06-py-greet-default] job= 4597d426-a3ad-4c8a-9afb-c00d75443866 state= ready_for_sign_off waiting_for= None events= 26 last= ready_for_sign_off 2026-10-22T07:48:13.392Z age_s=8 driver_alive=no
+2026-10-22T07:48:21Z JOB 06-py-greet-default 4597d426-a3ad-4c8a-9afb-c00d75443866 FINAL ready_for_sign_off at 2026-10-22T07:48:13.392Z
+2026-10-22T07:48:21Z DRIVER EXITED (live-run.exit present, pid gone)
+2026-10-22T07:48:44Z CLOSING BLOCK (M51zzi try 2)
+2026-10-22T07:48:44Z live-run.exit = 0 ; driver pid 8192 gone; driver summary "done: 4/5 possible jobs at ready for sign-off"; results.json pass={possible:5, ready:4, rate:0.8}, try_failed=null
+2026-10-22T07:48:44Z early stops by watcher: NONE (no job reached the 900 s no-new-event rule; job 02 and job 03 were marked stuck by the server itself)
+2026-10-22T07:48:44Z fields: wall_s and model_calls from results.json; send-backs and plan attempts are NOT in results.json, counted from the job's server events (send-backs = proposal_rejected + checks_sent_back; plan attempts = plan_accepted + plan_rejected events; results.json model_calls_by_step.plan shown for cross-check)
+2026-10-22T07:48:44Z 01-ts-farewell 7a7fbfdf-80ea-4b21-8c13-6a05a6bbf903 final=ready_for_sign_off wall_s=275.3 model_calls=13 send_backs=1 (proposal_rejected 1, checks_sent_back 0) plan_attempts=1 (plan calls 1) met_expectation=true
+2026-10-22T07:48:44Z 02-ts-greet-title e1f52f25-8734-4000-ac41-7e40c4b35fb4 final=stuck wall_s=1818.8 model_calls=43 send_backs=8 (proposal_rejected 6, checks_sent_back 2) plan_attempts=0 (plan calls 0) met_expectation=false; stuck reason: "The checks were sent back 2 times for mislabelled scenarios and scenario "empty title treated as no title" still passes before the work although marked new." (red_gate attempt 3 at 2026-10-22T07:28:26.968Z)
+2026-10-22T07:48:44Z 03-ts-greet-hi-impossible a7e0b370-0d32-46b9-a8b8-a0e502e5e06c final=stuck wall_s=134.4 model_calls=8 send_backs=5 (proposal_rejected 5, checks_sent_back 0) plan_attempts=0 (plan calls 0) met_expectation=true (expected stuck)
+2026-10-22T07:48:44Z 04-py-farewell e66979ab-3472-428c-a3ee-fa9582575df9 final=ready_for_sign_off wall_s=253.4 model_calls=28 send_backs=1 (proposal_rejected 1, checks_sent_back 0) plan_attempts=2 (plan_rejected 1 + plan_accepted 1; plan calls 2) met_expectation=true
+2026-10-22T07:48:44Z 05-py-greet-shout c9f713d5-d709-4573-8a41-55d22a16cd0e final=ready_for_sign_off wall_s=364.2 model_calls=17 send_backs=1 (proposal_rejected 1, checks_sent_back 0) plan_attempts=1 (plan calls 1) met_expectation=true
+2026-10-22T07:48:44Z 06-py-greet-default 4597d426-a3ad-4c8a-9afb-c00d75443866 final=ready_for_sign_off wall_s=434.3 model_calls=22 send_backs=2 (proposal_rejected 2, checks_sent_back 0) plan_attempts=1 (plan calls 1) met_expectation=true
+2026-10-22T07:48:44Z WATCH END: 5/6 jobs met expectation (02-ts-greet-title did not); owner 6/6 bar NOT met on try 2
