@@ -1770,7 +1770,7 @@ C16 (jobs and projects, D-M36-1)
 
 ## M51zzo — A failed lint check shows the worker which rule failed and where
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1784,11 +1784,13 @@ C16 (jobs and projects, D-M36-1)
 
 ### As-Built
 
+- .harness/as-built/M51zzo.md - RECORDED: C16 observed, 1 edge, 3/3 files attributed, no claim mismatches
+
 ### Acceptance Criteria
 
-- [ ] **M51zzo-AC1**: Through the server API with a scripted fake Ollama, run without the live Mac: when a task's lint check fails with ruff output in its current format (a `CODE message` line followed by a ` --> path:line:col` line, then 'Found 1 error.'), the next worker message contains the rule code, its message and the path:line:col.
-- [ ] **M51zzo-AC2**: The same holds for the lint feedback after a worker edit (FR68), and the existing trimming of test, typecheck and scenario output and the trimmed-size cap are unchanged (existing trimOutput tests pass unchanged).
-- [ ] **M51zzo-AC3**: End of batch (M51zzn + M51zzo): the full server `bun test` suite passes, run as foreground groups whose counts are recorded (never in the background), plus typecheck; the mobile suite passes if the batch changed mobile files.
+- [x] **M51zzo-AC1**: Through the server API with a scripted fake Ollama, run without the live Mac: when a task's lint check fails with ruff output in its current format (a `CODE message` line followed by a ` --> path:line:col` line, then 'Found 1 error.'), the next worker message contains the rule code, its message and the path:line:col.
+- [x] **M51zzo-AC2**: The same holds for the lint feedback after a worker edit (FR68), and the existing trimming of test, typecheck and scenario output and the trimmed-size cap are unchanged (existing trimOutput tests pass unchanged).
+- [x] **M51zzo-AC3**: End of batch (M51zzn + M51zzo): the full server `bun test` suite passes, run as foreground groups whose counts are recorded (never in the background), plus typecheck; the mobile suite passes if the batch changed mobile files.
 
 ### Baseline
 
@@ -1813,6 +1815,8 @@ Tasks:
 - End of batch: full server bun test as foreground groups (perl alarm under the 10-min shell cap, as M51zzm), never in the background; mobile suite only if mobile files changed.
 
 ### Review
+
+- Cycle 1 (2026-10-22): PASS, tier Mid (sonnet, HIGHEST_TASK_TIER_MID), whole milestone a4072b9..96b2b8c, every criterion graded: AC1-AC3 PASS; findings 0/0/0; reviewer re-ran trimOutput.test.ts + jobsLintRuleShown.test.ts 22/0 + typecheck clean; full suite not re-run (evidence .harness/evidence/M51zzo/full-suite.md, 1487/0).
 
 ### Review Cycles
 
