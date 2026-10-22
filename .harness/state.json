@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M51zzi",
+  "current_milestone": "M51zzn",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -33512,6 +33512,97 @@
       ],
       "escalation": "Problem:\nThe amended FR67 (2026-10-22) makes four existing tests in server/src/http/jobsMislabelSendBack.test.ts (M51zza) unable to pass unchanged. Their fixture proposal() has exactly one *new* scenario, \"Shout at Ann\" (line 94), and they script a new_passed send-back on it, then expect the same proposal() as the rewrite to reach the owner. Under the amendment the server now locks \"Shout at Ann\" as keeps working, the rewrite has no *new* scenario left, FR66's refusal fires three times and the job goes stuck, so the tests time out waiting for a second proposal. This is the behaviour the amendment requires, not a bug.\n\nRequirement/milestone affected:\nM51zzm (FR67 + FR78(A) amended, AC76); existing M51zza tests: \"M51zza-AC3 ... fresh 4 attempts\", \"an attempt that fails before the red gate neither breaks nor extends a streak\" (both seen failing, 240 s timeout, job stuck), plus the cancel and 3-rejection tests in the same file that reuse the same flow (not run, same fixture).\n\nAttempts made:\n1. T1 at Mid (sonnet), attempt 3: implemented settling in server/src/jobs/jobs.ts (settledKeepsWorking derived from checks_sent_back reasons with sign new_passed; applySettledLabels before checkProposal on every proposer reply; review request carries sent-back note and settled names; owner note appends why). New tests server/src/http/jobsSettledLabels.test.ts 6/6 pass; jobsSendBack, jobsRedGateLabels, jobsScenarioReview, replay 02/05 pass unchanged (26+4 pass); typecheck 0. jobsMislabelSendBack.test.ts: 2 pass, 2 fail as above. Worker returned BLOCKED rather than edit existing tests (packet forbade it).\n2. Orchestrator confirmed the conflict against the test file: proposal() at lines 94-95 carries one new and one keeps_working scenario, and the send-back assertions at 136-140 are new_passed on \"Shout at Ann\".\nThe unverified T1 work is parked, not committed into the code: .harness/evidence/M51zzm/T1-attempt3-jobs.ts.patch and T1-attempt3-jobsSettledLabels.test.ts; the server tree is back at baseline.\n\nRemaining issue:\nEditing existing tests has needed the owner's OK in this project (AC60, AC62 precedents). The edit needed is to give those tests' rewrite a second *new* scenario (or use the keeps-working-fails sign) so they still test what M51zza tested; no assertion about M51zza behaviour would be removed.\n\nRecommended decision:\nAllow the edit: let jobsMislabelSendBack.test.ts's rewrite in those four tests carry an extra *new* scenario, with nothing else in their checks changed. Then the next implementation phase applies the parked patch, makes that edit, verifies, and continues with the replay (T2) and the full suite (T3).\n\nOwner decision:\nOwner decision (2026-10-22, verbatim): \"Let's do 1\" - option 1 as put in plain words: \"Update the old drills (recommended)\": in server/src/http/jobsMislabelSendBack.test.ts, the four M51zza tests' rewrite proposal gets one extra *new* scenario so it still has something to build after the relabel; nothing else they check changes. BLOCKED lifted to IN_PROGRESS. Next implementation phase: apply the parked T1 patch, make that fixture edit (only those four tests, no assertion removed), verify, then T2 (replay) and T3 (full suite). Owner was also asked whether to be re-asked before M51zzi try 3; no answer given, so M51zzi's plan stands (try 3 under existing M51zzi-AC1 OK)."
     },
+    "M51zzn": {
+      "id": "M51zzn",
+      "title": "A split task always gets a piece it can pass: a test file a failed attempt left uncommitted counts as new, so it must sit in the same sub-task as its code",
+      "outcome": "Fix within the agreed requirements (FR71 split checked as a plan under FR66/AC55; FR71 retries start from the last commit), found by M51zzi try 4's diagnosis (T16, .harness/evidence/M51zzi/try4/diagnosis.md, GAP_WITHIN_REQUIREMENTS). In tries 3 and 4 and M51zzf, job 04-py-farewell's FR71 split gave sub-task 1 only src/kit/farewell.py while its unit command ran tests/test_farewell.py, which existed only as an earlier attempt's uncommitted leftover: validatePlan treats a file on disk as existing (server/src/jobs/taskPlan.ts:132,:141), the split prompt lacks NEW_TEST_SAME_TASK_RULE (jobs.ts:1963-1966; first plan has it at :1788), and the FR69 guard reverts the untracked test (taskGuards.ts:61-62,:89-91), so 0 of 6 post-split attempts could pass. Now the plan check counts a test file as existing only when it is tracked at the job branch's last commit, and the split prompt carries the same new-test-same-task rule as the first plan, so such a split is sent back with how to fix it. Proved offline with a scripted fake Ollama through the server API, including a replay of try 4 job 04's record. Focused tests only; the batch (M51zzn + M51zzo) ends with the full server suite in M51zzo. No live action, no server restart. After M51zzo is DONE, M51zzi try 5 runs under M51zzi-AC1's existing owner OK (AC3 fix-then-retry; AC72 unchanged). Signals: none named (one subsystem server/src/jobs, ~2 production files, ~3 worker tasks, one outcome, no live proof); first of two fix milestones from the T16 diagnosis, cut on MULTIPLE_OUTCOMES at planning time (split fix and lint-output fix are each independently demonstrable).",
+      "architecture": "C16 (jobs and projects, D-M36-1)",
+      "requirements": [],
+      "traces": "FR66, FR71, AC55",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M51zzn-AC1",
+          "text": "Through the server API with a scripted fake Ollama, run without the live Mac: when a task's failed attempt leaves an uncommitted new test file and the planner's FR71 split gives that test's code to a sub-task whose unit command runs the test file but whose files do not include it, the split is refused by the plan check (the file counts as new because it is not tracked at the job branch's last commit) with a reason that says how to fix it, and the planner is asked again.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51zzn-AC2",
+          "text": "Through the server API with a scripted fake Ollama: the split planning request contains the same new-test-same-task rule as the first planning request; a split whose sub-task holds both the code and its new test passes the plan check and the job carries on; a test file tracked at the last commit is still treated as existing; and first-plan checking (AC55) is unchanged.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51zzn-AC3",
+          "text": "An offline replay of M51zzi try 4's job 04 record (`.harness/evidence/M51zzi/try4/records/04-py-farewell.json`) through the server API, with the fake model replying as recorded up to the split, shows the recorded split refused by the plan check and the planner asked again.",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "validation": [
+        "Focused: bun test (from server/) over the new tests and the existing plan-check/split tests the change touches, plus bun run typecheck. No full suite here; it runs at the end of the batch in M51zzo."
+      ],
+      "follow_ups": [],
+      "complexity_signals": [],
+      "ordering_decision": "Ordering: inserted after M51zzi try 4 and before M51zzi try 5 under M51zzi-AC3 (fix within the agreed requirements through a planned, checked and reviewed milestone) on the T16 diagnosis: M51zzn (split) -> M51zzo (lint output + batch full suite) -> M51zzi try 5 -> M52.",
+      "planning_notes": [
+        "Planning note: Planned 2026-10-22 (M51zzi implementation phase, continuation 2). Size/shape: 3 criteria (run it); shape OK (server API with a scripted fake Ollama). No owner OK needed: AC3 allows a fix within the agreed requirements between tries without waiting."
+      ],
+      "reviews": [],
+      "tasks": [],
+      "escalation": null
+    },
+    "M51zzo": {
+      "id": "M51zzo",
+      "title": "A failed lint check shows the worker which rule failed and where",
+      "outcome": "Fix within the agreed requirements (FR69: failure output trimmed to the failing assertion before it goes back to the model; FR68: a rejected edit is explained back), found by M51zzi try 4's diagnosis (T16, .harness/evidence/M51zzi/try4/diagnosis.md). The FR69 trim (server/src/jobs/trimOutput.ts:23-25) keeps a line only if it matches its FAILURE pattern, which ruff's current format (`E402 Module level import not at top of file` then ` --> src/kit/farewell.py:3:1`) does not, so the worker saw only 'Found 1 error.' (try 4: pytest exit 0 at 16:27:11.763Z, ruff exit 1 at 16:27:15.063Z; try 3: I001). Now the trimmed output of a failed lint check keeps the linter's rule code and message and its file:line:col location, in the task check path and the edit-time lint feedback, with other tools' trimming and the size cap unchanged. Proved offline with a scripted fake Ollama through the server API. End of batch (M51zzn + M51zzo): the full server suite as foreground groups, never in the background (~16 min exceeds the 10-min shell cap), because both change the shared job code just before a live try. No live action, no server restart. After M51zzo is DONE, M51zzi try 5 runs under M51zzi-AC1's existing owner OK (AC3 fix-then-retry; AC72 unchanged). Signals: none named (one subsystem server/src/jobs, 1-3 production files, ~3 worker tasks, one outcome, no live proof); second of two fix milestones from the T16 diagnosis.",
+      "architecture": "C16 (jobs and projects, D-M36-1)",
+      "requirements": [],
+      "traces": "FR68, FR69",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M51zzo-AC1",
+          "text": "Through the server API with a scripted fake Ollama, run without the live Mac: when a task's lint check fails with ruff output in its current format (a `CODE message` line followed by a ` --> path:line:col` line, then 'Found 1 error.'), the next worker message contains the rule code, its message and the path:line:col.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51zzo-AC2",
+          "text": "The same holds for the lint feedback after a worker edit (FR68), and the existing trimming of test, typecheck and scenario output and the trimmed-size cap are unchanged (existing trimOutput tests pass unchanged).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51zzo-AC3",
+          "text": "End of batch (M51zzn + M51zzo): the full server `bun test` suite passes, run as foreground groups whose counts are recorded (never in the background), plus typecheck; the mobile suite passes if the batch changed mobile files.",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "validation": [
+        "Focused: bun test (from server/) over trimOutput tests and the new lint-feedback tests, plus bun run typecheck.",
+        "End of batch: full server bun test as foreground groups (perl alarm under the 10-min shell cap, as M51zzm), never in the background; mobile suite only if mobile files changed."
+      ],
+      "follow_ups": [],
+      "complexity_signals": [],
+      "ordering_decision": "Ordering: inserted after M51zzi try 4 and before M51zzi try 5 under M51zzi-AC3 (fix within the agreed requirements through a planned, checked and reviewed milestone) on the T16 diagnosis: M51zzn (split) -> M51zzo (lint output + batch full suite) -> M51zzi try 5 -> M52.",
+      "planning_notes": [
+        "Planning note: Planned 2026-10-22 (M51zzi implementation phase, continuation 2). Size/shape: 3 criteria (run it); shape OK (server API with a scripted fake Ollama)."
+      ],
+      "reviews": [],
+      "tasks": [],
+      "escalation": null
+    },
     "M51zzi": {
       "id": "M51zzi",
       "title": "The six prepared jobs run on the Mac, watched live by Opus, until all six are correct, with no cap on tries",
@@ -33596,14 +33687,16 @@
         "Uncommitted at return: .harness/evidence/M51zzi/try1/.watch-seen.json (watcher scratch, deliberately not committed).",
         "Job 05-py-greet-shout 142280ca (queued by the driver at 15:55:29Z) and job 04-py-farewell 1e0666e0 were cancelled (deleted, never started) 16:29:31Z under the owner's 'Yes, clear it (Recommended)'; job 03 b617d18b still live, waiting on a package request (try1/clear-queue.log).",
         "State file size (try 3 planning, 2026-10-22): .harness/milestones.md is 2010 lines, almost all already-archived stubs; archiving the remaining settled M51zzf-M51zzl entries would not bring it near 400 lines and would add a commit near the try-3 restart window, so no archive pass was made this phase; a dedicated archive pass is due after M51zzi settles.",
-        "Try 3 diagnosis follow-ups (T12, not fixes; outside M51zzi's criteria): (04) task commands are split on whitespace with quotes kept literal (server/src/jobs/taskChecks.ts:37, workerActions.ts:203, allowList.ts:21, taskPlan.ts:124), so a quoted `-k` expression cannot work; (04) an FR71 split sub-task's unit command is accepted without checking it can pass (dead end in 2 of 2 splits, M51zzf and try 3); (04) a split sub-task can lose the right to edit the test file its unit command depends on; (06) the fixed reword example `greet returns \"Hello, friend!\"` is shown even when the matched step is a Given; (06) the drop-conflicting-objections rule (jobs.ts:57-65) keeps generic 'use library steps' review objections, against FR78(A)'s 'a new step is never a reason to fail on its own'; (06) each proposal rejection names only the first bad step."
+        "Try 3 diagnosis follow-ups (T12, not fixes; outside M51zzi's criteria): (04) task commands are split on whitespace with quotes kept literal (server/src/jobs/taskChecks.ts:37, workerActions.ts:203, allowList.ts:21, taskPlan.ts:124), so a quoted `-k` expression cannot work; (04) an FR71 split sub-task's unit command is accepted without checking it can pass (dead end in 2 of 2 splits, M51zzf and try 3); (04) a split sub-task can lose the right to edit the test file its unit command depends on; (06) the fixed reword example `greet returns \"Hello, friend!\"` is shown even when the matched step is a Given; (06) the drop-conflicting-objections rule (jobs.ts:57-65) keeps generic 'use library steps' review objections, against FR78(A)'s 'a new step is never a reason to fail on its own'; (06) each proposal rejection names only the first bad step.",
+        "Not part of the fix (T16): putting pyproject.toml and an existing sibling test in the worker's first message would likely cut the import mistake; not required by FR68 - owner/product follow-up."
       ],
       "complexity_signals": [],
       "ordering_decision": "Ordering: inserted after M51zzf and before M52 by the owner decision 2026-10-21 after M51zzf (requirements Decisions, \"After M51zzf: all six correct before the phone, fix 04 and 06 first, no cap on tries\"), \"Fix 04 and 06 first (Recommended)\", \"Keep going until it passes\", \"Watch every run (Recommended)\", \"Each passes once (Recommended)\", \"Stop and ask me (Recommended)\", \"Short note after each fail (Recommended)\", full write-up agreed \"Yes, save it (Recommended)\", agreed as AC70, AC71 and AC72 in requirements commit bd0b6e2: M51zzg (AC70: job 04 alone on the live Mac, watched live by Opus, no cap on tries under one owner OK for the stage, a short plain-words note to the owner after each failed try, between tries a planned fix within the agreed requirements or a re-run with no change when diagnosed as model variance, a fix needing a requirement change stops and goes to the owner) -> M51zzh (AC71: job 06 alone under exactly AC70's terms, its own owner OK) -> M51zzi (AC72: six-job run watched by Opus, its own owner OK, no cap on tries, passing only at 6/6 = all 5 possible jobs ready for sign-off plus the impossible job stuck; a fix during this stage does not require AC70 or AC71 again) -> M52, which starts only after AC72 passes (M51zzi DONE) or the owner decides otherwise; AC72 replaces AC69 (M51zzf, DONE, passed at exactly 3 of 5, 90aae8c) as M52's gate. Split on MULTIPLE_OUTCOMES (job 04 alone passing, job 06 alone passing and the six-job 6/6 run are each independently demonstrable, and the requirements order them). No code is planned in any of the three; fixes found between tries become their own inserted, planned and reviewed milestones. Same shape as M51zze -> M51zzf.",
       "planning_notes": [
         "Planning note: Planned 2026-10-21 (owner decision 2026-10-21 after M51zzf (requirements Decisions, \"After M51zzf: all six correct before the phone, fix 04 and 06 first, no cap on tries\"), \"Fix 04 and 06 first (Recommended)\", \"Keep going until it passes\", \"Watch every run (Recommended)\", \"Each passes once (Recommended)\", \"Stop and ask me (Recommended)\", \"Short note after each fail (Recommended)\", full write-up agreed \"Yes, save it (Recommended)\", agreed as AC70, AC71 and AC72 in requirements commit bd0b6e2). Size/shape: 5 criteria (run it); shape OK (server API on the live Mac). Starts only after M51zzh is DONE; needs its own owner OK for this stage first (AC1); part 3 of the three-way plan split, proof only; replaces M51zzf (AC69) as M52's gate.",
         "2026-10-21 planning (after 9b1841b): fix milestones M51zzj (AC73, FR78 amended) -> M51zzk (AC74, FR87) -> M51zzl (AC75 + end-of-batch full suite) inserted before this one. M51zzi stays BLOCKED until all three are DONE; try 2 then runs under the existing stage OK (M51zzi-AC1, no cap on tries); criteria unchanged. current_milestone set to M51zzj. Archived M51zzf and M51zzg detail to .harness/archive/ (milestones.md 1969 -> 1874 lines before insertion).",
-        "M51zzi BLOCKED lifted 2026-10-22 at planning (91270c4 -> this commit): the escalation's owner decision is made (\"Let the real test decide (Recommended)\", 4fb770d) and agreed as FR67 + FR78(A) amended and AC76 (91270c4). Try 3 waits on M51zzm (AC76) being DONE (current_milestone M51zzm), then runs under M51zzi-AC1's existing owner OK with no new owner OK required (AC76: \"AC72's tries continue under M51zzi's existing owner OK once AC76 passes; AC72 itself is not changed\"). M51zzi criteria unchanged."
+        "M51zzi BLOCKED lifted 2026-10-22 at planning (91270c4 -> this commit): the escalation's owner decision is made (\"Let the real test decide (Recommended)\", 4fb770d) and agreed as FR67 + FR78(A) amended and AC76 (91270c4). Try 3 waits on M51zzm (AC76) being DONE (current_milestone M51zzm), then runs under M51zzi-AC1's existing owner OK with no new owner OK required (AC76: \"AC72's tries continue under M51zzi's existing owner OK once AC76 passes; AC72 itself is not changed\"). M51zzi criteria unchanged.",
+        "Try 5 deferred 2026-10-22 (continuation 2): try 4 job 04 diagnosis (T16): .harness/evidence/M51zzi/try4/diagnosis.md, CLASS-04: GAP_WITHIN_REQUIREMENTS. The wrong import (src.kit vs kit under pythonpath=[\"src\"]) is model variance, but two server behaviours then make the task unpassable: (1) the FR71 split gives sub-task 1 only src/kit/farewell.py while its unit command runs tests/test_farewell.py, which exists only as a failed attempt's uncommitted leftover; validatePlan treats on-disk as existing (server/src/jobs/taskPlan.ts:132,:141), the split prompt omits NEW_TEST_SAME_TASK_RULE (jobs.ts:1963-1966 vs :1788), the FR69 guard reverts the untracked test (taskGuards.ts:61-62,:89-91); 3 of 3 splits ended stuck (M51zzf, try 3, try 4); (2) FR69 trim (server/src/jobs/trimOutput.ts:23-25 FAILURE regex) drops ruff's `CODE message` and ` --> path:l:c` lines, keeping only 'Found 1 error.' (try 4 pytest exit 0 at 16:27:11.763Z, ruff exit 1 at 16:27:15.063Z, E402 invisible; try 3 I001 same). The task-question answer 'Use from src.kit.farewell import farewell' was model-written option 0 picked by the driver's scripted index (server/scripts/m51-live-jobs.ts:278-291; AC49 scripted answers agreed), not decisive. Job 04 pass history 6 of 9. Orchestrator judgement: both are fixes within the agreed requirements (FR69 trims to 'the failing assertion' and FR68 explains a rejected edit back; FR71's split is checked as a plan under FR66/AC55 and its 'retry from the last commit' makes an uncommitted leftover not an existing file); trimOutput claim confirmed by the orchestrator reading the regex (verifier left it unverified). Per AC3: planned fix milestones M51zzn (split) and M51zzo (lint output + batch full suite) inserted before M51zzi try 5."
       ],
       "reviews": [],
       "tasks": [
@@ -33925,6 +34018,27 @@
             "model": "haiku",
             "reason_code": "BOUNDED_LOW_RISK",
             "detail": "read-only run of existing script plus counting check"
+          }
+        },
+        {
+          "id": "T16",
+          "title": "try 4: read-only diagnosis of job 04 (variance vs gap)",
+          "packet": ".harness/tasks/M51zzi-T16.md",
+          "attempts": [
+            {
+              "n": 4,
+              "tier": "Top",
+              "result": "PASS",
+              "verifier": ".harness/evidence/M51zzi-T16-verifier.log",
+              "note": "hit 40-turn limit after writing diagnosis.md; resumed same attempt (INTERRUPTED, not a failed rung) to finish and return"
+            }
+          ],
+          "status": "ACCEPTED",
+          "routing": {
+            "tier": "Top",
+            "model": "opus",
+            "reason_code": "NO_TEST_ORACLE",
+            "detail": "classifying a repeated live failure as variance vs gap over a 75-call record; decides try 5 vs fix milestone vs owner"
           }
         }
       ],
