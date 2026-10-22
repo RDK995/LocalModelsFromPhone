@@ -1749,7 +1749,7 @@ C16 (jobs and projects, D-M36-1)
 
 ## M51zzm — After a send-back, a "new" scenario that already passed before the work is settled as keeps working, so the label review can no longer contradict the red gate
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -1779,8 +1779,16 @@ C16 (jobs and projects, D-M36-1)
 
 Task routing record:
 - T0 archive settled milestones: Cheap attempt 1, BLOCKED - nothing eligible (143/147 already stubs), no change; follow-up recorded.
-- T1 settle labels + review note (AC1-AC3): Mid (ORDINARY_IMPLEMENTATION) attempt 3, BLOCKED - conflicts with existing M51zza tests; work parked in .harness/evidence/M51zzm/, not committed to code.
-- T2 replay (AC4): Mid, not started. T3 full suite (AC5): Cheap, not started.
+- T1 settle labels + review note (AC1-AC3): Mid (ORDINARY_IMPLEMENTATION) attempt 3, BLOCKED - conflicts with existing M51zza tests (escalated below). After owner option 1: packet revision 2 re-issued at Mid attempt 3 (the BLOCKED return was on the packet's own constraint, not a falsified implementation), PASS - verifier 37/0 over 7 focused files, typecheck 0, Tests Weakened NO (.harness/evidence/M51zzm-T1-verifier.log). Commit 70747ac.
+- T2 replay (AC4): Mid (ORDINARY_IMPLEMENTATION) attempt 3, PASS - verifier 4/0, typecheck 0; red step run by verifier in an APFS clone with applySettledLabels made a no-op: fails at line 90, Expected keeps_working, Received new (.harness/evidence/M51zzm-T2-verifier.log). Commit bfd9163.
+- T3 full suite (AC5): Cheap attempt 1, PASS - 17 foreground groups, 1469 pass / 0 fail / 0 skip, 134 files (union = find), typecheck 0; orchestrator re-tallied the 17 logs; not re-run by a verifier (the reviewer runs the whole suite once).
+
+Per-criterion evidence:
+- M51zzm-AC1: server/src/http/jobsSettledLabels.test.ts:148 (settled in rewrite and every later rewrite, persisted; renamed not locked) and :169 (no-new rewrite refused by FR66 and proposed again).
+- M51zzm-AC2: jobsSettledLabels.test.ts:184 (review requests carry sent-back note, settled names, "Rule (6) does not apply"; objection cannot change settled label; owner-sees-objection path).
+- M51zzm-AC3: jobsSettledLabels.test.ts:208 (owner note "The server set its label to keeps working because it passed before the work."; keeps_working_failed sent back, label left to proposer) and :226 (2-send-back cap unchanged).
+- M51zzm-AC4: server/src/http/jobsSettledLabelsReplay02.test.ts "M51zzm-AC4: ..." - record calls 0-15, real red gate sends back once naming "empty title treated as no title", calls 16-19 (19 labels it new), offered proposals[1] and job.approved_scenarios label it keeps_working.
+- M51zzm-AC5: .harness/evidence/M51zzm/full-suite.md (group-files-00..16, group-00..16.log, typecheck.log); mobile diff since 6cc6b11 empty, mobile suite not run.
 
 #### Escalation
 
@@ -1809,6 +1817,8 @@ Owner decision (2026-10-22, verbatim): "Let's do 1" - option 1 as put in plain w
 - Focused: bun test (from server/) over the new AC76 tests and replay plus the existing FR67/FR78(A) tests the change touches (server/src/http/jobsSendBack.test.ts, jobsMislabelSendBack.test.ts, jobsRedGateLabels.test.ts, jobsScenarioReview.test.ts) and bun run typecheck.
 - End of batch: full server bun test as foreground groups (perl alarm under the 10-min shell cap, as M51zzl), never in the background; mobile suite only if mobile files changed.
 
+Results (2026-10-22): focused T1 command 37/0 + typecheck 0 at 70747ac; T2 command 4/0 + typecheck 0 at bfd9163; end of batch full server suite 17 foreground groups 1469/0/0 + typecheck 0 at bfd9163.
+
 ### Review
 
 ### Review Cycles
@@ -1819,6 +1829,9 @@ Owner decision (2026-10-22, verbatim): "Let's do 1" - option 1 as put in plain w
 
 - Planning note: Planned 2026-10-22 (owner decision 2026-10-22 after M51zzi try 2 (requirements Decisions, "After M51zzi try 2: the red gate settles a 'new' label that already passes"), "Let the real test decide (Recommended)", "Only the clear case (Recommended)", write-up agreed "Yes, write it down (Recommended)", agreed as FR67 and FR78(A) amended and AC76 in requirements commit 91270c4). Size/shape: 5 criteria (run it); shape OK (exercised through a real entry point: the server API with a scripted fake Ollama). Full suite decision: run once at the end of this one-milestone batch (owner instruction 2026-10-18), because the change is in shared job setup code (FR67/FR78) and precedes a live try.
 - Ordering: inserted after M51zzi try 2 and before M51zzi try 3 by the owner decision 2026-10-22 after M51zzi try 2 (requirements Decisions, "After M51zzi try 2: the red gate settles a 'new' label that already passes"), "Let the real test decide (Recommended)", "Only the clear case (Recommended)", write-up agreed "Yes, write it down (Recommended)", agreed as FR67 and FR78(A) amended and AC76 in requirements commit 91270c4: M51zzm (AC76: the red gate settles a "new" label that already passes after a send-back; FR78(A) review given the sent-back note; offline replay of try 2 job 02; end-of-batch full suite) -> M51zzi try 3 under the existing stage OK (M51zzi-AC1, no cap on tries; no new owner OK required by AC76; AC72 unchanged) -> M52. One milestone, not split: one outcome, one subsystem. Same shape as M51zzl -> M51zzi try 2.
+- Owner-visible note: besides the agreed extra *new* scenario, T1 changed one scripted fake-model reply in the M51zza-AC3 "fresh 4 attempts" test (jobsMislabelSendBack.test.ts: final step-definition reply `good` -> `goodAfterSendBack`) because "Shout at Ann" is now keeps working and must pass at the red gate; no assertion, timeout or other test changed. Reviewer/owner to confirm it sits within option 1 ("Let's do 1").
+- jobsSettledLabelsReplay02.test.ts serves a passing scenario review after the recorded rewrite (the record's call 20 was a failing review) and does not assert pre-send-back red-gate/step-definition counts as the older jobsMislabelReplay02 does; both are after/outside AC4's "as recorded through the first send-back" span.
+
 
 ## M51zzi — The six prepared jobs run on the Mac, watched live by Opus, until all six are correct, with no cap on tries
 

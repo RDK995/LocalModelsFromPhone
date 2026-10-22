@@ -33332,7 +33332,7 @@
     "FR78"
    ],
    "traces": "FR67, FR78, AC76",
-   "status": "IN_PROGRESS",
+   "status": "REVIEW",
    "review_cycles": 0,
    "review_override": null,
    "baseline": "6cc6b11691ea2c6b0694ad53e03094f3bb9d1898 on m51zzm-red-gate-settles-label",
@@ -33342,31 +33342,41 @@
      "id": "M51zzm-AC1",
      "text": "Through the server API with a scripted fake Ollama, run without the live Mac: after a send-back for a *new* scenario that passed before the work, the rewritten proposal carries that scenario as *keeps working* even when the proposer labels it *new*, in that rewrite and in every later rewrite of the job; a scenario the rewrite drops or renames is not locked; and a rewrite left with no *new* scenario by the relabelling is refused by code (FR66) and proposed again.",
      "status": "PENDING",
-     "evidence": []
+     "evidence": [
+      "server/src/http/jobsSettledLabels.test.ts:148 'M51zzm-AC1: the settled scenario is keeps_working in the rewrite and every later rewrite, a renamed one is not locked' (incl. persisted onDisk check) and :169 'M51zzm-AC1: a rewrite left with no new scenario ... refused by code and proposed again'; verifier focused 7 files 37/0, typecheck 0 (.harness/evidence/M51zzm-T1-verifier.log) at 70747ac"
+     ]
     },
     {
      "id": "M51zzm-AC2",
      "text": "Through the server API with a scripted fake Ollama: the scenario-review request for each rewrite after a send-back contains the sent-back note and names the settled scenario, and a scenario reviewer's label objection to a settled scenario does not change its label, while the review loop and FR78's owner-sees-objection path otherwise run as before.",
      "status": "PENDING",
-     "evidence": []
+     "evidence": [
+      "server/src/http/jobsSettledLabels.test.ts:184 M51zzm-AC2 (review requests carry sent-back note, settled-label line and 'Rule (6) does not apply'; reviewer objection cannot change settled label; owner sees last rewrite with objection); verifier 37/0 at 70747ac"
+     ]
     },
     {
      "id": "M51zzm-AC3",
      "text": "Through the server API with a scripted fake Ollama: the owner's sent-back note names the relabelled scenario and why; a failing *keeps working* scenario is still sent back with its label left to the proposer; and the 2-send-back cap per job is unchanged.",
      "status": "PENDING",
-     "evidence": []
+     "evidence": [
+      "server/src/http/jobsSettledLabels.test.ts:208 M51zzm-AC3 (owner sent_back reason ends 'The server set its label to keeps working because it passed before the work.'; keeps_working_failed sent back with proposer label kept) and :226 (cap: 2 checks_sent_back then stuck 'sent back 2 times'; MAX_MISLABEL_SEND_BACKS untouched); verifier 37/0 at 70747ac"
+     ]
     },
     {
      "id": "M51zzm-AC4",
      "text": "An offline replay of M51zzi try 2's job 02 record (`.harness/evidence/M51zzi/try2/records/02-ts-greet-title.json`) through the server API, with the fake model replying as recorded through the first send-back, shows the next approved proposal with \"empty title treated as no title\" labelled *keeps working*.",
      "status": "PENDING",
-     "evidence": []
+     "evidence": [
+      "server/src/http/jobsSettledLabelsReplay02.test.ts 'M51zzm-AC4: the rewrite after the first send-back, labelled new by the proposer, is offered and approved as keeps_working' - record calls 0-15 served, real red gate sends back once naming 'empty title treated as no title', calls 16-19 served (call 19 labels it new), proposals[1] and job.approved_scenarios label it keeps_working; verifier 4/0 + typecheck 0 (.harness/evidence/M51zzm-T2-verifier.log) at bfd9163; red step run by verifier in an APFS clone with applySettledLabels no-op: fails at line 90 Expected keeps_working Received new"
+     ]
     },
     {
      "id": "M51zzm-AC5",
      "text": "End of batch (M51zzm alone): the full server `bun test` suite passes, run as foreground groups whose counts are recorded (never in the background), plus typecheck; the mobile suite passes if the milestone changed mobile files.",
      "status": "PENDING",
-     "evidence": []
+     "evidence": [
+      ".harness/evidence/M51zzm/full-suite.md: 17 foreground groups (group-files-00..16, logs group-00..16.log), every group exit 0, 1469 pass / 0 fail / 0 skip over 134 files (union = find, 134), longest group 203 s; typecheck exit 0 (typecheck.log); mobile diff since 6cc6b11 empty so mobile suite not run; at bfd9163. Orchestrator re-tallied the 17 logs: sum 1469 pass, 0 fail."
+     ]
     }
    ],
    "validation": [
@@ -33374,7 +33384,9 @@
     "End of batch: full server bun test as foreground groups (perl alarm under the 10-min shell cap, as M51zzl), never in the background; mobile suite only if mobile files changed."
    ],
    "follow_ups": [
-    "milestones.md is 1964 lines with 143 archived stubs (~12 lines each); the ~400-line archiving target is unreachable under the stub format - harness template decision (stub index file or raised target), not product work. M51s/M51u/M51w/M51zy (DEFERRED) are already stubbed."
+    "milestones.md is 1964 lines with 143 archived stubs (~12 lines each); the ~400-line archiving target is unreachable under the stub format - harness template decision (stub index file or raised target), not product work. M51s/M51u/M51w/M51zy (DEFERRED) are already stubbed.",
+    "Owner-visible note: besides the agreed extra new scenario, T1 changed one scripted fake-model reply in the M51zza-AC3 'fresh 4 attempts' test (jobsMislabelSendBack.test.ts: final step-definition reply good -> goodAfterSendBack) because 'Shout at Ann' is now keeps working and must pass at the red gate; no assertion, timeout or other test changed. Reviewer/owner to confirm this sits within option 1 ('Let's do 1').",
+    "jobsSettledLabelsReplay02.test.ts does not assert the red-gate run / step-definition call counts before the send-back (the older jobsMislabelReplay02 does); AC4 does not require it."
    ],
    "complexity_signals": [],
    "ordering_decision": "Ordering: inserted after M51zzi try 2 and before M51zzi try 3 by the owner decision 2026-10-22 after M51zzi try 2 (requirements Decisions, \"After M51zzi try 2: the red gate settles a 'new' label that already passes\"), \"Let the real test decide (Recommended)\", \"Only the clear case (Recommended)\", write-up agreed \"Yes, write it down (Recommended)\", agreed as FR67 and FR78(A) amended and AC76 in requirements commit 91270c4: M51zzm (AC76: the red gate settles a \"new\" label that already passes after a send-back; FR78(A) review given the sent-back note; offline replay of try 2 job 02; end-of-batch full suite) -> M51zzi try 3 under the existing stage OK (M51zzi-AC1, no cap on tries; no new owner OK required by AC76; AC72 unchanged) -> M52. One milestone, not split: one outcome, one subsystem. Same shape as M51zzl -> M51zzi try 2.",
@@ -33417,9 +33429,15 @@
        "tier": "Mid",
        "result": "BLOCKED",
        "note": "implemented; new tests 6/6, other focused files pass, typecheck 0; 2 existing M51zza tests in jobsMislabelSendBack.test.ts fail (job stuck: rewrite left with no new scenario); parked as .harness/evidence/M51zzm/T1-attempt3-*"
+      },
+      {
+       "n": 3,
+       "tier": "Mid",
+       "result": "PASS",
+       "note": "revision 2 after owner option 1 (re-issue: attempt 3 had returned BLOCKED on the packet constraint, not a falsified implementation); parked patch applied; proposalWithExtraNew helper in 4 M51zza tests; plus one fixture reply change in the AC3 test (good -> goodAfterSendBack, scripted step-definition reply, not an assertion) disclosed by worker and confirmed by verifier; verifier 37/0, typecheck 0, Tests Weakened NO; commit 70747ac"
       }
      ],
-     "status": "BLOCKED"
+     "status": "ACCEPTED"
     },
     {
      "id": "T2",
@@ -33430,8 +33448,15 @@
       "reason_code": "ORDINARY_IMPLEMENTATION",
       "detail": "replay test mapping a large record"
      },
-     "attempts": [],
-     "status": "NOT_STARTED"
+     "attempts": [
+      {
+       "n": 3,
+       "tier": "Mid",
+       "result": "PASS",
+       "note": "new replay test; verifier 4/0, typecheck 0, red step run in clone fails as expected; test substitutes a passing scenario review after the recorded rewrite (record call 20 was a failing review) - after the first send-back, outside AC4 recorded span; commit bfd9163"
+      }
+     ],
+     "status": "ACCEPTED"
     },
     {
      "id": "T3",
@@ -33442,8 +33467,15 @@
       "reason_code": "BOUNDED_LOW_RISK",
       "detail": "run and record"
      },
-     "attempts": [],
-     "status": "NOT_STARTED"
+     "attempts": [
+      {
+       "n": 1,
+       "tier": "Cheap",
+       "result": "PASS",
+       "note": "17 foreground groups 1469/0, typecheck 0, mobile not changed; orchestrator re-tallied logs; no verifier re-run (whole suite reruns once in the reviewer)"
+      }
+     ],
+     "status": "ACCEPTED"
     }
    ],
    "escalation": "Problem:\nThe amended FR67 (2026-10-22) makes four existing tests in server/src/http/jobsMislabelSendBack.test.ts (M51zza) unable to pass unchanged. Their fixture proposal() has exactly one *new* scenario, \"Shout at Ann\" (line 94), and they script a new_passed send-back on it, then expect the same proposal() as the rewrite to reach the owner. Under the amendment the server now locks \"Shout at Ann\" as keeps working, the rewrite has no *new* scenario left, FR66's refusal fires three times and the job goes stuck, so the tests time out waiting for a second proposal. This is the behaviour the amendment requires, not a bug.\n\nRequirement/milestone affected:\nM51zzm (FR67 + FR78(A) amended, AC76); existing M51zza tests: \"M51zza-AC3 ... fresh 4 attempts\", \"an attempt that fails before the red gate neither breaks nor extends a streak\" (both seen failing, 240 s timeout, job stuck), plus the cancel and 3-rejection tests in the same file that reuse the same flow (not run, same fixture).\n\nAttempts made:\n1. T1 at Mid (sonnet), attempt 3: implemented settling in server/src/jobs/jobs.ts (settledKeepsWorking derived from checks_sent_back reasons with sign new_passed; applySettledLabels before checkProposal on every proposer reply; review request carries sent-back note and settled names; owner note appends why). New tests server/src/http/jobsSettledLabels.test.ts 6/6 pass; jobsSendBack, jobsRedGateLabels, jobsScenarioReview, replay 02/05 pass unchanged (26+4 pass); typecheck 0. jobsMislabelSendBack.test.ts: 2 pass, 2 fail as above. Worker returned BLOCKED rather than edit existing tests (packet forbade it).\n2. Orchestrator confirmed the conflict against the test file: proposal() at lines 94-95 carries one new and one keeps_working scenario, and the send-back assertions at 136-140 are new_passed on \"Shout at Ann\".\nThe unverified T1 work is parked, not committed into the code: .harness/evidence/M51zzm/T1-attempt3-jobs.ts.patch and T1-attempt3-jobsSettledLabels.test.ts; the server tree is back at baseline.\n\nRemaining issue:\nEditing existing tests has needed the owner's OK in this project (AC60, AC62 precedents). The edit needed is to give those tests' rewrite a second *new* scenario (or use the keeps-working-fails sign) so they still test what M51zza tested; no assertion about M51zza behaviour would be removed.\n\nRecommended decision:\nAllow the edit: let jobsMislabelSendBack.test.ts's rewrite in those four tests carry an extra *new* scenario, with nothing else in their checks changed. Then the next implementation phase applies the parked patch, makes that edit, verifies, and continues with the replay (T2) and the full suite (T3).\n\nOwner decision:\nOwner decision (2026-10-22, verbatim): \"Let's do 1\" - option 1 as put in plain words: \"Update the old drills (recommended)\": in server/src/http/jobsMislabelSendBack.test.ts, the four M51zza tests' rewrite proposal gets one extra *new* scenario so it still has something to build after the relabel; nothing else they check changes. BLOCKED lifted to IN_PROGRESS. Next implementation phase: apply the parked T1 patch, make that fixture edit (only those four tests, no assertion removed), verify, then T2 (replay) and T3 (full suite). Owner was also asked whether to be re-asked before M51zzi try 3; no answer given, so M51zzi's plan stands (try 3 under existing M51zzi-AC1 OK)."
