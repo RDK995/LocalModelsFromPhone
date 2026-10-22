@@ -33519,10 +33519,10 @@
       "architecture": "C16 (jobs and projects, D-M36-1)",
       "requirements": [],
       "traces": "FR66, FR71, AC55",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "411a71891d98d065b7128fb002c77322c3fbe216 on m51zzn-split-new-test-tracked",
       "as_built": null,
       "criteria": [
         {
