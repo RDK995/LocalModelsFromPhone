@@ -33332,10 +33332,10 @@
     "FR78"
    ],
    "traces": "FR67, FR78, AC76",
-   "status": "TODO",
+   "status": "IN_PROGRESS",
    "review_cycles": 0,
    "review_override": null,
-   "baseline": null,
+   "baseline": "6cc6b11691ea2c6b0694ad53e03094f3bb9d1898 on m51zzm-red-gate-settles-label",
    "as_built": null,
    "criteria": [
     {
@@ -33373,14 +33373,36 @@
     "Focused: bun test (from server/) over the new AC76 tests and replay plus the existing FR67/FR78(A) tests the change touches (server/src/http/jobsSendBack.test.ts, jobsMislabelSendBack.test.ts, jobsRedGateLabels.test.ts, jobsScenarioReview.test.ts) and bun run typecheck.",
     "End of batch: full server bun test as foreground groups (perl alarm under the 10-min shell cap, as M51zzl), never in the background; mobile suite only if mobile files changed."
    ],
-   "follow_ups": [],
+   "follow_ups": [
+    "milestones.md is 1964 lines with 143 archived stubs (~12 lines each); the ~400-line archiving target is unreachable under the stub format - harness template decision (stub index file or raised target), not product work. M51s/M51u/M51w/M51zy (DEFERRED) are already stubbed."
+   ],
    "complexity_signals": [],
    "ordering_decision": "Ordering: inserted after M51zzi try 2 and before M51zzi try 3 by the owner decision 2026-10-22 after M51zzi try 2 (requirements Decisions, \"After M51zzi try 2: the red gate settles a 'new' label that already passes\"), \"Let the real test decide (Recommended)\", \"Only the clear case (Recommended)\", write-up agreed \"Yes, write it down (Recommended)\", agreed as FR67 and FR78(A) amended and AC76 in requirements commit 91270c4: M51zzm (AC76: the red gate settles a \"new\" label that already passes after a send-back; FR78(A) review given the sent-back note; offline replay of try 2 job 02; end-of-batch full suite) -> M51zzi try 3 under the existing stage OK (M51zzi-AC1, no cap on tries; no new owner OK required by AC76; AC72 unchanged) -> M52. One milestone, not split: one outcome, one subsystem. Same shape as M51zzl -> M51zzi try 2.",
    "planning_notes": [
     "Planning note: Planned 2026-10-22 (owner decision 2026-10-22 after M51zzi try 2 (requirements Decisions, \"After M51zzi try 2: the red gate settles a 'new' label that already passes\"), \"Let the real test decide (Recommended)\", \"Only the clear case (Recommended)\", write-up agreed \"Yes, write it down (Recommended)\", agreed as FR67 and FR78(A) amended and AC76 in requirements commit 91270c4). Size/shape: 5 criteria (run it); shape OK (exercised through a real entry point: the server API with a scripted fake Ollama). Full suite decision: run once at the end of this one-milestone batch (owner instruction 2026-10-18), because the change is in shared job setup code (FR67/FR78) and precedes a live try."
    ],
    "reviews": [],
-   "tasks": []
+   "tasks": [
+    {
+     "id": "T0",
+     "title": "archive settled milestones (state-size rule)",
+     "routing": {
+      "tier": "Cheap",
+      "model": "haiku",
+      "reason_code": "BOUNDED_LOW_RISK",
+      "detail": "mechanical archive move"
+     },
+     "attempts": [
+      {
+       "n": 1,
+       "tier": "Cheap",
+       "result": "BLOCKED",
+       "note": "nothing eligible: 143 of 147 sections already stubs; only M51zzl (most recent settled), M51zzm, M51zzi, M52 hold full detail; stubs alone ~1691 lines, so the 400-line target is unreachable under the template; no files changed"
+      }
+     ],
+     "status": "NO_CHANGE"
+    }
+   ]
   },
   "M51zzi": {
    "id": "M51zzi",

@@ -1749,7 +1749,7 @@ C16 (jobs and projects, D-M36-1)
 
 ## M51zzm — After a send-back, a "new" scenario that already passed before the work is settled as keeps working, so the label review can no longer contradict the red gate
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1772,6 +1772,8 @@ C16 (jobs and projects, D-M36-1)
 - [ ] **M51zzm-AC5**: End of batch (M51zzm alone): the full server `bun test` suite passes, run as foreground groups whose counts are recorded (never in the background), plus typecheck; the mobile suite passes if the milestone changed mobile files.
 
 ### Baseline
+
+6cc6b11691ea2c6b0694ad53e03094f3bb9d1898 on m51zzm-red-gate-settles-label (branched from m51zzi-try2; tree clean apart from untracked watcher scratch .harness/evidence/M51zzi/try1/.watch-seen.json, left uncommitted)
 
 ### Evidence
 
