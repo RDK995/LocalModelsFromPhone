@@ -33522,7 +33522,7 @@
    "status": "IN_PROGRESS",
    "review_cycles": 0,
    "review_override": null,
-   "baseline": "9491f7a99d1c19ee1357ec7b03556e6968dcd583 on m51zzi-six-job-run (try 1); try 2 on m51zzi-try2 from b59e1cd1e3b8e50a55cae05bdd767b85a2d68c1e (server code 364c741 + .harness only)",
+   "baseline": "9491f7a99d1c19ee1357ec7b03556e6968dcd583 on m51zzi-six-job-run (try 1); try 2 on m51zzi-try2 from b59e1cd1e3b8e50a55cae05bdd767b85a2d68c1e (server code 364c741 + .harness only); try 3 on m51zzi-try3 from c549f06e25a45feb4a56f58763b00e6d92b80536 (server code = M51zzm c549f06 + .harness only)",
    "as_built": null,
    "criteria": [
     {
@@ -33575,7 +33575,8 @@
     "State file size: .harness/milestones.md is ~1920 lines, mostly already-archived stubs (138 archive files); only M51zzf and M51zzg (~60 lines each) are candidates (M51zzh is the most recently settled and is kept), which would not bring the file near 400 lines, so no archive pass was made this phase.",
     "Driver gap (try 1): server/scripts/m51-live-jobs.ts gives up on a job at its 75-min per-job limit but leaves that job live on the server, still holding the one-job queue, so every later job sits queued; candidate inserted fix milestone before try 2.",
     "Uncommitted at return: .harness/evidence/M51zzi/try1/.watch-seen.json (watcher scratch, deliberately not committed).",
-    "Job 05-py-greet-shout 142280ca (queued by the driver at 15:55:29Z) and job 04-py-farewell 1e0666e0 were cancelled (deleted, never started) 16:29:31Z under the owner's 'Yes, clear it (Recommended)'; job 03 b617d18b still live, waiting on a package request (try1/clear-queue.log)."
+    "Job 05-py-greet-shout 142280ca (queued by the driver at 15:55:29Z) and job 04-py-farewell 1e0666e0 were cancelled (deleted, never started) 16:29:31Z under the owner's 'Yes, clear it (Recommended)'; job 03 b617d18b still live, waiting on a package request (try1/clear-queue.log).",
+    "State file size (try 3 planning, 2026-10-22): .harness/milestones.md is 2010 lines, almost all already-archived stubs; archiving the remaining settled M51zzf-M51zzl entries would not bring it near 400 lines and would add a commit near the try-3 restart window, so no archive pass was made this phase; a dedicated archive pass is due after M51zzi settles."
    ],
    "complexity_signals": [],
    "ordering_decision": "Ordering: inserted after M51zzf and before M52 by the owner decision 2026-10-21 after M51zzf (requirements Decisions, \"After M51zzf: all six correct before the phone, fix 04 and 06 first, no cap on tries\"), \"Fix 04 and 06 first (Recommended)\", \"Keep going until it passes\", \"Watch every run (Recommended)\", \"Each passes once (Recommended)\", \"Stop and ask me (Recommended)\", \"Short note after each fail (Recommended)\", full write-up agreed \"Yes, save it (Recommended)\", agreed as AC70, AC71 and AC72 in requirements commit bd0b6e2: M51zzg (AC70: job 04 alone on the live Mac, watched live by Opus, no cap on tries under one owner OK for the stage, a short plain-words note to the owner after each failed try, between tries a planned fix within the agreed requirements or a re-run with no change when diagnosed as model variance, a fix needing a requirement change stops and goes to the owner) -> M51zzh (AC71: job 06 alone under exactly AC70's terms, its own owner OK) -> M51zzi (AC72: six-job run watched by Opus, its own owner OK, no cap on tries, passing only at 6/6 = all 5 possible jobs ready for sign-off plus the impossible job stuck; a fix during this stage does not require AC70 or AC71 again) -> M52, which starts only after AC72 passes (M51zzi DONE) or the owner decides otherwise; AC72 replaces AC69 (M51zzf, DONE, passed at exactly 3 of 5, 90aae8c) as M52's gate. Split on MULTIPLE_OUTCOMES (job 04 alone passing, job 06 alone passing and the six-job 6/6 run are each independently demonstrable, and the requirements order them). No code is planned in any of the three; fixes found between tries become their own inserted, planned and reviewed milestones. Same shape as M51zze -> M51zzf.",
@@ -33764,6 +33765,45 @@
       "model": "opus",
       "reason_code": "NO_TEST_ORACLE",
       "detail": "classifying a live failure as model variance vs a gap decides re-run vs stop; no test oracle"
+     }
+    },
+    {
+     "id": "T9",
+     "title": "try 3: one restart, readiness, launch six jobs",
+     "packet": ".harness/tasks/M51zzi-T9.md",
+     "attempts": [],
+     "status": "PLANNED",
+     "routing": {
+      "tier": "Mid",
+      "model": "sonnet",
+      "reason_code": "ORDINARY_IMPLEMENTATION",
+      "detail": "live Mac operation with one owner-consented restart and one detached driver launch"
+     }
+    },
+    {
+     "id": "T10",
+     "title": "try 3: Opus live watch",
+     "packet": ".harness/tasks/M51zzi-T10.md",
+     "attempts": [],
+     "status": "PLANNED",
+     "routing": {
+      "tier": "Top",
+      "model": "opus",
+      "reason_code": "NO_TEST_ORACLE",
+      "detail": "AC72 requires Opus watching live; early-stop judgement has no test oracle"
+     }
+    },
+    {
+     "id": "T11",
+     "title": "try 3 evidence: branch checks and record completeness",
+     "packet": ".harness/tasks/M51zzi-T11.md",
+     "attempts": [],
+     "status": "PLANNED",
+     "routing": {
+      "tier": "Cheap",
+      "model": "haiku",
+      "reason_code": "BOUNDED_LOW_RISK",
+      "detail": "read-only run of existing script plus counting check"
      }
     }
    ],

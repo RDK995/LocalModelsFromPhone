@@ -1883,7 +1883,7 @@ C4, C5, C7, C9, C11, C16
 
 ### Baseline
 
-9491f7a99d1c19ee1357ec7b03556e6968dcd583 on m51zzi-six-job-run (try 1); try 2 on m51zzi-try2 from b59e1cd1e3b8e50a55cae05bdd767b85a2d68c1e (server code 364c741 + .harness only)
+9491f7a99d1c19ee1357ec7b03556e6968dcd583 on m51zzi-six-job-run (try 1); try 2 on m51zzi-try2 from b59e1cd1e3b8e50a55cae05bdd767b85a2d68c1e (server code 364c741 + .harness only); try 3 on m51zzi-try3 from c549f06e25a45feb4a56f58763b00e6d92b80536 (server code = M51zzm c549f06 + .harness only)
 
 ### Evidence
 
@@ -1918,6 +1918,8 @@ C4, C5, C7, C9, C11, C16
 
 - M51zzi BLOCKED lifted 2026-10-22 at planning (91270c4 -> this commit): the escalation's owner decision is made ("Let the real test decide (Recommended)", 4fb770d) and agreed as FR67 + FR78(A) amended and AC76 (91270c4). Try 3 waits on M51zzm (AC76) being DONE (current_milestone M51zzm), then runs under M51zzi-AC1's existing owner OK with no new owner OK required (AC76: "AC72's tries continue under M51zzi's existing owner OK once AC76 passes; AC72 itself is not changed"). M51zzi criteria unchanged.
 
+- Try 3 planned 2026-10-22 (implementation phase): branch m51zzi-try3 from c549f06 (M51zzm DONE, AC76 in the server code); runs under M51zzi-AC1's existing owner OK per AC76, no new owner OK. Tasks: T9 (restart+readiness+launch, Mid ORDINARY_IMPLEMENTATION), T10 (Opus live watch, Top NO_TEST_ORACLE), T11 (branch checks + record completeness, Cheap BOUNDED_LOW_RISK). No commit between T9's restart and its readiness check.
+
 ### Validation
 
 - full server bun test - NOT RUN (owner instruction 2026-10-18: proof only; no code changed in M51zzi).
@@ -1938,6 +1940,7 @@ C4, C5, C7, C9, C11, C16
 - Uncommitted at return: .harness/evidence/M51zzi/try1/.watch-seen.json (watcher scratch, deliberately not committed).
 - record-calls.log format (try1, try2): the request "(N chars)" figure is the number of keys in the request object, not a character count (T7 verifier); completeness verdict unaffected (request objects non-empty, independently recounted). Fix the label if the format is reused.
 - Job 05-py-greet-shout 142280ca (queued by the driver at 15:55:29Z) and job 04-py-farewell 1e0666e0 were cancelled (deleted, never started) 16:29:31Z under the owner's 'Yes, clear it (Recommended)'; job 03 b617d18b still live, waiting on a package request (try1/clear-queue.log).
+- State file size (try 3 planning, 2026-10-22): .harness/milestones.md is 2010 lines, almost all already-archived stubs; archiving the remaining settled M51zzf-M51zzl entries would not bring it near 400 lines and would add a commit near the try-3 restart window, so no archive pass was made this phase; a dedicated archive pass is due after M51zzi settles.
 
 ## M52 — Ken Code jobs proven live on the owner's iPhone in Expo Go
 
