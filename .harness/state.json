@@ -33385,7 +33385,7 @@
    ],
    "follow_ups": [
     "milestones.md is 1964 lines with 143 archived stubs (~12 lines each); the ~400-line archiving target is unreachable under the stub format - harness template decision (stub index file or raised target), not product work. M51s/M51u/M51w/M51zy (DEFERRED) are already stubbed.",
-    "Owner-visible note: besides the agreed extra new scenario, T1 changed one scripted fake-model reply in the M51zza-AC3 'fresh 4 attempts' test (jobsMislabelSendBack.test.ts: final step-definition reply good -> goodAfterSendBack) because 'Shout at Ann' is now keeps working and must pass at the red gate; no assertion, timeout or other test changed. Reviewer/owner to confirm this sits within option 1 ('Let's do 1').",
+    "Owner-visible note: besides the agreed extra new scenario, T1 changed one scripted fake-model reply in the M51zza-AC3 'fresh 4 attempts' test (jobsMislabelSendBack.test.ts: final step-definition reply good -> goodAfterSendBack) because 'Shout at Ann' is now keeps working and must pass at the red gate; no assertion, timeout or other test changed. Reviewer/owner to confirm this sits within option 1 ('Let's do 1'). Owner OK 2026-10-22: 'Yes, that's fine' - extra fixture reply change accepted.",
     "jobsSettledLabelsReplay02.test.ts does not assert the red-gate run / step-definition call counts before the send-back (the older jobsMislabelReplay02 does); AC4 does not require it."
    ],
    "complexity_signals": [],
