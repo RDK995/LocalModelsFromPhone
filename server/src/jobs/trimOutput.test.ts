@@ -272,3 +272,73 @@ describe("trimFailureOutput keeps the failing scenario and step (M51zf)", () => 
     expect(trimFailureOutput(raw, [])).toBe(['  Scenario: quiet # f.feature:2', '    Given the name "Ken" # s.py:1', "all done"].join("\n"));
   });
 });
+
+// M51zzo: ruff's current format puts the rule code and message on one line and the location on the
+// next (` --> path:line:col`). The rule line and the location line are kept; the source snippet and
+// the summary count are not.
+const RUFF_ONE = [
+  "E402 Module level import not at top of file",
+  " --> src/kit/farewell.py:3:1",
+  "  |",
+  "1 | import os",
+  "2 | ",
+  "3 | import sys",
+  "  | ^^^^^^^^^^ E402",
+  "  |",
+  "",
+  "Found 1 error.",
+].join("\n");
+
+const RUFF_TWO = [
+  "I001 [*] Import block is un-sorted or un-formatted",
+  " --> src/kit/farewell.py:1:1",
+  "  |",
+  "1 | import sys",
+  "  | ^^^^^^^^^^^",
+  "  |",
+  "help: Organize imports",
+  "",
+  "F401 `os` imported but unused",
+  " --> src/kit/farewell.py:2:8",
+  "  |",
+  "2 | import os",
+  "  |        ^^",
+  "  |",
+  "help: Remove unused import: `os`",
+  "",
+  "Found 2 errors.",
+  "[*] 1 fixable with the `--fix` option.",
+].join("\n");
+
+describe("trimFailureOutput keeps ruff rule and location (M51zzo)", () => {
+  it("M51zzo-AC1: keeps the rule line and the --> location line of a single ruff diagnostic", () => {
+    const out = trimFailureOutput(RUFF_ONE, ["src/kit/farewell.py"]);
+    const lines = out.split("\n");
+    expect(lines).toContain("E402 Module level import not at top of file");
+    expect(out).toContain("--> src/kit/farewell.py:3:1");
+    expect(out).not.toContain("1 | import os");
+    expect(out).not.toContain("^^^^");
+  });
+
+  it("M51zzo-AC1: keeps every rule line and location line of a two-diagnostic ruff output", () => {
+    const out = trimFailureOutput(RUFF_TWO, ["src/kit/farewell.py"]);
+    expect(out).toContain("I001 [*] Import block is un-sorted or un-formatted");
+    expect(out).toContain("--> src/kit/farewell.py:1:1");
+    expect(out).toContain("F401 `os` imported but unused");
+    expect(out).toContain("--> src/kit/farewell.py:2:8");
+    expect(out).not.toContain("2 | import os");
+  });
+
+  it("M51zzo-AC1: a non-lint progress or banner line is still dropped", () => {
+    const raw = ["tests/test_x.py ....  [100%]", "collected 4 items", "bun test v1.4.0 (abc)", "4 pass", "0 skipped", "E402 Module level import not at top of file", " --> src/kit/farewell.py:3:1", "Ran 4 tests across 1 file."].join("\n");
+    const out = trimFailureOutput(raw, ["src/kit/farewell.py"]);
+    expect(out).toContain("E402 Module level import not at top of file");
+    expect(out).toContain("--> src/kit/farewell.py:3:1");
+    expect(out).not.toContain("tests/test_x.py ....");
+    expect(out).not.toContain("collected 4 items");
+    expect(out).not.toContain("bun test v1.4.0");
+    expect(out).not.toContain("4 pass");
+    expect(out).not.toContain("0 skipped");
+    expect(out).not.toContain("Ran 4 tests");
+  });
+});

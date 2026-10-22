@@ -7,6 +7,9 @@
  *  - any other line is kept when it looks like the failure itself: an error / assertion /
  *    expected / received / fail line, a TypeScript `file(line,col): error TS...` diagnostic, a
  *    `path:line:col` linter diagnostic, a pytest `E ` line;
+ *  - a ruff rule line (`E402 Module level import not at top of file`, `I001 [*] ...`) and its
+ *    ` --> path:line:col` location line are kept (M51zzo); ruff's source snippet and `Found N
+ *    error(s).` count are not;
  *  - everything else (banners, progress, passing tests) is dropped.
  * Added (M51zf): the failing scenario is named. In a scenario that contains a failure, the scenario's
  * header line (`Scenario:` / `Scenario Outline:` / `Example:`, or cucumber-js's `1) <name> # file:line`),
@@ -23,6 +26,9 @@ const FALLBACK_LINES = 20;
 const FRAME = /^\s*(at\s|File ".*", line \d+)/;
 const FAILURE =
   /error|assert|expect|received|fail|✗|✘|×|^E\s|^\S+\(\d+,\d+\):|^\S+:\d+:\d+(:|\s)/i;
+// ruff's current format (M51zzo): `E402 Module level import ...` (optionally `I001 [*] ...`), then ` --> path:line:col`
+const RUFF_RULE = /^[A-Z]{1,4}\d{2,4}\s+(\[\*\]\s+)?\S/;
+const RUFF_LOCATION = /^\s*-->\s*\S+:\d+:\d+/;
 
 const GHERKIN_HEADER = /^\s*(\d+\)\s+)?(Scenario( Outline| Template)?|Example):/;
 const CUCUMBER_FAILED_HEADER = /^\s*\d+\)\s+.*#\s*\S+\.feature:\d+\s*$/;
@@ -78,7 +84,7 @@ export function trimFailureOutput(raw: string, taskFiles: string[]): string {
   lines.forEach((line, i) => {
     if (FRAME.test(line)) {
       if (taskFiles.some((f) => f !== "" && line.includes(f))) kept.push(line);
-    } else if (FAILURE.test(line) || scenario.has(i)) {
+    } else if (FAILURE.test(line) || RUFF_RULE.test(line) || RUFF_LOCATION.test(line) || scenario.has(i)) {
       kept.push(line);
     }
   });
