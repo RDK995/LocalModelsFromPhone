@@ -1,0 +1,5 @@
+./src/http/jobsLintRuleShown.test.ts
+./src/http/jobsSplitNewTest.test.ts
+./src/http/jobsSplitReplay04.test.ts
+./src/http/jobsProposalRoundHistory.test.ts
+./src/http/jobsProposalReplayM51zzp.test.ts
