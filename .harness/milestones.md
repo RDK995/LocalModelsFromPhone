@@ -1749,7 +1749,7 @@ C16 (jobs and projects, D-M36-1)
 
 ## M51zzm — After a send-back, a "new" scenario that already passed before the work is settled as keeps working, so the label review can no longer contradict the red gate
 
-Status: BLOCKED
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1800,6 +1800,9 @@ Editing existing tests has needed the owner's OK in this project (AC60, AC62 pre
 
 Recommended decision:
 Allow the edit: let jobsMislabelSendBack.test.ts's rewrite in those four tests carry an extra *new* scenario, with nothing else in their checks changed. Then the next implementation phase applies the parked patch, makes that edit, verifies, and continues with the replay (T2) and the full suite (T3).
+
+Owner decision:
+Owner decision (2026-10-22, verbatim): "Let's do 1" - option 1 as put in plain words: "Update the old drills (recommended)": in server/src/http/jobsMislabelSendBack.test.ts, the four M51zza tests' rewrite proposal gets one extra *new* scenario so it still has something to build after the relabel; nothing else they check changes. BLOCKED lifted to IN_PROGRESS. Next implementation phase: apply the parked T1 patch, make that fixture edit (only those four tests, no assertion removed), verify, then T2 (replay) and T3 (full suite). Owner was also asked whether to be re-asked before M51zzi try 3; no answer given, so M51zzi's plan stands (try 3 under existing M51zzi-AC1 OK).
 
 ### Validation
 
