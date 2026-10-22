@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M51zzi",
+  "current_milestone": "M51zzp",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -33772,6 +33772,58 @@
       ],
       "escalation": null
     },
+    "M51zzp": {
+      "id": "M51zzp",
+      "title": "A rejected scenario proposal shows a way through: reword-only when the library step is the only new one, every matched step named, earlier reasons kept",
+      "outcome": "Fix within the agreed requirements (FR66; AC57(b)/(c) and the run-9 decision, which call 'use the library step' a dead end and agree 'reword only, with a worked example'), found by M51zzi try 6's diagnosis (T24, .harness/evidence/M51zzi/try6/diagnosis.md, CLASS-06 GAP_WITHIN_REQUIREMENTS). Job 06 ended stuck at scenario proposal in M51zzi tries 3 and 6 (3 of 12 runs since AC57): the library-match rejection (server/src/jobs/scenarios.ts:365-367) offers 'either use the library step or word your new step differently' with no example when the scenario's When is a library step, even when that step is the proposal's only new step, so using it hits the no-new-step refusal (scenarios.ts:316/377); each rejection names only the first bad step (scenarios.ts:357-368); a retry carries only the last rejected reply and reason (jobs.ts:2563-2578, 2976-2981), and the repeat check compares only with that reply (jobs.ts:2571-2575), so the model went back to its first rejected proposal unflagged. Now: when using the library step would leave no new step, the rejection offers only rewording, with the worked example; one rejection names every library-matched new step; a retry keeps every earlier check reason of the round, latest last and taking precedence, and flags a return to any already-rejected proposal. FR66's 3 proposal attempts unchanged. Proved offline with a scripted fake Ollama through the server API, including replays of try 3's and try 6's job 06 exchanges. End of batch: the full server suite as foreground groups, never in the background (~16 min exceeds the 10-min shell cap), because the change touches shared job code just before a live try. No live action, no server restart. After M51zzp is DONE, M51zzi try 7 runs under M51zzi-AC1's existing owner OK (AC3 fix-then-retry; AC72 unchanged). Signals: none named (one subsystem server/src/jobs, 2-3 production files, ~4 worker tasks, one outcome, no live proof).",
+      "architecture": "C16 (jobs and projects, D-M36-1)",
+      "requirements": [],
+      "traces": "FR66, AC57",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M51zzp-AC1",
+          "status": "PENDING",
+          "evidence": [],
+          "text": "Through the server API with a scripted fake Ollama, run without the live Mac: when a proposal's new step matches a library step and using the library step would leave the proposal with no new step (whether the scenario's When is new or a library step), the rejection offers only rewording that new step, with a worked example, and does not offer using the library step; a replay of M51zzi try 6's job 06 proposal exchange (.harness/evidence/M51zzi/try6/records/06-py-greet-default.json) shows this in the next request sent."
+        },
+        {
+          "id": "M51zzp-AC2",
+          "status": "PENDING",
+          "evidence": [],
+          "text": "When a proposal has more than one new step that matches a library step, in any of its scenarios, a single rejection names every such step; a replay of M51zzi try 3's job 06 proposal exchange (.harness/evidence/M51zzi/try3/records/) shows every matched step named in the first rejection."
+        },
+        {
+          "id": "M51zzp-AC3",
+          "status": "PENDING",
+          "evidence": [],
+          "text": "A proposal retry carries every earlier proposal-check rejection reason from the same round, latest last and stated to take precedence; when the model returns any proposal already rejected in that round, the retry says it is a repeat and names the step to change; FR66's 3 proposal attempts are unchanged and the existing AC57 tests pass unchanged."
+        },
+        {
+          "id": "M51zzp-AC4",
+          "status": "PENDING",
+          "evidence": [],
+          "text": "End of batch: the full server `bun test` suite passes, run as foreground groups whose counts are recorded (never in the background, one group per turn), plus typecheck; the mobile suite passes if the milestone changed mobile files."
+        }
+      ],
+      "validation": [
+        "Focused: bun test (from server/) over the scenario-check and proposal-retry tests and the new replay/API tests, plus bun run typecheck.",
+        "End of batch: full server bun test as foreground groups (perl alarm under the 10-min shell cap, as M51zzo), never in the background, one group per turn; mobile suite only if mobile files changed."
+      ],
+      "follow_ups": [],
+      "complexity_signals": [],
+      "ordering_decision": "Inserted after M51zzi try 6 and before M51zzi try 7 under M51zzi-AC3 (fix within the agreed requirements through a planned, checked and reviewed milestone) on the T24 diagnosis: M51zzp -> M51zzi try 7 -> M52.",
+      "planning_notes": [
+        "Planning note: Planned 2026-10-22 (M51zzi implementation phase, try-6 continuation 2). Size/shape: 4 criteria (run it); shape OK (AC1-AC3 through the server API with a scripted fake Ollama). Operational signals: none."
+      ],
+      "reviews": [],
+      "tasks": [],
+      "escalation": null
+    },
     "M51zzi": {
       "id": "M51zzi",
       "title": "The six prepared jobs run on the Mac, watched live by Opus, until all six are correct, with no cap on tries",
@@ -33834,7 +33886,9 @@
             "M51zzi-AC3 try 5 FAILED (AC4: 4/5 possible jobs ready; 02-ts-greet-title stuck at the step-definition checks, a new failure mode; 04 now passes, M51zzn/M51zzo effective for its try-4 failure). Tries used: 5. Owner note try 5 (2026-10-22T19:27:08Z): \"Try 5 of the all-six run did not pass: five of the six came out right. Job 4, which got stuck the last two times, passed this time, so those fixes worked, and the impossible job gave up as it should. This time job 2, the greeting-with-a-title job, got stuck early. When the AI wrote the code that connects the test wording to the program, it added a line telling the type checker to expect an error that never happened. The type checker then complained about that line, and the AI kept the line in on every retry until it ran out of goes. Next I look at the records, without changing anything, to see whether this is the AI having a bad run or a real gap. If it is a bad run I try again straight away; if a fix would need a rule change, I stop and come back to you.\" Diagnosis T20 (read-only, Top) in progress.",
             "M51zzi-AC3 try 5 job 02 diagnosis (T20, Top attempt 4, routed Top NO_TEST_ORACLE): .harness/evidence/M51zzi/try5/diagnosis.md, CLASS-02: MODEL_VARIANCE. Server behaved per FR67/FR79: 4 step-definition attempts (MAX_STEP_DEFINITION_ATTEMPTS jobs.ts:112, cap jobs.ts:1606-1607, stuck 18:48:28.921Z), every failing check's reason fed back including the TS2578 line (trimOutput.ts:27-28 keeps `file(l,c): error TS` lines; TS2578 present in the requests at 18:48:22.084Z and 18:48:28.332Z). The model (qwen3-coder-next) kept `I greet them with title {string}` against the unquoted feature line `When I greet them with title Dr` after an explicit step-match message (18:48:07.966Z), resent attempt 2 byte-identical as attempt 3, and kept a self-written unneeded `@ts-expect-error` (written 18:48:04.653Z; no server prompt or example contains it). Even a clean typecheck would have failed step-match again. M51zzn/M51zzo not implicated (c549f06..f0429b4 does not touch stepFileChecks.ts or stepDefinitions.ts; job 02 never reached planning). Job 02 passed the step-definition stage in 6 of 7 runs since M51zzc; TS2578 seen before in M51 run 9 and M51zzi try 3, both recovered and passed. Verifier (.harness/evidence/M51zzi-T20-verifier.log): Tests exit 0, all 7 spot-checks confirmed; returned FAIL scoped only to the 'every claim cited' criterion having no mechanical check (coverage gap, no error found); Biome @ts-ignore -> @ts-expect-error conversion unverified by the verifier and not decisive. Orchestrator judgement: accepted (as with T16). Per AC3 a no-change re-run is allowed: try 6 under the existing AC1 OK, one new restart, server code unchanged (f0429b4 + .harness only).",
             "Handoff (CONTINUE, 2026-10-22, continuation 3): try 5 done, recorded and diagnosed MODEL_VARIANCE (T20). Next phase plans try 6 as a no-change re-run (AC3): branch m51zzi-try6 from the current m51zzi-try5 tip (server code f0429b4 + .harness only), tasks as T17-T19 (packets .harness/tasks/M51zzi-T17.md/T18.md/T19.md as precedent; fix T19's format-reference paths to the previous try), planning commit before the restart, no commit between restart and readiness.",
-            "M51zzi-AC3 try 6 FAILED (AC4: 4/5 possible jobs ready; 06-py-greet-default stuck at scenario proposal after 3 rejections, same failure mode as try 3; 02 now passes). Tries used: 6. Owner note try 6 (2026-10-22T20:14:38Z): \"Try 6 of the all-six run did not pass: five of the six came out right. Job 2, which got stuck last time, passed this time, and the impossible job gave up as it should. This time job 6, a small Python job, got stuck right at the start, in under half a minute. Three times in a row the AI described a test step as brand new when the project already had a matching one, and after three goes the job gave up. The same thing happened to job 6 in try 3. Next I look at the records, without changing anything, to see whether this is the AI having a bad run or a real gap. If it is a bad run I try again straight away; if a fix would need a rule change, I stop and come back to you.\" Not yet diagnosed; job 06 has now failed this way in 2 of 4 tries since try 3 (try 3 after 5 rejections, try 6 after 3), so the next diagnosis must weigh variance against a gap (T12 follow-ups: fixed reword example shown for a Given, each rejection names only the first bad step)."
+            "M51zzi-AC3 try 6 FAILED (AC4: 4/5 possible jobs ready; 06-py-greet-default stuck at scenario proposal after 3 rejections, same failure mode as try 3; 02 now passes). Tries used: 6. Owner note try 6 (2026-10-22T20:14:38Z): \"Try 6 of the all-six run did not pass: five of the six came out right. Job 2, which got stuck last time, passed this time, and the impossible job gave up as it should. This time job 6, a small Python job, got stuck right at the start, in under half a minute. Three times in a row the AI described a test step as brand new when the project already had a matching one, and after three goes the job gave up. The same thing happened to job 6 in try 3. Next I look at the records, without changing anything, to see whether this is the AI having a bad run or a real gap. If it is a bad run I try again straight away; if a fix would need a rule change, I stop and come back to you.\" Not yet diagnosed; job 06 has now failed this way in 2 of 4 tries since try 3 (try 3 after 5 rejections, try 6 after 3), so the next diagnosis must weigh variance against a gap (T12 follow-ups: fixed reword example shown for a Given, each rejection names only the first bad step).",
+            "M51zzi-AC3 try 6 job 06 diagnosis (T24, Top attempt 4, routed Top NO_TEST_ORACLE): .harness/evidence/M51zzi/try6/diagnosis.md, CLASS-06: GAP_WITHIN_REQUIREMENTS. The library-match rejection (server/src/jobs/scenarios.ts:365-367) sends the 'either use the library step ... or word your new step differently' form with no worked example whenever the scenario's When is a library step; in try 6 the matched Then was the proposal's only new step, so 'use the library step' was a certain no-new-step refusal (scenarios.ts:316, enforced :377). Rejection 1 (proposal_rejected 20:10:06.487Z) EITHER text, no example; rejection 2 (20:10:12.202Z) '(' in `greet() returns \"Hello, friend!\"` (scenarios.ts:276-280); call 3 held only rejection 2 (jobs.ts:2563-2578, 2976-2981 carry only the last reply and reason) and returned call 1's reply byte for byte; rejection 3 EITHER again; stuck 20:10:17.844Z (cap jobs.ts:43). Also: each rejection names only the first bad step (scenarios.ts:357-368, cause of try 3's 5 rejections); AC57(c)'s repeat check compares only with the reply just rejected (jobs.ts:2571-2575). Job 06 proposal history (worker's table): stuck at proposal 3 of 12 runs since AC57 (M51zzf, M51zzi tries 3 and 6), 2 of 4 since try 3; 7 of 8 recovering runs used the reword example `greet returns \"Hello, friend!\"` (scenarios.ts:305) word for word; an unchanged re-run fails here about 1 time in 4. No requirement mandates the EITHER wording, first-step-only naming or last-reason-only retries; AC57(b) already agrees 'reword only, with a worked example' and the run-9 decision calls 'use the library step' a dead end, so the fix is within FR66/AC57, FR66's 3 attempts unchanged. Verifier PASS (.harness/evidence/M51zzi-T24-verifier.log): Tests exit 0, one CLASS-06 line; code claims 1-5 confirmed (scenarios.ts:305/316/357-368/365-367/377, jobs.ts:2563-2578/2976-2981, call 3 reply == call 1 reply, try3/4/5 rejection timestamps); pass-history counts and '7 of 8' are the worker's, not re-derived. Orchestrator judgement: accepted; per AC3 a fix within the agreed requirements through a planned, checked, reviewed milestone: M51zzp inserted before try 7.",
+            "Try 7 deferred 2026-10-22: M51zzp (scenario proposal rejections reword-only when the library step is the only new one, name every matched step, keep earlier reasons in the round; batch full suite) inserted before M51zzi try 7 under M51zzi-AC3; after M51zzp is DONE, try 7 runs under the existing AC1 OK (one new restart onto the new code; planning commit before the restart, no commit between restart and readiness)."
           ]
         },
         {
@@ -33876,7 +33930,8 @@
         "Not part of the fix (T16): putting pyproject.toml and an existing sibling test in the worker's first message would likely cut the import mistake; not required by FR68 - owner/product follow-up.",
         "State file size (try 5 planning, 2026-10-22): .harness/milestones.md is ~2030 lines, almost all already-archived stubs; same reasoning as at try 3 (archiving would not bring it near 400 lines and would add a commit near the restart window), so no archive pass this phase; a dedicated archive pass is due after M51zzi settles.",
         "Try 5 diagnosis hardening ideas (T20, not fixes; each would need a requirement change; owner/product follow-up): the step-definition retry shows only the latest rejection, so the step-match message was not repeated after attempt 2; the model is not told when FR79's safe fix (biome lint --write) rewrote its code (e.g. @ts-ignore -> @ts-expect-error); the TypeScript step-definition prompt could say the dynamic-import module needs no suppression comment.",
-        "Uncommitted at return: .harness/evidence/M51zzi/try1,3,4,5,6/.watch-seen.json (watcher scratch, deliberately not committed). State file size (try 6): .harness/milestones.md ~2050 lines, same reasoning as try 3/5, archive pass due after M51zzi settles."
+        "Uncommitted at return: .harness/evidence/M51zzi/try1,3,4,5,6/.watch-seen.json (watcher scratch, deliberately not committed). State file size (try 6): .harness/milestones.md ~2050 lines, same reasoning as try 3/5, archive pass due after M51zzi settles.",
+        "Try 6 diagnosis notes (T24, not in M51zzp's scope unless its planner chooses): the reword example `greet returns \"Hello, friend!\"` (scenarios.ts:305) is in effect job 06's answer and is what lets passing runs recover; making it job-neutral (T12 follow-up) could lower job 06's pass rate. The model's own choice to ignore LIBRARY_WHEN_IGNORES_DETAIL is not addressed."
       ],
       "complexity_signals": [],
       "ordering_decision": "Ordering: inserted after M51zzf and before M52 by the owner decision 2026-10-21 after M51zzf (requirements Decisions, \"After M51zzf: all six correct before the phone, fix 04 and 06 first, no cap on tries\"), \"Fix 04 and 06 first (Recommended)\", \"Keep going until it passes\", \"Watch every run (Recommended)\", \"Each passes once (Recommended)\", \"Stop and ask me (Recommended)\", \"Short note after each fail (Recommended)\", full write-up agreed \"Yes, save it (Recommended)\", agreed as AC70, AC71 and AC72 in requirements commit bd0b6e2: M51zzg (AC70: job 04 alone on the live Mac, watched live by Opus, no cap on tries under one owner OK for the stage, a short plain-words note to the owner after each failed try, between tries a planned fix within the agreed requirements or a re-run with no change when diagnosed as model variance, a fix needing a requirement change stops and goes to the owner) -> M51zzh (AC71: job 06 alone under exactly AC70's terms, its own owner OK) -> M51zzi (AC72: six-job run watched by Opus, its own owner OK, no cap on tries, passing only at 6/6 = all 5 possible jobs ready for sign-off plus the impossible job stuck; a fix during this stage does not require AC70 or AC71 again) -> M52, which starts only after AC72 passes (M51zzi DONE) or the owner decides otherwise; AC72 replaces AC69 (M51zzf, DONE, passed at exactly 3 of 5, 90aae8c) as M52's gate. Split on MULTIPLE_OUTCOMES (job 04 alone passing, job 06 alone passing and the six-job 6/6 run are each independently demonstrable, and the requirements order them). No code is planned in any of the three; fixes found between tries become their own inserted, planned and reviewed milestones. Same shape as M51zze -> M51zzf.",
@@ -34369,6 +34424,26 @@
             "model": "haiku",
             "reason_code": "BOUNDED_LOW_RISK",
             "detail": "read-only run of existing script plus counting check"
+          }
+        },
+        {
+          "id": "T24",
+          "title": "try 6: read-only diagnosis of job 06 (variance vs gap)",
+          "packet": ".harness/tasks/M51zzi-T24.md",
+          "attempts": [
+            {
+              "n": 4,
+              "tier": "Top",
+              "result": "PASS",
+              "verifier": ".harness/evidence/M51zzi-T24-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "routing": {
+            "tier": "Top",
+            "model": "opus",
+            "reason_code": "NO_TEST_ORACLE",
+            "detail": "classifying a recurring live failure (2 of 4 tries) as variance vs gap; decides try 7 vs fix milestone vs owner"
           }
         }
       ],

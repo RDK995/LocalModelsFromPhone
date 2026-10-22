@@ -1,0 +1,3 @@
+commit ed7a80ae01d139c64b1013ba51e79030ce8c796f
+CLASS-06: GAP_WITHIN_REQUIREMENTS - the library-match rejection (S:365-368) offered "use the library step" when that step was the proposal's only new step (a certain no-new-step refusal, S:377) and withheld the reword example that 7 of the 8 recovering runs used word for word; fixable without a requirement change.
+exit 0
