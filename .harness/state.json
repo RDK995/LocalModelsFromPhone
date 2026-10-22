@@ -33329,7 +33329,7 @@
    "architecture": "C4, C5, C7, C9, C11, C16",
    "requirements": [],
    "traces": "AC72, AC60",
-   "status": "IN_PROGRESS",
+   "status": "BLOCKED",
    "review_cycles": 0,
    "review_override": null,
    "baseline": "9491f7a99d1c19ee1357ec7b03556e6968dcd583 on m51zzi-six-job-run (try 1); try 2 on m51zzi-try2 from b59e1cd1e3b8e50a55cae05bdd767b85a2d68c1e (server code 364c741 + .harness only)",
@@ -33559,8 +33559,15 @@
      "id": "T8",
      "title": "try 2: read-only diagnosis of job 02 stuck (model variance vs gap)",
      "packet": ".harness/tasks/M51zzi-T8.md",
-     "attempts": [],
-     "status": "IN_PROGRESS",
+     "attempts": [
+      {
+       "n": 4,
+       "tier": "Top",
+       "result": "PASS",
+       "verifier": "orchestrator spot-check (read-only); .harness/evidence/M51zzi-T8-worker.log"
+      }
+     ],
+     "status": "ACCEPTED",
      "routing": {
       "tier": "Top",
       "model": "opus",
@@ -33570,14 +33577,14 @@
     }
    ],
    "escalation": {
-    "problem": "Try 2's one server restart is done and the server is healthy on code identical to HEAD, but the readiness check failed on a timing race (an orchestrator .harness-only commit landed 5 s after the restart), so the driver was not launched; launching past a failed check was refused by the session's permission check.",
-    "affected": "M51zzi-AC1 (readiness after each restart), M51zzi-AC2 (try 2 run)",
+    "problem": "Try 2 failed 6/6 (4/5 ready, job 02 stuck); diagnosis NEEDS_REQUIREMENT_CHANGE: FR67 send-back and FR78(A) label review contradict for a new-in-meaning scenario the old code already passes.",
+    "affected": "M51zzi-AC3, M51zzi-AC4; FR67, FR78(A)",
     "attempts": [
-     "T5 Mid attempt 3: one kickstart 06:50:15Z, readiness exit 1 (started-after-head only); driver not launched",
-     "Orchestrator judged code identity (diff b63a3ec..7d59364 .harness only); launch-only packet T5b dispatch refused by permission check"
+     "Try 2 run T5b/T6/T7 all verified PASS: 01,04,05,06 ready, 03 stuck, 02 stuck after 2 send-backs",
+     "T8 Top read-only diagnosis .harness/evidence/M51zzi/try2/diagnosis.md, orchestrator spot-check consistent"
     ],
-    "remaining": "Either launch onto the current restart with the false FAIL recorded as judged, or spend a second restart for try 2 (beyond 'one restart per try') and re-run readiness with no commit in between.",
-    "recommended": "Owner OK to launch the six jobs now on the server already restarted (no second restart), recording the readiness FAIL as a timing race with the code-identity proof."
+    "remaining": "Agreed rules give no way through; AC3 allows a no-change re-run only on model variance.",
+    "recommended": "Owner picks: (b, recommended) red gate decides the label after a send-back; (a) show the reviewer the send-back note; or (c) re-run unchanged by owner decision (~1 in 6 risk)."
    }
   },
   "M52": {
