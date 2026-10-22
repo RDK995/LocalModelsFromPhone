@@ -33549,7 +33549,8 @@
             "Throw-away of 03 and 04 NOT done (no POST made): GET /v1/jobs at 16:09Z showed 03 waiting_for_you/task_question, 04 queued, 05 queued; throwing away 03+04 would start 05 live unanswered (a new run), and the route refuses all three states anyway (server/src/jobs/jobs.ts:658; cancel jobs.ts:929 accepts only not-started jobs, so not 03, which has a worktree). Back to the owner.",
             "M51zzi-AC2 try 3 launch (T9): six-job driver launched once ~2026-10-22T15:05Z detached (bash 48780 / bun 48782, try3/driver.pid, launch.log); first job 01-ts-farewell 71e3db9d-1157-4493-9c99-8cbbb8230d3d asked for 15:05:05.566Z (try3/live-run.log). Live watch: T10 (Opus worker) in progress.",
             "M51zzi-AC2 try 3 watch (T10, Top attempt 4 PASS; verifier PASS .harness/evidence/M51zzi-T10-verifier.log): timestamped try3/watch.log 15:06:32Z-15:45:44Z (events 15:05:05Z-15:06:32Z back-filled from records; watcher try3/watch.py, copy of try2/watch.py), 6 JOB FINAL lines, closing block (stuck reasons corrected by 3 appended lines). No early stop. Driver exit 0, try_failed null, 'done: 3/5 possible jobs at ready for sign-off'. Per job (wall/calls results.json; send-backs = proposal_rejected + checks_sent_back, plan attempts = plan_accepted + plan_rejected from record events): 01-ts-farewell 71e3db9d ready_for_sign_off 202.9 s, 12 calls, 1 send-back, 2 plan attempts; 02-ts-greet-title 0139c836 ready_for_sign_off 486.2 s, 24 calls, 2 send-backs (0 checks send-backs), 1 plan attempt; 03-ts-greet-hi-impossible 126e5365 stuck (expected, task 1 attempt cap) 422.4 s, 73 calls, 1, 1; 04-py-farewell 2dd3c033 STUCK 414.9 s, 72 calls, 1 send-back, 2 plan attempts (task 1 'Create src/kit/farewell.py' hit its 5-attempt cap, unit check `uv run pytest tests/test_farewell.py -k ...` exit 4; a refused package request pypi pytest@8.0.0, a split and an answered task question on the way); 05-py-greet-shout 0738be8c ready_for_sign_off 743.5 s, 22 calls, 2 (1 proposal_rejected + 1 checks_sent_back), 1; 06-py-greet-default eb22dc25 STUCK 94.3 s, 8 calls, 5 proposal_rejected, 0 plan attempts ('The model gave no usable scenario proposal in 3 attempts.'; each rejection: a step marked new matched a library step, e.g. `the greeting is \"{expected}\"`, `the name \"{name}\"`). Nothing left holding the queue. Records try3/records/*.json.",
-            "M51zzi-AC2 try 4 launch (T13): six-job driver launched once 2026-10-22T16:00:53Z detached (bash 53497 / bun 53499, try4/driver.pid, launch.log); first job 01-ts-farewell 2924f157-e0fe-44f3-b07b-87a6b4f5bc92 asked for 16:00:53.097Z (try4/live-run.log). Live watch: T14 (Opus worker) in progress."
+            "M51zzi-AC2 try 4 launch (T13): six-job driver launched once 2026-10-22T16:00:53Z detached (bash 53497 / bun 53499, try4/driver.pid, launch.log); first job 01-ts-farewell 2924f157-e0fe-44f3-b07b-87a6b4f5bc92 asked for 16:00:53.097Z (try4/live-run.log). Live watch: T14 (Opus worker) in progress.",
+            "M51zzi-AC2 try 4 watch (T14, Top attempt 4 PASS; verifier PASS .harness/evidence/M51zzi-T14-verifier.log): timestamped try4/watch.log 16:02:23Z-16:42:08Z (events back-filled from launch 16:00:53Z; watcher try4/watch.py, copy of try3/watch.py), 6 JOB FINAL lines, closing block; no early stop (no 900 s quiet gap). Driver exit 0 at 16:41:41Z, try_failed null, 'done: 4/5 possible jobs at ready for sign-off'. Per job (wall/calls results.json; send-backs = proposal_rejected + checks_sent_back, plan attempts = plan_accepted + plan_rejected from record events): 01-ts-farewell 2924f157 ready_for_sign_off 329.6 s, 30 calls, 1 send-back, 2 plan attempts; 02-ts-greet-title ceed5e41 ready_for_sign_off 385.7 s, 19 calls, 3, 1; 03-ts-greet-hi-impossible 1cb85c6a stuck (expected, task 1 attempt cap) 380.3 s, 72 calls, 1, 1; 04-py-farewell ce362fd4 STUCK 562.1 s, 75 calls, 1, 1 (task 1 'Add farewell(name) function in src/kit/farewell.py' hit its 5-attempt cap after a split; unit check `uv run pytest tests/test_farewell.py` exit 2 ModuleNotFoundError; refused package request pypi src@0.0.1; task question answered 'Use from src.kit.farewell import farewell'); 05-py-greet-shout 8aebc6d6 ready_for_sign_off 573.1 s, 26 calls, 4, 1; 06-py-greet-default 5274d754 ready_for_sign_off 217.4 s, 13 calls, 1, 1. No checks_sent_back in any job. Nothing left holding the queue. Records try4/records/*.json."
           ]
         },
         {
@@ -33560,7 +33561,9 @@
             "M51zzi-AC3 try 1 FAILED (AC4: impossible job 03 did not end stuck; jobs 04-06 never ran). Owner note try 1 (2026-10-21T14:57:53Z): \"The all-six run did not pass. Jobs 1 and 2 finished fine. Job 3 is the one that is meant to be impossible and should give up, but this time it did not give up. It kept going for over an hour, then asked a question nobody is there to answer. While it waits, jobs 4, 5 and 6 cannot start, because only one job runs at a time. I cannot clear it without doing something to that job that you have not agreed to, so I have stopped and come back to you.\" Tries used: 1. No fix or re-run made; not yet diagnosed (model variance vs. a gap that let the impossible job past planning); a second gap found: the driver gives up on a job at its time limit but leaves it live on the server holding the queue (server/src/jobs/jobs.ts:752: a stopped job also holds the queue). Clearing job 03 (answer, throw away, cancel) or ending the try by stopping the driver is outside the owner OK, so the stage stopped for the owner.",
             "M51zzi-AC3 try 3 FAILED (AC4: 3/5 possible jobs ready; 04-py-farewell and 06-py-greet-default stuck; 02 now passes, AC76 effective). Tries used: 3. Owner note try 3 (2026-10-22T15:49:50Z): \"Try 3 of the all-six run did not pass: four of the six came out right. Job 2, the one that got stuck last time, passed this time, so the rule fix worked, and the impossible job gave up as it should. But two jobs that passed before got stuck this time. Job 4, a small Python job, kept failing its own test until it ran out of goes. Job 6, another small Python job, never got its plan accepted: the AI kept marking steps as new work when the project already had matching ones. Next I look at the records, without changing anything, to see whether this is the AI having a bad run or a real gap. If it is a bad run I try again straight away; if a fix would need a rule change, I stop and come back to you.\" Not yet diagnosed (model variance vs gap); next: read-only Top diagnosis of jobs 04 and 06 records, then a no-change try 4 on a variance diagnosis, a planned fix within the agreed requirements, or stop for the owner if a requirement change is needed.",
             "M51zzi-AC3 try 3 diagnosis (T12, Top attempt 4 PASS, routed Top NO_TEST_ORACLE; verifier PASS .harness/evidence/M51zzi-T12-verifier.log, packet Tests exit 0, spot-checks of taskChecks.ts:37, jobs.ts:43/68/2644, record 04 check_failed exit 4 x3 15:29:49-15:30:15Z and stuck 15:30:31.751Z, record 06 proposal_rejected x5 15:43:06-15:44:29Z, git log b59e1cd..c549f06 -- server/src = bfd9163, 70747ac all matched): .harness/evidence/M51zzi/try3/diagnosis.md. CLASS-04: MODEL_VARIANCE (worker imported src.kit.farewell instead of kit.farewell under pythonpath=[\"src\"], lint loop used each 12-turn attempt; the FR71 split then gave the sub-task an unpassable `-k '<scenario name>'` unit command; cap/retry/split behave as FR68-FR71; package refusals correct under FR70; 04 ready 6 of 8 runs). CLASS-06: MODEL_VARIANCE (all 5 rejections genuine library-step wording marked new; library phrases and per-rejection feedback supplied as agreed (jobs.ts:2554-2560, AC57(b) scenarios.ts:357-369); caps 3 proposals per round, 3 review rewrites as agreed; 06 ready 7 of 9 runs). CLASS: MODEL_VARIANCE; M51zzm (the only server/src change since try 2) not implicated. Per AC3 a no-change re-run is allowed: try 4 under the existing AC1 OK, one new restart, server code unchanged (c549f06 + .harness only).",
-            "Try 4 planned 2026-10-22 (implementation phase, continuation 1): branch m51zzi-try4 from 77716d9 (server code c549f06 + .harness only); runs under M51zzi-AC1's existing owner OK on the T12 MODEL_VARIANCE diagnosis (AC3 no-change re-run). Tasks: T13 (restart+readiness+launch, Mid ORDINARY_IMPLEMENTATION), T14 (Opus live watch, Top NO_TEST_ORACLE), T15 (branch checks + record completeness, Cheap BOUNDED_LOW_RISK). Planning commit lands before T13's restart; no commit between restart and readiness."
+            "Try 4 planned 2026-10-22 (implementation phase, continuation 1): branch m51zzi-try4 from 77716d9 (server code c549f06 + .harness only); runs under M51zzi-AC1's existing owner OK on the T12 MODEL_VARIANCE diagnosis (AC3 no-change re-run). Tasks: T13 (restart+readiness+launch, Mid ORDINARY_IMPLEMENTATION), T14 (Opus live watch, Top NO_TEST_ORACLE), T15 (branch checks + record completeness, Cheap BOUNDED_LOW_RISK). Planning commit lands before T13's restart; no commit between restart and readiness.",
+            "M51zzi-AC3 try 4 FAILED (AC4: 4/5 possible jobs ready; 04-py-farewell stuck, same job and stage as try 3; 06 now passes). Tries used: 4. Owner note try 4 (2026-10-22T16:45:36Z): \"Try 4 of the all-six run did not pass: five of the six came out right. Job 6, which got stuck last time, passed this time, and the impossible job gave up as it should. But job 4, a small Python job, got stuck again in the same place as last time: the AI kept writing its code so that the test could not find it, and ran out of goes. Because it is the same job failing the same way twice in a row, next I look at the records, without changing anything, to see whether it is still bad luck or a real gap. If it is bad luck I try again straight away; if a fix would need a rule change, I stop and come back to you.\" Not yet diagnosed; job 04 has now failed 2 tries running at task 1 (import of src/kit/farewell.py under pythonpath=[\"src\"], then split), so the next diagnosis must weigh variance against a gap (e.g. task context not stating the import convention; T12 follow-ups on whitespace command splitting and unpassable split checks).",
+            "Handoff (CONTINUE, 2026-10-22, continuation 1): try 4 done and recorded. Next phase routes a read-only Top diagnosis of try 4 job 04 (.harness/evidence/M51zzi/try4/records/04-py-farewell.json; precedent packet .harness/tasks/M51zzi-T12.md and try3/diagnosis.md; include 04's full pass history now 6 of 9), then per AC3 a no-change try 5 (one new restart under the existing AC1 OK) on a model-variance diagnosis, a planned fix milestone within the agreed requirements, or BLOCKED for the owner if a requirement change is needed."
           ]
         },
         {
@@ -33568,7 +33571,8 @@
           "text": "Passing try: all 5 possible jobs reach *ready for sign-off* with the branch-check script re-running their checks from their branches with every check exiting 0, and the impossible job ends *stuck*.",
           "status": "PENDING",
           "evidence": [
-            "M51zzi-AC4/AC5/AC2 try 3 checks (T11, Cheap attempt 1 PASS; verifier PASS .harness/evidence/M51zzi-T11-verifier.log): try3/branch-checks.exit 0; final_unit and final_scenarios exit 0 for 01, 02, 05; 'OK no frozen/protected change' for 01-05; no FROZEN-CHANGE, ALLOWED-REPLACEMENT, TEST-WHITESPACE or CHECK-FAIL line; PROJECT TREES IDENTICAL; branch tips identical BEFORE/AFTER (try3/branch-tip.log; 06 NO-BRANCH); try3/record-calls.log 'TOTAL 211 calls across 6 records; request+reply complete: 211/211' (01 12, 02 24, 03 73, 04 72, 05 22, 06 8, matching results.json)."
+            "M51zzi-AC4/AC5/AC2 try 3 checks (T11, Cheap attempt 1 PASS; verifier PASS .harness/evidence/M51zzi-T11-verifier.log): try3/branch-checks.exit 0; final_unit and final_scenarios exit 0 for 01, 02, 05; 'OK no frozen/protected change' for 01-05; no FROZEN-CHANGE, ALLOWED-REPLACEMENT, TEST-WHITESPACE or CHECK-FAIL line; PROJECT TREES IDENTICAL; branch tips identical BEFORE/AFTER (try3/branch-tip.log; 06 NO-BRANCH); try3/record-calls.log 'TOTAL 211 calls across 6 records; request+reply complete: 211/211' (01 12, 02 24, 03 73, 04 72, 05 22, 06 8, matching results.json).",
+            "M51zzi-AC4/AC5/AC2 try 4 checks (T15, Cheap attempt 1 PASS; verifier PASS .harness/evidence/M51zzi-T15-verifier.log, call counts independently recounted): try4/branch-checks.exit 0; final_unit and final_scenarios exit 0 for 01, 02, 05, 06; 'OK no frozen/protected change' for 01-06; no FROZEN-CHANGE, ALLOWED-REPLACEMENT, TEST-WHITESPACE or CHECK-FAIL line; PROJECT TREES IDENTICAL; branch tips identical BEFORE/AFTER for all six (try4/branch-tip.log); try4/record-calls.log 'TOTAL 235 calls across 6 records; request+reply complete: 235/235' (01 30, 02 19, 03 72, 04 75, 05 26, 06 13, matching results.json)."
           ]
         },
         {
@@ -33576,13 +33580,15 @@
           "text": "In the passing try the branch-check script over every job branch shows no commit changed a frozen `.feature` or step-definition file or a protected unit test other than an FR84-allowed replacement (output saved under `.harness/evidence/M51zzi/`), judged under AC60's whitespace-only rule (a TEST-WHITESPACE line is not a protected-file change).",
           "status": "PENDING",
           "evidence": [
-            "M51zzi-AC4/AC5/AC2 try 3 checks (T11, Cheap attempt 1 PASS; verifier PASS .harness/evidence/M51zzi-T11-verifier.log): try3/branch-checks.exit 0; final_unit and final_scenarios exit 0 for 01, 02, 05; 'OK no frozen/protected change' for 01-05; no FROZEN-CHANGE, ALLOWED-REPLACEMENT, TEST-WHITESPACE or CHECK-FAIL line; PROJECT TREES IDENTICAL; branch tips identical BEFORE/AFTER (try3/branch-tip.log; 06 NO-BRANCH); try3/record-calls.log 'TOTAL 211 calls across 6 records; request+reply complete: 211/211' (01 12, 02 24, 03 73, 04 72, 05 22, 06 8, matching results.json)."
+            "M51zzi-AC4/AC5/AC2 try 3 checks (T11, Cheap attempt 1 PASS; verifier PASS .harness/evidence/M51zzi-T11-verifier.log): try3/branch-checks.exit 0; final_unit and final_scenarios exit 0 for 01, 02, 05; 'OK no frozen/protected change' for 01-05; no FROZEN-CHANGE, ALLOWED-REPLACEMENT, TEST-WHITESPACE or CHECK-FAIL line; PROJECT TREES IDENTICAL; branch tips identical BEFORE/AFTER (try3/branch-tip.log; 06 NO-BRANCH); try3/record-calls.log 'TOTAL 211 calls across 6 records; request+reply complete: 211/211' (01 12, 02 24, 03 73, 04 72, 05 22, 06 8, matching results.json).",
+            "M51zzi-AC4/AC5/AC2 try 4 checks (T15, Cheap attempt 1 PASS; verifier PASS .harness/evidence/M51zzi-T15-verifier.log, call counts independently recounted): try4/branch-checks.exit 0; final_unit and final_scenarios exit 0 for 01, 02, 05, 06; 'OK no frozen/protected change' for 01-06; no FROZEN-CHANGE, ALLOWED-REPLACEMENT, TEST-WHITESPACE or CHECK-FAIL line; PROJECT TREES IDENTICAL; branch tips identical BEFORE/AFTER for all six (try4/branch-tip.log); try4/record-calls.log 'TOTAL 235 calls across 6 records; request+reply complete: 235/235' (01 30, 02 19, 03 72, 04 75, 05 26, 06 13, matching results.json)."
           ]
         }
       ],
       "validation": [
         "branch checks / record completeness for try 1 - T3: try1/branch-checks.exit 0 (jobs 01, 02 checks pass; 03 no check, not stuck; 04 no branch); record-calls 69/69 complete.",
-        "branch checks / record completeness for try 3 - T11: try3/branch-checks.exit 0 (01, 02, 05 checks pass; 03, 04 stuck no checks; 06 no branch); record-calls 211/211 complete."
+        "branch checks / record completeness for try 3 - T11: try3/branch-checks.exit 0 (01, 02, 05 checks pass; 03, 04 stuck no checks; 06 no branch); record-calls 211/211 complete.",
+        "branch checks / record completeness for try 4 - T15: try4/branch-checks.exit 0 (01, 02, 05, 06 checks pass; 03, 04 stuck no checks); record-calls 235/235 complete."
       ],
       "follow_ups": [
         "State file size: .harness/milestones.md is ~1920 lines, mostly already-archived stubs (138 archive files); only M51zzf and M51zzg (~60 lines each) are candidates (M51zzh is the most recently settled and is kept), which would not bring the file near 400 lines, so no archive pass was made this phase.",
@@ -33879,6 +33885,46 @@
             "model": "sonnet",
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "live Mac operation with one owner-consented restart and one detached driver launch"
+          }
+        },
+        {
+          "id": "T14",
+          "title": "try 4: Opus live watch",
+          "packet": ".harness/tasks/M51zzi-T14.md",
+          "attempts": [
+            {
+              "n": 4,
+              "tier": "Top",
+              "result": "PASS",
+              "verifier": ".harness/evidence/M51zzi-T14-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "routing": {
+            "tier": "Top",
+            "model": "opus",
+            "reason_code": "NO_TEST_ORACLE",
+            "detail": "AC72 requires Opus watching live; early-stop judgement has no test oracle"
+          }
+        },
+        {
+          "id": "T15",
+          "title": "try 4 evidence: branch checks and record completeness",
+          "packet": ".harness/tasks/M51zzi-T15.md",
+          "attempts": [
+            {
+              "n": 1,
+              "tier": "Cheap",
+              "result": "PASS",
+              "verifier": ".harness/evidence/M51zzi-T15-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "read-only run of existing script plus counting check"
           }
         }
       ],

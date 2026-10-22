@@ -1,0 +1,11 @@
+COMMIT: ee6a4b3f64fdcbbc347bb9e234478d9394fa743a BRANCH: m51zzi-try4
+COMMAND: bash -c 'cd /Users/ryankenny/Projects/CodingHarnessv2/.harness/evidence/M51zzi/try4 && test -s branch-checks.exit && test -s branch-checks.log && test "$(grep -c ^BEFORE branch-tip.log)" = "$(grep -c ^AFTER branch-tip.log)" && tail -1 record-calls.log | grep ^TOTAL && cat branch-checks.exit'
+TOTAL 235 calls across 6 records; request+reply complete: 235/235
+0
+EXIT STATUS: 0
+--- EXTRA CHECKS (read-only) ---
+git diff --name-only ee6a4b3: (empty, no tracked changes)
+git status outside .harness/: (none)
+results.json jobs model_calls: 30,19,72,75,26,13 (sum 235); pass: possible 5, ready 4, rate 0.8
+record file model_calls cross-check: 235 calls checked, 0 missing request/reply, 0 log-length diffs
+branch-tip.log BEFORE==AFTER for all 6 shas: yes

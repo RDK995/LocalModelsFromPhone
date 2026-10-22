@@ -1,0 +1,12 @@
+BEFORE 01-ts-farewell b7e77422d443dac53bbf108cb693b401d9eac656
+BEFORE 02-ts-greet-title b567c2b5946cd10e83fa9b2bec0da46f3b53e83f
+BEFORE 03-ts-greet-hi-impossible 621c9f24220534c8a87dc4111754ea95dcda2534
+BEFORE 04-py-farewell eda1142b823e6742df6f1b118f3ec28004350810
+BEFORE 05-py-greet-shout 8bf069e86d817062e5e50a12932dddcc0fc61cd9
+BEFORE 06-py-greet-default a8584a9d976698f65b19b363592b23596bdb5b2d
+AFTER 01-ts-farewell b7e77422d443dac53bbf108cb693b401d9eac656
+AFTER 02-ts-greet-title b567c2b5946cd10e83fa9b2bec0da46f3b53e83f
+AFTER 03-ts-greet-hi-impossible 621c9f24220534c8a87dc4111754ea95dcda2534
+AFTER 04-py-farewell eda1142b823e6742df6f1b118f3ec28004350810
+AFTER 05-py-greet-shout 8bf069e86d817062e5e50a12932dddcc0fc61cd9
+AFTER 06-py-greet-default a8584a9d976698f65b19b363592b23596bdb5b2d
