@@ -633,6 +633,17 @@ requirements → milestones → review flow) come later.
   parameter, so a `Then` compares the result against that callback and no correct code can pass,
   as in M51zzc job 01). The refusal names the step and why, goes back to the model with that
   reason and uses one of the 4 attempts like any other failure in this chain.
+  **The red gate settles a "new" label that already passes** (amended 2026-10-22, owner
+  decision after M51zzi try 2): when a send-back above is for a *new* scenario that passed
+  before the work, the server itself sets that scenario's label to *keeps working* in the
+  rewritten proposal and keeps it so for the rest of the job, matched by scenario name: a
+  proposer label of *new* on that scenario, now or in a later rewrite, is overridden by code, and
+  a scenario reviewer's objection to that label cannot change it. A scenario the rewrite drops or
+  renames is a different scenario and is not locked. If the relabelling leaves no *new* scenario,
+  FR66's code refusal applies and the proposer proposes again. The sent-back note shown to the
+  owner names each scenario whose label the server set and why. Only this sign is settled by the
+  red gate; a *keeps working* scenario that fails is sent back as before, with its label left to
+  the proposer. The send-back cap (2 per job) is unchanged.
 - [FR68] **The work, in small steps.** Each job works in its own git worktree on a new branch
   `ken-code/<job id>` made from the project's current commit (uncommitted changes in the owner's
   folder are not included). A planning call (schema-checked; thinking only if the job model
@@ -726,7 +737,10 @@ requirements → milestones → review flow) come later.
   which steps exist, and a new step is never a reason to fail on its own. A failed proposal goes back to the proposer with the reasons, up to 3
   rewrites; these do not count as the owner's rejections. If the third rewrite still fails, the
   owner sees the last version with the reviewer's objection shown and approves or rejects as
-  usual. A proposal made after an owner rejection is reviewed again. (B) **Step-definition
+  usual. A proposal made after an owner rejection is reviewed again. After a send-back (FR67), the
+  scenario review of each rewrite is also given the sent-back note and told which labels the
+  red gate has settled; its label rule does not apply to those scenarios (amended 2026-10-22,
+  after M51zzi try 2). (B) **Step-definition
   review**, after FR79 and before the red gate (FR67): given the same inputs plus the
   `.feature` file, the new step definitions, the project files they import and the project's
   existing step-definition files (FR83) (read-only), it
@@ -1382,6 +1396,21 @@ All proven against the live Mac Studio and Ollama, not mocks.
     results files and exits non-zero at once. Proved by automated tests of the driver against a
     fake server, run without the live Mac. AC72's tries continue under M51zzi's existing owner
     OK once AC73-AC75 pass; AC72 itself is not changed.
+76. **AC76** — The red gate settles a "new" label that already passes (FR67 and FR78(A) as
+    amended 2026-10-22): automated tests with a scripted fake Ollama, run without the live Mac,
+    prove that after a send-back for a *new* scenario that passed before the work, the rewritten
+    proposal carries that scenario as *keeps working* even when the proposer labels it *new*, in
+    that rewrite and in every later rewrite of the job; that a scenario reviewer's label objection
+    to it does not change it (the review loop and FR78's owner-sees-objection path otherwise run as
+    before); that the scenario-review request for each rewrite contains the sent-back note and
+    names the settled scenario; that a dropped or renamed scenario is not locked; that a rewrite
+    left with no *new* scenario is refused by code and proposed again; that the owner's sent-back
+    note names the relabelled scenario; that a failing *keeps working* scenario is still sent back
+    with its label left to the proposer; and that the 2-send-back cap is unchanged. An offline
+    replay of M51zzi try 2's job 02 record (`.harness/evidence/M51zzi/try2/records/`), with the fake
+    model replying as recorded through the first send-back, shows the next approved proposal with
+    "empty title treated as no title" labelled *keeps working*. AC72's tries continue under
+    M51zzi's existing owner OK once AC76 passes; AC72 itself is not changed.
 
 ## Constraints
 
@@ -2220,6 +2249,22 @@ All proven against the live Mac Studio and Ollama, not mocks.
   test tooling within AC72. Option 4 of the diagnosis (letting the watcher's 15-minute stop work
   on a job that is not *running*) was not chosen; FR73 and AC72 are unchanged. M51zzi stays the
   M52 gate; its try 2 runs under the existing stage OK after AC73-AC75 pass.
+- **After M51zzi try 2: the red gate settles a "new" label that already passes** (human,
+  2026-10-22). Try 2 failed AC72 at 5/6: 01, 04, 05, 06 *ready for sign-off*, 03 *stuck* as
+  expected; 02 *stuck* after 2 send-backs. The scripted answer to the model's own question
+  ("treat an empty title as no title") put in a scenario the old code already passes (JavaScript
+  ignores the extra argument). The proposer labelled it *keeps working*; the scenario reviewer,
+  which sees neither the code nor the sent-back note, demanded *new* three times out of three; the
+  red gate then refused *new* each time (diagnosis `.harness/evidence/M51zzi/try2/diagnosis.md`:
+  NEEDS_REQUIREMENT_CHANGE, FR67 "review as usual" vs FR78(A) label rule). Owner chose "Let the
+  real test decide (Recommended)" (rejected: show the checker more; retry unchanged), then, asked
+  whether a failing *keeps working* scenario is also settled by the red gate: "Only the clear case
+  (Recommended)". Write-up shown and agreed ("Yes, write it down (Recommended)") → FR67 and
+  FR78(A) amended, AC76. Made by Claude and stated in the write-up: the server sets the label
+  itself rather than refusing the proposer's rewrite (no rewrite is spent on it); the lock is by
+  scenario name and lasts the rest of the job; the reviewer is also given the sent-back note and
+  its label rule does not apply to settled scenarios. M51zzi stays the M52 gate; its try 3 runs
+  under the existing stage OK after AC76 passes.
 
 ## Open Questions
 
