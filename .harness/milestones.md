@@ -1785,7 +1785,7 @@ Tasks:
 
 ## M51zzp — A rejected scenario proposal shows a way through: reword-only when the library step is the only new one, every matched step named, earlier reasons kept
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1799,12 +1799,14 @@ C16 (jobs and projects, D-M36-1)
 
 ### As-Built
 
+- .harness/as-built/M51zzp.md - RECORDED: C16 observed, 3 edges, 5/5 files attributed, no claim mismatches
+
 ### Acceptance Criteria
 
-- [ ] **M51zzp-AC1**: Through the server API with a scripted fake Ollama, run without the live Mac: when a proposal's new step matches a library step and using the library step would leave the proposal with no new step (whether the scenario's When is new or a library step), the rejection offers only rewording that new step, with a worked example, and does not offer using the library step; a replay of M51zzi try 6's job 06 proposal exchange (.harness/evidence/M51zzi/try6/records/06-py-greet-default.json) shows this in the next request sent.
-- [ ] **M51zzp-AC2**: When a proposal has more than one new step that matches a library step, in any of its scenarios, a single rejection names every such step; a replay of M51zzi try 3's job 06 proposal exchange (.harness/evidence/M51zzi/try3/records/) shows every matched step named in the first rejection.
-- [ ] **M51zzp-AC3**: A proposal retry carries every earlier proposal-check rejection reason from the same round, latest last and stated to take precedence; when the model returns any proposal already rejected in that round, the retry says it is a repeat and names the step to change; FR66's 3 proposal attempts are unchanged and the existing AC57 tests pass unchanged.
-- [ ] **M51zzp-AC4**: End of batch: the full server `bun test` suite passes, run as foreground groups whose counts are recorded (never in the background, one group per turn), plus typecheck; the mobile suite passes if the milestone changed mobile files.
+- [x] **M51zzp-AC1**: Through the server API with a scripted fake Ollama, run without the live Mac: when a proposal's new step matches a library step and using the library step would leave the proposal with no new step (whether the scenario's When is new or a library step), the rejection offers only rewording that new step, with a worked example, and does not offer using the library step; a replay of M51zzi try 6's job 06 proposal exchange (.harness/evidence/M51zzi/try6/records/06-py-greet-default.json) shows this in the next request sent.
+- [x] **M51zzp-AC2**: When a proposal has more than one new step that matches a library step, in any of its scenarios, a single rejection names every such step; a replay of M51zzi try 3's job 06 proposal exchange (.harness/evidence/M51zzi/try3/records/) shows every matched step named in the first rejection.
+- [x] **M51zzp-AC3**: A proposal retry carries every earlier proposal-check rejection reason from the same round, latest last and stated to take precedence; when the model returns any proposal already rejected in that round, the retry says it is a repeat and names the step to change; FR66's 3 proposal attempts are unchanged and the existing AC57 tests pass unchanged.
+- [x] **M51zzp-AC4**: End of batch: the full server `bun test` suite passes, run as foreground groups whose counts are recorded (never in the background, one group per turn), plus typecheck; the mobile suite passes if the milestone changed mobile files.
 
 ### Baseline
 
@@ -1824,6 +1826,8 @@ c8cf08226248c8ae6352cf6a4917f688cb0d239f on m51zzp-proposal-reject-way-through
 - Result 9ae7a4d: full server suite 1497/0/0 over 139 files in 18 foreground groups, typecheck 0 (.harness/evidence/M51zzp/full-suite.md); mobile untouched.
 
 ### Review
+
+- Cycle 1 (2026-10-22): PASS, tier Mid (sonnet, HIGHEST_TASK_TIER_MID), whole milestone c8cf082..60e67b1, every criterion graded: AC1-AC4 PASS; findings 0/0/0; reviewer re-ran scenarios.test.ts + jobsProposalRoundHistory.test.ts + jobsProposalReplayM51zzp.test.ts 77/0, existing proposal/scenario/mislabel http tests 82/0, typecheck clean; full suite not re-run (evidence .harness/evidence/M51zzp/full-suite.md, 1497/0).
 
 ### Review Cycles
 

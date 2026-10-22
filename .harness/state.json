@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M51zzp",
+  "current_milestone": "M51zzi",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -33779,15 +33779,18 @@
       "architecture": "C16 (jobs and projects, D-M36-1)",
       "requirements": [],
       "traces": "FR66, AC57",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "c8cf08226248c8ae6352cf6a4917f688cb0d239f on m51zzp-proposal-reject-way-through",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M51zzp.md",
+        "result": "RECORDED: C16 observed, 3 edges, 5/5 files attributed, no claim mismatches"
+      },
       "criteria": [
         {
           "id": "M51zzp-AC1",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "T1 unit tests (scenarios.test.ts describe 'checkProposal library-match way through (M51zzp)') - .harness/evidence/M51zzp-T1-verifier.log",
             "T3 try-6 replay through server API (server/src/http/jobsProposalReplayM51zzp.test.ts) - .harness/evidence/M51zzp-T3-verifier.log"
@@ -33796,7 +33799,7 @@
         },
         {
           "id": "M51zzp-AC2",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "T1 unit test two matched steps named in one rejection - .harness/evidence/M51zzp-T1-verifier.log",
             "T3 try-3 replay names every matched step (the greeting is \"Hello, friend!\", the name \"Ken\") - .harness/evidence/M51zzp-T3-verifier.log"
@@ -33805,7 +33808,7 @@
         },
         {
           "id": "M51zzp-AC3",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "T2 server/src/http/jobsProposalRoundHistory.test.ts + existing jobsProposalRetryFixes/jobsMislabelSendBack unchanged 17/0 - .harness/evidence/M51zzp-T2-verifier.log",
             "T3 try-6 replay repeat-of-attempt-1 flagged, reasons in order with precedence, 3 attempts then stuck - .harness/evidence/M51zzp-T3-verifier.log"
@@ -33814,7 +33817,7 @@
         },
         {
           "id": "M51zzp-AC4",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "T4 full server suite 18 foreground groups, 139 files, 1497 pass / 0 fail / 0 skip, every group exit 0; typecheck exit 0; group lists reconcile with find (139, diff empty); mobile unchanged since baseline so mobile suite not required - .harness/evidence/M51zzp/full-suite.md (verifier re-ran all 18 groups: identical counts)"
           ],
@@ -33832,7 +33835,30 @@
       "planning_notes": [
         "Planning note: Planned 2026-10-22 (M51zzi implementation phase, try-6 continuation 2). Size/shape: 4 criteria (run it); shape OK (AC1-AC3 through the server API with a scripted fake Ollama). Operational signals: none."
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "whole milestone (cycle 1); every criterion graded",
+          "diff_range": "c8cf082..60e67b1",
+          "artifact": null,
+          "per_criterion": {
+            "M51zzp-AC1": "PASS",
+            "M51zzp-AC2": "PASS",
+            "M51zzp-AC3": "PASS",
+            "M51zzp-AC4": "PASS"
+          },
+          "findings": {
+            "BLOCKER": 0,
+            "IMPORTANT": 0,
+            "OPTIONAL": 0
+          },
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "HIGHEST_TASK_TIER_MID",
+          "note": "T1-T3 Mid, T4 Cheap; reviewer re-ran scenarios.test.ts + jobsProposalRoundHistory.test.ts + jobsProposalReplayM51zzp.test.ts 77/0, existing proposal/scenario/mislabel http tests 82/0, typecheck clean; full suite not re-run (evidence .harness/evidence/M51zzp/full-suite.md 1497/0)"
+        }
+      ],
       "tasks": [
         {
           "id": "M51zzp-T1",
