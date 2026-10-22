@@ -33782,7 +33782,7 @@
       "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": "9491f7a99d1c19ee1357ec7b03556e6968dcd583 on m51zzi-six-job-run (try 1); try 2 on m51zzi-try2 from b59e1cd1e3b8e50a55cae05bdd767b85a2d68c1e (server code 364c741 + .harness only); try 3 on m51zzi-try3 from c549f06e25a45feb4a56f58763b00e6d92b80536 (server code = M51zzm c549f06 + .harness only); try 4 on m51zzi-try4 from 77716d9a1930f55c43b2b9c6a51167054e7b529e (server code = c549f06 + .harness only); try 5 on m51zzi-try5 from f0429b4ac43cd903096fd86e4851e39fa78dd428 (server code = M51zzo f0429b4, includes M51zzn a4072b9 + M51zzo fixes, + .harness only)",
+      "baseline": "9491f7a99d1c19ee1357ec7b03556e6968dcd583 on m51zzi-six-job-run (try 1); try 2 on m51zzi-try2 from b59e1cd1e3b8e50a55cae05bdd767b85a2d68c1e (server code 364c741 + .harness only); try 3 on m51zzi-try3 from c549f06e25a45feb4a56f58763b00e6d92b80536 (server code = M51zzm c549f06 + .harness only); try 4 on m51zzi-try4 from 77716d9a1930f55c43b2b9c6a51167054e7b529e (server code = c549f06 + .harness only); try 5 on m51zzi-try5 from f0429b4ac43cd903096fd86e4851e39fa78dd428 (server code = M51zzo f0429b4, includes M51zzn a4072b9 + M51zzo fixes, + .harness only); try 6 on m51zzi-try6 from fe9205ac6cf50eaffa2a3c31683443beb073d601 (m51zzi-try5 tip; server code = f0429b4 + .harness only; no-change re-run per AC3 on T20 MODEL_VARIANCE)",
       "as_built": null,
       "criteria": [
         {
@@ -33876,7 +33876,8 @@
         "Planning note: Planned 2026-10-21 (owner decision 2026-10-21 after M51zzf (requirements Decisions, \"After M51zzf: all six correct before the phone, fix 04 and 06 first, no cap on tries\"), \"Fix 04 and 06 first (Recommended)\", \"Keep going until it passes\", \"Watch every run (Recommended)\", \"Each passes once (Recommended)\", \"Stop and ask me (Recommended)\", \"Short note after each fail (Recommended)\", full write-up agreed \"Yes, save it (Recommended)\", agreed as AC70, AC71 and AC72 in requirements commit bd0b6e2). Size/shape: 5 criteria (run it); shape OK (server API on the live Mac). Starts only after M51zzh is DONE; needs its own owner OK for this stage first (AC1); part 3 of the three-way plan split, proof only; replaces M51zzf (AC69) as M52's gate.",
         "2026-10-21 planning (after 9b1841b): fix milestones M51zzj (AC73, FR78 amended) -> M51zzk (AC74, FR87) -> M51zzl (AC75 + end-of-batch full suite) inserted before this one. M51zzi stays BLOCKED until all three are DONE; try 2 then runs under the existing stage OK (M51zzi-AC1, no cap on tries); criteria unchanged. current_milestone set to M51zzj. Archived M51zzf and M51zzg detail to .harness/archive/ (milestones.md 1969 -> 1874 lines before insertion).",
         "M51zzi BLOCKED lifted 2026-10-22 at planning (91270c4 -> this commit): the escalation's owner decision is made (\"Let the real test decide (Recommended)\", 4fb770d) and agreed as FR67 + FR78(A) amended and AC76 (91270c4). Try 3 waits on M51zzm (AC76) being DONE (current_milestone M51zzm), then runs under M51zzi-AC1's existing owner OK with no new owner OK required (AC76: \"AC72's tries continue under M51zzi's existing owner OK once AC76 passes; AC72 itself is not changed\"). M51zzi criteria unchanged.",
-        "Try 5 deferred 2026-10-22 (continuation 2): try 4 job 04 diagnosis (T16): .harness/evidence/M51zzi/try4/diagnosis.md, CLASS-04: GAP_WITHIN_REQUIREMENTS. The wrong import (src.kit vs kit under pythonpath=[\"src\"]) is model variance, but two server behaviours then make the task unpassable: (1) the FR71 split gives sub-task 1 only src/kit/farewell.py while its unit command runs tests/test_farewell.py, which exists only as a failed attempt's uncommitted leftover; validatePlan treats on-disk as existing (server/src/jobs/taskPlan.ts:132,:141), the split prompt omits NEW_TEST_SAME_TASK_RULE (jobs.ts:1963-1966 vs :1788), the FR69 guard reverts the untracked test (taskGuards.ts:61-62,:89-91); 3 of 3 splits ended stuck (M51zzf, try 3, try 4); (2) FR69 trim (server/src/jobs/trimOutput.ts:23-25 FAILURE regex) drops ruff's `CODE message` and ` --> path:l:c` lines, keeping only 'Found 1 error.' (try 4 pytest exit 0 at 16:27:11.763Z, ruff exit 1 at 16:27:15.063Z, E402 invisible; try 3 I001 same). The task-question answer 'Use from src.kit.farewell import farewell' was model-written option 0 picked by the driver's scripted index (server/scripts/m51-live-jobs.ts:278-291; AC49 scripted answers agreed), not decisive. Job 04 pass history 6 of 9. Orchestrator judgement: both are fixes within the agreed requirements (FR69 trims to 'the failing assertion' and FR68 explains a rejected edit back; FR71's split is checked as a plan under FR66/AC55 and its 'retry from the last commit' makes an uncommitted leftover not an existing file); trimOutput claim confirmed by the orchestrator reading the regex (verifier left it unverified). Per AC3: planned fix milestones M51zzn (split) and M51zzo (lint output + batch full suite) inserted before M51zzi try 5."
+        "Try 5 deferred 2026-10-22 (continuation 2): try 4 job 04 diagnosis (T16): .harness/evidence/M51zzi/try4/diagnosis.md, CLASS-04: GAP_WITHIN_REQUIREMENTS. The wrong import (src.kit vs kit under pythonpath=[\"src\"]) is model variance, but two server behaviours then make the task unpassable: (1) the FR71 split gives sub-task 1 only src/kit/farewell.py while its unit command runs tests/test_farewell.py, which exists only as a failed attempt's uncommitted leftover; validatePlan treats on-disk as existing (server/src/jobs/taskPlan.ts:132,:141), the split prompt omits NEW_TEST_SAME_TASK_RULE (jobs.ts:1963-1966 vs :1788), the FR69 guard reverts the untracked test (taskGuards.ts:61-62,:89-91); 3 of 3 splits ended stuck (M51zzf, try 3, try 4); (2) FR69 trim (server/src/jobs/trimOutput.ts:23-25 FAILURE regex) drops ruff's `CODE message` and ` --> path:l:c` lines, keeping only 'Found 1 error.' (try 4 pytest exit 0 at 16:27:11.763Z, ruff exit 1 at 16:27:15.063Z, E402 invisible; try 3 I001 same). The task-question answer 'Use from src.kit.farewell import farewell' was model-written option 0 picked by the driver's scripted index (server/scripts/m51-live-jobs.ts:278-291; AC49 scripted answers agreed), not decisive. Job 04 pass history 6 of 9. Orchestrator judgement: both are fixes within the agreed requirements (FR69 trims to 'the failing assertion' and FR68 explains a rejected edit back; FR71's split is checked as a plan under FR66/AC55 and its 'retry from the last commit' makes an uncommitted leftover not an existing file); trimOutput claim confirmed by the orchestrator reading the regex (verifier left it unverified). Per AC3: planned fix milestones M51zzn (split) and M51zzo (lint output + batch full suite) inserted before M51zzi try 5.",
+        "Try 6 planned 2026-10-22 (implementation phase, continuation 1 of try-6 handoff): T20 diagnosed try 5 job 02 MODEL_VARIANCE, so per M51zzi-AC3 a no-change re-run under the existing AC1 OK (no new owner OK); branch m51zzi-try6 from fe9205a (server code f0429b4 + .harness only). Tasks: T21 (restart+readiness+launch, Mid ORDINARY_IMPLEMENTATION), T22 (Opus live watch, Top NO_TEST_ORACLE), T23 (branch checks + record completeness, Cheap BOUNDED_LOW_RISK; format reference fixed to try5/). Planning commit lands before T21's restart; no commit between restart and readiness."
       ],
       "reviews": [],
       "tasks": [
@@ -34299,6 +34300,45 @@
             "model": "opus",
             "reason_code": "NO_TEST_ORACLE",
             "detail": "classifying a new live failure as variance vs gap; decides re-run, fix milestone or owner stop"
+          }
+        },
+        {
+          "id": "T21",
+          "title": "try 6: one restart, readiness, launch six jobs",
+          "packet": ".harness/tasks/M51zzi-T21.md",
+          "attempts": [],
+          "status": "PLANNED",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "live Mac operation with one owner-consented restart and one detached driver launch"
+          }
+        },
+        {
+          "id": "T22",
+          "title": "try 6: Opus live watch",
+          "packet": ".harness/tasks/M51zzi-T22.md",
+          "attempts": [],
+          "status": "PLANNED",
+          "routing": {
+            "tier": "Top",
+            "model": "opus",
+            "reason_code": "NO_TEST_ORACLE",
+            "detail": "AC72 requires an Opus session watching live; stuck/quiet-gap early stop is live judgement"
+          }
+        },
+        {
+          "id": "T23",
+          "title": "try 6 evidence: branch checks and record completeness",
+          "packet": ".harness/tasks/M51zzi-T23.md",
+          "attempts": [],
+          "status": "PLANNED",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "read-only run of existing script plus counting check"
           }
         }
       ],
