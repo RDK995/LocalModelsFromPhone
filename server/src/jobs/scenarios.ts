@@ -192,7 +192,7 @@ const isStrings = (v: unknown): v is string[] => Array.isArray(v) && v.every((x)
 const nonEmpty = (v: unknown): v is string => typeof v === "string" && v.trim() !== "";
 
 /** M51zq: `libraryMatch` names the new step and library pattern behind a library-match rejection, so a retry can drop review advice that clashes with it. */
-type Checked<T> = { ok: true; value: T } | { ok: false; reason: string; libraryMatch?: { step: string; pattern: string } };
+type Checked<T> = { ok: true; value: T } | { ok: false; reason: string; libraryMatch?: { step: string; pattern: string }; libraryMatches?: { scenario: string; step: string; pattern: string }[] };
 const fail = (reason: string): { ok: false; reason: string } => ({ ok: false, reason });
 const GROUP_NAMES = { given: "Given", when: "When", then: "Then" } as const;
 
@@ -354,21 +354,36 @@ export function checkProposal(value: unknown, library: string[], keyedLibrary?: 
       }
       scenarios.push(scenario);
     }
+    // M51zzp: collect every new step the library already defines, so one rejection names them all.
+    const matches: { scenario: string; step: string; pattern: string }[] = [];
+    let anotherNew = false; // a step that still counts as new once the matched ones are treated as library steps
+    let matchedWhenIsNew = false;
     for (const sc of scenarios) {
       for (const kind of ["given", "when", "then"] as const) {
         for (const st of sc[kind]) {
-          if (!("new_step" in st)) continue;
-          const pattern = libraryPatternMatching(st.new_step, kind, library, keyedLibrary);
-          if (pattern !== undefined) {
-            const at = `Scenario "${sc.name}": the new step "${st.new_step}" matches the library step "${pattern}". ${NEW_STEP_MATCHES_LIBRARY}`;
-            // M51zq: a new When is not a library step to reuse, so only rewording is offered (with an example).
-            const reason = sc.when.some((w) => "new_step" in w)
-              ? `${at}: word your new step differently so no library step matches it, for example ${NEW_STEP_REWORD_EXAMPLE}.`
-              : `${at}: either use the library step as {"phrase": "${pattern}", "args": [...]}, or word your new step differently so no library step matches it.`;
-            return { ok: false, reason, libraryMatch: { step: st.new_step, pattern } };
+          if ("new_step" in st) {
+            const pattern = libraryPatternMatching(st.new_step, kind, library, keyedLibrary);
+            if (pattern === undefined) anotherNew = true;
+            else {
+              matches.push({ scenario: sc.name, step: st.new_step, pattern });
+              if (sc.when.some((w) => "new_step" in w)) matchedWhenIsNew = true;
+            }
+          } else if (keyedLibrary && !keyedLibrary.some((e) => e.pattern === st.phrase && (e.keyword === kind || e.keyword === "step" || e.keyword === "any"))) {
+            anotherNew = true;
           }
         }
       }
+    }
+    if (matches.length > 0) {
+      const named = matches.map((m) => `Scenario "${m.scenario}": the new step "${m.step}" matches the library step "${m.pattern}".`).join(" ");
+      const first = matches[0]!;
+      // M51zq: a new When is not a library step to reuse, so only rewording is offered (with an example).
+      // M51zzp: so is a plan where using the library steps would leave no new step (a dead end).
+      const rewordOnly = matchedWhenIsNew || !anotherNew;
+      const remedy = rewordOnly
+        ? `word your new step differently so no library step matches it, for example ${NEW_STEP_REWORD_EXAMPLE}.`
+        : `either use the library step as ${matches.map((m) => `{"phrase": "${m.pattern}", "args": [...]}`).join(" or ")}, or word your new step differently so no library step matches it.`;
+      return { ok: false, reason: `${named} ${NEW_STEP_MATCHES_LIBRARY}: ${remedy}`, libraryMatch: { step: first.step, pattern: first.pattern }, libraryMatches: matches };
     }
     if (!scenarios.some((sc) => sc.label === "new")) return fail(NO_NEW_SCENARIO_REASON);
     const proposal: Proposal = { feature: value.feature, scenarios };

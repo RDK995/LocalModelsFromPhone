@@ -33779,10 +33779,10 @@
       "architecture": "C16 (jobs and projects, D-M36-1)",
       "requirements": [],
       "traces": "FR66, AC57",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "c8cf08226248c8ae6352cf6a4917f688cb0d239f on m51zzp-proposal-reject-way-through",
       "as_built": null,
       "criteria": [
         {
@@ -33821,7 +33821,27 @@
         "Planning note: Planned 2026-10-22 (M51zzi implementation phase, try-6 continuation 2). Size/shape: 4 criteria (run it); shape OK (AC1-AC3 through the server API with a scripted fake Ollama). Operational signals: none."
       ],
       "reviews": [],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M51zzp-T1",
+          "packet": ".harness/tasks/M51zzp-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "rejection logic change in checkProposal with unit tests"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "evidence": ".harness/evidence/M51zzp-T1-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED"
+        }
+      ],
       "escalation": null
     },
     "M51zzi": {

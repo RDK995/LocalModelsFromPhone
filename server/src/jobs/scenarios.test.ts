@@ -721,3 +721,74 @@ describe("checkProposal new step matching a library step (M51zj)", () => {
     expect(r.ok).toBe(true);
   });
 });
+
+describe("checkProposal library-match way through (M51zzp)", () => {
+  const tsLib = ["the name {string}", "I greet them", "the greeting is {string}"];
+  const pyKeyed = [
+    { keyword: "given" as const, pattern: 'the name "{name}"' },
+    { keyword: "when" as const, pattern: "I greet them" },
+    { keyword: "then" as const, pattern: 'the greeting is "{expected}"' },
+  ];
+  const pyLib = pyKeyed.map((e) => e.pattern);
+  const greet = { phrase: "I greet them", args: [] };
+  const given = { phrase: "the name {string}", args: ['"Ken"'] };
+  const sc = (name: string, label: string, given: unknown[], when: unknown[], then: unknown[]) => ({ name, label, given, when, then });
+  const REWORD = 'word your new step differently so no library step matches it, for example greet returns "Hello, friend!"';
+
+  it("M51zzp: a matched new Then that is the only new step is told only to reword (TypeScript)", () => {
+    const r = checkProposal(
+      { feature: "Greeting", scenarios: [sc("new", "new", [{ phrase: "the name {string}", args: ['""'] }], [greet], [{ new_step: 'the greeting is "Hello, friend!"' }])] },
+      tsLib
+    );
+    expect(r.ok).toBe(false);
+    if (r.ok) return;
+    expect(r.reason).toContain('the new step "the greeting is "Hello, friend!""');
+    expect(r.reason).toContain(REWORD);
+    expect(r.reason).not.toContain("use the library step");
+  });
+
+  it("M51zzp: the same only-new-step shape is told only to reword (Python keyed library)", () => {
+    const r = checkProposal(
+      { feature: "Greeting", scenarios: [sc("new", "new", [{ phrase: 'the name "{name}"', args: ["Ann"] }], [greet], [{ new_step: 'the greeting is "Hello, friend!"' }])] },
+      pyLib,
+      pyKeyed
+    );
+    expect(r.ok).toBe(false);
+    if (r.ok) return;
+    expect(r.reason).toContain(REWORD);
+    expect(r.reason).not.toContain("use the library step");
+  });
+
+  it("M51zzp: two matched new steps in two scenarios are named in one rejection, with every match listed", () => {
+    const r = checkProposal(
+      {
+        feature: "Greeting",
+        scenarios: [
+          sc("new", "new", [given], [greet], [{ new_step: 'the greeting is "Hello, friend!"' }]),
+          sc("keeps_working", "keeps_working", [given], [greet], [{ new_step: 'the greeting is "Hello, Ken!"' }]),
+        ],
+      },
+      tsLib
+    );
+    expect(r.ok).toBe(false);
+    if (r.ok) return;
+    expect(r.reason).toContain('Scenario "new": the new step "the greeting is "Hello, friend!"" matches the library step "the greeting is {string}".');
+    expect(r.reason).toContain('Scenario "keeps_working": the new step "the greeting is "Hello, Ken!"" matches the library step "the greeting is {string}".');
+    expect(r.reason).toContain(NEW_STEP_MATCHES_LIBRARY);
+    expect(r.reason).toContain(REWORD);
+    expect(r.libraryMatches?.length).toBe(2);
+    expect(r.libraryMatch).toEqual({ step: 'the greeting is "Hello, friend!"', pattern: "the greeting is {string}" });
+    expect(r.libraryMatches?.[0]).toEqual({ scenario: "new", step: 'the greeting is "Hello, friend!"', pattern: "the greeting is {string}" });
+  });
+
+  it("M51zzp: a matched new Then beside another genuinely new step keeps the either/or wording", () => {
+    const r = checkProposal(
+      { feature: "Greeting", scenarios: [sc("new", "new", [{ new_step: "a farewell" }], [greet], [{ new_step: 'the greeting is "Hello, Ann!"' }])] },
+      tsLib
+    );
+    expect(r.ok).toBe(false);
+    if (r.ok) return;
+    expect(r.reason).toContain("either use the library step as");
+    expect(r.reason).toContain("or word your new step differently so no library step matches it.");
+  });
+});

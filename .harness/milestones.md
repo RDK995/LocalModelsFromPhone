@@ -1830,7 +1830,7 @@ Tasks:
 
 ## M51zzp — A rejected scenario proposal shows a way through: reword-only when the library step is the only new one, every matched step named, earlier reasons kept
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1852,6 +1852,8 @@ C16 (jobs and projects, D-M36-1)
 - [ ] **M51zzp-AC4**: End of batch: the full server `bun test` suite passes, run as foreground groups whose counts are recorded (never in the background, one group per turn), plus typecheck; the mobile suite passes if the milestone changed mobile files.
 
 ### Baseline
+
+c8cf08226248c8ae6352cf6a4917f688cb0d239f on m51zzp-proposal-reject-way-through
 
 ### Evidence
 
