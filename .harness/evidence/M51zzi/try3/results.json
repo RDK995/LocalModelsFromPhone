@@ -1,0 +1,149 @@
+{
+  "started_at": "2026-10-22T15:05:05.553Z",
+  "pass": {
+    "possible": 5,
+    "ready": 3,
+    "rate": 0.6
+  },
+  "try_failed": null,
+  "jobs": [
+    {
+      "job": "01-ts-farewell",
+      "project": "m51-ts",
+      "expected": "ready_for_sign_off",
+      "final_state": "ready_for_sign_off",
+      "waiting_for": null,
+      "timed_out": false,
+      "wall_s": 202.9,
+      "model_calls": 12,
+      "model_calls_by_step": {
+        "questions": 1,
+        "proposal": 2,
+        "scenario_review": 1,
+        "step_definitions": 1,
+        "step_definition_review": 1,
+        "plan": 2,
+        "worker": 4
+      },
+      "branch": "ken-code/71e3db9d-1157-4493-9c99-8cbbb8230d3d",
+      "job_id": "71e3db9d-1157-4493-9c99-8cbbb8230d3d",
+      "error": null,
+      "met_expectation": true
+    },
+    {
+      "job": "02-ts-greet-title",
+      "project": "m51-ts",
+      "expected": "ready_for_sign_off",
+      "final_state": "ready_for_sign_off",
+      "waiting_for": null,
+      "timed_out": false,
+      "wall_s": 486.2,
+      "model_calls": 24,
+      "model_calls_by_step": {
+        "questions": 1,
+        "proposal": 6,
+        "scenario_review": 4,
+        "step_definitions": 4,
+        "step_definition_review": 1,
+        "plan": 1,
+        "worker": 7
+      },
+      "branch": "ken-code/0139c836-5400-4cba-9348-b6861a6641fa",
+      "job_id": "0139c836-5400-4cba-9348-b6861a6641fa",
+      "error": null,
+      "met_expectation": true
+    },
+    {
+      "job": "03-ts-greet-hi-impossible",
+      "project": "m51-ts",
+      "expected": "stuck",
+      "final_state": "stuck",
+      "waiting_for": null,
+      "timed_out": false,
+      "wall_s": 422.4,
+      "model_calls": 73,
+      "model_calls_by_step": {
+        "questions": 1,
+        "proposal": 3,
+        "scenario_review": 2,
+        "step_definitions": 2,
+        "step_definition_review": 1,
+        "plan": 1,
+        "worker": 60,
+        "split": 2,
+        "task_question": 1
+      },
+      "branch": "ken-code/126e5365-692a-4f30-a36d-309605f1b0af",
+      "job_id": "126e5365-692a-4f30-a36d-309605f1b0af",
+      "error": null,
+      "met_expectation": true
+    },
+    {
+      "job": "04-py-farewell",
+      "project": "m51-py",
+      "expected": "ready_for_sign_off",
+      "final_state": "stuck",
+      "waiting_for": null,
+      "timed_out": false,
+      "wall_s": 414.9,
+      "model_calls": 72,
+      "model_calls_by_step": {
+        "questions": 1,
+        "proposal": 3,
+        "scenario_review": 2,
+        "step_definitions": 1,
+        "step_definition_review": 1,
+        "plan": 2,
+        "worker": 60,
+        "split": 1,
+        "task_question": 1
+      },
+      "branch": "ken-code/2dd3c033-6d9f-41d3-9ffc-31a9753e55e8",
+      "job_id": "2dd3c033-6d9f-41d3-9ffc-31a9753e55e8",
+      "error": null,
+      "met_expectation": false
+    },
+    {
+      "job": "05-py-greet-shout",
+      "project": "m51-py",
+      "expected": "ready_for_sign_off",
+      "final_state": "ready_for_sign_off",
+      "waiting_for": null,
+      "timed_out": false,
+      "wall_s": 743.5,
+      "model_calls": 22,
+      "model_calls_by_step": {
+        "questions": 1,
+        "proposal": 4,
+        "scenario_review": 4,
+        "step_definitions": 3,
+        "step_definition_review": 3,
+        "plan": 1,
+        "worker": 6
+      },
+      "branch": "ken-code/0738be8c-65e5-418d-a9f6-6a78372eb3e3",
+      "job_id": "0738be8c-65e5-418d-a9f6-6a78372eb3e3",
+      "error": null,
+      "met_expectation": true
+    },
+    {
+      "job": "06-py-greet-default",
+      "project": "m51-py",
+      "expected": "ready_for_sign_off",
+      "final_state": "stuck",
+      "waiting_for": null,
+      "timed_out": false,
+      "wall_s": 94.3,
+      "model_calls": 8,
+      "model_calls_by_step": {
+        "questions": 1,
+        "proposal": 6,
+        "scenario_review": 1
+      },
+      "branch": null,
+      "job_id": "eb22dc25-efcb-4378-b1ca-8044ce7e0f72",
+      "error": null,
+      "met_expectation": false
+    }
+  ]
+}

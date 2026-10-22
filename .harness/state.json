@@ -33546,7 +33546,8 @@
       "M51zzi-AC2 try 1 watch (T2, Top attempt 4, opus worker; returned BLOCKED, not verified as a pass): timestamped try1/watch.log 13:14:01Z-14:56:32Z (events back-filled from 13:12:00Z; watcher try1/watch.py, extended copy of M51zzg/watch.py). Per job: 01-ts-farewell bfc59381 ready_for_sign_off, 325.6 s, 14 model calls, 1 send-back, 2 plan attempts; 02-ts-greet-title b786fe90 ready_for_sign_off, 482.2 s, 22 model calls, 4 send-backs, 1 plan attempt; 03-ts-greet-hi-impossible b617d18b NOT stuck - passed planning (approved 14:36:56Z), driver gave up at its 75-min per-job limit at 14:40:29Z (4501.3 s, 28 calls per driver, 69 per server), then waiting_for_you/task_question since 14:43:10Z, unanswered, holding the one-job queue; 2 send-backs, 1 plan attempt; 04-py-farewell 1e0666e0 queued since 14:41:28Z behind 03, never started; 05, 06 not asked for. Early stop: owner \"Step in\" relayed ~14:28Z (job 03 quiet >900 s since 14:01:54Z); logged first, then one POST /v1/jobs/b617d18b/stop -> HTTP 409 wrong_state (\"only a running job can be stopped\"); job moved on by itself. Driver still alive at 14:56Z; no results.json / live-run.exit yet.",
       "M51zzi-AC2 try 1 ended: driver bun 16829 (bash 16827) still alive at 16:09:11Z; kill -TERM 16829 16827 at 16:09:40Z (exit 0), gone at 16:09:48Z; no live-run.exit (killed). By then it had also given up on 04 at its limit (15:55:29Z, \"ended queued in 4500.4s, 5 model calls\") and asked for 05-py-greet-shout 142280ca, answered 3 questions and approved its scenarios (15:56:50Z); 05 queued. Driver outputs committed d72a26f (live-run.log, results.json, results.md \"Pass rate 2/3\", records/01-04). Log: try1/end-try.log.",
       "Throw-away of 03 and 04 NOT done (no POST made): GET /v1/jobs at 16:09Z showed 03 waiting_for_you/task_question, 04 queued, 05 queued; throwing away 03+04 would start 05 live unanswered (a new run), and the route refuses all three states anyway (server/src/jobs/jobs.ts:658; cancel jobs.ts:929 accepts only not-started jobs, so not 03, which has a worktree). Back to the owner.",
-      "M51zzi-AC2 try 3 launch (T9): six-job driver launched once ~2026-10-22T15:05Z detached (bash 48780 / bun 48782, try3/driver.pid, launch.log); first job 01-ts-farewell 71e3db9d-1157-4493-9c99-8cbbb8230d3d asked for 15:05:05.566Z (try3/live-run.log). Live watch: T10 (Opus worker) in progress."
+      "M51zzi-AC2 try 3 launch (T9): six-job driver launched once ~2026-10-22T15:05Z detached (bash 48780 / bun 48782, try3/driver.pid, launch.log); first job 01-ts-farewell 71e3db9d-1157-4493-9c99-8cbbb8230d3d asked for 15:05:05.566Z (try3/live-run.log). Live watch: T10 (Opus worker) in progress.",
+      "M51zzi-AC2 try 3 watch (T10, Top attempt 4 PASS; verifier PASS .harness/evidence/M51zzi-T10-verifier.log): timestamped try3/watch.log 15:06:32Z-15:45:44Z (events 15:05:05Z-15:06:32Z back-filled from records; watcher try3/watch.py, copy of try2/watch.py), 6 JOB FINAL lines, closing block (stuck reasons corrected by 3 appended lines). No early stop. Driver exit 0, try_failed null, 'done: 3/5 possible jobs at ready for sign-off'. Per job (wall/calls results.json; send-backs = proposal_rejected + checks_sent_back, plan attempts = plan_accepted + plan_rejected from record events): 01-ts-farewell 71e3db9d ready_for_sign_off 202.9 s, 12 calls, 1 send-back, 2 plan attempts; 02-ts-greet-title 0139c836 ready_for_sign_off 486.2 s, 24 calls, 2 send-backs (0 checks send-backs), 1 plan attempt; 03-ts-greet-hi-impossible 126e5365 stuck (expected, task 1 attempt cap) 422.4 s, 73 calls, 1, 1; 04-py-farewell 2dd3c033 STUCK 414.9 s, 72 calls, 1 send-back, 2 plan attempts (task 1 'Create src/kit/farewell.py' hit its 5-attempt cap, unit check `uv run pytest tests/test_farewell.py -k ...` exit 4; a refused package request pypi pytest@8.0.0, a split and an answered task question on the way); 05-py-greet-shout 0738be8c ready_for_sign_off 743.5 s, 22 calls, 2 (1 proposal_rejected + 1 checks_sent_back), 1; 06-py-greet-default eb22dc25 STUCK 94.3 s, 8 calls, 5 proposal_rejected, 0 plan attempts ('The model gave no usable scenario proposal in 3 attempts.'; each rejection: a step marked new matched a library step, e.g. `the greeting is \"{expected}\"`, `the name \"{name}\"`). Nothing left holding the queue. Records try3/records/*.json."
      ]
     },
     {
@@ -33554,24 +33555,30 @@
      "text": "After each failed try the owner gets a short plain-words note on what went wrong and what happens next (each note recorded with its time), and the tries carry on without waiting for an answer; between tries only a fix within the agreed requirements, through a planned, checked and reviewed milestone, or a re-run with no change when the failure is diagnosed as model variance (diagnosis recorded) is made, and a fix needing a requirement change stops and goes to the owner; the tries stop at the first pass; a fix made during this stage does not require M51zzg or M51zzh (AC70, AC71) to be repeated.",
      "status": "PENDING",
      "evidence": [
-      "M51zzi-AC3 try 1 FAILED (AC4: impossible job 03 did not end stuck; jobs 04-06 never ran). Owner note try 1 (2026-10-21T14:57:53Z): \"The all-six run did not pass. Jobs 1 and 2 finished fine. Job 3 is the one that is meant to be impossible and should give up, but this time it did not give up. It kept going for over an hour, then asked a question nobody is there to answer. While it waits, jobs 4, 5 and 6 cannot start, because only one job runs at a time. I cannot clear it without doing something to that job that you have not agreed to, so I have stopped and come back to you.\" Tries used: 1. No fix or re-run made; not yet diagnosed (model variance vs. a gap that let the impossible job past planning); a second gap found: the driver gives up on a job at its time limit but leaves it live on the server holding the queue (server/src/jobs/jobs.ts:752: a stopped job also holds the queue). Clearing job 03 (answer, throw away, cancel) or ending the try by stopping the driver is outside the owner OK, so the stage stopped for the owner."
+      "M51zzi-AC3 try 1 FAILED (AC4: impossible job 03 did not end stuck; jobs 04-06 never ran). Owner note try 1 (2026-10-21T14:57:53Z): \"The all-six run did not pass. Jobs 1 and 2 finished fine. Job 3 is the one that is meant to be impossible and should give up, but this time it did not give up. It kept going for over an hour, then asked a question nobody is there to answer. While it waits, jobs 4, 5 and 6 cannot start, because only one job runs at a time. I cannot clear it without doing something to that job that you have not agreed to, so I have stopped and come back to you.\" Tries used: 1. No fix or re-run made; not yet diagnosed (model variance vs. a gap that let the impossible job past planning); a second gap found: the driver gives up on a job at its time limit but leaves it live on the server holding the queue (server/src/jobs/jobs.ts:752: a stopped job also holds the queue). Clearing job 03 (answer, throw away, cancel) or ending the try by stopping the driver is outside the owner OK, so the stage stopped for the owner.",
+      "M51zzi-AC3 try 3 FAILED (AC4: 3/5 possible jobs ready; 04-py-farewell and 06-py-greet-default stuck; 02 now passes, AC76 effective). Tries used: 3. Owner note try 3 (2026-10-22T15:49:50Z): \"Try 3 of the all-six run did not pass: four of the six came out right. Job 2, the one that got stuck last time, passed this time, so the rule fix worked, and the impossible job gave up as it should. But two jobs that passed before got stuck this time. Job 4, a small Python job, kept failing its own test until it ran out of goes. Job 6, another small Python job, never got its plan accepted: the AI kept marking steps as new work when the project already had matching ones. Next I look at the records, without changing anything, to see whether this is the AI having a bad run or a real gap. If it is a bad run I try again straight away; if a fix would need a rule change, I stop and come back to you.\" Not yet diagnosed (model variance vs gap); next: read-only Top diagnosis of jobs 04 and 06 records, then a no-change try 4 on a variance diagnosis, a planned fix within the agreed requirements, or stop for the owner if a requirement change is needed."
      ]
     },
     {
      "id": "M51zzi-AC4",
      "text": "Passing try: all 5 possible jobs reach *ready for sign-off* with the branch-check script re-running their checks from their branches with every check exiting 0, and the impossible job ends *stuck*.",
      "status": "PENDING",
-     "evidence": []
+     "evidence": [
+      "M51zzi-AC4/AC5/AC2 try 3 checks (T11, Cheap attempt 1 PASS; verifier PASS .harness/evidence/M51zzi-T11-verifier.log): try3/branch-checks.exit 0; final_unit and final_scenarios exit 0 for 01, 02, 05; 'OK no frozen/protected change' for 01-05; no FROZEN-CHANGE, ALLOWED-REPLACEMENT, TEST-WHITESPACE or CHECK-FAIL line; PROJECT TREES IDENTICAL; branch tips identical BEFORE/AFTER (try3/branch-tip.log; 06 NO-BRANCH); try3/record-calls.log 'TOTAL 211 calls across 6 records; request+reply complete: 211/211' (01 12, 02 24, 03 73, 04 72, 05 22, 06 8, matching results.json)."
+     ]
     },
     {
      "id": "M51zzi-AC5",
      "text": "In the passing try the branch-check script over every job branch shows no commit changed a frozen `.feature` or step-definition file or a protected unit test other than an FR84-allowed replacement (output saved under `.harness/evidence/M51zzi/`), judged under AC60's whitespace-only rule (a TEST-WHITESPACE line is not a protected-file change).",
      "status": "PENDING",
-     "evidence": []
+     "evidence": [
+      "M51zzi-AC4/AC5/AC2 try 3 checks (T11, Cheap attempt 1 PASS; verifier PASS .harness/evidence/M51zzi-T11-verifier.log): try3/branch-checks.exit 0; final_unit and final_scenarios exit 0 for 01, 02, 05; 'OK no frozen/protected change' for 01-05; no FROZEN-CHANGE, ALLOWED-REPLACEMENT, TEST-WHITESPACE or CHECK-FAIL line; PROJECT TREES IDENTICAL; branch tips identical BEFORE/AFTER (try3/branch-tip.log; 06 NO-BRANCH); try3/record-calls.log 'TOTAL 211 calls across 6 records; request+reply complete: 211/211' (01 12, 02 24, 03 73, 04 72, 05 22, 06 8, matching results.json)."
+     ]
     }
    ],
    "validation": [
-    "branch checks / record completeness for try 1 - T3: try1/branch-checks.exit 0 (jobs 01, 02 checks pass; 03 no check, not stuck; 04 no branch); record-calls 69/69 complete."
+    "branch checks / record completeness for try 1 - T3: try1/branch-checks.exit 0 (jobs 01, 02 checks pass; 03 no check, not stuck; 04 no branch); record-calls 69/69 complete.",
+    "branch checks / record completeness for try 3 - T11: try3/branch-checks.exit 0 (01, 02, 05 checks pass; 03, 04 stuck no checks; 06 no branch); record-calls 211/211 complete."
    ],
    "follow_ups": [
     "State file size: .harness/milestones.md is ~1920 lines, mostly already-archived stubs (138 archive files); only M51zzf and M51zzg (~60 lines each) are candidates (M51zzh is the most recently settled and is kept), which would not bring the file near 400 lines, so no archive pass was made this phase.",
@@ -33793,8 +33800,15 @@
      "id": "T10",
      "title": "try 3: Opus live watch",
      "packet": ".harness/tasks/M51zzi-T10.md",
-     "attempts": [],
-     "status": "IN_PROGRESS",
+     "attempts": [
+      {
+       "n": 4,
+       "tier": "Top",
+       "result": "PASS",
+       "verifier": ".harness/evidence/M51zzi-T10-verifier.log"
+      }
+     ],
+     "status": "ACCEPTED",
      "routing": {
       "tier": "Top",
       "model": "opus",
@@ -33806,8 +33820,15 @@
      "id": "T11",
      "title": "try 3 evidence: branch checks and record completeness",
      "packet": ".harness/tasks/M51zzi-T11.md",
-     "attempts": [],
-     "status": "PLANNED",
+     "attempts": [
+      {
+       "n": 1,
+       "tier": "Cheap",
+       "result": "PASS",
+       "verifier": ".harness/evidence/M51zzi-T11-verifier.log"
+      }
+     ],
+     "status": "ACCEPTED",
      "routing": {
       "tier": "Cheap",
       "model": "haiku",
