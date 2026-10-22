@@ -8,8 +8,8 @@
  *    expected / received / fail line, a TypeScript `file(line,col): error TS...` diagnostic, a
  *    `path:line:col` linter diagnostic, a pytest `E ` line;
  *  - a ruff rule line (`E402 Module level import not at top of file`, `I001 [*] ...`) and its
- *    ` --> path:line:col` location line are kept (M51zzo); ruff's source snippet and `Found N
- *    error(s).` count are not;
+ *    ` --> path:line:col` location line are kept (M51zzo); ruff's source-snippet lines are
+ *    dropped, but its `Found N error(s).` line is kept (it matches the error keyword);
  *  - everything else (banners, progress, passing tests) is dropped.
  * Added (M51zf): the failing scenario is named. In a scenario that contains a failure, the scenario's
  * header line (`Scenario:` / `Scenario Outline:` / `Example:`, or cucumber-js's `1) <name> # file:line`),

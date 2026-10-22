@@ -1,0 +1,16 @@
+COMMIT: 3fe211f48da3096b0bfa0abddeb34bd6d1fa5abe
+COMMAND: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/trimOutput.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 19 pass
+ 0 fail
+ 80 expect() calls
+Ran 19 tests across 1 file. [9.00ms]
+$ tsc --noEmit
+EXIT STATUS: 0
+
+--- EXTRA CHECK: trimFailureOutput on sample ruff output (scratch script, no repo change) ---
+output: "E402 Module level import not at top of file
+  --> src/app.py:3:1
+Found 1 error."
+--- git diff HEAD -- server/src/jobs/trimOutput.ts: 2 lines changed, both comment lines (lines 11-12 of header); no code/test lines

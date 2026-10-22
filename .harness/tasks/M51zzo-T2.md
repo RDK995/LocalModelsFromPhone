@@ -30,7 +30,7 @@ Acceptance Criteria:
 - M51zzo-AC2 (first half): The same holds for the lint feedback after a worker edit (FR68).
 Concretely: capture the requests the fake Ollama receives; assert the worker request that follows the failed lint (A: next worker turn after the task check fails; B: the message after the worker's edit) contains "E402", "Module level import not at top of file" and "src/kit/farewell.py:3:1" (or the path you used). Name the tests with M51zzo-AC1 / M51zzo-AC2.
 
-Red check: establish that the new assertions fail without T1's change — e.g. copy `git show HEAD~1:server/src/jobs/trimOutput.ts` over the file temporarily, run, then restore with `git checkout -- server/src/jobs/trimOutput.ts` (a restore of that single file only), or use HEAD~N as appropriate for the T1 commit's parent. Report how Red was established and confirm trimOutput.ts is unmodified afterwards (git diff empty for it).
+Red check: establish that the new assertions fail without T1's change: temporarily replace server/src/jobs/trimOutput.ts with the pre-T1 version (`git show 4562ab6:server/src/jobs/trimOutput.ts > server/src/jobs/trimOutput.ts`; T1 is commit 3fe211f), run the new test file and see the AC1/AC2 assertions fail, then restore with `git checkout -- server/src/jobs/trimOutput.ts` (that single file only). Report how Red was established and confirm `git diff -- server/src/jobs/trimOutput.ts` is empty afterwards.
 
 Relevant Files:
 - server/src/jobs/taskChecks.ts, server/src/jobs/workerActions.ts, server/src/jobs/jobs.ts, server/src/jobs/trimOutput.ts
