@@ -1770,7 +1770,7 @@ C16 (jobs and projects, D-M36-1)
 
 ## M51zzo — A failed lint check shows the worker which rule failed and where
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -1796,8 +1796,19 @@ a4072b9b607ee73ed44ba262d0adae4b67189cfa on m51zzo-lint-rule-shown
 
 ### Evidence
 
+- M51zzo-AC1: server/src/http/jobsLintRuleShown.test.ts 'M51zzo-AC1: a failing task lint check puts the rule code, its message and path:line:col in the next worker message' (POST /v1/jobs + /approve on createServer, scripted fakeOllama; commands.lint prints ruff current format E402 / ' --> src/greet.ts:3:1' / 'Found 1 error.' and exits 1); Red with pre-T1 trimOutput.ts (4562ab6): worker saw only 'Found 1 error.'; verifier .harness/evidence/M51zzo-T2-verifier.log 22 pass/0 fail + typecheck 0 (commit 65400b9). Unit: server/src/jobs/trimOutput.test.ts describe 'trimFailureOutput keeps ruff rule and location (M51zzo)' (3 tests), verifier .harness/evidence/M51zzo-T1-verifier.log 75/0 (commit 3fe211f).
+- M51zzo-AC2: server/src/http/jobsLintRuleShown.test.ts 'M51zzo-AC2: a failing lint of an edited file ...' (lint_file 'sh ruff.sh {file}'; the message after the edit contains 'The lint check of src/greet.ts failed', E402, its message and src/greet.ts:3:1); Red reproduced by the verifier. Existing trimOutput tests unchanged (diff additions only, T1 verifier) and passing; trimOutput/stepFileChecks/workerActions/taskChecks 75/0; MAX_TRIMMED_CHARS and FAILURE unchanged (3fe211f adds RUFF_RULE and RUFF_LOCATION only).
+- M51zzo-AC3: .harness/evidence/M51zzo/full-suite.md: 18 foreground groups (perl alarm 570) at 65400b9, all exit 0, 1487 pass / 0 fail / 0 skip over 137 files (union = find, diff empty); typecheck 0 (typecheck.log); mobile diff 411a718..HEAD empty, mobile suite not required. Verifier .harness/evidence/M51zzo/M51zzo-T3-verifier.log audited all 18 logs and re-ran groups 15, 17 and typecheck (exit 0); groups 01 and 02 may have run concurrently (both passed). Commit 4c418bd.
+
+Tasks:
+- T1 — trim keeps ruff rule + location   Cheap, attempt 1, PASS (3fe211f)
+- T1b — header comment correction        Cheap, attempt 1, PASS (bae06cb)
+- T2 — API proof, task check + edit      Mid, attempt 3, PASS — routed Mid: ORDINARY_IMPLEMENTATION (65400b9)
+- T3 — batch full suite + typecheck      Cheap, attempt 1, PASS (4c418bd)
+
 ### Validation
 
+- Result: focused trimOutput/stepFileChecks/workerActions/taskChecks 75/0; jobsLintRuleShown + trimOutput 22/0; batch full server suite 1487/0 over 137 files in 18 foreground groups; typecheck 0; mobile unchanged.
 - Focused: bun test (from server/) over trimOutput tests and the new lint-feedback tests, plus bun run typecheck.
 - End of batch: full server bun test as foreground groups (perl alarm under the 10-min shell cap, as M51zzm), never in the background; mobile suite only if mobile files changed.
 
@@ -1809,6 +1820,7 @@ a4072b9b607ee73ed44ba262d0adae4b67189cfa on m51zzo-lint-rule-shown
 
 ### Follow-ups
 
+- Batch suite: groups 01 and 02 may have run concurrently (worker issued them in one tool batch); both passed. Later batch-suite packets should say one group per turn.
 - Planning note: Planned 2026-10-22 (M51zzi implementation phase, continuation 2). Size/shape: 3 criteria (run it); shape OK (server API with a scripted fake Ollama).
 - Ordering: inserted after M51zzi try 4 and before M51zzi try 5 under M51zzi-AC3 (fix within the agreed requirements through a planned, checked and reviewed milestone) on the T16 diagnosis: M51zzn (split) -> M51zzo (lint output + batch full suite) -> M51zzi try 5 -> M52.
 

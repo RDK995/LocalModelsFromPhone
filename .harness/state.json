@@ -33642,7 +33642,7 @@
       "architecture": "C16 (jobs and projects, D-M36-1)",
       "requirements": [],
       "traces": "FR68, FR69",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "a4072b9b607ee73ed44ba262d0adae4b67189cfa on m51zzo-lint-rule-shown",
@@ -33652,26 +33652,34 @@
           "id": "M51zzo-AC1",
           "text": "Through the server API with a scripted fake Ollama, run without the live Mac: when a task's lint check fails with ruff output in its current format (a `CODE message` line followed by a ` --> path:line:col` line, then 'Found 1 error.'), the next worker message contains the rule code, its message and the path:line:col.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsLintRuleShown.test.ts 'M51zzo-AC1: a failing task lint check puts the rule code, its message and path:line:col in the next worker message' (POST /v1/jobs + /approve on createServer, scripted fakeOllama; commands.lint prints ruff current format E402 / ' --> src/greet.ts:3:1' / 'Found 1 error.' and exits 1); Red with pre-T1 trimOutput.ts (4562ab6): worker saw only 'Found 1 error.'; verifier .harness/evidence/M51zzo-T2-verifier.log 22 pass/0 fail + typecheck 0 (commit 65400b9). Unit: server/src/jobs/trimOutput.test.ts describe 'trimFailureOutput keeps ruff rule and location (M51zzo)' (3 tests), verifier .harness/evidence/M51zzo-T1-verifier.log 75/0 (commit 3fe211f)."
+          ]
         },
         {
           "id": "M51zzo-AC2",
           "text": "The same holds for the lint feedback after a worker edit (FR68), and the existing trimming of test, typecheck and scenario output and the trimmed-size cap are unchanged (existing trimOutput tests pass unchanged).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsLintRuleShown.test.ts 'M51zzo-AC2: a failing lint of an edited file ...' (lint_file 'sh ruff.sh {file}'; the message after the edit contains 'The lint check of src/greet.ts failed', E402, its message and src/greet.ts:3:1); Red reproduced by the verifier. Existing trimOutput tests unchanged (diff additions only, T1 verifier) and passing; trimOutput/stepFileChecks/workerActions/taskChecks 75/0; MAX_TRIMMED_CHARS and FAILURE unchanged (3fe211f adds RUFF_RULE and RUFF_LOCATION only)."
+          ]
         },
         {
           "id": "M51zzo-AC3",
           "text": "End of batch (M51zzn + M51zzo): the full server `bun test` suite passes, run as foreground groups whose counts are recorded (never in the background), plus typecheck; the mobile suite passes if the batch changed mobile files.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M51zzo/full-suite.md: 18 foreground groups (perl alarm 570) at 65400b9, all exit 0, 1487 pass / 0 fail / 0 skip over 137 files (union = find, diff empty); typecheck 0 (typecheck.log); mobile diff 411a718..HEAD empty, mobile suite not required. Verifier .harness/evidence/M51zzo/M51zzo-T3-verifier.log audited all 18 logs and re-ran groups 15, 17 and typecheck (exit 0); groups 01 and 02 may have run concurrently (both passed). Commit 4c418bd."
+          ]
         }
       ],
       "validation": [
         "Focused: bun test (from server/) over trimOutput tests and the new lint-feedback tests, plus bun run typecheck.",
         "End of batch: full server bun test as foreground groups (perl alarm under the 10-min shell cap, as M51zzm), never in the background; mobile suite only if mobile files changed."
       ],
-      "follow_ups": [],
+      "follow_ups": [
+        "Batch suite: groups 01 and 02 may have run concurrently (worker issued them in one tool batch); both passed. Later batch-suite packets should say one group per turn."
+      ],
       "complexity_signals": [],
       "ordering_decision": "Ordering: inserted after M51zzi try 4 and before M51zzi try 5 under M51zzi-AC3 (fix within the agreed requirements through a planned, checked and reviewed milestone) on the T16 diagnosis: M51zzn (split) -> M51zzo (lint output + batch full suite) -> M51zzi try 5 -> M52.",
       "planning_notes": [
@@ -33679,7 +33687,64 @@
         "Pickup check 2026-10-22: 3 criteria (run it); shape OK (AC1/AC2 through the server API); operational signals none. Tasks: T1 trim keeps ruff rule+location (Cheap), T2 API proof task check + edit-time feedback (Mid), T3 batch full suite (Cheap). Orchestrator archived M51zzm detail to .harness/archive/M51zzm.md (milestones.md 2092 -> 2012 lines; 90-line section -> 10-line stub, archive 88 lines = section minus 2 trailing blank lines)."
       ],
       "reviews": [],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M51zzo-T1",
+          "title": "trimFailureOutput keeps ruff rule line and --> location line; unit tests",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "small isolated pure function with stated input/output"
+          },
+          "attempts": [
+            "Cheap attempt 1 PASS (verifier 75/0, typecheck 0)"
+          ],
+          "commit": "3fe211f"
+        },
+        {
+          "id": "M51zzo-T1b",
+          "title": "correct trimOutput header comment (Found N error(s) line is kept)",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "one comment correction found when judging T1"
+          },
+          "attempts": [
+            "Cheap attempt 1 PASS (verifier 19/0, typecheck 0, comment-only diff)"
+          ],
+          "commit": "bae06cb"
+        },
+        {
+          "id": "M51zzo-T2",
+          "title": "API test: failed ruff lint reaches the worker in task check and edit-time feedback",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new HTTP-level test with scripted fake Ollama"
+          },
+          "attempts": [
+            "Mid attempt 3 PASS (verifier 22/0, typecheck 0, Red reproduced)"
+          ],
+          "commit": "65400b9"
+        },
+        {
+          "id": "M51zzo-T3",
+          "title": "end-of-batch full server suite in foreground groups + typecheck",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "run suite in groups and record counts; no code change"
+          },
+          "attempts": [
+            "Cheap attempt 1 PASS (1487/0 over 137 files; verifier audited logs, re-ran groups 15, 17, typecheck)"
+          ],
+          "commit": "4c418bd"
+        }
+      ],
       "escalation": null
     },
     "M51zzi": {
