@@ -1,0 +1,6 @@
+kickstart exit 0 at 2026-10-22T18:40:21Z
+200
+old pid 53362 start Thu 22 Oct 17:00:34 2026     runs 20
+new pid 85584 start Thu 22 Oct 19:40:21 2026     runs 21
+restart time 2026-10-22T18:40:21Z
+kickstart calls: 1
