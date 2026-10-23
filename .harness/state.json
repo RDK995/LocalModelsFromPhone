@@ -34034,7 +34034,8 @@
         "branch checks / record completeness for try 3 - T11: try3/branch-checks.exit 0 (01, 02, 05 checks pass; 03, 04 stuck no checks; 06 no branch); record-calls 211/211 complete.",
         "branch checks / record completeness for try 4 - T15: try4/branch-checks.exit 0 (01, 02, 05, 06 checks pass; 03, 04 stuck no checks); record-calls 235/235 complete.",
         "branch checks / record completeness for try 5 - T19: try5/branch-checks.exit 0 (01, 04, 05, 06 checks pass; 02, 03 stuck no checks); record-calls 196/196 complete.",
-        "branch checks / record completeness for try 6 - T23: try6/branch-checks.exit 0 (01, 02, 04, 05 checks pass; 03 stuck no checks; 06 no branch); record-calls 154/154 complete."
+        "branch checks / record completeness for try 6 - T23: try6/branch-checks.exit 0 (01, 02, 04, 05 checks pass; 03 stuck no checks; 06 no branch); record-calls 154/154 complete.",
+        "branch checks / record completeness for try 7 - T27: try7/branch-checks.exit 0 (01, 04, 06 checks pass; 02, 03, 05 stuck no checks); record-calls 290/290 complete."
       ],
       "follow_ups": [
         "State file size: .harness/milestones.md is ~1920 lines, mostly already-archived stubs (138 archive files); only M51zzf and M51zzg (~60 lines each) are candidates (M51zzh is the most recently settled and is kept), which would not bring the file near 400 lines, so no archive pass was made this phase.",
@@ -34586,8 +34587,15 @@
           "id": "T26",
           "title": "try 7: Opus live watch",
           "packet": ".harness/tasks/M51zzi-T26.md",
-          "attempts": [],
-          "status": "PLANNED",
+          "attempts": [
+            {
+              "n": 4,
+              "tier": "Top",
+              "result": "PASS",
+              "verifier": ".harness/evidence/M51zzi-T26-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
           "routing": {
             "tier": "Top",
             "model": "opus",
@@ -34599,8 +34607,15 @@
           "id": "T27",
           "title": "try 7 evidence: branch checks and record completeness",
           "packet": ".harness/tasks/M51zzi-T27.md",
-          "attempts": [],
-          "status": "PLANNED",
+          "attempts": [
+            {
+              "n": 1,
+              "tier": "Cheap",
+              "result": "PASS",
+              "verifier": ".harness/evidence/M51zzi-T27-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
           "routing": {
             "tier": "Cheap",
             "model": "haiku",
