@@ -177,7 +177,7 @@ describe("M51zzq: a locked check that keeps failing goes back (AC77)", () => {
     const sent = job.locked_check_send_backs;
     expect(sent.length).toBe(1);
     expect(sent[0]).toMatchObject({ task: 1, scenario: "Shout at Ann", worker_reason: "greet already shouts; the step definition must be wrong", replaced_files: ["features/steps/shout.steps.ts"] });
-    expect(sent[0].reason).toBe('Scenario "Shout at Ann" failed the same way on the retry and the fresh retry of task 2, so its step definitions were sent back to be rewritten.');
+    expect(sent[0].reason).toBe('Scenario "Shout at Ann" kept failing on task 2 (attempts 2 and 3), so its step definitions were sent back to be rewritten.');
     expect(job.events.find((e: any) => e.kind === "step_definitions_sent_back").detail).toBe(sent[0].reason);
     expect(sent[0].output).toContain("scenarios check failed");
     expect(sent[0].output.length).toBeLessThanOrEqual(2000);
@@ -481,6 +481,7 @@ describe("M51zzq: a locked check that keeps failing goes back (AC77)", () => {
     expect(k.indexOf("task_retry_fresh")).toBeLessThan(k.indexOf("step_definitions_sent_back"));
     expect(job.locked_check_send_backs.length).toBe(1);
     expect(job.locked_check_send_backs[0].scenario).toBe("Shout at Ann");
+    expect(job.locked_check_send_backs[0].reason).toContain("(attempts 1 and 3)");
     const writes = stepDefinitionRequests();
     expect(writes.length).toBe(2);
     expect(userText(writes[1])).toContain('The scenario that kept failing: "Shout at Ann"');

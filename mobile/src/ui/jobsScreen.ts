@@ -284,7 +284,7 @@ export function lockedCheckSentBackNote(job: LockedCheckJobView): SentBackNoteMo
   if (!sendBacks || sendBacks.length === 0) return null;
   return {
     heading: "The checks were sent back to be rewritten:",
-    lines: sendBacks.map((s) => `${s.scenario}: ${s.reason}`),
+    lines: sendBacks.map((s) => s.reason),
   };
 }
 

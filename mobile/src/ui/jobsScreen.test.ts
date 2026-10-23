@@ -414,14 +414,14 @@ describe("scenario approval", () => {
     expect(lockedCheckSentBackNote({ ...job(), locked_check_send_backs: [] })).toBeNull();
   });
 
-  it("M51zzq-AC3: one send-back shows the heading and one scenario: reason line", () => {
+  it("M51zzq-AC3: one send-back shows the heading and its reason line alone", () => {
     expect(lockedCheckSentBackNote({ ...job(), locked_check_send_backs: [lockedSendBack("Footer shows", "the footer check passes without the change")] })).toEqual({
       heading: "The checks were sent back to be rewritten:",
-      lines: ["Footer shows: the footer check passes without the change"],
+      lines: ["the footer check passes without the change"],
     });
   });
 
-  it("M51zzq-AC3: two send-backs show both lines, oldest first", () => {
+  it("M51zzq-AC3: two send-backs show both reason lines, oldest first", () => {
     expect(lockedCheckSentBackNote({
       ...job(),
       locked_check_send_backs: [
@@ -430,7 +430,7 @@ describe("scenario approval", () => {
       ],
     })).toEqual({
       heading: "The checks were sent back to be rewritten:",
-      lines: ["Footer shows: the footer check fails", "Header stays: the header check now fails"],
+      lines: ["the footer check fails", "the header check now fails"],
     });
   });
 

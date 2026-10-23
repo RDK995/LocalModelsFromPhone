@@ -296,6 +296,8 @@ interface Ladder {
   failure: AttemptFailure | null;
   /** The latest failure of an attempt that reached a check (FR67's locked-check comparison skips attempts that reached none). */
   checked: AttemptFailure | null;
+  /** The 1-based attempt number of `checked`, so the send-back reason can name the attempt it compared with. */
+  checkedAttempt: number | null;
   chosen: string | null;
 }
 
@@ -1949,7 +1951,7 @@ export class JobService {
     for (;;) {
       const task = job.plan!.tasks[index];
       const label = `Task ${index + 1} ("${task.goal}")`;
-      const ladder = ctx.ladders.get(task) ?? { attempts: 0, split: false, asked: false, failure: null, checked: null, chosen: null };
+      const ladder = ctx.ladders.get(task) ?? { attempts: 0, split: false, asked: false, failure: null, checked: null, checkedAttempt: null, chosen: null };
       ctx.ladders.set(task, ladder);
       ladder.attempts += 1;
       const n = ladder.attempts;
@@ -1962,7 +1964,11 @@ export class JobService {
       }
       // The latest earlier failure that reached a check, kept for FR67's locked-check comparison.
       const prior = ladder.checked;
-      if (result.check !== null) ladder.checked = result;
+      const priorAttempt = ladder.checkedAttempt;
+      if (result.check !== null) {
+        ladder.checked = result;
+        ladder.checkedAttempt = n;
+      }
       ladder.failure = result;
       ladder.chosen = null;
       ctx.last = result;
@@ -1997,8 +2003,8 @@ export class JobService {
       }
       // FR71's rung (FR67, amended 2026-10-23): the fresh retry and the latest earlier attempt that reached a check failed at the scenario check on the same scenario.
       const locked = n === 3 ? sameLockedScenario(prior, result, task.scenarios) : null;
-      if (locked !== null && sendBacksUsed(job) < MAX_MISLABEL_SEND_BACKS) {
-        const pausedMs = await this.sendBackLockedChecks(job, index, worktree, ctx, locked, result, label, stuck);
+      if (locked !== null && priorAttempt !== null && sendBacksUsed(job) < MAX_MISLABEL_SEND_BACKS) {
+        const pausedMs = await this.sendBackLockedChecks(job, index, worktree, ctx, locked, result, priorAttempt, label, stuck);
         return pausedMs === null ? false : { restartPausedMs: pausedMs };
       }
       if (!ladder.split) {
@@ -2056,6 +2062,7 @@ export class JobService {
     ctx: RunContext,
     scenario: string,
     failure: AttemptFailure,
+    earlierAttempt: number,
     label: string,
     stuck: (detail: string) => void
   ): Promise<number | null> {
@@ -2063,7 +2070,7 @@ export class JobService {
     const frozen = job.frozen_checks;
     const base = job.worktree!.base_commit;
     const at = now();
-    const reason = `Scenario "${scenario}" failed the same way on the retry and the fresh retry of task ${index + 1}, so its step definitions were sent back to be rewritten.`;
+    const reason = `Scenario "${scenario}" kept failing on task ${index + 1} (attempts ${earlierAttempt} and 3), so its step definitions were sent back to be rewritten.`;
     let rewrite: StepDefinitionRewrite;
     try {
       if (!frozen) throw new Error("the job has no frozen checks");

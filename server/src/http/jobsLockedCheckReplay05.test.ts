@@ -109,7 +109,7 @@ describe("M51zzq-AC5: job 05's M51zzi try 7 model exchange replayed through the 
     expect(sent[0]).toMatchObject({ task: 0 });
     expect(sent[0].output).toContain(scenario);
     expect(sent[0].replaced_files.length).toBeGreaterThan(0);
-    expect(job.events.find((e: any) => e.kind === "step_definitions_sent_back").detail).toContain(`Scenario "${scenario}" failed the same way`);
+    expect(job.events.find((e: any) => e.kind === "step_definitions_sent_back").detail).toContain(`Scenario "${scenario}" kept failing on task 1 (attempts 1 and 3)`);
 
     // The next step-definition request after the send-back names the scenario, carries the trimmed failure and the replaced file(s).
     const rewrite = requests.filter((r) => r.format?.properties?.files && userText(r).includes("REWRITE OF LOCKED STEP DEFINITIONS"));
