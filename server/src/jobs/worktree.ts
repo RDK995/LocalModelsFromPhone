@@ -65,3 +65,35 @@ export async function resetJobWorktree(worktreePath: string): Promise<void> {
 export async function undoLastCommit(worktreePath: string): Promise<void> {
   await run("git reset --soft", worktreePath, ["git", "reset", "--soft", "HEAD~1"]);
 }
+
+/**
+ * FR67 (amended 2026-10-23): puts the job's branch and worktree back at `commit` (the job's starting commit) when locked step
+ * definitions are sent back. Runs inside the job's own worktree only, so only the job's branch moves; untracked files are removed,
+ * ignored install output is kept.
+ */
+export async function resetJobBranchTo(worktreePath: string, commit: string): Promise<void> {
+  await run("git reset --hard", worktreePath, ["git", "reset", "--hard", commit]);
+  await run("git clean", worktreePath, ["git", "clean", "-fd"]);
+}
+
+/** The commits on the worktree's branch after `base`, oldest first, with their subjects. */
+export async function commitsSince(worktreePath: string, base: string): Promise<Array<{ sha: string; subject: string }>> {
+  const out = await run("git log", worktreePath, ["git", "log", "--reverse", "--format=%H%x1f%s", `${base}..HEAD`]);
+  return out
+    .split("\n")
+    .filter((line) => line.includes("\x1f"))
+    .map((line) => {
+      const [sha, subject] = line.split("\x1f");
+      return { sha, subject };
+    });
+}
+
+/** The paths that differ between two commits. */
+export async function changedPathsBetween(worktreePath: string, from: string, to: string): Promise<string[]> {
+  return (await run("git diff --name-only", worktreePath, ["git", "diff", "--name-only", from, to])).split("\n").filter(Boolean);
+}
+
+/** A file's content at a commit. */
+export async function fileAtCommit(worktreePath: string, commit: string, path: string): Promise<string> {
+  return run("git show", worktreePath, ["git", "show", `${commit}:${path}`]);
+}

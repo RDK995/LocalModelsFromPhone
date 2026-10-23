@@ -59,3 +59,33 @@ Return:
 - Tests run
 - Test result
 - Unresolved issues
+
+---------------------------------------------------------------------
+AMENDMENT 2026-10-23 (after owner decision; applies to attempt 4 retry)
+
+Escalated: none (re-run at the same Top tier; the previous Top attempt was BLOCKED on a needed owner OK, not a capability failure).
+
+Previous Attempt:
+- Attempt 4 (Top, opus): built the rung, the step-definition rewrite and the start-over in jobs.ts, jobStore.ts, worktree.ts plus the new test file; 6 new tests passed, typecheck 0, jobsMislabelSendBack/StuckReason/RedGate 35/0. It returned BLOCKED because the old M45-AC1/AC2 test in server/src/http/jobsLadder.test.ts ("retry with the failure output, retry from the last commit in a fresh conversation, a split, a question answered through the API, then attempt 5; the cap makes it stuck") scripts attempts 2 and 3 both failing the scenario check on "Shout at Ann", so the new rung fires where it expected the split (fails at about line 147, expect(waiting.state).toBe("waiting_for_you")). Its work was parked, uncommitted:
+  - .harness/evidence/M51zzq/T1-parked.patch (jobs.ts, jobStore.ts, worktree.ts; `git apply --check` passes on the current HEAD)
+  - .harness/evidence/M51zzq/T1-parked-jobsLockedCheckSendBack.test.ts (the new test file)
+  - its log: .harness/evidence/M51zzq-T1-worker.log; clash survey: .harness/evidence/M51zzq/T1-clash-survey.log
+
+What to do in this attempt:
+1. Start from the parked work: from the repo root run `git apply .harness/evidence/M51zzq/T1-parked.patch` and copy the parked test file to server/src/http/jobsLockedCheckSendBack.test.ts. Read the result in full before going on; fix anything in it you find wrong.
+2. Owner OK (2026-10-23, "Tweak its 2nd failure (Recommended)"): you MAY edit that ONE existing test in server/src/http/jobsLadder.test.ts, and only so that its second failing attempt (attempt 2 or attempt 3 - whichever makes the new rung not fire) fails a different kind of check (for example a typecheck or unit-test failure from a scripted edit) instead of the same scenario. Keep every assertion about retry, fresh retry, split, the owner question, attempt 5 and the cap-made-stuck exactly as strong as before; adjust only the scripted reply and any assertion that names the specific failure text of that attempt (e.g. "scenarios check failed" for that attempt) so it names the new kind. Do not remove assertions. No other existing test may be edited. Record exactly what you changed in the log.
+3. AC4 coverage gap: add a test to jobsLockedCheckSendBack.test.ts proving the cap of 2 is SHARED across the two kinds - one mislabel send-back (FR67 sendBackMislabelled) plus one locked-check send-back spends the cap, and a further same-scenario retry/fresh-retry failure then goes on to the split (not a third send-back). If a fixture for that is genuinely infeasible, say why in Unresolved issues rather than faking it.
+4. Stop / server restart (FR75 resume) during the rewrite: confirm by reading the code that it follows the existing "checking"-stage patterns; add a test only if it is cheap with the existing fixtures. If not tested, list it under Unresolved issues (it becomes a recorded follow-up; it is not an acceptance criterion).
+
+Files Allowed To Change (this attempt):
+- server/src/jobs/jobs.ts
+- server/src/jobs/jobStore.ts
+- server/src/jobs/worktree.ts
+- server/src/jobs/workerActions.ts (only if needed to retain the finish reason)
+- server/src/http/jobsLockedCheckSendBack.test.ts (new)
+- server/src/http/jobsLadder.test.ts (ONLY the one M45 test named above, ONLY as described in step 2)
+- .harness/evidence/M51zzq-T1-worker.log (append a section for this attempt)
+
+Tests (unchanged):
+cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsLockedCheckSendBack.test.ts src/http/jobsLadder.test.ts src/http/jobsMislabelSendBack.test.ts src/http/jobsStuckReason.test.ts src/http/jobsRedGate.test.ts && bun run typecheck
+Run it in the foreground only. Never the full suite. Never background.

@@ -142,7 +142,15 @@ describe("a failing task climbs the FR71 ladder (M45-AC1, M45-AC2)", () => {
     const L = serverWith("ladder", { taskTurnCap: 1, taskWallMs: 600_000 });
     const split = planOf(task("make greet take a loud flag"), task("tidy greet", []));
     const question = JSON.stringify({ question: "The greeting task keeps failing. How should I go on?", options: ["Rewrite greet from scratch", "Stop the job"] });
-    const id = await approved(L, [planOf(task("shout the greeting")), finish, finish, finish, split, finish, question]);
+    // M51zzq (owner OK 2026-10-23): attempt 2 fails the typecheck, not the scenario check, so FR71's locked-check rung (the retry and
+    // the fresh retry failing on the same scenario) does not fire and this test still climbs to the split. With one turn per attempt
+    // the type error is put in the job's worktree just before the worker's finish; attempt 3 starts again from the last commit.
+    const typeErrorThenFinish = () => {
+      const [only] = [...new Bun.Glob("*").scanSync({ cwd: join(base, "wt-ladder"), onlyFiles: false })];
+      writeFileSync(join(base, "wt-ladder", only, "src/greet.ts"), 'export function greet(name: string): string {\n  const n: number = name;\n  return `${n}`;\n}\n');
+      return finish;
+    };
+    const id = await approved(L, [planOf(task("shout the greeting")), finish, typeErrorThenFinish, finish, split, finish, question]);
     const waiting = await waitingForQuestion(L, id);
     expect(waiting.state).toBe("waiting_for_you");
     expect(waiting.waiting_for).toBe("task_question");

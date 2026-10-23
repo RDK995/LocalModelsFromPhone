@@ -177,6 +177,24 @@ export interface StuckView {
   steps_tried: string[];
 }
 
+/**
+ * FR67 / FR71 (amended 2026-10-23): a task's retry and fresh retry both failed at the scenario check on the same approved scenario,
+ * so the job's step definitions were sent back to be rewritten and the work started over. `reason` names the scenario and why;
+ * `output` is the trimmed failure output (FR69); `worker_reason` is the worker's reason from its last finish ("" when it never
+ * finished); `replaced_files` are the step-definition files that were replaced; `discarded_commits` are the task commits taken
+ * off the job branch when it went back to its starting commit.
+ */
+export interface LockedCheckSendBack {
+  at: string;
+  task: number;
+  scenario: string;
+  reason: string;
+  output: string;
+  worker_reason: string;
+  replaced_files: string[];
+  discarded_commits: Array<{ sha: string; subject: string }>;
+}
+
 /** A job check: one of the task checks, or an approved package install (FR70). */
 export type JobCheck = CheckRecord | (Omit<CheckRecord, "check"> & { check: "package_install" });
 
@@ -231,6 +249,8 @@ export interface Job {
   stuck: StuckView | null;
   /** FR87: setup work time so far (ms, the jobs service's clock), owner-wait, queued, stopped and interrupted time excluded; written when setup pauses or ends. Absent on older records (0). */
   setup_ms?: number;
+  /** FR67 / FR71 (amended 2026-10-23): locked step definitions sent back to be rewritten, oldest first. Absent on older records ([]). */
+  locked_check_send_backs?: LockedCheckSendBack[];
   model_calls: JobModelCall[];
   events: JobEvent[];
 }
@@ -270,6 +290,7 @@ export class JobStore {
       job.task_question ??= null;
       job.task_splits ??= [];
       job.stuck ??= null;
+      job.locked_check_send_backs ??= [];
       return job;
     } catch {
       return null;
