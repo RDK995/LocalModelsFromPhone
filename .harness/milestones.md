@@ -1792,7 +1792,7 @@ c8cf08226248c8ae6352cf6a4917f688cb0d239f on m51zzp-proposal-reject-way-through
 
 ## M51zzq — A locked check that keeps failing on the same scenario is sent back for its step definitions to be rewritten, and the work starts over
 
-Status: IN_PROGRESS
+Status: BLOCKED
 
 ### Outcome
 
@@ -1835,6 +1835,7 @@ C16 (jobs and projects, D-M36-1)
 
 ### Follow-ups
 
+- Move locked_check_send_backs onto JobView in shared/api.ts and drop the local LockedCheckJobView intersection in mobile/src/ui/jobsScreen.ts (T2 packet did not allow shared/api.ts).
 - Planning note: Planned 2026-10-23 (owner decision 2026-10-23 after M51zzi try 7 (requirements Decisions, "After M51zzi try 7: a locked check that keeps failing goes back"), option 1 "send a locked test that keeps failing back to be rewritten, counting as one of the job's two send-backs, with a note", "Just the hidden code (Recommended)", "After 2 failed goes (Recommended)", "Start the work over (Recommended)", "Note only, keeps going (Recommended)", write-up agreed "Yes, write it down (Recommended)", agreed as FR67 amended, FR69 clarified, FR71 amended, AC77 and AC78 in requirements commit 1a874cb). Size/shape: 5 criteria (run it); shape OK (exercised through a real entry point: the server API with a scripted fake Ollama). Operational signals: CONCURRENCY_LIFECYCLE (one; seam check done, see Outcome; not split further). Routing hint for the implementer: the start-over (branch/worktree reset and fresh ladders) is lifecycle work, likely Top on its own merits.
 - Ordering: inserted after M51zzi try 7 and before M51zzi try 8 by the owner decision 2026-10-23 after M51zzi try 7 (requirements Decisions, "After M51zzi try 7: a locked check that keeps failing goes back"), option 1 "send a locked test that keeps failing back to be rewritten, counting as one of the job's two send-backs, with a note", "Just the hidden code (Recommended)", "After 2 failed goes (Recommended)", "Start the work over (Recommended)", "Note only, keeps going (Recommended)", write-up agreed "Yes, write it down (Recommended)", agreed as FR67 amended, FR69 clarified, FR71 amended, AC77 and AC78 in requirements commit 1a874cb: M51zzq (AC77: a locked check failing on the same scenario after the retry and fresh retry sends the step definitions back and the work starts over; offline replays of try 7 jobs 02 and 05) -> M51zzr (AC78: step-definition guidance and trimmed actual/expected values; end-of-batch full suite) -> M51zzi try 8 under the existing stage OK (M51zzi-AC1, no cap on tries, one new restart; no new owner OK required by AC78; AC72 unchanged) -> M52. Split on MULTIPLE_OUTCOMES (AC77 and AC78 are each independently demonstrable). Same shape as M51zzn -> M51zzo.
 
