@@ -1,0 +1,22 @@
+bun test v1.4.0 (1381054db)
+
+src/http/jobsModelReplies.test.ts:
+198 |     const api = serverWith("ladder", { taskTurnCap: 1, taskWallMs: 600_000 });
+199 |     const split = planOf(task("make greet take a loud flag"), task("tidy greet", []));
+200 |     const question = JSON.stringify({ question: "The greeting task keeps failing. How should I go on?", options: ["Rewrite greet from scratch", "Stop the job"] });
+201 |     const id = await startJob(api, [noQuestions, shout], [goodSteps, planOf(task("shout the greeting")), finish, finish, finish, split, finish, question]);
+202 |     const job = await waitUntil(api, id, (j) => (j.state === "waiting_for_you" && j.waiting_for === "task_question") || j.state === "stuck", "task question");
+203 |     expect(job.waiting_for).toBe("task_question");
+                                  ^
+error: expect(received).toBe(expected)
+
+Expected: "task_question"
+Received: null
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsModelReplies.test.ts:203:29)
+(fail) model replies are kept on model_calls[] (M51g) > M51g-AC1: split and task_question calls also record their replies [5377.78ms]
+
+ 4 pass
+ 1 fail
+ 27 expect() calls
+Ran 5 tests across 1 file. [14.15s]

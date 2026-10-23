@@ -34270,7 +34270,9 @@
           "id": "M51zzr-AC3",
           "text": "End of batch (M51zzq + M51zzr): the full server `bun test` suite passes, run as foreground groups whose counts are recorded (never in the background, one group per turn), plus typecheck; the mobile suite passes if the batch changed mobile files.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T3 Cheap attempt 1 at 05a1b47: server 1525 pass / 5 fail (19 foreground groups, 145 files reconciled), mobile 1033/0, typechecks 0 (.harness/evidence/M51zzr/suite/full-suite-summary.md); NOT MET; diagnosis T4 pending"
+          ]
         }
       ],
       "validation": [
@@ -34339,6 +34341,26 @@
             "model": "haiku",
             "reason_code": "BOUNDED_LOW_RISK",
             "detail": "run existing server suite in foreground groups plus mobile suite and typechecks, record counts"
+          },
+          "attempts": [
+            {
+              "n": 1,
+              "tier": "Cheap",
+              "result": "FAIL",
+              "artifact": ".harness/evidence/M51zzr-T3-worker.log",
+              "detail": "suite ran correctly (not a capability failure): 145 server files in 19 foreground groups, 1525 pass / 5 fail; mobile 1033/0; server + mobile typecheck 0; failures fail alone too: m51-live-jobs.test.ts x2 (stuck instead of ready / no driver failure), jobsModelReplies M51g-AC1 and jobsThinkingOff M51r-AC1/AC2 (waiting_for null, expected task_question), jobsRedGatePython M51c-AC1 (old Python FAREWELL_STEPS not in request). Orchestrator read alone-*.log and confirmed the failure lines. Not verifier-checked; AC3 not met; diagnosis T4 next."
+            }
+          ],
+          "status": "FAILED_GENUINE"
+        },
+        {
+          "id": "M51zzr-T4",
+          "packet": ".harness/tasks/M51zzr-T4.md",
+          "routing": {
+            "tier": "Top",
+            "model": "opus",
+            "reason_code": "AMBIGUOUS",
+            "detail": "unclear regressions across shared job code; classify old-test conflict vs code bug against agreed FR67/FR71/AC77/AC78 text, no test oracle"
           },
           "attempts": []
         }

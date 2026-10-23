@@ -1,0 +1,8 @@
+./src/jobs/stepDefinitions.test.ts
+./src/jobs/stepFileChecks.test.ts
+./src/jobs/stepLibrary.test.ts
+./src/jobs/stepParameters.test.ts
+./src/jobs/stepReview.test.ts
+./src/jobs/taskChecks.test.ts
+./src/jobs/taskFailFirst.test.ts
+./src/jobs/taskGuards.test.ts
