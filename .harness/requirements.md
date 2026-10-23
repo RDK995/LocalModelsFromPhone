@@ -644,6 +644,30 @@ requirements → milestones → review flow) come later.
   owner names each scenario whose label the server set and why. Only this sign is settled by the
   red gate; a *keeps working* scenario that fails is sent back as before, with its label left to
   the proposer. The send-back cap (2 per job) is unchanged.
+  **A locked check that keeps failing goes back** (amended 2026-10-23, owner decision after
+  M51zzi try 7): when a task's FR71 retry and its fresh retry both fail at the task's scenario
+  check on the same approved scenario, the step definitions are sent back (FR71's new rung, before
+  the split). Only the step definitions are rewritten: the approved `.feature` files stay
+  byte-identical, a rewrite that changes them is refused, and the owner approves nothing again.
+  The step-definition writer is given the failing scenario's name, its trimmed failure output
+  (FR69) and the worker's own reason from its last finish, together with the step-definition
+  files being replaced. The rewrite passes this whole chain again (FR79's lint and typecheck,
+  FR78's step-definition review, the TypeScript extra-parameter refusal above, the red gate run
+  against the job's starting commit) with a fresh 4 attempts, and the new files are hashed and
+  frozen in place of the old. The work then starts over: the job branch and worktree return to
+  the job's starting commit (earlier task commits are discarded from the branch and stay in the
+  job's record), planning runs afresh (FR68's 3 plan attempts) and each task gets a fresh FR71
+  ladder and attempt cap; FR71's job time budget is not reset. This send-back shares the cap of
+  2 per job with the mislabel send-backs above; when the cap is spent, the task continues down
+  FR71's ladder as before (split, owner question, attempt cap, *stuck*). The phone shows a short
+  note naming the scenario and why its checks were sent back; the job does not wait for the
+  owner. It does not fire when the failing check is a lint, typecheck or unit-test failure, or
+  when the retry and the fresh retry fail on different scenarios.
+  **The step-definition guidance does not teach these traps** (2026-10-23, within this rule):
+  the examples and instructions given to the step-definition writer keep no value from one
+  scenario to the next (TypeScript module-level state is reset for each scenario), have each
+  `When` read only what its own scenario's steps set, and keep only an error raised by the code
+  under test, not one raised by the step file itself, for the `Then` to assert on.
 - [FR68] **The work, in small steps.** Each job works in its own git worktree on a new branch
   `ken-code/<job id>` made from the project's current commit (uncommitted changes in the owner's
   folder are not included). A planning call (schema-checked; thinking only if the job model
@@ -668,7 +692,9 @@ requirements → milestones → review flow) come later.
   full unit suite and every scenario run once more before the job is *ready for sign-off*. It also
   checks that only the task's allowed files changed and that no frozen or protected file changed,
   was deleted or was newly skipped. A task that passes is committed on the job branch. Failure
-  output is trimmed (the failing assertion, plus stack frames in the task's files) before it goes
+  output is trimmed (the failing assertion, including its actual and expected values — clarified
+  2026-10-23 after M51zzi try 7, where node's `+ actual` / `- expected` value lines were dropped —
+  plus stack frames in the task's files) before it goes
   back to the model. Every command run, its exit status and its trimmed output are kept in the
   job's record (FR76). The model's own claim of success is never used.
 - [FR70] **Approved commands only; packages need the owner.** Only a fixed allow-list of commands
@@ -682,7 +708,10 @@ requirements → milestones → review flow) come later.
   model writes runs with the owner's account permissions (accepted risk, Decisions 2026-10-07).
 - [FR71] **When a task keeps failing.** In order: retry with the real failure output; retry from
   the last commit in a fresh conversation with the failure output (was "retry with thinking on";
-  amended 2026-10-13, FR81); ask the planner to split the task smaller (once); ask the owner a multiple-choice
+  amended 2026-10-13, FR81); when the retry and the fresh retry both failed at the scenario check on
+  the same approved scenario, send the checks back (FR67, amended 2026-10-23; at most 2 send-backs
+  per job, shared with FR67's mislabel send-backs; once spent, this rung is skipped); ask the
+  planner to split the task smaller (once); ask the owner a multiple-choice
   question on the phone. A task has a hard attempt cap (default 5, set in FR62(c)) and the job a
   time budget. When either is reached, or the same scenario keeps failing across tasks, the job
   becomes *stuck*: the phone shows the failing check, its trimmed output and what was tried, and
@@ -1411,6 +1440,32 @@ All proven against the live Mac Studio and Ollama, not mocks.
     model replying as recorded through the first send-back, shows the next approved proposal with
     "empty title treated as no title" labelled *keeps working*. AC72's tries continue under
     M51zzi's existing owner OK once AC76 passes; AC72 itself is not changed.
+77. **AC77** — A locked check that keeps failing goes back (FR67 and FR71 as amended
+    2026-10-23): automated tests with a scripted fake Ollama, run without the live Mac, prove that
+    when a task's retry and fresh retry both fail at the scenario check on the same approved
+    scenario, the job sends its step definitions back before any split; that the writer's request
+    names the scenario and carries its trimmed failure output and the worker's last finish
+    reason; that the `.feature` files are unchanged and a rewrite changing them is refused; that
+    the rewrite passes the full FR67 chain with a fresh 4 attempts, the red gate running against
+    the job's starting commit, and the new step files replace the old hashes; that the job
+    branch returns to the starting commit and planning and the task ladders start afresh while
+    FR71's job time budget keeps running; that this send-back and a mislabel send-back share the
+    cap of 2, and once it is spent the task goes on to the split, the owner question and the
+    attempt cap as before; that the phone shows the sent-back note and the job does not wait for
+    the owner; and that it does not fire on a lint, typecheck or unit-test failure or when the two
+    retries fail on different scenarios. Offline replays of M51zzi try 7's job 02 and job 05
+    records (`.harness/evidence/M51zzi/try7/records/`), with the fake model replying as recorded
+    up to that point, show the send-back firing at task 1's fresh-retry failure instead of the
+    split.
+78. **AC78** — Clearer guidance and failure output (FR67 guidance and FR69, 2026-10-23):
+    automated tests prove that the step-definition request's TypeScript example resets its kept
+    state for each scenario, that neither example keeps an error raised by the step file itself
+    (such as a missing `context` attribute) as a result for the `Then`, and that the instructions
+    say each `When` reads only what its own scenario set; and that FR69's trimmed output of M51zzi
+    try 7 job 02's recorded scenario failure keeps the `+ 'Hello, Dr Ada!'` / `- 'Hello, Ada!'`
+    value lines (and pytest's equivalent assertion values), within the existing 2 000-character
+    cap. AC72's tries continue under M51zzi's existing owner OK once AC77 and AC78 pass; AC72
+    itself is not changed.
 
 ## Constraints
 
@@ -2265,6 +2320,26 @@ All proven against the live Mac Studio and Ollama, not mocks.
   scenario name and lasts the rest of the job; the reviewer is also given the sent-back note and
   its label rule does not apply to settled scenarios. M51zzi stays the M52 gate; its try 3 runs
   under the existing stage OK after AC76 passes.
+- **After M51zzi try 7: a locked check that keeps failing goes back** (human, 2026-10-23). Try 7
+  failed AC72: 01, 04, 06 *ready for sign-off*, 03 *stuck* as expected; 02 and 05 *stuck* at task
+  1's attempt cap. In both, the frozen step definitions could not be passed by any correct code
+  (02: a module-level `title` leaked from the *new* scenario into *keeps working*; 05:
+  `context.greet_func` set in one `Given` only, the resulting AttributeError caught and counted as
+  an assertion by the red gate), the workers' code was correct from attempt 1 and FR67/FR71 gave
+  no way back (diagnosis `.harness/evidence/M51zzi/try7/diagnosis.md`: NEEDS_REQUIREMENT_CHANGE
+  for both). Owner chose option 1, "send a locked test that keeps failing back to be rewritten,
+  counting as one of the job's two send-backs, with a note" (rejected: a narrower red-gate
+  refusal catching only 05's kind; re-run unchanged at about 1 in 3 per try). Asked in plain
+  words: what is redone: "Just the hidden code (Recommended)" (rejected: scenarios too, with the
+  owner re-approving); when: "After 2 failed goes (Recommended)" (rejected: only after all 5);
+  earlier work: "Start the work over (Recommended)" (rejected: keep finished pieces); the note:
+  "Note only, keeps going (Recommended)" (rejected: pause for the owner's OK). Write-up shown and
+  agreed ("Yes, write it down (Recommended)") → FR67, FR69 (clarified) and FR71 amended, AC77,
+  AC78. Made by Claude and stated in the write-up: the job time budget is not reset by a
+  send-back; with the cap spent the task falls back to FR71's existing ladder rather than
+  becoming *stuck* at once; the two smaller fixes (guidance examples, actual/expected values in
+  trimmed output) are within the existing rules and proved by AC78. M51zzi stays the M52 gate;
+  its try 8 runs under the existing stage OK after AC77 and AC78 pass.
 
 ## Open Questions
 
