@@ -33950,7 +33950,7 @@
       "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": "9491f7a99d1c19ee1357ec7b03556e6968dcd583 on m51zzi-six-job-run (try 1); try 2 on m51zzi-try2 from b59e1cd1e3b8e50a55cae05bdd767b85a2d68c1e (server code 364c741 + .harness only); try 3 on m51zzi-try3 from c549f06e25a45feb4a56f58763b00e6d92b80536 (server code = M51zzm c549f06 + .harness only); try 4 on m51zzi-try4 from 77716d9a1930f55c43b2b9c6a51167054e7b529e (server code = c549f06 + .harness only); try 5 on m51zzi-try5 from f0429b4ac43cd903096fd86e4851e39fa78dd428 (server code = M51zzo f0429b4, includes M51zzn a4072b9 + M51zzo fixes, + .harness only); try 6 on m51zzi-try6 from fe9205ac6cf50eaffa2a3c31683443beb073d601 (m51zzi-try5 tip; server code = f0429b4 + .harness only; no-change re-run per AC3 on T20 MODEL_VARIANCE)",
+      "baseline": "9491f7a99d1c19ee1357ec7b03556e6968dcd583 on m51zzi-six-job-run (try 1); try 2 on m51zzi-try2 from b59e1cd1e3b8e50a55cae05bdd767b85a2d68c1e (server code 364c741 + .harness only); try 3 on m51zzi-try3 from c549f06e25a45feb4a56f58763b00e6d92b80536 (server code = M51zzm c549f06 + .harness only); try 4 on m51zzi-try4 from 77716d9a1930f55c43b2b9c6a51167054e7b529e (server code = c549f06 + .harness only); try 5 on m51zzi-try5 from f0429b4ac43cd903096fd86e4851e39fa78dd428 (server code = M51zzo f0429b4, includes M51zzn a4072b9 + M51zzo fixes, + .harness only); try 6 on m51zzi-try6 from fe9205ac6cf50eaffa2a3c31683443beb073d601 (m51zzi-try5 tip; server code = f0429b4 + .harness only; no-change re-run per AC3 on T20 MODEL_VARIANCE); try 7 on m51zzi-try7 from 3f4535aa6eddc0f36a1d1c44cccdb7fb1f1e10fe (server code = M51zzp 3f4535a + .harness only)",
       "as_built": null,
       "criteria": [
         {
@@ -34560,6 +34560,45 @@
             "model": "opus",
             "reason_code": "NO_TEST_ORACLE",
             "detail": "classifying a recurring live failure (2 of 4 tries) as variance vs gap; decides try 7 vs fix milestone vs owner"
+          }
+        },
+        {
+          "id": "T25",
+          "title": "try 7: one restart, readiness, launch",
+          "packet": ".harness/tasks/M51zzi-T25.md",
+          "attempts": [],
+          "status": "PLANNED",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "live Mac operation with one owner-consented restart and one detached driver launch; not mechanical"
+          }
+        },
+        {
+          "id": "T26",
+          "title": "try 7: Opus live watch",
+          "packet": ".harness/tasks/M51zzi-T26.md",
+          "attempts": [],
+          "status": "PLANNED",
+          "routing": {
+            "tier": "Top",
+            "model": "opus",
+            "reason_code": "NO_TEST_ORACLE",
+            "detail": "AC72 requires an Opus session watching live; stuck/quiet-gap early stop is live judgement"
+          }
+        },
+        {
+          "id": "T27",
+          "title": "try 7 evidence: branch checks and record completeness",
+          "packet": ".harness/tasks/M51zzi-T27.md",
+          "attempts": [],
+          "status": "PLANNED",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "read-only run of existing script plus counting check"
           }
         }
       ],
