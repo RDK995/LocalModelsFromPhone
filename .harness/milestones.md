@@ -1733,55 +1733,7 @@ Fix within the agreed requirements (FR69: failure output trimmed to the failing 
 
 Owns: none owned. Traces to: FR68, FR69.
 
-### Architecture
-
-C16 (jobs and projects, D-M36-1)
-
-### As-Built
-
-- .harness/as-built/M51zzo.md - RECORDED: C16 observed, 1 edge, 3/3 files attributed, no claim mismatches
-
-### Acceptance Criteria
-
-- [x] **M51zzo-AC1**: Through the server API with a scripted fake Ollama, run without the live Mac: when a task's lint check fails with ruff output in its current format (a `CODE message` line followed by a ` --> path:line:col` line, then 'Found 1 error.'), the next worker message contains the rule code, its message and the path:line:col.
-- [x] **M51zzo-AC2**: The same holds for the lint feedback after a worker edit (FR68), and the existing trimming of test, typecheck and scenario output and the trimmed-size cap are unchanged (existing trimOutput tests pass unchanged).
-- [x] **M51zzo-AC3**: End of batch (M51zzn + M51zzo): the full server `bun test` suite passes, run as foreground groups whose counts are recorded (never in the background), plus typecheck; the mobile suite passes if the batch changed mobile files.
-
-### Baseline
-
-a4072b9b607ee73ed44ba262d0adae4b67189cfa on m51zzo-lint-rule-shown
-
-### Evidence
-
-- M51zzo-AC1: server/src/http/jobsLintRuleShown.test.ts 'M51zzo-AC1: a failing task lint check puts the rule code, its message and path:line:col in the next worker message' (POST /v1/jobs + /approve on createServer, scripted fakeOllama; commands.lint prints ruff current format E402 / ' --> src/greet.ts:3:1' / 'Found 1 error.' and exits 1); Red with pre-T1 trimOutput.ts (4562ab6): worker saw only 'Found 1 error.'; verifier .harness/evidence/M51zzo-T2-verifier.log 22 pass/0 fail + typecheck 0 (commit 65400b9). Unit: server/src/jobs/trimOutput.test.ts describe 'trimFailureOutput keeps ruff rule and location (M51zzo)' (3 tests), verifier .harness/evidence/M51zzo-T1-verifier.log 75/0 (commit 3fe211f).
-- M51zzo-AC2: server/src/http/jobsLintRuleShown.test.ts 'M51zzo-AC2: a failing lint of an edited file ...' (lint_file 'sh ruff.sh {file}'; the message after the edit contains 'The lint check of src/greet.ts failed', E402, its message and src/greet.ts:3:1); Red reproduced by the verifier. Existing trimOutput tests unchanged (diff additions only, T1 verifier) and passing; trimOutput/stepFileChecks/workerActions/taskChecks 75/0; MAX_TRIMMED_CHARS and FAILURE unchanged (3fe211f adds RUFF_RULE and RUFF_LOCATION only).
-- M51zzo-AC3: .harness/evidence/M51zzo/full-suite.md: 18 foreground groups (perl alarm 570) at 65400b9, all exit 0, 1487 pass / 0 fail / 0 skip over 137 files (union = find, diff empty); typecheck 0 (typecheck.log); mobile diff 411a718..HEAD empty, mobile suite not required. Verifier .harness/evidence/M51zzo/M51zzo-T3-verifier.log audited all 18 logs and re-ran groups 15, 17 and typecheck (exit 0); groups 01 and 02 may have run concurrently (both passed). Commit 4c418bd.
-
-Tasks:
-- T1 — trim keeps ruff rule + location   Cheap, attempt 1, PASS (3fe211f)
-- T1b — header comment correction        Cheap, attempt 1, PASS (bae06cb)
-- T2 — API proof, task check + edit      Mid, attempt 3, PASS — routed Mid: ORDINARY_IMPLEMENTATION (65400b9)
-- T3 — batch full suite + typecheck      Cheap, attempt 1, PASS (4c418bd)
-
-### Validation
-
-- Result: focused trimOutput/stepFileChecks/workerActions/taskChecks 75/0; jobsLintRuleShown + trimOutput 22/0; batch full server suite 1487/0 over 137 files in 18 foreground groups; typecheck 0; mobile unchanged.
-- Focused: bun test (from server/) over trimOutput tests and the new lint-feedback tests, plus bun run typecheck.
-- End of batch: full server bun test as foreground groups (perl alarm under the 10-min shell cap, as M51zzm), never in the background; mobile suite only if mobile files changed.
-
-### Review
-
-- Cycle 1 (2026-10-22): PASS, tier Mid (sonnet, HIGHEST_TASK_TIER_MID), whole milestone a4072b9..96b2b8c, every criterion graded: AC1-AC3 PASS; findings 0/0/0; reviewer re-ran trimOutput.test.ts + jobsLintRuleShown.test.ts 22/0 + typecheck clean; full suite not re-run (evidence .harness/evidence/M51zzo/full-suite.md, 1487/0).
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Batch suite: groups 01 and 02 may have run concurrently (worker issued them in one tool batch); both passed. Later batch-suite packets should say one group per turn.
-- Planning note: Planned 2026-10-22 (M51zzi implementation phase, continuation 2). Size/shape: 3 criteria (run it); shape OK (server API with a scripted fake Ollama).
-- Ordering: inserted after M51zzi try 4 and before M51zzi try 5 under M51zzi-AC3 (fix within the agreed requirements through a planned, checked and reviewed milestone) on the T16 diagnosis: M51zzn (split) -> M51zzo (lint output + batch full suite) -> M51zzi try 5 -> M52.
+Detail: `.harness/archive/M51zzo.md`
 
 ## M51zzp — A rejected scenario proposal shows a way through: reword-only when the library step is the only new one, every matched step named, earlier reasons kept
 
@@ -1838,9 +1790,95 @@ c8cf08226248c8ae6352cf6a4917f688cb0d239f on m51zzp-proposal-reject-way-through
 - Planning note: Planned 2026-10-22 (M51zzi implementation phase, try-6 continuation 2). Size/shape: 4 criteria (run it); shape OK (AC1-AC3 through the server API with a scripted fake Ollama). Operational signals: none.
 - Ordering: inserted after M51zzi try 6 and before M51zzi try 7 under M51zzi-AC3 (fix within the agreed requirements through a planned, checked and reviewed milestone) on the T24 diagnosis: M51zzp -> M51zzi try 7 -> M52.
 
+## M51zzq — A locked check that keeps failing on the same scenario is sent back for its step definitions to be rewritten, and the work starts over
+
+Status: TODO
+
+### Outcome
+
+FR67 + FR71 amended, AC77 (owner decision 2026-10-23 after M51zzi try 7 (requirements Decisions, "After M51zzi try 7: a locked check that keeps failing goes back"), option 1 "send a locked test that keeps failing back to be rewritten, counting as one of the job's two send-backs, with a note", "Just the hidden code (Recommended)", "After 2 failed goes (Recommended)", "Start the work over (Recommended)", "Note only, keeps going (Recommended)", write-up agreed "Yes, write it down (Recommended)", agreed as FR67 amended, FR69 clarified, FR71 amended, AC77 and AC78 in requirements commit 1a874cb). In M51zzi try 7 jobs 02-ts-greet-title and 05-py-greet-shout went stuck at task 1's attempt cap because the frozen step-definition file made a scenario unpassable for any correct code (02: module-level `let title` never reset leaked the new scenario's title into *keeps working*; 05: `context.greet_func` set in one Given only, the step file's own AttributeError caught and accepted by the red gate as a Then failure), and FR67/FR71 gave no route back once work started (.harness/evidence/M51zzi/try7/diagnosis.md, NEEDS_REQUIREMENT_CHANGE). Now, when a task's FR71 retry and its fresh retry both fail at the task's scenario check on the same approved scenario, the step definitions are sent back (FR71's new rung, before the split): only the step definitions are rewritten, the approved `.feature` files stay byte-identical (a rewrite changing them is refused) and the owner approves nothing again; the writer is given the failing scenario's name, its trimmed failure output (FR69), the worker's own reason from its last finish and the step-definition files being replaced; the rewrite passes the whole FR67 chain again (FR79 lint and typecheck, FR78 step-definition review, the TypeScript extra-parameter refusal, the red gate against the job's starting commit) with a fresh 4 attempts and the new files are hashed and frozen in place of the old; the work then starts over (job branch and worktree back to the starting commit, earlier task commits discarded from the branch and kept in the record, planning afresh with FR68's 3 attempts, fresh FR71 ladders and attempt caps) while FR71's job time budget keeps running; it shares the cap of 2 per job with FR67's mislabel send-backs, and once spent the task continues down FR71's ladder as before; the phone shows a short note and the job does not wait; it does not fire on a lint, typecheck or unit-test failure or when the two retries fail on different scenarios. Proved offline with a scripted fake Ollama through the server API, including replays of try 7's job 02 and job 05 records. Focused tests only; the batch (M51zzq + M51zzr) ends with the full server suite in M51zzr. No live action, no server restart. FR67 ownership moves here from M51zzm and FR71 from M45 (both DONE before this amendment). After M51zzr is DONE, M51zzi try 8 runs under M51zzi-AC1's existing owner OK (AC78; AC72 unchanged). First of two fix milestones from that decision, cut on MULTIPLE_OUTCOMES (the send-back rung and the guidance/trim fixes are each independently demonstrable, AC77 vs AC78). Signals counted for this part: CONCURRENCY_LIFECYCLE (resetting the job branch and worktree mid-job and restarting planning and task ladders changes job lifecycle ownership); seam check: the send-back and the start-over are one outcome (FR67 requires the rewrite to be followed by the start-over; neither is reviewable alone), so not split further; 5 criteria; 1-3 production files in server/src/jobs plus possibly the phone note text.
+
+Owns: FR67, FR71. Traces to: FR67, FR71, FR69, AC77.
+
+### Architecture
+
+C16 (jobs and projects, D-M36-1)
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M51zzq-AC1**: Through the server API with a scripted fake Ollama, run without the live Mac: when a task's FR71 retry and its fresh retry both fail at the task's scenario check on the same approved scenario, the job sends its step definitions back before any split, and the step-definition writer's request names the scenario and carries its trimmed failure output (FR69), the worker's reason from its last finish and the step-definition files being replaced.
+- [ ] **M51zzq-AC2**: Through the server API with a scripted fake Ollama: the rewrite passes the full FR67 chain again (FR79 lint and typecheck, FR78 step-definition review, the TypeScript extra-parameter refusal, the red gate running against the job's starting commit) with a fresh 4 attempts; the approved `.feature` files are unchanged, a rewrite that changes them is refused, and the owner approves nothing again; the new step files replace the old hashes.
+- [ ] **M51zzq-AC3**: Through the server API with a scripted fake Ollama: after the rewrite the job branch returns to the job's starting commit (earlier task commits discarded from the branch and kept in the job's record), planning and the task ladders start afresh (FR68's 3 plan attempts, a fresh FR71 ladder and attempt cap per task) while FR71's job time budget keeps running; the phone shows the sent-back note naming the scenario and why, and the job does not wait for the owner.
+- [ ] **M51zzq-AC4**: Through the server API with a scripted fake Ollama: this send-back and a mislabel send-back share the cap of 2 per job, and once it is spent the task goes on to the split, the owner question and the attempt cap as before; the send-back does not fire on a lint, typecheck or unit-test failure, or when the retry and the fresh retry fail on different scenarios.
+- [ ] **M51zzq-AC5**: Offline replays of M51zzi try 7's job 02 and job 05 records (`.harness/evidence/M51zzi/try7/records/`) through the server API, with the fake model replying as recorded up to that point, show the send-back firing at task 1's fresh-retry failure instead of the split.
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+- Focused: bun test (from server/) over the new AC77 tests and replays plus the existing FR67/FR71 tests the change touches (send-back, mislabel send-back, red gate, task retry/split/stuck and step-definition chain tests), and bun run typecheck; mobile tests for the note only if mobile files change.
+- No full suite here: the batch (M51zzq + M51zzr) ends with the full server suite in M51zzr (owner instruction 2026-10-18).
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planning note: Planned 2026-10-23 (owner decision 2026-10-23 after M51zzi try 7 (requirements Decisions, "After M51zzi try 7: a locked check that keeps failing goes back"), option 1 "send a locked test that keeps failing back to be rewritten, counting as one of the job's two send-backs, with a note", "Just the hidden code (Recommended)", "After 2 failed goes (Recommended)", "Start the work over (Recommended)", "Note only, keeps going (Recommended)", write-up agreed "Yes, write it down (Recommended)", agreed as FR67 amended, FR69 clarified, FR71 amended, AC77 and AC78 in requirements commit 1a874cb). Size/shape: 5 criteria (run it); shape OK (exercised through a real entry point: the server API with a scripted fake Ollama). Operational signals: CONCURRENCY_LIFECYCLE (one; seam check done, see Outcome; not split further). Routing hint for the implementer: the start-over (branch/worktree reset and fresh ladders) is lifecycle work, likely Top on its own merits.
+- Ordering: inserted after M51zzi try 7 and before M51zzi try 8 by the owner decision 2026-10-23 after M51zzi try 7 (requirements Decisions, "After M51zzi try 7: a locked check that keeps failing goes back"), option 1 "send a locked test that keeps failing back to be rewritten, counting as one of the job's two send-backs, with a note", "Just the hidden code (Recommended)", "After 2 failed goes (Recommended)", "Start the work over (Recommended)", "Note only, keeps going (Recommended)", write-up agreed "Yes, write it down (Recommended)", agreed as FR67 amended, FR69 clarified, FR71 amended, AC77 and AC78 in requirements commit 1a874cb: M51zzq (AC77: a locked check failing on the same scenario after the retry and fresh retry sends the step definitions back and the work starts over; offline replays of try 7 jobs 02 and 05) -> M51zzr (AC78: step-definition guidance and trimmed actual/expected values; end-of-batch full suite) -> M51zzi try 8 under the existing stage OK (M51zzi-AC1, no cap on tries, one new restart; no new owner OK required by AC78; AC72 unchanged) -> M52. Split on MULTIPLE_OUTCOMES (AC77 and AC78 are each independently demonstrable). Same shape as M51zzn -> M51zzo.
+
+## M51zzr — The step-definition guidance no longer teaches the try 7 traps, and trimmed failure output keeps the actual and expected values
+
+Status: TODO
+
+### Outcome
+
+FR67 guidance + FR69 clarified, AC78 (owner decision 2026-10-23 after M51zzi try 7 (requirements Decisions, "After M51zzi try 7: a locked check that keeps failing goes back"), option 1 "send a locked test that keeps failing back to be rewritten, counting as one of the job's two send-backs, with a note", "Just the hidden code (Recommended)", "After 2 failed goes (Recommended)", "Start the work over (Recommended)", "Note only, keeps going (Recommended)", write-up agreed "Yes, write it down (Recommended)", agreed as FR67 amended, FR69 clarified, FR71 amended, AC77 and AC78 in requirements commit 1a874cb). In M51zzi try 7 the server's own step-definition examples taught both traps (server/src/jobs/stepDefinitions.ts:482 module-level `let result` never reset; :470 and ~:500-519 catch-all try/except that turns the step file's own errors into Then failures), and the FR69 trim (server/src/jobs/trimOutput.ts:27-28) dropped node's `+ actual` / `- expected` value lines (.harness/evidence/M51zzi/try7/diagnosis.md, T28 notes). Now the step-definition request's TypeScript example resets its kept state for each scenario, neither example keeps an error raised by the step file itself as a result for the Then, and the instructions say each When reads only what its own scenario set; and the trimmed failure output keeps the assertion's actual and expected values (node and pytest) within the existing 2 000-character cap. Proved offline: through the server API with a scripted fake Ollama for the request text and the next worker message, and by trimOutput tests over try 7 job 02's recorded failure. End of batch (M51zzq + M51zzr): the full server suite as foreground groups, one group per turn, never in the background (~16 min exceeds the 10-min shell cap), because both change shared job code just before a live try. No live action, no server restart. FR69 ownership moves here from M40b (DONE before this clarification). After it is DONE, M51zzi try 8 runs under M51zzi-AC1's existing owner OK (AC78; AC72 unchanged). Second of two fix milestones from that decision. Signals: none named (one subsystem server/src/jobs, 2 production files, ~3 worker tasks, one outcome, no live proof).
+
+Owns: FR69. Traces to: FR67, FR69, AC78.
+
+### Architecture
+
+C16 (jobs and projects, D-M36-1)
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M51zzr-AC1**: Through the server API with a scripted fake Ollama, run without the live Mac: the step-definition request sent to the model has a TypeScript example that resets its kept state for each scenario, neither the TypeScript nor the Python example keeps an error raised by the step file itself (such as a missing `context` attribute) as a result for the `Then`, and the instructions say each `When` reads only what its own scenario set.
+- [ ] **M51zzr-AC2**: Automated tests prove that FR69's trimmed output of M51zzi try 7 job 02's recorded scenario failure keeps the `+ 'Hello, Dr Ada!'` / `- 'Hello, Ada!'` value lines (and pytest's equivalent assertion values), within the existing 2 000-character cap, and that the next worker message after such a scenario-check failure, through the server API, carries those values; the existing trimOutput tests pass unchanged.
+- [ ] **M51zzr-AC3**: End of batch (M51zzq + M51zzr): the full server `bun test` suite passes, run as foreground groups whose counts are recorded (never in the background, one group per turn), plus typecheck; the mobile suite passes if the batch changed mobile files.
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+- Focused: bun test (from server/) over the step-definition request tests, trimOutput tests and the new AC78 API tests, plus bun run typecheck.
+- End of batch: full server bun test as foreground groups (perl alarm under the 10-min shell cap, as M51zzp), never in the background, one group per turn; mobile suite only if the batch changed mobile files.
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planning note: Planned 2026-10-23 (owner decision 2026-10-23 after M51zzi try 7 (requirements Decisions, "After M51zzi try 7: a locked check that keeps failing goes back"), option 1 "send a locked test that keeps failing back to be rewritten, counting as one of the job's two send-backs, with a note", "Just the hidden code (Recommended)", "After 2 failed goes (Recommended)", "Start the work over (Recommended)", "Note only, keeps going (Recommended)", write-up agreed "Yes, write it down (Recommended)", agreed as FR67 amended, FR69 clarified, FR71 amended, AC77 and AC78 in requirements commit 1a874cb). Size/shape: 3 criteria (run it); shape OK (AC1 and AC2 through the server API with a scripted fake Ollama). Operational signals: none.
+- Ordering: inserted after M51zzi try 7 and before M51zzi try 8 by the owner decision 2026-10-23 after M51zzi try 7 (requirements Decisions, "After M51zzi try 7: a locked check that keeps failing goes back"), option 1 "send a locked test that keeps failing back to be rewritten, counting as one of the job's two send-backs, with a note", "Just the hidden code (Recommended)", "After 2 failed goes (Recommended)", "Start the work over (Recommended)", "Note only, keeps going (Recommended)", write-up agreed "Yes, write it down (Recommended)", agreed as FR67 amended, FR69 clarified, FR71 amended, AC77 and AC78 in requirements commit 1a874cb: M51zzq (AC77: a locked check failing on the same scenario after the retry and fresh retry sends the step definitions back and the work starts over; offline replays of try 7 jobs 02 and 05) -> M51zzr (AC78: step-definition guidance and trimmed actual/expected values; end-of-batch full suite) -> M51zzi try 8 under the existing stage OK (M51zzi-AC1, no cap on tries, one new restart; no new owner OK required by AC78; AC72 unchanged) -> M52. Split on MULTIPLE_OUTCOMES (AC77 and AC78 are each independently demonstrable). Same shape as M51zzn -> M51zzo.
+
 ## M51zzi — The six prepared jobs run on the Mac, watched live by Opus, until all six are correct, with no cap on tries
 
-Status: BLOCKED
+Status: IN_PROGRESS
 
 Problem:
 Try 7 (2026-10-23 05:30Z-06:26Z, first try on M51zzp code 3f4535a) failed the 6/6 bar: 01, 04, 06 ready for sign-off, impossible 03 stuck as expected, 02-ts-greet-title and 05-py-greet-shout stuck at task 1's attempt cap. Read-only diagnosis (T28, .harness/evidence/M51zzi/try7/diagnosis.md) classes both NEEDS_REQUIREMENT_CHANGE (CLASS-02, CLASS-05, CLASS-OVERALL): in each job the locked step-definition file made a scenario unpassable for any correct code. 02: model_calls[4] (05:37:27.015Z) keeps module-level `let title = ""` never reset; the one-argument When does `if (title) greet(nameArg, title)`, so after the new scenario sets "Dr" the "keeps working without title" scenario calls greet("Ada","Dr") and expects "Hello, Ada!"; the red gate passed (05:38:48.496Z) because the old greet ignored the title; stuck 05:41:09.686Z. 05: model_calls[25] (06:17:11.982Z) sets context.greet_func only in one Given; the other Whens read it inside try/except Exception, turning the step file's own AttributeError into a Then failure the red gate accepted (06:18:34.775Z); check_failed 06:18:50Z-06:21:27Z, stuck 06:21:27.792Z. The red gate, reviews and FR71 retry/fresh retry/split/stuck ladder behaved as agreed; FR67/FR71 give a locked scenario no route back once work starts (only the TypeScript extra-parameter refusal, requirements.md ~631-636). The server's own step examples teach both patterns (server/src/jobs/stepDefinitions.ts:482 module-level `let result`; :470 and ~:500-519 catch-all try/except). M51zzp's feedback appeared in both jobs but did not cause either failure. AC3: a fix needing a requirement change stops and goes to the owner.
@@ -1975,6 +2013,10 @@ C4, C5, C7, C9, C11, C16
 - M51zzi-AC3 try 7 jobs 02 and 05 diagnosis (T28, Top attempt 4, routed Top NO_TEST_ORACLE): .harness/evidence/M51zzi/try7/diagnosis.md, CLASS-02 / CLASS-05 / CLASS-OVERALL: NEEDS_REQUIREMENT_CHANGE (locked step-definition file unpassable for correct code in both; FR67/FR71 give no route back during work; details in Problem above). Verifier .harness/evidence/M51zzi-T28-verifier.log: packet Tests exit 0, only diagnosis.md changed, no test weakened, claims 1-5 CONFIRMED (trimOutput value-line loss inferred); result FAIL only because the 'every claim cites' criterion has no command; one non-load-bearing worker claim (job 05 edit attempt on the locked file) NOT CONFIRMED (read actions only); packet premise 'job 05 never failed before' true only within M51zzi. Orchestrator judgement: accepted on the confirmed facts; per AC3 the stage stops for the owner.
 - T28 (try 7: jobs 02 and 05 diagnosis) - Top attempt 4 PASS (routed Top NO_TEST_ORACLE); verifier confirmed load-bearing facts.
 - M51zzi BLOCKED 2026-10-23 for the owner (AC3: fix needs a requirement change); tries used: 7; try 8 needs either the owner's requirement decision (options a/b, then a planned fix milestone) or the owner's explicit OK for an unchanged re-run (option c). No restart and no live action in this phase.
+
+- M51zzi owner decision 2026-10-23 after try 7 (BLOCKED f7f6245), asked in the requirements session and recorded in requirements Decisions ("After M51zzi try 7: a locked check that keeps failing goes back", 1a874cb): owner chose option 1, "send a locked test that keeps failing back to be rewritten, counting as one of the job's two send-backs, with a note" (rejected: a narrower red-gate refusal catching only 05's kind; re-run unchanged at about 1 in 3 per try); what is redone "Just the hidden code (Recommended)"; when "After 2 failed goes (Recommended)"; earlier work "Start the work over (Recommended)"; the note "Note only, keeps going (Recommended)"; write-up agreed "Yes, write it down (Recommended)".
+
+- M51zzi BLOCKED lifted 2026-10-23 at planning (1a874cb -> this commit): the escalation's owner decision is made (option 1, "send a locked test that keeps failing back to be rewritten, counting as one of the job's two send-backs, with a note"; requirements Decisions "After M51zzi try 7: a locked check that keeps failing goes back") and agreed as FR67 amended, FR69 clarified, FR71 amended, AC77 and AC78 (1a874cb). Try 8 waits on M51zzq (AC77) and M51zzr (AC78) being DONE (current_milestone M51zzq), then runs under M51zzi-AC1's existing owner OK with no new owner OK required (AC78: "AC72's tries continue under M51zzi's existing owner OK once AC77 and AC78 pass; AC72 itself is not changed"), with one new restart onto the fixed code. M51zzi criteria unchanged.
 
 ### Validation
 
