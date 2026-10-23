@@ -1792,7 +1792,7 @@ c8cf08226248c8ae6352cf6a4917f688cb0d239f on m51zzp-proposal-reject-way-through
 
 ## M51zzq — A locked check that keeps failing on the same scenario is sent back for its step definitions to be rewritten, and the work starts over
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1816,7 +1816,11 @@ C16 (jobs and projects, D-M36-1)
 
 ### Baseline
 
+529160287d8c3fd6f469744d4c6508f21ea7c9cb on m51zzq-locked-check-send-back
+
 ### Evidence
+
+- Tasks: T1 server rung + rewrite + start-over (Top, DIFFICULT_CONCURRENCY, .harness/tasks/M51zzq-T1.md); T2 phone note (Cheap, BOUNDED_LOW_RISK, .harness/tasks/M51zzq-T2.md); T3 try 7 job 02/05 replays (Mid, ORDINARY_IMPLEMENTATION, after T1).
 
 ### Validation
 

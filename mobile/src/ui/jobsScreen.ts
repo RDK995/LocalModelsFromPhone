@@ -263,6 +263,31 @@ export function sentBackNote(job: JobView): SentBackNoteModel | null {
   };
 }
 
+/** FR67 (amended 2026-10-23): one locked check sent back for rewriting, as it appears in JobView.locked_check_send_backs (oldest first). */
+export interface LockedCheckSendBackView {
+  at: string;
+  task: number;
+  scenario: string;
+  reason: string;
+  output: string;
+  worker_reason: string;
+  replaced_files: string[];
+  discarded_commits: Array<{ sha: string; subject: string }>;
+}
+
+/** The job view with the FR67 locked-check send-backs (the shared JobView type does not carry them yet). */
+export type LockedCheckJobView = JobView & { locked_check_send_backs?: LockedCheckSendBackView[] };
+
+/** FR67 (amended 2026-10-23): the checks sent back for rewriting, shown on the job screen with no owner action; null when there are none. */
+export function lockedCheckSentBackNote(job: LockedCheckJobView): SentBackNoteModel | null {
+  const sendBacks = job.locked_check_send_backs;
+  if (!sendBacks || sendBacks.length === 0) return null;
+  return {
+    heading: "The checks were sent back to be rewritten:",
+    lines: sendBacks.map((s) => `${s.scenario}: ${s.reason}`),
+  };
+}
+
 export function approve(client: Pick<APIClient, "approveJob">, jobId: string): Promise<Result<{ job: JobView }>> {
   return attempt(() => client.approveJob(jobId), (job) => ({ ok: true as const, job }));
 }

@@ -33950,10 +33950,10 @@
         "FR71"
       ],
       "traces": "FR67, FR71, FR69, AC77",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "529160287d8c3fd6f469744d4c6508f21ea7c9cb on m51zzq-locked-check-send-back",
       "as_built": null,
       "criteria": [
         {
@@ -34000,7 +34000,44 @@
         "Planning note: Planned 2026-10-23 (owner decision 2026-10-23 after M51zzi try 7 (requirements Decisions, \"After M51zzi try 7: a locked check that keeps failing goes back\"), option 1 \"send a locked test that keeps failing back to be rewritten, counting as one of the job's two send-backs, with a note\", \"Just the hidden code (Recommended)\", \"After 2 failed goes (Recommended)\", \"Start the work over (Recommended)\", \"Note only, keeps going (Recommended)\", write-up agreed \"Yes, write it down (Recommended)\", agreed as FR67 amended, FR69 clarified, FR71 amended, AC77 and AC78 in requirements commit 1a874cb). Size/shape: 5 criteria (run it); shape OK (exercised through a real entry point: the server API with a scripted fake Ollama). Operational signals: CONCURRENCY_LIFECYCLE (one; seam check done, see Outcome; not split further). Routing hint for the implementer: the start-over (branch/worktree reset and fresh ladders) is lifecycle work, likely Top on its own merits."
       ],
       "reviews": [],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M51zzq-T1",
+          "packet": ".harness/tasks/M51zzq-T1.md",
+          "routing": {
+            "tier": "Top",
+            "model": "opus",
+            "reason_code": "DIFFICULT_CONCURRENCY",
+            "detail": "mid-job lifecycle: branch/worktree reset to the starting commit, FR67 chain re-run after work started, fresh plan and ladders with the job budget carried; interacts with stop/restart/throw-away"
+          },
+          "attempts": [],
+          "status": "PENDING"
+        },
+        {
+          "id": "M51zzq-T2",
+          "packet": ".harness/tasks/M51zzq-T2.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "phone view-model note function plus one render line, tested"
+          },
+          "attempts": [],
+          "status": "PENDING"
+        },
+        {
+          "id": "M51zzq-T3",
+          "packet": ".harness/tasks/M51zzq-T3.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "offline replays of try 7 job 02 and 05 records through the server API (after T1)"
+          },
+          "attempts": [],
+          "status": "PENDING"
+        }
+      ],
       "escalation": null
     },
     "M51zzr": {

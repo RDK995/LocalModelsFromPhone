@@ -41,6 +41,7 @@ import {
   pendingQuestions,
   readyProjectChoices,
   reviewObjection,
+  lockedCheckSentBackNote,
   sentBackNote,
   reject,
   runQueue,
@@ -51,6 +52,17 @@ import {
   toJobRows,
   toJobView,
 } from "./jobsScreen";
+
+const lockedSendBack = (scenario: string, reason: string) => ({
+  at: "2026-10-23T00:00:00.000Z",
+  task: 0,
+  scenario,
+  reason,
+  output: "",
+  worker_reason: "",
+  replaced_files: [],
+  discarded_commits: [],
+});
 
 const ALL_STATES: JobState[] = [
   "clarifying", "waiting_for_you", "queued", "running", "stuck", "ready_for_sign_off",
@@ -391,6 +403,34 @@ describe("scenario approval", () => {
     expect(sentBackNote(j)).toEqual({
       heading: "The checks were sent back and proposed again:",
       lines: ["Header stays: the header check passes"],
+    });
+  });
+
+  it("M51zzq-AC3: a job without locked_check_send_backs shows nothing", () => {
+    expect(lockedCheckSentBackNote(job())).toBeNull();
+  });
+
+  it("M51zzq-AC3: an empty locked_check_send_backs shows nothing", () => {
+    expect(lockedCheckSentBackNote({ ...job(), locked_check_send_backs: [] })).toBeNull();
+  });
+
+  it("M51zzq-AC3: one send-back shows the heading and one scenario: reason line", () => {
+    expect(lockedCheckSentBackNote({ ...job(), locked_check_send_backs: [lockedSendBack("Footer shows", "the footer check passes without the change")] })).toEqual({
+      heading: "The checks were sent back to be rewritten:",
+      lines: ["Footer shows: the footer check passes without the change"],
+    });
+  });
+
+  it("M51zzq-AC3: two send-backs show both lines, oldest first", () => {
+    expect(lockedCheckSentBackNote({
+      ...job(),
+      locked_check_send_backs: [
+        lockedSendBack("Footer shows", "the footer check fails"),
+        lockedSendBack("Header stays", "the header check now fails"),
+      ],
+    })).toEqual({
+      heading: "The checks were sent back to be rewritten:",
+      lines: ["Footer shows: the footer check fails", "Header stays: the header check now fails"],
     });
   });
 

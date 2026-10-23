@@ -39,6 +39,7 @@ import {
   pendingPackage,
   pendingProposal,
   reviewObjection,
+  lockedCheckSentBackNote,
   sentBackNote,
   pendingQuestions,
   refuseLibraryStep,
@@ -157,6 +158,7 @@ export default function JobScreen() {
   const proposal = pendingProposal(job);
   const objection = reviewObjection(job);
   const sentBack = sentBackNote(job);
+  const lockedCheckNote = lockedCheckSentBackNote(job);
 
   const actions = jobActions(job);
   const pkg = pendingPackage(job);
@@ -320,6 +322,16 @@ export default function JobScreen() {
           </TouchableOpacity>
         )}
 
+        {lockedCheckNote !== null && (
+          <View style={[styles.section, { borderTopColor: look.divider }]} testID="job-locked-check-note">
+            <Text style={[styles.heading, font, { color: look.danger }]}>{lockedCheckNote.heading}</Text>
+            {lockedCheckNote.lines.map((line, i) => (
+              <Text key={i} style={[styles.line, font, { color: look.text }]}>
+                {line}
+              </Text>
+            ))}
+          </View>
+        )}
         {proposal !== null && (
           <View style={[styles.section, { borderTopColor: look.divider }]}>
             <Text style={[styles.heading, font, { color: look.text }]}>Check these scenarios</Text>

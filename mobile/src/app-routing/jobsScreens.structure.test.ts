@@ -111,6 +111,10 @@ describe("job/[id].tsx M50 actions", () => {
     expect(approval.includes("sentBack.heading")).toBe(true);
     expect(approval.includes("sentBack.lines.map")).toBe(true);
   });
+  it("M51zzq-AC3: renders the locked-check send-back note on the job screen", () => {
+    expect(s.includes("lockedCheckSentBackNote(job)")).toBe(true);
+    expect(s.includes("testID=\"job-locked-check-note\"")).toBe(true);
+  });
   it("asks again with confirm when the server says a reply is being written", () => {
     expect(s.includes("needsConfirm")).toBe(true);
   });
