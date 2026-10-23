@@ -645,9 +645,13 @@ requirements → milestones → review flow) come later.
   red gate; a *keeps working* scenario that fails is sent back as before, with its label left to
   the proposer. The send-back cap (2 per job) is unchanged.
   **A locked check that keeps failing goes back** (amended 2026-10-23, owner decision after
-  M51zzi try 7): when a task's FR71 retry and its fresh retry both fail at the task's scenario
-  check on the same approved scenario, the step definitions are sent back (FR71's new rung, before
-  the split). Only the step definitions are rewritten: the approved `.feature` files stay
+  M51zzi try 7): when a task's FR71 fresh retry fails at the task's scenario check on an approved
+  scenario, and the latest earlier attempt on this task that reached any check also failed at the
+  scenario check on that same scenario, the step definitions are sent back (FR71's new rung, before
+  the split). An attempt that ended without reaching any check (for example, out of turns) is
+  skipped over when looking back; an earlier attempt that failed a different check (lint,
+  typecheck, unit test) is not skipped and so stops the rung firing (amended 2026-10-23 after
+  M51zzq, "Skip timed-out goes"). Only the step definitions are rewritten: the approved `.feature` files stay
   byte-identical, a rewrite that changes them is refused, and the owner approves nothing again.
   The step-definition writer is given the failing scenario's name, its trimmed failure output
   (FR69) and the worker's own reason from its last finish, together with the step-definition
@@ -662,7 +666,7 @@ requirements → milestones → review flow) come later.
   FR71's ladder as before (split, owner question, attempt cap, *stuck*). The phone shows a short
   note naming the scenario and why its checks were sent back; the job does not wait for the
   owner. It does not fire when the failing check is a lint, typecheck or unit-test failure, or
-  when the retry and the fresh retry fail on different scenarios.
+  when the two attempts compared fail on different scenarios.
   **The step-definition guidance does not teach these traps** (2026-10-23, within this rule):
   the examples and instructions given to the step-definition writer keep no value from one
   scenario to the next (TypeScript module-level state is reset for each scenario), have each
@@ -708,8 +712,10 @@ requirements → milestones → review flow) come later.
   model writes runs with the owner's account permissions (accepted risk, Decisions 2026-10-07).
 - [FR71] **When a task keeps failing.** In order: retry with the real failure output; retry from
   the last commit in a fresh conversation with the failure output (was "retry with thinking on";
-  amended 2026-10-13, FR81); when the retry and the fresh retry both failed at the scenario check on
-  the same approved scenario, send the checks back (FR67, amended 2026-10-23; at most 2 send-backs
+  amended 2026-10-13, FR81); when the fresh retry failed at the scenario check on an approved
+  scenario and the latest earlier attempt that reached any check failed the scenario check on the
+  same scenario (attempts that reached no check are skipped over), send the checks back (FR67,
+  amended 2026-10-23; at most 2 send-backs
   per job, shared with FR67's mislabel send-backs; once spent, this rung is skipped); ask the
   planner to split the task smaller (once); ask the owner a multiple-choice
   question on the phone. A task has a hard attempt cap (default 5, set in FR62(c)) and the job a
@@ -1442,8 +1448,10 @@ All proven against the live Mac Studio and Ollama, not mocks.
     M51zzi's existing owner OK once AC76 passes; AC72 itself is not changed.
 77. **AC77** — A locked check that keeps failing goes back (FR67 and FR71 as amended
     2026-10-23): automated tests with a scripted fake Ollama, run without the live Mac, prove that
-    when a task's retry and fresh retry both fail at the scenario check on the same approved
-    scenario, the job sends its step definitions back before any split; that the writer's request
+    when a task's fresh retry fails at the scenario check on an approved scenario and the latest
+    earlier attempt that reached any check failed the scenario check on the same scenario, the job
+    sends its step definitions back before any split, including when the retry between them ended
+    without reaching any check (out of turns), and not when that retry failed a typecheck; that the writer's request
     names the scenario and carries its trimmed failure output and the worker's last finish
     reason; that the `.feature` files are unchanged and a rewrite changing them is refused; that
     the rewrite passes the full FR67 chain with a fresh 4 attempts, the red gate running against
@@ -1453,7 +1461,7 @@ All proven against the live Mac Studio and Ollama, not mocks.
     cap of 2, and once it is spent the task goes on to the split, the owner question and the
     attempt cap as before; that the phone shows the sent-back note and the job does not wait for
     the owner; and that it does not fire on a lint, typecheck or unit-test failure or when the two
-    retries fail on different scenarios. Offline replays of M51zzi try 7's job 02 and job 05
+    attempts compared fail on different scenarios. Offline replays of M51zzi try 7's job 02 and job 05
     records (`.harness/evidence/M51zzi/try7/records/`), with the fake model replying as recorded
     up to that point, show the send-back firing at task 1's fresh-retry failure instead of the
     split.
@@ -2340,6 +2348,18 @@ All proven against the live Mac Studio and Ollama, not mocks.
   becoming *stuck* at once; the two smaller fixes (guidance examples, actual/expected values in
   trimmed output) are within the existing rules and proved by AC78. M51zzi stays the M52 gate;
   its try 8 runs under the existing stage OK after AC77 and AC78 pass.
+- **After M51zzq's try 7 replays: skip timed-out goes** (human, 2026-10-23). Building AC77 showed
+  the rule as written could not rescue try 7's jobs 02 and 05: in both records the retry (attempt
+  2) ran out of turns before reaching any check, so only attempts 1 and 3 failed the scenario check
+  on the same scenario, and the replays went to the split as in try 7 (M51zzq escalation, 9b76b2a).
+  Asked in plain words; owner chose "Skip timed-out goes (Recommended)" (rejected: "Keep rule
+  strict", rewording the replay criterion, with jobs like 02 and 05 likely stuck again in try 8);
+  recorded 0b1a80b. Write-up shown and agreed ("Yes, write it down (Recommended)") → FR67 and FR71
+  amended, AC77 amended. Made by Claude and stated in the write-up: an earlier attempt that failed
+  a different check (lint, typecheck, unit test) is not skipped and stops the rung firing (keeps
+  the rule narrow; M51zzq's owner-approved edit to the M45 ladder test relies on it); the rung is
+  still judged at the fresh retry's failure, before the split. M51zzq resumes; M51zzi try 8 still
+  runs under the existing stage OK after AC77 and AC78 pass.
 
 ## Open Questions
 
