@@ -1892,24 +1892,7 @@ BLOCKED lifted to IN_PROGRESS 2026-10-23 on requirements commit 7edd4c9 (FR67 an
 
 ## M51zzr — The step-definition guidance no longer teaches the try 7 traps, and trimmed failure output keeps the actual and expected values
 
-Status: BLOCKED
-
-Problem:
-An existing test pins the old TypeScript step-definition example word for word, and AC78 requires that example to change. server/src/http/jobsRedGate.test.ts:121-140 defines FAREWELL_STEPS ("M51c: the example the step-definition request shows for the TypeScript kit, copied verbatim") and the M51c-AC1 test asserts `expect(first).toContain(FAREWELL_STEPS)` (line 408) and also uses it as the fake model's step-file reply to prove the example passes the real tsc and cucumber-js red gate (lines 399, 411). M51zzr-AC1 requires the TypeScript example to reset its kept state per scenario (the old one has a module-level `let result` and no reset, the try 7 trap), so the request can no longer contain the old text; both cannot hold. AC62 (requirements line 1295) says its two named edits "are the only allowed edits to existing tests", and every earlier clash of this kind (M51zw, M51zzm, M51zzq) went to the owner.
-
-Requirement/milestone affected:
-M51zzr-AC1 (AC78, FR67 guidance); M51zzr-AC3 (end-of-batch full suite) waits on it. M51zzr-AC2 (FR69 trim) is done and committed (T2, 90aeeb2).
-
-Attempts made:
-1. T1 (Mid attempt 3, sonnet, ORDINARY_IMPLEMENTATION) changed stepDefinitions.ts (TypeScript example: `Before(() => { result = undefined; })`, `Before` imported; Python example reads `context.name` outside the try; instruction text: each When reads only what its own scenario set, only the new code's lookup and call go in the try, a step-file error is not caught and kept for the Then) and added server/src/http/jobsStepGuidance.test.ts (TypeScript and Python jobs through the API with a fake Ollama; both pass). Packet Tests exit 1: 63 pass, 1 fail, the M51c-AC1 test in jobsRedGate.test.ts; typecheck exit 0 (.harness/evidence/M51zzr-T1-worker.log). Per its packet the worker did not edit the old test and returned FAIL.
-2. Orchestrator check: `bun test src/http/jobsRedGate.test.ts -t M51c-AC1` on T1's tree: 0 pass 1 fail (the filtered run timed out at 240 s instead of reaching the assertion; the worker's whole-file run reached it). The new example's import line `import { Before, Then, When } ...` differs from FAREWELL_STEPS's `import { Then, When } ...`, so line 408 cannot pass with any example that meets AC1. Nothing in the repository resolves it: the request shows one example, and showing the old one as well would re-teach the trap. T1's work is parked, not committed: .harness/evidence/M51zzr/T1-parked/stepDefinitions.patch (`git apply --check` passes on 90aeeb2) and T1-parked/jobsStepGuidance.test.ts; the tree is back to HEAD for those files.
-
-Remaining issue:
-Owner OK needed to change one existing test: update FAREWELL_STEPS in jobsRedGate.test.ts to the new TypeScript example. The test then checks the same things as now (the example is in the request, and it passes the real tsc and cucumber-js red gate) against the new example. No other test edit.
-
-Recommended decision:
-(a) Recommended: allow that one constant edit (record it as an amendment to AC62's list of allowed existing-test edits, or as an AC78 note); the next implementation phase re-applies the parked T1 patch, makes the edit, verifies, then runs the end-of-batch full suite (AC3).
-(b) Keep the old test untouched: AC78's TypeScript part cannot be met; drop or reword that part of AC78 (a requirement change).
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1938,6 +1921,27 @@ C16 (jobs and projects, D-M36-1)
 - M51zzr-AC2: T2 (Mid attempt 3, sonnet, ORDINARY_IMPLEMENTATION) PASS; verifier PASS (.harness/evidence/M51zzr-T2-verifier.log): packet Tests `bun test src/jobs/trimOutput.test.ts src/http/jobsTrimValues.test.ts src/jobs/stepFileChecks.test.ts src/jobs/taskChecks.test.ts && bun run typecheck` exit 0, 56 pass 0 fail, tsc clean; trimOutput.test.ts additions only (existing tests unchanged); red check on baseline trimOutput.ts: 3 of the 6 new trimOutput tests fail (try 7 job 02 fixture keeps `+ 'Hello, Dr Ada!'` / `- 'Hello, Ada!'`, cap with noise, diff-line cap), pytest/behave/list-line tests pin existing behaviour; API test jobsTrimValues.test.ts asserts the next worker message after a real cucumber-js scenario failure carries the node value lines. Committed 90aeeb2.
 - M51zzr-AC1: T1 FAIL (existing-test clash, see BLOCKED above); work parked in .harness/evidence/M51zzr/T1-parked/.
 - Tasks: T1 - Mid attempt 3 FAIL (old M51c-AC1 test pins the old example; not a capability failure, ladder stopped for an owner decision). T2 - Mid attempt 3 PASS.
+
+Owner decision:
+Owner decision (2026-10-23, verbatim): "Yes, update it (Recommended)". Question asked: "Can I update that old test?" (the M51c-AC1 test in server/src/http/jobsRedGate.test.ts, whose FAREWELL_STEPS is a word-for-word copy of the old TypeScript step-definition example). Effect: one permitted existing-test edit, recorded against AC62 (its list of allowed existing-test edits) and AC78, as in M51zw/M51zzm/M51zzq: FAREWELL_STEPS is updated to the new TypeScript example; the test still checks the example is shown to the model (toContain) and that it passes the real tsc and cucumber-js red gate. No other existing-test edit. BLOCKED (831242f) lifted to IN_PROGRESS. Next: re-run T1 at Mid with the parked work and that permission, verify, commit; then the end-of-batch full suite (AC3).
+
+Resolved escalation (831242f; lifted 2026-10-23 on the owner OK above):
+Problem:
+An existing test pins the old TypeScript step-definition example word for word, and AC78 requires that example to change. server/src/http/jobsRedGate.test.ts:121-140 defines FAREWELL_STEPS ("M51c: the example the step-definition request shows for the TypeScript kit, copied verbatim") and the M51c-AC1 test asserts `expect(first).toContain(FAREWELL_STEPS)` (line 408) and also uses it as the fake model's step-file reply to prove the example passes the real tsc and cucumber-js red gate (lines 399, 411). M51zzr-AC1 requires the TypeScript example to reset its kept state per scenario (the old one has a module-level `let result` and no reset, the try 7 trap), so the request can no longer contain the old text; both cannot hold. AC62 (requirements line 1295) says its two named edits "are the only allowed edits to existing tests", and every earlier clash of this kind (M51zw, M51zzm, M51zzq) went to the owner.
+
+Requirement/milestone affected:
+M51zzr-AC1 (AC78, FR67 guidance); M51zzr-AC3 (end-of-batch full suite) waits on it. M51zzr-AC2 (FR69 trim) is done and committed (T2, 90aeeb2).
+
+Attempts made:
+1. T1 (Mid attempt 3, sonnet, ORDINARY_IMPLEMENTATION) changed stepDefinitions.ts (TypeScript example: `Before(() => { result = undefined; })`, `Before` imported; Python example reads `context.name` outside the try; instruction text: each When reads only what its own scenario set, only the new code's lookup and call go in the try, a step-file error is not caught and kept for the Then) and added server/src/http/jobsStepGuidance.test.ts (TypeScript and Python jobs through the API with a fake Ollama; both pass). Packet Tests exit 1: 63 pass, 1 fail, the M51c-AC1 test in jobsRedGate.test.ts; typecheck exit 0 (.harness/evidence/M51zzr-T1-worker.log). Per its packet the worker did not edit the old test and returned FAIL.
+2. Orchestrator check: `bun test src/http/jobsRedGate.test.ts -t M51c-AC1` on T1's tree: 0 pass 1 fail (the filtered run timed out at 240 s instead of reaching the assertion; the worker's whole-file run reached it). The new example's import line `import { Before, Then, When } ...` differs from FAREWELL_STEPS's `import { Then, When } ...`, so line 408 cannot pass with any example that meets AC1. Nothing in the repository resolves it: the request shows one example, and showing the old one as well would re-teach the trap. T1's work is parked, not committed: .harness/evidence/M51zzr/T1-parked/stepDefinitions.patch (`git apply --check` passes on 90aeeb2) and T1-parked/jobsStepGuidance.test.ts; the tree is back to HEAD for those files.
+
+Remaining issue:
+Owner OK needed to change one existing test: update FAREWELL_STEPS in jobsRedGate.test.ts to the new TypeScript example. The test then checks the same things as now (the example is in the request, and it passes the real tsc and cucumber-js red gate) against the new example. No other test edit.
+
+Recommended decision:
+(a) Recommended: allow that one constant edit (record it as an amendment to AC62's list of allowed existing-test edits, or as an AC78 note); the next implementation phase re-applies the parked T1 patch, makes the edit, verifies, then runs the end-of-batch full suite (AC3).
+(b) Keep the old test untouched: AC78's TypeScript part cannot be met; drop or reword that part of AC78 (a requirement change).
 
 ### Validation
 

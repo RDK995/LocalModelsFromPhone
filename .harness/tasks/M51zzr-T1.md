@@ -30,11 +30,14 @@ Relevant Files:
 Files Allowed To Change:
 - server/src/jobs/stepDefinitions.ts
 - server/src/http/jobsStepGuidance.test.ts (new)
+- server/src/http/jobsRedGate.test.ts (ONLY the FAREWELL_STEPS constant, lines ~121-140, and its comment; owner OK 2026-10-23, see below)
 - .harness/evidence/M51zzr-T1-worker.log
 
 Constraints:
 - Follow existing repository patterns. Do not change unrelated behaviour (do not change the red gate, the review, or any other request).
-- Do not introduce dependencies. Do not weaken or edit existing tests; if an existing test fails because it asserted on the old example text, stop and report it (do not edit it) — return FAIL with the test name.
+- Do not introduce dependencies. Do not weaken or edit existing tests, with ONE owner-approved exception (owner decision 2026-10-23, verbatim choice "Yes, update it (Recommended)" to "Can I update that old test?"): in server/src/http/jobsRedGate.test.ts, update the FAREWELL_STEPS constant (lines ~121-140, "the example the step-definition request shows for the TypeScript kit, copied verbatim") to be a verbatim copy of the NEW TypeScript example, and update its comment if needed. Nothing else in that file changes: the M51c-AC1 test must still assert `expect(first).toContain(FAREWELL_STEPS)` (the example is shown to the model) and still use FAREWELL_STEPS as the fake model's step-file reply, so it still proves the new example really passes the real tsc and cucumber-js red gate. No other existing test may be edited; if any other existing test fails, stop and return FAIL with its name.
+- Resume from parked work: an earlier attempt's work is parked at .harness/evidence/M51zzr/T1-parked/ — `git apply .harness/evidence/M51zzr/T1-parked/stepDefinitions.patch` (from the repo root) and copy T1-parked/jobsStepGuidance.test.ts to server/src/http/jobsStepGuidance.test.ts. Read both and check they meet the acceptance criteria above before relying on them; fix them if not.
+- The M51c-AC1 test is slow (real tsc + cucumber-js); one earlier filtered run (`-t M51c-AC1`) hit a 240 s timeout before reaching its assertion. Confirm it actually PASSES (not times out) in the packet's Tests run, and report its pass line and duration.
 - Red -> Green -> Refactor (read /Users/ryankenny/Tools/AgenticCodingHarness/skills/implement/references/engineering-practices.md).
 - Another worker is concurrently editing server/src/jobs/trimOutput.ts and its tests in the same tree: do not touch those files.
 - Never run the full server suite (~16 min, over the shell cap). Never run anything in the background. No live Mac job, no server restart, do not touch .harness/evidence/M51zzi/.
