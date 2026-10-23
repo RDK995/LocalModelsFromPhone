@@ -16,12 +16,22 @@
  * the failing step line (the step marked `✖`, else the last step line before the first failure line)
  * and, for behave, the captured stdout / stderr / logging block under that step are kept as well.
  * Passing scenarios' headers and passing / skipped step lines are still dropped.
- * The result is capped at MAX_TRIMMED_CHARS, keeping the head. If nothing matched, the first
+ * Added (M51zzr): an assertion's actual / expected values are kept. After a node assert header
+ * (`Expected values to be strictly equal:`, `+ actual - expected`, `+ expected - actual`), the `+ ` / `- `
+ * diff lines that follow are kept (blank lines are skipped, at most ASSERT_BLOCK_LINES lines are looked at,
+ * and the block ends at the first frame, summary line or other non-diff line). Only lines right after such a
+ * header are kept this way, so list / skipped-step `- ` lines elsewhere are still dropped. pytest `E ` value
+ * lines and behave `Assertion Failed: ...` lines were already kept by the keywords above.
+ * The result is capped at MAX_TRIMMED_CHARS, keeping the head; when the output is too long the assertion
+ * block lines are reserved first, so earlier noise cannot push the values out. If nothing matched, the first
  * non-frame lines are returned so the worker is never sent an empty message.
  */
 
 export const MAX_TRIMMED_CHARS = 2000;
 const FALLBACK_LINES = 20;
+const ASSERT_BLOCK_LINES = 12;
+const ASSERT_HEADER = /Expected values to be (strictly )?(deep[- ])?equal|^\s*\+\s*(actual\s*-\s*expected|expected\s*-\s*actual)\s*$/i;
+const DIFF_LINE = /^\s*[+-]\s+\S/;
 
 const FRAME = /^\s*(at\s|File ".*", line \d+)/;
 const FAILURE =
@@ -77,18 +87,52 @@ function failingScenarioLines(lines: string[]): Set<number> {
   return extra;
 }
 
+/** Indices of the `+ ` / `- ` value lines that follow a node assert header (M51zzr). */
+function assertionValueLines(lines: string[]): Set<number> {
+  const extra = new Set<number>();
+  for (let h = 0; h < lines.length; h++) {
+    if (!ASSERT_HEADER.test(lines[h] ?? "")) continue;
+    const limit = Math.min(lines.length, h + 1 + ASSERT_BLOCK_LINES);
+    for (let i = h + 1; i < limit; i++) {
+      const l = lines[i] ?? "";
+      if (l.trim() === "") continue;
+      if (!DIFF_LINE.test(l) || FRAME.test(l) || SUMMARY.test(l) || STEP.test(l)) break;
+      extra.add(i);
+    }
+  }
+  return extra;
+}
+
 export function trimFailureOutput(raw: string, taskFiles: string[]): string {
   const lines = raw.replace(/\r/g, "").split("\n");
   const scenario = failingScenarioLines(lines);
-  const kept: string[] = [];
+  const values = assertionValueLines(lines);
+  const kept: { line: string; value: boolean }[] = [];
   lines.forEach((line, i) => {
     if (FRAME.test(line)) {
-      if (taskFiles.some((f) => f !== "" && line.includes(f))) kept.push(line);
+      if (taskFiles.some((f) => f !== "" && line.includes(f))) kept.push({ line, value: false });
+    } else if (values.has(i)) {
+      kept.push({ line, value: true });
     } else if (FAILURE.test(line) || RUFF_RULE.test(line) || RUFF_LOCATION.test(line) || scenario.has(i)) {
-      kept.push(line);
+      kept.push({ line, value: false });
     }
   });
-  const out = kept.length > 0 ? kept : lines.filter((l) => l.trim() !== "" && !FRAME.test(l)).slice(0, FALLBACK_LINES);
-  const text = out.join("\n");
+  if (kept.length === 0) {
+    const text = lines.filter((l) => l.trim() !== "" && !FRAME.test(l)).slice(0, FALLBACK_LINES).join("\n");
+    return text.length <= MAX_TRIMMED_CHARS ? text : text.slice(0, MAX_TRIMMED_CHARS);
+  }
+  let text = kept.map((k) => k.line).join("\n");
+  if (text.length > MAX_TRIMMED_CHARS && kept.some((k) => k.value)) {
+    // reserve the assertion value lines, then fill the rest in order while it fits
+    let budget = MAX_TRIMMED_CHARS;
+    for (const k of kept) if (k.value) budget -= k.line.length + 1;
+    const keep = kept.map((k) => {
+      if (k.value) return true;
+      if (budget < k.line.length + 1) return false;
+      budget -= k.line.length + 1;
+      return true;
+    });
+    text = kept.filter((_, i) => keep[i]).map((k) => k.line).join("\n");
+  }
   return text.length <= MAX_TRIMMED_CHARS ? text : text.slice(0, MAX_TRIMMED_CHARS);
 }

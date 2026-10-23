@@ -342,3 +342,94 @@ describe("trimFailureOutput keeps ruff rule and location (M51zzo)", () => {
     expect(out).not.toContain("Ran 4 tests");
   });
 });
+
+// M51zzr: an assertion's actual and expected values are kept (FR69).
+// Fixture parts: the header/scenario/step/AssertionError/double-header/summary lines are the ones recorded in
+// .harness/evidence/M51zzi/try7/records/02-ts-greet-title.json; the assertion block is node's real message from
+// `assert.equal("Hello, Dr Ada!", "Hello, Ada!")` (header, "+ actual - expected", blank, "+ ...", "- ...", caret),
+// indented the way cucumber-js indents it under the step; the `at ...` frames are shaped like cucumber-js's.
+describe("trimFailureOutput keeps assertion values (M51zzr)", () => {
+  const STEPS = "features/steps/job-2d30bae4.steps.ts";
+  const cucumberRaw = [
+    "..F.....",
+    "Failures:",
+    "",
+    "Failed scenarios:",
+    "  1) keeps working without title # features/job-2d30bae4.feature:10",
+    `       Then greet returns "Hello, Ada!" # ${STEPS}:46`,
+    "           AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
+    "           + actual - expected",
+    "",
+    "           + 'Hello, Dr Ada!'",
+    "           - 'Hello, Ada!'",
+    "                     ^",
+    "",
+    "               + expected - actual",
+    "",
+    `               at World.<anonymous> (/tmp/k/${STEPS}:48:10)`,
+    "               at /tmp/k/node_modules/@cucumber/cucumber/lib/support_code_library_builder/world.js:12:5",
+    "               at node:internal/process/task_queues:105:5",
+    "",
+    "2 scenarios (1 passed, 1 failed)",
+    "7 steps (6 passed, 1 failed)",
+    'error: "cucumber-js" exited with code 1',
+    'error: script "scenarios" exited with code 1',
+  ].join("\n");
+
+  it("cucumber-js / node assert: keeps the actual and expected value lines, the header lines, and drops other frames", () => {
+    const out = trimFailureOutput(cucumberRaw, [STEPS]);
+    expect(out).toContain("           + 'Hello, Dr Ada!'");
+    expect(out).toContain("           - 'Hello, Ada!'");
+    expect(out).toContain("1) keeps working without title");
+    expect(out).toContain('Then greet returns "Hello, Ada!"');
+    expect(out).toContain("AssertionError [ERR_ASSERTION]");
+    expect(out).toContain(`${STEPS}:48:10`);
+    expect(out).not.toContain("node_modules");
+    expect(out).not.toContain("task_queues");
+    expect(out.length).toBeLessThanOrEqual(MAX_TRIMMED_CHARS);
+  });
+
+  it("pytest: keeps the actual and expected value lines", () => {
+    const raw = [
+      "tests/test_shout.py F",
+      "    def test_shout():",
+      '>       assert shout("Ada") == "HELLO, ADA!"',
+      "E       AssertionError: assert 'Hello, Ada!' == 'HELLO, ADA!'",
+      "E         - HELLO, ADA!",
+      "E         + Hello, Ada!",
+      "tests/test_shout.py:3: AssertionError",
+    ].join("\n");
+    const out = trimFailureOutput(raw, ["tests/test_shout.py"]);
+    expect(out).toContain("E         - HELLO, ADA!");
+    expect(out).toContain("E         + Hello, Ada!");
+  });
+
+  it("behave: keeps the expected and got values", () => {
+    const raw = ["  Scenario: Shout # features/s.feature:3", "    Then it shouts # features/steps/s.py:4", "      Assertion Failed: expected 'HELLO', got 'Hello'"].join("\n");
+    expect(trimFailureOutput(raw, ["src/s.py"])).toContain("expected 'HELLO', got 'Hello'");
+  });
+
+  it("stays within the cap and keeps the value lines when earlier noise fills the cap", () => {
+    const noise = Array.from({ length: 200 }, (_, i) => `error: earlier problem number ${i}`);
+    const raw = [...noise, cucumberRaw, ...noise].join("\n");
+    const out = trimFailureOutput(raw, [STEPS]);
+    expect(out.length).toBeLessThanOrEqual(MAX_TRIMMED_CHARS);
+    expect(out).toContain("+ 'Hello, Dr Ada!'");
+    expect(out).toContain("- 'Hello, Ada!'");
+  });
+
+  it("caps the number of diff lines kept after one header", () => {
+    const diff = Array.from({ length: 60 }, (_, i) => `+ line ${i}`);
+    const out = trimFailureOutput(["AssertionError: Expected values to be strictly equal:", "+ actual - expected", "", ...diff].join("\n"), []);
+    expect(out).toContain("+ line 0");
+    expect(out).not.toContain("+ line 40");
+  });
+
+  it("does not keep `- ` / `+ ` lines that are not under an assert header", () => {
+    const raw = ["error: boom", "- Given a skipped step", "- a markdown list item", "+ added line", "Expected values to be strictly equal:", "unrelated text"].join("\n");
+    const out = trimFailureOutput(raw, []);
+    expect(out).not.toContain("skipped step");
+    expect(out).not.toContain("markdown list");
+    expect(out).not.toContain("added line");
+  });
+});
