@@ -1,0 +1,6 @@
+COMMIT: e81bea02c87359dc4414bc1d94cb9e4706791272
+COMMAND: bash -c 'cd /Users/ryankenny/Projects/CodingHarnessv2/.harness/evidence/M51zzi/try7 && test -s diagnosis.md && test "$(grep -c "^CLASS-02: " diagnosis.md)" = 1 && test "$(grep -c "^CLASS-05: " diagnosis.md)" = 1 && test "$(grep -c "^CLASS-OVERALL: " diagnosis.md)" = 1 && grep -E "^CLASS-(02|05|OVERALL): " diagnosis.md'
+CLASS-02: NEEDS_REQUIREMENT_CHANGE
+CLASS-05: NEEDS_REQUIREMENT_CHANGE
+CLASS-OVERALL: NEEDS_REQUIREMENT_CHANGE
+EXIT: 0

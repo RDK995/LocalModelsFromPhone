@@ -33947,7 +33947,7 @@
       "architecture": "C4, C5, C7, C9, C11, C16",
       "requirements": [],
       "traces": "AC72, AC60",
-      "status": "IN_PROGRESS",
+      "status": "BLOCKED",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "9491f7a99d1c19ee1357ec7b03556e6968dcd583 on m51zzi-six-job-run (try 1); try 2 on m51zzi-try2 from b59e1cd1e3b8e50a55cae05bdd767b85a2d68c1e (server code 364c741 + .harness only); try 3 on m51zzi-try3 from c549f06e25a45feb4a56f58763b00e6d92b80536 (server code = M51zzm c549f06 + .harness only); try 4 on m51zzi-try4 from 77716d9a1930f55c43b2b9c6a51167054e7b529e (server code = c549f06 + .harness only); try 5 on m51zzi-try5 from f0429b4ac43cd903096fd86e4851e39fa78dd428 (server code = M51zzo f0429b4, includes M51zzn a4072b9 + M51zzo fixes, + .harness only); try 6 on m51zzi-try6 from fe9205ac6cf50eaffa2a3c31683443beb073d601 (m51zzi-try5 tip; server code = f0429b4 + .harness only; no-change re-run per AC3 on T20 MODEL_VARIANCE); try 7 on m51zzi-try7 from 3f4535aa6eddc0f36a1d1c44cccdb7fb1f1e10fe (server code = M51zzp 3f4535a + .harness only)",
@@ -34048,7 +34048,8 @@
         "State file size (try 5 planning, 2026-10-22): .harness/milestones.md is ~2030 lines, almost all already-archived stubs; same reasoning as at try 3 (archiving would not bring it near 400 lines and would add a commit near the restart window), so no archive pass this phase; a dedicated archive pass is due after M51zzi settles.",
         "Try 5 diagnosis hardening ideas (T20, not fixes; each would need a requirement change; owner/product follow-up): the step-definition retry shows only the latest rejection, so the step-match message was not repeated after attempt 2; the model is not told when FR79's safe fix (biome lint --write) rewrote its code (e.g. @ts-ignore -> @ts-expect-error); the TypeScript step-definition prompt could say the dynamic-import module needs no suppression comment.",
         "Uncommitted at return: .harness/evidence/M51zzi/try1,3,4,5,6/.watch-seen.json (watcher scratch, deliberately not committed). State file size (try 6): .harness/milestones.md ~2050 lines, same reasoning as try 3/5, archive pass due after M51zzi settles.",
-        "Try 6 diagnosis notes (T24, not in M51zzp's scope unless its planner chooses): the reword example `greet returns \"Hello, friend!\"` (scenarios.ts:305) is in effect job 06's answer and is what lets passing runs recover; making it job-neutral (T12 follow-up) could lower job 06's pass rate. The model's own choice to ignore LIBRARY_WHEN_IGNORES_DETAIL is not addressed."
+        "Try 6 diagnosis notes (T24, not in M51zzp's scope unless its planner chooses): the reword example `greet returns \"Hello, friend!\"` (scenarios.ts:305) is in effect job 06's answer and is what lets passing runs recover; making it job-neutral (T12 follow-up) could lower job 06's pass rate. The model's own choice to ignore LIBRARY_WHEN_IGNORES_DETAIL is not addressed.",
+        "T28 (not fixes): trimOutput.ts:27-28 FAILURE regex drops node assert actual/expected value lines (FR69 'the failing assertion'), fixable within requirements; stepDefinitions.ts TS example (module-level `let result` :482) teaches unreset per-scenario state and Python example (:470, :500-519) teaches catch-all try/except that turns step-file errors into Then failures."
       ],
       "complexity_signals": [],
       "ordering_decision": "Ordering: inserted after M51zzf and before M52 by the owner decision 2026-10-21 after M51zzf (requirements Decisions, \"After M51zzf: all six correct before the phone, fix 04 and 06 first, no cap on tries\"), \"Fix 04 and 06 first (Recommended)\", \"Keep going until it passes\", \"Watch every run (Recommended)\", \"Each passes once (Recommended)\", \"Stop and ask me (Recommended)\", \"Short note after each fail (Recommended)\", full write-up agreed \"Yes, save it (Recommended)\", agreed as AC70, AC71 and AC72 in requirements commit bd0b6e2: M51zzg (AC70: job 04 alone on the live Mac, watched live by Opus, no cap on tries under one owner OK for the stage, a short plain-words note to the owner after each failed try, between tries a planned fix within the agreed requirements or a re-run with no change when diagnosed as model variance, a fix needing a requirement change stops and goes to the owner) -> M51zzh (AC71: job 06 alone under exactly AC70's terms, its own owner OK) -> M51zzi (AC72: six-job run watched by Opus, its own owner OK, no cap on tries, passing only at 6/6 = all 5 possible jobs ready for sign-off plus the impossible job stuck; a fix during this stage does not require AC70 or AC71 again) -> M52, which starts only after AC72 passes (M51zzi DONE) or the owner decides otherwise; AC72 replaces AC69 (M51zzf, DONE, passed at exactly 3 of 5, 90aae8c) as M52's gate. Split on MULTIPLE_OUTCOMES (job 04 alone passing, job 06 alone passing and the six-job 6/6 run are each independently demonstrable, and the requirements order them). No code is planned in any of the three; fixes found between tries become their own inserted, planned and reviewed milestones. Same shape as M51zze -> M51zzf.",
@@ -34622,17 +34623,38 @@
             "reason_code": "BOUNDED_LOW_RISK",
             "detail": "read-only run of existing script plus counting check"
           }
+        },
+        {
+          "id": "T28",
+          "title": "try 7: read-only diagnosis of jobs 02 and 05 stuck at task 1 cap",
+          "packet": ".harness/tasks/M51zzi-T28.md",
+          "attempts": [
+            {
+              "n": 4,
+              "tier": "Top",
+              "result": "PASS",
+              "verifier": ".harness/evidence/M51zzi-T28-verifier.log",
+              "note": "verifier formal FAIL only because the 'every claim cites' criterion has no command; packet Tests exit 0, files allowed, no test weakened, load-bearing claims 1-5 CONFIRMED (4 partly: dropped value lines inferred from regex); one non-load-bearing claim NOT CONFIRMED (job 05 worker tried to edit the locked step file: record shows only read actions mc[31],[32]); orchestrator accepted on the confirmed facts"
+            }
+          ],
+          "status": "ACCEPTED",
+          "routing": {
+            "tier": "Top",
+            "model": "opus",
+            "reason_code": "NO_TEST_ORACLE",
+            "detail": "classifying two live failures as model variance vs gap is judgement over job records with no test oracle"
+          }
         }
       ],
       "escalation": {
-        "problem": "Try 2 failed 6/6 (4/5 ready, job 02 stuck); diagnosis NEEDS_REQUIREMENT_CHANGE: FR67 send-back and FR78(A) label review contradict for a new-in-meaning scenario the old code already passes.",
-        "affected": "M51zzi-AC3, M51zzi-AC4; FR67, FR78(A)",
+        "problem": "Try 7 failed 6/6 (3/5 ready; 02 and 05 stuck at task 1 attempt cap). T28 diagnosis .harness/evidence/M51zzi/try7/diagnosis.md: CLASS-02, CLASS-05, CLASS-OVERALL NEEDS_REQUIREMENT_CHANGE. In both jobs the locked step-definition file made a scenario unpassable for any correct code (02: module-level `let title` never reset, one-argument When calls greet(name, title) after the new scenario set 'Dr'; 05: context.greet_func set in only one Given, other Whens catch the AttributeError and the red gate counts it as a valid failure). The red gate, reviews and FR71 ladder behaved as agreed; FR67/FR71 give a locked scenario no route back once work starts (only the TS extra-parameter refusal).",
+        "affected": "M51zzi-AC3, M51zzi-AC4; FR67 (red gate / send-back), FR71 (task retries, split, stuck), FR69 (check output) in .harness/requirements.md",
         "attempts": [
-          "Try 2 run T5b/T6/T7 all verified PASS: 01,04,05,06 ready, 03 stuck, 02 stuck after 2 send-backs",
-          "T8 Top read-only diagnosis .harness/evidence/M51zzi/try2/diagnosis.md, orchestrator spot-check consistent"
+          "Try 7 run T25/T26/T27 all verified PASS: 01, 04, 06 ready, 03 stuck as expected, 02 and 05 stuck at task 1 cap; owner note sent 06:30:50Z",
+          "T28 Top read-only diagnosis, verifier confirmed the locked step-file defects, red-gate passes, stuck times, stepDefinitions.ts:470/:482 examples, FR67/FR71 lines; pass history current pipeline: 02 8/12 ready, 05 8/10; locked-test-cannot-pass stucks 3 job-runs since M51zzc (~1 try in 3)"
         ],
-        "remaining": "Agreed rules give no way through; AC3 allows a no-change re-run only on model variance.",
-        "recommended": "Owner picks: (b, recommended) red gate decides the label after a send-back; (a) show the reviewer the send-back note; or (c) re-run unchanged by owner decision (~1 in 6 risk)."
+        "remaining": "No agreed rule lets a locked scenario that no correct code can pass go back for rewriting during work; AC3 forbids a no-change re-run (not model variance) and a fix needs a requirement change.",
+        "recommended": "Owner picks: (a, recommended) rule change FR71+FR67: when task 1 has used its retry and fresh retry and still fails on a locked scenario, send the checks back to step-definition writing (counts toward the existing 2 send-back cap, owner sees a note); optionally with in-requirements hardening (step examples reset per-scenario state, check output keeps actual/expected values, trimOutput.ts:28); (b) narrower red-gate rule only (an error raised by the step file itself counts as a Given/When error) - catches 05 not 02; (c) re-run unchanged by owner decision (~1 in 3 risk per try)."
       }
     },
     "M52": {
