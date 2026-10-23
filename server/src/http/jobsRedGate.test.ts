@@ -119,9 +119,13 @@ const rewrite = reply("features/steps/greet.steps.ts", "// rewritten\n");
 
 // M51c: the example the step-definition request shows for the TypeScript kit, copied verbatim.
 const FAREWELL_STEPS = `import assert from "node:assert/strict";
-import { Then, When } from "@cucumber/cucumber";
+import { Before, Then, When } from "@cucumber/cucumber";
 
 let result: unknown;
+
+Before(() => {
+  result = undefined; // every scenario starts with nothing kept
+});
 
 When("I say farewell to {string}", async (name: string) => {
   const modulePath: string = "../../src/farewell.ts";
@@ -129,7 +133,7 @@ When("I say farewell to {string}", async (name: string) => {
     const mod = await import(modulePath);
     result = mod.farewell(name);
   } catch (error) {
-    result = error; // not written yet: keep the error for the Then step
+    result = error; // only the new code's error is kept for the Then step
   }
 });
 

@@ -464,10 +464,11 @@ from behave import then, when  # pyright: ignore[reportUnknownVariableType]
 
 @when("I say farewell to them")
 def step_farewell(context: Any) -> None:
+    name = context.name  # read what this scenario's own Given steps set, outside the try
     try:
         farewell = getattr(importlib.import_module("kit.farewell"), "farewell")
-        context.result = farewell(context.name)
-    except Exception as error:  # not written yet: keep the error for the Then step
+        context.result = farewell(name)
+    except Exception as error:  # only the new code's error is kept for the Then step
         context.result = error
 
 
@@ -477,9 +478,13 @@ def step_check(context: Any, expected: str) -> None:
 `;
 
 const TYPESCRIPT_EXAMPLE = `import assert from "node:assert/strict";
-import { Then, When } from "@cucumber/cucumber";
+import { Before, Then, When } from "@cucumber/cucumber";
 
 let result: unknown;
+
+Before(() => {
+  result = undefined; // every scenario starts with nothing kept
+});
 
 When("I say farewell to {string}", async (name: string) => {
   const modulePath: string = "../../src/farewell.ts";
@@ -487,7 +492,7 @@ When("I say farewell to {string}", async (name: string) => {
     const mod = await import(modulePath);
     result = mod.farewell(name);
   } catch (error) {
-    result = error; // not written yet: keep the error for the Then step
+    result = error; // only the new code's error is kept for the Then step
   }
 });
 
@@ -504,7 +509,9 @@ function notWrittenYet(language: Language): string {
         "names your file uses: leave out of the behave import line any of given/when/then that your file does not use). " +
         "So do not import the new code at the top of the file. In the When step, look it up at run time with " +
         "importlib.import_module and getattr, call it inside try/except Exception, and keep the result (or the error) on " +
-        "context; the Then step only asserts on what was kept. Example for a new function farewell in src/kit/farewell.py " +
+        "context; the Then step only asserts on what was kept. Each When reads only what its own scenario set (its own Given " +
+        "steps), read outside the try, never a value left over from an earlier scenario. Only the lookup of the new code and the call to it go " +
+        "inside the try: an error from the step file itself (such as a missing context attribute) must not be caught and kept for the Then. Example for a new function farewell in src/kit/farewell.py " +
         "(use your job's own module, function and steps):\n```python\n" +
         PYTHON_EXAMPLE +
         "```"
@@ -512,7 +519,10 @@ function notWrittenYet(language: Language): string {
         "does not exist yet, and on a call that does not match a function's current signature. So do not import the new " +
         "code at the top of the file. In the When step, load it with a dynamic import of a path held in a string variable " +
         "(await import(modulePath), which the typecheck does not resolve), call it inside try/catch, and keep the result " +
-        "(or the error) in a variable; the Then step only asserts on what was kept. Example for a new function farewell in " +
+        "(or the error) in a variable; the Then step only asserts on what was kept. Reset that variable before each scenario " +
+        "(a Before hook), so each When reads only what its own scenario set (its own Given steps), never a value left over from an earlier " +
+        "scenario. Only the import of the new code and the call to it go inside the try: an error from the step file itself must not be " +
+        "caught and kept for the Then. Example for a new function farewell in " +
         "src/farewell.ts (use your job's own module, function and steps):\n```typescript\n" +
         TYPESCRIPT_EXAMPLE +
         "```";
