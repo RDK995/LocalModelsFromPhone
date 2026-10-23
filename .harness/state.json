@@ -34243,7 +34243,7 @@
         "FR69"
       ],
       "traces": "FR67, FR69, AC78",
-      "status": "IN_PROGRESS",
+      "status": "BLOCKED",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "248788032b97de940ee9c74367a67d05f93ed8e4 on m51zzr-step-guidance-trim-values",
@@ -34253,13 +34253,17 @@
           "id": "M51zzr-AC1",
           "text": "Through the server API with a scripted fake Ollama, run without the live Mac: the step-definition request sent to the model has a TypeScript example that resets its kept state for each scenario, neither the TypeScript nor the Python example keeps an error raised by the step file itself (such as a missing `context` attribute) as a result for the `Then`, and the instructions say each `When` reads only what its own scenario set.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T1 Mid attempt 3 FAIL: old M51c-AC1 test jobsRedGate.test.ts:408 pins the old TypeScript example; work parked .harness/evidence/M51zzr/T1-parked/; BLOCKED for owner OK"
+          ]
         },
         {
           "id": "M51zzr-AC2",
           "text": "Automated tests prove that FR69's trimmed output of M51zzi try 7 job 02's recorded scenario failure keeps the `+ 'Hello, Dr Ada!'` / `- 'Hello, Ada!'` value lines (and pytest's equivalent assertion values), within the existing 2 000-character cap, and that the next worker message after such a scenario-check failure, through the server API, carries those values; the existing trimOutput tests pass unchanged.",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "T2 Mid attempt 3 PASS, verifier PASS .harness/evidence/M51zzr-T2-verifier.log: trimOutput.test.ts (try 7 job 02 fixture keeps + 'Hello, Dr Ada!' / - 'Hello, Ada!', cap, pytest, behave) and src/http/jobsTrimValues.test.ts (next worker message carries the values) 56 pass 0 fail, tsc exit 0; existing trimOutput tests unchanged; committed 90aeeb2"
+          ]
         },
         {
           "id": "M51zzr-AC3",
@@ -34279,8 +34283,47 @@
         "Planning note: Planned 2026-10-23 (owner decision 2026-10-23 after M51zzi try 7 (requirements Decisions, \"After M51zzi try 7: a locked check that keeps failing goes back\"), option 1 \"send a locked test that keeps failing back to be rewritten, counting as one of the job's two send-backs, with a note\", \"Just the hidden code (Recommended)\", \"After 2 failed goes (Recommended)\", \"Start the work over (Recommended)\", \"Note only, keeps going (Recommended)\", write-up agreed \"Yes, write it down (Recommended)\", agreed as FR67 amended, FR69 clarified, FR71 amended, AC77 and AC78 in requirements commit 1a874cb). Size/shape: 3 criteria (run it); shape OK (AC1 and AC2 through the server API with a scripted fake Ollama). Operational signals: none."
       ],
       "reviews": [],
-      "tasks": [],
-      "escalation": null
+      "tasks": [
+        {
+          "id": "M51zzr-T1",
+          "packet": ".harness/tasks/M51zzr-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "prompt-text change in one production file plus a new API test with the fake-Ollama pattern"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "FAIL",
+              "detail": "existing test jobsRedGate.test.ts M51c-AC1 pins the old TypeScript example verbatim (line 408); ladder stopped for an owner decision, not a capability failure; work parked in .harness/evidence/M51zzr/T1-parked/",
+              "artifact": ".harness/evidence/M51zzr-T1-worker.log"
+            }
+          ]
+        },
+        {
+          "id": "M51zzr-T2",
+          "packet": ".harness/tasks/M51zzr-T2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "line-selection change in a pure function used by every check, plus fixture and API tests"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "verifier": ".harness/evidence/M51zzr-T2-verifier.log",
+              "commit": "90aeeb2"
+            }
+          ]
+        }
+      ],
+      "escalation": "Problem:\nAn existing test pins the old TypeScript step-definition example word for word, and AC78 requires that example to change. server/src/http/jobsRedGate.test.ts:121-140 defines FAREWELL_STEPS (\"M51c: the example the step-definition request shows for the TypeScript kit, copied verbatim\") and the M51c-AC1 test asserts `expect(first).toContain(FAREWELL_STEPS)` (line 408) and also uses it as the fake model's step-file reply to prove the example passes the real tsc and cucumber-js red gate (lines 399, 411). M51zzr-AC1 requires the TypeScript example to reset its kept state per scenario (the old one has a module-level `let result` and no reset, the try 7 trap), so the request can no longer contain the old text; both cannot hold. AC62 (requirements line 1295) says its two named edits \"are the only allowed edits to existing tests\", and every earlier clash of this kind (M51zw, M51zzm, M51zzq) went to the owner.\n\nRequirement/milestone affected:\nM51zzr-AC1 (AC78, FR67 guidance); M51zzr-AC3 (end-of-batch full suite) waits on it. M51zzr-AC2 (FR69 trim) is done and committed (T2, 90aeeb2).\n\nAttempts made:\n1. T1 (Mid attempt 3, sonnet, ORDINARY_IMPLEMENTATION) changed stepDefinitions.ts (TypeScript example: `Before(() => { result = undefined; })`, `Before` imported; Python example reads `context.name` outside the try; instruction text: each When reads only what its own scenario set, only the new code's lookup and call go in the try, a step-file error is not caught and kept for the Then) and added server/src/http/jobsStepGuidance.test.ts (TypeScript and Python jobs through the API with a fake Ollama; both pass). Packet Tests exit 1: 63 pass, 1 fail, the M51c-AC1 test in jobsRedGate.test.ts; typecheck exit 0 (.harness/evidence/M51zzr-T1-worker.log). Per its packet the worker did not edit the old test and returned FAIL.\n2. Orchestrator check: `bun test src/http/jobsRedGate.test.ts -t M51c-AC1` on T1's tree: 0 pass 1 fail (the filtered run timed out at 240 s instead of reaching the assertion; the worker's whole-file run reached it). The new example's import line `import { Before, Then, When } ...` differs from FAREWELL_STEPS's `import { Then, When } ...`, so line 408 cannot pass with any example that meets AC1. Nothing in the repository resolves it: the request shows one example, and showing the old one as well would re-teach the trap. T1's work is parked, not committed: .harness/evidence/M51zzr/T1-parked/stepDefinitions.patch (`git apply --check` passes on 90aeeb2) and T1-parked/jobsStepGuidance.test.ts; the tree is back to HEAD for those files.\n\nRemaining issue:\nOwner OK needed to change one existing test: update FAREWELL_STEPS in jobsRedGate.test.ts to the new TypeScript example. The test then checks the same things as now (the example is in the request, and it passes the real tsc and cucumber-js red gate) against the new example. No other test edit.\n\nRecommended decision:\n(a) Recommended: allow that one constant edit (record it as an amendment to AC62's list of allowed existing-test edits, or as an AC78 note); the next implementation phase re-applies the parked T1 patch, makes the edit, verifies, then runs the end-of-batch full suite (AC3).\n(b) Keep the old test untouched: AC78's TypeScript part cannot be met; drop or reword that part of AC78 (a requirement change)."
     },
     "M51zzi": {
       "id": "M51zzi",
