@@ -249,10 +249,13 @@ function sendBacksUsed(job: Job): number {
   return job.proposals.filter((p) => p.checks_sent_back).length + (job.locked_check_send_backs?.length ?? 0);
 }
 
-/** FR67 (amended 2026-10-23): the scenario the retry (attempt 2) and the fresh retry (attempt 3) both failed on at the scenario check, or null. */
-function sameLockedScenario(retry: AttemptFailure | null, fresh: AttemptFailure, names: string[]): string | null {
-  if (!retry || retry.check !== "scenarios" || fresh.check !== "scenarios") return null;
-  const before = failedScenarioNames(retry, names);
+/**
+ * FR67 (amended 2026-10-23): the scenario the fresh retry (attempt 3) and the latest earlier attempt that reached any check both
+ * failed on at the scenario check, or null. `earlier` is that attempt's failure (attempts that reached no check are skipped over).
+ */
+function sameLockedScenario(earlier: AttemptFailure | null, fresh: AttemptFailure, names: string[]): string | null {
+  if (!earlier || earlier.check !== "scenarios" || fresh.check !== "scenarios") return null;
+  const before = failedScenarioNames(earlier, names);
   return failedScenarioNames(fresh, names).find((name) => before.includes(name)) ?? null;
 }
 
@@ -291,6 +294,8 @@ interface Ladder {
   split: boolean;
   asked: boolean;
   failure: AttemptFailure | null;
+  /** The latest failure of an attempt that reached a check (FR67's locked-check comparison skips attempts that reached none). */
+  checked: AttemptFailure | null;
   chosen: string | null;
 }
 
@@ -1944,7 +1949,7 @@ export class JobService {
     for (;;) {
       const task = job.plan!.tasks[index];
       const label = `Task ${index + 1} ("${task.goal}")`;
-      const ladder = ctx.ladders.get(task) ?? { attempts: 0, split: false, asked: false, failure: null, chosen: null };
+      const ladder = ctx.ladders.get(task) ?? { attempts: 0, split: false, asked: false, failure: null, checked: null, chosen: null };
       ctx.ladders.set(task, ladder);
       ladder.attempts += 1;
       const n = ladder.attempts;
@@ -1955,8 +1960,9 @@ export class JobService {
         this.stuckWithView(job, ctx, task, `The job reached its ${budget / 60000} minute time budget during ${label}.`, stuck);
         return false;
       }
-      // The previous attempt's failure, kept for FR67's locked-check comparison (attempt 2's when this is attempt 3).
-      const prior = ladder.failure;
+      // The latest earlier failure that reached a check, kept for FR67's locked-check comparison.
+      const prior = ladder.checked;
+      if (result.check !== null) ladder.checked = result;
       ladder.failure = result;
       ladder.chosen = null;
       ctx.last = result;
@@ -1989,7 +1995,7 @@ export class JobService {
         step("task_retry_fresh", "retried from the last commit in a fresh conversation with the failure output");
         continue;
       }
-      // FR71's rung (FR67, amended 2026-10-23): the retry and the fresh retry failed at the scenario check on the same scenario.
+      // FR71's rung (FR67, amended 2026-10-23): the fresh retry and the latest earlier attempt that reached a check failed at the scenario check on the same scenario.
       const locked = n === 3 ? sameLockedScenario(prior, result, task.scenarios) : null;
       if (locked !== null && sendBacksUsed(job) < MAX_MISLABEL_SEND_BACKS) {
         const pausedMs = await this.sendBackLockedChecks(job, index, worktree, ctx, locked, result, label, stuck);

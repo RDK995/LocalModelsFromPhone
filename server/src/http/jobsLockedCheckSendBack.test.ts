@@ -458,4 +458,49 @@ describe("M51zzq: a locked check that keeps failing goes back (AC77)", () => {
       expect(failed.some((n: string) => c.check.test(n))).toBe(true);
     }, 600000);
   }
+
+  // M51zzq-T5: the comparison is with the latest earlier attempt that reached any check; attempts that reached none are skipped over.
+  it("M51zzq-AC1: it fires when attempt 2 ran out of turns before any check and attempts 1 and 3 failed the same scenario; no split first", async () => {
+    const api = serverWith("skipped", { taskTurnCap: 2, taskWallMs: 600_000 });
+    const id = await approved(api, shoutOnly, [
+      goodSteps,
+      planOf(task("shout the greeting")),
+      ...failingAttempt, // attempt 1: fails the scenario check
+      read, read, // attempt 2: out of turns, never reaches a check
+      ...failingAttempt, // attempt 3: fails the scenario check on the same scenario
+      rewrittenSteps,
+      planOf(task("shout again")),
+      edit(GREET_LOUD), finish,
+    ]);
+    const job = await settled(api, id);
+    expect(job.state).toBe("ready_for_sign_off");
+    const k = kinds(job);
+    expect(k.filter((x) => x === "step_definitions_sent_back").length).toBe(1);
+    expect(k).not.toContain("task_split");
+    expect(k).not.toContain("task_split_skipped");
+    expect(k.indexOf("task_retry_fresh")).toBeLessThan(k.indexOf("step_definitions_sent_back"));
+    expect(job.locked_check_send_backs.length).toBe(1);
+    expect(job.locked_check_send_backs[0].scenario).toBe("Shout at Ann");
+    const writes = stepDefinitionRequests();
+    expect(writes.length).toBe(2);
+    expect(userText(writes[1])).toContain('The scenario that kept failing: "Shout at Ann"');
+  }, 600000);
+
+  it("M51zzq-AC4: it does not fire when attempt 1 failed one scenario, attempt 2 reached no check and attempt 3 failed a different scenario", async () => {
+    const api = serverWith("skipped-different", { taskTurnCap: 2, taskWallMs: 600_000 });
+    const id = await approved(api, shoutAndWhisper, [
+      bothSteps,
+      planOf(task("shout and whisper", ["Shout at Ann", "Whisper to Ann"])),
+      edit(GREET_WHISPER_ONLY), finish, // attempt 1: only "Shout at Ann" fails
+      read, read, // attempt 2: out of turns
+      edit(GREET_SHOUT_ONLY), finish, // attempt 3: only "Whisper to Ann" fails
+      "{}", "{}",
+      "{}", "{}",
+    ]);
+    const job = await settled(api, id);
+    expect(job.waiting_for).toBe("task_question");
+    expect(kinds(job)).not.toContain("step_definitions_sent_back");
+    expect(kinds(job)).toContain("task_split_skipped");
+    expect(job.locked_check_send_backs).toEqual([]);
+  }, 600000);
 });
