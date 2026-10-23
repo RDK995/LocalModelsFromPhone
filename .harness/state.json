@@ -34243,10 +34243,10 @@
         "FR69"
       ],
       "traces": "FR67, FR69, AC78",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "248788032b97de940ee9c74367a67d05f93ed8e4 on m51zzr-step-guidance-trim-values",
       "as_built": null,
       "criteria": [
         {

@@ -1892,7 +1892,7 @@ BLOCKED lifted to IN_PROGRESS 2026-10-23 on requirements commit 7edd4c9 (FR67 an
 
 ## M51zzr — The step-definition guidance no longer teaches the try 7 traps, and trimmed failure output keeps the actual and expected values
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1913,6 +1913,8 @@ C16 (jobs and projects, D-M36-1)
 - [ ] **M51zzr-AC3**: End of batch (M51zzq + M51zzr): the full server `bun test` suite passes, run as foreground groups whose counts are recorded (never in the background, one group per turn), plus typecheck; the mobile suite passes if the batch changed mobile files.
 
 ### Baseline
+
+248788032b97de940ee9c74367a67d05f93ed8e4 on m51zzr-step-guidance-trim-values
 
 ### Evidence
 
