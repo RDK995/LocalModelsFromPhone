@@ -1,0 +1,25 @@
+VERIFIER M51zzi-T25 (try 7)
+Verified at (UTC): 2026-10-23T05:31:30Z
+HEAD: a76bd552c73c934d58981a867f325bc4cc8f96d8 (commit time 2026-10-23T06:29:27+01:00)
+
+Command (as run):
+bash -c 'cd /Users/ryankenny/Projects/CodingHarnessv2/.harness/evidence/M51zzi/try7 && test "$(cat readiness.exit)" = 0 && ! grep -q "^FAIL" readiness.log && test -s restart.log && grep "asked for" live-run.log && pgrep -fl m51-live-jobs'
+Exit status: 0
+Output:
+2026-10-23T05:30:02.801Z 01-ts-farewell: job 4142a123-a9ae-468d-aa35-cf8a510fb9fa asked for
+46506 bash -c PHONE_MODELS_TOKEN_FILE=$HOME/.phone-models/token bun run scripts/m51-live-jobs.ts ...
+46509 bun run scripts/m51-live-jobs.ts --jobs-dir ../.harness/evidence/M51/jobs --out-dir ../.harness/evidence/M51zzi/try7
+
+Other checks:
+- git diff --name-only 3f4535a HEAD -- . ':!.harness' : empty
+- git status --porcelain: only ?? .harness/evidence/M51zzi/try1,try3,try4,try5,try6/.watch-seen.json (pre-existing) and ?? .harness/evidence/M51zzi/try7/ (task output)
+- restart.log: "restart time (UTC) 2026-10-23T05:29:47Z; kickstart calls: 1"; old pid 90638 runs 22 -> new pid 46391 runs 23 (launchctl print confirms runs=23 pid=46391)
+- readiness.exit: 0; no line beginning FAIL in readiness.log; all OK lines
+- readiness.log: job-model qwen3-coder-next:latest num_ctx=32768 review_model=qwen3.8:27b; ollama 0.32.14; started-after-head: 1792733387 > 1792733367
+- launch.log: launch 05:30:02Z; driver pids 46506 (bash), 46509 (bun); driver.pid=46509
+- live-run.exit: absent (driver still running at 05:31:30Z)
+- kickstart count in restart.log: 1
+
+Observation not attributed: try7/watch.py (5826 bytes, mtime 06:31 local) is in the try7 directory and is not in the packet's Files Allowed list; it is untracked, not in git diff. Source not established by this verifier.
+
+Result: PASS (packet Tests command exit 0; all listed checks observed)

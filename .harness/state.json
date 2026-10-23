@@ -34566,8 +34566,15 @@
           "id": "T25",
           "title": "try 7: one restart, readiness, launch",
           "packet": ".harness/tasks/M51zzi-T25.md",
-          "attempts": [],
-          "status": "PLANNED",
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "verifier": ".harness/evidence/M51zzi-T25-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
           "routing": {
             "tier": "Mid",
             "model": "sonnet",

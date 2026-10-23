@@ -1,0 +1,15 @@
+OK launchd: state=running pid=46391
+OK process-start: Fri 23 Oct 06:29:47 2026 (epoch 1792733387)
+OK commit: HEAD a76bd552c73c934d58981a867f325bc4cc8f96d8 descends from 5f73b8d
+OK started-after-head: process start 1792733387 > HEAD commit time 1792733367
+OK server-reply: GET /v1/state -> 200
+OK job-model-config: /Users/ryankenny/.phone-models/job-model.json: model=qwen3-coder-next:latest num_ctx=32768
+OK ollama-version: 0.32.14
+OK model-installed: qwen3-coder-next:latest in /api/tags
+failures: 0
+--- appended checks
+OK job-model.json: model=qwen3-coder-next:latest num_ctx=32768 review_model=qwen3.8:27b
+OK ollama list: qwen3-coder-next:latest and qwen3.8:27b both present
+OK ollama version 0.32.14
+OK head a76bd552c73c934d58981a867f325bc4cc8f96d8 (2026-10-23T06:29:27+01:00); new server start 06:29:47 local is after it
+OK post-restart jobs: total 125 {'stuck': 72, 'ready_for_sign_off': 46, 'thrown_away': 7} (before: total 125 stuck 72, ready 46, thrown_away 7)
