@@ -48,12 +48,12 @@ const auth = { Authorization: "Bearer t", "Content-Type": "application/json" };
 const servers: Array<ReturnType<typeof createServer>> = [];
 afterAll(() => servers.forEach((s) => s.stop(true)));
 
-function serverWith(name: string, limits: TaskLimits) {
+function serverWith(name: string, limits: TaskLimits, stepDefinitionReview = false) {
   const server = createServer({
     ollama: fakeOllama,
     port: 0,
     projects: { configFile },
-    jobs: { scenarioReview: false, stepDefinitionReview: false, jobsDir: join(base, `jobs-${name}`), worktreesDir: join(base, `wt-${name}`), taskLimits: { clock: () => clockMs, ...limits } },
+    jobs: { scenarioReview: false, stepDefinitionReview, jobsDir: join(base, `jobs-${name}`), worktreesDir: join(base, `wt-${name}`), taskLimits: { clock: () => clockMs, ...limits } },
   });
   servers.push(server);
   const port = () => server.port;
@@ -362,4 +362,100 @@ describe("M51zzq: a locked check that keeps failing goes back (AC77)", () => {
     expect(lastFailures.map((c: any) => c.check)).toEqual(["scenarios", "scenarios"]);
     expect(lastFailures.every((c: any) => c.output.includes("Whisper to Ann"))).toBe(true);
   }, 900000);
+
+  // M51zzq-T4: the rest of AC2 (the full chain runs again during the rewrite) and AC4 (non-scenario failures never fire it).
+  const pass = JSON.stringify({ verdict: "pass", reasons: [] });
+  const failingReview = (reason: string) => JSON.stringify({ verdict: "fail", reasons: [{ step: "the greeting shouts", reason }] });
+  const isReview = (r: any) => r.format?.properties?.verdict !== undefined;
+  /** The Then step takes a parameter its expression does not supply (the cucumber callback case: two parameters, one placeholder). */
+  const extraParamSteps = stepsReply(`import { greet } from "../../src/greet.ts";\n${HEAD}const loud = greet as (name: string, loud?: boolean) => string;\nThen("the greeting shouts {string}", (expected: string, extra: string) => {\n  assert.equal(loud("Ann", true), expected + extra);\n});\n`);
+  const SENT_BACK_FAILURES = [failingAttempt, failingAttempt, failingAttempt];
+
+  it("M51zzq-AC2: the step-definition review runs during the rewrite: a rejection uses an attempt and its reason goes into the next writer request", async () => {
+    const api = serverWith("review", { taskTurnCap: 2, taskWallMs: 600_000 }, true);
+    const reason = "the step does not check the upper case";
+    const id = await approved(api, shoutOnly, [
+      goodSteps, pass,
+      planOf(task("shout the greeting")),
+      ...SENT_BACK_FAILURES.flat(),
+      rewrittenSteps, failingReview(reason), // rewrite attempt 1: rejected by the review
+      rewrittenSteps, pass, // rewrite attempt 2: accepted
+      planOf(task("shout again")),
+      edit(GREET_LOUD), finish,
+    ]);
+    const job = await settled(api, id);
+    expect(job.state).toBe("ready_for_sign_off");
+    expect(kinds(job).filter((x) => x === "step_definitions_sent_back").length).toBe(1);
+    expect(requests.filter(isReview).length).toBe(3);
+    const writes = stepDefinitionRequests();
+    expect(writes.length).toBe(3);
+    expect(userText(writes[1])).toContain("REWRITE OF LOCKED STEP DEFINITIONS");
+    expect(userText(writes[2])).toContain("A reviewer read your step definitions and sent them back");
+    expect(userText(writes[2])).toContain(reason);
+    expect(job.events.filter((e: any) => e.kind === "red_gate").map((e: any) => e.detail)).toEqual(["attempt 1: passed", "attempt 2: passed"]);
+    expect(kinds(job).filter((x) => x === "checks_frozen").length).toBe(2);
+    expect(job.frozen_checks.files.some((f: any) => f.path === "features/steps/shout.steps.ts")).toBe(true);
+  }, 600000);
+
+  it("M51zzq-AC2: the TypeScript extra-parameter refusal applies during the rewrite: it uses an attempt and its reason goes into the next writer request", async () => {
+    const api = serverWith("param", { taskTurnCap: 2, taskWallMs: 600_000 });
+    const id = await approved(api, shoutOnly, [
+      goodSteps,
+      planOf(task("shout the greeting")),
+      ...SENT_BACK_FAILURES.flat(),
+      extraParamSteps, // rewrite attempt 1: refused
+      rewrittenSteps,
+      planOf(task("shout again")),
+      edit(GREET_LOUD), finish,
+    ]);
+    const job = await settled(api, id);
+    expect(job.state).toBe("ready_for_sign_off");
+    expect(kinds(job).filter((x) => x === "step_definitions_sent_back").length).toBe(1);
+    const checks = job.events.filter((e: any) => e.kind === "step_parameter_check");
+    expect(checks.length).toBe(1);
+    expect(checks[0].detail).toStartWith("attempt 1: failed");
+    const writes = stepDefinitionRequests();
+    expect(writes.length).toBe(3);
+    expect(userText(writes[2])).toContain("declares 2 parameters but its Cucumber expression supplies 1");
+    expect(job.events.filter((e: any) => e.kind === "red_gate").map((e: any) => e.detail)).toEqual(["attempt 1: passed", "attempt 2: passed"]);
+  }, 600000);
+
+  /** A reply that puts a file in the job's worktree and then finishes (the turn cap is 2, so it is the first reply of an attempt). */
+  const writeThenFinish = (wtName: string, relPath: string, content: string) => () => {
+    const dir = join(base, `wt-${wtName}`);
+    const [only] = [...new Bun.Glob("*").scanSync({ cwd: dir, onlyFiles: false })];
+    writeFileSync(join(dir, only, relPath), content);
+    return finish;
+  };
+  const LINT_ERROR = "export function greet(name: string, loud = false): string {\n  debugger;\n  return loud ? `HELLO, ${name}!` : `Hello, ${name}!`;\n}\n";
+  const UNIT_FAIL = 'import { it, expect } from "bun:test";\nit("always fails", () => {\n  expect(1).toBe(2);\n});\n';
+
+  const nonScenario: Array<{ label: string; check: RegExp; file: string; content: string; on: 2 | 3 }> = [
+    { label: "lint on attempt 2", check: /^lint$/, file: "src/greet.ts", content: LINT_ERROR, on: 2 },
+    { label: "lint on attempt 3", check: /^lint$/, file: "src/greet.ts", content: LINT_ERROR, on: 3 },
+    { label: "unit test on attempt 2", check: /^unit$/, file: "src/zz.test.ts", content: UNIT_FAIL, on: 2 },
+    { label: "unit test on attempt 3", check: /^unit$/, file: "src/zz.test.ts", content: UNIT_FAIL, on: 3 },
+    { label: "typecheck on attempt 3", check: /^typecheck$/, file: "src/greet.ts", content: GREET_TYPE_ERROR, on: 3 },
+  ];
+  for (const c of nonScenario) {
+    it(`M51zzq-AC4: it does not fire when ${c.label} fails instead of the scenario check; the split comes next`, async () => {
+      const name = `non-${c.label.replace(/\W+/g, "-")}`;
+      const api = serverWith(name, { taskTurnCap: 2, taskWallMs: 600_000 });
+      const attempt = (n: number) => (n === c.on ? [writeThenFinish(name, c.file, c.content), finish] : failingAttempt);
+      const id = await approved(api, shoutOnly, [
+        goodSteps,
+        planOf(task("shout the greeting")),
+        ...attempt(1), ...attempt(2), ...attempt(3),
+        "{}", "{}", // no usable split
+        "{}", "{}", // no usable question: the fixed options
+      ]);
+      const job = await settled(api, id);
+      expect(job.waiting_for).toBe("task_question");
+      expect(kinds(job)).not.toContain("step_definitions_sent_back");
+      expect(kinds(job)).toContain("task_split_skipped");
+      expect(job.locked_check_send_backs).toEqual([]);
+      const failed = job.checks.filter((c2: any) => c2.exit_status !== 0 && ["lint", "typecheck", "unit", "scenarios"].includes(c2.check)).map((c2: any) => c2.check);
+      expect(failed.some((n: string) => c.check.test(n))).toBe(true);
+    }, 600000);
+  }
 });
