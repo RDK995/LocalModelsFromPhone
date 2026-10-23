@@ -1892,7 +1892,32 @@ BLOCKED lifted to IN_PROGRESS 2026-10-23 on requirements commit 7edd4c9 (FR67 an
 
 ## M51zzr — The step-definition guidance no longer teaches the try 7 traps, and trimmed failure output keeps the actual and expected values
 
-Status: IN_PROGRESS
+Status: BLOCKED
+
+Problem:
+All 5 end-of-batch suite failures (T3 at 05a1b47) are old tests that conflict with the agreed 2026-10-23 rules (T4 diagnosis .harness/evidence/M51zzr/T4-diagnosis.md, verifier .harness/evidence/M51zzr-T4-verifier.log); no code bug. Fixing them needs edits to 4 existing test files (5 tests) beyond the owner's one permitted edit (FAREWELL_STEPS in server/src/http/jobsRedGate.test.ts only). AC62 says its listed edits "are the only allowed edits to existing tests"; every earlier clash (M51zw, M51zzm, M51zzq, M51zzr T1) went to the owner.
+- Failures 1-4 (server/scripts/m51-live-jobs.test.ts x2, server/src/http/jobsModelReplies.test.ts M51g-AC1, server/src/http/jobsThinkingOff.test.ts FR81 M51r-AC1/AC2): first bad commit dee35a4 (M51zzq T1; parent 14fd434 passes). Their fixtures fail task 1's scenario check on the same approved scenario "Shout at Ann" in attempts 2 and 3, so the AC77 locked-check send-back rung (server/src/jobs/jobs.ts:2005-2011, sameLockedScenario :256-260) fires before the split, as FR67 (amended) requires; the scripted split/task_question replies then go to the step-definition rewrite and the job ends stuck. Agreed text: FR67 "when a task's FR71 fresh retry fails at the task's scenario check on an approved scenario, and the latest earlier attempt on this task that reached any check also failed at the scenario check on that same scenario, the step definitions are sent back (FR71's new rung, before the split)" ... "It does not fire when the failing check is a lint, typecheck or unit-test failure".
+- Failure 5 (server/src/http/jobsRedGatePython.test.ts M51c-AC1): first bad commit 05a1b47 (M51zzr T1). Its FAREWELL_STEPS (:122-140) is a verbatim copy of the old PYTHON_EXAMPLE (server/src/jobs/stepDefinitions.ts:459), which AC78 required to change ("neither example keeps an error raised by the step file itself"). The Python twin of the owner-approved TypeScript edit, but not covered by that OK (it named jobsRedGate.test.ts only).
+
+Requirement/milestone affected:
+M51zzr-AC3 (end-of-batch full suite); AC62 (allowed existing-test edits); AC77/AC78. M51zzr-AC1 and AC2 are done and committed. M51zzi try 8 waits on M51zzr DONE.
+
+Attempts made:
+1. T3 (Cheap attempt 1) end-of-batch full suite at 05a1b47: server 1525 pass / 5 fail (19 foreground groups), mobile 1033/0, typechecks 0; each failure also fails alone.
+2. T4 (Top attempt 4, opus, AMBIGUOUS) read-only diagnosis, PASS: per-failure first bad commit with passing parent (bisected in scratch worktrees: 5291602 47/0, 14fd434 47/0, dee35a4 43/4, 90aeeb2 43/4), probe at 05a1b47 logging step_definitions_sent_back "Scenario \"Shout at Ann\" kept failing on task 1 (attempts 2 and 3)", all 5 classed OLD_TEST_CONFLICTS_WITH_AGREED_RULE. Candidate test edits applied only in a scratch worktree at 05a1b47: the 4 files 47 pass / 0 fail (exact diff in .harness/evidence/M51zzr-T4-worker.log, "candidate test edits"). Worktrees removed.
+3. Verifier (T4): packet Tests at aac24de exit 1, 42 pass / 5 fail, exactly the 5; no source/test change; rung code, fixtures and FAREWELL_STEPS-vs-old-PYTHON_EXAMPLE identity confirmed from the files; FR67 quotes verbatim; flagged that the existing owner OK does not cover jobsRedGatePython.test.ts.
+
+Remaining issue:
+Owner OK needed for these existing-test edits (none to production code), each keeping the test checking what it was written to check:
+(i) m51-live-jobs.test.ts: add a worker edit that introduces a type error (src/greet.ts `const n: number = name;`) and use it as task 1's 3rd reply and task 2's (in place of `finish` / `brk`), and as the 3rd reply in the "no scripted answer" test, so attempt 2 fails a typecheck and the rung does not fire (FR67's different-check rule) - same pattern M51zzq used for the M45 jobsLadder test.
+(ii) jobsModelReplies.test.ts: let the fake accept a function reply (as jobsLadder.test.ts already does) and make attempt 2 write a type error then finish.
+(iii) jobsThinkingOff.test.ts: attempt 3's second turn becomes an edit with a type error (read, typeErrEdit, finish); attempt 2 unchanged; 12-request count and w[6]/w[7] assertions unchanged.
+(iv) jobsRedGatePython.test.ts: FAREWELL_STEPS updated to the new Python example (the twin of the approved TypeScript edit); assertions unchanged.
+
+Recommended decision:
+(a) Recommended: allow edits (i)-(iv), recorded as an amendment to AC62's list of allowed existing-test edits (as M51zw/M51zzm/M51zzq/M51zzr T1); the next implementation phase applies them as a task (Mid), verifies the 4 files, commits, then re-runs the full server suite as foreground groups (AC3).
+(b) Allow only (iv) and change the rule instead for (i)-(iii): a requirement change to FR67/AC77 so the rung does not fire in those fixtures - not recommended, the rung is behaving as agreed.
+
 
 ### Outcome
 
@@ -1917,6 +1942,8 @@ C16 (jobs and projects, D-M36-1)
 248788032b97de940ee9c74367a67d05f93ed8e4 on m51zzr-step-guidance-trim-values
 
 ### Evidence
+
+- M51zzr-AC3: T4 (Top attempt 4, opus, AMBIGUOUS) read-only diagnosis PASS (.harness/evidence/M51zzr/T4-diagnosis.md, worker log .harness/evidence/M51zzr-T4-worker.log); verifier .harness/evidence/M51zzr-T4-verifier.log: packet Tests at aac24de exit 1, 42 pass / 5 fail (exactly the 5 expected), no source/test change, mechanisms and quotes confirmed. All 5 OLD_TEST_CONFLICTS_WITH_AGREED_RULE: 1-4 first bad dee35a4 (AC77 send-back rung fires before the split on "Shout at Ann"), 5 first bad 05a1b47 (Python FAREWELL_STEPS copy of old example). Owner OK needed for 4 existing test files; BLOCKED (see top). Tasks: T4 - Top attempt 4 PASS.
 
 - M51zzr-AC2: T2 (Mid attempt 3, sonnet, ORDINARY_IMPLEMENTATION) PASS; verifier PASS (.harness/evidence/M51zzr-T2-verifier.log): packet Tests `bun test src/jobs/trimOutput.test.ts src/http/jobsTrimValues.test.ts src/jobs/stepFileChecks.test.ts src/jobs/taskChecks.test.ts && bun run typecheck` exit 0, 56 pass 0 fail, tsc clean; trimOutput.test.ts additions only (existing tests unchanged); red check on baseline trimOutput.ts: 3 of the 6 new trimOutput tests fail (try 7 job 02 fixture keeps `+ 'Hello, Dr Ada!'` / `- 'Hello, Ada!'`, cap with noise, diff-line cap), pytest/behave/list-line tests pin existing behaviour; API test jobsTrimValues.test.ts asserts the next worker message after a real cucumber-js scenario failure carries the node value lines. Committed 90aeeb2.
 - M51zzr-AC1: T1 FAIL (existing-test clash, see BLOCKED above); work parked in .harness/evidence/M51zzr/T1-parked/.

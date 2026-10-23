@@ -34243,7 +34243,7 @@
         "FR69"
       ],
       "traces": "FR67, FR69, AC78",
-      "status": "IN_PROGRESS",
+      "status": "BLOCKED",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "248788032b97de940ee9c74367a67d05f93ed8e4 on m51zzr-step-guidance-trim-values",
@@ -34271,7 +34271,8 @@
           "text": "End of batch (M51zzq + M51zzr): the full server `bun test` suite passes, run as foreground groups whose counts are recorded (never in the background, one group per turn), plus typecheck; the mobile suite passes if the batch changed mobile files.",
           "status": "PENDING",
           "evidence": [
-            "T3 Cheap attempt 1 at 05a1b47: server 1525 pass / 5 fail (19 foreground groups, 145 files reconciled), mobile 1033/0, typechecks 0 (.harness/evidence/M51zzr/suite/full-suite-summary.md); NOT MET; diagnosis T4 pending"
+            "T3 Cheap attempt 1 at 05a1b47: server 1525 pass / 5 fail (19 foreground groups, 145 files reconciled), mobile 1033/0, typechecks 0 (.harness/evidence/M51zzr/suite/full-suite-summary.md); NOT MET; diagnosis T4 pending",
+            "T4 Top attempt 4 (opus, AMBIGUOUS) read-only diagnosis PASS, verifier .harness/evidence/M51zzr-T4-verifier.log (packet Tests exit 1, 42/5, exactly the 5): all 5 OLD_TEST_CONFLICTS_WITH_AGREED_RULE (1-4 dee35a4 AC77 rung before split; 5 05a1b47 Python FAREWELL_STEPS); candidate edits 47/0 in scratch worktree; owner OK needed for edits to m51-live-jobs.test.ts, jobsModelReplies.test.ts, jobsThinkingOff.test.ts, jobsRedGatePython.test.ts; BLOCKED"
           ]
         }
       ],
