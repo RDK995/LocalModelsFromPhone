@@ -33950,7 +33950,7 @@
         "FR71"
       ],
       "traces": "FR67, FR71, FR69, AC77",
-      "status": "IN_PROGRESS",
+      "status": "BLOCKED",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "529160287d8c3fd6f469744d4c6508f21ea7c9cb on m51zzq-locked-check-send-back",
@@ -34063,8 +34063,16 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "offline replays of try 7 job 02 and 05 records through the server API (after T1)"
           },
-          "attempts": [],
-          "status": "PENDING"
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "result": "FAIL",
+              "evidence": ".harness/evidence/M51zzq-T3-worker.log",
+              "note": "replays reproduce try 7 jobs 02 and 05 faithfully up to task 1's fresh retry, but the rung does not fire: in both records the retry (attempt 2) ran out of turns without finishing, so it never reached the scenario check (records: no check_failed between task_retry and task_retry_fresh). sameLockedScenario requires attempt 2 to have failed the scenario check. Requirement conflict (FR71/AC77 rule text vs AC77/M51zzq-AC5 replay clause), not a coding difficulty: ladder not climbed. Tests parked in .harness/evidence/M51zzq/T3-parked-jobsLockedCheckReplay0{2,5}.test.ts"
+            }
+          ],
+          "status": "BLOCKED"
         },
         {
           "id": "M51zzq-T4",
@@ -34075,11 +34083,20 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "coverage-gap API tests for AC2 (FR78 review + TS extra-parameter refusal during the rewrite) and AC4 (no firing on lint / unit-test / attempt-3 non-scenario failure) with the existing fake-Ollama fixtures"
           },
-          "attempts": [],
-          "status": "PENDING"
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "evidence": ".harness/evidence/M51zzq-T4-verifier.log",
+              "note": "7 tests added (FR78 review and TS extra-parameter refusal during the rewrite; no firing on lint@2, lint@3, unit@2, unit@3, typecheck@3); serverWith helper gained stepDefinitionReview=false default; verifier 14/0, tsc 0, tests weakened NO"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "cbdce77"
         }
       ],
-      "escalation": "Problem:\nThe new rule (FR71 as amended 2026-10-23, FR67 \"A locked check that keeps failing goes back\") collides with one existing test. server/src/http/jobsLadder.test.ts, test \"retry with the failure output, retry from the last commit in a fresh conversation, a split, a question answered through the API, then attempt 5; the cap makes it stuck\" (M45-AC1/AC2), scripts attempts 2 and 3 both failing the scenario check on \"Shout at Ann\". Under the amended rule that exact case must now send the step definitions back instead of splitting, so the test fails at jobsLadder.test.ts:147 (expect(waiting.state).toBe(\"waiting_for_you\")). Passing it needs an edit to an existing test, which the harness may not make without the owner's OK (same pattern as M51zzm).\n\nRequirement/milestone affected:\nM51zzq (M51zzq-AC1, M51zzq-AC4; FR67/FR71 amended, AC77). Old test: M45-AC1/AC2 ladder test in server/src/http/jobsLadder.test.ts.\n\nAttempts made:\n1. M51zzq-T1 (Top, opus, attempt 4): built the rung, the step-definition rewrite and the start-over; 6 new tests pass (jobsLockedCheckSendBack.test.ts); typecheck 0; jobsMislabelSendBack/StuckReason/RedGate 35/0. Worker returned BLOCKED on the one old ladder test.\n2. Clash survey (.harness/evidence/M51zzq/T1-clash-survey.log): with T1 applied, jobsLadder 5/1 (the one test above); jobsSplitReplay04 2/0, jobsSplitNewTest 5/0, jobsStuckExits 6/0, jobsStuckReason 13/0, jobsFailureScenarioLines 2/0, jobsGuards 7/0, jobsFailFirst 4/0, jobsRestart 6/0, jobsStop 6/0, jobsSendBack 2/0, jobsLockedCheckSendBack 6/0. No other test file mentions task_split/task_retry_fresh. Only that one test clashes.\n3. T1 work parked, not committed: .harness/evidence/M51zzq/T1-parked.patch (jobs.ts, jobStore.ts, worktree.ts; applies cleanly to d0c956a) and .harness/evidence/M51zzq/T1-parked-jobsLockedCheckSendBack.test.ts. T2 (phone note) is accepted and committed (d0c956a).\n\nRemaining issue:\nThe old test's fixture must change, or it must expect the send-back, before T1 can be verified and committed.\n\nRecommended decision:\nAllow one edit to that old test's fixture: make attempt 2 fail a different check (for example the unit test) so the new rung does not fire, and the test still proves the rest of the old ladder unchanged (retry, fresh retry, split, owner question, attempt cap). The new rung itself stays proved by the new tests. Alternative: rewrite the old test to expect the send-back (loses its check of split/question/cap in that path, which AC4's cap-spent test partly covers).",
+      "escalation": "Problem:\nM51zzq-AC5 (AC77's last sentence) cannot be met by the rule as written in FR71/AC77, because the two try 7 records do not contain the case the rule describes. The rule fires \"when a task's retry and its fresh retry both fail at the task's scenario check on the same approved scenario\". In both M51zzi try 7 records, task 1's retry (attempt 2) never reached the scenario check: it ran out of worker turns without finishing. Only attempt 1 and attempt 3 (the fresh retry) failed the scenario check, on the same scenario. So the rung, built to the text (sameLockedScenario in server/src/jobs/jobs.ts requires attempt 2's failure to be a scenarios-check failure), correctly does not fire, and the replays go to the split exactly as try 7 did.\n\nDemonstration (record events, .harness/evidence/M51zzi/try7/records/):\n- 02-ts-greet-title.json: 05:39:08 check_failed (scenarios, attempt 1); 05:39:25 task_retry; 05:39:50 task_retry_fresh (no check_failed between them: attempt 2 = model calls 12-31, exactly 20 turns, the turn cap, no finish); 05:40:01 check_failed (scenarios, attempt 3); 05:40:24 task_split.\n- 05-py-greet-shout.json: 06:18:50 and 06:19:15 check_failed (scenarios, attempt 1); 06:19:17 task_retry; 06:19:39 task_retry_fresh (no check_failed between: attempt 2 had no finish); 06:19:46 and 06:20:31 check_failed (attempt 3); 06:20:38 task_split.\n- T3 (Mid) replay tests reproduce both up to that point on the real red gate and checks and end task_split_skipped -> task_question, with no step_definitions_sent_back (.harness/evidence/M51zzq-T3-worker.log).\nNothing in the repository resolves it: the only other record of attempt 2's outcome is the turn-cap failure with no check.\n\nRequirement/milestone affected:\nM51zzq-AC5 and M51zzq-AC1 (AC77; FR71 and FR67 \"A locked check that keeps failing goes back\", requirements.md lines 647-649, 711-712, 1443-1459).\n\nAttempts made:\n1. T1 (Top) built the rung, rewrite and start-over to the agreed text; accepted dee35a4 (verifier 48/0, tsc 0). T2 phone note accepted d0c956a. T4 (Mid) test gaps for AC2/AC4 accepted (verifier 14/0, tsc 0).\n2. T3 (Mid, attempt 3) replays: both fail as described above; worker returned FAIL without weakening assertions. Orchestrator checked the records directly (events listed above) and confirmed. Not escalated to Top: the cause is the rule's wording against the records, not coding difficulty.\n\nRemaining issue:\nEither the rule must count a retry that ended without reaching any check (e.g. out of turns) as not breaking the pair, or the replay criterion must change. Which one is the owner's call: it changes when work is thrown away and started over.\n\nRecommended decision:\nOption 1 (recommended): amend FR71/AC77 so the rung fires when the fresh retry fails the scenario check on a scenario that also failed the scenario check in the task's previous scenario-check failure on this task (attempt 1 or 2), provided no attempt in between failed a different check (lint, typecheck, unit test); an attempt that ended without any check (out of turns, no finish) does not break the pair. This matches the owner's \"After 2 failed goes\" and makes both try 7 replays fire; the T3 tests are parked ready (.harness/evidence/M51zzq/T3-parked-*.test.ts). Small code change in sameLockedScenario plus one more AC4-style test. Option 2: keep the rule; reword AC5 to replay a constructed record (or say the try 7 jobs would still split) - try 8 would then likely hit the same wall again for jobs like 02 and 05.",
       "owner_decision": "Owner decision (2026-10-23, verbatim): \"Tweak its 2nd failure (Recommended)\". Question asked, verbatim: \"The first fix is built, but one old test now gets in its way. The new rule says: if a task fails the same locked check twice in a row, send that check back to be rewritten. One old test was set up on exactly that situation, because it was checking what happens next: split the task, ask you, then give up at the limit. Under the new rule the test never gets that far. Everything else still passes. Changing an old test needs your OK. What should we do?\" Options: \"Tweak its 2nd failure (Recommended)\" - make the old test's second failure a different kind so the new rule does not step in, the test keeps checking split, ask and give up exactly as before; \"Make it expect send-back\"; \"Stop here\". Effect: one edit to the M45-AC1/AC2 ladder test in server/src/http/jobsLadder.test.ts so attempt 2 (or 3) fails a check other than the same scenario, keeping its split/question/cap assertions. BLOCKED lifted to IN_PROGRESS. Next: re-apply the parked T1 patch and test, re-run T1 at Top with that permission, verify, commit; then T3 replays (Mid)."
     },
     "M51zzr": {
