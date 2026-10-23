@@ -1792,7 +1792,7 @@ c8cf08226248c8ae6352cf6a4917f688cb0d239f on m51zzp-proposal-reject-way-through
 
 ## M51zzq — A locked check that keeps failing on the same scenario is sent back for its step definitions to be rewritten, and the work starts over
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1806,13 +1806,15 @@ C16 (jobs and projects, D-M36-1)
 
 ### As-Built
 
+.harness/as-built/M51zzq.md - RECORDED: 12/12 files attributed; C1, C16; claim mismatch: C1 (phone screens) observed but not claimed (claimed C16 only)
+
 ### Acceptance Criteria
 
-- [ ] **M51zzq-AC1**: Through the server API with a scripted fake Ollama, run without the live Mac: when a task's FR71 fresh retry fails at the task's scenario check on an approved scenario and the latest earlier attempt that reached any check failed the scenario check on the same scenario (attempts that reached no check, e.g. out of turns, are skipped over), the job sends its step definitions back before any split, including when the retry between them ended without reaching any check, and not when that retry failed a typecheck; and the step-definition writer's request names the scenario and carries its trimmed failure output (FR69), the worker's reason from its last finish and the step-definition files being replaced.
-- [ ] **M51zzq-AC2**: Through the server API with a scripted fake Ollama: the rewrite passes the full FR67 chain again (FR79 lint and typecheck, FR78 step-definition review, the TypeScript extra-parameter refusal, the red gate running against the job's starting commit) with a fresh 4 attempts; the approved `.feature` files are unchanged, a rewrite that changes them is refused, and the owner approves nothing again; the new step files replace the old hashes.
-- [ ] **M51zzq-AC3**: Through the server API with a scripted fake Ollama: after the rewrite the job branch returns to the job's starting commit (earlier task commits discarded from the branch and kept in the job's record), planning and the task ladders start afresh (FR68's 3 plan attempts, a fresh FR71 ladder and attempt cap per task) while FR71's job time budget keeps running; the phone shows the sent-back note naming the scenario and why, and the job does not wait for the owner.
-- [ ] **M51zzq-AC4**: Through the server API with a scripted fake Ollama: this send-back and a mislabel send-back share the cap of 2 per job, and once it is spent the task goes on to the split, the owner question and the attempt cap as before; the send-back does not fire on a lint, typecheck or unit-test failure, or when the two attempts compared fail on different scenarios.
-- [ ] **M51zzq-AC5**: Offline replays of M51zzi try 7's job 02 and job 05 records (`.harness/evidence/M51zzi/try7/records/`) through the server API, with the fake model replying as recorded up to that point, show the send-back firing at task 1's fresh-retry failure instead of the split.
+- [x] **M51zzq-AC1**: Through the server API with a scripted fake Ollama, run without the live Mac: when a task's FR71 fresh retry fails at the task's scenario check on an approved scenario and the latest earlier attempt that reached any check failed the scenario check on the same scenario (attempts that reached no check, e.g. out of turns, are skipped over), the job sends its step definitions back before any split, including when the retry between them ended without reaching any check, and not when that retry failed a typecheck; and the step-definition writer's request names the scenario and carries its trimmed failure output (FR69), the worker's reason from its last finish and the step-definition files being replaced.
+- [x] **M51zzq-AC2**: Through the server API with a scripted fake Ollama: the rewrite passes the full FR67 chain again (FR79 lint and typecheck, FR78 step-definition review, the TypeScript extra-parameter refusal, the red gate running against the job's starting commit) with a fresh 4 attempts; the approved `.feature` files are unchanged, a rewrite that changes them is refused, and the owner approves nothing again; the new step files replace the old hashes.
+- [x] **M51zzq-AC3**: Through the server API with a scripted fake Ollama: after the rewrite the job branch returns to the job's starting commit (earlier task commits discarded from the branch and kept in the job's record), planning and the task ladders start afresh (FR68's 3 plan attempts, a fresh FR71 ladder and attempt cap per task) while FR71's job time budget keeps running; the phone shows the sent-back note naming the scenario and why, and the job does not wait for the owner.
+- [x] **M51zzq-AC4**: Through the server API with a scripted fake Ollama: this send-back and a mislabel send-back share the cap of 2 per job, and once it is spent the task goes on to the split, the owner question and the attempt cap as before; the send-back does not fire on a lint, typecheck or unit-test failure, or when the two attempts compared fail on different scenarios.
+- [x] **M51zzq-AC5**: Offline replays of M51zzi try 7's job 02 and job 05 records (`.harness/evidence/M51zzi/try7/records/`) through the server API, with the fake model replying as recorded up to that point, show the send-back firing at task 1's fresh-retry failure instead of the split.
 
 ### Baseline
 
@@ -1873,6 +1875,8 @@ BLOCKED lifted to IN_PROGRESS 2026-10-23 on requirements commit 7edd4c9 (FR67 an
   - OPTIONAL (reason wording, phone note repeats scenario): T7, Cheap attempt 1 PASS, commit 089bd9a. Reason now `Scenario "X" kept failing on task N (attempts A and 3), so its step definitions were sent back to be rewritten.` with A the attempt compared (threaded from climbLadder via Ladder.checkedAttempt); phone note shows the reason alone. Verifier .harness/evidence/M51zzq-T7-verifier.log (server 20/0, tsc 0, mobile 77/0, tests weakened NO; new guard redundant, no firing change).
   - Files changed: mobile/src/ui/jobsScreen.test.ts, mobile/src/ui/jobsScreen.ts, server/src/http/jobsLockedCheckReplay02.test.ts, server/src/http/jobsLockedCheckReplay05.test.ts, server/src/http/jobsLockedCheckResume.test.ts (new), server/src/http/jobsLockedCheckSendBack.test.ts, server/src/jobs/jobStore.ts, server/src/jobs/jobs.ts (plus .harness/ records).
   - Files not named by the report: jobsLockedCheckSendBack.test.ts (expected wording + one added "(attempts 1 and 3)" assertion), jobsLockedCheckReplay02.test.ts, jobsLockedCheckReplay05.test.ts and mobile/src/ui/jobsScreen.test.ts (expected wording only; two mobile test titles reworded). jobStore.ts holds LockedCheckSendBack, named in the IMPORTANT finding's suggested correction.
+
+- Cycle 2 (sonnet, Mid: correction tasks T6 Mid, T7 Cheap; scope widened to the whole milestone because corrections changed files no cycle-1 finding named, correction diff 6e8529525b2cdd508a9c7070434b2cd743dd10b2..4503877 read first): PASS, 0 findings; AC1-AC5 all PASS. Validation .harness/evidence/M51zzq-review.log (server 35/0 over 6 focused files, tsc 0, mobile 77/0). No report file (passing review). Cycle 1 ran at opus (T1 Top in the implementation diff).
 
 ### Review Cycles
 
