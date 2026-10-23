@@ -34013,7 +34013,17 @@
       "planning_notes": [
         "Planning note: Planned 2026-10-23 (owner decision 2026-10-23 after M51zzi try 7 (requirements Decisions, \"After M51zzi try 7: a locked check that keeps failing goes back\"), option 1 \"send a locked test that keeps failing back to be rewritten, counting as one of the job's two send-backs, with a note\", \"Just the hidden code (Recommended)\", \"After 2 failed goes (Recommended)\", \"Start the work over (Recommended)\", \"Note only, keeps going (Recommended)\", write-up agreed \"Yes, write it down (Recommended)\", agreed as FR67 amended, FR69 clarified, FR71 amended, AC77 and AC78 in requirements commit 1a874cb). Size/shape: 5 criteria (run it); shape OK (exercised through a real entry point: the server API with a scripted fake Ollama). Operational signals: CONCURRENCY_LIFECYCLE (one; seam check done, see Outcome; not split further). Routing hint for the implementer: the start-over (branch/worktree reset and fresh ladders) is lifecycle work, likely Top on its own merits."
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "CHANGES_REQUIRED",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "529160287d8c3fd6f469744d4c6508f21ea7c9cb..6e85295",
+          "artifact": ".harness/reviews/M51zzq-cycle1.md",
+          "validation_log": ".harness/evidence/M51zzq-review.log",
+          "pre_correction": "6e8529525b2cdd508a9c7070434b2cd743dd10b2"
+        }
+      ],
       "tasks": [
         {
           "id": "M51zzq-T1",

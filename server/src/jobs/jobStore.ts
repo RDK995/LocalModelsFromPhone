@@ -193,6 +193,8 @@ export interface LockedCheckSendBack {
   worker_reason: string;
   replaced_files: string[];
   discarded_commits: Array<{ sha: string; subject: string }>;
+  /** The frozen-checks commit the replaced files were read from (absent in older records and when the checks had no commit). */
+  frozen_commit?: string;
 }
 
 /** A job check: one of the task checks, or an approved package install (FR70). */

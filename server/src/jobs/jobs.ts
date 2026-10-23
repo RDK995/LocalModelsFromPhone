@@ -2076,7 +2076,7 @@ export class JobService {
       const workerReason = failure.workerReason ?? "";
       job.locked_check_send_backs = [
         ...(job.locked_check_send_backs ?? []),
-        { at, task: index, scenario, reason, output, worker_reason: workerReason, replaced_files: replacedFiles, discarded_commits: discarded },
+        { at, task: index, scenario, reason, output, worker_reason: workerReason, replaced_files: replacedFiles, discarded_commits: discarded, ...(frozen.commit ? { frozen_commit: frozen.commit } : {}) },
       ];
       ctx.steps.push(`${label}: ${reason}`);
       job.events.push({ at, kind: "step_definitions_sent_back", detail: reason });
@@ -2120,11 +2120,13 @@ export class JobService {
     const replaced: Array<{ path: string; content: string }> = [];
     for (const path of last.replaced_files) {
       let content = "(its earlier content is not available after the restart)";
-      if (from) {
+      for (const ref of [last.frozen_commit, from ? `${from}^` : undefined]) {
+        if (!ref) continue;
         try {
-          content = await fileAtCommit(worktree, `${from}^`, path);
+          content = await fileAtCommit(worktree, ref, path);
+          break;
         } catch {
-          // keep the note
+          // try the next source, else keep the note
         }
       }
       replaced.push({ path, content });
