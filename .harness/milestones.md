@@ -1792,7 +1792,7 @@ c8cf08226248c8ae6352cf6a4917f688cb0d239f on m51zzp-proposal-reject-way-through
 
 ## M51zzq — A locked check that keeps failing on the same scenario is sent back for its step definitions to be rewritten, and the work starts over
 
-Status: BLOCKED
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1821,6 +1821,9 @@ C16 (jobs and projects, D-M36-1)
 ### Evidence
 
 - Tasks: T1 server rung + rewrite + start-over (Top, DIFFICULT_CONCURRENCY, .harness/tasks/M51zzq-T1.md); T2 phone note (Cheap, BOUNDED_LOW_RISK, .harness/tasks/M51zzq-T2.md); T3 try 7 job 02/05 replays (Mid, ORDINARY_IMPLEMENTATION, after T1).
+
+Owner decision:
+Owner decision (2026-10-23, verbatim): "Tweak its 2nd failure (Recommended)". Question asked, verbatim: "The first fix is built, but one old test now gets in its way. The new rule says: if a task fails the same locked check twice in a row, send that check back to be rewritten. One old test was set up on exactly that situation, because it was checking what happens next: split the task, ask you, then give up at the limit. Under the new rule the test never gets that far. Everything else still passes. Changing an old test needs your OK. What should we do?" Options: "Tweak its 2nd failure (Recommended)" - make the old test's second failure a different kind so the new rule does not step in, the test keeps checking split, ask and give up exactly as before; "Make it expect send-back"; "Stop here". Effect: one edit to the M45-AC1/AC2 ladder test in server/src/http/jobsLadder.test.ts so attempt 2 (or 3) fails a check other than the same scenario, keeping its split/question/cap assertions. BLOCKED lifted to IN_PROGRESS. Next: re-apply the parked T1 patch and test, re-run T1 at Top with that permission, verify, commit; then T3 replays (Mid).
 
 ### Validation
 
