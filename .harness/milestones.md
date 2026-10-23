@@ -1792,7 +1792,7 @@ c8cf08226248c8ae6352cf6a4917f688cb0d239f on m51zzp-proposal-reject-way-through
 
 ## M51zzq — A locked check that keeps failing on the same scenario is sent back for its step definitions to be rewritten, and the work starts over
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -1826,6 +1826,8 @@ C16 (jobs and projects, D-M36-1)
 - T3 try 7 job 02/05 replays: Mid attempt 3 FAIL - rung does not fire because attempt 2 never reached the scenario check in either record (see escalation); ladder not climbed (requirement conflict, not capability). Tests parked: .harness/evidence/M51zzq/T3-parked-jobsLockedCheckReplay02.test.ts, T3-parked-jobsLockedCheckReplay05.test.ts; log .harness/evidence/M51zzq-T3-worker.log. Routed Mid: ORDINARY_IMPLEMENTATION.
 - Tasks: T1 server rung + rewrite + start-over (Top, DIFFICULT_CONCURRENCY, .harness/tasks/M51zzq-T1.md); T2 phone note (Cheap, BOUNDED_LOW_RISK, .harness/tasks/M51zzq-T2.md); T3 try 7 job 02/05 replays (Mid, ORDINARY_IMPLEMENTATION, after T1).
 
+- T5 amended rule (latest earlier attempt that reached any check; no-check attempts skipped) + AC77 tests (fires after out-of-turns retry; no fire when no-check retry then different scenario; typecheck-retry case = existing test) + restored T3 replays: Mid attempt 3 PASS, commit 722bda2 (.harness/evidence/M51zzq-T5-verifier.log: 26 pass 0 fail, tsc 0, files allowed, tests weakened NO; replays differ from parked originals by comments and locked_check_send_backs task 1 -> 0, the 0-based index). Routed Mid: ORDINARY_IMPLEMENTATION. T3 superseded by T5.
+- Criteria pointers: AC1 jobsLockedCheckSendBack.test.ts main test + out-of-turns test; AC2 main test + T4 rewrite-chain tests; AC3 main test + budget test + T2 phone note; AC4 T1/T4/T5 non-firing and cap tests, jobsLadder.test.ts M45 edit still passes; AC5 jobsLockedCheckReplay02/05.test.ts.
 Owner decision:
 Owner decision (2026-10-23, verbatim): "Tweak its 2nd failure (Recommended)". Question asked, verbatim: "The first fix is built, but one old test now gets in its way. The new rule says: if a task fails the same locked check twice in a row, send that check back to be rewritten. One old test was set up on exactly that situation, because it was checking what happens next: split the task, ask you, then give up at the limit. Under the new rule the test never gets that far. Everything else still passes. Changing an old test needs your OK. What should we do?" Options: "Tweak its 2nd failure (Recommended)" - make the old test's second failure a different kind so the new rule does not step in, the test keeps checking split, ask and give up exactly as before; "Make it expect send-back"; "Stop here". Effect: one edit to the M45-AC1/AC2 ladder test in server/src/http/jobsLadder.test.ts so attempt 2 (or 3) fails a check other than the same scenario, keeping its split/question/cap assertions. BLOCKED lifted to IN_PROGRESS. Next: re-apply the parked T1 patch and test, re-run T1 at Top with that permission, verify, commit; then T3 replays (Mid).
 
@@ -1858,6 +1860,7 @@ BLOCKED lifted to IN_PROGRESS 2026-10-23 on requirements commit 7edd4c9 (FR67 an
 
 ### Validation
 
+- Milestone validation for the reviewer: cd server && bun test src/http/jobsLockedCheckSendBack.test.ts src/http/jobsLockedCheckReplay02.test.ts src/http/jobsLockedCheckReplay05.test.ts src/http/jobsLadder.test.ts src/http/jobsMislabelSendBack.test.ts && bun run typecheck (foreground; last run by T5 verifier exit 0, 26/0 over the first four files).
 - Focused: bun test (from server/) over the new AC77 tests and replays plus the existing FR67/FR71 tests the change touches (send-back, mislabel send-back, red gate, task retry/split/stuck and step-definition chain tests), and bun run typecheck; mobile tests for the note only if mobile files change.
 - No full suite here: the batch (M51zzq + M51zzr) ends with the full server suite in M51zzr (owner instruction 2026-10-18).
 
