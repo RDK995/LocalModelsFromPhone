@@ -33992,7 +33992,9 @@
         "No full suite here: the batch (M51zzq + M51zzr) ends with the full server suite in M51zzr (owner instruction 2026-10-18)."
       ],
       "follow_ups": [
-        "Move locked_check_send_backs onto JobView in shared/api.ts and drop the local LockedCheckJobView intersection in mobile/src/ui/jobsScreen.ts (T2 packet did not allow shared/api.ts)."
+        "Move locked_check_send_backs onto JobView in shared/api.ts and drop the local LockedCheckJobView intersection in mobile/src/ui/jobsScreen.ts (T2 packet did not allow shared/api.ts).",
+        "taskChecks.failingScenarios (server/src/jobs/taskChecks.ts) does not read cucumber-js 'N) <name> # file:line' failure lines, so for multi-scenario TypeScript tasks it returns [] and FR71's SAME_SCENARIO_TASKS rule never sees those scenarios; M51zzq worked around it only for the new rung (failedScenarioNames in jobs.ts). Needs its own decision.",
+        "Stop / throw-away / server restart (FR75 resume) during a locked-check rewrite: checked by reading only (sendBackLockedChecks returns null when not running; resume -> resumeRewrite), no test. Known limits: after a restart the job time budget starts again (same as today's FR75 resume); the replaced files' old content may be missing from the writer request after a restart when no task commits were discarded."
       ],
       "complexity_signals": [
         "CONCURRENCY_LIFECYCLE"
@@ -34019,9 +34021,17 @@
               "result": "BLOCKED",
               "evidence": ".harness/evidence/M51zzq-T1-worker.log",
               "note": "new tests 6/0, typecheck 0; old jobsLadder.test.ts M45 ladder test now fails (send-back fires where it expected the split); needs owner OK to change that test's fixture; work parked in .harness/evidence/M51zzq/T1-parked.patch"
+            },
+            {
+              "attempt": 4,
+              "tier": "Top",
+              "result": "PASS",
+              "evidence": ".harness/evidence/M51zzq-T1-verifier.log",
+              "note": "re-run at Top after owner OK 'Tweak its 2nd failure (Recommended)': parked patch applied; jobsLadder M45 test attempt 2 now fails typecheck (one hunk, no assertion changed); shared-cap test added; failedScenarioNames added (taskChecks.failingScenarios returns [] for multi-scenario cucumber-js output). Verifier: packet Tests exit 0, 48/0, tsc 0, files within allowed list, tests weakened NO. Gaps noted by verifier: FR78 review and TS extra-parameter refusal not exercised during the rewrite; lint/unit-test/attempt-3 non-scenario failures not tested for non-firing -> T4."
             }
           ],
-          "status": "BLOCKED"
+          "status": "ACCEPTED",
+          "commit": "dee35a4"
         },
         {
           "id": "M51zzq-T2",
@@ -34052,6 +34062,18 @@
             "model": "sonnet",
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "offline replays of try 7 job 02 and 05 records through the server API (after T1)"
+          },
+          "attempts": [],
+          "status": "PENDING"
+        },
+        {
+          "id": "M51zzq-T4",
+          "packet": ".harness/tasks/M51zzq-T4.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "coverage-gap API tests for AC2 (FR78 review + TS extra-parameter refusal during the rewrite) and AC4 (no firing on lint / unit-test / attempt-3 non-scenario failure) with the existing fake-Ollama fixtures"
           },
           "attempts": [],
           "status": "PENDING"
