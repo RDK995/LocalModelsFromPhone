@@ -33951,7 +33951,7 @@
       ],
       "traces": "FR67, FR71, FR69, AC77",
       "status": "REVIEW",
-      "review_cycles": 0,
+      "review_cycles": 1,
       "review_override": null,
       "baseline": "529160287d8c3fd6f469744d4c6508f21ea7c9cb on m51zzq-locked-check-send-back",
       "as_built": null,
@@ -33998,13 +33998,14 @@
         }
       ],
       "validation": [
+        "Milestone validation for the reviewer: cd server && bun test src/http/jobsLockedCheckSendBack.test.ts src/http/jobsLockedCheckResume.test.ts src/http/jobsLockedCheckReplay02.test.ts src/http/jobsLockedCheckReplay05.test.ts src/http/jobsLadder.test.ts src/http/jobsMislabelSendBack.test.ts && bun run typecheck; cd mobile && bun test src/ui/jobsScreen.test.ts src/app-routing/jobsScreens.structure.test.ts (foreground).",
         "Focused: bun test (from server/) over the new AC77 tests and replays plus the existing FR67/FR71 tests the change touches (send-back, mislabel send-back, red gate, task retry/split/stuck and step-definition chain tests), and bun run typecheck; mobile tests for the note only if mobile files change.",
         "No full suite here: the batch (M51zzq + M51zzr) ends with the full server suite in M51zzr (owner instruction 2026-10-18)."
       ],
       "follow_ups": [
         "Move locked_check_send_backs onto JobView in shared/api.ts and drop the local LockedCheckJobView intersection in mobile/src/ui/jobsScreen.ts (T2 packet did not allow shared/api.ts).",
         "taskChecks.failingScenarios (server/src/jobs/taskChecks.ts) does not read cucumber-js 'N) <name> # file:line' failure lines, so for multi-scenario TypeScript tasks it returns [] and FR71's SAME_SCENARIO_TASKS rule never sees those scenarios; M51zzq worked around it only for the new rung (failedScenarioNames in jobs.ts). Needs its own decision.",
-        "Stop / throw-away / server restart (FR75 resume) during a locked-check rewrite: checked by reading only (sendBackLockedChecks returns null when not running; resume -> resumeRewrite), no test. Known limits: after a restart the job time budget starts again (same as today's FR75 resume); the replaced files' old content may be missing from the writer request after a restart when no task commits were discarded."
+        "Stop / throw-away / server restart (FR75 resume) during a locked-check rewrite: checked by reading only (sendBackLockedChecks returns null when not running; resume -> resumeRewrite), no test. Known limits: after a restart the job time budget starts again (same as today's FR75 resume); the replaced files' old content may be missing from the writer request after a restart when no task commits were discarded. Update review cycle 1 (T6, c85aaee): the replaced files' content after a stop/resume during a rewrite is now read from the recorded frozen_commit and covered by jobsLockedCheckResume.test.ts (stop/resume, not a server restart); the job time budget restart and throw-away remain read-only checks."
       ],
       "complexity_signals": [
         "CONCURRENCY_LIFECYCLE"
@@ -34021,7 +34022,35 @@
           "diff_range": "529160287d8c3fd6f469744d4c6508f21ea7c9cb..6e85295",
           "artifact": ".harness/reviews/M51zzq-cycle1.md",
           "validation_log": ".harness/evidence/M51zzq-review.log",
-          "pre_correction": "6e8529525b2cdd508a9c7070434b2cd743dd10b2"
+          "pre_correction": "6e8529525b2cdd508a9c7070434b2cd743dd10b2",
+          "correction_diff": "6e8529525b2cdd508a9c7070434b2cd743dd10b2..HEAD",
+          "correction_files": [
+            "mobile/src/ui/jobsScreen.test.ts",
+            "mobile/src/ui/jobsScreen.ts",
+            "server/src/http/jobsLockedCheckReplay02.test.ts",
+            "server/src/http/jobsLockedCheckReplay05.test.ts",
+            "server/src/http/jobsLockedCheckResume.test.ts",
+            "server/src/http/jobsLockedCheckSendBack.test.ts",
+            "server/src/jobs/jobStore.ts",
+            "server/src/jobs/jobs.ts"
+          ],
+          "files_outside_findings": "Test files not named by the report, changed for expected wording only (OPTIONAL finding's reason text and phone note): server/src/http/jobsLockedCheckSendBack.test.ts (also one added '(attempts 1 and 3)' assertion), server/src/http/jobsLockedCheckReplay02.test.ts, server/src/http/jobsLockedCheckReplay05.test.ts, mobile/src/ui/jobsScreen.test.ts (two test titles reworded). server/src/jobs/jobStore.ts holds LockedCheckSendBack, which the IMPORTANT finding's suggested correction names. All other files are named by a finding.",
+          "corrections": [
+            {
+              "finding": "IMPORTANT resumeRewrite placeholder",
+              "task": "M51zzq-T6",
+              "commit": "c85aaee"
+            },
+            {
+              "finding": "OPTIONAL reason wording / phone note",
+              "task": "M51zzq-T7",
+              "commit": "089bd9a"
+            }
+          ],
+          "tier": "Top",
+          "model": "opus",
+          "reason_code": "HIGHEST_TASK_TIER_TOP",
+          "tier_note": "inferred from the milestone's highest task tier (T1 Top); the report and dispatch do not state the reviewer's tier"
         }
       ],
       "tasks": [
@@ -34135,6 +34164,46 @@
           ],
           "status": "ACCEPTED",
           "commit": "722bda2"
+        },
+        {
+          "id": "M51zzq-T6",
+          "packet": ".harness/tasks/M51zzq-T6.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "cycle-1 IMPORTANT: record frozen_commit on the send-back record and read it in resumeRewrite, plus one stop/resume API test"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "evidence": ".harness/evidence/M51zzq-T6-verifier.log",
+              "note": "verifier 18/0, tsc 0, files allowed, tests weakened NO; red judged by reading (pre-fix code would fail first on the frozen_commit assertion, behavioural assertions would also fail)",
+              "commit": "c85aaee"
+            }
+          ]
+        },
+        {
+          "id": "M51zzq-T7",
+          "packet": ".harness/tasks/M51zzq-T7.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "cycle-1 OPTIONAL: reason text names the attempts compared (value threaded from climbLadder), phone note shows the reason alone, own tests' expected wording"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "result": "PASS",
+              "evidence": ".harness/evidence/M51zzq-T7-verifier.log",
+              "note": "verifier server 20/0, tsc 0, mobile 77/0, files allowed, tests weakened NO; new priorAttempt guard judged redundant with sameLockedScenario's null check (no firing change)",
+              "commit": "089bd9a"
+            }
+          ]
         }
       ],
       "escalation": "Problem:\nM51zzq-AC5 (AC77's last sentence) cannot be met by the rule as written in FR71/AC77, because the two try 7 records do not contain the case the rule describes. The rule fires \"when a task's retry and its fresh retry both fail at the task's scenario check on the same approved scenario\". In both M51zzi try 7 records, task 1's retry (attempt 2) never reached the scenario check: it ran out of worker turns without finishing. Only attempt 1 and attempt 3 (the fresh retry) failed the scenario check, on the same scenario. So the rung, built to the text (sameLockedScenario in server/src/jobs/jobs.ts requires attempt 2's failure to be a scenarios-check failure), correctly does not fire, and the replays go to the split exactly as try 7 did.\n\nDemonstration (record events, .harness/evidence/M51zzi/try7/records/):\n- 02-ts-greet-title.json: 05:39:08 check_failed (scenarios, attempt 1); 05:39:25 task_retry; 05:39:50 task_retry_fresh (no check_failed between them: attempt 2 = model calls 12-31, exactly 20 turns, the turn cap, no finish); 05:40:01 check_failed (scenarios, attempt 3); 05:40:24 task_split.\n- 05-py-greet-shout.json: 06:18:50 and 06:19:15 check_failed (scenarios, attempt 1); 06:19:17 task_retry; 06:19:39 task_retry_fresh (no check_failed between: attempt 2 had no finish); 06:19:46 and 06:20:31 check_failed (attempt 3); 06:20:38 task_split.\n- T3 (Mid) replay tests reproduce both up to that point on the real red gate and checks and end task_split_skipped -> task_question, with no step_definitions_sent_back (.harness/evidence/M51zzq-T3-worker.log).\nNothing in the repository resolves it: the only other record of attempt 2's outcome is the turn-cap failure with no check.\n\nRequirement/milestone affected:\nM51zzq-AC5 and M51zzq-AC1 (AC77; FR71 and FR67 \"A locked check that keeps failing goes back\", requirements.md lines 647-649, 711-712, 1443-1459).\n\nAttempts made:\n1. T1 (Top) built the rung, rewrite and start-over to the agreed text; accepted dee35a4 (verifier 48/0, tsc 0). T2 phone note accepted d0c956a. T4 (Mid) test gaps for AC2/AC4 accepted (verifier 14/0, tsc 0).\n2. T3 (Mid, attempt 3) replays: both fail as described above; worker returned FAIL without weakening assertions. Orchestrator checked the records directly (events listed above) and confirmed. Not escalated to Top: the cause is the rule's wording against the records, not coding difficulty.\n\nRemaining issue:\nEither the rule must count a retry that ended without reaching any check (e.g. out of turns) as not breaking the pair, or the replay criterion must change. Which one is the owner's call: it changes when work is thrown away and started over.\n\nRecommended decision:\nOption 1 (recommended): amend FR71/AC77 so the rung fires when the fresh retry fails the scenario check on a scenario that also failed the scenario check in the task's previous scenario-check failure on this task (attempt 1 or 2), provided no attempt in between failed a different check (lint, typecheck, unit test); an attempt that ended without any check (out of turns, no finish) does not break the pair. This matches the owner's \"After 2 failed goes\" and makes both try 7 replays fire; the T3 tests are parked ready (.harness/evidence/M51zzq/T3-parked-*.test.ts). Small code change in sameLockedScenario plus one more AC4-style test. Option 2: keep the rule; reword AC5 to replay a constructed record (or say the try 7 jobs would still split) - try 8 would then likely hit the same wall again for jobs like 02 and 05.",
