@@ -439,3 +439,80 @@ describe("a job still live at the driver's limit", () => {
     }
   });
 });
+
+// M51zzx: the driver answers a flagged proposal (FR78(A) review_objection) as a careful owner would (fake server).
+describe("a flagged proposal shown for approval", () => {
+  const flagged = (scenario: string, reason: string) => ({
+    plain_text: { steps: [{ text: 'Given a greeting for "Ada"' }] },
+    review_objection: { reasons: [{ scenario, reason }] },
+  });
+  const plain = { plain_text: { steps: [{ text: 'Given a greeting for "Ada"' }] } };
+
+  function startFake(proposals: any[]) {
+    const rejects: any[] = [];
+    const approves: any[] = [];
+    const fake = Bun.serve({
+      port: 0,
+      async fetch(req) {
+        const path = new URL(req.url).pathname;
+        const key = `${req.method} ${path.replace(/\/v1\/jobs\/[^/]+/, "/v1/jobs/{id}")}`;
+        if (key === "GET /v1/projects") return Response.json({ projects: [{ name: "m51-ts", state: "ready" }, { name: "m51-py", state: "ready" }] });
+        if (key === "POST /v1/jobs") return Response.json({ id: "fake-job-1", state: "working" }, { status: 201 });
+        if (key === "POST /v1/jobs/{id}/reject") {
+          rejects.push(await req.json());
+          return Response.json({ ok: true });
+        }
+        if (key === "POST /v1/jobs/{id}/approve") {
+          approves.push(true);
+          return Response.json({ ok: true });
+        }
+        if (key === "GET /v1/jobs/{id}") {
+          if (approves.length > 0) return Response.json({ id: "fake-job-1", state: "ready_for_sign_off", waiting_for: null, model_calls: [] });
+          const shown = proposals.slice(0, rejects.length + 1);
+          return Response.json({ id: "fake-job-1", state: "waiting_for_you", waiting_for: "approval", proposals: shown, model_calls: [] });
+        }
+        return new Response("nope", { status: 404 });
+      },
+    });
+    return { fake, rejects, approves };
+  }
+
+  async function drive(name: string, proposals: any[]) {
+    const { fake, rejects, approves } = startFake(proposals);
+    try {
+      const jobsDir = join(base, `${name}-specs`);
+      mkdirSync(jobsDir);
+      writeFileSync(join(jobsDir, "a.json"), JSON.stringify({ ...spec, job: "a" }));
+      const logs: string[] = [];
+      const results = await runAll({ baseUrl: `http://127.0.0.1:${fake.port}`, token: "t", jobsDir, outDir: join(base, `${name}-out`), pollMs: 10, jobLimitMs: 5000, log: (l) => logs.push(l) });
+      return { results, rejects, approves, logs };
+    } finally {
+      fake.stop(true);
+    }
+  }
+
+  it("M51zzx-AC1: rejects it once with each reason and its scenario name as the note, then approves the next proposal", async () => {
+    const out = await drive("flag-a", [flagged("Greets Ada", "the expected text is missing"), plain]);
+    expect(out.rejects).toHaveLength(1);
+    expect(out.rejects[0].note).toContain("Greets Ada");
+    expect(out.rejects[0].note).toContain("the expected text is missing");
+    expect(out.approves).toHaveLength(1);
+    expect(out.results[0]!.final_state).toBe("ready_for_sign_off");
+    expect(out.logs.some((l) => l.includes("sent back the flagged proposal"))).toBe(true);
+  });
+
+  it("M51zzx-AC2: a second flagged proposal for the same job is approved (one rejection per job)", async () => {
+    const out = await drive("flag-b", [flagged("Greets Ada", "first reason"), flagged("Greets Bob", "second reason")]);
+    expect(out.rejects).toHaveLength(1);
+    expect(out.rejects[0].note).toContain("first reason");
+    expect(out.approves).toHaveLength(1);
+    expect(out.results[0]!.final_state).toBe("ready_for_sign_off");
+  });
+
+  it("M51zzx-AC2: a proposal with no review_objection is approved with no reject call", async () => {
+    const out = await drive("flag-c", [plain]);
+    expect(out.rejects).toHaveLength(0);
+    expect(out.approves).toHaveLength(1);
+    expect(out.results[0]!.final_state).toBe("ready_for_sign_off");
+  });
+});

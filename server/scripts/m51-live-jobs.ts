@@ -7,7 +7,7 @@
  * It never signs off, sends back, throws away or deletes anything: the only routes it uses are
  * GET /v1/projects, POST /v1/projects, POST /v1/jobs, GET /v1/jobs/{id}, POST /v1/jobs/{id}/answers,
  * POST /v1/jobs/{id}/approve (or POST /v1/jobs/{id}/reject with a note when the proposal's quoted values are
- * placeholders), POST /v1/jobs/{id}/package/{allow|refuse}, POST /v1/jobs/{id}/library-step/{allow|refuse} and POST /v1/jobs/{id}/task-question
+ * placeholders, and once per job when the proposal carries a review_objection, the note being its reasons), POST /v1/jobs/{id}/package/{allow|refuse}, POST /v1/jobs/{id}/library-step/{allow|refuse} and POST /v1/jobs/{id}/task-question
  * (the last answers every task question with the spec's `task_question_choice`; the library-step pair answers every library-step
  * replacement request with the spec's `library_step_decision`). A job waiting for something the script has no answer
  * for (a task question the spec states no usable choice for, or any other waiting state) is recorded at once as a driver failure;
@@ -139,6 +139,10 @@ function rejectionNote(found: string[]): string {
   return `These quoted values are placeholders, not real examples: ${list}. Please use concrete example values taken from my request (for instance a real name and the exact expected text).`;
 }
 
+function objectionNote(reasons: Array<{ scenario: string; reason: string }>): string {
+  return `The reviewer flagged this proposal. Please fix these before I approve:\n${reasons.map((r) => `${r.scenario}: ${r.reason}`).join("\n")}`;
+}
+
 export function modelCallsByStep(job: { model_calls?: Array<{ step: string }> }): Record<string, number> {
   const out: Record<string, number> = {};
   for (const c of job.model_calls ?? []) out[c.step] = (out[c.step] ?? 0) + 1;
@@ -223,6 +227,7 @@ async function runJob(api: Api, spec: JobSpec, opts: Required<Pick<RunOptions, "
   let answeredQuestions = false;
   let lastNote = "";
   let approveTries = 0;
+  let objectionSentBack = false;
   const answeredPackages = new Set<number>();
   const answeredLibrarySteps = new Set<number>();
   const answeredTaskQuestions = new Set<string>();
@@ -252,6 +257,12 @@ async function runJob(api: Api, spec: JobSpec, opts: Required<Pick<RunOptions, "
           const r = await api.call("POST", `/v1/jobs/${id}/reject`, { note: rejectionNote(found) });
           if (r.status === 200) log(`${spec.job}: rejected the proposed scenarios (placeholder values: ${[...new Set(found)].join(", ")})`);
           else if (++approveTries >= 5) throw new Error(describeFailure("rejecting the scenarios", r));
+        } else if (!objectionSentBack && (latest?.review_objection?.reasons ?? []).length > 0) {
+          const r = await api.call("POST", `/v1/jobs/${id}/reject`, { note: objectionNote(latest.review_objection.reasons) });
+          if (r.status === 200) {
+            objectionSentBack = true;
+            log(`${spec.job}: sent back the flagged proposal (${latest.review_objection.reasons.length} reason(s))`);
+          } else if (++approveTries >= 5) throw new Error(describeFailure("rejecting the flagged scenarios", r));
         } else {
           const r = await api.call("POST", `/v1/jobs/${id}/approve`);
           if (r.status === 200) log(`${spec.job}: approved the proposed scenarios`);
