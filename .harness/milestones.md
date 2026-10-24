@@ -2037,7 +2037,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason HIGHEST_IMPLEMENTATION_TIER_MID; d
 
 ## M51zzu — A locked-check send-back keeps an owner-allowed library-step replacement, and during a sign-off fix round starts over from that round
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2051,11 +2051,13 @@ C16 (jobs and projects, D-M36-1)
 
 ### As-Built
 
+.harness/as-built/M51zzu.md — RECORDED: 6/12 files attributed; C16 (context C4, C6, C7); claim mismatches NONE
+
 ### Acceptance Criteria
 
-- [ ] **M51zzu-AC1**: Through the server API with a scripted fake Ollama, run without the live Mac (AC80 (a)): in a job where the owner allowed an FR84 library-step replacement, a later locked-check send-back re-applies that replacement in the reset branch, does not list it among the files to rewrite, does not refuse writing it as a frozen library file, and does not count it again toward FR84's 2 requests per job.
-- [ ] **M51zzu-AC2**: Through the server API with a scripted fake Ollama (AC80 (c)): a locked-check send-back that fires while the job is in an FR72 fix round (the owner sent it back with a note) resets the job branch to the commit at which that round began, not to the job's starting commit, so the commits the owner already reviewed stay on the branch; planning then plans the owner's asked-for changes as before. The same holds after an FR71 *stuck* send-back with a note.
-- [ ] **M51zzu-AC3**: A locked-check send-back outside any fix round, with no allowed replacement, still behaves as M51zzq proved (reset to the job's starting commit, fresh planning and ladders); the existing locked-check send-back tests pass, any edit to them made only under the 2026-10-24 standing OK and listed by commit.
+- [x] **M51zzu-AC1**: Through the server API with a scripted fake Ollama, run without the live Mac (AC80 (a)): in a job where the owner allowed an FR84 library-step replacement, a later locked-check send-back re-applies that replacement in the reset branch, does not list it among the files to rewrite, does not refuse writing it as a frozen library file, and does not count it again toward FR84's 2 requests per job.
+- [x] **M51zzu-AC2**: Through the server API with a scripted fake Ollama (AC80 (c)): a locked-check send-back that fires while the job is in an FR72 fix round (the owner sent it back with a note) resets the job branch to the commit at which that round began, not to the job's starting commit, so the commits the owner already reviewed stay on the branch; planning then plans the owner's asked-for changes as before. The same holds after an FR71 *stuck* send-back with a note.
+- [x] **M51zzu-AC3**: A locked-check send-back outside any fix round, with no allowed replacement, still behaves as M51zzq proved (reset to the job's starting commit, fresh planning and ladders); the existing locked-check send-back tests pass, any edit to them made only under the 2026-10-24 standing OK and listed by commit.
 
 ### Baseline
 
@@ -2073,6 +2075,8 @@ C16 (jobs and projects, D-M36-1)
 
 ### Review
 
+Cycle 1: PASS (tier Top, model opus, reason HIGHEST_IMPLEMENTATION_TIER_TOP; diff 8cdfeaa..6d44709; AC1-AC3 PASS; 0 BLOCKER, 0 IMPORTANT, 1 OPTIONAL (recorded in Follow-ups); reviewer re-ran locked-check group 29/0 + typecheck 0 and regression group 41/0, log .harness/evidence/M51zzu-review.log)
+
 ### Review Cycles
 
 0
@@ -2085,6 +2089,7 @@ C16 (jobs and projects, D-M36-1)
 - T1 worker note: the rewrite prompt does not tell the writer that an allowed replacement was re-applied (the pattern file shows the replaced code) — outside AC1; reviewer to judge.
 - T2 design reading (reviewer to judge against FR67): FR67 says the rewrite's red gate runs against the job's starting commit, but at a round's start the reviewed code already passes the new scenarios. T2 therefore still rewrites and red-gates at the job's starting commit, then resets the branch to the round's starting commit (send_back decision `base_commit` / send-back record `round_base`) and commits the proven step files there as "checks frozen". While the rewrite runs the reviewed commits are off the branch (reachable via `round_base` and reflog).
 - T2 additions beyond the packet: protected tests from the reviewed commits stay protected while unchanged; a rewrite that ends stuck inside a round puts the branch back at the round's start (`keepRoundIfStuck`, event `fix_round_restored`) — no test covers this path. Not covered by tests: a non-empty `discarded_commits` after a round base. Old send-back records without `base_commit` fall back to the job's starting commit.
+- Review cycle 1 OPTIONAL: no test covers keepRoundIfStuck (a rewrite inside a fix round that ends stuck should restore HEAD to round_base, event fix_round_restored); suggested case in jobsLockedCheckFixRound.test.ts where the rewrite fails all 4 attempts during a round.
 
 ## M51zzv — TypeScript jobs get the same-scenario stop, and a library-step request the server refuses by itself costs no attempt and does not count
 

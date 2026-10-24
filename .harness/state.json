@@ -35605,16 +35605,19 @@
         "FR67"
       ],
       "traces": "FR67, FR84, FR72, AC80",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "8cdfeaaefe55232168e2d4c7e94a70460e7e90ad on m51zzu-send-back-keeps-replacement-and-round",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M51zzu.md",
+        "result": "RECORDED: 6/12 files attributed; C16 (context C4, C6, C7); claim mismatches NONE"
+      },
       "criteria": [
         {
           "id": "M51zzu-AC1",
           "text": "Through the server API with a scripted fake Ollama, run without the live Mac (AC80 (a)): in a job where the owner allowed an FR84 library-step replacement, a later locked-check send-back re-applies that replacement in the reset branch, does not list it among the files to rewrite, does not refuse writing it as a frozen library file, and does not count it again toward FR84's 2 requests per job.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "T1 54c4064: server/src/http/jobsLockedCheckLibraryStep.test.ts (live send-back + stop/resume mid-rewrite), red on pre-task code; verifier .harness/evidence/M51zzu-T1-verifier.log"
           ]
@@ -35622,7 +35625,7 @@
         {
           "id": "M51zzu-AC2",
           "text": "Through the server API with a scripted fake Ollama (AC80 (c)): a locked-check send-back that fires while the job is in an FR72 fix round (the owner sent it back with a note) resets the job branch to the commit at which that round began, not to the job's starting commit, so the commits the owner already reviewed stay on the branch; planning then plans the owner's asked-for changes as before. The same holds after an FR71 *stuck* send-back with a note.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "T2 ea5cf67 (Top attempt 4, PASS; routed Top: CROSS_CUTTING): new server/src/http/jobsLockedCheckFixRound.test.ts (sign-off fix round, stuck send-back with note, stop/resume mid-rewrite in a round: reviewed commits kept on branch, round_base recorded, owner note in planning), red on pre-task sources (3 fail, base_commit/round_base undefined); verifier .harness/evidence/M51zzu-T2-verifier.log 29/0 + typecheck 0"
           ]
@@ -35630,7 +35633,7 @@
         {
           "id": "M51zzu-AC3",
           "text": "A locked-check send-back outside any fix round, with no allowed replacement, still behaves as M51zzq proved (reset to the job's starting commit, fresh planning and ladders); the existing locked-check send-back tests pass, any edit to them made only under the 2026-10-24 standing OK and listed by commit.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "T1 verifier: jobsLockedCheckSendBack/Resume/Replay05 unedited 23/0 with typecheck 0",
             "T1b 8e39a0c: jobsLockedCheckReplay02.test.ts standing-OK edit (FR88 trap (4)), 2/0; verifier .harness/evidence/M51zzu-T1b-verifier.log",
@@ -35645,7 +35648,8 @@
         "Found while running M51zzu: M51zzt's focused groups did not include jobsLockedCheckReplay02.test.ts, which M51zzt's FR88 trap (4) broke (fails at 8cdfeaa, passes at 712a7a7); fixed here as T1b. The end-of-batch full suite (M51zzy) is where such misses are caught.",
         "T1 worker note: the rewrite prompt does not tell the writer that an allowed replacement was re-applied (the pattern file shows the replaced code) — outside AC1; reviewer to judge.",
         "T2 design reading (reviewer to judge against FR67): FR67 says the rewrite's red gate runs against the job's starting commit, but at a round's start the reviewed code already passes the new scenarios. T2 therefore still rewrites and red-gates at the job's starting commit, then resets the branch to the round's starting commit (send_back decision base_commit / send-back record round_base) and commits the proven step files there as 'checks frozen'. The reviewed commits are off the branch (reachable only via round_base and reflog) while the rewrite runs.",
-        "T2 additions beyond the packet: protected tests from the reviewed commits stay protected while unchanged; a rewrite that ends stuck inside a round puts the branch back at the round's start (keepRoundIfStuck, event fix_round_restored) - this path has no test. Not covered by tests: a non-empty discarded_commits after a round base. Old send-back records without base_commit fall back to the job's starting commit."
+        "T2 additions beyond the packet: protected tests from the reviewed commits stay protected while unchanged; a rewrite that ends stuck inside a round puts the branch back at the round's start (keepRoundIfStuck, event fix_round_restored) - this path has no test. Not covered by tests: a non-empty discarded_commits after a round base. Old send-back records without base_commit fall back to the job's starting commit.",
+        "Review cycle 1 OPTIONAL: no test covers keepRoundIfStuck (a rewrite inside a fix round that ends stuck should restore HEAD to round_base, event fix_round_restored); suggested case in jobsLockedCheckFixRound.test.ts where the rewrite fails all 4 attempts during a round."
       ],
       "complexity_signals": [
         "CONCURRENCY_LIFECYCLE"
@@ -35654,7 +35658,25 @@
       "planning_notes": [
         "Planning note: Planned 2026-10-24 (M51zzi implementation phase, after requirements commit 8b92db0). Size/shape: 3 criteria (run it); shape OK (AC1-AC2 through the server API with a scripted fake Ollama). Operational signals: CONCURRENCY_LIFECYCLE (one; seam check done, see Outcome)."
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "8cdfeaa..6d44709",
+          "artifact": null,
+          "validation_log": ".harness/evidence/M51zzu-review.log",
+          "tier": "Top",
+          "model": "opus",
+          "reason_code": "HIGHEST_IMPLEMENTATION_TIER_TOP",
+          "tier_note": "T2 routed Top (CROSS_CUTTING); T1 Mid, T1b Cheap",
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 1
+          }
+        }
+      ],
       "tasks": []
     },
     "M51zzv": {
