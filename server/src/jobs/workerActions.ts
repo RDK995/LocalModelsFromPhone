@@ -9,7 +9,7 @@ import { type AllowListLanguage, checkCommand, commandArguments, pathCandidates 
 import type { ProjectCommands } from "./projects";
 import type { PlannedTask } from "./taskPlan";
 import { CHECK_TIMEOUT_MS, planChecks, run } from "./taskChecks";
-import { trimFailureOutput } from "./trimOutput";
+import { failureOutputForModel } from "./trimOutput";
 import type { WorkerAction } from "./workerTurn";
 
 export const MAX_READ_LINES = 400;
@@ -157,10 +157,10 @@ async function runAllowed(worktree: string, argv: string[], label: string, taskF
   const r = await run(argv, worktree, timeoutMs);
   if (r.timedOut) {
     const stopped = `did not finish within ${timeoutMs} ms and was stopped.`;
-    const partial = r.output.trim() === "" ? "" : trimFailureOutput(r.output, taskFiles);
+    const partial = r.output.trim() === "" ? "" : failureOutputForModel(r.output, taskFiles);
     return { ok: true, failed: true, text: `${label} (${command}) ${stopped}`, ran: { command, exit_status: r.code, output: partial ? `${stopped}\n${partial}` : stopped } };
   }
-  const output = r.output.trim() === "" ? "" : trimFailureOutput(r.output, taskFiles);
+  const output = r.output.trim() === "" ? "" : failureOutputForModel(r.output, taskFiles);
   const shown = r.code !== 0 || showPassOutput ? output : "";
   return { ok: true, failed: r.code !== 0, text: `${label} (${command}) exited ${r.code}.${shown ? `\n${shown}` : ""}`, ran: { command, exit_status: r.code, output } };
 }
@@ -225,7 +225,7 @@ export async function runFileChecks(worktree: string, commands: FileCommands, pa
     if (r.timedOut) {
       lines.push(`The ${name} check of ${path} (${command}) did not finish within ${timeoutMs} ms and was stopped.`);
     } else if (r.code !== 0 && (named || r.output.split("\n").some((l) => l.includes(path)))) {
-      lines.push(`The ${name} check of ${path} failed (${command}, exit ${r.code}). The edit stays applied; fix it.\n${trimFailureOutput(r.output, [path])}`);
+      lines.push(`The ${name} check of ${path} failed (${command}, exit ${r.code}). The edit stays applied; fix it.\n${failureOutputForModel(r.output, [path])}`);
     } else {
       lines.push(`The ${name} check of ${path} passed.`);
     }

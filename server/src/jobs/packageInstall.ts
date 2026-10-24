@@ -10,7 +10,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { run } from "./taskChecks";
-import { trimFailureOutput } from "./trimOutput";
+import { failureOutputForModel } from "./trimOutput";
 
 export type PackageRegistry = "npm" | "pypi";
 
@@ -91,7 +91,7 @@ export const runInstall: InstallRunner = async (worktree, argv, timeoutMs) => {
   const r = await run(argv, worktree, timeoutMs);
   return {
     exit_status: r.timedOut && r.code === 0 ? 1 : r.code,
-    output: trimFailureOutput(r.output, []),
+    output: failureOutputForModel(r.output, []),
     timed_out: r.timedOut
   };
 };

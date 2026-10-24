@@ -31,7 +31,7 @@ import { failingScenarios } from "./failingScenarios";
 import { CHECK_TIMEOUT_MS, runFinalChecks, runTaskChecks, type CheckName } from "./taskChecks";
 import { allowedUnitTestCommands } from "./allowList";
 import { NEW_TEST_SAME_TASK_RULE, PLAN_SCHEMA, UNIT_TEST_FILE_RULE, validatePlan, type PlannedTask } from "./taskPlan";
-import { trimFailureOutput } from "./trimOutput";
+import { failureOutputForModel } from "./trimOutput";
 import { WORKER_ACTION_SCHEMA, applyEdit, editFormNote, parseWorkerAction } from "./workerTurn";
 import { canonicalAction, detectLoop, type TurnRecord } from "./loopGuards";
 import { checkCommandInWorktree, readRange, runCheckAction, runCommandAction, runFileChecks, searchFiles } from "./workerActions";
@@ -2137,7 +2137,7 @@ export class JobService {
     job.stuck = {
       reason,
       failing_check: failure?.check ?? null,
-      output: failure ? trimFailureOutput(failure.output, task.files) : "",
+      output: failure ? failureOutputForModel(failure.output, task.files) : "",
       steps_tried: [...ctx.steps],
     };
     stuck(reason);
@@ -2178,7 +2178,7 @@ export class JobService {
       const replacedFiles = (frozen.commit ? await changedPathsBetween(worktree, base, frozen.commit) : frozen.files.map((f) => f.path)).filter((p) => !p.endsWith(".feature") && !allowedLibraryFiles.has(p));
       const replaced = replacedFiles.map((path) => ({ path, content: existsSync(join(worktree, path)) ? readFileSync(join(worktree, path), "utf8") : "" }));
       const discarded = (await commitsSince(worktree, roundBase ?? base)).filter((c) => c.sha !== frozen.commit);
-      const output = trimFailureOutput(failure.output, task.files);
+      const output = failureOutputForModel(failure.output, task.files);
       const workerReason = failure.workerReason ?? "";
       job.locked_check_send_backs = [
         ...(job.locked_check_send_backs ?? []),
@@ -2302,7 +2302,7 @@ export class JobService {
       const parts = [
         `The owner's request:\n${job.request}`,
         `The task that keeps failing:\n${JSON.stringify(task, null, 2)}`,
-        `Its last failure: ${failure.reason}\n${trimFailureOutput(failure.output, task.files)}`,
+        `Its last failure: ${failure.reason}\n${failureOutputForModel(failure.output, task.files)}`,
       ];
       if (reasons.length > 0) parts.push(`Your previous split was rejected for these reasons; split again and fix every one:\n- ${reasons.join("\n- ")}`);
       const request: OllamaChatRequest = {
@@ -2375,7 +2375,7 @@ export class JobService {
               "A task of a coding job keeps failing after retries. Ask the owner one short multiple-choice question about how to proceed " +
               "with this task, with 2 to 4 options in plain words. Reply with JSON only.",
           },
-          { role: "user", content: `The owner's request:\n${job.request}\n\nThe task:\n${JSON.stringify(task, null, 2)}\n\nIts last failure: ${failure.reason}\n${trimFailureOutput(failure.output, task.files)}` },
+          { role: "user", content: `The owner's request:\n${job.request}\n\nThe task:\n${JSON.stringify(task, null, 2)}\n\nIts last failure: ${failure.reason}\n${failureOutputForModel(failure.output, task.files)}` },
         ],
         format: TASK_QUESTION_SCHEMA,
         options: { num_ctx: this.jobNumCtx },
@@ -2446,7 +2446,7 @@ export class JobService {
     const previous = attempt.failure;
     const ladderNotes =
       (previous
-        ? `\n\nThe previous attempt failed: ${previous.reason}${previous.check ? `\n${trimFailureOutput(previous.output, task.files)}` : ""}`
+        ? `\n\nThe previous attempt failed: ${previous.reason}${previous.check ? `\n${failureOutputForModel(previous.output, task.files)}` : ""}`
         : "") + (attempt.chosen ? `\n\nThe owner chose: ${attempt.chosen}` : "");
     const contents = task.files.map((f) => {
       const full = join(worktree, f);

@@ -12,7 +12,7 @@ import type { AllowListLanguage } from "./allowList";
 import type { ProjectCommands } from "./projects";
 import { CHECK_TIMEOUT_MS, REFUSED_EXIT_STATUS, run, unitTestArgv } from "./taskChecks";
 import { isTestFile, isTracked } from "./taskGuards";
-import { trimFailureOutput } from "./trimOutput";
+import { failureOutputForModel } from "./trimOutput";
 import { checkCommandInWorktree } from "./workerActions";
 
 /** Changed paths that are new (untracked at the last commit) test files still present on disk. */
@@ -107,5 +107,5 @@ export async function runFailFirst(input: {
       output: `The new test ${list} passed before the change (${command}, exit 0), so it proves nothing. A new test must fail without the task's change. Make it assert the new behaviour.`,
     };
   }
-  return { newTests, command, exitStatus: r.code, rejected: false, output: trimFailureOutput(r.output, input.taskFiles) };
+  return { newTests, command, exitStatus: r.code, rejected: false, output: failureOutputForModel(r.output, input.taskFiles) };
 }

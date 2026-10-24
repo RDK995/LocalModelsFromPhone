@@ -14,7 +14,7 @@ import { LANGUAGE_TOOLS, type AllowListLanguage } from "./allowList";
 import type { ProjectCommands } from "./projects";
 import { DEFAULT_GATE_TIMEOUT_MS } from "./redGate";
 import type { PlannedTask } from "./taskPlan";
-import { trimFailureOutput } from "./trimOutput";
+import { failureOutputForModel } from "./trimOutput";
 import { checkCommandInWorktree } from "./workerActions";
 
 export const CHECK_TIMEOUT_MS = DEFAULT_GATE_TIMEOUT_MS;
@@ -194,7 +194,7 @@ export async function runTaskChecks(
       : vacuous
         ? `No scenario matched the task's scenario names, so none ran: ${input.task.scenarios.map((n) => `"${n}"`).join(", ")}.\n${r.output}`
         : r.output;
-    const output = ok ? "" : trimFailureOutput(raw, input.task.files);
+    const output = ok ? "" : failureOutputForModel(raw, input.task.files);
     record({ at, task: input.taskIndex, check, command, exit_status: code, output });
     if (!ok) {
       const failing = check === "scenarios" ? failingScenarios(r.output, input.task.scenarios) : [];
@@ -229,7 +229,7 @@ export async function runFinalChecks(
       : vacuous
         ? `The full scenarios run executed no scenario.\n${r.output}`
         : r.output;
-    const output = ok ? "" : trimFailureOutput(raw, []);
+    const output = ok ? "" : failureOutputForModel(raw, []);
     record({ at, task: null, check, command, exit_status: code, output });
     if (!ok) return { ok: false, output: `The ${check} check failed (${command}, exit ${code}).\n${output}` };
   }

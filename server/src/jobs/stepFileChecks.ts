@@ -8,7 +8,7 @@ import { readFileSync } from "fs";
 import { join } from "path";
 import type { ProjectCommands } from "./projects";
 import { CHECK_TIMEOUT_MS, run } from "./taskChecks";
-import { MAX_TRIMMED_CHARS, trimFailureOutput } from "./trimOutput";
+import { MAX_TRIMMED_CHARS, failureOutputForModel } from "./trimOutput";
 
 export interface StepFileCheckInput {
   folder: string; // the job worktree
@@ -46,7 +46,7 @@ function fixCommands(language: StepFileCheckInput["language"], commands: Project
  * file; when it does, the raw output (capped to the same size) is sent instead.
  */
 function trimmed(raw: string, stepFiles: string[]): string {
-  const text = trimFailureOutput(raw, stepFiles);
+  const text = failureOutputForModel(raw, stepFiles);
   return stepFiles.some((f) => text.includes(f)) ? text : raw.replace(/\r/g, "").trim().slice(0, MAX_TRIMMED_CHARS);
 }
 

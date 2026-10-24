@@ -25,9 +25,16 @@
  * The result is capped at MAX_TRIMMED_CHARS, keeping the head; when the output is too long the assertion
  * block lines are reserved first, so earlier noise cannot push the values out. If nothing matched, the first
  * non-frame lines are returned so the worker is never sent an empty message.
+ *
+ * Two exports (M51zzw, FR69 amended 2026-10-24):
+ *  - `trimFailureOutput` is the selector described above (selected lines only, capped);
+ *  - `failureOutputForModel` is what goes to the model: raw output that fits the cap is sent whole (only
+ *    runs of blank lines collapsed); longer output keeps the selected lines first and fills the room left
+ *    under the cap with the unselected lines nearest a failure, in original order, never above the cap.
+ *    Stack frames outside the task's files stay excluded from the fill.
  */
 
-export const MAX_TRIMMED_CHARS = 2000;
+export const MAX_TRIMMED_CHARS = 4000;
 const FALLBACK_LINES = 20;
 const ASSERT_BLOCK_LINES = 12;
 const ASSERT_HEADER = /Expected values to be (strictly )?(deep[- ])?equal|^\s*\+\s*(actual\s*-\s*expected|expected\s*-\s*actual)\s*$/i;
@@ -103,20 +110,32 @@ function assertionValueLines(lines: string[]): Set<number> {
   return extra;
 }
 
-export function trimFailureOutput(raw: string, taskFiles: string[]): string {
-  const lines = raw.replace(/\r/g, "").split("\n");
+interface Kept {
+  i: number;
+  line: string;
+  value: boolean;
+  frame: boolean;
+}
+
+function selectLines(lines: string[], taskFiles: string[]): Kept[] {
   const scenario = failingScenarioLines(lines);
   const values = assertionValueLines(lines);
-  const kept: { line: string; value: boolean }[] = [];
+  const kept: Kept[] = [];
   lines.forEach((line, i) => {
     if (FRAME.test(line)) {
-      if (taskFiles.some((f) => f !== "" && line.includes(f))) kept.push({ line, value: false });
+      if (taskFiles.some((f) => f !== "" && line.includes(f))) kept.push({ i, line, value: false, frame: true });
     } else if (values.has(i)) {
-      kept.push({ line, value: true });
+      kept.push({ i, line, value: true, frame: false });
     } else if (FAILURE.test(line) || RUFF_RULE.test(line) || RUFF_LOCATION.test(line) || scenario.has(i)) {
-      kept.push({ line, value: false });
+      kept.push({ i, line, value: false, frame: false });
     }
   });
+  return kept;
+}
+
+export function trimFailureOutput(raw: string, taskFiles: string[]): string {
+  const lines = raw.replace(/\r/g, "").split("\n");
+  const kept = selectLines(lines, taskFiles);
   if (kept.length === 0) {
     const text = lines.filter((l) => l.trim() !== "" && !FRAME.test(l)).slice(0, FALLBACK_LINES).join("\n");
     return text.length <= MAX_TRIMMED_CHARS ? text : text.slice(0, MAX_TRIMMED_CHARS);
@@ -135,4 +154,38 @@ export function trimFailureOutput(raw: string, taskFiles: string[]): string {
     text = kept.filter((_, i) => keep[i]).map((k) => k.line).join("\n");
   }
   return text.length <= MAX_TRIMMED_CHARS ? text : text.slice(0, MAX_TRIMMED_CHARS);
+}
+
+/** The check output sent to the model (FR69): whole when it fits, else selected lines plus the nearest neighbours. */
+export function failureOutputForModel(raw: string, taskFiles: string[]): string {
+  const collapsed: string[] = [];
+  for (const l of raw.replace(/\r/g, "").split("\n")) {
+    if (l.trim() === "" && collapsed.length > 0 && (collapsed[collapsed.length - 1] ?? "").trim() === "") continue;
+    collapsed.push(l);
+  }
+  const whole = collapsed.join("\n").trimEnd();
+  if (whole.length <= MAX_TRIMMED_CHARS) return whole;
+
+  const kept = selectLines(collapsed, taskFiles);
+  const selectedText = kept.map((k) => k.line).join("\n");
+  const anchors = kept.filter((k) => !k.frame).map((k) => k.i);
+  if (kept.length === 0 || selectedText.length >= MAX_TRIMMED_CHARS || anchors.length === 0) return trimFailureOutput(raw, taskFiles);
+
+  const chosen = new Set(kept.map((k) => k.i));
+  const candidates: { i: number; d: number }[] = [];
+  collapsed.forEach((line, i) => {
+    if (chosen.has(i) || line.trim() === "" || FRAME.test(line)) return;
+    let d = Infinity;
+    for (const a of anchors) d = Math.min(d, Math.abs(a - i));
+    candidates.push({ i, d });
+  });
+  candidates.sort((a, b) => a.d - b.d || a.i - b.i);
+  let length = selectedText.length;
+  for (const c of candidates) {
+    const add = (collapsed[c.i] ?? "").length + 1;
+    if (length + add > MAX_TRIMMED_CHARS) continue;
+    chosen.add(c.i);
+    length += add;
+  }
+  return [...chosen].sort((a, b) => a - b).map((i) => collapsed[i] ?? "").join("\n");
 }
