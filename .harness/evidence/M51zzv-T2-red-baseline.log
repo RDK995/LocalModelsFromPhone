@@ -68,3 +68,11 @@ Received: "attempt 1: At most 2 library-step replacement requests are allowed in
  10 expect() calls
 Ran 4 tests across 1 file. [11.99s]
 EXIT STATUS: 1
+                                                                                                                                                                                                                                                                                                                                           (fail) M51zzv-AC3 library-step requests refused by code > the per-attempt reply cap's refusal names the per-attempt cap, not the per-job one [240000.13ms]
+  ^ this test timed out after 240000ms.
+
+ 1 pass
+ 5 fail
+ 2 errors
+ 9 expect() calls
+Ran 6 tests across 1 file. [728.88s]

@@ -2042,7 +2042,7 @@ Cycle 1: PASS (tier Top, model opus, reason HIGHEST_IMPLEMENTATION_TIER_TOP; dif
 
 ## M51zzv — TypeScript jobs get the same-scenario stop, and a library-step request the server refuses by itself costs no attempt and does not count
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2056,11 +2056,13 @@ C16 (jobs and projects, D-M36-1)
 
 ### As-Built
 
+.harness/as-built/M51zzv.md — RECORDED: 10/17 files attributed; C16; claim mismatches 2 (C16 claimed as jobs and projects but only job files changed; C16 has no Components entry, defined only by D-M36-1)
+
 ### Acceptance Criteria
 
-- [ ] **M51zzv-AC1**: AC80 (b): automated tests show the one shared failing-scenario parser returns the failing scenario names from recorded cucumber-js output (including multi-scenario TypeScript failures) and from behave output, and every rule that uses it (FR71's same-scenario-across-tasks stop, FR67's locked-check send-back, the task failure record) uses that parser.
-- [ ] **M51zzv-AC2**: Through the server API with a scripted fake Ollama, run without the live Mac: FR71's same-scenario-across-tasks stop fires for a TypeScript job whose tasks fail on the same approved scenario, as it already does for a Python job.
-- [ ] **M51zzv-AC3**: AC80 (d), through the server API with a scripted fake Ollama: library-step requests refused by code (a step no approved scenario uses; a step with no library definition) get a true plain-words reason, use no FR67 attempt, do not count toward FR84's 2 requests per job and are recorded with their own kind (not as an owner request with empty fields); a request that reaches the owner (the job pauses *waiting for you*) does count; and the per-attempt reply cap's refusal names the per-attempt cap, not the per-job one.
+- [x] **M51zzv-AC1**: AC80 (b): automated tests show the one shared failing-scenario parser returns the failing scenario names from recorded cucumber-js output (including multi-scenario TypeScript failures) and from behave output, and every rule that uses it (FR71's same-scenario-across-tasks stop, FR67's locked-check send-back, the task failure record) uses that parser.
+- [x] **M51zzv-AC2**: Through the server API with a scripted fake Ollama, run without the live Mac: FR71's same-scenario-across-tasks stop fires for a TypeScript job whose tasks fail on the same approved scenario, as it already does for a Python job.
+- [x] **M51zzv-AC3**: AC80 (d), through the server API with a scripted fake Ollama: library-step requests refused by code (a step no approved scenario uses; a step with no library definition) get a true plain-words reason, use no FR67 attempt, do not count toward FR84's 2 requests per job and are recorded with their own kind (not as an owner request with empty fields); a request that reaches the owner (the job pauses *waiting for you*) does count; and the per-attempt reply cap's refusal names the per-attempt cap, not the per-job one.
 
 ### Baseline
 
@@ -2077,6 +2079,8 @@ C16 (jobs and projects, D-M36-1)
 - Focused (reviewer to run once, from server/, foreground, each group under 10 min): `bun test src/jobs/failingScenarios.test.ts src/jobs/taskChecks.test.ts src/http/jobsSameScenarioTs.test.ts src/http/jobsLadder.test.ts src/http/jobsLockedCheckSendBack.test.ts src/http/jobsLockedCheckReplay02.test.ts src/http/jobsLockedCheckReplay05.test.ts && bun run typecheck`, then `bun test src/http/jobsLibraryStepRefusedByCode.test.ts src/http/jobsLibraryStepPattern.test.ts src/http/jobsLibraryStepPatternReplay05.test.ts src/http/jobsLibraryStepRequest.test.ts src/http/jobsLibraryStepReplacement.test.ts src/http/jobsLibraryStepApprove.test.ts src/jobs/libraryStepReplacement.test.ts src/http/jobsLockedCheckLibraryStep.test.ts`. Never the full server suite (batch suite is M51zzy). Last task-level runs: 51/0 + typecheck 0 (T1), 10/0 (T1b), 45/0 + typecheck 0 (T2).
 
 ### Review
+
+- Cycle 1: PASS (Mid tier, sonnet reviewer; diff 27e8b99..8a4876c; per-criterion AC1-AC3 PASS; findings 0/0/0; validation re-run: group 1 55/0 + typecheck 0, group 2 45/0; log .harness/evidence/M51zzv-review.log). Note: .harness/evidence/M51zzv-T2-red-baseline.log gained 8 lines after 8a4876c from the late finish of the T2 verifier's baseline run (6 tests, 1 pass / 5 fail at baseline); committed with this record.
 
 ### Review Cycles
 
