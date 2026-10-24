@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M51zzv",
+  "current_milestone": "M51zzw",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -35835,42 +35835,75 @@
         "FR69"
       ],
       "traces": "FR69, AC81",
-      "status": "TODO",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "015524c6676326be9b877850ad1d837aa8c8d9d3 on m51zzw-fuller-failure-output",
       "as_built": null,
       "criteria": [
         {
           "id": "M51zzw-AC1",
           "text": "Automated tests show that check output whose raw text fits the 4 000-character cap is sent whole, with only runs of blank lines collapsed.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "M51zzw-AC1: server/src/jobs/trimOutputFit.test.ts 'M51zzw-AC1: behave output ... comes back whole, blank runs collapsed' and 'output of exactly the cap length is returned whole'; API server/src/http/jobsFullerFailureOutput.test.ts 'output that fits the cap reaches the worker whole'. Verifier: 31/0 unit, 3/0 API, exit 0 (.harness/evidence/M51zzw-T1-verifier.log, M51zzw-T1-verifier-api-fuller.log)."
+          ]
         },
         {
           "id": "M51zzw-AC2",
           "text": "Automated tests show that longer output keeps the selected lines first (failing scenarios and steps, assertion blocks with actual and expected values, captured output, stack frames in the task's files) and fills the remaining room under 4 000 characters with the unselected lines nearest each failure, in their original order, never exceeding the cap; through the server API with a scripted fake Ollama, the next worker message after a failed check carries that output.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "M51zzw-AC2: trimOutputFit.test.ts 'every selected line is present, the lines around each failure are present, far noise is absent, original order, within the cap', 'a failure near the end of long output keeps its neighbours', 'frames outside the task's files stay out of the fill', 'when the selected lines alone exceed the cap, the result is the existing trim'; API jobsFullerFailureOutput.test.ts 'longer output reaches the worker as the failure lines plus their nearest neighbours, within 4 000 characters' (next worker message contains the record's check output, <= 4000)."
+          ]
         },
         {
           "id": "M51zzw-AC3",
           "text": "The M51zf, M51zzo and M51zzr trimmed-output tests still find the lines they check (only their fixed 2 000-character cap assertions may change, under the 2026-10-24 standing OK, listed by commit).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "M51zzw-AC3: trimOutput.test.ts unchanged and passing (M51zf, M51zzo, M51zzr describes; no cap assertion needed editing); jobsFailureScenarioLines.test.ts 2/0, jobsTrimValues.test.ts 2/0 (unedited), jobsLintRuleShown.test.ts 3/0 (logs M51zzw-T1-verifier-scenario-lines.log, -trim-values.log, -lint-rule.log). One existing-test edit, c124d2e: the M51zf-AC1 API test's not.toContain(\"Given no name is given\") removed (asserted the dropped-line behaviour FR69 as amended replaces; under the 2026-10-24 standing OK and listed in requirements Decisions). Note for review: AC3's parenthetical names only cap assertions; this line is not a cap assertion but is a negative assertion of replaced behaviour, not a line the test 'finds'; all lines the test finds still pass."
+          ]
         }
       ],
       "validation": [
-        "Focused: bun test (from server/) over trimOutput tests and the M51zf/M51zzo/M51zzr trimmed-output API tests, plus bun run typecheck."
+        "Focused: bun test (from server/) over trimOutput tests and the M51zf/M51zzo/M51zzr trimmed-output API tests, plus bun run typecheck.",
+        "Focused (verifier, from server/, each exit 0): bun test src/jobs/trimOutput.test.ts src/jobs/trimOutputFit.test.ts (31/0); bun test src/http/jobsFullerFailureOutput.test.ts (3/0); bun test src/http/jobsFailureScenarioLines.test.ts (2/0); bun test src/http/jobsTrimValues.test.ts (2/0); bun test src/http/jobsLintRuleShown.test.ts (3/0); bun run typecheck (exit 0). Full server suite deferred to M51zzy (AC84)."
       ],
-      "follow_ups": [],
+      "follow_ups": [
+        "Size: milestones.md is ~2290 lines with ~150 archived stubs; archiving cannot bring it under 400 (M51zzu archived this phase). Consider archiving stubs into an index.",
+        "Untested edge (verifier observation): when only in-file stack frames are selected, failureOutputForModel returns trimFailureOutput's frames rather than the first-lines fallback (pre-existing selector behaviour)."
+      ],
       "complexity_signals": [],
       "ordering_decision": "Ordering: inserted after M51zzs and before M52 by the owner decision 2026-10-24 after the M51-series audit (requirements Decisions, \"After the M51-series audit: audit fixes, then one 4-of-5 run\"), \"One run, 4 of 5 (Recommended)\", \"List of known traps\", \"All of it first (Recommended)\", \"Send back flagged ones (Recommended)\", write-up agreed \"Yes\", agreed as FR67, FR69, FR71 and FR84 amended, FR88 added, AC62 and AC72 annotated, AC79-AC85 added in requirements commit 8b92db0; audit report reports/M51 series audit.md: M51zzt (AC79 known traps, FR88) -> M51zzu (AC80 a+c) -> M51zzv (AC80 b+d) -> M51zzw (AC81 fuller failure output) -> M51zzx (AC82 driver sends back flagged proposals) -> M51zzy (AC83 record + AC84 end-of-batch full suite) -> M51zzz (AC85 six-job run, 4 of 5, its own owner OK) -> M52. M51zzi (AC72) is DEFERRED: AC85 replaces AC72 as the M52 gate; tries 1-8 stay recorded as run.",
       "planning_notes": [
         "Planning note: Planned 2026-10-24 (M51zzi implementation phase, after requirements commit 8b92db0). Size/shape: 3 criteria (run it); shape OK (AC2 through the server API with a scripted fake Ollama). Operational signals: none."
       ],
       "reviews": [],
-      "tasks": []
+      "tasks": [
+        {
+          "id": "T1",
+          "packet": ".harness/tasks/M51zzw-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "one pure module change plus call-site switch and tests; nearest-line fill needs judgement but has a clear test oracle"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "verified": true
+            }
+          ],
+          "commits": [
+            "4f09c5b",
+            "c124d2e"
+          ]
+        }
+      ]
     },
     "M51zzx": {
       "id": "M51zzx",

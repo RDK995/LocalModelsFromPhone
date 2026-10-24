@@ -1994,51 +1994,7 @@ FR67 amended, AC80 (a) and (c) (owner decision 2026-10-24 after the M51-series a
 
 Owns: FR67. Traces to: FR67, FR84, FR72, AC80.
 
-### Architecture
-
-C16 (jobs and projects, D-M36-1)
-
-### As-Built
-
-.harness/as-built/M51zzu.md — RECORDED: 6/12 files attributed; C16 (context C4, C6, C7); claim mismatches NONE
-
-### Acceptance Criteria
-
-- [x] **M51zzu-AC1**: Through the server API with a scripted fake Ollama, run without the live Mac (AC80 (a)): in a job where the owner allowed an FR84 library-step replacement, a later locked-check send-back re-applies that replacement in the reset branch, does not list it among the files to rewrite, does not refuse writing it as a frozen library file, and does not count it again toward FR84's 2 requests per job.
-- [x] **M51zzu-AC2**: Through the server API with a scripted fake Ollama (AC80 (c)): a locked-check send-back that fires while the job is in an FR72 fix round (the owner sent it back with a note) resets the job branch to the commit at which that round began, not to the job's starting commit, so the commits the owner already reviewed stay on the branch; planning then plans the owner's asked-for changes as before. The same holds after an FR71 *stuck* send-back with a note.
-- [x] **M51zzu-AC3**: A locked-check send-back outside any fix round, with no allowed replacement, still behaves as M51zzq proved (reset to the job's starting commit, fresh planning and ladders); the existing locked-check send-back tests pass, any edit to them made only under the 2026-10-24 standing OK and listed by commit.
-
-### Baseline
-
-8cdfeaaefe55232168e2d4c7e94a70460e7e90ad on m51zzu-send-back-keeps-replacement-and-round
-
-### Evidence
-
-- T1 — AC80 (a) allowed library-step replacement kept on a locked-check send-back: Mid attempt 3, PASS (routed Mid: ORDINARY_IMPLEMENTATION) — commit 54c4064; verifier .harness/evidence/M51zzu-T1-verifier.log: new server/src/http/jobsLockedCheckLibraryStep.test.ts (live send-back + stop/resume mid-rewrite) red on pre-task code (library file listed to rewrite), green after; packet Tests minus Replay02 23/0, typecheck 0; regression group 34/0; no existing test edited. Packet Tests exit 1 only on jobsLockedCheckReplay02.test.ts M51zzq-AC5, shown pre-existing: fails at 8cdfeaa (FR88 trap (4) catches the recorded try 7 job 02 step definitions at attempt 1), passes at 712a7a7 — a regression M51zzt's focused groups did not run; handled as T1b under the standing OK.
-- T1b — M51zzq-AC5 replay test brought in line with FR88 (standing-OK existing-test edit, AC3): Cheap attempt 1, PASS (routed Cheap: BOUNDED_LOW_RISK) — commit 8e39a0c; verifier .harness/evidence/M51zzu-T1b-verifier.log: bun test jobsLockedCheckReplay02.test.ts 2/0 + typecheck 0; edit confined to that file, removed assertions are exactly the send-back ones FR88 replaces; listed in requirements Decisions "Owner-approved edits to existing tests".
-- T2 — AC80 (c) a send-back during a sign-off fix round or after a stuck send-back with a note keeps the reviewed commits (AC2, AC3 regression): Top attempt 4, PASS (routed Top: CROSS_CUTTING) — commit ea5cf67; verifier .harness/evidence/M51zzu-T2-verifier.log: new server/src/http/jobsLockedCheckFixRound.test.ts (sign-off round, stuck round, stop/resume mid-rewrite in a round; reviewed commits kept, round base recorded, owner note in planning) red on pre-task sources (3 fail), green after; packet Tests 29/0 + typecheck 0; regression 41/0 (jobsSendBack, jobsSignOff, jobsSignOffApprove, jobsStuckExits, jobsStuckReason, jobsLadder, jobsLibraryStepReplacement); no existing test edited.
-
-### Validation
-
-- Focused (reviewer to run once, from server/, foreground): `bun test src/http/jobsLockedCheckFixRound.test.ts src/http/jobsLockedCheckLibraryStep.test.ts src/http/jobsLockedCheckSendBack.test.ts src/http/jobsLockedCheckResume.test.ts src/http/jobsLockedCheckReplay02.test.ts src/http/jobsLockedCheckReplay05.test.ts && bun run typecheck`, then `bun test src/http/jobsSendBack.test.ts src/http/jobsSignOff.test.ts src/http/jobsSignOffApprove.test.ts src/http/jobsStuckExits.test.ts src/http/jobsStuckReason.test.ts src/http/jobsLadder.test.ts src/http/jobsLibraryStepReplacement.test.ts`. Never the full server suite (batch suite is M51zzy). Last task-level runs: 29/0 + typecheck 0, 41/0 (T2 verifier).
-
-### Review
-
-Cycle 1: PASS (tier Top, model opus, reason HIGHEST_IMPLEMENTATION_TIER_TOP; diff 8cdfeaa..6d44709; AC1-AC3 PASS; 0 BLOCKER, 0 IMPORTANT, 1 OPTIONAL (recorded in Follow-ups); reviewer re-ran locked-check group 29/0 + typecheck 0 and regression group 41/0, log .harness/evidence/M51zzu-review.log)
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Planning note: Planned 2026-10-24 (M51zzi implementation phase, after requirements commit 8b92db0). Size/shape: 3 criteria (run it); shape OK (AC1-AC2 through the server API with a scripted fake Ollama). Operational signals: CONCURRENCY_LIFECYCLE (one; seam check done, see Outcome).
-- Ordering: inserted after M51zzs and before M52 by the owner decision 2026-10-24 after the M51-series audit (requirements Decisions, "After the M51-series audit: audit fixes, then one 4-of-5 run"), "One run, 4 of 5 (Recommended)", "List of known traps", "All of it first (Recommended)", "Send back flagged ones (Recommended)", write-up agreed "Yes", agreed as FR67, FR69, FR71 and FR84 amended, FR88 added, AC62 and AC72 annotated, AC79-AC85 added in requirements commit 8b92db0; audit report reports/M51 series audit.md: M51zzt (AC79 known traps, FR88) -> M51zzu (AC80 a+c) -> M51zzv (AC80 b+d) -> M51zzw (AC81 fuller failure output) -> M51zzx (AC82 driver sends back flagged proposals) -> M51zzy (AC83 record + AC84 end-of-batch full suite) -> M51zzz (AC85 six-job run, 4 of 5, its own owner OK) -> M52. M51zzi (AC72) is DEFERRED: AC85 replaces AC72 as the M52 gate; tries 1-8 stay recorded as run.
-- Found while running M51zzu: M51zzt's focused groups did not include jobsLockedCheckReplay02.test.ts, which M51zzt's FR88 trap (4) broke (fails at 8cdfeaa, passes at 712a7a7); fixed here as T1b. The end-of-batch full suite (M51zzy) is where such misses are caught.
-- T1 worker note: the rewrite prompt does not tell the writer that an allowed replacement was re-applied (the pattern file shows the replaced code) — outside AC1; reviewer to judge.
-- T2 design reading (reviewer to judge against FR67): FR67 says the rewrite's red gate runs against the job's starting commit, but at a round's start the reviewed code already passes the new scenarios. T2 therefore still rewrites and red-gates at the job's starting commit, then resets the branch to the round's starting commit (send_back decision `base_commit` / send-back record `round_base`) and commits the proven step files there as "checks frozen". While the rewrite runs the reviewed commits are off the branch (reachable via `round_base` and reflog).
-- T2 additions beyond the packet: protected tests from the reviewed commits stay protected while unchanged; a rewrite that ends stuck inside a round puts the branch back at the round's start (`keepRoundIfStuck`, event `fix_round_restored`) — no test covers this path. Not covered by tests: a non-empty `discarded_commits` after a round base. Old send-back records without `base_commit` fall back to the job's starting commit.
-- Review cycle 1 OPTIONAL: no test covers keepRoundIfStuck (a rewrite inside a fix round that ends stuck should restore HEAD to round_base, event fix_round_restored); suggested case in jobsLockedCheckFixRound.test.ts where the rewrite fails all 4 attempts during a round.
+Detail: `.harness/archive/M51zzu.md`
 
 ## M51zzv — TypeScript jobs get the same-scenario stop, and a library-step request the server refuses by itself costs no attempt and does not count
 
@@ -2097,7 +2053,7 @@ C16 (jobs and projects, D-M36-1)
 
 ## M51zzw — A failed check's output that fits 4 000 characters goes back to the model whole, and longer output keeps the lines nearest each failure
 
-Status: TODO
+Status: REVIEW
 
 ### Outcome
 
@@ -2119,11 +2075,19 @@ C16 (jobs and projects, D-M36-1)
 
 ### Baseline
 
+015524c6676326be9b877850ad1d837aa8c8d9d3 on m51zzw-fuller-failure-output
+
 ### Evidence
+
+- T1 (Mid, attempt 3, PASS; routed Mid ORDINARY_IMPLEMENTATION) commits 4f09c5b + c124d2e: failureOutputForModel in server/src/jobs/trimOutput.ts (MAX_TRIMMED_CHARS 2000 -> 4000; trimFailureOutput kept as the selector, output unchanged); every production call site (jobs.ts, taskChecks.ts, taskFailFirst.ts, workerActions.ts, packageInstall.ts, stepFileChecks.ts) switched to it.
+- M51zzw-AC1: server/src/jobs/trimOutputFit.test.ts 'M51zzw-AC1: behave output ... comes back whole, blank runs collapsed' and 'output of exactly the cap length is returned whole'; API server/src/http/jobsFullerFailureOutput.test.ts 'output that fits the cap reaches the worker whole'. Verifier: 31/0 unit, 3/0 API, exit 0 (.harness/evidence/M51zzw-T1-verifier.log, M51zzw-T1-verifier-api-fuller.log).
+- M51zzw-AC2: trimOutputFit.test.ts 'every selected line is present, the lines around each failure are present, far noise is absent, original order, within the cap', 'a failure near the end of long output keeps its neighbours', 'frames outside the task's files stay out of the fill', 'when the selected lines alone exceed the cap, the result is the existing trim'; API jobsFullerFailureOutput.test.ts 'longer output reaches the worker as the failure lines plus their nearest neighbours, within 4 000 characters' (next worker message contains the record's check output, <= 4000).
+- M51zzw-AC3: trimOutput.test.ts unchanged and passing (M51zf, M51zzo, M51zzr describes; no cap assertion needed editing); jobsFailureScenarioLines.test.ts 2/0, jobsTrimValues.test.ts 2/0 (unedited), jobsLintRuleShown.test.ts 3/0 (logs M51zzw-T1-verifier-scenario-lines.log, -trim-values.log, -lint-rule.log). One existing-test edit, c124d2e: the M51zf-AC1 API test's not.toContain("Given no name is given") removed (asserted the dropped-line behaviour FR69 as amended replaces; under the 2026-10-24 standing OK and listed in requirements Decisions). Note for review: AC3's parenthetical names only cap assertions; this line is not a cap assertion but is a negative assertion of replaced behaviour, not a line the test 'finds'; all lines the test finds still pass.
 
 ### Validation
 
 - Focused: bun test (from server/) over trimOutput tests and the M51zf/M51zzo/M51zzr trimmed-output API tests, plus bun run typecheck.
+- Focused (verifier, from server/, each exit 0): bun test src/jobs/trimOutput.test.ts src/jobs/trimOutputFit.test.ts (31/0); bun test src/http/jobsFullerFailureOutput.test.ts (3/0); bun test src/http/jobsFailureScenarioLines.test.ts (2/0); bun test src/http/jobsTrimValues.test.ts (2/0); bun test src/http/jobsLintRuleShown.test.ts (3/0); bun run typecheck (exit 0). Full server suite deferred to M51zzy (AC84).
 
 ### Review
 
@@ -2135,6 +2099,8 @@ C16 (jobs and projects, D-M36-1)
 
 - Planning note: Planned 2026-10-24 (M51zzi implementation phase, after requirements commit 8b92db0). Size/shape: 3 criteria (run it); shape OK (AC2 through the server API with a scripted fake Ollama). Operational signals: none.
 - Ordering: inserted after M51zzs and before M52 by the owner decision 2026-10-24 after the M51-series audit (requirements Decisions, "After the M51-series audit: audit fixes, then one 4-of-5 run"), "One run, 4 of 5 (Recommended)", "List of known traps", "All of it first (Recommended)", "Send back flagged ones (Recommended)", write-up agreed "Yes", agreed as FR67, FR69, FR71 and FR84 amended, FR88 added, AC62 and AC72 annotated, AC79-AC85 added in requirements commit 8b92db0; audit report reports/M51 series audit.md: M51zzt (AC79 known traps, FR88) -> M51zzu (AC80 a+c) -> M51zzv (AC80 b+d) -> M51zzw (AC81 fuller failure output) -> M51zzx (AC82 driver sends back flagged proposals) -> M51zzy (AC83 record + AC84 end-of-batch full suite) -> M51zzz (AC85 six-job run, 4 of 5, its own owner OK) -> M52. M51zzi (AC72) is DEFERRED: AC85 replaces AC72 as the M52 gate; tries 1-8 stay recorded as run.
+- Size: milestones.md is ~2290 lines with ~150 archived stubs; archiving cannot bring it under 400 (M51zzu archived this phase). Consider archiving stubs into an index.
+- Untested edge (verifier observation): when only in-file stack frames are selected, failureOutputForModel returns trimFailureOutput's frames rather than the first-lines fallback (pre-existing selector behaviour).
 
 ## M51zzx — The six-job driver sends a flagged proposal back once per job with the reviewer's reasons, as a careful owner would
 
