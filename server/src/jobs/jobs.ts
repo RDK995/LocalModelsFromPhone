@@ -158,6 +158,11 @@ interface AppliedReplacement {
   expected: string;
 }
 
+/** FR84: the library-step requests of a job whose replacement the owner allowed and that was written (not later refused by code). */
+function allowedLibraryRequests(job: Job): LibraryStepRequest[] {
+  return (job.library_step_requests ?? []).filter((r) => r.decision?.kind === "allow");
+}
+
 /**
  * FR84: the project's other feature files that have a step line using a replaced library step, with the replaced patterns
  * (Python also carries the keyword of the replacement's decorator), so the red gate runs and judges those scenarios too.
@@ -1385,6 +1390,23 @@ export class JobService {
     // FR84: the library files as they were, and the replacements the owner allowed (kept for the rest of this stage).
     const libraryAtStart = snapshotStepFiles(worktree, preJob);
     const applied: AppliedReplacement[] = [];
+    // FR67 (amended 2026-10-24): a rewrite after a locked-check send-back re-applies the replacements the owner already allowed in this job.
+    // They are not asked again and are not new requests, so they do not count toward the 2 per job.
+    if (rewrite) {
+      for (const r of allowedLibraryRequests(first)) {
+        const failed = this.applyLibraryReplacement(first, worktree, r, applied);
+        first.events.push(
+          failed === null
+            ? { at: now(), kind: "library_step_reapplied", detail: `${r.step} in ${r.where}` }
+            : { at: now(), kind: "library_step_reapply_failed", detail: `${r.step}: ${failed}` }
+        );
+      }
+      if (applied.length > 0) {
+        this.save(first);
+        stepLibrary = readStepLibraryFiles(worktree, language, preJob);
+        stepLibraryKeyed = language === "python" ? readStepLibraryDefinitions(worktree, language, preJob) : undefined;
+      }
+    }
     let previous: string | null = null;
     let previousReply: string | null = null;
     const commands = this.resolveProject(first.project)?.commands ?? (language === "python" ? PYTHON_COMMANDS : TYPESCRIPT_COMMANDS);
@@ -2119,7 +2141,9 @@ export class JobService {
       if (!frozen) throw new Error("the job has no frozen checks");
       // Back to the last commit first, so the replaced files are read as frozen.
       await resetJobWorktree(worktree);
-      const replacedFiles = (frozen.commit ? await changedPathsBetween(worktree, base, frozen.commit) : frozen.files.map((f) => f.path)).filter((p) => !p.endsWith(".feature"));
+      // FR67 (amended 2026-10-24): a library file the owner allowed a replacement in (FR84) is re-applied in the reset branch, not rewritten.
+      const allowedLibraryFiles = new Set(allowedLibraryRequests(job).map((r) => r.where));
+      const replacedFiles = (frozen.commit ? await changedPathsBetween(worktree, base, frozen.commit) : frozen.files.map((f) => f.path)).filter((p) => !p.endsWith(".feature") && !allowedLibraryFiles.has(p));
       const replaced = replacedFiles.map((path) => ({ path, content: existsSync(join(worktree, path)) ? readFileSync(join(worktree, path), "utf8") : "" }));
       const discarded = (await commitsSince(worktree, base)).filter((c) => c.sha !== frozen.commit);
       const output = trimFailureOutput(failure.output, task.files);
