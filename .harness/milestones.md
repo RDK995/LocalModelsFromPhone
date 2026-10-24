@@ -782,6 +782,7 @@ Gated on FR62: not started until M35 is DONE and the owner's FR62(a)-(c) choices
 Owns: FR67. Traces to: AC46 (red gate; Then-assertion lint), FR68 (worktree and branch).
 
 Detail: `.harness/archive/M39.md`
+Superseded: M39-AC2/AC3 (up to 2 retries, 3 attempts) superseded by FR67 as amended 2026-10-13, Decisions entry owner-agreed "Yes" 2026-10-13 (M51o, requirements commit 3061f3a): 4 step-definition attempts shared across lint/typecheck, review and red gate.
 
 ## M40a — An approved job is planned into checked tasks, and each task's work is run through lint, typecheck, unit tests and scenarios in order
 
@@ -794,6 +795,7 @@ Split from M40 on 2026-10-08 when picked up, before any work: original criteria 
 Traces to: FR69 (planning call, checks cheapest first, trimmed failure output), FR68 (planning call, task shape, worker turn options), AC47 (checks cheapest first) (FR69 is owned by M40b).
 
 Detail: `.harness/archive/M40a.md`
+Superseded: M40a-AC1 (re-plan once, 2 plan attempts) superseded by FR68 as amended 2026-10-20 and AC65 (M51zz, requirements commit c1a14fa): re-plan up to twice, 3 plan attempts in total.
 
 ## M40b — Each passing task is guarded and committed, and after the last one the job is ready for sign-off with every check in its record
 
@@ -1028,6 +1030,7 @@ Rank 5 of .harness/research/M51-run3-failures.md (T19 F4). All 11 worker replies
 Owns: none owned. Traces to: AC46, AC47, AC49.
 
 Detail: `.harness/archive/M51h.md`
+Superseded: M51h-AC1 (thinking-on worker turn sent num_predict 8192, thinking-off 4096) superseded by FR81 and amended FR68/FR71, Decisions entry owner-agreed 2026-10-13 (M51r, requirements commit 3061f3a): every job call runs with thinking off, so the thinking-on path no longer exists.
 
 ## M51i — The six M51 jobs run once with a stronger job model, to tell a weak model from a faulty job pipeline
 
@@ -1172,6 +1175,7 @@ Amended FR78 (owner decisions 2026-10-15: Decisions "Fix the check reviews and r
 Owns: FR78. Traces to: AC51, AC52.
 
 Detail: `.harness/archive/M51t.md`
+Superseded: M51t-AC3 (re-asks sent with the same fixed seed) superseded by FR78 as amended 2026-10-21 and AC73 (M51zzj, requirements commit 9b1841b): every re-ask carries a reply-only reminder and a different fixed seed; the first call keeps temperature 0, seed 78.
 
 ## M51u — The amended check reviews get all twelve of run 5's check sets right in one live run on the Mac
 
@@ -1196,6 +1200,7 @@ Correction milestone for AC51's one allowed round of fixes (owner decision 2026-
 Owns: none owned. Traces to: AC51, AC52.
 
 Detail: `.harness/archive/M51v.md`
+Superseded: M51v-AC3 (a reply cut off at the length limit re-asked like any invalid verdict, up to twice, so three cut-off calls) superseded by FR78 as amended 2026-10-21 and AC73 (M51zzj, requirements commit 9b1841b): review replies capped at 2 048 tokens and a cut-off reply re-asked exactly once, so at most two cut-off calls.
 
 ## M51w — The check reviews get all twelve of run 5's check sets right in the second and final live run on the Mac
 
@@ -1376,6 +1381,7 @@ FR84 part 1 (owner decision 2026-10-18 on the run-8 diagnosis (.harness/evidence
 Owns: none owned. Traces to: FR84, AC54.
 
 Detail: `.harness/archive/M51zk.md`
+Superseded: M51zk-AC2 (a request for an unused step was an invalid reply that used an attempt) superseded by FR84 as amended 2026-10-24, audit finding 8, and AC80(d) (M51zzs 7918ad5, then M51zzv; requirements commit 8b92db0): a request the server refuses by itself is refused with a true reason at no cost, uses no FR67 attempt and does not count toward the 2.
 
 ## M51zl — An allowed library-step replacement is kept, checked as new code, proven against the project's existing scenarios, frozen, and becomes the library definition on approve
 
