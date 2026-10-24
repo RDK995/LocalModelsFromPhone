@@ -57,7 +57,7 @@
       "files": [
         {
           "path": "features/steps/initials.steps.ts",
-          "content": "import assert from \"node:assert/strict\";\nimport { Given, Then, When } from \"@cucumber/cucumber\";\n\nlet fullName = \"\";\nlet result: unknown;\n\nGiven(\"the full name {string}\", (name: string) => {\n\tfullName = name;\n});\n\nWhen(\"I ask for the initials\", async () => {\n\tconst modulePath: string = \"../../src/initials.ts\";\n\ttry {\n\t\tconst mod = await import(modulePath);\n\t\tresult = mod.initials(fullName);\n\t} catch (error) {\n\t\tresult = error; // not written yet: keep the error for the Then step\n\t}\n});\n\nThen(\"the initials are {string}\", (expected: string) => {\n\tassert.equal(result, expected);\n});\n"
+          "content": "import assert from \"node:assert/strict\";\nimport { Before, Given, Then, When } from \"@cucumber/cucumber\";\n\nlet fullName = \"\";\nlet result: unknown;\n\nBefore(() => {\n\tfullName = \"\";\n\tresult = undefined;\n});\n\nGiven(\"the full name {string}\", (name: string) => {\n\tfullName = name;\n});\n\nWhen(\"I ask for the initials\", async () => {\n\tconst modulePath: string = \"../../src/initials.ts\";\n\ttry {\n\t\tconst mod = await import(modulePath);\n\t\tresult = mod.initials(fullName);\n\t} catch (error) {\n\t\tresult = error; // not written yet: keep the error for the Then step\n\t}\n});\n\nThen(\"the initials are {string}\", (expected: string) => {\n\tassert.equal(result, expected);\n});\n"
         }
       ]
     }

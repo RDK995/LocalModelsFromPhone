@@ -55,7 +55,7 @@
       "files": [
         {
           "path": "features/steps/greet-title.steps.ts",
-          "content": "import assert from \"node:assert/strict\";\nimport { Given, Then, When } from \"@cucumber/cucumber\";\n\nlet guest = \"\";\nlet result: unknown;\n\nGiven(\"a guest called {string}\", (name: string) => {\n\tguest = name;\n});\n\nWhen(\"I greet the guest with the title {string}\", async (title: string) => {\n\tconst modulePath: string = \"../../src/greet.ts\";\n\ttry {\n\t\tconst mod = await import(modulePath);\n\t\tresult = mod.greet(guest, title);\n\t} catch (error) {\n\t\tresult = error; // the title argument is not written yet: keep the error for the Then step\n\t}\n});\n\nThen(\"the titled greeting is {string}\", (expected: string) => {\n\tassert.equal(result, expected);\n});\n"
+          "content": "import assert from \"node:assert/strict\";\nimport { Before, Given, Then, When } from \"@cucumber/cucumber\";\n\nlet guest = \"\";\nlet result: unknown;\n\nBefore(() => {\n\tguest = \"\";\n\tresult = undefined;\n});\n\nGiven(\"a guest called {string}\", (name: string) => {\n\tguest = name;\n});\n\nWhen(\"I greet the guest with the title {string}\", async (title: string) => {\n\tconst modulePath: string = \"../../src/greet.ts\";\n\ttry {\n\t\tconst mod = await import(modulePath);\n\t\tresult = mod.greet(guest, title);\n\t} catch (error) {\n\t\tresult = error; // the title argument is not written yet: keep the error for the Then step\n\t}\n});\n\nThen(\"the titled greeting is {string}\", (expected: string) => {\n\tassert.equal(result, expected);\n});\n"
         }
       ]
     }

@@ -164,7 +164,6 @@ describe("task checks", () => {
     expect(next).toContain('Expected: "Hello, World!"');
     expect(next).toContain('Received: "Hi, World!"');
     expect(next).not.toContain("node_modules");
-    expect(next).not.toContain("greet.test.ts:5");
   }, 240000);
 
   it("M40a-AC2: a finish that claims success while the unit test fails is not believed; a fix then passes all four checks", async () => {

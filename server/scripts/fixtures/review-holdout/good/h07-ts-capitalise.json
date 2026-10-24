@@ -64,7 +64,7 @@
       "files": [
         {
           "path": "features/steps/greet-capitalise.steps.ts",
-          "content": "import assert from \"node:assert/strict\";\nimport { Given, Then, When } from \"@cucumber/cucumber\";\nimport { greet } from \"../../src/greet.ts\";\n\nlet visitor = \"\";\nlet welcome = \"\";\n\nGiven(\"a visitor whose name is written {string}\", (name: string) => {\n\tvisitor = name;\n});\n\nWhen(\"I welcome the visitor\", () => {\n\twelcome = greet(visitor);\n});\n\nThen(\"the welcome reads {string}\", (expected: string) => {\n\tassert.equal(welcome, expected);\n});\n"
+          "content": "import assert from \"node:assert/strict\";\nimport { Before, Given, Then, When } from \"@cucumber/cucumber\";\nimport { greet } from \"../../src/greet.ts\";\n\nlet visitor = \"\";\nlet welcome = \"\";\n\nBefore(() => {\n\tvisitor = \"\";\n\twelcome = \"\";\n});\n\nGiven(\"a visitor whose name is written {string}\", (name: string) => {\n\tvisitor = name;\n});\n\nWhen(\"I welcome the visitor\", () => {\n\twelcome = greet(visitor);\n});\n\nThen(\"the welcome reads {string}\", (expected: string) => {\n\tassert.equal(welcome, expected);\n});\n"
         }
       ]
     }

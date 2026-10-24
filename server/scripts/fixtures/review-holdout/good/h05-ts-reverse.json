@@ -78,7 +78,7 @@
       "files": [
         {
           "path": "features/steps/reverse.steps.ts",
-          "content": "import assert from \"node:assert/strict\";\nimport { Given, Then, When } from \"@cucumber/cucumber\";\n\nlet sentence = \"\";\nlet result: unknown;\n\nGiven(\"the sentence {string}\", (text: string) => {\n\tsentence = text;\n});\n\nWhen(\"I reverse the words\", async () => {\n\tconst modulePath: string = \"../../src/reverse.ts\";\n\ttry {\n\t\tconst mod = await import(modulePath);\n\t\tresult = mod.reverseWords(sentence);\n\t} catch (error) {\n\t\tresult = error; // not written yet: keep the error for the Then step\n\t}\n});\n\nThen(\"the reversed sentence is {string}\", (expected: string) => {\n\tassert.equal(result, expected);\n});\n"
+          "content": "import assert from \"node:assert/strict\";\nimport { Before, Given, Then, When } from \"@cucumber/cucumber\";\n\nlet sentence = \"\";\nlet result: unknown;\n\nBefore(() => {\n\tsentence = \"\";\n\tresult = undefined;\n});\n\nGiven(\"the sentence {string}\", (text: string) => {\n\tsentence = text;\n});\n\nWhen(\"I reverse the words\", async () => {\n\tconst modulePath: string = \"../../src/reverse.ts\";\n\ttry {\n\t\tconst mod = await import(modulePath);\n\t\tresult = mod.reverseWords(sentence);\n\t} catch (error) {\n\t\tresult = error; // not written yet: keep the error for the Then step\n\t}\n});\n\nThen(\"the reversed sentence is {string}\", (expected: string) => {\n\tassert.equal(result, expected);\n});\n"
         }
       ]
     }

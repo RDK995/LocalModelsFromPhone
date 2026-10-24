@@ -15,6 +15,24 @@ const base = mkdtempSync(join(tmpdir(), "jobs-mislabel-replay02-"));
 afterAll(() => rmSync(base, { recursive: true, force: true }));
 
 const replies: string[] = [];
+// FR88 trap (4): the recorded TypeScript step definitions keep module-level state with no Before hook. Serve each recorded
+// step-definition reply with a Before reset of those variables added (the record file itself is unchanged).
+const withStateReset = (call: { step: string; reply: string }): string => {
+  if (call.step !== "step_definitions") return call.reply;
+  const parsed = JSON.parse(call.reply);
+  for (const file of parsed.files ?? []) {
+    if (!String(file.path).endsWith(".ts")) continue;
+    const lets = [...(file.content as string).matchAll(/^let (\w+)(?:: [^=;]+?)?(?: = ([^;]*))?;$/gm)];
+    if (lets.length === 0) continue;
+    const lastEnd = lets[lets.length - 1].index! + lets[lets.length - 1][0].length;
+    const resets = lets.map((m) => `  ${m[1]} = ${m[2] ?? "undefined"};`).join("\n");
+    const withImport = (file.content as string).replace(/import \{ ([^}]*) \} from "@cucumber\/cucumber"/, (_all, names) => `import { Before, ${names} } from "@cucumber/cucumber"`);
+    const shift = withImport.length - (file.content as string).length;
+    file.content = `${withImport.slice(0, lastEnd + shift)}\n\nBefore(() => {\n${resets}\n});${withImport.slice(lastEnd + shift)}`;
+  }
+  return JSON.stringify(parsed);
+};
+
 const requests: any[] = [];
 const fakeOllama = {
   chat: (request: any) => {
@@ -68,7 +86,7 @@ describe("M51zza-AC1: job 02's M51zy model exchange replayed through the server"
     replies.length = 0;
     // Everything recorded up to and including the second step-definition attempt and its review; then the proposer's
     // answer to the send-back (the recorded proposal again) and a passing scenario review.
-    replies.push(...calls.slice(0, 16).map((c) => c.reply as string), finalProposalReply, passReview);
+    replies.push(...calls.slice(0, 16).map(withStateReset), finalProposalReply, passReview);
     const created = (await (await post("/v1/jobs", { project, request: record.request })).json()) as any;
     await waitWaiting(created.id, "answers", 0);
     const answered = await post(`/v1/jobs/${created.id}/answers`, { answers: record.answers.map((a: any) => ({ question: a.question, option: a.option })) });

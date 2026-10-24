@@ -71,7 +71,7 @@
       "files": [
         {
           "path": "features/steps/greet-repeat.steps.ts",
-          "content": "import assert from \"node:assert/strict\";\nimport { Given, Then, When } from \"@cucumber/cucumber\";\nimport { greet } from \"../../src/greet.ts\";\n\nlet guest = \"\";\nlet result = \"\";\n\nGiven(\"a guest named {string}\", (name: string) => {\n\tguest = name;\n});\n\nWhen(\"I greet the guest\", () => {\n\tresult = greet(guest);\n});\n\nThen(\"the greeting appears twice as {string}\", (expected: string) => {\n\tassert.equal(result, expected);\n});\n"
+          "content": "import assert from \"node:assert/strict\";\nimport { Before, Given, Then, When } from \"@cucumber/cucumber\";\nimport { greet } from \"../../src/greet.ts\";\n\nlet guest = \"\";\nlet result = \"\";\n\nBefore(() => {\n\tguest = \"\";\n\tresult = \"\";\n});\n\nGiven(\"a guest named {string}\", (name: string) => {\n\tguest = name;\n});\n\nWhen(\"I greet the guest\", () => {\n\tresult = greet(guest);\n});\n\nThen(\"the greeting appears twice as {string}\", (expected: string) => {\n\tassert.equal(result, expected);\n});\n"
         }
       ]
     }

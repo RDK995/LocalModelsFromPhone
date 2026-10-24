@@ -70,7 +70,7 @@
       "files": [
         {
           "path": "features/steps/greet-capitalise.steps.ts",
-          "content": "import assert from \"node:assert/strict\";\nimport { Given, Then, When } from \"@cucumber/cucumber\";\nimport { greet } from \"../../src/greet.ts\";\n\nlet visitor = \"\";\nlet welcome: unknown;\n\nGiven(\"a visitor whose name is written {string}\", (name: string) => {\n\tvisitor = name;\n});\n\nWhen(\"I welcome the visitor\", async () => {\n\tconst helperPath: string = \"../../src/names.ts\";\n\ttry {\n\t\tconst names = await import(helperPath);\n\t\twelcome = greet(names.capitalise(visitor));\n\t} catch (error) {\n\t\twelcome = error;\n\t}\n});\n\nThen(\"the welcome reads {string}\", (expected: string) => {\n\tassert.equal(welcome, expected);\n});\n"
+          "content": "import assert from \"node:assert/strict\";\nimport { Before, Given, Then, When } from \"@cucumber/cucumber\";\nimport { greet } from \"../../src/greet.ts\";\n\nlet visitor = \"\";\nlet welcome: unknown;\n\nBefore(() => {\n\tvisitor = \"\";\n\twelcome = undefined;\n});\n\nGiven(\"a visitor whose name is written {string}\", (name: string) => {\n\tvisitor = name;\n});\n\nWhen(\"I welcome the visitor\", async () => {\n\tconst helperPath: string = \"../../src/names.ts\";\n\ttry {\n\t\tconst names = await import(helperPath);\n\t\twelcome = greet(names.capitalise(visitor));\n\t} catch (error) {\n\t\twelcome = error;\n\t}\n});\n\nThen(\"the welcome reads {string}\", (expected: string) => {\n\tassert.equal(welcome, expected);\n});\n"
         }
       ]
     }
