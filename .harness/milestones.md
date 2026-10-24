@@ -1974,7 +1974,7 @@ C4, C5, C7, C9, C11, C16
 
 ## M51zzt — New step definitions are checked for five known traps before the red gate, and a trap goes back to the model with a plain-words reason
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1988,12 +1988,14 @@ C16 (jobs and projects, D-M36-1)
 
 ### As-Built
 
+.harness/as-built/M51zzt.md — RECORDED: 9/15 files attributed; C16; claim mismatches 2: FR88 not in C16's D-M36-1 Realises list (FR63-FR77) nor anywhere in architecture.md; known-trap check module (stepTraps.ts) not named in architecture.md
+
 ### Acceptance Criteria
 
-- [ ] **M51zzt-AC1**: Through the server API with a scripted fake Ollama, run without the live Mac: a step-definition reply with FR88 trap (1), a step function declaring more parameters than its pattern supplies, goes back to the model with a plain-words reason naming the file, step and trap and uses one FR67 attempt, in Python (behave: `{name}` placeholders counted against the parameters after `context`) and still in TypeScript (M51zzd); a correct step file of the same shape passes the check untouched.
-- [ ] **M51zzt-AC2**: The same holds, in each language where the trap applies, for FR88 trap (2), a cucumber-js `{string}` parameter where every approved scenario sentence the step matches by its fixed words has no quoted text in that place, and trap (5), a step pattern that matches every sentence of its keyword (such as a pattern that is only a placeholder or `.*`); a correct step file of the same shape passes untouched.
-- [ ] **M51zzt-AC3**: The same holds, in both behave and cucumber-js, for FR88 trap (3), a new step that stores its result under an attribute (`context.<name>` / `this.<name>`) while a library step used later in the same approved scenario reads a different attribute that no step of that scenario sets, and trap (4), state kept at module level that a step changes and that no `Before` hook or `before_scenario` resets for each scenario; a correct step file of the same shape (attributes agree; state reset per scenario) passes untouched.
-- [ ] **M51zzt-AC4**: A replay of M51zzi try 8 job 05's first step-definition reply (`.harness/evidence/M51zzi/try8/records/05-py-greet-shout.json`) through the server API is caught as trap (3); each trap found is kept in the job record (FR76); a step file the check cannot read for certain (for example, a pattern or attribute built dynamically) is left alone and goes on to the red gate (no false refusal).
+- [x] **M51zzt-AC1**: Through the server API with a scripted fake Ollama, run without the live Mac: a step-definition reply with FR88 trap (1), a step function declaring more parameters than its pattern supplies, goes back to the model with a plain-words reason naming the file, step and trap and uses one FR67 attempt, in Python (behave: `{name}` placeholders counted against the parameters after `context`) and still in TypeScript (M51zzd); a correct step file of the same shape passes the check untouched.
+- [x] **M51zzt-AC2**: The same holds, in each language where the trap applies, for FR88 trap (2), a cucumber-js `{string}` parameter where every approved scenario sentence the step matches by its fixed words has no quoted text in that place, and trap (5), a step pattern that matches every sentence of its keyword (such as a pattern that is only a placeholder or `.*`); a correct step file of the same shape passes untouched.
+- [x] **M51zzt-AC3**: The same holds, in both behave and cucumber-js, for FR88 trap (3), a new step that stores its result under an attribute (`context.<name>` / `this.<name>`) while a library step used later in the same approved scenario reads a different attribute that no step of that scenario sets, and trap (4), state kept at module level that a step changes and that no `Before` hook or `before_scenario` resets for each scenario; a correct step file of the same shape (attributes agree; state reset per scenario) passes untouched.
+- [x] **M51zzt-AC4**: A replay of M51zzi try 8 job 05's first step-definition reply (`.harness/evidence/M51zzi/try8/records/05-py-greet-shout.json`) through the server API is caught as trap (3); each trap found is kept in the job record (FR76); a step file the check cannot read for certain (for example, a pattern or attribute built dynamically) is left alone and goes on to the red gate (no false refusal).
 
 ### Baseline
 
@@ -2015,6 +2017,8 @@ C16 (jobs and projects, D-M36-1)
 
 ### Review
 
+Cycle 1: PASS (tier Mid, model sonnet, reason HIGHEST_IMPLEMENTATION_TIER_MID; diff 712a7a7..5d5d202; AC1-AC4 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; reviewer re-ran the 3 focused groups 49/0 + typecheck 0, 31/0, 53/0, log .harness/evidence/M51zzt-review.log)
+
 ### Review Cycles
 
 0
@@ -2029,6 +2033,7 @@ C16 (jobs and projects, D-M36-1)
 - T3: jobsLibraryStepPatternReplay05.test.ts (M51zzs-AC1) passes unedited but by a new route (trap (3) catches attempt 1; the recorded review reply is rejected as attempt 2's reply; attempt 3 gets the recorded replacement request). Its header comment describes the old order. No edit, so nothing listed in Decisions.
 - T3: worker reported writing the implementation before the tests (no separate red run); the replay test shows "no review for attempt 1" by request index only.
 - Phase ended 2026-10-24 (continuation 2): T1-T3 accepted; status REVIEW.
+- As-built claim mismatch (not in scope): architecture.md does not name FR88 or the known-trap check (server/src/jobs/stepTraps.ts) under C16 / D-M36-1 (Realises FR63-FR77); record it under ## Deviations or amend D-M36-1 via the architect skill before the project ends.
 
 ## M51zzu — A locked-check send-back keeps an owner-allowed library-step replacement, and during a sign-off fix round starts over from that round
 

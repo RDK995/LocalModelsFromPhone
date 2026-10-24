@@ -35440,16 +35440,19 @@
         "FR88"
       ],
       "traces": "FR88, FR67, FR76, AC79",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "712a7a7bc0e8fe35e5d0f5c533d2998d45fd5ac2 on m51zzt-known-trap-check",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M51zzt.md",
+        "result": "RECORDED: 9/15 files attributed; C16; claim mismatches 2: FR88 not in C16's D-M36-1 Realises list (FR63-FR77) nor anywhere in architecture.md; known-trap check module (stepTraps.ts) not named in architecture.md"
+      },
       "criteria": [
         {
           "id": "M51zzt-AC1",
           "text": "Through the server API with a scripted fake Ollama, run without the live Mac: a step-definition reply with FR88 trap (1), a step function declaring more parameters than its pattern supplies, goes back to the model with a plain-words reason naming the file, step and trap and uses one FR67 attempt, in Python (behave: `{name}` placeholders counted against the parameters after `context`) and still in TypeScript (M51zzd); a correct step file of the same shape passes the check untouched.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "T1 cfcd8d2: server/src/http/jobsStepTraps.test.ts (trap (1) Python behave and TypeScript M51zzd, correct file untouched), server/src/jobs/stepTraps.test.ts; verifier .harness/evidence/M51zzt-T1-verifier.log"
           ]
@@ -35457,7 +35460,7 @@
         {
           "id": "M51zzt-AC2",
           "text": "The same holds, in each language where the trap applies, for FR88 trap (2), a cucumber-js `{string}` parameter where every approved scenario sentence the step matches by its fixed words has no quoted text in that place, and trap (5), a step pattern that matches every sentence of its keyword (such as a pattern that is only a placeholder or `.*`); a correct step file of the same shape passes untouched.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "T1 cfcd8d2: server/src/http/jobsStepTraps.test.ts (traps (2) and (5), correct file untouched), server/src/jobs/stepTraps.test.ts; verifier .harness/evidence/M51zzt-T1-verifier.log"
           ]
@@ -35465,7 +35468,7 @@
         {
           "id": "M51zzt-AC3",
           "text": "The same holds, in both behave and cucumber-js, for FR88 trap (3), a new step that stores its result under an attribute (`context.<name>` / `this.<name>`) while a library step used later in the same approved scenario reads a different attribute that no step of that scenario sets, and trap (4), state kept at module level that a step changes and that no `Before` hook or `before_scenario` resets for each scenario; a correct step file of the same shape (attributes agree; state reset per scenario) passes untouched.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "T2 7daac4d: server/src/http/jobsStepTrapsState.test.ts trap (4) both languages + correct shape; verifier .harness/evidence/M51zzt-T2-verifier.log",
             "T3 d4bf232: server/src/http/jobsStepTrapsAttribute.test.ts trap (3) both languages + correct shape; verifier .harness/evidence/M51zzt-T3-verifier.log"
@@ -35474,7 +35477,7 @@
         {
           "id": "M51zzt-AC4",
           "text": "A replay of M51zzi try 8 job 05's first step-definition reply (`.harness/evidence/M51zzi/try8/records/05-py-greet-shout.json`) through the server API is caught as trap (3); each trap found is kept in the job record (FR76); a step file the check cannot read for certain (for example, a pattern or attribute built dynamically) is left alone and goes on to the red gate (no false refusal).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "T3 d4bf232: server/src/http/jobsStepTrapReplay05.test.ts replays .harness/evidence/M51zzi/try8/records/05-py-greet-shout.json, step_trap_check attempt 1 names greet_loud_steps.py and trap (3), next step_definitions request carries the reason; dynamic setattr / this[key] left alone in jobsStepTrapsAttribute.test.ts; step_trap_check events in the job record (T1-T3 API tests); verifier .harness/evidence/M51zzt-T3-verifier.log"
           ]
@@ -35491,7 +35494,8 @@
         "T2: the 'server's own TypeScript example not flagged' unit test uses an embedded copy of the stepDefinitions.ts example, not the real file - reviewer to judge.",
         "T3: jobsLibraryStepPatternReplay05.test.ts (M51zzs-AC1) passes unedited, but by a different route: trap (3) now catches attempt 1, the recorded review reply arrives as attempt 2's reply and is rejected as not-files JSON, and attempt 3 gets the recorded replacement request. Its header comment describes the old order. No edit made, so none listed in Decisions.",
         "T3: worker reported implementing before writing tests (no separate red run) - process note for the reviewer.",
-        "T3: the replay test shows 'no review call for attempt 1' only by request index (requests[4] is the next step_definitions request), not by an explicit assertion."
+        "T3: the replay test shows 'no review call for attempt 1' only by request index (requests[4] is the next step_definitions request), not by an explicit assertion.",
+        "As-built claim mismatch (not in scope): architecture.md does not name FR88 or the known-trap check (server/src/jobs/stepTraps.ts) under C16 / D-M36-1 (Realises FR63-FR77); record it under ## Deviations or amend D-M36-1 via the architect skill before the project ends."
       ],
       "complexity_signals": [],
       "ordering_decision": "Ordering: inserted after M51zzs and before M52 by the owner decision 2026-10-24 after the M51-series audit (requirements Decisions, \"After the M51-series audit: audit fixes, then one 4-of-5 run\"), \"One run, 4 of 5 (Recommended)\", \"List of known traps\", \"All of it first (Recommended)\", \"Send back flagged ones (Recommended)\", write-up agreed \"Yes\", agreed as FR67, FR69, FR71 and FR84 amended, FR88 added, AC62 and AC72 annotated, AC79-AC85 added in requirements commit 8b92db0; audit report reports/M51 series audit.md: M51zzt (AC79 known traps, FR88) -> M51zzu (AC80 a+c) -> M51zzv (AC80 b+d) -> M51zzw (AC81 fuller failure output) -> M51zzx (AC82 driver sends back flagged proposals) -> M51zzy (AC83 record + AC84 end-of-batch full suite) -> M51zzz (AC85 six-job run, 4 of 5, its own owner OK) -> M52. M51zzi (AC72) is DEFERRED: AC85 replaces AC72 as the M52 gate; tries 1-8 stay recorded as run.",
@@ -35499,7 +35503,25 @@
         "Planning note: Planned 2026-10-24 (M51zzi implementation phase, after requirements commit 8b92db0). Size/shape: 4 criteria (run it); shape OK (AC1-AC4 through the server API with a scripted fake Ollama). Operational signals: none.",
         "Implementation phase opened 2026-10-24: size 4 criteria (run it); shape OK (server API with scripted fake Ollama); signals none. Branch m51zzt-known-trap-check made from 8b92db0; plan commit 712a7a7 is the baseline (tree clean apart from untracked watcher scratch and owner research files, not committed). No task routed yet; handed off (CONTINUE) after planning to keep a fresh context for the tasks."
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "712a7a7..5d5d202",
+          "artifact": null,
+          "validation_log": ".harness/evidence/M51zzt-review.log",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "HIGHEST_IMPLEMENTATION_TIER_MID",
+          "tier_note": "code tasks T1, T2, T3 Mid",
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          }
+        }
+      ],
       "tasks": [
         {
           "id": "M51zzt-T1",
