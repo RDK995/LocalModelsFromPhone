@@ -36021,7 +36021,7 @@
       "architecture": "N/A (record and validation only)",
       "requirements": [],
       "traces": "AC83, AC84, AC62",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "8fe67d68ed83608eca1094082742a1a296ed3738 on m51zzy-records-and-full-suite",
@@ -36049,13 +36049,18 @@
           "id": "M51zzy-AC3",
           "text": "End of batch for AC79-AC83 (AC84): the full server `bun test` suite passes, run as foreground groups whose counts are recorded (never in the background, one group per turn), plus typecheck; the mobile suite passes if the batch changed mobile files.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T6 (Cheap attempt 1, haiku, BOUNDED_LOW_RISK) PASS at 32147fc: full server bun test re-run as 21 foreground groups (20 groups of up to 8 files + the 3 jobsRedGate files alone), 1625 pass / 0 fail, 159 files, every group exit 0, file list reconciled (159, no duplicates/omissions); server typecheck 0; mobile typecheck 0; mobile bun test 1033/0 (65 files) (.harness/evidence/M51zzy/suite2/full-suite-summary.md). Verifier recomputed every group's counts from the logs, re-ran discovery, both typechecks, the mobile suite and groups 20 (42/0) and 04 (37/0) itself: PASS, no discrepancies (.harness/evidence/M51zzy-T6-verifier.log). Supersedes T3's failing run."
+          ]
         }
       ],
       "validation": [
-        "End of batch: full server bun test as foreground groups, never in the background, one group per turn; bun run typecheck; mobile suite if mobile files changed in the batch."
+        "End of batch: full server bun test as foreground groups, never in the background, one group per turn; bun run typecheck; mobile suite if mobile files changed in the batch.",
+        "T6 result at 32147fc: server 1625/0, 159 files, 21 foreground groups all exit 0; server and mobile typecheck 0; mobile 1033/0 (.harness/evidence/M51zzy/suite2/full-suite-summary.md)"
       ],
-      "follow_ups": [],
+      "follow_ups": [
+        "State-file size 2026-10-24 (M51zzy continuation): milestones.md 2240 lines; archived DEFERRED M51zzi detail to `.harness/archive/M51zzi.md` (189 section lines out, 12-line stub in, 2240 -> 2063; archive 188 lines without the trailing blank). M51zzx (most recently settled) kept; remaining length is mostly archived stubs."
+      ],
       "complexity_signals": [],
       "ordering_decision": "Ordering: inserted after M51zzs and before M52 by the owner decision 2026-10-24 after the M51-series audit (requirements Decisions, \"After the M51-series audit: audit fixes, then one 4-of-5 run\"), \"One run, 4 of 5 (Recommended)\", \"List of known traps\", \"All of it first (Recommended)\", \"Send back flagged ones (Recommended)\", write-up agreed \"Yes\", agreed as FR67, FR69, FR71 and FR84 amended, FR88 added, AC62 and AC72 annotated, AC79-AC85 added in requirements commit 8b92db0; audit report reports/M51 series audit.md: M51zzt (AC79 known traps, FR88) -> M51zzu (AC80 a+c) -> M51zzv (AC80 b+d) -> M51zzw (AC81 fuller failure output) -> M51zzx (AC82 driver sends back flagged proposals) -> M51zzy (AC83 record + AC84 end-of-batch full suite) -> M51zzz (AC85 six-job run, 4 of 5, its own owner OK) -> M52. M51zzi (AC72) is DEFERRED: AC85 replaces AC72 as the M52 gate; tries 1-8 stay recorded as run.",
       "planning_notes": [
@@ -36167,6 +36172,32 @@
           ],
           "status": "ACCEPTED",
           "commit": "d699844"
+        },
+        {
+          "id": "T6",
+          "title": "end-of-batch full suite re-run after T5",
+          "packet": ".harness/tasks/M51zzy-T6.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "run existing suite in foreground groups and record counts; evidence files only"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "PASS"
+            }
+          ],
+          "result": "PASS",
+          "commit": null,
+          "evidence": [
+            ".harness/evidence/M51zzy/suite2/full-suite-summary.md",
+            ".harness/evidence/M51zzy-T6-verifier.log"
+          ]
         }
       ],
       "remaining": "T6: re-run full server suite as foreground groups + typecheck (+mobile) at d699844 or later for M51zzy-AC3"

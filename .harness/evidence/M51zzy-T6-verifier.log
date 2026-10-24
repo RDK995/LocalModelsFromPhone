@@ -1,0 +1,34 @@
+# T6 verifier log
+commit: 32147fcfcba1d3556ad9824988686e45e96d7894
+=== server typecheck: cd server && bun run typecheck
+$ tsc --noEmit
+EXIT=0
+=== mobile typecheck: cd mobile && bun run typecheck
+$ tsc --noEmit
+EXIT=0
+=== mobile test: cd mobile && bun test
+bun test v1.4.0 (1381054db)
+
+ 1033 pass
+ 0 fail
+ 15431 expect() calls
+Ran 1033 tests across 65 files. [2.84s]
+EXIT=
+=== mobile test rerun (full output): cd mobile && bun test
+bun test v1.4.0 (1381054db)
+
+ 1033 pass
+ 0 fail
+ 15431 expect() calls
+Ran 1033 tests across 65 files. [2.83s]
+EXIT=0
+=== verifier re-run group 20: cd server && bun test <group-files-20.txt>
+ 42 pass
+ 0 fail
+Ran 42 tests across 3 files. [151.40s]
+EXIT=0
+=== verifier re-run group 04 (contains jobsChecks.test.ts): cd server && bun test <group-files-04.txt>
+ 37 pass
+ 0 fail
+Ran 37 tests across 8 files. [146.14s]
+EXIT=0

@@ -1,0 +1,8 @@
+src/http/jobsProposalReplayM51zzp.test.ts
+src/http/jobsProposalRetryFixes.test.ts
+src/http/jobsProposalRoundHistory.test.ts
+src/http/jobsProposalRules.test.ts
+src/http/jobsProposals.test.ts
+src/http/jobsQueue.test.ts
+src/http/jobsQueueMode.test.ts
+src/http/jobsRecord.test.ts
