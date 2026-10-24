@@ -1903,7 +1903,7 @@ fd6dd284f1185c2cd0905a6f742dffd551836f8c on m51zzx-driver-sends-back-flagged
 
 ## M51zzy — The record lists every owner-approved test edit and marks superseded criteria, and the batch's full server suite passes
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1917,11 +1917,13 @@ N/A (record and validation only)
 
 ### As-Built
 
+.harness/as-built/M51zzy.md — RECORDED: 15/21 files attributed (6 unmapped are the owner's untracked reports/research files); jobs-and-projects test fixtures and review-bench fixtures observed, C4 context; 1 edge; claim mismatches NONE (architecture field N/A)
+
 ### Acceptance Criteria
 
-- [ ] **M51zzy-AC1**: The Decisions entry "Owner-approved edits to existing tests" in .harness/requirements.md lists every owner-approved existing-test edit: AC62's two (2c0229c), M51zzm 70747ac, M51zzq dee35a4, M51zzr 05a1b47 and a8a41cf, M51zzs 7918ad5, and every edit made under the 2026-10-24 standing OK in M51zzt-M51zzx, each by commit; `git log` over the batch shows no other existing-test edit.
-- [ ] **M51zzy-AC2**: Each archived milestone whose criterion was later superseded by an amendment (audit finding 13, reports/M51 series audit.md) carries a one-line "superseded by" note in its archive file and its milestones.md stub; no code change (the diff for this criterion touches only .harness/).
-- [ ] **M51zzy-AC3**: End of batch for AC79-AC83 (AC84): the full server `bun test` suite passes, run as foreground groups whose counts are recorded (never in the background, one group per turn), plus typecheck; the mobile suite passes if the batch changed mobile files.
+- [x] **M51zzy-AC1**: The Decisions entry "Owner-approved edits to existing tests" in .harness/requirements.md lists every owner-approved existing-test edit: AC62's two (2c0229c), M51zzm 70747ac, M51zzq dee35a4, M51zzr 05a1b47 and a8a41cf, M51zzs 7918ad5, and every edit made under the 2026-10-24 standing OK in M51zzt-M51zzx, each by commit; `git log` over the batch shows no other existing-test edit.
+- [x] **M51zzy-AC2**: Each archived milestone whose criterion was later superseded by an amendment (audit finding 13, reports/M51 series audit.md) carries a one-line "superseded by" note in its archive file and its milestones.md stub; no code change (the diff for this criterion touches only .harness/).
+- [x] **M51zzy-AC3**: End of batch for AC79-AC83 (AC84): the full server `bun test` suite passes, run as foreground groups whose counts are recorded (never in the background, one group per turn), plus typecheck; the mobile suite passes if the batch changed mobile files.
 
 ### Baseline
 
@@ -1939,6 +1941,8 @@ N/A (record and validation only)
 - Result (T6, 32147fc): server 1625 pass / 0 fail, 159 files, 21 groups all exit 0; server typecheck 0; mobile typecheck 0; mobile 1033/0. Artifact .harness/evidence/M51zzy/suite2/full-suite-summary.md; verifier .harness/evidence/M51zzy-T6-verifier.log. Reviewer reruns the whole suite once as foreground groups (about 16 min, over the 10-minute shell cap).
 
 ### Review
+
+- Cycle 1: PASS (Mid tier, sonnet reviewer; diff 8fe67d6..8e1e3a5; per-criterion AC1-AC3 PASS; findings 0/0/0; validation re-run: full server suite as 21 foreground groups 1625/0, server typecheck 0; mobile unchanged in batch, recorded 1033/0; log .harness/evidence/M51zzy-review.log).
 
 ### Review Cycles
 

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M51zzx",
+  "current_milestone": "M51zzy",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -36021,36 +36021,42 @@
       "architecture": "N/A (record and validation only)",
       "requirements": [],
       "traces": "AC83, AC84, AC62",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "8fe67d68ed83608eca1094082742a1a296ed3738 on m51zzy-records-and-full-suite",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M51zzy.md",
+        "result": "RECORDED: 15/21 files attributed (6 unmapped are the owner's untracked reports/research files); jobs-and-projects test fixtures and review-bench fixtures observed, C4 context; 1 edge; claim mismatches NONE (architecture field N/A)"
+      },
       "criteria": [
         {
           "id": "M51zzy-AC1",
           "text": "The Decisions entry \"Owner-approved edits to existing tests\" in .harness/requirements.md lists every owner-approved existing-test edit: AC62's two (2c0229c), M51zzm 70747ac, M51zzq dee35a4, M51zzr 05a1b47 and a8a41cf, M51zzs 7918ad5, and every edit made under the 2026-10-24 standing OK in M51zzt-M51zzx, each by commit; `git log` over the batch shows no other existing-test edit.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             ".harness/evidence/M51zzy/T1-test-edits.md",
-            "d3c7f7e"
+            "d3c7f7e",
+            "Review cycle 1 PASS (sonnet), .harness/evidence/M51zzy-review.log"
           ]
         },
         {
           "id": "M51zzy-AC2",
           "text": "Each archived milestone whose criterion was later superseded by an amendment (audit finding 13, reports/M51 series audit.md) carries a one-line \"superseded by\" note in its archive file and its milestones.md stub; no code change (the diff for this criterion touches only .harness/).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             ".harness/evidence/M51zzy-T2-verifier.log",
-            "0e60515"
+            "0e60515",
+            "Review cycle 1 PASS (sonnet), .harness/evidence/M51zzy-review.log"
           ]
         },
         {
           "id": "M51zzy-AC3",
           "text": "End of batch for AC79-AC83 (AC84): the full server `bun test` suite passes, run as foreground groups whose counts are recorded (never in the background, one group per turn), plus typecheck; the mobile suite passes if the batch changed mobile files.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "T6 (Cheap attempt 1, haiku, BOUNDED_LOW_RISK) PASS at 32147fc: full server bun test re-run as 21 foreground groups (20 groups of up to 8 files + the 3 jobsRedGate files alone), 1625 pass / 0 fail, 159 files, every group exit 0, file list reconciled (159, no duplicates/omissions); server typecheck 0; mobile typecheck 0; mobile bun test 1033/0 (65 files) (.harness/evidence/M51zzy/suite2/full-suite-summary.md). Verifier recomputed every group's counts from the logs, re-ran discovery, both typechecks, the mobile suite and groups 20 (42/0) and 04 (37/0) itself: PASS, no discrepancies (.harness/evidence/M51zzy-T6-verifier.log). Supersedes T3's failing run."
+            "T6 (Cheap attempt 1, haiku, BOUNDED_LOW_RISK) PASS at 32147fc: full server bun test re-run as 21 foreground groups (20 groups of up to 8 files + the 3 jobsRedGate files alone), 1625 pass / 0 fail, 159 files, every group exit 0, file list reconciled (159, no duplicates/omissions); server typecheck 0; mobile typecheck 0; mobile bun test 1033/0 (65 files) (.harness/evidence/M51zzy/suite2/full-suite-summary.md). Verifier recomputed every group's counts from the logs, re-ran discovery, both typechecks, the mobile suite and groups 20 (42/0) and 04 (37/0) itself: PASS, no discrepancies (.harness/evidence/M51zzy-T6-verifier.log). Supersedes T3's failing run.",
+            "Review cycle 1 PASS (sonnet), .harness/evidence/M51zzy-review.log"
           ]
         }
       ],
@@ -36066,7 +36072,25 @@
       "planning_notes": [
         "Planning note: Planned 2026-10-24 (M51zzi implementation phase, after requirements commit 8b92db0). Size/shape: 3 criteria (run it); shape OK (AC3 through the bun test CLI; AC1-AC2 are record criteria, checked by reading and git log). Operational signals: none."
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "8fe67d6..8e1e3a5",
+          "artifact": null,
+          "validation_log": ".harness/evidence/M51zzy-review.log",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "HIGHEST_IMPLEMENTATION_TIER_MID",
+          "tier_note": "T1/T2/T5 Mid, T3/T6 Cheap, T4 Top read-only diagnosis (no diff)",
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          }
+        }
+      ],
       "tasks": [
         {
           "id": "M51zzy-T1",
