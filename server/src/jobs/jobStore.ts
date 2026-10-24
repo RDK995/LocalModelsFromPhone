@@ -195,6 +195,13 @@ export interface LockedCheckSendBack {
   discarded_commits: Array<{ sha: string; subject: string }>;
   /** The frozen-checks commit the replaced files were read from (absent in older records and when the checks had no commit). */
   frozen_commit?: string;
+  /**
+   * FR67 (amended 2026-10-24): set when the send-back fired during an FR72 fix round (or after an FR71 stuck send-back with a note):
+   * the commit at which that round began. The rewrite runs (and its red gate is proven) at the job's starting commit, then the branch
+   * goes back to this commit, keeping the work the owner already reviewed, and the rewritten files are committed on top of it.
+   * Absent outside a fix round and in older records.
+   */
+  round_base?: string;
 }
 
 /** A job check: one of the task checks, or an approved package install (FR70). */
@@ -238,7 +245,8 @@ export interface Job {
     files: Array<{ path: string; added: number; removed: number; sha256: string; diff: string }>;
   } | null;
   /** The owner's sign-off decisions (FR72), oldest first. */
-  decisions: Array<{ kind: "approve" | "send_back" | "throw_away" | "resume" | "stop"; at: string; note?: string }>;
+  /** A send-back's `base_commit` (FR67, amended 2026-10-24) is the branch head the round starts from; absent on older records. */
+  decisions: Array<{ kind: "approve" | "send_back" | "throw_away" | "resume" | "stop"; at: string; note?: string; base_commit?: string }>;
   /** Dependencies the worker asked for (FR70), oldest first. */
   package_requests: PackageRequest[];
   /** FR84: requests to replace a library step's definition, oldest first. */

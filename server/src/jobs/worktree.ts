@@ -67,13 +67,24 @@ export async function undoLastCommit(worktreePath: string): Promise<void> {
 }
 
 /**
- * FR67 (amended 2026-10-23): puts the job's branch and worktree back at `commit` (the job's starting commit) when locked step
- * definitions are sent back. Runs inside the job's own worktree only, so only the job's branch moves; untracked files are removed,
+ * FR67 (amended 2026-10-23, 2026-10-24): puts the job's branch and worktree back at `commit` (the job's starting commit, or a fix
+ * round's starting commit) when locked step definitions are sent back. Runs inside the job's own worktree only, so only the job's branch moves; untracked files are removed,
  * ignored install output is kept.
  */
 export async function resetJobBranchTo(worktreePath: string, commit: string): Promise<void> {
   await run("git reset --hard", worktreePath, ["git", "reset", "--hard", commit]);
   await run("git clean", worktreePath, ["git", "clean", "-fd"]);
+}
+
+/** The worktree's HEAD commit, read synchronously; null when it cannot be read. */
+export function headCommitSync(worktreePath: string): string | null {
+  try {
+    const r = Bun.spawnSync(["git", "rev-parse", "HEAD"], { cwd: worktreePath, stdout: "pipe", stderr: "ignore", stdin: "ignore" });
+    const sha = new TextDecoder().decode(r.stdout).trim();
+    return r.exitCode === 0 && /^[0-9a-f]{40}$/.test(sha) ? sha : null;
+  } catch {
+    return null;
+  }
 }
 
 /** The commits on the worktree's branch after `base`, oldest first, with their subjects. */

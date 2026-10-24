@@ -35,7 +35,7 @@ import { WORKER_ACTION_SCHEMA, applyEdit, editFormNote, parseWorkerAction } from
 import { canonicalAction, detectLoop, type TurnRecord } from "./loopGuards";
 import { checkCommandInWorktree, readRange, runCheckAction, runCommandAction, runFileChecks, searchFiles } from "./workerActions";
 import { captureSignOff, signOffView } from "./signOff";
-import { changedPathsBetween, commitsSince, createJobWorktree, deleteJobBranch, fileAtCommit, removeJobWorktree, resetJobBranchTo, resetJobWorktree, undoLastCommit } from "./worktree";
+import { changedPathsBetween, commitsSince, createJobWorktree, deleteJobBranch, fileAtCommit, headCommitSync, removeJobWorktree, resetJobBranchTo, resetJobWorktree, undoLastCommit } from "./worktree";
 import { addToStepLibrary, readServerStepLibrary } from "./stepLibrary";
 import { proposalSchema, placeholderCount, NEW_STEP_EXAMPLE, NEW_STEP_PLACE, NEW_STEP_OWN_VALUES, NEW_STEP_PLAIN_WORDS_RULE, LIBRARY_WHEN_IGNORES_DETAIL, readStepLibrary, readStepLibraryEntries, renderFeature, renderPlainText, checkProposal, NO_NEW_SCENARIO_REASON, type Proposal } from "./scenarios";
 import { SCENARIO_REVIEW_EXAMPLES, STEP_DEFINITION_REVIEW_EXAMPLES } from "./reviewExamples";
@@ -248,6 +248,20 @@ interface StepDefinitionRewrite {
   replaced: Array<{ path: string; content: string }>;
   featureHashes: Map<string, string>;
   pausedMs: number;
+  /**
+   * FR67 (amended 2026-10-24): set during an FR72 fix round: the commit at which the round began. The rewrite is proven at the job's
+   * starting commit; once it passes, the branch goes back to this commit and the frozen files are committed on top of it.
+   */
+  roundBase?: string;
+}
+
+/**
+ * FR67 (amended 2026-10-24): the commit at which the job's current FR72 fix round began (the latest send-back with a note, from
+ * sign-off or from stuck), or null outside a fix round (and for a send-back recorded before the round's start was kept).
+ */
+function fixRoundBase(job: Job): string | null {
+  const last = [...job.decisions].reverse().find((d) => d.kind === "send_back");
+  return last?.base_commit && last.base_commit !== job.worktree?.base_commit ? last.base_commit : null;
 }
 
 /** FR67 / FR71 (amended 2026-10-23): send-backs used by the job, of both kinds; they share MAX_MISLABEL_SEND_BACKS. */
@@ -779,7 +793,9 @@ export class JobService {
     if (this.scheduler.wouldStartAdded(this.releasing)) this.confirmPastReply(confirm);
     const at = now();
     if (job.plan) job.earlier_plans.push(job.plan);
-    job.decisions.push({ kind: "send_back", at, note: note.trim() });
+    // FR67 (amended 2026-10-24): the round starts from the branch head the owner reviewed (sign-off) or the stuck job had reached.
+    const roundBase = (job.state === "ready_for_sign_off" ? job.sign_off?.head_commit : undefined) ?? headCommitSync(job.worktree.path);
+    job.decisions.push({ kind: "send_back", at, note: note.trim(), ...(roundBase ? { base_commit: roundBase } : {}) });
     job.events.push({ at, kind: "sent_back", detail: note.trim() });
     job.sign_off = null;
     job.stuck = null;
@@ -1735,8 +1751,25 @@ export class JobService {
         if (!rewrite && this.setupLimitPassed(job, SETUP_STAGE.redGate)) return;
         job.frozen_checks = hashChecks(worktree, language, at);
         try {
+          let paths = job.frozen_checks.files.map((f) => f.path);
+          if (rewrite?.roundBase) {
+            // FR67 (amended 2026-10-24): proven at the job's starting commit, the rewritten files go onto the fix round's start,
+            // keeping the reviewed work; replaced files the rewrite did not write again are removed.
+            const proven = paths.map((path) => ({ path, content: readFileSync(join(worktree, path)) }));
+            await resetJobBranchTo(worktree, rewrite.roundBase);
+            const removed = rewrite.replaced.map((r) => r.path).filter((p) => !paths.includes(p));
+            for (const p of removed) rmSync(join(worktree, p), { force: true });
+            for (const f of proven) {
+              mkdirSync(dirname(join(worktree, f.path)), { recursive: true });
+              writeFileSync(join(worktree, f.path), f.content);
+            }
+            job.frozen_checks = hashChecks(worktree, language, at);
+            paths = [...job.frozen_checks.files.map((f) => f.path), ...removed];
+            // Protected tests of the kept, reviewed commits stay protected while unchanged.
+            job.protected_tests = (job.protected_tests ?? []).filter((t) => existsSync(join(worktree, t.path)) && sha256Of(join(worktree, t.path)) === t.sha256);
+          }
           // Commit the frozen checks first so each later task commit holds only that task's work.
-          job.frozen_checks.commit = await this.commitUnlessStopped(id, worktree, job.frozen_checks.files.map((f) => f.path), "ken-code: checks frozen");
+          job.frozen_checks.commit = await this.commitUnlessStopped(id, worktree, paths, "ken-code: checks frozen");
         } catch (error) {
           stuck(job, `Could not commit the frozen checks: ${error instanceof Error ? error.message : String(error)}`);
           return;
@@ -2134,6 +2167,8 @@ export class JobService {
     const task = job.plan!.tasks[index];
     const frozen = job.frozen_checks;
     const base = job.worktree!.base_commit;
+    // FR67 (amended 2026-10-24): during a fix round the reviewed work stays: only commits after the round's start are discarded.
+    const roundBase = fixRoundBase(job);
     const at = now();
     const reason = `Scenario "${scenario}" kept failing on task ${index + 1} (attempts ${earlierAttempt} and 3), so its step definitions were sent back to be rewritten.`;
     let rewrite: StepDefinitionRewrite;
@@ -2145,15 +2180,16 @@ export class JobService {
       const allowedLibraryFiles = new Set(allowedLibraryRequests(job).map((r) => r.where));
       const replacedFiles = (frozen.commit ? await changedPathsBetween(worktree, base, frozen.commit) : frozen.files.map((f) => f.path)).filter((p) => !p.endsWith(".feature") && !allowedLibraryFiles.has(p));
       const replaced = replacedFiles.map((path) => ({ path, content: existsSync(join(worktree, path)) ? readFileSync(join(worktree, path), "utf8") : "" }));
-      const discarded = (await commitsSince(worktree, base)).filter((c) => c.sha !== frozen.commit);
+      const discarded = (await commitsSince(worktree, roundBase ?? base)).filter((c) => c.sha !== frozen.commit);
       const output = trimFailureOutput(failure.output, task.files);
       const workerReason = failure.workerReason ?? "";
       job.locked_check_send_backs = [
         ...(job.locked_check_send_backs ?? []),
-        { at, task: index, scenario, reason, output, worker_reason: workerReason, replaced_files: replacedFiles, discarded_commits: discarded, ...(frozen.commit ? { frozen_commit: frozen.commit } : {}) },
+        { at, task: index, scenario, reason, output, worker_reason: workerReason, replaced_files: replacedFiles, discarded_commits: discarded, ...(frozen.commit ? { frozen_commit: frozen.commit } : {}), ...(roundBase ? { round_base: roundBase } : {}) },
       ];
       ctx.steps.push(`${label}: ${reason}`);
       job.events.push({ at, kind: "step_definitions_sent_back", detail: reason });
+      // The rewrite is proven against the job's starting commit (in a fix round too; its files then go onto the round's start).
       await resetJobBranchTo(worktree, base);
       rewrite = {
         scenario,
@@ -2162,33 +2198,58 @@ export class JobService {
         replaced,
         featureHashes: new Map(frozen.files.filter((f) => f.path.endsWith(".feature")).map((f) => [f.path, f.sha256] as const)),
         pausedMs: 0,
+        ...(roundBase ? { roundBase } : {}),
       };
     } catch (error) {
       this.stuckWithView(job, ctx, task, `Could not send the step definitions back: ${error instanceof Error ? error.message : String(error)}`, stuck);
       return null;
     }
-    // The checks are unfrozen until the rewrite passes; protected tests came from the discarded task commits.
+    // The checks are unfrozen until the rewrite passes; protected tests came from the discarded task commits. In a fix round those
+    // of the kept, reviewed commits stay; they are re-checked once the rewrite is on the round's start.
     job.frozen_checks = null;
-    job.protected_tests = [];
+    if (!roundBase) job.protected_tests = [];
     job.stage = "checking";
     job.current_task = null;
     job.waiting_for = null;
     job.updated_at = now();
     this.save(job);
     await this.writeAndProveChecks(job.id, rewrite);
+    await this.keepRoundIfStuck(job.id, worktree, roundBase ?? undefined);
     const after = this.store.load(job.id);
     return after?.state === "running" && after.frozen_checks ? rewrite.pausedMs : null;
   }
 
   /**
+   * FR67 (amended 2026-10-24): a rewrite in a fix round that ended stuck leaves the branch at the job's starting commit; it goes back
+   * to the round's start, so the work the owner already reviewed stays on the branch (FR71 keeps the branch and commits).
+   */
+  private async keepRoundIfStuck(id: string, worktree: string, roundBase: string | undefined): Promise<void> {
+    if (!roundBase) return;
+    const job = this.store.load(id);
+    if (job?.state !== "stuck") return;
+    try {
+      await resetJobBranchTo(worktree, roundBase);
+      job.events.push({ at: now(), kind: "fix_round_restored", detail: `the branch went back to ${roundBase.slice(0, 7)}, where the fix round began` });
+      job.updated_at = now();
+      this.save(job);
+    } catch (error) {
+      job.events.push({ at: now(), kind: "fix_round_restore_failed", detail: error instanceof Error ? error.message : String(error) });
+      this.save(job);
+    }
+  }
+
+  /**
    * FR75 / FR73: a job interrupted or stopped while its locked step definitions were being rewritten restarts the rewrite (the
    * worktree is already at the starting commit), then the work starts over. The replaced files are read back from git.
+   * In a fix round (FR67, amended 2026-10-24) the rewrite restarts at the job's starting commit too (the branch may have just gone
+   * to the round's start when it was interrupted) and its files go onto the round's start, as recorded in the send-back.
    */
   private async resumeRewrite(id: string): Promise<void> {
     const job = this.store.load(id);
     const last = job?.locked_check_send_backs?.[job.locked_check_send_backs.length - 1];
     if (!job?.worktree || !job.approved_scenarios || !last) return;
     const worktree = job.worktree.path;
+    if (last.round_base) await resetJobBranchTo(worktree, job.worktree.base_commit);
     // The first discarded task commit's parent holds the replaced files as they were frozen.
     const from = last.discarded_commits[0]?.sha;
     const replaced: Array<{ path: string; content: string }> = [];
@@ -2207,8 +2268,17 @@ export class JobService {
     }
     const featurePath = `features/job-${id}.feature`;
     const featureHash = new Bun.CryptoHasher("sha256").update(job.approved_scenarios.feature).digest("hex");
-    const rewrite: StepDefinitionRewrite = { scenario: last.scenario, output: last.output, workerReason: last.worker_reason, replaced, featureHashes: new Map([[featurePath, featureHash]]), pausedMs: 0 };
+    const rewrite: StepDefinitionRewrite = {
+      scenario: last.scenario,
+      output: last.output,
+      workerReason: last.worker_reason,
+      replaced,
+      featureHashes: new Map([[featurePath, featureHash]]),
+      pausedMs: 0,
+      ...(last.round_base ? { roundBase: last.round_base } : {}),
+    };
     await this.writeAndProveChecks(id, rewrite);
+    await this.keepRoundIfStuck(id, worktree, last.round_base);
     const after = this.store.load(id);
     if (after?.state === "running" && after.frozen_checks) await this.runJob(id);
   }
