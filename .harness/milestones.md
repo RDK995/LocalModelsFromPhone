@@ -1745,50 +1745,7 @@ Fix within the agreed requirements (FR66; AC57(b)/(c) and the run-9 decision, wh
 
 Owns: none owned. Traces to: FR66, AC57.
 
-### Architecture
-
-C16 (jobs and projects, D-M36-1)
-
-### As-Built
-
-- .harness/as-built/M51zzp.md - RECORDED: C16 observed, 3 edges, 5/5 files attributed, no claim mismatches
-
-### Acceptance Criteria
-
-- [x] **M51zzp-AC1**: Through the server API with a scripted fake Ollama, run without the live Mac: when a proposal's new step matches a library step and using the library step would leave the proposal with no new step (whether the scenario's When is new or a library step), the rejection offers only rewording that new step, with a worked example, and does not offer using the library step; a replay of M51zzi try 6's job 06 proposal exchange (.harness/evidence/M51zzi/try6/records/06-py-greet-default.json) shows this in the next request sent.
-- [x] **M51zzp-AC2**: When a proposal has more than one new step that matches a library step, in any of its scenarios, a single rejection names every such step; a replay of M51zzi try 3's job 06 proposal exchange (.harness/evidence/M51zzi/try3/records/) shows every matched step named in the first rejection.
-- [x] **M51zzp-AC3**: A proposal retry carries every earlier proposal-check rejection reason from the same round, latest last and stated to take precedence; when the model returns any proposal already rejected in that round, the retry says it is a repeat and names the step to change; FR66's 3 proposal attempts are unchanged and the existing AC57 tests pass unchanged.
-- [x] **M51zzp-AC4**: End of batch: the full server `bun test` suite passes, run as foreground groups whose counts are recorded (never in the background, one group per turn), plus typecheck; the mobile suite passes if the milestone changed mobile files.
-
-### Baseline
-
-c8cf08226248c8ae6352cf6a4917f688cb0d239f on m51zzp-proposal-reject-way-through
-
-### Evidence
-
-- T1 Mid (sonnet, ORDINARY_IMPLEMENTATION) attempt 3 PASS, dbf69a7: library-match rejection names every matched step in one reason; reword-only with example when using the library step would leave no new step (AC1/AC2 unit) - .harness/evidence/M51zzp-T1-verifier.log (78/0, typecheck 0)
-- T2 Mid (sonnet, ORDINARY_IMPLEMENTATION) attempt 3 PASS, 3082a67: retry carries every earlier rejection reason of the round, latest last with precedence; repeat of any earlier rejected reply flagged naming the step (also in the proposal_rejected detail, since an attempt-3 repeat has no later request); 3 attempts unchanged; existing AC57 tests unchanged (AC3) - .harness/evidence/M51zzp-T2-verifier.log (17/0, typecheck 0)
-- T3 Mid (sonnet, ORDINARY_IMPLEMENTATION) attempt 3 PASS: API replays of try 6 (AC1, AC3) and try 3 (AC2) job 06 records, replies read from the record files - server/src/http/jobsProposalReplayM51zzp.test.ts, .harness/evidence/M51zzp-T3-verifier.log (77/0, typecheck 0)
-- T4 Cheap (haiku, BOUNDED_LOW_RISK) attempt 1 PASS, 9ae7a4d: full server suite as 18 foreground groups, 139 files, 1497 pass / 0 fail / 0 skip, every group exit 0; typecheck 0; group lists reconcile with find (diff empty); mobile unchanged since baseline, mobile suite not required (AC4) - .harness/evidence/M51zzp/full-suite.md; verifier re-ran all 18 groups with identical counts
-
-### Validation
-
-- Focused: bun test (from server/) over the scenario-check and proposal-retry tests and the new replay/API tests, plus bun run typecheck.
-- End of batch: full server bun test as foreground groups (perl alarm under the 10-min shell cap, as M51zzo), never in the background, one group per turn; mobile suite only if mobile files changed.
-- Result 9ae7a4d: full server suite 1497/0/0 over 139 files in 18 foreground groups, typecheck 0 (.harness/evidence/M51zzp/full-suite.md); mobile untouched.
-
-### Review
-
-- Cycle 1 (2026-10-22): PASS, tier Mid (sonnet, HIGHEST_TASK_TIER_MID), whole milestone c8cf082..60e67b1, every criterion graded: AC1-AC4 PASS; findings 0/0/0; reviewer re-ran scenarios.test.ts + jobsProposalRoundHistory.test.ts + jobsProposalReplayM51zzp.test.ts 77/0, existing proposal/scenario/mislabel http tests 82/0, typecheck clean; full suite not re-run (evidence .harness/evidence/M51zzp/full-suite.md, 1497/0).
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Planning note: Planned 2026-10-22 (M51zzi implementation phase, try-6 continuation 2). Size/shape: 4 criteria (run it); shape OK (AC1-AC3 through the server API with a scripted fake Ollama). Operational signals: none.
-- Ordering: inserted after M51zzi try 6 and before M51zzi try 7 under M51zzi-AC3 (fix within the agreed requirements through a planned, checked and reviewed milestone) on the T24 diagnosis: M51zzp -> M51zzi try 7 -> M52.
+Detail: `.harness/archive/M51zzp.md`
 
 ## M51zzq — A locked check that keeps failing on the same scenario is sent back for its step definitions to be rewritten, and the work starts over
 
@@ -1800,95 +1757,7 @@ FR67 + FR71 amended, AC77 (owner decision 2026-10-23 after M51zzi try 7 (require
 
 Owns: FR67, FR71. Traces to: FR67, FR71, FR69, AC77.
 
-### Architecture
-
-C16 (jobs and projects, D-M36-1)
-
-### As-Built
-
-.harness/as-built/M51zzq.md - RECORDED: 12/12 files attributed; C1, C16; claim mismatch: C1 (phone screens) observed but not claimed (claimed C16 only)
-
-### Acceptance Criteria
-
-- [x] **M51zzq-AC1**: Through the server API with a scripted fake Ollama, run without the live Mac: when a task's FR71 fresh retry fails at the task's scenario check on an approved scenario and the latest earlier attempt that reached any check failed the scenario check on the same scenario (attempts that reached no check, e.g. out of turns, are skipped over), the job sends its step definitions back before any split, including when the retry between them ended without reaching any check, and not when that retry failed a typecheck; and the step-definition writer's request names the scenario and carries its trimmed failure output (FR69), the worker's reason from its last finish and the step-definition files being replaced.
-- [x] **M51zzq-AC2**: Through the server API with a scripted fake Ollama: the rewrite passes the full FR67 chain again (FR79 lint and typecheck, FR78 step-definition review, the TypeScript extra-parameter refusal, the red gate running against the job's starting commit) with a fresh 4 attempts; the approved `.feature` files are unchanged, a rewrite that changes them is refused, and the owner approves nothing again; the new step files replace the old hashes.
-- [x] **M51zzq-AC3**: Through the server API with a scripted fake Ollama: after the rewrite the job branch returns to the job's starting commit (earlier task commits discarded from the branch and kept in the job's record), planning and the task ladders start afresh (FR68's 3 plan attempts, a fresh FR71 ladder and attempt cap per task) while FR71's job time budget keeps running; the phone shows the sent-back note naming the scenario and why, and the job does not wait for the owner.
-- [x] **M51zzq-AC4**: Through the server API with a scripted fake Ollama: this send-back and a mislabel send-back share the cap of 2 per job, and once it is spent the task goes on to the split, the owner question and the attempt cap as before; the send-back does not fire on a lint, typecheck or unit-test failure, or when the two attempts compared fail on different scenarios.
-- [x] **M51zzq-AC5**: Offline replays of M51zzi try 7's job 02 and job 05 records (`.harness/evidence/M51zzi/try7/records/`) through the server API, with the fake model replying as recorded up to that point, show the send-back firing at task 1's fresh-retry failure instead of the split.
-
-### Baseline
-
-529160287d8c3fd6f469744d4c6508f21ea7c9cb on m51zzq-locked-check-send-back
-
-### Evidence
-
-- T1 server rung + rewrite + start-over: Top attempt 4 BLOCKED (old M45 ladder test clash, owner OK needed) -> owner OK "Tweak its 2nd failure (Recommended)" -> Top attempt 4 re-run PASS, commit dee35a4; verifier .harness/evidence/M51zzq-T1-verifier.log (packet Tests exit 0, 48/0, tsc 0, files allowed, tests weakened NO; jobsLadder.test.ts one hunk: attempt 2 now fails typecheck, no assertion changed). Also added failedScenarioNames (cucumber-js "N) name # file:line" lines). Routed Top: DIFFICULT_CONCURRENCY.
-- T2 phone note: Cheap attempt 1 PASS, commit d0c956a (.harness/evidence/M51zzq-T2-verifier.log).
-- T4 AC2/AC4 test gaps (FR78 review and TS extra-parameter refusal during the rewrite; no firing on lint@2/@3, unit@2/@3, typecheck@3): Mid attempt 3 PASS, commit cbdce77 (.harness/evidence/M51zzq-T4-verifier.log, 14/0, tsc 0, tests weakened NO). Routed Mid: ORDINARY_IMPLEMENTATION.
-- T3 try 7 job 02/05 replays: Mid attempt 3 FAIL - rung does not fire because attempt 2 never reached the scenario check in either record (see escalation); ladder not climbed (requirement conflict, not capability). Tests parked: .harness/evidence/M51zzq/T3-parked-jobsLockedCheckReplay02.test.ts, T3-parked-jobsLockedCheckReplay05.test.ts; log .harness/evidence/M51zzq-T3-worker.log. Routed Mid: ORDINARY_IMPLEMENTATION.
-- Tasks: T1 server rung + rewrite + start-over (Top, DIFFICULT_CONCURRENCY, .harness/tasks/M51zzq-T1.md); T2 phone note (Cheap, BOUNDED_LOW_RISK, .harness/tasks/M51zzq-T2.md); T3 try 7 job 02/05 replays (Mid, ORDINARY_IMPLEMENTATION, after T1).
-
-- T5 amended rule (latest earlier attempt that reached any check; no-check attempts skipped) + AC77 tests (fires after out-of-turns retry; no fire when no-check retry then different scenario; typecheck-retry case = existing test) + restored T3 replays: Mid attempt 3 PASS, commit 722bda2 (.harness/evidence/M51zzq-T5-verifier.log: 26 pass 0 fail, tsc 0, files allowed, tests weakened NO; replays differ from parked originals by comments and locked_check_send_backs task 1 -> 0, the 0-based index). Routed Mid: ORDINARY_IMPLEMENTATION. T3 superseded by T5.
-- Criteria pointers: AC1 jobsLockedCheckSendBack.test.ts main test + out-of-turns test; AC2 main test + T4 rewrite-chain tests; AC3 main test + budget test + T2 phone note; AC4 T1/T4/T5 non-firing and cap tests, jobsLadder.test.ts M45 edit still passes; AC5 jobsLockedCheckReplay02/05.test.ts.
-Owner decision:
-Owner decision (2026-10-23, verbatim): "Tweak its 2nd failure (Recommended)". Question asked, verbatim: "The first fix is built, but one old test now gets in its way. The new rule says: if a task fails the same locked check twice in a row, send that check back to be rewritten. One old test was set up on exactly that situation, because it was checking what happens next: split the task, ask you, then give up at the limit. Under the new rule the test never gets that far. Everything else still passes. Changing an old test needs your OK. What should we do?" Options: "Tweak its 2nd failure (Recommended)" - make the old test's second failure a different kind so the new rule does not step in, the test keeps checking split, ask and give up exactly as before; "Make it expect send-back"; "Stop here". Effect: one edit to the M45-AC1/AC2 ladder test in server/src/http/jobsLadder.test.ts so attempt 2 (or 3) fails a check other than the same scenario, keeping its split/question/cap assertions. BLOCKED lifted to IN_PROGRESS. Next: re-apply the parked T1 patch and test, re-run T1 at Top with that permission, verify, commit; then T3 replays (Mid).
-
-Owner decision (2026-10-23, after the T3 replay block, verbatim): "Skip timed-out goes (Recommended)". Question asked, verbatim: "The first fix is built, but it wouldn't have rescued the two jobs that got stuck last time. The new rule steps in after two failed goes in a row at the same locked check. In both stuck jobs, the middle go ran out of time before it reached any check, so it didn't count as a fail. That means the rule never steps in, and those two jobs would probably get stuck the same way in try 8. Changing this means changing an agreed rule. That gets written up in a separate requirements session after you /clear, like before. Which way do you want it to go?" Options: "Skip timed-out goes (Recommended)" - a go that runs out of time before reaching any check is ignored, so the rule looks at the last two goes that did reach a check; "Keep rule strict" - reword the replay criterion, jobs like 02 and 05 would probably get stuck again; "Stop here". Effect: escalation Option 1 (amend FR71/AC77 so an attempt that ended without reaching any check does not break the same-scenario pair). Requirement change next (roast-requirements); M51zzq stays BLOCKED until agreed.
-
-Resolved escalation (9b76b2a; lifted on 7edd4c9):
-Problem:
-M51zzq-AC5 (AC77's last sentence) cannot be met by the rule as written in FR71/AC77, because the two try 7 records do not contain the case the rule describes. The rule fires "when a task's retry and its fresh retry both fail at the task's scenario check on the same approved scenario". In both M51zzi try 7 records, task 1's retry (attempt 2) never reached the scenario check: it ran out of worker turns without finishing. Only attempt 1 and attempt 3 (the fresh retry) failed the scenario check, on the same scenario. So the rung, built to the text (sameLockedScenario in server/src/jobs/jobs.ts requires attempt 2's failure to be a scenarios-check failure), correctly does not fire, and the replays go to the split exactly as try 7 did.
-
-Demonstration (record events, .harness/evidence/M51zzi/try7/records/):
-- 02-ts-greet-title.json: 05:39:08 check_failed (scenarios, attempt 1); 05:39:25 task_retry; 05:39:50 task_retry_fresh (no check_failed between them: attempt 2 = model calls 12-31, exactly 20 turns, the turn cap, no finish); 05:40:01 check_failed (scenarios, attempt 3); 05:40:24 task_split.
-- 05-py-greet-shout.json: 06:18:50 and 06:19:15 check_failed (scenarios, attempt 1); 06:19:17 task_retry; 06:19:39 task_retry_fresh (no check_failed between: attempt 2 had no finish); 06:19:46 and 06:20:31 check_failed (attempt 3); 06:20:38 task_split.
-- T3 (Mid) replay tests reproduce both up to that point on the real red gate and checks and end task_split_skipped -> task_question, with no step_definitions_sent_back (.harness/evidence/M51zzq-T3-worker.log).
-Nothing in the repository resolves it: the only other record of attempt 2's outcome is the turn-cap failure with no check.
-
-Requirement/milestone affected:
-M51zzq-AC5 and M51zzq-AC1 (AC77; FR71 and FR67 "A locked check that keeps failing goes back", requirements.md lines 647-649, 711-712, 1443-1459).
-
-Attempts made:
-1. T1 (Top) built the rung, rewrite and start-over to the agreed text; accepted dee35a4 (verifier 48/0, tsc 0). T2 phone note accepted d0c956a. T4 (Mid) test gaps for AC2/AC4 accepted (verifier 14/0, tsc 0).
-2. T3 (Mid, attempt 3) replays: both fail as described above; worker returned FAIL without weakening assertions. Orchestrator checked the records directly (events listed above) and confirmed. Not escalated to Top: the cause is the rule's wording against the records, not coding difficulty.
-
-Remaining issue:
-Either the rule must count a retry that ended without reaching any check (e.g. out of turns) as not breaking the pair, or the replay criterion must change. Which one is the owner's call: it changes when work is thrown away and started over.
-
-Recommended decision:
-Option 1 (recommended): amend FR71/AC77 so the rung fires when the fresh retry fails the scenario check on a scenario that also failed the scenario check in the task's previous scenario-check failure on this task (attempt 1 or 2), provided no attempt in between failed a different check (lint, typecheck, unit test); an attempt that ended without any check (out of turns, no finish) does not break the pair. This matches the owner's "After 2 failed goes" and makes both try 7 replays fire; the T3 tests are parked ready (.harness/evidence/M51zzq/T3-parked-*.test.ts). Small code change in sameLockedScenario plus one more AC4-style test. Option 2: keep the rule; reword AC5 to replay a constructed record (or say the try 7 jobs would still split) - try 8 would then likely hit the same wall again for jobs like 02 and 05.
-
-BLOCKED lifted to IN_PROGRESS 2026-10-23 on requirements commit 7edd4c9 (FR67 and FR71 amended, AC77 amended: owner 'Skip timed-out goes (Recommended)', recorded 0b1a80b); M51zzq-AC1 and M51zzq-AC4 text updated to amended AC77.
-
-### Validation
-
-- Milestone validation for the reviewer: cd server && bun test src/http/jobsLockedCheckSendBack.test.ts src/http/jobsLockedCheckResume.test.ts src/http/jobsLockedCheckReplay02.test.ts src/http/jobsLockedCheckReplay05.test.ts src/http/jobsLadder.test.ts src/http/jobsMislabelSendBack.test.ts && bun run typecheck; cd mobile && bun test src/ui/jobsScreen.test.ts src/app-routing/jobsScreens.structure.test.ts (foreground). Cycle 1 verifiers: T6 18/0 + tsc 0 (resume + send-back files); T7 server 20/0 + tsc 0, mobile 77/0. jobsLadder/jobsMislabelSendBack not re-run in cycle 1 (jobs.ts change there is the T7 reason parameter only).
-- Focused: bun test (from server/) over the new AC77 tests and replays plus the existing FR67/FR71 tests the change touches (send-back, mislabel send-back, red gate, task retry/split/stuck and step-definition chain tests), and bun run typecheck; mobile tests for the note only if mobile files change.
-- No full suite here: the batch (M51zzq + M51zzr) ends with the full server suite in M51zzr (owner instruction 2026-10-18).
-
-### Review
-
-- Cycle 1 (full milestone scope): CHANGES REQUIRED, SUBSTANTIVE (1 IMPORTANT, 1 OPTIONAL; every per-criterion row PASS). Report .harness/reviews/M51zzq-cycle1.md; review validation log .harness/evidence/M51zzq-review.log (33/0 focused server, tsc 0, mobile 77/0). Diff 529160287d8c3fd6f469744d4c6508f21ea7c9cb..6e85295.
-- Pre-correction: 6e8529525b2cdd508a9c7070434b2cd743dd10b2
-- Cycle 1 corrections (diff 6e8529525b2cdd508a9c7070434b2cd743dd10b2..HEAD):
-  - IMPORTANT (resumed rewrite got placeholder for replaced files): T6, Mid attempt 3 PASS, commit c85aaee. `frozen_commit` (optional) on LockedCheckSendBack, set at send-back; resumeRewrite reads replaced files from it first, then the discarded-commit parent, then the placeholder. New test server/src/http/jobsLockedCheckResume.test.ts: task-1 send-back, stop during the rewrite, resume; writer request has the original step line and not the placeholder; planning runs again, checks frozen twice. Verifier .harness/evidence/M51zzq-T6-verifier.log (18/0, tsc 0, tests weakened NO). Red judged by reading only: on pre-fix code the test fails first on its frozen_commit assertion.
-  - OPTIONAL (reason wording, phone note repeats scenario): T7, Cheap attempt 1 PASS, commit 089bd9a. Reason now `Scenario "X" kept failing on task N (attempts A and 3), so its step definitions were sent back to be rewritten.` with A the attempt compared (threaded from climbLadder via Ladder.checkedAttempt); phone note shows the reason alone. Verifier .harness/evidence/M51zzq-T7-verifier.log (server 20/0, tsc 0, mobile 77/0, tests weakened NO; new guard redundant, no firing change).
-  - Files changed: mobile/src/ui/jobsScreen.test.ts, mobile/src/ui/jobsScreen.ts, server/src/http/jobsLockedCheckReplay02.test.ts, server/src/http/jobsLockedCheckReplay05.test.ts, server/src/http/jobsLockedCheckResume.test.ts (new), server/src/http/jobsLockedCheckSendBack.test.ts, server/src/jobs/jobStore.ts, server/src/jobs/jobs.ts (plus .harness/ records).
-  - Files not named by the report: jobsLockedCheckSendBack.test.ts (expected wording + one added "(attempts 1 and 3)" assertion), jobsLockedCheckReplay02.test.ts, jobsLockedCheckReplay05.test.ts and mobile/src/ui/jobsScreen.test.ts (expected wording only; two mobile test titles reworded). jobStore.ts holds LockedCheckSendBack, named in the IMPORTANT finding's suggested correction.
-
-- Cycle 2 (sonnet, Mid: correction tasks T6 Mid, T7 Cheap; scope widened to the whole milestone because corrections changed files no cycle-1 finding named, correction diff 6e8529525b2cdd508a9c7070434b2cd743dd10b2..4503877 read first): PASS, 0 findings; AC1-AC5 all PASS. Validation .harness/evidence/M51zzq-review.log (server 35/0 over 6 focused files, tsc 0, mobile 77/0). No report file (passing review). Cycle 1 ran at opus (T1 Top in the implementation diff).
-
-### Review Cycles
-
-1
-
-### Follow-ups
-
-- taskChecks.failingScenarios (server/src/jobs/taskChecks.ts) does not read cucumber-js "N) <name> # file:line" failure lines, so for multi-scenario TypeScript tasks it returns [] and FR71's same-scenario-across-tasks rule never sees those scenarios; M51zzq worked around it only for the new rung (failedScenarioNames in jobs.ts). Needs its own decision.
-- Stop / throw-away / server restart during a locked-check rewrite: checked by reading only, no test. Known limits: after a restart the job time budget starts again (same as today's FR75 resume); the replaced files' old content may be missing from the writer request after a restart when no task commits were discarded. Update review cycle 1 (T6, c85aaee): the replaced files' content after a stop/resume during a rewrite is now read from the recorded frozen_commit and covered by jobsLockedCheckResume.test.ts (stop/resume, not a server restart); the job time budget restart and throw-away remain read-only checks.
-- Move locked_check_send_backs onto JobView in shared/api.ts and drop the local LockedCheckJobView intersection in mobile/src/ui/jobsScreen.ts (T2 packet did not allow shared/api.ts).
-- Planning note: Planned 2026-10-23 (owner decision 2026-10-23 after M51zzi try 7 (requirements Decisions, "After M51zzi try 7: a locked check that keeps failing goes back"), option 1 "send a locked test that keeps failing back to be rewritten, counting as one of the job's two send-backs, with a note", "Just the hidden code (Recommended)", "After 2 failed goes (Recommended)", "Start the work over (Recommended)", "Note only, keeps going (Recommended)", write-up agreed "Yes, write it down (Recommended)", agreed as FR67 amended, FR69 clarified, FR71 amended, AC77 and AC78 in requirements commit 1a874cb). Size/shape: 5 criteria (run it); shape OK (exercised through a real entry point: the server API with a scripted fake Ollama). Operational signals: CONCURRENCY_LIFECYCLE (one; seam check done, see Outcome; not split further). Routing hint for the implementer: the start-over (branch/worktree reset and fresh ladders) is lifecycle work, likely Top on its own merits.
-- Ordering: inserted after M51zzi try 7 and before M51zzi try 8 by the owner decision 2026-10-23 after M51zzi try 7 (requirements Decisions, "After M51zzi try 7: a locked check that keeps failing goes back"), option 1 "send a locked test that keeps failing back to be rewritten, counting as one of the job's two send-backs, with a note", "Just the hidden code (Recommended)", "After 2 failed goes (Recommended)", "Start the work over (Recommended)", "Note only, keeps going (Recommended)", write-up agreed "Yes, write it down (Recommended)", agreed as FR67 amended, FR69 clarified, FR71 amended, AC77 and AC78 in requirements commit 1a874cb: M51zzq (AC77: a locked check failing on the same scenario after the retry and fresh retry sends the step definitions back and the work starts over; offline replays of try 7 jobs 02 and 05) -> M51zzr (AC78: step-definition guidance and trimmed actual/expected values; end-of-batch full suite) -> M51zzi try 8 under the existing stage OK (M51zzi-AC1, no cap on tries, one new restart; no new owner OK required by AC78; AC72 unchanged) -> M52. Split on MULTIPLE_OUTCOMES (AC77 and AC78 are each independently demonstrable). Same shape as M51zzn -> M51zzo.
+Detail: `.harness/archive/M51zzq.md`
 
 ## M51zzr — The step-definition guidance no longer teaches the try 7 traps, and trimmed failure output keeps the actual and expected values
 
