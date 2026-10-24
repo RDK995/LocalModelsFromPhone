@@ -2065,7 +2065,7 @@ C16 (jobs and projects, D-M36-1)
 
 ## M51zzx — The six-job driver sends a flagged proposal back once per job with the reviewer's reasons, as a careful owner would
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2079,10 +2079,12 @@ C16 (jobs and projects, D-M36-1); live-run tooling server/scripts
 
 ### As-Built
 
+.harness/as-built/M51zzx.md — RECORDED: 2/5 files attributed; C9 (live-run driver, C4 context); 2 edges; claim mismatches 1 (claimed C16 has no files in the diff; C9 observed, claim named only the location)
+
 ### Acceptance Criteria
 
-- [ ] **M51zzx-AC1**: Through the driver run against a fake server in the driver's tests (server/scripts/m51-live-jobs.test.ts): when the proposal shown for approval carries FR78(A)'s `review_objection`, the driver rejects it with the objection's reasons as the note (counting as one of FR66's owner rejections) and approves the next proposal for that job as usual.
-- [ ] **M51zzx-AC2**: The rejection happens at most once per job: a second flagged proposal for the same job is approved; a proposal with no `review_objection` is approved as before; the driver's existing tests pass.
+- [x] **M51zzx-AC1**: Through the driver run against a fake server in the driver's tests (server/scripts/m51-live-jobs.test.ts): when the proposal shown for approval carries FR78(A)'s `review_objection`, the driver rejects it with the objection's reasons as the note (counting as one of FR66's owner rejections) and approves the next proposal for that job as usual.
+- [x] **M51zzx-AC2**: The rejection happens at most once per job: a second flagged proposal for the same job is approved; a proposal with no `review_objection` is approved as before; the driver's existing tests pass.
 
 ### Baseline
 
@@ -2100,6 +2102,8 @@ fd6dd284f1185c2cd0905a6f742dffd551836f8c on m51zzx-driver-sends-back-flagged
 - Run by verifier at T1: 22 pass 0 fail, tsc --noEmit exit 0 (.harness/evidence/M51zzx-T1-verifier.log).
 
 ### Review
+
+- Cycle 1: PASS (Mid tier, sonnet reviewer; diff fd6dd28..d4a0e14; per-criterion AC1-AC2 PASS; findings 0/0/0; validation re-run: scripts/m51-live-jobs.test.ts 22/0, typecheck 0).
 
 ### Review Cycles
 

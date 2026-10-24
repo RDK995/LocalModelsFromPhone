@@ -35933,16 +35933,19 @@
       "architecture": "C16 (jobs and projects, D-M36-1); live-run tooling server/scripts",
       "requirements": [],
       "traces": "AC82, FR66, FR78",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "fd6dd284f1185c2cd0905a6f742dffd551836f8c on m51zzx-driver-sends-back-flagged",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M51zzx.md",
+        "result": "RECORDED: 2/5 files attributed; C9 (live-run driver, C4 context); 2 edges; claim mismatches 1 (claimed C16 has no files in the diff; C9 observed, claim named only the location)"
+      },
       "criteria": [
         {
           "id": "M51zzx-AC1",
           "text": "Through the driver run against a fake server in the driver's tests (server/scripts/m51-live-jobs.test.ts): when the proposal shown for approval carries FR78(A)'s `review_objection`, the driver rejects it with the objection's reasons as the note (counting as one of FR66's owner rejections) and approves the next proposal for that job as usual.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "M51zzx-AC1: server/scripts/m51-live-jobs.test.ts 'M51zzx-AC1: rejects it once with each reason and its scenario name as the note, then approves the next proposal' (Bun.serve fake server: 1 reject, note contains scenario name and reason, 1 approve, final_state ready_for_sign_off, log 'sent back the flagged proposal'). Verifier: 22 pass 0 fail, typecheck exit 0 (.harness/evidence/M51zzx-T1-verifier.log). Commit 1a9f7a4."
           ]
@@ -35950,7 +35953,7 @@
         {
           "id": "M51zzx-AC2",
           "text": "The rejection happens at most once per job: a second flagged proposal for the same job is approved; a proposal with no `review_objection` is approved as before; the driver's existing tests pass.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "M51zzx-AC2: m51-live-jobs.test.ts 'M51zzx-AC2: a second flagged proposal for the same job is approved (one rejection per job)' and 'M51zzx-AC2: a proposal with no review_objection is approved with no reject call'; existing driver tests unchanged (test-file diff additions only) and passing, 22/0 (.harness/evidence/M51zzx-T1-verifier.log). Commit 1a9f7a4."
           ]
@@ -35968,7 +35971,25 @@
       "planning_notes": [
         "Planning note: Planned 2026-10-24 (M51zzi implementation phase, after requirements commit 8b92db0). Size/shape: 2 criteria (run it); shape OK (the driver script run against a fake server). Operational signals: none."
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "fd6dd28..d4a0e14",
+          "artifact": null,
+          "validation_log": ".harness/evidence/M51zzx-review.log",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "HIGHEST_IMPLEMENTATION_TIER_MID",
+          "tier_note": "T1 Mid",
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          }
+        }
+      ],
       "tasks": [
         {
           "id": "M51zzx-T1",
