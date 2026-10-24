@@ -35440,7 +35440,7 @@
         "FR88"
       ],
       "traces": "FR88, FR67, FR76, AC79",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "712a7a7bc0e8fe35e5d0f5c533d2998d45fd5ac2 on m51zzt-known-trap-check",
@@ -35450,32 +35450,48 @@
           "id": "M51zzt-AC1",
           "text": "Through the server API with a scripted fake Ollama, run without the live Mac: a step-definition reply with FR88 trap (1), a step function declaring more parameters than its pattern supplies, goes back to the model with a plain-words reason naming the file, step and trap and uses one FR67 attempt, in Python (behave: `{name}` placeholders counted against the parameters after `context`) and still in TypeScript (M51zzd); a correct step file of the same shape passes the check untouched.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T1 cfcd8d2: server/src/http/jobsStepTraps.test.ts (trap (1) Python behave and TypeScript M51zzd, correct file untouched), server/src/jobs/stepTraps.test.ts; verifier .harness/evidence/M51zzt-T1-verifier.log"
+          ]
         },
         {
           "id": "M51zzt-AC2",
           "text": "The same holds, in each language where the trap applies, for FR88 trap (2), a cucumber-js `{string}` parameter where every approved scenario sentence the step matches by its fixed words has no quoted text in that place, and trap (5), a step pattern that matches every sentence of its keyword (such as a pattern that is only a placeholder or `.*`); a correct step file of the same shape passes untouched.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T1 cfcd8d2: server/src/http/jobsStepTraps.test.ts (traps (2) and (5), correct file untouched), server/src/jobs/stepTraps.test.ts; verifier .harness/evidence/M51zzt-T1-verifier.log"
+          ]
         },
         {
           "id": "M51zzt-AC3",
           "text": "The same holds, in both behave and cucumber-js, for FR88 trap (3), a new step that stores its result under an attribute (`context.<name>` / `this.<name>`) while a library step used later in the same approved scenario reads a different attribute that no step of that scenario sets, and trap (4), state kept at module level that a step changes and that no `Before` hook or `before_scenario` resets for each scenario; a correct step file of the same shape (attributes agree; state reset per scenario) passes untouched.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T2 7daac4d: server/src/http/jobsStepTrapsState.test.ts trap (4) both languages + correct shape; verifier .harness/evidence/M51zzt-T2-verifier.log",
+            "T3 d4bf232: server/src/http/jobsStepTrapsAttribute.test.ts trap (3) both languages + correct shape; verifier .harness/evidence/M51zzt-T3-verifier.log"
+          ]
         },
         {
           "id": "M51zzt-AC4",
           "text": "A replay of M51zzi try 8 job 05's first step-definition reply (`.harness/evidence/M51zzi/try8/records/05-py-greet-shout.json`) through the server API is caught as trap (3); each trap found is kept in the job record (FR76); a step file the check cannot read for certain (for example, a pattern or attribute built dynamically) is left alone and goes on to the red gate (no false refusal).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T3 d4bf232: server/src/http/jobsStepTrapReplay05.test.ts replays .harness/evidence/M51zzi/try8/records/05-py-greet-shout.json, step_trap_check attempt 1 names greet_loud_steps.py and trap (3), next step_definitions request carries the reason; dynamic setattr / this[key] left alone in jobsStepTrapsAttribute.test.ts; step_trap_check events in the job record (T1-T3 API tests); verifier .harness/evidence/M51zzt-T3-verifier.log"
+          ]
         }
       ],
       "validation": [
-        "Focused: bun test (from server/) over the new trap-check unit and API tests, the replay test, and the existing step-definition/red-gate tests they touch, plus bun run typecheck."
+        "cd server && bun test src/jobs/stepTraps.test.ts src/http/jobsStepTraps.test.ts src/http/jobsStepTrapsState.test.ts src/http/jobsStepTrapsAttribute.test.ts src/http/jobsStepTrapReplay05.test.ts src/http/jobsLibraryStepPatternReplay05.test.ts && bun run typecheck",
+        "cd server && bun test src/http/jobsRedGate.test.ts src/http/jobsRedGateLabels.test.ts src/http/jobsStepGuidance.test.ts src/http/jobsStepFileChecks.test.ts",
+        "cd server && bun test src/http/jobsRedGatePython.test.ts src/http/jobsStepDefinitionReview.test.ts src/http/jobsStepDefinitionReviewPython.test.ts src/http/jobsLibraryStepPattern.test.ts src/http/jobsLibraryStepRequest.test.ts",
+        "Focused only (owner rule); full server suite runs at batch end in M51zzy (AC84). Each group foreground, under 10 minutes."
       ],
       "follow_ups": [
-        "T1 worker notes: trap (2) mostly fires only when another written definition matches the sentence (the step matching check catches a lone {string} first); trap (5) also flags a lone {string}/{int} placeholder in TypeScript, slightly wider than 'matches every sentence' - reviewer to judge against FR88's no-false-refusal rule."
+        "T1 worker notes: trap (2) mostly fires only when another written definition matches the sentence (the step matching check catches a lone {string} first); trap (5) also flags a lone {string}/{int} placeholder in TypeScript, slightly wider than 'matches every sentence' - reviewer to judge against FR88's no-false-refusal rule.",
+        "T2: the 'server's own TypeScript example not flagged' unit test uses an embedded copy of the stepDefinitions.ts example, not the real file - reviewer to judge.",
+        "T3: jobsLibraryStepPatternReplay05.test.ts (M51zzs-AC1) passes unedited, but by a different route: trap (3) now catches attempt 1, the recorded review reply arrives as attempt 2's reply and is rejected as not-files JSON, and attempt 3 gets the recorded replacement request. Its header comment describes the old order. No edit made, so none listed in Decisions.",
+        "T3: worker reported implementing before writing tests (no separate red run) - process note for the reviewer.",
+        "T3: the replay test shows 'no review call for attempt 1' only by request index (requests[4] is the next step_definitions request), not by an explicit assertion."
       ],
       "complexity_signals": [],
       "ordering_decision": "Ordering: inserted after M51zzs and before M52 by the owner decision 2026-10-24 after the M51-series audit (requirements Decisions, \"After the M51-series audit: audit fixes, then one 4-of-5 run\"), \"One run, 4 of 5 (Recommended)\", \"List of known traps\", \"All of it first (Recommended)\", \"Send back flagged ones (Recommended)\", write-up agreed \"Yes\", agreed as FR67, FR69, FR71 and FR84 amended, FR88 added, AC62 and AC72 annotated, AC79-AC85 added in requirements commit 8b92db0; audit report reports/M51 series audit.md: M51zzt (AC79 known traps, FR88) -> M51zzu (AC80 a+c) -> M51zzv (AC80 b+d) -> M51zzw (AC81 fuller failure output) -> M51zzx (AC82 driver sends back flagged proposals) -> M51zzy (AC83 record + AC84 end-of-batch full suite) -> M51zzz (AC85 six-job run, 4 of 5, its own owner OK) -> M52. M51zzi (AC72) is DEFERRED: AC85 replaces AC72 as the M52 gate; tries 1-8 stay recorded as run.",
@@ -35544,8 +35560,17 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "trap (3) attribute reading across new and library steps plus try 8 job 05 replay; one existing replay test edit under the standing OK"
           },
-          "attempts": [],
-          "status": "TODO"
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "artifact": ".harness/evidence/M51zzt-T3-worker.log",
+              "verifier": ".harness/evidence/M51zzt-T3-verifier.log",
+              "detail": "commit d4bf232: trap (3) in stepTraps.ts (libraryFiles argument from jobs.ts), unit + API + replay tests; verifier packet Tests exit 0 34/0, tsc 0; no-false-refusal groups 36/0 and 41/0; no existing test edited (jobsLibraryStepPatternReplay05.test.ts passes unchanged); tests weakened NO"
+            }
+          ],
+          "status": "ACCEPTED"
         }
       ]
     },

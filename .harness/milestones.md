@@ -1974,7 +1974,7 @@ C4, C5, C7, C9, C11, C16
 
 ## M51zzt — New step definitions are checked for five known traps before the red gate, and a trap goes back to the model with a plain-words reason
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -2003,11 +2003,15 @@ C16 (jobs and projects, D-M36-1)
 
 - T1 — Python trap (1), traps (2) and (5), call site: Mid attempt 3, PASS (routed Mid: ORDINARY_IMPLEMENTATION) — commit cfcd8d2; verifier .harness/evidence/M51zzt-T1-verifier.log: packet Tests exit 0 29/0, tsc 0; no-false-refusal groups 31/0, 37/0; no existing test edited.
 - T2 — trap (4) module-level state: Mid attempt 3 stopped (FAIL by packet rule: existing test jobsStepDefinitionReview.test.ts M51x-AC3 fixture has trap (4)); orchestrator judged the standing OK covers it (the test asserts that leaking file passes review, behaviour FR88 replaces), amended the packet for one fixture edit; Mid continuation, PASS — commit 7daac4d; verifier .harness/evidence/M51zzt-T2-verifier.log: packet Tests exit 0 31/0, tsc 0; no-false-refusal groups 31/0, 37/0; existing-test edit listed in requirements Decisions.
-- T3 (trap 3 + try 8 job 05 replay, AC4): TODO, packet .harness/tasks/M51zzt-T3.md (routed Mid).
+- T3 — trap (3) + try 8 job 05 replay: Mid attempt 3, PASS (routed Mid: ORDINARY_IMPLEMENTATION) — commit d4bf232; verifier .harness/evidence/M51zzt-T3-verifier.log: packet Tests exit 0 34/0, tsc 0; no-false-refusal groups 36/0, 41/0; no existing test edited.
+- Criteria evidence (for the reviewer to confirm): AC1, AC2 — server/src/http/jobsStepTraps.test.ts (T1); AC3 — jobsStepTrapsState.test.ts (trap 4, T2) and jobsStepTrapsAttribute.test.ts (trap 3, T3); AC4 — jobsStepTrapReplay05.test.ts and the dynamic cases in jobsStepTrapsAttribute.test.ts (T3).
 
 ### Validation
 
-- Focused: bun test (from server/) over the new trap-check unit and API tests, the replay test, and the existing step-definition/red-gate tests they touch, plus bun run typecheck.
+- `cd server && bun test src/jobs/stepTraps.test.ts src/http/jobsStepTraps.test.ts src/http/jobsStepTrapsState.test.ts src/http/jobsStepTrapsAttribute.test.ts src/http/jobsStepTrapReplay05.test.ts src/http/jobsLibraryStepPatternReplay05.test.ts && bun run typecheck`
+- `cd server && bun test src/http/jobsRedGate.test.ts src/http/jobsRedGateLabels.test.ts src/http/jobsStepGuidance.test.ts src/http/jobsStepFileChecks.test.ts`
+- `cd server && bun test src/http/jobsRedGatePython.test.ts src/http/jobsStepDefinitionReview.test.ts src/http/jobsStepDefinitionReviewPython.test.ts src/http/jobsLibraryStepPattern.test.ts src/http/jobsLibraryStepRequest.test.ts`
+- Focused only (owner rule); each group in the foreground, under 10 minutes; the full server suite runs at batch end in M51zzy (AC84).
 
 ### Review
 
@@ -2021,6 +2025,10 @@ C16 (jobs and projects, D-M36-1)
 - Ordering: inserted after M51zzs and before M52 by the owner decision 2026-10-24 after the M51-series audit (requirements Decisions, "After the M51-series audit: audit fixes, then one 4-of-5 run"), "One run, 4 of 5 (Recommended)", "List of known traps", "All of it first (Recommended)", "Send back flagged ones (Recommended)", write-up agreed "Yes", agreed as FR67, FR69, FR71 and FR84 amended, FR88 added, AC62 and AC72 annotated, AC79-AC85 added in requirements commit 8b92db0; audit report reports/M51 series audit.md: M51zzt (AC79 known traps, FR88) -> M51zzu (AC80 a+c) -> M51zzv (AC80 b+d) -> M51zzw (AC81 fuller failure output) -> M51zzx (AC82 driver sends back flagged proposals) -> M51zzy (AC83 record + AC84 end-of-batch full suite) -> M51zzz (AC85 six-job run, 4 of 5, its own owner OK) -> M52. M51zzi (AC72) is DEFERRED: AC85 replaces AC72 as the M52 gate; tries 1-8 stay recorded as run.
 - Implementation phase opened 2026-10-24: size 4 criteria (run it); shape OK; signals none. Baseline is the plan commit 712a7a7. No task routed yet; next phase starts with reconnaissance of server/src/jobs (M51zzd extra-parameter check, red-gate call site) and task packets.
 - Handoff 2026-10-24 (continuation 1): M51zzs archived (milestones.md 2400 -> 2334 lines; file stays over 400 because of archived stubs). T1 accepted (cfcd8d2). Next: dispatch T2 then T3 (T3 includes the one standing-OK edit of jobsLibraryStepPatternReplay05.test.ts, to be listed by commit in the requirements Decisions entry). T1 notes: trap (2) mostly fires only beside another matching definition; trap (5) also flags a lone {string}/{int} in TypeScript - reviewer to judge.
+- T2: the "server's own TypeScript example not flagged" unit test uses an embedded copy of the stepDefinitions.ts example, not the real file — reviewer to judge.
+- T3: jobsLibraryStepPatternReplay05.test.ts (M51zzs-AC1) passes unedited but by a new route (trap (3) catches attempt 1; the recorded review reply is rejected as attempt 2's reply; attempt 3 gets the recorded replacement request). Its header comment describes the old order. No edit, so nothing listed in Decisions.
+- T3: worker reported writing the implementation before the tests (no separate red run); the replay test shows "no review for attempt 1" by request index only.
+- Phase ended 2026-10-24 (continuation 2): T1-T3 accepted; status REVIEW.
 
 ## M51zzu — A locked-check send-back keeps an owner-allowed library-step replacement, and during a sign-off fix round starts over from that round
 
