@@ -1916,6 +1916,12 @@ AC2 cannot be met while that old test stays unchanged. Its text-only assertion (
 Recommended decision:
 Owner OK to update that one old test (jobsLibraryStepRequest.test.ts:211-218) to the new agreed behaviour: the refusal is recorded as a refused-by-code request counting toward the 2, no step_definitions_rejected event, red gate 'attempt 1: passed'; keep its toContain text check. Alternative: keep the test and drop AC2's 'uses none of FR67's attempts' and 'counts toward' clauses (pattern fix + truthful reason only), which leaves the try 8 loop possible for a truly wrong step name.
 
+Tasks (2026-10-24, after BLOCKED lifted):
+- T1 — pattern form accepted; unused step refused truthfully, no FR67 attempt, counts toward 2 (one owner-approved old-test edit)   Mid, attempt 3, PASS (verifier .harness/evidence/M51zzs-T1-verifier.log: packet Tests exit 0, 78/0, tsc 0; 6 new tests red on HEAD; verifier flagged two untested preservation clauses -> T1b) — 7918ad5
+- T1b — coverage: per-attempt reply cap on unused refusals; step with no library definition still uses the attempt   Cheap, attempt 1, PASS (.harness/evidence/M51zzs-T1b-verifier.log: 7/0, tsc 0, append-only) — 35afd50
+- T2 — replay of M51zzi try 8 job 05: pattern-form request accepted, job waits for the library step   Mid, attempt 3, PASS (.harness/evidence/M51zzs-T2-verifier.log: 2/0, tsc 0; red on baseline 59fc5bb, job stuck with the old false reason) — f8d75cb
+- Remaining: T3 — M51zzs-AC3 full server suite as foreground groups + typecheck (no mobile files changed). Handoff CONTINUE on turn budget.
+
 ### Validation
 
 - Focused: bun test (from server/) over the library-step replacement unit and API tests and the new replay test, plus bun run typecheck.

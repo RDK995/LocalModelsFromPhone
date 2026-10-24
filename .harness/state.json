@@ -34490,10 +34490,78 @@
       "planning_notes": [
         "Planning note: Planned 2026-10-24 (M51zzi implementation phase, try-8 continuation 1). Size/shape: 3 criteria (run it); shape OK (AC1-AC2 through the server API with a scripted fake Ollama). Operational signals: none.",
         "Implementation phase 2026-10-24: size 3 criteria (run it); shape OK (AC1/AC2 through the server API); signals none (one subsystem server/src/jobs, 2 production files, ~3 tasks). Branch m51zzs-library-step-pattern-request opened from d0ad615; M51zzp and M51zzq archived first (59fc5bb). BLOCKED before routing any task: AC2 vs existing test jobsLibraryStepRequest.test.ts:211-218 (see escalation).",
-        "Implementation phase 2026-10-24 (resumed after BLOCKED b6e9294): BLOCKED lifted on owner OK; baseline unchanged 59fc5bb on m51zzs-library-step-pattern-request; tasks T1 (fix + API tests, one old test editable), T2 (try-8 job 05 replay), T3 (full suite groups + typecheck)."
+        "Implementation phase 2026-10-24 (resumed after BLOCKED b6e9294): BLOCKED lifted on owner OK; baseline unchanged 59fc5bb on m51zzs-library-step-pattern-request; tasks T1 (fix + API tests, one old test editable), T2 (try-8 job 05 replay), T3 (full suite groups + typecheck).",
+        "Handoff 2026-10-24 (turn budget): T1 7918ad5, T2 f8d75cb, T1b accepted; remaining: T3 = M51zzs-AC3 end-of-batch full server bun test as foreground groups (one group per turn, counts recorded, never background) + typecheck via worker/verifier; mobile unchanged (no mobile files touched) so mobile suite not required. Then set REVIEW."
       ],
       "reviews": [],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M51zzs-T1",
+          "packet": ".harness/tasks/M51zzs-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "bounded change in two production files with new API tests on the fake-Ollama pattern; counting rules must not disturb other FR84 cases"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "verifier": ".harness/evidence/M51zzs-T1-verifier.log",
+              "artifact": ".harness/evidence/M51zzs-T1-worker.log",
+              "detail": "packet Tests exit 0, 78 pass/0 fail, tsc 0; 6 new tests red on HEAD production code (verifier, git-archive scratch copy); only owner-approved hunk in jobsLibraryStepRequest.test.ts (toContain kept); tests weakened NO. Verifier result FAIL on coverage only: per-attempt reply cap and other-validation-failure 'invalid' outcome have no exercising test (packet extras, confirmed by diff reading: `if (!asked.ok && !asked.unused)`, cap check before branch). Orchestrator judged: AC1/AC2 exercised; accepted, coverage gap routed as T1b."
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "7918ad5"
+        },
+        {
+          "id": "M51zzs-T1b",
+          "packet": ".harness/tasks/M51zzs-T1b.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "two tests from stated assertions appended to T1's new test file; no production change"
+          },
+          "attempts": [
+            {
+              "n": 1,
+              "tier": "Cheap",
+              "result": "PASS",
+              "verifier": ".harness/evidence/M51zzs-T1b-verifier.log",
+              "artifact": ".harness/evidence/M51zzs-T1b-worker.log",
+              "detail": "packet Tests exit 0, 7 pass/0 fail, tsc 0; append-only (+35/-0); cap literal matches LIBRARY_STEP_CAP_MESSAGE as rendered; tests weakened NO. Written against existing behaviour (not red-first: coverage for T1 preservation clauses)."
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "35afd50"
+        },
+        {
+          "id": "M51zzs-T2",
+          "packet": ".harness/tasks/M51zzs-T2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new replay API test reading a recorded job and serving its replies to a real Python project"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "verifier": ".harness/evidence/M51zzs-T2-verifier.log",
+              "artifact": ".harness/evidence/M51zzs-T2-worker.log",
+              "detail": "packet Tests exit 0, 2 pass, tsc 0; replies 0-5 taken from the try-8 record; red on baseline 59fc5bb (git-archive scratch: job stuck, 'is not a step the approved scenarios use'); tests weakened NO. Verifier note: replay does not assert req.step is a sentence (covered by T1 API tests)."
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "f8d75cb"
+        }
+      ],
       "escalation": "RESOLVED (b6e9294; lifted 2026-10-24 on owner OK \"Yes, update it (Recommended)\"):\nProblem:\nM51zzs-AC2 contradicts itself against an existing test. AC2 requires that a replacement request naming a step no approved scenario uses 'uses none of FR67's step-definition attempts' and 'counts toward FR84's at most 2 requests per job', and also that 'the existing FR84 tests pass unchanged'. The existing FR84 test server/src/http/jobsLibraryStepRequest.test.ts:211-218 ('M51zk: a request for a step that is not a library step the scenarios use does not pause and is an invalid reply', last touched f5cd960) asserts the opposite: job.library_step_requests toEqual [] (not counted/recorded), a step_definitions_rejected event 'attempt 1: The step \"When I never greet anyone\" is not a step the approved scenarios use' (the attempt IS used), and red_gate ['attempt 2: passed'] (the good reply lands in attempt 2). Implementing AC2's no-attempt rule makes the good reply pass in attempt 1, so that test's red_gate and step_definitions_rejected assertions must fail; recording the refusal toward the cap makes its library_step_requests assertion fail. No reading of the code resolves this: the assertions are on observable job events, not on an internal detail.\nRequirement/milestone affected:\nM51zzs-AC2 (FR84 'Asking uses none of FR67's attempts', requirements.md:843-844); M51zzs-AC1 is unaffected (the pattern-form request is a step the scenarios use; no existing test sends a pattern-form request).\nAttempts made:\n1. Read server/src/jobs/libraryStepReplacement.ts:34-65 and server/src/jobs/jobs.ts:1440-1512: a validation failure sets outcome 'invalid' and breaks out of the attempt (uses an FR67 attempt); refused_by_code entries are excluded from the per-job count at jobs.ts:1461.\n2. Navigator located every FR84 test (6 files); only jobsLibraryStepRequest.test.ts:211-218 sends a request for a step no approved scenario uses; read it in full: its three assertions (library_step_requests [], step_definitions_rejected attempt 1, red_gate attempt 2) each contradict AC2's 'uses none of FR67's attempts' / 'counts toward ... at most 2'.\n3. No task routed: any implementation of AC2 either edits that test (forbidden without owner OK) or leaves AC2 unmet.\nRemaining issue:\nAC2 cannot be met while that old test stays unchanged. Its text-only assertion (toContain 'is not a step the approved scenarios use') can survive if the new reason keeps that phrase; the other three cannot.\nRecommended decision:\nOwner OK to update that one old test (jobsLibraryStepRequest.test.ts:211-218) to the new agreed behaviour: the refusal is recorded as a refused-by-code request counting toward the 2, no step_definitions_rejected event, red gate 'attempt 1: passed'; keep its toContain text check. Alternative: keep the test and drop AC2's 'uses none of FR67's attempts' and 'counts toward' clauses (pattern fix + truthful reason only), which leaves the try 8 loop possible for a truly wrong step name.",
       "owner_decision": "Owner decision (2026-10-24, verbatim): \"Yes, update it (Recommended)\". Question asked: whether the one old test server/src/http/jobsLibraryStepRequest.test.ts:211-218 (\"M51zk: a request for a step that is not a library step the scenarios use does not pause and is an invalid reply\") may be updated to match M51zzs-AC2 (a refused unused-step request uses none of FR67's attempts and counts toward FR84's limit of 2). Effect: one permitted existing-test edit, recorded against M51zzs-AC2's 'the existing FR84 tests pass unchanged' (that one test excepted): the refusal is recorded as a refused-by-code request counting toward the 2, no step_definitions_rejected event, red gate 'attempt 1: passed'; its toContain text check is kept. Any other existing-test change needs a fresh owner OK (BLOCKED)."
     },
