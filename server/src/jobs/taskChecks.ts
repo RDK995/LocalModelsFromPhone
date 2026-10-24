@@ -9,6 +9,7 @@
  * small spawner with the same shape.
  */
 
+import { failingScenarios } from "./failingScenarios";
 import { LANGUAGE_TOOLS, type AllowListLanguage } from "./allowList";
 import type { ProjectCommands } from "./projects";
 import { DEFAULT_GATE_TIMEOUT_MS } from "./redGate";
@@ -84,24 +85,6 @@ export function scenariosExecuted(output: string): number | null {
     return Number(cucumber[1]) - notRun;
   }
   return null;
-}
-
-/**
- * FR71: the names of the task's scenarios that a failed scenarios run reports as failing. cucumber-js lists
- * each failure as "1) Scenario: <name> # <file>:<line>"; behave lists "Failing scenarios:" then
- * "  <file>:<line>  <name>". Only names among `names` (the task's scenarios) count. When the runner names
- * none but the task has exactly one scenario, that one failed (the run was filtered to it). Otherwise empty:
- * the failing scenario is not known.
- */
-export function failingScenarios(output: string, names: string[]): string[] {
-  const found = new Set<string>();
-  const text = output.replace(/\r/g, "");
-  for (const m of text.matchAll(/^\s*\d+\) Scenario(?: Outline)?: (.+?)(?:\s+#\s.*)?$/gm)) found.add(m[1].trim());
-  const behave = /^Failing scenarios:\n((?:[ \t]+\S+:\d+[ \t]+.+\n?)+)/m.exec(text);
-  if (behave) for (const m of behave[1].matchAll(/^[ \t]+\S+:\d+[ \t]+(.+?)\s*$/gm)) found.add(m[1].trim());
-  const known = names.filter((n) => found.has(n));
-  if (known.length > 0) return known;
-  return names.length === 1 ? [...names] : [];
 }
 
 /** After a timeout: how long the process group gets to stop on SIGTERM before SIGKILL. */

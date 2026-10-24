@@ -27,6 +27,7 @@ import { readFeatureTexts, stepParameterProblems, stepParameterReason } from "./
 import { findStepTraps, stepTrapReason } from "./stepTraps";
 import { runFailFirst } from "./taskFailFirst";
 import { commitPaths, restoreAfterRejection, runGuard, sha256Of, violationText } from "./taskGuards";
+import { failingScenarios } from "./failingScenarios";
 import { CHECK_TIMEOUT_MS, runFinalChecks, runTaskChecks, type CheckName } from "./taskChecks";
 import { allowedUnitTestCommands } from "./allowList";
 import { NEW_TEST_SAME_TASK_RULE, PLAN_SCHEMA, UNIT_TEST_FILE_RULE, validatePlan, type PlannedTask } from "./taskPlan";
@@ -269,24 +270,19 @@ function sendBacksUsed(job: Job): number {
   return job.proposals.filter((p) => p.checks_sent_back).length + (job.locked_check_send_backs?.length ?? 0);
 }
 
+/** The scenarios a scenario-check failure names: the stored record, else the shared parser over its output. */
+function scenariosOf(failure: AttemptFailure, names: string[]): string[] {
+  return failure.scenarios.length > 0 ? failure.scenarios : failingScenarios(failure.output, names);
+}
+
 /**
  * FR67 (amended 2026-10-23): the scenario the fresh retry (attempt 3) and the latest earlier attempt that reached any check both
  * failed on at the scenario check, or null. `earlier` is that attempt's failure (attempts that reached no check are skipped over).
  */
 function sameLockedScenario(earlier: AttemptFailure | null, fresh: AttemptFailure, names: string[]): string | null {
   if (!earlier || earlier.check !== "scenarios" || fresh.check !== "scenarios") return null;
-  const before = failedScenarioNames(earlier, names);
-  return failedScenarioNames(fresh, names).find((name) => before.includes(name)) ?? null;
-}
-
-/**
- * The task's scenarios a scenario-check failure names. cucumber-js lists a failure as `1) <name> # <file>:<line>` (no
- * "Scenario:" keyword), which the check's own list does not read for a task with several scenarios, so it is read here too.
- */
-function failedScenarioNames(failure: AttemptFailure, names: string[]): string[] {
-  if (failure.scenarios.length > 0) return failure.scenarios;
-  const listed = new Set([...failure.output.replace(/\r/g, "").matchAll(/^\s*\d+\) (.+?) # \S+:\d+\s*$/gm)].map((m) => m[1].trim()));
-  return names.filter((name) => listed.has(name));
+  const before = scenariosOf(earlier, names);
+  return scenariosOf(fresh, names).find((name) => before.includes(name)) ?? null;
 }
 
 /** FR67 (amended 2026-10-23): the clearly labelled part of the step-definition writer's request for a rewrite. */

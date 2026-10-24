@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M51zzu",
+  "current_milestone": "M51zzv",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -35689,10 +35689,10 @@
         "FR84"
       ],
       "traces": "FR71, FR67, FR84, AC80",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "27e8b99442ef2945adeb86fc03db67c23f45fe6c on m51zzv-shared-parser-refused-requests",
       "as_built": null,
       "criteria": [
         {
