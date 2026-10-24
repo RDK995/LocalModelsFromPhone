@@ -1,0 +1,8 @@
+./src/index.test.ts
+./src/jobs/allowList.test.ts
+./src/jobs/libraryStepReplacement.test.ts
+./src/jobs/loopGuards.test.ts
+./src/jobs/packageInstall.test.ts
+./src/jobs/projects.test.ts
+./src/jobs/redGate.test.ts
+./src/jobs/redGatePython.test.ts

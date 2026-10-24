@@ -1869,7 +1869,7 @@ Recommended decision:
 
 ## M51zzs — A library-step replacement request named by its step pattern is accepted, and a refused request gets a true reason and costs no step-definition attempt
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -1920,12 +1920,13 @@ Tasks (2026-10-24, after BLOCKED lifted):
 - T1 — pattern form accepted; unused step refused truthfully, no FR67 attempt, counts toward 2 (one owner-approved old-test edit)   Mid, attempt 3, PASS (verifier .harness/evidence/M51zzs-T1-verifier.log: packet Tests exit 0, 78/0, tsc 0; 6 new tests red on HEAD; verifier flagged two untested preservation clauses -> T1b) — 7918ad5
 - T1b — coverage: per-attempt reply cap on unused refusals; step with no library definition still uses the attempt   Cheap, attempt 1, PASS (.harness/evidence/M51zzs-T1b-verifier.log: 7/0, tsc 0, append-only) — 35afd50
 - T2 — replay of M51zzi try 8 job 05: pattern-form request accepted, job waits for the library step   Mid, attempt 3, PASS (.harness/evidence/M51zzs-T2-verifier.log: 2/0, tsc 0; red on baseline 59fc5bb, job stuck with the old false reason) — f8d75cb
-- Remaining: T3 — M51zzs-AC3 full server suite as foreground groups + typecheck (no mobile files changed). Handoff CONTINUE on turn budget.
+- T3 — M51zzs-AC3 end-of-batch full server suite + typecheck   Cheap, attempt 1, PASS (.harness/evidence/M51zzs/suite/full-suite-summary.md: 147 files in 20 foreground groups, 1541 pass / 0 fail, every group exit 0, file list reconciled; server typecheck 0; mobile not required, git diff --name-only 59fc5bb HEAD -- mobile empty; verifier PASS .harness/evidence/M51zzs-T3-verifier.log: re-discovered list matches, all .exit 0, pass sum 1541, re-ran typecheck 0 and group 00 RedGate 36/0)
+- Phase complete 2026-10-24: all three criteria have task evidence; set REVIEW.
 
 ### Validation
 
 - Focused: bun test (from server/) over the library-step replacement unit and API tests and the new replay test, plus bun run typecheck.
-- End of batch: full server bun test as foreground groups, never in the background, one group per turn.
+- End of batch: full server bun test as foreground groups, never in the background, one group per turn. Result at 94bf362: 1541 pass / 0 fail (147 files, 20 groups), typecheck 0 (.harness/evidence/M51zzs/suite/).
 
 ### Review
 
