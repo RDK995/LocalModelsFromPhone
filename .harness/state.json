@@ -35440,10 +35440,10 @@
         "FR88"
       ],
       "traces": "FR88, FR67, FR76, AC79",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "712a7a7bc0e8fe35e5d0f5c533d2998d45fd5ac2 on m51zzt-known-trap-check",
       "as_built": null,
       "criteria": [
         {
@@ -35478,7 +35478,8 @@
       "complexity_signals": [],
       "ordering_decision": "Ordering: inserted after M51zzs and before M52 by the owner decision 2026-10-24 after the M51-series audit (requirements Decisions, \"After the M51-series audit: audit fixes, then one 4-of-5 run\"), \"One run, 4 of 5 (Recommended)\", \"List of known traps\", \"All of it first (Recommended)\", \"Send back flagged ones (Recommended)\", write-up agreed \"Yes\", agreed as FR67, FR69, FR71 and FR84 amended, FR88 added, AC62 and AC72 annotated, AC79-AC85 added in requirements commit 8b92db0; audit report reports/M51 series audit.md: M51zzt (AC79 known traps, FR88) -> M51zzu (AC80 a+c) -> M51zzv (AC80 b+d) -> M51zzw (AC81 fuller failure output) -> M51zzx (AC82 driver sends back flagged proposals) -> M51zzy (AC83 record + AC84 end-of-batch full suite) -> M51zzz (AC85 six-job run, 4 of 5, its own owner OK) -> M52. M51zzi (AC72) is DEFERRED: AC85 replaces AC72 as the M52 gate; tries 1-8 stay recorded as run.",
       "planning_notes": [
-        "Planning note: Planned 2026-10-24 (M51zzi implementation phase, after requirements commit 8b92db0). Size/shape: 4 criteria (run it); shape OK (AC1-AC4 through the server API with a scripted fake Ollama). Operational signals: none."
+        "Planning note: Planned 2026-10-24 (M51zzi implementation phase, after requirements commit 8b92db0). Size/shape: 4 criteria (run it); shape OK (AC1-AC4 through the server API with a scripted fake Ollama). Operational signals: none.",
+        "Implementation phase opened 2026-10-24: size 4 criteria (run it); shape OK (server API with scripted fake Ollama); signals none. Branch m51zzt-known-trap-check made from 8b92db0; plan commit 712a7a7 is the baseline (tree clean apart from untracked watcher scratch and owner research files, not committed). No task routed yet; handed off (CONTINUE) after planning to keep a fresh context for the tasks."
       ],
       "reviews": [],
       "tasks": []

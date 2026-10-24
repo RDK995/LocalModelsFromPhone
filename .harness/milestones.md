@@ -2040,7 +2040,7 @@ C4, C5, C7, C9, C11, C16
 
 ## M51zzt — New step definitions are checked for five known traps before the red gate, and a trap goes back to the model with a plain-words reason
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -2063,6 +2063,8 @@ C16 (jobs and projects, D-M36-1)
 
 ### Baseline
 
+712a7a7bc0e8fe35e5d0f5c533d2998d45fd5ac2 on m51zzt-known-trap-check
+
 ### Evidence
 
 ### Validation
@@ -2079,6 +2081,7 @@ C16 (jobs and projects, D-M36-1)
 
 - Planning note: Planned 2026-10-24 (M51zzi implementation phase, after requirements commit 8b92db0). Size/shape: 4 criteria (run it); shape OK (AC1-AC4 through the server API with a scripted fake Ollama). Operational signals: none.
 - Ordering: inserted after M51zzs and before M52 by the owner decision 2026-10-24 after the M51-series audit (requirements Decisions, "After the M51-series audit: audit fixes, then one 4-of-5 run"), "One run, 4 of 5 (Recommended)", "List of known traps", "All of it first (Recommended)", "Send back flagged ones (Recommended)", write-up agreed "Yes", agreed as FR67, FR69, FR71 and FR84 amended, FR88 added, AC62 and AC72 annotated, AC79-AC85 added in requirements commit 8b92db0; audit report reports/M51 series audit.md: M51zzt (AC79 known traps, FR88) -> M51zzu (AC80 a+c) -> M51zzv (AC80 b+d) -> M51zzw (AC81 fuller failure output) -> M51zzx (AC82 driver sends back flagged proposals) -> M51zzy (AC83 record + AC84 end-of-batch full suite) -> M51zzz (AC85 six-job run, 4 of 5, its own owner OK) -> M52. M51zzi (AC72) is DEFERRED: AC85 replaces AC72 as the M52 gate; tries 1-8 stay recorded as run.
+- Implementation phase opened 2026-10-24: size 4 criteria (run it); shape OK; signals none. Baseline is the plan commit 712a7a7. No task routed yet; next phase starts with reconnaissance of server/src/jobs (M51zzd extra-parameter check, red-gate call site) and task packets.
 
 ## M51zzu — A locked-check send-back keeps an owner-allowed library-step replacement, and during a sign-off fix round starts over from that round
 
