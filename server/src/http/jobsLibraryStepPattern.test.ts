@@ -203,4 +203,39 @@ describe("M51zzs library-step request by pattern form, and refusal of an unused 
     expect(eventKinds(job, "step_definitions_rejected")).toHaveLength(0);
     expect(eventKinds(job, "red_gate").map((e: any) => e.detail)).toEqual(["attempt 1: passed"]);
   }, 240000);
+
+  it("M51zzs-AC2: unused-step refusals stay under the per-attempt reply cap (MAX_LIBRARY_STEP_REPLIES_PER_ATTEMPT = 3): a 4th request ends the attempt invalid, and the next attempt passes", async () => {
+    // MAX_LIBRARY_STEP_REPLIES_PER_ATTEMPT is 3 in server/src/jobs/jobs.ts: the 4th request in one attempt hits `++requestReplies > 3`.
+    const id = await approved("pydemo", pyProposal, [
+      ask('Then I never greet anyone "{x}"', PY_CODE),
+      ask("When I never leave", PY_CODE),
+      ask("Then I never greet anyone", PY_CODE),
+      ask("When I never leave again", PY_CODE),
+      pyGood,
+    ]);
+    const job = await waitForFrozen(id);
+    const rejected = eventKinds(job, "step_definitions_rejected");
+    expect(rejected).toHaveLength(1);
+    expect(rejected[0].detail).toContain("attempt 1:");
+    // the per-attempt cap branch reports LIBRARY_STEP_CAP_MESSAGE (not exported): "At most 2 library-step replacement requests ..."
+    expect(rejected[0].detail).toContain("At most 2 library-step replacement requests are allowed in a job");
+    // the first three requests were refused by code (unused step); the fourth was cut off by the cap before it was recorded
+    expect(job.library_step_requests.map((r: any) => r.decision.kind)).toEqual(["refused_by_code", "refused_by_code", "refused_by_code"]);
+    expect(eventKinds(job, "library_step_requested")).toHaveLength(0);
+    expect(eventKinds(job, "red_gate").map((e: any) => e.detail)).toContain("attempt 2: passed");
+  }, 240000);
+
+  it("M51zzs-AC2: a request for an approved step with no library definition is an invalid reply: the attempt is rejected, no library request is recorded, and the next attempt passes", async () => {
+    // The pyProposal scenario's `new_step` ('the greeting shouts "HELLO, ANN!"') is approved but has no library definition yet.
+    const id = await approved("pydemo", pyProposal, [ask('Then the greeting shouts "HELLO, ANN!"', PY_CODE), pyGood]);
+    const job = await waitForFrozen(id);
+    const rejected = eventKinds(job, "step_definitions_rejected");
+    expect(rejected).toHaveLength(1);
+    expect(rejected[0].detail).toContain("attempt 1:");
+    expect(rejected[0].detail).toContain("is not defined in the project's step library");
+    expect(job.library_step_requests).toHaveLength(0);
+    expect(eventKinds(job, "library_step_requested")).toHaveLength(0);
+    expect(eventKinds(job, "library_step_refused_by_code")).toHaveLength(0);
+    expect(eventKinds(job, "red_gate").map((e: any) => e.detail)).toContain("attempt 2: passed");
+  }, 240000);
 });
