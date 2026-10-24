@@ -1998,6 +1998,49 @@ Recommended decision:
 - Planning note: Planned 2026-10-23 (owner decision 2026-10-23 after M51zzi try 7 (requirements Decisions, "After M51zzi try 7: a locked check that keeps failing goes back"), option 1 "send a locked test that keeps failing back to be rewritten, counting as one of the job's two send-backs, with a note", "Just the hidden code (Recommended)", "After 2 failed goes (Recommended)", "Start the work over (Recommended)", "Note only, keeps going (Recommended)", write-up agreed "Yes, write it down (Recommended)", agreed as FR67 amended, FR69 clarified, FR71 amended, AC77 and AC78 in requirements commit 1a874cb). Size/shape: 3 criteria (run it); shape OK (AC1 and AC2 through the server API with a scripted fake Ollama). Operational signals: none.
 - Ordering: inserted after M51zzi try 7 and before M51zzi try 8 by the owner decision 2026-10-23 after M51zzi try 7 (requirements Decisions, "After M51zzi try 7: a locked check that keeps failing goes back"), option 1 "send a locked test that keeps failing back to be rewritten, counting as one of the job's two send-backs, with a note", "Just the hidden code (Recommended)", "After 2 failed goes (Recommended)", "Start the work over (Recommended)", "Note only, keeps going (Recommended)", write-up agreed "Yes, write it down (Recommended)", agreed as FR67 amended, FR69 clarified, FR71 amended, AC77 and AC78 in requirements commit 1a874cb: M51zzq (AC77: a locked check failing on the same scenario after the retry and fresh retry sends the step definitions back and the work starts over; offline replays of try 7 jobs 02 and 05) -> M51zzr (AC78: step-definition guidance and trimmed actual/expected values; end-of-batch full suite) -> M51zzi try 8 under the existing stage OK (M51zzi-AC1, no cap on tries, one new restart; no new owner OK required by AC78; AC72 unchanged) -> M52. Split on MULTIPLE_OUTCOMES (AC77 and AC78 are each independently demonstrable). Same shape as M51zzn -> M51zzo.
 
+## M51zzs — A library-step replacement request named by its step pattern is accepted, and a refused request gets a true reason and costs no step-definition attempt
+
+Status: TODO
+
+### Outcome
+
+Fix within the agreed requirements (FR84: the worker may ask to replace a library step the approved scenarios use; 'Asking uses none of FR67's attempts'; .harness/requirements.md:834-844), found by M51zzi try 8's diagnosis (T32, .harness/evidence/M51zzi/try8/diagnosis.md, CLASS-05 GAP_WITHIN_REQUIREMENTS). In try 8 job 05-py-greet-shout ended stuck at the step-definition stage: its new When steps stored context.result while the library Then reads context.greeting; attempts 2 and 4 asked (FR84) to replace the library step `Then the greeting is "{expected}"`, which all three approved scenarios use, but server/src/jobs/libraryStepReplacement.ts:44-46 accepts only an exact scenario sentence (`s.text === stepText`) and answered that it 'is not a step the approved scenarios use', and each refusal was counted as an unusable reply that used up an FR67 attempt (step_definitions_rejected 07:46:15.725Z and 07:48:04.214Z, stuck 07:48:04.214Z). Now: a request naming a library step by its pattern form that matches a step an approved scenario uses is accepted as the sentence form is; a request naming a step no approved scenario uses is refused by code with a true reason that shows the sentence form to use, and the refusal uses none of FR67's attempts. Proved offline through the server API with a scripted fake Ollama, including a replay of try 8 job 05's exchange. End of batch: the full server suite as foreground groups, never in the background (~16 min exceeds the 10-min shell cap), because the change touches shared job code just before a live try. No live action, no server restart. After M51zzs is DONE, M51zzi try 9 runs under M51zzi-AC1's existing owner OK (AC3 fix-then-retry; AC72 unchanged). Signals: none named (one subsystem server/src/jobs, 1-2 production files, ~3 worker tasks, one outcome, no live proof).
+
+Owns: none. Traces to: FR84, FR67.
+
+### Architecture
+
+C16 (jobs and projects, D-M36-1)
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M51zzs-AC1**: Through the server API with a scripted fake Ollama, run without the live Mac: a step-definition reply asking (FR84) to replace a library step named by its pattern form (such as `Then the greeting is "{expected}"`) that matches a step an approved scenario uses is accepted as a replacement request exactly as the scenario-sentence form is (the job pauses *waiting for you*); a replay of M51zzi try 8 job 05's step-definition exchange (.harness/evidence/M51zzi/try8/records/05-py-greet-shout.json) shows the request accepted.
+- [ ] **M51zzs-AC2**: A replacement request naming a step that no approved scenario uses is refused by code with a reason that says so truthfully and shows the sentence form of the approved steps of the same kind; the refusal uses none of FR67's step-definition attempts (the worker continues within its current attempt) and counts toward FR84's at most 2 requests per job; the existing FR84 tests pass unchanged.
+- [ ] **M51zzs-AC3**: End of batch: the full server `bun test` suite passes, run as foreground groups whose counts are recorded (never in the background, one group per turn), plus typecheck; the mobile suite passes if the milestone changed mobile files.
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+- Focused: bun test (from server/) over the library-step replacement unit and API tests and the new replay test, plus bun run typecheck.
+- End of batch: full server bun test as foreground groups, never in the background, one group per turn.
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planning note: Planned 2026-10-24 (M51zzi implementation phase, try-8 continuation 1). Size/shape: 3 criteria (run it); shape OK (AC1-AC2 through the server API with a scripted fake Ollama). Operational signals: none.
+- Ordering: inserted after M51zzi try 8 and before M51zzi try 9 under M51zzi-AC3 (fix within the agreed requirements through a planned, checked and reviewed milestone) on the T32 diagnosis: M51zzs -> M51zzi try 9 -> M52.
+- Optional (T32, not in scope): one step-definition guidance sentence telling the model to store its result in the attribute a library Then step reads would likely stop the repeated first mistake (first reply wrote context.result in 4 of 4 runs since run6 where the new scenario reuses the library Then); needs its own decision.
+
 ## M51zzi — The six prepared jobs run on the Mac, watched live by Opus, until all six are correct, with no cap on tries
 
 Status: IN_PROGRESS
@@ -2150,6 +2193,8 @@ C4, C5, C7, C9, C11, C16
 - T29 (try 8: restart, readiness, launch) - Mid attempt 3 PASS (routed Mid ORDINARY_IMPLEMENTATION). T30 (try 8: Opus live watch) - Top attempt 4 PASS (routed Top NO_TEST_ORACLE). T31 (try 8 branch checks + record completeness) - Cheap attempt 1 PASS. All verified.
 - Try 8 FAILED 5/6 (M51zzi-AC4 not met: 4/5 possible ready; 05-py-greet-shout stuck). M51zzi-AC3 Owner note try 8 (2026-10-24T07:57:21Z): "Try 8 finished with 5 of 6 right. The two jobs that broke last time now work, and four of the five doable jobs are ready. Job 05 got stuck in a new way: its new steps saved the answer under a different name than an existing shared step reads, and when the model tried to change that shared step it was refused, twice. Next: a read-only look at job 05 to decide whether it was bad luck (then re-run) or a gap we can fix within the agreed rules (then a planned fix first). Nothing for you to do yet."
 - Remaining (handoff): T32 read-only diagnosis of job 05 in try 8 (Top NO_TEST_ORACLE, shape of M51zzi-T28) -> AC3 decision: MODEL_VARIANCE = re-run (try 9) under the existing OK; GAP_WITHIN_REQUIREMENTS = planned fix milestone first; NEEDS_REQUIREMENT_CHANGE = owner.
+- M51zzi-AC3 try 8 job 05 diagnosis (T32, Top attempt 4 PASS, routed Top NO_TEST_ORACLE): .harness/evidence/M51zzi/try8/diagnosis.md, CLASS-05 / CLASS-OVERALL: GAP_WITHIN_REQUIREMENTS. The model's first step file stored context.result while the library Then reads context.greeting (review failure 07:46:07.312Z); its FR84 request to replace `Then the greeting is "{expected}"` (used by all three approved scenarios) was refused because server/src/jobs/libraryStepReplacement.ts:44-46 matches only the exact scenario sentence, with the untrue reason 'is not a step the approved scenarios use', and each refusal used up an FR67 attempt (07:46:15.725Z, 07:48:04.214Z, stuck 07:48:04.214Z), against FR84 'Asking uses none of FR67's attempts' (requirements.md:843). M51zzr and M51zzq not the cause. Job 05 history: 19 runs, 10 ready / 9 stuck. Verifier .harness/evidence/M51zzi-T32-verifier.log: packet Tests exit 0, claims 1-4 CONFIRMED, 0 discrepancies. AC3 decision: gap within the agreed requirements -> planned fix milestone first. Try 9 deferred 2026-10-24: M51zzs (pattern-form library-step replacement request accepted; refused request gets a true reason and costs no FR67 attempt; batch full suite) inserted before M51zzi try 9; after M51zzs is DONE, try 9 runs under the existing AC1 OK (one new restart onto the new code; planning commit before the restart, no commit between restart and readiness).
+- T32 (try 8: job 05 diagnosis) - Top attempt 4 PASS (routed Top NO_TEST_ORACLE); verifier confirmed load-bearing facts.
 
 ### Validation
 
