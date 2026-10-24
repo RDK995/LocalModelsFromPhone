@@ -130,7 +130,7 @@ describe("FR81: job calls run with thinking off; the ladder's second rung is a f
       // a finish whose checks fail is answered with the failure output; each attempt runs to the 3-turn cap
       edit("MARK-ONE"), finish, finish, // attempt 1
       read, edit("MARK-TWO"), finish, // attempt 2
-      read, finish, finish, // attempt 3
+      read, JSON.stringify({ action: "edit", path: "src/greet.ts", content: "export function greet(name: string): string {\n  const n: number = name;\n  return `${n}`;\n}\n" }), finish, // attempt 3
       split, finish, finish, finish, // the split, then attempt 4 (the first subtask)
       question
     );

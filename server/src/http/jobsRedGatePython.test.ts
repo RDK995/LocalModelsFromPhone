@@ -127,10 +127,11 @@ from behave import then, when  # pyright: ignore[reportUnknownVariableType]
 
 @when("I say farewell to them")
 def step_farewell(context: Any) -> None:
+    name = context.name  # read what this scenario's own Given steps set, outside the try
     try:
         farewell = getattr(importlib.import_module("kit.farewell"), "farewell")
-        context.result = farewell(context.name)
-    except Exception as error:  # not written yet: keep the error for the Then step
+        context.result = farewell(name)
+    except Exception as error:  # only the new code's error is kept for the Then step
         context.result = error
 
 

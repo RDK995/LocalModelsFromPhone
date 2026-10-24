@@ -14,13 +14,14 @@ import { JOB_MODEL, MODEL_REPLY_CLIP_CHARS } from "../jobs/jobModel";
 const base = mkdtempSync(join(tmpdir(), "jobs-replies-"));
 afterAll(() => rmSync(base, { recursive: true, force: true }));
 
-type Scripted = string | { content: string; thinking?: string; throwAfter?: boolean };
+type Scripted = string | (() => string) | { content: string; thinking?: string; throwAfter?: boolean };
 const replies: Scripted[] = [];
 const requests: any[] = [];
 const fakeOllama = {
   chat: (request: unknown) => {
     requests.push(request);
-    const next = replies.shift() ?? "{}";
+    const shifted = replies.shift() ?? "{}";
+    const next = typeof shifted === "function" ? shifted() : shifted;
     const { content, thinking, throwAfter } = typeof next === "string" ? { content: next, thinking: undefined, throwAfter: false } : { throwAfter: false, thinking: undefined, ...next };
     return (async function* () {
       yield { message: { role: "assistant", content, ...(thinking === undefined ? {} : { thinking }) }, done: !throwAfter };
@@ -198,7 +199,7 @@ describe("model replies are kept on model_calls[] (M51g)", () => {
     const api = serverWith("ladder", { taskTurnCap: 1, taskWallMs: 600_000 });
     const split = planOf(task("make greet take a loud flag"), task("tidy greet", []));
     const question = JSON.stringify({ question: "The greeting task keeps failing. How should I go on?", options: ["Rewrite greet from scratch", "Stop the job"] });
-    const id = await startJob(api, [noQuestions, shout], [goodSteps, planOf(task("shout the greeting")), finish, finish, finish, split, finish, question]);
+    const id = await startJob(api, [noQuestions, shout], [goodSteps, planOf(task("shout the greeting")), finish, () => { const [only] = [...new Bun.Glob("*").scanSync({ cwd: join(base, "wt-ladder"), onlyFiles: false })]; writeFileSync(join(base, "wt-ladder", only, "src/greet.ts"), "export function greet(name: string): string {\n  const n: number = name;\n  return `${n}`;\n}\n"); return finish; }, finish, split, finish, question]);
     const job = await waitUntil(api, id, (j) => (j.state === "waiting_for_you" && j.waiting_for === "task_question") || j.state === "stuck", "task question");
     expect(job.waiting_for).toBe("task_question");
     const [s] = calls(job, "split");

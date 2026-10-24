@@ -92,6 +92,7 @@ const fix = JSON.stringify({
   content: "export function greet(name: string, loud = false): string {\n  return loud ? `HELLO, ${name.toUpperCase()}!` : `Hello, ${name}!`;\n}\n",
 });
 const finish = JSON.stringify({ action: "finish", summary: "done" });
+const typeErr = JSON.stringify({ action: "edit", path: "src/greet.ts", content: "export function greet(name: string): string {\n  const n: number = name;\n  return `${n}`;\n}\n" });
 
 describe("M51 live-jobs driver", () => {
   it("buildAnswers uses the spec entries in order, then the fallback text", () => {
@@ -245,9 +246,9 @@ describe("M51 live-jobs driver", () => {
     writeFileSync(join(dir, "t1.json"), JSON.stringify({ ...spec, task_question_choice: 0 }));
     replies.push(questions, shout, steps, twoTasks);
     // task 1: three failed attempts (two turns each), a skipped split, a fixed-options question, then it passes
-    replies.push(finish, finish, finish, finish, finish, finish, "{}", "{}", "{}", "{}", fix, finish);
+    replies.push(finish, finish, typeErr, finish, finish, finish, "{}", "{}", "{}", "{}", fix, finish);
     // task 2 (the scenario already passes, so each failing attempt breaks it first): the same again
-    replies.push(brk, finish, brk, finish, brk, finish, "{}", "{}", "{}", "{}", fix, finish);
+    replies.push(brk, finish, typeErr, finish, brk, finish, "{}", "{}", "{}", "{}", fix, finish);
     const outDir = join(base, "out-two-questions");
     const lines: string[] = [];
     const results = await runAll({ baseUrl: tightUrl, token: "t", jobsDir: dir, outDir, pollMs: 50, log: (l) => lines.push(l) });
@@ -264,7 +265,7 @@ describe("M51 live-jobs driver", () => {
     writeFileSync(join(dir, "a.json"), JSON.stringify({ ...spec, job: "a-no-choice" }));
     writeFileSync(join(dir, "b.json"), JSON.stringify({ ...spec, job: "b-after", task_question_choice: 0 }));
     // three failed attempts, a skipped split, a fixed-options question; the driver has no answer for it
-    replies.push(questions, shout, steps, plan, finish, finish, finish, finish, finish, finish, "{}", "{}", "{}", "{}");
+    replies.push(questions, shout, steps, plan, finish, finish, typeErr, finish, finish, finish, "{}", "{}", "{}", "{}");
     const outDir = join(base, "out-no-choice");
     const started = Date.now();
     const results = await runAll({ baseUrl: tightUrl, token: "t", jobsDir: dir, outDir, pollMs: 50, jobLimitMs: 10 * 60 * 1000, log: () => {} });

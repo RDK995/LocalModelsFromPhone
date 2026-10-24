@@ -34272,7 +34272,8 @@
           "status": "PENDING",
           "evidence": [
             "T3 Cheap attempt 1 at 05a1b47: server 1525 pass / 5 fail (19 foreground groups, 145 files reconciled), mobile 1033/0, typechecks 0 (.harness/evidence/M51zzr/suite/full-suite-summary.md); NOT MET; diagnosis T4 pending",
-            "T4 Top attempt 4 (opus, AMBIGUOUS) read-only diagnosis PASS, verifier .harness/evidence/M51zzr-T4-verifier.log (packet Tests exit 1, 42/5, exactly the 5): all 5 OLD_TEST_CONFLICTS_WITH_AGREED_RULE (1-4 dee35a4 AC77 rung before split; 5 05a1b47 Python FAREWELL_STEPS); candidate edits 47/0 in scratch worktree; owner OK needed for edits to m51-live-jobs.test.ts, jobsModelReplies.test.ts, jobsThinkingOff.test.ts, jobsRedGatePython.test.ts; BLOCKED"
+            "T4 Top attempt 4 (opus, AMBIGUOUS) read-only diagnosis PASS, verifier .harness/evidence/M51zzr-T4-verifier.log (packet Tests exit 1, 42/5, exactly the 5): all 5 OLD_TEST_CONFLICTS_WITH_AGREED_RULE (1-4 dee35a4 AC77 rung before split; 5 05a1b47 Python FAREWELL_STEPS); candidate edits 47/0 in scratch worktree; owner OK needed for edits to m51-live-jobs.test.ts, jobsModelReplies.test.ts, jobsThinkingOff.test.ts, jobsRedGatePython.test.ts; BLOCKED",
+            "T5 Mid attempt 3 PASS (owner OK \"Yes, change them (Recommended)\" 2026-10-23): edits (i)-(iv) to the 4 old test files; verifier .harness/evidence/M51zzr-T5-verifier.log 47 pass 0 fail, tsc 0, no assertion changed. Full suite re-run (T6) pending."
           ]
         }
       ],
@@ -34383,6 +34384,27 @@
             "model": "sonnet",
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "apply owner-approved candidate edits (i)-(iv) to 4 existing test files driving the real job engine"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "artifact": ".harness/evidence/M51zzr-T5-worker.log",
+              "verifier": ".harness/evidence/M51zzr-T5-verifier.log",
+              "detail": "owner-approved edits (i)-(iv) applied from T5-candidate.patch; 4 allowed files, +12/-9; packet Tests exit 0, 47 pass 0 fail, tsc 0; FAREWELL_STEPS byte-identical to PYTHON_EXAMPLE (709 chars); per-file expect( counts unchanged; tests weakened NO; jobsThinkingOff 12-request count and w[6]/w[7] unchanged"
+            }
+          ],
+          "status": "ACCEPTED"
+        },
+        {
+          "id": "M51zzr-T6",
+          "packet": ".harness/tasks/M51zzr-T6.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "re-run existing full server + mobile suites in foreground groups and record counts"
           },
           "attempts": []
         }
