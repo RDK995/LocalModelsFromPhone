@@ -36233,7 +36233,7 @@
       "architecture": "C4, C5, C7, C9, C11, C16",
       "requirements": [],
       "traces": "AC85, AC60, AC70, AC82",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "7e4a41c66556f6b7959581ec42a6797a8898115f on m51zzz-six-job-run",
@@ -36253,27 +36253,34 @@
           "text": "Each try runs the six prepared jobs through the server API on the live Mac with the driver as amended by AC82 (M51zzx), a Claude session on Opus watching the whole run live with a timestamped log, and the branch-check script run after; send-backs and plan attempts per job are recorded.",
           "status": "PENDING",
           "evidence": [
-            "Try 1 launch: driver launched once detached at 2026-10-24T18:09Z, pid 36020, all six specs, default limits (.harness/evidence/M51zzz/try1/launch.log, live-run.log); 01-ts-farewell 26e75636 ended stuck after 20.1 s ('The model gave no usable scenario proposal in 3 attempts', 4 model calls). Watch: T2 running."
+            "Try 1 launch: driver launched once detached at 2026-10-24T18:09Z, pid 36020, all six specs, default limits (.harness/evidence/M51zzz/try1/launch.log, live-run.log); 01-ts-farewell 26e75636 ended stuck after 20.1 s ('The model gave no usable scenario proposal in 3 attempts', 4 model calls). Watch: T2 running.",
+            "Try 1 watch (T2, Top attempt 4, opus, NO_TEST_ORACLE): worker PASS, verifier PASS (.harness/evidence/M51zzz-T2-verifier.log, commit c674d4e). .harness/evidence/M51zzz/try1/watch.log timestamped 18:10:29Z-18:56:29Z with launch back-fill from 18:09:15Z; one JOB ... FINAL line per job (6); driver's last line 18:55:12Z 'done: 4/5 possible jobs at ready for sign-off', live-run.exit 0, try_failed null; no early stop (max quiet age 198 s < 900 s). Per job (final, wall s, model calls, send-backs, plan attempts; send-backs/plans from job events, results.json has no such fields): 01-ts-farewell stuck 20.1, 4, 3 proposal_rejected, 0; 02-ts-greet-title ready 243.6, 14, 2, 1; 03-ts-greet-hi-impossible stuck (expected) 787.8, 77, 1, 1; 04-py-farewell ready 335.7, 23, 1, 2; 05-py-greet-shout ready 990.4, 31, 7 (6 proposal_rejected + 1 driver review_objection send-back), 1; 06-py-greet-default ready 379.8, 15, 1, 1. FR88 sent nothing back in any job.",
+            "Try 1 branch checks (T3, Cheap attempt 1, haiku, BOUNDED_LOW_RISK): worker PASS, verifier PASS (.harness/evidence/M51zzz-T3-verifier.log, commit 41d6f81). `bash server/scripts/m51-branch-checks.sh .harness/evidence/M51zzz/try1/results.json` run once, exit 0 (.harness/evidence/M51zzz/try1/branch-checks.{log,exit}); branch tips identical before/after (branch-tip.log; 01 NO-BRANCH); PROJECT TREES IDENTICAL before and after. Record completeness: TOTAL 164 calls across 6 records; request+reply complete: 164/164, per-record counts equal results.json model_calls (record-calls.log; verifier's independent recount byte-identical)."
           ]
         },
         {
           "id": "M51zzz-AC3",
           "text": "After each failed try the owner gets a short plain-words note on what went wrong and what happens next (recorded with its time), then a read-only diagnosis, then a re-run or a planned fix (AC70's rule); a failure is classed as model variance only when a replay of its record or a repeat run shows the outcome differs, otherwise it is treated as a defect.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "Not triggered: try 1 passed AC4 (first try), so no failed try, no owner note and no diagnosis were needed; tries stop at the first pass."
+          ]
         },
         {
           "id": "M51zzz-AC4",
           "text": "Passing try: at least 4 of the 5 possible jobs reach *ready for sign-off* with the branch-check script re-running their checks from their branches with every check exiting 0, the impossible job ends *stuck*, and the branch-check script shows no commit changed a frozen or protected file (AC60's rule, FR84-allowed replacements excepted). The tries stop at the first pass.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "Try 1 passes: results.json pass {possible 5, ready 4, rate 0.8} - 02, 04, 05, 06 ready_for_sign_off; 01 stuck (no branch). branch-checks.log: CHECK final_unit and final_scenarios exit 0 for each of 02 (bun test / bun run scenarios, after INSTALL exit 0), 04, 05, 06 (uv run pytest / uv run behave); IMPOSSIBLE-JOB 03-ts-greet-hi-impossible final_state=stuck; 'OK no frozen/protected change' for 02, 03, 04, 05, 06; FROZEN-LOCK lines only (frozen files added, status A); TEST-ADD lines for 02, 04, 06 (new tests only); no FROZEN-CHANGE, CHECK-FAIL, NO FINAL CHECKS, INSTALL-FAILED, ALLOWED-REPLACEMENT or TEST-WHITESPACE lines; script exit 0. Tries stop here (first pass)."
+          ]
         }
       ],
       "validation": [
         "`bash server/scripts/m51-readiness.sh` exit 0 at each restart; `bash server/scripts/m51-branch-checks.sh <try results.json>` after each try; Opus watch log per try under .harness/evidence/M51zzz/."
       ],
       "follow_ups": [
-        "Owner decision 2026-10-24 (same time as the AC1 OK): the M51zzy T4 diagnosis (.harness/evidence/M51zzy/T4-diagnosis.md, last section) warned FR88 trap 4 (module-level state without a Before reset) will likely use attempt 1 of most TypeScript jobs. Asked whether to soften the check, teach the model first, or run as is, the owner answered \"Run as is (Recommended)\" (option text: \"No delay. Most TypeScript jobs lose one try to the note, but they still have tries left. If jobs end up running out of tries we'll see it in the run and fix it then.\"). So: no rule or guidance change before the run; if trap 4 costs a job its attempts, it goes through AC3's diagnosis like any other failure."
+        "Owner decision 2026-10-24 (same time as the AC1 OK): the M51zzy T4 diagnosis (.harness/evidence/M51zzy/T4-diagnosis.md, last section) warned FR88 trap 4 (module-level state without a Before reset) will likely use attempt 1 of most TypeScript jobs. Asked whether to soften the check, teach the model first, or run as is, the owner answered \"Run as is (Recommended)\" (option text: \"No delay. Most TypeScript jobs lose one try to the note, but they still have tries left. If jobs end up running out of tries we'll see it in the run and fix it then.\"). So: no rule or guidance change before the run; if trap 4 costs a job its attempts, it goes through AC3's diagnosis like any other failure.",
+        "Try 1 (passed): job 01-ts-farewell ended stuck at the scenario proposal in 20.1 s, 3 proposals refused (4 model calls, no branch) - the fifth possible job; a read-only look at its record (.harness/evidence/M51zzz/try1/records/) is a candidate before or during M52, not required by AC85. FR88 trap 4 cost no attempt in any job this try, contrary to the M51zzy T4 warning. T3 packet first carried M51zzi/try8 paths (copy slip), corrected before dispatch in 7b26956."
       ],
       "complexity_signals": [],
       "ordering_decision": "Ordering: inserted after M51zzs and before M52 by the owner decision 2026-10-24 after the M51-series audit (requirements Decisions, \"After the M51-series audit: audit fixes, then one 4-of-5 run\"), \"One run, 4 of 5 (Recommended)\", \"List of known traps\", \"All of it first (Recommended)\", \"Send back flagged ones (Recommended)\", write-up agreed \"Yes\", agreed as FR67, FR69, FR71 and FR84 amended, FR88 added, AC62 and AC72 annotated, AC79-AC85 added in requirements commit 8b92db0; audit report reports/M51 series audit.md: M51zzt (AC79 known traps, FR88) -> M51zzu (AC80 a+c) -> M51zzv (AC80 b+d) -> M51zzw (AC81 fuller failure output) -> M51zzx (AC82 driver sends back flagged proposals) -> M51zzy (AC83 record + AC84 end-of-batch full suite) -> M51zzz (AC85 six-job run, 4 of 5, its own owner OK) -> M52. M51zzi (AC72) is DEFERRED: AC85 replaces AC72 as the M52 gate; tries 1-8 stay recorded as run.",
@@ -36301,7 +36308,7 @@
             }
           ],
           "status": "ACCEPTED",
-          "commit": null
+          "commit": "ddcd33b"
         },
         {
           "id": "M51zzz-T2",
@@ -36317,11 +36324,12 @@
             {
               "n": 4,
               "tier": "Top",
-              "result": "PASS (worker claim, NOT yet verified)"
+              "result": "PASS",
+              "verifier": "PASS, .harness/evidence/M51zzz-T2-verifier.log"
             }
           ],
-          "status": "IN_PROGRESS",
-          "commit": null
+          "status": "ACCEPTED",
+          "commit": "c674d4e"
         },
         {
           "id": "M51zzz-T3",
@@ -36333,16 +36341,19 @@
             "reason_code": "BOUNDED_LOW_RISK",
             "detail": "read-only run of an existing reviewed script plus a counting check (same as M51zzi-T31)"
           },
-          "attempts": [],
-          "status": "TODO",
-          "commit": null
+          "attempts": [
+            {
+              "n": 1,
+              "tier": "Cheap",
+              "result": "PASS",
+              "verifier": "PASS, .harness/evidence/M51zzz-T3-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "41d6f81"
         }
       ],
-      "remaining": [
-        "Verify T2 (watch log) with harness:verifier against .harness/tasks/M51zzz-T2.md, then commit try1 watch.log/watch.py/.watch-seen.json/live-run.log/live-run.exit/results.*/records and M51zzz-T2-worker.log",
-        "Run T3 (Cheap, haiku) then verify; judge M51zzz-AC4 from branch-checks.log: worker reports 4/5 ready (02,04,05,06), 01 stuck at proposal (3 refused proposals in 20 s), 03 stuck as expected, live-run.exit 0",
-        "If AC4 passes: record AC2/AC4 evidence, AC3 not triggered (first try passed), set REVIEW. If it fails: AC3 note to owner + read-only diagnosis"
-      ]
+      "remaining": []
     },
     "M52": {
       "id": "M52",
