@@ -5,8 +5,8 @@
  *
  * Traps handled here: (1) a Python (behave) step function declaring more parameters than its pattern supplies (the TypeScript form
  * of trap (1) is `stepParameterProblems`, M51zzd, and is not repeated here), (2) a cucumber-js `{string}` where the approved
- * scenarios have no quoted text, (5) a pattern that matches every sentence of its keyword. Trap (4) is below; trap (3) is added to
- * `findStepTraps` by later tasks.
+ * scenarios have no quoted text, (5) a pattern that matches every sentence of its keyword. Trap (4) and trap (3) (a new step stores
+ * its result under an attribute a later library step does not read) are below.
  */
 
 import { patternRegex, patternUnmodelled } from "./scenarios";
@@ -23,6 +23,8 @@ export type StepTrapInput = {
    * Trap (4) under Python is conservative: with no environment text the hooks cannot be known, so it is never reported.
    */
   environmentText?: string;
+  /** Trap (3): the step-definition files the project had before the job (the library), with their text. */
+  libraryFiles?: { path: string; text: string }[];
 };
 
 const QUOTED = /"[^"]*"|'[^']*'/;
@@ -257,6 +259,175 @@ function typescriptTraps(file: { path: string; text: string }, sentences: readon
   return traps;
 }
 
+// ---------------------------------------------------------------- trap (3): attribute handed from a new step to a library step
+
+type Lang = "typescript" | "python";
+type AttrDef = { keyword: string; pattern: string; file: string; isNew: boolean; sets: Set<string>; reads: Set<string> };
+
+// Attributes behave itself provides on context: reading one is not reading a step's value.
+const BEHAVE_CONTEXT = new Set(["config", "feature", "scenario", "step", "text", "table", "tags", "failed", "aborted", "log_capture", "stdout_capture", "stderr_capture", "userdata", "root", "execute_steps", "set_root_attribute"]);
+
+/** The attributes a step body sets and reads on `ctx` ("context" or "this"); null when the body uses the object in a way that cannot be read for certain. */
+function attributeUse(rawBody: string, ctx: string, lang: Lang): { sets: Set<string>; reads: Set<string> } | null {
+  const c = escapeRe(ctx);
+  // A TypeScript `this: Type` parameter declaration is not a use of this.
+  const body = lang === "typescript" ? rawBody.replace(/\bthis\s*:/g, "thisType:") : rawBody;
+  // The object handed on whole, indexed, spread or used by a dynamic helper: cannot be read for certain.
+  if (new RegExp(`(?<![\\w$.])${c}(?![\\w$])(?!\\s*\\.)`).test(body)) return null;
+  if (lang === "python" && new RegExp(`\\b(?:setattr|getattr|hasattr|delattr|vars)\\s*\\(\\s*${c}\\b`).test(body)) return null;
+  if (lang === "python" && (new RegExp(`${c}\\s*\\.\\s*(?:__dict__|execute_steps)`).test(body) || new RegExp(`^[^=\\n(]*${c}\\.\\w+[^=\\n(]*,[^=\\n(]*=(?!=)`, "m").test(body) || new RegExp(`\\b(?:for|as)\\s+${c}\\.`).test(body))) return null;
+  if (lang === "typescript" && new RegExp(`\\[[^\\]\\n]*${c}\\.\\w+[^\\]\\n]*\\]\\s*=(?!=)|\\{[^}\\n]*:\\s*${c}\\.\\w+[^}\\n]*\\}\\s*=(?!=)`).test(body)) return null;
+  const sets = new Set<string>();
+  const reads = new Set<string>();
+  for (const m of body.matchAll(new RegExp(`(?<![\\w$.])${c}\\s*\\.\\s*([A-Za-z_$][\\w$]*)`, "g"))) {
+    const name = m[1];
+    const rest = body.slice(m.index! + m[0].length);
+    if (name.startsWith("_")) continue;
+    if (lang === "python" && BEHAVE_CONTEXT.has(name)) continue;
+    if (/^\s*=(?!=|>)/.test(rest)) sets.add(name);
+    else if (/^\s*(?:\+|-|\*|\/|\||&|\?\?)=|^\s*(?:\+\+|--)/.test(rest) || (lang === "typescript" && /^\s*(?:\|\||&&)=/.test(rest))) {
+      sets.add(name);
+      reads.add(name);
+    } else if (lang === "python" && /^\s*:[^=\n]*=(?!=)/.test(rest) && /(?:^|\n)[ \t]*$/.test(body.slice(0, m.index!))) sets.add(name);
+    else reads.add(name);
+  }
+  return { sets, reads };
+}
+
+/** Step definitions of the files with the attributes each sets and reads; null when any file cannot be read for certain. */
+function attributeDefinitions(files: { path: string; text: string }[], lang: Lang, isNew: boolean): AttrDef[] | null {
+  const out: AttrDef[] = [];
+  for (const file of files) {
+    if (lang === "python") {
+      if (pythonMatcher(file.text) !== "parse" || /use_step_matcher/.test(file.text)) return null;
+      const text = stripPyComments(file.text);
+      const found = [...text.matchAll(new RegExp(PY_STEP.source, "g"))];
+      if ((text.match(/^[ \t]*@(?:given|when|then|step)\b/gm) ?? []).length !== found.length) return null;
+      for (const m of found) {
+        if (/\\/.test(m[3]) || patternUnmodelled(m[3], "python")) return null;
+        const open = m.index! + m[0].length - 1;
+        const close = closeParen(text, open);
+        if (close === null) return null;
+        const first = splitParams(text.slice(open + 1, close))[0]?.split(/[:=]/)[0].trim();
+        if (first === undefined || !/^[A-Za-z_]\w*$/.test(first)) return null;
+        const after = text.slice(close);
+        const end = after.search(/\n(?=[^\s])/);
+        const use = attributeUse(end < 0 ? after : after.slice(0, end), first, lang);
+        if (use === null) return null;
+        out.push({ keyword: m[1], pattern: m[3], file: file.path, isNew, ...use });
+      }
+    } else {
+      const text = stripTsComments(file.text);
+      if (/\bsetWorldConstructor\b/.test(text)) return null;
+      const found = [...text.matchAll(new RegExp(TS_STRING_STEP.source, "g"))];
+      if ((text.match(/\b(?:Given|When|Then)\s*\(/g) ?? []).length !== found.length) return null;
+      for (const m of found) {
+        if (/\\/.test(m[3]) || patternUnmodelled(m[3], "typescript") || m[2] === "`") return null;
+        const open = text.indexOf("(", m.index!);
+        const close = closeParen(text, open);
+        if (close === null) return null;
+        const use = attributeUse(text.slice(m.index! + m[0].length, close), "this", lang);
+        if (use === null) return null;
+        out.push({ keyword: m[1].toLowerCase(), pattern: m[3], file: file.path, isNew, ...use });
+      }
+      // Hooks may set attributes for every scenario: read as sets of a definition-less pseudo entry (or unreadable).
+      for (const h of text.matchAll(/\b(?:Before|BeforeAll|BeforeStep|After|AfterStep|AfterAll)\s*\(/g)) {
+        const close = closeParen(text, h.index! + h[0].length - 1);
+        if (close === null) return null;
+        const use = attributeUse(text.slice(h.index!, close), "this", lang);
+        if (use === null) return null;
+        out.push({ keyword: "hook", pattern: "", file: file.path, isNew, sets: use.sets, reads: new Set() });
+      }
+    }
+  }
+  return out;
+}
+
+/** The scenarios of a feature text as ordered (keyword, sentence) steps, Background steps first; scenarios with outline placeholders are left out. */
+function scenarioSteps(featureText: string): { name: string; steps: { keyword: "given" | "when" | "then"; text: string }[] }[] {
+  const out: { name: string; steps: { keyword: "given" | "when" | "then"; text: string }[] }[] = [];
+  const background: { keyword: "given" | "when" | "then"; text: string }[] = [];
+  let current: { name: string; steps: { keyword: "given" | "when" | "then"; text: string }[]; skip: boolean } | null = null;
+  let inBackground = false;
+  let last: "given" | "when" | "then" | null = null;
+  for (const line of featureText.split(/\r?\n/)) {
+    const head = /^\s*(Scenario Outline|Scenario Template|Scenario|Example|Background)\s*:\s*(.*?)\s*$/.exec(line);
+    if (head) {
+      last = null;
+      inBackground = head[1] === "Background";
+      if (current && !current.skip) out.push(current);
+      current = inBackground ? null : { name: head[2], steps: [...background], skip: /Outline|Template/.test(head[1]) };
+      continue;
+    }
+    const m = /^\s*(Given|When|Then|And|But|\*)\s+(.*?)\s*$/.exec(line);
+    if (!m) continue;
+    const kw: "given" | "when" | "then" | null = m[1] === "Given" ? "given" : m[1] === "When" ? "when" : m[1] === "Then" ? "then" : last;
+    if (kw === null || /<[^<>\s][^<>]*>/.test(m[2])) {
+      if (current) current.skip = true;
+      continue;
+    }
+    last = kw;
+    (inBackground ? background : current?.steps)?.push({ keyword: kw, text: m[2] });
+  }
+  if (current && !current.skip) out.push(current);
+  return out;
+}
+
+function attributeTraps(input: StepTrapInput): StepTrap[] {
+  const library = (input.libraryFiles ?? []).filter((f) => !input.files.some((n) => n.path === f.path));
+  if (!input.libraryFiles || input.libraryFiles.length === 0) return [];
+  if (input.language === "python" && input.environmentText === undefined) return [];
+  const newDefs = attributeDefinitions(input.files, input.language, true);
+  const libDefs = attributeDefinitions(library, input.language, false);
+  if (newDefs === null || libDefs === null) return [];
+  const envText = input.environmentText ? stripPyComments(input.environmentText) : "";
+  const defs = [...newDefs, ...libDefs].filter((d) => d.keyword !== "hook");
+  const hookSets = new Set([...newDefs, ...libDefs].filter((d) => d.keyword === "hook").flatMap((d) => [...d.sets]));
+  const ctx = input.language === "python" ? "context" : "this";
+  const traps: StepTrap[] = [];
+  const seen = new Set<string>();
+  for (const feature of input.featureTexts)
+    for (const scenario of scenarioSteps(feature)) {
+      const chain: AttrDef[] = [];
+      for (const step of scenario.steps) {
+        const hits = defs.filter(
+          (d) =>
+            (input.language === "typescript" || d.keyword === step.keyword || d.keyword === "step") &&
+            patternRegex(d.pattern).test(step.text)
+        );
+        if (hits.length !== 1) {
+          chain.length = 0;
+          break;
+        }
+        chain.push(hits[0]);
+      }
+      if (chain.length === 0) continue;
+      const allSets = new Set<string>(hookSets);
+      for (const d of chain) for (const a of d.sets) allSets.add(a);
+      chain.forEach((newStep, i) => {
+        if (!newStep.isNew || newStep.sets.size === 0) return;
+        for (const lib of chain.slice(i + 1)) {
+          if (lib.isNew) continue;
+          for (const b of lib.reads) {
+            if (allSets.has(b) || (input.language === "python" && new RegExp(`(?<!\\w)${escapeRe(b)}(?!\\w)`).test(envText))) continue;
+            const stepText = input.language === "python" ? `@${newStep.keyword}(${JSON.stringify(newStep.pattern)})` : `${newStep.keyword.charAt(0).toUpperCase()}${newStep.keyword.slice(1)}(${JSON.stringify(newStep.pattern)})`;
+            const key = `${newStep.file}\0${stepText}\0${b}`;
+            if (seen.has(key)) continue;
+            seen.add(key);
+            const libStep = `${lib.keyword.charAt(0).toUpperCase()}${lib.keyword.slice(1)} ${lib.pattern}`;
+            traps.push({
+              trap: 3,
+              file: newStep.file,
+              step: stepText,
+              detail: `this step stores its result in ${[...newStep.sets].map((a) => `${ctx}.${a}`).join(", ")}, but the later library step \`${libStep}\` (${lib.file}) reads ${ctx}.${b}, which no step of scenario "${scenario.name}" sets; store the result where that library step reads it`,
+            });
+          }
+        }
+      });
+    }
+  return traps;
+}
+
 /** The known traps in the step-definition files, in file order. Empty when nothing can be shown for certain. */
 export function findStepTraps(input: StepTrapInput): StepTrap[] {
   const sentences = sentencesOf(input.featureTexts);
@@ -265,12 +436,14 @@ export function findStepTraps(input: StepTrapInput): StepTrap[] {
     if (input.language === "python") traps.push(...pythonTraps(file), ...pythonStateTraps(file, input.environmentText));
     else traps.push(...typescriptTraps(file, sentences), ...typescriptStateTraps(file));
   }
+  traps.push(...attributeTraps(input));
   return traps;
 }
 
 const FIX: Record<number, string> = {
   1: "Give each function exactly one parameter per placeholder in its pattern (after context, under Python) and none when the pattern has no placeholder.",
   2: "Write the expression to fit the scenario sentence exactly: use {string} only where the sentence has quoted text, otherwise write the words or use {word} or {int}.",
+  3: "Store the result under the attribute the existing library step reads (library step files cannot be changed), so that step finds it.",
   4: "Keep that value on context (this in cucumber-js), or reset it in a Before hook (cucumber-js) or before_scenario (behave) so each scenario starts clean.",
   5: "Write a pattern with the fixed words of the one scenario step it is for, so it does not fit every sentence.",
 };

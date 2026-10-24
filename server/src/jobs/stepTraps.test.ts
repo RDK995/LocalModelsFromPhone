@@ -169,3 +169,71 @@ Then("the farewell is {string}", (expected: string) => {
     expect(pyEnv(`${pyHead}LIMIT = 3\n\n\n@when("x")\ndef step_x(context: Any) -> None:\n    assert LIMIT == 3\n`)).toEqual([]);
   });
 });
+
+describe("M51zzt: trap (3), a new step stores its result where a later library step does not read", () => {
+  const FEATURE3 = `Feature: Greeting
+  Scenario: Loud
+    Given the name "Ken"
+    When I greet them loudly
+    Then the greeting is "HELLO, KEN!"
+`;
+  const LIB_PY = {
+    path: "features/steps/greet_steps.py",
+    text: `from behave import given, then, when\n\n\n@given('the name "{name}"')\ndef step_name(context, name):\n    context.name = name\n\n\n@when("I greet them")\ndef step_greet(context):\n    context.greeting = greet(context.name)\n\n\n@then('the greeting is "{expected}"')\ndef step_check(context, expected):\n    assert context.greeting == expected\n`,
+  };
+  const newPy = (body: string) => ({ path: "features/steps/loud_steps.py", text: `from behave import when\n\n\n@when("I greet them loudly")\ndef step_loud(context):\n${body}\n` });
+  const run = (neu: { path: string; text: string }, lib = [LIB_PY], env: string | undefined = "") =>
+    findStepTraps({ language: "python", files: [neu], featureTexts: [FEATURE3], libraryFiles: lib, environmentText: env });
+
+  it("flags a result stored under a different attribute than the library Then reads, naming file, step, trap and both attributes", () => {
+    const t = run(newPy("    context.result = greet(context.name, loud=True)"));
+    expect(t.length).toBe(1);
+    expect(t[0]).toMatchObject({ trap: 3, file: "features/steps/loud_steps.py", step: '@when("I greet them loudly")' });
+    expect(t[0].detail).toContain("context.result");
+    expect(t[0].detail).toContain('`Then the greeting is "{expected}"`');
+    expect(t[0].detail).toContain("features/steps/greet_steps.py");
+    expect(t[0].detail).toContain("reads context.greeting");
+    expect(t[0].detail).toContain('scenario "Loud"');
+    expect(stepTrapReason(t)).toContain("trap (3)");
+  });
+  it("passes a step file whose attribute agrees with what the library reads", () => {
+    expect(run(newPy("    context.greeting = greet(context.name, loud=True)"))).toEqual([]);
+  });
+  it("is silent when the attribute is also set by another step of the scenario, a hook, or built dynamically", () => {
+    expect(run(newPy("    context.result = 1\n    context.greeting = 2"))).toEqual([]);
+    expect(run(newPy("    context.result = 1"), [LIB_PY], "def before_scenario(context, scenario):\n    context.greeting = ''\n")).toEqual([]);
+    expect(run(newPy("    setattr(context, 'greeting', 1)\n    context.result = 1"))).toEqual([]);
+    expect(run(newPy("    helper(context)\n    context.result = 1"))).toEqual([]);
+    expect(run(newPy("    context.__dict__['greeting'] = 1\n    context.result = 1"))).toEqual([]);
+    expect(findStepTraps({ language: "python", files: [newPy("    context.result = 1")], featureTexts: [FEATURE3], libraryFiles: [LIB_PY] })).toEqual([]);
+    expect(run(newPy("    context.result = 1"), [])).toEqual([]);
+  });
+  it("is silent when a step of the scenario cannot be resolved to exactly one definition", () => {
+    const ambiguous = { path: "features/steps/more.py", text: `from behave import when\n\n\n@when("I greet them loudly")\ndef step_other(context):\n    context.x = 1\n` };
+    expect(findStepTraps({ language: "python", files: [newPy("    context.result = 1"), ambiguous], featureTexts: [FEATURE3], libraryFiles: [LIB_PY], environmentText: "" })).toEqual([]);
+    expect(run(newPy("    context.result = 1"), [LIB_PY], "").length).toBe(1);
+    expect(findStepTraps({ language: "python", files: [newPy("    context.result = 1")], featureTexts: [FEATURE3.replace("I greet them loudly", "something unwritten")], libraryFiles: [LIB_PY], environmentText: "" })).toEqual([]);
+  });
+
+  const LIB_TS = {
+    path: "features/steps/greet.steps.ts",
+    text: `import assert from "node:assert/strict";\nimport { Given, Then, When } from "@cucumber/cucumber";\n\nGiven("the name {string}", function (value: string) {\n  this.name = value;\n});\n\nThen("the greeting is {string}", function (expected: string) {\n  assert.equal(this.greeting, expected);\n});\n`,
+  };
+  const newTs = (body: string) => ({ path: "features/steps/loud.steps.ts", text: `import { When } from "@cucumber/cucumber";\n\nWhen("I greet them loudly", function () {\n${body}\n});\n` });
+  const runTs = (neu: { path: string; text: string }, lib = [LIB_TS]) =>
+    findStepTraps({ language: "typescript", files: [neu], featureTexts: [FEATURE3.replace('"Ken"', '"Ken"').replace('is "HELLO, KEN!"', 'is "HELLO, KEN!"')], libraryFiles: lib });
+  it("cucumber-js: flags this.result against a library step reading this.greeting; the agreeing file passes", () => {
+    const t = runTs(newTs("  this.result = 'x';"));
+    expect(t.length).toBe(1);
+    expect(t[0]).toMatchObject({ trap: 3, file: "features/steps/loud.steps.ts", step: 'When("I greet them loudly")' });
+    expect(t[0].detail).toContain("this.result");
+    expect(t[0].detail).toContain("reads this.greeting");
+    expect(runTs(newTs("  this.greeting = 'x';"))).toEqual([]);
+  });
+  it("cucumber-js: dynamic access, a Before hook that sets it, or a custom world leaves it alone", () => {
+    expect(runTs(newTs("  this['greeting'] = 'x';\n  this.result = 1;"))).toEqual([]);
+    expect(runTs(newTs("  Object.assign(this, { greeting: 'x' });\n  this.result = 1;"))).toEqual([]);
+    expect(runTs(newTs("  this.result = 1;"), [{ ...LIB_TS, text: LIB_TS.text + 'Before(function () {\n  this.greeting = "";\n});\n' }])).toEqual([]);
+    expect(runTs(newTs("  this.result = 1;"), [{ ...LIB_TS, text: LIB_TS.text + "setWorldConstructor(World);\n" }])).toEqual([]);
+  });
+});

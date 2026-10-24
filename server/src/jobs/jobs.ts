@@ -1617,6 +1617,7 @@ export class JobService {
                     files: written.map((p) => ({ path: p, text: readFileSync(join(worktree, p), "utf8") })),
                     featureTexts: existsSync(join(worktree, featurePath)) ? [readFileSync(join(worktree, featurePath), "utf8")] : [],
                     environmentText: existsSync(join(worktree, "features", "environment.py")) ? readFileSync(join(worktree, "features", "environment.py"), "utf8") : "",
+                    libraryFiles: [...libraryAtStart].map(([path, text]) => ({ path, text })),
                   });
             if (match.unmatched.length > 0) {
               previous =
