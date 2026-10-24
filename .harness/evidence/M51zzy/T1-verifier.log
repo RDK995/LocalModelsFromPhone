@@ -1,0 +1,61 @@
+commit: 87d7a79
+cmd: git log --name-status --format='%h %s' 712a7a7..8fe67d6 -- '*.test.ts' '*.test.tsx' '*test_*.py' ; sed -n '/Owner-approved edits to existing tests/,/Any other existing-test edit/p' .harness/requirements.md
+1a9f7a4 M51zzx T1: the six-job driver sends a proposal carrying review_objection back once per job with the reviewer's reasons as the note, and approves the next proposal as usual
+
+M	server/scripts/m51-live-jobs.test.ts
+c124d2e M51zzw T1 (standing OK 2026-10-24, FR69 as amended): M51zf-AC1 API test no longer asserts a passing step is dropped from short output, which is now sent whole
+
+M	server/src/http/jobsFailureScenarioLines.test.ts
+4f09c5b M51zzw T1: check-failure output that fits the 4 000-character cap goes back whole (blank runs collapsed); longer output keeps the selected lines and fills the room with the lines nearest each failure
+
+A	server/src/http/jobsFullerFailureOutput.test.ts
+A	server/src/jobs/trimOutputFit.test.ts
+ecd42d9 M51zzv T2: a library-step request the server refuses by itself (unused step, no library definition) costs no attempt, does not count toward the 2 and is recorded as its own kind; the per-attempt cap names the per-attempt cap
+
+M	server/src/http/jobsLibraryStepPattern.test.ts
+A	server/src/http/jobsLibraryStepRefusedByCode.test.ts
+M	server/src/http/jobsLibraryStepRequest.test.ts
+4d6331a M51zzv T1b: parser unit tests over verbatim recorded cucumber-js (two and three failed scenarios) and behave output
+
+M	server/src/jobs/failingScenarios.test.ts
+36d0e7a M51zzv T1: one shared failing-scenario parser reads cucumber-js and behave output for FR71's same-scenario stop, FR67's locked-check send-back and the task failure record
+
+A	server/src/http/jobsSameScenarioTs.test.ts
+A	server/src/jobs/failingScenarios.test.ts
+ea5cf67 M51zzu T2: a locked-check send-back during a sign-off fix round (or after a stuck send-back with a note) keeps the reviewed commits, restarting from the round's starting commit
+
+A	server/src/http/jobsLockedCheckFixRound.test.ts
+8e39a0c M51zzu T1b: job 02 try 7 replay asserts FR88 trap (4) at attempt 1 (standing-OK edit of M51zzq-AC5 test)
+
+M	server/src/http/jobsLockedCheckReplay02.test.ts
+54c4064 M51zzu T1: a locked-check send-back re-applies an owner-allowed library-step replacement, not listed to rewrite, not refused, not counted again
+
+A	server/src/http/jobsLockedCheckLibraryStep.test.ts
+d4bf232 M51zzt T3: known-trap check trap (3) - new step stores an attribute the later library step does not read; try 8 job 05 replay caught
+
+A	server/src/http/jobsStepTrapReplay05.test.ts
+A	server/src/http/jobsStepTrapsAttribute.test.ts
+M	server/src/jobs/stepTraps.test.ts
+7daac4d M51zzt T2: known-trap check trap (4) - module-level state changed by a step and never reset per scenario
+
+M	server/src/http/jobsStepDefinitionReview.test.ts
+A	server/src/http/jobsStepTrapsState.test.ts
+M	server/src/jobs/stepTraps.test.ts
+cfcd8d2 M51zzt T1: known-trap check before the red gate - Python trap (1), traps (2) and (5); M51zzd reason names the file
+
+A	server/src/http/jobsStepTraps.test.ts
+A	server/src/jobs/stepTraps.test.ts
+exit: 0
+---- sed ----
+- **Owner-approved edits to existing tests** (the one list AC62 now points to; 2026-10-24). AC62:
+  `m51-live-jobs.test.ts` quoted-path edit and `scripts/review-bench.test.ts` h01-py-shout counting
+  (2c0229c). M51zzm 70747ac (`jobsMislabelSendBack.test.ts` fixture: second "new" scenario reply).
+  M51zzq dee35a4 (M45 `jobsLadder.test.ts` second failure). M51zzr 05a1b47 (`jobsRedGate.test.ts`
+  FAREWELL_STEPS sample) and a8a41cf (the five end-of-batch test edits in four files). M51zzs
+  7918ad5 (`jobsLibraryStepRequest.test.ts` M51zk unused-step test). Standing OK for AC79-AC84
+  (owner "Yes", 2026-10-24): an existing test may be edited only where it asserts behaviour that
+  FR67, FR69, FR71 or FR84 as amended on 2026-10-24, or FR88, replaces — including the M51zzs tests
+  `jobsLibraryStepPattern.test.ts` that pin the old counting and the old cap message, and the
+  trimmed-output tests' fixed character cap; each such edit is listed here by commit when made. M51zzt 7daac4d (`jobsStepDefinitionReview.test.ts` M51x-AC3 `bareSteps` fixture: `Before` reset of its module-level `greeting`, FR88 trap (4)). M51zzu 8e39a0c (`jobsLockedCheckReplay02.test.ts` M51zzq-AC5: the try 7 job 02 replay now asserts FR88 trap (4) catches the recorded step definitions at attempt 1, no locked-check send-back). M51zzv ecd42d9 (FR84 as amended: `jobsLibraryStepPattern.test.ts` four M51zzs-AC2 tests — unused-step refusal now in `library_step_refusals`, unused-step refusals no longer count toward the 2, per-attempt cap wording, no-library-definition refused in the same attempt; `jobsLibraryStepRequest.test.ts` two M51zk tests — per-attempt cap wording, unused-step refusal record). M51zzw c124d2e (FR69 as amended: `jobsFailureScenarioLines.test.ts` M51zf-AC1 — the `not.toContain("Given no name is given")` assertion removed, since output that fits the cap is now sent whole; every positive assertion unchanged). M51zzx: none (only new tests added in `m51-live-jobs.test.ts`, 1a9f7a4); the M51zzt-M51zzx git-history audit is in `.harness/evidence/M51zzy/T1-test-edits.md`.
+  Any other existing-test edit still needs the owner's OK first.
+sed exit: 0
