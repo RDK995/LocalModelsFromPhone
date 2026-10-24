@@ -2117,7 +2117,7 @@ fd6dd284f1185c2cd0905a6f742dffd551836f8c on m51zzx-driver-sends-back-flagged
 
 ## M51zzy — The record lists every owner-approved test edit and marks superseded criteria, and the batch's full server suite passes
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -2138,6 +2138,8 @@ N/A (record and validation only)
 - [ ] **M51zzy-AC3**: End of batch for AC79-AC83 (AC84): the full server `bun test` suite passes, run as foreground groups whose counts are recorded (never in the background, one group per turn), plus typecheck; the mobile suite passes if the batch changed mobile files.
 
 ### Baseline
+
+8fe67d68ed83608eca1094082742a1a296ed3738 on m51zzy-records-and-full-suite
 
 ### Evidence
 

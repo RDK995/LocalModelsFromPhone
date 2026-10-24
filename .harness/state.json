@@ -36021,10 +36021,10 @@
       "architecture": "N/A (record and validation only)",
       "requirements": [],
       "traces": "AC83, AC84, AC62",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "8fe67d68ed83608eca1094082742a1a296ed3738 on m51zzy-records-and-full-suite",
       "as_built": null,
       "criteria": [
         {
