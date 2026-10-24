@@ -2024,50 +2024,7 @@ FR69 amended, AC81 (owner decision 2026-10-24 after the M51-series audit (requir
 
 Owns: FR69. Traces to: FR69, AC81.
 
-### Architecture
-
-C16 (jobs and projects, D-M36-1)
-
-### As-Built
-
-.harness/as-built/M51zzw.md — RECORDED: 10/16 files attributed; C16 (plus pre-existing context C4, C6, C7); 3 edges; claim mismatches NONE
-
-### Acceptance Criteria
-
-- [x] **M51zzw-AC1**: Automated tests show that check output whose raw text fits the 4 000-character cap is sent whole, with only runs of blank lines collapsed.
-- [x] **M51zzw-AC2**: Automated tests show that longer output keeps the selected lines first (failing scenarios and steps, assertion blocks with actual and expected values, captured output, stack frames in the task's files) and fills the remaining room under 4 000 characters with the unselected lines nearest each failure, in their original order, never exceeding the cap; through the server API with a scripted fake Ollama, the next worker message after a failed check carries that output.
-- [x] **M51zzw-AC3**: The M51zf, M51zzo and M51zzr trimmed-output tests still find the lines they check (only their fixed 2 000-character cap assertions may change, under the 2026-10-24 standing OK, listed by commit).
-
-### Baseline
-
-015524c6676326be9b877850ad1d837aa8c8d9d3 on m51zzw-fuller-failure-output
-
-### Evidence
-
-- T1 (Mid, attempt 3, PASS; routed Mid ORDINARY_IMPLEMENTATION) commits 4f09c5b + c124d2e: failureOutputForModel in server/src/jobs/trimOutput.ts (MAX_TRIMMED_CHARS 2000 -> 4000; trimFailureOutput kept as the selector, output unchanged); every production call site (jobs.ts, taskChecks.ts, taskFailFirst.ts, workerActions.ts, packageInstall.ts, stepFileChecks.ts) switched to it.
-- M51zzw-AC1: server/src/jobs/trimOutputFit.test.ts 'M51zzw-AC1: behave output ... comes back whole, blank runs collapsed' and 'output of exactly the cap length is returned whole'; API server/src/http/jobsFullerFailureOutput.test.ts 'output that fits the cap reaches the worker whole'. Verifier: 31/0 unit, 3/0 API, exit 0 (.harness/evidence/M51zzw-T1-verifier.log, M51zzw-T1-verifier-api-fuller.log).
-- M51zzw-AC2: trimOutputFit.test.ts 'every selected line is present, the lines around each failure are present, far noise is absent, original order, within the cap', 'a failure near the end of long output keeps its neighbours', 'frames outside the task's files stay out of the fill', 'when the selected lines alone exceed the cap, the result is the existing trim'; API jobsFullerFailureOutput.test.ts 'longer output reaches the worker as the failure lines plus their nearest neighbours, within 4 000 characters' (next worker message contains the record's check output, <= 4000).
-- M51zzw-AC3: trimOutput.test.ts unchanged and passing (M51zf, M51zzo, M51zzr describes; no cap assertion needed editing); jobsFailureScenarioLines.test.ts 2/0, jobsTrimValues.test.ts 2/0 (unedited), jobsLintRuleShown.test.ts 3/0 (logs M51zzw-T1-verifier-scenario-lines.log, -trim-values.log, -lint-rule.log). One existing-test edit, c124d2e: the M51zf-AC1 API test's not.toContain("Given no name is given") removed (asserted the dropped-line behaviour FR69 as amended replaces; under the 2026-10-24 standing OK and listed in requirements Decisions). Note for review: AC3's parenthetical names only cap assertions; this line is not a cap assertion but is a negative assertion of replaced behaviour, not a line the test 'finds'; all lines the test finds still pass.
-
-### Validation
-
-- Focused: bun test (from server/) over trimOutput tests and the M51zf/M51zzo/M51zzr trimmed-output API tests, plus bun run typecheck.
-- Focused (verifier, from server/, each exit 0): bun test src/jobs/trimOutput.test.ts src/jobs/trimOutputFit.test.ts (31/0); bun test src/http/jobsFullerFailureOutput.test.ts (3/0); bun test src/http/jobsFailureScenarioLines.test.ts (2/0); bun test src/http/jobsTrimValues.test.ts (2/0); bun test src/http/jobsLintRuleShown.test.ts (3/0); bun run typecheck (exit 0). Full server suite deferred to M51zzy (AC84).
-
-### Review
-
-- Cycle 1: PASS (Mid tier, sonnet reviewer; diff 015524c..cc95181; per-criterion AC1-AC3 PASS; findings 0/0/0; validation re-run: trimOutput+trimOutputFit 31/0, jobsFullerFailureOutput 3/0, jobsFailureScenarioLines 2/0, jobsTrimValues 2/0, jobsLintRuleShown 3/0, typecheck 0; log .harness/evidence/M51zzw-review.log). Reviewer noted the one existing-test edit (c124d2e, a negative assertion of replaced behaviour, not a cap assertion) sits slightly outside the AC3 parenthetical but within the 2026-10-24 standing OK and is listed in requirements Decisions.
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Planning note: Planned 2026-10-24 (M51zzi implementation phase, after requirements commit 8b92db0). Size/shape: 3 criteria (run it); shape OK (AC2 through the server API with a scripted fake Ollama). Operational signals: none.
-- Ordering: inserted after M51zzs and before M52 by the owner decision 2026-10-24 after the M51-series audit (requirements Decisions, "After the M51-series audit: audit fixes, then one 4-of-5 run"), "One run, 4 of 5 (Recommended)", "List of known traps", "All of it first (Recommended)", "Send back flagged ones (Recommended)", write-up agreed "Yes", agreed as FR67, FR69, FR71 and FR84 amended, FR88 added, AC62 and AC72 annotated, AC79-AC85 added in requirements commit 8b92db0; audit report reports/M51 series audit.md: M51zzt (AC79 known traps, FR88) -> M51zzu (AC80 a+c) -> M51zzv (AC80 b+d) -> M51zzw (AC81 fuller failure output) -> M51zzx (AC82 driver sends back flagged proposals) -> M51zzy (AC83 record + AC84 end-of-batch full suite) -> M51zzz (AC85 six-job run, 4 of 5, its own owner OK) -> M52. M51zzi (AC72) is DEFERRED: AC85 replaces AC72 as the M52 gate; tries 1-8 stay recorded as run.
-- Size: milestones.md is ~2290 lines with ~150 archived stubs; archiving cannot bring it under 400 (M51zzu archived this phase). Consider archiving stubs into an index.
-- Untested edge (verifier observation): when only in-file stack frames are selected, failureOutputForModel returns trimFailureOutput's frames rather than the first-lines fallback (pre-existing selector behaviour).
+Detail: `.harness/archive/M51zzw.md`
 
 ## M51zzx — The six-job driver sends a flagged proposal back once per job with the reviewer's reasons, as a careful owner would
 
@@ -2149,6 +2106,10 @@ N/A (record and validation only)
 
 ### Evidence
 
+- M51zzy-AC1: T1 (Mid attempt 3, sonnet) PASS at d3c7f7e: git-history audit of 712a7a7..8fe67d6 - four existing-test edit commits (7daac4d, 8e39a0c, ecd42d9, c124d2e), all already listed; M51zzx none (1a9f7a4 add-only, +77/-0); clause added to the Decisions bullet (.harness/evidence/M51zzy/T1-test-edits.md, T1-verifier.log). d699844 (T5, this milestone) added to the bullet by commit.
+- M51zzy-AC2: T2 (Mid attempt 3, sonnet) PASS at 0e60515: one 'Superseded:' line per criterion in archive M51t, M51v, M51zk, M39 (2), M40a, M51h and one after each stub's Detail: pointer; each cited amendment sha verified; .harness/ only; check-state OK (.harness/evidence/M51zzy-T2-verifier.log).
+- M51zzy-AC3: NOT YET MET. T3 (Cheap attempt 1, haiku) at 87d7a79: suite ran correctly, result FAIL - server 1619 pass / 6 fail (159 files, 21 foreground groups, list reconciled), server + mobile typecheck 0, mobile 1033/0 (.harness/evidence/M51zzy/suite/full-suite-summary.md). T4 (Top, opus, AMBIGUOUS, read-only) PASS 85b4355: all six are old tests/fixtures pinning behaviour FR88 trap (4) (first bad 7daac4d: m51s-check-proof, review-bench, jobsMislabelReplay02, jobsPlanReplay01, jobsSettledLabelsReplay02) or FR69 as amended (first bad 4f09c5b: jobsChecks M40a-AC2) replaced; parents pass (.harness/evidence/M51zzy/T4-diagnosis.md, T4/). T5 (Mid attempt 3, sonnet) PASS at d699844 under the 2026-10-24 standing OK: six files pass alone (10/0, 11/0, 9/0, 2/0, 2/0, 2/0), jobsStepDefinitionReview 12/0, stepTraps 22/0, typecheck 0 (.harness/evidence/M51zzy/T5-verifier.log). REMAINING: T6 - re-run the full server suite as foreground groups + typecheck (+ mobile) at d699844 or later.
+
 ### Validation
 
 - End of batch: full server bun test as foreground groups, never in the background, one group per turn; bun run typecheck; mobile suite if mobile files changed in the batch.
@@ -2161,6 +2122,8 @@ N/A (record and validation only)
 
 ### Follow-ups
 
+- Owner question before M51zzz (T4 finding): FR88 trap (4) flags every TypeScript step file the real model has written so far (module-level `let` with no `Before` hook), so it will likely spend attempt 1 on most TypeScript jobs in the AC85 run, including files where a Given sets the variable at the start of every scenario. The trap's reason text tells the model to add the reset, so attempt 2 may pass, but this costs an attempt per TS job. Whether to loosen trap (4) (e.g. treat a variable assigned by every scenario's first step as reset) is an owner decision; not changed here.
+- Stale test name jobsPlan.test.ts:176 ("a second bad plan makes the job stuck", now 3; audit finding 13) - code, outside M51zzy's record-only AC2.
 - Planning note: Planned 2026-10-24 (M51zzi implementation phase, after requirements commit 8b92db0). Size/shape: 3 criteria (run it); shape OK (AC3 through the bun test CLI; AC1-AC2 are record criteria, checked by reading and git log). Operational signals: none.
 - Ordering: inserted after M51zzs and before M52 by the owner decision 2026-10-24 after the M51-series audit (requirements Decisions, "After the M51-series audit: audit fixes, then one 4-of-5 run"), "One run, 4 of 5 (Recommended)", "List of known traps", "All of it first (Recommended)", "Send back flagged ones (Recommended)", write-up agreed "Yes", agreed as FR67, FR69, FR71 and FR84 amended, FR88 added, AC62 and AC72 annotated, AC79-AC85 added in requirements commit 8b92db0; audit report reports/M51 series audit.md: M51zzt (AC79 known traps, FR88) -> M51zzu (AC80 a+c) -> M51zzv (AC80 b+d) -> M51zzw (AC81 fuller failure output) -> M51zzx (AC82 driver sends back flagged proposals) -> M51zzy (AC83 record + AC84 end-of-batch full suite) -> M51zzz (AC85 six-job run, 4 of 5, its own owner OK) -> M52. M51zzi (AC72) is DEFERRED: AC85 replaces AC72 as the M52 gate; tries 1-8 stay recorded as run.
 

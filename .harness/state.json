@@ -36031,13 +36031,19 @@
           "id": "M51zzy-AC1",
           "text": "The Decisions entry \"Owner-approved edits to existing tests\" in .harness/requirements.md lists every owner-approved existing-test edit: AC62's two (2c0229c), M51zzm 70747ac, M51zzq dee35a4, M51zzr 05a1b47 and a8a41cf, M51zzs 7918ad5, and every edit made under the 2026-10-24 standing OK in M51zzt-M51zzx, each by commit; `git log` over the batch shows no other existing-test edit.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M51zzy/T1-test-edits.md",
+            "d3c7f7e"
+          ]
         },
         {
           "id": "M51zzy-AC2",
           "text": "Each archived milestone whose criterion was later superseded by an amendment (audit finding 13, reports/M51 series audit.md) carries a one-line \"superseded by\" note in its archive file and its milestones.md stub; no code change (the diff for this criterion touches only .harness/).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M51zzy-T2-verifier.log",
+            "0e60515"
+          ]
         },
         {
           "id": "M51zzy-AC3",
@@ -36056,7 +36062,114 @@
         "Planning note: Planned 2026-10-24 (M51zzi implementation phase, after requirements commit 8b92db0). Size/shape: 3 criteria (run it); shape OK (AC3 through the bun test CLI; AC1-AC2 are record criteria, checked by reading and git log). Operational signals: none."
       ],
       "reviews": [],
-      "tasks": []
+      "tasks": [
+        {
+          "id": "M51zzy-T1",
+          "title": "owner-approved test-edit list + batch git audit",
+          "packet": ".harness/tasks/M51zzy-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "record audit over git history; omission costly"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "verifier": "PASS, .harness/evidence/M51zzy/T1-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "d3c7f7e"
+        },
+        {
+          "id": "M51zzy-T2",
+          "title": "superseded-by notes (audit finding 13)",
+          "packet": ".harness/tasks/M51zzy-T2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "each note must name the right amendment"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "verifier": "PASS, .harness/evidence/M51zzy-T2-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "0e60515"
+        },
+        {
+          "id": "M51zzy-T3",
+          "title": "end-of-batch full suite",
+          "packet": ".harness/tasks/M51zzy-T3.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "run existing suite in groups and record counts"
+          },
+          "attempts": [
+            {
+              "n": 1,
+              "tier": "Cheap",
+              "result": "FAIL",
+              "verifier": "suite ran correctly; 1619/6 fail; recorded 7fa786d, .harness/evidence/M51zzy/suite/full-suite-summary.md"
+            }
+          ],
+          "status": "FAILED_RESULT_RECORDED",
+          "commit": "7fa786d"
+        },
+        {
+          "id": "M51zzy-T4",
+          "title": "read-only diagnosis of six failures",
+          "packet": ".harness/tasks/M51zzy-T4.md",
+          "routing": {
+            "tier": "Top",
+            "model": "opus",
+            "reason_code": "AMBIGUOUS",
+            "detail": "regression vs old test vs environment undecided"
+          },
+          "attempts": [
+            {
+              "n": 4,
+              "tier": "Top",
+              "result": "PASS",
+              "verifier": "run evidence per commit in .harness/evidence/M51zzy/T4/"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "85b4355"
+        },
+        {
+          "id": "M51zzy-T5",
+          "title": "old-test fixes under standing OK",
+          "packet": ".harness/tasks/M51zzy-T5.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "13+ test/fixture edits that must not weaken coverage"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "verifier": "PASS, .harness/evidence/M51zzy/T5-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "d699844"
+        }
+      ],
+      "remaining": "T6: re-run full server suite as foreground groups + typecheck (+mobile) at d699844 or later for M51zzy-AC3"
     },
     "M51zzz": {
       "id": "M51zzz",
