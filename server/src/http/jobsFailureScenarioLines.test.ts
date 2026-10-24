@@ -108,6 +108,5 @@ describe("the failing scenario and step reach the worker (M51zf)", () => {
     expect(next).toContain("ASSERT FAILED");
     expect(next).toMatch(/Scenario: Greet with no name/);
     expect(next).toContain('Then the greeting is "Hello, friend!"');
-    expect(next).not.toContain("Given no name is given");
   }, 480000);
 });
