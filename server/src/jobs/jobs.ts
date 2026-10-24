@@ -24,6 +24,7 @@ import { tidyAndCheckStepFiles } from "./stepFileChecks";
 import { isLibraryStepRequest, validateLibraryStepRequest, type LibraryStepRequestInput } from "./libraryStepReplacement";
 import { checkFiles, formatFailures, frozenStepFileChanges, hashChecks, readStepLibraryDefinitions, readStepLibraryFiles, removeStepFilesExcept, snapshotStepFiles, stepDefinitionsRequest, stepFilesOnDisk, unmatchedNewSteps, validateStepFiles, type StepFile } from "./stepDefinitions";
 import { readFeatureTexts, stepParameterProblems, stepParameterReason } from "./stepParameters";
+import { findStepTraps, stepTrapReason } from "./stepTraps";
 import { runFailFirst } from "./taskFailFirst";
 import { commitPaths, restoreAfterRejection, runGuard, sha256Of, violationText } from "./taskGuards";
 import { CHECK_TIMEOUT_MS, runFinalChecks, runTaskChecks, type CheckName } from "./taskChecks";
@@ -1606,7 +1607,16 @@ export class JobService {
             const paramProblems =
               match.unmatched.length > 0
                 ? []
-                : stepParameterProblems(written.map((p) => readFileSync(join(worktree, p), "utf8")), language, readFeatureTexts(join(worktree, "features")));
+                : stepParameterProblems(written.map((p) => readFileSync(join(worktree, p), "utf8")), language, readFeatureTexts(join(worktree, "features")), written);
+            // M51zzt (FR88): the known-trap check, after the checks above and before the review and the red gate; feedback only.
+            const traps =
+              match.unmatched.length > 0 || paramProblems.length > 0
+                ? []
+                : findStepTraps({
+                    language,
+                    files: written.map((p) => ({ path: p, text: readFileSync(join(worktree, p), "utf8") })),
+                    featureTexts: existsSync(join(worktree, featurePath)) ? [readFileSync(join(worktree, featurePath), "utf8")] : [],
+                  });
             if (match.unmatched.length > 0) {
               previous =
                 "Your step definitions were not run: these new feature steps are matched by none of the step definitions you wrote. " +
@@ -1622,6 +1632,11 @@ export class JobService {
               lastFailure = { failing_check: "red_gate", name: "step parameter check" };
               stepsTried.push(`attempt ${attempt}: step parameter check failed - ${paramProblems[0].keyword}("${paramProblems[0].pattern}") declares ${paramProblems[0].declared} parameter(s), its expression supplies ${paramProblems[0].supplied}`);
               job.events.push({ at, kind: "step_parameter_check", detail: `attempt ${attempt}: failed\n${previous}` });
+            } else if (traps.length > 0) {
+              previous = stepTrapReason(traps);
+              lastFailure = { failing_check: "red_gate", name: "known-trap check" };
+              stepsTried.push(`attempt ${attempt}: known-trap check failed - trap (${traps[0].trap}) in ${traps[0].file}: ${traps[0].step}`);
+              job.events.push({ at, kind: "step_trap_check", detail: `attempt ${attempt}: failed\n${previous}` });
             } else {
             let reviewFailure: string | null = null;
             if (this.models.stepDefinitionReview !== false) {

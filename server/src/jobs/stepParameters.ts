@@ -8,7 +8,7 @@ import { existsSync, readdirSync, readFileSync } from "fs";
 import { join } from "path";
 import { patternRegex, patternUnmodelled } from "./scenarios";
 
-export type StepParameterProblem = { keyword: string; pattern: string; declared: number; supplied: number };
+export type StepParameterProblem = { keyword: string; pattern: string; declared: number; supplied: number; file?: string };
 
 // Same shape as scenarios.ts TS_STEP (not exported there), but the raw literal text is kept so escapes can be seen.
 const TS_STEP_CALL = /\b(Given|When|Then)\s*\(\s*(["'`])((?:\\.|(?!\2)[^\\])*)\2/g;
@@ -116,10 +116,10 @@ function takesExtraArgument(featureTexts: readonly string[], regex: RegExp): boo
  * The TypeScript step definitions among `stepTexts` whose function declares more parameters than the Cucumber expression
  * supplies. One extra parameter is allowed where a feature step the definition matches is followed by a data table or doc string.
  */
-export function stepParameterProblems(stepTexts: readonly string[], language: "typescript" | "python", featureTexts: readonly string[]): StepParameterProblem[] {
+export function stepParameterProblems(stepTexts: readonly string[], language: "typescript" | "python", featureTexts: readonly string[], fileNames?: readonly string[]): StepParameterProblem[] {
   if (language !== "typescript") return [];
   const problems: StepParameterProblem[] = [];
-  for (const text of stepTexts) {
+  for (const [n, text] of stepTexts.entries()) {
     for (const m of text.matchAll(new RegExp(TS_STEP_CALL.source, "g"))) {
       const raw = m[3];
       // An escaped brace is literal text, not a placeholder: hide it from the placeholder count and from the matching.
@@ -132,7 +132,7 @@ export function stepParameterProblems(stepTexts: readonly string[], language: "t
       const supplied = (pattern.match(/\{[^{}]*\}/g) ?? []).length;
       if (declared <= supplied) continue;
       if (declared === supplied + 1 && takesExtraArgument(featureTexts, patternRegex(pattern))) continue;
-      problems.push({ keyword: m[1], pattern: raw.replace(/\\{/g, "{").replace(/\\}/g, "}"), declared, supplied });
+      problems.push({ keyword: m[1], pattern: raw.replace(/\\{/g, "{").replace(/\\}/g, "}"), declared, supplied, ...(fileNames?.[n] !== undefined ? { file: fileNames[n] } : {}) });
     }
   }
   return problems;
@@ -157,7 +157,7 @@ export function stepParameterReason(problems: readonly StepParameterProblem[]): 
   return (
     "Your step definitions were not run: these step definitions declare more parameters than their Cucumber expression supplies, " +
     "so the extra parameter would be a callback and the step could never pass.\n" +
-    problems.map((p) => `- ${p.keyword}("${p.pattern}"): its function declares ${plural(p.declared)} but its Cucumber expression supplies ${p.supplied}`).join("\n") +
+    problems.map((p) => `- ${p.file ? `in ${p.file}: ` : ""}${p.keyword}("${p.pattern}"): its function declares ${plural(p.declared)} but its Cucumber expression supplies ${p.supplied}`).join("\n") +
     "\nGive each function one parameter per placeholder in its expression ({string}, {int}, {float}, {word}, {}) and none when the expression has no placeholder; " +
     "a step followed by a data table or doc string takes one more. Write the expected value inside the step definition. The feature cannot change."
   );
