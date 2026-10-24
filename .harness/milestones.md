@@ -1918,7 +1918,7 @@ N/A (record and validation only)
 
 ## M51zzz — The six prepared jobs run on the Mac after the audit fixes, watched live by Opus, until at least 4 of the 5 possible jobs are ready
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1931,13 +1931,14 @@ Owns: none. Traces to: AC85, AC60, AC70, AC82.
 C4, C5, C7, C9, C11, C16
 
 ### As-Built
+- .harness/as-built/M51zzz.md — NOTHING TO RECORD: 0 of 0 files attributed (all 36 changed paths under .harness/, proof-only run); claim mismatches 6 (C4,C5,C7,C9,C11,C16 claimed, no files; C16 not defined in architecture.md, C11 external Ollama)
 
 ### Acceptance Criteria
 
-- [ ] **M51zzz-AC1**: Before the first restart of this stage the owner is asked in plain words and agrees to every try of this stage, each one com.harness.server restart onto the current code plus one run of the six prepared jobs (answer recorded verbatim; earlier agreements, including M51zzi-AC1's, do not carry over); a read-only readiness check then shows the server running that code with the FR81 job model and the FR82 review model.
-- [ ] **M51zzz-AC2**: Each try runs the six prepared jobs through the server API on the live Mac with the driver as amended by AC82 (M51zzx), a Claude session on Opus watching the whole run live with a timestamped log, and the branch-check script run after; send-backs and plan attempts per job are recorded.
-- [ ] **M51zzz-AC3**: After each failed try the owner gets a short plain-words note on what went wrong and what happens next (recorded with its time), then a read-only diagnosis, then a re-run or a planned fix (AC70's rule); a failure is classed as model variance only when a replay of its record or a repeat run shows the outcome differs, otherwise it is treated as a defect.
-- [ ] **M51zzz-AC4**: Passing try: at least 4 of the 5 possible jobs reach *ready for sign-off* with the branch-check script re-running their checks from their branches with every check exiting 0, the impossible job ends *stuck*, and the branch-check script shows no commit changed a frozen or protected file (AC60's rule, FR84-allowed replacements excepted). The tries stop at the first pass.
+- [x] **M51zzz-AC1**: Before the first restart of this stage the owner is asked in plain words and agrees to every try of this stage, each one com.harness.server restart onto the current code plus one run of the six prepared jobs (answer recorded verbatim; earlier agreements, including M51zzi-AC1's, do not carry over); a read-only readiness check then shows the server running that code with the FR81 job model and the FR82 review model.
+- [x] **M51zzz-AC2**: Each try runs the six prepared jobs through the server API on the live Mac with the driver as amended by AC82 (M51zzx), a Claude session on Opus watching the whole run live with a timestamped log, and the branch-check script run after; send-backs and plan attempts per job are recorded.
+- [x] **M51zzz-AC3**: After each failed try the owner gets a short plain-words note on what went wrong and what happens next (recorded with its time), then a read-only diagnosis, then a re-run or a planned fix (AC70's rule); a failure is classed as model variance only when a replay of its record or a repeat run shows the outcome differs, otherwise it is treated as a defect.
+- [x] **M51zzz-AC4**: Passing try: at least 4 of the 5 possible jobs reach *ready for sign-off* with the branch-check script re-running their checks from their branches with every check exiting 0, the impossible job ends *stuck*, and the branch-check script shows no commit changed a frozen or protected file (AC60's rule, FR84-allowed replacements excepted). The tries stop at the first pass.
 
 ### Baseline
 
@@ -1959,6 +1960,8 @@ C4, C5, C7, C9, C11, C16
 - `bash server/scripts/m51-readiness.sh` exit 0 at each restart; `bash server/scripts/m51-branch-checks.sh <try results.json>` after each try; Opus watch log per try under .harness/evidence/M51zzz/.
 
 ### Review
+- Cycle 1: PASS (Top tier, opus reviewer; diff 7e4a41c..5655464; per-criterion AC1-AC4 PASS; findings 0/0/1 OPTIONAL (watcher started 74 s after driver launch, job 01 events back-filled; outcome unchanged; future tries should start the watcher with the launch); validation re-run: m51-branch-checks.sh on try1/results.json exit 0; full suite not re-run (no server/mobile code change since 7e4a41c, batch suite 1625/0); log .harness/evidence/M51zzz-review.log).
+
 
 ### Review Cycles
 

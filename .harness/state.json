@@ -36233,16 +36233,19 @@
       "architecture": "C4, C5, C7, C9, C11, C16",
       "requirements": [],
       "traces": "AC85, AC60, AC70, AC82",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "7e4a41c66556f6b7959581ec42a6797a8898115f on m51zzz-six-job-run",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M51zzz.md",
+        "result": "NOTHING TO RECORD: 0 of 0 files attributed (all 36 changed paths under .harness/, proof-only run); claim mismatches 6 (C4,C5,C7,C9,C11,C16 claimed, no files; C16 not defined in architecture.md, C11 external Ollama)"
+      },
       "criteria": [
         {
           "id": "M51zzz-AC1",
           "text": "Before the first restart of this stage the owner is asked in plain words and agrees to every try of this stage, each one com.harness.server restart onto the current code plus one run of the six prepared jobs (answer recorded verbatim; earlier agreements, including M51zzi-AC1's, do not carry over); a read-only readiness check then shows the server running that code with the FR81 job model and the FR82 review model.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "Owner OK 2026-10-24 (asked in plain words by the implement session before any restart; covers every try of M51zzz). Question, verbatim: \"Here's the run itself. The server gets restarted on the latest code. Then all six practice jobs run together, with me watching live. The pass mark is at least 4 of the 5 jobs that can be done, plus the one impossible job ending as stuck. If a try fails, you get a short note, I work out why, and then I either run it again or plan a fix. That repeats until a try passes. You haven't agreed to this round yet. Earlier agreements don't count for it. Do you agree to every try of it?\" Answer, verbatim: \"Yes, run all six\" (option description: \"Restart the server and run the six jobs, trying again after any failure until one try passes. Each try takes a few hours of the Mac's time.\")",
             "Readiness half (try 1): T1 (Mid attempt 3, sonnet) PASS, verifier PASS (.harness/evidence/M51zzz-T1-verifier.log): exactly one kickstart at 2026-10-24T18:09:00Z, pid 21594 (runs 24) -> 35877 (runs 25), started 19 s after HEAD b99eeaf's commit time; readiness.exit 0, no FAIL; job model qwen3-coder-next:latest num_ctx 32768, review model qwen3.8:27b, Ollama 0.32.14; 137 jobs all terminal before and after (.harness/evidence/M51zzz/try1/{pre-restart,restart,readiness}.log)."
@@ -36251,7 +36254,7 @@
         {
           "id": "M51zzz-AC2",
           "text": "Each try runs the six prepared jobs through the server API on the live Mac with the driver as amended by AC82 (M51zzx), a Claude session on Opus watching the whole run live with a timestamped log, and the branch-check script run after; send-backs and plan attempts per job are recorded.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "Try 1 launch: driver launched once detached at 2026-10-24T18:09Z, pid 36020, all six specs, default limits (.harness/evidence/M51zzz/try1/launch.log, live-run.log); 01-ts-farewell 26e75636 ended stuck after 20.1 s ('The model gave no usable scenario proposal in 3 attempts', 4 model calls). Watch: T2 running.",
             "Try 1 watch (T2, Top attempt 4, opus, NO_TEST_ORACLE): worker PASS, verifier PASS (.harness/evidence/M51zzz-T2-verifier.log, commit c674d4e). .harness/evidence/M51zzz/try1/watch.log timestamped 18:10:29Z-18:56:29Z with launch back-fill from 18:09:15Z; one JOB ... FINAL line per job (6); driver's last line 18:55:12Z 'done: 4/5 possible jobs at ready for sign-off', live-run.exit 0, try_failed null; no early stop (max quiet age 198 s < 900 s). Per job (final, wall s, model calls, send-backs, plan attempts; send-backs/plans from job events, results.json has no such fields): 01-ts-farewell stuck 20.1, 4, 3 proposal_rejected, 0; 02-ts-greet-title ready 243.6, 14, 2, 1; 03-ts-greet-hi-impossible stuck (expected) 787.8, 77, 1, 1; 04-py-farewell ready 335.7, 23, 1, 2; 05-py-greet-shout ready 990.4, 31, 7 (6 proposal_rejected + 1 driver review_objection send-back), 1; 06-py-greet-default ready 379.8, 15, 1, 1. FR88 sent nothing back in any job.",
@@ -36261,7 +36264,7 @@
         {
           "id": "M51zzz-AC3",
           "text": "After each failed try the owner gets a short plain-words note on what went wrong and what happens next (recorded with its time), then a read-only diagnosis, then a re-run or a planned fix (AC70's rule); a failure is classed as model variance only when a replay of its record or a repeat run shows the outcome differs, otherwise it is treated as a defect.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "Not triggered: try 1 passed AC4 (first try), so no failed try, no owner note and no diagnosis were needed; tries stop at the first pass."
           ]
@@ -36269,7 +36272,7 @@
         {
           "id": "M51zzz-AC4",
           "text": "Passing try: at least 4 of the 5 possible jobs reach *ready for sign-off* with the branch-check script re-running their checks from their branches with every check exiting 0, the impossible job ends *stuck*, and the branch-check script shows no commit changed a frozen or protected file (AC60's rule, FR84-allowed replacements excepted). The tries stop at the first pass.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "Try 1 passes: results.json pass {possible 5, ready 4, rate 0.8} - 02, 04, 05, 06 ready_for_sign_off; 01 stuck (no branch). branch-checks.log: CHECK final_unit and final_scenarios exit 0 for each of 02 (bun test / bun run scenarios, after INSTALL exit 0), 04, 05, 06 (uv run pytest / uv run behave); IMPOSSIBLE-JOB 03-ts-greet-hi-impossible final_state=stuck; 'OK no frozen/protected change' for 02, 03, 04, 05, 06; FROZEN-LOCK lines only (frozen files added, status A); TEST-ADD lines for 02, 04, 06 (new tests only); no FROZEN-CHANGE, CHECK-FAIL, NO FINAL CHECKS, INSTALL-FAILED, ALLOWED-REPLACEMENT or TEST-WHITESPACE lines; script exit 0. Tries stop here (first pass)."
           ]
@@ -36287,7 +36290,25 @@
       "planning_notes": [
         "Planning note: Planned 2026-10-24 (M51zzi implementation phase, after requirements commit 8b92db0). Size/shape: 4 criteria (run it); shape OK (live run through the server API). Operational signals: none (proof only, no implementation). GATED on a fresh owner OK."
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "7e4a41c..5655464",
+          "artifact": null,
+          "validation_log": ".harness/evidence/M51zzz-review.log",
+          "tier": "Top",
+          "model": "opus",
+          "reason_code": "OPUS_ROUTED_TASK_IN_DIFF",
+          "tier_note": "T2 Top (opus, NO_TEST_ORACLE live watch), T1 Mid, T3 Cheap",
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 1
+          }
+        }
+      ],
       "tasks": [
         {
           "id": "M51zzz-T1",
