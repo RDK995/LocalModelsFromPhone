@@ -125,6 +125,7 @@ const MISLABEL_WORDS: Record<MislabelSign, { happened: string; still: string }> 
 /** FR84: replacement requests that may reach the owner in one job, and request replies the model may send within one step-definition attempt. */
 export const MAX_LIBRARY_STEP_REQUESTS_PER_JOB = 2;
 export const MAX_LIBRARY_STEP_REPLIES_PER_ATTEMPT = 3;
+const LIBRARY_STEP_ATTEMPT_CAP_MESSAGE = `At most ${MAX_LIBRARY_STEP_REPLIES_PER_ATTEMPT} library-step replacement requests may be sent in one step-definition attempt, and this attempt has used them. Keep the library definition and reply with your step files without replacing it.`;
 const LIBRARY_STEP_CAP_MESSAGE = `At most ${MAX_LIBRARY_STEP_REQUESTS_PER_JOB} library-step replacement requests are allowed in a job, and this job has used them. Keep the library definition and reply with your step files without replacing it.`;
 
 /** One planning attempt plus up to two re-plans: 3 attempts in total (FR68, amended 2026-10-20). */
@@ -684,6 +685,7 @@ export class JobService {
       decisions: [],
       package_requests: [],
       library_step_requests: [],
+      library_step_refusals: [],
       task_question: null,
       task_splits: [],
       stuck: null,
@@ -1480,11 +1482,11 @@ export class JobService {
           if (isLibraryStepRequest(parsed)) {
             if (++requestReplies > MAX_LIBRARY_STEP_REPLIES_PER_ATTEMPT) {
               outcome = "invalid";
-              detail = LIBRARY_STEP_CAP_MESSAGE;
+              detail = LIBRARY_STEP_ATTEMPT_CAP_MESSAGE;
               break;
             }
             const asked = validateLibraryStepRequest(parsed, { language, worktree, preJob, steps: job.approved_scenarios?.plain_text.steps ?? [] });
-            if (!asked.ok && !asked.unused) {
+            if (!asked.ok && asked.malformed) {
               outcome = "invalid";
               detail = asked.error;
               break;
@@ -1494,21 +1496,19 @@ export class JobService {
             job.model_calls.push({ at: askedAt, step: "step_definitions", model: this.jobModelName, duration_ms: Date.now() - startedAt, outcome: "ok", ...requestRecord(sink), ...replyRecord(sink.content, sink.thinkingChars) });
             job.updated_at = askedAt;
             if (!asked.ok) {
-              // M51zzs / FR84: a step no approved scenario uses is refused by code with the true reason. The worker carries on within
-              // this attempt (no FR67 attempt used), and the refusal counts toward the 2 requests per job (it has no library file: where "").
-              const body = (parsed as { replace_library_step?: { step?: unknown; code?: unknown } }).replace_library_step;
+              // FR84 (amended 2026-10-24): a step no approved scenario uses, or one with no library definition, is refused by code with
+              // the true reason. The worker carries on within this attempt (no FR67 attempt used); it is not an owner request and does
+              // not count toward the 2 per job, so it is recorded in library_step_refusals.
+              const body = (parsed as { replace_library_step?: { step?: unknown; reason?: unknown } }).replace_library_step;
               const text = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
-              job.library_step_requests.push({
-                n: job.library_step_requests.length + 1,
+              job.library_step_refusals.push({
+                n: job.library_step_refusals.length + 1,
                 at: askedAt,
                 attempt,
+                kind: asked.unused ? "unused_step" : "no_library_definition",
                 step: text(body?.step),
-                pattern: "",
-                where: "",
-                reason: text((body as { reason?: unknown } | undefined)?.reason),
-                old_code: "",
-                new_code: text(body?.code),
-                decision: { kind: "refused_by_code", at: askedAt, reason: asked.error },
+                reason: text(body?.reason),
+                refusal: asked.error,
               });
               job.events.push({ at: askedAt, kind: "library_step_refused_by_code", detail: `${text(body?.step)}: ${asked.error}` });
               this.save(job);
@@ -1518,8 +1518,9 @@ export class JobService {
               sink = { content: "", thinkingChars: 0 };
               continue;
             }
-            // Refusals by code do not count, except those of a step no scenario uses (where ""), which count toward the 2.
-            const sent = job.library_step_requests.filter((r) => r.decision?.kind !== "refused_by_code" || r.where === "").length;
+            // Requests that reached the owner count toward the 2 (an allowed one whose old definition was not found also reached the
+            // owner); per-job cap refusals do not. Code refusals are in library_step_refusals.
+            const sent = job.library_step_requests.filter((r) => r.decision?.kind !== "refused_by_code" || r.decision.reason !== LIBRARY_STEP_CAP_MESSAGE).length;
             if (sent < MAX_LIBRARY_STEP_REQUESTS_PER_JOB) {
               const waitStart = (this.limits.clock ?? Date.now)();
               const answered = await this.waitForLibraryStepAnswer(job, attempt, asked.request);

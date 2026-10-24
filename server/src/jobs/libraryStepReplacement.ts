@@ -44,11 +44,11 @@ function usedStepsNote(steps: readonly PlainStep[], kind: PlainStep["kind"]): st
 export function validateLibraryStepRequest(
   value: unknown,
   opts: { language: "typescript" | "python"; worktree: string; preJob: ReadonlySet<string>; steps: readonly PlainStep[] }
-): { ok: true; request: LibraryStepRequestInput } | { ok: false; error: string; unused?: true } {
+): { ok: true; request: LibraryStepRequestInput } | { ok: false; error: string; unused?: true; malformed?: true } {
   const body = (value as { replace_library_step?: unknown } | null)?.replace_library_step as Record<string, unknown> | null | undefined;
   const text = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
   if (typeof body !== "object" || body === null || !text(body.step) || !text(body.reason) || !text(body.code)) {
-    return { ok: false, error: 'A replacement request must be {"replace_library_step":{"step":"...","reason":"...","code":"..."}} with all three non-empty strings.' };
+    return { ok: false, error: 'A replacement request must be {"replace_library_step":{"step":"...","reason":"...","code":"..."}} with all three non-empty strings.', malformed: true };
   }
   const step = text(body.step);
   const stepText = step.replace(KEYWORD, "").trim();

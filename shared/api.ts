@@ -307,6 +307,8 @@ export interface JobView {
   /** FR70: dependencies the worker asked for, oldest first. */
   package_requests?: JobPackageRequest[];
   library_step_requests?: JobLibraryStepRequest[];
+  /** FR84: library-step requests the server refused by itself (not owner requests; they do not count toward the 2 per job). */
+  library_step_refusals?: Array<{ n: number; at: string; attempt: number; kind: "unused_step" | "no_library_definition"; step: string; reason: string; refusal: string }>;
   /** FR71: the latest question about a failing task; null when none. */
   task_question?: JobTaskQuestion | null;
   /** FR71: set when the job became stuck through the failing-task ladder. */

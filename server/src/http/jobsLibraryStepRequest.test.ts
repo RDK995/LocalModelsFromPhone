@@ -194,7 +194,7 @@ describe("M51zk library-step replacement request", () => {
     await waitFor(id, "waiting_for_you", "library_step");
     expect((await post(`/v1/jobs/${id}/library-step/refuse`)).status).toBe(200);
     const job = await waitForFrozen(id);
-    expect(eventKinds(job, "step_definitions_rejected")[0].detail).toContain("attempt 1: At most 2 library-step replacement requests");
+    expect(eventKinds(job, "step_definitions_rejected")[0].detail).toContain("attempt 1: At most 3 library-step replacement requests may be sent in one step-definition attempt");
     expect(eventKinds(job, "red_gate").map((e: any) => e.detail)).toEqual(["attempt 2: passed"]);
   }, 240000);
 
@@ -211,9 +211,10 @@ describe("M51zk library-step replacement request", () => {
   it("M51zk (amended M51zzs): a request for a step that is not a library step the scenarios use does not pause, uses no attempt, and is recorded as refused by code", async () => {
     const id = await approved([replaceReq("When I never greet anyone"), good]);
     const job = await waitForFrozen(id);
-    expect(job.library_step_requests).toHaveLength(1);
-    expect(job.library_step_requests[0].decision.kind).toBe("refused_by_code");
-    expect(job.library_step_requests[0].decision.reason).toContain('The step "When I never greet anyone" is not a step the approved scenarios use');
+    expect(job.library_step_requests ?? []).toHaveLength(0);
+    expect(job.library_step_refusals).toHaveLength(1);
+    expect(job.library_step_refusals[0].kind).toBe("unused_step");
+    expect(job.library_step_refusals[0].refusal).toContain('The step "When I never greet anyone" is not a step the approved scenarios use');
     expect(eventKinds(job, "library_step_requested")).toHaveLength(0);
     expect(eventKinds(job, "library_step_refused_by_code")[0].detail).toContain('The step "When I never greet anyone" is not a step the approved scenarios use');
     expect(eventKinds(job, "step_definitions_rejected")).toHaveLength(0);

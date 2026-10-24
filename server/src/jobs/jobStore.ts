@@ -144,8 +144,22 @@ export interface LibraryStepRequest {
   reason: string;
   old_code: string;
   new_code: string;
-  /** "refused_by_code": the job had already sent 2 requests to the owner, or (where "" and pattern "") the step is one no approved scenario uses (M51zzs; that one counts toward the 2); "unanswered": the server restarted while waiting (FR75). */
+  /** "refused_by_code": the job had already sent 2 requests to the owner, or the owner allowed it but the old definition could not then be found (both reached or would count as owner requests); "unanswered": the server restarted while waiting (FR75). Requests the server refuses by itself are in library_step_refusals, not here. */
   decision: { kind: "allow" | "refuse" | "refused_by_code" | "unanswered"; at: string; reason?: string } | null;
+}
+
+/** FR84 (amended 2026-10-24): a library-step request the server refused by itself; it uses no FR67 attempt and does not count toward the 2 per job. */
+export interface LibraryStepRefusal {
+  n: number;
+  at: string;
+  /** The FR67 step-definition attempt during which the model asked. */
+  attempt: number;
+  kind: "unused_step" | "no_library_definition";
+  step: string;
+  /** The reason the model gave. */
+  reason: string;
+  /** The plain-words reason sent back to the model. */
+  refusal: string;
 }
 
 /** FR71: the multiple-choice question asked when a task keeps failing; the owner answers with an option index. */
@@ -251,6 +265,8 @@ export interface Job {
   package_requests: PackageRequest[];
   /** FR84: requests to replace a library step's definition, oldest first. */
   library_step_requests: LibraryStepRequest[];
+  /** FR84: requests the server refused by itself, oldest first. */
+  library_step_refusals: LibraryStepRefusal[];
   /** FR71: the latest question about a failing task; null when none was asked. */
   task_question: TaskQuestion | null;
   /** FR71: tasks split into smaller tasks, oldest first. */
@@ -297,6 +313,7 @@ export class JobStore {
       job.decisions ??= [];
       job.package_requests ??= [];
       job.library_step_requests ??= [];
+      job.library_step_refusals ??= [];
       job.task_question ??= null;
       job.task_splits ??= [];
       job.stuck ??= null;
