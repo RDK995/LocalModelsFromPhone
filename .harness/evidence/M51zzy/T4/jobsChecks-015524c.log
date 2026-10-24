@@ -1,0 +1,8 @@
+commit 015524c6676326be9b877850ad1d837aa8c8d9d3 file src/http/jobsChecks.test.ts
+bun test v1.4.0 (1381054db)
+
+ 9 pass
+ 0 fail
+ 60 expect() calls
+Ran 9 tests across 1 file. [39.46s]
+exit 0

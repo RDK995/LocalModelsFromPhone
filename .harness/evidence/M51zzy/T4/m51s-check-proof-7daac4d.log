@@ -1,0 +1,49 @@
+commit 7daac4df5b91d59b1846ae3b4092b390f3cd8eb4 file scripts/m51s-check-proof.test.ts
+bun test v1.4.0 (1381054db)
+
+scripts/m51s-check-proof.test.ts:
+{"event":"job_model_call","step":"proposal","model":"proof-model:1b","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":85,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"fake-review:latest","think":false,"attempt":1,"wall_ms":1,"load_duration":800000000,"prompt_eval_count":1359,"prompt_eval_duration":1359000000,"eval_count":20,"eval_duration":400000000,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"proof-model:1b","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":85,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"fake-review:latest","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1000000,"eval_count":20,"eval_duration":400000000,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"proof-model:1b","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":85,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"fake-review:latest","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1000000,"eval_count":20,"eval_duration":400000000,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"proof-model:1b","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":85,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"fake-review:latest","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1000000,"eval_count":20,"eval_duration":400000000,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"proof-model:1b","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":86,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definition_review","model":"fake-review:latest","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1478,"prompt_eval_duration":1478000000,"eval_count":20,"eval_duration":400000000,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"proof-model:1b","think":false,"attempt":2,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":86,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definition_review","model":"fake-review:latest","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1000000,"eval_count":20,"eval_duration":400000000,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"proof-model:1b","think":false,"attempt":3,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":86,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definition_review","model":"fake-review:latest","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1000000,"eval_count":20,"eval_duration":400000000,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"proof-model:1b","think":false,"attempt":4,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":86,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definition_review","model":"fake-review:latest","think":false,"attempt":1,"wall_ms":2,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1000000,"eval_count":20,"eval_duration":400000000,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"proof-model:1b","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":63,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"fake-review:latest","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1348,"prompt_eval_duration":1348000000,"eval_count":20,"eval_duration":400000000,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"proof-model:1b","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":171,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"proof-model:1b","think":false,"attempt":2,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":171,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"proof-model:1b","think":false,"attempt":3,"wall_ms":1,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":171,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"proof-model:1b","think":false,"attempt":4,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":171,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+202 | 
+203 |       // the good set: every check passes and the checks are frozen
+204 |       const good = JSON.parse(readFileSync(join(out, "good", "03-ts-greet-hi-impossible.json"), "utf8"));
+205 |       expect(good.scenario_reviews[0].verdict).toBe("pass");
+206 |       expect(good.step_definition_attempts[0].lint_typecheck.result).toBe("passed");
+207 |       expect(good.step_definition_attempts[0].step_definition_review.verdict).toBe("pass");
+                                                    ^
+TypeError: null is not an object (evaluating 'good.step_definition_attempts[0].step_definition_review.verdict')
+      at <anonymous> (/private/tmp/claude-501/-Users-ryankenny-Projects-CodingHarnessv2/d28aa365-1963-4b55-a129-6ba5240d7a6a/scratchpad/wt/server/scripts/m51s-check-proof.test.ts:207:47)
+(fail) M51s check proof > runs a TypeScript job both ways through the real checks and writes verdicts and reasons into the output dir only [8992.02ms]
+{"event":"job_model_call","step":"proposal","model":"proof-model:1b","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":127,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"scenario_review","model":"fake-review:latest","think":false,"attempt":1,"wall_ms":1,"load_duration":800000000,"prompt_eval_count":1397,"prompt_eval_duration":1397000000,"eval_count":20,"eval_duration":400000000,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"proof-model:1b","think":false,"attempt":1,"wall_ms":0,"load_duration":0,"prompt_eval_count":1,"prompt_eval_duration":1,"eval_count":139,"eval_duration":1,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definition_review","model":"fake-review:latest","think":false,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":1601,"prompt_eval_duration":1601000000,"eval_count":20,"eval_duration":400000000,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"plan","model":"proof-model:1b","think":false,"attempt":1,"wall_ms":1,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"error"}
+{"event":"job_model_call","step":"plan","model":"proof-model:1b","think":false,"attempt":2,"wall_ms":1,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"error"}
+{"event":"job_model_call","step":"plan","model":"proof-model:1b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"error"}
+
+ 9 pass
+ 1 fail
+ 107 expect() calls
+Ran 10 tests across 1 file. [14.15s]
+exit 1

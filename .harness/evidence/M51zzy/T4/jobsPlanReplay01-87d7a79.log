@@ -1,0 +1,30 @@
+commit 87d7a7907b269deefdbf14f892418cf999714d30 file src/http/jobsPlanReplay01.test.ts
+bun test v1.4.0 (1381054db)
+
+src/http/jobsPlanReplay01.test.ts:
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"proposal","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":2,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":3,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"step_definitions","model":"qwen3.6:35b-a3b","think":false,"attempt":4,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+69 |     expect((await post(`/v1/jobs/${created.id}/approve`)).status).toBe(200);
+70 |     const done = await waitFor(created.id, "stuck");
+71 | 
+72 |     // The two recorded plans are rejected for leaving keeps_working uncovered.
+73 |     const rejected = done.events.filter((e: any) => e.kind === "plan_rejected");
+74 |     expect(rejected.length).toBeGreaterThanOrEqual(2);
+                                 ^
+error: expect(received).toBeGreaterThanOrEqual(expected)
+
+Expected: >= 2
+Received: 0
+
+      at <anonymous> (/private/tmp/claude-501/-Users-ryankenny-Projects-CodingHarnessv2/d28aa365-1963-4b55-a129-6ba5240d7a6a/scratchpad/wt/server/src/http/jobsPlanReplay01.test.ts:74:29)
+(fail) M51zz-AC3: job 01's M51zy model exchange replayed through the server > M51zz-AC3: a third plan attempt follows the two recorded plans, and its request names keeps_working with the coverage rule [2270.74ms]
+
+ 1 pass
+ 1 fail
+ 3 expect() calls
+Ran 2 tests across 1 file. [2.80s]
+exit 1
