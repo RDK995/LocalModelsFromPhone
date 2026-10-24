@@ -35835,16 +35835,19 @@
         "FR69"
       ],
       "traces": "FR69, AC81",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "015524c6676326be9b877850ad1d837aa8c8d9d3 on m51zzw-fuller-failure-output",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M51zzw.md",
+        "result": "RECORDED: 10/16 files attributed; C16 (plus pre-existing context C4, C6, C7); 3 edges; claim mismatches NONE"
+      },
       "criteria": [
         {
           "id": "M51zzw-AC1",
           "text": "Automated tests show that check output whose raw text fits the 4 000-character cap is sent whole, with only runs of blank lines collapsed.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "M51zzw-AC1: server/src/jobs/trimOutputFit.test.ts 'M51zzw-AC1: behave output ... comes back whole, blank runs collapsed' and 'output of exactly the cap length is returned whole'; API server/src/http/jobsFullerFailureOutput.test.ts 'output that fits the cap reaches the worker whole'. Verifier: 31/0 unit, 3/0 API, exit 0 (.harness/evidence/M51zzw-T1-verifier.log, M51zzw-T1-verifier-api-fuller.log)."
           ]
@@ -35852,7 +35855,7 @@
         {
           "id": "M51zzw-AC2",
           "text": "Automated tests show that longer output keeps the selected lines first (failing scenarios and steps, assertion blocks with actual and expected values, captured output, stack frames in the task's files) and fills the remaining room under 4 000 characters with the unselected lines nearest each failure, in their original order, never exceeding the cap; through the server API with a scripted fake Ollama, the next worker message after a failed check carries that output.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "M51zzw-AC2: trimOutputFit.test.ts 'every selected line is present, the lines around each failure are present, far noise is absent, original order, within the cap', 'a failure near the end of long output keeps its neighbours', 'frames outside the task's files stay out of the fill', 'when the selected lines alone exceed the cap, the result is the existing trim'; API jobsFullerFailureOutput.test.ts 'longer output reaches the worker as the failure lines plus their nearest neighbours, within 4 000 characters' (next worker message contains the record's check output, <= 4000)."
           ]
@@ -35860,7 +35863,7 @@
         {
           "id": "M51zzw-AC3",
           "text": "The M51zf, M51zzo and M51zzr trimmed-output tests still find the lines they check (only their fixed 2 000-character cap assertions may change, under the 2026-10-24 standing OK, listed by commit).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "M51zzw-AC3: trimOutput.test.ts unchanged and passing (M51zf, M51zzo, M51zzr describes; no cap assertion needed editing); jobsFailureScenarioLines.test.ts 2/0, jobsTrimValues.test.ts 2/0 (unedited), jobsLintRuleShown.test.ts 3/0 (logs M51zzw-T1-verifier-scenario-lines.log, -trim-values.log, -lint-rule.log). One existing-test edit, c124d2e: the M51zf-AC1 API test's not.toContain(\"Given no name is given\") removed (asserted the dropped-line behaviour FR69 as amended replaces; under the 2026-10-24 standing OK and listed in requirements Decisions). Note for review: AC3's parenthetical names only cap assertions; this line is not a cap assertion but is a negative assertion of replaced behaviour, not a line the test 'finds'; all lines the test finds still pass."
           ]
@@ -35879,7 +35882,25 @@
       "planning_notes": [
         "Planning note: Planned 2026-10-24 (M51zzi implementation phase, after requirements commit 8b92db0). Size/shape: 3 criteria (run it); shape OK (AC2 through the server API with a scripted fake Ollama). Operational signals: none."
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "015524c..cc95181",
+          "artifact": null,
+          "validation_log": ".harness/evidence/M51zzw-review.log",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "HIGHEST_IMPLEMENTATION_TIER_MID",
+          "tier_note": "T1 Mid",
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          }
+        }
+      ],
       "tasks": [
         {
           "id": "T1",

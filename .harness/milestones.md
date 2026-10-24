@@ -2053,7 +2053,7 @@ C16 (jobs and projects, D-M36-1)
 
 ## M51zzw — A failed check's output that fits 4 000 characters goes back to the model whole, and longer output keeps the lines nearest each failure
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2067,11 +2067,13 @@ C16 (jobs and projects, D-M36-1)
 
 ### As-Built
 
+.harness/as-built/M51zzw.md — RECORDED: 10/16 files attributed; C16 (plus pre-existing context C4, C6, C7); 3 edges; claim mismatches NONE
+
 ### Acceptance Criteria
 
-- [ ] **M51zzw-AC1**: Automated tests show that check output whose raw text fits the 4 000-character cap is sent whole, with only runs of blank lines collapsed.
-- [ ] **M51zzw-AC2**: Automated tests show that longer output keeps the selected lines first (failing scenarios and steps, assertion blocks with actual and expected values, captured output, stack frames in the task's files) and fills the remaining room under 4 000 characters with the unselected lines nearest each failure, in their original order, never exceeding the cap; through the server API with a scripted fake Ollama, the next worker message after a failed check carries that output.
-- [ ] **M51zzw-AC3**: The M51zf, M51zzo and M51zzr trimmed-output tests still find the lines they check (only their fixed 2 000-character cap assertions may change, under the 2026-10-24 standing OK, listed by commit).
+- [x] **M51zzw-AC1**: Automated tests show that check output whose raw text fits the 4 000-character cap is sent whole, with only runs of blank lines collapsed.
+- [x] **M51zzw-AC2**: Automated tests show that longer output keeps the selected lines first (failing scenarios and steps, assertion blocks with actual and expected values, captured output, stack frames in the task's files) and fills the remaining room under 4 000 characters with the unselected lines nearest each failure, in their original order, never exceeding the cap; through the server API with a scripted fake Ollama, the next worker message after a failed check carries that output.
+- [x] **M51zzw-AC3**: The M51zf, M51zzo and M51zzr trimmed-output tests still find the lines they check (only their fixed 2 000-character cap assertions may change, under the 2026-10-24 standing OK, listed by commit).
 
 ### Baseline
 
@@ -2090,6 +2092,8 @@ C16 (jobs and projects, D-M36-1)
 - Focused (verifier, from server/, each exit 0): bun test src/jobs/trimOutput.test.ts src/jobs/trimOutputFit.test.ts (31/0); bun test src/http/jobsFullerFailureOutput.test.ts (3/0); bun test src/http/jobsFailureScenarioLines.test.ts (2/0); bun test src/http/jobsTrimValues.test.ts (2/0); bun test src/http/jobsLintRuleShown.test.ts (3/0); bun run typecheck (exit 0). Full server suite deferred to M51zzy (AC84).
 
 ### Review
+
+- Cycle 1: PASS (Mid tier, sonnet reviewer; diff 015524c..cc95181; per-criterion AC1-AC3 PASS; findings 0/0/0; validation re-run: trimOutput+trimOutputFit 31/0, jobsFullerFailureOutput 3/0, jobsFailureScenarioLines 2/0, jobsTrimValues 2/0, jobsLintRuleShown 3/0, typecheck 0; log .harness/evidence/M51zzw-review.log). Reviewer noted the one existing-test edit (c124d2e, a negative assertion of replaced behaviour, not a cap assertion) sits slightly outside the AC3 parenthetical but within the 2026-10-24 standing OK and is listed in requirements Decisions.
 
 ### Review Cycles
 
