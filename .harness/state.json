@@ -36317,12 +36317,31 @@
             {
               "n": 4,
               "tier": "Top",
-              "result": "RUNNING"
+              "result": "PASS (worker claim, NOT yet verified)"
             }
           ],
           "status": "IN_PROGRESS",
           "commit": null
+        },
+        {
+          "id": "M51zzz-T3",
+          "title": "try 1: branch checks and record-call completeness",
+          "packet": ".harness/tasks/M51zzz-T3.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "read-only run of an existing reviewed script plus a counting check (same as M51zzi-T31)"
+          },
+          "attempts": [],
+          "status": "TODO",
+          "commit": null
         }
+      ],
+      "remaining": [
+        "Verify T2 (watch log) with harness:verifier against .harness/tasks/M51zzz-T2.md, then commit try1 watch.log/watch.py/.watch-seen.json/live-run.log/live-run.exit/results.*/records and M51zzz-T2-worker.log",
+        "Run T3 (Cheap, haiku) then verify; judge M51zzz-AC4 from branch-checks.log: worker reports 4/5 ready (02,04,05,06), 01 stuck at proposal (3 refused proposals in 20 s), 03 stuck as expected, live-run.exit 0",
+        "If AC4 passes: record AC2/AC4 evidence, AC3 not triggered (first try passed), set REVIEW. If it fails: AC3 note to owner + read-only diagnosis"
       ]
     },
     "M52": {
