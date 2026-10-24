@@ -1869,7 +1869,7 @@ Recommended decision:
 
 ## M51zzs — A library-step replacement request named by its step pattern is accepted, and a refused request gets a true reason and costs no step-definition attempt
 
-Status: TODO
+Status: BLOCKED
 
 ### Outcome
 
@@ -1891,7 +1891,28 @@ C16 (jobs and projects, D-M36-1)
 
 ### Baseline
 
+59fc5bb02572bb7e063d28e4de8415ab86eb10fb on m51zzs-library-step-pattern-request
+
 ### Evidence
+
+No task routed. Blocked at planning on 2026-10-24 (stop-and-ask rule for existing tests).
+
+Problem:
+M51zzs-AC2 contradicts itself against an existing test. AC2 requires that a replacement request naming a step no approved scenario uses 'uses none of FR67's step-definition attempts' and 'counts toward FR84's at most 2 requests per job', and also that 'the existing FR84 tests pass unchanged'. The existing FR84 test server/src/http/jobsLibraryStepRequest.test.ts:211-218 ('M51zk: a request for a step that is not a library step the scenarios use does not pause and is an invalid reply', last touched f5cd960) asserts the opposite: job.library_step_requests toEqual [] (not counted/recorded), a step_definitions_rejected event 'attempt 1: The step "When I never greet anyone" is not a step the approved scenarios use' (the attempt IS used), and red_gate ['attempt 2: passed'] (the good reply lands in attempt 2). Implementing AC2's no-attempt rule makes the good reply pass in attempt 1, so that test's red_gate and step_definitions_rejected assertions must fail; recording the refusal toward the cap makes its library_step_requests assertion fail. No reading of the code resolves this: the assertions are on observable job events, not on an internal detail.
+
+Requirement/milestone affected:
+M51zzs-AC2 (FR84 'Asking uses none of FR67's attempts', requirements.md:843-844); M51zzs-AC1 is unaffected (the pattern-form request is a step the scenarios use; no existing test sends a pattern-form request).
+
+Attempts made:
+1. Read server/src/jobs/libraryStepReplacement.ts:34-65 and server/src/jobs/jobs.ts:1440-1512: a validation failure sets outcome 'invalid' and breaks out of the attempt (uses an FR67 attempt); refused_by_code entries are excluded from the per-job count at jobs.ts:1461.
+2. Navigator located every FR84 test (6 files); only jobsLibraryStepRequest.test.ts:211-218 sends a request for a step no approved scenario uses; read it in full: its three assertions (library_step_requests [], step_definitions_rejected attempt 1, red_gate attempt 2) each contradict AC2's 'uses none of FR67's attempts' / 'counts toward ... at most 2'.
+3. No task routed: any implementation of AC2 either edits that test (forbidden without owner OK) or leaves AC2 unmet.
+
+Remaining issue:
+AC2 cannot be met while that old test stays unchanged. Its text-only assertion (toContain 'is not a step the approved scenarios use') can survive if the new reason keeps that phrase; the other three cannot.
+
+Recommended decision:
+Owner OK to update that one old test (jobsLibraryStepRequest.test.ts:211-218) to the new agreed behaviour: the refusal is recorded as a refused-by-code request counting toward the 2, no step_definitions_rejected event, red gate 'attempt 1: passed'; keep its toContain text check. Alternative: keep the test and drop AC2's 'uses none of FR67's attempts' and 'counts toward' clauses (pattern fix + truthful reason only), which leaves the try 8 loop possible for a truly wrong step name.
 
 ### Validation
 
