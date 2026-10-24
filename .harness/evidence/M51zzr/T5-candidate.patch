@@ -1,0 +1,95 @@
+diff --git a/server/scripts/m51-live-jobs.test.ts b/server/scripts/m51-live-jobs.test.ts
+index 583184a..780a651 100644
+--- a/server/scripts/m51-live-jobs.test.ts
++++ b/server/scripts/m51-live-jobs.test.ts
+@@ -92,6 +92,7 @@ const fix = JSON.stringify({
+   content: "export function greet(name: string, loud = false): string {\n  return loud ? `HELLO, ${name.toUpperCase()}!` : `Hello, ${name}!`;\n}\n",
+ });
+ const finish = JSON.stringify({ action: "finish", summary: "done" });
++const typeErr = JSON.stringify({ action: "edit", path: "src/greet.ts", content: "export function greet(name: string): string {\n  const n: number = name;\n  return `${n}`;\n}\n" });
+ 
+ describe("M51 live-jobs driver", () => {
+   it("buildAnswers uses the spec entries in order, then the fallback text", () => {
+@@ -245,9 +246,9 @@ describe("M51 live-jobs driver", () => {
+     writeFileSync(join(dir, "t1.json"), JSON.stringify({ ...spec, task_question_choice: 0 }));
+     replies.push(questions, shout, steps, twoTasks);
+     // task 1: three failed attempts (two turns each), a skipped split, a fixed-options question, then it passes
+-    replies.push(finish, finish, finish, finish, finish, finish, "{}", "{}", "{}", "{}", fix, finish);
++    replies.push(finish, finish, typeErr, finish, finish, finish, "{}", "{}", "{}", "{}", fix, finish);
+     // task 2 (the scenario already passes, so each failing attempt breaks it first): the same again
+-    replies.push(brk, finish, brk, finish, brk, finish, "{}", "{}", "{}", "{}", fix, finish);
++    replies.push(brk, finish, typeErr, finish, brk, finish, "{}", "{}", "{}", "{}", fix, finish);
+     const outDir = join(base, "out-two-questions");
+     const lines: string[] = [];
+     const results = await runAll({ baseUrl: tightUrl, token: "t", jobsDir: dir, outDir, pollMs: 50, log: (l) => lines.push(l) });
+@@ -264,7 +265,7 @@ describe("M51 live-jobs driver", () => {
+     writeFileSync(join(dir, "a.json"), JSON.stringify({ ...spec, job: "a-no-choice" }));
+     writeFileSync(join(dir, "b.json"), JSON.stringify({ ...spec, job: "b-after", task_question_choice: 0 }));
+     // three failed attempts, a skipped split, a fixed-options question; the driver has no answer for it
+-    replies.push(questions, shout, steps, plan, finish, finish, finish, finish, finish, finish, "{}", "{}", "{}", "{}");
++    replies.push(questions, shout, steps, plan, finish, finish, typeErr, finish, finish, finish, "{}", "{}", "{}", "{}");
+     const outDir = join(base, "out-no-choice");
+     const started = Date.now();
+     const results = await runAll({ baseUrl: tightUrl, token: "t", jobsDir: dir, outDir, pollMs: 50, jobLimitMs: 10 * 60 * 1000, log: () => {} });
+diff --git a/server/src/http/jobsModelReplies.test.ts b/server/src/http/jobsModelReplies.test.ts
+index 1597cf8..71a1f42 100644
+--- a/server/src/http/jobsModelReplies.test.ts
++++ b/server/src/http/jobsModelReplies.test.ts
+@@ -14,13 +14,14 @@ import { JOB_MODEL, MODEL_REPLY_CLIP_CHARS } from "../jobs/jobModel";
+ const base = mkdtempSync(join(tmpdir(), "jobs-replies-"));
+ afterAll(() => rmSync(base, { recursive: true, force: true }));
+ 
+-type Scripted = string | { content: string; thinking?: string; throwAfter?: boolean };
++type Scripted = string | (() => string) | { content: string; thinking?: string; throwAfter?: boolean };
+ const replies: Scripted[] = [];
+ const requests: any[] = [];
+ const fakeOllama = {
+   chat: (request: unknown) => {
+     requests.push(request);
+-    const next = replies.shift() ?? "{}";
++    const shifted = replies.shift() ?? "{}";
++    const next = typeof shifted === "function" ? shifted() : shifted;
+     const { content, thinking, throwAfter } = typeof next === "string" ? { content: next, thinking: undefined, throwAfter: false } : { throwAfter: false, thinking: undefined, ...next };
+     return (async function* () {
+       yield { message: { role: "assistant", content, ...(thinking === undefined ? {} : { thinking }) }, done: !throwAfter };
+@@ -198,7 +199,7 @@ describe("model replies are kept on model_calls[] (M51g)", () => {
+     const api = serverWith("ladder", { taskTurnCap: 1, taskWallMs: 600_000 });
+     const split = planOf(task("make greet take a loud flag"), task("tidy greet", []));
+     const question = JSON.stringify({ question: "The greeting task keeps failing. How should I go on?", options: ["Rewrite greet from scratch", "Stop the job"] });
+-    const id = await startJob(api, [noQuestions, shout], [goodSteps, planOf(task("shout the greeting")), finish, finish, finish, split, finish, question]);
++    const id = await startJob(api, [noQuestions, shout], [goodSteps, planOf(task("shout the greeting")), finish, () => { const [only] = [...new Bun.Glob("*").scanSync({ cwd: join(base, "wt-ladder"), onlyFiles: false })]; writeFileSync(join(base, "wt-ladder", only, "src/greet.ts"), "export function greet(name: string): string {\n  const n: number = name;\n  return `${n}`;\n}\n"); return finish; }, finish, split, finish, question]);
+     const job = await waitUntil(api, id, (j) => (j.state === "waiting_for_you" && j.waiting_for === "task_question") || j.state === "stuck", "task question");
+     expect(job.waiting_for).toBe("task_question");
+     const [s] = calls(job, "split");
+diff --git a/server/src/http/jobsRedGatePython.test.ts b/server/src/http/jobsRedGatePython.test.ts
+index f58e94b..671bf22 100644
+--- a/server/src/http/jobsRedGatePython.test.ts
++++ b/server/src/http/jobsRedGatePython.test.ts
+@@ -127,10 +127,11 @@ from behave import then, when  # pyright: ignore[reportUnknownVariableType]
+ 
+ @when("I say farewell to them")
+ def step_farewell(context: Any) -> None:
++    name = context.name  # read what this scenario's own Given steps set, outside the try
+     try:
+         farewell = getattr(importlib.import_module("kit.farewell"), "farewell")
+-        context.result = farewell(context.name)
+-    except Exception as error:  # not written yet: keep the error for the Then step
++        context.result = farewell(name)
++    except Exception as error:  # only the new code's error is kept for the Then step
+         context.result = error
+ 
+ 
+diff --git a/server/src/http/jobsThinkingOff.test.ts b/server/src/http/jobsThinkingOff.test.ts
+index 4cd189c..58116c2 100644
+--- a/server/src/http/jobsThinkingOff.test.ts
++++ b/server/src/http/jobsThinkingOff.test.ts
+@@ -130,7 +130,7 @@ describe("FR81: job calls run with thinking off; the ladder's second rung is a f
+       // a finish whose checks fail is answered with the failure output; each attempt runs to the 3-turn cap
+       edit("MARK-ONE"), finish, finish, // attempt 1
+       read, edit("MARK-TWO"), finish, // attempt 2
+-      read, finish, finish, // attempt 3
++      read, JSON.stringify({ action: "edit", path: "src/greet.ts", content: "export function greet(name: string): string {\n  const n: number = name;\n  return `${n}`;\n}\n" }), finish, // attempt 3
+       split, finish, finish, finish, // the split, then attempt 4 (the first subtask)
+       question
+     );
+
