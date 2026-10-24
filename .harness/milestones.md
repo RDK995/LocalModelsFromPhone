@@ -1869,7 +1869,7 @@ Recommended decision:
 
 ## M51zzs — A library-step replacement request named by its step pattern is accepted, and a refused request gets a true reason and costs no step-definition attempt
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1883,11 +1883,13 @@ C16 (jobs and projects, D-M36-1)
 
 ### As-Built
 
+.harness/as-built/M51zzs.md - RECORDED: 7/7 files attributed; C16; claim mismatch 1: C16 defined only in D-M36-1 (architecture.md:668), not under ## Components
+
 ### Acceptance Criteria
 
-- [ ] **M51zzs-AC1**: Through the server API with a scripted fake Ollama, run without the live Mac: a step-definition reply asking (FR84) to replace a library step named by its pattern form (such as `Then the greeting is "{expected}"`) that matches a step an approved scenario uses is accepted as a replacement request exactly as the scenario-sentence form is (the job pauses *waiting for you*); a replay of M51zzi try 8 job 05's step-definition exchange (.harness/evidence/M51zzi/try8/records/05-py-greet-shout.json) shows the request accepted.
-- [ ] **M51zzs-AC2**: A replacement request naming a step that no approved scenario uses is refused by code with a reason that says so truthfully and shows the sentence form of the approved steps of the same kind; the refusal uses none of FR67's step-definition attempts (the worker continues within its current attempt) and counts toward FR84's at most 2 requests per job; the existing FR84 tests pass unchanged.
-- [ ] **M51zzs-AC3**: End of batch: the full server `bun test` suite passes, run as foreground groups whose counts are recorded (never in the background, one group per turn), plus typecheck; the mobile suite passes if the milestone changed mobile files.
+- [x] **M51zzs-AC1**: Through the server API with a scripted fake Ollama, run without the live Mac: a step-definition reply asking (FR84) to replace a library step named by its pattern form (such as `Then the greeting is "{expected}"`) that matches a step an approved scenario uses is accepted as a replacement request exactly as the scenario-sentence form is (the job pauses *waiting for you*); a replay of M51zzi try 8 job 05's step-definition exchange (.harness/evidence/M51zzi/try8/records/05-py-greet-shout.json) shows the request accepted.
+- [x] **M51zzs-AC2**: A replacement request naming a step that no approved scenario uses is refused by code with a reason that says so truthfully and shows the sentence form of the approved steps of the same kind; the refusal uses none of FR67's step-definition attempts (the worker continues within its current attempt) and counts toward FR84's at most 2 requests per job; the existing FR84 tests pass unchanged.
+- [x] **M51zzs-AC3**: End of batch: the full server `bun test` suite passes, run as foreground groups whose counts are recorded (never in the background, one group per turn), plus typecheck; the mobile suite passes if the milestone changed mobile files.
 
 ### Baseline
 
@@ -1930,6 +1932,8 @@ Tasks (2026-10-24, after BLOCKED lifted):
 
 ### Review
 
+Cycle 1: PASS (tier Mid, model sonnet, reason HIGHEST_IMPLEMENTATION_TIER_MID; diff 59fc5bb..f5e9207; AC1-AC3 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; reviewer re-ran 4 focused test files 24/0 and typecheck 0, log .harness/evidence/M51zzs-review.log)
+
 ### Review Cycles
 
 0
@@ -1939,6 +1943,7 @@ Tasks (2026-10-24, after BLOCKED lifted):
 - Planning note: Planned 2026-10-24 (M51zzi implementation phase, try-8 continuation 1). Size/shape: 3 criteria (run it); shape OK (AC1-AC2 through the server API with a scripted fake Ollama). Operational signals: none.
 - Ordering: inserted after M51zzi try 8 and before M51zzi try 9 under M51zzi-AC3 (fix within the agreed requirements through a planned, checked and reviewed milestone) on the T32 diagnosis: M51zzs -> M51zzi try 9 -> M52.
 - Optional (T32, not in scope): one step-definition guidance sentence telling the model to store its result in the attribute a library Then step reads would likely stop the repeated first mistake (first reply wrote context.result in 4 of 4 runs since run6 where the new scenario reuses the library Then); needs its own decision.
+- Unchecked (T1 orchestrator note): an unused-step refusal is stored as a library-step request entry with empty pattern/where/old_code; the phone jobs screen (mobile/src/ui/jobsScreen.ts) lists these and may show blank fields. Out of scope.
 
 ## M51zzi — The six prepared jobs run on the Mac, watched live by Opus, until all six are correct, with no cap on tries
 
