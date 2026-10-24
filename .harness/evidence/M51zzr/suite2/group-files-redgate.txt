@@ -1,0 +1,2 @@
+./src/http/jobsRedGate.test.ts
+./src/http/jobsRedGatePython.test.ts

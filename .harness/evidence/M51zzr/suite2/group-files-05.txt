@@ -1,0 +1,8 @@
+./src/http/jobsLadder.test.ts
+./src/http/jobsLibraryStepApprove.test.ts
+./src/http/jobsLibraryStepReplacement.test.ts
+./src/http/jobsLibraryStepRequest.test.ts
+./src/http/jobsLintRuleShown.test.ts
+./src/http/jobsLockedCheckReplay02.test.ts
+./src/http/jobsLockedCheckReplay05.test.ts
+./src/http/jobsLockedCheckResume.test.ts
