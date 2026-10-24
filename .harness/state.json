@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M51zzr",
+  "current_milestone": "M51zzi",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -34243,11 +34243,14 @@
         "FR69"
       ],
       "traces": "FR67, FR69, AC78",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "248788032b97de940ee9c74367a67d05f93ed8e4 on m51zzr-step-guidance-trim-values",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M51zzr.md",
+        "result": "RECORDED: 10/12 files attributed (the 2 unattributed are untracked research files outside the milestone); C16; claim mismatches NONE"
+      },
       "criteria": [
         {
           "id": "M51zzr-AC1",
@@ -34282,13 +34285,33 @@
         "Focused: bun test (from server/) over the step-definition request tests, trimOutput tests and the new AC78 API tests, plus bun run typecheck.",
         "End of batch: full server bun test as foreground groups (perl alarm under the 10-min shell cap, as M51zzp), never in the background, one group per turn; mobile suite only if the batch changed mobile files."
       ],
-      "follow_ups": [],
+      "follow_ups": [
+        "Owner decision 2026-10-24 (after the deep research report reports/Model roles and upgrade options.md): switch the job model from qwen3-coder-next:latest to qwen3.6:35b-a3b BEFORE M51zzi try 8, then run try 8 on it (\"Let's do the switch then run 8\"). Owner was told qwen3.6:35b-a3b was the job model through run 5 (replaced 2026-10-13, FR81). Needs a roast-requirements round first (FR81 amended; keep job and review models loaded together; pass-mark bar still open); the Mac's ~/.phone-models/job-model.json is not changed yet."
+      ],
       "complexity_signals": [],
       "ordering_decision": "Ordering: inserted after M51zzi try 7 and before M51zzi try 8 by the owner decision 2026-10-23 after M51zzi try 7 (requirements Decisions, \"After M51zzi try 7: a locked check that keeps failing goes back\"), option 1 \"send a locked test that keeps failing back to be rewritten, counting as one of the job's two send-backs, with a note\", \"Just the hidden code (Recommended)\", \"After 2 failed goes (Recommended)\", \"Start the work over (Recommended)\", \"Note only, keeps going (Recommended)\", write-up agreed \"Yes, write it down (Recommended)\", agreed as FR67 amended, FR69 clarified, FR71 amended, AC77 and AC78 in requirements commit 1a874cb: M51zzq (AC77: a locked check failing on the same scenario after the retry and fresh retry sends the step definitions back and the work starts over; offline replays of try 7 jobs 02 and 05) -> M51zzr (AC78: step-definition guidance and trimmed actual/expected values; end-of-batch full suite) -> M51zzi try 8 under the existing stage OK (M51zzi-AC1, no cap on tries, one new restart; no new owner OK required by AC78; AC72 unchanged) -> M52. Split on MULTIPLE_OUTCOMES (AC77 and AC78 are each independently demonstrable). Same shape as M51zzn -> M51zzo.",
       "planning_notes": [
         "Planning note: Planned 2026-10-23 (owner decision 2026-10-23 after M51zzi try 7 (requirements Decisions, \"After M51zzi try 7: a locked check that keeps failing goes back\"), option 1 \"send a locked test that keeps failing back to be rewritten, counting as one of the job's two send-backs, with a note\", \"Just the hidden code (Recommended)\", \"After 2 failed goes (Recommended)\", \"Start the work over (Recommended)\", \"Note only, keeps going (Recommended)\", write-up agreed \"Yes, write it down (Recommended)\", agreed as FR67 amended, FR69 clarified, FR71 amended, AC77 and AC78 in requirements commit 1a874cb). Size/shape: 3 criteria (run it); shape OK (AC1 and AC2 through the server API with a scripted fake Ollama). Operational signals: none."
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "248788032b97de940ee9c74367a67d05f93ed8e4..baaf0bd",
+          "artifact": null,
+          "validation_log": null,
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "HIGHEST_IMPLEMENTATION_TIER_MID",
+          "tier_note": "code tasks T1, T2, T5 Mid; T3, T6 Cheap; T4 Top was a read-only diagnosis with no diff",
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          }
+        }
+      ],
       "tasks": [
         {
           "id": "M51zzr-T1",

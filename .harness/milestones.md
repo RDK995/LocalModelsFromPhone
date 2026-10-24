@@ -1892,7 +1892,7 @@ BLOCKED lifted to IN_PROGRESS 2026-10-23 on requirements commit 7edd4c9 (FR67 an
 
 ## M51zzr — The step-definition guidance no longer teaches the try 7 traps, and trimmed failure output keeps the actual and expected values
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1906,11 +1906,13 @@ C16 (jobs and projects, D-M36-1)
 
 ### As-Built
 
+.harness/as-built/M51zzr.md — RECORDED: 10/12 files attributed (the 2 unattributed are untracked research files outside the milestone); C16; claim mismatches NONE
+
 ### Acceptance Criteria
 
-- [ ] **M51zzr-AC1**: Through the server API with a scripted fake Ollama, run without the live Mac: the step-definition request sent to the model has a TypeScript example that resets its kept state for each scenario, neither the TypeScript nor the Python example keeps an error raised by the step file itself (such as a missing `context` attribute) as a result for the `Then`, and the instructions say each `When` reads only what its own scenario set.
-- [ ] **M51zzr-AC2**: Automated tests prove that FR69's trimmed output of M51zzi try 7 job 02's recorded scenario failure keeps the `+ 'Hello, Dr Ada!'` / `- 'Hello, Ada!'` value lines (and pytest's equivalent assertion values), within the existing 2 000-character cap, and that the next worker message after such a scenario-check failure, through the server API, carries those values; the existing trimOutput tests pass unchanged.
-- [ ] **M51zzr-AC3**: End of batch (M51zzq + M51zzr): the full server `bun test` suite passes, run as foreground groups whose counts are recorded (never in the background, one group per turn), plus typecheck; the mobile suite passes if the batch changed mobile files.
+- [x] **M51zzr-AC1**: Through the server API with a scripted fake Ollama, run without the live Mac: the step-definition request sent to the model has a TypeScript example that resets its kept state for each scenario, neither the TypeScript nor the Python example keeps an error raised by the step file itself (such as a missing `context` attribute) as a result for the `Then`, and the instructions say each `When` reads only what its own scenario set.
+- [x] **M51zzr-AC2**: Automated tests prove that FR69's trimmed output of M51zzi try 7 job 02's recorded scenario failure keeps the `+ 'Hello, Dr Ada!'` / `- 'Hello, Ada!'` value lines (and pytest's equivalent assertion values), within the existing 2 000-character cap, and that the next worker message after such a scenario-check failure, through the server API, carries those values; the existing trimOutput tests pass unchanged.
+- [x] **M51zzr-AC3**: End of batch (M51zzq + M51zzr): the full server `bun test` suite passes, run as foreground groups whose counts are recorded (never in the background, one group per turn), plus typecheck; the mobile suite passes if the batch changed mobile files.
 
 ### Baseline
 
@@ -1983,11 +1985,15 @@ Recommended decision:
 
 ### Review
 
+- Cycle 1 (full milestone scope): PASS, 0 BLOCKER / 0 IMPORTANT / 0 OPTIONAL; per-criterion AC1 PASS, AC2 PASS, AC3 PASS. Reviewer tier Mid (sonnet), reason HIGHEST_IMPLEMENTATION_TIER_MID (code tasks T1, T2, T5 Mid; T4 Top was a read-only diagnosis with no diff). Diff 248788032b97de940ee9c74367a67d05f93ed8e4..baaf0bd. Reviewer re-ran the 7 changed/new test files (77/0) and server typecheck; full suite credited from .harness/evidence/M51zzr/suite2/full-suite-summary.md (1530/0, mobile 1033/0).
+
 ### Review Cycles
 
 0
 
 ### Follow-ups
+
+- Owner decision 2026-10-24 (after the deep research report reports/Model roles and upgrade options.md): switch the job model from qwen3-coder-next:latest to qwen3.6:35b-a3b BEFORE M51zzi try 8, then run try 8 on it ("Let's do the switch then run 8"). Owner was told qwen3.6:35b-a3b was the job model through run 5 (replaced 2026-10-13, FR81). Needs a roast-requirements round first (FR81 amended; keep job and review models loaded together; pass-mark bar still open); the Mac's ~/.phone-models/job-model.json is not changed yet.
 
 - Planning note: Planned 2026-10-23 (owner decision 2026-10-23 after M51zzi try 7 (requirements Decisions, "After M51zzi try 7: a locked check that keeps failing goes back"), option 1 "send a locked test that keeps failing back to be rewritten, counting as one of the job's two send-backs, with a note", "Just the hidden code (Recommended)", "After 2 failed goes (Recommended)", "Start the work over (Recommended)", "Note only, keeps going (Recommended)", write-up agreed "Yes, write it down (Recommended)", agreed as FR67 amended, FR69 clarified, FR71 amended, AC77 and AC78 in requirements commit 1a874cb). Size/shape: 3 criteria (run it); shape OK (AC1 and AC2 through the server API with a scripted fake Ollama). Operational signals: none.
 - Ordering: inserted after M51zzi try 7 and before M51zzi try 8 by the owner decision 2026-10-23 after M51zzi try 7 (requirements Decisions, "After M51zzi try 7: a locked check that keeps failing goes back"), option 1 "send a locked test that keeps failing back to be rewritten, counting as one of the job's two send-backs, with a note", "Just the hidden code (Recommended)", "After 2 failed goes (Recommended)", "Start the work over (Recommended)", "Note only, keeps going (Recommended)", write-up agreed "Yes, write it down (Recommended)", agreed as FR67 amended, FR69 clarified, FR71 amended, AC77 and AC78 in requirements commit 1a874cb: M51zzq (AC77: a locked check failing on the same scenario after the retry and fresh retry sends the step definitions back and the work starts over; offline replays of try 7 jobs 02 and 05) -> M51zzr (AC78: step-definition guidance and trimmed actual/expected values; end-of-batch full suite) -> M51zzi try 8 under the existing stage OK (M51zzi-AC1, no cap on tries, one new restart; no new owner OK required by AC78; AC72 unchanged) -> M52. Split on MULTIPLE_OUTCOMES (AC77 and AC78 are each independently demonstrable). Same shape as M51zzn -> M51zzo.
