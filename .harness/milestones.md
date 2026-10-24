@@ -2042,7 +2042,7 @@ Cycle 1: PASS (tier Top, model opus, reason HIGHEST_IMPLEMENTATION_TIER_TOP; dif
 
 ## M51zzv — TypeScript jobs get the same-scenario stop, and a library-step request the server refuses by itself costs no attempt and does not count
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -2068,9 +2068,13 @@ C16 (jobs and projects, D-M36-1)
 
 ### Evidence
 
+- T1 — AC1+AC2 one shared failing-scenario parser (server/src/jobs/failingScenarios.ts) used by the task failure record, FR71's same-scenario stop and FR67's locked-check send-back (jobs.ts failedScenarioNames deleted); TypeScript API test: Mid attempt 3, PASS (routed Mid: ORDINARY_IMPLEMENTATION) — commit 36d0e7a; verifier .harness/evidence/M51zzv-T1-verifier.log: `bun test src/jobs/failingScenarios.test.ts src/jobs/taskChecks.test.ts src/http/jobsSameScenarioTs.test.ts src/http/jobsLadder.test.ts src/http/jobsLockedCheckSendBack.test.ts src/http/jobsLockedCheckReplay02.test.ts src/http/jobsLockedCheckReplay05.test.ts && bun run typecheck` exit 0, 51 pass / 0 fail, typecheck 0; grep: no scenario-name regex left outside failingScenarios.ts; jobsSameScenarioTs.test.ts tasks have two scenarios each, real cucumber-js run; worker red: new API test ended waiting_for_you instead of stuck at baseline (worker log .harness/evidence/M51zzv-T1-worker.log, not re-observed by verifier).
+- T1b — AC1 parser tests over verbatim recorded output (cucumber-js 3 and 2 failed scenarios from .harness/evidence/M51zzc/records/01-ts-farewell.json and M51zzf/records/03-ts-greet-hi-impossible.json; behave from M51zzi/try7/records/05-py-greet-shout.json; behave empty block from M51-T6-verifier.log): Cheap attempt 1, PASS (routed Cheap: BOUNDED_LOW_RISK) — commit 4d6331a; verifier .harness/evidence/M51zzv-T1b-verifier.log: `bun test src/jobs/failingScenarios.test.ts` exit 0, 10 pass / 0 fail; each constant confirmed a contiguous verbatim substring of the decoded record.
+- T2 — AC3 code-refused library-step requests (unused step, no library definition) continue in the attempt, are not counted, recorded in new `library_step_refusals` with kind unused_step/no_library_definition; per-attempt cap message names the per-attempt cap: Mid attempt 3, PASS (routed Mid: ORDINARY_IMPLEMENTATION) — commit ecd42d9; verifier .harness/evidence/M51zzv-T2-verifier.log: `bun test src/http/jobsLibraryStepRefusedByCode.test.ts src/http/jobsLibraryStepPattern.test.ts src/http/jobsLibraryStepPatternReplay05.test.ts src/http/jobsLibraryStepRequest.test.ts src/http/jobsLibraryStepReplacement.test.ts src/http/jobsLibraryStepApprove.test.ts src/jobs/libraryStepReplacement.test.ts src/http/jobsLockedCheckLibraryStep.test.ts && bun run typecheck` exit 0, 45 pass / 0 fail, typecheck 0; red at baseline (verifier worktree, .harness/evidence/M51zzv-T2-red-baseline.log): 3 of the new tests fail for the right reason, the two owner-pause tests not run at baseline. Standing-OK edits to six existing tests listed in requirements Decisions (ecd42d9).
+
 ### Validation
 
-- Focused: bun test (from server/) over the parser unit tests, the FR71 ladder/same-scenario API tests, the library-step request and pattern tests (jobsLibraryStep*.test.ts), plus bun run typecheck.
+- Focused (reviewer to run once, from server/, foreground, each group under 10 min): `bun test src/jobs/failingScenarios.test.ts src/jobs/taskChecks.test.ts src/http/jobsSameScenarioTs.test.ts src/http/jobsLadder.test.ts src/http/jobsLockedCheckSendBack.test.ts src/http/jobsLockedCheckReplay02.test.ts src/http/jobsLockedCheckReplay05.test.ts && bun run typecheck`, then `bun test src/http/jobsLibraryStepRefusedByCode.test.ts src/http/jobsLibraryStepPattern.test.ts src/http/jobsLibraryStepPatternReplay05.test.ts src/http/jobsLibraryStepRequest.test.ts src/http/jobsLibraryStepReplacement.test.ts src/http/jobsLibraryStepApprove.test.ts src/jobs/libraryStepReplacement.test.ts src/http/jobsLockedCheckLibraryStep.test.ts`. Never the full server suite (batch suite is M51zzy). Last task-level runs: 51/0 + typecheck 0 (T1), 10/0 (T1b), 45/0 + typecheck 0 (T2).
 
 ### Review
 
@@ -2082,6 +2086,10 @@ C16 (jobs and projects, D-M36-1)
 
 - Planning note: Planned 2026-10-24 (M51zzi implementation phase, after requirements commit 8b92db0). Size/shape: 3 criteria (run it); shape OK (AC2-AC3 through the server API with a scripted fake Ollama). Operational signals: MULTIPLE_OUTCOMES (one; seam check done, see Outcome).
 - Ordering: inserted after M51zzs and before M52 by the owner decision 2026-10-24 after the M51-series audit (requirements Decisions, "After the M51-series audit: audit fixes, then one 4-of-5 run"), "One run, 4 of 5 (Recommended)", "List of known traps", "All of it first (Recommended)", "Send back flagged ones (Recommended)", write-up agreed "Yes", agreed as FR67, FR69, FR71 and FR84 amended, FR88 added, AC62 and AC72 annotated, AC79-AC85 added in requirements commit 8b92db0; audit report reports/M51 series audit.md: M51zzt (AC79 known traps, FR88) -> M51zzu (AC80 a+c) -> M51zzv (AC80 b+d) -> M51zzw (AC81 fuller failure output) -> M51zzx (AC82 driver sends back flagged proposals) -> M51zzy (AC83 record + AC84 end-of-batch full suite) -> M51zzz (AC85 six-job run, 4 of 5, its own owner OK) -> M52. M51zzi (AC72) is DEFERRED: AC85 replaces AC72 as the M52 gate; tries 1-8 stay recorded as run.
+- Decisions: standing-OK existing-test edits in ecd42d9 (six tests in jobsLibraryStepPattern.test.ts and jobsLibraryStepRequest.test.ts), listed in requirements Decisions "Owner-approved edits to existing tests". The unused-step record test no longer asserts the model's code (new_code) because a code refusal record has no code field by design.
+- T2 design note (reviewer to judge): the per-job count excludes a per-job-cap refusal by string equality of decision.reason with LIBRARY_STEP_CAP_MESSAGE (jobs.ts ~1523); an allowed-then-not-found request counts. Old stored records from M51zzs with a where "" refused_by_code entry in library_step_requests would now count (in-flight old jobs only).
+- The phone (mobile/src/ui/jobsScreen.ts) does not show library_step_refusals; showing them is outside AC3. The no-library-definition refusal text is unchanged (true, plain, but no 'what to do next' sentence).
+- Archived M51zzt to .harness/archive/M51zzt.md this phase (2367 -> 2316 lines). milestones.md remains far over 400 lines because it is mostly archived stubs (151 milestones); DEFERRED M51zzi (189 lines) left in place as possibly not settled.
 
 ## M51zzw — A failed check's output that fits 4 000 characters goes back to the model whole, and longer output keeps the lines nearest each failure
 

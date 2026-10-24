@@ -2478,7 +2478,7 @@ All proven against the live Mac Studio and Ollama, not mocks.
   (owner "Yes", 2026-10-24): an existing test may be edited only where it asserts behaviour that
   FR67, FR69, FR71 or FR84 as amended on 2026-10-24, or FR88, replaces — including the M51zzs tests
   `jobsLibraryStepPattern.test.ts` that pin the old counting and the old cap message, and the
-  trimmed-output tests' fixed character cap; each such edit is listed here by commit when made. M51zzt 7daac4d (`jobsStepDefinitionReview.test.ts` M51x-AC3 `bareSteps` fixture: `Before` reset of its module-level `greeting`, FR88 trap (4)). M51zzu 8e39a0c (`jobsLockedCheckReplay02.test.ts` M51zzq-AC5: the try 7 job 02 replay now asserts FR88 trap (4) catches the recorded step definitions at attempt 1, no locked-check send-back).
+  trimmed-output tests' fixed character cap; each such edit is listed here by commit when made. M51zzt 7daac4d (`jobsStepDefinitionReview.test.ts` M51x-AC3 `bareSteps` fixture: `Before` reset of its module-level `greeting`, FR88 trap (4)). M51zzu 8e39a0c (`jobsLockedCheckReplay02.test.ts` M51zzq-AC5: the try 7 job 02 replay now asserts FR88 trap (4) catches the recorded step definitions at attempt 1, no locked-check send-back). M51zzv ecd42d9 (FR84 as amended: `jobsLibraryStepPattern.test.ts` four M51zzs-AC2 tests — unused-step refusal now in `library_step_refusals`, unused-step refusals no longer count toward the 2, per-attempt cap wording, no-library-definition refused in the same attempt; `jobsLibraryStepRequest.test.ts` two M51zk tests — per-attempt cap wording, unused-step refusal record).
   Any other existing-test edit still needs the owner's OK first.
 
 ## Open Questions
