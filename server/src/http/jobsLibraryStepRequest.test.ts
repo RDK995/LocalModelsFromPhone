@@ -208,13 +208,16 @@ describe("M51zk library-step replacement request", () => {
     }
   }, 240000);
 
-  it("M51zk: a request for a step that is not a library step the scenarios use does not pause and is an invalid reply", async () => {
+  it("M51zk (amended M51zzs): a request for a step that is not a library step the scenarios use does not pause, uses no attempt, and is recorded as refused by code", async () => {
     const id = await approved([replaceReq("When I never greet anyone"), good]);
     const job = await waitForFrozen(id);
-    expect(job.library_step_requests).toEqual([]);
+    expect(job.library_step_requests).toHaveLength(1);
+    expect(job.library_step_requests[0].decision.kind).toBe("refused_by_code");
+    expect(job.library_step_requests[0].decision.reason).toContain('The step "When I never greet anyone" is not a step the approved scenarios use');
     expect(eventKinds(job, "library_step_requested")).toHaveLength(0);
-    expect(eventKinds(job, "step_definitions_rejected")[0].detail).toContain("attempt 1: The step \"When I never greet anyone\" is not a step the approved scenarios use");
-    expect(eventKinds(job, "red_gate").map((e: any) => e.detail)).toEqual(["attempt 2: passed"]);
+    expect(eventKinds(job, "library_step_refused_by_code")[0].detail).toContain('The step "When I never greet anyone" is not a step the approved scenarios use');
+    expect(eventKinds(job, "step_definitions_rejected")).toHaveLength(0);
+    expect(eventKinds(job, "red_gate").map((e: any) => e.detail)).toEqual(["attempt 1: passed"]);
   }, 240000);
 
   it("M51zk-FR84: while a job waits for a library-step answer, a second approved job stays queued (the queue holds)", async () => {

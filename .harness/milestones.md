@@ -1869,7 +1869,7 @@ Recommended decision:
 
 ## M51zzs — A library-step replacement request named by its step pattern is accepted, and a refused request gets a true reason and costs no step-definition attempt
 
-Status: BLOCKED
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1895,7 +1895,9 @@ C16 (jobs and projects, D-M36-1)
 
 ### Evidence
 
-No task routed. Blocked at planning on 2026-10-24 (stop-and-ask rule for existing tests).
+Owner decision (2026-10-24, verbatim): "Yes, update it (Recommended)". Question asked: whether the one old test server/src/http/jobsLibraryStepRequest.test.ts:211-218 ("M51zk: a request for a step that is not a library step the scenarios use does not pause and is an invalid reply") may be updated to match M51zzs-AC2 (a refused unused-step request uses none of FR67's attempts and counts toward FR84's limit of 2). Effect: one permitted existing-test edit, recorded against AC2's 'the existing FR84 tests pass unchanged' (that one test excepted): refusal recorded as a refused-by-code request counting toward the 2, no step_definitions_rejected event, red gate 'attempt 1: passed', toContain text check kept. Any other existing-test change needs a fresh owner OK. BLOCKED lifted to IN_PROGRESS.
+
+RESOLVED escalation (b6e9294) - blocked at planning on 2026-10-24 (stop-and-ask rule for existing tests), no task routed then:
 
 Problem:
 M51zzs-AC2 contradicts itself against an existing test. AC2 requires that a replacement request naming a step no approved scenario uses 'uses none of FR67's step-definition attempts' and 'counts toward FR84's at most 2 requests per job', and also that 'the existing FR84 tests pass unchanged'. The existing FR84 test server/src/http/jobsLibraryStepRequest.test.ts:211-218 ('M51zk: a request for a step that is not a library step the scenarios use does not pause and is an invalid reply', last touched f5cd960) asserts the opposite: job.library_step_requests toEqual [] (not counted/recorded), a step_definitions_rejected event 'attempt 1: The step "When I never greet anyone" is not a step the approved scenarios use' (the attempt IS used), and red_gate ['attempt 2: passed'] (the good reply lands in attempt 2). Implementing AC2's no-attempt rule makes the good reply pass in attempt 1, so that test's red_gate and step_definitions_rejected assertions must fail; recording the refusal toward the cap makes its library_step_requests assertion fail. No reading of the code resolves this: the assertions are on observable job events, not on an internal detail.

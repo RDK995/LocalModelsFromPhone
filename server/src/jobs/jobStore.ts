@@ -144,7 +144,7 @@ export interface LibraryStepRequest {
   reason: string;
   old_code: string;
   new_code: string;
-  /** "refused_by_code": the job had already sent 2 requests to the owner; "unanswered": the server restarted while waiting (FR75). */
+  /** "refused_by_code": the job had already sent 2 requests to the owner, or (where "" and pattern "") the step is one no approved scenario uses (M51zzs; that one counts toward the 2); "unanswered": the server restarted while waiting (FR75). */
   decision: { kind: "allow" | "refuse" | "refused_by_code" | "unanswered"; at: string; reason?: string } | null;
 }
 

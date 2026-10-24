@@ -1449,7 +1449,7 @@ export class JobService {
               break;
             }
             const asked = validateLibraryStepRequest(parsed, { language, worktree, preJob, steps: job.approved_scenarios?.plain_text.steps ?? [] });
-            if (!asked.ok) {
+            if (!asked.ok && !asked.unused) {
               outcome = "invalid";
               detail = asked.error;
               break;
@@ -1458,7 +1458,33 @@ export class JobService {
             const askedAt = now();
             job.model_calls.push({ at: askedAt, step: "step_definitions", model: this.jobModelName, duration_ms: Date.now() - startedAt, outcome: "ok", ...requestRecord(sink), ...replyRecord(sink.content, sink.thinkingChars) });
             job.updated_at = askedAt;
-            const sent = job.library_step_requests.filter((r) => r.decision?.kind !== "refused_by_code").length;
+            if (!asked.ok) {
+              // M51zzs / FR84: a step no approved scenario uses is refused by code with the true reason. The worker carries on within
+              // this attempt (no FR67 attempt used), and the refusal counts toward the 2 requests per job (it has no library file: where "").
+              const body = (parsed as { replace_library_step?: { step?: unknown; code?: unknown } }).replace_library_step;
+              const text = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
+              job.library_step_requests.push({
+                n: job.library_step_requests.length + 1,
+                at: askedAt,
+                attempt,
+                step: text(body?.step),
+                pattern: "",
+                where: "",
+                reason: text((body as { reason?: unknown } | undefined)?.reason),
+                old_code: "",
+                new_code: text(body?.code),
+                decision: { kind: "refused_by_code", at: askedAt, reason: asked.error },
+              });
+              job.events.push({ at: askedAt, kind: "library_step_refused_by_code", detail: `${text(body?.step)}: ${asked.error}` });
+              this.save(job);
+              askPrevious = asked.error;
+              askPreviousReply = content;
+              startedAt = Date.now();
+              sink = { content: "", thinkingChars: 0 };
+              continue;
+            }
+            // Refusals by code do not count, except those of a step no scenario uses (where ""), which count toward the 2.
+            const sent = job.library_step_requests.filter((r) => r.decision?.kind !== "refused_by_code" || r.where === "").length;
             if (sent < MAX_LIBRARY_STEP_REQUESTS_PER_JOB) {
               const waitStart = (this.limits.clock ?? Date.now)();
               const answered = await this.waitForLibraryStepAnswer(job, attempt, asked.request);
