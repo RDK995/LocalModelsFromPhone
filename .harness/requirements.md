@@ -672,6 +672,16 @@ requirements → milestones → review flow) come later.
   scenario to the next (TypeScript module-level state is reset for each scenario), have each
   `When` read only what its own scenario's steps set, and keep only an error raised by the code
   under test, not one raised by the step file itself, for the `Then` to assert on.
+  (Amended 2026-10-24, owner after the M51-series audit, `reports/M51 series audit.md` findings 3
+  and 5.) **A locked-check send-back keeps an allowed library-step replacement:** when FR67's
+  locked-check send-back starts the step definitions over, any library-step replacement the owner
+  allowed earlier in the job (FR84) is re-applied in the reset branch; it is not listed among the
+  files to rewrite, writing it is not refused as a frozen library file, and it does not count again
+  toward FR84's 2 requests. **A send-back during a sign-off fix round starts from that round:** when
+  the locked-check send-back fires while the job is in an FR72 fix round (the owner sent it back
+  with a note) or after an FR71 *stuck* send-back with a note, the branch is reset to the commit at
+  which that round began, not to the job's starting commit, so work the owner already reviewed is
+  kept; planning then plans the owner's asked-for changes as before.
 - [FR68] **The work, in small steps.** Each job works in its own git worktree on a new branch
   `ken-code/<job id>` made from the project's current commit (uncommitted changes in the owner's
   folder are not included). A planning call (schema-checked; thinking only if the job model
@@ -698,8 +708,12 @@ requirements → milestones → review flow) come later.
   was deleted or was newly skipped. A task that passes is committed on the job branch. Failure
   output is trimmed (the failing assertion, including its actual and expected values — clarified
   2026-10-23 after M51zzi try 7, where node's `+ actual` / `- expected` value lines were dropped —
-  plus stack frames in the task's files) before it goes
-  back to the model. Every command run, its exit status and its trimmed output are kept in the
+  plus stack frames in the task's files) before it goes back to the model (amended 2026-10-24,
+  audit finding 9: when the raw output fits the cap it is sent whole, with only blank-line runs collapsed; when longer, the selected lines — failing
+  scenarios and steps, assertion blocks with actual and expected values, captured output, stack
+  frames in the task's files — go first, and any room left under the cap is filled with the
+  unselected lines nearest each failure, in their original order; the cap is 4 000 characters,
+  raised from 2 000). Every command run, its exit status and its trimmed output are kept in the
   job's record (FR76). The model's own claim of success is never used.
 - [FR70] **Approved commands only; packages need the owner.** Only a fixed allow-list of commands
   runs: the project's FR63 commands, its language's test, typecheck, lint and format tools, and git
@@ -723,6 +737,10 @@ requirements → milestones → review flow) come later.
   becomes *stuck*: the phone shows the failing check, its trimmed output and what was tried, and
   the branch, commits and worktree are kept. From *stuck* the owner can send it back with a note
   (counts as a FR72 fix round) or throw it away.
+  (Amended 2026-10-24, audit finding 4.) "Which scenario failed" is read by one shared parser
+  for every rule that uses it (FR71's same-scenario-across-tasks stop, FR67's locked-check
+  send-back, the task failure record), and it reads both behave's and cucumber-js's failure
+  formats, so the same-scenario stop works for TypeScript jobs too.
 - [FR72] **Sign-off on the phone.** When every check passes the job is *ready for sign-off*. The
   phone shows each approved scenario and its result, each check command with its exit status, the
   changed files with lines added and removed, and a read-only diff of each file. The owner chooses:
@@ -847,6 +865,14 @@ requirements → milestones → review flow) come later.
   forbidden. On **approve** at sign-off (FR72) the replacement becomes the project's library
   definition; the starter kits (FR64) do not change. The request, the owner's answer and the old
   and new code are kept in the job record (FR76).
+  (Amended 2026-10-24, audit finding 8, replacing M51zzs-AC2's counting.) Only a request that
+  reaches the owner (the job pauses *waiting for you*) counts toward the 2 per job. A request the
+  server refuses by itself — the step is not one an approved scenario uses, or it has no library
+  definition to replace — is refused with a true plain-words reason (for an unused step, the
+  sentence forms of the approved steps of the same kind), uses none of FR67's attempts and does not
+  count toward the 2; the worker continues within its current attempt, bounded by the existing
+  per-attempt reply cap, whose refusal names that per-attempt cap (not the per-job one). A request
+  refused by code is recorded with its own kind, not as an owner request with empty fields.
 
 - [FR87] **A time limit on setup** (added 2026-10-21, owner decision after M51zzi try 1). A job's
   setup — from the job being created until planning starts (FR68): FR66's questions and
@@ -857,6 +883,22 @@ requirements → milestones → review flow) come later.
   took longer than 30 minutes" and the stage it was in shown on the phone; any branch and
   worktree are kept, and the owner can throw it away from there as from any *stuck* job, whether
   or not a worktree exists yet. FR71's job time budget is unchanged and still starts at planning.
+- [FR88] **Known traps are checked before the checks are locked** (added 2026-10-24, owner after
+  the M51-series audit, finding 1 and section B). After FR79's lint and typecheck pass and before
+  FR67's red gate, the server checks the new step-definition files, without a model call, for
+  these known traps: (1) a step function that declares more parameters than its pattern supplies
+  — TypeScript as M51zzd, and now Python (behave) as well, counting `{name}` placeholders against
+  the function's parameters after `context`; (2) a cucumber-js `{string}` parameter where every
+  approved scenario sentence the step matches by its fixed words has no quoted text in that place;
+  (3) a new step that stores its result under an attribute (behave `context.<name>`, cucumber-js
+  `this.<name>`) while a library step used later in the same approved scenario reads a different
+  attribute that no step of that scenario sets (M51zzi try 8 job 05); (4) state kept at module
+  level that a step changes and that is not reset for each scenario (no `Before` hook or
+  `before_scenario` resetting it); (5) a step pattern that matches every sentence of its keyword
+  (e.g. a pattern that is only a placeholder or `.*`). A trap found goes back to the model with a
+  plain-words reason naming the file, step and trap, and uses one of FR67's attempts, as FR79's
+  errors do. The check is conservative: anything it cannot read for certain is left alone (no
+  false refusal). Each trap found is kept in the job record (FR76).
 - [FR85] **Top navigation is a ☰ menu** (added 2026-10-19, owner report during M52). On the
   conversations list and in the chat screen, the in-screen row of header links is replaced by one ☰
   button that always stays within the screen width at phone size. Tapping it opens a drop-down
@@ -1293,6 +1335,9 @@ All proven against the live Mac Studio and Ollama, not mocks.
     caught even with no scenario review; the fixture
     `scripts/fixtures/review-holdout/bad/h01-py-shout.json` stays unchanged, and every other
     variant is still checked as before. These two are the only allowed edits to existing tests.
+    (Amended 2026-10-24, audit finding 6: every owner-approved edit to an existing test, these two
+    and all later ones, is listed in one place, the Decisions entry "Owner-approved edits to
+    existing tests"; an edit not listed there is not allowed.)
 63. **AC63** — Single-job live proof of AC62, before M52 (owner decision 2026-10-20): the prepared
     job 01 (`01-ts-farewell`) alone runs end to end on the live Mac under the same terms as AC56
     and AC58 (server API, FR81/FR82 models, scripted owner answers, a Claude session watching live
@@ -1406,6 +1451,8 @@ All proven against the live Mac Studio and Ollama, not mocks.
     The tries stop at the first pass; a fix made during this stage does not require AC70 or AC71
     to be repeated. Send-backs and plan attempts per job are recorded. M52 starts only after AC72
     passes or the owner decides otherwise.
+    (Superseded 2026-10-24 as the M52 gate by AC85, owner after the M51-series audit; tries 1-8
+    stay recorded as run.)
 73. **AC73** — Shorter review replies and no identical re-ask (FR78 as amended 2026-10-21):
     automated tests with a scripted fake Ollama, run without the live Mac, prove that both FR78
     reviews send `num_predict` 2 048; that the first review call's request is unchanged
@@ -1474,6 +1521,49 @@ All proven against the live Mac Studio and Ollama, not mocks.
     value lines (and pytest's equivalent assertion values), within the existing 2 000-character
     cap. AC72's tries continue under M51zzi's existing owner OK once AC77 and AC78 pass; AC72
     itself is not changed.
+79. **AC79** — Known traps (FR88): automated tests with a scripted fake Ollama, through the server
+    API, show each of FR88's five traps, in each language where it applies, going back to the model
+    with its reason and using one FR67 attempt, and a correct step file of the same shape passing
+    untouched; a replay of M51zzi try 8 job 05's first step-definition reply
+    (`.harness/evidence/M51zzi/try8/records/05-py-greet-shout.json`) is caught as trap (3).
+80. **AC80** — Rule clashes (FR67, FR71 and FR84 as amended 2026-10-24): automated tests show
+    (a) a locked-check send-back after an allowed library-step replacement keeps the replacement,
+    does not refuse writing it and does not count it again; (b) the shared failing-scenario parser
+    reads cucumber-js and behave output, and FR71's same-scenario stop fires for a TypeScript job;
+    (c) a locked-check send-back during an FR72 fix round resets to that round's starting commit
+    and keeps the reviewed work; (d) requests refused by code (unused step, no library definition)
+    use no FR67 attempt and do not count toward the 2, an owner-answered request does, and the
+    per-attempt reply cap's refusal names the per-attempt cap.
+81. **AC81** — Fuller failure output (FR69 as amended 2026-10-24): automated tests show output that
+    fits the 4 000-character cap is sent whole; longer output keeps the selected lines first and
+    fills the remaining room with the lines nearest each failure; the M51zf, M51zzo and M51zzr
+    trimmed-output tests still find the lines they check.
+82. **AC82** — The six-job driver answers a flagged proposal as a careful owner would: when the
+    proposal shown for approval carries FR78(A)'s `review_objection`, the driver
+    (`server/scripts/m51-live-jobs.ts`) rejects it once per job with the objection's reasons as the
+    note (counting as one of FR66's owner rejections) and approves the next proposal as usual;
+    proved with a fake server in the driver's tests.
+83. **AC83** — The written record is brought up to date: the Decisions entry "Owner-approved edits
+    to existing tests" lists every owner-approved existing-test edit (AC62's two, M51zzm 70747ac,
+    M51zzq dee35a4, M51zzr 05a1b47 and a8a41cf, M51zzs 7918ad5, and those made under this
+    agreement), and each archived milestone whose criterion was later superseded by an amendment
+    (audit finding 13) carries a one-line "superseded by" note; no code change.
+84. **AC84** — End of batch for AC79-AC83: the full server `bun test` suite passes, run as
+    foreground groups with counts recorded (never in the background, one group per turn), plus
+    typecheck; the mobile suite passes if mobile files changed.
+85. **AC85** — Six-job run after the audit fixes, the M52 gate (owner decision 2026-10-24,
+    replacing AC72): once AC79-AC84 pass, the six prepared jobs run together as AC72 did (one
+    com.harness.server restart onto the current code, one run through the server API with the
+    driver as amended by AC82, Opus watching live with a timestamped log, branch-check script
+    after). Its own owner OK, asked in plain words just before the first restart, covers every
+    try. A try passes when at least 4 of the 5 possible jobs reach *ready for sign-off* with the
+    branch-check script re-running their checks from their branches with every check passing, the
+    impossible job ends *stuck*, and no commit changed a frozen or protected file (AC60's rule,
+    FR84-allowed replacements excepted). After a failed try: a plain-words note to the owner, then
+    a read-only diagnosis, then a re-run or a planned fix (AC70's rule); a failure may be classed
+    as model variance only when a replay of its record or a repeat run shows the outcome differs,
+    otherwise it is treated as a defect. The tries stop at the first pass; M52 starts after AC85
+    passes or the owner decides otherwise.
 
 ## Constraints
 
@@ -2360,6 +2450,36 @@ All proven against the live Mac Studio and Ollama, not mocks.
   the rule narrow; M51zzq's owner-approved edit to the M45 ladder test relies on it); the rung is
   still judged at the fresh retry's failure, before the split. M51zzq resumes; M51zzi try 8 still
   runs under the existing stage OK after AC77 and AC78 pass.
+- **After the M51-series audit: audit fixes, then one 4-of-5 run** (human, 2026-10-24). After
+  M51zzs DONE (539c394) the owner asked for a fresh Opus review of the whole M51 series; it found
+  the direction consistent and no silent reversal, but no improvement in the six-job pass rate
+  (about 4 of 5 per run since run 9, about 78% per job; a clean 5/5 about 29% of tries), the
+  commonest failure (locked checks no correct code can pass, about 9 times) fixed one case at a
+  time, and four edge clashes (`reports/M51 series audit.md`). Asked in plain words: pass mark
+  "One run, 4 of 5 (Recommended)" (rejected: keep 6/6 with unlimited tries; no more six-job runs);
+  broad check "List of known traps" (rejected: a throw-away practice implementation before locking,
+  recommended; neither); small fixes "All of it first (Recommended)" (rejected: the four clashes
+  only; none); driver "Send back flagged ones (Recommended)" (rejected: keep approving). The full
+  write-up was shown, including Claude's recommendation that the owner pre-approve existing-test
+  edits limited to tests pinning behaviour this agreement replaces; owner: "Yes" → FR67, FR69,
+  FR71 and FR84 amended, FR88 added, AC62 and AC72 annotated, AC79-AC85 added. Earlier the same
+  day the owner had chosen "Keep all same and run implement": the job model stays
+  `qwen3-coder-next:latest` (FR81 unchanged; the audit's finding 10 assumed a switch that was not
+  made). Made by Claude and stated in the write-up: FR88's exact trap list (from the audit's
+  recurring failure types), the 4 000-character trim cap, the AC85 failure path (AC70's rule) and
+  the evidence rule for "model variance". Not in scope, recorded as a follow-up: consolidating
+  `server/src/jobs/jobs.ts` (audit section C).
+- **Owner-approved edits to existing tests** (the one list AC62 now points to; 2026-10-24). AC62:
+  `m51-live-jobs.test.ts` quoted-path edit and `scripts/review-bench.test.ts` h01-py-shout counting
+  (2c0229c). M51zzm 70747ac (`jobsMislabelSendBack.test.ts` fixture: second "new" scenario reply).
+  M51zzq dee35a4 (M45 `jobsLadder.test.ts` second failure). M51zzr 05a1b47 (`jobsRedGate.test.ts`
+  FAREWELL_STEPS sample) and a8a41cf (the five end-of-batch test edits in four files). M51zzs
+  7918ad5 (`jobsLibraryStepRequest.test.ts` M51zk unused-step test). Standing OK for AC79-AC84
+  (owner "Yes", 2026-10-24): an existing test may be edited only where it asserts behaviour that
+  FR67, FR69, FR71 or FR84 as amended on 2026-10-24, or FR88, replaces — including the M51zzs tests
+  `jobsLibraryStepPattern.test.ts` that pin the old counting and the old cap message, and the
+  trimmed-output tests' fixed character cap; each such edit is listed here by commit when made.
+  Any other existing-test edit still needs the owner's OK first.
 
 ## Open Questions
 
