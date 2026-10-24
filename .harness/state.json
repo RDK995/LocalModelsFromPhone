@@ -35605,7 +35605,7 @@
         "FR67"
       ],
       "traces": "FR67, FR84, FR72, AC80",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "8cdfeaaefe55232168e2d4c7e94a70460e7e90ad on m51zzu-send-back-keeps-replacement-and-round",
@@ -35623,7 +35623,9 @@
           "id": "M51zzu-AC2",
           "text": "Through the server API with a scripted fake Ollama (AC80 (c)): a locked-check send-back that fires while the job is in an FR72 fix round (the owner sent it back with a note) resets the job branch to the commit at which that round began, not to the job's starting commit, so the commits the owner already reviewed stay on the branch; planning then plans the owner's asked-for changes as before. The same holds after an FR71 *stuck* send-back with a note.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T2 ea5cf67 (Top attempt 4, PASS; routed Top: CROSS_CUTTING): new server/src/http/jobsLockedCheckFixRound.test.ts (sign-off fix round, stuck send-back with note, stop/resume mid-rewrite in a round: reviewed commits kept on branch, round_base recorded, owner note in planning), red on pre-task sources (3 fail, base_commit/round_base undefined); verifier .harness/evidence/M51zzu-T2-verifier.log 29/0 + typecheck 0"
+          ]
         },
         {
           "id": "M51zzu-AC3",
@@ -35631,17 +35633,19 @@
           "status": "PENDING",
           "evidence": [
             "T1 verifier: jobsLockedCheckSendBack/Resume/Replay05 unedited 23/0 with typecheck 0",
-            "T1b 8e39a0c: jobsLockedCheckReplay02.test.ts standing-OK edit (FR88 trap (4)), 2/0; verifier .harness/evidence/M51zzu-T1b-verifier.log"
+            "T1b 8e39a0c: jobsLockedCheckReplay02.test.ts standing-OK edit (FR88 trap (4)), 2/0; verifier .harness/evidence/M51zzu-T1b-verifier.log",
+            "T2 verifier: jobsLockedCheckSendBack/Resume/LibraryStep/Replay02/Replay05 pass unedited (29/0 with FixRound); regression jobsSendBack/SignOff/SignOffApprove/StuckExits/StuckReason/Ladder/LibraryStepReplacement 41/0; no existing test edited in T2"
           ]
         }
       ],
       "validation": [
-        "Focused: bun test (from server/) over the locked-check send-back API tests (including jobsLockedCheck*.test.ts), the library-step replacement and sign-off fix-round tests they touch, plus bun run typecheck."
+        "Focused (reviewer to run once, from server/): bun test src/http/jobsLockedCheckFixRound.test.ts src/http/jobsLockedCheckLibraryStep.test.ts src/http/jobsLockedCheckSendBack.test.ts src/http/jobsLockedCheckResume.test.ts src/http/jobsLockedCheckReplay02.test.ts src/http/jobsLockedCheckReplay05.test.ts && bun run typecheck; then bun test src/http/jobsSendBack.test.ts src/http/jobsSignOff.test.ts src/http/jobsSignOffApprove.test.ts src/http/jobsStuckExits.test.ts src/http/jobsStuckReason.test.ts src/http/jobsLadder.test.ts src/http/jobsLibraryStepReplacement.test.ts (foreground; never the full server suite - batch suite is M51zzy). Last task-level runs: 29/0 + typecheck 0, 41/0 (T2 verifier)."
       ],
       "follow_ups": [
-        "Handoff 2026-10-24 (continuation 1): T1 (54c4064) and T1b (8e39a0c) accepted. Next: dispatch T2 (packet .harness/tasks/M51zzu-T2.md, Top/opus, CROSS_CUTTING: fix-round / stuck-send-back reset point, AC2 + AC3 regression), verify, commit; then record validation and set REVIEW.",
         "Found while running M51zzu: M51zzt's focused groups did not include jobsLockedCheckReplay02.test.ts, which M51zzt's FR88 trap (4) broke (fails at 8cdfeaa, passes at 712a7a7); fixed here as T1b. The end-of-batch full suite (M51zzy) is where such misses are caught.",
-        "T1 worker note: the rewrite prompt does not tell the writer that an allowed replacement was re-applied (the pattern file shows the replaced code) — outside AC1; reviewer to judge."
+        "T1 worker note: the rewrite prompt does not tell the writer that an allowed replacement was re-applied (the pattern file shows the replaced code) — outside AC1; reviewer to judge.",
+        "T2 design reading (reviewer to judge against FR67): FR67 says the rewrite's red gate runs against the job's starting commit, but at a round's start the reviewed code already passes the new scenarios. T2 therefore still rewrites and red-gates at the job's starting commit, then resets the branch to the round's starting commit (send_back decision base_commit / send-back record round_base) and commits the proven step files there as 'checks frozen'. The reviewed commits are off the branch (reachable only via round_base and reflog) while the rewrite runs.",
+        "T2 additions beyond the packet: protected tests from the reviewed commits stay protected while unchanged; a rewrite that ends stuck inside a round puts the branch back at the round's start (keepRoundIfStuck, event fix_round_restored) - this path has no test. Not covered by tests: a non-empty discarded_commits after a round base. Old send-back records without base_commit fall back to the job's starting commit."
       ],
       "complexity_signals": [
         "CONCURRENCY_LIFECYCLE"
