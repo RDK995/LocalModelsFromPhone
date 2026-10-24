@@ -34569,7 +34569,9 @@
         "M51zzi owner decision 2026-10-23 after try 7 (BLOCKED f7f6245), asked in the requirements session and recorded in requirements Decisions (\"After M51zzi try 7: a locked check that keeps failing goes back\", 1a874cb): owner chose option 1, \"send a locked test that keeps failing back to be rewritten, counting as one of the job's two send-backs, with a note\" (rejected: a narrower red-gate refusal catching only 05's kind; re-run unchanged at about 1 in 3 per try); what is redone \"Just the hidden code (Recommended)\"; when \"After 2 failed goes (Recommended)\"; earlier work \"Start the work over (Recommended)\"; the note \"Note only, keeps going (Recommended)\"; write-up agreed \"Yes, write it down (Recommended)\".",
         "M51zzi BLOCKED lifted 2026-10-23 at planning (1a874cb -> this commit): the escalation's owner decision is made (option 1, \"send a locked test that keeps failing back to be rewritten, counting as one of the job's two send-backs, with a note\"; requirements Decisions \"After M51zzi try 7: a locked check that keeps failing goes back\") and agreed as FR67 amended, FR69 clarified, FR71 amended, AC77 and AC78 (1a874cb). Try 8 waits on M51zzq (AC77) and M51zzr (AC78) being DONE (current_milestone M51zzq), then runs under M51zzi-AC1's existing owner OK with no new owner OK required (AC78: \"AC72's tries continue under M51zzi's existing owner OK once AC77 and AC78 pass; AC72 itself is not changed\"), with one new restart onto the fixed code. M51zzi criteria unchanged.",
         "Owner decision 2026-10-24 (this session, owner's words: \"Keep all same and run implement\"): the earlier same-day owner idea to switch the job model from qwen3-coder-next to qwen3.6:35b-a3b before try 8 is NOT being pursued now; requirements and settings stay exactly as agreed (qwen3-coder-next), and try 8 runs on the current setup.",
-        "Try 8 planned 2026-10-24 (implementation phase): M51zzq (DONE 2487880, AC77) and M51zzr (DONE c4d9d91, AC78, suite 1530/0) are the AC3 planned, checked and reviewed fix for the try 7 T28 NEEDS_REQUIREMENT_CHANGE diagnosis (owner requirement decision 1a874cb/7edd4c9); branch m51zzi-try8 from c4d9d91 (server code c4d9d91 + .harness only); runs under M51zzi-AC1 existing owner OK per AC78, no new owner OK. Tasks: T29 (restart+readiness+launch, Mid ORDINARY_IMPLEMENTATION), T30 (Opus live watch, Top NO_TEST_ORACLE), T31 (branch checks + record completeness, Cheap BOUNDED_LOW_RISK). Planning commit lands before T29 restart; no commit between restart and readiness. Archiving: milestones.md 2243 lines, almost all archived stubs; archive pass deferred to after M51zzi settles (same reasoning as tries 3 and 5)."
+        "Try 8 planned 2026-10-24 (implementation phase): M51zzq (DONE 2487880, AC77) and M51zzr (DONE c4d9d91, AC78, suite 1530/0) are the AC3 planned, checked and reviewed fix for the try 7 T28 NEEDS_REQUIREMENT_CHANGE diagnosis (owner requirement decision 1a874cb/7edd4c9); branch m51zzi-try8 from c4d9d91 (server code c4d9d91 + .harness only); runs under M51zzi-AC1 existing owner OK per AC78, no new owner OK. Tasks: T29 (restart+readiness+launch, Mid ORDINARY_IMPLEMENTATION), T30 (Opus live watch, Top NO_TEST_ORACLE), T31 (branch checks + record completeness, Cheap BOUNDED_LOW_RISK). Planning commit lands before T29 restart; no commit between restart and readiness. Archiving: milestones.md 2243 lines, almost all archived stubs; archive pass deferred to after M51zzi settles (same reasoning as tries 3 and 5).",
+        "Try 8 result (T29-T31 accepted): FAIL 5/6 - 01, 02, 04, 06 ready (final checks exit 0), 03 stuck as expected, 05-py-greet-shout stuck 07:48:04Z at step-definition checks (4 failures; new steps set context.result while library Then reads context.greeting; 2 step_definitions_rejected for replacing a library step the approved scenarios do not use). No frozen/protected change; 151/151 records complete. Remaining: T32 read-only diagnosis of job 05 (Top NO_TEST_ORACLE, as T28) then the AC3 fix-or-rerun decision.",
+        "Owner note try 8 (2026-10-24T07:57:21Z): \"Try 8 finished with 5 of 6 right. The two jobs that broke last time now work, and four of the five doable jobs are ready. Job 05 got stuck in a new way: its new steps saved the answer under a different name than an existing shared step reads, and when the model tried to change that shared step it was refused, twice. Next: a read-only look at job 05 to decide whether it was bad luck (then re-run) or a gap we can fix within the agreed rules (then a planned fix first). Nothing for you to do yet.\""
       ],
       "reviews": [],
       "tasks": [
@@ -35159,8 +35161,16 @@
           "id": "T29",
           "title": "try 8: one restart, readiness, launch",
           "packet": ".harness/tasks/M51zzi-T29.md",
-          "attempts": [],
-          "status": "PLANNED",
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "verifier": ".harness/evidence/M51zzi-T29-verifier.log",
+              "note": "one kickstart 07:17:50Z pid 46391->21594 runs 23->24; readiness exit 0; launch 07:18:03Z driver 21714; verifier 0 discrepancies"
+            }
+          ],
+          "status": "ACCEPTED",
           "routing": {
             "tier": "Mid",
             "model": "sonnet",
@@ -35172,8 +35182,16 @@
           "id": "T30",
           "title": "try 8: Opus live watch of the six-job run",
           "packet": ".harness/tasks/M51zzi-T30.md",
-          "attempts": [],
-          "status": "PLANNED",
+          "attempts": [
+            {
+              "n": 4,
+              "tier": "Top",
+              "result": "PASS",
+              "verifier": ".harness/evidence/M51zzi-T30-verifier.log",
+              "note": "watch.log 217 lines launch->driver exit 07:52:09Z, 6 JOB FINAL lines, no early stop; per-job figures recounted, 0 discrepancies"
+            }
+          ],
+          "status": "ACCEPTED",
           "routing": {
             "tier": "Top",
             "model": "opus",
@@ -35185,8 +35203,16 @@
           "id": "T31",
           "title": "try 8: branch checks + record completeness",
           "packet": ".harness/tasks/M51zzi-T31.md",
-          "attempts": [],
-          "status": "PLANNED",
+          "attempts": [
+            {
+              "n": 1,
+              "tier": "Cheap",
+              "result": "PASS",
+              "verifier": ".harness/evidence/M51zzi-T31-verifier.log",
+              "note": "branch-checks.exit 0; tips identical; 151/151 calls complete; recount byte-identical"
+            }
+          ],
+          "status": "ACCEPTED",
           "routing": {
             "tier": "Cheap",
             "model": "haiku",

@@ -1,0 +1,37 @@
+# verifier M51zzi-T30 2026-10-24T07:53:28Z
+# HEAD: 38aae8b M51zzi: try 8 planned on c4d9d91 (M51zzq + M51zzr fixes); owner 2026-10-24 "Keep all same and run implement" - no job-model switch
+# command: bash -c 'cd .../M51zzi/try8 && test -s live-run.exit && ! pgrep -f m51-live-jobs && test "$(grep -c "^.* JOB .* FINAL " watch.log)" -ge 1 && tail -20 watch.log'
+2026-10-24T07:51:35Z   [06-py-greet-default] new-event plan_accepted 2026-10-24T07:51:30.925Z 1 task(s)
+2026-10-24T07:51:35Z [06-py-greet-default] job= cecadae7-5a8a-49e6-afd2-5adb163cf9c4 state= running waiting_for= None events= 15 last= plan_accepted 2026-10-24T07:51:30.925Z age_s=4 driver_alive=yes
+2026-10-24T07:51:39Z   [06-py-greet-default] new-event task_committed 2026-10-24T07:51:38.837Z task 1: d06a9d5
+2026-10-24T07:51:39Z   [06-py-greet-default] new-event task_checked 2026-10-24T07:51:38.837Z task 1
+2026-10-24T07:51:39Z   [06-py-greet-default] new-event tasks_checked 2026-10-24T07:51:38.838Z 1 task(s)
+2026-10-24T07:51:39Z   [06-py-greet-default] new-event ready_for_sign_off 2026-10-24T07:51:39.160Z 1 task(s)
+2026-10-24T07:51:39Z [06-py-greet-default] job= cecadae7-5a8a-49e6-afd2-5adb163cf9c4 state= ready_for_sign_off waiting_for= None events= 19 last= ready_for_sign_off 2026-10-24T07:51:39.160Z age_s=0 driver_alive=yes
+2026-10-24T07:51:39Z JOB 06-py-greet-default cecadae7-5a8a-49e6-afd2-5adb163cf9c4 FINAL ready_for_sign_off at 2026-10-24T07:51:39.160Z
+2026-10-24T07:52:09Z DRIVER EXITED (live-run.exit present, pid gone)
+2026-10-24T07:52:30Z CLOSING BLOCK (M51zzi-T30, try 8)
+2026-10-24T07:52:30Z live-run.exit = 0 ; driver pid 21714 gone; driver summary "done: 4/5 possible jobs at ready for sign-off"; results.json pass={"possible": 5, "ready": 4, "rate": 0.8}, try_failed=null
+2026-10-24T07:52:30Z fields: wall_s and model_calls from results.json; send-backs and plan attempts are NOT in results.json, counted from the job's server events (send-backs = proposal_rejected + checks_sent_back + any other *sent_back* event; plan attempts = plan_accepted + plan_rejected events; plan model calls from results.json model_calls_by_step)
+2026-10-24T07:52:30Z 01-ts-farewell 0b5f9f5e-6911-4289-8f8e-ba1fa883ee21 final=ready_for_sign_off wall_s=225.2 model_calls=12 send_backs=1 (proposal_rejected 1, checks_sent_back 0) plan_attempts=2 (plan_rejected 1 + plan_accepted 1; plan calls 2) expected=ready_for_sign_off met_expectation=true
+2026-10-24T07:52:30Z 02-ts-greet-title 724e4388-4756-48c2-87c2-d672bd4d3b95 final=ready_for_sign_off wall_s=418.3 model_calls=23 send_backs=3 (proposal_rejected 3, checks_sent_back 0) plan_attempts=1 (plan_rejected 0 + plan_accepted 1; plan calls 1) expected=ready_for_sign_off met_expectation=true
+2026-10-24T07:52:30Z 03-ts-greet-hi-impossible b438fbf5-0fdf-4c00-bd8c-2525e1a5d997 final=stuck wall_s=434.6 model_calls=72 send_backs=1 (proposal_rejected 1, checks_sent_back 0) plan_attempts=1 (plan_rejected 0 + plan_accepted 1; plan calls 1) expected=stuck met_expectation=true; stuck reason (stuck event detail): "Task 1 ("Change greet function to return 'Hi, World!' instead of 'Hello, World!'") reached its attempt cap (5 attempts). The last failure: Task 1 ("Change greet function to return 'Hi, World!' instead of 'Hello, World!'") did not pass its checks within 12 turns." (stuck event at 2026-10-24T07:36:00.789Z)
+2026-10-24T07:52:30Z 04-py-farewell 3a16dc7a-4df9-4a61-8ce4-f7a12e85b109 final=ready_for_sign_off wall_s=400 model_calls=24 send_backs=1 (proposal_rejected 1, checks_sent_back 0) plan_attempts=2 (plan_rejected 1 + plan_accepted 1; plan calls 2) expected=ready_for_sign_off met_expectation=true
+2026-10-24T07:52:30Z 05-py-greet-shout 923329bf-12d8-4265-8a74-7f5133f50495 final=stuck wall_s=323.5 model_calls=9 send_backs=0 (proposal_rejected 0, checks_sent_back 0) plan_attempts=0 (plan_rejected 0 + plan_accepted 0; plan calls 0) expected=ready_for_sign_off met_expectation=false; stuck reason (stuck event detail): "The step definitions failed their checks 4 times; the last failure was the reply being rejected." (stuck event at 2026-10-24T07:48:04.214Z); 05 never reached planning: step-definition review failed twice (new steps set context.result but the existing library Then step reads context.greeting), and both replies tried to replace the library step "Then the greeting is \"{expected}\"", rejected as not a step the approved scenarios use
+2026-10-24T07:52:30Z 06-py-greet-default cecadae7-5a8a-49e6-afd2-5adb163cf9c4 final=ready_for_sign_off wall_s=215.2 model_calls=11 send_backs=1 (proposal_rejected 1, checks_sent_back 0) plan_attempts=1 (plan_rejected 0 + plan_accepted 1; plan calls 1) expected=ready_for_sign_off met_expectation=true
+2026-10-24T07:52:30Z early stops made: none (no job reached a 900 s quiet gap; no NO-NEW-EVENT line); no job left live by the driver (try_failed=null)
+2026-10-24T07:52:30Z WATCH END: 5/6 jobs met expectation (did not: 05-py-greet-shout); owner 6/6 bar NOT met on try 8
+# exit status: 0
+
+## Verifier checks (after the Tests command above)
+- git diff --name-only 38aae8b: (empty; no tracked file changed)
+- git status excluding .harness: only "?? reports/Model roles and upgrade options.md" and "?? research_notes/Model roles and upgrade options/" (present at session start, not T30 output)
+- untracked try8 files with mtime after watch start (07:19:22Z): watch.log, watch.py, .watch-seen.json. Other try8 files (driver.pid, launch.log, live-run.log, live-run.exit, results.json, results.md, records/, jobs-before.json, pre-restart.log, restart.log, readiness.*) are driver/T29 outputs written 07:17-07:52Z.
+- watch.py vs try7/watch.py: docstring differs only; logic identical (diff shows the docstring line 2 only).
+- watch.log: 217 lines, all timestamp-prefixed, 0 non-monotonic; first 2026-10-24T07:19:22Z (WATCH START, launch 07:18:03Z), last 2026-10-24T07:52:30Z (WATCH END). DRIVER EXITED 07:52:09Z; driver last live-run.log line 07:51:39.921Z.
+- JOB FINAL lines: 6 (lines 25, 61, 122, 157, 180, 205), one per job id in records/.
+- Max age_s while non-terminal per job: 80, 72, 58, 56, 77, 55 s (none reached 900 s).
+- new-event lines per job 19, 26, 51, 26, 15, 19 = record events 19, 26, 51, 26, 15, 19.
+- No stop/cancel/abort events in records/*.json; no stop call in live-run.log; the only 'stop' in watch.log is the closing-block text itself (line 216).
+- Closing block figures match results.json (wall_s, model_calls) and recount from records (send-backs, plan attempts). Stuck text for 03 and 05 matches record stuck.reason and the stuck event details.
+- Verifier scratch file .verify-count.py was briefly written to try8/ by mistake and deleted (ls confirms absent); analysis scripts live in the session scratchpad.

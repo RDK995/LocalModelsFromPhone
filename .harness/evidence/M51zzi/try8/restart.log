@@ -1,0 +1,5 @@
+kickstart at 2026-10-24T07:17:50Z
+kickstart exit 0
+old pid 46391 start Fri 23 Oct 06:29:47 2026 runs 23
+new pid 21594 start Sat 24 Oct 08:17:50 2026     runs 24
+kickstart calls: 1

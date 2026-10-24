@@ -1,0 +1,17 @@
+# M51zzi-T29 verifier log
+# date: 2026-10-24T07:19:15Z
+# HEAD: 38aae8b6f59904d24d3924d41d8026c0e5c63f7d
+# command: bash -c 'cd /Users/ryankenny/Projects/CodingHarnessv2/.harness/evidence/M51zzi/try8 && test "$(cat readiness.exit)" = 0 && ! grep -q "^FAIL" readiness.log && test -s restart.log && grep "asked for" live-run.log && pgrep -fl m51-live-jobs'
+2026-10-24T07:18:03.062Z 01-ts-farewell: job 0b5f9f5e-6911-4289-8f8e-ba1fa883ee21 asked for
+21712 bash -c PHONE_MODELS_TOKEN_FILE=$HOME/.phone-models/token bun run scripts/m51-live-jobs.ts --jobs-dir ../.harness/evidence/M51/jobs --out-dir ../.harness/evidence/M51zzi/try8 > ../.harness/evidence/M51zzi/try8/live-run.log 2>&1; echo $? > ../.harness/evidence/M51zzi/try8/live-run.exit
+21714 bun run scripts/m51-live-jobs.ts --jobs-dir ../.harness/evidence/M51/jobs --out-dir ../.harness/evidence/M51zzi/try8
+# exit status: 0
+# supplementary read-only checks at 2026-10-24T07:19:36Z
+# git diff --name-only 38aae8b -- . ':!.harness' -> (empty)
+# git status --porcelain --untracked-files=no -> (empty, no tracked change)
+# untracked outside .harness: reports/Model roles and upgrade options.md, research_notes/Model roles and upgrade options/ (present at session start, not created by try 8)
+# launchctl com.harness.server: state=running pid=21594 runs=24
+# ps 21594 lstart: Sat 24 Oct 08:17:50 2026
+# job-model.json: {"model": "qwen3-coder-next:latest", "num_ctx": 32768, "review_model": "qwen3.8:27b"}
+# first job 0b5f9f5e-6911-4289-8f8e-ba1fa883ee21 GET: state=running waiting_for=None events=9 last=feature_written@2026-10-24T07:19:06.611Z
+# live-run.exit: absent (driver still alive)
