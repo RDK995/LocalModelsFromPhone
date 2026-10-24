@@ -15,7 +15,7 @@ Context:
 
 Do, in order:
 1. Pre-check (read-only), timestamped, to .harness/evidence/M51zzz/try1/pre-restart.log:
-   a. `git -C /Users/ryankenny/Projects/CodingHarnessv2 status --porcelain` lists nothing outside `.harness/`; record `git rev-parse HEAD` and `git log -1 --format=%cI`.
+   a. `git -C /Users/ryankenny/Projects/CodingHarnessv2 status --porcelain` lists nothing outside `.harness/` except the owner's three untracked paths `reports/M51 series audit.md`, `reports/Model roles and upgrade options.md`, `research_notes/Model roles and upgrade options/` (expected; leave them alone, they are not a failure); record `git rev-parse HEAD` and `git log -1 --format=%cI`.
    b. `pgrep -fl m51-live-jobs` prints nothing; .harness/evidence/M51zzz/try1/live-run.log does not exist.
    c. Current server pid and start time (`launchctl print gui/$(id -u)/com.harness.server` pid and runs lines; `ps -o lstart= -p <pid>`).
    d. Authenticated GET http://127.0.0.1:7789/v1/jobs (bearer token from ~/.phone-models/token; curl --max-time 30; never print the token). Save body to try1/jobs-before.json; record counts by state. No job may be running, queued, clarifying, waiting_for_you, interrupted or stopped.
