@@ -88,3 +88,84 @@ describe("M51zzt: trap (5), a pattern that fits every sentence", () => {
     expect(py('@then(".*")\ndef step(context):\n    pass\n')).toEqual([]); // literal text under the default matcher
   });
 });
+
+describe("M51zzt: trap (4), module-level state a step changes and nothing resets per scenario", () => {
+  const head = 'import { Before, BeforeAll, Given, Then, When } from "@cucumber/cucumber";\n';
+  it("flags a TypeScript let changed in a step and not reset in Before, naming file, step and trap", () => {
+    const t = ts(`${head}let greeting = "";\nWhen("I greet them", () => {\n  greeting = "hi";\n});\nThen("it shouts", () => {});\n`);
+    expect(t.length).toBe(1);
+    expect(t[0]).toMatchObject({ trap: 4, file: "features/steps/s.steps.ts", step: 'When("I greet them")' });
+    const reason = stepTrapReason(t);
+    expect(reason).toContain("trap (4): greeting is kept at module level and changed by this step, but nothing resets it before each scenario");
+    expect(reason).toContain("features/steps/s.steps.ts");
+    expect(reason).toEndWith("The feature cannot change.");
+  });
+  it("flags ++, += and a module-level const array or Map mutated in a step; a BeforeAll reset does not count", () => {
+    expect(ts(`${head}let n = 0;\nGiven("x", () => {\n  n++;\n});\n`).map((t) => t.trap)).toEqual([4]);
+    expect(ts(`${head}let s = "";\nGiven("x", () => {\n  s += "a";\n});\n`).map((t) => t.trap)).toEqual([4]);
+    expect(ts(`${head}const items: string[] = [];\nGiven("x", () => {\n  items.push("a");\n});\n`).map((t) => t.trap)).toEqual([4]);
+    expect(ts(`${head}const m = new Map<string, number>();\nGiven("x", () => {\n  m.set("a", 1);\n});\n`).map((t) => t.trap)).toEqual([4]);
+    expect(ts(`${head}let r = 0;\nBeforeAll(() => {\n  r = 0;\n});\nWhen("x", () => {\n  r = 5;\n});\n`).map((t) => t.trap)).toEqual([4]);
+  });
+  it("leaves alone state reset in Before, this/world attributes, locals, comments and dynamic shapes", () => {
+    expect(ts(`${head}let r = 0;\nBefore(() => {\n  r = 0;\n});\nWhen("x", () => {\n  r = 5;\n});\n`)).toEqual([]);
+    expect(ts(`${head}const items: string[] = [];\nBefore(function () {\n  items.length = 0;\n});\nWhen("x", () => {\n  items.push("a");\n});\n`)).toEqual([]);
+    expect(ts(`${head}let r = 0;\nfunction reset() {\n  r = 0;\n}\nBefore(() => {\n  reset();\n});\nWhen("x", () => {\n  r = 5;\n});\n`)).toEqual([]);
+    expect(ts(`${head}When("x", function () {\n  this.r = 5;\n});\n`)).toEqual([]);
+    expect(ts(`${head}let r = 0;\nWhen("x", () => {\n  let r = 1;\n  r = 2;\n});\n`)).toEqual([]);
+    expect(ts(`${head}let r = 0;\nWhen("x", (r: number) => {\n  r = 2;\n});\n`)).toEqual([]);
+    expect(ts(`${head}let r = 0;\n// r = 5 in a comment\nWhen("x", () => {\n  // r = 6\n  expect(r).toBe(0);\n});\n`)).toEqual([]);
+    expect(ts(`${head}const LIMIT = 3;\nlet r = 0;\nWhen("x", () => {\n  if (r === LIMIT) {}\n  const total = r == 1;\n});\n`)).toEqual([]);
+    expect(ts(`${head}let r = 0;\nWhen("x", () => {\n  r = (\n`)).toEqual([]); // unbalanced
+  });
+  it("does not flag the server's own TypeScript example", () => {
+    const example = `import assert from "node:assert/strict";
+import { Before, Then, When } from "@cucumber/cucumber";
+
+let result: unknown;
+
+Before(() => {
+  result = undefined; // every scenario starts with nothing kept
+});
+
+When("I say farewell to {string}", async (name: string) => {
+  const modulePath: string = "../../src/farewell.ts";
+  try {
+    const mod = await import(modulePath);
+    result = mod.farewell(name);
+  } catch (error) {
+    result = error; // only the new code's error is kept for the Then step
+  }
+});
+
+Then("the farewell is {string}", (expected: string) => {
+  assert.equal(result, expected);
+});
+`;
+    expect(ts(example)).toEqual([]);
+    // the same file without the Before hook is the trap
+    expect(ts(example.replace(/Before\(\(\) => \{[\s\S]*?\n\}\);\n/, "")).map((t) => t.trap)).toEqual([4]);
+  });
+
+  const pyHead = "from typing import Any\nfrom behave import given, then, when\n\n";
+  const pyEnv = (text: string) => findStepTraps({ language: "python", files: [{ path: "features/steps/s.py", text }], featureTexts: [FEATURE], environmentText: "" });
+  it("flags Python module-level state changed via global or mutation in a step when no hook resets it", () => {
+    const t = pyEnv(`${pyHead}result = None\n\n\n@when("I greet them")\ndef step_greet(context: Any) -> None:\n    global result\n    result = "hi"\n`);
+    expect(t.length).toBe(1);
+    expect(t[0]).toMatchObject({ trap: 4, file: "features/steps/s.py", step: "@when(\"I greet them\")" });
+    expect(stepTrapReason(t)).toContain("trap (4): result is kept at module level");
+    expect(pyEnv(`${pyHead}items = []\n\n\n@given("x")\ndef step_x(context: Any) -> None:\n    items.append(1)\n`).map((t) => t.trap)).toEqual([4]);
+    expect(pyEnv(`${pyHead}state = {}\n\n\n@given("x")\ndef step_x(context: Any) -> None:\n    state["a"] = 1\n`).map((t) => t.trap)).toEqual([4]);
+  });
+  it("is conservative about Python: no environment text, a reset anywhere, context attributes, locals and params are left alone", () => {
+    const flagged = `${pyHead}result = None\n\n\n@when("I greet them")\ndef step_greet(context: Any) -> None:\n    global result\n    result = "hi"\n`;
+    expect(py(flagged)).toEqual([]); // environment.py not readable: unknown
+    expect(findStepTraps({ language: "python", files: [{ path: "features/steps/s.py", text: flagged }], featureTexts: [FEATURE], environmentText: "def before_scenario(context, scenario):\n    import features.steps.s as s\n    s.result = None\n" })).toEqual([]);
+    expect(pyEnv(`${flagged}\n\ndef before_scenario(context, scenario):\n    global result\n    result = None\n`)).toEqual([]);
+    expect(pyEnv(`${pyHead}@when("I greet them")\ndef step_greet(context: Any) -> None:\n    context.result = "hi"\n    context.items.append(1)\n`)).toEqual([]);
+    expect(pyEnv(`${pyHead}result = None\n\n\n@when("x")\ndef step_x(context: Any) -> None:\n    result = "hi"\n`)).toEqual([]); // a local
+    expect(pyEnv(`${pyHead}items = []\n\n\n@when("x {items}")\ndef step_x(context: Any, items: list[int]) -> None:\n    items.append(1)\n`)).toEqual([]);
+    expect(pyEnv(`${pyHead}items = []\n\n\n@when("x")\ndef step_x(context: Any) -> None:\n    # items.append(1)\n    assert items == []\n`)).toEqual([]);
+    expect(pyEnv(`${pyHead}LIMIT = 3\n\n\n@when("x")\ndef step_x(context: Any) -> None:\n    assert LIMIT == 3\n`)).toEqual([]);
+  });
+});

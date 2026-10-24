@@ -27,6 +27,7 @@ Files Allowed To Change:
 - server/src/jobs/stepTraps.test.ts (append)
 - server/src/http/jobsStepTrapsState.test.ts (new, API tests for trap (4))
 - server/src/jobs/jobs.ts (only the arguments to findStepTraps)
+- server/src/http/jobsStepDefinitionReview.test.ts (ONLY the M51x-AC3 test's `bareSteps` fixture, see Amendment)
 
 Constraints:
 - Red -> Green -> Refactor; write the tests first and see them fail.
@@ -45,3 +46,6 @@ Return:
 - Tests run
 - Test result
 - Unresolved issues
+
+Amendment (orchestrator, 2026-10-24, after attempt 3):
+Attempt 3 implemented trap (4) (work left in the tree, uncommitted) and stopped because the existing test src/http/jobsStepDefinitionReview.test.ts "M51x-AC3: a project with no existing step-definition files still gets its review..." fails: its `bareSteps` fixture keeps `let greeting = ""` at module level, assigned in the Given and When, with no Before reset - trap (4). That test asserts this step file reaches the step-definition review and passes on attempt 1, which is behaviour FR88 replaces, so the standing OK (requirements Decisions, "Owner-approved edits to existing tests") covers one minimal edit: in that fixture only, add a per-scenario reset (import `Before` alongside Given/Then/When and add `Before(() => {\n  greeting = "";\n});` after the `let greeting` line). Change nothing else in that file; keep every assertion. The fixture's step file then still contains the THEN_LINE marker the test checks. Re-run the packet Tests and all no-false-refusal groups. Describe the edit exactly in your return.

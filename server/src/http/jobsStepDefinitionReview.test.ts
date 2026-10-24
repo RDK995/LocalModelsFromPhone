@@ -376,7 +376,7 @@ describe("M51q step-definition review", () => {
     });
     const bareSteps = reply(
       "features/steps/shout.steps.ts",
-      `import assert from "node:assert/strict";\nimport { Given, Then, When } from "@cucumber/cucumber";\nimport { shoutHelper } from "../../src/shoutHelper";\n\n${THEN_LINE}\nlet greeting = "";\n` +
+      `import assert from "node:assert/strict";\nimport { Before, Given, Then, When } from "@cucumber/cucumber";\nimport { shoutHelper } from "../../src/shoutHelper";\n\n${THEN_LINE}\nlet greeting = "";\nBefore(() => {\n  greeting = "";\n});\n` +
         `Given("the name is {string}", (name: string) => {\n  greeting = name;\n});\nWhen("I greet them", () => {\n  greeting = shoutHelper(greeting);\n});\n` +
         `Then("the greeting shouts {string}", (expected: string) => {\n  assert.equal(greeting, expected);\n});\n`
     );
