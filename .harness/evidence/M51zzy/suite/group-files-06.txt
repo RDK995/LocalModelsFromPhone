@@ -1,0 +1,8 @@
+./src/http/jobsLintRuleShown.test.ts
+./src/http/jobsLockedCheckFixRound.test.ts
+./src/http/jobsLockedCheckLibraryStep.test.ts
+./src/http/jobsLockedCheckReplay02.test.ts
+./src/http/jobsLockedCheckReplay05.test.ts
+./src/http/jobsLockedCheckResume.test.ts
+./src/http/jobsLockedCheckSendBack.test.ts
+./src/http/jobsLoopGuards.test.ts

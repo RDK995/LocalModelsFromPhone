@@ -1,0 +1,22 @@
+bun test v1.4.0 (1381054db)
+
+src/http/jobsChecks.test.ts:
+162 |     await waitUntil(id, (j) => j.state === "ready_for_sign_off", "ready_for_sign_off");
+163 |     const next = lastUser(workerRequests()[2]);
+164 |     expect(next).toContain('Expected: "Hello, World!"');
+165 |     expect(next).toContain('Received: "Hi, World!"');
+166 |     expect(next).not.toContain("node_modules");
+167 |     expect(next).not.toContain("greet.test.ts:5");
+                           ^
+error: expect(received).not.toContain(expected)
+
+Expected to not contain: "greet.test.ts:5"
+Received: "The unit check failed (bun test, exit 1).\nbun test v1.4.0 (1381054db)\n\nsrc/greet.test.ts:\n1 | import { expect, test } from \"bun:test\";\n2 | import { greet } from \"./greet.ts\";\n3 | \n4 | test(\"greet says hello to the name\", () => {\n5 |   expect(greet(\"World\")).toBe(\"Hello, World!\");\n                             ^\nerror: expect(received).toBe(expected)\n\nExpected: \"Hello, World!\"\nReceived: \"Hi, World!\"\n\n      at <anonymous> (/private/var/folders/xt/1dk4f7_93nz9dsz8f771nlyr0000gn/T/jobs-checks-IcScbO/worktrees/beca3885-b60d-4b33-9975-df2e9a5d4c12/src/greet.test.ts:5:26)\n(fail) greet says hello to the name [0.20ms]\n\n 0 pass\n 1 fail\n 1 expect() calls\nRan 1 test across 1 file. [9.00ms]"
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/jobsChecks.test.ts:167:22)
+(fail) task checks > M40a-AC2: the failing unit test's assertion text reaches the next worker request without foreign stack frames [5706.82ms]
+
+ 8 pass
+ 1 fail
+ 60 expect() calls
+Ran 9 tests across 1 file. [39.52s]

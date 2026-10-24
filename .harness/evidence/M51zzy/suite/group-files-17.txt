@@ -1,0 +1,8 @@
+./src/jobs/redGatePython.test.ts
+./src/jobs/scenarios.test.ts
+./src/jobs/stepDefinitions.test.ts
+./src/jobs/stepFileChecks.test.ts
+./src/jobs/stepLibrary.test.ts
+./src/jobs/stepParameters.test.ts
+./src/jobs/stepReview.test.ts
+./src/jobs/stepTraps.test.ts
