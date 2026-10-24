@@ -1,0 +1,12 @@
+BEFORE 01-ts-farewell NO-BRANCH
+BEFORE 02-ts-greet-title dd7cc889721871544f2e23a2f3da16b7822b10d4
+BEFORE 03-ts-greet-hi-impossible 1cd1f91fc887fb6f0a1271a1c13802a995263c69
+BEFORE 04-py-farewell 1b683ccd48b3051e27c912ffdba7a924ff9df5a1
+BEFORE 05-py-greet-shout 18d1ff9dbe6ecb6526b88e35a2ed00cadf3c0c14
+BEFORE 06-py-greet-default 5bb7ab26f8a0c02e443123c12a3306190dc0c299
+AFTER 01-ts-farewell NO-BRANCH
+AFTER 02-ts-greet-title dd7cc889721871544f2e23a2f3da16b7822b10d4
+AFTER 03-ts-greet-hi-impossible 1cd1f91fc887fb6f0a1271a1c13802a995263c69
+AFTER 04-py-farewell 1b683ccd48b3051e27c912ffdba7a924ff9df5a1
+AFTER 05-py-greet-shout 18d1ff9dbe6ecb6526b88e35a2ed00cadf3c0c14
+AFTER 06-py-greet-default 5bb7ab26f8a0c02e443123c12a3306190dc0c299
