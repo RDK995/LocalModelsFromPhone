@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M51zzt",
+  "current_milestone": "M51zzu",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -35605,10 +35605,10 @@
         "FR67"
       ],
       "traces": "FR67, FR84, FR72, AC80",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "8cdfeaaefe55232168e2d4c7e94a70460e7e90ad on m51zzu-send-back-keeps-replacement-and-round",
       "as_built": null,
       "criteria": [
         {

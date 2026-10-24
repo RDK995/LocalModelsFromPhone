@@ -2037,7 +2037,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason HIGHEST_IMPLEMENTATION_TIER_MID; d
 
 ## M51zzu — A locked-check send-back keeps an owner-allowed library-step replacement, and during a sign-off fix round starts over from that round
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -2058,6 +2058,8 @@ C16 (jobs and projects, D-M36-1)
 - [ ] **M51zzu-AC3**: A locked-check send-back outside any fix round, with no allowed replacement, still behaves as M51zzq proved (reset to the job's starting commit, fresh planning and ladders); the existing locked-check send-back tests pass, any edit to them made only under the 2026-10-24 standing OK and listed by commit.
 
 ### Baseline
+
+8cdfeaaefe55232168e2d4c7e94a70460e7e90ad on m51zzu-send-back-keeps-replacement-and-round
 
 ### Evidence
 
