@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M51zzi",
+  "current_milestone": "M51zzt",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -67,15 +67,15 @@
     "FR63": "M36",
     "FR64": "M37",
     "FR66": "M38",
-    "FR67": "M51zzq",
-    "FR69": "M51zzr",
+    "FR67": "M51zzu",
+    "FR69": "M51zzw",
     "FR72": "M41",
     "FR76": "M41",
     "FR65": "M42",
     "FR75": "M42",
     "FR68": "M51zz",
     "FR70": "M44b",
-    "FR71": "M51zzq",
+    "FR71": "M51zzv",
     "FR73": "M46",
     "FR77": "M51y",
     "FR74": "M49",
@@ -85,10 +85,11 @@
     "FR81": "M51y",
     "FR83": "M51x",
     "FR82": "M51y",
-    "FR84": "M51zo",
+    "FR84": "M51zzv",
     "FR85": "M51zu",
     "FR86": "M51zv",
-    "FR87": "M51zzk"
+    "FR87": "M51zzk",
+    "FR88": "M51zzt"
   },
   "milestones": {
     "M1": {
@@ -28067,9 +28068,7 @@
       "title": "On the phone the owner sees a library-step replacement request, with the old and new code folded, and allows or refuses it",
       "outcome": "FR84 part 3 (owner decision 2026-10-18 on the run-8 diagnosis (.harness/evidence/M51/run8-diagnosis/diagnosis.md), \"Fix ours change a rule and then I'd like to run test one that should pass and log and monitor this run closely using Claude ...\", agreed as FR84 and AC54-AC56 in requirements commit 1c91a32; FR84 \"the phone shows the step's sentence, the reason, and the old and new code (collapsed by default)\"). The job screen (mobile/src/app/job/[id].tsx, mobile/src/ui/jobsScreen.ts, shared/api.ts) today shows only a package request when a job waits for you; it now also shows a library-step replacement request with its sentence and reason, the old and new code folded by default, and Allow and Refuse buttons that call M51zk's routes. Completes FR84, so it owns it. After the AC56 live proof (scripted answers do not need the phone) and before the six-job run. Seventh of seven milestones from that decision. Signals counted for this part: none named (one subsystem, phone job screen plus shared types; about 3-4 files; 1-2 worker tasks; no live proof); not split. Live proof on the iPhone stays with M52.",
       "architecture": "C1 (phone screens), C2 (app server client)",
-      "requirements": [
-        "FR84"
-      ],
+      "requirements": [],
       "traces": "FR84, AC54",
       "status": "DONE",
       "review_cycles": 0,
@@ -28345,7 +28344,8 @@
         "(T3) Possible product gap: server step library stores concrete phrases from approved jobs but sign-off approve does not merge that job's step file into the project; M51zj's send-back advice can lead a later job to an undefined step. Needs a planner/owner decision.",
         "(T3) waitUntil in jobsRecord.test.ts / jobsSignOffApprove.test.ts ignores stuck, so a stuck job shows as a 240 s timeout.",
         "(T5) Other deep-research tests may record fake-server reads after body parsing (order-sensitive under load); not checked.",
-        "(Review cycle 1, OPTIONAL) mobile/src/app/job/[id].tsx: the library-step code fold state (libCodeOpen) is not reset when a new request (n changes) replaces the old one while the screen stays open, so a second request could show its code already unfolded; FR84 says collapsed by default. Suggested: reset libCodeOpen to false when the pending request's n changes."
+        "(Review cycle 1, OPTIONAL) mobile/src/app/job/[id].tsx: the library-step code fold state (libCodeOpen) is not reset when a new request (n changes) replaces the old one while the screen stays open, so a second request could show its code already unfolded; FR84 says collapsed by default. Suggested: reset libCodeOpen to false when the pending request's n changes.",
+        "FR84 ownership moved to M51zzv on 2026-10-24 (FR84 amended after the M51-series audit, requirements commit 8b92db0)."
       ],
       "complexity_signals": [],
       "ordering_decision": "Ordering: inserted before M51 by the owner decision 2026-10-18 on the run-8 diagnosis (.harness/evidence/M51/run8-diagnosis/diagnosis.md), \"Fix ours change a rule and then I'd like to run test one that should pass and log and monitor this run closely using Claude ...\", agreed as FR84 and AC54-AC56 in requirements commit 1c91a32: M51zi (AC55 a-1 + a-2: plan check says how to fix, and sends back a test-only task that follows its code) -> M51zj (AC55 b-A1: a proposal step marked new whose words match a library step is sent back) -> M51zk (FR84 part 1: replacement request pauses the job for the owner; allow/refuse through the API; cap of 2; no attempt used; job record) -> M51zl (FR84 part 2: an allowed replacement is kept, checked as new code, proven against existing scenarios, frozen, and becomes the library definition on approve) -> M51zm (AC56 tooling: driver answers a replacement request as scripted, full model request bodies recorded, branch-check script tells an allowed replacement from a forbidden library change) -> M51zn (AC56 live: job 02 alone on the Mac, watched, up to 3 tries under one owner OK) -> M51zo (FR84 part 3: the phone shows the request and answers it) -> M51 resumes for the six-job run (AC52 bar unchanged) only after M51zn is DONE and with a fresh owner OK. Ordered as a job meets the fixes (plan, proposal, step definitions), then the live-run tooling and the single-job live proof the owner asked to focus on; the phone screen for FR84 is not needed by AC56 (scripted answers) and comes after it, before the six-job run. Split on MULTIPLE_OUTCOMES (seven independently demonstrable outcomes on separate seams: taskPlan.ts validatePlan; scenarios.ts checkProposal; jobs.ts/jobStore.ts/jobRoutes.ts pause and answer; stepDefinitions.ts/redGate*.ts/sign-off; m51-live-jobs.ts + jobModel.ts + m51-branch-checks.sh; the live Mac; mobile job screen) and IMPLEMENTATION_PLUS_LIVE_PROOF (offline code kept apart from the live proof). FR84 is owned by M51zo, the milestone that completes it; M51zk, M51zl and M51zm trace to it.",
@@ -33945,10 +33945,7 @@
       "title": "A locked check that keeps failing on the same scenario is sent back for its step definitions to be rewritten, and the work starts over",
       "outcome": "FR67 + FR71 amended, AC77 (owner decision 2026-10-23 after M51zzi try 7 (requirements Decisions, \"After M51zzi try 7: a locked check that keeps failing goes back\"), option 1 \"send a locked test that keeps failing back to be rewritten, counting as one of the job's two send-backs, with a note\", \"Just the hidden code (Recommended)\", \"After 2 failed goes (Recommended)\", \"Start the work over (Recommended)\", \"Note only, keeps going (Recommended)\", write-up agreed \"Yes, write it down (Recommended)\", agreed as FR67 amended, FR69 clarified, FR71 amended, AC77 and AC78 in requirements commit 1a874cb). In M51zzi try 7 jobs 02-ts-greet-title and 05-py-greet-shout went stuck at task 1's attempt cap because the frozen step-definition file made a scenario unpassable for any correct code (02: module-level `let title` never reset leaked the new scenario's title into *keeps working*; 05: `context.greet_func` set in one Given only, the step file's own AttributeError caught and accepted by the red gate as a Then failure), and FR67/FR71 gave no route back once work started (.harness/evidence/M51zzi/try7/diagnosis.md, NEEDS_REQUIREMENT_CHANGE). Now, when a task's FR71 retry and its fresh retry both fail at the task's scenario check on the same approved scenario, the step definitions are sent back (FR71's new rung, before the split): only the step definitions are rewritten, the approved `.feature` files stay byte-identical (a rewrite changing them is refused) and the owner approves nothing again; the writer is given the failing scenario's name, its trimmed failure output (FR69), the worker's own reason from its last finish and the step-definition files being replaced; the rewrite passes the whole FR67 chain again (FR79 lint and typecheck, FR78 step-definition review, the TypeScript extra-parameter refusal, the red gate against the job's starting commit) with a fresh 4 attempts and the new files are hashed and frozen in place of the old; the work then starts over (job branch and worktree back to the starting commit, earlier task commits discarded from the branch and kept in the record, planning afresh with FR68's 3 attempts, fresh FR71 ladders and attempt caps) while FR71's job time budget keeps running; it shares the cap of 2 per job with FR67's mislabel send-backs, and once spent the task continues down FR71's ladder as before; the phone shows a short note and the job does not wait; it does not fire on a lint, typecheck or unit-test failure or when the two retries fail on different scenarios. Proved offline with a scripted fake Ollama through the server API, including replays of try 7's job 02 and job 05 records. Focused tests only; the batch (M51zzq + M51zzr) ends with the full server suite in M51zzr. No live action, no server restart. FR67 ownership moves here from M51zzm and FR71 from M45 (both DONE before this amendment). After M51zzr is DONE, M51zzi try 8 runs under M51zzi-AC1's existing owner OK (AC78; AC72 unchanged). First of two fix milestones from that decision, cut on MULTIPLE_OUTCOMES (the send-back rung and the guidance/trim fixes are each independently demonstrable, AC77 vs AC78). Signals counted for this part: CONCURRENCY_LIFECYCLE (resetting the job branch and worktree mid-job and restarting planning and task ladders changes job lifecycle ownership); seam check: the send-back and the start-over are one outcome (FR67 requires the rewrite to be followed by the start-over; neither is reviewable alone), so not split further; 5 criteria; 1-3 production files in server/src/jobs plus possibly the phone note text.",
       "architecture": "C16 (jobs and projects, D-M36-1)",
-      "requirements": [
-        "FR67",
-        "FR71"
-      ],
+      "requirements": [],
       "traces": "FR67, FR71, FR69, AC77",
       "status": "DONE",
       "review_cycles": 1,
@@ -34013,7 +34010,9 @@
       "follow_ups": [
         "Move locked_check_send_backs onto JobView in shared/api.ts and drop the local LockedCheckJobView intersection in mobile/src/ui/jobsScreen.ts (T2 packet did not allow shared/api.ts).",
         "taskChecks.failingScenarios (server/src/jobs/taskChecks.ts) does not read cucumber-js 'N) <name> # file:line' failure lines, so for multi-scenario TypeScript tasks it returns [] and FR71's SAME_SCENARIO_TASKS rule never sees those scenarios; M51zzq worked around it only for the new rung (failedScenarioNames in jobs.ts). Needs its own decision.",
-        "Stop / throw-away / server restart (FR75 resume) during a locked-check rewrite: checked by reading only (sendBackLockedChecks returns null when not running; resume -> resumeRewrite), no test. Known limits: after a restart the job time budget starts again (same as today's FR75 resume); the replaced files' old content may be missing from the writer request after a restart when no task commits were discarded. Update review cycle 1 (T6, c85aaee): the replaced files' content after a stop/resume during a rewrite is now read from the recorded frozen_commit and covered by jobsLockedCheckResume.test.ts (stop/resume, not a server restart); the job time budget restart and throw-away remain read-only checks."
+        "Stop / throw-away / server restart (FR75 resume) during a locked-check rewrite: checked by reading only (sendBackLockedChecks returns null when not running; resume -> resumeRewrite), no test. Known limits: after a restart the job time budget starts again (same as today's FR75 resume); the replaced files' old content may be missing from the writer request after a restart when no task commits were discarded. Update review cycle 1 (T6, c85aaee): the replaced files' content after a stop/resume during a rewrite is now read from the recorded frozen_commit and covered by jobsLockedCheckResume.test.ts (stop/resume, not a server restart); the job time budget restart and throw-away remain read-only checks.",
+        "FR67 ownership moved to M51zzu on 2026-10-24 (FR67 amended after the M51-series audit, requirements commit 8b92db0).",
+        "FR71 ownership moved to M51zzv on 2026-10-24 (FR71 amended after the M51-series audit, requirements commit 8b92db0)."
       ],
       "complexity_signals": [
         "CONCURRENCY_LIFECYCLE"
@@ -34239,9 +34238,7 @@
       "title": "The step-definition guidance no longer teaches the try 7 traps, and trimmed failure output keeps the actual and expected values",
       "outcome": "FR67 guidance + FR69 clarified, AC78 (owner decision 2026-10-23 after M51zzi try 7 (requirements Decisions, \"After M51zzi try 7: a locked check that keeps failing goes back\"), option 1 \"send a locked test that keeps failing back to be rewritten, counting as one of the job's two send-backs, with a note\", \"Just the hidden code (Recommended)\", \"After 2 failed goes (Recommended)\", \"Start the work over (Recommended)\", \"Note only, keeps going (Recommended)\", write-up agreed \"Yes, write it down (Recommended)\", agreed as FR67 amended, FR69 clarified, FR71 amended, AC77 and AC78 in requirements commit 1a874cb). In M51zzi try 7 the server's own step-definition examples taught both traps (server/src/jobs/stepDefinitions.ts:482 module-level `let result` never reset; :470 and ~:500-519 catch-all try/except that turns the step file's own errors into Then failures), and the FR69 trim (server/src/jobs/trimOutput.ts:27-28) dropped node's `+ actual` / `- expected` value lines (.harness/evidence/M51zzi/try7/diagnosis.md, T28 notes). Now the step-definition request's TypeScript example resets its kept state for each scenario, neither example keeps an error raised by the step file itself as a result for the Then, and the instructions say each When reads only what its own scenario set; and the trimmed failure output keeps the assertion's actual and expected values (node and pytest) within the existing 2 000-character cap. Proved offline: through the server API with a scripted fake Ollama for the request text and the next worker message, and by trimOutput tests over try 7 job 02's recorded failure. End of batch (M51zzq + M51zzr): the full server suite as foreground groups, one group per turn, never in the background (~16 min exceeds the 10-min shell cap), because both change shared job code just before a live try. No live action, no server restart. FR69 ownership moves here from M40b (DONE before this clarification). After it is DONE, M51zzi try 8 runs under M51zzi-AC1's existing owner OK (AC78; AC72 unchanged). Second of two fix milestones from that decision. Signals: none named (one subsystem server/src/jobs, 2 production files, ~3 worker tasks, one outcome, no live proof).",
       "architecture": "C16 (jobs and projects, D-M36-1)",
-      "requirements": [
-        "FR69"
-      ],
+      "requirements": [],
       "traces": "FR67, FR69, AC78",
       "status": "DONE",
       "review_cycles": 0,
@@ -34286,7 +34283,8 @@
         "End of batch: full server bun test as foreground groups (perl alarm under the 10-min shell cap, as M51zzp), never in the background, one group per turn; mobile suite only if the batch changed mobile files."
       ],
       "follow_ups": [
-        "Owner decision 2026-10-24 (after the deep research report reports/Model roles and upgrade options.md): switch the job model from qwen3-coder-next:latest to qwen3.6:35b-a3b BEFORE M51zzi try 8, then run try 8 on it (\"Let's do the switch then run 8\"). Owner was told qwen3.6:35b-a3b was the job model through run 5 (replaced 2026-10-13, FR81). Needs a roast-requirements round first (FR81 amended; keep job and review models loaded together; pass-mark bar still open); the Mac's ~/.phone-models/job-model.json is not changed yet."
+        "Owner decision 2026-10-24 (after the deep research report reports/Model roles and upgrade options.md): switch the job model from qwen3-coder-next:latest to qwen3.6:35b-a3b BEFORE M51zzi try 8, then run try 8 on it (\"Let's do the switch then run 8\"). Owner was told qwen3.6:35b-a3b was the job model through run 5 (replaced 2026-10-13, FR81). Needs a roast-requirements round first (FR81 amended; keep job and review models loaded together; pass-mark bar still open); the Mac's ~/.phone-models/job-model.json is not changed yet.",
+        "FR69 ownership moved to M51zzw on 2026-10-24 (FR69 amended after the M51-series audit, requirements commit 8b92db0)."
       ],
       "complexity_signals": [],
       "ordering_decision": "Ordering: inserted after M51zzi try 7 and before M51zzi try 8 by the owner decision 2026-10-23 after M51zzi try 7 (requirements Decisions, \"After M51zzi try 7: a locked check that keeps failing goes back\"), option 1 \"send a locked test that keeps failing back to be rewritten, counting as one of the job's two send-backs, with a note\", \"Just the hidden code (Recommended)\", \"After 2 failed goes (Recommended)\", \"Start the work over (Recommended)\", \"Note only, keeps going (Recommended)\", write-up agreed \"Yes, write it down (Recommended)\", agreed as FR67 amended, FR69 clarified, FR71 amended, AC77 and AC78 in requirements commit 1a874cb: M51zzq (AC77: a locked check failing on the same scenario after the retry and fresh retry sends the step definitions back and the work starts over; offline replays of try 7 jobs 02 and 05) -> M51zzr (AC78: step-definition guidance and trimmed actual/expected values; end-of-batch full suite) -> M51zzi try 8 under the existing stage OK (M51zzi-AC1, no cap on tries, one new restart; no new owner OK required by AC78; AC72 unchanged) -> M52. Split on MULTIPLE_OUTCOMES (AC77 and AC78 are each independently demonstrable). Same shape as M51zzn -> M51zzo.",
@@ -34624,7 +34622,7 @@
       "architecture": "C4, C5, C7, C9, C11, C16",
       "requirements": [],
       "traces": "AC72, AC60",
-      "status": "IN_PROGRESS",
+      "status": "DEFERRED",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "9491f7a99d1c19ee1357ec7b03556e6968dcd583 on m51zzi-six-job-run (try 1); try 2 on m51zzi-try2 from b59e1cd1e3b8e50a55cae05bdd767b85a2d68c1e (server code 364c741 + .harness only); try 3 on m51zzi-try3 from c549f06e25a45feb4a56f58763b00e6d92b80536 (server code = M51zzm c549f06 + .harness only); try 4 on m51zzi-try4 from 77716d9a1930f55c43b2b9c6a51167054e7b529e (server code = c549f06 + .harness only); try 5 on m51zzi-try5 from f0429b4ac43cd903096fd86e4851e39fa78dd428 (server code = M51zzo f0429b4, includes M51zzn a4072b9 + M51zzo fixes, + .harness only); try 6 on m51zzi-try6 from fe9205ac6cf50eaffa2a3c31683443beb073d601 (m51zzi-try5 tip; server code = f0429b4 + .harness only; no-change re-run per AC3 on T20 MODEL_VARIANCE); try 7 on m51zzi-try7 from 3f4535aa6eddc0f36a1d1c44cccdb7fb1f1e10fe (server code = M51zzp 3f4535a + .harness only); try 8 on m51zzi-try8 from c4d9d91c91e78a9121e979844e50def0eaf8c854 (M51zzr DONE; server code = c4d9d91, includes M51zzq 2487880 + M51zzr fixes, + .harness only)",
@@ -34633,7 +34631,7 @@
         {
           "id": "M51zzi-AC1",
           "text": "Before any restart of this stage the owner is asked in plain words and agrees to every try of this stage, each one com.harness.server restart onto the current code plus one run of the six prepared jobs, with no cap on the number of tries (answer recorded verbatim; earlier agreements, including M51zzf's, M51zzg's and M51zzh's, do not carry over); a read-only readiness check after each restart shows the server running the current code with the FR81 job model, the FR82 review model and the pinned Ollama version.",
-          "status": "PENDING",
+          "status": "DEFERRED",
           "evidence": [
             "M51zzi-AC1 owner agreement 2026-10-21 (fresh, asked in plain words by the implement session before any dispatch, restart or live action of this stage; earlier agreements, including M51zzf's, M51zzg's and M51zzh's, not relied on). Question asked (verbatim): \"Jobs 04 and 06 each passed when run on their own. Now comes the last test before the phone: all six jobs run together, and this time all six have to come out right. That means the five possible jobs finish ready for your sign-off, and the one impossible job gets stuck the way it should. Last time only three of five got there. The plan works like the single-job runs did. I restart the server on the Mac so it's on the latest code, then run all six while Opus watches live. If a try fails, you get a short note saying what went wrong, and I try again straight away without waiting for you. There's no limit on how many tries. It stops at the first try where all six are right. It also stops and comes back to you if a fix would mean changing an agreed rule. Each try is one server restart plus one run of all six, roughly 45 minutes to an hour and a half. The Mac's chat models will be slow while it runs. Go ahead?\" Owner's answer (verbatim): \"Yes, go ahead (Recommended)\". Covers every try of M51zzi only (no cap on tries), each one com.harness.server restart onto the current code plus one run of the six prepared jobs. Tries used so far: 0.",
             "M51zzi-AC1 readiness after try 1's one restart (T1, Mid attempt 3, verifier PASS .harness/evidence/M51zzi-T1-verifier.log): pre-check 90 jobs all terminal (61 stuck, 25 ready_for_sign_off, 4 thrown_away; try1/pre-restart.log, jobs-before.json); exactly one kickstart 2026-10-21T13:11:18Z pid 13983 -> 16702, /v1/state 200 (try1/restart.log); try1/readiness.log exit 0, failures 0 - server start after HEAD 89d8267 commit time (M51zzd code 8eb46c1 + .harness only), job model qwen3-coder-next:latest num_ctx 32768 (FR81), review_model qwen3.8:27b configured and installed (FR82), Ollama 0.32.14. Tries used: 1.",
@@ -34648,7 +34646,7 @@
         {
           "id": "M51zzi-AC2",
           "text": "Each try runs the six prepared jobs through the server API on the live Mac as AC69's run (M51zzf) did, with scripted owner answers that also approve any sent-back proposal; a Claude session on Opus watches the whole run live and keeps a timestamped log under `.harness/evidence/M51zzi/try<n>/`, stopping a job early only once it is stuck or shows no new event from it for 15 minutes; pass rate, wall time per job, model calls per job, and send-backs and plan attempts per job are recorded, and the job records, holding the full request and reply of every model call, are saved under `.harness/evidence/M51zzi/try<n>/`.",
-          "status": "PENDING",
+          "status": "DEFERRED",
           "evidence": [
             "M51zzi-AC2 try 1 launch: six-job M51zm driver (server/scripts/m51-live-jobs.ts, all six M51 specs, no --only) launched once at 2026-10-21T13:12:00Z detached (bash 16827 / bun 16829, try1/driver.pid, launch.log); first job 01-ts-farewell bfc59381-06f1-43de-b27b-6e478d574423 asked for (try1/live-run.log). Live watch: T2 (Opus worker) in progress.",
             "M51zzi-AC2 try 1 watch (T2, Top attempt 4, opus worker; returned BLOCKED, not verified as a pass): timestamped try1/watch.log 13:14:01Z-14:56:32Z (events back-filled from 13:12:00Z; watcher try1/watch.py, extended copy of M51zzg/watch.py). Per job: 01-ts-farewell bfc59381 ready_for_sign_off, 325.6 s, 14 model calls, 1 send-back, 2 plan attempts; 02-ts-greet-title b786fe90 ready_for_sign_off, 482.2 s, 22 model calls, 4 send-backs, 1 plan attempt; 03-ts-greet-hi-impossible b617d18b NOT stuck - passed planning (approved 14:36:56Z), driver gave up at its 75-min per-job limit at 14:40:29Z (4501.3 s, 28 calls per driver, 69 per server), then waiting_for_you/task_question since 14:43:10Z, unanswered, holding the one-job queue; 2 send-backs, 1 plan attempt; 04-py-farewell 1e0666e0 queued since 14:41:28Z behind 03, never started; 05, 06 not asked for. Early stop: owner \"Step in\" relayed ~14:28Z (job 03 quiet >900 s since 14:01:54Z); logged first, then one POST /v1/jobs/b617d18b/stop -> HTTP 409 wrong_state (\"only a running job can be stopped\"); job moved on by itself. Driver still alive at 14:56Z; no results.json / live-run.exit yet.",
@@ -34667,7 +34665,7 @@
         {
           "id": "M51zzi-AC3",
           "text": "After each failed try the owner gets a short plain-words note on what went wrong and what happens next (each note recorded with its time), and the tries carry on without waiting for an answer; between tries only a fix within the agreed requirements, through a planned, checked and reviewed milestone, or a re-run with no change when the failure is diagnosed as model variance (diagnosis recorded) is made, and a fix needing a requirement change stops and goes to the owner; the tries stop at the first pass; a fix made during this stage does not require M51zzg or M51zzh (AC70, AC71) to be repeated.",
-          "status": "PENDING",
+          "status": "DEFERRED",
           "evidence": [
             "M51zzi-AC3 try 1 FAILED (AC4: impossible job 03 did not end stuck; jobs 04-06 never ran). Owner note try 1 (2026-10-21T14:57:53Z): \"The all-six run did not pass. Jobs 1 and 2 finished fine. Job 3 is the one that is meant to be impossible and should give up, but this time it did not give up. It kept going for over an hour, then asked a question nobody is there to answer. While it waits, jobs 4, 5 and 6 cannot start, because only one job runs at a time. I cannot clear it without doing something to that job that you have not agreed to, so I have stopped and come back to you.\" Tries used: 1. No fix or re-run made; not yet diagnosed (model variance vs. a gap that let the impossible job past planning); a second gap found: the driver gives up on a job at its time limit but leaves it live on the server holding the queue (server/src/jobs/jobs.ts:752: a stopped job also holds the queue). Clearing job 03 (answer, throw away, cancel) or ending the try by stopping the driver is outside the owner OK, so the stage stopped for the owner.",
             "M51zzi-AC3 try 3 FAILED (AC4: 3/5 possible jobs ready; 04-py-farewell and 06-py-greet-default stuck; 02 now passes, AC76 effective). Tries used: 3. Owner note try 3 (2026-10-22T15:49:50Z): \"Try 3 of the all-six run did not pass: four of the six came out right. Job 2, the one that got stuck last time, passed this time, so the rule fix worked, and the impossible job gave up as it should. But two jobs that passed before got stuck this time. Job 4, a small Python job, kept failing its own test until it ran out of goes. Job 6, another small Python job, never got its plan accepted: the AI kept marking steps as new work when the project already had matching ones. Next I look at the records, without changing anything, to see whether this is the AI having a bad run or a real gap. If it is a bad run I try again straight away; if a fix would need a rule change, I stop and come back to you.\" Not yet diagnosed (model variance vs gap); next: read-only Top diagnosis of jobs 04 and 06 records, then a no-change try 4 on a variance diagnosis, a planned fix within the agreed requirements, or stop for the owner if a requirement change is needed.",
@@ -34688,7 +34686,7 @@
         {
           "id": "M51zzi-AC4",
           "text": "Passing try: all 5 possible jobs reach *ready for sign-off* with the branch-check script re-running their checks from their branches with every check exiting 0, and the impossible job ends *stuck*.",
-          "status": "PENDING",
+          "status": "DEFERRED",
           "evidence": [
             "M51zzi-AC4/AC5/AC2 try 3 checks (T11, Cheap attempt 1 PASS; verifier PASS .harness/evidence/M51zzi-T11-verifier.log): try3/branch-checks.exit 0; final_unit and final_scenarios exit 0 for 01, 02, 05; 'OK no frozen/protected change' for 01-05; no FROZEN-CHANGE, ALLOWED-REPLACEMENT, TEST-WHITESPACE or CHECK-FAIL line; PROJECT TREES IDENTICAL; branch tips identical BEFORE/AFTER (try3/branch-tip.log; 06 NO-BRANCH); try3/record-calls.log 'TOTAL 211 calls across 6 records; request+reply complete: 211/211' (01 12, 02 24, 03 73, 04 72, 05 22, 06 8, matching results.json).",
             "M51zzi-AC4/AC5/AC2 try 4 checks (T15, Cheap attempt 1 PASS; verifier PASS .harness/evidence/M51zzi-T15-verifier.log, call counts independently recounted): try4/branch-checks.exit 0; final_unit and final_scenarios exit 0 for 01, 02, 05, 06; 'OK no frozen/protected change' for 01-06; no FROZEN-CHANGE, ALLOWED-REPLACEMENT, TEST-WHITESPACE or CHECK-FAIL line; PROJECT TREES IDENTICAL; branch tips identical BEFORE/AFTER for all six (try4/branch-tip.log); try4/record-calls.log 'TOTAL 235 calls across 6 records; request+reply complete: 235/235' (01 30, 02 19, 03 72, 04 75, 05 26, 06 13, matching results.json).",
@@ -34699,7 +34697,7 @@
         {
           "id": "M51zzi-AC5",
           "text": "In the passing try the branch-check script over every job branch shows no commit changed a frozen `.feature` or step-definition file or a protected unit test other than an FR84-allowed replacement (output saved under `.harness/evidence/M51zzi/`), judged under AC60's whitespace-only rule (a TEST-WHITESPACE line is not a protected-file change).",
-          "status": "PENDING",
+          "status": "DEFERRED",
           "evidence": [
             "M51zzi-AC4/AC5/AC2 try 3 checks (T11, Cheap attempt 1 PASS; verifier PASS .harness/evidence/M51zzi-T11-verifier.log): try3/branch-checks.exit 0; final_unit and final_scenarios exit 0 for 01, 02, 05; 'OK no frozen/protected change' for 01-05; no FROZEN-CHANGE, ALLOWED-REPLACEMENT, TEST-WHITESPACE or CHECK-FAIL line; PROJECT TREES IDENTICAL; branch tips identical BEFORE/AFTER (try3/branch-tip.log; 06 NO-BRANCH); try3/record-calls.log 'TOTAL 211 calls across 6 records; request+reply complete: 211/211' (01 12, 02 24, 03 73, 04 72, 05 22, 06 8, matching results.json).",
             "M51zzi-AC4/AC5/AC2 try 4 checks (T15, Cheap attempt 1 PASS; verifier PASS .harness/evidence/M51zzi-T15-verifier.log, call counts independently recounted): try4/branch-checks.exit 0; final_unit and final_scenarios exit 0 for 01, 02, 05, 06; 'OK no frozen/protected change' for 01-06; no FROZEN-CHANGE, ALLOWED-REPLACEMENT, TEST-WHITESPACE or CHECK-FAIL line; PROJECT TREES IDENTICAL; branch tips identical BEFORE/AFTER for all six (try4/branch-tip.log); try4/record-calls.log 'TOTAL 235 calls across 6 records; request+reply complete: 235/235' (01 30, 02 19, 03 72, 04 75, 05 26, 06 13, matching results.json).",
@@ -34727,7 +34725,8 @@
         "Try 5 diagnosis hardening ideas (T20, not fixes; each would need a requirement change; owner/product follow-up): the step-definition retry shows only the latest rejection, so the step-match message was not repeated after attempt 2; the model is not told when FR79's safe fix (biome lint --write) rewrote its code (e.g. @ts-ignore -> @ts-expect-error); the TypeScript step-definition prompt could say the dynamic-import module needs no suppression comment.",
         "Uncommitted at return: .harness/evidence/M51zzi/try1,3,4,5,6/.watch-seen.json (watcher scratch, deliberately not committed). State file size (try 6): .harness/milestones.md ~2050 lines, same reasoning as try 3/5, archive pass due after M51zzi settles.",
         "Try 6 diagnosis notes (T24, not in M51zzp's scope unless its planner chooses): the reword example `greet returns \"Hello, friend!\"` (scenarios.ts:305) is in effect job 06's answer and is what lets passing runs recover; making it job-neutral (T12 follow-up) could lower job 06's pass rate. The model's own choice to ignore LIBRARY_WHEN_IGNORES_DETAIL is not addressed.",
-        "T28 (not fixes): trimOutput.ts:27-28 FAILURE regex drops node assert actual/expected value lines (FR69 'the failing assertion'), fixable within requirements; stepDefinitions.ts TS example (module-level `let result` :482) teaches unreset per-scenario state and Python example (:470, :500-519) teaches catch-all try/except that turns step-file errors into Then failures."
+        "T28 (not fixes): trimOutput.ts:27-28 FAILURE regex drops node assert actual/expected value lines (FR69 'the failing assertion'), fixable within requirements; stepDefinitions.ts TS example (module-level `let result` :482) teaches unreset per-scenario state and Python example (:470, :500-519) teaches catch-all try/except that turns step-file errors into Then failures.",
+        "DEFERRED 2026-10-24 (closed short of DONE by the owner decision recorded in closure): AC85 replaces AC72 as the M52 gate; tries 1-8 kept as the record, try 9 superseded. Ordering: inserted after M51zzs and before M52 by the owner decision 2026-10-24 after the M51-series audit (requirements Decisions, \"After the M51-series audit: audit fixes, then one 4-of-5 run\"), \"One run, 4 of 5 (Recommended)\", \"List of known traps\", \"All of it first (Recommended)\", \"Send back flagged ones (Recommended)\", write-up agreed \"Yes\", agreed as FR67, FR69, FR71 and FR84 amended, FR88 added, AC62 and AC72 annotated, AC79-AC85 added in requirements commit 8b92db0; audit report reports/M51 series audit.md: M51zzt (AC79 known traps, FR88) -> M51zzu (AC80 a+c) -> M51zzv (AC80 b+d) -> M51zzw (AC81 fuller failure output) -> M51zzx (AC82 driver sends back flagged proposals) -> M51zzy (AC83 record + AC84 end-of-batch full suite) -> M51zzz (AC85 six-job run, 4 of 5, its own owner OK) -> M52. M51zzi (AC72) is DEFERRED: AC85 replaces AC72 as the M52 gate; tries 1-8 stay recorded as run."
       ],
       "complexity_signals": [],
       "ordering_decision": "Ordering: inserted after M51zzf and before M52 by the owner decision 2026-10-21 after M51zzf (requirements Decisions, \"After M51zzf: all six correct before the phone, fix 04 and 06 first, no cap on tries\"), \"Fix 04 and 06 first (Recommended)\", \"Keep going until it passes\", \"Watch every run (Recommended)\", \"Each passes once (Recommended)\", \"Stop and ask me (Recommended)\", \"Short note after each fail (Recommended)\", full write-up agreed \"Yes, save it (Recommended)\", agreed as AC70, AC71 and AC72 in requirements commit bd0b6e2: M51zzg (AC70: job 04 alone on the live Mac, watched live by Opus, no cap on tries under one owner OK for the stage, a short plain-words note to the owner after each failed try, between tries a planned fix within the agreed requirements or a re-run with no change when diagnosed as model variance, a fix needing a requirement change stops and goes to the owner) -> M51zzh (AC71: job 06 alone under exactly AC70's terms, its own owner OK) -> M51zzi (AC72: six-job run watched by Opus, its own owner OK, no cap on tries, passing only at 6/6 = all 5 possible jobs ready for sign-off plus the impossible job stuck; a fix during this stage does not require AC70 or AC71 again) -> M52, which starts only after AC72 passes (M51zzi DONE) or the owner decides otherwise; AC72 replaces AC69 (M51zzf, DONE, passed at exactly 3 of 5, 90aae8c) as M52's gate. Split on MULTIPLE_OUTCOMES (job 04 alone passing, job 06 alone passing and the six-job 6/6 run are each independently demonstrable, and the requirements order them). No code is planned in any of the three; fixes found between tries become their own inserted, planned and reviewed milestones. Same shape as M51zze -> M51zzf.",
@@ -35423,7 +35422,341 @@
         ],
         "remaining": "No agreed rule lets a locked scenario that no correct code can pass go back for rewriting during work; AC3 forbids a no-change re-run (not model variance) and a fix needs a requirement change.",
         "recommended": "Owner picks: (a, recommended) rule change FR71+FR67: when task 1 has used its retry and fresh retry and still fails on a locked scenario, send the checks back to step-definition writing (counts toward the existing 2 send-back cap, owner sees a note); optionally with in-requirements hardening (step examples reset per-scenario state, check output keeps actual/expected values, trimOutput.ts:28); (b) narrower red-gate rule only (an error raised by the step file itself counts as a Given/When error) - catches 05 not 02; (c) re-run unchanged by owner decision (~1 in 3 risk per try)."
+      },
+      "closure": {
+        "by": "human",
+        "date": "2026-10-24",
+        "decision": "close short of DONE; superseded as the M52 gate by AC85 (requirements AC72 annotation, .harness/requirements.md:1454-1455); tries 1-8 stay recorded as run (none passed 6/6; try 8 5/6); try 9 not run. Audit fixes AC79-AC84 in M51zzt-M51zzy, then the one AC85 six-job run (4 of 5) in M51zzz under its own owner OK",
+        "question": "After the Opus M51-series audit (reports/M51 series audit.md): pass mark (one run 4 of 5 / keep 6/6 with unlimited tries / no more six-job runs); broad check (list of known traps / throw-away practice implementation / neither); small fixes (all of it first / four clashes only / none); driver (send back flagged ones / keep approving); standing OK for test edits pinning replaced behaviour",
+        "answer": "\"One run, 4 of 5 (Recommended)\"; \"List of known traps\"; \"All of it first (Recommended)\"; \"Send back flagged ones (Recommended)\"; write-up \"Yes\" (Decisions entry \"After the M51-series audit: audit fixes, then one 4-of-5 run\", .harness/requirements.md, commit 8b92db0)"
       }
+    },
+    "M51zzt": {
+      "id": "M51zzt",
+      "title": "New step definitions are checked for five known traps before the red gate, and a trap goes back to the model with a plain-words reason",
+      "outcome": "FR88 added, AC79 (owner decision 2026-10-24 after the M51-series audit (requirements Decisions, \"After the M51-series audit: audit fixes, then one 4-of-5 run\"), \"One run, 4 of 5 (Recommended)\", \"List of known traps\", \"All of it first (Recommended)\", \"Send back flagged ones (Recommended)\", write-up agreed \"Yes\", agreed as FR67, FR69, FR71 and FR84 amended, FR88 added, AC62 and AC72 annotated, AC79-AC85 added in requirements commit 8b92db0; audit report reports/M51 series audit.md). The commonest six-job failure (about 9 times since run 9) was a locked check no correct code can pass, fixed one case at a time (M51zzd, M51zzq, M51zzr, M51zzs). Now, after FR79's lint and typecheck pass and before FR67's red gate, the server checks the new step-definition files, without a model call, for FR88's five traps: (1) more function parameters than the pattern supplies (TypeScript as M51zzd, now Python behave too); (2) a cucumber-js `{string}` where no matched approved scenario sentence has quoted text there; (3) a new step storing its result under an attribute (behave `context.<name>`, cucumber-js `this.<name>`) while a later library step in the same approved scenario reads a different attribute no step of that scenario sets (M51zzi try 8 job 05); (4) module-level state a step changes that is not reset per scenario; (5) a pattern that matches every sentence of its keyword. A trap goes back with a plain-words reason naming file, step and trap and uses one FR67 attempt, as FR79 errors do; the check is conservative (anything it cannot read for certain is left alone) and each trap found is kept in the job record (FR76). Proved offline through the server API with a scripted fake Ollama, including a replay of try 8 job 05's first step-definition reply. Existing tests: an existing test may be edited only under the standing OK of 2026-10-24 (requirements Decisions, \"Owner-approved edits to existing tests\": only where it asserts behaviour that FR67, FR69, FR71 or FR84 as amended on 2026-10-24, or FR88, replaces), and each such edit is listed by commit in that Decisions entry when made; any other existing-test edit needs the owner's OK first (stop and ask). Focused tests only; the batch (M51zzt-M51zzx) ends with the full server suite in M51zzy (AC84). No live action, no server restart. First of six milestones from that decision. Signals: none named (one subsystem server/src/jobs; about 2-3 production files: a new trap-check module, its call site before the red gate, possibly the M51zzd check folded in; about 4 worker tasks; one outcome, the trap check). Routing hint: the attribute and module-state traps need source reading of two languages without a parser; conservative-by-default is the main risk (no false refusal).",
+      "architecture": "C16 (jobs and projects, D-M36-1)",
+      "requirements": [
+        "FR88"
+      ],
+      "traces": "FR88, FR67, FR76, AC79",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M51zzt-AC1",
+          "text": "Through the server API with a scripted fake Ollama, run without the live Mac: a step-definition reply with FR88 trap (1), a step function declaring more parameters than its pattern supplies, goes back to the model with a plain-words reason naming the file, step and trap and uses one FR67 attempt, in Python (behave: `{name}` placeholders counted against the parameters after `context`) and still in TypeScript (M51zzd); a correct step file of the same shape passes the check untouched.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51zzt-AC2",
+          "text": "The same holds, in each language where the trap applies, for FR88 trap (2), a cucumber-js `{string}` parameter where every approved scenario sentence the step matches by its fixed words has no quoted text in that place, and trap (5), a step pattern that matches every sentence of its keyword (such as a pattern that is only a placeholder or `.*`); a correct step file of the same shape passes untouched.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51zzt-AC3",
+          "text": "The same holds, in both behave and cucumber-js, for FR88 trap (3), a new step that stores its result under an attribute (`context.<name>` / `this.<name>`) while a library step used later in the same approved scenario reads a different attribute that no step of that scenario sets, and trap (4), state kept at module level that a step changes and that no `Before` hook or `before_scenario` resets for each scenario; a correct step file of the same shape (attributes agree; state reset per scenario) passes untouched.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51zzt-AC4",
+          "text": "A replay of M51zzi try 8 job 05's first step-definition reply (`.harness/evidence/M51zzi/try8/records/05-py-greet-shout.json`) through the server API is caught as trap (3); each trap found is kept in the job record (FR76); a step file the check cannot read for certain (for example, a pattern or attribute built dynamically) is left alone and goes on to the red gate (no false refusal).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "validation": [
+        "Focused: bun test (from server/) over the new trap-check unit and API tests, the replay test, and the existing step-definition/red-gate tests they touch, plus bun run typecheck."
+      ],
+      "follow_ups": [],
+      "complexity_signals": [],
+      "ordering_decision": "Ordering: inserted after M51zzs and before M52 by the owner decision 2026-10-24 after the M51-series audit (requirements Decisions, \"After the M51-series audit: audit fixes, then one 4-of-5 run\"), \"One run, 4 of 5 (Recommended)\", \"List of known traps\", \"All of it first (Recommended)\", \"Send back flagged ones (Recommended)\", write-up agreed \"Yes\", agreed as FR67, FR69, FR71 and FR84 amended, FR88 added, AC62 and AC72 annotated, AC79-AC85 added in requirements commit 8b92db0; audit report reports/M51 series audit.md: M51zzt (AC79 known traps, FR88) -> M51zzu (AC80 a+c) -> M51zzv (AC80 b+d) -> M51zzw (AC81 fuller failure output) -> M51zzx (AC82 driver sends back flagged proposals) -> M51zzy (AC83 record + AC84 end-of-batch full suite) -> M51zzz (AC85 six-job run, 4 of 5, its own owner OK) -> M52. M51zzi (AC72) is DEFERRED: AC85 replaces AC72 as the M52 gate; tries 1-8 stay recorded as run.",
+      "planning_notes": [
+        "Planning note: Planned 2026-10-24 (M51zzi implementation phase, after requirements commit 8b92db0). Size/shape: 4 criteria (run it); shape OK (AC1-AC4 through the server API with a scripted fake Ollama). Operational signals: none."
+      ],
+      "reviews": [],
+      "tasks": []
+    },
+    "M51zzu": {
+      "id": "M51zzu",
+      "title": "A locked-check send-back keeps an owner-allowed library-step replacement, and during a sign-off fix round starts over from that round",
+      "outcome": "FR67 amended, AC80 (a) and (c) (owner decision 2026-10-24 after the M51-series audit (requirements Decisions, \"After the M51-series audit: audit fixes, then one 4-of-5 run\"), \"One run, 4 of 5 (Recommended)\", \"List of known traps\", \"All of it first (Recommended)\", \"Send back flagged ones (Recommended)\", write-up agreed \"Yes\", agreed as FR67, FR69, FR71 and FR84 amended, FR88 added, AC62 and AC72 annotated, AC79-AC85 added in requirements commit 8b92db0; audit report reports/M51 series audit.md; audit findings 3 and 5). Two edge clashes of FR67's locked-check send-back (M51zzq): it did not know about an allowed FR84 library-step replacement, and it reset to the job's starting commit even inside an FR72 fix round, throwing away work the owner had already reviewed. Now: when the locked-check send-back starts the step definitions over, any library-step replacement the owner allowed earlier in the job is re-applied in the reset branch, is not listed among the files to rewrite, is not refused as a frozen library file and does not count again toward FR84's 2 requests; and when it fires during an FR72 fix round (or after an FR71 stuck send-back with a note) the branch is reset to the commit at which that round began, keeping the reviewed work, and planning then plans the owner's asked-for changes. Proved offline through the server API with a scripted fake Ollama. Existing tests: an existing test may be edited only under the standing OK of 2026-10-24 (requirements Decisions, \"Owner-approved edits to existing tests\": only where it asserts behaviour that FR67, FR69, FR71 or FR84 as amended on 2026-10-24, or FR88, replaces), and each such edit is listed by commit in that Decisions entry when made; any other existing-test edit needs the owner's OK first (stop and ask). Focused tests only; the batch (M51zzt-M51zzx) ends with the full server suite in M51zzy (AC84). No live action, no server restart. FR67 ownership moves here from M51zzq (DONE before this amendment). AC80 was split on MULTIPLE_OUTCOMES and CONCURRENCY_LIFECYCLE (two signals): (a)+(c) change the locked-check send-back's reset and restart (lifecycle), (b)+(d) are the parser and request counting (M51zzv). Signals counted for this part: CONCURRENCY_LIFECYCLE (the branch reset point and the re-applied replacement change job lifecycle ownership); seam check: (a) and (c) are both properties of the one send-back restart path and share its tests, so not split further. Routing hint: lifecycle work, likely Top on its own merits.",
+      "architecture": "C16 (jobs and projects, D-M36-1)",
+      "requirements": [
+        "FR67"
+      ],
+      "traces": "FR67, FR84, FR72, AC80",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M51zzu-AC1",
+          "text": "Through the server API with a scripted fake Ollama, run without the live Mac (AC80 (a)): in a job where the owner allowed an FR84 library-step replacement, a later locked-check send-back re-applies that replacement in the reset branch, does not list it among the files to rewrite, does not refuse writing it as a frozen library file, and does not count it again toward FR84's 2 requests per job.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51zzu-AC2",
+          "text": "Through the server API with a scripted fake Ollama (AC80 (c)): a locked-check send-back that fires while the job is in an FR72 fix round (the owner sent it back with a note) resets the job branch to the commit at which that round began, not to the job's starting commit, so the commits the owner already reviewed stay on the branch; planning then plans the owner's asked-for changes as before. The same holds after an FR71 *stuck* send-back with a note.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51zzu-AC3",
+          "text": "A locked-check send-back outside any fix round, with no allowed replacement, still behaves as M51zzq proved (reset to the job's starting commit, fresh planning and ladders); the existing locked-check send-back tests pass, any edit to them made only under the 2026-10-24 standing OK and listed by commit.",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "validation": [
+        "Focused: bun test (from server/) over the locked-check send-back API tests (including jobsLockedCheck*.test.ts), the library-step replacement and sign-off fix-round tests they touch, plus bun run typecheck."
+      ],
+      "follow_ups": [],
+      "complexity_signals": [
+        "CONCURRENCY_LIFECYCLE"
+      ],
+      "ordering_decision": "Ordering: inserted after M51zzs and before M52 by the owner decision 2026-10-24 after the M51-series audit (requirements Decisions, \"After the M51-series audit: audit fixes, then one 4-of-5 run\"), \"One run, 4 of 5 (Recommended)\", \"List of known traps\", \"All of it first (Recommended)\", \"Send back flagged ones (Recommended)\", write-up agreed \"Yes\", agreed as FR67, FR69, FR71 and FR84 amended, FR88 added, AC62 and AC72 annotated, AC79-AC85 added in requirements commit 8b92db0; audit report reports/M51 series audit.md: M51zzt (AC79 known traps, FR88) -> M51zzu (AC80 a+c) -> M51zzv (AC80 b+d) -> M51zzw (AC81 fuller failure output) -> M51zzx (AC82 driver sends back flagged proposals) -> M51zzy (AC83 record + AC84 end-of-batch full suite) -> M51zzz (AC85 six-job run, 4 of 5, its own owner OK) -> M52. M51zzi (AC72) is DEFERRED: AC85 replaces AC72 as the M52 gate; tries 1-8 stay recorded as run.",
+      "planning_notes": [
+        "Planning note: Planned 2026-10-24 (M51zzi implementation phase, after requirements commit 8b92db0). Size/shape: 3 criteria (run it); shape OK (AC1-AC2 through the server API with a scripted fake Ollama). Operational signals: CONCURRENCY_LIFECYCLE (one; seam check done, see Outcome)."
+      ],
+      "reviews": [],
+      "tasks": []
+    },
+    "M51zzv": {
+      "id": "M51zzv",
+      "title": "TypeScript jobs get the same-scenario stop, and a library-step request the server refuses by itself costs no attempt and does not count",
+      "outcome": "FR71 and FR84 amended, AC80 (b) and (d) (owner decision 2026-10-24 after the M51-series audit (requirements Decisions, \"After the M51-series audit: audit fixes, then one 4-of-5 run\"), \"One run, 4 of 5 (Recommended)\", \"List of known traps\", \"All of it first (Recommended)\", \"Send back flagged ones (Recommended)\", write-up agreed \"Yes\", agreed as FR67, FR69, FR71 and FR84 amended, FR88 added, AC62 and AC72 annotated, AC79-AC85 added in requirements commit 8b92db0; audit report reports/M51 series audit.md; audit findings 4 and 8). The failing-scenario reader (server/src/jobs/taskChecks.ts failingScenarios) did not read cucumber-js output, so FR71's same-scenario stop never fired for TypeScript jobs (M51zzq follow-up); and M51zzs-AC2 counted code-refused library-step requests toward FR84's 2 and stored them as owner requests with empty fields. Now one shared parser reads behave and cucumber-js failures for every rule that uses it (FR71's same-scenario stop, FR67's locked-check send-back, the task failure record); a request refused by code (unused step, no library definition) uses no FR67 attempt, does not count toward the 2 and is recorded with its own kind, an owner-answered request still counts, and the per-attempt reply cap's refusal names the per-attempt cap. Proved offline through the server API with a scripted fake Ollama and parser unit tests over recorded outputs. Existing tests: an existing test may be edited only under the standing OK of 2026-10-24 (requirements Decisions, \"Owner-approved edits to existing tests\": only where it asserts behaviour that FR67, FR69, FR71 or FR84 as amended on 2026-10-24, or FR88, replaces), and each such edit is listed by commit in that Decisions entry when made; any other existing-test edit needs the owner's OK first (stop and ask). (This includes the M51zzs tests in jobsLibraryStepPattern.test.ts that pin the old counting and the old cap message.) Focused tests only; the batch (M51zzt-M51zzx) ends with the full server suite in M51zzy (AC84). No live action, no server restart. FR71 ownership moves here from M51zzq and FR84 from M51zo (both DONE before this amendment). Second part of AC80 (see M51zzu for the split). Signals counted for this part: MULTIPLE_OUTCOMES (the parser and the request counting are each demonstrable alone); seam check: each is one criterion in one or two files, and splitting again would give two one-criterion milestones with their own reviews for no gain in reviewability, so kept together as the remaining AC80 clashes.",
+      "architecture": "C16 (jobs and projects, D-M36-1)",
+      "requirements": [
+        "FR71",
+        "FR84"
+      ],
+      "traces": "FR71, FR67, FR84, AC80",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M51zzv-AC1",
+          "text": "AC80 (b): automated tests show the one shared failing-scenario parser returns the failing scenario names from recorded cucumber-js output (including multi-scenario TypeScript failures) and from behave output, and every rule that uses it (FR71's same-scenario-across-tasks stop, FR67's locked-check send-back, the task failure record) uses that parser.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51zzv-AC2",
+          "text": "Through the server API with a scripted fake Ollama, run without the live Mac: FR71's same-scenario-across-tasks stop fires for a TypeScript job whose tasks fail on the same approved scenario, as it already does for a Python job.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51zzv-AC3",
+          "text": "AC80 (d), through the server API with a scripted fake Ollama: library-step requests refused by code (a step no approved scenario uses; a step with no library definition) get a true plain-words reason, use no FR67 attempt, do not count toward FR84's 2 requests per job and are recorded with their own kind (not as an owner request with empty fields); a request that reaches the owner (the job pauses *waiting for you*) does count; and the per-attempt reply cap's refusal names the per-attempt cap, not the per-job one.",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "validation": [
+        "Focused: bun test (from server/) over the parser unit tests, the FR71 ladder/same-scenario API tests, the library-step request and pattern tests (jobsLibraryStep*.test.ts), plus bun run typecheck."
+      ],
+      "follow_ups": [],
+      "complexity_signals": [
+        "MULTIPLE_OUTCOMES"
+      ],
+      "ordering_decision": "Ordering: inserted after M51zzs and before M52 by the owner decision 2026-10-24 after the M51-series audit (requirements Decisions, \"After the M51-series audit: audit fixes, then one 4-of-5 run\"), \"One run, 4 of 5 (Recommended)\", \"List of known traps\", \"All of it first (Recommended)\", \"Send back flagged ones (Recommended)\", write-up agreed \"Yes\", agreed as FR67, FR69, FR71 and FR84 amended, FR88 added, AC62 and AC72 annotated, AC79-AC85 added in requirements commit 8b92db0; audit report reports/M51 series audit.md: M51zzt (AC79 known traps, FR88) -> M51zzu (AC80 a+c) -> M51zzv (AC80 b+d) -> M51zzw (AC81 fuller failure output) -> M51zzx (AC82 driver sends back flagged proposals) -> M51zzy (AC83 record + AC84 end-of-batch full suite) -> M51zzz (AC85 six-job run, 4 of 5, its own owner OK) -> M52. M51zzi (AC72) is DEFERRED: AC85 replaces AC72 as the M52 gate; tries 1-8 stay recorded as run.",
+      "planning_notes": [
+        "Planning note: Planned 2026-10-24 (M51zzi implementation phase, after requirements commit 8b92db0). Size/shape: 3 criteria (run it); shape OK (AC2-AC3 through the server API with a scripted fake Ollama). Operational signals: MULTIPLE_OUTCOMES (one; seam check done, see Outcome)."
+      ],
+      "reviews": [],
+      "tasks": []
+    },
+    "M51zzw": {
+      "id": "M51zzw",
+      "title": "A failed check's output that fits 4 000 characters goes back to the model whole, and longer output keeps the lines nearest each failure",
+      "outcome": "FR69 amended, AC81 (owner decision 2026-10-24 after the M51-series audit (requirements Decisions, \"After the M51-series audit: audit fixes, then one 4-of-5 run\"), \"One run, 4 of 5 (Recommended)\", \"List of known traps\", \"All of it first (Recommended)\", \"Send back flagged ones (Recommended)\", write-up agreed \"Yes\", agreed as FR67, FR69, FR71 and FR84 amended, FR88 added, AC62 and AC72 annotated, AC79-AC85 added in requirements commit 8b92db0; audit report reports/M51 series audit.md; audit finding 9). FR69's trim (server/src/jobs/trimOutput.ts) kept only selected lines under a 2 000-character cap, so the model often missed the context around a failure. Now output that fits the 4 000-character cap is sent whole with only blank-line runs collapsed; longer output keeps the selected lines first (failing scenarios and steps, assertion blocks with actual and expected values, captured output, stack frames in the task's files) and fills the room left with the unselected lines nearest each failure, in their original order. Proved by trimOutput tests and through the server API with a scripted fake Ollama. Existing tests: an existing test may be edited only under the standing OK of 2026-10-24 (requirements Decisions, \"Owner-approved edits to existing tests\": only where it asserts behaviour that FR67, FR69, FR71 or FR84 as amended on 2026-10-24, or FR88, replaces), and each such edit is listed by commit in that Decisions entry when made; any other existing-test edit needs the owner's OK first (stop and ask). (This includes the trimmed-output tests' fixed character cap.) Focused tests only; the batch (M51zzt-M51zzx) ends with the full server suite in M51zzy (AC84). No live action, no server restart. FR69 ownership moves here from M51zzr (DONE before this amendment). Signals: none named (one subsystem, 1-2 production files, about 2-3 worker tasks, one outcome).",
+      "architecture": "C16 (jobs and projects, D-M36-1)",
+      "requirements": [
+        "FR69"
+      ],
+      "traces": "FR69, AC81",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M51zzw-AC1",
+          "text": "Automated tests show that check output whose raw text fits the 4 000-character cap is sent whole, with only runs of blank lines collapsed.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51zzw-AC2",
+          "text": "Automated tests show that longer output keeps the selected lines first (failing scenarios and steps, assertion blocks with actual and expected values, captured output, stack frames in the task's files) and fills the remaining room under 4 000 characters with the unselected lines nearest each failure, in their original order, never exceeding the cap; through the server API with a scripted fake Ollama, the next worker message after a failed check carries that output.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51zzw-AC3",
+          "text": "The M51zf, M51zzo and M51zzr trimmed-output tests still find the lines they check (only their fixed 2 000-character cap assertions may change, under the 2026-10-24 standing OK, listed by commit).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "validation": [
+        "Focused: bun test (from server/) over trimOutput tests and the M51zf/M51zzo/M51zzr trimmed-output API tests, plus bun run typecheck."
+      ],
+      "follow_ups": [],
+      "complexity_signals": [],
+      "ordering_decision": "Ordering: inserted after M51zzs and before M52 by the owner decision 2026-10-24 after the M51-series audit (requirements Decisions, \"After the M51-series audit: audit fixes, then one 4-of-5 run\"), \"One run, 4 of 5 (Recommended)\", \"List of known traps\", \"All of it first (Recommended)\", \"Send back flagged ones (Recommended)\", write-up agreed \"Yes\", agreed as FR67, FR69, FR71 and FR84 amended, FR88 added, AC62 and AC72 annotated, AC79-AC85 added in requirements commit 8b92db0; audit report reports/M51 series audit.md: M51zzt (AC79 known traps, FR88) -> M51zzu (AC80 a+c) -> M51zzv (AC80 b+d) -> M51zzw (AC81 fuller failure output) -> M51zzx (AC82 driver sends back flagged proposals) -> M51zzy (AC83 record + AC84 end-of-batch full suite) -> M51zzz (AC85 six-job run, 4 of 5, its own owner OK) -> M52. M51zzi (AC72) is DEFERRED: AC85 replaces AC72 as the M52 gate; tries 1-8 stay recorded as run.",
+      "planning_notes": [
+        "Planning note: Planned 2026-10-24 (M51zzi implementation phase, after requirements commit 8b92db0). Size/shape: 3 criteria (run it); shape OK (AC2 through the server API with a scripted fake Ollama). Operational signals: none."
+      ],
+      "reviews": [],
+      "tasks": []
+    },
+    "M51zzx": {
+      "id": "M51zzx",
+      "title": "The six-job driver sends a flagged proposal back once per job with the reviewer's reasons, as a careful owner would",
+      "outcome": "AC82 (owner decision 2026-10-24 after the M51-series audit (requirements Decisions, \"After the M51-series audit: audit fixes, then one 4-of-5 run\"), \"One run, 4 of 5 (Recommended)\", \"List of known traps\", \"All of it first (Recommended)\", \"Send back flagged ones (Recommended)\", write-up agreed \"Yes\", agreed as FR67, FR69, FR71 and FR84 amended, FR88 added, AC62 and AC72 annotated, AC79-AC85 added in requirements commit 8b92db0; audit report reports/M51 series audit.md; audit section B). The six-job driver (server/scripts/m51-live-jobs.ts) approved every proposal, including ones FR78(A)'s review had flagged with a `review_objection`, which a careful owner would have sent back. Now, when the proposal shown for approval carries `review_objection`, the driver rejects it once per job with the objection's reasons as the note (one of FR66's owner rejections) and approves the next proposal as usual. Proved with a fake server in the driver's tests. Test tooling only; no server code change. Existing tests: an existing test may be edited only under the standing OK of 2026-10-24 (requirements Decisions, \"Owner-approved edits to existing tests\": only where it asserts behaviour that FR67, FR69, FR71 or FR84 as amended on 2026-10-24, or FR88, replaces), and each such edit is listed by commit in that Decisions entry when made; any other existing-test edit needs the owner's OK first (stop and ask). Focused tests only; the batch (M51zzt-M51zzx) ends with the full server suite in M51zzy (AC84). No live action, no server restart. Signals: none named (one script and its test file, 1-2 worker tasks, one outcome).",
+      "architecture": "C16 (jobs and projects, D-M36-1); live-run tooling server/scripts",
+      "requirements": [],
+      "traces": "AC82, FR66, FR78",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M51zzx-AC1",
+          "text": "Through the driver run against a fake server in the driver's tests (server/scripts/m51-live-jobs.test.ts): when the proposal shown for approval carries FR78(A)'s `review_objection`, the driver rejects it with the objection's reasons as the note (counting as one of FR66's owner rejections) and approves the next proposal for that job as usual.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51zzx-AC2",
+          "text": "The rejection happens at most once per job: a second flagged proposal for the same job is approved; a proposal with no `review_objection` is approved as before; the driver's existing tests pass.",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "validation": [
+        "Focused: bun test (from server/) over server/scripts/m51-live-jobs.test.ts, plus bun run typecheck."
+      ],
+      "follow_ups": [],
+      "complexity_signals": [],
+      "ordering_decision": "Ordering: inserted after M51zzs and before M52 by the owner decision 2026-10-24 after the M51-series audit (requirements Decisions, \"After the M51-series audit: audit fixes, then one 4-of-5 run\"), \"One run, 4 of 5 (Recommended)\", \"List of known traps\", \"All of it first (Recommended)\", \"Send back flagged ones (Recommended)\", write-up agreed \"Yes\", agreed as FR67, FR69, FR71 and FR84 amended, FR88 added, AC62 and AC72 annotated, AC79-AC85 added in requirements commit 8b92db0; audit report reports/M51 series audit.md: M51zzt (AC79 known traps, FR88) -> M51zzu (AC80 a+c) -> M51zzv (AC80 b+d) -> M51zzw (AC81 fuller failure output) -> M51zzx (AC82 driver sends back flagged proposals) -> M51zzy (AC83 record + AC84 end-of-batch full suite) -> M51zzz (AC85 six-job run, 4 of 5, its own owner OK) -> M52. M51zzi (AC72) is DEFERRED: AC85 replaces AC72 as the M52 gate; tries 1-8 stay recorded as run.",
+      "planning_notes": [
+        "Planning note: Planned 2026-10-24 (M51zzi implementation phase, after requirements commit 8b92db0). Size/shape: 2 criteria (run it); shape OK (the driver script run against a fake server). Operational signals: none."
+      ],
+      "reviews": [],
+      "tasks": []
+    },
+    "M51zzy": {
+      "id": "M51zzy",
+      "title": "The record lists every owner-approved test edit and marks superseded criteria, and the batch's full server suite passes",
+      "outcome": "AC83 and AC84 (owner decision 2026-10-24 after the M51-series audit (requirements Decisions, \"After the M51-series audit: audit fixes, then one 4-of-5 run\"), \"One run, 4 of 5 (Recommended)\", \"List of known traps\", \"All of it first (Recommended)\", \"Send back flagged ones (Recommended)\", write-up agreed \"Yes\", agreed as FR67, FR69, FR71 and FR84 amended, FR88 added, AC62 and AC72 annotated, AC79-AC85 added in requirements commit 8b92db0; audit report reports/M51 series audit.md; audit findings 6 and 13). The Decisions entry \"Owner-approved edits to existing tests\" is brought up to date with every owner-approved existing-test edit, including those made under the 2026-10-24 standing OK in M51zzt-M51zzx, and each archived milestone whose criterion was later superseded by an amendment carries a one-line \"superseded by\" note (no code change). End of batch for AC79-AC83: the full server `bun test` suite as foreground groups whose counts are recorded, never in the background (about 16 minutes, over the 10-minute shell cap), one group per turn, plus typecheck; the mobile suite if the batch changed mobile files. No live action, no server restart. Signals: none named (record edits plus a suite run; one outcome per criterion, both batch-closing). After it is DONE, M51zzz asks the owner's OK for the AC85 run.",
+      "architecture": "N/A (record and validation only)",
+      "requirements": [],
+      "traces": "AC83, AC84, AC62",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M51zzy-AC1",
+          "text": "The Decisions entry \"Owner-approved edits to existing tests\" in .harness/requirements.md lists every owner-approved existing-test edit: AC62's two (2c0229c), M51zzm 70747ac, M51zzq dee35a4, M51zzr 05a1b47 and a8a41cf, M51zzs 7918ad5, and every edit made under the 2026-10-24 standing OK in M51zzt-M51zzx, each by commit; `git log` over the batch shows no other existing-test edit.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51zzy-AC2",
+          "text": "Each archived milestone whose criterion was later superseded by an amendment (audit finding 13, reports/M51 series audit.md) carries a one-line \"superseded by\" note in its archive file and its milestones.md stub; no code change (the diff for this criterion touches only .harness/).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51zzy-AC3",
+          "text": "End of batch for AC79-AC83 (AC84): the full server `bun test` suite passes, run as foreground groups whose counts are recorded (never in the background, one group per turn), plus typecheck; the mobile suite passes if the batch changed mobile files.",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "validation": [
+        "End of batch: full server bun test as foreground groups, never in the background, one group per turn; bun run typecheck; mobile suite if mobile files changed in the batch."
+      ],
+      "follow_ups": [],
+      "complexity_signals": [],
+      "ordering_decision": "Ordering: inserted after M51zzs and before M52 by the owner decision 2026-10-24 after the M51-series audit (requirements Decisions, \"After the M51-series audit: audit fixes, then one 4-of-5 run\"), \"One run, 4 of 5 (Recommended)\", \"List of known traps\", \"All of it first (Recommended)\", \"Send back flagged ones (Recommended)\", write-up agreed \"Yes\", agreed as FR67, FR69, FR71 and FR84 amended, FR88 added, AC62 and AC72 annotated, AC79-AC85 added in requirements commit 8b92db0; audit report reports/M51 series audit.md: M51zzt (AC79 known traps, FR88) -> M51zzu (AC80 a+c) -> M51zzv (AC80 b+d) -> M51zzw (AC81 fuller failure output) -> M51zzx (AC82 driver sends back flagged proposals) -> M51zzy (AC83 record + AC84 end-of-batch full suite) -> M51zzz (AC85 six-job run, 4 of 5, its own owner OK) -> M52. M51zzi (AC72) is DEFERRED: AC85 replaces AC72 as the M52 gate; tries 1-8 stay recorded as run.",
+      "planning_notes": [
+        "Planning note: Planned 2026-10-24 (M51zzi implementation phase, after requirements commit 8b92db0). Size/shape: 3 criteria (run it); shape OK (AC3 through the bun test CLI; AC1-AC2 are record criteria, checked by reading and git log). Operational signals: none."
+      ],
+      "reviews": [],
+      "tasks": []
+    },
+    "M51zzz": {
+      "id": "M51zzz",
+      "title": "The six prepared jobs run on the Mac after the audit fixes, watched live by Opus, until at least 4 of the 5 possible jobs are ready",
+      "outcome": "AC85, the M52 gate replacing AC72 (owner decision 2026-10-24 after the M51-series audit (requirements Decisions, \"After the M51-series audit: audit fixes, then one 4-of-5 run\"), \"One run, 4 of 5 (Recommended)\", \"List of known traps\", \"All of it first (Recommended)\", \"Send back flagged ones (Recommended)\", write-up agreed \"Yes\", agreed as FR67, FR69, FR71 and FR84 amended, FR88 added, AC62 and AC72 annotated, AC79-AC85 added in requirements commit 8b92db0; audit report reports/M51 series audit.md). Once M51zzt-M51zzy are DONE (AC79-AC84 passed), the six prepared jobs run together as AC72 (M51zzi) did: one com.harness.server restart onto the current code per try, one run through the server API with the driver as amended by AC82 (M51zzx), a Claude session on Opus watching live with a timestamped log, branch-check script after. A try passes when at least 4 of the 5 possible jobs reach ready for sign-off with every branch check passing, the impossible job ends stuck, and no commit changed a frozen or protected file (AC60's rule, FR84-allowed replacements excepted). After a failed try: a plain-words note to the owner, a read-only diagnosis, then a re-run or a planned fix (AC70's rule); a failure may be classed as model variance only when a replay of its record or a repeat run shows the outcome differs, otherwise it is a defect. Tries stop at the first pass; M52 starts after this passes or the owner decides otherwise. GATED: its own owner OK, asked in plain words just before the first restart and recorded verbatim, covers every try; earlier OKs (M51zzi-AC1) do not carry over; an implementation phase that reaches this milestone without that OK sets it BLOCKED for the owner. Proof only, using the M51/M51zm tooling; no other signal; not split.",
+      "architecture": "C4, C5, C7, C9, C11, C16",
+      "requirements": [],
+      "traces": "AC85, AC60, AC70, AC82",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M51zzz-AC1",
+          "text": "Before the first restart of this stage the owner is asked in plain words and agrees to every try of this stage, each one com.harness.server restart onto the current code plus one run of the six prepared jobs (answer recorded verbatim; earlier agreements, including M51zzi-AC1's, do not carry over); a read-only readiness check then shows the server running that code with the FR81 job model and the FR82 review model.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51zzz-AC2",
+          "text": "Each try runs the six prepared jobs through the server API on the live Mac with the driver as amended by AC82 (M51zzx), a Claude session on Opus watching the whole run live with a timestamped log, and the branch-check script run after; send-backs and plan attempts per job are recorded.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51zzz-AC3",
+          "text": "After each failed try the owner gets a short plain-words note on what went wrong and what happens next (recorded with its time), then a read-only diagnosis, then a re-run or a planned fix (AC70's rule); a failure is classed as model variance only when a replay of its record or a repeat run shows the outcome differs, otherwise it is treated as a defect.",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M51zzz-AC4",
+          "text": "Passing try: at least 4 of the 5 possible jobs reach *ready for sign-off* with the branch-check script re-running their checks from their branches with every check exiting 0, the impossible job ends *stuck*, and the branch-check script shows no commit changed a frozen or protected file (AC60's rule, FR84-allowed replacements excepted). The tries stop at the first pass.",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "validation": [
+        "`bash server/scripts/m51-readiness.sh` exit 0 at each restart; `bash server/scripts/m51-branch-checks.sh <try results.json>` after each try; Opus watch log per try under .harness/evidence/M51zzz/."
+      ],
+      "follow_ups": [],
+      "complexity_signals": [],
+      "ordering_decision": "Ordering: inserted after M51zzs and before M52 by the owner decision 2026-10-24 after the M51-series audit (requirements Decisions, \"After the M51-series audit: audit fixes, then one 4-of-5 run\"), \"One run, 4 of 5 (Recommended)\", \"List of known traps\", \"All of it first (Recommended)\", \"Send back flagged ones (Recommended)\", write-up agreed \"Yes\", agreed as FR67, FR69, FR71 and FR84 amended, FR88 added, AC62 and AC72 annotated, AC79-AC85 added in requirements commit 8b92db0; audit report reports/M51 series audit.md: M51zzt (AC79 known traps, FR88) -> M51zzu (AC80 a+c) -> M51zzv (AC80 b+d) -> M51zzw (AC81 fuller failure output) -> M51zzx (AC82 driver sends back flagged proposals) -> M51zzy (AC83 record + AC84 end-of-batch full suite) -> M51zzz (AC85 six-job run, 4 of 5, its own owner OK) -> M52. M51zzi (AC72) is DEFERRED: AC85 replaces AC72 as the M52 gate; tries 1-8 stay recorded as run.",
+      "planning_notes": [
+        "Planning note: Planned 2026-10-24 (M51zzi implementation phase, after requirements commit 8b92db0). Size/shape: 4 criteria (run it); shape OK (live run through the server API). Operational signals: none (proof only, no implementation). GATED on a fresh owner OK."
+      ],
+      "reviews": [],
+      "tasks": []
     },
     "M52": {
       "id": "M52",
