@@ -2002,7 +2002,8 @@ C16 (jobs and projects, D-M36-1)
 ### Evidence
 
 - T1 — Python trap (1), traps (2) and (5), call site: Mid attempt 3, PASS (routed Mid: ORDINARY_IMPLEMENTATION) — commit cfcd8d2; verifier .harness/evidence/M51zzt-T1-verifier.log: packet Tests exit 0 29/0, tsc 0; no-false-refusal groups 31/0, 37/0; no existing test edited.
-- T2 (trap 4) and T3 (trap 3 + try 8 job 05 replay, AC4): TODO, packets .harness/tasks/M51zzt-T2.md, M51zzt-T3.md (routed Mid).
+- T2 — trap (4) module-level state: Mid attempt 3 stopped (FAIL by packet rule: existing test jobsStepDefinitionReview.test.ts M51x-AC3 fixture has trap (4)); orchestrator judged the standing OK covers it (the test asserts that leaking file passes review, behaviour FR88 replaces), amended the packet for one fixture edit; Mid continuation, PASS — commit 7daac4d; verifier .harness/evidence/M51zzt-T2-verifier.log: packet Tests exit 0 31/0, tsc 0; no-false-refusal groups 31/0, 37/0; existing-test edit listed in requirements Decisions.
+- T3 (trap 3 + try 8 job 05 replay, AC4): TODO, packet .harness/tasks/M51zzt-T3.md (routed Mid).
 
 ### Validation
 

@@ -2478,7 +2478,7 @@ All proven against the live Mac Studio and Ollama, not mocks.
   (owner "Yes", 2026-10-24): an existing test may be edited only where it asserts behaviour that
   FR67, FR69, FR71 or FR84 as amended on 2026-10-24, or FR88, replaces — including the M51zzs tests
   `jobsLibraryStepPattern.test.ts` that pin the old counting and the old cap message, and the
-  trimmed-output tests' fixed character cap; each such edit is listed here by commit when made.
+  trimmed-output tests' fixed character cap; each such edit is listed here by commit when made. M51zzt 7daac4d (`jobsStepDefinitionReview.test.ts` M51x-AC3 `bareSteps` fixture: `Before` reset of its module-level `greeting`, FR88 trap (4)).
   Any other existing-test edit still needs the owner's OK first.
 
 ## Open Questions

@@ -35515,8 +35515,25 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "trap (4) module-state reading in two languages, conservative"
           },
-          "attempts": [],
-          "status": "TODO"
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "FAIL",
+              "artifact": ".harness/evidence/M51zzt-T2-worker.log",
+              "detail": "trap (4) implemented and green, stopped by packet rule: existing test jobsStepDefinitionReview.test.ts M51x-AC3 bareSteps fixture has trap (4); orchestrator judged the 2026-10-24 standing OK covers it (FR88 replaces that test's asserted behaviour) and amended the packet for one fixture edit"
+            },
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "continuation": true,
+              "artifact": ".harness/evidence/M51zzt-T2-worker-g1.log",
+              "verifier": ".harness/evidence/M51zzt-T2-verifier.log",
+              "detail": "commit 7daac4d: fixture edit (Before reset of module-level greeting) listed in requirements Decisions; verifier packet Tests exit 0 31/0, tsc 0; no-false-refusal groups 31/0 and 37/0; tests weakened NO; note: server's own TS example checked via embedded copy in the unit test"
+            }
+          ],
+          "status": "ACCEPTED"
         },
         {
           "id": "M51zzt-T3",
