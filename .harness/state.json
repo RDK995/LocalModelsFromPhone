@@ -36244,14 +36244,17 @@
           "text": "Before the first restart of this stage the owner is asked in plain words and agrees to every try of this stage, each one com.harness.server restart onto the current code plus one run of the six prepared jobs (answer recorded verbatim; earlier agreements, including M51zzi-AC1's, do not carry over); a read-only readiness check then shows the server running that code with the FR81 job model and the FR82 review model.",
           "status": "PENDING",
           "evidence": [
-            "Owner OK 2026-10-24 (asked in plain words by the implement session before any restart; covers every try of M51zzz). Question, verbatim: \"Here's the run itself. The server gets restarted on the latest code. Then all six practice jobs run together, with me watching live. The pass mark is at least 4 of the 5 jobs that can be done, plus the one impossible job ending as stuck. If a try fails, you get a short note, I work out why, and then I either run it again or plan a fix. That repeats until a try passes. You haven't agreed to this round yet. Earlier agreements don't count for it. Do you agree to every try of it?\" Answer, verbatim: \"Yes, run all six\" (option description: \"Restart the server and run the six jobs, trying again after any failure until one try passes. Each try takes a few hours of the Mac's time.\")"
+            "Owner OK 2026-10-24 (asked in plain words by the implement session before any restart; covers every try of M51zzz). Question, verbatim: \"Here's the run itself. The server gets restarted on the latest code. Then all six practice jobs run together, with me watching live. The pass mark is at least 4 of the 5 jobs that can be done, plus the one impossible job ending as stuck. If a try fails, you get a short note, I work out why, and then I either run it again or plan a fix. That repeats until a try passes. You haven't agreed to this round yet. Earlier agreements don't count for it. Do you agree to every try of it?\" Answer, verbatim: \"Yes, run all six\" (option description: \"Restart the server and run the six jobs, trying again after any failure until one try passes. Each try takes a few hours of the Mac's time.\")",
+            "Readiness half (try 1): T1 (Mid attempt 3, sonnet) PASS, verifier PASS (.harness/evidence/M51zzz-T1-verifier.log): exactly one kickstart at 2026-10-24T18:09:00Z, pid 21594 (runs 24) -> 35877 (runs 25), started 19 s after HEAD b99eeaf's commit time; readiness.exit 0, no FAIL; job model qwen3-coder-next:latest num_ctx 32768, review model qwen3.8:27b, Ollama 0.32.14; 137 jobs all terminal before and after (.harness/evidence/M51zzz/try1/{pre-restart,restart,readiness}.log)."
           ]
         },
         {
           "id": "M51zzz-AC2",
           "text": "Each try runs the six prepared jobs through the server API on the live Mac with the driver as amended by AC82 (M51zzx), a Claude session on Opus watching the whole run live with a timestamped log, and the branch-check script run after; send-backs and plan attempts per job are recorded.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "Try 1 launch: driver launched once detached at 2026-10-24T18:09Z, pid 36020, all six specs, default limits (.harness/evidence/M51zzz/try1/launch.log, live-run.log); 01-ts-farewell 26e75636 ended stuck after 20.1 s ('The model gave no usable scenario proposal in 3 attempts', 4 model calls). Watch: T2 running."
+          ]
         },
         {
           "id": "M51zzz-AC3",
@@ -36289,7 +36292,34 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "live Mac operation with one owner-consented restart and one detached launch"
           },
-          "attempts": [],
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "verifier": "PASS, .harness/evidence/M51zzz-T1-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": null
+        },
+        {
+          "id": "M51zzz-T2",
+          "title": "try 1: Opus live watch to driver exit",
+          "packet": ".harness/tasks/M51zzz-T2.md",
+          "routing": {
+            "tier": "Top",
+            "model": "opus",
+            "reason_code": "NO_TEST_ORACLE",
+            "detail": "AC85 needs an Opus session watching live; early-stop judgement has no test oracle"
+          },
+          "attempts": [
+            {
+              "n": 4,
+              "tier": "Top",
+              "result": "RUNNING"
+            }
+          ],
           "status": "IN_PROGRESS",
           "commit": null
         }

@@ -1986,6 +1986,9 @@ C4, C5, C7, C9, C11, C16
 ### Evidence
 
 - M51zzz-AC1: Owner OK 2026-10-24 (asked in plain words by the implement session before any restart; covers every try of M51zzz). Question, verbatim: "Here's the run itself. The server gets restarted on the latest code. Then all six practice jobs run together, with me watching live. The pass mark is at least 4 of the 5 jobs that can be done, plus the one impossible job ending as stuck. If a try fails, you get a short note, I work out why, and then I either run it again or plan a fix. That repeats until a try passes. You haven't agreed to this round yet. Earlier agreements don't count for it. Do you agree to every try of it?" Answer, verbatim: "Yes, run all six" (option description: "Restart the server and run the six jobs, trying again after any failure until one try passes. Each try takes a few hours of the Mac's time.")
+- M51zzz-AC1: Readiness half (try 1): T1 (Mid attempt 3, sonnet) PASS, verifier PASS (.harness/evidence/M51zzz-T1-verifier.log): exactly one kickstart at 2026-10-24T18:09:00Z, pid 21594 (runs 24) -> 35877 (runs 25), started 19 s after HEAD b99eeaf's commit time; readiness.exit 0, no FAIL; job model qwen3-coder-next:latest num_ctx 32768, review model qwen3.8:27b, Ollama 0.32.14; 137 jobs all terminal before and after (.harness/evidence/M51zzz/try1/{pre-restart,restart,readiness}.log).
+- M51zzz-AC2: Try 1 launch: driver launched once detached at 2026-10-24T18:09Z, pid 36020, all six specs, default limits (.harness/evidence/M51zzz/try1/launch.log, live-run.log); 01-ts-farewell 26e75636 ended stuck after 20.1 s ('The model gave no usable scenario proposal in 3 attempts', 4 model calls). Watch: T2 running.
+- Tasks: T1 try-1 restart/readiness/launch - Mid attempt 3 (sonnet, ORDINARY_IMPLEMENTATION), PASS, verifier PASS. T2 try-1 Opus watch - Top attempt 4 (opus, NO_TEST_ORACLE), running.
 
 ### Validation
 
