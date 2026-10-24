@@ -1958,7 +1958,7 @@ N/A (record and validation only)
 
 ## M51zzz — The six prepared jobs run on the Mac after the audit fixes, watched live by Opus, until at least 4 of the 5 possible jobs are ready
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1981,7 +1981,11 @@ C4, C5, C7, C9, C11, C16
 
 ### Baseline
 
+7e4a41c66556f6b7959581ec42a6797a8898115f on m51zzz-six-job-run
+
 ### Evidence
+
+- M51zzz-AC1: Owner OK 2026-10-24 (asked in plain words by the implement session before any restart; covers every try of M51zzz). Question, verbatim: "Here's the run itself. The server gets restarted on the latest code. Then all six practice jobs run together, with me watching live. The pass mark is at least 4 of the 5 jobs that can be done, plus the one impossible job ending as stuck. If a try fails, you get a short note, I work out why, and then I either run it again or plan a fix. That repeats until a try passes. You haven't agreed to this round yet. Earlier agreements don't count for it. Do you agree to every try of it?" Answer, verbatim: "Yes, run all six" (option description: "Restart the server and run the six jobs, trying again after any failure until one try passes. Each try takes a few hours of the Mac's time.")
 
 ### Validation
 
@@ -1995,6 +1999,7 @@ C4, C5, C7, C9, C11, C16
 
 ### Follow-ups
 
+- Decision: Owner decision 2026-10-24 (same time as the AC1 OK): the M51zzy T4 diagnosis (.harness/evidence/M51zzy/T4-diagnosis.md, last section) warned FR88 trap 4 (module-level state without a Before reset) will likely use attempt 1 of most TypeScript jobs. Asked whether to soften the check, teach the model first, or run as is, the owner answered "Run as is (Recommended)" (option text: "No delay. Most TypeScript jobs lose one try to the note, but they still have tries left. If jobs end up running out of tries we'll see it in the run and fix it then."). So: no rule or guidance change before the run; if trap 4 costs a job its attempts, it goes through AC3's diagnosis like any other failure.
 - Planning note: Planned 2026-10-24 (M51zzi implementation phase, after requirements commit 8b92db0). Size/shape: 4 criteria (run it); shape OK (live run through the server API). Operational signals: none (proof only, no implementation). GATED on a fresh owner OK.
 - Ordering: inserted after M51zzs and before M52 by the owner decision 2026-10-24 after the M51-series audit (requirements Decisions, "After the M51-series audit: audit fixes, then one 4-of-5 run"), "One run, 4 of 5 (Recommended)", "List of known traps", "All of it first (Recommended)", "Send back flagged ones (Recommended)", write-up agreed "Yes", agreed as FR67, FR69, FR71 and FR84 amended, FR88 added, AC62 and AC72 annotated, AC79-AC85 added in requirements commit 8b92db0; audit report reports/M51 series audit.md: M51zzt (AC79 known traps, FR88) -> M51zzu (AC80 a+c) -> M51zzv (AC80 b+d) -> M51zzw (AC81 fuller failure output) -> M51zzx (AC82 driver sends back flagged proposals) -> M51zzy (AC83 record + AC84 end-of-batch full suite) -> M51zzz (AC85 six-job run, 4 of 5, its own owner OK) -> M52. M51zzi (AC72) is DEFERRED: AC85 replaces AC72 as the M52 gate; tries 1-8 stay recorded as run.
 

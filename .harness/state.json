@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M51zzy",
+  "current_milestone": "M51zzz",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -36233,17 +36233,19 @@
       "architecture": "C4, C5, C7, C9, C11, C16",
       "requirements": [],
       "traces": "AC85, AC60, AC70, AC82",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "7e4a41c66556f6b7959581ec42a6797a8898115f on m51zzz-six-job-run",
       "as_built": null,
       "criteria": [
         {
           "id": "M51zzz-AC1",
           "text": "Before the first restart of this stage the owner is asked in plain words and agrees to every try of this stage, each one com.harness.server restart onto the current code plus one run of the six prepared jobs (answer recorded verbatim; earlier agreements, including M51zzi-AC1's, do not carry over); a read-only readiness check then shows the server running that code with the FR81 job model and the FR82 review model.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "Owner OK 2026-10-24 (asked in plain words by the implement session before any restart; covers every try of M51zzz). Question, verbatim: \"Here's the run itself. The server gets restarted on the latest code. Then all six practice jobs run together, with me watching live. The pass mark is at least 4 of the 5 jobs that can be done, plus the one impossible job ending as stuck. If a try fails, you get a short note, I work out why, and then I either run it again or plan a fix. That repeats until a try passes. You haven't agreed to this round yet. Earlier agreements don't count for it. Do you agree to every try of it?\" Answer, verbatim: \"Yes, run all six\" (option description: \"Restart the server and run the six jobs, trying again after any failure until one try passes. Each try takes a few hours of the Mac's time.\")"
+          ]
         },
         {
           "id": "M51zzz-AC2",
@@ -36267,14 +36269,31 @@
       "validation": [
         "`bash server/scripts/m51-readiness.sh` exit 0 at each restart; `bash server/scripts/m51-branch-checks.sh <try results.json>` after each try; Opus watch log per try under .harness/evidence/M51zzz/."
       ],
-      "follow_ups": [],
+      "follow_ups": [
+        "Owner decision 2026-10-24 (same time as the AC1 OK): the M51zzy T4 diagnosis (.harness/evidence/M51zzy/T4-diagnosis.md, last section) warned FR88 trap 4 (module-level state without a Before reset) will likely use attempt 1 of most TypeScript jobs. Asked whether to soften the check, teach the model first, or run as is, the owner answered \"Run as is (Recommended)\" (option text: \"No delay. Most TypeScript jobs lose one try to the note, but they still have tries left. If jobs end up running out of tries we'll see it in the run and fix it then.\"). So: no rule or guidance change before the run; if trap 4 costs a job its attempts, it goes through AC3's diagnosis like any other failure."
+      ],
       "complexity_signals": [],
       "ordering_decision": "Ordering: inserted after M51zzs and before M52 by the owner decision 2026-10-24 after the M51-series audit (requirements Decisions, \"After the M51-series audit: audit fixes, then one 4-of-5 run\"), \"One run, 4 of 5 (Recommended)\", \"List of known traps\", \"All of it first (Recommended)\", \"Send back flagged ones (Recommended)\", write-up agreed \"Yes\", agreed as FR67, FR69, FR71 and FR84 amended, FR88 added, AC62 and AC72 annotated, AC79-AC85 added in requirements commit 8b92db0; audit report reports/M51 series audit.md: M51zzt (AC79 known traps, FR88) -> M51zzu (AC80 a+c) -> M51zzv (AC80 b+d) -> M51zzw (AC81 fuller failure output) -> M51zzx (AC82 driver sends back flagged proposals) -> M51zzy (AC83 record + AC84 end-of-batch full suite) -> M51zzz (AC85 six-job run, 4 of 5, its own owner OK) -> M52. M51zzi (AC72) is DEFERRED: AC85 replaces AC72 as the M52 gate; tries 1-8 stay recorded as run.",
       "planning_notes": [
         "Planning note: Planned 2026-10-24 (M51zzi implementation phase, after requirements commit 8b92db0). Size/shape: 4 criteria (run it); shape OK (live run through the server API). Operational signals: none (proof only, no implementation). GATED on a fresh owner OK."
       ],
       "reviews": [],
-      "tasks": []
+      "tasks": [
+        {
+          "id": "M51zzz-T1",
+          "title": "try 1: restart, readiness, detached six-job launch",
+          "packet": ".harness/tasks/M51zzz-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "live Mac operation with one owner-consented restart and one detached launch"
+          },
+          "attempts": [],
+          "status": "IN_PROGRESS",
+          "commit": null
+        }
+      ]
     },
     "M52": {
       "id": "M52",
