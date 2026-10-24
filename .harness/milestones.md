@@ -2063,6 +2063,9 @@ C16 (jobs and projects, D-M36-1)
 
 ### Evidence
 
+- T1 — AC80 (a) allowed library-step replacement kept on a locked-check send-back: Mid attempt 3, PASS (routed Mid: ORDINARY_IMPLEMENTATION) — commit 54c4064; verifier .harness/evidence/M51zzu-T1-verifier.log: new server/src/http/jobsLockedCheckLibraryStep.test.ts (live send-back + stop/resume mid-rewrite) red on pre-task code (library file listed to rewrite), green after; packet Tests minus Replay02 23/0, typecheck 0; regression group 34/0; no existing test edited. Packet Tests exit 1 only on jobsLockedCheckReplay02.test.ts M51zzq-AC5, shown pre-existing: fails at 8cdfeaa (FR88 trap (4) catches the recorded try 7 job 02 step definitions at attempt 1), passes at 712a7a7 — a regression M51zzt's focused groups did not run; handled as T1b under the standing OK.
+- T1b — M51zzq-AC5 replay test brought in line with FR88 (standing-OK existing-test edit, AC3): Cheap attempt 1, PASS (routed Cheap: BOUNDED_LOW_RISK) — commit 8e39a0c; verifier .harness/evidence/M51zzu-T1b-verifier.log: bun test jobsLockedCheckReplay02.test.ts 2/0 + typecheck 0; edit confined to that file, removed assertions are exactly the send-back ones FR88 replaces; listed in requirements Decisions "Owner-approved edits to existing tests".
+
 ### Validation
 
 - Focused: bun test (from server/) over the locked-check send-back API tests (including jobsLockedCheck*.test.ts), the library-step replacement and sign-off fix-round tests they touch, plus bun run typecheck.
@@ -2077,6 +2080,9 @@ C16 (jobs and projects, D-M36-1)
 
 - Planning note: Planned 2026-10-24 (M51zzi implementation phase, after requirements commit 8b92db0). Size/shape: 3 criteria (run it); shape OK (AC1-AC2 through the server API with a scripted fake Ollama). Operational signals: CONCURRENCY_LIFECYCLE (one; seam check done, see Outcome).
 - Ordering: inserted after M51zzs and before M52 by the owner decision 2026-10-24 after the M51-series audit (requirements Decisions, "After the M51-series audit: audit fixes, then one 4-of-5 run"), "One run, 4 of 5 (Recommended)", "List of known traps", "All of it first (Recommended)", "Send back flagged ones (Recommended)", write-up agreed "Yes", agreed as FR67, FR69, FR71 and FR84 amended, FR88 added, AC62 and AC72 annotated, AC79-AC85 added in requirements commit 8b92db0; audit report reports/M51 series audit.md: M51zzt (AC79 known traps, FR88) -> M51zzu (AC80 a+c) -> M51zzv (AC80 b+d) -> M51zzw (AC81 fuller failure output) -> M51zzx (AC82 driver sends back flagged proposals) -> M51zzy (AC83 record + AC84 end-of-batch full suite) -> M51zzz (AC85 six-job run, 4 of 5, its own owner OK) -> M52. M51zzi (AC72) is DEFERRED: AC85 replaces AC72 as the M52 gate; tries 1-8 stay recorded as run.
+- Handoff 2026-10-24 (continuation 1): T1 (54c4064) and T1b (8e39a0c) accepted. Next: dispatch T2 (packet .harness/tasks/M51zzu-T2.md, Top/opus, CROSS_CUTTING: fix-round / stuck-send-back reset point, AC2 + AC3 regression), verify, commit; then record validation and set REVIEW.
+- Found while running M51zzu: M51zzt's focused groups did not include jobsLockedCheckReplay02.test.ts, which M51zzt's FR88 trap (4) broke (fails at 8cdfeaa, passes at 712a7a7); fixed here as T1b. The end-of-batch full suite (M51zzy) is where such misses are caught.
+- T1 worker note: the rewrite prompt does not tell the writer that an allowed replacement was re-applied (the pattern file shows the replaced code) — outside AC1; reviewer to judge.
 
 ## M51zzv — TypeScript jobs get the same-scenario stop, and a library-step request the server refuses by itself costs no attempt and does not count
 

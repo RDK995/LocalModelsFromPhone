@@ -35615,7 +35615,9 @@
           "id": "M51zzu-AC1",
           "text": "Through the server API with a scripted fake Ollama, run without the live Mac (AC80 (a)): in a job where the owner allowed an FR84 library-step replacement, a later locked-check send-back re-applies that replacement in the reset branch, does not list it among the files to rewrite, does not refuse writing it as a frozen library file, and does not count it again toward FR84's 2 requests per job.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T1 54c4064: server/src/http/jobsLockedCheckLibraryStep.test.ts (live send-back + stop/resume mid-rewrite), red on pre-task code; verifier .harness/evidence/M51zzu-T1-verifier.log"
+          ]
         },
         {
           "id": "M51zzu-AC2",
@@ -35627,13 +35629,20 @@
           "id": "M51zzu-AC3",
           "text": "A locked-check send-back outside any fix round, with no allowed replacement, still behaves as M51zzq proved (reset to the job's starting commit, fresh planning and ladders); the existing locked-check send-back tests pass, any edit to them made only under the 2026-10-24 standing OK and listed by commit.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T1 verifier: jobsLockedCheckSendBack/Resume/Replay05 unedited 23/0 with typecheck 0",
+            "T1b 8e39a0c: jobsLockedCheckReplay02.test.ts standing-OK edit (FR88 trap (4)), 2/0; verifier .harness/evidence/M51zzu-T1b-verifier.log"
+          ]
         }
       ],
       "validation": [
         "Focused: bun test (from server/) over the locked-check send-back API tests (including jobsLockedCheck*.test.ts), the library-step replacement and sign-off fix-round tests they touch, plus bun run typecheck."
       ],
-      "follow_ups": [],
+      "follow_ups": [
+        "Handoff 2026-10-24 (continuation 1): T1 (54c4064) and T1b (8e39a0c) accepted. Next: dispatch T2 (packet .harness/tasks/M51zzu-T2.md, Top/opus, CROSS_CUTTING: fix-round / stuck-send-back reset point, AC2 + AC3 regression), verify, commit; then record validation and set REVIEW.",
+        "Found while running M51zzu: M51zzt's focused groups did not include jobsLockedCheckReplay02.test.ts, which M51zzt's FR88 trap (4) broke (fails at 8cdfeaa, passes at 712a7a7); fixed here as T1b. The end-of-batch full suite (M51zzy) is where such misses are caught.",
+        "T1 worker note: the rewrite prompt does not tell the writer that an allowed replacement was re-applied (the pattern file shows the replaced code) — outside AC1; reviewer to judge."
+      ],
       "complexity_signals": [
         "CONCURRENCY_LIFECYCLE"
       ],
