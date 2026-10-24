@@ -2001,6 +2001,9 @@ C16 (jobs and projects, D-M36-1)
 
 ### Evidence
 
+- T1 — Python trap (1), traps (2) and (5), call site: Mid attempt 3, PASS (routed Mid: ORDINARY_IMPLEMENTATION) — commit cfcd8d2; verifier .harness/evidence/M51zzt-T1-verifier.log: packet Tests exit 0 29/0, tsc 0; no-false-refusal groups 31/0, 37/0; no existing test edited.
+- T2 (trap 4) and T3 (trap 3 + try 8 job 05 replay, AC4): TODO, packets .harness/tasks/M51zzt-T2.md, M51zzt-T3.md (routed Mid).
+
 ### Validation
 
 - Focused: bun test (from server/) over the new trap-check unit and API tests, the replay test, and the existing step-definition/red-gate tests they touch, plus bun run typecheck.
@@ -2016,6 +2019,7 @@ C16 (jobs and projects, D-M36-1)
 - Planning note: Planned 2026-10-24 (M51zzi implementation phase, after requirements commit 8b92db0). Size/shape: 4 criteria (run it); shape OK (AC1-AC4 through the server API with a scripted fake Ollama). Operational signals: none.
 - Ordering: inserted after M51zzs and before M52 by the owner decision 2026-10-24 after the M51-series audit (requirements Decisions, "After the M51-series audit: audit fixes, then one 4-of-5 run"), "One run, 4 of 5 (Recommended)", "List of known traps", "All of it first (Recommended)", "Send back flagged ones (Recommended)", write-up agreed "Yes", agreed as FR67, FR69, FR71 and FR84 amended, FR88 added, AC62 and AC72 annotated, AC79-AC85 added in requirements commit 8b92db0; audit report reports/M51 series audit.md: M51zzt (AC79 known traps, FR88) -> M51zzu (AC80 a+c) -> M51zzv (AC80 b+d) -> M51zzw (AC81 fuller failure output) -> M51zzx (AC82 driver sends back flagged proposals) -> M51zzy (AC83 record + AC84 end-of-batch full suite) -> M51zzz (AC85 six-job run, 4 of 5, its own owner OK) -> M52. M51zzi (AC72) is DEFERRED: AC85 replaces AC72 as the M52 gate; tries 1-8 stay recorded as run.
 - Implementation phase opened 2026-10-24: size 4 criteria (run it); shape OK; signals none. Baseline is the plan commit 712a7a7. No task routed yet; next phase starts with reconnaissance of server/src/jobs (M51zzd extra-parameter check, red-gate call site) and task packets.
+- Handoff 2026-10-24 (continuation 1): M51zzs archived (milestones.md 2400 -> 2334 lines; file stays over 400 because of archived stubs). T1 accepted (cfcd8d2). Next: dispatch T2 then T3 (T3 includes the one standing-OK edit of jobsLibraryStepPatternReplay05.test.ts, to be listed by commit in the requirements Decisions entry). T1 notes: trap (2) mostly fires only beside another matching definition; trap (5) also flags a lone {string}/{int} in TypeScript - reviewer to judge.
 
 ## M51zzu — A locked-check send-back keeps an owner-allowed library-step replacement, and during a sign-off fix round starts over from that round
 
