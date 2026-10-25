@@ -1,0 +1,10 @@
+commit: 46f8dca668b32c012ab086ac771a8145b3837e6b
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/mobile && bun test src/ui/jobChangedFiles.test.ts src/api/clientJobFiles.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 9 pass
+ 0 fail
+ 32 expect() calls
+Ran 9 tests across 2 files. [9.00ms]
+$ tsc --noEmit
+EXIT_STATUS=0

@@ -2088,6 +2088,7 @@ C1, C2
 
 ### Evidence
 
+- T1 (APIClient getJobFiles/getJobFile + mobile/src/ui/jobChangedFiles.ts logic, unit tests) - Mid (ORDINARY_IMPLEMENTATION: new phone API calls plus pure logic module), attempt 3, PASS; verifier PASS: `cd mobile && bun test src/ui/jobChangedFiles.test.ts src/api/clientJobFiles.test.ts && bun run typecheck` exit 0, 9 pass 0 fail, tsc clean; only allowed files, no existing test edited. Packet .harness/tasks/M51zzzl-T1.md; evidence .harness/evidence/M51zzzl-T1-worker.log, .harness/evidence/M51zzzl-T1-verifier.log.
 ### Validation
 
 ### Review

@@ -29,6 +29,8 @@ import type {
   JobAnswerInput,
   JobView,
   JobLiveWords,
+  JobChangedFilesResponse,
+  JobFileView,
   JobsListResponse,
   RunQueueResponse,
   DeleteDeadJobsResponse,
@@ -517,6 +519,16 @@ export class APIClient {
   /** FR94: the words the job's AI is writing now (or wrote in its last call). */
   getJobLive(id: string): Promise<JobLiveWords> {
     return this.jobCall("GET", `/v1/jobs/${encodeURIComponent(id)}/live`, "get live words");
+  }
+
+  /** FR97: the files a ready-for-sign-off or approved job changed. */
+  getJobFiles(id: string): Promise<JobChangedFilesResponse> {
+    return this.jobCall("GET", `/v1/jobs/${encodeURIComponent(id)}/files`, "get changed files");
+  }
+
+  /** FR97: one changed file whole, with added and removed lines marked in place. */
+  getJobFile(id: string, path: string): Promise<JobFileView> {
+    return this.jobCall("GET", `/v1/jobs/${encodeURIComponent(id)}/file?path=${encodeURIComponent(path)}`, "get changed file");
   }
 
   /** FR65: start a new job in a ready project. */

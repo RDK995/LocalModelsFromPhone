@@ -37998,7 +37998,32 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M51zzzl-T1",
+          "title": "APIClient getJobFiles/getJobFile + pure mobile/src/ui/jobChangedFiles.ts (gate, rows, colour roles, refusal words, loaders) with unit tests",
+          "packet": ".harness/tasks/M51zzzl-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new phone API calls plus a pure logic module with unit tests as the oracle"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "verifier": "PASS: packet command exit 0, 9/0, tsc clean; files allowed; no existing test edited; AC1 gate over 11 states, rows, getJobFiles; AC2 colour roles in order, deleted all danger, refusal words + fallbacks, loaders, getJobFile encoded path, 422 ServerError (non-ServerError branch checked only non-empty)",
+              "evidence": [
+                ".harness/evidence/M51zzzl-T1-worker.log",
+                ".harness/evidence/M51zzzl-T1-verifier.log"
+              ],
+              "commit": null
+            }
+          ]
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
