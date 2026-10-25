@@ -2050,7 +2050,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason HIGHEST_TASK_TIER_MID; diff 13c60c
 
 ## M51zzzk — Through the server, a ready-for-sign-off or approved job lists its changed files and serves each whole file with added and removed lines marked in place
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -2076,7 +2076,15 @@ a2b25e4a0808b8bb2f948480cdea0ed56ab67a77 on m51zzzk-changed-files-server
 
 ### Evidence
 
+- M51zzzk-T1 (server/src/jobs/changedFiles.ts + JobService changedFiles/changedFile + GET /v1/jobs/{id}/files and GET /v1/jobs/{id}/file?path= + shared/api.ts JobChangedFile/JobChangedFilesResponse/JobFileLine/JobFileView; new server/src/http/jobsChangedFiles.test.ts): Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3, PASS; verifier re-ran packet command exit 0 (7/0, server+mobile typecheck) - .harness/evidence/M51zzzk-T1-verifier.log; commit 306e3108. Refusals: 404 not_changed, 400 invalid_request (no path), 409 wrong_state (other state, deleted job, kept branch gone), 422 not_plain_text / too_long. JobError code union gained not_plain_text, too_long, not_changed.
+- M51zzzk-T2 (new server/src/http/jobsChangedFilesApproved.test.ts, AC2; no production change): Cheap (haiku, BOUNDED_LOW_RISK), attempt 1, PASS; verifier re-ran packet command exit 0 (11/0, typecheck) - .harness/evidence/M51zzzk-T2-verifier.log; commit a5e39f27. Verifier notes: worktree-gone asserted in the first AC2 test only; the files-route branch-gone reason is checked non-empty only.
+- Criteria map (for the reviewer to confirm): AC1 - jobsChangedFiles.test.ts "M51zzzk-AC1" tests; AC2 - jobsChangedFilesApproved.test.ts "M51zzzk-AC2" tests; AC3 - jobsChangedFiles.test.ts "M51zzzk-AC3" tests.
+- No existing test edited.
+
 ### Validation
+
+Reviewer to run once (focused subset; full suites at M51zzzl per AC96):
+`cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsChangedFiles.test.ts src/http/jobsChangedFilesApproved.test.ts src/http/jobsSignOffView.test.ts src/http/jobsSignOffApprove.test.ts src/http/jobsSignOff.test.ts && bun run typecheck && cd ../mobile && bun run typecheck`
 
 ### Review
 
@@ -2085,6 +2093,8 @@ a2b25e4a0808b8bb2f948480cdea0ed56ab67a77 on m51zzzk-changed-files-server
 0
 
 ### Follow-ups
+
+- Archiving: milestones.md is still ~2240 lines after archiving M51zzzi; the rest is settled-milestone stubs (heading, Status, Outcome, Detail) plus the active, most recently settled (M51zzzj), TODO and BLOCKED milestones, which may not be archived. The stubs are what the template leaves in place.
 
 - Planned 2026-10-25 (after requirements commit 2428c7f). Size/shape: 3 criteria (run it); shape OK (HTTP requests to a test server). Operational signals: none.
 - Ordering: Inserted after M51zzze and before M52 on 2026-10-25 by the owner decision 2026-10-25 after the M52 redo #3 (requirements Decisions, "After the M52 redo #3: progress pop-up with live AI words, delete jobs, whole changed file"), "Build first, one test after (Recommended)", "Both, sentences + live AI (Recommended)", "Not-started and dead jobs (Recommended)", "Hide it, keep a copy (Recommended)", "Show removed lines in red (Recommended)", "Add 'Delete all dead jobs' (Recommended)", "Tests + the phone job (Recommended)", write-up agreed "Yes, save it (Recommended)", agreed as FR93-FR97 and AC91-AC96 with AC50 amended in requirements commit 2428c7f: the M52 redo #3 passed steps 0-6 and job 763cdd49 reached sign-off; the owner asked for five changes and chose to build them before one more phone run. Precedent M51zzza-M51zzzc and M51zzze (inserted before M52 after earlier 2026-10-25 sessions). Batch order M51zzzf (FR94 server) -> M51zzzg (FR93 pop-up + FR94 phone window) -> M51zzzh (FR95) -> M51zzzi (FR96 server) -> M51zzzj (FR96 phone) -> M51zzzk (FR97 server) -> M51zzzl (FR97 phone + AC96 end of batch) -> M52, ordered by integration risk: the job engine first.
