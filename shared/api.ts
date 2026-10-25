@@ -321,6 +321,14 @@ export interface JobView {
   task_question?: JobTaskQuestion | null;
   /** FR71: set when the job became stuck through the failing-task ladder. */
   stuck?: JobStuckView | null;
+  /** FR93: what happened, oldest first (mirrors the server's JobEvent); the progress pop-up's commentary reads it. */
+  events?: Array<{ at: string; kind: string; detail?: string }>;
+  /** FR93: tasks split into smaller ones, oldest first; the commentary reads `task` and `into`. */
+  task_splits?: Array<{ at: string; task: number; original: unknown; into: unknown[] }>;
+  /** FR93: locked step definitions sent back to be rewritten, oldest first; the commentary reads `task` and `reason`; the full shape mirrors the server so it matches mobile's LockedCheckSendBackView. */
+  locked_check_send_backs?: Array<{ at: string; task: number; scenario: string; reason: string; output: string; worker_reason: string; replaced_files: string[]; discarded_commits: Array<{ sha: string; subject: string }> }>;
+  /** FR93: the owner's sign-off decisions, oldest first; the commentary reads them. */
+  decisions?: Array<{ kind: "approve" | "send_back" | "throw_away" | "resume" | "stop"; at: string; note?: string }>;
 }
 
 /** 200 answer of GET /v1/jobs. */
