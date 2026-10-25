@@ -2690,6 +2690,9 @@ All proven against the live Mac Studio and Ollama, not mocks.
   where they are; the owner had been told "a separate folder"); throw-away of a stuck or stopped
   job's worktree and branch before hiding; the 5 000-line limit; the Files changed button on
   *ready for sign-off* and *approved*. Server restart before the phone run needs the owner's OK.
+  Existing-test edits made under this standing OK (each asserts only replaced behaviour): a9fdde08
+  (M51zzzj-T2, `mobile/src/app-routing/jobsScreens.structure.test.ts` "uses every job action":
+  `canCancel` -> `canDelete`, `confirmDeleteJob` added; Delete replaces Cancel on a not-started job).
 
 ## Open Questions
 
