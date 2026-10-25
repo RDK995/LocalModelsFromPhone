@@ -40,7 +40,8 @@ describe("M51zzzl-AC1: Files changed button and list", () => {
   });
   it("M51zzzl-AC1: pressing it opens the job-files route for this job", () => {
     expect(job).toMatch(/router\.push\(`\/job-files\/\$\{job\.id\}`\)/);
-    expect(layout).toMatch(/name="job-files\/\[id\]"/);
+    expect(layout).not.toMatch(/name="job-files\/\[id\]"/);
+    expect(files).toMatch(/<Stack\.Screen[\s\S]*?title: "Files changed"/);
   });
   it("M51zzzl-AC1: the button shows for exactly ready_for_sign_off and approved", () => {
     const shown = ALL_STATES.filter((state) => canShowFiles({ state }));

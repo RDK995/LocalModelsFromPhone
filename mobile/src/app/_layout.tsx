@@ -105,13 +105,6 @@ export default function RootLayout() {
         }}
       />
       <Stack.Screen
-        name="job-files/[id]"
-        options={{
-          title: "Files changed",
-          headerShown: true,
-        }}
-      />
-      <Stack.Screen
         name="conversations"
         options={{
           title: modeName(mode),

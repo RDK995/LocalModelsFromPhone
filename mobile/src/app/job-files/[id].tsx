@@ -7,7 +7,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { useLocalSearchParams } from "expo-router";
+import { Stack, useLocalSearchParams } from "expo-router";
 import { useLook } from "@/ui/useLook";
 import { getToken } from "@/api/secureStoreToken";
 import { createAPIClient } from "@/api/expoFetchClient";
@@ -67,6 +67,7 @@ export default function JobFilesScreen() {
   if (openPath !== null) {
     return (
       <SafeAreaView style={[styles.container, { backgroundColor: look.background }]}>
+        <Stack.Screen options={{ title: "Files changed", headerShown: true }} />
         <View style={styles.content}>
           <TouchableOpacity
             style={[styles.button, { backgroundColor: look.secondaryButton }]}
@@ -98,6 +99,7 @@ export default function JobFilesScreen() {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: look.background }]}>
+      <Stack.Screen options={{ title: "Files changed", headerShown: true }} />
       {error !== null && (
         <Text style={[styles.note, font, { color: look.danger }]} testID="job-files-error">
           {error}
