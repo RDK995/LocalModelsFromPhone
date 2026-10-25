@@ -2015,50 +2015,7 @@ FR97, server half (owner decision 2026-10-25 after the M52 redo #3 (requirements
 
 Owns: FR97. Traces to: FR97, FR72, AC95.
 
-### Architecture
-
-C4, C16 (jobs and projects, D-M36-1)
-
-### As-Built
-
-.harness/as-built/M51zzzk.md — RECORDED: 6 of 6 files attributed, C4, C16, 2 edges; claim mismatches NONE
-
-### Acceptance Criteria
-
-- [x] **M51zzzk-AC1**: Through HTTP requests to a test server with a real git fixture, a ready_for_sign_off job lists its changed files with lines added and removed, and serves a changed file whole as on the worktree's branch with each line marked added, removed (at the place it was removed) or unchanged.
-- [x] **M51zzzk-AC2**: The same through HTTP for an approved job whose worktree is gone, read from its kept branch; a deleted file is served whole as removed; a file later removed by a send-back round is shown as on the branch's final commit.
-- [x] **M51zzzk-AC3**: Server tests show a file that is not plain text and a file longer than 5 000 lines are refused with a reason in words, and that the routes refuse jobs in every other state.
-
-### Baseline
-
-a2b25e4a0808b8bb2f948480cdea0ed56ab67a77 on m51zzzk-changed-files-server
-
-### Evidence
-
-- M51zzzk-T1 (server/src/jobs/changedFiles.ts + JobService changedFiles/changedFile + GET /v1/jobs/{id}/files and GET /v1/jobs/{id}/file?path= + shared/api.ts JobChangedFile/JobChangedFilesResponse/JobFileLine/JobFileView; new server/src/http/jobsChangedFiles.test.ts): Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3, PASS; verifier re-ran packet command exit 0 (7/0, server+mobile typecheck) - .harness/evidence/M51zzzk-T1-verifier.log; commit 306e3108. Refusals: 404 not_changed, 400 invalid_request (no path), 409 wrong_state (other state, deleted job, kept branch gone), 422 not_plain_text / too_long. JobError code union gained not_plain_text, too_long, not_changed.
-- M51zzzk-T2 (new server/src/http/jobsChangedFilesApproved.test.ts, AC2; no production change): Cheap (haiku, BOUNDED_LOW_RISK), attempt 1, PASS; verifier re-ran packet command exit 0 (11/0, typecheck) - .harness/evidence/M51zzzk-T2-verifier.log; commit a5e39f27. Verifier notes: worktree-gone asserted in the first AC2 test only; the files-route branch-gone reason is checked non-empty only.
-- Criteria map (for the reviewer to confirm): AC1 - jobsChangedFiles.test.ts "M51zzzk-AC1" tests; AC2 - jobsChangedFilesApproved.test.ts "M51zzzk-AC2" tests; AC3 - jobsChangedFiles.test.ts "M51zzzk-AC3" tests.
-- No existing test edited.
-
-### Validation
-
-Reviewer to run once (focused subset; full suites at M51zzzl per AC96):
-`cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsChangedFiles.test.ts src/http/jobsChangedFilesApproved.test.ts src/http/jobsSignOffView.test.ts src/http/jobsSignOffApprove.test.ts src/http/jobsSignOff.test.ts && bun run typecheck && cd ../mobile && bun run typecheck`
-
-### Review
-
-Cycle 1: PASS (tier Mid, model sonnet, reason HIGHEST_TASK_TIER_MID: T1 sonnet, T2 haiku); diff a2b25e4a..a88d1080; per-criterion AC1/AC2/AC3 PASS; findings 0/0/0; reviewer validation 19/0, server + mobile typecheck clean.
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Archiving: milestones.md is still ~2240 lines after archiving M51zzzi; the rest is settled-milestone stubs (heading, Status, Outcome, Detail) plus the active, most recently settled (M51zzzj), TODO and BLOCKED milestones, which may not be archived. The stubs are what the template leaves in place.
-
-- Planned 2026-10-25 (after requirements commit 2428c7f). Size/shape: 3 criteria (run it); shape OK (HTTP requests to a test server). Operational signals: none.
-- Ordering: Inserted after M51zzze and before M52 on 2026-10-25 by the owner decision 2026-10-25 after the M52 redo #3 (requirements Decisions, "After the M52 redo #3: progress pop-up with live AI words, delete jobs, whole changed file"), "Build first, one test after (Recommended)", "Both, sentences + live AI (Recommended)", "Not-started and dead jobs (Recommended)", "Hide it, keep a copy (Recommended)", "Show removed lines in red (Recommended)", "Add 'Delete all dead jobs' (Recommended)", "Tests + the phone job (Recommended)", write-up agreed "Yes, save it (Recommended)", agreed as FR93-FR97 and AC91-AC96 with AC50 amended in requirements commit 2428c7f: the M52 redo #3 passed steps 0-6 and job 763cdd49 reached sign-off; the owner asked for five changes and chose to build them before one more phone run. Precedent M51zzza-M51zzzc and M51zzze (inserted before M52 after earlier 2026-10-25 sessions). Batch order M51zzzf (FR94 server) -> M51zzzg (FR93 pop-up + FR94 phone window) -> M51zzzh (FR95) -> M51zzzi (FR96 server) -> M51zzzj (FR96 phone) -> M51zzzk (FR97 server) -> M51zzzl (FR97 phone + AC96 end of batch) -> M52, ordered by integration risk: the job engine first.
+Detail: `.harness/archive/M51zzzk.md`
 
 ## M51zzzl — On the phone, Files changed lists a finished job's files and opens each whole file with green and red lines, and the batch's full server and mobile suites pass
 
@@ -2126,7 +2083,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason HIGHEST_TASK_TIER_MID: T1/T2 sonne
 
 ## M52 — Ken Code jobs proven live on the owner's iPhone in Expo Go
 
-Status: BLOCKED
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -2161,6 +2118,7 @@ C1, C2, C3, C4, C5, C7, C8, C10, C11; new job/project component pending owner ag
 - M52-AC1 (T3, supersedes T2's AC1 evidence): no restart needed and none done, so the owner restart question did not arise. com.harness.server pid 35877 (launchd runs 25) started Sat 24 Oct 19:09:00 2026 +01:00, after the last server/ commit d699844 (2026-10-24T17:16:17+01:00); the only non-.harness commits after the start are 21aa987, 66025dc, e99d2b7, ca0afd7 (M51zzzc's last code commit), all mobile/ only (`git log --since=... -- . ':!.harness' ':!mobile'` empty) - the server runs code identical to HEAD's server, i.e. at or after M51zzzc's last commit. m51-readiness.sh exit 1, failures 1 (started-after-head only); job model qwen3-coder-next:latest num_ctx 32768, Ollama 0.32.14, model installed, GET /v1/state 200. Bundle host com.harness.bundle-host pid 39863 (runs 2, expo start --no-dev --minify --port 8081) builds from disk: manifest 200 (createdAt 2026-10-25T06:32-06:33Z, after ca0afd7 06:23:10Z), bundle 200 4044838 bytes containing jobs-filter-all, jobs-filter-empty, 'No jobs for ' (FR90, jobsProjectFilter.ts), project-row- with jobsRouteForProject (FR89, projects.tsx:138-139), createTappedEmpty (FR91, ca0afd7), header-menu-button (FR85), project-name-input and job-request-input (FR86), 'A coding job is running' - worker and verifier each fetched it. iPhone iphone-15-pro online in Tailscale. 143 jobs (stuck 79, ready_for_sign_off 57, thrown_away 7), none holding the queue (queue_mode start_at_once); projects m51-ts, m51-py, m52-ts (typescript, ready, 0 jobs) - m52-ts present and reusable.
 - T5 (re-check readiness after M51zzzd and M51zzze, FR92) - Mid (ORDINARY_IMPLEMENTATION: read-only live-environment readiness across server, bundle host and app source), attempt 3, worker PASS; verifier PASS with the anticipated caveat that m51-readiness.sh itself exits 1 solely on started-after-head (HEAD 4cfa838 is a .harness-only commit later than the server start), substance independently confirmed (own bundle GET, tailscale status, holdsQueue read); verifier noted bundle size differs by 25 bytes between fetches (manifest regenerated per request; markers identical) and could not grep the chat refusal text - orchestrator located it: mobile/src/api/errorMessages.ts:65 and server/src/http/server.ts:464, written with an escaped em dash (\u2014), which is why a literal grep missed it. Orchestrator judged: accepted. Packet .harness/tasks/M52-T5.md; evidence .harness/evidence/M52/readiness-T5.md, bundle-check-T5.log, readiness-server-T5.log/.exit, jobs-before-T5.json, projects-before-T5.json, .harness/evidence/M52-T5-verifier.log.
 - M52-AC1 (T5, supersedes T3's AC1 evidence): no restart needed and none done, so the owner restart question did not arise. com.harness.server pid 35877 (launchd runs 25) started Sat 24 Oct 19:09:00 2026 +01:00, after the last server/ commit d699844 (2026-10-24T17:16:17+01:00); the only non-.harness commits after the start are mobile/ only (21aa987, 66025dc, e99d2b7, ca0afd7, 36ac1fe, 55c4d7d, bebea07), no non-.harness non-mobile change after the start - the server runs code identical to HEAD's server, i.e. at or after M51zzze's last commit f9f17e8. m51-readiness.sh exit 1, failures 1 (started-after-head only); job model qwen3-coder-next:latest num_ctx 32768, Ollama 0.32.14, model installed, GET /v1/state 200. Bundle host com.harness.bundle-host pid 39863 (runs 2, expo start --no-dev --minify --port 8081) builds from disk: manifest 200 (createdAt 09:23Z/09:25Z, after 55c4d7d 08:59:15Z), bundle 200 (~4.055 MB) containing FR92 job-question, job-question-position, job-answer-next, job-question-back, job-answers-check, job-answers-change-, job-send-answers, 'Check your answers', 'Tap to change' (mobile/src/app/job/[id].tsx:289-390); M51zzzd 'loadProjectsWithToken(client, getToken)' (jobs.tsx, jobsScreen.ts:90); FR90 jobs-filter-all, 'No jobs for '; FR89 project-row-; FR91 naming message; FR85 header-menu-button; FR86 project-name-input, job-request-input; 'A coding job is running' - worker and verifier each fetched it. iPhone iphone-15-pro online in Tailscale; app host ryans-mac-studio.tailc3648a.ts.net:8081. 144 jobs (stuck 79, ready_for_sign_off 57, thrown_away 7, waiting_for_you 1), none holding the queue (holdsQueue server/src/jobs/jobQueue.ts:24-28 counts waiting_for_you only for package/library_step/task_question; queue_mode start_at_once). m52-ts (typescript, ready) present and reusable; its one job bcd5b66e-abeb-477a-ba95-a428e3fe86af (created 2026-10-25T07:19:01Z, waiting_for_you for answers, 2 questions) is the 07:19 job left waiting - not to be used, does not hold the queue.
+- Lifted BLOCKED -> IN_PROGRESS (2026-10-25, implementation phase after M51zzzl DONE 33836cb9; AC91-AC96 passed). m52-iphone-proof fast-forwarded 6832d4e -> 33836cb9 (ff-only). M52-AC1 owner OK for the restart, question asked verbatim: "Five of your changes are built and checked: the chatty progress pop-up, live AI words in it, the 'What should change?' box above Approve and Reject, deleting jobs, and the changed-files view. Unlike last time, the Mac's job server has to be restarted to pick up the new code. A restart takes about a minute. Any job that's running at that moment would be cut off. After the restart I'd take a quick look to confirm the Mac is sending the new screens to your phone, then hand you the steps for one last phone run. Can I restart and check now?" Options: "Yes, restart and check (Recommended)" (description: "About a minute of downtime. I check first that no job is running, and I stop and ask you if one is. Then the Mac gets checked and you get the phone steps.") / "Not now". Answer verbatim: "Yes, restart and check (Recommended)". Condition: before restarting com.harness.server, a read-only check that no job is running or holding the queue; if one is, no restart and BLOCKED again. The OK covers com.harness.server, and the bundle host only if it is not already serving the FR93-FR97 phone code.
 
 ### Validation
 

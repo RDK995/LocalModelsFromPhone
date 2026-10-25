@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M51zzzl",
+  "current_milestone": "M52",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -38188,7 +38188,7 @@
       "architecture": "C1, C2, C3, C4, C5, C7, C8, C10, C11; new job/project component pending owner agreement (see Follow-ups)",
       "requirements": [],
       "traces": "AC50, AC86, AC87, AC88, AC89, AC90, AC91, AC92, AC93, AC94, AC95, AC96",
-      "status": "BLOCKED",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "6897e53 on m52-iphone-proof",
@@ -38382,7 +38382,8 @@
       "plan": null,
       "planning_notes": [
         "Shape/size check 2026-10-07 (generation): 4 criteria; real entry point the app in Expo Go on the owner's iPhone against the live Mac (as M28, M33). Proof only. Screenshots must not show private individuals (M33 precedent).",
-        "Size/shape check 2026-10-19 (implementation open): 4 criteria (run it); shape OK - real entry point is the app in Expo Go on the owner's iPhone against the live Mac; one signal IMPLEMENTATION_PLUS_LIVE_PROOF but proof only (no implementation), seam check: nothing to separate; not split."
+        "Size/shape check 2026-10-19 (implementation open): 4 criteria (run it); shape OK - real entry point is the app in Expo Go on the owner's iPhone against the live Mac; one signal IMPLEMENTATION_PLUS_LIVE_PROOF but proof only (no implementation), seam check: nothing to separate; not split.",
+        "2026-10-25 implementation phase after M51zzzl DONE (33836cb9): BLOCKED lifted to IN_PROGRESS (AC91-AC96 passed). Owner OK for the M52-AC1 restart, question verbatim: \"Five of your changes are built and checked: the chatty progress pop-up, live AI words in it, the 'What should change?' box above Approve and Reject, deleting jobs, and the changed-files view. Unlike last time, the Mac's job server has to be restarted to pick up the new code. A restart takes about a minute. Any job that's running at that moment would be cut off. After the restart I'd take a quick look to confirm the Mac is sending the new screens to your phone, then hand you the steps for one last phone run. Can I restart and check now?\" Options: \"Yes, restart and check (Recommended)\" (\"About a minute of downtime. I check first that no job is running, and I stop and ask you if one is. Then the Mac gets checked and you get the phone steps.\") / \"Not now\". Answer verbatim: \"Yes, restart and check (Recommended)\". Condition: check read-only first that no job is running or holding the queue; if one is, no restart, BLOCKED again. Covers restarting com.harness.server, and the bundle host only if it does not already serve the FR93-FR97 phone code. Archived M51zzzk to .harness/archive/M51zzzk.md (milestones.md 2235 -> 2192 lines; archive 54 lines + 12-line stub = 55-line section + 11 net)."
       ]
     }
   }
