@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M51zzzh",
+  "current_milestone": "M51zzzj",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -37689,10 +37689,10 @@
       "architecture": "C1, C2",
       "requirements": [],
       "traces": "FR96, FR90, FR93, AC94",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "13c60c071fd46206f0b3362c764a18f5c5722ccd on m51zzzj-delete-jobs-phone",
       "as_built": null,
       "criteria": [
         {
@@ -37714,7 +37714,44 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M51zzzj-T1",
+          "title": "Client deleteJob/deleteDeadJobs + jobDelete.ts logic (canDelete, confirm flows, loadJob, jobDeletedView) + confirmAlert.ts, behavioural tests (AC1-AC3 logic)",
+          "packet": ".harness/tasks/M51zzzj-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "ordinary mobile implementation behind settled server routes"
+          },
+          "attempts": []
+        },
+        {
+          "id": "M51zzzj-T2",
+          "title": "Job screen: Delete replaces Cancel with confirmation; deleted-job view; pop-up closes (AC1, AC3); one existing-test edit under FR93-FR97 standing OK",
+          "packet": ".harness/tasks/M51zzzj-T2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "ordinary mobile implementation behind settled server routes"
+          },
+          "attempts": []
+        },
+        {
+          "id": "M51zzzj-T3",
+          "title": "Jobs screen: Delete all dead jobs with one confirmation, filter carried, count reported, ids leave list (AC2, AC3)",
+          "packet": ".harness/tasks/M51zzzj-T3.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "ordinary mobile implementation behind settled server routes"
+          },
+          "attempts": []
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],

@@ -31,6 +31,7 @@ import type {
   JobLiveWords,
   JobsListResponse,
   RunQueueResponse,
+  DeleteDeadJobsResponse,
   SignOffView,
   SignOffApproveResponse,
 } from "@shared/api";
@@ -541,6 +542,19 @@ export class APIClient {
   /** FR65: cancel a job that has not started. */
   cancelJob(id: string): Promise<JobView> {
     return this.jobCall("POST", `/v1/jobs/${encodeURIComponent(id)}/cancel`, "cancel job");
+  }
+
+  /** FR96: delete a not-started or dead job; `confirmReply` answers a "reply being written" warning. */
+  deleteJob(id: string, confirmReply?: boolean): Promise<JobView> {
+    return this.jobCall("POST", `/v1/jobs/${encodeURIComponent(id)}/delete`, "delete job", confirmReply ? { confirm_reply: true } : {});
+  }
+
+  /** FR96: delete every dead job (of one project when `project` is given); `confirmReply` answers the FR6 warning. */
+  deleteDeadJobs(project: string | null, confirmReply?: boolean): Promise<DeleteDeadJobsResponse> {
+    return this.jobCall("POST", "/v1/jobs/delete-dead", "delete dead jobs", {
+      ...(project !== null ? { project } : {}),
+      ...(confirmReply ? { confirm_reply: true } : {}),
+    });
   }
 
   /** FR73: stop a running job. */

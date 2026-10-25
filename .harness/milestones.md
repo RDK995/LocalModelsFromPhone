@@ -2047,7 +2047,7 @@ b3d49a9f6d7122a2a09bf873808cebb5c19ed375 on m51zzzi-delete-jobs-server
 
 ## M51zzzj — On the phone, a not-started or dead job has a Delete button with a confirmation, and the Jobs screen deletes all dead jobs shown after one confirmation
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -2068,6 +2068,8 @@ C1, C2
 - [ ] **M51zzzj-AC3**: Mobile tests show deleted jobs disappear from the Jobs list and its project filter after a delete, that opening a deleted job's id shows that it was deleted, and that an open progress pop-up closes and says the job is gone when its job is deleted.
 
 ### Baseline
+
+13c60c071fd46206f0b3362c764a18f5c5722ccd on m51zzzj-delete-jobs-phone
 
 ### Evidence
 
