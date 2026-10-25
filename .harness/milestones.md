@@ -1967,7 +1967,7 @@ C1
 
 ## M51zzzd — Opening the Jobs screen loads the project list with the phone's token, so the project choices and the New job preselect appear on the live phone
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1990,6 +1990,8 @@ C1
 - [ ] **M51zzzd-AC4**: A read-only check (GET only, no restart; any restart of the bundle host is asked first) shows the bundle host serves the fixed project-loading code, with the commands, exit statuses and matching lines recorded under .harness/evidence/M51zzzd/, ready for M52's redone phone session.
 
 ### Baseline
+
+0594f48a48db97767b30f6c065f04c08219b8528 on m51zzzd-jobs-token-before-projects
 
 
 ### Evidence

@@ -36772,10 +36772,10 @@
       "architecture": "C1",
       "requirements": [],
       "traces": "FR89, FR90, AC86, AC50",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "0594f48a48db97767b30f6c065f04c08219b8528 on m51zzzd-jobs-token-before-projects",
       "as_built": null,
       "criteria": [
         {

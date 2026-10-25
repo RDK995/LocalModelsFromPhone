@@ -30,6 +30,7 @@ import { createAPIClient } from "@/api/expoFetchClient";
 import { showProjectsEntry } from "@/ui/projectsScreen";
 import {
   createJobPoller,
+  loadProjectsWithToken,
   readyProjectChoices,
   runQueue,
   showRunQueue,
@@ -90,14 +91,10 @@ export default function JobsScreen() {
         },
       });
       poller.start();
-      client
-        .listProjects()
-        .then((list) => {
-          if (active) setProjects(list);
-        })
-        .catch(() => {
-          // The job list's own error line reports an unreachable Mac.
-        });
+      // A failed load leaves projects as they are; the job list's own error line reports an unreachable Mac.
+      loadProjectsWithToken(client, getToken).then((r) => {
+        if (active && r.ok) setProjects(r.projects);
+      });
       return () => {
         active = false;
         poller.stop();

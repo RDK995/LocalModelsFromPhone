@@ -83,6 +83,24 @@ export function readyProjectChoices(projects: Project[]): string[] {
   return projects.filter((p) => p.state === "ready").map((p) => p.name);
 }
 
+/**
+ * FR89, FR90: the project list is asked for only after the phone's token is
+ * set on the client (the Mac answers 401 without it).
+ */
+export async function loadProjectsWithToken(
+  client: Pick<APIClient, "setToken" | "listProjects">,
+  getToken: () => Promise<string | null>
+): Promise<Result<{ projects: Project[] }>> {
+  try {
+    const token = await getToken();
+    if (token) client.setToken(token);
+    const projects = await client.listProjects();
+    return { ok: true, projects };
+  } catch (e) {
+    return { ok: false, message: describeError(e) };
+  }
+}
+
 export const NEW_JOB_NO_PROJECT_MESSAGE = "Pick a project first.";
 export const NEW_JOB_NO_REQUEST_MESSAGE = "Write what you want done, then try again.";
 export const ANSWERS_INCOMPLETE_MESSAGE = "Answer every question first.";
