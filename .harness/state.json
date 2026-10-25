@@ -37844,34 +37844,40 @@
         "FR97"
       ],
       "traces": "FR97, FR72, AC95",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "a2b25e4a0808b8bb2f948480cdea0ed56ab67a77 on m51zzzk-changed-files-server",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M51zzzk.md",
+        "result": "RECORDED: 6 of 6 files attributed, C4, C16, 2 edges; claim mismatches NONE"
+      },
       "criteria": [
         {
           "id": "M51zzzk-AC1",
           "text": "Through HTTP requests to a test server with a real git fixture, a ready_for_sign_off job lists its changed files with lines added and removed, and serves a changed file whole as on the worktree's branch with each line marked added, removed (at the place it was removed) or unchanged.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "jobsChangedFiles.test.ts \"M51zzzk-AC1\" tests (lines 69, 108): list with added/removed/status, exact line sequence with removed line in place, added file all added; T1 verifier log .harness/evidence/M51zzzk-T1-verifier.log (7/0)"
+            "jobsChangedFiles.test.ts \"M51zzzk-AC1\" tests (lines 69, 108): list with added/removed/status, exact line sequence with removed line in place, added file all added; T1 verifier log .harness/evidence/M51zzzk-T1-verifier.log (7/0)",
+            "Review cycle 1 PASS (sonnet), per-criterion row PASS"
           ]
         },
         {
           "id": "M51zzzk-AC2",
           "text": "The same through HTTP for an approved job whose worktree is gone, read from its kept branch; a deleted file is served whole as removed; a file later removed by a send-back round is shown as on the branch's final commit.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "jobsChangedFilesApproved.test.ts \"M51zzzk-AC2\" tests (lines 86-160): approved via real sign-off/approve route, worktree gone, read from kept branch; deleted file all removed; file added then removed by send-back round not listed (404); branch deleted -> 409; T2 verifier log .harness/evidence/M51zzzk-T2-verifier.log (11/0)"
+            "jobsChangedFilesApproved.test.ts \"M51zzzk-AC2\" tests (lines 86-160): approved via real sign-off/approve route, worktree gone, read from kept branch; deleted file all removed; file added then removed by send-back round not listed (404); branch deleted -> 409; T2 verifier log .harness/evidence/M51zzzk-T2-verifier.log (11/0)",
+            "Review cycle 1 PASS (sonnet), per-criterion row PASS"
           ]
         },
         {
           "id": "M51zzzk-AC3",
           "text": "Server tests show a file that is not plain text and a file longer than 5 000 lines are refused with a reason in words, and that the routes refuse jobs in every other state.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "jobsChangedFiles.test.ts \"M51zzzk-AC3\" tests (lines 120, 146): NUL and invalid-UTF-8 files 422 not_plain_text, 5001 lines 422 too_long with reasons in words, 5000 lines served; nine other states 409 on both routes, unknown 404; T1 verifier log"
+            "jobsChangedFiles.test.ts \"M51zzzk-AC3\" tests (lines 120, 146): NUL and invalid-UTF-8 files 422 not_plain_text, 5001 lines 422 too_long with reasons in words, 5000 lines served; nine other states 409 on both routes, unknown 404; T1 verifier log",
+            "Review cycle 1 PASS (sonnet), per-criterion row PASS"
           ]
         }
       ],
@@ -37925,13 +37931,31 @@
           ]
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "a2b25e4a..a88d1080",
+          "artifact": null,
+          "validation_log": ".harness/evidence/M51zzzk-review.log",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "HIGHEST_TASK_TIER_MID",
+          "tier_note": "T1 Mid (sonnet), T2 Cheap (haiku); no Top-routed task",
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          }
+        }
+      ],
       "findings": [],
       "validation": [
         {
           "command": "cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsChangedFiles.test.ts src/http/jobsChangedFilesApproved.test.ts src/http/jobsSignOffView.test.ts src/http/jobsSignOffApprove.test.ts src/http/jobsSignOff.test.ts && bun run typecheck && cd ../mobile && bun run typecheck",
           "scope": "focused server subset for the reviewer to run once (no full suite: AC96 full suites run at M51zzzl)",
-          "result": "not yet run by reviewer"
+          "result": "reviewer ran it: 19 pass / 0 fail, server + mobile typecheck clean"
         }
       ],
       "follow_ups": [],

@@ -2050,7 +2050,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason HIGHEST_TASK_TIER_MID; diff 13c60c
 
 ## M51zzzk — Through the server, a ready-for-sign-off or approved job lists its changed files and serves each whole file with added and removed lines marked in place
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2064,11 +2064,13 @@ C4, C16 (jobs and projects, D-M36-1)
 
 ### As-Built
 
+.harness/as-built/M51zzzk.md — RECORDED: 6 of 6 files attributed, C4, C16, 2 edges; claim mismatches NONE
+
 ### Acceptance Criteria
 
-- [ ] **M51zzzk-AC1**: Through HTTP requests to a test server with a real git fixture, a ready_for_sign_off job lists its changed files with lines added and removed, and serves a changed file whole as on the worktree's branch with each line marked added, removed (at the place it was removed) or unchanged.
-- [ ] **M51zzzk-AC2**: The same through HTTP for an approved job whose worktree is gone, read from its kept branch; a deleted file is served whole as removed; a file later removed by a send-back round is shown as on the branch's final commit.
-- [ ] **M51zzzk-AC3**: Server tests show a file that is not plain text and a file longer than 5 000 lines are refused with a reason in words, and that the routes refuse jobs in every other state.
+- [x] **M51zzzk-AC1**: Through HTTP requests to a test server with a real git fixture, a ready_for_sign_off job lists its changed files with lines added and removed, and serves a changed file whole as on the worktree's branch with each line marked added, removed (at the place it was removed) or unchanged.
+- [x] **M51zzzk-AC2**: The same through HTTP for an approved job whose worktree is gone, read from its kept branch; a deleted file is served whole as removed; a file later removed by a send-back round is shown as on the branch's final commit.
+- [x] **M51zzzk-AC3**: Server tests show a file that is not plain text and a file longer than 5 000 lines are refused with a reason in words, and that the routes refuse jobs in every other state.
 
 ### Baseline
 
@@ -2087,6 +2089,8 @@ Reviewer to run once (focused subset; full suites at M51zzzl per AC96):
 `cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsChangedFiles.test.ts src/http/jobsChangedFilesApproved.test.ts src/http/jobsSignOffView.test.ts src/http/jobsSignOffApprove.test.ts src/http/jobsSignOff.test.ts && bun run typecheck && cd ../mobile && bun run typecheck`
 
 ### Review
+
+Cycle 1: PASS (tier Mid, model sonnet, reason HIGHEST_TASK_TIER_MID: T1 sonnet, T2 haiku); diff a2b25e4a..a88d1080; per-criterion AC1/AC2/AC3 PASS; findings 0/0/0; reviewer validation 19/0, server + mobile typecheck clean.
 
 ### Review Cycles
 
