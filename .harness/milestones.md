@@ -1983,7 +1983,7 @@ C1
 
 ## M51zzze — A job's questions are asked one at a time with Back and a check page before Send, and the batch's full mobile suite passes
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -2008,12 +2008,23 @@ C1
 
 ### Baseline
 
+977368f1c27871cace36425c0b5b65599c15daeb on m51zzze-job-questions-one-at-a-time
 
 ### Evidence
 
+- T1 (one question at a time: pure step helper mobile/src/ui/jobQuestionFlow.ts, mobile/src/app/job/[id].tsx rewired, new tests mobile/src/ui/jobQuestionFlow.test.ts and mobile/src/app-routing/jobQuestionFlow.structure.test.ts) - Mid (ORDINARY_IMPLEMENTATION: pure helper plus one screen block; screen oracle structural only). Attempt 3 Mid BLOCKED (packet design moved answerFromTap/answerFromText/submitAnswers into the helper, so existing jobsScreens.structure.test.ts:60 'uses every job action' - not an old-layout-only test - failed; worker reverted per the stop rule; no existing test edited) -> packet amended -> attempt 4 Top PASS; verifier 164/0 across 5 files + typecheck 0, files within allowed list. Commit 55c4d7d. Evidence .harness/evidence/M51zzze/T1-red.log, T1-green.log, T1-verifier.log.
+- T2 (settings button unchanged test) - Cheap (BOUNDED_LOW_RISK), attempt 1, PASS; verifier 11/0 + typecheck 0, only added lines. Commit bebea07. Evidence .harness/evidence/M51zzze-T2-verifier.log.
+- T3 (end of batch) - Cheap (BOUNDED_LOW_RISK), attempt 1, PASS; verifier reproduced. Commit 4451206. Evidence .harness/evidence/M51zzze/T3-full-mobile.log, T3-diff-checks.log, .harness/evidence/M51zzze-T3-verifier.log.
+- M51zzze-AC1: mobile/src/ui/jobQuestionFlow.test.ts 'M51zzze-AC1 one question at a time': only question 1 first with 'Question 1 of N'; tap records + moves on; typed + Next records + moves on; Next unusable (nextEnabled false, flow unchanged) for empty/blank box. Screen: jobQuestionFlow.structure.test.ts binds Next disabled to nextEnabled, position/Next/Back testIDs, no all-questions map (commit 55c4d7d). Red T1-red.log, green T1-green.log; verifier .harness/evidence/M51zzze/T1-verifier.log.
+- M51zzze-AC2: jobQuestionFlow.test.ts 'M51zzze-AC2 Back': Back from question 2 shows earlier tapped option selected; Back shows earlier typed text; Back from check page returns to last question with its answer; answering again moves forward and the changed answer is the one sent; typed replaces tap and vice versa (commit 55c4d7d).
+- M51zzze-AC3: jobQuestionFlow.test.ts 'M51zzze-AC3 check page': lists every question with its answer after the last question; single-question job also reaches the check page; editAnswer way back changes any answer; fake answerJob called 0 times before Send, 1 after. Structure test: job-answers-check, job-answers-change-*, job-question-back, job-send-answers (commit 55c4d7d).
+- M51zzze-AC4: jobQuestionFlow.test.ts: one request equal to an inline copy of the old handleSend loop (oldScreenAnswers) for mixed tap/typed/tap-then-typed choices; failed Send (ServerError invalid_answers) keeps answers + check page, sendError = describeError. Structure test: one submitAnswers(clientRef.current, job.id, answersToSend(...), ...) in the Send handler, no answerJob, setFlow(sendFailed(...)), error on check page in look.danger, no AsyncStorage/SecureStore/@/store//setItemAsync in screen or helper (memory only, reset on [id, questionKey]), scenario approval present (55c4d7d); 'M51zzze-AC4: leaves the settings button unchanged' - [id].tsx sets no header options and _layout job/[id] is title Job + headerShown true (commit bebea07, verifier .harness/evidence/M51zzze-T2-verifier.log).
+- M51zzze-AC5: T3 (commit 4451206): mobile typecheck exit 0, full mobile bun test 1106 pass 0 fail 75 files exit 0 (.harness/evidence/M51zzze/T3-full-mobile.log, reproduced by verifier .harness/evidence/M51zzze-T3-verifier.log); git diff --stat 977368f1 -- server shared empty; git diff --diff-filter=M 977368f1 -- '*.test.ts' '*.test.tsx' empty: no existing mobile test edited (only two new test files), so no edit needed listing in requirements Decisions and the owner OK was not used (T3-diff-checks.log).
 
 ### Validation
 
+- `cd mobile && bun test src/ui/jobQuestionFlow.test.ts src/app-routing/jobQuestionFlow.structure.test.ts src/ui/jobsScreen.test.ts src/app-routing/jobsScreens.structure.test.ts src/ui/screenLook.test.ts && bun run typecheck`
+- AC5: `cd mobile && bun run typecheck && bun test` (full mobile suite, foreground); `git diff --stat 977368f1c27871cace36425c0b5b65599c15daeb HEAD -- server shared` (expect empty); `git diff --name-only --diff-filter=M 977368f1c27871cace36425c0b5b65599c15daeb -- '*.test.ts' '*.test.tsx'` (expect empty)
 
 ### Review
 
@@ -2026,6 +2037,10 @@ C1
 
 - Planned 2026-10-25 (after requirements commit 9f112cf). Size/shape: 5 criteria (run it); shape OK (the mobile app's own test suite over the Job screen's question flow, as M51zzza-M51zzzd; live proof on the iPhone is M52/AC50). Operational signals: none. Not split: one outcome (FR92) plus its batch-closing check (AC90), as M51zzzc paired FR91 with AC88.
 - Ordering: Inserted after M51zzzd and before M52 on 2026-10-25 by the owner decision 2026-10-25 during the M52 phone redo at 07:19 (requirements Decisions, "During the M52 phone redo: job questions one at a time"), "Build it first, then test", settings button "No, leave it", after the last answer "Check page, then Send (Recommended)", write-up agreed "Yes, save it (Recommended)" including the OK to update existing mobile tests that assert only the old all-on-one-screen layout, agreed as FR92, AC89-AC90 with AC50 amended in requirements commit 9f112cf: the M52 phone redo #2 reached step 6 at 07:19 (steps 0-5 worked) and the owner asked for the job questions one at a time before finishing the session; precedent M51zzza-M51zzzc (inserted before M52 after the first 2026-10-25 session). M52 waits behind it and is then redone from step 0, reusing m52-ts; the job left waiting for answers at 07:19 is not used.
+- Next button is dimmed with opacity 0.4 (look has no disabled-button colour; chat.tsx buttonDisabled pattern).
+- A failed Send now shows its error only on the check page (job-answers-error), not also in job-action-error.
+- Screen rendering and taps proven only structurally; live proof is M52's phone session (bundle host must serve the FR92 code: M52-AC1 readiness check).
+- milestones.md is ~2115 lines but every settled milestone except the protected M51zzzd is already archived; it is long from ~160 archived stubs, not from detail.
 
 ## M52 — Ken Code jobs proven live on the owner's iPhone in Expo Go
 

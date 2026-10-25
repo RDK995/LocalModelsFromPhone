@@ -36907,7 +36907,7 @@
         "FR92"
       ],
       "traces": "FR92, AC89, AC90, AC50",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "977368f1c27871cace36425c0b5b65599c15daeb on m51zzze-job-questions-one-at-a-time",
@@ -36917,38 +36917,126 @@
           "id": "M51zzze-AC1",
           "text": "Mobile tests show that for a job with N questions (N of 2 or more) only question 1 is shown at first, with \"Question 1 of N\"; tapping an option records it and moves to the next question; typing an answer and tapping Next records it and moves on; and Next is not usable while the box is empty.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "mobile/src/ui/jobQuestionFlow.test.ts 'M51zzze-AC1 one question at a time': only question 1 first with 'Question 1 of N'; tap records + moves on; typed + Next records + moves on; Next unusable (nextEnabled false, flow unchanged) for empty/blank box. Screen: jobQuestionFlow.structure.test.ts binds Next disabled to nextEnabled, position/Next/Back testIDs, no all-questions map (commit 55c4d7d). Red T1-red.log, green T1-green.log; verifier .harness/evidence/M51zzze/T1-verifier.log."
+          ]
         },
         {
           "id": "M51zzze-AC2",
           "text": "Mobile tests show Back, from question 2 onward and from the check page, returns to the previous question showing the earlier answer; answering again moves forward again; and a changed answer is the one sent.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "jobQuestionFlow.test.ts 'M51zzze-AC2 Back': Back from question 2 shows earlier tapped option selected; Back shows earlier typed text; Back from check page returns to last question with its answer; answering again moves forward and the changed answer is the one sent; typed replaces tap and vice versa (commit 55c4d7d)."
+          ]
         },
         {
           "id": "M51zzze-AC3",
           "text": "Mobile tests show that after the last question a check page lists every question with its answer, a Send button and a way back to change any answer, including when the job has a single question; and that nothing is sent to the Mac before Send.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "jobQuestionFlow.test.ts 'M51zzze-AC3 check page': lists every question with its answer after the last question; single-question job also reaches the check page; editAnswer way back changes any answer; fake answerJob called 0 times before Send, 1 after. Structure test: job-answers-check, job-answers-change-*, job-question-back, job-send-answers (commit 55c4d7d)."
+          ]
         },
         {
           "id": "M51zzze-AC4",
           "text": "Mobile tests show Send submits all answers in one request with the same request and content today's screen sends for the same choices; a failed Send shows its error on the check page with the answers kept; unsent answers are held only in the screen's memory (nothing written to phone storage); and scenario approval and the settings button are unchanged.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "jobQuestionFlow.test.ts: one request equal to an inline copy of the old handleSend loop (oldScreenAnswers) for mixed tap/typed/tap-then-typed choices; failed Send (ServerError invalid_answers) keeps answers + check page, sendError = describeError. Structure test: one submitAnswers(clientRef.current, job.id, answersToSend(...), ...) in the Send handler, no answerJob, setFlow(sendFailed(...)), error on check page in look.danger, no AsyncStorage/SecureStore/@/store//setItemAsync in screen or helper (memory only, reset on [id, questionKey]), scenario approval present (55c4d7d); 'M51zzze-AC4: leaves the settings button unchanged' - [id].tsx sets no header options and _layout job/[id] is title Job + headerShown true (commit bebea07, verifier .harness/evidence/M51zzze-T2-verifier.log)."
+          ]
         },
         {
           "id": "M51zzze-AC5",
           "text": "End of batch for AC89 (AC90): `cd mobile && bun run typecheck` exits 0 and the full mobile `bun test` suite passes, with counts recorded; `git diff <Baseline> HEAD -- server shared` is empty; every existing mobile test edited asserted only the all-questions-on-one-screen layout, and each such edit is listed by commit in requirements Decisions.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T3 (commit 4451206): mobile typecheck exit 0, full mobile bun test 1106 pass 0 fail 75 files exit 0 (.harness/evidence/M51zzze/T3-full-mobile.log, reproduced by verifier .harness/evidence/M51zzze-T3-verifier.log); git diff --stat 977368f1 -- server shared empty; git diff --diff-filter=M 977368f1 -- '*.test.ts' '*.test.tsx' empty: no existing mobile test edited (only two new test files), so no edit needed listing in requirements Decisions and the owner OK was not used (T3-diff-checks.log)."
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M51zzze-T1",
+          "title": "Job screen questions one at a time: pure step helper jobQuestionFlow.ts, [id].tsx rewired (Question n of N, Next, Back, check page, Send), new helper + structure tests",
+          "packet": ".harness/tasks/M51zzze-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "pure step helper plus one RN screen block rewired; screen oracle structural only"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "BLOCKED",
+              "verifier": "not verified; worker stopped per packet rule: existing jobsScreens.structure.test.ts:60 (uses every job action, not old-layout-only) failed because the packet design moved answerFromTap/answerFromText/submitAnswers into the helper; reverted [id].tsx. Packet amended (screen keeps those calls genuinely), no existing test edited"
+            },
+            {
+              "n": 4,
+              "tier": "Top",
+              "result": "PASS",
+              "verifier": "verifier: 164/0 across 5 files + typecheck 0, no existing test edited, files within allowed list, server/shared/jobsScreen.ts diff empty; one gap - settings-button clause had no test -> T2 (.harness/evidence/M51zzze/T1-verifier.log)"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "55c4d7d"
+        },
+        {
+          "id": "M51zzze-T2",
+          "title": "Structure test pins the settings button (header) unchanged",
+          "packet": ".harness/tasks/M51zzze-T2.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "one structure-test case from a stated assertion"
+          },
+          "attempts": [
+            {
+              "n": 1,
+              "tier": "Cheap",
+              "result": "PASS",
+              "verifier": "verifier PASS 11/0 + typecheck 0, 8 insertions 0 deletions (.harness/evidence/M51zzze-T2-verifier.log)"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "bebea07"
+        },
+        {
+          "id": "M51zzze-T3",
+          "title": "End of batch: mobile typecheck + full mobile suite, server/shared diff, existing-test-edit check",
+          "packet": ".harness/tasks/M51zzze-T3.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "fixed commands, no source change"
+          },
+          "attempts": [
+            {
+              "n": 1,
+              "tier": "Cheap",
+              "result": "PASS",
+              "verifier": "verifier PASS typecheck 0, 1106/0 75 files, server/shared empty, no modified test file (.harness/evidence/M51zzze-T3-verifier.log)"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "4451206"
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
-      "follow_ups": [],
+      "validation": [
+        "`cd mobile && bun test src/ui/jobQuestionFlow.test.ts src/app-routing/jobQuestionFlow.structure.test.ts src/ui/jobsScreen.test.ts src/app-routing/jobsScreens.structure.test.ts src/ui/screenLook.test.ts && bun run typecheck`",
+        "AC5: `cd mobile && bun run typecheck && bun test` (full mobile suite, foreground); `git diff --stat 977368f1c27871cace36425c0b5b65599c15daeb HEAD -- server shared` (expect empty); `git diff --name-only --diff-filter=M 977368f1c27871cace36425c0b5b65599c15daeb -- '*.test.ts' '*.test.tsx'` (expect empty)"
+      ],
+      "follow_ups": [
+        "Next button is dimmed with opacity 0.4 (look has no disabled-button colour; chat.tsx buttonDisabled pattern).",
+        "A failed Send now shows its error only on the check page (job-answers-error), not also in job-action-error.",
+        "Screen rendering and taps proven only structurally; live proof is M52's phone session (bundle host must serve the FR92 code: M52-AC1 readiness check).",
+        "milestones.md is ~2115 lines but every settled milestone except the protected M51zzzd is already archived; it is long from ~160 archived stubs, not from detail."
+      ],
       "complexity_signals": [],
       "ordering_decision": "Inserted after M51zzzd and before M52 on 2026-10-25 by the owner decision 2026-10-25 during the M52 phone redo at 07:19 (requirements Decisions, \"During the M52 phone redo: job questions one at a time\"), \"Build it first, then test\", settings button \"No, leave it\", after the last answer \"Check page, then Send (Recommended)\", write-up agreed \"Yes, save it (Recommended)\" including the OK to update existing mobile tests that assert only the old all-on-one-screen layout, agreed as FR92, AC89-AC90 with AC50 amended in requirements commit 9f112cf: the M52 phone redo #2 reached step 6 at 07:19 (steps 0-5 worked) and the owner asked for the job questions one at a time before finishing the session; precedent M51zzza-M51zzzc (inserted before M52 after the first 2026-10-25 session). M52 waits behind it and is then redone from step 0, reusing m52-ts; the job left waiting for answers at 07:19 is not used.",
       "plan": null,
