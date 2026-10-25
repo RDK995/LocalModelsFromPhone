@@ -38043,6 +38043,30 @@
                 ".harness/evidence/M51zzzl-T2-worker.log",
                 ".harness/evidence/M51zzzl-T2-verifier.log"
               ],
+              "commit": "6ad0b73e"
+            }
+          ]
+        },
+        {
+          "id": "M51zzzl-T2b",
+          "title": "Pin the file view's plain-role -> look.text mapping (T2 verifier gap) in jobFiles.structure.test.ts",
+          "packet": ".harness/tasks/M51zzzl-T2b.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "one stated test assertion added to a test file created in this milestone"
+          },
+          "attempts": [
+            {
+              "n": 1,
+              "tier": "Cheap",
+              "result": "PASS",
+              "verifier": "PASS: packet command exit 0, 9/0, tsc clean; test file additions only; screen no diff; regex requires ': look.text;' (worker bite check look.accent failed as expected; single-line regex, reformat-fragile)",
+              "evidence": [
+                ".harness/evidence/M51zzzl-T2b-worker.log",
+                ".harness/evidence/M51zzzl-T2b-verifier.log"
+              ],
               "commit": null
             }
           ]

@@ -66,6 +66,12 @@ describe("M51zzzl-AC2: whole file view", () => {
     expect(files.includes(".sort(")).toBe(false);
     expect(files.includes(".filter(")).toBe(false);
   });
+  it("M51zzzl-AC2: one colour helper maps success to look.success, danger to look.danger, everything else to look.text, and the line Text uses it", () => {
+    expect(files).toMatch(
+      /role === "success" \? look\.success : role === "danger" \? look\.danger : look\.text;/,
+    );
+    expect(files).toMatch(/color: colorFor\(l\.colorRole\)/);
+  });
   it("M51zzzl-AC2: a refusal is shown in words", () => {
     expect(files).toMatch(/testID="job-file-refusal"/);
     expect(files).toMatch(/\{refusal\}/);

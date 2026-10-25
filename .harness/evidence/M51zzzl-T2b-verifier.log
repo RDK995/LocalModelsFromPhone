@@ -1,0 +1,10 @@
+commit: 6ad0b73ec2515ee7b8c3fe063beaa68ff0c2c64a
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/mobile && bun test src/app-routing/jobFiles.structure.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 9 pass
+ 0 fail
+ 29 expect() calls
+Ran 9 tests across 1 file. [12.00ms]
+$ tsc --noEmit
+exit status: 0
