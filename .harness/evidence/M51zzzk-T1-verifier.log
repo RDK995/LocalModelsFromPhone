@@ -1,0 +1,12 @@
+Commit: b793b2a11111f17c52ca531727aa1b940a4463b9
+Command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsChangedFiles.test.ts src/http/jobsSignOffView.test.ts && bun run typecheck && cd ../mobile && bun run typecheck
+---
+bun test v1.4.0 (1381054db)
+
+ 7 pass
+ 0 fail
+ 129 expect() calls
+Ran 7 tests across 2 files. [7.36s]
+$ tsc --noEmit
+$ tsc --noEmit
+--- EXIT STATUS: 0

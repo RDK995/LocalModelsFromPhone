@@ -37880,6 +37880,29 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "two new read-only job routes and a git-reading helper with a real-git test oracle"
           },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "verifier": "PASS: packet command exit 0, 7/0, server+mobile typecheck clean; files allowed; no existing test edited; AC1 tests line 69/108, AC3 tests line 120/146",
+              "evidence": [
+                ".harness/evidence/M51zzzk-T1-worker.log",
+                ".harness/evidence/M51zzzk-T1-verifier.log"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "M51zzzk-T2",
+          "title": "AC2 tests: approved job from kept branch (worktree gone), deleted file whole as removed, send-back-removed file not shown, branch gone refused",
+          "packet": ".harness/tasks/M51zzzk-T2.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "tests written from stated assertions against verified T1 routes"
+          },
           "attempts": []
         }
       ],

@@ -9,7 +9,7 @@ import type { Job } from "../jobs/jobStore";
 import { listProjects, readProjectsConfig } from "../jobs/projects";
 import type { OllamaChatClient } from "../generations/manager";
 import type { Route } from "./server";
-import type { JobLiveWords } from "@shared/api";
+import type { JobChangedFilesResponse, JobFileView, JobLiveWords } from "@shared/api";
 
 export interface JobsOptions {
   /** Directory holding one <id>.json record per job. */
@@ -184,6 +184,39 @@ export function buildJobRoutes(
           return view ? json(view) : notFound();
         } catch (error) {
           if (error instanceof JobError) return fail(error.code, error.reason, 409);
+          throw error;
+        }
+      },
+    },
+    {
+      // FR97: the files a ready_for_sign_off or approved job changed; 409 wrong_state for every other state.
+      method: "GET",
+      path: "/v1/jobs/{id}/files",
+      handler: async (_req, params) => {
+        try {
+          const view = await service.changedFiles(params.id);
+          return view ? json(view satisfies JobChangedFilesResponse) : notFound();
+        } catch (error) {
+          if (error instanceof JobError) return fail(error.code, error.reason, 409);
+          throw error;
+        }
+      },
+    },
+    {
+      // FR97: one changed file whole, GET /v1/jobs/{id}/file?path=<url-encoded path>; 409 wrong_state, 404 not_changed, 422 not_plain_text or too_long.
+      method: "GET",
+      path: "/v1/jobs/{id}/file",
+      handler: async (req, params) => {
+        const path = new URL(req.url).searchParams.get("path");
+        if (!path) return fail("invalid_request", "A file needs its path: ?path=<the file's path>.", 400);
+        try {
+          const view = await service.changedFile(params.id, path);
+          return view ? json(view satisfies JobFileView) : notFound();
+        } catch (error) {
+          if (error instanceof JobError) {
+            const status = error.code === "not_changed" ? 404 : error.code === "not_plain_text" || error.code === "too_long" ? 422 : 409;
+            return fail(error.code, error.reason, status);
+          }
           throw error;
         }
       },

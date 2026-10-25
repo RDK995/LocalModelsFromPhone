@@ -37,6 +37,7 @@ import { WORKER_ACTION_SCHEMA, applyEdit, editFormNote, parseWorkerAction } from
 import { canonicalAction, detectLoop, type TurnRecord } from "./loopGuards";
 import { checkCommandInWorktree, readRange, runCheckAction, runCommandAction, runFileChecks, searchFiles } from "./workerActions";
 import { captureSignOff, signOffView } from "./signOff";
+import { listChangedFiles, resolveCommit, wholeFile, type ChangedFile, type FileLine } from "./changedFiles";
 import { changedPathsBetween, commitsSince, createJobWorktree, deleteJobBranch, fileAtCommit, headCommitSync, removeJobWorktree, resetJobBranchTo, resetJobWorktree, undoLastCommit } from "./worktree";
 import { addToStepLibrary, readServerStepLibrary } from "./stepLibrary";
 import { proposalSchema, placeholderCount, NEW_STEP_EXAMPLE, NEW_STEP_PLACE, NEW_STEP_OWN_VALUES, NEW_STEP_PLAIN_WORDS_RULE, LIBRARY_WHEN_IGNORES_DETAIL, readStepLibrary, readStepLibraryEntries, renderFeature, renderPlainText, checkProposal, NO_NEW_SCENARIO_REASON, type Proposal } from "./scenarios";
@@ -383,7 +384,7 @@ function markStuck(job: Job, at: string, detail: string): void {
 
 export class JobError extends Error {
   constructor(
-    readonly code: "wrong_state" | "invalid_answers" | "invalid_note" | "confirmation_required" | "invalid_request" | "send_back_limit",
+    readonly code: "wrong_state" | "invalid_answers" | "invalid_note" | "confirmation_required" | "invalid_request" | "send_back_limit" | "not_plain_text" | "too_long" | "not_changed",
     readonly reason: string
   ) {
     super(reason);
@@ -779,6 +780,53 @@ export class JobService {
     if (!job) return null;
     if (!job.sign_off) throw new JobError("wrong_state", `The job is ${job.state}; it is not ready for sign-off.`);
     return signOffView(job);
+  }
+
+  /**
+   * Where a job's changed files can be read (FR97): the job branch's final commit, in the job's worktree while it is
+   * ready for sign-off or in the project folder (the kept branch) once approved. Null when there is no such job.
+   * @throws {JobError} wrong_state (409)
+   */
+  private async changedFilesSource(id: string): Promise<{ job: Job; cwd: string; base: string; head: string } | null> {
+    const job = this.store.load(id);
+    if (!job) return null;
+    if (job.deleted_at) throw new JobError("wrong_state", "This job was deleted.");
+    const signOff = job.sign_off;
+    if ((job.state !== "ready_for_sign_off" && job.state !== "approved") || !signOff) {
+      throw new JobError("wrong_state", `The job is ${job.state}; its changed files can be seen only when it is ready for sign-off or approved.`);
+    }
+    if (job.state === "ready_for_sign_off" && job.worktree) {
+      return { job, cwd: job.worktree.path, base: signOff.base_commit, head: signOff.head_commit };
+    }
+    const gone = new JobError("wrong_state", "The job's branch is no longer there, so its files cannot be shown.");
+    const folder = this.resolveProject(job.project)?.folder;
+    if (!folder || job.state !== "approved") throw gone;
+    const head = await resolveCommit(folder, `refs/heads/${signOff.branch}`);
+    if (!head) throw gone;
+    return { job, cwd: folder, base: signOff.base_commit, head };
+  }
+
+  /**
+   * The files a ready_for_sign_off or approved job changed, with lines added and removed (FR97); null when there is no such job.
+   * @throws {JobError} wrong_state (409)
+   */
+  async changedFiles(id: string): Promise<{ job_id: string; state: Job["state"]; branch: string; base_commit: string; head_commit: string; files: ChangedFile[] } | null> {
+    const source = await this.changedFilesSource(id);
+    if (!source) return null;
+    const { job, cwd, base, head } = source;
+    return { job_id: job.id, state: job.state, branch: job.sign_off!.branch, base_commit: base, head_commit: head, files: await listChangedFiles(cwd, base, head) };
+  }
+
+  /**
+   * One changed file whole, every line marked added, removed or unchanged (FR97); null when there is no such job.
+   * @throws {JobError} wrong_state (409), not_changed (404), not_plain_text or too_long (422)
+   */
+  async changedFile(id: string, path: string): Promise<{ job_id: string; path: string; status: ChangedFile["status"]; lines: FileLine[] } | null> {
+    const source = await this.changedFilesSource(id);
+    if (!source) return null;
+    const result = await wholeFile(source.cwd, source.base, source.head, path);
+    if ("refused" in result) throw new JobError(result.refused, result.reason);
+    return { job_id: id, path: result.path, status: result.status, lines: result.lines };
   }
 
   /**

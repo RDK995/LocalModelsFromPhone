@@ -184,6 +184,39 @@ export interface JobLiveWords {
   words: string;
 }
 
+/** FR97: one file a job changed, in GET /v1/jobs/{id}/files. `text` is false for a binary file. */
+export interface JobChangedFile {
+  path: string;
+  added: number;
+  removed: number;
+  status: "added" | "modified" | "deleted";
+  text: boolean;
+}
+
+/** FR97: GET /v1/jobs/{id}/files, for a ready_for_sign_off or approved job. */
+export interface JobChangedFilesResponse {
+  job_id: string;
+  state: JobState;
+  branch: string;
+  base_commit: string;
+  head_commit: string;
+  files: JobChangedFile[];
+}
+
+/** FR97: one line of a changed file, in GET /v1/jobs/{id}/file?path=...; a removed line sits where it was removed. */
+export interface JobFileLine {
+  kind: "added" | "removed" | "unchanged";
+  text: string;
+}
+
+/** FR97: GET /v1/jobs/{id}/file?path=..., one changed file whole. */
+export interface JobFileView {
+  job_id: string;
+  path: string;
+  status: "added" | "modified" | "deleted";
+  lines: JobFileLine[];
+}
+
 /** FR62: how queued jobs start. */
 export type QueueMode = "start_at_once" | "run_on_my_word";
 
