@@ -2062,7 +2062,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason HIGHEST_TASK_TIER_MID: T1 sonnet, 
 
 ## M51zzzl — On the phone, Files changed lists a finished job's files and opens each whole file with green and red lines, and the batch's full server and mobile suites pass
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2076,11 +2076,13 @@ C1, C2
 
 ### As-Built
 
+.harness/as-built/M51zzzl.md — RECORDED: 7 of 10 files attributed (3 unmapped = pre-existing untracked reports/research_notes), C1, C2, 4 edges; claim mismatches 2 (C1 Location mobile/app/ vs mobile/src/app/; C1/C2 Realises omit FR97)
+
 ### Acceptance Criteria
 
-- [ ] **M51zzzl-AC1**: Mobile tests show the Files changed button only on ready_for_sign_off and approved jobs, and that it lists each changed file with its lines added and removed.
-- [ ] **M51zzzl-AC2**: Mobile tests show the file view's added lines in green, removed lines in red at their place, unchanged lines plain, a deleted file wholly red, and the refusal wording for a non-text or over-5 000-line file.
-- [ ] **M51zzzl-AC3**: End of batch for AC91-AC95 (AC96): `cd server && bun run typecheck` and the full server `bun test` suite (in foreground groups) pass, and `cd mobile && bun run typecheck` and the full mobile `bun test` suite pass, with counts recorded; every existing test edited since M51zzzf's Baseline asserted only behaviour FR93-FR97 replace (Cancel on a not-started job, the old change-box position, job model replies received in one piece, the old in-line sign-off diff) and each such edit is listed by commit in requirements Decisions.
+- [x] **M51zzzl-AC1**: Mobile tests show the Files changed button only on ready_for_sign_off and approved jobs, and that it lists each changed file with its lines added and removed.
+- [x] **M51zzzl-AC2**: Mobile tests show the file view's added lines in green, removed lines in red at their place, unchanged lines plain, a deleted file wholly red, and the refusal wording for a non-text or over-5 000-line file.
+- [x] **M51zzzl-AC3**: End of batch for AC91-AC95 (AC96): `cd server && bun run typecheck` and the full server `bun test` suite (in foreground groups) pass, and `cd mobile && bun run typecheck` and the full mobile `bun test` suite pass, with counts recorded; every existing test edited since M51zzzf's Baseline asserted only behaviour FR93-FR97 replace (Cancel on a not-started job, the old change-box position, job model replies received in one piece, the old in-line sign-off diff) and each such edit is listed by commit in requirements Decisions.
 
 ### Baseline
 
@@ -2103,6 +2105,8 @@ C1, C2
 - End of batch (AC3): `cd server && bun run typecheck`, then the full server `bun test` in foreground groups of no more than ~21 files (a 42-file http group took ~7 minutes; total ~25 minutes; never one call, never background); `cd mobile && bun run typecheck && bun test`. Last result: server 1668/0 (166 files), mobile 1181/0 (87 files).
 
 ### Review
+
+Cycle 1: PASS (tier Mid, model sonnet, reason HIGHEST_TASK_TIER_MID: T1/T2 sonnet, T2b/T2c/T3 haiku); diff 158bd9bb..3b486a0f; per-criterion AC1/AC2/AC3 PASS; findings 0/0/0; reviewer reran focused mobile 49/0, full mobile 1181/0, mobile + server typecheck clean; reviewer did not complete a fresh full server run (stopped after the first groups ran long) and relied on the T3 group logs 1668/0, valid because the milestone diff touches no server/ or shared/ files.
 
 ### Review Cycles
 
