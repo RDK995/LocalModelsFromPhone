@@ -37245,7 +37245,7 @@
         "FR93"
       ],
       "traces": "FR93, FR94, FR76, AC91, AC92",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "4f90ba3ab348adbc7a62b3f786b29fbf2cb68570 on m51zzzg-job-progress-popup",
@@ -37276,17 +37276,109 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M51zzzg-T1",
+          "title": "Commentary helper jobProgress.ts + JobView optional fields + GET /v1/jobs/{id} field test (AC1 button rule, AC2)",
+          "packet": ".harness/tasks/M51zzzg-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new pure commentary helper over ~40 event kinds and record sections, shared-type widening, server HTTP test"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "verifier": "PASS: packet command exit 0, mobile 65/0, server 2/0, both tsc 0; files allowed; no tracked test changed",
+              "evidence": [
+                ".harness/evidence/M51zzzg-T1-worker.log",
+                ".harness/evidence/M51zzzg-T1-verifier.log"
+              ],
+              "commit": "51e9509f"
+            }
+          ]
+        },
+        {
+          "id": "M51zzzg-T2",
+          "title": "getJobLive client method + jobLiveWindow.ts live window model, note, poller (AC3, AC4)",
+          "packet": ".harness/tasks/M51zzzg-T2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "phone client method, live-window model and fake-clock poller tests"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "verifier": "PASS: packet command exit 0, 70/0, tsc 0; files allowed; no tracked test changed",
+              "evidence": [
+                ".harness/evidence/M51zzzg-T2-worker.log",
+                ".harness/evidence/M51zzzg-T2-verifier.log"
+              ],
+              "commit": "888c6e6a"
+            }
+          ]
+        },
+        {
+          "id": "M51zzzg-T3",
+          "title": "Job screen wiring: state-line button, progress Modal, live poller while open (AC1)",
+          "packet": ".harness/tasks/M51zzzg-T3.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "wire settled helpers into the Job screen (button, Modal, live poller lifecycle) with structure tests"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "verifier": "Tests 126/0 and typecheck 0; whole-project lint exit 1 = 50 pre-existing doublequote errors in 12 unchanged files, identical at baseline 4f90ba3a; eslint on all milestone files exit 0; orchestrator judged lint pre-existing, accepted",
+              "evidence": [
+                ".harness/evidence/M51zzzg-T3-verifier.log"
+              ],
+              "commit": "882a91a6"
+            }
+          ]
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
-      "follow_ups": [],
+      "validation": [
+        "- Focused mobile: `cd mobile && bun test src/ui/jobProgressPopup.test.ts src/app-routing/jobProgressPopup.structure.test.ts src/app-routing/jobsScreens.structure.test.ts src/app-routing/jobQuestionFlow.structure.test.ts src/ui/screenLook.test.ts src/ui/jobQuestionFlow.test.ts src/ui/jobProgress.test.ts src/ui/jobLiveWindow.test.ts src/ui/jobsScreen.test.ts && bun run typecheck`",
+        "- Focused server: `cd server && bun test src/http/jobsProgressFields.test.ts src/http/jobsLiveRoute.test.ts src/http/jobs.test.ts && bun run typecheck` (shared/api.ts widened)",
+        "- Lint on changed files: `cd mobile && bunx eslint 'src/app/job/[id].tsx' src/ui/jobProgress.ts src/ui/jobProgress.test.ts src/ui/jobLiveWindow.ts src/ui/jobLiveWindow.test.ts src/ui/jobProgressPopup.ts src/ui/jobProgressPopup.test.ts src/app-routing/jobProgressPopup.structure.test.ts src/api/client.ts` (whole-project `bun run lint` fails identically at baseline: 50 pre-existing doublequote errors)",
+        "- No existing test edited: `git diff --name-only --diff-filter=M 4f90ba3ab348adbc7a62b3f786b29fbf2cb68570 HEAD -- '*.test.ts'` (expect empty); no job-engine change: `git diff --stat 4f90ba3ab348adbc7a62b3f786b29fbf2cb68570 HEAD -- server/src/jobs` (expect empty)",
+        "- Full server and mobile suites: not per milestone (owner rule 2026-10-18); once at batch end, M51zzzl (AC96)."
+      ],
+      "follow_ups": [
+        "Mobile `bun run lint` already fails at baseline 4f90ba3a with 50 'Strings must use doublequote' errors in 12 existing test files (app-routing/*.structure.test.ts, appConfig.test.ts, chat/codingChat.test.ts, modeFlipStream.test.ts, webQuietSession.test.ts, ui/brandLogo.test.ts, ui/projectsScreen.test.ts); fixing them edits existing tests (needs owner OK); not this milestone's scope.",
+        "Commentary cosmetics (verifier observations): the retry sentence repeats the task number ('Trying the task again: task 2: retried ...'); event details (e.g. check_failed's first output line) are shown as recorded and may contain underscores; the between-calls note reads 'The job is final checks.' (lowercased stage label). Wording polish could come from the owner's phone test (M52).",
+        "JobView.locked_check_send_backs is typed with the full server shape (output, worker_reason, replaced_files, discarded_commits) to agree with the existing LockedCheckSendBackView in jobsScreen.ts.",
+        "Live reset on id change and 'failed live load keeps last words' are in code ([id].tsx) and covered only by structure/source reading, not a behaviour test."
+      ],
       "complexity_signals": [],
       "ordering_decision": "Inserted after M51zzze and before M52 on 2026-10-25 by the owner decision 2026-10-25 after the M52 redo #3 (requirements Decisions, \"After the M52 redo #3: progress pop-up with live AI words, delete jobs, whole changed file\"), \"Build first, one test after (Recommended)\", \"Both, sentences + live AI (Recommended)\", \"Not-started and dead jobs (Recommended)\", \"Hide it, keep a copy (Recommended)\", \"Show removed lines in red (Recommended)\", \"Add 'Delete all dead jobs' (Recommended)\", \"Tests + the phone job (Recommended)\", write-up agreed \"Yes, save it (Recommended)\", agreed as FR93-FR97 and AC91-AC96 with AC50 amended in requirements commit 2428c7f: the M52 redo #3 passed steps 0-6 and job 763cdd49 reached sign-off; the owner asked for five changes and chose to build them before one more phone run. Precedent M51zzza-M51zzzc and M51zzze (inserted before M52 after earlier 2026-10-25 sessions). Batch order M51zzzf (FR94 server) -> M51zzzg (FR93 pop-up + FR94 phone window) -> M51zzzh (FR95) -> M51zzzi (FR96 server) -> M51zzzj (FR96 phone) -> M51zzzk (FR97 server) -> M51zzzl (FR97 phone + AC96 end of batch) -> M52, ordered by integration risk: the job engine first.",
       "plan": null,
       "planning_notes": [
         "Planned 2026-10-25 (after requirements commit 2428c7f). Size/shape: 4 criteria (run it); shape OK (the mobile app's own test suite over the Job screen, as M51zzza-M51zzze; live proof on the iPhone is M52/AC50). Operational signals: none. Depends on M51zzzf's live route.",
         "The edge 'a job is deleted while its pop-up is open' needs FR96 and belongs to M51zzzj."
+      ],
+      "evidence": [
+        "- T1 (pure helper mobile/src/ui/jobProgress.ts: progressButtonShown, jobCommentary newest first over events (~70 kinds, unknown-kind fallback), checks, stage/task, questions, proposals, package/library-step requests and refusals, task question, task splits, locked-check send-backs, decisions; JobView widened with optional events/task_splits/locked_check_send_backs/decisions in shared/api.ts; new mobile/src/ui/jobProgress.test.ts, server/src/http/jobsProgressFields.test.ts) - Mid (ORDINARY_IMPLEMENTATION), attempt 3 Mid PASS; verifier: packet command exit 0, mobile 65/0, server 2/0, both tsc 0; no tracked test changed. Commit 51e9509f. Evidence .harness/evidence/M51zzzg-T1-worker.log, .harness/evidence/M51zzzg-T1-verifier.log.",
+        "- T2 (APIClient.getJobLive in mobile/src/api/client.ts; new mobile/src/ui/jobLiveWindow.ts: EMPTY_LIVE_WINDOW, nextLiveWindow, liveWindowNote, createLiveWordsPoller; new mobile/src/ui/jobLiveWindow.test.ts) - Mid (ORDINARY_IMPLEMENTATION), attempt 3 Mid PASS; verifier: packet command exit 0, 70 pass / 0 fail, tsc 0; no tracked test changed. Commit 888c6e6a. Evidence .harness/evidence/M51zzzg-T2-worker.log, .harness/evidence/M51zzzg-T2-verifier.log.",
+        "- T3 (Job screen mobile/src/app/job/[id].tsx: state line in TouchableOpacity testID job-state-button only under progressButtonShown, Modal job-progress-popup with Close, read-only commentary ScrollView, live window with between-calls note, live-words poller only while open and stopped in cleanup; new mobile/src/ui/jobProgressPopup.ts + .test.ts, mobile/src/app-routing/jobProgressPopup.structure.test.ts) - Mid (ORDINARY_IMPLEMENTATION), attempt 3 Mid PASS; verifier: 8 focused files 126 pass / 0 fail, typecheck 0; `bun run lint` exit 1 with 50 pre-existing doublequote errors in 12 unchanged files, identical at baseline 4f90ba3a (verifier ran it in a baseline worktree); eslint on all 9 files this milestone added or changed exit 0. Orchestrator judged the lint exit pre-existing and not a task failure. No tracked test changed. Commit 882a91a6. Evidence .harness/evidence/M51zzzg-T3-verifier.log.",
+        "- M51zzzg-AC1: mobile/src/ui/jobProgress.test.ts 'M51zzzg-AC1: the state line is a button only while clarifying or running' (all 11 states); mobile/src/ui/jobProgressPopup.test.ts (openProgressPopup / progressPopupStillOpen / closeProgressPopup over all 11 states, open->close, clarifying->waiting_for_you closes); mobile/src/app-routing/jobProgressPopup.structure.test.ts (button only under progressButtonShown, job-state Text kept, Modal + Close test ids, commentary has no TextInput).",
+        "- M51zzzg-AC2: jobProgress.test.ts 'plain sentences, newest first, with exact texts' (fixture with events incl. unknown kind, stage+current_task+plan, checks pass and fail, questions, a retry), 'reading the commentary leaves the job unchanged' (structuredClone deep-equal), 'no model call, no network, no client in the source', older record without optional fields; server/src/http/jobsProgressFields.test.ts 'M51zzzg-AC2: GET /v1/jobs/{id} has every field the commentary reads'.",
+        "- M51zzzg-AC3: mobile/src/ui/jobLiveWindow.test.ts 'M51zzzg-AC3: a change in the job and in the live words reaches an open pop-up within 2000 ms (fake clock)' (job poller + live-words poller on a manual clock; new commentary line and new words arrive by 2000 ms; no loads after stop).",
+        "- M51zzzg-AC4: jobLiveWindow.test.ts AC4 cases: arriving words appended while writing; last call's words kept between calls (also kept on an empty between-calls answer) with a note naming the stage; before the first call the note says the AI hasn't started writing yet and names what the job is doing (clarifying: getting your questions ready; working: task 2 of 3); getJobLive calls GET /v1/jobs/a%20b/live with the bearer token."
       ]
     },
     "M51zzzh": {
