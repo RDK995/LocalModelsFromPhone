@@ -37520,7 +37520,7 @@
         "FR96"
       ],
       "traces": "FR96, FR65, FR72, FR73, AC94",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "b3d49a9f6d7122a2a09bf873808cebb5c19ed375 on m51zzzi-delete-jobs-server",
@@ -37530,32 +37530,123 @@
           "id": "M51zzzi-AC1",
           "text": "Through HTTP requests to a test server, delete succeeds for a job in each of the seven allowed states (clarifying, waiting_for_you, queued, stuck, stopped, thrown_away, not_agreed) and is refused with 409 and a reason for each of running, ready_for_sign_off, approved and interrupted, leaving those records unchanged.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsDelete.test.ts 'M51zzzi-AC1: delete succeeds in each of the seven allowed states and is refused, record unchanged, in the four others', 'M51zzzi-AC1: a job paused waiting for a package with a worktree is refused with 409, record bytes unchanged, still listed', 'M51zzzi-AC1: a queued job with a worktree is refused with 409, record bytes unchanged, still listed' (verifier PASS)"
+          ]
         },
         {
           "id": "M51zzzi-AC2",
           "text": "Server tests show deleting a not-started job cancels it first so it never runs (a queued job is not picked up afterwards), and deleting a stuck or stopped job that has a worktree or branch removes them first as throw-away does.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsDelete.test.ts 'M51zzzi-AC2: a deleted queued job never runs', 'M51zzzi-AC2: deleting a stopped or stuck job with a worktree removes the worktree and branch first', 'M51zzzi-AC2: a clarifying job deleted while its model call is in flight stays deleted' (verifier PASS)"
+          ]
         },
         {
           "id": "M51zzzi-AC3",
           "text": "Server tests show the deleted job's record stays on disk with only a deletion mark (with its time) added and every other field unchanged; the job is absent from GET /v1/jobs with and without a project filter; GET /v1/jobs/{id} says it was deleted.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsDelete.test.ts 'M51zzzi-AC3: the record stays on disk with only deleted_at added; the job leaves the lists and its GET says 410' (verifier PASS)"
+          ]
         },
         {
           "id": "M51zzzi-AC4",
           "text": "Through HTTP, \"delete all dead jobs\" deletes only dead jobs (stuck, stopped, thrown_away, not_agreed), only that project's when one is given, and returns the count; with no dead jobs under the filter it deletes nothing and returns 0.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsDelete.test.ts 'M51zzzi-AC4: with no project, every dead job (and only those) is deleted and counted; the rest are byte-for-byte unchanged and still listed', 'M51zzzi-AC4: with a project, only that project's dead jobs are deleted; another project's are untouched', 'M51zzzi-AC4: with no dead job under the filter nothing is deleted and 0 comes back', 'M51zzzi-AC4: a stuck or stopped job with a worktree and branch in the bulk delete has them removed' (verifier PASS)"
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M51zzzi-T1",
+          "title": "POST /v1/jobs/{id}/delete, deleted_at mark, GET /v1/jobs excludes deleted + ?project= filter, GET /v1/jobs/{id} 410 (AC1-AC3)",
+          "packet": ".harness/tasks/M51zzzi-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new route + JobService.delete reusing cancel() and throwAway(); lifecycle edge (in-flight clarify call, FR6 queue release) covered by stated tests"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "verifier": "PASS: packet command exit 0, 16/0, server+mobile tsc clean; files allowed; no existing test changed; AC1-AC3 each asserted; save() guard cannot block the mark (reload then save). Noted gap: not-started state with a worktree routed to throwAway, which refuses it (fixed in T3)",
+              "evidence": [
+                ".harness/evidence/M51zzzi-T1-worker.log",
+                ".harness/evidence/M51zzzi-T1-verifier.log"
+              ],
+              "commit": "ff0269a4"
+            }
+          ]
+        },
+        {
+          "id": "M51zzzi-T2",
+          "title": "POST /v1/jobs/delete-dead {project?, confirm_reply?} -> {deleted, ids} (AC4)",
+          "packet": ".harness/tasks/M51zzzi-T2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "bulk route looping T1's delete over dead jobs with a project filter; stopped jobs pass through the throw-away queue-release path"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "verifier": "PASS: packet command exit 0, 20/0, both tsc clean; files allowed; test-file diff additions only; exact counts in no-filter and project-filter tests; worktree test counts >=2 but checks specific ids",
+              "evidence": [
+                ".harness/evidence/M51zzzi-T2-worker.log",
+                ".harness/evidence/M51zzzi-T2-verifier.log"
+              ],
+              "commit": "edc20557"
+            }
+          ]
+        },
+        {
+          "id": "M51zzzi-T3",
+          "title": "delete refuses a waiting_for_you/queued job that has a worktree (already started) with a plain reason (AC1 edge)",
+          "packet": ".harness/tasks/M51zzzi-T3.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "replace one branch of delete() with a refusal + two tests with hand-written records"
+          },
+          "attempts": [
+            {
+              "n": 1,
+              "tier": "Cheap",
+              "result": "PASS",
+              "verifier": "PASS: packet command exit 0, 12/0, tsc clean; files allowed; test diff additions only; refusal precedes any state change; message matches packet",
+              "evidence": [
+                ".harness/evidence/M51zzzi-T3-worker.log",
+                ".harness/evidence/M51zzzi-T3-typecheck.log",
+                ".harness/evidence/M51zzzi-T3-verifier.log"
+              ],
+              "commit": "018c2f95"
+            }
+          ]
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
-      "follow_ups": [],
+      "validation": [
+        "- Focused server: `cd server && bun test src/http/jobsDelete.test.ts src/http/jobsQueue.test.ts src/http/jobsThrowAway.test.ts && bun run typecheck && cd ../mobile && bun run typecheck`",
+        "- No existing test edited: `git diff --name-only --diff-filter=M b3d49a9f6d7122a2a09bf873808cebb5c19ed375 HEAD -- '*.test.ts'` (expect empty); server only: `git diff --name-only b3d49a9f6d7122a2a09bf873808cebb5c19ed375 HEAD -- mobile` (expect empty)",
+        "- Full server and mobile suites: not per milestone (owner rule 2026-10-18); once at batch end, M51zzzl (AC96)."
+      ],
+      "follow_ups": [
+        "Interpretation (T3, not an owner decision): FR96 lists waiting_for_you and queued as 'not started'; a job in those states that already has a worktree (paused mid-run for a package / library-step / task-question answer, or queued for a send-back round) has started work, so delete refuses it with 409 'This job has already started work, so it cannot be deleted now...'. Deleting it would need aborting a paused run loop (packageWaiters etc.). If the owner wants those deletable, that is a new requirement.",
+        "Additive server API not named in FR96: GET /v1/jobs?project=<name> filter (used by M51zzzi-AC3's 'with a project filter'); GET /v1/jobs/{id} on a deleted job answers 410 job_deleted. Phone (M51zzzj) may use either.",
+        "A setup-limited stuck job (FR87) with no worktree is only marked (no throw-away needed); not covered by a dedicated test.",
+        "Test fixture in jobsDelete.test.ts: AC4 worktree test asserts deleted >= 2 (other tests leave dead 'demo' jobs) but checks the specific ids; AC4 zero-case checks the queued file's bytes only."
+      ],
       "complexity_signals": [
         "CONCURRENCY_LIFECYCLE"
       ],
