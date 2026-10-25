@@ -36531,42 +36531,49 @@
         "FR89"
       ],
       "traces": "FR89, AC86, AC50",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "f0e8405812a12e1a985f3d00c1539bfc5573f1ae on m51zzzb-project-tap-opens-jobs",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M51zzzb.md",
+        "result": "RECORDED: 5 of 8 files attributed, C1 observed, 0 cross-component edges; claim mismatches NONE"
+      },
       "criteria": [
         {
           "id": "M51zzzb-AC1",
           "text": "Mobile tests show every project row on the Projects screen is tappable and that tapping a row opens the Jobs screen with that project passed to it.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "projectToJobs.structure.test.ts 'M51zzzb-AC1: every row is a TouchableOpacity that pushes the Jobs route for its project, with no status condition'; projectJobsRoute.test.ts 'M51zzzb-AC1: project tap route' (commit e99d2b7, .harness/evidence/M51zzzb-T1-verifier.log)"
+            "projectToJobs.structure.test.ts 'M51zzzb-AC1: every row is a TouchableOpacity that pushes the Jobs route for its project, with no status condition'; projectJobsRoute.test.ts 'M51zzzb-AC1: project tap route' (commit e99d2b7, .harness/evidence/M51zzzb-T1-verifier.log)",
+            "Review cycle 1 (sonnet) per-criterion row PASS; log .harness/evidence/M51zzzb-review.log"
           ]
         },
         {
           "id": "M51zzzb-AC2",
           "text": "Mobile tests show the Jobs screen opened from a project tap starts filtered to that project, with that project preselected in the New job form when it is ready and nothing preselected when it is not.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "projectJobsRoute.test.ts 'M51zzzb-AC2: Jobs reads the parameter' (4 tests); projectToJobs.structure.test.ts 'M51zzzb-AC2: reads the parameter, sets the filter outside the focus effect, preselects once per value' (commit e99d2b7, .harness/evidence/M51zzzb-T1-verifier.log)"
+            "projectJobsRoute.test.ts 'M51zzzb-AC2: Jobs reads the parameter' (4 tests); projectToJobs.structure.test.ts 'M51zzzb-AC2: reads the parameter, sets the filter outside the focus effect, preselects once per value' (commit e99d2b7, .harness/evidence/M51zzzb-T1-verifier.log)",
+            "Review cycle 1 (sonnet) per-criterion row PASS; log .harness/evidence/M51zzzb-review.log"
           ]
         },
         {
           "id": "M51zzzb-AC3",
           "text": "Mobile tests show that opening Jobs from the ☰ menu after a project tap still starts on \"All\".",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "projectJobsRoute.test.ts 'M51zzzb-AC3: the menu route has no parameter'; projectToJobs.structure.test.ts 'M51zzzb-AC3: the filter still starts on All, nothing is stored, and the menu route has no parameter' (commit e99d2b7, .harness/evidence/M51zzzb-T1-verifier.log)"
+            "projectJobsRoute.test.ts 'M51zzzb-AC3: the menu route has no parameter'; projectToJobs.structure.test.ts 'M51zzzb-AC3: the filter still starts on All, nothing is stored, and the menu route has no parameter' (commit e99d2b7, .harness/evidence/M51zzzb-T1-verifier.log)",
+            "Review cycle 1 (sonnet) per-criterion row PASS; log .harness/evidence/M51zzzb-review.log"
           ]
         },
         {
           "id": "M51zzzb-AC4",
           "text": "The focused mobile tests for the Projects and Jobs screens pass (new and existing, any existing-test edit only with the owner's OK), `cd mobile && bun run typecheck` exits 0, and the diff from Baseline changes no server file.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "verifier run: 189 pass / 0 fail across 9 focused files, tsc --noEmit exit 0; git diff 61fd91e -- '*.test.ts' empty; no server/ or shared/ change (commit e99d2b7, .harness/evidence/M51zzzb-T1-verifier.log)"
+            "verifier run: 189 pass / 0 fail across 9 focused files, tsc --noEmit exit 0; git diff 61fd91e -- '*.test.ts' empty; no server/ or shared/ change (commit e99d2b7, .harness/evidence/M51zzzb-T1-verifier.log)",
+            "Review cycle 1 (sonnet) per-criterion row PASS; log .harness/evidence/M51zzzb-review.log"
           ]
         }
       ],
@@ -36593,7 +36600,25 @@
           "commit": "e99d2b7"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "f0e8405..1f71327",
+          "artifact": null,
+          "validation_log": ".harness/evidence/M51zzzb-review.log",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "MID_ROUTED_TASK_IN_DIFF",
+          "tier_note": "T1 Mid (sonnet)",
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          }
+        }
+      ],
       "findings": [],
       "validation": [
         "`cd mobile && bun test src/ui/projectJobsRoute.test.ts src/app-routing/projectToJobs.structure.test.ts src/app-routing/jobsProjectFilter.structure.test.ts src/app-routing/jobsScreens.structure.test.ts src/app-routing/keyboardHandling.test.ts src/ui/screenLook.test.ts src/ui/projectsScreen.test.ts src/ui/jobsProjectFilter.test.ts src/ui/jobsScreen.test.ts && bun run typecheck; and from the repo root: git diff --stat f0e8405812a12e1a985f3d00c1539bfc5573f1ae HEAD -- server shared (expect empty)`"

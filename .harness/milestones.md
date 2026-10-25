@@ -1946,7 +1946,7 @@ ce8183c66ee8da1482886efb48bca9c48c7dc5a2 on m51zzza-jobs-project-filter (tree cl
 
 ## M51zzzb — Tapping a project on the Projects screen opens the Jobs screen showing only that project's jobs
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1960,12 +1960,14 @@ C1
 
 ### As-Built
 
+.harness/as-built/M51zzzb.md — RECORDED: 5 of 8 files attributed, C1 observed, 0 cross-component edges; claim mismatches NONE
+
 ### Acceptance Criteria
 
-- [ ] **M51zzzb-AC1**: Mobile tests show every project row on the Projects screen is tappable and that tapping a row opens the Jobs screen with that project passed to it.
-- [ ] **M51zzzb-AC2**: Mobile tests show the Jobs screen opened from a project tap starts filtered to that project, with that project preselected in the New job form when it is ready and nothing preselected when it is not.
-- [ ] **M51zzzb-AC3**: Mobile tests show that opening Jobs from the ☰ menu after a project tap still starts on "All".
-- [ ] **M51zzzb-AC4**: The focused mobile tests for the Projects and Jobs screens pass (new and existing, any existing-test edit only with the owner's OK), `cd mobile && bun run typecheck` exits 0, and the diff from Baseline changes no server file.
+- [x] **M51zzzb-AC1**: Mobile tests show every project row on the Projects screen is tappable and that tapping a row opens the Jobs screen with that project passed to it.
+- [x] **M51zzzb-AC2**: Mobile tests show the Jobs screen opened from a project tap starts filtered to that project, with that project preselected in the New job form when it is ready and nothing preselected when it is not.
+- [x] **M51zzzb-AC3**: Mobile tests show that opening Jobs from the ☰ menu after a project tap still starts on "All".
+- [x] **M51zzzb-AC4**: The focused mobile tests for the Projects and Jobs screens pass (new and existing, any existing-test edit only with the owner's OK), `cd mobile && bun run typecheck` exits 0, and the diff from Baseline changes no server file.
 
 ### Baseline
 
@@ -1984,6 +1986,7 @@ f0e8405812a12e1a985f3d00c1539bfc5573f1ae on m51zzzb-project-tap-opens-jobs (tree
 - `cd mobile && bun test src/ui/projectJobsRoute.test.ts src/app-routing/projectToJobs.structure.test.ts src/app-routing/jobsProjectFilter.structure.test.ts src/app-routing/jobsScreens.structure.test.ts src/app-routing/keyboardHandling.test.ts src/ui/screenLook.test.ts src/ui/projectsScreen.test.ts src/ui/jobsProjectFilter.test.ts src/ui/jobsScreen.test.ts && bun run typecheck; and from the repo root: git diff --stat f0e8405812a12e1a985f3d00c1539bfc5573f1ae HEAD -- server shared (expect empty)`
 
 ### Review
+- Cycle 1: PASS (Mid tier, sonnet reviewer; diff f0e8405..1f71327; per-criterion AC1-AC4 PASS; findings 0/0/0; validation re-run: 9 focused mobile files 189 pass/0 fail, mobile typecheck 0, no server/shared diff, no pre-existing test edited; log .harness/evidence/M51zzzb-review.log).
 
 ### Review Cycles
 
