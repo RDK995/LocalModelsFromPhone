@@ -2073,6 +2073,9 @@ C1, C2
 
 ### Evidence
 
+- M51zzzj-T1 (client deleteJob/deleteDeadJobs + mobile/src/ui/jobDelete.ts + confirmAlert.ts, logic tests for AC1-AC3): Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3, PASS; verifier re-ran packet command exit 0 (24/0, typecheck, eslint) - .harness/evidence/M51zzzj-T1-verifier.log; commit 1f4fe015. Worker deviation: a wrong_state refusal shows the server's reason rather than describeError's fixed sentence (FR96 'refused with a reason').
+- Remaining: M51zzzj-T2 (Job screen, packet .harness/tasks/M51zzzj-T2.md, Mid) then M51zzzj-T3 (Jobs screen, packet .harness/tasks/M51zzzj-T3.md, Mid). T2 includes the one existing-test edit under the FR93-FR97 standing OK (jobsScreens.structure.test.ts 'uses every job action': canCancel -> canDelete, add confirmDeleteJob); list it by commit in requirements Decisions once accepted.
+
 ### Validation
 
 ### Review

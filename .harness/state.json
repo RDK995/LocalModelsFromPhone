@@ -37725,7 +37725,19 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "ordinary mobile implementation behind settled server routes"
           },
-          "attempts": []
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "verifier": "PASS: packet command exit 0, 24/0, typecheck+eslint clean; files allowed; no existing test edited. Worker deviation: wrong_state returns the server reason (describeError maps it to a fixed sentence); FR6 re-ask and other error paths unchanged",
+              "evidence": [
+                ".harness/evidence/M51zzzj-T1-worker.log",
+                ".harness/evidence/M51zzzj-T1-verifier.log"
+              ],
+              "commit": "1f4fe015"
+            }
+          ]
         },
         {
           "id": "M51zzzj-T2",
