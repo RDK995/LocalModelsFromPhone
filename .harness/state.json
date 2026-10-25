@@ -37520,10 +37520,10 @@
         "FR96"
       ],
       "traces": "FR96, FR65, FR72, FR73, AC94",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "b3d49a9f6d7122a2a09bf873808cebb5c19ed375 on m51zzzi-delete-jobs-server",
       "as_built": null,
       "criteria": [
         {

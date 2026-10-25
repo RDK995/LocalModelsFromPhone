@@ -1160,6 +1160,35 @@ export class JobService {
     return job;
   }
 
+  /**
+   * Delete a job (FR96): allowed for a job that has not started (clarifying, waiting_for_you, queued) and for one that has
+   * ended or stopped (stuck, stopped, thrown_away, not_agreed). A not-started job is cancelled first (FR65), so it never
+   * runs; a stopped job, or a stuck one with a worktree, is thrown away first (FR72: worktree and branch removed, FR6's reply
+   * confirmation via `confirmReply`). Then the record gains `deleted_at` and nothing else; it stays on disk.
+   * @throws {JobError} wrong_state (409): running, ready_for_sign_off, approved, interrupted, or already deleted; null when there is no such job
+   * @throws {ReplyInProgressError} FR6: releasing a stopped job would start a queued job during a chat reply
+   */
+  async delete(id: string, confirmReply?: unknown): Promise<Job | null> {
+    const first = this.store.load(id);
+    if (!first) return null;
+    if (first.deleted_at) throw new JobError("wrong_state", "The job was already deleted.");
+    const deletable = ["clarifying", "waiting_for_you", "queued", "stuck", "stopped", "thrown_away", "not_agreed"];
+    if (!deletable.includes(first.state)) {
+      throw new JobError("wrong_state", `The job is ${first.state}; only a job that has not started or has ended can be deleted.`);
+    }
+    if (first.state === "clarifying" || first.state === "waiting_for_you" || first.state === "queued") {
+      if (first.worktree) await this.throwAway(id, true, confirmReply);
+      else this.cancel(id);
+    } else if (first.state === "stopped" || (first.state === "stuck" && first.worktree)) {
+      await this.throwAway(id, true, confirmReply);
+    }
+    const job = this.store.load(id);
+    if (!job) return null;
+    job.deleted_at = now();
+    this.save(job);
+    return job;
+  }
+
   /** The queue mode in force (FR62(a)). */
   get queueMode(): QueueMode {
     return this.scheduler.mode;

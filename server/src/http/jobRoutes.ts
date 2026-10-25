@@ -133,7 +133,13 @@ export function buildJobRoutes(
         return json(service.create({ name: entry.name, language: entry.language }, body.request.trim()), 201);
       },
     },
-    { method: "GET", path: "/v1/jobs", handler: () => json({ jobs: service.list(), queue_mode: service.queueMode }) },
+    { method: "GET", path: "/v1/jobs", handler: (req) => {
+        // FR96: deleted jobs are not listed; optional ?project=<name> keeps one project's jobs.
+        const project = new URL(req.url).searchParams.get("project");
+        const jobs = service.list().filter((job) => !job.deleted_at && (project === null || job.project === project));
+        return json({ jobs, queue_mode: service.queueMode });
+      },
+    },
     {
       // FR62(a) "Run queue". In run-on-my-word mode the queued jobs now start one at a time until the queue
       // is empty; in start-at-once mode it changes nothing. Always 200 with
@@ -156,6 +162,7 @@ export function buildJobRoutes(
       path: "/v1/jobs/{id}",
       handler: (_req, params) => {
         const job = service.get(params.id);
+        if (job?.deleted_at) return fail("job_deleted", "This job was deleted.", 410, { deleted_at: job.deleted_at });
         return job ? json(job) : notFound();
       },
     },
@@ -217,6 +224,29 @@ export function buildJobRoutes(
       method: "POST",
       path: "/v1/jobs/{id}/cancel",
       handler: (_req, params) => decide(() => service.cancel(params.id)),
+    },
+    {
+      // FR96: delete a job that has not started or has ended (clarifying, waiting_for_you, queued, stuck, stopped, thrown_away,
+      // not_agreed); 409 wrong_state otherwise. The record stays with a `deleted_at` mark. Optional body { "confirm_reply": true } (FR6).
+      method: "POST",
+      path: "/v1/jobs/{id}/delete",
+      handler: async (req, params) => {
+        let raw: unknown;
+        try {
+          raw = await req.json();
+        } catch {
+          raw = undefined;
+        }
+        const body = typeof raw === "object" && raw !== null ? (raw as { confirm_reply?: unknown }) : {};
+        try {
+          const job = await service.delete(params.id, body.confirm_reply);
+          return job ? json(job) : notFound();
+        } catch (error) {
+          if (error instanceof ReplyInProgressError) return confirmationRequired(error);
+          if (error instanceof JobError) return fail(error.code, error.reason, error.code === "wrong_state" ? 409 : 400);
+          throw error;
+        }
+      },
     },
     {
       // FR73: stop a running job. It becomes "stopped" at once; its in-flight step is aborted and its worktree

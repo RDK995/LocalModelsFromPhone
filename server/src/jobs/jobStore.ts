@@ -277,6 +277,8 @@ export interface Job {
   setup_ms?: number;
   /** FR67 / FR71 (amended 2026-10-23): locked step definitions sent back to be rewritten, oldest first. Absent on older records ([]). */
   locked_check_send_backs?: LockedCheckSendBack[];
+  /** FR96: when the job was deleted; absent unless deleted. The record is kept. */
+  deleted_at?: string;
   model_calls: JobModelCall[];
   events: JobEvent[];
 }

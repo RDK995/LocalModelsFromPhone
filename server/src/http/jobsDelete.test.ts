@@ -1,0 +1,249 @@
+import { describe, it, expect, afterAll } from "bun:test";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "fs";
+import { tmpdir } from "os";
+import { join } from "path";
+import { createServer, setValidToken, type OllamaStateClient } from "./server";
+import { createProject } from "../jobs/createProject";
+import { JobStore, type Job } from "../jobs/jobStore";
+
+const base = mkdtempSync(join(tmpdir(), "jobs-delete-"));
+afterAll(() => rmSync(base, { recursive: true, force: true }));
+
+function deferred(): { promise: Promise<string>; resolve: (v: string) => void } {
+  let resolve!: (v: string) => void;
+  const promise = new Promise<string>((r) => (resolve = r));
+  return { promise, resolve };
+}
+
+const proposal = JSON.stringify({
+  feature: "Greeting",
+  scenarios: [
+    {
+      name: "Greet Ann",
+      given: [{ phrase: "the name {string}", args: ["Ann"] }],
+      when: [{ phrase: "I greet them", args: [] }],
+      then: [{ phrase: "the greeting is {string}", args: ["Hello, Ann!"] }, { new_step: "a log line is written" }],
+    },
+  ],
+});
+let questionGate: ReturnType<typeof deferred> | null = null;
+let finishedCalls = 0;
+const stepCalls: string[] = [];
+const fakeOllama = {
+  chat: (request: any) => {
+    const keys = Object.keys(request.format?.properties ?? {});
+    let content: Promise<string>;
+    if (keys.includes("questions")) {
+      content = questionGate ? questionGate.promise.then(() => JSON.stringify({ questions: [] })) : Promise.resolve(JSON.stringify({ questions: [] }));
+    } else if (keys.includes("scenarios")) {
+      content = Promise.resolve(proposal);
+    } else {
+      stepCalls.push(JSON.stringify(request.messages));
+      content = Promise.resolve("{}");
+    }
+    return (async function* () {
+      try {
+        yield { message: { role: "assistant", content: await content }, done: true };
+      } finally {
+        finishedCalls++;
+      }
+    })();
+  },
+} as unknown as OllamaStateClient;
+
+const configFile = join(base, "projects.json");
+const jobsDir = join(base, "jobs");
+const worktreesDir = join(base, "wt");
+const repo = join(base, "root", "demo");
+setValidToken("t");
+const server = createServer({
+  ollama: fakeOllama,
+  port: 0,
+  projects: { configFile },
+  jobs: { scenarioReview: false, stepDefinitionReview: false, jobsDir, worktreesDir, queueMode: "run_on_my_word" },
+});
+afterAll(() => server.stop(true));
+const auth = { Authorization: "Bearer t", "Content-Type": "application/json" };
+const url = (p: string) => `http://127.0.0.1:${server.port}${p}`;
+const post = (path: string, body?: unknown) =>
+  fetch(url(path), { method: "POST", headers: auth, body: body === undefined ? undefined : JSON.stringify(body) });
+const get = (path: string) => fetch(url(path), { headers: auth });
+const getJson = async (path: string) => (await (await get(path)).json()) as any;
+const store = new JobStore(jobsDir);
+const recordFile = (id: string) => join(jobsDir, `${id}.json`);
+
+async function waitUntil(id: string, ok: (job: any) => boolean, what: string): Promise<any> {
+  const deadline = Date.now() + 90000;
+  for (;;) {
+    const job = await getJson(`/v1/jobs/${id}`);
+    if (ok(job)) return job;
+    if (Date.now() > deadline) throw new Error(`job stayed ${job.state}, wanted ${what}`);
+    await Bun.sleep(20);
+  }
+}
+const newJob = async () => (await (await post("/v1/jobs", { project: "demo", request: "greet people" })).json()) as any;
+const proposed = async (): Promise<string> => {
+  const job = await newJob();
+  await waitUntil(job.id, (j) => j.state === "waiting_for_you" && j.waiting_for === "approval", "waiting for approval");
+  return job.id;
+};
+
+/** A hand-written record in the given state (the jobs dir is read fresh on every request). */
+function written(state: string, extra: Partial<Job> = {}): string {
+  const id = crypto.randomUUID();
+  const at = new Date().toISOString();
+  const job = {
+    id, project: "demo", request: "greet people", state, waiting_for: null, created_at: at, updated_at: at,
+    questions: [], answers: [], proposals: [], approved_scenarios: null, worktree: null, frozen_checks: null,
+    protected_tests: [], plan: null, earlier_plans: [], queued_at: null, stage: null, current_task: null, checks: [],
+    sign_off: null, decisions: [], package_requests: [], library_step_requests: [], library_step_refusals: [],
+    task_question: null, task_splits: [], stuck: null, locked_check_send_backs: [], model_calls: [], events: [{ at, kind: "created" }],
+    ...extra,
+  } as Job;
+  store.save(job);
+  return id;
+}
+/** A real worktree and branch for a hand-written job id, as the job's start would make. */
+function withWorktree(id: string): Job["worktree"] {
+  const branch = `ken-code/${id}`;
+  const path = join(worktreesDir, id);
+  const base_commit = Bun.spawnSync(["git", "rev-parse", "HEAD"], { cwd: repo }).stdout.toString().trim();
+  expect(Bun.spawnSync(["git", "worktree", "add", "-b", branch, path, base_commit], { cwd: repo }).exitCode).toBe(0);
+  return { path, branch, base_commit };
+}
+const branchExists = (branch: string) => Bun.spawnSync(["git", "rev-parse", "--verify", branch], { cwd: repo }).exitCode === 0;
+/** Writes a record that has a real worktree/branch (the id must be known first). */
+function writtenWithWorktree(state: string): { id: string; worktree: NonNullable<Job["worktree"]> } {
+  const id = written(state);
+  const worktree = withWorktree(id)!;
+  const job = store.load(id)!;
+  job.worktree = worktree;
+  store.save(job);
+  return { id, worktree };
+}
+
+describe("delete a job (FR96)", () => {
+  it("setup: a ready TypeScript project", async () => {
+    writeFileSync(configFile, JSON.stringify({ projects_root: join(base, "root"), projects: [] }));
+    await createProject(configFile, { name: "demo", language: "typescript" });
+  }, 240000);
+
+  it("M51zzzi-AC1: delete succeeds in each of the seven allowed states and is refused, record unchanged, in the four others", async () => {
+    // reached through the server: clarifying, waiting_for_you, queued
+    questionGate = deferred();
+    const clarifying = (await newJob()).id;
+    expect((await getJson(`/v1/jobs/${clarifying}`)).state).toBe("clarifying");
+    const ok = async (id: string) => {
+      const res = await post(`/v1/jobs/${id}/delete`);
+      expect(res.status).toBe(200);
+      const body = (await res.json()) as any;
+      expect(body.id).toBe(id);
+      expect(Number.isNaN(Date.parse(body.deleted_at))).toBe(false);
+      expect(JSON.parse(readFileSync(recordFile(id), "utf-8")).deleted_at).toBe(body.deleted_at);
+    };
+    await ok(clarifying);
+    questionGate.resolve("go");
+    questionGate = null;
+
+    await ok(await proposed());
+    const queued = await proposed();
+    expect(((await (await post(`/v1/jobs/${queued}/approve`)).json()) as any).state).toBe("queued");
+    await ok(queued);
+
+    // hand-written: dead states (stuck without a worktree, stopped, thrown_away, not_agreed)
+    for (const state of ["stuck", "stopped", "thrown_away", "not_agreed"]) await ok(written(state));
+
+    for (const state of ["running", "ready_for_sign_off", "approved", "interrupted"]) {
+      const id = written(state);
+      const before = readFileSync(recordFile(id), "utf-8");
+      const res = await post(`/v1/jobs/${id}/delete`);
+      expect(res.status).toBe(409);
+      const body = (await res.json()) as any;
+      expect(body.error).toBe("wrong_state");
+      expect(body.message).toContain(state);
+      expect(readFileSync(recordFile(id), "utf-8")).toBe(before);
+    }
+    expect((await post("/v1/jobs/no-such-job/delete")).status).toBe(404);
+    const twice = written("thrown_away");
+    expect((await post(`/v1/jobs/${twice}/delete`)).status).toBe(200);
+    expect((await post(`/v1/jobs/${twice}/delete`)).status).toBe(409);
+  }, 120000);
+
+  it("M51zzzi-AC2: a deleted queued job never runs", async () => {
+    const queued = await proposed();
+    expect(((await (await post(`/v1/jobs/${queued}/approve`)).json()) as any).state).toBe("queued");
+    stepCalls.length = 0;
+    const res = (await (await post(`/v1/jobs/${queued}/delete`)).json()) as any;
+    expect(res.state).toBe("thrown_away");
+    expect(typeof res.deleted_at).toBe("string");
+    const run = (await (await post("/v1/jobs/run-queue")).json()) as any;
+    expect(run.started).toBeNull();
+    expect(run.queued).not.toContain(queued);
+    await Bun.sleep(200);
+    expect(stepCalls).toEqual([]);
+    expect(JSON.parse(readFileSync(recordFile(queued), "utf-8")).state).toBe("thrown_away");
+  }, 120000);
+
+  it("M51zzzi-AC2: deleting a stopped or stuck job with a worktree removes the worktree and branch first", async () => {
+    for (const state of ["stopped", "stuck"]) {
+      const { id, worktree } = writtenWithWorktree(state);
+      expect(existsSync(worktree.path)).toBe(true);
+      expect(branchExists(worktree.branch)).toBe(true);
+      const res = await post(`/v1/jobs/${id}/delete`);
+      expect(res.status).toBe(200);
+      const body = (await res.json()) as any;
+      expect(body.state).toBe("thrown_away");
+      expect(typeof body.deleted_at).toBe("string");
+      expect(existsSync(worktree.path)).toBe(false);
+      expect(branchExists(worktree.branch)).toBe(false);
+      expect(JSON.parse(readFileSync(recordFile(id), "utf-8")).deleted_at).toBe(body.deleted_at);
+    }
+  }, 120000);
+
+  it("M51zzzi-AC2: a clarifying job deleted while its model call is in flight stays deleted", async () => {
+    questionGate = deferred();
+    try {
+      const job = await newJob();
+      expect(job.state).toBe("clarifying");
+      const res = (await (await post(`/v1/jobs/${job.id}/delete`)).json()) as any;
+      expect(res.state).toBe("thrown_away");
+      const done = finishedCalls;
+      questionGate.resolve("go");
+      for (let i = 0; i < 500 && finishedCalls <= done; i++) await Bun.sleep(20);
+      expect(finishedCalls).toBeGreaterThan(done);
+      await Bun.sleep(100);
+      const onDisk = JSON.parse(readFileSync(recordFile(job.id), "utf-8"));
+      expect(onDisk.state).toBe("thrown_away");
+      expect(typeof onDisk.deleted_at).toBe("string");
+    } finally {
+      questionGate = null;
+    }
+  }, 120000);
+
+  it("M51zzzi-AC3: the record stays on disk with only deleted_at added; the job leaves the lists and its GET says 410", async () => {
+    const dead = written("thrown_away");
+    const kept = written("not_agreed");
+    const before = JSON.parse(readFileSync(recordFile(dead), "utf-8"));
+    const res = await post(`/v1/jobs/${dead}/delete`);
+    expect(res.status).toBe(200);
+    const after = JSON.parse(readFileSync(recordFile(dead), "utf-8"));
+    expect(Number.isNaN(Date.parse(after.deleted_at))).toBe(false);
+    const { deleted_at, ...rest } = after;
+    expect(rest).toEqual(before);
+    expect(Object.keys(after).sort()).toEqual([...Object.keys(before), "deleted_at"].sort());
+
+    for (const path of ["/v1/jobs", "/v1/jobs?project=demo"]) {
+      const ids = (await getJson(path)).jobs.map((j: any) => j.id);
+      expect(ids).not.toContain(dead);
+      expect(ids).toContain(kept);
+    }
+    expect((await getJson("/v1/jobs?project=other")).jobs).toEqual([]);
+    const gone = await get(`/v1/jobs/${dead}`);
+    expect(gone.status).toBe(410);
+    const body = (await gone.json()) as any;
+    expect(body.error).toBe("job_deleted");
+    expect(body.message).toContain("deleted");
+    expect(body.deleted_at).toBe(deleted_at);
+    expect((await get(`/v1/jobs/${kept}`)).status).toBe(200);
+  }, 120000);
+});

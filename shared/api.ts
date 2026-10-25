@@ -321,6 +321,8 @@ export interface JobView {
   task_question?: JobTaskQuestion | null;
   /** FR71: set when the job became stuck through the failing-task ladder. */
   stuck?: JobStuckView | null;
+  /** FR96: when the job was deleted; absent unless deleted. Deleted jobs are left out of GET /v1/jobs. */
+  deleted_at?: string;
   /** FR93: what happened, oldest first (mirrors the server's JobEvent); the progress pop-up's commentary reads it. */
   events?: Array<{ at: string; kind: string; detail?: string }>;
   /** FR93: tasks split into smaller ones, oldest first; the commentary reads `task` and `into`. */
@@ -331,7 +333,7 @@ export interface JobView {
   decisions?: Array<{ kind: "approve" | "send_back" | "throw_away" | "resume" | "stop"; at: string; note?: string }>;
 }
 
-/** 200 answer of GET /v1/jobs. */
+/** 200 answer of GET /v1/jobs. Optional `?project=<name>` keeps only that project's jobs; deleted jobs (FR96) are never listed. */
 export interface JobsListResponse {
   jobs: JobView[];
   queue_mode: QueueMode;
