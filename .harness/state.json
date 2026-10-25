@@ -36772,42 +36772,49 @@
       "architecture": "C1",
       "requirements": [],
       "traces": "FR89, FR90, AC86, AC50",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "0594f48a48db97767b30f6c065f04c08219b8528 on m51zzzd-jobs-token-before-projects",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M51zzzd.md",
+        "result": "RECORDED: 4 of 4 files attributed, C1 observed, 2 edges; claim mismatches NONE"
+      },
       "criteria": [
         {
           "id": "M51zzzd-AC1",
           "text": "A mobile test reproduces the live failure path: the Jobs screen's project-list loading, driven with a fake API client whose project-list call refuses (as the Mac's 401 does) unless the token was set first and an asynchronous token read, returns the Mac's projects with the token set before the project list is asked for; the test fails on the code at this milestone's Baseline (red recorded) and passes after the fix.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "mobile/src/ui/jobsLoadProjects.test.ts 'M51zzzd-AC1' tests: fake client refuses listProjects with UnauthorizedError until setToken, token read async (5 ms timer); loadProjectsWithToken resolves the three projects with calls ['setToken:t','listProjects']; no-token refusal reported ok:false (commit 36ac1fe). Red at Baseline: .harness/evidence/M51zzzd/T1-red.log (exit 1: loadProjectsWithToken export missing; structure check finds .listProjects( in jobs.tsx), independently reproduced by the verifier on a git-archive copy of 0594f48a (.harness/evidence/M51zzzd-T1-verifier.log). Green: T1-green.log 124/0 + typecheck 0."
+            "mobile/src/ui/jobsLoadProjects.test.ts 'M51zzzd-AC1' tests: fake client refuses listProjects with UnauthorizedError until setToken, token read async (5 ms timer); loadProjectsWithToken resolves the three projects with calls ['setToken:t','listProjects']; no-token refusal reported ok:false (commit 36ac1fe). Red at Baseline: .harness/evidence/M51zzzd/T1-red.log (exit 1: loadProjectsWithToken export missing; structure check finds .listProjects( in jobs.tsx), independently reproduced by the verifier on a git-archive copy of 0594f48a (.harness/evidence/M51zzzd-T1-verifier.log). Green: T1-green.log 124/0 + typecheck 0.",
+            "Review cycle 1 (sonnet) per-criterion row PASS; log .harness/evidence/M51zzzd-review.log"
           ]
         },
         {
           "id": "M51zzzd-AC2",
           "text": "Mobile tests show the Jobs screen loads its project list only through that tested sequence on every way in (project tap and ☰ menu; no project-list call before the token is set), and that with the list so loaded a tap on a ready project gives a filter row of \"All\" plus every listed project and that project preselected in New job, so Create does not say \"Pick a project first.\" (FR89, FR90).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "mobile/src/app-routing/jobsLoadProjects.structure.test.ts 'M51zzzd-AC2': jobs.tsx has no .listProjects( call, focus effect calls loadProjectsWithToken(client, getToken), not guarded by projectParam/paramKey, deps [mode] (both ways in, project tap and the menu's /jobs, run the same focus effect); jobsLoadProjects.test.ts 'M51zzzd-AC2': with the loaded list, project tap gives All + m51-ts, m51-py, m52-ts, preselects m52-ts, submitNewJob not refused with 'Pick a project first.'; menu way in starts on All with all ready projects (commit 36ac1fe, .harness/evidence/M51zzzd-T1-verifier.log). Limitation: no renderer, so the screen itself is checked structurally; live proof is M52."
+            "mobile/src/app-routing/jobsLoadProjects.structure.test.ts 'M51zzzd-AC2': jobs.tsx has no .listProjects( call, focus effect calls loadProjectsWithToken(client, getToken), not guarded by projectParam/paramKey, deps [mode] (both ways in, project tap and the menu's /jobs, run the same focus effect); jobsLoadProjects.test.ts 'M51zzzd-AC2': with the loaded list, project tap gives All + m51-ts, m51-py, m52-ts, preselects m52-ts, submitNewJob not refused with 'Pick a project first.'; menu way in starts on All with all ready projects (commit 36ac1fe, .harness/evidence/M51zzzd-T1-verifier.log). Limitation: no renderer, so the screen itself is checked structurally; live proof is M52.",
+            "Review cycle 1 (sonnet) per-criterion row PASS; log .harness/evidence/M51zzzd-review.log"
           ]
         },
         {
           "id": "M51zzzd-AC3",
           "text": "`cd mobile && bun run typecheck` exits 0 and the full mobile `bun test` suite passes, with counts recorded; `git diff <Baseline> HEAD -- server shared` is empty; no existing FR89-FR91 test is edited unless the owner said OK first (recorded).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "cd mobile && bun run typecheck exit 0; bun test 1076 pass 0 fail, 73 files, exit 0; git diff --stat 0594f48a HEAD -- server shared empty; only test files changed are the two new ones, no existing FR89-FR91 test edited, no owner OK needed (.harness/evidence/M51zzzd/T2-typecheck.log, T2-mobile-suite.log, T2-diff.log; verifier re-run .harness/evidence/M51zzzd-T2-verifier.log)."
+            "cd mobile && bun run typecheck exit 0; bun test 1076 pass 0 fail, 73 files, exit 0; git diff --stat 0594f48a HEAD -- server shared empty; only test files changed are the two new ones, no existing FR89-FR91 test edited, no owner OK needed (.harness/evidence/M51zzzd/T2-typecheck.log, T2-mobile-suite.log, T2-diff.log; verifier re-run .harness/evidence/M51zzzd-T2-verifier.log).",
+            "Review cycle 1 (sonnet) per-criterion row PASS; log .harness/evidence/M51zzzd-review.log"
           ]
         },
         {
           "id": "M51zzzd-AC4",
           "text": "A read-only check (GET only, no restart; any restart of the bundle host is asked first) shows the bundle host serves the fixed project-loading code, with the commands, exit statuses and matching lines recorded under .harness/evidence/M51zzzd/, ready for M52's redone phone session.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "GET only, no restart: manifest http 200 (createdAt 07:02:06Z worker, 07:03:24Z verifier, both after fix commit 36ac1fe 07:01:46Z); bundle http 200, 4045514 bytes; counts loadProjectsWithToken 4, '.listProjects().then' 0 (was 1 before the fix), 'Pick a project first' 1, jobs-filter-all 2; served Jobs focus effect calls (0, _uiJobsScreen.loadProjectsWithToken)(client, _apiSecureStoreToken.getToken) right after poller.start() (.harness/evidence/M51zzzd/T2-bundle-check.log, T2-manifest.json; verifier .harness/evidence/M51zzzd-T2-verifier.log)."
+            "GET only, no restart: manifest http 200 (createdAt 07:02:06Z worker, 07:03:24Z verifier, both after fix commit 36ac1fe 07:01:46Z); bundle http 200, 4045514 bytes; counts loadProjectsWithToken 4, '.listProjects().then' 0 (was 1 before the fix), 'Pick a project first' 1, jobs-filter-all 2; served Jobs focus effect calls (0, _uiJobsScreen.loadProjectsWithToken)(client, _apiSecureStoreToken.getToken) right after poller.start() (.harness/evidence/M51zzzd/T2-bundle-check.log, T2-manifest.json; verifier .harness/evidence/M51zzzd-T2-verifier.log).",
+            "Review cycle 1 (sonnet) per-criterion row PASS; log .harness/evidence/M51zzzd-review.log"
           ]
         }
       ],
@@ -36855,7 +36862,25 @@
           "commit": "08ec624"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "0594f48a..2af1c4ad",
+          "artifact": null,
+          "validation_log": ".harness/evidence/M51zzzd-review.log",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "MID_ROUTED_TASK_IN_DIFF",
+          "tier_note": "T1 Mid (sonnet), T2 Cheap (haiku)",
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          }
+        }
+      ],
       "findings": [],
       "validation": [
         "`cd mobile && bun test src/ui/jobsLoadProjects.test.ts src/app-routing/jobsLoadProjects.structure.test.ts src/ui/jobsScreen.test.ts src/ui/jobsProjectFilter.test.ts src/ui/projectJobsRoute.test.ts src/app-routing/jobsProjectFilter.structure.test.ts src/app-routing/projectToJobs.structure.test.ts src/app-routing/jobsScreens.structure.test.ts src/app-routing/keyboardHandling.test.ts && bun run typecheck`",

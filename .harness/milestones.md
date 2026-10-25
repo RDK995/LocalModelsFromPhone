@@ -1967,7 +1967,7 @@ C1
 
 ## M51zzzd — Opening the Jobs screen loads the project list with the phone's token, so the project choices and the New job preselect appear on the live phone
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1981,13 +1981,15 @@ C1
 
 ### As-Built
 
+.harness/as-built/M51zzzd.md — RECORDED: 4 of 4 files attributed, C1 observed, 2 edges; claim mismatches NONE
+
 
 ### Acceptance Criteria
 
-- [ ] **M51zzzd-AC1**: A mobile test reproduces the live failure path: the Jobs screen's project-list loading, driven with a fake API client whose project-list call refuses (as the Mac's 401 does) unless the token was set first and an asynchronous token read, returns the Mac's projects with the token set before the project list is asked for; the test fails on the code at this milestone's Baseline (red recorded) and passes after the fix.
-- [ ] **M51zzzd-AC2**: Mobile tests show the Jobs screen loads its project list only through that tested sequence on every way in (project tap and ☰ menu; no project-list call before the token is set), and that with the list so loaded a tap on a ready project gives a filter row of "All" plus every listed project and that project preselected in New job, so Create does not say "Pick a project first." (FR89, FR90).
-- [ ] **M51zzzd-AC3**: `cd mobile && bun run typecheck` exits 0 and the full mobile `bun test` suite passes, with counts recorded; `git diff <Baseline> HEAD -- server shared` is empty; no existing FR89-FR91 test is edited unless the owner said OK first (recorded).
-- [ ] **M51zzzd-AC4**: A read-only check (GET only, no restart; any restart of the bundle host is asked first) shows the bundle host serves the fixed project-loading code, with the commands, exit statuses and matching lines recorded under .harness/evidence/M51zzzd/, ready for M52's redone phone session.
+- [x] **M51zzzd-AC1**: A mobile test reproduces the live failure path: the Jobs screen's project-list loading, driven with a fake API client whose project-list call refuses (as the Mac's 401 does) unless the token was set first and an asynchronous token read, returns the Mac's projects with the token set before the project list is asked for; the test fails on the code at this milestone's Baseline (red recorded) and passes after the fix.
+- [x] **M51zzzd-AC2**: Mobile tests show the Jobs screen loads its project list only through that tested sequence on every way in (project tap and ☰ menu; no project-list call before the token is set), and that with the list so loaded a tap on a ready project gives a filter row of "All" plus every listed project and that project preselected in New job, so Create does not say "Pick a project first." (FR89, FR90).
+- [x] **M51zzzd-AC3**: `cd mobile && bun run typecheck` exits 0 and the full mobile `bun test` suite passes, with counts recorded; `git diff <Baseline> HEAD -- server shared` is empty; no existing FR89-FR91 test is edited unless the owner said OK first (recorded).
+- [x] **M51zzzd-AC4**: A read-only check (GET only, no restart; any restart of the bundle host is asked first) shows the bundle host serves the fixed project-loading code, with the commands, exit statuses and matching lines recorded under .harness/evidence/M51zzzd/, ready for M52's redone phone session.
 
 ### Baseline
 
@@ -2010,6 +2012,7 @@ C1
 - AC4: read-only GET of http://127.0.0.1:8081/ (expo-platform: ios) and its launchAsset; expect loadProjectsWithToken present and '.listProjects().then' 0; no restart
 
 ### Review
+- Cycle 1: PASS (Mid tier, sonnet reviewer; diff 0594f48a..2af1c4ad; per-criterion AC1-AC4 PASS; findings 0/0/0; validation re-run: mobile typecheck 0, full mobile bun test 1076 pass/0 fail across 73 files, git diff 0594f48a..HEAD -- server shared empty, no pre-existing test edited, fresh GET of bundle host shows loadProjectsWithToken x4 and .listProjects().then x0, no restart; log .harness/evidence/M51zzzd-review.log).
 
 
 ### Review Cycles
