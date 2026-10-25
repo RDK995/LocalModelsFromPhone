@@ -2024,7 +2024,7 @@ C1, C2
 
 ## M51zzzh — On the scenario check step, the "What should change?" box sits above Approve and Reject
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2037,6 +2037,8 @@ Owns: FR95. Traces to: FR95, FR86, AC93.
 C1
 
 ### As-Built
+
+.harness/as-built/M51zzzh.md — RECORDED: 2 of 2 files attributed, C1 (C2 as pre-existing context only), 1 edge; claim mismatches NONE (path note: Job screen at mobile/src/app/ vs C1 Location mobile/app/)
 
 ### Acceptance Criteria
 
@@ -2061,6 +2063,8 @@ C1
 - Full server and mobile suites: not per milestone (owner rule 2026-10-18); once at batch end, M51zzzl (AC96).
 
 ### Review
+
+- Cycle 1: PASS (Mid tier, sonnet reviewer — highest task tier Mid: T1 sonnet; diff 0112d0b2..85bf28da; per-criterion AC1-AC2 PASS; findings 0/0/0; validation re-run: bun test src/app-routing src/ui 835/0, src/app-routing 68/0, tsc --noEmit clean, eslint on changed files clean; no existing test edited).
 
 ### Review Cycles
 

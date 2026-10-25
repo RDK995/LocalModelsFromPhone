@@ -37419,26 +37419,31 @@
         "FR95"
       ],
       "traces": "FR95, FR86, AC93",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "0112d0b25786926ec5916c1d7af2ec2dfa715f16 on m51zzzh-change-box-above-approve",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M51zzzh.md",
+        "result": "RECORDED: 2 of 2 files attributed, C1 (C2 as pre-existing context only), 1 edge; claim mismatches NONE (path note: Job screen at mobile/src/app/ vs C1 Location mobile/app/)"
+      },
       "criteria": [
         {
           "id": "M51zzzh-AC1",
           "text": "A mobile test shows that on the scenario step the \"What should change?\" box comes before both Approve and Reject, inside the screen's keyboard-avoiding layout (FR86).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "mobile/src/app-routing/changeBoxPosition.structure.test.ts 'M51zzzh-AC1: the change box comes before both Approve and Reject' and 'M51zzzh-AC1: the box and buttons sit inside the one keyboard-avoiding layout (FR86)' (verifier T1 PASS)"
+            "mobile/src/app-routing/changeBoxPosition.structure.test.ts 'M51zzzh-AC1: the change box comes before both Approve and Reject' and 'M51zzzh-AC1: the box and buttons sit inside the one keyboard-avoiding layout (FR86)' (verifier T1 PASS)",
+            "reviewer cycle 1 PASS (sonnet): per-criterion row PASS"
           ]
         },
         {
           "id": "M51zzzh-AC2",
           "text": "Mobile tests show Approve and Reject send the same requests as before (Reject with the box's text), and that the sign-off step's layout is unchanged by this milestone.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "changeBoxPosition.structure.test.ts 'M51zzzh-AC2: Approve and Reject call the same helpers; Reject sends the box's text', 'M51zzzh-AC2: approve and reject helpers send the same requests' (fake client: approveJob('j1'), rejectJob('j1','please add X')), 'M51zzzh-AC2: the sign-off step is unchanged' (testIDs + onPress list captured from baseline) (verifier T1 PASS; verifier also compared sign-off slice to baseline: identical)"
+            "changeBoxPosition.structure.test.ts 'M51zzzh-AC2: Approve and Reject call the same helpers; Reject sends the box's text', 'M51zzzh-AC2: approve and reject helpers send the same requests' (fake client: approveJob('j1'), rejectJob('j1','please add X')), 'M51zzzh-AC2: the sign-off step is unchanged' (testIDs + onPress list captured from baseline) (verifier T1 PASS; verifier also compared sign-off slice to baseline: identical)",
+            "reviewer cycle 1 PASS (sonnet): per-criterion row PASS"
           ]
         }
       ],
@@ -37468,7 +37473,25 @@
           ]
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "0112d0b2..85bf28da",
+          "artifact": null,
+          "validation_log": null,
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "HIGHEST_TASK_TIER_MID",
+          "tier_note": "T1 Mid (sonnet); no Top-routed task",
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          }
+        }
+      ],
       "findings": [],
       "validation": [
         "- Focused mobile: `cd mobile && bun test src/app-routing/changeBoxPosition.structure.test.ts src/app-routing/jobsScreens.structure.test.ts src/app-routing/keyboardHandling.test.ts src/app-routing/jobQuestionFlow.structure.test.ts src/app-routing/jobProgressPopup.structure.test.ts src/ui/screenLook.test.ts src/ui/jobsScreen.test.ts && bun run typecheck`",
