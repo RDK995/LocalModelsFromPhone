@@ -2,6 +2,8 @@
  * Job screen (FR65, FR66, FR74): one job, kept current while the screen is
  * open. Shows its state, stage, task, last check and elapsed time, and lets the
  * owner answer questions, approve or reject scenarios, or cancel a queued job.
+ * Questions come one at a time with a check page before Send (FR92); unsent
+ * answers live only in this screen's memory.
  * Nothing is stored on the phone; the Mac is the source of truth.
  */
 
@@ -17,7 +19,7 @@ import {
   View,
 } from "react-native";
 import { useFocusEffect, useLocalSearchParams } from "expo-router";
-import type { JobAnswerInput, JobView, SignOffView } from "@shared/api";
+import type { JobView, SignOffView } from "@shared/api";
 import { useLook } from "@/ui/useLook";
 import { getToken } from "@/api/secureStoreToken";
 import { createAPIClient } from "@/api/expoFetchClient";
@@ -56,6 +58,18 @@ import {
   type ActionResult,
   type Result,
 } from "@/ui/jobsScreen";
+import {
+  answersToSend,
+  backQuestion,
+  editAnswer,
+  nextFromTyped,
+  questionFlowView,
+  recordAnswer,
+  sendFailed,
+  startQuestionFlow,
+  typeAnswer,
+  type QuestionFlow,
+} from "@/ui/jobQuestionFlow";
 
 export default function JobScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -66,8 +80,7 @@ export default function JobScreen() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [, setTick] = useState(0);
-  const [taps, setTaps] = useState<Record<number, JobAnswerInput>>({});
-  const [typed, setTyped] = useState<Record<number, string>>({});
+  const [flow, setFlow] = useState<QuestionFlow>(startQuestionFlow());
   const [note, setNote] = useState("");
   const [backNote, setBackNote] = useState("");
   const [signOff, setSignOff] = useState<SignOffView | null>(null);
@@ -110,6 +123,12 @@ export default function JobScreen() {
   useEffect(() => {
     setActionError(null);
   }, [id]);
+
+  // A new job, or a new set of waiting questions, starts again at question 1.
+  const questionKey = job !== null ? pendingQuestions(job).map((q) => q.index).join(",") : "";
+  useEffect(() => {
+    setFlow(startQuestionFlow());
+  }, [id, questionKey]);
 
   const jobState = job?.state ?? null;
   useEffect(() => {
@@ -216,21 +235,22 @@ export default function JobScreen() {
     }
   };
 
+  const questionView = questions.length > 0 ? questionFlowView(questions, flow) : null;
+
+  /** Send from the check page: every answer in one request; a failure stays on the check page. */
   const handleSend = async () => {
-    const answers: JobAnswerInput[] = [];
-    for (const q of questions) {
-      const text = answerFromText(q.index, typed[q.index] ?? "");
-      const given = text ?? taps[q.index];
-      if (given) answers.push(given);
-    }
-    apply(
-      await submitAnswers(
-        clientRef.current,
-        job.id,
-        answers,
-        questions.map((q) => q.index)
-      )
+    const result = await submitAnswers(
+      clientRef.current,
+      job.id,
+      answersToSend(questions, flow),
+      questions.map((q) => q.index)
     );
+    if (result.ok) {
+      apply(result);
+      setFlow(startQuestionFlow());
+    } else {
+      setFlow(sendFailed(flow, result.message));
+    }
   };
 
   return (
@@ -265,35 +285,32 @@ export default function JobScreen() {
           <Text style={[styles.line, font, { color: look.danger }]}>{loadError}</Text>
         )}
 
-        {questions.map((q) => (
-          <View key={q.index} style={[styles.section, { borderTopColor: look.divider }]}>
-            <Text style={[styles.heading, font, { color: look.text }]}>{q.text}</Text>
-            {q.options.map((o) => {
-              const selected = taps[q.index]?.option === o.index && !typed[q.index];
-              return (
-                <TouchableOpacity
-                  key={o.index}
-                  style={[
-                    styles.choice,
-                    {
-                      borderColor: look.segmentBorder,
-                      backgroundColor: selected ? look.segmentSelected : look.background,
-                    },
-                  ]}
-                  onPress={() => {
-                    setTyped((t) => ({ ...t, [q.index]: "" }));
-                    setTaps((t) => ({ ...t, [q.index]: answerFromTap(q.index, o.index) }));
-                  }}
-                  testID={`job-option-${q.index}-${o.index}`}
-                >
-                  <Text
-                    style={[font, { color: selected ? look.segmentTextSelected : look.segmentText }]}
-                  >
-                    {o.suggested ? `${o.label} (suggested)` : o.label}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
+        {questionView !== null && questionView.kind === "question" && (
+          <View style={[styles.section, { borderTopColor: look.divider }]} testID="job-question">
+            <Text style={[styles.line, font, { color: look.textSecondary }]} testID="job-question-position">
+              {questionView.position}
+            </Text>
+            <Text style={[styles.heading, font, { color: look.text }]}>{questionView.question.text}</Text>
+            {questionView.options.map((o) => (
+              <TouchableOpacity
+                key={o.index}
+                style={[
+                  styles.choice,
+                  {
+                    borderColor: look.segmentBorder,
+                    backgroundColor: o.selected ? look.segmentSelected : look.background,
+                  },
+                ]}
+                onPress={() =>
+                  setFlow(recordAnswer(questions, flow, answerFromTap(questionView.question.index, o.index)))
+                }
+                testID={`job-option-${questionView.question.index}-${o.index}`}
+              >
+                <Text style={[font, { color: o.selected ? look.segmentTextSelected : look.segmentText }]}>
+                  {o.suggested ? `${o.label} (suggested)` : o.label}
+                </Text>
+              </TouchableOpacity>
+            ))}
             <TextInput
               style={[
                 styles.input,
@@ -304,22 +321,75 @@ export default function JobScreen() {
                   borderColor: look.inputBorder,
                 },
               ]}
-              value={typed[q.index] ?? ""}
-              onChangeText={(text) => setTyped((t) => ({ ...t, [q.index]: text }))}
+              value={questionView.typed}
+              onChangeText={(text) => setFlow((f) => typeAnswer(f, questionView.question.index, text))}
               placeholder="Or type your own answer"
               placeholderTextColor={look.placeholder}
-              testID={`job-answer-input-${q.index}`}
+              testID={`job-answer-input-${questionView.question.index}`}
             />
+            <TouchableOpacity
+              style={[
+                styles.button,
+                { backgroundColor: look.buttonPrimary },
+                !questionView.nextEnabled && styles.dimmed,
+              ]}
+              onPress={() =>
+                setFlow(
+                  nextFromTyped(questions, flow, answerFromText(questionView.question.index, questionView.typed))
+                )
+              }
+              disabled={!questionView.nextEnabled}
+              testID="job-answer-next"
+            >
+              <Text style={[styles.buttonText, font, { color: look.onAccent }]}>Next</Text>
+            </TouchableOpacity>
+            {questionView.canBack && (
+              <TouchableOpacity
+                style={[styles.button, { backgroundColor: look.secondaryButton }]}
+                onPress={() => setFlow(backQuestion(flow))}
+                testID="job-question-back"
+              >
+                <Text style={[styles.buttonText, font, { color: look.secondaryButtonText }]}>Back</Text>
+              </TouchableOpacity>
+            )}
           </View>
-        ))}
-        {questions.length > 0 && (
-          <TouchableOpacity
-            style={[styles.button, { backgroundColor: look.buttonPrimary }]}
-            onPress={handleSend}
-            testID="job-send-answers"
-          >
-            <Text style={[styles.buttonText, font, { color: look.onAccent }]}>Send</Text>
-          </TouchableOpacity>
+        )}
+        {questionView !== null && questionView.kind === "check" && (
+          <View style={[styles.section, { borderTopColor: look.divider }]} testID="job-answers-check">
+            <Text style={[styles.heading, font, { color: look.text }]}>Check your answers</Text>
+            {questionView.rows.map((row) => (
+              <TouchableOpacity
+                key={row.step}
+                style={[styles.choice, { borderColor: look.segmentBorder }]}
+                onPress={() => setFlow(editAnswer(flow, row.step))}
+                testID={`job-answers-change-${row.step}`}
+              >
+                <Text style={[font, { color: look.textSecondary }]}>{row.position}</Text>
+                <Text style={[styles.line, font, { color: look.text }]}>{row.questionText}</Text>
+                <Text style={[styles.line, font, { color: look.accent }]}>{row.answerLabel}</Text>
+                <Text style={[styles.line, font, { color: look.textSecondary }]}>Tap to change</Text>
+              </TouchableOpacity>
+            ))}
+            {questionView.sendError !== null && (
+              <Text style={[styles.line, font, { color: look.danger }]} testID="job-answers-error">
+                {questionView.sendError}
+              </Text>
+            )}
+            <TouchableOpacity
+              style={[styles.button, { backgroundColor: look.secondaryButton }]}
+              onPress={() => setFlow(backQuestion(flow))}
+              testID="job-question-back"
+            >
+              <Text style={[styles.buttonText, font, { color: look.secondaryButtonText }]}>Back</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.button, { backgroundColor: look.buttonPrimary }]}
+              onPress={handleSend}
+              testID="job-send-answers"
+            >
+              <Text style={[styles.buttonText, font, { color: look.onAccent }]}>Send</Text>
+            </TouchableOpacity>
+          </View>
         )}
 
         {lockedCheckNote !== null && (
@@ -648,4 +718,5 @@ const styles = StyleSheet.create({
   button: { marginTop: 12, borderRadius: 8, padding: 14, alignItems: "center" },
   mono: { fontSize: 12, marginTop: 2 },
   buttonText: { fontSize: 16, fontWeight: "600" },
+  dimmed: { opacity: 0.4 },
 });

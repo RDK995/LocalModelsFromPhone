@@ -1,0 +1,10 @@
+===== M51zzze-T1 attempt 4 green run, HEAD 977368f1c27871cace36425c0b5b65599c15daeb (uncommitted working tree) =====
+$ bun test src/ui/jobQuestionFlow.test.ts src/app-routing/jobQuestionFlow.structure.test.ts src/ui/jobsScreen.test.ts src/app-routing/jobsScreens.structure.test.ts src/ui/screenLook.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 164 pass
+ 0 fail
+ 1153 expect() calls
+Ran 164 tests across 5 files. [53.00ms]
+$ tsc --noEmit
+exit 0

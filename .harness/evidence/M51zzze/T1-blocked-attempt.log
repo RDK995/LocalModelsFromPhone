@@ -1,0 +1,22 @@
+bun test v1.4.0 (1381054db)
+
+src/app-routing/jobsScreens.structure.test.ts:
+55 |       "approve",
+56 |       "reject",
+57 |       "canCancel",
+58 |       "cancel",
+59 |     ]) {
+60 |       expect(s.includes(name)).toBe(true);
+                                    ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/mobile/src/app-routing/jobsScreens.structure.test.ts:60:32)
+(fail) job/[id].tsx > uses every job action [0.34ms]
+
+ 158 pass
+ 1 fail
+ 1124 expect() calls
+Ran 159 tests across 5 files. [41.00ms]
