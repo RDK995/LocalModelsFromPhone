@@ -37085,7 +37085,7 @@
         "FR94"
       ],
       "traces": "FR94, FR81, FR82, FR76, AC92",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "e4fecb5d1959fd5b398244eeee45295b46013201 on m51zzzf-live-ai-words",
@@ -37095,38 +37095,110 @@
           "id": "M51zzzf-AC1",
           "text": "Server tests feed recorded job model and review model replies through a fake Ollama as a stream of chunks, including chunk splits inside JSON and inside code, and show each call returns content identical to today's result for the same reply, with the same request sent (model, messages, think off, num_ctx, num_predict 4096 for job calls and 2048 for review calls, review sampling unchanged).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsStreamedReplies.test.ts 'M51zzzf-AC1: a whole job sends the same requests...': same scripted replies as one chunk vs 3-7 char chunks (splits inside JSON and code, done metadata on last chunk only); requests toEqual; normalised job/model_calls/FR41 lines equal; think false on every request; num_ctx === JOB_NUM_CTX on every request (T2 tightening); worker num_predict 4096; scenario_review + step_definition_review num_predict 2048, temperature 0, seed 78; calls covered: questions, proposal, scenario_review, step_definitions, step_definition_review, plan, worker. Characterisation passed on unchanged engine first (.harness/evidence/M51zzzf/T1-characterisation-before.log 9/0). Commits b9ee184b, 71529320; verifier .harness/evidence/M51zzzf/T1-verifier.log, T2-verifier.log."
+          ]
         },
         {
           "id": "M51zzzf-AC2",
           "text": "Server tests show a cut-off stream, an error mid-stream and an Ollama refusal each end the call with the same outcome as today (same error, same retry or re-ask under FR78/FR81 rules, same model_calls/FR41 log line), and nothing partial is recorded as the reply.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "jobsStreamedReplies.test.ts AC2 cases: cut-off by done_reason length and by eval_count at cap (cut_off true, worker_reply_cut_off event, same requests/model_calls/events/FR41 lines one-chunk vs chunked); error mid-stream and refusal on questions (all questions calls outcome error, no questions/proposals taken), on proposal and scenario_review (state/requests/model_calls/events/lines equal, with guards that an outcome 'error' entry exists for proposal and scenario_review in both runs - added T2), on worker turn (worker calls outcome error, FR41 error line). Partial text never acted on. Commits b9ee184b, 71529320."
+          ]
         },
         {
           "id": "M51zzzf-AC3",
           "text": "Through an HTTP request to the new live route on a test server, while a job's fake model call is part-way through its chunks the response holds exactly the words arrived so far and says a call is in flight (with which step it serves); after the call ends it still holds that call's words and says no call is in flight; an unknown job id is 404.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/jobsLiveRoute.test.ts: gated 3-chunk questions reply; GET /v1/jobs/{id}/live while paused = {job_id, in_flight:true, step:'questions', words: chunk1+chunk2} exactly; after release in_flight false, step 'questions', words = whole reply; unknown id 404; no token 401; GET /v1/jobs/{id} record has no live/in_flight/words keys. RED 404 before route (worker). Route jobRoutes.ts after GET /v1/jobs/{id}; type JobLiveWords in shared/api.ts. Commit 71529320; verifier .harness/evidence/M51zzzf/T2-verifier.log (22/0, tsc 0)."
+          ]
         },
         {
           "id": "M51zzzf-AC4",
           "text": "Server tests show the live words are not written to the job record or to disk: after a job whose calls streamed, the saved record's model_calls and events are the same as today's for the same replies, and no new file appears under the jobs or worktrees directories.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "jobsStreamedReplies.test.ts 'M51zzzf-AC4: the saved record and the files on disk are the same...': saved <jobsDir>/<id>.json normalised equal one-chunk vs chunked, file lists under jobsDir and worktreesDir equal and non-empty (skips .git/node_modules), no record key matching live/words/in_flight; liveWords.test.ts source check: liveWords.ts imports no fs/path/writeFile; live-words test with directly-built JobService: no file besides the job record written. Commit b9ee184b."
+          ]
         },
         {
           "id": "M51zzzf-AC5",
           "text": "The existing job replay tests (server/src/http/jobs*Replay*.test.ts and the other existing server/src/http/jobs*.test.ts files the packet names) pass with no existing test file changed: `git diff --name-only --diff-filter=M <Baseline> HEAD -- '*.test.ts'` is empty, or lists only edits allowed by the FR93-FR97 owner OK, each listed by commit in requirements Decisions.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T1 verifier ran the 13 existing replay tests (jobs*Replay*.test.ts, all 12 + named) and jobsModelCallRequest/ModelReplies/CutOff/ReviewReask/ReviewModel/JobModel/Record with the new tests: 95 pass / 0 fail, tsc 0 (.harness/evidence/M51zzzf/T1-verifier.log); T2 verifier jobs.test.ts 22/0 incl. new tests. git diff --name-only --diff-filter=M e4fecb5d 71529320 -- '*.test.ts' is empty (orchestrator, after commit 71529320): no existing test file changed; FR93-FR97 owner OK not used."
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M51zzzf-T1",
+          "title": "Engine: in-memory per-job live words (server/src/jobs/liveWords.ts) threaded through chatLogged/chat at all 9 call sites, JobService.liveWords(id); characterisation tests one-chunk vs chunked (AC1, AC2, AC4)",
+          "packet": ".harness/tasks/M51zzzf-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "thread an in-memory live-words holder through the engine's two model-call helpers plus characterisation tests; no request/caps/failure change"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "verifier": "PASS: packet command 95 pass / 0 fail across 21 files (238.98s) + tsc exit 0; files within allowed list; no existing *.test.ts modified vs e4fecb5; jobs.ts diff limited to live-words threading. Gaps noted: num_ctx asserted only as number; proposal/review AC2 test lacked an error-occurred guard (both tightened in T2).",
+              "evidence": [
+                ".harness/evidence/M51zzzf/T1-characterisation-before.log",
+                ".harness/evidence/M51zzzf/T1-worker.log",
+                ".harness/evidence/M51zzzf/T1-verifier.log"
+              ],
+              "commit": "b9ee184b"
+            }
+          ]
+        },
+        {
+          "id": "M51zzzf-T2",
+          "title": "HTTP: GET /v1/jobs/{id}/live in jobRoutes.ts + JobLiveWords in shared/api.ts + jobsLiveRoute.test.ts (AC3); tighten two T1 assertions",
+          "packet": ".harness/tasks/M51zzzf-T2.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "one read-only GET route over the settled liveWords interface, one shared type, HTTP test from stated assertions"
+          },
+          "attempts": [
+            {
+              "n": 1,
+              "tier": "Cheap",
+              "result": "PASS",
+              "verifier": "PASS: packet command 22 pass / 0 fail across 3 files (47.54s) + tsc exit 0; files within allowed list; jobsStreamedReplies.test.ts (new in T1) diff additions only plus import line; no pre-existing test modified. Worker deviations (both stricter): one-question reply so questions call stays last; poll until exact chunk1+chunk2.",
+              "evidence": [
+                ".harness/evidence/M51zzzf-T2-worker.log",
+                ".harness/evidence/M51zzzf-T2-typecheck.log",
+                ".harness/evidence/M51zzzf/T2-verifier.log"
+              ],
+              "commit": "71529320"
+            }
+          ]
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
-      "follow_ups": [],
+      "validation": [
+        "Focused: `cd server && bun test src/jobs/liveWords.test.ts src/http/jobsStreamedReplies.test.ts src/http/jobsLiveRoute.test.ts src/http/jobs.test.ts src/http/jobsMislabelReplay02.test.ts src/http/jobsMislabelReplay05.test.ts src/http/jobsLockedCheckReplay02.test.ts src/http/jobsLockedCheckReplay05.test.ts src/http/jobsPlanReplay01.test.ts src/http/jobsReviewReplay03.test.ts src/http/jobsLibraryStepPatternReplay05.test.ts src/http/jobsProposalReplayM51zzp.test.ts src/http/jobsSettledLabelsReplay02.test.ts src/http/jobsSplitReplay04.test.ts src/http/jobsStepParameterReplay01.test.ts src/http/jobsStepTrapReplay05.test.ts src/http/jobsModelCallRequest.test.ts src/http/jobsModelReplies.test.ts src/http/jobsCutOff.test.ts src/http/jobsReviewReask.test.ts src/http/jobsReviewModel.test.ts src/http/jobsJobModel.test.ts src/http/jobsRecord.test.ts && bun run typecheck` (~5 min, foreground; full server suite NOT run per owner rule - it runs at M51zzzl)",
+        "`cd mobile && bun run typecheck` (shared/api.ts gained a type)",
+        "AC5: `git diff --name-only --diff-filter=M e4fecb5d1959fd5b398244eeee45295b46013201 HEAD -- '*.test.ts'` (expect empty); `git diff --stat e4fecb5d1959fd5b398244eeee45295b46013201 HEAD -- mobile` (expect empty)"
+      ],
+      "follow_ups": [
+        "The questions call (callModel) sends no num_predict (options num_ctx only) - unchanged from baseline; AC1's 'num_predict 4096 for job calls' holds for proposal, worker and the other capped job calls, and the test pins questions' num_predict as undefined.",
+        "Live words step for the split re-plan call is 'split' (matching its model_calls step), though chatLogged logs FR41 step 'plan' for it, as before.",
+        "A failed call's model_calls entry still carries the text that arrived (ReplySink, M51g) - existing behaviour kept; AC2's 'nothing partial recorded as the reply' read as: the job never acts on partial text, and both runs record the same entry.",
+        "LiveWords entries are never removed (one small entry per job in memory until restart); M51zzzi (delete) may want to drop a deleted job's entry.",
+        "The AC4 file-set comparison skips .git and node_modules directories.",
+        "The live-words JobService-level check builds a JobService directly because createServer does not expose it; the HTTP path is covered by jobsLiveRoute.test.ts."
+      ],
       "complexity_signals": [
         "CONCURRENCY_LIFECYCLE"
       ],

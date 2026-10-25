@@ -23,6 +23,10 @@ Acceptance Criteria:
   5. `GET /v1/jobs/{id}` (the record) still returns 200 and its JSON has no key `live`, `in_flight` or `words` at top level.
   If T1's step string for the first call differs from "questions", use the step that the job's model_calls entry for that call records, and say so in your return.
 
+- Tighten two assertions in server/src/http/jobsStreamedReplies.test.ts (a new file from task T1 of this milestone, not a pre-existing test; only ADD assertions, change nothing else):
+  (a) where the test asserts `typeof review.options.num_ctx` is a number (~line 247), also assert every recorded request's `options.num_ctx` equals the value the test server was configured with (or the server default `JOB_NUM_CTX` exported from server/src/jobs/jobModel.ts if the test does not configure one) — use whichever the run actually sends, determined by reading the code, not by copying the observed value;
+  (b) in the test "M51zzzf-AC2: an error mid-stream and a refusal on the proposal and review calls end them the same way" (~line 327), add guards that the failure really happened in both runs: at least one `model_calls` entry with step "proposal" and outcome "error" in `one.job` and `many.job`, and at least one with step "scenario_review" and outcome "error" in `oneR.job` and `manyR.job` (read the code for the exact step names/outcome strings recorded; if they differ, use the recorded ones and say so).
+
 Relevant Files:
 - server/src/http/jobRoutes.ts (GET /v1/jobs/{id} ~155, GET /v1/jobs/{id}/sign-off ~162)
 - shared/api.ts (~166 JobState and nearby Job types)
@@ -33,13 +37,14 @@ Files Allowed To Change:
 - server/src/http/jobRoutes.ts
 - shared/api.ts
 - server/src/http/jobsLiveRoute.test.ts (new)
+- server/src/http/jobsStreamedReplies.test.ts (added assertions only)
 
 Constraints:
 - Follow existing repository patterns. Do not change unrelated behaviour. Do not introduce dependencies. Do not weaken tests.
 - Do not edit any existing test file, server/src/jobs/*, or mobile/. Never git stash, never commit, never run the whole server suite; run only the command below, in the foreground.
 
 Tests:
-cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsLiveRoute.test.ts src/http/jobs.test.ts && bun run typecheck
+cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsLiveRoute.test.ts src/http/jobsStreamedReplies.test.ts src/http/jobs.test.ts && bun run typecheck
 
 Return:
 - Summary
