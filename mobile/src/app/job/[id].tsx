@@ -10,6 +10,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   Alert,
+  Modal,
   SafeAreaView,
   ScrollView,
   StyleSheet,
@@ -70,6 +71,15 @@ import {
   typeAnswer,
   type QuestionFlow,
 } from "@/ui/jobQuestionFlow";
+import { jobCommentary, progressButtonShown } from "@/ui/jobProgress";
+import {
+  EMPTY_LIVE_WINDOW,
+  createLiveWordsPoller,
+  liveWindowNote,
+  nextLiveWindow,
+  type LiveWindowState,
+} from "@/ui/jobLiveWindow";
+import { closeProgressPopup, openProgressPopup, progressPopupStillOpen } from "@/ui/jobProgressPopup";
 
 export default function JobScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -87,6 +97,8 @@ export default function JobScreen() {
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [branch, setBranch] = useState<string | null>(null);
   const [libCodeOpen, setLibCodeOpen] = useState(false);
+  const [progressOpen, setProgressOpen] = useState(false);
+  const [live, setLive] = useState<LiveWindowState>(EMPTY_LIVE_WINDOW);
 
   useFocusEffect(
     useCallback(() => {
@@ -130,7 +142,40 @@ export default function JobScreen() {
     setFlow(startQuestionFlow());
   }, [id, questionKey]);
 
+  // A different job starts with the pop-up closed and an empty live window.
+  useEffect(() => {
+    setProgressOpen(false);
+    setLive(EMPTY_LIVE_WINDOW);
+  }, [id]);
+
   const jobState = job?.state ?? null;
+  // When the job leaves clarifying/running the pop-up closes and the plain state line returns.
+  useEffect(() => {
+    if (jobState !== null) setProgressOpen((open) => progressPopupStillOpen(open, jobState));
+  }, [jobState]);
+
+  // The live-words poller runs only while the pop-up is open.
+  useEffect(() => {
+    if (!progressOpen) return;
+    let active = true;
+    const client = clientRef.current;
+    const poller = createLiveWordsPoller({
+      load: async () => {
+        const token = await getToken();
+        if (token) client.setToken(token);
+        return client.getJobLive(String(id));
+      },
+      onUpdate: (r) => {
+        if (active && r.ok) setLive((prev) => nextLiveWindow(prev, r.value));
+      },
+    });
+    poller.start();
+    return () => {
+      active = false;
+      poller.stop();
+    };
+  }, [id, progressOpen]);
+
   useEffect(() => {
     if (jobState !== "ready_for_sign_off") {
       setSignOff(null);
@@ -258,9 +303,22 @@ export default function JobScreen() {
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={[styles.title, font, { color: look.text }]}>{job.project}</Text>
         <Text style={[styles.line, font, { color: look.textSecondary }]}>{job.request}</Text>
-        <Text style={[styles.line, font, { color: look.accent }]} testID="job-state">
-          {view.stateLabel}
-        </Text>
+        {progressButtonShown(job.state) ? (
+          <TouchableOpacity
+            onPress={() => setProgressOpen(openProgressPopup(job.state))}
+            accessibilityRole="button"
+            accessibilityLabel="Show progress"
+            testID="job-state-button"
+          >
+            <Text style={[styles.line, font, { color: look.accent }]} testID="job-state">
+              {view.stateLabel}
+            </Text>
+          </TouchableOpacity>
+        ) : (
+          <Text style={[styles.line, font, { color: look.accent }]} testID="job-state">
+            {view.stateLabel}
+          </Text>
+        )}
         {view.stageLabel !== null && (
           <Text style={[styles.line, font, { color: look.text }]}>{view.stageLabel}</Text>
         )}
@@ -701,6 +759,42 @@ export default function JobScreen() {
           </TouchableOpacity>
         )}
       </ScrollView>
+      <Modal
+        visible={progressOpen}
+        animationType="slide"
+        onRequestClose={() => setProgressOpen(closeProgressPopup())}
+        testID="job-progress-popup"
+      >
+        <SafeAreaView style={[styles.container, { backgroundColor: look.background }]}>
+          <View style={styles.content}>
+            <TouchableOpacity
+              style={[styles.button, { backgroundColor: look.secondaryButton }]}
+              onPress={() => setProgressOpen(closeProgressPopup())}
+              accessibilityRole="button"
+              testID="job-progress-close"
+            >
+              <Text style={[styles.buttonText, font, { color: look.secondaryButtonText }]}>Close</Text>
+            </TouchableOpacity>
+          </View>
+          <ScrollView style={styles.popupPart} contentContainerStyle={styles.content} testID="job-progress-commentary">
+            {jobCommentary(job).map((c, i) => (
+              <Text key={i} style={[styles.line, font, { color: look.text }]}>
+                {c.text}
+              </Text>
+            ))}
+          </ScrollView>
+          <ScrollView
+            style={[styles.popupPart, { borderTopColor: look.divider, borderTopWidth: StyleSheet.hairlineWidth }]}
+            contentContainerStyle={styles.content}
+            testID="job-progress-live"
+          >
+            {liveWindowNote(live, job) !== null && (
+              <Text style={[styles.line, font, { color: look.textSecondary }]}>{liveWindowNote(live, job)}</Text>
+            )}
+            <Text style={[styles.mono, font, { color: look.text }]}>{live.words}</Text>
+          </ScrollView>
+        </SafeAreaView>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -719,4 +813,5 @@ const styles = StyleSheet.create({
   mono: { fontSize: 12, marginTop: 2 },
   buttonText: { fontSize: 16, fontWeight: "600" },
   dimmed: { opacity: 0.4 },
+  popupPart: { flex: 1 },
 });
