@@ -1,0 +1,29 @@
+# T5 bundle check (GET only) 2026-10-25T09:23:26Z
+manifest GET http://127.0.0.1:8081/ expo-platform ios: createdAt 2026-10-25T09:23:19.063Z (generated at request time; 55c4d7d committed 2026-10-25T08:59:15Z)
+bundle GET -> 200 4055023 bytes
+job-question	4
+job-question-position	1
+job-answer-next	1
+job-question-back	2
+job-answers-check	1
+job-answers-change-	1
+job-send-answers	1
+Check your answers	1
+Question 	2
+ of 	718
+jobs-filter-all	2
+No jobs for 	1
+project-row-	1
+createTappedEmpty	3
+Use only letters, numbers and dashes	1
+header-menu-button	1
+project-name-input	1
+job-request-input	1
+A coding job is running	1
+loadProjectsWithToken	4
+-- context
+-- context (literal source text)
+Question ${step + 1} of ${total}
+positionText = (step, total) => `Question ${step + 1} of ${total}`
+loadProjectsWithToken(client, getToken)
+client.setToken(token)
