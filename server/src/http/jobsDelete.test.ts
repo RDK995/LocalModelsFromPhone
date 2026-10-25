@@ -247,3 +247,94 @@ describe("delete a job (FR96)", () => {
     expect((await get(`/v1/jobs/${kept}`)).status).toBe(200);
   }, 120000);
 });
+
+describe("delete all dead jobs (FR96)", () => {
+  const DEAD = ["stuck", "stopped", "thrown_away", "not_agreed"];
+  const isLiveDead = (j: Job) => !j.deleted_at && DEAD.includes(j.state);
+  const bytes = (id: string) => readFileSync(recordFile(id), "utf-8");
+
+  it("M51zzzi-AC4: with no project, every dead job (and only those) is deleted and counted; the rest are byte-for-byte unchanged and still listed", async () => {
+    const dead: string[] = [];
+    const rest: string[] = [];
+    for (const project of ["pa", "pb"]) {
+      for (const state of DEAD) dead.push(written(state, { project }));
+      for (const state of ["running", "ready_for_sign_off", "approved", "interrupted"]) rest.push(written(state, { project }));
+      rest.push(written("queued", { project }));
+    }
+    const already = written("thrown_away", { project: "pa" });
+    expect((await post(`/v1/jobs/${already}/delete`)).status).toBe(200);
+    const alreadyBytes = bytes(already);
+    // dead jobs left by earlier tests in this file are part of the count too
+    const expected = store.list().filter(isLiveDead).map((j) => j.id).sort();
+    for (const id of dead) expect(expected).toContain(id);
+    const restBefore = rest.map(bytes);
+
+    const res = await post("/v1/jobs/delete-dead");
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as any;
+    expect(body.deleted).toBe(expected.length);
+    expect([...body.ids].sort()).toEqual(expected);
+    expect(body.ids).not.toContain(already);
+    expect(bytes(already)).toBe(alreadyBytes);
+    for (const id of dead) expect(typeof JSON.parse(bytes(id)).deleted_at).toBe("string");
+    rest.forEach((id, i) => expect(bytes(id)).toBe(restBefore[i]!));
+    const listed = (await getJson("/v1/jobs")).jobs.map((j: any) => j.id);
+    for (const id of rest) expect(listed).toContain(id);
+    for (const id of dead) expect(listed).not.toContain(id);
+
+    const again = (await (await post("/v1/jobs/delete-dead", {})).json()) as any;
+    expect(again).toEqual({ deleted: 0, ids: [] });
+  }, 120000);
+
+  it("M51zzzi-AC4: with a project, only that project's dead jobs are deleted; another project's are untouched", async () => {
+    const a = DEAD.map((state) => written(state, { project: "proj-a" }));
+    const aLive = written("running", { project: "proj-a" });
+    const b = DEAD.map((state) => written(state, { project: "proj-b" }));
+    const bBefore = b.map(bytes);
+    const liveBefore = bytes(aLive);
+
+    const res = await post("/v1/jobs/delete-dead", { project: "proj-a" });
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as any;
+    expect(body.deleted).toBe(4);
+    expect([...body.ids].sort()).toEqual([...a].sort());
+    for (const id of a) expect(typeof JSON.parse(bytes(id)).deleted_at).toBe("string");
+    b.forEach((id, i) => expect(bytes(id)).toBe(bBefore[i]!));
+    expect(bytes(aLive)).toBe(liveBefore);
+    const listed = (await getJson("/v1/jobs")).jobs.map((j: any) => j.id);
+    for (const id of b) expect(listed).toContain(id);
+    expect(listed).toContain(aLive);
+  }, 120000);
+
+  it("M51zzzi-AC4: with no dead job under the filter nothing is deleted and 0 comes back", async () => {
+    const queued = written("queued", { project: "only-queued" });
+    const before = bytes(queued);
+    const res = await post("/v1/jobs/delete-dead", { project: "only-queued" });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ deleted: 0, ids: [] });
+    expect(bytes(queued)).toBe(before);
+    const unknown = await post("/v1/jobs/delete-dead", { project: "no-such-project" });
+    expect(unknown.status).toBe(200);
+    expect(await unknown.json()).toEqual({ deleted: 0, ids: [] });
+    expect((await post("/v1/jobs/delete-dead", { project: 5 })).status).toBe(400);
+  }, 120000);
+
+  it("M51zzzi-AC4: a stuck or stopped job with a worktree and branch in the bulk delete has them removed", async () => {
+    // the worktree belongs to the real project "demo", so the job must stay in it
+    const items = ["stopped", "stuck"].map((state) => writtenWithWorktree(state));
+    for (const { worktree } of items) {
+      expect(existsSync(worktree.path)).toBe(true);
+      expect(branchExists(worktree.branch)).toBe(true);
+    }
+    const res = await post("/v1/jobs/delete-dead", { project: "demo" });
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as any;
+    expect(body.deleted).toBeGreaterThanOrEqual(2);
+    for (const { id, worktree } of items) {
+      expect(body.ids).toContain(id);
+      expect(existsSync(worktree.path)).toBe(false);
+      expect(branchExists(worktree.branch)).toBe(false);
+      expect(typeof JSON.parse(bytes(id)).deleted_at).toBe("string");
+    }
+  }, 120000);
+});

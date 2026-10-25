@@ -345,3 +345,9 @@ export interface RunQueueResponse {
   started: string | null;
   queued: string[];
 }
+
+/** FR96: 200 answer of POST /v1/jobs/delete-dead: how many dead jobs were deleted, and their ids. */
+export interface DeleteDeadJobsResponse {
+  deleted: number;
+  ids: string[];
+}

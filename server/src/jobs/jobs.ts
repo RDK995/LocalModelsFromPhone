@@ -1189,6 +1189,30 @@ export class JobService {
     return job;
   }
 
+  /**
+   * "Delete all dead jobs" (FR96): deletes, through {@link delete}, every not-yet-deleted job that is stuck, stopped, thrown_away
+   * or not_agreed, only those of `project` when it is not null. Done one at a time, stopped jobs last (they release the queue).
+   * A job that changed state meanwhile (delete refused it) is skipped and not counted. A ReplyInProgressError propagates;
+   * the jobs already deleted stay deleted.
+   * @throws {ReplyInProgressError} FR6: releasing a stopped job would start a queued job during a chat reply
+   */
+  async deleteDead(project: string | null, confirmReply?: unknown): Promise<{ deleted: number; ids: string[] }> {
+    const dead = ["stuck", "stopped", "thrown_away", "not_agreed"];
+    const found = this.store
+      .list()
+      .filter((j) => !j.deleted_at && dead.includes(j.state) && (project === null || j.project === project));
+    const ordered = [...found.filter((j) => j.state !== "stopped"), ...found.filter((j) => j.state === "stopped")];
+    const ids: string[] = [];
+    for (const { id } of ordered) {
+      try {
+        if (await this.delete(id, confirmReply)) ids.push(id);
+      } catch (error) {
+        if (!(error instanceof JobError)) throw error;
+      }
+    }
+    return { deleted: ids.length, ids };
+  }
+
   /** The queue mode in force (FR62(a)). */
   get queueMode(): QueueMode {
     return this.scheduler.mode;

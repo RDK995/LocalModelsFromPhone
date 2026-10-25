@@ -226,6 +226,30 @@ export function buildJobRoutes(
       handler: (_req, params) => decide(() => service.cancel(params.id)),
     },
     {
+      // FR96: "delete all dead jobs": deletes every stuck, stopped, thrown_away or not_agreed job (only one project's when
+      // { "project": "<name>" } is given) and answers { deleted, ids }. Optional body { "confirm_reply": true } (FR6).
+      method: "POST",
+      path: "/v1/jobs/delete-dead",
+      handler: async (req) => {
+        let raw: unknown;
+        try {
+          raw = await req.json();
+        } catch {
+          raw = undefined;
+        }
+        const body = typeof raw === "object" && raw !== null ? (raw as { project?: unknown; confirm_reply?: unknown }) : {};
+        if (body.project !== undefined && body.project !== null && typeof body.project !== "string") {
+          return fail("invalid_request", "project must be a project name.", 400);
+        }
+        try {
+          return json(await service.deleteDead(typeof body.project === "string" ? body.project : null, body.confirm_reply));
+        } catch (error) {
+          if (error instanceof ReplyInProgressError) return confirmationRequired(error);
+          throw error;
+        }
+      },
+    },
+    {
       // FR96: delete a job that has not started or has ended (clarifying, waiting_for_you, queued, stuck, stopped, thrown_away,
       // not_agreed); 409 wrong_state otherwise. The record stays with a `deleted_at` mark. Optional body { "confirm_reply": true } (FR6).
       method: "POST",
