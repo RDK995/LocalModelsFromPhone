@@ -1,0 +1,11 @@
+Commit: 0112d0b25786926ec5916c1d7af2ec2dfa715f16
+Command: cd /Users/ryankenny/Projects/CodingHarnessv2/mobile && bun test src/app-routing/changeBoxPosition.structure.test.ts src/app-routing/jobsScreens.structure.test.ts src/app-routing/keyboardHandling.test.ts src/app-routing/jobQuestionFlow.structure.test.ts src/app-routing/jobProgressPopup.structure.test.ts src/ui/screenLook.test.ts && bun run typecheck && bunx eslint --max-warnings 0 "src/app/job/[id].tsx" src/app-routing/changeBoxPosition.structure.test.ts
+----- OUTPUT -----
+bun test v1.4.0 (1381054db)
+
+ 108 pass
+ 0 fail
+ 1046 expect() calls
+Ran 108 tests across 6 files. [26.00ms]
+$ tsc --noEmit
+----- EXIT STATUS: 0 -----

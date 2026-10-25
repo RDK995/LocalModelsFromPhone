@@ -10,7 +10,9 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   Alert,
+  KeyboardAvoidingView,
   Modal,
+  Platform,
   SafeAreaView,
   ScrollView,
   StyleSheet,
@@ -20,6 +22,7 @@ import {
   View,
 } from "react-native";
 import { useFocusEffect, useLocalSearchParams } from "expo-router";
+import { useHeaderHeight } from "expo-router/react-navigation";
 import type { JobView, SignOffView } from "@shared/api";
 import { useLook } from "@/ui/useLook";
 import { getToken } from "@/api/secureStoreToken";
@@ -84,6 +87,7 @@ import { closeProgressPopup, openProgressPopup, progressPopupStillOpen } from "@
 export default function JobScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const look = useLook();
+  const headerHeight = useHeaderHeight();
   const font = { fontFamily: look.fontFamily };
   const clientRef = useRef(createAPIClient());
   const [job, setJob] = useState<JobView | null>(null);
@@ -300,7 +304,16 @@ export default function JobScreen() {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: look.background }]}>
-      <ScrollView contentContainerStyle={styles.content}>
+      <KeyboardAvoidingView
+        style={styles.flex}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        keyboardVerticalOffset={headerHeight}
+      >
+      <ScrollView
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+      >
         <Text style={[styles.title, font, { color: look.text }]}>{job.project}</Text>
         <Text style={[styles.line, font, { color: look.textSecondary }]}>{job.request}</Text>
         {progressButtonShown(job.state) ? (
@@ -489,13 +502,6 @@ export default function JobScreen() {
                 ))}
               </View>
             )}
-            <TouchableOpacity
-              style={[styles.button, { backgroundColor: look.buttonPrimary }]}
-              onPress={async () => apply(await approve(clientRef.current, job.id))}
-              testID="job-approve"
-            >
-              <Text style={[styles.buttonText, font, { color: look.onAccent }]}>Approve</Text>
-            </TouchableOpacity>
             <TextInput
               style={[
                 styles.input,
@@ -513,6 +519,13 @@ export default function JobScreen() {
               multiline
               testID="job-reject-note"
             />
+            <TouchableOpacity
+              style={[styles.button, { backgroundColor: look.buttonPrimary }]}
+              onPress={async () => apply(await approve(clientRef.current, job.id))}
+              testID="job-approve"
+            >
+              <Text style={[styles.buttonText, font, { color: look.onAccent }]}>Approve</Text>
+            </TouchableOpacity>
             <TouchableOpacity
               style={[styles.button, { backgroundColor: look.buttonPrimary }]}
               onPress={async () => {
@@ -759,6 +772,7 @@ export default function JobScreen() {
           </TouchableOpacity>
         )}
       </ScrollView>
+      </KeyboardAvoidingView>
       <Modal
         visible={progressOpen}
         animationType="slide"
@@ -801,6 +815,7 @@ export default function JobScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
+  flex: { flex: 1 },
   content: { padding: 16 },
   note: { padding: 20, fontSize: 16 },
   title: { fontSize: 20, fontWeight: "600" },

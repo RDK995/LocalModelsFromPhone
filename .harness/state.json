@@ -37419,10 +37419,10 @@
         "FR95"
       ],
       "traces": "FR95, FR86, AC93",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "0112d0b25786926ec5916c1d7af2ec2dfa715f16 on m51zzzh-change-box-above-approve",
       "as_built": null,
       "criteria": [
         {
@@ -37447,7 +37447,8 @@
       "ordering_decision": "Inserted after M51zzze and before M52 on 2026-10-25 by the owner decision 2026-10-25 after the M52 redo #3 (requirements Decisions, \"After the M52 redo #3: progress pop-up with live AI words, delete jobs, whole changed file\"), \"Build first, one test after (Recommended)\", \"Both, sentences + live AI (Recommended)\", \"Not-started and dead jobs (Recommended)\", \"Hide it, keep a copy (Recommended)\", \"Show removed lines in red (Recommended)\", \"Add 'Delete all dead jobs' (Recommended)\", \"Tests + the phone job (Recommended)\", write-up agreed \"Yes, save it (Recommended)\", agreed as FR93-FR97 and AC91-AC96 with AC50 amended in requirements commit 2428c7f: the M52 redo #3 passed steps 0-6 and job 763cdd49 reached sign-off; the owner asked for five changes and chose to build them before one more phone run. Precedent M51zzza-M51zzzc and M51zzze (inserted before M52 after earlier 2026-10-25 sessions). Batch order M51zzzf (FR94 server) -> M51zzzg (FR93 pop-up + FR94 phone window) -> M51zzzh (FR95) -> M51zzzi (FR96 server) -> M51zzzj (FR96 phone) -> M51zzzk (FR97 server) -> M51zzzl (FR97 phone + AC96 end of batch) -> M52, ordered by integration risk: the job engine first.",
       "plan": null,
       "planning_notes": [
-        "Planned 2026-10-25 (after requirements commit 2428c7f). Size/shape: 2 criteria (run it, small); shape OK (mobile test suite over the Job screen; live proof is M52/AC50). Operational signals: none. Kept apart from M51zzzg as an independent outcome."
+        "Planned 2026-10-25 (after requirements commit 2428c7f). Size/shape: 2 criteria (run it, small); shape OK (mobile test suite over the Job screen; live proof is M52/AC50). Operational signals: none. Kept apart from M51zzzg as an independent outcome.",
+        "Implementation phase 2026-10-25: size 2 criteria (run it), shape OK, operational signals none. Recon: the Job screen has no KeyboardAvoidingView today, so FR86 keyboard rule is met by wrapping its ScrollView as jobs.tsx does (one task). Archived M51zzzf (state file 2387 -> 2330 lines; remaining length is outcome text of already-archived milestones plus active/TODO ones)."
       ]
     },
     "M51zzzi": {
