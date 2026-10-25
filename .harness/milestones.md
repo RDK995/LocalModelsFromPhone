@@ -2047,7 +2047,7 @@ b3d49a9f6d7122a2a09bf873808cebb5c19ed375 on m51zzzi-delete-jobs-server
 
 ## M51zzzj — On the phone, a not-started or dead job has a Delete button with a confirmation, and the Jobs screen deletes all dead jobs shown after one confirmation
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2061,11 +2061,13 @@ C1, C2
 
 ### As-Built
 
+.harness/as-built/M51zzzj.md — RECORDED: 10 of 13 files attributed (3 unattributed are the owner's untracked reports/research_notes), C1, C2, 2 edges; claim mismatches NONE (notes: C1 screens under mobile/src/app/ not mobile/app/; FR96 not in C1/C2 Realises lines)
+
 ### Acceptance Criteria
 
-- [ ] **M51zzzj-AC1**: Mobile tests show the Job screen offers Delete with a confirmation for each of the seven deletable states and not for the other four, that it replaces Cancel on a not-started job, and that confirming sends one delete request while declining sends none.
-- [ ] **M51zzzj-AC2**: Mobile tests show "Delete all dead jobs" on the Jobs screen asks one confirmation, sends one request carrying the current project filter (none on "All"), reports the returned count, and says there are none when the count is 0.
-- [ ] **M51zzzj-AC3**: Mobile tests show deleted jobs disappear from the Jobs list and its project filter after a delete, that opening a deleted job's id shows that it was deleted, and that an open progress pop-up closes and says the job is gone when its job is deleted.
+- [x] **M51zzzj-AC1**: Mobile tests show the Job screen offers Delete with a confirmation for each of the seven deletable states and not for the other four, that it replaces Cancel on a not-started job, and that confirming sends one delete request while declining sends none.
+- [x] **M51zzzj-AC2**: Mobile tests show "Delete all dead jobs" on the Jobs screen asks one confirmation, sends one request carrying the current project filter (none on "All"), reports the returned count, and says there are none when the count is 0.
+- [x] **M51zzzj-AC3**: Mobile tests show deleted jobs disappear from the Jobs list and its project filter after a delete, that opening a deleted job's id shows that it was deleted, and that an open progress pop-up closes and says the job is gone when its job is deleted.
 
 ### Baseline
 
@@ -2084,6 +2086,8 @@ Reviewer to run once (focused subset; full suites at M51zzzl per AC96):
 `cd mobile && bun test src/ui/jobDelete.test.ts src/app-routing/jobDelete.structure.test.ts src/app-routing/jobsDeleteDead.structure.test.ts src/app-routing/jobsScreens.structure.test.ts src/app-routing/jobProgressPopup.structure.test.ts src/app-routing/changeBoxPosition.structure.test.ts src/app-routing/jobQuestionFlow.structure.test.ts src/app-routing/jobsProjectFilter.structure.test.ts src/app-routing/jobsLoadProjects.structure.test.ts src/app-routing/projectToJobs.structure.test.ts src/app-routing/keyboardHandling.test.ts src/ui/screenLook.test.ts src/api/client.test.ts src/api/clientJobDelete.test.ts && bun run typecheck && bunx eslint --max-warnings 0 "src/app/job/[id].tsx" src/app/jobs.tsx src/ui/jobDelete.ts src/ui/confirmAlert.ts src/app-routing/jobDelete.structure.test.ts src/app-routing/jobsDeleteDead.structure.test.ts`
 
 ### Review
+
+Cycle 1: PASS (tier Mid, model sonnet, reason HIGHEST_TASK_TIER_MID; diff 13c60c07..211cce0c; per-criterion AC1-AC3 PASS; findings 0 BLOCKER / 0 IMPORTANT / 0 OPTIONAL; no report file).
 
 ### Review Cycles
 

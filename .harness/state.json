@@ -37689,29 +37689,38 @@
       "architecture": "C1, C2",
       "requirements": [],
       "traces": "FR96, FR90, FR93, AC94",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "13c60c071fd46206f0b3362c764a18f5c5722ccd on m51zzzj-delete-jobs-phone",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M51zzzj.md",
+        "result": "RECORDED: 10 of 13 files attributed (3 unattributed are the owner's untracked reports/research_notes), C1, C2, 2 edges; claim mismatches NONE (notes: C1 screens under mobile/src/app/ not mobile/app/; FR96 not in C1/C2 Realises lines)"
+      },
       "criteria": [
         {
           "id": "M51zzzj-AC1",
           "text": "Mobile tests show the Job screen offers Delete with a confirmation for each of the seven deletable states and not for the other four, that it replaces Cancel on a not-started job, and that confirming sends one delete request while declining sends none.",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "Review cycle 1 PASS (sonnet), per-criterion row PASS"
+          ]
         },
         {
           "id": "M51zzzj-AC2",
           "text": "Mobile tests show \"Delete all dead jobs\" on the Jobs screen asks one confirmation, sends one request carrying the current project filter (none on \"All\"), reports the returned count, and says there are none when the count is 0.",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "Review cycle 1 PASS (sonnet), per-criterion row PASS"
+          ]
         },
         {
           "id": "M51zzzj-AC3",
           "text": "Mobile tests show deleted jobs disappear from the Jobs list and its project filter after a delete, that opening a deleted job's id shows that it was deleted, and that an open progress pop-up closes and says the job is gone when its job is deleted.",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "Review cycle 1 PASS (sonnet), per-criterion row PASS"
+          ]
         }
       ],
       "tasks": [
@@ -37788,7 +37797,25 @@
           ]
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "13c60c07..211cce0c",
+          "artifact": null,
+          "validation_log": ".harness/evidence/M51zzzj-review.log",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "HIGHEST_TASK_TIER_MID",
+          "tier_note": "T1, T2, T3 Mid (sonnet); no Top-routed task",
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          }
+        }
+      ],
       "findings": [],
       "validation": [
         {
