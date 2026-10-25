@@ -1953,7 +1953,7 @@ f0e8405812a12e1a985f3d00c1539bfc5573f1ae on m51zzzb-project-tap-opens-jobs (tree
 
 ## M51zzzc — The project-name warning appears only for a bad name or an empty Create, and the batch's full mobile suite passes
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1967,12 +1967,14 @@ C1
 
 ### As-Built
 
+.harness/as-built/M51zzzc.md — RECORDED: 4 of 7 files attributed, C1 observed, 1 edge; claim mismatches NONE
+
 ### Acceptance Criteria
 
-- [ ] **M51zzzc-AC1**: Mobile tests show the naming message "Use only letters, numbers and dashes in the name (up to 64)." is absent while the name box is empty and untouched, and absent for a valid name.
-- [ ] **M51zzzc-AC2**: Mobile tests show the naming message is present when the box holds a name that breaks FR64's rule, and present after Create is tapped with the box empty.
-- [ ] **M51zzzc-AC3**: Mobile tests show a server-side create refusal is still shown as before.
-- [ ] **M51zzzc-AC4**: End of batch for AC86-AC87 (AC88): `cd mobile && bun run typecheck` exits 0 and the full mobile `bun test` suite passes, with counts recorded; `git diff <M51zzza Baseline> HEAD -- server` is empty.
+- [x] **M51zzzc-AC1**: Mobile tests show the naming message "Use only letters, numbers and dashes in the name (up to 64)." is absent while the name box is empty and untouched, and absent for a valid name.
+- [x] **M51zzzc-AC2**: Mobile tests show the naming message is present when the box holds a name that breaks FR64's rule, and present after Create is tapped with the box empty.
+- [x] **M51zzzc-AC3**: Mobile tests show a server-side create refusal is still shown as before.
+- [x] **M51zzzc-AC4**: End of batch for AC86-AC87 (AC88): `cd mobile && bun run typecheck` exits 0 and the full mobile `bun test` suite passes, with counts recorded; `git diff <M51zzza Baseline> HEAD -- server` is empty.
 
 ### Baseline
 
@@ -1993,6 +1995,7 @@ C1
 - AC4 (batch end, AC88): `cd mobile && bun run typecheck && bun test` (full mobile suite, foreground); from the repo root `git diff --stat ce8183c66ee8da1482886efb48bca9c48c7dc5a2 HEAD -- server shared` (expect empty)
 
 ### Review
+- Cycle 1: PASS (Mid tier, sonnet reviewer; diff 4f5b389..51fa51f; per-criterion AC1-AC4 PASS; findings 0/0/0; validation re-run: mobile typecheck 0, full mobile bun test 1069 pass/0 fail across 71 files, git diff ce8183c..HEAD -- server shared empty, no pre-existing test edited; log .harness/evidence/M51zzzc-review.log).
 
 ### Review Cycles
 

@@ -36643,42 +36643,49 @@
         "FR91"
       ],
       "traces": "FR91, AC87, AC88, AC50",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "4f5b389544ee17630f552fb412f8f4f9560b8df8 on m51zzzc-name-warning-waits",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M51zzzc.md",
+        "result": "RECORDED: 4 of 7 files attributed, C1 observed, 1 edge; claim mismatches NONE"
+      },
       "criteria": [
         {
           "id": "M51zzzc-AC1",
           "text": "Mobile tests show the naming message \"Use only letters, numbers and dashes in the name (up to 64).\" is absent while the name box is empty and untouched, and absent for a valid name.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "projectNameWarning.test.ts 'M51zzzc-AC1: absent for an empty untouched box and for valid names'; projectNameWarning.structure.test.ts 'M51zzzc-AC1: imports and calls projectFormMessage and renders its result, not raw createError' (commit ca0afd7, .harness/evidence/M51zzzc-T1-verifier.log)"
+            "projectNameWarning.test.ts 'M51zzzc-AC1: absent for an empty untouched box and for valid names'; projectNameWarning.structure.test.ts 'M51zzzc-AC1: imports and calls projectFormMessage and renders its result, not raw createError' (commit ca0afd7, .harness/evidence/M51zzzc-T1-verifier.log)",
+            "Review cycle 1 (sonnet) per-criterion row PASS; log .harness/evidence/M51zzzc-review.log"
           ]
         },
         {
           "id": "M51zzzc-AC2",
           "text": "Mobile tests show the naming message is present when the box holds a name that breaks FR64's rule, and present after Create is tapped with the box empty.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "projectNameWarning.test.ts 'M51zzzc-AC2: present for a rule-breaking name and after Create on an empty box'; projectNameWarning.structure.test.ts 'M51zzzc-AC2: createTappedEmpty is set on an empty-name Create and reset on success' (commit ca0afd7)"
+            "projectNameWarning.test.ts 'M51zzzc-AC2: present for a rule-breaking name and after Create on an empty box'; projectNameWarning.structure.test.ts 'M51zzzc-AC2: createTappedEmpty is set on an empty-name Create and reset on success' (commit ca0afd7)",
+            "Review cycle 1 (sonnet) per-criterion row PASS; log .harness/evidence/M51zzzc-review.log"
           ]
         },
         {
           "id": "M51zzzc-AC3",
           "text": "Mobile tests show a server-side create refusal is still shown as before.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "projectNameWarning.test.ts 'M51zzzc-AC3: a server refusal with a valid name is still shown' and 'M51zzzc-AC3: submitNewProject still maps a server refusal to its message'; projectNameWarning.structure.test.ts 'M51zzzc-AC3: server refusals still go to createError' (commit ca0afd7)"
+            "projectNameWarning.test.ts 'M51zzzc-AC3: a server refusal with a valid name is still shown' and 'M51zzzc-AC3: submitNewProject still maps a server refusal to its message'; projectNameWarning.structure.test.ts 'M51zzzc-AC3: server refusals still go to createError' (commit ca0afd7)",
+            "Review cycle 1 (sonnet) per-criterion row PASS; log .harness/evidence/M51zzzc-review.log"
           ]
         },
         {
           "id": "M51zzzc-AC4",
           "text": "End of batch for AC86-AC87 (AC88): `cd mobile && bun run typecheck` exits 0 and the full mobile `bun test` suite passes, with counts recorded; `git diff <M51zzza Baseline> HEAD -- server` is empty.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "T2 at ca0afd7: `cd mobile && bun run typecheck` exit 0; full mobile `bun test` 1069 pass, 0 fail, 15583 expect() calls, 71 files, exit 0 (worker and verifier each ran it); `git diff --stat ce8183c66ee8da1482886efb48bca9c48c7dc5a2 HEAD -- server shared` empty (.harness/evidence/M51zzzc/typecheck.log, mobile-full-suite.log, batch-diff.log, .harness/evidence/M51zzzc-T2-verifier.log)"
+            "T2 at ca0afd7: `cd mobile && bun run typecheck` exit 0; full mobile `bun test` 1069 pass, 0 fail, 15583 expect() calls, 71 files, exit 0 (worker and verifier each ran it); `git diff --stat ce8183c66ee8da1482886efb48bca9c48c7dc5a2 HEAD -- server shared` empty (.harness/evidence/M51zzzc/typecheck.log, mobile-full-suite.log, batch-diff.log, .harness/evidence/M51zzzc-T2-verifier.log)",
+            "Review cycle 1 (sonnet) per-criterion row PASS; log .harness/evidence/M51zzzc-review.log"
           ]
         }
       ],
@@ -36726,7 +36733,25 @@
           "commit": "recorded in phase-complete commit (evidence only)"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "4f5b389..51fa51f",
+          "artifact": null,
+          "validation_log": ".harness/evidence/M51zzzc-review.log",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "MID_ROUTED_TASK_IN_DIFF",
+          "tier_note": "T1 Mid (sonnet), T2 Cheap (haiku)",
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          }
+        }
+      ],
       "findings": [],
       "validation": [
         "`cd mobile && bun test src/ui/projectNameWarning.test.ts src/app-routing/projectNameWarning.structure.test.ts src/ui/projectsScreen.test.ts src/app-routing/keyboardHandling.test.ts src/app-routing/projectToJobs.structure.test.ts src/ui/screenLook.test.ts src/api/errorMessages.test.ts && bun run typecheck`",
