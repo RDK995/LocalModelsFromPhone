@@ -36772,7 +36772,7 @@
       "architecture": "C1",
       "requirements": [],
       "traces": "FR89, FR90, AC86, AC50",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "0594f48a48db97767b30f6c065f04c08219b8528 on m51zzzd-jobs-token-before-projects",
@@ -36782,32 +36782,89 @@
           "id": "M51zzzd-AC1",
           "text": "A mobile test reproduces the live failure path: the Jobs screen's project-list loading, driven with a fake API client whose project-list call refuses (as the Mac's 401 does) unless the token was set first and an asynchronous token read, returns the Mac's projects with the token set before the project list is asked for; the test fails on the code at this milestone's Baseline (red recorded) and passes after the fix.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "mobile/src/ui/jobsLoadProjects.test.ts 'M51zzzd-AC1' tests: fake client refuses listProjects with UnauthorizedError until setToken, token read async (5 ms timer); loadProjectsWithToken resolves the three projects with calls ['setToken:t','listProjects']; no-token refusal reported ok:false (commit 36ac1fe). Red at Baseline: .harness/evidence/M51zzzd/T1-red.log (exit 1: loadProjectsWithToken export missing; structure check finds .listProjects( in jobs.tsx), independently reproduced by the verifier on a git-archive copy of 0594f48a (.harness/evidence/M51zzzd-T1-verifier.log). Green: T1-green.log 124/0 + typecheck 0."
+          ]
         },
         {
           "id": "M51zzzd-AC2",
           "text": "Mobile tests show the Jobs screen loads its project list only through that tested sequence on every way in (project tap and ☰ menu; no project-list call before the token is set), and that with the list so loaded a tap on a ready project gives a filter row of \"All\" plus every listed project and that project preselected in New job, so Create does not say \"Pick a project first.\" (FR89, FR90).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "mobile/src/app-routing/jobsLoadProjects.structure.test.ts 'M51zzzd-AC2': jobs.tsx has no .listProjects( call, focus effect calls loadProjectsWithToken(client, getToken), not guarded by projectParam/paramKey, deps [mode] (both ways in, project tap and the menu's /jobs, run the same focus effect); jobsLoadProjects.test.ts 'M51zzzd-AC2': with the loaded list, project tap gives All + m51-ts, m51-py, m52-ts, preselects m52-ts, submitNewJob not refused with 'Pick a project first.'; menu way in starts on All with all ready projects (commit 36ac1fe, .harness/evidence/M51zzzd-T1-verifier.log). Limitation: no renderer, so the screen itself is checked structurally; live proof is M52."
+          ]
         },
         {
           "id": "M51zzzd-AC3",
           "text": "`cd mobile && bun run typecheck` exits 0 and the full mobile `bun test` suite passes, with counts recorded; `git diff <Baseline> HEAD -- server shared` is empty; no existing FR89-FR91 test is edited unless the owner said OK first (recorded).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "cd mobile && bun run typecheck exit 0; bun test 1076 pass 0 fail, 73 files, exit 0; git diff --stat 0594f48a HEAD -- server shared empty; only test files changed are the two new ones, no existing FR89-FR91 test edited, no owner OK needed (.harness/evidence/M51zzzd/T2-typecheck.log, T2-mobile-suite.log, T2-diff.log; verifier re-run .harness/evidence/M51zzzd-T2-verifier.log)."
+          ]
         },
         {
           "id": "M51zzzd-AC4",
           "text": "A read-only check (GET only, no restart; any restart of the bundle host is asked first) shows the bundle host serves the fixed project-loading code, with the commands, exit statuses and matching lines recorded under .harness/evidence/M51zzzd/, ready for M52's redone phone session.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "GET only, no restart: manifest http 200 (createdAt 07:02:06Z worker, 07:03:24Z verifier, both after fix commit 36ac1fe 07:01:46Z); bundle http 200, 4045514 bytes; counts loadProjectsWithToken 4, '.listProjects().then' 0 (was 1 before the fix), 'Pick a project first' 1, jobs-filter-all 2; served Jobs focus effect calls (0, _uiJobsScreen.loadProjectsWithToken)(client, _apiSecureStoreToken.getToken) right after poller.start() (.harness/evidence/M51zzzd/T2-bundle-check.log, T2-manifest.json; verifier .harness/evidence/M51zzzd-T2-verifier.log)."
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M51zzzd-T1",
+          "title": "Jobs screen sets the token before asking for projects: loadProjectsWithToken helper, jobs.tsx focus effect rewired, red-before-green tests",
+          "packet": ".harness/tasks/M51zzzd-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "async helper plus focus-effect rewiring in jobs.tsx; screen oracle structural only; red must be recorded"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "verifier": "PASS, 124/0 across 9 files + typecheck 0, red reproduced at baseline, no existing test edited, files within allowed list, .harness/evidence/M51zzzd-T1-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "36ac1fe"
+        },
+        {
+          "id": "M51zzzd-T2",
+          "title": "Batch end: mobile typecheck + full mobile suite, server/shared diff, read-only bundle-host check",
+          "packet": ".harness/tasks/M51zzzd-T2.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "fixed commands and GET-only checks, no source change"
+          },
+          "attempts": [
+            {
+              "n": 1,
+              "tier": "Cheap",
+              "result": "PASS",
+              "verifier": "PASS, typecheck 0, 1076/0, server/shared diff empty, bundle counts match, .harness/evidence/M51zzzd-T2-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "08ec624"
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
-      "follow_ups": [],
+      "validation": [
+        "`cd mobile && bun test src/ui/jobsLoadProjects.test.ts src/app-routing/jobsLoadProjects.structure.test.ts src/ui/jobsScreen.test.ts src/ui/jobsProjectFilter.test.ts src/ui/projectJobsRoute.test.ts src/app-routing/jobsProjectFilter.structure.test.ts src/app-routing/projectToJobs.structure.test.ts src/app-routing/jobsScreens.structure.test.ts src/app-routing/keyboardHandling.test.ts && bun run typecheck`",
+        "AC3: `cd mobile && bun run typecheck && bun test` (full mobile suite, foreground); `git diff --stat 0594f48a48db97767b30f6c065f04c08219b8528 HEAD -- server shared` (expect empty)",
+        "AC4: read-only GET of http://127.0.0.1:8081/ (expo-platform: ios) and its launchAsset; expect loadProjectsWithToken present, '.listProjects().then' 0; no restart"
+      ],
+      "follow_ups": [
+        "A failed project-list load (e.g. Mac briefly unreachable) leaves the Jobs screen's project choices empty until it is reopened; FR89/FR90 do not require a retry. Possible later improvement: re-ask for projects on a later poll while the list is empty."
+      ],
       "complexity_signals": [],
       "ordering_decision": "Inserted after M51zzzc and before M52 on 2026-10-25: the M52 phone-session redo found FR89/FR90 failing live (M52-T4 diagnosis GAP_WITHIN_REQUIREMENTS) and the owner chose \"Fix it first, then retest\"; precedent M51zzs (fix inserted after a GAP_WITHIN_REQUIREMENTS diagnosis). M52 waits behind it and is then redone from step 0, reusing m52-ts.",
       "plan": null,
