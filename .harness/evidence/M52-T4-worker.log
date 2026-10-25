@@ -1,0 +1,4 @@
+CLASS: GAP_WITHIN_REQUIREMENTS
+ROOT-CAUSE: mobile/src/app/jobs.tsx:93-100 calls `client.listProjects()` synchronously right after `poller.start()` (jobs.tsx:92), before the poller's async `load` has run `await getToken()` / `client.setToken(token)` (jobs.tsx:77-78). The Jobs screen's own client (jobs.tsx:58, a fresh `createAPIClient()` per screen instance) therefore sends GET /v1/projects with no Authorization header (api/client.ts:317-319 adds it only when a token is set) -> server 401 -> `UnauthorizedError` (api/client.ts:434-435) -> silently swallowed by `.catch(() => {})` (jobs.tsx:98-100). `projects` stays `[]` (jobs.tsx:62) for the whole visit, because the fetch is never repeated while the screen stays focused.
+exit=0
+commit 4861e3de50060f94bd6e775a87d9fa236d8df014
