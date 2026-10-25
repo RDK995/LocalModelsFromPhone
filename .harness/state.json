@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M51zzzg",
+  "current_milestone": "M51zzzh",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -37245,35 +37245,46 @@
         "FR93"
       ],
       "traces": "FR93, FR94, FR76, AC91, AC92",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "4f90ba3ab348adbc7a62b3f786b29fbf2cb68570 on m51zzzg-job-progress-popup",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M51zzzg.md",
+        "result": "RECORDED: 11 of 14 files attributed (3 untracked pre-existing root entries unmapped), C1 + C2 observed, C4 test file only, shared/api.ts as unnumbered shared types, 5 edges; claim mismatches 2 (C4 test file unclaimed; shared/api.ts not a numbered component)"
+      },
       "criteria": [
         {
           "id": "M51zzzg-AC1",
           "text": "Mobile tests show the state line is a button only while the job is clarifying or running, opens the pop-up and closes it, and that every other state keeps today's state line.",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "reviewer cycle 1 PASS: mobile/src/ui/jobProgress.test.ts, jobProgressPopup.test.ts, app-routing/jobProgressPopup.structure.test.ts (all 11 states; job-state-button only while clarifying/running)"
+          ]
         },
         {
           "id": "M51zzzg-AC2",
           "text": "Mobile tests show the commentary, built from a fixture job record (events, stage and task, checks with their results, questions, a retry), lists plain sentences newest first, is read-only and makes no model call; a server or shared test shows GET /v1/jobs/{id} serves every field the commentary reads.",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "reviewer cycle 1 PASS: mobile/src/ui/jobProgress.test.ts (exact text, newest first, structuredClone unchanged, no model call) + server/src/http/jobsProgressFields.test.ts"
+          ]
         },
         {
           "id": "M51zzzg-AC3",
           "text": "A mobile test with a fake clock shows a change in the job (and in the live words) reaches an open pop-up within about 2 seconds.",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "reviewer cycle 1 PASS: mobile/src/ui/jobLiveWindow.test.ts AC3 manual-clock case (2000 ms job + live pollers)"
+          ]
         },
         {
           "id": "M51zzzg-AC4",
           "text": "Mobile tests show the live window appends arriving words from the live route, keeps the last call's words between calls, and shows the between-calls wording naming what the job is doing, including before the first call.",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "reviewer cycle 1 PASS: mobile/src/ui/jobLiveWindow.test.ts AC4 cases (append, keep between calls, before first call) + getJobLive URL/bearer"
+          ]
         }
       ],
       "tasks": [
@@ -37349,7 +37360,25 @@
           ]
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "4f90ba3a..a7e83b1a",
+          "artifact": null,
+          "validation_log": null,
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "HIGHEST_TASK_TIER_MID",
+          "tier_note": "T1-T3 all Mid (sonnet); no Top-routed task",
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          }
+        }
+      ],
       "findings": [],
       "validation": [
         "- Focused mobile: `cd mobile && bun test src/ui/jobProgressPopup.test.ts src/app-routing/jobProgressPopup.structure.test.ts src/app-routing/jobsScreens.structure.test.ts src/app-routing/jobQuestionFlow.structure.test.ts src/ui/screenLook.test.ts src/ui/jobQuestionFlow.test.ts src/ui/jobProgress.test.ts src/ui/jobLiveWindow.test.ts src/ui/jobsScreen.test.ts && bun run typecheck`",

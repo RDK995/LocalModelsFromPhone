@@ -2016,7 +2016,7 @@ e4fecb5d1959fd5b398244eeee45295b46013201 on m51zzzf-live-ai-words
 
 ## M51zzzg — On a clarifying or running job, tapping the state line opens a progress pop-up with plain-sentence commentary and the AI's live words
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2030,12 +2030,14 @@ C1, C2
 
 ### As-Built
 
+.harness/as-built/M51zzzg.md — RECORDED: 11 of 14 files attributed (3 untracked pre-existing root entries unmapped), C1 + C2 observed, C4 test file only, shared/api.ts as unnumbered shared types, 5 edges; claim mismatches 2 (C4 test file unclaimed; shared/api.ts not a numbered component)
+
 ### Acceptance Criteria
 
-- [ ] **M51zzzg-AC1**: Mobile tests show the state line is a button only while the job is clarifying or running, opens the pop-up and closes it, and that every other state keeps today's state line.
-- [ ] **M51zzzg-AC2**: Mobile tests show the commentary, built from a fixture job record (events, stage and task, checks with their results, questions, a retry), lists plain sentences newest first, is read-only and makes no model call; a server or shared test shows GET /v1/jobs/{id} serves every field the commentary reads.
-- [ ] **M51zzzg-AC3**: A mobile test with a fake clock shows a change in the job (and in the live words) reaches an open pop-up within about 2 seconds.
-- [ ] **M51zzzg-AC4**: Mobile tests show the live window appends arriving words from the live route, keeps the last call's words between calls, and shows the between-calls wording naming what the job is doing, including before the first call.
+- [x] **M51zzzg-AC1**: Mobile tests show the state line is a button only while the job is clarifying or running, opens the pop-up and closes it, and that every other state keeps today's state line.
+- [x] **M51zzzg-AC2**: Mobile tests show the commentary, built from a fixture job record (events, stage and task, checks with their results, questions, a retry), lists plain sentences newest first, is read-only and makes no model call; a server or shared test shows GET /v1/jobs/{id} serves every field the commentary reads.
+- [x] **M51zzzg-AC3**: A mobile test with a fake clock shows a change in the job (and in the live words) reaches an open pop-up within about 2 seconds.
+- [x] **M51zzzg-AC4**: Mobile tests show the live window appends arriving words from the live route, keeps the last call's words between calls, and shows the between-calls wording naming what the job is doing, including before the first call.
 
 ### Baseline
 
@@ -2060,6 +2062,8 @@ C1, C2
 - Full server and mobile suites: not per milestone (owner rule 2026-10-18); once at batch end, M51zzzl (AC96).
 
 ### Review
+
+- Cycle 1: PASS (Mid tier, sonnet reviewer — highest task tier Mid: T1-T3 sonnet; diff 4f90ba3a..a7e83b1a; per-criterion AC1-AC4 PASS; findings 0/0/0; validation re-run: focused mobile 9 files 185/0, mobile typecheck 0, focused server 14/0, server typecheck 0, no existing *.test.ts modified, server/src/jobs unchanged; eslint on changed files not re-run by reviewer).
 
 ### Review Cycles
 
