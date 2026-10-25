@@ -5,7 +5,8 @@
  * value is read from the Mac. Ken-GPT never links here. FR86 (M51zv): the
  * New job form rises above the on-screen keyboard. FR90 (M51zzza): a row of
  * project choices above the list filters the jobs on the phone (starts on All,
- * never stored).
+ * never stored). FR96 (M51zzzj): "Delete all dead jobs" asks once, deletes every
+ * dead job under the current filter, and drops them from the list at once.
  */
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
@@ -45,6 +46,8 @@ import {
   projectFilterChoices,
   type ProjectFilter,
 } from "@/ui/jobsProjectFilter";
+import { confirmDeleteDead, withoutJobs } from "@/ui/jobDelete";
+import { askWithAlert } from "@/ui/confirmAlert";
 import { filterFromJobsParam, newJobProjectFromRoute } from "@/ui/projectJobsRoute";
 
 export default function JobsScreen() {
@@ -67,6 +70,7 @@ export default function JobsScreen() {
   const [createError, setCreateError] = useState<string | null>(null);
   const [isCreating, setIsCreating] = useState(false);
   const [queueMessage, setQueueMessage] = useState<string | null>(null);
+  const [deleteDeadMessage, setDeleteDeadMessage] = useState<string | null>(null);
 
   useFocusEffect(
     useCallback(() => {
@@ -133,6 +137,15 @@ export default function JobsScreen() {
     if (!result.ok) setQueueMessage(result.message);
   }, []);
 
+  const handleDeleteDead = useCallback(async () => {
+    setDeleteDeadMessage(null);
+    const o = await confirmDeleteDead(askWithAlert("Delete"), clientRef.current, filter);
+    if (o.kind === "done") {
+      setJobs((j) => withoutJobs(j, o.ids));
+      setDeleteDeadMessage(o.message);
+    } else if (o.kind === "failed") setDeleteDeadMessage(o.message);
+  }, [filter]);
+
   if (!showProjectsEntry(mode)) {
     return (
       <SafeAreaView style={[styles.container, { backgroundColor: look.background }]}>
@@ -197,6 +210,19 @@ export default function JobsScreen() {
                   );
                 })}
               </View>
+              <TouchableOpacity
+                style={[styles.button, { backgroundColor: look.buttonPrimary }]}
+                onPress={handleDeleteDead}
+                accessibilityRole="button"
+                testID="jobs-delete-dead"
+              >
+                <Text style={[styles.buttonText, font, { color: look.onAccent }]}>Delete all dead jobs</Text>
+              </TouchableOpacity>
+              {deleteDeadMessage !== null && (
+                <Text style={[styles.error, font, { color: look.textSecondary }]} testID="jobs-delete-dead-message">
+                  {deleteDeadMessage}
+                </Text>
+              )}
               {loadError !== null && (
                 <Text style={[styles.error, font, { color: look.danger }]} testID="jobs-error">
                   {loadError}
