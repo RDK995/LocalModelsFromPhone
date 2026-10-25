@@ -176,6 +176,14 @@ export type JobState =
   | "not_agreed"
   | "thrown_away";
 
+/** FR94: a job's live AI words, from GET /v1/jobs/{id}/live. `words` is what the current or last model call has written so far. */
+export interface JobLiveWords {
+  job_id: string;
+  in_flight: boolean;
+  step: string | null;
+  words: string;
+}
+
 /** FR62: how queued jobs start. */
 export type QueueMode = "start_at_once" | "run_on_my_word";
 

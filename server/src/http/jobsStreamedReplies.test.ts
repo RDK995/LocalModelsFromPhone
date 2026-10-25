@@ -5,7 +5,7 @@ import { join, relative } from "path";
 import { createServer, setValidToken, type OllamaStateClient } from "./server";
 import { createProject } from "../jobs/createProject";
 import { JobService } from "../jobs/jobs";
-import { JOB_NUM_PREDICT } from "../jobs/jobModel";
+import { JOB_NUM_CTX, JOB_NUM_PREDICT } from "../jobs/jobModel";
 import { readProjectsConfig } from "../jobs/projects";
 
 /**
@@ -246,6 +246,8 @@ describe("streamed replies: characterisation", () => {
       expect(review.think).toBe(false);
       expect(typeof review.options.num_ctx).toBe("number");
     }
+    // every call sends the job's num_ctx: no test config is given here, so the default JOB_NUM_CTX
+    for (const r of [...one.requests, ...many.requests]) expect(r.options.num_ctx).toBe(JOB_NUM_CTX);
     // what the job got back and did with it
     expect(many.job.state).toBe(one.job.state);
     expect(normalised(many.job.questions)).toEqual(normalised(one.job.questions));
@@ -336,6 +338,8 @@ describe("streamed replies: characterisation", () => {
         expect(normalised(many.job.events)).toEqual(normalised(one.job.events));
         expect(normalisedLines(many.lines)).toEqual(normalisedLines(one.lines));
         expect(many.job.proposals).toEqual([]);
+        // the failure really happened in both runs
+        for (const j of [one.job, many.job]) expect(j.model_calls.some((c: any) => c.step === "proposal" && c.outcome === "error")).toBe(true);
         const reviewBad = (): Scripted => ({ content: pass, fail });
         const oneR = await runJob("one", [noQuestions, proposal, reviewBad(), reviewBad(), reviewBad(), reviewBad(), proposal, pass]);
         const manyR = await runJob("chunked", [noQuestions, proposal, reviewBad(), reviewBad(), reviewBad(), reviewBad(), proposal, pass]);
@@ -344,6 +348,8 @@ describe("streamed replies: characterisation", () => {
         expect(normalised(manyR.job.model_calls)).toEqual(normalised(oneR.job.model_calls));
         expect(normalised(manyR.job.events)).toEqual(normalised(oneR.job.events));
         expect(normalisedLines(manyR.lines)).toEqual(normalisedLines(oneR.lines));
+        // the failure really happened in both runs
+        for (const j of [oneR.job, manyR.job]) expect(j.model_calls.some((c: any) => c.step === "scenario_review" && c.outcome === "error")).toBe(true);
       }
     }, 240000);
 

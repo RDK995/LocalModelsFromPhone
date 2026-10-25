@@ -9,6 +9,7 @@ import type { Job } from "../jobs/jobStore";
 import { listProjects, readProjectsConfig } from "../jobs/projects";
 import type { OllamaChatClient } from "../generations/manager";
 import type { Route } from "./server";
+import type { JobLiveWords } from "@shared/api";
 
 export interface JobsOptions {
   /** Directory holding one <id>.json record per job. */
@@ -156,6 +157,15 @@ export function buildJobRoutes(
       handler: (_req, params) => {
         const job = service.get(params.id);
         return job ? json(job) : notFound();
+      },
+    },
+    {
+      // FR94: the words a job's model call is writing as they arrive; the record itself never carries them.
+      method: "GET",
+      path: "/v1/jobs/{id}/live",
+      handler: (_req, params) => {
+        const view = service.liveWords(params.id);
+        return view ? json({ job_id: params.id, ...view } satisfies JobLiveWords) : notFound();
       },
     },
     {
