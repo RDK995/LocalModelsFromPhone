@@ -1946,7 +1946,7 @@ ce8183c66ee8da1482886efb48bca9c48c7dc5a2 on m51zzza-jobs-project-filter (tree cl
 
 ## M51zzzb — Tapping a project on the Projects screen opens the Jobs screen showing only that project's jobs
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -1973,7 +1973,15 @@ f0e8405812a12e1a985f3d00c1539bfc5573f1ae on m51zzzb-project-tap-opens-jobs (tree
 
 ### Evidence
 
+- M51zzzb-AC1: projectToJobs.structure.test.ts 'M51zzzb-AC1: every row is a TouchableOpacity that pushes the Jobs route for its project, with no status condition'; projectJobsRoute.test.ts 'M51zzzb-AC1: project tap route' (commit e99d2b7)
+- M51zzzb-AC2: projectJobsRoute.test.ts 'M51zzzb-AC2: Jobs reads the parameter' (4 tests); projectToJobs.structure.test.ts 'M51zzzb-AC2: reads the parameter, sets the filter outside the focus effect, preselects once per value' (commit e99d2b7)
+- M51zzzb-AC3: projectJobsRoute.test.ts 'M51zzzb-AC3: the menu route has no parameter'; projectToJobs.structure.test.ts 'M51zzzb-AC3: the filter still starts on All, nothing is stored, and the menu route has no parameter' (commit e99d2b7)
+- M51zzzb-AC4: verifier run: 189 pass / 0 fail across 9 focused files, tsc --noEmit exit 0; git diff 61fd91e -- '*.test.ts' empty; no server/ or shared/ change (commit e99d2b7)
+- Tasks: T1 project tap to filtered Jobs — Mid (ORDINARY_IMPLEMENTATION: RN wiring across two screens plus pure helper, oracle partly structural), attempt 3, PASS; verifier .harness/evidence/M51zzzb-T1-verifier.log; commit e99d2b7
+
 ### Validation
+
+- `cd mobile && bun test src/ui/projectJobsRoute.test.ts src/app-routing/projectToJobs.structure.test.ts src/app-routing/jobsProjectFilter.structure.test.ts src/app-routing/jobsScreens.structure.test.ts src/app-routing/keyboardHandling.test.ts src/ui/screenLook.test.ts src/ui/projectsScreen.test.ts src/ui/jobsProjectFilter.test.ts src/ui/jobsScreen.test.ts && bun run typecheck; and from the repo root: git diff --stat f0e8405812a12e1a985f3d00c1539bfc5573f1ae HEAD -- server shared (expect empty)`
 
 ### Review
 
@@ -1985,6 +1993,7 @@ f0e8405812a12e1a985f3d00c1539bfc5573f1ae on m51zzzb-project-tap-opens-jobs (tree
 
 - Planning note: Planned 2026-10-25 (after requirements commit 8a3978b). Size/shape: 4 criteria (run it); shape OK (the mobile app's own test suite over its screens, as M51zu/M51zv; live proof on the iPhone is M52/AC50). Operational signals: none.
 - Ordering: inserted after M51zzz and before M52 by the owner decision 2026-10-25 during the M52 phone session (requirements Decisions, "During the M52 phone session: project to jobs, a project filter, and the name warning"), "Build it first, then test", "Jobs screen, filtered (Recommended)", "Starts on 'All' (Recommended)", "Yes, fix it too (Recommended)", write-up agreed "Yes, save it (Recommended)", agreed as FR89, FR90, FR91, AC86-AC88 with AC50 amended in requirements commit 8a3978b: M51zzza (FR90: Jobs project filter, AC86 filter half) -> M51zzzb (FR89: tap a project on Projects to open its jobs, AC86 tap half) -> M51zzzc (FR91: name warning waits, AC87; AC88 end-of-batch mobile typecheck and full suite) -> M52 (AC50 amended: phone session redone from step 0, reusing m52-ts). Filter first because the tap destination is the filtered Jobs screen, so FR89 builds on FR90's filter.
+- Not unit-testable here: whether a Jobs screen already open in the navigation stack picks up a new project parameter (effect keyed on the parameter, so it should); confirm in the M52 phone session (AC50 amended covers tapping m52-ts).
 
 ## M51zzzc — The project-name warning appears only for a bad name or an empty Create, and the batch's full mobile suite passes
 

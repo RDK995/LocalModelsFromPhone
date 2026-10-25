@@ -36531,7 +36531,7 @@
         "FR89"
       ],
       "traces": "FR89, AC86, AC50",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "f0e8405812a12e1a985f3d00c1539bfc5573f1ae on m51zzzb-project-tap-opens-jobs",
@@ -36541,25 +36541,33 @@
           "id": "M51zzzb-AC1",
           "text": "Mobile tests show every project row on the Projects screen is tappable and that tapping a row opens the Jobs screen with that project passed to it.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "projectToJobs.structure.test.ts 'M51zzzb-AC1: every row is a TouchableOpacity that pushes the Jobs route for its project, with no status condition'; projectJobsRoute.test.ts 'M51zzzb-AC1: project tap route' (commit e99d2b7, .harness/evidence/M51zzzb-T1-verifier.log)"
+          ]
         },
         {
           "id": "M51zzzb-AC2",
           "text": "Mobile tests show the Jobs screen opened from a project tap starts filtered to that project, with that project preselected in the New job form when it is ready and nothing preselected when it is not.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "projectJobsRoute.test.ts 'M51zzzb-AC2: Jobs reads the parameter' (4 tests); projectToJobs.structure.test.ts 'M51zzzb-AC2: reads the parameter, sets the filter outside the focus effect, preselects once per value' (commit e99d2b7, .harness/evidence/M51zzzb-T1-verifier.log)"
+          ]
         },
         {
           "id": "M51zzzb-AC3",
           "text": "Mobile tests show that opening Jobs from the ☰ menu after a project tap still starts on \"All\".",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "projectJobsRoute.test.ts 'M51zzzb-AC3: the menu route has no parameter'; projectToJobs.structure.test.ts 'M51zzzb-AC3: the filter still starts on All, nothing is stored, and the menu route has no parameter' (commit e99d2b7, .harness/evidence/M51zzzb-T1-verifier.log)"
+          ]
         },
         {
           "id": "M51zzzb-AC4",
           "text": "The focused mobile tests for the Projects and Jobs screens pass (new and existing, any existing-test edit only with the owner's OK), `cd mobile && bun run typecheck` exits 0, and the diff from Baseline changes no server file.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "verifier run: 189 pass / 0 fail across 9 focused files, tsc --noEmit exit 0; git diff 61fd91e -- '*.test.ts' empty; no server/ or shared/ change (commit e99d2b7, .harness/evidence/M51zzzb-T1-verifier.log)"
+          ]
         }
       ],
       "tasks": [
@@ -36573,14 +36581,26 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "React Native wiring across projects.tsx and jobs.tsx plus a pure helper; oracle partly structural"
           },
-          "attempts": [],
-          "status": "IN_PROGRESS"
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "verifier": "PASS, 189/0 across 9 files + typecheck 0, no tracked test edited, no server/shared change, .harness/evidence/M51zzzb-T1-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "e99d2b7"
         }
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
-      "follow_ups": [],
+      "validation": [
+        "`cd mobile && bun test src/ui/projectJobsRoute.test.ts src/app-routing/projectToJobs.structure.test.ts src/app-routing/jobsProjectFilter.structure.test.ts src/app-routing/jobsScreens.structure.test.ts src/app-routing/keyboardHandling.test.ts src/ui/screenLook.test.ts src/ui/projectsScreen.test.ts src/ui/jobsProjectFilter.test.ts src/ui/jobsScreen.test.ts && bun run typecheck; and from the repo root: git diff --stat f0e8405812a12e1a985f3d00c1539bfc5573f1ae HEAD -- server shared (expect empty)`"
+      ],
+      "follow_ups": [
+        "Not unit-testable here: whether a Jobs screen already open in the navigation stack picks up a new project parameter (effect keyed on the parameter, so it should); confirm in the M52 phone session (AC50 amended covers tapping m52-ts)."
+      ],
       "complexity_signals": [],
       "ordering_decision": "Ordering: inserted after M51zzz and before M52 by the owner decision 2026-10-25 during the M52 phone session (requirements Decisions, \"During the M52 phone session: project to jobs, a project filter, and the name warning\"), \"Build it first, then test\", \"Jobs screen, filtered (Recommended)\", \"Starts on 'All' (Recommended)\", \"Yes, fix it too (Recommended)\", write-up agreed \"Yes, save it (Recommended)\", agreed as FR89, FR90, FR91, AC86-AC88 with AC50 amended in requirements commit 8a3978b: M51zzza (FR90: Jobs project filter, AC86 filter half) -> M51zzzb (FR89: tap a project on Projects to open its jobs, AC86 tap half) -> M51zzzc (FR91: name warning waits, AC87; AC88 end-of-batch mobile typecheck and full suite) -> M52 (AC50 amended: phone session redone from step 0, reusing m52-ts). Filter first because the tap destination is the filtered Jobs screen, so FR89 builds on FR90's filter.",
       "plan": null,
