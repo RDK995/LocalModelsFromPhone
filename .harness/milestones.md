@@ -2001,7 +2001,7 @@ C1
 
 ## M51zzzf — While a job's model is writing, the words so far are served to the phone over HTTP, and every call returns exactly what it returns today
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2015,13 +2015,15 @@ C4, C16 (jobs and projects, D-M36-1)
 
 ### As-Built
 
+.harness/as-built/M51zzzf.md — RECORDED: 7 of 10 files attributed, C4 + C16 observed, 2 edges (new C4->C16, context C16->C7); claim mismatches NONE (C16 agreed via deviation D-M36-1)
+
 ### Acceptance Criteria
 
-- [ ] **M51zzzf-AC1**: Server tests feed recorded job model and review model replies through a fake Ollama as a stream of chunks, including chunk splits inside JSON and inside code, and show each call returns content identical to today's result for the same reply, with the same request sent (model, messages, think off, num_ctx, num_predict 4096 for job calls and 2048 for review calls, review sampling unchanged).
-- [ ] **M51zzzf-AC2**: Server tests show a cut-off stream, an error mid-stream and an Ollama refusal each end the call with the same outcome as today (same error, same retry or re-ask under FR78/FR81 rules, same model_calls/FR41 log line), and nothing partial is recorded as the reply.
-- [ ] **M51zzzf-AC3**: Through an HTTP request to the new live route on a test server, while a job's fake model call is part-way through its chunks the response holds exactly the words arrived so far and says a call is in flight (with which step it serves); after the call ends it still holds that call's words and says no call is in flight; an unknown job id is 404.
-- [ ] **M51zzzf-AC4**: Server tests show the live words are not written to the job record or to disk: after a job whose calls streamed, the saved record's model_calls and events are the same as today's for the same replies, and no new file appears under the jobs or worktrees directories.
-- [ ] **M51zzzf-AC5**: The existing job replay tests (server/src/http/jobs*Replay*.test.ts and the other existing server/src/http/jobs*.test.ts files the packet names) pass with no existing test file changed: `git diff --name-only --diff-filter=M <Baseline> HEAD -- '*.test.ts'` is empty, or lists only edits allowed by the FR93-FR97 owner OK, each listed by commit in requirements Decisions.
+- [x] **M51zzzf-AC1**: Server tests feed recorded job model and review model replies through a fake Ollama as a stream of chunks, including chunk splits inside JSON and inside code, and show each call returns content identical to today's result for the same reply, with the same request sent (model, messages, think off, num_ctx, num_predict 4096 for job calls and 2048 for review calls, review sampling unchanged).
+- [x] **M51zzzf-AC2**: Server tests show a cut-off stream, an error mid-stream and an Ollama refusal each end the call with the same outcome as today (same error, same retry or re-ask under FR78/FR81 rules, same model_calls/FR41 log line), and nothing partial is recorded as the reply.
+- [x] **M51zzzf-AC3**: Through an HTTP request to the new live route on a test server, while a job's fake model call is part-way through its chunks the response holds exactly the words arrived so far and says a call is in flight (with which step it serves); after the call ends it still holds that call's words and says no call is in flight; an unknown job id is 404.
+- [x] **M51zzzf-AC4**: Server tests show the live words are not written to the job record or to disk: after a job whose calls streamed, the saved record's model_calls and events are the same as today's for the same replies, and no new file appears under the jobs or worktrees directories.
+- [x] **M51zzzf-AC5**: The existing job replay tests (server/src/http/jobs*Replay*.test.ts and the other existing server/src/http/jobs*.test.ts files the packet names) pass with no existing test file changed: `git diff --name-only --diff-filter=M <Baseline> HEAD -- '*.test.ts'` is empty, or lists only edits allowed by the FR93-FR97 owner OK, each listed by commit in requirements Decisions.
 
 ### Baseline
 
@@ -2045,6 +2047,8 @@ e4fecb5d1959fd5b398244eeee45295b46013201 on m51zzzf-live-ai-words
 
 ### Review
 
+- Cycle 1: PASS (Mid tier, sonnet reviewer — highest task tier Mid: T1 sonnet, T2 haiku; diff e4fecb5d..7fed183c; per-criterion AC1-AC5 PASS; findings 0/0/1 OPTIONAL; validation re-run: focused 54 tests across 16 files 53/1 then 54/0 on re-run (jobsSplitReplay04 one-off flake, passes alone and on baseline), server tsc 0, mobile typecheck 0, no existing *.test.ts modified; logs .harness/evidence/M51zzzf-review.log, M51zzzf-review2.log).
+
 ### Review Cycles
 
 0
@@ -2061,6 +2065,8 @@ e4fecb5d1959fd5b398244eeee45295b46013201 on m51zzzf-live-ai-words
 - LiveWords entries are never removed (one small entry per job in memory until restart); M51zzzi (delete) may want to drop a deleted job's entry.
 - The AC4 file-set comparison skips .git and node_modules directories.
 - The live-words JobService-level check builds a JobService directly because createServer does not expose it; the HTTP path is covered by jobsLiveRoute.test.ts.
+
+- Review cycle 1 OPTIONAL: server/src/http/jobsSplitReplay04.test.ts (M51zzn-AC3) failed once in a combined focused run (splitCalls[0] undefined, ~11.9s), passed alone and on re-run, also passes on baseline; possible timing/load flake unrelated to M51zzzf - investigate separately if it recurs (log .harness/evidence/M51zzzf-review.log line 216).
 
 ## M51zzzg — On a clarifying or running job, tapping the state line opens a progress pop-up with plain-sentence commentary and the AI's live words
 
