@@ -36643,7 +36643,7 @@
         "FR91"
       ],
       "traces": "FR91, AC87, AC88, AC50",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "4f5b389544ee17630f552fb412f8f4f9560b8df8 on m51zzzc-name-warning-waits",
@@ -36653,31 +36653,85 @@
           "id": "M51zzzc-AC1",
           "text": "Mobile tests show the naming message \"Use only letters, numbers and dashes in the name (up to 64).\" is absent while the name box is empty and untouched, and absent for a valid name.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "projectNameWarning.test.ts 'M51zzzc-AC1: absent for an empty untouched box and for valid names'; projectNameWarning.structure.test.ts 'M51zzzc-AC1: imports and calls projectFormMessage and renders its result, not raw createError' (commit ca0afd7, .harness/evidence/M51zzzc-T1-verifier.log)"
+          ]
         },
         {
           "id": "M51zzzc-AC2",
           "text": "Mobile tests show the naming message is present when the box holds a name that breaks FR64's rule, and present after Create is tapped with the box empty.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "projectNameWarning.test.ts 'M51zzzc-AC2: present for a rule-breaking name and after Create on an empty box'; projectNameWarning.structure.test.ts 'M51zzzc-AC2: createTappedEmpty is set on an empty-name Create and reset on success' (commit ca0afd7)"
+          ]
         },
         {
           "id": "M51zzzc-AC3",
           "text": "Mobile tests show a server-side create refusal is still shown as before.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "projectNameWarning.test.ts 'M51zzzc-AC3: a server refusal with a valid name is still shown' and 'M51zzzc-AC3: submitNewProject still maps a server refusal to its message'; projectNameWarning.structure.test.ts 'M51zzzc-AC3: server refusals still go to createError' (commit ca0afd7)"
+          ]
         },
         {
           "id": "M51zzzc-AC4",
           "text": "End of batch for AC86-AC87 (AC88): `cd mobile && bun run typecheck` exits 0 and the full mobile `bun test` suite passes, with counts recorded; `git diff <M51zzza Baseline> HEAD -- server` is empty.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T2 at ca0afd7: `cd mobile && bun run typecheck` exit 0; full mobile `bun test` 1069 pass, 0 fail, 15583 expect() calls, 71 files, exit 0 (worker and verifier each ran it); `git diff --stat ce8183c66ee8da1482886efb48bca9c48c7dc5a2 HEAD -- server shared` empty (.harness/evidence/M51zzzc/typecheck.log, mobile-full-suite.log, batch-diff.log, .harness/evidence/M51zzzc-T2-verifier.log)"
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M51zzzc-T1",
+          "title": "project-name warning waits: projectFormMessage helper, createTappedEmpty wiring in projects.tsx, with tests",
+          "packet": ".harness/tasks/M51zzzc-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "pure helper plus React Native state wiring in projects.tsx; screen oracle structural only"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "verifier": "PASS, 134/0 across 7 files + typecheck 0, no existing test edited, files within allowed list, .harness/evidence/M51zzzc-T1-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "ca0afd7"
+        },
+        {
+          "id": "M51zzzc-T2",
+          "title": "AC88 end of batch: mobile typecheck, full mobile suite, server/shared diff from M51zzza Baseline",
+          "packet": ".harness/tasks/M51zzzc-T2.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "run fixed commands and record output; no code change"
+          },
+          "attempts": [
+            {
+              "n": 1,
+              "tier": "Cheap",
+              "result": "PASS",
+              "verifier": "PASS, typecheck 0, full mobile bun test 1069 pass 0 fail across 71 files exit 0, git diff ce8183c..HEAD -- server shared empty, .harness/evidence/M51zzzc-T2-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED",
+          "commit": "recorded in phase-complete commit (evidence only)"
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        "`cd mobile && bun test src/ui/projectNameWarning.test.ts src/app-routing/projectNameWarning.structure.test.ts src/ui/projectsScreen.test.ts src/app-routing/keyboardHandling.test.ts src/app-routing/projectToJobs.structure.test.ts src/ui/screenLook.test.ts src/api/errorMessages.test.ts && bun run typecheck`",
+        "AC4 (batch end, AC88): `cd mobile && bun run typecheck && bun test` (full mobile suite, foreground); from the repo root `git diff --stat ce8183c66ee8da1482886efb48bca9c48c7dc5a2 HEAD -- server shared` (expect empty)"
+      ],
       "follow_ups": [],
       "complexity_signals": [],
       "ordering_decision": "Ordering: inserted after M51zzz and before M52 by the owner decision 2026-10-25 during the M52 phone session (requirements Decisions, \"During the M52 phone session: project to jobs, a project filter, and the name warning\"), \"Build it first, then test\", \"Jobs screen, filtered (Recommended)\", \"Starts on 'All' (Recommended)\", \"Yes, fix it too (Recommended)\", write-up agreed \"Yes, save it (Recommended)\", agreed as FR89, FR90, FR91, AC86-AC88 with AC50 amended in requirements commit 8a3978b: M51zzza (FR90: Jobs project filter, AC86 filter half) -> M51zzzb (FR89: tap a project on Projects to open its jobs, AC86 tap half) -> M51zzzc (FR91: name warning waits, AC87; AC88 end-of-batch mobile typecheck and full suite) -> M52 (AC50 amended: phone session redone from step 0, reusing m52-ts). Filter first because the tap destination is the filtered Jobs screen, so FR89 builds on FR90's filter.",

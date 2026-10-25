@@ -1953,7 +1953,7 @@ f0e8405812a12e1a985f3d00c1539bfc5573f1ae on m51zzzb-project-tap-opens-jobs (tree
 
 ## M51zzzc — The project-name warning appears only for a bad name or an empty Create, and the batch's full mobile suite passes
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -1980,7 +1980,17 @@ C1
 
 ### Evidence
 
+- T1 (FR91 name warning) - Mid (ORDINARY_IMPLEMENTATION: pure helper plus React Native state wiring; screen oracle structural only), attempt 3, PASS; verifier PASS 134/0 across 7 files + typecheck 0, no existing test edited. Commit ca0afd7. Packet .harness/tasks/M51zzzc-T1.md; evidence .harness/evidence/M51zzzc-T1-worker.log, .harness/evidence/M51zzzc-T1-verifier.log.
+- T2 (AC88 batch end) - Cheap (BOUNDED_LOW_RISK), attempt 1, PASS; verifier PASS (re-ran typecheck + full suite and the server/shared diff). Packet .harness/tasks/M51zzzc-T2.md; evidence .harness/evidence/M51zzzc/, .harness/evidence/M51zzzc-T2-verifier.log.
+- M51zzzc-AC1: projectNameWarning.test.ts 'M51zzzc-AC1: absent for an empty untouched box and for valid names'; projectNameWarning.structure.test.ts 'M51zzzc-AC1: imports and calls projectFormMessage and renders its result, not raw createError' (commit ca0afd7, .harness/evidence/M51zzzc-T1-verifier.log)
+- M51zzzc-AC2: projectNameWarning.test.ts 'M51zzzc-AC2: present for a rule-breaking name and after Create on an empty box'; projectNameWarning.structure.test.ts 'M51zzzc-AC2: createTappedEmpty is set on an empty-name Create and reset on success' (commit ca0afd7)
+- M51zzzc-AC3: projectNameWarning.test.ts 'M51zzzc-AC3: a server refusal with a valid name is still shown' and 'M51zzzc-AC3: submitNewProject still maps a server refusal to its message'; projectNameWarning.structure.test.ts 'M51zzzc-AC3: server refusals still go to createError' (commit ca0afd7)
+- M51zzzc-AC4: T2 at ca0afd7: `cd mobile && bun run typecheck` exit 0; full mobile `bun test` 1069 pass, 0 fail, 15583 expect() calls, 71 files, exit 0 (worker and verifier each ran it); `git diff --stat ce8183c66ee8da1482886efb48bca9c48c7dc5a2 HEAD -- server shared` empty (.harness/evidence/M51zzzc/typecheck.log, mobile-full-suite.log, batch-diff.log, .harness/evidence/M51zzzc-T2-verifier.log)
+
 ### Validation
+
+- `cd mobile && bun test src/ui/projectNameWarning.test.ts src/app-routing/projectNameWarning.structure.test.ts src/ui/projectsScreen.test.ts src/app-routing/keyboardHandling.test.ts src/app-routing/projectToJobs.structure.test.ts src/ui/screenLook.test.ts src/api/errorMessages.test.ts && bun run typecheck`
+- AC4 (batch end, AC88): `cd mobile && bun run typecheck && bun test` (full mobile suite, foreground); from the repo root `git diff --stat ce8183c66ee8da1482886efb48bca9c48c7dc5a2 HEAD -- server shared` (expect empty)
 
 ### Review
 
