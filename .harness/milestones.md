@@ -1953,7 +1953,7 @@ f0e8405812a12e1a985f3d00c1539bfc5573f1ae on m51zzzb-project-tap-opens-jobs (tree
 
 ## M51zzzc — The project-name warning appears only for a bad name or an empty Create, and the batch's full mobile suite passes
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1976,6 +1976,8 @@ C1
 
 ### Baseline
 
+4f5b389544ee17630f552fb412f8f4f9560b8df8 on m51zzzc-name-warning-waits (tree clean apart from three untracked owner research files under reports/ and research_notes/, left untouched and uncommitted)
+
 ### Evidence
 
 ### Validation
@@ -1989,6 +1991,7 @@ C1
 ### Follow-ups
 
 - Planning note: Planned 2026-10-25 (after requirements commit 8a3978b). Size/shape: 4 criteria (run it); shape OK (the mobile app's own test suite over its screens, as M51zu/M51zv; live proof on the iPhone is M52/AC50). Operational signals: none.
+- Size/shape check 2026-10-25 (implementation open): 4 criteria (run it); shape OK (mobile test suite over the Projects screen logic and wiring, as M51zzza/M51zzzb); operational signals none. Archived M51zzza detail to `.harness/archive/M51zzza.md` at M51zzzc open (milestones.md 2112 -> 2065 lines: 59 section lines out, 12-line stub in; archive 58 lines without the trailing blank).
 - Ordering: inserted after M51zzz and before M52 by the owner decision 2026-10-25 during the M52 phone session (requirements Decisions, "During the M52 phone session: project to jobs, a project filter, and the name warning"), "Build it first, then test", "Jobs screen, filtered (Recommended)", "Starts on 'All' (Recommended)", "Yes, fix it too (Recommended)", write-up agreed "Yes, save it (Recommended)", agreed as FR89, FR90, FR91, AC86-AC88 with AC50 amended in requirements commit 8a3978b: M51zzza (FR90: Jobs project filter, AC86 filter half) -> M51zzzb (FR89: tap a project on Projects to open its jobs, AC86 tap half) -> M51zzzc (FR91: name warning waits, AC87; AC88 end-of-batch mobile typecheck and full suite) -> M52 (AC50 amended: phone session redone from step 0, reusing m52-ts). Filter first because the tap destination is the filtered Jobs screen, so FR89 builds on FR90's filter.
 
 ## M52 — Ken Code jobs proven live on the owner's iPhone in Expo Go
