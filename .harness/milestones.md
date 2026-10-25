@@ -2001,7 +2001,7 @@ C1
 
 ## M51zzzf — While a job's model is writing, the words so far are served to the phone over HTTP, and every call returns exactly what it returns today
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -2024,6 +2024,8 @@ C4, C16 (jobs and projects, D-M36-1)
 - [ ] **M51zzzf-AC5**: The existing job replay tests (server/src/http/jobs*Replay*.test.ts and the other existing server/src/http/jobs*.test.ts files the packet names) pass with no existing test file changed: `git diff --name-only --diff-filter=M <Baseline> HEAD -- '*.test.ts'` is empty, or lists only edits allowed by the FR93-FR97 owner OK, each listed by commit in requirements Decisions.
 
 ### Baseline
+
+e4fecb5d1959fd5b398244eeee45295b46013201 on m51zzzf-live-ai-words
 
 ### Evidence
 
