@@ -1,0 +1,26 @@
+commit: 21aa9873a550feabf66de1bf34753a88e98863aa
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/mobile && bun test src/app-routing/jobsProjectFilter.structure.test.ts src/app-routing/jobsScreens.structure.test.ts src/app-routing/keyboardHandling.test.ts src/ui/screenLook.test.ts src/ui/jobsProjectFilter.test.ts src/ui/jobsScreen.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 166 pass
+ 0 fail
+ 1127 expect() calls
+Ran 166 tests across 6 files. [35.00ms]
+$ tsc --noEmit
+EXIT_STATUS=0
+
+--- supplementary: new structure test alone (verifier), exit as shown
+command: cd mobile && bun test src/app-routing/jobsProjectFilter.structure.test.ts
+bun test v1.4.0 (1381054db)
+
+ 4 pass
+ 0 fail
+ 19 expect() calls
+Ran 4 tests across 1 file. [8.00ms]
+EXIT_STATUS=0
+--- git status (non-harness) at verify time:
+ M mobile/src/app/jobs.tsx
+?? mobile/src/app-routing/jobsProjectFilter.structure.test.ts
+?? "reports/M51 series audit.md"
+?? "reports/Model roles and upgrade options.md"
+?? "research_notes/Model roles and upgrade options/"

@@ -3,7 +3,9 @@
  * while the screen is open, starts a new job from a ready project, and taps
  * "Run queue" in run-on-my-word mode. Nothing is stored on the phone: every
  * value is read from the Mac. Ken-GPT never links here. FR86 (M51zv): the
- * New job form rises above the on-screen keyboard.
+ * New job form rises above the on-screen keyboard. FR90 (M51zzza): a row of
+ * project choices above the list filters the jobs on the phone (starts on All,
+ * never stored).
  */
 
 import React, { useCallback, useRef, useState } from "react";
@@ -20,7 +22,7 @@ import {
 } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useHeaderHeight } from "expo-router/react-navigation";
-import type { JobView, QueueMode } from "@shared/api";
+import type { JobView, Project, QueueMode } from "@shared/api";
 import { useAppMode } from "@/ui/useAppMode";
 import { useLook } from "@/ui/useLook";
 import { getToken } from "@/api/secureStoreToken";
@@ -34,6 +36,14 @@ import {
   submitNewJob,
   toJobRows,
 } from "@/ui/jobsScreen";
+import {
+  ALL_PROJECTS,
+  filterJobsByProject,
+  newJobProjectAfterFilter,
+  noJobsForProjectMessage,
+  projectFilterChoices,
+  type ProjectFilter,
+} from "@/ui/jobsProjectFilter";
 
 export default function JobsScreen() {
   const mode = useAppMode();
@@ -45,7 +55,8 @@ export default function JobsScreen() {
   const [jobs, setJobs] = useState<JobView[]>([]);
   const [queueMode, setQueueMode] = useState<QueueMode | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [choices, setChoices] = useState<string[]>([]);
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [filter, setFilter] = useState<ProjectFilter>(ALL_PROJECTS);
   const [project, setProject] = useState<string | null>(null);
   const [request, setRequest] = useState("");
   const [createError, setCreateError] = useState<string | null>(null);
@@ -77,8 +88,8 @@ export default function JobsScreen() {
       poller.start();
       client
         .listProjects()
-        .then((projects) => {
-          if (active) setChoices(readyProjectChoices(projects));
+        .then((list) => {
+          if (active) setProjects(list);
         })
         .catch(() => {
           // The job list's own error line reports an unreachable Mac.
@@ -119,7 +130,9 @@ export default function JobsScreen() {
     );
   }
 
-  const rows = toJobRows(jobs);
+  const choices = readyProjectChoices(projects);
+  const rows = toJobRows(filterJobsByProject(jobs, filter, projects));
+  const emptyMessage = noJobsForProjectMessage(filter, rows.length);
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: look.background }]}>
@@ -134,8 +147,43 @@ export default function JobsScreen() {
           keyboardDismissMode="on-drag"
           data={rows}
           keyExtractor={(row) => row.id}
+          ListEmptyComponent={
+            emptyMessage !== null ? (
+              <Text style={[styles.note, font, { color: look.textSecondary }]} testID="jobs-filter-empty">
+                {emptyMessage}
+              </Text>
+            ) : null
+          }
           ListHeaderComponent={
             <View>
+              <View style={styles.filterRow}>
+                {projectFilterChoices(projects).map((choice) => {
+                  const selected = choice.project === filter;
+                  return (
+                    <TouchableOpacity
+                      key={choice.testID}
+                      style={[
+                        styles.choice,
+                        {
+                          borderColor: look.segmentBorder,
+                          backgroundColor: selected ? look.segmentSelected : look.background,
+                        },
+                      ]}
+                      onPress={() => {
+                        setFilter(choice.project);
+                        setProject((current) => newJobProjectAfterFilter(current, choice.project, projects));
+                      }}
+                      testID={choice.testID}
+                    >
+                      <Text
+                        style={[font, { color: selected ? look.segmentTextSelected : look.segmentText }]}
+                      >
+                        {choice.label}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
               {loadError !== null && (
                 <Text style={[styles.error, font, { color: look.danger }]} testID="jobs-error">
                   {loadError}
@@ -244,6 +292,7 @@ const styles = StyleSheet.create({
   heading: { fontSize: 16, fontWeight: "600", marginBottom: 8 },
   form: { padding: 16, borderTopWidth: StyleSheet.hairlineWidth },
   input: { borderWidth: 1, borderRadius: 8, padding: 12, fontSize: 16, minHeight: 72 },
+  filterRow: { flexDirection: "row", flexWrap: "wrap", padding: 12, paddingBottom: 4 },
   choices: { flexDirection: "row", flexWrap: "wrap", marginBottom: 12 },
   choice: { borderWidth: 1, borderRadius: 8, paddingVertical: 8, paddingHorizontal: 14, marginRight: 8, marginBottom: 8 },
   button: { margin: 12, borderRadius: 8, padding: 14, alignItems: "center" },
