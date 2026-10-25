@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M51zzzk",
+  "current_milestone": "M51zzzl",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -37973,10 +37973,10 @@
       "architecture": "C1, C2",
       "requirements": [],
       "traces": "FR97, FR93, FR94, FR95, FR96, AC95, AC96, AC50",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "158bd9bb5ec0d5b263a98eea2e2efd3c8f8d47b7 on m51zzzl-files-changed-phone",
       "as_built": null,
       "criteria": [
         {
