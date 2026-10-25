@@ -44,6 +44,22 @@ export function validateProjectName(name: string): string | null {
   return /^[A-Za-z0-9-]{1,64}$/.test(name) ? null : PROJECT_INVALID_NAME_MESSAGE;
 }
 
+/**
+ * FR91: the one message shown under the name box. The naming sentence waits
+ * until the box holds a rule-breaking name or Create was tapped empty;
+ * otherwise a server/client refusal (or nothing).
+ */
+export function projectFormMessage(state: {
+  name: string;
+  createTappedEmpty: boolean;
+  serverError: string | null;
+}): string | null {
+  if (state.name !== "") {
+    return validateProjectName(state.name) !== null ? PROJECT_INVALID_NAME_MESSAGE : state.serverError;
+  }
+  return state.createTappedEmpty ? PROJECT_INVALID_NAME_MESSAGE : state.serverError;
+}
+
 export type LoadProjectsResult =
   | { ok: true; rows: ProjectRow[] }
   | { ok: false; message: string };

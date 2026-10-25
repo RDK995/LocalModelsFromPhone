@@ -27,8 +27,10 @@ import { createAPIClient } from "@/api/expoFetchClient";
 import {
   LANGUAGE_CHOICES,
   loadProjects,
+  projectFormMessage,
   showProjectsEntry,
   submitNewProject,
+  validateProjectName,
   type ProjectRow,
 } from "@/ui/projectsScreen";
 import { jobsRouteForProject } from "@/ui/projectJobsRoute";
@@ -48,6 +50,7 @@ export default function ProjectsScreen() {
     LANGUAGE_CHOICES[0].value
   );
   const [createError, setCreateError] = useState<string | null>(null);
+  const [createTappedEmpty, setCreateTappedEmpty] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
 
   const reload = useCallback(async () => {
@@ -72,6 +75,11 @@ export default function ProjectsScreen() {
   );
 
   const handleCreate = useCallback(async () => {
+    if (name === "") {
+      setCreateTappedEmpty(true);
+      return;
+    }
+    if (validateProjectName(name) !== null) return; // the live message already shows
     setIsCreating(true);
     setCreateError(null);
     const token = await getToken();
@@ -80,11 +88,14 @@ export default function ProjectsScreen() {
     setIsCreating(false);
     if (result.ok) {
       setName("");
+      setCreateTappedEmpty(false);
       await reload();
     } else {
       setCreateError(result.message);
     }
   }, [name, language, reload]);
+
+  const formMessage = projectFormMessage({ name, createTappedEmpty, serverError: createError });
 
   if (!showProjectsEntry(mode)) {
     return (
@@ -191,9 +202,9 @@ export default function ProjectsScreen() {
               );
             })}
           </View>
-          {createError !== null && (
+          {formMessage !== null && (
             <Text style={[styles.error, font, { color: look.danger }]} testID="project-create-error">
-              {createError}
+              {formMessage}
             </Text>
           )}
           <TouchableOpacity
