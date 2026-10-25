@@ -2026,7 +2026,7 @@ C1
 
 ## M51zzzi — Through the server, a not-started or dead job can be deleted: it leaves every list, keeps its record with a deletion mark, and "delete all dead jobs" returns how many
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2040,12 +2040,14 @@ C4, C16 (jobs and projects, D-M36-1)
 
 ### As-Built
 
+.harness/as-built/M51zzzi.md — RECORDED: 5 of 8 files attributed (3 unattributed are the owner's untracked reports/research_notes), C4, C16, NEW-shared-api-types, 2 edges; claim mismatches 1 (shared/api.ts observed but not in claimed C4, C16)
+
 ### Acceptance Criteria
 
-- [ ] **M51zzzi-AC1**: Through HTTP requests to a test server, delete succeeds for a job in each of the seven allowed states (clarifying, waiting_for_you, queued, stuck, stopped, thrown_away, not_agreed) and is refused with 409 and a reason for each of running, ready_for_sign_off, approved and interrupted, leaving those records unchanged.
-- [ ] **M51zzzi-AC2**: Server tests show deleting a not-started job cancels it first so it never runs (a queued job is not picked up afterwards), and deleting a stuck or stopped job that has a worktree or branch removes them first as throw-away does.
-- [ ] **M51zzzi-AC3**: Server tests show the deleted job's record stays on disk with only a deletion mark (with its time) added and every other field unchanged; the job is absent from GET /v1/jobs with and without a project filter; GET /v1/jobs/{id} says it was deleted.
-- [ ] **M51zzzi-AC4**: Through HTTP, "delete all dead jobs" deletes only dead jobs (stuck, stopped, thrown_away, not_agreed), only that project's when one is given, and returns the count; with no dead jobs under the filter it deletes nothing and returns 0.
+- [x] **M51zzzi-AC1**: Through HTTP requests to a test server, delete succeeds for a job in each of the seven allowed states (clarifying, waiting_for_you, queued, stuck, stopped, thrown_away, not_agreed) and is refused with 409 and a reason for each of running, ready_for_sign_off, approved and interrupted, leaving those records unchanged.
+- [x] **M51zzzi-AC2**: Server tests show deleting a not-started job cancels it first so it never runs (a queued job is not picked up afterwards), and deleting a stuck or stopped job that has a worktree or branch removes them first as throw-away does.
+- [x] **M51zzzi-AC3**: Server tests show the deleted job's record stays on disk with only a deletion mark (with its time) added and every other field unchanged; the job is absent from GET /v1/jobs with and without a project filter; GET /v1/jobs/{id} says it was deleted.
+- [x] **M51zzzi-AC4**: Through HTTP, "delete all dead jobs" deletes only dead jobs (stuck, stopped, thrown_away, not_agreed), only that project's when one is given, and returns the count; with no dead jobs under the filter it deletes nothing and returns 0.
 
 ### Baseline
 
@@ -2069,12 +2071,15 @@ b3d49a9f6d7122a2a09bf873808cebb5c19ed375 on m51zzzi-delete-jobs-server
 
 ### Review
 
+- Cycle 1: PASS (Mid tier, sonnet reviewer — highest task tier Mid: T1, T2 sonnet, T3 haiku; diff b3d49a9f..e8b87c38; per-criterion AC1-AC4 PASS; findings 0/0/1; validation re-run: jobsDelete + jobsQueue + jobsThrowAway 22/0, server and mobile tsc --noEmit clean; no existing test edited; log .harness/evidence/M51zzzi-review.log).
+
 ### Review Cycles
 
 0
 
 ### Follow-ups
 
+- Review cycle 1 OPTIONAL: a deleted stuck job can still be acted on by id (e.g. resume) because only GET /v1/jobs/{id} answers 410; other job action routes have no deleted_at guard. Low risk (job hidden from every list); could refuse deleted jobs in a later milestone.
 - Planned 2026-10-25 (after requirements commit 2428c7f). Size/shape: 4 criteria (run it); shape OK (HTTP requests to a test server). Operational signals: CONCURRENCY_LIFECYCLE only; seam check done: phone side split to M51zzzj. Not split further.
 - Ordering: Inserted after M51zzze and before M52 on 2026-10-25 by the owner decision 2026-10-25 after the M52 redo #3 (requirements Decisions, "After the M52 redo #3: progress pop-up with live AI words, delete jobs, whole changed file"), "Build first, one test after (Recommended)", "Both, sentences + live AI (Recommended)", "Not-started and dead jobs (Recommended)", "Hide it, keep a copy (Recommended)", "Show removed lines in red (Recommended)", "Add 'Delete all dead jobs' (Recommended)", "Tests + the phone job (Recommended)", write-up agreed "Yes, save it (Recommended)", agreed as FR93-FR97 and AC91-AC96 with AC50 amended in requirements commit 2428c7f: the M52 redo #3 passed steps 0-6 and job 763cdd49 reached sign-off; the owner asked for five changes and chose to build them before one more phone run. Precedent M51zzza-M51zzzc and M51zzze (inserted before M52 after earlier 2026-10-25 sessions). Batch order M51zzzf (FR94 server) -> M51zzzg (FR93 pop-up + FR94 phone window) -> M51zzzh (FR95) -> M51zzzi (FR96 server) -> M51zzzj (FR96 phone) -> M51zzzk (FR97 server) -> M51zzzl (FR97 phone + AC96 end of batch) -> M52, ordered by integration risk: the job engine first.
 - Complexity signals: CONCURRENCY_LIFECYCLE.
