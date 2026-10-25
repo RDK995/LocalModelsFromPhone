@@ -914,6 +914,24 @@ requirements → milestones → review flow) come later.
   `KeyboardAvoidingView` pattern already used by Settings and Setup. A tap on Create or on a choice
   while the keyboard is open acts on the first tap (`keyboardShouldPersistTaps="handled"`). The
   existing lists on both screens stay scrollable.
+- [FR89] **Tap a project to see its jobs** (added 2026-10-25, owner during the M52 phone session).
+  On the Projects screen every project row is tappable. Tapping one opens the Jobs screen with
+  FR90's filter set to that project; if the project is ready, it is also preselected in the New
+  job form (only ready projects can take a job, FR65), otherwise nothing is preselected. Phone
+  only; no server change.
+- [FR90] **Filter the Jobs screen by project** (added 2026-10-25, owner during the M52 phone
+  session). The Jobs screen shows a row of choices above the job list: "All", then one per project
+  in FR63's list as the Mac reports it. Choosing one shows only that project's jobs; the list keeps
+  updating as before (the filter applies to what the Mac returns, on the phone). Opening Jobs from
+  the ☰ menu always starts on "All"; the choice is not stored on the phone. When the chosen project
+  has no jobs, the screen says so in words instead of showing an empty list. A job whose project is
+  not in the Mac's project list appears only under "All". Choosing a ready project also preselects
+  it in the New job form; the owner can still change that choice. Phone only; no server change.
+- [FR91] **The project-name warning waits for a reason** (added 2026-10-25, owner during the M52
+  phone session). On the Projects screen the message "Use only letters, numbers and dashes in the
+  name (up to 64)." is not shown while the name box is empty and untouched; it appears only when
+  the box holds text that breaks FR64's naming rule, or when Create is tapped with the box empty.
+  Server-side refusals are shown as today.
 
 ## Acceptance Criteria
 
@@ -1184,6 +1202,11 @@ All proven against the live Mac Studio and Ollama, not mocks.
     (Amended 2026-10-19, owner decision: the screenshots also show the FR85 ☰ menu open, and the
     Projects create form visible with the keyboard open (FR86); this run starts only after AC61
     passes.)
+    (Amended 2026-10-25, owner decision "Build it first, then test": this run starts only after
+    AC86-AC88 pass and is redone from the start; it reuses the project `m52-ts` created on
+    2026-10-25 rather than creating another; the screenshots also show tapping `m52-ts` on
+    Projects to open its jobs, and the Jobs screen's project filter in use (FR89, FR90); before the
+    session a read-only check confirms the bundle host serves the FR89-FR91 code.)
 51. **AC51** — Live on the Mac with `qwen3-coder-next:latest` as the job model and (amended
     2026-10-16) `qwen3.8:27b` as FR82's review model with FR83 in place, using run 5's bad checks
     (`.harness/evidence/M51/run5/records/`) as fixtures: FR78(A) fails the proposals of jobs 01
@@ -1564,6 +1587,17 @@ All proven against the live Mac Studio and Ollama, not mocks.
     as model variance only when a replay of its record or a repeat run shows the outcome differs,
     otherwise it is treated as a defect. The tries stop at the first pass; M52 starts after AC85
     passes or the owner decides otherwise.
+86. **AC86** — Project to jobs (FR89, FR90): mobile tests show that tapping a project row on
+    Projects opens Jobs filtered to that project with the project preselected in New job when it
+    is ready and nothing preselected when it is not; that Jobs opened from the ☰ menu starts on
+    "All"; that choosing a project shows only its jobs, keeps showing new polls filtered, shows the
+    no-jobs wording when it has none, and preselects a ready project in New job; and that a job
+    whose project is not listed appears only under "All".
+87. **AC87** — Project-name warning (FR91): mobile tests show the naming message is absent with an
+    empty untouched name box, present for a name that breaks the rule, present after Create is
+    tapped with an empty box, and absent for a valid name; server refusals still show.
+88. **AC88** — End of batch for AC86-AC87: mobile typecheck and the full mobile test suite pass,
+    with counts recorded; no server file changes.
 
 ## Constraints
 
@@ -2480,6 +2514,18 @@ All proven against the live Mac Studio and Ollama, not mocks.
   `jobsLibraryStepPattern.test.ts` that pin the old counting and the old cap message, and the
   trimmed-output tests' fixed character cap; each such edit is listed here by commit when made. M51zzt 7daac4d (`jobsStepDefinitionReview.test.ts` M51x-AC3 `bareSteps` fixture: `Before` reset of its module-level `greeting`, FR88 trap (4)). M51zzu 8e39a0c (`jobsLockedCheckReplay02.test.ts` M51zzq-AC5: the try 7 job 02 replay now asserts FR88 trap (4) catches the recorded step definitions at attempt 1, no locked-check send-back). M51zzv ecd42d9 (FR84 as amended: `jobsLibraryStepPattern.test.ts` four M51zzs-AC2 tests — unused-step refusal now in `library_step_refusals`, unused-step refusals no longer count toward the 2, per-attempt cap wording, no-library-definition refused in the same attempt; `jobsLibraryStepRequest.test.ts` two M51zk tests — per-attempt cap wording, unused-step refusal record). M51zzw c124d2e (FR69 as amended: `jobsFailureScenarioLines.test.ts` M51zf-AC1 — the `not.toContain("Given no name is given")` assertion removed, since output that fits the cap is now sent whole; every positive assertion unchanged). M51zzx: none (only new tests added in `m51-live-jobs.test.ts`, 1a9f7a4); the M51zzt-M51zzx git-history audit is in `.harness/evidence/M51zzy/T1-test-edits.md`. M51zzy d699844 (end-of-batch suite, diagnosis `.harness/evidence/M51zzy/T4-diagnosis.md`; FR88 trap (4): the TypeScript step files in `scripts/fixtures/m51s/good/` 01-03 and `scripts/fixtures/review-holdout/{good,bad}/` h02, h03, h05, h07 gain a `Before` reset of their module-level `let`s, nothing else changed; `jobsMislabelReplay02.test.ts`, `jobsPlanReplay01.test.ts`, `jobsSettledLabelsReplay02.test.ts` serve the recorded step-definition replies through a `withStateReset` helper that adds the same reset, record files and assertions unchanged; FR69 as amended: `jobsChecks.test.ts` M40a-AC2 — the `not.toContain("greet.test.ts:5")` assertion removed, since output that fits the cap is now sent whole).
   Any other existing-test edit still needs the owner's OK first.
+- **During the M52 phone session: project to jobs, a project filter, and the name warning**
+  (human, 2026-10-25). Phone steps 0-2 passed (screenshots `.harness/evidence/M52/owner-session-2026-10-25/`);
+  the owner then asked: "You should be able to click on a project and see the jobs under it on the
+  job screen. Also if you just got to the job screen you should be able to filter by project".
+  Asked in plain words: order "Build it first, then test" (rejected: finish the test first,
+  recommended); tap destination "Jobs screen, filtered (Recommended)" (rejected: a new project
+  page); filter "Starts on 'All' (Recommended)" (rejected: remembers last pick); the empty-name
+  warning "Yes, fix it too (Recommended)" (rejected: leave it). Write-up shown and agreed ("Yes,
+  save it (Recommended)") → FR89, FR90, FR91 and AC86-AC88 added, AC50 amended. Made by Claude
+  and stated in the write-up: the filter lists the Mac's projects; a job with an unlisted project
+  shows only under "All"; the no-jobs wording; preselecting a ready project in New job; reusing
+  `m52-ts` for the rerun.
 
 ## Open Questions
 
