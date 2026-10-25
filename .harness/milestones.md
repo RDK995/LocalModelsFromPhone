@@ -1933,7 +1933,7 @@ C4, C5, C7, C9, C11, C16
 
 ## M51zzza — On the Jobs screen a row of project choices, starting on "All", shows only the chosen project's jobs
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -1946,14 +1946,15 @@ Owns: FR90. Traces to: FR90, AC86, AC50.
 C1
 
 ### As-Built
+- .harness/as-built/M51zzza.md — RECORDED: 4 of 10 files attributed, C1 observed, 1 edge; claim mismatches 2 (C1 Location lists mobile/app/ but route is mobile/src/app/jobs.tsx; C1 Realises omits FR90); untracked reports/ and research_notes/ files unmapped
 
 ### Acceptance Criteria
 
-- [ ] **M51zzza-AC1**: Mobile tests show the Jobs screen's filter choices are "All" followed by one choice per project in the Mac's project list, and that Jobs opened from the ☰ menu starts on "All" (the choice is not stored on the phone).
-- [ ] **M51zzza-AC2**: Mobile tests show that choosing a project shows only that project's jobs, and that a later poll's result is shown filtered to the same project.
-- [ ] **M51zzza-AC3**: Mobile tests show that a chosen project with no jobs shows a plain no-jobs sentence instead of an empty list, and that a job whose project is not in the Mac's project list appears only under "All".
-- [ ] **M51zzza-AC4**: Mobile tests show that choosing a ready project preselects it in the New job form and the owner can still change that choice, while choosing a project that is not ready preselects nothing.
-- [ ] **M51zzza-AC5**: The focused mobile tests for the Jobs screen pass (new and existing, any existing-test edit only with the owner's OK), `cd mobile && bun run typecheck` exits 0, and the diff from Baseline changes no server file.
+- [x] **M51zzza-AC1**: Mobile tests show the Jobs screen's filter choices are "All" followed by one choice per project in the Mac's project list, and that Jobs opened from the ☰ menu starts on "All" (the choice is not stored on the phone).
+- [x] **M51zzza-AC2**: Mobile tests show that choosing a project shows only that project's jobs, and that a later poll's result is shown filtered to the same project.
+- [x] **M51zzza-AC3**: Mobile tests show that a chosen project with no jobs shows a plain no-jobs sentence instead of an empty list, and that a job whose project is not in the Mac's project list appears only under "All".
+- [x] **M51zzza-AC4**: Mobile tests show that choosing a ready project preselects it in the New job form and the owner can still change that choice, while choosing a project that is not ready preselects nothing.
+- [x] **M51zzza-AC5**: The focused mobile tests for the Jobs screen pass (new and existing, any existing-test edit only with the owner's OK), `cd mobile && bun run typecheck` exits 0, and the diff from Baseline changes no server file.
 
 ### Baseline
 
@@ -1975,6 +1976,7 @@ ce8183c66ee8da1482886efb48bca9c48c7dc5a2 on m51zzza-jobs-project-filter (tree cl
 - `cd mobile && bun test src/ui/jobsProjectFilter.test.ts src/app-routing/jobsProjectFilter.structure.test.ts src/app-routing/jobsScreens.structure.test.ts src/app-routing/keyboardHandling.test.ts src/ui/screenLook.test.ts src/ui/jobsScreen.test.ts && bun run typecheck; and from the repo root: git diff --stat ce8183c66ee8da1482886efb48bca9c48c7dc5a2 HEAD -- server shared (expect empty)`
 
 ### Review
+- Cycle 1: PASS (Mid tier, sonnet reviewer; diff ce8183c..77b134a; per-criterion AC1-AC5 PASS; findings 0/0/0; validation re-run: 6 focused mobile files 166 pass/0 fail, mobile typecheck 0, no server/shared diff; log .harness/evidence/M51zzza-review.log).
 
 ### Review Cycles
 

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M51zzza",
+  "current_milestone": "M51zzzb",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -36388,50 +36388,58 @@
         "FR90"
       ],
       "traces": "FR90, AC86, AC50",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "ce8183c66ee8da1482886efb48bca9c48c7dc5a2 on m51zzza-jobs-project-filter",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M51zzza.md",
+        "result": "RECORDED: 4 of 10 files attributed, C1 observed, 1 edge; claim mismatches 2 (C1 Location lists mobile/app/ but route is mobile/src/app/jobs.tsx; C1 Realises omits FR90); untracked reports/ and research_notes/ files unmapped"
+      },
       "criteria": [
         {
           "id": "M51zzza-AC1",
           "text": "Mobile tests show the Jobs screen's filter choices are \"All\" followed by one choice per project in the Mac's project list, and that Jobs opened from the ☰ menu starts on \"All\" (the choice is not stored on the phone).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "M51zzza-AC1: mobile/src/ui/jobsProjectFilter.test.ts 'M51zzza-AC1' tests (All first then one choice per project in the Mac's order incl. a not-ready project; empty list -> only All; a project named All gets its own choice; ALL_PROJECTS is null) and mobile/src/app-routing/jobsProjectFilter.structure.test.ts 'M51zzza-AC1: shows a row of filter choices that starts on All and is not stored or reset on focus' (useState<ProjectFilter>(ALL_PROJECTS); no setFilter in the focus effect; no AsyncStorage/setItem). Verifiers: T1 16/0 + typecheck 0 (.harness/evidence/M51zzza-T1-verifier.log); T2 166/0 + typecheck 0 (.harness/evidence/M51zzza-T2-verifier.log). Commits 21aa987, 66025dc."
+            "M51zzza-AC1: mobile/src/ui/jobsProjectFilter.test.ts 'M51zzza-AC1' tests (All first then one choice per project in the Mac's order incl. a not-ready project; empty list -> only All; a project named All gets its own choice; ALL_PROJECTS is null) and mobile/src/app-routing/jobsProjectFilter.structure.test.ts 'M51zzza-AC1: shows a row of filter choices that starts on All and is not stored or reset on focus' (useState<ProjectFilter>(ALL_PROJECTS); no setFilter in the focus effect; no AsyncStorage/setItem). Verifiers: T1 16/0 + typecheck 0 (.harness/evidence/M51zzza-T1-verifier.log); T2 166/0 + typecheck 0 (.harness/evidence/M51zzza-T2-verifier.log). Commits 21aa987, 66025dc.",
+            "Review cycle 1 (sonnet) per-criterion row PASS; log .harness/evidence/M51zzza-review.log"
           ]
         },
         {
           "id": "M51zzza-AC2",
           "text": "Mobile tests show that choosing a project shows only that project's jobs, and that a later poll's result is shown filtered to the same project.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "M51zzza-AC2: jobsProjectFilter.test.ts 'M51zzza-AC2' tests (only the chosen project's jobs; the same filter applied to a later poll's different jobs array returns only that project's jobs; null returns all; input not mutated) and structure test 'M51zzza-AC2: rows are filtered at render from the unfiltered polled jobs' (rows = toJobRows(filterJobsByProject(jobs, filter, projects)) outside the focus effect; onUpdate still setJobs(r.value.jobs)). Verifier logs as AC1. Commits 21aa987, 66025dc."
+            "M51zzza-AC2: jobsProjectFilter.test.ts 'M51zzza-AC2' tests (only the chosen project's jobs; the same filter applied to a later poll's different jobs array returns only that project's jobs; null returns all; input not mutated) and structure test 'M51zzza-AC2: rows are filtered at render from the unfiltered polled jobs' (rows = toJobRows(filterJobsByProject(jobs, filter, projects)) outside the focus effect; onUpdate still setJobs(r.value.jobs)). Verifier logs as AC1. Commits 21aa987, 66025dc.",
+            "Review cycle 1 (sonnet) per-criterion row PASS; log .harness/evidence/M51zzza-review.log"
           ]
         },
         {
           "id": "M51zzza-AC3",
           "text": "Mobile tests show that a chosen project with no jobs shows a plain no-jobs sentence instead of an empty list, and that a job whose project is not in the Mac's project list appears only under \"All\".",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "M51zzza-AC3: jobsProjectFilter.test.ts 'M51zzza-AC3' tests (noJobsForProjectMessage gives 'No jobs for <name> yet.' for a chosen project with 0 jobs, null for All and for count > 0; a job whose project is not in the list shows under All only, hidden under every project filter including its own unlisted name) and structure test 'M51zzza-AC3: an empty chosen project says so in words' (noJobsForProjectMessage call, ListEmptyComponent testID jobs-filter-empty). Verifier logs as AC1. Commits 21aa987, 66025dc."
+            "M51zzza-AC3: jobsProjectFilter.test.ts 'M51zzza-AC3' tests (noJobsForProjectMessage gives 'No jobs for <name> yet.' for a chosen project with 0 jobs, null for All and for count > 0; a job whose project is not in the list shows under All only, hidden under every project filter including its own unlisted name) and structure test 'M51zzza-AC3: an empty chosen project says so in words' (noJobsForProjectMessage call, ListEmptyComponent testID jobs-filter-empty). Verifier logs as AC1. Commits 21aa987, 66025dc.",
+            "Review cycle 1 (sonnet) per-criterion row PASS; log .harness/evidence/M51zzza-review.log"
           ]
         },
         {
           "id": "M51zzza-AC4",
           "text": "Mobile tests show that choosing a ready project preselects it in the New job form and the owner can still change that choice, while choosing a project that is not ready preselects nothing.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "M51zzza-AC4: jobsProjectFilter.test.ts 'M51zzza-AC4' tests (newJobProjectAfterFilter: ready -> its name; not ready -> null; not listed -> null; All -> current unchanged; later owner pick kept) and structure test 'M51zzza-AC4: choosing a filter preselects the New job project, which the chips can still change' (filter press calls newJobProjectAfterFilter; New job chips still setProject(name); readyProjectChoices(projects) kept). Verifier logs as AC1. Commits 21aa987, 66025dc."
+            "M51zzza-AC4: jobsProjectFilter.test.ts 'M51zzza-AC4' tests (newJobProjectAfterFilter: ready -> its name; not ready -> null; not listed -> null; All -> current unchanged; later owner pick kept) and structure test 'M51zzza-AC4: choosing a filter preselects the New job project, which the chips can still change' (filter press calls newJobProjectAfterFilter; New job chips still setProject(name); readyProjectChoices(projects) kept). Verifier logs as AC1. Commits 21aa987, 66025dc.",
+            "Review cycle 1 (sonnet) per-criterion row PASS; log .harness/evidence/M51zzza-review.log"
           ]
         },
         {
           "id": "M51zzza-AC5",
           "text": "The focused mobile tests for the Jobs screen pass (new and existing, any existing-test edit only with the owner's OK), `cd mobile && bun run typecheck` exits 0, and the diff from Baseline changes no server file.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "M51zzza-AC5: T2 verifier ran the focused Jobs-screen tests (new jobsProjectFilter.test.ts, jobsProjectFilter.structure.test.ts; existing jobsScreens.structure.test.ts, keyboardHandling.test.ts, screenLook.test.ts, jobsScreen.test.ts) 166 pass 0 fail, then bun run typecheck exit 0 (.harness/evidence/M51zzza-T2-verifier.log); no tracked test file changed (git diff --stat over test files empty), no server file changed (verifier git diff/status). No existing-test edit, so no owner OK needed. Reviewer re-runs the Validation command."
+            "M51zzza-AC5: T2 verifier ran the focused Jobs-screen tests (new jobsProjectFilter.test.ts, jobsProjectFilter.structure.test.ts; existing jobsScreens.structure.test.ts, keyboardHandling.test.ts, screenLook.test.ts, jobsScreen.test.ts) 166 pass 0 fail, then bun run typecheck exit 0 (.harness/evidence/M51zzza-T2-verifier.log); no tracked test file changed (git diff --stat over test files empty), no server file changed (verifier git diff/status). No existing-test edit, so no owner OK needed. Reviewer re-runs the Validation command.",
+            "Review cycle 1 (sonnet) per-criterion row PASS; log .harness/evidence/M51zzza-review.log"
           ]
         }
       ],
@@ -36479,7 +36487,25 @@
           "commit": "66025dc"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "ce8183c..77b134a",
+          "artifact": null,
+          "validation_log": ".harness/evidence/M51zzza-review.log",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "MID_ROUTED_TASK_IN_DIFF",
+          "tier_note": "T1 Cheap (haiku), T2 Mid (sonnet)",
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          }
+        }
+      ],
       "findings": [],
       "validation": [
         "`cd mobile && bun test src/ui/jobsProjectFilter.test.ts src/app-routing/jobsProjectFilter.structure.test.ts src/app-routing/jobsScreens.structure.test.ts src/app-routing/keyboardHandling.test.ts src/ui/screenLook.test.ts src/ui/jobsScreen.test.ts && bun run typecheck; and from the repo root: git diff --stat ce8183c66ee8da1482886efb48bca9c48c7dc5a2 HEAD -- server shared (expect empty)`"
