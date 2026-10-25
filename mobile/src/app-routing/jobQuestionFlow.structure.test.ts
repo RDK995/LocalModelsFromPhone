@@ -86,4 +86,12 @@ describe("M51zzze job/[id].tsx question flow", () => {
     expect(s.includes('testID="job-approve"')).toBe(true);
     expect(s.includes('testID="job-reject"')).toBe(true);
   });
+
+  it("M51zzze-AC4: leaves the settings button unchanged", () => {
+    for (const header of ["setOptions", "headerRight", "headerLeft", "Stack.Screen", "HeaderMenu", "navigation.setOptions"]) {
+      expect(s.includes(header)).toBe(false);
+    }
+    const layout = src("app/_layout.tsx");
+    expect(layout).toMatch(/name="job\/\[id\]"\s*options=\{\{\s*title: "Job",\s*headerShown: true,\s*\}\}/);
+  });
 });
