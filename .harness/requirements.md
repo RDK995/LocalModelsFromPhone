@@ -932,6 +932,19 @@ requirements → milestones → review flow) come later.
   name (up to 64)." is not shown while the name box is empty and untouched; it appears only when
   the box holds text that breaks FR64's naming rule, or when Create is tapped with the box empty.
   Server-side refusals are shown as today.
+- [FR92] **Job questions one at a time** (added 2026-10-25, owner during the M52 phone session).
+  When a job is waiting for answers to FR66's questions, the Job screen shows one question at a
+  time with "Question n of N". Tapping an option records it and moves to the next question. The
+  owner may instead type an answer; a Next button, usable only while the box holds text, records
+  the typed answer and moves on. A Back control (from question 2 onward and on the check page)
+  returns to the previous question with the earlier answer still shown; answering again moves
+  forward again. After the last question a check page lists every question with its answer, a
+  Send button and a way back to change any answer; this applies even when there is only one
+  question. Nothing is sent to the Mac before Send; Send submits all answers in one request, the
+  same request and content today's screen sends. Answers not yet sent are not kept on the phone:
+  leaving the screen or closing the app starts again at question 1. If Send fails, the error is
+  shown on the check page and the answers stay. Scenario approval and the settings button are
+  unchanged. Phone only; no server change.
 
 ## Acceptance Criteria
 
@@ -1207,6 +1220,11 @@ All proven against the live Mac Studio and Ollama, not mocks.
     2026-10-25 rather than creating another; the screenshots also show tapping `m52-ts` on
     Projects to open its jobs, and the Jobs screen's project filter in use (FR89, FR90); before the
     session a read-only check confirms the bundle host serves the FR89-FR91 code.)
+    (Amended 2026-10-25, owner decision "Build it first, then test" during the redo at 07:19: this
+    run starts only after AC89-AC90 pass and is redone from step 0, still reusing `m52-ts`; if the
+    job asks questions, the screenshots also show one question on screen, Back used once, and the
+    check page (FR92); before the session a read-only check confirms the bundle host serves the
+    FR92 code. The job left waiting for answers at 07:19 is not used.)
 51. **AC51** — Live on the Mac with `qwen3-coder-next:latest` as the job model and (amended
     2026-10-16) `qwen3.8:27b` as FR82's review model with FR83 in place, using run 5's bad checks
     (`.harness/evidence/M51/run5/records/`) as fixtures: FR78(A) fails the proposals of jobs 01
@@ -1598,6 +1616,18 @@ All proven against the live Mac Studio and Ollama, not mocks.
     tapped with an empty box, and absent for a valid name; server refusals still show.
 88. **AC88** — End of batch for AC86-AC87: mobile typecheck and the full mobile test suite pass,
     with counts recorded; no server file changes.
+89. **AC89** — Job questions one at a time (FR92): mobile tests show that with N questions only
+    the first is shown, with "Question 1 of N"; tapping an option moves to the next question;
+    typing an answer and tapping Next moves on, and Next is not usable with an empty box; Back
+    returns to the previous question showing the earlier answer, and a changed answer is the one
+    sent; after the last question the check page lists every question with its answer, including
+    with a single question; nothing is sent before Send; Send submits all answers in one request
+    with the same content today's screen sends for the same choices; and a failed Send shows its
+    error on the check page with the answers kept.
+90. **AC90** — End of batch for AC89: mobile typecheck and the full mobile test suite pass, with
+    counts recorded; no server file changes. Existing mobile tests that assert only the
+    all-questions-on-one-screen layout may be updated to FR92 (owner OK 2026-10-25); each such
+    edit is listed by commit in Decisions.
 
 ## Constraints
 
@@ -2526,6 +2556,19 @@ All proven against the live Mac Studio and Ollama, not mocks.
   and stated in the write-up: the filter lists the Mac's projects; a job with an unlisted project
   shows only under "All"; the no-jobs wording; preselecting a ready project in New job; reusing
   `m52-ts` for the rerun.
+- **During the M52 phone redo: job questions one at a time** (human, 2026-10-25). The redo from
+  step 0 reached step 6 at 07:19 (steps 0-5 worked; screenshot of the job's questions all on one
+  screen `.harness/evidence/M52/owner-session-2026-10-25-redo2/01-0719-job-questions-all-on-one-screen.png`).
+  The owner asked: "Rather than having all the questions in one screen I'd like to get them one by
+  one and when you click an answer it moves to the next one but you have the option to go back if
+  you change your mind". Asked in plain words: order "Build it first, then test" (rejected: finish
+  the test first, recommended); the settings button covering the first answer "No, leave it"
+  (rejected: fix it too, recommended); after the last answer "Check page, then Send
+  (Recommended)" (rejected: send straight away). Write-up shown and agreed ("Yes, save it
+  (Recommended)"), including the OK to update existing mobile tests that assert only the old
+  all-on-one-screen layout → FR92, AC89-AC90 added, AC50 amended. Made by Claude and stated in the
+  write-up: the "Question n of N" line, a Next button for typed answers, unsent answers not kept
+  when leaving, the failed-Send behaviour, and leaving the 07:19 waiting job unused.
 
 ## Open Questions
 
