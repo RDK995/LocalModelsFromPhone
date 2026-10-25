@@ -1933,7 +1933,7 @@ C4, C5, C7, C9, C11, C16
 
 ## M51zzza — On the Jobs screen a row of project choices, starting on "All", shows only the chosen project's jobs
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -1956,6 +1956,8 @@ C1
 - [ ] **M51zzza-AC5**: The focused mobile tests for the Jobs screen pass (new and existing, any existing-test edit only with the owner's OK), `cd mobile && bun run typecheck` exits 0, and the diff from Baseline changes no server file.
 
 ### Baseline
+
+ce8183c66ee8da1482886efb48bca9c48c7dc5a2 on m51zzza-jobs-project-filter (tree clean apart from three untracked owner research files under reports/ and research_notes/, left untouched and uncommitted)
 
 ### Evidence
 
