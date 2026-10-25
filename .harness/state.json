@@ -36531,10 +36531,10 @@
         "FR89"
       ],
       "traces": "FR89, AC86, AC50",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "f0e8405812a12e1a985f3d00c1539bfc5573f1ae on m51zzzb-project-tap-opens-jobs",
       "as_built": null,
       "criteria": [
         {
@@ -36562,7 +36562,21 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M51zzzb-T1",
+          "title": "project row tap opens Jobs filtered via route param, ready-only preselect, with tests",
+          "packet": ".harness/tasks/M51zzzb-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "React Native wiring across projects.tsx and jobs.tsx plus a pure helper; oracle partly structural"
+          },
+          "attempts": [],
+          "status": "IN_PROGRESS"
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
@@ -36571,7 +36585,8 @@
       "ordering_decision": "Ordering: inserted after M51zzz and before M52 by the owner decision 2026-10-25 during the M52 phone session (requirements Decisions, \"During the M52 phone session: project to jobs, a project filter, and the name warning\"), \"Build it first, then test\", \"Jobs screen, filtered (Recommended)\", \"Starts on 'All' (Recommended)\", \"Yes, fix it too (Recommended)\", write-up agreed \"Yes, save it (Recommended)\", agreed as FR89, FR90, FR91, AC86-AC88 with AC50 amended in requirements commit 8a3978b: M51zzza (FR90: Jobs project filter, AC86 filter half) -> M51zzzb (FR89: tap a project on Projects to open its jobs, AC86 tap half) -> M51zzzc (FR91: name warning waits, AC87; AC88 end-of-batch mobile typecheck and full suite) -> M52 (AC50 amended: phone session redone from step 0, reusing m52-ts). Filter first because the tap destination is the filtered Jobs screen, so FR89 builds on FR90's filter.",
       "plan": null,
       "planning_notes": [
-        "Planning note: Planned 2026-10-25 (after requirements commit 8a3978b). Size/shape: 4 criteria (run it); shape OK (the mobile app's own test suite over its screens, as M51zu/M51zv; live proof on the iPhone is M52/AC50). Operational signals: none."
+        "Planning note: Planned 2026-10-25 (after requirements commit 8a3978b). Size/shape: 4 criteria (run it); shape OK (the mobile app's own test suite over its screens, as M51zu/M51zv; live proof on the iPhone is M52/AC50). Operational signals: none.",
+        "Implementation phase 2026-10-25: archived M51zzz to .harness/archive/M51zzz.md (milestones.md 2144 -> 2098 lines; stays above 400 because only stubs remain apart from M51zzza (most recently settled), M51zzzb (active), M51zzzc and M52 (open)). Size 4 criteria, shape OK, signals none; one Mid task (pure helper + two screens + new tests)."
       ]
     },
     "M51zzzc": {

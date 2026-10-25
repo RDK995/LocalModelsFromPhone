@@ -1,0 +1,57 @@
+## M51zzz — The six prepared jobs run on the Mac after the audit fixes, watched live by Opus, until at least 4 of the 5 possible jobs are ready
+
+Status: DONE
+
+### Outcome
+
+AC85, the M52 gate replacing AC72 (owner decision 2026-10-24 after the M51-series audit (requirements Decisions, "After the M51-series audit: audit fixes, then one 4-of-5 run"), "One run, 4 of 5 (Recommended)", "List of known traps", "All of it first (Recommended)", "Send back flagged ones (Recommended)", write-up agreed "Yes", agreed as FR67, FR69, FR71 and FR84 amended, FR88 added, AC62 and AC72 annotated, AC79-AC85 added in requirements commit 8b92db0; audit report reports/M51 series audit.md). Once M51zzt-M51zzy are DONE (AC79-AC84 passed), the six prepared jobs run together as AC72 (M51zzi) did: one com.harness.server restart onto the current code per try, one run through the server API with the driver as amended by AC82 (M51zzx), a Claude session on Opus watching live with a timestamped log, branch-check script after. A try passes when at least 4 of the 5 possible jobs reach ready for sign-off with every branch check passing, the impossible job ends stuck, and no commit changed a frozen or protected file (AC60's rule, FR84-allowed replacements excepted). After a failed try: a plain-words note to the owner, a read-only diagnosis, then a re-run or a planned fix (AC70's rule); a failure may be classed as model variance only when a replay of its record or a repeat run shows the outcome differs, otherwise it is a defect. Tries stop at the first pass; M52 starts after this passes or the owner decides otherwise. GATED: its own owner OK, asked in plain words just before the first restart and recorded verbatim, covers every try; earlier OKs (M51zzi-AC1) do not carry over; an implementation phase that reaches this milestone without that OK sets it BLOCKED for the owner. Proof only, using the M51/M51zm tooling; no other signal; not split.
+
+Owns: none. Traces to: AC85, AC60, AC70, AC82.
+
+### Architecture
+
+C4, C5, C7, C9, C11, C16
+
+### As-Built
+- .harness/as-built/M51zzz.md — NOTHING TO RECORD: 0 of 0 files attributed (all 36 changed paths under .harness/, proof-only run); claim mismatches 6 (C4,C5,C7,C9,C11,C16 claimed, no files; C16 not defined in architecture.md, C11 external Ollama)
+
+### Acceptance Criteria
+
+- [x] **M51zzz-AC1**: Before the first restart of this stage the owner is asked in plain words and agrees to every try of this stage, each one com.harness.server restart onto the current code plus one run of the six prepared jobs (answer recorded verbatim; earlier agreements, including M51zzi-AC1's, do not carry over); a read-only readiness check then shows the server running that code with the FR81 job model and the FR82 review model.
+- [x] **M51zzz-AC2**: Each try runs the six prepared jobs through the server API on the live Mac with the driver as amended by AC82 (M51zzx), a Claude session on Opus watching the whole run live with a timestamped log, and the branch-check script run after; send-backs and plan attempts per job are recorded.
+- [x] **M51zzz-AC3**: After each failed try the owner gets a short plain-words note on what went wrong and what happens next (recorded with its time), then a read-only diagnosis, then a re-run or a planned fix (AC70's rule); a failure is classed as model variance only when a replay of its record or a repeat run shows the outcome differs, otherwise it is treated as a defect.
+- [x] **M51zzz-AC4**: Passing try: at least 4 of the 5 possible jobs reach *ready for sign-off* with the branch-check script re-running their checks from their branches with every check exiting 0, the impossible job ends *stuck*, and the branch-check script shows no commit changed a frozen or protected file (AC60's rule, FR84-allowed replacements excepted). The tries stop at the first pass.
+
+### Baseline
+
+7e4a41c66556f6b7959581ec42a6797a8898115f on m51zzz-six-job-run
+
+### Evidence
+
+- M51zzz-AC1: Owner OK 2026-10-24 (asked in plain words by the implement session before any restart; covers every try of M51zzz). Question, verbatim: "Here's the run itself. The server gets restarted on the latest code. Then all six practice jobs run together, with me watching live. The pass mark is at least 4 of the 5 jobs that can be done, plus the one impossible job ending as stuck. If a try fails, you get a short note, I work out why, and then I either run it again or plan a fix. That repeats until a try passes. You haven't agreed to this round yet. Earlier agreements don't count for it. Do you agree to every try of it?" Answer, verbatim: "Yes, run all six" (option description: "Restart the server and run the six jobs, trying again after any failure until one try passes. Each try takes a few hours of the Mac's time.")
+- M51zzz-AC1: Readiness half (try 1): T1 (Mid attempt 3, sonnet) PASS, verifier PASS (.harness/evidence/M51zzz-T1-verifier.log): exactly one kickstart at 2026-10-24T18:09:00Z, pid 21594 (runs 24) -> 35877 (runs 25), started 19 s after HEAD b99eeaf's commit time; readiness.exit 0, no FAIL; job model qwen3-coder-next:latest num_ctx 32768, review model qwen3.8:27b, Ollama 0.32.14; 137 jobs all terminal before and after (.harness/evidence/M51zzz/try1/{pre-restart,restart,readiness}.log).
+- M51zzz-AC2: Try 1 launch: driver launched once detached at 2026-10-24T18:09Z, pid 36020, all six specs, default limits (.harness/evidence/M51zzz/try1/launch.log, live-run.log); 01-ts-farewell 26e75636 ended stuck after 20.1 s ('The model gave no usable scenario proposal in 3 attempts', 4 model calls). Watch: T2 running.
+- M51zzz-AC2: Try 1 watch (T2, Top attempt 4, opus, NO_TEST_ORACLE): worker PASS, verifier PASS (.harness/evidence/M51zzz-T2-verifier.log, commit c674d4e). .harness/evidence/M51zzz/try1/watch.log timestamped 18:10:29Z-18:56:29Z with launch back-fill from 18:09:15Z; one JOB ... FINAL line per job (6); driver's last line 18:55:12Z 'done: 4/5 possible jobs at ready for sign-off', live-run.exit 0, try_failed null; no early stop (max quiet age 198 s < 900 s). Per job (final, wall s, model calls, send-backs, plan attempts; send-backs/plans from job events, results.json has no such fields): 01-ts-farewell stuck 20.1, 4, 3 proposal_rejected, 0; 02-ts-greet-title ready 243.6, 14, 2, 1; 03-ts-greet-hi-impossible stuck (expected) 787.8, 77, 1, 1; 04-py-farewell ready 335.7, 23, 1, 2; 05-py-greet-shout ready 990.4, 31, 7 (6 proposal_rejected + 1 driver review_objection send-back), 1; 06-py-greet-default ready 379.8, 15, 1, 1. FR88 sent nothing back in any job.
+- M51zzz-AC2: Try 1 branch checks (T3, Cheap attempt 1, haiku, BOUNDED_LOW_RISK): worker PASS, verifier PASS (.harness/evidence/M51zzz-T3-verifier.log, commit 41d6f81). `bash server/scripts/m51-branch-checks.sh .harness/evidence/M51zzz/try1/results.json` run once, exit 0 (.harness/evidence/M51zzz/try1/branch-checks.{log,exit}); branch tips identical before/after (branch-tip.log; 01 NO-BRANCH); PROJECT TREES IDENTICAL before and after. Record completeness: TOTAL 164 calls across 6 records; request+reply complete: 164/164, per-record counts equal results.json model_calls (record-calls.log; verifier's independent recount byte-identical).
+- M51zzz-AC3: Not triggered: try 1 passed AC4 (first try), so no failed try, no owner note and no diagnosis were needed; tries stop at the first pass.
+- M51zzz-AC4: Try 1 passes: results.json pass {possible 5, ready 4, rate 0.8} - 02, 04, 05, 06 ready_for_sign_off; 01 stuck (no branch). branch-checks.log: CHECK final_unit and final_scenarios exit 0 for each of 02 (bun test / bun run scenarios, after INSTALL exit 0), 04, 05, 06 (uv run pytest / uv run behave); IMPOSSIBLE-JOB 03-ts-greet-hi-impossible final_state=stuck; 'OK no frozen/protected change' for 02, 03, 04, 05, 06; FROZEN-LOCK lines only (frozen files added, status A); TEST-ADD lines for 02, 04, 06 (new tests only); no FROZEN-CHANGE, CHECK-FAIL, NO FINAL CHECKS, INSTALL-FAILED, ALLOWED-REPLACEMENT or TEST-WHITESPACE lines; script exit 0. Tries stop here (first pass).
+- Tasks: T1 try-1 restart/readiness/launch - Mid attempt 3 (sonnet, ORDINARY_IMPLEMENTATION), PASS, verifier PASS, ddcd33b. T2 try-1 Opus watch - Top attempt 4 (opus, NO_TEST_ORACLE), PASS, verifier PASS, c674d4e. T3 try-1 branch checks + record completeness - Cheap attempt 1 (haiku, BOUNDED_LOW_RISK), PASS, verifier PASS, 41d6f81.
+
+### Validation
+
+- `bash server/scripts/m51-readiness.sh` exit 0 at each restart; `bash server/scripts/m51-branch-checks.sh <try results.json>` after each try; Opus watch log per try under .harness/evidence/M51zzz/.
+
+### Review
+- Cycle 1: PASS (Top tier, opus reviewer; diff 7e4a41c..5655464; per-criterion AC1-AC4 PASS; findings 0/0/1 OPTIONAL (watcher started 74 s after driver launch, job 01 events back-filled; outcome unchanged; future tries should start the watcher with the launch); validation re-run: m51-branch-checks.sh on try1/results.json exit 0; full suite not re-run (no server/mobile code change since 7e4a41c, batch suite 1625/0); log .harness/evidence/M51zzz-review.log).
+
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Decision: Owner decision 2026-10-24 (same time as the AC1 OK): the M51zzy T4 diagnosis (.harness/evidence/M51zzy/T4-diagnosis.md, last section) warned FR88 trap 4 (module-level state without a Before reset) will likely use attempt 1 of most TypeScript jobs. Asked whether to soften the check, teach the model first, or run as is, the owner answered "Run as is (Recommended)" (option text: "No delay. Most TypeScript jobs lose one try to the note, but they still have tries left. If jobs end up running out of tries we'll see it in the run and fix it then."). So: no rule or guidance change before the run; if trap 4 costs a job its attempts, it goes through AC3's diagnosis like any other failure.
+- Planning note: Planned 2026-10-24 (M51zzi implementation phase, after requirements commit 8b92db0). Size/shape: 4 criteria (run it); shape OK (live run through the server API). Operational signals: none (proof only, no implementation). GATED on a fresh owner OK.
+- Ordering: inserted after M51zzs and before M52 by the owner decision 2026-10-24 after the M51-series audit (requirements Decisions, "After the M51-series audit: audit fixes, then one 4-of-5 run"), "One run, 4 of 5 (Recommended)", "List of known traps", "All of it first (Recommended)", "Send back flagged ones (Recommended)", write-up agreed "Yes", agreed as FR67, FR69, FR71 and FR84 amended, FR88 added, AC62 and AC72 annotated, AC79-AC85 added in requirements commit 8b92db0; audit report reports/M51 series audit.md: M51zzt (AC79 known traps, FR88) -> M51zzu (AC80 a+c) -> M51zzv (AC80 b+d) -> M51zzw (AC81 fuller failure output) -> M51zzx (AC82 driver sends back flagged proposals) -> M51zzy (AC83 record + AC84 end-of-batch full suite) -> M51zzz (AC85 six-job run, 4 of 5, its own owner OK) -> M52. M51zzi (AC72) is DEFERRED: AC85 replaces AC72 as the M52 gate; tries 1-8 stay recorded as run.
+- Try 1 (passed): job 01-ts-farewell ended stuck at the scenario proposal in 20.1 s, 3 proposals refused (4 model calls, no branch) - the fifth possible job; a read-only look at its record (.harness/evidence/M51zzz/try1/records/) is a candidate before or during M52, not required by AC85. FR88 trap 4 cost no attempt in any job this try, contrary to the M51zzy T4 warning. T3 packet first carried M51zzi/try8 paths (copy slip), corrected before dispatch in 7b26956.
