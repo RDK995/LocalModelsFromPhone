@@ -18,7 +18,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { useFocusEffect } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import { useHeaderHeight } from "expo-router/react-navigation";
 import { useAppMode } from "@/ui/useAppMode";
 import { useLook } from "@/ui/useLook";
@@ -31,9 +31,11 @@ import {
   submitNewProject,
   type ProjectRow,
 } from "@/ui/projectsScreen";
+import { jobsRouteForProject } from "@/ui/projectJobsRoute";
 
 export default function ProjectsScreen() {
   const mode = useAppMode();
+  const router = useRouter();
   const headerHeight = useHeaderHeight();
   const look = useLook();
   const font = { fontFamily: look.fontFamily };
@@ -120,7 +122,11 @@ export default function ProjectsScreen() {
               ) : null
             }
             renderItem={({ item }) => (
-              <View style={[styles.row, { borderBottomColor: look.divider }]}>
+              <TouchableOpacity
+                style={[styles.row, { borderBottomColor: look.divider }]}
+                onPress={() => router.push(jobsRouteForProject(item.name))}
+                testID={`project-row-${item.name}`}
+              >
                 <Text style={[styles.rowName, font, { color: look.text }]}>{item.name}</Text>
                 <Text style={[styles.rowMeta, font, { color: look.textSecondary }]}>
                   {item.languageLabel}
@@ -134,7 +140,7 @@ export default function ProjectsScreen() {
                 >
                   {item.status}
                 </Text>
-              </View>
+              </TouchableOpacity>
             )}
           />
         )}

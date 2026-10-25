@@ -8,7 +8,7 @@
  * never stored).
  */
 
-import React, { useCallback, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   FlatList,
   KeyboardAvoidingView,
@@ -20,7 +20,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { useFocusEffect, useRouter } from "expo-router";
+import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useHeaderHeight } from "expo-router/react-navigation";
 import type { JobView, Project, QueueMode } from "@shared/api";
 import { useAppMode } from "@/ui/useAppMode";
@@ -44,12 +44,16 @@ import {
   projectFilterChoices,
   type ProjectFilter,
 } from "@/ui/jobsProjectFilter";
+import { filterFromJobsParam, newJobProjectFromRoute } from "@/ui/projectJobsRoute";
 
 export default function JobsScreen() {
   const mode = useAppMode();
   const headerHeight = useHeaderHeight();
   const look = useLook();
   const router = useRouter();
+  const { project: projectParam } = useLocalSearchParams<{ project?: string | string[] }>();
+  const paramKey = filterFromJobsParam(projectParam);
+  const preselectedFor = useRef<string | null>(null);
   const font = { fontFamily: look.fontFamily };
   const clientRef = useRef(createAPIClient());
   const [jobs, setJobs] = useState<JobView[]>([]);
@@ -100,6 +104,18 @@ export default function JobsScreen() {
       };
     }, [mode])
   );
+
+  // FR89: a project tap opens Jobs filtered to that project; the menu passes nothing (All).
+  useEffect(() => {
+    setFilter(filterFromJobsParam(projectParam));
+  }, [projectParam]);
+
+  // FR89: preselect that project in New job once its list has loaded, once per parameter value.
+  useEffect(() => {
+    if (paramKey === null || projects.length === 0 || preselectedFor.current === paramKey) return;
+    preselectedFor.current = paramKey;
+    setProject((current) => newJobProjectFromRoute(current, projectParam, projects));
+  }, [paramKey, projectParam, projects]);
 
   const handleCreate = useCallback(async () => {
     setIsCreating(true);
