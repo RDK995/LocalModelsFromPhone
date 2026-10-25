@@ -28,6 +28,7 @@ import type {
   CreateProjectResponse,
   JobAnswerInput,
   JobView,
+  JobLiveWords,
   JobsListResponse,
   RunQueueResponse,
   SignOffView,
@@ -510,6 +511,11 @@ export class APIClient {
 
   getJob(id: string): Promise<JobView> {
     return this.jobCall("GET", `/v1/jobs/${encodeURIComponent(id)}`, "get job");
+  }
+
+  /** FR94: the words the job's AI is writing now (or wrote in its last call). */
+  getJobLive(id: string): Promise<JobLiveWords> {
+    return this.jobCall("GET", `/v1/jobs/${encodeURIComponent(id)}/live`, "get live words");
   }
 
   /** FR65: start a new job in a ready project. */
