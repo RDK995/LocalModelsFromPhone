@@ -945,6 +945,46 @@ requirements → milestones → review flow) come later.
   leaving the screen or closing the app starts again at question 1. If Send fails, the error is
   shown on the check page and the answers stay. Scenario approval and the settings button are
   unchanged. Phone only; no server change.
+- [FR93] **Job progress pop-up** (added 2026-10-25, owner after the M52 redo #3). On the Job
+  screen, while the job is *clarifying* or *running*, the state line is a button. Tapping it opens a
+  pop-up that can be closed. Its top part is a running commentary in plain sentences, newest first,
+  built by code (no model call) from what the job record already holds (FR76: events, stage and
+  task changes, each check command with its result, questions asked, proposals, package and
+  library-step requests, retries and send-backs). Its lower part is FR94's live window. While the
+  pop-up is open it updates within about 2 seconds of a change on the Mac. Other states keep
+  today's state line. The commentary is read-only.
+- [FR94] **Live AI words while a job works** (added 2026-10-25, owner after the M52 redo #3). Every
+  job model call (and FR82's review calls) is received from Ollama as a stream, so the words the
+  model is writing can be shown live in FR93's lower window as they arrive. What each call returns
+  to the job is exactly what it returns today: same request, same content once complete, same
+  caps (FR81), timeouts and failure handling; thinking stays off. Between model calls the window
+  keeps the last call's words and says in plain words what the job is doing instead (for example
+  running checks). The live words are not written to the job record or anywhere else on disk; only
+  the record's existing log lines are kept (FR76). Live proof is the AC50 phone job; no six-job
+  run is required for this change (owner, 2026-10-25).
+- [FR95] **Change box above Approve and Reject** (added 2026-10-25, owner after the M52 redo #3).
+  On the "Check these scenarios" step of the Job screen, the "What should change?" box is placed
+  above the Approve and Reject buttons. Behaviour is unchanged; FR86's keyboard rule applies.
+- [FR96] **Delete jobs from the phone** (added 2026-10-25, owner after the M52 redo #3). A job that
+  has not started (*clarifying*, *waiting for you*, *queued*) or is dead (*stuck*, *stopped*,
+  *thrown away*, *not agreed*) can be deleted; *running*, *ready for sign-off*, *approved* and
+  *interrupted* jobs cannot (refused with a reason). The Job screen has a Delete button with a
+  confirmation; for a not-started job it replaces today's Cancel. Deleting a not-started job
+  cancels it first (FR65: it never runs); deleting a *stuck* or *stopped* job that still has a
+  worktree or branch first removes them as throw-away does (FR72). The deleted job then no longer
+  appears in any phone list or filter (FR90) and cannot be opened from the phone; the Mac keeps
+  its record unchanged apart from a deletion mark with its time (records stay where they are,
+  because existing tools read them there). The Jobs screen has "Delete all dead jobs": after one
+  confirmation it deletes every dead job shown under the current filter, and reports how many.
+  Nothing is erased from the Mac's job records. FR73's chat-waits rule does not apply (no model).
+- [FR97] **See the whole changed file** (added 2026-10-25, owner after the M52 redo #3). On a job
+  that is *ready for sign-off* or *approved*, a "Files changed" button lists the files the job
+  changed with lines added and removed (FR72). Tapping one opens a read-only view of the whole file
+  as on the job's branch, with added lines highlighted green and removed lines shown in red at the
+  place they were removed. A deleted file is shown whole in red. A file the Mac reads as not plain
+  text, or longer than 5 000 lines, is not shown; the screen says why in words. For an *approved*
+  job the file is read from its kept branch (the worktree is gone). Today's in-line diff at
+  sign-off may be replaced by this view.
 
 ## Acceptance Criteria
 
@@ -1225,6 +1265,16 @@ All proven against the live Mac Studio and Ollama, not mocks.
     job asks questions, the screenshots also show one question on screen, Back used once, and the
     check page (FR92); before the session a read-only check confirms the bundle host serves the
     FR92 code. The job left waiting for answers at 07:19 is not used.)
+    (Amended 2026-10-25, owner decision "Build first, one test after" after the redo #3 at
+    10:24-11:50: steps 0-6 passed and job 763cdd49 reached sign-off (screenshots
+    `.harness/evidence/M52/owner-session-2026-10-25-redo3/`). This run starts only after
+    AC91-AC96 pass; the next phone run covers FR93-FR97 (the progress pop-up with live AI words on
+    a clarifying and a running job, the change box position, deleting a job and "delete all dead
+    jobs", the Files changed view) and the steps not yet seen: closing and reopening the app while
+    a job runs, chat refused while it runs, a package request (or none, reported), and sign-off
+    approved with the Branch line; it reuses `m52-ts`. The server is restarted for the new code
+    only after the owner agrees; a read-only check then confirms the server and bundle host serve
+    it. Steps already passed need not be redone unless the owner asks.)
 51. **AC51** — Live on the Mac with `qwen3-coder-next:latest` as the job model and (amended
     2026-10-16) `qwen3.8:27b` as FR82's review model with FR83 in place, using run 5's bad checks
     (`.harness/evidence/M51/run5/records/`) as fixtures: FR78(A) fails the proposals of jobs 01
@@ -1628,6 +1678,38 @@ All proven against the live Mac Studio and Ollama, not mocks.
     counts recorded; no server file changes. Existing mobile tests that assert only the
     all-questions-on-one-screen layout may be updated to FR92 (owner OK 2026-10-25); each such
     edit is listed by commit in Decisions.
+91. **AC91** — Progress pop-up (FR93): mobile tests show the state line is a button only while
+    *clarifying* or *running*, opens and closes the pop-up, and shows the commentary newest first
+    built from a fixture job record (events, stage and task, checks, questions, a retry); server or
+    shared tests show the job data the phone needs for it is served; a test shows an update reaches
+    an open pop-up within the stated interval (fake clock).
+92. **AC92** — Live AI words (FR94): server tests show that for recorded job and review model
+    replies, delivered as a stream in chunks (including chunk splits inside JSON and code), each
+    call returns content identical to today's non-streamed result, with the same caps, timeout and
+    failure outcomes (cut-off stream, error mid-stream, Ollama refusal); the live text is
+    available to the phone during the call and after it, and is not written to the job record or
+    disk; existing job replay tests still pass unchanged. Mobile tests show the live window
+    appends arriving words and shows the between-calls wording.
+93. **AC93** — Change box position (FR95): a mobile test shows the "What should change?" box is
+    above Approve and Reject on the scenario step, and approve/reject behave as before.
+94. **AC94** — Delete jobs (FR96): server tests show delete is allowed for each of the seven
+    allowed states and refused for the four others; a not-started job is cancelled and never
+    runs; a stuck or stopped job's worktree and branch are removed first; the record stays on disk
+    with only a deletion mark added; deleted jobs leave the jobs list; "delete all dead jobs"
+    deletes only dead jobs (optionally only one project's) and returns the count. Mobile tests show
+    Delete with confirmation on the Job screen (replacing Cancel), the bulk button with one
+    confirmation and the count, and that deleted jobs disappear from the list and filters.
+95. **AC95** — Whole changed file (FR97): server tests show the full-file view for a
+    ready-for-sign-off job (from the worktree's branch) and an approved job (from the kept branch),
+    with added and removed lines marked in place, a deleted file, and the refusals for non-text and
+    over-5 000-line files; it is not available in other states. Mobile tests show the Files
+    changed button on those two states only, the list, and the file view's green, red and plain
+    lines and the refusal wording.
+96. **AC96** — End of batch for AC91-AC95: server typecheck and the full server suite, and mobile
+    typecheck and the full mobile suite, pass with counts recorded. Existing tests that assert only
+    behaviour FR93-FR97 replace (Cancel on a not-started job, the old change-box position, job
+    model replies received in one piece, the old in-line sign-off diff) may be updated (owner OK
+    2026-10-25); each such edit is listed by commit in Decisions.
 
 ## Constraints
 
@@ -1898,6 +1980,18 @@ All proven against the live Mac Studio and Ollama, not mocks.
   loads the job model back so it is the one left loaded (FR81, FR82).
 - The owner loads a chat model from the phone while a job is reviewing: FR73's chat-waits rule
   applies unchanged; the job's swaps are the server's, not a phone action (FR3, FR82).
+
+- A job is deleted while its progress pop-up is open on another screen: the pop-up closes and the
+  phone says the job is gone (FR93, FR96).
+- The Ollama stream breaks off mid-call: the call fails exactly as a failed call does today and the
+  live window shows what had arrived; nothing partial is recorded as the reply (FR94).
+- The phone opens the pop-up between model calls or before the first one: the live window says in
+  words that the AI is not writing right now and what the job is doing (FR94).
+- "Delete all dead jobs" with no dead jobs under the filter: it says so and deletes nothing (FR96).
+- A deleted job's id is opened from an old link or notification: the phone says the job was
+  deleted (FR96).
+- A changed file was later removed from the kept branch by a send-back round: the view shows the
+  file as on the branch's final commit (FR97).
 
 ## Decisions / Clarifications
 
@@ -2569,6 +2663,33 @@ All proven against the live Mac Studio and Ollama, not mocks.
   all-on-one-screen layout → FR92, AC89-AC90 added, AC50 amended. Made by Claude and stated in the
   write-up: the "Question n of N" line, a Next button for typed answers, unsent answers not kept
   when leaving, the failed-Send behaviour, and leaving the 07:19 waiting job unused.
+
+- **After the M52 redo #3: progress pop-up with live AI words, delete jobs, whole changed file**
+  (human, 2026-10-25). The redo from step 0 at 10:24-11:50 passed steps 0-6; job
+  763cdd49-52c0-4279-add7-67b313b9bb38 reached sign-off after about 1h 22m (screenshots
+  `.harness/evidence/M52/owner-session-2026-10-25-redo3/`). Owner feedback, verbatim: "While in
+  clarifying I'd like it be a clickable button that you opens a pop up that is very chatty giving
+  you the latest progress / What should I change should be above approve and reject. / I need an
+  option to delete pending jobs / When running this should also be clickable with the chatty pop
+  up / On a finished job you should have a button that shows the files changed and clicking on
+  them shows you the full code in that file with new code highlighted". Asked in plain words:
+  order "Build first, one test after (Recommended)" (rejected: finish the test first; build first
+  and skip the leftovers); pop-up source — owner asked "Is there not a way we can stream the
+  natural ai responses?", then told the job model writes code and structured text with thinking
+  off and that streaming touches the job engine: "Both, sentences + live AI (Recommended)"
+  (rejected: sentences only; live words only); which jobs can be deleted "Not-started and dead
+  jobs (Recommended)" (rejected: not-started only); "Hide it, keep a copy (Recommended)"
+  (rejected: erase completely); removed code "Show removed lines in red (Recommended)" (rejected:
+  hide removed lines); bulk "Add 'Delete all dead jobs' (Recommended)" (rejected: one at a time);
+  proof for streaming "Tests + the phone job (Recommended)" (rejected: six-job run first).
+  Write-up shown and agreed ("Yes, save it (Recommended)"), including the OK to update existing
+  tests that assert only replaced behaviour → FR93-FR97 and AC91-AC96 added, AC50 amended. Made by
+  Claude and stated in the write-up: the pop-up only on *clarifying* and *running*; about 2 seconds
+  to update; live words not kept; Delete replaces Cancel; *interrupted* not deletable; the record
+  is marked deleted in place rather than moved to a separate folder (existing tools read records
+  where they are; the owner had been told "a separate folder"); throw-away of a stuck or stopped
+  job's worktree and branch before hiding; the 5 000-line limit; the Files changed button on
+  *ready for sign-off* and *approved*. Server restart before the phone run needs the owner's OK.
 
 ## Open Questions
 
