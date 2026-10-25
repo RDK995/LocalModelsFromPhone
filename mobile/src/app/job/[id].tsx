@@ -22,7 +22,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { useFocusEffect, useLocalSearchParams } from "expo-router";
+import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useHeaderHeight } from "expo-router/react-navigation";
 import type { JobView, SignOffView } from "@shared/api";
 import { useLook } from "@/ui/useLook";
@@ -74,6 +74,7 @@ import {
   type QuestionFlow,
 } from "@/ui/jobQuestionFlow";
 import { canDelete, confirmDeleteJob, jobDeletedView, loadJob } from "@/ui/jobDelete";
+import { canShowFiles } from "@/ui/jobChangedFiles";
 import { askWithAlert } from "@/ui/confirmAlert";
 import { jobCommentary, progressButtonShown } from "@/ui/jobProgress";
 import {
@@ -88,6 +89,7 @@ import { closeProgressPopup, openProgressPopup, progressPopupStillOpen } from "@
 export default function JobScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const look = useLook();
+  const router = useRouter();
   const headerHeight = useHeaderHeight();
   const font = { fontFamily: look.fontFamily };
   const clientRef = useRef(createAPIClient());
@@ -762,6 +764,16 @@ export default function JobScreen() {
               <Text style={[styles.buttonText, font, { color: look.onAccent }]}>Send back</Text>
             </TouchableOpacity>
           </View>
+        )}
+        {canShowFiles(job) && (
+          <TouchableOpacity
+            style={[styles.button, { backgroundColor: look.secondaryButton }]}
+            onPress={() => router.push(`/job-files/${job.id}`)}
+            accessibilityRole="button"
+            testID="job-files-changed"
+          >
+            <Text style={[styles.buttonText, font, { color: look.secondaryButtonText }]}>Files changed</Text>
+          </TouchableOpacity>
         )}
         {actions.stop && (
           <TouchableOpacity

@@ -38019,6 +38019,30 @@
                 ".harness/evidence/M51zzzl-T1-worker.log",
                 ".harness/evidence/M51zzzl-T1-verifier.log"
               ],
+              "commit": "a64eac7a"
+            }
+          ]
+        },
+        {
+          "id": "M51zzzl-T2",
+          "title": "Files changed button on the Job screen (canShowFiles gate, outside sign-off block) + new job-files/[id] screen (list, whole-file view, refusal words) + structure tests",
+          "packet": ".harness/tasks/M51zzzl-T2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new expo-router screen and gated button wired to T1 logic, source-structure tests as oracle"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "verifier": "FAIL (narrow): packet command exit 0, 42/0, tsc clean; files allowed; no existing test edited; gate, navigation, route registration, list, refusal, success/danger mapping all pinned; gap: screen mapping of 'text' role to look.text not pinned by any test (code correct at job-files/[id].tsx:64-65). Orchestrator judged: accepted for the code (mapping read and correct); test gap routed as T2b.",
+              "evidence": [
+                ".harness/evidence/M51zzzl-T2-worker.log",
+                ".harness/evidence/M51zzzl-T2-verifier.log"
+              ],
               "commit": null
             }
           ]
