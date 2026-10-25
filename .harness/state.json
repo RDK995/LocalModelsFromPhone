@@ -37973,7 +37973,7 @@
       "architecture": "C1, C2",
       "requirements": [],
       "traces": "FR97, FR93, FR94, FR95, FR96, AC95, AC96, AC50",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "158bd9bb5ec0d5b263a98eea2e2efd3c8f8d47b7 on m51zzzl-files-changed-phone",
@@ -38067,6 +38067,65 @@
                 ".harness/evidence/M51zzzl-T2b-worker.log",
                 ".harness/evidence/M51zzzl-T2b-verifier.log"
               ],
+              "commit": "3e907e84"
+            }
+          ]
+        },
+        {
+          "id": "M51zzzl-T2c",
+          "title": "Move the job-files screen title into the screen (<Stack.Screen options> in job-files/[id].tsx), root layout back to 158bd9bb so stackChildren.test.ts M1-C12 (8 screens) passes unedited",
+          "packet": ".harness/tasks/M51zzzl-T2c.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "move one options declaration into the screen by a stated pattern; one assertion in a test created this milestone"
+          },
+          "attempts": [
+            {
+              "n": 1,
+              "tier": "Cheap",
+              "result": "PASS",
+              "verifier": "PASS: packet command exit 0, 13/0, tsc clean; _layout.tsx identical to 158bd9bb; stackChildren.test.ts unedited and passing; test diff replaces only the layout assertion",
+              "evidence": [
+                ".harness/evidence/M51zzzl-T2c-worker.log",
+                ".harness/evidence/M51zzzl-T2c-verifier.log"
+              ],
+              "commit": "102acfe0"
+            }
+          ]
+        },
+        {
+          "id": "M51zzzl-T3",
+          "title": "End of batch (AC96): server typecheck + full server suite in foreground groups, mobile typecheck + full mobile suite, existing-test edits since e4fecb5d",
+          "packet": ".harness/tasks/M51zzzl-T3.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "run stated suites in foreground groups and list test edits by git; no code change"
+          },
+          "attempts": [
+            {
+              "n": 1,
+              "tier": "Cheap",
+              "result": "PASS",
+              "continuations": 2,
+              "verifier": "Orchestrator checked logs (no separate verifier; the reviewer reruns the full suites): continuation 0 CONTINUE (group 2 passed the shell cap and was backgrounded; orchestrator killed pid 23084, log superseded); continuation 1 FAIL on mobile only (stackChildren.test.ts M1-C12 expected 8 Stack.Screens got 9, caused by T2 6ad0b73e; routed as T2c, old test not edited); continuation 2 after T2c: mobile 1181/0. Server typecheck exit 0; server 8 foreground groups 1668 pass 0 fail over 166 files (run at 3e907e84; T2c changed mobile only); mobile typecheck exit 0; only existing test edited since e4fecb5d is mobile/src/app-routing/jobsScreens.structure.test.ts (a9fdde08), listed in requirements Decisions",
+              "evidence": [
+                ".harness/evidence/M51zzzl-T3-summary.md",
+                ".harness/evidence/M51zzzl-T3-server-typecheck.log",
+                ".harness/evidence/M51zzzl-T3-server-group1.log",
+                ".harness/evidence/M51zzzl-T3-server-group2a.log",
+                ".harness/evidence/M51zzzl-T3-server-group2b.log",
+                ".harness/evidence/M51zzzl-T3-server-group3a.log",
+                ".harness/evidence/M51zzzl-T3-server-group3b.log",
+                ".harness/evidence/M51zzzl-T3-server-group4a.log",
+                ".harness/evidence/M51zzzl-T3-server-group4b.log",
+                ".harness/evidence/M51zzzl-T3-server-group5.log",
+                ".harness/evidence/M51zzzl-T3-mobile-typecheck.log",
+                ".harness/evidence/M51zzzl-T3-mobile-rerun.log"
+              ],
               "commit": null
             }
           ]
@@ -38074,7 +38133,17 @@
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "cd /Users/ryankenny/Projects/CodingHarnessv2/mobile && bun test src/ui/jobChangedFiles.test.ts src/api/clientJobFiles.test.ts src/app-routing/jobFiles.structure.test.ts src/app-routing/stackChildren.test.ts src/app-routing/jobDelete.structure.test.ts src/app-routing/jobsScreens.structure.test.ts src/app-routing/changeBoxPosition.structure.test.ts && bun run typecheck",
+          "purpose": "M51zzzl-AC1, M51zzzl-AC2 focused"
+        },
+        {
+          "command": "cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun run typecheck, then the full server bun test in foreground groups of <=21 files (about 25 minutes total; never one call, never background); cd ../mobile && bun run typecheck && bun test",
+          "purpose": "M51zzzl-AC3 (AC96) end of batch",
+          "last_result": "server 1668/0 over 166 files, mobile 1181/0 over 87 files, both typechecks exit 0 (.harness/evidence/M51zzzl-T3-summary.md)"
+        }
+      ],
       "follow_ups": [],
       "complexity_signals": [],
       "ordering_decision": "Inserted after M51zzze and before M52 on 2026-10-25 by the owner decision 2026-10-25 after the M52 redo #3 (requirements Decisions, \"After the M52 redo #3: progress pop-up with live AI words, delete jobs, whole changed file\"), \"Build first, one test after (Recommended)\", \"Both, sentences + live AI (Recommended)\", \"Not-started and dead jobs (Recommended)\", \"Hide it, keep a copy (Recommended)\", \"Show removed lines in red (Recommended)\", \"Add 'Delete all dead jobs' (Recommended)\", \"Tests + the phone job (Recommended)\", write-up agreed \"Yes, save it (Recommended)\", agreed as FR93-FR97 and AC91-AC96 with AC50 amended in requirements commit 2428c7f: the M52 redo #3 passed steps 0-6 and job 763cdd49 reached sign-off; the owner asked for five changes and chose to build them before one more phone run. Precedent M51zzza-M51zzzc and M51zzze (inserted before M52 after earlier 2026-10-25 sessions). Batch order M51zzzf (FR94 server) -> M51zzzg (FR93 pop-up + FR94 phone window) -> M51zzzh (FR95) -> M51zzzi (FR96 server) -> M51zzzj (FR96 phone) -> M51zzzk (FR97 server) -> M51zzzl (FR97 phone + AC96 end of batch) -> M52, ordered by integration risk: the job engine first.",
