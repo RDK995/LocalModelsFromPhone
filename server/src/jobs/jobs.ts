@@ -9,6 +9,7 @@ import { dirname, join } from "path";
 import type { OllamaChatClient } from "../generations/manager";
 import type { OllamaChatRequest, OllamaChatResponse } from "../ollama/client";
 import { JOB_MODEL, JOB_NUM_CTX, JOB_NUM_PREDICT, MAX_JOB_MS, MAX_SETUP_MS, MAX_TASK_ATTEMPTS, MAX_TASK_TURNS, MAX_TASK_WALL_MS, logJobCall, replyRecord, requestRecord, REVIEW_REPLY_CLIP_CHARS, type JobCallLog, type ReplySink } from "./jobModel";
+import { LiveWords, type LiveWordsView } from "./liveWords";
 import { QUESTIONS_SCHEMA, validateQuestions, type Question } from "./jobQuestions";
 import { OllamaVersionGate, type StartVerdict } from "./jsonValidity";
 import { DEFAULT_WORKTREES_DIR, JobStore, type Job, type JobAnswer, type JobProposal, type LibraryStepRequest, type MislabelSendBack, type MislabelSign, type PackageRequest, type TaskQuestion } from "./jobStore";
@@ -352,6 +353,12 @@ export interface TaskLimits {
   worktreeRemover?: (projectFolder: string, worktreePath: string) => Promise<void>;
 }
 
+/** FR94: which job a model call belongs to and the step its live words are shown under (default: the call's own step). */
+interface LiveCall {
+  jobId: string;
+  step?: string;
+}
+
 export type ProjectResolver = (name: string) => { folder: string; language: string; commands?: ProjectCommands } | null;
 
 /** FR87: the plain-words setup stage a job was in when its setup time limit was passed (shown in its stuck view). */
@@ -476,6 +483,8 @@ function checkVerdict(content: string): { ok: true; value: { passed: boolean; re
 
 export class JobService {
   private readonly store: JobStore;
+  /** FR94: the live words of each job's current or last model call (memory only). */
+  private readonly liveWordsOf = new LiveWords();
   /** Per-job chain so a job's background steps and answers never interleave. */
   private readonly chains = new Map<string, Promise<unknown>>();
   /** FR65: the single owner of when approved jobs start; one runs at a time. */
@@ -700,6 +709,14 @@ export class JobService {
 
   get(id: string): Job | null {
     return this.store.load(id);
+  }
+
+  /**
+   * FR94: the words of the job's model call that have arrived so far (`in_flight`), or of its last call (kept until the next call
+   * starts). Memory only. Null for an unknown job.
+   */
+  liveWords(id: string): LiveWordsView | null {
+    return this.get(id) ? this.liveWordsOf.get(id) : null;
   }
 
   list(): Job[] {
@@ -1459,7 +1476,7 @@ export class JobService {
           if (!rewrite && this.setupLimitPassed(job, SETUP_STAGE.stepDefinitions)) return;
           const request = stepDefinitionsRequest(job, language, worktree, featurePath, askPrevious, { model: this.jobModelName, numCtx: this.jobNumCtx }, preJob, askPreviousReply);
           if (rewrite) request.messages[1] = { ...request.messages[1], content: `${request.messages[1].content}\n\n${rewriteSection(rewrite)}` };
-          const content = await this.chatLogged(request, "step_definitions", attempt, this.signalFor(id), sink);
+          const content = await this.chatLogged(request, "step_definitions", attempt, this.signalFor(id), sink, { jobId: id });
           replyText = content;
           if (!rewrite && this.setupTimeUsedUp(job)) {
             setupOver = true;
@@ -1992,7 +2009,7 @@ export class JobService {
       let accepted: { tasks: import("./taskPlan").PlannedTask[] } | null = null;
       const sink: ReplySink = { content: "", thinkingChars: 0 };
       try {
-        const content = await this.chatLogged(request, "plan", attempt, this.signalFor(job.id), sink);
+        const content = await this.chatLogged(request, "plan", attempt, this.signalFor(job.id), sink, { jobId: job.id });
         const checked = validatePlan(content, { approvedScenarioNames: names, worktreePath: worktree, checkUnitCommand: unitRules.check });
         if (checked.ok) {
           accepted = checked.plan;
@@ -2329,7 +2346,7 @@ export class JobService {
       let into: PlannedTask[] | null = null;
       const sink: ReplySink = { content: "", thinkingChars: 0 };
       try {
-        const content = await this.chatLogged(request, "plan", attempt, this.signalFor(job.id), sink);
+        const content = await this.chatLogged(request, "plan", attempt, this.signalFor(job.id), sink, { jobId: job.id, step: "split" });
         const checked = validatePlan(content, { approvedScenarioNames: task.scenarios, worktreePath: worktree, checkUnitCommand: unitRules.check, trackedFiles });
         reasons = checked.ok ? [] : checked.reasons;
         if (checked.ok) {
@@ -2387,7 +2404,7 @@ export class JobService {
       let detail: string | undefined;
       const sink: ReplySink = { content: "", thinkingChars: 0 };
       try {
-        const content = await this.chat(request, this.signalFor(job.id), sink);
+        const content = await this.chat(request, this.signalFor(job.id), sink, { jobId: job.id, step: "task_question" });
         let parsed: { question?: unknown; options?: unknown } | null = null;
         try {
           parsed = JSON.parse(content);
@@ -2521,7 +2538,7 @@ export class JobService {
       let cutOff = false;
       const sink: ReplySink = { content: "", thinkingChars: 0 };
       try {
-        content = await this.chatLogged(request, "worker", turn, this.signalFor(job.id), sink);
+        content = await this.chatLogged(request, "worker", turn, this.signalFor(job.id), sink, { jobId: job.id });
         callMs = Date.now() - startedAt;
         const parsed = parseWorkerAction(content);
         if (!("error" in parsed)) action = canonicalAction(parsed.action);
@@ -2887,7 +2904,7 @@ export class JobService {
         let earlierRepeat = ""; // M51zzp: set when the reply equals an earlier (not the previous) rejected reply of the round
         const sink: ReplySink = { content: "", thinkingChars: 0 };
         try {
-          const content = await this.chatLogged(this.proposalRequest(job, language, library, rejectedAttempt), "proposal", attempt, undefined, sink);
+          const content = await this.chatLogged(this.proposalRequest(job, language, library, rejectedAttempt), "proposal", attempt, undefined, sink, { jobId: job.id });
           lastOutput = content;
           let parsed: unknown;
           try {
@@ -3054,7 +3071,7 @@ export class JobService {
       let cutOff = false;
       const sink: ReplySink = { content: "", thinkingChars: 0 };
       try {
-        const content = await this.chatLogged(reviewCallRequest(this.scenarioReviewRequest(job, language, library, proposalText), attempt), "scenario_review", attempt, undefined, sink);
+        const content = await this.chatLogged(reviewCallRequest(this.scenarioReviewRequest(job, language, library, proposalText), attempt), "scenario_review", attempt, undefined, sink, { jobId: job.id });
         const cutOffAt = reviewCutOff(sink);
         const checked = cutOffAt === undefined ? checkVerdict(content) : { ok: false as const, reason: cutOffAt };
         if (cutOffAt !== undefined) {
@@ -3130,7 +3147,7 @@ export class JobService {
         // FR82: the review model is loaded first; a failed load is this call failing (no request is sent to any model).
         await this.ensureReviewModel(id);
         if (this.setupLimitPassed(job, SETUP_STAGE.stepDefinitionReview)) return null;
-        const content = await this.chatLogged(reviewCallRequest(this.stepDefinitionReviewRequest(job, language, worktree, featurePath, written, replacements), attempt), "step_definition_review", attempt, this.signalFor(id), sink);
+        const content = await this.chatLogged(reviewCallRequest(this.stepDefinitionReviewRequest(job, language, worktree, featurePath, written, replacements), attempt), "step_definition_review", attempt, this.signalFor(id), sink, { jobId: id });
         const cutOffAt = reviewCutOff(sink);
         const checked = cutOffAt === undefined ? parseVerdict(content, "step") : { ok: false as const, reason: cutOffAt };
         if (cutOffAt !== undefined) {
@@ -3436,7 +3453,7 @@ export class JobService {
       options: { num_ctx: this.jobNumCtx },
       think: false,
     };
-    return this.chat(request, undefined, sink);
+    return this.chat(request, undefined, sink, { jobId: job.id, step: "questions" });
   }
 
   /**
@@ -3538,18 +3555,21 @@ export class JobService {
   }
 
   /** `chat` that also writes the FR41 log line for the request. */
-  private async chatLogged(request: OllamaChatRequest, step: JobCallLog["step"], attempt: number, signal?: AbortSignal, sink?: ReplySink): Promise<string> {
+  private async chatLogged(request: OllamaChatRequest, step: JobCallLog["step"], attempt: number, signal?: AbortSignal, sink?: ReplySink, live?: LiveCall): Promise<string> {
     const startedAt = Date.now();
     let content = "";
     let thinkingChars = 0;
     let last: Partial<OllamaChatResponse> | undefined;
     let outcome: JobCallLog["outcome"] = "error";
     if (sink) sink.request = structuredClone(request);
+    // FR94: the words so far are kept in memory for the job (never on the record or disk).
+    if (live) this.liveWordsOf.start(live.jobId, live.step ?? step);
     try {
       for await (const chunk of this.replyChunks(request, signal)) {
         if (chunk.message?.content) {
           content += chunk.message.content;
           if (sink) sink.content = content;
+          if (live) this.liveWordsOf.update(live.jobId, content);
         }
         if (chunk.message?.thinking) {
           thinkingChars += chunk.message.thinking.length;
@@ -3566,6 +3586,7 @@ export class JobService {
       outcome = "ok";
       return content;
     } finally {
+      if (live) this.liveWordsOf.finish(live.jobId);
       if (sink) {
         sink.fr41 = {
           think: request.think,
@@ -3594,20 +3615,26 @@ export class JobService {
     }
   }
 
-  private async chat(request: OllamaChatRequest, signal?: AbortSignal, sink?: ReplySink): Promise<string> {
+  private async chat(request: OllamaChatRequest, signal?: AbortSignal, sink?: ReplySink, live?: Required<LiveCall>): Promise<string> {
     let content = "";
     if (sink) sink.request = structuredClone(request);
-    for await (const chunk of this.replyChunks(request, signal)) {
-      if (chunk.message?.content) {
-        content += chunk.message.content;
-        if (sink) sink.content = content;
+    if (live) this.liveWordsOf.start(live.jobId, live.step);
+    try {
+      for await (const chunk of this.replyChunks(request, signal)) {
+        if (chunk.message?.content) {
+          content += chunk.message.content;
+          if (sink) sink.content = content;
+          if (live) this.liveWordsOf.update(live.jobId, content);
+        }
+        if (chunk.message?.thinking && sink) sink.thinkingChars += chunk.message.thinking.length;
+        if (chunk.done && sink) {
+          sink.doneReason = chunk.done_reason;
+          sink.evalCount = chunk.eval_count;
+        }
       }
-      if (chunk.message?.thinking && sink) sink.thinkingChars += chunk.message.thinking.length;
-      if (chunk.done && sink) {
-        sink.doneReason = chunk.done_reason;
-        sink.evalCount = chunk.eval_count;
-      }
+      return content;
+    } finally {
+      if (live) this.liveWordsOf.finish(live.jobId);
     }
-    return content;
   }
 }

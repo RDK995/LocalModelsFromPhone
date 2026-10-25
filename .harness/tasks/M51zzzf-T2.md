@@ -1,15 +1,15 @@
 TASK
 
-Tier: Cheap (haiku). Routing: tier Cheap, model haiku, reason_code BOUNDED_LOW_RISK — detail: one read-only GET route over the settled JobsService.liveWords interface from T1, one shared type, and an HTTP test written from assertions this packet states.
+Tier: Cheap (haiku). Routing: tier Cheap, model haiku, reason_code BOUNDED_LOW_RISK — detail: one read-only GET route over the settled JobService.liveWords interface from T1, one shared type, and an HTTP test written from assertions this packet states.
 
 Goal:
-Serve a job's live AI words over HTTP: a new read-only route `GET /v1/jobs/{id}/live` beside `GET /v1/jobs/{id}` in server/src/http/jobRoutes.ts, returning the view T1's `JobsService.liveWords(id)` gives, or 404 for an unknown job. Add the response type to shared/api.ts. Prove it with an HTTP test against a test server whose fake model call pauses part-way through its chunks.
+Serve a job's live AI words over HTTP: a new read-only route `GET /v1/jobs/{id}/live` beside `GET /v1/jobs/{id}` in server/src/http/jobRoutes.ts, returning the view T1's `JobService.liveWords(id)` gives, or 404 for an unknown job. Add the response type to shared/api.ts. Prove it with an HTTP test against a test server whose fake model call pauses part-way through its chunks.
 
 Relevant Requirements:
 - FR94 (.harness/requirements.md ~956-963): the words the model is writing can be shown live as they arrive; between model calls the last call's words are kept and the phone says what the job is doing instead.
 - M51zzzf-AC3: Through an HTTP request to the new live route on a test server, while a job's fake model call is part-way through its chunks the response holds exactly the words arrived so far and says a call is in flight (with which step it serves); after the call ends it still holds that call's words and says no call is in flight; an unknown job id is 404.
 
-Settled interface (from T1, already in the code): `JobsService.liveWords(id: string): { in_flight: boolean; step: string | null; words: string } | null` in server/src/jobs/jobs.ts (null = unknown job), backed by server/src/jobs/liveWords.ts (`LiveWordsView`). Do not change it.
+Settled interface (from T1, already in the code): `JobService.liveWords(id: string): { in_flight: boolean; step: string | null; words: string } | null` in server/src/jobs/jobs.ts (null = unknown job), backed by server/src/jobs/liveWords.ts (`LiveWordsView`). Do not change it.
 
 Acceptance Criteria:
 - shared/api.ts gains, next to the other job types (near `JobState`, ~line 166), with a one-line doc comment naming FR94:
