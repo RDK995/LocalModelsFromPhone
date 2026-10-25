@@ -54,7 +54,8 @@ describe("job/[id].tsx", () => {
       "pendingProposal",
       "approve",
       "reject",
-      "canCancel",
+      "canDelete",
+      "confirmDeleteJob",
       "cancel",
     ]) {
       expect(s.includes(name)).toBe(true);

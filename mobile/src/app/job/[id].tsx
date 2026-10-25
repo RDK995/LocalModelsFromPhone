@@ -1,7 +1,8 @@
 /**
  * Job screen (FR65, FR66, FR74): one job, kept current while the screen is
  * open. Shows its state, stage, task, last check and elapsed time, and lets the
- * owner answer questions, approve or reject scenarios, or cancel a queued job.
+ * owner answer questions, approve or reject scenarios, or delete a job that has
+ * not started or is dead (FR96).
  * Questions come one at a time with a check page before Send (FR92); unsent
  * answers live only in this screen's memory.
  * Nothing is stored on the phone; the Mac is the source of truth.
@@ -34,8 +35,6 @@ import {
   answerFromText,
   approve,
   approveSignOff,
-  canCancel,
-  cancel,
   confirmThrowAway,
   createJobPoller,
   jobActions,
@@ -74,6 +73,8 @@ import {
   typeAnswer,
   type QuestionFlow,
 } from "@/ui/jobQuestionFlow";
+import { canDelete, confirmDeleteJob, jobDeletedView, loadJob } from "@/ui/jobDelete";
+import { askWithAlert } from "@/ui/confirmAlert";
 import { jobCommentary, progressButtonShown } from "@/ui/jobProgress";
 import {
   EMPTY_LIVE_WINDOW,
@@ -102,6 +103,9 @@ export default function JobScreen() {
   const [branch, setBranch] = useState<string | null>(null);
   const [libCodeOpen, setLibCodeOpen] = useState(false);
   const [progressOpen, setProgressOpen] = useState(false);
+  const progressOpenRef = useRef(false);
+  progressOpenRef.current = progressOpen;
+  const [deletedMessage, setDeletedMessage] = useState<string | null>(null);
   const [live, setLive] = useState<LiveWindowState>(EMPTY_LIVE_WINDOW);
 
   useFocusEffect(
@@ -112,13 +116,22 @@ export default function JobScreen() {
         load: async () => {
           const token = await getToken();
           if (token) client.setToken(token);
-          return client.getJob(String(id));
+          return loadJob(client, String(id));
         },
         onUpdate: (r) => {
           if (!active) return;
           if (r.ok) {
-            setJob(r.value);
-            setLoadError(null);
+            if (r.value.kind === "deleted") {
+              const v = jobDeletedView(progressOpenRef.current);
+              setProgressOpen(v.progressOpen);
+              setDeletedMessage(v.message);
+              setJob(null);
+              setLoadError(null);
+              poller.stop();
+            } else {
+              setJob(r.value.job);
+              setLoadError(null);
+            }
           } else {
             setLoadError(r.message);
           }
@@ -208,6 +221,16 @@ export default function JobScreen() {
     }
   }, []);
 
+  if (deletedMessage !== null) {
+    return (
+      <SafeAreaView style={[styles.container, { backgroundColor: look.background }]}>
+        <Text style={[styles.note, font, { color: look.textSecondary }]} testID="job-deleted">
+          {deletedMessage}
+        </Text>
+      </SafeAreaView>
+    );
+  }
+
   if (job === null) {
     return (
       <SafeAreaView style={[styles.container, { backgroundColor: look.background }]}>
@@ -268,6 +291,18 @@ export default function JobScreen() {
         },
       },
     ]);
+  };
+
+  const handleDelete = async () => {
+    const o = await confirmDeleteJob(askWithAlert("Delete"), clientRef.current, job.id);
+    if (o.kind === "deleted") {
+      const v = jobDeletedView(progressOpen);
+      setProgressOpen(v.progressOpen);
+      setDeletedMessage(v.message);
+      setJob(null);
+    } else if (o.kind === "failed") {
+      setActionError(o.message);
+    }
   };
 
   const handleSendBack = () =>
@@ -762,13 +797,14 @@ export default function JobScreen() {
           </Text>
         )}
 
-        {canCancel(job) && (
+        {canDelete(job) && (
           <TouchableOpacity
-            style={[styles.button, { backgroundColor: look.buttonPrimary }]}
-            onPress={async () => apply(await cancel(clientRef.current, job.id))}
-            testID="job-cancel"
+            style={[styles.button, { backgroundColor: look.danger }]}
+            onPress={handleDelete}
+            accessibilityRole="button"
+            testID="job-delete"
           >
-            <Text style={[styles.buttonText, font, { color: look.onAccent }]}>Cancel job</Text>
+            <Text style={[styles.buttonText, font, { color: look.onAccent }]}>Delete job</Text>
           </TouchableOpacity>
         )}
       </ScrollView>
