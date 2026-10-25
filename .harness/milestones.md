@@ -1999,15 +1999,296 @@ C1
 - Screen rendering and taps proven only structurally; live proof is M52's phone session (bundle host must serve the FR92 code: M52-AC1 readiness check).
 - milestones.md is ~2115 lines but every settled milestone except the protected M51zzzd is already archived; it is long from ~160 archived stubs, not from detail.
 
+## M51zzzf — While a job's model is writing, the words so far are served to the phone over HTTP, and every call returns exactly what it returns today
+
+Status: TODO
+
+### Outcome
+
+FR94, server half (owner decision 2026-10-25 after the M52 redo #3 (requirements Decisions, "After the M52 redo #3: progress pop-up with live AI words, delete jobs, whole changed file"), "Build first, one test after (Recommended)", "Both, sentences + live AI (Recommended)", "Not-started and dead jobs (Recommended)", "Hide it, keep a copy (Recommended)", "Show removed lines in red (Recommended)", "Add 'Delete all dead jobs' (Recommended)", "Tests + the phone job (Recommended)", write-up agreed "Yes, save it (Recommended)", agreed as FR93-FR97 and AC91-AC96 with AC50 amended in requirements commit 2428c7f). Owner quote: "Is there not a way we can stream the natural ai responses?". Every job model call and FR82 review call keeps returning to the job exactly what it returns today (same request, same content once complete, same FR81 caps, timeouts and failure handling, thinking off); while a call is in flight the words that have arrived so far are held in the server's memory for that job and served over HTTP (a new read-only route beside GET /v1/jobs/{id} in server/src/http/jobRoutes.ts; the exact path and shape are the task's, added to shared/api.ts), growing as chunks arrive; after a call ends the last call's words stay available with a flag saying no call is in flight, so the phone (M51zzzg) can say what the job is doing instead. The live words are never written to the job record or anywhere on disk; only the existing log lines (FR76, model_calls) are kept. Reconnaissance: calls already reach Ollama as a stream (OllamaClient.chat, stream fixed), and the engine already joins chunks in chatLogged/chat (server/src/jobs/jobs.ts:3541, :3597) with ReplySink.content updated per chunk - the change exposes those words; it must not change the request, the joining, caps, timeouts or failures. Existing tests: the owner OK of 2026-10-25 (AC96) is a standing OK scoped to FR93-FR97: it covers updating existing tests that assert only behaviour FR93-FR97 replace (Cancel on a not-started job, the old change-box position, job model replies received in one piece, the old in-line sign-off diff), each such edit listed by commit in requirements Decisions; any other existing-test edit needs the owner's OK first (stop and ask); new tests are added freely. Focused tests only; the full server and mobile suites run once, at the end of the batch (AC96, M51zzzl). Server only (C4, C16; C7 unchanged unless a test seam is needed): no mobile change, no live action, no restart. Signals: CONCURRENCY_LIFECYCLE (an in-memory live buffer per job, filled during a call and read by HTTP requests; seam check: the phone window is split out to M51zzzg, the buffer stays in-process and per job) - one signal, not split further.
+
+Owns: FR94. Traces to: FR94, FR81, FR82, FR76, AC92.
+
+### Architecture
+
+C4, C16 (jobs and projects, D-M36-1)
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M51zzzf-AC1**: Server tests feed recorded job model and review model replies through a fake Ollama as a stream of chunks, including chunk splits inside JSON and inside code, and show each call returns content identical to today's result for the same reply, with the same request sent (model, messages, think off, num_ctx, num_predict 4096 for job calls and 2048 for review calls, review sampling unchanged).
+- [ ] **M51zzzf-AC2**: Server tests show a cut-off stream, an error mid-stream and an Ollama refusal each end the call with the same outcome as today (same error, same retry or re-ask under FR78/FR81 rules, same model_calls/FR41 log line), and nothing partial is recorded as the reply.
+- [ ] **M51zzzf-AC3**: Through an HTTP request to the new live route on a test server, while a job's fake model call is part-way through its chunks the response holds exactly the words arrived so far and says a call is in flight (with which step it serves); after the call ends it still holds that call's words and says no call is in flight; an unknown job id is 404.
+- [ ] **M51zzzf-AC4**: Server tests show the live words are not written to the job record or to disk: after a job whose calls streamed, the saved record's model_calls and events are the same as today's for the same replies, and no new file appears under the jobs or worktrees directories.
+- [ ] **M51zzzf-AC5**: The existing job replay tests (server/src/http/jobs*Replay*.test.ts and the other existing server/src/http/jobs*.test.ts files the packet names) pass with no existing test file changed: `git diff --name-only --diff-filter=M <Baseline> HEAD -- '*.test.ts'` is empty, or lists only edits allowed by the FR93-FR97 owner OK, each listed by commit in requirements Decisions.
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planned 2026-10-25 (after requirements commit 2428c7f). Size/shape: 5 criteria (run it); shape OK (AC3 through an HTTP request to a test server, as earlier job milestones). Operational signals: CONCURRENCY_LIFECYCLE only (in-memory live buffer per job); seam check done: phone window split to M51zzzg. Not split further.
+- Reconnaissance 2026-10-25 (planning): every job and review model call already reaches Ollama with stream:true - OllamaClient.chat (server/src/ollama/client.ts:281, stream fixed at :300) is the only client; the job engine joins the chunks in JobsService.chatLogged / chat (server/src/jobs/jobs.ts:3541, :3597) via replyChunks (:3511), and ReplySink.content (server/src/jobs/jobModel.ts:91) is already updated chunk by chunk. So FR94 needs no change to how calls are received: it exposes the words so far in memory per job over HTTP. Packets must not change the request built for a call, how content is accumulated, caps (JOB_NUM_PREDICT 4096 jobModel.ts:52, REVIEW_NUM_PREDICT 2048 jobs.ts:76), timeouts or failure handling. GET /v1/jobs/{id} (server/src/http/jobRoutes.ts:155) returns the whole record (Job, server/src/jobs/jobStore.ts:224: events, stage, current_task, checks, questions, proposals, package/library-step requests, task_splits, locked_check_send_backs, decisions). Records live in ~/.phone-models/jobs/<id>.json (jobStore.ts:16). States (shared/api.ts:166): clarifying, waiting_for_you, queued, running, stuck, ready_for_sign_off, approved, stopped, interrupted, not_agreed, thrown_away. Job screen mobile/src/app/job/[id].tsx (722 lines): state line :261, Cancel :694-700, scenario Approve :439 / "What should change?" :453 / Reject :467, sign-off block :561-650; poller createJobPoller mobile/src/ui/jobsScreen.ts:568 (2000 ms default).
+- Ordering: Inserted after M51zzze and before M52 on 2026-10-25 by the owner decision 2026-10-25 after the M52 redo #3 (requirements Decisions, "After the M52 redo #3: progress pop-up with live AI words, delete jobs, whole changed file"), "Build first, one test after (Recommended)", "Both, sentences + live AI (Recommended)", "Not-started and dead jobs (Recommended)", "Hide it, keep a copy (Recommended)", "Show removed lines in red (Recommended)", "Add 'Delete all dead jobs' (Recommended)", "Tests + the phone job (Recommended)", write-up agreed "Yes, save it (Recommended)", agreed as FR93-FR97 and AC91-AC96 with AC50 amended in requirements commit 2428c7f: the M52 redo #3 passed steps 0-6 and job 763cdd49 reached sign-off; the owner asked for five changes and chose to build them before one more phone run. Precedent M51zzza-M51zzzc and M51zzze (inserted before M52 after earlier 2026-10-25 sessions). Batch order M51zzzf (FR94 server) -> M51zzzg (FR93 pop-up + FR94 phone window) -> M51zzzh (FR95) -> M51zzzi (FR96 server) -> M51zzzj (FR96 phone) -> M51zzzk (FR97 server) -> M51zzzl (FR97 phone + AC96 end of batch) -> M52, ordered by integration risk: the job engine first.
+- Complexity signals: CONCURRENCY_LIFECYCLE.
+
+## M51zzzg — On a clarifying or running job, tapping the state line opens a progress pop-up with plain-sentence commentary and the AI's live words
+
+Status: TODO
+
+### Outcome
+
+FR93, plus FR94's phone window (owner decision 2026-10-25 after the M52 redo #3 (requirements Decisions, "After the M52 redo #3: progress pop-up with live AI words, delete jobs, whole changed file"), "Build first, one test after (Recommended)", "Both, sentences + live AI (Recommended)", "Not-started and dead jobs (Recommended)", "Hide it, keep a copy (Recommended)", "Show removed lines in red (Recommended)", "Add 'Delete all dead jobs' (Recommended)", "Tests + the phone job (Recommended)", write-up agreed "Yes, save it (Recommended)", agreed as FR93-FR97 and AC91-AC96 with AC50 amended in requirements commit 2428c7f). Owner quote: "While in clarifying I'd like it be a clickable button that you opens a pop up that is very chatty giving you the latest progress" / "When running this should also be clickable with the chatty pop up". On the Job screen (mobile/src/app/job/[id].tsx, with the logic in a testable helper beside mobile/src/ui/jobsScreen.ts, as FR89-FR92 work did), while the job is clarifying or running the state line is a button; tapping it opens a pop-up that can be closed. Its top part is a read-only running commentary in plain sentences, newest first, built by code (no model call) from what GET /v1/jobs/{id} already returns (events, stage and task changes, each check command with its result, questions asked, proposals, package and library-step requests, retries and send-backs). Its lower part is the live window: it shows the words from M51zzzf's live route as they arrive and, between calls or before the first, says in plain words that the AI is not writing right now and what the job is doing (for example running checks). While open it updates within about 2 seconds of a change on the Mac. Other states keep today's state line. Existing tests: the owner OK of 2026-10-25 (AC96) is a standing OK scoped to FR93-FR97: it covers updating existing tests that assert only behaviour FR93-FR97 replace (Cancel on a not-started job, the old change-box position, job model replies received in one piece, the old in-line sign-off diff), each such edit listed by commit in requirements Decisions; any other existing-test edit needs the owner's OK first (stop and ask); new tests are added freely. Focused tests only; the full server and mobile suites run once, at the end of the batch (AC96, M51zzzl). Phone (C1, C2) plus any shared type the phone needs (shared/api.ts); no job-engine change. Signals: none (C1/C2, about 3-4 production files, 3 worker tasks, one outcome).
+
+Owns: FR93. Traces to: FR93, FR94, FR76, AC91, AC92.
+
+### Architecture
+
+C1, C2
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M51zzzg-AC1**: Mobile tests show the state line is a button only while the job is clarifying or running, opens the pop-up and closes it, and that every other state keeps today's state line.
+- [ ] **M51zzzg-AC2**: Mobile tests show the commentary, built from a fixture job record (events, stage and task, checks with their results, questions, a retry), lists plain sentences newest first, is read-only and makes no model call; a server or shared test shows GET /v1/jobs/{id} serves every field the commentary reads.
+- [ ] **M51zzzg-AC3**: A mobile test with a fake clock shows a change in the job (and in the live words) reaches an open pop-up within about 2 seconds.
+- [ ] **M51zzzg-AC4**: Mobile tests show the live window appends arriving words from the live route, keeps the last call's words between calls, and shows the between-calls wording naming what the job is doing, including before the first call.
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planned 2026-10-25 (after requirements commit 2428c7f). Size/shape: 4 criteria (run it); shape OK (the mobile app's own test suite over the Job screen, as M51zzza-M51zzze; live proof on the iPhone is M52/AC50). Operational signals: none. Depends on M51zzzf's live route.
+- The edge 'a job is deleted while its pop-up is open' needs FR96 and belongs to M51zzzj.
+- Ordering: Inserted after M51zzze and before M52 on 2026-10-25 by the owner decision 2026-10-25 after the M52 redo #3 (requirements Decisions, "After the M52 redo #3: progress pop-up with live AI words, delete jobs, whole changed file"), "Build first, one test after (Recommended)", "Both, sentences + live AI (Recommended)", "Not-started and dead jobs (Recommended)", "Hide it, keep a copy (Recommended)", "Show removed lines in red (Recommended)", "Add 'Delete all dead jobs' (Recommended)", "Tests + the phone job (Recommended)", write-up agreed "Yes, save it (Recommended)", agreed as FR93-FR97 and AC91-AC96 with AC50 amended in requirements commit 2428c7f: the M52 redo #3 passed steps 0-6 and job 763cdd49 reached sign-off; the owner asked for five changes and chose to build them before one more phone run. Precedent M51zzza-M51zzzc and M51zzze (inserted before M52 after earlier 2026-10-25 sessions). Batch order M51zzzf (FR94 server) -> M51zzzg (FR93 pop-up + FR94 phone window) -> M51zzzh (FR95) -> M51zzzi (FR96 server) -> M51zzzj (FR96 phone) -> M51zzzk (FR97 server) -> M51zzzl (FR97 phone + AC96 end of batch) -> M52, ordered by integration risk: the job engine first.
+
+## M51zzzh — On the scenario check step, the "What should change?" box sits above Approve and Reject
+
+Status: TODO
+
+### Outcome
+
+FR95 (owner decision 2026-10-25 after the M52 redo #3 (requirements Decisions, "After the M52 redo #3: progress pop-up with live AI words, delete jobs, whole changed file"), "Build first, one test after (Recommended)", "Both, sentences + live AI (Recommended)", "Not-started and dead jobs (Recommended)", "Hide it, keep a copy (Recommended)", "Show removed lines in red (Recommended)", "Add 'Delete all dead jobs' (Recommended)", "Tests + the phone job (Recommended)", write-up agreed "Yes, save it (Recommended)", agreed as FR93-FR97 and AC91-AC96 with AC50 amended in requirements commit 2428c7f). Owner quote: "What should I change should be above approve and reject." On the "Check these scenarios" step of the Job screen (mobile/src/app/job/[id].tsx, Approve :439, box :453, Reject :467 today) the box is placed above the Approve and Reject buttons; behaviour is unchanged and FR86's keyboard rule applies. Existing tests: the owner OK of 2026-10-25 (AC96) is a standing OK scoped to FR93-FR97: it covers updating existing tests that assert only behaviour FR93-FR97 replace (Cancel on a not-started job, the old change-box position, job model replies received in one piece, the old in-line sign-off diff), each such edit listed by commit in requirements Decisions; any other existing-test edit needs the owner's OK first (stop and ask); new tests are added freely. Focused tests only; the full server and mobile suites run once, at the end of the batch (AC96, M51zzzl). Phone only (C1): no server or shared change. Signals: none (one file, 1-2 worker tasks).
+
+Owns: FR95. Traces to: FR95, FR86, AC93.
+
+### Architecture
+
+C1
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M51zzzh-AC1**: A mobile test shows that on the scenario step the "What should change?" box comes before both Approve and Reject, inside the screen's keyboard-avoiding layout (FR86).
+- [ ] **M51zzzh-AC2**: Mobile tests show Approve and Reject send the same requests as before (Reject with the box's text), and that the sign-off step's layout is unchanged by this milestone.
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planned 2026-10-25 (after requirements commit 2428c7f). Size/shape: 2 criteria (run it, small); shape OK (mobile test suite over the Job screen; live proof is M52/AC50). Operational signals: none. Kept apart from M51zzzg as an independent outcome.
+- Ordering: Inserted after M51zzze and before M52 on 2026-10-25 by the owner decision 2026-10-25 after the M52 redo #3 (requirements Decisions, "After the M52 redo #3: progress pop-up with live AI words, delete jobs, whole changed file"), "Build first, one test after (Recommended)", "Both, sentences + live AI (Recommended)", "Not-started and dead jobs (Recommended)", "Hide it, keep a copy (Recommended)", "Show removed lines in red (Recommended)", "Add 'Delete all dead jobs' (Recommended)", "Tests + the phone job (Recommended)", write-up agreed "Yes, save it (Recommended)", agreed as FR93-FR97 and AC91-AC96 with AC50 amended in requirements commit 2428c7f: the M52 redo #3 passed steps 0-6 and job 763cdd49 reached sign-off; the owner asked for five changes and chose to build them before one more phone run. Precedent M51zzza-M51zzzc and M51zzze (inserted before M52 after earlier 2026-10-25 sessions). Batch order M51zzzf (FR94 server) -> M51zzzg (FR93 pop-up + FR94 phone window) -> M51zzzh (FR95) -> M51zzzi (FR96 server) -> M51zzzj (FR96 phone) -> M51zzzk (FR97 server) -> M51zzzl (FR97 phone + AC96 end of batch) -> M52, ordered by integration risk: the job engine first.
+
+## M51zzzi — Through the server, a not-started or dead job can be deleted: it leaves every list, keeps its record with a deletion mark, and "delete all dead jobs" returns how many
+
+Status: TODO
+
+### Outcome
+
+FR96, server half (owner decision 2026-10-25 after the M52 redo #3 (requirements Decisions, "After the M52 redo #3: progress pop-up with live AI words, delete jobs, whole changed file"), "Build first, one test after (Recommended)", "Both, sentences + live AI (Recommended)", "Not-started and dead jobs (Recommended)", "Hide it, keep a copy (Recommended)", "Show removed lines in red (Recommended)", "Add 'Delete all dead jobs' (Recommended)", "Tests + the phone job (Recommended)", write-up agreed "Yes, save it (Recommended)", agreed as FR93-FR97 and AC91-AC96 with AC50 amended in requirements commit 2428c7f). Owner quote: "I need an option to delete pending jobs". New job routes beside cancel and throw-away in server/src/http/jobRoutes.ts (paths and shapes the task's, added to shared/api.ts): delete one job, and delete all dead jobs optionally for one project. Delete is allowed for clarifying, waiting_for_you, queued (not started) and stuck, stopped, thrown_away, not_agreed (dead), and refused with a reason (409) for running, ready_for_sign_off, approved and interrupted. Deleting a not-started job cancels it first (FR65: it never runs); deleting a stuck or stopped job that still has a worktree or branch first removes them as throw-away does (FR72). The record stays where it is (~/.phone-models/jobs/<id>.json) unchanged apart from a deletion mark with its time; deleted jobs no longer appear in GET /v1/jobs under any filter, and GET /v1/jobs/{id} says the job was deleted. Nothing is erased. FR73's chat-waits rule does not apply. Existing tests: the owner OK of 2026-10-25 (AC96) is a standing OK scoped to FR93-FR97: it covers updating existing tests that assert only behaviour FR93-FR97 replace (Cancel on a not-started job, the old change-box position, job model replies received in one piece, the old in-line sign-off diff), each such edit listed by commit in requirements Decisions; any other existing-test edit needs the owner's OK first (stop and ask); new tests are added freely. Focused tests only; the full server and mobile suites run once, at the end of the batch (AC96, M51zzzl). Server (C4, C16): no mobile change, no live action, no restart. Signals: CONCURRENCY_LIFECYCLE (cancelling a queued job and removing a worktree before marking; reuses the existing cancel and throw-away paths) - one signal; seam check: the phone buttons are split out to M51zzzj.
+
+Owns: FR96. Traces to: FR96, FR65, FR72, FR73, AC94.
+
+### Architecture
+
+C4, C16 (jobs and projects, D-M36-1)
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M51zzzi-AC1**: Through HTTP requests to a test server, delete succeeds for a job in each of the seven allowed states (clarifying, waiting_for_you, queued, stuck, stopped, thrown_away, not_agreed) and is refused with 409 and a reason for each of running, ready_for_sign_off, approved and interrupted, leaving those records unchanged.
+- [ ] **M51zzzi-AC2**: Server tests show deleting a not-started job cancels it first so it never runs (a queued job is not picked up afterwards), and deleting a stuck or stopped job that has a worktree or branch removes them first as throw-away does.
+- [ ] **M51zzzi-AC3**: Server tests show the deleted job's record stays on disk with only a deletion mark (with its time) added and every other field unchanged; the job is absent from GET /v1/jobs with and without a project filter; GET /v1/jobs/{id} says it was deleted.
+- [ ] **M51zzzi-AC4**: Through HTTP, "delete all dead jobs" deletes only dead jobs (stuck, stopped, thrown_away, not_agreed), only that project's when one is given, and returns the count; with no dead jobs under the filter it deletes nothing and returns 0.
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planned 2026-10-25 (after requirements commit 2428c7f). Size/shape: 4 criteria (run it); shape OK (HTTP requests to a test server). Operational signals: CONCURRENCY_LIFECYCLE only; seam check done: phone side split to M51zzzj. Not split further.
+- Ordering: Inserted after M51zzze and before M52 on 2026-10-25 by the owner decision 2026-10-25 after the M52 redo #3 (requirements Decisions, "After the M52 redo #3: progress pop-up with live AI words, delete jobs, whole changed file"), "Build first, one test after (Recommended)", "Both, sentences + live AI (Recommended)", "Not-started and dead jobs (Recommended)", "Hide it, keep a copy (Recommended)", "Show removed lines in red (Recommended)", "Add 'Delete all dead jobs' (Recommended)", "Tests + the phone job (Recommended)", write-up agreed "Yes, save it (Recommended)", agreed as FR93-FR97 and AC91-AC96 with AC50 amended in requirements commit 2428c7f: the M52 redo #3 passed steps 0-6 and job 763cdd49 reached sign-off; the owner asked for five changes and chose to build them before one more phone run. Precedent M51zzza-M51zzzc and M51zzze (inserted before M52 after earlier 2026-10-25 sessions). Batch order M51zzzf (FR94 server) -> M51zzzg (FR93 pop-up + FR94 phone window) -> M51zzzh (FR95) -> M51zzzi (FR96 server) -> M51zzzj (FR96 phone) -> M51zzzk (FR97 server) -> M51zzzl (FR97 phone + AC96 end of batch) -> M52, ordered by integration risk: the job engine first.
+- Complexity signals: CONCURRENCY_LIFECYCLE.
+
+## M51zzzj — On the phone, a not-started or dead job has a Delete button with a confirmation, and the Jobs screen deletes all dead jobs shown after one confirmation
+
+Status: TODO
+
+### Outcome
+
+FR96, phone half (owner decision 2026-10-25 after the M52 redo #3 (requirements Decisions, "After the M52 redo #3: progress pop-up with live AI words, delete jobs, whole changed file"), "Build first, one test after (Recommended)", "Both, sentences + live AI (Recommended)", "Not-started and dead jobs (Recommended)", "Hide it, keep a copy (Recommended)", "Show removed lines in red (Recommended)", "Add 'Delete all dead jobs' (Recommended)", "Tests + the phone job (Recommended)", write-up agreed "Yes, save it (Recommended)", agreed as FR93-FR97 and AC91-AC96 with AC50 amended in requirements commit 2428c7f). The Job screen has a Delete button with a confirmation for the seven deletable states; for a not-started job it replaces today's Cancel (mobile/src/app/job/[id].tsx :694-700). The Jobs screen (mobile/src/app/jobs.tsx, logic in mobile/src/ui/jobsScreen.ts) has "Delete all dead jobs": after one confirmation it deletes every dead job shown under the current filter (FR90) through M51zzzi's route and reports how many, or says there are none and deletes nothing. Deleted jobs disappear from the list and filters; opening a deleted job's id (old link or notification) says it was deleted; a job deleted while its progress pop-up is open closes the pop-up and says the job is gone. Existing tests: the owner OK of 2026-10-25 (AC96) is a standing OK scoped to FR93-FR97: it covers updating existing tests that assert only behaviour FR93-FR97 replace (Cancel on a not-started job, the old change-box position, job model replies received in one piece, the old in-line sign-off diff), each such edit listed by commit in requirements Decisions; any other existing-test edit needs the owner's OK first (stop and ask); new tests are added freely. Focused tests only; the full server and mobile suites run once, at the end of the batch (AC96, M51zzzl). Phone (C1, C2): no server change. Signals: none (C1/C2, about 3-4 production files, 2-3 worker tasks, one outcome).
+
+Owns: none owned. Traces to: FR96, FR90, FR93, AC94.
+
+### Architecture
+
+C1, C2
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M51zzzj-AC1**: Mobile tests show the Job screen offers Delete with a confirmation for each of the seven deletable states and not for the other four, that it replaces Cancel on a not-started job, and that confirming sends one delete request while declining sends none.
+- [ ] **M51zzzj-AC2**: Mobile tests show "Delete all dead jobs" on the Jobs screen asks one confirmation, sends one request carrying the current project filter (none on "All"), reports the returned count, and says there are none when the count is 0.
+- [ ] **M51zzzj-AC3**: Mobile tests show deleted jobs disappear from the Jobs list and its project filter after a delete, that opening a deleted job's id shows that it was deleted, and that an open progress pop-up closes and says the job is gone when its job is deleted.
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planned 2026-10-25 (after requirements commit 2428c7f). Size/shape: 3 criteria (run it); shape OK (mobile test suite over the Job and Jobs screens; live proof is M52/AC50). Operational signals: none. Depends on M51zzzi's routes and M51zzzg's pop-up.
+- Ordering: Inserted after M51zzze and before M52 on 2026-10-25 by the owner decision 2026-10-25 after the M52 redo #3 (requirements Decisions, "After the M52 redo #3: progress pop-up with live AI words, delete jobs, whole changed file"), "Build first, one test after (Recommended)", "Both, sentences + live AI (Recommended)", "Not-started and dead jobs (Recommended)", "Hide it, keep a copy (Recommended)", "Show removed lines in red (Recommended)", "Add 'Delete all dead jobs' (Recommended)", "Tests + the phone job (Recommended)", write-up agreed "Yes, save it (Recommended)", agreed as FR93-FR97 and AC91-AC96 with AC50 amended in requirements commit 2428c7f: the M52 redo #3 passed steps 0-6 and job 763cdd49 reached sign-off; the owner asked for five changes and chose to build them before one more phone run. Precedent M51zzza-M51zzzc and M51zzze (inserted before M52 after earlier 2026-10-25 sessions). Batch order M51zzzf (FR94 server) -> M51zzzg (FR93 pop-up + FR94 phone window) -> M51zzzh (FR95) -> M51zzzi (FR96 server) -> M51zzzj (FR96 phone) -> M51zzzk (FR97 server) -> M51zzzl (FR97 phone + AC96 end of batch) -> M52, ordered by integration risk: the job engine first.
+
+## M51zzzk — Through the server, a ready-for-sign-off or approved job lists its changed files and serves each whole file with added and removed lines marked in place
+
+Status: TODO
+
+### Outcome
+
+FR97, server half (owner decision 2026-10-25 after the M52 redo #3 (requirements Decisions, "After the M52 redo #3: progress pop-up with live AI words, delete jobs, whole changed file"), "Build first, one test after (Recommended)", "Both, sentences + live AI (Recommended)", "Not-started and dead jobs (Recommended)", "Hide it, keep a copy (Recommended)", "Show removed lines in red (Recommended)", "Add 'Delete all dead jobs' (Recommended)", "Tests + the phone job (Recommended)", write-up agreed "Yes, save it (Recommended)", agreed as FR93-FR97 and AC91-AC96 with AC50 amended in requirements commit 2428c7f). Owner quote: "On a finished job you should have a button that shows the files changed and clicking on them shows you the full code in that file with new code highlighted". New read-only job routes (paths and shapes the task's, added to shared/api.ts) beside the sign-off view (server/src/jobs/signOff.ts:48, jobRoutes.ts:163): for a ready_for_sign_off job (from the worktree's branch) or an approved job (from its kept branch; the worktree is gone), the list of files the job changed with lines added and removed (FR72), and for one file the whole file as on the branch's final commit with added lines and removed lines marked at the place they were removed; a deleted file is served whole as removed; a file the Mac reads as not plain text, or longer than 5 000 lines, is refused with a reason in words; other states are refused. Existing tests: the owner OK of 2026-10-25 (AC96) is a standing OK scoped to FR93-FR97: it covers updating existing tests that assert only behaviour FR93-FR97 replace (Cancel on a not-started job, the old change-box position, job model replies received in one piece, the old in-line sign-off diff), each such edit listed by commit in requirements Decisions; any other existing-test edit needs the owner's OK first (stop and ask); new tests are added freely. Focused tests only; the full server and mobile suites run once, at the end of the batch (AC96, M51zzzl). Server (C4, C16): no mobile change, no live action, no restart. Signals: none (one route file plus a helper, 2-3 worker tasks, one outcome).
+
+Owns: FR97. Traces to: FR97, FR72, AC95.
+
+### Architecture
+
+C4, C16 (jobs and projects, D-M36-1)
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M51zzzk-AC1**: Through HTTP requests to a test server with a real git fixture, a ready_for_sign_off job lists its changed files with lines added and removed, and serves a changed file whole as on the worktree's branch with each line marked added, removed (at the place it was removed) or unchanged.
+- [ ] **M51zzzk-AC2**: The same through HTTP for an approved job whose worktree is gone, read from its kept branch; a deleted file is served whole as removed; a file later removed by a send-back round is shown as on the branch's final commit.
+- [ ] **M51zzzk-AC3**: Server tests show a file that is not plain text and a file longer than 5 000 lines are refused with a reason in words, and that the routes refuse jobs in every other state.
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planned 2026-10-25 (after requirements commit 2428c7f). Size/shape: 3 criteria (run it); shape OK (HTTP requests to a test server). Operational signals: none.
+- Ordering: Inserted after M51zzze and before M52 on 2026-10-25 by the owner decision 2026-10-25 after the M52 redo #3 (requirements Decisions, "After the M52 redo #3: progress pop-up with live AI words, delete jobs, whole changed file"), "Build first, one test after (Recommended)", "Both, sentences + live AI (Recommended)", "Not-started and dead jobs (Recommended)", "Hide it, keep a copy (Recommended)", "Show removed lines in red (Recommended)", "Add 'Delete all dead jobs' (Recommended)", "Tests + the phone job (Recommended)", write-up agreed "Yes, save it (Recommended)", agreed as FR93-FR97 and AC91-AC96 with AC50 amended in requirements commit 2428c7f: the M52 redo #3 passed steps 0-6 and job 763cdd49 reached sign-off; the owner asked for five changes and chose to build them before one more phone run. Precedent M51zzza-M51zzzc and M51zzze (inserted before M52 after earlier 2026-10-25 sessions). Batch order M51zzzf (FR94 server) -> M51zzzg (FR93 pop-up + FR94 phone window) -> M51zzzh (FR95) -> M51zzzi (FR96 server) -> M51zzzj (FR96 phone) -> M51zzzk (FR97 server) -> M51zzzl (FR97 phone + AC96 end of batch) -> M52, ordered by integration risk: the job engine first.
+
+## M51zzzl — On the phone, Files changed lists a finished job's files and opens each whole file with green and red lines, and the batch's full server and mobile suites pass
+
+Status: TODO
+
+### Outcome
+
+FR97, phone half, and AC96 end of batch (owner decision 2026-10-25 after the M52 redo #3 (requirements Decisions, "After the M52 redo #3: progress pop-up with live AI words, delete jobs, whole changed file"), "Build first, one test after (Recommended)", "Both, sentences + live AI (Recommended)", "Not-started and dead jobs (Recommended)", "Hide it, keep a copy (Recommended)", "Show removed lines in red (Recommended)", "Add 'Delete all dead jobs' (Recommended)", "Tests + the phone job (Recommended)", write-up agreed "Yes, save it (Recommended)", agreed as FR93-FR97 and AC91-AC96 with AC50 amended in requirements commit 2428c7f). On a job that is ready_for_sign_off or approved, a "Files changed" button lists the files the job changed with lines added and removed; tapping one opens a read-only view of the whole file from M51zzzk's routes, added lines highlighted green, removed lines shown in red at the place they were removed, a deleted file whole in red, and the refusal for non-text or over-5 000-line files in words. Today's in-line diff at sign-off may be replaced by this view. Then the end-of-batch check for AC91-AC95 (AC96): server typecheck and the full server suite (run in foreground groups: the whole suite takes about 16 minutes, over the 10-minute shell limit) and mobile typecheck and the full mobile suite pass with counts recorded, and every existing test edited in the batch asserted only behaviour FR93-FR97 replace and is listed by commit in requirements Decisions. Existing tests: the owner OK of 2026-10-25 (AC96) is a standing OK scoped to FR93-FR97: it covers updating existing tests that assert only behaviour FR93-FR97 replace (Cancel on a not-started job, the old change-box position, job model replies received in one piece, the old in-line sign-off diff), each such edit listed by commit in requirements Decisions; any other existing-test edit needs the owner's OK first (stop and ask); new tests are added freely. Focused tests only; the full server and mobile suites run once, at the end of the batch (AC96, M51zzzl). Phone (C1, C2) plus the batch check. Signals: none (C1/C2, about 3 production files, 3 worker tasks; one outcome plus its batch-closing check, as M51zzzc and M51zzze). After it is DONE, M52 (AC50 amended) is next: server restart with the owner's OK, Mac readiness re-check, then the phone run.
+
+Owns: none owned. Traces to: FR97, FR93, FR94, FR95, FR96, AC95, AC96, AC50.
+
+### Architecture
+
+C1, C2
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M51zzzl-AC1**: Mobile tests show the Files changed button only on ready_for_sign_off and approved jobs, and that it lists each changed file with its lines added and removed.
+- [ ] **M51zzzl-AC2**: Mobile tests show the file view's added lines in green, removed lines in red at their place, unchanged lines plain, a deleted file wholly red, and the refusal wording for a non-text or over-5 000-line file.
+- [ ] **M51zzzl-AC3**: End of batch for AC91-AC95 (AC96): `cd server && bun run typecheck` and the full server `bun test` suite (in foreground groups) pass, and `cd mobile && bun run typecheck` and the full mobile `bun test` suite pass, with counts recorded; every existing test edited since M51zzzf's Baseline asserted only behaviour FR93-FR97 replace (Cancel on a not-started job, the old change-box position, job model replies received in one piece, the old in-line sign-off diff) and each such edit is listed by commit in requirements Decisions.
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Planned 2026-10-25 (after requirements commit 2428c7f). Size/shape: 3 criteria (run it); shape OK (mobile test suite over the Job screen plus the batch's full suites; live proof is M52/AC50). Operational signals: none. Not split: one outcome (FR97 phone) plus its batch-closing check (AC96), as M51zzzc paired FR91 with AC88.
+- Full server suite takes about 16 minutes, over the 10-minute shell cap: tell agents to run it as foreground groups, never in the background (memory: server-suite-over-shell-limit).
+- Ordering: Inserted after M51zzze and before M52 on 2026-10-25 by the owner decision 2026-10-25 after the M52 redo #3 (requirements Decisions, "After the M52 redo #3: progress pop-up with live AI words, delete jobs, whole changed file"), "Build first, one test after (Recommended)", "Both, sentences + live AI (Recommended)", "Not-started and dead jobs (Recommended)", "Hide it, keep a copy (Recommended)", "Show removed lines in red (Recommended)", "Add 'Delete all dead jobs' (Recommended)", "Tests + the phone job (Recommended)", write-up agreed "Yes, save it (Recommended)", agreed as FR93-FR97 and AC91-AC96 with AC50 amended in requirements commit 2428c7f: the M52 redo #3 passed steps 0-6 and job 763cdd49 reached sign-off; the owner asked for five changes and chose to build them before one more phone run. Precedent M51zzza-M51zzzc and M51zzze (inserted before M52 after earlier 2026-10-25 sessions). Batch order M51zzzf (FR94 server) -> M51zzzg (FR93 pop-up + FR94 phone window) -> M51zzzh (FR95) -> M51zzzi (FR96 server) -> M51zzzj (FR96 phone) -> M51zzzk (FR97 server) -> M51zzzl (FR97 phone + AC96 end of batch) -> M52, ordered by integration risk: the job engine first.
+
 ## M52 — Ken Code jobs proven live on the owner's iPhone in Expo Go
 
 Status: BLOCKED
 
 ### Outcome
 
-Gated on FR62: not started until M35 is DONE and the owner's FR62(a)-(c) choices (queue mode; job model and num_ctx; turn, wall-clock, attempt caps and job time budget) are recorded in Decisions of .harness/requirements.md. After M51 is DONE, and (amended AC50, 2026-10-19) only after AC61 passes (M51zu and M51zv DONE), the owner on their iPhone in Expo Go against the Mac creates a TypeScript project from the kit, asks for a small change, answers any questions, approves the scenarios, watches the job progress (closing and reopening the app once), sees one package request or a deliberately staged one, and approves at sign-off; chat is refused while the job runs; afterwards the branch exists on the Mac and is not merged. Screenshots and the job record are kept as evidence; the screenshots also show the FR85 ☰ menu open and the Projects create form visible with the keyboard open (FR86). Any restart of com.harness.server is asked first. A step that fails is recorded and brought to the owner, not repeated until it passes. Proof only; one signal IMPLEMENTATION_PLUS_LIVE_PROOF, not split. (AC64, 2026-10-20) It also waits behind M51zw, M51zx and M51zy: it starts only after AC64 passes (M51zy DONE) or the owner decides otherwise. (AC66, 2026-10-20) AC64 no longer gates it (M51zy DEFERRED); it now waits behind M51zz, M51zza, M51zzb and M51zzc: it starts only after AC66 passes (M51zzc DONE) or the owner decides otherwise. (AC69, 2026-10-21) AC66 no longer gates it (M51zzc DONE, AC66 passed, 1807e3a); it now waits behind M51zzd, M51zze and M51zzf: it starts only after AC69 passes (M51zzf DONE) or the owner decides otherwise. (AC72, 2026-10-21) AC69 no longer gates it (M51zzf DONE, AC69 passed at exactly 3 of 5, 90aae8c); it now waits behind M51zzg, M51zzh and M51zzi: it starts only after AC72 passes (M51zzi DONE) or the owner decides otherwise. (AC85, 2026-10-24) AC72 no longer gates it (M51zzi DEFERRED); M51zzz DONE (AC85 passed, 56e4efd) cleared the gate. (AC50 amended 2026-10-25, owner decision 2026-10-25 during the M52 phone session (requirements Decisions, "During the M52 phone session: project to jobs, a project filter, and the name warning"), "Build it first, then test", "Jobs screen, filtered (Recommended)", "Starts on 'All' (Recommended)", "Yes, fix it too (Recommended)", write-up agreed "Yes, save it (Recommended)", agreed as FR89, FR90, FR91, AC86-AC88 with AC50 amended in requirements commit 8a3978b) Phone steps 0-2 passed on 2026-10-25 (screenshots .harness/evidence/M52/owner-session-2026-10-25/), then the session paused for FR89-FR91: it now waits behind M51zzza, M51zzzb and M51zzzc and starts only after AC86-AC88 pass (M51zzzc DONE) or the owner decides otherwise; it is then redone from step 0, reusing the project m52-ts created on 2026-10-25 rather than creating another; the screenshots also show tapping m52-ts on Projects to open its jobs and the Jobs screen's project filter in use; before the session a read-only check confirms the bundle host serves the FR89-FR91 code. Still BLOCKED on the owner's phone session. (2026-10-25, M52 redo) The redo from step 0 failed at FR89 on the live phone (Jobs from a project tap had no project choices; Create said "Pick a project first."); diagnosis M52-T4 GAP_WITHIN_REQUIREMENTS (.harness/evidence/M52/redo-diagnosis.md); owner chose "Fix it first, then retest": it now waits behind M51zzzd and starts only after M51zzzd is DONE or the owner decides otherwise; it is then redone from step 0, reusing m52-ts. Still BLOCKED on the owner's phone session. (AC50 amended again 2026-10-25, owner decision 2026-10-25 during the M52 phone redo at 07:19 (requirements Decisions, "During the M52 phone redo: job questions one at a time"), "Build it first, then test", settings button "No, leave it", after the last answer "Check page, then Send (Recommended)", write-up agreed "Yes, save it (Recommended)" including the OK to update existing mobile tests that assert only the old all-on-one-screen layout, agreed as FR92, AC89-AC90 with AC50 amended in requirements commit 9f112cf) The redo #2 from step 0 reached step 6 at 07:19 (steps 0-5 worked; screenshot .harness/evidence/M52/owner-session-2026-10-25-redo2/01-0719-job-questions-all-on-one-screen.png) and the owner asked for the job questions one at a time (FR92): it now waits behind M51zzze and starts only after AC89-AC90 pass (M51zzze DONE) or the owner decides otherwise; it is then redone from step 0, still reusing m52-ts; if the job asks questions the screenshots also show one question on screen, Back used once, and the check page (FR92); before the session a read-only check confirms the bundle host serves the FR92 code; the job left waiting for answers at 07:19 is not used. Still BLOCKED on the owner's phone session. (2026-10-25, redo #3) The redo #3 from step 0 (10:24-11:50) covered steps 0-6 and took job 763cdd49-52c0-4279-add7-67b313b9bb38 to ready for sign-off; the owner then asked for five new changes, chose "Build first, one test after (Recommended)", and approves job 763cdd49 now: M52 now waits behind a roast-requirements round (fresh session) for those five changes and the milestones it produces (implemented and reviewed), then one more phone run covering the new screens and the leftover steps 7-10. Still BLOCKED.
+Gated on FR62: not started until M35 is DONE and the owner's FR62(a)-(c) choices (queue mode; job model and num_ctx; turn, wall-clock, attempt caps and job time budget) are recorded in Decisions of .harness/requirements.md. After M51 is DONE, and (amended AC50, 2026-10-19) only after AC61 passes (M51zu and M51zv DONE), the owner on their iPhone in Expo Go against the Mac creates a TypeScript project from the kit, asks for a small change, answers any questions, approves the scenarios, watches the job progress (closing and reopening the app once), sees one package request or a deliberately staged one, and approves at sign-off; chat is refused while the job runs; afterwards the branch exists on the Mac and is not merged. Screenshots and the job record are kept as evidence; the screenshots also show the FR85 ☰ menu open and the Projects create form visible with the keyboard open (FR86). Any restart of com.harness.server is asked first. A step that fails is recorded and brought to the owner, not repeated until it passes. Proof only; one signal IMPLEMENTATION_PLUS_LIVE_PROOF, not split. (AC64, 2026-10-20) It also waits behind M51zw, M51zx and M51zy: it starts only after AC64 passes (M51zy DONE) or the owner decides otherwise. (AC66, 2026-10-20) AC64 no longer gates it (M51zy DEFERRED); it now waits behind M51zz, M51zza, M51zzb and M51zzc: it starts only after AC66 passes (M51zzc DONE) or the owner decides otherwise. (AC69, 2026-10-21) AC66 no longer gates it (M51zzc DONE, AC66 passed, 1807e3a); it now waits behind M51zzd, M51zze and M51zzf: it starts only after AC69 passes (M51zzf DONE) or the owner decides otherwise. (AC72, 2026-10-21) AC69 no longer gates it (M51zzf DONE, AC69 passed at exactly 3 of 5, 90aae8c); it now waits behind M51zzg, M51zzh and M51zzi: it starts only after AC72 passes (M51zzi DONE) or the owner decides otherwise. (AC85, 2026-10-24) AC72 no longer gates it (M51zzi DEFERRED); M51zzz DONE (AC85 passed, 56e4efd) cleared the gate. (AC50 amended 2026-10-25, owner decision 2026-10-25 during the M52 phone session (requirements Decisions, "During the M52 phone session: project to jobs, a project filter, and the name warning"), "Build it first, then test", "Jobs screen, filtered (Recommended)", "Starts on 'All' (Recommended)", "Yes, fix it too (Recommended)", write-up agreed "Yes, save it (Recommended)", agreed as FR89, FR90, FR91, AC86-AC88 with AC50 amended in requirements commit 8a3978b) Phone steps 0-2 passed on 2026-10-25 (screenshots .harness/evidence/M52/owner-session-2026-10-25/), then the session paused for FR89-FR91: it now waits behind M51zzza, M51zzzb and M51zzzc and starts only after AC86-AC88 pass (M51zzzc DONE) or the owner decides otherwise; it is then redone from step 0, reusing the project m52-ts created on 2026-10-25 rather than creating another; the screenshots also show tapping m52-ts on Projects to open its jobs and the Jobs screen's project filter in use; before the session a read-only check confirms the bundle host serves the FR89-FR91 code. Still BLOCKED on the owner's phone session. (2026-10-25, M52 redo) The redo from step 0 failed at FR89 on the live phone (Jobs from a project tap had no project choices; Create said "Pick a project first."); diagnosis M52-T4 GAP_WITHIN_REQUIREMENTS (.harness/evidence/M52/redo-diagnosis.md); owner chose "Fix it first, then retest": it now waits behind M51zzzd and starts only after M51zzzd is DONE or the owner decides otherwise; it is then redone from step 0, reusing m52-ts. Still BLOCKED on the owner's phone session. (AC50 amended again 2026-10-25, owner decision 2026-10-25 during the M52 phone redo at 07:19 (requirements Decisions, "During the M52 phone redo: job questions one at a time"), "Build it first, then test", settings button "No, leave it", after the last answer "Check page, then Send (Recommended)", write-up agreed "Yes, save it (Recommended)" including the OK to update existing mobile tests that assert only the old all-on-one-screen layout, agreed as FR92, AC89-AC90 with AC50 amended in requirements commit 9f112cf) The redo #2 from step 0 reached step 6 at 07:19 (steps 0-5 worked; screenshot .harness/evidence/M52/owner-session-2026-10-25-redo2/01-0719-job-questions-all-on-one-screen.png) and the owner asked for the job questions one at a time (FR92): it now waits behind M51zzze and starts only after AC89-AC90 pass (M51zzze DONE) or the owner decides otherwise; it is then redone from step 0, still reusing m52-ts; if the job asks questions the screenshots also show one question on screen, Back used once, and the check page (FR92); before the session a read-only check confirms the bundle host serves the FR92 code; the job left waiting for answers at 07:19 is not used. Still BLOCKED on the owner's phone session. (2026-10-25, redo #3) The redo #3 from step 0 (10:24-11:50) covered steps 0-6 and took job 763cdd49-52c0-4279-add7-67b313b9bb38 to ready for sign-off; the owner then asked for five new changes, chose "Build first, one test after (Recommended)", and approves job 763cdd49 now: M52 now waits behind a roast-requirements round (fresh session) for those five changes and the milestones it produces (implemented and reviewed), then one more phone run covering the new screens and the leftover steps 7-10. Still BLOCKED. (AC50 amended 2026-10-25, owner decision 2026-10-25 after the M52 redo #3 (requirements Decisions, "After the M52 redo #3: progress pop-up with live AI words, delete jobs, whole changed file"), "Build first, one test after (Recommended)", "Both, sentences + live AI (Recommended)", "Not-started and dead jobs (Recommended)", "Hide it, keep a copy (Recommended)", "Show removed lines in red (Recommended)", "Add 'Delete all dead jobs' (Recommended)", "Tests + the phone job (Recommended)", write-up agreed "Yes, save it (Recommended)", agreed as FR93-FR97 and AC91-AC96 with AC50 amended in requirements commit 2428c7f) It now waits behind M51zzzf, M51zzzg, M51zzzh, M51zzzi, M51zzzj, M51zzzk and M51zzzl and starts only after AC91-AC96 pass (M51zzzl DONE) or the owner decides otherwise; then com.harness.server is restarted for the new code only after the owner agrees, a read-only check confirms the server and bundle host serve it, and one phone run covers FR93-FR97 and the leftover steps (close/reopen while a job runs, chat refused while it runs, a package request or none reported, sign-off approved with the Branch line), reusing m52-ts; steps already passed need not be redone unless the owner asks. Still BLOCKED.
 
-Owns: none owned. Traces to: AC50, AC86, AC87, AC88, AC89, AC90.
+Owns: none owned. Traces to: AC50, AC86, AC87, AC88, AC89, AC90, AC91, AC92, AC93, AC94, AC95, AC96.
 
 ### Architecture
 
@@ -2017,8 +2298,8 @@ C1, C2, C3, C4, C5, C7, C8, C10, C11; new job/project component pending owner ag
 
 ### Acceptance Criteria
 
-- [ ] **M52-AC1**: If the server is not already running code at or after M51zzze's last commit (so the bundle host serves the FR85/FR86 fixes, the FR89-FR91 code and the FR92 code), the owner is asked and agrees before it is restarted (answer recorded verbatim); a read-only readiness check shows the server and the bundle host serving that code, including the FR89-FR91 and FR92 code.
-- [ ] **M52-AC2**: Screenshots from the owner's iPhone in Expo Go, from a session redone from step 0 after AC86-AC88 and AC89-AC90 pass, show: the TypeScript project m52-ts (created from the kit on 2026-10-25, reused rather than created again); tapping m52-ts on Projects opening the Jobs screen showing its jobs (FR89); the Jobs screen's project filter in use (FR90); a new job asked for; its questions (if any) answered, with one question on screen, Back used once, and the check page before Send (FR92), and its scenarios approved; the job screen during the run, before and after closing and reopening the app; a package request (real or deliberately staged) answered; the FR85 ☰ menu open; and the Projects create form visible with the keyboard open (FR86).
+- [ ] **M52-AC1**: If the server is not already running code at or after M51zzzl's last commit (M51zzzf, M51zzzi and M51zzzk change server code, so a restart is expected; the bundle host must also serve the FR93-FR97 phone code), the owner is asked and agrees before it is restarted (answer recorded verbatim); a read-only readiness check then shows the server and the bundle host serving that code, including the FR93-FR97 code.
+- [ ] **M52-AC2**: Screenshots from the owner's iPhone in Expo Go, from a phone run after AC91-AC96 pass, reusing m52-ts, show: the progress pop-up with live AI words on a clarifying job and on a running job (FR93, FR94); the "What should change?" box above Approve and Reject (FR95); deleting a job and "Delete all dead jobs" (FR96); the Files changed list and a whole-file view (FR97); the job screen during the run before and after closing and reopening the app; and a package request answered (or none appearing, reported). The steps already passed on 2026-10-25 (the FR85 menu open, the Projects create form with the keyboard open (FR86), tapping m52-ts to open its jobs (FR89), the Jobs project filter (FR90), and the job questions one at a time with Back and the check page (FR92); screenshots .harness/evidence/M52/owner-session-2026-10-25/, -redo/, -redo2/, -redo3/) need not be redone unless the owner asks.
 - [ ] **M52-AC3**: A screenshot shows chat refused with "A coding job is running — wait for it or stop it" while the job runs, and one shows the sign-off screen and the job *approved* with its branch named.
 - [ ] **M52-AC4**: Afterwards a read-only check on the Mac shows the branch `ken-code/<job id>` exists, is not merged into the project's checked-out branch and was not pushed; the screenshots and the job record are saved under `.harness/evidence/M52/`.
 
@@ -2107,3 +2388,4 @@ On a finished job you should have a button that shows the files changed and clic
   Attempts made: 1. T1, T2, T3, T5 readiness checks (T5 READY). 2. Session 05:49 steps 0-2, paused for FR89-FR91. 3. Redo 06:40 failed at step 3 -> M51zzzd. 4. Redo #2 07:19 reached step 6, paused for FR92 -> M51zzze. 5. Redo #3 10:24-11:50: steps 0-6 OK, job 763cdd49 ready for sign-off (screenshots .harness/evidence/M52/owner-session-2026-10-25-redo3/); owner decision "Build first, one test after (Recommended)".
   Remaining issue: M52 now waits on (a) a roast-requirements round in a fresh session agreeing the five changes (chatty progress pop-up from a clarifying job; the same pop-up while running; 'What should change?' box above Approve and Reject; delete waiting jobs; changed-files list on a finished job with full file code and new lines highlighted), (b) the milestones that round produces, implemented and reviewed (DONE), then (c) one more phone run, after a read-only Mac readiness re-check, covering the new screens plus the leftover steps: step 7 close/reopen while a job runs, step 8 chat refused while a job runs, step 9 package request (none appeared in job 763cdd49), step 10 sign-off approved with the Branch line (job 763cdd49 may be approved by the owner now; if a screenshot of that arrives it is filed under .harness/evidence/M52/owner-session-2026-10-25-redo3/). M52-AC4's branch check runs after that run.
   Recommended decision: run roast-requirements in a fresh session for the five changes; then implement the resulting milestones; then lift this BLOCKED for the readiness re-check and the final phone run.
+- Waiting on AC91-AC96 (2026-10-25, planning for FR93-FR97, AC91-AC96 and AC50 amended, owner decision 2026-10-25 after the M52 redo #3 (requirements Decisions, "After the M52 redo #3: progress pop-up with live AI words, delete jobs, whole changed file"), "Build first, one test after (Recommended)", "Both, sentences + live AI (Recommended)", "Not-started and dead jobs (Recommended)", "Hide it, keep a copy (Recommended)", "Show removed lines in red (Recommended)", "Add 'Delete all dead jobs' (Recommended)", "Tests + the phone job (Recommended)", write-up agreed "Yes, save it (Recommended)", agreed as FR93-FR97 and AC91-AC96 with AC50 amended in requirements commit 2428c7f): M51zzzf (FR94 server: live words served, calls unchanged), M51zzzg (FR93 progress pop-up + FR94 phone window), M51zzzh (FR95 change box), M51zzzi (FR96 server delete), M51zzzj (FR96 phone delete), M51zzzk (FR97 server files view) and M51zzzl (FR97 phone view + AC96 end of batch) inserted after M51zzze and before M52. Human Escalation Contract addendum: the BLOCKED escalation above still stands (the owner's phone session), and in addition M52 must not start until M51zzzl is DONE or the owner decides otherwise. After that: (1) a restart of com.harness.server for the new server code, asked first (owner OK required, answer recorded verbatim); (2) a read-only Mac readiness re-check (server and bundle host serve the FR93-FR97 code, iPhone online, queue free, m52-ts reusable); (3) the phone run per AC50 as amended. M52-AC1 and M52-AC2 updated to match amended AC50 (AC1: code at or after M51zzzl's last commit, restart expected with owner OK; AC2: FR93-FR97 screenshots plus the leftover steps; earlier passed steps need not be redone). Status kept BLOCKED; current_milestone moved to M51zzzf.
