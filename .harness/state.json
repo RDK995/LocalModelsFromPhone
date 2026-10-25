@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M51zzzj",
+  "current_milestone": "M51zzzk",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -37844,10 +37844,10 @@
         "FR97"
       ],
       "traces": "FR97, FR72, AC95",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "a2b25e4a0808b8bb2f948480cdea0ed56ab67a77 on m51zzzk-changed-files-server",
       "as_built": null,
       "criteria": [
         {
@@ -37869,7 +37869,20 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M51zzzk-T1",
+          "title": "changedFiles.ts helper + JobService changedFiles/changedFile + GET /v1/jobs/{id}/files and /file routes + shared types, tests for AC1 and AC3",
+          "packet": ".harness/tasks/M51zzzk-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "two new read-only job routes and a git-reading helper with a real-git test oracle"
+          },
+          "attempts": []
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
