@@ -1907,49 +1907,7 @@ FR89 (owner decision 2026-10-25 during the M52 phone session (requirements Decis
 
 Owns: FR89. Traces to: FR89, AC86, AC50.
 
-### Architecture
-
-C1
-
-### As-Built
-
-.harness/as-built/M51zzzb.md — RECORDED: 5 of 8 files attributed, C1 observed, 0 cross-component edges; claim mismatches NONE
-
-### Acceptance Criteria
-
-- [x] **M51zzzb-AC1**: Mobile tests show every project row on the Projects screen is tappable and that tapping a row opens the Jobs screen with that project passed to it.
-- [x] **M51zzzb-AC2**: Mobile tests show the Jobs screen opened from a project tap starts filtered to that project, with that project preselected in the New job form when it is ready and nothing preselected when it is not.
-- [x] **M51zzzb-AC3**: Mobile tests show that opening Jobs from the ☰ menu after a project tap still starts on "All".
-- [x] **M51zzzb-AC4**: The focused mobile tests for the Projects and Jobs screens pass (new and existing, any existing-test edit only with the owner's OK), `cd mobile && bun run typecheck` exits 0, and the diff from Baseline changes no server file.
-
-### Baseline
-
-f0e8405812a12e1a985f3d00c1539bfc5573f1ae on m51zzzb-project-tap-opens-jobs (tree clean apart from three untracked owner research files under reports/ and research_notes/, left untouched and uncommitted)
-
-### Evidence
-
-- M51zzzb-AC1: projectToJobs.structure.test.ts 'M51zzzb-AC1: every row is a TouchableOpacity that pushes the Jobs route for its project, with no status condition'; projectJobsRoute.test.ts 'M51zzzb-AC1: project tap route' (commit e99d2b7)
-- M51zzzb-AC2: projectJobsRoute.test.ts 'M51zzzb-AC2: Jobs reads the parameter' (4 tests); projectToJobs.structure.test.ts 'M51zzzb-AC2: reads the parameter, sets the filter outside the focus effect, preselects once per value' (commit e99d2b7)
-- M51zzzb-AC3: projectJobsRoute.test.ts 'M51zzzb-AC3: the menu route has no parameter'; projectToJobs.structure.test.ts 'M51zzzb-AC3: the filter still starts on All, nothing is stored, and the menu route has no parameter' (commit e99d2b7)
-- M51zzzb-AC4: verifier run: 189 pass / 0 fail across 9 focused files, tsc --noEmit exit 0; git diff 61fd91e -- '*.test.ts' empty; no server/ or shared/ change (commit e99d2b7)
-- Tasks: T1 project tap to filtered Jobs — Mid (ORDINARY_IMPLEMENTATION: RN wiring across two screens plus pure helper, oracle partly structural), attempt 3, PASS; verifier .harness/evidence/M51zzzb-T1-verifier.log; commit e99d2b7
-
-### Validation
-
-- `cd mobile && bun test src/ui/projectJobsRoute.test.ts src/app-routing/projectToJobs.structure.test.ts src/app-routing/jobsProjectFilter.structure.test.ts src/app-routing/jobsScreens.structure.test.ts src/app-routing/keyboardHandling.test.ts src/ui/screenLook.test.ts src/ui/projectsScreen.test.ts src/ui/jobsProjectFilter.test.ts src/ui/jobsScreen.test.ts && bun run typecheck; and from the repo root: git diff --stat f0e8405812a12e1a985f3d00c1539bfc5573f1ae HEAD -- server shared (expect empty)`
-
-### Review
-- Cycle 1: PASS (Mid tier, sonnet reviewer; diff f0e8405..1f71327; per-criterion AC1-AC4 PASS; findings 0/0/0; validation re-run: 9 focused mobile files 189 pass/0 fail, mobile typecheck 0, no server/shared diff, no pre-existing test edited; log .harness/evidence/M51zzzb-review.log).
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Planning note: Planned 2026-10-25 (after requirements commit 8a3978b). Size/shape: 4 criteria (run it); shape OK (the mobile app's own test suite over its screens, as M51zu/M51zv; live proof on the iPhone is M52/AC50). Operational signals: none.
-- Ordering: inserted after M51zzz and before M52 by the owner decision 2026-10-25 during the M52 phone session (requirements Decisions, "During the M52 phone session: project to jobs, a project filter, and the name warning"), "Build it first, then test", "Jobs screen, filtered (Recommended)", "Starts on 'All' (Recommended)", "Yes, fix it too (Recommended)", write-up agreed "Yes, save it (Recommended)", agreed as FR89, FR90, FR91, AC86-AC88 with AC50 amended in requirements commit 8a3978b: M51zzza (FR90: Jobs project filter, AC86 filter half) -> M51zzzb (FR89: tap a project on Projects to open its jobs, AC86 tap half) -> M51zzzc (FR91: name warning waits, AC87; AC88 end-of-batch mobile typecheck and full suite) -> M52 (AC50 amended: phone session redone from step 0, reusing m52-ts). Filter first because the tap destination is the filtered Jobs screen, so FR89 builds on FR90's filter.
-- Not unit-testable here: whether a Jobs screen already open in the navigation stack picks up a new project parameter (effect keyed on the parameter, so it should); confirm in the M52 phone session (AC50 amended covers tapping m52-ts).
+Detail: `.harness/archive/M51zzzb.md`
 
 ## M51zzzc — The project-name warning appears only for a bad name or an empty Create, and the batch's full mobile suite passes
 
@@ -2009,7 +1967,7 @@ C1
 
 ## M52 — Ken Code jobs proven live on the owner's iPhone in Expo Go
 
-Status: BLOCKED
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -2079,3 +2037,4 @@ C1, C2, C3, C4, C5, C7, C8, C10, C11; new job/project component pending owner ag
 - Owner report 2026-10-25 05:49-05:50 (phone session, steps 0-2 of the 2026-10-19 escalation contract, run before the Mac readiness re-check). Screenshots filed at .harness/evidence/M52/owner-session-2026-10-25/: 01-menu-open.png (FR85 ☰ menu open: Projects, Jobs, Models, Settings), 02-create-form-keyboard-open.png (FR86: name box, kit choice and Create visible above the keyboard; the empty-name hint "Use only letters, numbers and dashes in the name (up to 64)." showing before typing), 03-m52-ts-created.png (m52-ts, TypeScript, ready). Steps 0-2 worked. Owner then asked for a new feature, quote: "ATM when you create a project you can't click on it. You should be able to click on a project and see the jobs under it on the job screen. Also if you just got to the job screen you should be able to filter by project because atm it's just loads of jobs for all different projects". Not in M52's scope (proof only) and not covered by agreed requirements.
 - Owner decision 2026-10-25: "Build it first, then test" (offered: "Finish test, then build (Recommended)" / "Build it first, then test") - pause the M52 phone session at step 2; agree the feature (tap a project to open the Jobs screen showing that project's jobs; filter the Jobs screen by project) via roast-requirements, implement and review it, then redo the phone session from step (0). m52-ts already exists on the Mac; whether the rerun reuses it or uses a new name is for planning. M52 stays BLOCKED until then; the Mac readiness re-check is still owed before the rerun.
 - Waiting on AC86-AC88 (2026-10-25, planning for FR89, FR90, FR91, AC86-AC88 and AC50 amended, owner decision 2026-10-25 during the M52 phone session (requirements Decisions, "During the M52 phone session: project to jobs, a project filter, and the name warning"), "Build it first, then test", "Jobs screen, filtered (Recommended)", "Starts on 'All' (Recommended)", "Yes, fix it too (Recommended)", write-up agreed "Yes, save it (Recommended)", agreed as FR89, FR90, FR91, AC86-AC88 with AC50 amended in requirements commit 8a3978b): M51zzza (FR90 Jobs project filter), M51zzzb (FR89 tap a project to open its jobs) and M51zzzc (FR91 name warning, AC88 end-of-batch mobile suite) inserted before M52. Human Escalation Contract addendum: the BLOCKED escalation above still stands (the owner's phone session), and in addition M52 must not start until M51zzzc is DONE or the owner decides otherwise. The phone session is redone from step (0), reusing m52-ts (already on the Mac); the 2026-10-25 screenshots for steps 0-2 stay filed as evidence of that run but AC2 needs the redone session. M52-AC1 and M52-AC2 updated to match amended AC50 (AC1: code at or after M51zzzc's last commit, bundle host serving FR89-FR91; AC2: m52-ts reused, project tap and filter screenshots). Status kept BLOCKED; current_milestone moved to M51zzza. The Mac readiness re-check is still owed before the rerun (the bundle host must serve the new mobile code).
+- Blocked lifted (2026-10-25, after M51zzzc DONE b73685d): the AC86-AC88 gate is cleared. Owner asked in session 2026-10-25: "...Before you pick up the phone, the Mac needs a quick check that it's serving the new screens, and it may need a restart, which I'd ask you about first. Do you want to start that now?" - answered verbatim: "Yes, check the Mac now". Status BLOCKED -> IN_PROGRESS for the read-only Mac readiness re-check (M52-AC1); no restart without a separate owner OK. Branch m52-iphone-proof fast-forwarded ab8e84e -> b73685d (ff-only, contains M51zzza-M51zzzc); Baseline kept as recorded (6897e53 on m52-iphone-proof). current_milestone M51zzzc -> M52. Archiving at phase open: milestones.md 2081 lines; M51zzzb (DONE, not the most recently settled) moved unchanged to .harness/archive/M51zzzb.md (53 lines; 2081 - 54 section lines + 12 stub lines = 2039, reconciled); every other settled milestone was already archived, M51zzzc is protected as most recently settled and M52 is active, so the file stays over 400 lines from 160 archived stubs.
