@@ -338,3 +338,37 @@ describe("delete all dead jobs (FR96)", () => {
     }
   }, 120000);
 });
+
+describe("delete refuses a job that has started work (FR96)", () => {
+  it("M51zzzi-AC1: a job paused waiting for a package with a worktree is refused with 409, record bytes unchanged, still listed", async () => {
+    const id = written("waiting_for_you", {
+      waiting_for: "package",
+      worktree: { path: join(worktreesDir, "hand-written-paused"), branch: "ken-code/hand-written-paused", base_commit: "0".repeat(40) },
+    });
+    const before = readFileSync(recordFile(id), "utf-8");
+    const res = await post(`/v1/jobs/${id}/delete`);
+    expect(res.status).toBe(409);
+    const body = (await res.json()) as any;
+    expect(body.error).toBe("wrong_state");
+    expect(body.message).toContain("already started");
+    expect(readFileSync(recordFile(id), "utf-8")).toBe(before);
+    const listed = (await getJson("/v1/jobs")).jobs.map((j: any) => j.id);
+    expect(listed).toContain(id);
+  }, 120000);
+
+  it("M51zzzi-AC1: a queued job with a worktree is refused with 409, record bytes unchanged, still listed", async () => {
+    // hand-written in run_on_my_word mode: nothing starts it unless /run-queue is called, and this file's tests never do after this point
+    const id = written("queued", {
+      worktree: { path: join(worktreesDir, "hand-written-queued"), branch: "ken-code/hand-written-queued", base_commit: "0".repeat(40) },
+    });
+    const before = readFileSync(recordFile(id), "utf-8");
+    const res = await post(`/v1/jobs/${id}/delete`);
+    expect(res.status).toBe(409);
+    const body = (await res.json()) as any;
+    expect(body.error).toBe("wrong_state");
+    expect(body.message).toContain("already started");
+    expect(readFileSync(recordFile(id), "utf-8")).toBe(before);
+    const listed = (await getJson("/v1/jobs")).jobs.map((j: any) => j.id);
+    expect(listed).toContain(id);
+  }, 120000);
+});

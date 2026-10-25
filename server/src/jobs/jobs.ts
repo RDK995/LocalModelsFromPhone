@@ -1162,10 +1162,12 @@ export class JobService {
 
   /**
    * Delete a job (FR96): allowed for a job that has not started (clarifying, waiting_for_you, queued) and for one that has
-   * ended or stopped (stuck, stopped, thrown_away, not_agreed). A not-started job is cancelled first (FR65), so it never
-   * runs; a stopped job, or a stuck one with a worktree, is thrown away first (FR72: worktree and branch removed, FR6's reply
-   * confirmation via `confirmReply`). Then the record gains `deleted_at` and nothing else; it stays on disk.
-   * @throws {JobError} wrong_state (409): running, ready_for_sign_off, approved, interrupted, or already deleted; null when there is no such job
+   * ended or stopped (stuck, stopped, thrown_away, not_agreed). A not-started job means one without a worktree; it is
+   * cancelled first (FR65), so it never runs. A started job paused waiting for the owner, or queued for a send-back round,
+   * has a worktree and is refused. A stopped job, or a stuck one with a worktree, is thrown away first (FR72: worktree and
+   * branch removed, FR6's reply confirmation via `confirmReply`). Then the record gains `deleted_at` and nothing else; it
+   * stays on disk.
+   * @throws {JobError} wrong_state (409): running, ready_for_sign_off, approved, interrupted, a started job that is paused or queued, or already deleted; null when there is no such job
    * @throws {ReplyInProgressError} FR6: releasing a stopped job would start a queued job during a chat reply
    */
   async delete(id: string, confirmReply?: unknown): Promise<Job | null> {
@@ -1177,8 +1179,10 @@ export class JobService {
       throw new JobError("wrong_state", `The job is ${first.state}; only a job that has not started or has ended can be deleted.`);
     }
     if (first.state === "clarifying" || first.state === "waiting_for_you" || first.state === "queued") {
-      if (first.worktree) await this.throwAway(id, true, confirmReply);
-      else this.cancel(id);
+      if (first.worktree) {
+        throw new JobError("wrong_state", "This job has already started work, so it cannot be deleted now. Answer what it is waiting for, or stop or throw it away once it ends.");
+      }
+      this.cancel(id);
     } else if (first.state === "stopped" || (first.state === "stuck" && first.worktree)) {
       await this.throwAway(id, true, confirmReply);
     }
