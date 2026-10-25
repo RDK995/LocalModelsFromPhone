@@ -1,0 +1,27 @@
+VERIFIER M52-T3 2026-10-25T06:34:26Z
+HEAD: 878acfd82e09a2a1f3cf80d7d05270a3449196ec 2026-10-25T06:30:41Z
+Command: cd /Users/ryankenny/Projects/CodingHarnessv2 && M51_JOB_MODEL=qwen3-coder-next:latest bash server/scripts/m51-readiness.sh; echo exit=$?
+OK launchd: state=running pid=35877
+OK process-start: Sat 24 Oct 19:09:00 2026 (epoch 1792865340)
+OK commit: HEAD 878acfd82e09a2a1f3cf80d7d05270a3449196ec descends from 5f73b8d
+FAIL started-after-head: process start 1792865340 not after HEAD commit time 1792909841
+OK server-reply: GET /v1/state -> 200
+OK job-model-config: /Users/ryankenny/.phone-models/job-model.json: model=qwen3-coder-next:latest num_ctx=32768
+OK ollama-version: 0.32.14
+OK model-installed: qwen3-coder-next:latest in /api/tags
+failures: 1
+exit=1
+Command: launchctl print gui/$(id -u)/com.harness.server | grep -E '^\s*(pid|runs) ='
+	runs = 25
+	pid = 35877
+Command: launchctl print gui/$(id -u)/com.harness.bundle-host | grep -E '^\s*(pid|runs) ='
+	runs = 2
+	pid = 39863
+Command: grep -n 'Verdict:' .harness/evidence/M52/readiness-T3.md
+56:Verdict: READY
+Command: git status --porcelain (non-.harness)
+?? "reports/M51 series audit.md"
+?? "reports/Model roles and upgrade options.md"
+?? "research_notes/Model roles and upgrade options/"
+Command: git diff --name-only 878acfd -- . ':!.harness'
+(end)
