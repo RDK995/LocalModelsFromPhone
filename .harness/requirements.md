@@ -918,7 +918,7 @@ requirements → milestones → review flow) come later.
   On the Projects screen every project row is tappable. Tapping one opens the Jobs screen with
   FR90's filter set to that project; if the project is ready, it is also preselected in the New
   job form (only ready projects can take a job, FR65), otherwise nothing is preselected. Phone
-  only; no server change.
+  only; no server change. (New job preselection superseded by FR99, 2026-10-26.)
 - [FR90] **Filter the Jobs screen by project** (added 2026-10-25, owner during the M52 phone
   session). The Jobs screen shows a row of choices above the job list: "All", then one per project
   in FR63's list as the Mac reports it. Choosing one shows only that project's jobs; the list keeps
@@ -927,6 +927,7 @@ requirements → milestones → review flow) come later.
   has no jobs, the screen says so in words instead of showing an empty list. A job whose project is
   not in the Mac's project list appears only under "All". Choosing a ready project also preselects
   it in the New job form; the owner can still change that choice. Phone only; no server change.
+  (New job preselection superseded by FR99, 2026-10-26: New job uses the filter's project.)
 - [FR91] **The project-name warning waits for a reason** (added 2026-10-25, owner during the M52
   phone session). On the Projects screen the message "Use only letters, numbers and dashes in the
   name (up to 64)." is not shown while the name box is empty and untouched; it appears only when
@@ -977,6 +978,7 @@ requirements → milestones → review flow) come later.
   because existing tools read them there). The Jobs screen has "Delete all dead jobs": after one
   confirmation it deletes every dead job shown under the current filter, and reports how many.
   Nothing is erased from the Mac's job records. FR73's chat-waits rule does not apply (no model).
+  (Placement of "Delete all dead jobs" amended by FR98, 2026-10-26.)
 - [FR97] **See the whole changed file** (added 2026-10-25, owner after the M52 redo #3). On a job
   that is *ready for sign-off* or *approved*, a "Files changed" button lists the files the job
   changed with lines added and removed (FR72). Tapping one opens a read-only view of the whole file
@@ -985,6 +987,22 @@ requirements → milestones → review flow) come later.
   text, or longer than 5 000 lines, is not shown; the screen says why in words. For an *approved*
   job the file is read from its kept branch (the worktree is gone). Today's in-line diff at
   sign-off may be replaced by this view.
+
+- [FR98] **"Delete all dead jobs" is a small link at the bottom** (added 2026-10-26, owner during
+  the M52 final phone run; amends FR96's placement only). On the Jobs screen the "Delete all dead
+  jobs" action is no longer a full-width button above the job list; it is a small text link after
+  the last job, reached by scrolling to the end of the list (and shown in the same place when the
+  filter has no jobs). Its behaviour is FR96's unchanged: one confirmation naming the current
+  filter, deletes every dead job shown under that filter (all projects under "All"), then reports
+  how many, or that there were none. Phone only; no server change.
+- [FR99] **One project choice on the Jobs screen** (added 2026-10-26, owner during the M52 final
+  phone run; amends FR89 and FR90's New job preselection). The New job form no longer has its own
+  row of projects: a new job is asked for in the project chosen in FR90's filter row. When the
+  filter is "All", the New job form is hidden and the screen says "Pick a project to start a job"
+  in its place. When the chosen project is not ready for jobs (FR65), the form is hidden and the
+  screen says in words that the project is not ready yet. Tapping a project on Projects (FR89)
+  still opens Jobs with that project chosen, so New job is ready at once when the project is
+  ready. Phone only; no server change.
 
 ## Acceptance Criteria
 
@@ -1275,6 +1293,12 @@ All proven against the live Mac Studio and Ollama, not mocks.
     approved with the Branch line; it reuses `m52-ts`. The server is restarted for the new code
     only after the owner agrees; a read-only check then confirms the server and bundle host serve
     it. Steps already passed need not be redone unless the owner asks.)
+    (Amended 2026-10-26, owner decision "Build them first, then test" during the final run at
+    08:42: this run starts only after AC97-AC99 pass and is redone from step 0, still reusing
+    `m52-ts`; the screenshots also show the small "Delete all dead jobs" link at the bottom of the
+    list and New job without its own project row (FR98, FR99). No server change, so no restart is
+    expected; a read-only check before the session confirms the bundle host serves the FR98/FR99
+    code.)
 51. **AC51** — Live on the Mac with `qwen3-coder-next:latest` as the job model and (amended
     2026-10-16) `qwen3.8:27b` as FR82's review model with FR83 in place, using run 5's bad checks
     (`.harness/evidence/M51/run5/records/`) as fixtures: FR78(A) fails the proposals of jobs 01
@@ -1711,6 +1735,21 @@ All proven against the live Mac Studio and Ollama, not mocks.
     model replies received in one piece, the old in-line sign-off diff) may be updated (owner OK
     2026-10-25); each such edit is listed by commit in Decisions.
 
+97. **AC97** — Delete-all link (FR98): mobile tests show "Delete all dead jobs" is no longer above
+    the job list and is a link after the last job (and present when the filter has no jobs), and
+    that it keeps FR96's behaviour: one confirmation naming the filter, deletion limited to the
+    filter's dead jobs, and the count or no-dead-jobs wording.
+98. **AC98** — One project choice (FR99): mobile tests show New job has no project row; with a
+    ready project chosen in the filter, Create asks for the job in that project; with "All" the
+    form is hidden and "Pick a project to start a job" shows; with a not-ready project the form is
+    hidden and the not-ready wording shows; changing the filter changes the project the next job
+    goes to; and tapping a ready project on Projects opens Jobs with New job usable for it.
+99. **AC99** — End of batch for AC97-AC98: mobile typecheck and the full mobile test suite pass,
+    with counts recorded; no server file changes. Existing mobile tests that assert only the old
+    layout (the full-width button above the list, the project row inside New job, preselection in
+    that row) may be updated to FR98/FR99 (owner OK 2026-10-26); each such edit is listed by
+    commit in Decisions.
+
 ## Constraints
 
 - Runs in **Expo Go** only: current Expo SDK, no custom native modules, no development build.
@@ -1992,6 +2031,11 @@ All proven against the live Mac Studio and Ollama, not mocks.
   deleted (FR96).
 - A changed file was later removed from the kept branch by a send-back round: the view shows the
   file as on the branch's final commit (FR97).
+
+- The Jobs filter is "All" or a not-ready project: New job is hidden with words saying why, so a
+  job can never be asked for without a project (FR99).
+- The chosen project stops being ready while the Jobs screen is open: on the next poll New job is
+  hidden with the not-ready wording (FR99).
 
 ## Decisions / Clarifications
 
@@ -2693,6 +2737,19 @@ All proven against the live Mac Studio and Ollama, not mocks.
   Existing-test edits made under this standing OK (each asserts only replaced behaviour): a9fdde08
   (M51zzzj-T2, `mobile/src/app-routing/jobsScreens.structure.test.ts` "uses every job action":
   `canCancel` -> `canDelete`, `confirmDeleteJob` added; Delete replaces Cancel on a not-started job).
+
+- **During the M52 final run: smaller delete-all, one project choice** (human, 2026-10-26). At
+  08:42, after the T6 restart and readiness check, the owner sent a screenshot of Jobs filtered to
+  `m52-ts` (`.harness/evidence/M52/owner-session-2026-10-26/`) and said, verbatim: "Need to remove
+  delete all dead jobs this is a huge button that will be rarely pressed. We don't need the jobs on
+  the bottom and the top, just top is fine." Asked in plain words: the button "Shrink it, move it
+  down (Recommended)" (rejected: take it away completely); New job when the filter is "All" "Hide
+  New job on 'All' (Recommended)" (rejected: ask when Create is tapped); order "Build them first,
+  then test" (rejected: finish the phone run first). Write-up shown and agreed ("Yes, save it
+  (Recommended)"), including the OK to update existing mobile tests that assert only the old
+  layout → FR98, FR99 and AC97-AC99 added, FR89/FR90/FR96 amended by them, AC50 amended. Made by
+  Claude and stated in the write-up: the link sits after the last job and keeps FR96's behaviour
+  (including all projects under "All"); a not-ready chosen project also hides New job with words.
 
 ## Open Questions
 
