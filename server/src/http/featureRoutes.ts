@@ -2,7 +2,7 @@
  * FR100 feature routes: ask for a feature on a ready project and read it back. No model call here.
  */
 
-import { FeatureStore } from "../jobs/featureStore";
+import { FeatureStore, featureHoldingProject, projectHeldReason } from "../jobs/featureStore";
 import { listProjects, readProjectsConfig } from "../jobs/projects";
 import type { Route } from "./server";
 import type { FeaturesListResponse } from "@shared/api";
@@ -47,6 +47,8 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
         if (status.state !== "ready") {
           return fail("project_refused", status.message, 409, { reason: status.reason, message: status.message });
         }
+        const holder = featureHoldingProject(store, entry.name);
+        if (holder) return fail("project_held_by_feature", projectHeldReason(holder), 409, { feature_id: holder.id });
         return json(store.create({ name: entry.name, language: entry.language }, body.description), 201);
       },
     },

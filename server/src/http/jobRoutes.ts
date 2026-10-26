@@ -6,6 +6,8 @@ import { JobError, JobService, ReplyInProgressError, type JobModelOptions, type 
 import type { JobModelConfigResult } from "../jobs/jobModel";
 import type { QueueMode } from "../jobs/jobQueue";
 import type { Job } from "../jobs/jobStore";
+import { FeatureStore, featureHoldingProject, projectHeldReason } from "../jobs/featureStore";
+import { dirname, join } from "path";
 import { listProjects, readProjectsConfig } from "../jobs/projects";
 import type { OllamaChatClient } from "../generations/manager";
 import type { Route } from "./server";
@@ -65,6 +67,7 @@ export function buildJobRoutes(
 ): { routes: Route[]; jobRunning: () => boolean } {
   if (!options) return { routes: [], jobRunning: () => false };
   const configResult = options.jobModel;
+  const featureStore = new FeatureStore(options.featuresDir ?? join(dirname(options.jobsDir), "features"));
   const service = new JobService(options.jobsDir, ollama, (name) => {
     if (!projects) return null;
     try {
@@ -132,6 +135,8 @@ export function buildJobRoutes(
         if (status.state !== "ready") {
           return fail("project_refused", status.message, 409, { reason: status.reason, message: status.message });
         }
+        const holder = featureHoldingProject(featureStore, entry.name);
+        if (holder) return fail("project_held_by_feature", projectHeldReason(holder), 409, { feature_id: holder.id });
         return json(service.create({ name: entry.name, language: entry.language }, body.request.trim()), 201);
       },
     },

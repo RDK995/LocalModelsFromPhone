@@ -103,3 +103,11 @@ export class FeatureStore {
     return next;
   }
 }
+
+/** FR100: the feature that holds this project (any state except done, stopped, not_agreed), or null. Newest first. */
+export function featureHoldingProject(store: FeatureStore, projectName: string): Feature | null {
+  return store.list().find((f) => f.project === projectName && !isFeatureEnded(f.state)) ?? null;
+}
+
+/** FR100: the exact words a held project is refused with. */
+export const projectHeldReason = (feature: Feature): string => `This project has a feature underway: ${feature.title}`;
