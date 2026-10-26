@@ -38321,55 +38321,61 @@
         "FR99"
       ],
       "traces": "FR99, FR89, FR90, FR65, AC98, AC99, AC50",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "7bea88bd722d196851813009df575b6df33df9af on m51zzzn-new-job-uses-filter-project",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M51zzzn.md",
+        "result": "RECORDED: 10 of 13 files attributed, C1 (C2 context only), 1 edge; claim mismatches 1 (C2 claimed but no file in the change set constitutes it)"
+      },
       "criteria": [
         {
           "id": "M51zzzn-AC1",
           "text": "Mobile tests show New job has no project row of its own, and that with a ready project chosen in the Jobs filter, Create sends one request asking for the job in that project (AC98).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             {
               "summary": "newJobUsesFilter.test.ts 'M51zzzn-AC1: the request goes to the filter's project' (form names the ready filter project; Create sends exactly one createJob for it) + jobsNewJobFilter.structure.test.ts 'M51zzzn-AC1: no project row of its own and no separate New job project state'; commit 22c1926a",
               "artifacts": [
                 ".harness/evidence/M51zzzn-T1-verifier.log"
               ]
-            }
+            },
+            "Review cycle 1 PASS (sonnet), per-criterion row PASS; reviewer reran full mobile 1191/0 over 90 files, typecheck clean, server/shared diff empty"
           ]
         },
         {
           "id": "M51zzzn-AC2",
           "text": "Mobile tests show that with \"All\" chosen the New job form is hidden and \"Pick a project to start a job\" shows in its place, and that with a not-ready project (FR65) chosen the form is hidden and the not-ready wording shows (AC98).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             {
               "summary": "newJobUsesFilter.test.ts 'M51zzzn-AC2: All and not-ready projects hide the form' (exact 'Pick a project to start a job'; '<name> is not ready for jobs yet.') + jobsNewJobFilter.structure.test.ts 'M51zzzn-AC2: the form is shown only for a form target'; commit 22c1926a",
               "artifacts": [
                 ".harness/evidence/M51zzzn-T1-verifier.log"
               ]
-            }
+            },
+            "Review cycle 1 PASS (sonnet), per-criterion row PASS; reviewer reran full mobile 1191/0 over 90 files, typecheck clean, server/shared diff empty"
           ]
         },
         {
           "id": "M51zzzn-AC3",
           "text": "Mobile tests show that changing the filter changes the project the next job goes to, and that tapping a ready project on Projects opens Jobs with that project chosen and New job usable for it (FR89) (AC98).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             {
               "summary": "newJobUsesFilter.test.ts 'M51zzzn-AC3: changing the filter changes where the next job goes' (each filter choice gives its own project; route param for a ready project gives the form) + jobsNewJobFilter.structure.test.ts 'M51zzzn-AC3: the route parameter still sets the filter'; commit 22c1926a",
               "artifacts": [
                 ".harness/evidence/M51zzzn-T1-verifier.log"
               ]
-            }
+            },
+            "Review cycle 1 PASS (sonnet), per-criterion row PASS; reviewer reran full mobile 1191/0 over 90 files, typecheck clean, server/shared diff empty"
           ]
         },
         {
           "id": "M51zzzn-AC4",
           "text": "End of batch for AC97-AC98 (AC99): `cd mobile && bun run typecheck` and the full mobile `bun test` suite pass with counts recorded; no file under server/ or shared/ changes since M51zzzm's Baseline; every existing mobile test edited since M51zzzm's Baseline asserted only the old layout (the full-width button above the list, the project row inside New job, preselection in that row) and each such edit is listed by commit in requirements Decisions.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             {
               "summary": "typecheck exit 0; full mobile bun test 1191 pass / 0 fail / 90 files; git diff 562e3eb7..HEAD -- server shared empty; existing-test edits all in T1 22c1926a (M51zzzm edited none), listed in requirements Decisions commit 740b5d43",
@@ -38377,7 +38383,8 @@
                 ".harness/evidence/M51zzzn-T2-batch.log",
                 ".harness/evidence/M51zzzn-T2-verifier.log"
               ]
-            }
+            },
+            "Review cycle 1 PASS (sonnet), per-criterion row PASS; reviewer reran full mobile 1191/0 over 90 files, typecheck clean, server/shared diff empty"
           ]
         }
       ],
@@ -38430,7 +38437,26 @@
           ]
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "7bea88bd..85bebf2b",
+          "artifact": null,
+          "validation_log": null,
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "REVIEW_FLOOR",
+          "tier_note": "T1 Mid (sonnet), T2 Cheap (haiku); sonnet review floor",
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          },
+          "note": "Reviewer reran full mobile suite 1191/0 over 90 files, mobile typecheck clean, git diff 562e3eb7..HEAD -- server shared empty"
+        }
+      ],
       "findings": [],
       "validation": [
         {

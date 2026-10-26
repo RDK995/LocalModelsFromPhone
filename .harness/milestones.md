@@ -2137,7 +2137,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason REVIEW_FLOOR: T1 haiku only); diff
 
 ## M51zzzn — New job asks for the job in the project chosen in the Jobs filter and is hidden with words on "All" or a not-ready project, and the batch's full mobile suite passes
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2150,6 +2150,8 @@ Owns: FR99. Traces to: FR99, FR89, FR90, FR65, AC98, AC99, AC50.
 C1, C2
 
 ### As-Built
+
+.harness/as-built/M51zzzn.md — RECORDED: 10 of 13 files attributed, C1 (C2 context only), 1 edge; claim mismatches 1 (C2 claimed but no file in the change set constitutes it)
 
 ### Acceptance Criteria
 
@@ -2177,6 +2179,9 @@ C1, C2
 - End of batch (AC99): `cd /Users/ryankenny/Projects/CodingHarnessv2/mobile && bun run typecheck && bun test` — exit 0, 1191 pass / 0 fail across 90 files; `git diff --stat 562e3eb742bb4f0ca2bac4e59a8177c2a2e3c08f HEAD -- server shared` — empty.
 
 ### Review
+
+
+Cycle 1: PASS (tier Mid, model sonnet, reason REVIEW_FLOOR: T1 sonnet, T2 haiku); diff 7bea88bd..85bebf2b; per-criterion AC1/AC2/AC3/AC4 PASS; findings 0/0/0; reviewer reran full mobile suite 1191/0 over 90 files, mobile typecheck clean, server/shared diff since 562e3eb7 empty.
 
 ### Review Cycles
 
