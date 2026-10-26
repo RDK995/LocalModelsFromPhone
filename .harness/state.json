@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M53",
+  "current_milestone": "M54",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -38787,16 +38787,19 @@
         "FR100"
       ],
       "traces": "FR100, FR65, FR99, AC100",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "a30b5526a5b885748774e884a2296b8fa843921e on m53-feature-asked-holds-project",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M53.md",
+        "result": "RECORDED: 10 of 13 files attributed, C4 + C16, 5 edges; claim mismatches NONE"
+      },
       "criteria": [
         {
           "id": "M53-AC1",
           "text": "Server tests over HTTP show asking for a feature on a project that is not ready for jobs (FR65) or is unknown is refused with words, and on a ready project creates a feature in state *asking* holding the owner's description, served by the feature list route and the feature's own route (AC100).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             {
               "summary": "features.test.ts 'refuses a bad body, an unknown project and a not-ready project with words' + 'creates a feature in asking, listed and fetched' (201 asking with description; GET /v1/features incl ?project=; GET /v1/features/{id}; unknown id 404 feature_not_found); featuresWiring.test.ts exact not-ready message, no-projects 404, default folder; commits aa2c585f, 99f924d2",
@@ -38810,7 +38813,7 @@
         {
           "id": "M53-AC2",
           "text": "Server tests show a feature is kept on the Mac: after the server is rebuilt over the same store (a restart), the feature is listed with the same id, project, description and state (FR100).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             {
               "summary": "features.test.ts 'survives a server restart' (server.stop(true), new createServer on the same dirs; same id, project, description, state); commit aa2c585f",
@@ -38823,7 +38826,7 @@
         {
           "id": "M53-AC3",
           "text": "Server tests show that while a feature is underway on a project, a new single job and a second feature on that project are each refused with exactly \"This project has a feature underway: <feature title>\", while a single job and a feature on another project are accepted (AC100).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             {
               "summary": "featureHold.test.ts 'refuses a job and a feature...' (409 project_held_by_feature, message and reason exactly 'This project has a feature underway: <title>', feature_id) with 201 for job and feature on project B; 'uses the feature's current title'; commit 920b8b7b",
@@ -38836,7 +38839,7 @@
         {
           "id": "M53-AC4",
           "text": "Server tests show a feature in *done*, *stopped* or *not agreed* no longer holds its project (a single job and a new feature there are accepted again), and a feature in every other FR100 state holds it (FR100).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             {
               "summary": "featureHold.test.ts 'frees the project for done, stopped and not_agreed' + 'holds the project in each of the six other states'; commit 920b8b7b",
@@ -38921,13 +38924,32 @@
           ]
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "a30b5526..46c9dac7",
+          "artifact": null,
+          "validation_log": null,
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "REVIEW_FLOOR",
+          "tier_note": "T1 Mid (sonnet), T1b Cheap (haiku), T2 Mid (sonnet); sonnet review floor",
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          },
+          "note": "Reviewer reran focused set 37 pass/0 fail over 6 files, server tsc clean; no existing test file edited"
+        }
+      ],
       "findings": [],
       "validation": [
         {
           "command": "cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/features.test.ts src/jobs/featureStore.test.ts src/http/featuresWiring.test.ts src/http/featureHold.test.ts src/http/jobs.test.ts src/http/jobsRestart.test.ts && bunx tsc --noEmit -p .",
-          "exit_status": null,
-          "result": "milestone focused validation for the reviewer to run once; per-task runs: T1 20/0, T1b 5/0, T2 27/0, tsc clean",
+          "exit_status": 0,
+          "result": "milestone focused validation for the reviewer to run once; per-task runs: T1 20/0, T1b 5/0, T2 27/0, tsc clean; reviewer rerun 37/0, tsc clean",
           "artifact": ".harness/evidence/M53-T2-verifier.log",
           "scope": "focused"
         }
