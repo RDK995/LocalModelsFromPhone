@@ -38502,7 +38502,10 @@
         "scope": "M52 closed DONE on owner sign-off without a reviewer; AC2 not fully proven (no close/reopen screenshot, FR94 live words never shown - pane blank twice); suspected defects (A) empty 'All' Jobs list and (B) blank live-words pane left as follow-ups, not diagnosed; as-built not run (proof-only milestone, no code diff of its own)."
       },
       "baseline": "6897e53 on m52-iphone-proof",
-      "as_built": "not run: proof-only milestone closed on owner sign-off; no code of its own",
+      "as_built": {
+        "artifact": null,
+        "result": "NOT RECORDED - proof-only milestone with no code change, closed on owner sign-off"
+      },
       "criteria": [
         {
           "id": "M52-AC1",
