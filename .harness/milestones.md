@@ -2083,7 +2083,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason HIGHEST_TASK_TIER_MID: T1/T2 sonne
 
 ## M51zzzm — On the Jobs screen, "Delete all dead jobs" is a small link after the last job and still deletes only the filter's dead jobs after one confirmation
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -2109,7 +2109,14 @@ C1, C2
 
 ### Evidence
 
+- M51zzzm-T1 — Cheap (haiku, BOUNDED_LOW_RISK), attempt 1, PASS; verifier PASS; commit 8fa06bad. Packet .harness/tasks/M51zzzm-T1.md; logs .harness/evidence/M51zzzm-T1-worker.log, .harness/evidence/M51zzzm-T1-verifier.log.
+- M51zzzm-AC1: new mobile/src/app-routing/jobsDeleteDeadLink.structure.test.ts tests 1-3 — link and message in an unconditional ListFooterComponent, not in ListHeaderComponent; styles.link/linkText (fontSize 14 < button 16), no button background; ListEmptyComponent kept.
+- M51zzzm-AC2: same file tests 4-7 — onPress handleDeleteDead, one confirmDeleteDead(askWithAlert(...), clientRef.current, filter); behavioural: one prompt naming the filter, one request carrying "demo"/null, "Deleted 2 dead jobs." / "There are no dead jobs to delete.", decline sends nothing. Existing jobsDeleteDead.structure.test.ts and jobDelete.test.ts unchanged and passing.
+- M51zzzm-AC3: git diff 562e3eb7..8fa06bad touches only mobile/src/app/jobs.tsx, the new test file and .harness/; no server/ or shared/ file; no existing test edited (nothing to list in Decisions).
+
 ### Validation
+
+- Focused (reviewer reruns): `cd /Users/ryankenny/Projects/CodingHarnessv2/mobile && bun test src/app-routing src/ui/jobDelete.test.ts && bun run typecheck && bunx eslint --max-warnings 0 src/app/jobs.tsx src/app-routing/jobsDeleteDeadLink.structure.test.ts` — exit 0, 110 pass / 0 fail across 17 files, tsc clean, eslint clean (.harness/evidence/M51zzzm-T1-verifier.log). Full mobile suite deferred to M51zzzn (AC99).
 
 ### Review
 
@@ -2121,6 +2128,8 @@ C1, C2
 
 - Planned 2026-10-26 (after requirements commit 9f5a2043). Size/shape: 3 criteria (run it); shape OK (mobile tests over the Jobs screen; live proof is M52/AC50, as M51zzzj). Operational signals: none. Not split: one outcome.
 - Ordering: Inserted after M51zzzl and before M52 on 2026-10-26 by the owner decision 2026-10-26 during the M52 final phone run at 08:42 (requirements Decisions, "During the M52 final run: smaller delete-all, one project choice"), "Shrink it, move it down (Recommended)", "Hide New job on 'All' (Recommended)", "Build them first, then test", write-up agreed "Yes, save it (Recommended)", agreed as FR98, FR99 and AC97-AC99 with FR89/FR90/FR96 amended by them and AC50 amended in requirements commit 9f5a2043: the M52 final phone run paused at 08:42 (before step 2) after the T6 restart; the owner asked for a smaller delete-all and one project choice on Jobs and chose to build them before the run is redone from step 0. Precedent M51zzza-M51zzzc, M51zzze and M51zzzf-M51zzzl (inserted before M52 after earlier sessions). Batch order M51zzzm (FR98 link, the smaller and independent change) -> M51zzzn (FR99 one project choice + AC99 end of batch) -> M52, ordered so the batch-closing full mobile suite runs after both changes.
+- Footer rendering with an empty filter is asserted structurally (unconditional ListFooterComponent; React Native renders it after ListEmptyComponent), not by a render test; live proof is M52/AC50.
+- Milestones file is ~2290 lines although older settled milestones are already archived stubs; a more compact stub format would be needed to get under 400.
 
 ## M51zzzn — New job asks for the job in the project chosen in the Jobs filter and is hidden with words on "All" or a not-ready project, and the batch's full mobile suite passes
 

@@ -38192,7 +38192,7 @@
         "FR98"
       ],
       "traces": "FR98, FR96, FR90, AC97, AC50",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "562e3eb742bb4f0ca2bac4e59a8177c2a2e3c08f on m51zzzm-delete-all-small-link",
@@ -38202,26 +38202,86 @@
           "id": "M51zzzm-AC1",
           "text": "Mobile tests show \"Delete all dead jobs\" is no longer a full-width button above the job list but a small text link after the last job, and that the link is present in the same place when the current filter has no jobs (AC97).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            {
+              "summary": "jobsDeleteDeadLink.structure.test.ts tests 1-3 (link in footer not header, styles.link/linkText fontSize 14 < 16, footer unconditional with ListEmptyComponent kept); commit 8fa06bad",
+              "artifacts": [
+                ".harness/evidence/M51zzzm-T1-worker.log",
+                ".harness/evidence/M51zzzm-T1-verifier.log"
+              ]
+            }
+          ]
         },
         {
           "id": "M51zzzm-AC2",
           "text": "Mobile tests show the link keeps FR96's behaviour: one confirmation naming the current filter, one request limited to the filter's dead jobs (no project on \"All\"), then the returned count or the no-dead-jobs wording, and declining the confirmation sends nothing (AC97).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            {
+              "summary": "jobsDeleteDeadLink.structure.test.ts tests 4-7 (onPress handleDeleteDead, single confirmDeleteDead(askWithAlert, clientRef.current, filter); one prompt naming 'demo', one request with 'demo'/null, 'Deleted 2 dead jobs.'/'There are no dead jobs to delete.', decline sends nothing) + existing jobsDeleteDead.structure.test.ts and jobDelete.test.ts unchanged and passing; commit 8fa06bad",
+              "artifacts": [
+                ".harness/evidence/M51zzzm-T1-worker.log",
+                ".harness/evidence/M51zzzm-T1-verifier.log"
+              ]
+            }
+          ]
         },
         {
           "id": "M51zzzm-AC3",
           "text": "No file under server/ or shared/ changes between Baseline and HEAD, and every existing mobile test edited since Baseline asserted only the old layout (the full-width button above the list) and is listed by commit in requirements Decisions (AC99 scope).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            {
+              "summary": "git diff 562e3eb7..8fa06bad: only mobile/src/app/jobs.tsx, new mobile/src/app-routing/jobsDeleteDeadLink.structure.test.ts and .harness/; no server/ or shared/ file; no existing test edited (so no Decisions listing needed); verifier confirmed",
+              "artifacts": [
+                ".harness/evidence/M51zzzm-T1-worker.log",
+                ".harness/evidence/M51zzzm-T1-verifier.log"
+              ]
+            }
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M51zzzm-T1",
+          "title": "Delete all dead jobs moved from FlatList header to unconditional ListFooterComponent as a small text link, plus new structure/behaviour test",
+          "packet": ".harness/tasks/M51zzzm-T1.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "move one existing button in one screen into the list footer and restyle as a link; structure test oracle; behaviour code untouched"
+          },
+          "attempts": [
+            {
+              "n": 1,
+              "tier": "Cheap",
+              "result": "PASS",
+              "verifier": "PASS: packet command exit 0, 110/0 across 17 files, tsc clean, eslint clean on touched files; files allowed; no existing test edited; no server/ or shared/ change",
+              "evidence": [
+                ".harness/evidence/M51zzzm-T1-worker.log",
+                ".harness/evidence/M51zzzm-T1-verifier.log"
+              ],
+              "commit": "8fa06bad"
+            }
+          ]
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
-      "follow_ups": [],
+      "validation": [
+        {
+          "command": "cd /Users/ryankenny/Projects/CodingHarnessv2/mobile && bun test src/app-routing src/ui/jobDelete.test.ts && bun run typecheck && bunx eslint --max-warnings 0 src/app/jobs.tsx src/app-routing/jobsDeleteDeadLink.structure.test.ts",
+          "exit_status": 0,
+          "result": "110 pass 0 fail across 17 files; tsc clean; eslint clean",
+          "artifact": ".harness/evidence/M51zzzm-T1-verifier.log",
+          "scope": "focused (full mobile suite runs once in M51zzzn per AC99)"
+        }
+      ],
+      "follow_ups": [
+        "Footer rendering with an empty filter is asserted structurally (unconditional ListFooterComponent, RN renders it after ListEmptyComponent), not by a render test; live proof is M52/AC50.",
+        "Milestones file is ~2290 lines although older settled milestones are archived stubs; consider a more compact stub format or archive index."
+      ],
       "complexity_signals": [],
       "ordering_decision": "Inserted after M51zzzl and before M52 on 2026-10-26 by the owner decision 2026-10-26 during the M52 final phone run at 08:42 (requirements Decisions, \"During the M52 final run: smaller delete-all, one project choice\"), \"Shrink it, move it down (Recommended)\", \"Hide New job on 'All' (Recommended)\", \"Build them first, then test\", write-up agreed \"Yes, save it (Recommended)\", agreed as FR98, FR99 and AC97-AC99 with FR89/FR90/FR96 amended by them and AC50 amended in requirements commit 9f5a2043: the M52 final phone run paused at 08:42 (before step 2) after the T6 restart; the owner asked for a smaller delete-all and one project choice on Jobs and chose to build them before the run is redone from step 0. Precedent M51zzza-M51zzzc, M51zzze and M51zzzf-M51zzzl (inserted before M52 after earlier sessions). Batch order M51zzzm (FR98 link, the smaller and independent change) -> M51zzzn (FR99 one project choice + AC99 end of batch) -> M52, ordered so the batch-closing full mobile suite runs after both changes.",
       "plan": null,
