@@ -24,6 +24,7 @@ import type { IconResult } from "../web/tools";
 import { DEFAULT_CODING_MODELS, type CodingModelsConfig } from "../codingModels";
 import { buildProjectRoutes, type ProjectsOptions } from "./projectRoutes";
 import { buildJobRoutes, type JobsOptions } from "./jobRoutes";
+import { buildFeatureRoutes } from "./featureRoutes";
 import type {
   ErrorResponse,
   ChatRequest,
@@ -768,7 +769,7 @@ export function createServer({
     codingModels,
     keepAliveMs,
     jobRunning: jobRoutes.jobRunning,
-  }), ...buildProjectRoutes(projects), ...jobRoutes.routes];
+  }), ...buildProjectRoutes(projects), ...jobRoutes.routes, ...buildFeatureRoutes(jobs, projects)];
 
   return Bun.serve({
     hostname: LISTEN_HOST,

@@ -2195,7 +2195,7 @@ On a finished job you should have a button that shows the files changed and clic
 
 ## M53 — Through the server, a feature can be asked for on a ready project, is kept on the Mac across restarts, and holds its project until it ends
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -2217,6 +2217,8 @@ C4, C16
 - [ ] **M53-AC4**: Server tests show a feature in *done*, *stopped* or *not agreed* no longer holds its project (a single job and a new feature there are accepted again), and a feature in every other FR100 state holds it (FR100).
 
 ### Baseline
+
+a30b5526a5b885748774e884a2296b8fa843921e on m53-feature-asked-holds-project
 
 ### Evidence
 

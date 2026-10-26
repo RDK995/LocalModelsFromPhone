@@ -34,6 +34,8 @@ export interface JobsOptions {
   scenarioReview?: boolean;
   /** FR78 (B): review the new step definitions with a fresh job-model call before the red gate. On unless set to false (tests that script step-definition replies turn it off). */
   stepDefinitionReview?: boolean;
+  /** FR100: directory holding one <id>.json record per feature; defaults to a "features" directory beside jobsDir. */
+  featuresDir?: string;
 }
 
 function json(data: unknown, status = 200): Response {

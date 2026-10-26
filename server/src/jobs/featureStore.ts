@@ -1,0 +1,105 @@
+/**
+ * FR100 feature store: one <id>.json record per feature on the Mac, beside the job store. Written like JobStore.
+ */
+
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "fs";
+import { homedir } from "os";
+import { join } from "path";
+import type { FeatureState } from "@shared/api";
+
+export const DEFAULT_FEATURES_DIR = join(homedir(), ".phone-models", "features");
+
+/** FR100: the states a feature that is over can be in. */
+export const FEATURE_ENDING_STATES: readonly FeatureState[] = ["done", "stopped", "not_agreed"];
+export const isFeatureEnded = (state: FeatureState): boolean => FEATURE_ENDING_STATES.includes(state);
+
+export interface Feature {
+  id: string;
+  project: string;
+  language: string;
+  /** The owner's words, trimmed. */
+  description: string;
+  /** Stand-in title (FR103 gives the real one later). */
+  title: string;
+  state: FeatureState;
+  created_at: string;
+  updated_at: string;
+}
+
+const TITLE_MAX = 60;
+
+/** First non-empty line of the description, whitespace collapsed, cut to at most 60 characters ("…" appended when shortened). */
+export function standInFeatureTitle(description: string): string {
+  const line = description.split(/\r?\n/).map((l) => l.replace(/\s+/g, " ").trim()).find((l) => l !== "") ?? "";
+  if (line.length <= TITLE_MAX) return line;
+  const room = TITLE_MAX - 1; // leave one character for "…"
+  let cut = line.slice(0, room);
+  if (line[room] !== " ") {
+    const space = cut.lastIndexOf(" ");
+    if (space > 0) cut = cut.slice(0, space);
+  }
+  return cut.trimEnd() + "…";
+}
+
+export class FeatureStore {
+  constructor(private readonly dir: string) {}
+
+  private file(id: string): string {
+    return join(this.dir, `${id}.json`);
+  }
+
+  private save(feature: Feature): void {
+    mkdirSync(this.dir, { recursive: true });
+    const tmpPath = `${this.file(feature.id)}.${process.pid}.${Date.now()}.tmp`;
+    writeFileSync(tmpPath, JSON.stringify(feature, null, 2) + "\n");
+    renameSync(tmpPath, this.file(feature.id));
+  }
+
+  create(project: { name: string; language: string }, description: string): Feature {
+    const now = new Date().toISOString();
+    const trimmed = description.trim();
+    const feature: Feature = {
+      id: crypto.randomUUID(),
+      project: project.name,
+      language: project.language,
+      description: trimmed,
+      title: standInFeatureTitle(trimmed),
+      state: "asking",
+      created_at: now,
+      updated_at: now,
+    };
+    this.save(feature);
+    return feature;
+  }
+
+  /** The record, or null when there is none (or the id could not name a file). */
+  get(id: string): Feature | null {
+    if (!/^[A-Za-z0-9-]+$/.test(id) || !existsSync(this.file(id))) return null;
+    try {
+      return JSON.parse(readFileSync(this.file(id), "utf-8")) as Feature;
+    } catch {
+      return null;
+    }
+  }
+
+  /** All records, newest first. */
+  list(): Feature[] {
+    if (!existsSync(this.dir)) return [];
+    const features: Feature[] = [];
+    for (const name of readdirSync(this.dir)) {
+      if (!name.endsWith(".json")) continue;
+      const feature = this.get(name.slice(0, -".json".length));
+      if (feature) features.push(feature);
+    }
+    return features.sort((a, b) => (a.created_at < b.created_at ? 1 : a.created_at > b.created_at ? -1 : 0));
+  }
+
+  /** Apply a patch (id and created_at cannot change), stamp updated_at, save; null when there is no such feature. */
+  update(id: string, patch: Partial<Omit<Feature, "id" | "created_at">>): Feature | null {
+    const current = this.get(id);
+    if (!current) return null;
+    const next: Feature = { ...current, ...patch, id: current.id, created_at: current.created_at, updated_at: new Date().toISOString() };
+    this.save(next);
+    return next;
+  }
+}

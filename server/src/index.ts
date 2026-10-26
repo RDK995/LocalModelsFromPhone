@@ -18,6 +18,7 @@
  *                            (default ~/.phone-models/coding-models.json)
  *   PHONE_MODELS_WORKTREES_DIR - directory of job git worktrees, one <job id> each (default ~/.phone-models/worktrees)
  *   PHONE_MODELS_JOBS_DIR    - directory of job records, one <id>.json each (default ~/.phone-models/jobs)
+ *   PHONE_MODELS_FEATURES_DIR - directory of feature records, one <id>.json each (default ~/.phone-models/features)
  *   PHONE_MODELS_PROJECTS_FILE - JSON file {"projects_root": "...", "projects": [...]} listing the
  *                            projects coding jobs may use (FR63), served by GET /v1/projects; a
  *                            missing file means no projects; an invalid file stops startup
@@ -43,6 +44,7 @@ import { DEFAULT_CODING_MODELS_FILE, readCodingModelsConfig } from "./codingMode
 import { DEFAULT_PROJECTS_FILE, readProjectsConfig } from "./jobs/projects";
 import { DEFAULT_JOB_MODEL_FILE, readJobModelConfig } from "./jobs/jobModel";
 import { DEFAULT_JOBS_DIR, DEFAULT_WORKTREES_DIR } from "./jobs/jobStore";
+import { DEFAULT_FEATURES_DIR } from "./jobs/featureStore";
 import { parseQueueMode } from "./jobs/jobQueue";
 import { GenerationManager } from "./generations/manager";
 import { createServer, DEFAULT_RESEARCH_MODEL, setValidToken } from "./http/server";
@@ -137,6 +139,7 @@ export function main(env: Record<string, string | undefined> = process.env): voi
     projects: { configFile: projectsFile },
     jobs: {
       jobsDir: env.PHONE_MODELS_JOBS_DIR || DEFAULT_JOBS_DIR,
+      featuresDir: env.PHONE_MODELS_FEATURES_DIR || DEFAULT_FEATURES_DIR,
       worktreesDir: env.PHONE_MODELS_WORKTREES_DIR || DEFAULT_WORKTREES_DIR,
       queueMode: parseQueueMode(env.PHONE_MODELS_JOB_QUEUE_MODE),
       taskLimits: setupLimitMs === undefined ? {} : { setupLimitMs },

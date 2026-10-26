@@ -38787,10 +38787,10 @@
         "FR100"
       ],
       "traces": "FR100, FR65, FR99, AC100",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "a30b5526a5b885748774e884a2296b8fa843921e on m53-feature-asked-holds-project",
       "as_built": null,
       "criteria": [
         {

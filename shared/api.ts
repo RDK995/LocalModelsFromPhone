@@ -372,6 +372,41 @@ export interface JobsListResponse {
   queue_mode: QueueMode;
 }
 
+/** FR100: the states a feature moves through. */
+export type FeatureState =
+  | "asking"
+  | "waiting_for_you"
+  | "planning"
+  | "waiting_for_plan_approval"
+  | "running"
+  | "paused"
+  | "done"
+  | "stopped"
+  | "not_agreed";
+
+/** FR100: a feature the owner asked for on a project. */
+export interface FeatureView {
+  id: string;
+  project: string;
+  language: string;
+  description: string;
+  title: string;
+  state: FeatureState;
+  created_at: string;
+  updated_at: string;
+}
+
+/** Body of POST /v1/features. */
+export interface CreateFeatureRequest {
+  project: string;
+  description: string;
+}
+
+/** 200 answer of GET /v1/features, newest first. Optional `?project=<name>` keeps only that project's features. */
+export interface FeaturesListResponse {
+  features: FeatureView[];
+}
+
 /** 200 answer of POST /v1/jobs/run-queue. */
 export interface RunQueueResponse {
   queue_mode: QueueMode;
