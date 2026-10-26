@@ -1,0 +1,14 @@
+== HEAD: 740b5d43a4cf6be859be096930d353a0b7b72dcb
+== cmd: cd mobile && bun run typecheck
+$ tsc --noEmit
+== typecheck exit: 0
+== cmd: cd mobile && bun test
+bun test v1.4.0 (1381054db)
+
+ 1191 pass
+ 0 fail
+ 16273 expect() calls
+Ran 1191 tests across 90 files. [2.92s]
+== bun test exit: 0
+== cmd: git diff --stat 562e3eb742bb4f0ca2bac4e59a8177c2a2e3c08f HEAD -- server shared
+== diff exit: 0
