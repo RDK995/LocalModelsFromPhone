@@ -1,0 +1,45 @@
+# T7 bundle check (GET only) 2026-10-26T11:55:48Z
+manifest createdAt 2026-10-26T11:55:40.104Z (request time) vs 22c1926a 2026-10-26T10:55:52Z, 8fa06bad 2026-10-26T09:26:17Z; HEAD 55c6fcc4 11:54:43Z; bundle host pid 39863 start Mon 19 Oct 18:31:35 2026
+Pick a project to start a job	1
+job-new-message	1
+is not ready for jobs yet	1
+What do you want changed?	1
+job-request-input	1
+job-create	2
+job-project-	0
+jobs-delete-dead	2
+jobs-delete-dead-message	1
+Delete all dead jobs	3
+There are no dead jobs to delete.	1
+Deleted ${count} dead jobs	1
+textDecorationLine	8
+job-state-button	1
+job-progress-popup	1
+job-progress-close	1
+job-progress-commentary	1
+job-progress-live	1
+Show progress	1
+The AI isn't writing right now.	1
+The AI hasn't started writing yet.	1
+What should change?	2
+job-approve	1
+job-delete	2
+Delete job	1
+job-deleted	1
+Delete this job? It will disappear	1
+This job was deleted.	1
+job-files-changed	1
+Files changed	5
+job-file-view	1
+job-file-back	1
+job-file-refusal	1
+Back to files	1
+This file is not plain text	1
+longer than 5 000 lines	1
+job-question-position	1
+job-send-answers	1
+jobs-filter-all	2
+project-row-	1
+header-menu-button	1
+project-name-input	1
+A coding job is running	1
