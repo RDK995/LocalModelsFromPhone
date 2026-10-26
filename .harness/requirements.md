@@ -2750,6 +2750,20 @@ All proven against the live Mac Studio and Ollama, not mocks.
   layout → FR98, FR99 and AC97-AC99 added, FR89/FR90/FR96 amended by them, AC50 amended. Made by
   Claude and stated in the write-up: the link sits after the last job and keeps FR96's behaviour
   (including all projects under "All"); a not-ready chosen project also hides New job with words.
+  - Existing mobile tests edited under this OK (AC99), by commit. M51zzzm (8fa06bad): none.
+    M51zzzn T1 (22c1926a), each removing or replacing only New job project-row / preselection
+    assertions: `mobile/src/ui/jobsProjectFilter.test.ts` (describe "M51zzza-AC4: preselecting
+    the New job project", 5 tests on `newJobProjectAfterFilter`, deleted with the helper);
+    `mobile/src/ui/projectJobsRoute.test.ts` ("preselects a ready project, nothing for a not-ready
+    or unknown one" and "no parameter leaves the current choice unchanged", on
+    `newJobProjectFromRoute`, deleted with the helper); `mobile/src/ui/jobsLoadProjects.test.ts`
+    ("M51zzzd-AC2: project tap gives All + every project, and the tapped project preselected so
+    Create is not refused": `newJobProjectFromRoute(...)` preselection replaced by
+    `newJobTarget(filterFromJobsParam("m52-ts"), ...)` giving the form for `m52-ts`; Create checks
+    unchanged); `mobile/src/app-routing/jobsProjectFilter.structure.test.ts` ("M51zzza-AC4": removed
+    the `newJobProjectAfterFilter(` and `setProject(name)` assertions);
+    `mobile/src/app-routing/projectToJobs.structure.test.ts` ("M51zzzb-AC2": removed the
+    `newJobProjectFromRoute` import/call assertions).
 
 ## Open Questions
 
