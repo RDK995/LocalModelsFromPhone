@@ -8,7 +8,6 @@ import {
   ALL_PROJECTS,
   ALL_PROJECTS_LABEL,
   filterJobsByProject,
-  newJobProjectAfterFilter,
   noJobsForProjectMessage,
   projectFilterChoices,
 } from "./jobsProjectFilter";
@@ -120,30 +119,5 @@ describe("M51zzza-AC3: empty message and unlisted projects", () => {
     expect(filterJobsByProject(jobs, null, projects).map((j) => j.id)).toEqual(["a", "x"]);
     expect(filterJobsByProject(jobs, "demo", projects).map((j) => j.id)).toEqual(["a"]);
     expect(filterJobsByProject(jobs, "gone", projects)).toEqual([]);
-  });
-});
-
-describe("M51zzza-AC4: preselecting the New job project", () => {
-  const projects = [ready("a"), ready("b"), refused("c")];
-
-  it("preselects a ready project", () => {
-    expect(newJobProjectAfterFilter(null, "a", projects)).toBe("a");
-  });
-
-  it("preselects nothing for a project that is not ready", () => {
-    expect(newJobProjectAfterFilter("a", "c", projects)).toBeNull();
-  });
-
-  it("preselects nothing for a project not in the list", () => {
-    expect(newJobProjectAfterFilter("a", "zzz", projects)).toBeNull();
-  });
-
-  it("leaves the current choice unchanged for All", () => {
-    expect(newJobProjectAfterFilter("a", null, projects)).toBe("a");
-    expect(newJobProjectAfterFilter("b", null, projects)).toBe("b");
-  });
-
-  it("is only a starting value: a later call with All keeps whatever the owner picked", () => {
-    expect(newJobProjectAfterFilter("b", null, projects)).toBe("b");
   });
 });

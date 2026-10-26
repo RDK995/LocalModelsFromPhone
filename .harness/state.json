@@ -38321,10 +38321,10 @@
         "FR99"
       ],
       "traces": "FR99, FR89, FR90, FR65, AC98, AC99, AC50",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "7bea88bd722d196851813009df575b6df33df9af on m51zzzn-new-job-uses-filter-project",
       "as_built": null,
       "criteria": [
         {

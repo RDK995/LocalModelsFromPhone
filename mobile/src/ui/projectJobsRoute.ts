@@ -3,8 +3,7 @@
  * as a route parameter. Pure helpers; nothing is stored on the phone.
  */
 
-import type { Project } from "@shared/api";
-import { ALL_PROJECTS, newJobProjectAfterFilter, type ProjectFilter } from "@/ui/jobsProjectFilter";
+import { ALL_PROJECTS, type ProjectFilter } from "@/ui/jobsProjectFilter";
 
 export const JOBS_PROJECT_PARAM = "project";
 
@@ -19,15 +18,4 @@ export function filterFromJobsParam(param: string | string[] | undefined): Proje
     if (typeof v === "string" && v !== "") return v;
   }
   return ALL_PROJECTS;
-}
-
-/** The New job project after Jobs opens: unchanged without a parameter; else the project if ready, otherwise nothing. */
-export function newJobProjectFromRoute(
-  current: string | null,
-  param: string | string[] | undefined,
-  projects: Project[]
-): string | null {
-  const filter = filterFromJobsParam(param);
-  if (filter === null) return current;
-  return newJobProjectAfterFilter(current, filter, projects);
 }

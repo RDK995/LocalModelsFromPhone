@@ -2137,7 +2137,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason REVIEW_FLOOR: T1 haiku only); diff
 
 ## M51zzzn — New job asks for the job in the project chosen in the Jobs filter and is hidden with words on "All" or a not-ready project, and the batch's full mobile suite passes
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -2159,6 +2159,8 @@ C1, C2
 - [ ] **M51zzzn-AC4**: End of batch for AC97-AC98 (AC99): `cd mobile && bun run typecheck` and the full mobile `bun test` suite pass with counts recorded; no file under server/ or shared/ changes since M51zzzm's Baseline; every existing mobile test edited since M51zzzm's Baseline asserted only the old layout (the full-width button above the list, the project row inside New job, preselection in that row) and each such edit is listed by commit in requirements Decisions.
 
 ### Baseline
+
+7bea88bd722d196851813009df575b6df33df9af on m51zzzn-new-job-uses-filter-project
 
 ### Evidence
 

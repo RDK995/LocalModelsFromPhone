@@ -1,0 +1,10 @@
+commit: 7bea88bd722d196851813009df575b6df33df9af
+command: cd mobile && bun test src/ui/jobsProjectFilter.test.ts src/ui/jobsLoadProjects.test.ts src/ui/projectJobsRoute.test.ts src/ui/jobsScreen.test.ts src/app-routing/jobsProjectFilter.structure.test.ts src/app-routing/projectToJobs.structure.test.ts src/app-routing/jobsLoadProjects.structure.test.ts src/app-routing/keyboardHandling.test.ts src/ui/newJobUsesFilter.test.ts src/app-routing/jobsNewJobFilter.structure.test.ts && bunx tsc --noEmit
+bun test v1.4.0 (1381054db)
+
+ 109 pass
+ 0 fail
+ 336 expect() calls
+Ran 109 tests across 10 files. [60.00ms]
+BUN_EXIT=0
+TSC_EXIT=0

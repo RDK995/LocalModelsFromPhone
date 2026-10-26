@@ -34,12 +34,11 @@ describe("projects.tsx row tap (FR89)", () => {
 describe("jobs.tsx route parameter (FR89)", () => {
   it("M51zzzb-AC2: reads the parameter, sets the filter outside the focus effect, preselects once per value", () => {
     expect(jobs).toMatch(/import\s*\{[^}]*\buseLocalSearchParams\b[^}]*\}\s*from\s*"expo-router"/);
-    expect(jobs).toMatch(/import\s*\{[^}]*\bfilterFromJobsParam\b[^}]*\bnewJobProjectFromRoute\b[^}]*\}\s*from\s*"@\/ui\/projectJobsRoute"/);
+    expect(jobs).toMatch(/import\s*\{[^}]*\bfilterFromJobsParam\b[^}]*\}\s*from\s*"@\/ui\/projectJobsRoute"/);
     expect(jobs.includes("useLocalSearchParams<")).toBe(true);
     expect(jobs.includes("setFilter(filterFromJobsParam(")).toBe(true);
     expect(focusBody.includes("setFilter(")).toBe(false);
     expect(focusBody.includes("filterFromJobsParam")).toBe(false);
-    expect(jobs).toMatch(/\bnewJobProjectFromRoute\(/);
     expect(jobs).toMatch(/useRef/);
   });
 

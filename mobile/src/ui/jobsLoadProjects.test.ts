@@ -8,8 +8,8 @@ import { describe, it, expect } from "bun:test";
 import type { JobView, Project } from "@shared/api";
 import { UnauthorizedError } from "@/api/client";
 import { NEW_JOB_NO_PROJECT_MESSAGE, loadProjectsWithToken, readyProjectChoices, submitNewJob } from "./jobsScreen";
-import { ALL_PROJECTS, projectFilterChoices } from "./jobsProjectFilter";
-import { filterFromJobsParam, newJobProjectFromRoute } from "./projectJobsRoute";
+import { ALL_PROJECTS, newJobTarget, projectFilterChoices } from "./jobsProjectFilter";
+import { filterFromJobsParam } from "./projectJobsRoute";
 
 const ready = (name: string): Project => ({ name, folder: `/work/${name}`, language: "typescript", state: "ready" });
 const PROJECTS = [ready("m51-ts"), ready("m51-py"), ready("m52-ts")];
@@ -73,8 +73,9 @@ describe("M51zzzd-AC2: with the list so loaded, both ways in work", () => {
     const list = r.projects;
     expect(projectFilterChoices(list).map((c) => c.label)).toEqual(["All", "m51-ts", "m51-py", "m52-ts"]);
     expect(filterFromJobsParam("m52-ts")).toBe("m52-ts");
-    const chosen = newJobProjectFromRoute(null, "m52-ts", list);
-    expect(chosen).toBe("m52-ts");
+    const target = newJobTarget(filterFromJobsParam("m52-ts"), list, readyProjectChoices(list));
+    expect(target).toEqual({ kind: "form", project: "m52-ts" });
+    const chosen = target.kind === "form" ? target.project : null;
     const res = await submitNewJob(fakeJobClient, chosen, "make it shout");
     expect(res.ok).toBe(true);
     if (!res.ok) expect(res.message).not.toBe(NEW_JOB_NO_PROJECT_MESSAGE);

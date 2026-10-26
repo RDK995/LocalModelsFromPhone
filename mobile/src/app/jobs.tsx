@@ -7,6 +7,8 @@
  * project choices above the list filters the jobs on the phone (starts on All,
  * never stored). FR96 (M51zzzj): "Delete all dead jobs" asks once, deletes every
  * dead job under the current filter, and drops them from the list at once.
+ * FR99 (M51zzzn): New job has no project row; it uses the Jobs filter's project, and on
+ * All or a not-ready project the form gives way to a short message.
  */
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
@@ -41,14 +43,14 @@ import {
 import {
   ALL_PROJECTS,
   filterJobsByProject,
-  newJobProjectAfterFilter,
+  newJobTarget,
   noJobsForProjectMessage,
   projectFilterChoices,
   type ProjectFilter,
 } from "@/ui/jobsProjectFilter";
 import { confirmDeleteDead, withoutJobs } from "@/ui/jobDelete";
 import { askWithAlert } from "@/ui/confirmAlert";
-import { filterFromJobsParam, newJobProjectFromRoute } from "@/ui/projectJobsRoute";
+import { filterFromJobsParam } from "@/ui/projectJobsRoute";
 
 export default function JobsScreen() {
   const mode = useAppMode();
@@ -56,8 +58,6 @@ export default function JobsScreen() {
   const look = useLook();
   const router = useRouter();
   const { project: projectParam } = useLocalSearchParams<{ project?: string | string[] }>();
-  const paramKey = filterFromJobsParam(projectParam);
-  const preselectedFor = useRef<string | null>(null);
   const font = { fontFamily: look.fontFamily };
   const clientRef = useRef(createAPIClient());
   const [jobs, setJobs] = useState<JobView[]>([]);
@@ -65,7 +65,6 @@ export default function JobsScreen() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [projects, setProjects] = useState<Project[]>([]);
   const [filter, setFilter] = useState<ProjectFilter>(ALL_PROJECTS);
-  const [project, setProject] = useState<string | null>(null);
   const [request, setRequest] = useState("");
   const [createError, setCreateError] = useState<string | null>(null);
   const [isCreating, setIsCreating] = useState(false);
@@ -111,17 +110,12 @@ export default function JobsScreen() {
     setFilter(filterFromJobsParam(projectParam));
   }, [projectParam]);
 
-  // FR89: preselect that project in New job once its list has loaded, once per parameter value.
-  useEffect(() => {
-    if (paramKey === null || projects.length === 0 || preselectedFor.current === paramKey) return;
-    preselectedFor.current = paramKey;
-    setProject((current) => newJobProjectFromRoute(current, projectParam, projects));
-  }, [paramKey, projectParam, projects]);
+  const target = newJobTarget(filter, projects, readyProjectChoices(projects));
 
   const handleCreate = useCallback(async () => {
     setIsCreating(true);
     setCreateError(null);
-    const result = await submitNewJob(clientRef.current, project, request);
+    const result = await submitNewJob(clientRef.current, target.kind === "form" ? target.project : null, request);
     setIsCreating(false);
     if (result.ok) {
       setRequest("");
@@ -129,7 +123,7 @@ export default function JobsScreen() {
     } else {
       setCreateError(result.message);
     }
-  }, [project, request, router]);
+  }, [target, request, router]);
 
   const handleRunQueue = useCallback(async () => {
     setQueueMessage(null);
@@ -156,7 +150,6 @@ export default function JobsScreen() {
     );
   }
 
-  const choices = readyProjectChoices(projects);
   const rows = toJobRows(filterJobsByProject(jobs, filter, projects));
   const emptyMessage = noJobsForProjectMessage(filter, rows.length);
 
@@ -195,10 +188,7 @@ export default function JobsScreen() {
                           backgroundColor: selected ? look.segmentSelected : look.background,
                         },
                       ]}
-                      onPress={() => {
-                        setFilter(choice.project);
-                        setProject((current) => newJobProjectAfterFilter(current, choice.project, projects));
-                      }}
+                      onPress={() => setFilter(choice.project)}
                       testID={choice.testID}
                     >
                       <Text
@@ -263,61 +253,46 @@ export default function JobsScreen() {
 
         <View style={[styles.form, { borderTopColor: look.divider }]}>
           <Text style={[styles.heading, font, { color: look.text }]}>New job</Text>
-          <View style={styles.choices}>
-            {choices.map((name) => {
-              const selected = name === project;
-              return (
-                <TouchableOpacity
-                  key={name}
-                  style={[
-                    styles.choice,
-                    {
-                      borderColor: look.segmentBorder,
-                      backgroundColor: selected ? look.segmentSelected : look.background,
-                    },
-                  ]}
-                  onPress={() => setProject(name)}
-                  testID={`job-project-${name}`}
-                >
-                  <Text
-                    style={[font, { color: selected ? look.segmentTextSelected : look.segmentText }]}
-                  >
-                    {name}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-          <TextInput
-            style={[
-              styles.input,
-              font,
-              {
-                color: look.text,
-                backgroundColor: look.inputBackground,
-                borderColor: look.inputBorder,
-              },
-            ]}
-            value={request}
-            onChangeText={setRequest}
-            placeholder="What do you want changed?"
-            placeholderTextColor={look.placeholder}
-            multiline
-            testID="job-request-input"
-          />
-          {createError !== null && (
-            <Text style={[styles.error, font, { color: look.danger }]} testID="job-create-error">
-              {createError}
-            </Text>
+          {target.kind === "form" ? (
+            <>
+              <TextInput
+                style={[
+                  styles.input,
+                  font,
+                  {
+                    color: look.text,
+                    backgroundColor: look.inputBackground,
+                    borderColor: look.inputBorder,
+                  },
+                ]}
+                value={request}
+                onChangeText={setRequest}
+                placeholder="What do you want changed?"
+                placeholderTextColor={look.placeholder}
+                multiline
+                testID="job-request-input"
+              />
+              {createError !== null && (
+                <Text style={[styles.error, font, { color: look.danger }]} testID="job-create-error">
+                  {createError}
+                </Text>
+              )}
+              <TouchableOpacity
+                style={[styles.button, { backgroundColor: look.buttonPrimary }]}
+                onPress={handleCreate}
+                disabled={isCreating}
+                testID="job-create"
+              >
+                <Text style={[styles.buttonText, font, { color: look.onAccent }]}>Create</Text>
+              </TouchableOpacity>
+            </>
+          ) : (
+            target.message !== null && (
+              <Text style={[styles.note, font, { color: look.textSecondary }]} testID="job-new-message">
+                {target.message}
+              </Text>
+            )
           )}
-          <TouchableOpacity
-            style={[styles.button, { backgroundColor: look.buttonPrimary }]}
-            onPress={handleCreate}
-            disabled={isCreating}
-            testID="job-create"
-          >
-            <Text style={[styles.buttonText, font, { color: look.onAccent }]}>Create</Text>
-          </TouchableOpacity>
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -336,7 +311,6 @@ const styles = StyleSheet.create({
   form: { padding: 16, borderTopWidth: StyleSheet.hairlineWidth },
   input: { borderWidth: 1, borderRadius: 8, padding: 12, fontSize: 16, minHeight: 72 },
   filterRow: { flexDirection: "row", flexWrap: "wrap", padding: 12, paddingBottom: 4 },
-  choices: { flexDirection: "row", flexWrap: "wrap", marginBottom: 12 },
   choice: { borderWidth: 1, borderRadius: 8, paddingVertical: 8, paddingHorizontal: 14, marginRight: 8, marginBottom: 8 },
   button: { margin: 12, borderRadius: 8, padding: 14, alignItems: "center" },
   buttonText: { fontSize: 16, fontWeight: "600" },
