@@ -2195,7 +2195,7 @@ On a finished job you should have a button that shows the files changed and clic
 
 ## M53 — Through the server, a feature can be asked for on a ready project, is kept on the Mac across restarts, and holds its project until it ends
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -2222,7 +2222,18 @@ a30b5526a5b885748774e884a2296b8fa843921e on m53-feature-asked-holds-project
 
 ### Evidence
 
+- M53-T1 — Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3, PASS; commit aa2c585f. Verifier FAIL on coverage only (exit 0, 20/0, tsc clean, files allowed, no test weakened; three packet wiring clauses untested); code accepted and the missing tests routed as M53-T1b. Packet .harness/tasks/M53-T1.md; logs .harness/evidence/M53-T1-worker.log, .harness/evidence/M53-T1-verifier.log. New server/src/jobs/featureStore.ts (FeatureStore, FeatureState, FEATURE_ENDING_STATES, standInFeatureTitle), server/src/http/featureRoutes.ts (POST/GET /v1/features, GET /v1/features/{id}), shared/api.ts feature shapes, JobsOptions.featuresDir, PHONE_MODELS_FEATURES_DIR.
+- M53-T1b — Cheap (haiku, BOUNDED_LOW_RISK), attempt 1, PASS; verifier PASS (5/0); commit 99f924d2. Packet .harness/tasks/M53-T1b.md; log .harness/evidence/M53-T1b-verifier.log.
+- M53-T2 — Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3, PASS; verifier PASS (27/0 across featureHold, features, jobs, jobsRestart; tsc clean); commit 920b8b7b. Packet .harness/tasks/M53-T2.md; log .harness/evidence/M53-T2-verifier.log. Shared check featureHoldingProject used by POST /v1/jobs (after unknown/not-ready refusals, before create) and POST /v1/features; 409 project_held_by_feature.
+- M53-AC1: features.test.ts "refuses a bad body, an unknown project and a not-ready project with words", "creates a feature in asking, listed and fetched"; featuresWiring.test.ts (exact not-ready message, no-projects 404, default folder, routes only with jobs).
+- M53-AC2: features.test.ts "survives a server restart" (stop + new createServer on the same dirs).
+- M53-AC3: featureHold.test.ts "refuses a job and a feature..." (exact "This project has a feature underway: <title>", other project 201), "uses the feature's current title".
+- M53-AC4: featureHold.test.ts "frees the project for done, stopped and not_agreed", "holds the project in each of the six other states".
+- Decisions: architecture deviation D-M53-1 (Material: no) in .harness/architecture.md. Stand-in title until FR103: the description's first non-empty line, whitespace collapsed, cut to at most 60 characters at a word boundary where possible with "…" when shortened (standInFeatureTitle). No existing test file edited.
+
 ### Validation
+
+- Focused, for the reviewer to run once: `cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/features.test.ts src/jobs/featureStore.test.ts src/http/featuresWiring.test.ts src/http/featureHold.test.ts src/http/jobs.test.ts src/http/jobsRestart.test.ts && bunx tsc --noEmit -p .` (per-task runs: T1 20/0, T1b 5/0, T2 27/0, tsc clean). Full server suite deferred to the batch end (M63, AC104).
 
 ### Review
 
@@ -2232,6 +2243,8 @@ a30b5526a5b885748774e884a2296b8fa843921e on m53-feature-asked-holds-project
 
 ### Follow-ups
 
+- featureHoldingProject reads every feature file on each POST /v1/jobs and POST /v1/features; a corrupt feature JSON file is not tested and could affect single-job creation (verifier observation, T2).
+- Feature creation does not apply the job-model config refusal (configRefusal) that POST /v1/jobs applies; features make no model call until M54, which should decide whether to add it.
 - Size/shape: 4 criteria (run it); shape OK (HTTP routes). Operational signals: none.
 - Ordering: Planned 2026-10-26 after requirements commit 21076d0b (FR100-FR108, AC100-AC105), plan closed on the owner's word 94ff665a. Order M53 (ask + hold, walking skeleton) -> M54 (questions) -> M55 (plan + approval + branch) -> M56 (shared slot + restart, before any feature job runs) -> M57 (jobs from the feature branch, done) -> M58 (handoff note + rewrite) -> M59 (feature checks + record) -> M60 (pauses and stop) -> M61-M63 (phone; M63 closes the batch with AC104) -> M64 (live, AC105). Server slices first, each demonstrable over HTTP, so the phone builds on settled routes; the riskiest server integration (jobs running from a feature branch, M57) comes before the deepening slices.
 
