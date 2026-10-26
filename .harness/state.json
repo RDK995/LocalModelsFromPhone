@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M51zzzm",
+  "current_milestone": "M51zzzn",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -38192,16 +38192,19 @@
         "FR98"
       ],
       "traces": "FR98, FR96, FR90, AC97, AC50",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "562e3eb742bb4f0ca2bac4e59a8177c2a2e3c08f on m51zzzm-delete-all-small-link",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M51zzzm.md",
+        "result": "RECORDED: 2 of 8 files attributed (6 unmapped incl. .harness/ and pre-existing untracked reports/research_notes), C1, 1 edge; claim mismatches 1 (C2 claimed but no file in the change set constitutes it)"
+      },
       "criteria": [
         {
           "id": "M51zzzm-AC1",
           "text": "Mobile tests show \"Delete all dead jobs\" is no longer a full-width button above the job list but a small text link after the last job, and that the link is present in the same place when the current filter has no jobs (AC97).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             {
               "summary": "jobsDeleteDeadLink.structure.test.ts tests 1-3 (link in footer not header, styles.link/linkText fontSize 14 < 16, footer unconditional with ListEmptyComponent kept); commit 8fa06bad",
@@ -38215,7 +38218,7 @@
         {
           "id": "M51zzzm-AC2",
           "text": "Mobile tests show the link keeps FR96's behaviour: one confirmation naming the current filter, one request limited to the filter's dead jobs (no project on \"All\"), then the returned count or the no-dead-jobs wording, and declining the confirmation sends nothing (AC97).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             {
               "summary": "jobsDeleteDeadLink.structure.test.ts tests 4-7 (onPress handleDeleteDead, single confirmDeleteDead(askWithAlert, clientRef.current, filter); one prompt naming 'demo', one request with 'demo'/null, 'Deleted 2 dead jobs.'/'There are no dead jobs to delete.', decline sends nothing) + existing jobsDeleteDead.structure.test.ts and jobDelete.test.ts unchanged and passing; commit 8fa06bad",
@@ -38229,7 +38232,7 @@
         {
           "id": "M51zzzm-AC3",
           "text": "No file under server/ or shared/ changes between Baseline and HEAD, and every existing mobile test edited since Baseline asserted only the old layout (the full-width button above the list) and is listed by commit in requirements Decisions (AC99 scope).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             {
               "summary": "git diff 562e3eb7..8fa06bad: only mobile/src/app/jobs.tsx, new mobile/src/app-routing/jobsDeleteDeadLink.structure.test.ts and .harness/; no server/ or shared/ file; no existing test edited (so no Decisions listing needed); verifier confirmed",
@@ -38267,7 +38270,26 @@
           ]
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "562e3eb7..cd5b6889",
+          "artifact": null,
+          "validation_log": null,
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "REVIEW_FLOOR",
+          "tier_note": "T1 Cheap (haiku) only; sonnet review floor",
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          },
+          "note": "Reviewer reran focused mobile 110/0 over 17 files, mobile typecheck and eslint clean; full mobile suite deferred to M51zzzn (AC99)"
+        }
+      ],
       "findings": [],
       "validation": [
         {

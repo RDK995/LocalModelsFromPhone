@@ -2083,7 +2083,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason HIGHEST_TASK_TIER_MID: T1/T2 sonne
 
 ## M51zzzm — On the Jobs screen, "Delete all dead jobs" is a small link after the last job and still deletes only the filter's dead jobs after one confirmation
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2097,11 +2097,13 @@ C1, C2
 
 ### As-Built
 
+.harness/as-built/M51zzzm.md — RECORDED: 2 of 8 files attributed (6 unmapped incl. .harness/ and pre-existing untracked reports/research_notes), C1, 1 edge; claim mismatches 1 (C2 claimed but no file in the change set constitutes it)
+
 ### Acceptance Criteria
 
-- [ ] **M51zzzm-AC1**: Mobile tests show "Delete all dead jobs" is no longer a full-width button above the job list but a small text link after the last job, and that the link is present in the same place when the current filter has no jobs (AC97).
-- [ ] **M51zzzm-AC2**: Mobile tests show the link keeps FR96's behaviour: one confirmation naming the current filter, one request limited to the filter's dead jobs (no project on "All"), then the returned count or the no-dead-jobs wording, and declining the confirmation sends nothing (AC97).
-- [ ] **M51zzzm-AC3**: No file under server/ or shared/ changes between Baseline and HEAD, and every existing mobile test edited since Baseline asserted only the old layout (the full-width button above the list) and is listed by commit in requirements Decisions (AC99 scope).
+- [x] **M51zzzm-AC1**: Mobile tests show "Delete all dead jobs" is no longer a full-width button above the job list but a small text link after the last job, and that the link is present in the same place when the current filter has no jobs (AC97).
+- [x] **M51zzzm-AC2**: Mobile tests show the link keeps FR96's behaviour: one confirmation naming the current filter, one request limited to the filter's dead jobs (no project on "All"), then the returned count or the no-dead-jobs wording, and declining the confirmation sends nothing (AC97).
+- [x] **M51zzzm-AC3**: No file under server/ or shared/ changes between Baseline and HEAD, and every existing mobile test edited since Baseline asserted only the old layout (the full-width button above the list) and is listed by commit in requirements Decisions (AC99 scope).
 
 ### Baseline
 
@@ -2119,6 +2121,8 @@ C1, C2
 - Focused (reviewer reruns): `cd /Users/ryankenny/Projects/CodingHarnessv2/mobile && bun test src/app-routing src/ui/jobDelete.test.ts && bun run typecheck && bunx eslint --max-warnings 0 src/app/jobs.tsx src/app-routing/jobsDeleteDeadLink.structure.test.ts` — exit 0, 110 pass / 0 fail across 17 files, tsc clean, eslint clean (.harness/evidence/M51zzzm-T1-verifier.log). Full mobile suite deferred to M51zzzn (AC99).
 
 ### Review
+
+Cycle 1: PASS (tier Mid, model sonnet, reason REVIEW_FLOOR: T1 haiku only); diff 562e3eb7..cd5b6889; per-criterion AC1/AC2/AC3 PASS; findings 0/0/0; reviewer reran focused mobile 110/0 over 17 files, mobile typecheck and eslint clean; full mobile suite deferred to M51zzzn (AC99).
 
 ### Review Cycles
 
