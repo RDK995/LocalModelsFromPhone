@@ -107,7 +107,19 @@ small, schema-checked decisions, as in deep research. This replaces the 2026-10-
 OpenCode do the coding. Because nobody has measured how long a coding step takes on this Mac, a
 timing study (FR62) comes first and ends with the owner choosing how jobs run and which model runs
 them; nothing else in FR63–FR77 is built until that choice is recorded. Whole features (the full
-requirements → milestones → review flow) come later.
+requirements → milestones → review flow) come later. (Amended 2026-10-26: whole features are now
+FR100–FR108.)
+
+**Ken Code whole features, stage three (FR100–FR108, added 2026-10-26):** after M52 closed the
+job flow on the phone, the owner asked for whole features: give Ken Code a brief description of a
+feature; it asks clarifying questions, breaks the feature into an ordered list of jobs, and each job
+then goes through the existing job flow (FR65–FR99) unchanged. The approach was checked against
+the research in `reports/Whole features with local models.md` (notes under `research_notes/Whole
+features with local models/`), which found the plan sound at its core and added: checks for the
+finished feature, each job's request rewritten against the real code just before it runs, a short
+code-derived handoff between jobs, small jobs, and questions asked only after reading the code.
+The research's measured risk is compounding: at about 78% per job, a six-job chain finishes
+unaided about 22% of the time, so a feature is built to pause cheaply and be resumed by the owner.
 
 ## Functional Requirements
 
@@ -1004,6 +1016,100 @@ requirements → milestones → review flow) come later.
   still opens Jobs with that project chosen, so New job is ready at once when the project is
   ready. Phone only; no server change.
 
+- [FR100] **Asking for a feature** (added 2026-10-26). In Ken Code, on the Jobs screen with a ready
+  project chosen in FR90's filter (the same rule as FR99's New job), "New feature" asks for the
+  feature in the owner's words. A feature is kept on the Mac and survives the phone closing and the
+  server restarting. Each feature shows one state: *asking*, *waiting for you*, *planning*,
+  *waiting for plan approval*, *running* (with "job n of m"), *paused*, *done*, *stopped* or *not
+  agreed*. From the moment a feature is asked for until it is *done*, *stopped* or *not agreed*,
+  the project is held by it: a new single job (FR65) or another feature on that project is refused
+  with "This project has a feature underway: <feature title>". Other projects are unaffected.
+- [FR101] **The feature model.** The feature's questions (FR102), job list and feature checks
+  (FR103), job-request rewrites (FR105) and re-plans (FR106) are made by FR82's review model with
+  thinking on, at the job `num_ctx` (32 768), each call schema-checked and logged with FR41's
+  fields. Loading it unloads the job model, as FR82's swaps do. These calls take the same one-at-a-
+  time slot as a *running* job: while one runs, FR73's refusals apply to chat, web, deep research
+  and model loading, and a feature call waits for a running job to finish (the feature screen says
+  it is waiting for the Mac). A call whose output fails its schema is repeated up to twice (3
+  attempts); after that the feature is *paused* with the reason in words.
+- [FR102] **Feature questions, after reading the code.** Before asking, the feature model is given
+  the owner's description, a code map of the project (its file list and the names of the functions,
+  classes and exported items in each file, made by server code and capped in size), the project's
+  step library phrases and its scenario names, and is told to ask only what the code and these
+  cannot answer. It then asks up to 8 questions, one at a time as FR92 shows job questions: each
+  multiple-choice with 2–4 options and one marked suggested, and the owner taps an option or types
+  an answer. Each question is a separate call that sees all earlier answers; the model may say it
+  has enough at any point. The screen shows "That's enough, write the plan" while a question is
+  waiting, which ends the questions and moves to planning. After the 8th answer, planning starts.
+- [FR103] **The job list and the feature checks.** The feature model then returns, as one
+  schema-checked answer: a feature title; an ordered list of 1–6 jobs, each with a short title, the
+  job request in plain words (as an owner would type it into New job) and the earlier jobs in the
+  list it builds on; and 2–4 feature checks, each a Given/When/Then scenario in FR66's schema form
+  describing the finished feature, rendered by server code into a well-formed `.feature` text. The
+  model is told each job must be one small, visible change touching one or two files, that 3–4
+  jobs is the aim, and that a feature needing more than 6 jobs must be answered "too big" with a
+  suggested split into smaller features instead of a list. Code refuses a list with more than 6
+  jobs, a job building on a later or unknown job, or fewer than 2 or more than 4 feature checks,
+  and asks again (FR101's attempts). The phone shows the list (titles, requests, "builds on") and
+  the feature checks in plain text, or the "too big" answer with its suggested split. The owner
+  approves, or rejects with a note and the model plans again with the note; after 3 rejections the
+  feature is *not agreed*. A "too big" answer can only be rejected with a note or the feature
+  stopped. Nothing in the project changes before approval.
+- [FR104] **The feature copy, and jobs built from it.** On approval the server creates the
+  feature branch `ken-code/feature-<feature id>` in the project from its current commit
+  (uncommitted changes in the owner's folder are not included). The feature's jobs then run one
+  at a time in list order. Each is an ordinary job (FR65–FR99) with these differences only: its
+  worktree and branch `ken-code/<job id>` are made from the feature branch's latest commit instead
+  of the project's current commit (amends FR68 for feature jobs); its request is FR105's rewritten
+  request; and its question and scenario calls are given FR105's handoff note and told not to ask
+  again what the feature's answers settle. The job's own questions, check approval, red gate,
+  work, checks, package requests and sign-off are unchanged. FR69's full unit suite and every
+  scenario run before *ready for sign-off* therefore include every earlier job's checks. When the
+  owner approves a job (FR72), the server moves the feature branch to the job's final commit (a
+  fast-forward; the job branch is kept as FR72 says), and the next job is made and queued at
+  once. If the fast-forward is not possible the feature is *paused* with the reason. Feature jobs
+  wait in FR65's queue like any other approved job.
+- [FR105] **Each job's request rewritten, and a handoff note.** Just before each feature job is
+  made, server code builds a handoff note from the feature branch: the feature's description and
+  answers, the approved job list with each job's state, and for each approved job its files
+  changed (with lines added and removed), the names of functions, classes and exported items it
+  added, and its approved scenario names; plus how the last job ended. It never contains a failed
+  or thrown-away attempt's model conversation. The note is capped in size, earliest jobs shortened
+  first. The feature model is then given the note, the code map (FR102) and the planned job
+  request, and returns the job's request rewritten to fit the code as it now is, keeping the
+  planned job's goal. The job screen shows the rewritten request (and the planned one beneath it)
+  when the job's questions or scenarios reach the owner. If the rewrite fails FR101's attempts, the
+  planned request is used and the job record says so.
+- [FR106] **When a feature job does not finish.** If a feature job becomes *stuck*, *not agreed*
+  or *thrown away*, or is stopped and thrown away, the feature is *paused* and the phone offers:
+  **try again** (suggested): a new job for the same planned job, rewritten afresh (FR105) from the
+  feature branch's latest commit; **skip it**: offered only when no later job in the list builds on
+  it, and the feature goes on to the next job; **re-plan the rest**: the feature model writes a new
+  list for the jobs not yet approved, given the handoff note and the reason, shown and approved as
+  in FR103 (feature checks unchanged; 3 rejections return the feature to *paused*); **stop the
+  feature**: the feature is *stopped* and its branch kept with every approved job. The owner can
+  also stop a feature at any time from its screen; a job running at that moment is stopped as
+  FR73's Stop does and then thrown away. A feature never deletes its branch.
+- [FR107] **Feature checks show progress, never block.** After each feature job is approved, and
+  once more when the last one is, the server runs the feature checks against the feature branch's
+  latest commit in a temporary worktree, with the project's scenario command and the step library
+  as it stands. A check passes, fails, or is *not yet runnable* (a step with no definition yet).
+  The feature screen shows "n of m feature checks pass" and each check's result. The checks never
+  stop, pause or fail a feature, and are never added to the project's own scenarios. Each feature
+  job's scenario proposal (FR66) is offered the feature checks' step phrases as allowed new steps,
+  so jobs can make them runnable.
+- [FR108] **Finishing, the record, and the phone.** When the last job is approved, the feature is
+  *done*: its screen shows the final feature-check result and names the feature branch; nothing is
+  merged or pushed. Each feature keeps a record on the Mac: the description, questions and
+  answers, every proposed list and the owner's decisions and notes, the approved list, every
+  handoff note and rewritten request, each job's id and outcome, every feature-check run with its
+  results, every feature-model call's log line, and timestamps. Restarts: a feature whose model
+  call was cut off by a server or Mac restart repeats that call on startup; its jobs follow FR75.
+  On the phone, features are listed on the Jobs screen above single jobs and follow FR90's
+  filter. A feature's screen shows its state, questions (one at a time), the job list with each
+  job's state, the feature-check progress, any approval or choice waiting for the owner, and opens
+  each job's existing job screen on tap. It updates while open as FR74 does.
+
 ## Acceptance Criteria
 
 All proven against the live Mac Studio and Ollama, not mocks.
@@ -1750,6 +1856,51 @@ All proven against the live Mac Studio and Ollama, not mocks.
     that row) may be updated to FR98/FR99 (owner OK 2026-10-26); each such edit is listed by
     commit in Decisions.
 
+100. **AC100** — Asking and planning (FR100–FR103): automated server tests with a scripted fake
+    Ollama show: New feature refused without a ready project; while a feature is underway a single
+    job and a second feature on that project are refused with the feature's title, and other
+    projects are not; the question calls carry the code map, step phrases and scenario names; at
+    most 8 questions, one at a time, each with 2–4 options and one suggested; "That's enough" and
+    the model saying it has enough both move to planning; a list of more than 6 jobs, a job
+    building on a later or unknown job, and fewer than 2 or more than 4 feature checks are
+    refused and asked again, and a third bad answer pauses the feature with its reason; "too big"
+    is shown with its split and cannot be approved; approval creates `ken-code/feature-<id>` from
+    the project's current commit; 3 rejections end the feature *not agreed*; feature-model calls
+    use FR82's model with thinking on and hold chat off as a running job does.
+101. **AC101** — Running a feature (FR104, FR105, FR107): server tests with a fake Ollama and a
+    starter-kit project show: a feature job's worktree starts from the feature branch's latest
+    commit and later jobs see earlier approved jobs' code; the handoff note holds the listed parts,
+    keeps within its cap by shortening earliest jobs first, and never contains a failed attempt's
+    conversation; the rewritten request (and the planned one) reach the job screen data, and a
+    failed rewrite falls back to the planned request; approving a job fast-forwards the feature
+    branch and queues the next job; a job that breaks an earlier job's scenario fails FR69's full
+    run like any other check; feature checks are run after each approval, report pass, fail and
+    not yet runnable, never change the feature's state, and are not added to the project's
+    scenarios; the last approval makes the feature *done* naming its branch, with nothing merged.
+102. **AC102** — Pauses, stops and restarts (FR106, FR108): server tests show a stuck, not-agreed
+    or thrown-away feature job pauses the feature; try again makes a new job from the latest
+    feature commit; skip is offered only when no later job builds on the job; re-plan the rest is
+    approved as in FR103 and 3 rejections return to *paused*; stop keeps the branch with every
+    approved job and stops a running job; a restart repeats a cut-off feature-model call; and the
+    record holds every part FR108 lists.
+103. **AC103** — Phone screens (FR100–FR108): mobile tests show New feature appears with a ready
+    project chosen and is hidden as FR99 hides New job; features list above single jobs and
+    follow the filter; the feature screen shows questions one at a time with "That's enough", the
+    proposed list and feature checks with approve and reject-with-note, the "too big" answer,
+    "job n of m", "n of m feature checks pass", the pause choices (skip only when allowed) and
+    stop; and tapping a feature job opens its job screen showing the rewritten and planned request.
+104. **AC104** — End of batch for AC100–AC103: server typecheck and the full server suite, and
+    mobile typecheck and the full mobile suite, pass with counts recorded. Single jobs outside a
+    feature behave exactly as before. No existing test is edited without the owner's OK.
+105. **AC105** — Live on the phone: with the owner's OK for any server restart and a read-only
+    readiness check first, the owner on their iPhone in Expo Go asks for a small feature of 2–3
+    jobs in a TypeScript project from the kit, answers its questions, approves the list and
+    checks, approves each job's checks and signs each off, and the feature reaches *done* (pause
+    choices may be used). Screenshots of each stage and the feature record are filed under
+    `.harness/evidence/`; a read-only check confirms the feature branch exists with every approved
+    job and was not merged or pushed. If the feature cannot reach *done*, the run stops and the
+    owner decides what next.
+
 ## Constraints
 
 - Runs in **Expo Go** only: current Expo SDK, no custom native modules, no development build.
@@ -1811,6 +1962,11 @@ All proven against the live Mac Studio and Ollama, not mocks.
 - The FR70 allow-list is not a sandbox; a model-written test runs with the owner's account
   permissions.
 
+- Whole features (FR100–FR108) run inside the existing server, bearer token and tailnet exposure,
+  on the same one-model-at-a-time Mac. The feature model's speed with thinking on is not measured:
+  from the timing study's thinking-off rate (about 11–14 tokens per second for `qwen3.8:27b`), each
+  question is estimated at 2–4 minutes, so a feature's questions can take about half an hour.
+
 ## Non-Goals
 
 - App Store, TestFlight, or standalone (development/production) builds; own home-screen icon.
@@ -1870,6 +2026,14 @@ All proven against the live Mac Studio and Ollama, not mocks.
   FR64's plain kits (see the 2026-10-08 "Starter kits by shape, later" decision).
   A *stuck* screen option to have the locked checks rewritten, or wording that says a check
   itself looks wrong (noted 2026-10-21 after M51zzc job 01; for later).
+  (Amended 2026-10-26: whole features are now FR100–FR108, using FR82's review model with
+  thinking on for feature planning only; FR78's check reviews keep thinking off.)
+- For whole features (FR100–FR108), deferred (each would need an amendment): feature checks that
+  block a feature; editing, reordering or deleting jobs in a list on the phone (reject with a
+  note instead); more than 6 jobs per feature or more than one feature per project at once;
+  jobs of a feature running side by side; merging or pushing a feature from the phone; deleting
+  features from the phone; a trial of chained jobs by hand before building (offered, declined
+  2026-10-26); work to raise single-job reliability (a separate track).
 
 ## Edge Cases
 
@@ -2036,6 +2200,23 @@ All proven against the live Mac Studio and Ollama, not mocks.
   job can never be asked for without a project (FR99).
 - The chosen project stops being ready while the Jobs screen is open: on the next poll New job is
   hidden with the not-ready wording (FR99).
+
+- The feature model says it has enough before asking anything: the feature goes straight to
+  planning with no questions (FR102).
+- The owner taps "That's enough" with no answers yet: planning starts from the description and
+  the code map alone (FR102).
+- A feature is asked for while a job is running: the feature's first call waits for the Mac and
+  the screen says so (FR101).
+- The project's folder gets new commits while a feature runs: the feature branch is unaffected;
+  the owner merges by hand at the end (FR104).
+- A feature job's sign-off is a send-back round (FR72): the feature waits; only approval moves the
+  feature branch (FR104).
+- Every remaining job is skipped: the feature is *done* with the jobs approved so far, and its
+  screen lists the skipped jobs (FR106, FR108).
+- A feature check needs a step no job defined: it stays *not yet runnable* at *done*, shown as such
+  (FR107).
+- The project stops being ready while a feature is underway: the next job is not made and the
+  feature is *paused* with the reason (FR104, FR106).
 
 ## Decisions / Clarifications
 
@@ -2764,6 +2945,43 @@ All proven against the live Mac Studio and Ollama, not mocks.
     the `newJobProjectAfterFilter(` and `setProject(name)` assertions);
     `mobile/src/app-routing/projectToJobs.structure.test.ts` ("M51zzzb-AC2": removed the
     `newJobProjectFromRoute` import/call assertions).
+
+- **Whole features, stage three** (human, 2026-10-26). After M52 closed (plan closed on the owner's
+  word, 94ff665a), the owner asked: "We should be able to give brief requirements to a kencode it
+  was ask clarifying questions, break the feature down into jobs and then they will go into the job
+  flow we have just built." Asked in plain words, round 1: jobs build up "One shared feature copy
+  (Recommended)" (rejected: each job from the last job's branch; merge into the project each time);
+  the job list "Approve or send back (Recommended)" (rejected: approve, edit or reorder; no
+  approval); owner stops "Same as today, every job (Recommended)" (rejected: checks each job, sign
+  off at end; only at the very end); a failed job "Pause and ask me (Recommended)" (rejected:
+  re-plan automatically; stop the whole feature). Round 2: planner "The thinking model
+  (Recommended)" (rejected: the coding model); questions — owner's own answer, verbatim: "Feature
+  can ask as many questions as it needs to understand the work, jobs can also ask"; size "Up to 6
+  jobs (Recommended)" (rejected: 10; no limit); same project "No, feature has it (Recommended)"
+  (rejected: yes, separately). The owner then asked for deep research on the approach
+  (`reports/Whole features with local models.md`, notes under `research_notes/Whole features with
+  local models/`); its findings were brought back as changes (feature checks, request rewritten
+  before each job, small jobs, handoff note, read the code before asking). Round 3, after the
+  research: trial by hand "Skip the trial" (rejected: write plan now and try alongside
+  (Recommended); try first, plan after); question cap "Up to 8, plus 'enough' (Recommended)"
+  (rejected: up to 15 — this replaces the earlier "as many as it needs"); feature checks "Show
+  progress only, for now (Recommended)" (rejected: block at the end). The owner asked whether these
+  questions came from the research and was told which parts did (trial: the report's top
+  recommendation; cap: an estimate from the timing study plus general research, the number 8 a
+  judgement; progress only: this project's own history of unpassable locked checks, about 9
+  times). Owner then said: "No let's write up the plan" → FR100–FR108 and AC100–AC105 added; Goal
+  and the Ken Code jobs non-goal amended. Made by Claude and stated in the write-up: the feature
+  model is FR82's review model with thinking on at 32 768 context; feature jobs are ordinary jobs
+  whose worktrees start from the feature branch; earlier jobs' checks are covered by FR69's
+  existing full run; the job list names what each job builds on, which decides when skip is
+  offered; the rewritten request is shown on the job screen; the 2–4 feature checks are approved
+  with the list. Made by Claude after agreement, while writing (not shown to the owner, technical
+  only): the code map's content; the handoff note's size cap and shortening order; feature-model
+  calls get 3 schema attempts and share the one-at-a-time slot with jobs; a feature check is run
+  with the step library as it stands and is *not yet runnable* while a step has no definition, and
+  jobs are offered its step phrases; "too big" can only be rejected or stopped; stopping a feature
+  throws away a running job; re-plan rejections return to *paused*; a restart repeats a cut-off
+  feature call; the project stays held from the moment the feature is asked for.
 
 ## Open Questions
 
