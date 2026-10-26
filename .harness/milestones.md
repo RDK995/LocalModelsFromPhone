@@ -2083,7 +2083,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason HIGHEST_TASK_TIER_MID: T1/T2 sonne
 
 ## M51zzzm — On the Jobs screen, "Delete all dead jobs" is a small link after the last job and still deletes only the filter's dead jobs after one confirmation
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -2104,6 +2104,8 @@ C1, C2
 - [ ] **M51zzzm-AC3**: No file under server/ or shared/ changes between Baseline and HEAD, and every existing mobile test edited since Baseline asserted only the old layout (the full-width button above the list) and is listed by commit in requirements Decisions (AC99 scope).
 
 ### Baseline
+
+562e3eb742bb4f0ca2bac4e59a8177c2a2e3c08f on m51zzzm-delete-all-small-link
 
 ### Evidence
 

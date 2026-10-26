@@ -38192,10 +38192,10 @@
         "FR98"
       ],
       "traces": "FR98, FR96, FR90, AC97, AC50",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "562e3eb742bb4f0ca2bac4e59a8177c2a2e3c08f on m51zzzm-delete-all-small-link",
       "as_built": null,
       "criteria": [
         {
@@ -38226,7 +38226,8 @@
       "ordering_decision": "Inserted after M51zzzl and before M52 on 2026-10-26 by the owner decision 2026-10-26 during the M52 final phone run at 08:42 (requirements Decisions, \"During the M52 final run: smaller delete-all, one project choice\"), \"Shrink it, move it down (Recommended)\", \"Hide New job on 'All' (Recommended)\", \"Build them first, then test\", write-up agreed \"Yes, save it (Recommended)\", agreed as FR98, FR99 and AC97-AC99 with FR89/FR90/FR96 amended by them and AC50 amended in requirements commit 9f5a2043: the M52 final phone run paused at 08:42 (before step 2) after the T6 restart; the owner asked for a smaller delete-all and one project choice on Jobs and chose to build them before the run is redone from step 0. Precedent M51zzza-M51zzzc, M51zzze and M51zzzf-M51zzzl (inserted before M52 after earlier sessions). Batch order M51zzzm (FR98 link, the smaller and independent change) -> M51zzzn (FR99 one project choice + AC99 end of batch) -> M52, ordered so the batch-closing full mobile suite runs after both changes.",
       "plan": null,
       "planning_notes": [
-        "Planned 2026-10-26 (after requirements commit 9f5a2043). Size/shape: 3 criteria (run it); shape OK (mobile tests over the Jobs screen; live proof is M52/AC50, as M51zzzj). Operational signals: none. Not split: one outcome."
+        "Planned 2026-10-26 (after requirements commit 9f5a2043). Size/shape: 3 criteria (run it); shape OK (mobile tests over the Jobs screen; live proof is M52/AC50, as M51zzzj). Operational signals: none. Not split: one outcome.",
+        "Picked up 2026-10-26: size 3 criteria (run it); shape OK (Jobs screen structure tests + jobDelete behaviour); signals none; not split. One task T1 (Cheap). Milestones file 2283 lines: older settled milestones are already archived stubs; M51zzzl (most recently settled) kept; no further archiving possible without touching it."
       ]
     },
     "M51zzzn": {

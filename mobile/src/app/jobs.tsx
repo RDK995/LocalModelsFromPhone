@@ -210,19 +210,6 @@ export default function JobsScreen() {
                   );
                 })}
               </View>
-              <TouchableOpacity
-                style={[styles.button, { backgroundColor: look.buttonPrimary }]}
-                onPress={handleDeleteDead}
-                accessibilityRole="button"
-                testID="jobs-delete-dead"
-              >
-                <Text style={[styles.buttonText, font, { color: look.onAccent }]}>Delete all dead jobs</Text>
-              </TouchableOpacity>
-              {deleteDeadMessage !== null && (
-                <Text style={[styles.error, font, { color: look.textSecondary }]} testID="jobs-delete-dead-message">
-                  {deleteDeadMessage}
-                </Text>
-              )}
               {loadError !== null && (
                 <Text style={[styles.error, font, { color: look.danger }]} testID="jobs-error">
                   {loadError}
@@ -239,6 +226,23 @@ export default function JobsScreen() {
               )}
               {queueMessage !== null && (
                 <Text style={[styles.error, font, { color: look.danger }]}>{queueMessage}</Text>
+              )}
+            </View>
+          }
+          ListFooterComponent={
+            <View>
+              <TouchableOpacity
+                style={styles.link}
+                onPress={handleDeleteDead}
+                accessibilityRole="link"
+                testID="jobs-delete-dead"
+              >
+                <Text style={[styles.linkText, font, { color: look.accent }]}>Delete all dead jobs</Text>
+              </TouchableOpacity>
+              {deleteDeadMessage !== null && (
+                <Text style={[styles.error, font, { color: look.textSecondary }]} testID="jobs-delete-dead-message">
+                  {deleteDeadMessage}
+                </Text>
               )}
             </View>
           }
@@ -336,4 +340,6 @@ const styles = StyleSheet.create({
   choice: { borderWidth: 1, borderRadius: 8, paddingVertical: 8, paddingHorizontal: 14, marginRight: 8, marginBottom: 8 },
   button: { margin: 12, borderRadius: 8, padding: 14, alignItems: "center" },
   buttonText: { fontSize: 16, fontWeight: "600" },
+  link: { padding: 16, alignSelf: "center" },
+  linkText: { fontSize: 14, textDecorationLine: "underline" },
 });
