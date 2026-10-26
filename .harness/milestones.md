@@ -2051,55 +2051,7 @@ FR99 and AC99 end of batch (owner decision 2026-10-26 during the M52 final phone
 
 Owns: FR99. Traces to: FR99, FR89, FR90, FR65, AC98, AC99, AC50.
 
-### Architecture
-
-C1, C2
-
-### As-Built
-
-.harness/as-built/M51zzzn.md — RECORDED: 10 of 13 files attributed, C1 (C2 context only), 1 edge; claim mismatches 1 (C2 claimed but no file in the change set constitutes it)
-
-### Acceptance Criteria
-
-- [x] **M51zzzn-AC1**: Mobile tests show New job has no project row of its own, and that with a ready project chosen in the Jobs filter, Create sends one request asking for the job in that project (AC98).
-- [x] **M51zzzn-AC2**: Mobile tests show that with "All" chosen the New job form is hidden and "Pick a project to start a job" shows in its place, and that with a not-ready project (FR65) chosen the form is hidden and the not-ready wording shows (AC98).
-- [x] **M51zzzn-AC3**: Mobile tests show that changing the filter changes the project the next job goes to, and that tapping a ready project on Projects opens Jobs with that project chosen and New job usable for it (FR89) (AC98).
-- [x] **M51zzzn-AC4**: End of batch for AC97-AC98 (AC99): `cd mobile && bun run typecheck` and the full mobile `bun test` suite pass with counts recorded; no file under server/ or shared/ changes since M51zzzm's Baseline; every existing mobile test edited since M51zzzm's Baseline asserted only the old layout (the full-width button above the list, the project row inside New job, preselection in that row) and each such edit is listed by commit in requirements Decisions.
-
-### Baseline
-
-7bea88bd722d196851813009df575b6df33df9af on m51zzzn-new-job-uses-filter-project
-
-### Evidence
-
-- M51zzzn-T1 — Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3, PASS; verifier PASS; commit 22c1926a. Packet .harness/tasks/M51zzzn-T1.md; log .harness/evidence/M51zzzn-T1-verifier.log. New helper `newJobTarget` + `NEW_JOB_PICK_PROJECT_MESSAGE` (mobile/src/ui/jobsProjectFilter.ts); `newJobProjectAfterFilter`, `newJobProjectFromRoute` and the New job `project` state removed.
-- M51zzzn-T2 — Cheap (haiku, BOUNDED_LOW_RISK), attempt 1, PASS; verifier PASS. Packet .harness/tasks/M51zzzn-T2.md; logs .harness/evidence/M51zzzn-T2-batch.log, .harness/evidence/M51zzzn-T2-verifier.log.
-- M51zzzn-AC1: new mobile/src/ui/newJobUsesFilter.test.ts "M51zzzn-AC1: the request goes to the filter's project" (one createJob for the ready filter project) + mobile/src/app-routing/jobsNewJobFilter.structure.test.ts "M51zzzn-AC1: no project row of its own and no separate New job project state".
-- M51zzzn-AC2: newJobUsesFilter.test.ts "M51zzzn-AC2: All and not-ready projects hide the form" (exact "Pick a project to start a job"; "<name> is not ready for jobs yet.") + structure test "M51zzzn-AC2: the form is shown only for a form target".
-- M51zzzn-AC3: newJobUsesFilter.test.ts "M51zzzn-AC3: changing the filter changes where the next job goes" (incl. project-tap route param for a ready project gives the form) + structure test "M51zzzn-AC3: the route parameter still sets the filter".
-- M51zzzn-AC4: `bun run typecheck` exit 0; full mobile `bun test` 1191 pass / 0 fail across 90 files; `git diff --stat 562e3eb7..HEAD -- server shared` empty. Existing-test edits in the batch: M51zzzm none; M51zzzn T1 (22c1926a) five files, each removing/replacing only New job project-row/preselection assertions, listed in requirements Decisions (commit 740b5d43).
-
-### Validation
-
-- Focused (T1): `cd /Users/ryankenny/Projects/CodingHarnessv2/mobile && bun test src/ui/jobsProjectFilter.test.ts src/ui/jobsLoadProjects.test.ts src/ui/projectJobsRoute.test.ts src/ui/jobsScreen.test.ts src/app-routing/jobsProjectFilter.structure.test.ts src/app-routing/projectToJobs.structure.test.ts src/app-routing/jobsLoadProjects.structure.test.ts src/app-routing/keyboardHandling.test.ts src/ui/newJobUsesFilter.test.ts src/app-routing/jobsNewJobFilter.structure.test.ts && bunx tsc --noEmit` — exit 0, 109 pass / 0 fail across 10 files.
-- End of batch (AC99): `cd /Users/ryankenny/Projects/CodingHarnessv2/mobile && bun run typecheck && bun test` — exit 0, 1191 pass / 0 fail across 90 files; `git diff --stat 562e3eb742bb4f0ca2bac4e59a8177c2a2e3c08f HEAD -- server shared` — empty.
-
-### Review
-
-
-Cycle 1: PASS (tier Mid, model sonnet, reason REVIEW_FLOOR: T1 sonnet, T2 haiku); diff 7bea88bd..85bebf2b; per-criterion AC1/AC2/AC3/AC4 PASS; findings 0/0/0; reviewer reran full mobile suite 1191/0 over 90 files, mobile typecheck clean, server/shared diff since 562e3eb7 empty.
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Planned 2026-10-26 (after requirements commit 9f5a2043). Size/shape: 4 criteria (run it); shape OK (mobile tests over the Jobs and Projects screens plus the batch's full mobile suite; live proof is M52/AC50). Operational signals: none. Not split: one outcome (FR99) plus its batch-closing check (AC99), as M51zzzc paired FR91 with AC88.
-- Ordering: Inserted after M51zzzl and before M52 on 2026-10-26 by the owner decision 2026-10-26 during the M52 final phone run at 08:42 (requirements Decisions, "During the M52 final run: smaller delete-all, one project choice"), "Shrink it, move it down (Recommended)", "Hide New job on 'All' (Recommended)", "Build them first, then test", write-up agreed "Yes, save it (Recommended)", agreed as FR98, FR99 and AC97-AC99 with FR89/FR90/FR96 amended by them and AC50 amended in requirements commit 9f5a2043: the M52 final phone run paused at 08:42 (before step 2) after the T6 restart; the owner asked for a smaller delete-all and one project choice on Jobs and chose to build them before the run is redone from step 0. Precedent M51zzza-M51zzzc, M51zzze and M51zzzf-M51zzzl (inserted before M52 after earlier sessions). Batch order M51zzzm (FR98 link, the smaller and independent change) -> M51zzzn (FR99 one project choice + AC99 end of batch) -> M52, ordered so the batch-closing full mobile suite runs after both changes.
-- Two kept test titles still use old wording though their preselection assertions were removed under the AC99 OK: "M51zzza-AC4: choosing a filter preselects the New job project..." (jobsProjectFilter.structure.test.ts) and "M51zzzb-AC2: ... preselects once per value" (projectToJobs.structure.test.ts); renaming them is an existing-test edit beyond the OK.
-- Create-sends-one-request and route-to-screen checks are pure-helper plus source-structure tests, not render tests; live proof is M52/AC50.
-- While the project list is still loading (filter names a project not yet in the list) New job is hidden with no message.
+Detail: `.harness/archive/M51zzzn.md`
 
 ## M52 — Ken Code jobs proven live on the owner's iPhone in Expo Go
 
@@ -2240,3 +2192,486 @@ On a finished job you should have a button that shows the files changed and clic
 - Owner report 2026-10-26 18:02-21:26 (final phone run after M52-T7 READY). 26 screenshots copied (not moved) from the owner's uploads to .harness/evidence/M52/owner-session-2026-10-26-final/ with an observation index NOTES.md (observations from the screenshots only, unverified). Shown working: FR85 menu, FR86/FR91 create form with keyboard, FR89 project tap, FR98 small delete-all link + 'There are no dead jobs to delete.', FR96 delete of a Clarifying throwaway job, FR99 New job without project row and hidden on 'All', FR92 questions one at a time + check page, FR95 change box above Approve/Reject (owner rejected once with a note; revised scenarios came back), package request date-fns 2.30.0 (npm) allowed, FR97 files list + whole file, job d87a1ed7-19ae-4312-9dcd-dac33f1c4e37 Approved (25m 57s) with Branch: ken-code/d87a1ed7-19ae-4312-9dcd-dac33f1c4e37 (M52-AC4 branch check owed), 'A coding job is running - wait for it or stop it' on the Models screen and in a Ken-GPT chat. Two suspected defects seen on the phone: (A) Jobs with 'All' picked showed an EMPTY job list at 21:24 (24-51b82bd4.png) although m52-ts has at least two approved jobs; (B) the FR93 progress pop-up's lower half (FR94 live AI words / 'The AI isn't writing right now.' note) was BLANK both times it was opened (11-36defde9.png at 18:05 after answers sent, 25-25a0024f.png at 21:25 after a no-question job was created); never seen while Running. Not covered: step 10 close/reopen pair while a job runs; pop-up with live words while Running. Owner decision 2026-10-26, question asked (summary of the plain-words question: two things look wrong - empty 'All' list and blank pop-up bottom half - and the close/reopen shot is missing; how to go on), options "Look into the two problems (Recommended)" / "Try 'All' again first" / "Take the last shot now"; answer verbatim: "Look into the two problems (Recommended)" - meaning: next implement phase routes a READ-ONLY diagnosis of (A) and (B) (classify each, e.g. GAP_WITHIN_REQUIREMENTS vs NEEDS_REQUIREMENT_CHANGE vs not-a-bug), records it, then asks the owner whether to fix before finishing; the close/reopen shot and a Running pop-up shot are taken on the final run after any fix. M52 stays BLOCKED until that phase lifts it for the diagnosis.
 - Open after owner-signed DONE 2026-10-26: suspected defect (A) Jobs with 'All' picked showed an empty job list (24-51b82bd4.png) while m52-ts has approved jobs - possible load/token race like M51zzzd; suspected defect (B) FR93 progress pop-up lower pane (FR94 live AI words / 'The AI isn't writing right now.') blank both times opened (11-36defde9.png, 25-25a0024f.png). Neither diagnosed; needs an owner decision whether to diagnose/fix as a new milestone (roast-requirements or a fix milestone in a fresh session).
 - Plan closed by the owner 2026-10-26 ("Let's mark all this as complete time to move on to the next piece of functionality"): every milestone is DONE except M51s, M51u, M51w, M51zy and M51zzi, which stay DEFERRED as already closed short of DONE by the owner's earlier decisions (each superseded by later milestones; their criteria are not re-graded). check-state.py --all-done therefore still reports them as unfinished by design. Suspected defects (A) empty 'All' Jobs list and (B) blank FR93/FR94 live-words pane stay open as known issues, not diagnosed, not fixed; next work is new functionality via roast-requirements.
+
+## M53 — Through the server, a feature can be asked for on a ready project, is kept on the Mac across restarts, and holds its project until it ends
+
+Status: TODO
+
+### Outcome
+
+FR100 (server). Walking skeleton of whole features: over HTTP the owner asks for a feature in their own words on a project ready for jobs (FR65; the same rule as FR99's New job); the feature is kept on the Mac (a feature store beside the job store), survives the server restarting, and shows one state from FR100's list (*asking* at first). From the moment it is asked for until it is *done*, *stopped* or *not agreed* the project is held: a new single job (FR65) or another feature on that project is refused with "This project has a feature underway: <feature title>"; other projects are unaffected. Before planning (FR103) gives the feature its title, the server needs a stand-in title for that message (a technical choice the milestone records; for example the description shortened). No model call yet (questions are M54). Architecture: features are realised inside C16 (jobs and projects, D-M36-1), with routes exposed by C4 from a separate route file as projectRoutes.ts/jobRoutes.ts are, and wire shapes declared in shared/api.ts (D-M49-1); the first implementing milestone records this under ## Deviations as Material: no (as D-M15-1 did for deep research). If implementation finds features need a new component or move a responsibility, that is material: stop and get the owner's agreement. Batch: Ken Code whole features, stage three (FR100-FR108, AC100-AC105, requirements commit 21076d0b, research reports/Whole features with local models.md). Owner choices that bind every milestone of the batch: one shared feature copy (feature branch); approve or send back the list (no editing or reordering); every job keeps today's owner stops; a failed job pauses and asks; the planner is FR82's review model with thinking on; up to 8 questions plus "That's enough"; up to 6 jobs; one feature per project at once; feature checks show progress only, never block. Existing tests (AC104): no existing test is edited without the owner's OK — stop and ask before any such edit, and list each OK'd edit by commit in requirements Decisions; the M51-audit standing OK (AC84) and the FR98/FR99 OK (AC99) do not cover FR100-FR108; new tests are added freely. Focused tests only in this milestone (owner 2026-10-18); server typecheck, the full server suite, mobile typecheck and the full mobile suite run once, at the end of the batch (AC104, M63). Single jobs outside a feature must behave exactly as before. Signals: none (C4/C16, about 3-4 production files, 2-3 worker tasks, one outcome).
+
+Owns: FR100. Traces to: FR100, FR65, FR99, AC100.
+
+### Architecture
+
+C4, C16
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M53-AC1**: Server tests over HTTP show asking for a feature on a project that is not ready for jobs (FR65) or is unknown is refused with words, and on a ready project creates a feature in state *asking* holding the owner's description, served by the feature list route and the feature's own route (AC100).
+- [ ] **M53-AC2**: Server tests show a feature is kept on the Mac: after the server is rebuilt over the same store (a restart), the feature is listed with the same id, project, description and state (FR100).
+- [ ] **M53-AC3**: Server tests show that while a feature is underway on a project, a new single job and a second feature on that project are each refused with exactly "This project has a feature underway: <feature title>", while a single job and a feature on another project are accepted (AC100).
+- [ ] **M53-AC4**: Server tests show a feature in *done*, *stopped* or *not agreed* no longer holds its project (a single job and a new feature there are accepted again), and a feature in every other FR100 state holds it (FR100).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Size/shape: 4 criteria (run it); shape OK (HTTP routes). Operational signals: none.
+- Ordering: Planned 2026-10-26 after requirements commit 21076d0b (FR100-FR108, AC100-AC105), plan closed on the owner's word 94ff665a. Order M53 (ask + hold, walking skeleton) -> M54 (questions) -> M55 (plan + approval + branch) -> M56 (shared slot + restart, before any feature job runs) -> M57 (jobs from the feature branch, done) -> M58 (handoff note + rewrite) -> M59 (feature checks + record) -> M60 (pauses and stop) -> M61-M63 (phone; M63 closes the batch with AC104) -> M64 (live, AC105). Server slices first, each demonstrable over HTTP, so the phone builds on settled routes; the riskiest server integration (jobs running from a feature branch, M57) comes before the deepening slices.
+
+## M54 — A feature reads the project's code and asks up to 8 questions one at a time, then moves to planning
+
+Status: TODO
+
+### Outcome
+
+FR102, with FR101's call rules (model, thinking, context, schema attempts, log). Before asking, the feature model is given the owner's description, a code map made by server code (the project's file list and the names of the functions, classes and exported items in each file, capped in size), the project's step library phrases and scenario names, and is told to ask only what these cannot answer. It asks up to 8 questions, one call each, one at a time as FR92 shows job questions: multiple-choice with 2-4 options and one suggested; the owner taps an option or types an answer; each call sees all earlier answers; the model may say it has enough; "That's enough, write the plan" ends the questions; after the 8th answer planning starts (the feature is *planning*; the plan itself is M55). Each call goes to FR82's review model with thinking on at num_ctx 32 768, schema-checked, logged with FR41's fields, loading it unloads the job model; a schema failure is repeated up to twice and a third pauses the feature with the reason. Sharing the one-at-a-time slot with jobs is M56. Existing tests (AC104): no existing test is edited without the owner's OK — stop and ask before any such edit, and list each OK'd edit by commit in requirements Decisions; the M51-audit standing OK (AC84) and the FR98/FR99 OK (AC99) do not cover FR100-FR108; new tests are added freely. Focused tests only in this milestone (owner 2026-10-18); server typecheck, the full server suite, mobile typecheck and the full mobile suite run once, at the end of the batch (AC104, M63). Single jobs outside a feature must behave exactly as before. Signals: SUBSYSTEMS_GT_3 (C4, C5, C7, C16) — one signal, seam checked: the model swap and the FR41 log reuse FR82's existing review-model path unchanged, and the outcome is one demonstrable flow; not split.
+
+Owns: FR102. Traces to: FR102, FR101, FR92, FR82, FR41, AC100.
+
+### Architecture
+
+C4, C5, C7, C16
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M54-AC1**: Server tests with a scripted fake Ollama show each question call carries the owner's description, a server-made code map (the project's file list and the function, class and exported names in each file, capped in size), the project's step library phrases and scenario names, and the instruction to ask only what these cannot answer, and each later call carries every earlier question and answer (AC100).
+- [ ] **M54-AC2**: Server tests show questions are served over HTTP one at a time, each with 2-4 options and exactly one marked suggested, that an option or typed answer is accepted over HTTP, and that after the 8th answer no further question is asked and the feature is *planning* (AC100).
+- [ ] **M54-AC3**: Server tests show "That's enough, write the plan" sent while a question is waiting, and the model answering that it has enough, each move the feature to *planning* with no further question (AC100).
+- [ ] **M54-AC4**: Server tests show each feature-model call uses FR82's review model with thinking on and num_ctx 32768, that loading it unloads the job model, and that each call writes one log line with FR41's fields (AC100).
+- [ ] **M54-AC5**: Server tests show a question answer that fails its schema (including fewer than 2 or more than 4 options, or not exactly one suggested) is asked again up to twice, and a third failure leaves the feature *paused* with the reason in words (FR101).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Size/shape: 5 criteria (run it); shape OK (HTTP routes with a scripted fake Ollama). Signal SUBSYSTEMS_GT_3 only: seam check done, not split.
+- Ordering: Planned 2026-10-26 after requirements commit 21076d0b (FR100-FR108, AC100-AC105), plan closed on the owner's word 94ff665a. Order M53 (ask + hold, walking skeleton) -> M54 (questions) -> M55 (plan + approval + branch) -> M56 (shared slot + restart, before any feature job runs) -> M57 (jobs from the feature branch, done) -> M58 (handoff note + rewrite) -> M59 (feature checks + record) -> M60 (pauses and stop) -> M61-M63 (phone; M63 closes the batch with AC104) -> M64 (live, AC105). Server slices first, each demonstrable over HTTP, so the phone builds on settled routes; the riskiest server integration (jobs running from a feature branch, M57) comes before the deepening slices.
+
+## M55 — A feature proposes a job list with feature checks, and the owner approves it into a feature branch or sends it back with a note
+
+Status: TODO
+
+### Outcome
+
+FR103, and FR104's branch creation on approval. The feature model returns, as one schema-checked answer, a feature title, an ordered list of 1-6 jobs (short title, plain-words request, the earlier jobs it builds on) and 2-4 feature checks in FR66's schema form, rendered by server code into well-formed `.feature` text; it is told each job is one small visible change touching one or two files, 3-4 jobs is the aim, and more than 6 must be answered "too big" with a suggested split. Code refuses more than 6 jobs, a job building on a later or unknown job, or fewer than 2 or more than 4 checks, and asks again (FR101's three attempts). The feature waits for plan approval; the owner approves, or rejects with a note and the model plans again with it; 3 rejections end the feature *not agreed*. "Too big" can only be rejected with a note or the feature stopped (stop is M60). On approval the server creates `ken-code/feature-<feature id>` from the project's current commit (the owner's uncommitted changes not included); nothing in the project changes before approval. Running the jobs is M57. Existing tests (AC104): no existing test is edited without the owner's OK — stop and ask before any such edit, and list each OK'd edit by commit in requirements Decisions; the M51-audit standing OK (AC84) and the FR98/FR99 OK (AC99) do not cover FR100-FR108; new tests are added freely. Focused tests only in this milestone (owner 2026-10-18); server typecheck, the full server suite, mobile typecheck and the full mobile suite run once, at the end of the batch (AC104, M63). Single jobs outside a feature must behave exactly as before. Signals: none (C4/C16 plus the existing C7 call path, about 3-4 production files, 3-4 worker tasks, one outcome).
+
+Owns: FR103. Traces to: FR103, FR104, FR101, FR66, AC100.
+
+### Architecture
+
+C4, C7, C16
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M55-AC1**: Server tests with a scripted fake Ollama show the planning call carries the small-job guidance and returns one schema-checked answer (feature title; 1-6 jobs each with a short title, a plain-words request and the earlier jobs it builds on; 2-4 feature checks in FR66's form), and the feature becomes *waiting for plan approval* with the list and each check rendered by server code into well-formed `.feature` text, served over HTTP (AC100).
+- [ ] **M55-AC2**: Server tests show a list of more than 6 jobs, a job building on a later or unknown job, and fewer than 2 or more than 4 feature checks are each refused by code and asked again, and a third bad answer pauses the feature with its reason in words (AC100).
+- [ ] **M55-AC3**: Server tests show a "too big" answer is served with its suggested split, approving it is refused, and rejecting it with a note plans again (AC100).
+- [ ] **M55-AC4**: Server tests show rejecting a list with a note plans again with the note in the call, and a third rejection ends the feature *not agreed*, which releases the project (AC100).
+- [ ] **M55-AC5**: Server tests over a starter-kit git project show approval creates `ken-code/feature-<feature id>` from the project's current commit, leaving uncommitted changes in the owner's folder out of it and untouched, and that nothing in the project changes before approval (AC100).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Size/shape: 5 criteria (run it); shape OK (HTTP routes). Operational signals: none.
+- Ordering: Planned 2026-10-26 after requirements commit 21076d0b (FR100-FR108, AC100-AC105), plan closed on the owner's word 94ff665a. Order M53 (ask + hold, walking skeleton) -> M54 (questions) -> M55 (plan + approval + branch) -> M56 (shared slot + restart, before any feature job runs) -> M57 (jobs from the feature branch, done) -> M58 (handoff note + rewrite) -> M59 (feature checks + record) -> M60 (pauses and stop) -> M61-M63 (phone; M63 closes the batch with AC104) -> M64 (live, AC105). Server slices first, each demonstrable over HTTP, so the phone builds on settled routes; the riskiest server integration (jobs running from a feature branch, M57) comes before the deepening slices.
+
+## M56 — Feature-model calls share the Mac's one-at-a-time slot with jobs, and a call cut off by a restart is repeated
+
+Status: TODO
+
+### Outcome
+
+FR101's slot rule, and FR108's restart rule for feature-model calls. Feature-model calls take the same one-at-a-time slot as a *running* job: while one runs, FR73's refusals apply to chat, web, deep research and model loading; a feature call waits for a running job to finish and the feature says it is waiting for the Mac. A feature whose model call was cut off by a server or Mac restart repeats that call on startup (its jobs follow FR75, unchanged). Placed before any feature job runs (M57) so a feature call and a job can never use the Mac at once. Existing tests (AC104): no existing test is edited without the owner's OK — stop and ask before any such edit, and list each OK'd edit by commit in requirements Decisions; the M51-audit standing OK (AC84) and the FR98/FR99 OK (AC99) do not cover FR100-FR108; new tests are added freely. Focused tests only in this milestone (owner 2026-10-18); server typecheck, the full server suite, mobile typecheck and the full mobile suite run once, at the end of the batch (AC104, M63). Single jobs outside a feature must behave exactly as before. Signals: CONCURRENCY_LIFECYCLE — one signal, seam checked: the slot is the existing FR73 one-at-a-time slot, reused, and the outcome is one rule demonstrable over HTTP; not split.
+
+Owns: FR101. Traces to: FR101, FR73, FR108, FR75, AC100, AC102.
+
+### Architecture
+
+C4, C5, C16
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M56-AC1**: Server tests show that while a feature-model call runs, chat, web, deep research and model loading are refused as FR73 refuses them during a running job (AC100).
+- [ ] **M56-AC2**: Server tests show a feature-model call waits while a job is *running* and starts only after it finishes, with the feature's data saying it is waiting for the Mac meanwhile, and that a job does not start running while a feature-model call holds the slot (FR101).
+- [ ] **M56-AC3**: Server tests show a feature whose model call was cut off by a restart (the server rebuilt over the same store mid-call) repeats that call on startup and reaches the state the call leads to (AC102).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Size/shape: 3 criteria (run it); shape OK (HTTP refusals and restart over the store). Signal CONCURRENCY_LIFECYCLE only: seam check done, not split; no live proof in this milestone.
+- Ordering: Planned 2026-10-26 after requirements commit 21076d0b (FR100-FR108, AC100-AC105), plan closed on the owner's word 94ff665a. Order M53 (ask + hold, walking skeleton) -> M54 (questions) -> M55 (plan + approval + branch) -> M56 (shared slot + restart, before any feature job runs) -> M57 (jobs from the feature branch, done) -> M58 (handoff note + rewrite) -> M59 (feature checks + record) -> M60 (pauses and stop) -> M61-M63 (phone; M63 closes the batch with AC104) -> M64 (live, AC105). Server slices first, each demonstrable over HTTP, so the phone builds on settled routes; the riskiest server integration (jobs running from a feature branch, M57) comes before the deepening slices.
+
+## M57 — An approved feature runs its jobs one at a time from the feature branch, each approval moving the branch on, until the feature is done
+
+Status: TODO
+
+### Outcome
+
+FR104 (and FR108's *done*). After plan approval the feature's jobs run one at a time in list order. Each is an ordinary job (FR65-FR99) except: its worktree and branch `ken-code/<job id>` are made from the feature branch's latest commit (amends FR68 for feature jobs); its request is the planned request here (FR105's rewrite and handoff note fill the same seam in M58). When the owner approves a job (FR72) the server fast-forwards the feature branch to the job's final commit (job branch kept) and makes and queues the next job at once; feature jobs wait in FR65's queue; a fast-forward that is not possible pauses the feature with the reason. FR69's full run therefore covers every earlier job's checks. The last approval makes the feature *done*, naming the branch; nothing is merged or pushed. Existing tests (AC104): no existing test is edited without the owner's OK — stop and ask before any such edit, and list each OK'd edit by commit in requirements Decisions; the M51-audit standing OK (AC84) and the FR98/FR99 OK (AC99) do not cover FR100-FR108; new tests are added freely. Focused tests only in this milestone (owner 2026-10-18); server typecheck, the full server suite, mobile typecheck and the full mobile suite run once, at the end of the batch (AC104, M63). Single jobs outside a feature must behave exactly as before. Signals: CONCURRENCY_LIFECYCLE (a hook on job approval moving the feature on) — one signal, seam checked: jobs stay ordinary and the feature reacts to FR72's approval; not split.
+
+Owns: FR104. Traces to: FR104, FR68, FR72, FR65, FR69, FR108, AC101.
+
+### Architecture
+
+C4, C16
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M57-AC1**: Server tests with a fake Ollama and a starter-kit project show approving the plan makes the first job, whose worktree and branch `ken-code/<job id>` start from the feature branch's latest commit, the feature is *running* with "job 1 of m", and the job waits in FR65's queue like any approved job (AC101).
+- [ ] **M57-AC2**: Server tests show approving a feature job fast-forwards the feature branch to the job's final commit, keeps the job branch, and makes and queues the next job at once, whose worktree holds the earlier approved job's code (AC101).
+- [ ] **M57-AC3**: Server tests show a later feature job that breaks an earlier job's scenario fails FR69's full run before *ready for sign-off* like any other check (AC101).
+- [ ] **M57-AC4**: Server tests show a fast-forward that is not possible leaves the feature *paused* with the reason in words (FR104).
+- [ ] **M57-AC5**: Server tests show approving the last job makes the feature *done* with its data naming the feature branch, nothing merged into the project's branch and nothing pushed, and that a single job outside a feature still starts its worktree from the project's current commit (AC101).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Size/shape: 5 criteria (run it); shape OK (HTTP over a starter-kit project). Signal CONCURRENCY_LIFECYCLE only: seam check done, not split.
+- Ordering: Planned 2026-10-26 after requirements commit 21076d0b (FR100-FR108, AC100-AC105), plan closed on the owner's word 94ff665a. Order M53 (ask + hold, walking skeleton) -> M54 (questions) -> M55 (plan + approval + branch) -> M56 (shared slot + restart, before any feature job runs) -> M57 (jobs from the feature branch, done) -> M58 (handoff note + rewrite) -> M59 (feature checks + record) -> M60 (pauses and stop) -> M61-M63 (phone; M63 closes the batch with AC104) -> M64 (live, AC105). Server slices first, each demonstrable over HTTP, so the phone builds on settled routes; the riskiest server integration (jobs running from a feature branch, M57) comes before the deepening slices.
+
+## M58 — Each feature job's request is rewritten against the code as it now is, using a code-derived handoff note
+
+Status: TODO
+
+### Outcome
+
+FR105, and FR104's handoff to the job's question and scenario calls. Just before each feature job is made, server code builds a handoff note from the feature branch: the description and answers, the approved list with each job's state, and for each approved job its files changed (lines added and removed), the function, class and exported names it added and its approved scenario names, plus how the last job ended; never a failed or thrown-away attempt's model conversation; capped in size, earliest jobs shortened first. The feature model gets the note, the code map (M54) and the planned request and returns the request rewritten to fit the code, keeping the planned goal; the job runs with it and its data carries the rewritten and planned requests; a rewrite that fails FR101's attempts falls back to the planned request and the job record says so. The job's question and scenario calls get the note and are told not to ask again what the feature's answers settle; everything else in the job is unchanged. Existing tests (AC104): no existing test is edited without the owner's OK — stop and ask before any such edit, and list each OK'd edit by commit in requirements Decisions; the M51-audit standing OK (AC84) and the FR98/FR99 OK (AC99) do not cover FR100-FR108; new tests are added freely. Focused tests only in this milestone (owner 2026-10-18); server typecheck, the full server suite, mobile typecheck and the full mobile suite run once, at the end of the batch (AC104, M63). Single jobs outside a feature must behave exactly as before. Signals: none (C16 with the existing C7 call path and C4 job data, about 3-4 production files, 3-4 worker tasks).
+
+Owns: FR105. Traces to: FR105, FR104, FR101, FR102, AC101.
+
+### Architecture
+
+C4, C7, C16
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M58-AC1**: Server tests show the handoff note built from the feature branch holds the description and answers, the approved list with each job's state, and for each approved job its files changed with lines added and removed, the function, class and exported names it added and its approved scenario names, plus how the last job ended, and never contains a failed or thrown-away attempt's model conversation (AC101).
+- [ ] **M58-AC2**: Server tests show the handoff note stays within its size cap by shortening the earliest jobs first (AC101).
+- [ ] **M58-AC3**: Server tests with a scripted fake Ollama show that just before each feature job is made the feature model is given the note, the code map and the planned request, the job runs with the rewritten request, and the job's data over HTTP carries the rewritten request and the planned one (AC101).
+- [ ] **M58-AC4**: Server tests show a rewrite that fails FR101's three attempts falls back to the planned request and the job record says so (AC101).
+- [ ] **M58-AC5**: Server tests show a feature job's question and scenario calls are given the handoff note and told not to ask again what the feature's answers settle, and that the job's own questions, check approval, red gate, work, checks and sign-off are otherwise unchanged (FR104).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Size/shape: 5 criteria (run it); shape OK (HTTP job data with a scripted fake Ollama). Operational signals: none.
+- Ordering: Planned 2026-10-26 after requirements commit 21076d0b (FR100-FR108, AC100-AC105), plan closed on the owner's word 94ff665a. Order M53 (ask + hold, walking skeleton) -> M54 (questions) -> M55 (plan + approval + branch) -> M56 (shared slot + restart, before any feature job runs) -> M57 (jobs from the feature branch, done) -> M58 (handoff note + rewrite) -> M59 (feature checks + record) -> M60 (pauses and stop) -> M61-M63 (phone; M63 closes the batch with AC104) -> M64 (live, AC105). Server slices first, each demonstrable over HTTP, so the phone builds on settled routes; the riskiest server integration (jobs running from a feature branch, M57) comes before the deepening slices.
+
+## M59 — After each feature job is approved the feature checks run on the feature branch and show progress without ever blocking, and the feature keeps a full record
+
+Status: TODO
+
+### Outcome
+
+FR107, and FR108's feature record. After each feature job approval, and once more at the last, the server runs the feature checks against the feature branch's latest commit in a temporary worktree with the project's scenario command and the step library as it stands; each check passes, fails or is *not yet runnable* (a step with no definition yet). The feature's data shows "n of m feature checks pass" and each result. The checks never stop, pause or fail a feature and are never added to the project's own scenarios. Each feature job's scenario proposal (FR66) is offered the feature checks' step phrases as allowed new steps. The feature's record on the Mac holds every part FR108 lists. Placed after M57 and M58 so the record can hold handoff notes, rewrites and check runs. Existing tests (AC104): no existing test is edited without the owner's OK — stop and ask before any such edit, and list each OK'd edit by commit in requirements Decisions; the M51-audit standing OK (AC84) and the FR98/FR99 OK (AC99) do not cover FR100-FR108; new tests are added freely. Focused tests only in this milestone (owner 2026-10-18); server typecheck, the full server suite, mobile typecheck and the full mobile suite run once, at the end of the batch (AC104, M63). Single jobs outside a feature must behave exactly as before. Signals: none (C16 and C4, about 3 production files, 3 worker tasks; the record criterion closes FR108's server record).
+
+Owns: FR107. Traces to: FR107, FR108, FR66, AC101, AC102.
+
+### Architecture
+
+C4, C16
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M59-AC1**: Server tests over a starter-kit project show that after each feature job approval, and once more after the last, the feature checks run against the feature branch's latest commit in a temporary worktree with the project's scenario command and the step library as it stands, each reporting pass, fail or *not yet runnable*, and the feature's data shows "n of m feature checks pass" with each check's result (AC101).
+- [ ] **M59-AC2**: Server tests show a failing or not-yet-runnable feature check never stops, pauses or fails the feature, and the checks are never added to the project's own scenarios (no feature-check file in the project or on the feature branch afterwards) (AC101).
+- [ ] **M59-AC3**: Server tests show each feature job's scenario proposal call (FR66) is offered the feature checks' step phrases as allowed new steps (FR107).
+- [ ] **M59-AC4**: Server tests show the feature's record on the Mac holds the description, questions and answers, every proposed list with the owner's decisions and notes, the approved list, every handoff note and rewritten request, each job's id and outcome, every feature-check run with its results, every feature-model call's log line, and timestamps (AC102).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Size/shape: 4 criteria (run it); shape OK (HTTP feature data over a starter-kit project). Operational signals: none.
+- Ordering: Planned 2026-10-26 after requirements commit 21076d0b (FR100-FR108, AC100-AC105), plan closed on the owner's word 94ff665a. Order M53 (ask + hold, walking skeleton) -> M54 (questions) -> M55 (plan + approval + branch) -> M56 (shared slot + restart, before any feature job runs) -> M57 (jobs from the feature branch, done) -> M58 (handoff note + rewrite) -> M59 (feature checks + record) -> M60 (pauses and stop) -> M61-M63 (phone; M63 closes the batch with AC104) -> M64 (live, AC105). Server slices first, each demonstrable over HTTP, so the phone builds on settled routes; the riskiest server integration (jobs running from a feature branch, M57) comes before the deepening slices.
+
+## M60 — When a feature job does not finish, the feature pauses and the owner can try again, skip, re-plan the rest or stop the feature
+
+Status: TODO
+
+### Outcome
+
+FR106. If a feature job becomes *stuck*, *not agreed* or *thrown away*, or is stopped and thrown away, the feature is *paused* and offers: try again (suggested; a new job for the same planned job, rewritten afresh from the feature branch's latest commit); skip it (only when no later job builds on it; the feature goes on); re-plan the rest (a new list for the jobs not yet approved, given the handoff note and reason, approved as in FR103, feature checks unchanged, 3 rejections return to *paused*); stop the feature (*stopped*, branch kept with every approved job). The owner can stop a feature at any time, including a "too big" plan; a running job is stopped as FR73's Stop does and thrown away. A feature never deletes its branch. Existing tests (AC104): no existing test is edited without the owner's OK — stop and ask before any such edit, and list each OK'd edit by commit in requirements Decisions; the M51-audit standing OK (AC84) and the FR98/FR99 OK (AC99) do not cover FR100-FR108; new tests are added freely. Focused tests only in this milestone (owner 2026-10-18); server typecheck, the full server suite, mobile typecheck and the full mobile suite run once, at the end of the batch (AC104, M63). Single jobs outside a feature must behave exactly as before. Signals: CONCURRENCY_LIFECYCLE (stopping a running job from the feature) — one signal, seam checked: it reuses FR73's Stop and FR65's throw-away unchanged; not split.
+
+Owns: FR106. Traces to: FR106, FR103, FR105, FR73, AC102.
+
+### Architecture
+
+C4, C16
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M60-AC1**: Server tests show a feature job that becomes *stuck*, *not agreed* or *thrown away* (including stopped and thrown away) leaves the feature *paused* with the choices it offers served over HTTP (AC102).
+- [ ] **M60-AC2**: Server tests show try again makes a new job for the same planned job, rewritten afresh, whose worktree starts from the feature branch's latest commit (AC102).
+- [ ] **M60-AC3**: Server tests show skip is offered only when no later job in the list builds on the paused job, and taking it goes on to the next job (AC102).
+- [ ] **M60-AC4**: Server tests show re-plan the rest asks the feature model for a new list of the jobs not yet approved, given the handoff note and the reason, approved as in FR103 with the feature checks unchanged, and 3 rejections return the feature to *paused* (AC102).
+- [ ] **M60-AC5**: Server tests show stopping a feature — from a pause, from a "too big" plan, or while one of its jobs is running (that job stopped as FR73's Stop does and thrown away) — makes it *stopped*, keeps its branch with every approved job, releases the project, and never deletes the branch (AC102).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Size/shape: 5 criteria (run it); shape OK (HTTP choices). Signal CONCURRENCY_LIFECYCLE only: seam check done, not split.
+- Ordering: Planned 2026-10-26 after requirements commit 21076d0b (FR100-FR108, AC100-AC105), plan closed on the owner's word 94ff665a. Order M53 (ask + hold, walking skeleton) -> M54 (questions) -> M55 (plan + approval + branch) -> M56 (shared slot + restart, before any feature job runs) -> M57 (jobs from the feature branch, done) -> M58 (handoff note + rewrite) -> M59 (feature checks + record) -> M60 (pauses and stop) -> M61-M63 (phone; M63 closes the batch with AC104) -> M64 (live, AC105). Server slices first, each demonstrable over HTTP, so the phone builds on settled routes; the riskiest server integration (jobs running from a feature branch, M57) comes before the deepening slices.
+
+## M61 — On the phone, New feature asks for a feature in the chosen project, features list above single jobs, and a feature's questions are answered one at a time
+
+Status: TODO
+
+### Outcome
+
+FR100 and FR102 on the phone, and FR108's feature list and live updates. On the Jobs screen, "New feature" appears with a ready project chosen in FR90's filter and is hidden as FR99 hides New job; it asks for the feature in the owner's words. Features are listed above single jobs, follow the filter and show their one state ("job n of m" when running). The feature screen shows the waiting question alone (2-4 options, suggested marked, or typed words) with "That's enough, write the plan", says when it is waiting for the Mac or paused (with the reason), and re-reads the server while open as FR74 does (D-M49-1 polling). Phone only (C1, C2) over the M53-M56 routes. Existing tests (AC104): no existing test is edited without the owner's OK — stop and ask before any such edit, and list each OK'd edit by commit in requirements Decisions; the M51-audit standing OK (AC84) and the FR98/FR99 OK (AC99) do not cover FR100-FR108; new tests are added freely. Focused tests only in this milestone (owner 2026-10-18); server typecheck, the full server suite, mobile typecheck and the full mobile suite run once, at the end of the batch (AC104, M63). Single jobs outside a feature must behave exactly as before. Signals: none (C1/C2, about 3-4 production files, 2-3 worker tasks).
+
+Owns: none (traces only). Traces to: FR100, FR102, FR108, FR90, FR99, FR92, FR74, AC103.
+
+### Architecture
+
+C1, C2
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M61-AC1**: Mobile tests show New feature appears on the Jobs screen with a ready project chosen in the filter, is hidden as FR99 hides New job (on "All" or a not-ready project), and sends one request asking for the feature in that project (AC103).
+- [ ] **M61-AC2**: Mobile tests show features are listed above single jobs, follow the Jobs filter, and each shows its one state in words, with "job n of m" when running (AC103).
+- [ ] **M61-AC3**: Mobile tests show the feature screen shows the waiting question alone with its 2-4 options and the suggested one marked, accepts a typed answer, offers "That's enough, write the plan", and sends the answer or the enough request (AC103).
+- [ ] **M61-AC4**: Mobile tests show the feature screen reads from the server on open and re-reads while open as FR74 does, and shows in words when the feature is waiting for the Mac or paused with its reason (FR108).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Size/shape: 4 criteria (run it); shape OK (mobile tests over the Jobs and feature screens calling the real client). Operational signals: none.
+- Ordering: Planned 2026-10-26 after requirements commit 21076d0b (FR100-FR108, AC100-AC105), plan closed on the owner's word 94ff665a. Order M53 (ask + hold, walking skeleton) -> M54 (questions) -> M55 (plan + approval + branch) -> M56 (shared slot + restart, before any feature job runs) -> M57 (jobs from the feature branch, done) -> M58 (handoff note + rewrite) -> M59 (feature checks + record) -> M60 (pauses and stop) -> M61-M63 (phone; M63 closes the batch with AC104) -> M64 (live, AC105). Server slices first, each demonstrable over HTTP, so the phone builds on settled routes; the riskiest server integration (jobs running from a feature branch, M57) comes before the deepening slices.
+
+## M62 — On the phone, the proposed job list and feature checks can be approved or sent back with a note, and a feature job opens its job screen with the rewritten request
+
+Status: TODO
+
+### Outcome
+
+FR103 and FR105 on the phone, and FR108's job list on the feature screen. The feature screen shows the proposed list (titles, requests, "builds on") and the feature checks in plain text with Approve and Reject with a note, or the "too big" answer with its suggested split (Reject with a note or Stop, never Approve). A running feature shows its job list with each job's state and "job n of m"; tapping a job opens its existing job screen, which shows the rewritten request with the planned one beneath it when the job's questions or scenarios reach the owner. Phone only (C1, C2). Existing tests (AC104): no existing test is edited without the owner's OK — stop and ask before any such edit, and list each OK'd edit by commit in requirements Decisions; the M51-audit standing OK (AC84) and the FR98/FR99 OK (AC99) do not cover FR100-FR108; new tests are added freely. Focused tests only in this milestone (owner 2026-10-18); server typecheck, the full server suite, mobile typecheck and the full mobile suite run once, at the end of the batch (AC104, M63). Single jobs outside a feature must behave exactly as before. Signals: none (C1/C2, about 3 production files, 2-3 worker tasks).
+
+Owns: none (traces only). Traces to: FR103, FR105, FR108, AC103.
+
+### Architecture
+
+C1, C2
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M62-AC1**: Mobile tests show the feature screen shows the proposed list (titles, requests, "builds on") and the feature checks in plain text with Approve and Reject with a note, and sends each (AC103).
+- [ ] **M62-AC2**: Mobile tests show a "too big" answer is shown with its suggested split and offers Reject with a note and Stop, never Approve (AC103).
+- [ ] **M62-AC3**: Mobile tests show a running feature's job list with each job's state and "job n of m", and that tapping a feature job opens its existing job screen (AC103).
+- [ ] **M62-AC4**: Mobile tests show a feature job's job screen shows the rewritten request with the planned one beneath it when its questions or scenarios reach the owner (AC103).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Size/shape: 4 criteria (run it); shape OK (mobile tests over the feature and job screens). Operational signals: none.
+- Ordering: Planned 2026-10-26 after requirements commit 21076d0b (FR100-FR108, AC100-AC105), plan closed on the owner's word 94ff665a. Order M53 (ask + hold, walking skeleton) -> M54 (questions) -> M55 (plan + approval + branch) -> M56 (shared slot + restart, before any feature job runs) -> M57 (jobs from the feature branch, done) -> M58 (handoff note + rewrite) -> M59 (feature checks + record) -> M60 (pauses and stop) -> M61-M63 (phone; M63 closes the batch with AC104) -> M64 (live, AC105). Server slices first, each demonstrable over HTTP, so the phone builds on settled routes; the riskiest server integration (jobs running from a feature branch, M57) comes before the deepening slices.
+
+## M63 — On the phone, a feature shows its check progress, pause choices, stop and finish, and the batch's full server and mobile suites pass
+
+Status: TODO
+
+### Outcome
+
+FR108 on the phone (and FR106/FR107 there), then the end of batch (AC104). The feature screen shows "n of m feature checks pass" with each check's result; a paused feature offers try again (suggested), skip only when the server says it is allowed, re-plan the rest and stop; Stop is offered at any time with a confirmation; a *done* feature shows the final feature-check result and names the feature branch, nothing merged or pushed. Then AC104: server typecheck and the full server suite (about 25 minutes; run in foreground groups of about 20 files, never in the background), mobile typecheck and the full mobile suite, all pass with counts recorded; single jobs outside a feature behave exactly as before; no existing test was edited without the owner's OK. Existing tests (AC104): no existing test is edited without the owner's OK — stop and ask before any such edit, and list each OK'd edit by commit in requirements Decisions; the M51-audit standing OK (AC84) and the FR98/FR99 OK (AC99) do not cover FR100-FR108; new tests are added freely. Focused tests only in this milestone (owner 2026-10-18); server typecheck, the full server suite, mobile typecheck and the full mobile suite run once, at the end of the batch (AC104, M63). Single jobs outside a feature must behave exactly as before. Signals: none (C1/C2, about 2-3 production files, 3 worker tasks; one outcome plus its batch-closing check, as M51zzzl and M51zzzn).
+
+Owns: FR108. Traces to: FR108, FR106, FR107, AC103, AC104.
+
+### Architecture
+
+C1, C2
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63-AC1**: Mobile tests show the feature screen shows "n of m feature checks pass" with each check's result (AC103).
+- [ ] **M63-AC2**: Mobile tests show a paused feature offers try again (marked suggested), skip only when the server says it is allowed, re-plan the rest and stop, that Stop is offered at any time with a confirmation, and that each sends its request (AC103).
+- [ ] **M63-AC3**: Mobile tests show a *done* feature shows the final feature-check result and names the feature branch, saying nothing was merged or pushed (FR108).
+- [ ] **M63-AC4**: End of batch (AC104): `cd server && bun run typecheck` and the full server `bun test` suite run in foreground groups of about 20 files (never in the background), and `cd mobile && bun run typecheck` and the full mobile `bun test` suite, all pass with counts recorded; single jobs outside a feature behave exactly as before (the existing job tests pass unedited); every existing test edited since M53's Baseline had the owner's OK and is listed by commit in requirements Decisions.
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Size/shape: 4 criteria (run it); shape OK (mobile tests over the feature screen, plus the batch's full suites). Operational signals: none.
+- Ordering: Planned 2026-10-26 after requirements commit 21076d0b (FR100-FR108, AC100-AC105), plan closed on the owner's word 94ff665a. Order M53 (ask + hold, walking skeleton) -> M54 (questions) -> M55 (plan + approval + branch) -> M56 (shared slot + restart, before any feature job runs) -> M57 (jobs from the feature branch, done) -> M58 (handoff note + rewrite) -> M59 (feature checks + record) -> M60 (pauses and stop) -> M61-M63 (phone; M63 closes the batch with AC104) -> M64 (live, AC105). Server slices first, each demonstrable over HTTP, so the phone builds on settled routes; the riskiest server integration (jobs running from a feature branch, M57) comes before the deepening slices.
+
+## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
+
+Status: TODO
+
+### Outcome
+
+AC105. Proof only. A read-only readiness check first (server and bundle host serve the M53-M63 code, iPhone online); any server restart is asked for and done only with the owner's OK. Then the owner on their iPhone in Expo Go asks for a small feature of 2-3 jobs in a TypeScript project from the kit, answers its questions, approves the list and checks, approves each job's checks and signs each off, and the feature reaches *done* (pause choices may be used). Screenshots of each stage and the feature record are filed under `.harness/evidence/M64/`; a read-only check confirms the feature branch exists with every approved job and was not merged or pushed. If the feature cannot reach *done*, the run stops and the owner decides what next — a failed step is recorded and brought to the owner, not repeated until it passes. Signals: IMPLEMENTATION_PLUS_LIVE_PROOF — one signal, proof only (no implementation), not split, as M52.
+
+Owns: none (traces only). Traces to: AC105, FR100-FR108.
+
+### Architecture
+
+C1, C2, C4, C5, C7, C8, C9, C16
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M64-AC1**: A read-only readiness check, before the phone run, records that the server and the bundle host serve the M53-M63 code and the iPhone is reachable; any server restart is asked for first and done only with the owner's OK (AC105).
+- [ ] **M64-AC2**: On the owner's iPhone in Expo Go a small feature of 2-3 jobs is asked for in a TypeScript project from the kit, its questions answered, its list and checks approved, each job's checks approved and each job signed off, and the feature reaches *done* (pause choices may be used); screenshots of each stage and the feature record are filed under `.harness/evidence/M64/` (AC105).
+- [ ] **M64-AC3**: A read-only check confirms the feature branch `ken-code/feature-<id>` exists holding every approved job's commit and was neither merged into the project's branch nor pushed (AC105).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Size/shape: 3 criteria (run it); shape OK (live phone run). Signal IMPLEMENTATION_PLUS_LIVE_PROOF only, proof-only milestone as M52: not split.
+- Ordering: Planned 2026-10-26 after requirements commit 21076d0b (FR100-FR108, AC100-AC105), plan closed on the owner's word 94ff665a. Order M53 (ask + hold, walking skeleton) -> M54 (questions) -> M55 (plan + approval + branch) -> M56 (shared slot + restart, before any feature job runs) -> M57 (jobs from the feature branch, done) -> M58 (handoff note + rewrite) -> M59 (feature checks + record) -> M60 (pauses and stop) -> M61-M63 (phone; M63 closes the batch with AC104) -> M64 (live, AC105). Server slices first, each demonstrable over HTTP, so the phone builds on settled routes; the riskiest server integration (jobs running from a feature branch, M57) comes before the deepening slices.
