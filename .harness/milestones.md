@@ -2027,59 +2027,7 @@ FR97, phone half, and AC96 end of batch (owner decision 2026-10-25 after the M52
 
 Owns: none owned. Traces to: FR97, FR93, FR94, FR95, FR96, AC95, AC96, AC50.
 
-### Architecture
-
-C1, C2
-
-### As-Built
-
-.harness/as-built/M51zzzl.md — RECORDED: 7 of 10 files attributed (3 unmapped = pre-existing untracked reports/research_notes), C1, C2, 4 edges; claim mismatches 2 (C1 Location mobile/app/ vs mobile/src/app/; C1/C2 Realises omit FR97)
-
-### Acceptance Criteria
-
-- [x] **M51zzzl-AC1**: Mobile tests show the Files changed button only on ready_for_sign_off and approved jobs, and that it lists each changed file with its lines added and removed.
-- [x] **M51zzzl-AC2**: Mobile tests show the file view's added lines in green, removed lines in red at their place, unchanged lines plain, a deleted file wholly red, and the refusal wording for a non-text or over-5 000-line file.
-- [x] **M51zzzl-AC3**: End of batch for AC91-AC95 (AC96): `cd server && bun run typecheck` and the full server `bun test` suite (in foreground groups) pass, and `cd mobile && bun run typecheck` and the full mobile `bun test` suite pass, with counts recorded; every existing test edited since M51zzzf's Baseline asserted only behaviour FR93-FR97 replace (Cancel on a not-started job, the old change-box position, job model replies received in one piece, the old in-line sign-off diff) and each such edit is listed by commit in requirements Decisions.
-
-### Baseline
-
-158bd9bb5ec0d5b263a98eea2e2efd3c8f8d47b7 on m51zzzl-files-changed-phone
-
-### Evidence
-
-- T1 (APIClient getJobFiles/getJobFile + mobile/src/ui/jobChangedFiles.ts logic, unit tests) - Mid (ORDINARY_IMPLEMENTATION: new phone API calls plus pure logic module), attempt 3, PASS; verifier PASS: `cd mobile && bun test src/ui/jobChangedFiles.test.ts src/api/clientJobFiles.test.ts && bun run typecheck` exit 0, 9 pass 0 fail, tsc clean; only allowed files, no existing test edited. Packet .harness/tasks/M51zzzl-T1.md; evidence .harness/evidence/M51zzzl-T1-worker.log, .harness/evidence/M51zzzl-T1-verifier.log.
-- T2 (Files changed button on Job screen + new mobile/src/app/job-files/[id].tsx list and whole-file view + structure tests) - Mid (ORDINARY_IMPLEMENTATION: new screen and gated button), attempt 3, worker PASS; verifier FAIL (narrow): `cd mobile && bun test src/app-routing/jobFiles.structure.test.ts src/ui/jobChangedFiles.test.ts src/app-routing/jobDelete.structure.test.ts src/app-routing/jobsScreens.structure.test.ts src/app-routing/changeBoxPosition.structure.test.ts && bun run typecheck` exit 0, 42 pass 0 fail, tsc clean; only allowed files, no existing test edited; button under canShowFiles(job) outside the ready_for_sign_off sign-off block, push to /job-files/${job.id}, route registered, success/danger mapping pinned; gap: the screen mapping of the plain ("text") role to look.text is not pinned by a test. Orchestrator judged: code accepted (read job-files/[id].tsx:64-65, mapping correct); test gap routed as T2b. Packet .harness/tasks/M51zzzl-T2.md; evidence .harness/evidence/M51zzzl-T2-worker.log, .harness/evidence/M51zzzl-T2-verifier.log.
-- T2b (pin the plain-role -> look.text mapping in jobFiles.structure.test.ts, closing T2's verifier gap) - Cheap (BOUNDED_LOW_RISK), attempt 1, PASS; verifier PASS: `cd mobile && bun test src/app-routing/jobFiles.structure.test.ts && bun run typecheck` exit 0, 9 pass 0 fail, tsc clean; test-file additions only, screen unchanged; worker's bite check (look.text -> look.accent) failed the new test as expected. Packet .harness/tasks/M51zzzl-T2b.md; evidence .harness/evidence/M51zzzl-T2b-worker.log, .harness/evidence/M51zzzl-T2b-verifier.log.
-- T2c (job-files screen sets its own title via <Stack.Screen options> in mobile/src/app/job-files/[id].tsx; _layout.tsx back to 158bd9bb) - Cheap (BOUNDED_LOW_RISK), attempt 1, PASS; verifier PASS: `cd mobile && bun test src/app-routing/stackChildren.test.ts src/app-routing/jobFiles.structure.test.ts src/app-routing/rootIndexRoute.test.ts && bun run typecheck` exit 0, 13 pass 0 fail; stackChildren.test.ts (M1-C12, pins 8 Stack.Screens) unedited and passing; jobFiles.structure.test.ts layout assertion replaced (layout does not declare job-files/[id]; screen declares title "Files changed"). Raised by T3: T2 had added a ninth Stack.Screen. Commit 102acfe0. Packet .harness/tasks/M51zzzl-T2c.md; evidence .harness/evidence/M51zzzl-T2c-worker.log, -verifier.log.
-- T3 (end of batch, AC96) - Cheap (BOUNDED_LOW_RISK), attempt 1 with 2 continuations: continuation 0 CONTINUE (a 42-file group passed the 10-minute cap and was moved to the background; orchestrator stopped pid 23084; its group2.log is incomplete and superseded); continuation 1 FAIL on mobile only (stackChildren.test.ts M1-C12 expected 8 got 9, caused by T2; routed as T2c, old test not edited); continuation 2 after T2c PASS. Orchestrator checked every log's counts.
-- M51zzzl-AC1: jobChangedFiles.test.ts "M51zzzl-AC1" (canShowFiles true only for ready_for_sign_off and approved over all 11 states; rows with path and "+added −removed"), clientJobFiles.test.ts (getJobFiles GET /files), jobFiles.structure.test.ts "M51zzzl-AC1" (job-files-changed under canShowFiles(job) outside the ready_for_sign_off-only sign-off block; pushes /job-files/${job.id}; list screen uses loadJobFiles/toFileRows and renders job-file-row-<path> with row.line).
-- M51zzzl-AC2: jobChangedFiles.test.ts "M51zzzl-AC2" (added success/green, removed danger/red in server order between unchanged plain lines, deleted file all danger, not_plain_text / too_long refusal words with fallbacks, loaders), clientJobFiles.test.ts (getJobFile encoded path, 422 -> ServerError), jobFiles.structure.test.ts "M51zzzl-AC2" (loadJobFile/toFileViewLines, colour helper success->look.success, danger->look.danger, else look.text pinned by T2b, lines in given order, job-file-refusal shows the words).
-- M51zzzl-AC3: `cd server && bun run typecheck` exit 0; full server suite in 8 foreground groups (42/21/21/20/20/12/11/19 files = 166, union checked against `find src scripts -name '*.test.ts'`): 265+118+160+108+145+261+165+446 = 1668 pass, 0 fail (run at 3e907e84; T2c changed mobile only); `cd mobile && bun run typecheck` exit 0; `cd mobile && bun test` 1181 pass 0 fail across 87 files (after T2c). Existing tests edited since M51zzzf's Baseline e4fecb5d (`git diff --name-status e4fecb5d -- '*.test.ts' '*.test.tsx'`, non-A entries): only mobile/src/app-routing/jobsScreens.structure.test.ts (a9fdde08, M51zzzj-T2: canCancel -> canDelete, confirmDeleteJob added; Delete replaces Cancel on a not-started job), listed by commit in requirements Decisions (requirements.md ~2693-2696). Evidence .harness/evidence/M51zzzl-T3-summary.md and the -server-group*.log, -server-typecheck.log, -mobile-typecheck.log, -mobile-rerun.log files.
-
-### Validation
-
-- Focused (AC1, AC2): `cd /Users/ryankenny/Projects/CodingHarnessv2/mobile && bun test src/ui/jobChangedFiles.test.ts src/api/clientJobFiles.test.ts src/app-routing/jobFiles.structure.test.ts src/app-routing/stackChildren.test.ts src/app-routing/jobDelete.structure.test.ts src/app-routing/jobsScreens.structure.test.ts src/app-routing/changeBoxPosition.structure.test.ts && bun run typecheck`
-- End of batch (AC3): `cd server && bun run typecheck`, then the full server `bun test` in foreground groups of no more than ~21 files (a 42-file http group took ~7 minutes; total ~25 minutes; never one call, never background); `cd mobile && bun run typecheck && bun test`. Last result: server 1668/0 (166 files), mobile 1181/0 (87 files).
-
-### Review
-
-Cycle 1: PASS (tier Mid, model sonnet, reason HIGHEST_TASK_TIER_MID: T1/T2 sonnet, T2b/T2c/T3 haiku); diff 158bd9bb..3b486a0f; per-criterion AC1/AC2/AC3 PASS; findings 0/0/0; reviewer reran focused mobile 49/0, full mobile 1181/0, mobile + server typecheck clean; reviewer did not complete a fresh full server run (stopped after the first groups ran long) and relied on the T3 group logs 1668/0, valid because the milestone diff touches no server/ or shared/ files.
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- The old in-line sign-off diff (job/[id].tsx testID signoff-files) is kept beside the new Files changed view; FR97 says it "may" be replaced, and removing it would mean editing existing tests (standing OK covers it if the owner wants it gone).
-- The Files changed screen's header title is set from inside the screen (first in-screen <Stack.Screen options> in mobile/src/app); source-structure tests only, so the title/header on the pushed route is first seen on the phone in M52.
-- The full server suite now takes about 25 minutes (8 groups); groups of 42 http files run ~7 minutes and one passed the 10-minute cap. Future full-suite packets should use groups of ~20 files.
-- T2's focused Tests line did not include stackChildren.test.ts, so the ninth Stack.Screen was found only at the batch run; packets that touch mobile/src/app/_layout.tsx should include it.
-- Size/shape check 2026-10-25 (implementation open): 3 criteria (run it); shape OK (mobile tests over the Job screen and file view plus the batch full suites; live proof is M52/AC50); operational signals: none. Not split.
-- Archived M51zzzj detail to `.harness/archive/M51zzzj.md` at M51zzzl open (milestones.md 2254 -> 2211 lines; 55 section lines moved unchanged, 54-line archive file without the trailing blank line, heading/Status/Outcome/Owns kept with Detail pointer). Most recently settled M51zzzk, active M51zzzl and BLOCKED M52 not archivable; the rest is settled stubs.
-- Planned 2026-10-25 (after requirements commit 2428c7f). Size/shape: 3 criteria (run it); shape OK (mobile test suite over the Job screen plus the batch's full suites; live proof is M52/AC50). Operational signals: none. Not split: one outcome (FR97 phone) plus its batch-closing check (AC96), as M51zzzc paired FR91 with AC88.
-- Full server suite takes about 16 minutes, over the 10-minute shell cap: tell agents to run it as foreground groups, never in the background (memory: server-suite-over-shell-limit).
-- Ordering: Inserted after M51zzze and before M52 on 2026-10-25 by the owner decision 2026-10-25 after the M52 redo #3 (requirements Decisions, "After the M52 redo #3: progress pop-up with live AI words, delete jobs, whole changed file"), "Build first, one test after (Recommended)", "Both, sentences + live AI (Recommended)", "Not-started and dead jobs (Recommended)", "Hide it, keep a copy (Recommended)", "Show removed lines in red (Recommended)", "Add 'Delete all dead jobs' (Recommended)", "Tests + the phone job (Recommended)", write-up agreed "Yes, save it (Recommended)", agreed as FR93-FR97 and AC91-AC96 with AC50 amended in requirements commit 2428c7f: the M52 redo #3 passed steps 0-6 and job 763cdd49 reached sign-off; the owner asked for five changes and chose to build them before one more phone run. Precedent M51zzza-M51zzzc and M51zzze (inserted before M52 after earlier 2026-10-25 sessions). Batch order M51zzzf (FR94 server) -> M51zzzg (FR93 pop-up + FR94 phone window) -> M51zzzh (FR95) -> M51zzzi (FR96 server) -> M51zzzj (FR96 phone) -> M51zzzk (FR97 server) -> M51zzzl (FR97 phone + AC96 end of batch) -> M52, ordered by integration risk: the job engine first.
+Detail: `.harness/archive/M51zzzl.md`
 
 ## M51zzzm — On the Jobs screen, "Delete all dead jobs" is a small link after the last job and still deletes only the filter's dead jobs after one confirmation
 
@@ -2091,49 +2039,7 @@ FR98 (owner decision 2026-10-26 during the M52 final phone run at 08:42 (require
 
 Owns: FR98. Traces to: FR98, FR96, FR90, AC97, AC50.
 
-### Architecture
-
-C1, C2
-
-### As-Built
-
-.harness/as-built/M51zzzm.md — RECORDED: 2 of 8 files attributed (6 unmapped incl. .harness/ and pre-existing untracked reports/research_notes), C1, 1 edge; claim mismatches 1 (C2 claimed but no file in the change set constitutes it)
-
-### Acceptance Criteria
-
-- [x] **M51zzzm-AC1**: Mobile tests show "Delete all dead jobs" is no longer a full-width button above the job list but a small text link after the last job, and that the link is present in the same place when the current filter has no jobs (AC97).
-- [x] **M51zzzm-AC2**: Mobile tests show the link keeps FR96's behaviour: one confirmation naming the current filter, one request limited to the filter's dead jobs (no project on "All"), then the returned count or the no-dead-jobs wording, and declining the confirmation sends nothing (AC97).
-- [x] **M51zzzm-AC3**: No file under server/ or shared/ changes between Baseline and HEAD, and every existing mobile test edited since Baseline asserted only the old layout (the full-width button above the list) and is listed by commit in requirements Decisions (AC99 scope).
-
-### Baseline
-
-562e3eb742bb4f0ca2bac4e59a8177c2a2e3c08f on m51zzzm-delete-all-small-link
-
-### Evidence
-
-- M51zzzm-T1 — Cheap (haiku, BOUNDED_LOW_RISK), attempt 1, PASS; verifier PASS; commit 8fa06bad. Packet .harness/tasks/M51zzzm-T1.md; logs .harness/evidence/M51zzzm-T1-worker.log, .harness/evidence/M51zzzm-T1-verifier.log.
-- M51zzzm-AC1: new mobile/src/app-routing/jobsDeleteDeadLink.structure.test.ts tests 1-3 — link and message in an unconditional ListFooterComponent, not in ListHeaderComponent; styles.link/linkText (fontSize 14 < button 16), no button background; ListEmptyComponent kept.
-- M51zzzm-AC2: same file tests 4-7 — onPress handleDeleteDead, one confirmDeleteDead(askWithAlert(...), clientRef.current, filter); behavioural: one prompt naming the filter, one request carrying "demo"/null, "Deleted 2 dead jobs." / "There are no dead jobs to delete.", decline sends nothing. Existing jobsDeleteDead.structure.test.ts and jobDelete.test.ts unchanged and passing.
-- M51zzzm-AC3: git diff 562e3eb7..8fa06bad touches only mobile/src/app/jobs.tsx, the new test file and .harness/; no server/ or shared/ file; no existing test edited (nothing to list in Decisions).
-
-### Validation
-
-- Focused (reviewer reruns): `cd /Users/ryankenny/Projects/CodingHarnessv2/mobile && bun test src/app-routing src/ui/jobDelete.test.ts && bun run typecheck && bunx eslint --max-warnings 0 src/app/jobs.tsx src/app-routing/jobsDeleteDeadLink.structure.test.ts` — exit 0, 110 pass / 0 fail across 17 files, tsc clean, eslint clean (.harness/evidence/M51zzzm-T1-verifier.log). Full mobile suite deferred to M51zzzn (AC99).
-
-### Review
-
-Cycle 1: PASS (tier Mid, model sonnet, reason REVIEW_FLOOR: T1 haiku only); diff 562e3eb7..cd5b6889; per-criterion AC1/AC2/AC3 PASS; findings 0/0/0; reviewer reran focused mobile 110/0 over 17 files, mobile typecheck and eslint clean; full mobile suite deferred to M51zzzn (AC99).
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Planned 2026-10-26 (after requirements commit 9f5a2043). Size/shape: 3 criteria (run it); shape OK (mobile tests over the Jobs screen; live proof is M52/AC50, as M51zzzj). Operational signals: none. Not split: one outcome.
-- Ordering: Inserted after M51zzzl and before M52 on 2026-10-26 by the owner decision 2026-10-26 during the M52 final phone run at 08:42 (requirements Decisions, "During the M52 final run: smaller delete-all, one project choice"), "Shrink it, move it down (Recommended)", "Hide New job on 'All' (Recommended)", "Build them first, then test", write-up agreed "Yes, save it (Recommended)", agreed as FR98, FR99 and AC97-AC99 with FR89/FR90/FR96 amended by them and AC50 amended in requirements commit 9f5a2043: the M52 final phone run paused at 08:42 (before step 2) after the T6 restart; the owner asked for a smaller delete-all and one project choice on Jobs and chose to build them before the run is redone from step 0. Precedent M51zzza-M51zzzc, M51zzze and M51zzzf-M51zzzl (inserted before M52 after earlier sessions). Batch order M51zzzm (FR98 link, the smaller and independent change) -> M51zzzn (FR99 one project choice + AC99 end of batch) -> M52, ordered so the batch-closing full mobile suite runs after both changes.
-- Footer rendering with an empty filter is asserted structurally (unconditional ListFooterComponent; React Native renders it after ListEmptyComponent), not by a render test; live proof is M52/AC50.
-- Milestones file is ~2290 lines although older settled milestones are already archived stubs; a more compact stub format would be needed to get under 400.
+Detail: `.harness/archive/M51zzzm.md`
 
 ## M51zzzn — New job asks for the job in the project chosen in the Jobs filter and is hidden with words on "All" or a not-ready project, and the batch's full mobile suite passes
 
@@ -2197,7 +2103,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason REVIEW_FLOOR: T1 sonnet, T2 haiku)
 
 ## M52 — Ken Code jobs proven live on the owner's iPhone in Expo Go
 
-Status: BLOCKED
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -2236,6 +2142,7 @@ C1, C2, C3, C4, C5, C7, C8, C10, C11; new job/project component pending owner ag
 - T6 (owner-approved guarded restart of com.harness.server + readiness re-check after M51zzzf-M51zzzl, FR93-FR97) - Mid (ORDINARY_IMPLEMENTATION: guarded single restart plus live-environment readiness across server, bundle host and app source), attempt 3, worker PASS; verifier PASS (re-ran packet Tests exit 0, own GETs of /files /live /file 200, own bundle fetch with all FR93-FR97 markers, runs 25->26 one kickstart, iPhone online); verifier discrepancies only cosmetic (bundle bytes differ per request, 4100011 vs 4099831; dead-job definition checked by arithmetic only - orchestrator checked FR96: dead = stuck, stopped, thrown away, not agreed, so 79+7=86 holds). The worker's first wait loop was blocked by a harness hook before it ran; redone with curl --retry, kickstart still ran once. Orchestrator judged: accepted. Packet .harness/tasks/M52-T6.md.
 - M52-AC1 (T6, supersedes T5's AC1 evidence): owner OK recorded verbatim ("Yes, restart and check (Recommended)", 2026-10-25). Running-job check BEFORE the restart (jobs-before-T6.json, 19:53:32): 145 jobs - stuck 79, ready_for_sign_off 57, thrown_away 7, approved 1, waiting_for_you 1 (bcd5b66e, waiting_for answers) - none holds the queue (server/src/jobs/jobQueue.ts:24-28 holdsQueue), none active, Ollama /api/ps no call in flight. Exactly one `launchctl kickstart -k gui/$(id -u)/com.harness.server` (restart-T6.log, one 'kickstart exit=0' line): pid 35877 runs 25 -> pid 58886 runs 26, started Sun 25 Oct 19:53:43 2026, after 33836cb9 (19:38:00Z), the last server/ commit a5e39f27 (18:19:15Z) and HEAD 970ad700 (19:52:20Z). m51-readiness.sh exit 0, failures 0 (OK started-after-head; job model qwen3-coder-next:latest num_ctx 32768, Ollama 0.32.14). New server code live: GET /v1/jobs/763cdd49-52c0-4279-add7-67b313b9bb38/files 200 (approved, 4 files), /live 200 (FR94), /file?path=... 200 (FR97) - worker and verifier each. Bundle host com.harness.bundle-host NOT restarted (already serving): pid 39863 runs 2, builds from disk, manifest createdAt after the last mobile commit 102acfe0; served bundle 200 (~4.10 MB) contains FR93 job-state-button, job-progress-popup, job-progress-commentary, 'Show progress'; FR94 'The AI isn't writing right now.'; FR95 'What should change?' + job-approve; FR96 job-delete, 'Delete all dead jobs', jobs-delete-dead; FR97 job-files-changed, job-file-view, 'Back to files', 'This file is not plain text'; plus FR85/FR86/FR89/FR90/FR92 markers and 'A coding job is running' - worker and verifier each fetched it. iPhone iphone-15-pro online in Tailscale. Queue free (queue_mode start_at_once). m52-ts (typescript, ready) reusable: jobs 763cdd49 approved, bcd5b66e waiting_for_you (deletable, not dead); 86 dead jobs across all projects (m51-ts 49, m51-py 37, m52-ts 0). Evidence .harness/evidence/M52/readiness-T6.md (Verdict: READY), restart-T6.log, readiness-server-T6.log/.exit, bundle-check-T6.log, jobs-before-T6.json, jobs-after-T6.json, projects-after-T6.json, .harness/evidence/M52-T6-verifier.log.
 - Owner report 2026-10-26 08:42 (final phone run after T6, before step 2). Screenshot .harness/evidence/M52/owner-session-2026-10-26/01-0842-jobs-m52-ts-big-delete-all-and-double-project-row.png (Jobs filtered to m52-ts: full-width 'Delete all dead jobs' button under the filter row; list shows only job 763cdd49 Approved, the 07:19 job bcd5b66e no longer listed; New job box repeats the project row m51-ts/m51-py/m52-ts). Owner quote: "Need to remove delete all dead jobs this is a huge button that will be rarely pressed. We don't need the jobs on the bottom and the top, just top is fine." Not in M52's scope (proof only); changes FR96 (delete-all placement) and FR89/FR90 (New job project choice). Owner decisions 2026-10-26, three questions asked in plain words: (1) delete-all button - offered "Shrink it, move it down (Recommended)" (a small text link at the bottom of the job list) / "Take it away completely"; answer "Shrink it, move it down (Recommended)". (2) New job when the top filter is 'All' (New job loses its own project row and uses the top choice) - offered "Hide New job on 'All' (Recommended)" (New job shows only once a project is picked; on 'All' a short line says 'Pick a project to start a job') / "Ask when you tap Create"; answer "Hide New job on 'All' (Recommended)". (3) order - offered "Finish the phone run first (Recommended)" / "Build them first, then test" (stop the run, build, redo the run from the start); answer "Build them first, then test". Next: roast-requirements in a fresh session (amend FR96 and FR89/FR90, phone only, no restart), implement the resulting milestone(s), then lift M52 BLOCKED for a readiness re-check and the phone run redone from step 0. M52 stays BLOCKED.
+- Lifted BLOCKED -> IN_PROGRESS (2026-10-26, implementation phase after M51zzzn DONE d6b449aa; AC97-AC99 passed: M51zzzm DONE 7bea88bd, M51zzzn DONE d6b449aa). m52-iphone-proof fast-forwarded 064ef737 -> d6b449aa (`git fetch . HEAD:m52-iphone-proof`, ff-only). Owner asked in session 2026-10-26, verbatim: "Both changes you asked for this morning are built and checked: 'Delete all dead jobs' is now a small link under the last job, and 'New job' now uses whichever project you've picked at the top (it hides itself on 'All'). Next is the phone test again, from the start. Before you pick up the phone, I need a quick look at the Mac to make sure the app it sends to your phone has these two changes. The look changes nothing, and I don't expect a restart — if one is needed I'll ask you first. Shall I check the Mac now?" Answer verbatim: "Yes, check the Mac now (Recommended)". The OK covers a read-only readiness check only; no restart of com.harness.server or the bundle host is covered (a needed restart sets BLOCKED and asks first). Code since T6's readiness (33836cb9): only mobile commits 8fa06bad (M51zzzm T1, FR98) and 22c1926a (M51zzzn T1, FR99); last server/ commit still a5e39f27, last shared/ commit 306e3108.
 
 ### Validation
 
@@ -2316,3 +2223,4 @@ On a finished job you should have a button that shows the files changed and clic
   Screenshot list (AC2/AC3): delete question + 'This job was deleted.'; 'Delete all dead jobs' result; Files changed list + whole-file view; progress pop-up while clarifying; change box above Approve/Reject; progress pop-up with live words while running; job screen before and after close/reopen; chat refused; package request answered (or none, reported); sign-off approved with Branch line.
   Recommended decision: do the session; the next implementation phase (from this record) files the screenshots and the job record under .harness/evidence/M52/ and runs the read-only branch check (ken-code/<job id> exists, not merged, not pushed), then REVIEW.
 - Waiting on AC97-AC99 (2026-10-26, planning for FR98, FR99, AC97-AC99 and AC50 amended, owner decision 2026-10-26 during the M52 final phone run at 08:42 (requirements Decisions, "During the M52 final run: smaller delete-all, one project choice"), "Shrink it, move it down (Recommended)", "Hide New job on 'All' (Recommended)", "Build them first, then test", write-up agreed "Yes, save it (Recommended)", agreed as FR98, FR99 and AC97-AC99 with FR89/FR90/FR96 amended by them and AC50 amended in requirements commit 9f5a2043): M51zzzm (FR98 link) -> M51zzzn (FR99 + AC99 end of batch) inserted before M52; M52 stays BLOCKED; M52-AC1 (no restart expected, bundle host must serve FR98/FR99) and M52-AC2 (redone from step 0, screenshot list incl. FR98/FR99) updated to match amended AC50. State-file size at this planning: milestones.md 2203 lines before this change, well past 400, but every settled milestone except M51zzzl (most recently settled, kept) is already an archived stub and M52 is BLOCKED (kept); nothing archivable, nothing moved.
+- Archived M51zzzl and M51zzzm detail to `.harness/archive/M51zzzl.md` and `.harness/archive/M51zzzm.md` at the 2026-10-26 M52 lift (milestones.md 2318 -> 2224 lines: 64 + 54 section lines out, two 12-line stubs in; archive files 63 + 53 lines = sections less one trailing blank each). M51zzzn kept (most recently settled); M52 active.
