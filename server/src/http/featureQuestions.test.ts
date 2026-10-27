@@ -295,4 +295,37 @@ describe("feature questions (M54, FR101, FR102)", () => {
     expect(logLines.slice(logMark).filter((l) => l.step === "feature_question").map((l) => l.attempt)).toEqual([1, 2, 3]);
     end(id);
   });
+
+  it("M54-AC1 gap: the third question's request carries question 1 with its answer and question 2 with its answer", async () => {
+    const id = await newFeature([q(1), q(2), q(3)]);
+    await inState(id, "waiting_for_you");
+    expect((await post(`/v1/features/${id}/answers`, { answer: "Yes" })).status).toBe(200);
+    await waitFor(id, (f) => f.state === "waiting_for_you" && f.questions.length === 2, "second question");
+    expect((await post(`/v1/features/${id}/answers`, { answer: "My own words" })).status).toBe(200);
+    await waitFor(id, (f) => f.state === "waiting_for_you" && f.questions.length === 3, "third question");
+    const body3 = chatRequests()[chatRequests().length - 1].body;
+    const sent3 = body3.messages.map((m: any) => m.content).join("\n");
+    expect(sent3).toContain("Question 1?");
+    expect(sent3).toContain("Answer: Yes");
+    expect(sent3).toContain("Question 2?");
+    expect(sent3).toContain("Answer: My own words");
+    end(id);
+  });
+
+  it("M54-AC4 gap: the job model resident before the first feature call is unloaded before the feature's chat, which goes to the review model", async () => {
+    fake.preload(JOB, 32768);
+    expect(((await client.ps()).models ?? []).map((m) => m.name)).toEqual([JOB]);
+    const mark = fake.requests.length;
+    const id = await newFeature([q(1)]);
+    await inState(id, "waiting_for_you");
+    const since = fake.requests.slice(mark);
+    const unloadAt = since.findIndex((r) => r.path === "/api/generate" && r.body.model === JOB && r.body.keep_alive === 0);
+    const chatAt = since.findIndex((r) => r.path === "/api/chat");
+    expect(chatAt).toBeGreaterThanOrEqual(0);
+    expect(unloadAt).toBeGreaterThanOrEqual(0);
+    expect(unloadAt).toBeLessThan(chatAt);
+    expect(since[chatAt].body.model).toBe(REVIEW);
+    expect(((await client.ps()).models ?? []).map((m) => m.name)).toEqual([REVIEW]);
+    end(id);
+  });
 });

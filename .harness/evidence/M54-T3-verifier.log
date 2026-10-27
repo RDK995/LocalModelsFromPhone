@@ -1,0 +1,9 @@
+commit: e318a44407cfe15b0ba800b775238cf295e5786e
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/featureQuestions.test.ts
+bun test v1.4.0 (1381054db)
+
+ 11 pass
+ 0 fail
+ 148 expect() calls
+Ran 11 tests across 1 file. [2.88s]
+exit status: 0
