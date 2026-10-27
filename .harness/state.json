@@ -40238,7 +40238,7 @@
       "architecture": "C1, C2",
       "requirements": [],
       "traces": "FR100, FR102, FR108, FR90, FR99, FR92, FR74, AC103",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "be07dd622ef34863cdc59ed087f1a241e9e0c0dc on m61-phone-new-feature-and-questions",
@@ -40250,7 +40250,7 @@
         {
           "id": "M61-AC1",
           "text": "Mobile tests show New feature appears on the Jobs screen with a ready project chosen in the filter, is hidden as FR99 hides New job (on \"All\" or a not-ready project), and sends one request asking for the feature in that project (AC103).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "mobile/src/ui/featuresList.test.ts 'M61-AC1: newFeatureTarget' + 'M61-AC1: submitNewFeature'; mobile/src/app-routing/jobsNewFeature.structure.test.ts M61-AC1 cases - .harness/evidence/M61-T3-verifier.log (cf03c880); client createFeature mobile/src/api/clientFeatures.test.ts - .harness/evidence/M61-T1-verifier.log (399c4043)"
           ]
@@ -40258,7 +40258,7 @@
         {
           "id": "M61-AC2",
           "text": "Mobile tests show features are listed above single jobs, follow the Jobs filter, and each shows its one state in words, with \"job n of m\" when running (AC103).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "mobile/src/ui/featuresList.test.ts 'M61-AC2: filterFeaturesByProject' + 'M61-AC2: toFeatureRows'; jobsNewFeature.structure.test.ts rows-before-job-rows, filter, poller - .harness/evidence/M61-T3-verifier.log (cf03c880)"
           ]
@@ -40266,7 +40266,7 @@
         {
           "id": "M61-AC3",
           "text": "Mobile tests show the feature screen shows the waiting question alone with its 2-4 options and the suggested one marked, accepts a typed answer, offers \"That's enough, write the plan\", and sends the answer or the enough request (AC103).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "mobile/src/ui/featureScreen.test.ts M61-AC3 cases (waitingQuestion, sendFeatureAnswer, sendFeatureEnough); mobile/src/app-routing/featureScreen.structure.test.ts M61-AC3 cases - .harness/evidence/M61-T2-verifier.log (7afefeb2)"
           ]
@@ -40274,7 +40274,7 @@
         {
           "id": "M61-AC4",
           "text": "Mobile tests show the feature screen reads from the server on open and re-reads while open as FR74 does, and shows in words when the feature is waiting for the Mac or paused with its reason (FR108).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "mobile/src/ui/featureScreen.test.ts 'M61-AC4' createFeaturePoller fake-timer case + featureNotice cases; featureScreen.structure.test.ts useFocusEffect/cleanup, token, notice testIDs - .harness/evidence/M61-T2-verifier.log (7afefeb2)"
           ]
@@ -40348,7 +40348,26 @@
           ]
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "be07dd62..46a39935",
+          "artifact": null,
+          "validation_log": ".harness/evidence/M61-review.log",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "ORDINARY_IMPLEMENTATION",
+          "tier_note": "T1 Cheap/haiku, T2-T3 Mid/sonnet -> sonnet",
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          },
+          "note": "Full milestone scope; per-criterion AC1-AC4 PASS; reviewer reran focused set 254/0 over 15 mobile files, tsc clean; no existing test edited; only existing-code change is exporting attempt in jobsScreen.ts."
+        }
+      ],
       "findings": [],
       "validation": [
         {

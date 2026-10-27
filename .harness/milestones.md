@@ -2213,7 +2213,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason ORDINARY_IMPLEMENTATION: T1-T4 all
 
 ## M61 — On the phone, New feature asks for a feature in the chosen project, features list above single jobs, and a feature's questions are answered one at a time
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2231,10 +2231,10 @@ C1, C2
 
 ### Acceptance Criteria
 
-- [ ] **M61-AC1**: Mobile tests show New feature appears on the Jobs screen with a ready project chosen in the filter, is hidden as FR99 hides New job (on "All" or a not-ready project), and sends one request asking for the feature in that project (AC103).
-- [ ] **M61-AC2**: Mobile tests show features are listed above single jobs, follow the Jobs filter, and each shows its one state in words, with "job n of m" when running (AC103).
-- [ ] **M61-AC3**: Mobile tests show the feature screen shows the waiting question alone with its 2-4 options and the suggested one marked, accepts a typed answer, offers "That's enough, write the plan", and sends the answer or the enough request (AC103).
-- [ ] **M61-AC4**: Mobile tests show the feature screen reads from the server on open and re-reads while open as FR74 does, and shows in words when the feature is waiting for the Mac or paused with its reason (FR108).
+- [x] **M61-AC1**: Mobile tests show New feature appears on the Jobs screen with a ready project chosen in the filter, is hidden as FR99 hides New job (on "All" or a not-ready project), and sends one request asking for the feature in that project (AC103).
+- [x] **M61-AC2**: Mobile tests show features are listed above single jobs, follow the Jobs filter, and each shows its one state in words, with "job n of m" when running (AC103).
+- [x] **M61-AC3**: Mobile tests show the feature screen shows the waiting question alone with its 2-4 options and the suggested one marked, accepts a typed answer, offers "That's enough, write the plan", and sends the answer or the enough request (AC103).
+- [x] **M61-AC4**: Mobile tests show the feature screen reads from the server on open and re-reads while open as FR74 does, and shows in words when the feature is waiting for the Mac or paused with its reason (FR108).
 
 ### Baseline
 
@@ -2254,6 +2254,8 @@ Criteria evidence: AC1 featuresList.test.ts + jobsNewFeature.structure.test.ts (
 - Focused (reviewer runs once): `cd mobile && bun test src/api/clientFeatures.test.ts src/ui/featureScreen.test.ts src/app-routing/featureScreen.structure.test.ts src/ui/featuresList.test.ts src/app-routing/jobsNewFeature.structure.test.ts src/app-routing/jobQuestionFlow.structure.test.ts src/app-routing/jobsScreens.structure.test.ts src/app-routing/jobsNewJobFilter.structure.test.ts src/app-routing/jobsProjectFilter.structure.test.ts src/app-routing/jobsDeleteDead.structure.test.ts src/ui/jobsScreen.test.ts src/ui/jobsProjectFilter.test.ts src/ui/newJobUsesFilter.test.ts src/api/client.test.ts src/api/clientJobDelete.test.ts && bun run typecheck`
 
 ### Review
+
+Cycle 1: PASS (tier Mid, model sonnet, reason ORDINARY_IMPLEMENTATION: T1 Cheap/haiku, T2-T3 Mid/sonnet); diff be07dd62..46a39935, full milestone scope; per-criterion AC1/AC2/AC3/AC4 PASS; findings 0/0/0; reviewer reran focused set 254/0 over 15 mobile files, tsc clean, no existing test edited. Log .harness/evidence/M61-review.log.
 
 ### Review Cycles
 
