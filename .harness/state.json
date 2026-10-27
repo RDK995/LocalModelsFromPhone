@@ -40550,7 +40550,7 @@
         "FR108"
       ],
       "traces": "FR108, FR106, FR107, AC103, AC104",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "ea5f2fc8bd354f893f4679c056f02af1c29481f3 on m63-feature-progress-pause-finish-phone",
@@ -40585,7 +40585,9 @@
           "text": "End of batch (AC104): `cd server && bun run typecheck` and the full server `bun test` suite run in foreground groups of about 20 files (never in the background), and `cd mobile && bun run typecheck` and the full mobile `bun test` suite, all pass with counts recorded; single jobs outside a feature behave exactly as before (the existing job tests pass unedited); every existing test edited since M53's Baseline had the owner's OK and is listed by commit in requirements Decisions.",
           "status": "PENDING",
           "evidence": [
-            "NOT MET: server typecheck 0, server 1819/0 in 15 groups (196 files), mobile typecheck 0, mobile 1283/1 (stackChildren.test.ts M1-C12 8 vs 9); existing-test entries since a30b5526: 43, all A (none edited) -- .harness/evidence/M63/T3-summary.md"
+            "server typecheck 0, full server suite 1819/0 in 15 foreground groups, 196 files (T3 at ea2dd388) -- .harness/evidence/M63/T3-summary.md",
+            "mobile typecheck 0, full mobile suite 1284/0, 103 files (T5 at 78765a8b) -- .harness/evidence/M63/T5-summary.md, T5-verifier.log",
+            "existing-test edits since a30b5526: only M mobile/src/app-routing/stackChildren.test.ts (owner OK 2026-10-27, commit 78765a8b, listed in requirements Decisions) -- .harness/evidence/M63/T5-test-edits.txt"
           ]
         }
       ],
@@ -40656,6 +40658,51 @@
             }
           ],
           "packet": ".harness/tasks/M63-T3.md"
+        },
+        {
+          "id": "M63-T4",
+          "title": "owner-OK'd edit: stackChildren.test.ts Stack.Screen tally 8 -> 9",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "one owner-approved number change in one existing test"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M63/T4-verifier.log",
+              "commit": "78765a8b"
+            }
+          ],
+          "packet": ".harness/tasks/M63-T4.md"
+        },
+        {
+          "id": "M63-T5",
+          "title": "mobile typecheck and full mobile suite rerun (AC104)",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "rerun stated commands and record counts; no code changes"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M63/T5-verifier.log",
+              "commit": null,
+              "note": "evidence-only task; mobile typecheck 0, 1284/0 in 103 files at 78765a8b"
+            }
+          ],
+          "packet": ".harness/tasks/M63-T5.md"
         }
       ],
       "reviews": [],
@@ -40669,7 +40716,7 @@
         {
           "command": "cd server && bun run typecheck; full server bun test in foreground groups of <=20 files; cd mobile && bun run typecheck && bun test",
           "scope": "end of batch (AC4, AC104)",
-          "result": "server 1819/0, mobile 1283/1 (stackChildren.test.ts) -- .harness/evidence/M63/T3-summary.md"
+          "result": "server 1819/0 (196 files, T3 at ea2dd388); mobile typecheck 0 and 1284/0 (103 files, T5 at 78765a8b) -- .harness/evidence/M63/T3-summary.md, T5-summary.md"
         }
       ],
       "follow_ups": [
@@ -40694,7 +40741,8 @@
           "No non-test fix exists that satisfies both tests honestly (putting the text outside the Stack would game the M61 test)."
         ],
         "remaining": "Owner OK for one existing-test edit, then a Cheap task makes it, the full mobile suite reruns once (server suite not rerun: the change is mobile test only), then REVIEW.",
-        "recommended": "Option 1: change the old tally in stackChildren.test.ts from 8 to 9 (one number; the test's real rule, that every screen is listed plainly and never hidden behind a condition, is kept). Option 2: move the feature screen's title into the feature screen itself (as job-files did in M51zzzl), leave the old tally at 8, and instead change the M61 test that looks for the title in the layout file."
+        "recommended": "Option 1: change the old tally in stackChildren.test.ts from 8 to 9 (one number; the test's real rule, that every screen is listed plainly and never hidden behind a condition, is kept). Option 2: move the feature screen's title into the feature screen itself (as job-files did in M51zzzl), leave the old tally at 8, and instead change the M61 test that looks for the title in the layout file.",
+        "resolution": "2026-10-27 owner chose option 1 ('Change 8 to 9 (Recommended)'); T4 78765a8b; T5 mobile 1284/0."
       }
     },
     "M64": {

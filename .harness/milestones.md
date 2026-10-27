@@ -2236,7 +2236,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason ORDINARY_IMPLEMENTATION: T1+T3 Che
 
 ## M63 — On the phone, a feature shows its check progress, pause choices, stop and finish, and the batch's full server and mobile suites pass
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -2269,9 +2269,13 @@ ea5f2fc8bd354f893f4679c056f02af1c29481f3 on m63-feature-progress-pause-finish-ph
 - M63-AC1: featureFinish.test.ts "M63-AC1: checksView"; featureFinish.structure.test.ts testIDs feature-checks-progress, feature-check-.
 - M63-AC2: featureFinish.test.ts "M63-AC2" (try again first and suggested, skip only when the server lists it, re-plan, Stop for every non-ended state, confirm strings, each send helper); featureFinish.structure.test.ts (presses, Alert.alert confirmation); clientFeaturePause.test.ts (POST try-again / skip / replan).
 - M63-AC3: featureFinish.test.ts "M63-AC3" doneView; structure testIDs feature-done, feature-final-checks, feature-branch, feature-nothing-merged.
-- M63-AC4: NOT MET (mobile 1283/1, see Escalation).
+- T4 (owner-OK'd edit: stackChildren.test.ts tally 8 -> 9) - Cheap (BOUNDED_LOW_RISK), attempt 1, PASS; verifier PASS: `cd mobile && bun test src/app-routing/stackChildren.test.ts src/app-routing/featureScreen.structure.test.ts` exit 0, 10 pass 0 fail; diff exactly line 58 `toBe(8)` -> `toBe(9)`. Commit 78765a8b. Owner OK "Change 8 to 9 (Recommended)" 2026-10-27, listed by commit in requirements Decisions ("Owner-approved edits to existing tests", M63). Packet .harness/tasks/M63-T4.md; evidence .harness/evidence/M63/T4-verifier.log.
+- T5 (mobile side of AC104 rerun after T4) - Cheap (BOUNDED_LOW_RISK), attempt 1, PASS; verifier PASS at 78765a8b: `cd mobile && bun run typecheck && bun test` typecheck exit 0, 1284 pass 0 fail in 103 files, exit 0. Existing-test entries since a30b5526: all `A` except `M mobile/src/app-routing/stackChildren.test.ts` (the T4 OK'd edit). Server not rerun (T4 is a mobile test only; T3 server typecheck 0, 1819/0 at ea2dd388). Packet .harness/tasks/M63-T5.md; evidence .harness/evidence/M63/T5-summary.md, T5-verifier.log.
+- M63-AC4: server typecheck 0, full server suite 1819/0 in 15 foreground groups, 196 files (T3, ea2dd388); mobile typecheck 0, full mobile suite 1284/0, 103 files (T5, 78765a8b); existing job tests pass unedited; the only existing test edited since M53's Baseline is stackChildren.test.ts, owner OK, listed by commit (78765a8b) in requirements Decisions.
 
 ### Escalation
+
+Resolved 2026-10-27: owner chose Option 1 ("Change 8 to 9 (Recommended)"); edit made in T4 (78765a8b), mobile suite 1284/0 (T5). Record kept below.
 
 Problem:
 The batch's full mobile suite has one failure. The old test mobile/src/app-routing/stackChildren.test.ts ("declares chat, settings and setup unconditionally (M1-C12)", line 58) expects exactly 8 `<Stack.Screen>` in mobile/src/app/_layout.tsx; there are 9 since 7afefeb2 (M61 T2 registered `feature/[id]` titled "Feature"). The newer existing test mobile/src/app-routing/featureScreen.structure.test.ts ("M61-AC3: _layout.tsx registers feature/[id] titled Feature", lines 61-66) requires that ninth entry. Both cannot pass without editing one, and AC104 forbids editing an existing test without the owner's OK (AC84/AC99 do not cover FR100-FR108).
@@ -2292,7 +2296,7 @@ Option 1 (recommended): change the old tally in stackChildren.test.ts from 8 to 
 ### Validation
 
 - Focused (AC1-AC3): `cd mobile && bun test src/api/clientFeaturePause.test.ts src/api/clientFeaturePlan.test.ts src/ui/featureFinish.test.ts src/app-routing/featureFinish.structure.test.ts src/ui/featurePlan.test.ts src/app-routing/featurePlan.structure.test.ts src/ui/featureScreen.test.ts src/app-routing/featureScreen.structure.test.ts src/app-routing/stackChildren.test.ts && bun run typecheck`
-- End of batch (AC4): `cd server && bun run typecheck`, then the full server `bun test` in foreground groups of <=20 files (15 groups, ~35 minutes in total; never background); `cd mobile && bun run typecheck && bun test`. Last result: server 1819/0 (196 files), mobile 1283/1 (103 files).
+- End of batch (AC4): `cd server && bun run typecheck`, then the full server `bun test` in foreground groups of <=20 files (15 groups, ~35 minutes in total; never background); `cd mobile && bun run typecheck && bun test`. Last result: server 1819/0 (196 files, T3 at ea2dd388), mobile 1284/0 (103 files, T5 at 78765a8b).
 
 ### Review
 

@@ -2868,7 +2868,7 @@ All proven against the live Mac Studio and Ollama, not mocks.
   M1-C12 — the expected `<Stack.Screen>` tally in `mobile/src/app/_layout.tsx` changes from 8 to 9,
   since M61 T2 (7afefeb2) registered `feature/[id]`; the rule that every screen is a plain, unconditional
   child of `<Stack>` is unchanged. Rejected: move the feature screen's title into the screen and edit
-  the M61 test instead; leave it failing. Commit: (pending M63 T4). This OK covers nothing else.
+  the M61 test instead; leave it failing. Commit: 78765a8b (M63 T4). This OK covers nothing else.
 - **During the M52 phone session: project to jobs, a project filter, and the name warning**
   (human, 2026-10-25). Phone steps 0-2 passed (screenshots `.harness/evidence/M52/owner-session-2026-10-25/`);
   the owner then asked: "You should be able to click on a project and see the jobs under it on the
