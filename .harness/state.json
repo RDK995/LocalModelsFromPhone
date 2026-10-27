@@ -39799,16 +39799,19 @@
         "FR107"
       ],
       "traces": "FR107, FR108, FR66, AC101, AC102",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 1,
       "review_override": null,
       "baseline": "1abd6b093b3da19ebe36e000a650e9098ebe8271 on m59-feature-checks-and-record",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M59.md",
+        "result": "RECORDED: 18 of 21 files attributed, C4 + C16, 4 edges; claim mismatches NONE (note: C16 has no own Components heading in architecture.md, defined via decisions)"
+      },
       "criteria": [
         {
           "id": "M59-AC1",
           "text": "Server tests over a starter-kit project show that after each feature job approval, and once more after the last, the feature checks run against the feature branch's latest commit in a temporary worktree with the project's scenario command and the step library as it stands, each reporting pass, fail or *not yet runnable*, and the feature's data shows \"n of m feature checks pass\" with each check's result (AC101).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/jobs/featureChecks.test.ts (runner: temp worktree, pass/fail/not yet runnable) - .harness/evidence/M59-T1-verifier.log (a024ef0a); server/src/http/featureChecksRun.test.ts (run after each approval, check_runs, 'n of m feature checks pass') - .harness/evidence/M59-T2-verifier.log (1169e682)"
           ]
@@ -39816,7 +39819,7 @@
         {
           "id": "M59-AC2",
           "text": "Server tests show a failing or not-yet-runnable feature check never stops, pauses or fails the feature, and the checks are never added to the project's own scenarios (no feature-check file in the project or on the feature branch afterwards) (AC101).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/featureChecksRun.test.ts (failing / not-yet-runnable checks never stop/pause/fail the feature; no feature-check file in project or on branch) - .harness/evidence/M59-T2-verifier.log (1169e682)"
           ]
@@ -39824,7 +39827,7 @@
         {
           "id": "M59-AC3",
           "text": "Server tests show each feature job's scenario proposal call (FR66) is offered the feature checks' step phrases as allowed new steps (FR107).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/featureJobCheckSteps.test.ts (proposal call offered the feature checks' step phrases) - .harness/evidence/M59-T3-verifier.log (af964ee3)"
           ]
@@ -39832,7 +39835,7 @@
         {
           "id": "M59-AC4",
           "text": "Server tests show the feature's record on the Mac holds the description, questions and answers, every proposed list with the owner's decisions and notes, the approved list, every handoff note and rewritten request, each job's id and outcome, every feature-check run with its results, every feature-model call's log line, and timestamps (AC102).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/featureRecord.test.ts \"M59-AC4\" (reads the feature JSON on disk: description, Q&A, rejected plan+note+at, plan_approved_at, job_requests with handoff_note+rewritten_request, jobs outcome approved+ended_at, 2 check_runs, 6 model_calls, timestamps) - .harness/evidence/M59-T4-verifier.log (dd4fce1a)"
           ]
@@ -39988,8 +39991,26 @@
           "note": "87/0 over 14 files, tsc clean. IMPORTANT 1 corrected by F1 (da061b77); OPTIONALs recorded as follow-ups.",
           "tier": "Top",
           "model": "opus",
-          "reason_code": "CROSS_CUTTING",
-          "tier_note": "Reviewer tier is not stated in the report; recorded from the routing rule (T3 and T4 reached Top/opus). Confirm against the skill dispatch if it differs."
+          "reason_code": "OPUS_ROUTED_TASK",
+          "tier_note": "Confirmed: dispatched at Top/opus because T3 and T4 were Opus-routed."
+        },
+        {
+          "cycle": 2,
+          "verdict": "PASS",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "81e32ac6..3c0a031b",
+          "artifact": null,
+          "validation_log": ".harness/evidence/M59-review.log",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "REVIEW_FLOOR",
+          "tier_note": "Correction diff contains only F1 (Cheap/haiku) -> sonnet review floor",
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          },
+          "note": "Correction-diff scope, all 4 criteria re-graded PASS; reran focused set 87/0 over 14 files, tsc clean; no existing test edited (AC104)."
         }
       ],
       "findings": [],

@@ -2193,7 +2193,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason ORDINARY_IMPLEMENTATION: T1-T3 Mid
 
 ## M59 — After each feature job is approved the feature checks run on the feature branch and show progress without ever blocking, and the feature keeps a full record
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2207,12 +2207,14 @@ C4, C16
 
 ### As-Built
 
+.harness/as-built/M59.md — RECORDED: 18 of 21 files attributed, C4 + C16, 4 edges; claim mismatches NONE (note: C16 has no own Components heading in architecture.md, defined via decisions)
+
 ### Acceptance Criteria
 
-- [ ] **M59-AC1**: Server tests over a starter-kit project show that after each feature job approval, and once more after the last, the feature checks run against the feature branch's latest commit in a temporary worktree with the project's scenario command and the step library as it stands, each reporting pass, fail or *not yet runnable*, and the feature's data shows "n of m feature checks pass" with each check's result (AC101).
-- [ ] **M59-AC2**: Server tests show a failing or not-yet-runnable feature check never stops, pauses or fails the feature, and the checks are never added to the project's own scenarios (no feature-check file in the project or on the feature branch afterwards) (AC101).
-- [ ] **M59-AC3**: Server tests show each feature job's scenario proposal call (FR66) is offered the feature checks' step phrases as allowed new steps (FR107).
-- [ ] **M59-AC4**: Server tests show the feature's record on the Mac holds the description, questions and answers, every proposed list with the owner's decisions and notes, the approved list, every handoff note and rewritten request, each job's id and outcome, every feature-check run with its results, every feature-model call's log line, and timestamps (AC102).
+- [x] **M59-AC1**: Server tests over a starter-kit project show that after each feature job approval, and once more after the last, the feature checks run against the feature branch's latest commit in a temporary worktree with the project's scenario command and the step library as it stands, each reporting pass, fail or *not yet runnable*, and the feature's data shows "n of m feature checks pass" with each check's result (AC101).
+- [x] **M59-AC2**: Server tests show a failing or not-yet-runnable feature check never stops, pauses or fails the feature, and the checks are never added to the project's own scenarios (no feature-check file in the project or on the feature branch afterwards) (AC101).
+- [x] **M59-AC3**: Server tests show each feature job's scenario proposal call (FR66) is offered the feature checks' step phrases as allowed new steps (FR107).
+- [x] **M59-AC4**: Server tests show the feature's record on the Mac holds the description, questions and answers, every proposed list with the owner's decisions and notes, the approved list, every handoff note and rewritten request, each job's id and outcome, every feature-check run with its results, every feature-model call's log line, and timestamps (AC102).
 
 ### Baseline
 
@@ -2244,6 +2246,9 @@ Cycle 1: CHANGES REQUIRED (SUBSTANTIVE) — report .harness/reviews/M59-cycle1.m
 Pre-correction: 81e32ac605529f98d5a853f853366cbed6e63955
 Cycle 1 corrections: F1 (IMPORTANT 1) — Cheap attempt 1 (haiku), PASS; verifier PASS: featureChecksRun+featureChecks 8/0 exit 0, tsc clean, grep one line (.harness/evidence/M59-F1-verifier.log); commit da061b77. OPTIONAL 1 and 2 not routed (recorded under Follow-ups).
 Files changed by the corrections (git diff --name-only 81e32ac6 HEAD): server/src/index.ts (named by IMPORTANT 1); .harness/ only otherwise (packet M59-F1.md, F1 logs, milestones.md, the review report and review log). No file outside the findings changed.
+
+Cycle 1 review tier confirmed: Top (opus), because T3 and T4 were Opus-routed.
+Cycle 2: PASS (tier Mid, model sonnet, review floor: correction diff only F1 Cheap/haiku); diff 81e32ac6..3c0a031b; per-criterion AC1/AC2/AC3/AC4 PASS; findings 0/0/0; reviewer reran focused set 87/0 over 14 files, server tsc clean, no existing test edited (AC104). Log .harness/evidence/M59-review.log.
 
 ### Review Cycles
 
