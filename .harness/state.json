@@ -38974,10 +38974,10 @@
         "FR102"
       ],
       "traces": "FR102, FR101, FR92, FR82, FR41, AC100",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "a5389a6e0bd42fcacc1e0212a46eeb0fafc46e30 on m54-feature-questions",
       "as_built": null,
       "criteria": [
         {
