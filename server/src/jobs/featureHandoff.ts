@@ -11,6 +11,15 @@ import { declaredNames } from "./codeMap";
 
 export const HANDOFF_NOTE_MAX_CHARS = 8000;
 
+/** The block both of a feature job's early model calls (questions, scenario proposal) carry: FR105's handoff note and the do-not-ask-again rule. */
+export function handoffPromptBlock(note: string): string {
+  return (
+    "This job is one job of a larger feature. The feature's handoff note (the owner's answers so far and what earlier jobs built):\n" +
+    `${note}\n\n` +
+    "Do not ask again, or propose checks that contradict, anything the feature's answers above already settle."
+  );
+}
+
 const GIT_TIMEOUT_MS = 120_000;
 
 async function git(folder: string, args: string[]): Promise<string> {

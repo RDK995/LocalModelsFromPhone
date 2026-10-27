@@ -42,6 +42,7 @@ import { changedPathsBetween, commitsSince, createJobWorktree, deleteJobBranch, 
 import { addToStepLibrary, readServerStepLibrary } from "./stepLibrary";
 import { proposalSchema, placeholderCount, NEW_STEP_EXAMPLE, NEW_STEP_PLACE, NEW_STEP_OWN_VALUES, NEW_STEP_PLAIN_WORDS_RULE, LIBRARY_WHEN_IGNORES_DETAIL, readStepLibrary, readStepLibraryEntries, renderFeature, renderPlainText, checkProposal, NO_NEW_SCENARIO_REASON, type Proposal } from "./scenarios";
 import { SCENARIO_REVIEW_EXAMPLES, STEP_DEFINITION_REVIEW_EXAMPLES } from "./reviewExamples";
+import { handoffPromptBlock } from "./featureHandoff";
 
 export const MAX_QUESTION_ATTEMPTS = 3;
 export const MAX_PROPOSAL_ATTEMPTS = 3;
@@ -3470,6 +3471,7 @@ export class JobService {
       p.decision?.kind === "rejected" ? [`Proposal ${p.n} was rejected. The owner's note: ${p.decision.note}`] : []
     );
     const parts = this.requestParts(job, language);
+    if (job.handoff_note) parts.push(handoffPromptBlock(job.handoff_note));
     if (notes.length > 0) {
       parts.push(`Earlier proposals the owner rejected (propose again, taking every note into account):\n${notes.join("\n")}`);
     }
@@ -3609,7 +3611,9 @@ export class JobService {
         },
         {
           role: "user",
-          content: `Project: ${job.project}\nLanguage: ${language}\n\nThe owner's request:\n${job.request}`,
+          content:
+            `Project: ${job.project}\nLanguage: ${language}\n\nThe owner's request:\n${job.request}` +
+            (job.handoff_note ? `\n\n${handoffPromptBlock(job.handoff_note)}` : ""),
         },
       ],
       format: QUESTIONS_SCHEMA as unknown as Record<string, unknown>,
