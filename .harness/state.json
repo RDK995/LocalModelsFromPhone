@@ -40879,10 +40879,10 @@
       "architecture": "C1, C2",
       "requirements": [],
       "traces": "FR109, FR110, FR89, FR90, FR98, FR99, FR100, AC106",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "3ae9c3e2cc09f8d594d923a0b924c913d5ac5ae3 on m63b-features-jobs-tabs",
       "as_built": null,
       "criteria": [
         {
@@ -40910,7 +40910,41 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M63b-T1",
+          "title": "pure tab rules jobsTabs.ts + unit tests",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "new pure module of small isolated functions with stated inputs, outputs and words, plus unit tests"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M63b-T1-verifier.log"
+            }
+          ],
+          "packet": ".harness/tasks/M63b-T1.md"
+        },
+        {
+          "id": "M63b-T2",
+          "title": "wire Features|Jobs tabs into jobs.tsx + structure tests",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "restructure one screen around tab state and judge which existing structure tests pin the replaced layout (AC108)"
+          },
+          "attempts": [],
+          "packet": ".harness/tasks/M63b-T2.md"
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
