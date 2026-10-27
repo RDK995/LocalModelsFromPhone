@@ -291,6 +291,8 @@ export interface Job {
   deleted_at?: string;
   /** FR104: set on a job made by a feature; its worktree starts from the feature branch. */
   feature?: { id: string; index: number; total: number; branch: string };
+  /** FR107: on a feature job: the distinct step texts of the feature's checks, offered to its scenario proposal; absent when none. */
+  feature_check_steps?: string[];
   /** FR105: on a feature job made with the rewrite on: the plan's request (`request` is the rewritten one, or the same on fallback). */
   planned_request?: string;
   /** FR105: whether the feature model rewrote the planned request or the planned request was used. */

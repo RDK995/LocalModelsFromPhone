@@ -20,6 +20,15 @@ export function handoffPromptBlock(note: string): string {
   );
 }
 
+/** FR107: the fixed lead sentence of the block that offers a feature job the feature checks' steps. */
+export const FEATURE_CHECK_STEPS_LEAD =
+  "These are the steps of the feature's checks. Any of them that is not in the step library may be used as a new step (marked as a new step), so this job can make the feature's checks runnable:";
+
+/** FR107: the feature checks' step phrases, one per line, offered to a feature job's scenario proposal. */
+export function featureCheckStepsBlock(steps: readonly string[]): string {
+  return `${FEATURE_CHECK_STEPS_LEAD}\n${steps.join("\n")}`;
+}
+
 const GIT_TIMEOUT_MS = 120_000;
 
 async function git(folder: string, args: string[]): Promise<string> {

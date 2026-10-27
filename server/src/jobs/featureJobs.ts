@@ -7,6 +7,15 @@
 import type { FeatureJobRequestRecord, Job } from "./jobStore";
 import { branchTip, fastForwardBranch } from "./worktree";
 import { FeatureStore, type Feature } from "./featureStore";
+import type { Proposal, Step } from "./scenarios";
+
+/** FR107: the distinct step texts of the feature checks: a new step's text, or a library step's phrase. */
+export function featureCheckSteps(checks: Proposal | undefined): string[] {
+  const out = new Set<string>();
+  const add = (s: Step) => out.add("new_step" in s ? s.new_step : s.phrase);
+  for (const sc of checks?.scenarios ?? []) for (const s of [...sc.given, ...sc.when, ...sc.then]) add(s);
+  return [...out];
+}
 
 export interface FeatureJobDeps {
   store: FeatureStore;
@@ -14,7 +23,7 @@ export interface FeatureJobDeps {
   createJob: (
     project: { name: string; language: string },
     request: string,
-    feature: { id: string; index: number; total: number; branch: string },
+    feature: { id: string; index: number; total: number; branch: string; check_steps?: string[] },
     featureRequest?: FeatureJobRequestRecord
   ) => Job;
 }
@@ -35,10 +44,11 @@ export function startFeatureJob(
   const planned = plan.jobs[index - 1];
   if (!planned) throw new Error(`The plan has no job ${index}.`);
   const total = plan.jobs.length;
+  const checkSteps = featureCheckSteps(plan.checks);
   const job = deps.createJob(
     { name: feature.project, language: feature.language },
     made?.request ?? planned.request,
-    { id: feature.id, index, total, branch: feature.branch },
+    { id: feature.id, index, total, branch: feature.branch, ...(checkSteps.length > 0 ? { check_steps: checkSteps } : {}) },
     made?.record
   );
   const updated = deps.store.update(feature.id, {

@@ -42,7 +42,7 @@ import { changedPathsBetween, commitsSince, createJobWorktree, deleteJobBranch, 
 import { addToStepLibrary, readServerStepLibrary } from "./stepLibrary";
 import { proposalSchema, placeholderCount, NEW_STEP_EXAMPLE, NEW_STEP_PLACE, NEW_STEP_OWN_VALUES, NEW_STEP_PLAIN_WORDS_RULE, LIBRARY_WHEN_IGNORES_DETAIL, readStepLibrary, readStepLibraryEntries, renderFeature, renderPlainText, checkProposal, NO_NEW_SCENARIO_REASON, type Proposal } from "./scenarios";
 import { SCENARIO_REVIEW_EXAMPLES, STEP_DEFINITION_REVIEW_EXAMPLES } from "./reviewExamples";
-import { handoffPromptBlock } from "./featureHandoff";
+import { handoffPromptBlock, featureCheckStepsBlock } from "./featureHandoff";
 
 export const MAX_QUESTION_ATTEMPTS = 3;
 export const MAX_PROPOSAL_ATTEMPTS = 3;
@@ -686,7 +686,7 @@ export class JobService {
   }
 
   create(project: { name: string; language: string }, request: string,
-    feature?: { id: string; index: number; total: number; branch: string },
+    feature?: { id: string; index: number; total: number; branch: string; check_steps?: string[] },
     featureRequest?: FeatureJobRequestRecord
   ): Job {
     const at = now();
@@ -721,7 +721,8 @@ export class JobService {
       stuck: null,
       model_calls: [],
       events: [{ at, kind: "created" }],
-      ...(feature ? { feature } : {}),
+      ...(feature ? { feature: { id: feature.id, index: feature.index, total: feature.total, branch: feature.branch } } : {}),
+      ...(feature?.check_steps?.length ? { feature_check_steps: [...feature.check_steps] } : {}),
       ...(featureRequest ? { ...featureRequest } : {}),
     };
     if (featureRequest) {
@@ -3472,6 +3473,7 @@ export class JobService {
     );
     const parts = this.requestParts(job, language);
     if (job.handoff_note) parts.push(handoffPromptBlock(job.handoff_note));
+    if (job.feature && job.feature_check_steps?.length) parts.push(featureCheckStepsBlock(job.feature_check_steps));
     if (notes.length > 0) {
       parts.push(`Earlier proposals the owner rejected (propose again, taking every note into account):\n${notes.join("\n")}`);
     }
