@@ -2240,6 +2240,9 @@ Criterion evidence: AC1 featureChecks.test.ts + featureChecksRun.test.ts (T1, T2
 
 ### Review
 
+Cycle 1: CHANGES REQUIRED (SUBSTANTIVE) — report .harness/reviews/M59-cycle1.md, validation log .harness/evidence/M59-review.log (87 pass / 0 fail over 14 files, tsc clean). Findings: 1 IMPORTANT (JobsOptions.featureChecks never turned on in server/src/index.ts), 2 OPTIONAL (background runs not serialised; no Python starter-kit case).
+Pre-correction: 81e32ac605529f98d5a853f853366cbed6e63955
+
 ### Review Cycles
 
 0
