@@ -47,6 +47,8 @@ export interface JobsOptions {
   featureJobs?: boolean;
   /** FR105: before each feature job is made, the feature model rewrites the planned request (with a handoff note). Off unless true; needs `featureJobs` and a feature model. */
   featureRewrite?: boolean;
+  /** FR107: after each approved feature job, the feature's checks run against the feature branch in the background. Off unless true; needs `featureJobs`. */
+  featureChecks?: boolean;
 }
 
 function json(data: unknown, status = 200): Response {

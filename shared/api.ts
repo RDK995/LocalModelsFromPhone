@@ -462,6 +462,10 @@ export interface FeatureView {
   progress?: string;
   /** FR108: when the feature's last job was approved and the feature became done (ISO time). */
   done_at?: string;
+  /** FR107: every run of the feature's checks, oldest first (one after each approved job). */
+  check_runs?: FeatureCheckRun[];
+  /** FR107: the latest run's summary, exactly "n of m feature checks pass". */
+  checks_progress?: string;
   created_at: string;
   updated_at: string;
 }

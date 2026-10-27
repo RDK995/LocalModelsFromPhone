@@ -8,6 +8,7 @@ import { MAX_FEATURE_QUESTIONS, runFeatureQuestion, type FeatureModelChat, type 
 import { runFeaturePlan } from "../jobs/featurePlan";
 import { createFeatureBranch } from "../jobs/worktree";
 import { onFeatureJobApproved, startFeatureJob } from "../jobs/featureJobs";
+import { runFeatureChecks } from "../jobs/featureChecks";
 import { makeFeatureJobWithRewrite } from "../jobs/featureRewrite";
 import type { JobService } from "../jobs/jobs";
 import { listProjects, readProjectsConfig } from "../jobs/projects";
@@ -54,9 +55,25 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
       featureId,
       index
     );
+  // FR107: with the checks on, each approval starts the feature's checks on the branch tip, in the background.
+  const runChecks =
+    options.featureChecks && projects
+      ? async (feature: Feature, afterJob: number) => {
+          const entry = readProjectsConfig(projects.configFile).projects.find((p) => p.name === feature.project);
+          if (!entry || !feature.branch || !feature.plan || feature.plan.too_big) throw new Error("The feature's checks cannot be run.");
+          return runFeatureChecks({
+            folder: entry.folder,
+            branch: feature.branch,
+            language: entry.language as "typescript" | "python",
+            commands: entry.commands,
+            plan: feature.plan,
+            afterJob,
+          });
+        }
+      : undefined;
   if (options.featureJobs && jobService) {
     jobService.onSignOffApproved((job) =>
-      onFeatureJobApproved({ store, projectFolder, createJob, makeJob: rewriteJobs ? makeRewrittenJob : undefined }, job)
+      onFeatureJobApproved({ store, projectFolder, createJob, makeJob: rewriteJobs ? makeRewrittenJob : undefined, runChecks }, job)
     );
   }
   const deps = (featureModel: FeatureModelChat): FeatureQuestionDeps => ({

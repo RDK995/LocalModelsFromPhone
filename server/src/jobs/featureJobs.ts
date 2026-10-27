@@ -4,6 +4,7 @@
  * The feature's record then says which job it is on ("job <n> of <m>").
  */
 
+import type { FeatureCheckRun } from "@shared/api";
 import type { FeatureJobRequestRecord, Job } from "./jobStore";
 import { branchTip, fastForwardBranch } from "./worktree";
 import { FeatureStore, type Feature } from "./featureStore";
@@ -65,6 +66,8 @@ export interface FeatureApprovalDeps extends FeatureJobDeps {
   projectFolder: (name: string) => string | null;
   /** FR105: makes job `index` with the feature model's rewrite (never throws on a failed rewrite); only set with `featureRewrite`. */
   makeJob?: (featureId: string, index: number) => Promise<unknown>;
+  /** FR107: runs the feature's checks on the feature branch's latest commit; only set with `featureChecks`. Never awaited by the approval. */
+  runChecks?: (feature: Feature, afterJob: number) => Promise<FeatureCheckRun>;
 }
 
 /**
@@ -87,6 +90,17 @@ export async function onFeatureJobApproved(deps: FeatureApprovalDeps, job: Job):
   } catch (error) {
     pause(`The feature branch could not be moved on to job ${link.index}'s work: ${error instanceof Error ? error.message : String(error)}`);
     return;
+  }
+  if (deps.runChecks) {
+    // FR107: the checks run in the background and only record their result; they never change the feature's state.
+    const afterJob = link.index;
+    void deps
+      .runChecks(feature, afterJob)
+      .then((run) => {
+        const fresh = deps.store.get(feature.id);
+        if (fresh) deps.store.update(feature.id, { check_runs: [...(fresh.check_runs ?? []), run], checks_progress: run.summary });
+      })
+      .catch(() => {});
   }
   if (link.index >= link.total) {
     deps.store.update(feature.id, { state: "done", done_at: new Date().toISOString(), progress: `job ${link.total} of ${link.total}` });
