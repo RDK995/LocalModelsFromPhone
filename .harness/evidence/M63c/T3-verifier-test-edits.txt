@@ -1,0 +1,9 @@
+A	.harness/evidence/M63b/T2-parked/jobsTabs.structure.test.ts
+A	mobile/src/app-routing/featureCards.structure.test.ts
+M	mobile/src/app-routing/jobsDeleteDead.structure.test.ts
+M	mobile/src/app-routing/jobsNewFeature.structure.test.ts
+M	mobile/src/app-routing/jobsProjectFilter.structure.test.ts
+A	mobile/src/app-routing/jobsTabs.structure.test.ts
+A	mobile/src/ui/featureCards.test.ts
+A	mobile/src/ui/jobsTabs.test.ts
+M	server/src/http/jobsDelete.test.ts

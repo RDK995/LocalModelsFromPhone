@@ -41029,42 +41029,145 @@
         "FR109"
       ],
       "traces": "FR109, FR108, FR107, FR100, AC106, AC108",
-      "status": "TODO",
+      "status": "BLOCKED",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "b3d388b8f085f0ac7d7cb13dbbf9e3e024b0ce8d on m63c-feature-cards",
       "as_built": null,
       "criteria": [
         {
           "id": "M63c-AC1",
           "text": "Mobile tests show each feature card, newest first and naming its project under \"All\", starts closed every time the screen opens and, closed, shows the title, a bar with one part per planned job (done / running / not started), the state in words (\"job n of m\" while running), \"n of m checks pass\", and \"Job n of m: waiting for you\" when the current job waits for the owner (AC106).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "featureCards.test.ts 'M63c-AC1 ...' (T1, bfad72d9) + featureCards.structure.test.ts 'M63c-AC1: ...' (T2, aea7f04e) - .harness/evidence/M63c-T2-verifier.log"
+          ]
         },
         {
           "id": "M63c-AC2",
           "text": "Mobile tests show tapping a card opens it and tapping again closes it; open, it lists the planned jobs in order with their states, a started job opens its existing job screen (its latest attempt when tried more than once), and a not-started job shows its planned request and what it builds on (AC106).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "featureCards.test.ts 'M63c-AC2 ...' (T1) + featureCards.structure.test.ts 'M63c-AC2: ...' (T2) - .harness/evidence/M63c-T2-verifier.log"
+          ]
         },
         {
           "id": "M63c-AC3",
           "text": "Mobile tests show an open card's \"Open feature\" button opens the existing feature screen (AC106, FR108).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "featureCards.structure.test.ts 'M63c-AC3: Open feature button pushes the feature screen' (T2) - .harness/evidence/M63c-T2-verifier.log"
+          ]
         },
         {
           "id": "M63c-AC4",
           "text": "End of batch (AC108): `cd server && bun run typecheck` and the full server `bun test` suite run in foreground groups of about 20 files (never in the background), and `cd mobile && bun run typecheck` and the full mobile `bun test` suite, all pass with counts recorded; every existing test edited since M63a's Baseline pins replaced behaviour (features above single jobs in one list; both forms on one screen; delete-all removing feature jobs) and is listed by file and test name in Evidence, and no other existing test was edited without the owner's OK.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T3 at aea7f04e: server tsc 0, server 1821/1 (flaky old jobsSplitReplay04.test.ts M51zzn-AC3; group 7 rerun 108/0), mobile tsc 0, mobile 1325/0 - .harness/evidence/M63c/T3-summary.md, .harness/evidence/M63c-T3-verifier.log (verifier FAIL: flaky test) - BLOCKED"
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M63c-T0",
+          "title": "archive M63a detail",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "mechanical move of settled milestone detail"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "orchestrator diff IDENTICAL",
+              "evidence": "git diff vs archive",
+              "commit": "f87d510e"
+            }
+          ],
+          "packet": ".harness/tasks/M63c-T0.md"
+        },
+        {
+          "id": "M63c-T1",
+          "title": "pure feature card rules featureCards.ts + tests",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new pure module with several derivation rules over FeatureView/JobView"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M63c-T1-verifier.log",
+              "commit": "bfad72d9"
+            }
+          ],
+          "packet": ".harness/tasks/M63c-T1.md"
+        },
+        {
+          "id": "M63c-T2",
+          "title": "wire feature cards into jobs.tsx + structure tests",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "ordinary RN screen wiring of T1 logic"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M63c-T2-verifier.log",
+              "commit": "aea7f04e"
+            }
+          ],
+          "packet": ".harness/tasks/M63c-T2.md"
+        },
+        {
+          "id": "M63c-T3",
+          "title": "end-of-batch typechecks and full suites",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "run stated commands and record counts; no code change"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "FAIL (flaky old server test jobsSplitReplay04.test.ts)",
+              "evidence": ".harness/evidence/M63c-T3-verifier.log",
+              "commit": null
+            }
+          ],
+          "packet": ".harness/tasks/M63c-T3.md"
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
-      "follow_ups": [],
+      "validation": [
+        "cd mobile && bun test <9 focused files> && bunx tsc --noEmit -p . (81/0)",
+        "end of batch: server tsc + full server bun test in foreground groups <=20 files + mobile tsc + bun test"
+      ],
+      "follow_ups": [
+        "BLOCKED 2026-10-27: flaky old server test server/src/http/jobsSplitReplay04.test.ts (M51zzn-AC3) failed 2 of 7 runs; fixing needs owner OK (existing-test edit outside AC108 list or server change)",
+        "T1 decisions: started-not-approved latest attempt = running bar part; skipped = not started; checks words hidden before first run"
+      ],
       "complexity_signals": [],
       "ordering_decision": "Planned 2026-10-27 after requirements commit 28b3e9c7 (FR109-FR110, AC106-AC108, AC105 amended), inserted before M64 (suffixed after M63, not renumbered). Order M63a (server: delete-all-dead leaves feature jobs, FR110, demonstrable over HTTP) -> M63b (phone: Features|Jobs tabs, Jobs tab single jobs only, one form per tab, empty-tab words) -> M63c (phone: closed feature cards that open to their jobs + Open feature, then the batch's full server and mobile suites, AC108) -> M64 (live phone redo from step 0, AC105). Server slice first so the Jobs tab's delete-all link sits on settled server behaviour; tabs before cards because the cards live inside the Features tab.",
       "plan": null,

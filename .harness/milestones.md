@@ -2273,7 +2273,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason REVIEW_FLOOR: highest task T2 Mid/
 
 ## M63c — On the Features tab each feature is a closed card that opens to show its jobs and an Open feature button, and the batch's full server and mobile suites pass
 
-Status: TODO
+Status: BLOCKED
 
 ### Outcome
 
@@ -2296,9 +2296,21 @@ C1, C2
 
 ### Baseline
 
+b3d388b8f085f0ac7d7cb13dbbf9e3e024b0ce8d on m63c-feature-cards (tree clean apart from three untracked owner research files under reports/ and research_notes/, left uncommitted)
+
 ### Evidence
 
+- T0 archive M63a detail to .harness/archive/M63a.md (Cheap/haiku, BOUNDED_LOW_RISK), attempt 1 PASS; orchestrator diff check IDENTICAL (HEAD lines 2200-2252 vs archive); commit f87d510e.
+- T1 pure card rules mobile/src/ui/featureCards.ts + featureCards.test.ts (Mid/sonnet, ORDINARY_IMPLEMENTATION), attempt 3 PASS; verifier PASS 14/0, tsc 0, rules 1-10 checked, waiting-for-owner = JobState waiting_for_you or ready_for_sign_off (server/src/jobs/jobs.ts:639-641, 2124, 2618, 2865, 2918, 3208, 3598) - .harness/evidence/M63c-T1-verifier.log; commit bfad72d9.
+- T2 cards wired into mobile/src/app/jobs.tsx + featureCards.structure.test.ts (Mid/sonnet, ORDINARY_IMPLEMENTATION), attempt 3 PASS; verifier PASS 81/0 over 9 files, tsc 0, Tests Weakened NO; GET /v1/features returns whole stored records incl. plan/jobs/check_runs/current_job (server/src/http/featureRoutes.ts:150-156), no server change - .harness/evidence/M63c-T2-verifier.log, M63c-T2-worker.log; commit aea7f04e.
+- T3 end of batch (Cheap/haiku, BOUNDED_LOW_RISK), attempt 1, worker PASS, verifier FAIL (one flaky old server test, see Blocked): at aea7f04e server typecheck 0; full server suite 196 files in 10 foreground groups 351+115+115+106+114+157+107+191+260+305 = 1821 pass 1 fail (group 7: server/src/http/jobsSplitReplay04.test.ts "M51zzn-AC3: ... the recorded split (test file only untracked) is refused by the plan check and the planner is asked again", TypeError splitCalls[0].outcome at :95); verifier re-ran group 7 whole 108/0 exit 0, and the file alone 3 times: fail, pass, pass; mobile typecheck 0; mobile 1325/0 in 107 files. Evidence .harness/evidence/M63c/T3-summary.md, T3-*.log, .harness/evidence/M63c-T3-verifier.log. Neither the test nor the code it drives changed in f1a2a880..HEAD (only server change: M63a's deleteDead filter in jobs.ts).
+- Existing-test edits since M63a's Baseline f1a2a880 (all under AC108's list): 1. mobile/src/app-routing/jobsNewFeature.structure.test.ts "M61-AC1: New feature is shown only for a form target from newFeatureTarget" -> "...from newFeatureFormTarget" (M63b, both forms on one screen). 2. same file "M61-AC2: feature rows sit in the list header before the job rows and open the feature" -> "M61-AC2: feature cards sit ..." (M63c T2: feature-row- -> feature-card-, /feature/${f.id} -> /feature/${card.id}; features as rows above single jobs replaced by cards). 3. mobile/src/app-routing/jobsProjectFilter.structure.test.ts "M51zzza-AC2: rows are filtered at render from the unfiltered polled jobs" (M63b). 4. same file "M51zzza-AC3: an empty chosen project says so in words" (M63b, owner OK 2026-10-27). 5. mobile/src/app-routing/jobsDeleteDead.structure.test.ts "M51zzzj-AC3: deleted ids leave the list at once and the list is still filtered at render" (M63b). server/src/http/jobsDelete.test.ts: additions only (M63a).
+- Criteria: AC1 by featureCards.test.ts "M63c-AC1 ..." (T1) + featureCards.structure.test.ts "M63c-AC1: ..." (T2); AC2 by featureCards.test.ts "M63c-AC2 ..." + featureCards.structure.test.ts "M63c-AC2: ..."; AC3 by featureCards.structure.test.ts "M63c-AC3: Open feature button pushes the feature screen"; AC4 by T3 (blocked on the flaky test).
+
 ### Validation
+
+- `cd mobile && bun test src/app-routing/featureCards.structure.test.ts src/ui/featureCards.test.ts src/app-routing/jobsTabs.structure.test.ts src/app-routing/jobsNewFeature.structure.test.ts src/app-routing/jobsProjectFilter.structure.test.ts src/app-routing/jobsDeleteDead.structure.test.ts src/app-routing/jobsScreens.structure.test.ts src/ui/jobsTabs.test.ts src/ui/featuresList.test.ts && bunx tsc --noEmit -p .` - verifier 81/0, exit 0.
+- End of batch (AC4): `cd server && bun run typecheck`; full server `bun test` in foreground groups of <=20 files (10 groups, ~35 min, never background; file list .harness/evidence/M63c/T3-server-files.txt); `cd mobile && bun run typecheck && bun test`. Last: server 1821/1 (flaky jobsSplitReplay04), group 7 rerun 108/0; mobile 1325/0.
 
 ### Review
 
@@ -2308,6 +2320,13 @@ C1, C2
 
 ### Follow-ups
 
+- T1 decisions (recorded, owner may revisit): a planned job whose latest attempt started but is not approved (running, stuck, not agreed, thrown away) shows as a "running" bar part; skipped jobs show as not started; "n of m checks pass" is hidden until the first check run.
+- BLOCKED 2026-10-27 (Human Escalation Contract):
+  Problem: at the end-of-batch full server suite one OLD server test fails now and then: server/src/http/jobsSplitReplay04.test.ts "M51zzn-AC3: job 04's M51zzi try 4 model exchange replayed through the server > ... the recorded split (test file only untracked) is refused by the plan check and the planner is asked again" (TypeError: splitCalls[0].outcome undefined at :95). It failed in 2 of 7 runs (worker's group 7, verifier's 1st solo run) and passed in the other 5, including a full group 7 rerun 108/0. Nothing in this batch touched it or the code it drives (f1a2a880..HEAD changes only M63a's deleteDead filter on the server). Verifier's unconfirmed observation: the test waits until two split requests were SENT, then reads the recorded split model call, which may not be written yet (a timing race in the test's wait).
+  Requirement/milestone affected: M63c-AC4 (AC108: "the full server suite ... pass"). M63c-AC1..AC3 are done and verified.
+  Attempts made: 1. T3 batch run at aea7f04e: 1821 pass 1 fail; solo rerun passed. 2. Verifier: group 7 rerun 108/0; solo runs fail/pass/pass; git history shows the test and its code unchanged in this batch.
+  Remaining issue: making it pass reliably needs either an edit to that old test's wait (an existing-test edit outside AC108's list, so owner OK needed) or, if the race is in the server code, a server fix (out of FR109's phone-only scope, so also owner OK). Or the owner accepts it as an old flaky test not caused by this batch.
+  Recommended decision: allow a small look-and-fix: diagnose the race read-only; if it is only the test's waiting, change that one old test to wait for the recorded call, re-run it many times, then re-run the server suite group and go to review. If it is in the server code, stop and ask again.
 - Size/shape: 4 criteria (run it); shape OK (mobile tests over the Features tab calling the real client, plus the batch's full suites). Operational signals: none.
 - Ordering: Planned 2026-10-27 after requirements commit 28b3e9c7 (FR109-FR110, AC106-AC108, AC105 amended), inserted before M64 (suffixed after M63, not renumbered). Order M63a (server: delete-all-dead leaves feature jobs, FR110, demonstrable over HTTP) -> M63b (phone: Features|Jobs tabs, Jobs tab single jobs only, one form per tab, empty-tab words) -> M63c (phone: closed feature cards that open to their jobs + Open feature, then the batch's full server and mobile suites, AC108) -> M64 (live phone redo from step 0, AC105). Server slice first so the Jobs tab's delete-all link sits on settled server behaviour; tabs before cards because the cards live inside the Features tab.
 
