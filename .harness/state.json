@@ -40057,7 +40057,9 @@
           "id": "M60-AC1",
           "text": "Server tests show a feature job that becomes *stuck*, *not agreed* or *thrown away* (including stopped and thrown away) leaves the feature *paused* with the choices it offers served over HTTP (AC102).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/featurePause.test.ts (stuck, not agreed, stuck-then-thrown-away, cancelled; pause_choices over GET) - .harness/evidence/M60-T1-verifier.log (61546820); 'stopped then thrown away via job routes' pending in T2"
+          ]
         },
         {
           "id": "M60-AC2",
@@ -40095,18 +40097,43 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "new job-ended hook on JobService plus the feature's pause-with-choices reaction; one new HTTP test file"
           },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "FAIL (judged: accepted)",
+              "evidence": ".harness/evidence/M60-T1-verifier.log",
+              "note": "featurePause+featureJobs+featureJobsApprove+featureJobsFullRun+featureRecord 19/0, tsc clean. Verifier FAIL reasons judged: (1) lone-job no-effect shown via cancel only - the job.feature gate in save() precedes any state test, accepted; (2) packet item 'write index' not done because existing featureJobs.test.ts l.149 pins entry shape (AC104) - packet design wrong, deviation accepted, entries read as position+1, T3 writes index only when it differs from position+1; (3) paused-then-approved path untested, not an AC. 'Stopped then thrown away via job routes' carried to T2 for M60-AC1. Commit 61546820."
+            }
+          ]
+        },
+        {
+          "id": "M60-T2",
+          "title": "POST /v1/features/{id}/stop: stopped from any non-ended state, running job stopped (FR73) and thrown away, branch kept, project released",
+          "packet": ".harness/tasks/M60-T2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new stop route reusing FR73 Stop and FR72 throw-away unchanged; existing still-state guards already discard late feature-model replies"
+          },
           "attempts": []
         }
       ],
       "reviews": [],
       "findings": [],
       "validation": [],
-      "follow_ups": [],
+      "follow_ups": [
+        "M60-T1: jobs[] entries carry no `index` (existing featureJobs.test.ts l.149 pins {id,title}); read as position+1. Retries (T3) must write `index` when it differs from position+1.",
+        "M60-T1: approving a job whose feature is paused by that same job moves the feature on (design item 4) - untested; reviewer may want a test."
+      ],
       "complexity_signals": [
         "CONCURRENCY_LIFECYCLE"
       ],
       "ordering_decision": "Planned 2026-10-26 after requirements commit 21076d0b (FR100-FR108, AC100-AC105), plan closed on the owner's word 94ff665a. Order M53 (ask + hold, walking skeleton) -> M54 (questions) -> M55 (plan + approval + branch) -> M56 (shared slot + restart, before any feature job runs) -> M57 (jobs from the feature branch, done) -> M58 (handoff note + rewrite) -> M59 (feature checks + record) -> M60 (pauses and stop) -> M61-M63 (phone; M63 closes the batch with AC104) -> M64 (live, AC105). Server slices first, each demonstrable over HTTP, so the phone builds on settled routes; the riskiest server integration (jobs running from a feature branch, M57) comes before the deepening slices.",
-      "plan": null,
+      "plan": "T1 pause on job end (AC1) -> T2 stop route (AC5, +AC1 stop-then-throw-away case) -> T3 try again + skip (AC2, AC3; write jobs[].index when != position+1; handoff note must pick the latest job per plan index) -> T4 re-plan the rest (AC4: replan mode in featurePlan, approval without new branch, checks unchanged, 3 rejections -> paused).",
       "planning_notes": [
         "Size/shape: 5 criteria (run it); shape OK (HTTP choices). Signal CONCURRENCY_LIFECYCLE only: seam check done, not split.",
         "Pickup check 2026-10-27: 5 criteria, shape OK (HTTP), signal CONCURRENCY_LIFECYCLE only (existing model-call still-state guards cover stop during asking/planning/rewrite); run as planned. Archived M58 before planning (milestones.md 2466 -> 2412 lines, archive/M58.md 66 lines); file stays >400 because of ~200 archived stubs, nothing else archivable (M59 most recently settled)."
