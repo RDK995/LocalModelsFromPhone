@@ -39629,16 +39629,19 @@
         "FR105"
       ],
       "traces": "FR105, FR104, FR101, FR102, AC101",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "10a7053d1e48a9c0a02bc6f6c9284ee71b2bae3c on m58-feature-job-request-rewrite",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M58.md",
+        "result": "RECORDED: 14 of 21 files attributed, C4 + C16, 3 edges; claim mismatches 1 (C7 claimed but no C7 file changed; reached via existing C16 featureModelChat path)"
+      },
       "criteria": [
         {
           "id": "M58-AC1",
           "text": "Server tests show the handoff note built from the feature branch holds the description and answers, the approved list with each job's state, and for each approved job its files changed with lines added and removed, the function, class and exported names it added and its approved scenario names, plus how the last job ended, and never contains a failed or thrown-away attempt's model conversation (AC101).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/jobs/featureHandoff.test.ts \"holds description, answers, job list with states, git facts, scenarios and how the last job ended\" (markers in model_calls, a rejected proposal and a thrown-away job asserted absent) - .harness/evidence/M58-T1-verifier.log (commit 546819c4)"
           ]
@@ -39646,7 +39649,7 @@
         {
           "id": "M58-AC2",
           "text": "Server tests show the handoff note stays within its size cap by shortening the earliest jobs first (AC101).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/jobs/featureHandoff.test.ts \"shortens job 1 first and keeps the latest job's file list\", \"shortens job 2 too, before job 3\", \"cuts to the cap when even the fixed parts do not fit\" - .harness/evidence/M58-T1-verifier.log (commit 546819c4)"
           ]
@@ -39654,7 +39657,7 @@
         {
           "id": "M58-AC3",
           "text": "Server tests with a scripted fake Ollama show that just before each feature job is made the feature model is given the note, the code map and the planned request, the job runs with the rewritten request, and the job's data over HTTP carries the rewritten request and the planned one (AC101).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/featureRewrite.test.ts \"M58-AC3: job 1 is made after one feature_rewrite call...\" and \"M58-AC3 (next job)...\" (job 2's rewrite holds job 1's scenario and changed file) - .harness/evidence/M58-T2-verifier.log (commit 3222a452)"
           ]
@@ -39662,7 +39665,7 @@
         {
           "id": "M58-AC4",
           "text": "Server tests show a rewrite that fails FR101's three attempts falls back to the planned request and the job record says so (AC101).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/featureRewrite.test.ts \"M58-AC4: three bad replies...\" (planned request used, request_rewrite fell_back with reason, request_rewrite_failed event, feature running) - .harness/evidence/M58-T2-verifier.log (commit 3222a452)"
           ]
@@ -39670,7 +39673,7 @@
         {
           "id": "M58-AC5",
           "text": "Server tests show a feature job's question and scenario calls are given the handoff note and told not to ask again what the feature's answers settle, and that the job's own questions, check approval, red gate, work, checks and sign-off are otherwise unchanged (FR104).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/featureJobHandoffPrompts.test.ts \"M58-AC5: a feature job's questions and proposal requests hold the note and the rule, and the job goes on to sign-off\" and \"M58-AC5: a single job outside a feature gets neither the block nor the rule\" - .harness/evidence/M58-T3-verifier.log (commit 7ff712d8)"
           ]
@@ -39744,7 +39747,26 @@
           ]
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "10a7053d..1ad3c175",
+          "artifact": null,
+          "validation_log": ".harness/evidence/M58-review.log",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "ORDINARY_IMPLEMENTATION",
+          "tier_note": "T1-T3 all Mid (sonnet)",
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          },
+          "note": "Reviewer reran focused set 69 pass/0 fail over 11 files, server tsc clean; no existing test file edited (AC104); D-M58-1 matches code."
+        }
+      ],
       "findings": [],
       "validation": [
         {

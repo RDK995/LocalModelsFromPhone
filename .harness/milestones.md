@@ -2184,7 +2184,7 @@ Cycle 1: PASS (tier Top, model opus, reason DIFFICULT_CONCURRENCY: T1 opus escal
 
 ## M58 — Each feature job's request is rewritten against the code as it now is, using a code-derived handoff note
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2198,13 +2198,15 @@ C4, C7, C16
 
 ### As-Built
 
+.harness/as-built/M58.md — RECORDED: 14 of 21 files attributed, C4 + C16, 3 edges; claim mismatches 1 (C7 claimed but no C7 file changed; reached via existing C16 featureModelChat path)
+
 ### Acceptance Criteria
 
-- [ ] **M58-AC1**: Server tests show the handoff note built from the feature branch holds the description and answers, the approved list with each job's state, and for each approved job its files changed with lines added and removed, the function, class and exported names it added and its approved scenario names, plus how the last job ended, and never contains a failed or thrown-away attempt's model conversation (AC101).
-- [ ] **M58-AC2**: Server tests show the handoff note stays within its size cap by shortening the earliest jobs first (AC101).
-- [ ] **M58-AC3**: Server tests with a scripted fake Ollama show that just before each feature job is made the feature model is given the note, the code map and the planned request, the job runs with the rewritten request, and the job's data over HTTP carries the rewritten request and the planned one (AC101).
-- [ ] **M58-AC4**: Server tests show a rewrite that fails FR101's three attempts falls back to the planned request and the job record says so (AC101).
-- [ ] **M58-AC5**: Server tests show a feature job's question and scenario calls are given the handoff note and told not to ask again what the feature's answers settle, and that the job's own questions, check approval, red gate, work, checks and sign-off are otherwise unchanged (FR104).
+- [x] **M58-AC1**: Server tests show the handoff note built from the feature branch holds the description and answers, the approved list with each job's state, and for each approved job its files changed with lines added and removed, the function, class and exported names it added and its approved scenario names, plus how the last job ended, and never contains a failed or thrown-away attempt's model conversation (AC101).
+- [x] **M58-AC2**: Server tests show the handoff note stays within its size cap by shortening the earliest jobs first (AC101).
+- [x] **M58-AC3**: Server tests with a scripted fake Ollama show that just before each feature job is made the feature model is given the note, the code map and the planned request, the job runs with the rewritten request, and the job's data over HTTP carries the rewritten request and the planned one (AC101).
+- [x] **M58-AC4**: Server tests show a rewrite that fails FR101's three attempts falls back to the planned request and the job record says so (AC101).
+- [x] **M58-AC5**: Server tests show a feature job's question and scenario calls are given the handoff note and told not to ask again what the feature's answers settle, and that the job's own questions, check approval, red gate, work, checks and sign-off are otherwise unchanged (FR104).
 
 ### Baseline
 
@@ -2230,6 +2232,8 @@ T3 — note in question/proposal calls  Mid attempt 3 PASS, verifier PASS, 7ff71
 - Focused milestone validation for the reviewer to run once: `cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/featureHandoff.test.ts src/jobs/codeMap.test.ts src/http/featureRewrite.test.ts src/http/featureJobHandoffPrompts.test.ts src/http/featureJobs.test.ts src/http/featureJobsApprove.test.ts src/http/featureJobsFullRun.test.ts src/http/featurePlanApproval.test.ts src/http/featureSlot.test.ts src/http/jobsProposals.test.ts src/http/jobsScenarioReview.test.ts && bunx tsc --noEmit -p .` — PENDING (owner rule: no full suite per milestone; full suite at M63).
 
 ### Review
+
+Cycle 1: PASS (tier Mid, model sonnet, reason ORDINARY_IMPLEMENTATION: T1-T3 Mid); diff 10a7053d..1ad3c175; per-criterion AC1/AC2/AC3/AC4/AC5 PASS; findings 0/0/0; reviewer reran focused set 69/0 over 11 files, server tsc clean, no existing test edited (AC104). Log .harness/evidence/M58-review.log.
 
 ### Review Cycles
 
