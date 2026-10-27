@@ -2213,7 +2213,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason ORDINARY_IMPLEMENTATION: T1-T4 all
 
 ## M61 — On the phone, New feature asks for a feature in the chosen project, features list above single jobs, and a feature's questions are answered one at a time
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -2226,6 +2226,8 @@ Owns: none (traces only). Traces to: FR100, FR102, FR108, FR90, FR99, FR92, FR74
 C1, C2
 
 ### As-Built
+
+.harness/as-built/M61.md — RECORDED: 12 of 15 files attributed (3 unmapped = owner's untracked reports/research_notes), C1 + C2, 2 edges (C1->C2, C2->C4 over /v1/features); claim mismatches NONE
 
 ### Acceptance Criteria
 
@@ -2240,7 +2242,16 @@ be07dd622ef34863cdc59ed087f1a241e9e0c0dc on m61-phone-new-feature-and-questions
 
 ### Evidence
 
+Tasks:
+- T1 — feature client methods (C2)   Cheap, attempt 1, PASS (verifier PASS) — commit 399c4043, .harness/evidence/M61-T1-verifier.log
+- T2 — feature screen: state, notice, waiting question, That's enough, polling (M61-AC3, AC4)   Mid, attempt 3, PASS (verifier PASS) — commit 7afefeb2, .harness/evidence/M61-T2-verifier.log
+- T3 — Jobs screen: New feature + feature list above jobs (M61-AC1, AC2)   Mid, attempt 3, PASS (verifier PASS) — commit cf03c880, .harness/evidence/M61-T3-verifier.log
+
+Criteria evidence: AC1 featuresList.test.ts + jobsNewFeature.structure.test.ts (+ clientFeatures.test.ts); AC2 featuresList.test.ts + jobsNewFeature.structure.test.ts; AC3 featureScreen.test.ts + featureScreen.structure.test.ts; AC4 featureScreen.test.ts (poller with fake timers, notices) + featureScreen.structure.test.ts. No existing test edited.
+
 ### Validation
+
+- Focused (reviewer runs once): `cd mobile && bun test src/api/clientFeatures.test.ts src/ui/featureScreen.test.ts src/app-routing/featureScreen.structure.test.ts src/ui/featuresList.test.ts src/app-routing/jobsNewFeature.structure.test.ts src/app-routing/jobQuestionFlow.structure.test.ts src/app-routing/jobsScreens.structure.test.ts src/app-routing/jobsNewJobFilter.structure.test.ts src/app-routing/jobsProjectFilter.structure.test.ts src/app-routing/jobsDeleteDead.structure.test.ts src/ui/jobsScreen.test.ts src/ui/jobsProjectFilter.test.ts src/ui/newJobUsesFilter.test.ts src/api/client.test.ts src/api/clientJobDelete.test.ts && bun run typecheck`
 
 ### Review
 
@@ -2252,6 +2263,10 @@ be07dd622ef34863cdc59ed087f1a241e9e0c0dc on m61-phone-new-feature-and-questions
 
 - Size/shape: 4 criteria (run it); shape OK (mobile tests over the Jobs and feature screens calling the real client). Operational signals: none.
 - Ordering: Planned 2026-10-26 after requirements commit 21076d0b (FR100-FR108, AC100-AC105), plan closed on the owner's word 94ff665a. Order M53 (ask + hold, walking skeleton) -> M54 (questions) -> M55 (plan + approval + branch) -> M56 (shared slot + restart, before any feature job runs) -> M57 (jobs from the feature branch, done) -> M58 (handoff note + rewrite) -> M59 (feature checks + record) -> M60 (pauses and stop) -> M61-M63 (phone; M63 closes the batch with AC104) -> M64 (live, AC105). Server slices first, each demonstrable over HTTP, so the phone builds on settled routes; the riskiest server integration (jobs running from a feature branch, M57) comes before the deepening slices.
+- M61-T2 verifier: a refresh error shown after the feature has loaded has no testID (only the send error is feature-error); not an AC.
+- Decision (M61-T2): tapping a feature question's option sends it at once (no check page as FR92 has for jobs), because the server asks each feature question as its own call.
+- listFeatures adds ?project= whenever a project argument is given, even an empty string; the Jobs screen calls it without one (M61-T1).
+- M59 archived to .harness/archive/M59.md at the open of M61 (milestones.md 2433 -> 2371 lines; 12-line stub left).
 
 ## M62 — On the phone, the proposed job list and feature checks can be approved or sent back with a note, and a feature job opens its job screen with the rewritten request
 
