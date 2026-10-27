@@ -105,6 +105,13 @@ export default function RootLayout() {
         }}
       />
       <Stack.Screen
+        name="feature/[id]"
+        options={{
+          title: "Feature",
+          headerShown: true,
+        }}
+      />
+      <Stack.Screen
         name="conversations"
         options={{
           title: modeName(mode),

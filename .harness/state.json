@@ -40291,6 +40291,28 @@
               "note": "clientFeatures+clientJobDelete+client 102/0, tsc clean, no existing test edited. featureEnough posts {}; listFeatures adds ?project= when project !== undefined. Red step unverified (worker claim)."
             }
           ]
+        },
+        {
+          "id": "M61-T2",
+          "title": "feature screen: state words, waiting-for-Mac/paused notice, waiting question alone with options, typed answer, that's enough; polling while open",
+          "packet": ".harness/tasks/M61-T2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new expo-router screen plus pure view logic and send helpers following the job screen's patterns"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M61-T2-verifier.log",
+              "note": "featureScreen+featureScreen.structure+jobQuestionFlow.structure+jobsScreens.structure 50/0, tsc clean, no existing test edited. Refresh-error line after load has no testID (only action error is feature-error) - not an AC, follow-up. Error-mapping tests assert non-empty message only."
+            }
+          ]
         }
       ],
       "reviews": [],

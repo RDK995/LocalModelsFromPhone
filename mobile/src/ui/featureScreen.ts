@@ -1,0 +1,97 @@
+/**
+ * Feature screen (FR100, FR101, FR102, FR108): pure view logic and send
+ * helpers. No native-UI import; the screen in app/feature/[id].tsx uses these.
+ */
+
+import type { FeatureView } from "@shared/api";
+import type { APIClient } from "@/api/client";
+import { describeError } from "@/api/errorMessages";
+import { createJobPoller, type PollUpdate, type Result } from "@/ui/jobsScreen";
+
+export function featureStateLabel(f: FeatureView): string {
+  switch (f.state) {
+    case "asking":
+      return "Asking questions";
+    case "waiting_for_you":
+      return "Waiting for you";
+    case "planning":
+      return "Planning";
+    case "waiting_for_plan_approval":
+      return "Waiting for plan approval";
+    case "running":
+      return f.progress !== undefined && f.progress !== "" ? `Running, ${f.progress}` : "Running";
+    case "paused":
+      return "Paused";
+    case "done":
+      return "Done";
+    case "stopped":
+      return "Stopped";
+    case "not_agreed":
+      return "Not agreed";
+  }
+}
+
+export interface WaitingQuestion {
+  question: string;
+  options: { label: string; suggested: boolean }[];
+}
+
+/** The last question without an answer, only while the feature is waiting for the owner. */
+export function waitingQuestion(f: FeatureView): WaitingQuestion | null {
+  if (f.state !== "waiting_for_you") return null;
+  const last = f.questions?.[f.questions.length - 1];
+  if (last === undefined || last.answer !== undefined) return null;
+  return {
+    question: last.question,
+    options: last.options.map((o) => ({ label: o.label, suggested: o.suggested })),
+  };
+}
+
+export function featureNotice(f: FeatureView): string | null {
+  if (f.state === "paused") {
+    return f.pause_reason !== undefined && f.pause_reason !== "" ? `Paused: ${f.pause_reason}` : "Paused.";
+  }
+  if (f.waiting_for_mac === true) return "Waiting for the Mac: a job is running.";
+  return null;
+}
+
+export const FEATURE_NO_ANSWER_MESSAGE = "Write an answer, or tap one of the options.";
+
+async function toResult(call: () => Promise<FeatureView>): Promise<Result<{ feature: FeatureView }>> {
+  try {
+    return { ok: true, feature: await call() };
+  } catch (e) {
+    return { ok: false, message: describeError(e) };
+  }
+}
+
+export async function sendFeatureAnswer(
+  client: Pick<APIClient, "answerFeature">,
+  id: string,
+  answer: string
+): Promise<Result<{ feature: FeatureView }>> {
+  const text = answer.trim();
+  if (text === "") return { ok: false, message: FEATURE_NO_ANSWER_MESSAGE };
+  return toResult(() => client.answerFeature(id, text));
+}
+
+export function sendFeatureEnough(
+  client: Pick<APIClient, "featureEnough">,
+  id: string
+): Promise<Result<{ feature: FeatureView }>> {
+  return toResult(() => client.featureEnough(id));
+}
+
+export function createFeaturePoller(
+  client: Pick<APIClient, "getFeature">,
+  id: string,
+  onUpdate: (r: PollUpdate<FeatureView>) => void,
+  opts: { intervalMs?: number; timers?: { setTimeout: typeof setTimeout; clearTimeout: typeof clearTimeout } } = {}
+): { start(): void; stop(): void } {
+  return createJobPoller<FeatureView>({
+    load: () => client.getFeature(id),
+    onUpdate,
+    intervalMs: opts.intervalMs,
+    timers: opts.timers,
+  });
+}
