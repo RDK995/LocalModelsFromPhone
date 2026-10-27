@@ -34,13 +34,13 @@ describe("jobs.tsx New feature and feature list (FR100, FR108)", () => {
     expect(s.indexOf("featurePoller.stop()")).toBeGreaterThan(s.indexOf("return () => {"));
   });
 
-  it("M61-AC2: feature rows sit in the list header before the job rows and open the feature", () => {
+  it("M61-AC2: feature cards sit in the list header before the job rows and open the feature", () => {
     const header = s.indexOf("ListHeaderComponent");
-    const row = s.indexOf("feature-row-");
+    const row = s.indexOf("feature-card-");
     const render = s.indexOf("renderItem");
     expect(row).toBeGreaterThan(header);
     expect(row).toBeLessThan(render);
-    expect(s).toMatch(/onPress=\{\(\) => router\.push\(`\/feature\/\$\{f\.id\}`\)\}/);
+    expect(s).toMatch(/onPress=\{\(\) => router\.push\(`\/feature\/\$\{card\.id\}`\)\}/);
   });
 
   it("M61-AC2: features follow the screen's filter", () => {

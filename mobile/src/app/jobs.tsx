@@ -11,6 +11,8 @@
  * All or a not-ready project the form gives way to a short message.
  * FR109 (M63b): Features | Jobs tabs under the filter row; opens on Features, never
  * stored; Jobs lists single jobs only; each tab has its own new-item form.
+ * FR109 (M63c): the Features tab shows one card per feature, every card closed
+ * each time the screen opens; tap a card to show its jobs.
  */
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
@@ -66,6 +68,14 @@ import {
   singleJobsOnly,
   type JobsTab,
 } from "@/ui/jobsTabs";
+import { INITIAL_OPEN_CARDS, toFeatureCards, toggleOpenCard, type BarPart } from "@/ui/featureCards";
+
+/** Bar part colours from the existing look: done solid, running accent, not started faint. */
+function barPartStyle(part: BarPart, look: ReturnType<typeof useLook>) {
+  if (part === "done") return { backgroundColor: look.success };
+  if (part === "running") return { backgroundColor: look.accent };
+  return { backgroundColor: look.divider, opacity: 0.6 };
+}
 
 export default function JobsScreen() {
   const mode = useAppMode();
@@ -86,6 +96,8 @@ export default function JobsScreen() {
   const [isCreating, setIsCreating] = useState(false);
   const [queueMessage, setQueueMessage] = useState<string | null>(null);
   const [deleteDeadMessage, setDeleteDeadMessage] = useState<string | null>(null);
+  const [openCards, setOpenCards] = useState<ReadonlySet<string>>(() => new Set(INITIAL_OPEN_CARDS));
+  const [openPlanned, setOpenPlanned] = useState<ReadonlySet<string>>(() => new Set());
   const [features, setFeatures] = useState<FeatureView[]>([]);
   const [featureDescription, setFeatureDescription] = useState("");
   const [featureError, setFeatureError] = useState<string | null>(null);
@@ -202,6 +214,7 @@ export default function JobsScreen() {
 
   const rows = toJobRows(singleJobsOnly(filterJobsByProject(jobs, filter, projects)));
   const featureRows = toFeatureRows(filterFeaturesByProject(features, filter, projects));
+  const featureCards = toFeatureCards(features, jobs, filter, projects);
   const emptyMessage = noSingleJobsMessage(filter, rows.length);
   const featuresEmptyMessage = noFeaturesMessage(filter, featureRows.length);
 
@@ -278,19 +291,88 @@ export default function JobsScreen() {
                   );
                 })}
               </View>
-              {tab === "features" && featureRows.map((f) => (
-                <TouchableOpacity
-                  key={f.id}
+              {tab === "features" && featureCards.map((card) => (
+                <View
+                  key={card.id}
                   style={[styles.row, { borderBottomColor: look.divider }]}
-                  onPress={() => router.push(`/feature/${f.id}`)}
-                  testID={`feature-row-${f.id}`}
+                  testID={`feature-card-${card.id}`}
                 >
-                  <Text style={[styles.rowName, font, { color: look.text }]}>{f.project}</Text>
-                  <Text style={[styles.rowMeta, font, { color: look.textSecondary }]} numberOfLines={2}>
-                    {f.title}
-                  </Text>
-                  <Text style={[styles.rowMeta, font, { color: look.accent }]}>{f.stateLabel}</Text>
-                </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() => setOpenCards((open) => toggleOpenCard(open, card.id))}
+                    accessibilityRole="button"
+                    testID={`feature-card-toggle-${card.id}`}
+                  >
+                    <Text style={[styles.rowName, font, { color: look.text }]} testID={`feature-card-title-${card.id}`}>
+                      {card.title}
+                    </Text>
+                    {card.projectLabel !== null && (
+                      <Text style={[styles.rowMeta, font, { color: look.textSecondary }]} testID={`feature-card-project-${card.id}`}>
+                        {card.projectLabel}
+                      </Text>
+                    )}
+                    <View style={styles.bar} testID={`feature-card-bar-${card.id}`}>
+                      {card.bar.map((part, n) => (
+                        <View
+                          key={n}
+                          style={[styles.barPart, barPartStyle(part, look)]}
+                          testID={`feature-card-part-${card.id}-${n}`}
+                        />
+                      ))}
+                    </View>
+                    <Text style={[styles.rowMeta, font, { color: look.accent }]} testID={`feature-card-state-${card.id}`}>
+                      {card.stateWords}
+                    </Text>
+                    {card.checksWords !== null && (
+                      <Text style={[styles.rowMeta, font, { color: look.textSecondary }]} testID={`feature-card-checks-${card.id}`}>
+                        {card.checksWords}
+                      </Text>
+                    )}
+                    {card.waitingWords !== null && (
+                      <Text style={[styles.rowMeta, font, { color: look.danger }]} testID={`feature-card-waiting-${card.id}`}>
+                        {card.waitingWords}
+                      </Text>
+                    )}
+                  </TouchableOpacity>
+                  {openCards.has(card.id) && (
+                    <View testID={`feature-card-jobs-${card.id}`}>
+                      {card.jobs.map((j) => {
+                        const plannedKey = `${card.id}-${j.number}`;
+                        return (
+                          <View key={j.number}>
+                            <TouchableOpacity
+                              style={styles.cardJob}
+                              onPress={() =>
+                                j.target.kind === "job"
+                                  ? router.push(`/job/${j.target.jobId}`)
+                                  : setOpenPlanned((open) => toggleOpenCard(open, plannedKey))
+                              }
+                              testID={`feature-card-job-${card.id}-${j.number}`}
+                            >
+                              <Text style={[styles.rowMeta, font, { color: look.text }]}>
+                                {`Job ${j.number}: ${j.title}`}
+                              </Text>
+                              <Text style={[styles.rowMeta, font, { color: look.accent }]}>{j.stateWords}</Text>
+                            </TouchableOpacity>
+                            {j.target.kind === "planned" && openPlanned.has(plannedKey) && (
+                              <View testID={`feature-card-planned-${card.id}-${j.number}`}>
+                                <Text style={[styles.rowMeta, font, { color: look.textSecondary }]}>{j.target.request}</Text>
+                                <Text style={[styles.rowMeta, font, { color: look.textSecondary }]}>{j.target.buildsOn}</Text>
+                              </View>
+                            )}
+                          </View>
+                        );
+                      })}
+                      <TouchableOpacity
+                        style={styles.link}
+                        onPress={() => router.push(`/feature/${card.id}`)}
+                        accessibilityRole="button"
+                        testID={`feature-card-open-${card.id}`}
+                      >
+                        <Text style={[styles.linkText, font, { color: look.accent }]}>Open feature ›</Text>
+                      </TouchableOpacity>
+                    </View>
+                  )}
+                </View>
               ))}
               {tab === "features" && featuresEmptyMessage !== null && (
                 <Text style={[styles.note, font, { color: look.textSecondary }]} testID="features-empty">
@@ -462,6 +544,9 @@ const styles = StyleSheet.create({
   choice: { borderWidth: 1, borderRadius: 8, paddingVertical: 8, paddingHorizontal: 14, marginRight: 8, marginBottom: 8 },
   button: { margin: 12, borderRadius: 8, padding: 14, alignItems: "center" },
   buttonText: { fontSize: 16, fontWeight: "600" },
+  bar: { flexDirection: "row", marginTop: 6 },
+  barPart: { flex: 1, height: 8, borderRadius: 4, marginRight: 4 },
+  cardJob: { paddingVertical: 8 },
   link: { padding: 16, alignSelf: "center" },
   linkText: { fontSize: 14, textDecorationLine: "underline" },
 });
