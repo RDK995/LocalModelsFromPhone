@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M58",
+  "current_milestone": "M59",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -39799,10 +39799,10 @@
         "FR107"
       ],
       "traces": "FR107, FR108, FR66, AC101, AC102",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "1abd6b093b3da19ebe36e000a650e9098ebe8271 on m59-feature-checks-and-record",
       "as_built": null,
       "criteria": [
         {
@@ -39830,16 +39830,68 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M59-T1",
+          "title": "feature-check runner in a temporary worktree of the feature branch, pass/fail/not yet runnable",
+          "packet": ".harness/tasks/M59-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new runner module with a real starter-kit oracle"
+          },
+          "attempts": []
+        },
+        {
+          "id": "M59-T2",
+          "title": "run feature checks after each feature job approval in the background; check_runs and checks_progress in feature data",
+          "packet": ".harness/tasks/M59-T2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "wire the runner into approval behind a flag; HTTP tests with fake Ollama"
+          },
+          "attempts": []
+        },
+        {
+          "id": "M59-T3",
+          "title": "feature checks' step phrases offered to each feature job's scenario proposal",
+          "packet": ".harness/tasks/M59-T3.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "carry steps on the job link and add a proposal prompt block; prompt-level oracle"
+          },
+          "attempts": []
+        },
+        {
+          "id": "M59-T4",
+          "title": "FR108 feature record: plan approval time, job requests, job outcomes, feature-model call log lines",
+          "packet": ".harness/tasks/M59-T4.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "optional record fields across feature modules; one end-to-end record test"
+          },
+          "attempts": []
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
       "follow_ups": [],
-      "complexity_signals": [],
+      "complexity_signals": [
+        "PRODUCTION_FILES_GT_8"
+      ],
       "ordering_decision": "Planned 2026-10-26 after requirements commit 21076d0b (FR100-FR108, AC100-AC105), plan closed on the owner's word 94ff665a. Order M53 (ask + hold, walking skeleton) -> M54 (questions) -> M55 (plan + approval + branch) -> M56 (shared slot + restart, before any feature job runs) -> M57 (jobs from the feature branch, done) -> M58 (handoff note + rewrite) -> M59 (feature checks + record) -> M60 (pauses and stop) -> M61-M63 (phone; M63 closes the batch with AC104) -> M64 (live, AC105). Server slices first, each demonstrable over HTTP, so the phone builds on settled routes; the riskiest server integration (jobs running from a feature branch, M57) comes before the deepening slices.",
       "plan": null,
       "planning_notes": [
-        "Size/shape: 4 criteria (run it); shape OK (HTTP feature data over a starter-kit project). Operational signals: none."
+        "Size/shape: 4 criteria (run it); shape OK (HTTP feature data over a starter-kit project). Operational signals: none.",
+        "Pickup 2026-10-27: signal PRODUCTION_FILES_GT_8 only; seam checked, not split (one feature flow; record edits are small optional fields). One check run per approval; the last approval's run is the final. Checks behind JobsOptions.featureChecks."
       ]
     },
     "M60": {
