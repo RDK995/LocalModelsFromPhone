@@ -1,0 +1,31 @@
+# M64-T2 verifier log 2026-10-27T18:02:05Z
+commit: 5f897f479eb89054e26d3796842024bc3b436357
+--- cmd 1: launchctl print gui/$(id -u)/com.harness.server | grep -E '^\s*(pid|runs|state) ='
+	state = running
+	runs = 27
+	pid = 27960
+		state = active
+		state = active
+exit=/0
+--- cmd 2: launchctl print gui/$(id -u)/com.harness.bundle-host | grep -E '^\s*(pid|runs) ='
+	runs = 2
+	pid = 39863
+exit=0
+--- cmd 3: curl -s -o /dev/null -w '%{http_code}
+' --max-time 10 -H 'Authorization: Bearer <token>' http://127.0.0.1:7789/v1/features
+200
+exit=0
+--- cmd 4: grep -n 'Verdict:' .harness/evidence/M64/readiness-T2.md
+43:Verdict: READY
+exit=0
+--- ps lstart / TZ
+Tue 27 Oct 17:59:58 2026    
+Tue 27 Oct 2026 18:02:05 GMT
+--- bundle markers (GET only)
+bundle-manifest 200
+--- bundle markers (GET only, re-run by verifier)
+Ask for feature: 1
+feature-plan-approve: 1
+Try again (suggested): 1
+Nothing was merged or pushed.: 1
+feature-checks-progress: 1

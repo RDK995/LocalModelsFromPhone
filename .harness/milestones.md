@@ -2269,7 +2269,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason ORDINARY_IMPLEMENTATION: T1/T3/T4/
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
-Status: BLOCKED
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -2325,5 +2325,6 @@ c6d472b6d8c04838a601ee3f6ad6f782abbcbc68 on m64-feature-live-phone
   6. When the feature screen shows "Feature done": screenshot the final checks, "Feature branch: ken-code/feature-<id>" and "Nothing was merged or pushed."
   7. If the feature cannot reach done, stop there and tell the harness; a failed step is recorded and brought back to you, not repeated.
   After the session the next phase files the feature record (GET /v1/features/<id>) and runs the read-only branch check (M64-AC3).
+- Owner OK 2026-10-27 for ONE restart of com.harness.server, answer verbatim: "Yes, restart it (Recommended)". BLOCKED lifted to IN_PROGRESS; restart + readiness re-check as M64-T2. Bundle host not to be restarted.
 - readiness.md:15 wording "d6b449aa-equivalent" is inexact (last server/shared commit before the start is a5e39f27); "no Ollama call in flight" is inferred from no running job. Verdict unaffected.
 - Ordering: Planned 2026-10-26 after requirements commit 21076d0b (FR100-FR108, AC100-AC105), plan closed on the owner's word 94ff665a. Order M53 (ask + hold, walking skeleton) -> M54 (questions) -> M55 (plan + approval + branch) -> M56 (shared slot + restart, before any feature job runs) -> M57 (jobs from the feature branch, done) -> M58 (handoff note + rewrite) -> M59 (feature checks + record) -> M60 (pauses and stop) -> M61-M63 (phone; M63 closes the batch with AC104) -> M64 (live, AC105). Server slices first, each demonstrable over HTTP, so the phone builds on settled routes; the riskiest server integration (jobs running from a feature branch, M57) comes before the deepening slices.

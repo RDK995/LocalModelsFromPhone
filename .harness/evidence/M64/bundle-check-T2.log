@@ -1,0 +1,8 @@
+bundle 200 4140625
+# M64-T2 bundle check (GET only) 2026-10-27T18:00:40Z; manifest 200 createdAt 2026-10-27T18:00:33.924Z; bundle host pid 39863 runs 2 (unchanged); last mobile commit 78765a8b 2026-10-27T17:24:48Z, last mobile/src ea2dd388
+Ask for feature	1
+feature-plan-approve	1
+Try again (suggested)	1
+Nothing was merged or pushed.	1
+feature-checks-progress	1
+feature checks pass	0
