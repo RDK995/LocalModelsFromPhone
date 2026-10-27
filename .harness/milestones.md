@@ -2154,6 +2154,10 @@ a5389a6e0bd42fcacc1e0212a46eeb0fafc46e30 on m54-feature-questions
 
 ### Evidence
 
+- M54-T1 — Cheap (haiku, BOUNDED_LOW_RISK), attempt 1, PASS; commit b578a5ec. Verifier FAIL on one clause only (unreadable-file branch untested; not in the packet's required test list); 10/0, tsc clean; accepted, gap a follow-up. Packet .harness/tasks/M54-T1.md; logs .harness/evidence/M54-T1-worker.log, .harness/evidence/M54-T1-verifier.log. New server/src/jobs/codeMap.ts (buildCodeMap, listScenarioNames, CODE_MAP_MAX_CHARS 12000).
+- M54-T2 — Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3, PASS; verifier PASS (51/0 over 8 focused files, tsc clean, no pre-existing test edited); commit 7a2a2230. Packet .harness/tasks/M54-T2.md; logs .harness/evidence/M54-T2-worker.log, .harness/evidence/M54-T2-verifier.log. New server/src/jobs/featureQuestions.ts, JobService.featureModelChat, POST /v1/features/{id}/answers and /enough, Feature.questions + pause_reason, JobsOptions.featureQuestions (true in index.ts).
+- M54-T3 — REMAINING (not yet dispatched): Cheap tests closing the verifier's two gaps (AC1 third call carries both earlier answers; AC4 explicit job-model unload). Packet .harness/tasks/M54-T3.md.
+
 ### Validation
 
 ### Review
@@ -2164,6 +2168,12 @@ a5389a6e0bd42fcacc1e0212a46eeb0fafc46e30 on m54-feature-questions
 
 ### Follow-ups
 
+- Archiving: milestones.md 2696 lines at phase open; M52 archived (2696-140+12=2568; archive/M52.md 139 lines, trailing blank dropped). Still over 400: the remainder is already-archived stubs plus 11 TODO milestones; nothing else is archivable (M53 is the most recently settled).
+- codeMap.ts: the 'unreadable file lists path only, never throws' branch has no test (T1 verifier).
+- codeMap.ts matches TS/JS/Python names at column 0 only (top-level declarations); class methods are not listed (T1 worker choice).
+- Feature-model calls use the job num_ctx (jobNumCtx, 32768 by default/config); a different configured job num_ctx changes it (T2 worker note; matches FR101's 'the job num_ctx').
+- A feature left in asking by a restart gets no new call, and a feature call can swap the model under a running job: both are M56 (FR101 shared slot + restart).
+- Decision: feature questions only run when JobsOptions.featureQuestions is true (set in server/src/index.ts); absent keeps M53 behaviour so M53 tests stay unedited (AC104).
 - Size/shape: 5 criteria (run it); shape OK (HTTP routes with a scripted fake Ollama). Signal SUBSYSTEMS_GT_3 only: seam check done, not split.
 - Ordering: Planned 2026-10-26 after requirements commit 21076d0b (FR100-FR108, AC100-AC105), plan closed on the owner's word 94ff665a. Order M53 (ask + hold, walking skeleton) -> M54 (questions) -> M55 (plan + approval + branch) -> M56 (shared slot + restart, before any feature job runs) -> M57 (jobs from the feature branch, done) -> M58 (handoff note + rewrite) -> M59 (feature checks + record) -> M60 (pauses and stop) -> M61-M63 (phone; M63 closes the batch with AC104) -> M64 (live, AC105). Server slices first, each demonstrable over HTTP, so the phone builds on settled routes; the riskiest server integration (jobs running from a feature branch, M57) comes before the deepening slices.
 
