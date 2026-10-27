@@ -2147,69 +2147,7 @@ FR107, and FR108's feature record. After each feature job approval, and once mor
 
 Owns: FR107. Traces to: FR107, FR108, FR66, AC101, AC102.
 
-### Architecture
-
-C4, C16
-
-### As-Built
-
-.harness/as-built/M59.md — RECORDED: 18 of 21 files attributed, C4 + C16, 4 edges; claim mismatches NONE (note: C16 has no own Components heading in architecture.md, defined via decisions)
-
-### Acceptance Criteria
-
-- [x] **M59-AC1**: Server tests over a starter-kit project show that after each feature job approval, and once more after the last, the feature checks run against the feature branch's latest commit in a temporary worktree with the project's scenario command and the step library as it stands, each reporting pass, fail or *not yet runnable*, and the feature's data shows "n of m feature checks pass" with each check's result (AC101).
-- [x] **M59-AC2**: Server tests show a failing or not-yet-runnable feature check never stops, pauses or fails the feature, and the checks are never added to the project's own scenarios (no feature-check file in the project or on the feature branch afterwards) (AC101).
-- [x] **M59-AC3**: Server tests show each feature job's scenario proposal call (FR66) is offered the feature checks' step phrases as allowed new steps (FR107).
-- [x] **M59-AC4**: Server tests show the feature's record on the Mac holds the description, questions and answers, every proposed list with the owner's decisions and notes, the approved list, every handoff note and rewritten request, each job's id and outcome, every feature-check run with its results, every feature-model call's log line, and timestamps (AC102).
-
-### Baseline
-
-1abd6b093b3da19ebe36e000a650e9098ebe8271 on m59-feature-checks-and-record
-
-### Evidence
-
-```
-T1 — feature-check runner (temp worktree, pass/fail/not yet runnable)  Mid attempt 3 (sonnet), PASS — verifier: featureChecks+taskChecks 21/0 exit 0, tsc clean (.harness/evidence/M59-T1-verifier.log), commit a024ef0a
-T2 — run checks after each approval, check_runs + checks_progress      Mid attempt 3 (sonnet), PASS — verifier: 5 files 19/0 exit 0, tsc clean (.harness/evidence/M59-T2-verifier.log), commit 1169e682; note: flag-off guard test uses a fixed 1.5 s wait for its negative assertion; "approval does not await checks" shown by code (void), not a test
-T3 — checks' step phrases offered to feature job proposals          Mid attempt 3 (sonnet) BLOCKED (steps stored inside job.feature broke pre-existing featureJobs.test.ts:154 M57-AC1 toEqual; packet amended: separate job.feature_check_steps) -> Top attempt 4 (opus), PASS — verifier: 4 files 23/0 exit 0, tsc clean (.harness/evidence/M59-T3-verifier.log), commit af964ee3
-T4 — FR108 record (approval time, job requests, outcomes, call log)   Mid attempt 3 (sonnet) PASS but verifier FAIL (on-disk job_requests lacked the rewritten request text; asserted only over HTTP)
-                                                                   -> Top attempt 4 (opus, Escalated: tier), PASS — verifier: 7 files 39/0 exit 0, tsc clean, no pre-existing test edited (.harness/evidence/M59-T4-verifier.log), commit dd4fce1a
-```
-
-Phase 1 handed off (CONTINUE) after planning: branch opened, packets written, no task dispatched yet.
-Phase 2 (continuation 1) handed off (CONTINUE) at the turn budget: T1, T3, T2 accepted and committed; T4 (packet .harness/tasks/M59-T4.md) remains, then record Validation and set REVIEW.
-Phase 3 (continuation 2): T4 accepted and committed (dd4fce1a); Validation recorded; set REVIEW.
-
-Criterion evidence: AC1 featureChecks.test.ts + featureChecksRun.test.ts (T1, T2); AC2 featureChecksRun.test.ts (T2); AC3 featureJobCheckSteps.test.ts (T3); AC4 featureRecord.test.ts "M59-AC4", reads the record from disk (T4).
-
-### Validation
-
-- Focused milestone validation for the reviewer to run once: `cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/featureChecks.test.ts src/jobs/taskChecks.test.ts src/http/featureChecksRun.test.ts src/http/featureJobCheckSteps.test.ts src/http/featureRecord.test.ts src/http/featureQuestions.test.ts src/http/featurePlan.test.ts src/http/featurePlanApproval.test.ts src/http/featureRewrite.test.ts src/http/featureSlot.test.ts src/http/featureJobs.test.ts src/http/featureJobsApprove.test.ts src/http/featureJobHandoffPrompts.test.ts src/http/jobsProposals.test.ts && bunx tsc --noEmit -p .` — PENDING (owner rule: no full suite per milestone; full suite at M63).
-
-### Review
-
-Cycle 1: CHANGES REQUIRED (SUBSTANTIVE) — report .harness/reviews/M59-cycle1.md, validation log .harness/evidence/M59-review.log (87 pass / 0 fail over 14 files, tsc clean). Findings: 1 IMPORTANT (JobsOptions.featureChecks never turned on in server/src/index.ts), 2 OPTIONAL (background runs not serialised; no Python starter-kit case).
-Pre-correction: 81e32ac605529f98d5a853f853366cbed6e63955
-Cycle 1 corrections: F1 (IMPORTANT 1) — Cheap attempt 1 (haiku), PASS; verifier PASS: featureChecksRun+featureChecks 8/0 exit 0, tsc clean, grep one line (.harness/evidence/M59-F1-verifier.log); commit da061b77. OPTIONAL 1 and 2 not routed (recorded under Follow-ups).
-Files changed by the corrections (git diff --name-only 81e32ac6 HEAD): server/src/index.ts (named by IMPORTANT 1); .harness/ only otherwise (packet M59-F1.md, F1 logs, milestones.md, the review report and review log). No file outside the findings changed.
-
-Cycle 1 review tier confirmed: Top (opus), because T3 and T4 were Opus-routed.
-Cycle 2: PASS (tier Mid, model sonnet, review floor: correction diff only F1 Cheap/haiku); diff 81e32ac6..3c0a031b; per-criterion AC1/AC2/AC3/AC4 PASS; findings 0/0/0; reviewer reran focused set 87/0 over 14 files, server tsc clean, no existing test edited (AC104). Log .harness/evidence/M59-review.log.
-
-### Review Cycles
-
-1
-
-### Follow-ups
-
-- Size/shape: 4 criteria (run it); shape OK (HTTP feature data over a starter-kit project). Operational signals: none.
-- Ordering: Planned 2026-10-26 after requirements commit 21076d0b (FR100-FR108, AC100-AC105), plan closed on the owner's word 94ff665a. Order M53 (ask + hold, walking skeleton) -> M54 (questions) -> M55 (plan + approval + branch) -> M56 (shared slot + restart, before any feature job runs) -> M57 (jobs from the feature branch, done) -> M58 (handoff note + rewrite) -> M59 (feature checks + record) -> M60 (pauses and stop) -> M61-M63 (phone; M63 closes the batch with AC104) -> M64 (live, AC105). Server slices first, each demonstrable over HTTP, so the phone builds on settled routes; the riskiest server integration (jobs running from a feature branch, M57) comes before the deepening slices.
-- Pickup check 2026-10-27: 4 criteria, shape OK. Reconnaissance found one signal, PRODUCTION_FILES_GT_8 (featureChecks.ts new, featureJobs.ts, featureStore.ts, featureRoutes.ts, featureQuestions.ts, featurePlan.ts, featureRewrite.ts, jobs.ts, jobStore.ts, jobRoutes.ts, shared/api.ts, a JobsOptions flag); seam checked: AC4's record touches most of them with small optional-field edits and the outcome is one feature flow over HTTP; not split.
-- Review cycle 1 OPTIONAL 1: background check runs from back-to-back approvals are not serialised; a late run N could overwrite checks_progress after run N+1 (featureJobs.ts onFeatureJobApproved). Fix: chain runs per feature or only set checks_progress when after_job >= latest. Natural home: M60.
-- Review cycle 1 OPTIONAL 2: runFeatureChecks' Python path (uv sync --frozen, behave --name, 'n undefined' detection) has no test; add a Python starter-kit case to featureChecks.test.ts.
-- milestones.md is ~2460 lines, far past the ~400-line archiving threshold; archiving settled milestones was not done in this fix cycle (scope) and is owed in a planning phase.
-- Interpretation recorded: one feature-check run per feature-job approval; the last approval's run is the "once more at the last" run and is the final result shown when done. Checks run in the background behind a new JobsOptions.featureChecks flag (off in existing tests), via the project's scenario command with the checks file path and --name per check, in a temporary detached checkout.
-- Job outcomes other than "approved" (stuck, not agreed, thrown away pausing the feature) belong to FR106/M60; M59 records "approved" outcomes only.
+Detail: `.harness/archive/M59.md`
 
 ## M60 — When a feature job does not finish, the feature pauses and the owner can try again, skip, re-plan the rest or stop the feature
 
@@ -2275,7 +2213,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason ORDINARY_IMPLEMENTATION: T1-T4 all
 
 ## M61 — On the phone, New feature asks for a feature in the chosen project, features list above single jobs, and a feature's questions are answered one at a time
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -2297,6 +2235,8 @@ C1, C2
 - [ ] **M61-AC4**: Mobile tests show the feature screen reads from the server on open and re-reads while open as FR74 does, and shows in words when the feature is waiting for the Mac or paused with its reason (FR108).
 
 ### Baseline
+
+be07dd622ef34863cdc59ed087f1a241e9e0c0dc on m61-phone-new-feature-and-questions
 
 ### Evidence
 

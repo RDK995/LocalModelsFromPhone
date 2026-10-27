@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M60",
+  "current_milestone": "M61",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -40238,10 +40238,10 @@
       "architecture": "C1, C2",
       "requirements": [],
       "traces": "FR100, FR102, FR108, FR90, FR99, FR92, FR74, AC103",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "be07dd622ef34863cdc59ed087f1a241e9e0c0dc on m61-phone-new-feature-and-questions",
       "as_built": null,
       "criteria": [
         {
@@ -40269,7 +40269,30 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M61-T1",
+          "title": "feature client methods: listFeatures, getFeature, createFeature, answerFeature, featureEnough",
+          "packet": ".harness/tasks/M61-T1.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "five thin jobCall methods with stated routes and types; one new test file modelled on clientJobDelete.test.ts"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M61-T1-verifier.log",
+              "note": "clientFeatures+clientJobDelete+client 102/0, tsc clean, no existing test edited. featureEnough posts {}; listFeatures adds ?project= when project !== undefined. Red step unverified (worker claim)."
+            }
+          ]
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],

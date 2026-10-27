@@ -36,6 +36,8 @@ import type {
   DeleteDeadJobsResponse,
   SignOffView,
   SignOffApproveResponse,
+  FeatureView,
+  FeaturesListResponse,
 } from "@shared/api";
 import { resumeDelayMs, RESUME_BUDGET_MS } from "./resume";
 
@@ -628,6 +630,32 @@ export class APIClient {
   /** FR65: "Run queue". */
   runQueue(): Promise<RunQueueResponse> {
     return this.jobCall("POST", "/v1/jobs/run-queue", "run queue", {});
+  }
+
+  /** FR108: the features, optionally only one project's. */
+  listFeatures(project?: string): Promise<FeaturesListResponse> {
+    const query = project === undefined ? "" : `?project=${encodeURIComponent(project)}`;
+    return this.jobCall("GET", `/v1/features${query}`, "list features");
+  }
+
+  /** FR108: one feature, for the feature screen. */
+  getFeature(id: string): Promise<FeatureView> {
+    return this.jobCall("GET", `/v1/features/${encodeURIComponent(id)}`, "get feature");
+  }
+
+  /** FR100: start a feature from the owner's words in `description`. */
+  createFeature(project: string, description: string): Promise<FeatureView> {
+    return this.jobCall("POST", "/v1/features", "create feature", { project, description });
+  }
+
+  /** FR102: answer the feature's waiting question. */
+  answerFeature(id: string, answer: string): Promise<FeatureView> {
+    return this.jobCall("POST", `/v1/features/${encodeURIComponent(id)}/answers`, "answer feature", { answer });
+  }
+
+  /** FR102: "That's enough, write the plan" ends the questions. */
+  featureEnough(id: string): Promise<FeatureView> {
+    return this.jobCall("POST", `/v1/features/${encodeURIComponent(id)}/enough`, "feature enough", {});
   }
 
   /**
