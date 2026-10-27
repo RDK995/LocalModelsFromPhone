@@ -2111,51 +2111,7 @@ FR101's slot rule, and FR108's restart rule for feature-model calls. Feature-mod
 
 Owns: FR101. Traces to: FR101, FR73, FR108, FR75, AC100, AC102.
 
-### Architecture
-
-C4, C5, C16
-
-### As-Built
-
-.harness/as-built/M56.md — RECORDED: 11 of 14 files attributed, C4 + C16 + NEW-shared-wire-types, 8 edges; claim mismatches 2 (C5 claimed but no file changed; shared/api.ts wire types observed but not claimed)
-
-### Acceptance Criteria
-
-- [x] **M56-AC1**: Server tests show that while a feature-model call runs, chat, web, deep research and model loading are refused as FR73 refuses them during a running job (AC100).
-- [x] **M56-AC2**: Server tests show a feature-model call waits while a job is *running* and starts only after it finishes, with the feature's data saying it is waiting for the Mac meanwhile, and that a job does not start running while a feature-model call holds the slot (FR101).
-- [x] **M56-AC3**: Server tests show a feature whose model call was cut off by a restart (the server rebuilt over the same store mid-call) repeats that call on startup and reaches the state the call leads to (AC102).
-
-### Baseline
-
-63147b656709672d2bba75ac55084ecd13af7a4b on m56-feature-calls-share-slot
-
-### Evidence
-
-- M56-T1 — Top (opus, DIFFICULT_CONCURRENCY), attempt 4, PASS; verifier PASS (84/0 over 13 focused files, tsc clean, no pre-existing test or fake-ollama.ts changed); commit 955d14ab. Packet .harness/tasks/M56-T1.md; logs .harness/evidence/M56-T1-worker.log, .harness/evidence/M56-T1-verifier.log. JobService slot (featureCallsPending, FIFO, poll wait), isRunning() covers an active feature call, scheduler held, resume refused 409 feature_call_running, waiting_for_mac. Criteria: M56-AC1 (featureSlot.test.ts 'M56-AC1'), M56-AC2 (featureSlot.test.ts 'M56-AC2 (a)'/'(b)', jobs/featureSlot.test.ts).
-- M56-T2 — Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3, PASS; verifier PASS (54/0 over 9 focused files, tsc clean, no pre-existing test changed); commit f70c8408. Packet .harness/tasks/M56-T2.md; logs .harness/evidence/M56-T2-worker.log, .harness/evidence/M56-T2-verifier.log. Startup repeat of asking/planning calls in buildFeatureRoutes. Criteria: M56-AC3 (featureRestart.test.ts).
-- M56-T3 — Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3, PASS; verifier PASS (39/0 over 7 focused files, tsc clean, guards precede every mutation, no pre-existing test changed); commit ee694b2a. Packet .harness/tasks/M56-T3.md; logs .harness/evidence/M56-T3-worker.log, .harness/evidence/M56-T3-verifier.log, .harness/evidence/M56-T3-verifier-tsc.log. Owner answers (package, library step, task question) refused 409 feature_call_running while a feature call holds the slot. Criteria: M56-AC2 (featureSlotAnswers.test.ts).
-- Architecture: D-M56-1 recorded (Material: no).
-
-### Validation
-
-- Focused milestone validation for the reviewer to run once: `cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/featureSlot.test.ts src/jobs/featureSlot.test.ts src/http/featureSlotAnswers.test.ts src/http/featureRestart.test.ts src/http/jobsChatWaits.test.ts src/http/jobsJobModel.test.ts src/http/jobsPackages.test.ts src/http/jobsLibraryStepRequest.test.ts src/http/jobsLadder.test.ts src/http/featurePlan.test.ts src/http/featurePlanApproval.test.ts src/http/featureQuestions.test.ts src/jobs/featureQuestions.test.ts src/jobs/featurePlan.test.ts src/http/features.test.ts src/http/featuresWiring.test.ts src/http/featureHold.test.ts src/jobs/featureStore.test.ts && bunx tsc --noEmit -p .` (not yet run at milestone level; full server suite is at M63 per AC104).
-
-### Review
-
-Cycle 1: PASS (tier Top, model opus, reason DIFFICULT_CONCURRENCY: T1 opus); diff 63147b65..3265cd01; per-criterion AC1/AC2/AC3 PASS; findings 0/0/2 OPTIONAL (task-question answer guard has no own test; featureRoutes.ts `=(` spacing); reviewer reran focused set 114/0 over 18 files, server tsc clean, no existing test edited (AC104). Log .harness/evidence/M56-review.log.
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Size/shape: 3 criteria (run it); shape OK (HTTP refusals and restart over the store). Signal CONCURRENCY_LIFECYCLE only: seam check done, not split; no live proof in this milestone.
-- Ordering: Planned 2026-10-26 after requirements commit 21076d0b (FR100-FR108, AC100-AC105), plan closed on the owner's word 94ff665a. Order M53 (ask + hold, walking skeleton) -> M54 (questions) -> M55 (plan + approval + branch) -> M56 (shared slot + restart, before any feature job runs) -> M57 (jobs from the feature branch, done) -> M58 (handoff note + rewrite) -> M59 (feature checks + record) -> M60 (pauses and stop) -> M61-M63 (phone; M63 closes the batch with AC104) -> M64 (live, AC105). Server slices first, each demonstrable over HTTP, so the phone builds on settled routes; the riskiest server integration (jobs running from a feature branch, M57) comes before the deepening slices.
-- Task-question answer path is guarded against a running feature call in code (jobs.ts answerTaskQuestion) but has no test of its own (fixture heavy).
-- If a question call and a planning call for the same feature both wait, the first to take the slot clears waiting_for_mac while the second still waits (not reachable in today's flows).
-- FR73's refusal text during a feature call still says "A coding job is running" (FR101 applies FR73's refusals unchanged); phone wording may want revisiting in M61-M63.
-- Whitespace-only oddity in server/src/http/featureRoutes.ts: `const waitingQuestion =(f: Feature)` (T2).
+Detail: `.harness/archive/M56.md`
 
 ## M57 — An approved feature runs its jobs one at a time from the feature branch, each approval moving the branch on, until the feature is done
 
@@ -2228,7 +2184,7 @@ Cycle 1: PASS (tier Top, model opus, reason DIFFICULT_CONCURRENCY: T1 opus escal
 
 ## M58 — Each feature job's request is rewritten against the code as it now is, using a code-derived handoff note
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -2251,6 +2207,8 @@ C4, C7, C16
 - [ ] **M58-AC5**: Server tests show a feature job's question and scenario calls are given the handoff note and told not to ask again what the feature's answers settle, and that the job's own questions, check approval, red gate, work, checks and sign-off are otherwise unchanged (FR104).
 
 ### Baseline
+
+10a7053d1e48a9c0a02bc6f6c9284ee71b2bae3c on m58-feature-job-request-rewrite
 
 ### Evidence
 

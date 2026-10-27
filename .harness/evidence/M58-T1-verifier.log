@@ -1,0 +1,12 @@
+commit: 10a7053d1e48a9c0a02bc6f6c9284ee71b2bae3c
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/featureHandoff.test.ts src/jobs/codeMap.test.ts
+bun test v1.4.0 (1381054db)
+
+ 16 pass
+ 0 fail
+ 62 expect() calls
+Ran 16 tests across 2 files. [1262.00ms]
+exit status: 0
+--- tsc
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bunx tsc --noEmit -p .
+exit status: 0

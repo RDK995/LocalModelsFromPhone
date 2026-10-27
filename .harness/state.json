@@ -39629,10 +39629,10 @@
         "FR105"
       ],
       "traces": "FR105, FR104, FR101, FR102, AC101",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "10a7053d1e48a9c0a02bc6f6c9284ee71b2bae3c on m58-feature-job-request-rewrite",
       "as_built": null,
       "criteria": [
         {

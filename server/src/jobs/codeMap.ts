@@ -61,7 +61,7 @@ async function readText(folder: string, rel: string): Promise<string | null> {
 }
 
 /** Names declared at the top level of a source file, in first-seen order without repeats. */
-function declaredNames(ext: string, text: string): string[] {
+export function declaredNames(ext: string, text: string): string[] {
   const patterns = TS_JS_EXTS.has(ext) ? TS_JS_PATTERNS : ext === PY_EXT ? PY_PATTERNS : null;
   if (!patterns) return [];
   const names: string[] = [];
