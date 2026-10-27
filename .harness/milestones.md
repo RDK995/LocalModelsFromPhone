@@ -2126,7 +2126,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason REVIEW_FLOOR: T1/T2 sonnet, T1b ha
 
 ## M54 — A feature reads the project's code and asks up to 8 questions one at a time, then moves to planning
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -2156,9 +2156,11 @@ a5389a6e0bd42fcacc1e0212a46eeb0fafc46e30 on m54-feature-questions
 
 - M54-T1 — Cheap (haiku, BOUNDED_LOW_RISK), attempt 1, PASS; commit b578a5ec. Verifier FAIL on one clause only (unreadable-file branch untested; not in the packet's required test list); 10/0, tsc clean; accepted, gap a follow-up. Packet .harness/tasks/M54-T1.md; logs .harness/evidence/M54-T1-worker.log, .harness/evidence/M54-T1-verifier.log. New server/src/jobs/codeMap.ts (buildCodeMap, listScenarioNames, CODE_MAP_MAX_CHARS 12000).
 - M54-T2 — Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3, PASS; verifier PASS (51/0 over 8 focused files, tsc clean, no pre-existing test edited); commit 7a2a2230. Packet .harness/tasks/M54-T2.md; logs .harness/evidence/M54-T2-worker.log, .harness/evidence/M54-T2-verifier.log. New server/src/jobs/featureQuestions.ts, JobService.featureModelChat, POST /v1/features/{id}/answers and /enough, Feature.questions + pause_reason, JobsOptions.featureQuestions (true in index.ts).
-- M54-T3 — REMAINING (not yet dispatched): Cheap tests closing the verifier's two gaps (AC1 third call carries both earlier answers; AC4 explicit job-model unload). Packet .harness/tasks/M54-T3.md.
+- M54-T3 — Cheap (haiku, BOUNDED_LOW_RISK), attempt 1, PASS; verifier PASS (bun test src/http/featureQuestions.test.ts exit 0, 11/0, 148 expect(); added lines only, Tests Weakened NO); commit 1d058be3. Packet .harness/tasks/M54-T3.md; logs .harness/evidence/M54-T3-worker.log, .harness/evidence/M54-T3-verifier.log. Two new tests in server/src/http/featureQuestions.test.ts: third question request carries Q1 and Q2 text and answers (AC1); resident job model unloaded (keep_alive 0) before the first /api/chat, which uses the review model (AC4).
 
 ### Validation
+
+- Focused milestone validation for the reviewer to run once: `cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/codeMap.test.ts src/http/featureQuestions.test.ts src/jobs/featureQuestions.test.ts src/http/features.test.ts src/http/featuresWiring.test.ts src/http/featureHold.test.ts src/jobs/featureStore.test.ts src/http/jobsReviewModel.test.ts src/http/jobs.test.ts && bunx tsc --noEmit -p .` — per-task runs: T1 10/0 + tsc clean, T2 51/0 over 8 files + tsc clean, T3 11/0. Full suite deferred to batch end (M63, AC104).
 
 ### Review
 
@@ -2168,6 +2170,7 @@ a5389a6e0bd42fcacc1e0212a46eeb0fafc46e30 on m54-feature-questions
 
 ### Follow-ups
 
+- Architecture: D-M54-1 recorded in .harness/architecture.md (Material: no).
 - Archiving: milestones.md 2696 lines at phase open; M52 archived (2696-140+12=2568; archive/M52.md 139 lines, trailing blank dropped). Still over 400: the remainder is already-archived stubs plus 11 TODO milestones; nothing else is archivable (M53 is the most recently settled).
 - codeMap.ts: the 'unreadable file lists path only, never throws' branch has no test (T1 verifier).
 - codeMap.ts matches TS/JS/Python names at column 0 only (top-level declarations); class methods are not listed (T1 worker choice).
