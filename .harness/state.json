@@ -40066,13 +40066,17 @@
           "id": "M60-AC2",
           "text": "Server tests show try again makes a new job for the same planned job, rewritten afresh, whose worktree starts from the feature branch's latest commit (AC102).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/featureRetrySkip.test.ts 'M60-AC2' (new job, jobs entry index 2, job_requests note, worktree base_commit = feature branch tip, approval moves to job 3) - .harness/evidence/M60-T3-verifier.log"
+          ]
         },
         {
           "id": "M60-AC3",
           "text": "Server tests show skip is offered only when no later job in the list builds on the paused job, and taking it goes on to the next job (AC102).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/featureRetrySkip.test.ts 'M60-AC3' (built-on -> 409 choice_not_offered; independent -> running on next job, skipped_jobs; last -> done); server/src/jobs/featureRetry.test.ts - .harness/evidence/M60-T3-verifier.log"
+          ]
         },
         {
           "id": "M60-AC4",
@@ -40143,6 +40147,28 @@
             "model": "sonnet",
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "two new feature routes over startFeatureJob/makeFeatureJobWithRewrite; retry entries need index and a position-correct handoff note"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M60-T3-verifier.log",
+              "note": "10 files 46/0, tsc clean (.harness/evidence/M60-T3-verifier-tsc.log), no existing test edited. Handoff-note assertion is substring-only (approved/stuck)."
+            }
+          ]
+        },
+        {
+          "id": "M60-T4",
+          "title": "re-plan the rest: replan route, re-plan call, approve without new branch with checks unchanged, 3 rejections -> paused",
+          "packet": ".harness/tasks/M60-T4.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "re-plan mode over the existing planning call and plan approve/reject routes; design decided in packet; clear HTTP oracle"
           },
           "attempts": []
         }

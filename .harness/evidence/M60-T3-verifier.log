@@ -1,0 +1,9 @@
+commit: a8a022d06f324698442366aa57a4cda7a8b3196a
+command: bun test src/http/featureRetrySkip.test.ts src/jobs/featureRetry.test.ts src/http/featurePause.test.ts src/http/featureStop.test.ts src/http/featureJobs.test.ts src/http/featureJobsApprove.test.ts src/http/featureJobsFullRun.test.ts src/http/featureRewrite.test.ts src/http/featureJobHandoffPrompts.test.ts src/jobs/featureHandoff.test.ts
+bun test v1.4.0 (1381054db)
+
+ 46 pass
+ 0 fail
+ 420 expect() calls
+Ran 46 tests across 10 files. [110.02s]
+exit status: 0

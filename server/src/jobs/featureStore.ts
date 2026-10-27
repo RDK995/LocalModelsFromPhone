@@ -85,6 +85,8 @@ export interface Feature {
   paused_job?: { index: number; job_id: string; outcome: "stuck" | "not_agreed" | "thrown_away" };
   /** FR106: what the owner may do about the pause; "skip" only when no later job builds on the paused one. */
   pause_choices?: Array<"try_again" | "skip" | "replan" | "stop">;
+  /** FR106 / FR108: the 1-based plan job numbers the owner skipped. */
+  skipped_jobs?: number[];
   /** FR104: the 1-based number of the job the feature is on. */
   current_job?: number;
   /** FR104: exactly `job <n> of <m>`. */

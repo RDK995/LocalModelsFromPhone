@@ -34,6 +34,13 @@ export function currentJobId(feature: Feature): string | undefined {
   return undefined;
 }
 
+/** FR106: for each plan job that has an entry, its latest `jobs` entry, in plan order (a retried job counts once, as its newest try). */
+export function latestEntriesByIndex<T extends { id: string; index?: number }>(feature: { jobs?: T[] }): T[] {
+  const latest = new Map<number, T>();
+  (feature.jobs ?? []).forEach((entry, position) => latest.set(entryIndex(entry, position), entry));
+  return [...latest.entries()].sort((a, b) => a[0] - b[0]).map(([, entry]) => entry);
+}
+
 /** What a paused or moved-on feature drops of an earlier pause. */
 const NO_PAUSE = { pause_reason: undefined, paused_job: undefined, pause_choices: undefined } as const;
 
@@ -73,7 +80,8 @@ export function startFeatureJob(
   );
   const updated = deps.store.update(feature.id, {
     state: "running",
-    jobs: [...(feature.jobs ?? []), { id: job.id, title: planned.title }],
+    // FR106: a retried job is a second entry for the same plan job, so the entry then says which plan job it is.
+    jobs: [...(feature.jobs ?? []), { id: job.id, title: planned.title, ...(index !== (feature.jobs ?? []).length + 1 ? { index } : {}) }],
     ...NO_PAUSE,
     // FR108: with the rewrite path, every handoff note and rewritten request is kept on the feature's record.
     ...(made
@@ -200,4 +208,77 @@ export async function onFeatureJobEnded(deps: { store: FeatureStore }, job: Job)
     }
     deps.store.update(feature.id, patch);
   } catch {}
+}
+
+export interface FeatureMoveDeps extends FeatureJobDeps {
+  /** FR105: makes job `index` with the feature model's rewrite; only set with `featureRewrite`. */
+  makeJob?: (featureId: string, index: number) => Promise<unknown>;
+}
+
+/** Makes job `index` of a running feature the way an approval makes the next one: in the background with the rewrite, else at once. */
+function makeJobOf(deps: FeatureMoveDeps, featureId: string, index: number): void {
+  const pauseUnmade = (error: unknown) =>
+    void deps.store.update(featureId, {
+      state: "paused",
+      pause_reason: `Job ${index} could not be made: ${error instanceof Error ? error.message : String(error)}`,
+      paused_job: undefined,
+      pause_choices: undefined,
+    });
+  if (deps.makeJob) {
+    void deps.makeJob(featureId, index).catch(pauseUnmade);
+    return;
+  }
+  try {
+    startFeatureJob(deps, featureId, index);
+  } catch (error) {
+    pauseUnmade(error);
+  }
+}
+
+export type FeatureMoveResult = { ok: true; feature: Feature } | { ok: false; status: 404 | 409; error: string; reason: string };
+
+/** FR106: the paused feature, when it is paused with a job and the choice is offered; otherwise the refusal in words. */
+function pausedFor(deps: { store: FeatureStore }, featureId: string, choice: "try_again" | "skip"): FeatureMoveResult | { feature: Feature; paused: NonNullable<Feature["paused_job"]> } {
+  const feature = deps.store.get(featureId);
+  if (!feature) return { ok: false, status: 404, error: "feature_not_found", reason: "There is no feature with that id." };
+  if (feature.state !== "paused" || !feature.paused_job || !feature.pause_choices) {
+    return { ok: false, status: 409, error: "feature_not_paused", reason: "The feature is not paused on a job, so there is nothing to move on." };
+  }
+  if (!feature.pause_choices.includes(choice)) {
+    return {
+      ok: false,
+      status: 409,
+      error: "choice_not_offered",
+      reason: "A later job builds on this one, so it cannot be skipped. Try it again, re-plan, or stop the feature.",
+    };
+  }
+  return { feature, paused: feature.paused_job };
+}
+
+/** FR106: try the paused job again: a new job for the same planned job, rewritten afresh from the feature branch's latest commit. */
+export function retryFeatureJob(deps: FeatureMoveDeps, featureId: string): FeatureMoveResult {
+  const found = pausedFor(deps, featureId, "try_again");
+  if (!("paused" in found)) return found;
+  const { feature, paused } = found;
+  const total = feature.plan && !feature.plan.too_big ? feature.plan.jobs.length : paused.index;
+  deps.store.update(featureId, { state: "running", current_job: paused.index, progress: `job ${paused.index} of ${total}`, ...NO_PAUSE });
+  makeJobOf(deps, featureId, paused.index);
+  return { ok: true, feature: deps.store.get(featureId) ?? feature };
+}
+
+/** FR106: skip the paused job (only when nothing builds on it): the feature goes on to the next job, or is done after the last. */
+export function skipFeatureJob(deps: FeatureMoveDeps, featureId: string): FeatureMoveResult {
+  const found = pausedFor(deps, featureId, "skip");
+  if (!("paused" in found)) return found;
+  const { feature, paused } = found;
+  const total = feature.plan && !feature.plan.too_big ? feature.plan.jobs.length : paused.index;
+  const skipped_jobs = [...new Set([...(feature.skipped_jobs ?? []), paused.index])];
+  if (paused.index >= total) {
+    deps.store.update(featureId, { state: "done", skipped_jobs, done_at: new Date().toISOString(), progress: `job ${total} of ${total}`, ...NO_PAUSE });
+  } else {
+    const next = paused.index + 1;
+    deps.store.update(featureId, { state: "running", skipped_jobs, current_job: next, progress: `job ${next} of ${total}`, ...NO_PAUSE });
+    makeJobOf(deps, featureId, next);
+  }
+  return { ok: true, feature: deps.store.get(featureId) ?? feature };
 }

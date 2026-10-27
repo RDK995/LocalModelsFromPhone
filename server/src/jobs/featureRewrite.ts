@@ -6,7 +6,7 @@
 
 import { buildCodeMap } from "./codeMap";
 import { buildHandoffNote } from "./featureHandoff";
-import { startFeatureJob, type FeatureJobDeps } from "./featureJobs";
+import { latestEntriesByIndex, startFeatureJob, type FeatureJobDeps } from "./featureJobs";
 import { MAX_FEATURE_QUESTION_ATTEMPTS, type FeatureModelChat } from "./featureQuestions";
 import { featureCallLogger, type Feature } from "./featureStore";
 import type { FeatureJobRequestRecord, Job } from "./jobStore";
@@ -64,8 +64,10 @@ export async function makeFeatureJobWithRewrite(deps: FeatureRewriteDeps, featur
   const folder = deps.projectFolder(feature.project);
   if (folder === null) throw new Error(`the project "${feature.project}" can no longer be found`);
 
-  const jobs = (feature.jobs ?? []).map((j) => deps.getJob(j.id)).filter((j): j is Job => j !== null);
-  const note = await buildHandoffNote({ folder, feature, jobs, nextIndex: index });
+  // FR106: a retried job has two entries; the note reads the latest try of each plan job, so position i is plan job i + 1 again.
+  const latest = latestEntriesByIndex(feature);
+  const jobs = latest.map((j) => deps.getJob(j.id)).filter((j): j is Job => j !== null);
+  const note = await buildHandoffNote({ folder, feature: { ...feature, jobs: latest }, jobs, nextIndex: index });
 
   let request = planned.request;
   let outcome: FeatureJobRequestRecord["request_rewrite"];

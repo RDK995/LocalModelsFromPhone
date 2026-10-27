@@ -7,7 +7,7 @@ import { FeatureStore, featureHoldingProject, isFeatureEnded, projectHeldReason,
 import { MAX_FEATURE_QUESTIONS, runFeatureQuestion, type FeatureModelChat, type FeatureQuestionDeps } from "../jobs/featureQuestions";
 import { runFeaturePlan } from "../jobs/featurePlan";
 import { createFeatureBranch } from "../jobs/worktree";
-import { currentJobId, onFeatureJobApproved, onFeatureJobEnded, startFeatureJob } from "../jobs/featureJobs";
+import { currentJobId, onFeatureJobApproved, onFeatureJobEnded, retryFeatureJob, skipFeatureJob, startFeatureJob, type FeatureMoveResult } from "../jobs/featureJobs";
 import { runFeatureChecks } from "../jobs/featureChecks";
 import { makeFeatureJobWithRewrite } from "../jobs/featureRewrite";
 import { JobError, ReplyInProgressError, type JobService } from "../jobs/jobs";
@@ -25,6 +25,8 @@ function json(data: unknown, status = 200): Response {
 }
 const fail = (error: string, reason: string, status: number, extra: Record<string, unknown> = {}) =>
   json({ error, message: reason, reason, ...extra }, status);
+
+const moved = (result: FeatureMoveResult): Response => (result.ok ? json(result.feature) : fail(result.error, result.reason, result.status));
 
 export function buildFeatureRoutes(options: JobsOptions | undefined, projects: { configFile: string } | undefined, featureModel?: FeatureModelChat, jobService?: JobService): Route[] {
   if (!options) return [];
@@ -316,6 +318,18 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
         }
         return json(store.get(feature.id) ?? stopped);
       },
+    },
+    {
+      // FR106: a paused feature tries its paused job again: a new job for the same planned job, rewritten afresh.
+      method: "POST",
+      path: "/v1/features/{id}/try-again",
+      handler: (_req, params) => moved(retryFeatureJob({ store, createJob, makeJob: rewriteJobs ? makeRewrittenJob : undefined }, params.id)),
+    },
+    {
+      // FR106: a paused feature skips its paused job, only when no later job builds on it.
+      method: "POST",
+      path: "/v1/features/{id}/skip",
+      handler: (_req, params) => moved(skipFeatureJob({ store, createJob, makeJob: rewriteJobs ? makeRewrittenJob : undefined }, params.id)),
     },
   ];
 }

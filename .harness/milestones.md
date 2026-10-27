@@ -2244,8 +2244,8 @@ b82e85b1d8937307d200e1bb4dd03f9476ad087a on m60-feature-pause-and-stop
 Tasks:
 - T1 — pause on job end (M60-AC1)   Mid, attempt 3, PASS (verifier FAIL judged and accepted: see state.json M60-T1) — commit 61546820, .harness/evidence/M60-T1-verifier.log
 - T2 — stop route (M60-AC5, + AC1 stop-then-throw-away case)   Mid, attempt 3, PASS (verifier PASS) — .harness/evidence/M60-T2-verifier.log
-- T3 — try again + skip (M60-AC2, AC3)   packet .harness/tasks/M60-T3.md, running
-- T4 — re-plan the rest (M60-AC4)   not yet written
+- T3 — try again + skip (M60-AC2, AC3)   Mid, attempt 3, PASS (verifier PASS) — .harness/evidence/M60-T3-verifier.log
+- T4 — re-plan the rest (M60-AC4)   packet .harness/tasks/M60-T4.md, running
 
 ### Validation
 
