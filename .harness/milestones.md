@@ -2221,13 +2221,14 @@ C4, C16
 ### Evidence
 
 ```
-T1 — feature-check runner (temp worktree, pass/fail/not yet runnable)  Mid, packet .harness/tasks/M59-T1.md — not started
-T2 — run checks after each approval, check_runs + checks_progress      Mid, packet .harness/tasks/M59-T2.md — not started (after T1)
-T3 — checks' step phrases offered to feature job proposals          Mid, packet .harness/tasks/M59-T3.md — not started (parallel with T1)
+T1 — feature-check runner (temp worktree, pass/fail/not yet runnable)  Mid attempt 3 (sonnet), PASS — verifier: featureChecks+taskChecks 21/0 exit 0, tsc clean (.harness/evidence/M59-T1-verifier.log), commit a024ef0a
+T2 — run checks after each approval, check_runs + checks_progress      Mid attempt 3 (sonnet), PASS — verifier: 5 files 19/0 exit 0, tsc clean (.harness/evidence/M59-T2-verifier.log), commit 1169e682; note: flag-off guard test uses a fixed 1.5 s wait for its negative assertion; "approval does not await checks" shown by code (void), not a test
+T3 — checks' step phrases offered to feature job proposals          Mid attempt 3 (sonnet) BLOCKED (steps stored inside job.feature broke pre-existing featureJobs.test.ts:154 M57-AC1 toEqual; packet amended: separate job.feature_check_steps) -> Top attempt 4 (opus), PASS — verifier: 4 files 23/0 exit 0, tsc clean (.harness/evidence/M59-T3-verifier.log), commit af964ee3
 T4 — FR108 record (approval time, job requests, outcomes, call log)   Mid, packet .harness/tasks/M59-T4.md — not started (after T2, T3)
 ```
 
 Phase 1 handed off (CONTINUE) after planning: branch opened, packets written, no task dispatched yet.
+Phase 2 (continuation 1) handed off (CONTINUE) at the turn budget: T1, T3, T2 accepted and committed; T4 (packet .harness/tasks/M59-T4.md) remains, then record Validation and set REVIEW.
 
 ### Validation
 
