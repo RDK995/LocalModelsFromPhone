@@ -39146,10 +39146,10 @@
         "FR103"
       ],
       "traces": "FR103, FR104, FR101, FR66, AC100",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "8f802d7a4887261424ae781ba8a8a23dd0f2043c on m55-feature-plan-approval",
       "as_built": null,
       "criteria": [
         {
