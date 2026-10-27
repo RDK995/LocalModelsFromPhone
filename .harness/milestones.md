@@ -2236,7 +2236,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason ORDINARY_IMPLEMENTATION: T1+T3 Che
 
 ## M63 — On the phone, a feature shows its check progress, pause choices, stop and finish, and the batch's full server and mobile suites pass
 
-Status: BLOCKED
+Status: IN_PROGRESS
 
 ### Outcome
 

@@ -1,0 +1,10 @@
+commit: 2bab15b1bd0ec4677f18a31c44a04db20fb69445
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/mobile && bun test src/app-routing/stackChildren.test.ts src/app-routing/featureScreen.structure.test.ts
+---
+bun test v1.4.0 (1381054db)
+
+ 10 pass
+ 0 fail
+ 43 expect() calls
+Ran 10 tests across 2 files. [9.00ms]
+exit status: 0

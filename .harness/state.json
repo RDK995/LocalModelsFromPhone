@@ -40550,7 +40550,7 @@
         "FR108"
       ],
       "traces": "FR108, FR106, FR107, AC103, AC104",
-      "status": "BLOCKED",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "ea5f2fc8bd354f893f4679c056f02af1c29481f3 on m63-feature-progress-pause-finish-phone",
@@ -40682,7 +40682,8 @@
       "plan": null,
       "planning_notes": [
         "Size/shape: 4 criteria (run it); shape OK (mobile tests over the feature screen, plus the batch's full suites). Operational signals: none.",
-        "Archived M61 to .harness/archive/M61.md at phase open (milestones.md 2361 -> 2314 lines); every other settled milestone is already a stub, M62 is most recently settled, so the file stays over 400 lines with nothing further archivable."
+        "Archived M61 to .harness/archive/M61.md at phase open (milestones.md 2361 -> 2314 lines); every other settled milestone is already a stub, M62 is most recently settled, so the file stays over 400 lines with nothing further archivable.",
+        "2026-10-27 owner OK 'Change 8 to 9 (Recommended)' for the one stackChildren.test.ts edit (recorded in requirements Decisions); BLOCKED lifted; T4 (edit) and T5 (mobile typecheck + full mobile suite rerun) routed Cheap."
       ],
       "escalation": {
         "problem": "The batch's full mobile suite has one failure: mobile/src/app-routing/stackChildren.test.ts 'declares chat, settings and setup unconditionally (M1-C12)' expects exactly 8 <Stack.Screen> in mobile/src/app/_layout.tsx; there are 9 since 7afefeb2 (M61 T2 registered feature/[id] titled Feature). A newer existing test, mobile/src/app-routing/featureScreen.structure.test.ts 'M61-AC3: _layout.tsx registers feature/[id] titled Feature', requires that ninth entry in _layout.tsx. The two existing tests cannot both pass without editing one, and AC104 forbids editing an existing test without the owner's OK (standing OKs AC84/AC99 do not cover FR100-FR108).",
