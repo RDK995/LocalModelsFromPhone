@@ -39288,10 +39288,10 @@
         "FR101"
       ],
       "traces": "FR101, FR73, FR108, FR75, AC100, AC102",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "63147b656709672d2bba75ac55084ecd13af7a4b on m56-feature-calls-share-slot",
       "as_built": null,
       "criteria": [
         {
@@ -39313,7 +39313,20 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M56-T1",
+          "title": "feature-model calls share the one-at-a-time slot with running jobs (FR101, FR73)",
+          "packet": ".harness/tasks/M56-T1.md",
+          "routing": {
+            "tier": "Top",
+            "model": "opus",
+            "reason_code": "DIFFICULT_CONCURRENCY",
+            "detail": "one in-memory slot shared across the job scheduler, resume and feature question/plan calls; waiting and release must be race-free"
+          },
+          "attempts": []
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
@@ -39324,7 +39337,8 @@
       "ordering_decision": "Planned 2026-10-26 after requirements commit 21076d0b (FR100-FR108, AC100-AC105), plan closed on the owner's word 94ff665a. Order M53 (ask + hold, walking skeleton) -> M54 (questions) -> M55 (plan + approval + branch) -> M56 (shared slot + restart, before any feature job runs) -> M57 (jobs from the feature branch, done) -> M58 (handoff note + rewrite) -> M59 (feature checks + record) -> M60 (pauses and stop) -> M61-M63 (phone; M63 closes the batch with AC104) -> M64 (live, AC105). Server slices first, each demonstrable over HTTP, so the phone builds on settled routes; the riskiest server integration (jobs running from a feature branch, M57) comes before the deepening slices.",
       "plan": null,
       "planning_notes": [
-        "Size/shape: 3 criteria (run it); shape OK (HTTP refusals and restart over the store). Signal CONCURRENCY_LIFECYCLE only: seam check done, not split; no live proof in this milestone."
+        "Size/shape: 3 criteria (run it); shape OK (HTTP refusals and restart over the store). Signal CONCURRENCY_LIFECYCLE only: seam check done, not split; no live proof in this milestone.",
+        "2026-10-27 implementation phase 1: archived M54 detail (2555->2507 lines); branch m56-feature-calls-share-slot from 63147b65. Tasks: T1 slot (M56-AC1, AC2, Top DIFFICULT_CONCURRENCY), T2 restart repeat (M56-AC3)."
       ]
     },
     "M57": {

@@ -2087,55 +2087,7 @@ FR102, with FR101's call rules (model, thinking, context, schema attempts, log).
 
 Owns: FR102. Traces to: FR102, FR101, FR92, FR82, FR41, AC100.
 
-### Architecture
-
-C4, C5, C7, C16
-
-### As-Built
-
-.harness/as-built/M54.md — RECORDED: 13 of 16 files attributed, C4 + C16, 5 edges; claim mismatches 2 (C5, C7 claimed but no file changed; context only)
-
-### Acceptance Criteria
-
-- [x] **M54-AC1**: Server tests with a scripted fake Ollama show each question call carries the owner's description, a server-made code map (the project's file list and the function, class and exported names in each file, capped in size), the project's step library phrases and scenario names, and the instruction to ask only what these cannot answer, and each later call carries every earlier question and answer (AC100).
-- [x] **M54-AC2**: Server tests show questions are served over HTTP one at a time, each with 2-4 options and exactly one marked suggested, that an option or typed answer is accepted over HTTP, and that after the 8th answer no further question is asked and the feature is *planning* (AC100).
-- [x] **M54-AC3**: Server tests show "That's enough, write the plan" sent while a question is waiting, and the model answering that it has enough, each move the feature to *planning* with no further question (AC100).
-- [x] **M54-AC4**: Server tests show each feature-model call uses FR82's review model with thinking on and num_ctx 32768, that loading it unloads the job model, and that each call writes one log line with FR41's fields (AC100).
-- [x] **M54-AC5**: Server tests show a question answer that fails its schema (including fewer than 2 or more than 4 options, or not exactly one suggested) is asked again up to twice, and a third failure leaves the feature *paused* with the reason in words (FR101).
-
-### Baseline
-
-a5389a6e0bd42fcacc1e0212a46eeb0fafc46e30 on m54-feature-questions
-
-### Evidence
-
-- M54-T1 — Cheap (haiku, BOUNDED_LOW_RISK), attempt 1, PASS; commit b578a5ec. Verifier FAIL on one clause only (unreadable-file branch untested; not in the packet's required test list); 10/0, tsc clean; accepted, gap a follow-up. Packet .harness/tasks/M54-T1.md; logs .harness/evidence/M54-T1-worker.log, .harness/evidence/M54-T1-verifier.log. New server/src/jobs/codeMap.ts (buildCodeMap, listScenarioNames, CODE_MAP_MAX_CHARS 12000).
-- M54-T2 — Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3, PASS; verifier PASS (51/0 over 8 focused files, tsc clean, no pre-existing test edited); commit 7a2a2230. Packet .harness/tasks/M54-T2.md; logs .harness/evidence/M54-T2-worker.log, .harness/evidence/M54-T2-verifier.log. New server/src/jobs/featureQuestions.ts, JobService.featureModelChat, POST /v1/features/{id}/answers and /enough, Feature.questions + pause_reason, JobsOptions.featureQuestions (true in index.ts).
-- M54-T3 — Cheap (haiku, BOUNDED_LOW_RISK), attempt 1, PASS; verifier PASS (bun test src/http/featureQuestions.test.ts exit 0, 11/0, 148 expect(); added lines only, Tests Weakened NO); commit 1d058be3. Packet .harness/tasks/M54-T3.md; logs .harness/evidence/M54-T3-worker.log, .harness/evidence/M54-T3-verifier.log. Two new tests in server/src/http/featureQuestions.test.ts: third question request carries Q1 and Q2 text and answers (AC1); resident job model unloaded (keep_alive 0) before the first /api/chat, which uses the review model (AC4).
-
-### Validation
-
-- Focused milestone validation for the reviewer to run once: `cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/codeMap.test.ts src/http/featureQuestions.test.ts src/jobs/featureQuestions.test.ts src/http/features.test.ts src/http/featuresWiring.test.ts src/http/featureHold.test.ts src/jobs/featureStore.test.ts src/http/jobsReviewModel.test.ts src/http/jobs.test.ts && bunx tsc --noEmit -p .` — per-task runs: T1 10/0 + tsc clean, T2 51/0 over 8 files + tsc clean, T3 11/0. Full suite deferred to batch end (M63, AC104).
-
-### Review
-
-Cycle 1: PASS (tier Mid, model sonnet, reason REVIEW_FLOOR: T2 sonnet, T1/T3 haiku); diff a5389a6e..1db84606; per-criterion AC1/AC2/AC3/AC4/AC5 PASS; findings 0/0/0; reviewer reran focused set 63/0 over 9 files, server tsc clean, no existing test edited (AC104). Log .harness/evidence/M54-review.log.
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Architecture: D-M54-1 recorded in .harness/architecture.md (Material: no).
-- Archiving: milestones.md 2696 lines at phase open; M52 archived (2696-140+12=2568; archive/M52.md 139 lines, trailing blank dropped). Still over 400: the remainder is already-archived stubs plus 11 TODO milestones; nothing else is archivable (M53 is the most recently settled).
-- codeMap.ts: the 'unreadable file lists path only, never throws' branch has no test (T1 verifier).
-- codeMap.ts matches TS/JS/Python names at column 0 only (top-level declarations); class methods are not listed (T1 worker choice).
-- Feature-model calls use the job num_ctx (jobNumCtx, 32768 by default/config); a different configured job num_ctx changes it (T2 worker note; matches FR101's 'the job num_ctx').
-- A feature left in asking by a restart gets no new call, and a feature call can swap the model under a running job: both are M56 (FR101 shared slot + restart).
-- Decision: feature questions only run when JobsOptions.featureQuestions is true (set in server/src/index.ts); absent keeps M53 behaviour so M53 tests stay unedited (AC104).
-- Size/shape: 5 criteria (run it); shape OK (HTTP routes with a scripted fake Ollama). Signal SUBSYSTEMS_GT_3 only: seam check done, not split.
-- Ordering: Planned 2026-10-26 after requirements commit 21076d0b (FR100-FR108, AC100-AC105), plan closed on the owner's word 94ff665a. Order M53 (ask + hold, walking skeleton) -> M54 (questions) -> M55 (plan + approval + branch) -> M56 (shared slot + restart, before any feature job runs) -> M57 (jobs from the feature branch, done) -> M58 (handoff note + rewrite) -> M59 (feature checks + record) -> M60 (pauses and stop) -> M61-M63 (phone; M63 closes the batch with AC104) -> M64 (live, AC105). Server slices first, each demonstrable over HTTP, so the phone builds on settled routes; the riskiest server integration (jobs running from a feature branch, M57) comes before the deepening slices.
+Detail: `.harness/archive/M54.md`
 
 ## M55 — A feature proposes a job list with feature checks, and the owner approves it into a feature branch or sends it back with a note
 
@@ -2195,7 +2147,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason REVIEW_FLOOR: T1/T2 sonnet); diff 
 
 ## M56 — Feature-model calls share the Mac's one-at-a-time slot with jobs, and a call cut off by a restart is repeated
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -2216,6 +2168,8 @@ C4, C5, C16
 - [ ] **M56-AC3**: Server tests show a feature whose model call was cut off by a restart (the server rebuilt over the same store mid-call) repeats that call on startup and reaches the state the call leads to (AC102).
 
 ### Baseline
+
+63147b656709672d2bba75ac55084ecd13af7a4b on m56-feature-calls-share-slot
 
 ### Evidence
 
