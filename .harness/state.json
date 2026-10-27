@@ -40778,10 +40778,10 @@
         "FR110"
       ],
       "traces": "FR110, FR96, FR98, AC107, AC108",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "f1a2a8809e08b5c7f8f36b30de9078d93f10b3fa on m63a-delete-all-leaves-feature-jobs",
       "as_built": null,
       "criteria": [
         {

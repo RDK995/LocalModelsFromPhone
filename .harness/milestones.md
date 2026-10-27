@@ -2269,7 +2269,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason ORDINARY_IMPLEMENTATION: T1/T3/T4/
 
 ## M63a — Through the server, "delete all dead jobs" deletes only dead single jobs and leaves every feature job in place
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -2290,6 +2290,8 @@ C4, C16 (jobs and projects, D-M36-1)
 - [ ] **M63a-AC3**: Server tests over HTTP show POST /v1/jobs/{id}/delete on a dead job made by a feature still deletes it as FR96 says (AC107).
 
 ### Baseline
+
+f1a2a8809e08b5c7f8f36b30de9078d93f10b3fa on m63a-delete-all-leaves-feature-jobs (tree clean apart from three untracked owner research files under reports/ and research_notes/, left uncommitted)
 
 ### Evidence
 

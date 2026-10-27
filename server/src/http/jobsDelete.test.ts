@@ -372,3 +372,64 @@ describe("delete refuses a job that has started work (FR96)", () => {
     expect(listed).toContain(id);
   }, 120000);
 });
+
+describe("delete all dead jobs leaves feature jobs (FR110)", () => {
+  const DEAD = ["stuck", "stopped", "thrown_away", "not_agreed"];
+  const bytes = (id: string) => readFileSync(recordFile(id), "utf-8");
+  const feature = (id: string) => ({ id, index: 1, total: 2, branch: `ken-feature/${id}` });
+
+  it("M63a-AC1: with no project, delete-all-dead deletes every dead single job and no feature job, dead or not; the count covers only the single jobs", async () => {
+    const singles: string[] = [];
+    const features: string[] = [];
+    for (const project of ["fx-pa", "fx-pb"]) {
+      for (const state of DEAD) singles.push(written(state, { project }));
+      for (const state of DEAD) features.push(written(state, { project, feature: feature(`feat-dead-${state}`) }));
+      features.push(written("running", { project, feature: feature("feat-live") }));
+    }
+    // dead single jobs left by earlier tests in this file are part of the count too
+    const expected = store.list().filter((j) => !j.deleted_at && DEAD.includes(j.state) && !j.feature).map((j) => j.id).sort();
+    for (const id of singles) expect(expected).toContain(id);
+    const featureBefore = features.map(bytes);
+
+    const res = await post("/v1/jobs/delete-dead");
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as any;
+    expect(body.deleted).toBe(expected.length);
+    expect([...body.ids].sort()).toEqual(expected);
+    for (const id of features) expect(body.ids).not.toContain(id);
+    features.forEach((id, i) => expect(bytes(id)).toBe(featureBefore[i]!));
+    const listed = (await getJson("/v1/jobs")).jobs.map((j: any) => j.id);
+    for (const id of features) expect(listed).toContain(id);
+    for (const id of singles) expect(listed).not.toContain(id);
+  }, 120000);
+
+  it("M63a-AC2: with a project, delete-all-dead deletes that project's dead single jobs and no feature job; other projects are untouched", async () => {
+    const aSingles = DEAD.map((state) => written(state, { project: "fx-only-a" }));
+    const aFeatures = DEAD.map((state) => written(state, { project: "fx-only-a", feature: feature(`feat-a-${state}`) }));
+    const bSingle = written("stuck", { project: "fx-only-b" });
+    const bFeature = written("stuck", { project: "fx-only-b", feature: feature("feat-b") });
+    const aFeatureBefore = aFeatures.map(bytes);
+    const bBefore = [bytes(bSingle), bytes(bFeature)];
+
+    const res = await post("/v1/jobs/delete-dead", { project: "fx-only-a" });
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as any;
+    expect(body.deleted).toBe(4);
+    expect([...body.ids].sort()).toEqual([...aSingles].sort());
+    for (const id of aSingles) expect(typeof JSON.parse(bytes(id)).deleted_at).toBe("string");
+    aFeatures.forEach((id, i) => expect(bytes(id)).toBe(aFeatureBefore[i]!));
+    expect(bytes(bSingle)).toBe(bBefore[0]!);
+    expect(bytes(bFeature)).toBe(bBefore[1]!);
+  }, 120000);
+
+  it("M63a-AC3: deleting a dead feature job by itself still deletes it (200, deleted_at set, gone from the list)", async () => {
+    for (const state of ["stuck", "thrown_away"]) {
+      const id = written(state, { project: "fx-self", feature: feature(`feat-self-${state}`) });
+      const res = await post(`/v1/jobs/${id}/delete`);
+      expect(res.status).toBe(200);
+      expect(typeof JSON.parse(bytes(id)).deleted_at).toBe("string");
+      const listed = (await getJson("/v1/jobs")).jobs.map((j: any) => j.id);
+      expect(listed).not.toContain(id);
+    }
+  }, 120000);
+});
