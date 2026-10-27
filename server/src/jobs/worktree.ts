@@ -38,6 +38,17 @@ export async function createJobWorktree(
   return { path, branch, base_commit };
 }
 
+/**
+ * FR104: the feature's branch, ken-code/feature-<id>, at the project's current commit. Only `rev-parse` and `branch` run in the
+ * project folder: no checkout, worktree, stash or add, so the owner's branch, working tree, index and uncommitted changes stay as they are.
+ */
+export async function createFeatureBranch(projectFolder: string, featureId: string): Promise<{ branch: string; base_commit: string }> {
+  const base_commit = (await run("git rev-parse HEAD", projectFolder, ["git", "rev-parse", "HEAD"])).trim();
+  const branch = `ken-code/feature-${featureId}`;
+  await run("git branch", projectFolder, ["git", "branch", branch, base_commit]);
+  return { branch, base_commit };
+}
+
 /** Deletes the job's own branch, ken-code/<job id>, in the project folder. Refuses any other branch name. */
 export async function deleteJobBranch(projectFolder: string, jobId: string, branch: string): Promise<void> {
   if (branch !== `ken-code/${jobId}`) throw new Error(`refusing to delete branch ${branch}: it is not ken-code/${jobId}`);

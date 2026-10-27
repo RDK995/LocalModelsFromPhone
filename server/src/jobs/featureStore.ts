@@ -55,6 +55,10 @@ export interface Feature {
   plan?: FeaturePlan | FeatureTooBigPlan;
   /** FR103: plans the owner rejected, each with their note (written by plan rejection). */
   plan_rejections?: { plan: FeaturePlan | FeatureTooBigPlan; note: string }[];
+  /** FR104: the git branch made in the project folder when the plan was approved. */
+  branch?: string;
+  /** FR104: the project's commit the branch was made from. */
+  base_commit?: string;
   created_at: string;
   updated_at: string;
 }

@@ -6,11 +6,15 @@
 import { FeatureStore, featureHoldingProject, projectHeldReason, type Feature } from "../jobs/featureStore";
 import { MAX_FEATURE_QUESTIONS, runFeatureQuestion, type FeatureModelChat, type FeatureQuestionDeps } from "../jobs/featureQuestions";
 import { runFeaturePlan } from "../jobs/featurePlan";
+import { createFeatureBranch } from "../jobs/worktree";
 import { listProjects, readProjectsConfig } from "../jobs/projects";
 import type { Route } from "./server";
 import type { FeaturesListResponse } from "@shared/api";
 import type { JobsOptions } from "./jobRoutes";
 import { dirname, join } from "path";
+
+/** FR103: the third rejected plan ends the feature as not agreed. */
+const MAX_PLAN_REJECTIONS = 3;
 
 function json(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json" } });
@@ -21,18 +25,19 @@ const fail = (error: string, reason: string, status: number, extra: Record<strin
 export function buildFeatureRoutes(options: JobsOptions | undefined, projects: { configFile: string } | undefined, featureModel?: FeatureModelChat): Route[] {
   if (!options) return [];
   const store = new FeatureStore(options.featuresDir ?? join(dirname(options.jobsDir), "features"));
+  const projectFolder = (name: string): string | null => {
+    if (!projects) return null;
+    try {
+      return readProjectsConfig(projects.configFile).projects.find((p) => p.name === name)?.folder ?? null;
+    } catch {
+      return null;
+    }
+  };
   const deps = (featureModel: FeatureModelChat): FeatureQuestionDeps => ({
     store,
     chat: featureModel,
     jobsDir: options.jobsDir,
-    projectFolder: (name) => {
-      if (!projects) return null;
-      try {
-        return readProjectsConfig(projects.configFile).projects.find((p) => p.name === name)?.folder ?? null;
-      } catch {
-        return null;
-      }
-    },
+    projectFolder,
     onPlanning: (id) => startPlan(id),
   });
   /** FR103: with planning on and a feature model, the planning call starts in the background. */
@@ -137,6 +142,56 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
           return fail("not_asking", "The feature is not being asked questions, so there is nothing to cut short.", 409);
         }
         const planning = store.update(feature.id, { state: "planning" });
+        startPlan(feature.id);
+        return json(planning);
+      },
+    },
+    {
+      method: "POST",
+      path: "/v1/features/{id}/plan/approve",
+      handler: async (_req, params) => {
+        const feature = store.get(params.id);
+        if (!feature) return fail("feature_not_found", "There is no feature with that id.", 404);
+        if (feature.state !== "waiting_for_plan_approval" || !feature.plan) {
+          return fail("not_waiting_for_approval", "The feature is not waiting for you to approve a plan.", 409);
+        }
+        if (feature.plan.too_big) {
+          return fail("plan_too_big", "This feature is too big to approve. Send it back with a note, or stop it.", 409);
+        }
+        const folder = projectFolder(feature.project);
+        try {
+          if (folder === null) throw new Error(`The project "${feature.project}" can no longer be found.`);
+          const made = await createFeatureBranch(folder, feature.id);
+          return json(store.update(feature.id, { state: "running", branch: made.branch, base_commit: made.base_commit }));
+        } catch (error) {
+          const reason = `The feature's branch could not be made: ${error instanceof Error ? error.message : String(error)}`;
+          store.update(feature.id, { state: "paused", pause_reason: reason });
+          return fail("branch_failed", reason, 409);
+        }
+      },
+    },
+    {
+      method: "POST",
+      path: "/v1/features/{id}/plan/reject",
+      handler: async (req, params) => {
+        const feature = store.get(params.id);
+        if (!feature) return fail("feature_not_found", "There is no feature with that id.", 404);
+        let raw: unknown;
+        try {
+          raw = await req.json();
+        } catch {
+          return fail("invalid_request", "The request body must be JSON with a note.", 400);
+        }
+        const note = typeof raw === "object" && raw !== null ? (raw as { note?: unknown }).note : undefined;
+        if (typeof note !== "string" || note.trim() === "") return fail("invalid_request", "The note must not be empty.", 400);
+        if (feature.state !== "waiting_for_plan_approval" || !feature.plan) {
+          return fail("not_waiting_for_approval", "The feature is not waiting for you to approve a plan.", 409);
+        }
+        const plan_rejections = [...(feature.plan_rejections ?? []), { plan: feature.plan, note: note.trim() }];
+        if (plan_rejections.length >= MAX_PLAN_REJECTIONS) {
+          return json(store.update(feature.id, { state: "not_agreed", plan_rejections }));
+        }
+        const planning = store.update(feature.id, { state: "planning", plan: undefined, plan_rejections });
         startPlan(feature.id);
         return json(planning);
       },

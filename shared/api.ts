@@ -423,6 +423,10 @@ export interface FeatureView {
   plan?: FeaturePlanView | FeatureTooBigPlanView;
   /** FR103: plans the owner rejected, each with the note. */
   plan_rejections?: Array<{ plan: FeaturePlanView | FeatureTooBigPlanView; note: string }>;
+  /** FR104: the git branch made in the project folder when the plan was approved. */
+  branch?: string;
+  /** FR104: the project's commit the branch was made from. */
+  base_commit?: string;
   created_at: string;
   updated_at: string;
 }

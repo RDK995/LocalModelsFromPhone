@@ -1,0 +1,36 @@
+=== Run 1 ===
+Commit: 455cfcc0a2bb925fe343395159594e4c714328a3
+Command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/featurePlanApproval.test.ts src/http/featurePlan.test.ts src/jobs/featurePlan.test.ts src/http/featureQuestions.test.ts src/http/features.test.ts src/http/featureHold.test.ts src/jobs/featureStore.test.ts
+bun test v1.4.0 (1381054db)
+
+ 49 pass
+ 0 fail
+ 453 expect() calls
+Ran 49 tests across 7 files. [6.63s]
+Exit status: 0
+=== Run 2 ===
+Command: (same as run 1)
+bun test v1.4.0 (1381054db)
+
+ 49 pass
+ 0 fail
+ 453 expect() calls
+Ran 49 tests across 7 files. [6.56s]
+Exit status: 0
+=== tsc ===
+Command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bunx tsc --noEmit -p .
+Exit status: 0
+=== Static checks ===
+git diff HEAD --name-only:
+server/src/http/featureRoutes.ts
+server/src/jobs/featureStore.ts
+server/src/jobs/worktree.ts
+shared/api.ts
+untracked (non .harness):
+?? "reports/M51 series audit.md"
+?? "reports/Model roles and upgrade options.md"
+?? "research_notes/Model roles and upgrade options/"
+?? server/src/http/featurePlanApproval.test.ts
+removed lines in worktree.ts: 0
+diff lines touching *.test.ts or fake-ollama.ts:        0
+featurePlan.ts diff lines:        0
