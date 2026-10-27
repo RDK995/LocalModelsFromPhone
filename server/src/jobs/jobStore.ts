@@ -279,6 +279,8 @@ export interface Job {
   locked_check_send_backs?: LockedCheckSendBack[];
   /** FR96: when the job was deleted; absent unless deleted. The record is kept. */
   deleted_at?: string;
+  /** FR104: set on a job made by a feature; its worktree starts from the feature branch. */
+  feature?: { id: string; index: number; total: number; branch: string };
   model_calls: JobModelCall[];
   events: JobEvent[];
 }

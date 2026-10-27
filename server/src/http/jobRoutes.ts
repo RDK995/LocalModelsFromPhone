@@ -43,6 +43,8 @@ export interface JobsOptions {
   featureQuestions?: boolean;
   /** FR103: with a feature model, entering `planning` makes the planning call. */
   featurePlanning?: boolean;
+  /** FR104: approving a feature's plan makes the feature's first job (on the feature branch). Off unless true; off, plan approval only makes the branch. */
+  featureJobs?: boolean;
 }
 
 function json(data: unknown, status = 200): Response {
@@ -69,7 +71,7 @@ export function buildJobRoutes(
   ollama: OllamaChatClient,
   /** FR73 / FR6 / FR77: the job-model port (used only when `options.loadJobModel`), the chat-reply check and the Ollama version reader. */
   models: JobModelOptions = {}
-): { routes: Route[]; jobRunning: () => boolean; featureModel?: FeatureModelChat } {
+): { routes: Route[]; jobRunning: () => boolean; featureModel?: FeatureModelChat; service?: JobService } {
   if (!options) return { routes: [], jobRunning: () => false };
   const configResult = options.jobModel;
   const featureStore = new FeatureStore(options.featuresDir ?? join(dirname(options.jobsDir), "features"));
@@ -472,6 +474,7 @@ export function buildJobRoutes(
   return {
     routes,
     jobRunning: () => service.isRunning(),
+    service,
     featureModel: options.featureQuestions ? (messages, format, attempt, step, onWait) => service.featureModelChat(messages, format, attempt, step, onWait) : undefined,
   };
 }

@@ -27,9 +27,12 @@ export async function createJobWorktree(
   projectFolder: string,
   language: "typescript" | "python",
   jobId: string,
-  worktreesDir: string
+  worktreesDir: string,
+  /** FR104: a feature job starts from this ref (the feature branch) instead of the project's HEAD. */
+  baseRef?: string
 ): Promise<JobWorktree> {
-  const base_commit = (await run("git rev-parse HEAD", projectFolder, ["git", "rev-parse", "HEAD"])).trim();
+  const ref = baseRef ?? "HEAD";
+  const base_commit = (await run(`git rev-parse ${ref}`, projectFolder, ["git", "rev-parse", ref])).trim();
   const branch = `ken-code/${jobId}`;
   const path = join(worktreesDir, jobId);
   await run("git worktree add", projectFolder, ["git", "worktree", "add", "-b", branch, path, base_commit]);

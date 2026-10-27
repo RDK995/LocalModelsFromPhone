@@ -769,7 +769,7 @@ export function createServer({
     codingModels,
     keepAliveMs,
     jobRunning: jobRoutes.jobRunning,
-  }), ...buildProjectRoutes(projects), ...jobRoutes.routes, ...buildFeatureRoutes(jobs, projects, jobRoutes.featureModel)];
+  }), ...buildProjectRoutes(projects), ...jobRoutes.routes, ...buildFeatureRoutes(jobs, projects, jobRoutes.featureModel, jobRoutes.service)];
 
   return Bun.serve({
     hostname: LISTEN_HOST,

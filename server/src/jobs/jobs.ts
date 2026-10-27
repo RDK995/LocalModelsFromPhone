@@ -682,7 +682,7 @@ export class JobService {
     this.store.save(job);
   }
 
-  create(project: { name: string; language: string }, request: string): Job {
+  create(project: { name: string; language: string }, request: string, feature?: { id: string; index: number; total: number; branch: string }): Job {
     const at = now();
     const job: Job = {
       id: crypto.randomUUID(),
@@ -715,6 +715,7 @@ export class JobService {
       stuck: null,
       model_calls: [],
       events: [{ at, kind: "created" }],
+      ...(feature ? { feature } : {}),
     };
     this.save(job);
     this.resumeSetupClock(job.id);
@@ -1496,7 +1497,7 @@ export class JobService {
       return;
     }
     try {
-      job.worktree = await createJobWorktree(project.folder, language, id, this.worktreesDir);
+      job.worktree = await createJobWorktree(project.folder, language, id, this.worktreesDir, job.feature?.branch);
     } catch (error) {
       stuck(`Could not create the job's worktree: ${error instanceof Error ? error.message : String(error)}`);
       return;

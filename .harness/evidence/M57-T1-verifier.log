@@ -1,0 +1,13 @@
+commit: 98072dc33b1d8794fcd74890371eeb96bb0a0f05
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/featureJobs.test.ts src/http/featurePlanApproval.test.ts src/http/featurePlan.test.ts src/http/featureHold.test.ts src/http/features.test.ts src/http/featuresWiring.test.ts src/jobs/featureStore.test.ts src/http/jobsSignOffApprove.test.ts
+bun test v1.4.0 (1381054db)
+
+ 39 pass
+ 0 fail
+ 338 expect() calls
+Ran 39 tests across 8 files. [10.60s]
+exit status: 0
+
+--- additional check (same commit 98072dc3 plus working tree) ---
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bunx tsc --noEmit -p .
+exit status: 0 (no output)

@@ -7,6 +7,8 @@ import { FeatureStore, featureHoldingProject, projectHeldReason, type Feature } 
 import { MAX_FEATURE_QUESTIONS, runFeatureQuestion, type FeatureModelChat, type FeatureQuestionDeps } from "../jobs/featureQuestions";
 import { runFeaturePlan } from "../jobs/featurePlan";
 import { createFeatureBranch } from "../jobs/worktree";
+import { startFeatureJob } from "../jobs/featureJobs";
+import type { JobService } from "../jobs/jobs";
 import { listProjects, readProjectsConfig } from "../jobs/projects";
 import type { Route } from "./server";
 import type { FeaturesListResponse } from "@shared/api";
@@ -22,7 +24,7 @@ function json(data: unknown, status = 200): Response {
 const fail = (error: string, reason: string, status: number, extra: Record<string, unknown> = {}) =>
   json({ error, message: reason, reason, ...extra }, status);
 
-export function buildFeatureRoutes(options: JobsOptions | undefined, projects: { configFile: string } | undefined, featureModel?: FeatureModelChat): Route[] {
+export function buildFeatureRoutes(options: JobsOptions | undefined, projects: { configFile: string } | undefined, featureModel?: FeatureModelChat, jobService?: JobService): Route[] {
   if (!options) return [];
   const store = new FeatureStore(options.featuresDir ?? join(dirname(options.jobsDir), "features"));
   const projectFolder = (name: string): string | null => {
@@ -169,14 +171,25 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
           return fail("plan_too_big", "This feature is too big to approve. Send it back with a note, or stop it.", 409);
         }
         const folder = projectFolder(feature.project);
+        let running: ReturnType<FeatureStore["update"]>;
         try {
           if (folder === null) throw new Error(`The project "${feature.project}" can no longer be found.`);
           const made = await createFeatureBranch(folder, feature.id);
-          return json(store.update(feature.id, { state: "running", branch: made.branch, base_commit: made.base_commit }));
+          running = store.update(feature.id, { state: "running", branch: made.branch, base_commit: made.base_commit });
         } catch (error) {
           const reason = `The feature's branch could not be made: ${error instanceof Error ? error.message : String(error)}`;
           store.update(feature.id, { state: "paused", pause_reason: reason });
           return fail("branch_failed", reason, 409);
+        }
+        // FR104: right after the branch, the feature's first job (only with `featureJobs`; without it, as in M55).
+        if (!options.featureJobs) return json(running);
+        try {
+          if (!jobService) throw new Error("jobs are not available");
+          return json(startFeatureJob({ store, createJob: (p, r, link) => jobService.create(p, r, link) }, feature.id, 1).feature);
+        } catch (error) {
+          const reason = `The feature's first job could not be made: ${error instanceof Error ? error.message : String(error)}`;
+          store.update(feature.id, { state: "paused", pause_reason: reason });
+          return fail("job_failed", reason, 409);
         }
       },
     },

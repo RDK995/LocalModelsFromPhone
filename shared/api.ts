@@ -356,6 +356,8 @@ export interface JobView {
   stuck?: JobStuckView | null;
   /** FR96: when the job was deleted; absent unless deleted. Deleted jobs are left out of GET /v1/jobs. */
   deleted_at?: string;
+  /** FR104: set on a job made by a feature; its worktree starts from the feature branch. */
+  feature?: { id: string; index: number; total: number; branch: string };
   /** FR93: what happened, oldest first (mirrors the server's JobEvent); the progress pop-up's commentary reads it. */
   events?: Array<{ at: string; kind: string; detail?: string }>;
   /** FR93: tasks split into smaller ones, oldest first; the commentary reads `task` and `into`. */
@@ -429,6 +431,12 @@ export interface FeatureView {
   branch?: string;
   /** FR104: the project's commit the branch was made from. */
   base_commit?: string;
+  /** FR104: the jobs made so far, in plan order. */
+  jobs?: Array<{ id: string; title: string }>;
+  /** FR104: the 1-based number of the job the feature is on. */
+  current_job?: number;
+  /** FR104: exactly `job <n> of <m>`. */
+  progress?: string;
   created_at: string;
   updated_at: string;
 }

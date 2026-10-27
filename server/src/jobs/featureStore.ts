@@ -61,6 +61,12 @@ export interface Feature {
   branch?: string;
   /** FR104: the project's commit the branch was made from. */
   base_commit?: string;
+  /** FR104: the jobs made so far, in plan order. */
+  jobs?: { id: string; title: string }[];
+  /** FR104: the 1-based number of the job the feature is on. */
+  current_job?: number;
+  /** FR104: exactly `job <n> of <m>`. */
+  progress?: string;
   created_at: string;
   updated_at: string;
 }

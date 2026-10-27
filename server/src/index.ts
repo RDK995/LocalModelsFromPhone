@@ -146,6 +146,7 @@ export function main(env: Record<string, string | undefined> = process.env): voi
       loadJobModel: true,
       featureQuestions: true,
       featurePlanning: true,
+      featureJobs: true,
       jobModel: readJobModelConfig(env.PHONE_MODELS_JOB_MODEL_FILE || DEFAULT_JOB_MODEL_FILE),
     },
   });
