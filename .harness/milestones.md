@@ -2252,7 +2252,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason REVIEW_FLOOR: T1 Cheap/haiku -> so
 
 ## M63b — The Jobs screen opens on a Features tab left of a Jobs tab, the Jobs tab lists only single jobs, and each tab shows only its own new-item form
 
-Status: BLOCKED
+Status: REVIEW
 
 ### Outcome
 
@@ -2281,27 +2281,19 @@ C1, C2
 
 - M63b-T1 — pure tab rules (mobile/src/ui/jobsTabs.ts + jobsTabs.test.ts): Cheap, attempt 1, PASS; verifier 13/0 (`cd mobile && bun test src/ui/jobsTabs.test.ts`, exit 0) — .harness/evidence/M63b-T1-verifier.log; commit 81ca7f6d.
 - M63b-T2 — wire tabs into mobile/src/app/jobs.tsx + jobsTabs.structure.test.ts: Mid (ORDINARY_IMPLEMENTATION), attempt 3, worker PASS; verifier 75/0 over the packet's 11 files, `bunx tsc --noEmit` exit 0, no test weakened, behaviours confirmed — but verifier FAIL on scope (one existing-test edit outside AC108's list, see Blocked). NOT committed; parked in .harness/evidence/M63b/T2-parked/ (T2-tracked.patch applies cleanly to 81ca7f6d, plus jobsTabs.structure.test.ts); tree restored. Logs: .harness/evidence/M63b-T2-worker.log, M63b-T2-verifier.log, M63b-T2-tsc.log.
-- Existing-test edits in the parked T2 work: jobsNewFeature.structure.test.ts "M61-AC1: New feature is shown only for a form target from newFeatureTarget" -> "...from newFeatureFormTarget" ((b) both forms on one screen); jobsProjectFilter.structure.test.ts "M51zzza-AC2: rows are filtered at render from the unfiltered polled jobs" ((a)); jobsDeleteDead.structure.test.ts "M51zzzj-AC3: deleted ids leave the list at once and the list is still filtered at render" ((a)/(c)); jobsProjectFilter.structure.test.ts "M51zzza-AC3: an empty chosen project says so in words" (NEEDS OWNER OK).
-
-### Blocked
-
-Problem:
-T2 replaces the Jobs tab's empty-list words (noJobsForProjectMessage -> noSingleJobsMessage: words under All too, counting single jobs only, per FR109). Existing test mobile/src/app-routing/jobsProjectFilter.structure.test.ts "M51zzza-AC3: an empty chosen project says so in words" pins the old function name. Its one-line edit (regex /\bnoJobsForProjectMessage\(/ -> /\bnoSingleJobsMessage\(/; the jobs-filter-empty check unchanged) is arguably AC108 (a) but not clearly in its list, so it needs the owner's OK.
-
-Requirement/milestone affected:
-M63b-AC4 (AC106), AC108.
-
-Attempts made:
-1. T2 attempt 3 (Mid, sonnet): worker PASS; verifier 75/0, tsc 0, no test weakened; FAIL on scope for this one edit only.
-2. No-edit route considered: keeping noJobsForProjectMessage on the screen only to satisfy the old test would leave "All" with no words (FR109 says an empty tab says so in words) or contort the code.
-
-Remaining issue:
-Owner OK for that one test edit.
-
-Recommended decision:
-Allow it (only the function name the test looks for changes; it still checks the empty words are shown). Next phase applies the parked patch, re-verifies, commits T2 and sets REVIEW.
+- M63b-T2 re-verified 2026-10-27 after owner OK: parked work re-applied unchanged; verifier PASS 75/0 (same command, exit 0), scope OK, Tests Weakened NO, `bunx tsc --noEmit -p .` exit 0 — .harness/evidence/M63b-T2-verifier.log; commit 4ccdeb8b.
+- Owner OK 2026-10-27 (the M51zzza-AC3 test edit): "Yes, change it (Recommended)". BLOCKED lifted.
+- Existing-test edits (all 4, in 4ccdeb8b):
+  1. mobile/src/app-routing/jobsNewFeature.structure.test.ts — "M61-AC1: New feature is shown only for a form target from newFeatureTarget" (renamed "...from newFeatureFormTarget") — AC108 (b).
+  2. mobile/src/app-routing/jobsProjectFilter.structure.test.ts — "M51zzza-AC2: rows are filtered at render from the unfiltered polled jobs" — AC108 (a).
+  3. mobile/src/app-routing/jobsDeleteDead.structure.test.ts — "M51zzzj-AC3: deleted ids leave the list at once and the list is still filtered at render" — AC108 (a).
+  4. mobile/src/app-routing/jobsProjectFilter.structure.test.ts — "M51zzza-AC3: an empty chosen project says so in words" — owner OK 2026-10-27.
+- Criteria: AC1-AC4 each by T1's jobsTabs.test.ts (pure words/rules) and T2's jobsTabs.structure.test.ts "M63b-AC1".."M63b-AC4" (screen wiring).
+- (History) Existing-test edits in the parked T2 work: jobsNewFeature.structure.test.ts "M61-AC1: New feature is shown only for a form target from newFeatureTarget" -> "...from newFeatureFormTarget" ((b) both forms on one screen); jobsProjectFilter.structure.test.ts "M51zzza-AC2: rows are filtered at render from the unfiltered polled jobs" ((a)); jobsDeleteDead.structure.test.ts "M51zzzj-AC3: deleted ids leave the list at once and the list is still filtered at render" ((a)/(c)); jobsProjectFilter.structure.test.ts "M51zzza-AC3: an empty chosen project says so in words" (NEEDS OWNER OK).
 
 ### Validation
+
+- `cd mobile && bun test src/app-routing/jobsTabs.structure.test.ts src/app-routing/jobsNewFeature.structure.test.ts src/app-routing/jobsNewJobFilter.structure.test.ts src/app-routing/jobsDeleteDeadLink.structure.test.ts src/app-routing/jobsDeleteDead.structure.test.ts src/app-routing/jobsScreens.structure.test.ts src/app-routing/jobsProjectFilter.structure.test.ts src/app-routing/jobsLoadProjects.structure.test.ts src/app-routing/projectToJobs.structure.test.ts src/app-routing/keyboardHandling.test.ts src/ui/jobsTabs.test.ts` — verifier 75/0, exit 0 (focused only; full suites at batch end in M63c) — .harness/evidence/M63b-T2-verifier.log
 
 ### Review
 
@@ -2313,6 +2305,8 @@ Allow it (only the function name the test looks for changes; it still checks the
 
 - Size/shape: 4 criteria (run it); shape OK (mobile tests over the Jobs screen calling the real client). Operational signals: none.
 - Ordering: Planned 2026-10-27 after requirements commit 28b3e9c7 (FR109-FR110, AC106-AC108, AC105 amended), inserted before M64 (suffixed after M63, not renumbered). Order M63a (server: delete-all-dead leaves feature jobs, FR110, demonstrable over HTTP) -> M63b (phone: Features|Jobs tabs, Jobs tab single jobs only, one form per tab, empty-tab words) -> M63c (phone: closed feature cards that open to their jobs + Open feature, then the batch's full server and mobile suites, AC108) -> M64 (live phone redo from step 0, AC105). Server slice first so the Jobs tab's delete-all link sits on settled server behaviour; tabs before cards because the cards live inside the Features tab.
+- Planned 3 worker tasks; T1+T2 covered all four criteria, no T3 needed.
+- Resolved block (2026-10-27, owner OK): Problem: T2 replaces the Jobs tab's empty-list words (noJobsForProjectMessage -> noSingleJobsMessage: words under All too, counting single jobs only, per FR109). Existing test mobile/src/app-routing/jobsProjectFilter.structure.test.ts "M51zzza-AC3: an empty chosen project says so in words" pins the old function name. Its one-line edit (regex /\bnoJobsForProjectMessage\(/ -> /\bnoSingleJobsMessage\(/; the jobs-filter-empty check unchanged) is arguably AC108 (a) but not clearly in its list, so it needs the owner's OK. Requirement/milestone affected: M63b-AC4 (AC106), AC108. Attempts made: 1. T2 attempt 3 (Mid, sonnet): worker PASS; verifier 75/0, tsc 0, no test weakened; FAIL on scope for this one edit only. 2. No-edit route considered: keeping noJobsForProjectMessage on the screen only to satisfy the old test would leave "All" with no words (FR109 says an empty tab says so in words) or contort the code. Remaining issue: Owner OK for that one test edit. Recommended decision: Allow it (only the function name the test looks for changes; it still checks the empty words are shown). Next phase applies the parked patch, re-verifies, commits T2 and sets REVIEW.
 
 ## M63c — On the Features tab each feature is a closed card that opens to show its jobs and an Open feature button, and the batch's full server and mobile suites pass
 
