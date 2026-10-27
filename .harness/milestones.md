@@ -2269,7 +2269,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason ORDINARY_IMPLEMENTATION: T1/T3/T4/
 
 ## M63a — Through the server, "delete all dead jobs" deletes only dead single jobs and leaves every feature job in place
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2283,11 +2283,13 @@ C4, C16 (jobs and projects, D-M36-1)
 
 ### As-Built
 
+.harness/as-built/M63a.md — RECORDED: 2 of 2 files attributed, C4 + C16, 1 edge, claim mismatches NONE
+
 ### Acceptance Criteria
 
-- [ ] **M63a-AC1**: Server tests over HTTP show POST /v1/jobs/delete-dead without a project deletes every dead single job and no feature job, dead or not, and the count it returns covers only the single jobs deleted (AC107).
-- [ ] **M63a-AC2**: Server tests over HTTP show POST /v1/jobs/delete-dead with a project deletes that project's dead single jobs and no feature job, dead or not, leaving other projects' jobs alone (AC107).
-- [ ] **M63a-AC3**: Server tests over HTTP show POST /v1/jobs/{id}/delete on a dead job made by a feature still deletes it as FR96 says (AC107).
+- [x] **M63a-AC1**: Server tests over HTTP show POST /v1/jobs/delete-dead without a project deletes every dead single job and no feature job, dead or not, and the count it returns covers only the single jobs deleted (AC107).
+- [x] **M63a-AC2**: Server tests over HTTP show POST /v1/jobs/delete-dead with a project deletes that project's dead single jobs and no feature job, dead or not, leaving other projects' jobs alone (AC107).
+- [x] **M63a-AC3**: Server tests over HTTP show POST /v1/jobs/{id}/delete on a dead job made by a feature still deletes it as FR96 says (AC107).
 
 ### Baseline
 
@@ -2306,6 +2308,8 @@ f1a2a8809e08b5c7f8f36b30de9078d93f10b3fa on m63a-delete-all-leaves-feature-jobs 
 - `cd server && bun test src/http/jobsDelete.test.ts && bun run typecheck` - exit 0, 15 pass 0 fail, tsc clean (verifier). Focused only; full server/mobile suites run once in M63c (AC108).
 
 ### Review
+
+Cycle 1: PASS (tier Mid, model sonnet, reason REVIEW_FLOOR: T1 Cheap/haiku -> sonnet floor); diff f1a2a880..a9884316, full milestone scope; per-criterion AC1/AC2/AC3 PASS; findings 0/0/0; reviewer reran jobsDelete.test.ts 15/0 + server typecheck, and with jobs.ts reverted to baseline saw AC1/AC2 fail (12 vs 20, 4 vs 8) then restored; no existing test edited. Log .harness/evidence/M63a-review.log.
 
 ### Review Cycles
 

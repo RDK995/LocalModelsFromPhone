@@ -40778,16 +40778,19 @@
         "FR110"
       ],
       "traces": "FR110, FR96, FR98, AC107, AC108",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "f1a2a8809e08b5c7f8f36b30de9078d93f10b3fa on m63a-delete-all-leaves-feature-jobs",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63a.md",
+        "result": "RECORDED: 2 of 2 files attributed, C4 + C16, 1 edge, claim mismatches NONE"
+      },
       "criteria": [
         {
           "id": "M63a-AC1",
           "text": "Server tests over HTTP show POST /v1/jobs/delete-dead without a project deletes every dead single job and no feature job, dead or not, and the count it returns covers only the single jobs deleted (AC107).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "jobsDelete.test.ts 'M63a-AC1' (no project: count/ids = dead single jobs only; feature job records byte-identical and still listed) - .harness/evidence/M63a-T1-verifier.log"
           ]
@@ -40795,7 +40798,7 @@
         {
           "id": "M63a-AC2",
           "text": "Server tests over HTTP show POST /v1/jobs/delete-dead with a project deletes that project's dead single jobs and no feature job, dead or not, leaving other projects' jobs alone (AC107).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "jobsDelete.test.ts 'M63a-AC2' (project A: deleted 4 = A's single jobs; A's feature jobs and all of B's byte-identical) - .harness/evidence/M63a-T1-verifier.log"
           ]
@@ -40803,7 +40806,7 @@
         {
           "id": "M63a-AC3",
           "text": "Server tests over HTTP show POST /v1/jobs/{id}/delete on a dead job made by a feature still deletes it as FR96 says (AC107).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "jobsDelete.test.ts 'M63a-AC3' (POST /v1/jobs/{id}/delete on dead feature jobs stuck + thrown_away: 200, deleted_at set, gone from GET /v1/jobs) - .harness/evidence/M63a-T1-verifier.log"
           ]
@@ -40833,7 +40836,26 @@
           "packet": ".harness/tasks/M63a-T1.md"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "f1a2a880..a9884316",
+          "artifact": null,
+          "validation_log": ".harness/evidence/M63a-review.log",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "REVIEW_FLOOR",
+          "tier_note": "T1 Cheap/haiku -> sonnet floor",
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          },
+          "note": "Full milestone scope; per-criterion AC1/AC2/AC3 PASS; reviewer reran jobsDelete.test.ts 15/0 + server typecheck clean; reverted jobs.ts to baseline and saw AC1 (12 vs 20) and AC2 (4 vs 8) fail, restored; no existing test edited (AC108); no architecture drift."
+        }
+      ],
       "findings": [],
       "validation": [
         {
