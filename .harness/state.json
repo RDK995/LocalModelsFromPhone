@@ -40047,16 +40047,19 @@
         "FR106"
       ],
       "traces": "FR106, FR103, FR105, FR73, AC102",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "b82e85b1d8937307d200e1bb4dd03f9476ad087a on m60-feature-pause-and-stop",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M60.md",
+        "result": "RECORDED: 13 of 16 files attributed, C4 + C16 + NEW-shared-wire-shapes, 6 edges; claim mismatches 1 (shared/api.ts wire shapes observed but not in claimed components)"
+      },
       "criteria": [
         {
           "id": "M60-AC1",
           "text": "Server tests show a feature job that becomes *stuck*, *not agreed* or *thrown away* (including stopped and thrown away) leaves the feature *paused* with the choices it offers served over HTTP (AC102).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/featurePause.test.ts (stuck, not agreed, stuck-then-thrown-away, cancelled; pause_choices over GET) - .harness/evidence/M60-T1-verifier.log (61546820)",
             "server/src/http/featureStop.test.ts 'M60-AC1: ... stopped and thrown away through the job routes is paused' - .harness/evidence/M60-T2-verifier.log"
@@ -40065,7 +40068,7 @@
         {
           "id": "M60-AC2",
           "text": "Server tests show try again makes a new job for the same planned job, rewritten afresh, whose worktree starts from the feature branch's latest commit (AC102).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/featureRetrySkip.test.ts 'M60-AC2' (new job, jobs entry index 2, job_requests note, worktree base_commit = feature branch tip, approval moves to job 3) - .harness/evidence/M60-T3-verifier.log"
           ]
@@ -40073,7 +40076,7 @@
         {
           "id": "M60-AC3",
           "text": "Server tests show skip is offered only when no later job in the list builds on the paused job, and taking it goes on to the next job (AC102).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/featureRetrySkip.test.ts 'M60-AC3' (built-on -> 409 choice_not_offered; independent -> running on next job, skipped_jobs; last -> done); server/src/jobs/featureRetry.test.ts - .harness/evidence/M60-T3-verifier.log"
           ]
@@ -40081,7 +40084,7 @@
         {
           "id": "M60-AC4",
           "text": "Server tests show re-plan the rest asks the feature model for a new list of the jobs not yet approved, given the handoff note and the reason, approved as in FR103 with the feature checks unchanged, and 3 rejections return the feature to *paused* (AC102).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/featureReplan.test.ts (re-plan request carries handoff note + reason; approve keeps branch/base_commit/tip and checks, plan = kept + new list, job 2 made; 3rd rejection -> paused with choices; 409/404); server/src/jobs/featureReplan.test.ts; featurePlanApproval.test.ts M55-AC4 still not_agreed without replan - .harness/evidence/M60-T4-verifier.log"
           ]
@@ -40089,7 +40092,7 @@
         {
           "id": "M60-AC5",
           "text": "Server tests show stopping a feature \u2014 from a pause, from a \"too big\" plan, or while one of its jobs is running (that job stopped as FR73's Stop does and thrown away) \u2014 makes it *stopped*, keeps its branch with every approved job, releases the project, and never deletes the branch (AC102).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/featureStop.test.ts (from paused, too-big plan, running job thrown away, planning late reply dropped, 409/404) - .harness/evidence/M60-T2-verifier.log"
           ]
@@ -40185,7 +40188,26 @@
           ]
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "b82e85b1..eae940c1",
+          "artifact": null,
+          "validation_log": ".harness/evidence/M60-review.log",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "ORDINARY_IMPLEMENTATION",
+          "tier_note": "All implementation tasks T1-T4 Mid/sonnet -> sonnet",
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          },
+          "note": "Full milestone scope; per-criterion AC1-AC5 PASS; reviewer reran focused set 89/0 over 18 files, server tsc clean; no existing test edited (AC104); single jobs outside a feature unchanged."
+        }
+      ],
       "findings": [],
       "validation": [
         {

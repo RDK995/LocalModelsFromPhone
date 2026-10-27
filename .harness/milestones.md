@@ -2213,7 +2213,7 @@ Cycle 2: PASS (tier Mid, model sonnet, review floor: correction diff only F1 Che
 
 ## M60 — When a feature job does not finish, the feature pauses and the owner can try again, skip, re-plan the rest or stop the feature
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2227,13 +2227,15 @@ C4, C16
 
 ### As-Built
 
+.harness/as-built/M60.md — RECORDED: 13 of 16 files attributed, C4 + C16 + NEW-shared-wire-shapes, 6 edges; claim mismatches 1 (shared/api.ts wire shapes observed but not in claimed components)
+
 ### Acceptance Criteria
 
-- [ ] **M60-AC1**: Server tests show a feature job that becomes *stuck*, *not agreed* or *thrown away* (including stopped and thrown away) leaves the feature *paused* with the choices it offers served over HTTP (AC102).
-- [ ] **M60-AC2**: Server tests show try again makes a new job for the same planned job, rewritten afresh, whose worktree starts from the feature branch's latest commit (AC102).
-- [ ] **M60-AC3**: Server tests show skip is offered only when no later job in the list builds on the paused job, and taking it goes on to the next job (AC102).
-- [ ] **M60-AC4**: Server tests show re-plan the rest asks the feature model for a new list of the jobs not yet approved, given the handoff note and the reason, approved as in FR103 with the feature checks unchanged, and 3 rejections return the feature to *paused* (AC102).
-- [ ] **M60-AC5**: Server tests show stopping a feature — from a pause, from a "too big" plan, or while one of its jobs is running (that job stopped as FR73's Stop does and thrown away) — makes it *stopped*, keeps its branch with every approved job, releases the project, and never deletes the branch (AC102).
+- [x] **M60-AC1**: Server tests show a feature job that becomes *stuck*, *not agreed* or *thrown away* (including stopped and thrown away) leaves the feature *paused* with the choices it offers served over HTTP (AC102).
+- [x] **M60-AC2**: Server tests show try again makes a new job for the same planned job, rewritten afresh, whose worktree starts from the feature branch's latest commit (AC102).
+- [x] **M60-AC3**: Server tests show skip is offered only when no later job in the list builds on the paused job, and taking it goes on to the next job (AC102).
+- [x] **M60-AC4**: Server tests show re-plan the rest asks the feature model for a new list of the jobs not yet approved, given the handoff note and the reason, approved as in FR103 with the feature checks unchanged, and 3 rejections return the feature to *paused* (AC102).
+- [x] **M60-AC5**: Server tests show stopping a feature — from a pause, from a "too big" plan, or while one of its jobs is running (that job stopped as FR73's Stop does and thrown away) — makes it *stopped*, keeps its branch with every approved job, releases the project, and never deletes the branch (AC102).
 
 ### Baseline
 
@@ -2254,6 +2256,8 @@ Criteria evidence: AC1 featurePause.test.ts + featureStop.test.ts (job-route sto
 - Focused (reviewer runs once): `cd server && bun test src/http/featurePause.test.ts src/http/featureStop.test.ts src/http/featureRetrySkip.test.ts src/jobs/featureRetry.test.ts src/http/featureReplan.test.ts src/jobs/featureReplan.test.ts src/http/featureJobs.test.ts src/http/featureJobsApprove.test.ts src/http/featureJobsFullRun.test.ts src/http/featureRecord.test.ts src/http/featureRewrite.test.ts src/http/featureJobHandoffPrompts.test.ts src/jobs/featureHandoff.test.ts src/http/featurePlan.test.ts src/http/featurePlanApproval.test.ts src/jobs/featurePlan.test.ts src/http/featureRestart.test.ts src/http/features.test.ts && bunx tsc --noEmit -p .` — owner 2026-10-18: no full suite per milestone; full suites at batch end (M63).
 
 ### Review
+
+Cycle 1: PASS (tier Mid, model sonnet, reason ORDINARY_IMPLEMENTATION: T1-T4 all Mid/sonnet); diff b82e85b1..eae940c1, full milestone scope; per-criterion AC1/AC2/AC3/AC4/AC5 PASS; findings 0/0/0; reviewer reran focused set 89/0 over 18 files, server tsc clean, no existing test edited (AC104). Log .harness/evidence/M60-review.log.
 
 ### Review Cycles
 
