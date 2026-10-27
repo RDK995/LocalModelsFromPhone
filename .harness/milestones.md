@@ -2159,7 +2159,7 @@ Cycle 1: PASS (tier Top, model opus, reason DIFFICULT_CONCURRENCY: T1 opus); dif
 
 ## M57 — An approved feature runs its jobs one at a time from the feature branch, each approval moving the branch on, until the feature is done
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2173,13 +2173,15 @@ C4, C16
 
 ### As-Built
 
+.harness/as-built/M57.md — RECORDED: 13 of 16 files attributed, C4 + C16, 3 edges; claim mismatches NONE
+
 ### Acceptance Criteria
 
-- [ ] **M57-AC1**: Server tests with a fake Ollama and a starter-kit project show approving the plan makes the first job, whose worktree and branch `ken-code/<job id>` start from the feature branch's latest commit, the feature is *running* with "job 1 of m", and the job waits in FR65's queue like any approved job (AC101).
-- [ ] **M57-AC2**: Server tests show approving a feature job fast-forwards the feature branch to the job's final commit, keeps the job branch, and makes and queues the next job at once, whose worktree holds the earlier approved job's code (AC101).
-- [ ] **M57-AC3**: Server tests show a later feature job that breaks an earlier job's scenario fails FR69's full run before *ready for sign-off* like any other check (AC101).
-- [ ] **M57-AC4**: Server tests show a fast-forward that is not possible leaves the feature *paused* with the reason in words (FR104).
-- [ ] **M57-AC5**: Server tests show approving the last job makes the feature *done* with its data naming the feature branch, nothing merged into the project's branch and nothing pushed, and that a single job outside a feature still starts its worktree from the project's current commit (AC101).
+- [x] **M57-AC1**: Server tests with a fake Ollama and a starter-kit project show approving the plan makes the first job, whose worktree and branch `ken-code/<job id>` start from the feature branch's latest commit, the feature is *running* with "job 1 of m", and the job waits in FR65's queue like any approved job (AC101).
+- [x] **M57-AC2**: Server tests show approving a feature job fast-forwards the feature branch to the job's final commit, keeps the job branch, and makes and queues the next job at once, whose worktree holds the earlier approved job's code (AC101).
+- [x] **M57-AC3**: Server tests show a later feature job that breaks an earlier job's scenario fails FR69's full run before *ready for sign-off* like any other check (AC101).
+- [x] **M57-AC4**: Server tests show a fast-forward that is not possible leaves the feature *paused* with the reason in words (FR104).
+- [x] **M57-AC5**: Server tests show approving the last job makes the feature *done* with its data naming the feature branch, nothing merged into the project's branch and nothing pushed, and that a single job outside a feature still starts its worktree from the project's current commit (AC101).
 
 ### Baseline
 
@@ -2209,6 +2211,8 @@ T3 — final full run covers job 1          Mid attempt 3 PASS (test only), veri
 
 ### Review
 
+Cycle 1: PASS (tier Top, model opus, reason DIFFICULT_CONCURRENCY: T1 opus escalated); diff e58f5eab..841e6c69; per-criterion AC1/AC2/AC3/AC4/AC5 PASS; findings 0/0/2 OPTIONAL (crash between sign-off save and feature step leaves feature with no next job; onFeatureJobApproved ignores feature state); reviewer reran focused set 67/0 over 14 files, server tsc clean, no existing test edited (AC104). Log .harness/evidence/M57-review.log.
+
 ### Review Cycles
 
 0
@@ -2218,6 +2222,8 @@ T3 — final full run covers job 1          Mid attempt 3 PASS (test only), veri
 - Size/shape: 5 criteria (run it); shape OK (HTTP over a starter-kit project). Signal CONCURRENCY_LIFECYCLE only: seam check done, not split.
 - M57-AC3 test matches the failing scenario name in final_scenarios output, not the failing step text (verifier caveat, T3).
 - No test runs plan approval with featureJobs off to show the M55 path unchanged; covered indirectly by unedited featurePlanApproval.test.ts (verifier observation, T1).
+- Review OPTIONAL 1: a server crash between saving a feature job's sign-off approval (jobs.ts approveSignOff ~l.930) and the feature step leaves the feature running with no next job; nothing repairs it on startup (M56 recovery covers asking/planning only). Candidate for M60 or a follow-up.
+- Review OPTIONAL 2: featureJobs.ts onFeatureJobApproved does not check the feature is running; once M60 adds stop/pause, approving a job of a stopped/paused feature would move the branch and set it back to running. M60 should cover this.
 - Ordering: Planned 2026-10-26 after requirements commit 21076d0b (FR100-FR108, AC100-AC105), plan closed on the owner's word 94ff665a. Order M53 (ask + hold, walking skeleton) -> M54 (questions) -> M55 (plan + approval + branch) -> M56 (shared slot + restart, before any feature job runs) -> M57 (jobs from the feature branch, done) -> M58 (handoff note + rewrite) -> M59 (feature checks + record) -> M60 (pauses and stop) -> M61-M63 (phone; M63 closes the batch with AC104) -> M64 (live, AC105). Server slices first, each demonstrable over HTTP, so the phone builds on settled routes; the riskiest server integration (jobs running from a feature branch, M57) comes before the deepening slices.
 
 ## M58 — Each feature job's request is rewritten against the code as it now is, using a code-derived handoff note

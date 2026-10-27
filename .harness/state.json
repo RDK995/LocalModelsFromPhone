@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M57",
+  "current_milestone": "M58",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -39447,16 +39447,19 @@
         "FR104"
       ],
       "traces": "FR104, FR68, FR72, FR65, FR69, FR108, AC101",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "e58f5eabe820328cfc80ba14c0ab355ed46d1341 on m57-feature-jobs-from-feature-branch",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M57.md",
+        "result": "RECORDED: 13 of 16 files attributed, C4 + C16, 3 edges; claim mismatches NONE"
+      },
       "criteria": [
         {
           "id": "M57-AC1",
           "text": "Server tests with a fake Ollama and a starter-kit project show approving the plan makes the first job, whose worktree and branch `ken-code/<job id>` start from the feature branch's latest commit, the feature is *running* with \"job 1 of m\", and the job waits in FR65's queue like any approved job (AC101).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/featureJobs.test.ts \"M57-AC1: approving the plan makes job 1 of 3; its worktree starts from the feature branch latest commit\" - .harness/evidence/M57-T1-verifier.log (commit c0685cb1)"
           ]
@@ -39464,7 +39467,7 @@
         {
           "id": "M57-AC2",
           "text": "Server tests show approving a feature job fast-forwards the feature branch to the job's final commit, keeps the job branch, and makes and queues the next job at once, whose worktree holds the earlier approved job's code (AC101).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/featureJobsApprove.test.ts \"M57-AC2: the branch fast-forwards to the job's final commit, the job branch stays, and job 2 is made at once from it\" - .harness/evidence/M57-T2-verifier.log (commit cb40570d)"
           ]
@@ -39472,7 +39475,7 @@
         {
           "id": "M57-AC3",
           "text": "Server tests show a later feature job that breaks an earlier job's scenario fails FR69's full run before *ready for sign-off* like any other check (AC101).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/featureJobsFullRun.test.ts \"M57-AC3: job 2 breaking job 1's scenario fails the final full run and does not reach ready for sign-off\" - .harness/evidence/M57-T3-verifier.log (commit 5c97d8ba)"
           ]
@@ -39480,7 +39483,7 @@
         {
           "id": "M57-AC4",
           "text": "Server tests show a fast-forward that is not possible leaves the feature *paused* with the reason in words (FR104).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/featureJobsApprove.test.ts \"M57-AC4: a fast-forward that is not possible pauses the feature in words and makes no next job\" - .harness/evidence/M57-T2-verifier.log (commit cb40570d)"
           ]
@@ -39488,7 +39491,7 @@
         {
           "id": "M57-AC5",
           "text": "Server tests show approving the last job makes the feature *done* with its data naming the feature branch, nothing merged into the project's branch and nothing pushed, and that a single job outside a feature still starts its worktree from the project's current commit (AC101).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "first half: server/src/http/featureJobsApprove.test.ts \"M57-AC5 (first half): approving the last job makes the feature done on its branch; nothing is merged or pushed\" - .harness/evidence/M57-T2-verifier.log (commit cb40570d)",
             "second half: server/src/http/featureJobs.test.ts \"M57-AC5 (second half): a single job outside a feature ...\" - .harness/evidence/M57-T1-verifier.log (commit c0685cb1)"
@@ -39572,7 +39575,26 @@
           ]
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "e58f5eab..841e6c69",
+          "artifact": null,
+          "validation_log": ".harness/evidence/M57-review.log",
+          "tier": "Top",
+          "model": "opus",
+          "reason_code": "DIFFICULT_CONCURRENCY",
+          "tier_note": "T1 Top (opus, escalated attempt 4), T2 Mid (sonnet), T3 Mid (sonnet)",
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 2
+          },
+          "note": "Reviewer reran focused set 67 pass/0 fail over 14 files, server tsc clean; no existing test file edited (AC104). OPTIONAL: crash between sign-off save and feature step leaves feature running with no next job (no startup repair); onFeatureJobApproved does not check feature state (matters once M60 adds stop/pause)"
+        }
+      ],
       "findings": [],
       "validation": [
         {
@@ -39585,7 +39607,9 @@
       ],
       "follow_ups": [
         "No test runs plan approval with featureJobs off to show the M55 path unchanged; covered indirectly by unedited featurePlanApproval.test.ts (verifier observation, T1).",
-        "M57-AC3 test matches the failing scenario name in final_scenarios output, not the failing step text (verifier caveat, T3)."
+        "M57-AC3 test matches the failing scenario name in final_scenarios output, not the failing step text (verifier caveat, T3).",
+        "Review OPTIONAL 1: a server crash between saving a feature job's sign-off approval (jobs.ts approveSignOff ~l.930) and the feature step leaves the feature running with no next job; nothing repairs it on startup (M56 recovery covers asking/planning only). Candidate for M60 or a follow-up.",
+        "Review OPTIONAL 2: featureJobs.ts onFeatureJobApproved does not check the feature is running; once M60 adds stop/pause, approving a job of a stopped/paused feature would move the branch and set it back to running. M60 should cover this."
       ],
       "complexity_signals": [
         "CONCURRENCY_LIFECYCLE"
