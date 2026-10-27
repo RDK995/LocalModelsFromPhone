@@ -39,6 +39,10 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
     jobsDir: options.jobsDir,
     projectFolder,
     onPlanning: (id) => startPlan(id),
+    // FR101: the record says the feature waits for the Mac while its model call waits for a running job; only the flag changes.
+    onWait: (id, waiting) => {
+      store.update(id, { waiting_for_mac: waiting });
+    },
   });
   /** FR103: with planning on and a feature model, the planning call starts in the background. */
   const startPlan = (id: string): void => {

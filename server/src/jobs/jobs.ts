@@ -352,7 +352,12 @@ export interface TaskLimits {
   installTimeoutMs?: number;
   /** FR72: removes a thrown-away job's worktree; defaults to removeJobWorktree (tests wrap it to hold a throw-away there). */
   worktreeRemover?: (projectFolder: string, worktreePath: string) => Promise<void>;
+  /** FR101: how often a feature-model call waiting for a running job looks again; defaults to FEATURE_WAIT_POLL_MS. */
+  featureWaitPollMs?: number;
 }
+
+/** FR101: a feature-model call waiting for a running job looks again this often (ms). */
+const FEATURE_WAIT_POLL_MS = 500;
 
 /** FR94: which job a model call belongs to and the step its live words are shown under (default: the call's own step). */
 interface LiveCall {
@@ -384,7 +389,7 @@ function markStuck(job: Job, at: string, detail: string): void {
 
 export class JobError extends Error {
   constructor(
-    readonly code: "wrong_state" | "invalid_answers" | "invalid_note" | "confirmation_required" | "invalid_request" | "send_back_limit" | "not_plain_text" | "too_long" | "not_changed",
+    readonly code: "wrong_state" | "invalid_answers" | "invalid_note" | "confirmation_required" | "invalid_request" | "send_back_limit" | "not_plain_text" | "too_long" | "not_changed" | "feature_call_running",
     readonly reason: string
   ) {
     super(reason);
@@ -524,6 +529,15 @@ export class JobService {
   private readonly versionGate: OllamaVersionGate | null;
   /** FR77: the queued job the scheduler handed over that waits for the version verdict (it holds the queue). */
   private gating: string | null = null;
+  /**
+   * FR101: feature-model calls waiting for or holding the one-at-a-time slot. While any is here no queued job starts (the
+   * scheduler is held) and a stopped or interrupted job is not resumed; feature calls take the slot one after another.
+   */
+  private featureCallsPending = 0;
+  /** FR101 / FR73: true while a feature-model call holds the slot (model load to reply or error); `isRunning()` is true then. */
+  private featureCallActive = false;
+  /** FR101: settles when the last feature-model call to ask for the slot has released it; the next one waits for it. */
+  private featureSlotTail: Promise<void> = Promise.resolve();
 
   /**
    * FR77: the Mac-config job model and num_ctx every job model call uses (default, when no config was given: the
@@ -565,7 +579,7 @@ export class JobService {
     this.store = new JobStore(jobsDir);
     // FR77: with an unusable job model config no job starts, so there is nothing to check the version for.
     this.versionGate = models.ollamaVersion && models.configRefusal === undefined ? new OllamaVersionGate(models.ollamaVersion, ollama, this.jobModelName, this.jobNumCtx, models.jobModel ? (name) => models.jobModel!.ensureLoaded(name, this.jobNumCtx) : undefined, models.config?.reviewModel) : null;
-    this.scheduler = new JobScheduler(this.store, queueMode, (job) => this.beginJob(job), () => this.gating !== null);
+    this.scheduler = new JobScheduler(this.store, queueMode, (job) => this.beginJob(job), () => this.gating !== null || this.featureCallsPending > 0);
     this.recover();
   }
 
@@ -730,6 +744,12 @@ export class JobService {
    * pre-start step on the job model, so it holds Ollama too: chat waits, and no reply is cut when the job then starts.
    */
   isRunning(): boolean {
+    // FR101: a feature-model call holding the slot is refused against like a running job.
+    return this.featureCallActive || this.jobHoldsModel();
+  }
+
+  /** FR73: `isRunning()` for jobs alone: some job is "running" or about to start running. A feature-model call waits while this is true. */
+  private jobHoldsModel(): boolean {
     const aboutToStart = this.starting.size > 0 || this.gating !== null || this.reviewSwapped.size > 0;
     return aboutToStart || this.store.list().some((job) => job.state === "running");
   }
@@ -983,6 +1003,10 @@ export class JobService {
     if (!job) return null;
     if (job.state !== "interrupted" && job.state !== "stopped") {
       throw new JobError("wrong_state", `The job is ${job.state}; only an interrupted or stopped job can be resumed.`);
+    }
+    // FR101: a feature-model call waiting for or holding the slot goes first.
+    if (this.featureCallsPending > 0) {
+      throw new JobError("feature_call_running", "The Mac is busy with a feature's model call — try again when it finishes.");
     }
     this.confirmPastReply(confirm);
     this.claim(job);
@@ -3606,20 +3630,58 @@ export class JobService {
    * FR101 / FR102: one feature-model call. The review model (FR82's) becomes the resident model through the model manager
    * (which unloads the job model), the request is sent with thinking on at the job num_ctx, and one FR41 line is written.
    * Throws (the caller pauses the feature) when the config is unusable or the load or the call fails.
+   *
+   * FR101 / FR73: the call takes the one-at-a-time slot a running job uses. It waits for earlier feature calls and while a job
+   * is running or about to start, then holds the slot (chat, web, deep research and model load/unload are refused as for a
+   * running job) until its reply or error; then queued jobs may start. `onWait(true)` is called when it has to wait (the Mac is
+   * busy) and `onWait(false)` once it takes the slot after waiting.
    */
-  async featureModelChat(messages: Array<{ role: "system" | "user" | "assistant"; content: string }>, format: Record<string, unknown>, attempt: number, step: "feature_question" | "feature_plan" = "feature_question"): Promise<string> {
-    const model = this.reviewModelName;
-    const numCtx = this.jobNumCtx;
-    const port = this.models.jobModel;
-    if (port) {
-      try {
-        await port.ensureLoaded(model, numCtx);
-      } catch (error) {
-        throw new Error(`The feature model ${model} could not be loaded: ${error instanceof Error ? error.message : String(error)}`);
+  async featureModelChat(
+    messages: Array<{ role: "system" | "user" | "assistant"; content: string }>,
+    format: Record<string, unknown>,
+    attempt: number,
+    step: "feature_question" | "feature_plan" = "feature_question",
+    onWait?: (waiting: boolean) => void
+  ): Promise<string> {
+    let waited = false;
+    const signalWait = (): void => {
+      if (waited) return;
+      waited = true;
+      onWait?.(true);
+    };
+    const mustWaitForFeature = this.featureCallsPending > 0;
+    this.featureCallsPending++;
+    const previous = this.featureSlotTail;
+    let release: () => void = () => {};
+    this.featureSlotTail = new Promise<void>((resolve) => (release = resolve));
+    try {
+      if (mustWaitForFeature || this.jobHoldsModel()) signalWait();
+      await previous;
+      while (this.jobHoldsModel()) {
+        signalWait();
+        await new Promise((resolve) => setTimeout(resolve, this.limits.featureWaitPollMs ?? FEATURE_WAIT_POLL_MS));
       }
+      this.featureCallActive = true;
+      if (waited) onWait?.(false);
+      const model = this.reviewModelName;
+      const numCtx = this.jobNumCtx;
+      const port = this.models.jobModel;
+      if (port) {
+        try {
+          await port.ensureLoaded(model, numCtx);
+        } catch (error) {
+          throw new Error(`The feature model ${model} could not be loaded: ${error instanceof Error ? error.message : String(error)}`);
+        }
+      }
+      const request: OllamaChatRequest = { model, messages, format, options: { num_ctx: numCtx }, think: true };
+      return await this.chatLogged(request, step, attempt);
+    } finally {
+      this.featureCallActive = false;
+      this.featureCallsPending--;
+      release();
+      // FR101: queued jobs start as they would have once no feature call holds or waits for the slot.
+      this.scheduler.kick();
     }
-    const request: OllamaChatRequest = { model, messages, format, options: { num_ctx: numCtx }, think: true };
-    return this.chatLogged(request, step, attempt);
   }
 
   /**

@@ -3,7 +3,7 @@
  * answer with a suggested split. The validator never throws; `runFeaturePlan` asks up to 3 times and moves the feature on.
  */
 
-import { buildFeatureQuestionPrompt, type FeatureQuestionDeps } from "./featureQuestions";
+import { buildFeatureQuestionPrompt, featureWaitSignal, type FeatureQuestionDeps } from "./featureQuestions";
 import type { Feature, FeaturePlan, FeatureTooBigPlan } from "./featureStore";
 import { checkProposal, proposalSchema, readStepLibrary, readStepLibraryEntries, renderFeature, renderPlainText, type Proposal } from "./scenarios";
 import { readServerStepLibrary } from "./stepLibrary";
@@ -184,7 +184,7 @@ export async function runFeaturePlan(deps: FeatureQuestionDeps, id: string): Pro
     ];
     let detail = "";
     for (let attempt = 1; attempt <= MAX_FEATURE_PLAN_ATTEMPTS; attempt++) {
-      const content = await deps.chat(messages, schema, attempt, "feature_plan");
+      const content = await deps.chat(messages, schema, attempt, "feature_plan", featureWaitSignal(deps, id, stillPlanning));
       let parsed: unknown;
       try {
         parsed = JSON.parse(content);

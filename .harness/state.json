@@ -39324,7 +39324,17 @@
             "reason_code": "DIFFICULT_CONCURRENCY",
             "detail": "one in-memory slot shared across the job scheduler, resume and feature question/plan calls; waiting and release must be race-free"
           },
-          "attempts": []
+          "attempts": [
+            {
+              "attempt": 4,
+              "tier": "Top",
+              "model": "opus",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M56-T1-verifier.log",
+              "note": "bun test 13 files 84 pass 0 fail; tsc clean; no pre-existing test edited. Worker flagged: a job waiting for an owner answer (package/library-step/task question) returns to running without startJob, so it could overlap a feature call -> routed as T3."
+            }
+          ]
         }
       ],
       "reviews": [],

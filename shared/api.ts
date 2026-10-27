@@ -419,6 +419,8 @@ export interface FeatureView {
   questions?: FeatureQuestionView[];
   /** FR101: why the feature is paused, in words. */
   pause_reason?: string;
+  /** FR101: true while the feature's model call waits for a running job (the Mac is busy). */
+  waiting_for_mac?: boolean;
   /** FR103: the plan waiting for approval. */
   plan?: FeaturePlanView | FeatureTooBigPlanView;
   /** FR103: plans the owner rejected, each with the note. */

@@ -69,8 +69,17 @@ export const FEATURE_QUESTION_INSTRUCTION =
   'as JSON {"enough": false, "question": "...", "options": [{"label": "...", "suggested": true}]}. ' +
   'When you have enough to plan the feature, reply {"enough": true}. Reply with JSON only.';
 
-/** The call a question makes: the feature model's chat, supplied by the job service. */
-export type FeatureModelChat = (messages: Array<{ role: "system" | "user" | "assistant"; content: string }>, format: Record<string, unknown>, attempt: number, step?: "feature_question" | "feature_plan") => Promise<string>;
+/**
+ * The call a question makes: the feature model's chat, supplied by the job service. FR101: `onWait(true)` when the call has to
+ * wait for the Mac (a running job or another feature's call), `onWait(false)` once it starts after waiting.
+ */
+export type FeatureModelChat = (
+  messages: Array<{ role: "system" | "user" | "assistant"; content: string }>,
+  format: Record<string, unknown>,
+  attempt: number,
+  step?: "feature_question" | "feature_plan",
+  onWait?: (waiting: boolean) => void
+) => Promise<string>;
 
 export interface FeatureQuestionDeps {
   store: FeatureStore;
@@ -80,6 +89,18 @@ export interface FeatureQuestionDeps {
   projectFolder: (name: string) => string | null;
   /** FR103: called when the model's "enough" reply has put the feature in `planning`. */
   onPlanning?: (id: string) => void;
+  /** FR101: the feature's model call waits for the Mac (true) or has started after waiting (false). */
+  onWait?: (id: string, waiting: boolean) => void;
+}
+
+/**
+ * FR101: the `onWait` a feature's call passes on: the waiting flag is set only while the feature is still in the call's state
+ * (`still`), and cleared in any state, so a late signal never marks a feature that has moved on.
+ */
+export function featureWaitSignal(deps: FeatureQuestionDeps, id: string, still: () => unknown): (waiting: boolean) => void {
+  return (waiting) => {
+    if (!waiting || still()) deps.onWait?.(id, waiting);
+  };
 }
 
 /** The user message: the description, the code map, the step library, the scenario names and every earlier question with its answer. */
@@ -133,7 +154,7 @@ export async function runFeatureQuestion(deps: FeatureQuestionDeps, id: string):
     ];
     let detail = "";
     for (let attempt = 1; attempt <= MAX_FEATURE_QUESTION_ATTEMPTS; attempt++) {
-      const content = await deps.chat(messages, FEATURE_QUESTION_SCHEMA as unknown as Record<string, unknown>, attempt);
+      const content = await deps.chat(messages, FEATURE_QUESTION_SCHEMA as unknown as Record<string, unknown>, attempt, undefined, featureWaitSignal(deps, id, stillAsking));
       let parsed: unknown;
       try {
         parsed = JSON.parse(content);
