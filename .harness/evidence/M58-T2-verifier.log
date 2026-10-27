@@ -1,0 +1,12 @@
+Commit: 546819c4d7f3fffce6dbd36b04479d44dac30c96
+Command: cd server && bun test src/http/featureRewrite.test.ts src/http/featureJobs.test.ts src/http/featureJobsApprove.test.ts src/http/featurePlanApproval.test.ts src/http/featureSlot.test.ts src/jobs/featureHandoff.test.ts
+bun test v1.4.0 (1381054db)
+
+ 28 pass
+ 0 fail
+ 286 expect() calls
+Ran 28 tests across 6 files. [27.57s]
+EXIT STATUS: 0
+
+Command: cd server && bunx tsc --noEmit -p .
+EXIT STATUS: 0

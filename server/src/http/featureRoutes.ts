@@ -8,6 +8,7 @@ import { MAX_FEATURE_QUESTIONS, runFeatureQuestion, type FeatureModelChat, type 
 import { runFeaturePlan } from "../jobs/featurePlan";
 import { createFeatureBranch } from "../jobs/worktree";
 import { onFeatureJobApproved, startFeatureJob } from "../jobs/featureJobs";
+import { makeFeatureJobWithRewrite } from "../jobs/featureRewrite";
 import type { JobService } from "../jobs/jobs";
 import { listProjects, readProjectsConfig } from "../jobs/projects";
 import type { Route } from "./server";
@@ -36,9 +37,26 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
     }
   };
   // FR104: an approved feature job moves the feature on (branch, next job, or done); jobs stay ordinary.
+  const createJob = (p: { name: string; language: string }, r: string, link: { id: string; index: number; total: number; branch: string }, record?: Parameters<JobService["create"]>[3]) =>
+    jobService!.create(p, r, link, record);
+  // FR105: with the rewrite on (and a feature model), each feature job is made after the feature model rewrote its request, in the background.
+  const rewriteJobs = Boolean(options.featureJobs && options.featureRewrite && featureModel && jobService);
+  const makeRewrittenJob = (featureId: string, index: number): Promise<void> =>
+    makeFeatureJobWithRewrite(
+      {
+        store,
+        createJob,
+        chat: featureModel!,
+        projectFolder,
+        getJob: (id) => jobService!.get(id),
+        onWait: (id, waiting) => void store.update(id, { waiting_for_mac: waiting }),
+      },
+      featureId,
+      index
+    );
   if (options.featureJobs && jobService) {
     jobService.onSignOffApproved((job) =>
-      onFeatureJobApproved({ store, projectFolder, createJob: (p, r, link) => jobService.create(p, r, link) }, job)
+      onFeatureJobApproved({ store, projectFolder, createJob, makeJob: rewriteJobs ? makeRewrittenJob : undefined }, job)
     );
   }
   const deps = (featureModel: FeatureModelChat): FeatureQuestionDeps => ({
@@ -189,9 +207,18 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
         }
         // FR104: right after the branch, the feature's first job (only with `featureJobs`; without it, as in M55).
         if (!options.featureJobs) return json(running);
+        if (rewriteJobs && running) {
+          // FR105: answer at once; job 1 is made in the background after its request is rewritten.
+          const total = feature.plan.jobs.length;
+          const answer = store.update(feature.id, { progress: `job 1 of ${total}`, current_job: 1 }) ?? running;
+          void makeRewrittenJob(feature.id, 1).catch((error) =>
+            store.update(feature.id, { state: "paused", pause_reason: `The feature's first job could not be made: ${error instanceof Error ? error.message : String(error)}` })
+          );
+          return json(answer);
+        }
         try {
           if (!jobService) throw new Error("jobs are not available");
-          return json(startFeatureJob({ store, createJob: (p, r, link) => jobService.create(p, r, link) }, feature.id, 1).feature);
+          return json(startFeatureJob({ store, createJob }, feature.id, 1).feature);
         } catch (error) {
           const reason = `The feature's first job could not be made: ${error instanceof Error ? error.message : String(error)}`;
           store.update(feature.id, { state: "paused", pause_reason: reason });

@@ -4,6 +4,8 @@
  * working tree or index: only `rev-parse` and `worktree add` run in the project folder.
  */
 
+import { mkdtempSync, rmSync } from "fs";
+import { tmpdir } from "os";
 import { join } from "path";
 
 export interface JobWorktree {
@@ -50,6 +52,26 @@ export async function createFeatureBranch(projectFolder: string, featureId: stri
   const branch = `ken-code/feature-${featureId}`;
   await run("git branch", projectFolder, ["git", "branch", branch, base_commit]);
   return { branch, base_commit };
+}
+
+/**
+ * FR105: runs `fn` on a temporary detached worktree of `branch` (under the system temp directory), so the code as it is on the branch
+ * can be read without touching the project folder's own checkout. The worktree is always removed, also when `fn` throws.
+ */
+export async function withBranchCheckout<T>(projectFolder: string, branch: string, fn: (dir: string) => Promise<T>): Promise<T> {
+  const holder = mkdtempSync(join(tmpdir(), "branch-checkout-"));
+  const dir = join(holder, "checkout");
+  try {
+    await run("git worktree add", projectFolder, ["git", "worktree", "add", "--detach", dir, `refs/heads/${branch}`]);
+    try {
+      return await fn(dir);
+    } finally {
+      await run("git worktree remove", projectFolder, ["git", "worktree", "remove", "--force", dir]).catch(() => {});
+    }
+  } finally {
+    rmSync(holder, { recursive: true, force: true });
+    await run("git worktree prune", projectFolder, ["git", "worktree", "prune"]).catch(() => {});
+  }
 }
 
 /** The commit a local branch points at, in the project folder (`git rev-parse --verify`). */

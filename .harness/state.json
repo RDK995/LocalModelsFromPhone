@@ -39666,7 +39666,30 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M58-T1",
+          "title": "build FR105's handoff note from the feature branch (git numstat, added names, approved scenario names, last job ending), capped by shortening earliest jobs first",
+          "packet": ".harness/tasks/M58-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new module building the note from git data and records with a size cap; clear unit-test oracle against a real temporary git repo"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS (narrow gap accepted)",
+              "evidence": ".harness/evidence/M58-T1-verifier.log",
+              "note": "bun test 2 files 16 pass 0 fail; tsc clean; no pre-existing test edited. Verifier flagged one packet-level gap: the earlier_plans marker is on the Feature (cast), not on a Job record. Orchestrator judged it against M58-AC1 (no failed/thrown-away attempt's MODEL CONVERSATION): conversation markers sit in every job's model_calls request/reply, a rejected proposal and a thrown-away job's records and are asserted absent; the builder reads no earlier_plans. Accepted; left for the reviewer to weigh. Commit 546819c4."
+            }
+          ]
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],

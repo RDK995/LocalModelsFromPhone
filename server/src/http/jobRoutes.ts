@@ -45,6 +45,8 @@ export interface JobsOptions {
   featurePlanning?: boolean;
   /** FR104: approving a feature's plan makes the feature's first job (on the feature branch). Off unless true; off, plan approval only makes the branch. */
   featureJobs?: boolean;
+  /** FR105: before each feature job is made, the feature model rewrites the planned request (with a handoff note). Off unless true; needs `featureJobs` and a feature model. */
+  featureRewrite?: boolean;
 }
 
 function json(data: unknown, status = 200): Response {

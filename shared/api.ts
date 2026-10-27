@@ -358,6 +358,12 @@ export interface JobView {
   deleted_at?: string;
   /** FR104: set on a job made by a feature; its worktree starts from the feature branch. */
   feature?: { id: string; index: number; total: number; branch: string };
+  /** FR105: on a feature job made with the rewrite on: the plan's request (`request` is the rewritten one, or the same on fallback). */
+  planned_request?: string;
+  /** FR105: whether the feature model rewrote the planned request or the planned request was used. */
+  request_rewrite?: { outcome: "rewritten" } | { outcome: "fell_back"; reason: string };
+  /** FR105: the handoff note the rewrite was given. */
+  handoff_note?: string;
   /** FR93: what happened, oldest first (mirrors the server's JobEvent); the progress pop-up's commentary reads it. */
   events?: Array<{ at: string; kind: string; detail?: string }>;
   /** FR93: tasks split into smaller ones, oldest first; the commentary reads `task` and `into`. */

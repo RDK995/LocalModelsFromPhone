@@ -75,6 +75,16 @@ export interface JobModelRequest {
   format?: unknown;
 }
 
+/** FR105: how a feature job's request came to be. */
+export type RequestRewrite = { outcome: "rewritten" } | { outcome: "fell_back"; reason: string };
+
+/** FR105: the fields a feature job made with the rewrite on carries from its first save. */
+export interface FeatureJobRequestRecord {
+  planned_request: string;
+  request_rewrite: RequestRewrite;
+  handoff_note: string;
+}
+
 export interface JobEvent {
   at: string;
   kind: string;
@@ -281,6 +291,12 @@ export interface Job {
   deleted_at?: string;
   /** FR104: set on a job made by a feature; its worktree starts from the feature branch. */
   feature?: { id: string; index: number; total: number; branch: string };
+  /** FR105: on a feature job made with the rewrite on: the plan's request (`request` is the rewritten one, or the same on fallback). */
+  planned_request?: string;
+  /** FR105: whether the feature model rewrote the planned request or the planned request was used. */
+  request_rewrite?: RequestRewrite;
+  /** FR105: the handoff note the rewrite was given (also given to the job's question and scenario calls). */
+  handoff_note?: string;
   model_calls: JobModelCall[];
   events: JobEvent[];
 }

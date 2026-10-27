@@ -77,7 +77,7 @@ export type FeatureModelChat = (
   messages: Array<{ role: "system" | "user" | "assistant"; content: string }>,
   format: Record<string, unknown>,
   attempt: number,
-  step?: "feature_question" | "feature_plan",
+  step?: "feature_question" | "feature_plan" | "feature_rewrite",
   onWait?: (waiting: boolean) => void
 ) => Promise<string>;
 

@@ -4,7 +4,7 @@
  * The feature's record then says which job it is on ("job <n> of <m>").
  */
 
-import type { Job } from "./jobStore";
+import type { FeatureJobRequestRecord, Job } from "./jobStore";
 import { branchTip, fastForwardBranch } from "./worktree";
 import { FeatureStore, type Feature } from "./featureStore";
 
@@ -14,12 +14,19 @@ export interface FeatureJobDeps {
   createJob: (
     project: { name: string; language: string },
     request: string,
-    feature: { id: string; index: number; total: number; branch: string }
+    feature: { id: string; index: number; total: number; branch: string },
+    featureRequest?: FeatureJobRequestRecord
   ) => Job;
 }
 
 /** Makes job `index` (1-based) of the feature's plan and records it on the feature. Throws, with words, when it cannot. */
-export function startFeatureJob(deps: FeatureJobDeps, featureId: string, index: number): { feature: Feature; job: Job } {
+export function startFeatureJob(
+  deps: FeatureJobDeps,
+  featureId: string,
+  index: number,
+  /** FR105: the request to make the job with (rewritten or planned) and the fields recorded on it; without it, the planned request. */
+  made?: { request: string; record: FeatureJobRequestRecord }
+): { feature: Feature; job: Job } {
   const feature = deps.store.get(featureId);
   if (!feature) throw new Error("The feature can no longer be found.");
   const plan = feature.plan;
@@ -28,12 +35,12 @@ export function startFeatureJob(deps: FeatureJobDeps, featureId: string, index: 
   const planned = plan.jobs[index - 1];
   if (!planned) throw new Error(`The plan has no job ${index}.`);
   const total = plan.jobs.length;
-  const job = deps.createJob({ name: feature.project, language: feature.language }, planned.request, {
-    id: feature.id,
-    index,
-    total,
-    branch: feature.branch,
-  });
+  const job = deps.createJob(
+    { name: feature.project, language: feature.language },
+    made?.request ?? planned.request,
+    { id: feature.id, index, total, branch: feature.branch },
+    made?.record
+  );
   const updated = deps.store.update(feature.id, {
     state: "running",
     jobs: [...(feature.jobs ?? []), { id: job.id, title: planned.title }],
@@ -46,6 +53,8 @@ export function startFeatureJob(deps: FeatureJobDeps, featureId: string, index: 
 export interface FeatureApprovalDeps extends FeatureJobDeps {
   /** The project's folder by name, or null. */
   projectFolder: (name: string) => string | null;
+  /** FR105: makes job `index` with the feature model's rewrite (never throws on a failed rewrite); only set with `featureRewrite`. */
+  makeJob?: (featureId: string, index: number) => Promise<unknown>;
 }
 
 /**
@@ -73,9 +82,17 @@ export async function onFeatureJobApproved(deps: FeatureApprovalDeps, job: Job):
     deps.store.update(feature.id, { state: "done", done_at: new Date().toISOString(), progress: `job ${link.total} of ${link.total}` });
     return;
   }
+  const next = link.index + 1;
+  const pauseUnmade = (error: unknown) =>
+    pause(`Job ${next} could not be made: ${error instanceof Error ? error.message : String(error)}`);
+  if (deps.makeJob) {
+    // FR105: the rewrite is a long model call, so the next job is made in the background; the sign-off does not wait for it.
+    void deps.makeJob(feature.id, next).catch(pauseUnmade);
+    return;
+  }
   try {
-    startFeatureJob(deps, feature.id, link.index + 1);
+    startFeatureJob(deps, feature.id, next);
   } catch (error) {
-    pause(`Job ${link.index + 1} could not be made: ${error instanceof Error ? error.message : String(error)}`);
+    pauseUnmade(error);
   }
 }

@@ -12,7 +12,7 @@ import { JOB_MODEL, JOB_NUM_CTX, JOB_NUM_PREDICT, MAX_JOB_MS, MAX_SETUP_MS, MAX_
 import { LiveWords, type LiveWordsView } from "./liveWords";
 import { QUESTIONS_SCHEMA, validateQuestions, type Question } from "./jobQuestions";
 import { OllamaVersionGate, type StartVerdict } from "./jsonValidity";
-import { DEFAULT_WORKTREES_DIR, JobStore, type Job, type JobAnswer, type JobProposal, type LibraryStepRequest, type MislabelSendBack, type MislabelSign, type PackageRequest, type TaskQuestion } from "./jobStore";
+import { DEFAULT_WORKTREES_DIR, JobStore, type FeatureJobRequestRecord, type Job, type JobAnswer, type JobProposal, type LibraryStepRequest, type MislabelSendBack, type MislabelSign, type PackageRequest, type TaskQuestion } from "./jobStore";
 import { INSTALL_TIMEOUT_MS, MANIFEST_FILES, installCommand, runInstall, validatePackageRequest, type InstallRunner, type PackageRequestInput } from "./packageInstall";
 import { DEFAULT_QUEUE_MODE, JobScheduler, type QueueMode } from "./jobQueue";
 import { TYPESCRIPT_COMMANDS, PYTHON_COMMANDS, TYPESCRIPT_FILE_COMMANDS, PYTHON_FILE_COMMANDS } from "./createProject";
@@ -684,7 +684,10 @@ export class JobService {
     this.store.save(job);
   }
 
-  create(project: { name: string; language: string }, request: string, feature?: { id: string; index: number; total: number; branch: string }): Job {
+  create(project: { name: string; language: string }, request: string,
+    feature?: { id: string; index: number; total: number; branch: string },
+    featureRequest?: FeatureJobRequestRecord
+  ): Job {
     const at = now();
     const job: Job = {
       id: crypto.randomUUID(),
@@ -718,7 +721,16 @@ export class JobService {
       model_calls: [],
       events: [{ at, kind: "created" }],
       ...(feature ? { feature } : {}),
+      ...(featureRequest ? { ...featureRequest } : {}),
     };
+    if (featureRequest) {
+      const rewritten = featureRequest.request_rewrite.outcome === "rewritten";
+      job.events.push({
+        at,
+        kind: rewritten ? "request_rewritten" : "request_rewrite_failed",
+        ...(featureRequest.request_rewrite.outcome === "fell_back" ? { detail: featureRequest.request_rewrite.reason } : {}),
+      });
+    }
     this.save(job);
     this.resumeSetupClock(job.id);
     this.enqueue(job.id, () => this.askQuestions(job.id, project.language));
@@ -3662,7 +3674,7 @@ export class JobService {
     messages: Array<{ role: "system" | "user" | "assistant"; content: string }>,
     format: Record<string, unknown>,
     attempt: number,
-    step: "feature_question" | "feature_plan" = "feature_question",
+    step: "feature_question" | "feature_plan" | "feature_rewrite" = "feature_question",
     onWait?: (waiting: boolean) => void
   ): Promise<string> {
     let waited = false;
@@ -3696,7 +3708,7 @@ export class JobService {
         }
       }
       const request: OllamaChatRequest = { model, messages, format, options: { num_ctx: numCtx }, think: true };
-      return await this.chatLogged(request, step, attempt);
+      return await this.chatLogged(request, step as JobCallLog["step"], attempt);
     } finally {
       this.featureCallActive = false;
       this.featureCallsPending--;
