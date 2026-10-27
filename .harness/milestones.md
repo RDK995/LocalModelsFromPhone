@@ -2242,16 +2242,21 @@ Criterion evidence: AC1 featureChecks.test.ts + featureChecksRun.test.ts (T1, T2
 
 Cycle 1: CHANGES REQUIRED (SUBSTANTIVE) — report .harness/reviews/M59-cycle1.md, validation log .harness/evidence/M59-review.log (87 pass / 0 fail over 14 files, tsc clean). Findings: 1 IMPORTANT (JobsOptions.featureChecks never turned on in server/src/index.ts), 2 OPTIONAL (background runs not serialised; no Python starter-kit case).
 Pre-correction: 81e32ac605529f98d5a853f853366cbed6e63955
+Cycle 1 corrections: F1 (IMPORTANT 1) — Cheap attempt 1 (haiku), PASS; verifier PASS: featureChecksRun+featureChecks 8/0 exit 0, tsc clean, grep one line (.harness/evidence/M59-F1-verifier.log); commit da061b77. OPTIONAL 1 and 2 not routed (recorded under Follow-ups).
+Files changed by the corrections (git diff --name-only 81e32ac6 HEAD): server/src/index.ts (named by IMPORTANT 1); .harness/ only otherwise (packet M59-F1.md, F1 logs, milestones.md, the review report and review log). No file outside the findings changed.
 
 ### Review Cycles
 
-0
+1
 
 ### Follow-ups
 
 - Size/shape: 4 criteria (run it); shape OK (HTTP feature data over a starter-kit project). Operational signals: none.
 - Ordering: Planned 2026-10-26 after requirements commit 21076d0b (FR100-FR108, AC100-AC105), plan closed on the owner's word 94ff665a. Order M53 (ask + hold, walking skeleton) -> M54 (questions) -> M55 (plan + approval + branch) -> M56 (shared slot + restart, before any feature job runs) -> M57 (jobs from the feature branch, done) -> M58 (handoff note + rewrite) -> M59 (feature checks + record) -> M60 (pauses and stop) -> M61-M63 (phone; M63 closes the batch with AC104) -> M64 (live, AC105). Server slices first, each demonstrable over HTTP, so the phone builds on settled routes; the riskiest server integration (jobs running from a feature branch, M57) comes before the deepening slices.
 - Pickup check 2026-10-27: 4 criteria, shape OK. Reconnaissance found one signal, PRODUCTION_FILES_GT_8 (featureChecks.ts new, featureJobs.ts, featureStore.ts, featureRoutes.ts, featureQuestions.ts, featurePlan.ts, featureRewrite.ts, jobs.ts, jobStore.ts, jobRoutes.ts, shared/api.ts, a JobsOptions flag); seam checked: AC4's record touches most of them with small optional-field edits and the outcome is one feature flow over HTTP; not split.
+- Review cycle 1 OPTIONAL 1: background check runs from back-to-back approvals are not serialised; a late run N could overwrite checks_progress after run N+1 (featureJobs.ts onFeatureJobApproved). Fix: chain runs per feature or only set checks_progress when after_job >= latest. Natural home: M60.
+- Review cycle 1 OPTIONAL 2: runFeatureChecks' Python path (uv sync --frozen, behave --name, 'n undefined' detection) has no test; add a Python starter-kit case to featureChecks.test.ts.
+- milestones.md is ~2460 lines, far past the ~400-line archiving threshold; archiving settled milestones was not done in this fix cycle (scope) and is owed in a planning phase.
 - Interpretation recorded: one feature-check run per feature-job approval; the last approval's run is the "once more at the last" run and is the final result shown when done. Checks run in the background behind a new JobsOptions.featureChecks flag (off in existing tests), via the project's scenario command with the checks file path and --name per check, in a temporary detached checkout.
 - Job outcomes other than "approved" (stuck, not agreed, thrown away pausing the feature) belong to FR106/M60; M59 records "approved" outcomes only.
 

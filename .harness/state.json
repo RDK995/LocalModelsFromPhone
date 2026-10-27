@@ -39800,7 +39800,7 @@
       ],
       "traces": "FR107, FR108, FR66, AC101, AC102",
       "status": "REVIEW",
-      "review_cycles": 0,
+      "review_cycles": 1,
       "review_override": null,
       "baseline": "1abd6b093b3da19ebe36e000a650e9098ebe8271 on m59-feature-checks-and-record",
       "as_built": null,
@@ -39944,9 +39944,54 @@
               "note": "Escalated: tier. Added optional rewritten_request; test asserts it and handoff_note content from the on-disk JSON. 7 files 39/0, tsc clean, no pre-existing test edited. Commit dd4fce1a."
             }
           ]
+        },
+        {
+          "id": "M59-F1",
+          "title": "review cycle 1 IMPORTANT 1: turn on JobsOptions.featureChecks in server/src/index.ts",
+          "packet": ".harness/tasks/M59-F1.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "one-line option flag mirroring the four existing feature flags; typecheck + grep + focused tests"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M59-F1-verifier.log",
+              "note": "featureChecksRun+featureChecks 8/0, tsc clean, one added line. Commit da061b77."
+            }
+          ]
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "CHANGES REQUIRED",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "1abd6b09..81e32ac6",
+          "artifact": ".harness/reviews/M59-cycle1.md",
+          "validation_log": ".harness/evidence/M59-review.log",
+          "findings": {
+            "blocker": 0,
+            "important": 1,
+            "optional": 2
+          },
+          "pre_correction": "81e32ac605529f98d5a853f853366cbed6e63955",
+          "corrections_changed": [
+            "server/src/index.ts"
+          ],
+          "note": "87/0 over 14 files, tsc clean. IMPORTANT 1 corrected by F1 (da061b77); OPTIONALs recorded as follow-ups.",
+          "tier": "Top",
+          "model": "opus",
+          "reason_code": "CROSS_CUTTING",
+          "tier_note": "Reviewer tier is not stated in the report; recorded from the routing rule (T3 and T4 reached Top/opus). Confirm against the skill dispatch if it differs."
+        }
+      ],
       "findings": [],
       "validation": [
         {
@@ -39957,7 +40002,11 @@
           "scope": "focused milestone validation for the reviewer to run once (owner rule: no full suite per milestone; full suite at M63)"
         }
       ],
-      "follow_ups": [],
+      "follow_ups": [
+        "Review cycle 1 OPTIONAL 1: serialise background check runs per feature (or only set checks_progress when after_job >= latest).",
+        "Review cycle 1 OPTIONAL 2: add a Python starter-kit case to featureChecks.test.ts (uv sync, behave --name, undefined detection).",
+        "milestones.md past the ~400-line archiving threshold; archiving owed in a planning phase."
+      ],
       "complexity_signals": [
         "PRODUCTION_FILES_GT_8"
       ],
