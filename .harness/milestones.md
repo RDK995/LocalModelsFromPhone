@@ -2267,9 +2267,128 @@ Cycle 1: PASS (tier Mid, model sonnet, reason ORDINARY_IMPLEMENTATION: T1/T3/T4/
 - Process: stackChildren.test.ts has failed since M61 T2 (7afefeb2), missed because M61/M62 focused Tests lines did not include it; packets touching mobile/src/app/_layout.tsx should include it (same lesson as M51zzzl).
 - milestones.md stays over 400 lines (2314) after archiving M61 at this phase's open: every other settled milestone is already a stub.
 
+## M63a — Through the server, "delete all dead jobs" deletes only dead single jobs and leaves every feature job in place
+
+Status: TODO
+
+### Outcome
+
+FR110 on the server (AC107). POST /v1/jobs/delete-dead, with and without a project, deletes only dead single jobs (jobs not made by a feature); a job made by a feature, dead or not (for example a stuck attempt that was tried again), is never deleted by it and stays in its feature's record; the count it returns covers only the single jobs it deleted. Deleting one job by itself (POST /v1/jobs/{id}/delete, FR96) is unchanged, including for a dead feature job. Server only (C4, C16 as M51zzzi). Existing tests (AC108): an existing test may be updated only where it pins the replaced behaviour (features listed above single jobs in one list; both forms on one screen; delete-all removing feature jobs; owner OK 2026-10-27), and each such edit is listed by file and test name in Evidence; any other existing-test edit needs the owner's OK first - stop and ask. New tests are added freely. Focused tests only in this milestone (owner 2026-10-18); server typecheck, the full server suite, mobile typecheck and the full mobile suite run once, at the end of the batch (AC108, M63c). Planned 2026-10-27 from requirements 28b3e9c7 (FR109-FR110, AC106-AC108), inserted before M64. Signals: none (C4/C16, about 1-2 production files, 2-3 worker tasks).
+
+Owns: FR110. Traces to: FR110, FR96, FR98, AC107, AC108.
+
+### Architecture
+
+C4, C16 (jobs and projects, D-M36-1)
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63a-AC1**: Server tests over HTTP show POST /v1/jobs/delete-dead without a project deletes every dead single job and no feature job, dead or not, and the count it returns covers only the single jobs deleted (AC107).
+- [ ] **M63a-AC2**: Server tests over HTTP show POST /v1/jobs/delete-dead with a project deletes that project's dead single jobs and no feature job, dead or not, leaving other projects' jobs alone (AC107).
+- [ ] **M63a-AC3**: Server tests over HTTP show POST /v1/jobs/{id}/delete on a dead job made by a feature still deletes it as FR96 says (AC107).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Size/shape: 3 criteria (run it); shape OK (HTTP entry point). Operational signals: none.
+- Ordering: Planned 2026-10-27 after requirements commit 28b3e9c7 (FR109-FR110, AC106-AC108, AC105 amended), inserted before M64 (suffixed after M63, not renumbered). Order M63a (server: delete-all-dead leaves feature jobs, FR110, demonstrable over HTTP) -> M63b (phone: Features|Jobs tabs, Jobs tab single jobs only, one form per tab, empty-tab words) -> M63c (phone: closed feature cards that open to their jobs + Open feature, then the batch's full server and mobile suites, AC108) -> M64 (live phone redo from step 0, AC105). Server slice first so the Jobs tab's delete-all link sits on settled server behaviour; tabs before cards because the cards live inside the Features tab.
+
+## M63b — The Jobs screen opens on a Features tab left of a Jobs tab, the Jobs tab lists only single jobs, and each tab shows only its own new-item form
+
+Status: TODO
+
+### Outcome
+
+FR109 tabs, Jobs tab and forms on the phone (AC106 part). Under FR90's filter row the Jobs screen has two tabs, Features on the left and Jobs on the right; it always opens on Features, from the menu and from a project tap (FR89), and the chosen tab is not stored on the phone; the filter applies to both tabs. The Jobs tab lists only single jobs, otherwise as today (FR90, FR96, FR98), and its small "Delete all dead jobs" link covers only the dead single jobs shown (FR110, served by M63a). The Features tab shows only the New feature form and the Jobs tab only the New job form, each hidden with words under "All" and for a not-ready project as FR99 says; a project held by a feature still refuses as FR100 says. An empty tab says so in words. In this slice the Features tab lists features as the screen does today; the closed/open cards are M63c. Phone only (C1, C2). Existing tests (AC108): an existing test may be updated only where it pins the replaced behaviour (features listed above single jobs in one list; both forms on one screen; delete-all removing feature jobs; owner OK 2026-10-27), and each such edit is listed by file and test name in Evidence; any other existing-test edit needs the owner's OK first - stop and ask. New tests are added freely. Focused tests only in this milestone (owner 2026-10-18); server typecheck, the full server suite, mobile typecheck and the full mobile suite run once, at the end of the batch (AC108, M63c). Signals: none (C1/C2, about 2-3 production files, 3 worker tasks).
+
+Owns: none (traces only). Traces to: FR109, FR110, FR89, FR90, FR98, FR99, FR100, AC106.
+
+### Architecture
+
+C1, C2
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63b-AC1**: Mobile tests show the Jobs screen has Features and Jobs tabs under the filter row with Features on the left, opens on Features both from the menu and from a project tap without storing the chosen tab, and applies the filter to both tabs (AC106).
+- [ ] **M63b-AC2**: Mobile tests show the Jobs tab lists no job made by a feature, lists single jobs as before, and its "Delete all dead jobs" link counts and confirms only the dead single jobs shown (AC106, FR110).
+- [ ] **M63b-AC3**: Mobile tests show the Features tab shows only the New feature form and the Jobs tab only the New job form, each hidden with words under "All" and for a not-ready project as FR99 says (AC106).
+- [ ] **M63b-AC4**: Mobile tests show the Features tab says so in words when the filter has no features, and the Jobs tab says so in words when the filter has no single jobs (AC106).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Size/shape: 4 criteria (run it); shape OK (mobile tests over the Jobs screen calling the real client). Operational signals: none.
+- Ordering: Planned 2026-10-27 after requirements commit 28b3e9c7 (FR109-FR110, AC106-AC108, AC105 amended), inserted before M64 (suffixed after M63, not renumbered). Order M63a (server: delete-all-dead leaves feature jobs, FR110, demonstrable over HTTP) -> M63b (phone: Features|Jobs tabs, Jobs tab single jobs only, one form per tab, empty-tab words) -> M63c (phone: closed feature cards that open to their jobs + Open feature, then the batch's full server and mobile suites, AC108) -> M64 (live phone redo from step 0, AC105). Server slice first so the Jobs tab's delete-all link sits on settled server behaviour; tabs before cards because the cards live inside the Features tab.
+
+## M63c — On the Features tab each feature is a closed card that opens to show its jobs and an Open feature button, and the batch's full server and mobile suites pass
+
+Status: TODO
+
+### Outcome
+
+FR109 feature cards on the phone (AC106 rest), then the end of batch (AC108). One card per feature that follows the filter, newest first, naming its project under "All"; every card starts closed each time the screen opens. Closed: title, a bar with one part per planned job (done / running / not started), the state in words (FR100, "job n of m" while running), "n of m checks pass" (FR107), and "Job n of m: waiting for you" when the current job waits for the owner (questions, checks, package request or sign-off). Tapping opens it and tapping again closes it. Open: the planned jobs in order with their states; a started job opens its existing job screen (latest attempt when tried more than once); a not-started job shows its planned request and what it builds on; an "Open feature >" button opens the existing feature screen (FR108). FR109 is phone only: if the feature list lacks per-job detail the phone uses the existing feature detail route; any server change needed is a stop-and-ask. Then AC108: server typecheck and the full server suite (about 25+ minutes; foreground groups of about 20 files, never in the background), mobile typecheck and the full mobile suite, all pass with counts recorded. Existing tests (AC108): an existing test may be updated only where it pins the replaced behaviour (features listed above single jobs in one list; both forms on one screen; delete-all removing feature jobs; owner OK 2026-10-27), and each such edit is listed by file and test name in Evidence; any other existing-test edit needs the owner's OK first - stop and ask. New tests are added freely. Focused tests only in this milestone (owner 2026-10-18); server typecheck, the full server suite, mobile typecheck and the full mobile suite run once, at the end of the batch (AC108, M63c). Signals: none (C1/C2, about 2-3 production files, 3-4 worker tasks; one outcome plus its batch-closing check, as M63 and M51zzzn).
+
+Owns: FR109. Traces to: FR109, FR108, FR107, FR100, AC106, AC108.
+
+### Architecture
+
+C1, C2
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63c-AC1**: Mobile tests show each feature card, newest first and naming its project under "All", starts closed every time the screen opens and, closed, shows the title, a bar with one part per planned job (done / running / not started), the state in words ("job n of m" while running), "n of m checks pass", and "Job n of m: waiting for you" when the current job waits for the owner (AC106).
+- [ ] **M63c-AC2**: Mobile tests show tapping a card opens it and tapping again closes it; open, it lists the planned jobs in order with their states, a started job opens its existing job screen (its latest attempt when tried more than once), and a not-started job shows its planned request and what it builds on (AC106).
+- [ ] **M63c-AC3**: Mobile tests show an open card's "Open feature" button opens the existing feature screen (AC106, FR108).
+- [ ] **M63c-AC4**: End of batch (AC108): `cd server && bun run typecheck` and the full server `bun test` suite run in foreground groups of about 20 files (never in the background), and `cd mobile && bun run typecheck` and the full mobile `bun test` suite, all pass with counts recorded; every existing test edited since M63a's Baseline pins replaced behaviour (features above single jobs in one list; both forms on one screen; delete-all removing feature jobs) and is listed by file and test name in Evidence, and no other existing test was edited without the owner's OK.
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Size/shape: 4 criteria (run it); shape OK (mobile tests over the Features tab calling the real client, plus the batch's full suites). Operational signals: none.
+- Ordering: Planned 2026-10-27 after requirements commit 28b3e9c7 (FR109-FR110, AC106-AC108, AC105 amended), inserted before M64 (suffixed after M63, not renumbered). Order M63a (server: delete-all-dead leaves feature jobs, FR110, demonstrable over HTTP) -> M63b (phone: Features|Jobs tabs, Jobs tab single jobs only, one form per tab, empty-tab words) -> M63c (phone: closed feature cards that open to their jobs + Open feature, then the batch's full server and mobile suites, AC108) -> M64 (live phone redo from step 0, AC105). Server slice first so the Jobs tab's delete-all link sits on settled server behaviour; tabs before cards because the cards live inside the Features tab.
+
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
-Status: BLOCKED
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -2285,7 +2404,7 @@ C1, C2, C4, C5, C7, C8, C9, C16
 
 ### Acceptance Criteria
 
-- [ ] **M64-AC1**: A read-only readiness check, before the phone run, records that the server and the bundle host serve the M53-M63 code and the iPhone is reachable; any server restart is asked for first and done only with the owner's OK (AC105).
+- [ ] **M64-AC1**: A read-only readiness check, before the phone run, records that the server and the bundle host serve the M53-M63c code and the iPhone is reachable; any server restart is asked for first and done only with the owner's OK (AC105).
 - [ ] **M64-AC2**: On the owner's iPhone in Expo Go a small feature of 2-3 jobs is asked for in a TypeScript project from the kit, its questions answered, its list and checks approved, each job's checks approved and each job signed off, and the feature reaches *done* (pause choices may be used); screenshots of each stage and the feature record are filed under `.harness/evidence/M64/` (AC105).
 - [ ] **M64-AC3**: A read-only check confirms the feature branch `ken-code/feature-<id>` exists holding every approved job's commit and was neither merged into the project's branch nor pushed (AC105).
 
@@ -2337,3 +2456,4 @@ c6d472b6d8c04838a601ee3f6ad6f782abbcbc68 on m64-feature-live-phone
 - Ordering: Planned 2026-10-26 after requirements commit 21076d0b (FR100-FR108, AC100-AC105), plan closed on the owner's word 94ff665a. Order M53 (ask + hold, walking skeleton) -> M54 (questions) -> M55 (plan + approval + branch) -> M56 (shared slot + restart, before any feature job runs) -> M57 (jobs from the feature branch, done) -> M58 (handoff note + rewrite) -> M59 (feature checks + record) -> M60 (pauses and stop) -> M61-M63 (phone; M63 closes the batch with AC104) -> M64 (live, AC105). Server slices first, each demonstrable over HTTP, so the phone builds on settled routes; the riskiest server integration (jobs running from a feature branch, M57) comes before the deepening slices.
 - 2026-10-27 owner phone session paused at step 0 (screenshot `.harness/evidence/M64/owner-session-2026-10-27/step0-jobs-screen-m52-ts.png`): the Jobs screen shows the New job and New feature forms stacked together, squeezing the list. Four layouts mocked up (https://claude.ai/artifact/VNVWA31yN9PrKU6yFnncSU); owner chose D, tabs, with these words: "I really like the feature tab, each individual job within it should be clickable for more info. Let's only have single jobs on the jobs tab. Features should be on the left and jobs on right". So: a Features tab (left) listing features as cards with job progress, checks passed and each of the feature's jobs tappable for its detail; a Jobs tab (right) listing only single (non-feature) jobs; each tab shows only its own new-item form (feature request on Features, job request on Jobs). Owner chose "Build first, then test (Recommended)": needs a roast-requirements round (amends FR89/FR90/FR98/FR99 Jobs-screen layout and FR104-area phone feature listing) in a fresh session, then implement, then this phone session redone from step 0. M64 stays BLOCKED until then; no feature was started, server state unchanged.
 - 2026-10-27 owner refinement to the layout above: "The jobs under the feature should be hidden by default but when the feature is clicked these become visible". So on the Features tab each feature card starts collapsed (name, progress bar, status, checks passed); tapping the card expands it to show its jobs, each tappable for that job's detail; tapping again collapses it. Mockup updated (same link) with an "Open feature ›" button in the expanded card to reach the existing feature screen - that button is my proposal, not yet confirmed by the owner; settle it in the roast-requirements round.
+- 2026-10-27: the second BLOCKED (owner paused at step 0, chose Features|Jobs tabs, build first then test) is resolved by requirements commit 28b3e9c7 (FR109-FR110, AC106-AC108, AC105 amended: redone from step 0 after AC106-AC108 pass). M63a -> M63b -> M63c planned before M64; M64 lifted to IN_PROGRESS but waits until M63a-M63c are DONE. Then: readiness re-check redone (the 2026-10-27 READY in readiness-T2.md predates M63a-M63c; M63a changes the server, so a server restart is needed and needs the owner's OK first; the bundle host must serve M63b-M63c), the phone steps rewritten for the tabs (New feature now on the Features tab), and the owner's phone redo from step 0. M64-AC1 wording amended from 'M53-M63 code' to 'M53-M63c code' to match.

@@ -1118,7 +1118,7 @@ job and New feature forms both shown; the screen becomes two tabs, Features and 
   tabs under FR90's filter row: **Features** on the left and **Jobs** on the right. The screen
   always opens on Features, whether from the ☰ menu or by tapping a project (FR89); the chosen tab
   is not stored on the phone. The filter row applies to both tabs.
-  - *Features tab:* one card per feature that follows the filter, newest first; under "All" each
+  * *Features tab:* one card per feature that follows the filter, newest first; under "All" each
     card also names its project. A card starts closed every time the screen is opened. Closed, it
     shows the feature's title, a bar with one part per planned job (done / running / not started),
     the feature's state in words (FR100's states, with "job n of m" while running) and "n of m
@@ -1130,9 +1130,9 @@ job and New feature forms both shown; the screen becomes two tabs, Features and 
     not yet started shows its planned request and what it builds on. Under the list an **Open
     feature ›** button opens the existing feature screen (FR108). When the filter has no features
     the tab says so in words.
-  - *Jobs tab:* only single jobs (jobs not made by a feature), otherwise as today (FR90, FR96,
+  * *Jobs tab:* only single jobs (jobs not made by a feature), otherwise as today (FR90, FR96,
     FR98); when the filter has no single jobs the tab says so in words.
-  - *One form per tab:* the Features tab shows only the New feature form ("What feature do you
+  * *One form per tab:* the Features tab shows only the New feature form ("What feature do you
     want?", **Ask for feature**, FR100) and the Jobs tab only the New job form ("What do you want
     changed?", **Create**, FR65). Each follows FR99's rules: hidden under "All" with words asking
     for a project, hidden with words when the project is not ready, and a project held by a feature
