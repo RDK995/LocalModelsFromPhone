@@ -2184,7 +2184,7 @@ Cycle 1: PASS (tier Top, model opus, reason DIFFICULT_CONCURRENCY: T1 opus escal
 
 ## M58 — Each feature job's request is rewritten against the code as it now is, using a code-derived handoff note
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -2212,7 +2212,22 @@ C4, C7, C16
 
 ### Evidence
 
+```
+T1 — handoff note builder + cap       Mid attempt 3 PASS, verifier PASS (one narrow packet gap accepted, see Follow-ups), 546819c4
+T2 — request rewrite before each job  Mid attempt 3 PASS, verifier PASS, 3222a452
+T3 — note in question/proposal calls  Mid attempt 3 PASS, verifier PASS, 7ff712d8
+```
+
+- M58-AC1: server/src/jobs/featureHandoff.test.ts "holds description, answers, job list with states, git facts, scenarios and how the last job ended" (markers in model_calls, a rejected proposal and a thrown-away job asserted absent) — .harness/evidence/M58-T1-verifier.log (16 pass 0 fail, tsc clean).
+- M58-AC2: featureHandoff.test.ts "shortens job 1 first and keeps the latest job's file list", "shortens job 2 too, before job 3", "cuts to the cap when even the fixed parts do not fit" — .harness/evidence/M58-T1-verifier.log.
+- M58-AC3: server/src/http/featureRewrite.test.ts "M58-AC3: job 1 is made after one feature_rewrite call..." and "M58-AC3 (next job)..." — .harness/evidence/M58-T2-verifier.log (28 pass 0 fail over 6 files, tsc clean).
+- M58-AC4: featureRewrite.test.ts "M58-AC4: three bad replies..." — .harness/evidence/M58-T2-verifier.log.
+- M58-AC5: server/src/http/featureJobHandoffPrompts.test.ts "M58-AC5: a feature job's questions and proposal requests hold the note and the rule, and the job goes on to sign-off" and "M58-AC5: a single job outside a feature gets neither the block nor the rule" — .harness/evidence/M58-T3-verifier.log (39 pass 0 fail over 5 files, tsc clean).
+- No pre-existing test file edited (AC104); deviation recorded as D-M58-1 (Material: no) in .harness/architecture.md.
+
 ### Validation
+
+- Focused milestone validation for the reviewer to run once: `cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/featureHandoff.test.ts src/jobs/codeMap.test.ts src/http/featureRewrite.test.ts src/http/featureJobHandoffPrompts.test.ts src/http/featureJobs.test.ts src/http/featureJobsApprove.test.ts src/http/featureJobsFullRun.test.ts src/http/featurePlanApproval.test.ts src/http/featureSlot.test.ts src/http/jobsProposals.test.ts src/http/jobsScenarioReview.test.ts && bunx tsc --noEmit -p .` — PENDING (owner rule: no full suite per milestone; full suite at M63).
 
 ### Review
 
@@ -2224,6 +2239,10 @@ C4, C7, C16
 
 - Size/shape: 5 criteria (run it); shape OK (HTTP job data with a scripted fake Ollama). Operational signals: none.
 - Ordering: Planned 2026-10-26 after requirements commit 21076d0b (FR100-FR108, AC100-AC105), plan closed on the owner's word 94ff665a. Order M53 (ask + hold, walking skeleton) -> M54 (questions) -> M55 (plan + approval + branch) -> M56 (shared slot + restart, before any feature job runs) -> M57 (jobs from the feature branch, done) -> M58 (handoff note + rewrite) -> M59 (feature checks + record) -> M60 (pauses and stop) -> M61-M63 (phone; M63 closes the batch with AC104) -> M64 (live, AC105). Server slices first, each demonstrable over HTTP, so the phone builds on settled routes; the riskiest server integration (jobs running from a feature branch, M57) comes before the deepening slices.
+- T1 verifier: the earlier_plans marker in featureHandoff.test.ts sits on the Feature (cast), not a Job record; the builder reads no earlier_plans; accepted against M58-AC1 by the orchestrator.
+- T2: featureModelChat casts step as `JobCallLog["step"]` because server/src/jobs/jobModel.ts's step union lacks "feature_rewrite"; add it there and drop the cast.
+- T2: the next feature job is made in the background after plan approval / sign-off approval; a server restart during that rewrite leaves the feature running with no next job (same gap as M57 review OPTIONAL 1) — for M60 / FR108.
+- T3 verifier: the single-job proposal request is checked for absence of the block, not byte-compared; the pre-existing jobsProposals.test.ts passes unchanged.
 
 ## M59 — After each feature job is approved the feature checks run on the feature branch and show progress without ever blocking, and the feature keeps a full record
 
