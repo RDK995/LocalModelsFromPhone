@@ -6,6 +6,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFile
 import { homedir } from "os";
 import { join } from "path";
 import type { FeatureState } from "@shared/api";
+import type { Proposal } from "./scenarios";
 
 export const DEFAULT_FEATURES_DIR = join(homedir(), ".phone-models", "features");
 
@@ -18,6 +19,23 @@ export interface FeatureQuestion {
   question: string;
   options: { label: string; suggested: boolean }[];
   answer?: string;
+}
+
+/** FR103: a plan the feature model made: jobs in order, and the feature checks (FR66 form) with their rendered text. */
+export interface FeaturePlan {
+  too_big: false;
+  title: string;
+  jobs: { title: string; request: string; builds_on: number[] }[];
+  checks: Proposal;
+  /** The checks rendered into well-formed .feature text. */
+  checks_feature: string;
+  checks_text: string;
+}
+/** FR103: the answer "too big", with a suggested split into smaller features. */
+export interface FeatureTooBigPlan {
+  too_big: true;
+  reason: string;
+  suggested_split: string[];
 }
 
 export interface Feature {
@@ -33,6 +51,10 @@ export interface Feature {
   questions?: FeatureQuestion[];
   /** FR101: why the feature is paused, in words. */
   pause_reason?: string;
+  /** FR103: the plan waiting for approval. Absent before planning. */
+  plan?: FeaturePlan | FeatureTooBigPlan;
+  /** FR103: plans the owner rejected, each with their note (written by plan rejection). */
+  plan_rejections?: { plan: FeaturePlan | FeatureTooBigPlan; note: string }[];
   created_at: string;
   updated_at: string;
 }

@@ -39183,11 +39183,38 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M55-T1",
+          "title": "Feature planning call (FR103): schema, validator, 3 attempts, served over HTTP",
+          "packet": ".harness/tasks/M55-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "feature planning call on the existing feature-model path with fake-Ollama tests"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "verifier": "PASS: 8 focused files 51/0, tsc exit 0; files within allowed list; no pre-existing test, scenarios.ts or fake-ollama.ts changed; minor gap: duplicate feature-check name refusal untested (checked ad hoc)",
+              "evidence": [
+                ".harness/evidence/M55-T1-worker.log",
+                ".harness/evidence/M55-T1-verifier.log"
+              ],
+              "commit": null
+            }
+          ]
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
-      "follow_ups": [],
+      "follow_ups": [
+        "M55-T1: validateFeaturePlan refuses duplicate feature-check names (checkProposal capped at 3 scenarios, so checks are validated in chunks of 3) but no committed test pins the duplicate-name refusal."
+      ],
       "complexity_signals": [],
       "ordering_decision": "Planned 2026-10-26 after requirements commit 21076d0b (FR100-FR108, AC100-AC105), plan closed on the owner's word 94ff665a. Order M53 (ask + hold, walking skeleton) -> M54 (questions) -> M55 (plan + approval + branch) -> M56 (shared slot + restart, before any feature job runs) -> M57 (jobs from the feature branch, done) -> M58 (handoff note + rewrite) -> M59 (feature checks + record) -> M60 (pauses and stop) -> M61-M63 (phone; M63 closes the batch with AC104) -> M64 (live, AC105). Server slices first, each demonstrable over HTTP, so the phone builds on settled routes; the riskiest server integration (jobs running from a feature branch, M57) comes before the deepening slices.",
       "plan": null,

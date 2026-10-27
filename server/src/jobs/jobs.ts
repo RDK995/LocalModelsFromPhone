@@ -3607,7 +3607,7 @@ export class JobService {
    * (which unloads the job model), the request is sent with thinking on at the job num_ctx, and one FR41 line is written.
    * Throws (the caller pauses the feature) when the config is unusable or the load or the call fails.
    */
-  async featureModelChat(messages: Array<{ role: "system" | "user" | "assistant"; content: string }>, format: Record<string, unknown>, attempt: number): Promise<string> {
+  async featureModelChat(messages: Array<{ role: "system" | "user" | "assistant"; content: string }>, format: Record<string, unknown>, attempt: number, step: "feature_question" | "feature_plan" = "feature_question"): Promise<string> {
     const model = this.reviewModelName;
     const numCtx = this.jobNumCtx;
     const port = this.models.jobModel;
@@ -3619,7 +3619,7 @@ export class JobService {
       }
     }
     const request: OllamaChatRequest = { model, messages, format, options: { num_ctx: numCtx }, think: true };
-    return this.chatLogged(request, "feature_question", attempt);
+    return this.chatLogged(request, step, attempt);
   }
 
   /**

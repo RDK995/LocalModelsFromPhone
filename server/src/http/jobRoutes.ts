@@ -41,6 +41,8 @@ export interface JobsOptions {
   featuresDir?: string;
   /** FR101: ask the feature model its clarifying questions. Off unless true; off, a feature stays "asking" and no feature-model call is made. */
   featureQuestions?: boolean;
+  /** FR103: with a feature model, entering `planning` makes the planning call. */
+  featurePlanning?: boolean;
 }
 
 function json(data: unknown, status = 200): Response {
@@ -468,6 +470,6 @@ export function buildJobRoutes(
   return {
     routes,
     jobRunning: () => service.isRunning(),
-    featureModel: options.featureQuestions ? (messages, format, attempt) => service.featureModelChat(messages, format, attempt) : undefined,
+    featureModel: options.featureQuestions ? (messages, format, attempt, step) => service.featureModelChat(messages, format, attempt, step) : undefined,
   };
 }

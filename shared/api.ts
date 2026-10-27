@@ -391,6 +391,22 @@ export interface FeatureQuestionView {
   answer?: string;
 }
 
+/** FR103: a plan the feature model made. `checks` is the FR66 scenario object. */
+export interface FeaturePlanView {
+  too_big: false;
+  title: string;
+  jobs: Array<{ title: string; request: string; builds_on: number[] }>;
+  checks: { feature: string; scenarios: unknown[] };
+  checks_feature: string;
+  checks_text: string;
+}
+/** FR103: the "too big" answer with a suggested split. */
+export interface FeatureTooBigPlanView {
+  too_big: true;
+  reason: string;
+  suggested_split: string[];
+}
+
 /** FR100: a feature the owner asked for on a project. */
 export interface FeatureView {
   id: string;
@@ -403,6 +419,10 @@ export interface FeatureView {
   questions?: FeatureQuestionView[];
   /** FR101: why the feature is paused, in words. */
   pause_reason?: string;
+  /** FR103: the plan waiting for approval. */
+  plan?: FeaturePlanView | FeatureTooBigPlanView;
+  /** FR103: plans the owner rejected, each with the note. */
+  plan_rejections?: Array<{ plan: FeaturePlanView | FeatureTooBigPlanView; note: string }>;
   created_at: string;
   updated_at: string;
 }

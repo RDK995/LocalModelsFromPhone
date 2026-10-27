@@ -145,6 +145,7 @@ export function main(env: Record<string, string | undefined> = process.env): voi
       taskLimits: setupLimitMs === undefined ? {} : { setupLimitMs },
       loadJobModel: true,
       featureQuestions: true,
+      featurePlanning: true,
       jobModel: readJobModelConfig(env.PHONE_MODELS_JOB_MODEL_FILE || DEFAULT_JOB_MODEL_FILE),
     },
   });

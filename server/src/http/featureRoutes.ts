@@ -4,7 +4,8 @@
  */
 
 import { FeatureStore, featureHoldingProject, projectHeldReason, type Feature } from "../jobs/featureStore";
-import { MAX_FEATURE_QUESTIONS, runFeatureQuestion, type FeatureModelChat } from "../jobs/featureQuestions";
+import { MAX_FEATURE_QUESTIONS, runFeatureQuestion, type FeatureModelChat, type FeatureQuestionDeps } from "../jobs/featureQuestions";
+import { runFeaturePlan } from "../jobs/featurePlan";
 import { listProjects, readProjectsConfig } from "../jobs/projects";
 import type { Route } from "./server";
 import type { FeaturesListResponse } from "@shared/api";
@@ -20,22 +21,29 @@ const fail = (error: string, reason: string, status: number, extra: Record<strin
 export function buildFeatureRoutes(options: JobsOptions | undefined, projects: { configFile: string } | undefined, featureModel?: FeatureModelChat): Route[] {
   if (!options) return [];
   const store = new FeatureStore(options.featuresDir ?? join(dirname(options.jobsDir), "features"));
+  const deps = (featureModel: FeatureModelChat): FeatureQuestionDeps => ({
+    store,
+    chat: featureModel,
+    jobsDir: options.jobsDir,
+    projectFolder: (name) => {
+      if (!projects) return null;
+      try {
+        return readProjectsConfig(projects.configFile).projects.find((p) => p.name === name)?.folder ?? null;
+      } catch {
+        return null;
+      }
+    },
+    onPlanning: (id) => startPlan(id),
+  });
+  /** FR103: with planning on and a feature model, the planning call starts in the background. */
+  const startPlan = (id: string): void => {
+    if (!featureModel || !options.featurePlanning) return;
+    void runFeaturePlan(deps(featureModel), id).catch(() => {});
+  };
   /** FR101: the next question starts in the background; nothing happens without a feature model. */
   const askNext = (id: string): void => {
     if (!featureModel) return;
-    void runFeatureQuestion({
-      store,
-      chat: featureModel,
-      jobsDir: options.jobsDir,
-      projectFolder: (name) => {
-        if (!projects) return null;
-        try {
-          return readProjectsConfig(projects.configFile).projects.find((p) => p.name === name)?.folder ?? null;
-        } catch {
-          return null;
-        }
-      },
-    }, id).catch(() => {});
+    void runFeatureQuestion(deps(featureModel), id).catch(() => {});
   };
   const waitingQuestion = (f: Feature) => (f.state === "waiting_for_you" ? (f.questions ?? []).filter((q) => q.answer === undefined).pop() : undefined);
   return [
@@ -110,7 +118,9 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
         const questions = (feature.questions ?? []).map((q) => (q === waiting ? { ...q, answer: answer.trim() } : q));
         const answered = questions.filter((q) => q.answer !== undefined).length;
         if (answered >= MAX_FEATURE_QUESTIONS) {
-          return json(store.update(feature.id, { questions, state: "planning" }));
+          const planning = store.update(feature.id, { questions, state: "planning" });
+          startPlan(feature.id);
+          return json(planning);
         }
         const updated = store.update(feature.id, { questions, state: "asking" });
         askNext(feature.id);
@@ -126,7 +136,9 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
         if (feature.state !== "waiting_for_you" && feature.state !== "asking") {
           return fail("not_asking", "The feature is not being asked questions, so there is nothing to cut short.", 409);
         }
-        return json(store.update(feature.id, { state: "planning" }));
+        const planning = store.update(feature.id, { state: "planning" });
+        startPlan(feature.id);
+        return json(planning);
       },
     },
   ];

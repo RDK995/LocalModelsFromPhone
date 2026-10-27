@@ -70,7 +70,7 @@ export const FEATURE_QUESTION_INSTRUCTION =
   'When you have enough to plan the feature, reply {"enough": true}. Reply with JSON only.';
 
 /** The call a question makes: the feature model's chat, supplied by the job service. */
-export type FeatureModelChat = (messages: Array<{ role: "system" | "user" | "assistant"; content: string }>, format: Record<string, unknown>, attempt: number) => Promise<string>;
+export type FeatureModelChat = (messages: Array<{ role: "system" | "user" | "assistant"; content: string }>, format: Record<string, unknown>, attempt: number, step?: "feature_question" | "feature_plan") => Promise<string>;
 
 export interface FeatureQuestionDeps {
   store: FeatureStore;
@@ -78,6 +78,8 @@ export interface FeatureQuestionDeps {
   jobsDir: string;
   /** The project's folder, or null when it can no longer be found. */
   projectFolder: (name: string) => string | null;
+  /** FR103: called when the model's "enough" reply has put the feature in `planning`. */
+  onPlanning?: (id: string) => void;
 }
 
 /** The user message: the description, the code map, the step library, the scenario names and every earlier question with its answer. */
@@ -144,6 +146,7 @@ export async function runFeatureQuestion(deps: FeatureQuestionDeps, id: string):
         if (!current) return; // late reply: the feature has moved on
         if (reply.enough) {
           store.update(id, { state: "planning" });
+          deps.onPlanning?.(id);
         } else {
           const question: FeatureQuestion = { question: reply.question, options: reply.options };
           store.update(id, { state: "waiting_for_you", questions: [...(current.questions ?? []), question] });
