@@ -489,6 +489,8 @@ function checkVerdict(content: string): { ok: true; value: { passed: boolean; re
 
 export class JobService {
   private readonly store: JobStore;
+  /** FR104: called after a feature job's sign-off approval is saved; the feature reacts, the job stays ordinary. */
+  private signOffApprovedListener: ((job: Job) => Promise<void> | void) | null = null;
   /** FR94: the live words of each job's current or last model call (memory only). */
   private readonly liveWordsOf = new LiveWords();
   /** Per-job chain so a job's background steps and answers never interleave. */
@@ -890,6 +892,11 @@ export class JobService {
     return this.store.load(id);
   }
 
+  /** FR104: registers the one listener called, awaited, after a job that belongs to a feature is approved at sign-off. */
+  onSignOffApproved(listener: (job: Job) => Promise<void> | void): void {
+    this.signOffApprovedListener = listener;
+  }
+
   /**
    * Approve at sign-off (FR72): the job is approved, its worktree removed, its branch kept, and its new
    * steps join the project's step library, frozen. Nothing is merged or pushed.
@@ -921,6 +928,13 @@ export class JobService {
     job.decisions.push({ kind: "approve", at });
     job.events.push({ at, kind: "approved", detail: `branch ${job.worktree.branch} kept as it is` });
     this.save(job);
+    if (job.feature && this.signOffApprovedListener) {
+      try {
+        await this.signOffApprovedListener(job);
+      } catch {
+        // the approval stands; the feature's own code records why it could not go on
+      }
+    }
     return job;
   }
 

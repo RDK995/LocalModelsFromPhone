@@ -52,6 +52,37 @@ export async function createFeatureBranch(projectFolder: string, featureId: stri
   return { branch, base_commit };
 }
 
+/** The commit a local branch points at, in the project folder (`git rev-parse --verify`). */
+export async function branchTip(projectFolder: string, branch: string): Promise<string> {
+  return (await run("git rev-parse", projectFolder, ["git", "rev-parse", "--verify", `refs/heads/${branch}`])).trim();
+}
+
+/**
+ * FR104: moves `branch` on to `toCommit` as a fast-forward only: allowed when the branch's current tip is an ancestor of `toCommit`.
+ * Only `rev-parse`, `merge-base --is-ancestor` and `update-ref` run in the project folder: no checkout, merge or push.
+ * @throws Error in plain words when the branch cannot be moved on
+ */
+export async function fastForwardBranch(projectFolder: string, branch: string, toCommit: string): Promise<void> {
+  const ref = `refs/heads/${branch}`;
+  let old: string;
+  try {
+    old = (await run("git rev-parse", projectFolder, ["git", "rev-parse", "--verify", ref])).trim();
+  } catch {
+    throw new Error(`the branch ${branch} can no longer be found`);
+  }
+  if (old === toCommit) return;
+  try {
+    await run("git merge-base", projectFolder, ["git", "merge-base", "--is-ancestor", old, toCommit]);
+  } catch {
+    throw new Error(`the branch ${branch} has moved on, so the job's work does not sit on top of it`);
+  }
+  try {
+    await run("git update-ref", projectFolder, ["git", "update-ref", ref, toCommit, old]);
+  } catch (error) {
+    throw new Error(`the branch ${branch} could not be updated (${error instanceof Error ? error.message : String(error)})`);
+  }
+}
+
 /** Deletes the job's own branch, ken-code/<job id>, in the project folder. Refuses any other branch name. */
 export async function deleteJobBranch(projectFolder: string, jobId: string, branch: string): Promise<void> {
   if (branch !== `ken-code/${jobId}`) throw new Error(`refusing to delete branch ${branch}: it is not ken-code/${jobId}`);

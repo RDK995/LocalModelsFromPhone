@@ -67,6 +67,8 @@ export interface Feature {
   current_job?: number;
   /** FR104: exactly `job <n> of <m>`. */
   progress?: string;
+  /** FR108: when the feature's last job was approved and the feature became done (ISO time). */
+  done_at?: string;
   created_at: string;
   updated_at: string;
 }

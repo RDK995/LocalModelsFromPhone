@@ -5,6 +5,7 @@
  */
 
 import type { Job } from "./jobStore";
+import { branchTip, fastForwardBranch } from "./worktree";
 import { FeatureStore, type Feature } from "./featureStore";
 
 export interface FeatureJobDeps {
@@ -40,4 +41,41 @@ export function startFeatureJob(deps: FeatureJobDeps, featureId: string, index: 
     progress: `job ${index} of ${total}`,
   });
   return { feature: updated ?? feature, job };
+}
+
+export interface FeatureApprovalDeps extends FeatureJobDeps {
+  /** The project's folder by name, or null. */
+  projectFolder: (name: string) => string | null;
+}
+
+/**
+ * FR104: a feature job was approved at sign-off. The feature branch moves on to the job's final commit (fast-forward only), then
+ * the next job is made at once, or the feature is done after the last one. When the branch cannot be moved on, or the next job
+ * cannot be made, the feature is paused with the reason in words. Never throws.
+ */
+export async function onFeatureJobApproved(deps: FeatureApprovalDeps, job: Job): Promise<void> {
+  const link = job.feature;
+  if (!link) return;
+  const feature = deps.store.get(link.id);
+  if (!feature) return;
+  const pause = (reason: string) => void deps.store.update(feature.id, { state: "paused", pause_reason: reason });
+  try {
+    const folder = deps.projectFolder(feature.project);
+    if (folder === null) throw new Error(`the project "${feature.project}" can no longer be found`);
+    const jobBranch = job.worktree?.branch ?? `ken-code/${job.id}`;
+    const tip = await branchTip(folder, jobBranch);
+    await fastForwardBranch(folder, link.branch, tip);
+  } catch (error) {
+    pause(`The feature branch could not be moved on to job ${link.index}'s work: ${error instanceof Error ? error.message : String(error)}`);
+    return;
+  }
+  if (link.index >= link.total) {
+    deps.store.update(feature.id, { state: "done", done_at: new Date().toISOString(), progress: `job ${link.total} of ${link.total}` });
+    return;
+  }
+  try {
+    startFeatureJob(deps, feature.id, link.index + 1);
+  } catch (error) {
+    pause(`Job ${link.index + 1} could not be made: ${error instanceof Error ? error.message : String(error)}`);
+  }
 }

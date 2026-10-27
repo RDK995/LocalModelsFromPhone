@@ -7,7 +7,7 @@ import { FeatureStore, featureHoldingProject, projectHeldReason, type Feature } 
 import { MAX_FEATURE_QUESTIONS, runFeatureQuestion, type FeatureModelChat, type FeatureQuestionDeps } from "../jobs/featureQuestions";
 import { runFeaturePlan } from "../jobs/featurePlan";
 import { createFeatureBranch } from "../jobs/worktree";
-import { startFeatureJob } from "../jobs/featureJobs";
+import { onFeatureJobApproved, startFeatureJob } from "../jobs/featureJobs";
 import type { JobService } from "../jobs/jobs";
 import { listProjects, readProjectsConfig } from "../jobs/projects";
 import type { Route } from "./server";
@@ -35,6 +35,12 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
       return null;
     }
   };
+  // FR104: an approved feature job moves the feature on (branch, next job, or done); jobs stay ordinary.
+  if (options.featureJobs && jobService) {
+    jobService.onSignOffApproved((job) =>
+      onFeatureJobApproved({ store, projectFolder, createJob: (p, r, link) => jobService.create(p, r, link) }, job)
+    );
+  }
   const deps = (featureModel: FeatureModelChat): FeatureQuestionDeps => ({
     store,
     chat: featureModel,
