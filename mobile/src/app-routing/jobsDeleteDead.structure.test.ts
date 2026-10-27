@@ -26,7 +26,7 @@ describe("jobs.tsx Delete all dead jobs (FR96)", () => {
 
   it("M51zzzj-AC3: deleted ids leave the list at once and the list is still filtered at render", () => {
     expect(s).toMatch(/setJobs\(\(j\) => withoutJobs\(j, o\.ids\)\)/);
-    expect(s.includes("toJobRows(filterJobsByProject(jobs, filter, projects))")).toBe(true);
+    expect(s.includes("toJobRows(singleJobsOnly(filterJobsByProject(jobs, filter, projects)))")).toBe(true);
   });
 
   it("M51zzzj-AC2: confirmDeleteDead asks once and sends one request carrying the filter", async () => {

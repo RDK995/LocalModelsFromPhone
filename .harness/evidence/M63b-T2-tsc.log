@@ -1,2 +1,0 @@
---- tsc: cd mobile && bunx tsc --noEmit
-tsc exit status: 0

@@ -28,13 +28,13 @@ describe("jobs.tsx project filter (FR90)", () => {
   });
 
   it("M51zzza-AC2: rows are filtered at render from the unfiltered polled jobs", () => {
-    expect(s.includes("toJobRows(filterJobsByProject(jobs, filter, projects))")).toBe(true);
+    expect(s.includes("toJobRows(singleJobsOnly(filterJobsByProject(jobs, filter, projects)))")).toBe(true);
     expect(focusBody.includes("filterJobsByProject")).toBe(false);
     expect(focusBody.includes("setJobs(r.value.jobs)")).toBe(true);
   });
 
   it("M51zzza-AC3: an empty chosen project says so in words", () => {
-    expect(s).toMatch(/\bnoJobsForProjectMessage\(/);
+    expect(s).toMatch(/\bnoSingleJobsMessage\(/);
     expect(s.includes('testID="jobs-filter-empty"')).toBe(true);
   });
 

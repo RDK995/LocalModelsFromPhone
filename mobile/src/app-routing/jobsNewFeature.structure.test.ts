@@ -10,8 +10,8 @@ import { join } from "node:path";
 const s = readFileSync(join(import.meta.dir, "..", "app/jobs.tsx"), "utf8");
 
 describe("jobs.tsx New feature and feature list (FR100, FR108)", () => {
-  it("M61-AC1: New feature is shown only for a form target from newFeatureTarget", () => {
-    expect(s).toMatch(/newFeatureTarget\(target\)/);
+  it("M61-AC1: New feature is shown only for a form target from newFeatureFormTarget", () => {
+    expect(s).toMatch(/newFeatureFormTarget\(filter, projects,/);
     expect(s).toMatch(/featureTarget\.kind === "form"/);
     const at = s.indexOf('featureTarget.kind === "form"');
     const section = s.indexOf('testID="feature-create"');
