@@ -1,0 +1,10 @@
+commit: 955d14ab0588e2e70b9d91d66c023f5ac2623cad
+date: Tue 27 Oct 2026 08:44:27 GMT
+command: cd server && bun test src/http/featureRestart.test.ts src/http/featureSlot.test.ts src/http/features.test.ts src/http/featuresWiring.test.ts src/http/featureHold.test.ts src/http/featureQuestions.test.ts src/http/featurePlan.test.ts src/http/featurePlanApproval.test.ts src/jobs/featureStore.test.ts
+bun test v1.4.0 (1381054db)
+
+ 54 pass
+ 0 fail
+ 510 expect() calls
+Ran 54 tests across 9 files. [10.13s]
+EXIT STATUS: 0

@@ -54,7 +54,13 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
     if (!featureModel) return;
     void runFeatureQuestion(deps(featureModel), id).catch(() => {});
   };
-  const waitingQuestion = (f: Feature) => (f.state === "waiting_for_you" ? (f.questions ?? []).filter((q) => q.answer === undefined).pop() : undefined);
+  // FR108: a restart cut off any feature-model call in flight; nothing is waiting for the Mac any more, and the call is made again.
+  for (const feature of store.list()) {
+    if (feature.waiting_for_mac) store.update(feature.id, { waiting_for_mac: false });
+    if (feature.state === "asking") askNext(feature.id);
+    else if (feature.state === "planning") startPlan(feature.id);
+  }
+  const waitingQuestion =(f: Feature) => (f.state === "waiting_for_you" ? (f.questions ?? []).filter((q) => q.answer === undefined).pop() : undefined);
   return [
     {
       method: "POST",
