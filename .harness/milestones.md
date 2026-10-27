@@ -2159,7 +2159,7 @@ Cycle 1: PASS (tier Top, model opus, reason DIFFICULT_CONCURRENCY: T1 opus); dif
 
 ## M57 — An approved feature runs its jobs one at a time from the feature branch, each approval moving the branch on, until the feature is done
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -2187,24 +2187,25 @@ e58f5eabe820328cfc80ba14c0ab355ed46d1341 on m57-feature-jobs-from-feature-branch
 
 ### Evidence
 
-Phase handoff (implementation, 2026-10-27, CONTINUE at turn budget). Accepted:
-
 ```
 T1 — job 1 of m from the feature branch   Mid attempt 3 BLOCKED (existing featurePlanApproval.test.ts
                                           broke: job 1's model calls ate later scripted replies; packet
                                           lacked a gate) -> orchestrator added GATE JobsOptions.featureJobs
                                           -> Top attempt 4 (Escalated: tier) PASS, verifier PASS, c0685cb1
+T2 — sign-off approval moves the feature  Mid attempt 3 PASS, verifier PASS, cb40570d
+T3 — final full run covers job 1          Mid attempt 3 PASS (test only), verifier PASS, 5c97d8ba
 ```
 
 - M57-AC1: server/src/http/featureJobs.test.ts "M57-AC1: ..." — .harness/evidence/M57-T1-verifier.log (39 pass 0 fail, tsc clean).
-- M57-AC5 (second half, single job from project HEAD): featureJobs.test.ts "M57-AC5 (second half) ..." — same log.
-
-Remaining:
-- T2: packet written at .harness/tasks/M57-T2.md (route Mid, attempt 3; not yet dispatched) — M57-AC2, M57-AC4, M57-AC5 first half.
-- T3: not yet packeted — M57-AC3 (a later feature job that breaks an earlier job's scenario fails FR69's full run). Expected to be test-only once T2 lands (feature job worktrees already hold earlier jobs' features/ and tests); route Mid.
-- Before REVIEW: record D-M57-1 (Material: no) under Deviations in .harness/architecture.md (feature jobs in C16 featureJobs.ts, JobsOptions.featureJobs gate, sign-off listener seam, fastForwardBranch in worktree.ts); record Validation commands.
+- M57-AC2: server/src/http/featureJobsApprove.test.ts "M57-AC2: the branch fast-forwards to the job's final commit, the job branch stays, and job 2 is made at once from it" — .harness/evidence/M57-T2-verifier.log (30 pass 0 fail, tsc clean).
+- M57-AC3: server/src/http/featureJobsFullRun.test.ts "M57-AC3: job 2 breaking job 1's scenario fails the final full run and does not reach ready for sign-off" — .harness/evidence/M57-T3-verifier.log (18 pass 0 fail, tsc clean).
+- M57-AC4: featureJobsApprove.test.ts "M57-AC4: a fast-forward that is not possible pauses the feature in words and makes no next job" — .harness/evidence/M57-T2-verifier.log.
+- M57-AC5: first half featureJobsApprove.test.ts "M57-AC5 (first half): approving the last job makes the feature done on its branch; nothing is merged or pushed" — .harness/evidence/M57-T2-verifier.log; second half featureJobs.test.ts "M57-AC5 (second half) ..." — .harness/evidence/M57-T1-verifier.log.
+- No pre-existing test file edited (AC104); deviation recorded as D-M57-1 (Material: no) in .harness/architecture.md.
 
 ### Validation
+
+- Focused milestone validation for the reviewer to run once: `cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/featureJobs.test.ts src/http/featureJobsApprove.test.ts src/http/featureJobsFullRun.test.ts src/http/featurePlanApproval.test.ts src/http/featurePlan.test.ts src/http/features.test.ts src/http/featuresWiring.test.ts src/http/featureSlot.test.ts src/http/featureRestart.test.ts src/http/jobsSignOffApprove.test.ts src/http/jobsLibraryStepApprove.test.ts src/http/jobsChangedFilesApproved.test.ts src/http/jobsChecks.test.ts src/jobs/featureStore.test.ts && bunx tsc --noEmit -p .` (not yet run at milestone level; full server suite is at M63 per AC104).
 
 ### Review
 
@@ -2215,6 +2216,7 @@ Remaining:
 ### Follow-ups
 
 - Size/shape: 5 criteria (run it); shape OK (HTTP over a starter-kit project). Signal CONCURRENCY_LIFECYCLE only: seam check done, not split.
+- M57-AC3 test matches the failing scenario name in final_scenarios output, not the failing step text (verifier caveat, T3).
 - No test runs plan approval with featureJobs off to show the M55 path unchanged; covered indirectly by unedited featurePlanApproval.test.ts (verifier observation, T1).
 - Ordering: Planned 2026-10-26 after requirements commit 21076d0b (FR100-FR108, AC100-AC105), plan closed on the owner's word 94ff665a. Order M53 (ask + hold, walking skeleton) -> M54 (questions) -> M55 (plan + approval + branch) -> M56 (shared slot + restart, before any feature job runs) -> M57 (jobs from the feature branch, done) -> M58 (handoff note + rewrite) -> M59 (feature checks + record) -> M60 (pauses and stop) -> M61-M63 (phone; M63 closes the batch with AC104) -> M64 (live, AC105). Server slices first, each demonstrable over HTTP, so the phone builds on settled routes; the riskiest server integration (jobs running from a feature branch, M57) comes before the deepening slices.
 
