@@ -2099,51 +2099,7 @@ FR103, and FR104's branch creation on approval. The feature model returns, as on
 
 Owns: FR103. Traces to: FR103, FR104, FR101, FR66, AC100.
 
-### Architecture
-
-C4, C7, C16
-
-### As-Built
-
-.harness/as-built/M55.md — RECORDED: 11 of 16 files attributed, C4 + C16, 4 edges; claim mismatches 1 (C7 claimed but no file changed; reached via C16 featureModelChat)
-
-### Acceptance Criteria
-
-- [x] **M55-AC1**: Server tests with a scripted fake Ollama show the planning call carries the small-job guidance and returns one schema-checked answer (feature title; 1-6 jobs each with a short title, a plain-words request and the earlier jobs it builds on; 2-4 feature checks in FR66's form), and the feature becomes *waiting for plan approval* with the list and each check rendered by server code into well-formed `.feature` text, served over HTTP (AC100).
-- [x] **M55-AC2**: Server tests show a list of more than 6 jobs, a job building on a later or unknown job, and fewer than 2 or more than 4 feature checks are each refused by code and asked again, and a third bad answer pauses the feature with its reason in words (AC100).
-- [x] **M55-AC3**: Server tests show a "too big" answer is served with its suggested split, approving it is refused, and rejecting it with a note plans again (AC100).
-- [x] **M55-AC4**: Server tests show rejecting a list with a note plans again with the note in the call, and a third rejection ends the feature *not agreed*, which releases the project (AC100).
-- [x] **M55-AC5**: Server tests over a starter-kit git project show approval creates `ken-code/feature-<feature id>` from the project's current commit, leaving uncommitted changes in the owner's folder out of it and untouched, and that nothing in the project changes before approval (AC100).
-
-### Baseline
-
-8f802d7a4887261424ae781ba8a8a23dd0f2043c on m55-feature-plan-approval
-
-### Evidence
-
-- M55-T1 — Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3, PASS; verifier PASS (51/0 over 8 focused files, tsc clean, no pre-existing test, scenarios.ts or fake-ollama.ts changed); commit 455cfcc0. Packet .harness/tasks/M55-T1.md; logs .harness/evidence/M55-T1-worker.log, .harness/evidence/M55-T1-verifier.log. New server/src/jobs/featurePlan.ts (schema, never-throwing validateFeaturePlan, FEATURE_PLAN_INSTRUCTION, runFeaturePlan), tests server/src/jobs/featurePlan.test.ts and server/src/http/featurePlan.test.ts; planning gated by JobsOptions.featurePlanning (true in index.ts) so M54 tests are unchanged; FR41 step "feature_plan". Criteria: M55-AC1, M55-AC2, M55-AC3 (serving half).
-- M55-T2 — Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3, PASS; verifier PASS (49/0 over 7 focused files, run twice, tsc clean; createFeatureBranch runs only git rev-parse and git branch); commit 2bf64ee9. Packet .harness/tasks/M55-T2.md; logs .harness/evidence/M55-T2-worker.log, .harness/evidence/M55-T2-verifier.log. POST /v1/features/{id}/plan/approve and /plan/reject; test server/src/http/featurePlanApproval.test.ts. Criteria: M55-AC3 (approval half), M55-AC4, M55-AC5.
-
-### Validation
-
-- Focused milestone validation for the reviewer to run once: `cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/featurePlan.test.ts src/http/featurePlan.test.ts src/http/featurePlanApproval.test.ts src/http/featureQuestions.test.ts src/jobs/featureQuestions.test.ts src/http/features.test.ts src/http/featuresWiring.test.ts src/http/featureHold.test.ts src/jobs/featureStore.test.ts src/http/jobsReviewModel.test.ts src/http/jobs.test.ts && bunx tsc --noEmit -p .`. Per-task runs: T1 51/0 + tsc clean; T2 49/0 (twice) + tsc clean. Full server suite deferred to the end of the batch (AC104, M63).
-
-### Review
-
-Cycle 1: PASS (tier Mid, model sonnet, reason REVIEW_FLOOR: T1/T2 sonnet); diff 8f802d7a..dc696675; per-criterion AC1/AC2/AC3/AC4/AC5 PASS; findings 0/0/0; reviewer reran focused set 75/0 over 11 files, server tsc clean, no existing test edited (AC104). Log .harness/evidence/M55-review.log.
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Size/shape: 5 criteria (run it); shape OK (HTTP routes). Operational signals: none.
-- Ordering: Planned 2026-10-26 after requirements commit 21076d0b (FR100-FR108, AC100-AC105), plan closed on the owner's word 94ff665a. Order M53 (ask + hold, walking skeleton) -> M54 (questions) -> M55 (plan + approval + branch) -> M56 (shared slot + restart, before any feature job runs) -> M57 (jobs from the feature branch, done) -> M58 (handoff note + rewrite) -> M59 (feature checks + record) -> M60 (pauses and stop) -> M61-M63 (phone; M63 closes the batch with AC104) -> M64 (live, AC105). Server slices first, each demonstrable over HTTP, so the phone builds on settled routes; the riskiest server integration (jobs running from a feature branch, M57) comes before the deepening slices.
-- M55-T1: validateFeaturePlan refuses duplicate feature-check names (checkProposal caps at 3 scenarios, so the 2-4 checks are validated in chunks of 3) but no committed test pins the duplicate-name refusal (verified ad hoc).
-- M55-T2: the AC5 test writes the owner's uncommitted edit after planning finishes, so "nothing changes before approval" with uncommitted changes present is shown at approval time; T1's test shows planning leaves HEAD and status unchanged.
-- M55-T2: the AC4 "single job no longer refused" check is a negative string match (no "feature underway"), not a success status.
-- M55-T2: approval sets the feature to running with branch and base_commit; nothing runs its jobs until M57, and such a feature holds its project (stop is M60).
+Detail: `.harness/archive/M55.md`
 
 ## M56 — Feature-model calls share the Mac's one-at-a-time slot with jobs, and a call cut off by a restart is repeated
 
@@ -2203,7 +2159,7 @@ Cycle 1: PASS (tier Top, model opus, reason DIFFICULT_CONCURRENCY: T1 opus); dif
 
 ## M57 — An approved feature runs its jobs one at a time from the feature branch, each approval moving the branch on, until the feature is done
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -2226,6 +2182,8 @@ C4, C16
 - [ ] **M57-AC5**: Server tests show approving the last job makes the feature *done* with its data naming the feature branch, nothing merged into the project's branch and nothing pushed, and that a single job outside a feature still starts its worktree from the project's current commit (AC101).
 
 ### Baseline
+
+e58f5eabe820328cfc80ba14c0ab355ed46d1341 on m57-feature-jobs-from-feature-branch
 
 ### Evidence
 

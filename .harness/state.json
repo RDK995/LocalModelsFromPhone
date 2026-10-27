@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M56",
+  "current_milestone": "M57",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -39447,10 +39447,10 @@
         "FR104"
       ],
       "traces": "FR104, FR68, FR72, FR65, FR69, FR108, AC101",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "e58f5eabe820328cfc80ba14c0ab355ed46d1341 on m57-feature-jobs-from-feature-branch",
       "as_built": null,
       "criteria": [
         {
