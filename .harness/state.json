@@ -40774,10 +40774,10 @@
       "architecture": "C1, C2, C4, C5, C7, C8, C9, C16",
       "requirements": [],
       "traces": "AC105, FR100-FR108",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "c6d472b6d8c04838a601ee3f6ad6f782abbcbc68 on m64-feature-live-phone",
       "as_built": null,
       "criteria": [
         {
@@ -40799,7 +40799,32 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M64-T0",
+          "title": "archive settled milestones (M51zza..M62) out of milestones.md",
+          "packet": ".harness/tasks/M64-T0.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "mechanical move of settled milestone sections to archive files following an existing pattern; verified by line-count reconciliation"
+          },
+          "attempts": [{"attempt": 1, "tier": "Cheap", "model": "haiku", "result": "PASS", "verifier": "orchestrator check: diff limited to M62 section; archive/M62.md identical to original section bar the separator blank line kept in milestones.md; check-state OK", "accepted": true}]
+        },
+        {
+          "id": "M64-T1",
+          "title": "read-only readiness check for the live feature run (server, bundle host, iPhone, app labels)",
+          "packet": ".harness/tasks/M64-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "read-only live-environment readiness across server, bundle host and app source; judging whether running processes serve the newest code is not settled by one command"
+          },
+          "attempts": []
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
