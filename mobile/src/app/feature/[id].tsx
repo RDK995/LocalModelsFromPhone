@@ -8,6 +8,7 @@
 
 import React, { useCallback, useRef, useState } from "react";
 import {
+  Alert,
   KeyboardAvoidingView,
   Platform,
   SafeAreaView,
@@ -33,6 +34,17 @@ import {
   waitingQuestion,
 } from "@/ui/featureScreen";
 import { featureJobRows, planView, sendFeatureStop, sendPlanApprove, sendPlanReject } from "@/ui/featurePlan";
+import {
+  STOP_CONFIRM_MESSAGE,
+  STOP_CONFIRM_TITLE,
+  canStopFeature,
+  checksView,
+  doneView,
+  pauseChoicesView,
+  sendReplan,
+  sendSkip,
+  sendTryAgain,
+} from "@/ui/featureFinish";
 import type { Result } from "@/ui/jobsScreen";
 
 export default function FeatureScreen() {
@@ -107,6 +119,18 @@ export default function FeatureScreen() {
   const question = waitingQuestion(feature);
   const plan = planView(feature);
   const jobRows = featureJobRows(feature);
+  const checks = checksView(feature);
+  const pauseChoices = pauseChoicesView(feature);
+  const done = doneView(feature);
+  const confirmStop = () =>
+    Alert.alert(STOP_CONFIRM_TITLE, STOP_CONFIRM_MESSAGE, [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Stop the feature",
+        style: "destructive",
+        onPress: async () => apply(await sendFeatureStop(clientRef.current, feature.id)),
+      },
+    ]);
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: look.background }]}>
@@ -254,18 +278,86 @@ export default function FeatureScreen() {
                   Send back with this note
                 </Text>
               </TouchableOpacity>
-              {plan.actions.includes("stop") && (
+            </View>
+          )}
+
+          {checks !== null && feature.state !== "done" && (
+            <View style={[styles.section, { borderTopColor: look.divider }]} testID="feature-checks">
+              <Text style={[styles.heading, font, { color: look.text }]}>Feature checks</Text>
+              <Text style={[styles.line, font, { color: look.text }]} testID="feature-checks-progress">
+                {checks.summary}
+              </Text>
+              {checks.rows.map((r, i) => (
+                <Text key={i} style={[styles.line, font, { color: look.textSecondary }]} testID={`feature-check-${i}`}>
+                  {r.text}
+                </Text>
+              ))}
+            </View>
+          )}
+
+          {pauseChoices.length > 0 && (
+            <View style={[styles.section, { borderTopColor: look.divider }]} testID="feature-pause-choices">
+              {pauseChoices.map((c) => (
                 <TouchableOpacity
-                  style={[styles.button, { backgroundColor: look.secondaryButton }]}
-                  onPress={async () => apply(await sendFeatureStop(clientRef.current, feature.id))}
-                  testID="feature-stop"
+                  key={c.choice}
+                  style={[
+                    styles.button,
+                    { backgroundColor: c.suggested ? look.buttonPrimary : look.secondaryButton },
+                  ]}
+                  onPress={async () =>
+                    apply(
+                      c.choice === "try_again"
+                        ? await sendTryAgain(clientRef.current, feature.id)
+                        : c.choice === "skip"
+                          ? await sendSkip(clientRef.current, feature.id)
+                          : await sendReplan(clientRef.current, feature.id)
+                    )
+                  }
+                  testID={c.choice === "try_again" ? "feature-try-again" : c.choice === "skip" ? "feature-skip" : "feature-replan"}
                 >
-                  <Text style={[styles.buttonText, font, { color: look.secondaryButtonText }]}>
-                    Stop the feature
+                  <Text
+                    style={[
+                      styles.buttonText,
+                      font,
+                      { color: c.suggested ? look.onAccent : look.secondaryButtonText },
+                    ]}
+                  >
+                    {c.label}
                   </Text>
                 </TouchableOpacity>
-              )}
+              ))}
             </View>
+          )}
+
+          {done !== null && (
+            <View style={[styles.section, { borderTopColor: look.divider }]} testID="feature-done">
+              <Text style={[styles.heading, font, { color: look.text }]}>Feature done</Text>
+              <Text style={[styles.line, font, { color: look.text }]} testID="feature-final-checks">
+                {done.checksText}
+              </Text>
+              {checks !== null &&
+                checks.rows.map((r, i) => (
+                  <Text key={i} style={[styles.line, font, { color: look.textSecondary }]} testID={`feature-check-${i}`}>
+                    {r.text}
+                  </Text>
+                ))}
+              <Text style={[styles.line, font, { color: look.textSecondary }]} testID="feature-branch">
+                {done.branchText}
+              </Text>
+              <Text style={[styles.line, font, { color: look.textSecondary }]} testID="feature-nothing-merged">
+                {done.nothingMergedText}
+              </Text>
+            </View>
+          )}
+
+          {canStopFeature(feature) && (
+            <TouchableOpacity
+              style={[styles.button, { backgroundColor: look.secondaryButton }]}
+              onPress={confirmStop}
+              testID="feature-stop"
+            >
+              <Text style={[styles.buttonText, font, { color: look.secondaryButtonText }]}>Stop the feature</Text>
+            </TouchableOpacity>
           )}
 
           {jobRows.length > 0 && (

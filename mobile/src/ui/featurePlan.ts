@@ -26,9 +26,13 @@ export function planView(f: FeatureView): PlanViewResult | null {
   if (p.too_big) {
     return { kind: "too_big", reason: p.reason, split: [...p.suggested_split], actions: ["reject", "stop"] };
   }
+  const jobs =
+    f.replan?.proposed !== undefined
+      ? [...p.jobs.slice(0, f.replan.from_index - 1), ...f.replan.proposed]
+      : p.jobs;
   return {
     kind: "plan",
-    jobs: p.jobs.map((j, i) => ({
+    jobs: jobs.map((j, i) => ({
       number: i + 1,
       title: j.title,
       request: j.request,
