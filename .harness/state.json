@@ -39457,7 +39457,9 @@
           "id": "M57-AC1",
           "text": "Server tests with a fake Ollama and a starter-kit project show approving the plan makes the first job, whose worktree and branch `ken-code/<job id>` start from the feature branch's latest commit, the feature is *running* with \"job 1 of m\", and the job waits in FR65's queue like any approved job (AC101).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/featureJobs.test.ts \"M57-AC1: approving the plan makes job 1 of 3; its worktree starts from the feature branch latest commit\" - .harness/evidence/M57-T1-verifier.log (commit c0685cb1)"
+          ]
         },
         {
           "id": "M57-AC2",
@@ -39481,14 +39483,62 @@
           "id": "M57-AC5",
           "text": "Server tests show approving the last job makes the feature *done* with its data naming the feature branch, nothing merged into the project's branch and nothing pushed, and that a single job outside a feature still starts its worktree from the project's current commit (AC101).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "second half only: server/src/http/featureJobs.test.ts \"M57-AC5 (second half): a single job outside a feature ...\" - .harness/evidence/M57-T1-verifier.log (commit c0685cb1); first half pending T2"
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M57-T1",
+          "title": "approving a feature plan makes job 1 of m; feature job worktrees start from the feature branch tip (FR104), gated by JobsOptions.featureJobs",
+          "packet": ".harness/tasks/M57-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new optional job<->feature link across JobService, job record, feature record and worktree helper; clear HTTP test oracle"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "BLOCKED",
+              "verifier": null,
+              "evidence": ".harness/evidence/M57-T1-worker.log",
+              "note": "pre-existing featurePlanApproval.test.ts failed 2 tests: job 1 made at plan approval consumed later scripted fake-Ollama replies; packet lacked a gate decision. Orchestrator added the GATE (JobsOptions.featureJobs, pattern of D-M54-1/D-M55-1)."
+            },
+            {
+              "attempt": 4,
+              "tier": "Top",
+              "model": "opus",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M57-T1-verifier.log",
+              "note": "Escalated: tier. bun test 8 files 39 pass 0 fail; tsc clean; no pre-existing test edited. Commit c0685cb1."
+            }
+          ]
+        },
+        {
+          "id": "M57-T2",
+          "title": "sign-off approval of a feature job fast-forwards the feature branch, makes the next job, pauses on impossible ff, finishes the feature on the last job",
+          "packet": ".harness/tasks/M57-T2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "hook on FR72 sign-off approval; clear HTTP test oracle"
+          },
+          "attempts": []
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
-      "follow_ups": [],
+      "follow_ups": [
+        "No test runs plan approval with featureJobs off to show the M55 path unchanged; covered indirectly by unedited featurePlanApproval.test.ts (verifier observation, T1)."
+      ],
       "complexity_signals": [
         "CONCURRENCY_LIFECYCLE"
       ],
