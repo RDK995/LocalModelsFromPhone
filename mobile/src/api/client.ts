@@ -673,6 +673,21 @@ export class APIClient {
     return this.jobCall("POST", `/v1/features/${encodeURIComponent(id)}/stop`, "stop feature", {});
   }
 
+  /** FR106: the owner asks a paused feature to try its paused job again. */
+  tryAgainFeature(id: string): Promise<FeatureView> {
+    return this.jobCall("POST", `/v1/features/${encodeURIComponent(id)}/try-again`, "try feature again", {});
+  }
+
+  /** FR106: the owner skips a paused feature's job (only when no later job builds on it). */
+  skipFeatureJob(id: string): Promise<FeatureView> {
+    return this.jobCall("POST", `/v1/features/${encodeURIComponent(id)}/skip`, "skip feature job", {});
+  }
+
+  /** FR106: the owner asks a paused feature to re-plan the rest. */
+  replanFeature(id: string): Promise<FeatureView> {
+    return this.jobCall("POST", `/v1/features/${encodeURIComponent(id)}/replan`, "replan feature", {});
+  }
+
   /**
    * Ask the Mac for a site's logo (FR27) as a data URI. Only ever contacts
    * `this.baseUrl`. Returns null on any failure; never throws.

@@ -40550,10 +40550,10 @@
         "FR108"
       ],
       "traces": "FR108, FR106, FR107, AC103, AC104",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "ea5f2fc8bd354f893f4679c056f02af1c29481f3 on m63-feature-progress-pause-finish-phone",
       "as_built": null,
       "criteria": [
         {
@@ -40590,7 +40590,8 @@
       "ordering_decision": "Planned 2026-10-26 after requirements commit 21076d0b (FR100-FR108, AC100-AC105), plan closed on the owner's word 94ff665a. Order M53 (ask + hold, walking skeleton) -> M54 (questions) -> M55 (plan + approval + branch) -> M56 (shared slot + restart, before any feature job runs) -> M57 (jobs from the feature branch, done) -> M58 (handoff note + rewrite) -> M59 (feature checks + record) -> M60 (pauses and stop) -> M61-M63 (phone; M63 closes the batch with AC104) -> M64 (live, AC105). Server slices first, each demonstrable over HTTP, so the phone builds on settled routes; the riskiest server integration (jobs running from a feature branch, M57) comes before the deepening slices.",
       "plan": null,
       "planning_notes": [
-        "Size/shape: 4 criteria (run it); shape OK (mobile tests over the feature screen, plus the batch's full suites). Operational signals: none."
+        "Size/shape: 4 criteria (run it); shape OK (mobile tests over the feature screen, plus the batch's full suites). Operational signals: none.",
+        "Archived M61 to .harness/archive/M61.md at phase open (milestones.md 2361 -> 2314 lines); every other settled milestone is already a stub, M62 is most recently settled, so the file stays over 400 lines with nothing further archivable."
       ]
     },
     "M64": {

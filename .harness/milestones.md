@@ -2171,54 +2171,7 @@ FR100 and FR102 on the phone, and FR108's feature list and live updates. On the 
 
 Owns: none (traces only). Traces to: FR100, FR102, FR108, FR90, FR99, FR92, FR74, AC103.
 
-### Architecture
-
-C1, C2
-
-### As-Built
-
-.harness/as-built/M61.md — RECORDED: 12 of 15 files attributed (3 unmapped = owner's untracked reports/research_notes), C1 + C2, 2 edges (C1->C2, C2->C4 over /v1/features); claim mismatches NONE
-
-### Acceptance Criteria
-
-- [x] **M61-AC1**: Mobile tests show New feature appears on the Jobs screen with a ready project chosen in the filter, is hidden as FR99 hides New job (on "All" or a not-ready project), and sends one request asking for the feature in that project (AC103).
-- [x] **M61-AC2**: Mobile tests show features are listed above single jobs, follow the Jobs filter, and each shows its one state in words, with "job n of m" when running (AC103).
-- [x] **M61-AC3**: Mobile tests show the feature screen shows the waiting question alone with its 2-4 options and the suggested one marked, accepts a typed answer, offers "That's enough, write the plan", and sends the answer or the enough request (AC103).
-- [x] **M61-AC4**: Mobile tests show the feature screen reads from the server on open and re-reads while open as FR74 does, and shows in words when the feature is waiting for the Mac or paused with its reason (FR108).
-
-### Baseline
-
-be07dd622ef34863cdc59ed087f1a241e9e0c0dc on m61-phone-new-feature-and-questions
-
-### Evidence
-
-Tasks:
-- T1 — feature client methods (C2)   Cheap, attempt 1, PASS (verifier PASS) — commit 399c4043, .harness/evidence/M61-T1-verifier.log
-- T2 — feature screen: state, notice, waiting question, That's enough, polling (M61-AC3, AC4)   Mid, attempt 3, PASS (verifier PASS) — commit 7afefeb2, .harness/evidence/M61-T2-verifier.log
-- T3 — Jobs screen: New feature + feature list above jobs (M61-AC1, AC2)   Mid, attempt 3, PASS (verifier PASS) — commit cf03c880, .harness/evidence/M61-T3-verifier.log
-
-Criteria evidence: AC1 featuresList.test.ts + jobsNewFeature.structure.test.ts (+ clientFeatures.test.ts); AC2 featuresList.test.ts + jobsNewFeature.structure.test.ts; AC3 featureScreen.test.ts + featureScreen.structure.test.ts; AC4 featureScreen.test.ts (poller with fake timers, notices) + featureScreen.structure.test.ts. No existing test edited.
-
-### Validation
-
-- Focused (reviewer runs once): `cd mobile && bun test src/api/clientFeatures.test.ts src/ui/featureScreen.test.ts src/app-routing/featureScreen.structure.test.ts src/ui/featuresList.test.ts src/app-routing/jobsNewFeature.structure.test.ts src/app-routing/jobQuestionFlow.structure.test.ts src/app-routing/jobsScreens.structure.test.ts src/app-routing/jobsNewJobFilter.structure.test.ts src/app-routing/jobsProjectFilter.structure.test.ts src/app-routing/jobsDeleteDead.structure.test.ts src/ui/jobsScreen.test.ts src/ui/jobsProjectFilter.test.ts src/ui/newJobUsesFilter.test.ts src/api/client.test.ts src/api/clientJobDelete.test.ts && bun run typecheck`
-
-### Review
-
-Cycle 1: PASS (tier Mid, model sonnet, reason ORDINARY_IMPLEMENTATION: T1 Cheap/haiku, T2-T3 Mid/sonnet); diff be07dd62..46a39935, full milestone scope; per-criterion AC1/AC2/AC3/AC4 PASS; findings 0/0/0; reviewer reran focused set 254/0 over 15 mobile files, tsc clean, no existing test edited. Log .harness/evidence/M61-review.log.
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Size/shape: 4 criteria (run it); shape OK (mobile tests over the Jobs and feature screens calling the real client). Operational signals: none.
-- Ordering: Planned 2026-10-26 after requirements commit 21076d0b (FR100-FR108, AC100-AC105), plan closed on the owner's word 94ff665a. Order M53 (ask + hold, walking skeleton) -> M54 (questions) -> M55 (plan + approval + branch) -> M56 (shared slot + restart, before any feature job runs) -> M57 (jobs from the feature branch, done) -> M58 (handoff note + rewrite) -> M59 (feature checks + record) -> M60 (pauses and stop) -> M61-M63 (phone; M63 closes the batch with AC104) -> M64 (live, AC105). Server slices first, each demonstrable over HTTP, so the phone builds on settled routes; the riskiest server integration (jobs running from a feature branch, M57) comes before the deepening slices.
-- M61-T2 verifier: a refresh error shown after the feature has loaded has no testID (only the send error is feature-error); not an AC.
-- Decision (M61-T2): tapping a feature question's option sends it at once (no check page as FR92 has for jobs), because the server asks each feature question as its own call.
-- listFeatures adds ?project= whenever a project argument is given, even an empty string; the Jobs screen calls it without one (M61-T1).
-- M59 archived to .harness/archive/M59.md at the open of M61 (milestones.md 2433 -> 2371 lines; 12-line stub left).
+Detail: `.harness/archive/M61.md`
 
 ## M62 — On the phone, the proposed job list and feature checks can be approved or sent back with a note, and a feature job opens its job screen with the rewritten request
 
@@ -2283,7 +2236,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason ORDINARY_IMPLEMENTATION: T1+T3 Che
 
 ## M63 — On the phone, a feature shows its check progress, pause choices, stop and finish, and the batch's full server and mobile suites pass
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -2305,6 +2258,8 @@ C1, C2
 - [ ] **M63-AC4**: End of batch (AC104): `cd server && bun run typecheck` and the full server `bun test` suite run in foreground groups of about 20 files (never in the background), and `cd mobile && bun run typecheck` and the full mobile `bun test` suite, all pass with counts recorded; single jobs outside a feature behave exactly as before (the existing job tests pass unedited); every existing test edited since M53's Baseline had the owner's OK and is listed by commit in requirements Decisions.
 
 ### Baseline
+
+ea5f2fc8bd354f893f4679c056f02af1c29481f3 on m63-feature-progress-pause-finish-phone
 
 ### Evidence
 
