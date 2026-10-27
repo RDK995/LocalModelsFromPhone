@@ -2126,7 +2126,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason REVIEW_FLOOR: T1/T2 sonnet, T1b ha
 
 ## M54 — A feature reads the project's code and asks up to 8 questions one at a time, then moves to planning
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2140,13 +2140,15 @@ C4, C5, C7, C16
 
 ### As-Built
 
+.harness/as-built/M54.md — RECORDED: 13 of 16 files attributed, C4 + C16, 5 edges; claim mismatches 2 (C5, C7 claimed but no file changed; context only)
+
 ### Acceptance Criteria
 
-- [ ] **M54-AC1**: Server tests with a scripted fake Ollama show each question call carries the owner's description, a server-made code map (the project's file list and the function, class and exported names in each file, capped in size), the project's step library phrases and scenario names, and the instruction to ask only what these cannot answer, and each later call carries every earlier question and answer (AC100).
-- [ ] **M54-AC2**: Server tests show questions are served over HTTP one at a time, each with 2-4 options and exactly one marked suggested, that an option or typed answer is accepted over HTTP, and that after the 8th answer no further question is asked and the feature is *planning* (AC100).
-- [ ] **M54-AC3**: Server tests show "That's enough, write the plan" sent while a question is waiting, and the model answering that it has enough, each move the feature to *planning* with no further question (AC100).
-- [ ] **M54-AC4**: Server tests show each feature-model call uses FR82's review model with thinking on and num_ctx 32768, that loading it unloads the job model, and that each call writes one log line with FR41's fields (AC100).
-- [ ] **M54-AC5**: Server tests show a question answer that fails its schema (including fewer than 2 or more than 4 options, or not exactly one suggested) is asked again up to twice, and a third failure leaves the feature *paused* with the reason in words (FR101).
+- [x] **M54-AC1**: Server tests with a scripted fake Ollama show each question call carries the owner's description, a server-made code map (the project's file list and the function, class and exported names in each file, capped in size), the project's step library phrases and scenario names, and the instruction to ask only what these cannot answer, and each later call carries every earlier question and answer (AC100).
+- [x] **M54-AC2**: Server tests show questions are served over HTTP one at a time, each with 2-4 options and exactly one marked suggested, that an option or typed answer is accepted over HTTP, and that after the 8th answer no further question is asked and the feature is *planning* (AC100).
+- [x] **M54-AC3**: Server tests show "That's enough, write the plan" sent while a question is waiting, and the model answering that it has enough, each move the feature to *planning* with no further question (AC100).
+- [x] **M54-AC4**: Server tests show each feature-model call uses FR82's review model with thinking on and num_ctx 32768, that loading it unloads the job model, and that each call writes one log line with FR41's fields (AC100).
+- [x] **M54-AC5**: Server tests show a question answer that fails its schema (including fewer than 2 or more than 4 options, or not exactly one suggested) is asked again up to twice, and a third failure leaves the feature *paused* with the reason in words (FR101).
 
 ### Baseline
 
@@ -2163,6 +2165,8 @@ a5389a6e0bd42fcacc1e0212a46eeb0fafc46e30 on m54-feature-questions
 - Focused milestone validation for the reviewer to run once: `cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/codeMap.test.ts src/http/featureQuestions.test.ts src/jobs/featureQuestions.test.ts src/http/features.test.ts src/http/featuresWiring.test.ts src/http/featureHold.test.ts src/jobs/featureStore.test.ts src/http/jobsReviewModel.test.ts src/http/jobs.test.ts && bunx tsc --noEmit -p .` — per-task runs: T1 10/0 + tsc clean, T2 51/0 over 8 files + tsc clean, T3 11/0. Full suite deferred to batch end (M63, AC104).
 
 ### Review
+
+Cycle 1: PASS (tier Mid, model sonnet, reason REVIEW_FLOOR: T2 sonnet, T1/T3 haiku); diff a5389a6e..1db84606; per-criterion AC1/AC2/AC3/AC4/AC5 PASS; findings 0/0/0; reviewer reran focused set 63/0 over 9 files, server tsc clean, no existing test edited (AC104). Log .harness/evidence/M54-review.log.
 
 ### Review Cycles
 

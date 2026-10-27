@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M54",
+  "current_milestone": "M55",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -38974,40 +38974,43 @@
         "FR102"
       ],
       "traces": "FR102, FR101, FR92, FR82, FR41, AC100",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "a5389a6e0bd42fcacc1e0212a46eeb0fafc46e30 on m54-feature-questions",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M54.md",
+        "result": "RECORDED: 13 of 16 files attributed, C4 + C16, 5 edges; claim mismatches 2 (C5, C7 claimed but no file changed; used as context only)"
+      },
       "criteria": [
         {
           "id": "M54-AC1",
           "text": "Server tests with a scripted fake Ollama show each question call carries the owner's description, a server-made code map (the project's file list and the function, class and exported names in each file, capped in size), the project's step library phrases and scenario names, and the instruction to ask only what these cannot answer, and each later call carries every earlier question and answer (AC100).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": []
         },
         {
           "id": "M54-AC2",
           "text": "Server tests show questions are served over HTTP one at a time, each with 2-4 options and exactly one marked suggested, that an option or typed answer is accepted over HTTP, and that after the 8th answer no further question is asked and the feature is *planning* (AC100).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": []
         },
         {
           "id": "M54-AC3",
           "text": "Server tests show \"That's enough, write the plan\" sent while a question is waiting, and the model answering that it has enough, each move the feature to *planning* with no further question (AC100).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": []
         },
         {
           "id": "M54-AC4",
           "text": "Server tests show each feature-model call uses FR82's review model with thinking on and num_ctx 32768, that loading it unloads the job model, and that each call writes one log line with FR41's fields (AC100).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": []
         },
         {
           "id": "M54-AC5",
           "text": "Server tests show a question answer that fails its schema (including fewer than 2 or more than 4 options, or not exactly one suggested) is asked again up to twice, and a third failure leaves the feature *paused* with the reason in words (FR101).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": []
         }
       ],
@@ -39085,7 +39088,26 @@
           ]
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "a5389a6e..1db84606",
+          "artifact": null,
+          "validation_log": ".harness/evidence/M54-review.log",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "REVIEW_FLOOR",
+          "tier_note": "T1 Cheap (haiku), T2 Mid (sonnet), T3 Cheap (haiku); sonnet review floor",
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          },
+          "note": "Reviewer reran focused set 63 pass/0 fail over 9 files, server tsc clean; no existing test file edited (AC104)"
+        }
+      ],
       "findings": [],
       "validation": [
         {
