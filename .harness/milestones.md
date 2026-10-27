@@ -2222,7 +2222,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason ORDINARY_IMPLEMENTATION: T1 Cheap/
 
 ## M62 — On the phone, the proposed job list and feature checks can be approved or sent back with a note, and a feature job opens its job screen with the rewritten request
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -2249,7 +2249,20 @@ C1, C2
 
 ### Evidence
 
+- M62-AC1: mobile/src/ui/featurePlan.test.ts 'M62-AC1: planView plan' + 'M62-AC1: send helpers'; mobile/src/app-routing/featurePlan.structure.test.ts testIDs + send-helper presses; mobile/src/api/clientFeaturePlan.test.ts (approve/reject/stop POSTs) -- .harness/evidence/M62-T2-verifier.log, .harness/evidence/M62-T1-verifier.log
+- M62-AC2: mobile/src/ui/featurePlan.test.ts 'M62-AC2: planView too big' (actions reject+stop, no approve); featurePlan.structure.test.ts 'the too-big branch has no approve button' -- .harness/evidence/M62-T2-verifier.log
+- M62-AC3: mobile/src/ui/featurePlan.test.ts featureJobRows state words + index fallback; featurePlan.structure.test.ts 'job rows push /job/' and feature-progress line (progress passthrough is source-presence only; featureStateLabel 'Running, job n of m' from M61) -- .harness/evidence/M62-T2-verifier.log
+- M62-AC4: mobile/src/ui/featureJobRequest.test.ts (6 cases) + mobile/src/app-routing/featureJobRequest.structure.test.ts (planned line after {job.request}, gated on questions/proposal) -- .harness/evidence/M62-T3-verifier.log
+
+Tasks:
+- T1 client approve/reject/stop: Cheap (haiku, BOUNDED_LOW_RISK), attempt 1 PASS, c9f626f7
+- T3 job screen planned request: Cheap (haiku, BOUNDED_LOW_RISK), attempt 1 PASS, 860daa5c
+- T2 feature screen plan/too-big/job list: Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3 PASS
+- No existing test file edited (all three verifiers: Tests Weakened NO).
+
 ### Validation
+
+`cd mobile && bun test src/api/clientFeaturePlan.test.ts src/api/clientFeatures.test.ts src/ui/featurePlan.test.ts src/app-routing/featurePlan.structure.test.ts src/ui/featureScreen.test.ts src/app-routing/featureScreen.structure.test.ts src/ui/featureJobRequest.test.ts src/app-routing/featureJobRequest.structure.test.ts src/app-routing/jobQuestionFlow.structure.test.ts src/app-routing/jobsScreens.structure.test.ts && bun run typecheck (focused only; full suites at batch end, M63)`
 
 ### Review
 
@@ -2259,6 +2272,8 @@ C1, C2
 
 ### Follow-ups
 
+- Decisions taken this phase: Stop on a too-big plan sends at once (fuller stop flow is M63); planned request shown beneath only when it differs from the rewritten one (on a fallback they are the same); job rows read "Job <n>: <title> - <state>".
+- Weak test note (T2 verifier): the feature-progress "job n of m" line is checked by source presence only; the words come from the server progress field.
 - Size/shape: 4 criteria (run it); shape OK (mobile tests over the feature and job screens). Operational signals: none.
 - Ordering: Planned 2026-10-26 after requirements commit 21076d0b (FR100-FR108, AC100-AC105), plan closed on the owner's word 94ff665a. Order M53 (ask + hold, walking skeleton) -> M54 (questions) -> M55 (plan + approval + branch) -> M56 (shared slot + restart, before any feature job runs) -> M57 (jobs from the feature branch, done) -> M58 (handoff note + rewrite) -> M59 (feature checks + record) -> M60 (pauses and stop) -> M61-M63 (phone; M63 closes the batch with AC104) -> M64 (live, AC105). Server slices first, each demonstrable over HTTP, so the phone builds on settled routes; the riskiest server integration (jobs running from a feature branch, M57) comes before the deepening slices.
 

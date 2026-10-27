@@ -40395,7 +40395,7 @@
       "architecture": "C1, C2",
       "requirements": [],
       "traces": "FR103, FR105, FR108, AC103",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "94fe54a38582d5853111911642299ffc1070a934 on m62-feature-plan-approval-phone",
@@ -40405,31 +40405,112 @@
           "id": "M62-AC1",
           "text": "Mobile tests show the feature screen shows the proposed list (titles, requests, \"builds on\") and the feature checks in plain text with Approve and Reject with a note, and sends each (AC103).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "mobile/src/ui/featurePlan.test.ts 'M62-AC1: planView plan' + 'M62-AC1: send helpers'; mobile/src/app-routing/featurePlan.structure.test.ts testIDs + send-helper presses; mobile/src/api/clientFeaturePlan.test.ts (approve/reject/stop POSTs) -- .harness/evidence/M62-T2-verifier.log, .harness/evidence/M62-T1-verifier.log"
+          ]
         },
         {
           "id": "M62-AC2",
           "text": "Mobile tests show a \"too big\" answer is shown with its suggested split and offers Reject with a note and Stop, never Approve (AC103).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "mobile/src/ui/featurePlan.test.ts 'M62-AC2: planView too big' (actions reject+stop, no approve); featurePlan.structure.test.ts 'the too-big branch has no approve button' -- .harness/evidence/M62-T2-verifier.log"
+          ]
         },
         {
           "id": "M62-AC3",
           "text": "Mobile tests show a running feature's job list with each job's state and \"job n of m\", and that tapping a feature job opens its existing job screen (AC103).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "mobile/src/ui/featurePlan.test.ts featureJobRows state words + index fallback; featurePlan.structure.test.ts 'job rows push /job/' and feature-progress line (progress passthrough is source-presence only; featureStateLabel 'Running, job n of m' from M61) -- .harness/evidence/M62-T2-verifier.log"
+          ]
         },
         {
           "id": "M62-AC4",
           "text": "Mobile tests show a feature job's job screen shows the rewritten request with the planned one beneath it when its questions or scenarios reach the owner (AC103).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "mobile/src/ui/featureJobRequest.test.ts (6 cases) + mobile/src/app-routing/featureJobRequest.structure.test.ts (planned line after {job.request}, gated on questions/proposal) -- .harness/evidence/M62-T3-verifier.log"
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M62-T1",
+          "title": "client approve/reject/stop",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "three client methods following existing feature methods"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M62-T1-verifier.log",
+              "commit": "c9f626f7"
+            }
+          ],
+          "packet": ".harness/tasks/M62-T1.md"
+        },
+        {
+          "id": "M62-T3",
+          "title": "job screen planned request",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "small pure function plus one rendered line"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M62-T3-verifier.log",
+              "commit": "860daa5c"
+            }
+          ],
+          "packet": ".harness/tasks/M62-T3.md"
+        },
+        {
+          "id": "M62-T2",
+          "title": "feature screen plan/too-big/job list",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "pure view logic plus new screen sections"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M62-T2-verifier.log",
+              "commit": "1ea73bb2"
+            }
+          ],
+          "packet": ".harness/tasks/M62-T2.md"
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "cd mobile && bun test src/api/clientFeaturePlan.test.ts src/api/clientFeatures.test.ts src/ui/featurePlan.test.ts src/app-routing/featurePlan.structure.test.ts src/ui/featureScreen.test.ts src/app-routing/featureScreen.structure.test.ts src/ui/featureJobRequest.test.ts src/app-routing/featureJobRequest.structure.test.ts src/app-routing/jobQuestionFlow.structure.test.ts src/app-routing/jobsScreens.structure.test.ts && bun run typecheck",
+          "scope": "focused (full suites at batch end, M63)",
+          "result": "pending reviewer run"
+        }
+      ],
       "follow_ups": [],
       "complexity_signals": [],
       "ordering_decision": "Planned 2026-10-26 after requirements commit 21076d0b (FR100-FR108, AC100-AC105), plan closed on the owner's word 94ff665a. Order M53 (ask + hold, walking skeleton) -> M54 (questions) -> M55 (plan + approval + branch) -> M56 (shared slot + restart, before any feature job runs) -> M57 (jobs from the feature branch, done) -> M58 (handoff note + rewrite) -> M59 (feature checks + record) -> M60 (pauses and stop) -> M61-M63 (phone; M63 closes the batch with AC104) -> M64 (live, AC105). Server slices first, each demonstrable over HTTP, so the phone builds on settled routes; the riskiest server integration (jobs running from a feature branch, M57) comes before the deepening slices.",
