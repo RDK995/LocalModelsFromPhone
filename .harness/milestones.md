@@ -2147,7 +2147,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason REVIEW_FLOOR: T1/T2 sonnet); diff 
 
 ## M56 — Feature-model calls share the Mac's one-at-a-time slot with jobs, and a call cut off by a restart is repeated
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2161,11 +2161,13 @@ C4, C5, C16
 
 ### As-Built
 
+.harness/as-built/M56.md — RECORDED: 11 of 14 files attributed, C4 + C16 + NEW-shared-wire-types, 8 edges; claim mismatches 2 (C5 claimed but no file changed; shared/api.ts wire types observed but not claimed)
+
 ### Acceptance Criteria
 
-- [ ] **M56-AC1**: Server tests show that while a feature-model call runs, chat, web, deep research and model loading are refused as FR73 refuses them during a running job (AC100).
-- [ ] **M56-AC2**: Server tests show a feature-model call waits while a job is *running* and starts only after it finishes, with the feature's data saying it is waiting for the Mac meanwhile, and that a job does not start running while a feature-model call holds the slot (FR101).
-- [ ] **M56-AC3**: Server tests show a feature whose model call was cut off by a restart (the server rebuilt over the same store mid-call) repeats that call on startup and reaches the state the call leads to (AC102).
+- [x] **M56-AC1**: Server tests show that while a feature-model call runs, chat, web, deep research and model loading are refused as FR73 refuses them during a running job (AC100).
+- [x] **M56-AC2**: Server tests show a feature-model call waits while a job is *running* and starts only after it finishes, with the feature's data saying it is waiting for the Mac meanwhile, and that a job does not start running while a feature-model call holds the slot (FR101).
+- [x] **M56-AC3**: Server tests show a feature whose model call was cut off by a restart (the server rebuilt over the same store mid-call) repeats that call on startup and reaches the state the call leads to (AC102).
 
 ### Baseline
 
@@ -2183,6 +2185,8 @@ C4, C5, C16
 - Focused milestone validation for the reviewer to run once: `cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/featureSlot.test.ts src/jobs/featureSlot.test.ts src/http/featureSlotAnswers.test.ts src/http/featureRestart.test.ts src/http/jobsChatWaits.test.ts src/http/jobsJobModel.test.ts src/http/jobsPackages.test.ts src/http/jobsLibraryStepRequest.test.ts src/http/jobsLadder.test.ts src/http/featurePlan.test.ts src/http/featurePlanApproval.test.ts src/http/featureQuestions.test.ts src/jobs/featureQuestions.test.ts src/jobs/featurePlan.test.ts src/http/features.test.ts src/http/featuresWiring.test.ts src/http/featureHold.test.ts src/jobs/featureStore.test.ts && bunx tsc --noEmit -p .` (not yet run at milestone level; full server suite is at M63 per AC104).
 
 ### Review
+
+Cycle 1: PASS (tier Top, model opus, reason DIFFICULT_CONCURRENCY: T1 opus); diff 63147b65..3265cd01; per-criterion AC1/AC2/AC3 PASS; findings 0/0/2 OPTIONAL (task-question answer guard has no own test; featureRoutes.ts `=(` spacing); reviewer reran focused set 114/0 over 18 files, server tsc clean, no existing test edited (AC104). Log .harness/evidence/M56-review.log.
 
 ### Review Cycles
 

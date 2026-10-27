@@ -39288,16 +39288,19 @@
         "FR101"
       ],
       "traces": "FR101, FR73, FR108, FR75, AC100, AC102",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "63147b656709672d2bba75ac55084ecd13af7a4b on m56-feature-calls-share-slot",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M56.md",
+        "result": "RECORDED: 11 of 14 files attributed, C4 + C16 + NEW-shared-wire-types, 8 edges; claim mismatches 2 (C5 claimed but no file changed; shared/api.ts wire types observed but not claimed)"
+      },
       "criteria": [
         {
           "id": "M56-AC1",
           "text": "Server tests show that while a feature-model call runs, chat, web, deep research and model loading are refused as FR73 refuses them during a running job (AC100).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "T1 955d14ab: server/src/http/featureSlot.test.ts 'M56-AC1' (chat, web, deep research, load, unload -> 409 job_running with FR73 text while a feature call is held; pass after); .harness/evidence/M56-T1-verifier.log"
           ]
@@ -39305,7 +39308,7 @@
         {
           "id": "M56-AC2",
           "text": "Server tests show a feature-model call waits while a job is *running* and starts only after it finishes, with the feature's data saying it is waiting for the Mac meanwhile, and that a job does not start running while a feature-model call holds the slot (FR101).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "T1 955d14ab: server/src/http/featureSlot.test.ts 'M56-AC2 (a)' (no feature request while job runs, waiting_for_mac true, call made after stop, flag cleared) and 'M56-AC2 (b)' (queued job stays queued until feature call ends; resume -> 409 feature_call_running); server/src/jobs/featureSlot.test.ts (feature calls never overlap, FIFO); .harness/evidence/M56-T1-verifier.log",
             "T3 ee694b2a: server/src/http/featureSlotAnswers.test.ts (package and library-step answers refused 409 feature_call_running while a feature call holds the slot, job not put back into running; accepted after); .harness/evidence/M56-T3-verifier.log"
@@ -39314,7 +39317,7 @@
         {
           "id": "M56-AC3",
           "text": "Server tests show a feature whose model call was cut off by a restart (the server rebuilt over the same store mid-call) repeats that call on startup and reaches the state the call leads to (AC102).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "T2 f70c8408: server/src/http/featureRestart.test.ts (held question call and held planning call cut off by server rebuild over the same store are repeated on startup and reach waiting_for_you / waiting_for_plan_approval; late old reply ignored; other states make no call; stale waiting_for_mac cleared); .harness/evidence/M56-T2-verifier.log"
           ]
@@ -39388,7 +39391,26 @@
           ]
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "63147b65..3265cd01",
+          "artifact": null,
+          "validation_log": ".harness/evidence/M56-review.log",
+          "tier": "Top",
+          "model": "opus",
+          "reason_code": "DIFFICULT_CONCURRENCY",
+          "tier_note": "T1 Top (opus, DIFFICULT_CONCURRENCY), T2 Mid (sonnet), T3 Mid (sonnet)",
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 2
+          },
+          "note": "Reviewer reran focused set 114 pass/0 fail over 18 files, server tsc clean; no existing test file edited (AC104). OPTIONAL: task-question answer guard untested; featureRoutes.ts '=(' spacing"
+        }
+      ],
       "findings": [],
       "validation": [
         {
