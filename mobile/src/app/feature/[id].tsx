@@ -18,7 +18,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { useFocusEffect, useLocalSearchParams } from "expo-router";
+import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useHeaderHeight } from "expo-router/react-navigation";
 import type { FeatureView } from "@shared/api";
 import { useLook } from "@/ui/useLook";
@@ -32,11 +32,13 @@ import {
   sendFeatureEnough,
   waitingQuestion,
 } from "@/ui/featureScreen";
+import { featureJobRows, planView, sendFeatureStop, sendPlanApprove, sendPlanReject } from "@/ui/featurePlan";
 import type { Result } from "@/ui/jobsScreen";
 
 export default function FeatureScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const look = useLook();
+  const router = useRouter();
   const headerHeight = useHeaderHeight();
   const font = { fontFamily: look.fontFamily };
   const clientRef = useRef(createAPIClient());
@@ -44,6 +46,7 @@ export default function FeatureScreen() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [typed, setTyped] = useState("");
+  const [note, setNote] = useState("");
 
   useFocusEffect(
     useCallback(() => {
@@ -94,6 +97,7 @@ export default function FeatureScreen() {
       setFeature(result.feature);
       setActionError(null);
       setTyped("");
+      setNote("");
     } else {
       setActionError(result.message);
     }
@@ -101,6 +105,8 @@ export default function FeatureScreen() {
 
   const notice = featureNotice(feature);
   const question = waitingQuestion(feature);
+  const plan = planView(feature);
+  const jobRows = featureJobRows(feature);
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: look.background }]}>
@@ -184,6 +190,105 @@ export default function FeatureScreen() {
             </View>
           )}
 
+          {plan !== null && (
+            <View style={[styles.section, { borderTopColor: look.divider }]} testID="feature-plan">
+              {plan.kind === "plan" ? (
+                <>
+                  <Text style={[styles.heading, font, { color: look.text }]}>The plan</Text>
+                  {plan.jobs.map((j) => (
+                    <View key={j.number} style={styles.planJob}>
+                      <Text style={[styles.planTitle, font, { color: look.text }]}>
+                        {`${j.number}. ${j.title}`}
+                      </Text>
+                      <Text style={[styles.line, font, { color: look.textSecondary }]}>{j.request}</Text>
+                      {j.buildsOn !== null && (
+                        <Text style={[styles.line, font, { color: look.textSecondary }]}>{j.buildsOn}</Text>
+                      )}
+                    </View>
+                  ))}
+                  <Text style={[styles.heading, styles.checksHeading, font, { color: look.text }]}>
+                    Feature checks
+                  </Text>
+                  <Text style={[styles.line, font, { color: look.textSecondary }]}>{plan.checksText}</Text>
+                  <TouchableOpacity
+                    style={[styles.button, { backgroundColor: look.buttonPrimary }]}
+                    onPress={async () => apply(await sendPlanApprove(clientRef.current, feature.id))}
+                    testID="feature-plan-approve"
+                  >
+                    <Text style={[styles.buttonText, font, { color: look.onAccent }]}>Approve</Text>
+                  </TouchableOpacity>
+                </>
+              ) : (
+                <>
+                  <Text style={[styles.heading, font, { color: look.text }]}>{`Too big: ${plan.reason}`}</Text>
+                  <Text style={[styles.line, font, { color: look.text }]}>Suggested split:</Text>
+                  {plan.split.map((t, i) => (
+                    <Text key={i} style={[styles.line, font, { color: look.textSecondary }]}>{`- ${t}`}</Text>
+                  ))}
+                </>
+              )}
+              <TextInput
+                style={[
+                  styles.input,
+                  font,
+                  { color: look.text, backgroundColor: look.inputBackground, borderColor: look.inputBorder },
+                ]}
+                value={note}
+                onChangeText={setNote}
+                placeholder="What should change?"
+                placeholderTextColor={look.placeholder}
+                multiline
+                testID="feature-plan-note"
+              />
+              <TouchableOpacity
+                style={[
+                  styles.button,
+                  { backgroundColor: look.secondaryButton },
+                  note.trim() === "" && styles.dimmed,
+                ]}
+                onPress={async () => apply(await sendPlanReject(clientRef.current, feature.id, note))}
+                disabled={note.trim() === ""}
+                testID="feature-plan-reject"
+              >
+                <Text style={[styles.buttonText, font, { color: look.secondaryButtonText }]}>
+                  Send back with this note
+                </Text>
+              </TouchableOpacity>
+              {plan.actions.includes("stop") && (
+                <TouchableOpacity
+                  style={[styles.button, { backgroundColor: look.secondaryButton }]}
+                  onPress={async () => apply(await sendFeatureStop(clientRef.current, feature.id))}
+                  testID="feature-stop"
+                >
+                  <Text style={[styles.buttonText, font, { color: look.secondaryButtonText }]}>
+                    Stop the feature
+                  </Text>
+                </TouchableOpacity>
+              )}
+            </View>
+          )}
+
+          {jobRows.length > 0 && (
+            <View style={[styles.section, { borderTopColor: look.divider }]} testID="feature-jobs">
+              <Text style={[styles.heading, font, { color: look.text }]}>Jobs</Text>
+              {feature.progress !== undefined && feature.progress !== "" && (
+                <Text style={[styles.line, font, { color: look.textSecondary }]} testID="feature-progress">
+                  {feature.progress}
+                </Text>
+              )}
+              {jobRows.map((r) => (
+                <TouchableOpacity
+                  key={r.id}
+                  style={[styles.choice, { borderColor: look.segmentBorder, backgroundColor: look.background }]}
+                  onPress={() => router.push(`/job/${r.id}`)}
+                  testID={`feature-job-${r.number}`}
+                >
+                  <Text style={[font, { color: look.segmentText }]}>{r.label}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          )}
+
           {actionError !== null && (
             <Text style={[styles.line, font, { color: look.danger }]} testID="feature-error">
               {actionError}
@@ -208,5 +313,8 @@ const styles = StyleSheet.create({
   input: { borderWidth: 1, borderRadius: 8, padding: 12, fontSize: 16, marginTop: 4 },
   button: { marginTop: 12, borderRadius: 8, padding: 14, alignItems: "center" },
   buttonText: { fontSize: 16, fontWeight: "600" },
+  planJob: { marginBottom: 10 },
+  planTitle: { fontSize: 15, fontWeight: "600" },
+  checksHeading: { marginTop: 12 },
   dimmed: { opacity: 0.4 },
 });

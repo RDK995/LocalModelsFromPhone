@@ -57,7 +57,7 @@ export function featureNotice(f: FeatureView): string | null {
 
 export const FEATURE_NO_ANSWER_MESSAGE = "Write an answer, or tap one of the options.";
 
-async function toResult(call: () => Promise<FeatureView>): Promise<Result<{ feature: FeatureView }>> {
+export async function toResult(call: () => Promise<FeatureView>): Promise<Result<{ feature: FeatureView }>> {
   try {
     return { ok: true, feature: await call() };
   } catch (e) {
