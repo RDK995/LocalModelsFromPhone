@@ -1,0 +1,257 @@
+# M64-T1 verifier log (read-only), 2026-10-27T17:42:20Z, HEAD dee82f3c7b2ad3815003732c86eac8fa05d57cd5 on m64-feature-live-phone
+# Token never printed; token-presence check below uses counts only.
+== verifier run 2026-10-27T17:41:02Z HEAD=dee82f3c7b2ad3815003732c86eac8fa05d57cd5
+== cmd1: M51_JOB_MODEL=<from job-model.json> bash server/scripts/m51-readiness.sh; echo exit=$?
+OK launchd: state=running pid=58886
+OK process-start: Sun 25 Oct 19:53:43 2026 (epoch 1792958023)
+OK commit: HEAD dee82f3c7b2ad3815003732c86eac8fa05d57cd5 descends from 5f73b8d
+FAIL started-after-head: process start 1792958023 not after HEAD commit time 1793122626
+OK server-reply: GET /v1/state -> 200
+OK job-model-config: /Users/ryankenny/.phone-models/job-model.json: model=qwen3-coder-next:latest num_ctx=32768
+OK ollama-version: 0.32.14
+OK model-installed: qwen3-coder-next:latest in /api/tags
+failures: 1
+exit=1
+== cmd2: launchctl server
+	runs = 26
+	pid = 58886
+== cmd3: launchctl bundle
+	runs = 2
+	pid = 39863
+== cmd4: grep Verdict
+88:Verdict: NOT READY — com.harness.server (pid 58886, started 2026-10-25T19:53:43Z) runs code older than 27 server/shared commits (M53-M60: GET /v1/features answers 404 like an unknown route), so it needs one restart of com.harness.server (e.g. `launchctl kickstart -k gui/$(id -u)/com.harness.server`, with owner OK; the Mac is idle, nothing running or holding the queue, nothing would be interrupted); the bundle host already serves M61-M63 and the iPhone is online in Tailscale, so no other action is needed.
+exit=0
+== cmd2/cmd3 launchctl (as run in run1)
+== evidence cross-checks
+== cmd5: git log server/shared
+c7e5192382efbe7d4c02de54b4e64668fd550bef 2026-10-27T15:11:00Z
+c7e5192382efbe7d4c02de54b4e64668fd550bef 2026-10-27T15:11:00Z
+== cmd6: ps lstart 58886
+Sun 25 Oct 19:53:43 2026     /opt/homebrew/bin/bun src/index.ts
+bun     58886 ryankenny  cwd    DIR   1,15      224 23519959 /Users/ryankenny/Projects/CodingHarnessv2/server
+== cmd7: readiness script curl/auth lines (no token)
+14:OLLAMA_URL="http://127.0.0.1:11434"
+15:SERVER_URL="http://127.0.0.1:7789"
+16:TOKEN_FILE="$HOME/.phone-models/token"
+57:  code="$(curl --max-time 10 -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $(tr -d '\n' < "$TOKEN_FILE")" "$SERVER_URL/v1/state")"
+76:ver="$(curl --max-time 5 -s "$OLLAMA_URL/api/version" | sed -n 's/.*"version":"\([^"]*\)".*/\1/p')"
+78:if curl --max-time 5 -s "$OLLAMA_URL/api/tags" | grep -q "\"name\":\"$JOB_MODEL\""; then
+== cmd8: ollama ps
+{"models":[{"name":"qwen3.8:27b","model":"qwen3.8:27b","size":17399724112,"digest":"22130167c4c20e20c7b71454612966ca8e8171e9b3cc8ab6ce8aa6cbfec79643","details":{"parent_model":"","format":"gguf","family":"qwen35","families":["qwen35"],"parameter_size":"27.3B","quantization_level":"Q4_K_M"},"expires_at":"2319-02-05T21:14:41.048026807Z","size_vram":17399724112,"context_length":32768}]}
+http=200
+== cmd9: tailscale
+100.82.139.85   ryans-mac-studio   ryandkenny1@  macOS  -                           
+100.107.223.61  iphone-15-pro      ryandkenny1@  iOS    -                           
+100.78.55.96    ryans-macbook-pro  ryandkenny1@  macOS  offline, last seen 21m ago  
+
+# Funnel on:
+#     - https://ryans-mac-studio.tailc3648a.ts.net:10000
+
+exit=0
+== cmd10: commits after process start (server shared)
+c7e51923 2026-10-27T15:11:00Z M60 T4: a paused feature can re-plan the rest - the feature model writes a new list for the jobs not yet approved from the handoff note and the reason, approved as in FR103 with the checks unchanged and no new branch; 3 rejections return it to paused (FR106)
+f241ee34 2026-10-27T15:02:46Z M60 T3: a paused feature can try its job again (a new job for the same planned job, rewritten afresh from the feature branch's latest commit) or skip it when no later job builds on it (FR106)
+a8a022d0 2026-10-27T14:52:07Z M60 T2: POST /v1/features/{id}/stop stops a feature from any state it has not ended in - a running job stopped as FR73 does and thrown away, a not-started job cancelled - keeps its branch with every approved job and releases the project (FR106)
+61546820 2026-10-27T14:31:25Z M60 T1: a feature job that ends stuck, not agreed or thrown away pauses its running feature with the job, its outcome and the choices (try again, skip when nothing builds on it, re-plan, stop); approval of a job of an ended feature, or of a job no longer current, no longer moves the feature (FR106, M57 review OPTIONAL 2)
+da061b77 2026-10-27T12:42:49Z M59 F1: turn on feature checks (JobsOptions.featureChecks) in the production server (review cycle 1 IMPORTANT 1, FR107)
+dd4fce1a 2026-10-27T12:36:06Z M59 T4: the feature record on the Mac holds plan approval time, rejection times, every handoff note and rewritten request, each job's outcome, and every feature-model call's log line (FR108)
+1169e682 2026-10-27T12:22:43Z M59 T2: after each feature job approval the feature checks run in the background on the branch tip; feature data shows check_runs and "n of m feature checks pass"; never pauses or fails the feature (FR107, behind JobsOptions.featureChecks)
+af964ee3 2026-10-27T12:17:54Z M59 T3: each feature job's scenario proposal is offered the feature checks' step phrases as allowed new steps; steps kept in job.feature_check_steps (FR107)
+a024ef0a 2026-10-27T12:17:03Z M59 T1: feature-check runner runs a feature's checks on the feature branch tip in a temporary checkout and reports pass, fail or not yet runnable (FR107)
+7ff712d8 2026-10-27T12:00:54Z M58 T3: a feature job's question and scenario calls get the handoff note and are told not to ask again what the feature's answers settle (FR104)
+3222a452 2026-10-27T11:58:24Z M58 T2: each feature job's request is rewritten by the feature model from the handoff note and the feature branch's code map; three failed attempts fall back to the planned request (FR105)
+546819c4 2026-10-27T11:53:34Z M58 T1: build FR105's handoff note from the feature branch, capped by shortening earliest jobs first
+5c97d8ba 2026-10-27T09:26:36Z M57 T3: a later feature job that breaks an earlier job's scenario fails FR69's final full run (test only)
+cb40570d 2026-10-27T09:21:16Z M57 T2: approving a feature job fast-forwards the feature branch, makes the next job at once, pauses on a non-fast-forward and finishes the feature on the last (FR104)
+c0685cb1 2026-10-27T09:13:57Z M57 T1: approving a feature's plan makes job 1 of m; feature jobs' worktrees start from the feature branch's latest commit (FR104, gated by JobsOptions.featureJobs)
+ee694b2a 2026-10-27T08:48:37Z M56 T3: owner answers that would put a waiting job back into running are refused while a feature-model call holds the slot (FR101)
+f70c8408 2026-10-27T08:45:11Z M56 T2: on startup a feature cut off mid question or planning call repeats it; stale waiting_for_mac cleared (FR108)
+955d14ab 2026-10-27T08:40:55Z M56 T1: feature-model calls take the running-job slot: chat held off, wait for a running job (waiting_for_mac), queued jobs and resume held back (FR101, FR73)
+2bf64ee9 2026-10-27T08:00:55Z M55 T2: plan approve makes ken-code/feature-<id> from the current commit, reject with a note plans again, third rejection ends not agreed (FR103, FR104)
+455cfcc0 2026-10-27T07:52:13Z M55 T1: feature planning call returns a checked job list and feature checks, or too big, served over HTTP; 3 attempts then pause (FR103, FR101)
+1d058be3 2026-10-27T06:29:52Z M54 T3: tests for third question carrying both earlier answers, and job-model unload before the feature call (FR101, FR102)
+7a2a2230 2026-10-27T06:27:06Z M54 T2: feature asks up to 8 review-model questions one at a time over HTTP, then planning; schema retries pause after 3 (FR101, FR102)
+b578a5ec 2026-10-27T06:21:45Z M54 T1: server-made code map (file list + function, class, export names, capped) and scenario names for the feature model (FR102)
+920b8b7b 2026-10-26T22:34:44Z M53 T2: a feature holds its project until done, stopped or not agreed; jobs and features there refused with "This project has a feature underway: <title>" (FR100, AC100)
+99f924d2 2026-10-26T22:33:46Z M53 T1b: tests for the default features folder, no-projects 404, routes only with jobs, exact not-ready message (FR100)
+aa2c585f 2026-10-26T22:32:30Z M53 T1: features asked for over HTTP on a ready project, kept in a feature store beside the job store, survive a restart (FR100)
+count=26
+== last commit before start:
+a5e39f27 2026-10-25T18:19:15Z M51zzzk T2: approved job read from its kept branch, deleted file whole as removed, send-back-removed file not shown, branch gone refused (FR97, AC2 tests)
+== cmd11: non-harness non-mobile commits after start (all paths)
+      27
+== cmd12: route grep
+(eval):1: no matches found: --include=*.ts
+(eval):1: no matches found: --include=*.ts
+== cmd13: probes (status codes only)
+/v1/features 404
+/v1/jobs 200
+/v1/projects 200
+/v1/nosuchroute 404
+== cmd14: token-in-files count (no value shown)
+.harness/evidence/M64/jobs-before.json count=0
+.harness/evidence/M64/projects-before.json count=0
+.harness/evidence/M64/readiness-server.log count=0
+.harness/evidence/M64/readiness-server.exit count=0
+.harness/evidence/M64/bundle-check.log count=0
+.harness/evidence/M64/readiness.md count=0
+tokenlen=64
+== cmd15: bundle-check.log
+# M64-T1 bundle check (GET only) 2026-10-27T17:37:46Z
+manifest GET http://127.0.0.1:8081/ ios: createdAt 2026-10-27T17:37:34.465Z (request time); last mobile commit 78765a8b 2026-10-27T17:24:48Z (test-only); last non-test mobile/src commit ea2dd388 2026-10-27T16:08:05Z; bundle host start Mon 19 Oct 18:31:35 2026
+feature-answer-input	1
+feature-answer-send	1
+feature-enough	1
+feature-question	1
+feature-state	1
+That's enough, write the plan	3
+Waiting for plan approval	1
+feature-description-input	1
+feature-create	2
+New feature	3
+Ask for feature	1
+What feature do you want?	1
+feature-plan-approve	1
+feature-plan-reject	1
+feature-plan-note	1
+feature-jobs	1
+feature-progress	1
+Write what should change before sending the plan back.	1
+job-planned-request	1
+feature-checks-progress	1
+feature-pause-choices	1
+feature-try-again	1
+feature-skip	1
+feature-replan	1
+feature-stop	1
+Try again (suggested)	1
+Skip this job	1
+Re-plan the rest	1
+Stop this feature?	1
+feature-done	1
+feature-final-checks	1
+feature-branch	1
+feature-nothing-merged	1
+Nothing was merged or pushed.	1
+Feature done	1
+feature checks pass	0
+jobs-delete-dead	2
+job-new-message	1
+Pick a project to start a job	1
+jobs-filter-all	2
+job-question	4
+job-send-answers	1
+header-menu-button	1
+job-progress-popup	1
+job-files-changed	1
+== readiness-server.log
+OK launchd: state=running pid=58886
+OK process-start: Sun 25 Oct 19:53:43 2026 (epoch 1792958023)
+OK commit: HEAD c6d472b6d8c04838a601ee3f6ad6f782abbcbc68 descends from 5f73b8d
+FAIL started-after-head: process start 1792958023 not after HEAD commit time 1793122140
+OK server-reply: GET /v1/state -> 200
+OK job-model-config: /Users/ryankenny/.phone-models/job-model.json: model=qwen3-coder-next:latest num_ctx=32768
+OK ollama-version: 0.32.14
+OK model-installed: qwen3-coder-next:latest in /api/tags
+failures: 1
+exit file: 1
+== cmd16: route grep
+server/src/http/featureRoutes.ts:115:      path: "/v1/features",
+server/src/http/featureRoutes.ts:150:      path: "/v1/features",
+server/src/http/featureRoutes.ts:159:      path: "/v1/features/{id}",
+server/src/http/featureRoutes.ts:167:      path: "/v1/features/{id}/answers",
+server/src/http/featureRoutes.ts:195:      path: "/v1/features/{id}/enough",
+server/src/http/featureRoutes.ts:209:      path: "/v1/features/{id}/plan/approve",
+== cmd17: manifest GET (status, size only)
+http=200 size=1280
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import json,sys;d=json.load(open(sys.argv[1]));print("createdAt=",d.get("createdAt"));print("launchAsset=",(d.get("launchAsset") or {}).get("url") or d.get("launchAsset"))
+                      ~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/json/__init__.py", line 298, in load
+== cmd18: bundle GET
+http=404 size=5243 time=0.013740
+== cmd19: marker counts
+feature-description-input => 0
+Ask for feature => 0
+feature-plan-approve => 0
+Try again (suggested) => 0
+Stop this feature? => 0
+Nothing was merged or pushed. => 0
+feature-checks-progress => 0
+feature-pause-choices => 0
+feature checks => 0
+feature-stop => 0
+feature-done => 0
+== cmd20: source spot checks
+mobile/src/app/jobs.tsx:367:                testID="feature-description-input"
+mobile/src/app/jobs.tsx:380:                <Text style={[styles.buttonText, font, { color: look.onAccent }]}>Ask for feature</Text>
+mobile/src/app-routing/jobsNewFeature.structure.test.ts:20:    expect(s.includes('testID="feature-description-input"')).toBe(true);
+mobile/src/ui/featureFinish.test.ts:70:      { choice: "try_again", label: "Try again (suggested)", suggested: true },
+mobile/src/ui/featureFinish.test.ts:92:    expect(STOP_CONFIRM_TITLE).toBe("Stop this feature?");
+mobile/src/ui/featureFinish.ts:48:  { choice: "try_again", label: "Try again (suggested)", suggested: true },
+mobile/src/ui/featureFinish.ts:65:export const STOP_CONFIRM_TITLE = "Stop this feature?";
+mobile/src/ui/featureFinish.test.ts:42:    summary: "1 of 3 feature checks pass",
+mobile/src/ui/featureFinish.test.ts:53:    const old = run({ summary: "0 of 3 feature checks pass", passed: 0 });
+mobile/src/ui/featureFinish.test.ts:55:    expect(v?.summary).toBe("1 of 3 feature checks pass");
+mobile/src/ui/featureFinish.test.ts:120:      checksText: "1 of 3 feature checks pass",
+server/src/jobs/worktree.ts:47: * FR104: the feature's branch, ken-code/feature-<id>, at the project's current commit. Only `rev-parse` and `branch` run in the
+server/src/jobs/worktree.ts:52:  const branch = `ken-code/feature-${featureId}`;
+== cmd21: cleanup scratch
+5243
+== cmd29: d6b449aa time and server/shared touch
+d6b449aa 2026-10-26T10:59:31Z M51zzzn DONE: New job uses the Jobs filter's project, hidden with words on All o
+ 48 files changed, 8069 insertions(+), 19 deletions(-)
+== cmd30: label spot checks
+const holdsQueue = (j: Job): boolean =>
+  j.state === "running" ||
+  j.state === "interrupted" ||
+  j.state === "stopped" ||
+  (j.state === "waiting_for_you" && (j.waiting_for === "package" || j.waiting_for === "library_step" || j.waiting_for === "task_question"));
+--
+  /**
+   * Startup recovery (FR75), once, before any route is served: a job saved as "running" had its server
+   * stop under it, so it becomes "interrupted". So does a job waiting for a package answer (FR70): its
+   * task loop was in memory and is gone; its pending request is marked "unanswered". Its stage and current
+   * task stay (they say where it stopped); its worktree, branch and commits are not touched. No other job
+   * changes (a job waiting for answers or approval keeps waiting).
+   */
+--
+
+const finish = (input: FeatureChecksInput, commit: string, results: FeatureCheckRun["results"]): FeatureCheckRun => {
+  const passed = results.filter((r) => r.result === "pass").length;
+  const total = results.length;
+  return { at: new Date().toISOString(), after_job: input.afterJob, commit, results, passed, total, summary: `${passed} of ${total} feature checks pass` };
+};
+
+--
+
+export interface PauseChoiceView {
+  choice: PauseChoice;
+  label: string;
+  suggested: boolean;
+}
+
+const PAUSE_ORDER: PauseChoiceView[] = [
+  { choice: "try_again", label: "Try again (suggested)", suggested: true },
+  { choice: "skip", label: "Skip this job", suggested: false },
+  { choice: "replan", label: "Re-plan the rest", suggested: false },
+--
+                    <Text style={[styles.buttonText, font, { color: look.onAccent }]}>Approve</Text>
+                placeholder="What should change?"
+                  Send back with this note
+--
+export const FEATURE_NO_ANSWER_MESSAGE = "Write an answer, or tap one of the options.";
+mobile/src/ui/featureScreen.ts
+== cmd31: bundle count of 'feature checks' phrase in mobile non-test src
+mobile/src/ui/featureFinish.ts:76:    checksText: checks !== null ? checks.summary : "No feature checks were run",
+== cmd32: m52-ts status (read-only)
+       0
+main
+== cmd33: git status --porcelain (final)
+?? .harness/evidence/M64/
+?? "reports/M51 series audit.md"
+?? "reports/Model roles and upgrade options.md"
+?? "research_notes/Model roles and upgrade options/"
+== cmd34: token-in-log count
+T1-verifier.log count=

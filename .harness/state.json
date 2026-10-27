@@ -40774,7 +40774,7 @@
       "architecture": "C1, C2, C4, C5, C7, C8, C9, C16",
       "requirements": [],
       "traces": "AC105, FR100-FR108",
-      "status": "IN_PROGRESS",
+      "status": "BLOCKED",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "c6d472b6d8c04838a601ee3f6ad6f782abbcbc68 on m64-feature-live-phone",
@@ -40822,13 +40822,13 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "read-only live-environment readiness across server, bundle host and app source; judging whether running processes serve the newest code is not settled by one command"
           },
-          "attempts": []
+          "attempts": [{"attempt": 3, "tier": "Mid", "model": "sonnet", "result": "PASS", "verdict": "NOT READY", "verifier": "strict FAIL only because m51-readiness.sh exits 1 on started-after-head, which is the genuine staleness the NOT READY verdict reports; route probe, process start vs c7e51923, bundle markers, Tailscale and 7 labels confirmed independently (.harness/evidence/M64/T1-verifier.log)", "accepted": true}], "evidence": [".harness/evidence/M64/readiness.md (Verdict: NOT READY - com.harness.server needs one restart)", ".harness/evidence/M64/bundle-check.log", ".harness/evidence/M64/T1-verifier.log"]
         }
       ],
       "reviews": [],
       "findings": [],
       "validation": [],
-      "follow_ups": [],
+      "follow_ups": ["BLOCKED 2026-10-27 on the owner's OK for one restart of com.harness.server: pid 58886 (started 2026-10-25T19:53:43Z) predates 27 server/shared commits (M53-M60, last c7e51923); GET /v1/features answers 404. Mac idle (no job running or holding the queue, 1 job 94f7e227 waiting for scenario approval in m52-ts, which recover() leaves alone). Bundle host already serves M61-M63; iPhone online. After an OK: restart once (launchctl kickstart -k gui/$(id -u)/com.harness.server), re-run readiness as M64-T2 (expect GET /v1/features 200), then BLOCKED on the owner's phone session (step list in milestones.md M64 Follow-ups).", "readiness.md:15 says the server runs 'd6b449aa-equivalent' server/shared code; the last server/shared commit before the process start is a5e39f27 (verifier). 'No Ollama call in flight' is inferred from no running job (/api/ps lists loaded models only). Minor wording, verdict unaffected."],
       "complexity_signals": [
         "IMPLEMENTATION_PLUS_LIVE_PROOF"
       ],

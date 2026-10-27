@@ -2269,7 +2269,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason ORDINARY_IMPLEMENTATION: T1/T3/T4/
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
-Status: IN_PROGRESS
+Status: BLOCKED
 
 ### Outcome
 
@@ -2295,6 +2295,9 @@ c6d472b6d8c04838a601ee3f6ad6f782abbcbc68 on m64-feature-live-phone
 
 ### Evidence
 
+- M64-AC1 (readiness half, NOT READY): .harness/evidence/M64/readiness.md (Verdict: NOT READY), readiness-server.log/.exit (m51-readiness.sh exit 1 on started-after-head only), bundle-check.log, jobs-before.json, projects-before.json; verifier .harness/evidence/M64/T1-verifier.log. com.harness.server pid 58886 started 2026-10-25T19:53:43Z, before 27 server/shared commits (M53-M60, last c7e51923 2026-10-27T15:11Z); authenticated GET /v1/features -> 404 like /v1/nosuchroute, /v1/jobs and /v1/projects -> 200. Bundle host pid 39863 serves mobile/ from disk and the served bundle holds the M61-M63 markers (feature-description-input, Ask for feature, feature-plan-approve, Try again (suggested), Stop this feature?, Nothing was merged or pushed.). iphone-15-pro online in Tailscale. Mac idle: nothing running or holding the queue; restart leaves waiting-for-approval jobs alone (server/src/jobs/jobs.ts:630-668). m52-ts ready, clean main, no ken-code/feature-* branch yet.
+- Tasks: T0 archive M62 detail (Cheap/haiku, BOUNDED_LOW_RISK), attempt 1 PASS, dee82f3c. T1 readiness (Mid/sonnet, ORDINARY_IMPLEMENTATION: read-only live-environment readiness, not settled by one command), attempt 3 PASS, verdict NOT READY; verifier strict FAIL only on the readiness script's exit 1, which is the staleness itself.
+
 ### Validation
 
 ### Review
@@ -2306,4 +2309,21 @@ c6d472b6d8c04838a601ee3f6ad6f782abbcbc68 on m64-feature-live-phone
 ### Follow-ups
 
 - Size/shape: 3 criteria (run it); shape OK (live phone run). Signal IMPLEMENTATION_PLUS_LIVE_PROOF only, proof-only milestone as M52: not split.
+- BLOCKED 2026-10-27 (Human Escalation Contract):
+  Problem: the Mac's server program was last started on 2026-10-25 and is running the code from before the whole feature work (M53-M60). The phone app already has the feature screens, but the server answers "not found" for features (GET /v1/features 404). The phone run cannot start until com.harness.server is restarted once, and a restart needs the owner's OK.
+  Requirement/milestone affected: M64-AC1, AC105 ("with the owner's OK for any server restart and a read-only readiness check first"); M64-AC2 and M64-AC3 wait behind it.
+  Attempts made: 1. M64-T1 read-only readiness check (.harness/evidence/M64/readiness.md): server stale (27 server/shared commits after its start, feature route 404), bundle host current, iPhone online, Mac idle. 2. Independent verifier re-probe confirmed the same (.harness/evidence/M64/T1-verifier.log). Nothing was restarted.
+  Remaining issue: one restart of com.harness.server (launchctl kickstart -k gui/$(id -u)/com.harness.server), then a readiness re-check (M64-T2, expect GET /v1/features 200 {"features":[]}), then the owner's phone session.
+  Recommended decision: OK the restart now. The Mac is idle: no job is running or holding the queue; the one job waiting for scenario approval (94f7e227 in m52-ts) is left as it is by the restart (recover() only interrupts running jobs and jobs waiting on a package, library step or task question). The bundle host needs no restart.
+- Phone steps for the owner after the restart and re-check (M64-AC2; Expo Go, app from ryans-mac-studio.tailc3648a.ts.net:8081; project m52-ts proposed, m51-ts also ready; screenshot each numbered step into .harness/evidence/M64/owner-session-<date>/):
+  0. Open Ken Code > Jobs; set the Jobs filter to m52-ts.
+  1. Under "New feature", type a small 2-3 job feature in "What feature do you want?" (e.g. a small text-utilities module with two or three functions that build on each other) and tap "Ask for feature".
+  2. Answer each feature question (tap an option, or type and "Send answer"; "That's enough, write the plan" ends questions early).
+  3. On "The plan": check the job list and "Feature checks", then "Approve" (or send back with a note in "What should change?").
+  4. For each job in turn (tap "Job n" on the feature screen): answer its questions, approve its scenarios ("Check these scenarios" > Approve), allow or refuse any package request, and at "Ready for sign-off" tap Approve (the "Branch:" line shows). Back on the feature screen, note "n of m feature checks pass".
+  5. If the feature pauses: choose "Try again (suggested)", "Skip this job" or "Re-plan the rest" (screenshot the choice). Do not stop the feature unless you mean to end the run.
+  6. When the feature screen shows "Feature done": screenshot the final checks, "Feature branch: ken-code/feature-<id>" and "Nothing was merged or pushed."
+  7. If the feature cannot reach done, stop there and tell the harness; a failed step is recorded and brought back to you, not repeated.
+  After the session the next phase files the feature record (GET /v1/features/<id>) and runs the read-only branch check (M64-AC3).
+- readiness.md:15 wording "d6b449aa-equivalent" is inexact (last server/shared commit before the start is a5e39f27); "no Ollama call in flight" is inferred from no running job. Verdict unaffected.
 - Ordering: Planned 2026-10-26 after requirements commit 21076d0b (FR100-FR108, AC100-AC105), plan closed on the owner's word 94ff665a. Order M53 (ask + hold, walking skeleton) -> M54 (questions) -> M55 (plan + approval + branch) -> M56 (shared slot + restart, before any feature job runs) -> M57 (jobs from the feature branch, done) -> M58 (handoff note + rewrite) -> M59 (feature checks + record) -> M60 (pauses and stop) -> M61-M63 (phone; M63 closes the batch with AC104) -> M64 (live, AC105). Server slices first, each demonstrable over HTTP, so the phone builds on settled routes; the riskiest server integration (jobs running from a feature branch, M57) comes before the deepening slices.
