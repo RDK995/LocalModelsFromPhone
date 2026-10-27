@@ -2193,7 +2193,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason ORDINARY_IMPLEMENTATION: T1-T3 Mid
 
 ## M59 — After each feature job is approved the feature checks run on the feature branch and show progress without ever blocking, and the feature keeps a full record
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -2224,13 +2224,19 @@ C4, C16
 T1 — feature-check runner (temp worktree, pass/fail/not yet runnable)  Mid attempt 3 (sonnet), PASS — verifier: featureChecks+taskChecks 21/0 exit 0, tsc clean (.harness/evidence/M59-T1-verifier.log), commit a024ef0a
 T2 — run checks after each approval, check_runs + checks_progress      Mid attempt 3 (sonnet), PASS — verifier: 5 files 19/0 exit 0, tsc clean (.harness/evidence/M59-T2-verifier.log), commit 1169e682; note: flag-off guard test uses a fixed 1.5 s wait for its negative assertion; "approval does not await checks" shown by code (void), not a test
 T3 — checks' step phrases offered to feature job proposals          Mid attempt 3 (sonnet) BLOCKED (steps stored inside job.feature broke pre-existing featureJobs.test.ts:154 M57-AC1 toEqual; packet amended: separate job.feature_check_steps) -> Top attempt 4 (opus), PASS — verifier: 4 files 23/0 exit 0, tsc clean (.harness/evidence/M59-T3-verifier.log), commit af964ee3
-T4 — FR108 record (approval time, job requests, outcomes, call log)   Mid, packet .harness/tasks/M59-T4.md — not started (after T2, T3)
+T4 — FR108 record (approval time, job requests, outcomes, call log)   Mid attempt 3 (sonnet) PASS but verifier FAIL (on-disk job_requests lacked the rewritten request text; asserted only over HTTP)
+                                                                   -> Top attempt 4 (opus, Escalated: tier), PASS — verifier: 7 files 39/0 exit 0, tsc clean, no pre-existing test edited (.harness/evidence/M59-T4-verifier.log), commit dd4fce1a
 ```
 
 Phase 1 handed off (CONTINUE) after planning: branch opened, packets written, no task dispatched yet.
 Phase 2 (continuation 1) handed off (CONTINUE) at the turn budget: T1, T3, T2 accepted and committed; T4 (packet .harness/tasks/M59-T4.md) remains, then record Validation and set REVIEW.
+Phase 3 (continuation 2): T4 accepted and committed (dd4fce1a); Validation recorded; set REVIEW.
+
+Criterion evidence: AC1 featureChecks.test.ts + featureChecksRun.test.ts (T1, T2); AC2 featureChecksRun.test.ts (T2); AC3 featureJobCheckSteps.test.ts (T3); AC4 featureRecord.test.ts "M59-AC4", reads the record from disk (T4).
 
 ### Validation
+
+- Focused milestone validation for the reviewer to run once: `cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/featureChecks.test.ts src/jobs/taskChecks.test.ts src/http/featureChecksRun.test.ts src/http/featureJobCheckSteps.test.ts src/http/featureRecord.test.ts src/http/featureQuestions.test.ts src/http/featurePlan.test.ts src/http/featurePlanApproval.test.ts src/http/featureRewrite.test.ts src/http/featureSlot.test.ts src/http/featureJobs.test.ts src/http/featureJobsApprove.test.ts src/http/featureJobHandoffPrompts.test.ts src/http/jobsProposals.test.ts && bunx tsc --noEmit -p .` — PENDING (owner rule: no full suite per milestone; full suite at M63).
 
 ### Review
 
