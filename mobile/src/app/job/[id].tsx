@@ -85,6 +85,7 @@ import {
   type LiveWindowState,
 } from "@/ui/jobLiveWindow";
 import { closeProgressPopup, openProgressPopup, progressPopupStillOpen } from "@/ui/jobProgressPopup";
+import { plannedRequestLine } from "@/ui/featureJobRequest";
 
 export default function JobScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -249,6 +250,7 @@ export default function JobScreen() {
   const view = toJobView(job, new Date());
   const questions = pendingQuestions(job);
   const proposal = pendingProposal(job);
+  const plannedLine = plannedRequestLine(job, questions.length > 0 || proposal !== null);
   const objection = reviewObjection(job);
   const sentBack = sentBackNote(job);
   const lockedCheckNote = lockedCheckSentBackNote(job);
@@ -353,6 +355,11 @@ export default function JobScreen() {
       >
         <Text style={[styles.title, font, { color: look.text }]}>{job.project}</Text>
         <Text style={[styles.line, font, { color: look.textSecondary }]}>{job.request}</Text>
+        {plannedLine !== null ? (
+          <Text style={[styles.line, font, { color: look.textSecondary }]} testID="job-planned-request">
+            {plannedLine}
+          </Text>
+        ) : null}
         {progressButtonShown(job.state) ? (
           <TouchableOpacity
             onPress={() => setProgressOpen(openProgressPopup(job.state))}
