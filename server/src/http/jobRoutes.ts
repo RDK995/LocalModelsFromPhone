@@ -6,6 +6,7 @@ import { JobError, JobService, ReplyInProgressError, type JobModelOptions, type 
 import type { JobModelConfigResult } from "../jobs/jobModel";
 import type { QueueMode } from "../jobs/jobQueue";
 import type { Job } from "../jobs/jobStore";
+import type { FeatureModelChat } from "../jobs/featureQuestions";
 import { FeatureStore, featureHoldingProject, projectHeldReason } from "../jobs/featureStore";
 import { dirname, join } from "path";
 import { listProjects, readProjectsConfig } from "../jobs/projects";
@@ -38,6 +39,8 @@ export interface JobsOptions {
   stepDefinitionReview?: boolean;
   /** FR100: directory holding one <id>.json record per feature; defaults to a "features" directory beside jobsDir. */
   featuresDir?: string;
+  /** FR101: ask the feature model its clarifying questions. Off unless true; off, a feature stays "asking" and no feature-model call is made. */
+  featureQuestions?: boolean;
 }
 
 function json(data: unknown, status = 200): Response {
@@ -64,7 +67,7 @@ export function buildJobRoutes(
   ollama: OllamaChatClient,
   /** FR73 / FR6 / FR77: the job-model port (used only when `options.loadJobModel`), the chat-reply check and the Ollama version reader. */
   models: JobModelOptions = {}
-): { routes: Route[]; jobRunning: () => boolean } {
+): { routes: Route[]; jobRunning: () => boolean; featureModel?: FeatureModelChat } {
   if (!options) return { routes: [], jobRunning: () => false };
   const configResult = options.jobModel;
   const featureStore = new FeatureStore(options.featuresDir ?? join(dirname(options.jobsDir), "features"));
@@ -462,5 +465,9 @@ export function buildJobRoutes(
       }),
     },
   ];
-  return { routes, jobRunning: () => service.isRunning() };
+  return {
+    routes,
+    jobRunning: () => service.isRunning(),
+    featureModel: options.featureQuestions ? (messages, format, attempt) => service.featureModelChat(messages, format, attempt) : undefined,
+  };
 }

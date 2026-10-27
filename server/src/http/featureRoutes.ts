@@ -1,8 +1,10 @@
 /**
- * FR100 feature routes: ask for a feature on a ready project and read it back. No model call here.
+ * FR100 feature routes: ask for a feature on a ready project and read it back. FR101: with a feature model, the questions
+ * are asked one at a time, answered over HTTP, and cut short with "enough".
  */
 
-import { FeatureStore, featureHoldingProject, projectHeldReason } from "../jobs/featureStore";
+import { FeatureStore, featureHoldingProject, projectHeldReason, type Feature } from "../jobs/featureStore";
+import { MAX_FEATURE_QUESTIONS, runFeatureQuestion, type FeatureModelChat } from "../jobs/featureQuestions";
 import { listProjects, readProjectsConfig } from "../jobs/projects";
 import type { Route } from "./server";
 import type { FeaturesListResponse } from "@shared/api";
@@ -15,9 +17,27 @@ function json(data: unknown, status = 200): Response {
 const fail = (error: string, reason: string, status: number, extra: Record<string, unknown> = {}) =>
   json({ error, message: reason, reason, ...extra }, status);
 
-export function buildFeatureRoutes(options: JobsOptions | undefined, projects: { configFile: string } | undefined): Route[] {
+export function buildFeatureRoutes(options: JobsOptions | undefined, projects: { configFile: string } | undefined, featureModel?: FeatureModelChat): Route[] {
   if (!options) return [];
   const store = new FeatureStore(options.featuresDir ?? join(dirname(options.jobsDir), "features"));
+  /** FR101: the next question starts in the background; nothing happens without a feature model. */
+  const askNext = (id: string): void => {
+    if (!featureModel) return;
+    void runFeatureQuestion({
+      store,
+      chat: featureModel,
+      jobsDir: options.jobsDir,
+      projectFolder: (name) => {
+        if (!projects) return null;
+        try {
+          return readProjectsConfig(projects.configFile).projects.find((p) => p.name === name)?.folder ?? null;
+        } catch {
+          return null;
+        }
+      },
+    }, id).catch(() => {});
+  };
+  const waitingQuestion = (f: Feature) => (f.state === "waiting_for_you" ? (f.questions ?? []).filter((q) => q.answer === undefined).pop() : undefined);
   return [
     {
       method: "POST",
@@ -49,7 +69,9 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
         }
         const holder = featureHoldingProject(store, entry.name);
         if (holder) return fail("project_held_by_feature", projectHeldReason(holder), 409, { feature_id: holder.id });
-        return json(store.create({ name: entry.name, language: entry.language }, body.description), 201);
+        const created = store.create({ name: entry.name, language: entry.language }, body.description);
+        askNext(created.id);
+        return json(created, 201);
       },
     },
     {
@@ -67,6 +89,44 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
       handler: (_req, params) => {
         const feature = store.get(params.id);
         return feature ? json(feature) : fail("feature_not_found", "There is no feature with that id.", 404);
+      },
+    },
+    {
+      method: "POST",
+      path: "/v1/features/{id}/answers",
+      handler: async (req, params) => {
+        const feature = store.get(params.id);
+        if (!feature) return fail("feature_not_found", "There is no feature with that id.", 404);
+        let raw: unknown;
+        try {
+          raw = await req.json();
+        } catch {
+          return fail("invalid_request", "The request body must be JSON with an answer.", 400);
+        }
+        const answer = (typeof raw === "object" && raw !== null ? (raw as { answer?: unknown }).answer : undefined);
+        if (typeof answer !== "string" || answer.trim() === "") return fail("invalid_request", "The answer must not be empty.", 400);
+        const waiting = waitingQuestion(feature);
+        if (!waiting) return fail("no_question_waiting", "No question is waiting for an answer from you.", 409);
+        const questions = (feature.questions ?? []).map((q) => (q === waiting ? { ...q, answer: answer.trim() } : q));
+        const answered = questions.filter((q) => q.answer !== undefined).length;
+        if (answered >= MAX_FEATURE_QUESTIONS) {
+          return json(store.update(feature.id, { questions, state: "planning" }));
+        }
+        const updated = store.update(feature.id, { questions, state: "asking" });
+        askNext(feature.id);
+        return json(updated);
+      },
+    },
+    {
+      method: "POST",
+      path: "/v1/features/{id}/enough",
+      handler: (_req, params) => {
+        const feature = store.get(params.id);
+        if (!feature) return fail("feature_not_found", "There is no feature with that id.", 404);
+        if (feature.state !== "waiting_for_you" && feature.state !== "asking") {
+          return fail("not_asking", "The feature is not being asked questions, so there is nothing to cut short.", 409);
+        }
+        return json(store.update(feature.id, { state: "planning" }));
       },
     },
   ];

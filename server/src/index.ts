@@ -144,6 +144,7 @@ export function main(env: Record<string, string | undefined> = process.env): voi
       queueMode: parseQueueMode(env.PHONE_MODELS_JOB_QUEUE_MODE),
       taskLimits: setupLimitMs === undefined ? {} : { setupLimitMs },
       loadJobModel: true,
+      featureQuestions: true,
       jobModel: readJobModelConfig(env.PHONE_MODELS_JOB_MODEL_FILE || DEFAULT_JOB_MODEL_FILE),
     },
   });

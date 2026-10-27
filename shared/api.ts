@@ -384,6 +384,13 @@ export type FeatureState =
   | "stopped"
   | "not_agreed";
 
+/** FR101: one question the feature model asked, with the owner's answer once given. */
+export interface FeatureQuestionView {
+  question: string;
+  options: Array<{ label: string; suggested: boolean }>;
+  answer?: string;
+}
+
 /** FR100: a feature the owner asked for on a project. */
 export interface FeatureView {
   id: string;
@@ -392,8 +399,17 @@ export interface FeatureView {
   description: string;
   title: string;
   state: FeatureState;
+  /** FR101: the questions so far; the last one without an answer is the waiting one. Absent on older records. */
+  questions?: FeatureQuestionView[];
+  /** FR101: why the feature is paused, in words. */
+  pause_reason?: string;
   created_at: string;
   updated_at: string;
+}
+
+/** Body of POST /v1/features/{id}/answers: an option label or the owner's own words. */
+export interface AnswerFeatureQuestionRequest {
+  answer: string;
 }
 
 /** Body of POST /v1/features. */

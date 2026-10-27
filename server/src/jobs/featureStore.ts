@@ -13,6 +13,13 @@ export const DEFAULT_FEATURES_DIR = join(homedir(), ".phone-models", "features")
 export const FEATURE_ENDING_STATES: readonly FeatureState[] = ["done", "stopped", "not_agreed"];
 export const isFeatureEnded = (state: FeatureState): boolean => FEATURE_ENDING_STATES.includes(state);
 
+/** FR101: one question the feature model asked, with the owner's answer once given. */
+export interface FeatureQuestion {
+  question: string;
+  options: { label: string; suggested: boolean }[];
+  answer?: string;
+}
+
 export interface Feature {
   id: string;
   project: string;
@@ -22,6 +29,10 @@ export interface Feature {
   /** Stand-in title (FR103 gives the real one later). */
   title: string;
   state: FeatureState;
+  /** FR101: the questions so far, in order; the last one without an answer is the waiting one. Absent on records from before FR101. */
+  questions?: FeatureQuestion[];
+  /** FR101: why the feature is paused, in words. */
+  pause_reason?: string;
   created_at: string;
   updated_at: string;
 }

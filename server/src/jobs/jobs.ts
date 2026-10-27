@@ -3603,6 +3603,26 @@ export class JobService {
   }
 
   /**
+   * FR101 / FR102: one feature-model call. The review model (FR82's) becomes the resident model through the model manager
+   * (which unloads the job model), the request is sent with thinking on at the job num_ctx, and one FR41 line is written.
+   * Throws (the caller pauses the feature) when the config is unusable or the load or the call fails.
+   */
+  async featureModelChat(messages: Array<{ role: "system" | "user" | "assistant"; content: string }>, format: Record<string, unknown>, attempt: number): Promise<string> {
+    const model = this.reviewModelName;
+    const numCtx = this.jobNumCtx;
+    const port = this.models.jobModel;
+    if (port) {
+      try {
+        await port.ensureLoaded(model, numCtx);
+      } catch (error) {
+        throw new Error(`The feature model ${model} could not be loaded: ${error instanceof Error ? error.message : String(error)}`);
+      }
+    }
+    const request: OllamaChatRequest = { model, messages, format, options: { num_ctx: numCtx }, think: true };
+    return this.chatLogged(request, "feature_question", attempt);
+  }
+
+  /**
    * FR82 / FR81: after a review that swapped the review model in, the job model is loaded back at its num_ctx, also when the
    * job was stopped meanwhile (it is the model left loaded). A failed load throws, which ends the step (the job is stuck).
    */
