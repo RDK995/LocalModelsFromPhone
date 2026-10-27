@@ -2207,48 +2207,7 @@ FR110 on the server (AC107). POST /v1/jobs/delete-dead, with and without a proje
 
 Owns: FR110. Traces to: FR110, FR96, FR98, AC107, AC108.
 
-### Architecture
-
-C4, C16 (jobs and projects, D-M36-1)
-
-### As-Built
-
-.harness/as-built/M63a.md — RECORDED: 2 of 2 files attributed, C4 + C16, 1 edge, claim mismatches NONE
-
-### Acceptance Criteria
-
-- [x] **M63a-AC1**: Server tests over HTTP show POST /v1/jobs/delete-dead without a project deletes every dead single job and no feature job, dead or not, and the count it returns covers only the single jobs deleted (AC107).
-- [x] **M63a-AC2**: Server tests over HTTP show POST /v1/jobs/delete-dead with a project deletes that project's dead single jobs and no feature job, dead or not, leaving other projects' jobs alone (AC107).
-- [x] **M63a-AC3**: Server tests over HTTP show POST /v1/jobs/{id}/delete on a dead job made by a feature still deletes it as FR96 says (AC107).
-
-### Baseline
-
-f1a2a8809e08b5c7f8f36b30de9078d93f10b3fa on m63a-delete-all-leaves-feature-jobs (tree clean apart from three untracked owner research files under reports/ and research_notes/, left uncommitted)
-
-### Evidence
-
-- Tasks: M63a-T1 (deleteDead filter `!j.feature` + doc comment in server/src/jobs/jobs.ts; new describe "delete all dead jobs leaves feature jobs (FR110)" appended to server/src/http/jobsDelete.test.ts) - Cheap (haiku, BOUNDED_LOW_RISK), attempt 1 PASS, verifier PASS, commit c815700c. Worker RED before fix: AC1 expected 12 received 20, AC2 expected 4 received 8 (worker-reported; verifier did not re-observe RED).
-- M63a-AC1: test "M63a-AC1" - no project: deleted count and ids equal the dead single jobs only; every feature job record byte-identical and still listed. .harness/evidence/M63a-T1-verifier.log
-- M63a-AC2: test "M63a-AC2" - project A: deleted 4 = A's four single jobs; A's dead feature jobs and all of B's jobs byte-identical. .harness/evidence/M63a-T1-verifier.log
-- M63a-AC3: test "M63a-AC3" - POST /v1/jobs/{id}/delete on dead feature jobs (stuck, thrown_away): 200, deleted_at set, gone from GET /v1/jobs. .harness/evidence/M63a-T1-verifier.log
-- Existing tests edited (AC108): none (jobsDelete.test.ts diff is additions only).
-
-### Validation
-
-- `cd server && bun test src/http/jobsDelete.test.ts && bun run typecheck` - exit 0, 15 pass 0 fail, tsc clean (verifier). Focused only; full server/mobile suites run once in M63c (AC108).
-
-### Review
-
-Cycle 1: PASS (tier Mid, model sonnet, reason REVIEW_FLOOR: T1 Cheap/haiku -> sonnet floor); diff f1a2a880..a9884316, full milestone scope; per-criterion AC1/AC2/AC3 PASS; findings 0/0/0; reviewer reran jobsDelete.test.ts 15/0 + server typecheck, and with jobs.ts reverted to baseline saw AC1/AC2 fail (12 vs 20, 4 vs 8) then restored; no existing test edited. Log .harness/evidence/M63a-review.log.
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Size/shape: 3 criteria (run it); shape OK (HTTP entry point). Operational signals: none.
-- Ordering: Planned 2026-10-27 after requirements commit 28b3e9c7 (FR109-FR110, AC106-AC108, AC105 amended), inserted before M64 (suffixed after M63, not renumbered). Order M63a (server: delete-all-dead leaves feature jobs, FR110, demonstrable over HTTP) -> M63b (phone: Features|Jobs tabs, Jobs tab single jobs only, one form per tab, empty-tab words) -> M63c (phone: closed feature cards that open to their jobs + Open feature, then the batch's full server and mobile suites, AC108) -> M64 (live phone redo from step 0, AC105). Server slice first so the Jobs tab's delete-all link sits on settled server behaviour; tabs before cards because the cards live inside the Features tab.
+Detail: `.harness/archive/M63a.md`
 
 ## M63b — The Jobs screen opens on a Features tab left of a Jobs tab, the Jobs tab lists only single jobs, and each tab shows only its own new-item form
 
