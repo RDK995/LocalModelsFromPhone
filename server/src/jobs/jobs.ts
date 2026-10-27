@@ -1004,10 +1004,7 @@ export class JobService {
     if (job.state !== "interrupted" && job.state !== "stopped") {
       throw new JobError("wrong_state", `The job is ${job.state}; only an interrupted or stopped job can be resumed.`);
     }
-    // FR101: a feature-model call waiting for or holding the slot goes first.
-    if (this.featureCallsPending > 0) {
-      throw new JobError("feature_call_running", "The Mac is busy with a feature's model call — try again when it finishes.");
-    }
+    this.refuseWhileFeatureCall();
     this.confirmPastReply(confirm);
     this.claim(job);
     // FR6: the job starts at the end of this call; from now on no chat reply may start (cleared once it is "running").
@@ -1087,6 +1084,13 @@ export class JobService {
     return sha;
   }
 
+  /** FR101: a feature-model call waiting for or holding the slot goes first; a job does not go back to running meanwhile. @throws {JobError} feature_call_running (409) */
+  private refuseWhileFeatureCall(): void {
+    if (this.featureCallsPending > 0) {
+      throw new JobError("feature_call_running", "The Mac is busy with a feature's model call — try again when it finishes.");
+    }
+  }
+
   private claim(job: Job): void {
     if (this.changing.has(job.id)) {
       throw new JobError("wrong_state", `The job is ${job.state} and is already being resumed or thrown away.`);
@@ -1113,6 +1117,7 @@ export class JobService {
     if (stored.state !== "waiting_for_you" || stored.waiting_for !== "package" || !waiter || !job || !pending || pending.decision) {
       throw new JobError("wrong_state", `The job is ${stored.state}; it is not waiting for a package answer.`);
     }
+    this.refuseWhileFeatureCall();
     this.confirmPastReply(confirm);
     const at = now();
     pending.decision = { kind, at };
@@ -1145,6 +1150,7 @@ export class JobService {
     if (stored.state !== "waiting_for_you" || stored.waiting_for !== "library_step" || !waiter || !job || !pending || pending.decision) {
       throw new JobError("wrong_state", `The job is ${stored.state}; it is not waiting for a library-step replacement answer.`);
     }
+    this.refuseWhileFeatureCall();
     this.confirmPastReply(confirm);
     const at = now();
     pending.decision = { kind, at };
@@ -1175,6 +1181,7 @@ export class JobService {
     if (typeof choice !== "number" || !Number.isInteger(choice) || choice < 0 || choice >= pending.options.length) {
       throw new JobError("invalid_request", `Send { "choice": <option index> } with an index from 0 to ${pending.options.length - 1}.`);
     }
+    this.refuseWhileFeatureCall();
     this.confirmPastReply(confirm);
     const at = now();
     const option = pending.options[choice];

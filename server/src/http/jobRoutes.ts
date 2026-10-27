@@ -103,7 +103,8 @@ export function buildJobRoutes(
       const job = run();
       return job ? json(job) : notFound();
     } catch (error) {
-      if (error instanceof JobError) return fail(error.code, error.reason, error.code === "wrong_state" ? 409 : 400);
+      // FR101: feature_call_running (a feature's model call waits for or holds the slot) is a 409 like wrong_state.
+      if (error instanceof JobError) return fail(error.code, error.reason, error.code === "wrong_state" || error.code === "feature_call_running" ? 409 : 400);
       if (error instanceof ReplyInProgressError) return confirmationRequired(error);
       throw error;
     }
