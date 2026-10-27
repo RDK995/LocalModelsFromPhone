@@ -39146,7 +39146,7 @@
         "FR103"
       ],
       "traces": "FR103, FR104, FR101, FR66, AC100",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "8f802d7a4887261424ae781ba8a8a23dd0f2043c on m55-feature-plan-approval",
@@ -39204,16 +39204,51 @@
                 ".harness/evidence/M55-T1-worker.log",
                 ".harness/evidence/M55-T1-verifier.log"
               ],
-              "commit": null
+              "commit": "455cfcc0"
+            }
+          ]
+        },
+        {
+          "id": "M55-T2",
+          "title": "Plan approve/reject routes, three-rejection not agreed, feature branch on approval",
+          "packet": ".harness/tasks/M55-T2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "approve/reject routes and the feature branch made in the owner's project folder, with starter-kit git tests"
+          },
+          "attempts": [
+            {
+              "n": 3,
+              "tier": "Mid",
+              "result": "PASS",
+              "verifier": "PASS: 7 focused files 49/0 twice (AC4 timing wait stable), tsc exit 0; files within allowed list; worktree.ts additions only; createFeatureBranch runs only git rev-parse and git branch; no pre-existing test or fake-ollama.ts changed; minor coverage notes recorded as follow-ups",
+              "evidence": [
+                ".harness/evidence/M55-T2-worker.log",
+                ".harness/evidence/M55-T2-verifier.log"
+              ],
+              "commit": "2bf64ee9"
             }
           ]
         }
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/featurePlan.test.ts src/http/featurePlan.test.ts src/http/featurePlanApproval.test.ts src/http/featureQuestions.test.ts src/jobs/featureQuestions.test.ts src/http/features.test.ts src/http/featuresWiring.test.ts src/http/featureHold.test.ts src/jobs/featureStore.test.ts src/http/jobsReviewModel.test.ts src/http/jobs.test.ts && bunx tsc --noEmit -p .",
+          "exit_status": null,
+          "result": "milestone focused validation for the reviewer to run once; per-task runs: T1 51/0 over 8 files + tsc clean, T2 49/0 over 7 files (twice) + tsc clean",
+          "artifact": ".harness/evidence/M55-T2-verifier.log",
+          "scope": "focused"
+        }
+      ],
       "follow_ups": [
-        "M55-T1: validateFeaturePlan refuses duplicate feature-check names (checkProposal capped at 3 scenarios, so checks are validated in chunks of 3) but no committed test pins the duplicate-name refusal."
+        "M55-T1: validateFeaturePlan refuses duplicate feature-check names (checkProposal capped at 3 scenarios, so checks are validated in chunks of 3) but no committed test pins the duplicate-name refusal.",
+        "M55-T2: the AC5 test writes the owner's uncommitted edit after planning finishes, so 'nothing changes before approval' with uncommitted changes present is shown only at approval time (planning itself is shown not to change HEAD or status in T1's test).",
+        "M55-T2: the AC4 'single job no longer refused' check is a negative string match (no 'feature underway'), not a success status.",
+        "M55-T2: approval sets the feature to running with branch and base_commit; nothing runs the jobs until M57, and a feature left there holds its project (stop is M60)."
       ],
       "complexity_signals": [],
       "ordering_decision": "Planned 2026-10-26 after requirements commit 21076d0b (FR100-FR108, AC100-AC105), plan closed on the owner's word 94ff665a. Order M53 (ask + hold, walking skeleton) -> M54 (questions) -> M55 (plan + approval + branch) -> M56 (shared slot + restart, before any feature job runs) -> M57 (jobs from the feature branch, done) -> M58 (handoff note + rewrite) -> M59 (feature checks + record) -> M60 (pauses and stop) -> M61-M63 (phone; M63 closes the batch with AC104) -> M64 (live, AC105). Server slices first, each demonstrable over HTTP, so the phone builds on settled routes; the riskiest server integration (jobs running from a feature branch, M57) comes before the deepening slices.",

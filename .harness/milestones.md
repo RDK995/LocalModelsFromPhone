@@ -2139,7 +2139,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason REVIEW_FLOOR: T2 sonnet, T1/T3 hai
 
 ## M55 — A feature proposes a job list with feature checks, and the owner approves it into a feature branch or sends it back with a note
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -2167,7 +2167,12 @@ C4, C7, C16
 
 ### Evidence
 
+- M55-T1 — Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3, PASS; verifier PASS (51/0 over 8 focused files, tsc clean, no pre-existing test, scenarios.ts or fake-ollama.ts changed); commit 455cfcc0. Packet .harness/tasks/M55-T1.md; logs .harness/evidence/M55-T1-worker.log, .harness/evidence/M55-T1-verifier.log. New server/src/jobs/featurePlan.ts (schema, never-throwing validateFeaturePlan, FEATURE_PLAN_INSTRUCTION, runFeaturePlan), tests server/src/jobs/featurePlan.test.ts and server/src/http/featurePlan.test.ts; planning gated by JobsOptions.featurePlanning (true in index.ts) so M54 tests are unchanged; FR41 step "feature_plan". Criteria: M55-AC1, M55-AC2, M55-AC3 (serving half).
+- M55-T2 — Mid (sonnet, ORDINARY_IMPLEMENTATION), attempt 3, PASS; verifier PASS (49/0 over 7 focused files, run twice, tsc clean; createFeatureBranch runs only git rev-parse and git branch); commit 2bf64ee9. Packet .harness/tasks/M55-T2.md; logs .harness/evidence/M55-T2-worker.log, .harness/evidence/M55-T2-verifier.log. POST /v1/features/{id}/plan/approve and /plan/reject; test server/src/http/featurePlanApproval.test.ts. Criteria: M55-AC3 (approval half), M55-AC4, M55-AC5.
+
 ### Validation
+
+- Focused milestone validation for the reviewer to run once: `cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/featurePlan.test.ts src/http/featurePlan.test.ts src/http/featurePlanApproval.test.ts src/http/featureQuestions.test.ts src/jobs/featureQuestions.test.ts src/http/features.test.ts src/http/featuresWiring.test.ts src/http/featureHold.test.ts src/jobs/featureStore.test.ts src/http/jobsReviewModel.test.ts src/http/jobs.test.ts && bunx tsc --noEmit -p .`. Per-task runs: T1 51/0 + tsc clean; T2 49/0 (twice) + tsc clean. Full server suite deferred to the end of the batch (AC104, M63).
 
 ### Review
 
@@ -2179,6 +2184,10 @@ C4, C7, C16
 
 - Size/shape: 5 criteria (run it); shape OK (HTTP routes). Operational signals: none.
 - Ordering: Planned 2026-10-26 after requirements commit 21076d0b (FR100-FR108, AC100-AC105), plan closed on the owner's word 94ff665a. Order M53 (ask + hold, walking skeleton) -> M54 (questions) -> M55 (plan + approval + branch) -> M56 (shared slot + restart, before any feature job runs) -> M57 (jobs from the feature branch, done) -> M58 (handoff note + rewrite) -> M59 (feature checks + record) -> M60 (pauses and stop) -> M61-M63 (phone; M63 closes the batch with AC104) -> M64 (live, AC105). Server slices first, each demonstrable over HTTP, so the phone builds on settled routes; the riskiest server integration (jobs running from a feature branch, M57) comes before the deepening slices.
+- M55-T1: validateFeaturePlan refuses duplicate feature-check names (checkProposal caps at 3 scenarios, so the 2-4 checks are validated in chunks of 3) but no committed test pins the duplicate-name refusal (verified ad hoc).
+- M55-T2: the AC5 test writes the owner's uncommitted edit after planning finishes, so "nothing changes before approval" with uncommitted changes present is shown at approval time; T1's test shows planning leaves HEAD and status unchanged.
+- M55-T2: the AC4 "single job no longer refused" check is a negative string match (no "feature underway"), not a success status.
+- M55-T2: approval sets the feature to running with branch and base_commit; nothing runs its jobs until M57, and such a feature holds its project (stop is M60).
 
 ## M56 — Feature-model calls share the Mac's one-at-a-time slot with jobs, and a call cut off by a restart is repeated
 
