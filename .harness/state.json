@@ -40879,7 +40879,7 @@
       "architecture": "C1, C2",
       "requirements": [],
       "traces": "FR109, FR110, FR89, FR90, FR98, FR99, FR100, AC106",
-      "status": "IN_PROGRESS",
+      "status": "BLOCKED",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "3ae9c3e2cc09f8d594d923a0b924c913d5ac5ae3 on m63b-features-jobs-tabs",
@@ -40927,7 +40927,8 @@
               "model": "haiku",
               "result": "PASS",
               "verifier": "PASS",
-              "evidence": ".harness/evidence/M63b-T1-verifier.log"
+              "evidence": ".harness/evidence/M63b-T1-verifier.log",
+              "commit": "81ca7f6d"
             }
           ],
           "packet": ".harness/tasks/M63b-T1.md"
@@ -40941,7 +40942,17 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "restructure one screen around tab state and judge which existing structure tests pin the replaced layout (AC108)"
           },
-          "attempts": [],
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "FAIL",
+              "evidence": ".harness/evidence/M63b-T2-verifier.log",
+              "note": "75/0 over the packet's 11 files, tsc exit 0, behaviours 1-5 confirmed, no test weakened; verifier FAIL on scope only: existing test jobsProjectFilter.structure.test.ts 'M51zzza-AC3: an empty chosen project says so in words' edited (noJobsForProjectMessage( -> noSingleJobsMessage() and that edit is not clearly one of AC108's (a)/(b)/(c). Work parked uncommitted in .harness/evidence/M63b/T2-parked/ (T2-tracked.patch applies cleanly to 81ca7f6d + jobsTabs.structure.test.ts); tree restored. Not a capability failure: ladder not climbed, owner decision needed."
+            }
+          ],
           "packet": ".harness/tasks/M63b-T2.md"
         }
       ],
@@ -40954,7 +40965,18 @@
       "plan": null,
       "planning_notes": [
         "Size/shape: 4 criteria (run it); shape OK (mobile tests over the Jobs screen calling the real client). Operational signals: none."
-      ]
+      ],
+      "blocked": {
+        "problem": "T2's screen change replaces the Jobs-tab empty words function (noJobsForProjectMessage -> noSingleJobsMessage, so the empty Jobs tab says so under All too and counts only single jobs). One existing test pins the old function name: mobile/src/app-routing/jobsProjectFilter.structure.test.ts 'M51zzza-AC3: an empty chosen project says so in words'. Its one-line edit (regex /\\bnoJobsForProjectMessage\\(/ -> /\\bnoSingleJobsMessage\\(/, jobs-filter-empty check unchanged) is arguably (a) (the old words counted the one mixed list incl. feature jobs) but is not clearly in AC108's list, so it needs the owner's OK.",
+        "affected": "M63b-AC4, AC106, AC108",
+        "attempts": [
+          "T2 attempt 3 (Mid, sonnet): PASS, 75/0, tsc 0; verifier FAIL on scope for this one edit only",
+          "Other three existing-test edits judged inside AC108: jobsNewFeature.structure.test.ts 'M61-AC1: New feature is shown only for a form target from newFeatureTarget' (renamed '...from newFeatureFormTarget'; (b)); jobsProjectFilter.structure.test.ts 'M51zzza-AC2: rows are filtered at render from the unfiltered polled jobs' ((a)); jobsDeleteDead.structure.test.ts 'M51zzzj-AC3: deleted ids leave the list at once and the list is still filtered at render' ((a)/(c))",
+          "No-edit route considered: keeping noJobsForProjectMessage on the screen only to satisfy the old test would leave All with no words (FR109 says an empty tab says so in words) or contort the code"
+        ],
+        "remaining": "Owner OK for the one M51zzza-AC3 test edit",
+        "recommended": "Allow the edit (only the function name in the test changes; it still checks the empty words are shown). Next phase: git apply .harness/evidence/M63b/T2-parked/T2-tracked.patch, restore jobsTabs.structure.test.ts, re-verify, commit, set REVIEW."
+      }
     },
     "M63c": {
       "id": "M63c",

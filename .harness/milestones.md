@@ -2252,7 +2252,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason REVIEW_FLOOR: T1 Cheap/haiku -> so
 
 ## M63b — The Jobs screen opens on a Features tab left of a Jobs tab, the Jobs tab lists only single jobs, and each tab shows only its own new-item form
 
-Status: IN_PROGRESS
+Status: BLOCKED
 
 ### Outcome
 
@@ -2278,6 +2278,28 @@ C1, C2
 3ae9c3e2cc09f8d594d923a0b924c913d5ac5ae3 on m63b-features-jobs-tabs
 
 ### Evidence
+
+- M63b-T1 — pure tab rules (mobile/src/ui/jobsTabs.ts + jobsTabs.test.ts): Cheap, attempt 1, PASS; verifier 13/0 (`cd mobile && bun test src/ui/jobsTabs.test.ts`, exit 0) — .harness/evidence/M63b-T1-verifier.log; commit 81ca7f6d.
+- M63b-T2 — wire tabs into mobile/src/app/jobs.tsx + jobsTabs.structure.test.ts: Mid (ORDINARY_IMPLEMENTATION), attempt 3, worker PASS; verifier 75/0 over the packet's 11 files, `bunx tsc --noEmit` exit 0, no test weakened, behaviours confirmed — but verifier FAIL on scope (one existing-test edit outside AC108's list, see Blocked). NOT committed; parked in .harness/evidence/M63b/T2-parked/ (T2-tracked.patch applies cleanly to 81ca7f6d, plus jobsTabs.structure.test.ts); tree restored. Logs: .harness/evidence/M63b-T2-worker.log, M63b-T2-verifier.log, M63b-T2-tsc.log.
+- Existing-test edits in the parked T2 work: jobsNewFeature.structure.test.ts "M61-AC1: New feature is shown only for a form target from newFeatureTarget" -> "...from newFeatureFormTarget" ((b) both forms on one screen); jobsProjectFilter.structure.test.ts "M51zzza-AC2: rows are filtered at render from the unfiltered polled jobs" ((a)); jobsDeleteDead.structure.test.ts "M51zzzj-AC3: deleted ids leave the list at once and the list is still filtered at render" ((a)/(c)); jobsProjectFilter.structure.test.ts "M51zzza-AC3: an empty chosen project says so in words" (NEEDS OWNER OK).
+
+### Blocked
+
+Problem:
+T2 replaces the Jobs tab's empty-list words (noJobsForProjectMessage -> noSingleJobsMessage: words under All too, counting single jobs only, per FR109). Existing test mobile/src/app-routing/jobsProjectFilter.structure.test.ts "M51zzza-AC3: an empty chosen project says so in words" pins the old function name. Its one-line edit (regex /\bnoJobsForProjectMessage\(/ -> /\bnoSingleJobsMessage\(/; the jobs-filter-empty check unchanged) is arguably AC108 (a) but not clearly in its list, so it needs the owner's OK.
+
+Requirement/milestone affected:
+M63b-AC4 (AC106), AC108.
+
+Attempts made:
+1. T2 attempt 3 (Mid, sonnet): worker PASS; verifier 75/0, tsc 0, no test weakened; FAIL on scope for this one edit only.
+2. No-edit route considered: keeping noJobsForProjectMessage on the screen only to satisfy the old test would leave "All" with no words (FR109 says an empty tab says so in words) or contort the code.
+
+Remaining issue:
+Owner OK for that one test edit.
+
+Recommended decision:
+Allow it (only the function name the test looks for changes; it still checks the empty words are shown). Next phase applies the parked patch, re-verifies, commits T2 and sets REVIEW.
 
 ### Validation
 
