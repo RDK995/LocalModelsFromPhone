@@ -120,6 +120,8 @@ finished feature, each job's request rewritten against the real code just before
 code-derived handoff between jobs, small jobs, and questions asked only after reading the code.
 The research's measured risk is compounding: at about 78% per job, a six-job chain finishes
 unaided about 22% of the time, so a feature is built to pause cheaply and be resumed by the owner.
+(Amended 2026-10-27: during the AC105 phone run the owner found the Jobs screen crowded, with the New
+job and New feature forms both shown; the screen becomes two tabs, Features and Jobs, FR109–FR110.)
 
 ## Functional Requirements
 
@@ -1006,7 +1008,8 @@ unaided about 22% of the time, so a feature is built to pause cheaply and be res
   the last job, reached by scrolling to the end of the list (and shown in the same place when the
   filter has no jobs). Its behaviour is FR96's unchanged: one confirmation naming the current
   filter, deletes every dead job shown under that filter (all projects under "All"), then reports
-  how many, or that there were none. Phone only; no server change.
+  how many, or that there were none. Phone only; no server change. (Scope amended by FR110,
+  2026-10-27: the link and the server's "delete all dead jobs" no longer touch feature jobs.)
 - [FR99] **One project choice on the Jobs screen** (added 2026-10-26, owner during the M52 final
   phone run; amends FR89 and FR90's New job preselection). The New job form no longer has its own
   row of projects: a new job is asked for in the project chosen in FR90's filter row. When the
@@ -1108,7 +1111,38 @@ unaided about 22% of the time, so a feature is built to pause cheaply and be res
   On the phone, features are listed on the Jobs screen above single jobs and follow FR90's
   filter. A feature's screen shows its state, questions (one at a time), the job list with each
   job's state, the feature-check progress, any approval or choice waiting for the owner, and opens
-  each job's existing job screen on tap. It updates while open as FR74 does.
+  each job's existing job screen on tap. It updates while open as FR74 does. (Listing of features on the Jobs
+  screen amended by FR109, 2026-10-27: features move to their own tab as cards.)
+- [FR109] **Features and Jobs tabs** (added 2026-10-27, owner during the AC105 phone run; amends
+  FR90's list, FR99's form placement and FR108's listing of features). The Jobs screen has two
+  tabs under FR90's filter row: **Features** on the left and **Jobs** on the right. The screen
+  always opens on Features, whether from the ☰ menu or by tapping a project (FR89); the chosen tab
+  is not stored on the phone. The filter row applies to both tabs.
+  - *Features tab:* one card per feature that follows the filter, newest first; under "All" each
+    card also names its project. A card starts closed every time the screen is opened. Closed, it
+    shows the feature's title, a bar with one part per planned job (done / running / not started),
+    the feature's state in words (FR100's states, with "job n of m" while running) and "n of m
+    checks pass" (FR107). When the feature's current job is waiting for the owner (questions,
+    checks to approve, package request or sign-off), the closed card says so, e.g. "Job 2 of 3:
+    waiting for you". Tapping the card opens it and tapping again closes it. Open, it also lists the
+    feature's planned jobs in order, each with its state: tapping a job that has started opens its
+    existing job screen (for a planned job tried more than once, its latest attempt); tapping a job
+    not yet started shows its planned request and what it builds on. Under the list an **Open
+    feature ›** button opens the existing feature screen (FR108). When the filter has no features
+    the tab says so in words.
+  - *Jobs tab:* only single jobs (jobs not made by a feature), otherwise as today (FR90, FR96,
+    FR98); when the filter has no single jobs the tab says so in words.
+  - *One form per tab:* the Features tab shows only the New feature form ("What feature do you
+    want?", **Ask for feature**, FR100) and the Jobs tab only the New job form ("What do you want
+    changed?", **Create**, FR65). Each follows FR99's rules: hidden under "All" with words asking
+    for a project, hidden with words when the project is not ready, and a project held by a feature
+    still refuses a new job or feature as FR100 says.
+  Phone only, apart from FR110.
+- [FR110] **"Delete all dead jobs" leaves feature jobs alone** (added 2026-10-27, owner; amends
+  FR96 and FR98's scope). The server's delete-all-dead action and the Jobs tab's small link delete
+  only dead single jobs; a dead job made by a feature (for example a stuck attempt that was tried
+  again) is never deleted by it and stays in its feature's record and card. Deleting one job by
+  itself (FR96) is unchanged.
 
 ## Acceptance Criteria
 
@@ -1899,7 +1933,25 @@ All proven against the live Mac Studio and Ollama, not mocks.
     choices may be used). Screenshots of each stage and the feature record are filed under
     `.harness/evidence/`; a read-only check confirms the feature branch exists with every approved
     job and was not merged or pushed. If the feature cannot reach *done*, the run stops and the
-    owner decides what next.
+    owner decides what next. (Amended 2026-10-27: this run is redone from step 0 after AC106–AC108 pass, on
+    the new Features/Jobs tabs (FR109), with the same readiness check and restart OK rule.)
+106. **AC106** — Tabs and cards (FR109): mobile tests show the Jobs screen opens on the Features
+    tab (from the menu and from a project tap), with Features left of Jobs and the filter applying
+    to both; feature cards start closed and show title, per-job bar, state, "n of m checks pass"
+    and "Job n of m: waiting for you" when the current job waits for the owner; tapping opens and
+    closes a card; an open card lists planned jobs, a started job opens its job screen (latest
+    attempt), a not-started job shows its planned request and what it builds on, and "Open feature"
+    opens the feature screen; the Jobs tab lists no feature job; each tab shows only its own form
+    with FR99's hidden states; empty tabs say so in words.
+107. **AC107** — Delete all leaves feature jobs (FR110): server tests show delete-all-dead (with
+    and without a project) deletes dead single jobs and no feature job, dead or not; deleting a
+    dead feature job by itself still works.
+108. **AC108** — End of batch for AC106–AC107: server typecheck and the full server suite, and
+    mobile typecheck and the full mobile suite, pass with counts recorded. Existing tests that pin
+    the replaced behaviour (features listed above single jobs in one list; both forms on one
+    screen; delete-all removing feature jobs) may be updated to FR109/FR110 (owner OK
+    2026-10-27); each such edit is listed by file and test name in the evidence. No other existing
+    test is edited without the owner's OK.
 
 ## Constraints
 
@@ -2988,6 +3040,24 @@ All proven against the live Mac Studio and Ollama, not mocks.
   jobs are offered its step phrases; "too big" can only be rejected or stopped; stopping a feature
   throws away a running job; re-plan rejections return to *paused*; a restart repeats a cut-off
   feature call; the project stays held from the moment the feature is asked for.
+- **2026-10-27 — Features and Jobs tabs (FR109–FR110, AC106–AC108, AC105 amended).** During the
+  AC105 phone run (M64) the owner paused at step 0: "This looks wrong how could we better have new
+  job and new feature represented on this page so both are accessible but not both visible at the
+  same time." Four layouts were mocked up (https://claude.ai/artifact/VNVWA31yN9PrKU6yFnncSU:
+  switch above one box (Recommended), one "+ New" button, two small buttons, tabs); owner chose
+  tabs. Owner, verbatim: "I really like the feature tab, each individual job within it should be
+  clickable for more info. Let's only have single jobs on the jobs tab. Features should be on the
+  left and jobs on right", then "The jobs under the feature should be hidden by default but when
+  the feature is clicked these become visible". When to test: "Build first, then test
+  (Recommended)" (rejected: test now, build after). Round 1: first tab "Features, the left one
+  (Recommended)" (rejected: Jobs; whichever used last); delete all "Only single jobs
+  (Recommended)" (rejected: keep as today); reaching the feature screen "'Open feature' button
+  (Recommended)" (rejected: arrow opens, card expands); a not-started job "Show what's planned
+  (Recommended)" (rejected: nothing, greyed out). Added by Claude and agreed by the owner: the
+  closed card says when the current job is waiting for the owner; OK to update existing tests
+  pinning the replaced layout and delete-all scope. Made by Claude while writing (not shown to the
+  owner): cards newest first; under "All" a card names its project; a retried planned job shows
+  its latest attempt; the per-tab empty-state wording.
 
 ## Open Questions
 
