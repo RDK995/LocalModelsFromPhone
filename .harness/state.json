@@ -40778,7 +40778,7 @@
         "FR110"
       ],
       "traces": "FR110, FR96, FR98, AC107, AC108",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "f1a2a8809e08b5c7f8f36b30de9078d93f10b3fa on m63a-delete-all-leaves-feature-jobs",
@@ -40788,25 +40788,60 @@
           "id": "M63a-AC1",
           "text": "Server tests over HTTP show POST /v1/jobs/delete-dead without a project deletes every dead single job and no feature job, dead or not, and the count it returns covers only the single jobs deleted (AC107).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "jobsDelete.test.ts 'M63a-AC1' (no project: count/ids = dead single jobs only; feature job records byte-identical and still listed) - .harness/evidence/M63a-T1-verifier.log"
+          ]
         },
         {
           "id": "M63a-AC2",
           "text": "Server tests over HTTP show POST /v1/jobs/delete-dead with a project deletes that project's dead single jobs and no feature job, dead or not, leaving other projects' jobs alone (AC107).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "jobsDelete.test.ts 'M63a-AC2' (project A: deleted 4 = A's single jobs; A's feature jobs and all of B's byte-identical) - .harness/evidence/M63a-T1-verifier.log"
+          ]
         },
         {
           "id": "M63a-AC3",
           "text": "Server tests over HTTP show POST /v1/jobs/{id}/delete on a dead job made by a feature still deletes it as FR96 says (AC107).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "jobsDelete.test.ts 'M63a-AC3' (POST /v1/jobs/{id}/delete on dead feature jobs stuck + thrown_away: 200, deleted_at set, gone from GET /v1/jobs) - .harness/evidence/M63a-T1-verifier.log"
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M63a-T1",
+          "title": "delete-dead skips feature jobs + HTTP tests for AC1-AC3",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "one filter condition in deleteDead plus new HTTP tests whose assertions the packet states"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M63a-T1-verifier.log",
+              "commit": "c815700c"
+            }
+          ],
+          "packet": ".harness/tasks/M63a-T1.md"
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "cd server && bun test src/http/jobsDelete.test.ts && bun run typecheck",
+          "result": "exit 0; 15 pass 0 fail; tsc --noEmit clean (verifier, uncommitted tree at f1a2a880 = content of c815700c)",
+          "artifact": ".harness/evidence/M63a-T1-verifier.log"
+        }
+      ],
       "follow_ups": [],
       "complexity_signals": [],
       "ordering_decision": "Planned 2026-10-27 after requirements commit 28b3e9c7 (FR109-FR110, AC106-AC108, AC105 amended), inserted before M64 (suffixed after M63, not renumbered). Order M63a (server: delete-all-dead leaves feature jobs, FR110, demonstrable over HTTP) -> M63b (phone: Features|Jobs tabs, Jobs tab single jobs only, one form per tab, empty-tab words) -> M63c (phone: closed feature cards that open to their jobs + Open feature, then the batch's full server and mobile suites, AC108) -> M64 (live phone redo from step 0, AC105). Server slice first so the Jobs tab's delete-all link sits on settled server behaviour; tabs before cards because the cards live inside the Features tab.",

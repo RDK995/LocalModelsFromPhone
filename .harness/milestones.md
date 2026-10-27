@@ -2269,7 +2269,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason ORDINARY_IMPLEMENTATION: T1/T3/T4/
 
 ## M63a — Through the server, "delete all dead jobs" deletes only dead single jobs and leaves every feature job in place
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -2295,7 +2295,15 @@ f1a2a8809e08b5c7f8f36b30de9078d93f10b3fa on m63a-delete-all-leaves-feature-jobs 
 
 ### Evidence
 
+- Tasks: M63a-T1 (deleteDead filter `!j.feature` + doc comment in server/src/jobs/jobs.ts; new describe "delete all dead jobs leaves feature jobs (FR110)" appended to server/src/http/jobsDelete.test.ts) - Cheap (haiku, BOUNDED_LOW_RISK), attempt 1 PASS, verifier PASS, commit c815700c. Worker RED before fix: AC1 expected 12 received 20, AC2 expected 4 received 8 (worker-reported; verifier did not re-observe RED).
+- M63a-AC1: test "M63a-AC1" - no project: deleted count and ids equal the dead single jobs only; every feature job record byte-identical and still listed. .harness/evidence/M63a-T1-verifier.log
+- M63a-AC2: test "M63a-AC2" - project A: deleted 4 = A's four single jobs; A's dead feature jobs and all of B's jobs byte-identical. .harness/evidence/M63a-T1-verifier.log
+- M63a-AC3: test "M63a-AC3" - POST /v1/jobs/{id}/delete on dead feature jobs (stuck, thrown_away): 200, deleted_at set, gone from GET /v1/jobs. .harness/evidence/M63a-T1-verifier.log
+- Existing tests edited (AC108): none (jobsDelete.test.ts diff is additions only).
+
 ### Validation
+
+- `cd server && bun test src/http/jobsDelete.test.ts && bun run typecheck` - exit 0, 15 pass 0 fail, tsc clean (verifier). Focused only; full server/mobile suites run once in M63c (AC108).
 
 ### Review
 
