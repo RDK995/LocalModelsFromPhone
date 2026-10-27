@@ -40879,16 +40879,19 @@
       "architecture": "C1, C2",
       "requirements": [],
       "traces": "FR109, FR110, FR89, FR90, FR98, FR99, FR100, AC106",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "3ae9c3e2cc09f8d594d923a0b924c913d5ac5ae3 on m63b-features-jobs-tabs",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63b.md",
+        "result": "RECORDED: 7 of 10 files attributed, C1 changed (C2 context only), 1 edge, 1 claim mismatch (C2 claimed, no C2 file changed)"
+      },
       "criteria": [
         {
           "id": "M63b-AC1",
           "text": "Mobile tests show the Jobs screen has Features and Jobs tabs under the filter row with Features on the left, opens on Features both from the menu and from a project tap without storing the chosen tab, and applies the filter to both tabs (AC106).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "jobsTabs.test.ts (T1, 81ca7f6d) + jobsTabs.structure.test.ts 'M63b-AC1' x3 (T2, 4ccdeb8b) - .harness/evidence/M63b-T2-verifier.log"
           ]
@@ -40896,7 +40899,7 @@
         {
           "id": "M63b-AC2",
           "text": "Mobile tests show the Jobs tab lists no job made by a feature, lists single jobs as before, and its \"Delete all dead jobs\" link counts and confirms only the dead single jobs shown (AC106, FR110).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "jobsTabs.test.ts singleJobsOnly (T1) + jobsTabs.structure.test.ts 'M63b-AC2' (T2, 4ccdeb8b) - .harness/evidence/M63b-T2-verifier.log"
           ]
@@ -40904,7 +40907,7 @@
         {
           "id": "M63b-AC3",
           "text": "Mobile tests show the Features tab shows only the New feature form and the Jobs tab only the New job form, each hidden with words under \"All\" and for a not-ready project as FR99 says (AC106).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "jobsTabs.test.ts newFeatureFormTarget (T1) + jobsTabs.structure.test.ts 'M63b-AC3' (T2, 4ccdeb8b) - .harness/evidence/M63b-T2-verifier.log"
           ]
@@ -40912,7 +40915,7 @@
         {
           "id": "M63b-AC4",
           "text": "Mobile tests show the Features tab says so in words when the filter has no features, and the Jobs tab says so in words when the filter has no single jobs (AC106).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "jobsTabs.test.ts noFeaturesMessage/noSingleJobsMessage (T1) + jobsTabs.structure.test.ts 'M63b-AC4' (T2, 4ccdeb8b) - .harness/evidence/M63b-T2-verifier.log"
           ]
@@ -40965,7 +40968,26 @@
           "packet": ".harness/tasks/M63b-T2.md"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "3ae9c3e2..fa4ff41a",
+          "artifact": null,
+          "validation_log": null,
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "REVIEW_FLOOR",
+          "tier_note": "highest task T2 Mid/sonnet -> sonnet",
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          },
+          "note": "Full milestone scope; per-criterion AC1/AC2/AC3/AC4 PASS; reviewer reran the 11-file focused mobile command 75/0 + mobile tsc clean (no review log saved); 4 existing-test edits all listed in Evidence and permitted (3 under AC108, 1 under owner OK 2026-10-27); no architecture drift."
+        }
+      ],
       "findings": [],
       "validation": [
         {

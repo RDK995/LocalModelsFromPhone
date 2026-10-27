@@ -2252,7 +2252,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason REVIEW_FLOOR: T1 Cheap/haiku -> so
 
 ## M63b — The Jobs screen opens on a Features tab left of a Jobs tab, the Jobs tab lists only single jobs, and each tab shows only its own new-item form
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2266,12 +2266,14 @@ C1, C2
 
 ### As-Built
 
+.harness/as-built/M63b.md — RECORDED: 7 of 10 files attributed, C1 changed (C2 context only), 1 edge, 1 claim mismatch (C2 claimed, no C2 file changed)
+
 ### Acceptance Criteria
 
-- [ ] **M63b-AC1**: Mobile tests show the Jobs screen has Features and Jobs tabs under the filter row with Features on the left, opens on Features both from the menu and from a project tap without storing the chosen tab, and applies the filter to both tabs (AC106).
-- [ ] **M63b-AC2**: Mobile tests show the Jobs tab lists no job made by a feature, lists single jobs as before, and its "Delete all dead jobs" link counts and confirms only the dead single jobs shown (AC106, FR110).
-- [ ] **M63b-AC3**: Mobile tests show the Features tab shows only the New feature form and the Jobs tab only the New job form, each hidden with words under "All" and for a not-ready project as FR99 says (AC106).
-- [ ] **M63b-AC4**: Mobile tests show the Features tab says so in words when the filter has no features, and the Jobs tab says so in words when the filter has no single jobs (AC106).
+- [x] **M63b-AC1**: Mobile tests show the Jobs screen has Features and Jobs tabs under the filter row with Features on the left, opens on Features both from the menu and from a project tap without storing the chosen tab, and applies the filter to both tabs (AC106).
+- [x] **M63b-AC2**: Mobile tests show the Jobs tab lists no job made by a feature, lists single jobs as before, and its "Delete all dead jobs" link counts and confirms only the dead single jobs shown (AC106, FR110).
+- [x] **M63b-AC3**: Mobile tests show the Features tab shows only the New feature form and the Jobs tab only the New job form, each hidden with words under "All" and for a not-ready project as FR99 says (AC106).
+- [x] **M63b-AC4**: Mobile tests show the Features tab says so in words when the filter has no features, and the Jobs tab says so in words when the filter has no single jobs (AC106).
 
 ### Baseline
 
@@ -2296,6 +2298,8 @@ C1, C2
 - `cd mobile && bun test src/app-routing/jobsTabs.structure.test.ts src/app-routing/jobsNewFeature.structure.test.ts src/app-routing/jobsNewJobFilter.structure.test.ts src/app-routing/jobsDeleteDeadLink.structure.test.ts src/app-routing/jobsDeleteDead.structure.test.ts src/app-routing/jobsScreens.structure.test.ts src/app-routing/jobsProjectFilter.structure.test.ts src/app-routing/jobsLoadProjects.structure.test.ts src/app-routing/projectToJobs.structure.test.ts src/app-routing/keyboardHandling.test.ts src/ui/jobsTabs.test.ts` — verifier 75/0, exit 0 (focused only; full suites at batch end in M63c) — .harness/evidence/M63b-T2-verifier.log
 
 ### Review
+
+Cycle 1: PASS (tier Mid, model sonnet, reason REVIEW_FLOOR: highest task T2 Mid/sonnet); diff 3ae9c3e2..fa4ff41a, full milestone scope; per-criterion AC1/AC2/AC3/AC4 PASS; findings 0/0/0; reviewer reran the 11-file focused mobile command 75/0 + mobile tsc clean; 4 existing-test edits all listed in Evidence and permitted (3 under AC108, 1 under owner OK 2026-10-27).
 
 ### Review Cycles
 
