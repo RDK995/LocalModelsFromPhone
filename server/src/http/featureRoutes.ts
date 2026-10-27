@@ -3,14 +3,14 @@
  * are asked one at a time, answered over HTTP, and cut short with "enough".
  */
 
-import { FeatureStore, featureHoldingProject, projectHeldReason, type Feature } from "../jobs/featureStore";
+import { FeatureStore, featureHoldingProject, isFeatureEnded, projectHeldReason, type Feature } from "../jobs/featureStore";
 import { MAX_FEATURE_QUESTIONS, runFeatureQuestion, type FeatureModelChat, type FeatureQuestionDeps } from "../jobs/featureQuestions";
 import { runFeaturePlan } from "../jobs/featurePlan";
 import { createFeatureBranch } from "../jobs/worktree";
-import { onFeatureJobApproved, onFeatureJobEnded, startFeatureJob } from "../jobs/featureJobs";
+import { currentJobId, onFeatureJobApproved, onFeatureJobEnded, startFeatureJob } from "../jobs/featureJobs";
 import { runFeatureChecks } from "../jobs/featureChecks";
 import { makeFeatureJobWithRewrite } from "../jobs/featureRewrite";
-import type { JobService } from "../jobs/jobs";
+import { JobError, ReplyInProgressError, type JobService } from "../jobs/jobs";
 import { listProjects, readProjectsConfig } from "../jobs/projects";
 import type { Route } from "./server";
 import type { FeaturesListResponse } from "@shared/api";
@@ -268,6 +268,53 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
         const planning = store.update(feature.id, { state: "planning", plan: undefined, plan_rejections });
         startPlan(feature.id);
         return json(planning);
+      },
+    },
+    {
+      // FR106: stop the feature at any time it has not ended. The branch is kept; the project is released; a feature job running
+      // now is stopped (FR73) and thrown away (FR72). Optional body { "confirm_reply": true } (FR6), as the job throw-away.
+      method: "POST",
+      path: "/v1/features/{id}/stop",
+      handler: async (req, params) => {
+        const feature = store.get(params.id);
+        if (!feature) return fail("feature_not_found", "There is no feature with that id.", 404);
+        let raw: unknown;
+        try {
+          raw = await req.json();
+        } catch {
+          raw = undefined;
+        }
+        const confirmReply = typeof raw === "object" && raw !== null ? (raw as { confirm_reply?: unknown }).confirm_reply : undefined;
+        const jobId = currentJobId(feature);
+        const job = jobId && jobService ? jobService.get(jobId) : null;
+        // A stopped feature whose current job is still stopped (a chat reply held the throw-away) has this left to do.
+        const unfinished = feature.state === "stopped" && job?.state === "stopped";
+        if (isFeatureEnded(feature.state) && !unfinished) {
+          return fail("feature_ended", `The feature is ${feature.state === "not_agreed" ? "not agreed" : feature.state}; there is nothing left to stop.`, 409);
+        }
+        // Stopped first, so the job's throw-away does not pause the feature again.
+        const stopped = unfinished
+          ? feature
+          : store.update(feature.id, { state: "stopped", stopped_at: new Date().toISOString(), pause_choices: undefined, waiting_for_mac: false }) ?? feature;
+        if (jobId && jobService && job) {
+          try {
+            if (job.state === "running") {
+              jobService.stop(jobId);
+              await jobService.throwAway(jobId, true, confirmReply);
+            } else if (job.state === "stopped") {
+              await jobService.throwAway(jobId, true, confirmReply);
+            } else if (["clarifying", "waiting_for_you", "queued"].includes(job.state) && !job.worktree) {
+              jobService.cancel(jobId);
+            }
+          } catch (error) {
+            if (error instanceof ReplyInProgressError) {
+              return json({ error: "confirmation_required", message: error.message, reasons: [...error.reasons] }, 409);
+            }
+            if (error instanceof JobError) return fail(error.code, error.reason, error.code === "wrong_state" ? 409 : 400);
+            throw error;
+          }
+        }
+        return json(store.get(feature.id) ?? stopped);
       },
     },
   ];

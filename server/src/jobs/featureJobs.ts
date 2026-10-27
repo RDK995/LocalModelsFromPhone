@@ -28,7 +28,7 @@ export function pauseChoices(plan: FeaturePlan, index: number): Array<"try_again
 const entryIndex = (entry: { index?: number }, position: number): number => entry.index ?? position + 1;
 
 /** FR106: the id of the feature's current job: its latest `jobs` entry for `current_job`. */
-function currentJobId(feature: Feature): string | undefined {
+export function currentJobId(feature: Feature): string | undefined {
   const jobs = feature.jobs ?? [];
   for (let i = jobs.length - 1; i >= 0; i--) if (entryIndex(jobs[i], i) === feature.current_job) return jobs[i].id;
   return undefined;

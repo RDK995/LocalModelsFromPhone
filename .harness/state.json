@@ -40058,7 +40058,8 @@
           "text": "Server tests show a feature job that becomes *stuck*, *not agreed* or *thrown away* (including stopped and thrown away) leaves the feature *paused* with the choices it offers served over HTTP (AC102).",
           "status": "PENDING",
           "evidence": [
-            "server/src/http/featurePause.test.ts (stuck, not agreed, stuck-then-thrown-away, cancelled; pause_choices over GET) - .harness/evidence/M60-T1-verifier.log (61546820); 'stopped then thrown away via job routes' pending in T2"
+            "server/src/http/featurePause.test.ts (stuck, not agreed, stuck-then-thrown-away, cancelled; pause_choices over GET) - .harness/evidence/M60-T1-verifier.log (61546820)",
+            "server/src/http/featureStop.test.ts 'M60-AC1: ... stopped and thrown away through the job routes is paused' - .harness/evidence/M60-T2-verifier.log"
           ]
         },
         {
@@ -40083,7 +40084,9 @@
           "id": "M60-AC5",
           "text": "Server tests show stopping a feature \u2014 from a pause, from a \"too big\" plan, or while one of its jobs is running (that job stopped as FR73's Stop does and thrown away) \u2014 makes it *stopped*, keeps its branch with every approved job, releases the project, and never deletes the branch (AC102).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/featureStop.test.ts (from paused, too-big plan, running job thrown away, planning late reply dropped, 409/404) - .harness/evidence/M60-T2-verifier.log"
+          ]
         }
       ],
       "tasks": [
@@ -40119,6 +40122,28 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "new stop route reusing FR73 Stop and FR72 throw-away unchanged; existing still-state guards already discard late feature-model replies"
           },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M60-T2-verifier.log",
+              "note": "featureStop+featurePause+featurePlanApproval+featureJobsApprove+features 30/0, tsc clean, no existing test edited. Untested route paths (not packet criteria): confirm_reply/confirmation_required, repeat stop finishing a stopped job's throw-away, cancel of a not-started feature job."
+            }
+          ]
+        },
+        {
+          "id": "M60-T3",
+          "title": "try again + skip routes; jobs[].index on retry entries; handoff note from latest entry per plan index",
+          "packet": ".harness/tasks/M60-T3.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "two new feature routes over startFeatureJob/makeFeatureJobWithRewrite; retry entries need index and a position-correct handoff note"
+          },
           "attempts": []
         }
       ],
@@ -40127,7 +40152,8 @@
       "validation": [],
       "follow_ups": [
         "M60-T1: jobs[] entries carry no `index` (existing featureJobs.test.ts l.149 pins {id,title}); read as position+1. Retries (T3) must write `index` when it differs from position+1.",
-        "M60-T1: approving a job whose feature is paused by that same job moves the feature on (design item 4) - untested; reviewer may want a test."
+        "M60-T1: approving a job whose feature is paused by that same job moves the feature on (design item 4) - untested; reviewer may want a test.",
+        "M60-T2: stop route paths without a test: confirm_reply/confirmation_required, repeat stop finishing a still-stopped job's throw-away, cancel of a not-started feature job. Asking-state question retries continue after stop (only the final reply is dropped) - existing behaviour."
       ],
       "complexity_signals": [
         "CONCURRENCY_LIFECYCLE"
