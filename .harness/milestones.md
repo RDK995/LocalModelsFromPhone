@@ -2139,7 +2139,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason REVIEW_FLOOR: T2 sonnet, T1/T3 hai
 
 ## M55 — A feature proposes a job list with feature checks, and the owner approves it into a feature branch or sends it back with a note
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2153,13 +2153,15 @@ C4, C7, C16
 
 ### As-Built
 
+.harness/as-built/M55.md — RECORDED: 11 of 16 files attributed, C4 + C16, 4 edges; claim mismatches 1 (C7 claimed but no file changed; reached via C16 featureModelChat)
+
 ### Acceptance Criteria
 
-- [ ] **M55-AC1**: Server tests with a scripted fake Ollama show the planning call carries the small-job guidance and returns one schema-checked answer (feature title; 1-6 jobs each with a short title, a plain-words request and the earlier jobs it builds on; 2-4 feature checks in FR66's form), and the feature becomes *waiting for plan approval* with the list and each check rendered by server code into well-formed `.feature` text, served over HTTP (AC100).
-- [ ] **M55-AC2**: Server tests show a list of more than 6 jobs, a job building on a later or unknown job, and fewer than 2 or more than 4 feature checks are each refused by code and asked again, and a third bad answer pauses the feature with its reason in words (AC100).
-- [ ] **M55-AC3**: Server tests show a "too big" answer is served with its suggested split, approving it is refused, and rejecting it with a note plans again (AC100).
-- [ ] **M55-AC4**: Server tests show rejecting a list with a note plans again with the note in the call, and a third rejection ends the feature *not agreed*, which releases the project (AC100).
-- [ ] **M55-AC5**: Server tests over a starter-kit git project show approval creates `ken-code/feature-<feature id>` from the project's current commit, leaving uncommitted changes in the owner's folder out of it and untouched, and that nothing in the project changes before approval (AC100).
+- [x] **M55-AC1**: Server tests with a scripted fake Ollama show the planning call carries the small-job guidance and returns one schema-checked answer (feature title; 1-6 jobs each with a short title, a plain-words request and the earlier jobs it builds on; 2-4 feature checks in FR66's form), and the feature becomes *waiting for plan approval* with the list and each check rendered by server code into well-formed `.feature` text, served over HTTP (AC100).
+- [x] **M55-AC2**: Server tests show a list of more than 6 jobs, a job building on a later or unknown job, and fewer than 2 or more than 4 feature checks are each refused by code and asked again, and a third bad answer pauses the feature with its reason in words (AC100).
+- [x] **M55-AC3**: Server tests show a "too big" answer is served with its suggested split, approving it is refused, and rejecting it with a note plans again (AC100).
+- [x] **M55-AC4**: Server tests show rejecting a list with a note plans again with the note in the call, and a third rejection ends the feature *not agreed*, which releases the project (AC100).
+- [x] **M55-AC5**: Server tests over a starter-kit git project show approval creates `ken-code/feature-<feature id>` from the project's current commit, leaving uncommitted changes in the owner's folder out of it and untouched, and that nothing in the project changes before approval (AC100).
 
 ### Baseline
 
@@ -2175,6 +2177,8 @@ C4, C7, C16
 - Focused milestone validation for the reviewer to run once: `cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/featurePlan.test.ts src/http/featurePlan.test.ts src/http/featurePlanApproval.test.ts src/http/featureQuestions.test.ts src/jobs/featureQuestions.test.ts src/http/features.test.ts src/http/featuresWiring.test.ts src/http/featureHold.test.ts src/jobs/featureStore.test.ts src/http/jobsReviewModel.test.ts src/http/jobs.test.ts && bunx tsc --noEmit -p .`. Per-task runs: T1 51/0 + tsc clean; T2 49/0 (twice) + tsc clean. Full server suite deferred to the end of the batch (AC104, M63).
 
 ### Review
+
+Cycle 1: PASS (tier Mid, model sonnet, reason REVIEW_FLOOR: T1/T2 sonnet); diff 8f802d7a..dc696675; per-criterion AC1/AC2/AC3/AC4/AC5 PASS; findings 0/0/0; reviewer reran focused set 75/0 over 11 files, server tsc clean, no existing test edited (AC104). Log .harness/evidence/M55-review.log.
 
 ### Review Cycles
 

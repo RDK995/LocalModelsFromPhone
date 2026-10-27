@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M55",
+  "current_milestone": "M56",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -39146,40 +39146,43 @@
         "FR103"
       ],
       "traces": "FR103, FR104, FR101, FR66, AC100",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "8f802d7a4887261424ae781ba8a8a23dd0f2043c on m55-feature-plan-approval",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M55.md",
+        "result": "RECORDED: 11 of 16 files attributed, C4 + C16, 4 edges; claim mismatches 1 (C7 claimed but no file changed; reached via C16 featureModelChat)"
+      },
       "criteria": [
         {
           "id": "M55-AC1",
           "text": "Server tests with a scripted fake Ollama show the planning call carries the small-job guidance and returns one schema-checked answer (feature title; 1-6 jobs each with a short title, a plain-words request and the earlier jobs it builds on; 2-4 feature checks in FR66's form), and the feature becomes *waiting for plan approval* with the list and each check rendered by server code into well-formed `.feature` text, served over HTTP (AC100).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": []
         },
         {
           "id": "M55-AC2",
           "text": "Server tests show a list of more than 6 jobs, a job building on a later or unknown job, and fewer than 2 or more than 4 feature checks are each refused by code and asked again, and a third bad answer pauses the feature with its reason in words (AC100).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": []
         },
         {
           "id": "M55-AC3",
           "text": "Server tests show a \"too big\" answer is served with its suggested split, approving it is refused, and rejecting it with a note plans again (AC100).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": []
         },
         {
           "id": "M55-AC4",
           "text": "Server tests show rejecting a list with a note plans again with the note in the call, and a third rejection ends the feature *not agreed*, which releases the project (AC100).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": []
         },
         {
           "id": "M55-AC5",
           "text": "Server tests over a starter-kit git project show approval creates `ken-code/feature-<feature id>` from the project's current commit, leaving uncommitted changes in the owner's folder out of it and untouched, and that nothing in the project changes before approval (AC100).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": []
         }
       ],
@@ -39233,7 +39236,26 @@
           ]
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "8f802d7a..dc696675",
+          "artifact": null,
+          "validation_log": ".harness/evidence/M55-review.log",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "REVIEW_FLOOR",
+          "tier_note": "T1 Mid (sonnet), T2 Mid (sonnet)",
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          },
+          "note": "Reviewer reran focused set 75 pass/0 fail over 11 files, server tsc clean; no existing test file edited (AC104)"
+        }
+      ],
       "findings": [],
       "validation": [
         {
