@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M59",
+  "current_milestone": "M60",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -40047,10 +40047,10 @@
         "FR106"
       ],
       "traces": "FR106, FR103, FR105, FR73, AC102",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "b82e85b1d8937307d200e1bb4dd03f9476ad087a on m60-feature-pause-and-stop",
       "as_built": null,
       "criteria": [
         {
@@ -40084,7 +40084,20 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M60-T1",
+          "title": "job-ended hook; feature pauses with paused_job and pause_choices; approval guard for ended/non-current",
+          "packet": ".harness/tasks/M60-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new job-ended hook on JobService plus the feature's pause-with-choices reaction; one new HTTP test file"
+          },
+          "attempts": []
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
@@ -40095,7 +40108,8 @@
       "ordering_decision": "Planned 2026-10-26 after requirements commit 21076d0b (FR100-FR108, AC100-AC105), plan closed on the owner's word 94ff665a. Order M53 (ask + hold, walking skeleton) -> M54 (questions) -> M55 (plan + approval + branch) -> M56 (shared slot + restart, before any feature job runs) -> M57 (jobs from the feature branch, done) -> M58 (handoff note + rewrite) -> M59 (feature checks + record) -> M60 (pauses and stop) -> M61-M63 (phone; M63 closes the batch with AC104) -> M64 (live, AC105). Server slices first, each demonstrable over HTTP, so the phone builds on settled routes; the riskiest server integration (jobs running from a feature branch, M57) comes before the deepening slices.",
       "plan": null,
       "planning_notes": [
-        "Size/shape: 5 criteria (run it); shape OK (HTTP choices). Signal CONCURRENCY_LIFECYCLE only: seam check done, not split."
+        "Size/shape: 5 criteria (run it); shape OK (HTTP choices). Signal CONCURRENCY_LIFECYCLE only: seam check done, not split.",
+        "Pickup check 2026-10-27: 5 criteria, shape OK (HTTP), signal CONCURRENCY_LIFECYCLE only (existing model-call still-state guards cover stop during asking/planning/rewrite); run as planned. Archived M58 before planning (milestones.md 2466 -> 2412 lines, archive/M58.md 66 lines); file stays >400 because of ~200 archived stubs, nothing else archivable (M59 most recently settled)."
       ]
     },
     "M61": {

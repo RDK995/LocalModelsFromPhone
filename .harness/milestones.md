@@ -2135,61 +2135,7 @@ FR105, and FR104's handoff to the job's question and scenario calls. Just before
 
 Owns: FR105. Traces to: FR105, FR104, FR101, FR102, AC101.
 
-### Architecture
-
-C4, C7, C16
-
-### As-Built
-
-.harness/as-built/M58.md — RECORDED: 14 of 21 files attributed, C4 + C16, 3 edges; claim mismatches 1 (C7 claimed but no C7 file changed; reached via existing C16 featureModelChat path)
-
-### Acceptance Criteria
-
-- [x] **M58-AC1**: Server tests show the handoff note built from the feature branch holds the description and answers, the approved list with each job's state, and for each approved job its files changed with lines added and removed, the function, class and exported names it added and its approved scenario names, plus how the last job ended, and never contains a failed or thrown-away attempt's model conversation (AC101).
-- [x] **M58-AC2**: Server tests show the handoff note stays within its size cap by shortening the earliest jobs first (AC101).
-- [x] **M58-AC3**: Server tests with a scripted fake Ollama show that just before each feature job is made the feature model is given the note, the code map and the planned request, the job runs with the rewritten request, and the job's data over HTTP carries the rewritten request and the planned one (AC101).
-- [x] **M58-AC4**: Server tests show a rewrite that fails FR101's three attempts falls back to the planned request and the job record says so (AC101).
-- [x] **M58-AC5**: Server tests show a feature job's question and scenario calls are given the handoff note and told not to ask again what the feature's answers settle, and that the job's own questions, check approval, red gate, work, checks and sign-off are otherwise unchanged (FR104).
-
-### Baseline
-
-10a7053d1e48a9c0a02bc6f6c9284ee71b2bae3c on m58-feature-job-request-rewrite
-
-### Evidence
-
-```
-T1 — handoff note builder + cap       Mid attempt 3 PASS, verifier PASS (one narrow packet gap accepted, see Follow-ups), 546819c4
-T2 — request rewrite before each job  Mid attempt 3 PASS, verifier PASS, 3222a452
-T3 — note in question/proposal calls  Mid attempt 3 PASS, verifier PASS, 7ff712d8
-```
-
-- M58-AC1: server/src/jobs/featureHandoff.test.ts "holds description, answers, job list with states, git facts, scenarios and how the last job ended" (markers in model_calls, a rejected proposal and a thrown-away job asserted absent) — .harness/evidence/M58-T1-verifier.log (16 pass 0 fail, tsc clean).
-- M58-AC2: featureHandoff.test.ts "shortens job 1 first and keeps the latest job's file list", "shortens job 2 too, before job 3", "cuts to the cap when even the fixed parts do not fit" — .harness/evidence/M58-T1-verifier.log.
-- M58-AC3: server/src/http/featureRewrite.test.ts "M58-AC3: job 1 is made after one feature_rewrite call..." and "M58-AC3 (next job)..." — .harness/evidence/M58-T2-verifier.log (28 pass 0 fail over 6 files, tsc clean).
-- M58-AC4: featureRewrite.test.ts "M58-AC4: three bad replies..." — .harness/evidence/M58-T2-verifier.log.
-- M58-AC5: server/src/http/featureJobHandoffPrompts.test.ts "M58-AC5: a feature job's questions and proposal requests hold the note and the rule, and the job goes on to sign-off" and "M58-AC5: a single job outside a feature gets neither the block nor the rule" — .harness/evidence/M58-T3-verifier.log (39 pass 0 fail over 5 files, tsc clean).
-- No pre-existing test file edited (AC104); deviation recorded as D-M58-1 (Material: no) in .harness/architecture.md.
-
-### Validation
-
-- Focused milestone validation for the reviewer to run once: `cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/featureHandoff.test.ts src/jobs/codeMap.test.ts src/http/featureRewrite.test.ts src/http/featureJobHandoffPrompts.test.ts src/http/featureJobs.test.ts src/http/featureJobsApprove.test.ts src/http/featureJobsFullRun.test.ts src/http/featurePlanApproval.test.ts src/http/featureSlot.test.ts src/http/jobsProposals.test.ts src/http/jobsScenarioReview.test.ts && bunx tsc --noEmit -p .` — PENDING (owner rule: no full suite per milestone; full suite at M63).
-
-### Review
-
-Cycle 1: PASS (tier Mid, model sonnet, reason ORDINARY_IMPLEMENTATION: T1-T3 Mid); diff 10a7053d..1ad3c175; per-criterion AC1/AC2/AC3/AC4/AC5 PASS; findings 0/0/0; reviewer reran focused set 69/0 over 11 files, server tsc clean, no existing test edited (AC104). Log .harness/evidence/M58-review.log.
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Size/shape: 5 criteria (run it); shape OK (HTTP job data with a scripted fake Ollama). Operational signals: none.
-- Ordering: Planned 2026-10-26 after requirements commit 21076d0b (FR100-FR108, AC100-AC105), plan closed on the owner's word 94ff665a. Order M53 (ask + hold, walking skeleton) -> M54 (questions) -> M55 (plan + approval + branch) -> M56 (shared slot + restart, before any feature job runs) -> M57 (jobs from the feature branch, done) -> M58 (handoff note + rewrite) -> M59 (feature checks + record) -> M60 (pauses and stop) -> M61-M63 (phone; M63 closes the batch with AC104) -> M64 (live, AC105). Server slices first, each demonstrable over HTTP, so the phone builds on settled routes; the riskiest server integration (jobs running from a feature branch, M57) comes before the deepening slices.
-- T1 verifier: the earlier_plans marker in featureHandoff.test.ts sits on the Feature (cast), not a Job record; the builder reads no earlier_plans; accepted against M58-AC1 by the orchestrator.
-- T2: featureModelChat casts step as `JobCallLog["step"]` because server/src/jobs/jobModel.ts's step union lacks "feature_rewrite"; add it there and drop the cast.
-- T2: the next feature job is made in the background after plan approval / sign-off approval; a server restart during that rewrite leaves the feature running with no next job (same gap as M57 review OPTIONAL 1) — for M60 / FR108.
-- T3 verifier: the single-job proposal request is checked for absence of the block, not byte-compared; the pre-existing jobsProposals.test.ts passes unchanged.
+Detail: `.harness/archive/M58.md`
 
 ## M59 — After each feature job is approved the feature checks run on the feature branch and show progress without ever blocking, and the feature keeps a full record
 
@@ -2267,7 +2213,7 @@ Cycle 2: PASS (tier Mid, model sonnet, review floor: correction diff only F1 Che
 
 ## M60 — When a feature job does not finish, the feature pauses and the owner can try again, skip, re-plan the rest or stop the feature
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -2290,6 +2236,8 @@ C4, C16
 - [ ] **M60-AC5**: Server tests show stopping a feature — from a pause, from a "too big" plan, or while one of its jobs is running (that job stopped as FR73's Stop does and thrown away) — makes it *stopped*, keeps its branch with every approved job, releases the project, and never deletes the branch (AC102).
 
 ### Baseline
+
+b82e85b1d8937307d200e1bb4dd03f9476ad087a on m60-feature-pause-and-stop
 
 ### Evidence
 
