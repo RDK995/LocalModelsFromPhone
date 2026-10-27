@@ -2269,7 +2269,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason ORDINARY_IMPLEMENTATION: T1/T3/T4/
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
-Status: IN_PROGRESS
+Status: BLOCKED
 
 ### Outcome
 
@@ -2296,7 +2296,8 @@ c6d472b6d8c04838a601ee3f6ad6f782abbcbc68 on m64-feature-live-phone
 ### Evidence
 
 - M64-AC1 (readiness half, NOT READY): .harness/evidence/M64/readiness.md (Verdict: NOT READY), readiness-server.log/.exit (m51-readiness.sh exit 1 on started-after-head only), bundle-check.log, jobs-before.json, projects-before.json; verifier .harness/evidence/M64/T1-verifier.log. com.harness.server pid 58886 started 2026-10-25T19:53:43Z, before 27 server/shared commits (M53-M60, last c7e51923 2026-10-27T15:11Z); authenticated GET /v1/features -> 404 like /v1/nosuchroute, /v1/jobs and /v1/projects -> 200. Bundle host pid 39863 serves mobile/ from disk and the served bundle holds the M61-M63 markers (feature-description-input, Ask for feature, feature-plan-approve, Try again (suggested), Stop this feature?, Nothing was merged or pushed.). iphone-15-pro online in Tailscale. Mac idle: nothing running or holding the queue; restart leaves waiting-for-approval jobs alone (server/src/jobs/jobs.ts:630-668). m52-ts ready, clean main, no ken-code/feature-* branch yet.
-- Tasks: T0 archive M62 detail (Cheap/haiku, BOUNDED_LOW_RISK), attempt 1 PASS, dee82f3c. T1 readiness (Mid/sonnet, ORDINARY_IMPLEMENTATION: read-only live-environment readiness, not settled by one command), attempt 3 PASS, verdict NOT READY; verifier strict FAIL only on the readiness script's exit 1, which is the staleness itself.
+- M64-AC1 (READY after the one owner-OK'd restart): owner OK 2026-10-27 "Yes, restart it (Recommended)"; .harness/evidence/M64/readiness-T2.md (Verdict: READY), readiness-T2-server.log (m51-readiness.sh exit 0, 0 failures), bundle-check-T2.log, jobs-after-restart.json; verifier .harness/evidence/M64-T2-verifier.log. `launchctl kickstart -k` exit 0 at 2026-10-27T17:59:58Z, com.harness.server pid 58886 -> 27960 (runs 26 -> 27), started after the last server/shared commit c7e51923 (15:11Z); GET /v1/features -> 200 {"features":[]}, /v1/features/nonexistent -> 404 feature_not_found; bundle host pid 39863 unchanged, serves M61-M63 markers; iphone-15-pro online; m52-ts clean on main, no ken-code/feature-*; job 94f7e227 still waiting for approval, job state counts unchanged.
+- Tasks: T0 archive M62 detail (Cheap/haiku, BOUNDED_LOW_RISK), attempt 1 PASS, dee82f3c. T1 readiness (Mid/sonnet, ORDINARY_IMPLEMENTATION: read-only live-environment readiness, not settled by one command), attempt 3 PASS, verdict NOT READY; verifier strict FAIL only on the readiness script's exit 1, which is the staleness itself. T2 one restart + readiness re-check (Mid/sonnet, ORDINARY_IMPLEMENTATION), attempt 3 PASS, verdict READY, verifier PASS, 20e886ac.
 
 ### Validation
 
@@ -2309,12 +2310,18 @@ c6d472b6d8c04838a601ee3f6ad6f782abbcbc68 on m64-feature-live-phone
 ### Follow-ups
 
 - Size/shape: 3 criteria (run it); shape OK (live phone run). Signal IMPLEMENTATION_PLUS_LIVE_PROOF only, proof-only milestone as M52: not split.
-- BLOCKED 2026-10-27 (Human Escalation Contract):
+- BLOCKED 2026-10-27 (Human Escalation Contract, RESOLVED by the owner's restart OK and M64-T2 READY):
   Problem: the Mac's server program was last started on 2026-10-25 and is running the code from before the whole feature work (M53-M60). The phone app already has the feature screens, but the server answers "not found" for features (GET /v1/features 404). The phone run cannot start until com.harness.server is restarted once, and a restart needs the owner's OK.
   Requirement/milestone affected: M64-AC1, AC105 ("with the owner's OK for any server restart and a read-only readiness check first"); M64-AC2 and M64-AC3 wait behind it.
   Attempts made: 1. M64-T1 read-only readiness check (.harness/evidence/M64/readiness.md): server stale (27 server/shared commits after its start, feature route 404), bundle host current, iPhone online, Mac idle. 2. Independent verifier re-probe confirmed the same (.harness/evidence/M64/T1-verifier.log). Nothing was restarted.
   Remaining issue: one restart of com.harness.server (launchctl kickstart -k gui/$(id -u)/com.harness.server), then a readiness re-check (M64-T2, expect GET /v1/features 200 {"features":[]}), then the owner's phone session.
   Recommended decision: OK the restart now. The Mac is idle: no job is running or holding the queue; the one job waiting for scenario approval (94f7e227 in m52-ts) is left as it is by the restart (recover() only interrupts running jobs and jobs waiting on a package, library step or task question). The bundle host needs no restart.
+- BLOCKED 2026-10-27, second time (Human Escalation Contract):
+  Problem: the Mac is ready (M64-T2 READY after the one authorised restart). The rest of M64 is a live run that only the owner can do, on their iPhone in Expo Go.
+  Requirement/milestone affected: M64-AC2 (live feature run with screenshots), M64-AC3 (read-only branch check after it), AC105.
+  Attempts made: 1. M64-T1 readiness NOT READY (server stale). 2. Owner OK for one restart; M64-T2 restarted com.harness.server once and re-checked: READY (.harness/evidence/M64/readiness-T2.md, verifier PASS).
+  Remaining issue: the owner's phone session, steps 0-7 below.
+  Recommended decision: run the phone session when convenient; the Mac is idle and needs nothing else. Screenshots go to .harness/evidence/M64/owner-session-2026-10-27/ (or the session's date).
 - Phone steps for the owner after the restart and re-check (M64-AC2; Expo Go, app from ryans-mac-studio.tailc3648a.ts.net:8081; project m52-ts proposed, m51-ts also ready; screenshot each numbered step into .harness/evidence/M64/owner-session-<date>/):
   0. Open Ken Code > Jobs; set the Jobs filter to m52-ts.
   1. Under "New feature", type a small 2-3 job feature in "What feature do you want?" (e.g. a small text-utilities module with two or three functions that build on each other) and tap "Ask for feature".
@@ -2326,5 +2333,5 @@ c6d472b6d8c04838a601ee3f6ad6f782abbcbc68 on m64-feature-live-phone
   7. If the feature cannot reach done, stop there and tell the harness; a failed step is recorded and brought back to you, not repeated.
   After the session the next phase files the feature record (GET /v1/features/<id>) and runs the read-only branch check (M64-AC3).
 - Owner OK 2026-10-27 for ONE restart of com.harness.server, answer verbatim: "Yes, restart it (Recommended)". BLOCKED lifted to IN_PROGRESS; restart + readiness re-check as M64-T2. Bundle host not to be restarted.
-- readiness.md:15 wording "d6b449aa-equivalent" is inexact (last server/shared commit before the start is a5e39f27); "no Ollama call in flight" is inferred from no running job. Verdict unaffected.
+- [FIXED in M64-T2] readiness.md:15 wording "d6b449aa-equivalent" is inexact (last server/shared commit before the start is a5e39f27); "no Ollama call in flight" is inferred from no running job. Verdict unaffected.
 - Ordering: Planned 2026-10-26 after requirements commit 21076d0b (FR100-FR108, AC100-AC105), plan closed on the owner's word 94ff665a. Order M53 (ask + hold, walking skeleton) -> M54 (questions) -> M55 (plan + approval + branch) -> M56 (shared slot + restart, before any feature job runs) -> M57 (jobs from the feature branch, done) -> M58 (handoff note + rewrite) -> M59 (feature checks + record) -> M60 (pauses and stop) -> M61-M63 (phone; M63 closes the batch with AC104) -> M64 (live, AC105). Server slices first, each demonstrable over HTTP, so the phone builds on settled routes; the riskiest server integration (jobs running from a feature branch, M57) comes before the deepening slices.

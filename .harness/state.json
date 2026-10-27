@@ -40774,7 +40774,7 @@
       "architecture": "C1, C2, C4, C5, C7, C8, C9, C16",
       "requirements": [],
       "traces": "AC105, FR100-FR108",
-      "status": "IN_PROGRESS",
+      "status": "BLOCKED",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "c6d472b6d8c04838a601ee3f6ad6f782abbcbc68 on m64-feature-live-phone",
@@ -40784,7 +40784,11 @@
           "id": "M64-AC1",
           "text": "A read-only readiness check, before the phone run, records that the server and the bundle host serve the M53-M63 code and the iPhone is reachable; any server restart is asked for first and done only with the owner's OK (AC105).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M64/readiness.md (T1, NOT READY: server stale, GET /v1/features 404)",
+            "Owner OK 2026-10-27 \"Yes, restart it (Recommended)\" before the one restart",
+            ".harness/evidence/M64/readiness-T2.md (T2, READY after one restart: pid 58886 -> 27960, GET /v1/features 200, bundle host pid 39863 unchanged serving M61-M63, iPhone online)"
+          ]
         },
         {
           "id": "M64-AC2",
@@ -40858,7 +40862,25 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "single owner-authorised live restart plus read-only readiness re-check across server, bundle host, iPhone and project state; not settled by one command"
           },
-          "attempts": []
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verdict": "READY",
+              "verifier": "PASS: server pid 27960 runs 27 started 2026-10-27T17:59:58Z after c7e51923 (15:11Z); GET /v1/features 200 {\"features\":[]}; bundle host pid 39863 unchanged, M61-M63 markers served; iphone-15-pro online; m52-ts clean main, no ken-code/feature-*; job 94f7e227 unchanged; readiness.md diff two wording hunks only (.harness/evidence/M64-T2-verifier.log)",
+              "accepted": true,
+              "commit": "20e886ac"
+            }
+          ],
+          "evidence": [
+            ".harness/evidence/M64/readiness-T2.md (Verdict: READY)",
+            ".harness/evidence/M64/readiness-T2-server.log",
+            ".harness/evidence/M64/bundle-check-T2.log",
+            ".harness/evidence/M64/jobs-after-restart.json",
+            ".harness/evidence/M64-T2-verifier.log"
+          ]
         }
       ],
       "reviews": [],
@@ -40866,8 +40888,9 @@
       "validation": [],
       "follow_ups": [
         "BLOCKED 2026-10-27 on the owner's OK for one restart of com.harness.server: pid 58886 (started 2026-10-25T19:53:43Z) predates 27 server/shared commits (M53-M60, last c7e51923); GET /v1/features answers 404. Mac idle (no job running or holding the queue, 1 job 94f7e227 waiting for scenario approval in m52-ts, which recover() leaves alone). Bundle host already serves M61-M63; iPhone online. After an OK: restart once (launchctl kickstart -k gui/$(id -u)/com.harness.server), re-run readiness as M64-T2 (expect GET /v1/features 200), then BLOCKED on the owner's phone session (step list in milestones.md M64 Follow-ups).",
-        "readiness.md:15 says the server runs 'd6b449aa-equivalent' server/shared code; the last server/shared commit before the process start is a5e39f27 (verifier). 'No Ollama call in flight' is inferred from no running job (/api/ps lists loaded models only). Minor wording, verdict unaffected.",
-        "Owner OK 2026-10-27 for ONE restart of com.harness.server, answer verbatim: \"Yes, restart it (Recommended)\". BLOCKED lifted to IN_PROGRESS; restart + readiness re-check as M64-T2. Bundle host not to be restarted."
+        "readiness.md:15 says the server runs 'd6b449aa-equivalent' server/shared code; the last server/shared commit before the process start is a5e39f27 (verifier). 'No Ollama call in flight' is inferred from no running job (/api/ps lists loaded models only). Minor wording, verdict unaffected. FIXED in M64-T2 (readiness.md lines 15 and 35).",
+        "Owner OK 2026-10-27 for ONE restart of com.harness.server, answer verbatim: \"Yes, restart it (Recommended)\". BLOCKED lifted to IN_PROGRESS; restart + readiness re-check as M64-T2. Bundle host not to be restarted.",
+        "BLOCKED 2026-10-27 on the owner's phone session (M64-AC2): Mac READY after the one authorised restart (M64-T2, 20e886ac). Steps 0-7 in milestones.md M64 Follow-ups; screenshots to .harness/evidence/M64/owner-session-2026-10-27/. Next phase files screenshots + feature record (GET /v1/features/<id>) and runs the read-only branch check (M64-AC3), then REVIEW."
       ],
       "complexity_signals": [
         "IMPLEMENTATION_PLUS_LIVE_PROOF"
