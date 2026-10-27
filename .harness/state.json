@@ -40047,7 +40047,7 @@
         "FR106"
       ],
       "traces": "FR106, FR103, FR105, FR73, AC102",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "b82e85b1d8937307d200e1bb4dd03f9476ad087a on m60-feature-pause-and-stop",
@@ -40082,7 +40082,9 @@
           "id": "M60-AC4",
           "text": "Server tests show re-plan the rest asks the feature model for a new list of the jobs not yet approved, given the handoff note and the reason, approved as in FR103 with the feature checks unchanged, and 3 rejections return the feature to *paused* (AC102).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/featureReplan.test.ts (re-plan request carries handoff note + reason; approve keeps branch/base_commit/tip and checks, plan = kept + new list, job 2 made; 3rd rejection -> paused with choices; 409/404); server/src/jobs/featureReplan.test.ts; featurePlanApproval.test.ts M55-AC4 still not_agreed without replan - .harness/evidence/M60-T4-verifier.log"
+          ]
         },
         {
           "id": "M60-AC5",
@@ -40170,16 +40172,32 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "re-plan mode over the existing planning call and plan approve/reject routes; design decided in packet; clear HTTP oracle"
           },
-          "attempts": []
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M60-T4-verifier.log",
+              "note": "9 files 57/0, tsc clean, no existing test edited; tests written after code (no separate red step). 409 for paused-without-replan-choice not directly asserted."
+            }
+          ]
         }
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "cd server && bun test src/http/featurePause.test.ts src/http/featureStop.test.ts src/http/featureRetrySkip.test.ts src/jobs/featureRetry.test.ts src/http/featureReplan.test.ts src/jobs/featureReplan.test.ts src/http/featureJobs.test.ts src/http/featureJobsApprove.test.ts src/http/featureJobsFullRun.test.ts src/http/featureRecord.test.ts src/http/featureRewrite.test.ts src/http/featureJobHandoffPrompts.test.ts src/jobs/featureHandoff.test.ts src/http/featurePlan.test.ts src/http/featurePlanApproval.test.ts src/jobs/featurePlan.test.ts src/http/featureRestart.test.ts src/http/features.test.ts && bunx tsc --noEmit -p .",
+          "note": "focused milestone validation (owner 2026-10-18: no full suite per milestone; full suites at batch end, M63); run once by the reviewer"
+        }
+      ],
       "follow_ups": [
         "M60-T1: jobs[] entries carry no `index` (existing featureJobs.test.ts l.149 pins {id,title}); read as position+1. Retries (T3) must write `index` when it differs from position+1.",
         "M60-T1: approving a job whose feature is paused by that same job moves the feature on (design item 4) - untested; reviewer may want a test.",
-        "M60-T2: stop route paths without a test: confirm_reply/confirmation_required, repeat stop finishing a still-stopped job's throw-away, cancel of a not-started feature job. Asking-state question retries continue after stop (only the final reply is dropped) - existing behaviour."
+        "M60-T2: stop route paths without a test: confirm_reply/confirmation_required, repeat stop finishing a still-stopped job's throw-away, cancel of a not-started feature job. Asking-state question retries continue after stop (only the final reply is dropped) - existing behaviour.",
+        "M60-T4: tests written after the code (no separate red step); 409 for a paused feature without the replan choice not directly asserted. M60-T3: handoff-note assertion is substring-only."
       ],
       "complexity_signals": [
         "CONCURRENCY_LIFECYCLE"

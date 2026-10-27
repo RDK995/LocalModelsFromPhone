@@ -2213,7 +2213,7 @@ Cycle 2: PASS (tier Mid, model sonnet, review floor: correction diff only F1 Che
 
 ## M60 — When a feature job does not finish, the feature pauses and the owner can try again, skip, re-plan the rest or stop the feature
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -2245,9 +2245,13 @@ Tasks:
 - T1 — pause on job end (M60-AC1)   Mid, attempt 3, PASS (verifier FAIL judged and accepted: see state.json M60-T1) — commit 61546820, .harness/evidence/M60-T1-verifier.log
 - T2 — stop route (M60-AC5, + AC1 stop-then-throw-away case)   Mid, attempt 3, PASS (verifier PASS) — .harness/evidence/M60-T2-verifier.log
 - T3 — try again + skip (M60-AC2, AC3)   Mid, attempt 3, PASS (verifier PASS) — .harness/evidence/M60-T3-verifier.log
-- T4 — re-plan the rest (M60-AC4)   packet .harness/tasks/M60-T4.md, running
+- T4 — re-plan the rest (M60-AC4)   Mid, attempt 3, PASS (verifier PASS) — .harness/evidence/M60-T4-verifier.log
+
+Criteria evidence: AC1 featurePause.test.ts + featureStop.test.ts (job-route stop+throw-away); AC2/AC3 featureRetrySkip.test.ts, featureRetry.test.ts; AC4 featureReplan.test.ts (http + jobs); AC5 featureStop.test.ts.
 
 ### Validation
+
+- Focused (reviewer runs once): `cd server && bun test src/http/featurePause.test.ts src/http/featureStop.test.ts src/http/featureRetrySkip.test.ts src/jobs/featureRetry.test.ts src/http/featureReplan.test.ts src/jobs/featureReplan.test.ts src/http/featureJobs.test.ts src/http/featureJobsApprove.test.ts src/http/featureJobsFullRun.test.ts src/http/featureRecord.test.ts src/http/featureRewrite.test.ts src/http/featureJobHandoffPrompts.test.ts src/jobs/featureHandoff.test.ts src/http/featurePlan.test.ts src/http/featurePlanApproval.test.ts src/jobs/featurePlan.test.ts src/http/featureRestart.test.ts src/http/features.test.ts && bunx tsc --noEmit -p .` — owner 2026-10-18: no full suite per milestone; full suites at batch end (M63).
 
 ### Review
 
@@ -2259,7 +2263,8 @@ Tasks:
 
 - M60-T1: jobs[] entries carry no `index` (existing featureJobs.test.ts l.149 pins {id,title}); read as position+1. Retries (T3) must write `index` when it differs from position+1.
 - M60-T1: approving a job whose feature is paused by that same job moves the feature on - untested.
-- Continuation 1 handed off after T1 (turn budget); next: run T2 from its packet.
+- Continuation 1 handed off after T1 (turn budget); continuation 2 ran T2-T4 and set REVIEW.
+- M60-T4: tests written after the code (no separate red step); 409 for a paused feature without the replan choice not directly asserted. M60-T3: handoff-note assertion is substring-only.
 - M60-T2: stop route paths without a test: confirm_reply/confirmation_required, repeat stop finishing a still-stopped job's throw-away, cancel of a not-started feature job. Asking-state question retries continue after stop (only the final reply is dropped) - existing behaviour.
 - Size/shape: 5 criteria (run it); shape OK (HTTP choices). Signal CONCURRENCY_LIFECYCLE only: seam check done, not split.
 - Ordering: Planned 2026-10-26 after requirements commit 21076d0b (FR100-FR108, AC100-AC105), plan closed on the owner's word 94ff665a. Order M53 (ask + hold, walking skeleton) -> M54 (questions) -> M55 (plan + approval + branch) -> M56 (shared slot + restart, before any feature job runs) -> M57 (jobs from the feature branch, done) -> M58 (handoff note + rewrite) -> M59 (feature checks + record) -> M60 (pauses and stop) -> M61-M63 (phone; M63 closes the batch with AC104) -> M64 (live, AC105). Server slices first, each demonstrable over HTTP, so the phone builds on settled routes; the riskiest server integration (jobs running from a feature branch, M57) comes before the deepening slices.
