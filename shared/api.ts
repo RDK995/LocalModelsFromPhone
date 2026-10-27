@@ -415,6 +415,23 @@ export interface FeatureTooBigPlanView {
   suggested_split: string[];
 }
 
+/** FR107: how one feature check fared on the feature branch's latest commit: passes, fails, or uses a step with no definition yet. */
+export type FeatureCheckResult = "pass" | "fail" | "not_yet_runnable";
+/** FR107: one run of a feature's checks against the feature branch's latest commit, after job `after_job`. */
+export interface FeatureCheckRun {
+  /** ISO time of the run. */
+  at: string;
+  /** The 1-based number of the job that had just been approved. */
+  after_job: number;
+  /** The feature branch's commit the checks ran against ("" when it could not be read). */
+  commit: string;
+  results: Array<{ name: string; result: FeatureCheckResult; detail?: string }>;
+  passed: number;
+  total: number;
+  /** Exactly `${passed} of ${total} feature checks pass`. */
+  summary: string;
+}
+
 /** FR100: a feature the owner asked for on a project. */
 export interface FeatureView {
   id: string;

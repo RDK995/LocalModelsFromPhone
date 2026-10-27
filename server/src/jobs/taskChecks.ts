@@ -34,8 +34,8 @@ export interface CheckRecord {
   output: string;
 }
 
-const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-const words = (command: string) => command.trim().split(/\s+/).filter((w) => w !== "");
+export const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+export const words = (command: string) => command.trim().split(/\s+/).filter((w) => w !== "");
 
 /** The bare Python tools the allow-list offers (pytest, pyright, ...), derived from LANGUAGE_TOOLS.python. */
 const BARE_PYTHON_TOOLS = new Set(LANGUAGE_TOOLS.python.filter((p) => p[0] !== "uv").map((p) => p[0]));
