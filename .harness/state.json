@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M61",
+  "current_milestone": "M62",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -40395,10 +40395,10 @@
       "architecture": "C1, C2",
       "requirements": [],
       "traces": "FR103, FR105, FR108, AC103",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "94fe54a38582d5853111911642299ffc1070a934 on m62-feature-plan-approval-phone",
       "as_built": null,
       "criteria": [
         {

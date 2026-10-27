@@ -658,6 +658,21 @@ export class APIClient {
     return this.jobCall("POST", `/v1/features/${encodeURIComponent(id)}/enough`, "feature enough", {});
   }
 
+  /** FR103: the owner approves the proposed plan. */
+  approveFeaturePlan(id: string): Promise<FeatureView> {
+    return this.jobCall("POST", `/v1/features/${encodeURIComponent(id)}/plan/approve`, "approve feature plan", {});
+  }
+
+  /** FR103: the owner rejects the proposed plan with a note saying why. */
+  rejectFeaturePlan(id: string, note: string): Promise<FeatureView> {
+    return this.jobCall("POST", `/v1/features/${encodeURIComponent(id)}/plan/reject`, "reject feature plan", { note });
+  }
+
+  /** FR106: the owner stops the feature. */
+  stopFeature(id: string): Promise<FeatureView> {
+    return this.jobCall("POST", `/v1/features/${encodeURIComponent(id)}/stop`, "stop feature", {});
+  }
+
   /**
    * Ask the Mac for a site's logo (FR27) as a data URI. Only ever contacts
    * `this.baseUrl`. Returns null on any failure; never throws.

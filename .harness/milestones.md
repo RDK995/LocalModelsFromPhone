@@ -2159,57 +2159,7 @@ FR106. If a feature job becomes *stuck*, *not agreed* or *thrown away*, or is st
 
 Owns: FR106. Traces to: FR106, FR103, FR105, FR73, AC102.
 
-### Architecture
-
-C4, C16
-
-### As-Built
-
-.harness/as-built/M60.md — RECORDED: 13 of 16 files attributed, C4 + C16 + NEW-shared-wire-shapes, 6 edges; claim mismatches 1 (shared/api.ts wire shapes observed but not in claimed components)
-
-### Acceptance Criteria
-
-- [x] **M60-AC1**: Server tests show a feature job that becomes *stuck*, *not agreed* or *thrown away* (including stopped and thrown away) leaves the feature *paused* with the choices it offers served over HTTP (AC102).
-- [x] **M60-AC2**: Server tests show try again makes a new job for the same planned job, rewritten afresh, whose worktree starts from the feature branch's latest commit (AC102).
-- [x] **M60-AC3**: Server tests show skip is offered only when no later job in the list builds on the paused job, and taking it goes on to the next job (AC102).
-- [x] **M60-AC4**: Server tests show re-plan the rest asks the feature model for a new list of the jobs not yet approved, given the handoff note and the reason, approved as in FR103 with the feature checks unchanged, and 3 rejections return the feature to *paused* (AC102).
-- [x] **M60-AC5**: Server tests show stopping a feature — from a pause, from a "too big" plan, or while one of its jobs is running (that job stopped as FR73's Stop does and thrown away) — makes it *stopped*, keeps its branch with every approved job, releases the project, and never deletes the branch (AC102).
-
-### Baseline
-
-b82e85b1d8937307d200e1bb4dd03f9476ad087a on m60-feature-pause-and-stop
-
-### Evidence
-
-Tasks:
-- T1 — pause on job end (M60-AC1)   Mid, attempt 3, PASS (verifier FAIL judged and accepted: see state.json M60-T1) — commit 61546820, .harness/evidence/M60-T1-verifier.log
-- T2 — stop route (M60-AC5, + AC1 stop-then-throw-away case)   Mid, attempt 3, PASS (verifier PASS) — .harness/evidence/M60-T2-verifier.log
-- T3 — try again + skip (M60-AC2, AC3)   Mid, attempt 3, PASS (verifier PASS) — .harness/evidence/M60-T3-verifier.log
-- T4 — re-plan the rest (M60-AC4)   Mid, attempt 3, PASS (verifier PASS) — .harness/evidence/M60-T4-verifier.log
-
-Criteria evidence: AC1 featurePause.test.ts + featureStop.test.ts (job-route stop+throw-away); AC2/AC3 featureRetrySkip.test.ts, featureRetry.test.ts; AC4 featureReplan.test.ts (http + jobs); AC5 featureStop.test.ts.
-
-### Validation
-
-- Focused (reviewer runs once): `cd server && bun test src/http/featurePause.test.ts src/http/featureStop.test.ts src/http/featureRetrySkip.test.ts src/jobs/featureRetry.test.ts src/http/featureReplan.test.ts src/jobs/featureReplan.test.ts src/http/featureJobs.test.ts src/http/featureJobsApprove.test.ts src/http/featureJobsFullRun.test.ts src/http/featureRecord.test.ts src/http/featureRewrite.test.ts src/http/featureJobHandoffPrompts.test.ts src/jobs/featureHandoff.test.ts src/http/featurePlan.test.ts src/http/featurePlanApproval.test.ts src/jobs/featurePlan.test.ts src/http/featureRestart.test.ts src/http/features.test.ts && bunx tsc --noEmit -p .` — owner 2026-10-18: no full suite per milestone; full suites at batch end (M63).
-
-### Review
-
-Cycle 1: PASS (tier Mid, model sonnet, reason ORDINARY_IMPLEMENTATION: T1-T4 all Mid/sonnet); diff b82e85b1..eae940c1, full milestone scope; per-criterion AC1/AC2/AC3/AC4/AC5 PASS; findings 0/0/0; reviewer reran focused set 89/0 over 18 files, server tsc clean, no existing test edited (AC104). Log .harness/evidence/M60-review.log.
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- M60-T1: jobs[] entries carry no `index` (existing featureJobs.test.ts l.149 pins {id,title}); read as position+1. Retries (T3) must write `index` when it differs from position+1.
-- M60-T1: approving a job whose feature is paused by that same job moves the feature on - untested.
-- Continuation 1 handed off after T1 (turn budget); continuation 2 ran T2-T4 and set REVIEW.
-- M60-T4: tests written after the code (no separate red step); 409 for a paused feature without the replan choice not directly asserted. M60-T3: handoff-note assertion is substring-only.
-- M60-T2: stop route paths without a test: confirm_reply/confirmation_required, repeat stop finishing a still-stopped job's throw-away, cancel of a not-started feature job. Asking-state question retries continue after stop (only the final reply is dropped) - existing behaviour.
-- Size/shape: 5 criteria (run it); shape OK (HTTP choices). Signal CONCURRENCY_LIFECYCLE only: seam check done, not split.
-- Ordering: Planned 2026-10-26 after requirements commit 21076d0b (FR100-FR108, AC100-AC105), plan closed on the owner's word 94ff665a. Order M53 (ask + hold, walking skeleton) -> M54 (questions) -> M55 (plan + approval + branch) -> M56 (shared slot + restart, before any feature job runs) -> M57 (jobs from the feature branch, done) -> M58 (handoff note + rewrite) -> M59 (feature checks + record) -> M60 (pauses and stop) -> M61-M63 (phone; M63 closes the batch with AC104) -> M64 (live, AC105). Server slices first, each demonstrable over HTTP, so the phone builds on settled routes; the riskiest server integration (jobs running from a feature branch, M57) comes before the deepening slices.
+Detail: `.harness/archive/M60.md`
 
 ## M61 — On the phone, New feature asks for a feature in the chosen project, features list above single jobs, and a feature's questions are answered one at a time
 
@@ -2272,7 +2222,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason ORDINARY_IMPLEMENTATION: T1 Cheap/
 
 ## M62 — On the phone, the proposed job list and feature checks can be approved or sent back with a note, and a feature job opens its job screen with the rewritten request
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -2294,6 +2244,8 @@ C1, C2
 - [ ] **M62-AC4**: Mobile tests show a feature job's job screen shows the rewritten request with the planned one beneath it when its questions or scenarios reach the owner (AC103).
 
 ### Baseline
+
+94fe54a38582d5853111911642299ffc1070a934 on m62-feature-plan-approval-phone
 
 ### Evidence
 
