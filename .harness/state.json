@@ -40313,6 +40313,28 @@
               "note": "featureScreen+featureScreen.structure+jobQuestionFlow.structure+jobsScreens.structure 50/0, tsc clean, no existing test edited. Refresh-error line after load has no testID (only action error is feature-error) - not an AC, follow-up. Error-mapping tests assert non-empty message only."
             }
           ]
+        },
+        {
+          "id": "M61-T3",
+          "title": "Jobs screen: New feature under FR99's rule, features listed above single jobs following the filter with state words, polled, tap opens feature screen",
+          "packet": ".harness/tasks/M61-T3.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "Jobs screen gains a New feature form and a feature list; existing screen pinned by several structure tests"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M61-T3-verifier.log",
+              "note": "featuresList+jobsNewFeature.structure+7 existing jobs test files 120/0, tsc clean, no existing test edited; jobsScreen.ts diff only exports attempt. describeError returns the server's held-project sentence unchanged (default branch); test uses code project_held, compares to describeError(err)."
+            }
+          ]
         }
       ],
       "reviews": [],

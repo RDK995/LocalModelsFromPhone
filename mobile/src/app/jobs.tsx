@@ -25,7 +25,7 @@ import {
 } from "react-native";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useHeaderHeight } from "expo-router/react-navigation";
-import type { JobView, Project, QueueMode } from "@shared/api";
+import type { FeatureView, JobView, Project, QueueMode } from "@shared/api";
 import { useAppMode } from "@/ui/useAppMode";
 import { useLook } from "@/ui/useLook";
 import { getToken } from "@/api/secureStoreToken";
@@ -51,6 +51,12 @@ import {
 import { confirmDeleteDead, withoutJobs } from "@/ui/jobDelete";
 import { askWithAlert } from "@/ui/confirmAlert";
 import { filterFromJobsParam } from "@/ui/projectJobsRoute";
+import {
+  filterFeaturesByProject,
+  newFeatureTarget,
+  submitNewFeature,
+  toFeatureRows,
+} from "@/ui/featuresList";
 
 export default function JobsScreen() {
   const mode = useAppMode();
@@ -70,6 +76,10 @@ export default function JobsScreen() {
   const [isCreating, setIsCreating] = useState(false);
   const [queueMessage, setQueueMessage] = useState<string | null>(null);
   const [deleteDeadMessage, setDeleteDeadMessage] = useState<string | null>(null);
+  const [features, setFeatures] = useState<FeatureView[]>([]);
+  const [featureDescription, setFeatureDescription] = useState("");
+  const [featureError, setFeatureError] = useState<string | null>(null);
+  const [isCreatingFeature, setIsCreatingFeature] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
@@ -94,6 +104,18 @@ export default function JobsScreen() {
         },
       });
       poller.start();
+      // A failed feature load keeps the features shown; the job list's own error line reports an unreachable Mac.
+      const featurePoller = createJobPoller({
+        load: async () => {
+          const token = await getToken();
+          if (token) client.setToken(token);
+          return client.listFeatures();
+        },
+        onUpdate: (r) => {
+          if (active && r.ok) setFeatures(r.value.features);
+        },
+      });
+      featurePoller.start();
       // A failed load leaves projects as they are; the job list's own error line reports an unreachable Mac.
       loadProjectsWithToken(client, getToken).then((r) => {
         if (active && r.ok) setProjects(r.projects);
@@ -101,6 +123,7 @@ export default function JobsScreen() {
       return () => {
         active = false;
         poller.stop();
+        featurePoller.stop();
       };
     }, [mode])
   );
@@ -124,6 +147,21 @@ export default function JobsScreen() {
       setCreateError(result.message);
     }
   }, [target, request, router]);
+
+  const featureTarget = newFeatureTarget(target);
+
+  const handleCreateFeature = useCallback(async () => {
+    setIsCreatingFeature(true);
+    setFeatureError(null);
+    const result = await submitNewFeature(clientRef.current, featureTarget.kind === "form" ? featureTarget.project : null, featureDescription);
+    setIsCreatingFeature(false);
+    if (result.ok) {
+      setFeatureDescription("");
+      router.push(`/feature/${result.feature.id}`);
+    } else {
+      setFeatureError(result.message);
+    }
+  }, [featureTarget, featureDescription, router]);
 
   const handleRunQueue = useCallback(async () => {
     setQueueMessage(null);
@@ -151,6 +189,7 @@ export default function JobsScreen() {
   }
 
   const rows = toJobRows(filterJobsByProject(jobs, filter, projects));
+  const featureRows = toFeatureRows(filterFeaturesByProject(features, filter, projects));
   const emptyMessage = noJobsForProjectMessage(filter, rows.length);
 
   return (
@@ -200,6 +239,20 @@ export default function JobsScreen() {
                   );
                 })}
               </View>
+              {featureRows.map((f) => (
+                <TouchableOpacity
+                  key={f.id}
+                  style={[styles.row, { borderBottomColor: look.divider }]}
+                  onPress={() => router.push(`/feature/${f.id}`)}
+                  testID={`feature-row-${f.id}`}
+                >
+                  <Text style={[styles.rowName, font, { color: look.text }]}>{f.project}</Text>
+                  <Text style={[styles.rowMeta, font, { color: look.textSecondary }]} numberOfLines={2}>
+                    {f.title}
+                  </Text>
+                  <Text style={[styles.rowMeta, font, { color: look.accent }]}>{f.stateLabel}</Text>
+                </TouchableOpacity>
+              ))}
               {loadError !== null && (
                 <Text style={[styles.error, font, { color: look.danger }]} testID="jobs-error">
                   {loadError}
@@ -292,6 +345,41 @@ export default function JobsScreen() {
                 {target.message}
               </Text>
             )
+          )}
+          {featureTarget.kind === "form" && (
+            <>
+              <Text style={[styles.heading, font, { color: look.text }]}>New feature</Text>
+              <TextInput
+                style={[
+                  styles.input,
+                  font,
+                  {
+                    color: look.text,
+                    backgroundColor: look.inputBackground,
+                    borderColor: look.inputBorder,
+                  },
+                ]}
+                value={featureDescription}
+                onChangeText={setFeatureDescription}
+                placeholder="What feature do you want?"
+                placeholderTextColor={look.placeholder}
+                multiline
+                testID="feature-description-input"
+              />
+              {featureError !== null && (
+                <Text style={[styles.error, font, { color: look.danger }]} testID="feature-create-error">
+                  {featureError}
+                </Text>
+              )}
+              <TouchableOpacity
+                style={[styles.button, { backgroundColor: look.buttonPrimary }]}
+                onPress={handleCreateFeature}
+                disabled={isCreatingFeature}
+                testID="feature-create"
+              >
+                <Text style={[styles.buttonText, font, { color: look.onAccent }]}>Ask for feature</Text>
+              </TouchableOpacity>
+            </>
           )}
         </View>
       </KeyboardAvoidingView>

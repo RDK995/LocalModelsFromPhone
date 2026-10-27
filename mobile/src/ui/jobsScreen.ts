@@ -51,7 +51,7 @@ const CHECK_LABELS: Record<string, string> = {
 
 export type Result<T> = ({ ok: true } & T) | { ok: false; message: string };
 
-async function attempt<T, R>(call: () => Promise<T>, wrap: (v: T) => R): Promise<R | { ok: false; message: string }> {
+export async function attempt<T, R>(call: () => Promise<T>, wrap: (v: T) => R): Promise<R | { ok: false; message: string }> {
   try {
     return wrap(await call());
   } catch (e) {
