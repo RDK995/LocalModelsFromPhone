@@ -468,6 +468,17 @@ export interface FeatureView {
   pause_choices?: Array<"try_again" | "skip" | "replan" | "stop">;
   /** FR106 / FR108: the 1-based plan job numbers the owner skipped. */
   skipped_jobs?: number[];
+  /** FR106: the re-plan being made or waiting for approval; jobs before `from_index` are kept, the rest replaced. */
+  replan?: {
+    from_index: number;
+    reason: string;
+    handoff_note: string;
+    proposed?: FeaturePlanView["jobs"];
+    rejections: Array<{ proposed: FeaturePlanView["jobs"]; note: string; at: string }>;
+    started_at: string;
+  };
+  /** FR106 / FR108: every approved re-plan: the jobs replaced and the jobs that replaced them. */
+  replans?: Array<{ from_index: number; replaced: FeaturePlanView["jobs"]; with: FeaturePlanView["jobs"]; approved_at: string }>;
   /** FR104: the 1-based number of the job the feature is on. */
   current_job?: number;
   /** FR104: exactly `job <n> of <m>`. */

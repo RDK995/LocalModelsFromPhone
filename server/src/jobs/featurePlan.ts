@@ -4,7 +4,8 @@
  */
 
 import { buildFeatureQuestionPrompt, featureWaitSignal, type FeatureQuestionDeps } from "./featureQuestions";
-import { featureCallLogger, type Feature, type FeaturePlan, type FeatureTooBigPlan } from "./featureStore";
+import { pauseChoices } from "./featureJobs";
+import { featureCallLogger, type Feature, type FeaturePlan, type FeaturePlanJob, type FeatureTooBigPlan } from "./featureStore";
 import { checkProposal, proposalSchema, readStepLibrary, readStepLibraryEntries, renderFeature, renderPlainText, type Proposal } from "./scenarios";
 import { readServerStepLibrary } from "./stepLibrary";
 
@@ -43,6 +44,24 @@ export function featurePlanSchema(library: string[]): Schema {
       suggested_split: { type: "array", items: { type: "string" } },
     },
     required: ["too_big"],
+  };
+}
+
+/** FR106: the schema of a re-plan reply: only the new jobs. */
+export function featureReplanSchema(): Schema {
+  return {
+    type: "object",
+    properties: {
+      jobs: {
+        type: "array",
+        items: {
+          type: "object",
+          properties: { title: { type: "string" }, request: { type: "string" }, builds_on: { type: "array", items: { type: "integer" } } },
+          required: ["title", "request", "builds_on"],
+        },
+      },
+    },
+    required: ["jobs"],
   };
 }
 
@@ -112,6 +131,37 @@ export function validateFeaturePlan(value: unknown, library: string[], keyedLibr
   }
 }
 
+/**
+ * FR106: checks a re-plan reply, `{ jobs: [...] }`: the new list for the jobs from `fromIndex` (1-based) on. 1 to
+ * (6 - (fromIndex - 1)) jobs, each building only on kept jobs or earlier new jobs. Never throws.
+ */
+export function validateFeatureReplan(value: unknown, fromIndex: number): { ok: true; jobs: FeaturePlanJob[] } | { ok: false; detail: string } {
+  try {
+    if (!isObject(value)) return bad("the answer was not a JSON object");
+    if (!Array.isArray(value.jobs) || value.jobs.length === 0) return bad("the new list has no jobs");
+    const room = MAX_FEATURE_JOBS - (fromIndex - 1);
+    const n = value.jobs.length;
+    if (n > room) return bad(`there are ${n} new jobs, more than the ${room} that fit in a plan of at most ${MAX_FEATURE_JOBS} jobs`);
+    const jobs: FeaturePlanJob[] = [];
+    for (const [i, j] of value.jobs.entries()) {
+      const own = fromIndex + i;
+      if (!isObject(j) || !nonEmpty(j.title)) return bad(`job ${own} has no title`);
+      if (!nonEmpty(j.request)) return bad(`job ${own} has no request`);
+      const raw = j.builds_on ?? [];
+      if (!Array.isArray(raw)) return bad(`job ${own} has a "builds_on" that is not a list`);
+      for (const b of raw) {
+        if (typeof b !== "number" || !Number.isInteger(b)) return bad(`job ${own} builds on something that is not a job number`);
+        if (b < 1) return bad(`job ${own} builds on job ${b}, which is not a job number`);
+        if (b >= own) return bad(`job ${own} builds on job ${b}, which is not an earlier job`);
+      }
+      jobs.push({ title: j.title.trim(), request: j.request.trim(), builds_on: [...(raw as number[])] });
+    }
+    return { ok: true, jobs };
+  } catch {
+    return bad("the answer could not be read");
+  }
+}
+
 export const FEATURE_PLAN_INSTRUCTION =
   "You are planning a feature for a software project, from the owner's description and answers, the code map, the step library and the scenario names. " +
   "Split the feature into jobs: each job must be one small, visible change touching one or two files. Aim for 3-4 jobs. " +
@@ -139,6 +189,41 @@ export async function buildFeaturePlanPrompt(feature: Feature, folder: string, j
   return `${base}\n\nPlans the owner has already rejected, with their notes:\n${text}`;
 }
 
+/** FR106: the instruction of a re-plan: a new list for the jobs not yet approved; the feature checks stay as they are. */
+export const FEATURE_REPLAN_INSTRUCTION =
+  "You are re-planning part of a feature for a software project. A job of the feature's plan did not finish, so the jobs not yet approved need a NEW list. " +
+  "Write a new list of the jobs not yet approved, numbered from the job number given below, each one small and visible, touching one or two files. " +
+  "Each job's request is written in plain words, as an owner would type it into New job. " +
+  '"builds_on" names kept jobs or earlier jobs of your new list, by their number (an empty list for none). ' +
+  "The feature checks stay as they are; do not ask for checks. " +
+  'Reply with JSON only: {"jobs": [{"title": "...", "request": "...", "builds_on": []}]}.';
+
+/** FR106: the user message of a re-plan: the normal prompt, the kept jobs, the handoff note, the reason and earlier rejected lists. */
+export async function buildFeatureReplanPrompt(feature: Feature, folder: string, jobsDir: string): Promise<string> {
+  const base = await buildFeatureQuestionPrompt(feature, folder, jobsDir);
+  const replan = feature.replan!;
+  const from = replan.from_index;
+  const plan = feature.plan && !feature.plan.too_big ? feature.plan : undefined;
+  const skipped = feature.skipped_jobs ?? [];
+  const kept = (plan?.jobs ?? []).slice(0, from - 1).map((j, i) => `${i + 1}. ${j.title} (${skipped.includes(i + 1) ? "skipped" : "approved"})`);
+  const replaced = (plan?.jobs ?? []).slice(from - 1).map((j, i) => `${from + i}. ${j.title}: ${j.request}`);
+  const parts = [
+    base,
+    "Kept jobs (already dealt with):\n" + (kept.length > 0 ? kept.join("\n") : "(none)"),
+    `The feature's handoff note:\n${replan.handoff_note}`,
+    `Why the feature paused: ${replan.reason}`,
+    `The jobs to replace (job ${from} onward, as planned before):\n${replaced.join("\n")}`,
+    `Write the new list for the jobs not yet approved, numbered from job ${from}. At most ${MAX_FEATURE_JOBS - (from - 1)} jobs.`,
+  ];
+  if (replan.rejections.length > 0) {
+    const text = replan.rejections
+      .map((r, i) => `Rejected list ${i + 1}:\n${r.proposed.map((j, k) => `${from + k}. ${j.title}: ${j.request}`).join("\n")}\nThe owner's note: ${r.note}`)
+      .join("\n\n");
+    parts.push(`New lists the owner has already rejected, with their notes:\n${text}`);
+  }
+  return parts.join("\n\n");
+}
+
 /**
  * Makes the planning call for a feature in `planning` (up to 3 attempts). A good answer stores the plan and puts the feature in
  * `waiting_for_plan_approval`; three bad answers, or an error, pause it with the reason. A reply that comes after the feature
@@ -151,7 +236,14 @@ export async function runFeaturePlan(deps: FeatureQuestionDeps, id: string): Pro
     return f && f.state === "planning" ? f : null;
   };
   const pause = (reason: string) => {
-    if (stillPlanning()) store.update(id, { state: "paused", pause_reason: reason });
+    const f = stillPlanning();
+    if (!f) return;
+    // FR106: a failed re-plan returns the feature to paused with the choices it had, and the re-plan is over.
+    if (f.replan && f.plan && !f.plan.too_big) {
+      store.update(id, { state: "paused", pause_reason: reason, pause_choices: pauseChoices(f.plan, f.replan.from_index), replan: undefined });
+      return;
+    }
+    store.update(id, { state: "paused", pause_reason: reason });
   };
   try {
     const feature = stillPlanning();
@@ -177,11 +269,17 @@ export async function runFeaturePlan(deps: FeatureQuestionDeps, id: string): Pro
       }
       keyedLibrary = [...entries, ...serverPhrases.map((pattern) => ({ keyword: "any" as const, pattern }))];
     }
-    const schema = featurePlanSchema(library);
-    const messages: Array<{ role: "system" | "user" | "assistant"; content: string }> = [
-      { role: "system", content: FEATURE_PLAN_INSTRUCTION },
-      { role: "user", content: await buildFeaturePlanPrompt(feature, folder, deps.jobsDir) },
-    ];
+    const replan = feature.replan;
+    const schema = replan ? featureReplanSchema() : featurePlanSchema(library);
+    const messages: Array<{ role: "system" | "user" | "assistant"; content: string }> = replan
+      ? [
+          { role: "system", content: FEATURE_REPLAN_INSTRUCTION },
+          { role: "user", content: await buildFeatureReplanPrompt(feature, folder, deps.jobsDir) },
+        ]
+      : [
+          { role: "system", content: FEATURE_PLAN_INSTRUCTION },
+          { role: "user", content: await buildFeaturePlanPrompt(feature, folder, deps.jobsDir) },
+        ];
     let detail = "";
     for (let attempt = 1; attempt <= MAX_FEATURE_PLAN_ATTEMPTS; attempt++) {
       const content = await deps.chat(messages, schema, attempt, "feature_plan", featureWaitSignal(deps, id, stillPlanning), featureCallLogger(store, id));
@@ -190,6 +288,21 @@ export async function runFeaturePlan(deps: FeatureQuestionDeps, id: string): Pro
         parsed = JSON.parse(content);
       } catch {
         parsed = undefined;
+      }
+      if (replan) {
+        const redone = validateFeatureReplan(parsed, replan.from_index);
+        if (redone.ok) {
+          const current = stillPlanning();
+          if (!current) return; // late reply: the feature has moved on
+          store.update(id, { state: "waiting_for_plan_approval", replan: { ...(current.replan ?? replan), proposed: redone.jobs } });
+          return;
+        }
+        detail = redone.detail;
+        messages.push(
+          { role: "assistant", content },
+          { role: "user", content: `That answer did not fit the form: ${detail}. Reply again with JSON only, exactly as described.` },
+        );
+        continue;
       }
       const reply = validateFeaturePlan(parsed, library, keyedLibrary);
       if (reply.ok) {

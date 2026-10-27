@@ -216,7 +216,7 @@ export interface FeatureMoveDeps extends FeatureJobDeps {
 }
 
 /** Makes job `index` of a running feature the way an approval makes the next one: in the background with the rewrite, else at once. */
-function makeJobOf(deps: FeatureMoveDeps, featureId: string, index: number): void {
+export function makeJobOf(deps: FeatureMoveDeps, featureId: string, index: number): void {
   const pauseUnmade = (error: unknown) =>
     void deps.store.update(featureId, {
       state: "paused",

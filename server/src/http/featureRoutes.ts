@@ -7,10 +7,12 @@ import { FeatureStore, featureHoldingProject, isFeatureEnded, projectHeldReason,
 import { MAX_FEATURE_QUESTIONS, runFeatureQuestion, type FeatureModelChat, type FeatureQuestionDeps } from "../jobs/featureQuestions";
 import { runFeaturePlan } from "../jobs/featurePlan";
 import { createFeatureBranch } from "../jobs/worktree";
-import { currentJobId, onFeatureJobApproved, onFeatureJobEnded, retryFeatureJob, skipFeatureJob, startFeatureJob, type FeatureMoveResult } from "../jobs/featureJobs";
+import { currentJobId, latestEntriesByIndex, makeJobOf, onFeatureJobApproved, onFeatureJobEnded, pauseChoices, retryFeatureJob, skipFeatureJob, startFeatureJob, type FeatureMoveResult } from "../jobs/featureJobs";
+import { buildHandoffNote } from "../jobs/featureHandoff";
 import { runFeatureChecks } from "../jobs/featureChecks";
 import { makeFeatureJobWithRewrite } from "../jobs/featureRewrite";
 import { JobError, ReplyInProgressError, type JobService } from "../jobs/jobs";
+import type { Job } from "../jobs/jobStore";
 import { listProjects, readProjectsConfig } from "../jobs/projects";
 import type { Route } from "./server";
 import type { FeaturesListResponse } from "@shared/api";
@@ -214,6 +216,29 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
         if (feature.plan.too_big) {
           return fail("plan_too_big", "This feature is too big to approve. Send it back with a note, or stop it.", 409);
         }
+        // FR106: approving a re-planned list makes no new branch; the feature goes on with the new job list from the paused job.
+        const replan = feature.replan;
+        if (replan?.proposed) {
+          const kept = feature.plan.jobs.slice(0, replan.from_index - 1);
+          const plan = { ...feature.plan, jobs: [...kept, ...replan.proposed] };
+          const replans = [
+            ...(feature.replans ?? []),
+            { from_index: replan.from_index, replaced: feature.plan.jobs.slice(replan.from_index - 1), with: replan.proposed, approved_at: new Date().toISOString() },
+          ];
+          const going = store.update(feature.id, {
+            state: "running",
+            plan,
+            replans,
+            replan: undefined,
+            paused_job: undefined,
+            pause_reason: undefined,
+            pause_choices: undefined,
+            current_job: replan.from_index,
+            progress: `job ${replan.from_index} of ${plan.jobs.length}`,
+          });
+          if (options.featureJobs) makeJobOf({ store, createJob, makeJob: rewriteJobs ? makeRewrittenJob : undefined }, feature.id, replan.from_index);
+          return json(store.get(feature.id) ?? going);
+        }
         const folder = projectFolder(feature.project);
         let running: ReturnType<FeatureStore["update"]>;
         try {
@@ -263,11 +288,52 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
         if (feature.state !== "waiting_for_plan_approval" || !feature.plan) {
           return fail("not_waiting_for_approval", "The feature is not waiting for you to approve a plan.", 409);
         }
+        // FR106: a re-planned list rejected a third time returns the feature to paused, not to not agreed.
+        const replan = feature.replan;
+        if (replan?.proposed) {
+          const rejections = [...replan.rejections, { proposed: replan.proposed, note: note.trim(), at: new Date().toISOString() }];
+          if (rejections.length >= MAX_PLAN_REJECTIONS) {
+            const choices = feature.plan.too_big ? undefined : pauseChoices(feature.plan, replan.from_index);
+            return json(store.update(feature.id, { state: "paused", pause_choices: choices, replan: undefined }));
+          }
+          const again = store.update(feature.id, { state: "planning", replan: { ...replan, proposed: undefined, rejections } });
+          startPlan(feature.id);
+          return json(again);
+        }
         const plan_rejections = [...(feature.plan_rejections ?? []), { plan: feature.plan, note: note.trim(), at: new Date().toISOString() }];
         if (plan_rejections.length >= MAX_PLAN_REJECTIONS) {
           return json(store.update(feature.id, { state: "not_agreed", plan_rejections }));
         }
         const planning = store.update(feature.id, { state: "planning", plan: undefined, plan_rejections });
+        startPlan(feature.id);
+        return json(planning);
+      },
+    },
+    {
+      // FR106: a paused feature asks the feature model for a new list of the jobs not yet approved; it is approved or rejected as a plan is.
+      method: "POST",
+      path: "/v1/features/{id}/replan",
+      handler: async (_req, params) => {
+        const feature = store.get(params.id);
+        if (!feature) return fail("feature_not_found", "There is no feature with that id.", 404);
+        if (feature.state !== "paused" || !feature.paused_job || !feature.plan || feature.plan.too_big || !feature.pause_choices?.includes("replan")) {
+          return fail("feature_not_paused", "The feature is not paused on a job, so there is nothing to re-plan.", 409);
+        }
+        const folder = projectFolder(feature.project);
+        let note: string;
+        try {
+          if (folder === null) throw new Error(`the project "${feature.project}" can no longer be found`);
+          const latest = latestEntriesByIndex(feature);
+          const jobs = latest.map((j) => jobService?.get(j.id) ?? null).filter((j): j is Job => j !== null);
+          note = await buildHandoffNote({ folder, feature: { ...feature, jobs: latest }, jobs, nextIndex: feature.paused_job.index });
+        } catch (error) {
+          return fail("replan_failed", `The handoff note could not be made: ${error instanceof Error ? error.message : String(error)}`, 409);
+        }
+        const planning = store.update(feature.id, {
+          state: "planning",
+          pause_choices: undefined,
+          replan: { from_index: feature.paused_job.index, reason: feature.pause_reason ?? "", handoff_note: note, rejections: [], started_at: new Date().toISOString() },
+        });
         startPlan(feature.id);
         return json(planning);
       },

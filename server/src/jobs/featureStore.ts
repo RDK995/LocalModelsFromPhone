@@ -39,6 +39,24 @@ export interface FeatureTooBigPlan {
   suggested_split: string[];
 }
 
+/** FR103: one job of a plan. */
+export type FeaturePlanJob = FeaturePlan["jobs"][number];
+
+/** FR106: a re-plan under way: a new list for the jobs from `from_index` on, asked of the feature model after a pause. */
+export interface FeatureReplan {
+  /** The 1-based number of the paused job; jobs before it are kept, jobs from it on are replaced. */
+  from_index: number;
+  /** Why the feature paused (the pause reason when the re-plan was asked for). */
+  reason: string;
+  /** FR105's handoff note as it stood when the re-plan was asked for. */
+  handoff_note: string;
+  /** The new list waiting for approval. */
+  proposed?: FeaturePlanJob[];
+  /** New lists the owner rejected, each with their note. */
+  rejections: { proposed: FeaturePlanJob[]; note: string; at: string }[];
+  started_at: string;
+}
+
 export interface Feature {
   id: string;
   project: string;
@@ -87,6 +105,10 @@ export interface Feature {
   pause_choices?: Array<"try_again" | "skip" | "replan" | "stop">;
   /** FR106 / FR108: the 1-based plan job numbers the owner skipped. */
   skipped_jobs?: number[];
+  /** FR106: the re-plan being made or waiting for approval (cleared when it is approved, or rejected a third time). */
+  replan?: FeatureReplan;
+  /** FR106 / FR108: every approved re-plan: the jobs replaced and the jobs that replaced them. */
+  replans?: Array<{ from_index: number; replaced: FeaturePlanJob[]; with: FeaturePlanJob[]; approved_at: string }>;
   /** FR104: the 1-based number of the job the feature is on. */
   current_job?: number;
   /** FR104: exactly `job <n> of <m>`. */
