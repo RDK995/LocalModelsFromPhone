@@ -1,0 +1,11 @@
+Commit: 155d5fb43eca24f6a15c5ec89531d9440939d557
+Command: cd server && bun test src/http/featurePause.test.ts src/http/featureJobs.test.ts src/http/featureJobsApprove.test.ts src/http/featureJobsFullRun.test.ts src/http/featureRecord.test.ts
+bun test v1.4.0 (1381054db)
+
+ 19 pass
+ 0 fail
+ 234 expect() calls
+Ran 19 tests across 5 files. [52.60s]
+EXIT_STATUS=0
+--- tsc (appended)
+tsc EXIT_STATUS=0

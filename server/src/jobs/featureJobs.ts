@@ -7,7 +7,7 @@
 import type { FeatureCheckRun } from "@shared/api";
 import type { FeatureJobRequestRecord, Job } from "./jobStore";
 import { branchTip, fastForwardBranch } from "./worktree";
-import { FeatureStore, type Feature } from "./featureStore";
+import { FeatureStore, isFeatureEnded, type Feature, type FeaturePlan } from "./featureStore";
 import type { Proposal, Step } from "./scenarios";
 
 /** FR107: the distinct step texts of the feature checks: a new step's text, or a library step's phrase. */
@@ -17,6 +17,25 @@ export function featureCheckSteps(checks: Proposal | undefined): string[] {
   for (const sc of checks?.scenarios ?? []) for (const s of [...sc.given, ...sc.when, ...sc.then]) add(s);
   return [...out];
 }
+
+/** FR106: the choices a pause offers; "skip" only when no later job in the plan builds on job `index` (1-based). */
+export function pauseChoices(plan: FeaturePlan, index: number): Array<"try_again" | "skip" | "replan" | "stop"> {
+  const built = plan.jobs.some((j, i) => i + 1 > index && j.builds_on.includes(index));
+  return built ? ["try_again", "replan", "stop"] : ["try_again", "skip", "replan", "stop"];
+}
+
+/** FR106: the plan job number a `jobs` entry stands for. */
+const entryIndex = (entry: { index?: number }, position: number): number => entry.index ?? position + 1;
+
+/** FR106: the id of the feature's current job: its latest `jobs` entry for `current_job`. */
+function currentJobId(feature: Feature): string | undefined {
+  const jobs = feature.jobs ?? [];
+  for (let i = jobs.length - 1; i >= 0; i--) if (entryIndex(jobs[i], i) === feature.current_job) return jobs[i].id;
+  return undefined;
+}
+
+/** What a paused or moved-on feature drops of an earlier pause. */
+const NO_PAUSE = { pause_reason: undefined, paused_job: undefined, pause_choices: undefined } as const;
 
 export interface FeatureJobDeps {
   store: FeatureStore;
@@ -55,6 +74,7 @@ export function startFeatureJob(
   const updated = deps.store.update(feature.id, {
     state: "running",
     jobs: [...(feature.jobs ?? []), { id: job.id, title: planned.title }],
+    ...NO_PAUSE,
     // FR108: with the rewrite path, every handoff note and rewritten request is kept on the feature's record.
     ...(made
       ? {
@@ -96,8 +116,11 @@ export async function onFeatureJobApproved(deps: FeatureApprovalDeps, job: Job):
     if (!fresh) return;
     deps.store.update(feature.id, { jobs: (fresh.jobs ?? []).map((j) => (j.id === job.id ? { ...j, outcome: "approved" as const, ended_at: endedAt } : j)) });
   };
-  const pause = (reason: string) => void deps.store.update(feature.id, { state: "paused", pause_reason: reason });
+  const pause = (reason: string) => void deps.store.update(feature.id, { state: "paused", pause_reason: reason, paused_job: undefined, pause_choices: undefined });
   markApproved();
+  // FR106: an approval of a job that is no longer the feature's business (feature over, or an older job) does nothing more.
+  const after = deps.store.get(feature.id);
+  if (!after || isFeatureEnded(after.state) || currentJobId(after) !== job.id) return;
   try {
     const folder = deps.projectFolder(feature.project);
     if (folder === null) throw new Error(`the project "${feature.project}" can no longer be found`);
@@ -120,7 +143,7 @@ export async function onFeatureJobApproved(deps: FeatureApprovalDeps, job: Job):
       .catch(() => {});
   }
   if (link.index >= link.total) {
-    deps.store.update(feature.id, { state: "done", done_at: new Date().toISOString(), progress: `job ${link.total} of ${link.total}` });
+    deps.store.update(feature.id, { state: "done", ...NO_PAUSE, done_at: new Date().toISOString(), progress: `job ${link.total} of ${link.total}` });
     return;
   }
   const next = link.index + 1;
@@ -136,4 +159,45 @@ export async function onFeatureJobApproved(deps: FeatureApprovalDeps, job: Job):
   } catch (error) {
     pauseUnmade(error);
   }
+}
+
+/** FR106: the plain words of why a job paused the feature. */
+function pauseWords(index: number, title: string, job: Job, outcome: "stuck" | "not_agreed" | "thrown_away"): string {
+  const head = `Job ${index} (${title})`;
+  if (outcome === "stuck") return `${head} is stuck: ${job.stuck?.reason ?? "it could not finish"}`;
+  if (outcome === "not_agreed") return `${head} was not agreed: 3 proposals were rejected.`;
+  return `${head} was thrown away.`;
+}
+
+/**
+ * FR106: a job that belongs to a feature became stuck, not agreed or thrown away. Its outcome is recorded; and when the feature is
+ * running and this is its current job, the feature is paused with the reason and the choices. A feature that is already paused or
+ * over keeps its state. Never throws.
+ */
+export async function onFeatureJobEnded(deps: { store: FeatureStore }, job: Job): Promise<void> {
+  try {
+    const link = job.feature;
+    if (!link) return;
+    const feature = deps.store.get(link.id);
+    if (!feature) return;
+    const outcome = job.state as "stuck" | "not_agreed" | "thrown_away";
+    const jobs = feature.jobs ?? [];
+    const position = jobs.findIndex((j) => j.id === job.id);
+    if (position < 0) return;
+    const entry = jobs[position];
+    const index = entryIndex(entry, position);
+    const isCurrent = currentJobId(feature) === job.id;
+    const patch: Partial<Feature> = {
+      jobs: jobs.map((j, i) => (i === position ? { ...j, outcome, ended_at: new Date().toISOString() } : j)),
+    };
+    if (feature.state === "running" && isCurrent && feature.plan && !feature.plan.too_big) {
+      Object.assign(patch, {
+        state: "paused",
+        pause_reason: pauseWords(index, entry.title, job, outcome),
+        paused_job: { index, job_id: job.id, outcome },
+        pause_choices: pauseChoices(feature.plan, index),
+      });
+    }
+    deps.store.update(feature.id, patch);
+  } catch {}
 }

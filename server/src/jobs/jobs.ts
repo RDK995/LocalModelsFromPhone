@@ -492,6 +492,8 @@ export class JobService {
   private readonly store: JobStore;
   /** FR104: called after a feature job's sign-off approval is saved; the feature reacts, the job stays ordinary. */
   private signOffApprovedListener: ((job: Job) => Promise<void> | void) | null = null;
+  /** FR106: called, never awaited, after a feature job is saved as stuck, not agreed or thrown away; the feature reacts (pauses). */
+  private featureJobEndedListener: ((job: Job) => Promise<void> | void) | null = null;
   /** FR94: the live words of each job's current or last model call (memory only). */
   private readonly liveWordsOf = new LiveWords();
   /** Per-job chain so a job's background steps and answers never interleave. */
@@ -683,6 +685,16 @@ export class JobService {
       throw new Error(`job ${job.id} was stopped; this step no longer owns it`);
     }
     this.store.save(job);
+    if (
+      job.feature &&
+      this.featureJobEndedListener &&
+      (job.state === "stuck" || job.state === "not_agreed" || job.state === "thrown_away") &&
+      onDisk !== job.state
+    ) {
+      try {
+        void Promise.resolve(this.featureJobEndedListener(job)).catch(() => {});
+      } catch {}
+    }
   }
 
   create(project: { name: string; language: string }, request: string,
@@ -904,6 +916,11 @@ export class JobService {
     this.save(job);
     this.scheduler.kick();
     return this.store.load(id);
+  }
+
+  /** FR106: registers the one listener called (not awaited) when a job that belongs to a feature becomes stuck, not agreed or thrown away. */
+  onFeatureJobEnded(listener: (job: Job) => Promise<void> | void): void {
+    this.featureJobEndedListener = listener;
   }
 
   /** FR104: registers the one listener called, awaited, after a job that belongs to a feature is approved at sign-off. */

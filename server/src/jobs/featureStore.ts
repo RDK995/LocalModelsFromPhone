@@ -68,8 +68,10 @@ export interface Feature {
   jobs?: {
     id: string;
     title: string;
-    /** FR108: how the job ended. Only "approved" is recorded here; M60 records the pausing outcomes (stuck, not agreed, thrown away). */
-    outcome?: "approved";
+    /** FR108 / FR106: how the job ended: approved, or one of the outcomes that pause the feature. */
+    outcome?: "approved" | "stuck" | "not_agreed" | "thrown_away";
+    /** FR106: the 1-based plan job number; entries without it are at position + 1. */
+    index?: number;
     ended_at?: string;
   }[];
   /**
@@ -79,6 +81,10 @@ export interface Feature {
   job_requests?: { index: number; job_id: string; planned_request: string; request_rewrite: RequestRewrite; handoff_note: string; rewritten_request?: string; at: string }[];
   /** FR108: every feature-model call's FR41 log line, with the time. */
   model_calls?: { at: string; line: Record<string, unknown> }[];
+  /** FR106: the job that paused the feature (only when a feature job not finishing paused it). */
+  paused_job?: { index: number; job_id: string; outcome: "stuck" | "not_agreed" | "thrown_away" };
+  /** FR106: what the owner may do about the pause; "skip" only when no later job builds on the paused one. */
+  pause_choices?: Array<"try_again" | "skip" | "replan" | "stop">;
   /** FR104: the 1-based number of the job the feature is on. */
   current_job?: number;
   /** FR104: exactly `job <n> of <m>`. */

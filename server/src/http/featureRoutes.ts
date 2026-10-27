@@ -7,7 +7,7 @@ import { FeatureStore, featureHoldingProject, projectHeldReason, type Feature } 
 import { MAX_FEATURE_QUESTIONS, runFeatureQuestion, type FeatureModelChat, type FeatureQuestionDeps } from "../jobs/featureQuestions";
 import { runFeaturePlan } from "../jobs/featurePlan";
 import { createFeatureBranch } from "../jobs/worktree";
-import { onFeatureJobApproved, startFeatureJob } from "../jobs/featureJobs";
+import { onFeatureJobApproved, onFeatureJobEnded, startFeatureJob } from "../jobs/featureJobs";
 import { runFeatureChecks } from "../jobs/featureChecks";
 import { makeFeatureJobWithRewrite } from "../jobs/featureRewrite";
 import type { JobService } from "../jobs/jobs";
@@ -75,6 +75,7 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
     jobService.onSignOffApproved((job) =>
       onFeatureJobApproved({ store, projectFolder, createJob, makeJob: rewriteJobs ? makeRewrittenJob : undefined, runChecks }, job)
     );
+    jobService.onFeatureJobEnded((job) => onFeatureJobEnded({ store }, job));
   }
   const deps = (featureModel: FeatureModelChat): FeatureQuestionDeps => ({
     store,
