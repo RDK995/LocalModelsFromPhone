@@ -40550,7 +40550,7 @@
         "FR108"
       ],
       "traces": "FR108, FR106, FR107, AC103, AC104",
-      "status": "IN_PROGRESS",
+      "status": "BLOCKED",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "ea5f2fc8bd354f893f4679c056f02af1c29481f3 on m63-feature-progress-pause-finish-phone",
@@ -40560,39 +40560,141 @@
           "id": "M63-AC1",
           "text": "Mobile tests show the feature screen shows \"n of m feature checks pass\" with each check's result (AC103).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "mobile/src/ui/featureFinish.test.ts 'M63-AC1: checksView'; mobile/src/app-routing/featureFinish.structure.test.ts testIDs feature-checks-progress, feature-check- -- .harness/evidence/M63/T2-verifier.log"
+          ]
         },
         {
           "id": "M63-AC2",
           "text": "Mobile tests show a paused feature offers try again (marked suggested), skip only when the server says it is allowed, re-plan the rest and stop, that Stop is offered at any time with a confirmation, and that each sends its request (AC103).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "mobile/src/ui/featureFinish.test.ts 'M63-AC2' (pauseChoicesView order/suggested/skip only when listed, canStopFeature every state, confirm strings, sendTryAgain/sendSkip/sendReplan); featureFinish.structure.test.ts (presses, Alert.alert stop confirmation, one feature-stop not gated on plan.actions); mobile/src/api/clientFeaturePause.test.ts (POST try-again/skip/replan) -- .harness/evidence/M63/T1-verifier.log, T2-verifier.log"
+          ]
         },
         {
           "id": "M63-AC3",
           "text": "Mobile tests show a *done* feature shows the final feature-check result and names the feature branch, saying nothing was merged or pushed (FR108).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "mobile/src/ui/featureFinish.test.ts 'M63-AC3' doneView (final checks, 'Feature branch: <branch>', 'Nothing was merged or pushed.'); featureFinish.structure.test.ts testIDs feature-done/final-checks/branch/nothing-merged -- .harness/evidence/M63/T2-verifier.log"
+          ]
         },
         {
           "id": "M63-AC4",
           "text": "End of batch (AC104): `cd server && bun run typecheck` and the full server `bun test` suite run in foreground groups of about 20 files (never in the background), and `cd mobile && bun run typecheck` and the full mobile `bun test` suite, all pass with counts recorded; single jobs outside a feature behave exactly as before (the existing job tests pass unedited); every existing test edited since M53's Baseline had the owner's OK and is listed by commit in requirements Decisions.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "NOT MET: server typecheck 0, server 1819/0 in 15 groups (196 files), mobile typecheck 0, mobile 1283/1 (stackChildren.test.ts M1-C12 8 vs 9); existing-test entries since a30b5526: 43, all A (none edited) -- .harness/evidence/M63/T3-summary.md"
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M63-T1",
+          "title": "client try again / skip / re-plan",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "three client methods following stopFeature, each with a stated route and no body"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M63/T1-verifier.log",
+              "commit": "74e30c7e"
+            }
+          ],
+          "packet": ".harness/tasks/M63-T1.md"
+        },
+        {
+          "id": "M63-T2",
+          "title": "feature screen checks, pause choices, confirmed Stop, done view, re-plan list",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new pure view logic plus new screen sections and moving Stop, under a structural constraint from an existing source-reading test"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M63/T2-verifier.log",
+              "commit": "ea2dd388"
+            }
+          ],
+          "packet": ".harness/tasks/M63-T2.md"
+        },
+        {
+          "id": "M63-T3",
+          "title": "end of batch: typechecks and full suites (AC104)",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "run stated commands in foreground groups and record counts; no code changes"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "FAIL",
+              "verifier": "orchestrator checked every log's counts",
+              "evidence": ".harness/evidence/M63/T3-summary.md",
+              "commit": null,
+              "note": "Run correct, real failure found: server typecheck exit 0; server suite 196 files in 15 foreground groups, 1819 pass 0 fail (at ea2dd388); mobile typecheck exit 0; mobile bun test 1283 pass 1 fail of 1284 in 103 files: stackChildren.test.ts M1-C12 expects 8 Stack.Screen, _layout.tsx has 9 since 7afefeb2 (M61 T2 registered feature/[id]). Not a capability failure; ladder not climbed: blocked on an owner OK for an existing-test edit."
+            }
+          ],
+          "packet": ".harness/tasks/M63-T3.md"
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
-      "follow_ups": [],
+      "validation": [
+        {
+          "command": "cd mobile && bun test src/api/clientFeaturePause.test.ts src/api/clientFeaturePlan.test.ts src/ui/featureFinish.test.ts src/app-routing/featureFinish.structure.test.ts src/ui/featurePlan.test.ts src/app-routing/featurePlan.structure.test.ts src/ui/featureScreen.test.ts src/app-routing/featureScreen.structure.test.ts && bun run typecheck",
+          "scope": "focused (AC1-AC3)",
+          "result": "verifier: 12/0 (T1) and 49/0 (T2), typecheck 0"
+        },
+        {
+          "command": "cd server && bun run typecheck; full server bun test in foreground groups of <=20 files; cd mobile && bun run typecheck && bun test",
+          "scope": "end of batch (AC4, AC104)",
+          "result": "server 1819/0, mobile 1283/1 (stackChildren.test.ts) -- .harness/evidence/M63/T3-summary.md"
+        }
+      ],
+      "follow_ups": [
+        "OPTIONAL: a feature Stop refused with confirmation_required (a chat reply in progress, FR6) shows only the message; the screen does not offer a confirm-and-retry with confirm_reply as the job throw-away does.",
+        "Process: stackChildren.test.ts (pins the Stack.Screen count) has failed since M61 T2 (7afefeb2) and was missed because focused Tests lines in M61/M62 did not include it; packets touching mobile/src/app/_layout.tsx should include it (same lesson as M51zzzl).",
+        "milestones.md stays over 400 lines (2314) after archiving M61: every other settled milestone is already a stub."
+      ],
       "complexity_signals": [],
       "ordering_decision": "Planned 2026-10-26 after requirements commit 21076d0b (FR100-FR108, AC100-AC105), plan closed on the owner's word 94ff665a. Order M53 (ask + hold, walking skeleton) -> M54 (questions) -> M55 (plan + approval + branch) -> M56 (shared slot + restart, before any feature job runs) -> M57 (jobs from the feature branch, done) -> M58 (handoff note + rewrite) -> M59 (feature checks + record) -> M60 (pauses and stop) -> M61-M63 (phone; M63 closes the batch with AC104) -> M64 (live, AC105). Server slices first, each demonstrable over HTTP, so the phone builds on settled routes; the riskiest server integration (jobs running from a feature branch, M57) comes before the deepening slices.",
       "plan": null,
       "planning_notes": [
         "Size/shape: 4 criteria (run it); shape OK (mobile tests over the feature screen, plus the batch's full suites). Operational signals: none.",
         "Archived M61 to .harness/archive/M61.md at phase open (milestones.md 2361 -> 2314 lines); every other settled milestone is already a stub, M62 is most recently settled, so the file stays over 400 lines with nothing further archivable."
-      ]
+      ],
+      "escalation": {
+        "problem": "The batch's full mobile suite has one failure: mobile/src/app-routing/stackChildren.test.ts 'declares chat, settings and setup unconditionally (M1-C12)' expects exactly 8 <Stack.Screen> in mobile/src/app/_layout.tsx; there are 9 since 7afefeb2 (M61 T2 registered feature/[id] titled Feature). A newer existing test, mobile/src/app-routing/featureScreen.structure.test.ts 'M61-AC3: _layout.tsx registers feature/[id] titled Feature', requires that ninth entry in _layout.tsx. The two existing tests cannot both pass without editing one, and AC104 forbids editing an existing test without the owner's OK (standing OKs AC84/AC99 do not cover FR100-FR108).",
+        "affected": "M63-AC4 (AC104). M63-AC1..AC3 are implemented and verified (T1 74e30c7e, T2 ea2dd388).",
+        "attempts": [
+          "T3 ran the batch check at ea2dd388: server typecheck exit 0; full server suite 196 files in 15 foreground groups 1819 pass / 0 fail; mobile typecheck exit 0; mobile 1283 pass / 1 fail (.harness/evidence/M63/T3-summary.md, T3-mobile.log).",
+          "Orchestrator confirmed: grep shows 9 Stack.Screen in _layout.tsx (lines 51-114); stackChildren.test.ts:58 `expect(screenStarts.length).toBe(8)`; featureScreen.structure.test.ts:61-66 regex requires name=\"feature/[id]\" with options title Feature in _layout.tsx. M51zzzl's earlier fix (move the title into the screen) is not available without editing the M61 test.",
+          "No non-test fix exists that satisfies both tests honestly (putting the text outside the Stack would game the M61 test)."
+        ],
+        "remaining": "Owner OK for one existing-test edit, then a Cheap task makes it, the full mobile suite reruns once (server suite not rerun: the change is mobile test only), then REVIEW.",
+        "recommended": "Option 1: change the old tally in stackChildren.test.ts from 8 to 9 (one number; the test's real rule, that every screen is listed plainly and never hidden behind a condition, is kept). Option 2: move the feature screen's title into the feature screen itself (as job-files did in M51zzzl), leave the old tally at 8, and instead change the M61 test that looks for the title in the layout file."
+      }
     },
     "M64": {
       "id": "M64",
