@@ -2236,7 +2236,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason ORDINARY_IMPLEMENTATION: T1+T3 Che
 
 ## M63 — On the phone, a feature shows its check progress, pause choices, stop and finish, and the batch's full server and mobile suites pass
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2250,12 +2250,14 @@ C1, C2
 
 ### As-Built
 
+.harness/as-built/M63.md — RECORDED: 8 of 11 files attributed (3 unmapped = owner's untracked reports/research_notes), C1 + C2, 2 edges, claim mismatches NONE
+
 ### Acceptance Criteria
 
-- [ ] **M63-AC1**: Mobile tests show the feature screen shows "n of m feature checks pass" with each check's result (AC103).
-- [ ] **M63-AC2**: Mobile tests show a paused feature offers try again (marked suggested), skip only when the server says it is allowed, re-plan the rest and stop, that Stop is offered at any time with a confirmation, and that each sends its request (AC103).
-- [ ] **M63-AC3**: Mobile tests show a *done* feature shows the final feature-check result and names the feature branch, saying nothing was merged or pushed (FR108).
-- [ ] **M63-AC4**: End of batch (AC104): `cd server && bun run typecheck` and the full server `bun test` suite run in foreground groups of about 20 files (never in the background), and `cd mobile && bun run typecheck` and the full mobile `bun test` suite, all pass with counts recorded; single jobs outside a feature behave exactly as before (the existing job tests pass unedited); every existing test edited since M53's Baseline had the owner's OK and is listed by commit in requirements Decisions.
+- [x] **M63-AC1**: Mobile tests show the feature screen shows "n of m feature checks pass" with each check's result (AC103).
+- [x] **M63-AC2**: Mobile tests show a paused feature offers try again (marked suggested), skip only when the server says it is allowed, re-plan the rest and stop, that Stop is offered at any time with a confirmation, and that each sends its request (AC103).
+- [x] **M63-AC3**: Mobile tests show a *done* feature shows the final feature-check result and names the feature branch, saying nothing was merged or pushed (FR108).
+- [x] **M63-AC4**: End of batch (AC104): `cd server && bun run typecheck` and the full server `bun test` suite run in foreground groups of about 20 files (never in the background), and `cd mobile && bun run typecheck` and the full mobile `bun test` suite, all pass with counts recorded; single jobs outside a feature behave exactly as before (the existing job tests pass unedited); every existing test edited since M53's Baseline had the owner's OK and is listed by commit in requirements Decisions.
 
 ### Baseline
 
@@ -2299,6 +2301,8 @@ Option 1 (recommended): change the old tally in stackChildren.test.ts from 8 to 
 - End of batch (AC4): `cd server && bun run typecheck`, then the full server `bun test` in foreground groups of <=20 files (15 groups, ~35 minutes in total; never background); `cd mobile && bun run typecheck && bun test`. Last result: server 1819/0 (196 files, T3 at ea2dd388), mobile 1284/0 (103 files, T5 at 78765a8b).
 
 ### Review
+
+Cycle 1: PASS (tier Mid, model sonnet, reason ORDINARY_IMPLEMENTATION: T1/T3/T4/T5 Cheap/haiku, T2 Mid/sonnet); diff ea5f2fc8..2b3036a4, full milestone scope; per-criterion AC1/AC2/AC3/AC4 PASS; findings 0/0/0; reviewer reran mobile typecheck + full mobile 1284/0, credited server 1819/0 from T3 group logs after checking them; only existing test edited is stackChildren.test.ts 8->9 (78765a8b, owner OK).
 
 ### Review Cycles
 

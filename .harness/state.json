@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63",
+  "current_milestone": "M64",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -40550,16 +40550,19 @@
         "FR108"
       ],
       "traces": "FR108, FR106, FR107, AC103, AC104",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "ea5f2fc8bd354f893f4679c056f02af1c29481f3 on m63-feature-progress-pause-finish-phone",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63.md",
+        "result": "RECORDED: 8 of 11 files attributed (3 unmapped = owner's untracked reports/research_notes), C1 + C2, 2 edges, claim mismatches NONE"
+      },
       "criteria": [
         {
           "id": "M63-AC1",
           "text": "Mobile tests show the feature screen shows \"n of m feature checks pass\" with each check's result (AC103).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "mobile/src/ui/featureFinish.test.ts 'M63-AC1: checksView'; mobile/src/app-routing/featureFinish.structure.test.ts testIDs feature-checks-progress, feature-check- -- .harness/evidence/M63/T2-verifier.log"
           ]
@@ -40567,7 +40570,7 @@
         {
           "id": "M63-AC2",
           "text": "Mobile tests show a paused feature offers try again (marked suggested), skip only when the server says it is allowed, re-plan the rest and stop, that Stop is offered at any time with a confirmation, and that each sends its request (AC103).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "mobile/src/ui/featureFinish.test.ts 'M63-AC2' (pauseChoicesView order/suggested/skip only when listed, canStopFeature every state, confirm strings, sendTryAgain/sendSkip/sendReplan); featureFinish.structure.test.ts (presses, Alert.alert stop confirmation, one feature-stop not gated on plan.actions); mobile/src/api/clientFeaturePause.test.ts (POST try-again/skip/replan) -- .harness/evidence/M63/T1-verifier.log, T2-verifier.log"
           ]
@@ -40575,7 +40578,7 @@
         {
           "id": "M63-AC3",
           "text": "Mobile tests show a *done* feature shows the final feature-check result and names the feature branch, saying nothing was merged or pushed (FR108).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "mobile/src/ui/featureFinish.test.ts 'M63-AC3' doneView (final checks, 'Feature branch: <branch>', 'Nothing was merged or pushed.'); featureFinish.structure.test.ts testIDs feature-done/final-checks/branch/nothing-merged -- .harness/evidence/M63/T2-verifier.log"
           ]
@@ -40583,7 +40586,7 @@
         {
           "id": "M63-AC4",
           "text": "End of batch (AC104): `cd server && bun run typecheck` and the full server `bun test` suite run in foreground groups of about 20 files (never in the background), and `cd mobile && bun run typecheck` and the full mobile `bun test` suite, all pass with counts recorded; single jobs outside a feature behave exactly as before (the existing job tests pass unedited); every existing test edited since M53's Baseline had the owner's OK and is listed by commit in requirements Decisions.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server typecheck 0, full server suite 1819/0 in 15 foreground groups, 196 files (T3 at ea2dd388) -- .harness/evidence/M63/T3-summary.md",
             "mobile typecheck 0, full mobile suite 1284/0, 103 files (T5 at 78765a8b) -- .harness/evidence/M63/T5-summary.md, T5-verifier.log",
@@ -40705,7 +40708,26 @@
           "packet": ".harness/tasks/M63-T5.md"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "ea5f2fc8..2b3036a4",
+          "artifact": null,
+          "validation_log": null,
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "ORDINARY_IMPLEMENTATION",
+          "tier_note": "T1/T3/T4/T5 Cheap/haiku, T2 Mid/sonnet -> sonnet",
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          },
+          "note": "Full milestone scope; per-criterion AC1-AC4 PASS; reviewer reran mobile typecheck + full mobile suite 1284/0 (103 files); server suite credited from T3 group logs after checking (15 groups sum 1819/0, 196 files = repo count, no server change after T3); only existing test edited is stackChildren.test.ts 8->9 (78765a8b, owner OK in Decisions); no architecture drift."
+        }
+      ],
       "findings": [],
       "validation": [
         {
