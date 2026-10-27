@@ -449,13 +449,19 @@ export interface FeatureView {
   /** FR103: the plan waiting for approval. */
   plan?: FeaturePlanView | FeatureTooBigPlanView;
   /** FR103: plans the owner rejected, each with the note. */
-  plan_rejections?: Array<{ plan: FeaturePlanView | FeatureTooBigPlanView; note: string }>;
+  plan_rejections?: Array<{ plan: FeaturePlanView | FeatureTooBigPlanView; note: string; /** FR108: when the owner rejected the plan (ISO time). */ at?: string }>;
+  /** FR108: when the owner approved the plan (the `plan` is the approved list) (ISO time). */
+  plan_approved_at?: string;
   /** FR104: the git branch made in the project folder when the plan was approved. */
   branch?: string;
   /** FR104: the project's commit the branch was made from. */
   base_commit?: string;
   /** FR104: the jobs made so far, in plan order. */
-  jobs?: Array<{ id: string; title: string }>;
+  jobs?: Array<{ id: string; title: string; /** FR108: how the job ended; only "approved" is recorded so far (M60 adds the pausing outcomes). */ outcome?: "approved"; /** FR108: when the job ended (ISO time). */ ended_at?: string }>;
+  /** FR108: every job made for the feature: the handoff note and the planned and rewritten request, with the time. */
+  job_requests?: Array<{ index: number; job_id: string; planned_request: string; request_rewrite: { outcome: "rewritten" } | { outcome: "fell_back"; reason: string }; handoff_note: string; /** FR108: the exact request the job was made with (the planned request when the rewrite fell back). */ rewritten_request?: string; at: string }>;
+  /** FR108: every feature-model call: its FR41 log line (step, model, attempt, wall_ms, outcome, ...) with the time. */
+  model_calls?: Array<{ at: string; line: Record<string, unknown> }>;
   /** FR104: the 1-based number of the job the feature is on. */
   current_job?: number;
   /** FR104: exactly `job <n> of <m>`. */

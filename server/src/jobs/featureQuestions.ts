@@ -4,7 +4,7 @@
  */
 
 import { buildCodeMap, listScenarioNames } from "./codeMap";
-import type { Feature, FeatureQuestion, FeatureStore } from "./featureStore";
+import { featureCallLogger, type Feature, type FeatureQuestion, type FeatureStore } from "./featureStore";
 import { readServerStepLibrary } from "./stepLibrary";
 import { readStepLibrary } from "./scenarios";
 
@@ -78,7 +78,9 @@ export type FeatureModelChat = (
   format: Record<string, unknown>,
   attempt: number,
   step?: "feature_question" | "feature_plan" | "feature_rewrite",
-  onWait?: (waiting: boolean) => void
+  onWait?: (waiting: boolean) => void,
+  /** FR108: receives the call's FR41 log line (the same object that is logged). */
+  onLog?: (line: Record<string, unknown>) => void
 ) => Promise<string>;
 
 export interface FeatureQuestionDeps {
@@ -154,7 +156,7 @@ export async function runFeatureQuestion(deps: FeatureQuestionDeps, id: string):
     ];
     let detail = "";
     for (let attempt = 1; attempt <= MAX_FEATURE_QUESTION_ATTEMPTS; attempt++) {
-      const content = await deps.chat(messages, FEATURE_QUESTION_SCHEMA as unknown as Record<string, unknown>, attempt, undefined, featureWaitSignal(deps, id, stillAsking));
+      const content = await deps.chat(messages, FEATURE_QUESTION_SCHEMA as unknown as Record<string, unknown>, attempt, undefined, featureWaitSignal(deps, id, stillAsking), featureCallLogger(store, id));
       let parsed: unknown;
       try {
         parsed = JSON.parse(content);

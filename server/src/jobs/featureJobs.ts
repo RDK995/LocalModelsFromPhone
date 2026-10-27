@@ -55,6 +55,15 @@ export function startFeatureJob(
   const updated = deps.store.update(feature.id, {
     state: "running",
     jobs: [...(feature.jobs ?? []), { id: job.id, title: planned.title }],
+    // FR108: with the rewrite path, every handoff note and rewritten request is kept on the feature's record.
+    ...(made
+      ? {
+          job_requests: [
+            ...(feature.job_requests ?? []),
+            { index, job_id: job.id, ...made.record, rewritten_request: made.request, at: new Date().toISOString() },
+          ],
+        }
+      : {}),
     current_job: index,
     progress: `job ${index} of ${total}`,
   });
@@ -80,7 +89,15 @@ export async function onFeatureJobApproved(deps: FeatureApprovalDeps, job: Job):
   if (!link) return;
   const feature = deps.store.get(link.id);
   if (!feature) return;
+  // FR108: this job's outcome. M60 records the pausing outcomes (stuck, not agreed, thrown away).
+  const endedAt = new Date().toISOString();
+  const markApproved = () => {
+    const fresh = deps.store.get(feature.id);
+    if (!fresh) return;
+    deps.store.update(feature.id, { jobs: (fresh.jobs ?? []).map((j) => (j.id === job.id ? { ...j, outcome: "approved" as const, ended_at: endedAt } : j)) });
+  };
   const pause = (reason: string) => void deps.store.update(feature.id, { state: "paused", pause_reason: reason });
+  markApproved();
   try {
     const folder = deps.projectFolder(feature.project);
     if (folder === null) throw new Error(`the project "${feature.project}" can no longer be found`);

@@ -4,7 +4,7 @@
  */
 
 import { buildFeatureQuestionPrompt, featureWaitSignal, type FeatureQuestionDeps } from "./featureQuestions";
-import type { Feature, FeaturePlan, FeatureTooBigPlan } from "./featureStore";
+import { featureCallLogger, type Feature, type FeaturePlan, type FeatureTooBigPlan } from "./featureStore";
 import { checkProposal, proposalSchema, readStepLibrary, readStepLibraryEntries, renderFeature, renderPlainText, type Proposal } from "./scenarios";
 import { readServerStepLibrary } from "./stepLibrary";
 
@@ -184,7 +184,7 @@ export async function runFeaturePlan(deps: FeatureQuestionDeps, id: string): Pro
     ];
     let detail = "";
     for (let attempt = 1; attempt <= MAX_FEATURE_PLAN_ATTEMPTS; attempt++) {
-      const content = await deps.chat(messages, schema, attempt, "feature_plan", featureWaitSignal(deps, id, stillPlanning));
+      const content = await deps.chat(messages, schema, attempt, "feature_plan", featureWaitSignal(deps, id, stillPlanning), featureCallLogger(store, id));
       let parsed: unknown;
       try {
         parsed = JSON.parse(content);

@@ -3681,7 +3681,8 @@ export class JobService {
     format: Record<string, unknown>,
     attempt: number,
     step: "feature_question" | "feature_plan" | "feature_rewrite" = "feature_question",
-    onWait?: (waiting: boolean) => void
+    onWait?: (waiting: boolean) => void,
+    onLog?: (line: Record<string, unknown>) => void
   ): Promise<string> {
     let waited = false;
     const signalWait = (): void => {
@@ -3714,7 +3715,7 @@ export class JobService {
         }
       }
       const request: OllamaChatRequest = { model, messages, format, options: { num_ctx: numCtx }, think: true };
-      return await this.chatLogged(request, step as JobCallLog["step"], attempt);
+      return await this.chatLogged(request, step as JobCallLog["step"], attempt, undefined, undefined, undefined, onLog);
     } finally {
       this.featureCallActive = false;
       this.featureCallsPending--;
@@ -3782,7 +3783,7 @@ export class JobService {
   }
 
   /** `chat` that also writes the FR41 log line for the request. */
-  private async chatLogged(request: OllamaChatRequest, step: JobCallLog["step"], attempt: number, signal?: AbortSignal, sink?: ReplySink, live?: LiveCall): Promise<string> {
+  private async chatLogged(request: OllamaChatRequest, step: JobCallLog["step"], attempt: number, signal?: AbortSignal, sink?: ReplySink, live?: LiveCall, onLog?: (line: Record<string, unknown>) => void): Promise<string> {
     const startedAt = Date.now();
     let content = "";
     let thinkingChars = 0;
@@ -3825,7 +3826,7 @@ export class JobService {
           eval_duration: last?.eval_duration ?? null,
         };
       }
-      this.log({
+      const line: JobCallLog = {
         step,
         model: request.model,
         think: request.think,
@@ -3838,7 +3839,9 @@ export class JobService {
         eval_duration: last?.eval_duration ?? null,
         thinking_chars: thinkingChars,
         outcome,
-      });
+      };
+      this.log(line);
+      onLog?.(line as unknown as Record<string, unknown>);
     }
   }
 

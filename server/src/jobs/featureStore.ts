@@ -6,6 +6,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFile
 import { homedir } from "os";
 import { join } from "path";
 import type { FeatureCheckRun, FeatureState } from "@shared/api";
+import type { RequestRewrite } from "./jobStore";
 import type { Proposal } from "./scenarios";
 
 export const DEFAULT_FEATURES_DIR = join(homedir(), ".phone-models", "features");
@@ -56,13 +57,28 @@ export interface Feature {
   /** FR103: the plan waiting for approval. Absent before planning. */
   plan?: FeaturePlan | FeatureTooBigPlan;
   /** FR103: plans the owner rejected, each with their note (written by plan rejection). */
-  plan_rejections?: { plan: FeaturePlan | FeatureTooBigPlan; note: string }[];
+  plan_rejections?: { plan: FeaturePlan | FeatureTooBigPlan; note: string; /** FR108: when the owner rejected it. */ at?: string }[];
+  /** FR108: when the owner approved the plan (so `plan` is the approved list). */
+  plan_approved_at?: string;
   /** FR104: the git branch made in the project folder when the plan was approved. */
   branch?: string;
   /** FR104: the project's commit the branch was made from. */
   base_commit?: string;
   /** FR104: the jobs made so far, in plan order. */
-  jobs?: { id: string; title: string }[];
+  jobs?: {
+    id: string;
+    title: string;
+    /** FR108: how the job ended. Only "approved" is recorded here; M60 records the pausing outcomes (stuck, not agreed, thrown away). */
+    outcome?: "approved";
+    ended_at?: string;
+  }[];
+  /**
+   * FR108: every job made with the feature model's rewrite: planned and rewritten request and handoff note, with the time.
+   * `rewritten_request` is the exact request the job was made with (the planned request when the rewrite fell back).
+   */
+  job_requests?: { index: number; job_id: string; planned_request: string; request_rewrite: RequestRewrite; handoff_note: string; rewritten_request?: string; at: string }[];
+  /** FR108: every feature-model call's FR41 log line, with the time. */
+  model_calls?: { at: string; line: Record<string, unknown> }[];
   /** FR104: the 1-based number of the job the feature is on. */
   current_job?: number;
   /** FR104: exactly `job <n> of <m>`. */
@@ -162,3 +178,11 @@ export function featureHoldingProject(store: FeatureStore, projectName: string):
 
 /** FR100: the exact words a held project is refused with. */
 export const projectHeldReason = (feature: Feature): string => `This project has a feature underway: ${feature.title}`;
+
+/** FR108: the `onLog` a feature's model call passes on: appends the call's FR41 log line, with the time, to the feature's record (fresh read). */
+export function featureCallLogger(store: FeatureStore, id: string): (line: Record<string, unknown>) => void {
+  return (line) => {
+    const fresh = store.get(id);
+    if (fresh) store.update(id, { model_calls: [...(fresh.model_calls ?? []), { at: new Date().toISOString(), line }] });
+  };
+}

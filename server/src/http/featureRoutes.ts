@@ -216,7 +216,7 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
         try {
           if (folder === null) throw new Error(`The project "${feature.project}" can no longer be found.`);
           const made = await createFeatureBranch(folder, feature.id);
-          running = store.update(feature.id, { state: "running", branch: made.branch, base_commit: made.base_commit });
+          running = store.update(feature.id, { state: "running", branch: made.branch, base_commit: made.base_commit, plan_approved_at: new Date().toISOString() });
         } catch (error) {
           const reason = `The feature's branch could not be made: ${error instanceof Error ? error.message : String(error)}`;
           store.update(feature.id, { state: "paused", pause_reason: reason });
@@ -260,7 +260,7 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
         if (feature.state !== "waiting_for_plan_approval" || !feature.plan) {
           return fail("not_waiting_for_approval", "The feature is not waiting for you to approve a plan.", 409);
         }
-        const plan_rejections = [...(feature.plan_rejections ?? []), { plan: feature.plan, note: note.trim() }];
+        const plan_rejections = [...(feature.plan_rejections ?? []), { plan: feature.plan, note: note.trim(), at: new Date().toISOString() }];
         if (plan_rejections.length >= MAX_PLAN_REJECTIONS) {
           return json(store.update(feature.id, { state: "not_agreed", plan_rejections }));
         }
