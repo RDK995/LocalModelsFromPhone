@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M62",
+  "current_milestone": "M63",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -40395,16 +40395,19 @@
       "architecture": "C1, C2",
       "requirements": [],
       "traces": "FR103, FR105, FR108, AC103",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "94fe54a38582d5853111911642299ffc1070a934 on m62-feature-plan-approval-phone",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M62.md",
+        "result": "RECORDED: 11 of 14 files attributed (3 unmapped = owner's untracked reports/research_notes), C1 + C2, 4 edges (C1->C2 x2, C2->C4 x2); claim mismatch 1: C1 Location says mobile/app/ but routes live under mobile/src/app/ (+ mobile/src/ui/, mobile/src/app-routing/)"
+      },
       "criteria": [
         {
           "id": "M62-AC1",
           "text": "Mobile tests show the feature screen shows the proposed list (titles, requests, \"builds on\") and the feature checks in plain text with Approve and Reject with a note, and sends each (AC103).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "mobile/src/ui/featurePlan.test.ts 'M62-AC1: planView plan' + 'M62-AC1: send helpers'; mobile/src/app-routing/featurePlan.structure.test.ts testIDs + send-helper presses; mobile/src/api/clientFeaturePlan.test.ts (approve/reject/stop POSTs) -- .harness/evidence/M62-T2-verifier.log, .harness/evidence/M62-T1-verifier.log"
           ]
@@ -40412,7 +40415,7 @@
         {
           "id": "M62-AC2",
           "text": "Mobile tests show a \"too big\" answer is shown with its suggested split and offers Reject with a note and Stop, never Approve (AC103).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "mobile/src/ui/featurePlan.test.ts 'M62-AC2: planView too big' (actions reject+stop, no approve); featurePlan.structure.test.ts 'the too-big branch has no approve button' -- .harness/evidence/M62-T2-verifier.log"
           ]
@@ -40420,7 +40423,7 @@
         {
           "id": "M62-AC3",
           "text": "Mobile tests show a running feature's job list with each job's state and \"job n of m\", and that tapping a feature job opens its existing job screen (AC103).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "mobile/src/ui/featurePlan.test.ts featureJobRows state words + index fallback; featurePlan.structure.test.ts 'job rows push /job/' and feature-progress line (progress passthrough is source-presence only; featureStateLabel 'Running, job n of m' from M61) -- .harness/evidence/M62-T2-verifier.log"
           ]
@@ -40428,7 +40431,7 @@
         {
           "id": "M62-AC4",
           "text": "Mobile tests show a feature job's job screen shows the rewritten request with the planned one beneath it when its questions or scenarios reach the owner (AC103).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "mobile/src/ui/featureJobRequest.test.ts (6 cases) + mobile/src/app-routing/featureJobRequest.structure.test.ts (planned line after {job.request}, gated on questions/proposal) -- .harness/evidence/M62-T3-verifier.log"
           ]
@@ -40502,7 +40505,26 @@
           "packet": ".harness/tasks/M62-T2.md"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "94fe54a3..ee03c7b5",
+          "artifact": null,
+          "validation_log": ".harness/evidence/M62-review.log",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "ORDINARY_IMPLEMENTATION",
+          "tier_note": "T1+T3 Cheap/haiku, T2 Mid/sonnet -> sonnet",
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          },
+          "note": "Full milestone scope; per-criterion AC1-AC4 PASS; reviewer reran focused set 86/0 over 10 mobile files, typecheck clean; no existing test edited (only existing-code change in featureScreen.ts is exporting toResult). Weak spot accepted: job n of m line asserted present in source, not its wording (wording from M61 featureStateLabel)."
+        }
+      ],
       "findings": [],
       "validation": [
         {

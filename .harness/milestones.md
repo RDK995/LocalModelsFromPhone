@@ -2222,7 +2222,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason ORDINARY_IMPLEMENTATION: T1 Cheap/
 
 ## M62 — On the phone, the proposed job list and feature checks can be approved or sent back with a note, and a feature job opens its job screen with the rewritten request
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2236,12 +2236,14 @@ C1, C2
 
 ### As-Built
 
+.harness/as-built/M62.md — RECORDED: 11 of 14 files attributed (3 unmapped = owner's untracked reports/research_notes), C1 + C2, 4 edges (C1->C2 x2, C2->C4 x2); claim mismatch 1: C1 Location says mobile/app/ but routes live under mobile/src/app/ (+ mobile/src/ui/, mobile/src/app-routing/)
+
 ### Acceptance Criteria
 
-- [ ] **M62-AC1**: Mobile tests show the feature screen shows the proposed list (titles, requests, "builds on") and the feature checks in plain text with Approve and Reject with a note, and sends each (AC103).
-- [ ] **M62-AC2**: Mobile tests show a "too big" answer is shown with its suggested split and offers Reject with a note and Stop, never Approve (AC103).
-- [ ] **M62-AC3**: Mobile tests show a running feature's job list with each job's state and "job n of m", and that tapping a feature job opens its existing job screen (AC103).
-- [ ] **M62-AC4**: Mobile tests show a feature job's job screen shows the rewritten request with the planned one beneath it when its questions or scenarios reach the owner (AC103).
+- [x] **M62-AC1**: Mobile tests show the feature screen shows the proposed list (titles, requests, "builds on") and the feature checks in plain text with Approve and Reject with a note, and sends each (AC103).
+- [x] **M62-AC2**: Mobile tests show a "too big" answer is shown with its suggested split and offers Reject with a note and Stop, never Approve (AC103).
+- [x] **M62-AC3**: Mobile tests show a running feature's job list with each job's state and "job n of m", and that tapping a feature job opens its existing job screen (AC103).
+- [x] **M62-AC4**: Mobile tests show a feature job's job screen shows the rewritten request with the planned one beneath it when its questions or scenarios reach the owner (AC103).
 
 ### Baseline
 
@@ -2265,6 +2267,8 @@ Tasks:
 `cd mobile && bun test src/api/clientFeaturePlan.test.ts src/api/clientFeatures.test.ts src/ui/featurePlan.test.ts src/app-routing/featurePlan.structure.test.ts src/ui/featureScreen.test.ts src/app-routing/featureScreen.structure.test.ts src/ui/featureJobRequest.test.ts src/app-routing/featureJobRequest.structure.test.ts src/app-routing/jobQuestionFlow.structure.test.ts src/app-routing/jobsScreens.structure.test.ts && bun run typecheck (focused only; full suites at batch end, M63)`
 
 ### Review
+
+Cycle 1: PASS (tier Mid, model sonnet, reason ORDINARY_IMPLEMENTATION: T1+T3 Cheap/haiku, T2 Mid/sonnet); diff 94fe54a3..ee03c7b5, full milestone scope; per-criterion AC1/AC2/AC3/AC4 PASS; findings 0/0/0; reviewer reran focused set 86/0 over 10 mobile files, typecheck clean, no existing test edited. Weak spot accepted: "job n of m" line asserted present, not its wording (wording from M61). Log .harness/evidence/M62-review.log.
 
 ### Review Cycles
 
