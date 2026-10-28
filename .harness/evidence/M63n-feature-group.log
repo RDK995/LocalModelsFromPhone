@@ -1,0 +1,39 @@
+GROUP 1 (http 1-10) COMMIT 71c6c1ab8ffa3d4f5b7a12150fa14a90a98250a5
+COMMAND: cd server && bun test <files>
+bun test v1.4.0 (1381054db)
+
+ 45 pass
+ 0 fail
+ 437 expect() calls
+Ran 45 tests across 10 files. [62.05s]
+EXIT STATUS: 0
+=== GROUP 2 (http 11-20) ===
+COMMAND: cd server && bun test <files>
+bun test v1.4.0 (1381054db)
+
+ 63 pass
+ 0 fail
+ 736 expect() calls
+Ran 63 tests across 10 files. [130.42s]
+EXIT STATUS: 0
+=== GROUP 3 (http 21-28) ===
+COMMAND: cd server && bun test <files>
+bun test v1.4.0 (1381054db)
+
+ 39 pass
+ 0 fail
+ 358 expect() calls
+Ran 39 tests across 8 files. [71.59s]
+EXIT STATUS: 0
+=== GROUP 4 (jobs, 8 files) ===
+COMMAND: cd server && bun test <files>
+bun test v1.4.0 (1381054db)
+
+ 67 pass
+ 0 fail
+ 294 expect() calls
+Ran 67 tests across 12 files. [4.20s]
+EXIT STATUS: 0
+=== TSC ===
+COMMAND: cd server && bunx tsc --noEmit -p .
+EXIT STATUS: 0

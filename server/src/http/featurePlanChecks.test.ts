@@ -225,15 +225,18 @@ describe("feature checks call (M63h, FR112)", () => {
     }
   });
 
-  it("M63h-AC3: three bad checks answers pause the feature with the reason; the plan is not stored", async () => {
+  it("M63h-AC3: three bad checks answers lead to a fix-up, and three bad fix-up answers pause the feature at the fix-up; the plan is not stored", async () => {
     const before = chatRequests().length;
-    const id = await newFeature([ENOUGH, PLAN, NO_CHECK_FOR_2, THREE_FOR_1, SAME_NAME, GOOD]);
+    const id = await newFeature([ENOUGH, PLAN, NO_CHECK_FOR_2, THREE_FOR_1, SAME_NAME, NO_CHECK_FOR_2, NO_CHECK_FOR_2, NO_CHECK_FOR_2]);
     const f = await inState(id, "paused");
-    expect(f.pause_reason).toBe("The feature model's checks did not fit the expected form 3 times: two feature checks have the same name.");
+    expect(f.pause_reason.startsWith("The checks fix-up (feature checks for ")).toBe(true);
+    expect(f.pause_reason).toContain("did not fit the expected form 3 times");
+    expect(f.pause_choices).toEqual(["try_again", "carry_on", "stop"]);
     expect(f.plan).toBeUndefined();
     await Bun.sleep(150);
-    expect(chatRequests().length - before).toBe(5);
-    expect(f.checks_proposals.length).toBe(3);
+    expect(chatRequests().length - before).toBe(8);
+    expect(f.checks_proposals.length).toBe(6);
+    expect(f.checks_proposals.slice(3).every((p: any) => p.fixup === true)).toBe(true);
     end(id);
   });
 
