@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M64",
+  "current_milestone": "M63f",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -111,7 +111,8 @@
     "FR106": "M60",
     "FR108": "M63",
     "FR109": "M63c",
-    "FR110": "M63a"
+    "FR110": "M63a",
+    "FR111": "M63f"
   },
   "milestones": {
     "M1": {
@@ -41528,13 +41529,115 @@
         "Size/shape: 4 criteria (run it); shape OK (mobile tests over the real Features tab, plus the batch's mobile typecheck and full suite). Operational signals: none."
       ]
     },
+    "M63f": {
+      "id": "M63f",
+      "title": "Jobs is reached only by tapping a project: the menu has no Jobs entry, the heading is the project's name, and there is no project filter row",
+      "outcome": "FR111 on the phone, its way in and heading (AC111 navigation part). The \u2630 menu (conversations list in coding mode) no longer lists Jobs: it shows Projects, Models and Settings. Tapping a project on the Projects screen (FR89) is the only way to the Jobs screen, which opens on the Features tab and always shows that one project: the screen heading is the project's name instead of \"Jobs\" on both tabs, on one line, cut off with \"\u2026\" when too long; the back control to Projects stays as today. The row of project choices (\"All\" and one per project) is removed and the Features | Jobs tab bar (FR109 *Look*) sits directly under the header; both tabs list only that project's features and single jobs. Opening the Jobs screen without a project (for example an old /jobs link) goes to the Projects screen instead. Existing tests (AC112): an existing test may be updated only where it pins the removed behaviour (the filter row and \"All\"; the \u2630 menu's Jobs entry; the \"Jobs\" heading; \"Pick a project\" messages; cards naming a project under \"All\"; owner OK 2026-10-28, \"Yes, update them\"), and each such edit is listed by file and test name in Evidence; any other existing-test edit needs the owner's OK first - stop and ask. New tests are added freely. Focused tests only in this milestone (owner 2026-10-18); mobile typecheck and the full mobile suite run once, at the end of the batch (AC112, M63g). Server code is not changed (AC112); phone only (C1). Signals: none (C1, about 3-4 production files: mobile/src/app/_layout.tsx, the header menu helper (headerMenu.ts JOBS_ITEM), mobile/src/app/jobs.tsx, possibly mobile/src/app/projects.tsx; 3 worker tasks).",
+      "architecture": "C1",
+      "requirements": [
+        "FR111"
+      ],
+      "traces": "FR111, FR89, FR90, FR85, FR109, AC111, AC112",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63f-AC1",
+          "text": "Mobile tests show the \u2630 menu (conversations list in coding mode) lists Projects, Models and Settings and has no Jobs entry (AC111).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63f-AC2",
+          "text": "Mobile tests show tapping a project on the Projects screen opens the Jobs screen on the Features tab with that project's name as the heading on both tabs, on one line, cut off with \"\u2026\" when too long, and the back control to Projects unchanged (AC111).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63f-AC3",
+          "text": "Mobile tests show the Jobs screen has no project filter row and no \"All\" choice, the Features | Jobs tab bar sits directly under the header, and both tabs list only the tapped project's features and single jobs (AC111).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63f-AC4",
+          "text": "Mobile tests show opening the Jobs screen without a project (for example an old /jobs link) goes to the Projects screen instead (AC111).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [],
+      "complexity_signals": [],
+      "ordering_decision": "Planned 2026-10-28 after requirements commit e0cc3dfe (FR111, AC111-AC112, AC105 amended), inserted before M64 (suffixed after M63e, not renumbered). Order M63f (phone: one way in - no menu Jobs, project tap opens a one-project Jobs screen headed by the project's name, no filter row, no-project opens Projects; AC111 navigation/heading part) -> M63g (phone: forms, empty states, delete-all and cards act on the one project with no 'All' leftovers, then the batch's mobile typecheck and full mobile suite, AC111 rest + AC112) -> M64 (Mac readiness re-check, no restart expected; then live phone redo from step 0 reaching Jobs by tapping m52-ts, AC105). Entry point and heading first because they are what the owner sees at step 0 and they remove the filter state the second slice's leftovers hang off; the batch-closing suite sits with the last slice as in M63c and M63e. Split into two slices so each is independently reviewable (navigation/heading vs per-project actions), each about 2-4 production files.",
+      "plan": null,
+      "planning_notes": [
+        "Size/shape: 4 criteria (run it); shape OK (mobile tests over the real Projects -> Jobs route, header menu and Jobs screen, as M51zzzb and M63b). Operational signals: none."
+      ]
+    },
+    "M63g": {
+      "id": "M63g",
+      "title": "The Jobs screen's forms, empty states, Delete all and feature cards act on its one project, and the batch's full mobile suite passes",
+      "outcome": "FR111 on the phone, the one project throughout (AC111 rest), then the end of batch (AC112). Both tabs' empty states say so in words naming the project. New feature and New job always ask in the screen's project and follow FR99's other rules (hidden with words when the project is not ready; a project held by a feature still refuses as FR100 says); the \"Pick a project to start a job\" and \"Pick a project to start a feature\" messages go. \"Delete all dead jobs\" (FR98, FR110) acts on that project's dead single jobs only, and its confirmation names the project. Feature cards never name a project (the 'project only under \"All\"' detail of FR109 *Look* goes). Everything AC106 and AC109 prove still holds apart from what FR111 removes (filter, \"All\", menu entry, \"Jobs\" heading). Accepted side effect (FR111): a job whose project is not in the Mac's project list is no longer visible on the phone; it stays on the Mac unchanged - nothing is built for it. Then AC112: mobile typecheck and the full mobile suite pass with counts recorded. Existing tests (AC112): an existing test may be updated only where it pins the removed behaviour (the filter row and \"All\"; the \u2630 menu's Jobs entry; the \"Jobs\" heading; \"Pick a project\" messages; cards naming a project under \"All\"; owner OK 2026-10-28, \"Yes, update them\"), and each such edit is listed by file and test name in Evidence; any other existing-test edit needs the owner's OK first - stop and ask. New tests are added freely. Focused tests only in this milestone (owner 2026-10-18); mobile typecheck and the full mobile suite run once, at the end of the batch (AC112, M63g). Server code is not changed (AC112); phone only (C1). Signals: none (C1, about 2-3 production files: mobile/src/app/jobs.tsx, mobile/src/ui/featureCards.ts, the delete-all link helper; 3 worker tasks; one outcome plus its batch-closing check, as M63c and M63e).",
+      "architecture": "C1",
+      "requirements": [],
+      "traces": "FR111, FR98, FR99, FR100, FR109, FR110, AC111, AC112",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63g-AC1",
+          "text": "Mobile tests show both tabs' empty states name the project, and New feature and New job always ask in the screen's project with no \"Pick a project to start a job\" or \"Pick a project to start a feature\" message, stay hidden with words when the project is not ready, and a project held by a feature still refuses as FR100 says (AC111).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63g-AC2",
+          "text": "Mobile tests show \"Delete all dead jobs\" asks for confirmation naming the project and deletes only that project's dead single jobs (AC111).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63g-AC3",
+          "text": "Mobile tests show feature cards never name a project, and everything AC106 and AC109 prove still holds apart from what FR111 removes (filter, \"All\", menu entry, \"Jobs\" heading) (AC111).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63g-AC4",
+          "text": "End of batch (AC112): `cd mobile && bun run typecheck` and the full mobile `bun test` suite pass with counts recorded; every existing test edited since M63f's Baseline pins the removed behaviour (the filter row and \"All\"; the \u2630 menu's Jobs entry; the \"Jobs\" heading; \"Pick a project\" messages; cards naming a project under \"All\") and is listed by file and test name in Evidence, no other existing test was edited without the owner's OK, and `git diff <M63f Baseline> HEAD -- server/` is empty (server code not changed).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [],
+      "complexity_signals": [],
+      "ordering_decision": "Planned 2026-10-28 after requirements commit e0cc3dfe (FR111, AC111-AC112, AC105 amended), inserted before M64 (suffixed after M63e, not renumbered). Order M63f (phone: one way in - no menu Jobs, project tap opens a one-project Jobs screen headed by the project's name, no filter row, no-project opens Projects; AC111 navigation/heading part) -> M63g (phone: forms, empty states, delete-all and cards act on the one project with no 'All' leftovers, then the batch's mobile typecheck and full mobile suite, AC111 rest + AC112) -> M64 (Mac readiness re-check, no restart expected; then live phone redo from step 0 reaching Jobs by tapping m52-ts, AC105). Entry point and heading first because they are what the owner sees at step 0 and they remove the filter state the second slice's leftovers hang off; the batch-closing suite sits with the last slice as in M63c and M63e. Split into two slices so each is independently reviewable (navigation/heading vs per-project actions), each about 2-4 production files.",
+      "plan": null,
+      "planning_notes": [
+        "Size/shape: 4 criteria (run it); shape OK (mobile tests over the real Jobs screen calling the real client, plus the batch's mobile typecheck and full suite). Operational signals: none."
+      ]
+    },
     "M64": {
       "id": "M64",
       "title": "A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go",
-      "outcome": "AC105. Proof only. A read-only readiness check first (server and bundle host serve the M53-M63e code, iPhone online); any server restart is asked for and done only with the owner's OK. Then the owner on their iPhone in Expo Go asks for a small feature of 2-3 jobs in a TypeScript project from the kit, answers its questions, approves the list and checks, approves each job's checks and signs each off, and the feature reaches *done* (pause choices may be used). Screenshots of each stage and the feature record are filed under `.harness/evidence/M64/`; a read-only check confirms the feature branch exists with every approved job and was not merged or pushed. If the feature cannot reach *done*, the run stops and the owner decides what next \u2014 a failed step is recorded and brought to the owner, not repeated until it passes. Signals: IMPLEMENTATION_PLUS_LIVE_PROOF \u2014 one signal, proof only (no implementation), not split, as M52.",
+      "outcome": "AC105. Proof only. A read-only readiness check first (server and bundle host serve the M53-M63g code, iPhone online); any server restart is asked for and done only with the owner's OK. Then the owner on their iPhone in Expo Go asks for a small feature of 2-3 jobs in a TypeScript project from the kit, answers its questions, approves the list and checks, approves each job's checks and signs each off, and the feature reaches *done* (pause choices may be used). Screenshots of each stage and the feature record are filed under `.harness/evidence/M64/`; a read-only check confirms the feature branch exists with every approved job and was not merged or pushed. If the feature cannot reach *done*, the run stops and the owner decides what next \u2014 a failed step is recorded and brought to the owner, not repeated until it passes. Signals: IMPLEMENTATION_PLUS_LIVE_PROOF \u2014 one signal, proof only (no implementation), not split, as M52.",
       "architecture": "C1, C2, C4, C5, C7, C8, C9, C16",
       "requirements": [],
-      "traces": "AC105, FR100-FR109",
+      "traces": "AC105, FR100-FR109, FR111",
       "status": "BLOCKED",
       "review_cycles": 0,
       "review_override": null,
@@ -41543,7 +41646,7 @@
       "criteria": [
         {
           "id": "M64-AC1",
-          "text": "A read-only readiness check, before the phone run, records that the server and the bundle host serve the M53-M63e code and the iPhone is reachable; any server restart is asked for first and done only with the owner's OK (AC105).",
+          "text": "A read-only readiness check, before the phone run, records that the server and the bundle host serve the M53-M63g code and the iPhone is reachable; any server restart is asked for first and done only with the owner's OK (AC105).",
           "status": "PENDING",
           "evidence": [
             ".harness/evidence/M64/readiness.md (T1, NOT READY: server stale, GET /v1/features 404)",
@@ -41557,7 +41660,7 @@
         },
         {
           "id": "M64-AC2",
-          "text": "On the owner's iPhone in Expo Go, step 0 starts with the owner checking the Features tab and, once a feature exists, its closed and open card against the D-Tabs mockup (if they do not match, the run stops there and the owner decides what next); then a small feature of 2-3 jobs is asked for in a TypeScript project from the kit, its questions answered, its list and checks approved, each job's checks approved and each job signed off, and the feature reaches *done* (pause choices may be used); screenshots of each stage and the feature record are filed under `.harness/evidence/M64/` (AC105).",
+          "text": "On the owner's iPhone in Expo Go, step 0 starts with the owner reaching the Jobs screen by tapping m52-ts on Projects and checking that the heading shows the project's name and no project filter row is shown, then checking the Features tab and, once a feature exists, its closed and open card against the D-Tabs mockup (if they do not match, the run stops there and the owner decides what next); then a small feature of 2-3 jobs is asked for in a TypeScript project from the kit, its questions answered, its list and checks approved, each job's checks approved and each job signed off, and the feature reaches *done* (pause choices may be used); screenshots of each stage and the feature record are filed under `.harness/evidence/M64/` (AC105).",
           "status": "PENDING",
           "evidence": []
         },
@@ -41796,7 +41899,8 @@
         "2026-10-28: the owner's step-0 pause (tabs/cards not like the D-Tabs mockup) is resolved by requirements 53f0b6b9 (FR109 Look, AC109-AC110, AC105 amended: redone from step 0 after AC109-AC110 pass, with the owner's look-check at step 0). M63d (tab bar) -> M63e (cards + batch mobile suite) planned before M64. M64 stays BLOCKED (fifth time) waiting on: M63d and M63e DONE; then a read-only Mac readiness re-check (bundle host must serve M63d/M63e; no server restart expected since the batch is phone only - any restart needs the owner's OK first); then the owner's phone session from step 0 with the rewritten step list. M64-AC1 wording 'M53-M63c' -> 'M53-M63e'; M64-AC2 adds the step-0 look-check.",
         "2026-10-28: fifth BLOCKED resolved - its precondition (M63d and M63e DONE) is met: M63d DONE 3cc808b3, M63e DONE d0755b08. M64 lifted to IN_PROGRESS; branch m64-feature-live-phone fast-forwarded de9e6cd4 -> d0755b08. Next: read-only readiness re-check (M64-T7, no restart), then the owner's phone session from step 0 with the look-check.",
         "Phone steps rewritten again 2026-10-28 after M63d/M63e: step 0 look-check (tab bar vs D-Tabs mockup) and step 4 card-check (closed and open card vs mockup) folded in; labels from readiness-T7.md. Full list in milestones.md M64 Follow-ups.",
-        "BLOCKED 2026-10-28, sixth time, on the owner's phone session from step 0 (M64-AC2): Mac READY with no restart (M64-T7, readiness-T7.md, verifier PASS). Next phase files screenshots + feature record (GET /v1/features/<id>) and runs the read-only branch check (M64-AC3), then REVIEW."
+        "BLOCKED 2026-10-28, sixth time, on the owner's phone session from step 0 (M64-AC2): Mac READY with no restart (M64-T7, readiness-T7.md, verifier PASS). Next phase files screenshots + feature record (GET /v1/features/<id>) and runs the read-only branch check (M64-AC3), then REVIEW.",
+        "2026-10-28 08:18 owner step-0 pause (one project per Jobs screen, recorded 6e00bcb3) resolved by requirements e0cc3dfe (FR111, AC111-AC112, AC105 amended; owner OK 'Yes, update them' for old tests pinning chips/All/menu Jobs/'Jobs' heading/'Pick a project'/cards naming a project). M63f (one way in + heading + no filter row) -> M63g (one project throughout + batch mobile suite, AC112) planned before M64. M64 stays BLOCKED (seventh time) waiting on: M63f and M63g DONE; then a read-only Mac readiness re-check (bundle host must serve M63f/M63g; no server restart expected since the batch is phone only - any restart needs the owner's OK first); then the owner's phone session from step 0 reached by tapping m52-ts. M64-AC1 'M53-M63e' -> 'M53-M63g'; M64-AC2 adds the heading/no-filter-row check. Step-list amendments in milestones.md M64 Follow-ups."
       ],
       "complexity_signals": [
         "IMPLEMENTATION_PLUS_LIVE_PROOF"
