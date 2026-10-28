@@ -127,6 +127,10 @@ project, with the project's name as its heading and no project filter row, FR111
 (Amended 2026-10-28: at the M64 phone run's plan approval the feature checks only re-tested the
 starter kit's sample greeting and none of the planned screen; the checks are now written from the
 job list, each job proves its own checks, and new projects start with no sample code, FR112–FR114.)
+(Amended 2026-10-28: at the next M64 phone run a feature paused with only "Stop" after its checks
+call failed, and the owner asked for questions in back-to-back rounds, for every status to be
+tappable to see what the model is doing, and for red-green-refactor at unit level in every job,
+FR115–FR118.)
 
 ## Functional Requirements
 
@@ -703,6 +707,8 @@ job list, each job proves its own checks, and new projects start with no sample 
   with a note) or after an FR71 *stuck* send-back with a note, the branch is reset to the commit at
   which that round began, not to the job's starting commit, so work the owner already reviewed is
   kept; planning then plans the owner's asked-for changes as before.
+  (Amended 2026-10-28 by FR118: every source-changing task writes its unit test first (red),
+  then the code (green), then a tidy-up (refactor).)
 - [FR68] **The work, in small steps.** Each job works in its own git worktree on a new branch
   `ken-code/<job id>` made from the project's current commit (uncommitted changes in the owner's
   folder are not included). A planning call (schema-checked; thinking only if the job model
@@ -1048,6 +1054,8 @@ job list, each job proves its own checks, and new projects start with no sample 
   and model loading, and a feature call waits for a running job to finish (the feature screen says
   it is waiting for the Mac). A call whose output fails its schema is repeated up to twice (3
   attempts); after that the feature is *paused* with the reason in words.
+  (Amended 2026-10-28 by FR116: every such pause offers try again, and carry on without it where
+  something can be left out, as well as stop.)
 - [FR102] **Feature questions, after reading the code.** Before asking, the feature model is given
   the owner's description, a code map of the project (its file list and the names of the functions,
   classes and exported items in each file, made by server code and capped in size), the project's
@@ -1057,6 +1065,7 @@ job list, each job proves its own checks, and new projects start with no sample 
   an answer. Each question is a separate call that sees all earlier answers; the model may say it
   has enough at any point. The screen shows "That's enough, write the plan" while a question is
   waiting, which ends the questions and moves to planning. After the 8th answer, planning starts.
+  (Replaced 2026-10-28 by FR115: questions come in rounds of 1–5, at most 3 rounds.)
 - [FR103] **The job list and the feature checks.** The feature model then returns, as one
   schema-checked answer: a feature title; an ordered list of 1–6 jobs, each with a short title, the
   job request in plain words (as an owner would type it into New job) and the earlier jobs in the
@@ -1248,6 +1257,79 @@ job list, each job proves its own checks, and new projects start with no sample 
   passing), so creation still runs the kit's checks as today. The greeting sample is kept only
   as a fixture of the Mac's own tests. Existing projects (such as test-frontend and m52-ts) are
   not changed.
+- [FR115] **Feature questions in rounds** (added 2026-10-28, owner during the M64 phone run: "I'd
+  like a round of questions back to back in the same way Claude does but then if this provokes
+  more questions we can have another round"; replaces FR102's one question per call and FR108's
+  "questions (one at a time)"). After reading the code as FR102 says, each feature-model question
+  call returns either a round of 1–5 questions (each multiple-choice with 2–4 options, one marked
+  suggested) or "enough"; code refuses a round with no question or more than 5, or a question
+  failing that form, and asks again (FR101's attempts, then FR116). The phone shows the round as
+  FR92 shows a job's questions: "Question n of N", tap an option or type an answer, Back, a check
+  page listing every answer with Send, nothing sent before Send and unsent answers not kept.
+  After Send the next call sees every earlier question and answer and returns another round or
+  "enough". At most 3 rounds; after the third round's answers, planning starts. "That's enough,
+  write the plan" is shown while a round is waiting and ends the questions at once. The feature
+  record (FR108) keeps every round, its answers and its call. A feature waiting on a question
+  from before this change shows it as a round of one.
+- [FR116] **A feature is never stuck** (added 2026-10-28, owner: "I am stuck and this is
+  blocking the whole feature, this should never happen"; amends FR101's pause, FR103, FR112).
+  * *Checks fix-up:* when the checks call (FR112) has used its 3 attempts, code keeps, from the
+    last answer that was in the right overall form, the checks of every job that has 1–2 valid
+    checks, and runs one fix-up call asking for checks for the remaining jobs only, given the job
+    list and the kept checks, with FR101's 3 attempts. Kept and fix-up checks together must meet
+    FR112's rules. If no answer was in the right overall form, the fix-up call asks for every job.
+  * *Every pause offers a way on:* a feature *paused* because a feature-model call failed its
+    attempts, a fast-forward failed (FR104), or a re-plan was rejected 3 times (FR106) shows, in
+    plain words, which step failed and why, and offers: **try again** (suggested) – that step runs
+    again with 3 fresh attempts (for a fast-forward, the fast-forward is tried again); **carry on
+    without it** – offered only where something can be left out: after a failed question call,
+    the questions end and planning starts with the answers so far; after a failed checks fix-up,
+    the jobs still without checks go ahead with none, shown as "no check" under them on the plan
+    and feature screens, and FR113 does not apply to those jobs; and **stop the feature**. A failed
+    plan, re-plan or fast-forward cannot be left out, so it offers try again and stop. A pause for
+    a feature job that did not finish keeps FR106's choices. A job-request rewrite failure keeps
+    FR105's fallback and does not pause.
+  * *Already paused:* a feature paused before this change offers the same choices for the step
+    named in its pause reason (feature 4327e359 in test-frontend-3 shows try again, carry on
+    without it, stop).
+  The feature record keeps each fix-up call and each choice made.
+- [FR117] **See what a feature is doing** (added 2026-10-28, owner: "When any status has anything
+  eg asking questions I need to be able to click on to see what the model is doing"). On the
+  feature screen the state line is a button in every state, and on a Features tab card (FR109) so
+  are its state words (the rest of the card still opens and closes it). Tapping opens a pop-up
+  that can be closed, like FR93's. Its top part is a running commentary in plain sentences,
+  newest first, built by code (no model call) from the feature record (FR108): questions asked
+  and answered, each feature-model call and its outcome, plans and checks proposed, owner
+  decisions, each job made and how it ended, feature-check runs, pauses and choices. Its lower
+  part shows the words a feature-model call is writing live, thinking and answer both, as they
+  arrive; feature-model calls are therefore received from Ollama as a stream, returning exactly
+  what they return today (same request, content, caps, timeouts and failure handling). While a
+  feature job is running, the lower part shows that job's FR94 live words. Between calls it says
+  in plain words what is happening, including "Waiting for you" or "Waiting for the Mac". While
+  open it updates within about 2 seconds of a change on the Mac. Live words are not written to
+  disk; only the record's existing entries are kept.
+- [FR118] **Red, green, refactor in every task** (added 2026-10-28, owner: "add red green
+  refactor to each job at unit test level as well"; amends FR67's unit-test rule, FR68 and FR69;
+  applies to single and feature jobs). Every task (FR68) that changes a source file goes through
+  three stages in order; a task changing only config, settings, style or documentation files
+  (decided by code from the task's file list) skips them.
+  * *Red:* the worker writes or extends only the task's unit test file. The server runs the
+    task's unit test command with nothing else changed; the test must fail. A test that passes,
+    or no test change, goes back to the worker with the reason and uses one of the task's FR71
+    attempts. Lint of the test file must pass; typecheck errors caused only by code the task has
+    not yet written are allowed. Once it has failed, the test file is protected (FR67) for the
+    rest of the job.
+  * *Green:* the worker changes the task's files to make it pass; FR69's checks run as today and
+    must include the new test passing; the task is then committed.
+  * *Refactor:* the worker gets one short tidy-up of the task's non-test files (a few turns,
+    capped by code), then FR69's checks run again. If they all pass the tidy-up is committed;
+    otherwise it is thrown away and the green commit stands. Refactor never fails or retries a
+    task.
+  The task's test file does not count toward FR68's 2 files. The planning call names each task's
+  test file. The job record (FR76) keeps each stage's result, and FR93's commentary names the
+  stage ("Task 2: red, the new test fails as expected"). FR71's job time budget is unchanged; if
+  jobs run out of time under this rule, it is brought to the owner. Jobs already started when
+  this ships finish under the old rule.
 
 ## Acceptance Criteria
 
@@ -2052,6 +2134,12 @@ All proven against the live Mac Studio and Ollama, not mocks.
     front-end screen with a header, a text input box and a submit button; at plan approval the
     owner checks every job has its own checks and each check is about what its job builds, and
     if not, the run stops there and the owner decides what next.)
+    (Amended 2026-10-28, FR115–FR118: redone from step 0 again after AC117–AC121 pass, with the
+    owner's OK for the server restart this needs. At step 0 the owner also opens the stuck feature
+    4327e359 in test-frontend-3, checks it offers try again, carry on without it and stop, taps its
+    state to see the pop-up, then stops it. During the run the owner answers questions in rounds,
+    uses the pop-up while the feature asks, plans and runs, and sees red, green and refactor named
+    for each job's tasks.)
 106. **AC106** — Tabs and cards (FR109): mobile tests show the Jobs screen opens on the Features
     tab (from the menu and from a project tap), with Features left of Jobs and the filter applying
     to both; feature cards start closed and show title, per-job bar, state, "n of m checks pass"
@@ -2122,6 +2210,37 @@ All proven against the live Mac Studio and Ollama, not mocks.
     sample in new projects) may be updated to FR112–FR114 (owner OK 2026-10-28); each such edit is
     listed by file and test name in the evidence. No other existing test is edited without the
     owner's OK.
+117. **AC117** — Questions in rounds (FR115): server tests with a scripted fake Ollama show a
+    round of 1–5 questions accepted, 0 or 6 questions and a malformed question refused and asked
+    again, a second round seeing all earlier answers, "enough" moving to planning, planning after
+    the third round, "That's enough" ending a waiting round, and the record holding every round;
+    mobile tests show a round answered one question at a time with "Question n of N", Back, the
+    check page and one Send, and a legacy single question shown as a round of one.
+118. **AC118** — Never stuck (FR116): server tests show a checks answer missing one job's checks
+    three times leads to a fix-up call for that job only with the valid checks kept, and a fix-up
+    success reaching plan approval; a failed fix-up, question call, plan call, re-plan and
+    fast-forward each pause with the step named and the choices FR116 lists; try again re-runs the
+    step with 3 fresh attempts; carry on without it ends questions or lets jobs go ahead with "no
+    check" and no FR113 requirement; a feature paused under the old rule gets the choices; mobile
+    tests show the choices and "no check". No paused feature offers only stop.
+119. **AC119** — Feature pop-up (FR117): mobile tests show the feature screen's state line and a
+    card's state words open the pop-up in every state (the rest of the card still opens and
+    closes it), with the commentary newest first and the live window showing thinking and answer
+    words, a running job's live words, and the waiting words; server tests show feature-model
+    calls streamed with unchanged returned content, the commentary built from the record, and no
+    live words on disk.
+120. **AC120** — Red, green, refactor (FR118): server tests with a scripted fake Ollama show a
+    source-changing task runs red (only the test changes; a passing test or no test goes back
+    using an attempt; the test then protected), green (checks pass and commit) and refactor (a
+    passing tidy-up committed; a failing one thrown away with the green commit kept and the task
+    not failed); a config-only task skips the stages; the test file is outside the 2-file cap; the
+    record and commentary name each stage; a job started before the change keeps the old rule.
+121. **AC121** — End of batch for AC117–AC120: server typecheck and the full server suite, and
+    mobile typecheck and the full mobile suite, pass with counts recorded. Existing tests that pin
+    the replaced behaviour (one feature question per call; a feature pause offering only stop;
+    unit tests optional in a task; the 2-file cap counting test files) may be updated to
+    FR115–FR118 (owner OK 2026-10-28); each such edit is listed by file and test name in the
+    evidence. No other existing test is edited without the owner's OK.
 
 ## Constraints
 
@@ -3276,6 +3395,37 @@ All proven against the live Mac Studio and Ollama, not mocks.
   tests pinning the replaced behaviour, and the server restart needing the owner's OK. Made by
   Claude while writing (not shown to the owner): checks name their job by its list number; the
   checks call also sees the kept checks on re-plan; duplicate check names refused.
+
+- **2026-10-28 — Questions in rounds, never stuck, feature pop-up, red-green-refactor
+  (FR115–FR118, AC117–AC121, AC105 amended).** In the M64 phone redo (new empty project
+  test-frontend-3, feature 4327e359, screenshot
+  `.harness/evidence/M64/owner-session-2026-10-28d/feature-paused-checks-form-2058-test-frontend-3.png`)
+  the feature paused with "The feature model's checks did not fit the expected form 3 times: job
+  3 has no feature check." and offered only "Stop the feature". Owner, verbatim: "I'd like all
+  questions to be asked one after another so I don't need to wait for each one and then another
+  round of questions if needed. When any status has anything eg asking questions I need to be
+  able to click on to see what the model is doing. Also on the screenshot I am stuck and this is
+  blocking the whole feature, this should never happen". Clarified: "No for number one I'd like a
+  round of questions back to back in the same way Claude does but then if this provokes more
+  questions we can have another round". Round 1: "Fix-up, then 3 buttons (Recommended)"
+  (rejected: fix-up then try again or stop; just add try again); "Up to 5 a round, 3 rounds
+  (Recommended)" (rejected: 8 a round, 2 rounds; 4 a round, no limit); "Show thinking and answer
+  (Recommended)" (rejected: answer words only); "Feature screen and card (Recommended)"
+  (rejected: feature screen only). At the confirmation the owner added: "I'd also like to add red
+  green refactor to each job at unit test level as well". Round 2: "Every step that changes code
+  (Recommended)" (rejected: at least one per job); "Test first, then code (Recommended)"
+  (rejected: both together, checked after); "A tidy-up turn after green (Recommended)" (rejected:
+  skip refactor); "All jobs (Recommended)" (rejected: feature jobs only). Stuck feature at the
+  redo: "Look, then Stop it (Recommended)" (rejected: try again and use it). Full interpretation
+  shown and agreed: "Yes, write it down (Recommended)", including: carry on without it only where
+  something can be left out; the stuck feature getting the new choices; config-only tasks
+  skipping the stages; the test file outside the 2-file cap; refactor never failing a task; the
+  job time budget unchanged with any time-outs brought to the owner; jobs already running
+  finishing the old way; OK to update tests pinning the replaced behaviour; the server restart
+  needing the owner's OK. Made by Claude while writing (not shown to the owner): a fast-forward
+  failure is retried by try again; a job-request rewrite failure keeps FR105's fallback; a re-plan
+  rejected 3 times gets try again and stop; red allows typecheck errors caused only by unwritten
+  code; the fix-up asks for every job when no answer was in the right overall form.
 
 ## Open Questions
 
