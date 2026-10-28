@@ -32,6 +32,15 @@ const fail = (error: string, reason: string, status: number, extra: Record<strin
 
 const moved = (result: FeatureMoveResult): Response => (result.ok ? json(result.feature) : fail(result.error, result.reason, result.status));
 
+/** FR116: true while the feature is paused at the failed checks fix-up (the fix-up's inputs are still held). */
+const atChecksFixUp = (feature: Feature): boolean => feature.state === "paused" && feature.pause_step === "checks_fixup" && feature.checks_fixup !== undefined;
+/** FR116: the pause fields a feature drops when it moves on from a pause. */
+const CLEAR_PAUSE = { pause_reason: undefined, pause_choices: undefined, pause_step: undefined, pause_suggested: undefined } as const;
+/** FR116: the feature's `pause_decisions` with the owner's choice about the checks fix-up pause added. */
+const recordDecision = (feature: Feature, choice: "try_again" | "carry_on" | "stop") => ({
+  pause_decisions: [...(feature.pause_decisions ?? []), { at: new Date().toISOString(), step: "checks_fixup" as const, choice, ...(feature.pause_reason ? { reason: feature.pause_reason } : {}) }],
+});
+
 export function buildFeatureRoutes(options: JobsOptions | undefined, projects: { configFile: string } | undefined, featureModel?: FeatureModelChat, jobService?: JobService): Route[] {
   if (!options) return [];
   const store = new FeatureStore(options.featuresDir ?? join(dirname(options.jobsDir), "features"));
@@ -399,7 +408,14 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
         // Stopped first, so the job's throw-away does not pause the feature again.
         const stopped = unfinished
           ? feature
-          : store.update(feature.id, { state: "stopped", stopped_at: new Date().toISOString(), pause_choices: undefined, waiting_for_mac: false }) ?? feature;
+          : store.update(feature.id, {
+              // FR116: stopping at the checks fix-up pause is a choice the record keeps.
+              ...(atChecksFixUp(feature) ? { ...recordDecision(feature, "stop"), pause_step: undefined, pause_suggested: undefined } : {}),
+              state: "stopped",
+              stopped_at: new Date().toISOString(),
+              pause_choices: undefined,
+              waiting_for_mac: false,
+            }) ?? feature;
         if (jobId && jobService && job) {
           try {
             if (job.state === "running") {
@@ -425,7 +441,40 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
       // FR106: a paused feature tries its paused job again: a new job for the same planned job, rewritten afresh.
       method: "POST",
       path: "/v1/features/{id}/try-again",
-      handler: (_req, params) => moved(retryFeatureJob({ store, createJob, makeJob: rewriteJobs ? makeRewrittenJob : undefined }, params.id)),
+      handler: (_req, params) => {
+        // FR116: paused at the checks fix-up, try again re-runs the fix-up (3 fresh attempts) and records the choice.
+        const feature = store.get(params.id);
+        if (feature && atChecksFixUp(feature)) {
+          const planning = store.update(feature.id, { ...recordDecision(feature, "try_again"), state: "planning", ...CLEAR_PAUSE });
+          startPlan(feature.id);
+          return json(planning);
+        }
+        return moved(retryFeatureJob({ store, createJob, makeJob: rewriteJobs ? makeRewrittenJob : undefined }, params.id));
+      },
+    },
+    {
+      // FR116: a feature paused at the checks fix-up carries on without it: the jobs still without checks go ahead with none.
+      method: "POST",
+      path: "/v1/features/{id}/carry-on",
+      handler: (_req, params) => {
+        const feature = store.get(params.id);
+        if (!feature) return fail("feature_not_found", "There is no feature with that id.", 404);
+        const fix = feature.checks_fixup;
+        if (!fix || !atChecksFixUp(feature)) return fail("nothing_to_carry_on", "The feature is not paused at a step it can carry on without.", 409);
+        const ordered = fix.kept.map((k, i) => ({ ...k, i })).sort((a, b) => a.job - b.job || a.i - b.i);
+        const proposal = { feature: fix.feature_title ?? fix.title, scenarios: ordered.map((k) => k.scenario) };
+        const plan: FeaturePlan = {
+          too_big: false,
+          title: fix.title,
+          jobs: fix.jobs,
+          checks: proposal,
+          checks_feature: renderFeature(proposal),
+          checks_text: renderPlainText(proposal).text,
+          check_jobs: ordered.map((k) => k.job),
+          no_check_jobs: fix.missing,
+        };
+        return json(store.update(feature.id, { ...recordDecision(feature, "carry_on"), state: "waiting_for_plan_approval", plan, title: plan.title, checks_fixup: undefined, ...CLEAR_PAUSE }));
+      },
     },
     {
       // FR106: a paused feature skips its paused job, only when no later job builds on it.

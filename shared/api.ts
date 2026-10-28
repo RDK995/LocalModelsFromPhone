@@ -411,6 +411,8 @@ export interface FeaturePlanView {
   checks_text: string;
   /** FR112: check_jobs[i] is the 1-based number of the job checks.scenarios[i] checks. Absent on plans made before FR112. */
   check_jobs?: number[];
+  /** FR116: the 1-based numbers of the jobs that go ahead with no feature check (the owner carried on without the checks fix-up). */
+  no_check_jobs?: number[];
 }
 /** FR103: the "too big" answer with a suggested split. */
 export interface FeatureTooBigPlanView {
@@ -477,7 +479,13 @@ export interface FeatureView {
   /** FR106: the job that paused the feature (only when a feature job not finishing paused it). */
   paused_job?: { index: number; job_id: string; outcome: "stuck" | "not_agreed" | "thrown_away" };
   /** FR106: what the owner may do about the pause; "skip" only when no later job builds on the paused one. */
-  pause_choices?: Array<"try_again" | "skip" | "replan" | "stop">;
+  pause_choices?: Array<"try_again" | "skip" | "replan" | "carry_on" | "stop">;
+  /** FR116: the step that failed, set with a pause it applies to. */
+  pause_step?: "checks_fixup";
+  /** FR116: the choice the pause suggests. */
+  pause_suggested?: "try_again";
+  /** FR116 / FR108: every choice the owner made about a pause, with the pause reason it answered. */
+  pause_decisions?: Array<{ at: string; step: "checks_fixup"; choice: "try_again" | "carry_on" | "stop"; reason?: string }>;
   /** FR106 / FR108: the 1-based plan job numbers the owner skipped. */
   skipped_jobs?: number[];
   /** FR106: the re-plan being made or waiting for approval; jobs before `from_index` are kept, the rest replaced. */

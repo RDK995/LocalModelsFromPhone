@@ -1,0 +1,138 @@
+commit: a9a1c7cbc764c6b7de0696850b982b95f92d6acf
+date: Wed 28 Oct 2026 21:57:18 GMT
+=== RUN 1 (packet Tests command) ===
++ cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/featureChecksFixUpPause.test.ts src/http/featureChecksFixUp.test.ts src/jobs/featureChecksFixUp.test.ts
+bun test v1.4.0 (1381054db)
+
+ 23 pass
+ 0 fail
+ 160 expect() calls
+Ran 23 tests across 3 files. [2.48s]
+exit status: 0
+=== RUN 2 (requested regression set) ===
++ cd server && bun test src/http/featurePause.test.ts src/http/featureStop.test.ts src/http/featurePlanApproval.test.ts src/http/featurePlan.test.ts src/jobs/featurePlan.test.ts src/http/featurePlanChecks.test.ts src/http/featureReplanChecks.test.ts
+bun test v1.4.0 (1381054db)
+
+src/http/featurePlanChecks.test.ts:
+(fail) feature checks call (M63h, FR112) > M63h-AC3: three bad checks answers pause the feature with the reason; the plan is not stored [5001.81ms]
+  ^ this test timed out after 5000ms.
+119 | const chatRequests = () => fake.requests.filter((r) => r.path === "/api/chat");
+120 | 
+121 | async function newFeature(script: string[], description = "Add a shout option to the greeting"): Promise<string> {
+122 |   replies = [...script];
+123 |   const res = await post("/v1/features", { project: "demo", description });
+124 |   expect(res.status).toBe(201);
+                           ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at newFeature (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featurePlanChecks.test.ts:124:22)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featurePlanChecks.test.ts:242:22)
+(fail) feature checks call (M63h, FR112) > M63h-AC4: rejecting a plan with a note runs both calls again and the checks call gets the new job list [6.01ms]
+119 | const chatRequests = () => fake.requests.filter((r) => r.path === "/api/chat");
+120 | 
+121 | async function newFeature(script: string[], description = "Add a shout option to the greeting"): Promise<string> {
+122 |   replies = [...script];
+123 |   const res = await post("/v1/features", { project: "demo", description });
+124 |   expect(res.status).toBe(201);
+                           ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at newFeature (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featurePlanChecks.test.ts:124:22)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featurePlanChecks.test.ts:260:22)
+(fail) feature checks call (M63h, FR112) > M63h-AC5: the record holds every checks call and every set of checks proposed, kept after a rejection [2.48ms]
+
+ 44 pass
+ 3 fail
+ 424 expect() calls
+Ran 47 tests across 7 files. [90.50s]
+exit status: 1
++ cd server && bun test src/http/featurePlanChecks.test.ts
+bun test v1.4.0 (1381054db)
+
+src/http/featurePlanChecks.test.ts:
+(fail) feature checks call (M63h, FR112) > M63h-AC3: three bad checks answers pause the feature with the reason; the plan is not stored [5000.56ms]
+  ^ this test timed out after 5000ms.
+119 | const chatRequests = () => fake.requests.filter((r) => r.path === "/api/chat");
+120 | 
+121 | async function newFeature(script: string[], description = "Add a shout option to the greeting"): Promise<string> {
+122 |   replies = [...script];
+123 |   const res = await post("/v1/features", { project: "demo", description });
+124 |   expect(res.status).toBe(201);
+                           ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at newFeature (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featurePlanChecks.test.ts:124:22)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featurePlanChecks.test.ts:242:22)
+(fail) feature checks call (M63h, FR112) > M63h-AC4: rejecting a plan with a note runs both calls again and the checks call gets the new job list [2.07ms]
+119 | const chatRequests = () => fake.requests.filter((r) => r.path === "/api/chat");
+120 | 
+121 | async function newFeature(script: string[], description = "Add a shout option to the greeting"): Promise<string> {
+122 |   replies = [...script];
+123 |   const res = await post("/v1/features", { project: "demo", description });
+124 |   expect(res.status).toBe(201);
+                           ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at newFeature (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featurePlanChecks.test.ts:124:22)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featurePlanChecks.test.ts:260:22)
+(fail) feature checks call (M63h, FR112) > M63h-AC5: the record holds every checks call and every set of checks proposed, kept after a rejection [1.18ms]
+
+ 4 pass
+ 3 fail
+ 77 expect() calls
+Ran 7 tests across 1 file. [6.05s]
+=== BASELINE CHECK: pristine a9a1c7cb copy (git archive), same file, same command ===
++ cd <scratchpad>/base/server && bun test src/http/featurePlanChecks.test.ts
+bun test v1.4.0 (1381054db)
+
+src/http/featurePlanChecks.test.ts:
+(fail) feature checks call (M63h, FR112) > M63h-AC3: three bad checks answers pause the feature with the reason; the plan is not stored [5000.63ms]
+  ^ this test timed out after 5000ms.
+119 | const chatRequests = () => fake.requests.filter((r) => r.path === "/api/chat");
+120 | 
+121 | async function newFeature(script: string[], description = "Add a shout option to the greeting"): Promise<string> {
+122 |   replies = [...script];
+123 |   const res = await post("/v1/features", { project: "demo", description });
+124 |   expect(res.status).toBe(201);
+                           ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at newFeature (/private/tmp/claude-501/-Users-ryankenny-Projects-CodingHarnessv2/26118a20-bc42-44e0-81bd-9d2f9db246dd/scratchpad/base/server/src/http/featurePlanChecks.test.ts:124:22)
+      at async <anonymous> (/private/tmp/claude-501/-Users-ryankenny-Projects-CodingHarnessv2/26118a20-bc42-44e0-81bd-9d2f9db246dd/scratchpad/base/server/src/http/featurePlanChecks.test.ts:242:22)
+(fail) feature checks call (M63h, FR112) > M63h-AC4: rejecting a plan with a note runs both calls again and the checks call gets the new job list [6.21ms]
+119 | const chatRequests = () => fake.requests.filter((r) => r.path === "/api/chat");
+120 | 
+121 | async function newFeature(script: string[], description = "Add a shout option to the greeting"): Promise<string> {
+122 |   replies = [...script];
+123 |   const res = await post("/v1/features", { project: "demo", description });
+124 |   expect(res.status).toBe(201);
+                           ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at newFeature (/private/tmp/claude-501/-Users-ryankenny-Projects-CodingHarnessv2/26118a20-bc42-44e0-81bd-9d2f9db246dd/scratchpad/base/server/src/http/featurePlanChecks.test.ts:124:22)
+      at async <anonymous> (/private/tmp/claude-501/-Users-ryankenny-Projects-CodingHarnessv2/26118a20-bc42-44e0-81bd-9d2f9db246dd/scratchpad/base/server/src/http/featurePlanChecks.test.ts:260:22)
+(fail) feature checks call (M63h, FR112) > M63h-AC5: the record holds every checks call and every set of checks proposed, kept after a rejection [2.28ms]
+
+ 4 pass
+ 3 fail
+ 77 expect() calls
+Ran 7 tests across 1 file. [6.07s]
+exit status: 1

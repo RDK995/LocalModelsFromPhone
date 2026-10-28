@@ -42,10 +42,12 @@ export function latestEntriesByIndex<T extends { id: string; index?: number }>(f
 }
 
 /** What a paused or moved-on feature drops of an earlier pause. */
-const NO_PAUSE = { pause_reason: undefined, paused_job: undefined, pause_choices: undefined } as const;
+const NO_PAUSE = { pause_reason: undefined, paused_job: undefined, pause_choices: undefined, pause_step: undefined, pause_suggested: undefined } as const;
 
 /** FR113: the plan's checks that check job `index` (1-based). A plan made before FR112 has no check_jobs, so its jobs have none of their own. */
 export function featureChecksOfJob(plan: FeaturePlan, index: number): ProposedScenario[] {
+  // FR116: a job the owner carried on without the checks fix-up for has no check; FR113 is not applied to it.
+  if (plan.no_check_jobs?.includes(index)) return [];
   const jobs = plan.check_jobs;
   if (!jobs) return [];
   return plan.checks.scenarios.filter((_, i) => jobs[i] === index);

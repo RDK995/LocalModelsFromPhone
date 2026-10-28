@@ -410,7 +410,7 @@ function planningHelpers(deps: FeatureQuestionDeps, id: string) {
     const f = store.get(id);
     return f && f.state === "planning" ? f : null;
   };
-  const pause = (reason: string) => {
+  const pause = (reason: string, extra?: Partial<Feature>) => {
     const f = stillPlanning();
     if (!f) return;
     // FR106: a failed re-plan returns the feature to paused with the choices it had, and the re-plan is over.
@@ -418,7 +418,7 @@ function planningHelpers(deps: FeatureQuestionDeps, id: string) {
       store.update(id, { state: "paused", pause_reason: reason, pause_choices: pauseChoices(f.plan, f.replan.from_index), replan: undefined });
       return;
     }
-    store.update(id, { state: "paused", pause_reason: reason });
+    store.update(id, { state: "paused", pause_reason: reason, ...extra });
   };
   return { stillPlanning, pause };
 }
@@ -453,6 +453,9 @@ function planFromChecks(title: string, jobs: FeaturePlanJob[], checksTitle: stri
   const proposal: Proposal = { feature: checksTitle, scenarios: ordered.map((p) => p.scenario) };
   return { too_big: false, title, jobs, checks: proposal, checks_feature: renderFeature(proposal), checks_text: renderPlainText(proposal).text, check_jobs: ordered.map((p) => p.job) };
 }
+
+/** FR116: what a failed fix-up's pause adds: the step, the choices the owner has and the one suggested. */
+const FIXUP_PAUSE = { pause_step: "checks_fixup", pause_choices: ["try_again", "carry_on", "stop"], pause_suggested: "try_again" } as const satisfies Partial<Feature>;
 
 /**
  * FR116: runs the checks fix-up for a feature in `planning` that has `checks_fixup`: up to 3 calls asking for the missing jobs'
@@ -511,9 +514,15 @@ export async function runFeatureChecksFixUp(deps: FeatureQuestionDeps, id: strin
         { role: "user", content: `That answer did not fit the form: ${detail}. Reply again with JSON only, exactly as described.` },
       );
     }
-    pause(`The checks fix-up (feature checks for ${jobsPhrase(fix.missing)}) did not fit the expected form ${MAX_FEATURE_PLAN_ATTEMPTS} times: ${detail}.`);
+    pause(`The checks fix-up (feature checks for ${jobsPhrase(fix.missing)}) did not fit the expected form ${MAX_FEATURE_PLAN_ATTEMPTS} times: ${detail}.`, FIXUP_PAUSE);
   } catch (error) {
-    pause(`The feature model could not be asked: ${error instanceof Error ? error.message : String(error)}`);
+    const missing = store.get(id)?.checks_fixup?.missing;
+    pause(
+      missing
+        ? `The checks fix-up (feature checks for ${jobsPhrase(missing)}) could not be made: ${error instanceof Error ? error.message : String(error)}`
+        : `The feature model could not be asked: ${error instanceof Error ? error.message : String(error)}`,
+      missing ? FIXUP_PAUSE : undefined,
+    );
   }
 }
 
