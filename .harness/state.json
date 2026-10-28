@@ -41230,7 +41230,7 @@
       "architecture": "C1",
       "requirements": [],
       "traces": "FR109, FR90, FR99, AC109, AC110",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "23c278fdfff4e39ecae0510df4f13523c82a949e on m63d-tabs-underline-bar",
@@ -41240,25 +41240,81 @@
           "id": "M63d-AC1",
           "text": "Mobile tests show the Jobs screen's tab bar is one full-width row directly under the filter row, split into two equal halves (Features left, Jobs right), each at least 44 points tall, with a thin divider line under the whole bar (AC109).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "mobile/src/ui/jobsTabs.test.ts M63d-AC1 block (tabBarStyle row/stretch/1pt divider look.divider; tabItemStyle flex 1, minHeight TAB_MIN_HEIGHT=44) - .harness/evidence/M63d-T1-verifier.log",
+            "mobile/src/app-routing/jobsTabBar.structure.test.ts M63d-AC1 (bar View tabBarStyle(look) testID jobs-tab-bar after projectFilterChoices; constants 44/2) - .harness/evidence/M63d-T2-verifier.log"
+          ]
         },
         {
           "id": "M63d-AC2",
           "text": "Mobile tests show the chosen tab's label is bold and teal with a teal underline (about 2 points) under its half and the other tab's label is plain grey with no underline, switching when the other tab is tapped, and that neither tab is styled like the project filter chips (no bordered pill button) (AC109).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "mobile/src/ui/jobsTabs.test.ts M63d-AC2 block (label 700 accent / 400 textSecondary; underline 2pt accent / transparent; no borderWidth/borderRadius/background - not a pill), both codingLook and chatLook - .harness/evidence/M63d-T1-verifier.log",
+            "jobsTabBar.structure.test.ts M63d-AC2 (tabItemStyle/tabLabelStyle(look, selected), accessibilityState, onPress setTab; no styles.choice/segment* in tab block; chips unchanged) - .harness/evidence/M63d-T2-verifier.log"
+          ]
         },
         {
           "id": "M63d-AC3",
           "text": "Mobile tests show the screen heading stays \"Jobs\" on both tabs, and the existing tab tests (opens on Features from the menu and from a project tap, filter applies to both tabs, each tab shows only its own form with FR99's hidden states, empty tabs say so in words) still pass (AC109: everything AC106 proves still holds).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "jobsTabBar.structure.test.ts M63d-AC3 (_layout.tsx jobs title literal \"Jobs\", no setOptions in jobs.tsx)",
+            "existing jobsTabs.structure.test.ts, jobsTabs.test.ts, featureCards, jobsNewFeature, jobsNewJobFilter, jobsProjectFilter, projectToJobs, jobsDeleteDeadLink, jobsScreens structure tests pass unchanged: 92/0 across 10 files - .harness/evidence/M63d-T2-verifier.log"
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M63d-T1",
+          "title": "pure tab bar look helpers in jobsTabs.ts + unit tests",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "small isolated pure style function with stated inputs/outputs"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M63d-T1-verifier.log",
+              "commit": "e95f7543"
+            }
+          ],
+          "packet": ".harness/tasks/M63d-T1.md"
+        },
+        {
+          "id": "M63d-T2",
+          "title": "wire tab bar into jobs.tsx + structure tests",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "wiring helper into 550-line screen keeping M63b behaviour"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M63d-T2-verifier.log",
+              "commit": "e514b8cc"
+            }
+          ],
+          "packet": ".harness/tasks/M63d-T2.md"
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        "cd mobile && bun test src/app-routing/jobsTabBar.structure.test.ts src/app-routing/jobsTabs.structure.test.ts src/ui/jobsTabs.test.ts src/app-routing/featureCards.structure.test.ts src/app-routing/jobsNewFeature.structure.test.ts src/app-routing/jobsNewJobFilter.structure.test.ts src/app-routing/jobsProjectFilter.structure.test.ts src/app-routing/projectToJobs.structure.test.ts src/app-routing/jobsDeleteDeadLink.structure.test.ts src/app-routing/jobsScreens.structure.test.ts && bunx tsc --noEmit -p . (92/0, tsc 0; focused only - full mobile suite at end of batch in M63e)"
+      ],
       "follow_ups": [],
       "complexity_signals": [],
       "ordering_decision": "Planned 2026-10-28 after requirements commit 53f0b6b9 (FR109 Look, AC109-AC110, AC105 amended; dfd1d108 formatting only), inserted before M64 (suffixed after M63c, not renumbered). Order M63d (phone: tab bar look, heading stays Jobs; AC109 tab part) -> M63e (phone: closed and open card look, then the batch's mobile typecheck and full mobile suite, AC109 rest + AC110) -> M64 (Mac readiness re-check, then live phone redo from step 0 with the owner's look-check, AC105). Tabs first because they are visible on the step-0 screen with no feature in existence, and the cards live inside the Features tab; the batch-closing suite sits with the last slice as in M63c and M51zzzn. Split into two slices so each is independently reviewable (tab bar vs cards), each about 1-2 production files.",

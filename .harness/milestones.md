@@ -2291,7 +2291,7 @@ Cycle 1: PASS (tier Top, model opus, reason DIFFICULT_CONCURRENCY: highest task 
 
 ## M63d — The Features and Jobs tabs are one full-width bar of two equal halves with a teal underline on the chosen tab, not pill buttons, and the heading stays "Jobs"
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -2307,9 +2307,9 @@ C1
 
 ### Acceptance Criteria
 
-- [ ] **M63d-AC1**: Mobile tests show the Jobs screen's tab bar is one full-width row directly under the filter row, split into two equal halves (Features left, Jobs right), each at least 44 points tall, with a thin divider line under the whole bar (AC109).
-- [ ] **M63d-AC2**: Mobile tests show the chosen tab's label is bold and teal with a teal underline (about 2 points) under its half and the other tab's label is plain grey with no underline, switching when the other tab is tapped, and that neither tab is styled like the project filter chips (no bordered pill button) (AC109).
-- [ ] **M63d-AC3**: Mobile tests show the screen heading stays "Jobs" on both tabs, and the existing tab tests (opens on Features from the menu and from a project tap, filter applies to both tabs, each tab shows only its own form with FR99's hidden states, empty tabs say so in words) still pass (AC109: everything AC106 proves still holds).
+- [x] **M63d-AC1**: Mobile tests show the Jobs screen's tab bar is one full-width row directly under the filter row, split into two equal halves (Features left, Jobs right), each at least 44 points tall, with a thin divider line under the whole bar (AC109).
+- [x] **M63d-AC2**: Mobile tests show the chosen tab's label is bold and teal with a teal underline (about 2 points) under its half and the other tab's label is plain grey with no underline, switching when the other tab is tapped, and that neither tab is styled like the project filter chips (no bordered pill button) (AC109).
+- [x] **M63d-AC3**: Mobile tests show the screen heading stays "Jobs" on both tabs, and the existing tab tests (opens on Features from the menu and from a project tap, filter applies to both tabs, each tab shows only its own form with FR99's hidden states, empty tabs say so in words) still pass (AC109: everything AC106 proves still holds).
 
 ### Baseline
 
@@ -2317,7 +2317,20 @@ C1
 
 ### Evidence
 
+Tasks (packets .harness/tasks/M63d-T1.md, M63d-T2.md):
+```
+T1 — pure tab bar look helpers (jobsTabs.ts + unit tests)   Cheap (haiku), attempt 1, PASS — e95f7543
+T2 — wire tab bar into jobs.tsx + structure tests            Mid (sonnet), attempt 3, PASS — e514b8cc
+                                                             routed Mid: ORDINARY_IMPLEMENTATION (wiring into 550-line screen)
+```
+- M63d-AC1: mobile/src/ui/jobsTabs.test.ts new M63d-AC1 block (tabBarStyle row, full width, 1pt divider in look.divider; tabItemStyle flex 1, minHeight 44) + mobile/src/app-routing/jobsTabBar.structure.test.ts M63d-AC1 (bar View `tabBarStyle(look)`, testID jobs-tab-bar, directly after the filter row). .harness/evidence/M63d-T1-verifier.log, M63d-T2-verifier.log
+- M63d-AC2: jobsTabs.test.ts M63d-AC2 block (selected label 700 + accent with 2pt accent underline; other 400 + textSecondary, transparent underline; no border/radius/fill = not a pill; both codingLook and chatLook) + jobsTabBar.structure.test.ts M63d-AC2 (tabItemStyle/tabLabelStyle(look, selected), accessibilityState, onPress setTab; tab block has no styles.choice/segment*; chips keep styles.choice). Same logs.
+- M63d-AC3: jobsTabBar.structure.test.ts M63d-AC3 (heading is the literal "Jobs" in _layout.tsx, jobs.tsx never calls setOptions) + all existing tab tests pass unchanged (92/0 across 10 files). .harness/evidence/M63d-T2-verifier.log
+- Existing tests edited (AC110 rule): NONE. `git diff 23c278fd HEAD` shows no modified existing test file (jobsTabs.test.ts append-only, 0 deletions). Server and _layout.tsx untouched.
+
 ### Validation
+
+- Milestone focused validation (reviewer runs once): `cd mobile && bun test src/app-routing/jobsTabBar.structure.test.ts src/app-routing/jobsTabs.structure.test.ts src/ui/jobsTabs.test.ts src/app-routing/featureCards.structure.test.ts src/app-routing/jobsNewFeature.structure.test.ts src/app-routing/jobsNewJobFilter.structure.test.ts src/app-routing/jobsProjectFilter.structure.test.ts src/app-routing/projectToJobs.structure.test.ts src/app-routing/jobsDeleteDeadLink.structure.test.ts src/app-routing/jobsScreens.structure.test.ts && bunx tsc --noEmit -p .` (verifier: 92/0, tsc exit 0). Full mobile suite deferred to M63e (AC110, owner 2026-10-18).
 
 ### Review
 
@@ -2326,6 +2339,9 @@ C1
 0
 
 ### Follow-ups
+
+- OPTIONAL: the 44-point minimum and underline are proven by style-helper unit tests plus a source-structure test that the screen uses those helpers, not by rendering; on-device look is checked by the owner at M64 step 0 (AC105).
+- Archiving: milestones.md is ~2480 lines but every settled milestone except the most recent (M63c) already has a Detail pointer, so nothing was archivable.
 
 - Size/shape: 3 criteria (run it); shape OK (mobile tests over the real Jobs screen, as M63b). Operational signals: none.
 - Ordering: Planned 2026-10-28 after requirements commit 53f0b6b9 (FR109 Look, AC109-AC110, AC105 amended; dfd1d108 formatting only), inserted before M64 (suffixed after M63c, not renumbered). Order M63d (phone: tab bar look, heading stays Jobs; AC109 tab part) -> M63e (phone: closed and open card look, then the batch's mobile typecheck and full mobile suite, AC109 rest + AC110) -> M64 (Mac readiness re-check, then live phone redo from step 0 with the owner's look-check, AC105). Tabs first because they are visible on the step-0 screen with no feature in existence, and the cards live inside the Features tab; the batch-closing suite sits with the last slice as in M63c and M51zzzn. Split into two slices so each is independently reviewable (tab bar vs cards), each about 1-2 production files.
