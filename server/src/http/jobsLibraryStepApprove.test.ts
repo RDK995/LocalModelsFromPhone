@@ -146,6 +146,7 @@ function hashTree(dir: string): Record<string, string> {
   return out;
 }
 const KITS = join(import.meta.dir, "../../../kits");
+const GREETING_KITS = join(import.meta.dir, "../../fixtures/greeting-kits");
 const kitHashes = () => ({ typescript: hashTree(join(KITS, "typescript")), python: hashTree(join(KITS, "python")) });
 
 let folder = "";
@@ -204,7 +205,7 @@ describe("M51zl approve keeps the replacement; the per-task guard restores libra
     expect(onBranch).toContain(NEW_CODE);
     expect(onBranch).not.toContain(OLD_CODE);
     // the kit's copy of the same file is still the original, so the change is in the project folder's copy only
-    const kitLib = readFileSync(join(KITS, "typescript", LIB), "utf8");
+    const kitLib = readFileSync(join(GREETING_KITS, "typescript", LIB), "utf8");
     expect(kitLib).toContain(OLD_CODE);
     expect(onBranch).not.toBe(kitLib);
 

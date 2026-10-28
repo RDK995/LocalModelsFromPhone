@@ -61,3 +61,23 @@ group 10:  140 pass | Ran 140 tests across 5 files. [734.00ms]
 group 03 rerun (jobsLibraryStepApprove.test.ts):  1 fail | Ran 4 tests across 1 file. [16.64s]
 mobile test:  1415 pass | Ran 1415 tests across 120 files. [2.94s]
 ```
+
+## T4 rerun after path fix
+
+Fix: `server/src/http/jobsLibraryStepApprove.test.ts` only. Added `const GREETING_KITS = join(import.meta.dir, "../../fixtures/greeting-kits");` and the line-207 read of `LIB` now uses `GREETING_KITS` instead of `KITS`. Path-only; no expect, test name, timeout, or `KITS`/`kitHashes` change.
+
+| Run | Command | Exit | Summary |
+|---|---|---|---|
+| File alone | `cd server && bun test src/http/jobsLibraryStepApprove.test.ts` | 0 | 4 pass, 0 fail, 26 expect() calls; log `.harness/evidence/M63l-T4-file.log` |
+| Typecheck | `cd server && bun run typecheck` | 0 | tsc --noEmit clean; log `.harness/evidence/M63l-T4-typecheck.log` |
+| Group 03 rerun | `bun test` on files 61-80 of the sorted list (`.harness/evidence/M63l-T4-group03-files.txt`) | 0 | 117 pass, 0 fail, 1174 expect() calls; `Ran 117 tests across 20 files. [346.80s]`; log `.harness/evidence/M63l-T4-group03.log` |
+
+Group 03 in T3 was 116 pass / 1 fail / exit 1. The rerun replaces it with 117 pass / 0 fail / exit 0.
+
+### Corrected server totals (T3 groups 00-10, group 03 replaced by the T4 rerun)
+
+| Suite | Files | Tests | Pass | Fail | Skip | Exit |
+|---|---|---|---|---|---|---|
+| Server (full, 11 groups) | 205 | 1862 | 1862 | 0 | 0 | 0 |
+
+Check: group sums 334+117+114+117+111+150+106+154+158+361+140 = 1862. Pass sum is 1862 with 0 fail. This is the T3 per-group run with group 03 replaced; the whole suite was not run again in one pass. Mobile results from T3 are unchanged.
