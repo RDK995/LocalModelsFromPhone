@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63d",
+  "current_milestone": "M63e",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -41230,16 +41230,19 @@
       "architecture": "C1",
       "requirements": [],
       "traces": "FR109, FR90, FR99, AC109, AC110",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "23c278fdfff4e39ecae0510df4f13523c82a949e on m63d-tabs-underline-bar",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63d.md",
+        "result": "RECORDED: 4 of 10 files attributed, C1 changed (C2, C3 context), 2 edges, 1 claim mismatch (C1 Location lists mobile/app/ and mobile/src/ui/, changed files also at mobile/src/app/ and mobile/src/app-routing/)"
+      },
       "criteria": [
         {
           "id": "M63d-AC1",
           "text": "Mobile tests show the Jobs screen's tab bar is one full-width row directly under the filter row, split into two equal halves (Features left, Jobs right), each at least 44 points tall, with a thin divider line under the whole bar (AC109).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "mobile/src/ui/jobsTabs.test.ts M63d-AC1 block (tabBarStyle row/stretch/1pt divider look.divider; tabItemStyle flex 1, minHeight TAB_MIN_HEIGHT=44) - .harness/evidence/M63d-T1-verifier.log",
             "mobile/src/app-routing/jobsTabBar.structure.test.ts M63d-AC1 (bar View tabBarStyle(look) testID jobs-tab-bar after projectFilterChoices; constants 44/2) - .harness/evidence/M63d-T2-verifier.log"
@@ -41248,7 +41251,7 @@
         {
           "id": "M63d-AC2",
           "text": "Mobile tests show the chosen tab's label is bold and teal with a teal underline (about 2 points) under its half and the other tab's label is plain grey with no underline, switching when the other tab is tapped, and that neither tab is styled like the project filter chips (no bordered pill button) (AC109).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "mobile/src/ui/jobsTabs.test.ts M63d-AC2 block (label 700 accent / 400 textSecondary; underline 2pt accent / transparent; no borderWidth/borderRadius/background - not a pill), both codingLook and chatLook - .harness/evidence/M63d-T1-verifier.log",
             "jobsTabBar.structure.test.ts M63d-AC2 (tabItemStyle/tabLabelStyle(look, selected), accessibilityState, onPress setTab; no styles.choice/segment* in tab block; chips unchanged) - .harness/evidence/M63d-T2-verifier.log"
@@ -41257,7 +41260,7 @@
         {
           "id": "M63d-AC3",
           "text": "Mobile tests show the screen heading stays \"Jobs\" on both tabs, and the existing tab tests (opens on Features from the menu and from a project tap, filter applies to both tabs, each tab shows only its own form with FR99's hidden states, empty tabs say so in words) still pass (AC109: everything AC106 proves still holds).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "jobsTabBar.structure.test.ts M63d-AC3 (_layout.tsx jobs title literal \"Jobs\", no setOptions in jobs.tsx)",
             "existing jobsTabs.structure.test.ts, jobsTabs.test.ts, featureCards, jobsNewFeature, jobsNewJobFilter, jobsProjectFilter, projectToJobs, jobsDeleteDeadLink, jobsScreens structure tests pass unchanged: 92/0 across 10 files - .harness/evidence/M63d-T2-verifier.log"
@@ -41310,7 +41313,26 @@
           "packet": ".harness/tasks/M63d-T2.md"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "23c278fd..1fe98321",
+          "artifact": null,
+          "validation_log": ".harness/evidence/M63d-review.log",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "ORDINARY_IMPLEMENTATION",
+          "tier_note": "highest task T2 Mid/sonnet -> sonnet",
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          },
+          "note": "Full milestone scope; per-criterion AC1/AC2/AC3 PASS; reviewer reran focused mobile 92/0 (10 files), mobile tsc 0; no pre-existing test edited; no server change."
+        }
+      ],
       "findings": [],
       "validation": [
         "cd mobile && bun test src/app-routing/jobsTabBar.structure.test.ts src/app-routing/jobsTabs.structure.test.ts src/ui/jobsTabs.test.ts src/app-routing/featureCards.structure.test.ts src/app-routing/jobsNewFeature.structure.test.ts src/app-routing/jobsNewJobFilter.structure.test.ts src/app-routing/jobsProjectFilter.structure.test.ts src/app-routing/projectToJobs.structure.test.ts src/app-routing/jobsDeleteDeadLink.structure.test.ts src/app-routing/jobsScreens.structure.test.ts && bunx tsc --noEmit -p . (92/0, tsc 0; focused only - full mobile suite at end of batch in M63e)"

@@ -2291,7 +2291,7 @@ Cycle 1: PASS (tier Top, model opus, reason DIFFICULT_CONCURRENCY: highest task 
 
 ## M63d — The Features and Jobs tabs are one full-width bar of two equal halves with a teal underline on the chosen tab, not pill buttons, and the heading stays "Jobs"
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2304,6 +2304,8 @@ Owns: none (traces only). Traces to: FR109, FR90, FR99, AC109, AC110.
 C1
 
 ### As-Built
+
+.harness/as-built/M63d.md — RECORDED: 4 of 10 files attributed, C1 changed (C2, C3 context), 2 edges, 1 claim mismatch (C1 Location vs mobile/src/app/ and mobile/src/app-routing/)
 
 ### Acceptance Criteria
 
@@ -2333,6 +2335,8 @@ T2 — wire tab bar into jobs.tsx + structure tests            Mid (sonnet), att
 - Milestone focused validation (reviewer runs once): `cd mobile && bun test src/app-routing/jobsTabBar.structure.test.ts src/app-routing/jobsTabs.structure.test.ts src/ui/jobsTabs.test.ts src/app-routing/featureCards.structure.test.ts src/app-routing/jobsNewFeature.structure.test.ts src/app-routing/jobsNewJobFilter.structure.test.ts src/app-routing/jobsProjectFilter.structure.test.ts src/app-routing/projectToJobs.structure.test.ts src/app-routing/jobsDeleteDeadLink.structure.test.ts src/app-routing/jobsScreens.structure.test.ts && bunx tsc --noEmit -p .` (verifier: 92/0, tsc exit 0). Full mobile suite deferred to M63e (AC110, owner 2026-10-18).
 
 ### Review
+
+- Cycle 1: PASS (tier Mid, sonnet, reason ORDINARY_IMPLEMENTATION; diff 23c278fd..1fe98321; AC1/AC2/AC3 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; focused mobile 92/0, tsc 0; log .harness/evidence/M63d-review.log)
 
 ### Review Cycles
 
