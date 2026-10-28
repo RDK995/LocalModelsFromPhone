@@ -19,3 +19,12 @@ export function filterFromJobsParam(param: string | string[] | undefined): Proje
   }
   return ALL_PROJECTS;
 }
+
+/** FR111: the one project the Jobs screen shows - the first non-empty value, else null (go to Projects). */
+export function projectFromJobsParam(param: string | string[] | undefined): string | null {
+  const values = Array.isArray(param) ? param : [param];
+  for (const v of values) {
+    if (typeof v === "string" && v !== "") return v;
+  }
+  return null;
+}

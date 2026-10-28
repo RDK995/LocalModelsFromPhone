@@ -26,8 +26,9 @@ describe("jobs.tsx New job uses the filter project (FR99)", () => {
     expect(s.includes('testID="job-request-input"')).toBe(true);
   });
 
-  it("M51zzzn-AC3: the route parameter still sets the filter", () => {
-    expect(s.includes("setFilter(filterFromJobsParam(")).toBe(true);
-    expect(s.includes("setFilter(choice.project)")).toBe(true);
+  it("M51zzzn-AC3: the route parameter sets the project the filter uses (FR111: no filter chips)", () => {
+    expect(s.includes("projectFromJobsParam(projectParam)")).toBe(true);
+    expect(s).toMatch(/const filter[^=\n]*= project;/);
+    expect(s.includes("setFilter(")).toBe(false);
   });
 });

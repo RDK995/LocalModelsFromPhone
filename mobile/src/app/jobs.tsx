@@ -3,13 +3,13 @@
  * while the screen is open, starts a new job from a ready project, and taps
  * "Run queue" in run-on-my-word mode. Nothing is stored on the phone: every
  * value is read from the Mac. Ken-GPT never links here. FR86 (M51zv): the
- * New job form rises above the on-screen keyboard. FR90 (M51zzza): a row of
- * project choices above the list filters the jobs on the phone (starts on All,
- * never stored). FR96 (M51zzzj): "Delete all dead jobs" asks once, deletes every
+ * New job form rises above the on-screen keyboard. FR111 (M63f): the screen shows
+ * exactly one project, from the route parameter a project tap passes; the heading
+ * is that project's name and there is no filter row; no project goes to Projects. FR96 (M51zzzj): "Delete all dead jobs" asks once, deletes every
  * dead job under the current filter, and drops them from the list at once.
- * FR99 (M51zzzn): New job has no project row; it uses the Jobs filter's project, and on
- * All or a not-ready project the form gives way to a short message.
- * FR109 (M63b): Features | Jobs tabs under the filter row; opens on Features, never
+ * FR99 (M51zzzn): New job has no project row; it uses the screen's project, and for a
+ * not-ready project the form gives way to a short message.
+ * FR109 (M63b): Features | Jobs tabs at the top of the list; opens on Features, never
  * stored; Jobs lists single jobs only; each tab has its own new-item form.
  * FR109 (M63c): the Features tab shows one card per feature, every card closed
  * each time the screen opens; tap a card to show its jobs.
@@ -27,7 +27,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
+import { Redirect, Stack, useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useHeaderHeight } from "expo-router/react-navigation";
 import type { FeatureView, JobView, Project, QueueMode } from "@shared/api";
 import { useAppMode } from "@/ui/useAppMode";
@@ -45,15 +45,13 @@ import {
   toJobRows,
 } from "@/ui/jobsScreen";
 import {
-  ALL_PROJECTS,
   filterJobsByProject,
   newJobTarget,
-  projectFilterChoices,
   type ProjectFilter,
 } from "@/ui/jobsProjectFilter";
 import { confirmDeleteDead, withoutJobs } from "@/ui/jobDelete";
 import { askWithAlert } from "@/ui/confirmAlert";
-import { filterFromJobsParam } from "@/ui/projectJobsRoute";
+import { projectFromJobsParam } from "@/ui/projectJobsRoute";
 import {
   filterFeaturesByProject,
   submitNewFeature,
@@ -95,13 +93,14 @@ export default function JobsScreen() {
   const look = useLook();
   const router = useRouter();
   const { project: projectParam } = useLocalSearchParams<{ project?: string | string[] }>();
+  const project = projectFromJobsParam(projectParam);
+  const filter: ProjectFilter = project;
   const font = { fontFamily: look.fontFamily };
   const clientRef = useRef(createAPIClient());
   const [jobs, setJobs] = useState<JobView[]>([]);
   const [queueMode, setQueueMode] = useState<QueueMode | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [projects, setProjects] = useState<Project[]>([]);
-  const [filter, setFilter] = useState<ProjectFilter>(ALL_PROJECTS);
   const [tab, setTab] = useState<JobsTab>(INITIAL_JOBS_TAB);
   const [request, setRequest] = useState("");
   const [createError, setCreateError] = useState<string | null>(null);
@@ -163,11 +162,10 @@ export default function JobsScreen() {
     }, [mode])
   );
 
-  // FR89: a project tap opens Jobs filtered to that project; the menu passes nothing (All).
+  // FR89/FR111: a project tap opens Jobs for that project, on the Features tab.
   useEffect(() => {
-    setFilter(filterFromJobsParam(projectParam));
     setTab(INITIAL_JOBS_TAB);
-  }, [projectParam]);
+  }, [project]);
 
   const target = newJobTarget(filter, projects, readyProjectChoices(projects));
 
@@ -214,6 +212,9 @@ export default function JobsScreen() {
     } else if (o.kind === "failed") setDeleteDeadMessage(o.message);
   }, [filter]);
 
+  // FR111: Jobs is only ever opened for one project; with none, go to Projects.
+  if (project === null) return <Redirect href="/projects" />;
+
   if (!showProjectsEntry(mode)) {
     return (
       <SafeAreaView style={[styles.container, { backgroundColor: look.background }]}>
@@ -232,6 +233,16 @@ export default function JobsScreen() {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: look.background }]}>
+      <Stack.Screen
+        options={{
+          title: project,
+          headerTitle: () => (
+            <Text numberOfLines={1} ellipsizeMode="tail" style={[styles.headerTitle, font, { color: look.text }]}>
+              {project}
+            </Text>
+          ),
+        }}
+      />
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -252,31 +263,6 @@ export default function JobsScreen() {
           }
           ListHeaderComponent={
             <View>
-              <View style={styles.filterRow}>
-                {projectFilterChoices(projects).map((choice) => {
-                  const selected = choice.project === filter;
-                  return (
-                    <TouchableOpacity
-                      key={choice.testID}
-                      style={[
-                        styles.choice,
-                        {
-                          borderColor: look.segmentBorder,
-                          backgroundColor: selected ? look.segmentSelected : look.background,
-                        },
-                      ]}
-                      onPress={() => setFilter(choice.project)}
-                      testID={choice.testID}
-                    >
-                      <Text
-                        style={[font, { color: selected ? look.segmentTextSelected : look.segmentText }]}
-                      >
-                        {choice.label}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
               <View style={tabBarStyle(look)} testID="jobs-tab-bar">
                 {JOBS_TABS.map((t) => {
                   const selected = t.tab === tab;
@@ -565,8 +551,7 @@ const styles = StyleSheet.create({
   heading: { fontSize: 16, fontWeight: "600", marginBottom: 8 },
   form: { padding: 16, borderTopWidth: StyleSheet.hairlineWidth },
   input: { borderWidth: 1, borderRadius: 8, padding: 12, fontSize: 16, minHeight: 72 },
-  filterRow: { flexDirection: "row", flexWrap: "wrap", padding: 12, paddingBottom: 4 },
-  choice: { borderWidth: 1, borderRadius: 8, paddingVertical: 8, paddingHorizontal: 14, marginRight: 8, marginBottom: 8 },
+  headerTitle: { fontSize: 17, fontWeight: "600", maxWidth: 220 },
   button: { margin: 12, borderRadius: 8, padding: 14, alignItems: "center" },
   buttonText: { fontSize: 16, fontWeight: "600" },
   bar: { flexDirection: "row", marginTop: 6 },

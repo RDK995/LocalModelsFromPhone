@@ -32,18 +32,18 @@ describe("projects.tsx row tap (FR89)", () => {
 });
 
 describe("jobs.tsx route parameter (FR89)", () => {
-  it("M51zzzb-AC2: reads the parameter, sets the filter outside the focus effect, preselects once per value", () => {
+  it("M51zzzb-AC2: reads the parameter outside the focus effect (FR111: it is the screen's one project)", () => {
     expect(jobs).toMatch(/import\s*\{[^}]*\buseLocalSearchParams\b[^}]*\}\s*from\s*"expo-router"/);
-    expect(jobs).toMatch(/import\s*\{[^}]*\bfilterFromJobsParam\b[^}]*\}\s*from\s*"@\/ui\/projectJobsRoute"/);
+    expect(jobs).toMatch(/import\s*\{[^}]*\bprojectFromJobsParam\b[^}]*\}\s*from\s*"@\/ui\/projectJobsRoute"/);
     expect(jobs.includes("useLocalSearchParams<")).toBe(true);
-    expect(jobs.includes("setFilter(filterFromJobsParam(")).toBe(true);
+    expect(jobs.includes("projectFromJobsParam(projectParam)")).toBe(true);
     expect(focusBody.includes("setFilter(")).toBe(false);
-    expect(focusBody.includes("filterFromJobsParam")).toBe(false);
+    expect(focusBody.includes("projectFromJobsParam")).toBe(false);
     expect(jobs).toMatch(/useRef/);
   });
 
-  it("M51zzzb-AC3: the filter still starts on All, nothing is stored, and the menu route has no parameter", () => {
-    expect(jobs.includes("useState<ProjectFilter>(ALL_PROJECTS)")).toBe(true);
+  it("M51zzzb-AC3: nothing is stored (FR111: no All start), and the menu has no Jobs route", () => {
+    expect(jobs.includes("ALL_PROJECTS")).toBe(false);
     expect(jobs.includes("AsyncStorage")).toBe(false);
     expect(jobs.includes("setItem")).toBe(false);
     expect(menu.includes('route: "/jobs",')).toBe(false);

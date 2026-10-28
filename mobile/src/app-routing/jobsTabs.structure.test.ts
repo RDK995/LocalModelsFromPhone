@@ -10,14 +10,14 @@ import { join } from "node:path";
 const s = readFileSync(join(import.meta.dir, "..", "app/jobs.tsx"), "utf8");
 
 describe("jobs.tsx Features | Jobs tabs (FR109)", () => {
-  it("M63b-AC1: JOBS_TABS renders both tab testIDs after the filter row", () => {
-    const filterRow = s.indexOf("projectFilterChoices(projects)");
+  it("M63b-AC1: JOBS_TABS renders both tab testIDs, first in the list header (FR111: no filter row)", () => {
+    const header = s.indexOf("ListHeaderComponent={");
     const tabs = s.indexOf("JOBS_TABS.map");
-    expect(filterRow).toBeGreaterThan(-1);
-    expect(tabs).toBeGreaterThan(filterRow);
+    expect(header).toBeGreaterThan(-1);
+    expect(tabs).toBeGreaterThan(header);
     expect(s).toMatch(/testID=\{t\.testID\}/);
     expect(s).toMatch(/accessibilityRole="tab"/);
-    expect(s).toMatch(/look\.segmentSelected/);
+    expect(s).toMatch(/tabItemStyle\(look, selected\)/);
   });
 
   it("M63b-AC1: the tab is state that opens on Features and is never stored", () => {
@@ -28,10 +28,7 @@ describe("jobs.tsx Features | Jobs tabs (FR109)", () => {
     const reset = s.indexOf("setTab(INITIAL_JOBS_TAB)", focus);
     expect(reset).toBeGreaterThan(focus);
     expect(reset).toBeLessThan(focusEnd);
-    const filterSet = s.indexOf("setFilter(filterFromJobsParam(");
-    expect(filterSet).toBeGreaterThan(-1);
-    const near = s.slice(Math.max(0, filterSet - 120), filterSet + 120);
-    expect(near).toMatch(/setTab\(INITIAL_JOBS_TAB\)/);
+    expect(s).toMatch(/useEffect\(\(\) => \{\s*setTab\(INITIAL_JOBS_TAB\);\s*\}, \[project\]\)/);
   });
 
   it("M63b-AC1: both tabs' lists use the filter", () => {

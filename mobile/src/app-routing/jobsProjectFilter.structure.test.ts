@@ -14,13 +14,13 @@ const focusEnd = s.indexOf("}, [mode])", focusStart);
 const focusBody = s.slice(focusStart, focusEnd);
 
 describe("jobs.tsx project filter (FR90)", () => {
-  it("M51zzza-AC1: shows a row of filter choices that starts on All and is not stored or reset on focus", () => {
+  it("M51zzza-AC1: FR111: no row of filter choices and no All; the project comes from the route, is not stored or reset on focus", () => {
     expect(focusStart).toBeGreaterThan(-1);
     expect(focusEnd).toBeGreaterThan(focusStart);
-    expect(s).toMatch(/import\s*\{[^}]*\bprojectFilterChoices\b[^}]*\}\s*from\s*"@\/ui\/jobsProjectFilter"/);
-    expect(s).toMatch(/\bprojectFilterChoices\(/);
-    expect(s.includes("choice.testID")).toBe(true);
-    expect(s.includes("useState<ProjectFilter>(ALL_PROJECTS)")).toBe(true);
+    expect(s.includes("projectFilterChoices")).toBe(false);
+    expect(s.includes("choice.testID")).toBe(false);
+    expect(s.includes("ALL_PROJECTS")).toBe(false);
+    expect(s.includes("projectFromJobsParam(projectParam)")).toBe(true);
     expect(focusBody.includes("setFilter(")).toBe(false);
     expect(s.includes("AsyncStorage")).toBe(false);
     expect(s.includes("setItem")).toBe(false);
@@ -38,8 +38,8 @@ describe("jobs.tsx project filter (FR90)", () => {
     expect(s.includes('testID="jobs-filter-empty"')).toBe(true);
   });
 
-  it("M51zzza-AC4: choosing a filter preselects the New job project, which the chips can still change", () => {
-    expect(s.includes("setFilter(choice.project)")).toBe(true);
+  it("M51zzza-AC4: the screen's project (FR111: no chips) picks the New job project", () => {
+    expect(s.includes("setFilter(")).toBe(false);
     expect(s.includes("readyProjectChoices(projects)")).toBe(true);
   });
 });

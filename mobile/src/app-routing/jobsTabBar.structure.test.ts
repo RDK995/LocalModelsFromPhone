@@ -14,15 +14,14 @@ const layout = readFileSync(join(import.meta.dir, "..", "app/_layout.tsx"), "utf
 const mapStart = s.indexOf("JOBS_TABS.map");
 const mapEnd = s.indexOf("})}", mapStart);
 const block = s.slice(mapStart, mapEnd);
-const filterStart = s.indexOf("projectFilterChoices(projects)");
-const chipBlock = s.slice(filterStart, mapStart);
+const headerStart = s.indexOf("ListHeaderComponent={");
 const barOpen = s.lastIndexOf("<View", mapStart);
 const barTag = s.slice(barOpen, mapStart);
 
 describe("jobs.tsx underline tab bar (FR109 Look)", () => {
-  it("M63d-AC1: the tabs sit in one bar View styled tabBarStyle(look), after the filter row", () => {
-    expect(filterStart).toBeGreaterThan(-1);
-    expect(mapStart).toBeGreaterThan(filterStart);
+  it("M63d-AC1: the tabs sit in one bar View styled tabBarStyle(look), first in the list header (FR111: no filter row)", () => {
+    expect(headerStart).toBeGreaterThan(-1);
+    expect(mapStart).toBeGreaterThan(headerStart);
     expect(mapEnd).toBeGreaterThan(mapStart);
     expect(barTag).toMatch(/style=\{tabBarStyle\(look\)\}/);
     expect(barTag).toMatch(/testID="jobs-tab-bar"/);
@@ -48,10 +47,10 @@ describe("jobs.tsx underline tab bar (FR109 Look)", () => {
     expect(block).not.toMatch(/segmentText/);
   });
 
-  it("M63d-AC2: the project filter chips keep their look", () => {
-    expect(chipBlock).toMatch(/styles\.choice/);
-    expect(chipBlock).toMatch(/look\.segmentSelected/);
-    expect(chipBlock).toMatch(/look\.segmentBorder/);
+  it("M63d-AC2: FR111: there are no filter chips left to style", () => {
+    expect(s).not.toMatch(/styles\.choice/);
+    expect(s).not.toMatch(/look\.segmentSelected/);
+    expect(s).not.toMatch(/look\.segmentBorder/);
   });
 
   it("M63d-AC3: the heading stays the literal Jobs and is never tab-dependent", () => {
