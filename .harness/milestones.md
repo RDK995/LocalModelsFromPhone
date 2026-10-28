@@ -2267,57 +2267,7 @@ FR111 on the phone, its way in and heading (AC111 navigation part). The ☰ menu
 
 Owns: FR111. Traces to: FR111, FR89, FR90, FR85, FR109, AC111, AC112.
 
-### Architecture
-
-C1
-
-### As-Built
-
-.harness/as-built/M63f.md - RECORDED: 13 of 16 files attributed, C1 observed, 1 edge, no claim mismatches
-
-### Acceptance Criteria
-
-- [x] **M63f-AC1**: Mobile tests show the ☰ menu (conversations list in coding mode) lists Projects, Models and Settings and has no Jobs entry (AC111).
-- [x] **M63f-AC2**: Mobile tests show tapping a project on the Projects screen opens the Jobs screen on the Features tab with that project's name as the heading on both tabs, on one line, cut off with "…" when too long, and the back control to Projects unchanged (AC111).
-- [x] **M63f-AC3**: Mobile tests show the Jobs screen has no project filter row and no "All" choice, the Features | Jobs tab bar sits directly under the header, and both tabs list only the tapped project's features and single jobs (AC111).
-- [x] **M63f-AC4**: Mobile tests show opening the Jobs screen without a project (for example an old /jobs link) goes to the Projects screen instead (AC111).
-
-### Baseline
-
-4ef1a12a2af587b1317dd3239c5089992081fadc on m63f-one-way-into-jobs (tree clean apart from 3 untracked owner research files under reports/ and research_notes/, not in scope, left uncommitted)
-
-### Evidence
-
-- M63f-AC1: mobile/src/ui/headerMenu.test.ts "M63f-AC1: conversations + coding lists exactly Projects, Models, Settings in order, with no Jobs entry" - .harness/evidence/M63f-T1-verifier.log (37/0 + 19/0, tsc 0)
-- M63f-AC2: mobile/src/app-routing/jobsOneProject.structure.test.ts "M63f-AC2: a project tap opens Jobs on Features; the heading is the project name on both tabs, one line, cut off with an ellipsis" (projects.tsx pushes jobsRouteForProject(item.name); Stack.Screen title/headerTitle Text numberOfLines={1} ellipsizeMode tail, not conditioned on tab; tab reset to INITIAL_JOBS_TAB per project; no back-control option change) - .harness/evidence/M63f-T2-verifier.log (134/0 across 17 files, tsc 0)
-- M63f-AC3: mobile/src/app-routing/jobsOneProject.structure.test.ts "M63f-AC3: no filter row or All choice; the tab bar opens the list header; lists use the route's project" - .harness/evidence/M63f-T2-verifier.log
-- M63f-AC4: mobile/src/ui/jobsOneProject.test.ts "M63f-AC4: projectFromJobsParam" (undefined, "", [], ["",""] -> null; ["","b"] -> b) + jobsOneProject.structure.test.ts "M63f-AC4: no project goes to Projects and renders no Jobs content, after all hooks" (<Redirect href="/projects" /> after the last hook) - .harness/evidence/M63f-T2-verifier.log
-- Existing tests edited (all under AC112 owner OK 2026-10-28 "Yes, update them"; verifier judged each hunk, none weakened outside the rule):
-  - menu Jobs entry (T1): mobile/src/ui/headerMenu.test.ts "M51zu-AC1 ..." (expected labels/routes/testIDs drop Jobs, /jobs, jobs-entry; title now "M51zu-AC1 (FR111: Jobs entry removed): ..."); mobile/src/app-routing/jobsScreens.structure.test.ts "wiring" > "conversations.tsx offers /jobs through the ☰ menu behind showProjectsEntry(mode)" (toContainEqual Jobs item -> no /jobs route); mobile/src/app-routing/jobsLoadProjects.structure.test.ts "M51zzzd-AC2 ..." (menu.includes('route: "/jobs",') true -> false); mobile/src/app-routing/projectToJobs.structure.test.ts "M51zzzb-AC3 ..." (same flip).
-  - filter row / chips / "All" / setFilter state (T2): jobsProjectFilter.structure.test.ts "M51zzza-AC1" (chips + useState(ALL_PROJECTS) -> absent, projectFromJobsParam used) and "M51zzza-AC4" (setFilter(choice.project) -> setFilter( absent); projectToJobs.structure.test.ts "M51zzzb-AC2" (filterFromJobsParam/setFilter -> projectFromJobsParam(projectParam)) and "M51zzzb-AC3" (useState<ProjectFilter>(ALL_PROJECTS) -> ALL_PROJECTS absent); jobsTabs.structure.test.ts "M63b-AC1: JOBS_TABS renders both tab testIDs ..." (after projectFilterChoices -> after ListHeaderComponent=; chip-block look.segmentSelected -> tabItemStyle(look, selected)) and "M63b-AC1: the tab is state ..." (setTab near setFilter(filterFromJobsParam( -> useEffect setTab(INITIAL_JOBS_TAB) on [project]); jobsNewJobFilter.structure.test.ts "M51zzzn-AC3" (setFilter(...) -> projectFromJobsParam + const filter = project, setFilter( absent); jobsTabBar.structure.test.ts "M63d-AC1" (anchor after projectFilterChoices -> after ListHeaderComponent=) and "M63d-AC2: the project filter chips keep their look" renamed "FR111: there are no filter chips left to style" (chip style tokens -> absent).
-- Tasks: T1 menu drops Jobs entry (Cheap/haiku, BOUNDED_LOW_RISK), attempt 1 PASS, verifier PASS, b06891a7. T2 one-project Jobs screen in mobile/src/app/jobs.tsx + projectJobsRoute.ts projectFromJobsParam (Mid/sonnet, ORDINARY_IMPLEMENTATION), attempt 3 PASS, verifier PASS 134/0 across 17 files tsc 0, 2b516d9e. Server not touched.
-
-### Validation
-
-- cd mobile && bun test src/ui/headerMenu.test.ts src/ui/headerMenuWiring.test.ts src/ui/projectsScreen.test.ts src/ui/jobsOneProject.test.ts src/app-routing/jobsOneProject.structure.test.ts src/ui/projectJobsRoute.test.ts src/app-routing/projectToJobs.structure.test.ts src/app-routing/jobsLoadProjects.structure.test.ts src/app-routing/jobsProjectFilter.structure.test.ts src/app-routing/jobsTabs.structure.test.ts src/app-routing/jobsTabBar.structure.test.ts src/app-routing/jobsNewJobFilter.structure.test.ts src/app-routing/jobsNewFeature.structure.test.ts src/app-routing/jobsDeleteDeadLink.structure.test.ts src/app-routing/jobsScreens.structure.test.ts src/app-routing/featureCards.structure.test.ts src/app-routing/featureCardsLook.structure.test.ts src/ui/jobsProjectFilter.test.ts src/ui/jobsTabs.test.ts && bunx tsc --noEmit -p .
-- git diff 4ef1a12a2af587b1317dd3239c5089992081fadc HEAD -- server/ (expect empty)
-- Full mobile suite: not in this milestone (owner 2026-10-18); runs once at M63g (AC112).
-
-### Review
-
-Cycle 1: PASS (tier Mid, model sonnet, ORDINARY_IMPLEMENTATION; full milestone scope 4ef1a12a..2d47ea59). Per-criterion AC1-AC4 PASS; 0 BLOCKER / 0 IMPORTANT / 0 OPTIONAL; reviewer reran focused mobile tests 159/0 + tsc 0, server diff empty, all existing-test edits within owner OK 2026-10-28. Log: .harness/evidence/M63f-review.log
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Size/shape: 4 criteria (run it); shape OK (mobile tests over the real Projects -> Jobs route, header menu and Jobs screen, as M51zzzb and M63b). Operational signals: none.
-- Ordering: Planned 2026-10-28 after requirements commit e0cc3dfe (FR111, AC111-AC112, AC105 amended), inserted before M64 (suffixed after M63e, not renumbered). Order M63f (phone: one way in - no menu Jobs, project tap opens a one-project Jobs screen headed by the project's name, no filter row, no-project opens Projects; AC111 navigation/heading part) -> M63g (phone: forms, empty states, delete-all and cards act on the one project with no 'All' leftovers, then the batch's mobile typecheck and full mobile suite, AC111 rest + AC112) -> M64 (Mac readiness re-check, no restart expected; then live phone redo from step 0 reaching Jobs by tapping m52-ts, AC105). Entry point and heading first because they are what the owner sees at step 0 and they remove the filter state the second slice's leftovers hang off; the batch-closing suite sits with the last slice as in M63c and M63e. Split into two slices so each is independently reviewable (navigation/heading vs per-project actions), each about 2-4 production files.
-- OPTIONAL: three existing test names still say the menu offers /jobs (jobsScreens.structure.test.ts wiring test, jobsLoadProjects M51zzzd-AC2, projectToJobs M51zzzb-AC3) though their assertions now say it does not; names left as is (T1).
-- OPTIONAL: _layout.tsx keeps static title "Jobs" for the jobs route (overridden by the screen's Stack.Screen with the project name); jobsTabBar.structure.test.ts M63d-AC3 still pins it. Header title Text maxWidth 220 is a guess; owner look-check at M64 step 0 (T2).
-- OPTIONAL: jobs.tsx keeps the name filter/ProjectFilter for the route project; the null (All) case is unreachable after the redirect - M63g may tidy (T2).
+Detail: `.harness/archive/M63f.md`
 
 ## M63g — The Jobs screen's forms, empty states, Delete all and feature cards act on its one project, and the batch's full mobile suite passes
 

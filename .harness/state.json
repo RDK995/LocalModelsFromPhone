@@ -42067,6 +42067,28 @@
             ".harness/evidence/M64/features-T7.json",
             ".harness/evidence/M64-T7-verifier.log"
           ]
+        },
+        {
+          "id": "M64-T9",
+          "title": "archive M63f detail out of milestones.md",
+          "packet": ".harness/tasks/M64-T9.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "verbatim move of settled text"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "ORCHESTRATOR_CMP_IDENTICAL",
+              "evidence": "cmp of HEAD(89d03569) milestones.md lines 2260-2320 vs .harness/archive/M63f.md IDENTICAL; diff one hunk @@ -2270,51 +2270 @@ in M63f only (Owns line kept, Detail pointer added, M63e shape); 2510 -> 2460 lines (61 moved - 11 kept = 50); check-state OK; worker log .harness/evidence/M64-T9-worker.log",
+              "accepted": true
+            }
+          ]
         }
       ],
       "reviews": [],
