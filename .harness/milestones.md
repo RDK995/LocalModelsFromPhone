@@ -2334,7 +2334,7 @@ C1
 
 ## M63h — A feature's plan is written in two calls - the job list first, then 1-2 checks per job that each name the job they check
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2347,6 +2347,8 @@ Owns: FR112. Traces to: FR112, FR101, FR102, FR103, FR108, FR66, AC113, AC116.
 C4, C7, C16
 
 ### As-Built
+
+.harness/as-built/M63h.md - RECORDED: 24 of 27 files attributed, C4+C16 observed (C7 context only), 6 edges, 2 claim mismatches (C7 claimed but unchanged; C4 changes are tests only)
 
 ### Acceptance Criteria
 
@@ -2383,6 +2385,8 @@ C4, C7, C16
 - Full server and mobile suites run once at the end of the batch (AC116, M63l); not run here.
 
 ### Review
+
+- Cycle 1: PASS (tier Mid, model sonnet, ORDINARY_IMPLEMENTATION; diff 30b0e59d..fe31a1fe, full milestone scope). AC1-AC5 PASS; findings 0/0/0; reviewer reran 18 server feature/plan test files 86/0 + server typecheck clean; existing-test edits all within AC116 owner OK.
 
 ### Review Cycles
 
