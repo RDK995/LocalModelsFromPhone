@@ -42462,13 +42462,17 @@
           "id": "M63l-AC1",
           "text": "Mobile tests show the plan screen lists each job's checks under that job (AC113).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "mobile/src/ui/featureJobChecks.test.ts ('M63l-AC1: maps checks to jobs in order', 'M63l-AC1: a waiting re-plan keeps early jobs' checks and shows the proposed ones', rendering and null cases) and mobile/src/app-routing/featureJobChecks.structure.test.ts; T1 commit 9f26b420; verifier .harness/evidence/M63l-T1-verifier.log (34 pass 0 fail)"
+          ]
         },
         {
           "id": "M63l-AC2",
           "text": "Mobile tests show the feature screen lists each job's checks under that job (AC113).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "mobile/src/ui/featureJobChecksFeature.test.ts (9 tests 'M63l-AC2: ...': checks per job in order, latest-run result words, none before a run, null cases) and mobile/src/app-routing/featureJobChecksFeature.structure.test.ts (5 tests); T2 commit abe31553; verifier .harness/evidence/M63l-T2-verifier.log (58 pass 0 fail)"
+          ]
         },
         {
           "id": "M63l-AC3",
@@ -42499,6 +42503,62 @@
             }
           ],
           "packet": ".harness/tasks/M63l-T1.md"
+        },
+        {
+          "id": "M63l-T2",
+          "title": "feature screen shows each job's checks under its job row with the latest run's result words: featureJobChecks in featureJobChecks.ts, RESULT_WORDS exported from featureFinish.ts, feature/[id].tsx Jobs section, new unit and structure tests",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "second pure helper beside T1's and a render under existing job rows; focused tests settle it"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "PASS: 58 pass 0 fail over 9 files, tsc exit 0, eslint on task files exit 0; featureFinish.ts export-only; no existing test edited; row still pushes /job/<id>",
+              "evidence": ".harness/evidence/M63l-T2-verifier.log",
+              "commit": "abe31553"
+            }
+          ],
+          "packet": ".harness/tasks/M63l-T2.md"
+        },
+        {
+          "id": "M63l-T3",
+          "title": "end-of-batch run: server typecheck, full server suite in 11 foreground groups, mobile typecheck, full mobile suite; counts in .harness/evidence/M63l-suites.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "run commands and record counts; no code change"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "FAIL",
+              "verifier": "not dispatched: worker reported a genuine suite failure, judged a real finding not a worker fault. server tsc exit 0; server 205 files 11 groups 1862 tests 1861 pass 1 fail 0 skip; failing src/http/jobsLibraryStepApprove.test.ts 'M51zl-AC4: approve keeps the replacement ... the starter kit files are unchanged' ENOENT kits/typescript/features/steps/greet.steps.ts (line 207), rerun alone exit 1 same failure (M63k removed the greeting sample from kits/; this test's read was not repointed to server/fixtures/greeting-kits); featureRetrySkip.test.ts passed in group 02; mobile tsc exit 0; mobile 1415 pass 0 fail over 120 files",
+              "evidence": ".harness/evidence/M63l-suites.md, .harness/evidence/M63l-T3-worker.log",
+              "commit": null
+            }
+          ],
+          "packet": ".harness/tasks/M63l-T3.md"
+        },
+        {
+          "id": "M63l-T4",
+          "title": "path-only repoint of jobsLibraryStepApprove.test.ts line-207 kit library-step read to server/fixtures/greeting-kits (AC116 owner OK category: the greeting sample in new projects); rerun the file and group 03",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "one path-only edit in one existing test, same kind as M63k-T1; file run settles it"
+          },
+          "attempts": [],
+          "packet": ".harness/tasks/M63l-T4.md"
         }
       ],
       "reviews": [],

@@ -2401,6 +2401,15 @@ be77e381b9c123998acfd871d71ad46df6ef800b on m63l-checks-under-each-job (branched
 
 ### Evidence
 
+- Tasks (handoff record, implementation phase in progress):
+  - T1 - plan screen per-job checks (featureJobChecks.ts scenarioText/planJobChecks, feature/[id].tsx plan branch)   Mid attempt 3, PASS - commit 9f26b420; verifier .harness/evidence/M63l-T1-verifier.log: 34 pass 0 fail, tsc 0; repo-wide `bun run lint` exit 1 from 86 pre-existing quote errors in 21 untouched files (task files lint clean) - accepted, see Follow-ups.
+  - T2 - feature screen per-job checks with latest result words (featureJobChecks, RESULT_WORDS export, Jobs section)   Cheap attempt 1, PASS - commit abe31553; verifier .harness/evidence/M63l-T2-verifier.log: 58 pass 0 fail over 9 files, tsc 0, eslint on task files 0.
+  - T3 - batch suites   Cheap attempt 1, FAIL (real finding, not worker fault) - .harness/evidence/M63l-suites.md: server tsc 0; server 205 files / 11 foreground groups: 1862 tests, 1861 pass, 1 fail; mobile tsc 0; mobile 1415 pass 0 fail / 120 files; featureRetrySkip passed in group 02. Failure: server/src/http/jobsLibraryStepApprove.test.ts 'M51zl-AC4: approve keeps the replacement on the job branch in the project's library step file; the starter kit files are unchanged' - ENOENT kits/typescript/features/steps/greet.steps.ts at line 207 (M63k emptied the kit; this read was not repointed to server/fixtures/greeting-kits); rerun alone exit 1, same.
+  - T4 - REMAINING: packet .harness/tasks/M63l-T4.md (Cheap) - path-only repoint of that line-207 read to the fixture (AC116 owner-OK category: the greeting sample in new projects), rerun the file and group 03, append corrected totals to M63l-suites.md; then verifier, commit, record AC3 evidence, set REVIEW.
+- M63l-AC1: mobile/src/ui/featureJobChecks.test.ts + mobile/src/app-routing/featureJobChecks.structure.test.ts (T1, 9f26b420).
+- M63l-AC2: mobile/src/ui/featureJobChecksFeature.test.ts (9) + mobile/src/app-routing/featureJobChecksFeature.structure.test.ts (5) (T2, abe31553).
+- AC116 existing-test edits since M63h Baseline 30b0e59d: 20 modified test files, each listed in M63h/M63i/M63j archive Evidence and M63k Evidence (navigator diff --diff-filter=M cross-checked against those lists, all 20 accounted for). M63l T1 and T2 edited no existing test (verifiers). T4 will add server/src/http/jobsLibraryStepApprove.test.ts (path-only) and must be listed here once accepted.
+
 ### Validation
 
 ### Review
@@ -2411,6 +2420,7 @@ be77e381b9c123998acfd871d71ad46df6ef800b on m63l-checks-under-each-job (branched
 
 ### Follow-ups
 
+- mobile `bun run lint` fails at M63l baseline with 86 'Strings must use doublequote' errors in 21 files M63l does not touch (.harness/evidence/M63l-T1-verifier.log); not in M63l's criteria; left for the owner.
 - Size/shape: 3 criteria (run it); shape OK (mobile tests over the real plan and feature screens calling the real client, plus the batch's typecheck and full suites). Operational signals: none.
 - Ordering: Planned 2026-10-28 after requirements commit 4624df1e (FR112-FR114, AC113-AC116, AC105 amended), inserted before M64 (suffixed after M63g, not renumbered). Order M63h (server: planning becomes a plan call then a checks call, 1-2 checks per job each naming its job, refusals, too big, send back, record; AC113 server part) -> M63i (server: re-plan the rest keeps approved jobs' checks, writes new jobs' checks only, drops removed jobs' checks; AC113 re-plan part) -> M63j (server: each feature job's scenario proposal must carry its feature checks word for word as new, they gate ready-for-sign-off and join the project's scenarios; AC114) -> M63k (server: starter kits carry tools only and every command passes on an empty project; AC115) -> M63l (phone: each job's checks shown under that job on the plan and feature screens, AC113 mobile part; then the batch's server and mobile typecheck and full suites, AC116) -> M64 (Mac readiness re-check; a server restart is needed because M63h-M63k change server code and is done only with the owner's OK; then live phone redo from step 0 in a new, empty TypeScript project, AC105 amended). The data shape (checks naming their job) comes first because M63i, M63j and M63l all build on it; FR113 (jobs proving their checks, the job pipeline change most likely to be wrong) comes before the independent kit change; the phone slice comes last on settled routes and carries the batch-closing suites, as M63, M63c, M63e and M63g did.
 
