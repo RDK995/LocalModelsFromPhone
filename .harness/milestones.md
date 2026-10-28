@@ -2352,7 +2352,7 @@ C4, C7, C16
 
 ## M63i — Re-planning the rest of a feature keeps the approved jobs' checks, writes checks for the new jobs only, and drops checks of removed jobs
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2365,6 +2365,8 @@ Owns: none (traces only). Traces to: FR112, FR106, FR108, AC113, AC116.
 C4, C7, C16
 
 ### As-Built
+.harness/as-built/M63i.md - RECORDED: 6 of 13 files attributed, C4+C16 observed, 2 edges, 1 claim mismatch (C7 claimed but unchanged, context only)
+
 
 ### Acceptance Criteria
 
@@ -2390,6 +2392,8 @@ a9cf12a50cdc0cc3070550298ba6c43a934b72bc on m63i-replan-keeps-checks (tree clean
 - Full server and mobile suites run once at the end of the batch (AC116, M63l); not run here.
 
 ### Review
+- Cycle 1: PASS (tier Mid, model sonnet, ORDINARY_IMPLEMENTATION; diff a9cf12a5..d83fce9d, full milestone scope). AC1-AC2 PASS; findings 0/0/1 (OPTIONAL flake, see Follow-ups); reviewer reran focused set 24/0 + typecheck clean and re-plan group 26/0; existing-test edits only featureReplan.test.ts M60-AC4 x2, within AC116 owner OK. Log .harness/evidence/M63i-review.log.
+
 
 ### Review Cycles
 
@@ -2402,6 +2406,7 @@ a9cf12a50cdc0cc3070550298ba6c43a934b72bc on m63i-replan-keeps-checks (tree clean
 - OPTIONAL: M63i-AC1 HTTP test checks the kept check's name and 'kept unchanged' in the checks request but not its Given/When/Then text; job 1's check equality is asserted on the approve response, not a later GET (T1 verifier).
 - OPTIONAL: M63i-AC2 asserts the re-plan's feature_checks model_calls line only as +1 after a rejection, not directly after the first re-plan run (T1 verifier).
 - Decision (T1): checks of jobs before from_index are all kept, including a skipped job's; a plan made before FR112 (no check_jobs) keeps all its checks unattributed and the merged plan has no check_jobs; a re-plan stored before this change (no proposed_checks) approves with checks unchanged.
+- OPTIONAL (review cycle 1): featureRetrySkip.test.ts failed 3 tests once in the reviewer's combined 4-file run, then passed alone (6/0) and on rerun (26/0); file untouched by M63i - likely pre-existing timing flake; investigate if it recurs in the M63l batch-end full suite.
 
 ## M63j — Each feature job must carry its own feature checks in its scenarios, reaches ready for sign-off only when they pass, and leaves them in the project's scenarios
 
