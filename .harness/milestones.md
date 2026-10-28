@@ -2387,15 +2387,332 @@ Cycle 1: PASS — reviewer tier sonnet (Mid; T1 Mid/sonnet, T2-T4 Cheap/haiku; O
 - Size/shape: 3 criteria (run it); shape OK (mobile tests over the real plan and feature screens calling the real client, plus the batch's typecheck and full suites). Operational signals: none.
 - Ordering: Planned 2026-10-28 after requirements commit 4624df1e (FR112-FR114, AC113-AC116, AC105 amended), inserted before M64 (suffixed after M63g, not renumbered). Order M63h (server: planning becomes a plan call then a checks call, 1-2 checks per job each naming its job, refusals, too big, send back, record; AC113 server part) -> M63i (server: re-plan the rest keeps approved jobs' checks, writes new jobs' checks only, drops removed jobs' checks; AC113 re-plan part) -> M63j (server: each feature job's scenario proposal must carry its feature checks word for word as new, they gate ready-for-sign-off and join the project's scenarios; AC114) -> M63k (server: starter kits carry tools only and every command passes on an empty project; AC115) -> M63l (phone: each job's checks shown under that job on the plan and feature screens, AC113 mobile part; then the batch's server and mobile typecheck and full suites, AC116) -> M64 (Mac readiness re-check; a server restart is needed because M63h-M63k change server code and is done only with the owner's OK; then live phone redo from step 0 in a new, empty TypeScript project, AC105 amended). The data shape (checks naming their job) comes first because M63i, M63j and M63l all build on it; FR113 (jobs proving their checks, the job pipeline change most likely to be wrong) comes before the independent kit change; the phone slice comes last on settled routes and carries the batch-closing suites, as M63, M63c, M63e and M63g did.
 
+## M63m — A feature's questions come in rounds of 1-5 asked back to back, up to 3 rounds, before planning starts
+
+Status: TODO
+
+### Outcome
+
+FR115 on the server (AC117 server part). After reading the code as FR102 says, each feature-model question call returns either a round of 1-5 questions (each multiple-choice with 2-4 options, one marked suggested) or "enough"; code refuses a round with no question or more than 5, or a question failing that form, and asks again (FR101's attempts; what happens after the last attempt is FR116, built in M63o - until then the existing pause stands). The answers to a round arrive together through the answers route; the next call sees every earlier question and answer and returns another round or "enough". At most 3 rounds; after the third round's answers planning starts. "That's enough, write the plan" (POST /v1/features/<id>/enough) while a round is waiting ends the questions at once. The feature record (FR108) keeps every round, its answers and its call. A feature waiting on a single question stored before this change is served as a round of one. GET /v1/features/<id> carries the waiting round so the phone (M63s) can show it. Existing tests (AC121): an existing test may be updated only where it pins the behaviour this batch replaces (one feature question per call; owner OK 2026-10-28, recorded in AC121), and each such edit is listed by file and test name in Evidence; any other existing-test edit needs the owner's OK first - stop and ask. New tests are added freely. Every source-changing task in this batch is itself built red, green, refactor (the harness's own practice). Focused tests only in this milestone (owner 2026-10-18); server and mobile typecheck and the full suites run once, at the end of the batch (AC121, M63t). Server only (C4, C7, C16); no phone change in this slice. Signals: none (about 3-4 production files: server/src/jobs/featureQuestions.ts, featureStore.ts, server/src/http/featureRoutes.ts answers/enough routes; 3-4 worker tasks; one outcome).
+
+Owns: FR115. Traces to: FR115, FR101, FR102, FR108, AC117, AC121.
+
+### Architecture
+
+C4, C7, C16
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63m-AC1**: Server tests with a scripted fake Ollama, driven through the feature HTTP routes, show a question call returning a round of 1-5 questions (each with 2-4 options, one suggested) is accepted and GET /v1/features/<id> carries the waiting round; a round of 0 or 6 questions, or a question failing that form, is refused and asked again with FR101's attempts (AC117).
+- [ ] **M63m-AC2**: Server tests show a round's answers sent together through the answers route are followed by a call that sees every earlier question and answer; a reply of "enough" moves the feature to planning, and after the third round's answers planning starts with no further question call (AC117).
+- [ ] **M63m-AC3**: Server tests show POST /v1/features/<id>/enough while a round is waiting ends the questions and planning starts, and the feature record holds every round, its answers and its call (AC117).
+- [ ] **M63m-AC4**: Server tests show a feature saved before this change, waiting on a single question, is served by GET /v1/features/<id> as a round of one and its answer is accepted (FR115, AC117).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Size/shape: 4 criteria (run it); shape OK (server tests through the real feature HTTP routes with a scripted fake Ollama, as M55/M63h). Operational signals: none.
+- Ordering: Planned 2026-10-28 after requirements commit 8f1c89cd (FR115-FR118, AC117-AC121, AC105 amended), inserted before M64 (suffixed after M63l, not renumbered). Order M63m (server: feature questions come in rounds of 1-5, at most 3 rounds, enough and That's enough, legacy question as a round of one; AC117 server part) -> M63n (server: the checks fix-up call keeps valid checks and asks only for jobs still missing them; a failed fix-up pauses with try again / carry on without it / stop; carry on lets those jobs go with no check and no FR113; AC118 fix-up part) -> M63o (server: every other pause - question call, plan, re-plan, fast-forward - names its step and offers its way on; features paused under the old rule get the choices; AC118 rest of server part) -> M63p (server: each source-changing task runs red then green, the test file named by the planning call and outside the 2-file cap, config-only tasks skip, old jobs keep the old rule; AC120 red/green part) -> M63q (server + job commentary: the refactor stage, committed only when checks pass and never failing the task; record and commentary name each stage; AC120 rest) -> M63r (server: feature-model calls received as a stream with unchanged results, a live-words route for a feature, and a commentary built from the record; AC119 server part) -> M63s (phone: a question round answered one at a time with a check page and one Send; pause choices; 'no check' under jobs; AC117 and AC118 mobile parts) -> M63t (phone: the tappable feature pop-up with commentary and live words; AC119 mobile part; then the batch's server and mobile typecheck and full suites, AC121) -> M64 (Mac readiness re-check; a server restart is needed because M63m-M63r change server code and is done only with the owner's OK; then live phone redo from step 0, starting with the stuck feature 4327e359 in test-frontend-3, AC105 amended). The question-round shape comes first because M63o's question-call pause and M63s build on it; the owner's actual blocker (a feature stuck after the checks call) follows at once in M63n and M63o; the job-pipeline change most likely to be wrong (FR118) is split red/green then refactor; the streaming change is server-only before the phone slices, which come last on settled routes and carry the batch-closing suites, as M63l did.
+
+## M63n — When the checks call cannot fill every job, a fix-up call asks only for the missing jobs, and if that fails the owner can try again, carry on without those checks, or stop
+
+Status: TODO
+
+### Outcome
+
+FR116 *Checks fix-up* and its pause on the server (AC118 fix-up part). When the checks call (FR112) has used its 3 attempts, code keeps, from the last answer that was in the right overall form, the checks of every job that has 1-2 valid checks, and runs one fix-up call asking for checks for the remaining jobs only, given the job list and the kept checks, with FR101's 3 attempts. Kept and fix-up checks together must meet FR112's rules; a success reaches plan approval as today. If no answer was in the right overall form, the fix-up call asks for every job. A failed fix-up pauses the feature saying in plain words which step failed and why, and offers try again (suggested; the fix-up runs again with 3 fresh attempts), carry on without it (the jobs still without checks go ahead with none, shown as "no check" - GET /v1/features/<id> marks them so the phone (M63s) can show it - and FR113 does not apply to those jobs) and stop the feature. The feature record keeps each fix-up call and each choice made. This is the exact failure that stuck feature 4327e359 (job 3 had no check). Existing tests (AC121): an existing test may be updated only where it pins the behaviour this batch replaces (a feature pause offering only stop; owner OK 2026-10-28, recorded in AC121), and each such edit is listed by file and test name in Evidence; any other existing-test edit needs the owner's OK first - stop and ask. New tests are added freely. Every source-changing task in this batch is itself built red, green, refactor (the harness's own practice). Focused tests only in this milestone (owner 2026-10-18); server and mobile typecheck and the full suites run once, at the end of the batch (AC121, M63t). Server only (C4, C7, C16). Signals: none (about 3-4 production files: server/src/jobs/featurePlan.ts checks path, featureJobs.ts pauseChoices, featureStore.ts, featureRoutes.ts choice route; the FR113 exemption in the feature job's scenario-proposal check; 4 worker tasks; one outcome).
+
+Owns: FR116. Traces to: FR116, FR112, FR113, FR101, FR108, AC118, AC121.
+
+### Architecture
+
+C4, C7, C16
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63n-AC1**: Server tests with a scripted fake Ollama, driven through the feature HTTP routes, show a checks answer missing one job's checks three times leads to one fix-up call asking for that job only, given the job list and the kept valid checks, and a fix-up success reaches plan approval with kept and fix-up checks together meeting FR112's rules (AC118).
+- [ ] **M63n-AC2**: Server tests show that when no checks answer was in the right overall form the fix-up call asks for every job (FR116).
+- [ ] **M63n-AC3**: Server tests show a failed fix-up pauses the feature naming the step and why, with the choices try again (suggested), carry on without it and stop, and try again re-runs the fix-up with 3 fresh attempts (AC118).
+- [ ] **M63n-AC4**: Server tests show carry on without it lets the jobs still without checks go ahead with none, GET /v1/features/<id> marks them as having no check, the FR113 requirement is not applied to those jobs, and the feature record holds each fix-up call and each choice made (AC118).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Size/shape: 4 criteria (run it); shape OK (server tests through the real feature HTTP routes with a scripted fake Ollama). Operational signals: none.
+- Ordering: Planned 2026-10-28 after requirements commit 8f1c89cd (FR115-FR118, AC117-AC121, AC105 amended), inserted before M64 (suffixed after M63l, not renumbered). Order M63m (server: feature questions come in rounds of 1-5, at most 3 rounds, enough and That's enough, legacy question as a round of one; AC117 server part) -> M63n (server: the checks fix-up call keeps valid checks and asks only for jobs still missing them; a failed fix-up pauses with try again / carry on without it / stop; carry on lets those jobs go with no check and no FR113; AC118 fix-up part) -> M63o (server: every other pause - question call, plan, re-plan, fast-forward - names its step and offers its way on; features paused under the old rule get the choices; AC118 rest of server part) -> M63p (server: each source-changing task runs red then green, the test file named by the planning call and outside the 2-file cap, config-only tasks skip, old jobs keep the old rule; AC120 red/green part) -> M63q (server + job commentary: the refactor stage, committed only when checks pass and never failing the task; record and commentary name each stage; AC120 rest) -> M63r (server: feature-model calls received as a stream with unchanged results, a live-words route for a feature, and a commentary built from the record; AC119 server part) -> M63s (phone: a question round answered one at a time with a check page and one Send; pause choices; 'no check' under jobs; AC117 and AC118 mobile parts) -> M63t (phone: the tappable feature pop-up with commentary and live words; AC119 mobile part; then the batch's server and mobile typecheck and full suites, AC121) -> M64 (Mac readiness re-check; a server restart is needed because M63m-M63r change server code and is done only with the owner's OK; then live phone redo from step 0, starting with the stuck feature 4327e359 in test-frontend-3, AC105 amended). The question-round shape comes first because M63o's question-call pause and M63s build on it; the owner's actual blocker (a feature stuck after the checks call) follows at once in M63n and M63o; the job-pipeline change most likely to be wrong (FR118) is split red/green then refactor; the streaming change is server-only before the phone slices, which come last on settled routes and carry the batch-closing suites, as M63l did.
+
+## M63o — Every feature pause names the step that failed and offers a way on - try again, carry on without it where something can be left out, or stop - including features paused before this change
+
+Status: TODO
+
+### Outcome
+
+FR116 *Every pause offers a way on* and *Already paused* on the server (AC118 rest of server part). A feature paused because a feature-model question call failed its attempts (M63m's rounds), the plan call failed, a fast-forward failed (FR104), or a re-plan was rejected 3 times (FR106) says in plain words which step failed and why, and offers try again (suggested; that step runs again with 3 fresh attempts; for a fast-forward, the fast-forward is tried again) and stop the feature; after a failed question call it also offers carry on without it (the questions end and planning starts with the answers so far). A pause for a feature job that did not finish keeps FR106's choices; a job-request rewrite failure keeps FR105's fallback and does not pause. A feature paused before this change (pause reason only, no choices) offers the same choices for the step named in its pause reason (feature 4327e359 in test-frontend-3, paused on the checks form, shows try again, carry on without it, stop - tested with a fixture of that shape; the live feature is not touched by tests). No paused feature offers only stop. The record keeps each choice made. Builds on M63n's choices and fix-up. Existing tests (AC121): an existing test may be updated only where it pins the behaviour this batch replaces (a feature pause offering only stop; owner OK 2026-10-28, recorded in AC121), and each such edit is listed by file and test name in Evidence; any other existing-test edit needs the owner's OK first - stop and ask. New tests are added freely. Every source-changing task in this batch is itself built red, green, refactor (the harness's own practice). Focused tests only in this milestone (owner 2026-10-18); server and mobile typecheck and the full suites run once, at the end of the batch (AC121, M63t). Server only (C4, C7, C16). Signals: none (about 3-4 production files: featurePlan.ts pause(), featureJobs.ts pauseChoices, featureRoutes.ts try-again/carry-on routes, featureStore.ts; 3-4 worker tasks; one outcome).
+
+Owns: none (traces only). Traces to: FR116, FR115, FR104, FR105, FR106, FR108, AC118, AC121.
+
+### Architecture
+
+C4, C7, C16
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63o-AC1**: Server tests with a scripted fake Ollama, driven through the feature HTTP routes, show a failed question call pauses naming the step and why with try again, carry on without it and stop; try again re-runs the question call with 3 fresh attempts; carry on without it ends the questions and planning starts with the answers so far (AC118).
+- [ ] **M63o-AC2**: Server tests show a failed plan call, a re-plan rejected 3 times and a failed fast-forward each pause naming the step and why with try again and stop only, and try again re-runs that step with 3 fresh attempts (the fast-forward tried again) (AC118).
+- [ ] **M63o-AC3**: Server tests show a pause for a feature job that did not finish keeps FR106's choices, a job-request rewrite failure keeps FR105's fallback and does not pause, and no paused feature offers only stop (AC118).
+- [ ] **M63o-AC4**: Server tests show a feature saved before this change as paused with only a pause reason (a fixture shaped like feature 4327e359, paused on the checks form) is served with the choices for the step its reason names - try again, carry on without it, stop - and each choice works through its route (AC118).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Size/shape: 4 criteria (run it); shape OK (server tests through the real feature HTTP routes). Operational signals: none.
+- Ordering: Planned 2026-10-28 after requirements commit 8f1c89cd (FR115-FR118, AC117-AC121, AC105 amended), inserted before M64 (suffixed after M63l, not renumbered). Order M63m (server: feature questions come in rounds of 1-5, at most 3 rounds, enough and That's enough, legacy question as a round of one; AC117 server part) -> M63n (server: the checks fix-up call keeps valid checks and asks only for jobs still missing them; a failed fix-up pauses with try again / carry on without it / stop; carry on lets those jobs go with no check and no FR113; AC118 fix-up part) -> M63o (server: every other pause - question call, plan, re-plan, fast-forward - names its step and offers its way on; features paused under the old rule get the choices; AC118 rest of server part) -> M63p (server: each source-changing task runs red then green, the test file named by the planning call and outside the 2-file cap, config-only tasks skip, old jobs keep the old rule; AC120 red/green part) -> M63q (server + job commentary: the refactor stage, committed only when checks pass and never failing the task; record and commentary name each stage; AC120 rest) -> M63r (server: feature-model calls received as a stream with unchanged results, a live-words route for a feature, and a commentary built from the record; AC119 server part) -> M63s (phone: a question round answered one at a time with a check page and one Send; pause choices; 'no check' under jobs; AC117 and AC118 mobile parts) -> M63t (phone: the tappable feature pop-up with commentary and live words; AC119 mobile part; then the batch's server and mobile typecheck and full suites, AC121) -> M64 (Mac readiness re-check; a server restart is needed because M63m-M63r change server code and is done only with the owner's OK; then live phone redo from step 0, starting with the stuck feature 4327e359 in test-frontend-3, AC105 amended). The question-round shape comes first because M63o's question-call pause and M63s build on it; the owner's actual blocker (a feature stuck after the checks call) follows at once in M63n and M63o; the job-pipeline change most likely to be wrong (FR118) is split red/green then refactor; the streaming change is server-only before the phone slices, which come last on settled routes and carry the batch-closing suites, as M63l did.
+
+## M63p — Every job task that changes source code first writes a failing unit test (red), then makes it pass and is committed (green); config-only tasks skip this
+
+Status: TODO
+
+### Outcome
+
+FR118 *Red* and *Green* on the server (AC120 red/green part). The planning call (FR68) names each task's unit test file, and that file does not count toward FR68's 2 files. A task changing only config, settings, style or documentation files (decided by code from the task's file list) skips the stages. Red: the worker writes or extends only the task's unit test file; the server runs the task's unit test command with nothing else changed and the test must fail; a test that passes, or no test change, goes back to the worker with the reason and uses one of the task's FR71 attempts; lint of the test file must pass; typecheck errors caused only by code the task has not yet written are allowed; once it has failed, the test file is protected (FR67) for the rest of the job. Green: the worker changes the task's files to make it pass; FR69's checks run as today and must include the new test passing; the task is then committed. FR71's job time budget is unchanged; if jobs run out of time under this rule, that is brought to the owner, not tuned silently. Jobs already started when this ships finish under the old rule. Applies to single and feature jobs. Riskiest slice of the batch: it changes the job task pipeline, so routing should treat the stage change as at least Mid. Existing tests (AC121): an existing test may be updated only where it pins the behaviour this batch replaces (unit tests optional in a task; the 2-file cap counting test files; owner OK 2026-10-28, recorded in AC121), and each such edit is listed by file and test name in Evidence; any other existing-test edit needs the owner's OK first - stop and ask. New tests are added freely. Every source-changing task in this batch is itself built red, green, refactor (the harness's own practice). Focused tests only in this milestone (owner 2026-10-18); server and mobile typecheck and the full suites run once, at the end of the batch (AC121, M63t). Server only (C4, C7, C16). Signals: CONCURRENCY_LIFECYCLE (the task lifecycle gains ordered stages) - one signal; seam check done: the refactor stage, stage records and commentary are cut out to M63q, leaving red then green as one reviewable outcome (about 4-5 production files: server/src/jobs/taskPlan.ts, jobs.ts task loop, taskFailFirst.ts, taskGuards.ts, jobStore.ts; 4-5 worker tasks).
+
+Owns: FR118. Traces to: FR118, FR67, FR68, FR69, FR71, AC120, AC121.
+
+### Architecture
+
+C4, C7, C16
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63p-AC1**: Server tests with a scripted fake Ollama show the planning call names each task's unit test file, that file does not count toward the 2-file cap, and a task whose files are only config, settings, style or documentation skips the stages (AC120).
+- [ ] **M63p-AC2**: Server tests driven through the job routes show a source-changing task's red stage changes only the test file and the test fails before anything else changes; a test that passes, or no test change, goes back to the worker with the reason and uses one of the task's attempts; lint of the test file must pass while typecheck errors only from not-yet-written code are allowed; after it fails the test file is protected for the rest of the job (AC120).
+- [ ] **M63p-AC3**: Server tests show the green stage runs FR69's checks including the new test passing and commits the task (AC120).
+- [ ] **M63p-AC4**: Server tests show a job started before this change finishes under the old rule (AC120).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Size/shape: 4 criteria (run it); shape OK (server tests through the real job routes with a scripted fake Ollama, as M57/M63j). Operational signal: CONCURRENCY_LIFECYCLE (one; seam check moved refactor and stage records to M63q).
+- Ordering: Planned 2026-10-28 after requirements commit 8f1c89cd (FR115-FR118, AC117-AC121, AC105 amended), inserted before M64 (suffixed after M63l, not renumbered). Order M63m (server: feature questions come in rounds of 1-5, at most 3 rounds, enough and That's enough, legacy question as a round of one; AC117 server part) -> M63n (server: the checks fix-up call keeps valid checks and asks only for jobs still missing them; a failed fix-up pauses with try again / carry on without it / stop; carry on lets those jobs go with no check and no FR113; AC118 fix-up part) -> M63o (server: every other pause - question call, plan, re-plan, fast-forward - names its step and offers its way on; features paused under the old rule get the choices; AC118 rest of server part) -> M63p (server: each source-changing task runs red then green, the test file named by the planning call and outside the 2-file cap, config-only tasks skip, old jobs keep the old rule; AC120 red/green part) -> M63q (server + job commentary: the refactor stage, committed only when checks pass and never failing the task; record and commentary name each stage; AC120 rest) -> M63r (server: feature-model calls received as a stream with unchanged results, a live-words route for a feature, and a commentary built from the record; AC119 server part) -> M63s (phone: a question round answered one at a time with a check page and one Send; pause choices; 'no check' under jobs; AC117 and AC118 mobile parts) -> M63t (phone: the tappable feature pop-up with commentary and live words; AC119 mobile part; then the batch's server and mobile typecheck and full suites, AC121) -> M64 (Mac readiness re-check; a server restart is needed because M63m-M63r change server code and is done only with the owner's OK; then live phone redo from step 0, starting with the stuck feature 4327e359 in test-frontend-3, AC105 amended). The question-round shape comes first because M63o's question-call pause and M63s build on it; the owner's actual blocker (a feature stuck after the checks call) follows at once in M63n and M63o; the job-pipeline change most likely to be wrong (FR118) is split red/green then refactor; the streaming change is server-only before the phone slices, which come last on settled routes and carry the batch-closing suites, as M63l did.
+
+## M63q — After green each task gets one short tidy-up that is kept only if every check still passes, and the job record and commentary name each stage
+
+Status: TODO
+
+### Outcome
+
+FR118 *Refactor* and stage records (AC120 rest). After a task's green commit (M63p) the worker gets one short tidy-up of the task's non-test files (a few turns, capped by code), then FR69's checks run again; if they all pass the tidy-up is committed, otherwise it is thrown away and the green commit stands. Refactor never fails or retries a task. The job record (FR76) keeps each stage's result (red, green, refactor), and FR93's commentary names the stage ("Task 2: red, the new test fails as expected") - on the server in the record and on the phone in the job commentary built from it. Existing tests (AC121): an existing test may be updated only where it pins the behaviour this batch replaces (unit tests optional in a task; owner OK 2026-10-28, recorded in AC121), and each such edit is listed by file and test name in Evidence; any other existing-test edit needs the owner's OK first - stop and ask. New tests are added freely. Every source-changing task in this batch is itself built red, green, refactor (the harness's own practice). Focused tests only in this milestone (owner 2026-10-18); server and mobile typecheck and the full suites run once, at the end of the batch (AC121, M63t). Server C4, C7, C16 and the phone's job commentary (C1). Signals: none (about 3 production files: jobs.ts task loop, jobStore.ts stage results, mobile/src/ui/jobProgress.ts jobCommentary; 3 worker tasks; one outcome).
+
+Owns: none (traces only). Traces to: FR118, FR69, FR76, FR93, AC120, AC121.
+
+### Architecture
+
+C1, C4, C7, C16
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63q-AC1**: Server tests with a scripted fake Ollama, driven through the job routes, show a passing tidy-up after green is committed, with the turns it may use capped by code (AC120).
+- [ ] **M63q-AC2**: Server tests show a tidy-up whose checks fail is thrown away, the green commit stands, and the task is not failed or retried (AC120).
+- [ ] **M63q-AC3**: Server tests show the job record served by the job route holds each task's red, green and refactor result, and mobile tests show the job commentary names the stage (e.g. "Task 2: red, the new test fails as expected") (AC120).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Size/shape: 3 criteria (run it); shape OK (server tests through the real job routes; mobile commentary over the real job record shape). Operational signals: none.
+- Ordering: Planned 2026-10-28 after requirements commit 8f1c89cd (FR115-FR118, AC117-AC121, AC105 amended), inserted before M64 (suffixed after M63l, not renumbered). Order M63m (server: feature questions come in rounds of 1-5, at most 3 rounds, enough and That's enough, legacy question as a round of one; AC117 server part) -> M63n (server: the checks fix-up call keeps valid checks and asks only for jobs still missing them; a failed fix-up pauses with try again / carry on without it / stop; carry on lets those jobs go with no check and no FR113; AC118 fix-up part) -> M63o (server: every other pause - question call, plan, re-plan, fast-forward - names its step and offers its way on; features paused under the old rule get the choices; AC118 rest of server part) -> M63p (server: each source-changing task runs red then green, the test file named by the planning call and outside the 2-file cap, config-only tasks skip, old jobs keep the old rule; AC120 red/green part) -> M63q (server + job commentary: the refactor stage, committed only when checks pass and never failing the task; record and commentary name each stage; AC120 rest) -> M63r (server: feature-model calls received as a stream with unchanged results, a live-words route for a feature, and a commentary built from the record; AC119 server part) -> M63s (phone: a question round answered one at a time with a check page and one Send; pause choices; 'no check' under jobs; AC117 and AC118 mobile parts) -> M63t (phone: the tappable feature pop-up with commentary and live words; AC119 mobile part; then the batch's server and mobile typecheck and full suites, AC121) -> M64 (Mac readiness re-check; a server restart is needed because M63m-M63r change server code and is done only with the owner's OK; then live phone redo from step 0, starting with the stuck feature 4327e359 in test-frontend-3, AC105 amended). The question-round shape comes first because M63o's question-call pause and M63s build on it; the owner's actual blocker (a feature stuck after the checks call) follows at once in M63n and M63o; the job-pipeline change most likely to be wrong (FR118) is split red/green then refactor; the streaming change is server-only before the phone slices, which come last on settled routes and carry the batch-closing suites, as M63l did.
+
+## M63r — While a feature is asking, planning or running, the Mac serves what its model is writing live and a plain-words account of everything the feature has done
+
+Status: TODO
+
+### Outcome
+
+FR117 on the server (AC119 server part). Feature-model calls are received from Ollama as a stream, returning exactly what they return today (same request, content, caps, timeouts and failure handling). While a feature-model call runs, a live route for the feature serves the words it is writing, thinking and answer both, as they arrive; while a feature job is running it serves that job's FR94 live words; between calls it says in plain words what is happening, including "Waiting for you" or "Waiting for the Mac". A running commentary in plain sentences, newest first, is built by code (no model call) from the feature record (FR108): questions asked and answered, each feature-model call and its outcome, plans and checks proposed, owner decisions, each job made and how it ended, feature-check runs, pauses and choices; it is served over HTTP for the phone (M63t). Live words are not written to disk; only the record's existing entries are kept. Existing tests (AC121): an existing test may be updated only where it pins the behaviour this batch replaces (none expected; feature-model calls returning unchanged content; owner OK 2026-10-28, recorded in AC121), and each such edit is listed by file and test name in Evidence; any other existing-test edit needs the owner's OK first - stop and ask. New tests are added freely. Every source-changing task in this batch is itself built red, green, refactor (the harness's own practice). Focused tests only in this milestone (owner 2026-10-18); server and mobile typecheck and the full suites run once, at the end of the batch (AC121, M63t). Server only (C4, C7, C16). Signals: CONCURRENCY_LIFECYCLE (an in-memory live-words buffer per feature call, alongside FR94's job buffer) - one signal; seam check done: the commentary is a pure function of the record on its own route and stays in this slice because the phone pop-up needs both; the phone is cut out to M63t (about 4 production files: jobs.ts featureModelChat, liveWords.ts, a feature commentary builder, featureRoutes.ts; 4 worker tasks).
+
+Owns: FR117. Traces to: FR117, FR94, FR108, AC119, AC121.
+
+### Architecture
+
+C4, C7, C16
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63r-AC1**: Server tests with a scripted streaming fake Ollama show feature-model calls are received as a stream and return exactly what they returned before (same request, content, caps, timeouts and failure handling) (AC119).
+- [ ] **M63r-AC2**: Server tests driven through the feature HTTP routes show the feature's live route serves a running feature-model call's thinking and answer words as they arrive, a running feature job's FR94 live words, and plain waiting words ("Waiting for you", "Waiting for the Mac") between calls (AC119).
+- [ ] **M63r-AC3**: Server tests show the commentary served over HTTP is built by code from the feature record, newest first, covering questions and answers, each call and its outcome, plans and checks, owner decisions, each job and how it ended, feature-check runs, pauses and choices (AC119).
+- [ ] **M63r-AC4**: Server tests show no live words are written to disk and the feature record keeps only its existing entries (AC119).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Size/shape: 4 criteria (run it); shape OK (server tests through the real feature HTTP routes with a scripted streaming fake Ollama). Operational signal: CONCURRENCY_LIFECYCLE (one; seam check moved the phone pop-up to M63t).
+- Ordering: Planned 2026-10-28 after requirements commit 8f1c89cd (FR115-FR118, AC117-AC121, AC105 amended), inserted before M64 (suffixed after M63l, not renumbered). Order M63m (server: feature questions come in rounds of 1-5, at most 3 rounds, enough and That's enough, legacy question as a round of one; AC117 server part) -> M63n (server: the checks fix-up call keeps valid checks and asks only for jobs still missing them; a failed fix-up pauses with try again / carry on without it / stop; carry on lets those jobs go with no check and no FR113; AC118 fix-up part) -> M63o (server: every other pause - question call, plan, re-plan, fast-forward - names its step and offers its way on; features paused under the old rule get the choices; AC118 rest of server part) -> M63p (server: each source-changing task runs red then green, the test file named by the planning call and outside the 2-file cap, config-only tasks skip, old jobs keep the old rule; AC120 red/green part) -> M63q (server + job commentary: the refactor stage, committed only when checks pass and never failing the task; record and commentary name each stage; AC120 rest) -> M63r (server: feature-model calls received as a stream with unchanged results, a live-words route for a feature, and a commentary built from the record; AC119 server part) -> M63s (phone: a question round answered one at a time with a check page and one Send; pause choices; 'no check' under jobs; AC117 and AC118 mobile parts) -> M63t (phone: the tappable feature pop-up with commentary and live words; AC119 mobile part; then the batch's server and mobile typecheck and full suites, AC121) -> M64 (Mac readiness re-check; a server restart is needed because M63m-M63r change server code and is done only with the owner's OK; then live phone redo from step 0, starting with the stuck feature 4327e359 in test-frontend-3, AC105 amended). The question-round shape comes first because M63o's question-call pause and M63s build on it; the owner's actual blocker (a feature stuck after the checks call) follows at once in M63n and M63o; the job-pipeline change most likely to be wrong (FR118) is split red/green then refactor; the streaming change is server-only before the phone slices, which come last on settled routes and carry the batch-closing suites, as M63l did.
+
+## M63s — On the phone a feature's question round is answered one question at a time and sent once, a paused feature shows its way-on choices, and jobs without checks say "no check"
+
+Status: TODO
+
+### Outcome
+
+FR115 and FR116 on the phone (AC117 and AC118 mobile parts). The feature screen shows a waiting round as FR92 shows a job's questions: "Question n of N", tap an option or type an answer, Back, a check page listing every answer with Send; nothing is sent before Send and unsent answers are not kept; "That's enough, write the plan" is shown while a round is waiting; a legacy single question shows as a round of one. A paused feature shows in plain words which step failed and why, with try again (suggested), carry on without it where the server offers it, and stop, each calling its route. Jobs going ahead without checks show "no check" under them on the plan and feature screens. Existing tests (AC121): an existing test may be updated only where it pins the behaviour this batch replaces (one feature question per call; a feature pause offering only stop; owner OK 2026-10-28, recorded in AC121), and each such edit is listed by file and test name in Evidence; any other existing-test edit needs the owner's OK first - stop and ask. New tests are added freely. Every source-changing task in this batch is itself built red, green, refactor (the harness's own practice). Focused tests only in this milestone (owner 2026-10-18); server and mobile typecheck and the full suites run once, at the end of the batch (AC121, M63t). Phone C1, C2. Signals: none (about 3 production files: mobile/src/ui/featureScreen.ts, its feature questions flow reusing jobQuestionFlow.ts's pattern, the plan screen; 3 worker tasks; one outcome).
+
+Owns: none (traces only). Traces to: FR115, FR116, FR92, AC117, AC118, AC121.
+
+### Architecture
+
+C1, C2
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63s-AC1**: Mobile tests over the real feature screen and client show a waiting round answered one question at a time with "Question n of N", option or typed answer, Back, a check page listing every answer and one Send; nothing is sent before Send, unsent answers are not kept, "That's enough, write the plan" is shown while the round waits, and a legacy single question shows as a round of one (AC117).
+- [ ] **M63s-AC2**: Mobile tests show a paused feature names the failed step and why and offers try again (suggested), carry on without it when the server offers it, and stop, each calling its route (AC118).
+- [ ] **M63s-AC3**: Mobile tests show jobs with no checks show "no check" under them on the plan and feature screens (AC118).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Size/shape: 3 criteria (run it); shape OK (mobile tests over the real feature and plan screens calling the real client). Operational signals: none.
+- Ordering: Planned 2026-10-28 after requirements commit 8f1c89cd (FR115-FR118, AC117-AC121, AC105 amended), inserted before M64 (suffixed after M63l, not renumbered). Order M63m (server: feature questions come in rounds of 1-5, at most 3 rounds, enough and That's enough, legacy question as a round of one; AC117 server part) -> M63n (server: the checks fix-up call keeps valid checks and asks only for jobs still missing them; a failed fix-up pauses with try again / carry on without it / stop; carry on lets those jobs go with no check and no FR113; AC118 fix-up part) -> M63o (server: every other pause - question call, plan, re-plan, fast-forward - names its step and offers its way on; features paused under the old rule get the choices; AC118 rest of server part) -> M63p (server: each source-changing task runs red then green, the test file named by the planning call and outside the 2-file cap, config-only tasks skip, old jobs keep the old rule; AC120 red/green part) -> M63q (server + job commentary: the refactor stage, committed only when checks pass and never failing the task; record and commentary name each stage; AC120 rest) -> M63r (server: feature-model calls received as a stream with unchanged results, a live-words route for a feature, and a commentary built from the record; AC119 server part) -> M63s (phone: a question round answered one at a time with a check page and one Send; pause choices; 'no check' under jobs; AC117 and AC118 mobile parts) -> M63t (phone: the tappable feature pop-up with commentary and live words; AC119 mobile part; then the batch's server and mobile typecheck and full suites, AC121) -> M64 (Mac readiness re-check; a server restart is needed because M63m-M63r change server code and is done only with the owner's OK; then live phone redo from step 0, starting with the stuck feature 4327e359 in test-frontend-3, AC105 amended). The question-round shape comes first because M63o's question-call pause and M63s build on it; the owner's actual blocker (a feature stuck after the checks call) follows at once in M63n and M63o; the job-pipeline change most likely to be wrong (FR118) is split red/green then refactor; the streaming change is server-only before the phone slices, which come last on settled routes and carry the batch-closing suites, as M63l did.
+
+## M63t — On the phone tapping a feature's state opens a pop-up of what it has done and what its model is writing now, and the batch's full server and mobile suites pass
+
+Status: TODO
+
+### Outcome
+
+FR117 on the phone (AC119 mobile part), then the end of batch (AC121). On the feature screen the state line is a button in every state, and on a Features tab card its state words are too (the rest of the card still opens and closes it). Tapping opens a closable pop-up like FR93's: the top part is M63r's commentary, newest first; the lower part shows the words a feature-model call is writing live (thinking and answer), a running feature job's live words, or the waiting words; while open it updates within about 2 seconds of a change on the Mac. Then AC121: server typecheck and the full server suite, and mobile typecheck and the full mobile suite, pass with counts recorded; every existing test edited since M63m's Baseline pins the replaced behaviour (one feature question per call; a feature pause offering only stop; unit tests optional in a task; the 2-file cap counting test files; owner OK 2026-10-28) and is listed by file and test name in Evidence; no other existing test was edited without the owner's OK. The full server suite takes ~16 min, over the 10-minute shell limit: run it in foreground groups of files, never in the background. New tests are added freely. Phone C1, C2. Signals: none (about 3 production files: featureScreen.ts, featureCards.ts, a feature pop-up beside jobProgressPopup.ts; 3 worker tasks plus the batch suites; one outcome plus its batch-closing check, as M63l).
+
+Owns: none (traces only). Traces to: FR117, FR93, FR109, AC119, AC121.
+
+### Architecture
+
+C1, C2
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63t-AC1**: Mobile tests show the feature screen's state line and a Features tab card's state words open the pop-up in every state, the rest of the card still opens and closes it, and the pop-up closes (AC119).
+- [ ] **M63t-AC2**: Mobile tests show the pop-up's commentary newest first and its live window showing a feature-model call's thinking and answer words, a running job's live words, and the waiting words, refreshed within about 2 seconds while open (AC119).
+- [ ] **M63t-AC3**: End of batch (AC121): `cd server && bun run typecheck` and the full server suite (run in foreground groups, never backgrounded), and `cd mobile && bun run typecheck` and the full mobile `bun test` suite, pass with counts recorded; every existing test edited since M63m's Baseline pins the behaviour FR115-FR118 replace and is listed by file and test name in Evidence, and no other existing test was edited without the owner's OK.
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Size/shape: 3 criteria (run it); shape OK (mobile tests over the real feature screen and cards calling the real client, plus the batch's typecheck and full suites). Operational signals: none.
+- Ordering: Planned 2026-10-28 after requirements commit 8f1c89cd (FR115-FR118, AC117-AC121, AC105 amended), inserted before M64 (suffixed after M63l, not renumbered). Order M63m (server: feature questions come in rounds of 1-5, at most 3 rounds, enough and That's enough, legacy question as a round of one; AC117 server part) -> M63n (server: the checks fix-up call keeps valid checks and asks only for jobs still missing them; a failed fix-up pauses with try again / carry on without it / stop; carry on lets those jobs go with no check and no FR113; AC118 fix-up part) -> M63o (server: every other pause - question call, plan, re-plan, fast-forward - names its step and offers its way on; features paused under the old rule get the choices; AC118 rest of server part) -> M63p (server: each source-changing task runs red then green, the test file named by the planning call and outside the 2-file cap, config-only tasks skip, old jobs keep the old rule; AC120 red/green part) -> M63q (server + job commentary: the refactor stage, committed only when checks pass and never failing the task; record and commentary name each stage; AC120 rest) -> M63r (server: feature-model calls received as a stream with unchanged results, a live-words route for a feature, and a commentary built from the record; AC119 server part) -> M63s (phone: a question round answered one at a time with a check page and one Send; pause choices; 'no check' under jobs; AC117 and AC118 mobile parts) -> M63t (phone: the tappable feature pop-up with commentary and live words; AC119 mobile part; then the batch's server and mobile typecheck and full suites, AC121) -> M64 (Mac readiness re-check; a server restart is needed because M63m-M63r change server code and is done only with the owner's OK; then live phone redo from step 0, starting with the stuck feature 4327e359 in test-frontend-3, AC105 amended). The question-round shape comes first because M63o's question-call pause and M63s build on it; the owner's actual blocker (a feature stuck after the checks call) follows at once in M63n and M63o; the job-pipeline change most likely to be wrong (FR118) is split red/green then refactor; the streaming change is server-only before the phone slices, which come last on settled routes and carry the batch-closing suites, as M63l did.
+
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
 Status: BLOCKED
 
 ### Outcome
 
-AC105. Proof only. A read-only readiness check first (server and bundle host serve the M53-M63l code, iPhone online); any server restart is asked for and done only with the owner's OK. Then the owner on their iPhone in Expo Go asks for a small feature of 2-3 jobs in a TypeScript project from the kit, answers its questions, approves the list and checks, approves each job's checks and signs each off, and the feature reaches *done* (pause choices may be used). Screenshots of each stage and the feature record are filed under `.harness/evidence/M64/`; a read-only check confirms the feature branch exists with every approved job and was not merged or pushed. If the feature cannot reach *done*, the run stops and the owner decides what next — a failed step is recorded and brought to the owner, not repeated until it passes. Signals: IMPLEMENTATION_PLUS_LIVE_PROOF — one signal, proof only (no implementation), not split, as M52.
+AC105. Proof only. A read-only readiness check first (server and bundle host serve the M53-M63t code, iPhone online); any server restart is asked for and done only with the owner's OK. Then the owner on their iPhone in Expo Go asks for a small feature of 2-3 jobs in a TypeScript project from the kit, answers its questions, approves the list and checks, approves each job's checks and signs each off, and the feature reaches *done* (pause choices may be used). Screenshots of each stage and the feature record are filed under `.harness/evidence/M64/`; a read-only check confirms the feature branch exists with every approved job and was not merged or pushed. If the feature cannot reach *done*, the run stops and the owner decides what next — a failed step is recorded and brought to the owner, not repeated until it passes. Signals: IMPLEMENTATION_PLUS_LIVE_PROOF — one signal, proof only (no implementation), not split, as M52.
 
-Owns: none (traces only). Traces to: AC105, FR100-FR109, FR111, FR112-FR114.
+Owns: none (traces only). Traces to: AC105, FR100-FR109, FR111, FR112-FR114, FR115-FR118.
 
 ### Architecture
 
@@ -2405,8 +2722,8 @@ C1, C2, C4, C5, C7, C8, C9, C16
 
 ### Acceptance Criteria
 
-- [ ] **M64-AC1**: A read-only readiness check, before the phone run, records that the server and the bundle host serve the M53-M63l code and the iPhone is reachable; any server restart (needed, because M63h-M63k change server code) is asked for first and done only with the owner's OK (AC105).
-- [ ] **M64-AC2**: On the owner's iPhone in Expo Go, step 0 starts with the owner creating a new, empty TypeScript project on the phone, checking it has no sample code, and tapping it on Projects, then checking that the Jobs screen heading shows the project's name and no project filter row is shown, then checking the Features tab and, once a feature exists, its closed and open card against the D-Tabs mockup (if they do not match, the run stops there and the owner decides what next); then a small feature of 2-3 jobs - a front-end screen with a header, a text input box and a submit button - is asked for in that project and its questions answered; at plan approval the owner checks every job has its own checks and each check is about what its job builds (if not, the run stops there and the owner decides what next); its list and checks are approved, each job's checks approved and each job signed off, and the feature reaches *done* (pause choices may be used); screenshots of each stage and the feature record are filed under `.harness/evidence/M64/` (AC105).
+- [ ] **M64-AC1**: A read-only readiness check, before the phone run, records that the server and the bundle host serve the M53-M63t code and the iPhone is reachable; any server restart (needed, because M63m-M63r change server code) is asked for first and done only with the owner's OK (AC105).
+- [ ] **M64-AC2**: On the owner's iPhone in Expo Go, step 0 starts with the owner opening the stuck feature 4327e359 in test-frontend-3, checking it offers try again, carry on without it and stop, tapping its state to see the pop-up, then stopping it; then creating a new, empty TypeScript project on the phone, checking it has no sample code, and tapping it on Projects, then checking that the Jobs screen heading shows the project's name and no project filter row is shown, then checking the Features tab and, once a feature exists, its closed and open card against the D-Tabs mockup (if they do not match, the run stops there and the owner decides what next); then a small feature of 2-3 jobs - a front-end screen with a header, a text input box and a submit button - is asked for in that project and its questions answered in rounds; at plan approval the owner checks every job has its own checks and each check is about what its job builds (if not, the run stops there and the owner decides what next); its list and checks are approved, each job's checks approved and each job signed off, and the feature reaches *done* (pause choices may be used); during the run the owner uses the pop-up while the feature asks, plans and runs, and sees red, green and refactor named for each job's tasks; screenshots of each stage and the feature record are filed under `.harness/evidence/M64/` (AC105).
 - [ ] **M64-AC3**: A read-only check confirms the feature branch `ken-code/feature-<id>` exists holding every approved job's commit and was neither merged into the project's branch nor pushed (AC105).
 
 ### Baseline
@@ -2573,3 +2890,10 @@ c6d472b6d8c04838a601ee3f6ad6f782abbcbc68 on m64-feature-live-phone
   Attempts made: 1. Phone session 2026-10-28 20:58 in new project test-frontend-3 (screenshot .harness/evidence/M64/owner-session-2026-10-28d/).
   Remaining issue: needs a roast-requirements round in a fresh session for the three asks, then implement, then the phone session redone from step 0 (a further server restart will need the owner's OK).
   Recommended decision: run roast-requirements next.
+- 2026-10-28: the eleventh BLOCKED's requirements step is done - requirements commit 8f1c89cd AGREED FR115 (feature questions in rounds of 1-5, at most 3 rounds), FR116 (a feature is never stuck: checks fix-up; every pause offers try again / carry on without it where something can be left out / stop; features already paused get the choices), FR117 (tappable feature state opens a pop-up with a plain-words commentary and live model words, feature-model calls streamed), FR118 (red, green, refactor in every source-changing job task), AC117-AC121, and AC105 amended (redone from step 0 again after AC117-AC121 pass, with the owner's OK for the server restart this needs; step 0 first opens stuck feature 4327e359 in test-frontend-3, checks its choices and pop-up, then stops it; during the run questions come in rounds, the pop-up is used, and red/green/refactor are named per task). Owner OK 2026-10-28 for updating existing tests that pin the replaced behaviour (one feature question per call; a feature pause offering only stop; unit tests optional in a task; the 2-file cap counting test files), recorded in AC121 and in M63m-M63t. Planned M63m (question rounds, owns FR115) -> M63n (checks fix-up and its choices, owns FR116) -> M63o (every pause offers a way on, old pauses too) -> M63p (red then green per task, owns FR118) -> M63q (refactor stage, stage records and commentary) -> M63r (streamed feature calls, live words and commentary, owns FR117) -> M63s (phone: rounds, pause choices, no check) -> M63t (phone pop-up + batch server and mobile suites, AC121) before M64; these must all reach DONE first. M64-AC1 wording 'M53-M63l code' -> 'M53-M63t code', restart needed because M63m-M63r change server code (owner OK first); M64-AC2 amended for the new step 0 (stuck feature 4327e359 checked and stopped first), questions in rounds, the pop-up and the stage names (AC105 amendment); Traces add FR115-FR118. The phone step list above (rewritten after M63l) is superseded and must be rewritten by the next readiness phase with labels re-read from source. Feature 4327e359 stays untouched until the owner stops it at step 0.
+- BLOCKED 2026-10-28, eleventh time, update (Human Escalation Contract):
+  Problem: unchanged - the phone run cannot be redone until FR115-FR118 are built.
+  Requirement/milestone affected: M64-AC1, M64-AC2, M64-AC3 (AC105, amended 2026-10-28 for FR115-FR118: redone from step 0 after AC117-AC121 pass).
+  Attempts made: 1. Phone session 2026-10-28 20:58 paused (test-frontend-3, .harness/evidence/M64/owner-session-2026-10-28d/). 2. Requirements amended and AGREED 8f1c89cd; M63m-M63t planned before M64.
+  Remaining issue: M63m, M63n, M63o, M63p, M63q, M63r, M63s and M63t must reach DONE; then a read-only Mac readiness re-check, which will find the server stale (M63m-M63r change server code) - one server restart is asked for and done only with the owner's OK; then the owner's phone session from step 0 with a step list rewritten for it.
+  Recommended decision: none needed now; the harness builds M63m to M63t, re-checks the Mac, asks for the restart, and then brings the phone session back to the owner. M64 stays BLOCKED until then.
