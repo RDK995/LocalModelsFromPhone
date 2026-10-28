@@ -69,7 +69,7 @@ describe("readStepLibrary", () => {
   it("reads a Python kit copy, including @step and de-duplication", async () => {
     const d = mkdtempSync(join(tmpdir(), "scenarios-py-"));
     dirs.push(d);
-    cpSync(join(import.meta.dir, "..", "..", "..", "kits", "python"), d, { recursive: true });
+    cpSync(join(import.meta.dir, "..", "..", "fixtures", "greeting-kits", "python"), d, { recursive: true });
     expect(await readStepLibrary(d, "python")).toEqual(PY_LIBRARY);
     mkdirSync(join(d, "features", "steps", "more"), { recursive: true });
     writeFileSync(
@@ -471,7 +471,7 @@ describe("M51e keyword-aware step library", () => {
   it("readStepLibraryEntries reads (keyword, phrase) pairs of the Python kit", async () => {
     const d = mkdtempSync(join(tmpdir(), "scenarios-pyk-"));
     dirs.push(d);
-    cpSync(join(import.meta.dir, "..", "..", "..", "kits", "python"), d, { recursive: true });
+    cpSync(join(import.meta.dir, "..", "..", "fixtures", "greeting-kits", "python"), d, { recursive: true });
     expect(await readStepLibraryEntries(d, "python")).toEqual([
       { keyword: "given", pattern: 'the name "{name}"' },
       { keyword: "when", pattern: "I greet them" },

@@ -2381,7 +2381,7 @@ C4, C7, C16
 
 ## M63k — A new TypeScript or Python project starts empty - tools and config only - and every project command passes on it
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -2402,6 +2402,8 @@ C4, C9, C16
 - [ ] **M63k-AC3**: Tests that used the kit's greeting sample use a fixture copy and pass, and no existing project on the Mac (such as test-frontend or m52-ts) is changed (AC115).
 
 ### Baseline
+
+57740f0d on m63k-new-projects-start-empty
 
 ### Evidence
 

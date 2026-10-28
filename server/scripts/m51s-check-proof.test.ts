@@ -22,7 +22,7 @@ const MODEL = "proof-model:1b";
 const NUM_CTX = 12345;
 const configFile = join(base, "job-model.json");
 writeFileSync(configFile, JSON.stringify({ model: MODEL, num_ctx: NUM_CTX, review_model: FAKE_REVIEW_MODEL }));
-const KITS = join(import.meta.dir, "..", "..", "kits");
+const KITS = join(import.meta.dir, "..", "fixtures", "greeting-kits");
 
 // What the scripted "reviewer" says. Run 5's content is told apart from the known-good content by a marker in the prompt.
 const SCENARIO_FAIL = JSON.stringify({ verdict: "fail", reasons: [{ scenario: "Change greet to say Hi instead of Hello for World", reason: "REASON-S: a step is not a behaviour" }] });

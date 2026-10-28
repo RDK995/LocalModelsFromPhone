@@ -10,8 +10,17 @@ import { join } from "path";
 import type { Project } from "@shared/api";
 import { appendProject, readProjectsConfig, type ProjectCommands } from "./projects";
 
-const KITS_DIR = join(import.meta.dir, "..", "..", "..", "kits");
-export const DEFAULT_KIT_DIR = join(KITS_DIR, "typescript");
+const REAL_KITS_DIR = join(import.meta.dir, "..", "..", "..", "kits");
+export const DEFAULT_KIT_DIR = join(REAL_KITS_DIR, "typescript");
+
+/**
+ * The folder holding the per-language kits, resolved at call time.
+ * KEN_CODE_KITS_DIR: test-only override; the server's own tests point it at server/fixtures/greeting-kits (FR114).
+ */
+export function kitsDir(): string {
+  const override = process.env.KEN_CODE_KITS_DIR;
+  return override ? override : REAL_KITS_DIR;
+}
 export const INITIAL_COMMIT_MESSAGE = "Initial commit from the TypeScript starter kit";
 export const TYPESCRIPT_COMMANDS: ProjectCommands = {
   unit: "bun test",
@@ -31,9 +40,8 @@ export const PYTHON_FILE_COMMANDS = { lint_file: "uv run ruff check {file}", typ
 
 /** What differs per language: the kit, the install step, the commands and the first commit message. */
 const KITS = {
-  typescript: { kitDir: DEFAULT_KIT_DIR, install: ["bun", "install"], commands: TYPESCRIPT_COMMANDS, commitMessage: INITIAL_COMMIT_MESSAGE },
+  typescript: { install: ["bun", "install"], commands: TYPESCRIPT_COMMANDS, commitMessage: INITIAL_COMMIT_MESSAGE },
   python: {
-    kitDir: join(KITS_DIR, "python"),
     install: ["uv", "sync"],
     commands: PYTHON_COMMANDS,
     commitMessage: "Initial commit from the Python starter kit",
@@ -92,7 +100,7 @@ async function createNow(
     throw new CreateProjectError("unsupported_language", 'Only the "typescript" and "python" languages are supported.');
   }
   const kit = KITS[language];
-  const kitDir = kitDirOverride ?? kit.kitDir;
+  const kitDir = kitDirOverride ?? join(kitsDir(), language);
 
   let config;
   try {

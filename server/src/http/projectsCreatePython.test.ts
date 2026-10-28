@@ -6,7 +6,7 @@ import { createServer, setValidToken, type OllamaStateClient } from "./server";
 import { PYTHON_COMMANDS } from "../jobs/createProject";
 import type { ProjectsResponse } from "@shared/api";
 
-const KIT_DIR = join(import.meta.dir, "..", "..", "..", "kits", "python");
+const KIT_DIR = join(import.meta.dir, "..", "..", "fixtures", "greeting-kits", "python");
 
 const dirs: string[] = [];
 afterAll(() => {

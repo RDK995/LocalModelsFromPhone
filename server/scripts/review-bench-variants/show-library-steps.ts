@@ -10,7 +10,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { BenchCase } from "../review-bench-lib";
 
-const KITS = join(import.meta.dir, "..", "..", "..", "kits");
+const KITS = join(import.meta.dir, "..", "..", "fixtures", "greeting-kits");
 
 function libraryFiles(language: string): Array<{ path: string; content: string }> {
   const dir = join(KITS, language, "features", "steps");

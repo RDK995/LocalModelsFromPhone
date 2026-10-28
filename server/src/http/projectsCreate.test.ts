@@ -4,8 +4,9 @@ import { tmpdir } from "os";
 import { join, relative } from "path";
 import { createServer, setValidToken, type OllamaStateClient } from "./server";
 import { DEFAULT_PROJECTS_ROOT } from "../jobs/projects";
-import { DEFAULT_KIT_DIR } from "../jobs/createProject";
 import type { ProjectsResponse } from "@shared/api";
+
+const FIXTURE_TS_KIT_DIR = join(import.meta.dir, "..", "..", "fixtures", "greeting-kits", "typescript");
 
 const dirs: string[] = [];
 afterAll(() => {
@@ -66,7 +67,7 @@ describe("POST /v1/projects", () => {
 
     expect(sh(folder, ["git", "rev-list", "--count", "HEAD"]).out.trim()).toBe("1");
     const tracked = sh(folder, ["git", "ls-tree", "-r", "--name-only", "HEAD"]).out.trim().split("\n").sort();
-    const kitFiles = walk(DEFAULT_KIT_DIR).filter((f) => !f.startsWith("node_modules/"));
+    const kitFiles = walk(FIXTURE_TS_KIT_DIR).filter((f) => !f.startsWith("node_modules/"));
     expect(tracked).toEqual([...kitFiles, "bun.lock"].sort());
     expect(sh(folder, ["git", "status", "--porcelain"]).out.trim()).toBe("");
 
