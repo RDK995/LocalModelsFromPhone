@@ -9,6 +9,7 @@ import type { FeatureView, JobView, Project } from "@shared/api";
 import { featureStateLabel } from "@/ui/featureScreen";
 import { filterFeaturesByProject, toFeatureRows } from "@/ui/featuresList";
 import type { ProjectFilter } from "@/ui/jobsProjectFilter";
+import type { Look } from "@/ui/look";
 import { JOB_STATE_LABELS } from "@/ui/jobsScreen";
 
 export type BarPart = "done" | "running" | "not_started";
@@ -27,6 +28,8 @@ export interface FeatureCardJobRow {
 export interface FeatureCard {
   id: string;
   title: string;
+  /** The feature's request (its description), drawn grey in at most REQUEST_MAX_LINES lines. */
+  request: string;
   /** The feature's project, only when the filter is "All" (null). */
   projectLabel: string | null;
   bar: BarPart[];
@@ -121,6 +124,7 @@ export function toFeatureCards(features: FeatureView[], jobs: JobView[], filter:
     return {
       id: f.id,
       title: rows.get(f.id)!.title,
+      request: f.description,
       projectLabel: filter === null ? f.project : null,
       bar,
       stateWords: featureStateLabel(f),
@@ -129,4 +133,95 @@ export function toFeatureCards(features: FeatureView[], jobs: JobView[], filter:
       jobs: jobRows,
     };
   });
+}
+
+/** M63e (FR109 Look): the request shows at most this many lines, cut off with "…". */
+export const REQUEST_MAX_LINES = 2;
+
+/** M63e: ▸ when the card is closed, ▾ when open. */
+export function cardArrow(open: boolean): string {
+  return open ? "▾" : "▸";
+}
+
+/** M63e: the small grey hint under the card's rows. */
+export function cardHint(jobCount: number, open: boolean): string {
+  if (open) return "Tap to hide its jobs";
+  return jobCount === 1 ? "Tap to show its 1 job" : `Tap to show its ${jobCount} jobs`;
+}
+
+/** M63e: each job row inside the open card is at least this tall. */
+export const CARD_JOB_ROW_MIN_HEIGHT = 44;
+
+/** M63e: the arrow at the right end of a job row. */
+export const JOB_ROW_CHEVRON = "›";
+
+/** The palette roles the cards use (no new colour literals). */
+export type CardLook = Pick<Look, "accent" | "textSecondary" | "divider" | "success">;
+
+/** M63e: bar part shades: done solid green, running teal, not started faint grey. */
+export function barPartStyle(part: BarPart, look: CardLook): { backgroundColor: string; opacity?: number } {
+  if (part === "done") return { backgroundColor: look.success };
+  if (part === "running") return { backgroundColor: look.accent };
+  return { backgroundColor: look.divider, opacity: 0.6 };
+}
+
+/** M63e: one tappable card: rounded border, padding, space below. */
+export function cardStyle(look: CardLook) {
+  return {
+    borderWidth: 1,
+    borderRadius: 12,
+    borderColor: look.divider,
+    padding: 12,
+    marginBottom: 12,
+  };
+}
+
+/** M63e: the one box that holds the open card's job rows. */
+export function jobsBoxStyle(look: CardLook) {
+  return {
+    borderWidth: 1,
+    borderRadius: 8,
+    borderColor: look.divider,
+    overflow: "hidden" as const,
+    marginTop: 8,
+  };
+}
+
+/** M63e: one job row; the line under it divides it from the next. */
+export function cardJobRowStyle(look: CardLook) {
+  return {
+    flexDirection: "row" as const,
+    alignItems: "center" as const,
+    minHeight: CARD_JOB_ROW_MIN_HEIGHT,
+    paddingHorizontal: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: look.divider,
+  };
+}
+
+/** M63e: the "Open feature ›" button under the jobs box. */
+export function openFeatureButtonStyle(look: CardLook) {
+  return {
+    borderWidth: 1,
+    borderRadius: 8,
+    borderColor: look.accent,
+    minHeight: 44,
+    alignItems: "center" as const,
+    justifyContent: "center" as const,
+    marginTop: 8,
+  };
+}
+
+export function openFeatureButtonTextStyle(look: CardLook) {
+  return { color: look.accent, fontWeight: "600" as const };
+}
+
+/** M63e: the feature's request, grey. */
+export function requestTextStyle(look: CardLook) {
+  return { color: look.textSecondary, fontSize: 14 };
+}
+
+/** M63e: the small grey hint. */
+export function hintTextStyle(look: CardLook) {
+  return { color: look.textSecondary, fontSize: 12 };
 }
