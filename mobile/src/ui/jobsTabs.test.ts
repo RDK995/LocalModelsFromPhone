@@ -10,7 +10,6 @@ import { confirmDeleteDead, withoutJobs, type Ask } from "./jobDelete";
 import {
   INITIAL_JOBS_TAB,
   JOBS_TABS,
-  NEW_FEATURE_PICK_PROJECT_MESSAGE,
   newFeatureFormTarget,
   noFeaturesMessage,
   noSingleJobsMessage,
@@ -139,9 +138,8 @@ describe("M63b-AC3: the New feature form follows the New job rules", () => {
     expect(target("a")).toEqual({ kind: "form", project: "a" });
   });
 
-  it("All says to pick a project to start a feature", () => {
-    expect(NEW_FEATURE_PICK_PROJECT_MESSAGE).toBe("Pick a project to start a feature");
-    expect(target(null)).toEqual({ kind: "none", message: "Pick a project to start a feature" });
+  it("no project (All) gives no form and no message (FR111)", () => {
+    expect(target(null)).toEqual({ kind: "none", message: null });
   });
 
   it("a listed not-ready project says so in words", () => {
@@ -159,8 +157,8 @@ describe("M63b-AC4: empty-tab words", () => {
     expect(noFeaturesMessage("a", 3)).toBeNull();
   });
 
-  it("noFeaturesMessage gives the words under All and under a project", () => {
-    expect(noFeaturesMessage(null, 0)).toBe("No features yet.");
+  it("noFeaturesMessage gives no words for no project and the project words under a project", () => {
+    expect(noFeaturesMessage(null, 0)).toBeNull();
     expect(noFeaturesMessage("a", 0)).toBe("No features for a yet.");
   });
 
@@ -169,8 +167,8 @@ describe("M63b-AC4: empty-tab words", () => {
     expect(noSingleJobsMessage("b", 1)).toBeNull();
   });
 
-  it("noSingleJobsMessage gives the words under All and under a project", () => {
-    expect(noSingleJobsMessage(null, 0)).toBe("No single jobs yet.");
+  it("noSingleJobsMessage gives no words for no project and the project words under a project", () => {
+    expect(noSingleJobsMessage(null, 0)).toBeNull();
     expect(noSingleJobsMessage("b", 0)).toBe("No single jobs for b yet.");
   });
 });

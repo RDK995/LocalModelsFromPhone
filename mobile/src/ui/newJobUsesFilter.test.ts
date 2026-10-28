@@ -5,7 +5,7 @@
 import { describe, it, expect } from "bun:test";
 import type { JobView, Project } from "@shared/api";
 import { readyProjectChoices, submitNewJob } from "./jobsScreen";
-import { NEW_JOB_PICK_PROJECT_MESSAGE, newJobTarget } from "./jobsProjectFilter";
+import { newJobTarget } from "./jobsProjectFilter";
 import { filterFromJobsParam } from "./projectJobsRoute";
 
 const ready = (name: string): Project => ({ name, folder: `/work/${name}`, language: "typescript", state: "ready" });
@@ -42,9 +42,8 @@ describe("M51zzzn-AC1: the request goes to the filter's project", () => {
 });
 
 describe("M51zzzn-AC2: All and not-ready projects hide the form", () => {
-  it("All shows exactly 'Pick a project to start a job'", () => {
-    expect(NEW_JOB_PICK_PROJECT_MESSAGE).toBe("Pick a project to start a job");
-    expect(target(null)).toEqual({ kind: "none", message: "Pick a project to start a job" });
+  it("no project (All) shows no form and no message (FR111)", () => {
+    expect(target(null)).toEqual({ kind: "none", message: null });
   });
 
   it("a not-ready project says so in words", () => {

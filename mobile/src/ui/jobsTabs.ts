@@ -26,11 +26,9 @@ export function singleJobsOnly(jobs: JobView[]): JobView[] {
   return jobs.filter((j) => j.feature === undefined);
 }
 
-export const NEW_FEATURE_PICK_PROJECT_MESSAGE = "Pick a project to start a feature";
-
-/** FR99 rules for the New feature form; same shape as newJobTarget. */
+/** FR99/FR111 rules for the New feature form; same shape as newJobTarget. */
 export function newFeatureFormTarget(filter: ProjectFilter, projects: Project[], ready: string[]): NewJobTarget {
-  if (filter === null) return { kind: "none", message: NEW_FEATURE_PICK_PROJECT_MESSAGE };
+  if (filter === null) return { kind: "none", message: null };
   if (ready.includes(filter)) return { kind: "form", project: filter };
   if (projects.some((p) => p.name === filter)) return { kind: "none", message: `${filter} is not ready for features yet.` };
   return { kind: "none", message: null };
@@ -38,14 +36,14 @@ export function newFeatureFormTarget(filter: ProjectFilter, projects: Project[],
 
 /** Words for an empty Features tab; null when count > 0. */
 export function noFeaturesMessage(filter: ProjectFilter, count: number): string | null {
-  if (count > 0) return null;
-  return filter === null ? "No features yet." : `No features for ${filter} yet.`;
+  if (filter === null || count > 0) return null;
+  return `No features for ${filter} yet.`;
 }
 
 /** Words for an empty Jobs tab; null when count > 0. */
 export function noSingleJobsMessage(filter: ProjectFilter, count: number): string | null {
-  if (count > 0) return null;
-  return filter === null ? "No single jobs yet." : `No single jobs for ${filter} yet.`;
+  if (filter === null || count > 0) return null;
+  return `No single jobs for ${filter} yet.`;
 }
 
 /** M63d (FR109 Look): each half of the tab bar is at least this tall. */

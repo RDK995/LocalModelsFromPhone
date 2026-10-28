@@ -38,19 +38,17 @@ export function noJobsForProjectMessage(filter: ProjectFilter, filteredCount: nu
   return `No jobs for ${filter} yet.`;
 }
 
-export const NEW_JOB_PICK_PROJECT_MESSAGE = "Pick a project to start a job";
-
 export type NewJobTarget =
   | { kind: "form"; project: string }
   | { kind: "none"; message: string | null };
 
 /**
- * FR99: New job has no project row; it uses the Jobs filter's project. All -> pick-a-project
- * message; a listed project that is not ready -> not-ready sentence; a project not (yet) in the
+ * FR99/FR111: New job has no project row; it asks in the screen's project. No project (the
+ * screen is redirecting) -> nothing; a listed project that is not ready -> not-ready sentence; a project not (yet) in the
  * list -> nothing to show (the list may still be loading). `ready` is the names of ready projects.
  */
 export function newJobTarget(filter: ProjectFilter, projects: Project[], ready: string[]): NewJobTarget {
-  if (filter === null) return { kind: "none", message: NEW_JOB_PICK_PROJECT_MESSAGE };
+  if (filter === null) return { kind: "none", message: null };
   if (ready.includes(filter)) return { kind: "form", project: filter };
   if (projects.some((p) => p.name === filter)) return { kind: "none", message: `${filter} is not ready for jobs yet.` };
   return { kind: "none", message: null };
