@@ -23,6 +23,7 @@ const ENOUGH = JSON.stringify({ enough: true });
 const HEAD = 'import assert from "node:assert/strict";\nimport { Then } from "@cucumber/cucumber";\n';
 const scenarioN = (n: number) => ({
   name: "Shout at Ann",
+  label: "new",
   given: [{ phrase: "the name {string}", args: ["Ann"] }],
   when: [{ phrase: "I greet them", args: [] }],
   then: [{ new_step: `the loud greeting number ${n} reads "HELLO, ANN!"` }],
@@ -43,19 +44,13 @@ const GREET_LOUD = "export function greet(name: string, loud = false): string {\
 const FIX = JSON.stringify({ action: "edit", path: "src/greet.ts", content: GREET_LOUD });
 const FINISH = JSON.stringify({ action: "finish", summary: "done" });
 const NO_QUESTIONS = JSON.stringify({ questions: [] });
-const featureCheck = (name: string) => ({
-  name,
-  label: "new",
-  given: [{ phrase: "the name {string}", args: ["Ann"] }],
-  when: [{ phrase: "I greet them", args: [] }],
-  then: [{ new_step: "the greeting is in capital letters" }],
-});
-const planOf = (jobs: number, independent = false) =>
+/** M63j / FR113: job 1's own feature check is `scenarioN(n)` and job 2's is `farewellOf(n)`, word for word, so their proposals carry them. */
+const planOf = (jobs: number, n: number, independent = false) =>
   JSON.stringify({
     too_big: false,
     title: "Shout option",
     jobs: Array.from({ length: jobs }, (_, i) => ({ title: `Job ${i + 1}`, request: `Do the change number ${i + 1}`, builds_on: i === 0 || independent ? [] : [i] })),
-    checks: { feature: "Shout option", scenarios: [featureCheck("Shout at Ann"), featureCheck("Shout at Bob")] },
+    checks: { feature: "Shout option", scenarios: [scenarioN(n), farewellOf(n)] },
   });
 
 let replies: string[] = [];
@@ -149,17 +144,14 @@ const rewriteCalls = () => fake.requests.filter((r) => r.path === "/api/chat" &&
 const feature = async (id: string) => (await (await get(`/v1/features/${id}`)).json()) as any;
 
 // job 2's check: a farewell the starter kit does not have yet
-const farewellScenarios = (n: number) => JSON.stringify({
-  feature: "Farewell",
-  scenarios: [
-    {
-      name: "Say goodbye",
-      given: [{ phrase: "the name {string}", args: ["Ann"] }],
-      when: [{ phrase: "I greet them", args: [] }],
-      then: [{ new_step: `the farewell number ${n} for Ann reads "Bye, Ann"` }],
-    },
-  ],
+const farewellOf = (n: number, name = "Say goodbye") => ({
+  name,
+  label: "new",
+  given: [{ phrase: "the name {string}", args: ["Ann"] }],
+  when: [{ phrase: "I greet them", args: [] }],
+  then: [{ new_step: `the farewell number ${n} for Ann reads "Bye, Ann"` }],
 });
+const farewellScenarios = (n: number, name = "Say goodbye") => JSON.stringify({ feature: "Farewell", scenarios: [farewellOf(n, name)] });
 const farewellSteps = (n: number) => JSON.stringify({
   files: [
     {
@@ -173,7 +165,7 @@ const FAREWELL_FIX = JSON.stringify({ action: "edit", path: "src/greet.ts", cont
 
 /** A feature with `jobs` planned jobs; job 1 is made (after a rewrite) and waits for the owner's word. */
 async function featureWithJob(jobs: number, n: number, independent = false): Promise<{ id: string; jobId: string }> {
-  replies = [ENOUGH, ...planAndChecks(planOf(jobs, independent))];
+  replies = [ENOUGH, ...planAndChecks(planOf(jobs, n, independent))];
   const made = await post("/v1/features", { project: "demo", description: "Add a shout option" });
   expect(made.status).toBe(201);
   const id = ((await made.json()) as any).id as string;
@@ -216,10 +208,10 @@ async function pausedOnJob2(jobs: number, n: number): Promise<{ id: string; job1
 
 const newList = (n: number) => JSON.stringify({ jobs: [{ title: `New job ${n}`, request: `Do the new change ${n}`, builds_on: [1] }, { title: `New job ${n}b`, request: `Do the other new change ${n}`, builds_on: [1, 2] }] });
 /** M63i / FR112: the checks reply to a re-plan: one check for each new job from..from+count-1, named with `tag` so it is unique. */
-const newChecks = (from: number, count: number, tag: string) =>
+const newChecks = (from: number, count: number, tag: string, n: number) =>
   JSON.stringify({
     feature: "Shout option",
-    scenarios: Array.from({ length: count }, (_, i) => ({ ...featureCheck(`New check ${tag} for job ${from + i}`), job: from + i })),
+    scenarios: Array.from({ length: count }, (_, i) => ({ ...farewellOf(n, `New check ${tag} for job ${from + i}`), job: from + i })),
   });
 const replanCalls = () => fake.requests.filter((r) => r.path === "/api/chat" && String(r.body?.messages?.[0]?.content).includes("re-planning part of a feature"));
 
@@ -251,7 +243,7 @@ describe("a paused feature is re-planned (M60-T4, FR106)", () => {
     const tip = git("rev-parse", `ken-code/feature-${id}`);
     expect(tip).toBe(git("rev-parse", `ken-code/${job1}`));
     const calls = replanCalls().length;
-    replies = [newList(1), newChecks(2, 2, "1")];
+    replies = [newList(1), newChecks(2, 2, "1", 51)];
     const res = await post(`/v1/features/${id}/replan`);
     expect(res.status).toBe(200);
     const answer = (await res.json()) as any;
@@ -273,7 +265,7 @@ describe("a paused feature is re-planned (M60-T4, FR106)", () => {
     expect(text).toContain(before.pause_reason);
     expect(text).toContain("not yet approved");
 
-    replies = [rw("Rewritten new job 2"), NO_QUESTIONS, farewellScenarios(51)];
+    replies = [rw("Rewritten new job 2"), NO_QUESTIONS, farewellScenarios(51, "New check 1 for job 2")];
     const approved = await post(`/v1/features/${id}/plan/approve`);
     expect(approved.status).toBe(200);
     const ok = (await approved.json()) as any;
@@ -310,12 +302,12 @@ describe("a paused feature is re-planned (M60-T4, FR106)", () => {
   it("M60-AC4: the 3rd rejected re-planned list returns the feature to paused, not to not agreed", async () => {
     const { id } = await pausedOnJob2(3, 52);
     const before = await feature(id);
-    replies = [newList(1), newChecks(2, 2, "1")];
+    replies = [newList(1), newChecks(2, 2, "1", 52)];
     expect((await post(`/v1/features/${id}/replan`)).status).toBe(200);
     for (let k = 1; k <= 3; k++) {
       const w = await waitFor(`/v1/features/${id}`, (x) => x.state === "waiting_for_plan_approval", "waiting_for_plan_approval");
       expect(w.replan.rejections.length).toBe(k - 1);
-      replies = [newList(k + 1), newChecks(2, 2, String(k + 1))];
+      replies = [newList(k + 1), newChecks(2, 2, String(k + 1), 52)];
       const rej = await post(`/v1/features/${id}/plan/reject`, { note: `Not that, try ${k}` });
       expect(rej.status).toBe(200);
       const body = (await rej.json()) as any;

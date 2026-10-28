@@ -24,6 +24,7 @@ const ENOUGH = JSON.stringify({ enough: true });
 const HEAD = 'import assert from "node:assert/strict";\nimport { Then } from "@cucumber/cucumber";\n';
 const scenarioN = (n: number) => ({
   name: `Shout at Ann ${n}`,
+  label: "new",
   given: [{ phrase: "the name {string}", args: ["Ann"] }],
   when: [{ phrase: "I greet them", args: [] }],
   then: [{ new_step: `the loud greeting number ${n} reads "HELLO, ANN!"` }],
@@ -54,19 +55,13 @@ const FIX = JSON.stringify({ action: "edit", path: "src/greet.ts", content: GREE
 const FIX_SHOUT = JSON.stringify({ action: "edit", path: "src/greet.ts", content: `${GREET_LOUD}export function shout(name: string): string {\n  return greet(name, true);\n}\n` });
 const FINISH = JSON.stringify({ action: "finish", summary: "done" });
 const NO_QUESTIONS = JSON.stringify({ questions: [] });
-const featureCheck = (name: string) => ({
-  name,
-  label: "new",
-  given: [{ phrase: "the name {string}", args: ["Ann"] }],
-  when: [{ phrase: "I greet them", args: [] }],
-  then: [{ new_step: "the greeting is in capital letters" }],
-});
-const planOf = (jobs: number, independent = false) =>
+/** M63j / FR113: job i's own feature check is the scenario `scenarioN(n + i - 1)`, word for word, so its proposal (scenariosN) carries it. */
+const planOf = (jobs: number, n: number, independent = false) =>
   JSON.stringify({
     too_big: false,
     title: "Shout option",
     jobs: Array.from({ length: jobs }, (_, i) => ({ title: `Job ${i + 1}`, request: `Do the change number ${i + 1}`, builds_on: i === 0 || independent ? [] : [i] })),
-    checks: { feature: "Shout option", scenarios: [featureCheck("Shout at Ann"), featureCheck("Shout at Bob")] },
+    checks: { feature: "Shout option", scenarios: [scenarioN(n), scenarioN(n + 1)] },
   });
 
 let replies: string[] = [];
@@ -174,7 +169,7 @@ const settled = (j: any) => !["running", "queued", "clarifying"].includes(j.stat
 
 /** A feature with `jobs` planned jobs whose first job is made and waits for the owner's word (waiting_for_you). */
 async function featureWithJob(jobs: number, n: number, independent = false): Promise<{ id: string; jobId: string }> {
-  replies = [ENOUGH, ...planAndChecks(planOf(jobs, independent))];
+  replies = [ENOUGH, ...planAndChecks(planOf(jobs, n, independent))];
   const made = await post("/v1/features", { project: "demo", description: "Add a shout option" });
   expect(made.status).toBe(201);
   const id = ((await made.json()) as any).id as string;
@@ -329,7 +324,7 @@ describe("stopping a feature (M60-T2, FR106)", () => {
   }, 480000);
 
   it("M60-AC5: stop during planning; the plan reply that arrives later is dropped", async () => {
-    replies = [ENOUGH, ...planAndChecks(planOf(1))];
+    replies = [ENOUGH, ...planAndChecks(planOf(1, 1))];
     const held = holdNext("too_big");
     const made = await post("/v1/features", { project: "demo", description: "Plan me" });
     const id = ((await made.json()) as any).id as string;

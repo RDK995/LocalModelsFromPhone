@@ -21,8 +21,10 @@ afterAll(() => rmSync(base, { recursive: true, force: true }), 60000);
 const JOB = "job-model:test";
 const ENOUGH = JSON.stringify({ enough: true });
 const HEAD = 'import assert from "node:assert/strict";\nimport { Then } from "@cucumber/cucumber";\n';
+/** M63j / FR113: job 1's own feature check ("Kept check one") and job 2's ("Old check two") are the scenarios their proposals carry, word for word, labelled new. */
 const scenarioN = (n: number) => ({
-  name: "Shout at Ann",
+  name: "Kept check one",
+  label: "new",
   given: [{ phrase: "the name {string}", args: ["Ann"] }],
   when: [{ phrase: "I greet them", args: [] }],
   then: [{ new_step: `the loud greeting number ${n} reads "HELLO, ANN!"` }],
@@ -37,7 +39,7 @@ const stepsN = (n: number) =>
       },
     ],
   });
-const goodTask = { goal: "shout the greeting", files: ["src/greet.ts"], unit_test_command: "bun test", scenarios: ["Shout at Ann"] };
+const goodTask = { goal: "shout the greeting", files: ["src/greet.ts"], unit_test_command: "bun test", scenarios: ["Kept check one"] };
 const GOOD_PLAN = JSON.stringify({ tasks: [goodTask] });
 const GREET_LOUD = "export function greet(name: string, loud = false): string {\n  return loud ? `HELLO, ${name.toUpperCase()}!` : `Hello, ${name}!`;\n}\n";
 const FIX = JSON.stringify({ action: "edit", path: "src/greet.ts", content: GREET_LOUD });
@@ -57,7 +59,9 @@ const PLAN3 = JSON.stringify({
   title: "Shout option",
   jobs: [1, 2, 3].map((i) => ({ title: `Job ${i}`, request: `Do the change number ${i}`, builds_on: i === 1 ? [] : [i - 1] })),
 });
-const CHECKS3 = checksOf([["Kept check one", 1], ["Old check two", 2], ["Old check three", 3]]);
+const CHECKS3 = (n: number) => JSON.stringify({ feature: "Shout option", scenarios: [{ ...scenarioN(n), job: 1 }, { ...farewellOf(n), job: 2 }, featureCheck("Old check three", 3)] });
+/** The proposal of a re-planned new job 2: its own check (job 2's entry of the scripted checks reply), word for word. */
+const newJob2Proposal = (name: string) => JSON.stringify({ feature: "Farewell", scenarios: [(({ job, ...c }) => c)(featureCheck(name, 2))] });
 
 let replies: string[] = [];
 const fake = startFakeOllama({
@@ -129,17 +133,14 @@ let folder = "";
 const rw = (text: string) => JSON.stringify({ request: text });
 const feature = async (id: string) => (await (await get(`/v1/features/${id}`)).json()) as any;
 
-const farewellScenarios = (n: number) => JSON.stringify({
-  feature: "Farewell",
-  scenarios: [
-    {
-      name: "Say goodbye",
-      given: [{ phrase: "the name {string}", args: ["Ann"] }],
-      when: [{ phrase: "I greet them", args: [] }],
-      then: [{ new_step: `the farewell number ${n} for Ann reads "Bye, Ann"` }],
-    },
-  ],
+const farewellOf = (n: number) => ({
+  name: "Old check two",
+  label: "new",
+  given: [{ phrase: "the name {string}", args: ["Ann"] }],
+  when: [{ phrase: "I greet them", args: [] }],
+  then: [{ new_step: `the farewell number ${n} for Ann reads "Bye, Ann"` }],
 });
+const farewellScenarios = (n: number) => JSON.stringify({ feature: "Farewell", scenarios: [farewellOf(n)] });
 const farewellSteps = (n: number) => JSON.stringify({
   files: [
     {
@@ -148,10 +149,10 @@ const farewellSteps = (n: number) => JSON.stringify({
     },
   ],
 });
-const farewellPlan = JSON.stringify({ tasks: [{ goal: "say goodbye", files: ["src/greet.ts"], unit_test_command: "bun test", scenarios: ["Say goodbye"] }] });
+const farewellPlan = JSON.stringify({ tasks: [{ goal: "say goodbye", files: ["src/greet.ts"], unit_test_command: "bun test", scenarios: ["Old check two"] }] });
 
 async function featureWithJob(n: number): Promise<{ id: string; jobId: string }> {
-  replies = [ENOUGH, PLAN3, CHECKS3];
+  replies = [ENOUGH, PLAN3, CHECKS3(n)];
   const made = await post("/v1/features", { project: "demo", description: "Add a shout option" });
   expect(made.status).toBe(201);
   const id = ((await made.json()) as any).id as string;
@@ -236,7 +237,7 @@ describe("re-plan the rest writes checks for the new jobs only (M63i, FR112)", (
     expect(text(checksCalls()[calls + 2])).toContain("two feature checks have the same name");
     expect(waiting.plan).toEqual(before.plan);
 
-    replies = [rw("Rewritten new job 2"), NO_QUESTIONS, farewellScenarios(61)];
+    replies = [rw("Rewritten new job 2"), NO_QUESTIONS, newJob2Proposal("New check two")];
     const approved = await post(`/v1/features/${id}/plan/approve`);
     expect(approved.status).toBe(200);
     const ok = (await approved.json()) as any;
@@ -279,7 +280,7 @@ describe("re-plan the rest writes checks for the new jobs only (M63i, FR112)", (
     expect(again.checks_proposals.length).toBe(proposalsBefore + 1);
     expect(text(checksCalls()[calls])).toContain("Not that, try again");
 
-    replies = [rw("Rewritten new job 2"), NO_QUESTIONS, farewellScenarios(62)];
+    replies = [rw("Rewritten new job 2"), NO_QUESTIONS, newJob2Proposal("Second check two")];
     const ok = (await (await post(`/v1/features/${id}/plan/approve`)).json()) as any;
     const names = ok.plan.checks.scenarios.map((s: any) => s.name);
     expect(names).toEqual(["Kept check one", "Second check two", "Second check three"]);
