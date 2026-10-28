@@ -26,7 +26,7 @@ describe("jobs.tsx project list loading (FR89, FR90)", () => {
   it("M51zzzd-AC2: the call is not guarded by the route parameter, so project tap and the menu both run it", () => {
     expect(focusBody.includes("projectParam")).toBe(false);
     expect(focusBody.includes("paramKey")).toBe(false);
-    expect(menu.includes('route: "/jobs",')).toBe(true);
+    expect(menu.includes('route: "/jobs",')).toBe(false);
     expect(jobs.slice(focusEnd, focusEnd + "}, [mode])".length)).toBe("}, [mode])");
   });
 });

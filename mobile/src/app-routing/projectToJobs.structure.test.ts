@@ -46,7 +46,7 @@ describe("jobs.tsx route parameter (FR89)", () => {
     expect(jobs.includes("useState<ProjectFilter>(ALL_PROJECTS)")).toBe(true);
     expect(jobs.includes("AsyncStorage")).toBe(false);
     expect(jobs.includes("setItem")).toBe(false);
-    expect(menu.includes('route: "/jobs",')).toBe(true);
+    expect(menu.includes('route: "/jobs",')).toBe(false);
     expect(menu).not.toMatch(/\/jobs\?/);
     expect(menu).not.toMatch(/route:\s*"\/jobs[^"]/);
   });

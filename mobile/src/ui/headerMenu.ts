@@ -21,7 +21,6 @@ export interface HeaderMenuState {
 }
 
 const PROJECTS_ITEM: HeaderMenuItem = { label: "Projects", route: "/projects", testID: "projects-entry" };
-const JOBS_ITEM: HeaderMenuItem = { label: "Jobs", route: "/jobs", testID: "jobs-entry" };
 const MODELS_ITEM: HeaderMenuItem = { label: "Models", route: "/models", testID: "models-entry" };
 const SETTINGS_ITEM: HeaderMenuItem = { label: "Settings", route: "/settings", testID: "settings-entry" };
 const CHATS_ITEM: HeaderMenuItem = { label: "Chats", route: "/conversations", testID: "chats-entry" };
@@ -29,7 +28,7 @@ const CHATS_ITEM: HeaderMenuItem = { label: "Chats", route: "/conversations", te
 /** The items the ☰ menu shows on a given screen in a given mode, in display order. */
 export function headerMenuItems(screen: HeaderMenuScreen, mode: AppMode): HeaderMenuItem[] {
   if (screen === "chat") return [CHATS_ITEM, MODELS_ITEM, SETTINGS_ITEM];
-  if (showProjectsEntry(mode)) return [PROJECTS_ITEM, JOBS_ITEM, MODELS_ITEM, SETTINGS_ITEM];
+  if (showProjectsEntry(mode)) return [PROJECTS_ITEM, MODELS_ITEM, SETTINGS_ITEM];
   return [MODELS_ITEM, SETTINGS_ITEM];
 }
 

@@ -1,0 +1,51 @@
+COMMIT: 40f01c402b70c568a7875c09e96bfdd83ade93d1
+DATE: Wed 28 Oct 2026 08:29:49 GMT
+=== RUN 1: packet Tests command ===
+cd mobile && bun test src/ui/headerMenu.test.ts src/ui/headerMenuWiring.test.ts src/app-routing/jobsScreens.structure.test.ts $(ls src/ui/headerMenuNoJobs.test.ts 2>/dev/null) && bunx tsc --noEmit -p .
+bun test v1.4.0 (1381054db)
+
+ 37 pass
+ 0 fail
+ 577 expect() calls
+Ran 37 tests across 3 files. [18.00ms]
+BUN_EXIT=0
+=== RUN 2: packet Tests command, tsc part (same command, after bun) ===
+cd mobile && bunx tsc --noEmit -p .
+TSC_EXIT=0
+=== RUN 3: verifier extra command ===
+cd mobile && bun test src/app-routing/jobsLoadProjects.structure.test.ts src/app-routing/projectToJobs.structure.test.ts src/ui/projectsScreen.test.ts
+bun test v1.4.0 (1381054db)
+
+ 19 pass
+ 0 fail
+ 63 expect() calls
+Ran 19 tests across 3 files. [11.00ms]
+BUN_EXIT=0
+=== RUN 4: M63f-AC1 name filter ===
+bun test -t "M63f-AC1" mobile/src/ui/headerMenu.test.ts
+bun test v1.4.0 (1381054db)
+
+ 1 pass
+ 7 filtered out
+ 0 fail
+ 4 expect() calls
+Ran 1 test across 1 file. [7.00ms]
+BUN_EXIT=0
+=== RUN 5: changed-file check ===
+git diff --name-only 40f01c402b70c568a7875c09e96bfdd83ade93d1; git status --porcelain
+mobile/src/app-routing/jobsLoadProjects.structure.test.ts
+mobile/src/app-routing/jobsScreens.structure.test.ts
+mobile/src/app-routing/projectToJobs.structure.test.ts
+mobile/src/ui/headerMenu.test.ts
+mobile/src/ui/headerMenu.ts
+ M mobile/src/app-routing/jobsLoadProjects.structure.test.ts
+ M mobile/src/app-routing/jobsScreens.structure.test.ts
+ M mobile/src/app-routing/projectToJobs.structure.test.ts
+ M mobile/src/ui/headerMenu.test.ts
+ M mobile/src/ui/headerMenu.ts
+?? .harness/evidence/M63f-T1-verifier.log
+?? .harness/evidence/M63f-T1-worker.log
+?? .harness/tasks/M63f-T2.md
+?? "reports/M51 series audit.md"
+?? "reports/Model roles and upgrade options.md"
+?? "research_notes/Model roles and upgrade options/"

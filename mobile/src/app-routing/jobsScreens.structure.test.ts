@@ -194,11 +194,7 @@ describe("wiring", () => {
   it("conversations.tsx offers /jobs through the ☰ menu behind showProjectsEntry(mode)", () => {
     expect(src("app/conversations.tsx").includes('<HeaderMenu screen="conversations" mode={mode}')).toBe(true);
     expect(src("ui/headerMenu.ts").includes("showProjectsEntry(mode)")).toBe(true);
-    expect(headerMenuItems("conversations", "coding")).toContainEqual({
-      label: "Jobs",
-      route: "/jobs",
-      testID: "jobs-entry",
-    });
+    expect(headerMenuItems("conversations", "coding").some((i) => i.route === "/jobs")).toBe(false);
     expect(headerMenuItems("conversations", "chat").some((i) => i.route === "/jobs")).toBe(false);
     expect(src("ui/HeaderMenuView.tsx").includes("router.push")).toBe(true);
   });

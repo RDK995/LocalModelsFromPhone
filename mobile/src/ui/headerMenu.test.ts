@@ -6,13 +6,20 @@ const labels = (items: HeaderMenuItem[]) => items.map((i) => i.label);
 const routes = (items: HeaderMenuItem[]) => items.map((i) => i.route);
 
 describe("headerMenuItems", () => {
-  it("M51zu-AC1: conversations + coding lists Projects, Jobs, Models, Settings in order", () => {
+  it("M63f-AC1: conversations + coding lists exactly Projects, Models, Settings in order, with no Jobs entry", () => {
     const items = headerMenuItems("conversations", "coding");
-    expect(labels(items)).toEqual(["Projects", "Jobs", "Models", "Settings"]);
-    expect(routes(items)).toEqual(["/projects", "/jobs", "/models", "/settings"]);
+    expect(labels(items)).toEqual(["Projects", "Models", "Settings"]);
+    expect(routes(items)).toEqual(["/projects", "/models", "/settings"]);
+    expect(items.some((i) => i.label === "Jobs")).toBe(false);
+    expect(items.some((i) => i.route === "/jobs")).toBe(false);
+  });
+
+  it("M51zu-AC1 (FR111: Jobs entry removed): conversations + coding lists Projects, Models, Settings in order", () => {
+    const items = headerMenuItems("conversations", "coding");
+    expect(labels(items)).toEqual(["Projects", "Models", "Settings"]);
+    expect(routes(items)).toEqual(["/projects", "/models", "/settings"]);
     expect(items.map((i) => i.testID)).toEqual([
       "projects-entry",
-      "jobs-entry",
       "models-entry",
       "settings-entry",
     ]);
