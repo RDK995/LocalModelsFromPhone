@@ -41824,7 +41824,7 @@
       "architecture": "C1, C2, C4, C5, C7, C8, C9, C16",
       "requirements": [],
       "traces": "AC105, FR100-FR109, FR111",
-      "status": "IN_PROGRESS",
+      "status": "BLOCKED",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "c6d472b6d8c04838a601ee3f6ad6f782abbcbc68 on m64-feature-live-phone",
@@ -41841,7 +41841,8 @@
             ".harness/evidence/M64/readiness-T4.md (T4 re-check after M63a-M63c, NOT READY: server pid 27960 predates c815700c M63a FR110 running-code change; bundle host pid 39863 serves M63b/M63c tabs and cards; iPhone online; verifier .harness/evidence/M64-T4-verifier.log)",
             "Owner OK 2026-10-28 \"Restart it (Recommended)\" before the one restart",
             ".harness/evidence/M64/readiness-T5.md (T5, READY after one restart: launchctl kickstart -k exit 0 at 2026-10-28T06:34:51Z, pid 27960 -> 19459, started after c815700c and 0ccba4b9; GET /v1/features 200; bundle host pid 39863 unchanged serving M63b/M63c; iPhone online; m52-ts clean; job 94f7e227 unchanged; verifier .harness/evidence/M64-T5-verifier.log)",
-            ".harness/evidence/M64/readiness-T7.md (T7 re-check after M63d/M63e, READY, no restart: server pid 19459 started after last server/shared commit 0ccba4b9; routes 200; bundle host pid 39863 unchanged serving M63d/M63e markers; iPhone online; m52-ts clean; nothing running; verifier PASS .harness/evidence/M64-T7-verifier.log)"
+            ".harness/evidence/M64/readiness-T7.md (T7 re-check after M63d/M63e, READY, no restart: server pid 19459 started after last server/shared commit 0ccba4b9; routes 200; bundle host pid 39863 unchanged serving M63d/M63e markers; iPhone online; m52-ts clean; nothing running; verifier PASS .harness/evidence/M64-T7-verifier.log)",
+            ".harness/evidence/M64/readiness-T8.md (T8 re-check after M63f/M63g, READY, no restart: server pid 19459 started after last server/shared commit 0ccba4b9; routes 200; bundle host pid 39863 unchanged serving M63f/M63g markers, removed markers 0; iPhone online; m52-ts clean; nothing running; verifier PASS .harness/evidence/M64-T8-verifier.log)"
           ]
         },
         {
@@ -42069,6 +42070,36 @@
           ]
         },
         {
+          "id": "M64-T8",
+          "title": "read-only readiness re-check after M63f/M63g (no restart) + phone labels re-read from source",
+          "packet": ".harness/tasks/M64-T8.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "read-only live-environment readiness across server, bundle host, iPhone and project state, plus verbatim label extraction; not settled by one command"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verdict": "READY",
+              "verifier": "PASS: server pid 19459 runs 28 started 06:34:51Z after 0ccba4b9; /v1/features /v1/jobs /v1/projects 200; 60 jobs, 94f7e227 waiting_for approval; bundle host 39863 runs 2 unchanged; re-fetched bundle: 5 new M63f/M63g markers >=1, 6 removed markers 0; iphone-15-pro online; m52-ts clean main no feature branch; ~20 labels match source; m51-readiness.sh exit 1 only started-after-head vs later HEAD (.harness/evidence/M64-T8-verifier.log)",
+              "accepted": true
+            }
+          ],
+          "evidence": [
+            ".harness/evidence/M64/readiness-T8.md (Verdict: READY)",
+            ".harness/evidence/M64/readiness-T8-server.log",
+            ".harness/evidence/M64/bundle-check-T8.log",
+            ".harness/evidence/M64/jobs-T8.json",
+            ".harness/evidence/M64/features-T8.json",
+            ".harness/evidence/M64-T8-verifier.log"
+          ]
+        },
+        {
           "id": "M64-T9",
           "title": "archive M63f detail out of milestones.md",
           "packet": ".harness/tasks/M64-T9.md",
@@ -42109,7 +42140,10 @@
         "Phone steps rewritten again 2026-10-28 after M63d/M63e: step 0 look-check (tab bar vs D-Tabs mockup) and step 4 card-check (closed and open card vs mockup) folded in; labels from readiness-T7.md. Full list in milestones.md M64 Follow-ups.",
         "BLOCKED 2026-10-28, sixth time, on the owner's phone session from step 0 (M64-AC2): Mac READY with no restart (M64-T7, readiness-T7.md, verifier PASS). Next phase files screenshots + feature record (GET /v1/features/<id>) and runs the read-only branch check (M64-AC3), then REVIEW.",
         "2026-10-28 08:18 owner step-0 pause (one project per Jobs screen, recorded 6e00bcb3) resolved by requirements e0cc3dfe (FR111, AC111-AC112, AC105 amended; owner OK 'Yes, update them' for old tests pinning chips/All/menu Jobs/'Jobs' heading/'Pick a project'/cards naming a project). M63f (one way in + heading + no filter row) -> M63g (one project throughout + batch mobile suite, AC112) planned before M64. M64 stays BLOCKED (seventh time) waiting on: M63f and M63g DONE; then a read-only Mac readiness re-check (bundle host must serve M63f/M63g; no server restart expected since the batch is phone only - any restart needs the owner's OK first); then the owner's phone session from step 0 reached by tapping m52-ts. M64-AC1 'M53-M63e' -> 'M53-M63g'; M64-AC2 adds the heading/no-filter-row check. Step-list amendments in milestones.md M64 Follow-ups.",
-        "2026-10-28: the seventh BLOCKED is resolved - its precondition is met: M63f DONE and M63g DONE (aa2c2083), both DONE in state.json and milestones.md. M64 lifted to IN_PROGRESS; branch m64-feature-live-phone fast-forwarded 6e00bcb3 -> aa2c2083. Next: read-only Mac readiness re-check (M64-T8, no restart), then the owner's phone session from step 0 (tap m52-ts on Projects)."
+        "2026-10-28: the seventh BLOCKED is resolved - its precondition is met: M63f DONE and M63g DONE (aa2c2083), both DONE in state.json and milestones.md. M64 lifted to IN_PROGRESS; branch m64-feature-live-phone fast-forwarded 6e00bcb3 -> aa2c2083. Next: read-only Mac readiness re-check (M64-T8, no restart), then the owner's phone session from step 0 (tap m52-ts on Projects).",
+        "[OPTIONAL, from M64-T8 worker/verifier] Dead code after FR111: ui/jobsProjectFilter.ts still exports projectFilterChoices/ALL_PROJECTS_LABEL (served, unused by jobs.tsx; testID jobs-filter-all still in bundle); \"Pick a project first.\" still defined at ui/jobsScreen.ts:104 (NEW_JOB_NO_PROJECT_MESSAGE) and ui/featuresList.ts:12 (NEW_FEATURE_NO_PROJECT_MESSAGE), unreachable because app/jobs.tsx:217 redirects to /projects when no project. Nothing renders them; candidate tidy-up outside M64 (proof only).",
+        "Phone steps rewritten again 2026-10-28 after M63f/M63g: step 0 = Projects > tap m52-ts, heading 'm52-ts', no project-choice row, tab bar look-check; step 4 drops project-under-All (cards never name a project); step 9 delete-all confirmation names m52-ts. Labels from readiness-T8.md. Full list in milestones.md M64 Follow-ups.",
+        "BLOCKED 2026-10-28, eighth time, on the owner's phone session from step 0 (M64-AC2): Mac READY with no restart (M64-T8, readiness-T8.md, verifier PASS). Next phase files screenshots + feature record (GET /v1/features/<id>) and runs the read-only branch check (M64-AC3), then REVIEW."
       ],
       "complexity_signals": [
         "IMPLEMENTATION_PLUS_LIVE_PROOF"
