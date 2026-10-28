@@ -1140,22 +1140,22 @@ job and New feature forms both shown; the screen becomes two tabs, Features and 
   * *Look, amended 2026-10-28 (owner, M64 phone run step 0: the built tabs and cards did not match
     the agreed mockup https://claude.ai/artifact/VNVWA31yN9PrKU6yFnncSU, artboard "D-Tabs"):* the
     tabs and cards follow that mockup.
-    - *Tab bar:* one full-width bar directly under the filter row, split into two equal halves
+    + *Tab bar:* one full-width bar directly under the filter row, split into two equal halves
       (Features left, Jobs right), each at least 44 points tall, with a thin divider line under the
       whole bar. The chosen tab's label is bold and teal with a teal line (about 2 points) under its
       half; the other tab's label is plain grey with no line. The tabs must not be styled like the
       project filter chips (no bordered pill buttons).
-    - *Closed card:* first row: the feature title, then its project (only under "All", as above),
+    + *Closed card:* first row: the feature title, then its project (only under "All", as above),
       then a ▸ arrow at the right end (▾ when open). Under it, the feature's request in grey, at
       most two lines, cut off with "…". Then the per-job bar (one part per planned job: done /
       running / not started, in three clearly different shades). Then one row with the state in
       words on the left (including "Job n of m: waiting for you" as above) and "n of m checks
       pass" on the right. Then a small grey hint: "Tap to show its n jobs" when closed, "Tap to
       hide its jobs" when open. The whole card is one tappable button that opens and closes it.
-    - *Open card:* below the hint, the planned jobs inside one box with a rounded border, one row
+    + *Open card:* below the hint, the planned jobs inside one box with a rounded border, one row
       per job, each at least 44 points tall, showing its number, its name, its state and a ›;
       under the box the **Open feature ›** button (bordered, teal text).
-    - *Unchanged:* the screen heading stays "Jobs" on both tabs; the floating settings button stays
+    + *Unchanged:* the screen heading stays "Jobs" on both tabs; the floating settings button stays
       where it is; the Jobs tab's list rows are as today.
   Phone only, apart from FR110.
 - [FR110] **"Delete all dead jobs" leaves feature jobs alone** (added 2026-10-27, owner; amends
