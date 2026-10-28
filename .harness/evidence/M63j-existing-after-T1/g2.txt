@@ -1,0 +1,137 @@
+bun test v1.4.0 (1381054db)
+
+src/http/featureRewrite.test.ts:
+136 | async function waitFor(path: string, ok: (v: any) => boolean, what: string): Promise<any> {
+137 |   const deadline = Date.now() + 60000;
+138 |   for (;;) {
+139 |     const v = (await (await get(path)).json()) as any;
+140 |     if (ok(v)) return v;
+141 |     if (Date.now() > deadline) throw new Error(`stayed ${v.state}/${v.stage} ${v.pause_reason ?? ""} ${JSON.stringify(v.stuck ?? v.events?.slice(-3))}, wanted ${what}`);
+                                               ^
+error: stayed stuck/null  {"reason":"The model gave no usable scenario proposal in 3 attempts.","failing_check":"scenario_proposal","output":"{}","steps_tried":["attempt 1: reply rejected - The proposal changes the feature check \"Shout at Ann\" (steps). Include it word for word, labelled new.","attempt 2: reply rejected - The proposal needs a non-empty \"feature\" title.","attempt 3: reply rejected - The proposal needs a non-empty \"feature\" title."]}, wanted waiting_for_you
+      at waitFor (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureRewrite.test.ts:141:42)
+(fail) a feature job's request is rewritten before it is made (M58-T2, FR105) > M58-AC3: job 1 is made after one feature_rewrite call; its record and its questions call use the rewritten request [60121.61ms]
+154 | const text = (r: { body: any }) => (r.body.messages as Array<{ content: string }>).map((m) => m.content).join("\n");
+155 | 
+156 | async function featureAtPlanApproval(jobs: number): Promise<string> {
+157 |   replies = [ENOUGH, ...planAndChecks(planOf(jobs))];
+158 |   const made = await post("/v1/features", { project: "demo", description: "Add a shout option" });
+159 |   expect(made.status).toBe(201);
+                            ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at featureAtPlanApproval (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureRewrite.test.ts:159:23)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureRewrite.test.ts:216:22)
+(fail) a feature job's request is rewritten before it is made (M58-T2, FR105) > M58-AC4: three bad replies make job 1 with the planned request, a failed-rewrite event, and the feature keeps running [3.33ms]
+154 | const text = (r: { body: any }) => (r.body.messages as Array<{ content: string }>).map((m) => m.content).join("\n");
+155 | 
+156 | async function featureAtPlanApproval(jobs: number): Promise<string> {
+157 |   replies = [ENOUGH, ...planAndChecks(planOf(jobs))];
+158 |   const made = await post("/v1/features", { project: "demo", description: "Add a shout option" });
+159 |   expect(made.status).toBe(201);
+                            ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at featureAtPlanApproval (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureRewrite.test.ts:159:23)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureRewrite.test.ts:235:22)
+(fail) a feature job's request is rewritten before it is made (M58-T2, FR105) > M58-AC3 (next job): after job 1's sign-off approval, job 2 goes through the rewrite with job 1's approved work in the note [1.47ms]
+
+src/http/featureRetrySkip.test.ts:
+135 | async function waitFor(path: string, ok: (v: any) => boolean, what: string): Promise<any> {
+136 |   const deadline = Date.now() + 60000;
+137 |   for (;;) {
+138 |     const v = (await (await get(path)).json()) as any;
+139 |     if (ok(v)) return v;
+140 |     if (Date.now() > deadline) throw new Error(`stayed ${v.state}/${v.stage} ${v.pause_reason ?? ""} ${JSON.stringify(v.stuck ?? v.events?.slice(-3))}, wanted ${what}`);
+                                               ^
+error: stayed stuck/null  {"reason":"The model gave no usable scenario proposal in 3 attempts.","failing_check":"scenario_proposal","output":"{}","steps_tried":["attempt 1: reply rejected - The proposal changes the feature check \"Shout at Ann\" (steps). Include it word for word, labelled new.","attempt 2: reply rejected - The proposal needs a non-empty \"feature\" title.","attempt 3: reply rejected - The proposal needs a non-empty \"feature\" title."]}, wanted waiting_for_you
+      at waitFor (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureRetrySkip.test.ts:140:42)
+      at async featureWithJob (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureRetrySkip.test.ts:184:9)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureRetrySkip.test.ts:233:26)
+(fail) a paused feature goes on with try again or skip (M60-T3, FR106) > unknown feature is 404; a feature that is not paused is 409 feature_not_paused [60122.61ms]
+173 | 
+174 | /** A feature with `jobs` planned jobs; job 1 is made (after a rewrite) and waits for the owner's word. */
+175 | async function featureWithJob(jobs: number, n: number, independent = false): Promise<{ id: string; jobId: string }> {
+176 |   replies = [ENOUGH, ...planAndChecks(planOf(jobs, independent))];
+177 |   const made = await post("/v1/features", { project: "demo", description: "Add a shout option" });
+178 |   expect(made.status).toBe(201);
+                            ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at featureWithJob (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureRetrySkip.test.ts:178:23)
+      at async pausedOnJob2 (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureRetrySkip.test.ts:204:31)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureRetrySkip.test.ts:244:38)
+(fail) a paused feature goes on with try again or skip (M60-T3, FR106) > M60-AC2: try again makes a new job for the stuck planned job, from the feature branch's latest commit, and approving it moves the feature on [2.82ms]
+173 | 
+174 | /** A feature with `jobs` planned jobs; job 1 is made (after a rewrite) and waits for the owner's word. */
+175 | async function featureWithJob(jobs: number, n: number, independent = false): Promise<{ id: string; jobId: string }> {
+176 |   replies = [ENOUGH, ...planAndChecks(planOf(jobs, independent))];
+177 |   const made = await post("/v1/features", { project: "demo", description: "Add a shout option" });
+178 |   expect(made.status).toBe(201);
+                            ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at featureWithJob (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureRetrySkip.test.ts:178:23)
+      at async pausedOnJob2 (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureRetrySkip.test.ts:204:31)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureRetrySkip.test.ts:290:26)
+(fail) a paused feature goes on with try again or skip (M60-T3, FR106) > M60-AC3: skip is refused when a later job builds on the paused one, and the feature stays paused [1.02ms]
+173 | 
+174 | /** A feature with `jobs` planned jobs; job 1 is made (after a rewrite) and waits for the owner's word. */
+175 | async function featureWithJob(jobs: number, n: number, independent = false): Promise<{ id: string; jobId: string }> {
+176 |   replies = [ENOUGH, ...planAndChecks(planOf(jobs, independent))];
+177 |   const made = await post("/v1/features", { project: "demo", description: "Add a shout option" });
+178 |   expect(made.status).toBe(201);
+                            ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at featureWithJob (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureRetrySkip.test.ts:178:23)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureRetrySkip.test.ts:306:33)
+(fail) a paused feature goes on with try again or skip (M60-T3, FR106) > M60-AC3: skip goes on to the next job when nothing builds on the paused one [1.02ms]
+173 | 
+174 | /** A feature with `jobs` planned jobs; job 1 is made (after a rewrite) and waits for the owner's word. */
+175 | async function featureWithJob(jobs: number, n: number, independent = false): Promise<{ id: string; jobId: string }> {
+176 |   replies = [ENOUGH, ...planAndChecks(planOf(jobs, independent))];
+177 |   const made = await post("/v1/features", { project: "demo", description: "Add a shout option" });
+178 |   expect(made.status).toBe(201);
+                            ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at featureWithJob (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureRetrySkip.test.ts:178:23)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureRetrySkip.test.ts:326:33)
+(fail) a paused feature goes on with try again or skip (M60-T3, FR106) > M60-AC3: skipping the last job makes the feature done [0.93ms]
+
+src/http/featureJobHandoffPrompts.test.ts:
+136 | async function waitFor(path: string, ok: (v: any) => boolean, what: string): Promise<any> {
+137 |   const deadline = Date.now() + 60000;
+138 |   for (;;) {
+139 |     const v = (await (await get(path)).json()) as any;
+140 |     if (ok(v)) return v;
+141 |     if (Date.now() > deadline) throw new Error(`stayed ${v.state}/${v.stage} ${v.pause_reason ?? ""} ${JSON.stringify(v.stuck ?? v.events?.slice(-3))}, wanted ${what}`);
+                                               ^
+error: stayed stuck/null  {"reason":"The model gave no usable scenario proposal in 3 attempts.","failing_check":"scenario_proposal","output":"{}","steps_tried":["attempt 1: reply rejected - The proposal changes the feature check \"Shout at Ann\" (steps). Include it word for word, labelled new.","attempt 2: reply rejected - The proposal needs a non-empty \"feature\" title.","attempt 3: reply rejected - The proposal needs a non-empty \"feature\" title."]}, wanted proposal
+      at waitFor (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureJobHandoffPrompts.test.ts:141:42)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureJobHandoffPrompts.test.ts:202:11)
+(fail) a feature job's question and scenario calls carry the handoff note (M58-T3, FR104/FR105) > M58-AC5: a feature job's questions and proposal requests hold the note and the rule, and the job goes on to sign-off [60129.87ms]
+
+ 8 pass
+ 9 fail
+ 60 expect() calls
+Ran 17 tests across 4 files. [182.82s]

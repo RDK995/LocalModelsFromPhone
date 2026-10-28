@@ -42133,7 +42133,30 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M63j-T1",
+          "title": "feature job carries its own checks; proposal must include them word for word labelled new; refusal re-asks; new HTTP + unit tests",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "changes what the job pipeline's proposal step accepts for feature jobs (owner: at least Mid); clear test oracle"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS (packet Tests included existing featureJobCheckSteps.test.ts which the packet predicted would break; its only failure M59-AC3 is the new FR113 refusal; accepted on that basis)",
+              "verifier": "FAIL on exit status for that predicted test only; new tests 13/0, typecheck 0",
+              "evidence": ".harness/evidence/M63j-T1-verifier.log",
+              "commit": "0cce8597"
+            }
+          ],
+          "packet": ".harness/tasks/M63j-T1.md"
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],

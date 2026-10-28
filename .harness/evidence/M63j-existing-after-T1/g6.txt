@@ -1,0 +1,19 @@
+bun test v1.4.0 (1381054db)
+
+src/http/featureRecord.test.ts:
+174 | async function waitFor(path: string, ok: (v: any) => boolean, what: string): Promise<any> {
+175 |   const deadline = Date.now() + 120000;
+176 |   for (;;) {
+177 |     const v = (await (await get(path)).json()) as any;
+178 |     if (ok(v)) return v;
+179 |     if (Date.now() > deadline) throw new Error(`stayed ${v.state}/${v.stage} ${v.pause_reason ?? ""} ${JSON.stringify(v.stuck ?? v.events?.slice(-3))}, wanted ${what}`);
+                                               ^
+error: stayed stuck/null  {"reason":"The model gave no usable scenario proposal in 3 attempts.","failing_check":"scenario_proposal","output":"{}","steps_tried":["attempt 1: reply rejected - The proposal leaves out the feature check \"Loud greeting works\". Include every feature check of this job word for word, labelled new.","attempt 2: reply rejected - The proposal needs a non-empty \"feature\" title.","attempt 3: reply rejected - The proposal needs a non-empty \"feature\" title."]}, wanted waiting_for_you
+      at waitFor (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureRecord.test.ts:179:42)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureRecord.test.ts:215:11)
+(fail) the feature's record on the Mac (M59-T4, FR108 / AC102) > M59-AC4: a finished two-job feature's JSON file holds every part FR108 lists [120346.98ms]
+
+ 24 pass
+ 1 fail
+ 281 expect() calls
+Ran 25 tests across 4 files. [125.36s]

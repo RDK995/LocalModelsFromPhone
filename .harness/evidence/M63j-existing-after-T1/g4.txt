@@ -1,0 +1,19 @@
+bun test v1.4.0 (1381054db)
+
+src/http/featureJobCheckSteps.test.ts:
+139 | async function waitFor(path: string, ok: (v: any) => boolean, what: string): Promise<any> {
+140 |   const deadline = Date.now() + 60000;
+141 |   for (;;) {
+142 |     const v = (await (await get(path)).json()) as any;
+143 |     if (ok(v)) return v;
+144 |     if (Date.now() > deadline) throw new Error(`stayed ${v.state}/${v.stage} ${v.pause_reason ?? ""} ${JSON.stringify(v.stuck ?? v.events?.slice(-3))}, wanted ${what}`);
+                                               ^
+error: stayed stuck/null  {"reason":"The model gave no usable scenario proposal in 3 attempts.","failing_check":"scenario_proposal","output":"{}","steps_tried":["attempt 1: reply rejected - The proposal changes the feature check \"Shout at Ann\" (steps). Include it word for word, labelled new.","attempt 2: reply rejected - The proposal needs a non-empty \"feature\" title.","attempt 3: reply rejected - The proposal needs a non-empty \"feature\" title."]}, wanted proposal
+      at waitFor (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureJobCheckSteps.test.ts:144:42)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureJobCheckSteps.test.ts:183:23)
+(fail) a feature job's proposal is offered the feature checks' steps (M59-T3, FR107) > M59-AC3: the feature job's proposal request holds the lead sentence and every check step; the job stores them [60133.65ms]
+
+ 15 pass
+ 1 fail
+ 77 expect() calls
+Ran 16 tests across 4 files. [64.62s]

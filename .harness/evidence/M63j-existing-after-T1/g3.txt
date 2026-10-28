@@ -1,0 +1,281 @@
+bun test v1.4.0 (1381054db)
+
+src/http/featureReplan.test.ts:
+135 | async function waitFor(path: string, ok: (v: any) => boolean, what: string): Promise<any> {
+136 |   const deadline = Date.now() + 60000;
+137 |   for (;;) {
+138 |     const v = (await (await get(path)).json()) as any;
+139 |     if (ok(v)) return v;
+140 |     if (Date.now() > deadline) throw new Error(`stayed ${v.state}/${v.stage} ${v.pause_reason ?? ""} ${JSON.stringify(v.stuck ?? v.events?.slice(-3))}, wanted ${what}`);
+                                               ^
+error: stayed stuck/null  {"reason":"The model gave no usable scenario proposal in 3 attempts.","failing_check":"scenario_proposal","output":"{}","steps_tried":["attempt 1: reply rejected - The proposal changes the feature check \"Shout at Ann\" (steps). Include it word for word, labelled new.","attempt 2: reply rejected - The proposal needs a non-empty \"feature\" title.","attempt 3: reply rejected - The proposal needs a non-empty \"feature\" title."]}, wanted waiting_for_you
+      at waitFor (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureReplan.test.ts:140:42)
+      at async featureWithJob (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureReplan.test.ts:184:9)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureReplan.test.ts:240:26)
+(fail) a paused feature is re-planned (M60-T4, FR106) > unknown feature is 404; a feature that is not paused is 409 feature_not_paused [60134.09ms]
+173 | 
+174 | /** A feature with `jobs` planned jobs; job 1 is made (after a rewrite) and waits for the owner's word. */
+175 | async function featureWithJob(jobs: number, n: number, independent = false): Promise<{ id: string; jobId: string }> {
+176 |   replies = [ENOUGH, ...planAndChecks(planOf(jobs, independent))];
+177 |   const made = await post("/v1/features", { project: "demo", description: "Add a shout option" });
+178 |   expect(made.status).toBe(201);
+                            ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at featureWithJob (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureReplan.test.ts:178:23)
+      at async pausedOnJob2 (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureReplan.test.ts:204:31)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureReplan.test.ts:249:38)
+(fail) a paused feature is re-planned (M60-T4, FR106) > M60-AC4: re-plan asks for a new list with the handoff note and reason; approving keeps the branch and checks and makes the new job 2 [4.15ms]
+173 | 
+174 | /** A feature with `jobs` planned jobs; job 1 is made (after a rewrite) and waits for the owner's word. */
+175 | async function featureWithJob(jobs: number, n: number, independent = false): Promise<{ id: string; jobId: string }> {
+176 |   replies = [ENOUGH, ...planAndChecks(planOf(jobs, independent))];
+177 |   const made = await post("/v1/features", { project: "demo", description: "Add a shout option" });
+178 |   expect(made.status).toBe(201);
+                            ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at featureWithJob (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureReplan.test.ts:178:23)
+      at async pausedOnJob2 (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureReplan.test.ts:204:31)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureReplan.test.ts:311:26)
+(fail) a paused feature is re-planned (M60-T4, FR106) > M60-AC4: the 3rd rejected re-planned list returns the feature to paused, not to not agreed [1.26ms]
+173 | 
+174 | /** A feature with `jobs` planned jobs; job 1 is made (after a rewrite) and waits for the owner's word. */
+175 | async function featureWithJob(jobs: number, n: number, independent = false): Promise<{ id: string; jobId: string }> {
+176 |   replies = [ENOUGH, ...planAndChecks(planOf(jobs, independent))];
+177 |   const made = await post("/v1/features", { project: "demo", description: "Add a shout option" });
+178 |   expect(made.status).toBe(201);
+                            ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at featureWithJob (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureReplan.test.ts:178:23)
+      at async pausedOnJob2 (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureReplan.test.ts:204:31)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureReplan.test.ts:342:26)
+(fail) a paused feature is re-planned (M60-T4, FR106) > a re-plan whose reply never fits pauses the feature again with its choices [0.90ms]
+
+src/http/featureStop.test.ts:
+162 | async function waitFor(path: string, ok: (v: any) => boolean, what: string): Promise<any> {
+163 |   const deadline = Date.now() + 60000;
+164 |   for (;;) {
+165 |     const v = (await (await get(path)).json()) as any;
+166 |     if (ok(v)) return v;
+167 |     if (Date.now() > deadline) throw new Error(`stayed ${v.state}/${v.stage} ${v.pause_reason ?? ""} ${JSON.stringify(v.stuck ?? v.events?.slice(-3))}, wanted ${what}`);
+                                               ^
+error: stayed stuck/null  {"reason":"The model gave no usable scenario proposal in 3 attempts.","failing_check":"scenario_proposal","output":"{}","steps_tried":["attempt 1: reply rejected - The proposal leaves out the feature check \"Shout at Ann\". Include every feature check of this job word for word, labelled new.","attempt 2: reply rejected - The proposal needs a non-empty \"feature\" title.","attempt 3: reply rejected - The proposal needs a non-empty \"feature\" title."]}, wanted waiting_for_you
+      at waitFor (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureStop.test.ts:167:42)
+      at async featureWithJob (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureStop.test.ts:185:9)
+      at async featureWithStuckJob (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureStop.test.ts:191:22)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureStop.test.ts:231:33)
+(fail) stopping a feature (M60-T2, FR106) > M60-AC5: stop from paused keeps the branch at the same commit and releases the project [60080.26ms]
+263 |   }, 480000);
+264 | 
+265 |   it("M60-AC5: stop from a too-big plan stops it and releases the project", async () => {
+266 |     replies = [ENOUGH, TOO_BIG];
+267 |     const made = await post("/v1/features", { project: "demo", description: "A huge feature" });
+268 |     expect(made.status).toBe(201);
+                              ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureStop.test.ts:268:25)
+(fail) stopping a feature (M60-T2, FR106) > M60-AC5: stop from a too-big plan stops it and releases the project [2.86ms]
+174 | 
+175 | /** A feature with `jobs` planned jobs whose first job is made and waits for the owner's word (waiting_for_you). */
+176 | async function featureWithJob(jobs: number, n: number, independent = false): Promise<{ id: string; jobId: string }> {
+177 |   replies = [ENOUGH, ...planAndChecks(planOf(jobs, independent))];
+178 |   const made = await post("/v1/features", { project: "demo", description: "Add a shout option" });
+179 |   expect(made.status).toBe(201);
+                            ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at featureWithJob (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureStop.test.ts:179:23)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureStop.test.ts:287:33)
+(fail) stopping a feature (M60-T2, FR106) > M60-AC5: stop while a feature job runs stops and throws it away; the feature is stopped, not paused; earlier work stays [1.75ms]
+210 | const branchOf = (id: string) => `ken-code/feature-${id}`;
+211 | const branchExists = (id: string) => spawnSync("git", ["rev-parse", "--verify", "--quiet", `refs/heads/${branchOf(id)}`], { cwd: folder }).status === 0;
+212 | const eventually = async (ok: () => boolean, what: string) => {
+213 |   const deadline = Date.now() + 60000;
+214 |   while (!ok()) {
+215 |     if (Date.now() > deadline) throw new Error(`never ${what}`);
+                                               ^
+error: never reached the plan call
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureStop.test.ts:215:42)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureStop.test.ts:336:11)
+(fail) stopping a feature (M60-T2, FR106) > M60-AC5: stop during planning; the plan reply that arrives later is dropped [60020.99ms]
+174 | 
+175 | /** A feature with `jobs` planned jobs whose first job is made and waits for the owner's word (waiting_for_you). */
+176 | async function featureWithJob(jobs: number, n: number, independent = false): Promise<{ id: string; jobId: string }> {
+177 |   replies = [ENOUGH, ...planAndChecks(planOf(jobs, independent))];
+178 |   const made = await post("/v1/features", { project: "demo", description: "Add a shout option" });
+179 |   expect(made.status).toBe(201);
+                            ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at featureWithJob (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureStop.test.ts:179:23)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureStop.test.ts:349:33)
+(fail) stopping a feature (M60-T2, FR106) > M60-AC1: a running feature whose running job is stopped and thrown away through the job routes is paused, not stopped [4.89ms]
+364 |   }, 480000);
+365 | 
+366 |   it("stopping a stopped feature is refused; an unknown feature is not found", async () => {
+367 |     const list = ((await (await get("/v1/features")).json()) as any).features as any[];
+368 |     const stopped = list.find((f) => f.state === "stopped");
+369 |     const res = await post(`/v1/features/${stopped.id}/stop`);
+                                                 ^
+TypeError: undefined is not an object (evaluating 'stopped.id')
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureStop.test.ts:369:44)
+(fail) stopping a feature (M60-T2, FR106) > stopping a stopped feature is refused; an unknown feature is not found [1.68ms]
+
+src/http/featurePause.test.ts:
+136 | async function waitFor(path: string, ok: (v: any) => boolean, what: string): Promise<any> {
+137 |   const deadline = Date.now() + 60000;
+138 |   for (;;) {
+139 |     const v = (await (await get(path)).json()) as any;
+140 |     if (ok(v)) return v;
+141 |     if (Date.now() > deadline) throw new Error(`stayed ${v.state}/${v.stage} ${v.pause_reason ?? ""} ${JSON.stringify(v.stuck ?? v.events?.slice(-3))}, wanted ${what}`);
+                                               ^
+error: stayed stuck/null  {"reason":"The model gave no usable scenario proposal in 3 attempts.","failing_check":"scenario_proposal","output":"{}","steps_tried":["attempt 1: reply rejected - The proposal changes the feature check \"Shout at Ann\" (steps). Include it word for word, labelled new.","attempt 2: reply rejected - The proposal needs a non-empty \"feature\" title.","attempt 3: reply rejected - The proposal needs a non-empty \"feature\" title."]}, wanted waiting_for_you
+      at waitFor (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featurePause.test.ts:141:42)
+      at async featureWithJob (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featurePause.test.ts:159:9)
+      at async featureWithStuckJob (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featurePause.test.ts:165:22)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featurePause.test.ts:200:33)
+(fail) a feature job that does not finish pauses its feature (M60-T1, FR106) > M60-AC1: a stuck job pauses the feature, with the job, its outcome and the choices [60073.18ms]
+148 | 
+149 | /** A feature with `jobs` planned jobs whose first job is made and waits for the owner's word (waiting_for_you). */
+150 | async function featureWithJob(jobs: number, n: number, independent = false): Promise<{ id: string; jobId: string }> {
+151 |   replies = [ENOUGH, ...planAndChecks(planOf(jobs, independent))];
+152 |   const made = await post("/v1/features", { project: "demo", description: "Add a shout option" });
+153 |   expect(made.status).toBe(201);
+                            ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at featureWithJob (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featurePause.test.ts:153:23)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featurePause.test.ts:218:33)
+(fail) a feature job that does not finish pauses its feature (M60-T1, FR106) > M60-AC1: a job rejected three times is not agreed and pauses the feature [3.56ms]
+148 | 
+149 | /** A feature with `jobs` planned jobs whose first job is made and waits for the owner's word (waiting_for_you). */
+150 | async function featureWithJob(jobs: number, n: number, independent = false): Promise<{ id: string; jobId: string }> {
+151 |   replies = [ENOUGH, ...planAndChecks(planOf(jobs, independent))];
+152 |   const made = await post("/v1/features", { project: "demo", description: "Add a shout option" });
+153 |   expect(made.status).toBe(201);
+                            ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at featureWithJob (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featurePause.test.ts:153:23)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featurePause.test.ts:237:33)
+(fail) a feature job that does not finish pauses its feature (M60-T1, FR106) > M60-AC1: a not-started job cancelled pauses the feature, and skip is offered when nothing builds on it [1.42ms]
+148 | 
+149 | /** A feature with `jobs` planned jobs whose first job is made and waits for the owner's word (waiting_for_you). */
+150 | async function featureWithJob(jobs: number, n: number, independent = false): Promise<{ id: string; jobId: string }> {
+151 |   replies = [ENOUGH, ...planAndChecks(planOf(jobs, independent))];
+152 |   const made = await post("/v1/features", { project: "demo", description: "Add a shout option" });
+153 |   expect(made.status).toBe(201);
+                            ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at featureWithJob (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featurePause.test.ts:153:23)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featurePause.test.ts:248:33)
+(fail) a feature job that does not finish pauses its feature (M60-T1, FR106) > a job thrown away by a feature that was stopped leaves the feature stopped [1.02ms]
+148 | 
+149 | /** A feature with `jobs` planned jobs whose first job is made and waits for the owner's word (waiting_for_you). */
+150 | async function featureWithJob(jobs: number, n: number, independent = false): Promise<{ id: string; jobId: string }> {
+151 |   replies = [ENOUGH, ...planAndChecks(planOf(jobs, independent))];
+152 |   const made = await post("/v1/features", { project: "demo", description: "Add a shout option" });
+153 |   expect(made.status).toBe(201);
+                            ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at featureWithJob (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featurePause.test.ts:153:23)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featurePause.test.ts:257:33)
+(fail) a feature job that does not finish pauses its feature (M60-T1, FR106) > M60: a job approved at sign-off whose feature is stopped does not move the feature branch [1.09ms]
+271 |   }, 480000);
+272 | 
+273 |   it("a single job outside a feature that is cancelled changes no feature record", async () => {
+274 |     const files = featureFiles();
+275 |     const res = await post("/v1/jobs", { project: "demo", request: "Do a lone change" });
+276 |     expect(res.status).toBe(201);
+                             ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featurePause.test.ts:276:24)
+(fail) a feature job that does not finish pauses its feature (M60-T1, FR106) > a single job outside a feature that is cancelled changes no feature record [1.55ms]
+
+src/http/featureReplanChecks.test.ts:
+119 | async function waitFor(path: string, ok: (v: any) => boolean, what: string): Promise<any> {
+120 |   const deadline = Date.now() + 60000;
+121 |   for (;;) {
+122 |     const v = (await (await get(path)).json()) as any;
+123 |     if (ok(v)) return v;
+124 |     if (Date.now() > deadline) throw new Error(`stayed ${v.state}/${v.stage} ${v.pause_reason ?? ""} ${JSON.stringify(v.stuck ?? v.events?.slice(-3))}, wanted ${what}`);
+                                               ^
+error: stayed stuck/null  {"reason":"The model gave no usable scenario proposal in 3 attempts.","failing_check":"scenario_proposal","output":"{}","steps_tried":["attempt 1: reply rejected - The proposal leaves out the feature check \"Kept check one\". Include every feature check of this job word for word, labelled new.","attempt 2: reply rejected - The proposal needs a non-empty \"feature\" title.","attempt 3: reply rejected - The proposal needs a non-empty \"feature\" title."]}, wanted waiting_for_you
+      at waitFor (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureReplanChecks.test.ts:124:42)
+(fail) re-plan the rest writes checks for the new jobs only (M63i, FR112) > M63i-AC1: the checks call gets the whole list and the kept checks, refuses kept jobs and kept names, and the approved plan keeps job 1's check unchanged [60127.87ms]
+151 | const farewellPlan = JSON.stringify({ tasks: [{ goal: "say goodbye", files: ["src/greet.ts"], unit_test_command: "bun test", scenarios: ["Say goodbye"] }] });
+152 | 
+153 | async function featureWithJob(n: number): Promise<{ id: string; jobId: string }> {
+154 |   replies = [ENOUGH, PLAN3, CHECKS3];
+155 |   const made = await post("/v1/features", { project: "demo", description: "Add a shout option" });
+156 |   expect(made.status).toBe(201);
+                            ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at featureWithJob (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureReplanChecks.test.ts:156:23)
+      at async pausedOnJob2 (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureReplanChecks.test.ts:181:31)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureReplanChecks.test.ts:254:22)
+(fail) re-plan the rest writes checks for the new jobs only (M63i, FR112) > M63i-AC2: dropped jobs' checks go, list and checks wait together, the record holds the call and proposal; a rejection re-runs both calls [3.54ms]
+151 | const farewellPlan = JSON.stringify({ tasks: [{ goal: "say goodbye", files: ["src/greet.ts"], unit_test_command: "bun test", scenarios: ["Say goodbye"] }] });
+152 | 
+153 | async function featureWithJob(n: number): Promise<{ id: string; jobId: string }> {
+154 |   replies = [ENOUGH, PLAN3, CHECKS3];
+155 |   const made = await post("/v1/features", { project: "demo", description: "Add a shout option" });
+156 |   expect(made.status).toBe(201);
+                            ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at featureWithJob (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureReplanChecks.test.ts:156:23)
+      at async pausedOnJob2 (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureReplanChecks.test.ts:181:31)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureReplanChecks.test.ts:296:22)
+(fail) re-plan the rest writes checks for the new jobs only (M63i, FR112) > M63i-AC2: three checks answers that never fit pause the feature again with its choices [1.45ms]
+
+ 5 pass
+ 19 fail
+ 24 expect() calls
+Ran 24 tests across 4 files. [302.21s]
