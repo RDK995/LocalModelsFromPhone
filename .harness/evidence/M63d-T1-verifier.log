@@ -1,0 +1,9 @@
+commit: 23c278fdfff4e39ecae0510df4f13523c82a949e
+command: cd mobile && bun test src/ui/jobsTabs.test.ts && bunx tsc --noEmit -p .
+bun test v1.4.0 (1381054db)
+
+ 32 pass
+ 0 fail
+ 100 expect() calls
+Ran 32 tests across 1 file. [7.00ms]
+EXIT_STATUS=0

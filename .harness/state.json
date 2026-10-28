@@ -41230,10 +41230,10 @@
       "architecture": "C1",
       "requirements": [],
       "traces": "FR109, FR90, FR99, AC109, AC110",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "23c278fdfff4e39ecae0510df4f13523c82a949e on m63d-tabs-underline-bar",
       "as_built": null,
       "criteria": [
         {

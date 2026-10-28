@@ -1,0 +1,10 @@
+== bun test src/ui/jobsTabs.test.ts
+bun test v1.4.0 (1381054db)
+
+ 32 pass
+ 0 fail
+ 100 expect() calls
+Ran 32 tests across 1 file. [7.00ms]
+EXIT=0
+== bunx tsc --noEmit -p .
+EXIT=0

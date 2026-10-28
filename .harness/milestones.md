@@ -2291,7 +2291,7 @@ Cycle 1: PASS (tier Top, model opus, reason DIFFICULT_CONCURRENCY: highest task 
 
 ## M63d — The Features and Jobs tabs are one full-width bar of two equal halves with a teal underline on the chosen tab, not pill buttons, and the heading stays "Jobs"
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -2312,6 +2312,8 @@ C1
 - [ ] **M63d-AC3**: Mobile tests show the screen heading stays "Jobs" on both tabs, and the existing tab tests (opens on Features from the menu and from a project tap, filter applies to both tabs, each tab shows only its own form with FR99's hidden states, empty tabs say so in words) still pass (AC109: everything AC106 proves still holds).
 
 ### Baseline
+
+23c278fdfff4e39ecae0510df4f13523c82a949e on m63d-tabs-underline-bar (tree clean apart from 3 untracked owner research files under reports/ and research_notes/, not in scope, left uncommitted)
 
 ### Evidence
 
