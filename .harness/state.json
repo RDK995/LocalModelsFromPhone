@@ -41352,7 +41352,7 @@
       "architecture": "C1",
       "requirements": [],
       "traces": "FR109, FR107, FR108, FR100, AC109, AC110",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "3cc808b35379b94ea368f37bc2cfc87c072e4004 on m63e-feature-cards-look",
@@ -41362,32 +41362,139 @@
           "id": "M63e-AC1",
           "text": "Mobile tests show a closed feature card's first row holds the title, then its project only under \"All\", then a \u25b8 at the right end; under it the feature's request in grey cut to at most two lines with \"\u2026\"; then the per-job bar with three clearly different shades for done / running / not started; then one row with the state in words on the left (including \"Job n of m: waiting for you\") and \"n of m checks pass\" on the right; then \"Tap to show its n jobs\"; and the whole card is one tappable button (AC109).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "mobile/src/ui/featureCardsLook.test.ts M63e-AC1 block (request from description, REQUEST_MAX_LINES=2, cardArrow, cardHint 3/1/open, three pairwise-different bar shades from Look fields, grey request/hint, card style) - .harness/evidence/M63e-T1-verifier.log",
+            "mobile/src/app-routing/featureCardsLook.structure.test.ts M63e-AC1 (one toggle button with accessibilityRole button; title, project guarded by projectLabel !== null, arrow, request numberOfLines={REQUEST_MAX_LINES} ellipsizeMode tail, bar via imported barPartStyle, status row state+waiting left / checks right, hint - in source order inside the toggle) - .harness/evidence/M63e-T2-verifier.log"
+          ]
         },
         {
           "id": "M63e-AC2",
           "text": "Mobile tests show an open card shows \u25be and \"Tap to hide its jobs\", lists its planned jobs as rows at least 44 points tall (number, name, state, \u203a) inside one box with a rounded border, and shows the bordered \"Open feature \u203a\" button with teal text under that box (AC109).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "mobile/src/ui/featureCardsLook.test.ts M63e-AC2 block (jobsBoxStyle rounded border, cardJobRowStyle row minHeight 44, JOB_ROW_CHEVRON, Open feature button bordered with look.accent text) - .harness/evidence/M63e-T1-verifier.log",
+            "mobile/src/app-routing/featureCardsLook.structure.test.ts M63e-AC2 (openCards.has guards jobsBoxStyle box, rows cardJobRowStyle with number/name/state/chevron, Open feature button with openFeatureButtonStyle/TextStyle after the box) - .harness/evidence/M63e-T2-verifier.log"
+          ]
         },
         {
           "id": "M63e-AC3",
           "text": "Mobile tests show everything AC106 proves about the cards still holds: cards newest first and starting closed every time the screen opens, tapping opens and closes, a started job opens its existing job screen (latest attempt), a not-started job shows its planned request and what it builds on, and \"Open feature \u203a\" opens the existing feature screen (AC109).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "mobile/src/app-routing/featureCardsLook.structure.test.ts M63e-AC3 (toFeatureCards, INITIAL_OPEN_CARDS, toggleOpenCard, /job/ and /feature/ pushes, planned request/buildsOn) plus unchanged M63c tests featureCards.structure.test.ts and featureCards.test.ts, 97/0 across 12 files - .harness/evidence/M63e-T2-verifier.log"
+          ]
         },
         {
           "id": "M63e-AC4",
           "text": "End of batch (AC110): `cd mobile && bun run typecheck` and the full mobile `bun test` suite pass with counts recorded; every existing test edited since M63d's Baseline pins the replaced tab or card look (pill-style tabs; the old card layout) and is listed by file and test name in Evidence, no other existing test was edited without the owner's OK, and `git diff <M63d Baseline> HEAD -- server/` is empty (server code not changed).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "mobile typecheck exit 0; full mobile bun test 1373 pass / 0 fail / 110 files, exit 0; git diff 23c278fd HEAD -- server/ empty - .harness/evidence/M63e-T3-batch.md, .harness/evidence/M63e-T3-mobile-suite.log, .harness/evidence/M63e-T3-verifier.log",
+            "Existing tests edited since M63d Baseline 23c278fd: none in substance - mobile/src/ui/jobsTabs.test.ts (M) only appended new M63d-AC1/AC2 describe blocks, no pre-existing line removed or changed (verifier: single hunk @@ -174,3 +174,104 @@ additions only); new test files featureCardsLook.structure.test.ts, jobsTabBar.structure.test.ts, featureCardsLook.test.ts. No old-look test edit was needed."
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M63e-T0",
+          "title": "archive M63c detail",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "verbatim move of settled text"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "ORCHESTRATOR_CMP_IDENTICAL",
+              "evidence": "cmp of HEAD lines 2224-2291 vs .harness/archive/M63c.md IDENTICAL; check-state OK",
+              "commit": "10c31424"
+            }
+          ],
+          "packet": ".harness/tasks/M63e-T0.md"
+        },
+        {
+          "id": "M63e-T1",
+          "title": "pure card look helpers in featureCards.ts + unit tests",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new helpers and card field in module whose existing tests must pass unchanged"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M63e-T1-verifier.log",
+              "commit": "8546a429"
+            }
+          ],
+          "packet": ".harness/tasks/M63e-T1.md"
+        },
+        {
+          "id": "M63e-T2",
+          "title": "card look in jobs.tsx + structure tests",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "reworking card JSX of 550-line screen keeping M63c behaviour"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M63e-T2-verifier.log",
+              "commit": "c930db8d"
+            }
+          ],
+          "packet": ".harness/tasks/M63e-T2.md"
+        },
+        {
+          "id": "M63e-T3",
+          "title": "end-of-batch mobile typecheck + full mobile suite",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "run fixed commands, record counts"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M63e-T3-verifier.log",
+              "commit": "(evidence only, phase commit)"
+            }
+          ],
+          "packet": ".harness/tasks/M63e-T3.md"
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
-      "follow_ups": [],
+      "validation": [
+        "cd mobile && bun test src/app-routing/featureCardsLook.structure.test.ts src/app-routing/featureCards.structure.test.ts src/ui/featureCards.test.ts src/ui/featureCardsLook.test.ts src/app-routing/jobsTabBar.structure.test.ts src/app-routing/jobsTabs.structure.test.ts src/app-routing/jobsNewFeature.structure.test.ts src/app-routing/jobsNewJobFilter.structure.test.ts src/app-routing/jobsProjectFilter.structure.test.ts src/app-routing/projectToJobs.structure.test.ts src/app-routing/jobsDeleteDeadLink.structure.test.ts src/app-routing/jobsScreens.structure.test.ts && bunx tsc --noEmit -p .",
+        "cd mobile && bun run typecheck && bun test",
+        "git diff 23c278fdfff4e39ecae0510df4f13523c82a949e HEAD -- server/ (expect empty)"
+      ],
+      "follow_ups": [
+        "OPTIONAL: featureCardsLook.structure.test.ts M63e-AC2 asserts the Open feature button comes after the jobs box's opening, not its closing tag (verifier note, T2).",
+        "OPTIONAL: the card look is proven by pure style-helper tests plus source-structure tests, not by rendering; on-device look is checked by the owner at M64 step 0 (AC105)."
+      ],
       "complexity_signals": [],
       "ordering_decision": "Planned 2026-10-28 after requirements commit 53f0b6b9 (FR109 Look, AC109-AC110, AC105 amended; dfd1d108 formatting only), inserted before M64 (suffixed after M63c, not renumbered). Order M63d (phone: tab bar look, heading stays Jobs; AC109 tab part) -> M63e (phone: closed and open card look, then the batch's mobile typecheck and full mobile suite, AC109 rest + AC110) -> M64 (Mac readiness re-check, then live phone redo from step 0 with the owner's look-check, AC105). Tabs first because they are visible on the step-0 screen with no feature in existence, and the cards live inside the Features tab; the batch-closing suite sits with the last slice as in M63c and M51zzzn. Split into two slices so each is independently reviewable (tab bar vs cards), each about 1-2 production files.",
       "plan": null,

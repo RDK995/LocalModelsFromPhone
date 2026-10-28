@@ -2296,7 +2296,7 @@ T2 — wire tab bar into jobs.tsx + structure tests            Mid (sonnet), att
 
 ## M63e — Each feature card looks like the mockup closed and open, and the batch's full mobile suite passes
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -2323,7 +2323,17 @@ C1
 
 ### Evidence
 
+- M63e-AC1: mobile/src/ui/featureCardsLook.test.ts M63e-AC1 block (request from description, REQUEST_MAX_LINES=2, cardArrow, cardHint 3/1/open, three pairwise-different bar shades from Look fields, grey request/hint, card style) - .harness/evidence/M63e-T1-verifier.log ; mobile/src/app-routing/featureCardsLook.structure.test.ts M63e-AC1 (one toggle button with accessibilityRole button; title, project guarded by projectLabel !== null, arrow, request numberOfLines={REQUEST_MAX_LINES} ellipsizeMode tail, bar via imported barPartStyle, status row state+waiting left / checks right, hint - in source order inside the toggle) - .harness/evidence/M63e-T2-verifier.log
+- M63e-AC2: mobile/src/ui/featureCardsLook.test.ts M63e-AC2 block (jobsBoxStyle rounded border, cardJobRowStyle row minHeight 44, JOB_ROW_CHEVRON, Open feature button bordered with look.accent text) - .harness/evidence/M63e-T1-verifier.log ; mobile/src/app-routing/featureCardsLook.structure.test.ts M63e-AC2 (openCards.has guards jobsBoxStyle box, rows cardJobRowStyle with number/name/state/chevron, Open feature button with openFeatureButtonStyle/TextStyle after the box) - .harness/evidence/M63e-T2-verifier.log
+- M63e-AC3: mobile/src/app-routing/featureCardsLook.structure.test.ts M63e-AC3 (toFeatureCards, INITIAL_OPEN_CARDS, toggleOpenCard, /job/ and /feature/ pushes, planned request/buildsOn) plus unchanged M63c tests featureCards.structure.test.ts and featureCards.test.ts, 97/0 across 12 files - .harness/evidence/M63e-T2-verifier.log
+- M63e-AC4: mobile typecheck exit 0; full mobile bun test 1373 pass / 0 fail / 110 files, exit 0; git diff 23c278fd HEAD -- server/ empty - .harness/evidence/M63e-T3-batch.md, .harness/evidence/M63e-T3-mobile-suite.log, .harness/evidence/M63e-T3-verifier.log ; Existing tests edited since M63d Baseline 23c278fd: none in substance - mobile/src/ui/jobsTabs.test.ts (M) only appended new M63d-AC1/AC2 describe blocks, no pre-existing line removed or changed (verifier: single hunk @@ -174,3 +174,104 @@ additions only); new test files featureCardsLook.structure.test.ts, jobsTabBar.structure.test.ts, featureCardsLook.test.ts. No old-look test edit was needed.
+- Tasks: T0 archive M63c detail (Cheap/haiku, BOUNDED_LOW_RISK), attempt 1 PASS, orchestrator cmp IDENTICAL, 10c31424. T1 card look helpers mobile/src/ui/featureCards.ts + featureCardsLook.test.ts (Mid/sonnet, ORDINARY_IMPLEMENTATION), attempt 3 PASS, verifier PASS 25/0 tsc 0, 8546a429. T2 card look in mobile/src/app/jobs.tsx + featureCardsLook.structure.test.ts (Mid/sonnet, ORDINARY_IMPLEMENTATION), attempt 3 PASS, verifier PASS 97/0 across 12 files tsc 0, no existing test edited, c930db8d. T3 end-of-batch (Cheap/haiku, BOUNDED_LOW_RISK), attempt 1 PASS, verifier PASS typecheck 0, 1373/0 across 110 files, server diff empty.
+
 ### Validation
+
+- cd mobile && bun test src/app-routing/featureCardsLook.structure.test.ts src/app-routing/featureCards.structure.test.ts src/ui/featureCards.test.ts src/ui/featureCardsLook.test.ts src/app-routing/jobsTabBar.structure.test.ts src/app-routing/jobsTabs.structure.test.ts src/app-routing/jobsNewFeature.structure.test.ts src/app-routing/jobsNewJobFilter.structure.test.ts src/app-routing/jobsProjectFilter.structure.test.ts src/app-routing/projectToJobs.structure.test.ts src/app-routing/jobsDeleteDeadLink.structure.test.ts src/app-routing/jobsScreens.structure.test.ts && bunx tsc --noEmit -p .
+- cd mobile && bun run typecheck && bun test
+- git diff 23c278fdfff4e39ecae0510df4f13523c82a949e HEAD -- server/ (expect empty)
 
 ### Review
 
@@ -2333,6 +2343,8 @@ C1
 
 ### Follow-ups
 
+- OPTIONAL: featureCardsLook.structure.test.ts M63e-AC2 asserts the Open feature button comes after the jobs box's opening, not its closing tag (verifier note, T2).
+- OPTIONAL: the card look is proven by pure style-helper tests plus source-structure tests, not by rendering; on-device look is checked by the owner at M64 step 0 (AC105).
 - Size/shape: 4 criteria (run it); shape OK (mobile tests over the real Features tab, plus the batch's mobile typecheck and full suite). Operational signals: none.
 - Ordering: Planned 2026-10-28 after requirements commit 53f0b6b9 (FR109 Look, AC109-AC110, AC105 amended; dfd1d108 formatting only), inserted before M64 (suffixed after M63c, not renumbered). Order M63d (phone: tab bar look, heading stays Jobs; AC109 tab part) -> M63e (phone: closed and open card look, then the batch's mobile typecheck and full mobile suite, AC109 rest + AC110) -> M64 (Mac readiness re-check, then live phone redo from step 0 with the owner's look-check, AC105). Tabs first because they are visible on the step-0 screen with no feature in existence, and the cards live inside the Features tab; the batch-closing suite sits with the last slice as in M63c and M51zzzn. Split into two slices so each is independently reviewable (tab bar vs cards), each about 1-2 production files.
 
