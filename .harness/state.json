@@ -42102,10 +42102,10 @@
         "FR113"
       ],
       "traces": "FR113, FR112, FR104, FR107, FR66, FR69, AC114, AC116",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "6417d4eccdeb59bf45f9c352fc3e5ff82c344a43 on m63j-feature-jobs-prove-checks",
       "as_built": null,
       "criteria": [
         {
