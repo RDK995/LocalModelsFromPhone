@@ -41029,7 +41029,7 @@
         "FR109"
       ],
       "traces": "FR109, FR108, FR107, FR100, AC106, AC108",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "b3d388b8f085f0ac7d7cb13dbbf9e3e024b0ce8d on m63c-feature-cards",
@@ -41064,7 +41064,8 @@
           "text": "End of batch (AC108): `cd server && bun run typecheck` and the full server `bun test` suite run in foreground groups of about 20 files (never in the background), and `cd mobile && bun run typecheck` and the full mobile `bun test` suite, all pass with counts recorded; every existing test edited since M63a's Baseline pins replaced behaviour (features above single jobs in one list; both forms on one screen; delete-all removing feature jobs) and is listed by file and test name in Evidence, and no other existing test was edited without the owner's OK.",
           "status": "PENDING",
           "evidence": [
-            "T3 at aea7f04e: server tsc 0, server 1821/1 (flaky old jobsSplitReplay04.test.ts M51zzn-AC3; group 7 rerun 108/0), mobile tsc 0, mobile 1325/0 - .harness/evidence/M63c/T3-summary.md, .harness/evidence/M63c-T3-verifier.log (verifier FAIL: flaky test) - BLOCKED"
+            "T3 at aea7f04e: server tsc 0, server 1821/1 (flaky old jobsSplitReplay04.test.ts M51zzn-AC3; group 7 rerun 108/0), mobile tsc 0, mobile 1325/0 - .harness/evidence/M63c/T3-summary.md, .harness/evidence/M63c-T3-verifier.log (verifier FAIL: flaky test) - BLOCKED",
+            "T4 (0ccba4b9): flaky test diagnosed CAUSE=TEST_WAIT (waitUntil returned a job fetched before its predicate, which counts in-process model requests; server saves the split record before sending request 2) - test-only fix: re-fetch GET /v1/jobs/{id} after the wait; worker 30/30 solo + group 7 108/0 + tsc 0; verifier 15/15 solo + tsc 0, no assertion weakened. Owner-OK'd existing-test edit outside AC108's list (owner 2026-10-28 'Look and fix (Recommended)'): server/src/http/jobsSplitReplay04.test.ts \"M51zzn-AC3: job 04's M51zzi try 4 model exchange replayed through the server > M51zzn-AC3: the recorded split (test file only untracked) is refused by the plan check and the planner is asked again\". Earlier results stand: server tsc 0, server 1821/1 at aea7f04e (the 1 = this test), mobile tsc 0, mobile 1325/0."
           ]
         }
       ],
@@ -41166,7 +41167,17 @@
             "reason_code": "DIFFICULT_CONCURRENCY",
             "detail": "intermittent async race (2 of 7 runs) with unconfirmed cause; must decide test-wait vs production race, stop condition if production"
           },
-          "attempts": [],
+          "attempts": [
+            {
+              "attempt": 4,
+              "tier": "Top",
+              "model": "opus",
+              "result": "PASS",
+              "verifier": "PASS (15/15 solo, tsc 0, Tests Weakened NO, CAUSE=TEST_WAIT supported by code)",
+              "evidence": ".harness/evidence/M63c/T4-diagnosis.md, T4-repeat.log (30/30), T4-group7.log (108/0), .harness/evidence/M63c-T4-verifier.log",
+              "commit": "0ccba4b9"
+            }
+          ],
           "packet": ".harness/tasks/M63c-T4.md"
         }
       ],
@@ -41174,12 +41185,14 @@
       "findings": [],
       "validation": [
         "cd mobile && bun test <9 focused files> && bunx tsc --noEmit -p . (81/0)",
-        "end of batch: server tsc + full server bun test in foreground groups <=20 files + mobile tsc + bun test"
+        "end of batch: server tsc + full server bun test in foreground groups <=20 files + mobile tsc + bun test",
+        "cd server && for i in 1..30: bun test src/http/jobsSplitReplay04.test.ts (30/30) + group 7 (T3-server-files.txt lines 121-140) 108/0 + bun run typecheck 0"
       ],
       "follow_ups": [
         "BLOCKED 2026-10-27: flaky old server test server/src/http/jobsSplitReplay04.test.ts (M51zzn-AC3) failed 2 of 7 runs; fixing needs owner OK (existing-test edit outside AC108 list or server change)",
         "T1 decisions: started-not-approved latest attempt = running bar part; skipped = not started; checks words hidden before first run",
-        "Owner decision 2026-10-28 to the question \"Look and fix vs accept and move on\": \"Look and fix (Recommended)\". Meaning as offered: diagnose read-only; if the cause is only the test's timing, owner OKs editing that one old test (server/src/http/jobsSplitReplay04.test.ts) to fix it, then run it many times (30+ foreground repetitions), re-run its server group of ~20 files, and go to REVIEW; if the cause is in server production code, STOP and ask again - no production change authorised. BLOCKED lifted 2026-10-28."
+        "Owner decision 2026-10-28 to the question \"Look and fix vs accept and move on\": \"Look and fix (Recommended)\". Meaning as offered: diagnose read-only; if the cause is only the test's timing, owner OKs editing that one old test (server/src/http/jobsSplitReplay04.test.ts) to fix it, then run it many times (30+ foreground repetitions), re-run its server group of ~20 files, and go to REVIEW; if the cause is in server production code, STOP and ask again - no production change authorised. BLOCKED lifted 2026-10-28.",
+        "T4 side note (not acted on): other tests whose waitUntil predicate checks something other than the fetched job could have the same race; unexamined."
       ],
       "complexity_signals": [],
       "ordering_decision": "Planned 2026-10-27 after requirements commit 28b3e9c7 (FR109-FR110, AC106-AC108, AC105 amended), inserted before M64 (suffixed after M63, not renumbered). Order M63a (server: delete-all-dead leaves feature jobs, FR110, demonstrable over HTTP) -> M63b (phone: Features|Jobs tabs, Jobs tab single jobs only, one form per tab, empty-tab words) -> M63c (phone: closed feature cards that open to their jobs + Open feature, then the batch's full server and mobile suites, AC108) -> M64 (live phone redo from step 0, AC105). Server slice first so the Jobs tab's delete-all link sits on settled server behaviour; tabs before cards because the cards live inside the Features tab.",
