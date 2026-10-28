@@ -54,8 +54,10 @@ export interface FeatureReplan {
   handoff_note: string;
   /** The new list waiting for approval. */
   proposed?: FeaturePlanJob[];
-  /** New lists the owner rejected, each with their note. */
-  rejections: { proposed: FeaturePlanJob[]; note: string; at: string }[];
+  /** FR112: the checks for the new jobs only, waiting for approval with `proposed`; `check_jobs[i]` is the absolute job number of `proposal.scenarios[i]`. */
+  proposed_checks?: { proposal: Proposal; check_jobs: number[] };
+  /** New lists the owner rejected, each with their note (FR112: and the checks that came with it). */
+  rejections: { proposed: FeaturePlanJob[]; proposed_checks?: { proposal: Proposal; check_jobs: number[] }; note: string; at: string }[];
   started_at: string;
 }
 
@@ -79,7 +81,7 @@ export interface Feature {
   /** FR103: plans the owner rejected, each with their note (written by plan rejection). */
   plan_rejections?: { plan: FeaturePlan | FeatureTooBigPlan; note: string; /** FR108: when the owner rejected it. */ at?: string }[];
   /** FR108 / FR112: every checks-call answer, accepted or refused (the parsed JSON, or the raw text if it did not parse), with the job list it was asked for. Never removed. */
-  checks_proposals?: { at: string; attempt: number; jobs: FeaturePlanJob[]; answer: unknown; accepted: boolean; detail?: string }[];
+  checks_proposals?: { at: string; attempt: number; jobs: FeaturePlanJob[]; answer: unknown; accepted: boolean; detail?: string; /** FR112: set when the call was made for a re-plan: the 1-based number of the first re-planned job. */ replan_from?: number }[];
   /** FR108: when the owner approved the plan (so `plan` is the approved list). */
   plan_approved_at?: string;
   /** FR104: the git branch made in the project folder when the plan was approved. */
@@ -112,7 +114,15 @@ export interface Feature {
   /** FR106: the re-plan being made or waiting for approval (cleared when it is approved, or rejected a third time). */
   replan?: FeatureReplan;
   /** FR106 / FR108: every approved re-plan: the jobs replaced and the jobs that replaced them. */
-  replans?: Array<{ from_index: number; replaced: FeaturePlanJob[]; with: FeaturePlanJob[]; approved_at: string }>;
+  replans?: Array<{
+    from_index: number;
+    replaced: FeaturePlanJob[];
+    with: FeaturePlanJob[];
+    /** FR112: the feature checks the re-plan removed (those of the replaced jobs) and the ones it added (those of the new jobs). */
+    checks_replaced?: Proposal["scenarios"];
+    checks_with?: Proposal["scenarios"];
+    approved_at: string;
+  }>;
   /** FR104: the 1-based number of the job the feature is on. */
   current_job?: number;
   /** FR104: exactly `job <n> of <m>`. */

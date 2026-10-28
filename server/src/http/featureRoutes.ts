@@ -3,9 +3,10 @@
  * are asked one at a time, answered over HTTP, and cut short with "enough".
  */
 
-import { FeatureStore, featureHoldingProject, isFeatureEnded, projectHeldReason, type Feature } from "../jobs/featureStore";
+import { FeatureStore, featureHoldingProject, isFeatureEnded, projectHeldReason, type Feature, type FeaturePlan } from "../jobs/featureStore";
 import { MAX_FEATURE_QUESTIONS, runFeatureQuestion, type FeatureModelChat, type FeatureQuestionDeps } from "../jobs/featureQuestions";
 import { runFeaturePlan } from "../jobs/featurePlan";
+import { renderFeature, renderPlainText } from "../jobs/scenarios";
 import { createFeatureBranch } from "../jobs/worktree";
 import { currentJobId, latestEntriesByIndex, makeJobOf, onFeatureJobApproved, onFeatureJobEnded, pauseChoices, retryFeatureJob, skipFeatureJob, startFeatureJob, type FeatureMoveResult } from "../jobs/featureJobs";
 import { buildHandoffNote } from "../jobs/featureHandoff";
@@ -220,10 +221,31 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
         const replan = feature.replan;
         if (replan?.proposed) {
           const kept = feature.plan.jobs.slice(0, replan.from_index - 1);
-          const plan = { ...feature.plan, jobs: [...kept, ...replan.proposed] };
+          let plan: FeaturePlan = { ...feature.plan, jobs: [...kept, ...replan.proposed] };
+          let checksChange: { checks_replaced: FeaturePlan["checks"]["scenarios"]; checks_with: FeaturePlan["checks"]["scenarios"] } | undefined;
+          // FR112: the new plan's checks are the kept jobs' checks, unchanged, then the new jobs' checks. A plan made before FR112 has
+          // no check_jobs: all its checks are kept and the merged plan gets none. A re-plan stored before FR112 has no proposed checks:
+          // the checks stay as they were.
+          const added = replan.proposed_checks;
+          if (added) {
+            const old = feature.plan.checks.scenarios;
+            const oldJobs = feature.plan.check_jobs;
+            const isKept = (i: number) => oldJobs === undefined || oldJobs[i] < replan.from_index;
+            const keptScenarios = old.filter((_, i) => isKept(i));
+            const merged = { feature: feature.plan.checks.feature, scenarios: [...keptScenarios, ...added.proposal.scenarios] };
+            plan = {
+              ...plan,
+              checks: merged,
+              checks_feature: renderFeature(merged),
+              checks_text: renderPlainText(merged).text,
+              check_jobs: oldJobs === undefined ? undefined : [...oldJobs.filter((_, i) => isKept(i)), ...added.check_jobs],
+            };
+            if (plan.check_jobs === undefined) delete plan.check_jobs;
+            checksChange = { checks_replaced: old.filter((_, i) => !isKept(i)), checks_with: added.proposal.scenarios };
+          }
           const replans = [
             ...(feature.replans ?? []),
-            { from_index: replan.from_index, replaced: feature.plan.jobs.slice(replan.from_index - 1), with: replan.proposed, approved_at: new Date().toISOString() },
+            { from_index: replan.from_index, replaced: feature.plan.jobs.slice(replan.from_index - 1), with: replan.proposed, ...(checksChange ?? {}), approved_at: new Date().toISOString() },
           ];
           const going = store.update(feature.id, {
             state: "running",
@@ -291,12 +313,12 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
         // FR106: a re-planned list rejected a third time returns the feature to paused, not to not agreed.
         const replan = feature.replan;
         if (replan?.proposed) {
-          const rejections = [...replan.rejections, { proposed: replan.proposed, note: note.trim(), at: new Date().toISOString() }];
+          const rejections = [...replan.rejections, { proposed: replan.proposed, ...(replan.proposed_checks ? { proposed_checks: replan.proposed_checks } : {}), note: note.trim(), at: new Date().toISOString() }];
           if (rejections.length >= MAX_PLAN_REJECTIONS) {
             const choices = feature.plan.too_big ? undefined : pauseChoices(feature.plan, replan.from_index);
             return json(store.update(feature.id, { state: "paused", pause_choices: choices, replan: undefined }));
           }
-          const again = store.update(feature.id, { state: "planning", replan: { ...replan, proposed: undefined, rejections } });
+          const again = store.update(feature.id, { state: "planning", replan: { ...replan, proposed: undefined, proposed_checks: undefined, rejections } });
           startPlan(feature.id);
           return json(again);
         }

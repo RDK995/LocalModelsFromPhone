@@ -463,7 +463,7 @@ export interface FeatureView {
   /** FR108: every job made for the feature: the handoff note and the planned and rewritten request, with the time. */
   job_requests?: Array<{ index: number; job_id: string; planned_request: string; request_rewrite: { outcome: "rewritten" } | { outcome: "fell_back"; reason: string }; handoff_note: string; /** FR108: the exact request the job was made with (the planned request when the rewrite fell back). */ rewritten_request?: string; at: string }>;
   /** FR108 / FR112: every checks-call answer, accepted or refused, with the job list it was asked for. */
-  checks_proposals?: Array<{ at: string; attempt: number; jobs: Array<{ title: string; request: string; builds_on: number[] }>; answer: unknown; accepted: boolean; detail?: string }>;
+  checks_proposals?: Array<{ at: string; attempt: number; jobs: Array<{ title: string; request: string; builds_on: number[] }>; answer: unknown; accepted: boolean; detail?: string; /** FR112: set when the call was made for a re-plan: the number of the first re-planned job. */ replan_from?: number }>;
   /** FR108: every feature-model call: its FR41 log line (step, model, attempt, wall_ms, outcome, ...) with the time. */
   model_calls?: Array<{ at: string; line: Record<string, unknown> }>;
   /** FR106: the job that paused the feature (only when a feature job not finishing paused it). */
@@ -478,11 +478,13 @@ export interface FeatureView {
     reason: string;
     handoff_note: string;
     proposed?: FeaturePlanView["jobs"];
-    rejections: Array<{ proposed: FeaturePlanView["jobs"]; note: string; at: string }>;
+    /** FR112: the checks for the new jobs only, shown with `proposed`; `check_jobs[i]` is the job number of `proposal.scenarios[i]`. */
+    proposed_checks?: { proposal: FeaturePlanView["checks"]; check_jobs: number[] };
+    rejections: Array<{ proposed: FeaturePlanView["jobs"]; proposed_checks?: { proposal: FeaturePlanView["checks"]; check_jobs: number[] }; note: string; at: string }>;
     started_at: string;
   };
   /** FR106 / FR108: every approved re-plan: the jobs replaced and the jobs that replaced them. */
-  replans?: Array<{ from_index: number; replaced: FeaturePlanView["jobs"]; with: FeaturePlanView["jobs"]; approved_at: string }>;
+  replans?: Array<{ from_index: number; replaced: FeaturePlanView["jobs"]; with: FeaturePlanView["jobs"]; /** FR112: the checks the re-plan removed and the ones it added. */ checks_replaced?: unknown[]; checks_with?: unknown[]; approved_at: string }>;
   /** FR104: the 1-based number of the job the feature is on. */
   current_job?: number;
   /** FR104: exactly `job <n> of <m>`. */

@@ -124,10 +124,18 @@ export type FeatureChecksReply =
  * FR112: checks the checks call's answer against the job list: every scenario names one job by number, each job has 1 or 2
  * checks, names are unique, and the scenarios fit FR66's form. Never throws; a refusal carries the problem in plain words.
  */
-export function validateFeatureChecks(value: unknown, jobs: FeaturePlanJob[], library: string[], keyedLibrary?: Parameters<typeof checkProposal>[2]): FeatureChecksReply {
+export function validateFeatureChecks(
+  value: unknown,
+  jobs: FeaturePlanJob[],
+  library: string[],
+  keyedLibrary?: Parameters<typeof checkProposal>[2],
+  /** FR112 re-plan: `jobs` is the whole list; only jobs `firstJob` on are new and need checks; no name may repeat one in `keptNames`. */
+  replan?: { firstJob: number; keptNames: string[] },
+): FeatureChecksReply {
   try {
     if (!isObject(value) || !Array.isArray(value.scenarios)) return bad("the feature checks are missing");
     const n = jobs.length;
+    const first = replan?.firstJob ?? 1;
     const list = value.scenarios as unknown[];
     const check_jobs: number[] = [];
     const perJob = new Array<number>(n + 1).fill(0);
@@ -135,15 +143,17 @@ export function validateFeatureChecks(value: unknown, jobs: FeaturePlanJob[], li
       const name = isObject(s) && typeof s.name === "string" ? s.name : "";
       const jobNo = isObject(s) ? s.job : undefined;
       if (typeof jobNo !== "number" || !Number.isInteger(jobNo)) return bad(`check "${name}" names no job`);
-      if (jobNo < 1 || jobNo > n) return bad(`check "${name}" names job ${jobNo}, which is not a job in the plan (1 to ${n})`);
+      if (replan) {
+        if (jobNo < first || jobNo > n) return bad(`check "${name}" names job ${jobNo}, which is not a new job (${first} to ${n})`);
+      } else if (jobNo < 1 || jobNo > n) return bad(`check "${name}" names job ${jobNo}, which is not a job in the plan (1 to ${n})`);
       perJob[jobNo]++;
       check_jobs.push(jobNo);
     }
-    for (let j = 1; j <= n; j++) {
+    for (let j = first; j <= n; j++) {
       if (perJob[j] === 0) return bad(`job ${j} has no feature check`);
       if (perJob[j] > MAX_CHECKS_PER_JOB) return bad(`job ${j} has ${perJob[j]} feature checks, more than ${MAX_CHECKS_PER_JOB}`);
     }
-    const names = list.map((s) => (isObject(s) ? s.name : undefined));
+    const names = [...(replan?.keptNames ?? []), ...list.map((s) => (isObject(s) ? s.name : undefined))];
     if (new Set(names).size !== names.length) return bad("two feature checks have the same name");
     const stripped = list.map((s) => {
       const { job: _job, ...rest } = s as Record<string, unknown>;
@@ -211,13 +221,55 @@ export const FEATURE_CHECKS_INSTRUCTION =
   "Check only what the jobs build. You may use new step phrases (\"new_step\") where no library phrase fits, but you must not use a library phrase that checks something else. " +
   'Reply with JSON only, in the shape {"feature": "...", "scenarios": [{"name": "...", "job": 1, "label": "new", "given": [...], "when": [...], "then": [...]}]}.';
 
+/** FR112: the system message of the checks call of a re-plan: checks for the new jobs only. */
+export const FEATURE_REPLAN_CHECKS_INSTRUCTION =
+  "You are writing the feature checks for the NEW jobs of a re-planned feature of a software project, from the job list below. " +
+  "The first jobs of the list are kept, and their checks are kept unchanged: do not rewrite them and do not write checks for kept jobs. " +
+  "For EACH new job write 1-2 feature checks as Given/When/Then scenarios (the scenario form), each naming in \"job\" the one job, by its 1-based number in the whole list, whose visible result it checks. " +
+  "Check only what the new jobs build, and give each check a name no kept check has. You may use new step phrases (\"new_step\") where no library phrase fits, but you must not use a library phrase that checks something else. " +
+  'Reply with JSON only, in the shape {"feature": "...", "scenarios": [{"name": "...", "job": 2, "label": "new", "given": [...], "when": [...], "then": [...]}]}.';
+
 /** FR112: the user message of the checks call: the question prompt, the job list and any rejected plans' notes. */
 export async function buildFeatureChecksPrompt(feature: Feature, folder: string, jobsDir: string, jobs: FeaturePlanJob[]): Promise<string> {
   const base = await buildFeatureQuestionPrompt(feature, folder, jobsDir);
-  const list = jobs.map((j, i) => `${i + 1}. ${j.title}: ${j.request} (builds on: ${j.builds_on.length > 0 ? j.builds_on.join(", ") : "none"})`).join("\n");
-  const parts = [base, `The job list:\n${list}`];
+  const parts = [base, `The job list:\n${jobListText(jobs)}`];
   const notes = rejectedPlansText(feature);
   if (notes) parts.push(`Plans the owner has already rejected, with their notes:\n${notes}`);
+  return parts.join("\n\n");
+}
+
+const jobListText = (jobs: FeaturePlanJob[]): string =>
+  jobs.map((j, i) => `${i + 1}. ${j.title}: ${j.request} (builds on: ${j.builds_on.length > 0 ? j.builds_on.join(", ") : "none"})`).join("\n");
+
+/** A feature check kept by a re-plan, with the number of its job (absent on a plan made before FR112, whose checks name no job). */
+export interface KeptCheck {
+  scenario: Proposal["scenarios"][number];
+  job?: number;
+}
+
+/**
+ * FR112: the user message of a re-plan's checks call: the question prompt, the WHOLE job list (kept + new), the kept checks (not to
+ * be rewritten), the instruction to write checks only for the new jobs, then the earlier rejected new lists with their notes.
+ */
+export async function buildFeatureReplanChecksPrompt(feature: Feature, folder: string, jobsDir: string, jobs: FeaturePlanJob[], kept: KeptCheck[]): Promise<string> {
+  const base = await buildFeatureQuestionPrompt(feature, folder, jobsDir);
+  const replan = feature.replan!;
+  const from = replan.from_index;
+  const keptText = kept
+    .map(({ scenario, job }) => `${job === undefined ? "Kept check" : `Check of job ${job}`}:\n${renderPlainText({ feature: feature.title, scenarios: [scenario] }).text}`)
+    .join("\n\n");
+  const parts = [
+    base,
+    `The job list:\n${jobListText(jobs)}`,
+    "These feature checks are kept unchanged and must not be rewritten; give your checks other names:\n" + (keptText === "" ? "(none)" : keptText),
+    `Write the feature checks ONLY for jobs ${from} to ${jobs.length}, the new jobs; each of them needs 1-2 checks, each naming its job number.`,
+  ];
+  if (replan.rejections.length > 0) {
+    const text = replan.rejections
+      .map((r, i) => `Rejected list ${i + 1}:\n${r.proposed.map((j, k) => `${from + k}. ${j.title}: ${j.request}`).join("\n")}\nThe owner's note: ${r.note}`)
+      .join("\n\n");
+    parts.push(`New lists the owner has already rejected, with their notes:\n${text}`);
+  }
   return parts.join("\n\n");
 }
 
@@ -248,7 +300,7 @@ export const FEATURE_REPLAN_INSTRUCTION =
   "Write a new list of the jobs not yet approved, numbered from the job number given below, each one small and visible, touching one or two files. " +
   "Each job's request is written in plain words, as an owner would type it into New job. " +
   '"builds_on" names kept jobs or earlier jobs of your new list, by their number (an empty list for none). ' +
-  "The feature checks stay as they are; do not ask for checks. " +
+  "The feature checks of the kept jobs stay as they are; the checks for your new jobs are written separately afterwards, so do not include checks in this answer. " +
   'Reply with JSON only: {"jobs": [{"title": "...", "request": "...", "builds_on": []}]}.';
 
 /** FR106: the user message of a re-plan: the normal prompt, the kept jobs, the handoff note, the reason and earlier rejected lists. */
@@ -323,14 +375,20 @@ export async function runFeaturePlan(deps: FeatureQuestionDeps, id: string): Pro
       keyedLibrary = [...entries, ...serverPhrases.map((pattern) => ({ keyword: "any" as const, pattern }))];
     }
     // FR112: the checks call, made after the plan call returned a job list; same attempts and re-ask as the plan call.
-    const runChecksCall = async (list: FeatureJobList): Promise<void> => {
+    // For a re-plan (`rp`), `list.jobs` is the whole list (kept + new), the answer holds checks for the new jobs only, and a good
+    // answer is stored on the re-plan (with the new job list) instead of on the plan.
+    const runChecksCall = async (list: FeatureJobList, rp?: { from: number; kept: KeptCheck[]; newJobs: FeaturePlanJob[] }): Promise<void> => {
       const current = stillPlanning();
       if (!current) return;
       const checksSchema = featureChecksSchema(library);
       const checkMessages: Array<{ role: "system" | "user" | "assistant"; content: string }> = [
-        { role: "system", content: FEATURE_CHECKS_INSTRUCTION },
-        { role: "user", content: await buildFeatureChecksPrompt(current, folder, deps.jobsDir, list.jobs) },
+        { role: "system", content: rp ? FEATURE_REPLAN_CHECKS_INSTRUCTION : FEATURE_CHECKS_INSTRUCTION },
+        {
+          role: "user",
+          content: rp ? await buildFeatureReplanChecksPrompt(current, folder, deps.jobsDir, list.jobs, rp.kept) : await buildFeatureChecksPrompt(current, folder, deps.jobsDir, list.jobs),
+        },
       ];
+      const rules = rp ? { firstJob: rp.from, keptNames: rp.kept.map((k) => k.scenario.name) } : undefined;
       let checksDetail = "";
       for (let attempt = 1; attempt <= MAX_FEATURE_PLAN_ATTEMPTS; attempt++) {
         const content = await deps.chat(checkMessages, checksSchema, attempt, "feature_checks", featureWaitSignal(deps, id, stillPlanning), featureCallLogger(store, id));
@@ -340,12 +398,28 @@ export async function runFeaturePlan(deps: FeatureQuestionDeps, id: string): Pro
         } catch {
           parsed = undefined;
         }
-        const reply = validateFeatureChecks(parsed, list.jobs, library, keyedLibrary);
+        const reply = validateFeatureChecks(parsed, list.jobs, library, keyedLibrary, rules);
         const fresh = stillPlanning();
         if (!fresh) return; // late reply: the feature has moved on
-        const entry = { at: new Date().toISOString(), attempt, jobs: list.jobs, answer: parsed === undefined ? content : parsed, accepted: reply.ok, ...(reply.ok ? {} : { detail: reply.detail }) };
+        const entry = {
+          at: new Date().toISOString(),
+          attempt,
+          jobs: list.jobs,
+          answer: parsed === undefined ? content : parsed,
+          accepted: reply.ok,
+          ...(reply.ok ? {} : { detail: reply.detail }),
+          ...(rp ? { replan_from: rp.from } : {}),
+        };
         const checks_proposals = [...(fresh.checks_proposals ?? []), entry];
         if (reply.ok) {
+          if (rp && fresh.replan) {
+            store.update(id, {
+              state: "waiting_for_plan_approval",
+              replan: { ...fresh.replan, proposed: rp.newJobs, proposed_checks: { proposal: reply.proposal, check_jobs: reply.check_jobs } },
+              checks_proposals,
+            });
+            return;
+          }
           const plan: FeaturePlan = { too_big: false, title: list.title, jobs: list.jobs, checks: reply.proposal, checks_feature: reply.checks_feature, checks_text: reply.checks_text, check_jobs: reply.check_jobs };
           store.update(id, { state: "waiting_for_plan_approval", plan, title: plan.title, checks_proposals });
           return;
@@ -384,7 +458,16 @@ export async function runFeaturePlan(deps: FeatureQuestionDeps, id: string): Pro
         if (redone.ok) {
           const current = stillPlanning();
           if (!current) return; // late reply: the feature has moved on
-          store.update(id, { state: "waiting_for_plan_approval", replan: { ...(current.replan ?? replan), proposed: redone.jobs } });
+          // FR112: the checks call for the new jobs; the kept jobs' checks are those of plan.checks whose check_jobs entry is before
+          // the paused job. A plan made before FR112 has no check_jobs: all its checks are kept, attributed to no job.
+          const plan = current.plan && !current.plan.too_big ? current.plan : undefined;
+          if (!plan) return pause("The feature's plan can no longer be found.");
+          const from = replan.from_index;
+          const kept: KeptCheck[] = plan.checks.scenarios.flatMap((scenario, i) => {
+            const job = plan.check_jobs?.[i];
+            return job === undefined || job < from ? [{ scenario, job }] : [];
+          });
+          await runChecksCall({ too_big: false, title: plan.title, jobs: [...plan.jobs.slice(0, from - 1), ...redone.jobs] }, { from, kept, newJobs: redone.jobs });
           return;
         }
         detail = redone.detail;
