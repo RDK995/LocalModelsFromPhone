@@ -1137,6 +1137,26 @@ job and New feature forms both shown; the screen becomes two tabs, Features and 
     changed?", **Create**, FR65). Each follows FR99's rules: hidden under "All" with words asking
     for a project, hidden with words when the project is not ready, and a project held by a feature
     still refuses a new job or feature as FR100 says.
+  * *Look, amended 2026-10-28 (owner, M64 phone run step 0: the built tabs and cards did not match
+    the agreed mockup https://claude.ai/artifact/VNVWA31yN9PrKU6yFnncSU, artboard "D-Tabs"):* the
+    tabs and cards follow that mockup.
+    - *Tab bar:* one full-width bar directly under the filter row, split into two equal halves
+      (Features left, Jobs right), each at least 44 points tall, with a thin divider line under the
+      whole bar. The chosen tab's label is bold and teal with a teal line (about 2 points) under its
+      half; the other tab's label is plain grey with no line. The tabs must not be styled like the
+      project filter chips (no bordered pill buttons).
+    - *Closed card:* first row: the feature title, then its project (only under "All", as above),
+      then a ▸ arrow at the right end (▾ when open). Under it, the feature's request in grey, at
+      most two lines, cut off with "…". Then the per-job bar (one part per planned job: done /
+      running / not started, in three clearly different shades). Then one row with the state in
+      words on the left (including "Job n of m: waiting for you" as above) and "n of m checks
+      pass" on the right. Then a small grey hint: "Tap to show its n jobs" when closed, "Tap to
+      hide its jobs" when open. The whole card is one tappable button that opens and closes it.
+    - *Open card:* below the hint, the planned jobs inside one box with a rounded border, one row
+      per job, each at least 44 points tall, showing its number, its name, its state and a ›;
+      under the box the **Open feature ›** button (bordered, teal text).
+    - *Unchanged:* the screen heading stays "Jobs" on both tabs; the floating settings button stays
+      where it is; the Jobs tab's list rows are as today.
   Phone only, apart from FR110.
 - [FR110] **"Delete all dead jobs" leaves feature jobs alone** (added 2026-10-27, owner; amends
   FR96 and FR98's scope). The server's delete-all-dead action and the Jobs tab's small link delete
@@ -1935,6 +1955,9 @@ All proven against the live Mac Studio and Ollama, not mocks.
     job and was not merged or pushed. If the feature cannot reach *done*, the run stops and the
     owner decides what next. (Amended 2026-10-27: this run is redone from step 0 after AC106–AC108 pass, on
     the new Features/Jobs tabs (FR109), with the same readiness check and restart OK rule.)
+    (Amended 2026-10-28: redone from step 0 again after AC109–AC110 pass; step 0 starts with the
+    owner checking the Features tab and, once a feature exists, its closed and open card against
+    the mockup; if they do not match, the run stops there and the owner decides what next.)
 106. **AC106** — Tabs and cards (FR109): mobile tests show the Jobs screen opens on the Features
     tab (from the menu and from a project tap), with Features left of Jobs and the filter applying
     to both; feature cards start closed and show title, per-job bar, state, "n of m checks pass"
@@ -1952,6 +1975,20 @@ All proven against the live Mac Studio and Ollama, not mocks.
     screen; delete-all removing feature jobs) may be updated to FR109/FR110 (owner OK
     2026-10-27); each such edit is listed by file and test name in the evidence. No other existing
     test is edited without the owner's OK.
+109. **AC109** — Tabs and cards look like the mockup (FR109 *Look*, amended 2026-10-28): mobile
+    tests show the tab bar is one full-width row of two equal halves at least 44 points tall,
+    with the chosen tab marked by a bold teal label and an underline and the other by a grey label
+    and no underline, and is not styled like the filter chips; a closed card shows title (project
+    only under "All"), ▸, the request cut to at most two lines, the per-job bar, state left and
+    "n of m checks pass" right, and "Tap to show its n jobs"; an open card shows ▾, "Tap to hide
+    its jobs", its jobs as rows of at least 44 points (number, name, state, ›) inside one
+    bordered box, and "Open feature ›" under it; the heading stays "Jobs". Everything AC106
+    proves still holds.
+110. **AC110** — End of batch for AC109: mobile typecheck and the full mobile suite pass with
+    counts recorded. Existing tests that pin the replaced tab or card look (pill-style tabs; the
+    old card layout) may be updated to FR109's *Look* (owner OK 2026-10-28); each such edit is
+    listed by file and test name in the evidence. No other existing test is edited without the
+    owner's OK. Server code is not changed.
 
 ## Constraints
 
@@ -3058,6 +3095,19 @@ All proven against the live Mac Studio and Ollama, not mocks.
   pinning the replaced layout and delete-all scope. Made by Claude while writing (not shown to the
   owner): cards newest first; under "All" a card names its project; a retried planned job shows
   its latest attempt; the per-tab empty-state wording.
+- **2026-10-28 — Tabs and cards look like the mockup (FR109 *Look*, AC109–AC110, AC105 amended).**
+  At step 0 of the M64 phone redo the owner said, verbatim: "The features and jobs implementation
+  doesn't match the mock up that we did" (screenshot
+  `.harness/evidence/M64/owner-session-2026-10-28/step0-features-tab-test-frontend.png`). FR109
+  had fixed the tabs' order and content but not their look, so M63b–M63c met its words but showed
+  pill buttons like the filter chips. Differences offered: tabs, heading following the tab,
+  settings button over the text box, and matching the cards; owner chose "Tabs like the mockup"
+  and "Also match the cards" (not chosen: heading follows the tab; move the settings button).
+  Round 1: request line on the card "Yes, show it (Recommended)" (rejected: leave it out); project
+  on the card "Only under 'All' (Recommended)" (rejected: always, like the mockup). Added by Claude
+  and agreed by the owner: 44-point minimum heights; the owner's look-check at step 0 of the redo;
+  OK to update tests pinning the old look. Made by Claude while writing (not shown to the owner):
+  the exact shades follow the app's existing teal/grey palette rather than new colours.
 
 ## Open Questions
 
