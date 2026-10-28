@@ -42452,7 +42452,7 @@
       "architecture": "C1, C2",
       "requirements": [],
       "traces": "FR112, FR103, FR108, AC113, AC116",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "be77e381b9c123998acfd871d71ad46df6ef800b on m63l-checks-under-each-job",
@@ -42478,7 +42478,11 @@
           "id": "M63l-AC3",
           "text": "End of batch (AC116): `cd server && bun run typecheck` and the full server suite (run in foreground groups), and `cd mobile && bun run typecheck` and the full mobile `bun test` suite, pass with counts recorded; every existing test edited since M63h's Baseline pins the behaviour FR112-FR114 replace and is listed by file and test name in Evidence, and no other existing test was edited without the owner's OK.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "Server tsc exit 0; full server suite 205 files in 11 foreground groups: 1862 tests, 1862 pass, 0 fail (T3 groups with group 03 replaced by T4 rerun 117/0 exit 0; not re-run as one pass) - .harness/evidence/M63l-suites.md",
+            "Mobile tsc exit 0; full mobile suite 1415 pass 0 fail over 120 files (T3) - .harness/evidence/M63l-suites.md",
+            "AC116 existing-test edits since M63h Baseline 30b0e59d: 20 modified test files listed in M63h/M63i/M63j archive Evidence and M63k Evidence, plus M63l-T4 server/src/http/jobsLibraryStepApprove.test.ts test 'M51zl-AC4: approve keeps the replacement on the job branch in the project's library step file; the starter kit files are unchanged' (path-only: library-step read repointed to server/fixtures/greeting-kits; category: the greeting sample in new projects, owner OK 2026-10-28). M63l T1/T2 edited no existing test."
+          ]
         }
       ],
       "tasks": [
@@ -42557,13 +42561,25 @@
             "reason_code": "BOUNDED_LOW_RISK",
             "detail": "one path-only edit in one existing test, same kind as M63k-T1; file run settles it"
           },
-          "attempts": [],
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "PASS: packet Tests exit 0 (4 pass 0 fail, tsc --noEmit clean); diff path-only (GREETING_KITS const + line-207 read), KITS/kitHashes/expects/names/timeouts unchanged; Tests Weakened NO. Group 03 rerun (117 pass 0 fail exit 0, .harness/evidence/M63l-T4-group03.log) is worker-run, not re-run by the verifier; reviewer reruns the full suite.",
+              "evidence": ".harness/evidence/M63l-T4-verifier.log, .harness/evidence/M63l-T4-group03.log, .harness/evidence/M63l-suites.md#T4 rerun after path fix",
+              "commit": "21b10765"
+            }
+          ],
           "packet": ".harness/tasks/M63l-T4.md"
         }
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        "cd server && bun run typecheck; full server suite in foreground groups of ~20 files (`cd server && find . -name '*.test.ts' -not -path '*/node_modules/*' | sort`, split into 11 groups as in .harness/evidence/M63l-suites.md), never background; cd mobile && bun run typecheck && bun test. Focused: cd server && bun test src/http/jobsLibraryStepApprove.test.ts; cd mobile && bun test src/ui/featureJobChecks.test.ts src/app-routing/featureJobChecks.structure.test.ts src/ui/featureJobChecksFeature.test.ts src/app-routing/featureJobChecksFeature.structure.test.ts"
+      ],
       "follow_ups": [
         "mobile `bun run lint` (eslint src --max-warnings 0) fails at M63l baseline with 86 'Strings must use doublequote' errors in 21 files M63l does not touch (verifier .harness/evidence/M63l-T1-verifier.log); not in M63l's criteria; left for the owner."
       ],

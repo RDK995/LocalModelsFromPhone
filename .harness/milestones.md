@@ -2375,7 +2375,7 @@ Cycle 1: PASS — reviewer tier sonnet (Mid; T1-T2 Mid/sonnet; ORDINARY_IMPLEMEN
 
 ## M63l — On the phone each job's checks show under that job on the plan and feature screens, and the batch's full server and mobile suites pass
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -2401,16 +2401,19 @@ be77e381b9c123998acfd871d71ad46df6ef800b on m63l-checks-under-each-job (branched
 
 ### Evidence
 
-- Tasks (handoff record, implementation phase in progress):
+- Tasks:
   - T1 - plan screen per-job checks (featureJobChecks.ts scenarioText/planJobChecks, feature/[id].tsx plan branch)   Mid attempt 3, PASS - commit 9f26b420; verifier .harness/evidence/M63l-T1-verifier.log: 34 pass 0 fail, tsc 0; repo-wide `bun run lint` exit 1 from 86 pre-existing quote errors in 21 untouched files (task files lint clean) - accepted, see Follow-ups.
   - T2 - feature screen per-job checks with latest result words (featureJobChecks, RESULT_WORDS export, Jobs section)   Cheap attempt 1, PASS - commit abe31553; verifier .harness/evidence/M63l-T2-verifier.log: 58 pass 0 fail over 9 files, tsc 0, eslint on task files 0.
   - T3 - batch suites   Cheap attempt 1, FAIL (real finding, not worker fault) - .harness/evidence/M63l-suites.md: server tsc 0; server 205 files / 11 foreground groups: 1862 tests, 1861 pass, 1 fail; mobile tsc 0; mobile 1415 pass 0 fail / 120 files; featureRetrySkip passed in group 02. Failure: server/src/http/jobsLibraryStepApprove.test.ts 'M51zl-AC4: approve keeps the replacement on the job branch in the project's library step file; the starter kit files are unchanged' - ENOENT kits/typescript/features/steps/greet.steps.ts at line 207 (M63k emptied the kit; this read was not repointed to server/fixtures/greeting-kits); rerun alone exit 1, same.
-  - T4 - REMAINING: packet .harness/tasks/M63l-T4.md (Cheap) - path-only repoint of that line-207 read to the fixture (AC116 owner-OK category: the greeting sample in new projects), rerun the file and group 03, append corrected totals to M63l-suites.md; then verifier, commit, record AC3 evidence, set REVIEW.
+  - T4 - jobsLibraryStepApprove.test.ts path-only repoint to server/fixtures/greeting-kits   Cheap attempt 1, PASS - commit 21b10765; verifier .harness/evidence/M63l-T4-verifier.log: file 4 pass 0 fail, tsc 0, diff path-only, Tests Weakened NO; group 03 rerun 117 pass 0 fail exit 0 (.harness/evidence/M63l-T4-group03.log, worker-run).
 - M63l-AC1: mobile/src/ui/featureJobChecks.test.ts + mobile/src/app-routing/featureJobChecks.structure.test.ts (T1, 9f26b420).
 - M63l-AC2: mobile/src/ui/featureJobChecksFeature.test.ts (9) + mobile/src/app-routing/featureJobChecksFeature.structure.test.ts (5) (T2, abe31553).
-- AC116 existing-test edits since M63h Baseline 30b0e59d: 20 modified test files, each listed in M63h/M63i/M63j archive Evidence and M63k Evidence (navigator diff --diff-filter=M cross-checked against those lists, all 20 accounted for). M63l T1 and T2 edited no existing test (verifiers). T4 will add server/src/http/jobsLibraryStepApprove.test.ts (path-only) and must be listed here once accepted.
+- M63l-AC3: server tsc 0; full server suite 205 files / 11 foreground groups: 1862 tests, 1862 pass, 0 fail (T3 groups, group 03 replaced by T4 rerun; not re-run as one pass); mobile tsc 0; mobile 1415 pass 0 fail / 120 files - .harness/evidence/M63l-suites.md.
+- AC116 existing-test edits since M63h Baseline 30b0e59d: 20 modified test files, each listed in M63h/M63i/M63j archive Evidence and M63k Evidence (navigator diff --diff-filter=M cross-checked, all 20 accounted for); plus M63l-T4: server/src/http/jobsLibraryStepApprove.test.ts, test 'M51zl-AC4: approve keeps the replacement on the job branch in the project's library step file; the starter kit files are unchanged' - path-only (library-step read repointed to server/fixtures/greeting-kits; the greeting sample in new projects, owner OK 2026-10-28). M63l T1 and T2 edited no existing test (verifiers).
 
 ### Validation
+
+- cd server && bun run typecheck; full server suite in foreground groups of ~20 files (`cd server && find . -name '*.test.ts' -not -path '*/node_modules/*' | sort`, split into 11 groups as in .harness/evidence/M63l-suites.md), never background; cd mobile && bun run typecheck && bun test. Focused: cd server && bun test src/http/jobsLibraryStepApprove.test.ts; cd mobile && bun test src/ui/featureJobChecks.test.ts src/app-routing/featureJobChecks.structure.test.ts src/ui/featureJobChecksFeature.test.ts src/app-routing/featureJobChecksFeature.structure.test.ts
 
 ### Review
 
