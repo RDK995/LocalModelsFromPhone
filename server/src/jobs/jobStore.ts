@@ -8,7 +8,7 @@ import { homedir } from "os";
 import { join } from "path";
 import type { Question } from "./jobQuestions";
 import type { PackageRegistry } from "./packageInstall";
-import type { PlainStep, Proposal } from "./scenarios";
+import type { PlainStep, Proposal, ProposedScenario } from "./scenarios";
 import type { FrozenChecks } from "./stepDefinitions";
 import type { CheckName, CheckRecord } from "./taskChecks";
 import type { PlannedTask } from "./taskPlan";
@@ -293,6 +293,8 @@ export interface Job {
   feature?: { id: string; index: number; total: number; branch: string };
   /** FR107: on a feature job: the distinct step texts of the feature's checks, offered to its scenario proposal; absent when none. */
   feature_check_steps?: string[];
+  /** FR113: on a feature job: its own feature checks, which its scenario proposal must carry word for word as new; absent when none. */
+  feature_checks?: ProposedScenario[];
   /** FR105: on a feature job made with the rewrite on: the plan's request (`request` is the rewritten one, or the same on fallback). */
   planned_request?: string;
   /** FR105: whether the feature model rewrote the planned request or the planned request was used. */

@@ -8,6 +8,7 @@ import { extname } from "path";
 import type { Job } from "./jobStore";
 import type { Feature, FeaturePlan } from "./featureStore";
 import { declaredNames } from "./codeMap";
+import { renderFeature, type ProposedScenario } from "./scenarios";
 
 export const HANDOFF_NOTE_MAX_CHARS = 8000;
 
@@ -27,6 +28,16 @@ export const FEATURE_CHECK_STEPS_LEAD =
 /** FR107: the feature checks' step phrases, one per line, offered to a feature job's scenario proposal. */
 export function featureCheckStepsBlock(steps: readonly string[]): string {
   return `${FEATURE_CHECK_STEPS_LEAD}\n${steps.join("\n")}`;
+}
+
+/** FR113: the fixed lead sentence of the block that gives a feature job its own feature checks. */
+export const FEATURE_CHECKS_LEAD =
+  'These are this job\'s feature checks. Your proposal must include every one of them word for word - the same name and the same Given/When/Then steps - each labelled "new". You may add other scenarios as usual:';
+
+/** FR113: the job's own feature checks as Gherkin text (no blank lines), after the fixed lead sentence. */
+export function featureChecksBlock(checks: readonly ProposedScenario[]): string {
+  const gherkin = renderFeature({ feature: "Feature checks", scenarios: checks.map((c) => ({ ...c, label: "new" as const })) });
+  return `${FEATURE_CHECKS_LEAD}\n${gherkin.split("\n").filter((l) => l.trim() !== "").join("\n")}`;
 }
 
 const GIT_TIMEOUT_MS = 120_000;

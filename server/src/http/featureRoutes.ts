@@ -6,7 +6,7 @@
 import { FeatureStore, featureHoldingProject, isFeatureEnded, projectHeldReason, type Feature, type FeaturePlan } from "../jobs/featureStore";
 import { MAX_FEATURE_QUESTIONS, runFeatureQuestion, type FeatureModelChat, type FeatureQuestionDeps } from "../jobs/featureQuestions";
 import { runFeaturePlan } from "../jobs/featurePlan";
-import { renderFeature, renderPlainText } from "../jobs/scenarios";
+import { renderFeature, renderPlainText, type ProposedScenario } from "../jobs/scenarios";
 import { createFeatureBranch } from "../jobs/worktree";
 import { currentJobId, latestEntriesByIndex, makeJobOf, onFeatureJobApproved, onFeatureJobEnded, pauseChoices, retryFeatureJob, skipFeatureJob, startFeatureJob, type FeatureMoveResult } from "../jobs/featureJobs";
 import { buildHandoffNote } from "../jobs/featureHandoff";
@@ -43,7 +43,7 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
     }
   };
   // FR104: an approved feature job moves the feature on (branch, next job, or done); jobs stay ordinary.
-  const createJob = (p: { name: string; language: string }, r: string, link: { id: string; index: number; total: number; branch: string; check_steps?: string[] }, record?: Parameters<JobService["create"]>[3]) =>
+  const createJob = (p: { name: string; language: string }, r: string, link: { id: string; index: number; total: number; branch: string; check_steps?: string[]; checks?: ProposedScenario[] }, record?: Parameters<JobService["create"]>[3]) =>
     jobService!.create(p, r, link, record);
   // FR105: with the rewrite on (and a feature model), each feature job is made after the feature model rewrote its request, in the background.
   const rewriteJobs = Boolean(options.featureJobs && options.featureRewrite && featureModel && jobService);

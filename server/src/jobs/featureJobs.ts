@@ -8,7 +8,7 @@ import type { FeatureCheckRun } from "@shared/api";
 import type { FeatureJobRequestRecord, Job } from "./jobStore";
 import { branchTip, fastForwardBranch } from "./worktree";
 import { FeatureStore, isFeatureEnded, type Feature, type FeaturePlan } from "./featureStore";
-import type { Proposal, Step } from "./scenarios";
+import type { Proposal, ProposedScenario, Step } from "./scenarios";
 
 /** FR107: the distinct step texts of the feature checks: a new step's text, or a library step's phrase. */
 export function featureCheckSteps(checks: Proposal | undefined): string[] {
@@ -44,13 +44,20 @@ export function latestEntriesByIndex<T extends { id: string; index?: number }>(f
 /** What a paused or moved-on feature drops of an earlier pause. */
 const NO_PAUSE = { pause_reason: undefined, paused_job: undefined, pause_choices: undefined } as const;
 
+/** FR113: the plan's checks that check job `index` (1-based). A plan made before FR112 has no check_jobs, so its jobs have none of their own. */
+export function featureChecksOfJob(plan: FeaturePlan, index: number): ProposedScenario[] {
+  const jobs = plan.check_jobs;
+  if (!jobs) return [];
+  return plan.checks.scenarios.filter((_, i) => jobs[i] === index);
+}
+
 export interface FeatureJobDeps {
   store: FeatureStore;
   /** Makes an ordinary job; the link makes its worktree start from the feature branch. */
   createJob: (
     project: { name: string; language: string },
     request: string,
-    feature: { id: string; index: number; total: number; branch: string; check_steps?: string[] },
+    feature: { id: string; index: number; total: number; branch: string; check_steps?: string[]; checks?: ProposedScenario[] },
     featureRequest?: FeatureJobRequestRecord
   ) => Job;
 }
@@ -72,10 +79,11 @@ export function startFeatureJob(
   if (!planned) throw new Error(`The plan has no job ${index}.`);
   const total = plan.jobs.length;
   const checkSteps = featureCheckSteps(plan.checks);
+  const ownChecks = featureChecksOfJob(plan, index);
   const job = deps.createJob(
     { name: feature.project, language: feature.language },
     made?.request ?? planned.request,
-    { id: feature.id, index, total, branch: feature.branch, ...(checkSteps.length > 0 ? { check_steps: checkSteps } : {}) },
+    { id: feature.id, index, total, branch: feature.branch, ...(checkSteps.length > 0 ? { check_steps: checkSteps } : {}), ...(ownChecks.length > 0 ? { checks: ownChecks } : {}) },
     made?.record
   );
   const updated = deps.store.update(feature.id, {

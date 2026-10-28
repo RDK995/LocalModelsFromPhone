@@ -40,9 +40,10 @@ import { captureSignOff, signOffView } from "./signOff";
 import { listChangedFiles, resolveCommit, wholeFile, type ChangedFile, type FileLine } from "./changedFiles";
 import { changedPathsBetween, commitsSince, createJobWorktree, deleteJobBranch, fileAtCommit, headCommitSync, removeJobWorktree, resetJobBranchTo, resetJobWorktree, undoLastCommit } from "./worktree";
 import { addToStepLibrary, readServerStepLibrary } from "./stepLibrary";
-import { proposalSchema, placeholderCount, NEW_STEP_EXAMPLE, NEW_STEP_PLACE, NEW_STEP_OWN_VALUES, NEW_STEP_PLAIN_WORDS_RULE, LIBRARY_WHEN_IGNORES_DETAIL, readStepLibrary, readStepLibraryEntries, renderFeature, renderPlainText, checkProposal, NO_NEW_SCENARIO_REASON, type Proposal } from "./scenarios";
+import { proposalSchema, placeholderCount, NEW_STEP_EXAMPLE, NEW_STEP_PLACE, NEW_STEP_OWN_VALUES, NEW_STEP_PLAIN_WORDS_RULE, LIBRARY_WHEN_IGNORES_DETAIL, readStepLibrary, readStepLibraryEntries, renderFeature, renderPlainText, checkProposal, NO_NEW_SCENARIO_REASON, type Proposal, type ProposedScenario } from "./scenarios";
 import { SCENARIO_REVIEW_EXAMPLES, STEP_DEFINITION_REVIEW_EXAMPLES } from "./reviewExamples";
-import { handoffPromptBlock, featureCheckStepsBlock } from "./featureHandoff";
+import { handoffPromptBlock, featureCheckStepsBlock, featureChecksBlock } from "./featureHandoff";
+import { checkFeatureChecks } from "./featureJobChecks";
 
 export const MAX_QUESTION_ATTEMPTS = 3;
 export const MAX_PROPOSAL_ATTEMPTS = 3;
@@ -698,7 +699,7 @@ export class JobService {
   }
 
   create(project: { name: string; language: string }, request: string,
-    feature?: { id: string; index: number; total: number; branch: string; check_steps?: string[] },
+    feature?: { id: string; index: number; total: number; branch: string; check_steps?: string[]; checks?: ProposedScenario[] },
     featureRequest?: FeatureJobRequestRecord
   ): Job {
     const at = now();
@@ -735,6 +736,7 @@ export class JobService {
       events: [{ at, kind: "created" }],
       ...(feature ? { feature: { id: feature.id, index: feature.index, total: feature.total, branch: feature.branch } } : {}),
       ...(feature?.check_steps?.length ? { feature_check_steps: [...feature.check_steps] } : {}),
+      ...(feature?.checks?.length ? { feature_checks: structuredClone(feature.checks) } : {}),
       ...(featureRequest ? { ...featureRequest } : {}),
     };
     if (featureRequest) {
@@ -3100,7 +3102,10 @@ export class JobService {
             // FR67 (amended 2026-10-22): a scenario the red gate settled as keeps working is set so by code, whatever the proposer wrote.
             relabelled = applySettledLabels(parsed, settledKeepsWorking(job));
             const checked = checkProposal(parsed, library, keyedLibrary, true);
-            if (checked.ok) proposal = checked.value;
+            // FR113: a feature job's proposal must also carry the job's own feature checks word for word, labelled new.
+            const ownChecksReason = checked.ok && job.feature && job.feature_checks?.length ? checkFeatureChecks(checked.value, job.feature_checks, relabelled) : null;
+            if (checked.ok && ownChecksReason === null) proposal = checked.value;
+            else if (checked.ok) detail = ownChecksReason ?? undefined;
             else {
               detail =
                 checked.reason === NO_NEW_SCENARIO_REASON && relabelled.length > 0
@@ -3492,6 +3497,7 @@ export class JobService {
     const parts = this.requestParts(job, language);
     if (job.handoff_note) parts.push(handoffPromptBlock(job.handoff_note));
     if (job.feature && job.feature_check_steps?.length) parts.push(featureCheckStepsBlock(job.feature_check_steps));
+    if (job.feature && job.feature_checks?.length) parts.push(featureChecksBlock(job.feature_checks));
     if (notes.length > 0) {
       parts.push(`Earlier proposals the owner rejected (propose again, taking every note into account):\n${notes.join("\n")}`);
     }
