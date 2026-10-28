@@ -85,7 +85,7 @@ describe("jobs.tsx Delete all dead jobs link (FR98)", () => {
     expect(o).toEqual({ kind: "done", count: 2, ids: ["a", "b"], message: "Deleted 2 dead jobs." });
   });
 
-  it("M51zzzm-AC2: on All (no project) the request carries no project and the no-dead-jobs wording shows", async () => {
+  it("M51zzzm-AC2: with no dead jobs the request names the one project and the no-dead-jobs wording shows (FR111)", async () => {
     const sent: Array<string | null> = [];
     const client = {
       deleteDeadJobs: async (project: string | null) => {
@@ -93,8 +93,8 @@ describe("jobs.tsx Delete all dead jobs link (FR98)", () => {
         return { deleted: 0, ids: [] as string[] };
       },
     };
-    const o = await confirmDeleteDead(async () => true, client as never, null);
-    expect(sent).toEqual([null]);
+    const o = await confirmDeleteDead(async () => true, client as never, "demo");
+    expect(sent).toEqual(["demo"]);
     expect(o).toEqual({ kind: "done", count: 0, ids: [], message: "There are no dead jobs to delete." });
   });
 

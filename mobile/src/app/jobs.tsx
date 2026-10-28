@@ -205,6 +205,7 @@ export default function JobsScreen() {
 
   const handleDeleteDead = useCallback(async () => {
     setDeleteDeadMessage(null);
+    if (filter === null) return;
     const o = await confirmDeleteDead(askWithAlert("Delete"), clientRef.current, filter);
     if (o.kind === "done") {
       setJobs((j) => withoutJobs(j, o.ids));
@@ -294,11 +295,6 @@ export default function JobsScreen() {
                         <Text style={[styles.rowName, styles.cardTitle, font, { color: look.text }]} testID={`feature-card-title-${card.id}`}>
                           {card.title}
                         </Text>
-                        {card.projectLabel !== null && (
-                          <Text style={[styles.rowMeta, font, { color: look.textSecondary }]} testID={`feature-card-project-${card.id}`}>
-                            {card.projectLabel}
-                          </Text>
-                        )}
                         <Text style={[styles.cardArrow, font, { color: look.textSecondary }]} testID={`feature-card-arrow-${card.id}`}>
                           {cardArrow(open)}
                         </Text>

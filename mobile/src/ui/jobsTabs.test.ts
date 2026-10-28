@@ -5,7 +5,7 @@
 import { describe, it, expect } from "bun:test";
 import type { JobState, JobView, Project } from "@shared/api";
 import { readyProjectChoices } from "./jobsScreen";
-import { ALL_PROJECTS, type ProjectFilter } from "./jobsProjectFilter";
+import { type ProjectFilter } from "./jobsProjectFilter";
 import { confirmDeleteDead, withoutJobs, type Ask } from "./jobDelete";
 import {
   INITIAL_JOBS_TAB,
@@ -100,7 +100,7 @@ describe("M63b-AC2: the Jobs tab holds single jobs only; delete-all-dead leaves 
       return true;
     };
 
-    const outcome = await confirmDeleteDead(ask, fakeClient(jobs), ALL_PROJECTS);
+    const outcome = await confirmDeleteDead(ask, fakeClient(jobs), "a");
 
     expect(prompts.length).toBe(1);
     expect(outcome.kind).toBe("done");

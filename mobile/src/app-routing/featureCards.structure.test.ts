@@ -16,7 +16,7 @@ describe("jobs.tsx Features tab cards (FR109)", () => {
   });
 
   it("M63c-AC1: closed card testIDs are all rendered", () => {
-    for (const id of ["card", "card-title", "card-project", "card-bar", "card-part", "card-state", "card-checks", "card-waiting"]) {
+    for (const id of ["card", "card-title", "card-bar", "card-part", "card-state", "card-checks", "card-waiting"]) {
       expect(s.includes(`feature-${id}-\${`)).toBe(true);
     }
     expect(s).toMatch(/feature-card-toggle-\$\{/);

@@ -30,8 +30,6 @@ export interface FeatureCard {
   title: string;
   /** The feature's request (its description), drawn grey in at most REQUEST_MAX_LINES lines. */
   request: string;
-  /** The feature's project, only when the filter is "All" (null). */
-  projectLabel: string | null;
   bar: BarPart[];
   stateWords: string;
   checksWords: string | null;
@@ -125,7 +123,6 @@ export function toFeatureCards(features: FeatureView[], jobs: JobView[], filter:
       id: f.id,
       title: rows.get(f.id)!.title,
       request: f.description,
-      projectLabel: filter === null ? f.project : null,
       bar,
       stateWords: featureStateLabel(f),
       checksWords: lastRun === undefined ? null : `${lastRun.passed} of ${lastRun.total} checks pass`,

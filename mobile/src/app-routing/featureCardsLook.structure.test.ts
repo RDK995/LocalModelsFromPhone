@@ -43,12 +43,10 @@ describe("jobs.tsx Features tab card look (FR109 Look)", () => {
     expect(card).toMatch(/cardStyle\(look\)/);
   });
 
-  it("M63e-AC1: inside the toggle: title, project, arrow, request, bar, status row, hint", () => {
+  it("M63e-AC1: inside the toggle: title, arrow, request, bar, status row, hint (FR111: no project)", () => {
     const pos = inOrder([
       "feature-card-toggle-",
       "feature-card-title-",
-      "card.projectLabel !== null",
-      "feature-card-project-",
       "feature-card-arrow-",
       "cardArrow(",
       "feature-card-request-",
@@ -60,7 +58,7 @@ describe("jobs.tsx Features tab card look (FR109 Look)", () => {
       "feature-card-hint-",
       "cardHint(card.jobs.length, open)",
     ]);
-    expect(pos.length).toBe(14);
+    expect(pos.length).toBe(12);
   });
 
   it("M63e-AC1: the request is grey, 2 lines, cut off with an ellipsis", () => {

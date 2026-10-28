@@ -141,15 +141,12 @@ describe("delete all dead jobs (FR96)", () => {
   it("M51zzzj-AC2: asks exactly once; no sends nothing", async () => {
     const { ask, prompts } = asker(false);
     const client = deadClient();
-    expect(await confirmDeleteDead(ask, client, null)).toEqual({ kind: "declined" });
-    expect(prompts).toEqual([deleteDeadPrompt(null)]);
+    expect(await confirmDeleteDead(ask, client, "demo")).toEqual({ kind: "declined" });
+    expect(prompts).toEqual([deleteDeadPrompt("demo")]);
     expect(client.calls).toEqual([]);
   });
 
-  it("M51zzzj-AC2: on All sends one request with no project; on a project sends its name", async () => {
-    const a = deadClient({ deleted: 1, ids: ["a"] });
-    await confirmDeleteDead(asker(true).ask, a, null);
-    expect(a.calls).toEqual([[null, undefined]]);
+  it("M51zzzj-AC2: sends one request naming the one project (FR111: never All)", async () => {
     const b = deadClient({ deleted: 1, ids: ["a"] });
     await confirmDeleteDead(asker(true).ask, b, "demo");
     expect(b.calls).toEqual([["demo", undefined]]);
@@ -157,23 +154,23 @@ describe("delete all dead jobs (FR96)", () => {
 
   it("M51zzzj-AC2: done reports the count, ids and message", async () => {
     const client = deadClient({ deleted: 2, ids: ["a", "b"] });
-    expect(await confirmDeleteDead(asker(true).ask, client, null)).toEqual({
+    expect(await confirmDeleteDead(asker(true).ask, client, "demo")).toEqual({
       kind: "done", count: 2, ids: ["a", "b"], message: "Deleted 2 dead jobs.",
     });
   });
 
   it("M51zzzj-AC2: a count of 0 says there are none; 1 is singular", async () => {
     const client = deadClient({ deleted: 0, ids: [] });
-    const out = await confirmDeleteDead(asker(true).ask, client, null);
+    const out = await confirmDeleteDead(asker(true).ask, client, "demo");
     expect(out.kind === "done" && out.count).toBe(0);
     expect(out.kind === "done" && out.message).toBe("There are no dead jobs to delete.");
     expect(deleteDeadMessage(1)).toBe("Deleted 1 dead job.");
   });
 
-  it("M51zzzj-AC2: the prompt names the project when filtered and says the Mac keeps records", () => {
+  it("M51zzzj-AC2: the prompt names the project and says the Mac keeps records (FR111: no All wording)", () => {
     expect(deleteDeadPrompt("demo")).toContain("demo");
-    expect(deleteDeadPrompt(null)).not.toContain("demo");
-    expect(deleteDeadPrompt(null)).toContain("Mac keeps");
+    expect(deleteDeadPrompt("demo")).toContain("Delete all dead jobs in demo?");
+    expect(deleteDeadPrompt("demo")).toContain("Mac keeps");
   });
 
   it("M51zzzj-AC2: confirmation_required re-asks once and retries with confirm_reply", async () => {
@@ -185,13 +182,13 @@ describe("delete all dead jobs (FR96)", () => {
     expect(out.kind).toBe("done");
     const { ask: ask2 } = asker(true, false);
     const c2 = deadClient(new ServerError("confirmation_required"));
-    expect(await confirmDeleteDead(ask2, c2, null)).toEqual({ kind: "declined" });
+    expect(await confirmDeleteDead(ask2, c2, "demo")).toEqual({ kind: "declined" });
     expect(c2.calls.length).toBe(1);
   });
 
   it("M51zzzj-AC2: another error comes back as failed", async () => {
     const client = deadClient(new ServerError("boom", "It broke."));
-    expect(await confirmDeleteDead(asker(true).ask, client, null)).toEqual({ kind: "failed", message: "It broke." });
+    expect(await confirmDeleteDead(asker(true).ask, client, "demo")).toEqual({ kind: "failed", message: "It broke." });
   });
 });
 

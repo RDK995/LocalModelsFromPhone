@@ -8,7 +8,6 @@
 import type { JobState, JobView } from "@shared/api";
 import { ServerError, type APIClient } from "@/api/client";
 import { describeError } from "@/api/errorMessages";
-import { type ProjectFilter } from "@/ui/jobsProjectFilter";
 
 /** Not-started and dead jobs; running, ready, approved and interrupted jobs cannot be deleted. */
 export const DELETABLE_STATES: readonly JobState[] = [
@@ -75,9 +74,9 @@ export async function confirmDeleteJob(
   return r.kind === "ok" ? { kind: "deleted", job: r.value } : r;
 }
 
-export function deleteDeadPrompt(filter: ProjectFilter): string {
-  const where = filter === null ? "" : ` in ${filter}`;
-  return `Delete all dead jobs${where}? They will disappear from the phone. The Mac keeps their records.`;
+/** M63g (FR111): always names the one project the screen shows. */
+export function deleteDeadPrompt(project: string): string {
+  return `Delete all dead jobs in ${project}? They will disappear from the phone. The Mac keeps their records.`;
 }
 
 export function deleteDeadMessage(count: number): string {
@@ -88,10 +87,10 @@ export function deleteDeadMessage(count: number): string {
 export async function confirmDeleteDead(
   ask: Ask,
   client: Pick<APIClient, "deleteDeadJobs">,
-  filter: ProjectFilter,
+  project: string,
 ): Promise<DeleteDeadOutcome> {
-  const r = await confirmThen(ask, deleteDeadPrompt(filter), (confirmReply) =>
-    confirmReply ? client.deleteDeadJobs(filter, true) : client.deleteDeadJobs(filter));
+  const r = await confirmThen(ask, deleteDeadPrompt(project), (confirmReply) =>
+    confirmReply ? client.deleteDeadJobs(project, true) : client.deleteDeadJobs(project));
   if (r.kind !== "ok") return r;
   const count = r.value.deleted;
   return { kind: "done", count, ids: r.value.ids, message: deleteDeadMessage(count) };

@@ -61,15 +61,15 @@ const run = (passed: number, total: number) => ({
 });
 
 describe("M63c-AC1: closed card content", () => {
-  it("M63c-AC1 orders newest first and shows the project only under All", () => {
+  it("M63c-AC1 orders newest first and never names a project (FR111)", () => {
     const older = feature({ id: "old", created_at: "2026-10-26T10:00:00Z" });
     const newer = feature({ id: "new", created_at: "2026-10-27T12:00:00Z", project: "b" });
     const all = toFeatureCards([older, newer], [], null, projects);
     expect(all.map((c) => c.id)).toEqual(["new", "old"]);
-    expect(all.map((c) => c.projectLabel)).toEqual(["b", "a"]);
+    expect(all.every((c) => !("projectLabel" in c))).toBe(true);
     const filtered = toFeatureCards([older, newer], [], "a", projects);
     expect(filtered.map((c) => c.id)).toEqual(["old"]);
-    expect(filtered[0]!.projectLabel).toBeNull();
+    expect(filtered.every((c) => !("projectLabel" in c))).toBe(true);
   });
 
   it("M63c-AC1 uses the description when the title is empty", () => {

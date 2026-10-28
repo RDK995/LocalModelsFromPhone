@@ -30,7 +30,7 @@ describe("jobs.tsx Delete all dead jobs (FR96)", () => {
   });
 
   it("M51zzzj-AC2: confirmDeleteDead asks once and sends one request carrying the filter", async () => {
-    for (const filter of [null, "demo"]) {
+    for (const filter of ["demo"]) {
       const sent: Array<string | null> = [];
       let asks = 0;
       const client = {
