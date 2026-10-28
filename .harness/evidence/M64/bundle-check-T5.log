@@ -1,0 +1,10 @@
+# M64-T5 bundle check (GET only) 2026-10-28T06:35:15Z; manifest 200 createdAt 2026-10-28T06:35:09.305Z; bundle host pid 39863 runs 2 (unchanged)
+bundle GET: 200 4155843 (code size)
+last mobile commit aea7f04e 2026-10-27T22:14:14Z
+last mobile/src commit aea7f04e 2026-10-27T22:14:14Z
+jobs-tab-features	1
+jobs-tab-jobs	1
+feature-card-toggle-	1
+feature-card-open-	1
+Open feature	1
+Pick a project to start a feature	1
