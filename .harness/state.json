@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63g",
+  "current_milestone": "M64",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -41670,16 +41670,19 @@
       "architecture": "C1",
       "requirements": [],
       "traces": "FR111, FR98, FR99, FR100, FR109, FR110, AC111, AC112",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "64cf9332946f956b0dee0495c2db6edd8d265465 on m63g-one-project-forms-and-cards",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63g.md",
+        "result": "RECORDED: 19 of 22 files attributed, C1 observed, 3 edges, no claim mismatches"
+      },
       "criteria": [
         {
           "id": "M63g-AC1",
           "text": "Mobile tests show both tabs' empty states name the project, and New feature and New job always ask in the screen's project with no \"Pick a project to start a job\" or \"Pick a project to start a feature\" message, stay hidden with words when the project is not ready, and a project held by a feature still refuses as FR100 says (AC111).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "mobile/src/ui/jobsOneProjectForms.test.ts 6 'M63g-AC1: ...' tests (empty states name the project; ready project -> form in that project; not-ready words; no project -> no form/no message; Pick-a-project constants and sentences gone from jobs.tsx/jobsProjectFilter.ts/jobsTabs.ts; FR100 'This project has a feature underway: <title>' passes through submitNewFeature and submitNewJob unchanged) - .harness/evidence/M63g-T1-verifier.log (94/0 across 12 files, tsc 0)"
           ]
@@ -41687,7 +41690,7 @@
         {
           "id": "M63g-AC2",
           "text": "Mobile tests show \"Delete all dead jobs\" asks for confirmation naming the project and deletes only that project's dead single jobs (AC111).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "mobile/src/ui/jobsOneProjectDelete.test.ts 3 'M63g-AC2' tests (prompt names m52-ts; client gets 'm52-ts' never null; withoutJobs drops only returned ids) + mobile/src/app-routing/jobsOneProjectCards.structure.test.ts 'M63g-AC2: the handler does nothing without a project and passes the screen's project to confirmDeleteDead' - .harness/evidence/M63g-T2-verifier.log (127/0 across 14 files, tsc 0)"
           ]
@@ -41695,7 +41698,7 @@
         {
           "id": "M63g-AC3",
           "text": "Mobile tests show feature cards never name a project, and everything AC106 and AC109 prove still holds apart from what FR111 removes (filter, \"All\", menu entry, \"Jobs\" heading) (AC111).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "mobile/src/ui/jobsOneProjectCards.test.ts 'M63g-AC3' (no projectLabel key under null/a/b; card keeps its other keys) + jobsOneProjectCards.structure.test.ts 'M63g-AC3: jobs.tsx has no feature-card-project testID and no projectLabel'; AC106/AC109 proof tests featureCards*.test.ts, featureCardsLook*, jobsTabBar/jobsTabs structure pass - .harness/evidence/M63g-T2-verifier.log"
           ]
@@ -41703,7 +41706,7 @@
         {
           "id": "M63g-AC4",
           "text": "End of batch (AC112): `cd mobile && bun run typecheck` and the full mobile `bun test` suite pass with counts recorded; every existing test edited since M63f's Baseline pins the removed behaviour (the filter row and \"All\"; the \u2630 menu's Jobs entry; the \"Jobs\" heading; \"Pick a project\" messages; cards naming a project under \"All\") and is listed by file and test name in Evidence, no other existing test was edited without the owner's OK, and `git diff <M63f Baseline> HEAD -- server/` is empty (server code not changed).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "cd mobile && bun run typecheck exit 0; full mobile bun test 1392 pass / 0 fail / 116 files exit 0; git diff 4ef1a12a..HEAD -- server/ empty - .harness/evidence/M63g-T3-verifier.log (worker .harness/evidence/M63g-T3-worker.log agrees). Existing-test edits since M63f Baseline: M63f's listed in M63f Evidence; M63g's listed in milestones.md M63g Evidence."
           ]
@@ -41777,7 +41780,26 @@
           "packet": ".harness/tasks/M63g-T3.md"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "64cf9332..a8043887",
+          "artifact": null,
+          "validation_log": ".harness/evidence/M63g-review.log",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "ORDINARY_IMPLEMENTATION",
+          "tier_note": "highest task T1 Mid/sonnet (T2, T3 Cheap/haiku) -> sonnet",
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          },
+          "note": "Full milestone scope; per-criterion AC1-AC4 PASS; reviewer reran mobile typecheck 0 + full mobile bun test 1392/0 (116 files); server diff empty; all M63g existing-test edits within owner OK 2026-10-28."
+        }
+      ],
       "findings": [],
       "validation": [
         "cd mobile && bun test src/ui/jobsOneProjectForms.test.ts src/ui/jobsOneProjectDelete.test.ts src/ui/jobsOneProjectCards.test.ts src/app-routing/jobsOneProjectCards.structure.test.ts src/ui/jobsProjectFilter.test.ts src/ui/jobsLoadProjects.test.ts src/ui/newJobUsesFilter.test.ts src/ui/jobsTabs.test.ts src/ui/featuresList.test.ts src/ui/jobDelete.test.ts src/ui/featureCards.test.ts src/ui/featureCardsLook.test.ts src/app-routing/jobsProjectFilter.structure.test.ts src/app-routing/jobsTabs.structure.test.ts src/app-routing/jobsTabBar.structure.test.ts src/app-routing/jobsNewFeature.structure.test.ts src/app-routing/jobsNewJobFilter.structure.test.ts src/app-routing/jobsDeleteDead.structure.test.ts src/app-routing/jobsDeleteDeadLink.structure.test.ts src/app-routing/featureCards.structure.test.ts src/app-routing/featureCardsLook.structure.test.ts src/app-routing/jobsOneProject.structure.test.ts src/ui/jobsOneProject.test.ts && bunx tsc --noEmit -p .",

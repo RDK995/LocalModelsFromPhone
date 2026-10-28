@@ -2321,7 +2321,7 @@ Cycle 1: PASS (tier Mid, model sonnet, ORDINARY_IMPLEMENTATION; full milestone s
 
 ## M63g — The Jobs screen's forms, empty states, Delete all and feature cards act on its one project, and the batch's full mobile suite passes
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2335,12 +2335,14 @@ C1
 
 ### As-Built
 
+.harness/as-built/M63g.md - RECORDED: 19 of 22 files attributed, C1 observed, 3 edges, no claim mismatches
+
 ### Acceptance Criteria
 
-- [ ] **M63g-AC1**: Mobile tests show both tabs' empty states name the project, and New feature and New job always ask in the screen's project with no "Pick a project to start a job" or "Pick a project to start a feature" message, stay hidden with words when the project is not ready, and a project held by a feature still refuses as FR100 says (AC111).
-- [ ] **M63g-AC2**: Mobile tests show "Delete all dead jobs" asks for confirmation naming the project and deletes only that project's dead single jobs (AC111).
-- [ ] **M63g-AC3**: Mobile tests show feature cards never name a project, and everything AC106 and AC109 prove still holds apart from what FR111 removes (filter, "All", menu entry, "Jobs" heading) (AC111).
-- [ ] **M63g-AC4**: End of batch (AC112): `cd mobile && bun run typecheck` and the full mobile `bun test` suite pass with counts recorded; every existing test edited since M63f's Baseline pins the removed behaviour (the filter row and "All"; the ☰ menu's Jobs entry; the "Jobs" heading; "Pick a project" messages; cards naming a project under "All") and is listed by file and test name in Evidence, no other existing test was edited without the owner's OK, and `git diff <M63f Baseline> HEAD -- server/` is empty (server code not changed).
+- [x] **M63g-AC1**: Mobile tests show both tabs' empty states name the project, and New feature and New job always ask in the screen's project with no "Pick a project to start a job" or "Pick a project to start a feature" message, stay hidden with words when the project is not ready, and a project held by a feature still refuses as FR100 says (AC111).
+- [x] **M63g-AC2**: Mobile tests show "Delete all dead jobs" asks for confirmation naming the project and deletes only that project's dead single jobs (AC111).
+- [x] **M63g-AC3**: Mobile tests show feature cards never name a project, and everything AC106 and AC109 prove still holds apart from what FR111 removes (filter, "All", menu entry, "Jobs" heading) (AC111).
+- [x] **M63g-AC4**: End of batch (AC112): `cd mobile && bun run typecheck` and the full mobile `bun test` suite pass with counts recorded; every existing test edited since M63f's Baseline pins the removed behaviour (the filter row and "All"; the ☰ menu's Jobs entry; the "Jobs" heading; "Pick a project" messages; cards naming a project under "All") and is listed by file and test name in Evidence, no other existing test was edited without the owner's OK, and `git diff <M63f Baseline> HEAD -- server/` is empty (server code not changed).
 
 ### Baseline
 
@@ -2365,6 +2367,8 @@ C1
 - git diff 4ef1a12a2af587b1317dd3239c5089992081fadc HEAD -- server/ (expect empty; M63f Baseline, so it covers the whole FR111 batch)
 
 ### Review
+
+- Cycle 1: PASS (tier Mid, model sonnet, ORDINARY_IMPLEMENTATION; diff 64cf9332..a8043887, full milestone scope). AC1-AC4 PASS; findings 0/0/0; reviewer reran mobile typecheck 0 + full mobile suite 1392/0.
 
 ### Review Cycles
 
