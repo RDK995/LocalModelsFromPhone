@@ -1,10 +1,11 @@
 /**
- * FR100 feature routes: ask for a feature on a ready project and read it back. FR101: with a feature model, the questions
- * are asked one at a time, answered over HTTP, and cut short with "enough".
+ * FR100 feature routes: ask for a feature on a ready project and read it back. FR101 / FR115: with a feature model, the questions
+ * are asked in rounds of 1 to 5 (at most 3 rounds), a round's answers are sent together over HTTP, and the questions are cut short
+ * with "enough".
  */
 
 import { FeatureStore, featureHoldingProject, isFeatureEnded, projectHeldReason, type Feature, type FeaturePlan } from "../jobs/featureStore";
-import { MAX_FEATURE_QUESTIONS, runFeatureQuestion, type FeatureModelChat, type FeatureQuestionDeps } from "../jobs/featureQuestions";
+import { MAX_FEATURE_QUESTION_ROUNDS, featureQuestionRounds, runFeatureQuestion, waitingFeatureRound, type FeatureModelChat, type FeatureQuestionDeps } from "../jobs/featureQuestions";
 import { runFeaturePlan } from "../jobs/featurePlan";
 import { renderFeature, renderPlainText, type ProposedScenario } from "../jobs/scenarios";
 import { createFeatureBranch } from "../jobs/worktree";
@@ -109,7 +110,6 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
     if (feature.state === "asking") askNext(feature.id);
     else if (feature.state === "planning") startPlan(feature.id);
   }
-  const waitingQuestion =(f: Feature) => (f.state === "waiting_for_you" ? (f.questions ?? []).filter((q) => q.answer === undefined).pop() : undefined);
   return [
     {
       method: "POST",
@@ -160,7 +160,9 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
       path: "/v1/features/{id}",
       handler: (_req, params) => {
         const feature = store.get(params.id);
-        return feature ? json(feature) : fail("feature_not_found", "There is no feature with that id.", 404);
+        if (!feature) return fail("feature_not_found", "There is no feature with that id.", 404);
+        const waitingRound = waitingFeatureRound(feature);
+        return json(waitingRound ? { ...feature, waiting_round: waitingRound } : feature);
       },
     },
     {
@@ -175,18 +177,27 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
         } catch {
           return fail("invalid_request", "The request body must be JSON with an answer.", 400);
         }
-        const answer = (typeof raw === "object" && raw !== null ? (raw as { answer?: unknown }).answer : undefined);
-        if (typeof answer !== "string" || answer.trim() === "") return fail("invalid_request", "The answer must not be empty.", 400);
-        const waiting = waitingQuestion(feature);
+        const waiting = waitingFeatureRound(feature);
         if (!waiting) return fail("no_question_waiting", "No question is waiting for an answer from you.", 409);
-        const questions = (feature.questions ?? []).map((q) => (q === waiting ? { ...q, answer: answer.trim() } : q));
-        const answered = questions.filter((q) => q.answer !== undefined).length;
-        if (answered >= MAX_FEATURE_QUESTIONS) {
-          const planning = store.update(feature.id, { questions, state: "planning" });
+        const body = (typeof raw === "object" && raw !== null ? raw : {}) as { answers?: unknown; answer?: unknown };
+        const given: unknown[] = Array.isArray(body.answers) ? body.answers : waiting.questions.length === 1 && body.answer !== undefined ? [body.answer] : [];
+        const count = waiting.questions.length;
+        if (given.length !== count || !given.every((a) => typeof a === "string" && a.trim() !== "")) {
+          return fail("invalid_request", count === 1 ? "Send an answer for the question." : `Send one answer for each of the ${count} questions.`, 400);
+        }
+        const group = featureQuestionRounds(feature).find((g) => g.round === waiting.round)!;
+        const questions = (feature.questions ?? []).map((q, i) => {
+          const at = group.indexes.indexOf(i);
+          return at === -1 ? q : { ...q, answer: (given[at] as string).trim() };
+        });
+        const question_rounds = feature.question_rounds?.map((r) => (r.round === waiting.round ? { ...r, answered_at: new Date().toISOString() } : r));
+        const patch = question_rounds ? { questions, question_rounds } : { questions };
+        if (waiting.round >= MAX_FEATURE_QUESTION_ROUNDS) {
+          const planning = store.update(feature.id, { ...patch, state: "planning", questions_ended: { at: new Date().toISOString(), by: "round_limit", round: waiting.round } });
           startPlan(feature.id);
           return json(planning);
         }
-        const updated = store.update(feature.id, { questions, state: "asking" });
+        const updated = store.update(feature.id, { ...patch, state: "asking" });
         askNext(feature.id);
         return json(updated);
       },
@@ -200,7 +211,10 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
         if (feature.state !== "waiting_for_you" && feature.state !== "asking") {
           return fail("not_asking", "The feature is not being asked questions, so there is nothing to cut short.", 409);
         }
-        const planning = store.update(feature.id, { state: "planning" });
+        const planning = store.update(feature.id, {
+          state: "planning",
+          questions_ended: { at: new Date().toISOString(), by: "owner", round: featureQuestionRounds(feature).length },
+        });
         startPlan(feature.id);
         return json(planning);
       },

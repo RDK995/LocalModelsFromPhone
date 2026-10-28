@@ -1,6 +1,6 @@
 /**
- * FR101 / FR102: the feature model's clarifying questions, one multiple-choice question per call. The validator never throws.
- * `runFeatureQuestion` makes one question's calls (up to 3 attempts) and moves the feature on.
+ * FR101 / FR102 / FR115: the feature model's clarifying questions, a round of 1 to 5 multiple-choice questions per call. The
+ * validator never throws. `runFeatureQuestion` makes one round's calls (up to 3 attempts) and moves the feature on.
  */
 
 import { buildCodeMap, listScenarioNames } from "./codeMap";
@@ -8,9 +8,11 @@ import { featureCallLogger, type Feature, type FeatureQuestion, type FeatureStor
 import { readServerStepLibrary } from "./stepLibrary";
 import { readStepLibrary } from "./scenarios";
 
-/** FR101: at most this many questions are asked. */
-export const MAX_FEATURE_QUESTIONS = 8;
-/** FR101: a reply that fails the check is asked again; this many tries per question. */
+/** FR115: at most this many rounds of questions are asked; after the last round's answers the feature goes to planning. */
+export const MAX_FEATURE_QUESTION_ROUNDS = 3;
+/** FR115: a round holds at most this many questions. */
+export const MAX_ROUND_QUESTIONS = 5;
+/** FR101: a reply that fails the check is asked again; this many tries per call. */
 export const MAX_FEATURE_QUESTION_ATTEMPTS = 3;
 
 /** Sent to Ollama as `format`. */
@@ -18,46 +20,74 @@ export const FEATURE_QUESTION_SCHEMA = {
   type: "object",
   properties: {
     enough: { type: "boolean" },
-    question: { type: "string" },
-    options: {
+    questions: {
       type: "array",
-      minItems: 2,
-      maxItems: 4,
+      minItems: 1,
+      maxItems: MAX_ROUND_QUESTIONS,
       items: {
         type: "object",
-        properties: { label: { type: "string", minLength: 1 }, suggested: { type: "boolean" } },
-        required: ["label", "suggested"],
+        properties: {
+          question: { type: "string" },
+          options: {
+            type: "array",
+            minItems: 2,
+            maxItems: 4,
+            items: {
+              type: "object",
+              properties: { label: { type: "string", minLength: 1 }, suggested: { type: "boolean" } },
+              required: ["label", "suggested"],
+            },
+          },
+        },
+        required: ["question", "options"],
       },
     },
   },
   required: ["enough"],
 } as const;
 
+type ReplyQuestion = { question: string; options: { label: string; suggested: boolean }[] };
+
 export type FeatureReply =
   | { ok: true; enough: true }
-  | { ok: true; enough: false; question: string; options: { label: string; suggested: boolean }[] }
+  | { ok: true; enough: false; questions: ReplyQuestion[] }
   | { ok: false; detail: string };
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const nonEmpty = (v: unknown): v is string => typeof v === "string" && v.trim() !== "";
 
-/** Valid when `enough` is true, or when it holds a question with 2-4 options of which exactly one is suggested. */
+/** One question of a round: text, 2-4 options, exactly one suggested. Returns the question or the reason it fails. */
+function validateQuestion(value: unknown): ReplyQuestion | string {
+  if (!isObject(value)) return "it is not an object";
+  if (!nonEmpty(value.question)) return "the question is missing or empty";
+  if (!Array.isArray(value.options)) return "the options are missing";
+  if (value.options.length < 2 || value.options.length > 4) return `there are ${value.options.length} options, not 2 to 4`;
+  const options: { label: string; suggested: boolean }[] = [];
+  for (const o of value.options) {
+    if (!isObject(o) || !nonEmpty(o.label) || typeof o.suggested !== "boolean") return "an option has no label or no true/false suggested";
+    options.push({ label: o.label, suggested: o.suggested });
+  }
+  const suggested = options.filter((o) => o.suggested).length;
+  if (suggested !== 1) return `${suggested} options are suggested, not exactly one`;
+  return { question: value.question, options };
+}
+
+/** Valid when `enough` is true, or when it holds a round of 1 to 5 questions that each pass `validateQuestion`. */
 export function validateFeatureReply(value: unknown): FeatureReply {
   try {
     if (!isObject(value)) return { ok: false, detail: "the reply was not a JSON object" };
     if (value.enough === true) return { ok: true, enough: true };
     if (value.enough !== false) return { ok: false, detail: 'the reply has no true or false "enough"' };
-    if (!nonEmpty(value.question)) return { ok: false, detail: "the question is missing or empty" };
-    if (!Array.isArray(value.options)) return { ok: false, detail: "the options are missing" };
-    if (value.options.length < 2 || value.options.length > 4) return { ok: false, detail: `there are ${value.options.length} options, not 2 to 4` };
-    const options: { label: string; suggested: boolean }[] = [];
-    for (const o of value.options) {
-      if (!isObject(o) || !nonEmpty(o.label) || typeof o.suggested !== "boolean") return { ok: false, detail: "an option has no label or no true/false suggested" };
-      options.push({ label: o.label, suggested: o.suggested });
+    if (!Array.isArray(value.questions)) return { ok: false, detail: "the questions are missing" };
+    const n = value.questions.length;
+    if (n < 1 || n > MAX_ROUND_QUESTIONS) return { ok: false, detail: `there are ${n} questions, not 1 to ${MAX_ROUND_QUESTIONS}` };
+    const questions: ReplyQuestion[] = [];
+    for (const [i, raw] of value.questions.entries()) {
+      const checked = validateQuestion(raw);
+      if (typeof checked === "string") return { ok: false, detail: `question ${i + 1}: ${checked}` };
+      questions.push(checked);
     }
-    const suggested = options.filter((o) => o.suggested).length;
-    if (suggested !== 1) return { ok: false, detail: `${suggested} options are suggested, not exactly one` };
-    return { ok: true, enough: false, question: value.question, options };
+    return { ok: true, enough: false, questions };
   } catch {
     return { ok: false, detail: "the reply could not be read" };
   }
@@ -65,9 +95,33 @@ export function validateFeatureReply(value: unknown): FeatureReply {
 
 export const FEATURE_QUESTION_INSTRUCTION =
   "You are planning a feature for a software project. Ask the owner only what the code map, the step library and the scenario names " +
-  "cannot answer. Ask one multiple-choice question per reply, with 2 to 4 options and exactly one option marked \"suggested\": true, " +
-  'as JSON {"enough": false, "question": "...", "options": [{"label": "...", "suggested": true}]}. ' +
+  "cannot answer. Ask a round of 1 to 5 multiple-choice questions per reply: everything you need to know now, back to back. " +
+  'Give each question 2 to 4 options and exactly one option marked "suggested": true, ' +
+  'as JSON {"enough": false, "questions": [{"question": "...", "options": [{"label": "...", "suggested": true}]}]}. ' +
+  `You may ask at most ${MAX_FEATURE_QUESTION_ROUNDS} rounds in all. ` +
   'When you have enough to plan the feature, reply {"enough": true}. Reply with JSON only.';
+
+/** FR115: the flat question list grouped into rounds. Consecutive questions with the same `round` form one group; one with no `round` is its own. */
+export function featureQuestionRounds(feature: Feature): { round: number; questions: FeatureQuestion[]; indexes: number[] }[] {
+  const groups: { round: number; questions: FeatureQuestion[]; indexes: number[]; tag: number | undefined }[] = [];
+  for (const [i, q] of (feature.questions ?? []).entries()) {
+    const last = groups[groups.length - 1];
+    if (last && q.round !== undefined && last.tag === q.round) {
+      last.questions.push(q);
+      last.indexes.push(i);
+    } else {
+      groups.push({ round: groups.length + 1, questions: [q], indexes: [i], tag: q.round });
+    }
+  }
+  return groups.map(({ round, questions, indexes }) => ({ round, questions, indexes }));
+}
+
+/** FR115: the round waiting for the owner's answers (all its questions), or undefined. */
+export function waitingFeatureRound(feature: Feature): { round: number; questions: FeatureQuestion[] } | undefined {
+  if (feature.state !== "waiting_for_you") return undefined;
+  const last = featureQuestionRounds(feature).pop();
+  return last && last.questions.some((q) => q.answer === undefined) ? { round: last.round, questions: last.questions } : undefined;
+}
 
 /**
  * The call a question makes: the feature model's chat, supplied by the job service. FR101: `onWait(true)` when the call has to
@@ -117,21 +171,27 @@ export async function buildFeatureQuestionPrompt(feature: Feature, folder: strin
   }
   const phrases = [...new Set([...folderPhrases, ...serverPhrases])];
   const scenarios = await listScenarioNames(folder);
-  const earlier = (feature.questions ?? []).filter((q) => q.answer !== undefined);
+  const askedRounds = featureQuestionRounds(feature)
+    .map((g) => ({ round: g.round, questions: g.questions.filter((q) => q.answer !== undefined) }))
+    .filter((g) => g.questions.length > 0);
+  let n = 0;
+  const earlier = askedRounds.map(
+    (g) =>
+      `Round ${g.round}:\n` +
+      g.questions.map((q) => `${++n}. ${q.question}\nOptions: ${q.options.map((o) => o.label).join(" | ")}\nAnswer: ${q.answer}`).join("\n")
+  );
   return [
     `Project: ${feature.project}\nLanguage: ${feature.language}`,
     `The owner's description of the feature:\n${feature.description}`,
     `Code map (files and the names in them):\n${await buildCodeMap(folder) || "(empty)"}`,
     `Step library phrases:\n${phrases.length > 0 ? phrases.join("\n") : "(none)"}`,
     `Scenario names:\n${scenarios.length > 0 ? scenarios.join("\n") : "(none)"}`,
-    earlier.length > 0
-      ? `Questions asked so far and the owner's answers:\n${earlier.map((q, i) => `${i + 1}. ${q.question}\nOptions: ${q.options.map((o) => o.label).join(" | ")}\nAnswer: ${q.answer}`).join("\n")}`
-      : "No questions have been asked yet.",
+    earlier.length > 0 ? `Questions asked so far and the owner's answers:\n${earlier.join("\n")}` : "No questions have been asked yet.",
   ].join("\n\n");
 }
 
 /**
- * Asks the feature model for the next question of a feature in `asking`. A valid question puts the feature in `waiting_for_you`;
+ * Asks the feature model for the next round of questions of a feature in `asking`. A valid round puts the feature in `waiting_for_you`;
  * `enough` puts it in `planning`; three replies that fail the check, or an error, pause it with the reason. A reply that comes
  * after the feature has left `asking` is discarded.
  */
@@ -149,14 +209,23 @@ export async function runFeatureQuestion(deps: FeatureQuestionDeps, id: string):
     if (!feature) return;
     const folder = deps.projectFolder(feature.project);
     if (folder === null) return pause(`The project "${feature.project}" can no longer be found.`);
-    const prompt = await buildFeatureQuestionPrompt(feature, folder, deps.jobsDir);
+    const roundNumber = featureQuestionRounds(feature).length + 1;
+    const prompt =
+      (await buildFeatureQuestionPrompt(feature, folder, deps.jobsDir)) +
+      `\n\nThis is round ${roundNumber} of at most ${MAX_FEATURE_QUESTION_ROUNDS} rounds of questions.`;
     const messages: Array<{ role: "system" | "user" | "assistant"; content: string }> = [
       { role: "system", content: FEATURE_QUESTION_INSTRUCTION },
       { role: "user", content: prompt },
     ];
     let detail = "";
+    const logger = featureCallLogger(store, id);
     for (let attempt = 1; attempt <= MAX_FEATURE_QUESTION_ATTEMPTS; attempt++) {
-      const content = await deps.chat(messages, FEATURE_QUESTION_SCHEMA as unknown as Record<string, unknown>, attempt, undefined, featureWaitSignal(deps, id, stillAsking), featureCallLogger(store, id));
+      let call: Record<string, unknown> | null = null;
+      const onLog = (line: Record<string, unknown>) => {
+        call = line;
+        logger(line);
+      };
+      const content = await deps.chat(messages, FEATURE_QUESTION_SCHEMA as unknown as Record<string, unknown>, attempt, undefined, featureWaitSignal(deps, id, stillAsking), onLog);
       let parsed: unknown;
       try {
         parsed = JSON.parse(content);
@@ -167,12 +236,17 @@ export async function runFeatureQuestion(deps: FeatureQuestionDeps, id: string):
       if (reply.ok) {
         const current = stillAsking();
         if (!current) return; // late reply: the feature has moved on
+        const at = new Date().toISOString();
         if (reply.enough) {
-          store.update(id, { state: "planning" });
+          store.update(id, { state: "planning", questions_ended: { at, by: "model", round: featureQuestionRounds(current).length } });
           deps.onPlanning?.(id);
         } else {
-          const question: FeatureQuestion = { question: reply.question, options: reply.options };
-          store.update(id, { state: "waiting_for_you", questions: [...(current.questions ?? []), question] });
+          const asked: FeatureQuestion[] = reply.questions.map((q) => ({ ...q, round: roundNumber }));
+          store.update(id, {
+            state: "waiting_for_you",
+            questions: [...(current.questions ?? []), ...asked],
+            question_rounds: [...(current.question_rounds ?? []), { round: roundNumber, at, call }],
+          });
         }
         return;
       }

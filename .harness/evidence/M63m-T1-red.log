@@ -1,0 +1,168 @@
+bun test v1.4.0 (1381054db)
+
+src/http/featureQuestionRounds.test.ts:
+(fail) feature question rounds (M63m, FR115) > M63m-AC1: rounds of 1 and of 5 questions are accepted and GET carries the waiting round [5000.40ms]
+  ^ this test timed out after 5000ms.
+ 98 | const end = (id: string) => featureStore.update(id, { state: "stopped" });
+ 99 | 
+100 | async function newFeature(script: string[]): Promise<string> {
+101 |   replies = [...script];
+102 |   const res = await post("/v1/features", { project: "demo", description: "Add a shout option to the greeting" });
+103 |   expect(res.status).toBe(201);
+                           ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at newFeature (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureQuestionRounds.test.ts:103:22)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureQuestionRounds.test.ts:133:22)
+(fail) feature question rounds (M63m, FR115) > M63m-AC1: a round of 6, a round of 0, then a valid one is accepted on the third call [5.29ms]
+ 98 | const end = (id: string) => featureStore.update(id, { state: "stopped" });
+ 99 | 
+100 | async function newFeature(script: string[]): Promise<string> {
+101 |   replies = [...script];
+102 |   const res = await post("/v1/features", { project: "demo", description: "Add a shout option to the greeting" });
+103 |   expect(res.status).toBe(201);
+                           ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at newFeature (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureQuestionRounds.test.ts:103:22)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureQuestionRounds.test.ts:144:24)
+(fail) feature question rounds (M63m, FR115) > M63m-AC1: a question with one option, or with no suggested option, is refused and asked again [1.84ms]
+ 98 | const end = (id: string) => featureStore.update(id, { state: "stopped" });
+ 99 | 
+100 | async function newFeature(script: string[]): Promise<string> {
+101 |   replies = [...script];
+102 |   const res = await post("/v1/features", { project: "demo", description: "Add a shout option to the greeting" });
+103 |   expect(res.status).toBe(201);
+                           ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at newFeature (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureQuestionRounds.test.ts:103:22)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureQuestionRounds.test.ts:154:22)
+(fail) feature question rounds (M63m, FR115) > M63m-AC1: three bad replies pause the feature [1.27ms]
+ 98 | const end = (id: string) => featureStore.update(id, { state: "stopped" });
+ 99 | 
+100 | async function newFeature(script: string[]): Promise<string> {
+101 |   replies = [...script];
+102 |   const res = await post("/v1/features", { project: "demo", description: "Add a shout option to the greeting" });
+103 |   expect(res.status).toBe(201);
+                           ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at newFeature (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureQuestionRounds.test.ts:103:22)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureQuestionRounds.test.ts:162:22)
+(fail) feature question rounds (M63m, FR115) > M63m-AC2: a round's answers sent together are followed by a call that sees every earlier question and answer; a wrong count is refused [1.47ms]
+ 98 | const end = (id: string) => featureStore.update(id, { state: "stopped" });
+ 99 | 
+100 | async function newFeature(script: string[]): Promise<string> {
+101 |   replies = [...script];
+102 |   const res = await post("/v1/features", { project: "demo", description: "Add a shout option to the greeting" });
+103 |   expect(res.status).toBe(201);
+                           ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at newFeature (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureQuestionRounds.test.ts:103:22)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureQuestionRounds.test.ts:186:22)
+(fail) feature question rounds (M63m, FR115) > M63m-AC2: a following enough reply moves the feature to planning, recorded as the model's [0.81ms]
+ 98 | const end = (id: string) => featureStore.update(id, { state: "stopped" });
+ 99 | 
+100 | async function newFeature(script: string[]): Promise<string> {
+101 |   replies = [...script];
+102 |   const res = await post("/v1/features", { project: "demo", description: "Add a shout option to the greeting" });
+103 |   expect(res.status).toBe(201);
+                           ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at newFeature (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureQuestionRounds.test.ts:103:22)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureQuestionRounds.test.ts:196:22)
+(fail) feature question rounds (M63m, FR115) > M63m-AC2: after the third round's answers planning starts with no further question call [1.00ms]
+ 98 | const end = (id: string) => featureStore.update(id, { state: "stopped" });
+ 99 | 
+100 | async function newFeature(script: string[]): Promise<string> {
+101 |   replies = [...script];
+102 |   const res = await post("/v1/features", { project: "demo", description: "Add a shout option to the greeting" });
+103 |   expect(res.status).toBe(201);
+                           ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at newFeature (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureQuestionRounds.test.ts:103:22)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureQuestionRounds.test.ts:212:22)
+(fail) feature question rounds (M63m, FR115) > M63m-AC3: enough while a round waits ends the questions; the record holds every round, its answers and its call [0.85ms]
+232 | 
+233 |   it("M63m-AC4: a feature saved before this change, waiting on a single question, is a round of one and its answer is accepted", async () => {
+234 |     const legacy = featureStore.create({ name: "demo", language: "typescript" }, "An old feature");
+235 |     featureStore.update(legacy.id, { state: "waiting_for_you", questions: [{ question: "Old?", options: opts() }] });
+236 |     const f = (await (await get(`/v1/features/${legacy.id}`)).json()) as any;
+237 |     expect(f.waiting_round).toEqual({ round: 1, questions: [{ question: "Old?", options: opts() }] });
+                                  ^
+error: expect(received).toEqual(expected)
+
+- {
+-   "questions": [
+-     {
+-       "options": [
+-         {
+-           "label": "Opt0",
+-           "suggested": true,
+-         },
+-         {
+-           "label": "Opt1",
+-           "suggested": false,
+-         },
+-       ],
+-       "question": "Old?",
+-     },
+-   ],
+-   "round": 1,
+- }
++ undefined
+
+- Expected  - 18
++ Received  + 1
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureQuestionRounds.test.ts:237:29)
+(fail) feature question rounds (M63m, FR115) > M63m-AC4: a feature saved before this change, waiting on a single question, is a round of one and its answer is accepted [2.24ms]
+246 |     featureStore.update(legacy.id, {
+247 |       state: "waiting_for_you",
+248 |       questions: [{ question: "First?", options: opts(), answer: "yes" }, { question: "Second?", options: opts() }],
+249 |     });
+250 |     const f = (await (await get(`/v1/features/${legacy.id}`)).json()) as any;
+251 |     expect(f.waiting_round.round).toBe(2);
+                   ^
+TypeError: undefined is not an object (evaluating 'f.waiting_round.round')
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureQuestionRounds.test.ts:251:14)
+(fail) feature question rounds (M63m, FR115) > M63m-AC4: a legacy record with one answered and one waiting question is served as round 2 [1.56ms]
+
+src/jobs/featureQuestionRounds.test.ts:
+
+# Unhandled error between tests
+-------------------------------
+SyntaxError: Export named 'featureQuestionRounds' not found in module '/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/featureQuestions.ts'.
+-------------------------------
+
+
+ 1 pass
+ 11 fail
+ 1 error
+ 9 expect() calls
+Ran 12 tests across 2 files. [5.97s]

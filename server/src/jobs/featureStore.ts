@@ -20,6 +20,8 @@ export interface FeatureQuestion {
   question: string;
   options: { label: string; suggested: boolean }[];
   answer?: string;
+  /** FR115: the 1-based round it was asked in; absent on records from before FR115 (each such question counts as its own round). */
+  round?: number;
 }
 
 /** FR103: a plan the feature model made: jobs in order, and the feature checks (FR66 form) with their rendered text. */
@@ -72,6 +74,10 @@ export interface Feature {
   state: FeatureState;
   /** FR101: the questions so far, in order; the last one without an answer is the waiting one. Absent on records from before FR101. */
   questions?: FeatureQuestion[];
+  /** FR115: each round of questions asked: its number, when, the model call that made it (its FR41 line), and when it was answered. */
+  question_rounds?: { round: number; at: string; call: Record<string, unknown> | null; answered_at?: string }[];
+  /** FR115: how and when the questions ended, and after which round. */
+  questions_ended?: { at: string; by: "model" | "owner" | "round_limit"; round: number };
   /** FR101: why the feature is paused, in words. */
   pause_reason?: string;
   /** FR101: true while the feature's model call waits for a running job (the Mac is busy). */

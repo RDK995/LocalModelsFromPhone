@@ -397,6 +397,8 @@ export interface FeatureQuestionView {
   question: string;
   options: Array<{ label: string; suggested: boolean }>;
   answer?: string;
+  /** FR115: the 1-based round it was asked in; absent on older records. */
+  round?: number;
 }
 
 /** FR103: a plan the feature model made. `checks` is the FR66 scenario object. */
@@ -444,6 +446,12 @@ export interface FeatureView {
   state: FeatureState;
   /** FR101: the questions so far; the last one without an answer is the waiting one. Absent on older records. */
   questions?: FeatureQuestionView[];
+  /** FR115: each round of questions asked, with its call and when it was answered. */
+  question_rounds?: Array<{ round: number; at: string; call: Record<string, unknown> | null; answered_at?: string }>;
+  /** FR115: how and when the questions ended. */
+  questions_ended?: { at: string; by: "model" | "owner" | "round_limit"; round: number };
+  /** FR115: only on GET /v1/features/{id}: the round waiting for answers. */
+  waiting_round?: { round: number; questions: FeatureQuestionView[] };
   /** FR101: why the feature is paused, in words. */
   pause_reason?: string;
   /** FR101: true while the feature's model call waits for a running job (the Mac is busy). */
@@ -503,7 +511,10 @@ export interface FeatureView {
 
 /** Body of POST /v1/features/{id}/answers: an option label or the owner's own words. */
 export interface AnswerFeatureQuestionRequest {
-  answer: string;
+  /** FR115: one answer per question of the waiting round, in order. */
+  answers?: string[];
+  /** A round of one only (legacy). */
+  answer?: string;
 }
 
 /** Body of POST /v1/features. */

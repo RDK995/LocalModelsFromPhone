@@ -2389,7 +2389,7 @@ Cycle 1: PASS — reviewer tier sonnet (Mid; T1 Mid/sonnet, T2-T4 Cheap/haiku; O
 
 ## M63m — A feature's questions come in rounds of 1-5 asked back to back, up to 3 rounds, before planning starts
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -2411,6 +2411,8 @@ C4, C7, C16
 - [ ] **M63m-AC4**: Server tests show a feature saved before this change, waiting on a single question, is served by GET /v1/features/<id> as a round of one and its answer is accepted (FR115, AC117).
 
 ### Baseline
+
+b140ee6f5857f166083e49bfd95544a20d8659bc on m63m-question-rounds
 
 ### Evidence
 
