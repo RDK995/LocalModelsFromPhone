@@ -2243,56 +2243,7 @@ FR109 *Look* for the tab bar on the phone (AC109 tab part). Under FR90's filter 
 
 Owns: none (traces only). Traces to: FR109, FR90, FR99, AC109, AC110.
 
-### Architecture
-
-C1
-
-### As-Built
-
-.harness/as-built/M63d.md — RECORDED: 4 of 10 files attributed, C1 changed (C2, C3 context), 2 edges, 1 claim mismatch (C1 Location vs mobile/src/app/ and mobile/src/app-routing/)
-
-### Acceptance Criteria
-
-- [x] **M63d-AC1**: Mobile tests show the Jobs screen's tab bar is one full-width row directly under the filter row, split into two equal halves (Features left, Jobs right), each at least 44 points tall, with a thin divider line under the whole bar (AC109).
-- [x] **M63d-AC2**: Mobile tests show the chosen tab's label is bold and teal with a teal underline (about 2 points) under its half and the other tab's label is plain grey with no underline, switching when the other tab is tapped, and that neither tab is styled like the project filter chips (no bordered pill button) (AC109).
-- [x] **M63d-AC3**: Mobile tests show the screen heading stays "Jobs" on both tabs, and the existing tab tests (opens on Features from the menu and from a project tap, filter applies to both tabs, each tab shows only its own form with FR99's hidden states, empty tabs say so in words) still pass (AC109: everything AC106 proves still holds).
-
-### Baseline
-
-23c278fdfff4e39ecae0510df4f13523c82a949e on m63d-tabs-underline-bar (tree clean apart from 3 untracked owner research files under reports/ and research_notes/, not in scope, left uncommitted)
-
-### Evidence
-
-Tasks (packets .harness/tasks/M63d-T1.md, M63d-T2.md):
-```
-T1 — pure tab bar look helpers (jobsTabs.ts + unit tests)   Cheap (haiku), attempt 1, PASS — e95f7543
-T2 — wire tab bar into jobs.tsx + structure tests            Mid (sonnet), attempt 3, PASS — e514b8cc
-                                                             routed Mid: ORDINARY_IMPLEMENTATION (wiring into 550-line screen)
-```
-- M63d-AC1: mobile/src/ui/jobsTabs.test.ts new M63d-AC1 block (tabBarStyle row, full width, 1pt divider in look.divider; tabItemStyle flex 1, minHeight 44) + mobile/src/app-routing/jobsTabBar.structure.test.ts M63d-AC1 (bar View `tabBarStyle(look)`, testID jobs-tab-bar, directly after the filter row). .harness/evidence/M63d-T1-verifier.log, M63d-T2-verifier.log
-- M63d-AC2: jobsTabs.test.ts M63d-AC2 block (selected label 700 + accent with 2pt accent underline; other 400 + textSecondary, transparent underline; no border/radius/fill = not a pill; both codingLook and chatLook) + jobsTabBar.structure.test.ts M63d-AC2 (tabItemStyle/tabLabelStyle(look, selected), accessibilityState, onPress setTab; tab block has no styles.choice/segment*; chips keep styles.choice). Same logs.
-- M63d-AC3: jobsTabBar.structure.test.ts M63d-AC3 (heading is the literal "Jobs" in _layout.tsx, jobs.tsx never calls setOptions) + all existing tab tests pass unchanged (92/0 across 10 files). .harness/evidence/M63d-T2-verifier.log
-- Existing tests edited (AC110 rule): NONE. `git diff 23c278fd HEAD` shows no modified existing test file (jobsTabs.test.ts append-only, 0 deletions). Server and _layout.tsx untouched.
-
-### Validation
-
-- Milestone focused validation (reviewer runs once): `cd mobile && bun test src/app-routing/jobsTabBar.structure.test.ts src/app-routing/jobsTabs.structure.test.ts src/ui/jobsTabs.test.ts src/app-routing/featureCards.structure.test.ts src/app-routing/jobsNewFeature.structure.test.ts src/app-routing/jobsNewJobFilter.structure.test.ts src/app-routing/jobsProjectFilter.structure.test.ts src/app-routing/projectToJobs.structure.test.ts src/app-routing/jobsDeleteDeadLink.structure.test.ts src/app-routing/jobsScreens.structure.test.ts && bunx tsc --noEmit -p .` (verifier: 92/0, tsc exit 0). Full mobile suite deferred to M63e (AC110, owner 2026-10-18).
-
-### Review
-
-- Cycle 1: PASS (tier Mid, sonnet, reason ORDINARY_IMPLEMENTATION; diff 23c278fd..1fe98321; AC1/AC2/AC3 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; focused mobile 92/0, tsc 0; log .harness/evidence/M63d-review.log)
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- OPTIONAL: the 44-point minimum and underline are proven by style-helper unit tests plus a source-structure test that the screen uses those helpers, not by rendering; on-device look is checked by the owner at M64 step 0 (AC105).
-- Archiving: milestones.md is ~2480 lines but every settled milestone except the most recent (M63c) already has a Detail pointer, so nothing was archivable.
-
-- Size/shape: 3 criteria (run it); shape OK (mobile tests over the real Jobs screen, as M63b). Operational signals: none.
-- Ordering: Planned 2026-10-28 after requirements commit 53f0b6b9 (FR109 Look, AC109-AC110, AC105 amended; dfd1d108 formatting only), inserted before M64 (suffixed after M63c, not renumbered). Order M63d (phone: tab bar look, heading stays Jobs; AC109 tab part) -> M63e (phone: closed and open card look, then the batch's mobile typecheck and full mobile suite, AC109 rest + AC110) -> M64 (Mac readiness re-check, then live phone redo from step 0 with the owner's look-check, AC105). Tabs first because they are visible on the step-0 screen with no feature in existence, and the cards live inside the Features tab; the batch-closing suite sits with the last slice as in M63c and M51zzzn. Split into two slices so each is independently reviewable (tab bar vs cards), each about 1-2 production files.
+Detail: `.harness/archive/M63d.md`
 
 ## M63e — Each feature card looks like the mockup closed and open, and the batch's full mobile suite passes
 
@@ -2354,7 +2305,7 @@ C1
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
-Status: BLOCKED
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -2448,3 +2399,4 @@ c6d472b6d8c04838a601ee3f6ad6f782abbcbc68 on m64-feature-live-phone
   Attempts made: 1. Phone session 2026-10-28 07:34 paused at step 0 by the owner (screenshot .harness/evidence/M64/owner-session-2026-10-28/step0-features-tab-test-frontend.png). 2. Requirements amended and AGREED 53f0b6b9 (dfd1d108 formatting only); M63d and M63e planned before M64.
   Remaining issue: M63d and M63e must reach DONE; then a read-only Mac readiness re-check (the bundle host must serve M63d/M63e; no server restart is expected because the batch changes phone code only and AC110 forbids server changes - any restart is asked for first and done only with the owner's OK); then the owner's phone session from step 0 with the look-check, using the step list amended as above.
   Recommended decision: none needed now; the harness builds M63d then M63e, re-checks the Mac, and then brings the phone session back to the owner.
+- 2026-10-28: the fifth BLOCKED is resolved - its precondition is met: M63d DONE (3cc808b3) and M63e DONE (d0755b08). M64 lifted to IN_PROGRESS; branch m64-feature-live-phone fast-forwarded de9e6cd4 -> d0755b08. Next: read-only Mac readiness re-check (M64-T7, no restart), then the owner's phone session from step 0 with the look-check.

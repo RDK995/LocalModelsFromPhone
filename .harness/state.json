@@ -41535,7 +41535,7 @@
       "architecture": "C1, C2, C4, C5, C7, C8, C9, C16",
       "requirements": [],
       "traces": "AC105, FR100-FR109",
-      "status": "BLOCKED",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "c6d472b6d8c04838a601ee3f6ad6f782abbcbc68 on m64-feature-live-phone",
@@ -41725,6 +41725,28 @@
             ".harness/evidence/M64/jobs-after-restart-T5.json",
             ".harness/evidence/M64-T5-verifier.log"
           ]
+        },
+        {
+          "id": "M64-T6",
+          "title": "archive M63d detail out of milestones.md",
+          "packet": ".harness/tasks/M64-T6.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "verbatim move of settled text"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "ORCHESTRATOR_CMP_IDENTICAL",
+              "evidence": "cmp of HEAD milestones.md lines 2236-2296 vs .harness/archive/M63d.md IDENTICAL; 2450 -> 2399 lines; orchestrator then kept the M63d Owns line in place to match the M63c shape (2401); check-state OK; worker log .harness/evidence/M64-T6-worker.log",
+              "accepted": true
+            }
+          ]
         }
       ],
       "reviews": [],
@@ -41740,7 +41762,8 @@
         "Phone steps rewritten 2026-10-28 for the Features|Jobs tabs (labels from readiness-T4.md); earlier 2026-10-27 step list superseded.",
         "Owner OK 2026-10-28 for ONE restart of com.harness.server (so it runs M63a c815700c, FR110), answer verbatim: \"Restart it (Recommended)\". Third BLOCKED lifted to IN_PROGRESS; restart + readiness re-check as M64-T5. Bundle host not to be restarted.",
         "BLOCKED 2026-10-28, fourth time, on the owner's phone session (M64-AC2): Mac READY after the one authorised restart (M64-T5). Steps 0-9 (Features|Jobs tabs) in milestones.md M64 Follow-ups, step 9 updated: server now runs M63a. Screenshots to .harness/evidence/M64/owner-session-<date>/. Next phase files screenshots + feature record (GET /v1/features/<id>) and runs the read-only branch check (M64-AC3), then REVIEW.",
-        "2026-10-28: the owner's step-0 pause (tabs/cards not like the D-Tabs mockup) is resolved by requirements 53f0b6b9 (FR109 Look, AC109-AC110, AC105 amended: redone from step 0 after AC109-AC110 pass, with the owner's look-check at step 0). M63d (tab bar) -> M63e (cards + batch mobile suite) planned before M64. M64 stays BLOCKED (fifth time) waiting on: M63d and M63e DONE; then a read-only Mac readiness re-check (bundle host must serve M63d/M63e; no server restart expected since the batch is phone only - any restart needs the owner's OK first); then the owner's phone session from step 0 with the rewritten step list. M64-AC1 wording 'M53-M63c' -> 'M53-M63e'; M64-AC2 adds the step-0 look-check."
+        "2026-10-28: the owner's step-0 pause (tabs/cards not like the D-Tabs mockup) is resolved by requirements 53f0b6b9 (FR109 Look, AC109-AC110, AC105 amended: redone from step 0 after AC109-AC110 pass, with the owner's look-check at step 0). M63d (tab bar) -> M63e (cards + batch mobile suite) planned before M64. M64 stays BLOCKED (fifth time) waiting on: M63d and M63e DONE; then a read-only Mac readiness re-check (bundle host must serve M63d/M63e; no server restart expected since the batch is phone only - any restart needs the owner's OK first); then the owner's phone session from step 0 with the rewritten step list. M64-AC1 wording 'M53-M63c' -> 'M53-M63e'; M64-AC2 adds the step-0 look-check.",
+        "2026-10-28: fifth BLOCKED resolved - its precondition (M63d and M63e DONE) is met: M63d DONE 3cc808b3, M63e DONE d0755b08. M64 lifted to IN_PROGRESS; branch m64-feature-live-phone fast-forwarded de9e6cd4 -> d0755b08. Next: read-only readiness re-check (M64-T7, no restart), then the owner's phone session from step 0 with the look-check."
       ],
       "complexity_signals": [
         "IMPLEMENTATION_PLUS_LIVE_PROOF"
