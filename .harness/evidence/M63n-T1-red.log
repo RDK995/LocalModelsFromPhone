@@ -1,0 +1,79 @@
+bun test v1.4.0 (1381054db)
+
+src/http/featureChecksFixUp.test.ts:
+(fail) checks fix-up (M63n, FR116) > M63n-AC1: three answers missing job 3 lead to one fix-up for job 3 only, with the job list and kept checks; success reaches plan approval [5000.85ms]
+  ^ this test timed out after 5000ms.
+115 | const chatRequests = () => fake.requests.filter((r) => r.path === "/api/chat");
+116 | 
+117 | async function newFeature(script: string[], description = "Add a shout option to the greeting"): Promise<string> {
+118 |   replies = [...script];
+119 |   const res = await post("/v1/features", { project: "demo", description });
+120 |   expect(res.status).toBe(201);
+                           ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at newFeature (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureChecksFixUp.test.ts:120:22)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureChecksFixUp.test.ts:185:24)
+(fail) checks fix-up (M63n, FR116) > M63n-AC1: a fix-up answer checking a job not asked for, or reusing a kept name, is refused and asked again; a valid second attempt is served [4.96ms]
+115 | const chatRequests = () => fake.requests.filter((r) => r.path === "/api/chat");
+116 | 
+117 | async function newFeature(script: string[], description = "Add a shout option to the greeting"): Promise<string> {
+118 |   replies = [...script];
+119 |   const res = await post("/v1/features", { project: "demo", description });
+120 |   expect(res.status).toBe(201);
+                           ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at newFeature (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureChecksFixUp.test.ts:120:22)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureChecksFixUp.test.ts:199:22)
+(fail) checks fix-up (M63n, FR116) > M63n-AC1: three bad fix-up answers pause the feature with a plain reason; no plan is stored; the fix-up stays on the record [1.49ms]
+115 | const chatRequests = () => fake.requests.filter((r) => r.path === "/api/chat");
+116 | 
+117 | async function newFeature(script: string[], description = "Add a shout option to the greeting"): Promise<string> {
+118 |   replies = [...script];
+119 |   const res = await post("/v1/features", { project: "demo", description });
+120 |   expect(res.status).toBe(201);
+                           ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at newFeature (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureChecksFixUp.test.ts:120:22)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureChecksFixUp.test.ts:215:22)
+(fail) checks fix-up (M63n, FR116) > M63n-AC2: when no checks answer was in the right overall form the fix-up asks for every job [1.17ms]
+115 | const chatRequests = () => fake.requests.filter((r) => r.path === "/api/chat");
+116 | 
+117 | async function newFeature(script: string[], description = "Add a shout option to the greeting"): Promise<string> {
+118 |   replies = [...script];
+119 |   const res = await post("/v1/features", { project: "demo", description });
+120 |   expect(res.status).toBe(201);
+                           ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at newFeature (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureChecksFixUp.test.ts:120:22)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureChecksFixUp.test.ts:231:22)
+(fail) checks fix-up (M63n, FR116) > M63n-AC1: when every job had valid checks but the answer was refused for another reason, the plan is stored with no fix-up call [1.11ms]
+
+src/jobs/featureChecksFixUp.test.ts:
+
+# Unhandled error between tests
+-------------------------------
+SyntaxError: Export named 'keepValidChecks' not found in module '/Users/ryankenny/Projects/CodingHarnessv2/server/src/jobs/featurePlan.ts'.
+-------------------------------
+
+
+ 1 pass
+ 6 fail
+ 1 error
+ 5 expect() calls
+Ran 7 tests across 2 files. [5.77s]

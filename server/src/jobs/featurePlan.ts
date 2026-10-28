@@ -131,6 +131,8 @@ export function validateFeatureChecks(
   keyedLibrary?: Parameters<typeof checkProposal>[2],
   /** FR112 re-plan: `jobs` is the whole list; only jobs `firstJob` on are new and need checks; no name may repeat one in `keptNames`. */
   replan?: { firstJob: number; keptNames: string[] },
+  /** FR116 fix-up: `jobs` is the whole list; only the jobs in `onlyJobs` are asked for; no name may repeat one in `keptNames`. */
+  fixup?: { onlyJobs: number[]; keptNames: string[] },
 ): FeatureChecksReply {
   try {
     if (!isObject(value) || !Array.isArray(value.scenarios)) return bad("the feature checks are missing");
@@ -145,15 +147,17 @@ export function validateFeatureChecks(
       if (typeof jobNo !== "number" || !Number.isInteger(jobNo)) return bad(`check "${name}" names no job`);
       if (replan) {
         if (jobNo < first || jobNo > n) return bad(`check "${name}" names job ${jobNo}, which is not a new job (${first} to ${n})`);
+      } else if (fixup) {
+        if (!fixup.onlyJobs.includes(jobNo)) return bad(`check "${name}" names job ${jobNo}, which is not one of the jobs asked for (${fixup.onlyJobs.join(", ")})`);
       } else if (jobNo < 1 || jobNo > n) return bad(`check "${name}" names job ${jobNo}, which is not a job in the plan (1 to ${n})`);
       perJob[jobNo]++;
       check_jobs.push(jobNo);
     }
-    for (let j = first; j <= n; j++) {
+    for (const j of fixup ? fixup.onlyJobs : Array.from({ length: n - first + 1 }, (_, i) => first + i)) {
       if (perJob[j] === 0) return bad(`job ${j} has no feature check`);
       if (perJob[j] > MAX_CHECKS_PER_JOB) return bad(`job ${j} has ${perJob[j]} feature checks, more than ${MAX_CHECKS_PER_JOB}`);
     }
-    const names = [...(replan?.keptNames ?? []), ...list.map((s) => (isObject(s) ? s.name : undefined))];
+    const names = [...(replan?.keptNames ?? fixup?.keptNames ?? []), ...list.map((s) => (isObject(s) ? s.name : undefined))];
     if (new Set(names).size !== names.length) return bad("two feature checks have the same name");
     const stripped = list.map((s) => {
       const { job: _job, ...rest } = s as Record<string, unknown>;
@@ -171,6 +175,47 @@ export function validateFeatureChecks(
     return { ok: true, proposal, check_jobs, checks_feature: renderFeature(proposal), checks_text: renderPlainText(proposal).text };
   } catch {
     return bad("the answer could not be read");
+  }
+}
+
+/**
+ * FR116: from a checks answer that failed, keeps the valid checks of every job that had 1-2 of them. "In the right overall form" is
+ * an object with a `scenarios` list; otherwise nothing is kept and every job is missing. A job's checks are kept only when it has 1
+ * or 2, each with a name no other scenario in the answer has, and together they fit FR66's form. Checks naming no job of the plan are
+ * ignored. `kept` is in job order; `missing` ascends. Never throws.
+ */
+export function keepValidChecks(
+  answer: unknown,
+  jobs: FeaturePlanJob[],
+  library: string[],
+  keyedLibrary?: Parameters<typeof checkProposal>[2],
+): { inForm: boolean; kept: Array<Required<KeptCheck>>; missing: number[] } {
+  const all = jobs.map((_, i) => i + 1);
+  try {
+    if (!isObject(answer) || !Array.isArray(answer.scenarios)) return { inForm: false, kept: [], missing: all };
+    const list = answer.scenarios as unknown[];
+    const nameCount = new Map<unknown, number>();
+    for (const s of list) {
+      const name = isObject(s) ? s.name : undefined;
+      nameCount.set(name, (nameCount.get(name) ?? 0) + 1);
+    }
+    const feature = nonEmpty(answer.feature) ? answer.feature : "Feature checks";
+    const kept: Array<Required<KeptCheck>> = [];
+    const missing: number[] = [];
+    for (const j of all) {
+      const own = list.filter((s) => isObject(s) && s.job === j);
+      const unique = own.every((s) => isObject(s) && nonEmpty(s.name) && nameCount.get(s.name) === 1);
+      const stripped = own.map((s) => {
+        const { job: _job, ...rest } = s as Record<string, unknown>;
+        return rest;
+      });
+      const checked = own.length >= 1 && own.length <= MAX_CHECKS_PER_JOB && unique ? checkProposal({ feature, scenarios: stripped }, library, keyedLibrary) : undefined;
+      if (checked?.ok) kept.push(...checked.value.scenarios.map((scenario) => ({ scenario, job: j })));
+      else missing.push(j);
+    }
+    return { inForm: true, kept, missing };
+  } catch {
+    return { inForm: false, kept: [], missing: all };
   }
 }
 
@@ -273,6 +318,35 @@ export async function buildFeatureReplanChecksPrompt(feature: Feature, folder: s
   return parts.join("\n\n");
 }
 
+/** FR116: the system message of the checks fix-up call: checks for the jobs that still lack them. */
+export const FEATURE_CHECKS_FIXUP_INSTRUCTION =
+  "You are finishing the feature checks for a feature of a software project, from the job list below. " +
+  "Some jobs already have their feature checks; those are shown below and must not be repeated, renamed or rewritten. " +
+  "Write 1-2 feature checks as Given/When/Then scenarios (the scenario form) ONLY for the jobs listed as needing them, each naming in \"job\" the one job, by its 1-based number in the whole list, whose visible result it checks. " +
+  "Check only what those jobs build, and give each check a name no shown check has. You may use new step phrases (\"new_step\") where no library phrase fits, but you must not use a library phrase that checks something else. " +
+  'Reply with JSON only, in the shape {"feature": "...", "scenarios": [{"name": "...", "job": 3, "label": "new", "given": [...], "when": [...], "then": [...]}]}.';
+
+/** "job 3", "jobs 1 and 2", "jobs 1, 2 and 3". */
+const jobsPhrase = (numbers: number[]): string =>
+  numbers.length === 1 ? `job ${numbers[0]}` : `jobs ${numbers.slice(0, -1).join(", ")} and ${numbers[numbers.length - 1]}`;
+
+/**
+ * FR116: the user message of the checks fix-up call: the question prompt, the WHOLE job list, the kept checks (not to be repeated),
+ * and the job numbers that need checks.
+ */
+export async function buildFeatureChecksFixUpPrompt(feature: Feature, folder: string, jobsDir: string, jobs: FeaturePlanJob[], kept: KeptCheck[], missing: number[]): Promise<string> {
+  const base = await buildFeatureQuestionPrompt(feature, folder, jobsDir);
+  const keptText = kept
+    .map(({ scenario, job }) => `Check of job ${job}:\n${renderPlainText({ feature: feature.title, scenarios: [scenario] }).text}`)
+    .join("\n\n");
+  return [
+    base,
+    `The job list:\n${jobListText(jobs)}`,
+    "These feature checks are kept unchanged and must not be repeated or renamed; give your checks other names:\n" + (keptText === "" ? "(none)" : keptText),
+    `Write feature checks only for ${jobsPhrase(missing)}.`,
+  ].join("\n\n");
+}
+
 /** The earlier rejected plans with the owner's notes, or "" when there are none. */
 function rejectedPlansText(feature: Feature): string {
   return (feature.plan_rejections ?? [])
@@ -329,12 +403,8 @@ export async function buildFeatureReplanPrompt(feature: Feature, folder: string,
   return parts.join("\n\n");
 }
 
-/**
- * Makes the planning call for a feature in `planning` (up to 3 attempts). A good answer stores the plan and puts the feature in
- * `waiting_for_plan_approval`; three bad answers, or an error, pause it with the reason. A reply that comes after the feature
- * has left `planning` is discarded.
- */
-export async function runFeaturePlan(deps: FeatureQuestionDeps, id: string): Promise<void> {
+/** The feature while it is still in `planning`, and the pause for it (nothing happens once it has moved on). */
+function planningHelpers(deps: FeatureQuestionDeps, id: string) {
   const { store } = deps;
   const stillPlanning = (): Feature | null => {
     const f = store.get(id);
@@ -350,30 +420,119 @@ export async function runFeaturePlan(deps: FeatureQuestionDeps, id: string): Pro
     }
     store.update(id, { state: "paused", pause_reason: reason });
   };
+  return { stillPlanning, pause };
+}
+
+/** The step library phrases the feature's checks may use: the project folder's and the server's, with the keyed form for Python. */
+async function loadChecksLibrary(deps: FeatureQuestionDeps, feature: Feature, folder: string): Promise<{ library: string[]; keyedLibrary: Parameters<typeof checkProposal>[2] }> {
+  const language = feature.language === "python" ? "python" : "typescript";
+  const serverPhrases = readServerStepLibrary(deps.jobsDir, feature.project).map((e) => e.phrase);
+  let folderPhrases: string[] = [];
+  try {
+    folderPhrases = await readStepLibrary(folder, language);
+  } catch {
+    folderPhrases = [];
+  }
+  const library = [...new Set([...folderPhrases, ...serverPhrases])];
+  let keyedLibrary: Parameters<typeof checkProposal>[2];
+  if (language === "python") {
+    let entries: Awaited<ReturnType<typeof readStepLibraryEntries>> = [];
+    try {
+      entries = await readStepLibraryEntries(folder, language);
+    } catch {
+      entries = [];
+    }
+    keyedLibrary = [...entries, ...serverPhrases.map((pattern) => ({ keyword: "any" as const, pattern }))];
+  }
+  return { library, keyedLibrary };
+}
+
+/** FR116: the plan made of the kept checks and any fix-up checks, in job order (stable), rendered like a checks answer's. */
+function planFromChecks(title: string, jobs: FeaturePlanJob[], checksTitle: string, parts: Array<{ scenario: Proposal["scenarios"][number]; job: number }>): FeaturePlan {
+  const ordered = parts.map((p, i) => ({ ...p, i })).sort((a, b) => a.job - b.job || a.i - b.i);
+  const proposal: Proposal = { feature: checksTitle, scenarios: ordered.map((p) => p.scenario) };
+  return { too_big: false, title, jobs, checks: proposal, checks_feature: renderFeature(proposal), checks_text: renderPlainText(proposal).text, check_jobs: ordered.map((p) => p.job) };
+}
+
+/**
+ * FR116: runs the checks fix-up for a feature in `planning` that has `checks_fixup`: up to 3 calls asking for the missing jobs'
+ * checks only. A good answer merged with the kept checks stores the plan and moves to `waiting_for_plan_approval`; three bad
+ * answers, or an error, pause the feature (keeping `checks_fixup`). A reply that comes after the feature left `planning` is discarded.
+ */
+export async function runFeatureChecksFixUp(deps: FeatureQuestionDeps, id: string): Promise<void> {
+  const { store } = deps;
+  const { stillPlanning, pause } = planningHelpers(deps, id);
+  try {
+    const feature = stillPlanning();
+    const fix = feature?.checks_fixup;
+    if (!feature || !fix) return;
+    const folder = deps.projectFolder(feature.project);
+    if (folder === null) return pause(`The project "${feature.project}" can no longer be found.`);
+    const { library, keyedLibrary } = await loadChecksLibrary(deps, feature, folder);
+    const messages: Array<{ role: "system" | "user" | "assistant"; content: string }> = [
+      { role: "system", content: FEATURE_CHECKS_FIXUP_INSTRUCTION },
+      { role: "user", content: await buildFeatureChecksFixUpPrompt(feature, folder, deps.jobsDir, fix.jobs, fix.kept, fix.missing) },
+    ];
+    const schema = featureChecksSchema(library);
+    const rules = { onlyJobs: fix.missing, keptNames: fix.kept.map((k) => k.scenario.name) };
+    let detail = "";
+    for (let attempt = 1; attempt <= MAX_FEATURE_PLAN_ATTEMPTS; attempt++) {
+      const content = await deps.chat(messages, schema, attempt, "feature_checks", featureWaitSignal(deps, id, stillPlanning), featureCallLogger(store, id));
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(content);
+      } catch {
+        parsed = undefined;
+      }
+      const reply = validateFeatureChecks(parsed, fix.jobs, library, keyedLibrary, undefined, rules);
+      const fresh = stillPlanning();
+      if (!fresh) return; // late reply: the feature has moved on
+      const entry = {
+        at: new Date().toISOString(),
+        attempt,
+        jobs: fix.jobs,
+        answer: parsed === undefined ? content : parsed,
+        accepted: reply.ok,
+        ...(reply.ok ? {} : { detail: reply.detail }),
+        fixup: true,
+        fixup_jobs: fix.missing,
+      };
+      const checks_proposals = [...(fresh.checks_proposals ?? []), entry];
+      if (reply.ok) {
+        const added = reply.proposal.scenarios.map((scenario, i) => ({ scenario, job: reply.check_jobs[i] }));
+        const plan = planFromChecks(fix.title, fix.jobs, fix.feature_title ?? reply.proposal.feature, [...fix.kept, ...added]);
+        store.update(id, { state: "waiting_for_plan_approval", plan, title: plan.title, checks_proposals, checks_fixup: undefined });
+        return;
+      }
+      store.update(id, { checks_proposals });
+      detail = reply.detail;
+      messages.push(
+        { role: "assistant", content },
+        { role: "user", content: `That answer did not fit the form: ${detail}. Reply again with JSON only, exactly as described.` },
+      );
+    }
+    pause(`The checks fix-up (feature checks for ${jobsPhrase(fix.missing)}) did not fit the expected form ${MAX_FEATURE_PLAN_ATTEMPTS} times: ${detail}.`);
+  } catch (error) {
+    pause(`The feature model could not be asked: ${error instanceof Error ? error.message : String(error)}`);
+  }
+}
+
+/**
+ * Makes the planning call for a feature in `planning` (up to 3 attempts). A good answer stores the plan and puts the feature in
+ * `waiting_for_plan_approval`; three bad answers, or an error, pause it with the reason. A reply that comes after the feature
+ * has left `planning` is discarded.
+ */
+export async function runFeaturePlan(deps: FeatureQuestionDeps, id: string): Promise<void> {
+  const { store } = deps;
+  const { stillPlanning, pause } = planningHelpers(deps, id);
   try {
     const feature = stillPlanning();
     if (!feature) return;
+    // FR116: a fix-up under way or paused is resumed, not re-planned.
+    if (feature.checks_fixup) return runFeatureChecksFixUp(deps, id);
     const folder = deps.projectFolder(feature.project);
     if (folder === null) return pause(`The project "${feature.project}" can no longer be found.`);
-    const language = feature.language === "python" ? "python" : "typescript";
-    const serverPhrases = readServerStepLibrary(deps.jobsDir, feature.project).map((e) => e.phrase);
-    let folderPhrases: string[] = [];
-    try {
-      folderPhrases = await readStepLibrary(folder, language);
-    } catch {
-      folderPhrases = [];
-    }
-    const library = [...new Set([...folderPhrases, ...serverPhrases])];
-    let keyedLibrary: Parameters<typeof checkProposal>[2];
-    if (language === "python") {
-      let entries: Awaited<ReturnType<typeof readStepLibraryEntries>> = [];
-      try {
-        entries = await readStepLibraryEntries(folder, language);
-      } catch {
-        entries = [];
-      }
-      keyedLibrary = [...entries, ...serverPhrases.map((pattern) => ({ keyword: "any" as const, pattern }))];
-    }
+    const { library, keyedLibrary } = await loadChecksLibrary(deps, feature, folder);
     // FR112: the checks call, made after the plan call returned a job list; same attempts and re-ask as the plan call.
     // For a re-plan (`rp`), `list.jobs` is the whole list (kept + new), the answer holds checks for the new jobs only, and a good
     // answer is stored on the re-plan (with the new job list) instead of on the plan.
@@ -390,6 +549,7 @@ export async function runFeaturePlan(deps: FeatureQuestionDeps, id: string): Pro
       ];
       const rules = rp ? { firstJob: rp.from, keptNames: rp.kept.map((k) => k.scenario.name) } : undefined;
       let checksDetail = "";
+      let lastInForm: unknown; // FR116: the last answer that was an object with a `scenarios` list
       for (let attempt = 1; attempt <= MAX_FEATURE_PLAN_ATTEMPTS; attempt++) {
         const content = await deps.chat(checkMessages, checksSchema, attempt, "feature_checks", featureWaitSignal(deps, id, stillPlanning), featureCallLogger(store, id));
         let parsed: unknown;
@@ -398,6 +558,7 @@ export async function runFeaturePlan(deps: FeatureQuestionDeps, id: string): Pro
         } catch {
           parsed = undefined;
         }
+        if (isObject(parsed) && Array.isArray(parsed.scenarios)) lastInForm = parsed;
         const reply = validateFeatureChecks(parsed, list.jobs, library, keyedLibrary, rules);
         const fresh = stillPlanning();
         if (!fresh) return; // late reply: the feature has moved on
@@ -431,7 +592,17 @@ export async function runFeaturePlan(deps: FeatureQuestionDeps, id: string): Pro
           { role: "user", content: `That answer did not fit the form: ${checksDetail}. Reply again with JSON only, exactly as described.` },
         );
       }
-      pause(`The feature model's checks did not fit the expected form ${MAX_FEATURE_PLAN_ATTEMPTS} times: ${checksDetail}.`);
+      if (rp) return pause(`The feature model's checks did not fit the expected form ${MAX_FEATURE_PLAN_ATTEMPTS} times: ${checksDetail}.`);
+      // FR116: keep the valid checks of the last answer in form and ask once for the jobs still without.
+      const { kept, missing } = keepValidChecks(lastInForm, list.jobs, library, keyedLibrary);
+      const feature_title = isObject(lastInForm) && nonEmpty(lastInForm.feature) ? lastInForm.feature : undefined;
+      if (missing.length === 0) {
+        const plan = planFromChecks(list.title, list.jobs, feature_title ?? "Feature checks", kept);
+        store.update(id, { state: "waiting_for_plan_approval", plan, title: plan.title });
+        return;
+      }
+      store.update(id, { checks_fixup: { title: list.title, jobs: list.jobs, kept, missing, ...(feature_title ? { feature_title } : {}) } });
+      await runFeatureChecksFixUp(deps, id);
     };
     const replan = feature.replan;
     const schema = replan ? featureReplanSchema() : featurePlanSchema();
