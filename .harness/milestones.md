@@ -2296,7 +2296,7 @@ T2 — wire tab bar into jobs.tsx + structure tests            Mid (sonnet), att
 
 ## M63e — Each feature card looks like the mockup closed and open, and the batch's full mobile suite passes
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2310,12 +2310,14 @@ C1
 
 ### As-Built
 
+.harness/as-built/M63e.md - RECORDED: 4 of 7 files attributed (3 untracked owner research entries unmapped), C1 observed, 0 edges, no claim mismatches
+
 ### Acceptance Criteria
 
-- [ ] **M63e-AC1**: Mobile tests show a closed feature card's first row holds the title, then its project only under "All", then a ▸ at the right end; under it the feature's request in grey cut to at most two lines with "…"; then the per-job bar with three clearly different shades for done / running / not started; then one row with the state in words on the left (including "Job n of m: waiting for you") and "n of m checks pass" on the right; then "Tap to show its n jobs"; and the whole card is one tappable button (AC109).
-- [ ] **M63e-AC2**: Mobile tests show an open card shows ▾ and "Tap to hide its jobs", lists its planned jobs as rows at least 44 points tall (number, name, state, ›) inside one box with a rounded border, and shows the bordered "Open feature ›" button with teal text under that box (AC109).
-- [ ] **M63e-AC3**: Mobile tests show everything AC106 proves about the cards still holds: cards newest first and starting closed every time the screen opens, tapping opens and closes, a started job opens its existing job screen (latest attempt), a not-started job shows its planned request and what it builds on, and "Open feature ›" opens the existing feature screen (AC109).
-- [ ] **M63e-AC4**: End of batch (AC110): `cd mobile && bun run typecheck` and the full mobile `bun test` suite pass with counts recorded; every existing test edited since M63d's Baseline pins the replaced tab or card look (pill-style tabs; the old card layout) and is listed by file and test name in Evidence, no other existing test was edited without the owner's OK, and `git diff <M63d Baseline> HEAD -- server/` is empty (server code not changed).
+- [x] **M63e-AC1**: Mobile tests show a closed feature card's first row holds the title, then its project only under "All", then a ▸ at the right end; under it the feature's request in grey cut to at most two lines with "…"; then the per-job bar with three clearly different shades for done / running / not started; then one row with the state in words on the left (including "Job n of m: waiting for you") and "n of m checks pass" on the right; then "Tap to show its n jobs"; and the whole card is one tappable button (AC109).
+- [x] **M63e-AC2**: Mobile tests show an open card shows ▾ and "Tap to hide its jobs", lists its planned jobs as rows at least 44 points tall (number, name, state, ›) inside one box with a rounded border, and shows the bordered "Open feature ›" button with teal text under that box (AC109).
+- [x] **M63e-AC3**: Mobile tests show everything AC106 proves about the cards still holds: cards newest first and starting closed every time the screen opens, tapping opens and closes, a started job opens its existing job screen (latest attempt), a not-started job shows its planned request and what it builds on, and "Open feature ›" opens the existing feature screen (AC109).
+- [x] **M63e-AC4**: End of batch (AC110): `cd mobile && bun run typecheck` and the full mobile `bun test` suite pass with counts recorded; every existing test edited since M63d's Baseline pins the replaced tab or card look (pill-style tabs; the old card layout) and is listed by file and test name in Evidence, no other existing test was edited without the owner's OK, and `git diff <M63d Baseline> HEAD -- server/` is empty (server code not changed).
 
 ### Baseline
 
@@ -2336,6 +2338,8 @@ C1
 - git diff 23c278fdfff4e39ecae0510df4f13523c82a949e HEAD -- server/ (expect empty)
 
 ### Review
+
+- Cycle 1: PASS (tier Mid, sonnet, reason ORDINARY_IMPLEMENTATION; diff 3cc808b3..032d9fc3; AC1/AC2/AC3/AC4 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL; mobile typecheck 0, full mobile 1373/0 (110 files), server diff empty, no pre-existing test edited; non-blocking notes: last job row in box also has a bottom border; look proven from source/style helpers, owner look-check at M64 step 0)
 
 ### Review Cycles
 
