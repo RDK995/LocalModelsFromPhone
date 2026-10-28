@@ -22,13 +22,14 @@ afterAll(() => rmSync(base, { recursive: true, force: true }), 60000);
 const JOB = "job-model:test";
 const ENOUGH = JSON.stringify({ enough: true });
 const HEAD = 'import assert from "node:assert/strict";\nimport { Then } from "@cucumber/cucumber";\n';
-const scenarioN = (n: number) => ({
-  name: "Shout at Ann",
+const scenarioN = (n: number, name = "Shout at Ann") => ({
+  name,
+  label: "new",
   given: [{ phrase: "the name {string}", args: ["Ann"] }],
   when: [{ phrase: "I greet them", args: [] }],
   then: [{ new_step: `the loud greeting number ${n} reads "HELLO, ANN!"` }],
 });
-const scenariosN = (n: number) => JSON.stringify({ feature: "Greeting", scenarios: [scenarioN(n)] });
+const scenariosN = (n: number, name = "Shout at Ann") => JSON.stringify({ feature: "Greeting", scenarios: [scenarioN(n, name)] });
 const stepsN = (n: number) =>
   JSON.stringify({
     files: [
@@ -44,19 +45,13 @@ const GREET_LOUD = "export function greet(name: string, loud = false): string {\
 const FIX = JSON.stringify({ action: "edit", path: "src/greet.ts", content: GREET_LOUD });
 const FINISH = JSON.stringify({ action: "finish", summary: "done" });
 const NO_QUESTIONS = JSON.stringify({ questions: [] });
-const featureCheck = (name: string) => ({
-  name,
-  label: "new",
-  given: [{ phrase: "the name {string}", args: ["Ann"] }],
-  when: [{ phrase: "I greet them", args: [] }],
-  then: [{ new_step: "the greeting is in capital letters" }],
-});
-const planOf = (jobs: number) =>
+// M63j / FR113: job 1's own feature check is the very scenario its scripted proposal carries (step number n); job 2's is "Shout at Bob" (step number 2)
+const planOf = (jobs: number, n: number) =>
   JSON.stringify({
     too_big: false,
     title: "Shout option",
     jobs: Array.from({ length: jobs }, (_, i) => ({ title: `Job ${i + 1}`, request: `Do the change number ${i + 1}`, builds_on: i === 0 ? [] : [i] })),
-    checks: { feature: "Shout option", scenarios: [featureCheck("Shout at Ann"), featureCheck("Shout at Bob")] },
+    checks: { feature: "Shout option", scenarios: jobs === 1 ? [scenarioN(n)] : [scenarioN(n), scenarioN(2, "Shout at Bob")] },
   });
 
 let replies: string[] = [];
@@ -147,7 +142,7 @@ const settled = (j: any) => !["running", "queued", "clarifying"].includes(j.stat
 
 /** A feature with `jobs` planned jobs whose first job (written as shout step number `n`) has reached ready_for_sign_off. */
 async function featureWithJobReady(jobs: number, n: number): Promise<{ id: string; jobId: string }> {
-  replies = [ENOUGH, ...planAndChecks(planOf(jobs))];
+  replies = [ENOUGH, ...planAndChecks(planOf(jobs, n))];
   const made = await post("/v1/features", { project: "demo", description: "Add a shout option" });
   expect(made.status).toBe(201);
   const id = ((await made.json()) as any).id as string;
@@ -181,7 +176,7 @@ describe("a feature job's sign-off approval moves the feature on (M57-T2, FR104)
     const tip = git("rev-parse", jobBranch);
     expect(git("rev-parse", `ken-code/feature-${id}`)).not.toBe(tip);
 
-    replies = [NO_QUESTIONS, scenariosN(2)];
+    replies = [NO_QUESTIONS, scenariosN(2, "Shout at Bob")];
     const res = await post(`/v1/jobs/${jobId}/sign-off/approve`);
     expect(res.status).toBe(200);
     expect(((await res.json()) as any).state).toBe("approved");

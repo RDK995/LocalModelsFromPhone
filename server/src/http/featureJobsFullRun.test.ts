@@ -23,6 +23,7 @@ const ENOUGH = JSON.stringify({ enough: true });
 const HEAD = 'import assert from "node:assert/strict";\nimport { Then } from "@cucumber/cucumber";\n';
 const scenarioN = (n: number) => ({
   name: "Shout at Ann",
+  label: "new",
   given: [{ phrase: "the name {string}", args: ["Ann"] }],
   when: [{ phrase: "I greet them", args: [] }],
   then: [{ new_step: `the loud greeting number ${n} reads "HELLO, ANN!"` }],
@@ -43,6 +44,7 @@ const scenarios2 = JSON.stringify({
   scenarios: [
     {
       name: BYE,
+      label: "new",
       given: [{ phrase: "the name {string}", args: ["Bob"] }],
       when: [{ phrase: "I greet them", args: [] }],
       then: [{ new_step: 'the greeting number 2 ending in a question mark reads "Hello, Bob?"' }],
@@ -67,13 +69,8 @@ const GREET_LOUD = "export function greet(name: string, loud = false): string {\
 const FIX = JSON.stringify({ action: "edit", path: "src/greet.ts", content: GREET_LOUD });
 const FINISH = JSON.stringify({ action: "finish", summary: "done" });
 const NO_QUESTIONS = JSON.stringify({ questions: [] });
-const featureCheck = (name: string) => ({
-  name,
-  label: "new",
-  given: [{ phrase: "the name {string}", args: ["Ann"] }],
-  when: [{ phrase: "I greet them", args: [] }],
-  then: [{ new_step: "the greeting is in capital letters" }],
-});
+// M63j / FR113: each job's own feature check is the very scenario its scripted proposal carries (job 1: Ann, job 2: Bob)
+const featureCheck = (name: string) => (name === "Shout at Ann" ? scenarioN(1) : JSON.parse(scenarios2).scenarios[0]);
 const planOf = (jobs: number) =>
   JSON.stringify({
     too_big: false,

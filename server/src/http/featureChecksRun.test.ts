@@ -4,6 +4,7 @@ import { tmpdir } from "os";
 import { join } from "path";
 import { spawnSync } from "child_process";
 import { createServer, setValidToken, type OllamaStateClient } from "./server";
+import { FeatureStore, type FeaturePlan } from "../jobs/featureStore";
 import { createProject } from "../jobs/createProject";
 import { GenerationManager } from "../generations/manager";
 import { ModelManager } from "../models/manager";
@@ -163,6 +164,7 @@ const makeServer = (dir: string, featureChecks: boolean) =>
     },
   });
 let server = makeServer("on", true);
+let featureStore = new FeatureStore(join(base, "on", "features"));
 const extra: Array<{ stop: (force?: boolean) => unknown }> = [server];
 afterAll(() => extra.forEach((s) => s.stop(true)));
 const post = (path: string, body?: unknown) =>
@@ -187,6 +189,11 @@ async function featureWithJobReady(jobs: number, n: number): Promise<{ id: strin
   expect(made.status).toBe(201);
   const id = ((await made.json()) as any).id as string;
   await waitFor(`/v1/features/${id}`, (f) => f.state === "waiting_for_plan_approval", "waiting_for_plan_approval");
+  // M63j / FR113: this test's checks include one built to fail and one that cannot run yet (FR107: progress never blocks), so no job can own them.
+  // The plan is stored as a plan made before FR112 is (no check_jobs): its jobs have no checks of their own and all its checks stay progress.
+  const stored = featureStore.get(id)!;
+  const { check_jobs: _checkJobs, ...legacyPlan } = stored.plan as FeaturePlan;
+  featureStore.update(id, { plan: legacyPlan });
   replies = [NO_QUESTIONS, scenariosN(n)];
   const approved = (await (await post(`/v1/features/${id}/plan/approve`)).json()) as any;
   expect(approved.progress).toBe(`job 1 of ${jobs}`);
@@ -287,6 +294,7 @@ describe("feature checks run after each approved feature job (M59-T2, FR107)", (
 
   it("with featureChecks off an approval records no check runs", async () => {
     server = makeServer("off", false);
+    featureStore = new FeatureStore(join(base, "off", "features"));
     extra.push(server);
     const { id, jobId } = await featureWithJobReady(1, 5);
     expect((await post(`/v1/jobs/${jobId}/sign-off/approve`)).status).toBe(200);

@@ -176,7 +176,8 @@ describe("a feature job's proposal is offered the feature checks' steps (M59-T3,
     const id = ((await made.json()) as any).id as string;
     await waitFor(`/v1/features/${id}`, (f) => f.state === "waiting_for_plan_approval", "waiting_for_plan_approval");
     const p0 = proposalCalls().length;
-    replies = [REWRITE, NO_QUESTIONS, scenariosN(1)];
+    /** M63j / FR113: the job's proposal carries both of its own feature checks word for word, labelled new. */
+    replies = [REWRITE, NO_QUESTIONS, JSON.stringify({ feature: "Greeting", scenarios: [featureCheck("Shout at Ann"), featureCheck("Shout at Bob")] })];
     expect((await post(`/v1/features/${id}/plan/approve`)).status).toBe(200);
     const f = await waitFor(`/v1/features/${id}`, (x) => (x.jobs ?? []).length === 1, "job 1 listed");
     const jobId = f.jobs[0].id as string;
