@@ -215,6 +215,12 @@ async function pausedOnJob2(jobs: number, n: number): Promise<{ id: string; job1
 }
 
 const newList = (n: number) => JSON.stringify({ jobs: [{ title: `New job ${n}`, request: `Do the new change ${n}`, builds_on: [1] }, { title: `New job ${n}b`, request: `Do the other new change ${n}`, builds_on: [1, 2] }] });
+/** M63i / FR112: the checks reply to a re-plan: one check for each new job from..from+count-1, named with `tag` so it is unique. */
+const newChecks = (from: number, count: number, tag: string) =>
+  JSON.stringify({
+    feature: "Shout option",
+    scenarios: Array.from({ length: count }, (_, i) => ({ ...featureCheck(`New check ${tag} for job ${from + i}`), job: from + i })),
+  });
 const replanCalls = () => fake.requests.filter((r) => r.path === "/api/chat" && String(r.body?.messages?.[0]?.content).includes("re-planning part of a feature"));
 
 describe("a paused feature is re-planned (M60-T4, FR106)", () => {
@@ -245,7 +251,7 @@ describe("a paused feature is re-planned (M60-T4, FR106)", () => {
     const tip = git("rev-parse", `ken-code/feature-${id}`);
     expect(tip).toBe(git("rev-parse", `ken-code/${job1}`));
     const calls = replanCalls().length;
-    replies = [newList(1)];
+    replies = [newList(1), newChecks(2, 2, "1")];
     const res = await post(`/v1/features/${id}/replan`);
     expect(res.status).toBe(200);
     const answer = (await res.json()) as any;
@@ -276,7 +282,11 @@ describe("a paused feature is re-planned (M60-T4, FR106)", () => {
     expect(ok.progress).toBe("job 2 of 3");
     expect(ok.branch).toBe(before.branch);
     expect(ok.base_commit).toBe(before.base_commit);
-    expect(ok.plan.checks).toEqual(before.plan.checks);
+    // FR112: the kept jobs' checks (job 1's) stay as they were, then the checks scripted for the new jobs 2 and 3
+    const kept = before.plan.checks.scenarios.filter((_: any, i: number) => before.plan.check_jobs[i] < 2);
+    expect(ok.plan.checks.scenarios.slice(0, kept.length)).toEqual(kept);
+    expect(ok.plan.checks.scenarios.map((s: any) => s.name)).toEqual([...kept.map((s: any) => s.name), "New check 1 for job 2", "New check 1 for job 3"]);
+    expect(ok.plan.check_jobs).toEqual([...before.plan.check_jobs.filter((j: number) => j < 2), 2, 3]);
     expect(ok.plan.jobs).toEqual([before.plan.jobs[0], ...waiting.replan.proposed]);
     expect(ok.replan).toBeUndefined();
     expect(ok.paused_job).toBeUndefined();
@@ -300,12 +310,12 @@ describe("a paused feature is re-planned (M60-T4, FR106)", () => {
   it("M60-AC4: the 3rd rejected re-planned list returns the feature to paused, not to not agreed", async () => {
     const { id } = await pausedOnJob2(3, 52);
     const before = await feature(id);
-    replies = [newList(1)];
+    replies = [newList(1), newChecks(2, 2, "1")];
     expect((await post(`/v1/features/${id}/replan`)).status).toBe(200);
     for (let k = 1; k <= 3; k++) {
       const w = await waitFor(`/v1/features/${id}`, (x) => x.state === "waiting_for_plan_approval", "waiting_for_plan_approval");
       expect(w.replan.rejections.length).toBe(k - 1);
-      replies = [newList(k + 1)];
+      replies = [newList(k + 1), newChecks(2, 2, String(k + 1))];
       const rej = await post(`/v1/features/${id}/plan/reject`, { note: `Not that, try ${k}` });
       expect(rej.status).toBe(200);
       const body = (await rej.json()) as any;
