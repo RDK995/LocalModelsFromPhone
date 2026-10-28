@@ -1,0 +1,11 @@
+commit: 9f26b4203f99ddae32a448be38d68195d7de5e0d
+command: cd mobile && bun test src/ui/featureJobChecksFeature.test.ts src/app-routing/featureJobChecksFeature.structure.test.ts src/ui/featureJobChecks.test.ts src/app-routing/featureJobChecks.structure.test.ts src/ui/featureFinish.test.ts src/ui/featurePlan.test.ts src/app-routing/featurePlan.structure.test.ts src/app-routing/featureFinish.structure.test.ts src/app-routing/featureScreen.structure.test.ts && bun run typecheck && bunx eslint --max-warnings 0 src/ui/featureJobChecks.ts src/ui/featureFinish.ts src/ui/featureJobChecksFeature.test.ts src/app-routing/featureJobChecksFeature.structure.test.ts "src/app/feature/[id].tsx"
+---
+bun test v1.4.0 (1381054db)
+
+ 58 pass
+ 0 fail
+ 164 expect() calls
+Ran 58 tests across 9 files. [15.00ms]
+$ tsc --noEmit
+EXIT_STATUS=0

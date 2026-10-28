@@ -33,7 +33,7 @@ import {
   sendFeatureEnough,
   waitingQuestion,
 } from "@/ui/featureScreen";
-import { planJobChecks } from "@/ui/featureJobChecks";
+import { featureJobChecks, planJobChecks } from "@/ui/featureJobChecks";
 import { featureJobRows, planView, sendFeatureStop, sendPlanApprove, sendPlanReject } from "@/ui/featurePlan";
 import {
   STOP_CONFIRM_MESSAGE,
@@ -120,6 +120,7 @@ export default function FeatureScreen() {
   const question = waitingQuestion(feature);
   const plan = planView(feature);
   const jobChecks = planJobChecks(feature);
+  const runJobChecks = featureJobChecks(feature);
   const jobRows = featureJobRows(feature);
   const checks = checksView(feature);
   const pauseChoices = pauseChoicesView(feature);
@@ -387,14 +388,27 @@ export default function FeatureScreen() {
                 </Text>
               )}
               {jobRows.map((r) => (
-                <TouchableOpacity
-                  key={r.id}
-                  style={[styles.choice, { borderColor: look.segmentBorder, backgroundColor: look.background }]}
-                  onPress={() => router.push(`/job/${r.id}`)}
-                  testID={`feature-job-${r.number}`}
-                >
-                  <Text style={[font, { color: look.segmentText }]}>{r.label}</Text>
-                </TouchableOpacity>
+                <View key={r.id}>
+                  <TouchableOpacity
+                    style={[styles.choice, { borderColor: look.segmentBorder, backgroundColor: look.background }]}
+                    onPress={() => router.push(`/job/${r.id}`)}
+                    testID={`feature-job-${r.number}`}
+                  >
+                    <Text style={[font, { color: look.segmentText }]}>{r.label}</Text>
+                  </TouchableOpacity>
+                  {(runJobChecks?.get(r.number) ?? []).length > 0 && (
+                    <Text style={[styles.line, font, { color: look.text }]}>Checks:</Text>
+                  )}
+                  {(runJobChecks?.get(r.number) ?? []).map((t, i) => (
+                    <Text
+                      key={i}
+                      style={[styles.line, font, { color: look.textSecondary }]}
+                      testID={`feature-job-${r.number}-check-${i}`}
+                    >
+                      {t}
+                    </Text>
+                  ))}
+                </View>
               ))}
             </View>
           )}

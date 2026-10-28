@@ -4,7 +4,9 @@
  * the server's stepText/keyed (server/src/jobs/scenarios.ts).
  */
 
-import type { FeatureView } from "@shared/api";
+import type { FeatureCheckResult, FeatureView } from "@shared/api";
+
+import { RESULT_WORDS } from "@/ui/featureFinish";
 
 const PLACEHOLDER = /\{[^{}]*\}/g;
 
@@ -55,12 +57,18 @@ export function scenarioText(scenario: unknown): string {
   return lines.join("\n");
 }
 
-function group(scenarios: unknown[], jobs: number[], keep: (job: number) => boolean, into: Map<number, string[]>): void {
+function group(
+  scenarios: unknown[],
+  jobs: number[],
+  keep: (job: number) => boolean,
+  into: Map<number, string[]>,
+  line: (scenario: unknown) => string = scenarioText
+): void {
   scenarios.forEach((s, i) => {
     const job = jobs[i];
     if (job === undefined || !keep(job)) return;
     const list = into.get(job) ?? [];
-    list.push(scenarioText(s));
+    list.push(line(s));
     into.set(job, list);
   });
 }
@@ -84,5 +92,38 @@ export function planJobChecks(f: FeatureView): Map<number, string[]> | null {
   group(p.checks.scenarios, p.check_jobs, (job) => job < replan.from_index, out);
   const pc = replan.proposed_checks;
   if (pc !== undefined) group(pc.proposal.scenarios, pc.check_jobs, (job) => job >= replan.from_index, out);
+  return out;
+}
+
+/** The latest feature-check run's result per check name, or none when no run ran. */
+function latestResults(f: FeatureView): Map<string, { result: FeatureCheckResult; detail?: string }> {
+  const runs = f.check_runs ?? [];
+  const latest = runs[runs.length - 1];
+  return new Map((latest?.results ?? []).map((r) => [r.name, { result: r.result, detail: r.detail }]));
+}
+
+/** A check's text, its first line (the name) suffixed with the latest result in words, as the checks list words them. */
+function withResult(scenario: unknown, results: Map<string, { result: FeatureCheckResult; detail?: string }>): string {
+  const text = scenarioText(scenario);
+  const name = isObject(scenario) && typeof scenario.name === "string" ? scenario.name : null;
+  const r = name === null ? undefined : results.get(name);
+  if (r === undefined) return text;
+  const [first, ...rest] = text.split("\n");
+  const detail = r.detail !== undefined && r.detail !== "" ? ` — ${r.detail}` : "";
+  return [`${first}: ${RESULT_WORDS[r.result]}${detail}`, ...rest].join("\n");
+}
+
+/**
+ * Job number -> texts of that job's checks for a feature past plan approval (FR112), each
+ * with its latest feature-check result when a run has one. Null when there is no plan, the
+ * plan is too big, it predates FR112 (no `check_jobs`), or the plan still waits for approval.
+ */
+export function featureJobChecks(f: FeatureView): Map<number, string[]> | null {
+  if (f.state === "waiting_for_plan_approval" || f.plan === undefined || f.plan.too_big) return null;
+  const p = f.plan;
+  if (p.check_jobs === undefined) return null;
+  const results = latestResults(f);
+  const out = new Map<number, string[]>();
+  group(p.checks.scenarios, p.check_jobs, () => true, out, (s) => withResult(s, results));
   return out;
 }

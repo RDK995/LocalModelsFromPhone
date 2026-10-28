@@ -2375,7 +2375,7 @@ Cycle 1: PASS — reviewer tier sonnet (Mid; T1-T2 Mid/sonnet; ORDINARY_IMPLEMEN
 
 ## M63l — On the phone each job's checks show under that job on the plan and feature screens, and the batch's full server and mobile suites pass
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -2396,6 +2396,8 @@ C1, C2
 - [ ] **M63l-AC3**: End of batch (AC116): `cd server && bun run typecheck` and the full server suite (run in foreground groups), and `cd mobile && bun run typecheck` and the full mobile `bun test` suite, pass with counts recorded; every existing test edited since M63h's Baseline pins the behaviour FR112-FR114 replace and is listed by file and test name in Evidence, and no other existing test was edited without the owner's OK.
 
 ### Baseline
+
+be77e381b9c123998acfd871d71ad46df6ef800b on m63l-checks-under-each-job (branched from 76b2b7fb on m63k-new-projects-start-empty; baseline commit archives M63j detail only)
 
 ### Evidence
 

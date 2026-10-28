@@ -15,7 +15,7 @@ export interface CheckRow {
   text: string;
 }
 
-const RESULT_WORDS: Record<FeatureCheckResult, string> = {
+export const RESULT_WORDS: Record<FeatureCheckResult, string> = {
   pass: "Passes",
   fail: "Fails",
   not_yet_runnable: "Not yet runnable",
