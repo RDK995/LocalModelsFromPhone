@@ -77,7 +77,7 @@ export type FeatureModelChat = (
   messages: Array<{ role: "system" | "user" | "assistant"; content: string }>,
   format: Record<string, unknown>,
   attempt: number,
-  step?: "feature_question" | "feature_plan" | "feature_rewrite",
+  step?: "feature_question" | "feature_plan" | "feature_checks" | "feature_rewrite",
   onWait?: (waiting: boolean) => void,
   /** FR108: receives the call's FR41 log line (the same object that is logged). */
   onLog?: (line: Record<string, unknown>) => void

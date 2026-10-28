@@ -407,6 +407,8 @@ export interface FeaturePlanView {
   checks: { feature: string; scenarios: unknown[] };
   checks_feature: string;
   checks_text: string;
+  /** FR112: check_jobs[i] is the 1-based number of the job checks.scenarios[i] checks. Absent on plans made before FR112. */
+  check_jobs?: number[];
 }
 /** FR103: the "too big" answer with a suggested split. */
 export interface FeatureTooBigPlanView {
@@ -460,6 +462,8 @@ export interface FeatureView {
   jobs?: Array<{ id: string; title: string; /** FR108: how the job ended; approved, stuck, not agreed or thrown away. */ outcome?: "approved" | "stuck" | "not_agreed" | "thrown_away"; /** FR106: the 1-based plan job number; entries without it are at position + 1. */ index?: number; /** FR108: when the job ended (ISO time). */ ended_at?: string }>;
   /** FR108: every job made for the feature: the handoff note and the planned and rewritten request, with the time. */
   job_requests?: Array<{ index: number; job_id: string; planned_request: string; request_rewrite: { outcome: "rewritten" } | { outcome: "fell_back"; reason: string }; handoff_note: string; /** FR108: the exact request the job was made with (the planned request when the rewrite fell back). */ rewritten_request?: string; at: string }>;
+  /** FR108 / FR112: every checks-call answer, accepted or refused, with the job list it was asked for. */
+  checks_proposals?: Array<{ at: string; attempt: number; jobs: Array<{ title: string; request: string; builds_on: number[] }>; answer: unknown; accepted: boolean; detail?: string }>;
   /** FR108: every feature-model call: its FR41 log line (step, model, attempt, wall_ms, outcome, ...) with the time. */
   model_calls?: Array<{ at: string; line: Record<string, unknown> }>;
   /** FR106: the job that paused the feature (only when a feature job not finishing paused it). */

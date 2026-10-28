@@ -31,6 +31,8 @@ export interface FeaturePlan {
   /** The checks rendered into well-formed .feature text. */
   checks_feature: string;
   checks_text: string;
+  /** FR112: check_jobs[i] is the 1-based number of the job checks.scenarios[i] checks. Absent on plans made before FR112. */
+  check_jobs?: number[];
 }
 /** FR103: the answer "too big", with a suggested split into smaller features. */
 export interface FeatureTooBigPlan {
@@ -76,6 +78,8 @@ export interface Feature {
   plan?: FeaturePlan | FeatureTooBigPlan;
   /** FR103: plans the owner rejected, each with their note (written by plan rejection). */
   plan_rejections?: { plan: FeaturePlan | FeatureTooBigPlan; note: string; /** FR108: when the owner rejected it. */ at?: string }[];
+  /** FR108 / FR112: every checks-call answer, accepted or refused (the parsed JSON, or the raw text if it did not parse), with the job list it was asked for. Never removed. */
+  checks_proposals?: { at: string; attempt: number; jobs: FeaturePlanJob[]; answer: unknown; accepted: boolean; detail?: string }[];
   /** FR108: when the owner approved the plan (so `plan` is the approved list). */
   plan_approved_at?: string;
   /** FR104: the git branch made in the project folder when the plan was approved. */

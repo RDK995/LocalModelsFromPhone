@@ -3698,7 +3698,7 @@ export class JobService {
     messages: Array<{ role: "system" | "user" | "assistant"; content: string }>,
     format: Record<string, unknown>,
     attempt: number,
-    step: "feature_question" | "feature_plan" | "feature_rewrite" = "feature_question",
+    step: "feature_question" | "feature_plan" | "feature_checks" | "feature_rewrite" = "feature_question",
     onWait?: (waiting: boolean) => void,
     onLog?: (line: Record<string, unknown>) => void
   ): Promise<string> {

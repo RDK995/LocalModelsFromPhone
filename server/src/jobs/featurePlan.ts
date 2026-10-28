@@ -1,6 +1,7 @@
 /**
- * FR103: the feature model's planning call. One call returns a plan (title, 1-6 small jobs, 2-4 feature checks) or a "too big"
- * answer with a suggested split. The validator never throws; `runFeaturePlan` asks up to 3 times and moves the feature on.
+ * FR103 / FR112: the feature model's planning calls. The plan call returns a job list (title, 1-6 small jobs) or a "too big"
+ * answer with a suggested split; the checks call then writes 1-2 feature checks per job. The validators never throw;
+ * `runFeaturePlan` asks each call up to 3 times and moves the feature on.
  */
 
 import { buildFeatureQuestionPrompt, featureWaitSignal, type FeatureQuestionDeps } from "./featureQuestions";
@@ -11,21 +12,18 @@ import { readServerStepLibrary } from "./stepLibrary";
 
 /** FR103: a plan holds at most this many jobs; a bigger feature is answered "too big". */
 export const MAX_FEATURE_JOBS = 6;
-export const MIN_FEATURE_CHECKS = 2;
-export const MAX_FEATURE_CHECKS = 4;
+/** FR112: a job has 1 to this many feature checks. */
+const MAX_CHECKS_PER_JOB = 2;
 /** FR103: a plan that fails the check is asked again; this many tries in all. */
 export const MAX_FEATURE_PLAN_ATTEMPTS = 3;
-/** checkProposal accepts at most this many scenarios at a time (FR66); a plan may have up to MAX_FEATURE_CHECKS. */
+/** checkProposal accepts at most this many scenarios at a time (FR66); a plan may have more. */
 const CHECK_CHUNK = 3;
 
 type Schema = Record<string, unknown>;
 
-/** Sent to Ollama as `format`; loose on purpose, the code check is the real one. The checks use FR66's scenario schema. */
-export function featurePlanSchema(library: string[]): Schema {
-  const checks = JSON.parse(JSON.stringify(proposalSchema(library))) as Schema;
-  const scenarios = (checks.properties as Schema).scenarios as Schema;
-  scenarios.maxItems = MAX_FEATURE_CHECKS;
-  scenarios.minItems = MIN_FEATURE_CHECKS;
+/** Sent to Ollama as `format`; loose on purpose, the code check is the real one. FR112: the plan call holds no checks. */
+/** `_library` is unused since FR112 (the plan call holds no checks); kept so callers need not change. */
+export function featurePlanSchema(_library?: string[]): Schema {
   return {
     type: "object",
     properties: {
@@ -39,12 +37,21 @@ export function featurePlanSchema(library: string[]): Schema {
           required: ["title", "request", "builds_on"],
         },
       },
-      checks,
       reason: { type: "string" },
       suggested_split: { type: "array", items: { type: "string" } },
     },
     required: ["too_big"],
   };
+}
+
+/** FR112: the schema of the checks call: FR66's proposal schema, each scenario also naming its job by number. */
+export function featureChecksSchema(library: string[]): Schema {
+  const schema = JSON.parse(JSON.stringify(proposalSchema(library))) as Schema;
+  const scenarios = (schema.properties as Schema).scenarios as Schema;
+  const item = scenarios.items as Schema;
+  (item.properties as Schema).job = { type: "integer" };
+  item.required = [...((item.required as string[] | undefined) ?? []), "job"];
+  return schema;
 }
 
 /** FR106: the schema of a re-plan reply: only the new jobs. */
@@ -65,14 +72,17 @@ export function featureReplanSchema(): Schema {
   };
 }
 
-export type FeaturePlanReply = { ok: true; plan: FeaturePlan | FeatureTooBigPlan } | { ok: false; detail: string };
+/** FR112: the plan call's good answer: a title and the job list, no checks yet. */
+export type FeatureJobList = { too_big: false; title: string; jobs: FeaturePlanJob[] };
+export type FeaturePlanReply = { ok: true; plan: FeatureJobList | FeatureTooBigPlan } | { ok: false; detail: string };
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const nonEmpty = (v: unknown): v is string => typeof v === "string" && v.trim() !== "";
 const bad = (detail: string): { ok: false; detail: string } => ({ ok: false, detail });
 
-/** Checks the model's answer. Never throws; a refusal carries the problem in plain words. */
-export function validateFeaturePlan(value: unknown, library: string[], keyedLibrary?: Parameters<typeof checkProposal>[2]): FeaturePlanReply {
+/** Checks the plan call's answer (a stray `checks` key is ignored). Never throws; a refusal carries the problem in plain words. */
+/** `_library` is unused since FR112 (checks are validated by validateFeatureChecks); kept so callers need not change. */
+export function validateFeaturePlan(value: unknown, _library?: string[]): FeaturePlanReply {
   try {
     if (!isObject(value)) return bad("the answer was not a JSON object");
     if (value.too_big === true) {
@@ -86,7 +96,7 @@ export function validateFeaturePlan(value: unknown, library: string[], keyedLibr
     if (!Array.isArray(value.jobs) || value.jobs.length === 0) return bad("the plan has no jobs");
     const n = value.jobs.length;
     if (n > MAX_FEATURE_JOBS) return bad(`there are ${n} jobs, more than ${MAX_FEATURE_JOBS}`);
-    const jobs: FeaturePlan["jobs"] = [];
+    const jobs: FeaturePlanJob[] = [];
     for (const [i, j] of value.jobs.entries()) {
       const at = i + 1;
       if (!isObject(j) || !nonEmpty(j.title)) return bad(`job ${at} has no title`);
@@ -100,32 +110,55 @@ export function validateFeaturePlan(value: unknown, library: string[], keyedLibr
       }
       jobs.push({ title: j.title.trim(), request: j.request.trim(), builds_on: [...(raw as number[])] });
     }
-    const checks = value.checks;
-    if (!isObject(checks) || !Array.isArray(checks.scenarios)) return bad("the feature checks are missing");
-    const count = checks.scenarios.length;
-    if (count < MIN_FEATURE_CHECKS || count > MAX_FEATURE_CHECKS) return bad(`there are ${count} feature checks, not ${MIN_FEATURE_CHECKS} to ${MAX_FEATURE_CHECKS}`);
-    const names = checks.scenarios.map((s) => (isObject(s) ? s.name : undefined));
+    return { ok: true, plan: { too_big: false, title: value.title.trim(), jobs } };
+  } catch {
+    return bad("the answer could not be read");
+  }
+}
+
+export type FeatureChecksReply =
+  | { ok: true; proposal: Proposal; check_jobs: number[]; checks_feature: string; checks_text: string }
+  | { ok: false; detail: string };
+
+/**
+ * FR112: checks the checks call's answer against the job list: every scenario names one job by number, each job has 1 or 2
+ * checks, names are unique, and the scenarios fit FR66's form. Never throws; a refusal carries the problem in plain words.
+ */
+export function validateFeatureChecks(value: unknown, jobs: FeaturePlanJob[], library: string[], keyedLibrary?: Parameters<typeof checkProposal>[2]): FeatureChecksReply {
+  try {
+    if (!isObject(value) || !Array.isArray(value.scenarios)) return bad("the feature checks are missing");
+    const n = jobs.length;
+    const list = value.scenarios as unknown[];
+    const check_jobs: number[] = [];
+    const perJob = new Array<number>(n + 1).fill(0);
+    for (const s of list) {
+      const name = isObject(s) && typeof s.name === "string" ? s.name : "";
+      const jobNo = isObject(s) ? s.job : undefined;
+      if (typeof jobNo !== "number" || !Number.isInteger(jobNo)) return bad(`check "${name}" names no job`);
+      if (jobNo < 1 || jobNo > n) return bad(`check "${name}" names job ${jobNo}, which is not a job in the plan (1 to ${n})`);
+      perJob[jobNo]++;
+      check_jobs.push(jobNo);
+    }
+    for (let j = 1; j <= n; j++) {
+      if (perJob[j] === 0) return bad(`job ${j} has no feature check`);
+      if (perJob[j] > MAX_CHECKS_PER_JOB) return bad(`job ${j} has ${perJob[j]} feature checks, more than ${MAX_CHECKS_PER_JOB}`);
+    }
+    const names = list.map((s) => (isObject(s) ? s.name : undefined));
     if (new Set(names).size !== names.length) return bad("two feature checks have the same name");
+    const stripped = list.map((s) => {
+      const { job: _job, ...rest } = s as Record<string, unknown>;
+      return rest;
+    });
     const scenarios: Proposal["scenarios"] = [];
     let title = "";
-    for (let from = 0; from < count; from += CHECK_CHUNK) {
-      const checked = checkProposal({ feature: checks.feature, scenarios: checks.scenarios.slice(from, from + CHECK_CHUNK) }, library, keyedLibrary);
+    for (let from = 0; from < stripped.length; from += CHECK_CHUNK) {
+      const checked = checkProposal({ feature: value.feature, scenarios: stripped.slice(from, from + CHECK_CHUNK) }, library, keyedLibrary);
       if (!checked.ok) return bad(`the feature checks do not fit the scenario form: ${checked.reason}`);
       title = checked.value.feature;
       scenarios.push(...checked.value.scenarios);
     }
     const proposal: Proposal = { feature: title, scenarios };
-    return {
-      ok: true,
-      plan: {
-        too_big: false,
-        title: value.title.trim(),
-        jobs,
-        checks: proposal,
-        checks_feature: renderFeature(proposal),
-        checks_text: renderPlainText(proposal).text,
-      },
-    };
+    return { ok: true, proposal, check_jobs, checks_feature: renderFeature(proposal), checks_text: renderPlainText(proposal).text };
   } catch {
     return bad("the answer could not be read");
   }
@@ -168,16 +201,29 @@ export const FEATURE_PLAN_INSTRUCTION =
   'A feature that needs more than 6 jobs must be answered "too big" with a suggested split into smaller features instead of a list. ' +
   "Each job's request is written in plain words, as an owner would type it into New job. " +
   '"builds_on" names earlier jobs only, by their 1-based number in the list (an empty list for none). ' +
-  "Give 2-4 feature checks as Given/When/Then scenarios describing the finished feature, using library phrases where they fit. " +
-  'Reply with JSON only: either {"too_big": false, "title": "...", "jobs": [{"title": "...", "request": "...", "builds_on": []}], "checks": {"feature": "...", "scenarios": [...]}} ' +
+  'Reply with JSON only: either {"too_big": false, "title": "...", "jobs": [{"title": "...", "request": "...", "builds_on": []}]} ' +
   'or {"too_big": true, "reason": "...", "suggested_split": ["..."]}.';
 
-/** The user message: the question prompt, then any plans the owner rejected earlier with their notes. */
-export async function buildFeaturePlanPrompt(feature: Feature, folder: string, jobsDir: string): Promise<string> {
+/** FR112: the system message of the checks call. */
+export const FEATURE_CHECKS_INSTRUCTION =
+  "You are writing the feature checks for a feature of a software project, from the job list below. " +
+  "For EACH job write 1-2 feature checks as Given/When/Then scenarios (the scenario form), each naming in \"job\" the one job, by its 1-based number, whose visible result it checks. " +
+  "Check only what the jobs build. You may use new step phrases (\"new_step\") where no library phrase fits, but you must not use a library phrase that checks something else. " +
+  'Reply with JSON only, in the shape {"feature": "...", "scenarios": [{"name": "...", "job": 1, "label": "new", "given": [...], "when": [...], "then": [...]}]}.';
+
+/** FR112: the user message of the checks call: the question prompt, the job list and any rejected plans' notes. */
+export async function buildFeatureChecksPrompt(feature: Feature, folder: string, jobsDir: string, jobs: FeaturePlanJob[]): Promise<string> {
   const base = await buildFeatureQuestionPrompt(feature, folder, jobsDir);
-  const rejections = feature.plan_rejections ?? [];
-  if (rejections.length === 0) return base;
-  const text = rejections
+  const list = jobs.map((j, i) => `${i + 1}. ${j.title}: ${j.request} (builds on: ${j.builds_on.length > 0 ? j.builds_on.join(", ") : "none"})`).join("\n");
+  const parts = [base, `The job list:\n${list}`];
+  const notes = rejectedPlansText(feature);
+  if (notes) parts.push(`Plans the owner has already rejected, with their notes:\n${notes}`);
+  return parts.join("\n\n");
+}
+
+/** The earlier rejected plans with the owner's notes, or "" when there are none. */
+function rejectedPlansText(feature: Feature): string {
+  return (feature.plan_rejections ?? [])
     .map((r, i) => {
       const p = r.plan;
       const what = p.too_big
@@ -186,6 +232,13 @@ export async function buildFeaturePlanPrompt(feature: Feature, folder: string, j
       return `Rejected plan ${i + 1}:\n${what}\nThe owner's note: ${r.note}`;
     })
     .join("\n\n");
+}
+
+/** The user message: the question prompt, then any plans the owner rejected earlier with their notes. */
+export async function buildFeaturePlanPrompt(feature: Feature, folder: string, jobsDir: string): Promise<string> {
+  const base = await buildFeatureQuestionPrompt(feature, folder, jobsDir);
+  const text = rejectedPlansText(feature);
+  if (text === "") return base;
   return `${base}\n\nPlans the owner has already rejected, with their notes:\n${text}`;
 }
 
@@ -259,7 +312,7 @@ export async function runFeaturePlan(deps: FeatureQuestionDeps, id: string): Pro
       folderPhrases = [];
     }
     const library = [...new Set([...folderPhrases, ...serverPhrases])];
-    let keyedLibrary;
+    let keyedLibrary: Parameters<typeof checkProposal>[2];
     if (language === "python") {
       let entries: Awaited<ReturnType<typeof readStepLibraryEntries>> = [];
       try {
@@ -269,8 +322,45 @@ export async function runFeaturePlan(deps: FeatureQuestionDeps, id: string): Pro
       }
       keyedLibrary = [...entries, ...serverPhrases.map((pattern) => ({ keyword: "any" as const, pattern }))];
     }
+    // FR112: the checks call, made after the plan call returned a job list; same attempts and re-ask as the plan call.
+    const runChecksCall = async (list: FeatureJobList): Promise<void> => {
+      const current = stillPlanning();
+      if (!current) return;
+      const checksSchema = featureChecksSchema(library);
+      const checkMessages: Array<{ role: "system" | "user" | "assistant"; content: string }> = [
+        { role: "system", content: FEATURE_CHECKS_INSTRUCTION },
+        { role: "user", content: await buildFeatureChecksPrompt(current, folder, deps.jobsDir, list.jobs) },
+      ];
+      let checksDetail = "";
+      for (let attempt = 1; attempt <= MAX_FEATURE_PLAN_ATTEMPTS; attempt++) {
+        const content = await deps.chat(checkMessages, checksSchema, attempt, "feature_checks", featureWaitSignal(deps, id, stillPlanning), featureCallLogger(store, id));
+        let parsed: unknown;
+        try {
+          parsed = JSON.parse(content);
+        } catch {
+          parsed = undefined;
+        }
+        const reply = validateFeatureChecks(parsed, list.jobs, library, keyedLibrary);
+        const fresh = stillPlanning();
+        if (!fresh) return; // late reply: the feature has moved on
+        const entry = { at: new Date().toISOString(), attempt, jobs: list.jobs, answer: parsed === undefined ? content : parsed, accepted: reply.ok, ...(reply.ok ? {} : { detail: reply.detail }) };
+        const checks_proposals = [...(fresh.checks_proposals ?? []), entry];
+        if (reply.ok) {
+          const plan: FeaturePlan = { too_big: false, title: list.title, jobs: list.jobs, checks: reply.proposal, checks_feature: reply.checks_feature, checks_text: reply.checks_text, check_jobs: reply.check_jobs };
+          store.update(id, { state: "waiting_for_plan_approval", plan, title: plan.title, checks_proposals });
+          return;
+        }
+        store.update(id, { checks_proposals });
+        checksDetail = reply.detail;
+        checkMessages.push(
+          { role: "assistant", content },
+          { role: "user", content: `That answer did not fit the form: ${checksDetail}. Reply again with JSON only, exactly as described.` },
+        );
+      }
+      pause(`The feature model's checks did not fit the expected form ${MAX_FEATURE_PLAN_ATTEMPTS} times: ${checksDetail}.`);
+    };
     const replan = feature.replan;
-    const schema = replan ? featureReplanSchema() : featurePlanSchema(library);
+    const schema = replan ? featureReplanSchema() : featurePlanSchema();
     const messages: Array<{ role: "system" | "user" | "assistant"; content: string }> = replan
       ? [
           { role: "system", content: FEATURE_REPLAN_INSTRUCTION },
@@ -304,10 +394,14 @@ export async function runFeaturePlan(deps: FeatureQuestionDeps, id: string): Pro
         );
         continue;
       }
-      const reply = validateFeaturePlan(parsed, library, keyedLibrary);
+      const reply = validateFeaturePlan(parsed);
       if (reply.ok) {
         if (!stillPlanning()) return; // late reply: the feature has moved on
-        store.update(id, reply.plan.too_big ? { state: "waiting_for_plan_approval", plan: reply.plan } : { state: "waiting_for_plan_approval", plan: reply.plan, title: reply.plan.title });
+        if (reply.plan.too_big) {
+          store.update(id, { state: "waiting_for_plan_approval", plan: reply.plan });
+          return;
+        }
+        await runChecksCall(reply.plan);
         return;
       }
       detail = reply.detail;

@@ -20,22 +20,22 @@ const plan = (over: Record<string, unknown> = {}) => ({
 const checks = (n: number) => ({ feature: "Shout option", scenarios: Array.from({ length: n }, (_, i) => scenario(`Check ${i + 1}`)) });
 
 describe("validateFeaturePlan (M55, FR103)", () => {
-  it("accepts a good plan and renders the checks into .feature text", () => {
+  it("accepts a good plan: title and jobs, no checks", () => {
     const r = validateFeaturePlan(plan(), LIB);
     expect(r.ok).toBe(true);
     if (r.ok && !r.plan.too_big) {
       expect(r.plan.jobs.length).toBe(2);
-      expect(r.plan.checks_feature.startsWith("Feature:")).toBe(true);
-      expect(r.plan.checks_feature.match(/Scenario:/g)?.length).toBe(2);
-      expect(r.plan.checks_feature).toContain("Given ");
-      expect(r.plan.checks_text).toContain("Feature:");
+      expect(r.plan.title).toBe("Shout option");
+      expect("checks" in r.plan).toBe(false);
     }
   });
 
-  it("accepts four feature checks", () => {
-    const r = validateFeaturePlan(plan({ checks: checks(4) }), LIB);
-    expect(r.ok).toBe(true);
-    if (r.ok && !r.plan.too_big) expect(r.plan.checks_feature.match(/Scenario:/g)?.length).toBe(4);
+  it("M63h: a stray checks key in the plan answer is ignored and never stored", () => {
+    for (const stray of [undefined, 3, checks(1), checks(5)]) {
+      const r = validateFeaturePlan(plan({ checks: stray }), LIB);
+      expect(r.ok).toBe(true);
+      if (r.ok && !r.plan.too_big) expect("checks" in r.plan).toBe(false);
+    }
   });
 
   it("refuses seven jobs, naming the count", () => {
@@ -56,23 +56,13 @@ describe("validateFeaturePlan (M55, FR103)", () => {
     if (!r.ok) expect(r.detail).toContain("job 2 builds on job 9");
   });
 
-  it("refuses one feature check and five feature checks", () => {
-    for (const n of [1, 5]) {
-      const r = validateFeaturePlan(plan({ checks: checks(n) }), LIB);
-      expect(r.ok).toBe(false);
-      if (!r.ok) expect(r.detail).toContain(`there are ${n} feature checks, not 2 to 4`);
-    }
-  });
-
   it("refuses empty titles, requests, no jobs and checks that break the scenario rules; never throws", () => {
     expect(validateFeaturePlan(plan({ title: " " }), LIB).ok).toBe(false);
     expect(validateFeaturePlan(plan({ jobs: [] }), LIB).ok).toBe(false);
     expect(validateFeaturePlan(plan({ jobs: [{ title: "", request: "x", builds_on: [] }] }), LIB).ok).toBe(false);
     expect(validateFeaturePlan(plan({ jobs: [{ title: "x", request: "", builds_on: [] }] }), LIB).ok).toBe(false);
     expect(validateFeaturePlan(plan({ jobs: [{ title: "x", request: "y", builds_on: [1.5] }] }), LIB).ok).toBe(false);
-    const broken = validateFeaturePlan(plan({ checks: { feature: "F", scenarios: [{ name: "a" }, scenario("b")] } }), LIB);
-    expect(broken.ok).toBe(false);
-    for (const v of [undefined, null, 5, "x", [], { too_big: "yes" }, plan({ checks: 3 })]) expect(validateFeaturePlan(v, LIB).ok).toBe(false);
+    for (const v of [undefined, null, 5, "x", [], { too_big: "yes" }]) expect(validateFeaturePlan(v, LIB).ok).toBe(false);
   });
 
   it("accepts a too-big answer with a split and refuses one without a reason or split", () => {
@@ -89,6 +79,7 @@ describe("validateFeaturePlan (M55, FR103)", () => {
     expect(FEATURE_PLAN_INSTRUCTION).toContain("too big");
     const schema = featurePlanSchema(LIB) as any;
     expect(schema.properties.too_big).toBeDefined();
-    expect(schema.properties.checks.properties.scenarios.maxItems).toBe(4);
+    expect(schema.properties.checks).toBeUndefined();
+    expect(FEATURE_PLAN_INSTRUCTION).not.toContain("feature checks");
   });
 });
