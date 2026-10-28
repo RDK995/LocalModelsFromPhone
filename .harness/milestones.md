@@ -2334,7 +2334,7 @@ C1
 
 ## M63h — A feature's plan is written in two calls - the job list first, then 1-2 checks per job that each name the job they check
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -2350,11 +2350,11 @@ C4, C7, C16
 
 ### Acceptance Criteria
 
-- [ ] **M63h-AC1**: Server tests with a scripted fake Ollama, driven through the feature HTTP routes, show the plan call's answer carries no checks and a separate checks call runs after it, given the owner's description and answers, the code map, the step library phrases and scenario names, and the job list; the proposed plan holds 1-2 checks per job in FR66's Given/When/Then form, each naming its job by number, and GET /v1/features/<id> carries each check's job number (AC113).
-- [ ] **M63h-AC2**: Server tests show a "too big" answer from the plan call runs no checks call (AC113).
-- [ ] **M63h-AC3**: Server tests show a checks answer with a job that has no check or more than 2, a check naming no job or an unknown job, two checks with the same name, or a check failing FR66's form is each refused and asked again, and a third bad answer pauses the feature with its reason; each call has FR101's schema check, attempts and log line (AC113).
-- [ ] **M63h-AC4**: Server tests show a rejection with a note runs both calls again and the checks call is given the new job list (AC113).
-- [ ] **M63h-AC5**: Server tests show the feature record (FR108) holds every checks call and every set of checks proposed (AC113).
+- [x] **M63h-AC1**: Server tests with a scripted fake Ollama, driven through the feature HTTP routes, show the plan call's answer carries no checks and a separate checks call runs after it, given the owner's description and answers, the code map, the step library phrases and scenario names, and the job list; the proposed plan holds 1-2 checks per job in FR66's Given/When/Then form, each naming its job by number, and GET /v1/features/<id> carries each check's job number (AC113).
+- [x] **M63h-AC2**: Server tests show a "too big" answer from the plan call runs no checks call (AC113).
+- [x] **M63h-AC3**: Server tests show a checks answer with a job that has no check or more than 2, a check naming no job or an unknown job, two checks with the same name, or a check failing FR66's form is each refused and asked again, and a third bad answer pauses the feature with its reason; each call has FR101's schema check, attempts and log line (AC113).
+- [x] **M63h-AC4**: Server tests show a rejection with a note runs both calls again and the checks call is given the new job list (AC113).
+- [x] **M63h-AC5**: Server tests show the feature record (FR108) holds every checks call and every set of checks proposed (AC113).
 
 ### Baseline
 
@@ -2362,7 +2362,25 @@ C4, C7, C16
 
 ### Evidence
 
+- M63h-AC1: server/src/http/featurePlanChecks.test.ts "M63h-AC1: a plan call without checks, then a checks call carrying everything..." (plan call's format has no checks; the 2nd request is the checks call; its user message holds the description, the answers, the code map, the step library phrases, the scenario names and the job list; GET /v1/features/<id> plan.check_jobs [1,2] aligned with plan.checks.scenarios) - .harness/evidence/M63h-T1-verifier.log (18/0 across 3 files, tsc 0)
+- M63h-AC2: featurePlanChecks.test.ts "M63h-AC2: a too-big plan answer makes no checks call" - .harness/evidence/M63h-T1-verifier.log
+- M63h-AC3: featurePlanChecks.test.ts "M63h-AC3: each bad checks answer is asked again..." (job with no check, job with 3, check with no job, unknown job, same name, bad FR66 form; corrective note in the next request; one feature_plan and feature_checks log lines per attempt) and "M63h-AC3: three bad checks answers pause..." (pause_reason "The feature model's checks did not fit the expected form 3 times: two feature checks have the same name."); server/src/jobs/featureChecksCall.test.ts "M63h-AC3: refuses each fault in plain words" - .harness/evidence/M63h-T1-verifier.log
+- M63h-AC4: featurePlanChecks.test.ts "M63h-AC4: rejecting a plan with a note runs both calls again..." (2nd checks request carries the new job list and the note, not the old list) - .harness/evidence/M63h-T1-verifier.log
+- M63h-AC5: featurePlanChecks.test.ts "M63h-AC5: the record holds every checks call..." (model_calls feature_checks lines; checks_proposals refused and accepted answers kept after a rejection) - .harness/evidence/M63h-T1-verifier.log
+- Existing feature tests re-run after the change: 85/0 across 18 files (two halves 39/0 + 46/0) and server typecheck 0 - .harness/evidence/M63h-T2-verifier.log
+- Existing tests edited in M63h (all under AC116 owner OK 2026-10-28; verifiers judged every hunk, no kept-behaviour assertion loosened, nothing skipped):
+  - one planning call returning checks / 2-4 per feature (T1), server/src/jobs/featurePlan.test.ts: "accepts a good plan and renders the checks into .feature text" renamed "accepts a good plan: title and jobs, no checks" (rendering assertions moved to featureChecksCall.test.ts; adds title + no checks key); "accepts four feature checks" replaced by "M63h: a stray checks key in the plan answer is ignored and never stored"; "refuses one feature check and five feature checks" deleted (2-4 rule, now job-level refusals in M63h-AC3); "refuses empty titles, requests, no jobs and checks that break the scenario rules; never throws" lost its broken-check assertion and the plan({checks: 3}) input (other invalid inputs kept); "the instruction carries the small-job guidance and the schema allows both answers" maxItems 4 -> schema has no checks and the instruction no "feature checks".
+  - added checks-call reply (T2): a planAndChecks(plan) helper in 15 files under server/src/http/ (featureChecksRun, featureJobCheckSteps, featureJobHandoffPrompts, featureJobs, featureJobsApprove, featureJobsFullRun, featurePause, featurePlan, featurePlanApproval, featureRecord, featureReplan, featureRestart, featureRetrySkip, featureRewrite, featureStop .test.ts) returns [plan, checks reply] from the old plan's checks with a job number each (a job left without one gets a copy of the first check named "<name> (job N)"; at most 2 per job); every test scripting a plan reply now scripts both; featureRestart.test.ts's fake routes the checks system message to the next scripted reply without counting it as a planning call.
+  - request count / index shifted by the checks call (T2): featurePlan.test.ts "M55-AC1: after 'That's enough' one planning call is made; ..." 1 -> 2 and body index last -> second-to-last; "M55-AC1: after the model's enough reply exactly one planning call follows" 2 -> 3; "M55-AC1: after the 8th answer one planning call follows" 9 -> 10; featurePlanApproval.test.ts lastBody helper reads length-2 (used by "M55-AC3: a too-big answer cannot be approved; ..." count 1 -> 2 and "M55-AC4: three rejections end the feature ..."); featureRecord.test.ts "M59-AC4: a finished two-job feature's JSON file holds every part FR108 lists" featureCalls 6 -> 8 and the step list gains "feature_checks" after each "feature_plan".
+  - 2-4 per feature rule (T2): featurePlan.test.ts "M55-AC2: each bad plan is asked again ..." ONE_CHECK and FIVE_CHECKS rows removed (covered by featurePlanChecks.test.ts M63h-AC3 NO_CHECK_FOR_2 / THREE_FOR_1); "M55-AC2: three bad plans pause the feature with the problem in words" third bad plan ONE_CHECK -> UNKNOWN and expected words "1 feature checks" -> "job 2 builds on job 9" (ONE_CHECK is no longer a bad plan under FR112; the test still proves three bad plans pause with the reason in words - verifier flagged it as borderline, judged in category: it pinned the 2-4 rule); ONE_CHECK/FIVE_CHECKS constants removed in featurePlan.test.ts and featurePlanApproval.test.ts.
+- Tasks: T1 two-call planning, validator, record, HTTP tests (Mid/sonnet, ORDINARY_IMPLEMENTATION), attempt 3 PASS, verifier PASS, 3c2d0aad. T2 existing tests script the checks call (Cheap/haiku, BOUNDED_LOW_RISK), attempt 1 CONTINUE (handoff, no rung spent) -> continuation 1 PASS, verifier PASS, 13942f92. No phone change; re-plan path unchanged (M63i).
+
 ### Validation
+
+- cd server && bun test src/http/featurePlanChecks.test.ts src/jobs/featurePlan.test.ts src/jobs/featureChecksCall.test.ts && bun run typecheck
+- cd server && bun test src/http/featurePlan.test.ts src/http/featurePlanApproval.test.ts src/http/featureReplan.test.ts src/http/featureJobs.test.ts src/http/featureRewrite.test.ts src/http/featureRestart.test.ts src/http/featureJobsFullRun.test.ts src/http/featureRecord.test.ts src/http/featureRetrySkip.test.ts (about 2 min, foreground)
+- cd server && bun test src/http/featureStop.test.ts src/http/featureJobCheckSteps.test.ts src/http/featurePause.test.ts src/http/featureJobHandoffPrompts.test.ts src/http/featureChecksRun.test.ts src/http/featureJobsApprove.test.ts src/jobs/featureChecks.test.ts src/jobs/featureHandoff.test.ts src/http/featurePlanChecks.test.ts (about 1.5 min, foreground)
+- Full server and mobile suites run once at the end of the batch (AC116, M63l); not run here.
 
 ### Review
 
@@ -2374,6 +2392,10 @@ C4, C7, C16
 
 - Size/shape: 5 criteria (run it); shape OK (server tests through the real feature HTTP routes with a scripted fake Ollama, as M55). Operational signals: none.
 - Ordering: Planned 2026-10-28 after requirements commit 4624df1e (FR112-FR114, AC113-AC116, AC105 amended), inserted before M64 (suffixed after M63g, not renumbered). Order M63h (server: planning becomes a plan call then a checks call, 1-2 checks per job each naming its job, refusals, too big, send back, record; AC113 server part) -> M63i (server: re-plan the rest keeps approved jobs' checks, writes new jobs' checks only, drops removed jobs' checks; AC113 re-plan part) -> M63j (server: each feature job's scenario proposal must carry its feature checks word for word as new, they gate ready-for-sign-off and join the project's scenarios; AC114) -> M63k (server: starter kits carry tools only and every command passes on an empty project; AC115) -> M63l (phone: each job's checks shown under that job on the plan and feature screens, AC113 mobile part; then the batch's server and mobile typecheck and full suites, AC116) -> M64 (Mac readiness re-check; a server restart is needed because M63h-M63k change server code and is done only with the owner's OK; then live phone redo from step 0 in a new, empty TypeScript project, AC105 amended). The data shape (checks naming their job) comes first because M63i, M63j and M63l all build on it; FR113 (jobs proving their checks, the job pipeline change most likely to be wrong) comes before the independent kit change; the phone slice comes last on settled routes and carries the batch-closing suites, as M63, M63c, M63e and M63g did.
+- OPTIONAL: validateFeaturePlan and featurePlanSchema keep an unused optional _library parameter so existing call sites compile (T1).
+- OPTIONAL: the planAndChecks helper comment in 15 test files still says round-robin; it also copies the first check as "<name> (job N)" for a job left without one (T2).
+- OPTIONAL: server/src/jobs/featurePlan.test.ts "refuses empty titles, requests, no jobs and checks that break the scenario rules; never throws" keeps "checks" in its name after its checks assertions moved (T1).
+- OPTIONAL: featureRestart.test.ts's new checks route answers "{}" for a non-string queued reply (T2).
 
 ## M63i — Re-planning the rest of a feature keeps the approved jobs' checks, writes checks for the new jobs only, and drops checks of removed jobs
 

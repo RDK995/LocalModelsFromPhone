@@ -41829,7 +41829,7 @@
         "FR112"
       ],
       "traces": "FR112, FR101, FR102, FR103, FR108, FR66, AC113, AC116",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "30b0e59dfb769df12ae3a3ad6476b5a54ae9b00d on m63h-two-call-feature-plan",
@@ -41839,31 +41839,41 @@
           "id": "M63h-AC1",
           "text": "Server tests with a scripted fake Ollama, driven through the feature HTTP routes, show the plan call's answer carries no checks and a separate checks call runs after it, given the owner's description and answers, the code map, the step library phrases and scenario names, and the job list; the proposed plan holds 1-2 checks per job in FR66's Given/When/Then form, each naming its job by number, and GET /v1/features/<id> carries each check's job number (AC113).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/featurePlanChecks.test.ts 'M63h-AC1: a plan call without checks, then a checks call carrying everything...' (plan format has no checks; 2nd request is the checks call; its user message has description, answers, code map src/greet.ts, library phrase, scenario name, job list; GET plan.check_jobs [1,2]) - .harness/evidence/M63h-T1-verifier.log"
+          ]
         },
         {
           "id": "M63h-AC2",
           "text": "Server tests show a \"too big\" answer from the plan call runs no checks call (AC113).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "featurePlanChecks.test.ts 'M63h-AC2: a too-big plan answer makes no checks call' - .harness/evidence/M63h-T1-verifier.log"
+          ]
         },
         {
           "id": "M63h-AC3",
           "text": "Server tests show a checks answer with a job that has no check or more than 2, a check naming no job or an unknown job, two checks with the same name, or a check failing FR66's form is each refused and asked again, and a third bad answer pauses the feature with its reason; each call has FR101's schema check, attempts and log line (AC113).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "featurePlanChecks.test.ts 'M63h-AC3: each bad checks answer is asked again...' (six refusals, corrective note, feature_plan + feature_checks log lines) and 'M63h-AC3: three bad checks answers pause...'; server/src/jobs/featureChecksCall.test.ts 'M63h-AC3: refuses each fault in plain words' - .harness/evidence/M63h-T1-verifier.log"
+          ]
         },
         {
           "id": "M63h-AC4",
           "text": "Server tests show a rejection with a note runs both calls again and the checks call is given the new job list (AC113).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "featurePlanChecks.test.ts 'M63h-AC4: rejecting a plan with a note runs both calls again...' (2nd checks request carries the new job list and the note) - .harness/evidence/M63h-T1-verifier.log"
+          ]
         },
         {
           "id": "M63h-AC5",
           "text": "Server tests show the feature record (FR108) holds every checks call and every set of checks proposed (AC113).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "featurePlanChecks.test.ts 'M63h-AC5: the record holds every checks call...' (model_calls feature_checks lines; checks_proposals refused+accepted kept after rejection) - .harness/evidence/M63h-T1-verifier.log"
+          ]
         }
       ],
       "tasks": [
@@ -41898,14 +41908,41 @@
             "reason_code": "BOUNDED_LOW_RISK",
             "detail": "repetitive insertion of a checks-call reply into existing tests' fake-Ollama scripts; production code settled"
           },
-          "attempts": [],
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "CONTINUE",
+              "note": "handoff .harness/tasks/M63h-T2.md.handoff.md; no rung spent"
+            },
+            {
+              "attempt": 1,
+              "continuation": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M63h-T2-verifier.log",
+              "commit": "13942f92"
+            }
+          ],
           "packet": ".harness/tasks/M63h-T2.md"
         }
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
-      "follow_ups": [],
+      "validation": [
+        "cd server && bun test src/http/featurePlanChecks.test.ts src/jobs/featurePlan.test.ts src/jobs/featureChecksCall.test.ts && bun run typecheck",
+        "cd server && bun test src/http/featurePlan.test.ts src/http/featurePlanApproval.test.ts src/http/featureReplan.test.ts src/http/featureJobs.test.ts src/http/featureRewrite.test.ts src/http/featureRestart.test.ts src/http/featureJobsFullRun.test.ts src/http/featureRecord.test.ts src/http/featureRetrySkip.test.ts (~2 min)",
+        "cd server && bun test src/http/featureStop.test.ts src/http/featureJobCheckSteps.test.ts src/http/featurePause.test.ts src/http/featureJobHandoffPrompts.test.ts src/http/featureChecksRun.test.ts src/http/featureJobsApprove.test.ts src/jobs/featureChecks.test.ts src/jobs/featureHandoff.test.ts src/http/featurePlanChecks.test.ts (~1.5 min)"
+      ],
+      "follow_ups": [
+        "OPTIONAL: validateFeaturePlan and featurePlanSchema keep an unused optional _library parameter so existing call sites compile (T1).",
+        "OPTIONAL: the planAndChecks helper comment in 15 test files still says round-robin; it also copies the first check as '<name> (job N)' for a job left without one (T2).",
+        "OPTIONAL: server/src/jobs/featurePlan.test.ts test 'refuses empty titles, requests, no jobs and checks that break the scenario rules; never throws' keeps 'checks' in its name after its checks assertions moved (T1).",
+        "OPTIONAL: featureRestart.test.ts's new checks route answers '{}' for a non-string queued reply (T2)."
+      ],
       "complexity_signals": [],
       "ordering_decision": "Planned 2026-10-28 after requirements commit 4624df1e (FR112-FR114, AC113-AC116, AC105 amended), inserted before M64 (suffixed after M63g, not renumbered). Order M63h (server: planning becomes a plan call then a checks call, 1-2 checks per job each naming its job, refusals, too big, send back, record; AC113 server part) -> M63i (server: re-plan the rest keeps approved jobs' checks, writes new jobs' checks only, drops removed jobs' checks; AC113 re-plan part) -> M63j (server: each feature job's scenario proposal must carry its feature checks word for word as new, they gate ready-for-sign-off and join the project's scenarios; AC114) -> M63k (server: starter kits carry tools only and every command passes on an empty project; AC115) -> M63l (phone: each job's checks shown under that job on the plan and feature screens, AC113 mobile part; then the batch's server and mobile typecheck and full suites, AC116) -> M64 (Mac readiness re-check; a server restart is needed because M63h-M63k change server code and is done only with the owner's OK; then live phone redo from step 0 in a new, empty TypeScript project, AC105 amended). The data shape (checks naming their job) comes first because M63i, M63j and M63l all build on it; FR113 (jobs proving their checks, the job pipeline change most likely to be wrong) comes before the independent kit change; the phone slice comes last on settled routes and carries the batch-closing suites, as M63, M63c, M63e and M63g did.",
       "plan": null,
