@@ -124,6 +124,9 @@ unaided about 22% of the time, so a feature is built to pause cheaply and be res
 job and New feature forms both shown; the screen becomes two tabs, Features and Jobs, FR109–FR110.)
 (Amended 2026-10-28: the Jobs screen becomes one project's screen, reached only by tapping that
 project, with the project's name as its heading and no project filter row, FR111.)
+(Amended 2026-10-28: at the M64 phone run's plan approval the feature checks only re-tested the
+starter kit's sample greeting and none of the planned screen; the checks are now written from the
+job list, each job proves its own checks, and new projects start with no sample code, FR112–FR114.)
 
 ## Functional Requirements
 
@@ -599,6 +602,8 @@ project, with the project's name as its heading and no project filter row, FR111
   kit: a uv-managed virtual environment, pytest, pyright, ruff and a Gherkin runner (behave or
   pytest-bdd). The kit's tools are installed on the Mac once, as setup. A name already used, or an
   existing folder, is refused. No model takes part in creating a project.
+  (Amended 2026-10-28 by FR114: kits carry the tools only, with no sample code, unit test or
+  scenario.)
 - [FR65] **Asking for a job, and the queue.** In Ken Code, "New job" asks for a project from FR63's
   list and the change in the owner's words. Jobs are kept on the Mac and survive the phone closing
   and the server restarting. One job runs at a time; approved jobs wait in a queue in the order they
@@ -1066,6 +1071,9 @@ project, with the project's name as its heading and no project filter row, FR111
   approves, or rejects with a note and the model plans again with the note; after 3 rejections the
   feature is *not agreed*. A "too big" answer can only be rejected with a note or the feature
   stopped. Nothing in the project changes before approval.
+  (Amended 2026-10-28 by FR112: the job list and the feature checks come from two calls, the
+  checks written from the list, 1–2 per job instead of 2–4 per feature; a rejection with a note
+  rewrites both.)
 - [FR104] **The feature copy, and jobs built from it.** On approval the server creates the
   feature branch `ken-code/feature-<feature id>` in the project from its current commit
   (uncommitted changes in the owner's folder are not included). The feature's jobs then run one
@@ -1101,6 +1109,8 @@ project, with the project's name as its heading and no project filter row, FR111
   feature**: the feature is *stopped* and its branch kept with every approved job. The owner can
   also stop a feature at any time from its screen; a job running at that moment is stopped as
   FR73's Stop does and then thrown away. A feature never deletes its branch.
+  (Amended 2026-10-28 by FR112: re-plan the rest keeps the approved jobs' checks and writes new
+  checks for the new jobs only; "feature checks unchanged" no longer holds.)
 - [FR107] **Feature checks show progress, never block.** After each feature job is approved, and
   once more when the last one is, the server runs the feature checks against the feature branch's
   latest commit in a temporary worktree, with the project's scenario command and the step library
@@ -1109,6 +1119,9 @@ project, with the project's name as its heading and no project filter row, FR111
   stop, pause or fail a feature, and are never added to the project's own scenarios. Each feature
   job's scenario proposal (FR66) is offered the feature checks' step phrases as allowed new steps,
   so jobs can make them runnable.
+  (Amended 2026-10-28 by FR113: each feature job must include its own feature checks in its
+  scenario proposal and make them pass, so they do become project scenarios; the progress run
+  above is unchanged.)
 - [FR108] **Finishing, the record, and the phone.** When the last job is approved, the feature is
   *done*: its screen shows the final feature-check result and names the feature branch; nothing is
   merged or pushed. Each feature keeps a record on the Mac: the description, questions and
@@ -1196,6 +1209,45 @@ project, with the project's name as its heading and no project filter row, FR111
   * *Accepted side effect:* a job whose project is not in the Mac's project list (formerly shown
     only under "All") is no longer visible on the phone; it stays on the Mac unchanged.
   Phone only; no server change.
+- [FR112] **Feature checks are written from the job list** (added 2026-10-28, owner during the
+  M64 phone run at plan approval: "The checks should be the checks for the plans that have been
+  generated for that feature"; amends FR101, FR103 and FR106).
+  * *Two calls:* planning (FR103) becomes two feature-model calls, each with FR101's schema check,
+    attempts and log line. The plan call returns the title and the job list, or "too big", as
+    today, and no checks. Only when it returns a list does the checks call run: it is given the
+    owner's description and answers, the code map, the step library phrases and scenario names
+    (FR102), and the job list, and returns for each job 1–2 feature checks in FR66's
+    Given/When/Then form, each naming the one job (by its number) whose visible result it checks.
+    It is told to check only what the jobs build, that it may use new step phrases, and not to use
+    a library phrase that checks something else.
+  * *Refused and asked again* (FR101's attempts, then *paused* with the reason): a job with no
+    check or more than 2; a check naming no job or an unknown job; two checks with the same name;
+    a check failing FR66's form. The 2–4 per feature rule of FR103 is replaced by 1–2 per job.
+  * *Rejected with a note* (FR103): both calls run again; the checks call is given the new list.
+  * *Re-plan the rest* (FR106): the approved jobs' checks are kept unchanged; after the re-plan
+    call, the checks call writes checks for the new jobs only (given the kept checks as well as
+    the whole list); checks of jobs dropped by the re-plan are removed. The new list and its new
+    checks are shown and approved together as FR106 says.
+  * *Phone:* the plan screen and the feature screen show each job's checks under that job.
+  The feature record (FR108) keeps every checks call and every set of checks proposed.
+- [FR113] **Each feature job proves its own checks** (added 2026-10-28; amends FR104 and FR107).
+  A feature job's scenario proposal (FR66) must contain that job's feature checks (FR112) word
+  for word, labelled *new*; the model may add other scenarios as FR66 allows. A proposal that
+  leaves one out or changes it is refused and asked again as FR66 does with other bad proposals.
+  They then go through the job's check approval, red gate, work and FR69's checks like any other
+  new scenario, so the job reaches *ready for sign-off* only when they pass, and on approval they
+  are part of the project's scenarios. A job that needs a tool to test something (for example a
+  screen) asks for the package through the existing package request. FR107's progress run after
+  each approval is unchanged (a later job's checks show as failing or *not yet runnable* until
+  that job is done).
+- [FR114] **New projects start empty** (added 2026-10-28, owner: "This is a new project it
+  shouldn't have visibility of any old code it should essentially be an empty repo"; amends
+  FR64). Both starter kits keep their tools, config and FR63 commands (typecheck, lint, unit
+  tests, scenarios) but carry no source code, unit test, scenario or step definition. On a new,
+  empty project each of the project's commands succeeds (no tests or scenarios counts as
+  passing), so creation still runs the kit's checks as today. The greeting sample is kept only
+  as a fixture of the Mac's own tests. Existing projects (such as test-frontend and m52-ts) are
+  not changed.
 
 ## Acceptance Criteria
 
@@ -1994,6 +2046,12 @@ All proven against the live Mac Studio and Ollama, not mocks.
     (Amended 2026-10-28, FR111: redone from step 0 again after AC111–AC112 pass; the owner reaches
     the Jobs screen by tapping m52-ts on Projects, and step 0 also checks the heading shows the
     project's name and no project filter row is shown; same readiness check and restart OK rule.)
+    (Amended 2026-10-28, FR112–FR114: redone from step 0 again after AC113–AC116 pass, with the
+    owner's OK for the server restart this needs. Step 0 is now: create a new, empty TypeScript
+    project on the phone, check it has no sample code, and tap it; the feature asked for is a
+    front-end screen with a header, a text input box and a submit button; at plan approval the
+    owner checks every job has its own checks and each check is about what its job builds, and
+    if not, the run stops there and the owner decides what next.)
 106. **AC106** — Tabs and cards (FR109): mobile tests show the Jobs screen opens on the Features
     tab (from the menu and from a project tap), with Features left of Jobs and the filter applying
     to both; feature cards start closed and show title, per-job bar, state, "n of m checks pass"
@@ -2040,6 +2098,30 @@ All proven against the live Mac Studio and Ollama, not mocks.
     under "All") may be updated to FR111 (owner OK 2026-10-28, "Yes, update them"); each such edit
     is listed by file and test name in the evidence. No other existing test is edited without the
     owner's OK. Server code is not changed.
+113. **AC113** — Checks from the job list (FR112): server tests with a scripted fake Ollama show:
+    the plan call carries no checks and the checks call runs after it, given the job list; a
+    "too big" answer runs no checks call; a job with no check or more than 2, a check naming no or
+    an unknown job, duplicate names and a malformed check are each refused and asked again, and a
+    third bad answer pauses the feature with its reason; a rejection with a note runs both calls
+    again; re-plan the rest keeps the approved jobs' checks, writes checks for the new jobs only
+    and drops checks of removed jobs; the record holds every checks call and proposal. Mobile
+    tests show each job's checks under that job on the plan and feature screens.
+114. **AC114** — Jobs prove their checks (FR113): server tests show a feature job's scenario
+    proposal missing one of its feature checks, or changing one, is refused and asked again; an
+    accepted proposal carries them labelled *new*; a job whose feature check fails does not reach
+    *ready for sign-off*; after approval the checks are in the project's scenarios on the feature
+    branch; FR107's progress run still reports pass, fail and not yet runnable.
+115. **AC115** — Empty new projects (FR114): server tests create a TypeScript and a Python
+    project from the kits and show no source, unit test, scenario or step definition beyond tools
+    and config, every project command exits successfully on the empty project, and creation adds
+    the project as today; tests that used the kit's greeting sample use the fixture copy and pass.
+116. **AC116** — End of batch for AC113–AC115: server typecheck and the full server suite, and
+    mobile typecheck and the full mobile suite, pass with counts recorded. Existing tests that pin
+    the replaced behaviour (one planning call returning checks; 2–4 checks per feature; checks
+    unchanged on re-plan; feature checks never added to the project's scenarios; the greeting
+    sample in new projects) may be updated to FR112–FR114 (owner OK 2026-10-28); each such edit is
+    listed by file and test name in the evidence. No other existing test is edited without the
+    owner's OK.
 
 ## Constraints
 
@@ -3173,6 +3255,27 @@ All proven against the live Mac Studio and Ollama, not mocks.
   phone. M52 defect A (empty "All" list) is moot, as "All" is removed. Made by Claude while
   writing (not shown to the owner): the empty-state words name the project; the back control is
   unchanged.
+- **2026-10-28 — Feature checks from the job list; empty new projects (FR112–FR114,
+  AC113–AC116, AC105 amended).** At plan approval in the M64 phone redo (project test-frontend,
+  feature 45b340bf; screenshots `.harness/evidence/M64/owner-session-2026-10-28c/`) the owner
+  found the 4-job plan builds a screen with a header, input and Greet button while its 3 feature
+  checks only re-test the kit's existing greet() through its three library steps: "This is the plan
+  and these are the feature checks. They have nothing to do with the plan and do not check
+  anything within it." Cause shown to the owner: one call wrote jobs and checks, told to use
+  library phrases where they fit; a re-plan keeps checks. Owner, verbatim: "The checks should be
+  the checks for the plans that have been generated for that feature". Round 1: "Checks written
+  after jobs (Recommended)" (rejected: same call, stricter rule); "Rewrite them too
+  (Recommended)" (rejected: keep them as they are); "Yes, each job proves its check
+  (Recommended)" (rejected: checks only show progress); on the plan wiring the button to the old
+  greeting the owner answered instead: "This is a new project it shouldn't have visibility of any
+  old code it should essentially be an empty repo". Round 2: "Empty, tools only (Recommended)"
+  (rejected: keep the sample); "A brand-new project (Recommended)" for the phone redo (rejected:
+  m52-ts as planned). Full interpretation shown and agreed: "Yes, write it down (Recommended)",
+  including 1–2 checks per job, approved jobs' checks kept on re-plan, checks becoming project
+  scenarios, the greeting sample kept as a test fixture, existing projects unchanged, OK to update
+  tests pinning the replaced behaviour, and the server restart needing the owner's OK. Made by
+  Claude while writing (not shown to the owner): checks name their job by its list number; the
+  checks call also sees the kept checks on re-plan; duplicate check names refused.
 
 ## Open Questions
 
