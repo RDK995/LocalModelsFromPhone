@@ -66,6 +66,9 @@ import {
   noFeaturesMessage,
   noSingleJobsMessage,
   singleJobsOnly,
+  tabBarStyle,
+  tabItemStyle,
+  tabLabelStyle,
   type JobsTab,
 } from "@/ui/jobsTabs";
 import { INITIAL_OPEN_CARDS, toFeatureCards, toggleOpenCard, type BarPart } from "@/ui/featureCards";
@@ -265,28 +268,19 @@ export default function JobsScreen() {
                   );
                 })}
               </View>
-              <View style={styles.filterRow}>
+              <View style={tabBarStyle(look)} testID="jobs-tab-bar">
                 {JOBS_TABS.map((t) => {
                   const selected = t.tab === tab;
                   return (
                     <TouchableOpacity
                       key={t.testID}
-                      style={[
-                        styles.choice,
-                        {
-                          borderColor: look.segmentBorder,
-                          backgroundColor: selected ? look.segmentSelected : look.background,
-                        },
-                      ]}
+                      style={tabItemStyle(look, selected)}
                       onPress={() => setTab(t.tab)}
                       accessibilityRole="tab"
+                      accessibilityState={{ selected }}
                       testID={t.testID}
                     >
-                      <Text
-                        style={[font, { color: selected ? look.segmentTextSelected : look.segmentText }]}
-                      >
-                        {t.label}
-                      </Text>
+                      <Text style={[font, tabLabelStyle(look, selected)]}>{t.label}</Text>
                     </TouchableOpacity>
                   );
                 })}
