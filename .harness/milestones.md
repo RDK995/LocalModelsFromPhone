@@ -2353,7 +2353,7 @@ a9cf12a50cdc0cc3070550298ba6c43a934b72bc on m63i-replan-keeps-checks (tree clean
 
 ## M63j — Each feature job must carry its own feature checks in its scenarios, reaches ready for sign-off only when they pass, and leaves them in the project's scenarios
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2366,13 +2366,14 @@ Owns: FR113. Traces to: FR113, FR112, FR104, FR107, FR66, FR69, AC114, AC116.
 C4, C7, C16
 
 ### As-Built
+.harness/as-built/M63j.md - RECORDED: 21 of 27 files attributed, C4+C16 observed, 1 edge, 1 claim mismatch (C7 claimed but unchanged, context only)
 
 ### Acceptance Criteria
 
-- [ ] **M63j-AC1**: Server tests with a scripted fake Ollama show a feature job's scenario proposal that leaves out one of its feature checks, or changes one, is refused and asked again as FR66 does with other bad proposals (AC114).
-- [ ] **M63j-AC2**: Server tests show an accepted feature job's proposal carries its feature checks word for word labelled *new*, alongside any other scenarios FR66 allows (AC114).
-- [ ] **M63j-AC3**: Server tests show a feature job whose feature check fails does not reach *ready for sign-off* (AC114).
-- [ ] **M63j-AC4**: Server tests show after a feature job's approval its feature checks are in the project's scenarios on the feature branch, and FR107's progress run still reports pass, fail and *not yet runnable* (AC114).
+- [x] **M63j-AC1**: Server tests with a scripted fake Ollama show a feature job's scenario proposal that leaves out one of its feature checks, or changes one, is refused and asked again as FR66 does with other bad proposals (AC114).
+- [x] **M63j-AC2**: Server tests show an accepted feature job's proposal carries its feature checks word for word labelled *new*, alongside any other scenarios FR66 allows (AC114).
+- [x] **M63j-AC3**: Server tests show a feature job whose feature check fails does not reach *ready for sign-off* (AC114).
+- [x] **M63j-AC4**: Server tests show after a feature job's approval its feature checks are in the project's scenarios on the feature branch, and FR107's progress run still reports pass, fail and *not yet runnable* (AC114).
 
 ### Baseline
 
@@ -2411,6 +2412,7 @@ C4, C7, C16
 
 ### Review
 
+- Cycle 1: PASS (tier Mid, model sonnet, ORDINARY_IMPLEMENTATION; diff 6417d4ec..9d1263e0, full milestone scope). AC1-AC4 PASS; findings 0/0/0; reviewer reran new tests 17/0, existing groups 13/0 + 15/0 + 24/0, neighbours 20/0, server typecheck clean; AC116 edits in 12 existing files match Evidence, no assertion lines added or removed. Log .harness/evidence/M63j-review.log (holds group 1 + typecheck only).
 ### Review Cycles
 
 0

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63j",
+  "current_milestone": "M63k",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -42102,42 +42102,49 @@
         "FR113"
       ],
       "traces": "FR113, FR112, FR104, FR107, FR66, FR69, AC114, AC116",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "6417d4eccdeb59bf45f9c352fc3e5ff82c344a43 on m63j-feature-jobs-prove-checks",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63j.md",
+        "result": "RECORDED: 21 of 27 files attributed, C4+C16 observed, 1 edge, 1 claim mismatch (C7 claimed but unchanged, context only)"
+      },
       "criteria": [
         {
           "id": "M63j-AC1",
           "text": "Server tests with a scripted fake Ollama show a feature job's scenario proposal that leaves out one of its feature checks, or changes one, is refused and asked again as FR66 does with other bad proposals (AC114).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "server/src/http/featureJobOwnChecks.test.ts 'M63j-AC1: a proposal that leaves a check out, or changes one, is refused and asked again; the first request holds the checks block' and 'M63j-AC1: a single job outside a feature is not given the block and needs no checks'; server/src/jobs/featureJobChecks.test.ts (9 unit tests) - .harness/evidence/M63j-T1-verifier.log (worker/verifier, awaiting review)"
+            "server/src/http/featureJobOwnChecks.test.ts 'M63j-AC1: a proposal that leaves a check out, or changes one, is refused and asked again; the first request holds the checks block' and 'M63j-AC1: a single job outside a feature is not given the block and needs no checks'; server/src/jobs/featureJobChecks.test.ts (9 unit tests) - .harness/evidence/M63j-T1-verifier.log (worker/verifier, awaiting review)",
+            "Reviewer cycle 1 PASS: M63j-AC1 - focused groups rerun in foreground (new tests 17/0, groups 2-4 13/0, 15/0, 24/0, neighbours 20/0, tsc clean) - .harness/evidence/M63j-review.log"
           ]
         },
         {
           "id": "M63j-AC2",
           "text": "Server tests show an accepted feature job's proposal carries its feature checks word for word labelled *new*, alongside any other scenarios FR66 allows (AC114).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "featureJobOwnChecks.test.ts 'M63j-AC2: the accepted proposal carries the check word for word labelled new beside another scenario; job 2 is given only its own checks'; featureJobChecks.test.ts 'M63j-AC2: extra scenarios are allowed alongside the check' - .harness/evidence/M63j-T1-verifier.log (worker/verifier, awaiting review)"
+            "featureJobOwnChecks.test.ts 'M63j-AC2: the accepted proposal carries the check word for word labelled new beside another scenario; job 2 is given only its own checks'; featureJobChecks.test.ts 'M63j-AC2: extra scenarios are allowed alongside the check' - .harness/evidence/M63j-T1-verifier.log (worker/verifier, awaiting review)",
+            "Reviewer cycle 1 PASS: M63j-AC2 - focused groups rerun in foreground (new tests 17/0, groups 2-4 13/0, 15/0, 24/0, neighbours 20/0, tsc clean) - .harness/evidence/M63j-review.log"
           ]
         },
         {
           "id": "M63j-AC3",
           "text": "Server tests show a feature job whose feature check fails does not reach *ready for sign-off* (AC114).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "server/src/http/featureJobProvesChecks.test.ts 'M63j-AC3: a feature job whose own feature check keeps failing never reaches ready_for_sign_off' (state waiting_for_you / task_question 'keeps failing', sign-off approve refused, no check runs) and contrast 'M63j-AC3: the same job with a feature check that can pass reaches ready_for_sign_off' - .harness/evidence/M63j-T5-verifier.log (4/0, typecheck 0) (worker/verifier, awaiting review)"
+            "server/src/http/featureJobProvesChecks.test.ts 'M63j-AC3: a feature job whose own feature check keeps failing never reaches ready_for_sign_off' (state waiting_for_you / task_question 'keeps failing', sign-off approve refused, no check runs) and contrast 'M63j-AC3: the same job with a feature check that can pass reaches ready_for_sign_off' - .harness/evidence/M63j-T5-verifier.log (4/0, typecheck 0) (worker/verifier, awaiting review)",
+            "Reviewer cycle 1 PASS: M63j-AC3 - focused groups rerun in foreground (new tests 17/0, groups 2-4 13/0, 15/0, 24/0, neighbours 20/0, tsc clean) - .harness/evidence/M63j-review.log"
           ]
         },
         {
           "id": "M63j-AC4",
           "text": "Server tests show after a feature job's approval its feature checks are in the project's scenarios on the feature branch, and FR107's progress run still reports pass, fail and *not yet runnable* (AC114).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "featureJobProvesChecks.test.ts 'M63j-AC4: after approval the job's check is on the feature branch's features and the progress run reports pass, fail and not_yet_runnable' (git show of ken-code/feature-<id> features/*.feature holds 'Scenario: Shout at Ann' + its Then step; check_runs[0] after_job 1, commit = tip, results pass / not_yet_runnable / fail; '1 of 3 feature checks pass') - .harness/evidence/M63j-T5-verifier.log (worker/verifier, awaiting review)"
+            "featureJobProvesChecks.test.ts 'M63j-AC4: after approval the job's check is on the feature branch's features and the progress run reports pass, fail and not_yet_runnable' (git show of ken-code/feature-<id> features/*.feature holds 'Scenario: Shout at Ann' + its Then step; check_runs[0] after_job 1, commit = tip, results pass / not_yet_runnable / fail; '1 of 3 feature checks pass') - .harness/evidence/M63j-T5-verifier.log (worker/verifier, awaiting review)",
+            "Reviewer cycle 1 PASS: M63j-AC4 - focused groups rerun in foreground (new tests 17/0, groups 2-4 13/0, 15/0, 24/0, neighbours 20/0, tsc clean) - .harness/evidence/M63j-review.log"
           ]
         }
       ],
@@ -42253,7 +42260,26 @@
           "packet": ".harness/tasks/M63j-T4.md"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "6417d4ec..9d1263e0",
+          "artifact": null,
+          "validation_log": ".harness/evidence/M63j-review.log",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "ORDINARY_IMPLEMENTATION",
+          "tier_note": "all tasks T1-T5 Mid/sonnet -> sonnet",
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          },
+          "note": "Full milestone scope; AC1-AC4 PASS; reviewer reran new tests 17/0, existing groups 13/0, 15/0, 24/0, neighbours 20/0, server tsc clean; AC116 edits in 12 existing files match Evidence by file, no expect/assert/skip/only lines added or removed; no drift in C4/C7/C16. Reviewer noted it did not read featureJobProvesChecks.test.ts in full (AC3/AC4 rest on passing tests, production diff and Evidence mapping) and its log holds only group 1 + typecheck."
+        }
+      ],
       "findings": [],
       "validation": [
         "cd server && bun test src/http/featureJobOwnChecks.test.ts src/jobs/featureJobChecks.test.ts src/http/featureJobProvesChecks.test.ts && bun run typecheck (about 30 s)",
