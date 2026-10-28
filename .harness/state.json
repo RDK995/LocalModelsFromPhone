@@ -42102,7 +42102,7 @@
         "FR113"
       ],
       "traces": "FR113, FR112, FR104, FR107, FR66, FR69, AC114, AC116",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "6417d4eccdeb59bf45f9c352fc3e5ff82c344a43 on m63j-feature-jobs-prove-checks",
@@ -42112,25 +42112,33 @@
           "id": "M63j-AC1",
           "text": "Server tests with a scripted fake Ollama show a feature job's scenario proposal that leaves out one of its feature checks, or changes one, is refused and asked again as FR66 does with other bad proposals (AC114).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/featureJobOwnChecks.test.ts 'M63j-AC1: a proposal that leaves a check out, or changes one, is refused and asked again; the first request holds the checks block' and 'M63j-AC1: a single job outside a feature is not given the block and needs no checks'; server/src/jobs/featureJobChecks.test.ts (9 unit tests) - .harness/evidence/M63j-T1-verifier.log (worker/verifier, awaiting review)"
+          ]
         },
         {
           "id": "M63j-AC2",
           "text": "Server tests show an accepted feature job's proposal carries its feature checks word for word labelled *new*, alongside any other scenarios FR66 allows (AC114).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "featureJobOwnChecks.test.ts 'M63j-AC2: the accepted proposal carries the check word for word labelled new beside another scenario; job 2 is given only its own checks'; featureJobChecks.test.ts 'M63j-AC2: extra scenarios are allowed alongside the check' - .harness/evidence/M63j-T1-verifier.log (worker/verifier, awaiting review)"
+          ]
         },
         {
           "id": "M63j-AC3",
           "text": "Server tests show a feature job whose feature check fails does not reach *ready for sign-off* (AC114).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/featureJobProvesChecks.test.ts 'M63j-AC3: a feature job whose own feature check keeps failing never reaches ready_for_sign_off' (state waiting_for_you / task_question 'keeps failing', sign-off approve refused, no check runs) and contrast 'M63j-AC3: the same job with a feature check that can pass reaches ready_for_sign_off' - .harness/evidence/M63j-T5-verifier.log (4/0, typecheck 0) (worker/verifier, awaiting review)"
+          ]
         },
         {
           "id": "M63j-AC4",
           "text": "Server tests show after a feature job's approval its feature checks are in the project's scenarios on the feature branch, and FR107's progress run still reports pass, fail and *not yet runnable* (AC114).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "featureJobProvesChecks.test.ts 'M63j-AC4: after approval the job's check is on the feature branch's features and the progress run reports pass, fail and not_yet_runnable' (git show of ken-code/feature-<id> features/*.feature holds 'Scenario: Shout at Ann' + its Then step; check_runs[0] after_job 1, commit = tip, results pass / not_yet_runnable / fail; '1 of 3 feature checks pass') - .harness/evidence/M63j-T5-verifier.log (worker/verifier, awaiting review)"
+          ]
         }
       ],
       "tasks": [
@@ -42155,17 +42163,128 @@
             }
           ],
           "packet": ".harness/tasks/M63j-T1.md"
+        },
+        {
+          "id": "M63j-T2",
+          "title": "AC116: featureJobCheckSteps/JobsFullRun/JobsApprove/ChecksRun/Record scripted replies carry each job own checks",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "updates or adds multi-step feature-job HTTP tests with scripted fake Ollama; clear oracle"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS 15/0, typecheck 0",
+              "verifier": "PASS, Tests Weakened NO",
+              "evidence": ".harness/evidence/M63j-T2-verifier.log",
+              "commit": "a15093ba"
+            }
+          ],
+          "packet": ".harness/tasks/M63j-T2.md"
+        },
+        {
+          "id": "M63j-T3",
+          "title": "AC116: featureRewrite/JobHandoffPrompts/RetrySkip scripted replies carry each job own checks",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "updates or adds multi-step feature-job HTTP tests with scripted fake Ollama; clear oracle"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS 13/0, typecheck 0",
+              "verifier": "PASS, Tests Weakened NO",
+              "evidence": ".harness/evidence/M63j-T3-verifier.log",
+              "commit": "4a153294"
+            }
+          ],
+          "packet": ".harness/tasks/M63j-T3.md"
+        },
+        {
+          "id": "M63j-T5",
+          "title": "new HTTP tests for M63j-AC3 and M63j-AC4 (featureJobProvesChecks.test.ts)",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "updates or adds multi-step feature-job HTTP tests with scripted fake Ollama; clear oracle"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS 4/0, typecheck 0",
+              "verifier": "PASS, Tests Weakened NO",
+              "evidence": ".harness/evidence/M63j-T5-verifier.log",
+              "commit": "07e25858"
+            }
+          ],
+          "packet": ".harness/tasks/M63j-T5.md"
+        },
+        {
+          "id": "M63j-T4",
+          "title": "AC116: featureStop/Pause/Replan/ReplanChecks scripted replies carry each job own checks",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "updates or adds multi-step feature-job HTTP tests with scripted fake Ollama; clear oracle"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS 24/0, typecheck 0",
+              "verifier": "PASS, Tests Weakened NO",
+              "evidence": ".harness/evidence/M63j-T4-verifier.log",
+              "commit": "3f9ff8d9"
+            }
+          ],
+          "packet": ".harness/tasks/M63j-T4.md"
         }
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
-      "follow_ups": [],
+      "validation": [
+        "cd server && bun test src/http/featureJobOwnChecks.test.ts src/jobs/featureJobChecks.test.ts src/http/featureJobProvesChecks.test.ts && bun run typecheck (about 30 s)",
+        "cd server && bun test src/http/featureJobCheckSteps.test.ts src/http/featureJobsFullRun.test.ts src/http/featureJobsApprove.test.ts src/http/featureChecksRun.test.ts (foreground)",
+        "cd server && bun test src/http/featureRecord.test.ts src/http/featureRewrite.test.ts src/http/featureJobHandoffPrompts.test.ts src/http/featureRetrySkip.test.ts (foreground)",
+        "cd server && bun test src/http/featureStop.test.ts src/http/featurePause.test.ts src/http/featureReplan.test.ts src/http/featureReplanChecks.test.ts (about 2 min, foreground)",
+        "cd server && bun test src/http/featureJobs.test.ts src/http/featureRestart.test.ts src/http/featurePlanChecks.test.ts src/jobs/featureHandoff.test.ts (foreground; unaffected neighbours)",
+        "Full server and mobile suites run once at the end of the batch (AC116, M63l); not run here."
+      ],
+      "follow_ups": [
+        "OPTIONAL (T5 verifier): M63j-AC3 failing-case test attributes the failure to the job's own check by construction (unpassable step, unit tests not scripted to fail) and by contrast with the passing case; it asserts the generic 'keeps failing' task question, not the check name in cucumber output.",
+        "Fixture choice (T2): featureChecksRun.test.ts now runs as a legacy plan (no check_jobs) so its deliberately failing/undefined checks stay progress-only; FR107 with FR113 own checks is covered by featureJobProvesChecks M63j-AC4."
+      ],
       "complexity_signals": [],
       "ordering_decision": "Planned 2026-10-28 after requirements commit 4624df1e (FR112-FR114, AC113-AC116, AC105 amended), inserted before M64 (suffixed after M63g, not renumbered). Order M63h (server: planning becomes a plan call then a checks call, 1-2 checks per job each naming its job, refusals, too big, send back, record; AC113 server part) -> M63i (server: re-plan the rest keeps approved jobs' checks, writes new jobs' checks only, drops removed jobs' checks; AC113 re-plan part) -> M63j (server: each feature job's scenario proposal must carry its feature checks word for word as new, they gate ready-for-sign-off and join the project's scenarios; AC114) -> M63k (server: starter kits carry tools only and every command passes on an empty project; AC115) -> M63l (phone: each job's checks shown under that job on the plan and feature screens, AC113 mobile part; then the batch's server and mobile typecheck and full suites, AC116) -> M64 (Mac readiness re-check; a server restart is needed because M63h-M63k change server code and is done only with the owner's OK; then live phone redo from step 0 in a new, empty TypeScript project, AC105 amended). The data shape (checks naming their job) comes first because M63i, M63j and M63l all build on it; FR113 (jobs proving their checks, the job pipeline change most likely to be wrong) comes before the independent kit change; the phone slice comes last on settled routes and carries the batch-closing suites, as M63, M63c, M63e and M63g did.",
       "plan": null,
       "planning_notes": [
-        "Size/shape: 4 criteria (run it); shape OK (server tests through the real job and feature routes with a scripted fake Ollama, as M57/M59). Operational signals: none."
+        "Size/shape: 4 criteria (run it); shape OK (server tests through the real job and feature routes with a scripted fake Ollama, as M57/M59). Operational signals: none.",
+        "AC116 existing-test edits (scripted replies/fixtures only; no expect/assert changed or removed - verifier diff and per-file expect counts):",
+        "server/src/http/featureJobCheckSteps.test.ts :: 'M59-AC3: the feature job's proposal request holds the lead sentence and every check step; the job stores them' :: job 1's scripted proposal is now both plan checks labelled new",
+        "server/src/http/featureJobsFullRun.test.ts :: 'M57-AC3: job 2 breaking job 1's scenario fails the final full run and does not reach ready for sign off' :: proposals labelled new; plan checks = job 1's and job 2's own scenarios",
+        "server/src/http/featureJobsApprove.test.ts :: 'M57-AC2: the branch fast-forwards ...', 'M57-AC4: a fast-forward that is not possible ...', 'M57-AC5 (first half): approving the last job ...' :: shared scenarioN/planOf helpers make each job's check equal its proposal",
+        "server/src/http/featureChecksRun.test.ts :: 'M59-AC1: each approval records a run on the branch tip ...', 'M59-AC2: failing and not-yet-runnable checks never stop the feature ...', 'with featureChecks off an approval records no check runs' :: fixture stores the plan without check_jobs (legacy, no own checks per FR113) so the deliberately failing/undefined checks stay progress-only; attributing them to a later job was impossible because the test runs both jobs",
+        "server/src/http/featureRecord.test.ts :: 'M59-AC4: a finished two-job feature's JSON file holds every part FR108 lists' :: proposals labelled new; plan checks = each job's own scenario; unused checkOf/PASSING removed",
+        "server/src/http/featureRewrite.test.ts :: 'M58-AC3: job 1 is made after one feature_rewrite call ...', 'M58-AC4: three bad replies make job 1 ...', 'M58-AC3 (next job): after job 1's sign-off approval ...' :: shared scenariosN(n,name)/featureCheck fixtures; job 2 proposal is the Bob check; step-def reply stepsN(1)",
+        "server/src/http/featureJobHandoffPrompts.test.ts :: 'M58-AC5: a feature job's questions and proposal requests hold the note and the rule ...' and 'M58-AC5: a single job outside a feature gets neither the block nor the rule' :: same fixtures; the single-job test scripts an inline unlabelled proposal at step number 3 (number 1 is now in the library)",
+        "server/src/http/featureRetrySkip.test.ts :: 'unknown feature is 404 ...', 'M60-AC2: try again makes a new job ...', 'M60-AC3: skip is refused when a later job builds on the paused one ...', 'M60-AC3: skip goes on to the next job ...', 'M60-AC3: skipping the last job makes the feature done' :: shoutCheck/farewellCheck/checkOfJob/proposalOfJob fixtures; planAndChecks attributes each check to its job",
+        "server/src/http/featureStop.test.ts :: all 5 feature tests (M60-AC5 x3, M60-AC1) :: scenarioN labelled new; planOf(jobs,n) checks [scenarioN(n), scenarioN(n+1)]; featureCheck removed",
+        "server/src/http/featurePause.test.ts :: 'M60-AC1: a stuck job pauses the feature ...', 'M60-AC1: a job rejected three times ...', 'M60-AC1: a not-started job cancelled ...', 'a job thrown away by a feature that was stopped ...', 'M60: a job approved at sign-off whose feature is stopped ...' :: scenarioN labelled new; planOf checks job-owned; featureCheck removed",
+        "server/src/http/featureReplan.test.ts :: 'unknown feature is 404 ...', 'M60-AC4: re-plan asks for a new list ...', 'M60-AC4: the 3rd rejected re-planned list ...', 'a re-plan whose reply never fits ...' :: farewellOf(n,name) labelled new; planOf [scenarioN(n), farewellOf(n)]; newChecks farewell-shaped; new job 2 proposal matches its scripted check",
+        "server/src/http/featureReplanChecks.test.ts :: 'M63i-AC1: the checks call gets the whole list and the kept checks ...', 'M63i-AC2: dropped jobs' checks go ...', 'M63i-AC2: three checks answers that never fit ...' :: scenario names 'Kept check one'/'Old check two' labelled new; CHECKS3(n); newJob2Proposal('New check two'/'Second check two'); expect lines textually unchanged"
       ]
     },
     "M63k": {
