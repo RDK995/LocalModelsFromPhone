@@ -41980,10 +41980,10 @@
       "architecture": "C4, C7, C16",
       "requirements": [],
       "traces": "FR112, FR106, FR108, AC113, AC116",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "a9cf12a50cdc0cc3070550298ba6c43a934b72bc on m63i-replan-keeps-checks",
       "as_built": null,
       "criteria": [
         {
@@ -41999,7 +41999,20 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M63i-T1",
+          "title": "re-plan runs a checks call for new jobs only (kept checks given), approval merges kept + new checks, dropped jobs' checks removed, record; new HTTP tests",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "extends runFeaturePlan's re-plan branch with a checks call and featureRoutes approval merge; clear test oracle"
+          },
+          "attempts": [],
+          "packet": ".harness/tasks/M63i-T1.md"
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
