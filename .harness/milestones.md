@@ -2375,7 +2375,7 @@ Cycle 1: PASS — reviewer tier sonnet (Mid; T1-T2 Mid/sonnet; ORDINARY_IMPLEMEN
 
 ## M63l — On the phone each job's checks show under that job on the plan and feature screens, and the batch's full server and mobile suites pass
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2389,11 +2389,13 @@ C1, C2
 
 ### As-Built
 
+.harness/as-built/M63l.md — RECORDED: 8 of 14 files attributed, C1+C4 observed, 0 component edges, 2 claim mismatches (C2 claimed but no C2 files; C4 test-only change unclaimed)
+
 ### Acceptance Criteria
 
-- [ ] **M63l-AC1**: Mobile tests show the plan screen lists each job's checks under that job (AC113).
-- [ ] **M63l-AC2**: Mobile tests show the feature screen lists each job's checks under that job (AC113).
-- [ ] **M63l-AC3**: End of batch (AC116): `cd server && bun run typecheck` and the full server suite (run in foreground groups), and `cd mobile && bun run typecheck` and the full mobile `bun test` suite, pass with counts recorded; every existing test edited since M63h's Baseline pins the behaviour FR112-FR114 replace and is listed by file and test name in Evidence, and no other existing test was edited without the owner's OK.
+- [x] **M63l-AC1**: Mobile tests show the plan screen lists each job's checks under that job (AC113).
+- [x] **M63l-AC2**: Mobile tests show the feature screen lists each job's checks under that job (AC113).
+- [x] **M63l-AC3**: End of batch (AC116): `cd server && bun run typecheck` and the full server suite (run in foreground groups), and `cd mobile && bun run typecheck` and the full mobile `bun test` suite, pass with counts recorded; every existing test edited since M63h's Baseline pins the behaviour FR112-FR114 replace and is listed by file and test name in Evidence, and no other existing test was edited without the owner's OK.
 
 ### Baseline
 
@@ -2416,6 +2418,8 @@ be77e381b9c123998acfd871d71ad46df6ef800b on m63l-checks-under-each-job (branched
 - cd server && bun run typecheck; full server suite in foreground groups of ~20 files (`cd server && find . -name '*.test.ts' -not -path '*/node_modules/*' | sort`, split into 11 groups as in .harness/evidence/M63l-suites.md), never background; cd mobile && bun run typecheck && bun test. Focused: cd server && bun test src/http/jobsLibraryStepApprove.test.ts; cd mobile && bun test src/ui/featureJobChecks.test.ts src/app-routing/featureJobChecks.structure.test.ts src/ui/featureJobChecksFeature.test.ts src/app-routing/featureJobChecksFeature.structure.test.ts
 
 ### Review
+
+Cycle 1: PASS — reviewer tier sonnet (Mid; T1 Mid/sonnet, T2-T4 Cheap/haiku; ORDINARY_IMPLEMENTATION), diff be77e381..89f3caf0, full milestone scope; M63l-AC1..AC3 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer reran typechecks, full mobile suite 1415/0 and jobsLibraryStepApprove.test.ts 4/0; accepted recorded server suite 1862/1862 (.harness/evidence/M63l-suites.md).
 
 ### Review Cycles
 
