@@ -41670,10 +41670,10 @@
       "architecture": "C1",
       "requirements": [],
       "traces": "FR111, FR98, FR99, FR100, FR109, FR110, AC111, AC112",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "64cf9332946f956b0dee0495c2db6edd8d265465 on m63g-one-project-forms-and-cards",
       "as_built": null,
       "criteria": [
         {

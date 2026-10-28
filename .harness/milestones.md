@@ -2321,7 +2321,7 @@ Cycle 1: PASS (tier Mid, model sonnet, ORDINARY_IMPLEMENTATION; full milestone s
 
 ## M63g — The Jobs screen's forms, empty states, Delete all and feature cards act on its one project, and the batch's full mobile suite passes
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -2343,6 +2343,8 @@ C1
 - [ ] **M63g-AC4**: End of batch (AC112): `cd mobile && bun run typecheck` and the full mobile `bun test` suite pass with counts recorded; every existing test edited since M63f's Baseline pins the removed behaviour (the filter row and "All"; the ☰ menu's Jobs entry; the "Jobs" heading; "Pick a project" messages; cards naming a project under "All") and is listed by file and test name in Evidence, no other existing test was edited without the owner's OK, and `git diff <M63f Baseline> HEAD -- server/` is empty (server code not changed).
 
 ### Baseline
+
+64cf9332946f956b0dee0495c2db6edd8d265465 on m63g-one-project-forms-and-cards (tree clean apart from 3 untracked owner research files under reports/ and research_notes/, not in scope, left uncommitted)
 
 ### Evidence
 
