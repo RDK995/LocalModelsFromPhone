@@ -2381,7 +2381,7 @@ C4, C7, C16
 
 ## M63k — A new TypeScript or Python project starts empty - tools and config only - and every project command passes on it
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -2407,7 +2407,16 @@ C4, C9, C16
 
 ### Evidence
 
+- M63k-T1 - greeting kits kept as fixture + test-only kits override + preload: Mid (ORDINARY_IMPLEMENTATION), attempt 3 PASS; verifier 94/0 over 6 files, tsc 0, fixture byte-identical - .harness/evidence/M63k-T1-verifier.log (8356ecc6)
+- M63k-T2 - kits emptied to tools/config, proof scripts, projectsCreateEmpty.test.ts: Mid (ORDINARY_IMPLEMENTATION), attempt 3 PASS; verifier 113/0 over 8 files, tsc 0, both proofs OK - .harness/evidence/M63k-T2-verifier.log (458d05b6)
+- M63k-AC1: projectsCreateEmpty.test.ts 'M63k-AC1: creates an empty TypeScript project ...' and '... Python project ...' (POST /v1/projects on the real kits)
+- M63k-AC2: projectsCreateEmpty.test.ts 'M63k-AC2: every recorded command exits 0 on the new, empty typescript project' / '... python project'; kits/*.proof.sh PROOF OK
+- M63k-AC3: greetingKitsFixture.test.ts (3 M63k-AC3 tests); greeting-using groups pass on server/fixtures/greeting-kits (projectsCreate 5/0, projectsCreatePython 3/0, scenarios 71/0, jobsSameScenarioTs 2/0, jobsRedGatePython 21/0, featureJobOwnChecks 4/0, m51s-check-proof); ~/Projects/ken-code/test-frontend HEAD 81d37a35 and m52-ts HEAD 4551412d unchanged and clean
+- AC116 existing-test edits (path expressions only): server/src/http/projectsCreate.test.ts ('M36-AC2: creates demo-1 from the kit as a one-commit git repository'); server/src/http/projectsCreatePython.test.ts (KIT_DIR, used by 'M37-AC2: creates py-demo-1 from the Python kit as a one-commit git repository'); server/src/jobs/scenarios.test.ts (two kit paths: 'reads a Python kit copy' test and the readStepLibraryEntries test); server/scripts/m51s-check-proof.test.ts (KITS). Non-test: server/scripts/review-bench-variants/show-library-steps.ts. No other existing test edited.
+
 ### Validation
+
+- cd server && bun test src/http/projectsCreateEmpty.test.ts src/http/projectsCreate.test.ts src/http/projectsCreatePython.test.ts src/jobs/greetingKitsFixture.test.ts src/jobs/scenarios.test.ts src/http/jobsSameScenarioTs.test.ts src/http/jobsRedGatePython.test.ts src/http/featureJobOwnChecks.test.ts scripts/m51s-check-proof.test.ts && bun run typecheck && bash ../kits/typescript.proof.sh && bash ../kits/python.proof.sh (foreground, about 2-3 min); plus git -C ~/Projects/ken-code/test-frontend rev-parse HEAD (81d37a35) and git -C ~/Projects/ken-code/m52-ts rev-parse HEAD (4551412d), both with empty git status --porcelain
 
 ### Review
 
@@ -2419,6 +2428,8 @@ C4, C9, C16
 
 - Size/shape: 3 criteria (run it); shape OK (server tests through the real project-creation path, as M37). Operational signals: none.
 - Ordering: Planned 2026-10-28 after requirements commit 4624df1e (FR112-FR114, AC113-AC116, AC105 amended), inserted before M64 (suffixed after M63g, not renumbered). Order M63h (server: planning becomes a plan call then a checks call, 1-2 checks per job each naming its job, refusals, too big, send back, record; AC113 server part) -> M63i (server: re-plan the rest keeps approved jobs' checks, writes new jobs' checks only, drops removed jobs' checks; AC113 re-plan part) -> M63j (server: each feature job's scenario proposal must carry its feature checks word for word as new, they gate ready-for-sign-off and join the project's scenarios; AC114) -> M63k (server: starter kits carry tools only and every command passes on an empty project; AC115) -> M63l (phone: each job's checks shown under that job on the plan and feature screens, AC113 mobile part; then the batch's server and mobile typecheck and full suites, AC116) -> M64 (Mac readiness re-check; a server restart is needed because M63h-M63k change server code and is done only with the owner's OK; then live phone redo from step 0 in a new, empty TypeScript project, AC105 amended). The data shape (checks naming their job) comes first because M63i, M63j and M63l all build on it; FR113 (jobs proving their checks, the job pipeline change most likely to be wrong) comes before the independent kit change; the phone slice comes last on settled routes and carries the batch-closing suites, as M63, M63c, M63e and M63g did.
+- Preload applies only to `bun test` run from server/; from the repo root server tests would get the real (empty) kits.
+- Kit placeholders kits/typescript/kit-placeholder.test.ts (export {} only) and kits/python/features/placeholder.feature (no Scenario) exist so `bun test` and behave pass on an empty project without changing the recorded commands (the 'bun test' string is pinned by existing tests jobsSignOff.test.ts and jobsFailFirst.test.ts). No pipeline reader found that breaks on them; live proof is M64's.
 
 ## M63l — On the phone each job's checks show under that job on the plan and feature screens, and the batch's full server and mobile suites pass
 

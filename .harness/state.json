@@ -42322,7 +42322,7 @@
         "FR114"
       ],
       "traces": "FR114, FR64, FR63, AC115, AC116",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "57740f0d on m63k-new-projects-start-empty",
@@ -42332,26 +42332,84 @@
           "id": "M63k-AC1",
           "text": "Server tests create a TypeScript and a Python project from the kits through the project-creation route and show the new project holds no source, unit test, scenario or step definition beyond tools and config, and creation adds the project as today (AC115).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/projectsCreateEmpty.test.ts 'M63k-AC1: creates an empty TypeScript project: recorded as today, no source, test, scenario or steps' and 'M63k-AC1: creates an empty Python project: ...' (POST /v1/projects, real kits via KEN_CODE_KITS_DIR) - .harness/evidence/M63k-T2-verifier.log (worker/verifier, awaiting review)"
+          ]
         },
         {
           "id": "M63k-AC2",
           "text": "Server tests show every project command (typecheck, lint, unit tests, scenarios) exits successfully on the new, empty TypeScript and Python projects (AC115).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/projectsCreateEmpty.test.ts 'M63k-AC2: every recorded command exits 0 on the new, empty typescript project' and '... python project' (four recorded commands run in the new project, exit 0 asserted); kits/typescript.proof.sh and kits/python.proof.sh PROOF OK - .harness/evidence/M63k-T2-verifier.log (worker/verifier, awaiting review)"
+          ]
         },
         {
           "id": "M63k-AC3",
           "text": "Tests that used the kit's greeting sample use a fixture copy and pass, and no existing project on the Mac (such as test-frontend or m52-ts) is changed (AC115).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/jobs/greetingKitsFixture.test.ts (3 'M63k-AC3' tests: preload gives the fixture, override honoured, explicit kitDir wins); greeting-using groups pass on the fixture: projectsCreate 5/0, projectsCreatePython 3/0, scenarios 71/0, jobsSameScenarioTs 2/0, jobsRedGatePython 21/0, featureJobOwnChecks 4/0, m51s-check-proof (T1 run); test-frontend HEAD 81d37a35 and m52-ts HEAD 4551412d unchanged and clean before and after - .harness/evidence/M63k-T1-verifier.log, .harness/evidence/M63k-T2-verifier.log (worker/verifier, awaiting review)"
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M63k-T1",
+          "title": "today's greeting-sample kits copied to server/fixtures/greeting-kits; createProject reads test-only KEN_CODE_KITS_DIR at call time; server/bunfig.toml preload points every server test at the fixture; five direct kit-path references repointed",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "test-infrastructure seam redirecting every server test's new projects to a fixture; clear oracle"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS: 94 pass 0 fail over 6 files, tsc exit 0; fixture byte-identical to HEAD kits (diff -r exit 0, 18 files); kits/ unchanged; five existing-file hunks path-only",
+              "evidence": ".harness/evidence/M63k-T1-verifier.log",
+              "commit": "8356ecc6"
+            }
+          ],
+          "packet": ".harness/tasks/M63k-T1.md"
+        },
+        {
+          "id": "M63k-T2",
+          "title": "kits emptied to tools/config (placeholders kit-placeholder.test.ts, features/placeholder.feature, conftest.py, .gitkeep; biome --no-errors-on-unmatched; hatch sources=src); proof scripts prove empty kit; new projectsCreateEmpty.test.ts through POST /v1/projects on the real kits",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "kit config whose form had to be found by running real tools on an empty project; clear oracle (exit statuses)"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS: 113 pass 0 fail over 8 files (projectsCreateEmpty 4/0), tsc exit 0, both proof scripts PROOF OK; no existing test or fixture changed; test-frontend and m52-ts HEADs unchanged and clean",
+              "evidence": ".harness/evidence/M63k-T2-verifier.log",
+              "commit": "458d05b6"
+            }
+          ],
+          "packet": ".harness/tasks/M63k-T2.md"
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
-      "follow_ups": [],
+      "validation": [
+        "cd server && bun test src/http/projectsCreateEmpty.test.ts src/http/projectsCreate.test.ts src/http/projectsCreatePython.test.ts src/jobs/greetingKitsFixture.test.ts src/jobs/scenarios.test.ts src/http/jobsSameScenarioTs.test.ts src/http/jobsRedGatePython.test.ts src/http/featureJobOwnChecks.test.ts scripts/m51s-check-proof.test.ts && bun run typecheck && bash ../kits/typescript.proof.sh && bash ../kits/python.proof.sh (foreground, about 2-3 min); plus git -C ~/Projects/ken-code/test-frontend rev-parse HEAD (81d37a35) and git -C ~/Projects/ken-code/m52-ts rev-parse HEAD (4551412d), both with empty git status --porcelain"
+      ],
+      "follow_ups": [
+        "AC116 existing-test edits (greeting sample in new projects; path expressions only, no assertion change): server/src/http/projectsCreate.test.ts ('M36-AC2: creates demo-1 from the kit as a one-commit git repository' - kit comparison now against server/fixtures/greeting-kits/typescript; DEFAULT_KIT_DIR import replaced by FIXTURE_TS_KIT_DIR); server/src/http/projectsCreatePython.test.ts (file-level KIT_DIR used by 'M37-AC2: creates py-demo-1 from the Python kit as a one-commit git repository'); server/src/jobs/scenarios.test.ts (two cpSync kit paths: the 'reads a Python kit copy' test and the readStepLibraryEntries test); server/scripts/m51s-check-proof.test.ts (file-level KITS). Non-test: server/scripts/review-bench-variants/show-library-steps.ts KITS. The other ~124 test files that create projects needed no edit: server/bunfig.toml preload (server/test-preload.ts) sets KEN_CODE_KITS_DIR to the fixture.",
+        "Preload applies only to `bun test` run from server/; running server tests from the repo root would use the real (empty) kits.",
+        "Kit placeholders: kits/typescript/kit-placeholder.test.ts (export {} only; bun test exits 1 with no test files and the recorded unit command 'bun test' is pinned by existing tests jobsSignOff.test.ts:146,:181 and jobsFailFirst.test.ts:173, so --pass-with-no-tests was not used) and kits/python/features/placeholder.feature (Feature line, no Scenario; behave needs one .feature). Navigator found no pipeline reader that throws on either (taskGuards isTestFile matches the TS placeholder but it is tracked, so newTestFiles skips it). Live proof with a real job is M64's.",
+        "kits/python/pyproject.toml hatch `packages = [\"src/kit\"]` became `only-include = [\"src\"]`, `sources = [\"src\"]` so jobs' modules under src/ import under behave."
+      ],
       "complexity_signals": [],
       "ordering_decision": "Planned 2026-10-28 after requirements commit 4624df1e (FR112-FR114, AC113-AC116, AC105 amended), inserted before M64 (suffixed after M63g, not renumbered). Order M63h (server: planning becomes a plan call then a checks call, 1-2 checks per job each naming its job, refusals, too big, send back, record; AC113 server part) -> M63i (server: re-plan the rest keeps approved jobs' checks, writes new jobs' checks only, drops removed jobs' checks; AC113 re-plan part) -> M63j (server: each feature job's scenario proposal must carry its feature checks word for word as new, they gate ready-for-sign-off and join the project's scenarios; AC114) -> M63k (server: starter kits carry tools only and every command passes on an empty project; AC115) -> M63l (phone: each job's checks shown under that job on the plan and feature screens, AC113 mobile part; then the batch's server and mobile typecheck and full suites, AC116) -> M64 (Mac readiness re-check; a server restart is needed because M63h-M63k change server code and is done only with the owner's OK; then live phone redo from step 0 in a new, empty TypeScript project, AC105 amended). The data shape (checks naming their job) comes first because M63i, M63j and M63l all build on it; FR113 (jobs proving their checks, the job pipeline change most likely to be wrong) comes before the independent kit change; the phone slice comes last on settled routes and carries the batch-closing suites, as M63, M63c, M63e and M63g did.",
       "plan": null,
