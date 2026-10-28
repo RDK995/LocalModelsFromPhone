@@ -42622,7 +42622,7 @@
       "architecture": "C1, C2, C4, C5, C7, C8, C9, C16",
       "requirements": [],
       "traces": "AC105, FR100-FR109, FR111, FR112-FR114",
-      "status": "IN_PROGRESS",
+      "status": "BLOCKED",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "c6d472b6d8c04838a601ee3f6ad6f782abbcbc68 on m64-feature-live-phone",
@@ -42641,7 +42641,8 @@
             ".harness/evidence/M64/readiness-T5.md (T5, READY after one restart: launchctl kickstart -k exit 0 at 2026-10-28T06:34:51Z, pid 27960 -> 19459, started after c815700c and 0ccba4b9; GET /v1/features 200; bundle host pid 39863 unchanged serving M63b/M63c; iPhone online; m52-ts clean; job 94f7e227 unchanged; verifier .harness/evidence/M64-T5-verifier.log)",
             ".harness/evidence/M64/readiness-T7.md (T7 re-check after M63d/M63e, READY, no restart: server pid 19459 started after last server/shared commit 0ccba4b9; routes 200; bundle host pid 39863 unchanged serving M63d/M63e markers; iPhone online; m52-ts clean; nothing running; verifier PASS .harness/evidence/M64-T7-verifier.log)",
             ".harness/evidence/M64/readiness-T8.md (T8 re-check after M63f/M63g, READY, no restart: server pid 19459 started after last server/shared commit 0ccba4b9; routes 200; bundle host pid 39863 unchanged serving M63f/M63g markers, removed markers 0; iPhone online; m52-ts clean; nothing running; verifier PASS .harness/evidence/M64-T8-verifier.log)",
-            "Owner OK 2026-10-28 \"Yes, restart it (Recommended)\" before the one restart (third restart OK; covers one restart of com.harness.server only, pid 19459 predates FR112-FR114)"
+            "Owner OK 2026-10-28 \"Yes, restart it (Recommended)\" before the one restart (third restart OK; covers one restart of com.harness.server only, pid 19459 predates FR112-FR114)",
+            ".harness/evidence/M64/readiness-T11.md (T11, READY after the one restart OK'd 2026-10-28 'Yes, restart it (Recommended)': launchctl kickstart -k exit 0 at 2026-10-28T19:32:58Z, pid 19459 runs 28 -> 40011 runs 29, started after newest server/shared commit 21b10765 (17:13:32Z); m51-readiness.sh exit 0; routes 200; jobs/features unchanged; no KEN_CODE_KITS_DIR, TypeScript kit empty; bundle host 39863 unchanged serving M63l markers; iPhone online; verifier PASS .harness/evidence/M64-T11-verifier.log)"
           ]
         },
         {
@@ -42919,6 +42920,61 @@
               "accepted": true
             }
           ]
+        },
+        {
+          "id": "M64-T10",
+          "title": "archive M63k detail out of milestones.md",
+          "packet": ".harness/tasks/M64-T10.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "verbatim move of settled text"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "ORCHESTRATOR_CMP_IDENTICAL",
+              "evidence": "HEAD(238a9e2f) M63k section vs .harness/archive/M63k.md IDENTICAL; diff one hunk in M63k only (Detail pointer added, M63j shape); 2592 -> 2548 lines (55 moved - 11 kept = 44); check-state OK; worker log .harness/evidence/M64-T10-worker.log",
+              "accepted": true
+            }
+          ],
+          "commit": "dc468444"
+        },
+        {
+          "id": "M64-T11",
+          "title": "readiness pre-check, ONE owner-OK'd restart of com.harness.server, readiness re-check + phone labels incl. project creation and per-job checks",
+          "packet": ".harness/tasks/M64-T11.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "single owner-authorised live restart plus read-only readiness re-check across server, bundle host, iPhone and kit state, plus verbatim label extraction; not settled by one command"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verdict": "READY",
+              "verifier": "PASS: com.harness.server pid 40011 runs 29 (was 19459 runs 28) started 19:32:58Z after newest server/shared commit 21b10765 17:13:32Z; /v1/features /v1/jobs /v1/projects 200; jobs and features before/after cmp identical (60 jobs, 94f7e227 waiting approval; features 45b340bf and afee12a6 waiting_for_plan_approval); token 0 in saved JSON; no KEN_CODE_KITS_DIR in launchd env or plist; kits/typescript no greet files; bundle host 39863 runs 2 unchanged, re-fetched bundle holds M63l markers featureJobChecks 3, planJobChecks 3, feature-plan-job-${j.number}-check- 1, feature-job-${r.number}-check- 1, check_jobs 8; iphone-15-pro online; 16+ labels matched source (line drift only) (.harness/evidence/M64-T11-verifier.log)",
+              "accepted": true
+            }
+          ],
+          "evidence": [
+            ".harness/evidence/M64/readiness-T11.md (Verdict: READY)",
+            ".harness/evidence/M64/readiness-T11-server.log",
+            ".harness/evidence/M64/bundle-check-T11.log",
+            ".harness/evidence/M64/jobs-T11-before.json",
+            ".harness/evidence/M64/jobs-T11-after.json",
+            ".harness/evidence/M64/features-T11-before.json",
+            ".harness/evidence/M64/features-T11-after.json",
+            ".harness/evidence/M64-T11-verifier.log"
+          ]
         }
       ],
       "reviews": [],
@@ -42948,7 +43004,10 @@
         "BLOCKED 2026-10-28, ninth time (Human Escalation Contract): Problem: at plan approval the owner found the feature checks did not test anything the plan's jobs build, and that a new project should start with no old sample code. That is now agreed as FR112-FR114 (4624df1e) and must be built before the phone run can be redone. Requirement/milestone affected: M64-AC1, M64-AC2, M64-AC3 (AC105, amended 2026-10-28 for FR112-FR114: redone from step 0 after AC113-AC116 pass). Attempts made: 1. Phone session 2026-10-28 paused at plan approval by the owner (screenshots .harness/evidence/M64/owner-session-2026-10-28c/), recorded 059752f0. 2. Requirements amended and AGREED 4624df1e; M63h-M63l planned before M64. Remaining issue: M63h, M63i, M63j, M63k and M63l must reach DONE; then a read-only Mac readiness re-check, which will find the server stale (M63h-M63k change server code) - one server restart is asked for and done only with the owner's OK; then the owner's phone session from step 0 in a new, empty TypeScript project, using a step list rewritten for it. Recommended decision: none needed now; the harness builds M63h to M63l, re-checks the Mac, asks for the restart, and then brings the phone session back to the owner.",
         "Open point for the readiness phase to raise with the owner (plain words, do not decide it): AC105 asks for 'a small feature of 2-3 jobs' and also names the front-end screen feature; the last plan for that same request had 4 jobs. If the new plan again has more than 3 jobs, the owner decides at plan approval whether to approve it or send it back.",
         "2026-10-28: the ninth BLOCKED is resolved - its precondition is met: M63h, M63i, M63j, M63k and M63l DONE (M63l 079263b3), all DONE in state.json and milestones.md. M64 lifted to IN_PROGRESS; branch m64-feature-live-phone fast-forwarded 059752f0 -> 079263b3. Next: read-only Mac readiness re-check, the one owner-OK'd server restart (M63h-M63k change server code), READY re-check (M64-T11), then the owner's phone session from step 0 in a new, empty TypeScript project with a rewritten step list.",
-        "Owner OK 2026-10-28 for ONE restart of com.harness.server (stale pid 19459, predates FR112-FR114), answer verbatim: \"Yes, restart it (Recommended)\". Restart + readiness re-check as M64-T11. Bundle host not to be restarted."
+        "Owner OK 2026-10-28 for ONE restart of com.harness.server (stale pid 19459, predates FR112-FR114), answer verbatim: \"Yes, restart it (Recommended)\". Restart + readiness re-check as M64-T11. Bundle host not to be restarted.",
+        "Phone steps for the owner REWRITTEN 2026-10-28 after M63h-M63l and the T11 restart (new empty TypeScript project, harness read-only no-sample-code check, front-end screen feature, plan-approval check every job has its own checks, more-than-3-jobs open point for the owner at step 3); full list in milestones.md M64 Follow-ups; labels from .harness/evidence/M64/readiness-T11.md.",
+        "Second untouched feature found by T11: afee12a6-2d50-466e-8230-ebae45248827 in test-frontend-2, waiting_for_plan_approval (alongside 45b340bf in test-frontend); neither used by the redo.",
+        "BLOCKED 2026-10-28, tenth time (Human Escalation Contract): Problem: the Mac is ready for the phone test again after the one approved restart (M64-T11 READY); only the owner's live iPhone session remains. Requirement/milestone affected: M64-AC2, M64-AC3, AC105. Attempts made: 1. M63h-M63l DONE (079263b3) lifted the ninth BLOCKED (238a9e2f). 2. Owner OK 'Yes, restart it (Recommended)'; M64-T11 restarted com.harness.server once (19459 -> 40011) and re-checked READY (.harness/evidence/M64/readiness-T11.md, verifier PASS). Remaining issue: the owner's phone session from step 0 with the rewritten step list; open point at step 3 (more than 3 jobs: approve or send back). Recommended decision: none needed now - run the phone session when convenient."
       ],
       "complexity_signals": [
         "IMPLEMENTATION_PLUS_LIVE_PROOF"

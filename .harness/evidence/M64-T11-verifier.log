@@ -1,0 +1,217 @@
+== VERIFIER M64-T11 2026-10-28T19:36:06Z HEAD dc468444
+== CMD 1: launchctl print server
+	state = running
+	environment = {
+	runs = 29
+	pid = 40011
+		state = active
+		state = active
+exit=0
+== CMD 1b: launchctl print server full grep KEN_CODE
+0
+== CMD 2: bundle host
+	runs = 2
+	pid = 39863
+exit=0
+== CMD 3: git log server shared
+21b10765 2026-10-28T17:13:32Z
+21b10765 2026-10-28T17:13:32Z M63l T4: repoint the library step read in jobsLibraryStepApp
+458d05b6 2026-10-28T15:18:22Z M63k T2: starter kits carry tools and config only; all four 
+8356ecc6 2026-10-28T15:04:07Z M63k T1: greeting-sample kits kept as a test fixture; server
+== CMD 4: features 200
+200
+exit=0
+== CMD 5: token literal count in four JSON files (value not printed)
+jobs-T11-before literal=0
+jobs-T11-after literal=0
+features-T11-before literal=0
+features-T11-after literal=0
+== CMD 5b: token/bearer key-name matches in jobs-T11-before (key names only)
+   4 "The reviewer's reply was cut off at the length limit (2048 tokens) before it was finished."
+== CMD 6: cmp before/after
+jobs identical
+features identical
+== CMD 6b: job state counts (before | after)
+-- jobs-T11-before
+60
+[('approved', 2), ('ready_for_sign_off', 57), ('waiting_for_you', 1)]
+[('94f7e227-ab7a-488d-8fb9-4987fed36d7c', 'waiting_for_you', 'approval')]
+-- jobs-T11-after
+60
+[('approved', 2), ('ready_for_sign_off', 57), ('waiting_for_you', 1)]
+[('94f7e227-ab7a-488d-8fb9-4987fed36d7c', 'waiting_for_you', 'approval')]
+== CMD 6c: features
+2
+afee12a6-2d50-466e-8230-ebae45248827 waiting_for_plan_approval None
+45b340bf-72ef-42cb-b8ed-6846283d4507 waiting_for_plan_approval None
+== CMD 7: kits/typescript at HEAD
+kits/typescript/.gitignore
+kits/typescript/README.md
+kits/typescript/biome.json
+kits/typescript/cucumber.json
+kits/typescript/features/steps/.gitkeep
+kits/typescript/kit-placeholder.test.ts
+kits/typescript/package.json
+kits/typescript/src/.gitkeep
+kits/typescript/tsconfig.json
+exit=0
+kits-status-exit=0
+== CMD 8: plist env
+com.harness.bundle-host.plist
+com.harness.search.plist
+com.harness.server.plist
+0
+0
+== CMD 9: tailscale
+100.107.223.61  iphone-15-pro      ryandkenny1@  iOS    -                           
+exit=0
+== CMD 10: ollama ps
+{"models":[{"name":"qwen3.8:27b","model":"qwen3.8:27b","size":18251209767,"digest":"22130167c4c20e20c7b71454612966ca8e8171e9b3cc8ab6ce8aa6cbfec79643","details":{"parent_model":"","format":"gguf","family":"qwen35","families":["qwen35"],"parameter_size":"27.3B","quantization_level":"Q4_K_M"},"expires_at":"2319-02-07T15:12:04.195905807Z","size_vram":18251209767,"context_length":32768}]}
+exit=0
+== CMD 11: bundle re-fetch
+manifest 200
+exit=0
+== CMD 12: manifest + bundle re-fetch (GET, max-time 180)
+manifest 200
+bundle url: http://ryans-mac-studio.tailc3648a.ts.net:8081/expo-router.bundle?platform=ios&dev=false&hot=false&lazy=true&minify=true&transform.engine=hermes&transform.bytecode=1&transform.routerRoot=src%2Fapp&unstable_transformProfile=hermes-stable
+bundle 200 bytes 4169695
+exit=0
+featureJobChecks bundle=3
+planJobChecks bundle=3
+feature-plan-job-${j.number}-check- bundle=1
+feature-job-${r.number}-check- bundle=1
+check_jobs bundle=8
+Feature checks bundle=2
+== CMD 13: source label spot-checks (grep -n, mobile/src)
+app/projects.tsx:172:            placeholder="project-name"
+app/projects.tsx:176:            testID="project-name-input"
+app/projects.tsx:216:            <Text style={[styles.createText, font, { color: look.onAccent }]}>Create</Text>
+api/errorMessages.ts:38:  "Use only letters, numbers and dashes in the name (up to 64).";
+ui/projectsScreen.ts:21:  { value: "typescript", label: "TypeScript" },
+ui/projectsScreen.ts:22:  { value: "python", label: "Python" },
+ui/featureFinish.ts:19:  pass: "Passes",
+ui/featureFinish.ts:20:  fail: "Fails",
+ui/featureFinish.ts:21:  not_yet_runnable: "Not yet runnable",
+app/feature/[id].tsx:235:                        <Text style={[styles.line, font, { color: look.text }]}>Checks:</Text>
+app/feature/[id].tsx:241:                          testID={`feature-plan-job-${j.number}-check-${i}`}
+app/feature/[id].tsx:395:                    testID={`feature-job-${r.number}`}
+app/feature/[id].tsx:400:                    <Text style={[styles.line, font, { color: look.text }]}>Checks:</Text>
+app/feature/[id].tsx:406:                      testID={`feature-job-${r.number}-check-${i}`}
+ui/featureFinish.ts:77:    branchText: `Feature branch: ${f.branch !== undefined && f.branch !== "" ? f.branch : "unknown"}`,
+ui/featureFinish.ts:78:    nothingMergedText: "Nothing was merged or pushed.",
+app/feature/[id].tsx:5: * with its options, a typed answer and "That's enough, write the plan".
+app/feature/[id].tsx:206:                <Text style={[styles.buttonText, font, { color: look.onAccent }]}>Send answer</Text>
+app/feature/[id].tsx:214:                  That's enough, write the plan
+app/feature/[id].tsx:250:                      Feature checks
+app/feature/[id].tsx:281:                placeholder="What should change?"
+app/feature/[id].tsx:305:              <Text style={[styles.heading, font, { color: look.text }]}>Feature checks</Text>
+app/feature/[id].tsx:353:              <Text style={[styles.heading, font, { color: look.text }]}>Feature done</Text>
+app/job/[id].tsx:522:            <Text style={[styles.heading, font, { color: look.text }]}>Check these scenarios</Text>
+app/job/[id].tsx:561:              placeholder="What should change?"
+app/job/[id].tsx:599:              <Text style={[styles.buttonText, font, { color: look.onAccent }]}>Allow</Text>
+app/job/[id].tsx:606:              <Text style={[styles.buttonText, font, { color: look.onAccent }]}>Refuse</Text>
+app/job/[id].tsx:643:              <Text style={[styles.buttonText, font, { color: look.onAccent }]}>Allow</Text>
+app/job/[id].tsx:650:              <Text style={[styles.buttonText, font, { color: look.onAccent }]}>Refuse</Text>
+app/job/[id].tsx:678:            <Text style={[styles.heading, font, { color: look.text }]}>Ready for sign-off</Text>
+app/job/[id].tsx:743:            {`Branch: ${branch}`}
+app/job/[id].tsx:761:              placeholder="What should change?"
+ui/featureCards.ts:128:      checksWords: lastRun === undefined ? null : `${lastRun.passed} of ${lastRun.total} checks pass`,
+ui/featureCards.ts:145:  if (open) return "Tap to hide its jobs";
+ui/featureCards.ts:199:/** M63e: the "Open feature ›" button under the jobs box. */
+app/jobs.tsx:377:                          <Text style={[font, openFeatureButtonTextStyle(look)]}>Open feature ›</Text>
+9:import { showProjectsEntry } from "./projectsScreen";
+23:const PROJECTS_ITEM: HeaderMenuItem = { label: "Projects", route: "/projects", testID: "projects-entry" };
+31:  if (showProjectsEntry(mode)) return [PROJECTS_ITEM, MODELS_ITEM, SETTINGS_ITEM];
+6:import { ALL_PROJECTS, type ProjectFilter } from "@/ui/jobsProjectFilter";
+10:export function jobsRouteForProject(name: string): { pathname: "/jobs"; params: { project: string } } {
+11:  return { pathname: "/jobs", params: { project: name } };
+== CMD 14: ps start of new server pid and T8 baseline
+40011 Wed 28 Oct 19:32:58 2026    
+19459 not running (expected after kickstart)
+7:- `launchctl print gui/$(id -u)/com.harness.server | grep -E '^\s*(pid|runs|state) ='` -> `state = running`, `runs = 28`, `pid = 19459` (unchanged from T7).
+8:- `ps -o lstart= -p 19459` -> Wed 28 Oct 06:34:51 2026 (06:34:51Z): after 0ccba4b9 (05:16:26Z) and c815700c. It runs the last server/shared code.
+9:- `M51_JOB_MODEL=qwen3-coder-next:latest bash server/scripts/m51-readiness.sh` -> exit 1 (readiness-T8-server.exit = 1), `failures: 1`; log readiness-T8-server.log. The only failure: `FAIL started-a
+20:- `launchctl print gui/$(id -u)/com.harness.bundle-host | grep -E '^\s*(pid|runs) ='` -> `runs = 2`, `pid = 39863` (unchanged, not restarted).
+== CMD 15: Tests grep Verdict
+90:Verdict: READY
+exit=0
+== CMD 16: projects.tsx creating/success text search
+3: * "ready" or the plain reason one is not ready, and creates a new project
+5: * create form rises above the on-screen keyboard.
+26:import { createAPIClient } from "@/api/expoFetchClient";
+44:  const clientRef = useRef(createAPIClient());
+52:  const [createError, setCreateError] = useState<string | null>(null);
+53:  const [createTappedEmpty, setCreateTappedEmpty] = useState(false);
+54:  const [isCreating, setIsCreating] = useState(false);
+77:  const handleCreate = useCallback(async () => {
+79:      setCreateTappedEmpty(true);
+83:    setIsCreating(true);
+84:    setCreateError(null);
+88:    setIsCreating(false);
+91:      setCreateTappedEmpty(false);
+94:      setCreateError(result.message);
+98:  const formMessage = projectFormMessage({ name, createTappedEmpty, serverError: createError });
+149:                    { color: item.status === "ready" ? look.success : look.textSecondary },
+206:            <Text style={[styles.error, font, { color: look.danger }]} testID="project-create-error">
+211:            style={[styles.createButton, { backgroundColor: look.buttonPrimary }]}
+212:            onPress={handleCreate}
+213:            disabled={isCreating}
+214:            testID="project-create"
+216:            <Text style={[styles.createText, font, { color: look.onAccent }]}>Create</Text>
+224:const styles = StyleSheet.create({
+237:  createButton: { marginTop: 12, borderRadius: 8, padding: 14, alignItems: "center" },
+238:  createText: { fontSize: 16, fontWeight: "600" },
+exit=0
+== CMD 17: language/name rule source
+ * otherwise a server/client refusal (or nothing).
+ */
+export function projectFormMessage(state: {
+  name: string;
+  createTappedEmpty: boolean;
+  serverError: string | null;
+}): string | null {
+  if (state.name !== "") {
+    return validateProjectName(state.name) !== null ? PROJECT_INVALID_NAME_MESSAGE : state.serverError;
+== CMD 18: plan check format
+export function scenarioText(scenario: unknown): string {
+  if (!isObject(scenario)) return "";
+  const lines: string[] = [typeof scenario.name === "string" ? oneLine(scenario.name) : ""];
+  const groups: Array<[string, unknown]> = [
+    ["Given", scenario.given],
+    ["When", scenario.when],
+    ["Then", scenario.then],
+  ];
+  for (const [kw, steps] of groups) {
+    if (!Array.isArray(steps)) continue;
+    let first = true;
+    for (const s of steps) {
+      const text = stepText(s);
+      if (text === null) continue;
+      lines.push(`${first ? kw : "And"} ${text}`);
+      first = false;
+    }
+  }
+  return lines.join("\n");
+}
+== CMD 19: feature result words + fail/pass usage
+/** A check's text, its first line (the name) suffixed with the latest result in words, as the checks list words them. */
+function withResult(scenario: unknown, results: Map<string, { result: FeatureCheckResult; detail?: string }>): string {
+  const text = scenarioText(scenario);
+  const name = isObject(scenario) && typeof scenario.name === "string" ? scenario.name : null;
+  const r = name === null ? undefined : results.get(name);
+  if (r === undefined) return text;
+  const [first, ...rest] = text.split("\n");
+  const detail = r.detail !== undefined && r.detail !== "" ? ` — ${r.detail}` : "";
+  return [`${first}: ${RESULT_WORDS[r.result]}${detail}`, ...rest].join("\n");
+}
+== CMD 20: git diff allowed-check
+?? "reports/M51 series audit.md"
+?? "reports/Model roles and upgrade options.md"
+?? "research_notes/Model roles and upgrade options/"
+tracked changes above (none expected)
+== CMD 21: routes
+/v1/jobs 200
+/v1/projects 200
+/v1/features 200
+== CMD 22: exit-0 of server ps
+log written: .harness/evidence/M64-T11-verifier.log
