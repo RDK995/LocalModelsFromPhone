@@ -81,7 +81,10 @@ describe("M51zzn-AC3: job 04's M51zzi try 4 model exchange replayed through the 
     expect((await post(`/v1/jobs/${created.id}/approve`)).status).toBe(200);
 
     // Wait until the planner has been asked a second time, after the refused split.
-    const job = await waitUntil(created.id, () => requests.filter(isSplitRequest).length >= 2, "a second split request");
+    await waitUntil(created.id, () => requests.filter(isSplitRequest).length >= 2, "a second split request");
+    // Read the job only now: waitUntil's snapshot is fetched before its check, so it can predate the first split call's entry.
+    // The server saves that entry before it sends the second split request, so a read after that request always holds it.
+    const job = (await (await get(`/v1/jobs/${created.id}`)).json()) as any;
     const splitRequests = requests.filter(isSplitRequest);
 
     // The first split request carried the new-test rule; the recorded reply was answered by a second, naming the refusal.
