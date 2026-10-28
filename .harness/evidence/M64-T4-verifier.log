@@ -1,0 +1,46 @@
+=== verifier run 2026-10-28T06:25:15Z ===
+HEAD: 92e8c6b4e78d96a06798276bcd9c9cd7dbd335ab
+--- cmd 1
+launchctl print gui/$(id -u)/com.harness.server | grep -E '^\s*(pid|runs|state) ='
+	state = running
+	runs = 27
+	pid = 27960
+		state = active
+		state = active
+exit=0
+--- cmd 2
+launchctl print gui/$(id -u)/com.harness.bundle-host | grep -E '^\s*(pid|runs) ='
+	runs = 2
+	pid = 39863
+exit=0
+--- cmd 3
+git -C /Users/ryankenny/Projects/CodingHarnessv2 log -3 --format='%h %cI %s' -- server shared
+0ccba4b9 2026-10-28T05:16:26Z M63c T4: jobsSplitReplay04 M51zzn-AC3 re-fetches the job after its wait (test-only race fix, owner OK 2026-10-28)
+c815700c 2026-10-27T21:23:19Z M63a T1: delete all dead jobs leaves feature jobs (FR110)
+c7e51923 2026-10-27T15:11:00Z M60 T4: a paused feature can re-plan the rest - the feature model writes a new list for the jobs not yet approved from the handoff note and the reason, approved as in FR103 with the checks unchanged and no new branch; 3 rejections return it to paused (FR106)
+exit=0
+--- cmd 4
+curl -s -o /dev/null -w '%{http_code}
+' --max-time 10 -H "Authorization: Bearer $(cat ~/.phone-models/token)" http://127.0.0.1:7789/v1/features
+200
+exit=0
+--- cmd 5
+grep -n 'Verdict:' .harness/evidence/M64/readiness-T4.md
+84:Verdict: NOT READY — com.harness.server (pid 27960) predates c815700c (M63a, FR110: delete-all-dead would still delete feature jobs); one restart of com.harness.server only (not the bundle host) would fix it, and needs the owner's OK; if the owner does not use "Delete all dead jobs" during the run, everything else is ready.
+exit=0
+
+=== supplementary checks (run after the Tests block above) ===
+ps -o pid=,lstart= -p 27960 -> 27960 Tue 27 Oct 17:59:58 2026
+ps -o pid=,lstart= -p 39863 -> 39863 Mon 19 Oct 18:31:35 2026
+git show --stat c815700c -> server/src/jobs/jobs.ts | 5 +-- (running code); server/src/http/jobsDelete.test.ts (test)
+git show --stat c7e51923 -> server commit, before process start (17:59:58Z)
+git show --stat 0ccba4b9 -> server/src/http/jobsSplitReplay04.test.ts only (test-only)
+token grep -c -F -f ~/.phone-models/token: jobs-T4.json 0, features-T4.json 0
+tailscale: 100.107.223.61  iphone-15-pro  ryandkenny1@  iOS  -   (not offline)
+m52-ts: git status --short empty; branch main; branches: main, ken-code/763cdd49-..., ken-code/d87a1ed7-...; no ken-code/feature-*
+ollama GET /api/ps: aratan/qwen3.7-abliterated-35b-q4:latest loaded (exit 0)
+jobs-T4.json states: approved=2 ready_for_sign_off=57 waiting_for_you=1; 94f7e227 state=waiting_for_you
+features-T4.json: {"features":[]}
+readiness-T4.md: 84 lines; last line is the single 'Verdict: NOT READY ...' line (grep -c '^Verdict:' = 1)
+label spot checks: jobsTabs.ts:17-20 labels Features/Jobs; jobs.tsx:454 placeholder "What feature do you want?"; jobs.tsx:371 "Open feature ›"; featureCards.ts:127 "${passed} of ${total} checks pass"; jobs.tsx:...; server jobs.ts:1333 "&& !j.feature" filter
+bundle: NOT re-fetched by verifier; bundle-check-T4.log content read only
