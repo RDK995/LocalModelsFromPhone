@@ -2273,7 +2273,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason REVIEW_FLOOR: highest task T2 Mid/
 
 ## M63c — On the Features tab each feature is a closed card that opens to show its jobs and an Open feature button, and the batch's full server and mobile suites pass
 
-Status: BLOCKED
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -2327,6 +2327,7 @@ b3d388b8f085f0ac7d7cb13dbbf9e3e024b0ce8d on m63c-feature-cards (tree clean apart
   Attempts made: 1. T3 batch run at aea7f04e: 1821 pass 1 fail; solo rerun passed. 2. Verifier: group 7 rerun 108/0; solo runs fail/pass/pass; git history shows the test and its code unchanged in this batch.
   Remaining issue: making it pass reliably needs either an edit to that old test's wait (an existing-test edit outside AC108's list, so owner OK needed) or, if the race is in the server code, a server fix (out of FR109's phone-only scope, so also owner OK). Or the owner accepts it as an old flaky test not caused by this batch.
   Recommended decision: allow a small look-and-fix: diagnose the race read-only; if it is only the test's waiting, change that one old test to wait for the recorded call, re-run it many times, then re-run the server suite group and go to review. If it is in the server code, stop and ask again.
+- Owner decision 2026-10-28 (BLOCKED lifted), answer to "Look and fix vs accept and move on": "Look and fix (Recommended)". Meaning as offered: diagnose read-only; if the cause is only the test's timing, the owner OKs editing that one old test (server/src/http/jobsSplitReplay04.test.ts) to fix it, then run it many times (30+ foreground repetitions), re-run its server group of ~20 files, and go to REVIEW; if the cause is in server production code, STOP and ask again - no production change is authorised.
 - Size/shape: 4 criteria (run it); shape OK (mobile tests over the Features tab calling the real client, plus the batch's full suites). Operational signals: none.
 - Ordering: Planned 2026-10-27 after requirements commit 28b3e9c7 (FR109-FR110, AC106-AC108, AC105 amended), inserted before M64 (suffixed after M63, not renumbered). Order M63a (server: delete-all-dead leaves feature jobs, FR110, demonstrable over HTTP) -> M63b (phone: Features|Jobs tabs, Jobs tab single jobs only, one form per tab, empty-tab words) -> M63c (phone: closed feature cards that open to their jobs + Open feature, then the batch's full server and mobile suites, AC108) -> M64 (live phone redo from step 0, AC105). Server slice first so the Jobs tab's delete-all link sits on settled server behaviour; tabs before cards because the cards live inside the Features tab.
 
