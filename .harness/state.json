@@ -41352,10 +41352,10 @@
       "architecture": "C1",
       "requirements": [],
       "traces": "FR109, FR107, FR108, FR100, AC109, AC110",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "3cc808b35379b94ea368f37bc2cfc87c072e4004 on m63e-feature-cards-look",
       "as_built": null,
       "criteria": [
         {
