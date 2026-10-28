@@ -41980,7 +41980,7 @@
       "architecture": "C4, C7, C16",
       "requirements": [],
       "traces": "FR112, FR106, FR108, AC113, AC116",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "a9cf12a50cdc0cc3070550298ba6c43a934b72bc on m63i-replan-keeps-checks",
@@ -41990,13 +41990,17 @@
           "id": "M63i-AC1",
           "text": "Server tests with a scripted fake Ollama, driven through the feature HTTP routes, show re-plan the rest keeps the approved jobs' checks unchanged and runs the checks call for the new jobs only, given the kept checks and the whole list (AC113).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/featureReplanChecks.test.ts 'M63i-AC1: the checks call gets the whole list and the kept checks, refuses kept jobs and kept names, and the approved plan keeps job 1's check unchanged' (checks request holds '1. Job 1:', '2. New job 1:', '3. New job 1b:', kept check name, 'kept unchanged', 'ONLY for jobs 2 to 3'; refusals 'check \"Wrong job\" names job 1, which is not a new job (2 to 3)' and 'two feature checks have the same name'; after approve scenarios[0] deep-equals the pre-replan check, check_jobs [1,2,3]); server/src/jobs/featureChecksCall.test.ts 'M63i-AC1: accepts checks for the new jobs only, with absolute job numbers' and 'M63i-AC1: refuses a check for a kept or unknown job, a new job without a check, and a name a kept check has' - .harness/evidence/M63i-T1-verifier.log (24/0 across 4 files, tsc 0)"
+          ]
         },
         {
           "id": "M63i-AC2",
           "text": "Server tests show checks of jobs dropped by the re-plan are removed, the new list and its new checks are shown for approval together, and the record holds the re-plan's checks call and proposal (AC113).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "featureReplanChecks.test.ts 'M63i-AC2: dropped jobs' checks go, list and checks wait together, the record holds the call and proposal; a rejection re-runs both calls' (waiting GET has replan.proposed (2) and replan.proposed_checks.check_jobs [2,3]; checks_proposals last entry replan_from 2; rejections[0].proposed_checks; feature_checks model_calls +1 and the note in the checks request after a rejection; 'Old check two'/'Old check three' gone after approve; replans[0].checks_replaced and checks_with) and 'M63i-AC2: three checks answers that never fit pause the feature again with its choices' - .harness/evidence/M63i-T1-verifier.log"
+          ]
         }
       ],
       "tasks": [
@@ -42009,14 +42013,54 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "extends runFeaturePlan's re-plan branch with a checks call and featureRoutes approval merge; clear test oracle"
           },
-          "attempts": [],
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M63i-T1-verifier.log",
+              "commit": "d653956a"
+            }
+          ],
           "packet": ".harness/tasks/M63i-T1.md"
+        },
+        {
+          "id": "M63i-T2",
+          "title": "existing re-plan tests script the new checks call (AC116 owner rule)",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "adds a scripted checks reply after re-plan replies and updates the 'checks unchanged on re-plan' assertion; production settled"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M63i-T2-verifier.log",
+              "commit": "7c72c77f"
+            }
+          ],
+          "packet": ".harness/tasks/M63i-T2.md"
         }
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
-      "follow_ups": [],
+      "validation": [
+        "cd server && bun test src/http/featureReplanChecks.test.ts src/http/featurePlanChecks.test.ts src/jobs/featureChecksCall.test.ts src/jobs/featurePlan.test.ts && bun run typecheck (about 45 s)",
+        "cd server && bun test src/http/featureReplan.test.ts src/http/featureRetrySkip.test.ts src/http/featureStop.test.ts src/http/featurePause.test.ts (about 2 min, foreground)",
+        "Full server and mobile suites run once at the end of the batch (AC116, M63l); not run here."
+      ],
+      "follow_ups": [
+        "OPTIONAL: M63i-AC1 HTTP test checks the kept check's name and 'kept unchanged' in the checks request but not its Given/When/Then text; job 1's check equality is asserted on the approve response, not a later GET (T1 verifier).",
+        "OPTIONAL: M63i-AC2 asserts the re-plan's feature_checks model_calls line only as +1 after a rejection, not directly after the first re-plan run (T1 verifier).",
+        "Decision (T1): checks of jobs before from_index are all kept, including a skipped job's; a plan made before FR112 (no check_jobs) keeps all its checks unattributed and the merged plan has no check_jobs; a re-plan stored before this change (no proposed_checks) approves with checks unchanged."
+      ],
       "complexity_signals": [],
       "ordering_decision": "Planned 2026-10-28 after requirements commit 4624df1e (FR112-FR114, AC113-AC116, AC105 amended), inserted before M64 (suffixed after M63g, not renumbered). Order M63h (server: planning becomes a plan call then a checks call, 1-2 checks per job each naming its job, refusals, too big, send back, record; AC113 server part) -> M63i (server: re-plan the rest keeps approved jobs' checks, writes new jobs' checks only, drops removed jobs' checks; AC113 re-plan part) -> M63j (server: each feature job's scenario proposal must carry its feature checks word for word as new, they gate ready-for-sign-off and join the project's scenarios; AC114) -> M63k (server: starter kits carry tools only and every command passes on an empty project; AC115) -> M63l (phone: each job's checks shown under that job on the plan and feature screens, AC113 mobile part; then the batch's server and mobile typecheck and full suites, AC116) -> M64 (Mac readiness re-check; a server restart is needed because M63h-M63k change server code and is done only with the owner's OK; then live phone redo from step 0 in a new, empty TypeScript project, AC105 amended). The data shape (checks naming their job) comes first because M63i, M63j and M63l all build on it; FR113 (jobs proving their checks, the job pipeline change most likely to be wrong) comes before the independent kit change; the phone slice comes last on settled routes and carries the batch-closing suites, as M63, M63c, M63e and M63g did.",
       "plan": null,
