@@ -122,6 +122,8 @@ The research's measured risk is compounding: at about 78% per job, a six-job cha
 unaided about 22% of the time, so a feature is built to pause cheaply and be resumed by the owner.
 (Amended 2026-10-27: during the AC105 phone run the owner found the Jobs screen crowded, with the New
 job and New feature forms both shown; the screen becomes two tabs, Features and Jobs, FR109–FR110.)
+(Amended 2026-10-28: the Jobs screen becomes one project's screen, reached only by tapping that
+project, with the project's name as its heading and no project filter row, FR111.)
 
 ## Functional Requirements
 
@@ -920,7 +922,8 @@ job and New feature forms both shown; the screen becomes two tabs, Features and 
   (coding mode only, as `showProjectsEntry`), Models, Settings; chat — Chats, Models, Settings.
   Tapping an item navigates there and closes the menu; tapping outside the menu closes it without
   navigating. The brand header title (logo and mode name) is unchanged and is not pushed off
-  screen. No other screen, and no server behaviour, changes.
+  screen. No other screen, and no server behaviour, changes. (Amended by FR111, 2026-10-28: the
+  menu no longer lists Jobs; jobs are reached by tapping a project.)
 - [FR86] **Forms stay above the keyboard** (added 2026-10-19, owner report during M52). On the
   Projects screen (create-project form) and the Jobs screen (new-job form), focusing a text input
   moves the form above the on-screen keyboard so the input, the kit or project choice, the Create
@@ -932,7 +935,8 @@ job and New feature forms both shown; the screen becomes two tabs, Features and 
   On the Projects screen every project row is tappable. Tapping one opens the Jobs screen with
   FR90's filter set to that project; if the project is ready, it is also preselected in the New
   job form (only ready projects can take a job, FR65), otherwise nothing is preselected. Phone
-  only; no server change. (New job preselection superseded by FR99, 2026-10-26.)
+  only; no server change. (New job preselection superseded by FR99, 2026-10-26.) (Amended by
+  FR111, 2026-10-28: tapping a project is now the only way to the Jobs screen.)
 - [FR90] **Filter the Jobs screen by project** (added 2026-10-25, owner during the M52 phone
   session). The Jobs screen shows a row of choices above the job list: "All", then one per project
   in FR63's list as the Mac reports it. Choosing one shows only that project's jobs; the list keeps
@@ -942,6 +946,8 @@ job and New feature forms both shown; the screen becomes two tabs, Features and 
   not in the Mac's project list appears only under "All". Choosing a ready project also preselects
   it in the New job form; the owner can still change that choice. Phone only; no server change.
   (New job preselection superseded by FR99, 2026-10-26: New job uses the filter's project.)
+  (Superseded by FR111, 2026-10-28: the filter row, "All" and the ☰ menu's Jobs entry are
+  removed; the Jobs screen always shows one project.)
 - [FR91] **The project-name warning waits for a reason** (added 2026-10-25, owner during the M52
   phone session). On the Projects screen the message "Use only letters, numbers and dashes in the
   name (up to 64)." is not shown while the name box is empty and untouched; it appears only when
@@ -1010,6 +1016,7 @@ job and New feature forms both shown; the screen becomes two tabs, Features and 
   filter, deletes every dead job shown under that filter (all projects under "All"), then reports
   how many, or that there were none. Phone only; no server change. (Scope amended by FR110,
   2026-10-27: the link and the server's "delete all dead jobs" no longer touch feature jobs.)
+  (Amended by FR111, 2026-10-28: there is no "All"; the link acts on the screen's one project.)
 - [FR99] **One project choice on the Jobs screen** (added 2026-10-26, owner during the M52 final
   phone run; amends FR89 and FR90's New job preselection). The New job form no longer has its own
   row of projects: a new job is asked for in the project chosen in FR90's filter row. When the
@@ -1017,7 +1024,8 @@ job and New feature forms both shown; the screen becomes two tabs, Features and 
   in its place. When the chosen project is not ready for jobs (FR65), the form is hidden and the
   screen says in words that the project is not ready yet. Tapping a project on Projects (FR89)
   still opens Jobs with that project chosen, so New job is ready at once when the project is
-  ready. Phone only; no server change.
+  ready. Phone only; no server change. (Amended by FR111, 2026-10-28: there is no filter row;
+  New job and New feature always use the screen's one project.)
 
 - [FR100] **Asking for a feature** (added 2026-10-26). In Ken Code, on the Jobs screen with a ready
   project chosen in FR90's filter (the same rule as FR99's New job), "New feature" asks for the
@@ -1157,12 +1165,37 @@ job and New feature forms both shown; the screen becomes two tabs, Features and 
       under the box the **Open feature ›** button (bordered, teal text).
     + *Unchanged:* the screen heading stays "Jobs" on both tabs; the floating settings button stays
       where it is; the Jobs tab's list rows are as today.
-  Phone only, apart from FR110.
+  Phone only, apart from FR110. (Amended by FR111, 2026-10-28: no filter row, so the tab bar sits
+  directly under the header and cards never name a project; the heading is the project's name,
+  not "Jobs"; the screen opens on Features from a project tap, the only way in.)
 - [FR110] **"Delete all dead jobs" leaves feature jobs alone** (added 2026-10-27, owner; amends
   FR96 and FR98's scope). The server's delete-all-dead action and the Jobs tab's small link delete
   only dead single jobs; a dead job made by a feature (for example a stuck attempt that was tried
   again) is never deleted by it and stays in its feature's record and card. Deleting one job by
   itself (FR96) is unchanged.
+- [FR111] **One project per Jobs screen** (added 2026-10-28, owner during the M64 phone run step 0:
+  "On this screen I'd like to remove the ability to move between projects as we can do that on the
+  screen before and I'd like the header to be the name of the project instead of jobs"; amends
+  FR85, FR89, FR90, FR98, FR99, FR100's entry point and FR109).
+  * *One way in:* the Jobs screen is opened only by tapping a project on the Projects screen
+    (FR89) and always shows that one project. The ☰ menu no longer lists Jobs (conversations
+    list in coding mode: Projects, Models, Settings). If the Jobs screen is ever opened without a
+    project (for example an old link), it goes to the Projects screen instead.
+  * *No filter row:* the row of project choices ("All" and one per project) is removed; the
+    Features | Jobs tab bar (FR109 *Look*) sits directly under the header. There is no "all
+    projects" view on the phone.
+  * *Heading:* the screen heading shows the project's name instead of "Jobs", on both tabs, on
+    one line, cut off with "…" when too long. The back control to Projects stays as today.
+  * *One project throughout:* both tabs list only that project's features and single jobs, with
+    the empty states in words naming the project; New feature and New job always ask in that
+    project and follow FR99's other rules (hidden with words when the project is not ready; a
+    project held by a feature still refuses as FR100 says); the "Pick a project to start a job"
+    and "Pick a project to start a feature" messages go; "Delete all dead jobs" (FR98, FR110) acts
+    on that project's dead single jobs only, and its confirmation names the project. Feature cards
+    never name a project.
+  * *Accepted side effect:* a job whose project is not in the Mac's project list (formerly shown
+    only under "All") is no longer visible on the phone; it stays on the Mac unchanged.
+  Phone only; no server change.
 
 ## Acceptance Criteria
 
@@ -1958,6 +1991,9 @@ All proven against the live Mac Studio and Ollama, not mocks.
     (Amended 2026-10-28: redone from step 0 again after AC109–AC110 pass; step 0 starts with the
     owner checking the Features tab and, once a feature exists, its closed and open card against
     the mockup; if they do not match, the run stops there and the owner decides what next.)
+    (Amended 2026-10-28, FR111: redone from step 0 again after AC111–AC112 pass; the owner reaches
+    the Jobs screen by tapping m52-ts on Projects, and step 0 also checks the heading shows the
+    project's name and no project filter row is shown; same readiness check and restart OK rule.)
 106. **AC106** — Tabs and cards (FR109): mobile tests show the Jobs screen opens on the Features
     tab (from the menu and from a project tap), with Features left of Jobs and the filter applying
     to both; feature cards start closed and show title, per-job bar, state, "n of m checks pass"
@@ -1988,6 +2024,21 @@ All proven against the live Mac Studio and Ollama, not mocks.
     counts recorded. Existing tests that pin the replaced tab or card look (pill-style tabs; the
     old card layout) may be updated to FR109's *Look* (owner OK 2026-10-28); each such edit is
     listed by file and test name in the evidence. No other existing test is edited without the
+    owner's OK. Server code is not changed.
+111. **AC111** — One project per Jobs screen (FR111): mobile tests show the ☰ menu has no Jobs
+    entry; tapping a project opens the Jobs screen on the Features tab with the project's name as
+    the heading (cut with "…" when long) on both tabs and no project filter row or "All" choice;
+    opening the Jobs screen without a project goes to Projects; both tabs list only that project's
+    features and single jobs; New feature and New job ask in that project with no "Pick a project"
+    message (and stay hidden with words when it is not ready); "Delete all dead jobs" confirms
+    naming the project and deletes only that project's dead single jobs; feature cards show no
+    project name. AC106 and AC109 still hold apart from what FR111 removes (filter, "All", menu
+    entry, "Jobs" heading).
+112. **AC112** — End of batch for AC111: mobile typecheck and the full mobile suite pass with
+    counts recorded. Existing tests that pin the removed behaviour (the filter row and "All"; the
+    ☰ menu's Jobs entry; the "Jobs" heading; "Pick a project" messages; cards naming a project
+    under "All") may be updated to FR111 (owner OK 2026-10-28, "Yes, update them"); each such edit
+    is listed by file and test name in the evidence. No other existing test is edited without the
     owner's OK. Server code is not changed.
 
 ## Constraints
@@ -3108,6 +3159,20 @@ All proven against the live Mac Studio and Ollama, not mocks.
   and agreed by the owner: 44-point minimum heights; the owner's look-check at step 0 of the redo;
   OK to update tests pinning the old look. Made by Claude while writing (not shown to the owner):
   the exact shades follow the app's existing teal/grey palette rather than new colours.
+- **2026-10-28 — One project per Jobs screen (FR111, AC111–AC112, AC105 amended).** At 08:18,
+  step 0 of the M64 phone redo (tab bar now matched the mockup), the owner said, verbatim: "On
+  this screen I'd like to remove the ability to move between projects as we can do that on the
+  screen before and I'd like the header to be the name of the project instead of jobs" (screenshot
+  `.harness/evidence/M64/owner-session-2026-10-28b/step0-features-tab-test-frontend-0818.png`).
+  Owner chose "Drop Jobs from menu (Recommended)" (rejected: menu shows an all-projects list;
+  menu sends to Projects) and "Build first, then test (Recommended)" (rejected: test now, change
+  after). Full interpretation shown and agreed: "Yes, write it down (Recommended)"; old-test
+  updates "Yes, update them (Recommended)" (rejected: ask each time). Shown to and accepted by the
+  owner: opening Jobs without a project goes to Projects; long names cut with "…"; delete-all
+  confirmation names the project; jobs of projects no longer on the Mac are not visible on the
+  phone. M52 defect A (empty "All" list) is moot, as "All" is removed. Made by Claude while
+  writing (not shown to the owner): the empty-state words name the project; the back control is
+  unchanged.
 
 ## Open Questions
 
