@@ -22,13 +22,8 @@ afterAll(() => rmSync(base, { recursive: true, force: true }), 60000);
 const JOB = "job-model:test";
 const ENOUGH = JSON.stringify({ enough: true });
 const HEAD = 'import assert from "node:assert/strict";\nimport { Then } from "@cucumber/cucumber";\n';
-const scenarioN = (n: number) => ({
-  name: "Shout at Ann",
-  given: [{ phrase: "the name {string}", args: ["Ann"] }],
-  when: [{ phrase: "I greet them", args: [] }],
-  then: [{ new_step: `the loud greeting number ${n} reads "HELLO, ANN!"` }],
-});
-const scenariosN = (n: number) => JSON.stringify({ feature: "Greeting", scenarios: [scenarioN(n)] });
+/** M63j / FR113: a feature job's proposal holds the job's own feature check word for word, labelled new. */
+const scenariosN = (_n: number, name = "Shout at Ann") => JSON.stringify({ feature: "Greeting", scenarios: [featureCheck(name)] });
 const stepsN = (n: number) =>
   JSON.stringify({
     files: [
@@ -49,7 +44,7 @@ const featureCheck = (name: string) => ({
   label: "new",
   given: [{ phrase: "the name {string}", args: ["Ann"] }],
   when: [{ phrase: "I greet them", args: [] }],
-  then: [{ new_step: "the greeting is in capital letters" }],
+  then: [{ new_step: `the loud greeting number ${name === "Shout at Bob" ? 2 : 1} reads "HELLO, ANN!"` }],
 });
 const planOf = (jobs: number) =>
   JSON.stringify({
@@ -238,14 +233,14 @@ describe("a feature job's request is rewritten before it is made (M58-T2, FR105)
     const f1 = await waitFor(`/v1/features/${id}`, (x) => (x.jobs ?? []).length === 1, "job 1 listed");
     const jobId = f1.jobs[0].id as string;
     await waitFor(`/v1/jobs/${jobId}`, (j) => j.state === "waiting_for_you", "waiting_for_you");
-    replies = [stepsN(7), GOOD_PLAN, FIX, FINISH];
+    replies = [stepsN(1), GOOD_PLAN, FIX, FINISH];
     expect((await post(`/v1/jobs/${jobId}/approve`)).status).toBe(200);
     expect((await post("/v1/jobs/run-queue")).status).toBe(200);
     const ready = await waitFor(`/v1/jobs/${jobId}`, (j) => j.state === "ready_for_sign_off" || j.state === "stuck", "ready_for_sign_off");
     expect(ready.state).toBe("ready_for_sign_off");
 
     const before = rewriteCalls().length;
-    replies = [rewriteReply("Rewritten two"), NO_QUESTIONS, scenariosN(8)];
+    replies = [rewriteReply("Rewritten two"), NO_QUESTIONS, scenariosN(8, "Shout at Bob")];
     const res = await post(`/v1/jobs/${jobId}/sign-off/approve`);
     expect(res.status).toBe(200);
     expect(((await res.json()) as any).state).toBe("approved");

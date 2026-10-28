@@ -22,13 +22,8 @@ afterAll(() => rmSync(base, { recursive: true, force: true }), 60000);
 const JOB = "job-model:test";
 const ENOUGH = JSON.stringify({ enough: true });
 const HEAD = 'import assert from "node:assert/strict";\nimport { Then } from "@cucumber/cucumber";\n';
-const scenarioN = (n: number) => ({
-  name: "Shout at Ann",
-  given: [{ phrase: "the name {string}", args: ["Ann"] }],
-  when: [{ phrase: "I greet them", args: [] }],
-  then: [{ new_step: `the loud greeting number ${n} reads "HELLO, ANN!"` }],
-});
-const scenariosN = (n: number) => JSON.stringify({ feature: "Greeting", scenarios: [scenarioN(n)] });
+/** M63j / FR113: a feature job's proposal holds the job's own feature check word for word, labelled new. */
+const scenariosN = (_n: number, name = "Shout at Ann") => JSON.stringify({ feature: "Greeting", scenarios: [featureCheck(name)] });
 const stepsN = (n: number) =>
   JSON.stringify({
     files: [
@@ -49,7 +44,7 @@ const featureCheck = (name: string) => ({
   label: "new",
   given: [{ phrase: "the name {string}", args: ["Ann"] }],
   when: [{ phrase: "I greet them", args: [] }],
-  then: [{ new_step: "the greeting is in capital letters" }],
+  then: [{ new_step: `the loud greeting number ${name === "Shout at Bob" ? 2 : 1} reads "HELLO, ANN!"` }],
 });
 const planOf = (jobs: number) =>
   JSON.stringify({
@@ -218,7 +213,7 @@ describe("a feature job's question and scenario calls carry the handoff note (M5
     const later = chats().slice(chats().indexOf(ps[0]) + 1);
     expect(later.length).toBeGreaterThan(0);
     for (const r of later) expect(text(r)).not.toContain(HEADING);
-    replies = [rewriteReply("Rewritten two"), NO_QUESTIONS, scenariosN(2)];
+    replies = [rewriteReply("Rewritten two"), NO_QUESTIONS, scenariosN(2, "Shout at Bob")];
     const res = await post(`/v1/jobs/${jobId}/sign-off/approve`);
     expect(res.status).toBe(200);
     expect(((await res.json()) as any).state).toBe("approved");
@@ -230,7 +225,7 @@ describe("a feature job's question and scenario calls carry the handoff note (M5
     for (const f of featureStore.list()) featureStore.update(f.id, { state: "stopped" });
     const q0 = questionCalls().length;
     const p0 = proposalCalls().length;
-    replies = [askQ, scenariosN(3)];
+    replies = [askQ, JSON.stringify({ feature: "Greeting", scenarios: [{ ...featureCheck("Shout at Ann"), label: undefined, then: [{ new_step: 'the loud greeting number 3 reads "HELLO, ANN!"' }] }] })];
     const res = await post("/v1/jobs", { project: "demo", request: "shout at people" });
     expect(res.status).toBe(201);
     const jobId = ((await res.json()) as any).id as string;
