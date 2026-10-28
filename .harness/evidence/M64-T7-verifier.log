@@ -1,0 +1,78 @@
+== VERIFIER M64-T7 (read-only) 2026-10-28T08:11Z
+HEAD: 3c59e478 M64 T6: lift M64 to IN_PROGRESS (M63d 3cc808b3 + M63e d0755b08 DONE), archive M63d detail
+Task packet: .harness/tasks/M64-T7.md
+
+== Tests 1 (launchctl server + bundle host)
+$ launchctl print gui/$(id -u)/com.harness.server | grep -E '^\s*(pid|runs|state) ='
+	state = running
+	runs = 28
+	pid = 19459
+$ launchctl print gui/$(id -u)/com.harness.bundle-host | grep -E '^\s*(pid|runs) ='
+	runs = 2
+	pid = 39863
+exit=0 (both)
+
+== Tests 2 (last server/shared commit)
+$ git log -1 --format='%h %cI' -- server shared
+0ccba4b9 2026-10-28T05:16:26Z
+exit=0
+ps lstart 19459: Wed 28 Oct 06:34:51 2026 (= 2026-10-28T06:34:51Z, after 0ccba4b9)
+ps lstart 39863: Mon 19 Oct 18:31:35 2026 (unchanged bundle host)
+
+== Tests 3 (features GET)
+$ curl -s -o /dev/null -w '%{http_code}\n' --max-time 10 -H "Authorization: Bearer $(cat ~/.phone-models/token)" http://127.0.0.1:7789/v1/features
+200
+exit=0
+
+== Tests 4 (Verdict grep)
+$ grep -n 'Verdict:' .harness/evidence/M64/readiness-T7.md
+48:Verdict: READY
+exit=0
+
+== Independent GETs (verifier, token via header, never printed)
+GET /v1/jobs 200, GET /v1/features 200, GET /v1/projects 200
+token occurrences: jobs.json 0, features.json 0, projects.json 0, jobs-T7.json 0, features-T7.json 0
+job states fresh: waiting_for_you 1, approved 2, ready_for_sign_off 57 (60 total)
+job states jobs-after-restart-T5.json: identical (60)
+94f7e227-ab7a-488d-8fb9-4987fed36d7c: state waiting_for_you, waiting_for approval, project m52-ts
+features: {"features":[]}
+Running/queued/interrupted jobs: none in state counts above
+
+== Bundle host
+GET http://127.0.0.1:8081/ (expo-platform ios) -> 200; createdAt 2026-10-28T08:11:41.180Z (worker saw 08:10:03: host rebuilds per request)
+GET bundle (manifest URL, curl --max-time 180) -> 200, 4164136 bytes (worker logged 4164111)
+Markers in served bundle (grep -o -F | wc -l):
+  jobs-tab-bar 1 | feature-card-arrow- 1 | feature-card-hint- 1 | feature-card-request- 1
+  feature-card-status-row- 1 | feature-card-bar- 1 | feature-card-checks- 1 | feature-card-jobs- 1
+  feature-card-part- 1 | feature-card-planned- 1 | Tap to hide its jobs 1 | Tap to show its 2
+  Open feature › 1 | jobs-tab-features 1 | jobs-tab-jobs 1 | feature-card-toggle- 1
+  feature-card-open- 1 | Pick a project to start a feature 1
+
+== Phone
+$ /usr/local/bin/tailscale status | grep -i iphone
+100.107.223.61      iphone-15-pro      ryandkenny1@  iOS    -
+exit=0 (not marked offline)
+
+== m52-ts
+$ git -C /Users/ryankenny/Projects/ken-code/m52-ts status --short   -> (empty), exit=0
+branch --show-current: main
+branch --list: ken-code/763cdd49-52c0-4279-add7-67b313b9bb38, ken-code/d87a1ed7-19ae-4312-9dcd-dac33f1c4e37, * main  (no ken-code/feature-*)
+
+== Ollama
+GET http://127.0.0.1:11434/api/ps loaded: aratan/qwen3.7-abliterated-35b-q4:latest (23734538729 bytes), exit=0
+
+== Phone labels spot-check (source)
+mobile/src/ui/jobsTabs.ts:20  label: "Features"  -> MATCH
+mobile/src/ui/jobsTabs.ts:21  label: "Jobs"      -> MATCH
+mobile/src/ui/featureCards.ts:131  `${lastRun.passed} of ${lastRun.total} checks pass` -> MATCH
+mobile/src/ui/featureCards.ts:148  if (open) return "Tap to hide its jobs" -> MATCH
+mobile/src/ui/featureCards.ts:149  return ... `Tap to show its ${jobCount} jobs` -> MATCH
+mobile/src/app/jobs.tsx:395  <Text ...>Open feature ›</Text> -> MATCH
+
+== Server script
+readiness-T7-server.exit = 1; readiness-T7-server.log: "FAIL started-after-head: process start 1793169291 not after HEAD commit time 1793174635", failures: 1
+(HEAD d0755b08 is a mobile commit; server/shared commit times used instead; see report)
+
+== Changed files (git status --porcelain, excluding .harness/)
+Only untracked pre-existing entries: reports/M51 series audit.md, reports/Model roles and upgrade options.md, research_notes/Model roles and upgrade options/ (present in session-start status; not this task's output)
+Task files present: .harness/evidence/M64/{readiness-T7.md, readiness-T7-server.log, readiness-T7-server.exit, bundle-check-T7.log, jobs-T7.json, features-T7.json}
