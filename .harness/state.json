@@ -41824,7 +41824,7 @@
       "architecture": "C1, C2, C4, C5, C7, C8, C9, C16",
       "requirements": [],
       "traces": "AC105, FR100-FR109, FR111",
-      "status": "BLOCKED",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "c6d472b6d8c04838a601ee3f6ad6f782abbcbc68 on m64-feature-live-phone",
@@ -42086,7 +42086,8 @@
         "2026-10-28: fifth BLOCKED resolved - its precondition (M63d and M63e DONE) is met: M63d DONE 3cc808b3, M63e DONE d0755b08. M64 lifted to IN_PROGRESS; branch m64-feature-live-phone fast-forwarded de9e6cd4 -> d0755b08. Next: read-only readiness re-check (M64-T7, no restart), then the owner's phone session from step 0 with the look-check.",
         "Phone steps rewritten again 2026-10-28 after M63d/M63e: step 0 look-check (tab bar vs D-Tabs mockup) and step 4 card-check (closed and open card vs mockup) folded in; labels from readiness-T7.md. Full list in milestones.md M64 Follow-ups.",
         "BLOCKED 2026-10-28, sixth time, on the owner's phone session from step 0 (M64-AC2): Mac READY with no restart (M64-T7, readiness-T7.md, verifier PASS). Next phase files screenshots + feature record (GET /v1/features/<id>) and runs the read-only branch check (M64-AC3), then REVIEW.",
-        "2026-10-28 08:18 owner step-0 pause (one project per Jobs screen, recorded 6e00bcb3) resolved by requirements e0cc3dfe (FR111, AC111-AC112, AC105 amended; owner OK 'Yes, update them' for old tests pinning chips/All/menu Jobs/'Jobs' heading/'Pick a project'/cards naming a project). M63f (one way in + heading + no filter row) -> M63g (one project throughout + batch mobile suite, AC112) planned before M64. M64 stays BLOCKED (seventh time) waiting on: M63f and M63g DONE; then a read-only Mac readiness re-check (bundle host must serve M63f/M63g; no server restart expected since the batch is phone only - any restart needs the owner's OK first); then the owner's phone session from step 0 reached by tapping m52-ts. M64-AC1 'M53-M63e' -> 'M53-M63g'; M64-AC2 adds the heading/no-filter-row check. Step-list amendments in milestones.md M64 Follow-ups."
+        "2026-10-28 08:18 owner step-0 pause (one project per Jobs screen, recorded 6e00bcb3) resolved by requirements e0cc3dfe (FR111, AC111-AC112, AC105 amended; owner OK 'Yes, update them' for old tests pinning chips/All/menu Jobs/'Jobs' heading/'Pick a project'/cards naming a project). M63f (one way in + heading + no filter row) -> M63g (one project throughout + batch mobile suite, AC112) planned before M64. M64 stays BLOCKED (seventh time) waiting on: M63f and M63g DONE; then a read-only Mac readiness re-check (bundle host must serve M63f/M63g; no server restart expected since the batch is phone only - any restart needs the owner's OK first); then the owner's phone session from step 0 reached by tapping m52-ts. M64-AC1 'M53-M63e' -> 'M53-M63g'; M64-AC2 adds the heading/no-filter-row check. Step-list amendments in milestones.md M64 Follow-ups.",
+        "2026-10-28: the seventh BLOCKED is resolved - its precondition is met: M63f DONE and M63g DONE (aa2c2083), both DONE in state.json and milestones.md. M64 lifted to IN_PROGRESS; branch m64-feature-live-phone fast-forwarded 6e00bcb3 -> aa2c2083. Next: read-only Mac readiness re-check (M64-T8, no restart), then the owner's phone session from step 0 (tap m52-ts on Projects)."
       ],
       "complexity_signals": [
         "IMPLEMENTATION_PLUS_LIVE_PROOF"

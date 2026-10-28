@@ -2384,7 +2384,7 @@ C1
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
-Status: BLOCKED
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -2507,3 +2507,4 @@ c6d472b6d8c04838a601ee3f6ad6f782abbcbc68 on m64-feature-live-phone
   Attempts made: 1. Phone session 2026-10-28 08:18 paused at step 0 by the owner (screenshot .harness/evidence/M64/owner-session-2026-10-28b/step0-features-tab-test-frontend-0818.png), recorded 6e00bcb3. 2. Requirements amended and AGREED e0cc3dfe; M63f and M63g planned before M64.
   Remaining issue: M63f and M63g must reach DONE; then a read-only Mac readiness re-check (the bundle host must serve M63f/M63g; no server restart is expected because the batch changes phone code only and AC112 forbids server changes - any restart is asked for first and done only with the owner's OK); then the owner's phone session from step 0 (tap m52-ts on Projects), using the step list amended as above.
   Recommended decision: none needed now; the harness builds M63f then M63g, re-checks the Mac, and then brings the phone session back to the owner.
+- 2026-10-28: the seventh BLOCKED is resolved - its precondition is met: M63f DONE and M63g DONE (aa2c2083), both DONE in state.json and milestones.md. M64 lifted to IN_PROGRESS; branch m64-feature-live-phone fast-forwarded 6e00bcb3 -> aa2c2083. Next: read-only Mac readiness re-check (M64-T8, no restart), then the owner's phone session from step 0 (tap m52-ts on Projects).
