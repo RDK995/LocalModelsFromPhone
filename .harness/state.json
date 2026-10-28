@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M64",
+  "current_milestone": "M63h",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -112,7 +112,10 @@
     "FR108": "M63",
     "FR109": "M63c",
     "FR110": "M63a",
-    "FR111": "M63f"
+    "FR111": "M63f",
+    "FR112": "M63h",
+    "FR113": "M63j",
+    "FR114": "M63k"
   },
   "milestones": {
     "M1": {
@@ -41817,13 +41820,251 @@
         "Size/shape: 4 criteria (run it); shape OK (mobile tests over the real Jobs screen calling the real client, plus the batch's mobile typecheck and full suite). Operational signals: none."
       ]
     },
+    "M63h": {
+      "id": "M63h",
+      "title": "A feature's plan is written in two calls - the job list first, then 1-2 checks per job that each name the job they check",
+      "outcome": "FR112 on the server, the two calls (AC113 server part, re-plan aside). Planning (FR103) becomes two feature-model calls, each with FR101's schema check, attempts and log line. The plan call returns the title and the job list, or \"too big\", as today, and no checks. Only when it returns a list does the checks call run: it is given the owner's description and answers, the code map, the step library phrases and scenario names (FR102), and the job list, and returns for each job 1-2 feature checks in FR66's Given/When/Then form, each naming the one job (by its number) whose visible result it checks; it is told to check only what the jobs build, that it may use new step phrases, and not to use a library phrase that checks something else. Refused and asked again (FR101's attempts, then the feature pauses with the reason): a job with no check or more than 2; a check naming no job or an unknown job; two checks with the same name; a check failing FR66's form. The 2-4 checks per feature rule is replaced by 1-2 per job. A rejection with a note runs both calls again, the checks call given the new list. The feature record (FR108) keeps every checks call and every set of checks proposed. The feature's HTTP answer (GET /v1/features/<id>) carries each check's job number so the phone (M63l) and the jobs (M63j) can use it. Existing tests (AC116): an existing test may be updated only where it pins the behaviour this batch replaces (one planning call returning checks; 2-4 checks per feature; owner OK 2026-10-28, recorded in AC116), and each such edit is listed by file and test name in Evidence; any other existing-test edit needs the owner's OK first - stop and ask. New tests are added freely. Focused tests only in this milestone (owner 2026-10-18); server and mobile typecheck and the full suites run once, at the end of the batch (AC116, M63l). Server only (C4, C7, C16); no phone change in this slice. Signals: none (about 3-4 production files: server/src/jobs/featurePlan.ts, featureStore.ts, the feature route/types; 3-4 worker tasks; one outcome).",
+      "architecture": "C4, C7, C16",
+      "requirements": [
+        "FR112"
+      ],
+      "traces": "FR112, FR101, FR102, FR103, FR108, FR66, AC113, AC116",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63h-AC1",
+          "text": "Server tests with a scripted fake Ollama, driven through the feature HTTP routes, show the plan call's answer carries no checks and a separate checks call runs after it, given the owner's description and answers, the code map, the step library phrases and scenario names, and the job list; the proposed plan holds 1-2 checks per job in FR66's Given/When/Then form, each naming its job by number, and GET /v1/features/<id> carries each check's job number (AC113).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63h-AC2",
+          "text": "Server tests show a \"too big\" answer from the plan call runs no checks call (AC113).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63h-AC3",
+          "text": "Server tests show a checks answer with a job that has no check or more than 2, a check naming no job or an unknown job, two checks with the same name, or a check failing FR66's form is each refused and asked again, and a third bad answer pauses the feature with its reason; each call has FR101's schema check, attempts and log line (AC113).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63h-AC4",
+          "text": "Server tests show a rejection with a note runs both calls again and the checks call is given the new job list (AC113).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63h-AC5",
+          "text": "Server tests show the feature record (FR108) holds every checks call and every set of checks proposed (AC113).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [],
+      "complexity_signals": [],
+      "ordering_decision": "Planned 2026-10-28 after requirements commit 4624df1e (FR112-FR114, AC113-AC116, AC105 amended), inserted before M64 (suffixed after M63g, not renumbered). Order M63h (server: planning becomes a plan call then a checks call, 1-2 checks per job each naming its job, refusals, too big, send back, record; AC113 server part) -> M63i (server: re-plan the rest keeps approved jobs' checks, writes new jobs' checks only, drops removed jobs' checks; AC113 re-plan part) -> M63j (server: each feature job's scenario proposal must carry its feature checks word for word as new, they gate ready-for-sign-off and join the project's scenarios; AC114) -> M63k (server: starter kits carry tools only and every command passes on an empty project; AC115) -> M63l (phone: each job's checks shown under that job on the plan and feature screens, AC113 mobile part; then the batch's server and mobile typecheck and full suites, AC116) -> M64 (Mac readiness re-check; a server restart is needed because M63h-M63k change server code and is done only with the owner's OK; then live phone redo from step 0 in a new, empty TypeScript project, AC105 amended). The data shape (checks naming their job) comes first because M63i, M63j and M63l all build on it; FR113 (jobs proving their checks, the job pipeline change most likely to be wrong) comes before the independent kit change; the phone slice comes last on settled routes and carries the batch-closing suites, as M63, M63c, M63e and M63g did.",
+      "plan": null,
+      "planning_notes": [
+        "Size/shape: 5 criteria (run it); shape OK (server tests through the real feature HTTP routes with a scripted fake Ollama, as M55). Operational signals: none."
+      ]
+    },
+    "M63i": {
+      "id": "M63i",
+      "title": "Re-planning the rest of a feature keeps the approved jobs' checks, writes checks for the new jobs only, and drops checks of removed jobs",
+      "outcome": "FR112 *Re-plan the rest* on the server (AC113 re-plan part). After the re-plan call (FR106), the approved jobs' checks are kept unchanged; the checks call writes checks for the new jobs only, given the kept checks as well as the whole list; checks of jobs dropped by the re-plan are removed. The new list and its new checks are shown and approved together as FR106 says, and the record keeps the re-plan's checks call. Builds on M63h's checks-call and job-number shape. Existing tests (AC116): an existing test may be updated only where it pins the behaviour this batch replaces (checks unchanged on re-plan; owner OK 2026-10-28, recorded in AC116), and each such edit is listed by file and test name in Evidence; any other existing-test edit needs the owner's OK first - stop and ask. New tests are added freely. Focused tests only in this milestone (owner 2026-10-18); server and mobile typecheck and the full suites run once, at the end of the batch (AC116, M63l). Server only (C4, C7, C16). Signals: none (about 1-2 production files: server/src/jobs/featurePlan.ts re-plan path and its caller; 2 worker tasks; one outcome).",
+      "architecture": "C4, C7, C16",
+      "requirements": [],
+      "traces": "FR112, FR106, FR108, AC113, AC116",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63i-AC1",
+          "text": "Server tests with a scripted fake Ollama, driven through the feature HTTP routes, show re-plan the rest keeps the approved jobs' checks unchanged and runs the checks call for the new jobs only, given the kept checks and the whole list (AC113).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63i-AC2",
+          "text": "Server tests show checks of jobs dropped by the re-plan are removed, the new list and its new checks are shown for approval together, and the record holds the re-plan's checks call and proposal (AC113).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [],
+      "complexity_signals": [],
+      "ordering_decision": "Planned 2026-10-28 after requirements commit 4624df1e (FR112-FR114, AC113-AC116, AC105 amended), inserted before M64 (suffixed after M63g, not renumbered). Order M63h (server: planning becomes a plan call then a checks call, 1-2 checks per job each naming its job, refusals, too big, send back, record; AC113 server part) -> M63i (server: re-plan the rest keeps approved jobs' checks, writes new jobs' checks only, drops removed jobs' checks; AC113 re-plan part) -> M63j (server: each feature job's scenario proposal must carry its feature checks word for word as new, they gate ready-for-sign-off and join the project's scenarios; AC114) -> M63k (server: starter kits carry tools only and every command passes on an empty project; AC115) -> M63l (phone: each job's checks shown under that job on the plan and feature screens, AC113 mobile part; then the batch's server and mobile typecheck and full suites, AC116) -> M64 (Mac readiness re-check; a server restart is needed because M63h-M63k change server code and is done only with the owner's OK; then live phone redo from step 0 in a new, empty TypeScript project, AC105 amended). The data shape (checks naming their job) comes first because M63i, M63j and M63l all build on it; FR113 (jobs proving their checks, the job pipeline change most likely to be wrong) comes before the independent kit change; the phone slice comes last on settled routes and carries the batch-closing suites, as M63, M63c, M63e and M63g did.",
+      "plan": null,
+      "planning_notes": [
+        "Size/shape: 2 criteria (run it); shape OK (server tests through the real feature HTTP routes, as M60's re-plan). Operational signals: none."
+      ]
+    },
+    "M63j": {
+      "id": "M63j",
+      "title": "Each feature job must carry its own feature checks in its scenarios, reaches ready for sign-off only when they pass, and leaves them in the project's scenarios",
+      "outcome": "FR113 on the server (AC114). A feature job's scenario proposal (FR66) must contain that job's feature checks (FR112, by job number) word for word, labelled *new*; the model may add other scenarios as FR66 allows. A proposal that leaves one out or changes it is refused and asked again as FR66 does with other bad proposals. They then go through the job's check approval, red gate, work and FR69's checks like any other new scenario, so the job reaches *ready for sign-off* only when they pass, and on approval they are part of the project's scenarios on the feature branch. A job needing a tool asks through the existing package request (nothing new to build). FR107's progress run after each approval is unchanged (a later job's checks show as failing or *not yet runnable* until that job is done). Existing tests (AC116): an existing test may be updated only where it pins the behaviour this batch replaces (feature checks never added to the project's scenarios; owner OK 2026-10-28, recorded in AC116), and each such edit is listed by file and test name in Evidence; any other existing-test edit needs the owner's OK first - stop and ask. New tests are added freely. Focused tests only in this milestone (owner 2026-10-18); server and mobile typecheck and the full suites run once, at the end of the batch (AC116, M63l). Server only (C4, C7, C16). Signals: none of the named six (about 3-4 production files: the scenario-proposal check in the job pipeline, server/src/jobs/featureHandoff.ts, featureChecks.ts, featureJobs.ts; 3-4 worker tasks; one outcome). Riskiest slice of the batch: it changes what the job pipeline accepts, so routing should treat the proposal-check change as at least Mid.",
+      "architecture": "C4, C7, C16",
+      "requirements": [
+        "FR113"
+      ],
+      "traces": "FR113, FR112, FR104, FR107, FR66, FR69, AC114, AC116",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63j-AC1",
+          "text": "Server tests with a scripted fake Ollama show a feature job's scenario proposal that leaves out one of its feature checks, or changes one, is refused and asked again as FR66 does with other bad proposals (AC114).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63j-AC2",
+          "text": "Server tests show an accepted feature job's proposal carries its feature checks word for word labelled *new*, alongside any other scenarios FR66 allows (AC114).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63j-AC3",
+          "text": "Server tests show a feature job whose feature check fails does not reach *ready for sign-off* (AC114).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63j-AC4",
+          "text": "Server tests show after a feature job's approval its feature checks are in the project's scenarios on the feature branch, and FR107's progress run still reports pass, fail and *not yet runnable* (AC114).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [],
+      "complexity_signals": [],
+      "ordering_decision": "Planned 2026-10-28 after requirements commit 4624df1e (FR112-FR114, AC113-AC116, AC105 amended), inserted before M64 (suffixed after M63g, not renumbered). Order M63h (server: planning becomes a plan call then a checks call, 1-2 checks per job each naming its job, refusals, too big, send back, record; AC113 server part) -> M63i (server: re-plan the rest keeps approved jobs' checks, writes new jobs' checks only, drops removed jobs' checks; AC113 re-plan part) -> M63j (server: each feature job's scenario proposal must carry its feature checks word for word as new, they gate ready-for-sign-off and join the project's scenarios; AC114) -> M63k (server: starter kits carry tools only and every command passes on an empty project; AC115) -> M63l (phone: each job's checks shown under that job on the plan and feature screens, AC113 mobile part; then the batch's server and mobile typecheck and full suites, AC116) -> M64 (Mac readiness re-check; a server restart is needed because M63h-M63k change server code and is done only with the owner's OK; then live phone redo from step 0 in a new, empty TypeScript project, AC105 amended). The data shape (checks naming their job) comes first because M63i, M63j and M63l all build on it; FR113 (jobs proving their checks, the job pipeline change most likely to be wrong) comes before the independent kit change; the phone slice comes last on settled routes and carries the batch-closing suites, as M63, M63c, M63e and M63g did.",
+      "plan": null,
+      "planning_notes": [
+        "Size/shape: 4 criteria (run it); shape OK (server tests through the real job and feature routes with a scripted fake Ollama, as M57/M59). Operational signals: none."
+      ]
+    },
+    "M63k": {
+      "id": "M63k",
+      "title": "A new TypeScript or Python project starts empty - tools and config only - and every project command passes on it",
+      "outcome": "FR114 on the server (AC115). Both starter kits (kits/typescript, kits/python) keep their tools, config and FR63 commands (typecheck, lint, unit tests, scenarios) but carry no source code, unit test, scenario or step definition. On a new, empty project each of the project's commands succeeds (no tests or scenarios counts as passing), so creation still runs the kit's checks as today. The greeting sample is kept only as a fixture of the Mac's own tests, and tests that used it use the fixture copy. Existing projects (such as test-frontend and m52-ts) are not changed. Known risk from reconnaissance: some runners exit non-zero when they find no tests (pytest exits 5, bun test reports no tests found), so the kit's commands may need adjusting so an empty project passes; that is kit config, inside FR114. Existing tests (AC116): an existing test may be updated only where it pins the behaviour this batch replaces (the greeting sample in new projects; owner OK 2026-10-28, recorded in AC116), and each such edit is listed by file and test name in Evidence; any other existing-test edit needs the owner's OK first - stop and ask. New tests are added freely. Focused tests only in this milestone (owner 2026-10-18); server and mobile typecheck and the full suites run once, at the end of the batch (AC116, M63l). Server and kits only (C4, C9, C16, as M37). Signals: none (kits/typescript, kits/python, server/src/jobs/createProject.ts possibly, fixture copy; 3 worker tasks; one outcome).",
+      "architecture": "C4, C9, C16",
+      "requirements": [
+        "FR114"
+      ],
+      "traces": "FR114, FR64, FR63, AC115, AC116",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63k-AC1",
+          "text": "Server tests create a TypeScript and a Python project from the kits through the project-creation route and show the new project holds no source, unit test, scenario or step definition beyond tools and config, and creation adds the project as today (AC115).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63k-AC2",
+          "text": "Server tests show every project command (typecheck, lint, unit tests, scenarios) exits successfully on the new, empty TypeScript and Python projects (AC115).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63k-AC3",
+          "text": "Tests that used the kit's greeting sample use a fixture copy and pass, and no existing project on the Mac (such as test-frontend or m52-ts) is changed (AC115).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [],
+      "complexity_signals": [],
+      "ordering_decision": "Planned 2026-10-28 after requirements commit 4624df1e (FR112-FR114, AC113-AC116, AC105 amended), inserted before M64 (suffixed after M63g, not renumbered). Order M63h (server: planning becomes a plan call then a checks call, 1-2 checks per job each naming its job, refusals, too big, send back, record; AC113 server part) -> M63i (server: re-plan the rest keeps approved jobs' checks, writes new jobs' checks only, drops removed jobs' checks; AC113 re-plan part) -> M63j (server: each feature job's scenario proposal must carry its feature checks word for word as new, they gate ready-for-sign-off and join the project's scenarios; AC114) -> M63k (server: starter kits carry tools only and every command passes on an empty project; AC115) -> M63l (phone: each job's checks shown under that job on the plan and feature screens, AC113 mobile part; then the batch's server and mobile typecheck and full suites, AC116) -> M64 (Mac readiness re-check; a server restart is needed because M63h-M63k change server code and is done only with the owner's OK; then live phone redo from step 0 in a new, empty TypeScript project, AC105 amended). The data shape (checks naming their job) comes first because M63i, M63j and M63l all build on it; FR113 (jobs proving their checks, the job pipeline change most likely to be wrong) comes before the independent kit change; the phone slice comes last on settled routes and carries the batch-closing suites, as M63, M63c, M63e and M63g did.",
+      "plan": null,
+      "planning_notes": [
+        "Size/shape: 3 criteria (run it); shape OK (server tests through the real project-creation path, as M37). Operational signals: none."
+      ]
+    },
+    "M63l": {
+      "id": "M63l",
+      "title": "On the phone each job's checks show under that job on the plan and feature screens, and the batch's full server and mobile suites pass",
+      "outcome": "FR112 *Phone* (AC113 mobile part), then the end of batch (AC116). The plan screen and the feature screen show each job's checks under that job, using the job number M63h added to GET /v1/features/<id>. Then AC116: server typecheck and the full server suite, and mobile typecheck and the full mobile suite, pass with counts recorded; every existing test edited since M63h's Baseline pins the replaced behaviour (one planning call returning checks; 2-4 checks per feature; checks unchanged on re-plan; feature checks never added to the project's scenarios; the greeting sample in new projects; owner OK 2026-10-28) and is listed by file and test name in Evidence; no other existing test was edited without the owner's OK. The full server suite takes ~25 min, over the 10-minute shell limit: run it in foreground groups of about 20 files, never in the background. New tests are added freely. Phone C1, C2 for the screens. Signals: none (about 2-3 production files: the plan screen, the feature screen and their helper; 3 worker tasks; one outcome plus its batch-closing check, as M63c and M63g).",
+      "architecture": "C1, C2",
+      "requirements": [],
+      "traces": "FR112, FR103, FR108, AC113, AC116",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63l-AC1",
+          "text": "Mobile tests show the plan screen lists each job's checks under that job (AC113).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63l-AC2",
+          "text": "Mobile tests show the feature screen lists each job's checks under that job (AC113).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63l-AC3",
+          "text": "End of batch (AC116): `cd server && bun run typecheck` and the full server suite (run in foreground groups), and `cd mobile && bun run typecheck` and the full mobile `bun test` suite, pass with counts recorded; every existing test edited since M63h's Baseline pins the behaviour FR112-FR114 replace and is listed by file and test name in Evidence, and no other existing test was edited without the owner's OK.",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [],
+      "complexity_signals": [],
+      "ordering_decision": "Planned 2026-10-28 after requirements commit 4624df1e (FR112-FR114, AC113-AC116, AC105 amended), inserted before M64 (suffixed after M63g, not renumbered). Order M63h (server: planning becomes a plan call then a checks call, 1-2 checks per job each naming its job, refusals, too big, send back, record; AC113 server part) -> M63i (server: re-plan the rest keeps approved jobs' checks, writes new jobs' checks only, drops removed jobs' checks; AC113 re-plan part) -> M63j (server: each feature job's scenario proposal must carry its feature checks word for word as new, they gate ready-for-sign-off and join the project's scenarios; AC114) -> M63k (server: starter kits carry tools only and every command passes on an empty project; AC115) -> M63l (phone: each job's checks shown under that job on the plan and feature screens, AC113 mobile part; then the batch's server and mobile typecheck and full suites, AC116) -> M64 (Mac readiness re-check; a server restart is needed because M63h-M63k change server code and is done only with the owner's OK; then live phone redo from step 0 in a new, empty TypeScript project, AC105 amended). The data shape (checks naming their job) comes first because M63i, M63j and M63l all build on it; FR113 (jobs proving their checks, the job pipeline change most likely to be wrong) comes before the independent kit change; the phone slice comes last on settled routes and carries the batch-closing suites, as M63, M63c, M63e and M63g did.",
+      "plan": null,
+      "planning_notes": [
+        "Size/shape: 3 criteria (run it); shape OK (mobile tests over the real plan and feature screens calling the real client, plus the batch's typecheck and full suites). Operational signals: none."
+      ]
+    },
     "M64": {
       "id": "M64",
       "title": "A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go",
-      "outcome": "AC105. Proof only. A read-only readiness check first (server and bundle host serve the M53-M63g code, iPhone online); any server restart is asked for and done only with the owner's OK. Then the owner on their iPhone in Expo Go asks for a small feature of 2-3 jobs in a TypeScript project from the kit, answers its questions, approves the list and checks, approves each job's checks and signs each off, and the feature reaches *done* (pause choices may be used). Screenshots of each stage and the feature record are filed under `.harness/evidence/M64/`; a read-only check confirms the feature branch exists with every approved job and was not merged or pushed. If the feature cannot reach *done*, the run stops and the owner decides what next \u2014 a failed step is recorded and brought to the owner, not repeated until it passes. Signals: IMPLEMENTATION_PLUS_LIVE_PROOF \u2014 one signal, proof only (no implementation), not split, as M52.",
+      "outcome": "AC105. Proof only. A read-only readiness check first (server and bundle host serve the M53-M63l code, iPhone online); any server restart is asked for and done only with the owner's OK. Then the owner on their iPhone in Expo Go asks for a small feature of 2-3 jobs in a TypeScript project from the kit, answers its questions, approves the list and checks, approves each job's checks and signs each off, and the feature reaches *done* (pause choices may be used). Screenshots of each stage and the feature record are filed under `.harness/evidence/M64/`; a read-only check confirms the feature branch exists with every approved job and was not merged or pushed. If the feature cannot reach *done*, the run stops and the owner decides what next \u2014 a failed step is recorded and brought to the owner, not repeated until it passes. Signals: IMPLEMENTATION_PLUS_LIVE_PROOF \u2014 one signal, proof only (no implementation), not split, as M52.",
       "architecture": "C1, C2, C4, C5, C7, C8, C9, C16",
       "requirements": [],
-      "traces": "AC105, FR100-FR109, FR111",
+      "traces": "AC105, FR100-FR109, FR111, FR112-FR114",
       "status": "BLOCKED",
       "review_cycles": 0,
       "review_override": null,
@@ -41832,7 +42073,7 @@
       "criteria": [
         {
           "id": "M64-AC1",
-          "text": "A read-only readiness check, before the phone run, records that the server and the bundle host serve the M53-M63g code and the iPhone is reachable; any server restart is asked for first and done only with the owner's OK (AC105).",
+          "text": "A read-only readiness check, before the phone run, records that the server and the bundle host serve the M53-M63l code and the iPhone is reachable; any server restart (needed, because M63h-M63k change server code) is asked for first and done only with the owner's OK (AC105).",
           "status": "PENDING",
           "evidence": [
             ".harness/evidence/M64/readiness.md (T1, NOT READY: server stale, GET /v1/features 404)",
@@ -41847,7 +42088,7 @@
         },
         {
           "id": "M64-AC2",
-          "text": "On the owner's iPhone in Expo Go, step 0 starts with the owner reaching the Jobs screen by tapping m52-ts on Projects and checking that the heading shows the project's name and no project filter row is shown, then checking the Features tab and, once a feature exists, its closed and open card against the D-Tabs mockup (if they do not match, the run stops there and the owner decides what next); then a small feature of 2-3 jobs is asked for in a TypeScript project from the kit, its questions answered, its list and checks approved, each job's checks approved and each job signed off, and the feature reaches *done* (pause choices may be used); screenshots of each stage and the feature record are filed under `.harness/evidence/M64/` (AC105).",
+          "text": "On the owner's iPhone in Expo Go, step 0 starts with the owner creating a new, empty TypeScript project on the phone, checking it has no sample code, and tapping it on Projects, then checking that the Jobs screen heading shows the project's name and no project filter row is shown, then checking the Features tab and, once a feature exists, its closed and open card against the D-Tabs mockup (if they do not match, the run stops there and the owner decides what next); then a small feature of 2-3 jobs - a front-end screen with a header, a text input box and a submit button - is asked for in that project and its questions answered; at plan approval the owner checks every job has its own checks and each check is about what its job builds (if not, the run stops there and the owner decides what next); its list and checks are approved, each job's checks approved and each job signed off, and the feature reaches *done* (pause choices may be used); screenshots of each stage and the feature record are filed under `.harness/evidence/M64/` (AC105).",
           "status": "PENDING",
           "evidence": []
         },
@@ -42143,7 +42384,11 @@
         "2026-10-28: the seventh BLOCKED is resolved - its precondition is met: M63f DONE and M63g DONE (aa2c2083), both DONE in state.json and milestones.md. M64 lifted to IN_PROGRESS; branch m64-feature-live-phone fast-forwarded 6e00bcb3 -> aa2c2083. Next: read-only Mac readiness re-check (M64-T8, no restart), then the owner's phone session from step 0 (tap m52-ts on Projects).",
         "[OPTIONAL, from M64-T8 worker/verifier] Dead code after FR111: ui/jobsProjectFilter.ts still exports projectFilterChoices/ALL_PROJECTS_LABEL (served, unused by jobs.tsx; testID jobs-filter-all still in bundle); \"Pick a project first.\" still defined at ui/jobsScreen.ts:104 (NEW_JOB_NO_PROJECT_MESSAGE) and ui/featuresList.ts:12 (NEW_FEATURE_NO_PROJECT_MESSAGE), unreachable because app/jobs.tsx:217 redirects to /projects when no project. Nothing renders them; candidate tidy-up outside M64 (proof only).",
         "Phone steps rewritten again 2026-10-28 after M63f/M63g: step 0 = Projects > tap m52-ts, heading 'm52-ts', no project-choice row, tab bar look-check; step 4 drops project-under-All (cards never name a project); step 9 delete-all confirmation names m52-ts. Labels from readiness-T8.md. Full list in milestones.md M64 Follow-ups.",
-        "BLOCKED 2026-10-28, eighth time, on the owner's phone session from step 0 (M64-AC2): Mac READY with no restart (M64-T8, readiness-T8.md, verifier PASS). Next phase files screenshots + feature record (GET /v1/features/<id>) and runs the read-only branch check (M64-AC3), then REVIEW."
+        "BLOCKED 2026-10-28, eighth time, on the owner's phone session from step 0 (M64-AC2): Mac READY with no restart (M64-T8, readiness-T8.md, verifier PASS). Next phase files screenshots + feature record (GET /v1/features/<id>) and runs the read-only branch check (M64-AC3), then REVIEW.",
+        "2026-10-28 owner phone session paused at plan approval (feature 45b340bf in test-frontend; .harness/evidence/M64/owner-session-2026-10-28c/; 059752f0): feature checks did not test what the plan's jobs build.",
+        "2026-10-28: the plan-approval pause above is resolved by requirements commit 4624df1e (FR112 feature checks written from the job list, 1-2 per job naming their job; FR113 each feature job proves its own checks; FR114 new projects start empty; AC113-AC116; AC105 amended: redone from step 0 again after AC113-AC116 pass, with the owner's OK for the server restart this needs; step 0 now creates a new, empty TypeScript project on the phone, checks it has no sample code, and taps it; the feature asked for is a front-end screen with a header, a text input box and a submit button; at plan approval the owner checks every job has its own checks about what its job builds, and if not the run stops there). Owner OK 2026-10-28 for updating existing tests that pin the replaced behaviour (one planning call returning checks; 2-4 checks per feature; checks unchanged on re-plan; feature checks never added to the project's scenarios; the greeting sample in new projects), recorded in AC116 and in M63h-M63l. Planned M63h (two calls, owns FR112) -> M63i (re-plan keeps checks) -> M63j (jobs prove their checks, owns FR113) -> M63k (empty kits, owns FR114) -> M63l (phone checks under each job + batch server and mobile suites, AC116) before M64. M64-AC1 wording 'M53-M63g code' -> 'M53-M63l code' and notes a restart is needed (owner OK first); M64-AC2 amended to the new step 0 (new empty TypeScript project instead of m52-ts), the front-end-screen feature and the plan-approval check (AC105 amendment); Traces add FR112-FR114. The phone step list above (steps 0-9, m52-ts) is superseded and must be rewritten by the next readiness phase with labels re-read from source. Feature 45b340bf in test-frontend is left waiting for plan approval, not approved or stopped; the redo uses a new project so it does not block it (FR100 holds one feature per project).",
+        "BLOCKED 2026-10-28, ninth time (Human Escalation Contract): Problem: at plan approval the owner found the feature checks did not test anything the plan's jobs build, and that a new project should start with no old sample code. That is now agreed as FR112-FR114 (4624df1e) and must be built before the phone run can be redone. Requirement/milestone affected: M64-AC1, M64-AC2, M64-AC3 (AC105, amended 2026-10-28 for FR112-FR114: redone from step 0 after AC113-AC116 pass). Attempts made: 1. Phone session 2026-10-28 paused at plan approval by the owner (screenshots .harness/evidence/M64/owner-session-2026-10-28c/), recorded 059752f0. 2. Requirements amended and AGREED 4624df1e; M63h-M63l planned before M64. Remaining issue: M63h, M63i, M63j, M63k and M63l must reach DONE; then a read-only Mac readiness re-check, which will find the server stale (M63h-M63k change server code) - one server restart is asked for and done only with the owner's OK; then the owner's phone session from step 0 in a new, empty TypeScript project, using a step list rewritten for it. Recommended decision: none needed now; the harness builds M63h to M63l, re-checks the Mac, asks for the restart, and then brings the phone session back to the owner.",
+        "Open point for the readiness phase to raise with the owner (plain words, do not decide it): AC105 asks for 'a small feature of 2-3 jobs' and also names the front-end screen feature; the last plan for that same request had 4 jobs. If the new plan again has more than 3 jobs, the owner decides at plan approval whether to approve it or send it back."
       ],
       "complexity_signals": [
         "IMPLEMENTATION_PLUS_LIVE_PROOF"
