@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M64",
+  "current_milestone": "M63d",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -41223,13 +41223,107 @@
         "Size/shape: 4 criteria (run it); shape OK (mobile tests over the Features tab calling the real client, plus the batch's full suites). Operational signals: none."
       ]
     },
+    "M63d": {
+      "id": "M63d",
+      "title": "The Features and Jobs tabs are one full-width bar of two equal halves with a teal underline on the chosen tab, not pill buttons, and the heading stays \"Jobs\"",
+      "outcome": "FR109 *Look* for the tab bar on the phone (AC109 tab part). Under FR90's filter row the Features|Jobs tabs become one full-width bar split into two equal halves (Features left, Jobs right), each at least 44 points tall, with a thin divider line under the whole bar; the chosen tab's label is bold and teal with a teal line (about 2 points) under its half, the other tab's label plain grey with no line; the tabs are no longer bordered pill buttons styled like the project filter chips. The screen heading stays \"Jobs\" on both tabs and the floating settings button is not moved. Everything M63b proved about the tabs still holds (opens on Features from the menu and a project tap, tab not stored, filter on both tabs, one form per tab with FR99's hidden states, empty-tab words). Existing tests (AC110): an existing test may be updated only where it pins the replaced tab or card look (pill-style tabs; the old card layout; owner OK 2026-10-28), and each such edit is listed by file and test name in Evidence; any other existing-test edit needs the owner's OK first - stop and ask. New tests are added freely. Focused tests only in this milestone (owner 2026-10-18); mobile typecheck and the full mobile suite run once, at the end of the batch (AC110, M63e). Server code is not changed (AC110); phone only (C1). Colours follow the app's existing teal/grey palette, not new colours (requirements decision 2026-10-28). Signals: none (C1, about 1-2 production files: mobile/src/ui/jobsTabs.ts and mobile/src/app/jobs.tsx; 2-3 worker tasks).",
+      "architecture": "C1",
+      "requirements": [],
+      "traces": "FR109, FR90, FR99, AC109, AC110",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63d-AC1",
+          "text": "Mobile tests show the Jobs screen's tab bar is one full-width row directly under the filter row, split into two equal halves (Features left, Jobs right), each at least 44 points tall, with a thin divider line under the whole bar (AC109).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63d-AC2",
+          "text": "Mobile tests show the chosen tab's label is bold and teal with a teal underline (about 2 points) under its half and the other tab's label is plain grey with no underline, switching when the other tab is tapped, and that neither tab is styled like the project filter chips (no bordered pill button) (AC109).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63d-AC3",
+          "text": "Mobile tests show the screen heading stays \"Jobs\" on both tabs, and the existing tab tests (opens on Features from the menu and from a project tap, filter applies to both tabs, each tab shows only its own form with FR99's hidden states, empty tabs say so in words) still pass (AC109: everything AC106 proves still holds).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [],
+      "complexity_signals": [],
+      "ordering_decision": "Planned 2026-10-28 after requirements commit 53f0b6b9 (FR109 Look, AC109-AC110, AC105 amended; dfd1d108 formatting only), inserted before M64 (suffixed after M63c, not renumbered). Order M63d (phone: tab bar look, heading stays Jobs; AC109 tab part) -> M63e (phone: closed and open card look, then the batch's mobile typecheck and full mobile suite, AC109 rest + AC110) -> M64 (Mac readiness re-check, then live phone redo from step 0 with the owner's look-check, AC105). Tabs first because they are visible on the step-0 screen with no feature in existence, and the cards live inside the Features tab; the batch-closing suite sits with the last slice as in M63c and M51zzzn. Split into two slices so each is independently reviewable (tab bar vs cards), each about 1-2 production files.",
+      "plan": null,
+      "planning_notes": [
+        "Size/shape: 3 criteria (run it); shape OK (mobile tests over the real Jobs screen, as M63b). Operational signals: none."
+      ]
+    },
+    "M63e": {
+      "id": "M63e",
+      "title": "Each feature card looks like the mockup closed and open, and the batch's full mobile suite passes",
+      "outcome": "FR109 *Look* for the feature cards on the phone (AC109 card part), then the end of batch (AC110). Closed card: first row the feature title, then its project (only under \"All\"), then a \u25b8 at the right end; under it the feature's request in grey, at most two lines, cut off with \"\u2026\"; then the per-job bar in three clearly different shades (done / running / not started); then one row with the state in words on the left (including \"Job n of m: waiting for you\") and \"n of m checks pass\" on the right; then a small grey hint \"Tap to show its n jobs\". The whole card is one tappable button that opens and closes it. Open card: \u25be and \"Tap to hide its jobs\", then the planned jobs inside one box with a rounded border, one row per job at least 44 points tall showing its number, its name, its state and a \u203a; under the box the bordered \"Open feature \u203a\" button with teal text. Everything M63c proved about the cards still holds. If the feature list lacks the request text the phone uses what GET /v1/features already returns; any server change is a stop-and-ask (AC110: server code is not changed). Then AC110: mobile typecheck and the full mobile suite pass with counts recorded. Existing tests (AC110): an existing test may be updated only where it pins the replaced tab or card look (pill-style tabs; the old card layout; owner OK 2026-10-28), and each such edit is listed by file and test name in Evidence; any other existing-test edit needs the owner's OK first - stop and ask. New tests are added freely. Focused tests only in this milestone (owner 2026-10-18); mobile typecheck and the full mobile suite run once, at the end of the batch (AC110, M63e). Server code is not changed (AC110); phone only (C1). Colours follow the app's existing teal/grey palette, not new colours (requirements decision 2026-10-28). Signals: none (C1, about 1-2 production files: mobile/src/ui/featureCards.ts and mobile/src/app/jobs.tsx; 3 worker tasks; one outcome plus its batch-closing check, as M63c and M51zzzn).",
+      "architecture": "C1",
+      "requirements": [],
+      "traces": "FR109, FR107, FR108, FR100, AC109, AC110",
+      "status": "TODO",
+      "review_cycles": 0,
+      "review_override": null,
+      "baseline": null,
+      "as_built": null,
+      "criteria": [
+        {
+          "id": "M63e-AC1",
+          "text": "Mobile tests show a closed feature card's first row holds the title, then its project only under \"All\", then a \u25b8 at the right end; under it the feature's request in grey cut to at most two lines with \"\u2026\"; then the per-job bar with three clearly different shades for done / running / not started; then one row with the state in words on the left (including \"Job n of m: waiting for you\") and \"n of m checks pass\" on the right; then \"Tap to show its n jobs\"; and the whole card is one tappable button (AC109).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63e-AC2",
+          "text": "Mobile tests show an open card shows \u25be and \"Tap to hide its jobs\", lists its planned jobs as rows at least 44 points tall (number, name, state, \u203a) inside one box with a rounded border, and shows the bordered \"Open feature \u203a\" button with teal text under that box (AC109).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63e-AC3",
+          "text": "Mobile tests show everything AC106 proves about the cards still holds: cards newest first and starting closed every time the screen opens, tapping opens and closes, a started job opens its existing job screen (latest attempt), a not-started job shows its planned request and what it builds on, and \"Open feature \u203a\" opens the existing feature screen (AC109).",
+          "status": "PENDING",
+          "evidence": []
+        },
+        {
+          "id": "M63e-AC4",
+          "text": "End of batch (AC110): `cd mobile && bun run typecheck` and the full mobile `bun test` suite pass with counts recorded; every existing test edited since M63d's Baseline pins the replaced tab or card look (pill-style tabs; the old card layout) and is listed by file and test name in Evidence, no other existing test was edited without the owner's OK, and `git diff <M63d Baseline> HEAD -- server/` is empty (server code not changed).",
+          "status": "PENDING",
+          "evidence": []
+        }
+      ],
+      "tasks": [],
+      "reviews": [],
+      "findings": [],
+      "validation": [],
+      "follow_ups": [],
+      "complexity_signals": [],
+      "ordering_decision": "Planned 2026-10-28 after requirements commit 53f0b6b9 (FR109 Look, AC109-AC110, AC105 amended; dfd1d108 formatting only), inserted before M64 (suffixed after M63c, not renumbered). Order M63d (phone: tab bar look, heading stays Jobs; AC109 tab part) -> M63e (phone: closed and open card look, then the batch's mobile typecheck and full mobile suite, AC109 rest + AC110) -> M64 (Mac readiness re-check, then live phone redo from step 0 with the owner's look-check, AC105). Tabs first because they are visible on the step-0 screen with no feature in existence, and the cards live inside the Features tab; the batch-closing suite sits with the last slice as in M63c and M51zzzn. Split into two slices so each is independently reviewable (tab bar vs cards), each about 1-2 production files.",
+      "plan": null,
+      "planning_notes": [
+        "Size/shape: 4 criteria (run it); shape OK (mobile tests over the real Features tab, plus the batch's mobile typecheck and full suite). Operational signals: none."
+      ]
+    },
     "M64": {
       "id": "M64",
       "title": "A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go",
-      "outcome": "AC105. Proof only. A read-only readiness check first (server and bundle host serve the M53-M63 code, iPhone online); any server restart is asked for and done only with the owner's OK. Then the owner on their iPhone in Expo Go asks for a small feature of 2-3 jobs in a TypeScript project from the kit, answers its questions, approves the list and checks, approves each job's checks and signs each off, and the feature reaches *done* (pause choices may be used). Screenshots of each stage and the feature record are filed under `.harness/evidence/M64/`; a read-only check confirms the feature branch exists with every approved job and was not merged or pushed. If the feature cannot reach *done*, the run stops and the owner decides what next \u2014 a failed step is recorded and brought to the owner, not repeated until it passes. Signals: IMPLEMENTATION_PLUS_LIVE_PROOF \u2014 one signal, proof only (no implementation), not split, as M52.",
+      "outcome": "AC105. Proof only. A read-only readiness check first (server and bundle host serve the M53-M63e code, iPhone online); any server restart is asked for and done only with the owner's OK. Then the owner on their iPhone in Expo Go asks for a small feature of 2-3 jobs in a TypeScript project from the kit, answers its questions, approves the list and checks, approves each job's checks and signs each off, and the feature reaches *done* (pause choices may be used). Screenshots of each stage and the feature record are filed under `.harness/evidence/M64/`; a read-only check confirms the feature branch exists with every approved job and was not merged or pushed. If the feature cannot reach *done*, the run stops and the owner decides what next \u2014 a failed step is recorded and brought to the owner, not repeated until it passes. Signals: IMPLEMENTATION_PLUS_LIVE_PROOF \u2014 one signal, proof only (no implementation), not split, as M52.",
       "architecture": "C1, C2, C4, C5, C7, C8, C9, C16",
       "requirements": [],
-      "traces": "AC105, FR100-FR108",
+      "traces": "AC105, FR100-FR109",
       "status": "BLOCKED",
       "review_cycles": 0,
       "review_override": null,
@@ -41238,7 +41332,7 @@
       "criteria": [
         {
           "id": "M64-AC1",
-          "text": "A read-only readiness check, before the phone run, records that the server and the bundle host serve the M53-M63c code and the iPhone is reachable; any server restart is asked for first and done only with the owner's OK (AC105).",
+          "text": "A read-only readiness check, before the phone run, records that the server and the bundle host serve the M53-M63e code and the iPhone is reachable; any server restart is asked for first and done only with the owner's OK (AC105).",
           "status": "PENDING",
           "evidence": [
             ".harness/evidence/M64/readiness.md (T1, NOT READY: server stale, GET /v1/features 404)",
@@ -41251,7 +41345,7 @@
         },
         {
           "id": "M64-AC2",
-          "text": "On the owner's iPhone in Expo Go a small feature of 2-3 jobs is asked for in a TypeScript project from the kit, its questions answered, its list and checks approved, each job's checks approved and each job signed off, and the feature reaches *done* (pause choices may be used); screenshots of each stage and the feature record are filed under `.harness/evidence/M64/` (AC105).",
+          "text": "On the owner's iPhone in Expo Go, step 0 starts with the owner checking the Features tab and, once a feature exists, its closed and open card against the D-Tabs mockup (if they do not match, the run stops there and the owner decides what next); then a small feature of 2-3 jobs is asked for in a TypeScript project from the kit, its questions answered, its list and checks approved, each job's checks approved and each job signed off, and the feature reaches *done* (pause choices may be used); screenshots of each stage and the feature record are filed under `.harness/evidence/M64/` (AC105).",
           "status": "PENDING",
           "evidence": []
         },
@@ -41434,12 +41528,13 @@
         "BLOCKED 2026-10-28 on the owner's OK for one restart of com.harness.server: pid 27960 predates c815700c (M63a, FR110 delete-dead skips feature jobs). Bundle host already serves M63b-M63c; iPhone online; Mac idle (job 94f7e227 waiting for approval, left alone by recover()). After an OK: restart once, readiness re-check (expect start after c815700c), then owner phone session from step 0 using the rewritten tab step list in milestones.md. Alternative offered: run without restart, avoid 'Delete all dead jobs', owner accepts the M64-AC1 gap on their word.",
         "Phone steps rewritten 2026-10-28 for the Features|Jobs tabs (labels from readiness-T4.md); earlier 2026-10-27 step list superseded.",
         "Owner OK 2026-10-28 for ONE restart of com.harness.server (so it runs M63a c815700c, FR110), answer verbatim: \"Restart it (Recommended)\". Third BLOCKED lifted to IN_PROGRESS; restart + readiness re-check as M64-T5. Bundle host not to be restarted.",
-        "BLOCKED 2026-10-28, fourth time, on the owner's phone session (M64-AC2): Mac READY after the one authorised restart (M64-T5). Steps 0-9 (Features|Jobs tabs) in milestones.md M64 Follow-ups, step 9 updated: server now runs M63a. Screenshots to .harness/evidence/M64/owner-session-<date>/. Next phase files screenshots + feature record (GET /v1/features/<id>) and runs the read-only branch check (M64-AC3), then REVIEW."
+        "BLOCKED 2026-10-28, fourth time, on the owner's phone session (M64-AC2): Mac READY after the one authorised restart (M64-T5). Steps 0-9 (Features|Jobs tabs) in milestones.md M64 Follow-ups, step 9 updated: server now runs M63a. Screenshots to .harness/evidence/M64/owner-session-<date>/. Next phase files screenshots + feature record (GET /v1/features/<id>) and runs the read-only branch check (M64-AC3), then REVIEW.",
+        "2026-10-28: the owner's step-0 pause (tabs/cards not like the D-Tabs mockup) is resolved by requirements 53f0b6b9 (FR109 Look, AC109-AC110, AC105 amended: redone from step 0 after AC109-AC110 pass, with the owner's look-check at step 0). M63d (tab bar) -> M63e (cards + batch mobile suite) planned before M64. M64 stays BLOCKED (fifth time) waiting on: M63d and M63e DONE; then a read-only Mac readiness re-check (bundle host must serve M63d/M63e; no server restart expected since the batch is phone only - any restart needs the owner's OK first); then the owner's phone session from step 0 with the rewritten step list. M64-AC1 wording 'M53-M63c' -> 'M53-M63e'; M64-AC2 adds the step-0 look-check."
       ],
       "complexity_signals": [
         "IMPLEMENTATION_PLUS_LIVE_PROOF"
       ],
-      "ordering_decision": "Planned 2026-10-26 after requirements commit 21076d0b (FR100-FR108, AC100-AC105), plan closed on the owner's word 94ff665a. Order M53 (ask + hold, walking skeleton) -> M54 (questions) -> M55 (plan + approval + branch) -> M56 (shared slot + restart, before any feature job runs) -> M57 (jobs from the feature branch, done) -> M58 (handoff note + rewrite) -> M59 (feature checks + record) -> M60 (pauses and stop) -> M61-M63 (phone; M63 closes the batch with AC104) -> M64 (live, AC105). Server slices first, each demonstrable over HTTP, so the phone builds on settled routes; the riskiest server integration (jobs running from a feature branch, M57) comes before the deepening slices.",
+      "ordering_decision": "Planned 2026-10-26 after requirements commit 21076d0b (FR100-FR108, AC100-AC105), plan closed on the owner's word 94ff665a. Order M53 (ask + hold, walking skeleton) -> M54 (questions) -> M55 (plan + approval + branch) -> M56 (shared slot + restart, before any feature job runs) -> M57 (jobs from the feature branch, done) -> M58 (handoff note + rewrite) -> M59 (feature checks + record) -> M60 (pauses and stop) -> M61-M63 (phone; M63 closes the batch with AC104) -> M64 (live, AC105). Server slices first, each demonstrable over HTTP, so the phone builds on settled routes; the riskiest server integration (jobs running from a feature branch, M57) comes before the deepening slices. Amended 2026-10-28: M63a-M63c (FR109-FR110) and then M63d-M63e (FR109 Look, AC109-AC110) inserted before M64.",
       "plan": null,
       "planning_notes": [
         "Size/shape: 3 criteria (run it); shape OK (live phone run). Signal IMPLEMENTATION_PLUS_LIVE_PROOF only, proof-only milestone as M52: not split."
