@@ -2334,7 +2334,7 @@ C1
 
 ## M63h — A feature's plan is written in two calls - the job list first, then 1-2 checks per job that each name the job they check
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -2357,6 +2357,8 @@ C4, C7, C16
 - [ ] **M63h-AC5**: Server tests show the feature record (FR108) holds every checks call and every set of checks proposed (AC113).
 
 ### Baseline
+
+30b0e59dfb769df12ae3a3ad6476b5a54ae9b00d on m63h-two-call-feature-plan (tree clean apart from 3 untracked owner research files under reports/ and research_notes/, not in scope, left uncommitted)
 
 ### Evidence
 
