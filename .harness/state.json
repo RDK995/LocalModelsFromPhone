@@ -41230,7 +41230,7 @@
       "architecture": "C1, C2, C4, C5, C7, C8, C9, C16",
       "requirements": [],
       "traces": "AC105, FR100-FR108",
-      "status": "BLOCKED",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "c6d472b6d8c04838a601ee3f6ad6f782abbcbc68 on m64-feature-live-phone",
@@ -41389,6 +41389,18 @@
             ".harness/evidence/M64/readiness-T4-server.log",
             ".harness/evidence/M64-T4-verifier.log"
           ]
+        },
+        {
+          "id": "M64-T5",
+          "title": "one owner-authorised restart of com.harness.server (M63a), then readiness re-check",
+          "packet": ".harness/tasks/M64-T5.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "single owner-authorised live restart plus read-only readiness re-check across server, bundle host, iPhone and project state; not settled by one command"
+          },
+          "attempts": []
         }
       ],
       "reviews": [],
@@ -41401,7 +41413,8 @@
         "BLOCKED 2026-10-27 on the owner's phone session (M64-AC2): Mac READY after the one authorised restart (M64-T2, 20e886ac). Steps 0-7 in milestones.md M64 Follow-ups; screenshots to .harness/evidence/M64/owner-session-2026-10-27/. Next phase files screenshots + feature record (GET /v1/features/<id>) and runs the read-only branch check (M64-AC3), then REVIEW.",
         "2026-10-27: the second BLOCKED (owner paused at step 0, chose Features|Jobs tabs, build first then test) is resolved by requirements commit 28b3e9c7 (FR109-FR110, AC106-AC108, AC105 amended: redone from step 0 after AC106-AC108 pass). M63a -> M63b -> M63c planned before M64; M64 lifted to IN_PROGRESS but waits until M63a-M63c are DONE. Then: readiness re-check redone (the 2026-10-27 READY in readiness-T2.md predates M63a-M63c; M63a changes the server, so a server restart is needed and needs the owner's OK first; the bundle host must serve M63b-M63c), the phone steps rewritten for the tabs (New feature now on the Features tab), and the owner's phone redo from step 0. M64-AC1 wording amended from 'M53-M63 code' to 'M53-M63c code' to match.",
         "BLOCKED 2026-10-28 on the owner's OK for one restart of com.harness.server: pid 27960 predates c815700c (M63a, FR110 delete-dead skips feature jobs). Bundle host already serves M63b-M63c; iPhone online; Mac idle (job 94f7e227 waiting for approval, left alone by recover()). After an OK: restart once, readiness re-check (expect start after c815700c), then owner phone session from step 0 using the rewritten tab step list in milestones.md. Alternative offered: run without restart, avoid 'Delete all dead jobs', owner accepts the M64-AC1 gap on their word.",
-        "Phone steps rewritten 2026-10-28 for the Features|Jobs tabs (labels from readiness-T4.md); earlier 2026-10-27 step list superseded."
+        "Phone steps rewritten 2026-10-28 for the Features|Jobs tabs (labels from readiness-T4.md); earlier 2026-10-27 step list superseded.",
+        "Owner OK 2026-10-28 for ONE restart of com.harness.server (so it runs M63a c815700c, FR110), answer verbatim: \"Restart it (Recommended)\". Third BLOCKED lifted to IN_PROGRESS; restart + readiness re-check as M64-T5. Bundle host not to be restarted."
       ],
       "complexity_signals": [
         "IMPLEMENTATION_PLUS_LIVE_PROOF"

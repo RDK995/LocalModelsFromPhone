@@ -2291,7 +2291,7 @@ Cycle 1: PASS (tier Top, model opus, reason DIFFICULT_CONCURRENCY: highest task 
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
-Status: BLOCKED
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -2369,3 +2369,4 @@ c6d472b6d8c04838a601ee3f6ad6f782abbcbc68 on m64-feature-live-phone
   Attempts made: 1. M64-T4 read-only readiness re-check (.harness/evidence/M64/readiness-T4.md): NOT READY only because the server lacks c815700c; 0ccba4b9 is test-only. 2. Independent verifier re-probe confirmed process start vs commits, route 200s, job states, token absence, Tailscale, m52-ts and three phone labels against source (.harness/evidence/M64-T4-verifier.log). Nothing was restarted.
   Remaining issue: one restart of com.harness.server only (launchctl kickstart -k gui/$(id -u)/com.harness.server), then a readiness re-check (expect process start after c815700c), then the owner's phone session from step 0 (rewritten step list above).
   Recommended decision: OK the one restart. The Mac is idle; the only waiting job (94f7e227, waiting for scenario approval) is left alone by recover() (server/src/jobs/jobs.ts:637-668); there are no features yet, and feature records are plain files a restart does not touch. Alternative: skip the restart and run the phone session now, simply not using "Delete all dead jobs" - but then M64-AC1 as written ("serve the M53-M63c code") is not met, so this would need the owner to accept that gap on their word.
+- Owner OK 2026-10-28 for ONE restart of com.harness.server (so it runs M63a c815700c, FR110), answer verbatim: "Restart it (Recommended)". Third BLOCKED lifted to IN_PROGRESS; restart + readiness re-check as M64-T5. Bundle host not to be restarted.
