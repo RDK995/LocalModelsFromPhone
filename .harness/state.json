@@ -41538,42 +41538,102 @@
         "FR111"
       ],
       "traces": "FR111, FR89, FR90, FR85, FR109, AC111, AC112",
-      "status": "TODO",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "4ef1a12a2af587b1317dd3239c5089992081fadc on m63f-one-way-into-jobs",
       "as_built": null,
       "criteria": [
         {
           "id": "M63f-AC1",
           "text": "Mobile tests show the \u2630 menu (conversations list in coding mode) lists Projects, Models and Settings and has no Jobs entry (AC111).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "mobile/src/ui/headerMenu.test.ts \"M63f-AC1: conversations + coding lists exactly Projects, Models, Settings in order, with no Jobs entry\" - .harness/evidence/M63f-T1-verifier.log (37/0 + 19/0, tsc 0)"
+          ]
         },
         {
           "id": "M63f-AC2",
           "text": "Mobile tests show tapping a project on the Projects screen opens the Jobs screen on the Features tab with that project's name as the heading on both tabs, on one line, cut off with \"\u2026\" when too long, and the back control to Projects unchanged (AC111).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "mobile/src/app-routing/jobsOneProject.structure.test.ts \"M63f-AC2: a project tap opens Jobs on Features; the heading is the project name on both tabs, one line, cut off with an ellipsis\" (projects.tsx pushes jobsRouteForProject(item.name); Stack.Screen title/headerTitle Text numberOfLines={1} ellipsizeMode tail, not conditioned on tab; tab reset to INITIAL_JOBS_TAB per project; no back-control option change) - .harness/evidence/M63f-T2-verifier.log (134/0 across 17 files, tsc 0)"
+          ]
         },
         {
           "id": "M63f-AC3",
           "text": "Mobile tests show the Jobs screen has no project filter row and no \"All\" choice, the Features | Jobs tab bar sits directly under the header, and both tabs list only the tapped project's features and single jobs (AC111).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "mobile/src/app-routing/jobsOneProject.structure.test.ts \"M63f-AC3: no filter row or All choice; the tab bar opens the list header; lists use the route's project\" - .harness/evidence/M63f-T2-verifier.log"
+          ]
         },
         {
           "id": "M63f-AC4",
           "text": "Mobile tests show opening the Jobs screen without a project (for example an old /jobs link) goes to the Projects screen instead (AC111).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "mobile/src/ui/jobsOneProject.test.ts \"M63f-AC4: projectFromJobsParam\" (undefined, \"\", [], [\"\",\"\"] -> null; [\"\",\"b\"] -> b) + mobile/src/app-routing/jobsOneProject.structure.test.ts \"M63f-AC4: no project goes to Projects and renders no Jobs content, after all hooks\" (<Redirect href=\"/projects\" /> after the last hook) - .harness/evidence/M63f-T2-verifier.log"
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M63f-T1",
+          "title": "menu drops the Jobs entry + tests",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "remove one constant from a pure menu helper and flip assertions pinning it"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M63f-T1-verifier.log",
+              "commit": "b06891a7"
+            }
+          ],
+          "packet": ".harness/tasks/M63f-T1.md"
+        },
+        {
+          "id": "M63f-T2",
+          "title": "Jobs screen shows one project: name heading, no filter row, no project -> Projects",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "rework entry, header and list header of 580-line screen with several owner-rule test edits"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M63f-T2-verifier.log",
+              "commit": "2b516d9e"
+            }
+          ],
+          "packet": ".harness/tasks/M63f-T2.md"
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
-      "follow_ups": [],
+      "validation": [
+        "cd mobile && bun test src/ui/headerMenu.test.ts src/ui/headerMenuWiring.test.ts src/ui/projectsScreen.test.ts src/ui/jobsOneProject.test.ts src/app-routing/jobsOneProject.structure.test.ts src/ui/projectJobsRoute.test.ts src/app-routing/projectToJobs.structure.test.ts src/app-routing/jobsLoadProjects.structure.test.ts src/app-routing/jobsProjectFilter.structure.test.ts src/app-routing/jobsTabs.structure.test.ts src/app-routing/jobsTabBar.structure.test.ts src/app-routing/jobsNewJobFilter.structure.test.ts src/app-routing/jobsNewFeature.structure.test.ts src/app-routing/jobsDeleteDeadLink.structure.test.ts src/app-routing/jobsScreens.structure.test.ts src/app-routing/featureCards.structure.test.ts src/app-routing/featureCardsLook.structure.test.ts src/ui/jobsProjectFilter.test.ts src/ui/jobsTabs.test.ts && bunx tsc --noEmit -p .",
+        "git diff 4ef1a12a2af587b1317dd3239c5089992081fadc HEAD -- server/ (expect empty)"
+      ],
+      "follow_ups": [
+        "OPTIONAL: three existing test names still say the menu offers /jobs (jobsScreens.structure.test.ts wiring test, jobsLoadProjects M51zzzd-AC2, projectToJobs M51zzzb-AC3) though their assertions now say it does not; names left as is (T1).",
+        "OPTIONAL: _layout.tsx keeps static title \"Jobs\" for the jobs route (overridden by the screen's Stack.Screen with the project name); jobsTabBar.structure.test.ts M63d-AC3 still pins it. Header title Text maxWidth 220 is a guess; owner look-check at M64 step 0 (T2).",
+        "OPTIONAL: jobs.tsx keeps the name filter/ProjectFilter for the route project; the null (All) case is unreachable after the redirect - M63g may tidy (T2)."
+      ],
       "complexity_signals": [],
       "ordering_decision": "Planned 2026-10-28 after requirements commit e0cc3dfe (FR111, AC111-AC112, AC105 amended), inserted before M64 (suffixed after M63e, not renumbered). Order M63f (phone: one way in - no menu Jobs, project tap opens a one-project Jobs screen headed by the project's name, no filter row, no-project opens Projects; AC111 navigation/heading part) -> M63g (phone: forms, empty states, delete-all and cards act on the one project with no 'All' leftovers, then the batch's mobile typecheck and full mobile suite, AC111 rest + AC112) -> M64 (Mac readiness re-check, no restart expected; then live phone redo from step 0 reaching Jobs by tapping m52-ts, AC105). Entry point and heading first because they are what the owner sees at step 0 and they remove the filter state the second slice's leftovers hang off; the batch-closing suite sits with the last slice as in M63c and M63e. Split into two slices so each is independently reviewable (navigation/heading vs per-project actions), each about 2-4 production files.",
       "plan": null,
