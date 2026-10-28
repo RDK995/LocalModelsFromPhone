@@ -11,6 +11,6 @@
     "allowImportingTsExtensions": true,
     "types": ["bun"]
   },
-  "include": ["src/**/*", "features/**/*"],
+  "include": ["src/**/*", "features/**/*", "kit-placeholder.test.ts"],
   "exclude": ["node_modules"]
 }

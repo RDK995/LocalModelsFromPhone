@@ -6,7 +6,7 @@
   "scripts": {
     "test": "bun test",
     "typecheck": "tsc --noEmit",
-    "lint": "biome lint src features",
+    "lint": "biome lint --no-errors-on-unmatched src features",
     "scenarios": "bun --bun cucumber-js"
   },
   "devDependencies": {

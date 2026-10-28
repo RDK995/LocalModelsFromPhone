@@ -12,7 +12,15 @@ Run from the project folder:
 | lint      | `uv run ruff check`|
 | scenarios | `uv run behave`    |
 
-Code is in `src/kit/`, unit tests in `tests/`, scenarios in `features/` (steps in `features/steps/`).
+The project starts empty: no source code, unit tests, scenarios or step definitions. Code goes in
+`src/`, unit tests in `tests/`, scenarios in `features/` (steps in `features/steps/`). With nothing
+written yet, all four commands exit 0.
+
+Tool files that are not project code: `.gitkeep` placeholders keep the folders in git;
+`conftest.py` makes pytest exit 0 when it collects no tests (it normally exits 5);
+`features/placeholder.feature` has a Feature line and no Scenario, because behave exits non-zero
+when it finds no `.feature` file at all. `pyproject.toml` puts `src/` on the import path for
+scenarios and steps.
 
 ## Why behave
 
