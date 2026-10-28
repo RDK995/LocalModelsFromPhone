@@ -71,14 +71,23 @@ import {
   tabLabelStyle,
   type JobsTab,
 } from "@/ui/jobsTabs";
-import { INITIAL_OPEN_CARDS, toFeatureCards, toggleOpenCard, type BarPart } from "@/ui/featureCards";
-
-/** Bar part colours from the existing look: done solid, running accent, not started faint. */
-function barPartStyle(part: BarPart, look: ReturnType<typeof useLook>) {
-  if (part === "done") return { backgroundColor: look.success };
-  if (part === "running") return { backgroundColor: look.accent };
-  return { backgroundColor: look.divider, opacity: 0.6 };
-}
+import {
+  INITIAL_OPEN_CARDS,
+  JOB_ROW_CHEVRON,
+  REQUEST_MAX_LINES,
+  barPartStyle,
+  cardArrow,
+  cardHint,
+  cardJobRowStyle,
+  cardStyle,
+  hintTextStyle,
+  jobsBoxStyle,
+  openFeatureButtonStyle,
+  openFeatureButtonTextStyle,
+  requestTextStyle,
+  toFeatureCards,
+  toggleOpenCard,
+} from "@/ui/featureCards";
 
 export default function JobsScreen() {
   const mode = useAppMode();
@@ -285,89 +294,111 @@ export default function JobsScreen() {
                   );
                 })}
               </View>
-              {tab === "features" && featureCards.map((card) => (
-                <View
-                  key={card.id}
-                  style={[styles.row, { borderBottomColor: look.divider }]}
-                  testID={`feature-card-${card.id}`}
-                >
-                  <TouchableOpacity
-                    onPress={() => setOpenCards((open) => toggleOpenCard(open, card.id))}
-                    accessibilityRole="button"
-                    testID={`feature-card-toggle-${card.id}`}
-                  >
-                    <Text style={[styles.rowName, font, { color: look.text }]} testID={`feature-card-title-${card.id}`}>
-                      {card.title}
-                    </Text>
-                    {card.projectLabel !== null && (
-                      <Text style={[styles.rowMeta, font, { color: look.textSecondary }]} testID={`feature-card-project-${card.id}`}>
-                        {card.projectLabel}
-                      </Text>
-                    )}
-                    <View style={styles.bar} testID={`feature-card-bar-${card.id}`}>
-                      {card.bar.map((part, n) => (
-                        <View
-                          key={n}
-                          style={[styles.barPart, barPartStyle(part, look)]}
-                          testID={`feature-card-part-${card.id}-${n}`}
-                        />
-                      ))}
-                    </View>
-                    <Text style={[styles.rowMeta, font, { color: look.accent }]} testID={`feature-card-state-${card.id}`}>
-                      {card.stateWords}
-                    </Text>
-                    {card.checksWords !== null && (
-                      <Text style={[styles.rowMeta, font, { color: look.textSecondary }]} testID={`feature-card-checks-${card.id}`}>
-                        {card.checksWords}
-                      </Text>
-                    )}
-                    {card.waitingWords !== null && (
-                      <Text style={[styles.rowMeta, font, { color: look.danger }]} testID={`feature-card-waiting-${card.id}`}>
-                        {card.waitingWords}
-                      </Text>
-                    )}
-                  </TouchableOpacity>
-                  {openCards.has(card.id) && (
-                    <View testID={`feature-card-jobs-${card.id}`}>
-                      {card.jobs.map((j) => {
-                        const plannedKey = `${card.id}-${j.number}`;
-                        return (
-                          <View key={j.number}>
-                            <TouchableOpacity
-                              style={styles.cardJob}
-                              onPress={() =>
-                                j.target.kind === "job"
-                                  ? router.push(`/job/${j.target.jobId}`)
-                                  : setOpenPlanned((open) => toggleOpenCard(open, plannedKey))
-                              }
-                              testID={`feature-card-job-${card.id}-${j.number}`}
-                            >
-                              <Text style={[styles.rowMeta, font, { color: look.text }]}>
-                                {`Job ${j.number}: ${j.title}`}
-                              </Text>
-                              <Text style={[styles.rowMeta, font, { color: look.accent }]}>{j.stateWords}</Text>
-                            </TouchableOpacity>
-                            {j.target.kind === "planned" && openPlanned.has(plannedKey) && (
-                              <View testID={`feature-card-planned-${card.id}-${j.number}`}>
-                                <Text style={[styles.rowMeta, font, { color: look.textSecondary }]}>{j.target.request}</Text>
-                                <Text style={[styles.rowMeta, font, { color: look.textSecondary }]}>{j.target.buildsOn}</Text>
-                              </View>
-                            )}
-                          </View>
-                        );
-                      })}
-                      <TouchableOpacity
-                        style={styles.link}
-                        onPress={() => router.push(`/feature/${card.id}`)}
-                        accessibilityRole="button"
-                        testID={`feature-card-open-${card.id}`}
+              {tab === "features" && featureCards.map((card) => {
+                const open = openCards.has(card.id);
+                return (
+                  <View key={card.id} style={cardStyle(look)} testID={`feature-card-${card.id}`}>
+                    <TouchableOpacity
+                      onPress={() => setOpenCards((o) => toggleOpenCard(o, card.id))}
+                      accessibilityRole="button"
+                      accessibilityState={{ expanded: open }}
+                      testID={`feature-card-toggle-${card.id}`}
+                    >
+                      <View style={styles.cardTitleRow}>
+                        <Text style={[styles.rowName, styles.cardTitle, font, { color: look.text }]} testID={`feature-card-title-${card.id}`}>
+                          {card.title}
+                        </Text>
+                        {card.projectLabel !== null && (
+                          <Text style={[styles.rowMeta, font, { color: look.textSecondary }]} testID={`feature-card-project-${card.id}`}>
+                            {card.projectLabel}
+                          </Text>
+                        )}
+                        <Text style={[styles.cardArrow, font, { color: look.textSecondary }]} testID={`feature-card-arrow-${card.id}`}>
+                          {cardArrow(open)}
+                        </Text>
+                      </View>
+                      <Text
+                        numberOfLines={REQUEST_MAX_LINES}
+                        ellipsizeMode="tail"
+                        style={[font, requestTextStyle(look)]}
+                        testID={`feature-card-request-${card.id}`}
                       >
-                        <Text style={[styles.linkText, font, { color: look.accent }]}>Open feature ›</Text>
-                      </TouchableOpacity>
-                    </View>
-                  )}
-                </View>
-              ))}
+                        {card.request}
+                      </Text>
+                      <View style={styles.bar} testID={`feature-card-bar-${card.id}`}>
+                        {card.bar.map((part, n) => (
+                          <View
+                            key={n}
+                            style={[styles.barPart, barPartStyle(part, look)]}
+                            testID={`feature-card-part-${card.id}-${n}`}
+                          />
+                        ))}
+                      </View>
+                      <View style={{ flexDirection: "row", justifyContent: "space-between" }} testID={`feature-card-status-row-${card.id}`}>
+                        <View style={styles.cardStatusLeft}>
+                          <Text style={[styles.rowMeta, font, { color: look.accent }]} testID={`feature-card-state-${card.id}`}>
+                            {card.stateWords}
+                          </Text>
+                          {card.waitingWords !== null && (
+                            <Text style={[styles.rowMeta, font, { color: look.danger }]} testID={`feature-card-waiting-${card.id}`}>
+                              {card.waitingWords}
+                            </Text>
+                          )}
+                        </View>
+                        {card.checksWords !== null && (
+                          <Text style={[styles.rowMeta, font, { color: look.textSecondary }]} testID={`feature-card-checks-${card.id}`}>
+                            {card.checksWords}
+                          </Text>
+                        )}
+                      </View>
+                      <Text style={[styles.cardHint, font, hintTextStyle(look)]} testID={`feature-card-hint-${card.id}`}>
+                        {cardHint(card.jobs.length, open)}
+                      </Text>
+                    </TouchableOpacity>
+                    {openCards.has(card.id) && (
+                      <>
+                        <View style={jobsBoxStyle(look)} testID={`feature-card-jobs-${card.id}`}>
+                          {card.jobs.map((j) => {
+                            const plannedKey = `${card.id}-${j.number}`;
+                            return (
+                              <View key={j.number}>
+                                <TouchableOpacity
+                                  style={cardJobRowStyle(look)}
+                                  onPress={() =>
+                                    j.target.kind === "job"
+                                      ? router.push(`/job/${j.target.jobId}`)
+                                      : setOpenPlanned((o) => toggleOpenCard(o, plannedKey))
+                                  }
+                                  testID={`feature-card-job-${card.id}-${j.number}`}
+                                >
+                                  <Text style={[styles.rowMeta, font, { color: look.textSecondary }]}>{`${j.number}.`}</Text>
+                                  <Text style={[styles.rowMeta, styles.cardJobName, font, { color: look.text }]}>{j.title}</Text>
+                                  <Text style={[styles.rowMeta, font, { color: look.accent }]}>{j.stateWords}</Text>
+                                  <Text style={[styles.rowMeta, styles.cardJobChevron, font, { color: look.textSecondary }]}>{JOB_ROW_CHEVRON}</Text>
+                                </TouchableOpacity>
+                                {j.target.kind === "planned" && openPlanned.has(plannedKey) && (
+                                  <View testID={`feature-card-planned-${card.id}-${j.number}`}>
+                                    <Text style={[styles.rowMeta, font, { color: look.textSecondary }]}>{j.target.request}</Text>
+                                    <Text style={[styles.rowMeta, font, { color: look.textSecondary }]}>{j.target.buildsOn}</Text>
+                                  </View>
+                                )}
+                              </View>
+                            );
+                          })}
+                        </View>
+                        <TouchableOpacity
+                          style={openFeatureButtonStyle(look)}
+                          onPress={() => router.push(`/feature/${card.id}`)}
+                          accessibilityRole="button"
+                          testID={`feature-card-open-${card.id}`}
+                        >
+                          <Text style={[font, openFeatureButtonTextStyle(look)]}>Open feature ›</Text>
+                        </TouchableOpacity>
+                      </>
+                    )}
+                  </View>
+                );
+              })}
               {tab === "features" && featuresEmptyMessage !== null && (
                 <Text style={[styles.note, font, { color: look.textSecondary }]} testID="features-empty">
                   {featuresEmptyMessage}
@@ -540,7 +571,13 @@ const styles = StyleSheet.create({
   buttonText: { fontSize: 16, fontWeight: "600" },
   bar: { flexDirection: "row", marginTop: 6 },
   barPart: { flex: 1, height: 8, borderRadius: 4, marginRight: 4 },
-  cardJob: { paddingVertical: 8 },
+  cardTitleRow: { flexDirection: "row", alignItems: "center" },
+  cardTitle: { flex: 1 },
+  cardArrow: { fontSize: 16, marginLeft: 8 },
+  cardStatusLeft: { flexShrink: 1 },
+  cardHint: { marginTop: 6 },
+  cardJobName: { flex: 1, marginLeft: 8 },
+  cardJobChevron: { marginLeft: 8, fontSize: 18 },
   link: { padding: 16, alignSelf: "center" },
   linkText: { fontSize: 14, textDecorationLine: "underline" },
 });
