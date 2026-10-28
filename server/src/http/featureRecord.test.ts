@@ -94,6 +94,23 @@ const QUESTION = JSON.stringify({
 const rewriteReply = (text: string) => JSON.stringify({ request: text });
 
 let replies: string[] = [];
+
+/** M63h / FR112: a plan reply is followed by its checks call; the checks reply is the plan's old `checks`, each check naming its job (round-robin over the jobs). */
+const planAndChecks = (plan: string): string[] => {
+  const { checks, jobs } = JSON.parse(plan);
+  const n = jobs.length;
+  const perJob = new Array<number>(n + 1).fill(0);
+  const scenarios: any[] = [];
+  const put = (s: any, job: number) => {
+    if (perJob[job] < 2) {
+      perJob[job]++;
+      scenarios.push({ ...s, job });
+    }
+  };
+  checks.scenarios.forEach((s: any, i: number) => put(s, (i % n) + 1));
+  for (let j = 1; j <= n; j++) if (perJob[j] === 0) put({ ...checks.scenarios[0], name: `${checks.scenarios[0].name} (job ${j})` }, j);
+  return [plan, JSON.stringify({ feature: checks.feature, scenarios })];
+};
 let featureCalls = 0;
 const fake = startFakeOllama({
   installed: [JOB],
@@ -184,10 +201,10 @@ describe("the feature's record on the Mac (M59-T4, FR108 / AC102)", () => {
     const id = ((await made.json()) as any).id as string;
     const path = `/v1/features/${id}`;
     await waitFor(path, (f) => f.state === "waiting_for_you", "waiting_for_you");
-    replies = [ENOUGH, planOf("Plan A", 1)];
+    replies = [ENOUGH, ...planAndChecks(planOf("Plan A", 1))];
     expect((await post(`${path}/answers`, { answer: "Yes, a flag" })).status).toBe(200);
     await waitFor(path, (f) => f.state === "waiting_for_plan_approval", "plan A");
-    replies = [planOf("Plan B", 2)];
+    replies = [...planAndChecks(planOf("Plan B", 2))];
     expect((await post(`${path}/plan/reject`, { note: "Make it two jobs" })).status).toBe(200);
     await waitFor(path, (f) => f.state === "waiting_for_plan_approval" && f.plan.title === "Plan B", "plan B");
 
@@ -271,14 +288,16 @@ describe("the feature's record on the Mac (M59-T4, FR108 / AC102)", () => {
     }
     expect(rec.check_runs.map((r: any) => r.after_job)).toEqual([1, 2]);
 
-    // one entry per feature-model call: 1 question, 1 "enough", 2 plans, 2 rewrites
-    expect(featureCalls).toBe(6);
+    // one entry per feature-model call: 1 question, 1 "enough", 2 plans, 2 checks (M63h / FR112), 2 rewrites
+    expect(featureCalls).toBe(8);
     expect(rec.model_calls.length).toBe(featureCalls);
     expect(rec.model_calls.map((c: any) => c.line.step)).toEqual([
       "feature_question",
       "feature_question",
       "feature_plan",
+      "feature_checks",
       "feature_plan",
+      "feature_checks",
       "feature_rewrite",
       "feature_rewrite",
     ]);

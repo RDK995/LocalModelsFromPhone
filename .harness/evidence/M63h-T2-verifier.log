@@ -1,0 +1,41 @@
+commit: 3c2d0aad9497af4fc5b6dd58706ed643c26aaad1
+date: Wed 28 Oct 2026 13:04:51 GMT
+command: cd server && bun test <half 1: 9 files>
+bun test v1.4.0 (1381054db)
+
+ 39 pass
+ 0 fail
+ 520 expect() calls
+Ran 39 tests across 9 files. [108.04s]
+HALF1 EXIT STATUS: 0
+
+command: cd server && bun test <half 2: 9 files>
+bun test v1.4.0 (1381054db)
+
+ 46 pass
+ 0 fail
+ 423 expect() calls
+Ran 46 tests across 9 files. [83.06s]
+HALF2 EXIT STATUS: 0
+
+command: cd server && bun run typecheck
+$ tsc --noEmit
+TYPECHECK EXIT STATUS: 0
+
+--- changed files vs HEAD (excluding .harness, reports, research_notes) ---
+server/src/http/featureChecksRun.test.ts
+server/src/http/featureJobCheckSteps.test.ts
+server/src/http/featureJobHandoffPrompts.test.ts
+server/src/http/featureJobs.test.ts
+server/src/http/featureJobsApprove.test.ts
+server/src/http/featureJobsFullRun.test.ts
+server/src/http/featurePause.test.ts
+server/src/http/featurePlan.test.ts
+server/src/http/featurePlanApproval.test.ts
+server/src/http/featureRecord.test.ts
+server/src/http/featureReplan.test.ts
+server/src/http/featureRestart.test.ts
+server/src/http/featureRetrySkip.test.ts
+server/src/http/featureRewrite.test.ts
+server/src/http/featureStop.test.ts
+--- non-test production files changed: none if the list above only has *.test.ts

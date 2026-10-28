@@ -41876,8 +41876,30 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "split runFeaturePlan into plan + checks calls with a new validator, record fields and HTTP tests"
           },
-          "attempts": [],
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M63h-T1-verifier.log",
+              "commit": "3c2d0aad"
+            }
+          ],
           "packet": ".harness/tasks/M63h-T1.md"
+        },
+        {
+          "id": "M63h-T2",
+          "title": "existing feature tests script the new checks call (AC116 owner rule)",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "repetitive insertion of a checks-call reply into existing tests' fake-Ollama scripts; production code settled"
+          },
+          "attempts": [],
+          "packet": ".harness/tasks/M63h-T2.md"
         }
       ],
       "reviews": [],

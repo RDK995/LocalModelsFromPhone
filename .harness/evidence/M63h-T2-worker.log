@@ -1,0 +1,17 @@
+# M63h-T2 worker log (final run)
+## bun test half 1
+bun test v1.4.0 (1381054db)
+
+ 39 pass
+ 0 fail
+ 520 expect() calls
+Ran 39 tests across 9 files. [107.79s]
+## bun test half 2
+bun test v1.4.0 (1381054db)
+
+ 46 pass
+ 0 fail
+ 423 expect() calls
+Ran 46 tests across 9 files. [83.39s]
+## bun run typecheck (exit 0)
+$ tsc --noEmit

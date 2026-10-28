@@ -60,6 +60,23 @@ const planOf = (jobs: number) =>
   });
 
 let replies: string[] = [];
+
+/** M63h / FR112: a plan reply is followed by its checks call; the checks reply is the plan's old `checks`, each check naming its job (round-robin over the jobs). */
+const planAndChecks = (plan: string): string[] => {
+  const { checks, jobs } = JSON.parse(plan);
+  const n = jobs.length;
+  const perJob = new Array<number>(n + 1).fill(0);
+  const scenarios: any[] = [];
+  const put = (s: any, job: number) => {
+    if (perJob[job] < 2) {
+      perJob[job]++;
+      scenarios.push({ ...s, job });
+    }
+  };
+  checks.scenarios.forEach((s: any, i: number) => put(s, (i % n) + 1));
+  for (let j = 1; j <= n; j++) if (perJob[j] === 0) put({ ...checks.scenarios[0], name: `${checks.scenarios[0].name} (job ${j})` }, j);
+  return [plan, JSON.stringify({ feature: checks.feature, scenarios })];
+};
 const fake = startFakeOllama({
   installed: [JOB],
   chatReply: () => ({ message: { role: "assistant", content: replies.shift() ?? "{}" } }),
@@ -156,7 +173,7 @@ describe("a feature job's question and scenario calls carry the handoff note (M5
   }, 180000);
 
   it("M58-AC5: a feature job's questions and proposal requests hold the note and the rule, and the job goes on to sign-off", async () => {
-    replies = [ENOUGH, planOf(2)];
+    replies = [ENOUGH, ...planAndChecks(planOf(2))];
     const made = await post("/v1/features", { project: "demo", description: "Add a shout option" });
     const id = ((await made.json()) as any).id as string;
     await waitFor(`/v1/features/${id}`, (f) => f.state === "waiting_for_plan_approval", "waiting_for_plan_approval");

@@ -19,6 +19,23 @@ const MODEL = "m";
 type Reply = string | (() => Promise<string>);
 type Call = { kind: "question" | "plan" };
 const replies: Reply[] = [];
+
+/** M63h / FR112: a plan reply is followed by its checks call; the checks reply is the plan's old `checks`, each check naming its job (round-robin over the jobs). */
+const planAndChecks = (plan: string): string[] => {
+  const { checks, jobs } = JSON.parse(plan);
+  const n = jobs.length;
+  const perJob = new Array<number>(n + 1).fill(0);
+  const scenarios: any[] = [];
+  const put = (s: any, job: number) => {
+    if (perJob[job] < 2) {
+      perJob[job]++;
+      scenarios.push({ ...s, job });
+    }
+  };
+  checks.scenarios.forEach((s: any, i: number) => put(s, (i % n) + 1));
+  for (let j = 1; j <= n; j++) if (perJob[j] === 0) put({ ...checks.scenarios[0], name: `${checks.scenarios[0].name} (job ${j})` }, j);
+  return [plan, JSON.stringify({ feature: checks.feature, scenarios })];
+};
 const calls: Call[] = [];
 const fakeOllama = {
   chat: (request: { format?: any; messages?: Array<{ role: string; content: string }> }) => {
@@ -29,6 +46,13 @@ const fakeOllama = {
       return (async function* () {
         const content = typeof next === "function" ? await next() : next ?? "{}";
         yield { message: { role: "assistant", content }, done: true };
+      })();
+    }
+    if (system.startsWith("You are writing the feature checks")) {
+      // M63h / FR112: the checks call (not counted in calls, which records the planning calls) takes the next scripted reply
+      const next = replies.shift();
+      return (async function* () {
+        yield { message: { role: "assistant", content: typeof next === "string" ? next : "{}" }, done: true };
       })();
     }
     return (async function* () {
@@ -168,7 +192,7 @@ describe("a restart repeats a cut-off feature-model call (M56-AC3, FR108)", () =
     expect(calls[before + 1].kind).toBe("plan");
     expect((await readFeature(id)()).state).toBe("planning");
 
-    replies.push(PLAN);
+    replies.push(...planAndChecks(PLAN));
     restart();
     await until(async () => calls.length, (n) => n === before + 3, "the repeated planning call");
     expect(calls[before + 2].kind).toBe("plan");

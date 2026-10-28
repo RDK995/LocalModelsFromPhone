@@ -43,11 +43,26 @@ const PLAN = JSON.stringify(planObj());
 const SEVEN = JSON.stringify(planObj({ jobs: Array.from({ length: 7 }, (_, i) => job(i + 1)) }));
 const LATER = JSON.stringify(planObj({ jobs: [job(1), job(2, [3]), job(3)] }));
 const UNKNOWN = JSON.stringify(planObj({ jobs: [job(1), job(2, [9])] }));
-const ONE_CHECK = JSON.stringify(planObj({ checks: { feature: "F", scenarios: [scenario("Only")] } }));
-const FIVE_CHECKS = JSON.stringify(planObj({ checks: { feature: "F", scenarios: [1, 2, 3, 4, 5].map((n) => scenario(`Check ${n}`)) } }));
 const TOO_BIG = JSON.stringify({ too_big: true, reason: "It needs eight jobs", suggested_split: ["Shout in the greeting", "Shout in the farewell"] });
 
 let replies: string[] = [];
+
+/** M63h / FR112: a plan reply is followed by its checks call; the checks reply is the plan's old `checks`, each check naming its job (round-robin over the jobs). */
+const planAndChecks = (plan: string): string[] => {
+  const { checks, jobs } = JSON.parse(plan);
+  const n = jobs.length;
+  const perJob = new Array<number>(n + 1).fill(0);
+  const scenarios: any[] = [];
+  const put = (s: any, job: number) => {
+    if (perJob[job] < 2) {
+      perJob[job]++;
+      scenarios.push({ ...s, job });
+    }
+  };
+  checks.scenarios.forEach((s: any, i: number) => put(s, (i % n) + 1));
+  for (let j = 1; j <= n; j++) if (perJob[j] === 0) put({ ...checks.scenarios[0], name: `${checks.scenarios[0].name} (job ${j})` }, j);
+  return [plan, JSON.stringify({ feature: checks.feature, scenarios })];
+};
 const fake = startFakeOllama({
   installed: [JOB],
   chatReply: () => ({ message: { role: "assistant", content: replies.shift() ?? q(99) } }),
@@ -148,7 +163,7 @@ describe("feature planning (M55, FR103)", () => {
     const statusBefore = git("status", "--porcelain");
     const headBefore = git("rev-parse", "HEAD");
     const logMark = logLines.length;
-    const id = await newFeature([q(1), q(2), PLAN, q(98)]);
+    const id = await newFeature([q(1), q(2), ...planAndChecks(PLAN), q(98)]);
     await inState(id, "waiting_for_you");
     expect((await post(`/v1/features/${id}/answers`, { answer: "Yes" })).status).toBe(200);
     await waitFor(id, (x) => x.state === "waiting_for_you" && x.questions.length === 2, "second question");
@@ -156,8 +171,8 @@ describe("feature planning (M55, FR103)", () => {
     expect((await post(`/v1/features/${id}/enough`)).status).toBe(200);
     const f = await inState(id, "waiting_for_plan_approval");
     await Bun.sleep(200);
-    expect(chatRequests().length - before).toBe(1);
-    const body = chatRequests()[chatRequests().length - 1].body;
+    expect(chatRequests().length - before).toBe(2);
+    const body = chatRequests()[chatRequests().length - 2].body;
     expect(body).toMatchObject({ model: REVIEW, think: true });
     expect(body.options.num_ctx).toBe(32768);
     expect(body.format.properties.too_big).toBeDefined();
@@ -193,10 +208,10 @@ describe("feature planning (M55, FR103)", () => {
   it("M55-AC1: after the model's enough reply exactly one planning call follows", async () => {
     const before = chatRequests().length;
     const logMark = logLines.length;
-    const id = await newFeature([ENOUGH, PLAN, q(98)]);
+    const id = await newFeature([ENOUGH, ...planAndChecks(PLAN), q(98)]);
     const f = await inState(id, "waiting_for_plan_approval");
     await Bun.sleep(200);
-    expect(chatRequests().length - before).toBe(2);
+    expect(chatRequests().length - before).toBe(3);
     expect(f.plan.jobs.length).toBe(2);
     expect(logLines.slice(logMark).filter((l) => l.step === "feature_plan").length).toBe(1);
     end(id);
@@ -204,13 +219,13 @@ describe("feature planning (M55, FR103)", () => {
 
   it("M55-AC1: after the 8th answer one planning call follows", async () => {
     const before = chatRequests().length;
-    const id = await newFeature([...Array.from({ length: 8 }, (_, n) => q(n + 1)), PLAN]);
+    const id = await newFeature([...Array.from({ length: 8 }, (_, n) => q(n + 1)), ...planAndChecks(PLAN)]);
     for (let n = 1; n <= 8; n++) {
       await waitFor(id, (x) => x.state === "waiting_for_you" && x.questions.length === n, `question ${n}`);
       expect((await post(`/v1/features/${id}/answers`, { answer: "Yes" })).status).toBe(200);
     }
     await inState(id, "waiting_for_plan_approval");
-    expect(chatRequests().length - before).toBe(9);
+    expect(chatRequests().length - before).toBe(10);
     end(id);
   });
 
@@ -219,13 +234,11 @@ describe("feature planning (M55, FR103)", () => {
       [SEVEN, "there are 7 jobs, more than 6", "7 jobs"],
       [LATER, "job 2 builds on job 3, which is not an earlier job", "later"],
       [UNKNOWN, "job 2 builds on job 9", "unknown"],
-      [ONE_CHECK, "there are 1 feature checks, not 2 to 4", "one check"],
-      [FIVE_CHECKS, "there are 5 feature checks, not 2 to 4", "five checks"],
     ];
     for (const [badReply, words] of cases) {
       const logMark = logLines.length;
       const before = chatRequests().length;
-      const id = await newFeature([ENOUGH, badReply, PLAN]);
+      const id = await newFeature([ENOUGH, badReply, ...planAndChecks(PLAN)]);
       const f = await inState(id, "waiting_for_plan_approval");
       expect(f.plan.jobs.length).toBe(2);
       const second = chatRequests()[before + 2].body;
@@ -234,7 +247,7 @@ describe("feature planning (M55, FR103)", () => {
       end(id);
     }
     const logMark = logLines.length;
-    const id = await newFeature([ENOUGH, SEVEN, "not json", PLAN]);
+    const id = await newFeature([ENOUGH, SEVEN, "not json", ...planAndChecks(PLAN)]);
     await inState(id, "waiting_for_plan_approval");
     expect(logLines.slice(logMark).filter((l) => l.step === "feature_plan").map((l) => l.attempt)).toEqual([1, 2, 3]);
     end(id);
@@ -242,10 +255,10 @@ describe("feature planning (M55, FR103)", () => {
 
   it("M55-AC2: three bad plans pause the feature with the problem in words", async () => {
     const before = chatRequests().length;
-    const id = await newFeature([ENOUGH, SEVEN, LATER, ONE_CHECK, PLAN]);
+    const id = await newFeature([ENOUGH, SEVEN, LATER, UNKNOWN, PLAN]);
     const f = await inState(id, "paused");
     expect(f.pause_reason).toContain("3 times");
-    expect(f.pause_reason).toContain("1 feature checks");
+    expect(f.pause_reason).toContain("job 2 builds on job 9");
     expect(f.plan).toBeUndefined();
     await Bun.sleep(150);
     expect(chatRequests().length - before).toBe(4);

@@ -43,11 +43,26 @@ const PLAN = JSON.stringify(planObj());
 const SEVEN = JSON.stringify(planObj({ jobs: Array.from({ length: 7 }, (_, i) => job(i + 1)) }));
 const LATER = JSON.stringify(planObj({ jobs: [job(1), job(2, [3]), job(3)] }));
 const UNKNOWN = JSON.stringify(planObj({ jobs: [job(1), job(2, [9])] }));
-const ONE_CHECK = JSON.stringify(planObj({ checks: { feature: "F", scenarios: [scenario("Only")] } }));
-const FIVE_CHECKS = JSON.stringify(planObj({ checks: { feature: "F", scenarios: [1, 2, 3, 4, 5].map((n) => scenario(`Check ${n}`)) } }));
 const TOO_BIG = JSON.stringify({ too_big: true, reason: "It needs eight jobs", suggested_split: ["Shout in the greeting", "Shout in the farewell"] });
 
 let replies: string[] = [];
+
+/** M63h / FR112: a plan reply is followed by its checks call; the checks reply is the plan's old `checks`, each check naming its job (round-robin over the jobs). */
+const planAndChecks = (plan: string): string[] => {
+  const { checks, jobs } = JSON.parse(plan);
+  const n = jobs.length;
+  const perJob = new Array<number>(n + 1).fill(0);
+  const scenarios: any[] = [];
+  const put = (s: any, job: number) => {
+    if (perJob[job] < 2) {
+      perJob[job]++;
+      scenarios.push({ ...s, job });
+    }
+  };
+  checks.scenarios.forEach((s: any, i: number) => put(s, (i % n) + 1));
+  for (let j = 1; j <= n; j++) if (perJob[j] === 0) put({ ...checks.scenarios[0], name: `${checks.scenarios[0].name} (job ${j})` }, j);
+  return [plan, JSON.stringify({ feature: checks.feature, scenarios })];
+};
 const fake = startFakeOllama({
   installed: [JOB],
   chatReply: () => ({ message: { role: "assistant", content: replies.shift() ?? q(99) } }),
@@ -148,13 +163,14 @@ const waiting = async (script: string[]): Promise<string> => {
   await inState(id, "waiting_for_plan_approval");
   return id;
 };
-const lastBody = () => chatRequests()[chatRequests().length - 1].body;
+// the plan call is the second-to-last request: the checks call (FR112) follows it
+const lastBody = () => chatRequests()[chatRequests().length - 2].body;
 
 describe("plan approval (M55, FR103, FR104)", () => {
   it("setup: a ready project that is a git repo", setupProject, 180000);
 
   it("M55-AC3: a too-big answer cannot be approved; rejecting with a note plans again with the note", async () => {
-    const id = await waiting([TOO_BIG, PLAN]);
+    const id = await waiting([TOO_BIG, ...planAndChecks(PLAN)]);
     const branchesBefore = git("branch", "--list");
     const res = await post(`/v1/features/${id}/plan/approve`);
     expect(res.status).toBe(409);
@@ -168,7 +184,7 @@ describe("plan approval (M55, FR103, FR104)", () => {
     const rej = await post(`/v1/features/${id}/plan/reject`, { note: "  Split it into the greeting only  " });
     expect(rej.status).toBe(200);
     const f = await waitFor(id, (x) => x.state === "waiting_for_plan_approval" && x.plan && !x.plan.too_big, "new plan");
-    expect(chatRequests().length - before).toBe(1);
+    expect(chatRequests().length - before).toBe(2);
     expect(lastBody().messages[1].content).toContain("Split it into the greeting only");
     expect(lastBody().messages[1].content).toContain("It needs eight jobs");
     expect(f.plan.jobs.length).toBe(2);
@@ -179,7 +195,7 @@ describe("plan approval (M55, FR103, FR104)", () => {
   }, 60000);
 
   it("M55-AC4: three rejections end the feature as not agreed and free the project", async () => {
-    const id = await waiting([PLAN, PLAN, PLAN]);
+    const id = await waiting([...planAndChecks(PLAN), ...planAndChecks(PLAN), ...planAndChecks(PLAN)]);
     for (const note of ["First note", "Second note"]) {
       expect((await post(`/v1/features/${id}/plan/reject`, { note })).status).toBe(200);
       await waitFor(id, (x) => x.state === "waiting_for_plan_approval" && x.plan_rejections.length === (note === "First note" ? 1 : 2), "next plan");
@@ -218,7 +234,7 @@ describe("plan approval (M55, FR103, FR104)", () => {
   }, 60000);
 
   it("M55-AC5: approval makes the branch at HEAD without touching the owner's folder", async () => {
-    const id = await waiting([PLAN]);
+    const id = await waiting([...planAndChecks(PLAN)]);
     const file = join(folder, "src", "greet.ts");
     const committed = readFileSync(file, "utf-8");
     writeFileSync(file, committed + "// uncommitted edit\n");
@@ -249,7 +265,7 @@ describe("plan approval (M55, FR103, FR104)", () => {
   }, 60000);
 
   it("a branch that cannot be made pauses the feature in words", async () => {
-    const id = await waiting([PLAN]);
+    const id = await waiting([...planAndChecks(PLAN)]);
     spawnSync("git", ["branch", `ken-code/feature-${id}`], { cwd: folder });
     const res = await post(`/v1/features/${id}/plan/approve`);
     expect(res.status).toBe(409);
@@ -272,7 +288,7 @@ describe("plan approval (M55, FR103, FR104)", () => {
     expect((await post(`/v1/features/${id}/plan/approve`)).status).toBe(409);
     expect((await post(`/v1/features/${id}/plan/reject`, { note: "x" })).status).toBe(409);
     end(id);
-    const w = await waiting([PLAN]);
+    const w = await waiting([...planAndChecks(PLAN)]);
     for (const note of ["", "   ", undefined]) {
       expect((await post(`/v1/features/${w}/plan/reject`, { note })).status).toBe(400);
     }
