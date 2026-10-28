@@ -2389,7 +2389,7 @@ Cycle 1: PASS — reviewer tier sonnet (Mid; T1 Mid/sonnet, T2-T4 Cheap/haiku; O
 
 ## M63m — A feature's questions come in rounds of 1-5 asked back to back, up to 3 rounds, before planning starts
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2403,12 +2403,14 @@ C4, C7, C16
 
 ### As-Built
 
+.harness/as-built/M63m.md — RECORDED: 15 of 18 files attributed, C4+C16 observed, 3 C4->C16 edges, 1 claim mismatch (C7 claimed but no C7 files); C16 has no Components entry (D-M36-1 only)
+
 ### Acceptance Criteria
 
-- [ ] **M63m-AC1**: Server tests with a scripted fake Ollama, driven through the feature HTTP routes, show a question call returning a round of 1-5 questions (each with 2-4 options, one suggested) is accepted and GET /v1/features/<id> carries the waiting round; a round of 0 or 6 questions, or a question failing that form, is refused and asked again with FR101's attempts (AC117).
-- [ ] **M63m-AC2**: Server tests show a round's answers sent together through the answers route are followed by a call that sees every earlier question and answer; a reply of "enough" moves the feature to planning, and after the third round's answers planning starts with no further question call (AC117).
-- [ ] **M63m-AC3**: Server tests show POST /v1/features/<id>/enough while a round is waiting ends the questions and planning starts, and the feature record holds every round, its answers and its call (AC117).
-- [ ] **M63m-AC4**: Server tests show a feature saved before this change, waiting on a single question, is served by GET /v1/features/<id> as a round of one and its answer is accepted (FR115, AC117).
+- [x] **M63m-AC1**: Server tests with a scripted fake Ollama, driven through the feature HTTP routes, show a question call returning a round of 1-5 questions (each with 2-4 options, one suggested) is accepted and GET /v1/features/<id> carries the waiting round; a round of 0 or 6 questions, or a question failing that form, is refused and asked again with FR101's attempts (AC117).
+- [x] **M63m-AC2**: Server tests show a round's answers sent together through the answers route are followed by a call that sees every earlier question and answer; a reply of "enough" moves the feature to planning, and after the third round's answers planning starts with no further question call (AC117).
+- [x] **M63m-AC3**: Server tests show POST /v1/features/<id>/enough while a round is waiting ends the questions and planning starts, and the feature record holds every round, its answers and its call (AC117).
+- [x] **M63m-AC4**: Server tests show a feature saved before this change, waiting on a single question, is served by GET /v1/features/<id> as a round of one and its answer is accepted (FR115, AC117).
 
 ### Baseline
 
@@ -2427,6 +2429,8 @@ b140ee6f5857f166083e49bfd95544a20d8659bc on m63m-question-rounds
 - Milestone focused validation for the reviewer: cd server && bun test src/http/featureQuestionRounds.test.ts src/jobs/featureQuestionRounds.test.ts (18 pass, T1 verifier) ; cd server && bun test src/jobs/featureQuestions.test.ts src/http/featureQuestions.test.ts src/http/featureSlotAnswers.test.ts src/http/featureSlot.test.ts src/http/featureRestart.test.ts src/http/featureRecord.test.ts src/http/featurePlan.test.ts src/http/featurePlanChecks.test.ts src/http/featurePlanApproval.test.ts src/http/featureJobHandoffPrompts.test.ts src/jobs/featureHandoff.test.ts src/jobs/featurePlan.test.ts src/http/featurePause.test.ts src/http/featureStop.test.ts src/http/features.test.ts src/http/featuresWiring.test.ts (90 pass, T2 verifier, ~75s). Regression check of the other 19 feature*.test.ts files in 2 foreground groups: 83 pass 0 fail (.harness/evidence/M63m-feature-rest.log). Typecheck and full suites deferred to M63t (AC121, owner 2026-10-18).
 
 ### Review
+
+- Cycle 1 (2026-10-28): PASS, tier Mid, reviewer sonnet (reason ORDINARY_IMPLEMENTATION; T1 Mid/sonnet, T2 Cheap/haiku), diff b140ee6f..67cd313c, full milestone scope. Per-criterion: M63m-AC1 PASS, M63m-AC2 PASS, M63m-AC3 PASS, M63m-AC4 PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer reran the 11 affected feature test files 66/0 in the foreground (.harness/evidence/M63m-review.log), tsc clean; full suites deferred to M63t (owner rule).
 
 ### Review Cycles
 

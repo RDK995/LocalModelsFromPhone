@@ -42628,42 +42628,49 @@
         "FR115"
       ],
       "traces": "FR115, FR101, FR102, FR108, AC117, AC121",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "b140ee6f5857f166083e49bfd95544a20d8659bc on m63m-question-rounds",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63m.md",
+        "result": "RECORDED: 15 of 18 files attributed, C4+C16 observed, 3 C4->C16 edges, 1 claim mismatch (C7 claimed but no C7 files); C16 has no Components entry (D-M36-1 only)"
+      },
       "criteria": [
         {
           "id": "M63m-AC1",
           "text": "Server tests with a scripted fake Ollama, driven through the feature HTTP routes, show a question call returning a round of 1-5 questions (each with 2-4 options, one suggested) is accepted and GET /v1/features/<id> carries the waiting round; a round of 0 or 6 questions, or a question failing that form, is refused and asked again with FR101's attempts (AC117).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "server/src/http/featureQuestionRounds.test.ts 'M63m-AC1: rounds of 1 and of 5 questions are accepted and GET carries the waiting round', 'M63m-AC1: a round of 6, a round of 0, then a valid one is accepted on the third call', 'M63m-AC1: a question with one option, or with no suggested option, is refused and asked again', 'M63m-AC1: three bad replies pause the feature'; server/src/jobs/featureQuestionRounds.test.ts validator tests; T1 commit 9c6a401a; verifier .harness/evidence/M63m-T1-verifier.log (18 pass 0 fail)"
+            "server/src/http/featureQuestionRounds.test.ts 'M63m-AC1: rounds of 1 and of 5 questions are accepted and GET carries the waiting round', 'M63m-AC1: a round of 6, a round of 0, then a valid one is accepted on the third call', 'M63m-AC1: a question with one option, or with no suggested option, is refused and asked again', 'M63m-AC1: three bad replies pause the feature'; server/src/jobs/featureQuestionRounds.test.ts validator tests; T1 commit 9c6a401a; verifier .harness/evidence/M63m-T1-verifier.log (18 pass 0 fail)",
+            "cycle 1 reviewer row PASS (sonnet), diff b140ee6f..67cd313c"
           ]
         },
         {
           "id": "M63m-AC2",
           "text": "Server tests show a round's answers sent together through the answers route are followed by a call that sees every earlier question and answer; a reply of \"enough\" moves the feature to planning, and after the third round's answers planning starts with no further question call (AC117).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "server/src/http/featureQuestionRounds.test.ts 'M63m-AC2: a round's answers sent together are followed by a call that sees every earlier question and answer; a wrong count is refused', 'M63m-AC2: a following enough reply moves the feature to planning, recorded as the model's', 'M63m-AC2: after the third round's answers planning starts with no further question call'; T1 commit 9c6a401a; verifier .harness/evidence/M63m-T1-verifier.log"
+            "server/src/http/featureQuestionRounds.test.ts 'M63m-AC2: a round's answers sent together are followed by a call that sees every earlier question and answer; a wrong count is refused', 'M63m-AC2: a following enough reply moves the feature to planning, recorded as the model's', 'M63m-AC2: after the third round's answers planning starts with no further question call'; T1 commit 9c6a401a; verifier .harness/evidence/M63m-T1-verifier.log",
+            "cycle 1 reviewer row PASS (sonnet), diff b140ee6f..67cd313c"
           ]
         },
         {
           "id": "M63m-AC3",
           "text": "Server tests show POST /v1/features/<id>/enough while a round is waiting ends the questions and planning starts, and the feature record holds every round, its answers and its call (AC117).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "server/src/http/featureQuestionRounds.test.ts 'M63m-AC3: enough while a round waits ends the questions; the record holds every round, its answers and its call' (reads the saved record); T1 commit 9c6a401a; verifier .harness/evidence/M63m-T1-verifier.log"
+            "server/src/http/featureQuestionRounds.test.ts 'M63m-AC3: enough while a round waits ends the questions; the record holds every round, its answers and its call' (reads the saved record); T1 commit 9c6a401a; verifier .harness/evidence/M63m-T1-verifier.log",
+            "cycle 1 reviewer row PASS (sonnet), diff b140ee6f..67cd313c"
           ]
         },
         {
           "id": "M63m-AC4",
           "text": "Server tests show a feature saved before this change, waiting on a single question, is served by GET /v1/features/<id> as a round of one and its answer is accepted (FR115, AC117).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "server/src/http/featureQuestionRounds.test.ts 'M63m-AC4: a feature saved before this change, waiting on a single question, is a round of one and its answer is accepted', 'M63m-AC4: a legacy record with one answered and one waiting question is served as round 2'; unit 'M63m-AC4: groups by round value, and a question with no round is its own round'; T1 commit 9c6a401a"
+            "server/src/http/featureQuestionRounds.test.ts 'M63m-AC4: a feature saved before this change, waiting on a single question, is a round of one and its answer is accepted', 'M63m-AC4: a legacy record with one answered and one waiting question is served as round 2'; unit 'M63m-AC4: groups by round value, and a question with no round is its own round'; T1 commit 9c6a401a",
+            "cycle 1 reviewer row PASS (sonnet), diff b140ee6f..67cd313c"
           ]
         }
       ],
@@ -42713,7 +42720,26 @@
           "packet": ".harness/tasks/M63m-T2.md"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "b140ee6f..67cd313c",
+          "artifact": null,
+          "validation_log": ".harness/evidence/M63m-review.log",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "ORDINARY_IMPLEMENTATION",
+          "tier_note": "T1 Mid/sonnet, T2 Cheap/haiku -> sonnet",
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          },
+          "note": "Full milestone scope; AC1-AC4 PASS; reviewer reran 11 affected feature test files 66/0 foreground, tsc clean, no leftover MAX_FEATURE_QUESTIONS users; full suites deferred to M63t per owner rule."
+        }
+      ],
       "findings": [],
       "validation": [
         "Milestone focused validation for the reviewer: cd server && bun test src/http/featureQuestionRounds.test.ts src/jobs/featureQuestionRounds.test.ts (18 pass, T1 verifier) ; cd server && bun test src/jobs/featureQuestions.test.ts src/http/featureQuestions.test.ts src/http/featureSlotAnswers.test.ts src/http/featureSlot.test.ts src/http/featureRestart.test.ts src/http/featureRecord.test.ts src/http/featurePlan.test.ts src/http/featurePlanChecks.test.ts src/http/featurePlanApproval.test.ts src/http/featureJobHandoffPrompts.test.ts src/jobs/featureHandoff.test.ts src/jobs/featurePlan.test.ts src/http/featurePause.test.ts src/http/featureStop.test.ts src/http/features.test.ts src/http/featuresWiring.test.ts (90 pass, T2 verifier, ~75s). Regression check of the other 19 feature*.test.ts files in 2 foreground groups: 83 pass 0 fail (.harness/evidence/M63m-feature-rest.log). Typecheck and full suites deferred to M63t (AC121, owner 2026-10-18)."
