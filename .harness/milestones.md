@@ -2259,7 +2259,7 @@ Detail: `.harness/archive/M63e.md`
 
 ## M63f — Jobs is reached only by tapping a project: the menu has no Jobs entry, the heading is the project's name, and there is no project filter row
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2273,12 +2273,14 @@ C1
 
 ### As-Built
 
+.harness/as-built/M63f.md - RECORDED: 13 of 16 files attributed, C1 observed, 1 edge, no claim mismatches
+
 ### Acceptance Criteria
 
-- [ ] **M63f-AC1**: Mobile tests show the ☰ menu (conversations list in coding mode) lists Projects, Models and Settings and has no Jobs entry (AC111).
-- [ ] **M63f-AC2**: Mobile tests show tapping a project on the Projects screen opens the Jobs screen on the Features tab with that project's name as the heading on both tabs, on one line, cut off with "…" when too long, and the back control to Projects unchanged (AC111).
-- [ ] **M63f-AC3**: Mobile tests show the Jobs screen has no project filter row and no "All" choice, the Features | Jobs tab bar sits directly under the header, and both tabs list only the tapped project's features and single jobs (AC111).
-- [ ] **M63f-AC4**: Mobile tests show opening the Jobs screen without a project (for example an old /jobs link) goes to the Projects screen instead (AC111).
+- [x] **M63f-AC1**: Mobile tests show the ☰ menu (conversations list in coding mode) lists Projects, Models and Settings and has no Jobs entry (AC111).
+- [x] **M63f-AC2**: Mobile tests show tapping a project on the Projects screen opens the Jobs screen on the Features tab with that project's name as the heading on both tabs, on one line, cut off with "…" when too long, and the back control to Projects unchanged (AC111).
+- [x] **M63f-AC3**: Mobile tests show the Jobs screen has no project filter row and no "All" choice, the Features | Jobs tab bar sits directly under the header, and both tabs list only the tapped project's features and single jobs (AC111).
+- [x] **M63f-AC4**: Mobile tests show opening the Jobs screen without a project (for example an old /jobs link) goes to the Projects screen instead (AC111).
 
 ### Baseline
 
@@ -2302,6 +2304,8 @@ C1
 - Full mobile suite: not in this milestone (owner 2026-10-18); runs once at M63g (AC112).
 
 ### Review
+
+Cycle 1: PASS (tier Mid, model sonnet, ORDINARY_IMPLEMENTATION; full milestone scope 4ef1a12a..2d47ea59). Per-criterion AC1-AC4 PASS; 0 BLOCKER / 0 IMPORTANT / 0 OPTIONAL; reviewer reran focused mobile tests 159/0 + tsc 0, server diff empty, all existing-test edits within owner OK 2026-10-28. Log: .harness/evidence/M63f-review.log
 
 ### Review Cycles
 
