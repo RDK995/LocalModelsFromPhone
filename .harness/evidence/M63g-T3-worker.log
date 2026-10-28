@@ -1,0 +1,14 @@
+== typecheck ==
+$ tsc --noEmit
+typecheck exit 0
+== bun test ==
+bun test v1.4.0 (1381054db)
+
+ 1392 pass
+ 0 fail
+ 17143 expect() calls
+Ran 1392 tests across 116 files. [2.88s]
+bun test exit 0
+== server diff ==
+server diff exit 0
+HEAD: d38f0755f400fe3be065303fda38ed25fc788606

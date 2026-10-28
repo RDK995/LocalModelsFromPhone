@@ -1,0 +1,12 @@
+commit: d38f0755f400fe3be065303fda38ed25fc788606
+command: cd mobile && bun run typecheck && bun test; echo "exit $?"; cd .. && git diff --stat 4ef1a12a2af587b1317dd3239c5089992081fadc HEAD -- server/
+---
+$ tsc --noEmit
+bun test v1.4.0 (1381054db)
+
+ 1392 pass
+ 0 fail
+ 17143 expect() calls
+Ran 1392 tests across 116 files. [2.90s]
+exit 0
+server-diff-exit 0

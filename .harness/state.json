@@ -41670,7 +41670,7 @@
       "architecture": "C1",
       "requirements": [],
       "traces": "FR111, FR98, FR99, FR100, FR109, FR110, AC111, AC112",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "64cf9332946f956b0dee0495c2db6edd8d265465 on m63g-one-project-forms-and-cards",
@@ -41680,32 +41680,114 @@
           "id": "M63g-AC1",
           "text": "Mobile tests show both tabs' empty states name the project, and New feature and New job always ask in the screen's project with no \"Pick a project to start a job\" or \"Pick a project to start a feature\" message, stay hidden with words when the project is not ready, and a project held by a feature still refuses as FR100 says (AC111).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "mobile/src/ui/jobsOneProjectForms.test.ts 6 'M63g-AC1: ...' tests (empty states name the project; ready project -> form in that project; not-ready words; no project -> no form/no message; Pick-a-project constants and sentences gone from jobs.tsx/jobsProjectFilter.ts/jobsTabs.ts; FR100 'This project has a feature underway: <title>' passes through submitNewFeature and submitNewJob unchanged) - .harness/evidence/M63g-T1-verifier.log (94/0 across 12 files, tsc 0)"
+          ]
         },
         {
           "id": "M63g-AC2",
           "text": "Mobile tests show \"Delete all dead jobs\" asks for confirmation naming the project and deletes only that project's dead single jobs (AC111).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "mobile/src/ui/jobsOneProjectDelete.test.ts 3 'M63g-AC2' tests (prompt names m52-ts; client gets 'm52-ts' never null; withoutJobs drops only returned ids) + mobile/src/app-routing/jobsOneProjectCards.structure.test.ts 'M63g-AC2: the handler does nothing without a project and passes the screen's project to confirmDeleteDead' - .harness/evidence/M63g-T2-verifier.log (127/0 across 14 files, tsc 0)"
+          ]
         },
         {
           "id": "M63g-AC3",
           "text": "Mobile tests show feature cards never name a project, and everything AC106 and AC109 prove still holds apart from what FR111 removes (filter, \"All\", menu entry, \"Jobs\" heading) (AC111).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "mobile/src/ui/jobsOneProjectCards.test.ts 'M63g-AC3' (no projectLabel key under null/a/b; card keeps its other keys) + jobsOneProjectCards.structure.test.ts 'M63g-AC3: jobs.tsx has no feature-card-project testID and no projectLabel'; AC106/AC109 proof tests featureCards*.test.ts, featureCardsLook*, jobsTabBar/jobsTabs structure pass - .harness/evidence/M63g-T2-verifier.log"
+          ]
         },
         {
           "id": "M63g-AC4",
           "text": "End of batch (AC112): `cd mobile && bun run typecheck` and the full mobile `bun test` suite pass with counts recorded; every existing test edited since M63f's Baseline pins the removed behaviour (the filter row and \"All\"; the \u2630 menu's Jobs entry; the \"Jobs\" heading; \"Pick a project\" messages; cards naming a project under \"All\") and is listed by file and test name in Evidence, no other existing test was edited without the owner's OK, and `git diff <M63f Baseline> HEAD -- server/` is empty (server code not changed).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "cd mobile && bun run typecheck exit 0; full mobile bun test 1392 pass / 0 fail / 116 files exit 0; git diff 4ef1a12a..HEAD -- server/ empty - .harness/evidence/M63g-T3-verifier.log (worker .harness/evidence/M63g-T3-worker.log agrees). Existing-test edits since M63f Baseline: M63f's listed in M63f Evidence; M63g's listed in milestones.md M63g Evidence."
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M63g-T1",
+          "title": "forms and empty states use the one project; Pick-a-project messages gone",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "rework four helpers the Jobs screen uses plus owner-rule test edits"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M63g-T1-verifier.log",
+              "commit": "8355423b"
+            }
+          ],
+          "packet": ".harness/tasks/M63g-T1.md"
+        },
+        {
+          "id": "M63g-T2",
+          "title": "delete-all names/acts on the one project; cards drop project label",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "two small pure helpers with stated input/output plus render lines and owner-rule test edits"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M63g-T2-verifier.log",
+              "commit": "d38f0755"
+            }
+          ],
+          "packet": ".harness/tasks/M63g-T2.md"
+        },
+        {
+          "id": "M63g-T3",
+          "title": "end-of-batch mobile typecheck + full mobile suite + server diff",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "run-only check with a stated command and pass condition"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M63g-T3-verifier.log",
+              "commit": null
+            }
+          ],
+          "packet": ".harness/tasks/M63g-T3.md"
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
-      "follow_ups": [],
+      "validation": [
+        "cd mobile && bun test src/ui/jobsOneProjectForms.test.ts src/ui/jobsOneProjectDelete.test.ts src/ui/jobsOneProjectCards.test.ts src/app-routing/jobsOneProjectCards.structure.test.ts src/ui/jobsProjectFilter.test.ts src/ui/jobsLoadProjects.test.ts src/ui/newJobUsesFilter.test.ts src/ui/jobsTabs.test.ts src/ui/featuresList.test.ts src/ui/jobDelete.test.ts src/ui/featureCards.test.ts src/ui/featureCardsLook.test.ts src/app-routing/jobsProjectFilter.structure.test.ts src/app-routing/jobsTabs.structure.test.ts src/app-routing/jobsTabBar.structure.test.ts src/app-routing/jobsNewFeature.structure.test.ts src/app-routing/jobsNewJobFilter.structure.test.ts src/app-routing/jobsDeleteDead.structure.test.ts src/app-routing/jobsDeleteDeadLink.structure.test.ts src/app-routing/featureCards.structure.test.ts src/app-routing/featureCardsLook.structure.test.ts src/app-routing/jobsOneProject.structure.test.ts src/ui/jobsOneProject.test.ts && bunx tsc --noEmit -p .",
+        "End of batch (AC112): cd mobile && bun run typecheck && bun test (full mobile suite)",
+        "git diff 4ef1a12a2af587b1317dd3239c5089992081fadc HEAD -- server/ (expect empty)"
+      ],
+      "follow_ups": [
+        "OPTIONAL: test fakes in jobsTabs.test.ts and jobDelete.test.ts still type project as string | null with a null branch; harmless (T2).",
+        "OPTIONAL: four existing tests edited in T1 and several in T2 were also renamed to say FR111; titles listed in Evidence (T1/T2 verifiers)."
+      ],
       "complexity_signals": [],
       "ordering_decision": "Planned 2026-10-28 after requirements commit e0cc3dfe (FR111, AC111-AC112, AC105 amended), inserted before M64 (suffixed after M63e, not renumbered). Order M63f (phone: one way in - no menu Jobs, project tap opens a one-project Jobs screen headed by the project's name, no filter row, no-project opens Projects; AC111 navigation/heading part) -> M63g (phone: forms, empty states, delete-all and cards act on the one project with no 'All' leftovers, then the batch's mobile typecheck and full mobile suite, AC111 rest + AC112) -> M64 (Mac readiness re-check, no restart expected; then live phone redo from step 0 reaching Jobs by tapping m52-ts, AC105). Entry point and heading first because they are what the owner sees at step 0 and they remove the filter state the second slice's leftovers hang off; the batch-closing suite sits with the last slice as in M63c and M63e. Split into two slices so each is independently reviewable (navigation/heading vs per-project actions), each about 2-4 production files.",
       "plan": null,
