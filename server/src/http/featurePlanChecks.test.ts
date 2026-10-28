@@ -22,7 +22,7 @@ afterAll(() => rmSync(base, { recursive: true, force: true }), 60000);
 const JOB = "job-model:test";
 const REVIEW = FAKE_REVIEW_MODEL;
 
-const q = (n: number) => JSON.stringify({ enough: false, question: `Question ${n}?`, options: [{ label: "Yes", suggested: true }, { label: "No", suggested: false }] });
+const q = (n: number) => JSON.stringify({ enough: false, questions: [{ question: `Question ${n}?`, options: [{ label: "Yes", suggested: true }, { label: "No", suggested: false }] }] });
 const ENOUGH = JSON.stringify({ enough: true });
 const scenario = (name: string, jobNo: number | undefined) => ({
   name,

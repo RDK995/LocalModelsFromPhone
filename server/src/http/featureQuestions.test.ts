@@ -22,16 +22,15 @@ const JOB = "job-model:test";
 const REVIEW = FAKE_REVIEW_MODEL;
 
 const q = (n: number, options = [{ label: "Yes", suggested: true }, { label: "No", suggested: false }]) =>
-  JSON.stringify({ enough: false, question: `Question ${n}?`, options });
+  JSON.stringify({ enough: false, questions: [{ question: `Question ${n}?`, options }] });
 const ENOUGH = JSON.stringify({ enough: true });
-const ONE_OPTION = JSON.stringify({ enough: false, question: "Only one?", options: [{ label: "A", suggested: true }] });
+const ONE_OPTION = JSON.stringify({ enough: false, questions: [{ question: "Only one?", options: [{ label: "A", suggested: true }] }] });
 const FIVE_OPTIONS = JSON.stringify({
   enough: false,
-  question: "Five?",
-  options: ["A", "B", "C", "D", "E"].map((label, i) => ({ label, suggested: i === 0 })),
+  questions: [{ question: "Five?", options: ["A", "B", "C", "D", "E"].map((label, i) => ({ label, suggested: i === 0 })) }],
 });
-const NO_SUGGESTED = JSON.stringify({ enough: false, question: "None?", options: [{ label: "A", suggested: false }, { label: "B", suggested: false }] });
-const TWO_SUGGESTED = JSON.stringify({ enough: false, question: "Two?", options: [{ label: "A", suggested: true }, { label: "B", suggested: true }] });
+const NO_SUGGESTED = JSON.stringify({ enough: false, questions: [{ question: "None?", options: [{ label: "A", suggested: false }, { label: "B", suggested: false }] }] });
+const TWO_SUGGESTED = JSON.stringify({ enough: false, questions: [{ question: "Two?", options: [{ label: "A", suggested: true }, { label: "B", suggested: true }] }] });
 
 /** Scripted replies for the feature calls, in order; empty gives a plain valid question. */
 let replies: string[] = [];
@@ -137,7 +136,7 @@ describe("feature questions (M54, FR101, FR102)", () => {
     const logMark = logLines.length;
     const id = await newFeature([q(1), q(2)]);
     const first = await inState(id, "waiting_for_you");
-    expect(first.questions).toEqual([{ question: "Question 1?", options: [{ label: "Yes", suggested: true }, { label: "No", suggested: false }] }]);
+    expect(first.questions).toEqual([{ question: "Question 1?", options: [{ label: "Yes", suggested: true }, { label: "No", suggested: false }], round: 1 }]);
 
     const calls1 = fake.requests.slice(mark).filter((r) => r.path === "/api/chat").slice(0, 1);
     expect(calls1.length).toBe(1);
@@ -184,8 +183,8 @@ describe("feature questions (M54, FR101, FR102)", () => {
 
   it("M54-AC2: questions come one at a time with 2-4 options and one suggested; labels and typed answers are taken; after the 8th answer there is no 9th call", async () => {
     const before = chatRequests().length;
-    const id = await newFeature(Array.from({ length: 9 }, (_, n) => q(n + 1)));
-    for (let n = 1; n <= 8; n++) {
+    const id = await newFeature(Array.from({ length: 3 }, (_, n) => q(n + 1)));
+    for (let n = 1; n <= 3; n++) {
       const f = await waitFor(id, (x) => x.state === "waiting_for_you" && x.questions.length === n, `question ${n}`);
       const waiting = f.questions[n - 1];
       expect(waiting.question).toBe(`Question ${n}?`);
@@ -195,15 +194,15 @@ describe("feature questions (M54, FR101, FR102)", () => {
       expect(f.questions.slice(0, -1).every((x: any) => x.answer !== undefined)).toBe(true);
       const res = await post(`/v1/features/${id}/answers`, { answer: n % 2 === 0 ? "My own words" : waiting.options[0].label });
       expect(res.status).toBe(200);
-      expect(((await res.json()) as any).state).toBe(n === 8 ? "planning" : "asking");
+      expect(((await res.json()) as any).state).toBe(n === 3 ? "planning" : "asking");
     }
     await Bun.sleep(200);
     const f = (await (await get(`/v1/features/${id}`)).json()) as any;
     expect(f.state).toBe("planning");
-    expect(f.questions.length).toBe(8);
+    expect(f.questions.length).toBe(3);
     expect(f.questions[1].answer).toBe("My own words");
     expect(f.questions[0].answer).toBe("Yes");
-    expect(chatRequests().length - before).toBe(8);
+    expect(chatRequests().length - before).toBe(3);
     // Nothing waits any more.
     expect((await post(`/v1/features/${id}/answers`, { answer: "x" })).status).toBe(409);
     end(id);

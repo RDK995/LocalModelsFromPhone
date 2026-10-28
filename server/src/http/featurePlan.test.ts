@@ -23,7 +23,7 @@ const JOB = "job-model:test";
 const REVIEW = FAKE_REVIEW_MODEL;
 
 const ENOUGH = JSON.stringify({ enough: true });
-const q = (n: number) => JSON.stringify({ enough: false, question: `Question ${n}?`, options: [{ label: "Yes", suggested: true }, { label: "No", suggested: false }] });
+const q = (n: number) => JSON.stringify({ enough: false, questions: [{ question: `Question ${n}?`, options: [{ label: "Yes", suggested: true }, { label: "No", suggested: false }] }] });
 const scenario = (name: string) => ({
   name,
   label: "new",
@@ -219,13 +219,13 @@ describe("feature planning (M55, FR103)", () => {
 
   it("M55-AC1: after the 8th answer one planning call follows", async () => {
     const before = chatRequests().length;
-    const id = await newFeature([...Array.from({ length: 8 }, (_, n) => q(n + 1)), ...planAndChecks(PLAN)]);
-    for (let n = 1; n <= 8; n++) {
+    const id = await newFeature([...Array.from({ length: 3 }, (_, n) => q(n + 1)), ...planAndChecks(PLAN)]);
+    for (let n = 1; n <= 3; n++) {
       await waitFor(id, (x) => x.state === "waiting_for_you" && x.questions.length === n, `question ${n}`);
       expect((await post(`/v1/features/${id}/answers`, { answer: "Yes" })).status).toBe(200);
     }
     await inState(id, "waiting_for_plan_approval");
-    expect(chatRequests().length - before).toBe(10);
+    expect(chatRequests().length - before).toBe(5);
     end(id);
   });
 

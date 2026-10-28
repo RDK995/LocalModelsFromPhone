@@ -1,0 +1,9 @@
+commit: 9c6a401acdf021c033367ce9765d86f15aa935a1
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/featureQuestions.test.ts src/http/featureQuestions.test.ts src/http/featureSlotAnswers.test.ts src/http/featureSlot.test.ts src/http/featureRestart.test.ts src/http/featureRecord.test.ts src/http/featurePlan.test.ts src/http/featurePlanChecks.test.ts src/http/featurePlanApproval.test.ts src/http/featureJobHandoffPrompts.test.ts src/jobs/featureHandoff.test.ts src/jobs/featurePlan.test.ts src/http/featurePause.test.ts src/http/featureStop.test.ts src/http/features.test.ts src/http/featuresWiring.test.ts
+bun test v1.4.0 (1381054db)
+
+ 90 pass
+ 0 fail
+ 855 expect() calls
+Ran 90 tests across 16 files. [75.72s]
+exit status: 0

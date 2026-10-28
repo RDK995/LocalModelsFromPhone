@@ -105,7 +105,7 @@ function gate(content: string): { reply: () => Promise<string>; open: () => void
     open,
   };
 }
-const question = (n: number) => JSON.stringify({ enough: false, question: `Question ${n}?`, options: [{ label: "Yes", suggested: true }, { label: "No", suggested: false }] });
+const question = (n: number) => JSON.stringify({ enough: false, questions: [{ question: `Question ${n}?`, options: [{ label: "Yes", suggested: true }, { label: "No", suggested: false }] }] });
 
 const shout = JSON.stringify({
   feature: "Greeting",

@@ -10,7 +10,7 @@ describe("validateFeatureReply (FR101)", () => {
 
   it("accepts a question with 2 to 4 options and exactly one suggested", () => {
     for (const options of [opts(true, false), opts(false, true, false), opts(false, false, false, true)]) {
-      expect(validateFeatureReply({ enough: false, question: "Which?", options })).toEqual({ ok: true, enough: false, question: "Which?", options });
+      expect(validateFeatureReply({ enough: false, questions: [{ question: "Which?", options }] })).toEqual({ ok: true, enough: false, questions: [{ question: "Which?", options }] });
     }
   });
 
@@ -23,15 +23,15 @@ describe("validateFeatureReply (FR101)", () => {
       {},
       { enough: "yes" },
       { enough: false },
-      { enough: false, question: "  ", options: opts(true, false) },
-      { enough: false, question: "Q?" },
-      { enough: false, question: "Q?", options: opts(true) },
-      { enough: false, question: "Q?", options: opts(true, false, false, false, false) },
-      { enough: false, question: "Q?", options: opts(false, false) },
-      { enough: false, question: "Q?", options: opts(true, true) },
-      { enough: false, question: "Q?", options: [{ label: "", suggested: true }, { label: "B", suggested: false }] },
-      { enough: false, question: "Q?", options: [{ label: "A" }, { label: "B", suggested: true }] },
-      { enough: false, question: "Q?", options: [null, null] },
+      { enough: false, questions: [{ question: "  ", options: opts(true, false) }] },
+      { enough: false, questions: [{ question: "Q?" }] },
+      { enough: false, questions: [{ question: "Q?", options: opts(true) }] },
+      { enough: false, questions: [{ question: "Q?", options: opts(true, false, false, false, false) }] },
+      { enough: false, questions: [{ question: "Q?", options: opts(false, false) }] },
+      { enough: false, questions: [{ question: "Q?", options: opts(true, true) }] },
+      { enough: false, questions: [{ question: "Q?", options: [{ label: "", suggested: true }, { label: "B", suggested: false }] }] },
+      { enough: false, questions: [{ question: "Q?", options: [{ label: "A" }, { label: "B", suggested: true }] }] },
+      { enough: false, questions: [{ question: "Q?", options: [null, null] }] },
     ];
     for (const value of bad) {
       const result = validateFeatureReply(value);

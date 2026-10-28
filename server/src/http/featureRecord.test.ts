@@ -80,10 +80,14 @@ const planOf = (title: string, jobs: number) =>
   });
 const QUESTION = JSON.stringify({
   enough: false,
-  question: "Should the shout be optional?",
-  options: [
-    { label: "Yes, a flag", suggested: true },
-    { label: "No, always", suggested: false },
+  questions: [
+    {
+      question: "Should the shout be optional?",
+      options: [
+        { label: "Yes, a flag", suggested: true },
+        { label: "No, always", suggested: false },
+      ],
+    },
   ],
 });
 const rewriteReply = (text: string) => JSON.stringify({ request: text });

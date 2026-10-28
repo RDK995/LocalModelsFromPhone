@@ -23,7 +23,7 @@ const JOB = "job-model:test";
 const REVIEW = FAKE_REVIEW_MODEL;
 
 const ENOUGH = JSON.stringify({ enough: true });
-const q = (n: number) => JSON.stringify({ enough: false, question: `Question ${n}?`, options: [{ label: "Yes", suggested: true }, { label: "No", suggested: false }] });
+const q = (n: number) => JSON.stringify({ enough: false, questions: [{ question: `Question ${n}?`, options: [{ label: "Yes", suggested: true }, { label: "No", suggested: false }] }] });
 const scenario = (name: string) => ({
   name,
   label: "new",

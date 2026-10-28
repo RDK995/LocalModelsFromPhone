@@ -129,7 +129,7 @@ const restart = () => {
   server = start();
 };
 
-const question = (n: number) => JSON.stringify({ enough: false, question: `Question ${n}?`, options: [{ label: "Yes", suggested: true }, { label: "No", suggested: false }] });
+const question = (n: number) => JSON.stringify({ enough: false, questions: [{ question: `Question ${n}?`, options: [{ label: "Yes", suggested: true }, { label: "No", suggested: false }] }] });
 const scenario = (name: string) => ({
   name,
   label: "new",
