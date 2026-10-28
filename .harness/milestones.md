@@ -2401,7 +2401,7 @@ b140ee6f5857f166083e49bfd95544a20d8659bc on m63m-question-rounds
 
 ## M63n — When the checks call cannot fill every job, a fix-up call asks only for the missing jobs, and if that fails the owner can try again, carry on without those checks, or stop
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2415,12 +2415,14 @@ C4, C7, C16
 
 ### As-Built
 
+.harness/as-built/M63n.md — RECORDED: 9 of 12 files attributed, C4+C16+NEW-shared-api-types observed, 8 edges, 1 claim mismatch (C7 claimed but no server/src/ollama/ files; shared/api.ts observed but unclaimed)
+
 ### Acceptance Criteria
 
-- [ ] **M63n-AC1**: Server tests with a scripted fake Ollama, driven through the feature HTTP routes, show a checks answer missing one job's checks three times leads to one fix-up call asking for that job only, given the job list and the kept valid checks, and a fix-up success reaches plan approval with kept and fix-up checks together meeting FR112's rules (AC118).
-- [ ] **M63n-AC2**: Server tests show that when no checks answer was in the right overall form the fix-up call asks for every job (FR116).
-- [ ] **M63n-AC3**: Server tests show a failed fix-up pauses the feature naming the step and why, with the choices try again (suggested), carry on without it and stop, and try again re-runs the fix-up with 3 fresh attempts (AC118).
-- [ ] **M63n-AC4**: Server tests show carry on without it lets the jobs still without checks go ahead with none, GET /v1/features/<id> marks them as having no check, the FR113 requirement is not applied to those jobs, and the feature record holds each fix-up call and each choice made (AC118).
+- [x] **M63n-AC1**: Server tests with a scripted fake Ollama, driven through the feature HTTP routes, show a checks answer missing one job's checks three times leads to one fix-up call asking for that job only, given the job list and the kept valid checks, and a fix-up success reaches plan approval with kept and fix-up checks together meeting FR112's rules (AC118).
+- [x] **M63n-AC2**: Server tests show that when no checks answer was in the right overall form the fix-up call asks for every job (FR116).
+- [x] **M63n-AC3**: Server tests show a failed fix-up pauses the feature naming the step and why, with the choices try again (suggested), carry on without it and stop, and try again re-runs the fix-up with 3 fresh attempts (AC118).
+- [x] **M63n-AC4**: Server tests show carry on without it lets the jobs still without checks go ahead with none, GET /v1/features/<id> marks them as having no check, the FR113 requirement is not applied to those jobs, and the feature record holds each fix-up call and each choice made (AC118).
 
 ### Baseline
 
@@ -2441,6 +2443,8 @@ C4, C7, C16
 cd server && bun test src/http/featureChecksFixUp.test.ts src/jobs/featureChecksFixUp.test.ts src/http/featureChecksFixUpPause.test.ts src/http/featurePlanChecks.test.ts. Regression: all 40 server feature*.test.ts files in 4 foreground groups, 214 pass 0 fail; server tsc --noEmit exit 0 (.harness/evidence/M63n-feature-group.log). Full suites deferred to M63t (AC121, owner 2026-10-18).
 
 ### Review
+
+- Cycle 1 (2026-10-28): PASS, tier Mid, reviewer sonnet (reason ORDINARY_IMPLEMENTATION; T1 Mid/sonnet, T2 Mid/sonnet, T3 Cheap/haiku), diff 30a7ec7a..66020b33, full milestone scope. Per-criterion: M63n-AC1 PASS, M63n-AC2 PASS, M63n-AC3 PASS, M63n-AC4 PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer reran the 4 focused test files 30/0 in the foreground, tsc --noEmit no output; full suites deferred to M63t (owner rule). Non-blocking weak spots it noted are already under Follow-ups.
 
 ### Review Cycles
 

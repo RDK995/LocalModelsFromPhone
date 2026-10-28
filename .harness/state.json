@@ -42766,16 +42766,19 @@
         "FR116"
       ],
       "traces": "FR116, FR112, FR113, FR101, FR108, AC118, AC121",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "30a7ec7a4db4529b056e50a24f124b11c3761724 on m63n-checks-fix-up",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63n.md",
+        "result": "RECORDED: 9 of 12 files attributed, C4+C16+NEW-shared-api-types observed, 8 edges, 1 claim mismatch (C7 claimed but no server/src/ollama/ files; shared/api.ts observed but unclaimed)"
+      },
       "criteria": [
         {
           "id": "M63n-AC1",
           "text": "Server tests with a scripted fake Ollama, driven through the feature HTTP routes, show a checks answer missing one job's checks three times leads to one fix-up call asking for that job only, given the job list and the kept valid checks, and a fix-up success reaches plan approval with kept and fix-up checks together meeting FR112's rules (AC118).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/featureChecksFixUp.test.ts 'M63n-AC1: three answers missing job 3 lead to one fix-up for job 3 only...' (4 feature_checks calls, request carries job list + kept checks, 'Write feature checks only for job 3.', plan check_jobs [1,2,3], fixup_jobs [3]); refused fix-up (job not asked / reused kept name) re-asked; three bad fix-ups pause with checks_fixup kept - .harness/evidence/M63n-T1-verifier.log"
           ]
@@ -42783,7 +42786,7 @@
         {
           "id": "M63n-AC2",
           "text": "Server tests show that when no checks answer was in the right overall form the fix-up call asks for every job (FR116).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/featureChecksFixUp.test.ts 'M63n-AC2: when no checks answer was in the right overall form...' ('Write feature checks only for jobs 1, 2 and 3.', then plan approval); unit keepValidChecks not-in-form -> all missing - .harness/evidence/M63n-T1-verifier.log"
           ]
@@ -42791,7 +42794,7 @@
         {
           "id": "M63n-AC3",
           "text": "Server tests show a failed fix-up pauses the feature naming the step and why, with the choices try again (suggested), carry on without it and stop, and try again re-runs the fix-up with 3 fresh attempts (AC118).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/featureChecksFixUpPause.test.ts 'M63n-AC3: a failed fix-up pauses naming the step and why...' (reason names checks fix-up, job 3, detail; pause_step checks_fixup; choices [try_again,carry_on,stop]; suggested try_again) and 'M63n-AC3: try again re-runs only the fix-up...' (3 calls per try again, pauses again with same choices, served on 3rd) - .harness/evidence/M63n-T2-verifier.log"
           ]
@@ -42799,7 +42802,7 @@
         {
           "id": "M63n-AC4",
           "text": "Server tests show carry on without it lets the jobs still without checks go ahead with none, GET /v1/features/<id> marks them as having no check, the FR113 requirement is not applied to those jobs, and the feature record holds each fix-up call and each choice made (AC118).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "server/src/http/featureChecksFixUpPause.test.ts 'M63n-AC4: carry on without it lets job 3 go ahead...' (no_check_jobs [3] in GET, job 1's job carries its checks, job 3 link no checks; pause_decisions try_again then carry_on; 6 fixup checks_proposals), featureChecksOfJob unit, 409 nothing_to_carry_on, stop decision, all-missing carry on approvable; jobs.ts:739/3106 skip FR113 for a job with no checks - .harness/evidence/M63n-T2-verifier.log"
           ]
@@ -42873,7 +42876,26 @@
           "packet": ".harness/tasks/M63n-T3.md"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "30a7ec7a..66020b33",
+          "artifact": null,
+          "validation_log": null,
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "ORDINARY_IMPLEMENTATION",
+          "tier_note": "T1 Mid/sonnet, T2 Mid/sonnet, T3 Cheap/haiku -> sonnet",
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          },
+          "note": "Full milestone scope; AC1-AC4 PASS; reviewer reran the 4 focused test files 30/0 foreground, tsc --noEmit no output; AC121 test edit (featurePlanChecks.test.ts M63h-AC3) accepted; full suites deferred to M63t per owner rule."
+        }
+      ],
       "findings": [],
       "validation": [
         "Milestone focused validation for the reviewer: cd server && bun test src/http/featureChecksFixUp.test.ts src/jobs/featureChecksFixUp.test.ts src/http/featureChecksFixUpPause.test.ts src/http/featurePlanChecks.test.ts (23 + 7 pass across T2/T3 verifiers). Regression: all 40 server feature*.test.ts files in 4 foreground groups, 214 pass 0 fail, and server tsc --noEmit exit 0 (.harness/evidence/M63n-feature-group.log). Full suites deferred to M63t (AC121, owner 2026-10-18)."
