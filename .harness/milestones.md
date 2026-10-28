@@ -2273,7 +2273,7 @@ Cycle 1: PASS (tier Mid, model sonnet, reason REVIEW_FLOOR: highest task T2 Mid/
 
 ## M63c — On the Features tab each feature is a closed card that opens to show its jobs and an Open feature button, and the batch's full server and mobile suites pass
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2287,12 +2287,14 @@ C1, C2
 
 ### As-Built
 
+.harness/as-built/M63c.md — RECORDED: 6 of 9 files attributed, C1 changed (C2 context only, C4 test-only), 1 edge, 2 claim mismatches (C2 claimed, no C2 file changed; C4 test-only edit not claimed)
+
 ### Acceptance Criteria
 
-- [ ] **M63c-AC1**: Mobile tests show each feature card, newest first and naming its project under "All", starts closed every time the screen opens and, closed, shows the title, a bar with one part per planned job (done / running / not started), the state in words ("job n of m" while running), "n of m checks pass", and "Job n of m: waiting for you" when the current job waits for the owner (AC106).
-- [ ] **M63c-AC2**: Mobile tests show tapping a card opens it and tapping again closes it; open, it lists the planned jobs in order with their states, a started job opens its existing job screen (its latest attempt when tried more than once), and a not-started job shows its planned request and what it builds on (AC106).
-- [ ] **M63c-AC3**: Mobile tests show an open card's "Open feature" button opens the existing feature screen (AC106, FR108).
-- [ ] **M63c-AC4**: End of batch (AC108): `cd server && bun run typecheck` and the full server `bun test` suite run in foreground groups of about 20 files (never in the background), and `cd mobile && bun run typecheck` and the full mobile `bun test` suite, all pass with counts recorded; every existing test edited since M63a's Baseline pins replaced behaviour (features above single jobs in one list; both forms on one screen; delete-all removing feature jobs) and is listed by file and test name in Evidence, and no other existing test was edited without the owner's OK.
+- [x] **M63c-AC1**: Mobile tests show each feature card, newest first and naming its project under "All", starts closed every time the screen opens and, closed, shows the title, a bar with one part per planned job (done / running / not started), the state in words ("job n of m" while running), "n of m checks pass", and "Job n of m: waiting for you" when the current job waits for the owner (AC106).
+- [x] **M63c-AC2**: Mobile tests show tapping a card opens it and tapping again closes it; open, it lists the planned jobs in order with their states, a started job opens its existing job screen (its latest attempt when tried more than once), and a not-started job shows its planned request and what it builds on (AC106).
+- [x] **M63c-AC3**: Mobile tests show an open card's "Open feature" button opens the existing feature screen (AC106, FR108).
+- [x] **M63c-AC4**: End of batch (AC108): `cd server && bun run typecheck` and the full server `bun test` suite run in foreground groups of about 20 files (never in the background), and `cd mobile && bun run typecheck` and the full mobile `bun test` suite, all pass with counts recorded; every existing test edited since M63a's Baseline pins replaced behaviour (features above single jobs in one list; both forms on one screen; delete-all removing feature jobs) and is listed by file and test name in Evidence, and no other existing test was edited without the owner's OK.
 
 ### Baseline
 
@@ -2316,6 +2318,8 @@ b3d388b8f085f0ac7d7cb13dbbf9e3e024b0ce8d on m63c-feature-cards (tree clean apart
 - After T4 fix: `cd server && bun test src/http/jobsSplitReplay04.test.ts` x30 (30/30) and x15 by verifier (15/15); group 7 `bun test $(sed -n '121,140p' ../.harness/evidence/M63c/T3-server-files.txt)` 108/0; `bun run typecheck` 0.
 
 ### Review
+
+Cycle 1: PASS (tier Top, model opus, reason DIFFICULT_CONCURRENCY: highest task T4 Top/opus); diff b3d388b8..4f9011e7, full milestone scope; per-criterion AC1/AC2/AC3/AC4 PASS; findings 0/0/0; reviewer reran focused mobile 81/0, mobile tsc 0, full mobile 1325/0, server tsc 0, full server 1822/0 in 10 foreground groups (.harness/evidence/M63c-review.log, M63c-review-server-g1..g10.log); all existing-test edits permitted (AC108 list, owner OK 2026-10-27, owner OK 2026-10-28 jobsSplitReplay04); no production server change.
 
 ### Review Cycles
 

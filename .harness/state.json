@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63c",
+  "current_milestone": "M64",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -41029,16 +41029,19 @@
         "FR109"
       ],
       "traces": "FR109, FR108, FR107, FR100, AC106, AC108",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "b3d388b8f085f0ac7d7cb13dbbf9e3e024b0ce8d on m63c-feature-cards",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63c.md",
+        "result": "RECORDED: 6 of 9 files attributed, C1 changed (C2 context only, C4 test-only), 1 edge, 2 claim mismatches (C2 claimed, no C2 file changed; C4 test-only edit not claimed)"
+      },
       "criteria": [
         {
           "id": "M63c-AC1",
           "text": "Mobile tests show each feature card, newest first and naming its project under \"All\", starts closed every time the screen opens and, closed, shows the title, a bar with one part per planned job (done / running / not started), the state in words (\"job n of m\" while running), \"n of m checks pass\", and \"Job n of m: waiting for you\" when the current job waits for the owner (AC106).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "featureCards.test.ts 'M63c-AC1 ...' (T1, bfad72d9) + featureCards.structure.test.ts 'M63c-AC1: ...' (T2, aea7f04e) - .harness/evidence/M63c-T2-verifier.log"
           ]
@@ -41046,7 +41049,7 @@
         {
           "id": "M63c-AC2",
           "text": "Mobile tests show tapping a card opens it and tapping again closes it; open, it lists the planned jobs in order with their states, a started job opens its existing job screen (its latest attempt when tried more than once), and a not-started job shows its planned request and what it builds on (AC106).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "featureCards.test.ts 'M63c-AC2 ...' (T1) + featureCards.structure.test.ts 'M63c-AC2: ...' (T2) - .harness/evidence/M63c-T2-verifier.log"
           ]
@@ -41054,7 +41057,7 @@
         {
           "id": "M63c-AC3",
           "text": "Mobile tests show an open card's \"Open feature\" button opens the existing feature screen (AC106, FR108).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "featureCards.structure.test.ts 'M63c-AC3: Open feature button pushes the feature screen' (T2) - .harness/evidence/M63c-T2-verifier.log"
           ]
@@ -41062,7 +41065,7 @@
         {
           "id": "M63c-AC4",
           "text": "End of batch (AC108): `cd server && bun run typecheck` and the full server `bun test` suite run in foreground groups of about 20 files (never in the background), and `cd mobile && bun run typecheck` and the full mobile `bun test` suite, all pass with counts recorded; every existing test edited since M63a's Baseline pins replaced behaviour (features above single jobs in one list; both forms on one screen; delete-all removing feature jobs) and is listed by file and test name in Evidence, and no other existing test was edited without the owner's OK.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             "T3 at aea7f04e: server tsc 0, server 1821/1 (flaky old jobsSplitReplay04.test.ts M51zzn-AC3; group 7 rerun 108/0), mobile tsc 0, mobile 1325/0 - .harness/evidence/M63c/T3-summary.md, .harness/evidence/M63c-T3-verifier.log (verifier FAIL: flaky test) - BLOCKED",
             "T4 (0ccba4b9): flaky test diagnosed CAUSE=TEST_WAIT (waitUntil returned a job fetched before its predicate, which counts in-process model requests; server saves the split record before sending request 2) - test-only fix: re-fetch GET /v1/jobs/{id} after the wait; worker 30/30 solo + group 7 108/0 + tsc 0; verifier 15/15 solo + tsc 0, no assertion weakened. Owner-OK'd existing-test edit outside AC108's list (owner 2026-10-28 'Look and fix (Recommended)'): server/src/http/jobsSplitReplay04.test.ts \"M51zzn-AC3: job 04's M51zzi try 4 model exchange replayed through the server > M51zzn-AC3: the recorded split (test file only untracked) is refused by the plan check and the planner is asked again\". Earlier results stand: server tsc 0, server 1821/1 at aea7f04e (the 1 = this test), mobile tsc 0, mobile 1325/0."
@@ -41181,7 +41184,26 @@
           "packet": ".harness/tasks/M63c-T4.md"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "b3d388b8..4f9011e7",
+          "artifact": null,
+          "validation_log": ".harness/evidence/M63c-review.log",
+          "tier": "Top",
+          "model": "opus",
+          "reason_code": "DIFFICULT_CONCURRENCY",
+          "tier_note": "highest task T4 Top/opus (flaky-test race diagnosis) -> opus",
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          },
+          "note": "Full milestone scope; per-criterion AC1/AC2/AC3/AC4 PASS; reviewer reran focused mobile 81/0 (9 files), mobile tsc 0, full mobile 1325/0 (107 files), server tsc 0, full server 1822/0 in 10 foreground groups of 20 (logs .harness/evidence/M63c-review-server-g1..g10.log; group 7 incl. jobsSplitReplay04 108/0); all existing-test edits since M63a baseline permitted (AC108 list, owner OK 2026-10-27 M51zzza-AC3, owner OK 2026-10-28 jobsSplitReplay04); no production server change; no architecture drift."
+        }
+      ],
       "findings": [],
       "validation": [
         "cd mobile && bun test <9 focused files> && bunx tsc --noEmit -p . (81/0)",
