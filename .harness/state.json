@@ -42322,34 +42322,40 @@
         "FR114"
       ],
       "traces": "FR114, FR64, FR63, AC115, AC116",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "57740f0d on m63k-new-projects-start-empty",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63k.md",
+        "result": "RECORDED: 40 of 47 files attributed, C4+C16 observed, 3 edges, 2 claim mismatches (C9 claimed but unchanged; C4 test files only)"
+      },
       "criteria": [
         {
           "id": "M63k-AC1",
           "text": "Server tests create a TypeScript and a Python project from the kits through the project-creation route and show the new project holds no source, unit test, scenario or step definition beyond tools and config, and creation adds the project as today (AC115).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "server/src/http/projectsCreateEmpty.test.ts 'M63k-AC1: creates an empty TypeScript project: recorded as today, no source, test, scenario or steps' and 'M63k-AC1: creates an empty Python project: ...' (POST /v1/projects, real kits via KEN_CODE_KITS_DIR) - .harness/evidence/M63k-T2-verifier.log (worker/verifier, awaiting review)"
+            "server/src/http/projectsCreateEmpty.test.ts 'M63k-AC1: creates an empty TypeScript project: recorded as today, no source, test, scenario or steps' and 'M63k-AC1: creates an empty Python project: ...' (POST /v1/projects, real kits via KEN_CODE_KITS_DIR) - .harness/evidence/M63k-T2-verifier.log (worker/verifier, awaiting review)",
+            ".harness/evidence/M63k-review.log (cycle 1 reviewer row PASS)"
           ]
         },
         {
           "id": "M63k-AC2",
           "text": "Server tests show every project command (typecheck, lint, unit tests, scenarios) exits successfully on the new, empty TypeScript and Python projects (AC115).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "server/src/http/projectsCreateEmpty.test.ts 'M63k-AC2: every recorded command exits 0 on the new, empty typescript project' and '... python project' (four recorded commands run in the new project, exit 0 asserted); kits/typescript.proof.sh and kits/python.proof.sh PROOF OK - .harness/evidence/M63k-T2-verifier.log (worker/verifier, awaiting review)"
+            "server/src/http/projectsCreateEmpty.test.ts 'M63k-AC2: every recorded command exits 0 on the new, empty typescript project' and '... python project' (four recorded commands run in the new project, exit 0 asserted); kits/typescript.proof.sh and kits/python.proof.sh PROOF OK - .harness/evidence/M63k-T2-verifier.log (worker/verifier, awaiting review)",
+            ".harness/evidence/M63k-review.log (cycle 1 reviewer row PASS)"
           ]
         },
         {
           "id": "M63k-AC3",
           "text": "Tests that used the kit's greeting sample use a fixture copy and pass, and no existing project on the Mac (such as test-frontend or m52-ts) is changed (AC115).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "server/src/jobs/greetingKitsFixture.test.ts (3 'M63k-AC3' tests: preload gives the fixture, override honoured, explicit kitDir wins); greeting-using groups pass on the fixture: projectsCreate 5/0, projectsCreatePython 3/0, scenarios 71/0, jobsSameScenarioTs 2/0, jobsRedGatePython 21/0, featureJobOwnChecks 4/0, m51s-check-proof (T1 run); test-frontend HEAD 81d37a35 and m52-ts HEAD 4551412d unchanged and clean before and after - .harness/evidence/M63k-T1-verifier.log, .harness/evidence/M63k-T2-verifier.log (worker/verifier, awaiting review)"
+            "server/src/jobs/greetingKitsFixture.test.ts (3 'M63k-AC3' tests: preload gives the fixture, override honoured, explicit kitDir wins); greeting-using groups pass on the fixture: projectsCreate 5/0, projectsCreatePython 3/0, scenarios 71/0, jobsSameScenarioTs 2/0, jobsRedGatePython 21/0, featureJobOwnChecks 4/0, m51s-check-proof (T1 run); test-frontend HEAD 81d37a35 and m52-ts HEAD 4551412d unchanged and clean before and after - .harness/evidence/M63k-T1-verifier.log, .harness/evidence/M63k-T2-verifier.log (worker/verifier, awaiting review)",
+            ".harness/evidence/M63k-review.log (cycle 1 reviewer row PASS)"
           ]
         }
       ],
@@ -42399,7 +42405,26 @@
           "packet": ".harness/tasks/M63k-T2.md"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "57740f0d..ef1218d9",
+          "artifact": null,
+          "validation_log": ".harness/evidence/M63k-review.log",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "ORDINARY_IMPLEMENTATION",
+          "tier_note": "T1-T2 Mid/sonnet -> sonnet",
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          },
+          "note": "Full milestone scope; AC1-AC3 PASS; reviewer reran focused groups 123/0, server typecheck clean, both kit proof scripts pass on the empty kits; test-frontend 81d37a3 and m52-ts 4551412 clean and unchanged; AC116 existing-test edits path-only and all listed in Evidence."
+        }
+      ],
       "findings": [],
       "validation": [
         "cd server && bun test src/http/projectsCreateEmpty.test.ts src/http/projectsCreate.test.ts src/http/projectsCreatePython.test.ts src/jobs/greetingKitsFixture.test.ts src/jobs/scenarios.test.ts src/http/jobsSameScenarioTs.test.ts src/http/jobsRedGatePython.test.ts src/http/featureJobOwnChecks.test.ts scripts/m51s-check-proof.test.ts && bun run typecheck && bash ../kits/typescript.proof.sh && bash ../kits/python.proof.sh (foreground, about 2-3 min); plus git -C ~/Projects/ken-code/test-frontend rev-parse HEAD (81d37a35) and git -C ~/Projects/ken-code/m52-ts rev-parse HEAD (4551412d), both with empty git status --porcelain"

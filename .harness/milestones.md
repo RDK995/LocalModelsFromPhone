@@ -2381,7 +2381,7 @@ C4, C7, C16
 
 ## M63k — A new TypeScript or Python project starts empty - tools and config only - and every project command passes on it
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2395,11 +2395,13 @@ C4, C9, C16
 
 ### As-Built
 
+.harness/as-built/M63k.md — RECORDED: 40 of 47 files attributed, C4+C16 observed, 3 edges, 2 claim mismatches (C9 claimed but unchanged; C4 test files only)
+
 ### Acceptance Criteria
 
-- [ ] **M63k-AC1**: Server tests create a TypeScript and a Python project from the kits through the project-creation route and show the new project holds no source, unit test, scenario or step definition beyond tools and config, and creation adds the project as today (AC115).
-- [ ] **M63k-AC2**: Server tests show every project command (typecheck, lint, unit tests, scenarios) exits successfully on the new, empty TypeScript and Python projects (AC115).
-- [ ] **M63k-AC3**: Tests that used the kit's greeting sample use a fixture copy and pass, and no existing project on the Mac (such as test-frontend or m52-ts) is changed (AC115).
+- [x] **M63k-AC1**: Server tests create a TypeScript and a Python project from the kits through the project-creation route and show the new project holds no source, unit test, scenario or step definition beyond tools and config, and creation adds the project as today (AC115).
+- [x] **M63k-AC2**: Server tests show every project command (typecheck, lint, unit tests, scenarios) exits successfully on the new, empty TypeScript and Python projects (AC115).
+- [x] **M63k-AC3**: Tests that used the kit's greeting sample use a fixture copy and pass, and no existing project on the Mac (such as test-frontend or m52-ts) is changed (AC115).
 
 ### Baseline
 
@@ -2419,6 +2421,8 @@ C4, C9, C16
 - cd server && bun test src/http/projectsCreateEmpty.test.ts src/http/projectsCreate.test.ts src/http/projectsCreatePython.test.ts src/jobs/greetingKitsFixture.test.ts src/jobs/scenarios.test.ts src/http/jobsSameScenarioTs.test.ts src/http/jobsRedGatePython.test.ts src/http/featureJobOwnChecks.test.ts scripts/m51s-check-proof.test.ts && bun run typecheck && bash ../kits/typescript.proof.sh && bash ../kits/python.proof.sh (foreground, about 2-3 min); plus git -C ~/Projects/ken-code/test-frontend rev-parse HEAD (81d37a35) and git -C ~/Projects/ken-code/m52-ts rev-parse HEAD (4551412d), both with empty git status --porcelain
 
 ### Review
+
+Cycle 1: PASS — reviewer tier sonnet (Mid; T1-T2 Mid/sonnet; ORDINARY_IMPLEMENTATION), diff 57740f0d..ef1218d9, full milestone scope; M63k-AC1..AC3 PASS; 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Validation log .harness/evidence/M63k-review.log.
 
 ### Review Cycles
 
