@@ -33,6 +33,7 @@ import {
   sendFeatureEnough,
   waitingQuestion,
 } from "@/ui/featureScreen";
+import { planJobChecks } from "@/ui/featureJobChecks";
 import { featureJobRows, planView, sendFeatureStop, sendPlanApprove, sendPlanReject } from "@/ui/featurePlan";
 import {
   STOP_CONFIRM_MESSAGE,
@@ -118,6 +119,7 @@ export default function FeatureScreen() {
   const notice = featureNotice(feature);
   const question = waitingQuestion(feature);
   const plan = planView(feature);
+  const jobChecks = planJobChecks(feature);
   const jobRows = featureJobRows(feature);
   const checks = checksView(feature);
   const pauseChoices = pauseChoicesView(feature);
@@ -228,12 +230,28 @@ export default function FeatureScreen() {
                       {j.buildsOn !== null && (
                         <Text style={[styles.line, font, { color: look.textSecondary }]}>{j.buildsOn}</Text>
                       )}
+                      {(jobChecks?.get(j.number) ?? []).length > 0 && (
+                        <Text style={[styles.line, font, { color: look.text }]}>Checks:</Text>
+                      )}
+                      {(jobChecks?.get(j.number) ?? []).map((t, i) => (
+                        <Text
+                          key={i}
+                          style={[styles.line, font, { color: look.textSecondary }]}
+                          testID={`feature-plan-job-${j.number}-check-${i}`}
+                        >
+                          {t}
+                        </Text>
+                      ))}
                     </View>
                   ))}
-                  <Text style={[styles.heading, styles.checksHeading, font, { color: look.text }]}>
-                    Feature checks
-                  </Text>
-                  <Text style={[styles.line, font, { color: look.textSecondary }]}>{plan.checksText}</Text>
+                  {jobChecks === null && (
+                    <Text style={[styles.heading, styles.checksHeading, font, { color: look.text }]}>
+                      Feature checks
+                    </Text>
+                  )}
+                  {jobChecks === null && (
+                    <Text style={[styles.line, font, { color: look.textSecondary }]}>{plan.checksText}</Text>
+                  )}
                   <TouchableOpacity
                     style={[styles.button, { backgroundColor: look.buttonPrimary }]}
                     onPress={async () => apply(await sendPlanApprove(clientRef.current, feature.id))}
