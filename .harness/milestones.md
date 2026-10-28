@@ -2433,7 +2433,7 @@ Cycle 1: PASS — reviewer tier sonnet (Mid; T1 Mid/sonnet, T2-T4 Cheap/haiku; O
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
-Status: BLOCKED
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -2468,6 +2468,7 @@ c6d472b6d8c04838a601ee3f6ad6f782abbcbc68 on m64-feature-live-phone
 - Tasks (2026-10-28, sixth phase): T6 archive M63d detail (Cheap/haiku, BOUNDED_LOW_RISK), attempt 1 PASS (orchestrator cmp IDENTICAL; Owns line kept in place to match M63c shape), 3c59e478. T7 read-only readiness re-check after M63d/M63e, no restart (Mid/sonnet, ORDINARY_IMPLEMENTATION: live-environment readiness not settled by one command), attempt 3 PASS, verdict READY, verifier PASS.
 - M64-AC1 (re-check after M63f/M63g, READY, no restart): .harness/evidence/M64/readiness-T8.md (Verdict: READY), readiness-T8-server.log/.exit (m51-readiness.sh exit 1 on started-after-head only: HEAD is a later mobile/.harness commit; judged by server/shared commit times), bundle-check-T8.log, jobs-T8.json, features-T8.json; verifier .harness/evidence/M64-T8-verifier.log (PASS). com.harness.server pid 19459 runs 28 started 2026-10-28T06:34:51Z, after the last server/shared commit 0ccba4b9 (05:16:26Z), none since (M63f/M63g mobile only); GET /v1/features, /v1/jobs, /v1/projects 200; 60 jobs, jobs-T8.json byte-identical to jobs-T7.json, nothing running/queued/interrupted, 94f7e227 waiting_for approval; token 0 in saved JSON; bundle host pid 39863 runs 2 unchanged, last mobile commit d38f0755, served bundle holds new M63f/M63g markers (projectFromJobsParam 4, `Delete all dead jobs in ${project}` 1, `Jobs is only ever opened for one project` 1, `maxWidth: 220` 1, `FR111 (M63f)` 1) and none of the removed ones (filterRow, NEW_JOB_PICK_PROJECT_MESSAGE, NEW_FEATURE_PICK_PROJECT_MESSAGE, "Pick a project to start a feature", "Pick a project to start a job", JOBS_ITEM, jobs-entry, feature-card-project-, projectLabel, "No features yet.", "No single jobs yet.": 0 each), plus the seven T7 markers; iphone-15-pro online; m52-ts clean on main, no ken-code/feature-*; Phone labels with file:line re-read from source (heading "m52-ts" from app/jobs.tsx:236-245 headerTitle; menu Projects/Models/Settings).
 - Tasks (2026-10-28, seventh phase): T8 read-only readiness re-check after M63f/M63g, no restart (Mid/sonnet, ORDINARY_IMPLEMENTATION: live-environment readiness not settled by one command), attempt 3 PASS, verdict READY, verifier PASS. T9 archive M63f detail (Cheap/haiku, BOUNDED_LOW_RISK), attempt 1 PASS (orchestrator cmp IDENTICAL, 2510 -> 2460 lines), 4a98674f.
+- M64-AC1 (owner OK for the third restart): 2026-10-28 "Yes, restart it (Recommended)", one restart of com.harness.server only (pid 19459 predates FR112-FR114).
 
 ### Validation
 
@@ -2587,3 +2588,5 @@ c6d472b6d8c04838a601ee3f6ad6f782abbcbc68 on m64-feature-live-phone
   Remaining issue: M63h, M63i, M63j, M63k and M63l must reach DONE; then a read-only Mac readiness re-check, which will find the server stale (M63h-M63k change server code) - one server restart is asked for and done only with the owner's OK; then the owner's phone session from step 0 in a new, empty TypeScript project, using a step list rewritten for it.
   Recommended decision: none needed now; the harness builds M63h to M63l, re-checks the Mac, asks for the restart, and then brings the phone session back to the owner.
 - Open point for the readiness phase to raise with the owner (plain words, do not decide it): AC105 asks for 'a small feature of 2-3 jobs' and also names the front-end screen feature; the last plan for that same request had 4 jobs. If the new plan again has more than 3 jobs, the owner decides at plan approval whether to approve it or send it back.
+- 2026-10-28: the ninth BLOCKED is resolved - its precondition is met: M63h, M63i, M63j, M63k and M63l DONE (M63l 079263b3), all DONE in state.json and milestones.md. M64 lifted to IN_PROGRESS; branch m64-feature-live-phone fast-forwarded 059752f0 -> 079263b3. Next: read-only Mac readiness re-check, the one owner-OK'd server restart (M63h-M63k change server code), READY re-check (M64-T11), then the owner's phone session from step 0 in a new, empty TypeScript project with a rewritten step list.
+- Owner OK 2026-10-28 for ONE restart of com.harness.server (stale pid 19459, predates FR112-FR114), answer verbatim: "Yes, restart it (Recommended)". Restart + readiness re-check as M64-T11. Bundle host not to be restarted.

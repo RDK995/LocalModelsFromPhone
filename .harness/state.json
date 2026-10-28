@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63l",
+  "current_milestone": "M64",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -42622,7 +42622,7 @@
       "architecture": "C1, C2, C4, C5, C7, C8, C9, C16",
       "requirements": [],
       "traces": "AC105, FR100-FR109, FR111, FR112-FR114",
-      "status": "BLOCKED",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "c6d472b6d8c04838a601ee3f6ad6f782abbcbc68 on m64-feature-live-phone",
@@ -42640,7 +42640,8 @@
             "Owner OK 2026-10-28 \"Restart it (Recommended)\" before the one restart",
             ".harness/evidence/M64/readiness-T5.md (T5, READY after one restart: launchctl kickstart -k exit 0 at 2026-10-28T06:34:51Z, pid 27960 -> 19459, started after c815700c and 0ccba4b9; GET /v1/features 200; bundle host pid 39863 unchanged serving M63b/M63c; iPhone online; m52-ts clean; job 94f7e227 unchanged; verifier .harness/evidence/M64-T5-verifier.log)",
             ".harness/evidence/M64/readiness-T7.md (T7 re-check after M63d/M63e, READY, no restart: server pid 19459 started after last server/shared commit 0ccba4b9; routes 200; bundle host pid 39863 unchanged serving M63d/M63e markers; iPhone online; m52-ts clean; nothing running; verifier PASS .harness/evidence/M64-T7-verifier.log)",
-            ".harness/evidence/M64/readiness-T8.md (T8 re-check after M63f/M63g, READY, no restart: server pid 19459 started after last server/shared commit 0ccba4b9; routes 200; bundle host pid 39863 unchanged serving M63f/M63g markers, removed markers 0; iPhone online; m52-ts clean; nothing running; verifier PASS .harness/evidence/M64-T8-verifier.log)"
+            ".harness/evidence/M64/readiness-T8.md (T8 re-check after M63f/M63g, READY, no restart: server pid 19459 started after last server/shared commit 0ccba4b9; routes 200; bundle host pid 39863 unchanged serving M63f/M63g markers, removed markers 0; iPhone online; m52-ts clean; nothing running; verifier PASS .harness/evidence/M64-T8-verifier.log)",
+            "Owner OK 2026-10-28 \"Yes, restart it (Recommended)\" before the one restart (third restart OK; covers one restart of com.harness.server only, pid 19459 predates FR112-FR114)"
           ]
         },
         {
@@ -42945,7 +42946,9 @@
         "2026-10-28 owner phone session paused at plan approval (feature 45b340bf in test-frontend; .harness/evidence/M64/owner-session-2026-10-28c/; 059752f0): feature checks did not test what the plan's jobs build.",
         "2026-10-28: the plan-approval pause above is resolved by requirements commit 4624df1e (FR112 feature checks written from the job list, 1-2 per job naming their job; FR113 each feature job proves its own checks; FR114 new projects start empty; AC113-AC116; AC105 amended: redone from step 0 again after AC113-AC116 pass, with the owner's OK for the server restart this needs; step 0 now creates a new, empty TypeScript project on the phone, checks it has no sample code, and taps it; the feature asked for is a front-end screen with a header, a text input box and a submit button; at plan approval the owner checks every job has its own checks about what its job builds, and if not the run stops there). Owner OK 2026-10-28 for updating existing tests that pin the replaced behaviour (one planning call returning checks; 2-4 checks per feature; checks unchanged on re-plan; feature checks never added to the project's scenarios; the greeting sample in new projects), recorded in AC116 and in M63h-M63l. Planned M63h (two calls, owns FR112) -> M63i (re-plan keeps checks) -> M63j (jobs prove their checks, owns FR113) -> M63k (empty kits, owns FR114) -> M63l (phone checks under each job + batch server and mobile suites, AC116) before M64. M64-AC1 wording 'M53-M63g code' -> 'M53-M63l code' and notes a restart is needed (owner OK first); M64-AC2 amended to the new step 0 (new empty TypeScript project instead of m52-ts), the front-end-screen feature and the plan-approval check (AC105 amendment); Traces add FR112-FR114. The phone step list above (steps 0-9, m52-ts) is superseded and must be rewritten by the next readiness phase with labels re-read from source. Feature 45b340bf in test-frontend is left waiting for plan approval, not approved or stopped; the redo uses a new project so it does not block it (FR100 holds one feature per project).",
         "BLOCKED 2026-10-28, ninth time (Human Escalation Contract): Problem: at plan approval the owner found the feature checks did not test anything the plan's jobs build, and that a new project should start with no old sample code. That is now agreed as FR112-FR114 (4624df1e) and must be built before the phone run can be redone. Requirement/milestone affected: M64-AC1, M64-AC2, M64-AC3 (AC105, amended 2026-10-28 for FR112-FR114: redone from step 0 after AC113-AC116 pass). Attempts made: 1. Phone session 2026-10-28 paused at plan approval by the owner (screenshots .harness/evidence/M64/owner-session-2026-10-28c/), recorded 059752f0. 2. Requirements amended and AGREED 4624df1e; M63h-M63l planned before M64. Remaining issue: M63h, M63i, M63j, M63k and M63l must reach DONE; then a read-only Mac readiness re-check, which will find the server stale (M63h-M63k change server code) - one server restart is asked for and done only with the owner's OK; then the owner's phone session from step 0 in a new, empty TypeScript project, using a step list rewritten for it. Recommended decision: none needed now; the harness builds M63h to M63l, re-checks the Mac, asks for the restart, and then brings the phone session back to the owner.",
-        "Open point for the readiness phase to raise with the owner (plain words, do not decide it): AC105 asks for 'a small feature of 2-3 jobs' and also names the front-end screen feature; the last plan for that same request had 4 jobs. If the new plan again has more than 3 jobs, the owner decides at plan approval whether to approve it or send it back."
+        "Open point for the readiness phase to raise with the owner (plain words, do not decide it): AC105 asks for 'a small feature of 2-3 jobs' and also names the front-end screen feature; the last plan for that same request had 4 jobs. If the new plan again has more than 3 jobs, the owner decides at plan approval whether to approve it or send it back.",
+        "2026-10-28: the ninth BLOCKED is resolved - its precondition is met: M63h, M63i, M63j, M63k and M63l DONE (M63l 079263b3), all DONE in state.json and milestones.md. M64 lifted to IN_PROGRESS; branch m64-feature-live-phone fast-forwarded 059752f0 -> 079263b3. Next: read-only Mac readiness re-check, the one owner-OK'd server restart (M63h-M63k change server code), READY re-check (M64-T11), then the owner's phone session from step 0 in a new, empty TypeScript project with a rewritten step list.",
+        "Owner OK 2026-10-28 for ONE restart of com.harness.server (stale pid 19459, predates FR112-FR114), answer verbatim: \"Yes, restart it (Recommended)\". Restart + readiness re-check as M64-T11. Bundle host not to be restarted."
       ],
       "complexity_signals": [
         "IMPLEMENTATION_PLUS_LIVE_PROOF"
