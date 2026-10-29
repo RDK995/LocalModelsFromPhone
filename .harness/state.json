@@ -44335,7 +44335,7 @@
       "architecture": "C4, C7, C16",
       "requirements": [],
       "traces": "FR119, FR116, FR112, FR103, AC122, AC123",
-      "status": "IN_PROGRESS",
+      "status": "BLOCKED",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "ac9a35fce9922c4994036172c9b1b346c9a58903 on m63v-saved-checks-clean-retries-resume",
@@ -44395,10 +44395,19 @@
               "detail": "T1b (packet .harness/tasks/M63v-T1b.md): 4 owner-OK'd tests updated and passing; focused list 131 pass 3 fail - featurePlanChecks 'M63h-AC3: three bad checks answers lead to a fix-up...' conflicts with FR119 (not a cascade) + 2 cascades; orchestrator re-run 4 pass 3 fail; awaiting owner OK for that fifth test; work uncommitted",
               "artifact": ".harness/evidence/M63v-T1b-orchestrator-check.log",
               "commit": null
+            },
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "BLOCKED",
+              "detail": "T1c (packet .harness/tasks/M63v-T1c.md): fifth owner-OK'd test 'M63h-AC3: three bad checks answers...' now passes with only its scripted replies changed (THREE_FOR_1, SAME_NAME -> test-local JOB_1_AGAIN x2; 8 replies; no assertion changed); M63h-AC4 passes; focused list 133 pass 1 fail - a sixth existing test, featurePlanChecks 'M63h-AC5: the record holds every checks call...', conflicts with FR119 (no longer a cascade); orchestrator re-run of the file 6 pass 1 fail; awaiting owner OK; work uncommitted",
+              "artifact": ".harness/evidence/M63v-T1c-orchestrator-check.log",
+              "commit": null
             }
           ],
           "status": "BLOCKED",
-          "evidence": ".harness/evidence/M63v-T1b-orchestrator-check.log",
+          "evidence": ".harness/evidence/M63v-T1c-orchestrator-check.log",
           "commit": null
         },
         {
@@ -44448,7 +44457,7 @@
         "Owner decision 2026-10-29 (owner's word, in session, answering the T1 escalation recorded in 12cd7088): YES, update the four existing tests to match the new FR119 rule - server/src/http/featurePlanChecks.test.ts \"M63h-AC3: each bad checks answer is asked again with the corrective note; a valid answer on attempt 2 is served\"; server/src/http/featureReplanChecks.test.ts \"M63i-AC1: the checks call gets the whole list and the kept checks, ...\"; server/src/http/featureChecksRoom.test.ts \"M63u-AC2: the fix-up form is sized to the jobs it asks about\"; server/src/http/featureChecksFixUp.test.ts \"M63n-AC1: when every job had valid checks but the answer was refused for another reason, ...\". Scope: these four only (their cascade failures need no edits). Any other existing-test edit still needs the owner's OK first. Recorded as an addition to AC123's permitted edits for M63v.",
         "Owner decision 2026-10-29 (second; owner's word, in session, answering the escalation recorded in e05dadab): YES - change only the scripted (made-up) model answers of server/src/http/featurePlanChecks.test.ts \"M63h-AC3: three bad checks answers lead to a fix-up, and three bad fix-up answers pause the feature at the fix-up; the plan is not stored\", so none of them contains a valid check for the missing job; keep every assertion the test makes the same. Scope: that one test only (M63h-AC4/AC5 are cascade failures needing no edits). Any other existing-test edit still needs the owner's OK first. Recorded as a further addition to AC123's permitted edits for M63v (five tests in all)."
       ],
-      "escalation": null
+      "escalation": "Problem:\nA sixth existing test, outside the five the owner OK'd on 2026-10-29, now fails on its own under FR119: server/src/http/featurePlanChecks.test.ts \"M63h-AC5: the record holds every checks call and every set of checks proposed, kept after a rejection\". The owner's second OK (and the previous phase) treated it as a cascade (409 from the earlier test); with the fifth test fixed, it reaches its assertions and fails at line 281: expects checks_proposals [accepted, attempt] = [[false,1],[true,2],[true,1]], gets [false,2] for the second entry. Its script is [ENOUGH, PLAN, NO_CHECK_FOR_2, GOOD, PLAN2, GOOD3]. Attempt 1 (NO_CHECK_FOR_2 = [Only one/1]) saves job 1's check; attempt 2 asks only for job 2, but GOOD = [Flag exists/1, Greeting shouts/2] also names job 1, which is not asked for, so FR119's validation refuses that answer (featurePlan.ts \"names job N, which is not one of the jobs asked for\") and records it as not accepted.\n\nRequirement/milestone affected:\nM63v-AC1, M63v-AC2 (FR119 *Progress saved*, *Retries start clean*; AC122; AC123 existing-test rule; owner's 2026-10-29 OKs, scoped to five tests).\n\nAttempts made:\n1. M63v-T1 (Mid, sonnet, attempt 3): FR119 retry change implemented; 4 conflicting tests escalated; owner OK'd them (d6d4b60a).\n2. M63v-T1b (Mid, sonnet, attempt 3): the four tests updated; a fifth (M63h-AC3 \"three bad checks answers...\") conflicted; owner OK'd changing only its scripted answers (f40a63b8).\n3. M63v-T1c (Cheap, haiku, attempt 1, packet .harness/tasks/M63v-T1c.md): the fifth test's scripted replies changed (THREE_FOR_1, SAME_NAME -> test-local JOB_1_AGAIN = [Flag exists/1] twice; still 8 replies; no assertion changed); it passes and M63h-AC4 passes. Focused list (23 files) exit 1, 133 pass, 1 fail (M63h-AC5). Log .harness/evidence/M63v-T1c-worker.log.\n4. Orchestrator re-ran server/src/http/featurePlanChecks.test.ts alone (.harness/evidence/M63v-T1c-orchestrator-check.log): 6 pass, 1 fail, the failure at line 281 as above. Read the test (lines 273-288) and constants (lines 37-42): GOOD carries a check for job 1, which FR119's \"a retry asks only for the jobs still without checks\" must refuse, so no code change can make attempt 2 accepted without contradicting FR119.\n\nRemaining issue:\nThe test's intent (the record keeps every checks call and every proposal, including after a rejection) is still valid; only its second scripted reply is out of date. T1 work (featurePlan.ts, featureStore.ts, new featureChecksProgress.test.ts, the five OK'd edits) is still uncommitted in the working tree, not verifier-checked. T2 and T3 not started.\n\nRecommended decision:\nOK changing only the second scripted answer of that one test from GOOD to a job-2-only answer (e.g. [Greeting shouts/2]), keeping every assertion. Then a fresh phase verifies and commits T1 and runs T2 and T3. Alternative (not recommended): OK changing its expectation so attempt 2 is recorded as refused, which would also need more scripted answers and changes its other counts."
     },
     "M63w": {
       "id": "M63w",

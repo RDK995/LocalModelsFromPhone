@@ -1,0 +1,28 @@
+bun test v1.4.0 (1381054db)
+
+src/http/featurePlanChecks.test.ts:
+276 |     await post(`/v1/features/${id}/plan/reject`, { note: "Change it" });
+277 |     const f = await waitFor(id, (x) => x.state === "waiting_for_plan_approval" && x.plan?.jobs?.length === 3, "second plan");
+278 |     const calls = f.model_calls.filter((c: any) => c.line.step === "feature_checks");
+279 |     expect(calls.length).toBe(3);
+280 |     expect(f.model_calls.filter((c: any) => c.line.step === "feature_plan").length).toBe(2);
+281 |     expect(f.checks_proposals.map((p: any) => [p.accepted, p.attempt])).toEqual([[false, 1], [true, 2], [true, 1]]);
+                                                                              ^
+error: expect(received).toEqual(expected)
+
+@@ -6,3 +6,3 @@
+    [
+-     true,
++     false,
+      2,
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featurePlanChecks.test.ts:281:73)
+(fail) feature checks call (M63h, FR112) > M63h-AC5: the record holds every checks call and every set of checks proposed, kept after a rejection [52.46ms]
+
+ 6 pass
+ 1 fail
+ 106 expect() calls
+Ran 7 tests across 1 file. [1.85s]
