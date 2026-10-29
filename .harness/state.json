@@ -43307,34 +43307,40 @@
       "architecture": "C1, C4, C7, C16",
       "requirements": [],
       "traces": "FR118, FR69, FR76, FR93, AC120, AC121",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "2eb859152434dad8aff0328e6eaa803bc4f57be2 on m63q-refactor-stage",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63q.md",
+        "result": "RECORDED: 10 of 14 files attributed, C1+C4+C16 observed, 2 edges, 2 claim mismatches (C7 claimed but no server/src/ollama/ file changed; C4 claimed but only C4 test files under server/src/http/ changed, no production C4 file)"
+      },
       "criteria": [
         {
           "id": "M63q-AC1",
           "text": "Server tests with a scripted fake Ollama, driven through the job routes, show a passing tidy-up after green is committed, with the turns it may use capped by code (AC120).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "T1 server/src/http/jobsRefactor.test.ts (kept tidy-up second commit holding only the task file, refactor_kept; default cap 4 and refactorTurnCap 2 exact model-call counts) + server/src/jobs/taskRefactor.test.ts - .harness/evidence/M63q-T1-verifier.log (reviewer to grade)"
+            "T1 server/src/http/jobsRefactor.test.ts (kept tidy-up second commit holding only the task file, refactor_kept; default cap 4 and refactorTurnCap 2 exact model-call counts) + server/src/jobs/taskRefactor.test.ts - .harness/evidence/M63q-T1-verifier.log (reviewer to grade)",
+            "reviewer cycle 1 (sonnet) per-criterion PASS; Validation 52/0 server across 9 focused files + tsc clean, mobile 10/0 across 2 files (.harness/evidence/M63q-review.log)"
           ]
         },
         {
           "id": "M63q-AC2",
           "text": "Server tests show a tidy-up whose checks fail is thrown away, the green commit stands, and the task is not failed or retried (AC120).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "T1 server/src/http/jobsRefactor.test.ts \"M63q-AC2: a tidy-up that breaks the unit test is thrown away; the task is not failed or retried\" + protected-test and created-file discard tests - .harness/evidence/M63q-T1-verifier.log (reviewer to grade)"
+            "T1 server/src/http/jobsRefactor.test.ts \"M63q-AC2: a tidy-up that breaks the unit test is thrown away; the task is not failed or retried\" + protected-test and created-file discard tests - .harness/evidence/M63q-T1-verifier.log (reviewer to grade)",
+            "reviewer cycle 1 (sonnet) per-criterion PASS; Validation 52/0 server across 9 focused files + tsc clean, mobile 10/0 across 2 files (.harness/evidence/M63q-review.log)"
           ]
         },
         {
           "id": "M63q-AC3",
           "text": "Server tests show the job record served by the job route holds each task's red, green and refactor result, and mobile tests show the job commentary names the stage (e.g. \"Task 2: red, the new test fails as expected\") (AC120).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "T2 server/src/http/jobsStages.test.ts (GET /v1/jobs/{id} task_stages red failed->red passed->green passed->refactor kept; thrown_away; green failed; none for old-rule/config-only) - .harness/evidence/M63q-T2-verifier.log; T3 mobile/src/ui/jobStageCommentary.test.ts (seven exact sentences, newest-first, no-stage record unchanged) - .harness/evidence/M63q-T3-verifier.log (reviewer to grade)"
+            "T2 server/src/http/jobsStages.test.ts (GET /v1/jobs/{id} task_stages red failed->red passed->green passed->refactor kept; thrown_away; green failed; none for old-rule/config-only) - .harness/evidence/M63q-T2-verifier.log; T3 mobile/src/ui/jobStageCommentary.test.ts (seven exact sentences, newest-first, no-stage record unchanged) - .harness/evidence/M63q-T3-verifier.log (reviewer to grade)",
+            "reviewer cycle 1 (sonnet) per-criterion PASS; Validation 52/0 server across 9 focused files + tsc clean, mobile 10/0 across 2 files (.harness/evidence/M63q-review.log)"
           ]
         }
       ],
@@ -43406,7 +43412,26 @@
           ]
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "FULL",
+          "diff_range": "2eb859152434dad8aff0328e6eaa803bc4f57be2..09c886cb",
+          "artifact": null,
+          "validation_log": ".harness/evidence/M63q-review.log",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "ORDINARY_IMPLEMENTATION",
+          "tier_note": "T1 Mid/sonnet, T2 Mid/sonnet, T3 Cheap/haiku -> sonnet",
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          },
+          "note": "Full milestone scope; reviewer reran the recorded focused Validation command once in the foreground: server 52 pass 0 fail (9 files), tsc --noEmit clean, mobile 10 pass 0 fail (2 files); no existing test edited (AC121); mobile typecheck and full suites deferred to M63t"
+        }
+      ],
       "findings": [],
       "validation": [
         {

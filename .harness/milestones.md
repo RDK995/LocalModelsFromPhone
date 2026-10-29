@@ -2447,7 +2447,7 @@ Task artifacts: .harness/evidence/M63p-T1-verifier.log, M63p-T2-verifier.log, M6
 
 ## M63q — After green each task gets one short tidy-up that is kept only if every check still passes, and the job record and commentary name each stage
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2461,11 +2461,13 @@ C1, C4, C7, C16
 
 ### As-Built
 
+.harness/as-built/M63q.md — RECORDED: 10 of 14 files attributed, C1+C4+C16 observed, 2 edges, 2 claim mismatches (C7 claimed but no server/src/ollama/ file changed; C4 claimed but only C4 test files under server/src/http/ changed, no production C4 file)
+
 ### Acceptance Criteria
 
-- [ ] **M63q-AC1**: Server tests with a scripted fake Ollama, driven through the job routes, show a passing tidy-up after green is committed, with the turns it may use capped by code (AC120).
-- [ ] **M63q-AC2**: Server tests show a tidy-up whose checks fail is thrown away, the green commit stands, and the task is not failed or retried (AC120).
-- [ ] **M63q-AC3**: Server tests show the job record served by the job route holds each task's red, green and refactor result, and mobile tests show the job commentary names the stage (e.g. "Task 2: red, the new test fails as expected") (AC120).
+- [x] **M63q-AC1**: Server tests with a scripted fake Ollama, driven through the job routes, show a passing tidy-up after green is committed, with the turns it may use capped by code (AC120).
+- [x] **M63q-AC2**: Server tests show a tidy-up whose checks fail is thrown away, the green commit stands, and the task is not failed or retried (AC120).
+- [x] **M63q-AC3**: Server tests show the job record served by the job route holds each task's red, green and refactor result, and mobile tests show the job commentary names the stage (e.g. "Task 2: red, the new test fails as expected") (AC120).
 
 ### Baseline
 
@@ -2498,6 +2500,8 @@ Milestone validation command for the reviewer (focused, foreground only; never t
 Task artifacts: .harness/evidence/M63q-T1-verifier.log, M63q-T2-verifier.log, M63q-T3-verifier.log. Milestone diff: git diff 2eb85915 c812f31f (plus the closing record commit).
 
 ### Review
+
+- Cycle 1 (2026-10-29): PASS, tier Mid, reviewer sonnet (reason ORDINARY_IMPLEMENTATION; T1 Mid/sonnet, T2 Mid/sonnet, T3 Cheap/haiku -> sonnet), diff 2eb85915..09c886cb, full milestone scope. Per-criterion: M63q-AC1 PASS, M63q-AC2 PASS, M63q-AC3 PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer reran the recorded Validation command once in the foreground: server 52 pass 0 fail across 9 focused files, tsc --noEmit clean, mobile 10 pass 0 fail across 2 files (.harness/evidence/M63q-review.log). No existing test edited (AC121). Mobile typecheck and full suites deferred to M63t.
 
 ### Review Cycles
 
