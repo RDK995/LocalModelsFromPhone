@@ -653,6 +653,11 @@ export class APIClient {
     return this.jobCall("POST", `/v1/features/${encodeURIComponent(id)}/answers`, "answer feature", { answer });
   }
 
+  /** FR115: answer every question of the waiting round in one call, in order. */
+  answerFeatureRound(id: string, answers: string[]): Promise<FeatureView> {
+    return this.jobCall("POST", `/v1/features/${encodeURIComponent(id)}/answers`, "answer feature", { answers });
+  }
+
   /** FR102: "That's enough, write the plan" ends the questions. */
   featureEnough(id: string): Promise<FeatureView> {
     return this.jobCall("POST", `/v1/features/${encodeURIComponent(id)}/enough`, "feature enough", {});

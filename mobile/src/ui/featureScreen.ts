@@ -3,10 +3,11 @@
  * helpers. No native-UI import; the screen in app/feature/[id].tsx uses these.
  */
 
-import type { FeatureView } from "@shared/api";
+import type { FeatureQuestionView, FeatureView } from "@shared/api";
 import type { APIClient } from "@/api/client";
 import { describeError } from "@/api/errorMessages";
-import { createJobPoller, type PollUpdate, type Result } from "@/ui/jobsScreen";
+import { createJobPoller, type PendingQuestion, type PollUpdate, type Result } from "@/ui/jobsScreen";
+import { answersToSend, type QuestionFlow } from "@/ui/jobQuestionFlow";
 
 export function featureStateLabel(f: FeatureView): string {
   switch (f.state) {
@@ -47,6 +48,37 @@ export function waitingQuestion(f: FeatureView): WaitingQuestion | null {
   };
 }
 
+function toPending(questions: FeatureQuestionView[]): PendingQuestion[] {
+  return questions.map((q, index) => ({
+    index,
+    text: q.question,
+    options: q.options.map((o, i) => ({ index: i, label: o.label, suggested: o.suggested })),
+  }));
+}
+
+/**
+ * FR115: the round waiting for the owner, only while the feature is waiting for
+ * them. A legacy feature (no waiting_round) is a round of its last unanswered
+ * question.
+ */
+export function waitingRound(f: FeatureView): { round: number; questions: PendingQuestion[] } | null {
+  if (f.state !== "waiting_for_you") return null;
+  if (f.waiting_round !== undefined) {
+    return { round: f.waiting_round.round, questions: toPending(f.waiting_round.questions) };
+  }
+  const last = f.questions?.[f.questions.length - 1];
+  if (last === undefined || last.answer !== undefined) return null;
+  return { round: 1, questions: toPending([last]) };
+}
+
+/** The flow's answers as the strings to send, in round order (option label or typed text). */
+export function roundAnswersToSend(questions: PendingQuestion[], flow: QuestionFlow): string[] {
+  return answersToSend(questions, flow).map((a) => {
+    if (a.text !== undefined) return a.text;
+    return questions.find((q) => q.index === a.question)?.options.find((o) => o.index === a.option)?.label ?? "";
+  });
+}
+
 export function featureNotice(f: FeatureView): string | null {
   if (f.state === "paused") {
     return f.pause_reason !== undefined && f.pause_reason !== "" ? `Paused: ${f.pause_reason}` : "Paused.";
@@ -73,6 +105,20 @@ export async function sendFeatureAnswer(
   const text = answer.trim();
   if (text === "") return { ok: false, message: FEATURE_NO_ANSWER_MESSAGE };
   return toResult(() => client.answerFeature(id, text));
+}
+
+/** FR115: all of a round's answers in one call; nothing is sent unless every question has one. */
+export async function sendFeatureRound(
+  client: Pick<APIClient, "answerFeatureRound">,
+  id: string,
+  answers: string[],
+  questionCount: number
+): Promise<Result<{ feature: FeatureView }>> {
+  const trimmed = answers.map((a) => a.trim());
+  if (trimmed.length !== questionCount || trimmed.some((a) => a === "")) {
+    return { ok: false, message: FEATURE_NO_ANSWER_MESSAGE };
+  }
+  return toResult(() => client.answerFeatureRound(id, trimmed));
 }
 
 export function sendFeatureEnough(

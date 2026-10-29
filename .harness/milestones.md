@@ -2508,6 +2508,8 @@ C1, C2
 
 Plan (phase 1, 2026-10-29): T1 question round on the feature screen (AC1; Mid, ORDINARY_IMPLEMENTATION) -> T2 pause names step and why, with try again / carry on without it / stop (AC2) -> T3 "no check" under jobs on plan and feature screens (AC3). Packets under .harness/tasks/M63s-T<n>.md. Continuation 2026-10-29: T1 packet committed (b8c9e08f) and T1 dispatched at Mid attempt 3.
 
+- T1 — AC1 question round (featureScreen.ts waitingRound/roundAnswersToSend/sendFeatureRound, client answerFeatureRound, [id].tsx round flow): Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS. Verifier: `cd mobile && bun test src/ui/featureScreen.test.ts src/ui/jobQuestionFlow.test.ts src/app-routing/featureScreen.structure.test.ts src/ui/featureQuestionRound.test.ts src/app-routing/featureQuestionRound.structure.test.ts src/api/clientFeatures.test.ts && bunx tsc --noEmit` exit 0, 62 pass 0 fail; artifact .harness/evidence/M63s-T1-verifier.log; Tests Weakened NO. Existing test edited (AC121, pinned one-question-per-call): mobile/src/app-routing/featureScreen.structure.test.ts, describe "M61-AC3: feature/[id].tsx question", test "an option press sends its label; Send sends the typed text; enough sends enough" replaced by "an option press records its answer; Send sends the round once; enough sends enough".
+
 ### Validation
 
 ### Review

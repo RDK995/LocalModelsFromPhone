@@ -1,12 +1,13 @@
 /**
  * Feature screen (FR100, FR102, FR108): one feature, kept current while the
  * screen is open (polling, as the job screen does, FR74). Shows its state, says
- * when it waits for the Mac or is paused, and shows the one waiting question
- * with its options, a typed answer and "That's enough, write the plan".
+ * when it waits for the Mac or is paused, and shows the waiting round of questions
+ * one at a time (FR115, as the job screen does, FR92), a check page and one Send,
+ * with "That's enough, write the plan" on every step.
  * Nothing is stored on the phone; the Mac is the source of truth.
  */
 
-import React, { useCallback, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   Alert,
   KeyboardAvoidingView,
@@ -29,10 +30,22 @@ import {
   createFeaturePoller,
   featureNotice,
   featureStateLabel,
-  sendFeatureAnswer,
+  roundAnswersToSend,
   sendFeatureEnough,
-  waitingQuestion,
+  sendFeatureRound,
+  waitingRound,
 } from "@/ui/featureScreen";
+import {
+  backQuestion,
+  editAnswer,
+  nextFromTyped,
+  questionFlowView,
+  recordAnswer,
+  sendFailed,
+  startQuestionFlow,
+  typeAnswer,
+  type QuestionFlow,
+} from "@/ui/jobQuestionFlow";
 import { featureJobChecks, planJobChecks } from "@/ui/featureJobChecks";
 import { featureJobRows, planView, sendFeatureStop, sendPlanApprove, sendPlanReject } from "@/ui/featurePlan";
 import {
@@ -46,7 +59,7 @@ import {
   sendSkip,
   sendTryAgain,
 } from "@/ui/featureFinish";
-import type { Result } from "@/ui/jobsScreen";
+import { answerFromTap, answerFromText, type Result } from "@/ui/jobsScreen";
 
 export default function FeatureScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -58,8 +71,15 @@ export default function FeatureScreen() {
   const [feature, setFeature] = useState<FeatureView | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
-  const [typed, setTyped] = useState("");
+  const [flow, setFlow] = useState<QuestionFlow>(startQuestionFlow());
   const [note, setNote] = useState("");
+
+  const round = feature === null ? null : waitingRound(feature);
+  const roundKey = feature === null || round === null ? "" : `${feature.id}:${round.round}`;
+  // Unsent answers live only in memory; a new round (or feature) starts afresh.
+  useEffect(() => {
+    setFlow(startQuestionFlow());
+  }, [roundKey]);
 
   useFocusEffect(
     useCallback(() => {
@@ -109,7 +129,6 @@ export default function FeatureScreen() {
     if (result.ok) {
       setFeature(result.feature);
       setActionError(null);
-      setTyped("");
       setNote("");
     } else {
       setActionError(result.message);
@@ -117,7 +136,24 @@ export default function FeatureScreen() {
   };
 
   const notice = featureNotice(feature);
-  const question = waitingQuestion(feature);
+  const questionView = round !== null && round.questions.length > 0 ? questionFlowView(round.questions, flow) : null;
+
+  /** Send from the check page: every answer in one request; a failure stays on the check page. */
+  const handleSend = async () => {
+    if (round === null) return;
+    const result = await sendFeatureRound(
+      clientRef.current,
+      feature.id,
+      roundAnswersToSend(round.questions, flow),
+      round.questions.length
+    );
+    if (result.ok) {
+      apply(result);
+      setFlow(startQuestionFlow());
+    } else {
+      setFlow(sendFailed(flow, result.message));
+    }
+  };
   const plan = planView(feature);
   const jobChecks = planJobChecks(feature);
   const runJobChecks = featureJobChecks(feature);
@@ -162,17 +198,28 @@ export default function FeatureScreen() {
             <Text style={[styles.line, font, { color: look.danger }]}>{loadError}</Text>
           )}
 
-          {question !== null && (
+          {round !== null && questionView !== null && questionView.kind === "question" && (
             <View style={[styles.section, { borderTopColor: look.divider }]} testID="feature-question">
-              <Text style={[styles.heading, font, { color: look.text }]}>{question.question}</Text>
-              {question.options.map((o, i) => (
+              <Text style={[styles.line, font, { color: look.textSecondary }]} testID="feature-question-position">
+                {questionView.position}
+              </Text>
+              <Text style={[styles.heading, font, { color: look.text }]}>{questionView.question.text}</Text>
+              {questionView.options.map((o) => (
                 <TouchableOpacity
-                  key={i}
-                  style={[styles.choice, { borderColor: look.segmentBorder, backgroundColor: look.background }]}
-                  onPress={async () => apply(await sendFeatureAnswer(clientRef.current, feature.id, o.label))}
-                  testID={`feature-option-${i}`}
+                  key={o.index}
+                  style={[
+                    styles.choice,
+                    {
+                      borderColor: look.segmentBorder,
+                      backgroundColor: o.selected ? look.segmentSelected : look.background,
+                    },
+                  ]}
+                  onPress={() =>
+                    setFlow(recordAnswer(round.questions, flow, answerFromTap(questionView.question.index, o.index)))
+                  }
+                  testID={`feature-option-${o.index}`}
                 >
-                  <Text style={[font, { color: look.segmentText }]}>
+                  <Text style={[font, { color: o.selected ? look.segmentTextSelected : look.segmentText }]}>
                     {o.suggested ? `${o.label} (suggested)` : o.label}
                   </Text>
                 </TouchableOpacity>
@@ -187,8 +234,8 @@ export default function FeatureScreen() {
                     borderColor: look.inputBorder,
                   },
                 ]}
-                value={typed}
-                onChangeText={setTyped}
+                value={questionView.typed}
+                onChangeText={(text) => setFlow((f) => typeAnswer(f, questionView.question.index, text))}
                 placeholder="Or type your own answer"
                 placeholderTextColor={look.placeholder}
                 testID="feature-answer-input"
@@ -197,24 +244,80 @@ export default function FeatureScreen() {
                 style={[
                   styles.button,
                   { backgroundColor: look.buttonPrimary },
-                  typed.trim() === "" && styles.dimmed,
+                  !questionView.nextEnabled && styles.dimmed,
                 ]}
-                onPress={async () => apply(await sendFeatureAnswer(clientRef.current, feature.id, typed))}
-                disabled={typed.trim() === ""}
-                testID="feature-answer-send"
+                onPress={() =>
+                  setFlow(
+                    nextFromTyped(
+                      round.questions,
+                      flow,
+                      answerFromText(questionView.question.index, questionView.typed)
+                    )
+                  )
+                }
+                disabled={!questionView.nextEnabled}
+                testID="feature-answer-next"
               >
-                <Text style={[styles.buttonText, font, { color: look.onAccent }]}>Send answer</Text>
+                <Text style={[styles.buttonText, font, { color: look.onAccent }]}>Next</Text>
               </TouchableOpacity>
+              {questionView.canBack && (
+                <TouchableOpacity
+                  style={[styles.button, { backgroundColor: look.secondaryButton }]}
+                  onPress={() => setFlow(backQuestion(flow))}
+                  testID="feature-question-back"
+                >
+                  <Text style={[styles.buttonText, font, { color: look.secondaryButtonText }]}>Back</Text>
+                </TouchableOpacity>
+              )}
+            </View>
+          )}
+          {round !== null && questionView !== null && questionView.kind === "check" && (
+            <View style={[styles.section, { borderTopColor: look.divider }]} testID="feature-answers-check">
+              <Text style={[styles.heading, font, { color: look.text }]}>Check your answers</Text>
+              {questionView.rows.map((row) => (
+                <TouchableOpacity
+                  key={row.step}
+                  style={[styles.choice, { borderColor: look.segmentBorder }]}
+                  onPress={() => setFlow(editAnswer(flow, row.step))}
+                  testID={`feature-answers-change-${row.step}`}
+                >
+                  <Text style={[font, { color: look.textSecondary }]}>{row.position}</Text>
+                  <Text style={[styles.line, font, { color: look.text }]}>{row.questionText}</Text>
+                  <Text style={[styles.line, font, { color: look.accent }]}>{row.answerLabel}</Text>
+                  <Text style={[styles.line, font, { color: look.textSecondary }]}>Tap to change</Text>
+                </TouchableOpacity>
+              ))}
+              {questionView.sendError !== null && (
+                <Text style={[styles.line, font, { color: look.danger }]} testID="feature-answers-error">
+                  {questionView.sendError}
+                </Text>
+              )}
               <TouchableOpacity
                 style={[styles.button, { backgroundColor: look.secondaryButton }]}
-                onPress={async () => apply(await sendFeatureEnough(clientRef.current, feature.id))}
-                testID="feature-enough"
+                onPress={() => setFlow(backQuestion(flow))}
+                testID="feature-question-back"
               >
-                <Text style={[styles.buttonText, font, { color: look.secondaryButtonText }]}>
-                  That's enough, write the plan
-                </Text>
+                <Text style={[styles.buttonText, font, { color: look.secondaryButtonText }]}>Back</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.button, { backgroundColor: look.buttonPrimary }]}
+                onPress={handleSend}
+                testID="feature-answer-send"
+              >
+                <Text style={[styles.buttonText, font, { color: look.onAccent }]}>Send</Text>
               </TouchableOpacity>
             </View>
+          )}
+          {round !== null && (
+            <TouchableOpacity
+              style={[styles.button, { backgroundColor: look.secondaryButton }]}
+              onPress={async () => apply(await sendFeatureEnough(clientRef.current, feature.id))}
+              testID="feature-enough"
+            >
+              <Text style={[styles.buttonText, font, { color: look.secondaryButtonText }]}>
+                That's enough, write the plan
+              </Text>
+            </TouchableOpacity>
           )}
 
           {plan !== null && (

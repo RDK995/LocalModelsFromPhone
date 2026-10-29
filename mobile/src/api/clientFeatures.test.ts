@@ -82,6 +82,17 @@ describe("APIClient feature calls (FR100, FR102, FR108)", () => {
     expect(result).toEqual(feature);
   });
 
+  it("M63s-T1: answerFeatureRound POSTs {answers} to /v1/features/{id}/answers with the id encoded", async () => {
+    const { seen, result } = await run((c) => c.answerFeatureRound("f 1/x", ["A", "my own"]), feature);
+    expect(seen).toMatchObject({
+      url: `${BASE_URL}/v1/features/${encodeURIComponent("f 1/x")}/answers`,
+      method: "POST",
+      auth: "Bearer tok",
+    });
+    expect(seen.body).toEqual({ answers: ["A", "my own"] });
+    expect(result).toEqual(feature);
+  });
+
   it("M61-T1: featureEnough POSTs to /v1/features/{id}/enough with the id encoded and returns the feature", async () => {
     const { seen, result } = await run((c) => c.featureEnough("f 1/x"), feature);
     expect(seen).toMatchObject({

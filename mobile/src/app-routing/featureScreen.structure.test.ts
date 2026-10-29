@@ -47,9 +47,9 @@ describe("M61-AC3: feature/[id].tsx question", () => {
     expect(s.includes("That's enough, write the plan")).toBe(true);
     expect(s.includes("(suggested)")).toBe(true);
   });
-  it("an option press sends its label; Send sends the typed text; enough sends enough", () => {
-    expect(s).toMatch(/sendFeatureAnswer\(clientRef\.current, \w+\.id, o\.label\)/);
-    expect(s).toMatch(/sendFeatureAnswer\(clientRef\.current, \w+\.id, typed\)/);
+  it("an option press records its answer; Send sends the round once; enough sends enough", () => {
+    expect(s).toMatch(/recordAnswer\(/);
+    expect(s).toMatch(/sendFeatureRound\(\s*clientRef\.current,\s*\w+\.id,/);
     expect(s).toMatch(/sendFeatureEnough\(clientRef\.current, \w+\.id\)/);
   });
   it("does not render earlier questions", () => {

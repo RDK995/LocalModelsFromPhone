@@ -1,0 +1,9 @@
+commit: 267888a0ae8f6f52ce68d2931b0b227d5f889692
+command: cd mobile && bun test src/ui/featureScreen.test.ts src/ui/jobQuestionFlow.test.ts src/app-routing/featureScreen.structure.test.ts src/ui/featureQuestionRound.test.ts src/app-routing/featureQuestionRound.structure.test.ts src/api/clientFeatures.test.ts && bunx tsc --noEmit
+bun test v1.4.0 (1381054db)
+
+ 62 pass
+ 0 fail
+ 195 expect() calls
+Ran 62 tests across 6 files. [15.00ms]
+exit status: 0
