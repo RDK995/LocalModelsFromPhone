@@ -12,6 +12,8 @@ export interface PlannedTask {
   files: string[];
   unit_test_command: string;
   scenarios: string[];
+  /** FR118: the task's own unit test file, outside the 2-file cap; "" or absent on a config-only task and on jobs planned before the red/green rule. */
+  test_file?: string;
 }
 export interface TaskPlan {
   tasks: PlannedTask[];
@@ -42,6 +44,39 @@ export const PLAN_SCHEMA: Record<string, unknown> = {
   additionalProperties: false,
 };
 
+/** FR118: the plan schema of a red/green job: PLAN_SCHEMA plus a required `test_file` per task (not counted in the 2 files). */
+export const RED_GREEN_PLAN_SCHEMA: Record<string, unknown> = (() => {
+  const item = (PLAN_SCHEMA.properties as any).tasks.items;
+  return {
+    ...PLAN_SCHEMA,
+    properties: {
+      tasks: {
+        ...(PLAN_SCHEMA.properties as any).tasks,
+        items: {
+          ...item,
+          properties: { ...item.properties, test_file: { type: "string" } },
+          required: [...item.required, "test_file"],
+        },
+      },
+    },
+  };
+})();
+
+const CONFIG_EXT = /\.(json|jsonc|yaml|yml|toml|ini|cfg|conf|env|lock)$/;
+const STYLE_EXT = /\.(css|scss|sass|less)$/;
+const DOC_EXT = /\.(md|mdx|rst|txt)$/;
+const CONFIG_NAME = /^(\.env.*|\.eslintrc.*|\.prettierrc.*|\.npmrc|\.nvmrc|\.editorconfig|\.gitignore|\.gitattributes|.+\.config\.(js|cjs|mjs|ts))$/;
+
+/** FR118: true when every file is config, settings, style or documentation, decided by path only. An empty list is false. */
+export function isConfigOnlyTask(files: string[]): boolean {
+  if (files.length === 0) return false;
+  return files.every((f) => {
+    const path = f.replace(/^(\.\/)+/, "");
+    const name = path.split("/").pop() ?? path;
+    return path.startsWith("docs/") || CONFIG_NAME.test(name) || CONFIG_EXT.test(name) || STYLE_EXT.test(name) || DOC_EXT.test(name);
+  });
+}
+
 const isStringArray = (v: unknown): v is string[] => Array.isArray(v) && v.every((x) => typeof x === "string");
 
 /** True when the path is relative, has no `..` part and stays inside the worktree. */
@@ -57,6 +92,12 @@ export const UNIT_TEST_FILE_RULE = "The unit test command's test file must alrea
 
 /** Planning-prompt sentence for the test-only-task check in validatePlan. */
 export const NEW_TEST_SAME_TASK_RULE = "A new test goes in the same task as the code it tests, never in a later task on its own.";
+
+/** Planning-prompt sentences for a red/green job (FR118); validatePlan({ redGreen: true }) checks them. */
+export const RED_GREEN_TEST_FILE_RULE = "Each task names its unit test file in test_file.";
+export const RED_GREEN_TEST_COMMAND_RULE = "The task's unit test command must run that test file.";
+export const RED_GREEN_TEST_NOT_COUNTED_RULE = "The test file does not count toward the 2 files.";
+export const RED_GREEN_CONFIG_ONLY_RULE = 'A task that changes only config, settings, style or documentation files gives test_file as "".';
 
 const SOURCE_EXT = /\.(py|ts|tsx|js|jsx|mjs|cjs)$/;
 
@@ -86,6 +127,8 @@ export function validatePlan(
      * for the unit test file check and the test-only task check; a file merely on disk does not. When absent the disk decides.
      */
     trackedFiles?: ReadonlySet<string>;
+    /** FR118: also check each source task's own `test_file` (outside the 2-file cap). Absent or false: the old checks only. */
+    redGreen?: boolean;
   }
 ): { ok: true; plan: TaskPlan } | { ok: false; reasons: string[] } {
   let value = plan;
@@ -118,12 +161,28 @@ export function validatePlan(
       return;
     }
     wellFormed.push(task as PlannedTask);
+    const rgTestFile = opts.redGreen && typeof task.test_file === "string" && task.test_file !== "" ? task.test_file : null;
     if (task.files.length < 1 || task.files.length > MAX_TASK_FILES) {
       reasons.push(`Task ${n} lists ${task.files.length} files; a task must list 1 to ${MAX_TASK_FILES}. Give task ${n} 1 to ${MAX_TASK_FILES} files: list the file it changes, or move extra files into another task.`);
     }
     for (const f of task.files) {
       if (!pathInsideWorktree(f, opts.worktreePath)) {
         reasons.push(`Task ${n} names the file "${f}", which is absolute, contains "..", or is outside the project. Use a path relative to the project folder, such as "src/name.ts", with no "..".`);
+      }
+    }
+    if (opts.redGreen && !isConfigOnlyTask(task.files)) {
+      const tf = task.test_file;
+      const command = task.unit_test_command.trim().split(/\s+/).filter((w) => w !== "");
+      if (typeof tf !== "string" || tf.trim() === "") {
+        reasons.push(`Task ${n} has no test_file. Give task ${n} a test_file: the unit test file for its change, separate from its files.`);
+      } else if (!pathInsideWorktree(tf, opts.worktreePath)) {
+        reasons.push(`Task ${n}'s test_file "${tf}" is absolute, contains "..", or is outside the project. Use a path relative to the project folder, such as "tests/test_name.py", with no "..".`);
+      } else if (!isTestFile(tf)) {
+        reasons.push(`Task ${n}'s test_file "${tf}" is not a test file. Name a test file, such as "name.test.ts" or "test_name.py".`);
+      } else if (task.files.some((f) => stripDotSlash(f) === stripDotSlash(tf))) {
+        reasons.push(`Task ${n}'s test_file "${tf}" is also listed in its files. Remove "${tf}" from task ${n}'s files; the test file goes only in test_file.`);
+      } else if (!unitTestFilesInCommand(command).some((f) => stripDotSlash(f) === stripDotSlash(tf))) {
+        reasons.push(`Task ${n}'s unit_test_command "${command.join(" ")}" does not run the test_file "${tf}". Make task ${n}'s unit_test_command run "${tf}".`);
       }
     }
     const argv = task.unit_test_command.trim().split(/\s+/).filter((w) => w !== "");
@@ -135,7 +194,7 @@ export function validatePlan(
       pathInsideWorktree(f, opts.worktreePath) &&
       (opts.trackedFiles ? opts.trackedFiles.has(stripDotSlash(f)) : existsSync(resolve(opts.worktreePath, f)));
     for (const file of unitTestFilesInCommand(argv)) {
-      const own = task.files.some((f) => stripDotSlash(f) === stripDotSlash(file));
+      const own = task.files.some((f) => stripDotSlash(f) === stripDotSlash(file)) || (rgTestFile !== null && stripDotSlash(rgTestFile) === stripDotSlash(file));
       if (own) continue;
       if (exists(file)) continue;
       reasons.push(

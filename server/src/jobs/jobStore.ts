@@ -301,6 +301,8 @@ export interface Job {
   request_rewrite?: RequestRewrite;
   /** FR105: the handoff note the rewrite was given (also given to the job's question and scenario calls). */
   handoff_note?: string;
+  /** FR118: "red_green" on a job made under the red/green rule; absent on jobs made before it (old rule). */
+  task_rule?: "red_green";
   model_calls: JobModelCall[];
   events: JobEvent[];
 }

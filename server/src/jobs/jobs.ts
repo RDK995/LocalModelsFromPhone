@@ -31,7 +31,10 @@ import { commitPaths, restoreAfterRejection, runGuard, sha256Of, violationText }
 import { failingScenarios } from "./failingScenarios";
 import { CHECK_TIMEOUT_MS, runFinalChecks, runTaskChecks, type CheckName } from "./taskChecks";
 import { allowedUnitTestCommands } from "./allowList";
-import { NEW_TEST_SAME_TASK_RULE, PLAN_SCHEMA, UNIT_TEST_FILE_RULE, validatePlan, type PlannedTask } from "./taskPlan";
+import {
+  NEW_TEST_SAME_TASK_RULE, PLAN_SCHEMA, RED_GREEN_CONFIG_ONLY_RULE, RED_GREEN_PLAN_SCHEMA, RED_GREEN_TEST_COMMAND_RULE,
+  RED_GREEN_TEST_FILE_RULE, RED_GREEN_TEST_NOT_COUNTED_RULE, UNIT_TEST_FILE_RULE, validatePlan, type PlannedTask,
+} from "./taskPlan";
 import { failureOutputForModel } from "./trimOutput";
 import { WORKER_ACTION_SCHEMA, applyEdit, editFormNote, parseWorkerAction } from "./workerTurn";
 import { canonicalAction, detectLoop, type TurnRecord } from "./loopGuards";
@@ -335,6 +338,12 @@ interface RunContext {
 }
 const MAX_FILE_CHARS = 8000;
 
+/** FR118: the extra planning-prompt sentences of a red/green job; empty for an old-rule job. */
+const redGreenSentences = (job: Job): string =>
+  job.task_rule === "red_green"
+    ? ` ${RED_GREEN_TEST_FILE_RULE} ${RED_GREEN_TEST_COMMAND_RULE} ${RED_GREEN_TEST_NOT_COUNTED_RULE} ${RED_GREEN_CONFIG_ONLY_RULE}`
+    : "";
+
 /** Per-task limits (FR62(c)); the defaults are the Decisions values, tests may shrink them or supply a clock (ms). */
 export interface TaskLimits {
   taskTurnCap?: number;
@@ -356,6 +365,8 @@ export interface TaskLimits {
   worktreeRemover?: (projectFolder: string, worktreePath: string) => Promise<void>;
   /** FR101: how often a feature-model call waiting for a running job looks again; defaults to FEATURE_WAIT_POLL_MS. */
   featureWaitPollMs?: number;
+  /** FR118: when on, every job first made by the service carries `task_rule: "red_green"` and is planned with a test file per task; default off. */
+  redGreen?: boolean;
 }
 
 /** FR101: a feature-model call waiting for a running job looks again this often (ms). */
@@ -734,6 +745,7 @@ export class JobService {
       stuck: null,
       model_calls: [],
       events: [{ at, kind: "created" }],
+      ...(this.limits.redGreen ? { task_rule: "red_green" as const } : {}),
       ...(feature ? { feature: { id: feature.id, index: feature.index, total: feature.total, branch: feature.branch } } : {}),
       ...(feature?.check_steps?.length ? { feature_check_steps: [...feature.check_steps] } : {}),
       ...(feature?.checks?.length ? { feature_checks: structuredClone(feature.checks) } : {}),
@@ -2179,11 +2191,11 @@ export class JobService {
               "You split a coding job into tasks. Each task has a goal, 1 or 2 files to change (relative paths inside the project, " +
               "no .., new files allowed), the command that runs its unit tests, and the names of the approved scenarios it " +
               "delivers. Every approved scenario must be named by at least one task, using its exact name." +
-              unitRules.sentence + " " + UNIT_TEST_FILE_RULE + " " + NEW_TEST_SAME_TASK_RULE + " Reply with JSON only.",
+              unitRules.sentence + " " + UNIT_TEST_FILE_RULE + " " + NEW_TEST_SAME_TASK_RULE + redGreenSentences(job) + " Reply with JSON only.",
           },
           { role: "user", content: parts.join("\n\n") },
         ],
-        format: PLAN_SCHEMA,
+        format: job.task_rule === "red_green" ? RED_GREEN_PLAN_SCHEMA : PLAN_SCHEMA,
         options: { num_ctx: this.jobNumCtx },
         think: false,
       };
@@ -2195,7 +2207,7 @@ export class JobService {
       const sink: ReplySink = { content: "", thinkingChars: 0 };
       try {
         const content = await this.chatLogged(request, "plan", attempt, this.signalFor(job.id), sink, { jobId: job.id });
-        const checked = validatePlan(content, { approvedScenarioNames: names, worktreePath: worktree, checkUnitCommand: unitRules.check });
+        const checked = validatePlan(content, { approvedScenarioNames: names, worktreePath: worktree, checkUnitCommand: unitRules.check, ...(job.task_rule === "red_green" ? { redGreen: true } : {}) });
         if (checked.ok) {
           accepted = checked.plan;
           outcome = "ok";
@@ -2516,11 +2528,11 @@ export class JobService {
               "A task of a coding job keeps failing. Split it into 2 or more smaller tasks, in the order to do them. Each smaller task " +
               "has a goal, files to change chosen only from the failing task's files, the command that runs its unit tests, and scenario " +
               "names chosen only from the failing task's scenarios; together they must name every one of its scenarios." +
-              unitRules.sentence + " " + UNIT_TEST_FILE_RULE + " " + NEW_TEST_SAME_TASK_RULE + " Reply with JSON only.",
+              unitRules.sentence + " " + UNIT_TEST_FILE_RULE + " " + NEW_TEST_SAME_TASK_RULE + redGreenSentences(job) + " Reply with JSON only.",
           },
           { role: "user", content: parts.join("\n\n") },
         ],
-        format: PLAN_SCHEMA,
+        format: job.task_rule === "red_green" ? RED_GREEN_PLAN_SCHEMA : PLAN_SCHEMA,
         options: { num_ctx: this.jobNumCtx },
         think: false,
       };
@@ -2532,7 +2544,7 @@ export class JobService {
       const sink: ReplySink = { content: "", thinkingChars: 0 };
       try {
         const content = await this.chatLogged(request, "plan", attempt, this.signalFor(job.id), sink, { jobId: job.id, step: "split" });
-        const checked = validatePlan(content, { approvedScenarioNames: task.scenarios, worktreePath: worktree, checkUnitCommand: unitRules.check, trackedFiles });
+        const checked = validatePlan(content, { approvedScenarioNames: task.scenarios, worktreePath: worktree, checkUnitCommand: unitRules.check, trackedFiles, ...(job.task_rule === "red_green" ? { redGreen: true } : {}) });
         reasons = checked.ok ? [] : checked.reasons;
         if (checked.ok) {
           if (checked.plan.tasks.length < 2) reasons.push(`The split has ${checked.plan.tasks.length} task; it needs 2 or more.`);

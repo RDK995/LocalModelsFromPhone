@@ -2,7 +2,7 @@ import { describe, it, expect, afterAll } from "bun:test";
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
-import { validatePlan, unitTestFilesInCommand } from "./taskPlan";
+import { validatePlan, unitTestFilesInCommand, isConfigOnlyTask, RED_GREEN_PLAN_SCHEMA, PLAN_SCHEMA } from "./taskPlan";
 
 const opts = { approvedScenarioNames: ["Shout at Ann", "Whisper"], worktreePath: "/tmp/wt-demo" };
 const task = (over: object = {}) => ({
@@ -314,5 +314,67 @@ describe("M51zzn: trackedFiles decides which test files exist", () => {
   it("without trackedFiles the disk decides, as before", () => {
     expect(validatePlan(running("src/left.test.ts"), o).ok).toBe(true);
     expect(validatePlan(testOnly, o).ok).toBe(true);
+  });
+});
+
+describe("red/green plan (M63p T1, FR118)", () => {
+  const rg = (plan: unknown) => validatePlan(plan, { ...opts, redGreen: true });
+  const rgTask = (over: object = {}) =>
+    task({ files: ["src/greet.ts", "src/other.ts"], test_file: "src/greet.test.ts", unit_test_command: "bun test src/greet.test.ts", ...over });
+  const rgReasons = (plan: unknown): string => {
+    const r = rg(plan);
+    if (r.ok) throw new Error("expected a rejection");
+    return r.reasons.join("\n");
+  };
+
+  it("isConfigOnlyTask decides by path only", () => {
+    for (const f of ["package.json", "tsconfig.jsonc", "a/b.yaml", "ci.yml", "x.toml", ".env", ".env.local", ".eslintrc.json", ".prettierrc", ".npmrc", ".nvmrc", ".editorconfig", ".gitignore", ".gitattributes", "vite.config.ts", "eslint.config.js", "a/b.config.mjs", "bun.lock", "s.css", "s.scss", "README.md", "notes.txt", "docs/a/b.png", "docs/x.py"]) {
+      expect([f, isConfigOnlyTask([f])]).toEqual([f, true]);
+    }
+    for (const f of ["src/a.ts", "a.py", "a.tsx", "a.js", "a.jsx", "src/a.test.ts", "tests/test_a.py", "src/docs/x.ts", "config.ts"]) {
+      expect([f, isConfigOnlyTask([f])]).toEqual([f, false]);
+    }
+    expect(isConfigOnlyTask(["a.json", "README.md"])).toBe(true);
+    expect(isConfigOnlyTask(["a.json", "src/a.ts"])).toBe(false);
+    expect(isConfigOnlyTask([])).toBe(false);
+  });
+
+  it("the red/green schema adds a required test_file and leaves PLAN_SCHEMA alone", () => {
+    const item = (s: any) => s.properties.tasks.items;
+    expect(item(RED_GREEN_PLAN_SCHEMA).properties.test_file).toEqual({ type: "string" });
+    expect(item(RED_GREEN_PLAN_SCHEMA).required).toContain("test_file");
+    expect(item(RED_GREEN_PLAN_SCHEMA).properties.files.maxItems).toBe(2);
+    expect(item(PLAN_SCHEMA).properties.test_file).toBeUndefined();
+    expect(item(PLAN_SCHEMA).required).not.toContain("test_file");
+  });
+
+  it("accepts a task with 2 files plus its own test_file", () => {
+    const plan = { tasks: [rgTask({ scenarios: ["Shout at Ann", "Whisper"] })] };
+    expect(rg(plan)).toEqual({ ok: true, plan });
+  });
+
+  it("without redGreen a test_file is not required", () => {
+    expect(validatePlan({ tasks: [task()] }, opts).ok).toBe(true);
+  });
+
+  it("rejects a source task with a missing or empty test_file", () => {
+    const { test_file: _t, ...noFile } = rgTask() as any;
+    expect(rgReasons({ tasks: [noFile] })).toContain("test_file");
+    expect(rgReasons({ tasks: [rgTask({ test_file: "" })] })).toContain("Task 1");
+  });
+
+  it("rejects a test_file the unit test command does not run", () => {
+    expect(rgReasons({ tasks: [rgTask({ unit_test_command: "bun test" })] })).toContain("src/greet.test.ts");
+  });
+
+  it("rejects a test_file that is not a test file, or is also in files, or is outside the project", () => {
+    expect(rgReasons({ tasks: [rgTask({ test_file: "src/greet.ts", unit_test_command: "bun test src/greet.ts" })] })).toContain("not a test file");
+    expect(rgReasons({ tasks: [rgTask({ files: ["src/greet.ts", "src/greet.test.ts"] })] })).toContain("also");
+    expect(rgReasons({ tasks: [rgTask({ test_file: "../x.test.ts", unit_test_command: "bun test ../x.test.ts" })] })).toContain("Task 1");
+  });
+
+  it("accepts a config-only task with test_file empty or absent", () => {
+    expect(rg({ tasks: [task({ files: ["package.json"], test_file: "" })] }).ok).toBe(true);
+    expect(rg({ tasks: [task({ files: ["package.json", "README.md"] })] }).ok).toBe(true);
   });
 });
