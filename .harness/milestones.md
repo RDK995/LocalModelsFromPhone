@@ -2590,6 +2590,9 @@ d6c0c7358033c99785dc6ddbde6d4880d26f029a on m63w-turned-down-answers-kept-batch-
 
 ### Review
 
+- Cycle 1 (2026-10-29): CHANGES REQUIRED, scope SUBSTANTIVE, diff d6c0c735..fc8ec178 (.harness/reviews/M63w-cycle1.md). Per-criterion: M63w-AC1 FAIL, M63w-AC2 PASS. Findings: 0 BLOCKER, 1 IMPORTANT (F1: a turned-down checks or fix-up answer that still left every asked job with saved checks returns before recordTurnedDown, so it is missing from turned_down), 0 OPTIONAL. Review tier not stated in the report; recorded as Mid (sonnet), the highest task tier (T1 sonnet; T2, T3 haiku).
+  Pre-correction: fc8ec1781d7f717163f8717e2caf52945d879817
+
 ### Review Cycles
 
 0

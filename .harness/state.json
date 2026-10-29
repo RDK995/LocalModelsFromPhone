@@ -44633,8 +44633,34 @@
           "commit": "9a851c84"
         }
       ],
-      "reviews": [],
-      "findings": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "CHANGES_REQUIRED",
+          "scope": "SUBSTANTIVE",
+          "diff_range": "d6c0c7358033c99785dc6ddbde6d4880d26f029a..fc8ec1781d7f717163f8717e2caf52945d879817",
+          "artifact": ".harness/reviews/M63w-cycle1.md",
+          "pre_correction": "fc8ec1781d7f717163f8717e2caf52945d879817",
+          "findings": {
+            "blocker": 0,
+            "important": 1,
+            "optional": 0
+          },
+          "note": "M63w-AC1 FAIL, M63w-AC2 PASS; F1 IMPORTANT: turned-down checks/fix-up answers that leave every asked job with saved checks are not recorded in turned_down.",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "ORDINARY_IMPLEMENTATION",
+          "tier_note": "Review tier not stated in the report; recorded as Mid (sonnet), the highest task tier in M63w (T1 sonnet; T2, T3 haiku)."
+        }
+      ],
+      "findings": [
+        {
+          "id": "M63w-cycle1-F1",
+          "severity": "IMPORTANT",
+          "status": "OPEN",
+          "resolution": null
+        }
+      ],
       "validation": [
         {
           "command": "cd server && bun test <31 files of .harness/tasks/M63w-T1.md> src/http/featureJobListSaved.test.ts",
