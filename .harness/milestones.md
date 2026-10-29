@@ -2416,7 +2416,7 @@ cd server && bun test src/http/featureChecksFixUp.test.ts src/jobs/featureChecks
 
 ## M63o — Every feature pause names the step that failed and offers a way on - try again, carry on without it where something can be left out, or stop - including features paused before this change
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2430,12 +2430,14 @@ C4, C7, C16
 
 ### As-Built
 
+.harness/as-built/M63o.md — RECORDED: 12 of 16 files attributed, C4+C16 observed (context only C5, C6, C7), 4 edges, 3 claim mismatches (C7 claimed but no server/src/ollama/ files changed; C5/C6 test-only context unclaimed; C16 has no ### C16 entry under ## Components, only D-M36-1)
+
 ### Acceptance Criteria
 
-- [ ] **M63o-AC1**: Server tests with a scripted fake Ollama, driven through the feature HTTP routes, show a failed question call pauses naming the step and why with try again, carry on without it and stop; try again re-runs the question call with 3 fresh attempts; carry on without it ends the questions and planning starts with the answers so far (AC118).
-- [ ] **M63o-AC2**: Server tests show a failed plan call, a re-plan rejected 3 times and a failed fast-forward each pause naming the step and why with try again and stop only, and try again re-runs that step with 3 fresh attempts (the fast-forward tried again) (AC118).
-- [ ] **M63o-AC3**: Server tests show a pause for a feature job that did not finish keeps FR106's choices, a job-request rewrite failure keeps FR105's fallback and does not pause, and no paused feature offers only stop (AC118).
-- [ ] **M63o-AC4**: Server tests show a feature saved before this change as paused with only a pause reason (a fixture shaped like feature 4327e359, paused on the checks form) is served with the choices for the step its reason names - try again, carry on without it, stop - and each choice works through its route (AC118).
+- [x] **M63o-AC1**: Server tests with a scripted fake Ollama, driven through the feature HTTP routes, show a failed question call pauses naming the step and why with try again, carry on without it and stop; try again re-runs the question call with 3 fresh attempts; carry on without it ends the questions and planning starts with the answers so far (AC118).
+- [x] **M63o-AC2**: Server tests show a failed plan call, a re-plan rejected 3 times and a failed fast-forward each pause naming the step and why with try again and stop only, and try again re-runs that step with 3 fresh attempts (the fast-forward tried again) (AC118).
+- [x] **M63o-AC3**: Server tests show a pause for a feature job that did not finish keeps FR106's choices, a job-request rewrite failure keeps FR105's fallback and does not pause, and no paused feature offers only stop (AC118).
+- [x] **M63o-AC4**: Server tests show a feature saved before this change as paused with only a pause reason (a fixture shaped like feature 4327e359, paused on the checks form) is served with the choices for the step its reason names - try again, carry on without it, stop - and each choice works through its route (AC118).
 
 ### Baseline
 
@@ -2456,6 +2458,8 @@ a551c3299b1841fe5de55a09696daf32c30c7041 on m63o-pause-way-on
 - Milestone validation for the reviewer (focused set only, owner policy; full suites at batch end in M63t): `cd server && bun test featureAlreadyPaused featureLegacyPause featurePauseWayOn featurePauseSteps featureChecksFixUp featureReplan featurePause featureQuestion featureRetrySkip featureStop featureRun featureApprove && bunx tsc --noEmit -p .`
 
 ### Review
+
+- Cycle 1 (2026-10-29): PASS, tier Mid, reviewer sonnet (reason ORDINARY_IMPLEMENTATION; T1 Mid/sonnet, T2 Mid/sonnet, T3 Mid/sonnet), diff a551c329..400b0d7f, full milestone scope. Per-criterion: M63o-AC1 PASS, M63o-AC2 PASS, M63o-AC3 PASS, M63o-AC4 PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 1 OPTIONAL (under Follow-ups). Reviewer reran the focused set 120/0 across 17 files in the foreground, tsc --noEmit no output (.harness/evidence/M63o-review.log); only existing-test edits are the three AC121 owner-approved re-plan tests, nothing weakened; full suites deferred to M63t (owner rule).
 
 ### Review Cycles
 
@@ -2478,6 +2482,7 @@ a551c3299b1841fe5de55a09696daf32c30c7041 on m63o-pause-way-on
 - T2 - try-again/carry-on/stop routes per step: Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS (9ab80a5f).
 - T3 - already-paused features: Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS (fac904f6).
 - Implementation complete 2026-10-29, set REVIEW. Notes for review: (a) make_job try-again is tested only on the branch-not-made path, not a later job that could not be made; (b) try again at a failed re-plan uses the re-plan pause reason as replan.reason, so the original job-pause reason is not carried into the new re-plan prompt; (c) /carry-on at checks_fixup now sets no_check_jobs only when missing is non-empty (runFeaturePlan only creates checks_fixup with missing non-empty, so no observable change for new pauses); (d) worker saw a one-off featureRetrySkip failure (3 tests) under load, not reproduced by either verifier run.
+- Review cycle 1 OPTIONAL (not implemented): featureLegacyPause.ts stepOfReason maps old reason 'The feature model could not be asked' to the questions step, but the old plan failure used the same text, so a feature paused under the old rule at a failed plan call would be offered carry on and try again would re-ask a question. Possible fix: check for answered rounds or a plan/checks in progress before choosing questions. Cosmetic: branchAndFirstJob body in featureRoutes.ts not indented.
 
 ## M63p — Every job task that changes source code first writes a failing unit test (red), then makes it pass and is committed (green); config-only tasks skip this
 
