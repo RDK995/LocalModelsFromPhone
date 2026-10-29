@@ -2492,7 +2492,7 @@ Tasks:
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
-Status: BLOCKED
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -2708,3 +2708,4 @@ c6d472b6d8c04838a601ee3f6ad6f782abbcbc68 on m64-feature-live-phone
   Attempts made: 1. M63m-M63t DONE (557b178e), which lifted the eleventh BLOCKED. 2. M64-T13 read-only readiness re-check, no restart (.harness/evidence/M64/readiness-T13.md, Verdict: NOT READY - server stale; verifier PASS .harness/evidence/M64-T13-verifier.log). Bundle host current (M63s/M63t markers served), iPhone online, nothing running.
   Remaining issue: the owner's OK for ONE restart of com.harness.server (launchctl kickstart -k gui/$(id -u)/com.harness.server; bundle host not restarted), then a READY re-check, then the owner's phone session from step 0 using the step list just above. In plain words: the program on the Mac that runs the jobs is a day old and does not have the new features yet; the phone app does. Nothing is running right now - no job or feature is working or queued (one job waits for your approval and three features are parked: two waiting for plan approval, the stuck one paused), and a restart leaves all of them where they are.
   Recommended decision: OK one restart. It takes under a minute, cuts nothing off because nothing is running, and is the only way the stuck feature gets its try-again / carry-on buttons and the pop-up starts working.
+- OWNER DECISION 2026-10-29, answer verbatim to "The check confirmed the Mac program needs one restart before the phone test can work... Restart it now?": "Yes, restart it (Recommended)". Covers ONE restart of com.harness.server only, not the bundle host. The twelfth BLOCKED is lifted to IN_PROGRESS; before restarting the next task re-confirms nothing is running or queued (if something is, no restart and BLOCKED again).
