@@ -2565,6 +2565,10 @@ d6c0c7358033c99785dc6ddbde6d4880d26f029a on m63w-turned-down-answers-kept-batch-
 
 ### Evidence
 
+- T1 - turned-down answers kept (FR120): Mid (ORDINARY_IMPLEMENTATION), attempt 3 PASS (worker's API stream ended after its report was delivered; the verifier checked the repository state). Verifier re-ran the packet's 31-file focused list: exit 0, 166 pass, 0 fail, 1379 expect calls; files allowed (featureStore.ts, featureQuestions.ts, featurePlan.ts, jobs.ts, jobRoutes.ts, new featureTurnedDown.test.ts); no existing test edited; tests weakened NO. Commit ea64f1d5. Logs .harness/evidence/M63w-T1-red.log (5 fail / 2 pass before the change; the re-plan test's red was a setup 409, not assertion-level), M63w-T1-verifier.log, M63w-T1-verifier-verbose.log, M63w-T1-worker.log.
+- Design (T1): `FeatureModelChat` keeps `Promise<string>` and gains an optional trailing `onThinking(thinking)`, called by `chatLogged` after a stream ends successfully (a throwing call records nothing); `Feature.turned_down?: { at, step: questions|plan|re_plan|checks|re_plan_checks|fixup, attempt, answer (raw content), thinking, reason (the existing retry/pause detail) }[]`, append-only. A checks or fix-up attempt that leaves every asked job with saved checks counts as accepted and adds no entry.
+- M63w-AC1 evidence: server/src/http/featureTurnedDown.test.ts (fake Ollama streams `thinking` chunks; record read via GET /v1/features/{id}): "M63w-AC1: accepted answers add no turned-down entry and the record is as before", "... a question-round answer that does not fit is kept with its text, thinking and reason", "... a plan answer that does not fit is kept; the accepted plan and checks add nothing", "... a checks answer that is partly valid is kept as turned down with the reason the record gives", "... a fix-up answer that is turned down is kept after the three checks answers that led to it", "... re-plan and re-plan checks answers that are turned down are kept" - 7 pass.
+
 ### Validation
 
 ### Review

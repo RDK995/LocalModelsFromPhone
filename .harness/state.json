@@ -44548,7 +44548,10 @@
           "id": "M63w-AC1",
           "text": "Server tests with a scripted fake Ollama show a turned-down answer from each feature-model call (question round, plan, checks, fix-up, re-plan) leaves its full answer text, the model's thinking and the reason it was turned down in the feature record served by the feature routes, and accepted answers are recorded as before (AC122).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M63w-T1-verifier.log",
+            "server/src/http/featureTurnedDown.test.ts M63w-AC1 tests (7 pass)"
+          ]
         },
         {
           "id": "M63w-AC2",
@@ -44557,7 +44560,30 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M63w-T1",
+          "title": "every turned-down feature-model answer keeps its text, thinking and reason in the feature record",
+          "packet": ".harness/tasks/M63w-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "threads thinking out of the feature chat dependency and records turned-down answers at five call sites; HTTP-level test oracle"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "detail": "verifier: 31 focused files exit 0, 166 pass 0 fail; files allowed; no existing test edited",
+              "evidence": ".harness/evidence/M63w-T1-verifier.log"
+            }
+          ],
+          "commit": "ea64f1d5"
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],

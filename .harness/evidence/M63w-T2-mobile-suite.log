@@ -1,0 +1,8 @@
+$ bun test
+bun test v1.4.0 (1381054db)
+
+ 1458 pass
+ 0 fail
+ 17451 expect() calls
+Ran 1458 tests across 128 files. [2.94s]
+===== MOBILE SUITE EXIT 0 =====
