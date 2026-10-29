@@ -2480,7 +2480,7 @@ Existing tests edited (AC121): none (verifiers: git diff of tracked *.test.ts em
 
 ## M63s — On the phone a feature's question round is answered one question at a time and sent once, a paused feature shows its way-on choices, and jobs without checks say "no check"
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2494,11 +2494,13 @@ C1, C2
 
 ### As-Built
 
+.harness/as-built/M63s.md — RECORDED: 14 of 17 files attributed, C1+C2 observed, 3 edges, no claim mismatches
+
 ### Acceptance Criteria
 
-- [ ] **M63s-AC1**: Mobile tests over the real feature screen and client show a waiting round answered one question at a time with "Question n of N", option or typed answer, Back, a check page listing every answer and one Send; nothing is sent before Send, unsent answers are not kept, "That's enough, write the plan" is shown while the round waits, and a legacy single question shows as a round of one (AC117).
-- [ ] **M63s-AC2**: Mobile tests show a paused feature names the failed step and why and offers try again (suggested), carry on without it when the server offers it, and stop, each calling its route (AC118).
-- [ ] **M63s-AC3**: Mobile tests show jobs with no checks show "no check" under them on the plan and feature screens (AC118).
+- [x] **M63s-AC1**: Mobile tests over the real feature screen and client show a waiting round answered one question at a time with "Question n of N", option or typed answer, Back, a check page listing every answer and one Send; nothing is sent before Send, unsent answers are not kept, "That's enough, write the plan" is shown while the round waits, and a legacy single question shows as a round of one (AC117).
+- [x] **M63s-AC2**: Mobile tests show a paused feature names the failed step and why and offers try again (suggested), carry on without it when the server offers it, and stop, each calling its route (AC118).
+- [x] **M63s-AC3**: Mobile tests show jobs with no checks show "no check" under them on the plan and feature screens (AC118).
 
 ### Baseline
 
@@ -2519,6 +2521,8 @@ Plan (phase 1, 2026-10-29): T1 question round on the feature screen (AC1; Mid, O
 `cd /Users/ryankenny/Projects/CodingHarnessv2/mobile && bun test src/ui/featureScreen.test.ts src/ui/jobQuestionFlow.test.ts src/app-routing/featureScreen.structure.test.ts src/ui/featureQuestionRound.test.ts src/app-routing/featureQuestionRound.structure.test.ts src/api/clientFeatures.test.ts src/ui/featureFinish.test.ts src/api/clientFeaturePause.test.ts src/app-routing/featureFinish.structure.test.ts src/ui/featurePauseWayOn.test.ts src/app-routing/featurePauseWayOn.structure.test.ts src/ui/featureJobChecks.test.ts src/app-routing/featureJobChecks.structure.test.ts && bunx tsc --noEmit` (focused milestone tests + mobile tsc; the reviewer runs it once; full suites at batch end, M63t).
 
 ### Review
+
+- Cycle 1 (2026-10-29): PASS, whole milestone scope, diff 2cca29e5..9b9e96d4. Review tier: Mid (sonnet), reason ORDINARY_IMPLEMENTATION (T1, T2 Mid; T3 Cheap). Per-criterion: M63s-AC1 PASS, M63s-AC2 PASS, M63s-AC3 PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Validation log .harness/evidence/M63s-review.log: focused chain 13 files 107 pass 0 fail, tsc clean. AC121: one existing test edited (mobile/src/app-routing/featureScreen.structure.test.ts, pinned one-question-per-call; listed in Evidence); no other existing test edited.
 
 ### Review Cycles
 
