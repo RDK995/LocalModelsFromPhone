@@ -683,6 +683,11 @@ export class APIClient {
     return this.jobCall("POST", `/v1/features/${encodeURIComponent(id)}/try-again`, "try feature again", {});
   }
 
+  /** FR116: the owner lets a paused feature carry on without the step that failed. */
+  carryOnFeature(id: string): Promise<FeatureView> {
+    return this.jobCall("POST", `/v1/features/${encodeURIComponent(id)}/carry-on`, "carry feature on", {});
+  }
+
   /** FR106: the owner skips a paused feature's job (only when no later job builds on it). */
   skipFeatureJob(id: string): Promise<FeatureView> {
     return this.jobCall("POST", `/v1/features/${encodeURIComponent(id)}/skip`, "skip feature job", {});

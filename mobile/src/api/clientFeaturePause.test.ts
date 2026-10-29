@@ -46,6 +46,16 @@ describe("APIClient paused-feature calls (FR106, M63)", () => {
     expect(result).toEqual(feature);
   });
 
+  it("M63s-T2: carryOnFeature POSTs {} to /v1/features/{id}/carry-on with the id encoded and returns the feature", async () => {
+    const { seen, result } = await run((c) => c.carryOnFeature("f 1/x"), feature);
+    expect(seen).toMatchObject({
+      url: `${BASE_URL}/v1/features/${encodeURIComponent("f 1/x")}/carry-on`,
+      method: "POST",
+      auth: "Bearer tok",
+    });
+    expect(result).toEqual(feature);
+  });
+
   it("M63-T1: skipFeatureJob POSTs {} to /v1/features/{id}/skip with the id encoded and returns the feature", async () => {
     const { seen, result } = await run((c) => c.skipFeatureJob("f 1/x"), feature);
     expect(seen).toMatchObject({

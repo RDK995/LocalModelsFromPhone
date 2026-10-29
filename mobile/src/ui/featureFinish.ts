@@ -36,7 +36,7 @@ export function checksView(f: FeatureView): { summary: string; rows: CheckRow[] 
   };
 }
 
-export type PauseChoice = "try_again" | "skip" | "replan";
+export type PauseChoice = "try_again" | "carry_on" | "skip" | "replan";
 
 export interface PauseChoiceView {
   choice: PauseChoice;
@@ -46,6 +46,7 @@ export interface PauseChoiceView {
 
 const PAUSE_ORDER: PauseChoiceView[] = [
   { choice: "try_again", label: "Try again (suggested)", suggested: true },
+  { choice: "carry_on", label: "Carry on without it", suggested: false },
   { choice: "skip", label: "Skip this job", suggested: false },
   { choice: "replan", label: "Re-plan the rest", suggested: false },
 ];
@@ -55,6 +56,24 @@ export function pauseChoicesView(f: FeatureView): PauseChoiceView[] {
   if (f.state !== "paused") return [];
   const allowed = f.pause_choices ?? [];
   return PAUSE_ORDER.filter((c) => allowed.includes(c.choice)).map((c) => ({ ...c }));
+}
+
+const PAUSE_STEP_WORDS: Record<NonNullable<FeatureView["pause_step"]>, string> = {
+  questions: "Asking questions failed",
+  plan: "Writing the plan failed",
+  re_plan: "Re-planning failed",
+  fast_forward: "Bringing the branch up to date failed",
+  make_job: "Making a job failed",
+  job: "A job did not finish",
+  checks_fixup: "Writing the missing checks failed",
+};
+
+/** Plain words for the step a paused feature stopped at and why; null unless paused at a known step. */
+export function pauseStepText(f: FeatureView): string | null {
+  if (f.state !== "paused" || f.pause_step === undefined) return null;
+  const step = PAUSE_STEP_WORDS[f.pause_step];
+  if (step === undefined) return null;
+  return f.pause_reason !== undefined && f.pause_reason !== "" ? `${step}: ${f.pause_reason}` : `${step}.`;
 }
 
 /** The feature can be stopped at any time before it has ended. */
@@ -84,6 +103,13 @@ export function sendTryAgain(
   id: string
 ): Promise<Result<{ feature: FeatureView }>> {
   return toResult(() => client.tryAgainFeature(id));
+}
+
+export function sendCarryOn(
+  client: Pick<APIClient, "carryOnFeature">,
+  id: string
+): Promise<Result<{ feature: FeatureView }>> {
+  return toResult(() => client.carryOnFeature(id));
 }
 
 export function sendSkip(

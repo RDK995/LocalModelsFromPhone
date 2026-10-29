@@ -55,6 +55,8 @@ import {
   checksView,
   doneView,
   pauseChoicesView,
+  pauseStepText,
+  sendCarryOn,
   sendReplan,
   sendSkip,
   sendTryAgain,
@@ -160,6 +162,7 @@ export default function FeatureScreen() {
   const jobRows = featureJobRows(feature);
   const checks = checksView(feature);
   const pauseChoices = pauseChoicesView(feature);
+  const pauseStep = pauseStepText(feature);
   const done = doneView(feature);
   const confirmStop = () =>
     Alert.alert(STOP_CONFIRM_TITLE, STOP_CONFIRM_MESSAGE, [
@@ -417,6 +420,12 @@ export default function FeatureScreen() {
             </View>
           )}
 
+          {pauseStep !== null && (
+            <Text style={[styles.line, font, { color: look.danger }]} testID="feature-pause-step">
+              {pauseStep}
+            </Text>
+          )}
+
           {pauseChoices.length > 0 && (
             <View style={[styles.section, { borderTopColor: look.divider }]} testID="feature-pause-choices">
               {pauseChoices.map((c) => (
@@ -430,12 +439,22 @@ export default function FeatureScreen() {
                     apply(
                       c.choice === "try_again"
                         ? await sendTryAgain(clientRef.current, feature.id)
-                        : c.choice === "skip"
-                          ? await sendSkip(clientRef.current, feature.id)
-                          : await sendReplan(clientRef.current, feature.id)
+                        : c.choice === "carry_on"
+                          ? await sendCarryOn(clientRef.current, feature.id)
+                          : c.choice === "skip"
+                            ? await sendSkip(clientRef.current, feature.id)
+                            : await sendReplan(clientRef.current, feature.id)
                     )
                   }
-                  testID={c.choice === "try_again" ? "feature-try-again" : c.choice === "skip" ? "feature-skip" : "feature-replan"}
+                  testID={
+                    c.choice === "try_again"
+                      ? "feature-try-again"
+                      : c.choice === "carry_on"
+                        ? "feature-pause-carry-on"
+                        : c.choice === "skip"
+                          ? "feature-skip"
+                          : "feature-replan"
+                  }
                 >
                   <Text
                     style={[
