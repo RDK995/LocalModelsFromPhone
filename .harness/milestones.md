@@ -2411,72 +2411,7 @@ FR117 on the server (AC119 server part). Feature-model calls are received from O
 
 Owns: FR117. Traces to: FR117, FR94, FR108, AC119, AC121.
 
-### Architecture
-
-C4, C7, C16
-
-### As-Built
-
-.harness/as-built/M63r.md — RECORDED: 16 of 22 files attributed, C4+C16+NEW-shared-api observed (C7 context only), 4 edges, 1 claim mismatch (C7 claimed but no server/src/ollama/ file changed)
-
-### Acceptance Criteria
-
-- [x] **M63r-AC1**: Server tests with a scripted streaming fake Ollama show feature-model calls are received as a stream and return exactly what they returned before (same request, content, caps, timeouts and failure handling) (AC119).
-- [x] **M63r-AC2**: Server tests driven through the feature HTTP routes show the feature's live route serves a running feature-model call's thinking and answer words as they arrive, a running feature job's FR94 live words, and plain waiting words ("Waiting for you", "Waiting for the Mac") between calls (AC119).
-- [x] **M63r-AC3**: Server tests show the commentary served over HTTP is built by code from the feature record, newest first, covering questions and answers, each call and its outcome, plans and checks, owner decisions, each job and how it ended, feature-check runs, pauses and choices (AC119).
-- [x] **M63r-AC4**: Server tests show no live words are written to disk and the feature record keeps only its existing entries (AC119).
-
-### Baseline
-
-c5a9bf4b292e0ff2654755b9687ed98a7462c41e on m63r-feature-live-words
-
-### Evidence
-
-Plan (phase 1, 2026-10-29): T1 feature-model calls keep their streamed thinking and answer words in memory per feature (AC1; buffer for AC2) -> T2 GET /v1/features/{id}/live: call words, running job's FR94 words, or waiting words; nothing on disk (AC2, AC4) -> T3 featureCommentary(feature) built by code from the record, newest first, served by GET /v1/features/{id}/commentary (AC3). Packets under .harness/tasks/M63r-T<n>.md; all three written. Run sequentially (T2 and T3 both touch featureRoutes.ts and shared/api.ts).
-
-Recon finding (orchestrator): at baseline featureModelChat already streams (OllamaClient.chat sends stream: true, client.ts 300; chatLogged iterates the chunks), so AC1 pins the unchanged request/content/failure handling; T1 adds the per-feature live buffer fed from the same loop. A thrown feature-call error is not retried at baseline (runFeatureQuestion pauses on it); T1's test pins that unchanged.
-
-Tasks:
-- T1 feature live words buffer - entered Mid (ORDINARY_IMPLEMENTATION). Attempt 3 sonnet FAIL (verifier: tests 32/0 and scope clean, but the packet's AC2 mid-stream-error case had no test) -> attempt 4 opus (Escalated: tier), PASS: added a route-level test with an in-test fake whose stream breaks part-way, compared with an unstreamed HTTP 500 failure (same single request, same pause fields, live words end not in flight). Verifier: packet Tests exit 0, 33 pass 0 fail, tsc clean, files within allowed list, Tests Weakened NO - .harness/evidence/M63r-T1-verifier.log; commit 76824a63.
-
-- T2 GET /v1/features/{id}/live - entered Mid (ORDINARY_IMPLEMENTATION). Attempt 3 sonnet, PASS: FeatureLiveView (shared/api.ts) kinds call/job/waiting; waiting carries empty thinking/words (documented); tests server/src/http/featureLiveRoute.test.ts (call words grow across held chunks, running feature job served as kind job with job_id, "Waiting for you", "Waiting for the Mac", stopped, 404) and server/src/http/featureLiveDisk.test.ts (no distinctive thinking anywhere under the data dir; record keys equal an unstreamed call's). Verifier: packet Tests exit 0, 17 pass 0 fail, tsc clean, files within allowed list, Tests Weakened NO - .harness/evidence/M63r-T2-verifier.log; commit c59b6344.
-- T3 featureCommentary + GET /v1/features/{id}/commentary - entered Mid (ORDINARY_IMPLEMENTATION). Attempt 3 sonnet FAIL (verifier: tests 17/0 and scope clean, but the rich record left packet-listed sentence kinds unasserted: job endings not agreed / thrown away, the checks call step, a plan rejection without a note, accepted non-fix-up checks) -> attempt 4 opus (Escalated: tier), PASS: code unchanged, server/src/jobs/featureCommentary.test.ts now asserts the full 40-line commentary exactly, newest first (all four job endings, all four call steps with ok and failed, rejections with/without note, checks accepted/refused incl. fix-up, re-plan, skipped job, check run, pause reason and try again / carry on / stop, questions ended by owner/model/round limit, done/stopped/not agreed); old-shaped record gives the opening sentence only; server/src/http/featureCommentaryRoute.test.ts drives a real feature through the HTTP routes with the scripted fake Ollama (question, answer, call outcome, newest first, 404). Red shown by breaking the code on purpose. Verifier: packet Tests chain exit 0, 17 pass 0 fail, tsc clean, files within allowed list, T2 route/type unchanged, no model call, Tests Weakened NO - .harness/evidence/M63r-T3-verifier.log; commit a4cc1365.
-
-All three tasks accepted (continuation 1 ran T2 and T3).
-
-Existing tests edited (AC121): none (verifiers: git diff of tracked *.test.ts empty for T1, T2 and T3).
-
-### Validation
-
-`cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/featureStream.test.ts src/jobs/featureLiveWords.test.ts src/http/featureLiveRoute.test.ts src/http/featureLiveSentence.test.ts src/http/featureLiveDisk.test.ts src/jobs/featureCommentary.test.ts src/http/featureCommentaryRoute.test.ts src/http/featureQuestions.test.ts src/http/featureSlot.test.ts src/http/jobsLiveRoute.test.ts && bunx tsc --noEmit -p .` - focused milestone tests plus server typecheck, for the reviewer to run once (focused tests only per owner 2026-10-18; full suites at batch end, M63t).
-
-### Review
-
-- Cycle 1 (2026-10-29): CHANGES REQUIRED, full milestone scope, diff c5a9bf4b..5a3f6d4a (.harness/reviews/M63r-cycle1.md; validation log .harness/evidence/M63r-review.log: focused chain 9 files 38 pass 0 fail, tsc clean). Per-criterion: M63r-AC1 PASS, M63r-AC2 PASS, M63r-AC3 PASS, M63r-AC4 PASS. Findings: 0 BLOCKER, 1 IMPORTANT (F1), 1 OPTIONAL (F2). Review tier: Top (opus), reason CONCURRENCY_LIFECYCLE plus T1/T3 accepted from Opus escalations.
-  Pre-correction: 5a3f6d4a37dd278dd41c787f4d745b9e17c8be97
-  Corrections (diff 5a3f6d4a..HEAD):
-  - C1 (F1) - entered Mid (ORDINARY_IMPLEMENTATION). Attempt 3 sonnet FAIL (verifier: only the waiting_for_you branch exercised; the conditional queued/approved route assertion never fired) -> attempt 4 opus (Escalated: tier) PASS: waitingSentence exported and picks the running-case sentence from the current job's state (waiting_for_you/ready_for_sign_off -> "Waiting for you", queued/approved -> "Job N is waiting to start", running/clarifying -> "Job N is running", else unchanged fallback); unconditional "Waiting for you" route assertion at the job's waiting_for_you point; new featureLiveSentence.test.ts (18 tests, every branch). Verifier: 22 pass 0 fail, tsc clean, Tests Weakened NO (.harness/evidence/M63r-C1-verifier.log); commit 7356682b.
-  - C2 (F2) - Cheap (BOUNDED_LOW_RISK), attempt 1 haiku PASS: removed the vacuous final /live assertion and its comment (3 lines; no JobService access from the test without changing server.ts). Verifier: 2 pass 0 fail, tsc clean, Tests Weakened NO (.harness/evidence/M63r-C2-verifier.log); commit f3f823bf.
-  Correction tiers: C1 Top (entered Mid), C2 Cheap.
-  Files changed by corrections (outside .harness/): server/src/http/featureLiveDisk.test.ts, server/src/http/featureLiveRoute.test.ts, server/src/http/featureLiveSentence.test.ts, server/src/http/featureRoutes.ts.
-  File no finding named: server/src/http/featureLiveSentence.test.ts (new test file added by C1 to unit-test F1's mapping). Existing (pre-baseline) tests edited (AC121): none.
-
-- Cycle 2 (2026-10-29): PASS, whole milestone scope (widened: C1 added featureLiveSentence.test.ts, named by no finding), diff c5a9bf4b..3459b8a5, correction diff 5a3f6d4a..3459b8a5. Review tier: Top (opus), reason CONCURRENCY_LIFECYCLE (C1 accepted from Opus escalation). Per-criterion: M63r-AC1 PASS, M63r-AC2 PASS, M63r-AC3 PASS, M63r-AC4 PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Validation log .harness/evidence/M63r-cycle2-review.log: focused chain 10 files 56 pass 0 fail, tsc clean. AC121: no pre-baseline test edited.
-
-### Review Cycles
-
-1
-
-### Follow-ups
-
-- Cycle 1 C1 note: "Job N is waiting to start" is unit-tested only (featureLiveSentence.test.ts); in the route test the job never reads queued/approved between approve and run-queue. A running feature with no current_job and a queued/approved/running/clarifying job gets the fallback "The job is starting".
-- Cycle 1 C2 note: featureLiveDisk.test.ts still carries the comment "the live route does have the words' place in memory, but nothing was written for them" (~line 93), which the test does not directly prove; a real in-memory check needs JobService exposed from createServer (server.ts).
-- T1 note (worker, not in scope): if Ollama closes a stream cleanly without done:true or sends an {"error":...} NDJSON line, chatLogged returns the partial content (treated as an unusable reply and retried) rather than raising; unchanged by M63r. The pause_reason after a mid-stream break carries Bun's stream error text rather than "Ollama /api/chat failed: <status>".
-- T2 notes (worker/verifier, not in scope): kind "job" is served for a running feature whose current job has live words in flight, including while that job is still clarifying (route checks feature state, not job state); the AC4 disk scan drives feature-question calls only, so job-record coverage rests on the whole-data-dir scan.
-- T3 notes (verifier, not in scope): fallback sentence branches in server/src/jobs/featureCommentary.ts are not asserted exactly (unknown call step, missing attempt, normal-plan rejection without note, too-big rejection with note, non-fix-up checks refused without detail, "Job N was made." with no rewrite, unknown pause choice, time-placement fallbacks); skipped jobs and the current pause are placed at the record's updated_at.
-- State file 2784 lines: archiving cannot reduce it (every settled milestone but M63q, the most recently settled, is already pointer-only; bulk is ~200 pointer stubs plus M63r-M64).
-- Size/shape: 4 criteria (run it); shape OK (server tests through the real feature HTTP routes with a scripted streaming fake Ollama). Operational signal: CONCURRENCY_LIFECYCLE (one; seam check moved the phone pop-up to M63t).
-- Ordering: Planned 2026-10-28 after requirements commit 8f1c89cd (FR115-FR118, AC117-AC121, AC105 amended), inserted before M64 (suffixed after M63l, not renumbered). Order M63m (server: feature questions come in rounds of 1-5, at most 3 rounds, enough and That's enough, legacy question as a round of one; AC117 server part) -> M63n (server: the checks fix-up call keeps valid checks and asks only for jobs still missing them; a failed fix-up pauses with try again / carry on without it / stop; carry on lets those jobs go with no check and no FR113; AC118 fix-up part) -> M63o (server: every other pause - question call, plan, re-plan, fast-forward - names its step and offers its way on; features paused under the old rule get the choices; AC118 rest of server part) -> M63p (server: each source-changing task runs red then green, the test file named by the planning call and outside the 2-file cap, config-only tasks skip, old jobs keep the old rule; AC120 red/green part) -> M63q (server + job commentary: the refactor stage, committed only when checks pass and never failing the task; record and commentary name each stage; AC120 rest) -> M63r (server: feature-model calls received as a stream with unchanged results, a live-words route for a feature, and a commentary built from the record; AC119 server part) -> M63s (phone: a question round answered one at a time with a check page and one Send; pause choices; 'no check' under jobs; AC117 and AC118 mobile parts) -> M63t (phone: the tappable feature pop-up with commentary and live words; AC119 mobile part; then the batch's server and mobile typecheck and full suites, AC121) -> M64 (Mac readiness re-check; a server restart is needed because M63m-M63r change server code and is done only with the owner's OK; then live phone redo from step 0, starting with the stuck feature 4327e359 in test-frontend-3, AC105 amended). The question-round shape comes first because M63o's question-call pause and M63s build on it; the owner's actual blocker (a feature stuck after the checks call) follows at once in M63n and M63o; the job-pipeline change most likely to be wrong (FR118) is split red/green then refactor; the streaming change is server-only before the phone slices, which come last on settled routes and carry the batch-closing suites, as M63l did.
+Detail: `.harness/archive/M63r.md`
 
 ## M63s — On the phone a feature's question round is answered one question at a time and sent once, a paused feature shows its way-on choices, and jobs without checks say "no check"
 
@@ -2536,7 +2471,7 @@ Plan (phase 1, 2026-10-29): T1 question round on the feature screen (AC1; Mid, O
 
 ## M63t — On the phone tapping a feature's state opens a pop-up of what it has done and what its model is writing now, and the batch's full server and mobile suites pass
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -2557,6 +2492,8 @@ C1, C2
 - [ ] **M63t-AC3**: End of batch (AC121): `cd server && bun run typecheck` and the full server suite (run in foreground groups, never backgrounded), and `cd mobile && bun run typecheck` and the full mobile `bun test` suite, pass with counts recorded; every existing test edited since M63m's Baseline pins the behaviour FR115-FR118 replace and is listed by file and test name in Evidence, and no other existing test was edited without the owner's OK.
 
 ### Baseline
+
+b80c7c23c34986352588f4a793cb82510027637d on m63t-feature-state-popup-phone
 
 ### Evidence
 

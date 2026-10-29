@@ -38,6 +38,8 @@ import type {
   SignOffApproveResponse,
   FeatureView,
   FeaturesListResponse,
+  FeatureLiveView,
+  FeatureCommentaryResponse,
 } from "@shared/api";
 import { resumeDelayMs, RESUME_BUDGET_MS } from "./resume";
 
@@ -641,6 +643,16 @@ export class APIClient {
   /** FR108: one feature, for the feature screen. */
   getFeature(id: string): Promise<FeatureView> {
     return this.jobCall("GET", `/v1/features/${encodeURIComponent(id)}`, "get feature");
+  }
+
+  /** FR117: what the feature is doing now, for the progress pop-up's lower part. */
+  getFeatureLive(id: string): Promise<FeatureLiveView> {
+    return this.jobCall("GET", `/v1/features/${encodeURIComponent(id)}/live`, "get feature live");
+  }
+
+  /** FR117: the feature's plain-words commentary, newest first. */
+  getFeatureCommentary(id: string): Promise<FeatureCommentaryResponse> {
+    return this.jobCall("GET", `/v1/features/${encodeURIComponent(id)}/commentary`, "get feature commentary");
   }
 
   /** FR100: start a feature from the owner's words in `description`. */
