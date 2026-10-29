@@ -47,6 +47,29 @@ function withDetail(base: string, detail: string | undefined): string {
   return d === "" ? base : `${base}: ${d}`;
 }
 
+type TaskStage = NonNullable<JobView["task_stages"]>[number];
+
+/**
+ * FR118: the sentence for one red/green/refactor stage result, naming the task by its number (plan index + 1).
+ * A failed red or green stage carries its first detail line; with no detail the sentence ends at "sent back".
+ * Returns null for a stage and result pair that has no sentence.
+ */
+function stageText(s: TaskStage): string | null {
+  const who = `Task ${s.task + 1}`;
+  const d = firstLine(s.detail);
+  const sentBack = (stage: string) => (d === "" ? `${who}: ${stage}, sent back` : `${who}: ${stage}, sent back - ${d}`);
+  switch (`${s.stage}:${s.result}`) {
+    case "red:passed": return `${who}: red, the new test fails as expected`;
+    case "red:failed": return sentBack("red");
+    case "green:passed": return `${who}: green, the checks pass and the task is committed`;
+    case "green:failed": return sentBack("green");
+    case "refactor:kept": return `${who}: refactor, the tidy-up passed every check and was kept`;
+    case "refactor:thrown_away": return `${who}: refactor, the tidy-up failed a check and was thrown away; the green commit stands`;
+    case "refactor:unchanged": return `${who}: refactor, nothing to tidy`;
+    default: return null;
+  }
+}
+
 function eventText(kind: string, detail: string | undefined): string {
   const d = firstLine(detail);
   const n = /(\d+)/.exec(d)?.[1];
@@ -180,6 +203,10 @@ export function jobCommentary(job: JobView): CommentaryLine[] {
     const who = c.task === null ? "Final checks" : `Task ${c.task + 1}`;
     const what = CHECK_WORDS[c.check] ?? words(c.check);
     add(c.at, `${who}: ran ${what} (${c.command}) — ${c.exit_status === 0 ? "passed" : `failed (exit ${c.exit_status})`}`);
+  }
+  for (const s of job.task_stages ?? []) {
+    const text = stageText(s);
+    if (text !== null) add(s.at, text);
   }
 
   if (job.stage !== null && job.stage !== undefined) {
