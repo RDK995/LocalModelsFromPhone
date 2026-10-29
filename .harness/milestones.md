@@ -2486,6 +2486,17 @@ c5a9bf4b292e0ff2654755b9687ed98a7462c41e on m63r-feature-live-words
 
 ### Evidence
 
+Plan (phase 1, 2026-10-29): T1 feature-model calls keep their streamed thinking and answer words in memory per feature (AC1; buffer for AC2) -> T2 GET /v1/features/{id}/live: call words, running job's FR94 words, or waiting words; nothing on disk (AC2, AC4) -> T3 featureCommentary(feature) built by code from the record, newest first, served by GET /v1/features/{id}/commentary (AC3). Packets under .harness/tasks/M63r-T<n>.md; all three written. Run sequentially (T2 and T3 both touch featureRoutes.ts and shared/api.ts).
+
+Recon finding (orchestrator): at baseline featureModelChat already streams (OllamaClient.chat sends stream: true, client.ts 300; chatLogged iterates the chunks), so AC1 pins the unchanged request/content/failure handling; T1 adds the per-feature live buffer fed from the same loop. A thrown feature-call error is not retried at baseline (runFeatureQuestion pauses on it); T1's test pins that unchanged.
+
+Tasks:
+- T1 feature live words buffer - entered Mid (ORDINARY_IMPLEMENTATION). Attempt 3 sonnet FAIL (verifier: tests 32/0 and scope clean, but the packet's AC2 mid-stream-error case had no test) -> attempt 4 opus (Escalated: tier), PASS: added a route-level test with an in-test fake whose stream breaks part-way, compared with an unstreamed HTTP 500 failure (same single request, same pause fields, live words end not in flight). Verifier: packet Tests exit 0, 33 pass 0 fail, tsc clean, files within allowed list, Tests Weakened NO - .harness/evidence/M63r-T1-verifier.log; commit 76824a63.
+
+Remaining: T2 (Mid, packet .harness/tasks/M63r-T2.md), T3 (Mid, packet .harness/tasks/M63r-T3.md). Phase 1 handed off at the turn budget after T1.
+
+Existing tests edited (AC121): none so far (verifier: git diff of tracked *.test.ts empty for T1).
+
 ### Validation
 
 ### Review
@@ -2496,6 +2507,7 @@ c5a9bf4b292e0ff2654755b9687ed98a7462c41e on m63r-feature-live-words
 
 ### Follow-ups
 
+- T1 note (worker, not in scope): if Ollama closes a stream cleanly without done:true or sends an {"error":...} NDJSON line, chatLogged returns the partial content (treated as an unusable reply and retried) rather than raising; unchanged by M63r. The pause_reason after a mid-stream break carries Bun's stream error text rather than "Ollama /api/chat failed: <status>".
 - Size/shape: 4 criteria (run it); shape OK (server tests through the real feature HTTP routes with a scripted streaming fake Ollama). Operational signal: CONCURRENCY_LIFECYCLE (one; seam check moved the phone pop-up to M63t).
 - Ordering: Planned 2026-10-28 after requirements commit 8f1c89cd (FR115-FR118, AC117-AC121, AC105 amended), inserted before M64 (suffixed after M63l, not renumbered). Order M63m (server: feature questions come in rounds of 1-5, at most 3 rounds, enough and That's enough, legacy question as a round of one; AC117 server part) -> M63n (server: the checks fix-up call keeps valid checks and asks only for jobs still missing them; a failed fix-up pauses with try again / carry on without it / stop; carry on lets those jobs go with no check and no FR113; AC118 fix-up part) -> M63o (server: every other pause - question call, plan, re-plan, fast-forward - names its step and offers its way on; features paused under the old rule get the choices; AC118 rest of server part) -> M63p (server: each source-changing task runs red then green, the test file named by the planning call and outside the 2-file cap, config-only tasks skip, old jobs keep the old rule; AC120 red/green part) -> M63q (server + job commentary: the refactor stage, committed only when checks pass and never failing the task; record and commentary name each stage; AC120 rest) -> M63r (server: feature-model calls received as a stream with unchanged results, a live-words route for a feature, and a commentary built from the record; AC119 server part) -> M63s (phone: a question round answered one at a time with a check page and one Send; pause choices; 'no check' under jobs; AC117 and AC118 mobile parts) -> M63t (phone: the tappable feature pop-up with commentary and live words; AC119 mobile part; then the batch's server and mobile typecheck and full suites, AC121) -> M64 (Mac readiness re-check; a server restart is needed because M63m-M63r change server code and is done only with the owner's OK; then live phone redo from step 0, starting with the stuck feature 4327e359 in test-frontend-3, AC105 amended). The question-round shape comes first because M63o's question-call pause and M63s build on it; the owner's actual blocker (a feature stuck after the checks call) follows at once in M63n and M63o; the job-pipeline change most likely to be wrong (FR118) is split red/green then refactor; the streaming change is server-only before the phone slices, which come last on settled routes and carry the batch-closing suites, as M63l did.
 

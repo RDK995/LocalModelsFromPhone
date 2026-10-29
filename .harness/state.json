@@ -43501,7 +43501,64 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M63r-T1",
+          "title": "feature-model calls keep streamed thinking and answer words in memory per feature",
+          "packet": ".harness/tasks/M63r-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "in-memory buffer fed from the existing streaming chat loop; route-test oracle"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "FAIL",
+              "detail": "verifier: packet AC2 mid-stream-error case untested"
+            },
+            {
+              "attempt": 4,
+              "tier": "Top",
+              "model": "opus",
+              "result": "PASS",
+              "detail": "escalated tier; added mid-stream break route test; 33/0, tsc clean"
+            }
+          ],
+          "status": "ACCEPTED",
+          "evidence": ".harness/evidence/M63r-T1-verifier.log",
+          "commit": "76824a63"
+        },
+        {
+          "id": "M63r-T2",
+          "title": "GET /v1/features/{id}/live: call words, job live words or waiting words; nothing on disk",
+          "packet": ".harness/tasks/M63r-T2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "one route combining two in-memory buffers and the feature state"
+          },
+          "attempts": [],
+          "status": "PENDING"
+        },
+        {
+          "id": "M63r-T3",
+          "title": "featureCommentary from the record, newest first, GET /v1/features/{id}/commentary",
+          "packet": ".harness/tasks/M63r-T3.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "pure function over a wide record plus one route"
+          },
+          "attempts": [],
+          "status": "PENDING"
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],
