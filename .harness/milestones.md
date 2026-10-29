@@ -2502,16 +2502,27 @@ Existing tests edited (AC121): none (verifiers: git diff of tracked *.test.ts em
 
 ### Validation
 
-`cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/featureStream.test.ts src/jobs/featureLiveWords.test.ts src/http/featureLiveRoute.test.ts src/http/featureLiveDisk.test.ts src/jobs/featureCommentary.test.ts src/http/featureCommentaryRoute.test.ts src/http/featureQuestions.test.ts src/http/featureSlot.test.ts src/http/jobsLiveRoute.test.ts && bunx tsc --noEmit -p .` - focused milestone tests plus server typecheck, for the reviewer to run once (focused tests only per owner 2026-10-18; full suites at batch end, M63t).
+`cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/featureStream.test.ts src/jobs/featureLiveWords.test.ts src/http/featureLiveRoute.test.ts src/http/featureLiveSentence.test.ts src/http/featureLiveDisk.test.ts src/jobs/featureCommentary.test.ts src/http/featureCommentaryRoute.test.ts src/http/featureQuestions.test.ts src/http/featureSlot.test.ts src/http/jobsLiveRoute.test.ts && bunx tsc --noEmit -p .` - focused milestone tests plus server typecheck, for the reviewer to run once (focused tests only per owner 2026-10-18; full suites at batch end, M63t).
 
 ### Review
 
+- Cycle 1 (2026-10-29): CHANGES REQUIRED, full milestone scope, diff c5a9bf4b..5a3f6d4a (.harness/reviews/M63r-cycle1.md; validation log .harness/evidence/M63r-review.log: focused chain 9 files 38 pass 0 fail, tsc clean). Per-criterion: M63r-AC1 PASS, M63r-AC2 PASS, M63r-AC3 PASS, M63r-AC4 PASS. Findings: 0 BLOCKER, 1 IMPORTANT (F1), 1 OPTIONAL (F2).
+  Pre-correction: 5a3f6d4a37dd278dd41c787f4d745b9e17c8be97
+  Corrections (diff 5a3f6d4a..HEAD):
+  - C1 (F1) - entered Mid (ORDINARY_IMPLEMENTATION). Attempt 3 sonnet FAIL (verifier: only the waiting_for_you branch exercised; the conditional queued/approved route assertion never fired) -> attempt 4 opus (Escalated: tier) PASS: waitingSentence exported and picks the running-case sentence from the current job's state (waiting_for_you/ready_for_sign_off -> "Waiting for you", queued/approved -> "Job N is waiting to start", running/clarifying -> "Job N is running", else unchanged fallback); unconditional "Waiting for you" route assertion at the job's waiting_for_you point; new featureLiveSentence.test.ts (18 tests, every branch). Verifier: 22 pass 0 fail, tsc clean, Tests Weakened NO (.harness/evidence/M63r-C1-verifier.log); commit 7356682b.
+  - C2 (F2) - Cheap (BOUNDED_LOW_RISK), attempt 1 haiku PASS: removed the vacuous final /live assertion and its comment (3 lines; no JobService access from the test without changing server.ts). Verifier: 2 pass 0 fail, tsc clean, Tests Weakened NO (.harness/evidence/M63r-C2-verifier.log); commit f3f823bf.
+  Correction tiers: C1 Top (entered Mid), C2 Cheap.
+  Files changed by corrections (outside .harness/): server/src/http/featureLiveDisk.test.ts, server/src/http/featureLiveRoute.test.ts, server/src/http/featureLiveSentence.test.ts, server/src/http/featureRoutes.ts.
+  File no finding named: server/src/http/featureLiveSentence.test.ts (new test file added by C1 to unit-test F1's mapping). Existing (pre-baseline) tests edited (AC121): none.
+
 ### Review Cycles
 
-0
+1
 
 ### Follow-ups
 
+- Cycle 1 C1 note: "Job N is waiting to start" is unit-tested only (featureLiveSentence.test.ts); in the route test the job never reads queued/approved between approve and run-queue. A running feature with no current_job and a queued/approved/running/clarifying job gets the fallback "The job is starting".
+- Cycle 1 C2 note: featureLiveDisk.test.ts still carries the comment "the live route does have the words' place in memory, but nothing was written for them" (~line 93), which the test does not directly prove; a real in-memory check needs JobService exposed from createServer (server.ts).
 - T1 note (worker, not in scope): if Ollama closes a stream cleanly without done:true or sends an {"error":...} NDJSON line, chatLogged returns the partial content (treated as an unusable reply and retried) rather than raising; unchanged by M63r. The pause_reason after a mid-stream break carries Bun's stream error text rather than "Ollama /api/chat failed: <status>".
 - T2 notes (worker/verifier, not in scope): kind "job" is served for a running feature whose current job has live words in flight, including while that job is still clarifying (route checks feature state, not job state); the AC4 disk scan drives feature-question calls only, so job-record coverage rests on the whole-data-dir scan.
 - T3 notes (verifier, not in scope): fallback sentence branches in server/src/jobs/featureCommentary.ts are not asserted exactly (unknown call step, missing attempt, normal-plan rejection without note, too-big rejection with note, non-fix-up checks refused without detail, "Job N was made." with no rewrite, unknown pause choice, time-placement fallbacks); skipped jobs and the current pause are placed at the record's updated_at.
