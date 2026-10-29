@@ -2437,7 +2437,7 @@ a551c3299b1841fe5de55a09696daf32c30c7041 on m63o-pause-way-on
 
 ## M63p — Every job task that changes source code first writes a failing unit test (red), then makes it pass and is committed (green); config-only tasks skip this
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -2470,9 +2470,17 @@ Design decision (orchestrator, T1): the red/green rule is switched on by a JobSe
 
 - T1 - plan shape: Mid (ORDINARY_IMPLEMENTATION), attempt 3 (sonnet), PASS; verifier re-ran `bun test src/jobs/taskPlan.test.ts src/http/jobsPlanRedGreen.test.ts src/http/jobsPlanTestFile.test.ts src/http/jobsPlanTestOnlyTask.test.ts src/http/jobsPlanThirdAttempt.test.ts src/http/jobsPlanAllowList.test.ts src/http/jobsFailFirst.test.ts` exit 0, 68 pass 0 fail (.harness/evidence/M63p-T1-verifier.log); files: taskPlan.ts, jobs.ts, jobStore.ts, index.ts (production entry sets taskLimits.redGreen), taskPlan.test.ts (new describe block + extended import only), jobsPlanRedGreen.test.ts (new); no existing test edited; commit 8b925fda. Verifier gaps noted: no test for marker absent with option off (T3 contrast case covers), none for splitTask under red/green.
 - T2 - red then green in task loop: Mid (ORDINARY_IMPLEMENTATION; milestone note requires at least Mid), attempt 3 (sonnet), PASS; verifier re-ran `bun test src/http/jobsRedGreen.test.ts src/http/jobsFailFirst.test.ts src/http/jobsPlanRedGreen.test.ts src/jobs/taskPlan.test.ts src/http/jobsLadder.test.ts src/http/jobsGuards.test.ts src/jobs/taskRedGreen.test.ts` exit 0, 78 pass 0 fail (.harness/evidence/M63p-T2-verifier.log); files: jobs.ts, taskChecks.ts ("red" CheckName), taskRedGreen.ts (new), taskRedGreen.test.ts (new), jobsRedGreen.test.ts (new, cases i-vii + green retry); no existing test edited. Red proof (orchestrator's extra check, scratchpad export of HEAD 8b925fda + new route test): the two core AC2 tests failed at the old code (timed out waiting for the red stage); the remaining cases were not observed before the run was stopped, so the verifier returned BLOCKED on that extra check only; orchestrator accepted on the packet's own passing command, the allowed-files check, Tests Weakened NO, and the two observed red failures. Commit 164ea94c.
-- T3 - old job keeps old rule: Cheap (BOUNDED_LOW_RISK), packet .harness/tasks/M63p-T3.md, dispatched attempt 1 (haiku)
+- T3 - old job keeps old rule: Cheap (BOUNDED_LOW_RISK), attempt 1 (haiku), PASS; verifier re-ran `bun test src/http/jobsRedGreenOldJob.test.ts` exit 0, 3 pass 0 fail (.harness/evidence/M63p-T3-verifier.log); file: jobsRedGreenOldJob.test.ts (new) only; no production or existing test edited. Note: the old-job re-plan schema assertion is conditional on a re-plan happening (not pinned). Commit 2cfbbe60.
+
+AC121 existing-test edits: none. No existing test was edited in T1-T3 (taskPlan.test.ts gained a new describe block and an extended import line only).
+
+Criteria -> evidence: M63p-AC1 -> taskPlan.test.ts red/green describe block, jobsPlanRedGreen.test.ts (test_file in plan format, 2 files + test_file accepted, missing test_file re-planned), jobsRedGreen.test.ts config-only case; M63p-AC2 -> jobsRedGreen.test.ts cases i-vi + green retry; M63p-AC3 -> jobsRedGreen.test.ts case i (FR69 checks incl. unit, one commit with source + test); M63p-AC4 -> jobsRedGreenOldJob.test.ts cases i-ii.
 
 ### Validation
+
+Milestone validation command for the reviewer (focused, foreground only; never the whole suite - ~16 min, over the 10-minute shell limit):
+`cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/taskPlan.test.ts src/jobs/taskRedGreen.test.ts src/http/jobsPlanRedGreen.test.ts src/http/jobsRedGreen.test.ts src/http/jobsRedGreenOldJob.test.ts src/http/jobsPlanTestFile.test.ts src/http/jobsPlanTestOnlyTask.test.ts src/http/jobsPlanThirdAttempt.test.ts src/http/jobsPlanAllowList.test.ts src/http/jobsFailFirst.test.ts src/http/jobsLadder.test.ts src/http/jobsGuards.test.ts && bunx tsc --noEmit -p .`
+Task artifacts: .harness/evidence/M63p-T1-verifier.log, M63p-T2-verifier.log, M63p-T3-verifier.log. Milestone diff: git diff 9bacc775 2cfbbe60 (plus the closing record commit).
 
 ### Review
 
