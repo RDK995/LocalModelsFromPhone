@@ -259,7 +259,8 @@ describe("room for 2 checks per job (M63u, FR119)", () => {
     const id = ((await made.json()) as any).id as string;
     await waitFor(`/v1/features/${id}`, (x) => x.state === "waiting_for_plan_approval", "waiting_for_plan_approval");
     const reqs = allChecks().slice(before);
-    expect(reqs.map(formMax)).toEqual([6, 6, 6, 2]);
+    // FR119: the first answer saves jobs 1 and 2, so the two retries and the fix-up all ask only about job 3 (room for 2).
+    expect(reqs.map(formMax)).toEqual([6, 2, 2, 2]);
     featureStore.update(id, { state: "stopped" });
   });
 

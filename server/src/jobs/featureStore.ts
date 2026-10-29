@@ -92,7 +92,7 @@ export interface Feature {
   /** FR103: plans the owner rejected, each with their note (written by plan rejection). */
   plan_rejections?: { plan: FeaturePlan | FeatureTooBigPlan; note: string; /** FR108: when the owner rejected it. */ at?: string }[];
   /** FR108 / FR112: every checks-call answer, accepted or refused (the parsed JSON, or the raw text if it did not parse), with the job list it was asked for. Never removed. */
-  checks_proposals?: { at: string; attempt: number; jobs: FeaturePlanJob[]; answer: unknown; accepted: boolean; detail?: string; /** FR112: set when the call was made for a re-plan: the 1-based number of the first re-planned job. */ replan_from?: number; /** FR116: set when the call was the checks fix-up, with the job numbers it asked checks for. */ fixup?: boolean; fixup_jobs?: number[] }[];
+  checks_proposals?: { at: string; attempt: number; jobs: FeaturePlanJob[]; answer: unknown; accepted: boolean; detail?: string; /** FR112: set when the call was made for a re-plan: the 1-based number of the first re-planned job. */ replan_from?: number; /** FR116: set when the call was the checks fix-up, with the job numbers it asked checks for. */ fixup?: boolean; fixup_jobs?: number[]; /** FR119: set on a checks or re-plan checks call's attempt after the first: the job numbers it asked checks for. */ asked_jobs?: number[] }[];
   /**
    * FR116: the checks fix-up under way or paused: the first-plan checks call failed 3 times, so the valid checks of the jobs that had
    * 1-2 are kept and one more call asks for the jobs in `missing`. Cleared when the fix-up succeeds. `feature_title` is the checks
@@ -103,7 +103,16 @@ export interface Feature {
    * FR119: the job list saved as soon as a plan (or re-plan) call's list is accepted, before any checks call. For a re-plan, `jobs`
    * is the whole list (kept + new) and `replan_from` the 1-based number of the first new job.
    */
-  job_list?: { at: string; title: string; jobs: FeaturePlanJob[]; replan_from?: number };
+  job_list?: {
+    at: string;
+    title: string;
+    jobs: FeaturePlanJob[];
+    replan_from?: number;
+    /** FR119: the valid checks saved after every checks attempt, in job order; never removed by a later attempt. */
+    checks?: Array<{ scenario: Proposal["scenarios"][number]; job: number }>;
+    /** FR119: the `feature` title of the first answer that gave saved checks. */
+    feature_title?: string;
+  };
   /** FR108: when the owner approved the plan (so `plan` is the approved list). */
   plan_approved_at?: string;
   /** FR104: the git branch made in the project folder when the plan was approved. */

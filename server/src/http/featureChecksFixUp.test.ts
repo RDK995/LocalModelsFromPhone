@@ -231,7 +231,8 @@ describe("checks fix-up (M63n, FR116)", () => {
     const id = await newFeature([ENOUGH, PLAN3, extra, extra, extra, ALL3]);
     const f = await inState(id, "waiting_for_plan_approval");
     await Bun.sleep(150);
-    expect(chatRequests().length - before).toBe(5);
+    // FR119: the first answer saves all three jobs' checks, so nothing is left to ask: the questions call, the plan call and one checks call.
+    expect(chatRequests().length - before).toBe(3);
     expect(f.plan.checks.scenarios.map((s: any) => s.name)).toEqual(["A one", "A two", "A three"]);
     expect(f.plan.check_jobs).toEqual([1, 2, 3]);
     expect(f.checks_fixup).toBeUndefined();

@@ -561,29 +561,62 @@ export async function runFeaturePlan(deps: FeatureQuestionDeps, id: string): Pro
     const runChecksCall = async (list: FeatureJobList, rp?: { from: number; kept: KeptCheck[]; newJobs: FeaturePlanJob[] }): Promise<void> => {
       const current = stillPlanning();
       if (!current) return;
-      const checksSchema = featureChecksSchema(library, rp ? rp.newJobs.length : list.jobs.length);
-      const checkMessages: Array<{ role: "system" | "user" | "assistant"; content: string }> = [
-        { role: "system", content: rp ? FEATURE_REPLAN_CHECKS_INSTRUCTION : FEATURE_CHECKS_INSTRUCTION },
-        {
-          role: "user",
-          content: rp ? await buildFeatureReplanChecksPrompt(current, folder, deps.jobsDir, list.jobs, rp.kept) : await buildFeatureChecksPrompt(current, folder, deps.jobsDir, list.jobs),
-        },
-      ];
-      const rules = rp ? { firstJob: rp.from, keptNames: rp.kept.map((k) => k.scenario.name) } : undefined;
+      type SavedCheck = { scenario: Proposal["scenarios"][number]; job: number };
+      const instruction = rp ? FEATURE_REPLAN_CHECKS_INSTRUCTION : FEATURE_CHECKS_INSTRUCTION;
+      const firstJob = rp ? rp.from : 1;
+      const allAsked = Array.from({ length: list.jobs.length - firstJob + 1 }, (_, i) => firstJob + i);
+      const keptNames = rp ? rp.kept.map((k) => k.scenario.name) : [];
       let checksDetail = "";
-      let lastInForm: unknown; // FR116: the last answer that was an object with a `scenarios` list
       for (let attempt = 1; attempt <= MAX_FEATURE_PLAN_ATTEMPTS; attempt++) {
-        const content = await deps.chat(checkMessages, checksSchema, attempt, "feature_checks", featureWaitSignal(deps, id, stillPlanning), featureCallLogger(store, id), id);
+        // FR119: the jobs asked are those still without saved checks; a retry is a new conversation with one line on the last answer.
+        const saved: SavedCheck[] = store.get(id)?.job_list?.checks ?? [];
+        const asked = allAsked.filter((j) => !saved.some((c) => c.job === j));
+        const known = [...saved.map((c) => c.scenario.name), ...keptNames];
+        let messages: Array<{ role: "system" | "user" | "assistant"; content: string }>;
+        let schema: ReturnType<typeof featureChecksSchema>;
+        let validate: (value: unknown) => FeatureChecksReply;
+        if (attempt === 1) {
+          schema = featureChecksSchema(library, rp ? rp.newJobs.length : list.jobs.length);
+          messages = [
+            { role: "system", content: instruction },
+            { role: "user", content: rp ? await buildFeatureReplanChecksPrompt(current, folder, deps.jobsDir, list.jobs, rp.kept) : await buildFeatureChecksPrompt(current, folder, deps.jobsDir, list.jobs) },
+          ];
+          const rules = rp ? { firstJob: rp.from, keptNames } : undefined;
+          validate = (value) => validateFeatureChecks(value, list.jobs, library, keyedLibrary, rules);
+        } else {
+          schema = featureChecksSchema(library, asked.length);
+          const base = await buildFeatureChecksFixUpPrompt(current, folder, deps.jobsDir, list.jobs, [...(rp ? rp.kept : []), ...saved], asked);
+          messages = [
+            { role: "system", content: instruction },
+            { role: "user", content: `${base}\n\nThe last answer was turned down: ${checksDetail}.` },
+          ];
+          validate = (value) => validateFeatureChecks(value, list.jobs, library, keyedLibrary, undefined, { onlyJobs: asked, keptNames: known });
+        }
+        const content = await deps.chat(messages, schema, attempt, "feature_checks", featureWaitSignal(deps, id, stillPlanning), featureCallLogger(store, id), id);
         let parsed: unknown;
         try {
           parsed = JSON.parse(content);
         } catch {
           parsed = undefined;
         }
-        if (isObject(parsed) && Array.isArray(parsed.scenarios)) lastInForm = parsed;
-        const reply = validateFeatureChecks(parsed, list.jobs, library, keyedLibrary, rules);
+        const reply = validate(parsed);
         const fresh = stillPlanning();
         if (!fresh) return; // late reply: the feature has moved on
+        // FR119: each job asked that got 1-2 valid checks keeps them at once, whether or not the answer as a whole is accepted.
+        const added: SavedCheck[] = keepValidChecks(parsed, list.jobs, library, keyedLibrary)
+          .kept.filter((k) => asked.includes(k.job) && !known.includes(k.scenario.name))
+          .map(({ scenario, job }) => ({ scenario, job }));
+        const savedAfter = [...saved, ...added].sort((a, b) => a.job - b.job);
+        const answerTitle = isObject(parsed) && nonEmpty(parsed.feature) ? parsed.feature : "Feature checks";
+        const feature_title = fresh.job_list?.feature_title ?? (added.length > 0 ? answerTitle : undefined);
+        const job_list =
+          added.length > 0
+            ? {
+                ...(fresh.job_list ?? { at: new Date().toISOString(), title: list.title, jobs: list.jobs, ...(rp ? { replan_from: rp.from } : {}) }),
+                checks: savedAfter,
+                ...(feature_title ? { feature_title } : {}),
+              }
+            : fresh.job_list;
         const entry = {
           at: new Date().toISOString(),
           attempt,
@@ -592,32 +625,44 @@ export async function runFeaturePlan(deps: FeatureQuestionDeps, id: string): Pro
           accepted: reply.ok,
           ...(reply.ok ? {} : { detail: reply.detail }),
           ...(rp ? { replan_from: rp.from } : {}),
+          ...(attempt > 1 ? { asked_jobs: asked } : {}),
         };
         const checks_proposals = [...(fresh.checks_proposals ?? []), entry];
+        // The plan's (or the re-plan's) checks are the saved checks and this answer's, in job order.
+        const finish = (parts: SavedCheck[], title: string): void => {
+          const plan = planFromChecks(list.title, list.jobs, title, parts);
+          if (rp && fresh.replan) {
+            store.update(id, { state: "waiting_for_plan_approval", replan: { ...fresh.replan, proposed: rp.newJobs, proposed_checks: { proposal: plan.checks, check_jobs: plan.check_jobs! } }, checks_proposals, job_list });
+            return;
+          }
+          store.update(id, { state: "waiting_for_plan_approval", plan, title: plan.title, checks_proposals, job_list });
+        };
         if (reply.ok) {
+          if (saved.length > 0) return finish([...saved, ...reply.proposal.scenarios.map((scenario, i) => ({ scenario, job: reply.check_jobs[i] }))], feature_title ?? reply.proposal.feature);
           if (rp && fresh.replan) {
             store.update(id, {
               state: "waiting_for_plan_approval",
               replan: { ...fresh.replan, proposed: rp.newJobs, proposed_checks: { proposal: reply.proposal, check_jobs: reply.check_jobs } },
               checks_proposals,
+              job_list,
             });
             return;
           }
           const plan: FeaturePlan = { too_big: false, title: list.title, jobs: list.jobs, checks: reply.proposal, checks_feature: reply.checks_feature, checks_text: reply.checks_text, check_jobs: reply.check_jobs };
-          store.update(id, { state: "waiting_for_plan_approval", plan, title: plan.title, checks_proposals });
+          store.update(id, { state: "waiting_for_plan_approval", plan, title: plan.title, checks_proposals, job_list });
           return;
         }
-        store.update(id, { checks_proposals });
+        store.update(id, { checks_proposals, job_list });
         checksDetail = reply.detail;
-        checkMessages.push(
-          { role: "assistant", content },
-          { role: "user", content: `That answer did not fit the form: ${checksDetail}. Reply again with JSON only, exactly as described.` },
-        );
+        // Every asked job now has saved checks although the answer as a whole was turned down: nothing is left to ask for.
+        if (allAsked.every((j) => savedAfter.some((c) => c.job === j))) return finish(savedAfter, feature_title ?? "Feature checks");
       }
       if (rp) return pause(`The feature model's checks did not fit the expected form ${MAX_FEATURE_PLAN_ATTEMPTS} times: ${checksDetail}.`);
-      // FR116: keep the valid checks of the last answer in form and ask once for the jobs still without.
-      const { kept, missing } = keepValidChecks(lastInForm, list.jobs, library, keyedLibrary);
-      const feature_title = isObject(lastInForm) && nonEmpty(lastInForm.feature) ? lastInForm.feature : undefined;
+      // FR116: ask once more (the fix-up) for the jobs still without saved checks.
+      const latest = store.get(id)?.job_list;
+      const kept: Array<Required<KeptCheck>> = latest?.checks ?? [];
+      const missing = allAsked.filter((j) => !kept.some((c) => c.job === j));
+      const feature_title = latest?.feature_title;
       if (missing.length === 0) {
         const plan = planFromChecks(list.title, list.jobs, feature_title ?? "Feature checks", kept);
         store.update(id, { state: "waiting_for_plan_approval", plan, title: plan.title });

@@ -199,35 +199,46 @@ describe("feature checks call (M63h, FR112)", () => {
   });
 
   it("M63h-AC3: each bad checks answer is asked again with the corrective note; a valid answer on attempt 2 is served", async () => {
-    const cases: Array<[string, string]> = [
-      [NO_CHECK_FOR_2, "job 2 has no feature check"],
-      [THREE_FOR_1, "job 1 has 3 feature checks, more than 2"],
-      [NO_JOB, 'check "b" names no job'],
-      [UNKNOWN_JOB, 'check "b" names job 9, which is not a job in the plan (1 to 2)'],
-      [SAME_NAME, "two feature checks have the same name"],
-      [BAD_FORM, "the feature checks do not fit the scenario form"],
+    // FR119: a retry asks only for the jobs still without saved checks, so each retry answers only those. NO_JOB and
+    // UNKNOWN_JOB are given here without a valid check for job 2, so a job is still missing and the retry happens.
+    const NO_JOB_2_MISSING = checksOf([["a", 1], ["b", undefined]]);
+    const UNKNOWN_JOB_2_MISSING = checksOf([["a", 1], ["b", 9]]);
+    const only1 = checksOf([["Flag exists", 1]]);
+    const only2 = checksOf([["Greeting shouts", 2]]);
+    const cases: Array<[string, string, string, number[]]> = [
+      [NO_CHECK_FOR_2, "job 2 has no feature check", only2, [2]],
+      [THREE_FOR_1, "job 1 has 3 feature checks, more than 2", only1, [1]],
+      [NO_JOB_2_MISSING, 'check "b" names no job', only2, [2]],
+      [UNKNOWN_JOB_2_MISSING, 'check "b" names job 9, which is not a job in the plan (1 to 2)', only2, [2]],
+      [SAME_NAME, "two feature checks have the same name", GOOD, [1, 2]],
+      [BAD_FORM, "the feature checks do not fit the scenario form", only1, [1]],
     ];
-    for (const [bad, words] of cases) {
+    for (const [bad, words, retry, missing] of cases) {
       const before = chatRequests().length;
       const logMark = logLines.length;
-      const id = await newFeature([ENOUGH, PLAN, bad, GOOD]);
+      const id = await newFeature([ENOUGH, PLAN, bad, retry]);
       const f = await inState(id, "waiting_for_plan_approval");
       expect(f.plan.check_jobs).toEqual([1, 2]);
       const second = chatRequests()[before + 3].body;
       const text = second.messages.map((m: any) => m.content).join("\n");
       expect(text).toContain(words);
-      expect(text).toContain("That answer did not fit the form");
+      expect(text).toContain("The last answer was turned down:");
+      expect(text).toContain(`Write feature checks only for ${missing.length === 1 ? `job ${missing[0]}` : "jobs 1 and 2"}`);
       const lines = logLines.slice(logMark);
       expect(lines.filter((l) => l.step === "feature_plan").length).toBe(1);
       expect(lines.filter((l) => l.step === "feature_checks").map((l) => l.attempt)).toEqual([1, 2]);
       expect(f.checks_proposals.map((p: any) => p.accepted)).toEqual([false, true]);
+      expect(f.checks_proposals[1].asked_jobs).toEqual(missing);
       end(id);
     }
   });
 
   it("M63h-AC3: three bad checks answers lead to a fix-up, and three bad fix-up answers pause the feature at the fix-up; the plan is not stored", async () => {
+    // FR119: after attempt 1 saves job 1's check, attempts 2 and 3 ask only for job 2. These answers repeat a check for job 1,
+    // which is refused and saves nothing, so job 2 stays missing and the fix-up runs.
+    const JOB_1_AGAIN = checksOf([["Flag exists", 1]]);
     const before = chatRequests().length;
-    const id = await newFeature([ENOUGH, PLAN, NO_CHECK_FOR_2, THREE_FOR_1, SAME_NAME, NO_CHECK_FOR_2, NO_CHECK_FOR_2, NO_CHECK_FOR_2]);
+    const id = await newFeature([ENOUGH, PLAN, NO_CHECK_FOR_2, JOB_1_AGAIN, JOB_1_AGAIN, NO_CHECK_FOR_2, NO_CHECK_FOR_2, NO_CHECK_FOR_2]);
     const f = await inState(id, "paused");
     expect(f.pause_reason.startsWith("The checks fix-up (feature checks for ")).toBe(true);
     expect(f.pause_reason).toContain("did not fit the expected form 3 times");
@@ -260,7 +271,8 @@ describe("feature checks call (M63h, FR112)", () => {
   });
 
   it("M63h-AC5: the record holds every checks call and every set of checks proposed, kept after a rejection", async () => {
-    const id = await newFeature([ENOUGH, PLAN, NO_CHECK_FOR_2, GOOD, PLAN2, GOOD3]);
+    const JOB_2_ONLY = checksOf([["Greeting shouts", 2]]);
+    const id = await newFeature([ENOUGH, PLAN, NO_CHECK_FOR_2, JOB_2_ONLY, PLAN2, GOOD3]);
     await inState(id, "waiting_for_plan_approval");
     await post(`/v1/features/${id}/plan/reject`, { note: "Change it" });
     const f = await waitFor(id, (x) => x.state === "waiting_for_plan_approval" && x.plan?.jobs?.length === 3, "second plan");

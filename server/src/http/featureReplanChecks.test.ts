@@ -218,7 +218,8 @@ describe("re-plan the rest writes checks for the new jobs only (M63i, FR112)", (
     expect(before.plan.check_jobs).toEqual([1, 2, 3]);
     const calls = checksCalls().length;
     // refused: names kept job 1; refused: reuses a kept name; then good
-    replies = [newList(1), checksOf([["Wrong job", 1], ["New check three", 3]]), checksOf([["Kept check one", 2], ["New check three", 3]]), checksOf([["New check two", 2], ["New check three", 3]])];
+    // FR119: job 3's check is saved from the first answer, so the retries ask only for job 2 and answer only job 2.
+    replies = [newList(1), checksOf([["Wrong job", 1], ["New check three", 3]]), checksOf([["Kept check one", 2]]), checksOf([["New check two", 2]])];
     expect((await post(`/v1/features/${id}/replan`)).status).toBe(200);
     const waiting = await waitFor(`/v1/features/${id}`, (x) => x.state === "waiting_for_plan_approval", "waiting_for_plan_approval");
     expect(checksCalls().length - calls).toBe(3);
@@ -233,7 +234,7 @@ describe("re-plan the rest writes checks for the new jobs only (M63i, FR112)", (
     expect(asked).toContain("ONLY for jobs 2 to 3");
     const second = text(checksCalls()[calls + 1]);
     expect(second).toContain('check "Wrong job" names job 1, which is not a new job (2 to 3)');
-    expect(second).toContain("That answer did not fit the form");
+    expect(second).toContain("The last answer was turned down:");
     expect(text(checksCalls()[calls + 2])).toContain("two feature checks have the same name");
     expect(waiting.plan).toEqual(before.plan);
 

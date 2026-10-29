@@ -2552,6 +2552,16 @@ Owner decision (2026-10-29, second, the owner's word in session, answering the T
 
 Owner decision (2026-10-29, third, the owner's word in session, answering the T1c escalation recorded in 975e4bd9): STANDING CLASS OK for the rest of M63v - any existing test may have only its scripted (made-up) model answers changed so they fit FR119's new retry rule (a retry asks only about the jobs still missing checks; already-saved jobs are not re-answered). Every assertion the test makes must stay the same, and each such edit is listed by file and test name in Evidence. If a test's assertions would have to change, stop and ask the owner (BLOCKED with the question). Covers featurePlanChecks.test.ts "M63h-AC5: the record holds every checks call and every set of checks proposed, kept after a rejection" and any further tests of the same kind found later in M63v. Escalation cleared; the full escalation text is in commit 975e4bd9 (.harness/milestones.md, M63v Human Escalation).
 
+- T1d - finish T1 (sixth test's scripted answer, under the owner's standing OK): Cheap (BOUNDED_LOW_RISK), attempt 1 PASS. T1 accepted as a whole: verifier re-ran the 23-file focused list, exit 0, 134 pass, 0 fail; files within the allowed list; tests weakened NO. Log .harness/evidence/M63v-T1-verifier.log, worker log M63v-T1d-worker.log.
+- AC123 existing-test edits in T1 (all owner-OK'd 2026-10-29):
+  1. featurePlanChecks.test.ts "M63h-AC3: each bad checks answer is asked again with the corrective note; a valid answer on attempt 2 is served" - retry replies answer only the missing jobs; toContain("That answer did not fit the form") -> toContain("The last answer was turned down:"); new expects added.
+  2. featureReplanChecks.test.ts "M63i-AC1: the checks call gets the whole list and the kept checks, ..." - attempt 3/4 replies cut to the missing job; same toContain change.
+  3. featureChecksRoom.test.ts "M63u-AC2: the fix-up form is sized to the jobs it asks about" - formMax [6,6,6,2] -> [6,2,2,2].
+  4. featureChecksFixUp.test.ts "M63n-AC1: when every job had valid checks but the answer was refused for another reason, ..." - request count toBe(5) -> toBe(3).
+  5. featurePlanChecks.test.ts "M63h-AC3: three bad checks answers lead to a fix-up, ...; the plan is not stored" - scripted replies only (THREE_FOR_1, SAME_NAME -> test-local JOB_1_AGAIN x2); no expect changed.
+  6. featurePlanChecks.test.ts "M63h-AC5: the record holds every checks call and every set of checks proposed, kept after a rejection" - scripted replies only (4th GOOD -> test-local JOB_2_ONLY); no expect changed.
+- AC1 evidence (T1): featureChecksProgress.test.ts "M63v-AC1: jobs 1-2 valid and job 3 missing are saved at once, and the next attempt asks for job 3 only" and the re-plan variant pass. AC2 evidence (T1 part): the checks-call, re-plan-checks-call and plan-call-unchanged M63v-AC2 tests pass; fix-up part pending T2.
+
 ### Validation
 
 ### Review

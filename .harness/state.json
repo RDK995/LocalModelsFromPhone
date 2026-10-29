@@ -44345,13 +44345,17 @@
           "id": "M63v-AC1",
           "text": "Server tests with a scripted fake Ollama show a checks answer with jobs 1-2 valid and job 3 missing saves jobs 1-2's checks in the feature record at once, and the next attempt asks for job 3 only (AC122).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T1: featureChecksProgress.test.ts 'M63v-AC1: jobs 1-2 valid and job 3 missing are saved at once, and the next attempt asks for job 3 only' and 'M63v-AC1: a re-plan's checks attempt with one new job valid and another missing ...' pass (.harness/evidence/M63v-T1-verifier.log)"
+          ]
         },
         {
           "id": "M63v-AC2",
           "text": "Server tests show that next attempt is a new conversation carrying one short line saying what was wrong with the last answer and not the turned-down answer, for the checks call, the fix-up and the re-plan checks call, while question and plan calls retry as today (AC122).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T1 (checks call, re-plan checks call, plan call unchanged): featureChecksProgress.test.ts 'M63v-AC2: attempts 2 and 3 of the checks call are a new [system, user] conversation ...', '... of the re-plan checks call ...', 'M63v-AC2: the plan call's retry is unchanged ...' pass (.harness/evidence/M63v-T1-verifier.log); fix-up part is T2"
+          ]
         },
         {
           "id": "M63v-AC3",
@@ -44404,10 +44408,19 @@
               "detail": "T1c (packet .harness/tasks/M63v-T1c.md): fifth owner-OK'd test 'M63h-AC3: three bad checks answers...' now passes with only its scripted replies changed (THREE_FOR_1, SAME_NAME -> test-local JOB_1_AGAIN x2; 8 replies; no assertion changed); M63h-AC4 passes; focused list 133 pass 1 fail - a sixth existing test, featurePlanChecks 'M63h-AC5: the record holds every checks call...', conflicts with FR119 (no longer a cascade); orchestrator re-run of the file 6 pass 1 fail; awaiting owner OK; work uncommitted",
               "artifact": ".harness/evidence/M63v-T1c-orchestrator-check.log",
               "commit": null
+            },
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "detail": "T1d (packet .harness/tasks/M63v-T1d.md): featurePlanChecks 'M63h-AC5: the record holds every checks call...' 4th scripted reply GOOD -> test-local JOB_2_ONLY = checksOf([[\"Greeting shouts\",2]]) under the owner's standing scripted-answers OK; no assertion changed. Verifier re-ran the 23-file focused list: exit 0, 134 pass, 0 fail; files within allowed list; tests weakened NO; every existing-test hunk within the owner's OKs",
+              "artifact": ".harness/evidence/M63v-T1-verifier.log",
+              "commit": null
             }
           ],
-          "status": "IN_PROGRESS",
-          "evidence": ".harness/evidence/M63v-T1c-orchestrator-check.log",
+          "status": "DONE",
+          "evidence": ".harness/evidence/M63v-T1-verifier.log",
           "commit": null
         },
         {

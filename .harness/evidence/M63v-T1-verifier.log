@@ -1,0 +1,12 @@
+COMMIT: fa4fe539d1c852dac60167224338ed9863b0f4d1
+COMMAND: bun test <23 files listed in verifier brief>
+bun test v1.4.0 (1381054db)
+
+src/http/featureAlreadyPaused.test.ts:
+{"event":"job_model_call","step":"feature_checks","model":"fake-review:latest","think":true,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":881,"prompt_eval_duration":881000000,"eval_count":20,"eval_duration":400000000,"thinking_chars":0,"outcome":"ok"}
+
+ 134 pass
+ 0 fail
+ 1258 expect() calls
+Ran 134 tests across 23 files. [291.66s]
+EXIT_STATUS: 0
