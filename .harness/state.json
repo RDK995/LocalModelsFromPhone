@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63r",
+  "current_milestone": "M63s",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -43756,10 +43756,10 @@
       "architecture": "C1, C2",
       "requirements": [],
       "traces": "FR115, FR116, FR92, AC117, AC118, AC121",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "2cca29e5c9655194304bb766a7d438dfb2016db3 on m63s-feature-question-rounds-phone",
       "as_built": null,
       "criteria": [
         {
@@ -43788,9 +43788,34 @@
       "follow_ups": [],
       "complexity_signals": [],
       "ordering_decision": "Planned 2026-10-28 after requirements commit 8f1c89cd (FR115-FR118, AC117-AC121, AC105 amended), inserted before M64 (suffixed after M63l, not renumbered). Order M63m (server: feature questions come in rounds of 1-5, at most 3 rounds, enough and That's enough, legacy question as a round of one; AC117 server part) -> M63n (server: the checks fix-up call keeps valid checks and asks only for jobs still missing them; a failed fix-up pauses with try again / carry on without it / stop; carry on lets those jobs go with no check and no FR113; AC118 fix-up part) -> M63o (server: every other pause - question call, plan, re-plan, fast-forward - names its step and offers its way on; features paused under the old rule get the choices; AC118 rest of server part) -> M63p (server: each source-changing task runs red then green, the test file named by the planning call and outside the 2-file cap, config-only tasks skip, old jobs keep the old rule; AC120 red/green part) -> M63q (server + job commentary: the refactor stage, committed only when checks pass and never failing the task; record and commentary name each stage; AC120 rest) -> M63r (server: feature-model calls received as a stream with unchanged results, a live-words route for a feature, and a commentary built from the record; AC119 server part) -> M63s (phone: a question round answered one at a time with a check page and one Send; pause choices; 'no check' under jobs; AC117 and AC118 mobile parts) -> M63t (phone: the tappable feature pop-up with commentary and live words; AC119 mobile part; then the batch's server and mobile typecheck and full suites, AC121) -> M64 (Mac readiness re-check; a server restart is needed because M63m-M63r change server code and is done only with the owner's OK; then live phone redo from step 0, starting with the stuck feature 4327e359 in test-frontend-3, AC105 amended). The question-round shape comes first because M63o's question-call pause and M63s build on it; the owner's actual blocker (a feature stuck after the checks call) follows at once in M63n and M63o; the job-pipeline change most likely to be wrong (FR118) is split red/green then refactor; the streaming change is server-only before the phone slices, which come last on settled routes and carry the batch-closing suites, as M63l did.",
-      "plan": null,
+      "plan": {
+        "tasks": [
+          {
+            "id": "M63s-T1",
+            "title": "feature question round answered one question at a time, check page, one Send",
+            "criteria": [
+              "M63s-AC1"
+            ]
+          },
+          {
+            "id": "M63s-T2",
+            "title": "paused feature names its step and why; try again / carry on without it / stop",
+            "criteria": [
+              "M63s-AC2"
+            ]
+          },
+          {
+            "id": "M63s-T3",
+            "title": "\"no check\" under jobs without checks on plan and feature screens",
+            "criteria": [
+              "M63s-AC3"
+            ]
+          }
+        ]
+      },
       "planning_notes": [
-        "Size/shape: 3 criteria (run it); shape OK (mobile tests over the real feature and plan screens calling the real client). Operational signals: none."
+        "Size/shape: 3 criteria (run it); shape OK (mobile tests over the real feature and plan screens calling the real client). Operational signals: none.",
+        "Archived M63q to .harness/archive/M63q.md before planning (milestones.md 2808 -> 2752 lines; remaining length is archive stubs)."
       ]
     },
     "M63t": {
