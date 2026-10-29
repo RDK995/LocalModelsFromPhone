@@ -43307,7 +43307,7 @@
       "architecture": "C1, C4, C7, C16",
       "requirements": [],
       "traces": "FR118, FR69, FR76, FR93, AC120, AC121",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "2eb859152434dad8aff0328e6eaa803bc4f57be2 on m63q-refactor-stage",
@@ -43317,19 +43317,25 @@
           "id": "M63q-AC1",
           "text": "Server tests with a scripted fake Ollama, driven through the job routes, show a passing tidy-up after green is committed, with the turns it may use capped by code (AC120).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T1 server/src/http/jobsRefactor.test.ts (kept tidy-up second commit holding only the task file, refactor_kept; default cap 4 and refactorTurnCap 2 exact model-call counts) + server/src/jobs/taskRefactor.test.ts - .harness/evidence/M63q-T1-verifier.log (reviewer to grade)"
+          ]
         },
         {
           "id": "M63q-AC2",
           "text": "Server tests show a tidy-up whose checks fail is thrown away, the green commit stands, and the task is not failed or retried (AC120).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T1 server/src/http/jobsRefactor.test.ts \"M63q-AC2: a tidy-up that breaks the unit test is thrown away; the task is not failed or retried\" + protected-test and created-file discard tests - .harness/evidence/M63q-T1-verifier.log (reviewer to grade)"
+          ]
         },
         {
           "id": "M63q-AC3",
           "text": "Server tests show the job record served by the job route holds each task's red, green and refactor result, and mobile tests show the job commentary names the stage (e.g. \"Task 2: red, the new test fails as expected\") (AC120).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T2 server/src/http/jobsStages.test.ts (GET /v1/jobs/{id} task_stages red failed->red passed->green passed->refactor kept; thrown_away; green failed; none for old-rule/config-only) - .harness/evidence/M63q-T2-verifier.log; T3 mobile/src/ui/jobStageCommentary.test.ts (seven exact sentences, newest-first, no-stage record unchanged) - .harness/evidence/M63q-T3-verifier.log (reviewer to grade)"
+          ]
         }
       ],
       "tasks": [
@@ -43343,7 +43349,17 @@
             "detail": "task-loop stage addition after green; route-test oracle; same tier as M63p T2"
           },
           "packet": ".harness/tasks/M63q-T1.md",
-          "attempts": []
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "focused 8 server files + tsc exit 0, 46 pass 0 fail; files within allowed list; Tests Weakened NO",
+              "artifact": ".harness/evidence/M63q-T1-verifier.log",
+              "commit": "6178ce3e"
+            }
+          ]
         },
         {
           "id": "M63q-T2",
@@ -43355,7 +43371,17 @@
             "detail": "record field threaded through stage points; route-test oracle"
           },
           "packet": ".harness/tasks/M63q-T2.md",
-          "attempts": []
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "focused 4 server files + tsc exit 0, 29 pass 0 fail; files within allowed list (jobRoutes.ts unchanged); Tests Weakened NO",
+              "artifact": ".harness/evidence/M63q-T2-verifier.log",
+              "commit": "d2f7195d"
+            }
+          ]
         },
         {
           "id": "M63q-T3",
@@ -43367,13 +43393,41 @@
             "detail": "pure function over a settled field with stated sentences"
           },
           "packet": ".harness/tasks/M63q-T3.md",
-          "attempts": []
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "focused 2 mobile files exit 0, 10 pass 0 fail; files within allowed list; Tests Weakened NO",
+              "artifact": ".harness/evidence/M63q-T3-verifier.log",
+              "commit": "c812f31f"
+            }
+          ]
         }
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
-      "follow_ups": [],
+      "validation": [
+        {
+          "command": "cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsRefactor.test.ts src/jobs/taskRefactor.test.ts src/http/jobsStages.test.ts src/http/jobsRedGreen.test.ts src/http/jobsRedGreenOldJob.test.ts src/http/jobsFailFirst.test.ts src/http/jobsLadder.test.ts src/http/jobsGuards.test.ts src/jobs/taskRedGreen.test.ts && bunx tsc --noEmit -p . && cd ../mobile && bun test src/ui/jobStageCommentary.test.ts src/ui/jobProgress.test.ts",
+          "result": "T1 verifier: exit 0, 46 pass 0 fail; milestone command to be run once by the reviewer",
+          "artifact": ".harness/evidence/M63q-T1-verifier.log"
+        },
+        {
+          "command": "cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsRefactor.test.ts src/jobs/taskRefactor.test.ts src/http/jobsStages.test.ts src/http/jobsRedGreen.test.ts src/http/jobsRedGreenOldJob.test.ts src/http/jobsFailFirst.test.ts src/http/jobsLadder.test.ts src/http/jobsGuards.test.ts src/jobs/taskRedGreen.test.ts && bunx tsc --noEmit -p . && cd ../mobile && bun test src/ui/jobStageCommentary.test.ts src/ui/jobProgress.test.ts",
+          "result": "T2 verifier: exit 0, 29 pass 0 fail; milestone command to be run once by the reviewer",
+          "artifact": ".harness/evidence/M63q-T2-verifier.log"
+        },
+        {
+          "command": "cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsRefactor.test.ts src/jobs/taskRefactor.test.ts src/http/jobsStages.test.ts src/http/jobsRedGreen.test.ts src/http/jobsRedGreenOldJob.test.ts src/http/jobsFailFirst.test.ts src/http/jobsLadder.test.ts src/http/jobsGuards.test.ts src/jobs/taskRedGreen.test.ts && bunx tsc --noEmit -p . && cd ../mobile && bun test src/ui/jobStageCommentary.test.ts src/ui/jobProgress.test.ts",
+          "result": "T3 verifier: exit 0, 10 pass 0 fail; milestone command to be run once by the reviewer",
+          "artifact": ".harness/evidence/M63q-T3-verifier.log"
+        }
+      ],
+      "follow_ups": [
+        "T3 test 'a record without task_stages gives exactly the same commentary as before' builds the record with task_stages: [] rather than leaving the field out; code reads job.task_stages ?? [] so behaviour is identical, but an absent-field case is pinned only by the literal-output assertion. T3 empty detail renders 'Task N: red, sent back.' (no dangling ' - '). Refactor guard adds one job.checks entry check:'guard' per refactor that reaches the guard. Mobile typecheck not run here (deferred to M63t per owner)."
+      ],
       "complexity_signals": [],
       "ordering_decision": "Planned 2026-10-28 after requirements commit 8f1c89cd (FR115-FR118, AC117-AC121, AC105 amended), inserted before M64 (suffixed after M63l, not renumbered). Order M63m (server: feature questions come in rounds of 1-5, at most 3 rounds, enough and That's enough, legacy question as a round of one; AC117 server part) -> M63n (server: the checks fix-up call keeps valid checks and asks only for jobs still missing them; a failed fix-up pauses with try again / carry on without it / stop; carry on lets those jobs go with no check and no FR113; AC118 fix-up part) -> M63o (server: every other pause - question call, plan, re-plan, fast-forward - names its step and offers its way on; features paused under the old rule get the choices; AC118 rest of server part) -> M63p (server: each source-changing task runs red then green, the test file named by the planning call and outside the 2-file cap, config-only tasks skip, old jobs keep the old rule; AC120 red/green part) -> M63q (server + job commentary: the refactor stage, committed only when checks pass and never failing the task; record and commentary name each stage; AC120 rest) -> M63r (server: feature-model calls received as a stream with unchanged results, a live-words route for a feature, and a commentary built from the record; AC119 server part) -> M63s (phone: a question round answered one at a time with a check page and one Send; pause choices; 'no check' under jobs; AC117 and AC118 mobile parts) -> M63t (phone: the tappable feature pop-up with commentary and live words; AC119 mobile part; then the batch's server and mobile typecheck and full suites, AC121) -> M64 (Mac readiness re-check; a server restart is needed because M63m-M63r change server code and is done only with the owner's OK; then live phone redo from step 0, starting with the stuck feature 4327e359 in test-frontend-3, AC105 amended). The question-round shape comes first because M63o's question-call pause and M63s build on it; the owner's actual blocker (a feature stuck after the checks call) follows at once in M63n and M63o; the job-pipeline change most likely to be wrong (FR118) is split red/green then refactor; the streaming change is server-only before the phone slices, which come last on settled routes and carry the batch-closing suites, as M63l did.",
       "plan": "T1 refactor stage after green in the task loop (AC1, AC2) -> T2 stage results (red, green, refactor) per task in the job record served by the job route (AC3 server part) -> T3 mobile job commentary names the stage (AC3 mobile part). Packets .harness/tasks/M63q-T<n>.md.",

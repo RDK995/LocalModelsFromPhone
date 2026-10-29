@@ -2447,7 +2447,7 @@ Task artifacts: .harness/evidence/M63p-T1-verifier.log, M63p-T2-verifier.log, M6
 
 ## M63q — After green each task gets one short tidy-up that is kept only if every check still passes, and the job record and commentary name each stage
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -2477,9 +2477,25 @@ Plan (phase 1, 2026-10-29): T1 refactor stage after green in the task loop (AC1,
 
 Design decision (orchestrator): the refactor stage is switched on by a new jobs-service option `refactor` beside M63p's `redGreen` (production server/src/index.ts on, tests default off), so M63p's existing red/green route tests stay unedited (AC121); it runs only for usesRedGreen tasks. Stage results go in an optional `Job.task_stages` field served by GET /v1/jobs/{id}.
 
-Routing: T1 refactor stage - Mid (ORDINARY_IMPLEMENTATION), not yet run. T2 task_stages record - Mid (ORDINARY_IMPLEMENTATION), not yet run. T3 mobile commentary - Cheap (BOUNDED_LOW_RISK), not yet run.
+Phase 2 (continuation 1, 2026-10-29): packet line references re-checked by navigator against c08ed1ab (small drifts corrected: workTask end 2911, checkTask end 3059, jobCommentary `add` helper at 125, FR118 1311-1333).
+
+Tasks:
+- T1 refactor stage after green - entered Mid (ORDINARY_IMPLEMENTATION), attempt 3 sonnet, PASS; verifier: 8 focused server files + tsc exit 0, 46 pass 0 fail, files within allowed list, Tests Weakened NO - .harness/evidence/M63q-T1-verifier.log; commit 6178ce3e.
+- T2 task_stages record served by GET /v1/jobs/{id} - entered Mid (ORDINARY_IMPLEMENTATION), attempt 3 sonnet, PASS; verifier: 4 focused server files + tsc exit 0, 29 pass 0 fail, jobRoutes.ts unchanged, Tests Weakened NO - .harness/evidence/M63q-T2-verifier.log; commit d2f7195d.
+- T3 mobile job commentary names the stage - Cheap (BOUNDED_LOW_RISK), attempt 1 haiku, PASS; verifier: 2 focused mobile files exit 0, 10 pass 0 fail, Tests Weakened NO - .harness/evidence/M63q-T3-verifier.log; commit c812f31f.
+
+Per criterion (task evidence; the reviewer grades):
+- M63q-AC1: server/src/http/jobsRefactor.test.ts (kept tidy-up is a second commit holding only the task file, event refactor_kept; default cap 4 and refactorTurnCap 2 give exact model-call counts) + server/src/jobs/taskRefactor.test.ts.
+- M63q-AC2: server/src/http/jobsRefactor.test.ts "M63q-AC2: a tidy-up that breaks the unit test is thrown away; the task is not failed or retried" (HEAD stays the green commit, no extra attempt), plus protected-test edit and created-file discard tests.
+- M63q-AC3: server/src/http/jobsStages.test.ts (task_stages via GET /v1/jobs/{id}: red failed -> red passed -> green passed -> refactor kept with task and attempt; thrown_away; green failed; none for old-rule and config-only) + mobile/src/ui/jobStageCommentary.test.ts (seven exact sentences, newest-first, record without stages unchanged).
+
+Existing tests edited (AC121): none (verifiers: git diff of existing *.test.ts empty for each task).
 
 ### Validation
+
+Milestone validation command for the reviewer (focused, foreground only; never the whole suite - ~16 min, over the 10-minute shell limit; mobile typecheck and full suites deferred to M63t per owner):
+`cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/jobsRefactor.test.ts src/jobs/taskRefactor.test.ts src/http/jobsStages.test.ts src/http/jobsRedGreen.test.ts src/http/jobsRedGreenOldJob.test.ts src/http/jobsFailFirst.test.ts src/http/jobsLadder.test.ts src/http/jobsGuards.test.ts src/jobs/taskRedGreen.test.ts && bunx tsc --noEmit -p . && cd ../mobile && bun test src/ui/jobStageCommentary.test.ts src/ui/jobProgress.test.ts`
+Task artifacts: .harness/evidence/M63q-T1-verifier.log, M63q-T2-verifier.log, M63q-T3-verifier.log. Milestone diff: git diff 2eb85915 c812f31f (plus the closing record commit).
 
 ### Review
 
@@ -2489,6 +2505,7 @@ Routing: T1 refactor stage - Mid (ORDINARY_IMPLEMENTATION), not yet run. T2 task
 
 ### Follow-ups
 
+- T3 test 'a record without task_stages gives exactly the same commentary as before' builds the record with task_stages: [] rather than leaving the field out; the code reads job.task_stages ?? [] so behaviour is identical, but the absent-field case is pinned only by the literal-output assertion. T3 renders an empty detail as 'Task N: red, sent back.' (no dangling ' - '). The refactor guard adds one job.checks entry (check 'guard') per refactor that reaches the guard. Mobile typecheck not run here (deferred to M63t).
 - Size/shape: 3 criteria (run it); shape OK (server tests through the real job routes; mobile commentary over the real job record shape). Operational signals: none.
 - Ordering: Planned 2026-10-28 after requirements commit 8f1c89cd (FR115-FR118, AC117-AC121, AC105 amended), inserted before M64 (suffixed after M63l, not renumbered). Order M63m (server: feature questions come in rounds of 1-5, at most 3 rounds, enough and That's enough, legacy question as a round of one; AC117 server part) -> M63n (server: the checks fix-up call keeps valid checks and asks only for jobs still missing them; a failed fix-up pauses with try again / carry on without it / stop; carry on lets those jobs go with no check and no FR113; AC118 fix-up part) -> M63o (server: every other pause - question call, plan, re-plan, fast-forward - names its step and offers its way on; features paused under the old rule get the choices; AC118 rest of server part) -> M63p (server: each source-changing task runs red then green, the test file named by the planning call and outside the 2-file cap, config-only tasks skip, old jobs keep the old rule; AC120 red/green part) -> M63q (server + job commentary: the refactor stage, committed only when checks pass and never failing the task; record and commentary name each stage; AC120 rest) -> M63r (server: feature-model calls received as a stream with unchanged results, a live-words route for a feature, and a commentary built from the record; AC119 server part) -> M63s (phone: a question round answered one at a time with a check page and one Send; pause choices; 'no check' under jobs; AC117 and AC118 mobile parts) -> M63t (phone: the tappable feature pop-up with commentary and live words; AC119 mobile part; then the batch's server and mobile typecheck and full suites, AC121) -> M64 (Mac readiness re-check; a server restart is needed because M63m-M63r change server code and is done only with the owner's OK; then live phone redo from step 0, starting with the stuck feature 4327e359 in test-frontend-3, AC105 amended). The question-round shape comes first because M63o's question-call pause and M63s build on it; the owner's actual blocker (a feature stuck after the checks call) follows at once in M63n and M63o; the job-pipeline change most likely to be wrong (FR118) is split red/green then refactor; the streaming change is server-only before the phone slices, which come last on settled routes and carry the batch-closing suites, as M63l did.
 
