@@ -44335,7 +44335,7 @@
       "architecture": "C4, C7, C16",
       "requirements": [],
       "traces": "FR119, FR116, FR112, FR103, AC122, AC123",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "ac9a35fce9922c4994036172c9b1b346c9a58903 on m63v-saved-checks-clean-retries-resume",
@@ -44363,14 +44363,17 @@
           "text": "Server tests show that after 3 checks attempts and 3 fix-up attempts fail the feature pauses with try again, carry on without it and stop as before, and try again carries on from the saved job list and saved checks without a new plan call (AC122).",
           "status": "PENDING",
           "evidence": [
-            "T2: featureChecksFixUpProgress.test.ts 'M63v-AC3: three failed fix-up attempts pause as before, keeping the saved checks ...', 'M63v-AC3: after 3 checks and 3 fix-up attempts fail, try again carries on from the saved checks with no new plan call' (exactly 1 plan request over the test), 'M63v-AC3: carry on without it uses the saved checks' pass (.harness/evidence/M63v-T2-verifier.log)"
+            "T2: featureChecksFixUpProgress.test.ts 'M63v-AC3: three failed fix-up attempts pause as before, keeping the saved checks ...', 'M63v-AC3: after 3 checks and 3 fix-up attempts fail, try again carries on from the saved checks with no new plan call' (exactly 1 plan request over the test), 'M63v-AC3: carry on without it uses the saved checks' pass (.harness/evidence/M63v-T2-verifier.log)",
+            "T3: featureChecksResume.test.ts 'M63v-AC3: try again at a plan pause after the checks call threw resumes the checks call from the saved job list' passes (plan count stays 1) (.harness/evidence/M63v-T3-verifier.log)"
           ]
         },
         {
           "id": "M63v-AC4",
           "text": "Server tests show a feature that was writing checks when the Mac restarted carries on from the saved job list and saved checks without a new plan call (AC122).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T3: featureChecksResume.test.ts 'M63v-AC4: a restart while the checks are being written asks only for the jobs still without checks, with no new plan call', 'M63v-AC4: a restart while a re-plan's checks are being written ... with no new re-plan call', 'M63v-AC4: a plan rejected with a note makes the plan call again and its new list replaces the saved one' pass; restart via server.stop() + createServer() over the same featuresDir (.harness/evidence/M63v-T3-verifier.log)"
+          ]
         }
       ],
       "tasks": [
@@ -44461,18 +44464,35 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "resume branch in runFeaturePlan and clears in rejection routes, restart-test pattern"
           },
-          "attempts": [],
-          "status": "TODO",
-          "evidence": null,
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "detail": "runFeaturePlan resumes from saved job_list/checks (and replan.new_jobs) with no plan/re-plan call after restart or try again; plan rejection with a note clears job_list, re-plan rejection clears replan.new_jobs and job_list. Red log M63v-T3-red.log (4 of 5 failed). Verifier re-ran the 25-file focused list: exit 0, 145 pass, 0 fail; files allowed; no existing test edited; tests weakened NO",
+              "artifact": ".harness/evidence/M63v-T3-verifier.log",
+              "commit": null
+            }
+          ],
+          "status": "DONE",
+          "evidence": ".harness/evidence/M63v-T3-verifier.log",
           "commit": null
         }
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "cd server && bun test src/http/featureChecksResume.test.ts src/http/featureChecksFixUpProgress.test.ts src/http/featureChecksProgress.test.ts src/http/featurePlanChecks.test.ts src/http/featureReplanChecks.test.ts src/http/featureChecksFixUp.test.ts src/http/featureChecksFixUpPause.test.ts src/http/featureJobListSaved.test.ts src/http/featureChecksFreshWriter.test.ts src/http/featureChecksRoom.test.ts src/http/featureChecksRun.test.ts src/http/featureRestart.test.ts src/http/featureRecord.test.ts src/http/featureAlreadyPaused.test.ts src/http/featurePauseWayOn.test.ts src/http/featurePauseSteps.test.ts src/http/featurePause.test.ts src/http/featurePlanApproval.test.ts src/http/featureReplan.test.ts src/jobs/featureChecksFixUp.test.ts src/jobs/featureChecksCall.test.ts src/jobs/featurePlan.test.ts src/jobs/featureStore.test.ts src/jobs/featureLegacyPause.test.ts src/jobs/featureCommentary.test.ts",
+          "note": "focused list only (owner 2026-10-18; full suite and typecheck at batch end, M63w); last verifier run exit 0, 145 pass, 0 fail",
+          "artifact": ".harness/evidence/M63v-T3-verifier.log"
+        }
+      ],
       "follow_ups": [
         "Scoped out of T1-T3: try again at a re-plan checks pause (a re-plan's checks call failing 3 times and pausing) carrying on from the saved new jobs and saved new-job checks without a new re-plan call has no test of its own; T3 tests a re-plan resuming after a Mac restart and try again only at a first-plan pause. Worth a test in a later milestone.",
-        "T2 verifier: featureChecksFixUpProgress.test.ts 'M63v-AC2: when a fix-up attempt leaves nothing missing, the plan from the kept checks waits for approval at once' does not exercise that path (its script ends in an ordinary valid answer); the branch in featurePlan.ts (~line 538, nothing missing after a refused fix-up answer) has no test of its own. Not one of M63v's named criteria."
+        "T2 verifier: featureChecksFixUpProgress.test.ts 'M63v-AC2: when a fix-up attempt leaves nothing missing, the plan from the kept checks waits for approval at once' does not exercise that path (its script ends in an ordinary valid answer); the branch in featurePlan.ts (~line 538, nothing missing after a refused fix-up answer) has no test of its own. Not one of M63v's named criteria.",
+        "T3 verifier: no test covers a re-plan rejection clearing replan.new_jobs and job_list (featureRoutes.ts ~447-450; packet goal, not a named criterion), nor the resume branch where every asked job already has saved checks (plan from saved checks with no checks call); the re-plan restart test seeds its paused feature through featureStore rather than the first-plan route."
       ],
       "complexity_signals": [
         "CONCURRENCY_LIFECYCLE"

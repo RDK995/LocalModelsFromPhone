@@ -574,7 +574,7 @@ export async function runFeaturePlan(deps: FeatureQuestionDeps, id: string): Pro
     // FR112: the checks call, made after the plan call returned a job list; same attempts and re-ask as the plan call.
     // For a re-plan (`rp`), `list.jobs` is the whole list (kept + new), the answer holds checks for the new jobs only, and a good
     // answer is stored on the re-plan (with the new job list) instead of on the plan.
-    const runChecksCall = async (list: FeatureJobList, rp?: { from: number; kept: KeptCheck[]; newJobs: FeaturePlanJob[] }): Promise<void> => {
+    const runChecksCall = async (list: FeatureJobList, rp?: { from: number; kept: KeptCheck[]; newJobs: FeaturePlanJob[] }, resumed = false): Promise<void> => {
       const current = stillPlanning();
       if (!current) return;
       type SavedCheck = { scenario: Proposal["scenarios"][number]; job: number };
@@ -583,6 +583,18 @@ export async function runFeaturePlan(deps: FeatureQuestionDeps, id: string): Pro
       const allAsked = Array.from({ length: list.jobs.length - firstJob + 1 }, (_, i) => firstJob + i);
       const keptNames = rp ? rp.kept.map((k) => k.scenario.name) : [];
       let checksDetail = "";
+      // FR119: a resumed call (restart, try again) with every job already holding saved checks has nothing left to ask for.
+      const savedAtStart: SavedCheck[] = current.job_list?.checks ?? [];
+      if (resumed && allAsked.every((j) => savedAtStart.some((c) => c.job === j))) {
+        const title = current.job_list?.feature_title ?? "Feature checks";
+        const plan = planFromChecks(list.title, list.jobs, title, savedAtStart);
+        if (rp && current.replan) {
+          store.update(id, { state: "waiting_for_plan_approval", replan: { ...current.replan, proposed: rp.newJobs, proposed_checks: { proposal: plan.checks, check_jobs: plan.check_jobs! } } });
+        } else {
+          store.update(id, { state: "waiting_for_plan_approval", plan, title: plan.title });
+        }
+        return;
+      }
       for (let attempt = 1; attempt <= MAX_FEATURE_PLAN_ATTEMPTS; attempt++) {
         // FR119: the jobs asked are those still without saved checks; a retry is a new conversation with one line on the last answer.
         const saved: SavedCheck[] = store.get(id)?.job_list?.checks ?? [];
@@ -591,7 +603,8 @@ export async function runFeaturePlan(deps: FeatureQuestionDeps, id: string): Pro
         let messages: Array<{ role: "system" | "user" | "assistant"; content: string }>;
         let schema: ReturnType<typeof featureChecksSchema>;
         let validate: (value: unknown) => FeatureChecksReply;
-        if (attempt === 1) {
+        // A resumed call that already holds some saved checks starts like a retry: only the jobs still without, nothing turned down.
+        if (attempt === 1 && !(resumed && saved.length > 0)) {
           schema = featureChecksSchema(library, rp ? rp.newJobs.length : list.jobs.length);
           messages = [
             { role: "system", content: instruction },
@@ -604,7 +617,7 @@ export async function runFeaturePlan(deps: FeatureQuestionDeps, id: string): Pro
           const base = await buildFeatureChecksFixUpPrompt(current, folder, deps.jobsDir, list.jobs, [...(rp ? rp.kept : []), ...saved], asked);
           messages = [
             { role: "system", content: instruction },
-            { role: "user", content: `${base}\n\nThe last answer was turned down: ${checksDetail}.` },
+            { role: "user", content: checksDetail === "" ? base : `${base}\n\nThe last answer was turned down: ${checksDetail}.` },
           ];
           validate = (value) => validateFeatureChecks(value, list.jobs, library, keyedLibrary, undefined, { onlyJobs: asked, keptNames: known });
         }
@@ -688,6 +701,21 @@ export async function runFeaturePlan(deps: FeatureQuestionDeps, id: string): Pro
       await runFeatureChecksFixUp(deps, id);
     };
     const replan = feature.replan;
+    // FR119: the kept jobs' checks of a re-plan: those of plan.checks whose check_jobs entry is before the paused job. A plan made
+    // before FR112 has no check_jobs: all its checks are kept, attributed to no job.
+    const keptOf = (plan: FeaturePlan, from: number): KeptCheck[] =>
+      plan.checks.scenarios.flatMap((scenario, i) => {
+        const job = plan.check_jobs?.[i];
+        return job === undefined || job < from ? [{ scenario, job }] : [];
+      });
+    // FR119: a saved job list is carried on from, never planned again (restart, try again); only a rejection with a note clears it.
+    const saved = feature.job_list;
+    if (saved && !replan && !feature.plan && saved.replan_from === undefined) {
+      return await runChecksCall({ too_big: false, title: saved.title, jobs: saved.jobs }, undefined, true);
+    }
+    if (saved && replan?.new_jobs && !replan.proposed && saved.replan_from === replan.from_index && feature.plan && !feature.plan.too_big) {
+      return await runChecksCall({ too_big: false, title: saved.title, jobs: saved.jobs }, { from: replan.from_index, kept: keptOf(feature.plan, replan.from_index), newJobs: replan.new_jobs }, true);
+    }
     const schema = replan ? featureReplanSchema() : featurePlanSchema();
     const messages: Array<{ role: "system" | "user" | "assistant"; content: string }> = replan
       ? [
@@ -717,13 +745,10 @@ export async function runFeaturePlan(deps: FeatureQuestionDeps, id: string): Pro
           const plan = current.plan && !current.plan.too_big ? current.plan : undefined;
           if (!plan) return pause("The feature's plan can no longer be found.");
           const from = replan.from_index;
-          const kept: KeptCheck[] = plan.checks.scenarios.flatMap((scenario, i) => {
-            const job = plan.check_jobs?.[i];
-            return job === undefined || job < from ? [{ scenario, job }] : [];
-          });
+          const kept = keptOf(plan, from);
           const wholeList: FeatureJobList = { too_big: false, title: plan.title, jobs: [...plan.jobs.slice(0, from - 1), ...redone.jobs] };
           // FR119: the new jobs are saved before their checks call, so a failed checks call does not lose them.
-          store.update(id, { job_list: { at: new Date().toISOString(), title: wholeList.title, jobs: wholeList.jobs, replan_from: from } });
+          store.update(id, { job_list: { at: new Date().toISOString(), title: wholeList.title, jobs: wholeList.jobs, replan_from: from }, replan: { ...current.replan!, new_jobs: redone.jobs } });
           await runChecksCall(wholeList, { from, kept, newJobs: redone.jobs });
           return;
         }

@@ -447,7 +447,7 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
             // FR116: the re-plan step failed: try again or stop.
             return json(store.update(feature.id, { state: "paused", pause_reason: "The re-planned list of jobs was rejected 3 times.", pause_step: "re_plan", pause_choices: ["try_again", "stop"], pause_suggested: "try_again", replan: undefined }));
           }
-          const again = store.update(feature.id, { state: "planning", replan: { ...replan, proposed: undefined, proposed_checks: undefined, rejections } });
+          const again = store.update(feature.id, { state: "planning", replan: { ...replan, proposed: undefined, proposed_checks: undefined, new_jobs: undefined, rejections }, job_list: undefined });
           startPlan(feature.id);
           return json(again);
         }
@@ -455,7 +455,7 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
         if (plan_rejections.length >= MAX_PLAN_REJECTIONS) {
           return json(store.update(feature.id, { state: "not_agreed", plan_rejections }));
         }
-        const planning = store.update(feature.id, { state: "planning", plan: undefined, plan_rejections });
+        const planning = store.update(feature.id, { state: "planning", plan: undefined, plan_rejections, job_list: undefined });
         startPlan(feature.id);
         return json(planning);
       },

@@ -1,0 +1,49 @@
+bun test v1.4.0 (1381054db)
+
+src/http/featureChecksResume.test.ts:
+77 | async function until<T>(read: () => Promise<T>, ok: (v: T) => boolean, what: string): Promise<T> {
+78 |   const deadline = Date.now() + 30000;
+79 |   for (;;) {
+80 |     const v = await read();
+81 |     if (ok(v)) return v;
+82 |     if (Date.now() > deadline) throw new Error(`timed out waiting for ${what}: ${JSON.stringify(v).slice(0, 400)}`);
+                                              ^
+error: timed out waiting for waiting for plan approval: {"id":"ec42a999-fa5d-4c69-a09c-dfc963d0a4df","project":"demo","language":"typescript","description":"Add a shout option","title":"Add a shout option","state":"paused","created_at":"2026-10-29T21:21:49.385Z","updated_at":"2026-10-29T21:21:49.412Z","model_calls":[{"at":"2026-10-29T21:21:49.389Z","line":{"step":"feature_question","model":"qwen3.6:35b-a3b","think":true,"attempt":1,"wall_ms":0,"load_du
+      at until (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureChecksResume.test.ts:82:42)
+(fail) a feature writing checks carries on from the saved job list (M63v, FR119) > M63v-AC4: a restart while the checks are being written asks only for the jobs still without checks, with no new plan call [30032.72ms]
+165 |     expect((await post(`/v1/features/${made.id}/replan`)).status).toBe(200);
+166 |     await until(async () => requests.length, (n) => n === 3, "the held second re-plan checks call");
+167 |     expect(requests[0].system).toBe(FEATURE_REPLAN_INSTRUCTION);
+168 |     expect(requests[1].system).toBe(FEATURE_REPLAN_CHECKS_INSTRUCTION);
+169 |     const saved = await readFeature(made.id)();
+170 |     expect(saved.replan.new_jobs.map((j: any) => j.title)).toEqual(["New job 1", "New job 2"]);
+                              ^
+TypeError: undefined is not an object (evaluating 'saved.replan.new_jobs.map')
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureChecksResume.test.ts:170:25)
+(fail) a feature writing checks carries on from the saved job list (M63v, FR119) > M63v-AC4: a restart while a re-plan's checks are being written asks only for the new jobs still without checks, with no new re-plan call [31.01ms]
+77 | async function until<T>(read: () => Promise<T>, ok: (v: T) => boolean, what: string): Promise<T> {
+78 |   const deadline = Date.now() + 30000;
+79 |   for (;;) {
+80 |     const v = await read();
+81 |     if (ok(v)) return v;
+82 |     if (Date.now() > deadline) throw new Error(`timed out waiting for ${what}: ${JSON.stringify(v).slice(0, 400)}`);
+                                              ^
+error: timed out waiting for waiting for plan approval: {"error":"feature_not_found","message":"There is no feature with that id.","reason":"There is no feature with that id."}
+      at until (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureChecksResume.test.ts:82:42)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureChecksResume.test.ts:195:11)
+(fail) a feature writing checks carries on from the saved job list (M63v, FR119) > M63v-AC4: a plan rejected with a note makes the plan call again and its new list replaces the saved one [30024.70ms]
+77 | async function until<T>(read: () => Promise<T>, ok: (v: T) => boolean, what: string): Promise<T> {
+78 |   const deadline = Date.now() + 30000;
+79 |   for (;;) {
+80 |     const v = await read();
+81 |     if (ok(v)) return v;
+82 |     if (Date.now() > deadline) throw new Error(`timed out waiting for ${what}: ${JSON.stringify(v).slice(0, 400)}`);
+                                              ^
+error: timed out waiting for paused: {"error":"feature_not_found","message":"There is no feature with that id.","reason":"There is no feature with that id."}
+      at until (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureChecksResume.test.ts:82:42)
+(fail) a feature writing checks carries on from the saved job list (M63v, FR119) > M63v-AC3: try again at a plan pause after the checks call threw resumes the checks call from the saved job list [30017.28ms]
+
+ 1 pass
+ 4 fail
+ 5 expect() calls
+Ran 5 tests across 1 file. [90.81s]

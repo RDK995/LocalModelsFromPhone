@@ -58,6 +58,8 @@ export interface FeatureReplan {
   handoff_note: string;
   /** The new list waiting for approval. */
   proposed?: FeaturePlanJob[];
+  /** FR119: the new jobs, saved as soon as the re-plan call's list is accepted and before their checks are written; a restart or try again carries on from them. */
+  new_jobs?: FeaturePlanJob[];
   /** FR112: the checks for the new jobs only, waiting for approval with `proposed`; `check_jobs[i]` is the absolute job number of `proposal.scenarios[i]`. */
   proposed_checks?: { proposal: Proposal; check_jobs: number[] };
   /** New lists the owner rejected, each with their note (FR112: and the checks that came with it). */
