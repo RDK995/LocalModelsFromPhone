@@ -1,0 +1,65 @@
+M63t-T3 verifier log
+Commit: b037878bb813ed5036935e8a23e7ba1e30d342e2
+Date: Thu 29 Oct 2026 12:03:36 GMT
+
+=== 1a. cd server && bun run typecheck
+$ tsc --noEmit
+EXIT=0
+
+=== 1b. cd mobile && bun run typecheck
+$ tsc --noEmit
+EXIT=0
+
+=== 2. cd mobile && bun test
+bun test v1.4.0 (1381054db)
+
+ 1458 pass
+ 0 fail
+ 17451 expect() calls
+Ran 1458 tests across 128 files. [2.95s]
+EXIT=0 wall=3s
+
+=== 4a. server file list: cd server && find . -name '*.test.ts' -not -path './node_modules/*' | sort
+count=     228 (expected 228)
+=== 4b. spot check g1 (sorted files 1-38), run with: cd server && xargs bun test < g1.txt
+exit=0 wall=201s
+ 448 pass
+ 0 fail
+Ran 448 tests across 38 files. [201.33s]
+=== 4c. spot check g6 (sorted files 191-228), run with: cd server && xargs bun test < g6.txt
+exit=0 wall=40s
+ 569 pass
+ 0 fail
+Ran 569 tests across 38 files. [39.51s]
+=== 3. git diff --name-status --diff-filter=M b140ee6f5857f166083e49bfd95544a20d8659bc HEAD -- '*.test.ts' '*.test.tsx'
+M	mobile/src/api/clientFeaturePause.test.ts
+M	mobile/src/api/clientFeatures.test.ts
+M	mobile/src/app-routing/featureJobChecks.structure.test.ts
+M	mobile/src/app-routing/featureScreen.structure.test.ts
+M	mobile/src/ui/featureJobChecks.test.ts
+M	server/src/http/featurePlan.test.ts
+M	server/src/http/featurePlanApproval.test.ts
+M	server/src/http/featurePlanChecks.test.ts
+M	server/src/http/featureQuestions.test.ts
+M	server/src/http/featureRecord.test.ts
+M	server/src/http/featureReplan.test.ts
+M	server/src/http/featureReplanChecks.test.ts
+M	server/src/http/featureRestart.test.ts
+M	server/src/http/featureSlot.test.ts
+M	server/src/http/featureSlotAnswers.test.ts
+M	server/src/jobs/featureQuestions.test.ts
+M	server/src/jobs/taskPlan.test.ts
+count=17
+=== 2 git status --porcelain (excluding .harness/)
+?? "reports/M51 series audit.md"
+?? "reports/Model roles and upgrade options.md"
+?? "research_notes/Model roles and upgrade options/"
+
+=== Verifier notes (not commands)
+Ran by verifier: server typecheck; mobile typecheck; mobile bun test (full); server g1 (1-38) and g6 (191-228) in foreground.
+NOT re-run by verifier: server groups g2 (39-76), g3 (77-114 as halves 77-95 / 96-114), g4 (115-152 as halves 115-133 / 134-152), g5 (153-190). Their figures come only from .harness/evidence/M63t-T3-suites.log (worker).
+Coverage check on worker ranges: 1-38, 39-76, 77-95, 96-114, 115-133, 134-152, 153-190, 191-228 = contiguous, 228 total, no overlap.
+Worker log attempt-1 g3/g4 were run in background (log line 279) and superseded by attempt-2 foreground halves; attempt-2 "Command:" lines are index-range placeholders, not verbatim file lists.
+Modified existing test files since b140ee6f: 17 (git diff --name-status), not 5 as the worker's final summary states.
+Possible weakening for reviewer (not deletions of assertions): server/src/http/featurePlanChecks.test.ts exact pause_reason string -> startsWith/contains; server/src/http/featurePlan.test.ts and server/src/jobs/featureQuestions.test.ts question scenario 8 -> 3 and chatRequests count 10 -> 5 / 8 -> 3; mobile/src/app-routing/featureScreen.structure.test.ts source-regex assertions replaced.
+Title changes observed: featurePlanChecks "M63h-AC3: three bad checks answers pause the feature with the reason; the plan is not stored" -> "...three bad checks answers lead to a fix-up, and three bad fix-up answers pause the feature at the fix-up; the plan is not stored"; featureScreen.structure "an option press sends its label; Send sends the typed text; enough sends enough" -> "an option press records its answer; Send sends the round once; enough sends enough".
