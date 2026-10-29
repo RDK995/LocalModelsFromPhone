@@ -202,7 +202,8 @@ export async function runFeatureQuestion(deps: FeatureQuestionDeps, id: string):
     return f && f.state === "asking" ? f : null;
   };
   const pause = (reason: string) => {
-    if (stillAsking()) store.update(id, { state: "paused", pause_reason: reason });
+    // FR116: the question step failed; the owner may try it again, carry on without it, or stop.
+    if (stillAsking()) store.update(id, { state: "paused", pause_reason: reason, pause_step: "questions", pause_choices: ["try_again", "carry_on", "stop"], pause_suggested: "try_again" });
   };
   try {
     const feature = stillAsking();
@@ -258,6 +259,6 @@ export async function runFeatureQuestion(deps: FeatureQuestionDeps, id: string):
     }
     pause(`The feature model's question did not fit the expected form ${MAX_FEATURE_QUESTION_ATTEMPTS} times: ${detail}.`);
   } catch (error) {
-    pause(`The feature model could not be asked: ${error instanceof Error ? error.message : String(error)}`);
+    pause(`The feature questions could not be asked: ${error instanceof Error ? error.message : String(error)}`);
   }
 }

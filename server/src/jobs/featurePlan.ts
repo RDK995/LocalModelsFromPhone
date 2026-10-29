@@ -5,7 +5,6 @@
  */
 
 import { buildFeatureQuestionPrompt, featureWaitSignal, type FeatureQuestionDeps } from "./featureQuestions";
-import { pauseChoices } from "./featureJobs";
 import { featureCallLogger, type Feature, type FeaturePlan, type FeaturePlanJob, type FeatureTooBigPlan } from "./featureStore";
 import { checkProposal, proposalSchema, readStepLibrary, readStepLibraryEntries, renderFeature, renderPlainText, type Proposal } from "./scenarios";
 import { readServerStepLibrary } from "./stepLibrary";
@@ -413,12 +412,12 @@ function planningHelpers(deps: FeatureQuestionDeps, id: string) {
   const pause = (reason: string, extra?: Partial<Feature>) => {
     const f = stillPlanning();
     if (!f) return;
-    // FR106: a failed re-plan returns the feature to paused with the choices it had, and the re-plan is over.
+    // FR106 / FR116: a failed re-plan returns the feature to paused at the re-plan step (try again or stop), and this re-plan is over.
     if (f.replan && f.plan && !f.plan.too_big) {
-      store.update(id, { state: "paused", pause_reason: reason, pause_choices: pauseChoices(f.plan, f.replan.from_index), replan: undefined });
+      store.update(id, { state: "paused", pause_reason: reason, pause_step: "re_plan", pause_choices: ["try_again", "stop"], pause_suggested: "try_again", replan: undefined });
       return;
     }
-    store.update(id, { state: "paused", pause_reason: reason, ...extra });
+    store.update(id, { state: "paused", pause_reason: reason, pause_step: "plan", pause_choices: ["try_again", "stop"], pause_suggested: "try_again", ...extra });
   };
   return { stillPlanning, pause };
 }
@@ -520,7 +519,7 @@ export async function runFeatureChecksFixUp(deps: FeatureQuestionDeps, id: strin
     pause(
       missing
         ? `The checks fix-up (feature checks for ${jobsPhrase(missing)}) could not be made: ${error instanceof Error ? error.message : String(error)}`
-        : `The feature model could not be asked: ${error instanceof Error ? error.message : String(error)}`,
+        : `The feature plan could not be asked for: ${error instanceof Error ? error.message : String(error)}`,
       missing ? FIXUP_PAUSE : undefined,
     );
   }
@@ -675,6 +674,6 @@ export async function runFeaturePlan(deps: FeatureQuestionDeps, id: string): Pro
     }
     pause(`The feature model's plan did not fit the expected form ${MAX_FEATURE_PLAN_ATTEMPTS} times: ${detail}.`);
   } catch (error) {
-    pause(`The feature model could not be asked: ${error instanceof Error ? error.message : String(error)}`);
+    pause(`The feature plan could not be asked for: ${error instanceof Error ? error.message : String(error)}`);
   }
 }

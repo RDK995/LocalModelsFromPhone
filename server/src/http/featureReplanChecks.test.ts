@@ -300,7 +300,8 @@ describe("re-plan the rest writes checks for the new jobs only (M63i, FR112)", (
     expect((await post(`/v1/features/${id}/replan`)).status).toBe(200);
     const p = await waitFor(`/v1/features/${id}`, (x) => x.state === "paused", "paused");
     expect(p.pause_reason).toContain("The feature model's checks did not fit the expected form 3 times: the feature checks are missing.");
-    expect(p.pause_choices).toEqual(before.pause_choices);
+    expect(p.pause_choices).toEqual(["try_again", "stop"]);
+    expect(p.pause_step).toBe("re_plan");
     expect(p.replan).toBeUndefined();
     expect(p.plan).toEqual(before.plan);
     featureStore.update(id, { state: "stopped" });

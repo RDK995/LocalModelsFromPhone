@@ -65,6 +65,9 @@ export interface FeatureReplan {
   started_at: string;
 }
 
+/** FR116: the step whose failure paused the feature. */
+export type FeaturePauseStep = "questions" | "plan" | "re_plan" | "fast_forward" | "make_job" | "job" | "checks_fixup";
+
 export interface Feature {
   id: string;
   project: string;
@@ -124,11 +127,11 @@ export interface Feature {
   /** FR106: what the owner may do about the pause; "skip" only when no later job builds on the paused one. */
   pause_choices?: Array<"try_again" | "skip" | "replan" | "carry_on" | "stop">;
   /** FR116: the step that failed, set with a pause it applies to (M63o adds more steps). */
-  pause_step?: "checks_fixup";
+  pause_step?: FeaturePauseStep;
   /** FR116: the choice the pause suggests. */
   pause_suggested?: "try_again";
   /** FR116 / FR108: every choice the owner made about a pause, with the pause reason it answered. Never removed. */
-  pause_decisions?: { at: string; step: "checks_fixup"; choice: "try_again" | "carry_on" | "stop"; reason?: string }[];
+  pause_decisions?: { at: string; step: FeaturePauseStep; choice: "try_again" | "carry_on" | "stop"; reason?: string }[];
   /** FR106 / FR108: the 1-based plan job numbers the owner skipped. */
   skipped_jobs?: number[];
   /** FR106: the re-plan being made or waiting for approval (cleared when it is approved, or rejected a third time). */

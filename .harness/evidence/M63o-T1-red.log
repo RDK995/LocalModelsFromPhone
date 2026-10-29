@@ -1,0 +1,33 @@
+RED run (before implementation): bun test featurePauseSteps; first failure is the AC1 assertion pause_step expected "questions", received undefined; later failures cascade because the first failed feature stays paused and holds the project (409).
+error: expect(received).toBe(expected)
+Expected: "questions"
+Received: undefined
+(fail) every pause offers a way on (M63o, FR116) > M63o-AC1: a question call that fails its attempts pauses naming the question step and why, with try again, carry on without it and stop [25.02ms]
+error: stayed undefined/undefined  undefined, wanted paused
+(fail) every pause offers a way on (M63o, FR116) > M63o-AC2: a plan call that fails its attempts pauses naming the plan step and why, with try again and stop only [60010.91ms]
+error: expect(received).toBe(expected)
+Expected: 201
+Received: 409
+(fail) every pause offers a way on (M63o, FR116) > M63o-AC2 / AC3: a re-planned list rejected 3 times pauses at the re-plan step with try again and stop only (the job's own choices are gone) [4.75ms]
+error: expect(received).toBe(expected)
+Expected: 201
+Received: 409
+(fail) every pause offers a way on (M63o, FR116) > M63o-AC2 / AC3: a re-plan call whose reply never fits pauses at the re-plan step with try again and stop only, naming why [1.32ms]
+error: expect(received).toBe(expected)
+Expected: 201
+Received: 409
+(fail) every pause offers a way on (M63o, FR116) > M63o-AC2: a failed fast-forward pauses naming the fast-forward step and why, with try again and stop only [1.19ms]
+error: expect(received).toBe(expected)
+Expected: 201
+Received: 409
+(fail) every pause offers a way on (M63o, FR116) > M63o-AC3: a feature job that did not finish pauses at the job step and keeps FR106's choices [0.73ms]
+error: expect(received).toBe(expected)
+Expected: 201
+Received: 409
+(fail) every pause offers a way on (M63o, FR116) > M63o-AC3: a job-request rewrite that fails its attempts does not pause the feature; the planned request is used [0.82ms]
+error: expect(received).toEqual(expected)
+- Expected  - 8
++ Received  + 1
+(fail) every pause offers a way on (M63o, FR116) > M63o-AC3: every pause driven above offers try again and never only stop or nothing [0.31ms]
+ 1 pass
+ 8 fail

@@ -134,7 +134,8 @@ export async function onFeatureJobApproved(deps: FeatureApprovalDeps, job: Job):
     if (!fresh) return;
     deps.store.update(feature.id, { jobs: (fresh.jobs ?? []).map((j) => (j.id === job.id ? { ...j, outcome: "approved" as const, ended_at: endedAt } : j)) });
   };
-  const pause = (reason: string) => void deps.store.update(feature.id, { state: "paused", pause_reason: reason, paused_job: undefined, pause_choices: undefined });
+  const pause = (reason: string) =>
+    void deps.store.update(feature.id, { state: "paused", pause_reason: reason, paused_job: undefined, pause_step: "fast_forward", pause_choices: ["try_again", "stop"], pause_suggested: "try_again" });
   markApproved();
   // FR106: an approval of a job that is no longer the feature's business (feature over, or an older job) does nothing more.
   const after = deps.store.get(feature.id);
@@ -166,7 +167,14 @@ export async function onFeatureJobApproved(deps: FeatureApprovalDeps, job: Job):
   }
   const next = link.index + 1;
   const pauseUnmade = (error: unknown) =>
-    pause(`Job ${next} could not be made: ${error instanceof Error ? error.message : String(error)}`);
+    void deps.store.update(feature.id, {
+      state: "paused",
+      pause_reason: `Job ${next} could not be made: ${error instanceof Error ? error.message : String(error)}`,
+      paused_job: undefined,
+      pause_step: "make_job",
+      pause_choices: ["try_again", "stop"],
+      pause_suggested: "try_again",
+    });
   if (deps.makeJob) {
     // FR105: the rewrite is a long model call, so the next job is made in the background; the sign-off does not wait for it.
     void deps.makeJob(feature.id, next).catch(pauseUnmade);
@@ -213,7 +221,9 @@ export async function onFeatureJobEnded(deps: { store: FeatureStore }, job: Job)
         state: "paused",
         pause_reason: pauseWords(index, entry.title, job, outcome),
         paused_job: { index, job_id: job.id, outcome },
+        pause_step: "job",
         pause_choices: pauseChoices(feature.plan, index),
+        pause_suggested: "try_again",
       });
     }
     deps.store.update(feature.id, patch);
@@ -232,7 +242,9 @@ export function makeJobOf(deps: FeatureMoveDeps, featureId: string, index: numbe
       state: "paused",
       pause_reason: `Job ${index} could not be made: ${error instanceof Error ? error.message : String(error)}`,
       paused_job: undefined,
-      pause_choices: undefined,
+      pause_step: "make_job",
+      pause_choices: ["try_again", "stop"],
+      pause_suggested: "try_again",
     });
   if (deps.makeJob) {
     void deps.makeJob(featureId, index).catch(pauseUnmade);

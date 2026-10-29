@@ -317,7 +317,8 @@ describe("a paused feature is re-planned (M60-T4, FR106)", () => {
         expect(body.replan.rejections[k - 1].note).toBe(`Not that, try ${k}`);
       } else {
         expect(body.state).toBe("paused");
-        expect(body.pause_choices).toEqual(before.pause_choices);
+        expect(body.pause_choices).toEqual(["try_again", "stop"]);
+        expect(body.pause_step).toBe("re_plan");
         expect(body.paused_job).toEqual(before.paused_job);
         expect(body.replan).toBeUndefined();
       }
@@ -336,7 +337,8 @@ describe("a paused feature is re-planned (M60-T4, FR106)", () => {
     replies = ["{}", "{}", "{}"];
     expect((await post(`/v1/features/${id}/replan`)).status).toBe(200);
     const p = await waitFor(`/v1/features/${id}`, (x) => x.state === "paused", "paused");
-    expect(p.pause_choices).toEqual(before.pause_choices);
+    expect(p.pause_choices).toEqual(["try_again", "stop"]);
+    expect(p.pause_step).toBe("re_plan");
     expect(p.replan).toBeUndefined();
     expect(p.paused_job).toEqual(before.paused_job);
     featureStore.update(id, { state: "stopped" });
