@@ -1,0 +1,23 @@
+# M64-T13 bundle check (GET only) 2026-10-29T13:29:40Z; bundle host: runs = 2 pid = 39863 
+last mobile commit b037878b 2026-10-29T11:01:24Z
+manifest GET http://127.0.0.1:8081/ (expo-platform: ios) -> 200
+bundle GET (curl --max-time 180) -> 200, 4191623 bytes
+-- NEW M63s/M63t markers: non-test mobile/src .ts/.tsx matches at 079263b3 (old) / HEAD (new); occurrences in served bundle (expect >=1)
+feature-progress-popup	old=0	new=1	bundle=1
+feature-progress-close	old=0	new=1	bundle=1
+feature-state-button	old=0	new=1	bundle=1
+feature-card-state-button-	old=0	new=1	bundle=1
+feature-plan-no-check-	old=0	new=1	bundle=1
+feature-job-no-check-	old=0	new=1	bundle=1
+Check your answers	old=1	new=2	bundle=2
+feature-question-position	old=0	new=1	bundle=1
+Writing the missing checks failed	old=0	new=1	bundle=1
+the tidy-up passed every check	old=0	new=1	bundle=1
+-- T11 markers still in source
+featureJobChecks	new=4	bundle=4
+planJobChecks	new=3	bundle=4
+check_jobs	new=10	bundle=10
+jobs-tab-bar	new=1	bundle=1
+feature-card-arrow-	new=1	bundle=1
+Tap to hide its jobs	new=1	bundle=1
+FR111 (M63f)	new=1	bundle=1

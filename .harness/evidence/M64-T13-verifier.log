@@ -1,0 +1,475 @@
+== verifier log for M64-T13 ==
+date: 2026-10-29T13:32:08Z
+HEAD: 61d5c863 2026-10-29T13:29:07Z
+--- CMD 1: launchctl print server
+	state = running
+	runs = 29
+	pid = 40011
+		state = active
+		state = active
+exit=0
+--- CMD 2: launchctl print bundle-host
+	runs = 2
+	pid = 39863
+exit=0
+--- CMD 3: git log -1 server shared
+7356682b 2026-10-29T10:18:36Z
+exit=0
+--- CMD 4: GET /v1/features status
+200
+exit=0
+--- CMD 5: grep Verdict
+121:Verdict: NOT READY — server stale: pid 40011 started 2026-10-28T19:32:58Z, before 19 server/shared commits, newest 7356682b 2026-10-29T10:18:36Z; not restarted, owner 2026-10-29 "Check first, don't restart"
+exit=0
+--- CMD 6: server process start (UTC)
+Wed 28 Oct 19:32:58 2026    
+Wed 28 Oct 19:32:58 2026    
+--- CMD 7: server/shared commits newer than 2026-10-28T19:32:58Z
+      19
+7356682b 2026-10-29T10:18:36Z M63r C1: between calls a running feature's /live sentence follows its current job's state (Waiting for you / Job N is waiting to start / Job N is running), every branch unit-tested (review cycle 1 F1)
+f3f823bf 2026-10-29T10:15:40Z M63r C2: drop the vacuous final /live assertion from the AC4 disk test (review cycle 1 F2)
+a4cc1365 2026-10-29T10:09:37Z M63r T3: featureCommentary builds plain sentences, newest first, by code from the feature record (FR108), served by GET /v1/features/{id}/commentary (FeatureCommentaryResponse)
+c59b6344 2026-10-29T10:01:36Z M63r T2: GET /v1/features/{id}/live serves the running feature-model call's words, a running feature job's FR94 live words, or plain waiting words (FeatureLiveView); nothing reaches disk
+76824a63 2026-10-29T09:54:24Z M63r T1: feature-model calls keep their streamed thinking and answer words in memory per feature (FeatureLiveWords, JobService.featureLiveWords), returning exactly what they return today
+d2f7195d 2026-10-29T09:24:52Z M63q T2: the job record keeps each red/green task's stage results (task_stages: red, green, refactor with task, attempt, result, detail), served by GET /v1/jobs/{id}
+6178ce3e 2026-10-29T09:14:13Z M63q T1: after a red/green task's green commit, one short tidy-up capped by code (MAX_REFACTOR_TURNS 4), kept only if FR69's checks and the guard pass, otherwise thrown away; never fails or retries the task
+6cf00723 2026-10-29T08:19:05Z M63p C1: read the last planning request without Array.at so the server typecheck passes (review cycle 1, F1)
+--- CMD 8: first commit after start
+9c6a401a 2026-10-28T21:23:05Z
+--- CMD 9: routes status codes
+/v1/features 200
+/v1/jobs 200
+/v1/projects 200
+/v1/features/4327e359-279f-42b4-a746-cb91ac6dedb1 200
+/v1/features/4327e359-279f-42b4-a746-cb91ac6dedb1/live 404
+/v1/features/4327e359-279f-42b4-a746-cb91ac6dedb1/commentary 404
+--- CMD 10: save jobs/features/feature JSON
+jobs exit=0
+features exit=0
+feature exit=0
+token-count in saved files (must be 0):
+.harness/evidence/M64/features-T13.json:0
+.harness/evidence/M64/feature-4327e359-T13.json:0
+.harness/evidence/M64/jobs-T13.json:0
+--- CMD 11: ollama ps
+{"models":[{"name":"qwen3.8:27b","model":"qwen3.8:27b","size":18251209767,"digest":"22130167c4c20e20c7b71454612966ca8e8171e9b3cc8ab6ce8aa6cbfec79643","details":{"parent_model":"","format":"gguf","family":"qwen35","families":["qwen35"],"parameter_size":"27.3B","quantization_level":"Q4_K_M"},"expires_at":"2319-02-07T19:45:55.815193807Z","size_vram":18251209767,"context_length":32768}]}
+exit=0
+--- CMD 12: tailscale
+100.107.223.61  iphone-15-pro      ryandkenny1@  iOS    -                          
+exit=0
+--- CMD 13: kits and env
+kits/typescript/.gitignore
+kits/typescript/README.md
+kits/typescript/biome.json
+kits/typescript/cucumber.json
+kits/typescript/features/steps/.gitkeep
+kits/typescript/kit-placeholder.test.ts
+kits/typescript/package.json
+kits/typescript/src/.gitkeep
+kits/typescript/tsconfig.json
+exit=0
+0
+--- CMD 14: job state counts (T13 vs T11-after)
+approved=2
+ready_for_sign_off=57
+waiting_for_you=1
+["jobs","queue_mode"]
+
+--- CMD 15: features
+{"id":"4327e359-279f-42b4-a746-cb91ac6dedb1","state":"paused","waiting_for":null,"name":null,"project_id":null}
+{"id":"afee12a6-2d50-466e-8230-ebae45248827","state":"waiting_for_plan_approval","waiting_for":null,"name":null,"project_id":null}
+{"id":"45b340bf-72ef-42cb-b8ed-6846283d4507","state":"waiting_for_plan_approval","waiting_for":null,"name":null,"project_id":null}
+--- CMD 16: diff vs T11-after
+jobs diff exit=0
+features diff exit=1
+--- CMD 17: feature 4327e359 record
+{"id":"4327e359-279f-42b4-a746-cb91ac6dedb1","state":"paused","waiting_for":null,"pause_reason":"The feature model's checks did not fit the expected form 3 times: job 3 has no feature check.","pause_choices":null,"project_id":null,"name":null}
+
+--- CMD 18: feature file on disk (read-only)
+total 80
+drwx------  5 ryankenny  staff    160 28 Oct 19:58 .
+drwx------  9 ryankenny  staff    288 28 Oct 19:49 ..
+-rw-------  1 ryankenny  staff  18200 28 Oct 19:58 4327e359-279f-42b4-a746-cb91ac6dedb1.json
+-rw-------  1 ryankenny  staff   6310 28 Oct 09:16 45b340bf-72ef-42cb-b8ed-6846283d4507.json
+-rw-------  1 ryankenny  staff   8268 28 Oct 15:24 afee12a6-2d50-466e-8230-ebae45248827.json
+file: /Users/ryankenny/.phone-models/features/4327e359-279f-42b4-a746-cb91ac6dedb1.json
+{"id":"4327e359-279f-42b4-a746-cb91ac6dedb1","state":"paused","waiting_for":null,"pause_reason":"The feature model's checks did not fit the expected form 3 times: job 3 has no feature check.","pause_choices":null}
+
+--- CMD 19: features diff detail
+3a4,542
+>       "checks_proposals": [
+>         {
+>           "accepted": false,
+>           "answer": {
+>             "feature": "Frontend screen with header, text input, and submit button",
+>             "scenarios": [
+>               {
+>                 "given": [
+>                   {
+>                     "new_step": "the project has a tailwind.config file that is valid"
+>                   },
+>                   {
+>                     "new_step": "Tailwind CSS is listed as a dependency in package.json"
+>                   }
+>                 ],
+>                 "job": 1,
+>                 "label": "new",
+>                 "name": "Tailwind CSS is installed and base directives are present",
+>                 "then": [
+>                   {
+>                     "new_step": "it contains the three Tailwind directives: @tailwind base, @tailwind components, and @tailwind utilities"
+>                   }
+>                 ],
+>                 "when": [
+>                   {
+>                     "new_step": "I open src/index.css"
+>                   }
+>                 ]
+>               },
+--- CMD 20: queue_mode and non-idle jobs
+"start_at_once"
+{"id":"94f7e227-ab7a-488d-8fb9-4987fed36d7c","state":"waiting_for_you","waiting_for":"approval","project_id":null}
+approved
+ready_for_sign_off
+waiting_for_you
+--- CMD 21: bundle-check-T13.log head
+# M64-T13 bundle check (GET only) 2026-10-29T13:29:40Z; bundle host: runs = 2 pid = 39863 
+last mobile commit b037878b 2026-10-29T11:01:24Z
+manifest GET http://127.0.0.1:8081/ (expo-platform: ios) -> 200
+bundle GET (curl --max-time 180) -> 200, 4191623 bytes
+-- NEW M63s/M63t markers: non-test mobile/src .ts/.tsx matches at 079263b3 (old) / HEAD (new); occurrences in served bundle (expect >=1)
+feature-progress-popup	old=0	new=1	bundle=1
+feature-progress-close	old=0	new=1	bundle=1
+feature-state-button	old=0	new=1	bundle=1
+feature-card-state-button-	old=0	new=1	bundle=1
+feature-plan-no-check-	old=0	new=1	bundle=1
+feature-job-no-check-	old=0	new=1	bundle=1
+Check your answers	old=1	new=2	bundle=2
+feature-question-position	old=0	new=1	bundle=1
+Writing the missing checks failed	old=0	new=1	bundle=1
+the tidy-up passed every check	old=0	new=1	bundle=1
+-- T11 markers still in source
+featureJobChecks	new=4	bundle=4
+planJobChecks	new=3	bundle=4
+check_jobs	new=10	bundle=10
+jobs-tab-bar	new=1	bundle=1
+feature-card-arrow-	new=1	bundle=1
+Tap to hide its jobs	new=1	bundle=1
+FR111 (M63f)	new=1	bundle=1
+
+--- CMD 22: manifest + bundle GET (independent re-fetch, GET only)
+manifest 200
+bundle url: http://ryans-mac-studio.tailc3648a.ts.net:8081/expo-router.bundle?platform=ios&dev=false&hot=false&lazy=true&minify=true&transform.engine=hermes&transform.bytecode=1&transform.routerRoot=src%2Fapp&unstable_transformProfile=hermes-stable
+bundle 200 4191648 bytes
+--- CMD 23: marker counts in served bundle
+feature-progress-popup	1
+feature-progress-close	1
+feature-state-button	1
+feature-card-state-button-	1
+feature-plan-no-check-	1
+feature-job-no-check-	1
+feature-question-position	1
+Writing the missing checks failed	1
+the tidy-up passed every check	1
+featureJobChecks	4
+planJobChecks	4
+check_jobs	10
+jobs-tab-bar	1
+--- CMD 24: Phone labels section line numbers
+5:## Server
+13:## Routes
+19:## Running work
+26:## Feature 4327e359
+34:## Bundle host
+42:## Phone
+45:## Kits
+50:## Ollama
+53:## Phone labels
+--- CMD 25: label spot-check at HEAD (git grep HEAD, -F)
+## Try again (suggested)
+HEAD:mobile/src/ui/featureFinish.ts:48:  { choice: "try_again", label: "Try again (suggested)", suggested: true },
+## Carry on without it
+HEAD:mobile/src/ui/featureFinish.ts:49:  { choice: "carry_on", label: "Carry on without it", suggested: false },
+## Stop the feature
+HEAD:mobile/src/app/feature/[id].tsx:175:        text: "Stop the feature",
+HEAD:mobile/src/app/feature/[id].tsx:519:              <Text style={[styles.buttonText, font, { color: look.secondaryButtonText }]}>Stop the feature</Text>
+## Stop this feature?
+HEAD:mobile/src/ui/featureFinish.ts:84:export const STOP_CONFIRM_TITLE = "Stop this feature?";
+## Writing the missing checks failed
+HEAD:mobile/src/ui/featureFinish.ts:68:  checks_fixup: "Writing the missing checks failed",
+## Question ${
+HEAD:mobile/src/ui/jobQuestionFlow.ts:41:const positionText = (step: number, total: number) => `Question ${step + 1} of ${total}`;
+## That's enough, write the plan
+HEAD:mobile/src/api/client.ts:673:  /** FR102: "That's enough, write the plan" ends the questions. */
+HEAD:mobile/src/app/feature/[id].tsx:6: * with "That's enough, write the plan" on every step.
+HEAD:mobile/src/app/feature/[id].tsx:332:                That's enough, write the plan
+## Close
+HEAD:mobile/src/app/feature/[id].tsx:574:        onClose={setProgressOpen}
+HEAD:mobile/src/app/job/[id].tsx:834:        onRequestClose={() => setProgressOpen(closeProgressPopup())}
+HEAD:mobile/src/app/job/[id].tsx:845:              <Text style={[styles.buttonText, font, { color: look.secondaryButtonText }]}>Close</Text>
+HEAD:mobile/src/app/jobs.tsx:548:      <FeatureProgressPopup featureId={popupFeatureId} onClose={() => setPopupFeatureId(null)} client={clientRef.current} />
+## intervalMs ?? 2000
+HEAD:mobile/src/ui/featureProgressPopup.ts:73:  return createJobPoller<FeatureLiveView>({ ...opts, intervalMs: opts.intervalMs ?? 2000 });
+HEAD:mobile/src/ui/jobLiveWindow.ts:58:  return createJobPoller<JobLiveWords>({ ...opts, intervalMs: opts.intervalMs ?? 2000 });
+HEAD:mobile/src/ui/jobsScreen.ts:569:  const intervalMs = opts.intervalMs ?? 2000;
+## Thinking: 
+HEAD:mobile/src/ui/featureProgressPopup.ts:49:      return [`Thinking: ${state.thinking}`, `Answer: ${state.words}`];
+## Or type your own answer
+HEAD:mobile/src/app/feature/[id].tsx:253:                placeholder="Or type your own answer"
+HEAD:mobile/src/app/job/[id].tsx:441:              placeholder="Or type your own answer"
+## What should change?
+HEAD:mobile/src/app/feature/[id].tsx:406:                placeholder="What should change?"
+HEAD:mobile/src/app/job/[id].tsx:561:              placeholder="What should change?"
+HEAD:mobile/src/app/job/[id].tsx:761:              placeholder="What should change?"
+## Check these scenarios
+HEAD:mobile/src/app/job/[id].tsx:522:            <Text style={[styles.heading, font, { color: look.text }]}>Check these scenarios</Text>
+## Feature done
+HEAD:mobile/src/app/feature/[id].tsx:494:              <Text style={[styles.heading, font, { color: look.text }]}>Feature done</Text>
+## Nothing was merged or pushed.
+HEAD:mobile/src/ui/featureFinish.ts:97:    nothingMergedText: "Nothing was merged or pushed.",
+## Show progress
+HEAD:mobile/src/app/feature/[id].tsx:199:            accessibilityLabel="Show progress"
+HEAD:mobile/src/app/job/[id].tsx:367:            accessibilityLabel="Show progress"
+HEAD:mobile/src/app/jobs.tsx:330:                            accessibilityLabel="Show progress"
+## (suggested)
+HEAD:mobile/src/app/feature/[id].tsx:237:                    {o.suggested ? `${o.label} (suggested)` : o.label}
+HEAD:mobile/src/app/job/[id].tsx:425:                  {o.suggested ? `${o.label} (suggested)` : o.label}
+HEAD:mobile/src/ui/featureFinish.ts:48:  { choice: "try_again", label: "Try again (suggested)", suggested: true },
+HEAD:mobile/src/ui/jobQuestionFlow.ts:49:  return option.suggested ? `${option.label} (suggested)` : option.label;
+## Tap to hide its jobs
+HEAD:mobile/src/ui/featureCards.ts:145:  if (open) return "Tap to hide its jobs";
+## Ready for sign-off
+HEAD:mobile/src/app/job/[id].tsx:678:            <Text style={[styles.heading, font, { color: look.text }]}>Ready for sign-off</Text>
+HEAD:mobile/src/ui/jobsScreen.ts:28:  ready_for_sign_off: "Ready for sign-off",
+--- CMD 26: red/green/refactor lines and gating
+     1	/**
+     2	 * M51zzzg-T1 (FR93): the Job screen's progress pop-up, as pure logic.
+     3	 * `progressButtonShown` says whether the state line is a button; `jobCommentary` builds the read-only running commentary
+     4	 * (plain sentences, newest first) from the job record the phone already holds. It is built by code: no model call, no network.
+     5	 */
+     6	
+     7	import type { JobState, JobView } from "@shared/api";
+     8	import { STAGE_LABELS } from "./jobsScreen";
+     9	
+    10	/** FR93: the state line is a progress button only while the job is clarifying or running. */
+    11	export function progressButtonShown(state: JobState): boolean {
+    12	  return state === "clarifying" || state === "running";
+    13	}
+    14	
+    15	export interface CommentaryLine {
+    16	 * Returns null for a stage and result pair that has no sentence.
+    17	 */
+    18	function stageText(s: TaskStage): string | null {
+    19	  const who = `Task ${s.task + 1}`;
+    20	  const d = firstLine(s.detail);
+    21	  const sentBack = (stage: string) => (d === "" ? `${who}: ${stage}, sent back` : `${who}: ${stage}, sent back - ${d}`);
+    22	  switch (`${s.stage}:${s.result}`) {
+    23	    case "red:passed": return `${who}: red, the new test fails as expected`;
+    24	    case "red:failed": return sentBack("red");
+    25	    case "green:passed": return `${who}: green, the checks pass and the task is committed`;
+    26	    case "green:failed": return sentBack("green");
+    27	    case "refactor:kept": return `${who}: refactor, the tidy-up passed every check and was kept`;
+    28	    case "refactor:thrown_away": return `${who}: refactor, the tidy-up failed a check and was thrown away; the green commit stands`;
+    29	    case "refactor:unchanged": return `${who}: refactor, nothing to tidy`;
+    30	    default: return null;
+    31	  }
+    32	}
+    33	
+--- CMD 27: remaining label and route checks at HEAD
+mobile/src/app/feature/[id].tsx:321:                <Text style={[styles.buttonText, font, { color: look.onAccent }]}>Send</Text>
+mobile/src/app/feature/[id].tsx:574:        onClose={setProgressOpen}
+mobile/src/ui/FeatureProgressPopupView.tsx:27:  onClose: (open: false) => void;
+mobile/src/ui/FeatureProgressPopupView.tsx:31:export function FeatureProgressPopup({ featureId, onClose, client }: FeatureProgressPopupProps) {
+mobile/src/ui/FeatureProgressPopupView.tsx:73:      onRequestClose={() => onClose(closeFeaturePopup())}
+mobile/src/ui/FeatureProgressPopupView.tsx:80:            onPress={() => onClose(closeFeaturePopup())}
+mobile/src/ui/FeatureProgressPopupView.tsx:84:            <Text style={[styles.buttonText, font, { color: look.secondaryButtonText }]}>Close</Text>
+mobile/src/ui/FeatureProgressPopupView.tsx:87:        <ScrollView style={styles.popupPart} contentContainerStyle={styles.content} testID="feature-progress-commentary">
+mobile/src/ui/FeatureProgressPopupView.tsx:97:          testID="feature-progress-live"
+mobile/src/ui/featureFinish.ts:50:  { choice: "skip", label: "Skip this job", suggested: false },
+mobile/src/ui/featureFinish.ts:51:  { choice: "replan", label: "Re-plan the rest", suggested: false },
+mobile/src/ui/featureFinish.ts:96:    branchText: `Feature branch: ${f.branch !== undefined && f.branch !== "" ? f.branch : "unknown"}`,
+## Tap to show its
+HEAD:mobile/src/ui/featureCards.ts:146:  return jobCount === 1 ? "Tap to show its 1 job" : `Tap to show its ${jobCount} jobs`;
+--- CMD 28: server routes and pause choices at HEAD
+HEAD:server/src/http/featureRoutes.ts:41:const MAKE_JOB_PAUSE = { pause_step: "make_job", pause_choices: ["try_again", "stop"], pause_suggested: "try_again" } as const satisfies Partial<Feature>;
+HEAD:server/src/http/featureRoutes.ts:42:const CLEAR_PAUSE = { pause_reason: undefined, pause_choices: undefined, pause_step: undefined, pause_suggested: undefined } as const;
+HEAD:server/src/http/featureRoutes.ts:213:      pause_choices: undefined,
+HEAD:server/src/http/featureRoutes.ts:278:      path: "/v1/features/{id}",
+HEAD:server/src/http/featureRoutes.ts:289:      path: "/v1/features/{id}/live",
+HEAD:server/src/http/featureRoutes.ts:306:      path: "/v1/features/{id}/commentary",
+HEAD:server/src/http/featureRoutes.ts:315:      path: "/v1/features/{id}/answers",
+HEAD:server/src/http/featureRoutes.ts:352:      path: "/v1/features/{id}/enough",
+HEAD:server/src/http/featureRoutes.ts:369:      path: "/v1/features/{id}/plan/approve",
+HEAD:server/src/http/featureRoutes.ts:427:      path: "/v1/features/{id}/plan/reject",
+HEAD:server/src/http/featureRoutes.ts:448:            return json(store.update(feature.id, { state: "paused", pause_reason: "The re-planned list of jobs was rejected 3 times.", pause_step: "re_plan", pause_choices: ["try_again", "stop"], pause_suggested: "try_again", replan: undefined }));
+HEAD:server/src/http/featureRoutes.ts:466:      path: "/v1/features/{id}/replan",
+HEAD:server/src/http/featureRoutes.ts:470:        if (feature.state !== "paused" || !feature.paused_job || !feature.plan || feature.plan.too_big || !feature.pause_choices?.includes("replan")) {
+HEAD:server/src/http/featureRoutes.ts:480:      path: "/v1/features/{id}/stop",
+HEAD:server/src/http/featureRoutes.ts:506:              pause_choices: undefined,
+HEAD:server/src/http/featureRoutes.ts:535:      path: "/v1/features/{id}/try-again",
+HEAD:server/src/http/featureRoutes.ts:604:      path: "/v1/features/{id}/carry-on",
+HEAD:server/src/http/featureRoutes.ts:628:      path: "/v1/features/{id}/skip",
+HEAD:server/src/http/featureRoutes.ts:10:import { legacyPauseStep } from "../jobs/featureLegacyPause";
+HEAD:server/src/http/featureRoutes.ts:225:    const legacy = legacyPauseStep(feature);
+HEAD:server/src/jobs/featureJobs.ts:22:export function pauseChoices(plan: FeaturePlan, index: number): Array<"try_again" | "skip" | "replan" | "stop"> {
+HEAD:server/src/jobs/featureJobs.ts:238:        pause_choices: pauseChoices(feature.plan, index),
+HEAD:server/src/jobs/featureLegacyPause.ts:6:import { pauseChoices } from "./featureJobs";
+HEAD:server/src/jobs/featureLegacyPause.ts:44:export function legacyPauseStep(feature: Feature): LegacyPause | null {
+HEAD:server/src/jobs/featureLegacyPause.ts:47:    return { pause_step: "job", pause_choices: pauseChoices(feature.plan, feature.paused_job.index), pause_suggested: "try_again" };
+--- CMD 29: featureLegacyPause.ts head
+     1	/**
+     2	 * M63o / FR116 *Already paused*: a feature saved as `paused` before FR116 holds only a `pause_reason` (no step, no choices). This reads
+     3	 * the step from the reason's words and gives the choices that step offers, so no paused feature is left with only "stop".
+     4	 */
+     5	
+     6	import { pauseChoices } from "./featureJobs";
+     7	import type { Feature, FeaturePauseStep } from "./featureStore";
+     8	
+     9	/** What a legacy pause is given: the step and the choices it offers (suggested is always "try_again"). */
+    10	export interface LegacyPause {
+    11	  pause_step: FeaturePauseStep;
+    12	  pause_choices: NonNullable<Feature["pause_choices"]>;
+    13	  pause_suggested: "try_again";
+    14	}
+    15	
+    16	const TRY_CARRY_STOP = ["try_again", "carry_on", "stop"] as const;
+    17	const TRY_STOP = ["try_again", "stop"] as const;
+    18	
+    19	/** True when a paused feature has no usable choices: none, or only stop. */
+    20	function lacksChoices(feature: Feature): boolean {
+    21	  const choices = feature.pause_choices;
+    22	  return !choices || choices.length === 0 || (choices.length === 1 && choices[0] === "stop");
+    23	}
+    24	
+    25	/** The step the reason's words name, or null when they name none. */
+    26	function stepOfReason(feature: Feature): FeaturePauseStep | null {
+    27	  const reason = feature.pause_reason ?? "";
+    28	  if (/^The feature model's checks did not fit the expected form/.test(reason) || /checks fix-up/.test(reason)) {
+    29	    return (feature.checks_proposals ?? []).some((p) => Array.isArray(p.jobs) && p.jobs.length > 0) ? "checks_fixup" : "plan";
+    30	  }
+    31	  if (/^The feature model's plan did not fit/.test(reason) || /^The feature plan could not/.test(reason) || /^The feature's plan can no longer be found/.test(reason)) return "plan";
+    32	  if (/^The feature model's question did not fit/.test(reason) || /^The feature questions could not be asked/.test(reason) || /^The feature model could not be asked/.test(reason)) return "questions";
+    33	  if (/^The feature branch could not be moved on/.test(reason)) return "fast_forward";
+    34	  if (/could not be made/.test(reason)) return "make_job";
+    35	  if (/^The project ".*" can no longer be found\.?$/.test(reason)) return "plan";
+    36	  return null;
+    37	}
+    38	
+    39	/**
+    40	 * The step and choices for a feature paused with only a reason; null when the feature is not paused, or already has choices.
+    41	 * A `paused_job` makes it a job pause with FR106's choices; otherwise the reason's words decide; an unknown reason is "plan"
+    42	 * before the feature has a branch and "make_job" after it.
+    43	 */
+    44	export function legacyPauseStep(feature: Feature): LegacyPause | null {
+    45	  if (feature.state !== "paused" || !lacksChoices(feature)) return null;
+    46	  if (feature.paused_job && feature.plan && !feature.plan.too_big) {
+    47	    return { pause_step: "job", pause_choices: pauseChoices(feature.plan, feature.paused_job.index), pause_suggested: "try_again" };
+    48	  }
+    49	  const step = stepOfReason(feature) ?? (feature.branch ? "make_job" : "plan");
+    50	  const choices = step === "questions" || step === "checks_fixup" ? TRY_CARRY_STOP : TRY_STOP;
+    51	  return { pause_step: step, pause_choices: [...choices], pause_suggested: "try_again" };
+    52	}
+--- CMD 30: where legacy pause is applied at HEAD
+   205	      const latest = latestEntriesByIndex(feature);
+   206	      const jobs = latest.map((j) => jobService?.get(j.id) ?? null).filter((j): j is Job => j !== null);
+   207	      note = await buildHandoffNote({ folder, feature: { ...feature, jobs: latest }, jobs, nextIndex: paused.index });
+   208	    } catch (error) {
+   209	      return fail("replan_failed", `The handoff note could not be made: ${error instanceof Error ? error.message : String(error)}`, 409);
+   210	    }
+   211	    const planning = store.update(feature.id, {
+   212	      state: "planning",
+   213	      pause_choices: undefined,
+   214	      pause_step: undefined,
+   215	      pause_suggested: undefined,
+   216	      replan: { from_index: paused.index, reason: feature.pause_reason ?? "", handoff_note: note, rejections: [], started_at: new Date().toISOString() },
+   217	      ...patch,
+   218	    });
+   219	    startPlan(feature.id);
+   220	    return json(planning);
+   221	  };
+   222	  // FR108: a restart cut off any feature-model call in flight; nothing is waiting for the Mac any more, and the call is made again.
+   223	  for (const feature of store.list()) {
+   224	    // M63o / FR116 *Already paused*: a pause saved with only a reason gets the step and choices its reason names, once.
+   225	    const legacy = legacyPauseStep(feature);
+   226	    if (legacy) store.update(feature.id, legacy);
+   227	    if (feature.waiting_for_mac) store.update(feature.id, { waiting_for_mac: false });
+   228	    if (feature.state === "asking") askNext(feature.id);
+   229	    else if (feature.state === "planning") startPlan(feature.id);
+   230	  }
+   231	  return [
+   232	    {
+--- CMD 31: pause choice labels featureFinish.ts 45-53 at HEAD
+    45	}
+    46	
+    47	const PAUSE_ORDER: PauseChoiceView[] = [
+    48	  { choice: "try_again", label: "Try again (suggested)", suggested: true },
+    49	  { choice: "carry_on", label: "Carry on without it", suggested: false },
+    50	  { choice: "skip", label: "Skip this job", suggested: false },
+    51	  { choice: "replan", label: "Re-plan the rest", suggested: false },
+    52	];
+    53	
+--- CMD 32: feature on disk checks_proposals job counts and pause fields
+{"state":"paused","pause_reason":"The feature model's checks did not fit the expected form 3 times: job 3 has no feature check.","pause_step":null,"pause_choices":null,"checks_proposals_len":3,"proposals_with_jobs":[4,4,4]}
+--- CMD 33: T11 and T13 features state for 4327e359 (served) pause fields
+{"state":"paused","pause_reason":"The feature model's checks did not fit the expected form 3 times: job 3 has no feature check.","pause_step":null,"pause_choices":null,"pause_suggested":null}
+--- CMD 34: running-job check: count jobs with running/queued/clarifying/planning states in jobs-T13
+0
+--- CMD 35: T11-after vs T13 job/feature count
+60
+60
+{"id":"94f7e227-ab7a-488d-8fb9-4987fed36d7c","state":"waiting_for_you","waiting_for":"approval"}
+features
+
+2
+3
+--- CMD 36: jobProgress commentary wiring at HEAD
+   140	}
+   141	
+   142	/**
+   143	 * The running commentary, newest first. Ties keep the order things were recorded, latest first. Read-only: the job is not changed.
+   144	 * Each fact has one source: a section of the record is told only when no event of the matching kind already tells it.
+   145	 */
+   205	    add(c.at, `${who}: ran ${what} (${c.command}) — ${c.exit_status === 0 ? "passed" : `failed (exit ${c.exit_status})`}`);
+   206	  }
+   207	  for (const s of job.task_stages ?? []) {
+   208	    const text = stageText(s);
+   209	    if (text !== null) add(s.at, text);
+   210	  }
+   211	
+   212	  if (job.stage !== null && job.stage !== undefined) {
+   218	
+   219	  return out
+   220	    .map((line, i) => ({ line, i }))
+   221	    .sort((a, b) => (a.line.at < b.line.at ? 1 : a.line.at > b.line.at ? -1 : b.i - a.i))
+   222	    .map((x) => x.line);
+   223	}
+--- CMD 37: featureCommentary red/green/refactor words (server, HEAD)
+HEAD:server/src/jobs/featureCommentary.ts:3: * from the feature record, newest first. Entries are ordered by their own ISO time; an entry with no time of its own takes the nearest
+HEAD:server/src/jobs/featureCommentary.ts:53:    if (q.answer !== undefined) add(round?.answered_at ?? round?.at, `You answered "${q.answer}".`);
+matches=0
+--- CMD 38: readiness-T13-server exit and log
+1
+
+OK launchd: state=running pid=40011
+OK process-start: Wed 28 Oct 19:32:58 2026 (epoch 1793215978)
+OK commit: HEAD 557b178e47084835651ba52b0aafb55afa998404 descends from 5f73b8d
+FAIL started-after-head: process start 1793215978 not after HEAD commit time 1793278348
+OK server-reply: GET /v1/state -> 200
+OK job-model-config: /Users/ryankenny/.phone-models/job-model.json: model=qwen3-coder-next:latest num_ctx=32768
+OK ollama-version: 0.32.14
+OK model-installed: qwen3-coder-next:latest in /api/tags
+failures: 1
+
+--- CMD 39: mtimes of untracked non-.harness paths
+2026-10-24T10:17:28 reports/M51 series audit.md
+2026-10-24T05:23:20 reports/Model roles and upgrade options.md
+2026-10-24T05:21:06 research_notes/Model roles and upgrade options
+2026-10-29T13:31:21 .harness/evidence/M64/readiness-T13.md
+--- CMD 40: tracked-file changes
+       0
+?? "reports/M51 series audit.md"
+?? "reports/Model roles and upgrade options.md"
+?? "research_notes/Model roles and upgrade options/claude_tier_routing.md"
+?? "research_notes/Model roles and upgrade options/job_model_candidates.md"
+?? "research_notes/Model roles and upgrade options/review_chat_research_models.md"
+?? "research_notes/Model roles and upgrade options/runtime_reliability_levers.md"
