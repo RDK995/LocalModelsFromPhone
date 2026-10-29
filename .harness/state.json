@@ -43983,11 +43983,45 @@
               "result": "PASS",
               "detail": "verifier 19 pass 0 fail, tsc exit 0, Tests Weakened NO, existing tests edited none",
               "artifact": ".harness/evidence/M63t-T1-verifier.log",
-              "commit": null
+              "commit": "dbf2ab4e"
             }
           ],
           "status": "ACCEPTED",
           "evidence": ".harness/evidence/M63t-T1-verifier.log",
+          "commit": "dbf2ab4e"
+        },
+        {
+          "id": "M63t-T2",
+          "title": "feature screen state line and Features tab card state words open the feature progress pop-up",
+          "packet": ".harness/tasks/M63t-T2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "one shared Modal component wired into two screens with polling while open; source-structure oracle"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "FAIL",
+              "detail": "packet defect: named component file FeatureProgressPopup.tsx collided case-insensitively with T1's featureProgressPopup.ts (T1 unit test imported react-native; tsc TS2305); packet corrected to FeatureProgressPopupView.tsx",
+              "artifact": ".harness/evidence/M63t-T2-worker.log",
+              "commit": null
+            },
+            {
+              "attempt": 4,
+              "tier": "Top",
+              "model": "opus",
+              "result": "PASS",
+              "detail": "Escalated: ladder rung after failed Mid attempt. Verifier 39 pass 0 fail across 6 files, tsc exit 0, Tests Weakened NO, existing tests edited none; nested card state press not exercised at runtime (structure oracle only)",
+              "artifact": ".harness/evidence/M63t-T2-verifier.log",
+              "commit": null
+            }
+          ],
+          "status": "ACCEPTED",
+          "evidence": ".harness/evidence/M63t-T2-verifier.log",
           "commit": null
         }
       ],

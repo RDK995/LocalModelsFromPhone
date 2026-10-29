@@ -24,6 +24,8 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useHeaderHeight } from "expo-router/react-navigation";
 import type { FeatureView } from "@shared/api";
 import { useLook } from "@/ui/useLook";
+import { FeatureProgressPopup } from "@/ui/FeatureProgressPopupView";
+import { openFeaturePopup } from "@/ui/featureProgressPopup";
 import { getToken } from "@/api/secureStoreToken";
 import { createAPIClient } from "@/api/expoFetchClient";
 import {
@@ -75,6 +77,7 @@ export default function FeatureScreen() {
   const [actionError, setActionError] = useState<string | null>(null);
   const [flow, setFlow] = useState<QuestionFlow>(startQuestionFlow());
   const [note, setNote] = useState("");
+  const [progressOpen, setProgressOpen] = useState(false);
 
   const round = feature === null ? null : waitingRound(feature);
   const roundKey = feature === null || round === null ? "" : `${feature.id}:${round.round}`;
@@ -190,9 +193,16 @@ export default function FeatureScreen() {
           <Text style={[styles.title, font, { color: look.text }]}>
             {feature.title !== "" ? feature.title : feature.description}
           </Text>
-          <Text style={[styles.line, font, { color: look.accent }]} testID="feature-state">
-            {featureStateLabel(feature)}
-          </Text>
+          <TouchableOpacity
+            onPress={() => setProgressOpen(openFeaturePopup())}
+            accessibilityRole="button"
+            accessibilityLabel="Show progress"
+            testID="feature-state-button"
+          >
+            <Text style={[styles.line, font, { color: look.accent }]} testID="feature-state">
+              {featureStateLabel(feature)}
+            </Text>
+          </TouchableOpacity>
           {notice !== null && (
             <Text style={[styles.line, font, { color: look.textSecondary }]} testID="feature-notice">
               {notice}
@@ -559,6 +569,11 @@ export default function FeatureScreen() {
           )}
         </ScrollView>
       </KeyboardAvoidingView>
+      <FeatureProgressPopup
+        featureId={progressOpen ? feature.id : null}
+        onClose={setProgressOpen}
+        client={clientRef.current}
+      />
     </SafeAreaView>
   );
 }

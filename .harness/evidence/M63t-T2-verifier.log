@@ -1,0 +1,43 @@
+=== VERIFIER LOG M63t-T2 ===
+commit: dbf2ab4e7019b5300a2b43f390e5146fdc78856c
+date: Thu 29 Oct 2026 11:00:33 GMT
+
+=== git status --porcelain ===
+ M .harness/tasks/M63t-T2.md
+ M mobile/src/app/feature/[id].tsx
+ M mobile/src/app/jobs.tsx
+?? .harness/evidence/M63t-T2-verifier.log
+?? .harness/evidence/M63t-T2-worker.log
+?? .harness/tasks/M63t-T3.md
+?? mobile/src/app-routing/featureProgressPopup.structure.test.ts
+?? mobile/src/ui/FeatureProgressPopupView.tsx
+?? "reports/M51 series audit.md"
+?? "reports/Model roles and upgrade options.md"
+?? "research_notes/Model roles and upgrade options/"
+
+=== git diff --name-only dbf2ab4e ===
+.harness/tasks/M63t-T2.md
+mobile/src/app/feature/[id].tsx
+mobile/src/app/jobs.tsx
+
+=== Step 1: packet Tests command (exact) ===
++ cd /Users/ryankenny/Projects/CodingHarnessv2/mobile && bun test src/app-routing/featureProgressPopup.structure.test.ts src/app-routing/featureScreen.structure.test.ts src/app-routing/featureCards.structure.test.ts src/app-routing/featureCardsLook.structure.test.ts src/app-routing/jobProgressPopup.structure.test.ts src/ui/featureProgressPopup.test.ts && bunx tsc --noEmit
+bun test v1.4.0 (1381054db)
+
+ 39 pass
+ 0 fail
+ 165 expect() calls
+Ran 39 tests across 6 files. [15.00ms]
+EXIT_STATUS(packet chain)=0
+
+=== Step 2: bun test alone ===
+bun test v1.4.0 (1381054db)
+
+ 39 pass
+ 0 fail
+ 165 expect() calls
+Ran 39 tests across 6 files. [16.00ms]
+EXIT_STATUS(bun)=0
+
+=== Step 3: tsc alone ===
+EXIT_STATUS(tsc)=0

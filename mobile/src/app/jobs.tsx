@@ -32,6 +32,8 @@ import { useHeaderHeight } from "expo-router/react-navigation";
 import type { FeatureView, JobView, Project, QueueMode } from "@shared/api";
 import { useAppMode } from "@/ui/useAppMode";
 import { useLook } from "@/ui/useLook";
+import { FeatureProgressPopup } from "@/ui/FeatureProgressPopupView";
+import { openFeaturePopup } from "@/ui/featureProgressPopup";
 import { getToken } from "@/api/secureStoreToken";
 import { createAPIClient } from "@/api/expoFetchClient";
 import { showProjectsEntry } from "@/ui/projectsScreen";
@@ -110,6 +112,7 @@ export default function JobsScreen() {
   const [openCards, setOpenCards] = useState<ReadonlySet<string>>(() => new Set(INITIAL_OPEN_CARDS));
   const [openPlanned, setOpenPlanned] = useState<ReadonlySet<string>>(() => new Set());
   const [features, setFeatures] = useState<FeatureView[]>([]);
+  const [popupFeatureId, setPopupFeatureId] = useState<string | null>(null);
   const [featureDescription, setFeatureDescription] = useState("");
   const [featureError, setFeatureError] = useState<string | null>(null);
   const [isCreatingFeature, setIsCreatingFeature] = useState(false);
@@ -318,9 +321,19 @@ export default function JobsScreen() {
                       </View>
                       <View style={{ flexDirection: "row", justifyContent: "space-between" }} testID={`feature-card-status-row-${card.id}`}>
                         <View style={styles.cardStatusLeft}>
-                          <Text style={[styles.rowMeta, font, { color: look.accent }]} testID={`feature-card-state-${card.id}`}>
-                            {card.stateWords}
-                          </Text>
+                          <TouchableOpacity
+                            onPress={() => {
+                              openFeaturePopup();
+                              setPopupFeatureId(card.id);
+                            }}
+                            accessibilityRole="button"
+                            accessibilityLabel="Show progress"
+                            testID={`feature-card-state-button-${card.id}`}
+                          >
+                            <Text style={[styles.rowMeta, font, { color: look.accent }]} testID={`feature-card-state-${card.id}`}>
+                              {card.stateWords}
+                            </Text>
+                          </TouchableOpacity>
                           {card.waitingWords !== null && (
                             <Text style={[styles.rowMeta, font, { color: look.danger }]} testID={`feature-card-waiting-${card.id}`}>
                               {card.waitingWords}
@@ -532,6 +545,7 @@ export default function JobsScreen() {
           </View>
         )}
       </KeyboardAvoidingView>
+      <FeatureProgressPopup featureId={popupFeatureId} onClose={() => setPopupFeatureId(null)} client={clientRef.current} />
     </SafeAreaView>
   );
 }
