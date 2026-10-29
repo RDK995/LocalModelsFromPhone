@@ -1,0 +1,19 @@
+# M64-T14 bundle check (GET only) 2026-10-29T13:56:27Z; bundle host:  runs = 2 pid = 39863 
+last mobile commit b037878b 2026-10-29T11:01:24Z
+manifest GET http://127.0.0.1:8081/ (expo-platform: ios) -> 200
+bundle GET (curl --max-time 180) -> 200 4191623 bytes
+-- markers (served bundle counts; T13 expected >=1)
+feature-progress-popup	bundle=1
+feature-progress-close	bundle=1
+feature-state-button	bundle=1
+feature-card-state-button-	bundle=1
+feature-plan-no-check-	bundle=1
+feature-job-no-check-	bundle=1
+Check your answers	bundle=2
+feature-question-position	bundle=1
+Writing the missing checks failed	bundle=1
+the tidy-up passed every check	bundle=1
+featureJobChecks	bundle=4
+check_jobs	bundle=10
+jobs-tab-bar	bundle=1
+Tap to hide its jobs	bundle=1
