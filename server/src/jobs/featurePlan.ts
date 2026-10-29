@@ -280,8 +280,9 @@ export const FEATURE_REPLAN_CHECKS_INSTRUCTION =
 export async function buildFeatureChecksPrompt(feature: Feature, folder: string, jobsDir: string, jobs: FeaturePlanJob[]): Promise<string> {
   const base = await buildFeatureQuestionPrompt(feature, folder, jobsDir);
   const parts = [base, `The job list:\n${jobListText(jobs)}`];
-  const notes = rejectedPlansText(feature);
-  if (notes) parts.push(`Plans the owner has already rejected, with their notes:\n${notes}`);
+  // FR119: the rejected plans' own jobs are planning material; only the owner's words about them go to the checks writer.
+  const notes = (feature.plan_rejections ?? []).map((r) => `- ${r.note}`);
+  if (notes.length > 0) parts.push(`The owner's notes on plans they rejected:\n${notes.join("\n")}`);
   return parts.join("\n\n");
 }
 
@@ -311,12 +312,8 @@ export async function buildFeatureReplanChecksPrompt(feature: Feature, folder: s
     "These feature checks are kept unchanged and must not be rewritten; give your checks other names:\n" + (keptText === "" ? "(none)" : keptText),
     `Write the feature checks ONLY for jobs ${from} to ${jobs.length}, the new jobs; each of them needs 1-2 checks, each naming its job number.`,
   ];
-  if (replan.rejections.length > 0) {
-    const text = replan.rejections
-      .map((r, i) => `Rejected list ${i + 1}:\n${r.proposed.map((j, k) => `${from + k}. ${j.title}: ${j.request}`).join("\n")}\nThe owner's note: ${r.note}`)
-      .join("\n\n");
-    parts.push(`New lists the owner has already rejected, with their notes:\n${text}`);
-  }
+  // FR119: only the owner's notes on the rejected new lists, not the lists' jobs.
+  if (replan.rejections.length > 0) parts.push(`The owner's notes on new lists they rejected:\n${replan.rejections.map((r) => `- ${r.note}`).join("\n")}`);
   return parts.join("\n\n");
 }
 

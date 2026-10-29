@@ -44235,11 +44235,36 @@
               "result": "PASS",
               "detail": "red: job_list undefined at checks call (re-plan red inferred from baseline code by verifier, not observed); verifier 35 pass 0 fail across 7 files, exit 0, Tests Weakened NO, existing tests edited none",
               "artifact": ".harness/evidence/M63u-T2-verifier.log",
-              "commit": null
+              "commit": "790db8ca"
             }
           ],
           "status": "ACCEPTED",
           "evidence": ".harness/evidence/M63u-T2-verifier.log",
+          "commit": "790db8ca"
+        },
+        {
+          "id": "M63u-T3",
+          "title": "checks, fix-up and re-plan checks writers start fresh: rejected plans'/lists' content dropped from checks prompts, owner's notes kept",
+          "packet": ".harness/tasks/M63u-T3.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "two prompt builders trimmed plus HTTP tests over three call paths"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "detail": "red: checks-call test failed on 'Rejected alpha' assertion; re-plan red inferred from baseline code (red run hit a 409 setup cascade); fix-up test passes on baseline (regression guard). Verifier 43 pass 0 fail across 7 files, exit 0, Tests Weakened NO, existing tests edited none",
+              "artifact": ".harness/evidence/M63u-T3-verifier.log",
+              "commit": null
+            }
+          ],
+          "status": "ACCEPTED",
+          "evidence": ".harness/evidence/M63u-T3-verifier.log",
           "commit": null
         }
       ],
