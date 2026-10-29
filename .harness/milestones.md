@@ -2416,7 +2416,7 @@ cd server && bun test src/http/featureChecksFixUp.test.ts src/jobs/featureChecks
 
 ## M63o — Every feature pause names the step that failed and offers a way on - try again, carry on without it where something can be left out, or stop - including features paused before this change
 
-Status: IN_PROGRESS
+Status: REVIEW
 
 ### Outcome
 
@@ -2445,10 +2445,15 @@ a551c3299b1841fe5de55a09696daf32c30c7041 on m63o-pause-way-on
 
 - M63o-T1 (commit 89427a0a): new server/src/http/featurePauseSteps.test.ts covers the stored-pause parts of M63o-AC1 (question step: try_again/carry_on/stop), M63o-AC2 (plan, re-plan rejected 3x, re-plan never fits, fast-forward: try_again/stop) and M63o-AC3 (job keeps FR106 choices; FR105 rewrite failure does not pause; no pause only stop) - .harness/evidence/M63o-T1-verifier.log. Try-again/carry-on routes (rest of AC1/AC2) and already-paused (AC4) not yet built.
 - Existing tests edited (AC121, owner OK 2026-10-29): server/src/http/featureReplan.test.ts 'M60-AC4: the 3rd rejected re-planned list returns the feature to paused, not to not agreed'; server/src/http/featureReplan.test.ts 'a re-plan whose reply never fits pauses the feature again with its choices'; server/src/http/featureReplanChecks.test.ts 'M63i-AC2: three checks answers that never fit pause the feature again with its choices' - pause_choices now ['try_again','stop'], pause_step 're_plan' added; nothing removed.
+- M63o-T2 (commit 9ab80a5f): new server/src/http/featurePauseWayOn.test.ts - M63o-AC1 try again at a failed question call (3 fresh attempts), carry on without it (questions_ended by owner, plan call with the answers so far), stop recorded; M63o-AC2 try again at a failed plan call (carry on refused 409), at a re-plan that never fits and one rejected 3 times (fresh re-plan from the paused job), at a failed fast-forward (tried again, goes on); make_job pause (branch not made) and try again; each choice in pause_decisions - .harness/evidence/M63o-T2-verifier.log
+- M63o-T3 (commit fac904f6): new server/src/http/featureAlreadyPaused.test.ts and server/src/jobs/featureLegacyPause.test.ts - M63o-AC4 a 4327e359-shaped fixture (paused on the checks form, reason only) served at checks_fixup with try_again/carry_on/stop; try again asks the fix-up for job 3 only; carry on gives no_check_jobs [3]; stop recorded; M63o-AC3 old-shaped plan, make-job and unknown-reason pauses never offer only stop - .harness/evidence/M63o-T3-verifier.log
 
 ### Validation
 
 - T1 focused: `cd server && bun test featurePauseSteps featureReplan featurePause featureChecksFixUp featureQuestion featureRetrySkip featureStop` exit 0, 99 pass 0 fail; `bunx tsc --noEmit -p .` exit 0 - .harness/evidence/M63o-T1-verifier.log
+- T2 focused: `cd server && bun test featurePauseWayOn featurePauseSteps featureReplan featurePause featureChecksFixUp featureQuestion featureRetrySkip featureStop featureRun featureApprove` exit 0, 108 pass 0 fail; tsc exit 0 - .harness/evidence/M63o-T2-verifier.log
+- T3 focused: `cd server && bun test featureAlreadyPaused featureLegacyPause featurePauseWayOn featurePauseSteps featureChecksFixUp featureReplan featurePause featureQuestion featureRetrySkip featureStop` exit 0, 120 pass 0 fail; tsc exit 0 - .harness/evidence/M63o-T3-verifier.log
+- Milestone validation for the reviewer (focused set only, owner policy; full suites at batch end in M63t): `cd server && bun test featureAlreadyPaused featureLegacyPause featurePauseWayOn featurePauseSteps featureChecksFixUp featureReplan featurePause featureQuestion featureRetrySkip featureStop featureRun featureApprove && bunx tsc --noEmit -p .`
 
 ### Review
 
@@ -2470,6 +2475,9 @@ a551c3299b1841fe5de55a09696daf32c30c7041 on m63o-pause-way-on
 - Owner OK 2026-10-29 (AC121), given directly by the owner: the three existing tests named in the BLOCKED entry above may be updated so a failed re-plan pauses with try again and stop only (pause_step re_plan), per FR116/M63o-AC2 - exactly these three: server/src/http/featureReplan.test.ts 'M60-AC4: the 3rd rejected re-planned list returns the feature to paused, not to not agreed'; server/src/http/featureReplan.test.ts 'a re-plan whose reply never fits pauses the feature again with its choices'; server/src/http/featureReplanChecks.test.ts 'M63i-AC2: three checks answers that never fit pause the feature again with its choices'. No other existing-test edit is covered. M63o back to IN_PROGRESS; T4 unblocked.
 - T1 - stored pause steps: Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS (89427a0a).
 - Handoff 2026-10-29 (CONTINUE, turn budget): T1 accepted (Mid attempt 3 PASS, commit 89427a0a). T4 (the three re-plan test updates) was folded into T1 as its red step, since T1 changes the re-plan pause those tests pin. Remaining: T2 (Mid) try-again routes per step (questions: re-run the question call with 3 fresh attempts; plan: re-run planning; re_plan: re-run the re-plan; fast_forward: retry the fast-forward then make the next job; make_job: re-attempt making the job/branch) plus POST carry-on for step questions (questions end, planning starts with answers so far), each choice in pause_decisions, stop records its decision; T2 must also add a test driving a make_job pause (verifier: no focused test drives those paths) and make the 'every pause' test in featurePauseSteps.test.ts stand alone if touched; T3 (Mid) already-paused features: derive the step from pause_reason when pause_choices is absent (4327e359-shaped fixture paused on the checks form -> try again, carry on, stop) in GET/list and the routes. Note: T1 changed plan-failure reason text to 'The feature plan could not be asked for: ...' and the 3rd re-plan rejection now sets reason 'The re-planned list of jobs was rejected 3 times.'
+- T2 - try-again/carry-on/stop routes per step: Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS (9ab80a5f).
+- T3 - already-paused features: Mid (ORDINARY_IMPLEMENTATION), attempt 3, PASS (fac904f6).
+- Implementation complete 2026-10-29, set REVIEW. Notes for review: (a) make_job try-again is tested only on the branch-not-made path, not a later job that could not be made; (b) try again at a failed re-plan uses the re-plan pause reason as replan.reason, so the original job-pause reason is not carried into the new re-plan prompt; (c) /carry-on at checks_fixup now sets no_check_jobs only when missing is non-empty (runFeaturePlan only creates checks_fixup with missing non-empty, so no observable change for new pauses); (d) worker saw a one-off featureRetrySkip failure (3 tests) under load, not reproduced by either verifier run.
 
 ## M63p — Every job task that changes source code first writes a failing unit test (red), then makes it pass and is committed (green); config-only tasks skip this
 
