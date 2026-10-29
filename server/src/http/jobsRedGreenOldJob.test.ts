@@ -130,7 +130,7 @@ const newTask = { goal: "shout the greeting", files: ["src/greet.ts"], test_file
 const reds = (job: any) => job.checks.filter((c: any) => c.check === "red");
 const planRequests = () => requests.filter((r) => r.format?.properties?.tasks);
 const workerRequests = () => requests.filter((r) => r.format?.properties?.action);
-const lastUser = (r: any) => r.messages.at(-1).content as string;
+const lastUser = (r: any) => r.messages[r.messages.length - 1].content as string;
 const git = (cwd: string, ...args: string[]) => Bun.spawnSync(["git", ...args], { cwd }).stdout.toString().trim();
 const recordOf = (id: string) => JSON.parse(readFileSync(join(jobsDir, `${id}.json`), "utf-8")) as any;
 
@@ -210,6 +210,7 @@ describe("a job made before the red/green change keeps the old rule (M63p-AC4, F
     expect(unitRed).toBeDefined();
     expect(unitRed.exit_status).not.toBe(0);
     expect(unitRed.task).toBe(0);
-    expect(JSON.stringify(planRequests().at(-1).format)).toContain("test_file");
+    const reqs = planRequests();
+    expect(JSON.stringify(reqs[reqs.length - 1].format)).toContain("test_file");
   }, 240000);
 });

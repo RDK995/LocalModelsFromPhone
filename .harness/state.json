@@ -43191,7 +43191,17 @@
           ]
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "CHANGES_REQUIRED",
+          "scope": "FULL",
+          "diff_range": "9bacc7758aa6a32857ea401cf999bde82c33de0b..7df193782cc177b856df8b5ac325b2bac5a61a51",
+          "artifact": ".harness/reviews/M63p-cycle1.md",
+          "validation_log": ".harness/evidence/M63p-review.log",
+          "pre_correction": "7df193782cc177b856df8b5ac325b2bac5a61a51"
+        }
+      ],
       "findings": [],
       "validation": [
         {
