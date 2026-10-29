@@ -44538,7 +44538,7 @@
         "FR120"
       ],
       "traces": "FR120, FR108, AC122, AC123",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "d6c0c7358033c99785dc6ddbde6d4880d26f029a on m63w-turned-down-answers-kept-batch-suites",
@@ -44557,7 +44557,13 @@
           "id": "M63w-AC2",
           "text": "End of batch (AC123): `cd server && bun run typecheck` and the full server suite (run in foreground groups, never backgrounded), and `cd mobile && bun run typecheck` and the full mobile `bun test` suite, pass with counts recorded; every existing test edited since M63u's Baseline pins the behaviour FR119-FR120 replace and is listed by file and test name in Evidence, and no other existing test was edited without the owner's OK.",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M63w-T3-verifier.log (server typecheck exit 0)",
+            ".harness/evidence/M63w-T2-server-suite.log (235 files, 2055 pass, 0 fail)",
+            ".harness/evidence/M63w-T2-mobile-typecheck.log (exit 0)",
+            ".harness/evidence/M63w-T2-mobile-suite.log (1458 pass, 0 fail)",
+            "existing tests edited since f4962183 listed by file and test name in milestones.md M63w Evidence"
+          ]
         }
       ],
       "tasks": [
@@ -44582,12 +44588,84 @@
             }
           ],
           "commit": "ea64f1d5"
+        },
+        {
+          "id": "M63w-T2",
+          "title": "batch-end typecheck and full server and mobile suites (measuring)",
+          "packet": ".harness/tasks/M63w-T2.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "run-and-record, no source change"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "FAIL",
+              "detail": "measurement complete: server suite 235 files 2055 pass 0 fail; mobile typecheck 0; mobile 1458 pass 0 fail; server typecheck exit 2 (featureJobListSaved.test.ts unused CHECKS3 references undefined farewellOf) -> fixed by T3",
+              "evidence": ".harness/evidence/M63w-T2-server-suite.log"
+            }
+          ]
+        },
+        {
+          "id": "M63w-T3",
+          "title": "remove unused CHECKS3 constant so server typecheck passes",
+          "packet": ".harness/tasks/M63w-T3.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "one-line removal of unused constant in a test file new in this batch"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "detail": "verifier: typecheck exit 0; featureJobListSaved 3 pass 0 fail; one deleted line",
+              "evidence": ".harness/evidence/M63w-T3-verifier.log"
+            }
+          ],
+          "commit": "9a851c84"
         }
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
-      "follow_ups": [],
+      "validation": [
+        {
+          "command": "cd server && bun test <31 files of .harness/tasks/M63w-T1.md> src/http/featureJobListSaved.test.ts",
+          "result": "PASS",
+          "artifact": ".harness/evidence/M63w-T1-verifier.log"
+        },
+        {
+          "command": "cd server && bun run typecheck",
+          "result": "PASS",
+          "artifact": ".harness/evidence/M63w-T3-verifier.log"
+        },
+        {
+          "command": "cd server && bun test <foreground groups per .harness/evidence/M63w-T2-server-groups.txt>",
+          "result": "PASS",
+          "artifact": ".harness/evidence/M63w-T2-server-suite.log"
+        },
+        {
+          "command": "cd mobile && bun run typecheck",
+          "result": "PASS",
+          "artifact": ".harness/evidence/M63w-T2-mobile-typecheck.log"
+        },
+        {
+          "command": "cd mobile && bun test",
+          "result": "PASS",
+          "artifact": ".harness/evidence/M63w-T2-mobile-suite.log"
+        }
+      ],
+      "follow_ups": [
+        "featureRewrite.ts turned-down answers not kept (outside FR120's list)",
+        "T1 question-round/plan tests assert reason via the retry message, not equality with a named detail"
+      ],
       "complexity_signals": [],
       "ordering_decision": "Planned 2026-10-29 after requirements commit ac88e091 (FR119-FR120, AC122-AC123, AC105 amended), inserted before M64 (suffixed after M63t, not renumbered). Order M63u (server: the job list saved in the feature record before any checks call; one fresh checks writer given only the description and answers, code map, step library, saved job list and saved checks, never the planning conversation; an answer form with room for 2 checks per job asked about, fix-up and re-plan forms sized to their jobs, a single job's own limit of 3 unchanged; a re-plan saves its new jobs first; AC122 saved-list and fresh-writer part) -> M63v (server: valid checks saved after every attempt, the next attempt asks only for jobs still without checks in a new conversation with a one-line note and without the turned-down answer; FR116's fix-up and pause unchanged; try again and a Mac restart carry on from the saved job list and checks without a new plan call; AC122 progress, retry, try-again and restart part) -> M63w (server: every turned-down feature-model answer - questions, plan, checks, fix-up, re-plan - keeps its text, thinking and reason in the record; AC122 FR120 part; then the batch's server and mobile typecheck and full suites, AC123) -> M64 (Mac readiness re-check plus a read-only check that test-frontend-4 has no sample code; a server restart is needed because M63u-M63w change server code and is asked for first and done only with the owner's OK; then the live phone redo starting with try again on paused feature a32f6a77 in test-frontend-4, AC105 amended 2026-10-29). The saved job list and the fresh, right-sized writer come first because they remove the exact live failure (every checks answer stopping after the 3rd check, so jobs 3-4 of a 4-job plan never get checks) and every later slice builds on the saved list; saving progress, clean retries and resuming after try again or a restart follow on that saved state; keeping turned-down answers touches every feature-model call and is independent of the checks flow, so it goes last with the batch-closing suites, as M63t did. No phone change is required by FR119-FR120; the mobile typecheck and suite run at batch end only.",
       "plan": null,
