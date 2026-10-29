@@ -2492,7 +2492,7 @@ Tasks:
 
 ## M63u — A feature's job list is saved before its checks are written, and one fresh checks writer with room for 2 checks per job fills a 4-job or 6-job plan
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2510,10 +2510,10 @@ C4, C7, C16
 
 ### Acceptance Criteria
 
-- [ ] **M63u-AC1**: Server tests with a scripted fake Ollama, driven through the feature HTTP routes, show a 4-job plan answered with 6 checks and a 6-job plan answered with 12 checks are accepted and reach plan approval (AC122).
-- [ ] **M63u-AC2**: Server tests show the answer form given to the checks call allows up to 2 checks per job asked about, the fix-up and re-plan checks forms are sized to the jobs they ask about, and a single job's own scenario proposal keeps its limit of 3 (AC122).
-- [ ] **M63u-AC3**: Server tests show the job list is in the feature record (read from the store when the fake Ollama receives the checks call) before the checks call runs, and a re-plan saves its new jobs in the record before their checks call (AC122).
-- [ ] **M63u-AC4**: Server tests show the messages of the checks call, the fix-up and the re-plan checks call hold no planning conversation - only the owner's description and answers, the code map, the step library phrases and scenario names, the saved job list and the checks already saved (AC122).
+- [x] **M63u-AC1**: Server tests with a scripted fake Ollama, driven through the feature HTTP routes, show a 4-job plan answered with 6 checks and a 6-job plan answered with 12 checks are accepted and reach plan approval (AC122).
+- [x] **M63u-AC2**: Server tests show the answer form given to the checks call allows up to 2 checks per job asked about, the fix-up and re-plan checks forms are sized to the jobs they ask about, and a single job's own scenario proposal keeps its limit of 3 (AC122).
+- [x] **M63u-AC3**: Server tests show the job list is in the feature record (read from the store when the fake Ollama receives the checks call) before the checks call runs, and a re-plan saves its new jobs in the record before their checks call (AC122).
+- [x] **M63u-AC4**: Server tests show the messages of the checks call, the fix-up and the re-plan checks call hold no planning conversation - only the owner's description and answers, the code map, the step library phrases and scenario names, the saved job list and the checks already saved (AC122).
 
 ### Baseline
 
@@ -2539,6 +2539,8 @@ Tasks:
 - Server typecheck and full suites deferred to batch end (M63w, AC123; owner 2026-10-18).
 
 ### Review
+
+- Cycle 1 (2026-10-29): PASS, whole milestone scope, diff f4962183..545794f1. Review tier: Mid (sonnet), reason: all tasks Mid-routed (T1, T2, T3). Per-criterion: M63u-AC1 PASS, M63u-AC2 PASS, M63u-AC3 PASS, M63u-AC4 PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer ran the 13 focused test files from Validation in one foreground call: 139 pass 0 fail, 866 expect calls; full suite and typecheck not run (owner 2026-10-18; deferred to M63w per AC123). AC123: no existing test file edited. Reviewer judged keeping the owner's rejection notes in the checks prompts reasonable (owner's words, not planning material); job_list not yet read or cleared is carried to M63v as a follow-up.
 
 ### Review Cycles
 

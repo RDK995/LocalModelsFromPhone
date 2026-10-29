@@ -44160,7 +44160,7 @@
         "FR119"
       ],
       "traces": "FR119, FR112, FR116, FR106, FR103, FR66, FR113, AC122, AC123",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "f49621831797cb5337f48e95a7375d1240d1a8c2 on m63u-saved-job-list-fresh-checks-writer",
@@ -44172,33 +44172,37 @@
         {
           "id": "M63u-AC1",
           "text": "Server tests with a scripted fake Ollama, driven through the feature HTTP routes, show a 4-job plan answered with 6 checks and a 6-job plan answered with 12 checks are accepted and reach plan approval (AC122).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "T1 (bbbe48ac): server/src/http/featureChecksRoom.test.ts 'M63u-AC1: a 4-job plan answered with 6 checks is accepted and reaches plan approval' and 'M63u-AC1: a 6-job plan answered with 12 checks ...' (scripted fake Ollama through /v1/features routes; plan.checks.scenarios.length 6 / 12, check_jobs cover every job). Verifier .harness/evidence/M63u-T1-verifier.log: 109 pass 0 fail, 7 files."
+            "T1 (bbbe48ac): server/src/http/featureChecksRoom.test.ts 'M63u-AC1: a 4-job plan answered with 6 checks is accepted and reaches plan approval' and 'M63u-AC1: a 6-job plan answered with 12 checks ...' (scripted fake Ollama through /v1/features routes; plan.checks.scenarios.length 6 / 12, check_jobs cover every job). Verifier .harness/evidence/M63u-T1-verifier.log: 109 pass 0 fail, 7 files.",
+            "reviewer cycle 1 (sonnet, whole milestone) per-criterion PASS; 13 focused test files 139 pass 0 fail (owner rule: focused only; full suites and typecheck deferred to M63w per AC123)"
           ]
         },
         {
           "id": "M63u-AC2",
           "text": "Server tests show the answer form given to the checks call allows up to 2 checks per job asked about, the fix-up and re-plan checks forms are sized to the jobs they ask about, and a single job's own scenario proposal keeps its limit of 3 (AC122).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "T1 (bbbe48ac): featureChecksRoom.test.ts 'M63u-AC2: the checks form allows 2 per job asked about (8 for 4 jobs, 12 for 6 jobs)', 'M63u-AC2: the fix-up form is sized to the jobs it asks about' (request maxItems sequence [6,6,6,2]), 'M63u-AC2: the re-plan checks form is sized to the new jobs' (2 new jobs -> 4), 'M63u-AC2: a single job's own scenario proposal keeps its limit of 3' (proposalSchema maxItems 3; checkProposal refuses 4). Source: proposalSchema(library, maxScenarios = MAX_SCENARIOS); featureChecksSchema(library, jobsAsked = MAX_FEATURE_JOBS) -> 2*jobsAsked. Verifier .harness/evidence/M63u-T1-verifier.log."
+            "T1 (bbbe48ac): featureChecksRoom.test.ts 'M63u-AC2: the checks form allows 2 per job asked about (8 for 4 jobs, 12 for 6 jobs)', 'M63u-AC2: the fix-up form is sized to the jobs it asks about' (request maxItems sequence [6,6,6,2]), 'M63u-AC2: the re-plan checks form is sized to the new jobs' (2 new jobs -> 4), 'M63u-AC2: a single job's own scenario proposal keeps its limit of 3' (proposalSchema maxItems 3; checkProposal refuses 4). Source: proposalSchema(library, maxScenarios = MAX_SCENARIOS); featureChecksSchema(library, jobsAsked = MAX_FEATURE_JOBS) -> 2*jobsAsked. Verifier .harness/evidence/M63u-T1-verifier.log.",
+            "reviewer cycle 1 (sonnet, whole milestone) per-criterion PASS; 13 focused test files 139 pass 0 fail (owner rule: focused only; full suites and typecheck deferred to M63w per AC123)"
           ]
         },
         {
           "id": "M63u-AC3",
           "text": "Server tests show the job list is in the feature record (read from the store when the fake Ollama receives the checks call) before the checks call runs, and a re-plan saves its new jobs in the record before their checks call (AC122).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "T2 (790db8ca): server/src/http/featureJobListSaved.test.ts 'M63u-AC3: a first plan's job list is in the persisted record when the checks call arrives, before plan is set, and a failed checks call keeps it' and 'M63u-AC3: a re-plan saves the whole kept+new list with replan_from before its checks call' (record read through a fresh FeatureStore inside the fake Ollama's chatReply). New Feature.job_list {at, title, jobs, replan_from?}. Verifier .harness/evidence/M63u-T2-verifier.log: 35 pass 0 fail, 7 files."
+            "T2 (790db8ca): server/src/http/featureJobListSaved.test.ts 'M63u-AC3: a first plan's job list is in the persisted record when the checks call arrives, before plan is set, and a failed checks call keeps it' and 'M63u-AC3: a re-plan saves the whole kept+new list with replan_from before its checks call' (record read through a fresh FeatureStore inside the fake Ollama's chatReply). New Feature.job_list {at, title, jobs, replan_from?}. Verifier .harness/evidence/M63u-T2-verifier.log: 35 pass 0 fail, 7 files.",
+            "reviewer cycle 1 (sonnet, whole milestone) per-criterion PASS; 13 focused test files 139 pass 0 fail (owner rule: focused only; full suites and typecheck deferred to M63w per AC123)"
           ]
         },
         {
           "id": "M63u-AC4",
           "text": "Server tests show the messages of the checks call, the fix-up and the re-plan checks call hold no planning conversation - only the owner's description and answers, the code map, the step library phrases and scenario names, the saved job list and the checks already saved (AC122).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "T3 (90ce27a3): server/src/http/featureChecksFreshWriter.test.ts 'M63u-AC4: the checks call after a rejected plan holds only ...', 'M63u-AC4: the fix-up holds only ...', 'M63u-AC4: the re-plan checks call after a rejected new list ...' (first attempt: exactly [system, user], the writer's own instruction, no plan/re-plan instruction, no rejected plan/list jobs, no handoff note/pause reason/'The jobs to replace'; user holds description, answer, code-map path, library phrase, 'The job list:', kept checks, owner's note). Verifier .harness/evidence/M63u-T3-verifier.log: 43 pass 0 fail, 7 files."
+            "T3 (90ce27a3): server/src/http/featureChecksFreshWriter.test.ts 'M63u-AC4: the checks call after a rejected plan holds only ...', 'M63u-AC4: the fix-up holds only ...', 'M63u-AC4: the re-plan checks call after a rejected new list ...' (first attempt: exactly [system, user], the writer's own instruction, no plan/re-plan instruction, no rejected plan/list jobs, no handoff note/pause reason/'The jobs to replace'; user holds description, answer, code-map path, library phrase, 'The job list:', kept checks, owner's note). Verifier .harness/evidence/M63u-T3-verifier.log: 43 pass 0 fail, 7 files.",
+            "reviewer cycle 1 (sonnet, whole milestone) per-criterion PASS; 13 focused test files 139 pass 0 fail (owner rule: focused only; full suites and typecheck deferred to M63w per AC123)"
           ]
         }
       ],
@@ -44279,7 +44283,26 @@
           "commit": null
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "FULL",
+          "diff_range": "f49621831797cb5337f48e95a7375d1240d1a8c2..545794f1",
+          "artifact": null,
+          "validation_log": null,
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          },
+          "note": "All four criteria graded PASS; reviewer ran the 13 focused test files from Validation in one foreground call: 139 pass 0 fail, 866 expect calls. Full suite and typecheck not run (owner rule; deferred to M63w). AC123: no existing test file edited. Reviewer judged keeping the owner's rejection notes in checks prompts reasonable; stale job_list carried to M63v as follow-up.",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "ALL_TASKS_MID",
+          "tier_note": "T1, T2, T3 all Mid (sonnet)."
+        }
+      ],
       "findings": [],
       "validation": [
         {
