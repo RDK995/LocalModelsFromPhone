@@ -131,6 +131,10 @@ job list, each job proves its own checks, and new projects start with no sample 
 call failed, and the owner asked for questions in back-to-back rounds, for every status to be
 tappable to see what the model is doing, and for red-green-refactor at unit level in every job,
 FR115–FR118.)
+(Amended 2026-10-29: at the next M64 phone run the feature paused again writing its checks: the
+checks answer form had room for only 3 checks, so on a 4-job plan jobs 3 and 4 never got any; the
+job list is now saved before checks are written, a fresh checks writer gets room for 2 checks per
+job, progress is saved after every attempt, and turned-down answers are kept, FR119–FR120.)
 
 ## Functional Requirements
 
@@ -1239,6 +1243,8 @@ FR115–FR118.)
     checks are shown and approved together as FR106 says.
   * *Phone:* the plan screen and the feature screen show each job's checks under that job.
   The feature record (FR108) keeps every checks call and every set of checks proposed.
+  (Amended 2026-10-29 by FR119: the job list is saved before the checks call, which starts fresh
+  with room for 2 checks per job, saves valid jobs' checks after every attempt and retries clean.)
 - [FR113] **Each feature job proves its own checks** (added 2026-10-28; amends FR104 and FR107).
   A feature job's scenario proposal (FR66) must contain that job's feature checks (FR112) word
   for word, labelled *new*; the model may add other scenarios as FR66 allows. A proposal that
@@ -1293,6 +1299,7 @@ FR115–FR118.)
     named in its pause reason (feature 4327e359 in test-frontend-3 shows try again, carry on
     without it, stop).
   The feature record keeps each fix-up call and each choice made.
+  (Amended 2026-10-29 by FR119: try again carries on from the saved job list and saved checks.)
 - [FR117] **See what a feature is doing** (added 2026-10-28, owner: "When any status has anything
   eg asking questions I need to be able to click on to see what the model is doing"). On the
   feature screen the state line is a button in every state, and on a Features tab card (FR109) so
@@ -1330,6 +1337,39 @@ FR115–FR118.)
   stage ("Task 2: red, the new test fails as expected"). FR71's job time budget is unchanged; if
   jobs run out of time under this rule, it is brought to the owner. Jobs already started when
   this ships finish under the old rule.
+- [FR119] **Checks fit every job, from a saved job list, with a fresh writer** (added 2026-10-29,
+  owner during the M64 phone run, after watching the checks call fail live: "Can we update the
+  jobs to store once done and then clear the context for the check writers. Then we store
+  progress and also have a fresh agent to write the checks based on the jobs"; amends FR112 and
+  FR116).
+  * *Job list saved first:* as soon as a plan call's job list is accepted (FR103, FR112), it is
+    saved in the feature record before any checks call runs. A failed checks call, a pause, try
+    again (FR116) or a Mac restart never makes the plan again; only a rejection with a note
+    (FR103) does. A re-plan (FR106) saves its new jobs the same way before their checks are
+    written.
+  * *One fresh writer for all jobs:* the checks call (and FR116's fix-up and FR106's re-plan
+    checks call) starts a new conversation given only the owner's description and answers, the
+    code map, the step library phrases and scenario names, the saved job list, and the checks
+    already saved; never the planning conversation. Its answer form has room for up to 2 checks
+    per job it is asked about (up to 12 for 6 jobs). FR112's rules for a good answer are
+    unchanged (1–2 per job, each naming its job, no duplicate names, FR66's form). A single job's
+    own scenario proposal (FR66, FR113) keeps its limit of 3.
+  * *Progress saved:* after every attempt, each job that got 1–2 valid checks has them saved in
+    the record at once and keeps them; the next attempt asks only for the jobs still without
+    checks.
+  * *Retries start clean:* each new attempt of a checks writer is a new conversation as above,
+    plus one short line saying what was wrong with the last answer (for example "job 3 had no
+    check"); it is not shown its whole turned-down answer. Question and plan calls retry as today.
+  * *When it keeps failing:* unchanged from FR116 – after 3 attempts the fix-up (3 attempts, for
+    the jobs still missing checks only), then the pause with try again, carry on without it and
+    stop. Try again carries on from the saved job list and saved checks.
+  * *Mac restart:* a feature that was writing checks when the Mac restarted carries on from the
+    saved job list and saved checks.
+- [FR120] **Turned-down answers are kept** (added 2026-10-29; adds to FR108). Whenever a
+  feature-model answer is turned down (questions, plan, checks, fix-up or re-plan), the feature
+  record keeps its full answer text, the model's thinking and the reason it was turned down, so a
+  failure can be looked at afterwards without watching it live. Accepted answers are recorded as
+  today.
 
 ## Acceptance Criteria
 
@@ -2140,6 +2180,12 @@ All proven against the live Mac Studio and Ollama, not mocks.
     state to see the pop-up, then stops it. During the run the owner answers questions in rounds,
     uses the pop-up while the feature asks, plans and runs, and sees red, green and refactor named
     for each job's tasks.)
+    (Amended 2026-10-29, FR119–FR120: redone after AC122–AC123 pass, with the owner's OK for the
+    server restart this needs and a read-only check that test-frontend-4 has no sample code. The
+    owner first checks the stuck feature 4327e359 in test-frontend-3 as above (unless already
+    done), then taps try again on the paused feature a32f6a77 in test-frontend-4 and takes it from
+    the plan check to *done*; its questions are already answered. A plan of more than 3 jobs is
+    the owner's call at plan approval: approve it or send it back.)
 106. **AC106** — Tabs and cards (FR109): mobile tests show the Jobs screen opens on the Features
     tab (from the menu and from a project tap), with Features left of Jobs and the filter applying
     to both; feature cards start closed and show title, per-job bar, state, "n of m checks pass"
@@ -2241,6 +2287,22 @@ All proven against the live Mac Studio and Ollama, not mocks.
     unit tests optional in a task; the 2-file cap counting test files) may be updated to
     FR115–FR118 (owner OK 2026-10-28); each such edit is listed by file and test name in the
     evidence. No other existing test is edited without the owner's OK.
+122. **AC122** — Saved jobs and a fresh checks writer (FR119, FR120): server tests with a scripted
+    fake Ollama show: a 4-job plan with 6 checks and a 6-job plan with 12 checks are accepted; the
+    answer form given to the checks call allows 2 checks per job asked about (fix-up and re-plan
+    forms sized to their jobs); the job list is in the record before the checks call runs; the
+    checks call's messages hold no planning conversation; an answer with jobs 1–2 valid and job 3
+    missing saves jobs 1–2's checks and the next attempt asks for job 3 only, in a new
+    conversation with a one-line note and without the turned-down answer; try again after a
+    pause and a Mac restart while writing checks both carry on from the saved jobs and checks
+    without a new plan call; a re-plan saves its new jobs before their checks call; a turned-down
+    answer leaves its text, thinking and reason in the record.
+123. **AC123** — End of batch for AC122: server typecheck and the full server suite, and mobile
+    typecheck and the full mobile suite, pass with counts recorded. Existing tests that pin the
+    replaced behaviour (feature checks capped at 3; a checks retry carrying its turned-down
+    answer; the job list stored only with its checks) may be updated to FR119–FR120 (owner OK
+    2026-10-29); each such edit is listed by file and test name in the evidence. No other existing
+    test is edited without the owner's OK.
 
 ## Constraints
 
@@ -3426,6 +3488,34 @@ All proven against the live Mac Studio and Ollama, not mocks.
   failure is retried by try again; a job-request rewrite failure keeps FR105's fallback; a re-plan
   rejected 3 times gets try again and stop; red allows typecheck errors caused only by unwritten
   code; the fix-up asks for every job when no answer was in the right overall form.
+
+- **2026-10-29 — Saved job list and a fresh checks writer; turned-down answers kept (FR119–FR120,
+  AC122–AC123, AC105 amended).** In the M64 phone redo (new project test-frontend-4, feature
+  a32f6a77, 4-job plan) the feature paused at the checks fix-up: "did not fit the expected form 3
+  times: job 4 has no feature check"; try again failed the same way. Owner: "On retry it looks
+  like it was doing a good job then cut off part way and failed again in the same way we need to
+  run a test on this with you monitoring". With the owner's OK ("Let me watch it live
+  (Recommended)") a one-off read-only watcher captured the live words
+  (`.harness/evidence/M64/owner-session-2026-10-29/`): the model planned 6 checks for 4 jobs but
+  every answer stopped after the third. Cause shown to the owner: the feature checks reuse a
+  single job's scenario form, capped at 3 (server/src/jobs/scenarios.ts MAX_SCENARIOS). Round 1:
+  "All at once, more room (Recommended)" (rejected: one job at a time); "Keep failed answers
+  (Recommended)" (rejected: keep every answer; keep nothing); plan size "Leave it to you
+  (Recommended)" (rejected: tell the AI to keep it small); redo "Try again on it (Recommended)"
+  (rejected: fresh from the start); old tests "Yes, update them (Recommended)" (rejected: ask
+  each time). At the first confirmation the owner chose "Change something": "Can we update the
+  jobs to store once done and then clear the context for the check writers. Then we store
+  progress and also have a fresh agent to write the checks based on the jobs". Shown to the
+  owner: the checks call already starts without the planning conversation, but the job list is
+  only saved together with its checks, and each retry carries the turned-down answer. Round 2:
+  "One fresh writer for all" (rejected: one fresh writer per job (Recommended)); retries "Clean
+  start, plus a one-line note (Recommended)" (rejected: completely clean; as now). Full
+  interpretation shown and agreed: "Yes, write it down (Recommended)", including the job list
+  saved before checks, progress saved after every attempt, try again and a Mac restart carrying
+  on from what is saved, FR116's fix-up and pause choices unchanged, a single job's limit of 3
+  unchanged, and the server restart needing the owner's OK. Made by Claude while writing (not
+  shown to the owner): the clean-retry rule applies to the checks, fix-up and re-plan checks
+  calls only; the kept turned-down answers cover every feature-model call.
 
 ## Open Questions
 
