@@ -142,7 +142,7 @@ export function main(env: Record<string, string | undefined> = process.env): voi
       featuresDir: env.PHONE_MODELS_FEATURES_DIR || DEFAULT_FEATURES_DIR,
       worktreesDir: env.PHONE_MODELS_WORKTREES_DIR || DEFAULT_WORKTREES_DIR,
       queueMode: parseQueueMode(env.PHONE_MODELS_JOB_QUEUE_MODE),
-      taskLimits: setupLimitMs === undefined ? { redGreen: true } : { setupLimitMs, redGreen: true },
+      taskLimits: setupLimitMs === undefined ? { redGreen: true, refactor: true } : { setupLimitMs, redGreen: true, refactor: true },
       loadJobModel: true,
       featureQuestions: true,
       featurePlanning: true,

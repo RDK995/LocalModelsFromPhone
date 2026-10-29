@@ -54,6 +54,8 @@ export const JOB_NUM_PREDICT = 4096;
 export const SHORT_FILE_LINES = 100;
 /** FR62(c), as recorded in requirements.md Decisions: per task at most 12 turns. */
 export const MAX_TASK_TURNS = 12;
+/** FR118 Refactor: the refactor conversation after a task's green commit gets at most 4 model turns (M63q). */
+export const MAX_REFACTOR_TURNS = 4;
 /** FR62(c), as recorded in requirements.md Decisions: per task at most 8 minutes wall clock. */
 export const MAX_TASK_WALL_MS = 8 * 60 * 1000;
 /** FR62(c) / FR71, as recorded in requirements.md Decisions: per task at most 5 attempts. */

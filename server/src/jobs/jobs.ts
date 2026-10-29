@@ -8,7 +8,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "fs";
 import { dirname, join } from "path";
 import type { OllamaChatClient } from "../generations/manager";
 import type { OllamaChatRequest, OllamaChatResponse } from "../ollama/client";
-import { JOB_MODEL, JOB_NUM_CTX, JOB_NUM_PREDICT, MAX_JOB_MS, MAX_SETUP_MS, MAX_TASK_ATTEMPTS, MAX_TASK_TURNS, MAX_TASK_WALL_MS, logJobCall, replyRecord, requestRecord, REVIEW_REPLY_CLIP_CHARS, type JobCallLog, type ReplySink } from "./jobModel";
+import { JOB_MODEL, JOB_NUM_CTX, JOB_NUM_PREDICT, MAX_JOB_MS, MAX_REFACTOR_TURNS, MAX_SETUP_MS, MAX_TASK_ATTEMPTS, MAX_TASK_TURNS, MAX_TASK_WALL_MS, logJobCall, replyRecord, requestRecord, REVIEW_REPLY_CLIP_CHARS, type JobCallLog, type ReplySink } from "./jobModel";
 import { LiveWords, type LiveWordsView } from "./liveWords";
 import { QUESTIONS_SCHEMA, validateQuestions, type Question } from "./jobQuestions";
 import { OllamaVersionGate, type StartVerdict } from "./jsonValidity";
@@ -28,7 +28,8 @@ import { readFeatureTexts, stepParameterProblems, stepParameterReason } from "./
 import { findStepTraps, stepTrapReason } from "./stepTraps";
 import { runFailFirst } from "./taskFailFirst";
 import { checkRedStage, usesRedGreen, type RedResult } from "./taskRedGreen";
-import { commitPaths, restoreAfterRejection, runGuard, sha256Of, violationText } from "./taskGuards";
+import { discardTidyUp, refactorMessage } from "./taskRefactor";
+import { changedPaths, commitPaths, restoreAfterRejection, runGuard, sha256Of, violationText } from "./taskGuards";
 import { failingScenarios } from "./failingScenarios";
 import { CHECK_TIMEOUT_MS, runFinalChecks, runTaskChecks, type CheckName } from "./taskChecks";
 import { allowedUnitTestCommands } from "./allowList";
@@ -370,6 +371,10 @@ export interface TaskLimits {
   featureWaitPollMs?: number;
   /** FR118: when on, every job first made by the service carries `task_rule: "red_green"` and is planned with a test file per task; default off. */
   redGreen?: boolean;
+  /** FR118 Refactor: when on, a red/green task gets one short tidy-up conversation after its green commit; default off. */
+  refactor?: boolean;
+  /** FR118 Refactor: model turns in the tidy-up conversation; defaults to MAX_REFACTOR_TURNS. */
+  refactorTurnCap?: number;
 }
 
 /** FR101: a feature-model call waiting for a running job looks again this often (ms). */
@@ -2882,6 +2887,7 @@ export class JobService {
           if (guarded.ok) {
             job.events.push({ at: now(), kind: "task_checked", detail: `task ${index + 1}` });
             this.save(job);
+            if (redTest && this.limits.refactor) await this.refactorTask(job, index, worktree, ctx);
             return true;
           }
           feedback = guarded.output;
@@ -2908,6 +2914,169 @@ export class JobService {
       messages.push({ role: "user", content: feedback });
     }
     return failed(`${label} did not pass its checks within ${turnCap} turns.`);
+  }
+
+  /**
+   * FR118 Refactor: after a red/green task's green commit, one short tidy-up conversation of the task's files (at most
+   * `refactorTurnCap` model turns, the job budget still applies). A tidy-up that passes FR69's checks and the file guard
+   * is committed; any other is thrown away and HEAD stays the green commit. It never fails or retries the task.
+   */
+  private async refactorTask(job: Job, index: number, worktree: string, ctx: RunContext): Promise<void> {
+    const task = job.plan!.tasks[index];
+    const testFile = task.test_file ?? "";
+    const n = index + 1;
+    const clock = this.limits.clock ?? Date.now;
+    const budgetMs = this.limits.jobBudgetMs ?? MAX_JOB_MS;
+    const overBudget = () => clock() - ctx.start - ctx.paused >= budgetMs;
+    const outcome = (kind: string, detail: string) => {
+      job.events.push({ at: now(), kind, detail });
+      this.save(job);
+    };
+    const thrownAway = async (why: string) => {
+      await discardTidyUp(worktree, await changedPaths(worktree));
+      outcome("refactor_thrown_away", `task ${n}: ${why.split("\n")[0]}`);
+    };
+    try {
+      const contents = task.files.map((f) => {
+        const full = join(worktree, f);
+        return `--- ${f}\n${existsSync(full) ? readFileSync(full, "utf-8").slice(0, MAX_FILE_CHARS) : "(new file, does not exist yet)"}`;
+      });
+      const messages: OllamaChatRequest["messages"] = [
+        {
+          role: "system",
+          content:
+            "You change code in a project, one action per turn. Reply with JSON only, exactly one action: " +
+            '{"action":"read","path","start_line","end_line"} shows those lines of a file; ' +
+            '{"action":"search","query","path"?} finds a text in the project (or only in `path`); ' +
+            '{"action":"edit","path","search","replace"} replaces the text `search` in one of the task\'s files with `replace` ' +
+            "(copy `search` from the file; small whitespace differences are forgiven, and it must match one place only); " +
+            '{"action":"edit","path","content"} writes the whole new file text, and is the only edit form for a new or short file ' +
+            "or one whose search/replace edits failed twice (the first message says which form each file takes). After each edit its file is linted and typechecked and you see the result; " +
+            '{"action":"check","check":"lint"|"typecheck"|"unit"|"scenarios"} runs that one check and shows the result; ' +
+            '{"action":"check","command"} runs one test, typecheck, lint or format command by its text (no shell) and shows the result; ' +
+            "only the project's own commands and its language's tools are allowed, git and network commands are refused; " +
+            '{"action":"add_package","registry":"npm"|"pypi","package","version","reason"} asks the owner to add one dependency at one exact version ' +
+            '(npm for TypeScript, pypi for Python); the job waits for their answer, and you are told whether it was installed or refused; ' +
+            '{"action":"finish","summary"} says the task is done; the checks decide whether it is. Paths are relative to the project folder.',
+        },
+        { role: "user", content: refactorMessage({ goal: task.goal, files: task.files, testFile, forms: task.files.map((f) => editFormNote(worktree, f, 0)), contents }) },
+      ];
+      const turnCap = this.limits.refactorTurnCap ?? MAX_REFACTOR_TURNS;
+      const failedApplies = new Map<string, number>();
+      for (let turn = 1; turn <= turnCap; turn++) {
+        if (overBudget() || this.stopped(job.id)) break;
+        const request: OllamaChatRequest = {
+          model: this.jobModelName,
+          messages: [...messages],
+          format: WORKER_ACTION_SCHEMA,
+          options: { num_ctx: this.jobNumCtx, num_predict: JOB_NUM_PREDICT },
+          think: false,
+          keep_alive: -1,
+        };
+        await this.ensureJobModel(job.id);
+        const startedAt = Date.now();
+        let outcomeOf: "ok" | "invalid" | "error" = "error";
+        let detail: string | undefined;
+        let content = "";
+        let feedback = "";
+        let finished = false;
+        let callMs: number | undefined;
+        const sink: ReplySink = { content: "", thinkingChars: 0 };
+        try {
+          content = await this.chatLogged(request, "worker", turn, this.signalFor(job.id), sink, { jobId: job.id });
+          callMs = Date.now() - startedAt;
+          const parsed = parseWorkerAction(content);
+          if ("error" in parsed) {
+            outcomeOf = "invalid";
+            detail = parsed.error;
+            feedback = parsed.error;
+          } else if (parsed.action.action === "edit") {
+            const result = applyEdit(worktree, task.files, parsed.action, failedApplies);
+            outcomeOf = result.ok ? "ok" : "invalid";
+            if (!result.ok) detail = result.text;
+            feedback = result.text;
+            const project = this.resolveProject(job.project);
+            if (result.ok && project) {
+              const defaults = project.language === "python" ? PYTHON_FILE_COMMANDS : TYPESCRIPT_FILE_COMMANDS;
+              const fileCommands = { lint_file: project.commands?.lint_file ?? defaults.lint_file, typecheck_file: project.commands?.typecheck_file ?? defaults.typecheck_file };
+              feedback += `\n${await runFileChecks(worktree, fileCommands, parsed.action.path)}`;
+            }
+          } else if (parsed.action.action === "read" || parsed.action.action === "search") {
+            const result = parsed.action.action === "read" ? readRange(worktree, parsed.action) : searchFiles(worktree, parsed.action);
+            outcomeOf = result.ok ? "ok" : "invalid";
+            if (!result.ok) detail = result.text;
+            feedback = result.text;
+          } else if (parsed.action.action === "check") {
+            const project = this.resolveProject(job.project);
+            const commands = project?.commands ?? (project?.language === "python" ? PYTHON_COMMANDS : project ? TYPESCRIPT_COMMANDS : null);
+            const language = project?.language === "python" ? "python" : "typescript";
+            const timeoutMs = this.limits.workerCommandTimeoutMs ?? CHECK_TIMEOUT_MS;
+            const result = !commands
+              ? { ok: false, failed: false, text: `Project "${job.project}" can no longer be found, so the check cannot run.` }
+              : "command" in parsed.action
+                ? await runCommandAction(worktree, commands, language, task, parsed.action.command, timeoutMs)
+                : await runCheckAction(worktree, commands, language, task, parsed.action.check, timeoutMs);
+            outcomeOf = result.ok ? "ok" : "invalid";
+            if (!result.ok) detail = result.text;
+            feedback = result.text;
+            if ("ran" in result && result.ran) job.checks.push({ at: now(), task: index, check: "worker_command", ...result.ran });
+          } else if (parsed.action.action === "add_package") {
+            outcomeOf = "ok";
+            feedback = "No package can be added in the refactor stage. Tidy the task's files without a new package.";
+          } else {
+            outcomeOf = "ok";
+            finished = true;
+          }
+        } catch (error) {
+          detail = error instanceof Error ? error.message : String(error);
+          feedback = `The model call failed: ${detail}`;
+        }
+        const at = now();
+        job.model_calls.push({
+          at,
+          step: "worker",
+          model: this.jobModelName,
+          duration_ms: callMs ?? Date.now() - startedAt,
+          outcome: outcomeOf,
+          ...requestRecord(sink), ...replyRecord(sink.content, sink.thinkingChars),
+          ...(detail === undefined ? {} : { detail }),
+        });
+        job.updated_at = at;
+        this.save(job);
+        if (finished) break;
+        if (content) messages.push({ role: "assistant", content });
+        messages.push({ role: "user", content: feedback });
+      }
+      if (this.stopped(job.id)) return;
+      const changed = await changedPaths(worktree);
+      if (changed.length === 0) {
+        outcome("refactor_unchanged", `task ${n}`);
+        return;
+      }
+      if (overBudget()) return await thrownAway("the job time budget ran out");
+      const check = await this.checkTask(job, index);
+      if (!check.ok) return await thrownAway(check.output);
+      const guardInput = {
+        worktree,
+        taskFiles: [...new Set([...task.files, testFile])],
+        frozen: job.frozen_checks?.files ?? [],
+        protectedTests: job.protected_tests ?? [],
+      };
+      const guard = await runGuard(guardInput);
+      job.checks.push({ at: now(), task: index, check: "guard", command: "file guard", exit_status: guard.ok ? 0 : 1, output: guard.ok ? "" : violationText(guard.violations) });
+      this.save(job);
+      if (!guard.ok) return await thrownAway(guard.violations[0]);
+      const sha = await this.commitUnlessStopped(job.id, worktree, guard.changed, `ken-code: task ${n} refactor: ${task.goal}`);
+      outcome("refactor_kept", `task ${n}: ${sha.slice(0, 7)}`);
+    } catch (error) {
+      // a stop ends the step as it does today; any other trouble throws the tidy-up away and leaves the green commit
+      if (this.stopped(job.id)) return;
+      try {
+        await thrownAway(error instanceof Error ? error.message : String(error));
+      } catch {
+        // the green commit stands; nothing more to do
+      }
+    }
   }
 
   /**
