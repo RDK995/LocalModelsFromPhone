@@ -493,7 +493,7 @@ export async function runFeatureChecksFixUp(deps: FeatureQuestionDeps, id: strin
     const rules = { onlyJobs: fix.missing, keptNames: fix.kept.map((k) => k.scenario.name) };
     let detail = "";
     for (let attempt = 1; attempt <= MAX_FEATURE_PLAN_ATTEMPTS; attempt++) {
-      const content = await deps.chat(messages, schema, attempt, "feature_checks", featureWaitSignal(deps, id, stillPlanning), featureCallLogger(store, id));
+      const content = await deps.chat(messages, schema, attempt, "feature_checks", featureWaitSignal(deps, id, stillPlanning), featureCallLogger(store, id), id);
       let parsed: unknown;
       try {
         parsed = JSON.parse(content);
@@ -573,7 +573,7 @@ export async function runFeaturePlan(deps: FeatureQuestionDeps, id: string): Pro
       let checksDetail = "";
       let lastInForm: unknown; // FR116: the last answer that was an object with a `scenarios` list
       for (let attempt = 1; attempt <= MAX_FEATURE_PLAN_ATTEMPTS; attempt++) {
-        const content = await deps.chat(checkMessages, checksSchema, attempt, "feature_checks", featureWaitSignal(deps, id, stillPlanning), featureCallLogger(store, id));
+        const content = await deps.chat(checkMessages, checksSchema, attempt, "feature_checks", featureWaitSignal(deps, id, stillPlanning), featureCallLogger(store, id), id);
         let parsed: unknown;
         try {
           parsed = JSON.parse(content);
@@ -639,7 +639,7 @@ export async function runFeaturePlan(deps: FeatureQuestionDeps, id: string): Pro
         ];
     let detail = "";
     for (let attempt = 1; attempt <= MAX_FEATURE_PLAN_ATTEMPTS; attempt++) {
-      const content = await deps.chat(messages, schema, attempt, "feature_plan", featureWaitSignal(deps, id, stillPlanning), featureCallLogger(store, id));
+      const content = await deps.chat(messages, schema, attempt, "feature_plan", featureWaitSignal(deps, id, stillPlanning), featureCallLogger(store, id), id);
       let parsed: unknown;
       try {
         parsed = JSON.parse(content);

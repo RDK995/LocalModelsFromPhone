@@ -9,7 +9,7 @@ import { dirname, join } from "path";
 import type { OllamaChatClient } from "../generations/manager";
 import type { OllamaChatRequest, OllamaChatResponse } from "../ollama/client";
 import { JOB_MODEL, JOB_NUM_CTX, JOB_NUM_PREDICT, MAX_JOB_MS, MAX_REFACTOR_TURNS, MAX_SETUP_MS, MAX_TASK_ATTEMPTS, MAX_TASK_TURNS, MAX_TASK_WALL_MS, logJobCall, replyRecord, requestRecord, REVIEW_REPLY_CLIP_CHARS, type JobCallLog, type ReplySink } from "./jobModel";
-import { LiveWords, type LiveWordsView } from "./liveWords";
+import { FeatureLiveWords, LiveWords, type FeatureLiveWordsView, type LiveWordsView } from "./liveWords";
 import { QUESTIONS_SCHEMA, validateQuestions, type Question } from "./jobQuestions";
 import { OllamaVersionGate, type StartVerdict } from "./jsonValidity";
 import { DEFAULT_WORKTREES_DIR, JobStore, type FeatureJobRequestRecord, type Job, type JobAnswer, type JobProposal, type LibraryStepRequest, type MislabelSendBack, type MislabelSign, type PackageRequest, type TaskQuestion } from "./jobStore";
@@ -516,6 +516,8 @@ export class JobService {
   private featureJobEndedListener: ((job: Job) => Promise<void> | void) | null = null;
   /** FR94: the live words of each job's current or last model call (memory only). */
   private readonly liveWordsOf = new LiveWords();
+  /** FR117: the thinking and answer words of each feature's current or last feature-model call (memory only). */
+  private readonly featureLiveWordsOf = new FeatureLiveWords();
   /** Per-job chain so a job's background steps and answers never interleave. */
   private readonly chains = new Map<string, Promise<unknown>>();
   /** FR65: the single owner of when approved jobs start; one runs at a time. */
@@ -783,6 +785,14 @@ export class JobService {
    */
   liveWords(id: string): LiveWordsView | null {
     return this.get(id) ? this.liveWordsOf.get(id) : null;
+  }
+
+  /**
+   * FR117: the thinking and answer words of the feature's model call that have arrived so far (`in_flight`), or of its last call
+   * (kept until the next call starts). Memory only. The empty view for a feature with no call yet.
+   */
+  featureLiveWords(featureId: string): FeatureLiveWordsView {
+    return this.featureLiveWordsOf.get(featureId);
   }
 
   list(): Job[] {
@@ -3976,7 +3986,8 @@ export class JobService {
     attempt: number,
     step: "feature_question" | "feature_plan" | "feature_checks" | "feature_rewrite" = "feature_question",
     onWait?: (waiting: boolean) => void,
-    onLog?: (line: Record<string, unknown>) => void
+    onLog?: (line: Record<string, unknown>) => void,
+    featureId?: string
   ): Promise<string> {
     let waited = false;
     const signalWait = (): void => {
@@ -4009,7 +4020,7 @@ export class JobService {
         }
       }
       const request: OllamaChatRequest = { model, messages, format, options: { num_ctx: numCtx }, think: true };
-      return await this.chatLogged(request, step as JobCallLog["step"], attempt, undefined, undefined, undefined, onLog);
+      return await this.chatLogged(request, step as JobCallLog["step"], attempt, undefined, undefined, undefined, onLog, featureId);
     } finally {
       this.featureCallActive = false;
       this.featureCallsPending--;
@@ -4077,15 +4088,18 @@ export class JobService {
   }
 
   /** `chat` that also writes the FR41 log line for the request. */
-  private async chatLogged(request: OllamaChatRequest, step: JobCallLog["step"], attempt: number, signal?: AbortSignal, sink?: ReplySink, live?: LiveCall, onLog?: (line: Record<string, unknown>) => void): Promise<string> {
+  private async chatLogged(request: OllamaChatRequest, step: JobCallLog["step"], attempt: number, signal?: AbortSignal, sink?: ReplySink, live?: LiveCall, onLog?: (line: Record<string, unknown>) => void, featureId?: string): Promise<string> {
     const startedAt = Date.now();
     let content = "";
+    let thinking = "";
     let thinkingChars = 0;
     let last: Partial<OllamaChatResponse> | undefined;
     let outcome: JobCallLog["outcome"] = "error";
     if (sink) sink.request = structuredClone(request);
     // FR94: the words so far are kept in memory for the job (never on the record or disk).
     if (live) this.liveWordsOf.start(live.jobId, live.step ?? step);
+    // FR117: the same for a feature-model call, thinking and answer both, kept per feature.
+    if (featureId) this.featureLiveWordsOf.start(featureId, step);
     try {
       for await (const chunk of this.replyChunks(request, signal)) {
         if (chunk.message?.content) {
@@ -4094,9 +4108,11 @@ export class JobService {
           if (live) this.liveWordsOf.update(live.jobId, content);
         }
         if (chunk.message?.thinking) {
+          thinking += chunk.message.thinking;
           thinkingChars += chunk.message.thinking.length;
           if (sink) sink.thinkingChars = thinkingChars;
         }
+        if (featureId && (chunk.message?.content || chunk.message?.thinking)) this.featureLiveWordsOf.update(featureId, thinking, content);
         if (chunk.done) {
           last = chunk;
           if (sink) {
@@ -4109,6 +4125,7 @@ export class JobService {
       return content;
     } finally {
       if (live) this.liveWordsOf.finish(live.jobId);
+      if (featureId) this.featureLiveWordsOf.finish(featureId);
       if (sink) {
         sink.fr41 = {
           think: request.think,

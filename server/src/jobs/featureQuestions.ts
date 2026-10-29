@@ -134,7 +134,9 @@ export type FeatureModelChat = (
   step?: "feature_question" | "feature_plan" | "feature_checks" | "feature_rewrite",
   onWait?: (waiting: boolean) => void,
   /** FR108: receives the call's FR41 log line (the same object that is logged). */
-  onLog?: (line: Record<string, unknown>) => void
+  onLog?: (line: Record<string, unknown>) => void,
+  /** FR117: the feature the call is for; its thinking and answer words are kept in memory under it. */
+  featureId?: string
 ) => Promise<string>;
 
 export interface FeatureQuestionDeps {
@@ -226,7 +228,7 @@ export async function runFeatureQuestion(deps: FeatureQuestionDeps, id: string):
         call = line;
         logger(line);
       };
-      const content = await deps.chat(messages, FEATURE_QUESTION_SCHEMA as unknown as Record<string, unknown>, attempt, undefined, featureWaitSignal(deps, id, stillAsking), onLog);
+      const content = await deps.chat(messages, FEATURE_QUESTION_SCHEMA as unknown as Record<string, unknown>, attempt, undefined, featureWaitSignal(deps, id, stillAsking), onLog, id);
       let parsed: unknown;
       try {
         parsed = JSON.parse(content);

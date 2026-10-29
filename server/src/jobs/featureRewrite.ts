@@ -95,7 +95,7 @@ export async function makeFeatureJobWithRewrite(deps: FeatureRewriteDeps, featur
       try {
         const content = await deps.chat(messages, FEATURE_REWRITE_SCHEMA as unknown as Record<string, unknown>, attempt, "feature_rewrite", (waiting) => {
           if (!waiting || still()) deps.onWait?.(featureId, waiting);
-        }, featureCallLogger(deps.store, featureId));
+        }, featureCallLogger(deps.store, featureId), featureId);
         const reply = validateRewriteReply(content);
         if (reply.ok) rewritten = reply.request;
         else {
