@@ -2447,60 +2447,7 @@ FR119 *Job list saved first* and *One fresh writer for all jobs* on the server (
 
 Owns: FR119. Traces to: FR119, FR112, FR116, FR106, FR103, FR66, FR113, AC122, AC123.
 
-### Architecture
-
-C4, C7, C16
-
-### As-Built
-
-.harness/as-built/M63u.md — RECORDED: 6 of 9 files attributed (3 unmapped are the owner's untracked reports/research_notes), C16 + C4 (tests only) observed, 4 edges, 1 claim mismatch (C7 claimed, only imported by tests; the checks call reaches Ollama through the existing C7 client unchanged)
-
-### Acceptance Criteria
-
-- [x] **M63u-AC1**: Server tests with a scripted fake Ollama, driven through the feature HTTP routes, show a 4-job plan answered with 6 checks and a 6-job plan answered with 12 checks are accepted and reach plan approval (AC122).
-- [x] **M63u-AC2**: Server tests show the answer form given to the checks call allows up to 2 checks per job asked about, the fix-up and re-plan checks forms are sized to the jobs they ask about, and a single job's own scenario proposal keeps its limit of 3 (AC122).
-- [x] **M63u-AC3**: Server tests show the job list is in the feature record (read from the store when the fake Ollama receives the checks call) before the checks call runs, and a re-plan saves its new jobs in the record before their checks call (AC122).
-- [x] **M63u-AC4**: Server tests show the messages of the checks call, the fix-up and the re-plan checks call hold no planning conversation - only the owner's description and answers, the code map, the step library phrases and scenario names, the saved job list and the checks already saved (AC122).
-
-### Baseline
-
-f49621831797cb5337f48e95a7375d1240d1a8c2 on m63u-saved-job-list-fresh-checks-writer
-
-### Evidence
-
-- **M63u-AC1**: T1 (bbbe48ac): server/src/http/featureChecksRoom.test.ts 'M63u-AC1: a 4-job plan answered with 6 checks is accepted and reaches plan approval' and 'M63u-AC1: a 6-job plan answered with 12 checks ...' (scripted fake Ollama through /v1/features routes; plan.checks.scenarios.length 6 / 12, check_jobs cover every job). Verifier .harness/evidence/M63u-T1-verifier.log: 109 pass 0 fail, 7 files.
-- **M63u-AC2**: T1 (bbbe48ac): featureChecksRoom.test.ts 'M63u-AC2: the checks form allows 2 per job asked about (8 for 4 jobs, 12 for 6 jobs)', 'M63u-AC2: the fix-up form is sized to the jobs it asks about' (request maxItems sequence [6,6,6,2]), 'M63u-AC2: the re-plan checks form is sized to the new jobs' (2 new jobs -> 4), 'M63u-AC2: a single job's own scenario proposal keeps its limit of 3' (proposalSchema maxItems 3; checkProposal refuses 4). Source: proposalSchema(library, maxScenarios = MAX_SCENARIOS); featureChecksSchema(library, jobsAsked = MAX_FEATURE_JOBS) -> 2*jobsAsked. Verifier .harness/evidence/M63u-T1-verifier.log.
-- **M63u-AC3**: T2 (790db8ca): server/src/http/featureJobListSaved.test.ts 'M63u-AC3: a first plan's job list is in the persisted record when the checks call arrives, before plan is set, and a failed checks call keeps it' and 'M63u-AC3: a re-plan saves the whole kept+new list with replan_from before its checks call' (record read through a fresh FeatureStore inside the fake Ollama's chatReply). New Feature.job_list {at, title, jobs, replan_from?}. Verifier .harness/evidence/M63u-T2-verifier.log: 35 pass 0 fail, 7 files.
-- **M63u-AC4**: T3 (90ce27a3): server/src/http/featureChecksFreshWriter.test.ts 'M63u-AC4: the checks call after a rejected plan holds only ...', 'M63u-AC4: the fix-up holds only ...', 'M63u-AC4: the re-plan checks call after a rejected new list ...' (first attempt: exactly [system, user], the writer's own instruction, no plan/re-plan instruction, no rejected plan/list jobs, no handoff note/pause reason/'The jobs to replace'; user holds description, answer, code-map path, library phrase, 'The job list:', kept checks, owner's note). Verifier .harness/evidence/M63u-T3-verifier.log: 43 pass 0 fail, 7 files.
-- **AC123 existing-test edits**: none (no existing test file changed between f4962183 and 90ce27a3).
-
-Tasks:
-- T1 — checks answer forms sized 2 per job asked about: Mid, attempt 3, PASS (bbbe48ac)
-- T2 — job list saved before the checks call: Mid, attempt 3, PASS (790db8ca)
-- T3 — fresh checks writers, rejected plans' jobs dropped, owner's notes kept: Mid, attempt 3, PASS (90ce27a3)
-
-### Validation
-
-- cd server && bun test src/http/featureChecksRoom.test.ts src/http/featureJobListSaved.test.ts src/http/featureChecksFreshWriter.test.ts src/jobs/featureChecksCall.test.ts src/jobs/scenarios.test.ts src/jobs/featureStore.test.ts src/jobs/featurePlan.test.ts src/jobs/featureChecksFixUp.test.ts src/http/featurePlanChecks.test.ts src/http/featureReplanChecks.test.ts src/http/featureChecksFixUp.test.ts src/http/featureChecksFixUpPause.test.ts src/http/featureRecord.test.ts
-- Result: PASS (per task, by verifier). Artifacts: .harness/evidence/M63u-T1-verifier.log, .harness/evidence/M63u-T2-verifier.log, .harness/evidence/M63u-T3-verifier.log
-- Server typecheck and full suites deferred to batch end (M63w, AC123; owner 2026-10-18).
-
-### Review
-
-- Cycle 1 (2026-10-29): PASS, whole milestone scope, diff f4962183..545794f1. Review tier: Mid (sonnet), reason: all tasks Mid-routed (T1, T2, T3). Per-criterion: M63u-AC1 PASS, M63u-AC2 PASS, M63u-AC3 PASS, M63u-AC4 PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer ran the 13 focused test files from Validation in one foreground call: 139 pass 0 fail, 866 expect calls; full suite and typecheck not run (owner 2026-10-18; deferred to M63w per AC123). AC123: no existing test file edited. Reviewer judged keeping the owner's rejection notes in the checks prompts reasonable (owner's words, not planning material); job_list not yet read or cleared is carried to M63v as a follow-up.
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Size/shape: 4 criteria (run it); shape OK (server tests through the real feature HTTP routes with a scripted fake Ollama). Operational signals: none.
-- Ordering: Planned 2026-10-29 after requirements commit ac88e091 (FR119-FR120, AC122-AC123, AC105 amended), inserted before M64 (suffixed after M63t, not renumbered). Order M63u (server: the job list saved in the feature record before any checks call; one fresh checks writer given only the description and answers, code map, step library, saved job list and saved checks, never the planning conversation; an answer form with room for 2 checks per job asked about, fix-up and re-plan forms sized to their jobs, a single job's own limit of 3 unchanged; a re-plan saves its new jobs first; AC122 saved-list and fresh-writer part) -> M63v (server: valid checks saved after every attempt, the next attempt asks only for jobs still without checks in a new conversation with a one-line note and without the turned-down answer; FR116's fix-up and pause unchanged; try again and a Mac restart carry on from the saved job list and checks without a new plan call; AC122 progress, retry, try-again and restart part) -> M63w (server: every turned-down feature-model answer - questions, plan, checks, fix-up, re-plan - keeps its text, thinking and reason in the record; AC122 FR120 part; then the batch's server and mobile typecheck and full suites, AC123) -> M64 (Mac readiness re-check plus a read-only check that test-frontend-4 has no sample code; a server restart is needed because M63u-M63w change server code and is asked for first and done only with the owner's OK; then the live phone redo starting with try again on paused feature a32f6a77 in test-frontend-4, AC105 amended 2026-10-29). The saved job list and the fresh, right-sized writer come first because they remove the exact live failure (every checks answer stopping after the 3rd check, so jobs 3-4 of a 4-job plan never get checks) and every later slice builds on the saved list; saving progress, clean retries and resuming after try again or a restart follow on that saved state; keeping turned-down answers touches every feature-model call and is independent of the checks flow, so it goes last with the batch-closing suites, as M63t did. No phone change is required by FR119-FR120; the mobile typecheck and suite run at batch end only.
-- Decision (T3): the checks writers' prompts keep the owner's notes on rejected plans / rejected re-plan lists (the owner's own words, like their answers) but drop the rejected plans' and lists' titles and jobs. Existing tests featurePlanChecks.test.ts 'M63h-AC4' and featureReplanChecks.test.ts (~line 281) assert the notes are present and pass unedited. Reviewer to judge this against FR119's 'only ...' list.
-- job_list is written but never cleared or read yet; M63v (try again / restart carry on) must make a plan rejection with a note replace or clear it so a stale list is never resumed.
-- Red evidence: the re-plan tests of T2 and T3 had no assertion-level red run (setup 409 cascade); verifiers inferred from baseline code that they fail without the change. The M63u-AC4 fix-up test passes on baseline (the fix-up prompt already held no planning material) and is a regression guard.
-- Existing tests edited under AC123: none in M63u. Server typecheck not run in this milestone (owner 2026-10-18: once at batch end, M63w).
+Detail: `.harness/archive/M63u.md`
 
 ## M63v — Feature checks found good are saved after every attempt, retries start clean with a one-line note, and try again or a Mac restart carries on from the saved jobs and checks
 
@@ -2593,7 +2540,7 @@ Owner decision (2026-10-29, third, the owner's word in session, answering the T1
 
 ## M63w — Every turned-down feature-model answer keeps its text, thinking and reason in the feature record, and the batch's full server and mobile suites pass
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -2613,6 +2560,8 @@ C4, C7, C16
 - [ ] **M63w-AC2**: End of batch (AC123): `cd server && bun run typecheck` and the full server suite (run in foreground groups, never backgrounded), and `cd mobile && bun run typecheck` and the full mobile `bun test` suite, pass with counts recorded; every existing test edited since M63u's Baseline pins the behaviour FR119-FR120 replace and is listed by file and test name in Evidence, and no other existing test was edited without the owner's OK.
 
 ### Baseline
+
+d6c0c7358033c99785dc6ddbde6d4880d26f029a on m63w-turned-down-answers-kept-batch-suites (tree clean apart from the owner's untracked reports/ and research_notes/, left alone)
 
 ### Evidence
 

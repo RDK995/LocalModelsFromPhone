@@ -44538,10 +44538,10 @@
         "FR120"
       ],
       "traces": "FR120, FR108, AC122, AC123",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "d6c0c7358033c99785dc6ddbde6d4880d26f029a on m63w-turned-down-answers-kept-batch-suites",
       "as_built": null,
       "criteria": [
         {
