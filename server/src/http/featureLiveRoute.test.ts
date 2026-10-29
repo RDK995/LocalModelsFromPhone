@@ -191,6 +191,8 @@ describe("GET /v1/features/{id}/live (M63r, FR117)", () => {
     const readJob = async () => (await (await get(`/v1/jobs/${jobId}`)).json()) as any;
     script = [JOB_SCENARIOS];
     await until(readJob, (j) => j.state === "waiting_for_you", "the job waiting for approval");
+    // Between calls the live route says what the job is doing: the job is waiting for the owner's approval.
+    expect(await live(id)).toEqual({ feature_id: id, kind: "waiting", step: null, thinking: "", words: "", waiting: "Waiting for you" });
     const running = gate();
     script = [{ chunks: [{ content: "{\"a\":" }, { content: "1}" }], gates: { 1: running.promise } }];
     expect((await post(`/v1/jobs/${jobId}/approve`)).status).toBe(200);

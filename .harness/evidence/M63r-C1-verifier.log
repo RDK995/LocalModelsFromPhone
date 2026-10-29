@@ -1,0 +1,9 @@
+COMMIT: f3f823bf1031e435eb4c610ef67e59c03374c190
+COMMAND: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/featureLiveSentence.test.ts src/http/featureLiveRoute.test.ts && bunx tsc --noEmit -p .
+bun test v1.4.0 (1381054db)
+
+ 22 pass
+ 0 fail
+ 39 expect() calls
+Ran 22 tests across 2 files. [1157.00ms]
+EXIT STATUS: 0

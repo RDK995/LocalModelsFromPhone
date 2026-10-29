@@ -16,7 +16,7 @@ import { buildHandoffNote } from "../jobs/featureHandoff";
 import { runFeatureChecks } from "../jobs/featureChecks";
 import { makeFeatureJobWithRewrite } from "../jobs/featureRewrite";
 import { JobError, ReplyInProgressError, type JobService } from "../jobs/jobs";
-import type { Job } from "../jobs/jobStore";
+import type { Job, JobState } from "../jobs/jobStore";
 import { listProjects, readProjectsConfig } from "../jobs/projects";
 import type { Route } from "./server";
 import type { FeatureCommentaryResponse, FeatureLiveView, FeaturesListResponse } from "@shared/api";
@@ -49,7 +49,7 @@ const recordDecision = (feature: Feature, choice: "try_again" | "carry_on" | "st
 });
 
 /** FR117: the plain sentence for a feature that has no model call and no job words to show. */
-function waitingSentence(feature: Feature): string {
+export function waitingSentence(feature: Feature, jobState?: JobState): string {
   if (feature.waiting_for_mac) return "Waiting for the Mac";
   switch (feature.state) {
     case "waiting_for_you":
@@ -59,8 +59,14 @@ function waitingSentence(feature: Feature): string {
     case "asking":
     case "planning":
       return "Getting the next step ready";
-    case "running":
-      return feature.current_job ? `Job ${feature.current_job} is starting` : "The job is starting";
+    case "running": {
+      // Between calls the sentence follows the current job's own state; an unknown or missing job keeps the starting sentence.
+      const n = feature.current_job;
+      if (jobState === "waiting_for_you" || jobState === "ready_for_sign_off") return "Waiting for you";
+      if (n && (jobState === "queued" || jobState === "approved")) return `Job ${n} is waiting to start`;
+      if (n && (jobState === "running" || jobState === "clarifying")) return `Job ${n} is running`;
+      return n ? `Job ${n} is starting` : "The job is starting";
+    }
     case "done":
       return "The feature is done";
     case "stopped":
@@ -291,7 +297,7 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
         if (jobId && jobWords?.in_flight) {
           return json({ feature_id: feature.id, kind: "job", step: jobWords.step, thinking: "", words: jobWords.words, job_id: jobId } satisfies FeatureLiveView);
         }
-        return json({ feature_id: feature.id, kind: "waiting", step: null, thinking: "", words: "", waiting: waitingSentence(feature) } satisfies FeatureLiveView);
+        return json({ feature_id: feature.id, kind: "waiting", step: null, thinking: "", words: "", waiting: waitingSentence(feature, jobId ? jobService?.get(jobId)?.state : undefined) } satisfies FeatureLiveView);
       },
     },
     {
