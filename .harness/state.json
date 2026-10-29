@@ -43470,35 +43470,46 @@
         "FR117"
       ],
       "traces": "FR117, FR94, FR108, AC119, AC121",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 1,
       "review_override": null,
       "baseline": "c5a9bf4b292e0ff2654755b9687ed98a7462c41e on m63r-feature-live-words",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63r.md",
+        "result": "RECORDED: 16 of 22 files attributed, C4+C16+NEW-shared-api observed (C7 context only), 4 edges, 1 claim mismatch (C7 claimed but no server/src/ollama/ file changed)"
+      },
       "criteria": [
         {
           "id": "M63r-AC1",
           "text": "Server tests with a scripted streaming fake Ollama show feature-model calls are received as a stream and return exactly what they returned before (same request, content, caps, timeouts and failure handling) (AC119).",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "reviewer cycle 2 (opus, whole milestone) per-criterion PASS; focused chain 10 files 56 pass 0 fail, tsc clean (.harness/evidence/M63r-cycle2-review.log)"
+          ]
         },
         {
           "id": "M63r-AC2",
           "text": "Server tests driven through the feature HTTP routes show the feature's live route serves a running feature-model call's thinking and answer words as they arrive, a running feature job's FR94 live words, and plain waiting words (\"Waiting for you\", \"Waiting for the Mac\") between calls (AC119).",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "reviewer cycle 2 (opus, whole milestone) per-criterion PASS; focused chain 10 files 56 pass 0 fail, tsc clean (.harness/evidence/M63r-cycle2-review.log)"
+          ]
         },
         {
           "id": "M63r-AC3",
           "text": "Server tests show the commentary served over HTTP is built by code from the feature record, newest first, covering questions and answers, each call and its outcome, plans and checks, owner decisions, each job and how it ended, feature-check runs, pauses and choices (AC119).",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "reviewer cycle 2 (opus, whole milestone) per-criterion PASS; focused chain 10 files 56 pass 0 fail, tsc clean (.harness/evidence/M63r-cycle2-review.log)"
+          ]
         },
         {
           "id": "M63r-AC4",
           "text": "Server tests show no live words are written to disk and the feature record keeps only its existing entries (AC119).",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "reviewer cycle 2 (opus, whole milestone) per-criterion PASS; focused chain 10 files 56 pass 0 fail, tsc clean (.harness/evidence/M63r-cycle2-review.log)"
+          ]
         }
       ],
       "tasks": [
@@ -43676,6 +43687,25 @@
           "model": "opus",
           "reason_code": "CONCURRENCY_LIFECYCLE",
           "tier_note": "Corrected by the implement session: the cycle-1 reviewer was invoked at opus (Top) because the accepted T1 and T3 attempts were Opus escalations and the milestone carries the CONCURRENCY_LIFECYCLE signal."
+        },
+        {
+          "cycle": 2,
+          "verdict": "PASS",
+          "scope": "FULL",
+          "diff_range": "c5a9bf4b292e0ff2654755b9687ed98a7462c41e..3459b8a5",
+          "correction_diff": "5a3f6d4a..3459b8a5",
+          "artifact": null,
+          "validation_log": ".harness/evidence/M63r-cycle2-review.log",
+          "tier": "Top",
+          "model": "opus",
+          "reason_code": "CONCURRENCY_LIFECYCLE",
+          "tier_note": "C1 accepted from an Opus escalation; scope widened to whole milestone because C1 added featureLiveSentence.test.ts, a file no cycle-1 finding named",
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          },
+          "note": "F1 and F2 confirmed resolved; AC121 no pre-baseline test edited (7 test files, all new); full suites deferred to M63t"
         }
       ],
       "findings": [

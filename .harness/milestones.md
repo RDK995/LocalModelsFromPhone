@@ -2459,7 +2459,7 @@ Task artifacts: .harness/evidence/M63q-T1-verifier.log, M63q-T2-verifier.log, M6
 
 ## M63r — While a feature is asking, planning or running, the Mac serves what its model is writing live and a plain-words account of everything the feature has done
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2473,12 +2473,14 @@ C4, C7, C16
 
 ### As-Built
 
+.harness/as-built/M63r.md — RECORDED: 16 of 22 files attributed, C4+C16+NEW-shared-api observed (C7 context only), 4 edges, 1 claim mismatch (C7 claimed but no server/src/ollama/ file changed)
+
 ### Acceptance Criteria
 
-- [ ] **M63r-AC1**: Server tests with a scripted streaming fake Ollama show feature-model calls are received as a stream and return exactly what they returned before (same request, content, caps, timeouts and failure handling) (AC119).
-- [ ] **M63r-AC2**: Server tests driven through the feature HTTP routes show the feature's live route serves a running feature-model call's thinking and answer words as they arrive, a running feature job's FR94 live words, and plain waiting words ("Waiting for you", "Waiting for the Mac") between calls (AC119).
-- [ ] **M63r-AC3**: Server tests show the commentary served over HTTP is built by code from the feature record, newest first, covering questions and answers, each call and its outcome, plans and checks, owner decisions, each job and how it ended, feature-check runs, pauses and choices (AC119).
-- [ ] **M63r-AC4**: Server tests show no live words are written to disk and the feature record keeps only its existing entries (AC119).
+- [x] **M63r-AC1**: Server tests with a scripted streaming fake Ollama show feature-model calls are received as a stream and return exactly what they returned before (same request, content, caps, timeouts and failure handling) (AC119).
+- [x] **M63r-AC2**: Server tests driven through the feature HTTP routes show the feature's live route serves a running feature-model call's thinking and answer words as they arrive, a running feature job's FR94 live words, and plain waiting words ("Waiting for you", "Waiting for the Mac") between calls (AC119).
+- [x] **M63r-AC3**: Server tests show the commentary served over HTTP is built by code from the feature record, newest first, covering questions and answers, each call and its outcome, plans and checks, owner decisions, each job and how it ended, feature-check runs, pauses and choices (AC119).
+- [x] **M63r-AC4**: Server tests show no live words are written to disk and the feature record keeps only its existing entries (AC119).
 
 ### Baseline
 
@@ -2514,6 +2516,8 @@ Existing tests edited (AC121): none (verifiers: git diff of tracked *.test.ts em
   Correction tiers: C1 Top (entered Mid), C2 Cheap.
   Files changed by corrections (outside .harness/): server/src/http/featureLiveDisk.test.ts, server/src/http/featureLiveRoute.test.ts, server/src/http/featureLiveSentence.test.ts, server/src/http/featureRoutes.ts.
   File no finding named: server/src/http/featureLiveSentence.test.ts (new test file added by C1 to unit-test F1's mapping). Existing (pre-baseline) tests edited (AC121): none.
+
+- Cycle 2 (2026-10-29): PASS, whole milestone scope (widened: C1 added featureLiveSentence.test.ts, named by no finding), diff c5a9bf4b..3459b8a5, correction diff 5a3f6d4a..3459b8a5. Review tier: Top (opus), reason CONCURRENCY_LIFECYCLE (C1 accepted from Opus escalation). Per-criterion: M63r-AC1 PASS, M63r-AC2 PASS, M63r-AC3 PASS, M63r-AC4 PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Validation log .harness/evidence/M63r-cycle2-review.log: focused chain 10 files 56 pass 0 fail, tsc clean. AC121: no pre-baseline test edited.
 
 ### Review Cycles
 
