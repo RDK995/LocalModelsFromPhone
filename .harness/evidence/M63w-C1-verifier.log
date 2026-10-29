@@ -1,0 +1,16 @@
+=== Run 1: typecheck ===
+commit: 5974df68d1b3605b74f66c4c6344abc541aa5dc9 (base) + uncommitted worker changes
+command: cd server && bun run typecheck
+$ tsc --noEmit
+EXIT=0
+
+=== Run 2: focused bun test (packet Tests, second command) ===
+commit: 5974df68d1b3605b74f66c4c6344abc541aa5dc9 (base 5974df68 + uncommitted worker changes)
+command: bun test src/http/featureTurnedDown.test.ts src/http/featurePlanChecks.test.ts src/http/featureReplanChecks.test.ts src/http/featureChecksProgress.test.ts src/http/featureChecksFixUp.test.ts src/http/featureChecksFixUpPause.test.ts src/http/featureChecksFixUpProgress.test.ts src/http/featureChecksResume.test.ts src/http/featureChecksRoom.test.ts src/http/featureChecksFreshWriter.test.ts src/http/featureJobListSaved.test.ts src/http/featureRecord.test.ts src/http/featureRestart.test.ts src/http/featureReplan.test.ts src/http/featurePlan.test.ts src/jobs/featurePlan.test.ts src/jobs/featureReplan.test.ts src/jobs/featureChecksCall.test.ts src/jobs/featureChecksFixUp.test.ts src/jobs/featureStore.test.ts
+bun test v1.4.0 (1381054db)
+
+ 116 pass
+ 0 fail
+ 1131 expect() calls
+Ran 116 tests across 20 files. [191.80s]
+EXIT=0

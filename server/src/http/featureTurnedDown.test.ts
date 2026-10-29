@@ -311,4 +311,40 @@ describe("a turned-down feature-model answer is kept in the record (M63w, FR120)
     expect(f.turned_down[1].reason).toContain("names job 1");
     stopFeature(id);
   }, 600000);
+
+  it("M63w-C1: a checks answer turned down as a whole that still leaves every job with saved checks is kept", async () => {
+    const extra = checksOf([["All one", 1], ["All two", 2], ["All three", 3], ["Stray", 9]]);
+    const id = await startFeature([ENOUGH, PLAN3, extra]);
+    const f = await waitFor(`/v1/features/${id}`, (x) => x.state === "waiting_for_plan_approval", "waiting_for_plan_approval");
+    expect(f.checks_proposals.map((p: any) => p.accepted)).toEqual([false]);
+    expect(f.turned_down.length).toBe(1);
+    expectTurnedDown(f.turned_down[0], "checks", 1, extra);
+    expect(f.turned_down[0].reason).toBe(f.checks_proposals[0].detail);
+    expect(f.plan.check_jobs).toEqual([1, 2, 3]);
+    stopFeature(id);
+  });
+
+  it("M63w-C1: a fix-up answer turned down as a whole that still leaves every asked job with saved checks is kept", async () => {
+    const extra = checksOf([["A three", 3], ["Stray", 9]]);
+    const id = await startFeature([ENOUGH, PLAN3, MISSING3, MISSING3, MISSING3, extra]);
+    const f = await waitFor(`/v1/features/${id}`, (x) => x.state === "waiting_for_plan_approval", "waiting_for_plan_approval");
+    expect(f.turned_down.map((e: any) => [e.step, e.attempt])).toEqual([["checks", 1], ["checks", 2], ["checks", 3], ["fixup", 1]]);
+    expectTurnedDown(f.turned_down[3], "fixup", 1, extra);
+    expect(f.turned_down[3].reason).toBe(f.checks_proposals.filter((p: any) => p.fixup)[0].detail);
+    expect(f.plan.check_jobs).toEqual([1, 2, 3]);
+    stopFeature(id);
+  });
+
+  it("M63w-C1: a re-plan checks answer turned down as a whole that still leaves every new job with saved checks is kept", async () => {
+    const id = await pausedOnJob2(72);
+    const extra = checksOf([["New check two", 2], ["New check three", 3], ["Wrong job", 1]]);
+    replies = [newList(2), extra];
+    expect((await post(`/v1/features/${id}/replan`)).status).toBe(200);
+    const f = await waitFor(`/v1/features/${id}`, (x) => x.state === "waiting_for_plan_approval", "waiting_for_plan_approval");
+    expect(f.turned_down.map((e: any) => [e.step, e.attempt])).toEqual([["re_plan_checks", 1]]);
+    expectTurnedDown(f.turned_down[0], "re_plan_checks", 1, extra);
+    expect(f.turned_down[0].reason).toBe(f.checks_proposals[f.checks_proposals.length - 1].detail);
+    expect(f.replan.proposed_checks.check_jobs).toEqual([2, 3]);
+    stopFeature(id);
+  }, 600000);
 });

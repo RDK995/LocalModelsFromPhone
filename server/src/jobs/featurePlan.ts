@@ -536,12 +536,12 @@ export async function runFeatureChecksFixUp(deps: FeatureQuestionDeps, id: strin
         ? { ...fresh.job_list, checks: [...(fresh.job_list.checks ?? []), ...added.filter((c) => !(fresh.job_list!.checks ?? []).some((s) => s.job === c.job))].sort((x, y) => x.job - y.job) }
         : fresh.job_list;
       detail = reply.detail;
+      recordTurnedDown(store, id, { step: "fixup", attempt, answer: content, thinking: thought.text(), reason: detail });
       if (missing.length === 0) {
         const plan = planFromChecks(current.title, current.jobs, current.feature_title ?? "Feature checks", kept);
         store.update(id, { state: "waiting_for_plan_approval", plan, title: plan.title, checks_proposals, checks_fixup: undefined, job_list });
         return;
       }
-      recordTurnedDown(store, id, { step: "fixup", attempt, answer: content, thinking: thought.text(), reason: detail });
       store.update(id, { checks_proposals, checks_fixup: { ...current, kept, missing }, job_list });
     }
     const left = store.get(id)?.checks_fixup?.missing ?? fix.missing;
@@ -686,9 +686,9 @@ export async function runFeaturePlan(deps: FeatureQuestionDeps, id: string): Pro
         }
         store.update(id, { checks_proposals, job_list });
         checksDetail = reply.detail;
+        recordTurnedDown(store, id, { step: rp ? "re_plan_checks" : "checks", attempt, answer: content, thinking: thought.text(), reason: checksDetail });
         // Every asked job now has saved checks although the answer as a whole was turned down: nothing is left to ask for.
         if (allAsked.every((j) => savedAfter.some((c) => c.job === j))) return finish(savedAfter, feature_title ?? "Feature checks");
-        recordTurnedDown(store, id, { step: rp ? "re_plan_checks" : "checks", attempt, answer: content, thinking: thought.text(), reason: checksDetail });
       }
       if (rp) return pause(`The feature model's checks did not fit the expected form ${MAX_FEATURE_PLAN_ATTEMPTS} times: ${checksDetail}.`);
       // FR116: ask once more (the fix-up) for the jobs still without saved checks.

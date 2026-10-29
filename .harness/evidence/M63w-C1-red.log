@@ -1,0 +1,45 @@
+bun test v1.4.0 (1381054db)
+
+src/http/featureTurnedDown.test.ts:
+315 |   it("M63w-C1: a checks answer turned down as a whole that still leaves every job with saved checks is kept", async () => {
+316 |     const extra = checksOf([["All one", 1], ["All two", 2], ["All three", 3], ["Stray", 9]]);
+317 |     const id = await startFeature([ENOUGH, PLAN3, extra]);
+318 |     const f = await waitFor(`/v1/features/${id}`, (x) => x.state === "waiting_for_plan_approval", "waiting_for_plan_approval");
+319 |     expect(f.checks_proposals.map((p: any) => p.accepted)).toEqual([false]);
+320 |     expect(f.turned_down.length).toBe(1);
+                   ^
+TypeError: undefined is not an object (evaluating 'f.turned_down.length')
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureTurnedDown.test.ts:320:14)
+(fail) a turned-down feature-model answer is kept in the record (M63w, FR120) > M63w-C1: a checks answer turned down as a whole that still leaves every job with saved checks is kept [23.98ms]
+226 | const sentToModel = (words: string) => fake.requests.some((r) => r.path === "/api/chat" && (r.body?.messages ?? []).some((m: any) => String(m.content).includes(words)));
+227 | const stopFeature = (id: string) => featureStore.update(id, { state: "stopped" });
+228 | const startFeature = async (script: string[]): Promise<string> => {
+229 |   replies = [...script];
+230 |   const made = await post("/v1/features", { project: "demo", description: "Add a shout option" });
+231 |   if (made.status !== 201) throw new Error(`${made.status} ${await made.text()}`);
+                                           ^
+error: 409 {"error":"project_held_by_feature","message":"This project has a feature underway: Shout option","reason":"This project has a feature underway: Shout option","feature_id":"8bdcead7-8790-4f32-b2a4-68895fec66b4"}
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureTurnedDown.test.ts:231:38)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureTurnedDown.test.ts:329:22)
+(fail) a turned-down feature-model answer is kept in the record (M63w, FR120) > M63w-C1: a fix-up answer turned down as a whole that still leaves every asked job with saved checks is kept [0.83ms]
+161 | const farewellPlan = JSON.stringify({ tasks: [{ goal: "say goodbye", files: ["src/greet.ts"], unit_test_command: "bun test", scenarios: ["Old check two"] }] });
+162 | 
+163 | async function featureWithJob(n: number): Promise<{ id: string; jobId: string }> {
+164 |   replies = [ENOUGH, PLAN3, CHECKS3(n)];
+165 |   const made = await post("/v1/features", { project: "demo", description: "Add a shout option" });
+166 |   expect(made.status).toBe(201);
+                            ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at featureWithJob (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureTurnedDown.test.ts:166:23)
+      at async pausedOnJob2 (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureTurnedDown.test.ts:191:31)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureTurnedDown.test.ts:339:22)
+(fail) a turned-down feature-model answer is kept in the record (M63w, FR120) > M63w-C1: a re-plan checks answer turned down as a whole that still leaves every new job with saved checks is kept [0.72ms]
+
+ 7 pass
+ 3 fail
+ 73 expect() calls
+Ran 10 tests across 1 file. [15.17s]
