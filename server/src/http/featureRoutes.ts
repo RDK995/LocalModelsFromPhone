@@ -6,7 +6,8 @@
 
 import { FeatureStore, featureHoldingProject, isFeatureEnded, projectHeldReason, type Feature, type FeaturePlan } from "../jobs/featureStore";
 import { MAX_FEATURE_QUESTION_ROUNDS, featureQuestionRounds, runFeatureQuestion, waitingFeatureRound, type FeatureModelChat, type FeatureQuestionDeps } from "../jobs/featureQuestions";
-import { runFeaturePlan } from "../jobs/featurePlan";
+import { legacyChecksFixUp, planFromChecks, runFeaturePlan } from "../jobs/featurePlan";
+import { legacyPauseStep } from "../jobs/featureLegacyPause";
 import { renderFeature, renderPlainText, type ProposedScenario } from "../jobs/scenarios";
 import { createFeatureBranch } from "../jobs/worktree";
 import { currentJobId, latestEntriesByIndex, makeJobOf, moveOnFromApprovedJob, onFeatureJobApproved, onFeatureJobEnded, retryFeatureJob, skipFeatureJob, startFeatureJob, type FeatureMoveResult } from "../jobs/featureJobs";
@@ -32,8 +33,8 @@ const fail = (error: string, reason: string, status: number, extra: Record<strin
 
 const moved = (result: FeatureMoveResult): Response => (result.ok ? json(result.feature) : fail(result.error, result.reason, result.status));
 
-/** FR116: true while the feature is paused at the failed checks fix-up (the fix-up's inputs are still held). */
-const atChecksFixUp = (feature: Feature): boolean => feature.state === "paused" && feature.pause_step === "checks_fixup" && feature.checks_fixup !== undefined;
+/** FR116: true while the feature is paused at the failed checks fix-up (a feature paused before FR116 has no fix-up record yet: it is built when needed). */
+const atChecksFixUp = (feature: Feature): boolean => feature.state === "paused" && feature.pause_step === "checks_fixup";
 /** FR116: the pause fields a feature drops when it moves on from a pause. */
 /** FR116: a job or the feature branch could not be made or started: try again or stop. */
 const MAKE_JOB_PAUSE = { pause_step: "make_job", pause_choices: ["try_again", "stop"], pause_suggested: "try_again" } as const satisfies Partial<Feature>;
@@ -117,6 +118,14 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
     if (!featureModel) return;
     void runFeatureQuestion(deps(featureModel), id).catch(() => {});
   };
+  /** M63o: the checks fix-up record of a feature paused at "checks_fixup"; a pause saved before FR116 has none, so it is built from its last checks answer and stored. */
+  const fixUpOf = async (feature: Feature): Promise<NonNullable<Feature["checks_fixup"]> | null> => {
+    if (feature.checks_fixup) return feature.checks_fixup;
+    if (!featureModel) return null;
+    const built = await legacyChecksFixUp(deps(featureModel), feature);
+    if (built) store.update(feature.id, { checks_fixup: built });
+    return built;
+  };
   /** FR103 / FR104 / FR116: the feature's branch and, with `featureJobs`, its first job; a failure pauses at "make_job". */
   const branchAndFirstJob = async (feature: Feature & { plan: FeaturePlan }): Promise<Response> => {
   const folder = projectFolder(feature.project);
@@ -176,6 +185,9 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
   };
   // FR108: a restart cut off any feature-model call in flight; nothing is waiting for the Mac any more, and the call is made again.
   for (const feature of store.list()) {
+    // M63o / FR116 *Already paused*: a pause saved with only a reason gets the step and choices its reason names, once.
+    const legacy = legacyPauseStep(feature);
+    if (legacy) store.update(feature.id, legacy);
     if (feature.waiting_for_mac) store.update(feature.id, { waiting_for_mac: false });
     if (feature.state === "asking") askNext(feature.id);
     else if (feature.state === "planning") startPlan(feature.id);
@@ -471,6 +483,12 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
         switch (feature.pause_step) {
           case "checks_fixup": {
             if (!atChecksFixUp(feature)) break;
+            const fix = await fixUpOf(feature);
+            if (!fix) break;
+            if (fix.missing.length === 0) {
+              const plan = planFromChecks(fix.title, fix.jobs, fix.feature_title ?? "Feature checks", fix.kept);
+              return json(store.update(feature.id, { ...decided, state: "waiting_for_plan_approval", plan, title: plan.title, checks_fixup: undefined, ...CLEAR_PAUSE }));
+            }
             const planning = store.update(feature.id, { ...decided, state: "planning", ...CLEAR_PAUSE });
             startPlan(feature.id);
             return json(planning);
@@ -521,7 +539,7 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
       // FR116: a feature paused at the checks fix-up carries on without it: the jobs still without checks go ahead with none.
       method: "POST",
       path: "/v1/features/{id}/carry-on",
-      handler: (_req, params) => {
+      handler: async (_req, params) => {
         const feature = store.get(params.id);
         if (!feature) return fail("feature_not_found", "There is no feature with that id.", 404);
         // FR116: at the question step, carry on ends the questions; planning goes ahead with the answers so far.
@@ -535,20 +553,9 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
           startPlan(feature.id);
           return json(planning);
         }
-        const fix = feature.checks_fixup;
-        if (!fix || !atChecksFixUp(feature)) return fail("nothing_to_carry_on", "The feature is not paused at a step it can carry on without.", 409);
-        const ordered = fix.kept.map((k, i) => ({ ...k, i })).sort((a, b) => a.job - b.job || a.i - b.i);
-        const proposal = { feature: fix.feature_title ?? fix.title, scenarios: ordered.map((k) => k.scenario) };
-        const plan: FeaturePlan = {
-          too_big: false,
-          title: fix.title,
-          jobs: fix.jobs,
-          checks: proposal,
-          checks_feature: renderFeature(proposal),
-          checks_text: renderPlainText(proposal).text,
-          check_jobs: ordered.map((k) => k.job),
-          no_check_jobs: fix.missing,
-        };
+        const fix = atChecksFixUp(feature) ? await fixUpOf(feature) : null;
+        if (!fix) return fail("nothing_to_carry_on", "The feature is not paused at a step it can carry on without.", 409);
+        const plan: FeaturePlan = { ...planFromChecks(fix.title, fix.jobs, fix.feature_title ?? fix.title, fix.kept), ...(fix.missing.length > 0 ? { no_check_jobs: fix.missing } : {}) };
         return json(store.update(feature.id, { ...recordDecision(feature, "carry_on"), state: "waiting_for_plan_approval", plan, title: plan.title, checks_fixup: undefined, ...CLEAR_PAUSE }));
       },
     },

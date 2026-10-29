@@ -1,0 +1,74 @@
+bun test v1.4.0 (1381054db)
+
+src/http/featureAlreadyPaused.test.ts:
+139 | describe("already paused features (M63o, FR116)", () => {
+140 |   it("M63o-AC4: a feature paused on the checks form with only a reason is served at the checks fix-up with try again, carry on and stop", async () => {
+141 |     const f = await feature(ID.view);
+142 |     expect(f.state).toBe("paused");
+143 |     expect(f.pause_reason).toBe(REASON);
+144 |     expect(f.pause_step).toBe("checks_fixup");
+                               ^
+error: expect(received).toBe(expected)
+
+Expected: "checks_fixup"
+Received: undefined
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureAlreadyPaused.test.ts:144:26)
+(fail) already paused features (M63o, FR116) > M63o-AC4: a feature paused on the checks form with only a reason is served at the checks fix-up with try again, carry on and stop [1.47ms]
+153 | 
+154 |   it("M63o-AC4: try again asks the fix-up for job 3 only, and a good reply gives a plan with checks for all 4 jobs", async () => {
+155 |     replies = [FIX3];
+156 |     const before = chatRequests().length;
+157 |     const res = await post(`/v1/features/${ID.again}/try-again`);
+158 |     expect(res.status).toBe(200);
+                             ^
+error: expect(received).toBe(expected)
+
+Expected: 200
+Received: 409
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureAlreadyPaused.test.ts:158:24)
+(fail) already paused features (M63o, FR116) > M63o-AC4: try again asks the fix-up for job 3 only, and a good reply gives a plan with checks for all 4 jobs [0.74ms]
+169 |     expect(f.pause_decisions.map((d: any) => [d.step, d.choice])).toEqual([["checks_fixup", "try_again"]]);
+170 |   });
+171 | 
+172 |   it("M63o-AC4: carry on goes ahead with the checks of jobs 1, 2 and 4 and marks job 3 as having none", async () => {
+173 |     const res = await post(`/v1/features/${ID.carry}/carry-on`);
+174 |     expect(res.status).toBe(200);
+                             ^
+error: expect(received).toBe(expected)
+
+Expected: 200
+Received: 409
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureAlreadyPaused.test.ts:174:24)
+(fail) already paused features (M63o, FR116) > M63o-AC4: carry on goes ahead with the checks of jobs 1, 2 and 4 and marks job 3 as having none [0.40ms]
+186 |   it("M63o-AC4: stop stops the feature and records the stop", async () => {
+187 |     const res = await post(`/v1/features/${ID.stop}/stop`);
+188 |     expect(res.status).toBe(200);
+189 |     const f = await feature(ID.stop);
+190 |     expect(f.state).toBe("stopped");
+191 |     expect(f.pause_decisions.map((d: any) => [d.step, d.choice])).toEqual([["checks_fixup", "stop"]]);
+                   ^
+TypeError: undefined is not an object (evaluating 'f.pause_decisions.map')
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureAlreadyPaused.test.ts:191:14)
+(fail) already paused features (M63o, FR116) > M63o-AC4: stop stops the feature and records the stop [1.24ms]
+192 |     expect(f.pause_decisions[0].reason).toBe(REASON);
+193 |   });
+194 | 
+195 |   it("M63o-AC3: old-shaped pauses with a plan reason, a job-could-not-be-made reason and an unknown reason all offer try again, never only stop", async () => {
+196 |     const plan = await feature(ID.plan);
+197 |     expect(plan.pause_step).toBe("plan");
+                                  ^
+error: expect(received).toBe(expected)
+
+Expected: "plan"
+Received: undefined
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureAlreadyPaused.test.ts:197:29)
+(fail) already paused features (M63o, FR116) > M63o-AC3: old-shaped pauses with a plan reason, a job-could-not-be-made reason and an unknown reason all offer try again, never only stop [0.31ms]
+
+ 7 pass
+ 5 fail
+ 32 expect() calls
+Ran 12 tests across 2 files. [817.00ms]

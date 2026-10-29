@@ -423,7 +423,7 @@ function planningHelpers(deps: FeatureQuestionDeps, id: string) {
 }
 
 /** The step library phrases the feature's checks may use: the project folder's and the server's, with the keyed form for Python. */
-async function loadChecksLibrary(deps: FeatureQuestionDeps, feature: Feature, folder: string): Promise<{ library: string[]; keyedLibrary: Parameters<typeof checkProposal>[2] }> {
+export async function loadChecksLibrary(deps: FeatureQuestionDeps, feature: Feature, folder: string): Promise<{ library: string[]; keyedLibrary: Parameters<typeof checkProposal>[2] }> {
   const language = feature.language === "python" ? "python" : "typescript";
   const serverPhrases = readServerStepLibrary(deps.jobsDir, feature.project).map((e) => e.phrase);
   let folderPhrases: string[] = [];
@@ -447,10 +447,24 @@ async function loadChecksLibrary(deps: FeatureQuestionDeps, feature: Feature, fo
 }
 
 /** FR116: the plan made of the kept checks and any fix-up checks, in job order (stable), rendered like a checks answer's. */
-function planFromChecks(title: string, jobs: FeaturePlanJob[], checksTitle: string, parts: Array<{ scenario: Proposal["scenarios"][number]; job: number }>): FeaturePlan {
+export function planFromChecks(title: string, jobs: FeaturePlanJob[], checksTitle: string, parts: Array<{ scenario: Proposal["scenarios"][number]; job: number }>): FeaturePlan {
   const ordered = parts.map((p, i) => ({ ...p, i })).sort((a, b) => a.job - b.job || a.i - b.i);
   const proposal: Proposal = { feature: checksTitle, scenarios: ordered.map((p) => p.scenario) };
   return { too_big: false, title, jobs, checks: proposal, checks_feature: renderFeature(proposal), checks_text: renderPlainText(proposal).text, check_jobs: ordered.map((p) => p.job) };
+}
+
+/**
+ * M63o / FR116 *Already paused*: the fix-up record of a feature paused on the checks form before FR116 (it has none): built from the
+ * LAST checks answer on record that has a job list, as runFeaturePlan builds it. Null when there is no such answer or the project is gone.
+ */
+export async function legacyChecksFixUp(deps: FeatureQuestionDeps, feature: Feature): Promise<NonNullable<Feature["checks_fixup"]> | null> {
+  const entry = [...(feature.checks_proposals ?? [])].reverse().find((p) => Array.isArray(p.jobs) && p.jobs.length > 0);
+  const folder = deps.projectFolder(feature.project);
+  if (!entry || folder === null) return null;
+  const { library, keyedLibrary } = await loadChecksLibrary(deps, feature, folder);
+  const { kept, missing } = keepValidChecks(entry.answer, entry.jobs, library, keyedLibrary);
+  const feature_title = isObject(entry.answer) && nonEmpty(entry.answer.feature) ? entry.answer.feature : undefined;
+  return { title: feature.title, jobs: entry.jobs, kept, missing, ...(feature_title ? { feature_title } : {}) };
 }
 
 /** FR116: what a failed fix-up's pause adds: the step, the choices the owner has and the one suggested. */
