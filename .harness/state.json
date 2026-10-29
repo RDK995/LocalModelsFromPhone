@@ -44156,7 +44156,7 @@
       "architecture": "C1, C2, C4, C5, C7, C8, C9, C16",
       "requirements": [],
       "traces": "AC105, FR100-FR109, FR111, FR112-FR114, FR115-FR118",
-      "status": "BLOCKED",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "c6d472b6d8c04838a601ee3f6ad6f782abbcbc68 on m64-feature-live-phone",
@@ -44509,6 +44509,31 @@
             ".harness/evidence/M64/features-T11-after.json",
             ".harness/evidence/M64-T11-verifier.log"
           ]
+        },
+        {
+          "id": "M64-T12",
+          "title": "archive M63s detail",
+          "packet": ".harness/tasks/M64-T12.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "mechanical move of settled text, checkable by line counts and diff"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "orchestrator cmp: .harness/archive/M63s.md byte-identical to pre-edit lines 2416-2470; diff touches only the M63s section (46 lines); milestones.md 2731 -> 2687; check-state OK",
+              "accepted": true
+            }
+          ],
+          "evidence": [
+            ".harness/archive/M63s.md",
+            ".harness/evidence/M64-T12-worker.log"
+          ]
         }
       ],
       "reviews": [],
@@ -44545,7 +44570,9 @@
         "2026-10-28 20:58 owner phone session paused before plan approval (screenshot `.harness/evidence/M64/owner-session-2026-10-28d/feature-paused-checks-form-2058-test-frontend-3.png`; project test-frontend-3, feature 4327e359-279f-42b4-a746-cb91ac6dedb1, state paused, pause_reason \"The feature model's checks did not fit the expected form 3 times: job 3 has no feature check.\"). The feature screen shows only 'Paused', that reason and 'Stop the feature' - no way to retry or move on. Owner, verbatim: \"I'd like all questions to be asked one after another so I don't need to wait for each one and then another round of questions if needed. When any status has anything eg asking questions I need to be able to click on to see what the model is doing. Also on the screenshot I am stuck and this is blocking the whole feature, this should never happen\". Three new asks for a roast-requirements round: (1) a feature's clarifying questions come as a round asked back to back, the way Claude asks a set of questions (owner answers them one after another without waiting on the model between each); if the answers raise more questions, a further round is fine - owner clarified 2026-10-28: \"No for number one I'd like a round of questions back to back in the same way Claude does but then if this provokes more questions we can have another round\"; (2) any in-progress status (e.g. asking questions) can be tapped to see what the model is doing; (3) a feature must never get stuck with no way forward - the checks-form failure (FR112 check writing) left only Stop. Not diagnosed or retried here (no root-causing from the implement session; a failed step is brought to the owner, not repeated). Feature 4327e359 left untouched.",
         "BLOCKED 2026-10-28, eleventh time (Human Escalation Contract): Problem: the live phone run stopped before plan approval - the feature paused itself because the model's checks did not fit the expected form 3 times (job 3 had no check), and the phone offered only 'Stop the feature'. The owner also asked for each round of questions to be asked back to back (more rounds allowed if answers raise more) and for tappable statuses showing what the model is doing. Requirement/milestone affected: M64-AC2, M64-AC3, AC105; likely FR112 (check writing) and the feature question/status requirements. Attempts made: 1. Phone session 2026-10-28 20:58 in new project test-frontend-3 (screenshot .harness/evidence/M64/owner-session-2026-10-28d/). Remaining issue: needs a roast-requirements round in a fresh session for the three asks, then implement, then the phone session redone from step 0 (a further server restart will need the owner's OK). Recommended decision: run roast-requirements next.",
         "2026-10-28: the eleventh BLOCKED's requirements step is done - requirements commit 8f1c89cd AGREED FR115 (feature questions in rounds of 1-5, at most 3 rounds), FR116 (a feature is never stuck: checks fix-up; every pause offers try again / carry on without it where something can be left out / stop; features already paused get the choices), FR117 (tappable feature state opens a pop-up with a plain-words commentary and live model words, feature-model calls streamed), FR118 (red, green, refactor in every source-changing job task), AC117-AC121, and AC105 amended (redone from step 0 again after AC117-AC121 pass, with the owner's OK for the server restart this needs; step 0 first opens stuck feature 4327e359 in test-frontend-3, checks its choices and pop-up, then stops it; during the run questions come in rounds, the pop-up is used, and red/green/refactor are named per task). Owner OK 2026-10-28 for updating existing tests that pin the replaced behaviour (one feature question per call; a feature pause offering only stop; unit tests optional in a task; the 2-file cap counting test files), recorded in AC121 and in M63m-M63t. Planned M63m (question rounds, owns FR115) -> M63n (checks fix-up and its choices, owns FR116) -> M63o (every pause offers a way on, old pauses too) -> M63p (red then green per task, owns FR118) -> M63q (refactor stage, stage records and commentary) -> M63r (streamed feature calls, live words and commentary, owns FR117) -> M63s (phone: rounds, pause choices, no check) -> M63t (phone pop-up + batch server and mobile suites, AC121) before M64; these must all reach DONE first. M64-AC1 wording 'M53-M63l code' -> 'M53-M63t code', restart needed because M63m-M63r change server code (owner OK first); M64-AC2 amended for the new step 0 (stuck feature 4327e359 checked and stopped first), questions in rounds, the pop-up and the stage names (AC105 amendment); Traces add FR115-FR118. The phone step list above (rewritten after M63l) is superseded and must be rewritten by the next readiness phase with labels re-read from source. Feature 4327e359 stays untouched until the owner stops it at step 0.",
-        "BLOCKED 2026-10-28, eleventh time, update (Human Escalation Contract): Problem: unchanged - the phone run cannot be redone until FR115-FR118 are built. Requirement/milestone affected: M64-AC1, M64-AC2, M64-AC3 (AC105, amended 2026-10-28 for FR115-FR118: redone from step 0 after AC117-AC121 pass). Attempts made: 1. Phone session 2026-10-28 20:58 paused (test-frontend-3, .harness/evidence/M64/owner-session-2026-10-28d/). 2. Requirements amended and AGREED 8f1c89cd; M63m-M63t planned before M64. Remaining issue: M63m, M63n, M63o, M63p, M63q, M63r, M63s and M63t must reach DONE; then a read-only Mac readiness re-check, which will find the server stale (M63m-M63r change server code) - one server restart is asked for and done only with the owner's OK; then the owner's phone session from step 0 with a step list rewritten for it. Recommended decision: none needed now; the harness builds M63m to M63t, re-checks the Mac, asks for the restart, and then brings the phone session back to the owner. M64 stays BLOCKED until then."
+        "BLOCKED 2026-10-28, eleventh time, update (Human Escalation Contract): Problem: unchanged - the phone run cannot be redone until FR115-FR118 are built. Requirement/milestone affected: M64-AC1, M64-AC2, M64-AC3 (AC105, amended 2026-10-28 for FR115-FR118: redone from step 0 after AC117-AC121 pass). Attempts made: 1. Phone session 2026-10-28 20:58 paused (test-frontend-3, .harness/evidence/M64/owner-session-2026-10-28d/). 2. Requirements amended and AGREED 8f1c89cd; M63m-M63t planned before M64. Remaining issue: M63m, M63n, M63o, M63p, M63q, M63r, M63s and M63t must reach DONE; then a read-only Mac readiness re-check, which will find the server stale (M63m-M63r change server code) - one server restart is asked for and done only with the owner's OK; then the owner's phone session from step 0 with a step list rewritten for it. Recommended decision: none needed now; the harness builds M63m to M63t, re-checks the Mac, asks for the restart, and then brings the phone session back to the owner. M64 stays BLOCKED until then.",
+        "2026-10-29: the eleventh BLOCKED (update) is resolved - its precondition is met: M63m, M63n, M63o, M63p, M63q, M63r, M63s and M63t are all DONE in state.json and milestones.md (M63t DONE 557b178e). M64 lifted to IN_PROGRESS; branch m64-feature-live-phone fast-forwarded 0c514a35 -> 557b178e (--ff-only). Next: read-only Mac readiness re-check (M64-T13, no restart), phone step list rewritten for the amended AC105/M64-AC2.",
+        "OWNER DECISION 2026-10-29, answer verbatim to \"May I restart it once...?\": \"Check first, don't restart\". So M64-T13 is read-only: com.harness.server and the bundle host are NOT restarted and nothing outside the repo is changed; if the server is stale the check records NOT READY with the exact facts and whether any job or feature is running."
       ],
       "complexity_signals": [
         "IMPLEMENTATION_PLUS_LIVE_PROOF"

@@ -1,0 +1,9 @@
+commit: 557b178e47084835651ba52b0aafb55afa998404
+== check-state
+OK: 206 milestone(s), state schema v1
+exit 0
+== wc
+    2687 .harness/milestones.md
+      55 .harness/archive/M63s.md
+    2742 total
+== archive byte check
