@@ -44210,11 +44210,36 @@
               "result": "PASS",
               "detail": "red 3/7 failing before implementation; verifier 109 pass 0 fail across 7 files, exit 0, Tests Weakened NO, existing tests edited none",
               "artifact": ".harness/evidence/M63u-T1-verifier.log",
-              "commit": null
+              "commit": "bbbe48ac"
             }
           ],
           "status": "ACCEPTED",
           "evidence": ".harness/evidence/M63u-T1-verifier.log",
+          "commit": "bbbe48ac"
+        },
+        {
+          "id": "M63u-T2",
+          "title": "job list saved in the feature record (job_list) before the checks call, first plan and re-plan",
+          "packet": ".harness/tasks/M63u-T2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "new persisted record field written at two points in the planning flow, proven over HTTP"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "detail": "red: job_list undefined at checks call (re-plan red inferred from baseline code by verifier, not observed); verifier 35 pass 0 fail across 7 files, exit 0, Tests Weakened NO, existing tests edited none",
+              "artifact": ".harness/evidence/M63u-T2-verifier.log",
+              "commit": null
+            }
+          ],
+          "status": "ACCEPTED",
+          "evidence": ".harness/evidence/M63u-T2-verifier.log",
           "commit": null
         }
       ],

@@ -663,7 +663,10 @@ export async function runFeaturePlan(deps: FeatureQuestionDeps, id: string): Pro
             const job = plan.check_jobs?.[i];
             return job === undefined || job < from ? [{ scenario, job }] : [];
           });
-          await runChecksCall({ too_big: false, title: plan.title, jobs: [...plan.jobs.slice(0, from - 1), ...redone.jobs] }, { from, kept, newJobs: redone.jobs });
+          const wholeList: FeatureJobList = { too_big: false, title: plan.title, jobs: [...plan.jobs.slice(0, from - 1), ...redone.jobs] };
+          // FR119: the new jobs are saved before their checks call, so a failed checks call does not lose them.
+          store.update(id, { job_list: { at: new Date().toISOString(), title: wholeList.title, jobs: wholeList.jobs, replan_from: from } });
+          await runChecksCall(wholeList, { from, kept, newJobs: redone.jobs });
           return;
         }
         detail = redone.detail;
@@ -680,6 +683,8 @@ export async function runFeaturePlan(deps: FeatureQuestionDeps, id: string): Pro
           store.update(id, { state: "waiting_for_plan_approval", plan: reply.plan });
           return;
         }
+        // FR119: the job list is saved before the checks call, so a failed checks call does not lose it.
+        store.update(id, { job_list: { at: new Date().toISOString(), title: reply.plan.title, jobs: reply.plan.jobs } });
         await runChecksCall(reply.plan);
         return;
       }

@@ -99,6 +99,11 @@ export interface Feature {
    * answer's own title, when it had one.
    */
   checks_fixup?: { title: string; jobs: FeaturePlanJob[]; kept: { scenario: Proposal["scenarios"][number]; job: number }[]; missing: number[]; feature_title?: string };
+  /**
+   * FR119: the job list saved as soon as a plan (or re-plan) call's list is accepted, before any checks call. For a re-plan, `jobs`
+   * is the whole list (kept + new) and `replan_from` the 1-based number of the first new job.
+   */
+  job_list?: { at: string; title: string; jobs: FeaturePlanJob[]; replan_from?: number };
   /** FR108: when the owner approved the plan (so `plan` is the approved list). */
   plan_approved_at?: string;
   /** FR104: the git branch made in the project folder when the plan was approved. */
