@@ -43470,7 +43470,7 @@
         "FR117"
       ],
       "traces": "FR117, FR94, FR108, AC119, AC121",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "c5a9bf4b292e0ff2654755b9687ed98a7462c41e on m63r-feature-live-words",
@@ -43564,14 +43564,39 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "pure function over a wide record plus one route"
           },
-          "attempts": [],
-          "status": "PENDING"
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "FAIL",
+              "detail": "verifier: rich record left listed sentence kinds unasserted (job endings not agreed/thrown away, checks call step, rejection without note, accepted non-fix-up checks)"
+            },
+            {
+              "attempt": 4,
+              "tier": "Top",
+              "model": "opus",
+              "result": "PASS",
+              "detail": "escalated tier; tests made exact for every listed kind, code unchanged; 17/0, tsc clean; verifier confirmed"
+            }
+          ],
+          "status": "ACCEPTED",
+          "evidence": ".harness/evidence/M63r-T3-verifier.log"
         }
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
-      "follow_ups": [],
+      "validation": [
+        {
+          "command": "cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/featureStream.test.ts src/jobs/featureLiveWords.test.ts src/http/featureLiveRoute.test.ts src/http/featureLiveDisk.test.ts src/jobs/featureCommentary.test.ts src/http/featureCommentaryRoute.test.ts src/http/featureQuestions.test.ts src/http/featureSlot.test.ts src/http/jobsLiveRoute.test.ts && bunx tsc --noEmit -p .",
+          "note": "focused milestone tests + server tsc; reviewer runs once (owner: focused tests only, full suites at batch end M63t)"
+        }
+      ],
+      "follow_ups": [
+        "T2: kind job served for a running feature whose current job has live words in flight, including while that job is clarifying (route checks feature state, not job state); AC4 disk scan drives feature-question calls only.",
+        "T3: fallback sentence branches in featureCommentary.ts not asserted exactly (unknown call step, missing attempt, normal-plan rejection without note, too-big rejection with note, non-fix-up checks refused without detail, 'Job N was made.' without rewrite, unknown pause choice, time-placement fallbacks); skipped jobs and the current pause are placed at updated_at.",
+        "State file is 2784 lines but archiving cannot reduce it: all settled milestones but M63q (most recently settled, kept) are already pointer-only; bulk is ~200 pointer stubs plus M63r-M64."
+      ],
       "complexity_signals": [
         "CONCURRENCY_LIFECYCLE"
       ],

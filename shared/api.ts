@@ -200,6 +200,12 @@ export interface FeatureLiveView {
   waiting?: string;
 }
 
+/** FR117: GET /v1/features/{id}/commentary, a plain-words commentary of everything the feature has done, newest first. */
+export interface FeatureCommentaryResponse {
+  feature_id: string;
+  lines: string[];
+}
+
 /** FR97: one file a job changed, in GET /v1/jobs/{id}/files. `text` is false for a binary file. */
 export interface JobChangedFile {
   path: string;

@@ -11,6 +11,7 @@ import { legacyPauseStep } from "../jobs/featureLegacyPause";
 import { renderFeature, renderPlainText, type ProposedScenario } from "../jobs/scenarios";
 import { createFeatureBranch } from "../jobs/worktree";
 import { currentJobId, latestEntriesByIndex, makeJobOf, moveOnFromApprovedJob, onFeatureJobApproved, onFeatureJobEnded, retryFeatureJob, skipFeatureJob, startFeatureJob, type FeatureMoveResult } from "../jobs/featureJobs";
+import { featureCommentary } from "../jobs/featureCommentary";
 import { buildHandoffNote } from "../jobs/featureHandoff";
 import { runFeatureChecks } from "../jobs/featureChecks";
 import { makeFeatureJobWithRewrite } from "../jobs/featureRewrite";
@@ -18,7 +19,7 @@ import { JobError, ReplyInProgressError, type JobService } from "../jobs/jobs";
 import type { Job } from "../jobs/jobStore";
 import { listProjects, readProjectsConfig } from "../jobs/projects";
 import type { Route } from "./server";
-import type { FeatureLiveView, FeaturesListResponse } from "@shared/api";
+import type { FeatureCommentaryResponse, FeatureLiveView, FeaturesListResponse } from "@shared/api";
 import type { JobsOptions } from "./jobRoutes";
 import { dirname, join } from "path";
 
@@ -291,6 +292,16 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
           return json({ feature_id: feature.id, kind: "job", step: jobWords.step, thinking: "", words: jobWords.words, job_id: jobId } satisfies FeatureLiveView);
         }
         return json({ feature_id: feature.id, kind: "waiting", step: null, thinking: "", words: "", waiting: waitingSentence(feature) } satisfies FeatureLiveView);
+      },
+    },
+    {
+      // FR117: everything the feature has done, in plain words, newest first, built from its record (no model call).
+      method: "GET",
+      path: "/v1/features/{id}/commentary",
+      handler: (_req, params) => {
+        const feature = store.get(params.id);
+        if (!feature) return fail("feature_not_found", "There is no feature with that id.", 404);
+        return json({ feature_id: feature.id, lines: featureCommentary(feature) } satisfies FeatureCommentaryResponse);
       },
     },
     {
