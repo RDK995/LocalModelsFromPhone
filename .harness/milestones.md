@@ -2471,7 +2471,7 @@ Plan (phase 1, 2026-10-29): T1 question round on the feature screen (AC1; Mid, O
 
 ## M63t — On the phone tapping a feature's state opens a pop-up of what it has done and what its model is writing now, and the batch's full server and mobile suites pass
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2485,11 +2485,13 @@ C1, C2
 
 ### As-Built
 
+.harness/as-built/M63t.md — RECORDED: 8 of 11 files attributed, C1+C2 observed, 4 edges, no claim mismatches
+
 ### Acceptance Criteria
 
-- [ ] **M63t-AC1**: Mobile tests show the feature screen's state line and a Features tab card's state words open the pop-up in every state, the rest of the card still opens and closes it, and the pop-up closes (AC119).
-- [ ] **M63t-AC2**: Mobile tests show the pop-up's commentary newest first and its live window showing a feature-model call's thinking and answer words, a running job's live words, and the waiting words, refreshed within about 2 seconds while open (AC119).
-- [ ] **M63t-AC3**: End of batch (AC121): `cd server && bun run typecheck` and the full server suite (run in foreground groups, never backgrounded), and `cd mobile && bun run typecheck` and the full mobile `bun test` suite, pass with counts recorded; every existing test edited since M63m's Baseline pins the behaviour FR115-FR118 replace and is listed by file and test name in Evidence, and no other existing test was edited without the owner's OK.
+- [x] **M63t-AC1**: Mobile tests show the feature screen's state line and a Features tab card's state words open the pop-up in every state, the rest of the card still opens and closes it, and the pop-up closes (AC119).
+- [x] **M63t-AC2**: Mobile tests show the pop-up's commentary newest first and its live window showing a feature-model call's thinking and answer words, a running job's live words, and the waiting words, refreshed within about 2 seconds while open (AC119).
+- [x] **M63t-AC3**: End of batch (AC121): `cd server && bun run typecheck` and the full server suite (run in foreground groups, never backgrounded), and `cd mobile && bun run typecheck` and the full mobile `bun test` suite, pass with counts recorded; every existing test edited since M63m's Baseline pins the behaviour FR115-FR118 replace and is listed by file and test name in Evidence, and no other existing test was edited without the owner's OK.
 
 ### Baseline
 
@@ -2516,12 +2518,16 @@ Tasks:
 
 ### Review
 
+- Cycle 1 (2026-10-29): PASS, whole milestone scope, diff b80c7c23..4a8bcfdc. Review tier: Top (opus), reason: diff contains an Opus-routed task (T2 attempt 4 Top; T1 Mid; T3 Cheap). Per-criterion: M63t-AC1 PASS, M63t-AC2 PASS, M63t-AC3 PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 2 OPTIONAL. Validation log .harness/evidence/M63t-review.log: server typecheck exit 0; full server suite in 7 foreground groups each <600 s, 2017 pass 0 fail, 228 files; mobile typecheck exit 0; full mobile suite 1458 pass 0 fail, 128 files. AC121: `git diff --name-status b140ee6f HEAD -- '*.test.ts'` shows exactly the 17 modified existing files listed in Evidence, each pinning behaviour FR115-FR118 replace; M63t edited no existing test.
+
 ### Review Cycles
 
 0
 
 ### Follow-ups
 
+- Reviewer OPTIONAL (cycle 1): FeatureProgressPopupView.tsx swallows poll failures (and commentary errors), so if the phone loses the Mac the pop-up keeps showing old words with no stale sign; a one-line note cleared on the next good poll would fix it. Not implemented.
+- Reviewer OPTIONAL (cycle 1): the card state-words button and the pop-up Close button are covered only by source-structure tests, not runtime; keep the on-phone check in M64. jobs.tsx's discarded openFeaturePopup() result is a no-op call.
 - Nested press: the Features card state-words button sits inside the card's toggle press; only a source-structure test covers that it does not also toggle the card. Confirm on the phone in M64.
 - jobs.tsx calls openFeaturePopup() and discards its result (always true) before storing the feature id; harmless style point.
 - Server suite groups of 38 files around sorted files 77-152 exceed 600 s; use ~19-file groups there.

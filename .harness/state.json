@@ -43939,34 +43939,40 @@
       "architecture": "C1, C2",
       "requirements": [],
       "traces": "FR117, FR93, FR109, AC119, AC121",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "b80c7c23c34986352588f4a793cb82510027637d on m63t-feature-state-popup-phone",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63t.md",
+        "result": "RECORDED: 8 of 11 files attributed, C1+C2 observed, 4 edges, no claim mismatches"
+      },
       "criteria": [
         {
           "id": "M63t-AC1",
           "text": "Mobile tests show the feature screen's state line and a Features tab card's state words open the pop-up in every state, the rest of the card still opens and closes it, and the pop-up closes (AC119).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "T2 (b037878b): mobile/src/app-routing/featureProgressPopup.structure.test.ts \u2014 feature-state-button with no state condition, feature-state kept, FeatureProgressPopup rendered in feature/[id].tsx and jobs.tsx, feature-card-state-button-<id> separate from the unchanged card toggle, closeFeaturePopup and poller.stop() in cleanup, four feature-progress-* testIDs; T1 (dbf2ab4e): openFeaturePopup() true in every state, closeFeaturePopup() false. Verifier logs .harness/evidence/M63t-T1-verifier.log, M63t-T2-verifier.log. Gap: nested card press not exercised at runtime."
+            "T2 (b037878b): mobile/src/app-routing/featureProgressPopup.structure.test.ts \u2014 feature-state-button with no state condition, feature-state kept, FeatureProgressPopup rendered in feature/[id].tsx and jobs.tsx, feature-card-state-button-<id> separate from the unchanged card toggle, closeFeaturePopup and poller.stop() in cleanup, four feature-progress-* testIDs; T1 (dbf2ab4e): openFeaturePopup() true in every state, closeFeaturePopup() false. Verifier logs .harness/evidence/M63t-T1-verifier.log, M63t-T2-verifier.log. Gap: nested card press not exercised at runtime.",
+            "reviewer cycle 1 (opus, whole milestone) per-criterion PASS; server 2017 pass/228 files in 7 foreground groups, mobile 1458 pass/128 files, both typechecks exit 0 (.harness/evidence/M63t-review.log)"
           ]
         },
         {
           "id": "M63t-AC2",
           "text": "Mobile tests show the pop-up's commentary newest first and its live window showing a feature-model call's thinking and answer words, a running job's live words, and the waiting words, refreshed within about 2 seconds while open (AC119).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "T1 (dbf2ab4e): mobile/src/api/clientFeatureLive.test.ts (GET /v1/features/<id>/live and /commentary); mobile/src/ui/featureProgressPopup.test.ts (commentary keeps newest-first order; call shows Thinking and Answer, job shows its words, waiting shows the sentence, switching updates; poller 2000 ms default, stop() stops it). T2 wires the poller into FeatureProgressPopupView.tsx (structure test). 19 pass / 0 fail (T1 verifier), 39 pass / 0 fail (T2 verifier)."
+            "T1 (dbf2ab4e): mobile/src/api/clientFeatureLive.test.ts (GET /v1/features/<id>/live and /commentary); mobile/src/ui/featureProgressPopup.test.ts (commentary keeps newest-first order; call shows Thinking and Answer, job shows its words, waiting shows the sentence, switching updates; poller 2000 ms default, stop() stops it). T2 wires the poller into FeatureProgressPopupView.tsx (structure test). 19 pass / 0 fail (T1 verifier), 39 pass / 0 fail (T2 verifier).",
+            "reviewer cycle 1 (opus, whole milestone) per-criterion PASS; server 2017 pass/228 files in 7 foreground groups, mobile 1458 pass/128 files, both typechecks exit 0 (.harness/evidence/M63t-review.log)"
           ]
         },
         {
           "id": "M63t-AC3",
           "text": "End of batch (AC121): `cd server && bun run typecheck` and the full server suite (run in foreground groups, never backgrounded), and `cd mobile && bun run typecheck` and the full mobile `bun test` suite, pass with counts recorded; every existing test edited since M63m's Baseline pins the behaviour FR115-FR118 replace and is listed by file and test name in Evidence, and no other existing test was edited without the owner's OK.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
-            "T3 (.harness/evidence/M63t-T3-suites.log, M63t-T3-verifier.log): server typecheck exit 0; server suite in foreground groups of the sorted 228 files: g1 1-38 448, g2 39-76 232, g3a 77-95 90, g3b 96-114 115, g4a 115-133 156, g4b 134-152 94, g5 153-190 313, g6 191-228 569 = 2017 pass / 0 fail / 228 files (attempt-1 g3/g4 were backgrounded by the harness and superseded by attempt-2 foreground halves, each < 600 s); mobile typecheck exit 0; mobile bun test 1458 pass / 0 fail / 128 files. Verifier independently re-ran both typechecks, the mobile suite, g1 and g6 (matching); g2-g5 rest on the worker log. Existing tests edited since M63m Baseline b140ee6f (17 files, all pinning FR115-FR118 replaced behaviour: one question per call, pause offering only stop / no fix-up, unit tests optional and 2-file cap): mobile/src/api/clientFeaturePause.test.ts (added block \"M63s-T2: carryOnFeature POSTs {} to /v1/features/{id}/carry-on ...\"); mobile/src/api/clientFeatures.test.ts (added block \"M63s-T1: answerFeatureRound POSTs {answers} ...\"); mobile/src/app-routing/featureJobChecks.structure.test.ts (\"M63l-AC1: the fallback still renders plan.checksText\"; M63s-AC3 blocks added); mobile/src/app-routing/featureScreen.structure.test.ts (\"an option press sends its label; Send sends the typed text; enough sends enough\" -> \"an option press records its answer; Send sends the round once; enough sends enough\"); mobile/src/ui/featureJobChecks.test.ts (\"M63l-AC1: a waiting re-plan keeps early jobs' checks and shows the proposed ones\"; M63s-AC3 blocks added); server/src/http/featurePlan.test.ts (\"M55-AC1: after the 8th answer one planning call follows\"); server/src/http/featurePlanApproval.test.ts, featureRecord.test.ts, featureRestart.test.ts, featureSlot.test.ts, featureSlotAnswers.test.ts (top-level mock question JSON question/options -> questions[]); server/src/http/featurePlanChecks.test.ts (\"M63h-AC3: three bad checks answers pause the feature with the reason; the plan is not stored\" -> \"... lead to a fix-up, and three bad fix-up answers pause the feature at the fix-up; the plan is not stored\"); server/src/http/featureQuestions.test.ts (\"M54-AC1 / AC4: each call carries the description, ...\"; \"M54-AC2: questions come one at a time with 2-4 options and one suggested; ...\"); server/src/http/featureReplan.test.ts (\"M60-AC4: the 3rd rejected re-planned list returns the feature to paused, not to not agreed\"; \"a re-plan whose reply never fits pauses the feature again with its choices\"); server/src/http/featureReplanChecks.test.ts (\"M63i-AC2: three checks answers that never fit pause the feature again with its choices\"); server/src/jobs/featureQuestions.test.ts (\"accepts a question with 2 to 4 options and exactly one suggested\"; \"rejects the wrong number of options, suggested ones, and missing parts, without throwing\"); server/src/jobs/taskPlan.test.ts (new red/green blocks). Full verbatim mapping: .harness/evidence/M63t-T3-suites.log. No existing test edited in M63t."
+            "T3 (.harness/evidence/M63t-T3-suites.log, M63t-T3-verifier.log): server typecheck exit 0; server suite in foreground groups of the sorted 228 files: g1 1-38 448, g2 39-76 232, g3a 77-95 90, g3b 96-114 115, g4a 115-133 156, g4b 134-152 94, g5 153-190 313, g6 191-228 569 = 2017 pass / 0 fail / 228 files (attempt-1 g3/g4 were backgrounded by the harness and superseded by attempt-2 foreground halves, each < 600 s); mobile typecheck exit 0; mobile bun test 1458 pass / 0 fail / 128 files. Verifier independently re-ran both typechecks, the mobile suite, g1 and g6 (matching); g2-g5 rest on the worker log. Existing tests edited since M63m Baseline b140ee6f (17 files, all pinning FR115-FR118 replaced behaviour: one question per call, pause offering only stop / no fix-up, unit tests optional and 2-file cap): mobile/src/api/clientFeaturePause.test.ts (added block \"M63s-T2: carryOnFeature POSTs {} to /v1/features/{id}/carry-on ...\"); mobile/src/api/clientFeatures.test.ts (added block \"M63s-T1: answerFeatureRound POSTs {answers} ...\"); mobile/src/app-routing/featureJobChecks.structure.test.ts (\"M63l-AC1: the fallback still renders plan.checksText\"; M63s-AC3 blocks added); mobile/src/app-routing/featureScreen.structure.test.ts (\"an option press sends its label; Send sends the typed text; enough sends enough\" -> \"an option press records its answer; Send sends the round once; enough sends enough\"); mobile/src/ui/featureJobChecks.test.ts (\"M63l-AC1: a waiting re-plan keeps early jobs' checks and shows the proposed ones\"; M63s-AC3 blocks added); server/src/http/featurePlan.test.ts (\"M55-AC1: after the 8th answer one planning call follows\"); server/src/http/featurePlanApproval.test.ts, featureRecord.test.ts, featureRestart.test.ts, featureSlot.test.ts, featureSlotAnswers.test.ts (top-level mock question JSON question/options -> questions[]); server/src/http/featurePlanChecks.test.ts (\"M63h-AC3: three bad checks answers pause the feature with the reason; the plan is not stored\" -> \"... lead to a fix-up, and three bad fix-up answers pause the feature at the fix-up; the plan is not stored\"); server/src/http/featureQuestions.test.ts (\"M54-AC1 / AC4: each call carries the description, ...\"; \"M54-AC2: questions come one at a time with 2-4 options and one suggested; ...\"); server/src/http/featureReplan.test.ts (\"M60-AC4: the 3rd rejected re-planned list returns the feature to paused, not to not agreed\"; \"a re-plan whose reply never fits pauses the feature again with its choices\"); server/src/http/featureReplanChecks.test.ts (\"M63i-AC2: three checks answers that never fit pause the feature again with its choices\"); server/src/jobs/featureQuestions.test.ts (\"accepts a question with 2 to 4 options and exactly one suggested\"; \"rejects the wrong number of options, suggested ones, and missing parts, without throwing\"); server/src/jobs/taskPlan.test.ts (new red/green blocks). Full verbatim mapping: .harness/evidence/M63t-T3-suites.log. No existing test edited in M63t.",
+            "reviewer cycle 1 (opus, whole milestone) per-criterion PASS; server 2017 pass/228 files in 7 foreground groups, mobile 1458 pass/128 files, both typechecks exit 0 (.harness/evidence/M63t-review.log)"
           ]
         }
       ],
@@ -44065,7 +44071,26 @@
           "commit": null
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "FULL",
+          "diff_range": "b80c7c23c34986352588f4a793cb82510027637d..4a8bcfdc",
+          "artifact": null,
+          "validation_log": ".harness/evidence/M63t-review.log",
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 2
+          },
+          "note": "All three criteria graded PASS; full server suite 2017 pass 0 fail (228 files, 7 foreground groups), full mobile suite 1458 pass 0 fail (128 files), both typechecks clean; AC121: 17 existing test files edited since b140ee6f, all permitted and listed in Evidence; none edited in M63t.",
+          "tier": "Top",
+          "model": "opus",
+          "reason_code": "OPUS_TASK_IN_DIFF",
+          "tier_note": "T2 passed at attempt 4 routed Top (opus); T1 Mid, T3 Cheap."
+        }
+      ],
       "findings": [],
       "validation": [
         {
@@ -44112,7 +44137,9 @@
       "follow_ups": [
         "Nested press: the Features card state-words button sits inside the card's toggle press; only a source-structure test covers that it does not also toggle the card. Confirm on the phone in M64.",
         "jobs.tsx calls openFeaturePopup() and discards its result (always true) before storing the feature id; harmless style point.",
-        "Server suite groups of 38 files around sorted files 77-152 exceed 600 s; use ~19-file groups there."
+        "Server suite groups of 38 files around sorted files 77-152 exceed 600 s; use ~19-file groups there.",
+        "Reviewer OPTIONAL (cycle 1): FeatureProgressPopupView.tsx swallows poll failures (and commentary errors), so if the phone loses the Mac the pop-up keeps showing old words with no stale sign; a one-line note cleared on the next good poll would fix it. Not implemented.",
+        "Reviewer OPTIONAL (cycle 1): the card state-words button and the pop-up Close button are covered only by source-structure tests, not runtime; keep the on-phone check in M64. jobs.tsx's discarded openFeaturePopup() result is a no-op call."
       ],
       "complexity_signals": [],
       "ordering_decision": "Planned 2026-10-28 after requirements commit 8f1c89cd (FR115-FR118, AC117-AC121, AC105 amended), inserted before M64 (suffixed after M63l, not renumbered). Order M63m (server: feature questions come in rounds of 1-5, at most 3 rounds, enough and That's enough, legacy question as a round of one; AC117 server part) -> M63n (server: the checks fix-up call keeps valid checks and asks only for jobs still missing them; a failed fix-up pauses with try again / carry on without it / stop; carry on lets those jobs go with no check and no FR113; AC118 fix-up part) -> M63o (server: every other pause - question call, plan, re-plan, fast-forward - names its step and offers its way on; features paused under the old rule get the choices; AC118 rest of server part) -> M63p (server: each source-changing task runs red then green, the test file named by the planning call and outside the 2-file cap, config-only tasks skip, old jobs keep the old rule; AC120 red/green part) -> M63q (server + job commentary: the refactor stage, committed only when checks pass and never failing the task; record and commentary name each stage; AC120 rest) -> M63r (server: feature-model calls received as a stream with unchanged results, a live-words route for a feature, and a commentary built from the record; AC119 server part) -> M63s (phone: a question round answered one at a time with a check page and one Send; pause choices; 'no check' under jobs; AC117 and AC118 mobile parts) -> M63t (phone: the tappable feature pop-up with commentary and live words; AC119 mobile part; then the batch's server and mobile typecheck and full suites, AC121) -> M64 (Mac readiness re-check; a server restart is needed because M63m-M63r change server code and is done only with the owner's OK; then live phone redo from step 0, starting with the stuck feature 4327e359 in test-frontend-3, AC105 amended). The question-round shape comes first because M63o's question-call pause and M63s build on it; the owner's actual blocker (a feature stuck after the checks call) follows at once in M63n and M63o; the job-pipeline change most likely to be wrong (FR118) is split red/green then refactor; the streaming change is server-only before the phone slices, which come last on settled routes and carry the batch-closing suites, as M63l did.",
