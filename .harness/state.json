@@ -44354,14 +44354,17 @@
           "text": "Server tests show that next attempt is a new conversation carrying one short line saying what was wrong with the last answer and not the turned-down answer, for the checks call, the fix-up and the re-plan checks call, while question and plan calls retry as today (AC122).",
           "status": "PENDING",
           "evidence": [
-            "T1 (checks call, re-plan checks call, plan call unchanged): featureChecksProgress.test.ts 'M63v-AC2: attempts 2 and 3 of the checks call are a new [system, user] conversation ...', '... of the re-plan checks call ...', 'M63v-AC2: the plan call's retry is unchanged ...' pass (.harness/evidence/M63v-T1-verifier.log); fix-up part is T2"
+            "T1 (checks call, re-plan checks call, plan call unchanged): featureChecksProgress.test.ts 'M63v-AC2: attempts 2 and 3 of the checks call are a new [system, user] conversation ...', '... of the re-plan checks call ...', 'M63v-AC2: the plan call's retry is unchanged ...' pass (.harness/evidence/M63v-T1-verifier.log); fix-up part is T2",
+            "T2 (fix-up part): featureChecksFixUpProgress.test.ts 'M63v-AC2: a fix-up attempt that answers one of two missing jobs saves it; attempts 2 and 3 are clean [system, user] conversations asking only for the jobs still missing' passes (.harness/evidence/M63v-T2-verifier.log)"
           ]
         },
         {
           "id": "M63v-AC3",
           "text": "Server tests show that after 3 checks attempts and 3 fix-up attempts fail the feature pauses with try again, carry on without it and stop as before, and try again carries on from the saved job list and saved checks without a new plan call (AC122).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "T2: featureChecksFixUpProgress.test.ts 'M63v-AC3: three failed fix-up attempts pause as before, keeping the saved checks ...', 'M63v-AC3: after 3 checks and 3 fix-up attempts fail, try again carries on from the saved checks with no new plan call' (exactly 1 plan request over the test), 'M63v-AC3: carry on without it uses the saved checks' pass (.harness/evidence/M63v-T2-verifier.log)"
+          ]
         },
         {
           "id": "M63v-AC4",
@@ -44433,9 +44436,19 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "same mechanism applied to the fix-up loop plus pause/try-again HTTP tests"
           },
-          "attempts": [],
-          "status": "TODO",
-          "evidence": null,
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "detail": "fix-up saves valid checks after every attempt, retries clean ([system,user], one-line note, only still-missing jobs); try again resumes from saved checks with no plan call (featureRoutes.ts unchanged). Red log M63v-T2-red.log. Verifier re-ran the 24-file focused list: exit 0, 140 pass, 0 fail; files allowed; tests weakened NO; existing-test edits: FIX_JOB2 scripted reply (standing OK) in featureChecksFixUp/featureChecksFixUpPause, one category-(a) toContain change",
+              "artifact": ".harness/evidence/M63v-T2-verifier.log",
+              "commit": null
+            }
+          ],
+          "status": "DONE",
+          "evidence": ".harness/evidence/M63v-T2-verifier.log",
           "commit": null
         },
         {
@@ -44458,7 +44471,8 @@
       "findings": [],
       "validation": [],
       "follow_ups": [
-        "Scoped out of T1-T3: try again at a re-plan checks pause (a re-plan's checks call failing 3 times and pausing) carrying on from the saved new jobs and saved new-job checks without a new re-plan call has no test of its own; T3 tests a re-plan resuming after a Mac restart and try again only at a first-plan pause. Worth a test in a later milestone."
+        "Scoped out of T1-T3: try again at a re-plan checks pause (a re-plan's checks call failing 3 times and pausing) carrying on from the saved new jobs and saved new-job checks without a new re-plan call has no test of its own; T3 tests a re-plan resuming after a Mac restart and try again only at a first-plan pause. Worth a test in a later milestone.",
+        "T2 verifier: featureChecksFixUpProgress.test.ts 'M63v-AC2: when a fix-up attempt leaves nothing missing, the plan from the kept checks waits for approval at once' does not exercise that path (its script ends in an ordinary valid answer); the branch in featurePlan.ts (~line 538, nothing missing after a refused fix-up answer) has no test of its own. Not one of M63v's named criteria."
       ],
       "complexity_signals": [
         "CONCURRENCY_LIFECYCLE"

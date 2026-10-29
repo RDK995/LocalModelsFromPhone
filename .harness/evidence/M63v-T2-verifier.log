@@ -1,0 +1,14 @@
+commit: 8c82840f
+cwd: /Users/ryankenny/Projects/CodingHarnessv2/server
+command: bun test src/http/featureChecksFixUpProgress.test.ts src/http/featureChecksProgress.test.ts src/http/featurePlanChecks.test.ts src/http/featureReplanChecks.test.ts src/http/featureChecksFixUp.test.ts src/http/featureChecksFixUpPause.test.ts src/http/featureJobListSaved.test.ts src/http/featureChecksFreshWriter.test.ts src/http/featureChecksRoom.test.ts src/http/featureChecksRun.test.ts src/http/featureRestart.test.ts src/http/featureRecord.test.ts src/http/featureAlreadyPaused.test.ts src/http/featurePauseWayOn.test.ts src/http/featurePauseSteps.test.ts src/http/featurePause.test.ts src/http/featurePlanApproval.test.ts src/http/featureReplan.test.ts src/jobs/featureChecksFixUp.test.ts src/jobs/featureChecksCall.test.ts src/jobs/featurePlan.test.ts src/jobs/featureStore.test.ts src/jobs/featureLegacyPause.test.ts src/jobs/featureCommentary.test.ts
+---
+bun test v1.4.0 (1381054db)
+
+src/http/featureAlreadyPaused.test.ts:
+{"event":"job_model_call","step":"feature_checks","model":"fake-review:latest","think":true,"attempt":1,"wall_ms":1,"load_duration":0,"prompt_eval_count":881,"prompt_eval_duration":881000000,"eval_count":20,"eval_duration":400000000,"thinking_chars":0,"outcome":"ok"}
+
+ 140 pass
+ 0 fail
+ 1323 expect() calls
+Ran 140 tests across 24 files. [284.74s]
+--- exit status: 0

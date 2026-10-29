@@ -485,14 +485,19 @@ export async function runFeatureChecksFixUp(deps: FeatureQuestionDeps, id: strin
     const folder = deps.projectFolder(feature.project);
     if (folder === null) return pause(`The project "${feature.project}" can no longer be found.`);
     const { library, keyedLibrary } = await loadChecksLibrary(deps, feature, folder);
-    const messages: Array<{ role: "system" | "user" | "assistant"; content: string }> = [
-      { role: "system", content: FEATURE_CHECKS_FIXUP_INSTRUCTION },
-      { role: "user", content: await buildFeatureChecksFixUpPrompt(feature, folder, deps.jobsDir, fix.jobs, fix.kept, fix.missing) },
-    ];
-    const schema = featureChecksSchema(library, fix.missing.length);
-    const rules = { onlyJobs: fix.missing, keptNames: fix.kept.map((k) => k.scenario.name) };
     let detail = "";
     for (let attempt = 1; attempt <= MAX_FEATURE_PLAN_ATTEMPTS; attempt++) {
+      // FR119: each attempt asks only for the jobs still missing; a retry is a new conversation with one line on the last answer.
+      const current = stillPlanning()?.checks_fixup;
+      if (!current) return;
+      const asked = current.missing;
+      const keptNames = current.kept.map((k) => k.scenario.name);
+      const prompt = await buildFeatureChecksFixUpPrompt(feature, folder, deps.jobsDir, current.jobs, current.kept, asked);
+      const messages: Array<{ role: "system" | "user" | "assistant"; content: string }> = [
+        { role: "system", content: FEATURE_CHECKS_FIXUP_INSTRUCTION },
+        { role: "user", content: attempt === 1 ? prompt : `${prompt}\n\nThe last answer was turned down: ${detail}.` },
+      ];
+      const schema = featureChecksSchema(library, asked.length);
       const content = await deps.chat(messages, schema, attempt, "feature_checks", featureWaitSignal(deps, id, stillPlanning), featureCallLogger(store, id), id);
       let parsed: unknown;
       try {
@@ -500,34 +505,45 @@ export async function runFeatureChecksFixUp(deps: FeatureQuestionDeps, id: strin
       } catch {
         parsed = undefined;
       }
-      const reply = validateFeatureChecks(parsed, fix.jobs, library, keyedLibrary, undefined, rules);
+      const reply = validateFeatureChecks(parsed, current.jobs, library, keyedLibrary, undefined, { onlyJobs: asked, keptNames });
       const fresh = stillPlanning();
       if (!fresh) return; // late reply: the feature has moved on
       const entry = {
         at: new Date().toISOString(),
         attempt,
-        jobs: fix.jobs,
+        jobs: current.jobs,
         answer: parsed === undefined ? content : parsed,
         accepted: reply.ok,
         ...(reply.ok ? {} : { detail: reply.detail }),
         fixup: true,
-        fixup_jobs: fix.missing,
+        fixup_jobs: asked,
       };
       const checks_proposals = [...(fresh.checks_proposals ?? []), entry];
       if (reply.ok) {
         const added = reply.proposal.scenarios.map((scenario, i) => ({ scenario, job: reply.check_jobs[i] }));
-        const plan = planFromChecks(fix.title, fix.jobs, fix.feature_title ?? reply.proposal.feature, [...fix.kept, ...added]);
+        const plan = planFromChecks(current.title, current.jobs, current.feature_title ?? reply.proposal.feature, [...current.kept, ...added]);
         store.update(id, { state: "waiting_for_plan_approval", plan, title: plan.title, checks_proposals, checks_fixup: undefined });
         return;
       }
-      store.update(id, { checks_proposals });
+      // FR119: each job asked that got 1-2 valid checks keeps them at once, in the fix-up record and the saved job list.
+      const added = keepValidChecks(parsed, current.jobs, library, keyedLibrary)
+        .kept.filter((k) => asked.includes(k.job) && !keptNames.includes(k.scenario.name))
+        .map(({ scenario, job }) => ({ scenario, job }));
+      const kept = [...current.kept, ...added];
+      const missing = asked.filter((j) => !added.some((c) => c.job === j));
+      const job_list = fresh.job_list && added.length > 0
+        ? { ...fresh.job_list, checks: [...(fresh.job_list.checks ?? []), ...added.filter((c) => !(fresh.job_list!.checks ?? []).some((s) => s.job === c.job))].sort((x, y) => x.job - y.job) }
+        : fresh.job_list;
       detail = reply.detail;
-      messages.push(
-        { role: "assistant", content },
-        { role: "user", content: `That answer did not fit the form: ${detail}. Reply again with JSON only, exactly as described.` },
-      );
+      if (missing.length === 0) {
+        const plan = planFromChecks(current.title, current.jobs, current.feature_title ?? "Feature checks", kept);
+        store.update(id, { state: "waiting_for_plan_approval", plan, title: plan.title, checks_proposals, checks_fixup: undefined, job_list });
+        return;
+      }
+      store.update(id, { checks_proposals, checks_fixup: { ...current, kept, missing }, job_list });
     }
-    pause(`The checks fix-up (feature checks for ${jobsPhrase(fix.missing)}) did not fit the expected form ${MAX_FEATURE_PLAN_ATTEMPTS} times: ${detail}.`, FIXUP_PAUSE);
+    const left = store.get(id)?.checks_fixup?.missing ?? fix.missing;
+    pause(`The checks fix-up (feature checks for ${jobsPhrase(left)}) did not fit the expected form ${MAX_FEATURE_PLAN_ATTEMPTS} times: ${detail}.`, FIXUP_PAUSE);
   } catch (error) {
     const missing = store.get(id)?.checks_fixup?.missing;
     pause(

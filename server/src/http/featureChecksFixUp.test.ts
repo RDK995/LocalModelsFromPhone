@@ -38,7 +38,7 @@ const checksOf = (list: Array<[string, number | undefined]>) => JSON.stringify({
 /** Valid checks for jobs 1 and 2, none for job 3. */
 const MISSING3 = checksOf([["A one", 1], ["A two", 2]]);
 const FIX3 = checksOf([["A three", 3]]);
-const FIX_JOB2 = checksOf([["Again two", 2], ["A three", 3]]);
+const FIX_JOB2 = checksOf([["Again two", 2]]);
 const FIX_KEPT_NAME = checksOf([["A one", 3]]);
 const ALL3 = checksOf([["All one", 1], ["All two", 2], ["All three", 3]]);
 
@@ -187,7 +187,7 @@ describe("checks fix-up (M63n, FR116)", () => {
       const second = chatRequests()[before + 6].body;
       const text = second.messages.map((m: any) => m.content).join("\n");
       expect(text).toContain(words);
-      expect(text).toContain("That answer did not fit the form");
+      expect(text).toContain("The last answer was turned down");
       expect(f.plan.check_jobs).toEqual([1, 2, 3]);
       expect(f.checks_proposals.filter((p: any) => p.fixup).map((p: any) => p.accepted)).toEqual([false, true]);
       end(id);
