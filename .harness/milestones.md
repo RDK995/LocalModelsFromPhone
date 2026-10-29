@@ -2416,7 +2416,7 @@ cd server && bun test src/http/featureChecksFixUp.test.ts src/jobs/featureChecks
 
 ## M63o — Every feature pause names the step that failed and offers a way on - try again, carry on without it where something can be left out, or stop - including features paused before this change
 
-Status: BLOCKED
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -2462,6 +2462,7 @@ a551c3299b1841fe5de55a09696daf32c30c7041 on m63o-pause-way-on
    Remaining issue: building M63o-AC2's re-plan part needs those three tests' pause_choices assertions changed to ['try_again','stop'] (with pause_step 're_plan'); everything else in M63o needs no existing-test edit.
    Recommended decision: OK the update of those three tests to FR116 (re-plan pause offers try again and stop; try again re-runs the re-plan with fresh attempts / fresh rejections). The alternative is amending FR116/AC118 so a failed re-plan keeps the job's FR106 choices, which is a requirements change.
    Plan carried to the next phase (no task routed yet): T1 (Mid) pause_step values questions/plan/re_plan/fast_forward/job_unmade, stored pause_choices+pause_suggested at every pause site (featureQuestions.ts runFeatureQuestion pause, featurePlan.ts planningHelpers.pause, featureJobs.ts onFeatureJobApproved pause + makeJobOf pauseUnmade, featureRoutes.ts branch/first-job pauses); T2 (Mid) try-again/carry-on routes per step with pause_decisions recorded (questions: carry on ends questions and starts planning with answers so far; plan: re-run planning; re_plan: re-run the re-plan; fast_forward: retry the fast-forward then make the next job); T3 (Mid) already-paused features: GET/list and the routes derive the step from pause_reason text when pause_choices is absent (4327e359-shaped fixture paused on the checks form -> try again, carry on, stop); T4 (Cheap) the three test updates above, only after the owner's OK.
+- Owner OK 2026-10-29 (AC121), given directly by the owner: the three existing tests named in the BLOCKED entry above may be updated so a failed re-plan pauses with try again and stop only (pause_step re_plan), per FR116/M63o-AC2 - exactly these three: server/src/http/featureReplan.test.ts 'M60-AC4: the 3rd rejected re-planned list returns the feature to paused, not to not agreed'; server/src/http/featureReplan.test.ts 'a re-plan whose reply never fits pauses the feature again with its choices'; server/src/http/featureReplanChecks.test.ts 'M63i-AC2: three checks answers that never fit pause the feature again with its choices'. No other existing-test edit is covered. M63o back to IN_PROGRESS; T4 unblocked.
 
 ## M63p — Every job task that changes source code first writes a failing unit test (red), then makes it pass and is committed (green); config-only tasks skip this
 
