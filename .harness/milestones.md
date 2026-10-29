@@ -2504,7 +2504,7 @@ Tasks:
 
 ## M63v — Feature checks found good are saved after every attempt, retries start clean with a one-line note, and try again or a Mac restart carries on from the saved jobs and checks
 
-Status: BLOCKED
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -2546,24 +2546,7 @@ Escalation cleared; the full escalation text is in commit 12cd7088 (.harness/mil
 
 - T1b - finish T1 (the four owner-OK'd test updates): Mid (ORDINARY_IMPLEMENTATION), attempt 3 BLOCKED - four tests updated and passing; focused list 131 pass / 3 fail; a fifth existing test conflicts (see Human Escalation below); all T1 work still uncommitted, not verifier-checked. Logs .harness/evidence/M63v-T1b-worker.log, M63v-T1b-orchestrator-check.log
 
-Human Escalation:
-
-Problem:
-A fifth existing test, outside the four the owner OK'd on 2026-10-29, now fails on its own under FR119: server/src/http/featurePlanChecks.test.ts "M63h-AC3: three bad checks answers lead to a fix-up, and three bad fix-up answers pause the feature at the fix-up; the plan is not stored". The previous phase listed it as a cascade (409 from an earlier test); with the four OK'd edits made, it is a real conflict. Its script is [ENOUGH, PLAN, NO_CHECK_FOR_2, THREE_FOR_1, SAME_NAME, NO_CHECK_FOR_2 x3]. Attempt 1 (NO_CHECK_FOR_2 = [Only one/1]) saves job 1's check; attempt 2 asks only for job 2, and THREE_FOR_1 = [a/1, b/1, c/1, d/2] is refused but its valid check "d" for job 2 is saved; every job now has saved checks, so the plan is made from them and the feature never pauses. The test expects a pause at the fix-up, 8 model requests, 6 checks_proposals and fixup flags; it times out at 5 s waiting for "paused". M63h-AC4 and M63h-AC5 in the same file then fail on 409 (cascade only).
-
-Requirement/milestone affected:
-M63v-AC1, M63v-AC2 (FR119 *Progress saved*; AC122; AC123 existing-test rule; owner's 2026-10-29 OK, scoped to four tests).
-
-Attempts made:
-1. M63v-T1 (Mid, sonnet, attempt 3; previous phase): FR119 retry change implemented, uncommitted; 4 directly conflicting tests escalated; owner OK'd updating those four on 2026-10-29.
-2. M63v-T1b (Mid, sonnet, attempt 3, packet .harness/tasks/M63v-T1b.md): the four OK'd tests updated, each passes (log .harness/evidence/M63v-T1b-worker.log); focused list exit 1, 131 pass, 3 fail (the test above plus its two cascades). Worker did not edit the fifth test, as the packet required. Edits made within the OK'd tests: featurePlanChecks "M63h-AC3: each bad checks answer is asked again..." retries now answer only the missing jobs, with test-local variants of NO_JOB/UNKNOWN_JOB that leave job 2 missing (the shared ones carry valid checks for both jobs and now finish on attempt 1); featureReplanChecks "M63i-AC1..." retries answer only the new jobs still missing; featureChecksRoom "M63u-AC2: the fix-up form..." sizes [6,6,6,2] -> [6,2,2,2]; featureChecksFixUp "M63n-AC1: when every job had valid checks..." requests 5 -> 3.
-3. Orchestrator re-ran server/src/http/featurePlanChecks.test.ts alone (.harness/evidence/M63v-T1b-orchestrator-check.log): 4 pass, 3 fail, the failing test timing out at 5000 ms, AC4/AC5 failing in ~2-7 ms (409). Read the test and its constants (lines 42-46, 236-250): THREE_FOR_1 carries a valid job-2 check, which FR119 must save, so nothing in the code can make this script pause without contradicting "each job that got 1-2 valid checks has them saved at once and keeps them".
-
-Remaining issue:
-The test's intent (three bad checks answers -> fix-up -> three bad fix-up answers -> pause at the fix-up, no plan stored) is still valid under FR119, but its script no longer produces three bad answers, because the second one now completes the missing job. All work (T1 code, new test file, the four OK'd edits) is uncommitted in the working tree, not yet verifier-checked. T2 and T3 not started.
-
-Recommended decision:
-OK changing only the scripted answers of that one test so no answer ever supplies a valid check for job 2 (e.g. [ENOUGH, PLAN, NO_CHECK_FOR_2, NO_CHECK_FOR_2-style answers for job 2 only, ...]), keeping every assertion (pause at the fix-up, choices, no plan, 8 requests, 6 proposals, 3 fixup flags). Then a fresh phase verifies and commits T1 and runs T2 and T3.
+Owner decision (2026-10-29, second, the owner's word in session, answering the T1b escalation recorded in e05dadab): YES, change only the scripted (made-up) model answers of server/src/http/featurePlanChecks.test.ts "M63h-AC3: three bad checks answers lead to a fix-up, and three bad fix-up answers pause the feature at the fix-up; the plan is not stored", so none of them contains a valid check for the missing job; keep every assertion the test makes the same. Scope: that one test only (M63h-AC4/AC5 are cascade failures needing no edits); any other existing-test edit still needs the owner's OK first. Recorded as a further addition to AC123's permitted edits for M63v (five tests in all). Escalation cleared; the full escalation text is in commit e05dadab (.harness/milestones.md, M63v Human Escalation).
 
 ### Validation
 
