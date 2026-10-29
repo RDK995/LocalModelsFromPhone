@@ -2363,56 +2363,7 @@ FR116 *Checks fix-up* and its pause on the server (AC118 fix-up part). When the 
 
 Owns: FR116. Traces to: FR116, FR112, FR113, FR101, FR108, AC118, AC121.
 
-### Architecture
-
-C4, C7, C16
-
-### As-Built
-
-.harness/as-built/M63n.md — RECORDED: 9 of 12 files attributed, C4+C16+NEW-shared-api-types observed, 8 edges, 1 claim mismatch (C7 claimed but no server/src/ollama/ files; shared/api.ts observed but unclaimed)
-
-### Acceptance Criteria
-
-- [x] **M63n-AC1**: Server tests with a scripted fake Ollama, driven through the feature HTTP routes, show a checks answer missing one job's checks three times leads to one fix-up call asking for that job only, given the job list and the kept valid checks, and a fix-up success reaches plan approval with kept and fix-up checks together meeting FR112's rules (AC118).
-- [x] **M63n-AC2**: Server tests show that when no checks answer was in the right overall form the fix-up call asks for every job (FR116).
-- [x] **M63n-AC3**: Server tests show a failed fix-up pauses the feature naming the step and why, with the choices try again (suggested), carry on without it and stop, and try again re-runs the fix-up with 3 fresh attempts (AC118).
-- [x] **M63n-AC4**: Server tests show carry on without it lets the jobs still without checks go ahead with none, GET /v1/features/<id> marks them as having no check, the FR113 requirement is not applied to those jobs, and the feature record holds each fix-up call and each choice made (AC118).
-
-### Baseline
-
-30a7ec7a4db4529b056e50a24f124b11c3761724 on m63n-checks-fix-up
-
-### Evidence
-
-- T1 (routed Mid ORDINARY_IMPLEMENTATION) Mid attempt 3, PASS, commit a9a1c7cb: fix-up call. Verifier: bun test src/http/featureChecksFixUp.test.ts src/jobs/featureChecksFixUp.test.ts exit 0, 15 pass 0 fail (.harness/evidence/M63n-T1-verifier.log; red .harness/evidence/M63n-T1-red.log).
-- T2 (routed Mid ORDINARY_IMPLEMENTATION) Mid attempt 3, PASS, commit 71c6c1ab: fix-up pause choices, try-again, carry-on route, no_check_jobs, pause_decisions. Verifier: 3 fix-up files exit 0, 23 pass 0 fail (.harness/evidence/M63n-T2-verifier.log; red .harness/evidence/M63n-T2-red.log).
-- T3 (Cheap BOUNDED_LOW_RISK) Cheap attempt 1, PASS, commit c6200b61: existing test updated (see Follow-ups). Verifier: src/http/featurePlanChecks.test.ts exit 0, 7 pass 0 fail (.harness/evidence/M63n-T3-verifier.log).
-- M63n-AC1: server/src/http/featureChecksFixUp.test.ts 'M63n-AC1: three answers missing job 3 lead to one fix-up for job 3 only...' plus the refused-fix-up and three-bad-fix-ups tests.
-- M63n-AC2: server/src/http/featureChecksFixUp.test.ts 'M63n-AC2: when no checks answer was in the right overall form...'; unit keepValidChecks cases in server/src/jobs/featureChecksFixUp.test.ts.
-- M63n-AC3: server/src/http/featureChecksFixUpPause.test.ts 'M63n-AC3: a failed fix-up pauses naming the step and why...' and 'M63n-AC3: try again re-runs only the fix-up...'.
-- M63n-AC4: server/src/http/featureChecksFixUpPause.test.ts 'M63n-AC4: carry on without it lets job 3 go ahead...', the featureChecksOfJob unit check, 409 nothing_to_carry_on, stop decision, all-missing carry on; jobs.ts:739/3106 attach and check feature checks only when a job has them.
-
-### Validation
-
-cd server && bun test src/http/featureChecksFixUp.test.ts src/jobs/featureChecksFixUp.test.ts src/http/featureChecksFixUpPause.test.ts src/http/featurePlanChecks.test.ts. Regression: all 40 server feature*.test.ts files in 4 foreground groups, 214 pass 0 fail; server tsc --noEmit exit 0 (.harness/evidence/M63n-feature-group.log). Full suites deferred to M63t (AC121, owner 2026-10-18).
-
-### Review
-
-- Cycle 1 (2026-10-28): PASS, tier Mid, reviewer sonnet (reason ORDINARY_IMPLEMENTATION; T1 Mid/sonnet, T2 Mid/sonnet, T3 Cheap/haiku), diff 30a7ec7a..66020b33, full milestone scope. Per-criterion: M63n-AC1 PASS, M63n-AC2 PASS, M63n-AC3 PASS, M63n-AC4 PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer reran the 4 focused test files 30/0 in the foreground, tsc --noEmit no output; full suites deferred to M63t (owner rule). Non-blocking weak spots it noted are already under Follow-ups.
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- AC121 existing-test edits (owner OK 2026-10-28, a feature pause offering only stop), in T3 commit c6200b61: server/src/http/featurePlanChecks.test.ts 'M63h-AC3: three bad checks answers pause the feature with the reason; the plan is not stored' retitled '... lead to a fix-up, and three bad fix-up answers pause the feature at the fix-up; the plan is not stored' (3 bad fix-up replies added, reason now the fix-up reason, pause_choices asserted, call delta 5->8, proposals 3->6).
-- Scope decision: the fix-up applies to the first-plan checks call; the re-plan checks call still pauses after 3 failures as before (tested). FR116's "checks call" could be read to include it; M63o's re-plan pause work or a later slice may extend it.
-- Fix-up calls reuse the feature_checks model-call step name; checks_proposals tells them apart with fixup: true / fixup_jobs.
-- Test weak spots (verifier): job 3's no-check is shown via startFeatureJob with a stub createJob after real HTTP approval, not a full job run; try-again's fresh attempts are shown by call counts; the thrown-error fix-up pause ("could not be made") has no test.
-- Phone unchanged until M63s (carry-on route, no_check_jobs, pause_step/pause_suggested/pause_decisions are optional API fields). Live server not restarted (M64).
-- Size/shape: 4 criteria (run it); shape OK (server tests through the real feature HTTP routes with a scripted fake Ollama). Operational signals: none.
-- Ordering: Planned 2026-10-28 after requirements commit 8f1c89cd (FR115-FR118, AC117-AC121, AC105 amended), inserted before M64 (suffixed after M63l, not renumbered). Order M63m (server: feature questions come in rounds of 1-5, at most 3 rounds, enough and That's enough, legacy question as a round of one; AC117 server part) -> M63n (server: the checks fix-up call keeps valid checks and asks only for jobs still missing them; a failed fix-up pauses with try again / carry on without it / stop; carry on lets those jobs go with no check and no FR113; AC118 fix-up part) -> M63o (server: every other pause - question call, plan, re-plan, fast-forward - names its step and offers its way on; features paused under the old rule get the choices; AC118 rest of server part) -> M63p (server: each source-changing task runs red then green, the test file named by the planning call and outside the 2-file cap, config-only tasks skip, old jobs keep the old rule; AC120 red/green part) -> M63q (server + job commentary: the refactor stage, committed only when checks pass and never failing the task; record and commentary name each stage; AC120 rest) -> M63r (server: feature-model calls received as a stream with unchanged results, a live-words route for a feature, and a commentary built from the record; AC119 server part) -> M63s (phone: a question round answered one at a time with a check page and one Send; pause choices; 'no check' under jobs; AC117 and AC118 mobile parts) -> M63t (phone: the tappable feature pop-up with commentary and live words; AC119 mobile part; then the batch's server and mobile typecheck and full suites, AC121) -> M64 (Mac readiness re-check; a server restart is needed because M63m-M63r change server code and is done only with the owner's OK; then live phone redo from step 0, starting with the stuck feature 4327e359 in test-frontend-3, AC105 amended). The question-round shape comes first because M63o's question-call pause and M63s build on it; the owner's actual blocker (a feature stuck after the checks call) follows at once in M63n and M63o; the job-pipeline change most likely to be wrong (FR118) is split red/green then refactor; the streaming change is server-only before the phone slices, which come last on settled routes and carry the batch-closing suites, as M63l did.
+Detail: `.harness/archive/M63n.md`
 
 ## M63o — Every feature pause names the step that failed and offers a way on - try again, carry on without it where something can be left out, or stop - including features paused before this change
 
@@ -2486,7 +2437,7 @@ a551c3299b1841fe5de55a09696daf32c30c7041 on m63o-pause-way-on
 
 ## M63p — Every job task that changes source code first writes a failing unit test (red), then makes it pass and is committed (green); config-only tasks skip this
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -2509,7 +2460,15 @@ C4, C7, C16
 
 ### Baseline
 
+9bacc7758aa6a32857ea401cf999bde82c33de0b on m63p-red-green-tasks
+
 ### Evidence
+
+Plan (phase 1, 2026-10-29): T1 plan shape (AC1 planning part) -> T2 red then green in the task loop, config-only skip (AC1 skip part, AC2, AC3; at least Mid per milestone note) -> T3 old-rule job keeps the old rule (AC4). Packets under .harness/tasks/M63p-T<n>.md; T1 written, T2-T3 to be written by the continuation.
+
+Design decision (orchestrator, T1): the red/green rule is switched on by a JobService option threaded from the production server; new job records get `task_rule: "red_green"` only when it is on; records without it run the old rule (this is how AC4 old jobs are told apart, and keeps existing route tests on the old rule without editing them).
+
+- T1 - plan shape: Mid (ORDINARY_IMPLEMENTATION), not yet dispatched (packet written; handoff at turn budget)
 
 ### Validation
 
@@ -2521,6 +2480,7 @@ C4, C7, C16
 
 ### Follow-ups
 
+- Phase 1 handoff (2026-10-29): archived M63n to .harness/archive/M63n.md (2876 -> 2827 lines); the file stays over 400 lines because the remaining entries are TODO milestones or already stubs.
 - Size/shape: 4 criteria (run it); shape OK (server tests through the real job routes with a scripted fake Ollama, as M57/M63j). Operational signal: CONCURRENCY_LIFECYCLE (one; seam check moved refactor and stage records to M63q).
 - Ordering: Planned 2026-10-28 after requirements commit 8f1c89cd (FR115-FR118, AC117-AC121, AC105 amended), inserted before M64 (suffixed after M63l, not renumbered). Order M63m (server: feature questions come in rounds of 1-5, at most 3 rounds, enough and That's enough, legacy question as a round of one; AC117 server part) -> M63n (server: the checks fix-up call keeps valid checks and asks only for jobs still missing them; a failed fix-up pauses with try again / carry on without it / stop; carry on lets those jobs go with no check and no FR113; AC118 fix-up part) -> M63o (server: every other pause - question call, plan, re-plan, fast-forward - names its step and offers its way on; features paused under the old rule get the choices; AC118 rest of server part) -> M63p (server: each source-changing task runs red then green, the test file named by the planning call and outside the 2-file cap, config-only tasks skip, old jobs keep the old rule; AC120 red/green part) -> M63q (server + job commentary: the refactor stage, committed only when checks pass and never failing the task; record and commentary name each stage; AC120 rest) -> M63r (server: feature-model calls received as a stream with unchanged results, a live-words route for a feature, and a commentary built from the record; AC119 server part) -> M63s (phone: a question round answered one at a time with a check page and one Send; pause choices; 'no check' under jobs; AC117 and AC118 mobile parts) -> M63t (phone: the tappable feature pop-up with commentary and live words; AC119 mobile part; then the batch's server and mobile typecheck and full suites, AC121) -> M64 (Mac readiness re-check; a server restart is needed because M63m-M63r change server code and is done only with the owner's OK; then live phone redo from step 0, starting with the stuck feature 4327e359 in test-frontend-3, AC105 amended). The question-round shape comes first because M63o's question-call pause and M63s build on it; the owner's actual blocker (a feature stuck after the checks call) follows at once in M63n and M63o; the job-pipeline change most likely to be wrong (FR118) is split red/green then refactor; the streaming change is server-only before the phone slices, which come last on settled routes and carry the batch-closing suites, as M63l did.
 
