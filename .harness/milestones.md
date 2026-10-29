@@ -2506,6 +2506,8 @@ C1, C2
 
 ### Evidence
 
+Plan (phase 1, 2026-10-29): T1 question round on the feature screen (AC1; Mid, ORDINARY_IMPLEMENTATION) -> T2 pause names step and why, with try again / carry on without it / stop (AC2) -> T3 "no check" under jobs on plan and feature screens (AC3). Packets under .harness/tasks/M63s-T<n>.md. Continuation 2026-10-29: T1 packet committed (b8c9e08f) and T1 dispatched at Mid attempt 3.
+
 ### Validation
 
 ### Review
