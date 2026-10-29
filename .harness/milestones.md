@@ -2490,15 +2490,133 @@ Tasks:
 - Size/shape: 3 criteria (run it); shape OK (mobile tests over the real feature screen and cards calling the real client, plus the batch's typecheck and full suites). Operational signals: none.
 - Ordering: Planned 2026-10-28 after requirements commit 8f1c89cd (FR115-FR118, AC117-AC121, AC105 amended), inserted before M64 (suffixed after M63l, not renumbered). Order M63m (server: feature questions come in rounds of 1-5, at most 3 rounds, enough and That's enough, legacy question as a round of one; AC117 server part) -> M63n (server: the checks fix-up call keeps valid checks and asks only for jobs still missing them; a failed fix-up pauses with try again / carry on without it / stop; carry on lets those jobs go with no check and no FR113; AC118 fix-up part) -> M63o (server: every other pause - question call, plan, re-plan, fast-forward - names its step and offers its way on; features paused under the old rule get the choices; AC118 rest of server part) -> M63p (server: each source-changing task runs red then green, the test file named by the planning call and outside the 2-file cap, config-only tasks skip, old jobs keep the old rule; AC120 red/green part) -> M63q (server + job commentary: the refactor stage, committed only when checks pass and never failing the task; record and commentary name each stage; AC120 rest) -> M63r (server: feature-model calls received as a stream with unchanged results, a live-words route for a feature, and a commentary built from the record; AC119 server part) -> M63s (phone: a question round answered one at a time with a check page and one Send; pause choices; 'no check' under jobs; AC117 and AC118 mobile parts) -> M63t (phone: the tappable feature pop-up with commentary and live words; AC119 mobile part; then the batch's server and mobile typecheck and full suites, AC121) -> M64 (Mac readiness re-check; a server restart is needed because M63m-M63r change server code and is done only with the owner's OK; then live phone redo from step 0, starting with the stuck feature 4327e359 in test-frontend-3, AC105 amended). The question-round shape comes first because M63o's question-call pause and M63s build on it; the owner's actual blocker (a feature stuck after the checks call) follows at once in M63n and M63o; the job-pipeline change most likely to be wrong (FR118) is split red/green then refactor; the streaming change is server-only before the phone slices, which come last on settled routes and carry the batch-closing suites, as M63l did.
 
+## M63u — A feature's job list is saved before its checks are written, and one fresh checks writer with room for 2 checks per job fills a 4-job or 6-job plan
+
+Status: TODO
+
+### Outcome
+
+FR119 *Job list saved first* and *One fresh writer for all jobs* on the server (AC122 saved-list and fresh-writer part). As soon as a plan call's job list is accepted (FR103, FR112) it is saved in the feature record before any checks call runs; a re-plan (FR106) saves its new jobs the same way before their checks call. The checks call, FR116's fix-up and FR106's re-plan checks call each start a new conversation given only the owner's description and answers, the code map, the step library phrases and scenario names, the saved job list and the checks already saved - never the planning conversation. Their answer form (today FR66's single-job proposal schema, capped at 3 by server/src/jobs/scenarios.ts MAX_SCENARIOS - the cause of the live failure in feature a32f6a77) gets room for up to 2 checks per job asked about (up to 12 for 6 jobs); fix-up and re-plan forms are sized to the jobs they ask about. FR112's rules for a good answer are unchanged (1-2 per job, each naming its job, no duplicate names, FR66's form), and a single job's own scenario proposal (FR66, FR113) keeps its limit of 3. Existing tests (AC123): an existing test may be updated only where it pins the behaviour this batch replaces (feature checks capped at 3; a checks retry carrying its turned-down answer; the job list stored only with its checks; owner OK 2026-10-29, recorded in AC123), and each such edit is listed by file and test name in Evidence; any other existing-test edit needs the owner's OK first - stop and ask. New tests are added freely. Every source-changing task in this batch is itself built red, green, refactor (the harness's own practice). Focused tests only in this milestone (owner 2026-10-18); server and mobile typecheck and the full suites run once, at the end of the batch (AC123, M63w). Server only (C4, C7, C16). Signals: none (about 3-4 production files: server/src/jobs/featurePlan.ts featureChecksSchema / runChecksCall / runFeatureChecksFixUp / re-plan path, featureStore.ts saved job list field, scenarios.ts proposal schema/validator taking a limit; 3-4 worker tasks; one outcome).
+
+Owns: FR119. Traces to: FR119, FR112, FR116, FR106, FR103, FR66, FR113, AC122, AC123.
+
+### Architecture
+
+C4, C7, C16
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63u-AC1**: Server tests with a scripted fake Ollama, driven through the feature HTTP routes, show a 4-job plan answered with 6 checks and a 6-job plan answered with 12 checks are accepted and reach plan approval (AC122).
+- [ ] **M63u-AC2**: Server tests show the answer form given to the checks call allows up to 2 checks per job asked about, the fix-up and re-plan checks forms are sized to the jobs they ask about, and a single job's own scenario proposal keeps its limit of 3 (AC122).
+- [ ] **M63u-AC3**: Server tests show the job list is in the feature record (read from the store when the fake Ollama receives the checks call) before the checks call runs, and a re-plan saves its new jobs in the record before their checks call (AC122).
+- [ ] **M63u-AC4**: Server tests show the messages of the checks call, the fix-up and the re-plan checks call hold no planning conversation - only the owner's description and answers, the code map, the step library phrases and scenario names, the saved job list and the checks already saved (AC122).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Size/shape: 4 criteria (run it); shape OK (server tests through the real feature HTTP routes with a scripted fake Ollama). Operational signals: none.
+- Ordering: Planned 2026-10-29 after requirements commit ac88e091 (FR119-FR120, AC122-AC123, AC105 amended), inserted before M64 (suffixed after M63t, not renumbered). Order M63u (server: the job list saved in the feature record before any checks call; one fresh checks writer given only the description and answers, code map, step library, saved job list and saved checks, never the planning conversation; an answer form with room for 2 checks per job asked about, fix-up and re-plan forms sized to their jobs, a single job's own limit of 3 unchanged; a re-plan saves its new jobs first; AC122 saved-list and fresh-writer part) -> M63v (server: valid checks saved after every attempt, the next attempt asks only for jobs still without checks in a new conversation with a one-line note and without the turned-down answer; FR116's fix-up and pause unchanged; try again and a Mac restart carry on from the saved job list and checks without a new plan call; AC122 progress, retry, try-again and restart part) -> M63w (server: every turned-down feature-model answer - questions, plan, checks, fix-up, re-plan - keeps its text, thinking and reason in the record; AC122 FR120 part; then the batch's server and mobile typecheck and full suites, AC123) -> M64 (Mac readiness re-check plus a read-only check that test-frontend-4 has no sample code; a server restart is needed because M63u-M63w change server code and is asked for first and done only with the owner's OK; then the live phone redo starting with try again on paused feature a32f6a77 in test-frontend-4, AC105 amended 2026-10-29). The saved job list and the fresh, right-sized writer come first because they remove the exact live failure (every checks answer stopping after the 3rd check, so jobs 3-4 of a 4-job plan never get checks) and every later slice builds on the saved list; saving progress, clean retries and resuming after try again or a restart follow on that saved state; keeping turned-down answers touches every feature-model call and is independent of the checks flow, so it goes last with the batch-closing suites, as M63t did. No phone change is required by FR119-FR120; the mobile typecheck and suite run at batch end only.
+
+## M63v — Feature checks found good are saved after every attempt, retries start clean with a one-line note, and try again or a Mac restart carries on from the saved jobs and checks
+
+Status: TODO
+
+### Outcome
+
+FR119 *Progress saved*, *Retries start clean*, *When it keeps failing* and *Mac restart* on the server (AC122 progress, retry, try-again and restart part), building on M63u's saved job list. After every attempt of the checks call, the fix-up or the re-plan checks call, each job that got 1-2 valid checks has them saved in the feature record at once and keeps them; the next attempt asks only for the jobs still without checks, in a new conversation as M63u says plus one short line saying what was wrong with the last answer (for example "job 3 had no check"), and is not shown its whole turned-down answer. Question and plan calls retry as today. When it keeps failing, FR116 is unchanged: after 3 attempts the fix-up (3 attempts, for the jobs still missing checks only), then the pause with try again, carry on without it and stop. Try again after that pause, and a Mac restart while a feature was writing checks, both carry on from the saved job list and saved checks without a new plan call; only a rejection with a note (FR103) makes the plan again. Existing tests (AC123): an existing test may be updated only where it pins the behaviour this batch replaces (feature checks capped at 3; a checks retry carrying its turned-down answer; the job list stored only with its checks; owner OK 2026-10-29, recorded in AC123), and each such edit is listed by file and test name in Evidence; any other existing-test edit needs the owner's OK first - stop and ask. New tests are added freely. Every source-changing task in this batch is itself built red, green, refactor (the harness's own practice). Focused tests only in this milestone (owner 2026-10-18); server and mobile typecheck and the full suites run once, at the end of the batch (AC123, M63w). Server only (C4, C7, C16). Signals: CONCURRENCY_LIFECYCLE (resume after a Mac restart) - one signal; seam check done: the restart/resume path already exists (M56 repeats a feature-model call cut off by a restart) and this slice only changes what it resumes from, with no live proof here (that is M64), so not split further. About 3 production files (featurePlan.ts checks loop, featureStore.ts saved checks, the restart resume in featurePlan.ts / featureRoutes.ts try again); 3-4 worker tasks; one outcome.
+
+Owns: none (traces only). Traces to: FR119, FR116, FR112, FR103, AC122, AC123.
+
+### Architecture
+
+C4, C7, C16
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63v-AC1**: Server tests with a scripted fake Ollama show a checks answer with jobs 1-2 valid and job 3 missing saves jobs 1-2's checks in the feature record at once, and the next attempt asks for job 3 only (AC122).
+- [ ] **M63v-AC2**: Server tests show that next attempt is a new conversation carrying one short line saying what was wrong with the last answer and not the turned-down answer, for the checks call, the fix-up and the re-plan checks call, while question and plan calls retry as today (AC122).
+- [ ] **M63v-AC3**: Server tests show that after 3 checks attempts and 3 fix-up attempts fail the feature pauses with try again, carry on without it and stop as before, and try again carries on from the saved job list and saved checks without a new plan call (AC122).
+- [ ] **M63v-AC4**: Server tests show a feature that was writing checks when the Mac restarted carries on from the saved job list and saved checks without a new plan call (AC122).
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Size/shape: 4 criteria (run it); shape OK (server tests through the real feature HTTP routes and the restart path with a scripted fake Ollama). Operational signals: CONCURRENCY_LIFECYCLE (one; seam check recorded in the outcome).
+- Ordering: Planned 2026-10-29 after requirements commit ac88e091 (FR119-FR120, AC122-AC123, AC105 amended), inserted before M64 (suffixed after M63t, not renumbered). Order M63u (server: the job list saved in the feature record before any checks call; one fresh checks writer given only the description and answers, code map, step library, saved job list and saved checks, never the planning conversation; an answer form with room for 2 checks per job asked about, fix-up and re-plan forms sized to their jobs, a single job's own limit of 3 unchanged; a re-plan saves its new jobs first; AC122 saved-list and fresh-writer part) -> M63v (server: valid checks saved after every attempt, the next attempt asks only for jobs still without checks in a new conversation with a one-line note and without the turned-down answer; FR116's fix-up and pause unchanged; try again and a Mac restart carry on from the saved job list and checks without a new plan call; AC122 progress, retry, try-again and restart part) -> M63w (server: every turned-down feature-model answer - questions, plan, checks, fix-up, re-plan - keeps its text, thinking and reason in the record; AC122 FR120 part; then the batch's server and mobile typecheck and full suites, AC123) -> M64 (Mac readiness re-check plus a read-only check that test-frontend-4 has no sample code; a server restart is needed because M63u-M63w change server code and is asked for first and done only with the owner's OK; then the live phone redo starting with try again on paused feature a32f6a77 in test-frontend-4, AC105 amended 2026-10-29). The saved job list and the fresh, right-sized writer come first because they remove the exact live failure (every checks answer stopping after the 3rd check, so jobs 3-4 of a 4-job plan never get checks) and every later slice builds on the saved list; saving progress, clean retries and resuming after try again or a restart follow on that saved state; keeping turned-down answers touches every feature-model call and is independent of the checks flow, so it goes last with the batch-closing suites, as M63t did. No phone change is required by FR119-FR120; the mobile typecheck and suite run at batch end only.
+
+## M63w — Every turned-down feature-model answer keeps its text, thinking and reason in the feature record, and the batch's full server and mobile suites pass
+
+Status: TODO
+
+### Outcome
+
+FR120 on the server (AC122 turned-down-answer part), then the end of batch (AC123). Whenever a feature-model answer is turned down - question round, plan, checks, fix-up or re-plan - the feature record (FR108) keeps its full answer text, the model's thinking and the reason it was turned down, so a failure can be looked at afterwards without watching it live; accepted answers are recorded as today. Then AC123: server typecheck and the full server suite, and mobile typecheck and the full mobile suite, pass with counts recorded; every existing test edited since M63u's Baseline pins the replaced behaviour (feature checks capped at 3; a checks retry carrying its turned-down answer; the job list stored only with its checks; owner OK 2026-10-29) and is listed by file and test name in Evidence; no other existing test was edited without the owner's OK. The full server suite takes ~16 min, over the 10-minute shell limit: run it in foreground groups of files (about 19-file groups around sorted files 77-152), never in the background. New tests are added freely. Every source-changing task is itself built red, green, refactor. Server C4, C7, C16 (the feature chat dependency must hand back the thinking with the answer). Signals: none (about 3 production files: featureQuestions.ts, featurePlan.ts, featureStore.ts, plus the chat dependency's return; 2-3 worker tasks plus the batch suites; one outcome plus its batch-closing check, as M63t).
+
+Owns: FR120. Traces to: FR120, FR108, AC122, AC123.
+
+### Architecture
+
+C4, C7, C16
+
+### As-Built
+
+### Acceptance Criteria
+
+- [ ] **M63w-AC1**: Server tests with a scripted fake Ollama show a turned-down answer from each feature-model call (question round, plan, checks, fix-up, re-plan) leaves its full answer text, the model's thinking and the reason it was turned down in the feature record served by the feature routes, and accepted answers are recorded as before (AC122).
+- [ ] **M63w-AC2**: End of batch (AC123): `cd server && bun run typecheck` and the full server suite (run in foreground groups, never backgrounded), and `cd mobile && bun run typecheck` and the full mobile `bun test` suite, pass with counts recorded; every existing test edited since M63u's Baseline pins the behaviour FR119-FR120 replace and is listed by file and test name in Evidence, and no other existing test was edited without the owner's OK.
+
+### Baseline
+
+### Evidence
+
+### Validation
+
+### Review
+
+### Review Cycles
+
+0
+
+### Follow-ups
+
+- Size/shape: 2 criteria (run it); shape OK (server tests through the real feature HTTP routes, plus the batch's typecheck and full suites). Operational signals: none.
+- Ordering: Planned 2026-10-29 after requirements commit ac88e091 (FR119-FR120, AC122-AC123, AC105 amended), inserted before M64 (suffixed after M63t, not renumbered). Order M63u (server: the job list saved in the feature record before any checks call; one fresh checks writer given only the description and answers, code map, step library, saved job list and saved checks, never the planning conversation; an answer form with room for 2 checks per job asked about, fix-up and re-plan forms sized to their jobs, a single job's own limit of 3 unchanged; a re-plan saves its new jobs first; AC122 saved-list and fresh-writer part) -> M63v (server: valid checks saved after every attempt, the next attempt asks only for jobs still without checks in a new conversation with a one-line note and without the turned-down answer; FR116's fix-up and pause unchanged; try again and a Mac restart carry on from the saved job list and checks without a new plan call; AC122 progress, retry, try-again and restart part) -> M63w (server: every turned-down feature-model answer - questions, plan, checks, fix-up, re-plan - keeps its text, thinking and reason in the record; AC122 FR120 part; then the batch's server and mobile typecheck and full suites, AC123) -> M64 (Mac readiness re-check plus a read-only check that test-frontend-4 has no sample code; a server restart is needed because M63u-M63w change server code and is asked for first and done only with the owner's OK; then the live phone redo starting with try again on paused feature a32f6a77 in test-frontend-4, AC105 amended 2026-10-29). The saved job list and the fresh, right-sized writer come first because they remove the exact live failure (every checks answer stopping after the 3rd check, so jobs 3-4 of a 4-job plan never get checks) and every later slice builds on the saved list; saving progress, clean retries and resuming after try again or a restart follow on that saved state; keeping turned-down answers touches every feature-model call and is independent of the checks flow, so it goes last with the batch-closing suites, as M63t did. No phone change is required by FR119-FR120; the mobile typecheck and suite run at batch end only.
+
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
 Status: BLOCKED
 
 ### Outcome
 
-AC105. Proof only. A read-only readiness check first (server and bundle host serve the M53-M63t code, iPhone online); any server restart is asked for and done only with the owner's OK. Then the owner on their iPhone in Expo Go asks for a small feature of 2-3 jobs in a TypeScript project from the kit, answers its questions, approves the list and checks, approves each job's checks and signs each off, and the feature reaches *done* (pause choices may be used). Screenshots of each stage and the feature record are filed under `.harness/evidence/M64/`; a read-only check confirms the feature branch exists with every approved job and was not merged or pushed. If the feature cannot reach *done*, the run stops and the owner decides what next — a failed step is recorded and brought to the owner, not repeated until it passes. Signals: IMPLEMENTATION_PLUS_LIVE_PROOF — one signal, proof only (no implementation), not split, as M52.
+AC105. Proof only. A read-only readiness check first (server and bundle host serve the M53-M63w code, iPhone online; test-frontend-4 has no sample code); any server restart is asked for and done only with the owner's OK. Then the owner on their iPhone in Expo Go asks for a small feature of 2-3 jobs in a TypeScript project from the kit, answers its questions, approves the list and checks, approves each job's checks and signs each off, and the feature reaches *done* (pause choices may be used). Screenshots of each stage and the feature record are filed under `.harness/evidence/M64/`; a read-only check confirms the feature branch exists with every approved job and was not merged or pushed. If the feature cannot reach *done*, the run stops and the owner decides what next — a failed step is recorded and brought to the owner, not repeated until it passes. Signals: IMPLEMENTATION_PLUS_LIVE_PROOF — one signal, proof only (no implementation), not split, as M52.
 
-Owns: none (traces only). Traces to: AC105, FR100-FR109, FR111, FR112-FR114, FR115-FR118.
+Owns: none (traces only). Traces to: AC105, FR100-FR109, FR111, FR112-FR114, FR115-FR118, FR119-FR120.
 
 ### Architecture
 
@@ -2508,8 +2626,8 @@ C1, C2, C4, C5, C7, C8, C9, C16
 
 ### Acceptance Criteria
 
-- [ ] **M64-AC1**: A read-only readiness check, before the phone run, records that the server and the bundle host serve the M53-M63t code and the iPhone is reachable; any server restart (needed, because M63m-M63r change server code) is asked for first and done only with the owner's OK (AC105).
-- [ ] **M64-AC2**: On the owner's iPhone in Expo Go, step 0 starts with the owner opening the stuck feature 4327e359 in test-frontend-3, checking it offers try again, carry on without it and stop, tapping its state to see the pop-up, then stopping it; then creating a new, empty TypeScript project on the phone, checking it has no sample code, and tapping it on Projects, then checking that the Jobs screen heading shows the project's name and no project filter row is shown, then checking the Features tab and, once a feature exists, its closed and open card against the D-Tabs mockup (if they do not match, the run stops there and the owner decides what next); then a small feature of 2-3 jobs - a front-end screen with a header, a text input box and a submit button - is asked for in that project and its questions answered in rounds; at plan approval the owner checks every job has its own checks and each check is about what its job builds (if not, the run stops there and the owner decides what next); its list and checks are approved, each job's checks approved and each job signed off, and the feature reaches *done* (pause choices may be used); during the run the owner uses the pop-up while the feature asks, plans and runs, and sees red, green and refactor named for each job's tasks; screenshots of each stage and the feature record are filed under `.harness/evidence/M64/` (AC105).
+- [ ] **M64-AC1**: A read-only readiness check, before the phone run, records that the server and the bundle host serve the M53-M63w code, the iPhone is reachable and test-frontend-4 has no sample code; any server restart (needed, because M63u-M63w change server code) is asked for first and done only with the owner's OK (AC105).
+- [ ] **M64-AC2**: On the owner's iPhone in Expo Go, the redo (AC105 amended 2026-10-29) starts with the owner checking the stuck feature 4327e359 in test-frontend-3 (unless already done): it offers try again, carry on without it and stop, tapping its state shows the pop-up, then it is stopped; then the owner opens test-frontend-4 and taps try again on the paused feature a32f6a77, whose questions are already answered, and takes it from the plan check to *done*: at plan approval the owner checks every job has its own checks and each check is about what its job builds (if not, the run stops there and the owner decides what next), and a plan of more than 3 jobs is the owner's call (approve it or send it back with a note); the feature's closed and open card are checked against the D-Tabs mockup (if they do not match, the run stops there and the owner decides what next); its list and checks are approved, each job's checks approved and each job signed off, and the feature reaches *done* (pause choices may be used); during the run the owner uses the pop-up while the feature plans and runs, and sees red, green and refactor named for each job's tasks; screenshots of each stage and the feature record are filed under `.harness/evidence/M64/` (AC105).
 - [ ] **M64-AC3**: A read-only check confirms the feature branch `ken-code/feature-<id>` exists holding every approved job's commit and was neither merged into the project's branch nor pushed (AC105).
 
 ### Baseline
@@ -2724,3 +2842,10 @@ c6d472b6d8c04838a601ee3f6ad6f782abbcbc68 on m64-feature-live-phone
   Attempts made: 1. Phone session 2026-10-29 in test-frontend-4 (feature a32f6a77): 3 checks tries + 3 fix-up tries refused. 2. Owner Try again 18:08: 3 more refused. 3. Owner Try again ~18:21 watched live: model planned 6 checks for 4 jobs, every answer stops after the 3rd (.harness/evidence/M64/owner-session-2026-10-29/).
   Remaining issue: fix check writing so every job of any plan size gets its checks (confirm first whether the answer format caps checks at 3), then a server restart with the owner's OK, then the phone run redone from step 0.
   Recommended decision: owner chose "Record it, fix it next (Recommended)": run roast-requirements (or a bug-fix milestone before M64) in a fresh session.
+- 2026-10-29: the fourteenth BLOCKED's requirements step is done - requirements commit ac88e091 AGREED FR119 (the job list saved before the checks call; one fresh checks writer, never the planning conversation, with room for 2 checks per job; valid checks saved after every attempt; clean retries with a one-line note; try again and a Mac restart carry on from the saved jobs and checks; FR116's fix-up and pause unchanged), FR120 (every turned-down feature-model answer kept with its text, thinking and reason), AC122-AC123, and AC105 amended (redone after AC122-AC123 pass, with the owner's OK for the server restart this needs and a read-only check that test-frontend-4 has no sample code; first the stuck feature 4327e359 in test-frontend-3 unless already done, then try again on paused feature a32f6a77 in test-frontend-4, taken from the plan check to done; a plan of more than 3 jobs is the owner's call). Owner OK 2026-10-29 for updating existing tests that pin the replaced behaviour (feature checks capped at 3; a checks retry carrying its turned-down answer; the job list stored only with its checks), recorded in AC123 and in M63u-M63w. Planned M63u (saved job list, fresh right-sized checks writer, owns FR119) -> M63v (progress saved per attempt, clean retries, try again and restart resume) -> M63w (turned-down answers kept, owns FR120; batch suites AC123) -> M64. M64-AC1 and M64-AC2 re-worded to the amended AC105 (M53-M63w code; restart needed because M63u-M63w change server code, asked first; redo starts with try again on a32f6a77). M64 stays BLOCKED until M63w is DONE.
+- BLOCKED 2026-10-29, fourteenth time, updated after planning (Human Escalation Contract):
+  Problem: the live phone run cannot go on until the checks writer is fixed: today its answer form holds only 3 checks, so on a 4-job plan jobs 3 and 4 never get checks.
+  Requirement/milestone affected: M64-AC1, M64-AC2, M64-AC3 (AC105, amended 2026-10-29 for FR119-FR120: redone after AC122-AC123 pass).
+  Attempts made: 1. Phone session 2026-10-29 in test-frontend-4 (feature a32f6a77) paused at the checks fix-up three times (.harness/evidence/M64/owner-session-2026-10-29/). 2. Requirements amended and AGREED ac88e091; M63u-M63w planned before M64.
+  Remaining issue: build and review M63u, M63v and M63w; then a read-only Mac re-check, the owner's OK for one server restart (ask first), and the owner's phone session starting with try again on a32f6a77 in test-frontend-4.
+  Recommended decision: none needed now; the harness builds M63u to M63w, re-checks the Mac, asks for the restart, and then brings the phone session back to the owner. M64 stays BLOCKED until then.
