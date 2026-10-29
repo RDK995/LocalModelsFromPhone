@@ -364,6 +364,8 @@ export interface JobView {
   request_rewrite?: { outcome: "rewritten" } | { outcome: "fell_back"; reason: string };
   /** FR105: the handoff note the rewrite was given. */
   handoff_note?: string;
+  /** FR118: each stage's result for red/green tasks, oldest first (`task` is the 0-based plan index). */
+  task_stages?: Array<{ at: string; task: number; attempt: number; stage: "red" | "green" | "refactor"; result: "passed" | "failed" | "kept" | "thrown_away" | "unchanged"; detail: string }>;
   /** FR93: what happened, oldest first (mirrors the server's JobEvent); the progress pop-up's commentary reads it. */
   events?: Array<{ at: string; kind: string; detail?: string }>;
   /** FR93: tasks split into smaller ones, oldest first; the commentary reads `task` and `into`. */

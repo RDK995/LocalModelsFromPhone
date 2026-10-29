@@ -303,6 +303,8 @@ export interface Job {
   handoff_note?: string;
   /** FR118: "red_green" on a job made under the red/green rule; absent on jobs made before it (old rule). */
   task_rule?: "red_green";
+  /** FR118: each stage's result for red/green tasks, oldest first (`task` is the 0-based plan index, `attempt` the FR71 attempt); absent on older records and on old-rule jobs. */
+  task_stages?: Array<{ at: string; task: number; attempt: number; stage: "red" | "green" | "refactor"; result: "passed" | "failed" | "kept" | "thrown_away" | "unchanged"; detail: string }>;
   model_calls: JobModelCall[];
   events: JobEvent[];
 }

@@ -2869,6 +2869,7 @@ export class JobService {
       if (finished && stage === "red") {
         const red = await this.checkRed(job, index, worktree);
         if (!red.ok) {
+          this.recordStage(job, index, ctx, "red", "failed", red.reason);
           lastCheck = red.output ? { check: "red", scenarios: [], output: red.output } : null;
           return failed(red.reason);
         }
@@ -2878,6 +2879,7 @@ export class JobService {
         ctx.redTests.set(task, redTest);
         job.protected_tests = [...(job.protected_tests ?? []).filter((t) => t.path !== testFile), { path: testFile, sha256: sha256Of(full) }];
         stage = "green";
+        this.recordStage(job, index, ctx, "red", "passed", `${testFile} fails as expected`);
         job.events.push({ at: now(), kind: "red_passed", detail: `task ${index + 1}: ${testFile} fails as expected` });
         feedback = `The red stage passed: ${testFile} fails because the code is not written yet. It is now protected.\n${greenNote()}`;
       } else if (finished) {
@@ -2885,14 +2887,17 @@ export class JobService {
         if (check.ok) {
           const guarded = await this.guardAndCommit(job, index, manifestFiles, redTest?.path);
           if (guarded.ok) {
+            if (redTest) this.recordStage(job, index, ctx, "green", "passed", guarded.sha.slice(0, 7));
             job.events.push({ at: now(), kind: "task_checked", detail: `task ${index + 1}` });
             this.save(job);
             if (redTest && this.limits.refactor) await this.refactorTask(job, index, worktree, ctx);
             return true;
           }
+          if (redTest) this.recordStage(job, index, ctx, "green", "failed", guarded.output);
           feedback = guarded.output;
           lastCheck = { check: guarded.output.startsWith("Fail-first") ? "fail_first" : "guard", scenarios: [], output: guarded.output };
         } else {
+          if (redTest) this.recordStage(job, index, ctx, "green", "failed", check.output);
           feedback = check.output;
           lastCheck = check.check ? { check: check.check, scenarios: check.failing_scenarios ?? [], output: check.output } : null;
         }
@@ -2916,6 +2921,13 @@ export class JobService {
     return failed(`${label} did not pass its checks within ${turnCap} turns.`);
   }
 
+  /** FR118: one line in the job record for a stage's result; `detail` is cut to its first line. */
+  private recordStage(job: Job, index: number, ctx: RunContext, stage: "red" | "green" | "refactor", result: "passed" | "failed" | "kept" | "thrown_away" | "unchanged", detail: string): void {
+    const task = job.plan!.tasks[index];
+    const attempt = ctx.ladders.get(task)?.attempts ?? 1;
+    job.task_stages = [...(job.task_stages ?? []), { at: now(), task: index, attempt, stage, result, detail: detail.split("\n")[0] }];
+  }
+
   /**
    * FR118 Refactor: after a red/green task's green commit, one short tidy-up conversation of the task's files (at most
    * `refactorTurnCap` model turns, the job budget still applies). A tidy-up that passes FR69's checks and the file guard
@@ -2930,6 +2942,7 @@ export class JobService {
     const overBudget = () => clock() - ctx.start - ctx.paused >= budgetMs;
     const outcome = (kind: string, detail: string) => {
       job.events.push({ at: now(), kind, detail });
+      this.recordStage(job, index, ctx, "refactor", kind === "refactor_kept" ? "kept" : kind === "refactor_unchanged" ? "unchanged" : "thrown_away", detail.replace(/^task \d+: ?/, ""));
       this.save(job);
     };
     const thrownAway = async (why: string) => {
@@ -3234,7 +3247,7 @@ export class JobService {
    * `manifestFiles` (FR70) are the manifest files of an install the owner allowed in this task and that
    * succeeded: they count as the task's files for the guard, the restore after a rejection, and the commit.
    */
-  private async guardAndCommit(job: Job, taskIndex: number, manifestFiles: string[] = [], redTestFile?: string): Promise<{ ok: true } | { ok: false; output: string }> {
+  private async guardAndCommit(job: Job, taskIndex: number, manifestFiles: string[] = [], redTestFile?: string): Promise<{ ok: true; sha: string } | { ok: false; output: string }> {
     const worktree = job.worktree!.path;
     const task = job.plan!.tasks[taskIndex];
     const input = {
@@ -3283,7 +3296,7 @@ export class JobService {
       record(0, "");
       job.events.push({ at: now(), kind: "task_committed", detail: `task ${taskIndex + 1}: ${sha.slice(0, 7)}` });
       this.save(job);
-      return { ok: true };
+      return { ok: true, sha };
     } catch (error) {
       const output = `The file guard could not run: ${error instanceof Error ? error.message : String(error)}`;
       record(1, output);
