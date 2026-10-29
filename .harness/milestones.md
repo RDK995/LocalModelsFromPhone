@@ -2504,7 +2504,7 @@ Tasks:
 
 ## M63v — Feature checks found good are saved after every attempt, retries start clean with a one-line note, and try again or a Mac restart carries on from the saved jobs and checks
 
-Status: BLOCKED
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -2550,25 +2550,7 @@ Owner decision (2026-10-29, second, the owner's word in session, answering the T
 
 - T1c - finish T1 (the fifth owner-OK'd test's scripted answers): Cheap (BOUNDED_LOW_RISK), attempt 1 BLOCKED - featurePlanChecks "M63h-AC3: three bad checks answers..." now passes with only its scripted replies changed ([ENOUGH, PLAN, NO_CHECK_FOR_2, THREE_FOR_1, SAME_NAME, NO_CHECK_FOR_2 x3] -> [ENOUGH, PLAN, NO_CHECK_FOR_2, JOB_1_AGAIN, JOB_1_AGAIN, NO_CHECK_FOR_2 x3], JOB_1_AGAIN test-local; no assertion changed); M63h-AC4 passes; a sixth existing test conflicts (see Human Escalation below); all T1 work still uncommitted, not verifier-checked. Logs .harness/evidence/M63v-T1c-worker.log, M63v-T1c-orchestrator-check.log
 
-Human Escalation:
-
-Problem:
-A sixth existing test, outside the five the owner OK'd on 2026-10-29, now fails on its own under FR119: server/src/http/featurePlanChecks.test.ts "M63h-AC5: the record holds every checks call and every set of checks proposed, kept after a rejection". The owner's second OK (and the previous phase) treated it as a cascade (409 from the earlier test); with the fifth test fixed, it reaches its assertions and fails at line 281: expects checks_proposals [accepted, attempt] = [[false,1],[true,2],[true,1]], gets [false,2] for the second entry. Its script is [ENOUGH, PLAN, NO_CHECK_FOR_2, GOOD, PLAN2, GOOD3]. Attempt 1 (NO_CHECK_FOR_2 = [Only one/1]) saves job 1's check; attempt 2 asks only for job 2, but GOOD = [Flag exists/1, Greeting shouts/2] also names job 1, which is not asked for, so FR119's validation refuses that answer (featurePlan.ts "names job N, which is not one of the jobs asked for") and records it as not accepted.
-
-Requirement/milestone affected:
-M63v-AC1, M63v-AC2 (FR119 *Progress saved*, *Retries start clean*; AC122; AC123 existing-test rule; owner's 2026-10-29 OKs, scoped to five tests).
-
-Attempts made:
-1. M63v-T1 (Mid, sonnet, attempt 3): FR119 retry change implemented; 4 conflicting tests escalated; owner OK'd them (d6d4b60a).
-2. M63v-T1b (Mid, sonnet, attempt 3): the four tests updated; a fifth (M63h-AC3 "three bad checks answers...") conflicted; owner OK'd changing only its scripted answers (f40a63b8).
-3. M63v-T1c (Cheap, haiku, attempt 1, packet .harness/tasks/M63v-T1c.md): the fifth test's scripted replies changed (THREE_FOR_1, SAME_NAME -> test-local JOB_1_AGAIN = [Flag exists/1] twice; still 8 replies; no assertion changed); it passes and M63h-AC4 passes. Focused list (23 files) exit 1, 133 pass, 1 fail (M63h-AC5). Log .harness/evidence/M63v-T1c-worker.log.
-4. Orchestrator re-ran server/src/http/featurePlanChecks.test.ts alone (.harness/evidence/M63v-T1c-orchestrator-check.log): 6 pass, 1 fail, the failure at line 281 as above. Read the test (lines 273-288) and constants (lines 37-42): GOOD carries a check for job 1, which FR119's "a retry asks only for the jobs still without checks" must refuse, so no code change can make attempt 2 accepted without contradicting FR119.
-
-Remaining issue:
-The test's intent (the record keeps every checks call and every proposal, including after a rejection) is still valid; only its second scripted reply is out of date. T1 work (featurePlan.ts, featureStore.ts, new featureChecksProgress.test.ts, the five OK'd edits) is still uncommitted in the working tree, not verifier-checked. T2 and T3 not started.
-
-Recommended decision:
-OK changing only the second scripted answer of that one test from GOOD to a job-2-only answer (e.g. [Greeting shouts/2]), keeping every assertion. Then a fresh phase verifies and commits T1 and runs T2 and T3. Alternative (not recommended): OK changing its expectation so attempt 2 is recorded as refused, which would also need more scripted answers and changes its other counts.
+Owner decision (2026-10-29, third, the owner's word in session, answering the T1c escalation recorded in 975e4bd9): STANDING CLASS OK for the rest of M63v - any existing test may have only its scripted (made-up) model answers changed so they fit FR119's new retry rule (a retry asks only about the jobs still missing checks; already-saved jobs are not re-answered). Every assertion the test makes must stay the same, and each such edit is listed by file and test name in Evidence. If a test's assertions would have to change, stop and ask the owner (BLOCKED with the question). Covers featurePlanChecks.test.ts "M63h-AC5: the record holds every checks call and every set of checks proposed, kept after a rejection" and any further tests of the same kind found later in M63v. Escalation cleared; the full escalation text is in commit 975e4bd9 (.harness/milestones.md, M63v Human Escalation).
 
 ### Validation
 
