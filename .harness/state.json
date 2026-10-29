@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63v",
+  "current_milestone": "M63w",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -44538,32 +44538,37 @@
         "FR120"
       ],
       "traces": "FR120, FR108, AC122, AC123",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 1,
       "review_override": null,
       "baseline": "d6c0c7358033c99785dc6ddbde6d4880d26f029a on m63w-turned-down-answers-kept-batch-suites",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63w.md",
+        "result": "RECORDED: 7 of 13 files attributed, C4 + C16 observed, 4 edges, 1 claim mismatch (C7 claimed, no server/src/ollama/ file in the diff)"
+      },
       "criteria": [
         {
           "id": "M63w-AC1",
           "text": "Server tests with a scripted fake Ollama show a turned-down answer from each feature-model call (question round, plan, checks, fix-up, re-plan) leaves its full answer text, the model's thinking and the reason it was turned down in the feature record served by the feature routes, and accepted answers are recorded as before (AC122).",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             ".harness/evidence/M63w-T1-verifier.log",
             "server/src/http/featureTurnedDown.test.ts M63w-AC1 tests (7 pass)",
-            ".harness/evidence/M63w-C1-verifier.log (featureTurnedDown.test.ts 10 tests incl. 3 M63w-C1)"
+            ".harness/evidence/M63w-C1-verifier.log (featureTurnedDown.test.ts 10 tests incl. 3 M63w-C1)",
+            "Cycle-2 review (sonnet) PASS: featureTurnedDown.test.ts 10 tests incl. 3 M63w-C1 tests; focused 7-file run 42 pass 0 fail (.harness/evidence/M63w-cycle2-review.log)"
           ]
         },
         {
           "id": "M63w-AC2",
           "text": "End of batch (AC123): `cd server && bun run typecheck` and the full server suite (run in foreground groups, never backgrounded), and `cd mobile && bun run typecheck` and the full mobile `bun test` suite, pass with counts recorded; every existing test edited since M63u's Baseline pins the behaviour FR119-FR120 replace and is listed by file and test name in Evidence, and no other existing test was edited without the owner's OK.",
-          "status": "PENDING",
+          "status": "PASS",
           "evidence": [
             ".harness/evidence/M63w-T3-verifier.log (server typecheck exit 0)",
             ".harness/evidence/M63w-T2-server-suite.log (235 files, 2055 pass, 0 fail)",
             ".harness/evidence/M63w-T2-mobile-typecheck.log (exit 0)",
             ".harness/evidence/M63w-T2-mobile-suite.log (1458 pass, 0 fail)",
-            "existing tests edited since f4962183 listed by file and test name in milestones.md M63w Evidence"
+            "existing tests edited since f4962183 listed by file and test name in milestones.md M63w Evidence",
+            "Cycle-2 review (sonnet) PASS: server typecheck re-run exit 0; batch-end logs .harness/evidence/M63w-T2-* graded; correction edits no existing test"
           ]
         }
       ],
@@ -44684,6 +44689,24 @@
           ],
           "correction_tier_note": "C1 Mid (sonnet) attempt 3 PASS",
           "files_outside_findings": "none"
+        },
+        {
+          "cycle": 2,
+          "verdict": "PASS",
+          "scope": "CORRECTION",
+          "diff_range": "fc8ec1781d7f717163f8717e2caf52945d879817..27000669",
+          "artifact": null,
+          "validation_log": ".harness/evidence/M63w-cycle2-review.log",
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          },
+          "note": "Both criteria graded PASS; F1 resolved (recordTurnedDown before early finish in checks loop and before missing.length===0 return in fix-up; no double recording). Reviewer re-ran server typecheck (exit 0) and 7 focused test files (42 pass 0 fail). Full suites not re-run; batch-end M63w-T2 logs graded.",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "HIGHEST_TASK_MID",
+          "tier_note": "Correction diff contains only C1, Mid (sonnet)."
         }
       ],
       "findings": [

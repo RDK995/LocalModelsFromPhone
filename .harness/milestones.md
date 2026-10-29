@@ -2540,7 +2540,7 @@ Owner decision (2026-10-29, third, the owner's word in session, answering the T1
 
 ## M63w — Every turned-down feature-model answer keeps its text, thinking and reason in the feature record, and the batch's full server and mobile suites pass
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2554,10 +2554,12 @@ C4, C7, C16
 
 ### As-Built
 
+.harness/as-built/M63w.md - RECORDED: 7 of 13 files attributed, C4 + C16 observed, 4 edges, 1 claim mismatch (C7 claimed, no server/src/ollama/ file in the diff)
+
 ### Acceptance Criteria
 
-- [ ] **M63w-AC1**: Server tests with a scripted fake Ollama show a turned-down answer from each feature-model call (question round, plan, checks, fix-up, re-plan) leaves its full answer text, the model's thinking and the reason it was turned down in the feature record served by the feature routes, and accepted answers are recorded as before (AC122).
-- [ ] **M63w-AC2**: End of batch (AC123): `cd server && bun run typecheck` and the full server suite (run in foreground groups, never backgrounded), and `cd mobile && bun run typecheck` and the full mobile `bun test` suite, pass with counts recorded; every existing test edited since M63u's Baseline pins the behaviour FR119-FR120 replace and is listed by file and test name in Evidence, and no other existing test was edited without the owner's OK.
+- [x] **M63w-AC1**: Server tests with a scripted fake Ollama show a turned-down answer from each feature-model call (question round, plan, checks, fix-up, re-plan) leaves its full answer text, the model's thinking and the reason it was turned down in the feature record served by the feature routes, and accepted answers are recorded as before (AC122).
+- [x] **M63w-AC2**: End of batch (AC123): `cd server && bun run typecheck` and the full server suite (run in foreground groups, never backgrounded), and `cd mobile && bun run typecheck` and the full mobile `bun test` suite, pass with counts recorded; every existing test edited since M63u's Baseline pins the behaviour FR119-FR120 replace and is listed by file and test name in Evidence, and no other existing test was edited without the owner's OK.
 
 ### Baseline
 
@@ -2596,6 +2598,7 @@ d6c0c7358033c99785dc6ddbde6d4880d26f029a on m63w-turned-down-answers-kept-batch-
   Corrections (diff fc8ec178..HEAD):
   - C1 (F1) - Mid (ORDINARY_IMPLEMENTATION), attempt 3 sonnet PASS: in server/src/jobs/featurePlan.ts recordTurnedDown now runs before the early `finish` in the runFeaturePlan checks loop (steps checks / re_plan_checks) and before the `missing.length === 0` early return in runFeatureChecksFixUp (step fixup); accepted answers (reply.ok) still add no entry; finish and the stored plan unchanged. Three new tests in server/src/http/featureTurnedDown.test.ts ("M63w-C1: a checks answer turned down as a whole ...", "M63w-C1: a fix-up answer turned down as a whole ...", "M63w-C1: a re-plan checks answer turned down as a whole ..."): each asserts the turned_down entry's step, attempt, raw answer, scripted thinking and reason equal to the checks_proposals entry's detail, and that the plan still reaches waiting_for_plan_approval. Red: worker .harness/evidence/M63w-C1-red.log (checks test at the turned_down assertion); verifier re-ran fixup and re_plan_checks tests against unfixed code in a throwaway worktree: both fail at turned_down (.harness/evidence/M63w-C1-verifier-red-fixup.log, M63w-C1-verifier-red-replan.log). Verifier: `bun run typecheck` exit 0; packet's 20-file focused bun test exit 0, 116 pass 0 fail; files allowed; test diff is 36 insertions, 0 deletions in featureTurnedDown.test.ts only; Tests Weakened NO (.harness/evidence/M63w-C1-verifier.log); commit 21f59c1f.
   Correction files (git diff --name-only fc8ec178 HEAD, excluding .harness/): server/src/jobs/featurePlan.ts, server/src/http/featureTurnedDown.test.ts. Both are named by F1; no correction touched a file no finding named. No existing test edited.
+- Cycle 2 (2026-10-29): PASS, scope correction diff fc8ec178..27000669, review tier Mid (sonnet). Per-criterion: M63w-AC1 PASS, M63w-AC2 PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. F1 resolved. Reviewer re-ran server typecheck (exit 0) and 7 focused test files, 42 pass 0 fail (.harness/evidence/M63w-cycle2-review.log); batch-end M63w-T2 logs graded as evidence.
 
 ### Review Cycles
 
