@@ -42974,6 +42974,28 @@
             }
           ],
           "packet": ".harness/tasks/M63o-T1.md"
+        },
+        {
+          "id": "M63o-T2",
+          "title": "FR116 routes: /try-again per pause step (questions, plan, re_plan, fast_forward, make_job, job, checks_fixup), /carry-on at questions, /stop records a decision at any step; new test featurePauseWayOn",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "route behaviour per stored pause step in featureRoutes.ts/featureJobs.ts; oracle is new HTTP tests"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verifier": "bun test featurePauseWayOn featurePauseSteps featureReplan featurePause featureChecksFixUp featureQuestion featureRetrySkip featureStop featureRun featureApprove exit 0, 108 pass 0 fail (15 files); tsc exit 0; files within allowed list; no existing test edited, Tests Weakened NO; note: make_job covered via branch-not-made path only; worker saw a one-off featureRetrySkip flake not reproduced by verifier",
+              "evidence": ".harness/evidence/M63o-T2-verifier.log",
+              "commit": "pending"
+            }
+          ],
+          "packet": ".harness/tasks/M63o-T2.md"
         }
       ],
       "reviews": [],
@@ -42983,6 +43005,11 @@
           "command": "cd server && bun test featurePauseSteps featureReplan featurePause featureChecksFixUp featureQuestion featureRetrySkip featureStop && bunx tsc --noEmit -p .",
           "result": "T1 verifier: exit 0, 99 pass 0 fail; tsc exit 0",
           "artifact": ".harness/evidence/M63o-T1-verifier.log"
+        },
+        {
+          "command": "cd server && bun test featurePauseWayOn featurePauseSteps featureReplan featurePause featureChecksFixUp featureQuestion featureRetrySkip featureStop featureRun featureApprove && bunx tsc --noEmit -p .",
+          "result": "T2 verifier: exit 0, 108 pass 0 fail; tsc exit 0",
+          "artifact": ".harness/evidence/M63o-T2-verifier.log"
         }
       ],
       "follow_ups": [

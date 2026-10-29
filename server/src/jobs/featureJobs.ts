@@ -134,12 +134,25 @@ export async function onFeatureJobApproved(deps: FeatureApprovalDeps, job: Job):
     if (!fresh) return;
     deps.store.update(feature.id, { jobs: (fresh.jobs ?? []).map((j) => (j.id === job.id ? { ...j, outcome: "approved" as const, ended_at: endedAt } : j)) });
   };
-  const pause = (reason: string) =>
-    void deps.store.update(feature.id, { state: "paused", pause_reason: reason, paused_job: undefined, pause_step: "fast_forward", pause_choices: ["try_again", "stop"], pause_suggested: "try_again" });
   markApproved();
   // FR106: an approval of a job that is no longer the feature's business (feature over, or an older job) does nothing more.
   const after = deps.store.get(feature.id);
   if (!after || isFeatureEnded(after.state) || currentJobId(after) !== job.id) return;
+  await moveOnFromApprovedJob(deps, feature.id, job);
+}
+
+/**
+ * FR104 / FR116: from the fast-forward onwards, what an approval does: the feature branch moves on to the job's final commit, the
+ * checks start in the background, then the feature is done (after the last job) or the next job is made. A failed fast-forward pauses
+ * the feature at "fast_forward"; the owner's try again calls this again. Never throws.
+ */
+export async function moveOnFromApprovedJob(deps: FeatureApprovalDeps, featureId: string, job: Job): Promise<void> {
+  const link = job.feature;
+  if (!link) return;
+  const feature = deps.store.get(featureId);
+  if (!feature) return;
+  const pause = (reason: string) =>
+    void deps.store.update(feature.id, { state: "paused", pause_reason: reason, paused_job: undefined, pause_step: "fast_forward", pause_choices: ["try_again", "stop"], pause_suggested: "try_again" });
   try {
     const folder = deps.projectFolder(feature.project);
     if (folder === null) throw new Error(`the project "${feature.project}" can no longer be found`);

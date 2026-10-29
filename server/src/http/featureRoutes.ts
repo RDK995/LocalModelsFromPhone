@@ -9,7 +9,7 @@ import { MAX_FEATURE_QUESTION_ROUNDS, featureQuestionRounds, runFeatureQuestion,
 import { runFeaturePlan } from "../jobs/featurePlan";
 import { renderFeature, renderPlainText, type ProposedScenario } from "../jobs/scenarios";
 import { createFeatureBranch } from "../jobs/worktree";
-import { currentJobId, latestEntriesByIndex, makeJobOf, onFeatureJobApproved, onFeatureJobEnded, retryFeatureJob, skipFeatureJob, startFeatureJob, type FeatureMoveResult } from "../jobs/featureJobs";
+import { currentJobId, latestEntriesByIndex, makeJobOf, moveOnFromApprovedJob, onFeatureJobApproved, onFeatureJobEnded, retryFeatureJob, skipFeatureJob, startFeatureJob, type FeatureMoveResult } from "../jobs/featureJobs";
 import { buildHandoffNote } from "../jobs/featureHandoff";
 import { runFeatureChecks } from "../jobs/featureChecks";
 import { makeFeatureJobWithRewrite } from "../jobs/featureRewrite";
@@ -38,9 +38,12 @@ const atChecksFixUp = (feature: Feature): boolean => feature.state === "paused" 
 /** FR116: a job or the feature branch could not be made or started: try again or stop. */
 const MAKE_JOB_PAUSE = { pause_step: "make_job", pause_choices: ["try_again", "stop"], pause_suggested: "try_again" } as const satisfies Partial<Feature>;
 const CLEAR_PAUSE = { pause_reason: undefined, pause_choices: undefined, pause_step: undefined, pause_suggested: undefined } as const;
-/** FR116: the feature's `pause_decisions` with the owner's choice about the checks fix-up pause added. */
+/** FR116: the feature's `pause_decisions` with the owner's choice about the pause it is at added. */
 const recordDecision = (feature: Feature, choice: "try_again" | "carry_on" | "stop") => ({
-  pause_decisions: [...(feature.pause_decisions ?? []), { at: new Date().toISOString(), step: "checks_fixup" as const, choice, ...(feature.pause_reason ? { reason: feature.pause_reason } : {}) }],
+  pause_decisions: [
+    ...(feature.pause_decisions ?? []),
+    { at: new Date().toISOString(), step: feature.pause_step ?? ("checks_fixup" as const), choice, ...(feature.pause_reason ? { reason: feature.pause_reason } : {}) },
+  ],
 });
 
 export function buildFeatureRoutes(options: JobsOptions | undefined, projects: { configFile: string } | undefined, featureModel?: FeatureModelChat, jobService?: JobService): Route[] {
@@ -88,10 +91,9 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
           });
         }
       : undefined;
+  const approvalDeps = { store, projectFolder, createJob, makeJob: rewriteJobs ? makeRewrittenJob : undefined, runChecks };
   if (options.featureJobs && jobService) {
-    jobService.onSignOffApproved((job) =>
-      onFeatureJobApproved({ store, projectFolder, createJob, makeJob: rewriteJobs ? makeRewrittenJob : undefined, runChecks }, job)
-    );
+    jobService.onSignOffApproved((job) => onFeatureJobApproved(approvalDeps, job));
     jobService.onFeatureJobEnded((job) => onFeatureJobEnded({ store }, job));
   }
   const deps = (featureModel: FeatureModelChat): FeatureQuestionDeps => ({
@@ -114,6 +116,63 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
   const askNext = (id: string): void => {
     if (!featureModel) return;
     void runFeatureQuestion(deps(featureModel), id).catch(() => {});
+  };
+  /** FR103 / FR104 / FR116: the feature's branch and, with `featureJobs`, its first job; a failure pauses at "make_job". */
+  const branchAndFirstJob = async (feature: Feature & { plan: FeaturePlan }): Promise<Response> => {
+  const folder = projectFolder(feature.project);
+  let running: ReturnType<FeatureStore["update"]>;
+  try {
+    if (folder === null) throw new Error(`The project "${feature.project}" can no longer be found.`);
+    const made = await createFeatureBranch(folder, feature.id);
+    running = store.update(feature.id, { state: "running", ...CLEAR_PAUSE, branch: made.branch, base_commit: made.base_commit, plan_approved_at: new Date().toISOString() });
+  } catch (error) {
+    const reason = `The feature's branch could not be made: ${error instanceof Error ? error.message : String(error)}`;
+    store.update(feature.id, { state: "paused", pause_reason: reason, ...MAKE_JOB_PAUSE });
+    return fail("branch_failed", reason, 409);
+  }
+  // FR104: right after the branch, the feature's first job (only with `featureJobs`; without it, as in M55).
+  if (!options.featureJobs) return json(running);
+  if (rewriteJobs && running) {
+    // FR105: answer at once; job 1 is made in the background after its request is rewritten.
+    const total = feature.plan.jobs.length;
+    const answer = store.update(feature.id, { progress: `job 1 of ${total}`, current_job: 1 }) ?? running;
+    void makeRewrittenJob(feature.id, 1).catch((error) =>
+      store.update(feature.id, { state: "paused", pause_reason: `The feature's first job could not be made: ${error instanceof Error ? error.message : String(error)}`, ...MAKE_JOB_PAUSE })
+    );
+    return json(answer);
+  }
+  try {
+    if (!jobService) throw new Error("jobs are not available");
+    return json(startFeatureJob({ store, createJob }, feature.id, 1).feature);
+  } catch (error) {
+    const reason = `The feature's first job could not be made: ${error instanceof Error ? error.message : String(error)}`;
+    store.update(feature.id, { state: "paused", pause_reason: reason, ...MAKE_JOB_PAUSE });
+    return fail("job_failed", reason, 409);
+  }
+  };
+  /** FR106 / FR116: asks the feature model for a new list of the jobs from the paused job on; `patch` adds to the feature's update. */
+  const startReplan = async (feature: Feature, patch: Partial<Feature> = {}): Promise<Response> => {
+    const paused = feature.paused_job!;
+    const folder = projectFolder(feature.project);
+    let note: string;
+    try {
+      if (folder === null) throw new Error(`the project "${feature.project}" can no longer be found`);
+      const latest = latestEntriesByIndex(feature);
+      const jobs = latest.map((j) => jobService?.get(j.id) ?? null).filter((j): j is Job => j !== null);
+      note = await buildHandoffNote({ folder, feature: { ...feature, jobs: latest }, jobs, nextIndex: paused.index });
+    } catch (error) {
+      return fail("replan_failed", `The handoff note could not be made: ${error instanceof Error ? error.message : String(error)}`, 409);
+    }
+    const planning = store.update(feature.id, {
+      state: "planning",
+      pause_choices: undefined,
+      pause_step: undefined,
+      pause_suggested: undefined,
+      replan: { from_index: paused.index, reason: feature.pause_reason ?? "", handoff_note: note, rejections: [], started_at: new Date().toISOString() },
+      ...patch,
+    });
+    startPlan(feature.id);
+    return json(planning);
   };
   // FR108: a restart cut off any feature-model call in flight; nothing is waiting for the Mac any more, and the call is made again.
   for (const feature of store.list()) {
@@ -285,36 +344,7 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
           if (options.featureJobs) makeJobOf({ store, createJob, makeJob: rewriteJobs ? makeRewrittenJob : undefined }, feature.id, replan.from_index);
           return json(store.get(feature.id) ?? going);
         }
-        const folder = projectFolder(feature.project);
-        let running: ReturnType<FeatureStore["update"]>;
-        try {
-          if (folder === null) throw new Error(`The project "${feature.project}" can no longer be found.`);
-          const made = await createFeatureBranch(folder, feature.id);
-          running = store.update(feature.id, { state: "running", branch: made.branch, base_commit: made.base_commit, plan_approved_at: new Date().toISOString() });
-        } catch (error) {
-          const reason = `The feature's branch could not be made: ${error instanceof Error ? error.message : String(error)}`;
-          store.update(feature.id, { state: "paused", pause_reason: reason, ...MAKE_JOB_PAUSE });
-          return fail("branch_failed", reason, 409);
-        }
-        // FR104: right after the branch, the feature's first job (only with `featureJobs`; without it, as in M55).
-        if (!options.featureJobs) return json(running);
-        if (rewriteJobs && running) {
-          // FR105: answer at once; job 1 is made in the background after its request is rewritten.
-          const total = feature.plan.jobs.length;
-          const answer = store.update(feature.id, { progress: `job 1 of ${total}`, current_job: 1 }) ?? running;
-          void makeRewrittenJob(feature.id, 1).catch((error) =>
-            store.update(feature.id, { state: "paused", pause_reason: `The feature's first job could not be made: ${error instanceof Error ? error.message : String(error)}`, ...MAKE_JOB_PAUSE })
-          );
-          return json(answer);
-        }
-        try {
-          if (!jobService) throw new Error("jobs are not available");
-          return json(startFeatureJob({ store, createJob }, feature.id, 1).feature);
-        } catch (error) {
-          const reason = `The feature's first job could not be made: ${error instanceof Error ? error.message : String(error)}`;
-          store.update(feature.id, { state: "paused", pause_reason: reason, ...MAKE_JOB_PAUSE });
-          return fail("job_failed", reason, 409);
-        }
+        return branchAndFirstJob(feature as Feature & { plan: FeaturePlan });
       },
     },
     {
@@ -365,25 +395,7 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
         if (feature.state !== "paused" || !feature.paused_job || !feature.plan || feature.plan.too_big || !feature.pause_choices?.includes("replan")) {
           return fail("feature_not_paused", "The feature is not paused on a job, so there is nothing to re-plan.", 409);
         }
-        const folder = projectFolder(feature.project);
-        let note: string;
-        try {
-          if (folder === null) throw new Error(`the project "${feature.project}" can no longer be found`);
-          const latest = latestEntriesByIndex(feature);
-          const jobs = latest.map((j) => jobService?.get(j.id) ?? null).filter((j): j is Job => j !== null);
-          note = await buildHandoffNote({ folder, feature: { ...feature, jobs: latest }, jobs, nextIndex: feature.paused_job.index });
-        } catch (error) {
-          return fail("replan_failed", `The handoff note could not be made: ${error instanceof Error ? error.message : String(error)}`, 409);
-        }
-        const planning = store.update(feature.id, {
-          state: "planning",
-          pause_choices: undefined,
-          pause_step: undefined,
-          pause_suggested: undefined,
-          replan: { from_index: feature.paused_job.index, reason: feature.pause_reason ?? "", handoff_note: note, rejections: [], started_at: new Date().toISOString() },
-        });
-        startPlan(feature.id);
-        return json(planning);
+        return startReplan(feature);
       },
     },
     {
@@ -412,8 +424,8 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
         const stopped = unfinished
           ? feature
           : store.update(feature.id, {
-              // FR116: stopping at the checks fix-up pause is a choice the record keeps.
-              ...(atChecksFixUp(feature) ? recordDecision(feature, "stop") : {}),
+              // FR116: stopping at a pause is a choice the record keeps.
+              ...(feature.state === "paused" && feature.pause_step ? recordDecision(feature, "stop") : {}),
               state: "stopped",
               stopped_at: new Date().toISOString(),
               pause_choices: undefined,
@@ -446,15 +458,63 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
       // FR106: a paused feature tries its paused job again: a new job for the same planned job, rewritten afresh.
       method: "POST",
       path: "/v1/features/{id}/try-again",
-      handler: (_req, params) => {
-        // FR116: paused at the checks fix-up, try again re-runs the fix-up (3 fresh attempts) and records the choice.
+      handler: async (_req, params) => {
+        // FR116: at any pause, try again re-runs the step that failed (3 fresh attempts for a model call) and records the choice.
         const feature = store.get(params.id);
-        if (feature && atChecksFixUp(feature)) {
-          const planning = store.update(feature.id, { ...recordDecision(feature, "try_again"), state: "planning", ...CLEAR_PAUSE });
-          startPlan(feature.id);
-          return json(planning);
+        const job = feature?.pause_step === "job" || (feature && !feature.pause_step && feature.paused_job);
+        if (!feature || feature.state !== "paused" || job) {
+          const result = retryFeatureJob({ store, createJob, makeJob: rewriteJobs ? makeRewrittenJob : undefined }, params.id);
+          if (!result.ok || !feature) return moved(result);
+          return json(store.update(feature.id, recordDecision(feature, "try_again")) ?? result.feature);
         }
-        return moved(retryFeatureJob({ store, createJob, makeJob: rewriteJobs ? makeRewrittenJob : undefined }, params.id));
+        const decided = recordDecision(feature, "try_again");
+        switch (feature.pause_step) {
+          case "checks_fixup": {
+            if (!atChecksFixUp(feature)) break;
+            const planning = store.update(feature.id, { ...decided, state: "planning", ...CLEAR_PAUSE });
+            startPlan(feature.id);
+            return json(planning);
+          }
+          case "questions": {
+            const asking = store.update(feature.id, { ...decided, state: "asking", ...CLEAR_PAUSE });
+            askNext(feature.id);
+            return json(asking);
+          }
+          case "plan": {
+            const planning = store.update(feature.id, { ...decided, state: "planning", ...CLEAR_PAUSE });
+            startPlan(feature.id);
+            return json(planning);
+          }
+          case "re_plan": {
+            if (!feature.paused_job || !feature.plan || feature.plan.too_big) break;
+            return startReplan(feature, { ...decided, pause_reason: undefined });
+          }
+          case "fast_forward": {
+            const jobId = currentJobId(feature);
+            const made = jobId && jobService ? jobService.get(jobId) : null;
+            if (!made) break;
+            store.update(feature.id, { ...decided, state: "running", ...CLEAR_PAUSE });
+            await moveOnFromApprovedJob(approvalDeps, feature.id, made);
+            return json(store.get(feature.id));
+          }
+          case "make_job": {
+            store.update(feature.id, { ...decided, ...CLEAR_PAUSE });
+            if (!feature.branch) {
+              if (!feature.plan || feature.plan.too_big) break;
+              return branchAndFirstJob(feature as Feature & { plan: FeaturePlan });
+            }
+            // The job that could not be made: the current one, or the one after it when the current one was approved.
+            const current = feature.current_job ?? 1;
+            const currentId = currentJobId(feature);
+            const entry = (feature.jobs ?? []).find((j) => j.id === currentId);
+            const index = entry?.outcome === "approved" ? current + 1 : current;
+            const total = feature.plan && !feature.plan.too_big ? feature.plan.jobs.length : index;
+            store.update(feature.id, { state: "running", current_job: index, progress: `job ${index} of ${total}` });
+            makeJobOf({ store, createJob, makeJob: rewriteJobs ? makeRewrittenJob : undefined }, feature.id, index);
+            return json(store.get(feature.id));
+          }
+        }
+        return fail("nothing_to_try_again", "The feature is not paused at a step that can be tried again.", 409);
       },
     },
     {
@@ -464,6 +524,17 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
       handler: (_req, params) => {
         const feature = store.get(params.id);
         if (!feature) return fail("feature_not_found", "There is no feature with that id.", 404);
+        // FR116: at the question step, carry on ends the questions; planning goes ahead with the answers so far.
+        if (feature.state === "paused" && feature.pause_step === "questions") {
+          const planning = store.update(feature.id, {
+            ...recordDecision(feature, "carry_on"),
+            state: "planning",
+            questions_ended: { at: new Date().toISOString(), by: "owner", round: featureQuestionRounds(feature).length },
+            ...CLEAR_PAUSE,
+          });
+          startPlan(feature.id);
+          return json(planning);
+        }
         const fix = feature.checks_fixup;
         if (!fix || !atChecksFixUp(feature)) return fail("nothing_to_carry_on", "The feature is not paused at a step it can carry on without.", 409);
         const ordered = fix.kept.map((k, i) => ({ ...k, i })).sort((a, b) => a.job - b.job || a.i - b.i);

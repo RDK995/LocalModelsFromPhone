@@ -1,0 +1,105 @@
+bun test v1.4.0 (1381054db)
+
+src/http/featurePauseWayOn.test.ts:
+241 |     const paused = await waitFor(`/v1/features/${id}`, (x) => x.state === "paused", "paused");
+242 |     expect(paused.pause_step).toBe("questions");
+243 |     const before = chatCalls();
+244 |     replies = ["{}", "{}", askOf("Which way?")];
+245 |     const res = await post(`/v1/features/${id}/try-again`);
+246 |     expect(res.status).toBe(200);
+                             ^
+error: expect(received).toBe(expected)
+
+Expected: 200
+Received: 409
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featurePauseWayOn.test.ts:246:24)
+(fail) a pause offers a way on, and the routes take it (M63o, FR116) > M63o-AC1: try again at a failed question call asks again with 3 fresh attempts and records the choice [26.58ms]
+130 | async function waitFor(path: string, ok: (v: any) => boolean, what: string): Promise<any> {
+131 |   const deadline = Date.now() + 60000;
+132 |   for (;;) {
+133 |     const v = (await (await get(path)).json()) as any;
+134 |     if (ok(v)) return v;
+135 |     if (Date.now() > deadline) throw new Error(`stayed ${v.state}/${v.stage} ${v.pause_reason ?? ""} ${JSON.stringify(v.stuck ?? v.events?.slice(-3))}, wanted ${what}`);
+                                               ^
+error: stayed undefined/undefined  undefined, wanted waiting_for_you
+      at waitFor (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featurePauseWayOn.test.ts:135:42)
+(fail) a pause offers a way on, and the routes take it (M63o, FR116) > M63o-AC1: carry on without the questions plans with the answers so far and records the choice [60012.75ms]
+130 | async function waitFor(path: string, ok: (v: any) => boolean, what: string): Promise<any> {
+131 |   const deadline = Date.now() + 60000;
+132 |   for (;;) {
+133 |     const v = (await (await get(path)).json()) as any;
+134 |     if (ok(v)) return v;
+135 |     if (Date.now() > deadline) throw new Error(`stayed ${v.state}/${v.stage} ${v.pause_reason ?? ""} ${JSON.stringify(v.stuck ?? v.events?.slice(-3))}, wanted ${what}`);
+                                               ^
+error: stayed undefined/undefined  undefined, wanted paused
+      at waitFor (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featurePauseWayOn.test.ts:135:42)
+(fail) a pause offers a way on, and the routes take it (M63o, FR116) > M63o-AC1: stop at a failed question call records the stop choice [60012.41ms]
+130 | async function waitFor(path: string, ok: (v: any) => boolean, what: string): Promise<any> {
+131 |   const deadline = Date.now() + 60000;
+132 |   for (;;) {
+133 |     const v = (await (await get(path)).json()) as any;
+134 |     if (ok(v)) return v;
+135 |     if (Date.now() > deadline) throw new Error(`stayed ${v.state}/${v.stage} ${v.pause_reason ?? ""} ${JSON.stringify(v.stuck ?? v.events?.slice(-3))}, wanted ${what}`);
+                                               ^
+error: stayed undefined/undefined  undefined, wanted paused
+      at waitFor (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featurePauseWayOn.test.ts:135:42)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featurePauseWayOn.test.ts:286:26)
+(fail) a pause offers a way on, and the routes take it (M63o, FR116) > M63o-AC2: try again at a failed plan call plans again with 3 fresh attempts and records the choice; carry on is refused [60021.83ms]
+165 | 
+166 | /** A feature with `jobs` planned jobs; job 1 is made (after a rewrite) and waits for the owner's word. */
+167 | async function featureWithJob(jobs: number, n: number, independent = false): Promise<{ id: string; jobId: string }> {
+168 |   replies = [ENOUGH, ...planAndChecks(planOf(jobs, n, independent))];
+169 |   const made = await post("/v1/features", { project: "demo", description: "Add a shout option" });
+170 |   expect(made.status).toBe(201);
+                            ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at featureWithJob (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featurePauseWayOn.test.ts:170:23)
+      at async pausedOnJob2 (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featurePauseWayOn.test.ts:196:31)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featurePauseWayOn.test.ts:300:26)
+(fail) a pause offers a way on, and the routes take it (M63o, FR116) > M63o-AC2: try again at a re-plan call that never fits re-plans from the paused job [4.73ms]
+165 | 
+166 | /** A feature with `jobs` planned jobs; job 1 is made (after a rewrite) and waits for the owner's word. */
+167 | async function featureWithJob(jobs: number, n: number, independent = false): Promise<{ id: string; jobId: string }> {
+168 |   replies = [ENOUGH, ...planAndChecks(planOf(jobs, n, independent))];
+169 |   const made = await post("/v1/features", { project: "demo", description: "Add a shout option" });
+170 |   expect(made.status).toBe(201);
+                            ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at featureWithJob (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featurePauseWayOn.test.ts:170:23)
+      at async pausedOnJob2 (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featurePauseWayOn.test.ts:196:31)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featurePauseWayOn.test.ts:319:26)
+(fail) a pause offers a way on, and the routes take it (M63o, FR116) > M63o-AC2: try again at a re-plan rejected 3 times re-plans with fresh rejections [1.56ms]
+333 |     expect(lastDecision(f)).toMatchObject({ step: "re_plan", choice: "try_again" });
+334 |     stop(id);
+335 |   }, 600000);
+336 | 
+337 |   it("M63o-AC2: try again at a failed fast-forward tries it again and goes on to the next job", async () => {
+338 |     const { id, jobId } = await readyJob1(75);
+                                      ^
+ReferenceError: readyJob1 is not defined
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featurePauseWayOn.test.ts:338:33)
+(fail) a pause offers a way on, and the routes take it (M63o, FR116) > M63o-AC2: try again at a failed fast-forward tries it again and goes on to the next job [0.68ms]
+130 | async function waitFor(path: string, ok: (v: any) => boolean, what: string): Promise<any> {
+131 |   const deadline = Date.now() + 60000;
+132 |   for (;;) {
+133 |     const v = (await (await get(path)).json()) as any;
+134 |     if (ok(v)) return v;
+135 |     if (Date.now() > deadline) throw new Error(`stayed ${v.state}/${v.stage} ${v.pause_reason ?? ""} ${JSON.stringify(v.stuck ?? v.events?.slice(-3))}, wanted ${what}`);
+                                               ^
+error: stayed undefined/undefined  undefined, wanted waiting_for_plan_approval
+      at waitFor (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featurePauseWayOn.test.ts:135:42)
+(fail) a pause offers a way on, and the routes take it (M63o, FR116) > M63o-AC2: a feature whose branch could not be made pauses at make_job and try again makes the branch and the first job [60009.12ms]
+
+ 1 pass
+ 8 fail
+ 4 expect() calls
+Ran 9 tests across 1 file. [241.10s]
