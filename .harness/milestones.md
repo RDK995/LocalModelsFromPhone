@@ -2504,7 +2504,7 @@ Tasks:
 
 ## M63v — Feature checks found good are saved after every attempt, retries start clean with a one-line note, and try again or a Mac restart carries on from the saved jobs and checks
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2518,12 +2518,14 @@ C4, C7, C16
 
 ### As-Built
 
+.harness/as-built/M63v.md — RECORDED: 11 of 11 files attributed, C4 + C16 observed, 2 edges (C4->C16 in change set; C16->C7 context only), 1 claim mismatch (C7 claimed, no server/src/ollama/ file in the diff)
+
 ### Acceptance Criteria
 
-- [ ] **M63v-AC1**: Server tests with a scripted fake Ollama show a checks answer with jobs 1-2 valid and job 3 missing saves jobs 1-2's checks in the feature record at once, and the next attempt asks for job 3 only (AC122).
-- [ ] **M63v-AC2**: Server tests show that next attempt is a new conversation carrying one short line saying what was wrong with the last answer and not the turned-down answer, for the checks call, the fix-up and the re-plan checks call, while question and plan calls retry as today (AC122).
-- [ ] **M63v-AC3**: Server tests show that after 3 checks attempts and 3 fix-up attempts fail the feature pauses with try again, carry on without it and stop as before, and try again carries on from the saved job list and saved checks without a new plan call (AC122).
-- [ ] **M63v-AC4**: Server tests show a feature that was writing checks when the Mac restarted carries on from the saved job list and saved checks without a new plan call (AC122).
+- [x] **M63v-AC1**: Server tests with a scripted fake Ollama show a checks answer with jobs 1-2 valid and job 3 missing saves jobs 1-2's checks in the feature record at once, and the next attempt asks for job 3 only (AC122).
+- [x] **M63v-AC2**: Server tests show that next attempt is a new conversation carrying one short line saying what was wrong with the last answer and not the turned-down answer, for the checks call, the fix-up and the re-plan checks call, while question and plan calls retry as today (AC122).
+- [x] **M63v-AC3**: Server tests show that after 3 checks attempts and 3 fix-up attempts fail the feature pauses with try again, carry on without it and stop as before, and try again carries on from the saved job list and saved checks without a new plan call (AC122).
+- [x] **M63v-AC4**: Server tests show a feature that was writing checks when the Mac restarted carries on from the saved job list and saved checks without a new plan call (AC122).
 
 ### Baseline
 
@@ -2574,6 +2576,8 @@ Owner decision (2026-10-29, third, the owner's word in session, answering the T1
 `cd server && bun test src/http/featureChecksResume.test.ts src/http/featureChecksFixUpProgress.test.ts src/http/featureChecksProgress.test.ts src/http/featurePlanChecks.test.ts src/http/featureReplanChecks.test.ts src/http/featureChecksFixUp.test.ts src/http/featureChecksFixUpPause.test.ts src/http/featureJobListSaved.test.ts src/http/featureChecksFreshWriter.test.ts src/http/featureChecksRoom.test.ts src/http/featureChecksRun.test.ts src/http/featureRestart.test.ts src/http/featureRecord.test.ts src/http/featureAlreadyPaused.test.ts src/http/featurePauseWayOn.test.ts src/http/featurePauseSteps.test.ts src/http/featurePause.test.ts src/http/featurePlanApproval.test.ts src/http/featureReplan.test.ts src/jobs/featureChecksFixUp.test.ts src/jobs/featureChecksCall.test.ts src/jobs/featurePlan.test.ts src/jobs/featureStore.test.ts src/jobs/featureLegacyPause.test.ts src/jobs/featureCommentary.test.ts` - focused list only (owner 2026-10-18; full suite and typecheck at batch end, M63w). Last verifier run: exit 0, 145 pass, 0 fail (.harness/evidence/M63v-T3-verifier.log).
 
 ### Review
+
+- Cycle 1 (2026-10-29): PASS, whole milestone scope, diff ac9a35fc..d55f491a. Review tier: Mid (sonnet), reason: highest task tier Mid (T1, T1b, T2, T3 sonnet; T1c, T1d haiku). Per-criterion: M63v-AC1 PASS, M63v-AC2 PASS, M63v-AC3 PASS, M63v-AC4 PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. All four criteria graded PASS; reviewer re-ran the 25-file focused bun test list in the foreground at d55f491a: 145 pass 0 fail, 1358 expect calls (.harness/evidence/M63v-review.log). Full suite and typecheck not run (owner rule; deferred to M63w). Existing-test edits checked against AC123 and the owner's 2026-10-29 OKs: all within scope; featureChecksFixUp 'M63n-AC1: a fix-up answer checking a job not asked for...' toContain change judged borderline but within AC123 category (a), recorded as edit (8), not a finding.
 
 ### Review Cycles
 
