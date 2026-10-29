@@ -2437,7 +2437,7 @@ a551c3299b1841fe5de55a09696daf32c30c7041 on m63o-pause-way-on
 
 ## M63p — Every job task that changes source code first writes a failing unit test (red), then makes it pass and is committed (green); config-only tasks skip this
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2451,12 +2451,14 @@ C4, C7, C16
 
 ### As-Built
 
+.harness/as-built/M63p.md — RECORDED: 11 of 14 files attributed, C4+C16 observed, 3 edges (1 in this milestone: C4 tests -> C16; 2 pre-existing context C16 -> C6, C16 -> C7), 1 claim mismatch (C7 claimed but no server/src/ollama/, generations/ or models/ file changed)
+
 ### Acceptance Criteria
 
-- [ ] **M63p-AC1**: Server tests with a scripted fake Ollama show the planning call names each task's unit test file, that file does not count toward the 2-file cap, and a task whose files are only config, settings, style or documentation skips the stages (AC120).
-- [ ] **M63p-AC2**: Server tests driven through the job routes show a source-changing task's red stage changes only the test file and the test fails before anything else changes; a test that passes, or no test change, goes back to the worker with the reason and uses one of the task's attempts; lint of the test file must pass while typecheck errors only from not-yet-written code are allowed; after it fails the test file is protected for the rest of the job (AC120).
-- [ ] **M63p-AC3**: Server tests show the green stage runs FR69's checks including the new test passing and commits the task (AC120).
-- [ ] **M63p-AC4**: Server tests show a job started before this change finishes under the old rule (AC120).
+- [x] **M63p-AC1**: Server tests with a scripted fake Ollama show the planning call names each task's unit test file, that file does not count toward the 2-file cap, and a task whose files are only config, settings, style or documentation skips the stages (AC120).
+- [x] **M63p-AC2**: Server tests driven through the job routes show a source-changing task's red stage changes only the test file and the test fails before anything else changes; a test that passes, or no test change, goes back to the worker with the reason and uses one of the task's attempts; lint of the test file must pass while typecheck errors only from not-yet-written code are allowed; after it fails the test file is protected for the rest of the job (AC120).
+- [x] **M63p-AC3**: Server tests show the green stage runs FR69's checks including the new test passing and commits the task (AC120).
+- [x] **M63p-AC4**: Server tests show a job started before this change finishes under the old rule (AC120).
 
 ### Baseline
 
@@ -2488,6 +2490,7 @@ Task artifacts: .harness/evidence/M63p-T1-verifier.log, M63p-T2-verifier.log, M6
   Pre-correction: 7df193782cc177b856df8b5ac325b2bac5a61a51
   Corrections: C1 (F1) - Cheap (BOUNDED_LOW_RISK), attempt 1 (haiku), PASS; replaced both `.at(-1)` calls (lines 133 and 213) in server/src/http/jobsRedGreenOldJob.test.ts with length-indexed reads, assertion unchanged in strength; verifier re-ran `cd server && bun test src/http/jobsRedGreenOldJob.test.ts && bunx tsc --noEmit -p .` exit 0, 3 pass 0 fail, tsc no errors (.harness/evidence/M63p-C1-verifier.log); Tests Weakened NO; commit 6cf00723. AC121: the edited file was added by this milestone (T3), not an existing test.
   Correction diff: 7df19378..HEAD. Files changed by corrections (outside .harness/): server/src/http/jobsRedGreenOldJob.test.ts only - the file F1 names. No correction changed a file no finding named.
+- Cycle 2 (2026-10-29): PASS, tier Mid, reviewer sonnet (reason ORDINARY_IMPLEMENTATION; correction C1 Cheap/haiku -> sonnet floor; cycle 1 also ran at sonnet), diff 7df19378..e7c94382, correction-diff scope. Per-criterion: M63p-AC1 PASS, M63p-AC2 PASS, M63p-AC3 PASS, M63p-AC4 PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer reran the recorded Validation command in the foreground: 12 focused files 96 pass 0 fail, tsc --noEmit no errors (.harness/evidence/M63p-review-cycle2.log); F1 fixed; AC121 clean, no pre-existing test edited; full suites deferred to M63t (owner rule).
 
 ### Review Cycles
 

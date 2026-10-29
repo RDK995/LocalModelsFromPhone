@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_milestone": "M63o",
+  "current_milestone": "M63p",
   "requirements": {
     "FR9": "M1",
     "FR12": "M1",
@@ -43092,35 +43092,46 @@
         "FR118"
       ],
       "traces": "FR118, FR67, FR68, FR69, FR71, AC120, AC121",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 1,
       "review_override": null,
       "baseline": "9bacc7758aa6a32857ea401cf999bde82c33de0b on m63p-red-green-tasks",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63p.md",
+        "result": "RECORDED: 11 of 14 files attributed, C4+C16 observed, 3 edges (1 in this milestone: C4 tests -> C16; 2 pre-existing context C16 -> C6, C16 -> C7), 1 claim mismatch (C7 claimed but no server/src/ollama/, generations/ or models/ file changed)"
+      },
       "criteria": [
         {
           "id": "M63p-AC1",
           "text": "Server tests with a scripted fake Ollama show the planning call names each task's unit test file, that file does not count toward the 2-file cap, and a task whose files are only config, settings, style or documentation skips the stages (AC120).",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "reviewer cycle 2 (sonnet) per-criterion PASS; Validation 96/0 across 12 focused files + tsc clean - .harness/evidence/M63p-review-cycle2.log"
+          ]
         },
         {
           "id": "M63p-AC2",
           "text": "Server tests driven through the job routes show a source-changing task's red stage changes only the test file and the test fails before anything else changes; a test that passes, or no test change, goes back to the worker with the reason and uses one of the task's attempts; lint of the test file must pass while typecheck errors only from not-yet-written code are allowed; after it fails the test file is protected for the rest of the job (AC120).",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "reviewer cycle 2 (sonnet) per-criterion PASS; Validation 96/0 across 12 focused files + tsc clean - .harness/evidence/M63p-review-cycle2.log"
+          ]
         },
         {
           "id": "M63p-AC3",
           "text": "Server tests show the green stage runs FR69's checks including the new test passing and commits the task (AC120).",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "reviewer cycle 2 (sonnet) per-criterion PASS; Validation 96/0 across 12 focused files + tsc clean - .harness/evidence/M63p-review-cycle2.log"
+          ]
         },
         {
           "id": "M63p-AC4",
           "text": "Server tests show a job started before this change finishes under the old rule (AC120).",
-          "status": "PENDING",
-          "evidence": []
+          "status": "PASS",
+          "evidence": [
+            "reviewer cycle 2 (sonnet) per-criterion PASS; Validation 96/0 across 12 focused files + tsc clean - .harness/evidence/M63p-review-cycle2.log"
+          ]
         }
       ],
       "tasks": [
@@ -43232,7 +43243,31 @@
           "files_outside_findings": "none; the only non-.harness file is the one F1 names (second .at(-1) at line 133 in the same file, fixed per packet)",
           "tier": "Mid",
           "reason_code": "ORDINARY_IMPLEMENTATION",
-          "tier_note": "derived by the fix-cycle orchestrator from the milestone task tiers (T1 Mid, T2 Mid, T3 Cheap); the cycle-1 report and log do not name the reviewer model"
+          "tier_note": "T1 Mid/sonnet, T2 Mid/sonnet, T3 Cheap/haiku -> sonnet (reviewer invoked at sonnet by the implement session)",
+          "model": "sonnet",
+          "findings": {
+            "blocker": 0,
+            "important": 1,
+            "optional": 0
+          }
+        },
+        {
+          "cycle": 2,
+          "verdict": "PASS",
+          "scope": "CORRECTION",
+          "diff_range": "7df193782cc177b856df8b5ac325b2bac5a61a51..e7c94382",
+          "artifact": null,
+          "validation_log": ".harness/evidence/M63p-review-cycle2.log",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "ORDINARY_IMPLEMENTATION",
+          "tier_note": "correction C1 Cheap/haiku -> sonnet review floor",
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          },
+          "note": "Correction-diff scope (only server/src/http/jobsRedGreenOldJob.test.ts outside .harness/); all criteria re-graded; reviewer reran the recorded Validation command in the foreground: 12 focused files 96 pass 0 fail, tsc --noEmit no errors; F1 fixed; AC121 clean (no pre-existing test edited)."
         }
       ],
       "findings": [],
