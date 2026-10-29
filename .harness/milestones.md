@@ -2486,10 +2486,12 @@ Task artifacts: .harness/evidence/M63p-T1-verifier.log, M63p-T2-verifier.log, M6
 
 - Cycle 1 (2026-10-29): CHANGES REQUIRED (.harness/reviews/M63p-cycle1.md; validation log .harness/evidence/M63p-review.log). Diff reviewed 9bacc775..7df19378, full milestone scope. Per-criterion: M63p-AC1-AC4 PASS on tests. Findings: 0 BLOCKER, 1 IMPORTANT (F1: `bunx tsc --noEmit -p .` fails, TS2550 `.at` at server/src/http/jobsRedGreenOldJob.test.ts:213), 0 OPTIONAL.
   Pre-correction: 7df193782cc177b856df8b5ac325b2bac5a61a51
+  Corrections: C1 (F1) - Cheap (BOUNDED_LOW_RISK), attempt 1 (haiku), PASS; replaced both `.at(-1)` calls (lines 133 and 213) in server/src/http/jobsRedGreenOldJob.test.ts with length-indexed reads, assertion unchanged in strength; verifier re-ran `cd server && bun test src/http/jobsRedGreenOldJob.test.ts && bunx tsc --noEmit -p .` exit 0, 3 pass 0 fail, tsc no errors (.harness/evidence/M63p-C1-verifier.log); Tests Weakened NO; commit 6cf00723. AC121: the edited file was added by this milestone (T3), not an existing test.
+  Correction diff: 7df19378..HEAD. Files changed by corrections (outside .harness/): server/src/http/jobsRedGreenOldJob.test.ts only - the file F1 names. No correction changed a file no finding named.
 
 ### Review Cycles
 
-0
+1
 
 ### Follow-ups
 

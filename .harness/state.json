@@ -43093,7 +43093,7 @@
       ],
       "traces": "FR118, FR67, FR68, FR69, FR71, AC120, AC121",
       "status": "REVIEW",
-      "review_cycles": 0,
+      "review_cycles": 1,
       "review_override": null,
       "baseline": "9bacc7758aa6a32857ea401cf999bde82c33de0b on m63p-red-green-tasks",
       "as_built": null,
@@ -43189,6 +43189,28 @@
               "commit": "2cfbbe60"
             }
           ]
+        },
+        {
+          "id": "M63p-C1",
+          "title": "Review cycle 1 F1: replace Array.at in jobsRedGreenOldJob.test.ts so server tsc passes",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "one-line ES2020-safe rewrite in a new test file; tsc and the file's own test settle it"
+          },
+          "packet": ".harness/tasks/M63p-C1.md",
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "bun test src/http/jobsRedGreenOldJob.test.ts exit 0 3 pass 0 fail, then bunx tsc --noEmit -p . exit 0 no errors; only allowed file changed; Tests Weakened NO",
+              "artifact": ".harness/evidence/M63p-C1-verifier.log",
+              "commit": "6cf00723"
+            }
+          ]
         }
       ],
       "reviews": [
@@ -43199,7 +43221,18 @@
           "diff_range": "9bacc7758aa6a32857ea401cf999bde82c33de0b..7df193782cc177b856df8b5ac325b2bac5a61a51",
           "artifact": ".harness/reviews/M63p-cycle1.md",
           "validation_log": ".harness/evidence/M63p-review.log",
-          "pre_correction": "7df193782cc177b856df8b5ac325b2bac5a61a51"
+          "pre_correction": "7df193782cc177b856df8b5ac325b2bac5a61a51",
+          "correction_diff": "7df193782cc177b856df8b5ac325b2bac5a61a51..HEAD",
+          "correction_files": [
+            "server/src/http/jobsRedGreenOldJob.test.ts"
+          ],
+          "correction_tiers": [
+            "Cheap"
+          ],
+          "files_outside_findings": "none; the only non-.harness file is the one F1 names (second .at(-1) at line 133 in the same file, fixed per packet)",
+          "tier": "Mid",
+          "reason_code": "ORDINARY_IMPLEMENTATION",
+          "tier_note": "derived by the fix-cycle orchestrator from the milestone task tiers (T1 Mid, T2 Mid, T3 Cheap); the cycle-1 report and log do not name the reviewer model"
         }
       ],
       "findings": [],
