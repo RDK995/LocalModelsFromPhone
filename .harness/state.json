@@ -43672,10 +43672,10 @@
           ],
           "correction_tier_note": "C1 entered Mid (sonnet) attempt 3 FAIL -> Top (opus) attempt 4 PASS; C2 Cheap (haiku) attempt 1 PASS",
           "files_outside_findings": "server/src/http/featureLiveSentence.test.ts (new test file, not named by any finding; added by C1 to unit-test every branch of F1's state-to-sentence mapping; waitingSentence exported from featureRoutes.ts for it)",
-          "tier": "Mid",
-          "model": "sonnet",
-          "reason_code": "ORDINARY_IMPLEMENTATION",
-          "tier_note": "reviewer tier not stated in the cycle-1 report; recorded from task routing (T1-T3 all entered Mid ORDINARY_IMPLEMENTATION; T1 and T3 escalated to Top on retry). The implement session should correct this if the reviewer ran at another tier."
+          "tier": "Top",
+          "model": "opus",
+          "reason_code": "CONCURRENCY_LIFECYCLE",
+          "tier_note": "Corrected by the implement session: the cycle-1 reviewer was invoked at opus (Top) because the accepted T1 and T3 attempts were Opus escalations and the milestone carries the CONCURRENCY_LIFECYCLE signal."
         }
       ],
       "findings": [

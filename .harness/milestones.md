@@ -2506,7 +2506,7 @@ Existing tests edited (AC121): none (verifiers: git diff of tracked *.test.ts em
 
 ### Review
 
-- Cycle 1 (2026-10-29): CHANGES REQUIRED, full milestone scope, diff c5a9bf4b..5a3f6d4a (.harness/reviews/M63r-cycle1.md; validation log .harness/evidence/M63r-review.log: focused chain 9 files 38 pass 0 fail, tsc clean). Per-criterion: M63r-AC1 PASS, M63r-AC2 PASS, M63r-AC3 PASS, M63r-AC4 PASS. Findings: 0 BLOCKER, 1 IMPORTANT (F1), 1 OPTIONAL (F2).
+- Cycle 1 (2026-10-29): CHANGES REQUIRED, full milestone scope, diff c5a9bf4b..5a3f6d4a (.harness/reviews/M63r-cycle1.md; validation log .harness/evidence/M63r-review.log: focused chain 9 files 38 pass 0 fail, tsc clean). Per-criterion: M63r-AC1 PASS, M63r-AC2 PASS, M63r-AC3 PASS, M63r-AC4 PASS. Findings: 0 BLOCKER, 1 IMPORTANT (F1), 1 OPTIONAL (F2). Review tier: Top (opus), reason CONCURRENCY_LIFECYCLE plus T1/T3 accepted from Opus escalations.
   Pre-correction: 5a3f6d4a37dd278dd41c787f4d745b9e17c8be97
   Corrections (diff 5a3f6d4a..HEAD):
   - C1 (F1) - entered Mid (ORDINARY_IMPLEMENTATION). Attempt 3 sonnet FAIL (verifier: only the waiting_for_you branch exercised; the conditional queued/approved route assertion never fired) -> attempt 4 opus (Escalated: tier) PASS: waitingSentence exported and picks the running-case sentence from the current job's state (waiting_for_you/ready_for_sign_off -> "Waiting for you", queued/approved -> "Job N is waiting to start", running/clarifying -> "Job N is running", else unchanged fallback); unconditional "Waiting for you" route assertion at the job's waiting_for_you point; new featureLiveSentence.test.ts (18 tests, every branch). Verifier: 22 pass 0 fail, tsc clean, Tests Weakened NO (.harness/evidence/M63r-C1-verifier.log); commit 7356682b.
