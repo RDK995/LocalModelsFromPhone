@@ -2387,63 +2387,7 @@ FR118 *Red* and *Green* on the server (AC120 red/green part). The planning call 
 
 Owns: FR118. Traces to: FR118, FR67, FR68, FR69, FR71, AC120, AC121.
 
-### Architecture
-
-C4, C7, C16
-
-### As-Built
-
-.harness/as-built/M63p.md — RECORDED: 11 of 14 files attributed, C4+C16 observed, 3 edges (1 in this milestone: C4 tests -> C16; 2 pre-existing context C16 -> C6, C16 -> C7), 1 claim mismatch (C7 claimed but no server/src/ollama/, generations/ or models/ file changed)
-
-### Acceptance Criteria
-
-- [x] **M63p-AC1**: Server tests with a scripted fake Ollama show the planning call names each task's unit test file, that file does not count toward the 2-file cap, and a task whose files are only config, settings, style or documentation skips the stages (AC120).
-- [x] **M63p-AC2**: Server tests driven through the job routes show a source-changing task's red stage changes only the test file and the test fails before anything else changes; a test that passes, or no test change, goes back to the worker with the reason and uses one of the task's attempts; lint of the test file must pass while typecheck errors only from not-yet-written code are allowed; after it fails the test file is protected for the rest of the job (AC120).
-- [x] **M63p-AC3**: Server tests show the green stage runs FR69's checks including the new test passing and commits the task (AC120).
-- [x] **M63p-AC4**: Server tests show a job started before this change finishes under the old rule (AC120).
-
-### Baseline
-
-9bacc7758aa6a32857ea401cf999bde82c33de0b on m63p-red-green-tasks
-
-### Evidence
-
-Plan (phase 1, 2026-10-29): T1 plan shape (AC1 planning part) -> T2 red then green in the task loop, config-only skip (AC1 skip part, AC2, AC3; at least Mid per milestone note) -> T3 old-rule job keeps the old rule (AC4). Packets under .harness/tasks/M63p-T<n>.md; T1 written, T2-T3 to be written by the continuation.
-
-Design decision (orchestrator, T1): the red/green rule is switched on by a JobService option threaded from the production server; new job records get `task_rule: "red_green"` only when it is on; records without it run the old rule (this is how AC4 old jobs are told apart, and keeps existing route tests on the old rule without editing them).
-
-- T1 - plan shape: Mid (ORDINARY_IMPLEMENTATION), attempt 3 (sonnet), PASS; verifier re-ran `bun test src/jobs/taskPlan.test.ts src/http/jobsPlanRedGreen.test.ts src/http/jobsPlanTestFile.test.ts src/http/jobsPlanTestOnlyTask.test.ts src/http/jobsPlanThirdAttempt.test.ts src/http/jobsPlanAllowList.test.ts src/http/jobsFailFirst.test.ts` exit 0, 68 pass 0 fail (.harness/evidence/M63p-T1-verifier.log); files: taskPlan.ts, jobs.ts, jobStore.ts, index.ts (production entry sets taskLimits.redGreen), taskPlan.test.ts (new describe block + extended import only), jobsPlanRedGreen.test.ts (new); no existing test edited; commit 8b925fda. Verifier gaps noted: no test for marker absent with option off (T3 contrast case covers), none for splitTask under red/green.
-- T2 - red then green in task loop: Mid (ORDINARY_IMPLEMENTATION; milestone note requires at least Mid), attempt 3 (sonnet), PASS; verifier re-ran `bun test src/http/jobsRedGreen.test.ts src/http/jobsFailFirst.test.ts src/http/jobsPlanRedGreen.test.ts src/jobs/taskPlan.test.ts src/http/jobsLadder.test.ts src/http/jobsGuards.test.ts src/jobs/taskRedGreen.test.ts` exit 0, 78 pass 0 fail (.harness/evidence/M63p-T2-verifier.log); files: jobs.ts, taskChecks.ts ("red" CheckName), taskRedGreen.ts (new), taskRedGreen.test.ts (new), jobsRedGreen.test.ts (new, cases i-vii + green retry); no existing test edited. Red proof (orchestrator's extra check, scratchpad export of HEAD 8b925fda + new route test): the two core AC2 tests failed at the old code (timed out waiting for the red stage); the remaining cases were not observed before the run was stopped, so the verifier returned BLOCKED on that extra check only; orchestrator accepted on the packet's own passing command, the allowed-files check, Tests Weakened NO, and the two observed red failures. Commit 164ea94c.
-- T3 - old job keeps old rule: Cheap (BOUNDED_LOW_RISK), attempt 1 (haiku), PASS; verifier re-ran `bun test src/http/jobsRedGreenOldJob.test.ts` exit 0, 3 pass 0 fail (.harness/evidence/M63p-T3-verifier.log); file: jobsRedGreenOldJob.test.ts (new) only; no production or existing test edited. Note: the old-job re-plan schema assertion is conditional on a re-plan happening (not pinned). Commit 2cfbbe60.
-
-AC121 existing-test edits: none. No existing test was edited in T1-T3 (taskPlan.test.ts gained a new describe block and an extended import line only).
-
-Criteria -> evidence: M63p-AC1 -> taskPlan.test.ts red/green describe block, jobsPlanRedGreen.test.ts (test_file in plan format, 2 files + test_file accepted, missing test_file re-planned), jobsRedGreen.test.ts config-only case; M63p-AC2 -> jobsRedGreen.test.ts cases i-vi + green retry; M63p-AC3 -> jobsRedGreen.test.ts case i (FR69 checks incl. unit, one commit with source + test); M63p-AC4 -> jobsRedGreenOldJob.test.ts cases i-ii.
-
-### Validation
-
-Milestone validation command for the reviewer (focused, foreground only; never the whole suite - ~16 min, over the 10-minute shell limit):
-`cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/jobs/taskPlan.test.ts src/jobs/taskRedGreen.test.ts src/http/jobsPlanRedGreen.test.ts src/http/jobsRedGreen.test.ts src/http/jobsRedGreenOldJob.test.ts src/http/jobsPlanTestFile.test.ts src/http/jobsPlanTestOnlyTask.test.ts src/http/jobsPlanThirdAttempt.test.ts src/http/jobsPlanAllowList.test.ts src/http/jobsFailFirst.test.ts src/http/jobsLadder.test.ts src/http/jobsGuards.test.ts && bunx tsc --noEmit -p .`
-Task artifacts: .harness/evidence/M63p-T1-verifier.log, M63p-T2-verifier.log, M63p-T3-verifier.log. Milestone diff: git diff 9bacc775 2cfbbe60 (plus the closing record commit).
-
-### Review
-
-- Cycle 1 (2026-10-29): CHANGES REQUIRED (.harness/reviews/M63p-cycle1.md; validation log .harness/evidence/M63p-review.log). Diff reviewed 9bacc775..7df19378, full milestone scope. Per-criterion: M63p-AC1-AC4 PASS on tests. Findings: 0 BLOCKER, 1 IMPORTANT (F1: `bunx tsc --noEmit -p .` fails, TS2550 `.at` at server/src/http/jobsRedGreenOldJob.test.ts:213), 0 OPTIONAL.
-  Pre-correction: 7df193782cc177b856df8b5ac325b2bac5a61a51
-  Corrections: C1 (F1) - Cheap (BOUNDED_LOW_RISK), attempt 1 (haiku), PASS; replaced both `.at(-1)` calls (lines 133 and 213) in server/src/http/jobsRedGreenOldJob.test.ts with length-indexed reads, assertion unchanged in strength; verifier re-ran `cd server && bun test src/http/jobsRedGreenOldJob.test.ts && bunx tsc --noEmit -p .` exit 0, 3 pass 0 fail, tsc no errors (.harness/evidence/M63p-C1-verifier.log); Tests Weakened NO; commit 6cf00723. AC121: the edited file was added by this milestone (T3), not an existing test.
-  Correction diff: 7df19378..HEAD. Files changed by corrections (outside .harness/): server/src/http/jobsRedGreenOldJob.test.ts only - the file F1 names. No correction changed a file no finding named.
-- Cycle 2 (2026-10-29): PASS, tier Mid, reviewer sonnet (reason ORDINARY_IMPLEMENTATION; correction C1 Cheap/haiku -> sonnet floor; cycle 1 also ran at sonnet), diff 7df19378..e7c94382, correction-diff scope. Per-criterion: M63p-AC1 PASS, M63p-AC2 PASS, M63p-AC3 PASS, M63p-AC4 PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer reran the recorded Validation command in the foreground: 12 focused files 96 pass 0 fail, tsc --noEmit no errors (.harness/evidence/M63p-review-cycle2.log); F1 fixed; AC121 clean, no pre-existing test edited; full suites deferred to M63t (owner rule).
-
-### Review Cycles
-
-1
-
-### Follow-ups
-
-- T2 worker-reported edge cases, outside this milestone's criteria (for M63q or later): (a) a task split by the planner after its red passed does not inherit the red test (`ctx.redTests`), so its sub-tasks would run red again and red would reject them because the protected test file sits untracked in the worktree as a changed file; (b) an allowed `add_package` install during red changes the manifest, so red rejects that attempt as "another file changed"; (c) no new test asserts AC5 (budget/attempt/turn caps unchanged) directly - only the existing ladder tests passing; (d) no test of splitTask under red/green planning (T1 verifier).
-- Phase 1 handoff (2026-10-29): archived M63n to .harness/archive/M63n.md (2876 -> 2827 lines); the file stays over 400 lines because the remaining entries are TODO milestones or already stubs.
-- Size/shape: 4 criteria (run it); shape OK (server tests through the real job routes with a scripted fake Ollama, as M57/M63j). Operational signal: CONCURRENCY_LIFECYCLE (one; seam check moved refactor and stage records to M63q).
-- Ordering: Planned 2026-10-28 after requirements commit 8f1c89cd (FR115-FR118, AC117-AC121, AC105 amended), inserted before M64 (suffixed after M63l, not renumbered). Order M63m (server: feature questions come in rounds of 1-5, at most 3 rounds, enough and That's enough, legacy question as a round of one; AC117 server part) -> M63n (server: the checks fix-up call keeps valid checks and asks only for jobs still missing them; a failed fix-up pauses with try again / carry on without it / stop; carry on lets those jobs go with no check and no FR113; AC118 fix-up part) -> M63o (server: every other pause - question call, plan, re-plan, fast-forward - names its step and offers its way on; features paused under the old rule get the choices; AC118 rest of server part) -> M63p (server: each source-changing task runs red then green, the test file named by the planning call and outside the 2-file cap, config-only tasks skip, old jobs keep the old rule; AC120 red/green part) -> M63q (server + job commentary: the refactor stage, committed only when checks pass and never failing the task; record and commentary name each stage; AC120 rest) -> M63r (server: feature-model calls received as a stream with unchanged results, a live-words route for a feature, and a commentary built from the record; AC119 server part) -> M63s (phone: a question round answered one at a time with a check page and one Send; pause choices; 'no check' under jobs; AC117 and AC118 mobile parts) -> M63t (phone: the tappable feature pop-up with commentary and live words; AC119 mobile part; then the batch's server and mobile typecheck and full suites, AC121) -> M64 (Mac readiness re-check; a server restart is needed because M63m-M63r change server code and is done only with the owner's OK; then live phone redo from step 0, starting with the stuck feature 4327e359 in test-frontend-3, AC105 amended). The question-round shape comes first because M63o's question-call pause and M63s build on it; the owner's actual blocker (a feature stuck after the checks call) follows at once in M63n and M63o; the job-pipeline change most likely to be wrong (FR118) is split red/green then refactor; the streaming change is server-only before the phone slices, which come last on settled routes and carry the batch-closing suites, as M63l did.
+Detail: `.harness/archive/M63p.md`
 
 ## M63q — After green each task gets one short tidy-up that is kept only if every check still passes, and the job record and commentary name each stage
 
@@ -2515,7 +2459,7 @@ Task artifacts: .harness/evidence/M63q-T1-verifier.log, M63q-T2-verifier.log, M6
 
 ## M63r — While a feature is asking, planning or running, the Mac serves what its model is writing live and a plain-words account of everything the feature has done
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -2537,6 +2481,8 @@ C4, C7, C16
 - [ ] **M63r-AC4**: Server tests show no live words are written to disk and the feature record keeps only its existing entries (AC119).
 
 ### Baseline
+
+c5a9bf4b292e0ff2654755b9687ed98a7462c41e on m63r-feature-live-words
 
 ### Evidence
 
