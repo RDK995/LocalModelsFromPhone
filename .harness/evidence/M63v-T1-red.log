@@ -1,0 +1,68 @@
+bun test v1.4.0 (1381054db)
+
+src/http/featureChecksProgress.test.ts:
+129 | async function waitFor(path: string, ok: (v: any) => boolean, what: string): Promise<any> {
+130 |   const deadline = Date.now() + 60000;
+131 |   for (;;) {
+132 |     const v = (await (await get(path)).json()) as any;
+133 |     if (ok(v)) return v;
+134 |     if (Date.now() > deadline) throw new Error(`stayed ${v.state}/${v.stage} ${v.pause_reason ?? ""} ${JSON.stringify(v.stuck ?? v.events?.slice(-3))}, wanted ${what}`);
+                                               ^
+error: stayed paused/undefined The checks fix-up (feature checks for jobs 1 and 2) did not fit the expected form 3 times: the feature checks are missing. undefined, wanted waiting_for_plan_approval
+      at waitFor (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureChecksProgress.test.ts:134:42)
+(fail) the checks writers save progress and retry clean (M63v, FR119) > M63v-AC1: jobs 1-2 valid and job 3 missing are saved at once, and the next attempt asks for job 3 only [60032.13ms]
+129 | async function waitFor(path: string, ok: (v: any) => boolean, what: string): Promise<any> {
+130 |   const deadline = Date.now() + 60000;
+131 |   for (;;) {
+132 |     const v = (await (await get(path)).json()) as any;
+133 |     if (ok(v)) return v;
+134 |     if (Date.now() > deadline) throw new Error(`stayed ${v.state}/${v.stage} ${v.pause_reason ?? ""} ${JSON.stringify(v.stuck ?? v.events?.slice(-3))}, wanted ${what}`);
+                                               ^
+error: stayed paused/undefined The feature model's checks did not fit the expected form 3 times: the feature checks are missing. undefined, wanted waiting_for_plan_approval
+      at waitFor (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureChecksProgress.test.ts:134:42)
+(fail) the checks writers save progress and retry clean (M63v, FR119) > M63v-AC1: a re-plan's checks attempt with one new job valid and another missing saves the valid one and asks for the missing new job only [74097.70ms]
+129 | async function waitFor(path: string, ok: (v: any) => boolean, what: string): Promise<any> {
+130 |   const deadline = Date.now() + 60000;
+131 |   for (;;) {
+132 |     const v = (await (await get(path)).json()) as any;
+133 |     if (ok(v)) return v;
+134 |     if (Date.now() > deadline) throw new Error(`stayed ${v.state}/${v.stage} ${v.pause_reason ?? ""} ${JSON.stringify(v.stuck ?? v.events?.slice(-3))}, wanted ${what}`);
+                                               ^
+error: stayed paused/undefined The checks fix-up (feature checks for jobs 1 and 2) did not fit the expected form 3 times: the feature checks are missing. undefined, wanted waiting_for_plan_approval
+      at waitFor (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureChecksProgress.test.ts:134:42)
+(fail) the checks writers save progress and retry clean (M63v, FR119) > M63v-AC2: attempts 2 and 3 of the checks call are a new [system, user] conversation ending in one line about the last answer [60042.12ms]
+129 | async function waitFor(path: string, ok: (v: any) => boolean, what: string): Promise<any> {
+130 |   const deadline = Date.now() + 60000;
+131 |   for (;;) {
+132 |     const v = (await (await get(path)).json()) as any;
+133 |     if (ok(v)) return v;
+134 |     if (Date.now() > deadline) throw new Error(`stayed ${v.state}/${v.stage} ${v.pause_reason ?? ""} ${JSON.stringify(v.stuck ?? v.events?.slice(-3))}, wanted ${what}`);
+                                               ^
+error: stayed paused/undefined The feature model's checks did not fit the expected form 3 times: job 2 has no feature check. undefined, wanted waiting_for_plan_approval
+      at waitFor (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureChecksProgress.test.ts:134:42)
+(fail) the checks writers save progress and retry clean (M63v, FR119) > M63v-AC2: attempts 2 and 3 of the re-plan checks call are a new [system, user] conversation ending in one line about the last answer [73890.10ms]
+366 |   it("M63v-AC2: the plan call's retry is unchanged and still carries its turned-down answer", async () => {
+367 |     const calls = asChat().length;
+368 |     const id = await startPlan("Add a shout option", [ENOUGH, "{}", PLAN3, checksOf([["Saved A", 1], ["Saved B", 2], ["Saved C", 3]])]);
+369 |     await waitFor(`/v1/features/${id}`, (f) => f.state === "waiting_for_plan_approval", "waiting_for_plan_approval");
+370 |     const retry = asChat()[calls + 2];
+371 |     expect(roles(retry)).toEqual(["system", "user", "assistant", "user"]);
+                               ^
+error: expect(received).toEqual(expected)
+
+@@ -3,4 +3,2 @@
+    "user",
+-   "assistant",
+-   "user",
+  ]
+
+- Expected  - 2
++ Received  + 0
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureChecksProgress.test.ts:371:26)
+(fail) the checks writers save progress and retry clean (M63v, FR119) > M63v-AC2: the plan call's retry is unchanged and still carries its turned-down answer [47.91ms]
+
+ 1 pass
+ 5 fail
+ 26 expect() calls
+Ran 6 tests across 1 file. [269.27s]

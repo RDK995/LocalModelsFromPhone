@@ -2435,60 +2435,7 @@ FR117 on the phone (AC119 mobile part), then the end of batch (AC121). On the fe
 
 Owns: none (traces only). Traces to: FR117, FR93, FR109, AC119, AC121.
 
-### Architecture
-
-C1, C2
-
-### As-Built
-
-.harness/as-built/M63t.md — RECORDED: 8 of 11 files attributed, C1+C2 observed, 4 edges, no claim mismatches
-
-### Acceptance Criteria
-
-- [x] **M63t-AC1**: Mobile tests show the feature screen's state line and a Features tab card's state words open the pop-up in every state, the rest of the card still opens and closes it, and the pop-up closes (AC119).
-- [x] **M63t-AC2**: Mobile tests show the pop-up's commentary newest first and its live window showing a feature-model call's thinking and answer words, a running job's live words, and the waiting words, refreshed within about 2 seconds while open (AC119).
-- [x] **M63t-AC3**: End of batch (AC121): `cd server && bun run typecheck` and the full server suite (run in foreground groups, never backgrounded), and `cd mobile && bun run typecheck` and the full mobile `bun test` suite, pass with counts recorded; every existing test edited since M63m's Baseline pins the behaviour FR115-FR118 replace and is listed by file and test name in Evidence, and no other existing test was edited without the owner's OK.
-
-### Baseline
-
-b80c7c23c34986352588f4a793cb82510027637d on m63t-feature-state-popup-phone
-
-### Evidence
-
-- **M63t-AC1**: T2 (b037878b): mobile/src/app-routing/featureProgressPopup.structure.test.ts — feature-state-button with no state condition, feature-state kept, FeatureProgressPopup rendered in feature/[id].tsx and jobs.tsx, feature-card-state-button-<id> separate from the unchanged card toggle, closeFeaturePopup and poller.stop() in cleanup, four feature-progress-* testIDs; T1 (dbf2ab4e): openFeaturePopup() true in every state, closeFeaturePopup() false. Verifier logs .harness/evidence/M63t-T1-verifier.log, M63t-T2-verifier.log. Gap: nested card press not exercised at runtime.
-- **M63t-AC2**: T1 (dbf2ab4e): mobile/src/api/clientFeatureLive.test.ts (GET /v1/features/<id>/live and /commentary); mobile/src/ui/featureProgressPopup.test.ts (commentary keeps newest-first order; call shows Thinking and Answer, job shows its words, waiting shows the sentence, switching updates; poller 2000 ms default, stop() stops it). T2 wires the poller into FeatureProgressPopupView.tsx (structure test). 19 pass / 0 fail (T1 verifier), 39 pass / 0 fail (T2 verifier).
-- **M63t-AC3**: T3 (.harness/evidence/M63t-T3-suites.log, M63t-T3-verifier.log): server typecheck exit 0; server suite in foreground groups of the sorted 228 files: g1 1-38 448, g2 39-76 232, g3a 77-95 90, g3b 96-114 115, g4a 115-133 156, g4b 134-152 94, g5 153-190 313, g6 191-228 569 = 2017 pass / 0 fail / 228 files (attempt-1 g3/g4 were backgrounded by the harness and superseded by attempt-2 foreground halves, each < 600 s); mobile typecheck exit 0; mobile bun test 1458 pass / 0 fail / 128 files. Verifier independently re-ran both typechecks, the mobile suite, g1 and g6 (matching); g2-g5 rest on the worker log. Existing tests edited since M63m Baseline b140ee6f (17 files, all pinning FR115-FR118 replaced behaviour: one question per call, pause offering only stop / no fix-up, unit tests optional and 2-file cap): mobile/src/api/clientFeaturePause.test.ts (added block "M63s-T2: carryOnFeature POSTs {} to /v1/features/{id}/carry-on ..."); mobile/src/api/clientFeatures.test.ts (added block "M63s-T1: answerFeatureRound POSTs {answers} ..."); mobile/src/app-routing/featureJobChecks.structure.test.ts ("M63l-AC1: the fallback still renders plan.checksText"; M63s-AC3 blocks added); mobile/src/app-routing/featureScreen.structure.test.ts ("an option press sends its label; Send sends the typed text; enough sends enough" -> "an option press records its answer; Send sends the round once; enough sends enough"); mobile/src/ui/featureJobChecks.test.ts ("M63l-AC1: a waiting re-plan keeps early jobs' checks and shows the proposed ones"; M63s-AC3 blocks added); server/src/http/featurePlan.test.ts ("M55-AC1: after the 8th answer one planning call follows"); server/src/http/featurePlanApproval.test.ts, featureRecord.test.ts, featureRestart.test.ts, featureSlot.test.ts, featureSlotAnswers.test.ts (top-level mock question JSON question/options -> questions[]); server/src/http/featurePlanChecks.test.ts ("M63h-AC3: three bad checks answers pause the feature with the reason; the plan is not stored" -> "... lead to a fix-up, and three bad fix-up answers pause the feature at the fix-up; the plan is not stored"); server/src/http/featureQuestions.test.ts ("M54-AC1 / AC4: each call carries the description, ..."; "M54-AC2: questions come one at a time with 2-4 options and one suggested; ..."); server/src/http/featureReplan.test.ts ("M60-AC4: the 3rd rejected re-planned list returns the feature to paused, not to not agreed"; "a re-plan whose reply never fits pauses the feature again with its choices"); server/src/http/featureReplanChecks.test.ts ("M63i-AC2: three checks answers that never fit pause the feature again with its choices"); server/src/jobs/featureQuestions.test.ts ("accepts a question with 2 to 4 options and exactly one suggested"; "rejects the wrong number of options, suggested ones, and missing parts, without throwing"); server/src/jobs/taskPlan.test.ts (new red/green blocks). Full verbatim mapping: .harness/evidence/M63t-T3-suites.log. No existing test edited in M63t.
-
-Tasks:
-- T1 — client + pure pop-up logic: Mid, attempt 3, PASS (dbf2ab4e)
-- T2 — state line / card state words open the pop-up: Mid attempt 3 FAIL (packet defect: FeatureProgressPopup.tsx collided case-insensitively with featureProgressPopup.ts) → Top attempt 4, PASS (b037878b)
-- T3 — batch suites: Cheap attempt 1 FAIL (two server groups backgrounded past 600 s) → Cheap attempt 2, PASS (foreground halves)
-
-### Validation
-
-- cd mobile && bun test src/api/clientFeatureLive.test.ts src/ui/featureProgressPopup.test.ts src/app-routing/featureProgressPopup.structure.test.ts src/app-routing/featureScreen.structure.test.ts src/app-routing/featureCards.structure.test.ts src/app-routing/featureCardsLook.structure.test.ts src/app-routing/jobProgressPopup.structure.test.ts
-- cd mobile && bun run typecheck && bun test
-- cd server && bun run typecheck
-- server bun test in foreground groups of <= 38 files (<= 19 for sorted files 77-152), never backgrounded
-- Result: PASS. Artifacts: .harness/evidence/M63t-T1-verifier.log, .harness/evidence/M63t-T2-verifier.log, .harness/evidence/M63t-T3-suites.log, .harness/evidence/M63t-T3-verifier.log
-
-### Review
-
-- Cycle 1 (2026-10-29): PASS, whole milestone scope, diff b80c7c23..4a8bcfdc. Review tier: Top (opus), reason: diff contains an Opus-routed task (T2 attempt 4 Top; T1 Mid; T3 Cheap). Per-criterion: M63t-AC1 PASS, M63t-AC2 PASS, M63t-AC3 PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 2 OPTIONAL. Validation log .harness/evidence/M63t-review.log: server typecheck exit 0; full server suite in 7 foreground groups each <600 s, 2017 pass 0 fail, 228 files; mobile typecheck exit 0; full mobile suite 1458 pass 0 fail, 128 files. AC121: `git diff --name-status b140ee6f HEAD -- '*.test.ts'` shows exactly the 17 modified existing files listed in Evidence, each pinning behaviour FR115-FR118 replace; M63t edited no existing test.
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Reviewer OPTIONAL (cycle 1): FeatureProgressPopupView.tsx swallows poll failures (and commentary errors), so if the phone loses the Mac the pop-up keeps showing old words with no stale sign; a one-line note cleared on the next good poll would fix it. Not implemented.
-- Reviewer OPTIONAL (cycle 1): the card state-words button and the pop-up Close button are covered only by source-structure tests, not runtime; keep the on-phone check in M64. jobs.tsx's discarded openFeaturePopup() result is a no-op call.
-- Nested press: the Features card state-words button sits inside the card's toggle press; only a source-structure test covers that it does not also toggle the card. Confirm on the phone in M64.
-- jobs.tsx calls openFeaturePopup() and discards its result (always true) before storing the feature id; harmless style point.
-- Server suite groups of 38 files around sorted files 77-152 exceed 600 s; use ~19-file groups there.
-- Size/shape: 3 criteria (run it); shape OK (mobile tests over the real feature screen and cards calling the real client, plus the batch's typecheck and full suites). Operational signals: none.
-- Ordering: Planned 2026-10-28 after requirements commit 8f1c89cd (FR115-FR118, AC117-AC121, AC105 amended), inserted before M64 (suffixed after M63l, not renumbered). Order M63m (server: feature questions come in rounds of 1-5, at most 3 rounds, enough and That's enough, legacy question as a round of one; AC117 server part) -> M63n (server: the checks fix-up call keeps valid checks and asks only for jobs still missing them; a failed fix-up pauses with try again / carry on without it / stop; carry on lets those jobs go with no check and no FR113; AC118 fix-up part) -> M63o (server: every other pause - question call, plan, re-plan, fast-forward - names its step and offers its way on; features paused under the old rule get the choices; AC118 rest of server part) -> M63p (server: each source-changing task runs red then green, the test file named by the planning call and outside the 2-file cap, config-only tasks skip, old jobs keep the old rule; AC120 red/green part) -> M63q (server + job commentary: the refactor stage, committed only when checks pass and never failing the task; record and commentary name each stage; AC120 rest) -> M63r (server: feature-model calls received as a stream with unchanged results, a live-words route for a feature, and a commentary built from the record; AC119 server part) -> M63s (phone: a question round answered one at a time with a check page and one Send; pause choices; 'no check' under jobs; AC117 and AC118 mobile parts) -> M63t (phone: the tappable feature pop-up with commentary and live words; AC119 mobile part; then the batch's server and mobile typecheck and full suites, AC121) -> M64 (Mac readiness re-check; a server restart is needed because M63m-M63r change server code and is done only with the owner's OK; then live phone redo from step 0, starting with the stuck feature 4327e359 in test-frontend-3, AC105 amended). The question-round shape comes first because M63o's question-call pause and M63s build on it; the owner's actual blocker (a feature stuck after the checks call) follows at once in M63n and M63o; the job-pipeline change most likely to be wrong (FR118) is split red/green then refactor; the streaming change is server-only before the phone slices, which come last on settled routes and carry the batch-closing suites, as M63l did.
+Detail: `.harness/archive/M63t.md`
 
 ## M63u — A feature's job list is saved before its checks are written, and one fresh checks writer with room for 2 checks per job fills a 4-job or 6-job plan
 
@@ -2557,7 +2504,7 @@ Tasks:
 
 ## M63v — Feature checks found good are saved after every attempt, retries start clean with a one-line note, and try again or a Mac restart carries on from the saved jobs and checks
 
-Status: TODO
+Status: BLOCKED
 
 ### Outcome
 
@@ -2580,7 +2527,40 @@ C4, C7, C16
 
 ### Baseline
 
+ac9a35fce9922c4994036172c9b1b346c9a58903 on m63v-saved-checks-clean-retries-resume (tree clean apart from the owner's untracked reports/ and research_notes/, left alone)
+
 ### Evidence
+
+Tasks:
+- T1 - checks call and re-plan checks call: progress saved, clean retries: Mid (ORDINARY_IMPLEMENTATION), attempt 3 BLOCKED - implementation done and new tests green, 4 existing tests outside AC123's categories conflict (see Human Escalation below); uncommitted in the working tree, not verifier-checked. Logs .harness/evidence/M63v-T1-red.log, M63v-T1-worker.log, M63v-T1-orchestrator-check.log
+- T2 - fix-up progress and try again from saved checks: not started (.harness/tasks/M63v-T2.md)
+- T3 - resume from saved job list on restart/try again; rejection re-plans: not started (.harness/tasks/M63v-T3.md)
+- AC123 existing-test edits so far (permitted category, uncommitted): featurePlanChecks.test.ts "M63h-AC3: each bad checks answer is asked again with the corrective note; a valid answer on attempt 2 is served" and featureReplanChecks.test.ts "M63i-AC1: the checks call gets the whole list and the kept checks, ..." - `toContain("That answer did not fit the form")` -> `toContain("The last answer was turned down:")`.
+
+Human Escalation:
+
+Problem:
+FR119 makes a checks retry ask only for the jobs still without saved checks (and stop asking once every job has them). Ten existing focused tests fail against that change; four of them pin the old retry behaviour directly and six fail only because an earlier test in the same file left a feature running (409 on the next create). The direct ones are outside the three edit categories the owner OK'd in AC123 (checks capped at 3; a retry carrying its turned-down answer; the job list stored only with its checks), so editing them needs the owner's OK.
+
+Requirement/milestone affected:
+M63v-AC1, M63v-AC2 (FR119 *Progress saved*, *Retries start clean*; AC122; AC123 existing-test rule).
+
+Attempts made:
+1. M63v-T1 (Mid, sonnet, attempt 3): implemented saved checks after every attempt (job_list.checks, job_list.feature_title, checks_proposals[].asked_jobs) and clean [system, user] retries asking only for still-missing jobs with the last line "The last answer was turned down: <detail>." New file server/src/http/featureChecksProgress.test.ts: red 1 pass / 5 fail (.harness/evidence/M63v-T1-red.log), then 6 pass. Two AC123-permitted edits made (category: retry carrying its turned-down answer): featurePlanChecks.test.ts "M63h-AC3: each bad checks answer is asked again with the corrective note; ..." and featureReplanChecks.test.ts "M63i-AC1: ...", both `toContain("That answer did not fit the form")` -> `toContain("The last answer was turned down:")`.
+2. Orchestrator re-ran the five affected files (.harness/evidence/M63v-T1-orchestrator-check.log): exit 1, 20 pass, 10 fail. The worker's other 15 focused files: 89 pass, 0 fail (worker report; not yet verifier-confirmed).
+   Directly conflicting (not in AC123's categories):
+   - server/src/http/featurePlanChecks.test.ts "M63h-AC3: each bad checks answer is asked again with the corrective note; a valid answer on attempt 2 is served" - its attempt-2 reply re-sends checks for job 1, already saved from attempt 1; the retry now asks for job 2 only and refuses job 1 ("not one of the jobs asked for"); expects accepted [false, true].
+   - server/src/http/featureReplanChecks.test.ts "M63i-AC1: the checks call gets the whole list and the kept checks, refuses kept jobs and kept names, and the approved plan keeps job 1's check unchanged" - same: scripted retries re-send the whole new list.
+   - server/src/http/featureChecksRoom.test.ts "M63u-AC2: the fix-up form is sized to the jobs it asks about" - expects form sizes [6, 6, 6, 2]; checks retries are now sized to the 1 missing job: [6, 2, 2, 2].
+   - server/src/http/featureChecksFixUp.test.ts "M63n-AC1: when every job had valid checks but the answer was refused for another reason, the plan is stored with no fix-up call" - expects 5 model requests; now 3, because once every job has saved checks nothing is left to ask, so the plan is made from the saved checks straight away (same plan result, two fewer calls).
+   Cascades (fail only after one of the above in the same file): featurePlanChecks M63h-AC3 "three bad checks answers ...", M63h-AC4, M63h-AC5; featureReplanChecks M63i-AC2 (both); featureChecksRoom M63u-AC2 "the re-plan checks form is sized to the new jobs".
+3. Considered and not taken: tolerating re-sent checks for already-saved jobs on a retry would rescue the first two tests but contradicts "the next attempt asks only for the jobs still without checks" and FR112's refusal of a check naming a job not asked for; it does not help the other two.
+
+Remaining issue:
+The four tests above pin "a retry asks for the whole list again / every retry form sized to all jobs / all 3 checks attempts always made", which FR119 replaces, but that is not one of the three categories the owner OK'd. T1's work is in the working tree, uncommitted and not yet verifier-checked (server/src/jobs/featurePlan.ts, server/src/jobs/featureStore.ts, server/src/http/featureChecksProgress.test.ts, plus the two permitted edits); T2 and T3 packets are written (.harness/tasks/M63v-T2.md, M63v-T3.md) and not started.
+
+Recommended decision:
+OK updating those four existing tests (and their cascades, which need no assertion change) so a retry asks only for the jobs still missing checks, retry forms are sized to those jobs, and the checks stop once every job has saved checks - recorded as an AC123 addition. Then a fresh implementation phase finishes T1 (edit the four tests, verifier), and runs T2 and T3.
 
 ### Validation
 
