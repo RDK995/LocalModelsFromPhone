@@ -27,6 +27,7 @@ import { checkFiles, formatFailures, frozenStepFileChanges, hashChecks, readStep
 import { readFeatureTexts, stepParameterProblems, stepParameterReason } from "./stepParameters";
 import { findStepTraps, stepTrapReason } from "./stepTraps";
 import { runFailFirst } from "./taskFailFirst";
+import { checkRedStage, usesRedGreen, type RedResult } from "./taskRedGreen";
 import { commitPaths, restoreAfterRejection, runGuard, sha256Of, violationText } from "./taskGuards";
 import { failingScenarios } from "./failingScenarios";
 import { CHECK_TIMEOUT_MS, runFinalChecks, runTaskChecks, type CheckName } from "./taskChecks";
@@ -335,6 +336,8 @@ interface RunContext {
   scenarioTasks: Map<string, Set<PlannedTask>>;
   last: AttemptFailure | null;
   steps: string[];
+  /** FR118: the test file of a red/green task once its red stage passed, as written (restored after a reset; protected for the rest of the job). */
+  redTests: Map<PlannedTask, { path: string; content: Buffer }>;
 }
 const MAX_FILE_CHARS = 8000;
 
@@ -2091,7 +2094,7 @@ export class JobService {
     };
     // FR71: the job time budget runs from here (planning included), owner-wait time excluded.
     // FR67 (amended 2026-10-23): a start-over after a locked-check send-back carries the budget's start and paused time.
-    const ctx: RunContext = { start: carry?.start ?? (this.limits.clock ?? Date.now)(), paused: carry?.paused ?? 0, ladders: new Map(), scenarioTasks: new Map(), last: null, steps: [] };
+    const ctx: RunContext = { start: carry?.start ?? (this.limits.clock ?? Date.now)(), paused: carry?.paused ?? 0, ladders: new Map(), scenarioTasks: new Map(), last: null, steps: [], redTests: new Map() };
     const plan = from !== undefined && job.plan ? job.plan : await this.planTasks(job, worktree, stuck);
     if (!plan) return;
     // A split (FR71) replaces a task in plan.tasks in place, so the length is read on every pass.
@@ -2656,17 +2659,33 @@ export class JobService {
   ): Promise<true | "budget" | AttemptFailure> {
     const task = job.plan!.tasks[index];
     const label = `Task ${index + 1} ("${task.goal}")`;
+    // FR118: a red/green task works in a red stage (only its test file, the test must fail), then a green stage; others keep the single flow.
+    const redGreen = usesRedGreen(job.task_rule, task);
+    const testFile = task.test_file ?? "";
+    let redTest = redGreen ? ctx.redTests.get(task) ?? null : null;
+    if (redTest) {
+      // a reset to the last commit removed or reverted the uncommitted protected test file: put it back as written
+      mkdirSync(dirname(join(worktree, redTest.path)), { recursive: true });
+      writeFileSync(join(worktree, redTest.path), redTest.content);
+    }
+    let stage: "single" | "red" | "green" = !redGreen ? "single" : redTest ? "green" : "red";
     // FR71: a retry starts a fresh conversation that carries the previous failure and the owner's choice.
     const previous = attempt.failure;
     const ladderNotes =
       (previous
         ? `\n\nThe previous attempt failed: ${previous.reason}${previous.check ? `\n${failureOutputForModel(previous.output, task.files)}` : ""}`
         : "") + (attempt.chosen ? `\n\nThe owner chose: ${attempt.chosen}` : "");
-    const contents = task.files.map((f) => {
-      const full = join(worktree, f);
-      const text = existsSync(full) ? readFileSync(full, "utf-8").slice(0, MAX_FILE_CHARS) : "(new file, does not exist yet)";
-      return `--- ${f}\n${text}`;
-    });
+    const contentsOf = (files: string[]) =>
+      files.map((f) => {
+        const full = join(worktree, f);
+        const text = existsSync(full) ? readFileSync(full, "utf-8").slice(0, MAX_FILE_CHARS) : "(new file, does not exist yet)";
+        return `--- ${f}\n${text}`;
+      });
+    const contents = contentsOf(task.files);
+    /** The files the worker's edits may touch in the current stage. */
+    const editable = () => (stage === "red" ? [testFile] : task.files);
+    const greenNote = (): string =>
+      `This is the green stage. The test file ${testFile} was written in the red stage and is protected: you may not change it. Make the test pass by changing only the task's files.\nFiles you may change: ${task.files.join(", ")}\nEdit form per file:\n${task.files.map((f) => editFormNote(worktree, f, 0)).join("\n")}\n\nThe protected test file (read-only):\n${contentsOf([testFile]).join("\n\n")}\n\nThe task's files:\n${contents.join("\n\n")}`;
     const messages: OllamaChatRequest["messages"] = [
       {
         role: "system",
@@ -2687,7 +2706,12 @@ export class JobService {
       },
       {
         role: "user",
-        content: `Goal: ${task.goal}\nUnit tests: ${task.unit_test_command}\nScenarios: ${task.scenarios.join("; ")}\nFiles you may change: ${task.files.join(", ")}\nEdit form per file:\n${task.files.map((f) => editFormNote(worktree, f, 0)).join("\n")}\n\n${contents.join("\n\n")}${ladderNotes}`,
+        content:
+          stage === "red"
+            ? `This is the red stage. Goal: ${task.goal}\nUnit tests: ${task.unit_test_command}\nScenarios: ${task.scenarios.join("; ")}\nWrite or extend only the task's test file ${testFile}. You may not change any other file in this stage. The test must fail because the code is not written yet; a test that passes now is rejected.\nEdit form: ${editFormNote(worktree, testFile, 0)}\n\nThe test file:\n${contentsOf([testFile]).join("\n\n")}\n\nThe task's files (read-only now, you change them in the green stage):\n${contents.join("\n\n")}${ladderNotes}`
+            : stage === "green"
+              ? `Goal: ${task.goal}\nUnit tests: ${task.unit_test_command}\nScenarios: ${task.scenarios.join("; ")}\n${greenNote()}${ladderNotes}`
+              : `Goal: ${task.goal}\nUnit tests: ${task.unit_test_command}\nScenarios: ${task.scenarios.join("; ")}\nFiles you may change: ${task.files.join(", ")}\nEdit form per file:\n${task.files.map((f) => editFormNote(worktree, f, 0)).join("\n")}\n\n${contents.join("\n\n")}${ladderNotes}`,
       },
     ];
     const turnCap = this.limits.taskTurnCap ?? MAX_TASK_TURNS;
@@ -2755,7 +2779,7 @@ export class JobService {
             });
           }
         } else if (parsed.action.action === "edit") {
-          const result = applyEdit(worktree, task.files, parsed.action, failedApplies);
+          const result = applyEdit(worktree, editable(), parsed.action, failedApplies);
           outcome = result.ok ? "ok" : "invalid";
           if (!result.ok) detail = result.text;
           feedback = result.text;
@@ -2837,10 +2861,24 @@ export class JobService {
       });
       job.updated_at = at;
       if (content) messages.push({ role: "assistant", content });
-      if (finished) {
+      if (finished && stage === "red") {
+        const red = await this.checkRed(job, index, worktree);
+        if (!red.ok) {
+          lastCheck = red.output ? { check: "red", scenarios: [], output: red.output } : null;
+          return failed(red.reason);
+        }
+        // red held: the test file is protected from now on, and the worker goes on to green
+        const full = join(worktree, testFile);
+        redTest = { path: testFile, content: readFileSync(full) };
+        ctx.redTests.set(task, redTest);
+        job.protected_tests = [...(job.protected_tests ?? []).filter((t) => t.path !== testFile), { path: testFile, sha256: sha256Of(full) }];
+        stage = "green";
+        job.events.push({ at: now(), kind: "red_passed", detail: `task ${index + 1}: ${testFile} fails as expected` });
+        feedback = `The red stage passed: ${testFile} fails because the code is not written yet. It is now protected.\n${greenNote()}`;
+      } else if (finished) {
         const check = await this.checkTask(job, index);
         if (check.ok) {
-          const guarded = await this.guardAndCommit(job, index, manifestFiles);
+          const guarded = await this.guardAndCommit(job, index, manifestFiles, redTest?.path);
           if (guarded.ok) {
             job.events.push({ at: now(), kind: "task_checked", detail: `task ${index + 1}` });
             this.save(job);
@@ -2853,6 +2891,11 @@ export class JobService {
           lastCheck = check.check ? { check: check.check, scenarios: check.failing_scenarios ?? [], output: check.output } : null;
         }
         isError = true;
+        // FR118: a rejected green attempt keeps the protected test file exactly as written in red
+        if (redTest) {
+          mkdirSync(dirname(join(worktree, redTest.path)), { recursive: true });
+          writeFileSync(join(worktree, redTest.path), redTest.content);
+        }
       }
       history.push({ action, result: feedback, error: isError });
       const loop = detectLoop(history);
@@ -2963,6 +3006,36 @@ export class JobService {
   }
 
   /**
+   * FR118: the red stage's checks for a finished red attempt (see taskRedGreen.ts). Every run is recorded as a "red" check.
+   * A rejection is recorded as a check_failed event and the worktree goes back to the last commit (nothing else is
+   * uncommitted while red is worked), so the next attempt starts clean.
+   */
+  private async checkRed(job: Job, taskIndex: number, worktree: string): Promise<RedResult> {
+    const task = job.plan!.tasks[taskIndex];
+    const project = this.resolveProject(job.project);
+    const commands = project?.commands ?? (project?.language === "python" ? PYTHON_COMMANDS : project ? TYPESCRIPT_COMMANDS : null);
+    const language = project?.language === "python" ? "python" : "typescript";
+    const defaults = language === "python" ? PYTHON_FILE_COMMANDS : TYPESCRIPT_FILE_COMMANDS;
+    const result: RedResult = !commands
+      ? { ok: false, runs: [], reason: `Project "${job.project}" can no longer be found, so the red stage cannot be checked.` }
+      : await checkRedStage({
+          worktree,
+          testFile: task.test_file ?? "",
+          unitTestCommand: task.unit_test_command,
+          commands,
+          language,
+          lintFile: project?.commands?.lint_file ?? defaults.lint_file,
+        });
+    for (const r of result.runs) job.checks.push({ at: now(), task: taskIndex, check: "red", ...r });
+    if (!result.ok) {
+      await resetJobWorktree(worktree);
+      job.events.push({ at: now(), kind: "check_failed", detail: `task ${taskIndex + 1}: ${result.reason.split("\n")[0]}` });
+    }
+    this.save(job);
+    return result;
+  }
+
+  /**
    * The ordered checks for a finished task (FR69): lint, typecheck, unit, scenarios in the worktree,
    * stopping at the first failure. The worker's own summary is never success.
    */
@@ -2992,12 +3065,12 @@ export class JobService {
    * `manifestFiles` (FR70) are the manifest files of an install the owner allowed in this task and that
    * succeeded: they count as the task's files for the guard, the restore after a rejection, and the commit.
    */
-  private async guardAndCommit(job: Job, taskIndex: number, manifestFiles: string[] = []): Promise<{ ok: true } | { ok: false; output: string }> {
+  private async guardAndCommit(job: Job, taskIndex: number, manifestFiles: string[] = [], redTestFile?: string): Promise<{ ok: true } | { ok: false; output: string }> {
     const worktree = job.worktree!.path;
     const task = job.plan!.tasks[taskIndex];
     const input = {
       worktree,
-      taskFiles: [...new Set([...task.files, ...manifestFiles])],
+      taskFiles: [...new Set([...task.files, ...manifestFiles, ...(redTestFile ? [redTestFile] : [])])],
       frozen: job.frozen_checks?.files ?? [],
       protectedTests: job.protected_tests ?? [],
     };
@@ -3019,7 +3092,10 @@ export class JobService {
       const project = this.resolveProject(job.project);
       const commands = project?.commands ?? (project?.language === "python" ? PYTHON_COMMANDS : TYPESCRIPT_COMMANDS);
       const language = project?.language === "python" ? "python" : "typescript";
-      const ff = await runFailFirst({ worktree, changed: result.changed, unitTestCommand: task.unit_test_command, taskFiles: task.files, commands, language });
+      // FR118: a task whose red stage passed already proved its test fails first, so the fail-first run is not repeated.
+      const ff: Awaited<ReturnType<typeof runFailFirst>> = redTestFile
+        ? { newTests: [], rejected: false, output: "" }
+        : await runFailFirst({ worktree, changed: result.changed, unitTestCommand: task.unit_test_command, taskFiles: task.files, commands, language });
       if (ff.command !== undefined) {
         job.checks.push({ at: now(), task: taskIndex, check: "fail_first", command: ff.command, exit_status: ff.exitStatus ?? 1, output: ff.output });
         this.save(job);

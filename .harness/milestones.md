@@ -2468,7 +2468,9 @@ Plan (phase 1, 2026-10-29): T1 plan shape (AC1 planning part) -> T2 red then gre
 
 Design decision (orchestrator, T1): the red/green rule is switched on by a JobService option threaded from the production server; new job records get `task_rule: "red_green"` only when it is on; records without it run the old rule (this is how AC4 old jobs are told apart, and keeps existing route tests on the old rule without editing them).
 
-- T1 - plan shape: Mid (ORDINARY_IMPLEMENTATION), not yet dispatched (packet written; handoff at turn budget)
+- T1 - plan shape: Mid (ORDINARY_IMPLEMENTATION), attempt 3 (sonnet), PASS; verifier re-ran `bun test src/jobs/taskPlan.test.ts src/http/jobsPlanRedGreen.test.ts src/http/jobsPlanTestFile.test.ts src/http/jobsPlanTestOnlyTask.test.ts src/http/jobsPlanThirdAttempt.test.ts src/http/jobsPlanAllowList.test.ts src/http/jobsFailFirst.test.ts` exit 0, 68 pass 0 fail (.harness/evidence/M63p-T1-verifier.log); files: taskPlan.ts, jobs.ts, jobStore.ts, index.ts (production entry sets taskLimits.redGreen), taskPlan.test.ts (new describe block + extended import only), jobsPlanRedGreen.test.ts (new); no existing test edited; commit 8b925fda. Verifier gaps noted: no test for marker absent with option off (T3 contrast case covers), none for splitTask under red/green.
+- T2 - red then green in task loop: Mid (ORDINARY_IMPLEMENTATION; milestone note requires at least Mid), packet .harness/tasks/M63p-T2.md, dispatched attempt 3 (sonnet)
+- T3 - old job keeps old rule: Cheap (BOUNDED_LOW_RISK), packet .harness/tasks/M63p-T3.md, waits on T2
 
 ### Validation
 

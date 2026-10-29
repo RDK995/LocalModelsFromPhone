@@ -19,7 +19,7 @@ import { checkCommandInWorktree } from "./workerActions";
 
 export const CHECK_TIMEOUT_MS = DEFAULT_GATE_TIMEOUT_MS;
 
-export type CheckName = "lint" | "typecheck" | "unit" | "scenarios" | "guard" | "fail_first" | "final_unit" | "final_scenarios" | "worker_command";
+export type CheckName = "lint" | "typecheck" | "unit" | "scenarios" | "guard" | "fail_first" | "red" | "final_unit" | "final_scenarios" | "worker_command";
 
 /** The exit status recorded for a command the allow-list refused (it was not run). */
 export const REFUSED_EXIT_STATUS = 126;

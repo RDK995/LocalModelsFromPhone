@@ -1,0 +1,99 @@
+/**
+ * The red stage of a red/green task (FR118, component C16). Before a source task's code is written, the worker writes
+ * only the task's test file. The server then checks that: the test file really changed, nothing else did, the test file
+ * lints, and the task's unit tests fail (exit non-zero). A test that passes proves nothing. Typecheck is not a gate here,
+ * because the code the test imports is not written yet. Each run is returned as a record for `job.checks` (check "red").
+ */
+
+import type { AllowListLanguage } from "./allowList";
+import type { ProjectCommands } from "./projects";
+import { CHECK_TIMEOUT_MS, REFUSED_EXIT_STATUS, run, unitTestArgv, words } from "./taskChecks";
+import { changedPaths } from "./taskGuards";
+import { isConfigOnlyTask, type PlannedTask } from "./taskPlan";
+import { failureOutputForModel } from "./trimOutput";
+import { checkCommandInWorktree } from "./workerActions";
+
+/** True when the job runs the red/green rule and this task is a source task with a test file; config-only tasks keep today's single flow. */
+export function usesRedGreen(taskRule: string | undefined, task: PlannedTask): boolean {
+  return taskRule === "red_green" && typeof task.test_file === "string" && task.test_file !== "" && !isConfigOnlyTask(task.files);
+}
+
+export interface RedRun {
+  command: string;
+  exit_status: number;
+  output: string;
+}
+
+export interface RedResult {
+  /** True when the red stage is as expected: the test file changed, nothing else did, it lints, and its tests fail. */
+  ok: boolean;
+  /** The plain reason sent to the worker on the next attempt; empty when ok. */
+  reason: string;
+  /** Every command that ran, in order. */
+  runs: RedRun[];
+  /** Set when the reason carries command output worth showing to the model (a lint failure). */
+  output?: string;
+  /** How the lint was run, for the summary: "the file" (the lint command takes {file}) or "the project" (output lines naming the file only). */
+  lintMode?: "file" | "project";
+}
+
+export async function checkRedStage(input: {
+  worktree: string;
+  testFile: string;
+  unitTestCommand: string;
+  commands: ProjectCommands;
+  language: AllowListLanguage;
+  /** The project's one-file lint command; `{file}` is replaced by the test file. Without `{file}` the whole command runs and only lines naming the file count. */
+  lintFile: string;
+  timeoutMs?: number;
+}): Promise<RedResult> {
+  const { worktree, testFile } = input;
+  const timeoutMs = input.timeoutMs ?? CHECK_TIMEOUT_MS;
+  const runs: RedRun[] = [];
+  const changed = await changedPaths(worktree);
+  const others = changed.filter((p) => p !== testFile);
+  if (others.length > 0) {
+    return { ok: false, runs, reason: `Red stage: only the test file ${testFile} may change, but ${others.join(", ")} also changed. Those changes were undone. Write only the test in ${testFile}.` };
+  }
+  if (!changed.includes(testFile)) {
+    return { ok: false, runs, reason: `Red stage: there was no test change; ${testFile} is the same as before. Write or extend the test in ${testFile} so it fails until the task's code exists.` };
+  }
+
+  const named = input.lintFile.includes("{file}");
+  const lintArgv = words(input.lintFile).map((w) => w.split("{file}").join(testFile));
+  if (lintArgv.length > 0) {
+    const r = await run(lintArgv, worktree, timeoutMs);
+    const command = lintArgv.join(" ");
+    const mentions = r.output.split("\n").some((l) => l.includes(testFile));
+    const failed = r.timedOut || (r.code !== 0 && (named || mentions));
+    const output = r.timedOut ? `The lint of ${testFile} did not finish within ${timeoutMs} ms and was stopped.\n${r.output}` : failureOutputForModel(r.output, [testFile]);
+    runs.push({ command, exit_status: r.timedOut ? 1 : failed ? r.code : 0, output: failed ? output : "" });
+    if (failed) {
+      return { ok: false, runs, output, lintMode: named ? "file" : "project", reason: `Red stage: the lint of ${testFile} failed (${command}, exit ${r.code}). Fix the lint errors in the test file.` };
+    }
+  }
+
+  const argv = unitTestArgv(input.unitTestCommand, input.commands);
+  const command = argv.join(" ");
+  const allowed = argv.length === 0 ? ({ ok: true } as const) : checkCommandInWorktree(worktree, argv, input.commands, input.language);
+  if (!allowed.ok) {
+    runs.push({ command, exit_status: REFUSED_EXIT_STATUS, output: allowed.reason });
+    return { ok: false, runs, reason: `Red stage: the unit test command could not run. ${allowed.reason}` };
+  }
+  if (argv.length === 0) {
+    runs.push({ command, exit_status: 127, output: "The unit test command is empty." });
+    return { ok: false, runs, reason: "Red stage: the unit test command is empty, so the test could not be shown to fail." };
+  }
+  const r = await run(argv, worktree, timeoutMs);
+  if (r.timedOut) {
+    const output = `The unit tests did not finish within ${timeoutMs} ms and were stopped.\n${r.output}`;
+    runs.push({ command, exit_status: 1, output: failureOutputForModel(output, [testFile]) });
+    return { ok: false, runs, reason: `Red stage: the unit tests (${command}) did not finish within ${timeoutMs} ms, so the test could not be shown to fail.` };
+  }
+  if (r.code === 0) {
+    runs.push({ command, exit_status: 0, output: "" });
+    return { ok: false, runs, reason: "Red stage: the new test passed before any code was written, so it does not test the change. Write a test that fails until the task's code exists." };
+  }
+  runs.push({ command, exit_status: r.code, output: failureOutputForModel(r.output, [testFile]) });
+  return { ok: true, runs, reason: "" };
+}
