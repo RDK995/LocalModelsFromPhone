@@ -2504,7 +2504,7 @@ Tasks:
 
 ## M63v — Feature checks found good are saved after every attempt, retries start clean with a one-line note, and try again or a Mac restart carries on from the saved jobs and checks
 
-Status: BLOCKED
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -2532,35 +2532,17 @@ ac9a35fce9922c4994036172c9b1b346c9a58903 on m63v-saved-checks-clean-retries-resu
 ### Evidence
 
 Tasks:
-- T1 - checks call and re-plan checks call: progress saved, clean retries: Mid (ORDINARY_IMPLEMENTATION), attempt 3 BLOCKED - implementation done and new tests green, 4 existing tests outside AC123's categories conflict (see Human Escalation below); uncommitted in the working tree, not verifier-checked. Logs .harness/evidence/M63v-T1-red.log, M63v-T1-worker.log, M63v-T1-orchestrator-check.log
+- T1 - checks call and re-plan checks call: progress saved, clean retries: Mid (ORDINARY_IMPLEMENTATION), attempt 3 BLOCKED - implementation done and new tests green, 4 existing tests outside AC123's categories conflict (owner OK 2026-10-29 to update them, see Owner decision below); uncommitted in the working tree, not verifier-checked. Logs .harness/evidence/M63v-T1-red.log, M63v-T1-worker.log, M63v-T1-orchestrator-check.log
 - T2 - fix-up progress and try again from saved checks: not started (.harness/tasks/M63v-T2.md)
 - T3 - resume from saved job list on restart/try again; rejection re-plans: not started (.harness/tasks/M63v-T3.md)
 - AC123 existing-test edits so far (permitted category, uncommitted): featurePlanChecks.test.ts "M63h-AC3: each bad checks answer is asked again with the corrective note; a valid answer on attempt 2 is served" and featureReplanChecks.test.ts "M63i-AC1: the checks call gets the whole list and the kept checks, ..." - `toContain("That answer did not fit the form")` -> `toContain("The last answer was turned down:")`.
 
-Human Escalation:
-
-Problem:
-FR119 makes a checks retry ask only for the jobs still without saved checks (and stop asking once every job has them). Ten existing focused tests fail against that change; four of them pin the old retry behaviour directly and six fail only because an earlier test in the same file left a feature running (409 on the next create). The direct ones are outside the three edit categories the owner OK'd in AC123 (checks capped at 3; a retry carrying its turned-down answer; the job list stored only with its checks), so editing them needs the owner's OK.
-
-Requirement/milestone affected:
-M63v-AC1, M63v-AC2 (FR119 *Progress saved*, *Retries start clean*; AC122; AC123 existing-test rule).
-
-Attempts made:
-1. M63v-T1 (Mid, sonnet, attempt 3): implemented saved checks after every attempt (job_list.checks, job_list.feature_title, checks_proposals[].asked_jobs) and clean [system, user] retries asking only for still-missing jobs with the last line "The last answer was turned down: <detail>." New file server/src/http/featureChecksProgress.test.ts: red 1 pass / 5 fail (.harness/evidence/M63v-T1-red.log), then 6 pass. Two AC123-permitted edits made (category: retry carrying its turned-down answer): featurePlanChecks.test.ts "M63h-AC3: each bad checks answer is asked again with the corrective note; ..." and featureReplanChecks.test.ts "M63i-AC1: ...", both `toContain("That answer did not fit the form")` -> `toContain("The last answer was turned down:")`.
-2. Orchestrator re-ran the five affected files (.harness/evidence/M63v-T1-orchestrator-check.log): exit 1, 20 pass, 10 fail. The worker's other 15 focused files: 89 pass, 0 fail (worker report; not yet verifier-confirmed).
-   Directly conflicting (not in AC123's categories):
-   - server/src/http/featurePlanChecks.test.ts "M63h-AC3: each bad checks answer is asked again with the corrective note; a valid answer on attempt 2 is served" - its attempt-2 reply re-sends checks for job 1, already saved from attempt 1; the retry now asks for job 2 only and refuses job 1 ("not one of the jobs asked for"); expects accepted [false, true].
-   - server/src/http/featureReplanChecks.test.ts "M63i-AC1: the checks call gets the whole list and the kept checks, refuses kept jobs and kept names, and the approved plan keeps job 1's check unchanged" - same: scripted retries re-send the whole new list.
-   - server/src/http/featureChecksRoom.test.ts "M63u-AC2: the fix-up form is sized to the jobs it asks about" - expects form sizes [6, 6, 6, 2]; checks retries are now sized to the 1 missing job: [6, 2, 2, 2].
-   - server/src/http/featureChecksFixUp.test.ts "M63n-AC1: when every job had valid checks but the answer was refused for another reason, the plan is stored with no fix-up call" - expects 5 model requests; now 3, because once every job has saved checks nothing is left to ask, so the plan is made from the saved checks straight away (same plan result, two fewer calls).
-   Cascades (fail only after one of the above in the same file): featurePlanChecks M63h-AC3 "three bad checks answers ...", M63h-AC4, M63h-AC5; featureReplanChecks M63i-AC2 (both); featureChecksRoom M63u-AC2 "the re-plan checks form is sized to the new jobs".
-3. Considered and not taken: tolerating re-sent checks for already-saved jobs on a retry would rescue the first two tests but contradicts "the next attempt asks only for the jobs still without checks" and FR112's refusal of a check naming a job not asked for; it does not help the other two.
-
-Remaining issue:
-The four tests above pin "a retry asks for the whole list again / every retry form sized to all jobs / all 3 checks attempts always made", which FR119 replaces, but that is not one of the three categories the owner OK'd. T1's work is in the working tree, uncommitted and not yet verifier-checked (server/src/jobs/featurePlan.ts, server/src/jobs/featureStore.ts, server/src/http/featureChecksProgress.test.ts, plus the two permitted edits); T2 and T3 packets are written (.harness/tasks/M63v-T2.md, M63v-T3.md) and not started.
-
-Recommended decision:
-OK updating those four existing tests (and their cascades, which need no assertion change) so a retry asks only for the jobs still missing checks, retry forms are sized to those jobs, and the checks stop once every job has saved checks - recorded as an AC123 addition. Then a fresh implementation phase finishes T1 (edit the four tests, verifier), and runs T2 and T3.
+Owner decision (2026-10-29, the owner's word in session, answering the T1 escalation recorded in 12cd7088): YES, update the four existing tests to match the new FR119 rule (a retry asks only for the jobs still missing checks, retry forms are sized to those jobs, and the checks stop once every job has saved checks). Scope: these four only, their cascade failures need no edits; any other existing-test edit still needs the owner's OK first. Recorded as an addition to AC123's permitted edits for M63v:
+- server/src/http/featurePlanChecks.test.ts "M63h-AC3: each bad checks answer is asked again with the corrective note; a valid answer on attempt 2 is served"
+- server/src/http/featureReplanChecks.test.ts "M63i-AC1: the checks call gets the whole list and the kept checks, ..."
+- server/src/http/featureChecksRoom.test.ts "M63u-AC2: the fix-up form is sized to the jobs it asks about"
+- server/src/http/featureChecksFixUp.test.ts "M63n-AC1: when every job had valid checks but the answer was refused for another reason, ..."
+Escalation cleared; the full escalation text is in commit 12cd7088 (.harness/milestones.md, M63v Human Escalation). T1's work was then still uncommitted in the working tree, not yet verifier-checked.
 
 ### Validation
 
@@ -2572,6 +2554,7 @@ OK updating those four existing tests (and their cascades, which need no asserti
 
 ### Follow-ups
 
+- Scoped out of T1-T3: try again at a re-plan checks pause (a re-plan's checks call failing 3 times and pausing) carrying on from the saved new jobs and saved new-job checks without a new re-plan call has no test of its own; T3 tests a re-plan resuming after a Mac restart, and try again only at a first-plan pause. Worth a test in a later milestone.
 - Size/shape: 4 criteria (run it); shape OK (server tests through the real feature HTTP routes and the restart path with a scripted fake Ollama). Operational signals: CONCURRENCY_LIFECYCLE (one; seam check recorded in the outcome).
 - Ordering: Planned 2026-10-29 after requirements commit ac88e091 (FR119-FR120, AC122-AC123, AC105 amended), inserted before M64 (suffixed after M63t, not renumbered). Order M63u (server: the job list saved in the feature record before any checks call; one fresh checks writer given only the description and answers, code map, step library, saved job list and saved checks, never the planning conversation; an answer form with room for 2 checks per job asked about, fix-up and re-plan forms sized to their jobs, a single job's own limit of 3 unchanged; a re-plan saves its new jobs first; AC122 saved-list and fresh-writer part) -> M63v (server: valid checks saved after every attempt, the next attempt asks only for jobs still without checks in a new conversation with a one-line note and without the turned-down answer; FR116's fix-up and pause unchanged; try again and a Mac restart carry on from the saved job list and checks without a new plan call; AC122 progress, retry, try-again and restart part) -> M63w (server: every turned-down feature-model answer - questions, plan, checks, fix-up, re-plan - keeps its text, thinking and reason in the record; AC122 FR120 part; then the batch's server and mobile typecheck and full suites, AC123) -> M64 (Mac readiness re-check plus a read-only check that test-frontend-4 has no sample code; a server restart is needed because M63u-M63w change server code and is asked for first and done only with the owner's OK; then the live phone redo starting with try again on paused feature a32f6a77 in test-frontend-4, AC105 amended 2026-10-29). The saved job list and the fresh, right-sized writer come first because they remove the exact live failure (every checks answer stopping after the 3rd check, so jobs 3-4 of a 4-job plan never get checks) and every later slice builds on the saved list; saving progress, clean retries and resuming after try again or a restart follow on that saved state; keeping turned-down answers touches every feature-model call and is independent of the checks flow, so it goes last with the batch-closing suites, as M63t did. No phone change is required by FR119-FR120; the mobile typecheck and suite run at batch end only.
 
