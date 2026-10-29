@@ -44335,7 +44335,7 @@
       "architecture": "C4, C7, C16",
       "requirements": [],
       "traces": "FR119, FR116, FR112, FR103, AC122, AC123",
-      "status": "IN_PROGRESS",
+      "status": "BLOCKED",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "ac9a35fce9922c4994036172c9b1b346c9a58903 on m63v-saved-checks-clean-retries-resume",
@@ -44386,10 +44386,19 @@
               "detail": "new tests red 1/5 then 6 pass; 4 existing tests outside AC123 categories conflict (+6 cascades): orchestrator re-run 20 pass 10 fail; awaiting owner OK; work uncommitted",
               "artifact": ".harness/evidence/M63v-T1-orchestrator-check.log",
               "commit": null
+            },
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "BLOCKED",
+              "detail": "T1b (packet .harness/tasks/M63v-T1b.md): 4 owner-OK'd tests updated and passing; focused list 131 pass 3 fail - featurePlanChecks 'M63h-AC3: three bad checks answers lead to a fix-up...' conflicts with FR119 (not a cascade) + 2 cascades; orchestrator re-run 4 pass 3 fail; awaiting owner OK for that fifth test; work uncommitted",
+              "artifact": ".harness/evidence/M63v-T1b-orchestrator-check.log",
+              "commit": null
             }
           ],
-          "status": "IN_PROGRESS",
-          "evidence": ".harness/evidence/M63v-T1-orchestrator-check.log",
+          "status": "BLOCKED",
+          "evidence": ".harness/evidence/M63v-T1b-orchestrator-check.log",
           "commit": null
         },
         {
@@ -44438,7 +44447,7 @@
         "Size/shape: 4 criteria (run it); shape OK (server tests through the real feature HTTP routes and the restart path with a scripted fake Ollama). Operational signals: CONCURRENCY_LIFECYCLE (one; seam check recorded in the outcome).",
         "Owner decision 2026-10-29 (owner's word, in session, answering the T1 escalation recorded in 12cd7088): YES, update the four existing tests to match the new FR119 rule - server/src/http/featurePlanChecks.test.ts \"M63h-AC3: each bad checks answer is asked again with the corrective note; a valid answer on attempt 2 is served\"; server/src/http/featureReplanChecks.test.ts \"M63i-AC1: the checks call gets the whole list and the kept checks, ...\"; server/src/http/featureChecksRoom.test.ts \"M63u-AC2: the fix-up form is sized to the jobs it asks about\"; server/src/http/featureChecksFixUp.test.ts \"M63n-AC1: when every job had valid checks but the answer was refused for another reason, ...\". Scope: these four only (their cascade failures need no edits). Any other existing-test edit still needs the owner's OK first. Recorded as an addition to AC123's permitted edits for M63v."
       ],
-      "escalation": null
+      "escalation": "Problem:\nA fifth existing test, outside the four the owner OK'd on 2026-10-29, now fails on its own under FR119: server/src/http/featurePlanChecks.test.ts \"M63h-AC3: three bad checks answers lead to a fix-up, and three bad fix-up answers pause the feature at the fix-up; the plan is not stored\". The previous phase listed it as a cascade (409 from an earlier test); with the four OK'd edits made, it is a real conflict. Its script is [ENOUGH, PLAN, NO_CHECK_FOR_2, THREE_FOR_1, SAME_NAME, NO_CHECK_FOR_2 x3]. Attempt 1 (NO_CHECK_FOR_2 = [Only one/1]) saves job 1's check; attempt 2 asks only for job 2, and THREE_FOR_1 = [a/1, b/1, c/1, d/2] is refused but its valid check \"d\" for job 2 is saved; every job now has saved checks, so the plan is made from them and the feature never pauses. The test expects a pause at the fix-up, 8 model requests, 6 checks_proposals and fixup flags; it times out at 5 s waiting for \"paused\". M63h-AC4 and M63h-AC5 in the same file then fail on 409 (cascade only).\n\nRequirement/milestone affected:\nM63v-AC1, M63v-AC2 (FR119 *Progress saved*; AC122; AC123 existing-test rule; owner's 2026-10-29 OK, scoped to four tests).\n\nAttempts made:\n1. M63v-T1 (Mid, sonnet, attempt 3; previous phase): FR119 retry change implemented, uncommitted; 4 directly conflicting tests escalated; owner OK'd updating those four on 2026-10-29.\n2. M63v-T1b (Mid, sonnet, attempt 3, packet .harness/tasks/M63v-T1b.md): the four OK'd tests updated, each passes (log .harness/evidence/M63v-T1b-worker.log); focused list exit 1, 131 pass, 3 fail (the test above plus its two cascades). Worker did not edit the fifth test, as the packet required. Edits made within the OK'd tests: featurePlanChecks \"M63h-AC3: each bad checks answer is asked again...\" retries now answer only the missing jobs, with test-local variants of NO_JOB/UNKNOWN_JOB that leave job 2 missing (the shared ones carry valid checks for both jobs and now finish on attempt 1); featureReplanChecks \"M63i-AC1...\" retries answer only the new jobs still missing; featureChecksRoom \"M63u-AC2: the fix-up form...\" sizes [6,6,6,2] -> [6,2,2,2]; featureChecksFixUp \"M63n-AC1: when every job had valid checks...\" requests 5 -> 3.\n3. Orchestrator re-ran server/src/http/featurePlanChecks.test.ts alone (.harness/evidence/M63v-T1b-orchestrator-check.log): 4 pass, 3 fail, the failing test timing out at 5000 ms, AC4/AC5 failing in ~2-7 ms (409). Read the test and its constants (lines 42-46, 236-250): THREE_FOR_1 carries a valid job-2 check, which FR119 must save, so nothing in the code can make this script pause without contradicting \"each job that got 1-2 valid checks has them saved at once and keeps them\".\n\nRemaining issue:\nThe test's intent (three bad checks answers -> fix-up -> three bad fix-up answers -> pause at the fix-up, no plan stored) is still valid under FR119, but its script no longer produces three bad answers, because the second one now completes the missing job. All work (T1 code, new test file, the four OK'd edits) is uncommitted in the working tree, not yet verifier-checked. T2 and T3 not started.\n\nRecommended decision:\nOK changing only the scripted answers of that one test so no answer ever supplies a valid check for job 2 (e.g. [ENOUGH, PLAN, NO_CHECK_FOR_2, NO_CHECK_FOR_2-style answers for job 2 only, ...]), keeping every assertion (pause at the fix-up, choices, no plan, 8 requests, 6 proposals, 3 fixup flags). Then a fresh phase verifies and commits T1 and runs T2 and T3."
     },
     "M63w": {
       "id": "M63w",

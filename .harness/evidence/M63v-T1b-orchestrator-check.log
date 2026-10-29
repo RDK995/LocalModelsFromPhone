@@ -1,0 +1,40 @@
+bun test v1.4.0 (1381054db)
+
+src/http/featurePlanChecks.test.ts:
+(fail) feature checks call (M63h, FR112) > M63h-AC3: three bad checks answers lead to a fix-up, and three bad fix-up answers pause the feature at the fix-up; the plan is not stored [5000.90ms]
+  ^ this test timed out after 5000ms.
+119 | const chatRequests = () => fake.requests.filter((r) => r.path === "/api/chat");
+120 | 
+121 | async function newFeature(script: string[], description = "Add a shout option to the greeting"): Promise<string> {
+122 |   replies = [...script];
+123 |   const res = await post("/v1/features", { project: "demo", description });
+124 |   expect(res.status).toBe(201);
+                           ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at newFeature (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featurePlanChecks.test.ts:124:22)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featurePlanChecks.test.ts:253:22)
+(fail) feature checks call (M63h, FR112) > M63h-AC4: rejecting a plan with a note runs both calls again and the checks call gets the new job list [7.33ms]
+119 | const chatRequests = () => fake.requests.filter((r) => r.path === "/api/chat");
+120 | 
+121 | async function newFeature(script: string[], description = "Add a shout option to the greeting"): Promise<string> {
+122 |   replies = [...script];
+123 |   const res = await post("/v1/features", { project: "demo", description });
+124 |   expect(res.status).toBe(201);
+                           ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 409
+
+      at newFeature (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featurePlanChecks.test.ts:124:22)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featurePlanChecks.test.ts:271:22)
+(fail) feature checks call (M63h, FR112) > M63h-AC5: the record holds every checks call and every set of checks proposed, kept after a rejection [2.32ms]
+
+ 4 pass
+ 3 fail
+ 89 expect() calls
+Ran 7 tests across 1 file. [6.07s]
