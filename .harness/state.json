@@ -44539,7 +44539,7 @@
       ],
       "traces": "FR120, FR108, AC122, AC123",
       "status": "REVIEW",
-      "review_cycles": 0,
+      "review_cycles": 1,
       "review_override": null,
       "baseline": "d6c0c7358033c99785dc6ddbde6d4880d26f029a on m63w-turned-down-answers-kept-batch-suites",
       "as_built": null,
@@ -44550,7 +44550,8 @@
           "status": "PENDING",
           "evidence": [
             ".harness/evidence/M63w-T1-verifier.log",
-            "server/src/http/featureTurnedDown.test.ts M63w-AC1 tests (7 pass)"
+            "server/src/http/featureTurnedDown.test.ts M63w-AC1 tests (7 pass)",
+            ".harness/evidence/M63w-C1-verifier.log (featureTurnedDown.test.ts 10 tests incl. 3 M63w-C1)"
           ]
         },
         {
@@ -44631,6 +44632,28 @@
             }
           ],
           "commit": "9a851c84"
+        },
+        {
+          "id": "M63w-C1",
+          "title": "cycle-1 F1: keep turned-down checks/re-plan checks/fix-up answers that leave every asked job with saved checks",
+          "packet": ".harness/tasks/M63w-C1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "move two recordTurnedDown calls before early returns; HTTP-level tests"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "detail": "verifier: typecheck 0; 20 focused files exit 0, 116 pass 0 fail; files allowed; tests weakened NO; red confirmed for all three new tests",
+              "evidence": ".harness/evidence/M63w-C1-verifier.log"
+            }
+          ],
+          "commit": "21f59c1f"
         }
       ],
       "reviews": [
@@ -44650,15 +44673,25 @@
           "tier": "Mid",
           "model": "sonnet",
           "reason_code": "ORDINARY_IMPLEMENTATION",
-          "tier_note": "Review tier not stated in the report; recorded as Mid (sonnet), the highest task tier in M63w (T1 sonnet; T2, T3 haiku)."
+          "tier_note": "Review tier not stated in the report; recorded as Mid (sonnet), the highest task tier in M63w (T1 sonnet; T2, T3 haiku).",
+          "correction_diff": "fc8ec1781d7f717163f8717e2caf52945d879817..HEAD",
+          "correction_files": [
+            "server/src/http/featureTurnedDown.test.ts",
+            "server/src/jobs/featurePlan.ts"
+          ],
+          "correction_tiers": [
+            "Mid"
+          ],
+          "correction_tier_note": "C1 Mid (sonnet) attempt 3 PASS",
+          "files_outside_findings": "none"
         }
       ],
       "findings": [
         {
           "id": "M63w-cycle1-F1",
           "severity": "IMPORTANT",
-          "status": "OPEN",
-          "resolution": null
+          "status": "RESOLVED",
+          "resolution": "M63w-C1, commit 21f59c1f"
         }
       ],
       "validation": [
