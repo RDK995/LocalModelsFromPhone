@@ -18,7 +18,7 @@ import { JobError, ReplyInProgressError, type JobService } from "../jobs/jobs";
 import type { Job } from "../jobs/jobStore";
 import { listProjects, readProjectsConfig } from "../jobs/projects";
 import type { Route } from "./server";
-import type { FeaturesListResponse } from "@shared/api";
+import type { FeatureLiveView, FeaturesListResponse } from "@shared/api";
 import type { JobsOptions } from "./jobRoutes";
 import { dirname, join } from "path";
 
@@ -46,6 +46,35 @@ const recordDecision = (feature: Feature, choice: "try_again" | "carry_on" | "st
     { at: new Date().toISOString(), step: feature.pause_step ?? ("checks_fixup" as const), choice, ...(feature.pause_reason ? { reason: feature.pause_reason } : {}) },
   ],
 });
+
+/** FR117: the plain sentence for a feature that has no model call and no job words to show. */
+function waitingSentence(feature: Feature): string {
+  if (feature.waiting_for_mac) return "Waiting for the Mac";
+  switch (feature.state) {
+    case "waiting_for_you":
+    case "waiting_for_plan_approval":
+    case "paused":
+      return "Waiting for you";
+    case "asking":
+    case "planning":
+      return "Getting the next step ready";
+    case "running":
+      return feature.current_job ? `Job ${feature.current_job} is starting` : "The job is starting";
+    case "done":
+      return "The feature is done";
+    case "stopped":
+      return "The feature was stopped";
+    case "not_agreed":
+      return "The plan was not agreed";
+  }
+}
+
+/** FR117: the id of the job the running feature is on (the entry numbered `current_job`, else the last made). */
+function liveJobIdOf(feature: Feature): string | undefined {
+  const jobs = feature.jobs ?? [];
+  const current = jobs.find((job, i) => (job.index ?? i + 1) === feature.current_job) ?? jobs[jobs.length - 1];
+  return current?.id;
+}
 
 export function buildFeatureRoutes(options: JobsOptions | undefined, projects: { configFile: string } | undefined, featureModel?: FeatureModelChat, jobService?: JobService): Route[] {
   if (!options) return [];
@@ -245,6 +274,23 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
         if (!feature) return fail("feature_not_found", "There is no feature with that id.", 404);
         const waitingRound = waitingFeatureRound(feature);
         return json(waitingRound ? { ...feature, waiting_round: waitingRound } : feature);
+      },
+    },
+    {
+      // FR117: the words a feature is writing now (memory only): its model call's, else its running job's, else a plain sentence.
+      method: "GET",
+      path: "/v1/features/{id}/live",
+      handler: (_req, params) => {
+        const feature = store.get(params.id);
+        if (!feature) return fail("feature_not_found", "There is no feature with that id.", 404);
+        const call = jobService?.featureLiveWords(feature.id);
+        if (call?.in_flight) return json({ feature_id: feature.id, kind: "call", step: call.step, thinking: call.thinking, words: call.words } satisfies FeatureLiveView);
+        const jobId = feature.state === "running" ? liveJobIdOf(feature) : undefined;
+        const jobWords = jobId ? jobService?.liveWords(jobId) : null;
+        if (jobId && jobWords?.in_flight) {
+          return json({ feature_id: feature.id, kind: "job", step: jobWords.step, thinking: "", words: jobWords.words, job_id: jobId } satisfies FeatureLiveView);
+        }
+        return json({ feature_id: feature.id, kind: "waiting", step: null, thinking: "", words: "", waiting: waitingSentence(feature) } satisfies FeatureLiveView);
       },
     },
     {

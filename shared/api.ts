@@ -184,6 +184,22 @@ export interface JobLiveWords {
   words: string;
 }
 
+/**
+ * FR117: GET /v1/features/{id}/live, what the feature is doing in words right now. Memory only; never on any record.
+ * `call`: a feature-model call is in flight; `step`, `thinking` and `words` are what has arrived so far.
+ * `job`: no call, but the feature's current job has a model call in flight; `job_id`, its `step` and `words` (`thinking` is "").
+ * `waiting`: neither; `waiting` is a plain sentence of what is happening, `step` is null, and `thinking` and `words` are always "".
+ */
+export interface FeatureLiveView {
+  feature_id: string;
+  kind: "call" | "job" | "waiting";
+  step: string | null;
+  thinking: string;
+  words: string;
+  job_id?: string;
+  waiting?: string;
+}
+
 /** FR97: one file a job changed, in GET /v1/jobs/{id}/files. `text` is false for a binary file. */
 export interface JobChangedFile {
   path: string;
