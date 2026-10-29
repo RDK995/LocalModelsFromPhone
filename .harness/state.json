@@ -43552,7 +43552,8 @@
             }
           ],
           "status": "ACCEPTED",
-          "evidence": ".harness/evidence/M63r-T2-verifier.log"
+          "evidence": ".harness/evidence/M63r-T2-verifier.log",
+          "commit": "c59b6344"
         },
         {
           "id": "M63r-T3",
@@ -43581,7 +43582,8 @@
             }
           ],
           "status": "ACCEPTED",
-          "evidence": ".harness/evidence/M63r-T3-verifier.log"
+          "evidence": ".harness/evidence/M63r-T3-verifier.log",
+          "commit": "a4cc1365"
         }
       ],
       "reviews": [],
