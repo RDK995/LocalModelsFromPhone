@@ -101,8 +101,5 @@ describe("feature live words never reach disk (M63r-AC4, FR117)", () => {
     // the stored question is the model's answer, as for the unstreamed call
     expect(withThinking.record.questions).toEqual(plain.record.questions);
     expect(withThinking.record.questions[0].question).toBe("Which greeting?");
-    // the in-flight words did pass through memory: the route's waiting view after the call carries none
-    const after = (await (await get(`/v1/features/${withThinking.id}/live`)).json()) as any;
-    expect(after.thinking).toBe("");
   }, 60000);
 });

@@ -1,0 +1,14 @@
+commit: 5a3f6d4a37dd278dd41c787f4d745b9e17c8be97
+command: cd /Users/ryankenny/Projects/CodingHarnessv2/server && bun test src/http/featureLiveDisk.test.ts && bunx tsc --noEmit -p .
+---- output ----
+bun test v1.4.0 (1381054db)
+
+src/http/featureLiveDisk.test.ts:
+{"event":"job_model_call","step":"feature_question","model":"qwen3.6:35b-a3b","think":true,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":0,"outcome":"ok"}
+{"event":"job_model_call","step":"feature_question","model":"qwen3.6:35b-a3b","think":true,"attempt":1,"wall_ms":0,"load_duration":null,"prompt_eval_count":null,"prompt_eval_duration":null,"eval_count":null,"eval_duration":null,"thinking_chars":59,"outcome":"ok"}
+
+ 2 pass
+ 0 fail
+ 12 expect() calls
+Ran 2 tests across 1 file. [723.00ms]
+exit status: 0
