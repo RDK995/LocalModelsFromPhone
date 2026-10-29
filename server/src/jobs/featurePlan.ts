@@ -5,7 +5,7 @@
  */
 
 import { buildFeatureQuestionPrompt, featureWaitSignal, type FeatureQuestionDeps } from "./featureQuestions";
-import { featureCallLogger, type Feature, type FeaturePlan, type FeaturePlanJob, type FeatureTooBigPlan } from "./featureStore";
+import { featureCallLogger, recordTurnedDown, thinkingCatcher, type Feature, type FeaturePlan, type FeaturePlanJob, type FeatureTooBigPlan } from "./featureStore";
 import { checkProposal, proposalSchema, readStepLibrary, readStepLibraryEntries, renderFeature, renderPlainText, type Proposal } from "./scenarios";
 import { readServerStepLibrary } from "./stepLibrary";
 
@@ -498,7 +498,8 @@ export async function runFeatureChecksFixUp(deps: FeatureQuestionDeps, id: strin
         { role: "user", content: attempt === 1 ? prompt : `${prompt}\n\nThe last answer was turned down: ${detail}.` },
       ];
       const schema = featureChecksSchema(library, asked.length);
-      const content = await deps.chat(messages, schema, attempt, "feature_checks", featureWaitSignal(deps, id, stillPlanning), featureCallLogger(store, id), id);
+      const thought = thinkingCatcher();
+      const content = await deps.chat(messages, schema, attempt, "feature_checks", featureWaitSignal(deps, id, stillPlanning), featureCallLogger(store, id), id, thought.onThinking);
       let parsed: unknown;
       try {
         parsed = JSON.parse(content);
@@ -540,6 +541,7 @@ export async function runFeatureChecksFixUp(deps: FeatureQuestionDeps, id: strin
         store.update(id, { state: "waiting_for_plan_approval", plan, title: plan.title, checks_proposals, checks_fixup: undefined, job_list });
         return;
       }
+      recordTurnedDown(store, id, { step: "fixup", attempt, answer: content, thinking: thought.text(), reason: detail });
       store.update(id, { checks_proposals, checks_fixup: { ...current, kept, missing }, job_list });
     }
     const left = store.get(id)?.checks_fixup?.missing ?? fix.missing;
@@ -621,7 +623,8 @@ export async function runFeaturePlan(deps: FeatureQuestionDeps, id: string): Pro
           ];
           validate = (value) => validateFeatureChecks(value, list.jobs, library, keyedLibrary, undefined, { onlyJobs: asked, keptNames: known });
         }
-        const content = await deps.chat(messages, schema, attempt, "feature_checks", featureWaitSignal(deps, id, stillPlanning), featureCallLogger(store, id), id);
+        const thought = thinkingCatcher();
+        const content = await deps.chat(messages, schema, attempt, "feature_checks", featureWaitSignal(deps, id, stillPlanning), featureCallLogger(store, id), id, thought.onThinking);
         let parsed: unknown;
         try {
           parsed = JSON.parse(content);
@@ -685,6 +688,7 @@ export async function runFeaturePlan(deps: FeatureQuestionDeps, id: string): Pro
         checksDetail = reply.detail;
         // Every asked job now has saved checks although the answer as a whole was turned down: nothing is left to ask for.
         if (allAsked.every((j) => savedAfter.some((c) => c.job === j))) return finish(savedAfter, feature_title ?? "Feature checks");
+        recordTurnedDown(store, id, { step: rp ? "re_plan_checks" : "checks", attempt, answer: content, thinking: thought.text(), reason: checksDetail });
       }
       if (rp) return pause(`The feature model's checks did not fit the expected form ${MAX_FEATURE_PLAN_ATTEMPTS} times: ${checksDetail}.`);
       // FR116: ask once more (the fix-up) for the jobs still without saved checks.
@@ -728,7 +732,8 @@ export async function runFeaturePlan(deps: FeatureQuestionDeps, id: string): Pro
         ];
     let detail = "";
     for (let attempt = 1; attempt <= MAX_FEATURE_PLAN_ATTEMPTS; attempt++) {
-      const content = await deps.chat(messages, schema, attempt, "feature_plan", featureWaitSignal(deps, id, stillPlanning), featureCallLogger(store, id), id);
+      const thought = thinkingCatcher();
+      const content = await deps.chat(messages, schema, attempt, "feature_plan", featureWaitSignal(deps, id, stillPlanning), featureCallLogger(store, id), id, thought.onThinking);
       let parsed: unknown;
       try {
         parsed = JSON.parse(content);
@@ -753,6 +758,7 @@ export async function runFeaturePlan(deps: FeatureQuestionDeps, id: string): Pro
           return;
         }
         detail = redone.detail;
+        recordTurnedDown(store, id, { step: "re_plan", attempt, answer: content, thinking: thought.text(), reason: detail });
         messages.push(
           { role: "assistant", content },
           { role: "user", content: `That answer did not fit the form: ${detail}. Reply again with JSON only, exactly as described.` },
@@ -772,6 +778,7 @@ export async function runFeaturePlan(deps: FeatureQuestionDeps, id: string): Pro
         return;
       }
       detail = reply.detail;
+      recordTurnedDown(store, id, { step: "plan", attempt, answer: content, thinking: thought.text(), reason: detail });
       messages.push(
         { role: "assistant", content },
         { role: "user", content: `That answer did not fit the form: ${detail}. Reply again with JSON only, exactly as described.` },

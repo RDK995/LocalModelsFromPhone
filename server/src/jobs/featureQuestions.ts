@@ -4,7 +4,7 @@
  */
 
 import { buildCodeMap, listScenarioNames } from "./codeMap";
-import { featureCallLogger, type Feature, type FeatureQuestion, type FeatureStore } from "./featureStore";
+import { featureCallLogger, recordTurnedDown, thinkingCatcher, type Feature, type FeatureQuestion, type FeatureStore } from "./featureStore";
 import { readServerStepLibrary } from "./stepLibrary";
 import { readStepLibrary } from "./scenarios";
 
@@ -136,7 +136,9 @@ export type FeatureModelChat = (
   /** FR108: receives the call's FR41 log line (the same object that is logged). */
   onLog?: (line: Record<string, unknown>) => void,
   /** FR117: the feature the call is for; its thinking and answer words are kept in memory under it. */
-  featureId?: string
+  featureId?: string,
+  /** FR120: receives the call's full thinking text (empty when none) before the call resolves. */
+  onThinking?: (thinking: string) => void
 ) => Promise<string>;
 
 export interface FeatureQuestionDeps {
@@ -228,7 +230,8 @@ export async function runFeatureQuestion(deps: FeatureQuestionDeps, id: string):
         call = line;
         logger(line);
       };
-      const content = await deps.chat(messages, FEATURE_QUESTION_SCHEMA as unknown as Record<string, unknown>, attempt, undefined, featureWaitSignal(deps, id, stillAsking), onLog, id);
+      const thought = thinkingCatcher();
+      const content = await deps.chat(messages, FEATURE_QUESTION_SCHEMA as unknown as Record<string, unknown>, attempt, undefined, featureWaitSignal(deps, id, stillAsking), onLog, id, thought.onThinking);
       let parsed: unknown;
       try {
         parsed = JSON.parse(content);
@@ -254,6 +257,7 @@ export async function runFeatureQuestion(deps: FeatureQuestionDeps, id: string):
         return;
       }
       detail = reply.detail;
+      recordTurnedDown(store, id, { step: "questions", attempt, answer: content, thinking: thought.text(), reason: detail });
       messages.push(
         { role: "assistant", content },
         { role: "user", content: `That reply did not fit the form: ${detail}. Reply again with JSON only, exactly as described.` },

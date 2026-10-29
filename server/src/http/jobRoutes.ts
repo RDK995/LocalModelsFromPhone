@@ -479,6 +479,6 @@ export function buildJobRoutes(
     routes,
     jobRunning: () => service.isRunning(),
     service,
-    featureModel: options.featureQuestions ? (messages, format, attempt, step, onWait, onLog, featureId) => service.featureModelChat(messages, format, attempt, step, onWait, onLog, featureId) : undefined,
+    featureModel: options.featureQuestions ? (messages, format, attempt, step, onWait, onLog, featureId, onThinking) => service.featureModelChat(messages, format, attempt, step, onWait, onLog, featureId, onThinking) : undefined,
   };
 }

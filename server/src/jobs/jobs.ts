@@ -3987,7 +3987,8 @@ export class JobService {
     step: "feature_question" | "feature_plan" | "feature_checks" | "feature_rewrite" = "feature_question",
     onWait?: (waiting: boolean) => void,
     onLog?: (line: Record<string, unknown>) => void,
-    featureId?: string
+    featureId?: string,
+    onThinking?: (thinking: string) => void
   ): Promise<string> {
     let waited = false;
     const signalWait = (): void => {
@@ -4020,7 +4021,7 @@ export class JobService {
         }
       }
       const request: OllamaChatRequest = { model, messages, format, options: { num_ctx: numCtx }, think: true };
-      return await this.chatLogged(request, step as JobCallLog["step"], attempt, undefined, undefined, undefined, onLog, featureId);
+      return await this.chatLogged(request, step as JobCallLog["step"], attempt, undefined, undefined, undefined, onLog, featureId, onThinking);
     } finally {
       this.featureCallActive = false;
       this.featureCallsPending--;
@@ -4088,7 +4089,7 @@ export class JobService {
   }
 
   /** `chat` that also writes the FR41 log line for the request. */
-  private async chatLogged(request: OllamaChatRequest, step: JobCallLog["step"], attempt: number, signal?: AbortSignal, sink?: ReplySink, live?: LiveCall, onLog?: (line: Record<string, unknown>) => void, featureId?: string): Promise<string> {
+  private async chatLogged(request: OllamaChatRequest, step: JobCallLog["step"], attempt: number, signal?: AbortSignal, sink?: ReplySink, live?: LiveCall, onLog?: (line: Record<string, unknown>) => void, featureId?: string, onThinking?: (thinking: string) => void): Promise<string> {
     const startedAt = Date.now();
     let content = "";
     let thinking = "";
@@ -4122,6 +4123,7 @@ export class JobService {
         }
       }
       outcome = "ok";
+      onThinking?.(thinking);
       return content;
     } finally {
       if (live) this.liveWordsOf.finish(live.jobId);

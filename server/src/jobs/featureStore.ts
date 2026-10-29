@@ -138,6 +138,11 @@ export interface Feature {
   job_requests?: { index: number; job_id: string; planned_request: string; request_rewrite: RequestRewrite; handoff_note: string; rewritten_request?: string; at: string }[];
   /** FR108: every feature-model call's FR41 log line, with the time. */
   model_calls?: { at: string; line: Record<string, unknown> }[];
+  /**
+   * FR120: every feature-model answer that was turned down (questions, plan, re-plan, checks, re-plan checks, fix-up): the full answer
+   * text as the model returned it, the model's thinking for that call and the reason it was turned down. Only appended to, never removed.
+   */
+  turned_down?: TurnedDownAnswer[];
   /** FR106: the job that paused the feature (only when a feature job not finishing paused it). */
   paused_job?: { index: number; job_id: string; outcome: "stuck" | "not_agreed" | "thrown_away" };
   /** FR106: what the owner may do about the pause; "skip" only when no later job builds on the paused one. */
@@ -263,6 +268,28 @@ export function featureHoldingProject(store: FeatureStore, projectName: string):
 
 /** FR100: the exact words a held project is refused with. */
 export const projectHeldReason = (feature: Feature): string => `This project has a feature underway: ${feature.title}`;
+
+/** FR120: one turned-down feature-model answer (see `Feature.turned_down`). */
+export interface TurnedDownAnswer {
+  at: string;
+  step: "questions" | "plan" | "re_plan" | "checks" | "re_plan_checks" | "fixup";
+  attempt: number;
+  answer: string;
+  thinking: string;
+  reason: string;
+}
+
+/** FR120: appends a turned-down answer to the feature's record (fresh read; nothing when the feature is gone). */
+export function recordTurnedDown(store: FeatureStore, id: string, entry: Omit<TurnedDownAnswer, "at">): void {
+  const fresh = store.get(id);
+  if (fresh) store.update(id, { turned_down: [...(fresh.turned_down ?? []), { at: new Date().toISOString(), ...entry }] });
+}
+
+/** FR120: a chat call's `onThinking` that keeps the call's thinking for the answer that follows; read it with `.text` after the call. */
+export function thinkingCatcher(): { onThinking: (thinking: string) => void; text: () => string } {
+  let kept = "";
+  return { onThinking: (t) => (kept = t), text: () => kept };
+}
 
 /** FR108: the `onLog` a feature's model call passes on: appends the call's FR41 log line, with the time, to the feature's record (fresh read). */
 export function featureCallLogger(store: FeatureStore, id: string): (line: Record<string, unknown>) => void {
