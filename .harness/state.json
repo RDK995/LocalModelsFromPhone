@@ -44160,10 +44160,10 @@
         "FR119"
       ],
       "traces": "FR119, FR112, FR116, FR106, FR103, FR66, FR113, AC122, AC123",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "f49621831797cb5337f48e95a7375d1240d1a8c2 on m63u-saved-job-list-fresh-checks-writer",
       "as_built": null,
       "criteria": [
         {
@@ -44191,7 +44191,33 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M63u-T1",
+          "title": "room for 2 checks per job asked about in the checks, fix-up and re-plan checks answer forms; single-job proposal keeps 3",
+          "packet": ".harness/tasks/M63u-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "schema limit threaded through three call sites plus HTTP test with scripted fake Ollama"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "detail": "red 3/7 failing before implementation; verifier 109 pass 0 fail across 7 files, exit 0, Tests Weakened NO, existing tests edited none",
+              "artifact": ".harness/evidence/M63u-T1-verifier.log",
+              "commit": null
+            }
+          ],
+          "status": "ACCEPTED",
+          "evidence": ".harness/evidence/M63u-T1-verifier.log",
+          "commit": null
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],

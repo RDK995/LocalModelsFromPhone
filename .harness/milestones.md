@@ -2492,7 +2492,7 @@ Tasks:
 
 ## M63u — A feature's job list is saved before its checks are written, and one fresh checks writer with room for 2 checks per job fills a 4-job or 6-job plan
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -2514,6 +2514,8 @@ C4, C7, C16
 - [ ] **M63u-AC4**: Server tests show the messages of the checks call, the fix-up and the re-plan checks call hold no planning conversation - only the owner's description and answers, the code map, the step library phrases and scenario names, the saved job list and the checks already saved (AC122).
 
 ### Baseline
+
+f49621831797cb5337f48e95a7375d1240d1a8c2 on m63u-saved-job-list-fresh-checks-writer
 
 ### Evidence
 

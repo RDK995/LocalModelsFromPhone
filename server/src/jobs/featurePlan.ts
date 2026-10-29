@@ -43,9 +43,12 @@ export function featurePlanSchema(_library?: string[]): Schema {
   };
 }
 
-/** FR112: the schema of the checks call: FR66's proposal schema, each scenario also naming its job by number. */
-export function featureChecksSchema(library: string[]): Schema {
-  const schema = JSON.parse(JSON.stringify(proposalSchema(library))) as Schema;
+/**
+ * FR112: the schema of the checks call: FR66's proposal schema, each scenario also naming its job by number. FR119: room for 2 checks
+ * per job asked about (`jobsAsked`; a whole plan's worth when omitted).
+ */
+export function featureChecksSchema(library: string[], jobsAsked: number = MAX_FEATURE_JOBS): Schema {
+  const schema = JSON.parse(JSON.stringify(proposalSchema(library, 2 * jobsAsked))) as Schema;
   const scenarios = (schema.properties as Schema).scenarios as Schema;
   const item = scenarios.items as Schema;
   (item.properties as Schema).job = { type: "integer" };
@@ -489,7 +492,7 @@ export async function runFeatureChecksFixUp(deps: FeatureQuestionDeps, id: strin
       { role: "system", content: FEATURE_CHECKS_FIXUP_INSTRUCTION },
       { role: "user", content: await buildFeatureChecksFixUpPrompt(feature, folder, deps.jobsDir, fix.jobs, fix.kept, fix.missing) },
     ];
-    const schema = featureChecksSchema(library);
+    const schema = featureChecksSchema(library, fix.missing.length);
     const rules = { onlyJobs: fix.missing, keptNames: fix.kept.map((k) => k.scenario.name) };
     let detail = "";
     for (let attempt = 1; attempt <= MAX_FEATURE_PLAN_ATTEMPTS; attempt++) {
@@ -561,7 +564,7 @@ export async function runFeaturePlan(deps: FeatureQuestionDeps, id: string): Pro
     const runChecksCall = async (list: FeatureJobList, rp?: { from: number; kept: KeptCheck[]; newJobs: FeaturePlanJob[] }): Promise<void> => {
       const current = stillPlanning();
       if (!current) return;
-      const checksSchema = featureChecksSchema(library);
+      const checksSchema = featureChecksSchema(library, rp ? rp.newJobs.length : list.jobs.length);
       const checkMessages: Array<{ role: "system" | "user" | "assistant"; content: string }> = [
         { role: "system", content: rp ? FEATURE_REPLAN_CHECKS_INSTRUCTION : FEATURE_CHECKS_INSTRUCTION },
         {

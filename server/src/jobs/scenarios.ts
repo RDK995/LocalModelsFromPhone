@@ -127,8 +127,8 @@ type Schema = Record<string, unknown>;
 const str: Schema = { type: "string" };
 const strings: Schema = { type: "array", items: str };
 
-/** The JSON schema for a scenario proposal; the library phrases are the only allowed `phrase` values. */
-export function proposalSchema(library: string[]): Schema {
+/** The JSON schema for a scenario proposal; the library phrases are the only allowed `phrase` values. `maxScenarios` is FR66's 3 for a single job's proposal. */
+export function proposalSchema(library: string[], maxScenarios: number = MAX_SCENARIOS): Schema {
   const newStep: Schema = {
     type: "object",
     properties: { new_step: str },
@@ -154,7 +154,7 @@ export function proposalSchema(library: string[]): Schema {
       scenarios: {
         type: "array",
         minItems: 1,
-        maxItems: MAX_SCENARIOS,
+        maxItems: maxScenarios,
         items: {
           type: "object",
           properties: {
