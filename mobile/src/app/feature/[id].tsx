@@ -46,7 +46,7 @@ import {
   typeAnswer,
   type QuestionFlow,
 } from "@/ui/jobQuestionFlow";
-import { featureJobChecks, planJobChecks } from "@/ui/featureJobChecks";
+import { featureJobChecks, noCheckJobs, planJobChecks } from "@/ui/featureJobChecks";
 import { featureJobRows, planView, sendFeatureStop, sendPlanApprove, sendPlanReject } from "@/ui/featurePlan";
 import {
   STOP_CONFIRM_MESSAGE,
@@ -159,6 +159,7 @@ export default function FeatureScreen() {
   const plan = planView(feature);
   const jobChecks = planJobChecks(feature);
   const runJobChecks = featureJobChecks(feature);
+  const noCheck = noCheckJobs(feature);
   const jobRows = featureJobRows(feature);
   const checks = checksView(feature);
   const pauseChoices = pauseChoicesView(feature);
@@ -337,10 +338,18 @@ export default function FeatureScreen() {
                       {j.buildsOn !== null && (
                         <Text style={[styles.line, font, { color: look.textSecondary }]}>{j.buildsOn}</Text>
                       )}
-                      {(jobChecks?.get(j.number) ?? []).length > 0 && (
+                      {noCheck.has(j.number) && (
+                        <Text
+                          style={[styles.line, font, { color: look.textSecondary }]}
+                          testID={`feature-plan-no-check-${j.number}`}
+                        >
+                          no check
+                        </Text>
+                      )}
+                      {(noCheck.has(j.number) ? [] : (jobChecks?.get(j.number) ?? [])).length > 0 && (
                         <Text style={[styles.line, font, { color: look.text }]}>Checks:</Text>
                       )}
-                      {(jobChecks?.get(j.number) ?? []).map((t, i) => (
+                      {(noCheck.has(j.number) ? [] : (jobChecks?.get(j.number) ?? [])).map((t, i) => (
                         <Text
                           key={i}
                           style={[styles.line, font, { color: look.textSecondary }]}
@@ -518,10 +527,18 @@ export default function FeatureScreen() {
                   >
                     <Text style={[font, { color: look.segmentText }]}>{r.label}</Text>
                   </TouchableOpacity>
-                  {(runJobChecks?.get(r.number) ?? []).length > 0 && (
+                  {noCheck.has(r.number) && (
+                    <Text
+                      style={[styles.line, font, { color: look.textSecondary }]}
+                      testID={`feature-job-no-check-${r.number}`}
+                    >
+                      no check
+                    </Text>
+                  )}
+                  {(noCheck.has(r.number) ? [] : (runJobChecks?.get(r.number) ?? [])).length > 0 && (
                     <Text style={[styles.line, font, { color: look.text }]}>Checks:</Text>
                   )}
-                  {(runJobChecks?.get(r.number) ?? []).map((t, i) => (
+                  {(noCheck.has(r.number) ? [] : (runJobChecks?.get(r.number) ?? [])).map((t, i) => (
                     <Text
                       key={i}
                       style={[styles.line, font, { color: look.textSecondary }]}

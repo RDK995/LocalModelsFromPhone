@@ -95,6 +95,13 @@ export function planJobChecks(f: FeatureView): Map<number, string[]> | null {
   return out;
 }
 
+/** Job numbers that go ahead with no feature check (FR116), from the plan's `no_check_jobs`; empty when none. */
+export function noCheckJobs(f: FeatureView): Set<number> {
+  const p = f.plan;
+  if (p === undefined || p.too_big) return new Set();
+  return new Set(p.no_check_jobs ?? []);
+}
+
 /** The latest feature-check run's result per check name, or none when no run ran. */
 function latestResults(f: FeatureView): Map<string, { result: FeatureCheckResult; detail?: string }> {
   const runs = f.check_runs ?? [];

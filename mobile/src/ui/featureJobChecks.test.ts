@@ -1,6 +1,6 @@
 import { describe, it, expect } from "bun:test";
 import type { FeatureView } from "@shared/api";
-import { planJobChecks, scenarioText } from "./featureJobChecks";
+import { noCheckJobs, planJobChecks, scenarioText } from "./featureJobChecks";
 
 function feat(over: Partial<FeatureView> = {}): FeatureView {
   return {
@@ -95,5 +95,15 @@ describe("M63l-AC1: planJobChecks", () => {
     const all = [...m!.values()].flat().join("|");
     expect(all).not.toContain("C\n");
     expect(all).not.toContain("D");
+  });
+});
+
+describe("M63s-AC3: noCheckJobs", () => {
+  it("M63s-AC3: gives the job numbers listed in no_check_jobs", () => {
+    expect(noCheckJobs(feat({ plan: { ...PLAN, no_check_jobs: [2] } }))).toEqual(new Set([2]));
+  });
+  it("M63s-AC3: empty set when the field is absent or there is no plan", () => {
+    expect(noCheckJobs(feat({ plan: PLAN }))).toEqual(new Set());
+    expect(noCheckJobs(feat())).toEqual(new Set());
   });
 });
