@@ -43756,7 +43756,7 @@
       "architecture": "C1, C2",
       "requirements": [],
       "traces": "FR115, FR116, FR92, AC117, AC118, AC121",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "2cca29e5c9655194304bb766a7d438dfb2016db3 on m63s-feature-question-rounds-phone",
@@ -43766,26 +43766,115 @@
           "id": "M63s-AC1",
           "text": "Mobile tests over the real feature screen and client show a waiting round answered one question at a time with \"Question n of N\", option or typed answer, Back, a check page listing every answer and one Send; nothing is sent before Send, unsent answers are not kept, \"That's enough, write the plan\" is shown while the round waits, and a legacy single question shows as a round of one (AC117).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M63s-T1-verifier.log"
+          ]
         },
         {
           "id": "M63s-AC2",
           "text": "Mobile tests show a paused feature names the failed step and why and offers try again (suggested), carry on without it when the server offers it, and stop, each calling its route (AC118).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M63s-T2-verifier.log"
+          ]
         },
         {
           "id": "M63s-AC3",
           "text": "Mobile tests show jobs with no checks show \"no check\" under them on the plan and feature screens (AC118).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            ".harness/evidence/M63s-T3-verifier.log"
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M63s-T1",
+          "title": "feature question round answered one at a time, check page, one Send",
+          "packet": ".harness/tasks/M63s-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "screen state flow across client, view helper and .tsx reusing jobQuestionFlow"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "detail": "verifier 62 pass 0 fail, tsc clean, Tests Weakened NO; edited pinned test featureScreen.structure.test.ts \"an option press sends its label; Send sends the typed text; enough sends enough\" (AC121)",
+              "artifact": ".harness/evidence/M63s-T1-verifier.log",
+              "commit": "cf3efd4b"
+            }
+          ],
+          "status": "ACCEPTED",
+          "evidence": ".harness/evidence/M63s-T1-verifier.log",
+          "commit": "cf3efd4b"
+        },
+        {
+          "id": "M63s-T2",
+          "title": "paused feature names step and why; try again, carry on without it, stop",
+          "packet": ".harness/tasks/M63s-T2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "view helper + client method + .tsx pause section"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "detail": "verifier 38 pass 0 fail, tsc clean, Tests Weakened NO; no existing test edited",
+              "artifact": ".harness/evidence/M63s-T2-verifier.log",
+              "commit": "a62931c3"
+            }
+          ],
+          "status": "ACCEPTED",
+          "evidence": ".harness/evidence/M63s-T2-verifier.log",
+          "commit": "a62931c3"
+        },
+        {
+          "id": "M63s-T3",
+          "title": "\"no check\" under jobs on the plan and job list",
+          "packet": ".harness/tasks/M63s-T3.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "map a settled field to one text line in a helper and two render spots"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "detail": "verifier 21 pass 0 fail, tsc clean, Tests Weakened NO; no existing test edited",
+              "artifact": ".harness/evidence/M63s-T3-verifier.log",
+              "commit": "aa67b6a4"
+            }
+          ],
+          "status": "ACCEPTED",
+          "evidence": ".harness/evidence/M63s-T3-verifier.log",
+          "commit": "aa67b6a4"
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
-      "follow_ups": [],
+      "validation": [
+        {
+          "command": "cd /Users/ryankenny/Projects/CodingHarnessv2/mobile && bun test src/ui/featureScreen.test.ts src/ui/jobQuestionFlow.test.ts src/app-routing/featureScreen.structure.test.ts src/ui/featureQuestionRound.test.ts src/app-routing/featureQuestionRound.structure.test.ts src/api/clientFeatures.test.ts src/ui/featureFinish.test.ts src/api/clientFeaturePause.test.ts src/app-routing/featureFinish.structure.test.ts src/ui/featurePauseWayOn.test.ts src/app-routing/featurePauseWayOn.structure.test.ts src/ui/featureJobChecks.test.ts src/app-routing/featureJobChecks.structure.test.ts && bunx tsc --noEmit",
+          "note": "focused milestone tests + mobile tsc; reviewer runs once (owner: focused tests only, full suites at batch end M63t)"
+        }
+      ],
+      "follow_ups": [
+        "During a waiting re-plan the plan section reads no_check_jobs from the current plan, not the proposed one (T3 worker note); outside AC3 as written."
+      ],
       "complexity_signals": [],
       "ordering_decision": "Planned 2026-10-28 after requirements commit 8f1c89cd (FR115-FR118, AC117-AC121, AC105 amended), inserted before M64 (suffixed after M63l, not renumbered). Order M63m (server: feature questions come in rounds of 1-5, at most 3 rounds, enough and That's enough, legacy question as a round of one; AC117 server part) -> M63n (server: the checks fix-up call keeps valid checks and asks only for jobs still missing them; a failed fix-up pauses with try again / carry on without it / stop; carry on lets those jobs go with no check and no FR113; AC118 fix-up part) -> M63o (server: every other pause - question call, plan, re-plan, fast-forward - names its step and offers its way on; features paused under the old rule get the choices; AC118 rest of server part) -> M63p (server: each source-changing task runs red then green, the test file named by the planning call and outside the 2-file cap, config-only tasks skip, old jobs keep the old rule; AC120 red/green part) -> M63q (server + job commentary: the refactor stage, committed only when checks pass and never failing the task; record and commentary name each stage; AC120 rest) -> M63r (server: feature-model calls received as a stream with unchanged results, a live-words route for a feature, and a commentary built from the record; AC119 server part) -> M63s (phone: a question round answered one at a time with a check page and one Send; pause choices; 'no check' under jobs; AC117 and AC118 mobile parts) -> M63t (phone: the tappable feature pop-up with commentary and live words; AC119 mobile part; then the batch's server and mobile typecheck and full suites, AC121) -> M64 (Mac readiness re-check; a server restart is needed because M63m-M63r change server code and is done only with the owner's OK; then live phone redo from step 0, starting with the stuck feature 4327e359 in test-frontend-3, AC105 amended). The question-round shape comes first because M63o's question-call pause and M63s build on it; the owner's actual blocker (a feature stuck after the checks call) follows at once in M63n and M63o; the job-pipeline change most likely to be wrong (FR118) is split red/green then refactor; the streaming change is server-only before the phone slices, which come last on settled routes and carry the batch-closing suites, as M63l did.",
       "plan": {
