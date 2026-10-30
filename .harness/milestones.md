@@ -2588,7 +2588,7 @@ Tasks:
 
 ## M63zc — On plan approval and the feature screen each check sits in its own box with its step words in a coloured column and And in a new purple
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2602,12 +2602,14 @@ C1
 
 ### As-Built
 
+- .harness/as-built/M63zc.md — RECORDED: 12 of 15 files attributed, C1 observed, 0 cross-component edges, no claim mismatches (feature screen at mobile/src/app/feature/[id].tsx attributed to C1 by responsibility; C1 Location names mobile/app/)
+
 ### Acceptance Criteria
 
-- [ ] **M63zc-AC1**: Mobile tests show that on plan approval and on the feature screen (job checks and feature checks) each step's word is drawn separately from its text in a fixed-width column, with And in the new purple theme role and Given, When and Then in FR121's colours, so a wrapped line sits under the step text, not under the step word (FR129, AC127).
-- [ ] **M63zc-AC2**: Mobile tests show that on those two screens each check is in a rounded box with the theme's surface colour and its name in bold above its steps, step text dimmer than the name; a "CHECKS · n" label above a job's checks shows that job's check count; a job's number and title are bold and larger, its description and "Builds on" line dimmer than the checks; and the feature screen's "Feature checks" use the same boxes (FR129, AC127).
-- [ ] **M63zc-AC3**: A unit test shows the new purple meets 4.5:1 contrast on the theme's surface colour in both the dark look (#C4B5FD) and the light look (FR129, AC127).
-- [ ] **M63zc-AC4**: Mobile tests show the plan approval and feature screens' words, buttons and what the buttons do are otherwise unchanged; every existing test edited in this milestone pins the replaced layout (And in the secondary grey; a check's text as one text block) and is listed by file and test name in Evidence, and no other existing test was edited without the owner's OK (FR129, AC127, AC128).
+- [x] **M63zc-AC1**: Mobile tests show that on plan approval and on the feature screen (job checks and feature checks) each step's word is drawn separately from its text in a fixed-width column, with And in the new purple theme role and Given, When and Then in FR121's colours, so a wrapped line sits under the step text, not under the step word (FR129, AC127).
+- [x] **M63zc-AC2**: Mobile tests show that on those two screens each check is in a rounded box with the theme's surface colour and its name in bold above its steps, step text dimmer than the name; a "CHECKS · n" label above a job's checks shows that job's check count; a job's number and title are bold and larger, its description and "Builds on" line dimmer than the checks; and the feature screen's "Feature checks" use the same boxes (FR129, AC127).
+- [x] **M63zc-AC3**: A unit test shows the new purple meets 4.5:1 contrast on the theme's surface colour in both the dark look (#C4B5FD) and the light look (FR129, AC127).
+- [x] **M63zc-AC4**: Mobile tests show the plan approval and feature screens' words, buttons and what the buttons do are otherwise unchanged; every existing test edited in this milestone pins the replaced layout (And in the secondary grey; a check's text as one text block) and is listed by file and test name in Evidence, and no other existing test was edited without the owner's OK (FR129, AC127, AC128).
 
 ### Baseline
 
@@ -2632,6 +2634,8 @@ Criteria evidence:
 - For the reviewer (focused per owner 2026-10-18; full mobile suite and typecheck are M63zd-AC3): `cd /Users/ryankenny/Projects/CodingHarnessv2/mobile && bun test src/ui/stepAndColour.test.ts src/ui/stepKeywords.test.ts src/ui/lookDirectionD.test.ts src/ui/look.test.ts src/ui/checkBox.test.ts src/app-routing/checkBox.structure.test.ts src/app-routing/stepKeywords.structure.test.ts src/app-routing/featureCheckLayout.structure.test.ts src/app-routing/featureJobChecksFeature.structure.test.ts src/app-routing/featurePlan.structure.test.ts src/app-routing/featureScreen.structure.test.ts src/app-routing/featureFinish.structure.test.ts && bun run typecheck`. Commits fe96e0c1..HEAD on m63zc-check-layout-feature-screens: T1 3a4791de, T2 9c0ae0db, T3 56724f10.
 
 ### Review
+
+- Cycle 1 (2026-10-30): PASS. Tier Mid, model sonnet (HIGHEST_TASK_MID), diff fe96e0c1..b38e162a, full scope. Per-criterion: AC1 PASS, AC2 PASS, AC3 PASS, AC4 PASS. Findings 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran the focused command (12 files): 201 pass, 0 fail; mobile typecheck exit 0.
 
 ### Review Cycles
 
