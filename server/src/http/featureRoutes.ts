@@ -95,11 +95,12 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
     }
   };
   // FR104: an approved feature job moves the feature on (branch, next job, or done); jobs stay ordinary.
-  const createJob = (p: { name: string; language: string }, r: string, link: { id: string; index: number; total: number; branch: string; check_steps?: string[]; checks?: ProposedScenario[] }, record?: Parameters<JobService["create"]>[3]) =>
-    jobService!.create(p, r, link, record);
+  const createJob = (p: { name: string; language: string }, r: string, link: { id: string; index: number; total: number; branch: string; check_steps?: string[]; checks?: ProposedScenario[] }, record?: Parameters<JobService["create"]>[3], note?: string) =>
+    jobService!.create(p, r, link, record, note);
   // FR105: with the rewrite on (and a feature model), each feature job is made after the feature model rewrote its request, in the background.
   const rewriteJobs = Boolean(options.featureJobs && options.featureRewrite && featureModel && jobService);
-  const makeRewrittenJob = (featureId: string, index: number): Promise<void> =>
+  // FR128: `note`, the owner's try-again note, goes to the rewrite and the job made for that try only.
+  const makeRewrittenJob = (featureId: string, index: number, note?: string): Promise<void> =>
     makeFeatureJobWithRewrite(
       {
         store,
@@ -110,7 +111,8 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
         onWait: (id, waiting) => void store.update(id, { waiting_for_mac: waiting }),
       },
       featureId,
-      index
+      index,
+      note
     );
   // FR107: with the checks on, each approval starts the feature's checks on the branch tip, in the background.
   const runChecks =
@@ -162,8 +164,11 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
     if (built) store.update(feature.id, { checks_fixup: built });
     return built;
   };
-  /** FR103 / FR104 / FR116: the feature's branch and, with `featureJobs`, its first job; a failure pauses at "make_job". */
-  const branchAndFirstJob = async (feature: Feature & { plan: FeaturePlan }): Promise<Response> => {
+  /**
+   * FR103 / FR104 / FR116: the feature's branch and, with `featureJobs`, its first job; a failure pauses at "make_job". FR128: `note`,
+   * the owner's try-again note, goes to the first job's rewrite and the job's own calls only.
+   */
+  const branchAndFirstJob = async (feature: Feature & { plan: FeaturePlan }, note?: string): Promise<Response> => {
   const folder = projectFolder(feature.project);
   let running: ReturnType<FeatureStore["update"]>;
   try {
@@ -181,14 +186,14 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
     // FR105: answer at once; job 1 is made in the background after its request is rewritten.
     const total = feature.plan.jobs.length;
     const answer = store.update(feature.id, { progress: `job 1 of ${total}`, current_job: 1 }) ?? running;
-    void makeRewrittenJob(feature.id, 1).catch((error) =>
+    void makeRewrittenJob(feature.id, 1, note).catch((error) =>
       store.update(feature.id, { state: "paused", pause_reason: `The feature's first job could not be made: ${error instanceof Error ? error.message : String(error)}`, ...MAKE_JOB_PAUSE })
     );
     return json(answer);
   }
   try {
     if (!jobService) throw new Error("jobs are not available");
-    return json(startFeatureJob({ store, createJob }, feature.id, 1).feature);
+    return json(startFeatureJob({ store, createJob }, feature.id, 1, undefined, note).feature);
   } catch (error) {
     const reason = `The feature's first job could not be made: ${error instanceof Error ? error.message : String(error)}`;
     store.update(feature.id, { state: "paused", pause_reason: reason, ...MAKE_JOB_PAUSE });
@@ -552,7 +557,7 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
         const feature = store.get(params.id);
         const job = feature?.pause_step === "job" || (feature && !feature.pause_step && feature.paused_job);
         if (!feature || feature.state !== "paused" || job) {
-          const result = retryFeatureJob({ store, createJob, makeJob: rewriteJobs ? makeRewrittenJob : undefined }, params.id);
+          const result = retryFeatureJob({ store, createJob, makeJob: rewriteJobs ? makeRewrittenJob : undefined }, params.id, note);
           if (!result.ok || !feature) return moved(result);
           return json(store.update(feature.id, recordDecision(feature, "try_again", note)) ?? result.feature);
         }
@@ -596,7 +601,7 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
             store.update(feature.id, { ...decided, ...CLEAR_PAUSE });
             if (!feature.branch) {
               if (!feature.plan || feature.plan.too_big) break;
-              return branchAndFirstJob(feature as Feature & { plan: FeaturePlan });
+              return branchAndFirstJob(feature as Feature & { plan: FeaturePlan }, note);
             }
             // The job that could not be made: the current one, or the one after it when the current one was approved.
             const current = feature.current_job ?? 1;
@@ -605,7 +610,7 @@ export function buildFeatureRoutes(options: JobsOptions | undefined, projects: {
             const index = entry?.outcome === "approved" ? current + 1 : current;
             const total = feature.plan && !feature.plan.too_big ? feature.plan.jobs.length : index;
             store.update(feature.id, { state: "running", current_job: index, progress: `job ${index} of ${total}` });
-            makeJobOf({ store, createJob, makeJob: rewriteJobs ? makeRewrittenJob : undefined }, feature.id, index);
+            makeJobOf({ store, createJob, makeJob: rewriteJobs ? makeRewrittenJob : undefined }, feature.id, index, note);
             return json(store.get(feature.id));
           }
         }

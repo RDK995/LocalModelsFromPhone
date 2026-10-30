@@ -7,7 +7,7 @@
 import { buildCodeMap } from "./codeMap";
 import { buildHandoffNote } from "./featureHandoff";
 import { latestEntriesByIndex, startFeatureJob, type FeatureJobDeps } from "./featureJobs";
-import { MAX_FEATURE_QUESTION_ATTEMPTS, type FeatureModelChat } from "./featureQuestions";
+import { MAX_FEATURE_QUESTION_ATTEMPTS, withTryAgainNote, type FeatureModelChat } from "./featureQuestions";
 import { featureCallLogger, type Feature } from "./featureStore";
 import type { FeatureJobRequestRecord, Job } from "./jobStore";
 import { withBranchCheckout } from "./worktree";
@@ -51,9 +51,10 @@ export interface FeatureRewriteDeps extends FeatureJobDeps {
 
 /**
  * Rewrites the request of planned job `index`, then makes the job. Throws, with words, when the job cannot be made (a failed
- * rewrite does not throw: the planned request is used). Does nothing when the feature is no longer running.
+ * rewrite does not throw: the planned request is used). Does nothing when the feature is no longer running. FR128: `tryAgainNote`,
+ * the owner's try-again note, is given to the rewrite call and kept on the job made, for its own model calls.
  */
-export async function makeFeatureJobWithRewrite(deps: FeatureRewriteDeps, featureId: string, index: number): Promise<void> {
+export async function makeFeatureJobWithRewrite(deps: FeatureRewriteDeps, featureId: string, index: number, tryAgainNote?: string): Promise<void> {
   const feature = deps.store.get(featureId);
   if (!feature) throw new Error("The feature can no longer be found.");
   const plan = feature.plan;
@@ -78,12 +79,15 @@ export async function makeFeatureJobWithRewrite(deps: FeatureRewriteDeps, featur
       { role: "system", content: FEATURE_REWRITE_INSTRUCTION },
       {
         role: "user",
-        content: [
-          `Project: ${feature.project}\nLanguage: ${feature.language}`,
-          `Handoff note (the feature so far):\n${note}`,
-          `Code map of the feature branch as it now is (files and the names in them):\n${codeMap || "(empty)"}`,
-          `The planned job request (job ${index} of ${plan.jobs.length}, "${planned.title}"):\n${planned.request}`,
-        ].join("\n\n"),
+        content: withTryAgainNote(
+          [
+            `Project: ${feature.project}\nLanguage: ${feature.language}`,
+            `Handoff note (the feature so far):\n${note}`,
+            `Code map of the feature branch as it now is (files and the names in them):\n${codeMap || "(empty)"}`,
+            `The planned job request (job ${index} of ${plan.jobs.length}, "${planned.title}"):\n${planned.request}`,
+          ].join("\n\n"),
+          tryAgainNote
+        ),
       },
     ];
     const still = () => {
@@ -123,5 +127,5 @@ export async function makeFeatureJobWithRewrite(deps: FeatureRewriteDeps, featur
   // a stopped or paused feature makes no job
   const current: Feature | null = deps.store.get(featureId);
   if (!current || current.state !== "running") return;
-  startFeatureJob(deps, featureId, index, { request, record: { planned_request: planned.request, request_rewrite: outcome, handoff_note: note } });
+  startFeatureJob(deps, featureId, index, { request, record: { planned_request: planned.request, request_rewrite: outcome, handoff_note: note } }, tryAgainNote);
 }

@@ -1,0 +1,10 @@
+commit: c4de3a4deec17c3dcf1883fc7e3309ae8208ff7d
+cwd: /Users/ryankenny/Projects/CodingHarnessv2/server
+command: bun test src/http/jobsStuckExits.test.ts src/http/featureJobsFullRun.test.ts
+bun test v1.4.0 (1381054db)
+
+ 8 pass
+ 0 fail
+ 91 expect() calls
+Ran 8 tests across 2 files. [32.47s]
+exit status: 0

@@ -60,7 +60,9 @@ export interface FeatureJobDeps {
     project: { name: string; language: string },
     request: string,
     feature: { id: string; index: number; total: number; branch: string; check_steps?: string[]; checks?: ProposedScenario[] },
-    featureRequest?: FeatureJobRequestRecord
+    featureRequest?: FeatureJobRequestRecord,
+    /** FR128: the owner's try-again note, given to every model call of the job; absent without one. */
+    tryAgainNote?: string
   ) => Job;
 }
 
@@ -70,7 +72,9 @@ export function startFeatureJob(
   featureId: string,
   index: number,
   /** FR105: the request to make the job with (rewritten or planned) and the fields recorded on it; without it, the planned request. */
-  made?: { request: string; record: FeatureJobRequestRecord }
+  made?: { request: string; record: FeatureJobRequestRecord },
+  /** FR128: the owner's try-again note for this job only; absent without one. */
+  note?: string
 ): { feature: Feature; job: Job } {
   const feature = deps.store.get(featureId);
   if (!feature) throw new Error("The feature can no longer be found.");
@@ -86,7 +90,8 @@ export function startFeatureJob(
     { name: feature.project, language: feature.language },
     made?.request ?? planned.request,
     { id: feature.id, index, total, branch: feature.branch, ...(checkSteps.length > 0 ? { check_steps: checkSteps } : {}), ...(ownChecks.length > 0 ? { checks: ownChecks } : {}) },
-    made?.record
+    made?.record,
+    note
   );
   const updated = deps.store.update(feature.id, {
     state: "running",
@@ -112,7 +117,7 @@ export interface FeatureApprovalDeps extends FeatureJobDeps {
   /** The project's folder by name, or null. */
   projectFolder: (name: string) => string | null;
   /** FR105: makes job `index` with the feature model's rewrite (never throws on a failed rewrite); only set with `featureRewrite`. */
-  makeJob?: (featureId: string, index: number) => Promise<unknown>;
+  makeJob?: (featureId: string, index: number, note?: string) => Promise<unknown>;
   /** FR107: runs the feature's checks on the feature branch's latest commit; only set with `featureChecks`. Never awaited by the approval. */
   runChecks?: (feature: Feature, afterJob: number) => Promise<FeatureCheckRun>;
 }
@@ -245,11 +250,11 @@ export async function onFeatureJobEnded(deps: { store: FeatureStore }, job: Job)
 
 export interface FeatureMoveDeps extends FeatureJobDeps {
   /** FR105: makes job `index` with the feature model's rewrite; only set with `featureRewrite`. */
-  makeJob?: (featureId: string, index: number) => Promise<unknown>;
+  makeJob?: (featureId: string, index: number, note?: string) => Promise<unknown>;
 }
 
 /** Makes job `index` of a running feature the way an approval makes the next one: in the background with the rewrite, else at once. */
-export function makeJobOf(deps: FeatureMoveDeps, featureId: string, index: number): void {
+export function makeJobOf(deps: FeatureMoveDeps, featureId: string, index: number, note?: string): void {
   const pauseUnmade = (error: unknown) =>
     void deps.store.update(featureId, {
       state: "paused",
@@ -260,11 +265,11 @@ export function makeJobOf(deps: FeatureMoveDeps, featureId: string, index: numbe
       pause_suggested: "try_again",
     });
   if (deps.makeJob) {
-    void deps.makeJob(featureId, index).catch(pauseUnmade);
+    void deps.makeJob(featureId, index, note).catch(pauseUnmade);
     return;
   }
   try {
-    startFeatureJob(deps, featureId, index);
+    startFeatureJob(deps, featureId, index, undefined, note);
   } catch (error) {
     pauseUnmade(error);
   }
@@ -290,14 +295,17 @@ function pausedFor(deps: { store: FeatureStore }, featureId: string, choice: "tr
   return { feature, paused: feature.paused_job };
 }
 
-/** FR106: try the paused job again: a new job for the same planned job, rewritten afresh from the feature branch's latest commit. */
-export function retryFeatureJob(deps: FeatureMoveDeps, featureId: string): FeatureMoveResult {
+/**
+ * FR106: try the paused job again: a new job for the same planned job, rewritten afresh from the feature branch's latest commit.
+ * FR128: `note`, the owner's try-again note, is given to the new job's rewrite and every model call of the new job only.
+ */
+export function retryFeatureJob(deps: FeatureMoveDeps, featureId: string, note?: string): FeatureMoveResult {
   const found = pausedFor(deps, featureId, "try_again");
   if (!("paused" in found)) return found;
   const { feature, paused } = found;
   const total = feature.plan && !feature.plan.too_big ? feature.plan.jobs.length : paused.index;
   deps.store.update(featureId, { state: "running", current_job: paused.index, progress: `job ${paused.index} of ${total}`, ...NO_PAUSE });
-  makeJobOf(deps, featureId, paused.index);
+  makeJobOf(deps, featureId, paused.index, note);
   return { ok: true, feature: deps.store.get(featureId) ?? feature };
 }
 

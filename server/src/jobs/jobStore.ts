@@ -301,6 +301,8 @@ export interface Job {
   request_rewrite?: RequestRewrite;
   /** FR105: the handoff note the rewrite was given (also given to the job's question and scenario calls). */
   handoff_note?: string;
+  /** FR128: on a feature job remade by try again with a note: the owner's note, given to every model call of this job; absent otherwise. */
+  try_again_note?: string;
   /** FR118: "red_green" on a job made under the red/green rule; absent on jobs made before it (old rule). */
   task_rule?: "red_green";
   /** FR118: each stage's result for red/green tasks, oldest first (`task` is the 0-based plan index, `attempt` the FR71 attempt); absent on older records and on old-rule jobs. */

@@ -8,6 +8,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "fs";
 import { dirname, join } from "path";
 import type { OllamaChatClient } from "../generations/manager";
 import type { OllamaChatRequest, OllamaChatResponse } from "../ollama/client";
+import { TRY_AGAIN_NOTE_PREFIX, withTryAgainNote } from "./featureQuestions";
 import { JOB_MODEL, JOB_NUM_CTX, JOB_NUM_PREDICT, MAX_JOB_MS, MAX_REFACTOR_TURNS, MAX_SETUP_MS, MAX_TASK_ATTEMPTS, MAX_TASK_TURNS, MAX_TASK_WALL_MS, logJobCall, replyRecord, requestRecord, REVIEW_REPLY_CLIP_CHARS, type JobCallLog, type ReplySink } from "./jobModel";
 import { FeatureLiveWords, LiveWords, type FeatureLiveWordsView, type LiveWordsView } from "./liveWords";
 import { QUESTIONS_SCHEMA, validateQuestions, type Question } from "./jobQuestions";
@@ -513,6 +514,8 @@ export class JobService {
   private featureJobEndedListener: ((job: Job) => Promise<void> | void) | null = null;
   /** FR94: the live words of each job's current or last model call (memory only). */
   private readonly liveWordsOf = new LiveWords();
+  /** FR128: each job's try-again note (null: none), read once from its record; a job's note never changes. */
+  private readonly tryAgainNotes = new Map<string, string | null>();
   /** FR117: the thinking and answer words of each feature's current or last feature-model call (memory only). */
   private readonly featureLiveWordsOf = new FeatureLiveWords();
   /** Per-job chain so a job's background steps and answers never interleave. */
@@ -718,7 +721,9 @@ export class JobService {
 
   create(project: { name: string; language: string }, request: string,
     feature?: { id: string; index: number; total: number; branch: string; check_steps?: string[]; checks?: ProposedScenario[] },
-    featureRequest?: FeatureJobRequestRecord
+    featureRequest?: FeatureJobRequestRecord,
+    /** FR128: the owner's try-again note for a feature job remade by try again; given to every model call of this job. */
+    tryAgainNote?: string
   ): Job {
     const at = now();
     const job: Job = {
@@ -757,6 +762,7 @@ export class JobService {
       ...(feature?.check_steps?.length ? { feature_check_steps: [...feature.check_steps] } : {}),
       ...(feature?.checks?.length ? { feature_checks: structuredClone(feature.checks) } : {}),
       ...(featureRequest ? { ...featureRequest } : {}),
+      ...(tryAgainNote ? { try_again_note: tryAgainNote } : {}),
     };
     if (featureRequest) {
       const rewritten = featureRequest.request_rewrite.outcome === "rewritten";
@@ -4067,6 +4073,23 @@ export class JobService {
     }
   }
 
+  /**
+   * FR128: every job model call passes through `chatLogged` or `chat` with its job (`live`); a job remade by try again with a note
+   * has the note added to the last user message of each of its requests. Without a note (or a job) the request is unchanged.
+   */
+  private withJobNote(request: OllamaChatRequest, live?: LiveCall): OllamaChatRequest {
+    if (!live) return request;
+    let note = this.tryAgainNotes.get(live.jobId);
+    if (note === undefined) {
+      note = this.store.load(live.jobId)?.try_again_note ?? null;
+      this.tryAgainNotes.set(live.jobId, note);
+    }
+    if (!note) return request;
+    const last = request.messages.map((m) => m.role).lastIndexOf("user");
+    if (last < 0) return { ...request, messages: [...request.messages, { role: "user", content: `${TRY_AGAIN_NOTE_PREFIX}${note}` }] };
+    return { ...request, messages: request.messages.map((m, i) => (i === last ? { ...m, content: withTryAgainNote(m.content, note) } : m)) };
+  }
+
   /** `chat` that also writes the FR41 log line for the request. */
   private async chatLogged(request: OllamaChatRequest, step: JobCallLog["step"], attempt: number, signal?: AbortSignal, sink?: ReplySink, live?: LiveCall, onLog?: (line: Record<string, unknown>) => void, featureId?: string, onThinking?: (thinking: string) => void): Promise<string> {
     const startedAt = Date.now();
@@ -4075,6 +4098,7 @@ export class JobService {
     let thinkingChars = 0;
     let last: Partial<OllamaChatResponse> | undefined;
     let outcome: JobCallLog["outcome"] = "error";
+    request = this.withJobNote(request, live);
     if (sink) sink.request = structuredClone(request);
     // FR94: the words so far are kept in memory for the job (never on the record or disk).
     if (live) this.liveWordsOf.start(live.jobId, live.step ?? step);
@@ -4139,6 +4163,7 @@ export class JobService {
 
   private async chat(request: OllamaChatRequest, signal?: AbortSignal, sink?: ReplySink, live?: Required<LiveCall>): Promise<string> {
     let content = "";
+    request = this.withJobNote(request, live);
     if (sink) sink.request = structuredClone(request);
     if (live) this.liveWordsOf.start(live.jobId, live.step);
     try {
