@@ -70,6 +70,8 @@ import {
   type JobsTab,
 } from "@/ui/jobsTabs";
 import {
+  ARROW_HIT_SLOP,
+  CARD_GAP,
   INITIAL_OPEN_CARDS,
   JOB_ROW_CHEVRON,
   REQUEST_MAX_LINES,
@@ -77,6 +79,8 @@ import {
   barPartStyle,
   cardArrow,
   cardJobRowStyle,
+  cardOpenPartStyle,
+  cardPressStyle,
   cardStyle,
   jobsBoxStyle,
   requestTextStyle,
@@ -281,8 +285,9 @@ export default function JobsScreen() {
               {tab === "features" && featureCards.map((card) => {
                 const open = openCards.has(card.id);
                 return (
-                  <View key={card.id} style={cardStyle(look)}>
+                  <View key={card.id} style={[cardStyle(look), { marginBottom: CARD_GAP }]}>
                     <TouchableOpacity
+                      style={cardPressStyle(open)}
                       onPress={() => router.push(`/feature/${card.id}`)}
                       accessibilityRole="button"
                       accessibilityLabel="Open feature"
@@ -294,6 +299,7 @@ export default function JobsScreen() {
                         </Text>
                         <TouchableOpacity
                           style={arrowBoxStyle(look)}
+                          hitSlop={ARROW_HIT_SLOP}
                           onPress={() => setOpenCards((o) => toggleOpenCard(o, card.id))}
                           accessibilityRole="button"
                           accessibilityLabel={open ? "Hide jobs" : "Show jobs"}
@@ -339,7 +345,7 @@ export default function JobsScreen() {
                       </View>
                     </TouchableOpacity>
                     {openCards.has(card.id) && (
-                      <>
+                      <View style={cardOpenPartStyle()}>
                         <View style={jobsBoxStyle(look)} testID={`feature-card-jobs-${card.id}`}>
                           {card.jobs.map((j) => {
                             const plannedKey = `${card.id}-${j.number}`;
@@ -369,7 +375,7 @@ export default function JobsScreen() {
                             );
                           })}
                         </View>
-                      </>
+                      </View>
                     )}
                   </View>
                 );

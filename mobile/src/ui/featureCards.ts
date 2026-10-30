@@ -156,16 +156,30 @@ export function barPartStyle(part: BarPart, look: CardLook): { backgroundColor: 
   return { backgroundColor: look.divider, opacity: 0.6 };
 }
 
-/** M63e: one tappable card: rounded border, padding, space below. */
+/** M63e: one card's frame: the rounded border around the press and the open part (no padding here, M63za). */
 export function cardStyle(look: CardLook) {
   return {
     borderWidth: 1,
     borderRadius: 12,
     borderColor: look.divider,
-    padding: 12,
-    marginBottom: 12,
   };
 }
+
+/** M63za (FR123): the card's padding, on the press so the press fills the closed card inside its border. */
+export const CARD_PADDING = 12;
+
+/** M63za (FR123): the press's padding; when open, the bottom padding is the open part's (cardOpenPartStyle). */
+export function cardPressStyle(open: boolean) {
+  return { padding: CARD_PADDING, paddingBottom: open ? 0 : CARD_PADDING };
+}
+
+/** M63za (FR123): the open part's sides and bottom, outside the press, as the card's padding was. */
+export function cardOpenPartStyle() {
+  return { paddingHorizontal: CARD_PADDING, paddingBottom: CARD_PADDING };
+}
+
+/** M63za (FR123): space below each card, kept outside the card's press. */
+export const CARD_GAP = 12;
 
 /** M63e: the one box that holds the open card's job rows. */
 export function jobsBoxStyle(look: CardLook) {
@@ -190,9 +204,17 @@ export function cardJobRowStyle(look: CardLook) {
   };
 }
 
+/** M63za (FR123): the arrow box's smallest height and width (points); the box stays small. */
+export const ARROW_BOX_MIN = 20;
+
+/** M63za (FR123): extra tap area around the arrow box, so box + slop is at least 44 points each way. */
+export const ARROW_HIT_SLOP = { top: 12, bottom: 12, left: 12, right: 12 } as const;
+
 /** M63za (FR123): the small arrow in the card's corner, drawn in a bordered box so it reads as a button. */
 export function arrowBoxStyle(look: CardLook) {
   return {
+    minHeight: ARROW_BOX_MIN,
+    minWidth: ARROW_BOX_MIN,
     borderWidth: 1,
     borderRadius: 8,
     borderColor: look.accent,

@@ -1,0 +1,10 @@
+commit: 214692d5cd2d513c6cff596316e46fd8c8285c08
+cwd: /Users/ryankenny/Projects/CodingHarnessv2/mobile
+command: bun test src/ui/featureCardWholeTap.test.ts src/app-routing/featureCardWholeTap.structure.test.ts src/ui/featureCardOneTap.test.ts src/app-routing/featureCardOneTap.structure.test.ts src/ui/featureCards.test.ts src/ui/featureCardsLook.test.ts src/app-routing/featureCards.structure.test.ts src/app-routing/featureCardsLook.structure.test.ts src/app-routing/featureProgressPopup.structure.test.ts src/ui/jobsOneProjectCards.test.ts
+bun test v1.4.0 (1381054db)
+
+ 73 pass
+ 0 fail
+ 246 expect() calls
+Ran 73 tests across 10 files. [20.00ms]
+exit status: 0

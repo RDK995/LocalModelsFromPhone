@@ -1,0 +1,59 @@
+bun test v1.4.0 (1381054db)
+
+src/ui/featureCardWholeTap.test.ts:
+
+# Unhandled error between tests
+-------------------------------
+SyntaxError: Export named 'cardOpenPartStyle' not found in module '/Users/ryankenny/Projects/CodingHarnessv2/mobile/src/ui/featureCards.ts'.
+-------------------------------
+
+
+src/app-routing/featureCardWholeTap.structure.test.ts:
+27 | 
+28 | describe("M63za-AC3: the whole closed card is the feature press", () => {
+29 |   it("M63za-AC3: the View that wraps the press carries the card's border (cardStyle)", () => {
+30 |     expect(wrapperStart).toBeGreaterThan(-1);
+31 |     expect(wrapperStart).toBeLessThan(pressStart);
+32 |     expect(card.slice(wrapperStart, pressStart)).toMatch(/cardStyle\(look\)/);
+                                                      ^
+error: expect(received).toMatch(expected)
+
+Expected substring or pattern: /cardStyle\(look\)/
+Received: "<View key={card.id} style={{ marginBottom: CARD_GAP }}>\n                    "
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/mobile/src/app-routing/featureCardWholeTap.structure.test.ts:32:50)
+(fail) M63za-AC3: the whole closed card is the feature press > M63za-AC3: the View that wraps the press carries the card's border (cardStyle) [0.17ms]
+32 |     expect(card.slice(wrapperStart, pressStart)).toMatch(/cardStyle\(look\)/);
+33 |   });
+34 | 
+35 |   it("M63za-AC3: the press carries the card's padding (cardPressStyle), not the wrapping View", () => {
+36 |     expect(pressStart).toBeGreaterThan(-1);
+37 |     expect(pressTag).toMatch(/style=\{cardPressStyle\(open\)\}/);
+                          ^
+error: expect(received).toMatch(expected)
+
+Expected substring or pattern: /style=\{cardPressStyle\(open\)\}/
+Received: "<TouchableOpacity\n                      style={cardStyle(look)}\n                      onPress={() => router.push(`/feature/${card.id}`)}\n                      accessibilityRole=\"button\"\n                      accessibilityLabel=\"Open feature\"\n                      testID={`feature-card-${card.id}`}\n                    "
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/mobile/src/app-routing/featureCardWholeTap.structure.test.ts:37:22)
+(fail) M63za-AC3: the whole closed card is the feature press > M63za-AC3: the press carries the card's padding (cardPressStyle), not the wrapping View [0.08ms]
+45 |     expect(card.slice(pressStart, pressClose)).toMatch(/feature-card-bar-\$\{card\.id\}/);
+46 |   });
+47 | 
+48 |   it("M63za-AC3: the open jobs box lies after the press, inside the bordered View, with the open part's padding", () => {
+49 |     expect(jobs).toBeGreaterThan(pressClose);
+50 |     expect(openPart).toBeGreaterThan(pressClose);
+                          ^
+error: expect(received).toBeGreaterThan(expected)
+
+Expected: > 3419
+Received: -1
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/mobile/src/app-routing/featureCardWholeTap.structure.test.ts:50:22)
+(fail) M63za-AC3: the whole closed card is the feature press > M63za-AC3: the open jobs box lies after the press, inside the bordered View, with the open part's padding [0.07ms]
+
+ 62 pass
+ 4 fail
+ 1 error
+ 218 expect() calls
+Ran 66 tests across 10 files. [18.00ms]
