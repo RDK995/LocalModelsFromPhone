@@ -43,9 +43,9 @@ describe("jobs.tsx Features tab card look (FR109 Look)", () => {
     expect(card).toMatch(/cardStyle\(look\)/);
   });
 
-  it("M63e-AC1: inside the toggle: title, arrow, request, bar, status row, hint (FR111: no project)", () => {
+  it("M63e-AC1: inside the card press: title, arrow, request, bar, status row (M63za: no hint; FR111: no project)", () => {
     const pos = inOrder([
-      "feature-card-toggle-",
+      "feature-card-${card.id}",
       "feature-card-title-",
       "feature-card-arrow-",
       "cardArrow(",
@@ -55,10 +55,8 @@ describe("jobs.tsx Features tab card look (FR109 Look)", () => {
       "feature-card-state-",
       "feature-card-waiting-",
       "feature-card-checks-",
-      "feature-card-hint-",
-      "cardHint(card.jobs.length, open)",
     ]);
-    expect(pos.length).toBe(12);
+    expect(pos.length).toBe(10);
   });
 
   it("M63e-AC1: the request is grey, 2 lines, cut off with an ellipsis", () => {
@@ -83,17 +81,16 @@ describe("jobs.tsx Features tab card look (FR109 Look)", () => {
     expect(at("feature-card-waiting-")).toBeLessThan(at("feature-card-checks-"));
   });
 
-  it("M63e-AC1: the hint is small grey text from hintTextStyle", () => {
-    expect(card).toMatch(/hintTextStyle\(look\)/);
+  it("M63e-AC1: there is no hint line any more (M63za, FR123)", () => {
+    expect(card).not.toMatch(/hintTextStyle|cardHint|feature-card-hint-/);
   });
 
-  it("M63e-AC1: the whole closed card is one button that wraps everything down to the hint", () => {
-    const toggleProp = at("feature-card-toggle-");
+  it("M63e-AC1: the whole card top is one button that wraps everything down to the status row (M63za)", () => {
+    const toggleProp = at("testID={`feature-card-${card.id}`}");
     const tagStart = card.lastIndexOf("<TouchableOpacity", toggleProp);
     expect(card.slice(tagStart, toggleProp + 40)).toMatch(/accessibilityRole="button"/);
-    expect(card.slice(tagStart, toggleProp + 40)).toMatch(/accessibilityState=\{\{ expanded: open \}\}/);
-    const close = at("</TouchableOpacity>", at("feature-card-hint-"));
-    expect(close).toBeGreaterThan(at("feature-card-hint-"));
+    const close = at("</TouchableOpacity>", at("feature-card-checks-"));
+    expect(close).toBeGreaterThan(at("feature-card-checks-"));
     expect(close).toBeLessThan(at("feature-card-jobs-"));
   });
 
@@ -105,7 +102,7 @@ describe("jobs.tsx Features tab card look (FR109 Look)", () => {
   });
 
   it("M63e-AC2: job rows use cardJobRowStyle(look) and show chevron, number, name, state words", () => {
-    const row = card.slice(at("feature-card-job-${"), at("feature-card-open-"));
+    const row = card.slice(at("feature-card-job-${"), at("feature-card-planned-"));
     expect(card).toMatch(/cardJobRowStyle\(look\)/);
     expect(row).toMatch(/JOB_ROW_CHEVRON/);
     expect(row).toMatch(/j\.number/);
@@ -113,13 +110,9 @@ describe("jobs.tsx Features tab card look (FR109 Look)", () => {
     expect(row).toMatch(/j\.stateWords/);
   });
 
-  it("M63e-AC2: Open feature button comes after the jobs box, styled openFeatureButtonStyle/TextStyle", () => {
-    const open = at("feature-card-open-");
-    expect(open).toBeGreaterThan(at("feature-card-jobs-"));
-    expect(card).toMatch(/openFeatureButtonStyle\(look\)/);
-    expect(card).toMatch(/openFeatureButtonTextStyle\(look\)/);
-    expect(card.indexOf("openFeatureButtonStyle(look)")).toBeGreaterThan(at("feature-card-planned-"));
-    expect(card.includes("Open feature ›")).toBe(true);
+  it("M63e-AC2: there is no Open feature button below the jobs box (M63za, FR123)", () => {
+    expect(card).not.toMatch(/feature-card-open-|openFeatureButton/);
+    expect(card.includes("Open feature ›")).toBe(false);
   });
 
   it("M63e-AC3: behaviour hooks stay: cards from toFeatureCards, closed start, toggle, routes, planned view", () => {

@@ -32,8 +32,6 @@ import { useHeaderHeight } from "expo-router/react-navigation";
 import type { FeatureView, JobView, Project, QueueMode } from "@shared/api";
 import { useAppMode } from "@/ui/useAppMode";
 import { useLook } from "@/ui/useLook";
-import { FeatureProgressPopup } from "@/ui/FeatureProgressPopupView";
-import { openFeaturePopup } from "@/ui/featureProgressPopup";
 import { getToken } from "@/api/secureStoreToken";
 import { createAPIClient } from "@/api/expoFetchClient";
 import { showProjectsEntry } from "@/ui/projectsScreen";
@@ -75,15 +73,12 @@ import {
   INITIAL_OPEN_CARDS,
   JOB_ROW_CHEVRON,
   REQUEST_MAX_LINES,
+  arrowBoxStyle,
   barPartStyle,
   cardArrow,
-  cardHint,
   cardJobRowStyle,
   cardStyle,
-  hintTextStyle,
   jobsBoxStyle,
-  openFeatureButtonStyle,
-  openFeatureButtonTextStyle,
   requestTextStyle,
   toFeatureCards,
   toggleOpenCard,
@@ -112,7 +107,6 @@ export default function JobsScreen() {
   const [openCards, setOpenCards] = useState<ReadonlySet<string>>(() => new Set(INITIAL_OPEN_CARDS));
   const [openPlanned, setOpenPlanned] = useState<ReadonlySet<string>>(() => new Set());
   const [features, setFeatures] = useState<FeatureView[]>([]);
-  const [popupFeatureId, setPopupFeatureId] = useState<string | null>(null);
   const [featureDescription, setFeatureDescription] = useState("");
   const [featureError, setFeatureError] = useState<string | null>(null);
   const [isCreatingFeature, setIsCreatingFeature] = useState(false);
@@ -287,20 +281,27 @@ export default function JobsScreen() {
               {tab === "features" && featureCards.map((card) => {
                 const open = openCards.has(card.id);
                 return (
-                  <View key={card.id} style={cardStyle(look)} testID={`feature-card-${card.id}`}>
+                  <View key={card.id} style={cardStyle(look)}>
                     <TouchableOpacity
-                      onPress={() => setOpenCards((o) => toggleOpenCard(o, card.id))}
+                      onPress={() => router.push(`/feature/${card.id}`)}
                       accessibilityRole="button"
-                      accessibilityState={{ expanded: open }}
-                      testID={`feature-card-toggle-${card.id}`}
+                      accessibilityLabel="Open feature"
+                      testID={`feature-card-${card.id}`}
                     >
                       <View style={styles.cardTitleRow}>
                         <Text style={[styles.rowName, styles.cardTitle, font, { color: look.text }]} testID={`feature-card-title-${card.id}`}>
                           {card.title}
                         </Text>
-                        <Text style={[styles.cardArrow, font, { color: look.textSecondary }]} testID={`feature-card-arrow-${card.id}`}>
-                          {cardArrow(open)}
-                        </Text>
+                        <TouchableOpacity
+                          style={arrowBoxStyle(look)}
+                          onPress={() => setOpenCards((o) => toggleOpenCard(o, card.id))}
+                          accessibilityRole="button"
+                          accessibilityLabel={open ? "Hide jobs" : "Show jobs"}
+                          accessibilityState={{ expanded: open }}
+                          testID={`feature-card-arrow-${card.id}`}
+                        >
+                          <Text style={[styles.cardArrow, font, { color: look.textSecondary }]}>{cardArrow(open)}</Text>
+                        </TouchableOpacity>
                       </View>
                       <Text
                         numberOfLines={REQUEST_MAX_LINES}
@@ -321,19 +322,9 @@ export default function JobsScreen() {
                       </View>
                       <View style={{ flexDirection: "row", justifyContent: "space-between" }} testID={`feature-card-status-row-${card.id}`}>
                         <View style={styles.cardStatusLeft}>
-                          <TouchableOpacity
-                            onPress={() => {
-                              openFeaturePopup();
-                              setPopupFeatureId(card.id);
-                            }}
-                            accessibilityRole="button"
-                            accessibilityLabel="Show progress"
-                            testID={`feature-card-state-button-${card.id}`}
-                          >
-                            <Text style={[styles.rowMeta, font, { color: look.accent }]} testID={`feature-card-state-${card.id}`}>
-                              {card.stateWords}
-                            </Text>
-                          </TouchableOpacity>
+                          <Text style={[styles.rowMeta, font, { color: look.accent }]} testID={`feature-card-state-${card.id}`}>
+                            {card.stateWords}
+                          </Text>
                           {card.waitingWords !== null && (
                             <Text style={[styles.rowMeta, font, { color: look.danger }]} testID={`feature-card-waiting-${card.id}`}>
                               {card.waitingWords}
@@ -346,9 +337,6 @@ export default function JobsScreen() {
                           </Text>
                         )}
                       </View>
-                      <Text style={[styles.cardHint, font, hintTextStyle(look)]} testID={`feature-card-hint-${card.id}`}>
-                        {cardHint(card.jobs.length, open)}
-                      </Text>
                     </TouchableOpacity>
                     {openCards.has(card.id) && (
                       <>
@@ -381,14 +369,6 @@ export default function JobsScreen() {
                             );
                           })}
                         </View>
-                        <TouchableOpacity
-                          style={openFeatureButtonStyle(look)}
-                          onPress={() => router.push(`/feature/${card.id}`)}
-                          accessibilityRole="button"
-                          testID={`feature-card-open-${card.id}`}
-                        >
-                          <Text style={[font, openFeatureButtonTextStyle(look)]}>Open feature ›</Text>
-                        </TouchableOpacity>
                       </>
                     )}
                   </View>
@@ -545,7 +525,6 @@ export default function JobsScreen() {
           </View>
         )}
       </KeyboardAvoidingView>
-      <FeatureProgressPopup featureId={popupFeatureId} onClose={() => setPopupFeatureId(null)} client={clientRef.current} />
     </SafeAreaView>
   );
 }
@@ -568,9 +547,8 @@ const styles = StyleSheet.create({
   barPart: { flex: 1, height: 8, borderRadius: 4, marginRight: 4 },
   cardTitleRow: { flexDirection: "row", alignItems: "center" },
   cardTitle: { flex: 1 },
-  cardArrow: { fontSize: 16, marginLeft: 8 },
+  cardArrow: { fontSize: 16 },
   cardStatusLeft: { flexShrink: 1 },
-  cardHint: { marginTop: 6 },
   cardJobName: { flex: 1, marginLeft: 8 },
   cardJobChevron: { marginLeft: 8, fontSize: 18 },
   link: { padding: 16, alignSelf: "center" },

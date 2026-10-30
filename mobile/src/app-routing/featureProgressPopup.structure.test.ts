@@ -25,14 +25,13 @@ describe("M63t-AC1: feature screen state line", () => {
 });
 
 describe("M63t-AC1: Features tab card state words", () => {
-  it("are their own button and the card press is unchanged", () => {
-    const b = jobs.indexOf("feature-card-state-button-${card.id}");
+  it("are plain text (M63za, FR123) and the corner arrow toggles the jobs", () => {
     const t = jobs.indexOf("feature-card-state-${card.id}");
-    expect(b).toBeGreaterThan(-1);
-    expect(t).toBeGreaterThan(b);
-    expect(jobs.includes("<FeatureProgressPopup")).toBe(true);
+    expect(t).toBeGreaterThan(-1);
+    expect(jobs.includes("feature-card-state-button-${card.id}")).toBe(false);
+    expect(jobs.includes("<FeatureProgressPopup")).toBe(false);
     expect(jobs.includes("setOpenCards((o) => toggleOpenCard(o, card.id))")).toBe(true);
-    expect(jobs.includes("feature-card-toggle-${card.id}")).toBe(true);
+    expect(jobs.includes("feature-card-arrow-${card.id}")).toBe(true);
     expect(jobs.includes("feature-card-title-${card.id}")).toBe(true);
   });
 });
@@ -43,15 +42,15 @@ describe("M63t-AC1: FeatureProgressPopup", () => {
       "closeFeaturePopup(",
       "createFeaturePopupPoller(",
       "getFeatureLive(",
-      "getFeatureCommentary(",
-      "featureCommentaryLines(",
       "nextFeatureLiveWindow(",
       "poller.start()",
       "poller.stop()",
     ]) {
       expect(popup.includes(f)).toBe(true);
     }
-    for (const id of ["popup", "close", "commentary", "live"]) {
+    expect(popup.includes("getFeatureCommentary(")).toBe(false);
+    expect(popup.includes("featureCommentaryLines(")).toBe(false);
+    for (const id of ["popup", "close", "live"]) {
       expect(popup.includes(`testID="feature-progress-${id}"`)).toBe(true);
     }
   });

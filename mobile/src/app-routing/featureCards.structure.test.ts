@@ -19,7 +19,7 @@ describe("jobs.tsx Features tab cards (FR109)", () => {
     for (const id of ["card", "card-title", "card-bar", "card-part", "card-state", "card-checks", "card-waiting"]) {
       expect(s.includes(`feature-${id}-\${`)).toBe(true);
     }
-    expect(s).toMatch(/feature-card-toggle-\$\{/);
+    expect(s).toMatch(/feature-card-arrow-\$\{/);
   });
 
   it("M63c-AC1: open set starts from INITIAL_OPEN_CARDS in useState and is never stored", () => {
@@ -27,10 +27,10 @@ describe("jobs.tsx Features tab cards (FR109)", () => {
     expect(s).not.toMatch(/AsyncStorage|SecureStore|setItem/);
   });
 
-  it("M63c-AC2: the header toggle calls toggleOpenCard", () => {
-    const toggle = s.indexOf("feature-card-toggle-");
+  it("M63c-AC2: the corner arrow (M63za: no longer the whole header) calls toggleOpenCard", () => {
+    const toggle = s.indexOf("feature-card-arrow-${card.id}");
     expect(toggle).toBeGreaterThan(-1);
-    expect(s.slice(Math.max(0, toggle - 250), toggle)).toMatch(/toggleOpenCard\(/);
+    expect(s.slice(Math.max(0, toggle - 400), toggle)).toMatch(/toggleOpenCard\(/);
   });
 
   it("M63c-AC2: the job list shows only when open; job rows open the job screen", () => {
@@ -47,11 +47,11 @@ describe("jobs.tsx Features tab cards (FR109)", () => {
     expect(s).toMatch(/useState<ReadonlySet<string>>\(\(\) => new Set\(\)\)/);
   });
 
-  it("M63c-AC3: Open feature button pushes the feature screen", () => {
-    const open = s.indexOf("feature-card-open-");
+  it("M63c-AC3: a tap on the card (M63za: no Open feature button) pushes the feature screen", () => {
+    const open = s.indexOf("testID={`feature-card-${card.id}`}");
     expect(open).toBeGreaterThan(-1);
     expect(s.slice(Math.max(0, open - 250), open)).toMatch(/router\.push\(`\/feature\/\$\{card\.id\}`\)/);
-    expect(s.includes("Open feature ›")).toBe(true);
+    expect(s.includes("Open feature ›")).toBe(false);
   });
 
   it("M63c-AC1: features-empty words stay", () => {

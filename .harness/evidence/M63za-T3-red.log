@@ -1,0 +1,73 @@
+bun test v1.4.0 (1381054db)
+
+src/ui/featureCardOneTap.test.ts:
+
+# Unhandled error between tests
+-------------------------------
+SyntaxError: Export named 'arrowBoxStyle' not found in module '/Users/ryankenny/Projects/CodingHarnessv2/mobile/src/ui/featureCards.ts'.
+-------------------------------
+
+
+src/app-routing/featureCardOneTap.structure.test.ts:
+25 | }
+26 | 
+27 | describe("M63za-AC3: Features tab card is one tap to the feature screen", () => {
+28 |   it("M63za-AC3: the card's outer press pushes the feature screen and does not toggle", () => {
+29 |     const outer = touchableWith(card, "testID={`feature-card-${card.id}`}");
+30 |     expect(outer).toMatch(/router\.push\(`\/feature\/\$\{card\.id\}`\)/);
+                       ^
+error: expect(received).toMatch(expected)
+
+Expected substring or pattern: /router\.push\(`\/feature\/\$\{card\.id\}`\)/
+Received: ""
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/mobile/src/app-routing/featureCardOneTap.structure.test.ts:30:19)
+(fail) M63za-AC3: Features tab card is one tap to the feature screen > M63za-AC3: the card's outer press pushes the feature screen and does not toggle [0.27ms]
+33 |   });
+34 | 
+35 |   it("M63za-AC3: a boxed arrow inside the title row toggles the job list", () => {
+36 |     const arrow = touchableWith(card, "feature-card-arrow-${card.id}");
+37 |     expect(arrow).toMatch(/toggleOpenCard\(o, card\.id\)/);
+38 |     expect(arrow).toMatch(/arrowBoxStyle\(look\)/);
+                       ^
+error: expect(received).toMatch(expected)
+
+Expected substring or pattern: /arrowBoxStyle\(look\)/
+Received: "<TouchableOpacity\n                      onPress={() => setOpenCards((o) => toggleOpenCard(o, card.id))}\n                      accessibilityRole=\"button\"\n                      accessibilityState={{ expanded: open }}\n                      testID={`feature-card-toggle-${card.id}`}\n                    >\n                      <View style={styles.cardTitleRow}>\n                        <Text style={[styles.rowName, styles.cardTitle, font, { color: look.text }]} testID={`feature-card-title-${card.id}`}>\n                          {card.title}\n                        </Text>\n                        <Text style={[styles.cardArrow, font, { color: look.textSecondary }]} testID={`feature-card-arrow-${card.id}`}>"
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/mobile/src/app-routing/featureCardOneTap.structure.test.ts:38:19)
+(fail) M63za-AC3: Features tab card is one tap to the feature screen > M63za-AC3: a boxed arrow inside the title row toggles the job list [0.12ms]
+43 |     expect(arrowAt).toBeLessThan(card.indexOf("feature-card-request-"));
+44 |     expect(card.slice(arrowAt)).toMatch(/^[^]*?cardArrow\(open\)/);
+45 |   });
+46 | 
+47 |   it("M63za-AC3: no Open feature button, no hint line, no state button, no pop-up on this screen", () => {
+48 |     expect(s.includes("Open feature ›")).toBe(false);
+                                              ^
+error: expect(received).toBe(expected)
+
+Expected: false
+Received: true
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/mobile/src/app-routing/featureCardOneTap.structure.test.ts:48:42)
+(fail) M63za-AC3: Features tab card is one tap to the feature screen > M63za-AC3: no Open feature button, no hint line, no state button, no pop-up on this screen [0.06ms]
+56 |   it("M63za-AC3: the state words are plain text, not inside a button of their own", () => {
+57 |     const t = card.indexOf("feature-card-state-${card.id}");
+58 |     expect(t).toBeGreaterThan(-1);
+59 |     expect(card.slice(card.lastIndexOf("<Text", t), t)).toMatch(/^<Text/);
+60 |     const before = card.slice(card.indexOf("feature-card-status-row-"), t);
+61 |     expect(before.includes("<TouchableOpacity")).toBe(false);
+                                                      ^
+error: expect(received).toBe(expected)
+
+Expected: false
+Received: true
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/mobile/src/app-routing/featureCardOneTap.structure.test.ts:61:50)
+(fail) M63za-AC3: Features tab card is one tap to the feature screen > M63za-AC3: the state words are plain text, not inside a button of their own [0.07ms]
+
+ 2 pass
+ 5 fail
+ 1 error
+ 16 expect() calls
+Ran 7 tests across 2 files. [14.00ms]

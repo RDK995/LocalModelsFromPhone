@@ -140,12 +140,6 @@ export function cardArrow(open: boolean): string {
   return open ? "▾" : "▸";
 }
 
-/** M63e: the small grey hint under the card's rows. */
-export function cardHint(jobCount: number, open: boolean): string {
-  if (open) return "Tap to hide its jobs";
-  return jobCount === 1 ? "Tap to show its 1 job" : `Tap to show its ${jobCount} jobs`;
-}
-
 /** M63e: each job row inside the open card is at least this tall. */
 export const CARD_JOB_ROW_MIN_HEIGHT = 44;
 
@@ -196,21 +190,16 @@ export function cardJobRowStyle(look: CardLook) {
   };
 }
 
-/** M63e: the "Open feature ›" button under the jobs box. */
-export function openFeatureButtonStyle(look: CardLook) {
+/** M63za (FR123): the small arrow in the card's corner, drawn in a bordered box so it reads as a button. */
+export function arrowBoxStyle(look: CardLook) {
   return {
     borderWidth: 1,
     borderRadius: 8,
     borderColor: look.accent,
-    minHeight: 44,
-    alignItems: "center" as const,
-    justifyContent: "center" as const,
-    marginTop: 8,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    marginLeft: 8,
   };
-}
-
-export function openFeatureButtonTextStyle(look: CardLook) {
-  return { color: look.accent, fontWeight: "600" as const };
 }
 
 /** M63e: the feature's request, grey. */

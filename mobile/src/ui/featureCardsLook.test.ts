@@ -8,15 +8,13 @@ import {
   CARD_JOB_ROW_MIN_HEIGHT,
   JOB_ROW_CHEVRON,
   REQUEST_MAX_LINES,
+  arrowBoxStyle,
   barPartStyle,
   cardArrow,
-  cardHint,
   cardJobRowStyle,
   cardStyle,
   hintTextStyle,
   jobsBoxStyle,
-  openFeatureButtonStyle,
-  openFeatureButtonTextStyle,
   requestTextStyle,
   toFeatureCards,
   type CardLook,
@@ -57,10 +55,8 @@ describe("M63e-AC1: closed card content", () => {
     expect(cardArrow(true)).toBe("▾");
   });
 
-  it("M63e-AC1: hint words for closed (3 jobs, 1 job) and open", () => {
-    expect(cardHint(3, false)).toBe("Tap to show its 3 jobs");
-    expect(cardHint(1, false)).toBe("Tap to show its 1 job");
-    expect(cardHint(3, true)).toBe("Tap to hide its jobs");
+  it("M63e-AC1: the card has no hint words any more (M63za, FR123: the boxed arrow replaces them)", () => {
+    expect(Object.keys(require("./featureCards"))).not.toContain("cardHint");
   });
 
   it("M63e-AC1: bar parts are three clearly different shades from look fields", () => {
@@ -109,11 +105,10 @@ describe("M63e-AC2: open card content", () => {
     expect(JOB_ROW_CHEVRON).toBe("›");
   });
 
-  it("M63e-AC2: Open feature button is bordered with teal text", () => {
-    const b = openFeatureButtonStyle(look);
+  it("M63e-AC2: the arrow button in the corner is bordered (replaces the Open feature button, M63za)", () => {
+    const b = arrowBoxStyle(look);
     expect(b.borderWidth).toBeGreaterThanOrEqual(1);
     expect(b.borderRadius).toBeGreaterThan(0);
-    expect(b.minHeight).toBeGreaterThanOrEqual(44);
-    expect(openFeatureButtonTextStyle(look).color).toBe(look.accent);
+    expect(Object.keys(require("./featureCards"))).not.toContain("openFeatureButtonStyle");
   });
 });
