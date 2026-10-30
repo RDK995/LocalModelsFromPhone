@@ -1,0 +1,11 @@
+commit: d270ed88dadca7f849c87f591f34c77606d26f84
+command: cd mobile && bun test src/app-routing/keyboardHandling.test.ts src/app-routing/keyboardAboveBox.structure.test.ts && bun run typecheck
+bun test v1.4.0 (1381054db)
+
+ 26 pass
+ 0 fail
+ 136 expect() calls
+Ran 26 tests across 2 files. [13.00ms]
+test-exit: 0
+$ tsc --noEmit
+typecheck-exit: 0

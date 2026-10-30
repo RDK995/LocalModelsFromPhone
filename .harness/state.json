@@ -45498,10 +45498,10 @@
         "FR124"
       ],
       "traces": "FR124, AC125, AC126",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "d270ed88dadca7f849c87f591f34c77606d26f84 on m63zb-keyboard-safe-text-boxes",
       "as_built": null,
       "criteria": [
         {
@@ -45517,7 +45517,56 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M63zb-T1",
+          "title": "keyboard keeps the box being typed into, and its text, above the keyboard on every text-box screen",
+          "packet": ".harness/tasks/M63zb-T1.md",
+          "routing": {
+            "tier": "Top",
+            "model": "opus",
+            "reason_code": "NO_TEST_ORACLE",
+            "detail": "unclear live bug: all 7 screens already use KeyboardAvoidingView yet job screen box hidden; root cause unknown; tests can only be static source checks"
+          },
+          "attempts": [
+            {
+              "attempt": 4,
+              "tier": "Top",
+              "model": "opus",
+              "result": "PASS",
+              "verifier": "PASS",
+              "evidence": ".harness/evidence/M63zb-T1-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED"
+        },
+        {
+          "id": "M63zb-T3",
+          "title": "a growing multi-line box keeps its newest typed line above the keyboard on the scroll screens",
+          "packet": ".harness/tasks/M63zb-T3.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "follow-on to T1 (worker reported growing multi-line boxes are not re-scrolled); not easily verified, static tests only"
+          },
+          "attempts": [],
+          "status": "IN_PROGRESS"
+        },
+        {
+          "id": "M63zb-T2",
+          "title": "batch typechecks and full server/mobile suites with counts (AC126)",
+          "packet": ".harness/tasks/M63zb-T2.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "run commands and save logs; no source change"
+          },
+          "attempts": [],
+          "status": "TODO"
+        }
+      ],
       "reviews": [],
       "findings": [],
       "validation": [],

@@ -15,7 +15,6 @@ import {
   ScrollView,
   TouchableWithoutFeedback,
   Keyboard,
-  Platform,
 } from "react-native";
 import { useRouter } from "expo-router";
 import { useHeaderHeight } from "expo-router/react-navigation";
@@ -52,15 +51,20 @@ export default function SetupScreen() {
     }
   };
 
+  // FR124: the text box here sits inside the ScrollView, so the ScrollView
+  // (automaticallyAdjustKeyboardInsets) scrolls the focused box and its text
+  // above the keyboard. Padding here as well would lift by the keyboard twice,
+  // and padding alone only shrank the screen, leaving a low box hidden.
   return (
     <KeyboardAvoidingView
       style={styles.flex}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
+      enabled={false}
       keyboardVerticalOffset={headerHeight}
     >
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
         keyboardDismissMode="on-drag"
       >
         <TouchableWithoutFeedback onPress={Keyboard.dismiss}>

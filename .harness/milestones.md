@@ -2635,7 +2635,7 @@ a175dd3f72fbf28e304cb12ec9de1f538c3561e4 on m63za-theme-steps-popup-card
 
 ## M63zb — On every phone screen with a text box the box stays above the keyboard, and the batch's full server and mobile suites pass
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -2655,6 +2655,8 @@ C1, C4, C16
 - [ ] **M63zb-AC2**: End of batch (AC126): `cd server && bun run typecheck` and the full server suite (run in foreground groups, never backgrounded), and `cd mobile && bun run typecheck` and the full mobile `bun test` suite, pass with counts recorded; every existing test edited since M63x's Baseline pins the behaviour FR121-FR128 replace (as listed in AC126) and is listed by file and test name in Evidence, and no other existing test was edited without the owner's OK.
 
 ### Baseline
+
+d270ed88dadca7f849c87f591f34c77606d26f84 on m63zb-keyboard-safe-text-boxes
 
 ### Evidence
 
