@@ -18,6 +18,8 @@ function parts(p: LineParts, look: Look, key: number): React.ReactNode[] {
 
 export const STEP_WORD_COLUMN_WIDTH = 52;
 export const STEP_TEXT_OPACITY = 0.85;
+/** A job's description and "Builds on" line read dimmer than the checks' step text. */
+export const JOB_DETAIL_OPACITY = 0.7;
 
 /** One check as its own rounded box: the name in bold, then a row per step with the step word in a fixed column. */
 export function CheckText({

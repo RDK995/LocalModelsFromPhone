@@ -40,3 +40,17 @@ describe("M63zc-AC2: the check box", () => {
     expect(section).toContain("testID={testID}");
   });
 });
+
+describe("M63zc-AC1/AC2: CheckText and SectionLabel shape", () => {
+  it("M63zc-AC2: the caller's style comes first in each Text style array", () => {
+    const arrays = checkText.match(/style=\{\[[^\]]*\]\}/g) ?? [];
+    expect(arrays.length).toBe(3);
+    for (const a of arrays) expect(a.startsWith("style={[style, {")).toBe(true);
+  });
+  it("M63zc-AC1: the step word Text renders for every row, empty when there is no word", () => {
+    expect(checkText).toContain('{row.word ?? ""}');
+  });
+  it("M63zc-AC2: SectionLabel body does not contain CHECKS", () => {
+    expect(section.includes("CHECKS")).toBe(false);
+  });
+});

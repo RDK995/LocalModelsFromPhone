@@ -25,7 +25,7 @@ describe("M63l-AC2: feature/[id].tsx job checks", () => {
 
   it("M63l-AC2: the checks label sits in the Jobs section", () => {
     const jobs = s.indexOf("testID=\"feature-jobs\"");
-    expect(s.slice(jobs).includes("Checks:")).toBe(true);
+    expect(s.slice(jobs).includes("CHECKS · ")).toBe(true);
   });
 
   it("M63l-AC2: the row still pushes /job/<id>", () => {

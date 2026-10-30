@@ -23,7 +23,7 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useHeaderHeight } from "expo-router/react-navigation";
 import type { FeatureView } from "@shared/api";
 import { useLook } from "@/ui/useLook";
-import { CheckText } from "@/ui/CheckStepsText";
+import { CheckText, JOB_DETAIL_OPACITY, SectionLabel } from "@/ui/CheckStepsText";
 import { FeatureProgressPopup } from "@/ui/FeatureProgressPopupView";
 import { openFeaturePopup } from "@/ui/featureProgressPopup";
 import { getToken } from "@/api/secureStoreToken";
@@ -365,9 +365,13 @@ export default function FeatureScreen() {
                       <Text style={[styles.planTitle, font, { color: look.text }]}>
                         {`${j.number}. ${j.title}`}
                       </Text>
-                      <Text style={[styles.line, font, { color: look.textSecondary }]}>{j.request}</Text>
+                      <Text style={[styles.line, font, { color: look.textSecondary, opacity: JOB_DETAIL_OPACITY }]}>
+                        {j.request}
+                      </Text>
                       {j.buildsOn !== null && (
-                        <Text style={[styles.line, font, { color: look.textSecondary }]}>{j.buildsOn}</Text>
+                        <Text style={[styles.line, font, { color: look.textSecondary, opacity: JOB_DETAIL_OPACITY }]}>
+                          {j.buildsOn}
+                        </Text>
                       )}
                       {noCheck.has(j.number) && (
                         <Text
@@ -378,14 +382,19 @@ export default function FeatureScreen() {
                         </Text>
                       )}
                       {(noCheck.has(j.number) ? [] : (jobChecks?.get(j.number) ?? [])).length > 0 && (
-                        <Text style={[styles.line, font, { color: look.text }]}>Checks:</Text>
+                        <SectionLabel
+                          text={`CHECKS · ${(jobChecks?.get(j.number) ?? []).length}`}
+                          look={look}
+                          style={styles.line}
+                          testID={`feature-plan-job-${j.number}-checks-label`}
+                        />
                       )}
                       {(noCheck.has(j.number) ? [] : (jobChecks?.get(j.number) ?? [])).map((t, i) => (
                         <CheckText
                           key={i}
                           text={t}
                           look={look}
-                          style={[styles.line, font, { color: look.textSecondary }]}
+                          style={[styles.line, font]}
                           testID={`feature-plan-job-${j.number}-check-${i}`}
                         />
                       ))}
@@ -459,7 +468,7 @@ export default function FeatureScreen() {
                   key={i}
                   text={r.text}
                   look={look}
-                  style={[styles.line, font, { color: look.textSecondary }]}
+                  style={[styles.line, font]}
                   testID={`feature-check-${i}`}
                 />
               ))}
@@ -587,7 +596,7 @@ export default function FeatureScreen() {
                     onPress={() => router.push(`/job/${r.id}`)}
                     testID={`feature-job-${r.number}`}
                   >
-                    <Text style={[font, { color: look.segmentText }]}>{r.label}</Text>
+                    <Text style={[styles.planTitle, font, { color: look.segmentText }]}>{r.label}</Text>
                   </TouchableOpacity>
                   {noCheck.has(r.number) && (
                     <Text
@@ -598,14 +607,19 @@ export default function FeatureScreen() {
                     </Text>
                   )}
                   {(noCheck.has(r.number) ? [] : (runJobChecks?.get(r.number) ?? [])).length > 0 && (
-                    <Text style={[styles.line, font, { color: look.text }]}>Checks:</Text>
+                    <SectionLabel
+                      text={`CHECKS · ${(runJobChecks?.get(r.number) ?? []).length}`}
+                      look={look}
+                      style={styles.line}
+                      testID={`feature-job-${r.number}-checks-label`}
+                    />
                   )}
                   {(noCheck.has(r.number) ? [] : (runJobChecks?.get(r.number) ?? [])).map((t, i) => (
                     <CheckText
                       key={i}
                       text={t}
                       look={look}
-                      style={[styles.line, font, { color: look.textSecondary }]}
+                      style={[styles.line, font]}
                       testID={`feature-job-${r.number}-check-${i}`}
                     />
                   ))}
@@ -644,7 +658,7 @@ const styles = StyleSheet.create({
   button: { marginTop: 12, borderRadius: 8, padding: 14, alignItems: "center" },
   buttonText: { fontSize: 16, fontWeight: "600" },
   planJob: { marginBottom: 10 },
-  planTitle: { fontSize: 15, fontWeight: "600" },
+  planTitle: { fontSize: 17, fontWeight: "700" },
   checksHeading: { marginTop: 12 },
   dimmed: { opacity: 0.4 },
 });
