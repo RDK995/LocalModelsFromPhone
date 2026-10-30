@@ -440,12 +440,31 @@ export interface JobActions {
   sendBack: boolean;
 }
 
-/** Follows the server: stop only a running job; resume only stopped or interrupted; send back stuck or ready; throw away those and holding jobs. */
+/**
+ * Follows the Mac: each action is offered only when the Mac served `actions` saying it would accept it
+ * (FR127). An older Mac serves none, so the state-only rule applies: stop only a running job; resume only
+ * stopped or interrupted; send back stuck or ready; throw away those and holding jobs.
+ */
 export function jobActions(job: JobView): JobActions {
+  if (job.actions !== undefined) {
+    const a = job.actions;
+    return { stop: a.stop, resume: a.resume, throwAway: a.throw_away, sendBack: a.send_back };
+  }
   const s = job.state;
   const holding = s === "stopped" || s === "interrupted";
   const review = s === "stuck" || s === "ready_for_sign_off";
   return { stop: s === "running", resume: holding, throwAway: holding || review, sendBack: review };
+}
+
+export const STUCK_FEATURE_LINE =
+  "This job belongs to its feature and got stuck before its work started. Open the feature to try again.";
+
+/** FR127: a feature job stuck before it had a work space is retried from its feature; null for every other job. */
+export function stuckFeatureJobLink(
+  job: Pick<JobView, "feature" | "state" | "work_started">
+): { line: string; featureId: string } | null {
+  if (job.feature === undefined || job.state !== "stuck" || job.work_started !== false) return null;
+  return { line: STUCK_FEATURE_LINE, featureId: job.feature.id };
 }
 
 export interface StuckModel {

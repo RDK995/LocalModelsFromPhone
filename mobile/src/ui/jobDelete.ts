@@ -14,7 +14,9 @@ export const DELETABLE_STATES: readonly JobState[] = [
   "clarifying", "waiting_for_you", "queued", "stuck", "stopped", "thrown_away", "not_agreed",
 ];
 
-export function canDelete(job: Pick<JobView, "state">): boolean {
+/** Follows the Mac's served `actions.delete` when present (FR127); otherwise the state-only rule. */
+export function canDelete(job: Pick<JobView, "state" | "actions">): boolean {
+  if (job.actions !== undefined) return job.actions.delete;
   return DELETABLE_STATES.includes(job.state);
 }
 

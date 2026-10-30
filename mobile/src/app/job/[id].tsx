@@ -53,6 +53,7 @@ import {
   resume,
   sendBack,
   stop,
+  stuckFeatureJobLink,
   stuckView,
   submitAnswers,
   throwAwayPrompt,
@@ -260,6 +261,7 @@ export default function JobScreen() {
   const libStep = pendingLibraryStep(job);
   const libCode = libStep !== null ? libraryStepCode(libStep, libCodeOpen) : null;
   const stuck = stuckView(job);
+  const featureLink = stuckFeatureJobLink(job);
   const signOffModel = signOff !== null ? toSignOffView(signOff) : null;
 
   /** Runs an action; if the Mac says a reply is being written, asks again and retries with confirm. */
@@ -742,6 +744,22 @@ export default function JobScreen() {
           <Text style={[styles.line, font, { color: look.success }]} testID="job-branch">
             {`Branch: ${branch}`}
           </Text>
+        )}
+
+        {featureLink !== null && (
+          <View style={[styles.section, { borderTopColor: look.divider }]}>
+            <Text style={[styles.line, font, { color: look.text }]} testID="job-feature-line">
+              {featureLink.line}
+            </Text>
+            <TouchableOpacity
+              style={[styles.button, { backgroundColor: look.secondaryButton }]}
+              onPress={() => router.push(`/feature/${featureLink.featureId}`)}
+              accessibilityRole="link"
+              testID="job-feature-link"
+            >
+              <Text style={[styles.buttonText, font, { color: look.secondaryButtonText }]}>Open feature</Text>
+            </TouchableOpacity>
+          </View>
         )}
 
         {actions.sendBack && (
