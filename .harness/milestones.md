@@ -2614,7 +2614,7 @@ d6c0c7358033c99785dc6ddbde6d4880d26f029a on m63w-turned-down-answers-kept-batch-
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
-Status: BLOCKED
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -2853,3 +2853,5 @@ c6d472b6d8c04838a601ee3f6ad6f782abbcbc68 on m64-feature-live-phone
   Attempts made: 1. Phone session 2026-10-29 in test-frontend-4 (feature a32f6a77) paused at the checks fix-up three times (.harness/evidence/M64/owner-session-2026-10-29/). 2. Requirements amended and AGREED ac88e091; M63u-M63w planned before M64.
   Remaining issue: build and review M63u, M63v and M63w; then a read-only Mac re-check, the owner's OK for one server restart (ask first), and the owner's phone session starting with try again on a32f6a77 in test-frontend-4.
   Recommended decision: none needed now; the harness builds M63u to M63w, re-checks the Mac, asks for the restart, and then brings the phone session back to the owner. M64 stays BLOCKED until then.
+- 2026-10-30: the fourteenth BLOCKED is RESOLVED - its precondition is met: M63u, M63v and M63w are all DONE (M63w DONE ab51a986). Branch m64-feature-live-phone fast-forwarded (--ff-only) a4bda3cc -> ab51a986. BLOCKED lifted to IN_PROGRESS.
+- OWNER DECISION 2026-10-30, answer verbatim to "...The program on the Mac that runs the jobs is still the old version from yesterday, so it does not have the fix yet. It needs one restart... Before restarting, I will check that nothing is running and stop if something is...": "Restart it once (Recommended)". Covers ONE restart of com.harness.server only, not the bundle host. Before restarting the next task confirms nothing is running or queued; if something is, no restart and BLOCKED again with the facts.
