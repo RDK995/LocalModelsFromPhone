@@ -690,9 +690,15 @@ export class APIClient {
     return this.jobCall("POST", `/v1/features/${encodeURIComponent(id)}/stop`, "stop feature", {});
   }
 
-  /** FR106: the owner asks a paused feature to try its paused job again. */
-  tryAgainFeature(id: string): Promise<FeatureView> {
-    return this.jobCall("POST", `/v1/features/${encodeURIComponent(id)}/try-again`, "try feature again", {});
+  /** FR106, FR128: the owner asks a paused feature to try its paused job again, with an optional note. */
+  tryAgainFeature(id: string, note?: string): Promise<FeatureView> {
+    const trimmed = note?.trim() ?? "";
+    return this.jobCall(
+      "POST",
+      `/v1/features/${encodeURIComponent(id)}/try-again`,
+      "try feature again",
+      trimmed !== "" ? { note: trimmed } : {}
+    );
   }
 
   /** FR116: the owner lets a paused feature carry on without the step that failed. */

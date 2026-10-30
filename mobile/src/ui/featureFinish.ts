@@ -98,11 +98,21 @@ export function doneView(
   };
 }
 
+/** FR128: label and placeholder of the optional try-again note box. */
+export const TRY_AGAIN_NOTE_LABEL = "What should change?";
+
+/** The note to send with try again: trimmed, or undefined when the box is empty. */
+export function tryAgainNote(text: string): string | undefined {
+  const t = text.trim();
+  return t === "" ? undefined : t;
+}
+
 export function sendTryAgain(
   client: Pick<APIClient, "tryAgainFeature">,
-  id: string
+  id: string,
+  note?: string
 ): Promise<Result<{ feature: FeatureView }>> {
-  return toResult(() => client.tryAgainFeature(id));
+  return toResult(() => client.tryAgainFeature(id, note));
 }
 
 export function sendCarryOn(

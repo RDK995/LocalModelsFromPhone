@@ -1,0 +1,9 @@
+COMMIT: 372680107d51cfba6a69797de8764da343431f2b
+CMD: bun test src/api/clientTryAgainNote.test.ts src/ui/featureTryAgainNote.test.ts src/app-routing/featureTryAgainNote.structure.test.ts src/api/clientFeaturePause.test.ts src/ui/featurePauseWayOn.test.ts src/app-routing/featurePauseWayOn.structure.test.ts src/app-routing/featureFinish.structure.test.ts
+bun test v1.4.0 (1381054db)
+
+ 29 pass
+ 0 fail
+ 93 expect() calls
+Ran 29 tests across 7 files. [17.00ms]
+EXIT STATUS: 0

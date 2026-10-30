@@ -61,7 +61,9 @@ import {
   sendCarryOn,
   sendReplan,
   sendSkip,
+  TRY_AGAIN_NOTE_LABEL,
   sendTryAgain,
+  tryAgainNote,
 } from "@/ui/featureFinish";
 import { answerFromTap, answerFromText, type Result } from "@/ui/jobsScreen";
 
@@ -77,6 +79,7 @@ export default function FeatureScreen() {
   const [actionError, setActionError] = useState<string | null>(null);
   const [flow, setFlow] = useState<QuestionFlow>(startQuestionFlow());
   const [note, setNote] = useState("");
+  const [tryAgainText, setTryAgainText] = useState("");
   const [progressOpen, setProgressOpen] = useState(false);
 
   const round = feature === null ? null : waitingRound(feature);
@@ -447,6 +450,21 @@ export default function FeatureScreen() {
 
           {pauseChoices.length > 0 && (
             <View style={[styles.section, { borderTopColor: look.divider }]} testID="feature-pause-choices">
+              {pauseChoices.some((c) => c.choice === "try_again") && (
+                <TextInput
+                  style={[
+                    styles.input,
+                    font,
+                    { color: look.text, backgroundColor: look.inputBackground, borderColor: look.inputBorder },
+                  ]}
+                  value={tryAgainText}
+                  onChangeText={setTryAgainText}
+                  placeholder={TRY_AGAIN_NOTE_LABEL}
+                  placeholderTextColor={look.placeholder}
+                  multiline
+                  testID="feature-try-again-note"
+                />
+              )}
               {pauseChoices.map((c) => (
                 <TouchableOpacity
                   key={c.choice}
@@ -454,17 +472,25 @@ export default function FeatureScreen() {
                     styles.button,
                     { backgroundColor: c.suggested ? look.buttonPrimary : look.secondaryButton },
                   ]}
-                  onPress={async () =>
+                  onPress={async () => {
+                    if (c.choice === "try_again") {
+                      const note = tryAgainNote(tryAgainText);
+                      const result =
+                        note === undefined
+                          ? await sendTryAgain(clientRef.current, feature.id)
+                          : await sendTryAgain(clientRef.current, feature.id, note);
+                      if (result.ok) setTryAgainText("");
+                      apply(result);
+                      return;
+                    }
                     apply(
-                      c.choice === "try_again"
-                        ? await sendTryAgain(clientRef.current, feature.id)
-                        : c.choice === "carry_on"
-                          ? await sendCarryOn(clientRef.current, feature.id)
-                          : c.choice === "skip"
-                            ? await sendSkip(clientRef.current, feature.id)
-                            : await sendReplan(clientRef.current, feature.id)
-                    )
-                  }
+                      c.choice === "carry_on"
+                        ? await sendCarryOn(clientRef.current, feature.id)
+                        : c.choice === "skip"
+                          ? await sendSkip(clientRef.current, feature.id)
+                          : await sendReplan(clientRef.current, feature.id)
+                    );
+                  }}
                   testID={
                     c.choice === "try_again"
                       ? "feature-try-again"
