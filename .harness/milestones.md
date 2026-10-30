@@ -2546,7 +2546,7 @@ C4, C7, C16
 
 ## M63y — A job screen offers only actions the Mac would accept, a failed action shows the Mac's reason, and a feature job stuck before its work started offers Delete job and a link to its feature
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2560,11 +2560,13 @@ C1, C2, C4, C16
 
 ### As-Built
 
+- .harness/as-built/M63y.md - RECORDED: 14 of 17 files attributed, C1 + C2 + C4 + C16 + NEW-shared-api observed, 4 edges, 3 claim mismatches (shared/api.ts observed but not claimed; C16 claimed but has no entry under architecture.md Components, defined only in D-M36-1; mobile/src/app-routing/ test outside C1's Location paths)
+
 ### Acceptance Criteria
 
-- [ ] **M63y-AC1**: Server tests through the real job HTTP routes show a job stuck before its work space exists (as at its scenario proposal) is refused send back and throw away with a plain-words reason saying why, and delete works (FR127, AC124).
-- [ ] **M63y-AC2**: Mobile tests show a job screen offers each action only when the Mac would accept it for that job as it stands (its state, whether its work space exists, whether its checks are locked), and a feature job stuck before its work started shows only Delete job plus a line saying it belongs to its feature with a link that opens the feature screen (FR127, AC125).
-- [ ] **M63y-AC3**: Mobile tests show that when an action still fails, the job screen shows the Mac's reason in plain words, not "That job has moved on, so this can't be done now." (FR127, AC125).
+- [x] **M63y-AC1**: Server tests through the real job HTTP routes show a job stuck before its work space exists (as at its scenario proposal) is refused send back and throw away with a plain-words reason saying why, and delete works (FR127, AC124).
+- [x] **M63y-AC2**: Mobile tests show a job screen offers each action only when the Mac would accept it for that job as it stands (its state, whether its work space exists, whether its checks are locked), and a feature job stuck before its work started shows only Delete job plus a line saying it belongs to its feature with a link that opens the feature screen (FR127, AC125).
+- [x] **M63y-AC3**: Mobile tests show that when an action still fails, the job screen shows the Mac's reason in plain words, not "That job has moved on, so this can't be done now." (FR127, AC125).
 
 ### Baseline
 
@@ -2592,6 +2594,8 @@ a94396a6c5cf4b4236602405b1b50c53e46b5bf7 on m63y-job-actions-that-work (tree cle
 
 ### Review
 
+- Cycle 1 (2026-10-30): PASS, scope whole milestone, diff a94396a6..3946c493, review tier Top (opus; T1 routed Mid but its accepted attempt 4 ran at Top, escalated; T2 Mid, T3 Cheap). Per-criterion: M63y-AC1 PASS, M63y-AC2 PASS, M63y-AC3 PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 2 OPTIONAL (recorded under Follow-ups). Reviewer re-ran the 13 focused server files (105 pass) and focused mobile groups (152, 1043, 364 pass), 0 fail (.harness/evidence/M63y-review.log); no full suite or typecheck (owner rules, batch end M63zb).
+
 ### Review Cycles
 
 0
@@ -2603,6 +2607,8 @@ a94396a6c5cf4b4236602405b1b50c53e46b5bf7 on m63y-job-actions-that-work (tree cle
 - Verifier (T2): pendingProposal shows Approve/Reject when waiting_for is 'approval'; markStuck (server/src/jobs/jobs.ts:403) does not clear waiting_for. A stuck-at-proposal job never reaches waiting_for 'approval' in that round (it is set only after an accepted proposal, jobs.ts:3472), but a job stuck after a later re-proposal might keep it. Not established; no rendered-screen test.
 - Server HTTP served-flag tests cover a not-started (waiting_for_you) job and the running job returned by send-back; a queued job's flags are covered only by the jobActions.test.ts unit tests.
 - mobile/src/ui/jobDelete.ts failureMessage now duplicates describeError's wrong_state rule (harmless).
+- Review OPTIONAL: POST /v1/jobs (server/src/http/jobRoutes.ts:156) returns the job without served actions/work_started; wrap in served(...) or correct the JobView comment in shared/api.ts ("every job body").
+- Review OPTIONAL: job screen behaviour (AC2/AC3) is proven by helper tests and a source-text structure test of job/[id].tsx, not a rendered screen; add one if bun can load .tsx screens.
 - Archiving: milestones.md ~2970 lines; M63w archived this phase (3033 -> 2971 lines, 74 lines to .harness/archive/M63w.md); M63x is the most recently settled and M64 is BLOCKED, so nothing else could be archived.
 
 ## M63z — Try again on a paused feature takes an optional note that only the retried step's model calls are given, and the feature record keeps it
