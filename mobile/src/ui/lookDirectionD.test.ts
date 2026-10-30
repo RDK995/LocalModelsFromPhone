@@ -47,12 +47,13 @@ const TABLE: Record<Role, [string, string]> = {
   segmentText: ["#0F766E", "#5EEAD4"],
   segmentTextSelected: ["#FFFFFF", "#0A1214"],
   headerTint: ["#0F766E", "#5EEAD4"],
+  stepAnd: ["#6D28D9", "#C4B5FD"],
 };
 
 const BOARD = [
   "#0F766E", "#FFFFFF", "#5EEAD4", "#0A1214", "#4F6461", "#12201F", "#E2F1EE",
   "#1F3533", "#1A2B2A", "#10201E", "#F5C26B", "#F1F7F6", "#E6F2F0", "#DDE9E7",
-  "#7A9592", "#E9EEED", "#5D716E", "#0B5A54",
+  "#7A9592", "#E9EEED", "#5D716E", "#0B5A54", "#6D28D9", "#C4B5FD",
 ];
 const GITHUB_DARK = [
   "#0d1117", "#7ee787", "#e6edf3", "#7d8590", "#21262d", "#30363d",

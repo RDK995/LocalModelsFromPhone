@@ -45768,9 +45768,23 @@
               "detail": "147/1: look.test.ts coding look DIRECTION_D_CODING lacks #C4B5FD, outside the owner OK; attempt saved, tree restored",
               "evidence": ".harness/evidence/M63zc-T1-worker.log",
               "patch": ".harness/evidence/M63zc-T1-attempt1.patch"
+            },
+            {
+              "attempt": 2,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "detail": "attempt-1 patch re-applied plus DIRECTION_D_CODING + #C4B5FD (owner class-level OK); red 147/1 before edit 4; verifier 148/0, typecheck 0, Tests Weakened NO",
+              "evidence": ".harness/evidence/M63zc-T1-verifier.log"
             }
           ],
-          "status": "IN_PROGRESS"
+          "status": "ACCEPTED",
+          "existing_test_edits": [
+            "mobile/src/ui/lookDirectionD.test.ts \"Direction D values (M32-AC1, M32-AC2)\": TABLE + stepAnd, BOARD + #6D28D9 #C4B5FD (owner OK 1)",
+            "mobile/src/ui/look.test.ts \"chat look (M27c-AC1)\": FR59_CHAT + stepAnd, ROLES_ADDED_AFTER_INVENTORY + stepAnd (owner OK 1)",
+            "mobile/src/ui/stepKeywords.test.ts \"M63za-AC1: four different theme colours for <name>\": And -> look.stepAnd (AC128)",
+            "mobile/src/ui/look.test.ts \"coding look (M27c-AC1)\": DIRECTION_D_CODING + #C4B5FD (owner class-level OK 2)"
+          ]
         },
         {
           "id": "M63zc-T2",
@@ -45781,6 +45795,20 @@
             "model": "sonnet",
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "shared RN component; layout provable only by structure tests plus pure helper tests"
+          },
+          "attempts": [],
+          "status": "IN_PROGRESS",
+          "packet_note": "amended before dispatch: SectionLabel with caller wording instead of ChecksLabel/checksLabelText"
+        },
+        {
+          "id": "M63zc-T3",
+          "title": "wire check box, CHECKS \u00b7 n label, bold larger job titles, dimmer job details on plan approval and the feature screen",
+          "packet": ".harness/tasks/M63zc-T3.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "screen wiring in a 650-line RN screen; proof is source-structure tests only"
           },
           "attempts": [],
           "status": "TODO"

@@ -18,7 +18,7 @@ const srcDir = join(import.meta.dir, "..");
 const DIRECTION_D_CODING = [
   "#0F766E", "#FFFFFF", "#5EEAD4", "#0A1214", "#4F6461", "#12201F", "#E2F1EE",
   "#1F3533", "#1A2B2A", "#10201E", "#F5C26B", "#F1F7F6", "#E6F2F0", "#DDE9E7",
-  "#7A9592", "#E9EEED", "#5D716E", "#0B5A54", "#FF8A80", "#2A1517",
+  "#7A9592", "#E9EEED", "#5D716E", "#0B5A54", "#FF8A80", "#2A1517", "#C4B5FD",
 ].map((c) => c.toLowerCase());
 
 /** The old GitHub-dark values: none may remain in the coding look. */
@@ -44,11 +44,11 @@ const FR59_CHAT: Record<string, string> = {
   warningText: "#0B5A54", errorBackground: "#FDECEC",
   segmentBorder: "#0F766E", segmentSelected: "#0F766E",
   segmentText: "#0F766E", segmentTextSelected: "#FFFFFF",
-  headerTint: "#0F766E",
+  headerTint: "#0F766E", stepAnd: "#6D28D9",
 };
 
 /** Roles added after the M27c inventory; each is in the FR59 table. */
-const ROLES_ADDED_AFTER_INVENTORY = ["userBubbleText"];
+const ROLES_ADDED_AFTER_INVENTORY = ["userBubbleText", "stepAnd"];
 
 function norm(c: string): string {
   const v = c.toLowerCase();

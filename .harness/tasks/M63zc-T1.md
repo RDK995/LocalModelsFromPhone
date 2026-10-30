@@ -49,3 +49,11 @@ Return:
 - Tests run
 - Test result (with pass/fail counts and the red run's failure)
 - Unresolved issues
+
+--- AMENDMENT for attempt 2 (owner class-level OK 2026-10-30, recorded in .harness/milestones.md M63zc Follow-ups) ---
+4. ALSO ALLOWED: mobile/src/ui/look.test.ts, describe "coding look (M27c-AC1)": add "#C4B5FD" to the `DIRECTION_D_CODING` data list (line ~18). Data list only; no assertion change. List it in your return like edits 1-3.
+Files Allowed To Change is unchanged (look.test.ts is already on it; now its DIRECTION_D_CODING list too).
+
+Previous Attempt (cumulative):
+- Attempt 1 (Cheap, haiku): implemented everything in this packet; red run 0/10 on the new test, then 147 pass / 1 fail over the 4 test files; typecheck exit 0. The single failure was look.test.ts "coding look (M27c-AC1)" > "uses only Direction D board values plus its chosen reds, and no GitHub-dark value", because DIRECTION_D_CODING lacked "#C4B5FD". The worker correctly stopped (that edit was not then allowed). Its full change is saved as a patch: .harness/evidence/M63zc-T1-attempt1.patch (applies cleanly to the current tree).
+- For attempt 2: apply that patch (`cd /Users/ryankenny/Projects/CodingHarnessv2 && git apply .harness/evidence/M63zc-T1-attempt1.patch`), READ the resulting diff and confirm it matches this packet (fix anything that does not), make edit 4, then show red-then-green for edit 4's test (run the Tests command before edit 4: expect exactly that 1 failure; after: all pass). Report the full Tests command result. Do not modify the patch file.

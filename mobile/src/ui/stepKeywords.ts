@@ -31,6 +31,6 @@ export function stepKeywordColour(keyword: StepKeyword, look: Look): string {
     case "Then":
       return look.danger;
     case "And":
-      return look.textSecondary;
+      return look.stepAnd;
   }
 }

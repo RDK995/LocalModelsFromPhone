@@ -39,7 +39,7 @@ describe("M63za-AC1: stepKeywordColour", () => {
       expect(stepKeywordColour("Given", look)).toBe(look.accent);
       expect(stepKeywordColour("When", look)).toBe(look.warningText);
       expect(stepKeywordColour("Then", look)).toBe(look.danger);
-      expect(stepKeywordColour("And", look)).toBe(look.textSecondary);
+      expect(stepKeywordColour("And", look)).toBe(look.stepAnd);
       const all = (["Given", "When", "Then", "And"] as const).map((k) => stepKeywordColour(k, look));
       expect(new Set(all).size).toBe(4);
     });

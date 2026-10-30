@@ -57,6 +57,8 @@ export interface Look {
   segmentText: string;
   segmentTextSelected: string;
   headerTint: string;
+  /** Colour of the And step word (FR129). */
+  stepAnd: string;
 }
 
 type ColourRole = Exclude<keyof Look, "fontFamily">;
@@ -105,6 +107,7 @@ export const chatLook: Look = {
   segmentText: "#0F766E",
   segmentTextSelected: "#FFFFFF",
   headerTint: "#0F766E",
+  stepAnd: "#6D28D9",
 };
 
 /** Ken Code: Abyss ground, Aqua highlights, Amber notices (FR59). */
@@ -150,6 +153,7 @@ export function codingLook(os: string): Look {
     segmentText: "#5EEAD4",
     segmentTextSelected: "#0A1214",
     headerTint: "#5EEAD4",
+    stepAnd: "#C4B5FD",
   };
 }
 
