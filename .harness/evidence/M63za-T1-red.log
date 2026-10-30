@@ -1,0 +1,35 @@
+bun test v1.4.0 (1381054db)
+
+src/ui/stepKeywords.test.ts:
+
+# Unhandled error between tests
+-------------------------------
+error: Cannot find module './stepKeywords' from '/Users/ryankenny/Projects/CodingHarnessv2/mobile/src/ui/stepKeywords.test.ts'
+-------------------------------
+
+
+src/app-routing/stepKeywords.structure.test.ts:
+
+# Unhandled error between tests
+-------------------------------
+2 | import { readFileSync } from "node:fs";
+3 | import { join } from "node:path";
+4 | 
+5 | const feature = readFileSync(join(import.meta.dir, "..", "app", "feature", "[id].tsx"), "utf8");
+6 | const job = readFileSync(join(import.meta.dir, "..", "app", "job", "[id].tsx"), "utf8");
+7 | const comp = readFileSync(join(import.meta.dir, "..", "ui", "CheckStepsText.tsx"), "utf8");
+                 ^
+ENOENT: no such file or directory, open '/Users/ryankenny/Projects/CodingHarnessv2/mobile/src/ui/CheckStepsText.tsx'
+    path: "/Users/ryankenny/Projects/CodingHarnessv2/mobile/src/ui/CheckStepsText.tsx",
+ syscall: "open",
+   errno: -2,
+    code: "ENOENT"
+
+      at /Users/ryankenny/Projects/CodingHarnessv2/mobile/src/app-routing/stepKeywords.structure.test.ts:7:14
+-------------------------------
+
+
+ 0 pass
+ 2 fail
+ 2 errors
+Ran 2 tests across 2 files. [12.00ms]

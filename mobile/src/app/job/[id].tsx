@@ -26,6 +26,7 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useHeaderHeight } from "expo-router/react-navigation";
 import type { JobView, SignOffView } from "@shared/api";
 import { useLook } from "@/ui/useLook";
+import { StepLineText } from "@/ui/CheckStepsText";
 import { getToken } from "@/api/secureStoreToken";
 import { createAPIClient } from "@/api/expoFetchClient";
 import {
@@ -523,10 +524,9 @@ export default function JobScreen() {
           <View style={[styles.section, { borderTopColor: look.divider }]}>
             <Text style={[styles.heading, font, { color: look.text }]}>Check these scenarios</Text>
             {proposal.lines.map((line, i) => (
-              <Text key={i} style={[styles.line, font, { color: look.text }]}>
-                {line.text}
+              <StepLineText key={i} line={line.text} look={look} style={[styles.line, font, { color: look.text }]}>
                 {line.isNew ? `  ${line.label}` : ""}
-              </Text>
+              </StepLineText>
             ))}
             {objection !== null && (
               <View>

@@ -24,6 +24,7 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useHeaderHeight } from "expo-router/react-navigation";
 import type { FeatureView } from "@shared/api";
 import { useLook } from "@/ui/useLook";
+import { CheckText } from "@/ui/CheckStepsText";
 import { FeatureProgressPopup } from "@/ui/FeatureProgressPopupView";
 import { openFeaturePopup } from "@/ui/featureProgressPopup";
 import { getToken } from "@/api/secureStoreToken";
@@ -363,13 +364,13 @@ export default function FeatureScreen() {
                         <Text style={[styles.line, font, { color: look.text }]}>Checks:</Text>
                       )}
                       {(noCheck.has(j.number) ? [] : (jobChecks?.get(j.number) ?? [])).map((t, i) => (
-                        <Text
+                        <CheckText
                           key={i}
+                          text={t}
+                          look={look}
                           style={[styles.line, font, { color: look.textSecondary }]}
                           testID={`feature-plan-job-${j.number}-check-${i}`}
-                        >
-                          {t}
-                        </Text>
+                        />
                       ))}
                     </View>
                   ))}
@@ -435,9 +436,13 @@ export default function FeatureScreen() {
                 {checks.summary}
               </Text>
               {checks.rows.map((r, i) => (
-                <Text key={i} style={[styles.line, font, { color: look.textSecondary }]} testID={`feature-check-${i}`}>
-                  {r.text}
-                </Text>
+                <CheckText
+                  key={i}
+                  text={r.text}
+                  look={look}
+                  style={[styles.line, font, { color: look.textSecondary }]}
+                  testID={`feature-check-${i}`}
+                />
               ))}
             </View>
           )}
@@ -575,13 +580,13 @@ export default function FeatureScreen() {
                     <Text style={[styles.line, font, { color: look.text }]}>Checks:</Text>
                   )}
                   {(noCheck.has(r.number) ? [] : (runJobChecks?.get(r.number) ?? [])).map((t, i) => (
-                    <Text
+                    <CheckText
                       key={i}
+                      text={t}
+                      look={look}
                       style={[styles.line, font, { color: look.textSecondary }]}
                       testID={`feature-job-${r.number}-check-${i}`}
-                    >
-                      {t}
-                    </Text>
+                    />
                   ))}
                 </View>
               ))}
