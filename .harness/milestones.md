@@ -2588,7 +2588,7 @@ Tasks:
 
 ## M63zc — On plan approval and the feature screen each check sits in its own box with its step words in a coloured column and And in a new purple
 
-Status: TODO
+Status: BLOCKED
 
 ### Outcome
 
@@ -2611,6 +2611,8 @@ C1
 
 ### Baseline
 
+fe96e0c16543039ef2c9bae3ca3c2fb3c314a57d on m63zc-check-layout-feature-screens
+
 ### Evidence
 
 ### Validation
@@ -2625,6 +2627,13 @@ C1
 
 - Size/shape: 4 criteria (run it); shape OK (mobile tests over the real plan-approval and feature screens, as M63za). Split from FR129 at planning: signals MULTIPLE_OUTCOMES and WORKER_TASKS_GT_6 (two signals -> split into M63zc and M63zd). About 4-5 production files, 3-4 worker tasks.
 - Ordering: Planned 2026-10-30 after requirements commit 12540a84 (FR129, AC127-AC128, AC105 amended: the M64 run waits until AC127-AC128 pass), inserted before M64 after M63zb (suffixed, not renumbered). Order M63zc (phone: the shared check layout - step word in its own coloured column with And in a new theme purple, each check in a surface-colour box with its name in bold, the "CHECKS · n" label, the purple's 4.5:1 contrast test - drawn on plan approval and the feature screen; FR129, AC127 part) -> M63zd (phone: the same layout on a job's check approval, grouped one box per scenario with *new* as a badge, and on job sign-off with labelled count boxes and tick/cross lines; FR129 complete, AC127 rest; then mobile typecheck and the full mobile suite, AC128) -> M64 (read-only readiness re-check including that the bundle host serves the FR129 code, any restart only with the owner's OK; phone step list re-checked for the new layout; then the owner's phone session). The shared layout and theme role come first on the two feature screens the owner was looking at when he asked for it; the job screens reuse it and close the batch with the full mobile suite, as M63zb did.
+- Pickup 2026-10-30: size 4 criteria, shape OK (real plan-approval and feature screens via mobile tests), no operational-complexity signal at task level (about 4 tasks, 4-5 production files: mobile/src/ui/look.ts, stepKeywords.ts, CheckStepsText.tsx, app/feature/[id].tsx); run as planned. State file 2999 lines, archiving due but nothing archivable: every settled milestone before M63zb is already a stub with a Detail pointer, M63zb is the protected most-recently-settled one, M64 is BLOCKED.
+- BLOCKED 2026-10-30 before any task was routed (Human Escalation Contract):
+  Problem: FR129 adds a purple to the app's theme as a new colour role (M63zc-AC1 "the new purple theme role"; the Look interface in mobile/src/ui/look.ts). Two existing theme tests check that the theme holds exactly the listed colour roles and values, so adding any role makes them fail until the purple is added to their lists. These tests do not pin the layout FR129 replaces, so AC128's standing allowance does not cover them, and M63zc's outcome says any other existing-test edit needs the owner's OK first.
+  Requirement/milestone affected: M63zc-AC1, M63zc-AC3, M63zc-AC4; FR129, AC127, AC128 (and M63zd, which reuses the role).
+  Attempts made: 1. Read the tests (no task routed). mobile/src/ui/lookDirectionD.test.ts "Direction D values (M32-AC1, M32-AC2)": "<look>: every role equals the FR59 table value and the table covers every role" asserts Object.keys(look).sort() equals Object.keys(TABLE).sort() (TABLE: the FR59 role table, line 11), and "<look>: only board values plus its chosen reds" asserts every look value is in BOARD (line 52) or the look's reds; each runs for Ken-GPT, Ken Code ios and Ken Code android - a new role fails the first, and an off-board purple (#C4B5FD and a light purple) fails the second. mobile/src/ui/look.test.ts "chat look (M27c-AC1)": "every colour role of the look appears in the inventory" requires each chatLook role to be in CHAT_LOOK_SOURCES or in ROLES_ADDED_AFTER_INVENTORY (line 51, today ["userBubbleText"]) with its FR59_CHAT value (line 31) - a new role fails it. 2. Checked for a way round inside the repository: keeping the purple outside the Look interface would avoid the edits but would not be a theme role as AC1 states and would dodge exactly what these tests guard, so it was not taken. M32 added userBubbleText the same way (by extending those lists), commit 32593a7.
+  Remaining issue: the owner's OK for one class of existing-test edits: add the new purple role (proposed name stepAnd; dark #C4B5FD, light a purple of at least 4.5:1 on white, e.g. #6D28D9) to TABLE and BOARD in lookDirectionD.test.ts and to ROLES_ADDED_AFTER_INVENTORY and FR59_CHAT in look.test.ts. Data lists only; no assertion changes; each edit would be listed by file and test name in Evidence.
+  Recommended decision: give the one class-level OK (the same kind as before: lists extended, assertions unchanged), then re-run this implementation phase; Baseline and branch are already in place.
 
 ## M63zd — A job's check approval and sign-off use the same check layout, with new as a badge and a tick or cross on each line, and the batch's full mobile suite passes
 
