@@ -45716,7 +45716,7 @@
       "architecture": "C1, C2, C4, C5, C7, C8, C9, C16",
       "requirements": [],
       "traces": "AC105, FR100-FR109, FR111, FR112-FR114, FR115-FR118, FR119-FR120, FR121-FR128",
-      "status": "IN_PROGRESS",
+      "status": "BLOCKED",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "c6d472b6d8c04838a601ee3f6ad6f782abbcbc68 on m64-feature-live-phone",
@@ -46223,6 +46223,79 @@
             ".harness/evidence/M64/feature-4327e359-T16.json",
             ".harness/evidence/M64-T16-verifier.log"
           ]
+        },
+        {
+          "id": "M64-T17",
+          "title": "archive M63z and M63za detail",
+          "packet": ".harness/tasks/M64-T17.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "mechanical verbatim move checkable by cmp and line counts"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "orchestrator cmp IDENTICAL for both archive files; diff only the two sections; 2971 -> 2859 lines",
+              "commit": "35f7a7d1"
+            }
+          ]
+        },
+        {
+          "id": "M64-T18",
+          "title": "read-only readiness re-check after M63x-M63zb (no restart), a32f6a77 and 86c0f29e state, test-frontend-4 sample-code check",
+          "packet": ".harness/tasks/M64-T18.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "read-only live-environment readiness across server, bundle host, iPhone, running work, a paused feature, a stuck job and one project folder; not settled by one command"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "INTERRUPTED",
+              "detail": "turn limit; captures persisted, no report"
+            },
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "continuation": ".harness/tasks/M64-T18-handoff-1.md",
+              "result": "PASS",
+              "verdict": "NOT READY - server stale",
+              "verifier": "PASS (.harness/evidence/M64-T18-verifier.log)",
+              "commit": "fe1d57a0"
+            }
+          ]
+        },
+        {
+          "id": "M64-T19",
+          "title": "owner phone step list rewritten for one-tap card, boxed arrow, live-only pop-up, try-again note box",
+          "packet": ".harness/tasks/M64-T19.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "source-verified user walkthrough across several phone screens; judged by label-to-source tracing"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "INTERRUPTED",
+              "detail": "turn limit; step-list-T19.md persisted (151 lines), no report; verifier FAIL on check (4) only: 2 Label sources rows cite render lines, 5 quoted labels have no row; checks (1)-(3),(5),(6) hold (.harness/evidence/M64-T19-verifier.log)"
+            }
+          ],
+          "status": "OPEN",
+          "next": "fresh Mid continuation with .harness/tasks/M64-T19-handoff-1.md, then verifier"
         }
       ],
       "reviews": [],
@@ -46280,7 +46353,9 @@
         "BLOCKED 2026-10-30, fifteenth time (Human Escalation Contract):\n  Problem: the Mac is ready for the phone test again. The one approved restart is done (M64-T16): the job-running program now has the checks-writer fix (FR119-FR120), feature a32f6a77 in test-frontend-4 is still paused and offers Try again, and test-frontend-4 has no sample code. What is left can only be done by the owner on the iPhone.\n  Requirement/milestone affected: M64-AC2 (redo per amended AC105: optional step 0 on 4327e359, then Try again on a32f6a77 taken from the plan check to done, with screenshots), M64-AC3 (read-only branch check after it); AC105.\n  Attempts made: 1. M63u-M63w DONE (ab51a986). 2. Owner OK 2026-10-30 \"Restart it once (Recommended)\"; M64-T16 pre-check (nothing running), one restart (pid 45186 -> 76503), re-check Verdict READY, Sample code NONE, verifier PASS (.harness/evidence/M64/readiness-T16.md, .harness/evidence/M64-T16-verifier.log). 3. Step list rewritten 2026-10-30 (just above) to start with Try again on a32f6a77.\n  Remaining issue: the owner's phone session, using the 2026-10-30 step list above. In plain words: the Mac is ready and has the fix. If you have not already done it, first look at the old stuck feature in test-frontend-3 and stop it. Then open test-frontend-4, open the paused feature and tap \"Try again\". This time it should write checks for all four jobs. When the plan shows, check every job has its own checks, decide whether four jobs is OK or ask for fewer, and then take it through to done, with screenshots along the way. If it pauses again or anything looks wrong, stop and tell the harness rather than pressing Try again over and over.\n  Recommended decision: none needed now - run the phone session when convenient.",
         "2026-10-30 owner phone session (after the T16 restart): try again on a32f6a77 reached the plan with checks for every job; the owner approved the 4-job plan; job 1 (86c0f29e) was refused 3 times at its scenario proposal and stuck (try 1 a \"/\" in an invented Given step; tries 2-3 left out or changed the approved check); send back and throw away were offered but refused (no work space) and the phone showed \"That job has moved on\". Feature a32f6a77 left paused (Try again / Re-plan the rest / Stop offered), job 86c0f29e left stuck, untouched. Evidence and improvements list: .harness/evidence/M64/owner-session-2026-10-30/ (99104cf4). Requirements amended and AGREED 0db8b0ef (FR121-FR128, AC124-AC126, AC105 amended).",
         "BLOCKED 2026-10-30, sixteenth time, updated after planning (Human Escalation Contract):\n  Problem: the live phone run cannot go on until a feature job's proposal keeps its approved checks (put in by code) and model steps with / ( ) { } \\ are quoted rather than refused; the run also showed stuck-job buttons that do not work, no note with try again, and phone screen fixes the owner asked for.\n  Requirement/milestone affected: M64-AC1, M64-AC2, M64-AC3 (AC105, amended 2026-10-30 for FR121-FR128: redone after AC124-AC126 pass).\n  Attempts made: 1. Owner phone session 2026-10-30 in test-frontend-4 (feature a32f6a77): plan approved, job 1 stuck at its scenario proposal after 3 refusals (.harness/evidence/M64/owner-session-2026-10-30/). 2. Requirements amended and AGREED 0db8b0ef; M63x, M63y, M63z, M63za, M63zb planned before M64.\n  Remaining issue: build and review M63x to M63zb; then a read-only Mac re-check, the owner's OK for one server restart (ask first - M63x-M63z change server code), and the owner's phone session starting with try again (optional note) on a32f6a77 in test-frontend-4. The phone step list above (2026-10-30) must be rewritten for the new card (one tap opens, boxed arrow, no Open feature button), the live-only pop-up and the note box before the session.\n  Recommended decision: none needed now; the harness builds M63x to M63zb, re-checks the Mac, asks for the restart, and then brings the phone session back to the owner. M64 stays BLOCKED until then.",
-        "2026-10-30: the sixteenth BLOCKED is RESOLVED - its precondition is met: M63x, M63y, M63z, M63za and M63zb are all DONE (M63zb DONE 8f97e38c). Branch m64-feature-live-phone fast-forwarded (--ff-only) 99104cf4 -> 8f97e38c. BLOCKED lifted to IN_PROGRESS. Next: read-only Mac re-check, the owner's OK for one server restart (asked first - M63x-M63z change server code), and the phone step list rewritten for the new card, live-only pop-up and note box before the owner's session."
+        "2026-10-30: the sixteenth BLOCKED is RESOLVED - its precondition is met: M63x, M63y, M63z, M63za and M63zb are all DONE (M63zb DONE 8f97e38c). Branch m64-feature-live-phone fast-forwarded (--ff-only) 99104cf4 -> 8f97e38c. BLOCKED lifted to IN_PROGRESS. Next: read-only Mac re-check, the owner's OK for one server restart (asked first - M63x-M63z change server code), and the phone step list rewritten for the new card, live-only pop-up and note box before the owner's session.",
+        "2026-10-30 seventeenth phase: T17 archive (35f7a7d1); T18 readiness NOT READY - server stale (pid 76503 runs 31 started 06:42:44Z, before 6 server/shared commits up to 340c28b6 12:45:10Z; running server lacks M63y job fields actions/work_started), nothing running or queued, bundle host 39863 serves M63y-M63zb phone code, iPhone online, test-frontend-4 Sample code NONE (branch ken-code/feature-a32f6a77-... exists, 0 commits beyond main); a32f6a77 paused at pause_step job [try_again, replan, stop], job 86c0f29e stuck; 4327e359 still paused; afee12a6 stopped (06:55:49Z). T19 step list drafted (.harness/evidence/M64/step-list-T19.md), label table fixes pending (handoff .harness/tasks/M64-T19-handoff-1.md).",
+        "BLOCKED 2026-10-30, seventeenth time (Human Escalation Contract): Problem: the Mac server runs code from before M63x-M63zb, so the fixes for the stuck job, the note box and the job-screen actions are not live; a restart needs the owner's OK. Requirement/milestone affected: M64-AC1 (then M64-AC2, M64-AC3; AC105 amended 2026-10-30). Attempts made: 1. M64-T18 read-only re-check, NOT READY - server stale, nothing running or queued (.harness/evidence/M64/readiness-T18.md, verifier PASS). Remaining issue: the owner's OK for ONE restart of com.harness.server (launchctl kickstart -k gui/$(id -u)/com.harness.server; bundle host not restarted); then finish M64-T19 (label table fixes per handoff), then the owner's phone session with the new step list. Recommended decision: restart it once."
       ],
       "complexity_signals": [
         "IMPLEMENTATION_PLUS_LIVE_PROOF"
