@@ -1,0 +1,55 @@
+bun test v1.4.0 (1381054db)
+
+src/http/featureChecksPutIn.test.ts:
+ 95 | async function waitFor(path: string, ok: (v: any) => boolean, what: string): Promise<any> {
+ 96 |   const deadline = Date.now() + 60000;
+ 97 |   for (;;) {
+ 98 |     const v = (await (await get(path)).json()) as any;
+ 99 |     if (ok(v)) return v;
+100 |     if (Date.now() > deadline) throw new Error(`stayed ${v.state}/${v.stage} ${v.pause_reason ?? ""}, wanted ${what}`);
+                                               ^
+error: stayed stuck/null , wanted proposal
+      at waitFor (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureChecksPutIn.test.ts:100:42)
+(fail) code puts a feature job's approved checks into its proposal (M63x, FR125) > M63x-AC1: a model answer that leaves the approved check out still gets it, labelled new, on the first attempt [60130.90ms]
+ 95 | async function waitFor(path: string, ok: (v: any) => boolean, what: string): Promise<any> {
+ 96 |   const deadline = Date.now() + 60000;
+ 97 |   for (;;) {
+ 98 |     const v = (await (await get(path)).json()) as any;
+ 99 |     if (ok(v)) return v;
+100 |     if (Date.now() > deadline) throw new Error(`stayed ${v.state}/${v.stage} ${v.pause_reason ?? ""}, wanted ${what}`);
+                                               ^
+error: stayed stuck/null , wanted proposal
+      at waitFor (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureChecksPutIn.test.ts:100:42)
+(fail) code puts a feature job's approved checks into its proposal (M63x, FR125) > M63x-AC1: a model answer that changes the approved check's Given step still gets the check as approved [60165.24ms]
+ 95 | async function waitFor(path: string, ok: (v: any) => boolean, what: string): Promise<any> {
+ 96 |   const deadline = Date.now() + 60000;
+ 97 |   for (;;) {
+ 98 |     const v = (await (await get(path)).json()) as any;
+ 99 |     if (ok(v)) return v;
+100 |     if (Date.now() > deadline) throw new Error(`stayed ${v.state}/${v.stage} ${v.pause_reason ?? ""}, wanted ${what}`);
+                                               ^
+error: stayed stuck/null , wanted proposal
+      at waitFor (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureChecksPutIn.test.ts:100:42)
+(fail) code puts a feature job's approved checks into its proposal (M63x, FR125) > M63x-AC1: a model answer with no scenarios of its own gets just the approved checks [60150.46ms]
+ 95 | async function waitFor(path: string, ok: (v: any) => boolean, what: string): Promise<any> {
+ 96 |   const deadline = Date.now() + 60000;
+ 97 |   for (;;) {
+ 98 |     const v = (await (await get(path)).json()) as any;
+ 99 |     if (ok(v)) return v;
+100 |     if (Date.now() > deadline) throw new Error(`stayed ${v.state}/${v.stage} ${v.pause_reason ?? ""}, wanted ${what}`);
+                                               ^
+error: stayed stuck/null , wanted proposal
+      at waitFor (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureChecksPutIn.test.ts:100:42)
+(fail) code puts a feature job's approved checks into its proposal (M63x, FR125) > M63x-AC1: a model scenario named like an approved check is dropped and the approved one kept; a differently named one is kept [60133.96ms]
+ 95 | async function waitFor(path: string, ok: (v: any) => boolean, what: string): Promise<any> {
+ 96 |   const deadline = Date.now() + 60000;
+ 97 |   for (;;) {
+ 98 |     const v = (await (await get(path)).json()) as any;
+ 99 |     if (ok(v)) return v;
+100 |     if (Date.now() > deadline) throw new Error(`stayed ${v.state}/${v.stage} ${v.pause_reason ?? ""}, wanted ${what}`);
+                                               ^
+error: stayed stuck/null , wanted proposal
+      at waitFor (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureChecksPutIn.test.ts:100:42)
+      at async proposeFor (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureChecksPutIn.test.ts:120:21)
+      at async <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/server/src/http/featureChecksPutIn.test.ts:169:34)
+(fail) code puts a feature job's approved checks into its proposal (M63x, FR125) > M63x-AC1: with two approved checks and three model scenarios the proposal holds three [60162.79ms]

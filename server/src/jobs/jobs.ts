@@ -45,27 +45,12 @@ import { captureSignOff, signOffView } from "./signOff";
 import { listChangedFiles, resolveCommit, wholeFile, type ChangedFile, type FileLine } from "./changedFiles";
 import { changedPathsBetween, commitsSince, createJobWorktree, deleteJobBranch, fileAtCommit, headCommitSync, removeJobWorktree, resetJobBranchTo, resetJobWorktree, undoLastCommit } from "./worktree";
 import { addToStepLibrary, readServerStepLibrary } from "./stepLibrary";
-import { proposalSchema, placeholderCount, NEW_STEP_EXAMPLE, NEW_STEP_PLACE, NEW_STEP_OWN_VALUES, NEW_STEP_PLAIN_WORDS_RULE, LIBRARY_WHEN_IGNORES_DETAIL, readStepLibrary, readStepLibraryEntries, renderFeature, renderPlainText, checkProposal, NO_NEW_SCENARIO_REASON, type Proposal, type ProposedScenario } from "./scenarios";
+import { proposalSchema, placeholderCount, NEW_STEP_EXAMPLE, NEW_STEP_PLACE, NEW_STEP_OWN_VALUES, NEW_STEP_PLAIN_WORDS_RULE, LIBRARY_WHEN_IGNORES_DETAIL, readStepLibrary, readStepLibraryEntries, renderFeature, renderPlainText, checkProposal, NO_NEW_SCENARIO_REASON, MAX_SCENARIOS, type Proposal, type ProposedScenario } from "./scenarios";
 import { SCENARIO_REVIEW_EXAMPLES, STEP_DEFINITION_REVIEW_EXAMPLES } from "./reviewExamples";
 import { handoffPromptBlock, featureCheckStepsBlock, featureChecksBlock } from "./featureHandoff";
-import { checkFeatureChecks } from "./featureJobChecks";
+import { putInFeatureChecks } from "./featureJobChecks";
 
 export const MAX_QUESTION_ATTEMPTS = 3;
-/**
- * M63x (FR126): a "changes the feature check" refusal also names the first step that differs, quoting the approved step (the fixed
- * text the proposal had to match) and the proposal's own. The reason's own sentences stay as they are.
- */
-export function withChangedStep(reason: string | null, proposal: Proposal, checks: readonly ProposedScenario[]): string | null {
-  const m = reason === null ? null : /^The proposal changes the feature check "(.*)" \(/.exec(reason);
-  if (!m) return reason;
-  const lines = (sc: ProposedScenario | undefined): string[] => (sc ? renderFeature({ feature: "x", scenarios: [{ ...sc, label: "new" }] }).split("\n").map((l) => l.trim()).filter((l) => /^(Given|When|Then|And|But)\b/.test(l)) : []);
-  const wanted = lines(checks.find((c) => c.name === m[1]));
-  const own = lines(proposal.scenarios.find((s) => s.name === m[1]));
-  const at = wanted.findIndex((l, i) => l !== own[i]);
-  if (at === -1) return reason;
-  return `${reason} In scenario "${m[1]}" the approved step is "${wanted[at]}"${own[at] === undefined ? ", which your proposal leaves out." : `, but your proposal has "${own[at]}".`}`;
-}
-
 export const MAX_PROPOSAL_ATTEMPTS = 3;
 const ordinal = (n: number): string => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[n % 10] ?? "th"}`;
 const sameJson = (text: string, value: unknown): boolean => {
@@ -3394,13 +3379,12 @@ export class JobService {
             detail = "The reply was not JSON.";
           }
           if (parsed !== undefined) {
+            // FR125: a feature job's saved feature checks are put into the proposal by code, exactly as approved, before it is checked.
+            if (job.feature && job.feature_checks?.length) parsed = putInFeatureChecks(parsed, job.feature_checks, MAX_SCENARIOS);
             // FR67 (amended 2026-10-22): a scenario the red gate settled as keeps working is set so by code, whatever the proposer wrote.
             relabelled = applySettledLabels(parsed, settledKeepsWorking(job));
             const checked = checkProposal(parsed, library, keyedLibrary, true);
-            // FR113: a feature job's proposal must also carry the job's own feature checks word for word, labelled new.
-            const ownChecksReason = checked.ok && job.feature && job.feature_checks?.length ? withChangedStep(checkFeatureChecks(checked.value, job.feature_checks, relabelled), checked.value, job.feature_checks) : null;
-            if (checked.ok && ownChecksReason === null) proposal = checked.value;
-            else if (checked.ok) detail = ownChecksReason ?? undefined;
+            if (checked.ok) proposal = checked.value;
             else {
               detail =
                 checked.reason === NO_NEW_SCENARIO_REASON && relabelled.length > 0
@@ -3847,7 +3831,8 @@ export class JobService {
             ]
           : []),
       ],
-      format: proposalSchema(library),
+      // FR125: a feature job's put-in feature checks leave room for 0 to (3 - n) scenarios of the model's own.
+      format: job.feature && job.feature_checks?.length ? proposalSchema(library, Math.max(0, MAX_SCENARIOS - job.feature_checks.length), 0) : proposalSchema(library),
       options: { num_ctx: this.jobNumCtx },
       think: false,
     };

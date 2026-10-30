@@ -1,25 +1,21 @@
 /**
- * FR113: a feature job's scenario proposal must carry the job's own feature checks word for word, labelled new.
- * Pure: compares a proposal with the checks and answers null (fine) or a refusal reason in plain words.
+ * FR125: a feature job's scenario proposal always holds the job's saved feature checks exactly as approved, labelled new, because code
+ * puts them in before the proposal is validated; the model is not asked to copy them. Pure.
  */
 
-import { renderFeature, type Proposal, type ProposedScenario } from "./scenarios";
-
-/** A scenario as Gherkin text with its label fixed, so steps are compared by their words (a new step and the same words as a library phrase are equal). */
-const stepsText = (sc: ProposedScenario): string => renderFeature({ feature: "x", scenarios: [{ ...sc, label: "new" }] });
+import type { ProposedScenario } from "./scenarios";
 
 /**
- * Null when `proposal` holds every one of `checks` (same name, label new, same steps in the same Given/When/Then sections and order, same
- * examples). `relabelled` are the scenario names the server itself set to keeps_working (FR67); their label is not held against the proposal.
+ * The proposal object to validate: the reply's `feature` title and scenarios, with `checks` (a copy of each, label new) first, then the
+ * reply's own scenarios whose name is not the name of an approved check (the approved one is kept), cut so the total is at most `max`.
+ * A reply with no scenarios list (or none at all) leaves just the checks. A reply that is not an object is returned as it is, for the
+ * proposal check to refuse.
  */
-export function checkFeatureChecks(proposal: Proposal, checks: readonly ProposedScenario[], relabelled: readonly string[] = []): string | null {
-  for (const check of checks) {
-    const found = proposal.scenarios.find((s) => s.name === check.name);
-    if (!found) return `The proposal leaves out the feature check "${check.name}". Include every feature check of this job word for word, labelled new.`;
-    const differs: string[] = [];
-    if (found.label !== "new" && !relabelled.includes(found.name)) differs.push("label");
-    if (stepsText(found) !== stepsText(check)) differs.push("steps");
-    if (differs.length > 0) return `The proposal changes the feature check "${check.name}" (${differs.join(" and ")}). Include it word for word, labelled new.`;
-  }
-  return null;
+export function putInFeatureChecks(reply: unknown, checks: readonly ProposedScenario[], max: number): unknown {
+  if (typeof reply !== "object" || reply === null || Array.isArray(reply)) return reply;
+  const own = (reply as { scenarios?: unknown }).scenarios;
+  const taken = new Set(checks.map((c) => c.name));
+  const others = Array.isArray(own) ? own.filter((s) => !(typeof s === "object" && s !== null && taken.has((s as { name?: unknown }).name as string))) : [];
+  const approved = checks.map((c) => ({ ...structuredClone(c), label: "new" as const }));
+  return { ...reply, scenarios: [...approved, ...others].slice(0, Math.max(max, approved.length)) };
 }

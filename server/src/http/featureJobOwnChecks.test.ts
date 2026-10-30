@@ -189,30 +189,26 @@ describe("a feature job's proposal must carry its own feature checks (M63j, FR11
   let featureId = "";
   let job1 = "";
 
-  it("M63j-AC1: a proposal that leaves a check out, or changes one, is refused and asked again; the first request holds the checks block", async () => {
+  it("M63j-AC1 / M63x-AC1: a proposal that leaves a check out, or changes one, is accepted with the check as approved; the first request holds the checks block", async () => {
     replies = [ENOUGH, ...planAndChecks(planOf())];
     const made = await post("/v1/features", { project: "demo", description: "Add a shout option" });
     featureId = ((await made.json()) as any).id as string;
     await waitFor(`/v1/features/${featureId}`, (f) => f.state === "waiting_for_plan_approval", "waiting_for_plan_approval");
     const p0 = proposalCalls().length;
-    const missing = proposalOf({ ...ANN, name: "Shout at Ann again" });
-    const changed = proposalOf({ ...ANN, then: [{ new_step: 'the loud greeting number 1 reads "HELLO, BOB!"' }] });
-    const good = proposalOf(ANN, { ...ANN, name: "Shout at Ann again" });
-    replies = [REWRITE, NO_QUESTIONS, missing, changed, good];
+    const good = proposalOf({ ...ANN, name: "Shout at Ann again" });
+    replies = [REWRITE, NO_QUESTIONS, good];
     expect((await post(`/v1/features/${featureId}/plan/approve`)).status).toBe(200);
     const f = await waitFor(`/v1/features/${featureId}`, (x) => (x.jobs ?? []).length === 1, "job 1 listed");
     job1 = f.jobs[0].id as string;
     const job = await waitFor(`/v1/jobs/${job1}`, (j) => j.state === "waiting_for_you" && j.proposals.length === 1, "proposal");
     const ps = proposalCalls().slice(p0);
-    expect(ps.length).toBe(3);
+    expect(ps.length).toBe(1);
     const block = checksBlock(ps[0]);
     expect(block).toContain(FEATURE_CHECKS_LEAD);
     expect(block).toContain("Shout at Ann");
     expect(block).toContain('the loud greeting number 1 reads "HELLO, ANN!"');
     expect(block).not.toContain("Shout at Bob");
-    expect(text(ps[1])).toContain('The proposal leaves out the feature check "Shout at Ann". Include every feature check of this job word for word, labelled new.');
-    expect(text(ps[2])).toContain('The proposal changes the feature check "Shout at Ann" (steps). Include it word for word, labelled new.');
-    expect(job.model_calls.filter((c: any) => c.step === "proposal").map((c: any) => c.outcome)).toEqual(["invalid", "invalid", "ok"]);
+    expect(job.model_calls.filter((c: any) => c.step === "proposal").map((c: any) => c.outcome)).toEqual(["ok"]);
   }, 240000);
 
   it("M63j-AC2: the accepted proposal carries the check word for word labelled new beside another scenario; job 2 is given only its own checks", async () => {

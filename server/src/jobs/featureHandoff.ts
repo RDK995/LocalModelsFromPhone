@@ -30,11 +30,11 @@ export function featureCheckStepsBlock(steps: readonly string[]): string {
   return `${FEATURE_CHECK_STEPS_LEAD}\n${steps.join("\n")}`;
 }
 
-/** FR113: the fixed lead sentence of the block that gives a feature job its own feature checks. */
+/** FR125: the fixed lead sentence of the block that tells a feature job its own feature checks are already in its proposal. */
 export const FEATURE_CHECKS_LEAD =
-  'These are this job\'s feature checks. Your proposal must include every one of them word for word - the same name and the same Given/When/Then steps - each labelled "new". You may add other scenarios as usual:';
+  'These are this job\'s feature checks. They are already included in your proposal exactly as approved, each labelled "new", so do not write them again. Reply only with any other scenarios of your own (an empty list is fine), and no more than the proposal\'s limit of 3 scenarios in total leaves room for:';
 
-/** FR113: the job's own feature checks as Gherkin text (no blank lines), after the fixed lead sentence. */
+/** FR125: the job's own feature checks as Gherkin text (no blank lines), after the fixed lead sentence. */
 export function featureChecksBlock(checks: readonly ProposedScenario[]): string {
   const gherkin = renderFeature({ feature: "Feature checks", scenarios: checks.map((c) => ({ ...c, label: "new" as const })) });
   return `${FEATURE_CHECKS_LEAD}\n${gherkin.split("\n").filter((l) => l.trim() !== "").join("\n")}`;

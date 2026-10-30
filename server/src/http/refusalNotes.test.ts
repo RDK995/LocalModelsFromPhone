@@ -5,8 +5,6 @@ import { join } from "path";
 import { spawnSync } from "child_process";
 import { createServer, setValidToken, type OllamaStateClient } from "./server";
 import { createProject } from "../jobs/createProject";
-import { withChangedStep } from "../jobs/jobs";
-import { checkFeatureChecks } from "../jobs/featureJobChecks";
 import { FeatureStore } from "../jobs/featureStore";
 import { GenerationManager } from "../generations/manager";
 import { ModelManager } from "../models/manager";
@@ -257,16 +255,5 @@ describe("a refused checks answer's note names the scenario, the step and the fi
     expect(retry).toContain('the new step "the visitor "Bea" arrives"');
     expect(retry).toContain('matches the library step "the visitor {string} arrives"');
     end(id);
-  });
-});
-
-describe("a changed own feature check names the approved step (M63x, FR126)", () => {
-  const sc = (then: string) => ({ name: "Shout at Ann", label: "new" as const, given: [{ phrase: "the visitor {string} arrives", args: ["Ann"] }], when: [{ new_step: "Ann asks" }], then: [{ new_step: then }] });
-  it("M63x-AC4: the note keeps its sentences and quotes the approved step and the proposal's step", () => {
-    const check = sc("the greeting is loud");
-    const proposal = { feature: "F", scenarios: [sc("the greeting is soft")] };
-    const reason = withChangedStep(checkFeatureChecks(proposal, [check]), proposal, [check]);
-    expect(reason).toContain('The proposal changes the feature check "Shout at Ann" (steps). Include it word for word, labelled new.');
-    expect(reason).toContain('In scenario "Shout at Ann" the approved step is "Then the greeting is loud", but your proposal has "Then the greeting is soft".');
   });
 });

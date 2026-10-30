@@ -22,7 +22,7 @@ export type PlainStep = { keyword: string; text: string; new: boolean; kind?: St
 /** A step definition of the library: `step` matches any keyword; `any` is a phrase of unknown keyword (the server store). */
 export type LibraryEntry = { keyword: StepKind | "step" | "any"; pattern: string };
 
-const MAX_SCENARIOS = 3;
+export const MAX_SCENARIOS = 3;
 
 // ---------------------------------------------------------------- step library
 
@@ -127,8 +127,8 @@ type Schema = Record<string, unknown>;
 const str: Schema = { type: "string" };
 const strings: Schema = { type: "array", items: str };
 
-/** The JSON schema for a scenario proposal; the library phrases are the only allowed `phrase` values. `maxScenarios` is FR66's 3 for a single job's proposal. */
-export function proposalSchema(library: string[], maxScenarios: number = MAX_SCENARIOS): Schema {
+/** The JSON schema for a scenario proposal; the library phrases are the only allowed `phrase` values. `maxScenarios` is FR66's 3 for a single job's proposal; `minScenarios` is 0 for a feature job's own scenarios beside its put-in feature checks (FR125). */
+export function proposalSchema(library: string[], maxScenarios: number = MAX_SCENARIOS, minScenarios: number = 1): Schema {
   const newStep: Schema = {
     type: "object",
     properties: { new_step: str },
@@ -153,7 +153,7 @@ export function proposalSchema(library: string[], maxScenarios: number = MAX_SCE
       feature: str,
       scenarios: {
         type: "array",
-        minItems: 1,
+        minItems: minScenarios,
         maxItems: maxScenarios,
         items: {
           type: "object",
