@@ -45103,7 +45103,7 @@
         "FR128"
       ],
       "traces": "FR128, FR116, FR108, FR113, AC124, AC125, AC126",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "2178a87c4649eb192a3bb1170df81fdce3c50ebb on m63z-try-again-note",
@@ -45113,26 +45113,146 @@
           "id": "M63z-AC1",
           "text": "Server tests with a scripted fake Ollama through the real feature HTTP routes show try again with a note gives that note to every model call of the retried step for that try only (for a feature job, the remade job's calls), not to later steps or jobs, and the feature record keeps the note with the choice (FR128, AC124).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/featureTryAgainNote.test.ts 'M63z-AC1 / M63z-AC2: at the question step / plan step / checks fix-up / re-plan step' (every attempt of the retried step carries the note line; the next step's calls do not; pause_decisions entry {step, choice: try_again, note})",
+            "server/src/http/featureTryAgainJobNote.test.ts 'M63z-AC1: at a job pause ...', 'M63z-AC1: at make_job ...', 'M63z-AC1: at make_job before the branch was made ...' (remade job's rewrite and its questions, proposal, step definitions, plan and worker calls carry the note; job 2's rewrite and calls do not; job has try_again_note, request text unchanged)",
+            ".harness/evidence/M63z-T1-verifier.log",
+            ".harness/evidence/M63z-T2-verifier.log"
+          ]
         },
         {
           "id": "M63z-AC2",
           "text": "Server tests show try again without a note behaves as before: the retried calls carry no note and the record entry is unchanged (FR128, AC124).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "server/src/http/featureTryAgainNote.test.ts (no body, {}, {note:'   '}: no call carries the note line, entry has no note key; {note:5} -> 400 invalid_request, nothing recorded)",
+            "server/src/http/featureTryAgainJobNote.test.ts 'M63z-AC2: try again at a job pause with no body, an empty body or a note of spaces ...'",
+            "existing try-again tests pass unedited (featurePauseWayOn, featurePauseSteps, featureReplan, featureChecksResume, featureRetrySkip, featureStream, featureRewrite, featureJobs, featureJobHandoffPrompts)",
+            ".harness/evidence/M63z-T1-verifier.log",
+            ".harness/evidence/M63z-T2-verifier.log"
+          ]
         },
         {
           "id": "M63z-AC3",
           "text": "Mobile tests show a paused feature that offers try again shows an optional \"What should change?\" box on the feature screen, and try again sends the typed note through the real client (and no note when the box is empty) (FR128, AC125).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "mobile/src/api/clientTryAgainNote.test.ts (real APIClient over fake fetch: note POSTs {note}, trimmed; blank or none POSTs {})",
+            "mobile/src/ui/featureTryAgainNote.test.ts (tryAgainNote; sendTryAgain sends the note, {} for an empty box)",
+            "mobile/src/app-routing/featureTryAgainNote.structure.test.ts (box testID feature-try-again-note with 'What should change?' only when try_again is offered; press passes tryAgainNote(...) to sendTryAgain)",
+            ".harness/evidence/M63z-T3-verifier.log"
+          ]
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M63z-T1",
+          "title": "try-again takes an optional note; given to every model call of the retried questions, plan (plan and checks calls), checks fix-up or re-plan step for that try only; kept in pause_decisions",
+          "packet": ".harness/tasks/M63z-T1.md",
+          "routing": {
+            "tier": "Top",
+            "model": "opus",
+            "reason_code": "CROSS_CUTTING",
+            "detail": "one note threaded from the route through four feature steps' model calls for one try only, plus the record entry"
+          },
+          "attempts": [
+            {
+              "attempt": 4,
+              "tier": "Top",
+              "model": "opus",
+              "result": "PASS",
+              "detail": "verifier: 7 focused files exit 0, 43 pass 0 fail; files allowed; no existing test edited; no-note messages unchanged",
+              "evidence": ".harness/evidence/M63z-T1-verifier.log"
+            }
+          ],
+          "commit": "c4de3a4d"
+        },
+        {
+          "id": "M63z-T2",
+          "title": "try again with a note at a job pause or make_job gives the note to the remade job's rewrite and every one of its model calls, never to later jobs",
+          "packet": ".harness/tasks/M63z-T2.md",
+          "routing": {
+            "tier": "Top",
+            "model": "opus",
+            "reason_code": "CROSS_CUTTING",
+            "detail": "note must reach every job model call type in jobs.ts for one remade job and no later job, through the feature-to-job seam"
+          },
+          "attempts": [
+            {
+              "attempt": 4,
+              "tier": "Top",
+              "model": "opus",
+              "result": "PASS",
+              "detail": "verifier: 7 focused files exit 0, 35 pass 0 fail; extra jobsStuckExits + featureJobsFullRun 8 pass 0 fail; files allowed; no existing test edited; no-note job requests are the same object",
+              "evidence": ".harness/evidence/M63z-T2-verifier.log"
+            }
+          ],
+          "commit": "dfd3791d"
+        },
+        {
+          "id": "M63z-T3",
+          "title": "phone: optional 'What should change?' box where try again is offered; try again sends the typed note through the real client, none when empty",
+          "packet": ".harness/tasks/M63z-T3.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "a text box and its state on the feature screen plus a client signature change; pure-helper and structure-test oracle"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "BLOCKED",
+              "detail": "implementation and new tests done; 27 pass 2 fail: existing structure tests featurePauseWayOn.structure.test.ts 'carry on calls sendCarryOn and try again calls sendTryAgain' and featureFinish.structure.test.ts 'pause presses call the send helpers' pin /sendTryAgain\\(clientRef\\.current, \\w+\\.id\\)/; outside the AC126 permission, correctly not edited. Cause: the packet's call shape",
+              "evidence": ".harness/evidence/M63z-T3-worker.log"
+            },
+            {
+              "attempt": 4,
+              "tier": "Top",
+              "model": "opus",
+              "result": "PASS",
+              "detail": "escalated per ladder; packet amended: no-note press keeps today's call sendTryAgain(clientRef.current, feature.id), a note uses the 3-argument call; verifier: 7 focused files exit 0, 29 pass 0 fail; files allowed; no existing test edited",
+              "evidence": ".harness/evidence/M63z-T3-verifier.log"
+            }
+          ],
+          "commit": "9418fcf2"
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
-      "follow_ups": [],
+      "validation": [
+        {
+          "command": "cd server && bun test src/http/featureTryAgainNote.test.ts src/http/featurePauseWayOn.test.ts src/http/featurePauseSteps.test.ts src/http/featureReplan.test.ts src/http/featureChecksResume.test.ts src/http/featureRetrySkip.test.ts src/http/featureStream.test.ts",
+          "result": "PASS",
+          "artifact": ".harness/evidence/M63z-T1-verifier.log"
+        },
+        {
+          "command": "cd server && bun test src/http/featureTryAgainJobNote.test.ts src/http/featureTryAgainNote.test.ts src/http/featureRetrySkip.test.ts src/http/featureRewrite.test.ts src/http/featureJobs.test.ts src/http/featurePauseWayOn.test.ts src/http/featureJobHandoffPrompts.test.ts",
+          "result": "PASS",
+          "artifact": ".harness/evidence/M63z-T2-verifier.log"
+        },
+        {
+          "command": "cd server && bun test src/http/jobsStuckExits.test.ts src/http/featureJobsFullRun.test.ts",
+          "result": "PASS",
+          "artifact": ".harness/evidence/M63z-T2-verifier-extra.log"
+        },
+        {
+          "command": "cd mobile && bun test src/api/clientTryAgainNote.test.ts src/ui/featureTryAgainNote.test.ts src/app-routing/featureTryAgainNote.structure.test.ts src/api/clientFeaturePause.test.ts src/ui/featurePauseWayOn.test.ts src/app-routing/featurePauseWayOn.structure.test.ts src/app-routing/featureFinish.structure.test.ts",
+          "result": "PASS",
+          "artifact": ".harness/evidence/M63z-T3-verifier.log"
+        }
+      ],
+      "follow_ups": [
+        "Chained fix-up reading (T1): when a plan or re-plan try ends with its checks call failing 3 times, the server goes on to the checks fix-up by itself; that fix-up pauses under its own step and does NOT get the note (treated as a later step). A one-argument change at the runFeatureChecksFixUp call at the end of runChecksCall in server/src/jobs/featurePlan.ts would give it the note if the owner reads 'the step tried again' as including it.",
+        "checks_fixup try again when checks are missing goes through startPlan, which resumes the same fix-up (covered); when nothing is missing no model call is made; a pre-FR116 pause rebuilds its fix-up record without a model call - not separately tested.",
+        "{\"note\": null} and any non-string note get 400 invalid_request 'The note must be text.' (a small product choice made in T1).",
+        "T2: a job's model-call log (sink.request) records the request with the note, which is what was sent. try_again_note is served on the job JSON (the view copies the record) but is not declared on shared/api.ts JobView. Job call types named by tests: rewrite, questions, proposal, step definitions, plan, worker; reviews, plan split and task_question are covered by the single choke point (withJobNote in chatLogged/chat) by code reading, not by a named test.",
+        "T3: the screen is checked by source-text structure tests only (no rendered-screen test), as the repo's mobile tests do; clearing the box after a successful try again is not covered by a test. In [id].tsx the press handler's local const note shadows the plan-note state 'note' (harmless).",
+        "Existing tests edited under the AC126 class OK: none (server and mobile).",
+        "Archiving: milestones.md was 2999 lines; M63x archived this phase (2999 -> 2940 lines; 71-line section, 70 lines to .harness/archive/M63x.md, 12-line stub left). M63y is the most recently settled and M64 is BLOCKED, so nothing else could be archived; the file stays far above 400 lines."
+      ],
       "complexity_signals": [],
       "ordering_decision": "Planned 2026-10-30 after requirements commit 0db8b0ef (FR121-FR128, AC124-AC126, AC105 amended), inserted before M64 (suffixed after M63w, not renumbered). Order M63x (server: a feature job's approved checks put into its scenario proposal by code before the model call, the model asked only for other scenarios, same-named model scenarios dropped, total within 3; words holding / ( ) { } \\ in model-written steps quoted by code instead of refused; refusal notes name the scenario and step and quote fixed text; FR125-FR126, AC124 part) -> M63y (server and phone: a job screen offers only actions the Mac would accept, a failed action shows the Mac's reason, a feature job stuck before its work started offers Delete job and a link to its feature; FR127, AC124 stuck-job part, AC125 part) -> M63z (server and phone: try again on a paused feature takes an optional note given to the retried step's calls for that try only and kept in the record; FR128, AC124 note part, AC125 part) -> M63za (phone: Given/When/Then/And in theme colours, the feature pop-up live part only, one tap opens a feature card with a boxed arrow for its jobs; FR121-FR123, AC125 part) -> M63zb (phone: text boxes stay above the keyboard on every screen; FR124, AC125 part; then the batch's server and mobile typecheck and full suites, AC126) -> M64 (Mac readiness re-check; a server restart is needed because M63x-M63z change server code and is asked for first and done only with the owner's OK; then the live phone redo starting with try again on paused feature a32f6a77 in test-frontend-4, with an optional note, AC105 amended 2026-10-30). The copied checks and quoting come first because they remove the exact live failure (job 1 of a32f6a77 refused 3 times: a '/' in an invented Given step, then the approved check left out or changed); the stuck-job screen and the try-again note are the way on when a job still sticks, and the note box sits on the feature screen the stuck job links to, so FR127 precedes FR128; the look-only phone changes follow, and the keyboard fix touches every text-box screen and so goes last with the batch-closing suites, as M63t and M63w did.",
       "plan": null,
