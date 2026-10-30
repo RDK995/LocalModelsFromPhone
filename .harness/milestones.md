@@ -2588,7 +2588,7 @@ Tasks:
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
-Status: BLOCKED
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -2865,3 +2865,4 @@ c6d472b6d8c04838a601ee3f6ad6f782abbcbc68 on m64-feature-live-phone
   Attempts made: 1. M64-T18 read-only re-check, NOT READY - server stale, nothing running or queued (.harness/evidence/M64/readiness-T18.md, verifier PASS). 2. M64-T19 step list drafted (.harness/evidence/M64/step-list-T19.md); label-table fixes pending (.harness/tasks/M64-T19-handoff-1.md).
   Remaining issue: the owner's OK for ONE restart of com.harness.server (launchctl kickstart -k gui/$(id -u)/com.harness.server; bundle host not restarted), then a READY re-check, finishing M64-T19, and the owner's phone session from the new step list. In plain words: the program on the Mac that runs the jobs is still running yesterday's version, from before today's fixes, so the stuck-job fix and the new note box would not work yet. Nothing is running right now, so restarting it interrupts nothing.
   Recommended decision: restart it once.
+- OWNER DECISION 2026-10-30, answer verbatim to "...The program on the Mac that runs your jobs is still the version from this morning... Nothing is running or waiting right now, so a restart interrupts nothing, and your paused feature stays exactly as it is. Restart it?": "Restart it once (Recommended)". Covers ONE restart of com.harness.server only, not the bundle host. Before restarting the next task confirms nothing is running or queued; if something is, no restart and BLOCKED again with the facts. The seventeenth BLOCKED is RESOLVED by this answer; BLOCKED lifted to IN_PROGRESS.
