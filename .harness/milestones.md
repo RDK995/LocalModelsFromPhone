@@ -2700,7 +2700,7 @@ Tasks:
 
 ## M64 — A small feature of 2-3 jobs is asked for and finished live on the owner's iPhone in Expo Go
 
-Status: BLOCKED
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -2968,3 +2968,4 @@ c6d472b6d8c04838a601ee3f6ad6f782abbcbc68 on m64-feature-live-phone
   Attempts made: 1. Owner phone session 2026-10-30 in test-frontend-4 (feature a32f6a77): plan approved, job 1 stuck at its scenario proposal after 3 refusals (.harness/evidence/M64/owner-session-2026-10-30/). 2. Requirements amended and AGREED 0db8b0ef; M63x, M63y, M63z, M63za, M63zb planned before M64.
   Remaining issue: build and review M63x to M63zb; then a read-only Mac re-check, the owner's OK for one server restart (ask first - M63x-M63z change server code), and the owner's phone session starting with try again (optional note) on a32f6a77 in test-frontend-4. The phone step list above (2026-10-30) must be rewritten for the new card (one tap opens, boxed arrow, no Open feature button), the live-only pop-up and the note box before the session.
   Recommended decision: none needed now; the harness builds M63x to M63zb, re-checks the Mac, asks for the restart, and then brings the phone session back to the owner. M64 stays BLOCKED until then.
+- 2026-10-30: the sixteenth BLOCKED is RESOLVED - its precondition is met: M63x, M63y, M63z, M63za and M63zb are all DONE (M63zb DONE 8f97e38c). Branch m64-feature-live-phone fast-forwarded (--ff-only) 99104cf4 -> 8f97e38c. BLOCKED lifted to IN_PROGRESS. Next: read-only Mac re-check, the owner's OK for one server restart (asked first - M63x-M63z change server code), and the phone step list rewritten for the new card, live-only pop-up and note box before the owner's session.
