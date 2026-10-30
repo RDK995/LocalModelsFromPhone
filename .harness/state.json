@@ -45907,11 +45907,14 @@
         "FR129"
       ],
       "traces": "FR129, FR66, FR69, FR125, AC127, AC128",
-      "status": "REVIEW",
+      "status": "DONE",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "11185547280cf081ce5032162d4bdf10d42939eb on m63zd-job-check-layout",
-      "as_built": null,
+      "as_built": {
+        "path": ".harness/as-built/M63zd.md",
+        "result": "RECORDED: 7 of 10 files attributed, C1 observed, 1 edge observed, no claim mismatches"
+      },
       "criteria": [
         {
           "id": "M63zd-AC1",
@@ -46012,7 +46015,25 @@
           "status": "ACCEPTED"
         }
       ],
-      "reviews": [],
+      "reviews": [
+        {
+          "cycle": 1,
+          "verdict": "PASS",
+          "scope": "FULL",
+          "diff_range": "11185547280cf081ce5032162d4bdf10d42939eb..8e4a7223",
+          "artifact": null,
+          "validation_log": ".harness/evidence/M63zd-AC3-full-suite.log",
+          "findings": {
+            "blocker": 0,
+            "important": 0,
+            "optional": 0
+          },
+          "note": "All three criteria graded PASS. Reviewer re-ran the focused command over 12 mobile test files: 152 pass 0 fail; mobile typecheck exit 0; full mobile suite not re-run, recorded log read (1602 pass 0 fail, 151 files). Existing-test edits since M63zc Baseline fe96e0c1 are exactly the five listed; M63zd's only one is inside AC128.",
+          "tier": "Mid",
+          "model": "sonnet",
+          "reason_code": "HIGHEST_TASK_MID"
+        }
+      ],
       "findings": [],
       "validation": [
         {

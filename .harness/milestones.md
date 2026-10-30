@@ -2611,7 +2611,7 @@ Criteria evidence:
 
 ## M63zd — A job's check approval and sign-off use the same check layout, with new as a badge and a tick or cross on each line, and the batch's full mobile suite passes
 
-Status: REVIEW
+Status: DONE
 
 ### Outcome
 
@@ -2624,6 +2624,8 @@ Owns: FR129. Traces to: FR129, FR66, FR69, FR125, AC127, AC128.
 C1
 
 ### As-Built
+
+- .harness/as-built/M63zd.md — RECORDED: 7 of 10 files attributed, C1 observed, 1 edge observed, no claim mismatches
 
 ### Acceptance Criteria
 
@@ -2661,6 +2663,8 @@ Existing tests edited since M63zc's Baseline (all listed):
 - AC128 full mobile suite (already run once here; do not re-run in full unless needed): `cd /Users/ryankenny/Projects/CodingHarnessv2/mobile && bun run typecheck && bun test` -> typecheck 0; 1602 pass / 0 fail across 151 files.
 
 ### Review
+
+- Cycle 1 (2026-10-30): PASS. Tier Mid, model sonnet (HIGHEST_TASK_MID), diff 11185547..8e4a7223, full scope. Per-criterion: AC1 PASS, AC2 PASS, AC3 PASS. Findings 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran the focused command (12 files): 152 pass, 0 fail; mobile typecheck exit 0; full mobile suite not re-run, recorded log .harness/evidence/M63zd-AC3-full-suite.log (1602 pass, 0 fail, 151 files at 68a08fcd) read. Non-blocking note: proposalLineBoxes recomputed per row (already an OPTIONAL follow-up).
 
 ### Review Cycles
 
