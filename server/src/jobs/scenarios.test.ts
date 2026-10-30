@@ -201,7 +201,7 @@ describe("validateProposal", () => {
   });
 
   it("M51za-AC1: a new_step containing { or } is rejected with the quoted-value reason, naming the step", () => {
-    for (const text of ["I call farewell with {string}", "I say {", "I say }"]) {
+    for (const text of ['I call farewell with {string}"', 'I say {"', 'I say }"']) {
       const p = raw();
       p.scenarios[0].when = [{ new_step: text }];
       const r = checkProposal(p, lib);
@@ -222,13 +222,12 @@ describe("validateProposal", () => {
     expect(checkProposal(q, lib).ok).toBe(true);
   });
 
-  it("M51za-AC2: run 6 job 01's stored proposal is rejected by the brace rule, with no model call", () => {
+  it("M51za-AC2: run 6 job 01's stored proposal is now accepted with the brace word quoted (M63x, FR126), with no model call", () => {
     const path = join(import.meta.dir, "..", "..", "..", ".harness", "evidence", "M51", "run6", "records", "01-ts-farewell.json");
     const stored = JSON.parse(readFileSync(path, "utf8"));
     const r = checkProposal(stored.approved_scenarios.proposal, lib);
-    if (r.ok) throw new Error("expected the stored proposal to be rejected");
-    expect(r.reason).toContain(NEW_STEP_BRACE_REASON);
-    expect(r.reason).toContain('When step "I call farewell with {string}"');
+    if (!r.ok) throw new Error(`expected the stored proposal to be accepted: ${r.reason}`);
+    expect(JSON.stringify(r.value)).toContain('I call farewell with \\"{string}\\"');
   });
 });
 
@@ -254,7 +253,7 @@ describe("M51zw: a new step is plain words", () => {
 
   for (const ch of ["(", ")", "{", "}", "/", "\\"]) {
     it(`M51zw-AC1: a new_step containing ${ch} is refused with a plain-words reason naming scenario, step and character`, () => {
-      const text = `I call farewell ${ch} Ken`;
+      const text = `I call farewell ${ch}" Ken`;
       for (const kl of [undefined, keyed] as const) {
         const p = kl ? pyRaw() : raw();
         p.scenarios[0].when = [{ new_step: text }];
@@ -283,7 +282,7 @@ describe("M51zw: a new step is plain words", () => {
       inside.scenarios[0].when = [{ new_step: `the greeting shouts "a${ch}b"` }];
       expect(checkProposal(inside, lib).ok).toBe(true);
       const outside = raw();
-      const text = `say "a${ch}b" then c${ch}d`;
+      const text = `say "a${ch}b" then c${ch}d"`;
       outside.scenarios[0].when = [{ new_step: text }];
       const r = checkProposal(outside, lib);
       if (r.ok) throw new Error(`expected "${text}" to be rejected`);

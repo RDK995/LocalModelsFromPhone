@@ -86,7 +86,7 @@ for (const language of ["typescript", "python"] as const) {
 
     it("M51zw-AC3: MAX_PROPOSAL_ATTEMPTS is 3 and three refused replies end stuck with the reason visible", async () => {
       expect(MAX_PROPOSAL_ATTEMPTS).toBe(3);
-      const job = await run(project, withWhen('I call farewell("Ken")'), withWhen("I call farewell/Ken"), withWhen("I call farewell\\Ken"));
+      const job = await run(project, withWhen('I call farewell("Ken")'), withWhen('I call farewell/"Ken'), withWhen('I call farewell\\"Ken'));
       const stuck = await waitFor(job.id, "stuck");
       expect(stuck.stuck.reason).toBe("The model gave no usable scenario proposal in 3 attempts.");
       expect(stuck.model_calls.filter((c: any) => c.step === "proposal")).toHaveLength(3);

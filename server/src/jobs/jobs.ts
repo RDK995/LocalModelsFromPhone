@@ -51,6 +51,21 @@ import { handoffPromptBlock, featureCheckStepsBlock, featureChecksBlock } from "
 import { checkFeatureChecks } from "./featureJobChecks";
 
 export const MAX_QUESTION_ATTEMPTS = 3;
+/**
+ * M63x (FR126): a "changes the feature check" refusal also names the first step that differs, quoting the approved step (the fixed
+ * text the proposal had to match) and the proposal's own. The reason's own sentences stay as they are.
+ */
+export function withChangedStep(reason: string | null, proposal: Proposal, checks: readonly ProposedScenario[]): string | null {
+  const m = reason === null ? null : /^The proposal changes the feature check "(.*)" \(/.exec(reason);
+  if (!m) return reason;
+  const lines = (sc: ProposedScenario | undefined): string[] => (sc ? renderFeature({ feature: "x", scenarios: [{ ...sc, label: "new" }] }).split("\n").map((l) => l.trim()).filter((l) => /^(Given|When|Then|And|But)\b/.test(l)) : []);
+  const wanted = lines(checks.find((c) => c.name === m[1]));
+  const own = lines(proposal.scenarios.find((s) => s.name === m[1]));
+  const at = wanted.findIndex((l, i) => l !== own[i]);
+  if (at === -1) return reason;
+  return `${reason} In scenario "${m[1]}" the approved step is "${wanted[at]}"${own[at] === undefined ? ", which your proposal leaves out." : `, but your proposal has "${own[at]}".`}`;
+}
+
 export const MAX_PROPOSAL_ATTEMPTS = 3;
 const ordinal = (n: number): string => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[n % 10] ?? "th"}`;
 const sameJson = (text: string, value: unknown): boolean => {
@@ -3383,7 +3398,7 @@ export class JobService {
             relabelled = applySettledLabels(parsed, settledKeepsWorking(job));
             const checked = checkProposal(parsed, library, keyedLibrary, true);
             // FR113: a feature job's proposal must also carry the job's own feature checks word for word, labelled new.
-            const ownChecksReason = checked.ok && job.feature && job.feature_checks?.length ? checkFeatureChecks(checked.value, job.feature_checks, relabelled) : null;
+            const ownChecksReason = checked.ok && job.feature && job.feature_checks?.length ? withChangedStep(checkFeatureChecks(checked.value, job.feature_checks, relabelled), checked.value, job.feature_checks) : null;
             if (checked.ok && ownChecksReason === null) proposal = checked.value;
             else if (checked.ok) detail = ownChecksReason ?? undefined;
             else {

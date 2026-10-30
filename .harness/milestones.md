@@ -2537,7 +2537,7 @@ d6c0c7358033c99785dc6ddbde6d4880d26f029a on m63w-turned-down-answers-kept-batch-
 
 ## M63x — A feature job's scenario proposal always holds its approved checks, put in by code, and model steps with / ( ) { } \ are quoted instead of refused
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -2559,6 +2559,8 @@ C4, C7, C16
 - [ ] **M63x-AC4**: Server tests show that when a proposal or checks answer is refused for any other reason, the note given to the next attempt names the scenario and the step that was wrong and, where the answer had to match fixed text, quotes that text (FR126, AC124).
 
 ### Baseline
+
+8dea6f8fcf506487833ce34bc6b8675eaca9643f on m63x-copied-checks-quoted-steps (tree clean apart from the owner's untracked reports/ and research_notes/, left alone)
 
 ### Evidence
 

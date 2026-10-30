@@ -208,6 +208,43 @@ function firstSpecialOutsideQuotes(text: string): string | undefined {
   return undefined;
 }
 
+/**
+ * M63x (FR126): a new step with special characters outside double quotes is repaired, not refused: each whitespace-separated word
+ * holding one outside quotes is wrapped in double quotes. Returns the quoted text, or the first refused character when a word to
+ * wrap already holds a double quote (or the repair would still leave one outside quotes).
+ */
+function quoteSpecialWords(text: string): { text: string } | { refused: string } {
+  const first = firstSpecialOutsideQuotes(text);
+  if (first === undefined) return { text };
+  const parts = text.split(/(\s+)/);
+  let out = "";
+  let offset = 0; // start of the current part in `text`, to tell whether the special character sits outside quotes
+  for (const part of parts) {
+    if (part === "" || /^\s+$/.test(part)) out += part;
+    else {
+      const special = wordHoldsSpecialOutside(text, offset, part);
+      if (!special) out += part;
+      else if (part.includes('"')) return { refused: first };
+      else out += `"${part}"`;
+    }
+    offset += part.length;
+  }
+  return firstSpecialOutsideQuotes(out) === undefined ? { text: out } : { refused: first };
+}
+
+/** M63x: whether the word at `offset` holds a special character outside double quotes (same pairing rule as `firstSpecialOutsideQuotes`, over the whole step). */
+function wordHoldsSpecialOutside(text: string, offset: number, word: string): boolean {
+  const end = offset + word.length;
+  for (let i = 0; i < end; i++) {
+    const c = text[i]!;
+    if (c === '"') {
+      const close = text.indexOf('"', i + 1);
+      if (close !== -1) i = close;
+    } else if (i >= offset && NEW_STEP_SPECIAL_CHARACTERS.includes(c)) return true;
+  }
+  return false;
+}
+
 function validateStep(v: unknown, library: Set<string>, where: string): Checked<Step> {
   if (!isRecord(v)) return fail(`${where}: a step must be an object with a "phrase" and "args", or a "new_step".`);
   if (typeof v.phrase === "string") {
@@ -225,12 +262,12 @@ function validateStep(v: unknown, library: Set<string>, where: string): Checked<
     return { ok: true, value: { phrase: v.phrase, args: [...v.args] } };
   }
   if (nonEmpty(v.new_step)) {
-    const special = firstSpecialOutsideQuotes(v.new_step);
-    if (special !== undefined) {
-      const braces = special === "{" || special === "}";
-      return fail(newStepPlainWordsReason(where, v.new_step, special) + (braces ? ` ${NEW_STEP_BRACE_REASON}` : ""));
+    const quoted = quoteSpecialWords(v.new_step);
+    if ("refused" in quoted) {
+      const braces = quoted.refused === "{" || quoted.refused === "}";
+      return fail(newStepPlainWordsReason(where, v.new_step, quoted.refused) + (braces ? ` ${NEW_STEP_BRACE_REASON}` : ""));
     }
-    return { ok: true, value: { new_step: v.new_step } };
+    return { ok: true, value: { new_step: quoted.text } };
   }
   return fail(`${where}: a step needs either a "phrase" (a library phrase) or a non-empty "new_step".`);
 }

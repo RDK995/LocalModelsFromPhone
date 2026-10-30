@@ -117,7 +117,7 @@ describe("proposal request states its rules (Python kit)", () => {
   it("M51za-AC1: a new step with { or } is rejected with the quoted-value reason; the retry carries it and a quoted step is accepted", async () => {
     const withStep = (when: string) =>
       JSON.stringify({ feature: "Greeting", scenarios: [{ name: "Greet", given: [{ phrase: 'the name "{name}"', args: ["Ann"] }], when: [{ new_step: when }], then: [{ new_step: "the greeting is polite" }] }] });
-    const job = await run(withStep("I call farewell with {string}"), withStep('I call farewell with "Ken"'));
+    const job = await run(withStep('I call farewell with {string}"'), withStep('I call farewell with "Ken"'));
     const shown = await waitFor(job.id, "waiting_for_you");
     const rejected = shown.events.find((e: any) => e.kind === "proposal_rejected");
     expect(rejected.detail).toContain(NEW_STEP_BRACE_REASON);

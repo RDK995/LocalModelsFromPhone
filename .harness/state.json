@@ -44773,10 +44773,10 @@
         "FR126"
       ],
       "traces": "FR125, FR126, FR66, FR112, FR113, FR116, FR106, AC124, AC126",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "review_cycles": 0,
       "review_override": null,
-      "baseline": null,
+      "baseline": "8dea6f8fcf506487833ce34bc6b8675eaca9643f on m63x-copied-checks-quoted-steps",
       "as_built": null,
       "criteria": [
         {

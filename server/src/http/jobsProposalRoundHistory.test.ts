@@ -49,7 +49,7 @@ const proposalRequests = () => requests.filter((r) => r.format?.properties?.scen
 const lastUser = (r: any) => [...r.messages].reverse().find((m: any) => m.role === "user").content as string;
 // reply X is rejected by the library check; the not-JSON reply is rejected for a different, stable reason
 const x = proposal([{ new_step: "a name is set" }], [{ new_step: "I wave" }], [{ new_step: 'the greeting is "Hello, friend!"' }]);
-const z = proposal([{ new_step: "a name is set" }], [{ new_step: "I wave" }], [{ new_step: 'the farewell is "Bye, friend!" ()' }]);
+const z = proposal([{ new_step: "a name is set" }], [{ new_step: "I wave" }], [{ new_step: 'the farewell is "Bye, friend!" ("x")' }]);
 const notJson = "this is not json";
 const NOT_JSON = "The reply was not JSON.";
 const rejectedDetail = (job: any, attempt: number) => job.events.find((e: any) => e.kind === "proposal_rejected" && e.detail.startsWith(`attempt ${attempt}:`)).detail as string;
