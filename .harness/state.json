@@ -45717,7 +45717,7 @@
       "architecture": "C1",
       "requirements": [],
       "traces": "FR129, FR121, FR107, FR109, FR117, AC127, AC128",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "fe96e0c16543039ef2c9bae3ca3c2fb3c314a57d on m63zc-check-layout-feature-screens",
@@ -45727,25 +45727,33 @@
           "id": "M63zc-AC1",
           "text": "Mobile tests show that on plan approval and on the feature screen (job checks and feature checks) each step's word is drawn separately from its text in a fixed-width column, with And in the new purple theme role and Given, When and Then in FR121's colours, so a wrapped line sits under the step text, not under the step word (FR129, AC127).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "mobile/src/app-routing/featureCheckLayout.structure.test.ts \"M63zc-AC1: ...\" (SectionLabel CHECKS \u00b7 in plan branch and Jobs section, no Checks: literal); mobile/src/app-routing/checkBox.structure.test.ts (fixed STEP_WORD_COLUMN_WIDTH word column, row.word ?? \"\" for every row, flex 1 step text); mobile/src/ui/checkBox.test.ts (checkStepRow: And -> look.stepAnd, Given/When/Then -> accent/warningText/danger); mobile/src/ui/stepAndColour.test.ts M63zc-AC1 (stepKeywordColour(And) = look.stepAnd, not textSecondary) - verifiers .harness/evidence/M63zc-T1-verifier.log, M63zc-T2-verifier.log, M63zc-T3-verifier.log"
+          ]
         },
         {
           "id": "M63zc-AC2",
           "text": "Mobile tests show that on those two screens each check is in a rounded box with the theme's surface colour and its name in bold above its steps, step text dimmer than the name; a \"CHECKS \u00b7 n\" label above a job's checks shows that job's check count; a job's number and title are bold and larger, its description and \"Builds on\" line dimmer than the checks; and the feature screen's \"Feature checks\" use the same boxes (FR129, AC127).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "mobile/src/app-routing/checkBox.structure.test.ts M63zc-AC2 (look.surface + borderRadius box, testID on outer View, name fontWeight 700 look.text, STEP_TEXT_OPACITY, caller style first, SectionLabel weight 600 textSecondary, no CHECKS in SectionLabel); mobile/src/app-routing/featureCheckLayout.structure.test.ts M63zc-AC2 (CHECKS \u00b7 ${n} with n = length of the rendered array, both label testIDs, CheckText call sites pass no colour, planTitle 17/700 also on Jobs row title, j.request and j.buildsOn at JOB_DETAIL_OPACITY 0.7 < STEP_TEXT_OPACITY 0.85; Feature checks card uses CheckText boxes) - .harness/evidence/M63zc-T2-verifier.log, M63zc-T3-verifier.log"
+          ]
         },
         {
           "id": "M63zc-AC3",
           "text": "A unit test shows the new purple meets 4.5:1 contrast on the theme's surface colour in both the dark look (#C4B5FD) and the light look (FR129, AC127).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "mobile/src/ui/stepAndColour.test.ts \"M63zc-AC3: ... at least 4.5:1 on ... surface\" for chatLook (#6D28D9), codingLook ios and android (#C4B5FD) - .harness/evidence/M63zc-T1-verifier.log"
+          ]
         },
         {
           "id": "M63zc-AC4",
           "text": "Mobile tests show the plan approval and feature screens' words, buttons and what the buttons do are otherwise unchanged; every existing test edited in this milestone pins the replaced layout (And in the secondary grey; a check's text as one text block) and is listed by file and test name in Evidence, and no other existing test was edited without the owner's OK (FR129, AC127, AC128).",
           "status": "PENDING",
-          "evidence": []
+          "evidence": [
+            "featureCheckLayout.structure.test.ts M63zc-AC4 (Feature checks, no check, fallback checksText, every button testID from featurePlan.structure.test.ts still present); featurePlan/featureScreen/featureFinish/featureJobChecksFeature structure tests green (T3 verifier 48/0). Existing tests edited since Baseline (all listed): (1) lookDirectionD.test.ts \"Direction D values (M32-AC1, M32-AC2)\" TABLE + stepAnd, BOARD + #6D28D9 #C4B5FD (owner OK 1); (2) look.test.ts \"chat look (M27c-AC1)\" FR59_CHAT + stepAnd, ROLES_ADDED_AFTER_INVENTORY + stepAnd (owner OK 1); (3) stepKeywords.test.ts \"M63za-AC1: four different theme colours for <name>\" And textSecondary -> stepAnd (AC128, pins And in grey); (4) look.test.ts \"coding look (M27c-AC1)\" DIRECTION_D_CODING + #C4B5FD (owner class-level OK 2); (5) featureJobChecksFeature.structure.test.ts \"M63l-AC2: the checks label sits in the Jobs section\" line 28 \"Checks:\" -> \"CHECKS \u00b7 \" (owner class-level OK 2). No other existing test edited (checkBox.structure.test.ts is new in this milestone)."
+          ]
         }
       ],
       "tasks": [
@@ -45819,13 +45827,27 @@
             "reason_code": "ORDINARY_IMPLEMENTATION",
             "detail": "screen wiring in a 650-line RN screen; proof is source-structure tests only"
           },
-          "attempts": [],
-          "status": "TODO"
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "detail": "red 11/9, green 48/0, typecheck 0; verifier exit 0 48/0, files allowed, Tests Weakened NO; one owner-OK'd literal swap",
+              "evidence": ".harness/evidence/M63zc-T3-verifier.log"
+            }
+          ],
+          "status": "ACCEPTED"
         }
       ],
       "reviews": [],
       "findings": [],
-      "validation": [],
+      "validation": [
+        {
+          "command": "cd /Users/ryankenny/Projects/CodingHarnessv2/mobile && bun test src/ui/stepAndColour.test.ts src/ui/stepKeywords.test.ts src/ui/lookDirectionD.test.ts src/ui/look.test.ts src/ui/checkBox.test.ts src/app-routing/checkBox.structure.test.ts src/app-routing/stepKeywords.structure.test.ts src/app-routing/featureCheckLayout.structure.test.ts src/app-routing/featureJobChecksFeature.structure.test.ts src/app-routing/featurePlan.structure.test.ts src/app-routing/featureScreen.structure.test.ts src/app-routing/featureFinish.structure.test.ts && bun run typecheck",
+          "note": "focused tests for the reviewer; full mobile suite is M63zd-AC3"
+        }
+      ],
       "follow_ups": [
         "- Pickup 2026-10-30: size 4 criteria, shape OK (real plan-approval and feature screens via mobile tests), no operational-complexity signal at task level (about 4 tasks, 4-5 production files: mobile/src/ui/look.ts, stepKeywords.ts, CheckStepsText.tsx, app/feature/[id].tsx); run as planned. State file 2999 lines, archiving due but nothing archivable: every settled milestone before M63zb is already a stub with a Detail pointer, M63zb is the protected most-recently-settled one, M64 is BLOCKED.\n- BLOCKED 2026-10-30 before any task was routed (Human Escalation Contract):\n  Problem: FR129 adds a purple to the app's theme as a new colour role (M63zc-AC1 \"the new purple theme role\"; the Look interface in mobile/src/ui/look.ts). Two existing theme tests check that the theme holds exactly the listed colour roles and values, so adding any role makes them fail until the purple is added to their lists. These tests do not pin the layout FR129 replaces, so AC128's standing allowance does not cover them, and M63zc's outcome says any other existing-test edit needs the owner's OK first.\n  Requirement/milestone affected: M63zc-AC1, M63zc-AC3, M63zc-AC4; FR129, AC127, AC128 (and M63zd, which reuses the role).\n  Attempts made: 1. Read the tests (no task routed). mobile/src/ui/lookDirectionD.test.ts \"Direction D values (M32-AC1, M32-AC2)\": \"<look>: every role equals the FR59 table value and the table covers every role\" asserts Object.keys(look).sort() equals Object.keys(TABLE).sort() (TABLE: the FR59 role table, line 11), and \"<look>: only board values plus its chosen reds\" asserts every look value is in BOARD (line 52) or the look's reds; each runs for Ken-GPT, Ken Code ios and Ken Code android - a new role fails the first, and an off-board purple (#C4B5FD and a light purple) fails the second. mobile/src/ui/look.test.ts \"chat look (M27c-AC1)\": \"every colour role of the look appears in the inventory\" requires each chatLook role to be in CHAT_LOOK_SOURCES or in ROLES_ADDED_AFTER_INVENTORY (line 51, today [\"userBubbleText\"]) with its FR59_CHAT value (line 31) - a new role fails it. 2. Checked for a way round inside the repository: keeping the purple outside the Look interface would avoid the edits but would not be a theme role as AC1 states and would dodge exactly what these tests guard, so it was not taken. M32 added userBubbleText the same way (by extending those lists), commit 32593a7.\n  Remaining issue: the owner's OK for one class of existing-test edits: add the new purple role (proposed name stepAnd; dark #C4B5FD, light a purple of at least 4.5:1 on white, e.g. #6D28D9) to TABLE and BOARD in lookDirectionD.test.ts and to ROLES_ADDED_AFTER_INVENTORY and FR59_CHAT in look.test.ts. Data lists only; no assertion changes; each edit would be listed by file and test name in Evidence.\n  Recommended decision: give the one class-level OK (the same kind as before: lists extended, assertions unchanged), then re-run this implementation phase; Baseline and branch are already in place.",
         "- RESOLVED 2026-10-30 (owner decision; the BLOCKED above is lifted, status IN_PROGRESS). Question asked (verbatim): \"The new purple for the word \"And\" has to go into the phone app's colour list, the one that holds every other colour. Two older tests keep their own copy of that list and fail if anything new shows up in it. So adding the purple breaks them, but only because their copy is out of date. Nothing is actually wrong. The fix is to add the purple to their copies and leave the checks themselves alone. You gave the same kind of OK when a colour was added before. The rules you agreed only let me edit tests that check the old layout, and these two don't, so I need your OK. Can I add the purple to those two test lists?\" Owner's answer (verbatim): \"Yes, add it (Recommended)\" - option text: \"Only the purple gets added to the two tests' colour lists. What they check stays the same, and every edit is written down in the record. The build starts again straight away.\" Scope of the OK: only adding the new purple role's data entries to the data lists of mobile/src/ui/lookDirectionD.test.ts \"Direction D values (M32-AC1, M32-AC2)\" (TABLE, BOARD) and mobile/src/ui/look.test.ts \"chat look (M27c-AC1)\" (ROLES_ADDED_AFTER_INVENTORY, FR59_CHAT); no assertion changes; each edit listed in Evidence.",
