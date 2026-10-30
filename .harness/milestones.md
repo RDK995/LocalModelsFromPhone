@@ -2483,66 +2483,7 @@ FR125 and FR126 on the server (AC124 copied-checks, quoting and refusal-note par
 
 Owns: FR125, FR126. Traces to: FR125, FR126, FR66, FR112, FR113, FR116, FR106, AC124, AC126.
 
-### Architecture
-
-C4, C7, C16
-
-### As-Built
-
-- .harness/as-built/M63x.md - RECORDED: 13 of 16 files attributed, C4 + C16 observed, 4 edges, 2 claim mismatches (C7 claimed, no server/src/ollama/ file in the diff; C4's only server/src/http/ changes are 7 test files)
-
-### Acceptance Criteria
-
-- [x] **M63x-AC1**: Server tests with a scripted fake Ollama through the real job and feature HTTP routes show a feature job's scenario proposal holds its saved feature checks exactly as approved, labelled new, even when the scripted model answer leaves them out, changes their Given steps or sends no scenarios of its own; a model scenario named like an approved check is dropped and the approved one kept; the proposal's total stays within 3; a job with no feature checks proposes as FR66 says (AC124).
-- [x] **M63x-AC2**: Server tests show the proposal call's prompt shows the model the job's approved checks as already included and asks only for any other scenarios of its own, and that no FR113 leave-out/change refusal is raised for a feature job's proposal (FR125, AC124).
-- [x] **M63x-AC3**: Server tests show a model-written step containing / ( ) { } or \ outside double quotes is accepted with each such whitespace-separated word wrapped in double quotes (for example @vitejs/plugin-react becomes "@vitejs/plugin-react"), in a job's scenario proposal and in a feature checks answer (and its fix-up and a re-plan's checks call), and a word that already holds a double quote is still refused (FR126, AC124).
-- [x] **M63x-AC4**: Server tests show that when a proposal or checks answer is refused for any other reason, the note given to the next attempt names the scenario and the step that was wrong and, where the answer had to match fixed text, quotes that text (FR126, AC124).
-
-### Baseline
-
-8dea6f8fcf506487833ce34bc6b8675eaca9643f on m63x-copied-checks-quoted-steps (tree clean apart from the owner's untracked reports/ and research_notes/, left alone)
-
-### Evidence
-
-- T1 - quoting and refusal notes (FR126): Mid (ORDINARY_IMPLEMENTATION), attempt 3 sonnet PASS. Commit 17484931. `validateStep` (server/src/jobs/scenarios.ts, new `quoteSpecialWords`) wraps each whitespace-separated word holding ( ) { } / \ outside a pair of double quotes in double quotes; a word needing it that already holds `"` is refused with today's reason; checkProposal returns the quoted value, which featurePlan.ts (validateFeatureChecks, keepValidChecks) and jobs.ts already store. Refusal-note audit: existing reasons already name the scenario and quote the step, library phrase and matched library pattern; retry notes carry the full reason. Verifier: 18 focused files exit 0, 198 pass 0 fail (.harness/evidence/M63x-T1-verifier.log); files allowed; tests weakened NO. Red log .harness/evidence/M63x-T1-red.log holds only the bun header (worker reported 5 fail / 3 pass on a temporary switch; not captured).
-- T2 - approved checks put in by code (FR125): Mid (ORDINARY_IMPLEMENTATION), attempt 3 sonnet PASS. Commit 6fbf87ca. New pure `putInFeatureChecks` (server/src/jobs/featureJobChecks.ts) runs in the proposal loop (jobs.ts) right after JSON.parse, before applySettledLabels and checkProposal: approved checks first (cloned, label new), then model scenarios not named like a check, cut to 3. checkFeatureChecks and T1's withChangedStep removed. FEATURE_CHECKS_LEAD (featureHandoff.ts) says the checks are already included and asks only for other scenarios of its own; schema `proposalSchema(library, max(0, 3 - n), 0)` for a feature job with n checks (new optional minScenarios, default 1). Verifier: 13 focused files exit 0, 154 pass 0 fail (.harness/evidence/M63x-T2-verifier.log); tests weakened NO beyond the class. Red log .harness/evidence/M63x-T2-red.log partial (4 fail lines; the stale run was killed after ~5 min).
-- M63x-AC1: server/src/http/featureChecksPutIn.test.ts - answer leaves the check out; changes its Given step; sends no scenarios of its own; same-named model scenario dropped, differently named kept; 2 checks + 3 model scenarios gives 3; job with no feature checks proposes as before (minItems 1, no checks block). Unit: featureJobChecks.test.ts putInFeatureChecks tests.
-- M63x-AC2: featureChecksPutIn.test.ts "the request shows the checks as already included, asks only for other scenarios, and allows 0 to 3 minus the checks"; every feature case asserts no "leaves out the feature check" / "changes the feature check" detail in model_calls.
-- M63x-AC3: server/src/http/stepQuoting.test.ts (8 tests): proposal with @vitejs/plugin-react, greet(name), {count}, C:\temp, (c) accepted quoted in the served proposal and rendered feature; checks call, fix-up and re-plan checks accept and save quoted steps (GET /v1/features/{id}); farewell("Ken") still refused with today's reason in a proposal and a checks answer.
-- M63x-AC4: server/src/http/refusalNotes.test.ts - next request after a wrong-arg-count library phrase and after a new step worded as a library step (proposal and checks answer) names the scenario, quotes the step and quotes the library phrase / matched pattern.
-- Existing tests edited under the AC126 class OK (owner 2026-10-30 "Yes, update them (Recommended)"):
-  1. server/src/http/jobsProposalPlainWords.test.ts "M51zw-AC3: MAX_PROPOSAL_ATTEMPTS is 3 and three refused replies end stuck..." (typescript and python) - samples "I call farewell/Ken" -> 'I call farewell/"Ken', "I call farewell\Ken" -> 'I call farewell\"Ken' (still refused); assertions unchanged. [refusing / \ in model steps]
-  2. server/src/http/jobsProposalRules.test.ts "M51za-AC1: a new step with { or } is rejected with the quoted-value reason..." - sample gains a trailing `"`; assertions unchanged. [refusing { }]
-  3. server/src/http/jobsProposalRoundHistory.test.ts "M51zzp-AC3 (a, c): attempt 3 carries the reasons of attempts 1 and 2..." - reply z `()` -> `("x")`; assertions unchanged. [refusing ( )]
-  4. server/src/jobs/scenarios.test.ts "M51za-AC1: a new_step containing { or } is rejected...", "M51zw-AC1: a new_step containing <ch> is refused..." (six), "M51zzb-AC62: a <ch> inside a pair of double quotes is not checked, the same <ch> outside quotes is still refused" (three) - samples gain a `"` so still refused; assertions unchanged. "M51za-AC2: run 6 job 01's stored proposal is rejected by the brace rule..." renamed "...is now accepted with the brace word quoted (M63x, FR126), with no model call"; assertions r.ok false + reason contains NEW_STEP_BRACE_REASON -> r.ok true + value contains `I call farewell with \"{string}\"`. [refusing { }]
-  5. server/src/http/featureJobOwnChecks.test.ts "M63j-AC1: a proposal that leaves a check out, or changes one, is refused and asked again; ..." renamed "M63j-AC1 / M63x-AC1: ... is accepted with the check as approved; ..."; replies [REWRITE, NO_QUESTIONS, missing, changed, good] -> [REWRITE, NO_QUESTIONS, good]; ps.length 3 -> 1; two toContain on "leaves out the feature check" / "changes the feature check" removed; outcomes ["invalid","invalid","ok"] -> ["ok"]; block assertions kept. [FR113 leave-out/change refusal]
-  6. server/src/jobs/featureJobChecks.test.ts - nine checkFeatureChecks (FR113) unit tests deleted with the function (accepted word for word; leaves out refused; changed step refused; changed label refused; step moved section refused; library phrase vs new_step accepted; changed examples refused; relabelled keeps_working; extra scenarios allowed), replaced by six putInFeatureChecks (FR125) tests. [FR113 leave-out/change refusal]
-  (server/src/http/refusalNotes.test.ts is new in M63x; its withChangedStep test was removed in T2 with the function.)
-  No other existing test edited. No mobile file changed.
-
-### Validation
-
-- Focused only (owner 2026-10-18; typecheck and full suites run at batch end, M63zb, AC126): `cd server && bun test` with the 18 files in .harness/tasks/M63x-T1.md Tests (198 pass) and the 13 files in .harness/tasks/M63x-T2.md Tests (154 pass). Run in the foreground; never the full suite (over the 10-minute shell limit).
-- Artifacts: .harness/evidence/M63x-T1-verifier.log, .harness/evidence/M63x-T2-verifier.log, M63x-T1-worker.log, M63x-T2-worker.log.
-
-### Review
-
-- Cycle 1 (2026-10-30): PASS, scope whole milestone, diff 8dea6f8f..c8209981, review tier Mid (sonnet; T1 and T2 both Mid, ORDINARY_IMPLEMENTATION). Per-criterion: M63x-AC1 PASS, M63x-AC2 PASS, M63x-AC3 PASS, M63x-AC4 PASS. Findings: 0 BLOCKER, 0 IMPORTANT, 0 OPTIONAL. Reviewer re-ran the 26 focused test files of M63x-T1 and M63x-T2, 241 pass 0 fail (.harness/evidence/M63x-review.log); no full suite or typecheck (owner rules, batch end M63zb).
-
-### Review Cycles
-
-0
-
-### Follow-ups
-
-- Size/shape: 4 criteria (run it); shape OK (server tests through the real job and feature HTTP routes with a scripted fake Ollama). Operational signals: MULTIPLE_OUTCOMES only - seam check recorded in Outcome, not split.
-- Ordering: Planned 2026-10-30 after requirements commit 0db8b0ef (FR121-FR128, AC124-AC126, AC105 amended), inserted before M64 (suffixed after M63w, not renumbered). Order M63x (server: a feature job's approved checks put into its scenario proposal by code before the model call, the model asked only for other scenarios, same-named model scenarios dropped, total within 3; words holding / ( ) { } \ in model-written steps quoted by code instead of refused; refusal notes name the scenario and step and quote fixed text; FR125-FR126, AC124 part) -> M63y (server and phone: a job screen offers only actions the Mac would accept, a failed action shows the Mac's reason, a feature job stuck before its work started offers Delete job and a link to its feature; FR127, AC124 stuck-job part, AC125 part) -> M63z (server and phone: try again on a paused feature takes an optional note given to the retried step's calls for that try only and kept in the record; FR128, AC124 note part, AC125 part) -> M63za (phone: Given/When/Then/And in theme colours, the feature pop-up live part only, one tap opens a feature card with a boxed arrow for its jobs; FR121-FR123, AC125 part) -> M63zb (phone: text boxes stay above the keyboard on every screen; FR124, AC125 part; then the batch's server and mobile typecheck and full suites, AC126) -> M64 (Mac readiness re-check; a server restart is needed because M63x-M63z change server code and is asked for first and done only with the owner's OK; then the live phone redo starting with try again on paused feature a32f6a77 in test-frontend-4, with an optional note, AC105 amended 2026-10-30). The copied checks and quoting come first because they remove the exact live failure (job 1 of a32f6a77 refused 3 times: a '/' in an invented Given step, then the approved check left out or changed); the stuck-job screen and the try-again note are the way on when a job still sticks, and the note box sits on the feature screen the stuck job links to, so FR127 precedes FR128; the look-only phone changes follow, and the keyboard fix touches every text-box screen and so goes last with the batch-closing suites, as M63t and M63w did.
-- Routing: T1 Mid (sonnet, attempt 3 PASS); T2 Mid (sonnet, attempt 3 PASS). No Cheap or Top task.
-- Feature-checks reasons "two feature checks have the same name" (does not name the check) and the job-level "job N has no feature check" / "job N has M feature checks, more than 2" are pinned exactly (toBe) by featureChecksCall.test.ts and featureChecksFixUp.test.ts, outside the AC126 class OK; left unchanged. Naming the repeated check needs the owner's OK to edit those pins.
-- FEATURE_CHECKS_LEAD (featureHandoff.ts) ends awkwardly ("...no more than the proposal's limit of 3 scenarios in total leaves room for:") and does not state 3 - n; the schema enforces the limit.
-- putInFeatureChecks passes the reply's feature title through; a reply with no title is refused as before (Job has no title field).
-- Stale comment server/src/jobs/jobStore.ts:296 still describes FR113's word-for-word copy.
-- Archiving: milestones.md ~3000 lines, but M63w is the most recently settled and M64 is BLOCKED; everything older is already archived.
+Detail: `.harness/archive/M63x.md`
 
 ## M63y — A job screen offers only actions the Mac would accept, a failed action shows the Mac's reason, and a feature job stuck before its work started offers Delete job and a link to its feature
 
@@ -2613,7 +2554,7 @@ a94396a6c5cf4b4236602405b1b50c53e46b5bf7 on m63y-job-actions-that-work (tree cle
 
 ## M63z — Try again on a paused feature takes an optional note that only the retried step's model calls are given, and the feature record keeps it
 
-Status: TODO
+Status: IN_PROGRESS
 
 ### Outcome
 
@@ -2634,6 +2575,8 @@ C1, C2, C4, C7, C16
 - [ ] **M63z-AC3**: Mobile tests show a paused feature that offers try again shows an optional "What should change?" box on the feature screen, and try again sends the typed note through the real client (and no note when the box is empty) (FR128, AC125).
 
 ### Baseline
+
+2178a87c4649eb192a3bb1170df81fdce3c50ebb on m63z-try-again-note
 
 ### Evidence
 
