@@ -44762,7 +44762,7 @@
       "architecture": "C1, C2, C4, C5, C7, C8, C9, C16",
       "requirements": [],
       "traces": "AC105, FR100-FR109, FR111, FR112-FR114, FR115-FR118, FR119-FR120",
-      "status": "IN_PROGRESS",
+      "status": "BLOCKED",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "c6d472b6d8c04838a601ee3f6ad6f782abbcbc68 on m64-feature-live-phone",
@@ -44785,7 +44785,8 @@
             ".harness/evidence/M64/readiness-T11.md (T11, READY after the one restart OK'd 2026-10-28 'Yes, restart it (Recommended)': launchctl kickstart -k exit 0 at 2026-10-28T19:32:58Z, pid 19459 runs 28 -> 40011 runs 29, started after newest server/shared commit 21b10765 (17:13:32Z); m51-readiness.sh exit 0; routes 200; jobs/features unchanged; no KEN_CODE_KITS_DIR, TypeScript kit empty; bundle host 39863 unchanged serving M63l markers; iPhone online; verifier PASS .harness/evidence/M64-T11-verifier.log)",
             ".harness/evidence/M64/readiness-T13.md (T13 re-check after M63m-M63t, NOT READY, no restart per owner 2026-10-29 \"Check first, don't restart\": server pid 40011 started 2026-10-28T19:32:58Z before 7356682b 2026-10-29T10:18:36Z; /live and /commentary 404; nothing running; bundle host 39863 serves M63s/M63t; iPhone online; verifier .harness/evidence/M64-T13-verifier.log)",
             ".harness/evidence/M64/readiness-T14.md (T14, READY after the one restart OK'd 2026-10-29 'Yes, restart it (Recommended)': pid 40011 -> 45186 at 2026-10-29T13:55:38Z after 7356682b; /live and /commentary 200; jobs/features unchanged except 4327e359 gained way-on choices; bundle host 39863 unchanged; iPhone online; verifier .harness/evidence/M64-T14-verifier.log)",
-            "Owner OK 2026-10-30 \"Restart it once (Recommended)\" before the one restart (fifth restart OK; covers one restart of com.harness.server only, after M63u-M63w server changes)"
+            "Owner OK 2026-10-30 \"Restart it once (Recommended)\" before the one restart (fifth restart OK; covers one restart of com.harness.server only, after M63u-M63w server changes)",
+            ".harness/evidence/M64/readiness-T16.md (T16, READY after the one restart OK'd 2026-10-30 'Restart it once (Recommended)': pre-check nothing running; launchctl kickstart -k exit 0 at 2026-10-30T06:42:44Z, pid 45186 -> 76503 runs 31, after newest server/shared commit 21f59c1f; m51-readiness.sh exit 0; routes incl. a32f6a77 /live and /commentary 200; jobs/features cmp identical; a32f6a77 paused with try_again; test-frontend-4 Sample code: NONE; bundle host 39863 unchanged; iPhone online; verifier PASS .harness/evidence/M64-T16-verifier.log)"
           ]
         },
         {
@@ -45207,6 +45208,67 @@
             ".harness/evidence/M64/feature-4327e359-T14.json",
             ".harness/evidence/M64-T14-verifier.log"
           ]
+        },
+        {
+          "id": "M64-T15",
+          "title": "archive M63v detail",
+          "packet": ".harness/tasks/M64-T15.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "mechanical move of settled text, checkable by line counts and diff"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "verifier": "orchestrator cmp IDENTICAL (HEAD lines 2452-2539 vs archive), diff limited to M63v section, check-state OK, 2857 -> 2780 lines",
+              "accepted": true,
+              "commit": "efa88005"
+            }
+          ],
+          "evidence": [
+            ".harness/archive/M63v.md",
+            ".harness/evidence/M64-T15-worker.log"
+          ]
+        },
+        {
+          "id": "M64-T16",
+          "title": "pre-check nothing running, ONE owner-OK'd restart of com.harness.server (\"Restart it once (Recommended)\" 2026-10-30), readiness re-check, test-frontend-4 sample-code check, step list check",
+          "packet": ".harness/tasks/M64-T16.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "single owner-authorised live restart plus read-only readiness re-check across server, bundle host, iPhone, running work, two parked features and one project folder; not settled by one command"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "verdict": "READY",
+              "verifier": "PASS: server pid 76503 runs 31 started 2026-10-30T06:42:44Z after 21f59c1f 23:01:15Z; a32f6a77 /live 200, paused checks_fixup with try_again; jobs/features cmp identical; bundle host 39863 runs 2; iPhone online; test-frontend-4 Sample code NONE; labels match source (.harness/evidence/M64-T16-verifier.log)",
+              "accepted": true
+            }
+          ],
+          "evidence": [
+            ".harness/evidence/M64/readiness-T16.md (Verdict: READY)",
+            ".harness/evidence/M64/readiness-T16-server.log",
+            ".harness/evidence/M64/readiness-T16-server.exit",
+            ".harness/evidence/M64/bundle-check-T16.log",
+            ".harness/evidence/M64/jobs-T16-before.json",
+            ".harness/evidence/M64/jobs-T16-after.json",
+            ".harness/evidence/M64/features-T16-before.json",
+            ".harness/evidence/M64/features-T16-after.json",
+            ".harness/evidence/M64/feature-a32f6a77-T16.json",
+            ".harness/evidence/M64/feature-4327e359-T16.json",
+            ".harness/evidence/M64-T16-verifier.log"
+          ]
         }
       ],
       "reviews": [],
@@ -45258,7 +45320,10 @@
         "2026-10-29: the fourteenth BLOCKED's requirements step is done - requirements commit ac88e091 AGREED FR119 (the job list saved before the checks call; one fresh checks writer, never the planning conversation, with room for 2 checks per job; valid checks saved after every attempt; clean retries with a one-line note; try again and a Mac restart carry on from the saved jobs and checks; FR116's fix-up and pause unchanged), FR120 (every turned-down feature-model answer kept with its text, thinking and reason), AC122-AC123, and AC105 amended (redone after AC122-AC123 pass, with the owner's OK for the server restart this needs and a read-only check that test-frontend-4 has no sample code; first the stuck feature 4327e359 in test-frontend-3 unless already done, then try again on paused feature a32f6a77 in test-frontend-4, taken from the plan check to done; a plan of more than 3 jobs is the owner's call). Owner OK 2026-10-29 for updating existing tests that pin the replaced behaviour (feature checks capped at 3; a checks retry carrying its turned-down answer; the job list stored only with its checks), recorded in AC123 and in M63u-M63w. Planned M63u (saved job list, fresh right-sized checks writer, owns FR119) -> M63v (progress saved per attempt, clean retries, try again and restart resume) -> M63w (turned-down answers kept, owns FR120; batch suites AC123) -> M64. M64-AC1 and M64-AC2 re-worded to the amended AC105 (M53-M63w code; restart needed because M63u-M63w change server code, asked first; redo starts with try again on a32f6a77). M64 stays BLOCKED until M63w is DONE.",
         "BLOCKED 2026-10-29, fourteenth time, updated after planning (Human Escalation Contract):\n  Problem: the live phone run cannot go on until the checks writer is fixed: today its answer form holds only 3 checks, so on a 4-job plan jobs 3 and 4 never get checks.\n  Requirement/milestone affected: M64-AC1, M64-AC2, M64-AC3 (AC105, amended 2026-10-29 for FR119-FR120: redone after AC122-AC123 pass).\n  Attempts made: 1. Phone session 2026-10-29 in test-frontend-4 (feature a32f6a77) paused at the checks fix-up three times (.harness/evidence/M64/owner-session-2026-10-29/). 2. Requirements amended and AGREED ac88e091; M63u-M63w planned before M64.\n  Remaining issue: build and review M63u, M63v and M63w; then a read-only Mac re-check, the owner's OK for one server restart (ask first), and the owner's phone session starting with try again on a32f6a77 in test-frontend-4.\n  Recommended decision: none needed now; the harness builds M63u to M63w, re-checks the Mac, asks for the restart, and then brings the phone session back to the owner. M64 stays BLOCKED until then.",
         "2026-10-30: the fourteenth BLOCKED is RESOLVED - its precondition is met: M63u, M63v and M63w are all DONE (M63w DONE ab51a986). Branch m64-feature-live-phone fast-forwarded (--ff-only) a4bda3cc -> ab51a986. BLOCKED lifted to IN_PROGRESS.",
-        "OWNER DECISION 2026-10-30, answer verbatim to \"...The program on the Mac that runs the jobs is still the old version from yesterday, so it does not have the fix yet. It needs one restart... Before restarting, I will check that nothing is running and stop if something is...\": \"Restart it once (Recommended)\". Covers ONE restart of com.harness.server only, not the bundle host. Before restarting the next task confirms nothing is running or queued; if something is, no restart and BLOCKED again with the facts."
+        "OWNER DECISION 2026-10-30, answer verbatim to \"...The program on the Mac that runs the jobs is still the old version from yesterday, so it does not have the fix yet. It needs one restart... Before restarting, I will check that nothing is running and stop if something is...\": \"Restart it once (Recommended)\". Covers ONE restart of com.harness.server only, not the bundle host. Before restarting the next task confirms nothing is running or queued; if something is, no restart and BLOCKED again with the facts.",
+        "Phone steps for the owner, REWRITTEN 2026-10-30 after M63u-M63w and the T16 restart (SUPERSEDES every earlier list above; follows amended AC105/M64-AC2; labels re-read from source at efa88005 in .harness/evidence/M64/readiness-T16.md \"Step list check\", verifier-checked; \"Features\" tab label mobile/src/ui/jobsTabs.ts:20). Expo Go, app from ryans-mac-studio.tailc3648a.ts.net:8081; screenshot each numbered step into .harness/evidence/M64/owner-session-2026-10-30/; mockup https://claude.ai/artifact/VNVWA31yN9PrKU6yFnncSU artboard D-Tabs. Features 45b340bf (test-frontend) and afee12a6 (test-frontend-2) are not used and not touched:\n  0. STUCK FEATURE (SKIP if you already did this; at T16 it was still paused, so it looks not yet done). ☰ > \"Projects\" > tap \"test-frontend-3\". On the \"Features\" tab its card shows \"Paused\". Tap the word \"Paused\" on the card: a full-screen pop-up with a \"Close\" button, the feature's commentary and what the model is writing now (or a waiting sentence). Screenshot, \"Close\". Open the card (\"Tap to show its <n> jobs\") and tap \"Open feature ›\". CHECK the feature screen shows \"Paused\", the line \"Paused: The feature model's checks did not fit the expected form 3 times: job 3 has no feature check.\", a red line starting \"Writing the missing checks failed:\", and the buttons \"Try again (suggested)\", \"Carry on without it\" and \"Stop the feature\". Tap the \"Paused\" state line: the same pop-up opens. Screenshot both, \"Close\". Then tap \"Stop the feature\" > in \"Stop this feature?\" tap \"Stop the feature\": the state line reads \"Stopped\" and the buttons go. Screenshot. If the choices or the pop-up are missing, stop here and tell the harness.\n  1. TRY AGAIN ON THE PAUSED FEATURE. ☰ > \"Projects\" > tap \"test-frontend-4\" (opens on the \"Features\" tab). Its card shows \"Paused\" and \"Tap to show its 0 jobs\" (0 is expected: its plan was never approved). Open the card, tap \"Open feature ›\". CHECK: state \"Paused\"; the line \"Paused: The checks fix-up (feature checks for jobs 1, 2, 3 and 4) did not fit the expected form 3 times: job 3 has no feature check.\"; a red line starting \"Writing the missing checks failed:\"; buttons \"Try again (suggested)\" and \"Carry on without it\", and \"Stop the feature\". Screenshot. Tap \"Try again (suggested)\". The state line changes to \"Planning\" and the Paused line, red line and the two choice buttons go (\"Stop the feature\" stays). Its questions are already answered, so there are no question rounds. While it says \"Planning\", tap the state line to use the pop-up and screenshot it once. Wait for \"Waiting for plan approval\" and \"The plan\".\n  2. PLAN-CHECK on \"The plan\" (4 jobs: 1 Scaffold the Vite + Tailwind entry point, 2 Add the Welcome form page, 3 Add the Message Received page, 4 Wire React Router between the two pages): each job \"<n>. <title>\", its request, then \"Checks:\" with that job's checks (name, then Given / When / Then / And lines); a job with no checks shows \"no check\". Check EVERY job has its own \"Checks:\" and each check is about what that job builds. If a job shows \"no check\", a check is about something else, or only one shared \"Feature checks\" block shows, stop here, do not approve, tell the harness. JOB COUNT (your call): the request was meant for 2-3 jobs and this plan has 4. Approve it anyway, or write in \"What should change?\" asking for 3 or fewer and tap \"Send back with this note\" (a fresh plan comes back; redo this check). If it pauses again instead of showing the plan, screenshot and tell the harness; do not keep pressing Try again. Screenshot, then \"Approve\".\n  3. CARD-CHECK: back on Features the closed card shows title, \"▸\", the request in grey up to two lines, a job bar, the state words on the left (tappable for the pop-up) and \"<n> of <m> checks pass\" on the right once a check has run, and \"Tap to show its <n> jobs\". Tap to open: \"▾\", \"Tap to hide its jobs\", the job rows (\"<n>. <title> <state> ›\") and \"Open feature ›\". Screenshot both. If either does not match the mockup, stop here and tell the harness.\n  4. For each job in turn (its row on the open card, or \"Open feature ›\" then its row): answer its questions, approve its scenarios (\"Check these scenarios\" > \"Approve\"), \"Allow\" or \"Refuse\" any \"Package request\" or library step, and at \"Ready for sign-off\" tap \"Approve\" (the \"Branch: ...\" line shows). RED / GREEN / REFACTOR: while the job is running, tap the job screen's state line - its pop-up lists lines like \"Task 1: red, the new test fails as expected\", \"Task 1: green, the checks pass and the task is committed\" and \"Task 1: refactor, ...\" . Screenshot it for each job while it runs (the job's state line is only tappable while the job is asking or running). Also use the feature pop-up once while a job runs. On the feature screen each row \"Job <n>: <title> — <state>\" has its \"Checks:\" (or \"no check\") under it; once checks run each reads \"<check name>: Passes\", \"Fails\" or \"Not yet runnable\". Screenshot after each job.\n  5. If the feature pauses: the red line names the step that failed; choose \"Try again (suggested)\", \"Carry on without it\", \"Skip this job\" or \"Re-plan the rest\" (whichever show; screenshot the choice). Do not tap \"Stop the feature\" unless you mean to end the run.\n  6. When the feature screen shows \"Feature done\": screenshot the job rows with their checks, \"Feature branch: ken-code/feature-<id>\" and \"Nothing was merged or pushed.\"\n  7. Optional: tap the \"Jobs\" tab and screenshot that the feature's jobs are not listed there.\n  8. If the feature cannot reach done, stop and tell the harness; a failed step is recorded and brought back to you, not repeated.\n  After the session the next phase files the feature record (GET /v1/features/a32f6a77-652d-43e8-be72-eec27b24617f) and runs the read-only branch check in test-frontend-4 (M64-AC3), then REVIEW.",
+        "[Verifier notes, T16] (a) Two jobs in state approved (d87a1ed7, 763cdd49, from 2026-10-25/26) are read as \"waiting to start\" by featureRoutes.ts:66 but as a sign-off state by jobs.ts:876; they did not start after this or the four earlier restarts (jobs before/after identical), recorded not resolved. (b) The readiness script's started-after-head line compares against f1f67565; judged instead by server/shared commit 21f59c1f, same result. (c) The served bundle was re-exported at 06:48:35Z (bytes 4191623 -> 4191648), markers all present.",
+        "BLOCKED 2026-10-30, fifteenth time (Human Escalation Contract):\n  Problem: the Mac is ready for the phone test again. The one approved restart is done (M64-T16): the job-running program now has the checks-writer fix (FR119-FR120), feature a32f6a77 in test-frontend-4 is still paused and offers Try again, and test-frontend-4 has no sample code. What is left can only be done by the owner on the iPhone.\n  Requirement/milestone affected: M64-AC2 (redo per amended AC105: optional step 0 on 4327e359, then Try again on a32f6a77 taken from the plan check to done, with screenshots), M64-AC3 (read-only branch check after it); AC105.\n  Attempts made: 1. M63u-M63w DONE (ab51a986). 2. Owner OK 2026-10-30 \"Restart it once (Recommended)\"; M64-T16 pre-check (nothing running), one restart (pid 45186 -> 76503), re-check Verdict READY, Sample code NONE, verifier PASS (.harness/evidence/M64/readiness-T16.md, .harness/evidence/M64-T16-verifier.log). 3. Step list rewritten 2026-10-30 (just above) to start with Try again on a32f6a77.\n  Remaining issue: the owner's phone session, using the 2026-10-30 step list above. In plain words: the Mac is ready and has the fix. If you have not already done it, first look at the old stuck feature in test-frontend-3 and stop it. Then open test-frontend-4, open the paused feature and tap \"Try again\". This time it should write checks for all four jobs. When the plan shows, check every job has its own checks, decide whether four jobs is OK or ask for fewer, and then take it through to done, with screenshots along the way. If it pauses again or anything looks wrong, stop and tell the harness rather than pressing Try again over and over.\n  Recommended decision: none needed now - run the phone session when convenient."
       ],
       "complexity_signals": [
         "IMPLEMENTATION_PLUS_LIVE_PROOF"
