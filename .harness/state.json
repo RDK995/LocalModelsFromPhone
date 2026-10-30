@@ -44925,7 +44925,7 @@
         "FR127"
       ],
       "traces": "FR127, FR65, FR116, AC124, AC125, AC126",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW",
       "review_cycles": 0,
       "review_override": null,
       "baseline": "a94396a6c5cf4b4236602405b1b50c53e46b5bf7 on m63y-job-actions-that-work",
@@ -44950,11 +44950,107 @@
           "evidence": []
         }
       ],
-      "tasks": [],
+      "tasks": [
+        {
+          "id": "M63y-T1",
+          "title": "the Mac serves actions + work_started on every job from the same predicates as its refusals; a job stuck before its work space is refused send back and throw away with a reason saying why",
+          "packet": ".harness/tasks/M63y-T1.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "one server rule set shared by five refusal paths and the served job JSON; HTTP-level test oracle"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "BLOCKED",
+              "detail": "implementation complete; focused run 104 pass 1 fail: jobsStuckExits.test.ts 'wrong state names both allowed states' pins 'sign-off' in the send-back refusal of a stuck job with no worktree; outside the AC126 class OK, correctly not edited. Cause: the orchestrator's packet reason text",
+              "evidence": ".harness/evidence/M63y-T1-red.log"
+            },
+            {
+              "attempt": 4,
+              "tier": "Top",
+              "model": "opus",
+              "result": "PASS",
+              "detail": "escalated per ladder; packet reason texts amended to keep 'stuck' and 'sign-off'; verifier: 13 focused files exit 0, 105 pass 0 fail; files allowed; no existing test edited; old reason texts and check order preserved",
+              "evidence": ".harness/evidence/M63y-T1-verifier.log"
+            }
+          ],
+          "commit": "c382c927"
+        },
+        {
+          "id": "M63y-T2",
+          "title": "job screen offers only the served actions; a feature job stuck before its work started shows Delete job, a line and a link to its feature",
+          "packet": ".harness/tasks/M63y-T2.md",
+          "routing": {
+            "tier": "Mid",
+            "model": "sonnet",
+            "reason_code": "ORDINARY_IMPLEMENTATION",
+            "detail": "job screen rendering change across a pure helper and the screen; pure-logic and structure-test oracle"
+          },
+          "attempts": [
+            {
+              "attempt": 3,
+              "tier": "Mid",
+              "model": "sonnet",
+              "result": "PASS",
+              "detail": "verifier: 7 focused files exit 0, 111 pass 0 fail; files allowed; no existing test edited",
+              "evidence": ".harness/evidence/M63y-T2-verifier.log"
+            }
+          ],
+          "commit": "c5210e98"
+        },
+        {
+          "id": "M63y-T3",
+          "title": "a refused job action (wrong_state, send_back_limit) shows the Mac's own reason; 'moved on' gone",
+          "packet": ".harness/tasks/M63y-T3.md",
+          "routing": {
+            "tier": "Cheap",
+            "model": "haiku",
+            "reason_code": "BOUNDED_LOW_RISK",
+            "detail": "small isolated function with stated input and output"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "tier": "Cheap",
+              "model": "haiku",
+              "result": "PASS",
+              "detail": "verifier: 3 focused files exit 0, 63 pass 0 fail; files allowed; one existing-test edit within the AC126 class OK (moved-on row)",
+              "evidence": ".harness/evidence/M63y-T3-verifier.log"
+            }
+          ],
+          "commit": "f0ef062d"
+        }
+      ],
       "reviews": [],
       "findings": [],
-      "validation": [],
-      "follow_ups": [],
+      "validation": [
+        {
+          "command": "cd server && bun test src/http/jobActionsServed.test.ts src/jobs/jobActions.test.ts src/http/jobsStuckExits.test.ts src/http/jobsThrowAway.test.ts src/http/jobsSendBack.test.ts src/http/jobsDelete.test.ts src/http/jobsStop.test.ts src/http/jobsSetupLimit.test.ts src/http/jobsOllamaVersion.test.ts src/http/jobsProposalPlainWords.test.ts src/http/jobs.test.ts src/http/jobsRestart.test.ts src/http/jobsMislabelSendBack.test.ts",
+          "result": "PASS",
+          "artifact": ".harness/evidence/M63y-T1-verifier.log"
+        },
+        {
+          "command": "cd mobile && bun test src/ui/jobActionsServed.test.ts src/app-routing/jobStuckFeatureLink.structure.test.ts src/ui/jobsScreen.test.ts src/ui/jobDelete.test.ts src/app-routing/jobsScreens.structure.test.ts src/app-routing/jobDelete.structure.test.ts src/api/jobRefusalReason.test.ts",
+          "result": "PASS",
+          "artifact": ".harness/evidence/M63y-T2-verifier.log"
+        },
+        {
+          "command": "cd mobile && bun test src/api/jobRefusalReason.test.ts src/api/errorMessages.test.ts src/ui/jobDelete.test.ts",
+          "result": "PASS",
+          "artifact": ".harness/evidence/M63y-T3-verifier.log"
+        }
+      ],
+      "follow_ups": [
+        "Verifier (T2): pendingProposal shows Approve/Reject when waiting_for is 'approval'; markStuck (server/src/jobs/jobs.ts:403) does not clear waiting_for. A stuck-at-proposal job never reaches waiting_for 'approval' in that round (it is set only after an accepted proposal, jobs.ts:3472), but a job stuck after a later re-proposal might keep it. Not established; no rendered-screen test.",
+        "Server HTTP served-flag tests cover a not-started (waiting_for_you) job and the running job returned by send-back; a queued job's flags are covered only by the jobActions.test.ts unit tests.",
+        "mobile/src/ui/jobDelete.ts failureMessage now duplicates describeError's wrong_state rule (harmless).",
+        "Archiving: milestones.md ~2970 lines; M63w archived this phase (3033 -> 2971 lines, 74 lines to .harness/archive/M63w.md); M63x is the most recently settled and M64 is BLOCKED, so nothing else could be archived."
+      ],
       "complexity_signals": [],
       "ordering_decision": "Planned 2026-10-30 after requirements commit 0db8b0ef (FR121-FR128, AC124-AC126, AC105 amended), inserted before M64 (suffixed after M63w, not renumbered). Order M63x (server: a feature job's approved checks put into its scenario proposal by code before the model call, the model asked only for other scenarios, same-named model scenarios dropped, total within 3; words holding / ( ) { } \\ in model-written steps quoted by code instead of refused; refusal notes name the scenario and step and quote fixed text; FR125-FR126, AC124 part) -> M63y (server and phone: a job screen offers only actions the Mac would accept, a failed action shows the Mac's reason, a feature job stuck before its work started offers Delete job and a link to its feature; FR127, AC124 stuck-job part, AC125 part) -> M63z (server and phone: try again on a paused feature takes an optional note given to the retried step's calls for that try only and kept in the record; FR128, AC124 note part, AC125 part) -> M63za (phone: Given/When/Then/And in theme colours, the feature pop-up live part only, one tap opens a feature card with a boxed arrow for its jobs; FR121-FR123, AC125 part) -> M63zb (phone: text boxes stay above the keyboard on every screen; FR124, AC125 part; then the batch's server and mobile typecheck and full suites, AC126) -> M64 (Mac readiness re-check; a server restart is needed because M63x-M63z change server code and is asked for first and done only with the owner's OK; then the live phone redo starting with try again on paused feature a32f6a77 in test-frontend-4, with an optional note, AC105 amended 2026-10-30). The copied checks and quoting come first because they remove the exact live failure (job 1 of a32f6a77 refused 3 times: a '/' in an invented Given step, then the approved check left out or changed); the stuck-job screen and the try-again note are the way on when a job still sticks, and the note box sits on the feature screen the stuck job links to, so FR127 precedes FR128; the look-only phone changes follow, and the keyboard fix touches every text-box screen and so goes last with the batch-closing suites, as M63t and M63w did.",
       "plan": null,
