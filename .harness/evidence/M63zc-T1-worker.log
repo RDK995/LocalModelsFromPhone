@@ -1,0 +1,29 @@
+bun test v1.4.0 (1381054db)
+
+src/ui/look.test.ts:
+80 |   });
+81 | 
+82 |   it("uses only Direction D board values plus its chosen reds, and no GitHub-dark value", () => {
+83 |     for (const os of ["ios", "android"]) {
+84 |       for (const v of colourValues(codingLook(os))) {
+85 |         expect(DIRECTION_D_CODING).toContain(norm(v));
+                                        ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "#c4b5fd"
+Received: [
+  "#0f766e", "#ffffff", "#5eead4", "#0a1214", "#4f6461", "#12201f", "#e2f1ee", "#1f3533", "#1a2b2a",
+  "#10201e", "#f5c26b", "#f1f7f6", "#e6f2f0", "#dde9e7", "#7a9592", "#e9eeed", "#5d716e", "#0b5a54",
+  "#ff8a80", "#2a1517"
+]
+
+      at <anonymous> (/Users/ryankenny/Projects/CodingHarnessv2/mobile/src/ui/look.test.ts:85:36)
+(fail) coding look (M27c-AC1) > uses only Direction D board values plus its chosen reds, and no GitHub-dark value [0.36ms]
+
+ 147 pass
+ 1 fail
+ 805 expect() calls
+Ran 148 tests across 4 files. [20.00ms]
+BUN_EXIT=1
+$ tsc --noEmit
+TYPECHECK_EXIT=0

@@ -2588,7 +2588,7 @@ Tasks:
 
 ## M63zc — On plan approval and the feature screen each check sits in its own box with its step words in a coloured column and And in a new purple
 
-Status: IN_PROGRESS
+Status: BLOCKED
 
 ### Outcome
 
@@ -2615,6 +2615,11 @@ fe96e0c16543039ef2c9bae3ca3c2fb3c314a57d on m63zc-check-layout-feature-screens
 
 ### Evidence
 
+Tasks:
+- T1 - And gets its own purple theme role stepAnd (chat #6D28D9, Ken Code #C4B5FD), stepKeywordColour(And) -> look.stepAnd, new contrast test mobile/src/ui/stepAndColour.test.ts   Cheap, attempt 1, BLOCKED (not a ladder failure; needs an owner OK): red run 0/10 then 147 pass / 1 fail over 4 files, typecheck exit 0. The one failure is an existing test outside the OK: mobile/src/ui/look.test.ts "coding look (M27c-AC1)" > "uses only Direction D board values plus its chosen reds, and no GitHub-dark value" (DIRECTION_D_CODING, line 18, lacks #C4B5FD). Owner-OK'd edits made in the attempt (not committed): lookDirectionD.test.ts "Direction D values (M32-AC1, M32-AC2)" TABLE + stepAnd row, BOARD + #6D28D9 #C4B5FD; look.test.ts "chat look (M27c-AC1)" FR59_CHAT + stepAnd, ROLES_ADDED_AFTER_INVENTORY + "stepAnd"; stepKeywords.test.ts "M63za-AC1: four different theme colours for <name>" And line textSecondary -> stepAnd (AC128). Attempt saved as .harness/evidence/M63zc-T1-attempt1.patch (re-applies cleanly on 77d20608), worker log .harness/evidence/M63zc-T1-worker.log; tree restored, nothing committed. `bun test src/ui` with the attempt applied: 992 pass / 1 fail over 75 files (only that test).
+- T2 - shared check box (packet .harness/tasks/M63zc-T2.md, Mid ORDINARY_IMPLEMENTATION): not dispatched (depends on T1).
+- T3 - wire the box, CHECKS · n label, bold larger job title and dimmer description on plan approval and the feature screen: planned, not written.
+
 ### Validation
 
 ### Review
@@ -2635,6 +2640,12 @@ fe96e0c16543039ef2c9bae3ca3c2fb3c314a57d on m63zc-check-layout-feature-screens
   Remaining issue: the owner's OK for one class of existing-test edits: add the new purple role (proposed name stepAnd; dark #C4B5FD, light a purple of at least 4.5:1 on white, e.g. #6D28D9) to TABLE and BOARD in lookDirectionD.test.ts and to ROLES_ADDED_AFTER_INVENTORY and FR59_CHAT in look.test.ts. Data lists only; no assertion changes; each edit would be listed by file and test name in Evidence.
   Recommended decision: give the one class-level OK (the same kind as before: lists extended, assertions unchanged), then re-run this implementation phase; Baseline and branch are already in place.
 - RESOLVED 2026-10-30 (owner decision; the BLOCKED above is lifted, status IN_PROGRESS). Question asked (verbatim): "The new purple for the word "And" has to go into the phone app's colour list, the one that holds every other colour. Two older tests keep their own copy of that list and fail if anything new shows up in it. So adding the purple breaks them, but only because their copy is out of date. Nothing is actually wrong. The fix is to add the purple to their copies and leave the checks themselves alone. You gave the same kind of OK when a colour was added before. The rules you agreed only let me edit tests that check the old layout, and these two don't, so I need your OK. Can I add the purple to those two test lists?" Owner's answer (verbatim): "Yes, add it (Recommended)" - option text: "Only the purple gets added to the two tests' colour lists. What they check stays the same, and every edit is written down in the record. The build starts again straight away." Scope of the OK: only adding the new purple role's data entries to the data lists of mobile/src/ui/lookDirectionD.test.ts "Direction D values (M32-AC1, M32-AC2)" (TABLE, BOARD) and mobile/src/ui/look.test.ts "chat look (M27c-AC1)" (ROLES_ADDED_AFTER_INVENTORY, FR59_CHAT); no assertion changes; each edit listed in Evidence.
+- BLOCKED 2026-10-30 after T1 attempt 1, before T2 (Human Escalation Contract):
+  Problem: two more existing tests, outside the owner's 2026-10-30 OK, must change for M63zc. (a) mobile/src/ui/look.test.ts "coding look (M27c-AC1)" > "uses only Direction D board values plus its chosen reds, and no GitHub-dark value" keeps its own list of allowed Ken Code colours (DIRECTION_D_CODING, line 18); #C4B5FD is not on it, so adding stepAnd fails it. The owner's OK named only the TABLE/BOARD lists of lookDirectionD.test.ts "Direction D values" and the FR59_CHAT/ROLES_ADDED_AFTER_INVENTORY lists of look.test.ts "chat look". (b) mobile/src/app-routing/featureJobChecksFeature.structure.test.ts "M63l-AC2: the checks label sits in the Jobs section" asserts the feature screen source after testID="feature-jobs" contains the literal "Checks:"; FR129 / M63zc-AC2 replace that label with "CHECKS · n", so the assertion's literal must change. AC128's standing allowance covers only tests pinning And in grey, a check's text as one block, or new as a trailing word; a label-text pin is none of those.
+  Requirement/milestone affected: M63zc-AC1, M63zc-AC2, M63zc-AC3, M63zc-AC4; FR129, AC127, AC128.
+  Attempts made: 1. T1 Cheap attempt 1 built the role; red 0/10 then 147/1, the 1 being (a); worker stopped as the packet required. 2. Ran `bun test src/ui` with the attempt applied: 992 pass / 1 fail over 75 files, so (a) is the only other theme test affected. 3. Grepped every mobile test that reads app/feature/[id].tsx for the strings T3 changes (Checks, planTitle, buildsOn, j.request, checksText, feature-check-): only (b) pins one. Keeping the literal "Checks:" in the source to satisfy (b) would dodge it, so not taken.
+  Remaining issue: owner OK for (a) add "#C4B5FD" to DIRECTION_D_CODING (data list only, no assertion change), and (b) change the literal in that one assertion from "Checks:" to "CHECKS · " (same check: the checks label sits in the Jobs section, now with the new wording).
+  Recommended decision: OK both. Next phase re-applies .harness/evidence/M63zc-T1-attempt1.patch plus (a) as T1 attempt 2 (Cheap), then T2 and T3; T3 makes edit (b). Baseline and branch unchanged.
 
 ## M63zd — A job's check approval and sign-off use the same check layout, with new as a badge and a tick or cross on each line, and the batch's full mobile suite passes
 

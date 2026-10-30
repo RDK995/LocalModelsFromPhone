@@ -1,0 +1,144 @@
+diff --git a/mobile/src/ui/look.test.ts b/mobile/src/ui/look.test.ts
+index da647ff4..07c39407 100644
+--- a/mobile/src/ui/look.test.ts
++++ b/mobile/src/ui/look.test.ts
+@@ -44,11 +44,11 @@ const FR59_CHAT: Record<string, string> = {
+   warningText: "#0B5A54", errorBackground: "#FDECEC",
+   segmentBorder: "#0F766E", segmentSelected: "#0F766E",
+   segmentText: "#0F766E", segmentTextSelected: "#FFFFFF",
+-  headerTint: "#0F766E",
++  headerTint: "#0F766E", stepAnd: "#6D28D9",
+ };
+ 
+ /** Roles added after the M27c inventory; each is in the FR59 table. */
+-const ROLES_ADDED_AFTER_INVENTORY = ["userBubbleText"];
++const ROLES_ADDED_AFTER_INVENTORY = ["userBubbleText", "stepAnd"];
+ 
+ function norm(c: string): string {
+   const v = c.toLowerCase();
+diff --git a/mobile/src/ui/look.ts b/mobile/src/ui/look.ts
+index 3cd3b6cb..c0734982 100644
+--- a/mobile/src/ui/look.ts
++++ b/mobile/src/ui/look.ts
+@@ -57,6 +57,8 @@ export interface Look {
+   segmentText: string;
+   segmentTextSelected: string;
+   headerTint: string;
++  /** Colour of the And step word (FR129). */
++  stepAnd: string;
+ }
+ 
+ type ColourRole = Exclude<keyof Look, "fontFamily">;
+@@ -105,6 +107,7 @@ export const chatLook: Look = {
+   segmentText: "#0F766E",
+   segmentTextSelected: "#FFFFFF",
+   headerTint: "#0F766E",
++  stepAnd: "#6D28D9",
+ };
+ 
+ /** Ken Code: Abyss ground, Aqua highlights, Amber notices (FR59). */
+@@ -150,6 +153,7 @@ export function codingLook(os: string): Look {
+     segmentText: "#5EEAD4",
+     segmentTextSelected: "#0A1214",
+     headerTint: "#5EEAD4",
++    stepAnd: "#C4B5FD",
+   };
+ }
+ 
+diff --git a/mobile/src/ui/lookDirectionD.test.ts b/mobile/src/ui/lookDirectionD.test.ts
+index 19156407..4742a923 100644
+--- a/mobile/src/ui/lookDirectionD.test.ts
++++ b/mobile/src/ui/lookDirectionD.test.ts
+@@ -47,12 +47,13 @@ const TABLE: Record<Role, [string, string]> = {
+   segmentText: ["#0F766E", "#5EEAD4"],
+   segmentTextSelected: ["#FFFFFF", "#0A1214"],
+   headerTint: ["#0F766E", "#5EEAD4"],
++  stepAnd: ["#6D28D9", "#C4B5FD"],
+ };
+ 
+ const BOARD = [
+   "#0F766E", "#FFFFFF", "#5EEAD4", "#0A1214", "#4F6461", "#12201F", "#E2F1EE",
+   "#1F3533", "#1A2B2A", "#10201E", "#F5C26B", "#F1F7F6", "#E6F2F0", "#DDE9E7",
+-  "#7A9592", "#E9EEED", "#5D716E", "#0B5A54",
++  "#7A9592", "#E9EEED", "#5D716E", "#0B5A54", "#6D28D9", "#C4B5FD",
+ ];
+ const GITHUB_DARK = [
+   "#0d1117", "#7ee787", "#e6edf3", "#7d8590", "#21262d", "#30363d",
+diff --git a/mobile/src/ui/stepKeywords.test.ts b/mobile/src/ui/stepKeywords.test.ts
+index d70bc347..bb3a1fff 100644
+--- a/mobile/src/ui/stepKeywords.test.ts
++++ b/mobile/src/ui/stepKeywords.test.ts
+@@ -39,7 +39,7 @@ describe("M63za-AC1: stepKeywordColour", () => {
+       expect(stepKeywordColour("Given", look)).toBe(look.accent);
+       expect(stepKeywordColour("When", look)).toBe(look.warningText);
+       expect(stepKeywordColour("Then", look)).toBe(look.danger);
+-      expect(stepKeywordColour("And", look)).toBe(look.textSecondary);
++      expect(stepKeywordColour("And", look)).toBe(look.stepAnd);
+       const all = (["Given", "When", "Then", "And"] as const).map((k) => stepKeywordColour(k, look));
+       expect(new Set(all).size).toBe(4);
+     });
+diff --git a/mobile/src/ui/stepKeywords.ts b/mobile/src/ui/stepKeywords.ts
+index dc582d0d..f627d862 100644
+--- a/mobile/src/ui/stepKeywords.ts
++++ b/mobile/src/ui/stepKeywords.ts
+@@ -31,6 +31,6 @@ export function stepKeywordColour(keyword: StepKeyword, look: Look): string {
+     case "Then":
+       return look.danger;
+     case "And":
+-      return look.textSecondary;
++      return look.stepAnd;
+   }
+ }
+diff --git a/mobile/src/ui/stepAndColour.test.ts b/mobile/src/ui/stepAndColour.test.ts
+new file mode 100644
+index 00000000..3d219a9b
+--- /dev/null
++++ b/mobile/src/ui/stepAndColour.test.ts
+@@ -0,0 +1,47 @@
++import { describe, it, expect } from "bun:test";
++import { chatLook, codingLook } from "./look";
++import { contrastRatio } from "./contrast";
++import { stepKeywordColour } from "./stepKeywords";
++
++describe("M63zc-AC1: And has its own purple theme role", () => {
++  it("M63zc-AC1: codingLook(ios).stepAnd is the dark-look purple #C4B5FD", () => {
++    expect(codingLook("ios").stepAnd).toBe("#C4B5FD");
++  });
++
++  it("M63zc-AC1: codingLook(android).stepAnd is the dark-look purple #C4B5FD", () => {
++    expect(codingLook("android").stepAnd).toBe("#C4B5FD");
++  });
++
++  it("M63zc-AC1: chatLook.stepAnd is the light-look purple #6D28D9", () => {
++    expect(chatLook.stepAnd).toBe("#6D28D9");
++  });
++});
++
++describe("M63zc-AC3: And step word contrast on its surface", () => {
++  it("M63zc-AC3: chatLook.stepAnd is at least 4.5:1 on chatLook.surface", () => {
++    expect(contrastRatio(chatLook.stepAnd, chatLook.surface)).toBeGreaterThanOrEqual(4.5);
++  });
++
++  it("M63zc-AC3: codingLook(ios).stepAnd is at least 4.5:1 on its surface", () => {
++    expect(contrastRatio(codingLook("ios").stepAnd, codingLook("ios").surface)).toBeGreaterThanOrEqual(4.5);
++  });
++
++  it("M63zc-AC3: codingLook(android).stepAnd is at least 4.5:1 on its surface", () => {
++    expect(contrastRatio(codingLook("android").stepAnd, codingLook("android").surface)).toBeGreaterThanOrEqual(4.5);
++  });
++});
++
++describe("M63zc-AC1: And step word is drawn in stepAnd", () => {
++  for (const [name, look] of [
++    ["chatLook", chatLook],
++    ["codingLook(ios)", codingLook("ios")],
++  ] as const) {
++    it(`M63zc-AC1: stepKeywordColour("And") is look.stepAnd for ${name}`, () => {
++      expect(stepKeywordColour("And", look)).toBe(look.stepAnd);
++    });
++
++    it(`M63zc-AC1: And is not the secondary grey for ${name}`, () => {
++      expect(stepKeywordColour("And", look)).not.toBe(look.textSecondary);
++    });
++  }
++});
